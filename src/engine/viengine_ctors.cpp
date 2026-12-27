@@ -45,6 +45,7 @@ VIWnd::VIWnd()
 }
 
 class VIParticleDefinition;
+class VIRaster;
 
 class VIParticleSystem {
 public:
@@ -52,7 +53,8 @@ public:
 
     int f0;
     char pad4[4];
-    char names[0x34 - 8];
+    long f8;
+    char pad10[0x34 - 0x10];
     VILList list34;                             // 0x34
     VILList list40;                             // 0x40
     int f4C;
@@ -60,58 +62,59 @@ public:
     VIPool<VIParticleDefinition *> definitions; // 0x54
 };
 
-// NONMATCHING: retail zeroes the 0x2C bytes at 8 inline.
-#ifdef NONMATCHING
 VIParticleSystem::VIParticleSystem()
 {
-    memset(names, 0, sizeof(names));
-    f0 = 0;
-    f4C = 0;
     f50 = 0;
+    f4C = 0;
+    f0 = 0;
+    f8 = 0;
 }
-#endif
 
-struct VIParticleRange {
-    VIParticleRange() { last = 0; first = 0; }
+// What VIParticleSystem counts the users of a definition in.
+struct VIParticleShare {
+    VIParticleShare() { users = 0; f0 = 0; }
 
-    int first;
-    int last;
+    int f0;
+    int users;
 };
 
 class VIParticleDefinitionEx {
 public:
+    enum BLENDMODE { BLENDMODE0 };
+
     VIParticleDefinitionEx();
+    void SetBlendModeEx(BLENDMODE mode) { blendMode = mode; }
+    void SetZWriteEx(bool on) { zWrite = on; }
+    void SetZTestEx(bool on) { zTest = on; }
+    void SetTextureConfigurationEx(int configuration) { textureConfiguration = configuration; }
 
     char pad[0x2EC];
+    BLENDMODE blendMode;                        // 0x2EC
+    bool zWrite;                                // 0x2F0
+    bool zTest;                                 // 0x2F4
+    int textureConfiguration;                   // 0x2F8
 };
 
-class VIParticleDefinition : public VIParticleDefinitionEx {
+class VIParticleDefinition : public VIParticleDefinitionEx, public VIParticleShare {
 public:
     VIParticleDefinition();
 
-    int f2EC;
-    int f2F0;
-    int f2F4;
-    int f2F8;
-    VIParticleRange range;                      // 0x2FC
-    int f304;
-    int f308;
-    int f30C;
+    VIRaster *raster;                           // 0x304
+    int state;                                  // 0x308
+    int texture;                                // 0x30C
 };
 
-// NONMATCHING: the scheduler orders the last seven stores differently.
-#ifdef NONMATCHING
+// The same render states as the base class starts with, and no render state object or texture yet.
 VIParticleDefinition::VIParticleDefinition()
 {
-    f2F4 = 1;
-    f2F8 = 1;
-    f308 = -1;
-    f2EC = 0;
-    f2F0 = 0;
-    f30C = -1;
-    f304 = 0;
+    SetBlendModeEx(BLENDMODE0);
+    SetZWriteEx(false);
+    SetZTestEx(true);
+    SetTextureConfigurationEx(1);
+    texture = -1;
+    raster = 0;
+    state = -1;
 }
-#endif
 
 class VIWndGenericRenderer;
 class VIGUIDataStore;
@@ -176,37 +179,41 @@ public:
     int f4;
     int f8;
     int fC;
-    char buffer10[0x20];                        // 0x10
+    long f10;                                   // 0x10
+    long f18;
+    long f20;
+    long f28;
     int f30;
     int f34;
     int f38;
     int f3C;
-    char buffer40[0x30];                        // 0x40
+    long f40;                                   // 0x40
+    char pad48[0x70 - 0x48];
     int f70;
     char pad74[0xB8 - 0x74];
     int fB8;
     int fBC;
 };
 
-// NONMATCHING: retail zeroes both buffers inline.
-#ifdef NONMATCHING
 VIFile::VIFile()
 {
     handle = -1;
     f4 = 0;
     f8 = 0;
-    memset(buffer10, 0, sizeof(buffer10));
+    f10 = 0;
+    f18 = 0;
+    f20 = 0;
+    f28 = 0;
     f30 = 0;
     f34 = 0;
     f38 = 0;
     f3C = 0;
-    memset(buffer40, 0, sizeof(buffer40));
-    BufferClear();
+    f40 = 0;
     f70 = 0;
+    BufferClear();
     fB8 = 0;
     fBC = 0;
 }
-#endif
 
 struct VIVect3 {
     VIVect3() { x = 0; y = 0; z = 0; }

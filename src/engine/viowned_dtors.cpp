@@ -232,8 +232,6 @@ public:
     char net[4];                                // 0x90
 };
 
-// NONMATCHING: retail uses beql for the buffer test.
-#ifdef NONMATCHING
 TcpManager::~TcpManager()
 {
     if (open)
@@ -247,15 +245,14 @@ TcpManager::~TcpManager()
     if (buffer) {
         __wrap_free(buffer);
         buffer = 0;
+        sceLibnetTerminate(net);
     }
-    sceLibnetTerminate(net);
 }
-#endif
 
 class VIUDPSocket {
 public:
     ~VIUDPSocket();
-    void Close();
+    int Close();
 
     int f0;
     char *buffer;                               // 0x4
@@ -263,20 +260,17 @@ public:
     int f44;                                    // 0x44
 };
 
-// NONMATCHING: retail keeps buffer in v1 and stores the -1s after the flag test.
-#ifdef NONMATCHING
 VIUDPSocket::~VIUDPSocket()
 {
     Close();
     if (buffer) {
         __wrap_free(buffer);
         buffer = 0;
+        sceLibnetTerminate(net);
     }
-    sceLibnetTerminate(net);
-    f44 = -1;
     f0 = -1;
+    f44 = -1;
 }
-#endif
 
 class VINetworkStatus {
 public:

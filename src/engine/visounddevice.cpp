@@ -70,7 +70,7 @@ public:
     VILList xmUsed;                     // 0x0D18
     char *xmBlocks;                     // 0x0D24
     char padD28[0xD34 - 0xD28];
-    void *transferSource;               // 0x0D34
+    unsigned int transferSource;        // 0x0D34
     int transferD38;
     unsigned int transferD3C;
     int transferD40;
@@ -283,22 +283,20 @@ void VISoundDevice::CloseXmMem()
     xmUsed.Init();
 }
 
-#ifdef NONMATCHING
-// Store order around the *buffer clear differs.
+// Hands *buffer over to the device, which transfers it to sound memory.
 int VISoundDevice::BeginAdpcmTransfer(void **buffer, unsigned int size, int flags, int *status)
 {
     void *source = *buffer;
     transferD38 = flags;
-    transferD5C = source;
     transferD3C = size;
     transferD40 = -1;
     transferStatus = status;
-    *buffer = 0;
-    transferSource = source;
+    transferSource = (unsigned int)source;
     transferD54 = 0;
+    transferD5C = source;
+    *buffer = 0;
     return 0;
 }
-#endif
 
 int VISoundDevice::BeginXmTransfer(void **buffer, unsigned int size, unsigned int total, int flags, int *status)
 {
@@ -306,7 +304,7 @@ int VISoundDevice::BeginXmTransfer(void **buffer, unsigned int size, unsigned in
     transferD5C = 0;
     transferD40 = size;
     transferD54 = 0;
-    transferSource = source;
+    transferSource = (unsigned int)source;
     transferD3C = -1;
     transferD44 = size;
     transferD48 = total;

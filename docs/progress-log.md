@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive, parallel workers): close drafts of the engine
+- Matched (25): BeginAdpcmTransfer__13VISoundDevicePPvUiiPi, DistanceSquared__C6VIBBoxRC7VIVect3, DistanceSquared__C6VIRectRC8VIVect2I, DistanceSquared__C7VIBRectRC7VIVect2, FindChar__7VIRFontUs, Init__11VIGUIDialogP20VIWndGenericRendererii, Init__17VIWndStationLogin, LockMipLevel__9VISurfaceiRiR12VIPixelStorePPUc, _$_10TcpManager, _$_11VIUDPSocket, __12VINameSprite, __13VISpellEffect, __16VIParticleSystem, __19VISpellEffectDriver, __20VIParticleDefinition, __4VIXm, __6VIFile, connection_pf__FP12connection_tPCce, fontPrintf__FiiPce, log_parse_failure__FPCce, snprintf16__8VIStringPUsiPCUse, snprintf16__8VIStringPUsiPCce, snprintf__8VIStringPciPCce, str8to16__8VIStringPUsUiPCc, vsnprintf16__8VIStringPUsiPCcPv.
+- What was missing: members that are 64-bit fields instead of cleared buffers (VIFile, VINameSprite), base classes that count users
+  (VIParticleDefinition, VISpellEffect), a `MAX` macro that evaluates an argument twice (the DistanceSquared functions), a real `va_list`
+  (src/stdarg.h; the printf family), functions that return a value nobody uses (Close).
+
 ## 2026-12-27 (worker, 17:40-19:00 UTC): RealmService messages and Base serialization
 - Matched: main/drawCharacterCallBack (1); RealmService Player and PlayerImp functions (6) and serializers (3); Base::AutoArray pack for five
   element types, AutoVariableBase's constructor and destructor; ReqStartGame and ReqRecordGameOutcome constructor and pack; the

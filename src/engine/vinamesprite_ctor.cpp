@@ -26,11 +26,9 @@ public:
     VIQuad mPosition;
 };
 
-#ifdef NONMATCHING
-// retail calls Clear without a tail call
 VINameSprite::VINameSprite()
 {
     mPosition.Clear();
-    Clear();
+    if (Clear() < 0)
+        return;
 }
-#endif

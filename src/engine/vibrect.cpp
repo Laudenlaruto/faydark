@@ -1,6 +1,9 @@
 // srs/VIBRect: the Snowblind engine's 2-D float rectangle (VIBBox in two dimensions).
 #include "vimath.h"
 
+// Evaluates an argument twice, as retail does.
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
 // Scales the rectangle about the sum of its corners (as retail computes it: min + max, not the centre).
 void VIBRect::Scale(float s)
 {
@@ -73,21 +76,16 @@ int VIBRect::Store(VIVect2 *corners) const
     return 0;
 }
 
-#ifdef NONMATCHING
-// 18/50, 4 bytes short: as VIBBox::DistanceSquared (the zero re-materialised per component in retail).
 // Squared distance from p to the rectangle (0 inside).
 float VIBRect::DistanceSquared(const VIVect2 &p) const
 {
-    VIVect2 d(0.0f, 0.0f);
-    float t;
-
-    t = min[0] - p[0]; d[0] = d[0] < t ? t : d[0];
-    t = min[1] - p[1]; d[1] = d[1] < t ? t : d[1];
-    t = p[0] - max.x; d[0] = d[0] < t ? t : d[0];
-    t = p[1] - max.y; d[1] = d[1] < t ? t : d[1];
+    VIVect2 d;
+    d[0] = MAX(min[0] - p[0], 0.0f);
+    d[1] = MAX(min[1] - p[1], 0.0f);
+    d[0] = MAX(p[0] - max[0], d[0]);
+    d[1] = MAX(p[1] - max[1], d[1]);
     return d.x * d.x + d.y * d.y;
 }
-#endif
 
 // Grows the rectangle to hold p (the first point sets it).
 void VIBRect::Bound(int first, const VIVect2 &p)

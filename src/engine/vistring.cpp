@@ -1,5 +1,6 @@
 // srs/VIString: heap-backed string class.
 #include "vistring.h"
+#include "../stdarg.h"
 
 extern "C" {
 unsigned int strlen(const char *);
@@ -208,28 +209,29 @@ int VIString::Replace(char from, char to)
     return 0;
 }
 
-#ifdef NONMATCHING
-// Retail spills the va_list to a stack slot (sw v0,0(sp)) and uses a 0x70 frame; ours is 0x60. Same
-// unsolved va_list problem as fontstringsize.cpp.
 void VIString::snprintf(char *dst, int n, const char *fmt, ...)
 {
-    void *ap = __builtin_next_arg(fmt);
-    VI_vsnprintf(dst, n, fmt, ap);
+    va_list args;
+    va_start(args, fmt);
+    VI_vsnprintf(dst, n, fmt, args);
+    va_end(args);
 }
 
 void VIString::snprintf16(unsigned short *dst, int n, const char *fmt, ...)
 {
-    void *ap = __builtin_next_arg(fmt);
-    vsnprintf16(dst, n, fmt, ap);
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf16(dst, n, fmt, args);
+    va_end(args);
 }
 
 void VIString::snprintf16(unsigned short *dst, int n, const unsigned short *fmt, ...)
 {
-    void *ap = __builtin_next_arg(fmt);
-    VI_vsnprintf(dst, n, fmt, ap);
+    va_list args;
+    va_start(args, fmt);
+    VI_vsnprintf(dst, n, fmt, args);
+    va_end(args);
 }
-
-#endif
 
 void VIString::vsnprintf(char *dst, int n, const char *fmt, void *args)
 {
@@ -241,16 +243,13 @@ void VIString::vsnprintf16(unsigned short *dst, int n, const unsigned short *fmt
     VI_vsnprintf(dst, n, fmt, args);
 }
 
-#ifdef NONMATCHING
-// Only the alloca stack-pointer save differs: retail saves sp twice (s4 and s8), ours once (s8).
 void VIString::vsnprintf16(unsigned short *dst, int n, const char *fmt, void *args)
 {
     unsigned int size = strlen(fmt) * 2 + 2;
-    unsigned short *wfmt = (unsigned short *)__builtin_alloca(size * 2);
-    str8to16(wfmt, size, fmt);
-    vsnprintf16(dst, n, wfmt, args);
+    unsigned short wide[size];
+    str8to16(wide, size, fmt);
+    vsnprintf16(dst, n, wide, args);
 }
-#endif
 
 void VIString::strlwr(char *s)
 {
@@ -338,6 +337,7 @@ unsigned short *VIString::strdup16(const unsigned short *s)
 }
 #endif
 
+// Windows-1252 to UTF-16.
 unsigned short VIString::char8to16(char c)
 {
     unsigned char b = c;
@@ -347,7 +347,8 @@ unsigned short VIString::char8to16(char c)
 }
 
 #ifdef NONMATCHING
-// unverified: left by an interrupted run
+// Matches when the file is compiled with -G0 (retail addresses ConversionTableSize with lui).
+// UTF-16 to Windows-1252; '?' for what it does not have.
 char VIString::char16to8(unsigned short c)
 {
     static int ConversionTableSize = 32;
@@ -361,38 +362,22 @@ char VIString::char16to8(unsigned short c)
 }
 #endif
 
-#ifdef NONMATCHING
-// 24/35 aligned: retail hoists *needle into t0 and tests the andi'd char.
+// The first place in hay where needle starts, or 0.
 const unsigned short *VIString::strstr16(const unsigned short *hay, const unsigned short *needle)
 {
     if (!hay || !needle)
         return 0;
-    unsigned short first = *needle;
-    unsigned short c = *hay;
-    while (c) {
+    while (*hay) {
         int i = 0;
-        if (c == first) {
-            if (c) {
-                i = 1;
-                do {
-                    if (!needle[i])
-                        return hay;
-                    if (hay[i] != needle[i])
-                        break;
-                    if (!hay[i])
-                        break;
-                    i++;
-                } while (1);
-            }
-            hay++;
-        } else {
-            hay++;
+        while (hay[i] == needle[i] && hay[i]) {
+            i++;
+            if (!needle[i])
+                return hay;
         }
-        c = *hay;
+        hay++;
     }
     return 0;
 }
-#endif
 
 unsigned short *VIString::strcat16(unsigned short *dst, unsigned int n, const unsigned short *src)
 {
@@ -439,52 +424,43 @@ int VIString::strcmp16(const unsigned short *a, const unsigned short *b)
     return r;
 }
 
-#ifdef NONMATCHING
-// 13/36 aligned: retail keeps the loaded char in one register across the loop and precomputes the
-// `(dst - ret + 1) * 2 < n` test before the next lbu; ours reloads and recomputes.
+// The two conversions again, for the loops below: retail has them expanded in place there.
+inline unsigned short Widen(char c)
+{
+    unsigned char b = c;
+    if ((unsigned char)(b + 0x80) < 0x20)
+        return VIString::ConversionTable1252[b - 0x80];
+    return b;
+}
+
 unsigned short *VIString::str8to16(unsigned short *dst, unsigned int n, const char *src)
 {
     unsigned short *ret = dst;
-    unsigned int c = *(unsigned char *)src;
-    if (c && (unsigned int)(dst - ret + 1) * 2 < n) {
-        do {
-            unsigned short w = c;
-            src++;
-            if ((unsigned char)(c + 0x80) < 0x20)
-                w = ConversionTable1252[c - 0x80];
-            *dst++ = w;
-            c = *(unsigned char *)src;
-            if (!c)
-                break;
-        } while ((unsigned int)(dst - ret + 1) * 2 < n);
-    }
+    while (*(const unsigned char *)src && (unsigned int)(dst - ret + 1) * 2 < n)
+        *dst++ = Widen(*src++);
     *dst = 0;
     return ret;
 }
-#endif
 
 #ifdef NONMATCHING
-// 17/53 aligned, 0xe0 vs 0xcc: char16to8 is inlined in retail and its static ConversionTableSize.180 (shared with char16to8) is
-// addressed with lui/addiu rather than gp-relative; the static local here lands in sdata.
+// These two match when the file is compiled with -G0, like char16to8.
+inline char Narrow(unsigned short c)
+{
+    static int ConversionTableSize = 32;
+    if (c < 0x100)
+        return c;
+    for (int i = 0; i < ConversionTableSize; i++) {
+        if (c == VIString::ConversionTable1252[i])
+            return i + 0x80;
+    }
+    return '?';
+}
+
 char *VIString::str16to8(char *dst, unsigned int n, const unsigned short *src)
 {
     char *ret = dst;
-    while (*src && (unsigned int)(dst - ret + 1) < n) {
-        static int ConversionTableSize = 32;
-        unsigned short c = *src++;
-        char o = '?';
-        if (c < 0x100) {
-            o = c;
-        } else {
-            for (int i = 0; i < ConversionTableSize; i++) {
-                if (c == ConversionTable1252[i]) {
-                    o = i + 0x80;
-                    break;
-                }
-            }
-        }
-        *dst++ = o;
-    }
+    while (*src && (unsigned int)(dst - ret + 1) < n)
+        *dst++ = Narrow(*src++);
     *dst = 0;
     return ret;
 }

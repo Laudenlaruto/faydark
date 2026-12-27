@@ -1059,3 +1059,10 @@ inline of its own (`area(r)`).
 - **SGI's allocator** declares a constructor, copy constructor and destructor, all empty: each default-constructed vector then gets its
   own 16 bytes of frame.
 - **A serialized `bool`** is 4 bytes in memory and 1 byte on the wire.
+
+## From the parallel workers (2026-12-27)
+
+- **`va_start` through a real `va_list`** (src/stdarg.h) gives retail's stack slot for the argument pointer; `__builtin_next_arg` in a `void *` does not.
+- **A buffer cleared "inline" may be a few `long` fields**: `sd zero` in a row, in a constructor, are 64-bit members set to 0.
+- **A maximum whose operand is computed twice** in retail is a macro, `#define MAX(a, b) ((a) > (b) ? (a) : (b))`, not an inline function.
+- **A call that is not turned into a tail call** although its value is unused: the callee returns something the caller tests or drops.

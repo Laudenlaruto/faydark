@@ -14,6 +14,9 @@ class VIVect2I {
 public:
     int x;
     int y;
+
+    VIVect2I() { x = 0; y = 0; }
+    VIVect2I(int ax, int ay) { x = ax; y = ay; }
 };
 
 class VIGUIPageLayout {
@@ -60,25 +63,16 @@ VIGUIDialog::~VIGUIDialog()
     memset(mItems, 0, sizeof(mItems));
 }
 
-#ifdef NONMATCHING
-// not yet matching: retail stack frame has larger vector temporaries
 void VIGUIDialog::Init(VIWndGenericRenderer *renderer, int width, int height)
 {
     VIGUIPage::Init(renderer, width, height);
     memset(mItems, 0, sizeof(mItems));
     char *app = (char *)mRenderer->GetAppPtr();
     if (app) {
-        VIVect2I pos;
-        VIVect2I size;
-        pos.x = 0;
-        pos.y = 0;
-        size.x = 0x140;
-        size.y = 0xC8;
         fDF4 = 0;
         fDF8 = 0;
         fDFC = 0;
         fDF0 = 0;
-        mWindow.Init((VIUI *)(app + 0xB3F0), pos, size, 0x190, 0xB, 0);
+        mWindow.Init((VIUI *)(app + 0xB3F0), VIVect2I(0, 0), VIVect2I(320, 200), 0x190, 0xB, 0);
     }
 }
-#endif

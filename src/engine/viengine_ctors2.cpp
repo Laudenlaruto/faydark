@@ -138,9 +138,6 @@ VIQueryTriList::VIQueryTriList()
     f8 = 0;
 }
 
-// NONMATCHING: the stores before the id loop are scheduled differently, and
-// retail reuses one register for the loop count.
-#ifdef NONMATCHING
 class VISpellEffectDriver {
 public:
     VISpellEffectDriver();
@@ -162,15 +159,15 @@ VISpellEffectDriver::VISpellEffectDriver()
 {
     f0 = 0;
     f4 = 0;
+    f8 = -1;
+    fC = -1;
     f10 = 0;
     f54 = 0;
     f58 = 0;
     f5C = 0;
-    f8 = fC = -1;
     for (int i = 7; i >= 0; i--)
         ids[i] = -1;
 }
-#endif
 
 void *operator new(unsigned int) throw();
 

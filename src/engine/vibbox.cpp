@@ -1,6 +1,9 @@
 // srs/VIBBox: the Snowblind engine's axis-aligned bounding box.
 #include "vimath.h"
 
+// Evaluates an argument twice, as retail does.
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
 // Scales the box about the sum of its corners (as retail computes it: min + max, not the centre).
 void VIBBox::Scale(float s)
 {
@@ -154,24 +157,18 @@ int VIBBox::StoreInward(VIPlane *planes) const
     return 0;
 }
 
-#ifdef NONMATCHING
-// 24/79, 20 bytes short: d stays in the frame and the tests branch as retail's (operator[] on both sides of the
-// ?: keeps GCC from folding them into max.s); retail rebuilds the 0.0 for every component of the first pass.
 // Squared distance from p to the box (0 inside).
 float VIBBox::DistanceSquared(const VIVect3 &p) const
 {
-    VIVect3 d(0.0f, 0.0f, 0.0f);
-    float t;
-
-    t = min[0] - p[0]; d[0] = d[0] < t ? t : d[0];
-    t = min[1] - p[1]; d[1] = d[1] < t ? t : d[1];
-    t = min[2] - p[2]; d[2] = d[2] < t ? t : d[2];
-    t = p[0] - max[0]; d[0] = d[0] < t ? t : d[0];
-    t = p[1] - max[1]; d[1] = d[1] < t ? t : d[1];
-    t = p[2] - max[2]; d[2] = d[2] < t ? t : d[2];
+    VIVect3 d;
+    d[0] = MAX(min[0] - p[0], 0.0f);
+    d[1] = MAX(min[1] - p[1], 0.0f);
+    d[2] = MAX(min[2] - p[2], 0.0f);
+    d[0] = MAX(p[0] - max[0], d[0]);
+    d[1] = MAX(p[1] - max[1], d[1]);
+    d[2] = MAX(p[2] - max[2], d[2]);
     return d.x * d.x + d.y * d.y + d.z * d.z;
 }
-#endif
 
 #ifdef NONMATCHING
 // DistanceSquared inlined (retail repeats its body), then compared with the radius: matches with it.

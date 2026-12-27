@@ -1,12 +1,18 @@
 // VIXm constructor.
 
-class VIXm {
+class VISound {
+public:
+    VISound(int kind) { type = kind; users = 0; id = 0; }
+
+    int id;                     // 0x00
+    int users;                  // 0x04
+    int type;                   // 0x08
+    virtual void Update();
+};
+
+class VIXm : public VISound {
 public:
     VIXm();
-
-    int f0;
-    int f4;
-    int f8;
     virtual void Update();
 
     int f10;
@@ -21,17 +27,12 @@ public:
     int f34;
 };
 
-#ifdef NONMATCHING
-// store order differs
 VIXm::VIXm()
+    : VISound(1)
 {
-    f8 = 1;
-    f34 = 0;
-    f4 = 0;
-    f0 = 0;
     f24 = 0;
     f2C = 0;
     f14 = 0;
     f18 = 0;
+    f34 = 0;
 }
-#endif

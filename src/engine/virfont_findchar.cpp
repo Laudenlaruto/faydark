@@ -16,8 +16,7 @@ public:
     VIRFontChar *mChars;
 };
 
-#ifdef NONMATCHING
-// binary search loop layout differs
+// The index of a character of the font (they are in order), or -1.
 int VIRFont::FindChar(unsigned short code)
 {
     int low = 0;
@@ -26,7 +25,8 @@ int VIRFont::FindChar(unsigned short code)
 
     while (low <= high) {
         mid = (low + high) >> 1;
-        if (mChars[mid].mCode == code)
+        unsigned short c = mChars[mid].mCode;
+        if (c == code)
             break;
         if (code < mChars[mid].mCode)
             high = mid - 1;
@@ -35,4 +35,3 @@ int VIRFont::FindChar(unsigned short code)
     }
     return low <= high ? mid : -1;
 }
-#endif

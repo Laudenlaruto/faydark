@@ -1,30 +1,33 @@
 // VISpellEffect constructor.
 
-struct VIVect3 {
-    int x;
-    int y;
-    int z;
-    VIVect3() : x(0), y(0), z(0) {}
+class VIScene;
+struct VISpellEvent;
+
+// What the engine keeps users of: an id and how many there are.
+struct VISpellEffectShare {
+    int id;                     // 0x00
+    int users;                  // 0x04
+    VISpellEffectShare() { users = 0; id = 0; }
 };
 
-class VISpellEffect {
+struct VISpellEventList {
+    VIScene *scene;             // 0x00
+    int count;                  // 0x04
+    VISpellEvent *events;       // 0x08
+    VISpellEventList() { scene = 0; count = 0; events = 0; }
+};
+
+class VISpellEffect : public VISpellEffectShare {
 public:
     VISpellEffect();
 
-    int f0;
-    int f4;
-    int f8;
-    VIVect3 fC;
-    VIVect3 f18;
-    VIVect3 f24;
+    VIScene *scene;             // 0x08
+    VISpellEventList fC;        // 0x0C
+    VISpellEventList f18;       // 0x18
+    VISpellEventList f24;       // 0x24
 };
 
-#ifdef NONMATCHING
-// store order differs
 VISpellEffect::VISpellEffect()
 {
-    f0 = 0;
-    f4 = 0;
-    f8 = 0;
+    scene = 0;
 }
-#endif

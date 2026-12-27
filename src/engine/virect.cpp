@@ -1,6 +1,9 @@
 // srs/VIRect: the Snowblind engine's 2-D integer rectangle (VIBRect with ints).
 #include "vimath.h"
 
+// Evaluates an argument twice, as retail does.
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
 // Scales the rectangle about the sum of its corners (as VIBRect::Scale).
 void VIRect::Scale(int s)
 {
@@ -69,23 +72,18 @@ int VIRect::Store(VIVect2I *corners) const
     return 0;
 }
 
-#ifdef NONMATCHING
-// 9/39, 4 bytes over: d stays in the frame as retail's; the slt/movz pairs come out in another order.
+// Squared distance from p to the rectangle (0 inside).
 int VIRect::DistanceSquared(const VIVect2I &p) const
 {
-    VIVect2I d(0, 0);
-    int t;
-
-    t = min[0] - p[0]; d[0] = d[0] < t ? t : d[0];
-    t = min[1] - p[1]; d[1] = d[1] < t ? t : d[1];
-    t = p[0] - max.x; d[0] = d[0] < t ? t : d[0];
-    t = p[1] - max.y; d[1] = d[1] < t ? t : d[1];
+    VIVect2I d;
+    d[0] = MAX(min[0] - p[0], 0);
+    d[1] = MAX(min[1] - p[1], 0);
+    d[0] = MAX(p[0] - max[0], d[0]);
+    d[1] = MAX(p[1] - max[1], d[1]);
     return d.x * d.x + d.y * d.y;
 }
 
 // Grows the rectangle to hold p (the first point sets it).
-#endif
-
 void VIRect::Bound(int first, const VIVect2I &p)
 {
     if (!first) {

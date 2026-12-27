@@ -1,12 +1,12 @@
 // VISurface::LockMipLevel.
 
-class VIPixelStore;
+enum VIPixelStore { PixelStore0, PixelStore1, PixelStore2 };
 
 struct VIMipLevel {
-    char pad0[0xC];
-    int offset;
-    int width;
-    int f14;
+    char pad0[8];
+    int offset;                 // 0x08
+    int width;                  // 0x0C
+    char pad10[8];
 };
 
 class VISurface {
@@ -14,30 +14,26 @@ public:
     int LockMipLevel(int level, int &width, VIPixelStore &store, unsigned char **data);
 
     char pad0[0x10];
-    int mStore;
+    VIPixelStore mStore;        // 0x10
     char pad14[8];
     int mLocked;
     int mDirty;
     char pad24[0x1C];
-    VIMipLevel mMips[10];
-    char pad130[8];
+    int mMipCount;              // 0x40
+    VIMipLevel mMips[10];       // 0x44
+    int mSize;                  // 0x134
     unsigned char *mData;
 };
 
-#ifdef NONMATCHING
-// not yet matching: code is 4 bytes off retail
+// Gives access to one mip level of a surface that is not locked yet: its width, its format and where its pixels are.
 int VISurface::LockMipLevel(int level, int &width, VIPixelStore &store, unsigned char **data)
 {
-    VIMipLevel *mip = &mMips[level];
-
-    if (mLocked != -1) {
+    if (mLocked != -1)
         return -1;
-    }
     mLocked = level;
     mDirty = 1;
-    width = mip->width;
-    *(int *)&store = mStore;
-    *data = mData + mip->offset;
+    store = mStore;
+    width = mMips[level].width;
+    *data = mData + mMips[level].offset;
     return 0;
 }
-#endif
