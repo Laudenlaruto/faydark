@@ -1214,7 +1214,7 @@ mp_err mp_to_unsigned_bin(mp_int* mp, unsigned char* str)
 
         d = *dp;
 
-        for (ix = 0; ix < sizeof(mp_digit); ++ix) {
+        for (ix = 0; ix < (int)sizeof(mp_digit); ++ix) {
             *spos = d & UCHAR_MAX;
             d >>= CHAR_BIT;
             ++spos;
