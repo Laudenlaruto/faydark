@@ -12,6 +12,9 @@ Newest first. One entry per working session / scheduled run.
   conversion that does nothing on little-endian), allowing it matched 32 functions in realmservice_messages.cpp in a trial.
   The inline has to live in a separate header: in bytestream.h it flipped bnez/bnezl in unrelated functions.
 - NONMATCHING: AutoArray destructors and vector operator= (bnez/bnezl), GameAttrs/GameStats operator= (beqz/beqzl), Player::operator=.
+- Next: ReqUpdateGameData's constructor and pack match with members `int f18; WString str1C; Blob blob20` at 0x18 and a
+  `void Base::put(ByteStream&, const Blob&)` declaration. Not kept: including realmblob.h in realmservice.h unmatched four functions
+  (addBan, three destructors); try the class in a header of its own.
 - main/GameObject_3 is still blocked by tooling (see the earlier entry).
 
 ## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
