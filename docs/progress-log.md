@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive, second): the extended search
+- Matched (3): inventoryDraw (the owner field read through the table each time, not through a pointer), inventoryFrameDraw (was exact, waited
+  for inventoryDraw) and VIRect::Intersect (all four selects as `a > b ? .. : ..`, two early returns).
+
 ## 2026-12-27 (interactive): drafts in the wrong place of their file
 - Matched (3): VIKeyboard::PrepareQueueKeyEvent (122 instructions), MGWorldmap::test (515), PoisonArrowProjectile::msg_collision (148).
   Each was defined below a function it calls; the original has them above. Test and msg_collision needed no other change.

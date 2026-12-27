@@ -8547,3 +8547,6 @@ IsActionComplete__9VICSpritei src/engine/vicsprite_action.cpp
 PrepareQueueKeyEvent__10VIKeyboardP12VIConsoleKey src/main/vikeyboard.cpp
 test__10MGWorldmapiiP12MegatileInst src/main/megatileinst.cpp
 msg_collision__21PoisonArrowProjectileP10GameObject src/main/poisonarrowprojectile.cpp
+inventoryDraw__Fi src/main/inventoryload.cpp
+inventoryFrameDraw__Fv src/main/inventoryload.cpp
+Intersect__6VIRectRC6VIRectT1 src/engine/virect.cpp

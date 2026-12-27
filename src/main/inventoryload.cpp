@@ -16,24 +16,19 @@ void displayGold(playerStruct *p, screenStruct *s);
 void displayWeight(playerStruct *p, screenStruct *s);
 void doHelpfulMessage(int p, int owner, screenStruct *s, int a, int b, item::description *item);
 
-#ifdef NONMATCHING
-// Draft, 48/59 aligned, same size 0xec: taking the owner field's address before the screen's own keeps it in a register as
-// retail does; retail computes the screen's address first and adds 0x34 to it, ours folds it into the table's address.
 // Draws the gold and weight of an open inventory screen, then its help message.
 void inventoryDraw(int p)
 {
     InventoryState *s = &inventory[p];
-    int *owner = &inventory[p].f34;
-    PlayerGold *g = &player[*owner];
+    PlayerGold *g = &player[inventory[p].f34];
     if (s->f4C != 2) {
         displayGold((playerStruct *)g, (screenStruct *)s);
         displayWeight((playerStruct *)g, (screenStruct *)s);
         if (s->f4C != 2)
             return;
     }
-    return doHelpfulMessage(p, *owner, (screenStruct *)s, -2, 1, 0);
+    return doHelpfulMessage(p, inventory[p].f34, (screenStruct *)s, -2, 1, 0);
 }
-#endif
 
 #ifdef NONMATCHING
 // Draft, 36/44 aligned (0xbc vs 0xc8): every `return 0` is one shared exit, as in retail, but retail computes the player's
@@ -1224,10 +1219,7 @@ static inline void setInventoryCamera()
     worldSetViewMatricies(&pos, &view);
 }
 
-#ifdef NONMATCHING
-// Exact in tools/match.py, but the real build differs by one byte: retail calls inventoryDraw (defined above in the same unit)
-// with `jal` at the end, while with inventoryDraw still a NONMATCHING draft the last call becomes a tail call (`j`). It matches
-// once inventoryDraw does. (The light and the camera position are built with Point3's constructor: what retail's stores
+// (The light and the camera position are built with Point3's constructor: what retail's stores
 // through a pointer to the first field come from.)
 // Draws the inventory screens of one or two local players: the character models in front of the stage, the headers and
 // marble backgrounds, and the item grids.
@@ -1276,7 +1268,6 @@ void inventoryFrameDraw(void)
         }
     }
 }
-#endif
 
 extern const char D_004848D0[];         // "spear"
 
