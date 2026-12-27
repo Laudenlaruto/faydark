@@ -43,7 +43,7 @@ public:
 namespace RealmService {
 
 enum eRequiredLevel { eRequiredLevel_0 };
-enum eGameOutcome { eGameOutcome_0 };
+enum eGameOutcome { eGameOutcome_0, eGameOutcome_4 = 4 };
 
 class GameAttrsNode {
 public:
@@ -119,12 +119,15 @@ public:
     vector<GameStatsNode> nodes;
 };
 
+// A plain structure (16 bytes), copied and destroyed inline.
 class PlayerImp {
 public:
     PlayerImp();
-    PlayerImp(const PlayerImp& other);
-    virtual ~PlayerImp();
     void setPlayerInfo(const unsigned short* name, unsigned int id, bool flag, eGameOutcome outcome);
+    WString name;               // 0x00
+    unsigned int id;            // 0x04
+    bool flag;                  // 0x08
+    eGameOutcome outcome;       // 0x0C
 };
 
 class MatchGameAttrs {

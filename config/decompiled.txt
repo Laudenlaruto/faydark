@@ -8951,3 +8951,8 @@ tls1_free src/lib/ssleay-0.9.1b/ssl/t1_lib.c
 tls1_new src/lib/ssleay-0.9.1b/ssl/t1_lib.c
 tlsv1_base_method src/lib/ssleay-0.9.1b/ssl/t1_lib.c
 drawCharacterCallBack__FiP6Point3PsPiN23 src/main/drawcharactercallback.cpp
+__Q212RealmService9PlayerImp src/engine/realmservice_handles.cpp
+setPlayerInfo__Q212RealmService9PlayerImpPCUsUibQ212RealmService12eGameOutcome src/engine/realmservice_handles.cpp
+__Q212RealmService6Player src/engine/realmservice_handles.cpp
+__Q212RealmService6PlayerRCQ212RealmService6Player src/engine/realmservice_handles.cpp
+_$_Q212RealmService6Player src/engine/realmservice_handles.cpp

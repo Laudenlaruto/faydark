@@ -104,30 +104,31 @@ GameStats& GameStats::operator=(const GameStats& other)
 }
 #endif
 
-#ifdef NONMATCHING
-// Not matched: retail's PlayerImp is copied and destroyed inline.
+PlayerImp::PlayerImp() : id(0), flag(false), outcome(eGameOutcome_4)
+{
+}
+
+void PlayerImp::setPlayerInfo(const unsigned short* name, unsigned int id, bool flag, eGameOutcome outcome)
+{
+    this->name.assign(name);
+    this->id = id;
+    this->flag = flag;
+    this->outcome = outcome;
+}
+
 Player::Player() : imp(new PlayerImp)
 {
 }
-#endif
 
-#ifdef NONMATCHING
-// Not matched: retail's PlayerImp is copied and destroyed inline.
 Player::Player(const Player& other) : imp(new PlayerImp(*other.imp))
 {
 }
-#endif
 
-#ifdef NONMATCHING
-// Not matched: retail's PlayerImp is copied and destroyed inline.
 Player::~Player()
 {
     delete imp;
 }
-#endif
 
-#ifdef NONMATCHING
-// Not matched: retail's PlayerImp is copied and destroyed inline.
 Player& Player::operator=(const Player& other)
 {
     if (this != &other) {
@@ -137,6 +138,10 @@ Player& Player::operator=(const Player& other)
     }
     return *this;
 }
-#endif
+
+void Player::setPlayerInfo(const unsigned short* name, unsigned int id, bool flag, eGameOutcome outcome)
+{
+    imp->setPlayerInfo(name, id, flag, outcome);
+}
 
 }
