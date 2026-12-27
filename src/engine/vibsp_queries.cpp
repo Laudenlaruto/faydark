@@ -36,6 +36,46 @@ struct VISceneBBoxQueryVars {
     VIVect3 corners[8]; // 0x24
 };
 
+class VIScene {
+public:
+    int InsertActor(int actor, int zone, int room);
+};
+
+struct VISceneInsertVars {
+    int pass;
+    int actor;     // 0x4
+    int zone;      // 0x8
+    VIScene *scene; // 0xC
+    VIVect3 corners[8]; // 0x10
+    VISphere sphere;    // 0x70
+};
+
+struct VIZoneRoom {
+    int flags; // 0x0
+    char pad4[0x1C];
+    int pass; // 0x20
+    char pad24[0x54];
+};
+
+struct VIZoneLeaf {
+    int room;
+    int pad4;
+};
+
+struct VIZoneLeafArray {
+    int count;
+    VIZoneLeaf *data;
+
+    VIZoneLeaf &operator[](int i) const { return data[i]; }
+};
+
+struct VIZoneRoomArray {
+    int count;
+    VIZoneRoom *data;
+
+    VIZoneRoom &operator[](int i) const { return data[i]; }
+};
+
 struct VISceneIntersectVars {
     int pass;
     char pad4[0x28];
@@ -65,6 +105,8 @@ struct VIIntArray {
 
 class VIZone {
 public:
+    int InsertActor(int node, VISceneInsertVars &vars);
+    int InsertActor(VISceneInsertVars &vars);
     int QueryIntersection(VISceneIntersectVars &vars);
     int Stream(VISceneStreamRadialVars &vars);
     int QueryIntersection(int node, VISceneIntersectVars &vars);
@@ -85,12 +127,16 @@ public:
     int StreamLeaf(int leaf, VISceneBBoxStreamVars &vars);
 
     char pad0[0x44];
-    VIBspTree tree; // 0x44
-    char pad4C[0x204];
+    VIBspTree tree;         // 0x44
+    VIZoneLeafArray leaves; // 0x4C
+    char pad54[8];
+    VIZoneRoomArray rooms; // 0x5C
+    char pad64[0x1EC];
 };
 
 class VIWorld {
 public:
+    int InsertActor(int node, VISceneInsertVars &vars);
     int StreamLeaf(int leaf, VISceneStreamRadialVars &vars);
     int Stream(int node, VISceneStreamRadialVars &vars);
     int QueryIntersection(int node, VISceneIntersectVars &vars);
@@ -211,6 +257,51 @@ int VIZone::Stream(int node, VISceneBBoxStreamVars &vars)
     if (back) {
         if (Stream(tree.Node(node).back, vars) < 0)
             return -1;
+    }
+    return 0;
+}
+
+int VIZone::InsertActor(int node, VISceneInsertVars &vars)
+{
+    if (node & 0xF0000000) {
+        if (node & 0x40000000)
+        {
+            node &= 0x0FFFFFFF;
+            int room = leaves[node].room;
+            VIZoneRoom &r = rooms[room];
+            if (r.pass != vars.pass) {
+                r.pass = vars.pass;
+                if (vars.scene->InsertActor(vars.actor, vars.zone, room) < 0)
+                    return -1;
+            }
+            return 0;
+        }
+        node &= 0x0FFFFFFF;
+    }
+    float d = vars.sphere.c.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+    if (d > vars.sphere.r) {
+        if (InsertActor(tree.Node(node).front, vars) < 0)
+            return -1;
+    } else if (d < -vars.sphere.r) {
+        if (InsertActor(tree.Node(node).back, vars) < 0)
+            return -1;
+    } else {
+        int front = 0;
+        int back = 0;
+        for (int i = 0; i < 8; i++) {
+            if (tree.Node(node).Dist(vars.corners[i]) > 0.0f)
+                front = 1;
+            else
+                back = 1;
+        }
+        if (front) {
+            if (InsertActor(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
+        if (back) {
+            if (InsertActor(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
     }
     return 0;
 }
@@ -473,6 +564,46 @@ int VIWorld::Stream(int node, VISceneStreamRadialVars &vars)
         }
         if (front) {
             if (Stream(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+
+int VIWorld::InsertActor(int node, VISceneInsertVars &vars)
+{
+    if (node & 0xF0000000) {
+        if (node & 0x40000000) {
+            node &= 0x0FFFFFFF;
+            vars.zone = leafZone[node];
+            if (zones[leafZone[node]].InsertActor(vars) < 0)
+                return -1;
+            return 0;
+        }
+        node &= 0x0FFFFFFF;
+    }
+    float d = vars.sphere.c.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+    if (d > vars.sphere.r) {
+        if (InsertActor(tree.Node(node).front, vars) < 0)
+            return -1;
+    } else if (d < -vars.sphere.r) {
+        if (InsertActor(tree.Node(node).back, vars) < 0)
+            return -1;
+    } else {
+        int front = 0;
+        int back = 0;
+        for (int i = 0; i < 8; i++) {
+            if (tree.Node(node).Dist(vars.corners[i]) > 0.0f)
+                front = 1;
+            else
+                back = 1;
+        }
+        if (front) {
+            if (InsertActor(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
+        if (back) {
+            if (InsertActor(tree.Node(node).back, vars) < 0)
                 return -1;
         }
     }
