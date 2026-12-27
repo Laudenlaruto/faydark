@@ -1040,3 +1040,11 @@ inline of its own (`area(r)`).
 - **`-finline-functions` units** (MPI): inline candidates are emitted at the end of the object; a whole file can match only with it.
 - **`x && call()` returned from a function** may keep an extra saved register; `bool valid = x; if (valid) valid = call(); return valid;` matched retail (connection_is_valid).
 - **Byte-swapping read loops**: `(&out[n - i])[-1] = data[i]` matched every read, where a decrementing `char *to` broke the ones that add a base afterwards.
+
+## Engine queries (2026-12-27)
+
+- **One `jal` with arguments set on two paths** comes from a call in each branch, each with its own result check.
+- **BSP walks** want a node accessor on the tree (`VIBspNode &VIBspTree::Node(int) const`): it gives retail's `addiu sN,this,0x44`.
+- **A midpoint in a ray walk** is written per component (`mid.x = (end.x - start.x) * t + start.x`), not with VIVect3 operators.
+- **Dot-product register order** may need two statements: `float time = a - b; time *= k;`.
+- **`result = F(..) != 0;` and `if (F(..)) result = 1;`** differ (`sltu` against `movn`).

@@ -2,6 +2,19 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (worker run, second): VIZone and VIWorld queries
+- Matched (69 new lines in config/decompiled.txt, 42.668% main code): the VIZone / VIWorld engine queries (forwarders,
+  BSP point, volume, ray and environment-ray walks, leaf and room tests, render-by-volume and by-frustum),
+  VIZoneRoom::Vertex and VIParticleSystem::ShareParticleDefinition.
+- Kept under NONMATCHING: VIZone::FindLeaf (retail forms the tree pointer before reading the root and orders the returns
+  differently), VIWorld::CalcTerrainProfile, CalcTerrainCell and CalcTerrainCellBVolume (registers and load order, far
+  from matching).
+- Tried and dropped: VIZone::Find, VIZone::SetPretranslations, VIClipStack::Pop, VIEnvRay::GetHitPoint,
+  VIMaterial::SetLayerUVSet (15/17; retail ORs in ~0x10) and SetLayerMagFilter, VIHSprite::FindTrigger (15/19),
+  VIGUIText's colour getters and VILightning::SetColor (retail leaves the delay slot empty), VIScene::SetTimeOfDay.
+  The unmatched container members need the alias-set trick in vicontainers.h / vimap.h or are much larger.
+- main/GameObject_3 is still blocked (type_info and operator new[] tooling); no upstream candidates were left.
+
 ## 2026-12-27 (worker run): MPI, DRDP and the network buffer
 - Matched (177 new lines in config/decompiled.txt): SGI vector/uninitialized_copy instantiations, UTF-8, the MPI
   bignum library (src/engine/mpi.cpp, `-finline-functions -G0`), DRDP address/endpoint/route/connection helpers
