@@ -94,7 +94,6 @@ unsigned char *key;
 unsigned char *iv;
 int enc;
 	{
-	memset(&(ctx->c),0,sizeof(ctx->c));
 	}
 
 static void null_cipher(ctx,out,in,inl)

@@ -99,7 +99,13 @@ extern "C" {
 #define	CRYPTO_LOCK_BIO			18
 #define	CRYPTO_LOCK_BIO_GETHOSTBYNAME	19
 #define CRYPTO_LOCK_RSA_BLINDING	20
-#define	CRYPTO_NUM_LOCKS		21
+#define CRYPTO_LOCK_MALLOC_MODE	21
+#define CRYPTO_LOCK_RSA_METHOD	22
+#define CRYPTO_LOCK_DH_METHOD	23
+#define CRYPTO_LOCK_APP_LOCK	24
+#define CRYPTO_LOCK_R_CACHE	25
+#define CRYPTO_LOCK_GET_MODULE	26
+#define	CRYPTO_NUM_LOCKS		27
 
 #define CRYPTO_LOCK		1
 #define CRYPTO_UNLOCK		2
@@ -109,15 +115,15 @@ extern "C" {
 #ifndef NO_LOCKING
 #ifndef CRYPTO_w_lock
 #define CRYPTO_w_lock(type)	\
-	CRYPTO_lock(CRYPTO_LOCK|CRYPTO_WRITE,type,__FILE__,__LINE__)
+	R_lock_ctrl(CRYPTO_LOCK|CRYPTO_WRITE,type,__FILE__,__LINE__)
 #define CRYPTO_w_unlock(type)	\
-	CRYPTO_lock(CRYPTO_UNLOCK|CRYPTO_WRITE,type,__FILE__,__LINE__)
+	R_lock_ctrl(CRYPTO_UNLOCK|CRYPTO_WRITE,type,__FILE__,__LINE__)
 #define CRYPTO_r_lock(type)	\
-	CRYPTO_lock(CRYPTO_LOCK|CRYPTO_READ,type,__FILE__,__LINE__)
+	R_lock_ctrl(CRYPTO_LOCK|CRYPTO_READ,type,__FILE__,__LINE__)
 #define CRYPTO_r_unlock(type)	\
-	CRYPTO_lock(CRYPTO_UNLOCK|CRYPTO_READ,type,__FILE__,__LINE__)
+	R_lock_ctrl(CRYPTO_UNLOCK|CRYPTO_READ,type,__FILE__,__LINE__)
 #define CRYPTO_add(addr,amount,type)	\
-	CRYPTO_add_lock(addr,amount,type,__FILE__,__LINE__)
+	R_locked_add(addr,amount,type,__FILE__,__LINE__)
 #endif
 #else
 #define CRYPTO_w_lock(a)
@@ -134,6 +140,7 @@ extern "C" {
 #define CRYPTO_MEM_CHECK_ON	0x1	/* a bit */
 #define CRYPTO_MEM_CHECK_ENABLE	0x2	/* a bit */
 #define CRYPTO_MEM_CHECK_DISABLE 0x3	/* an enume */
+#define CRYPTO_MEM_CHECK_GET	0x8	/* RSA's */
 
 /*
 typedef struct crypto_mem_st
@@ -155,6 +162,7 @@ typedef struct crypto_ex_data_st
 
 /* This stuff is basically class callback functions
  * The current classes are SSL_CTX, SSL, SSL_SESION, and a few more */
+void CRYPTO_EX_DATA_FUNCS_free();	/* RSA's */
 typedef struct crypto_ex_data_func_st
 	{
 	long argl;	/* Arbitary long */
@@ -223,7 +231,8 @@ typedef struct crypto_ex_data_func_st
 #define Free(addr)	R_free((char *)(addr))
 #define Malloc_locked	R_malloc_locked
 #define Free_locked(addr) R_free_locked((char *)(addr))
-char *R_malloc(int); char *R_realloc(char *, int); char *R_remalloc(char *, int); void R_free(char *); char *R_malloc_locked(int); void R_free_locked(char *);
+char *R_malloc(int); char *R_realloc(char *, int, int); char *R_remalloc(char *, int); void R_free(char *); char *R_malloc_locked(int); void R_free_locked(char *);
+int R_lock_ctrl(int, int, char *, int); int R_locked_add(int *, int, int, char *, int);
 #endif /* WIN32 || MFUNC */
 #endif /* MDEBUG */
 
@@ -338,7 +347,7 @@ void ERR_load_CRYPTO_strings();
 /* Function codes. */
 #define CRYPTO_F_CRYPTO_GET_EX_NEW_INDEX		 100
 #define CRYPTO_F_CRYPTO_GET_NEW_LOCKID			 101
-#define CRYPTO_F_CRYPTO_SET_EX_DATA			 102
+#define CRYPTO_F_CRYPTO_SET_EX_DATA			 101
 
 /* Reason codes. */
  

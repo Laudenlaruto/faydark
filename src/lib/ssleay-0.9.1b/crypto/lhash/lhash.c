@@ -356,7 +356,8 @@ LHASH *lh;
 		{
 		j=(int)lh->num_alloc_nodes*2;
 		n=(LHASH_NODE **)Realloc((char *)lh->b,
-			(unsigned int)sizeof(LHASH_NODE *)*j);
+			(unsigned int)sizeof(LHASH_NODE *)*j,
+			(unsigned int)sizeof(LHASH_NODE *)*lh->num_alloc_nodes);
 		if (n == NULL)
 			{
 /*			fputs("realloc error in lhash",stderr); */
@@ -385,7 +386,8 @@ LHASH *lh;
 	if (lh->p == 0)
 		{
 		n=(LHASH_NODE **)Realloc((char *)lh->b,
-			(unsigned int)(sizeof(LHASH_NODE *)*lh->pmax));
+			(unsigned int)(sizeof(LHASH_NODE *)*lh->pmax),
+			(unsigned int)(sizeof(LHASH_NODE *)*lh->num_alloc_nodes));
 		if (n == NULL)
 			{
 /*			fputs("realloc error in lhash",stderr); */

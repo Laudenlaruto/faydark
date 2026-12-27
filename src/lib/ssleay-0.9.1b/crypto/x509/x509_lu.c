@@ -63,6 +63,7 @@
 
 static STACK *x509_store_meth=NULL;
 static STACK *x509_store_ctx_meth=NULL;
+static int x509_store_ctx_num=0;
 
 X509_LOOKUP *X509_LOOKUP_new(method)
 X509_LOOKUP_METHOD *method;
@@ -231,6 +232,7 @@ X509_STORE *X509_STORE_new()
 	ret->verify_cb=NULL;
 	memset(&ret->ex_data,0,sizeof(CRYPTO_EX_DATA));
 	ret->references=1;
+	CRYPTO_new_ex_data(x509_store_meth,(char *)ret,&ret->ex_data);
 	return(ret);
 	}
 
@@ -353,16 +355,14 @@ X509_OBJECT *ret;
 	return(1);
 	}
 
+/* Faydark: RSA's have certificates only */
 void X509_OBJECT_up_ref_count(a)
 X509_OBJECT *a;
 	{
 	switch (a->type)
 		{
 	case X509_LU_X509:
-		CRYPTO_add(&a->data.x509->references,1,CRYPTO_LOCK_X509);
-		break;
-	case X509_LU_CRL:
-		CRYPTO_add(&a->data.crl->references,1,CRYPTO_LOCK_X509_CRL);
+		X509_reference_inc(a->data.x509);
 		break;
 		}
 	}
@@ -375,9 +375,6 @@ X509_OBJECT *a;
 	case X509_LU_X509:
 		X509_free(a->data.x509);
 		break;
-	case X509_LU_CRL:
-		X509_CRL_free(a->data.crl);
-		break;
 		}
 	}
 
@@ -389,8 +386,6 @@ X509_NAME *name;
 	X509_OBJECT stmp,*tmp;
 	X509 x509_s;
 	X509_CINF cinf_s;
-	X509_CRL crl_s;
-	X509_CRL_INFO crl_info_s;
 
 	stmp.type=type;
 	switch (type)
@@ -400,13 +395,6 @@ X509_NAME *name;
 		x509_s.cert_info= &cinf_s;
 		cinf_s.subject=name;
 		break;
-	case X509_LU_CRL:
-		stmp.data.crl= &crl_s;
-		crl_s.crl= &crl_info_s;
-		crl_info_s.issuer=name;
-		break;
-	default:
-		abort();
 		}
 
 	tmp=(X509_OBJECT *)lh_retrieve(h,(char *)&stmp);
@@ -423,13 +411,15 @@ STACK *chain;
 	ctx->current_method=0;
 	ctx->cert=x509;
 	ctx->untrusted=chain;
-	ctx->last_untrusted=0;
 	ctx->valid=0;
+	ctx->last_untrusted=0;
 	ctx->chain=NULL;
 	ctx->depth=10;
+	ctx->error_depth=0;
 	ctx->error=0;
 	ctx->current_cert=NULL;
 	memset(&(ctx->ex_data),0,sizeof(CRYPTO_EX_DATA));
+	CRYPTO_new_ex_data(x509_store_ctx_meth,(char *)ctx,&(ctx->ex_data));
 	}
 
 void X509_STORE_CTX_cleanup(ctx)
@@ -444,3 +434,40 @@ X509_STORE_CTX *ctx;
 	memset(&ctx->ex_data,0,sizeof(CRYPTO_EX_DATA));
 	}
 
+
+/* Faydark: RSA's from here on */
+int X509_STORE_CTX_cleanup_ex_data()
+	{
+	if (x509_store_ctx_meth != NULL)
+		{
+		sk_pop_free(x509_store_ctx_meth,CRYPTO_EX_DATA_FUNCS_free);
+		x509_store_ctx_meth=NULL;
+		x509_store_ctx_num=0;
+		}
+	return(1);
+	}
+
+X509_STORE_CTX *X509_STORE_CTX_new()
+	{
+	X509_STORE_CTX *ret;
+
+	ret=(X509_STORE_CTX *)Malloc(sizeof(X509_STORE_CTX));
+	if (ret == NULL)
+		X509err(X509_F_X509_STORE_CTX_NEW,ERR_R_MALLOC_FAILURE);
+	return(ret);
+	}
+
+void X509_STORE_CTX_free(ctx)
+X509_STORE_CTX *ctx;
+	{
+	if (ctx->chain != NULL)
+		X509_STORE_CTX_cleanup(ctx);
+	Free(ctx);
+	}
+
+void X509_STORE_CTX_set_depth(ctx,depth)
+X509_STORE_CTX *ctx;
+int depth;
+	{
+	ctx->depth=depth;
+	}

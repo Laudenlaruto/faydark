@@ -361,13 +361,13 @@ int len;
 		else
 			len=strlen((char *)data);
 		}
-	if ((str->length < len) || (str->data == NULL))
+	if (((int)str->length < len) || (str->data == NULL))
 		{
 		c=(char *)str->data;
 		if (c == NULL)
 			str->data=(unsigned char *)Malloc(len+1);
 		else
-			str->data=(unsigned char *)Realloc(c,len+1);
+			str->data=(unsigned char *)Realloc(c,len+1,0);
 
 		if (str->data == NULL)
 			{
@@ -382,6 +382,7 @@ int len;
 		/* an alowance for strings :-) */
 		str->data[len]='\0';
 		}
+	str->flags=0;
 	return(1);
 	}
 

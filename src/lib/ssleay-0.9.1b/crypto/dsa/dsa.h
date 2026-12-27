@@ -111,6 +111,14 @@ typedef struct dsa_st
 #ifndef NOPROTO
 
 DSA *	DSA_new(void);
+/* RSA's */
+DSA *	DSA_new_internal(void);
+void	DSA_free_internal(DSA *r);
+DSA *	DSA_params_dup(DSA *dsa);
+int	dsa_size_cb();
+int	dsa_sign_cb();
+int	dsa_sign_setup_cb();
+int	dsa_verify_cb();
 int	DSA_size(DSA *);
 	/* next 4 return -1 on error */
 int	DSA_sign_setup( DSA *dsa,BN_CTX *ctx_in,BIGNUM **kinvp,BIGNUM **rp);
@@ -191,6 +199,7 @@ int	DSA_print_fp();
 #define DSA_F_DSA_VERIFY				 108
 
 /* Reason codes. */
+#define DSA_R_NOT_SET					 14	/* RSA's */
 #define DSA_R_DATA_TOO_LARGE_FOR_KEY_SIZE		 100
  
 #ifdef  __cplusplus

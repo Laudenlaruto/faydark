@@ -106,11 +106,11 @@ int len;
 		str->length=len;
 		return(len);
 		}
-	n=(len+3)/3*4;
+	n=len+16;
 	if (str->data == NULL)
 		ret=(char *)Malloc(n);
 	else
-		ret=(char *)Realloc(str->data,n);
+		ret=(char *)Realloc(str->data,n,str->max);
 	if (ret == NULL)
 		{
 		BUFerr(BUF_F_BUF_MEM_GROW,ERR_R_MALLOC_FAILURE);

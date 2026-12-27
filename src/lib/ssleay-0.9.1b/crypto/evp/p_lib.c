@@ -77,7 +77,7 @@ EVP_PKEY *pkey;
 	{
 #ifndef NO_RSA
 	if (pkey->type == EVP_PKEY_RSA)
-		return(BN_num_bits(pkey->pkey.rsa->n));
+		return(RSA_size(pkey->pkey.rsa)*8);
 	else
 #endif
 #ifndef NO_DSA
@@ -295,3 +295,53 @@ EVP_PKEY *x;
 		}
 	}
 
+
+/* Faydark: RSA's, written from retail's code */
+void EVP_PKEY_reference_inc(pkey)
+EVP_PKEY *pkey;
+	{
+#line 174
+	CRYPTO_add(&pkey->references,1,CRYPTO_LOCK_EVP_PKEY);
+	}
+
+int EVP_PKEY_key_type(pkey)
+EVP_PKEY *pkey;
+	{
+	return(EVP_PKEY_type(pkey->type));
+	}
+
+int EVP_PKEY_save_type(pkey)
+EVP_PKEY *pkey;
+	{
+	return(pkey->save_type);
+	}
+
+struct rsa_st *EVP_PKEY_get_RSA(pkey)
+EVP_PKEY *pkey;
+	{
+	struct rsa_st *ret=NULL;
+
+	if (pkey != NULL)
+		ret=pkey->pkey.rsa;
+	return(ret);
+	}
+
+struct dsa_st *EVP_PKEY_get_DSA(pkey)
+EVP_PKEY *pkey;
+	{
+	struct dsa_st *ret=NULL;
+
+	if (pkey != NULL)
+		ret=pkey->pkey.dsa;
+	return(ret);
+	}
+
+struct dh_st *EVP_PKEY_get_DH(pkey)
+EVP_PKEY *pkey;
+	{
+	struct dh_st *ret=NULL;
+
+	if (pkey != NULL)
+		ret=pkey->pkey.dh;
+	return(ret);
+	}

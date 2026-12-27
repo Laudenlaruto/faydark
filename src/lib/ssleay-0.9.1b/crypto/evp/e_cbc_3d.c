@@ -81,8 +81,7 @@ static EVP_CIPHER d_cbc_ede_cipher2=
 	des_cbc_ede_init_key,
 	des_cbc_ede_cipher,
 	NULL,
-	sizeof(EVP_CIPHER_CTX)-sizeof((((EVP_CIPHER_CTX *)NULL)->c))+
-		sizeof((((EVP_CIPHER_CTX *)NULL)->c.des_ede)),
+	sizeof(((EVP_CIPHER_DATA *)NULL)->des_ede),
 	EVP_CIPHER_get_asn1_iv,
 	EVP_CIPHER_set_asn1_iv,
 	};
@@ -94,8 +93,7 @@ static EVP_CIPHER d_cbc_ede_cipher3=
 	des_cbc_ede3_init_key,
 	des_cbc_ede_cipher,
 	NULL,
-	sizeof(EVP_CIPHER_CTX)-sizeof((((EVP_CIPHER_CTX *)NULL)->c))+
-		sizeof((((EVP_CIPHER_CTX *)NULL)->c.des_ede)),
+	sizeof(((EVP_CIPHER_DATA *)NULL)->des_ede),
 	EVP_CIPHER_set_asn1_iv,
 	EVP_CIPHER_get_asn1_iv,
 	};
@@ -122,11 +120,11 @@ int enc;
 
 	if (key != NULL)
 		{
-		des_set_key((des_cblock *)key,ctx->c.des_ede.ks1);
-		des_set_key((des_cblock *)&(key[8]),ctx->c.des_ede.ks2);
-		memcpy( (char *)ctx->c.des_ede.ks3,
-			(char *)ctx->c.des_ede.ks1,
-			sizeof(ctx->c.des_ede.ks1));
+		des_set_key((des_cblock *)key,((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks1);
+		des_set_key((des_cblock *)&(key[8]),((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks2);
+		memcpy( (char *)((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks3,
+			(char *)((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks1,
+			sizeof(((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks1));
 		}
 	}
 
@@ -142,9 +140,9 @@ int enc;
 
 	if (key != NULL)
 		{
-		des_set_key((des_cblock *)key,ctx->c.des_ede.ks1);
-		des_set_key((des_cblock *)&(key[8]),ctx->c.des_ede.ks2);
-		des_set_key((des_cblock *)&(key[16]),ctx->c.des_ede.ks3);
+		des_set_key((des_cblock *)key,((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks1);
+		des_set_key((des_cblock *)&(key[8]),((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks2);
+		des_set_key((des_cblock *)&(key[16]),((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks3);
 		}
 	}
 
@@ -156,8 +154,8 @@ unsigned int inl;
 	{
 	des_ede3_cbc_encrypt(
 		(des_cblock *)in,(des_cblock *)out,
-		(long)inl, ctx->c.des_ede.ks1,
-		ctx->c.des_ede.ks2,ctx->c.des_ede.ks3,
+		(long)inl, ((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks1,
+		((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks2,((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks3,
 		(des_cblock *)&(ctx->iv[0]),
 		ctx->encrypt);
 	}

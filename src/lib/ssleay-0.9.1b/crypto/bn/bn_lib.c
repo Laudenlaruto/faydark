@@ -59,6 +59,7 @@
 #include <stdio.h>
 #include "cryptlib.h"
 #include "bn_lcl.h"
+#include "r_os.h"
 
 char *BN_version="Big Number part of SSLeay 0.9.1a 06-Jul-1998";
 
@@ -244,18 +245,9 @@ BIGNUM *a;
 	BN_ULONG l;
 	int i;
 
-	bn_check_top(a);
-
 	if (a->top == 0) return(0);
 	l=a->d[a->top-1];
 	i=(a->top-1)*BN_BITS2;
-	if (l == 0)
-		{
-#if !defined(NO_STDIO) && !defined(WIN16)
-		fprintf(stderr,"BAD TOP VALUE\n");
-#endif
-		abort();
-		}
 	return(i+BN_num_bits_word(l));
 	}
 
@@ -364,85 +356,28 @@ BIGNUM *bn_expand2(b, words)
 BIGNUM *b;
 int words;
 	{
-	BN_ULONG *A,*B,*a;
-	int i,j;
+	BN_ULONG *a;
 
+#line 340
+	R_DIAG_CHECK_STACK();
 	bn_check_top(b);
 
 	if (words > b->max)
 		{
-		bn_check_top(b);	
 		if (BN_get_flags(b,BN_FLG_STATIC_DATA))
 			{
 			BNerr(BN_F_BN_EXPAND2,BN_R_EXPAND_ON_STATIC_BIGNUM_DATA);
 			return(NULL);
 			}
-		a=A=(BN_ULONG *)Malloc(sizeof(BN_ULONG)*(words+1));
-		if (A == NULL)
+		a=(BN_ULONG *)Malloc(sizeof(BN_ULONG)*(words+1));
+		if (a == NULL)
 			{
 			BNerr(BN_F_BN_EXPAND2,ERR_R_MALLOC_FAILURE);
 			return(NULL);
 			}
-memset(A,0x5c,sizeof(BN_ULONG)*(words+1));
-#if 1
-		B=b->d;
-		if (B != NULL)
+		if (b->d != NULL)
 			{
-			for (i=b->top&(~7); i>0; i-=8)
-				{
-				A[0]=B[0]; A[1]=B[1]; A[2]=B[2]; A[3]=B[3];
-				A[4]=B[4]; A[5]=B[5]; A[6]=B[6]; A[7]=B[7];
-				A+=8;
-				B+=8;
-				}
-			switch (b->top&7)
-				{
-			case 7:
-				A[6]=B[6];
-			case 6:
-				A[5]=B[5];
-			case 5:
-				A[4]=B[4];
-			case 4:
-				A[3]=B[3];
-			case 3:
-				A[2]=B[2];
-			case 2:
-				A[1]=B[1];
-			case 1:
-				A[0]=B[0];
-			case 0:
-				/* I need the 'case 0' entry for utrix cc.
-				 * If the optimiser is turned on, it does the
-				 * switch table by doing
-				 * a=top&7
-				 * a--;
-				 * goto jump_table[a];
-				 * If top is 0, this makes us jump to 0xffffffc 
-				 * which is rather bad :-(.
-				 * eric 23-Apr-1998
-				 */
-				;
-				}
-			B= &(b->d[b->top]);
-			j=b->max-8;
-			for (i=b->top; i<j; i+=8)
-				{
-				B[0]=0; B[1]=0; B[2]=0; B[3]=0;
-				B[4]=0; B[5]=0; B[6]=0; B[7]=0;
-				B+=8;
-				}
-			for (j+=8; i<j; i++)
-				{
-				B[0]=0;
-				B++;
-				}
-#else
-			memcpy(a->d,b->d,sizeof(b->d[0])*b->top);
-#endif
-		
-/*		memset(&(p[b->max]),0,((words+1)-b->max)*sizeof(BN_ULONG)); */
-/*	{ int i; for (i=b->max; i<words+1; i++) p[i]=i;} */
+			memcpy(a,b->d,sizeof(b->d[0])*b->top);
 			Free(b->d);
 			}
 
@@ -450,6 +385,22 @@ memset(A,0x5c,sizeof(BN_ULONG)*(words+1));
 		b->max=words;
 		}
 	return(b);
+	}
+
+/* Faydark: RSA's: at least that many words, the new ones 0 */
+void bn_zexpand(a, words)
+BIGNUM *a;
+int words;
+	{
+	int i;
+
+	if (a->top < words)
+		{
+		if (a->max < words)
+			bn_expand2(a,words);
+		for (i=a->top; i<words; i++)
+			a->d[i]=0;
+		}
 	}
 
 BIGNUM *BN_dup(a)
@@ -476,54 +427,7 @@ BIGNUM *b;
 	if (a == b) return(a);
 	if (bn_wexpand(a,b->top) == NULL) return(NULL);
 
-#if 1
-	A=a->d;
-	B=b->d;
-	for (i=b->top&(~7); i>0; i-=8)
-		{
-		A[0]=B[0];
-		A[1]=B[1];
-		A[2]=B[2];
-		A[3]=B[3];
-		A[4]=B[4];
-		A[5]=B[5];
-		A[6]=B[6];
-		A[7]=B[7];
-		A+=8;
-		B+=8;
-		}
-	switch (b->top&7)
-		{
-	case 7:
-		A[6]=B[6];
-	case 6:
-		A[5]=B[5];
-	case 5:
-		A[4]=B[4];
-	case 4:
-		A[3]=B[3];
-	case 3:
-		A[2]=B[2];
-	case 2:
-		A[1]=B[1];
-	case 1:
-		A[0]=B[0];
-        case 0:
-		/* I need the 'case 0' entry for utrix cc.
-		 * If the optimiser is turned on, it does the
-		 * switch table by doing
-		 * a=top&7
-		 * a--;
-		 * goto jump_table[a];
-		 * If top is 0, this makes us jump to 0xffffffc which is
-		 * rather bad :-(.
-		 * eric 23-Apr-1998
-		 */
-		;
-		}
-#else
 	memcpy(a->d,b->d,sizeof(b->d[0])*b->top);
-#endif
 
 /*	memset(&(a->d[b->top]),0,sizeof(a->d[0])*(a->max-b->top));*/
 	a->top=b->top;

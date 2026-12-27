@@ -62,9 +62,9 @@
  */
 
 #define NUM_NID 140
-#define NUM_SN 97
-#define NUM_LN 124
-#define NUM_OBJ 98
+#define NUM_SN 100
+#define NUM_LN 127
+#define NUM_OBJ 101
 
 static unsigned char lvalues[611]={
 0x00,                                        /* [  0] OBJ_undef */

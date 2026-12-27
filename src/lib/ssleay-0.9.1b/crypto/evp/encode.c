@@ -110,6 +110,27 @@ static unsigned char data_ascii2bin[128]={
 	0x31,0x32,0x33,0xFF,0xFF,0xFF,0xFF,0xFF,
 	};
 
+/* Faydark: RSA's */
+EVP_ENCODE_CTX *EVP_ENCODE_CTX_new()
+	{
+	EVP_ENCODE_CTX *ret;
+
+	ret=(EVP_ENCODE_CTX *)Malloc(sizeof(EVP_ENCODE_CTX));
+	if (ret == NULL)
+		{
+		EVPerr(EVP_F_EVP_ENCODE_CTX_NEW,ERR_R_MALLOC_FAILURE);
+		return(NULL);
+		}
+	memset(ret,0,sizeof(EVP_ENCODE_CTX));
+	return(ret);
+	}
+
+void EVP_ENCODE_CTX_free(ctx)
+EVP_ENCODE_CTX *ctx;
+	{
+	Free(ctx);
+	}
+
 void EVP_EncodeInit(ctx)
 EVP_ENCODE_CTX *ctx;
 	{

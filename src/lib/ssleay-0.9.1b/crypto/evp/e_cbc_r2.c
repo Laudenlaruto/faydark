@@ -94,8 +94,7 @@ static EVP_CIPHER r2_cbc_cipher=
 	rc2_cbc_init_key,
 	rc2_cbc_cipher,
 	NULL,
-	sizeof(EVP_CIPHER_CTX)-sizeof((((EVP_CIPHER_CTX *)NULL)->c))+
-		sizeof((((EVP_CIPHER_CTX *)NULL)->c.rc2_ks)),
+	sizeof(((EVP_CIPHER_DATA *)NULL)->rc2_ks),
 	rc2_set_asn1_type_and_iv,
 	rc2_get_asn1_type_and_iv,
 	};
@@ -107,8 +106,7 @@ static EVP_CIPHER r2_64_cbc_cipher=
 	rc2_cbc_init_key,
 	rc2_cbc_cipher,
 	NULL,
-	sizeof(EVP_CIPHER_CTX)-sizeof((((EVP_CIPHER_CTX *)NULL)->c))+
-		sizeof((((EVP_CIPHER_CTX *)NULL)->c.rc2_ks)),
+	sizeof(((EVP_CIPHER_DATA *)NULL)->rc2_ks),
 	rc2_set_asn1_type_and_iv,
 	rc2_get_asn1_type_and_iv,
 	};
@@ -120,8 +118,7 @@ static EVP_CIPHER r2_40_cbc_cipher=
 	rc2_cbc_init_key,
 	rc2_cbc_cipher,
 	NULL,
-	sizeof(EVP_CIPHER_CTX)-sizeof((((EVP_CIPHER_CTX *)NULL)->c))+
-		sizeof((((EVP_CIPHER_CTX *)NULL)->c.rc2_ks)),
+	sizeof(((EVP_CIPHER_DATA *)NULL)->rc2_ks),
 	rc2_set_asn1_type_and_iv,
 	rc2_get_asn1_type_and_iv,
 	};
@@ -151,7 +148,7 @@ int enc;
 		memcpy(&(ctx->oiv[0]),iv,8);
 	memcpy(&(ctx->iv[0]),&(ctx->oiv[0]),8);
 	if (key != NULL)
-		RC2_set_key(&(ctx->c.rc2_ks),EVP_CIPHER_CTX_key_length(ctx),
+		RC2_set_key(&(((EVP_CIPHER_DATA *)ctx->data)->rc2_ks),EVP_CIPHER_CTX_key_length(ctx),
 			key,EVP_CIPHER_CTX_key_length(ctx)*8);
 	}
 
@@ -163,7 +160,7 @@ unsigned int inl;
 	{
 	RC2_cbc_encrypt(
 		in,out,(long)inl,
-		&(ctx->c.rc2_ks),&(ctx->iv[0]),
+		&(((EVP_CIPHER_DATA *)ctx->data)->rc2_ks),&(ctx->iv[0]),
 		ctx->encrypt);
 	}
 
@@ -213,7 +210,7 @@ ASN1_TYPE *type;
 			return(-1);
 		if (e != EVP_CIPHER_CTX_cipher(c))
 			{
-			EVP_CIPHER_CTX_cipher(c)=e;
+			c->cipher=e;
 			rc2_cbc_init_key(c,NULL,NULL,1);
 			}
 		}

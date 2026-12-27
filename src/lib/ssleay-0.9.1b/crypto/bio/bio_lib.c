@@ -62,9 +62,137 @@
 #include "cryptlib.h"
 #include "bio.h"
 #include "stack.h"
+#include "r_global.h"
 
-static STACK *bio_meth=NULL;
 static int bio_meth_num=0;
+
+/* Faydark: macros in SSLeay's bio.h */
+void BIO_set_flags(b,f)
+BIO *b;
+int f;
+	{
+	b->flags|=f;
+	}
+
+int BIO_get_flags(b)
+BIO *b;
+	{
+	return(b->flags);
+	}
+
+void BIO_set_retry_special(b)
+BIO *b;
+	{
+	b->flags|=(BIO_FLAGS_IO_SPECIAL|BIO_FLAGS_SHOULD_RETRY);
+	}
+
+void BIO_set_retry_read(b)
+BIO *b;
+	{
+	b->flags|=(BIO_FLAGS_READ|BIO_FLAGS_SHOULD_RETRY);
+	}
+
+void BIO_set_retry_write(b)
+BIO *b;
+	{
+	b->flags|=(BIO_FLAGS_WRITE|BIO_FLAGS_SHOULD_RETRY);
+	}
+
+void BIO_clear_flags(b,f)
+BIO *b;
+int f;
+	{
+	b->flags&= ~(f);
+	}
+
+void BIO_clear_retry_flags(b)
+BIO *b;
+	{
+	b->flags&= ~(BIO_FLAGS_RWS|BIO_FLAGS_SHOULD_RETRY);
+	}
+
+int BIO_get_retry_flags(b)
+BIO *b;
+	{
+	return(b->flags&(BIO_FLAGS_RWS|BIO_FLAGS_SHOULD_RETRY));
+	}
+
+int BIO_should_read(b)
+BIO *b;
+	{
+	return(b->flags & BIO_FLAGS_READ);
+	}
+
+int BIO_should_write(b)
+BIO *b;
+	{
+	return(b->flags & BIO_FLAGS_WRITE);
+	}
+
+int BIO_should_io_special(b)
+BIO *b;
+	{
+	return(b->flags & BIO_FLAGS_IO_SPECIAL);
+	}
+
+int BIO_retry_type(b)
+BIO *b;
+	{
+	return(b->flags & BIO_FLAGS_RWS);
+	}
+
+int BIO_should_retry(b)
+BIO *b;
+	{
+	return(b->flags & BIO_FLAGS_SHOULD_RETRY);
+	}
+
+void BIO_set_cb(b,cb)
+BIO *b;
+long (*cb)();
+	{
+	b->callback=cb;
+	}
+
+void BIO_set_cb_arg(b,arg)
+BIO *b;
+char *arg;
+	{
+	b->cb_arg=arg;
+	}
+
+char *BIO_get_cb_arg(b)
+BIO *b;
+	{
+	return(b->cb_arg);
+	}
+
+long (*BIO_get_cb(b))()
+BIO *b;
+	{
+	return(b->callback);
+	}
+
+void BIO_set_bio_cb(b,cb,arg)
+BIO *b;
+long (*cb)();
+char *arg;
+	{
+	b->callback=cb;
+	b->cb_arg=arg;
+	}
+
+char *BIO_method_name(b)
+BIO *b;
+	{
+	return(b->method->name);
+	}
+
+int BIO_method_type(b)
+BIO *b;
+	{
+	return(b->method->type);
+	}
 
 BIO *BIO_new(method)
 BIO_METHOD *method;
@@ -89,6 +217,8 @@ int BIO_set(bio,method)
 BIO *bio;
 BIO_METHOD *method;
 	{
+	STACK *meth=get_common_global()->bio_meth;
+
 	bio->method=method;
 	bio->callback=NULL;
 	bio->cb_arg=NULL;
@@ -103,7 +233,9 @@ BIO_METHOD *method;
 	bio->references=1;
 	bio->num_read=0L;
 	bio->num_write=0L;
-	CRYPTO_new_ex_data(bio_meth,(char *)bio,&bio->ex_data);
+	bio->ex_data=(CRYPTO_EX_DATA *)Malloc(sizeof(CRYPTO_EX_DATA));
+	if (bio->ex_data == NULL) return(0);
+	CRYPTO_new_ex_data(meth,(char *)bio,bio->ex_data);
 	if (method->create != NULL)
 		if (!method->create(bio))
 			return(0);
@@ -114,9 +246,11 @@ int BIO_free(a)
 BIO *a;
 	{
 	int ret=0,i;
+	STACK *meth=get_common_global()->bio_meth;
 
 	if (a == NULL) return(0);
 
+#line 127
 	i=CRYPTO_add(&a->references,-1,CRYPTO_LOCK_BIO);
 #ifdef REF_PRINT
 	REF_PRINT("BIO",a);
@@ -133,7 +267,11 @@ BIO *a;
 		((i=(int)a->callback(a,BIO_CB_FREE,NULL,0,0L,1L)) <= 0))
 			return(i);
 
-	CRYPTO_free_ex_data(bio_meth,(char *)a,&a->ex_data);
+	if (a->ex_data != NULL)
+		{
+		CRYPTO_free_ex_data(meth,(char *)a,a->ex_data);
+		Free(a->ex_data);
+		}
 
 	if ((a->method == NULL) || (a->method->destroy == NULL)) return(1);
 	ret=a->method->destroy(a);
@@ -208,12 +346,22 @@ int inl;
 
 	if (i > 0) b->num_write+=(unsigned long)i;
 
+	if (b->flags & BIO_FLAGS_AUTO_FLUSH)
+		{
+		if ((i=(int)BIO_ctrl(b,BIO_CTRL_FLUSH,0L,NULL)) <= 0)
+			return(i);
+		}
+
 	/* This is evil and not thread safe.  If the BIO has been freed,
 	 * we must not call the callback.  The only way to be able to
 	 * determine this is the reference count which is now invalid since
 	 * the memory has been free()ed.
 	 */
-	if (b->references <= 0) abort();
+	if (b->references <= 0)
+		{
+		BIOerr(BIO_F_BIO_WRITE,BIO_R_BAD_REFERENCE_COUNT);
+		return(0);
+		}
 	if (cb != NULL) /* && (b->references >= 1)) */
 		i=(int)cb(b,BIO_CB_WRITE|BIO_CB_RETURN,in,inl,
 			0L,(long)i);
@@ -470,7 +618,7 @@ BIO *in;
 			}
 
 	        /* copy app data */
-	        if (!CRYPTO_dup_ex_data(bio_meth,&new->ex_data,&bio->ex_data))
+	        if (!CRYPTO_dup_ex_data(get_common_global()->bio_meth,new->ex_data,bio->ex_data))
 	                goto err;
 
 		if (ret == NULL)
@@ -506,7 +654,7 @@ int (*dup_func)();
 void (*free_func)();
         {
         bio_meth_num++;
-        return(CRYPTO_get_ex_new_index(bio_meth_num-1,&bio_meth,
+        return(CRYPTO_get_ex_new_index(bio_meth_num-1,&(get_common_global()->bio_meth),
                 argl,argp,new_func,dup_func,free_func));
         }
 
@@ -515,13 +663,13 @@ BIO *bio;
 int idx;
 char *data;
 	{
-	return(CRYPTO_set_ex_data(&(bio->ex_data),idx,data));
+	return(CRYPTO_set_ex_data(bio->ex_data,idx,data));
 	}
 
 char *BIO_get_ex_data(bio,idx)
 BIO *bio;
 int idx;
 	{
-	return(CRYPTO_get_ex_data(&(bio->ex_data),idx));
+	return(CRYPTO_get_ex_data(bio->ex_data,idx));
 	}
 

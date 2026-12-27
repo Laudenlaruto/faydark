@@ -116,26 +116,46 @@ BN_ULONG w;
 	BN_ULONG l;
 	int i;
 
+	/* Faydark: RSA's */
+	if (w == 0) return(1);
 	if (a->neg)
 		{
-		a->neg=0;
-		i=BN_sub_word(a,w);
-		if (!BN_is_zero(a))
+		if (a->top > 1)
+			{
+			a->neg=0;
+			i=BN_sub_word(a,w);
 			a->neg=1;
-		return(i);
-		}
-	w&=BN_MASK2;
-	if (bn_wexpand(a,a->top+1) == NULL) return(0);
-	i=0;
-	for (;;)
-		{
-		l=(a->d[i]+(BN_ULONG)w)&BN_MASK2;
-		a->d[i]=l;
-		if (w > l)
-			w=1;
+			return(i);
+			}
+		l=a->d[0];
+		if (l > w)
+			a->d[0]=l-w;
+		else if (l < w)
+			{
+			a->neg=0;
+			a->d[0]=w-l;
+			}
 		else
-			break;
-		i++;
+			{
+			a->neg=0;
+			a->top=0;
+			}
+		return(1);
+		}
+	if (bn_wexpand(a,a->top+1) == NULL) return(0);
+	a->d[a->top]=0;
+	i=0;
+	l=a->d[0]+w;
+	a->d[0]=l;
+	if (l < w)
+		{
+		for (;;)
+			{
+			i++;
+			l=a->d[i]+1;
+			a->d[i]=l;
+			if (l != 0) break;
+			}
 		}
 	if (i >= a->top)
 		a->top++;
@@ -146,8 +166,11 @@ int BN_sub_word(a, w)
 BIGNUM *a;
 BN_ULONG w;
 	{
+	BN_ULONG l;
 	int i;
 
+	/* Faydark: RSA's */
+	if (w == 0) return(1);
 	if (a->neg)
 		{
 		a->neg=0;
@@ -155,12 +178,26 @@ BN_ULONG w;
 		a->neg=1;
 		return(i);
 		}
-
-	w&=BN_MASK2;
-	if ((a->top == 1) && (a->d[0] < w))
+	if (a->top <= 1)
 		{
-		a->d[0]=w-a->d[0];
-		a->neg=1;
+		if (a->top == 0)
+			{
+			if (bn_wexpand(a,1) == NULL) return(0);
+			a->d[0]=w;
+			a->neg=1;
+			a->top=1;
+			return(1);
+			}
+		l=a->d[0];
+		if (l == w)
+			a->top=0;
+		else if (l > w)
+			a->d[0]=l-w;
+		else
+			{
+			a->neg=1;
+			a->d[0]=w-l;
+			}
 		return(1);
 		}
 	i=0;
@@ -173,7 +210,7 @@ BN_ULONG w;
 			}
 		else
 			{
-			a->d[i]=(a->d[i]-w)&BN_MASK2;
+			a->d[i]-=w;
 			i++;
 			w=1;
 			}

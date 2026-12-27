@@ -62,6 +62,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 
+#include "r_os.h"
 #include "crypto.h"
 #include "cryptlib.h"
 #include "lhash.h"
@@ -407,69 +408,37 @@ end:
 	return(ok);
 	}
 
+/* Faydark: RSA's have R_TIMEs */
 int X509_cmp_current_time(ctm)
 ASN1_UTCTIME *ctm;
 	{
-	char *str;
-	ASN1_UTCTIME atm;
-	time_t offset;
-	char buff1[24],buff2[24],*p;
-	int i,j;
+	R_TIME *now,*t;
+	int ret;
 
-	p=buff1;
-	i=ctm->length;
-	str=(char *)ctm->data;
-	if ((i < 11) || (i > 17)) return(0);
-	memcpy(p,str,10);
-	p+=10;
-	str+=10;
-
-	if ((*str == 'Z') || (*str == '-') || (*str == '+'))
-		{ *(p++)='0'; *(p++)='0'; }
-	else	{ *(p++)= *(str++); *(p++)= *(str++); }
-	*(p++)='Z';
-	*(p++)='\0';
-
-	if (*str == 'Z')
-		offset=0;
-	else
-		{
-		if ((*str != '+') && (str[5] != '-'))
-			return(0);
-		offset=((str[1]-'0')*10+(str[2]-'0'))*60;
-		offset+=(str[3]-'0')*10+(str[4]-'0');
-		if (*str == '-')
-			offset= -offset;
-		}
-	atm.type=V_ASN1_UTCTIME;
-	atm.length=sizeof(buff2);
-	atm.data=(unsigned char *)buff2;
-
-	X509_gmtime_adj(&atm,-offset);
-
-	i=(buff1[0]-'0')*10+(buff1[1]-'0');
-	if (i < 70) i+=100;
-	j=(buff2[0]-'0')*10+(buff2[1]-'0');
-	if (j < 70) j+=100;
-
-	if (i < j) return (-1);
-	if (i > j) return (1);
-	i=strcmp(buff1,buff2);
-	if (i == 0) /* wait a second then return younger :-) */
-		return(-1);
-	else
-		return(i);
+	now=R_time_new();
+	t=R_time_new();
+	R_time(now);
+	if (ctm->type == V_ASN1_UTCTIME)
+		R_time_import(ctm->data,ctm->length,1,t);
+	ret=R_time_cmp(t,now);
+	R_time_free(t);
+	R_time_free(now);
+	return(ret);
 	}
 
 ASN1_UTCTIME *X509_gmtime_adj(s, adj)
 ASN1_UTCTIME *s;
 long adj;
 	{
-	time_t t;
+	R_TIME *t;
+	ASN1_UTCTIME *ret;
 
-	time(&t);
-	t+=adj;
-	return(ASN1_UTCTIME_set(s,t));
+	t=R_time_new();
+	R_time(t);
+	R_time_offset(t,t,(int)adj,0);
+	ret=ASN1_UTCTIME_set(s,t);
+	R_time_free(t);
+	return(ret);
 	}
 
 int X509_get_pubkey_parameters(pkey,chain)
@@ -567,9 +536,9 @@ X509_CRL *x;
 		X509err(X509_F_X509_STORE_ADD_CRL,ERR_R_MALLOC_FAILURE);
 		return(0);
 		}
-	obj->type=X509_LU_CRL;
-	obj->data.crl=x;
+	/* Faydark: RSA's forget to put the CRL into the object */
 
+#line 113 "./crypto/x509/../../crypto/x509/x509_st.c"
 	CRYPTO_w_lock(CRYPTO_LOCK_X509_STORE);
 
 	X509_OBJECT_up_ref_count(obj);
@@ -585,6 +554,7 @@ X509_CRL *x;
 		ret=0;
 		}
 
+#line 128 "./crypto/x509/../../crypto/x509/x509_st.c"
 	CRYPTO_w_unlock(CRYPTO_LOCK_X509_STORE);
 
 	return(ret);	

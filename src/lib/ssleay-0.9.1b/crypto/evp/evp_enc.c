@@ -62,24 +62,115 @@
 
 char *EVP_version="EVP part of SSLeay 0.9.1a 06-Jul-1998";
 
-void EVP_CIPHER_CTX_init(ctx)
+/* Faydark: RSA's from here to EVP_CIPHER_CTX_new, written from retail's code: a cipher's own data is allocated, as for digests */
+void EVP_Cipher(ctx,out,in,inl)
 EVP_CIPHER_CTX *ctx;
+unsigned char *out;
+unsigned char *in;
+unsigned int inl;
 	{
-	memset(ctx,0,sizeof(EVP_CIPHER_CTX));
-	/* ctx->cipher=NULL; */
+	ctx->cipher->do_cipher(ctx,out,in,inl);
 	}
 
-void EVP_CipherInit(ctx,data,key,iv,enc)
+int EVP_CIPHER_CTX_set_cipher(ctx,cipher)
+EVP_CIPHER_CTX *ctx;
+EVP_CIPHER *cipher;
+	{
+	if (ctx->cipher != NULL)
+		{
+		if (ctx->data != NULL)
+			memset(ctx->data,0,ctx->data_size);
+		if ((cipher == NULL) || (ctx->data_size != cipher->ctx_size))
+			{
+			Free(ctx->data);
+			ctx->data=NULL;
+			}
+		}
+	if ((cipher != NULL) && (ctx->data == NULL) && (cipher->ctx_size > 0))
+		{
+		ctx->data=Malloc(cipher->ctx_size);
+		if (ctx->data == NULL)
+			{
+			EVPerr(EVP_F_EVP_CIPHER_CTX_SET_CIPHER,ERR_R_MALLOC_FAILURE);
+			return(0);
+			}
+		}
+	if (cipher != NULL)
+		{
+		ctx->data_size=cipher->ctx_size;
+		if (cipher->ctx_size > 0)
+			memset(ctx->data,0,cipher->ctx_size);
+		ctx->cipher=cipher;
+		}
+	ctx->key_len=0;
+	ctx->ex_long=0;
+	return(1);
+	}
+
+int EVP_CIPHER_CTX_init(ctx)
+EVP_CIPHER_CTX *ctx;
+	{
+	ctx->encrypt=1;
+	ctx->buf_len=0;
+	memset(ctx->oiv,0,EVP_MAX_IV_LENGTH);
+	memset(ctx->iv,0,EVP_MAX_IV_LENGTH);
+	memset(ctx->buf,0,EVP_MAX_IV_LENGTH);
+	ctx->num=0;
+	if ((ctx->cipher != NULL) && (ctx->data_size != ctx->cipher->ctx_size))
+		{
+		if (ctx->data != NULL)
+			{
+			memset(ctx->data,0,ctx->data_size);
+			Free(ctx->data);
+			}
+		ctx->data=Malloc(ctx->cipher->ctx_size);
+		if (ctx->data == NULL)
+			{
+			EVPerr(EVP_F_EVP_CIPHER_CTX_INIT,ERR_R_MALLOC_FAILURE);
+			return(0);
+			}
+		ctx->data_size=ctx->cipher->ctx_size;
+		}
+	if (ctx->data != NULL)
+		memset(ctx->data,0,ctx->data_size);
+	ctx->key_len=0;
+	ctx->ex_long=0;
+	return(1);
+	}
+
+EVP_CIPHER_CTX *EVP_CIPHER_CTX_new()
+	{
+	EVP_CIPHER_CTX *ret;
+
+	ret=(EVP_CIPHER_CTX *)Malloc(sizeof(EVP_CIPHER_CTX));
+	if (ret == NULL) goto err;
+	ret->cipher=NULL;
+	ret->data=NULL;
+	ret->data_size=0;
+	ret->unknown7C=0;
+	ret->key_len=0;
+	ret->ex_long=0;
+	if (!EVP_CIPHER_CTX_init(ret)) goto err;
+	return(ret);
+err:
+	if (ret != NULL) Free(ret);
+	EVPerr(EVP_F_EVP_CIPHER_CTX_NEW,ERR_R_MALLOC_FAILURE);
+	return(NULL);
+	}
+
+int EVP_CipherInit(ctx,data,key,iv,enc)
 EVP_CIPHER_CTX *ctx;
 EVP_CIPHER *data;
 unsigned char *key;
 unsigned char *iv;
 int enc;
 	{
+	if (enc < 0)
+		enc=ctx->encrypt;
 	if (enc)
-		EVP_EncryptInit(ctx,data,key,iv);
+		return(EVP_EncryptInit(ctx,data,key,iv));
 	else	
-		EVP_DecryptInit(ctx,data,key,iv);
+		return(EVP_DecryptInit(ctx,data,key,iv));
 	}
 
 void EVP_CipherUpdate(ctx,out,outl,in,inl)
@@ -107,30 +198,38 @@ int *outl;
 	else	return(EVP_DecryptFinal(ctx,out,outl));
 	}
 
-void EVP_EncryptInit(ctx,cipher,key,iv)
+int EVP_EncryptInit(ctx,cipher,key,iv)
 EVP_CIPHER_CTX *ctx;
 EVP_CIPHER *cipher;
 unsigned char *key;
 unsigned char *iv;
 	{
 	if (cipher != NULL)
-		ctx->cipher=cipher;
+		{
+		if (!EVP_CIPHER_CTX_set_cipher(ctx,cipher))
+			return(0);
+		}
 	ctx->cipher->init(ctx,key,iv,1);
 	ctx->encrypt=1;
 	ctx->buf_len=0;
+	return(1);
 	}
 
-void EVP_DecryptInit(ctx,cipher,key,iv)
+int EVP_DecryptInit(ctx,cipher,key,iv)
 EVP_CIPHER_CTX *ctx;
 EVP_CIPHER *cipher;
 unsigned char *key;
 unsigned char *iv;
 	{
 	if (cipher != NULL)
-		ctx->cipher=cipher;
+		{
+		if (!EVP_CIPHER_CTX_set_cipher(ctx,cipher))
+			return(0);
+		}
 	ctx->cipher->init(ctx,key,iv,0);
 	ctx->encrypt=0;
 	ctx->buf_len=0;
+	return(1);
 	}
 
 
@@ -293,11 +392,33 @@ int *outl;
 	return(1);
 	}
 
+void EVP_CIPHER_CTX_free(ctx)
+EVP_CIPHER_CTX *ctx;
+	{
+	EVP_CIPHER_CTX_cleanup(ctx);
+	if (ctx->data != NULL)
+		Free(ctx->data);
+	Free(ctx);
+	}
+
 void EVP_CIPHER_CTX_cleanup(c)
 EVP_CIPHER_CTX *c;
 	{
 	if ((c->cipher != NULL) && (c->cipher->cleanup != NULL))
 		c->cipher->cleanup(c);
+	if (c->data != NULL)
+		{
+		memset(c->data,0,c->data_size);
+		Free(c->data);
+		c->data=NULL;
+		c->data_size=0;
+		}
 	memset(c,0,sizeof(EVP_CIPHER_CTX));
 	}
 
+
+unsigned char *EVP_CIPHER_CTX_iv(ctx)
+EVP_CIPHER_CTX *ctx;
+	{
+	return(ctx->iv);
+	}

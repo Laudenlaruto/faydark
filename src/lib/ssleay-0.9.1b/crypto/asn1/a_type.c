@@ -227,6 +227,11 @@ long length;
 	case V_ASN1_SET:
 	case V_ASN1_SEQUENCE:
 		/* Sets and sequences are left complete */
+		if ((max-p) < len)
+			{
+			ASN1err(ASN1_F_D2I_ASN1_TYPE,ASN1_R_TOO_LONG);
+			goto err;
+			}
 		if ((ret->value.set=ASN1_STRING_new()) == NULL) goto err;
 		ret->value.set->type=tag;
 		len+=(q-p);

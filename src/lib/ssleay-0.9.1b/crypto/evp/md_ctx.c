@@ -69,15 +69,16 @@ EVP_MD_CTX *EVP_MD_CTX_new()
 	{
 	EVP_MD_CTX *ret;
 
-	ret=(EVP_MD_CTX *)Malloc(sizeof(EVP_MD_CTX));
-	if (ret != NULL)
-		{
-		ret->digest=NULL;
-		ret->data=NULL;
-		ret->size=0;
-		if (EVP_MD_CTX_init(ret)) return(ret);
-		if (ret != NULL) Free(ret);
-		}
+	if ((ret=(EVP_MD_CTX *)Malloc(sizeof(EVP_MD_CTX))) == NULL)
+		goto err;
+	ret->digest=NULL;
+	ret->data=NULL;
+	ret->size=0;
+	if (!EVP_MD_CTX_init(ret))
+		goto err;
+	return(ret);
+err:
+	if (ret != NULL) Free(ret);
 	EVPerr(EVP_F_EVP_MD_CTX_NEW,ERR_R_MALLOC_FAILURE);
 	return(NULL);
 	}

@@ -156,7 +156,7 @@ typedef struct asn1_object_st
 /* This is the base type that holds just about everything :-) */
 typedef struct asn1_string_st
 	{
-	int length;
+	unsigned int length;
 	int type;
 	unsigned char *data;
 	/* The value of the following field depends on the type being

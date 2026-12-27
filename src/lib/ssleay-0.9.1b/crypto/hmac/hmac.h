@@ -69,9 +69,10 @@ extern "C" {
 typedef struct hmac_ctx_st
 	{
 	EVP_MD *md;
-	EVP_MD_CTX md_ctx;
-	EVP_MD_CTX i_ctx;
-	EVP_MD_CTX o_ctx;
+	EVP_MD_CTX *md_ctx;	/* RSA's are allocated */
+	EVP_MD_CTX *i_ctx;
+	EVP_MD_CTX *o_ctx;
+	int unknown10;
 	unsigned int key_length;
 	unsigned char key[HMAC_MAX_MD_CBLOCK];
 	} HMAC_CTX;
@@ -80,10 +81,14 @@ typedef struct hmac_ctx_st
 
 #ifndef NOPROTO
 
-void HMAC_Init(HMAC_CTX *ctx, unsigned char *key, int len,
+HMAC_CTX *HMAC_new(void);	/* RSA's */
+void HMAC_free(HMAC_CTX *ctx);
+EVP_MD *HMAC_digest(HMAC_CTX *ctx);
+int HMAC_copy(HMAC_CTX *to, HMAC_CTX *from);
+int HMAC_Init(HMAC_CTX *ctx, unsigned char *key, int len,
 	EVP_MD *md);
 void HMAC_Update(HMAC_CTX *ctx,unsigned char *key, int len);
-void HMAC_Final(HMAC_CTX *ctx, unsigned char *md, unsigned int *len);
+int HMAC_Final(HMAC_CTX *ctx, unsigned char *md, unsigned int *len);
 void HMAC_cleanup(HMAC_CTX *ctx);
 unsigned char *HMAC(EVP_MD *evp_md, unsigned char *key, int key_len,
 	unsigned char *d, int n, unsigned char *md, unsigned int *md_len);
@@ -91,9 +96,9 @@ unsigned char *HMAC(EVP_MD *evp_md, unsigned char *key, int key_len,
 
 #else
 
-void HMAC_Init();
+int HMAC_Init();
 void HMAC_Update();
-void HMAC_Final();
+int HMAC_Final();
 void HMAC_cleanup();
 unsigned char *HMAC();
 

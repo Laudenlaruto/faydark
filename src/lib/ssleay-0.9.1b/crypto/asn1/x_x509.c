@@ -165,3 +165,11 @@ X509 *a;
 	Free((char *)a);
 	}
 
+
+/* Faydark: RSA's */
+void X509_reference_inc(x)
+X509 *x;
+	{
+#line 97
+	CRYPTO_add(&x->references,1,CRYPTO_LOCK_X509);
+	}

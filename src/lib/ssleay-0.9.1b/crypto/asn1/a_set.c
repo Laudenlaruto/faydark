@@ -129,7 +129,7 @@ int ex_class;
 	/* check for infinite constructed - it can be as long
 	 * as the amount of data passed to us */
 	if (c.inf == (V_ASN1_CONSTRUCTED+1))
-		c.slen=length+ *pp-c.p;
+		c.slen=length+(*pp-c.p);
 	c.max=c.p+c.slen;
 
 	while (c.p < c.max)

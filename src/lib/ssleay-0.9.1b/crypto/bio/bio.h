@@ -142,30 +142,27 @@ extern "C" {
  * #define BIO_FLAGS_PROTOCOL_STARTUP	0x40
  */
 
+#define BIO_FLAGS_AUTO_FLUSH	0x10	/* RSA's: BIO_write() flushes */
 #define BIO_FLAGS_BASE64_NO_NL	0x100
 
-#define BIO_set_flags(b,f) ((b)->flags|=(f))
-#define BIO_get_flags(b) ((b)->flags)
-#define BIO_set_retry_special(b) \
-		((b)->flags|=(BIO_FLAGS_IO_SPECIAL|BIO_FLAGS_SHOULD_RETRY))
-#define BIO_set_retry_read(b) \
-		((b)->flags|=(BIO_FLAGS_READ|BIO_FLAGS_SHOULD_RETRY))
-#define BIO_set_retry_write(b) \
-		((b)->flags|=(BIO_FLAGS_WRITE|BIO_FLAGS_SHOULD_RETRY))
+/* Faydark: macros in SSLeay, functions in RSA's code (bio_lib.c) */
+void BIO_set_flags(struct bio_st *b, int f);
+int BIO_get_flags(struct bio_st *b);
+void BIO_set_retry_special(struct bio_st *b);
+void BIO_set_retry_read(struct bio_st *b);
+void BIO_set_retry_write(struct bio_st *b);
 
 /* These are normally used internally in BIOs */
-#define BIO_clear_flags(b,f) ((b)->flags&= ~(f))
-#define BIO_clear_retry_flags(b) \
-		((b)->flags&= ~(BIO_FLAGS_RWS|BIO_FLAGS_SHOULD_RETRY))
-#define BIO_get_retry_flags(b) \
-		((b)->flags&(BIO_FLAGS_RWS|BIO_FLAGS_SHOULD_RETRY))
+void BIO_clear_flags(struct bio_st *b, int f);
+void BIO_clear_retry_flags(struct bio_st *b);
+int BIO_get_retry_flags(struct bio_st *b);
 
 /* These shouldbe used by the application to tell why we should retry */
-#define BIO_should_read(a)		((a)->flags & BIO_FLAGS_READ)
-#define BIO_should_write(a)		((a)->flags & BIO_FLAGS_WRITE)
-#define BIO_should_io_special(a)	((a)->flags & BIO_FLAGS_IO_SPECIAL)
-#define BIO_retry_type(a)		((a)->flags & BIO_FLAGS_RWS)
-#define BIO_should_retry(a)		((a)->flags & BIO_FLAGS_SHOULD_RETRY)
+int BIO_should_read(struct bio_st *b);
+int BIO_should_write(struct bio_st *b);
+int BIO_should_io_special(struct bio_st *b);
+int BIO_retry_type(struct bio_st *b);
+int BIO_should_retry(struct bio_st *b);
 
 /* The next two are used in conjunction with the
  * BIO_should_io_special() condition.  After this returns true,
@@ -192,12 +189,14 @@ extern "C" {
 #define BIO_cb_pre(a)	(!((a)&BIO_CB_RETURN))
 #define BIO_cb_post(a)	((a)&BIO_CB_RETURN)
 
-#define BIO_set_callback(b,cb)		((b)->callback=(cb))
-#define BIO_set_callback_arg(b,arg)	((b)->cb_arg=(char *)(arg))
-#define BIO_get_callback_arg(b)		((b)->cb_arg)
-#define BIO_get_callback(b)		((b)->callback)
-#define BIO_method_name(b)		((b)->method->name)
-#define BIO_method_type(b)		((b)->method->type)
+/* Faydark: BIO_set_callback... in SSLeay, macros */
+void BIO_set_cb(struct bio_st *b, long (*cb)());
+void BIO_set_cb_arg(struct bio_st *b, char *arg);
+char *BIO_get_cb_arg(struct bio_st *b);
+long (*BIO_get_cb(struct bio_st *b))();
+void BIO_set_bio_cb(struct bio_st *b, long (*cb)(), char *arg);
+char *BIO_method_name(struct bio_st *b);
+int BIO_method_type(struct bio_st *b);
 
 #ifndef WIN16
 typedef struct bio_method_st
@@ -250,7 +249,7 @@ typedef struct bio_st
 	unsigned long num_read;
 	unsigned long num_write;
 
-	CRYPTO_EX_DATA ex_data;
+	CRYPTO_EX_DATA *ex_data;	/* RSA's is allocated */
 	} BIO;
 
 typedef struct bio_f_buffer_ctx_struct
@@ -678,7 +677,7 @@ int BIO_printf();
 #define BIO_F_BIO_PUTS					 110
 #define BIO_F_BIO_READ					 105
 #define BIO_F_BIO_SOCK_INIT				 112
-#define BIO_F_BIO_WRITE					 113
+#define BIO_F_BIO_WRITE					 106
 #define BIO_F_BUFFER_CTRL				 114
 #define BIO_F_CONN_STATE				 115
 #define BIO_F_FILE_CTRL					 116
@@ -689,6 +688,7 @@ int BIO_printf();
 /* Reason codes. */
 #define BIO_R_ACCEPT_ERROR				 100
 #define BIO_R_BAD_FOPEN_MODE				 101
+#define BIO_R_BAD_REFERENCE_COUNT			 42	/* RSA's */
 #define BIO_R_BAD_HOSTNAME_LOOKUP			 102
 #define BIO_R_CONNECT_ERROR				 103
 #define BIO_R_ERROR_SETTING_NBIO			 104

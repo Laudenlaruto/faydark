@@ -78,8 +78,7 @@ static EVP_CIPHER d_cbc_cipher=
 	des_cbc_init_key,
 	des_cbc_cipher,
 	NULL,
-	sizeof(EVP_CIPHER_CTX)-sizeof((((EVP_CIPHER_CTX *)NULL)->c))+
-		sizeof((((EVP_CIPHER_CTX *)NULL)->c.des_ks)),
+	sizeof(((EVP_CIPHER_DATA *)NULL)->des_ks),
 	EVP_CIPHER_get_asn1_iv,
 	EVP_CIPHER_set_asn1_iv,
 	};
@@ -99,7 +98,7 @@ int enc;
 		memcpy(&(ctx->oiv[0]),iv,8);
 	memcpy(&(ctx->iv[0]),&(ctx->oiv[0]),8);
 	if (key != NULL)
-		des_set_key((des_cblock *)key,ctx->c.des_ks);
+		des_set_key((des_cblock *)key,((EVP_CIPHER_DATA *)ctx->data)->des_ks);
 	}
 
 static void des_cbc_cipher(ctx,out,in,inl)
@@ -110,7 +109,7 @@ unsigned int inl;
 	{
 	des_ncbc_encrypt(
 		(des_cblock *)in,(des_cblock *)out,
-		(long)inl, ctx->c.des_ks,
+		(long)inl, ((EVP_CIPHER_DATA *)ctx->data)->des_ks,
 		(des_cblock *)&(ctx->iv[0]),
 		ctx->encrypt);
 	}

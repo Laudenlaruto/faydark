@@ -472,16 +472,12 @@ typedef struct CBCParameter_st
 #define X509_EXT_PACK_UNKNOWN	1
 #define X509_EXT_PACK_STRING	2
 
-#define		X509_get_version(x) ASN1_INTEGER_get((x)->cert_info->version)
 /* #define	X509_get_serialNumber(x) ((x)->cert_info->serialNumber) */
-#define		X509_get_notBefore(x) ((x)->cert_info->validity->notBefore)
-#define		X509_get_notAfter(x) ((x)->cert_info->validity->notAfter)
 #define		X509_extract_key(x)	X509_get_pubkey(x) /*****/
 #define		X509_REQ_get_version(x) ASN1_INTEGER_get((x)->req_info->version)
 #define		X509_REQ_get_subject_name(x) ((x)->req_info->subject)
 #define		X509_REQ_extract_key(a)	X509_REQ_get_pubkey(a)
 #define		X509_name_cmp(a,b)	X509_NAME_cmp((a),(b))
-#define		X509_get_signature_type(x) EVP_PKEY_type(OBJ_obj2nid((x)->sig_alg->algorithm))
 
 /* This one is only used so that a binary form can output, as in
  * i2d_X509_NAME(X509_get_X509_PUBKEY(x),&buf) */
@@ -733,7 +729,15 @@ int		X509_print(BIO *bp,X509 *x);
 int		X509_REQ_print(BIO *bp,X509_REQ *req);
 #endif
 
-int 		X509_NAME_entry_count(X509_NAME *name);
+int 		X509_NAME_get_entry_count(X509_NAME *name);
+/* RSA's */
+STACK *X509_NAME_get_entries(X509_NAME *name);
+STACK *X509_NAME_dup_stack(STACK *sk);
+void X509_reference_inc(X509 *x);
+long X509_get_version(X509 *x);
+ASN1_UTCTIME *X509_get_notBefore(X509 *x);
+ASN1_UTCTIME *X509_get_notAfter(X509 *x);
+int X509_get_signature_type(X509 *x);
 int 		X509_NAME_get_text_by_NID(X509_NAME *name, int nid,
 			char *buf,int len);
 int		X509_NAME_get_text_by_OBJ(X509_NAME *name, ASN1_OBJECT *obj,
@@ -1041,7 +1045,7 @@ int		X509_NAME_print();
 int		X509_print();
 int		X509_REQ_print();
 
-int 		X509_NAME_entry_count();
+int 		X509_NAME_get_entry_count();
 int 		X509_NAME_get_text_by_NID();
 int		X509_NAME_get_text_by_OBJ();
 
@@ -1131,7 +1135,7 @@ X509 *X509_find_by_subject();
 #define X509_F_X509_GET_PUBKEY_PARAMETERS		 223
 #define X509_F_X509_LOAD_CERT_FILE			 224
 #define X509_F_X509_LOAD_CRL_FILE			 225
-#define X509_F_X509_NAME_ADD_ENTRY			 113
+#define X509_F_X509_NAME_ADD_ENTRY			 227
 #define X509_F_X509_NAME_ENTRY_CREATE_BY_NID		 228
 #define X509_F_X509_NAME_ENTRY_SET_OBJECT		 229
 #define X509_F_X509_NAME_ONELINE			 230
@@ -1143,7 +1147,9 @@ X509 *X509_find_by_subject();
 #define X509_F_X509_REQ_PRINT_FP			 122
 #define X509_F_X509_REQ_TO_X509				 123
 #define X509_F_X509_STORE_ADD_CERT			 232
-#define X509_F_X509_STORE_ADD_CRL			 125
+#define X509_F_X509_STORE_ADD_CRL			 233
+#define X509_F_X509_STORE_CTX_NEW			 234
+#define X509_F_X509_STORE_LOAD_LOCATIONS		 226
 #define X509_F_X509_TO_X509_REQ				 126
 #define X509_F_X509_VERIFY_CERT				 236
 
@@ -1159,6 +1165,8 @@ X509 *X509_find_by_subject();
 #define X509_R_UNABLE_TO_GET_CERTS_PUBLIC_KEY		 162
 #define X509_R_UNKNOWN_NID				 163
 #define X509_R_UNKNOWN_STRING_TYPE			 110
+#define X509_R_NO_FILE_LOADED				 158	/* RSA's */
+#define X509_R_NO_FILE_LOADED				 158	/* RSA's */
 #define X509_R_UNSUPPORTED_ALGORITHM			 153
 #define X509_R_WRONG_LOOKUP_TYPE			 112
  

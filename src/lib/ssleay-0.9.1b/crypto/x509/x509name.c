@@ -89,14 +89,14 @@ int len;
 	i=X509_NAME_get_index_by_OBJ(name,obj,-1);
 	if (i < 0) return(-1);
 	data=X509_NAME_ENTRY_get_data(X509_NAME_get_entry(name,i));
-	i=(data->length > (len-1))?(len-1):data->length;
+	i=(data->length+1 > len)?(len-1):data->length;
 	if (buf == NULL) return(data->length);
 	memcpy(buf,data->data,i);
 	buf[i]='\0';
 	return(i);
 	}
 
-int X509_NAME_entry_count(name)
+int X509_NAME_get_entry_count(name)	/* Faydark: X509_NAME_entry_count in SSLeay */
 X509_NAME *name;
 	{
 	if (name == NULL) return(0);
@@ -180,7 +180,7 @@ int loc;
 	 * next  1 1	2 2	2 2	3 2
 	 * so basically only if prev and next differ by 2, then
 	 * re-number down by 1 */
-	if (set_prev+1 < set_next)
+	if ((loc != 0) && (set_prev+1 < set_next))	/* loc: RSA's */
 		{
 		j=set_next-set_prev-1;
 		for (i=loc; i<n; i++)
@@ -254,7 +254,7 @@ int set;
 	return(1);
 err:
 	if (new_name != NULL)
-		X509_NAME_ENTRY_free(ne);
+		X509_NAME_ENTRY_free(new_name);
 	return(0);
 	}
 
@@ -356,3 +356,32 @@ X509_NAME_ENTRY *ne;
 	return(ne->value);
 	}
 
+
+/* Faydark: RSA's */
+STACK *X509_NAME_get_entries(name)
+X509_NAME *name;
+	{
+	if (name == NULL) return(NULL);
+	return(name->entries);
+	}
+
+/* SSL_dup_CA_list in SSLeay's ssl/ssl_cert.c */
+STACK *X509_NAME_dup_stack(sk)
+STACK *sk;
+	{
+	int i;
+	STACK *ret;
+	X509_NAME *name;
+
+	ret=sk_new_null();
+	for (i=0; i<sk_num(sk); i++)
+		{
+		name=X509_NAME_dup((X509_NAME *)sk_value(sk,i));
+		if ((name == NULL) || !sk_push(ret,(char *)name))
+			{
+			sk_pop_free(ret,X509_NAME_free);
+			return(NULL);
+			}
+		}
+	return(ret);
+	}

@@ -2,7 +2,7 @@
 
 The game's `.srs` code region holds RSA's SSL-C 1.1.0 ("Big Number part of RCOM 1.1.0 06-Mar-2001"), a closed product.
 It grew out of Eric Young's public SSLeay, and many of its functions are still SSLeay 0.9.1b's, word for word. Those are
-taken from the original source here; they are not decompiled code. `config/decompiled.txt` lists the ones that match.
+taken from the original source here; they are not decompiled code. What RSA added or rewrote is decompiled, on the same base. `config/decompiled.txt` lists the ones that match.
 
 - **Source:** tag `SSLeay_0_9_1b` of https://github.com/openssl/openssl (the tar.gz GitHub makes of it: 1,454,034 bytes, sha256
   `814dfddbf48b71582761926d06f75d557a8b6f81317025961b26258550fead98`). Only the `.c` files with a matching function and the
@@ -16,12 +16,15 @@ taken from the original source here; they are not decompiled code. `config/decom
   - The big number part has no error reports (`BNerr` is empty) and `bn_fix_top` is a function, not a macro. `EVP_MAX_IV_LENGTH` is 32.
   - Single functions changed as RSA's instructions show: BUF_MEM_free, EVP_PKEY_save_parameters, EVP_PKEY_cmp_parameters, X509_new,
     X509_NAME_new, X509_NAME_ENTRY_new, X509_NAME_hash, BN_set_word.
-  - **Written from retail's code, not SSLeay's:** `crypto/evp/md_ctx.c` (RSA's functions on EVP_MD_CTX), the three functions of `crypto/evp/digest.c`,
+  - **Whole files written from retail's code** (each says so at its top): `crypto/os`, `crypto/pk`, `crypto/sslc`, `crypto/sslcert`, `crypto/rsa/rsa_pk.c`,
+    `crypto/rsa/rsa_cb.c`, `crypto/dh/dh_meth.c` and the headers `pk.h`, `r_*.h`, `sslcert.h`. Folder names follow the paths in the game's error texts where
+    those give one.
+  - **Written from retail's code in SSLeay's files:** `crypto/evp/md_ctx.c` (RSA's functions on EVP_MD_CTX), the three functions of `crypto/evp/digest.c`,
     and in `ssl/ssl_sess.c` the SSL_SESSION_get_/set_time and the functions behind them, marked there.
   - `crypto/rc4/rc4_skey.c`: `RC4_options` returns "rc4(i f)".
   - `#line` directives: RSA's files had other headers and a few lines more or less, and the line number is part of the code.
 - **`sys/`:** stand-ins for the C library headers, as for libxml2.
-- **Flags** (`config/cflags.txt`): Sony's egcs-based compiler, `ee-gcc2.9-991111 -O2 -G0`, with `-fno-strict-aliasing` (25 instead of 22
+- **Flags** (`config/cflags.txt`): Sony's egcs-based compiler, `ee-gcc2.9-991111 -O2 -G0` (and the assembler of `ee-gcc2.9-991111-01`, which pads short loops), with `-fno-strict-aliasing` (25 instead of 22
   of the big-number functions match with it), `-DNO_ERR` (error calls without file and line), and `--source-path=` with the paths found in the game's error texts (`./bn/../bn/bn_lib.c`).
 - **Names:** the retail symbol table has no file-static names for this library. `config/extra.ld` gives those the matching functions
   use; every address was read from retail's own instructions, and all uses of a name agree.

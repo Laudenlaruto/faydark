@@ -69,20 +69,20 @@ extern "C" {
 
 #define DH_FLAG_CACHE_MONT_P	0x01
 
+#define DH_ITEM_P		1
+#define DH_ITEM_G		2
+#define DH_ITEM_PUB_KEY		3
+#define DH_ITEM_PRIV_KEY	4
+
+/* Faydark: RSA's: the numbers are in a list, the method is one of the public key methods (pk.h) */
 typedef struct dh_st
 	{
-	/* This first argument is used to pick up errors when
-	 * a DH is passed instead of a EVP_PKEY */
 	int pad;
-	int version;
-	BIGNUM *p;
-	BIGNUM *g;
-	int length; /* optional */
-	BIGNUM *pub_key;	/* y */
-	BIGNUM *priv_key;	/* x */
-
+	struct r_eitems_st *items;
+	struct pk_method_st *meth;
+	struct pk_ctx_st *ctx;
+	int references;
 	int flags;
-	char *method_mont_p;
 	} DH;
 
 #define DH_GENERATOR_2		2
@@ -108,13 +108,18 @@ typedef struct dh_st
 
 #ifndef NOPROTO
 DH *	DH_new(void);
+DH *	DH_new_meth(struct pk_method_st *meth);	/* RSA's */
+void	DH_set_default_meth(struct pk_method_st *(*meth)());
+int	DH_set(DH *dh, int id, unsigned char *data, int len);
+int	DH_get(DH *dh, int id, unsigned char **data, int *len);
+DH *	DH_params_dup(DH *dh);
 void	DH_free(DH *dh);
 int	DH_size(DH *dh);
 DH *	DH_generate_parameters(int prime_len,int generator,
 		void (*callback)(int,int,char *),char *cb_arg);
 int	DH_check(DH *dh,int *codes);
 int	DH_generate_key(DH *dh);
-int	DH_compute_key(unsigned char *key,BIGNUM *pub_key,DH *dh);
+int	DH_compute_key();	/* RSA's has other arguments */
 DH *	d2i_DHparams(DH **a,unsigned char **pp, long length);
 int	i2d_DHparams(DH *a,unsigned char **pp);
 #ifndef NO_FP_API
@@ -135,7 +140,7 @@ int	DH_size();
 DH *	DH_generate_parameters();
 int	DH_check();
 int	DH_generate_key();
-int	DH_compute_key();
+int	DH_compute_key();	/* RSA's has other arguments */
 DH *	d2i_DHparams();
 int	i2d_DHparams();
 #ifndef NO_FP_API
@@ -150,6 +155,7 @@ void	ERR_load_DH_strings();
 /* Error codes for the DH functions. */
 
 /* Function codes. */
+#define DH_F_DH_NEW_METH				 105	/* RSA's */
 #define DH_F_DHPARAMS_PRINT				 100
 #define DH_F_DHPARAMS_PRINT_FP				 101
 #define DH_F_DH_COMPUTE_KEY				 102
@@ -158,6 +164,7 @@ void	ERR_load_DH_strings();
 #define DH_F_DH_NEW					 105
 
 /* Reason codes. */
+#define DH_R_NOT_SET					 14	/* RSA's */
 #define DH_R_NO_PRIVATE_VALUE				 100
  
 #ifdef  __cplusplus

@@ -255,6 +255,11 @@ void X509_STORE_free(X509_STORE *v);
 void X509_STORE_CTX_init(X509_STORE_CTX *ctx, X509_STORE *store,
 	X509 *x509, STACK *chain);
 void X509_STORE_CTX_cleanup(X509_STORE_CTX *ctx);
+/* RSA's */
+X509_STORE_CTX *X509_STORE_CTX_new(void);
+void X509_STORE_CTX_free(X509_STORE_CTX *ctx);
+void X509_STORE_CTX_set_depth(X509_STORE_CTX *ctx, int depth);
+int X509_STORE_CTX_cleanup_ex_data(void);
 
 X509_LOOKUP *X509_STORE_add_lookup(X509_STORE *v, X509_LOOKUP_METHOD *m);
 

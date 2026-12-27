@@ -107,7 +107,7 @@ void (*free_func)();
 	ret=idx;
 err:
 	MemCheck_on();
-	return(idx);
+	return(ret);
 	}
 
 int CRYPTO_set_ex_data(ad,idx,val)
@@ -125,6 +125,7 @@ char *val;
 			return(0);
 			}
 		}
+	if (idx < 0) idx=0;	/* RSA's */
 	i=sk_num(ad->sk);
 
 	while (i <= idx)
@@ -239,3 +240,11 @@ CRYPTO_EX_DATA *ad;
 	}
 
 
+
+/* Faydark: RSA's */
+void CRYPTO_EX_DATA_FUNCS_free(a)
+CRYPTO_EX_DATA_FUNCS *a;
+	{
+	if (a == NULL) return;
+	Free(a);
+	}

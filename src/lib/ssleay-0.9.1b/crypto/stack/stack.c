@@ -99,7 +99,7 @@ STACK *sk;
 
 	if ((ret=sk_new(sk->comp)) == NULL) goto err;
 	s=(char **)Realloc((char *)ret->data,
-		(unsigned int)sizeof(char *)*sk->num_alloc);
+		(unsigned int)sizeof(char *)*sk->num_alloc,0);
 	if (s == NULL) goto err;
 	ret->data=s;
 
@@ -146,7 +146,8 @@ int loc;
 	if (st->num_alloc <= st->num+1)
 		{
 		s=(char **)Realloc((char *)st->data,
-			(unsigned int)sizeof(char *)*st->num_alloc*2);
+			(unsigned int)sizeof(char *)*st->num_alloc*2,
+			(unsigned int)sizeof(char *)*st->num_alloc);
 		if (s == NULL)
 			return(0);
 		st->data=s;
@@ -160,9 +161,9 @@ int loc;
 		char **f,**t;
 
 		f=(char **)st->data;
-		t=(char **)&(st->data[1]);
+		t=(char **)&(st->data[-1]);
 		for (i=st->num; i>loc; i--)
-			t[i]=f[i];
+			f[i]=t[i];
 			
 #ifdef undef /* no memmove on sunos :-( */
 		memmove( (char *)&(st->data[loc+1]),

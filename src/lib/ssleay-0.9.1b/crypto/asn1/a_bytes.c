@@ -93,11 +93,20 @@ int type;
 	unsigned char *p,*s;
 	long len;
 	int inf,tag,xclass;
-	int i=0;
+	int i;
 
 	p= *pp;
 	inf=ASN1_get_object(&p,&len,&tag,&xclass,length);
-	if (inf & 0x80) goto err;
+	if (inf & 0x80)
+		{
+		i=ASN1_R_BAD_OBJECT_HEADER;
+		goto err;
+		}
+	if (len > (length-(p- *pp)))
+		{
+		i=ASN1_R_BAD_OBJECT_HEADER;
+		goto err;
+		}
 
 	if (tag >= 32)
 		{
@@ -202,7 +211,7 @@ int Pclass;
 
 	p= *pp;
 	inf=ASN1_get_object(&p,&len,&tag,&xclass,length);
-	if (inf & 0x80)
+	if ((inf & 0x80) || (len > (length-(p- *pp))))
 		{
 		i=ASN1_R_BAD_OBJECT_HEADER;
 		goto err;
@@ -236,10 +245,10 @@ int Pclass;
 		{
 		if (len != 0)
 			{
-			if ((ret->length < len) || (ret->data == NULL))
+			if ((ret->length < len+1) || (ret->data == NULL))
 				{
 				if (ret->data != NULL) Free((char *)ret->data);
-				s=(unsigned char *)Malloc((int)len);
+				s=(unsigned char *)Malloc((int)len+1);
 				if (s == NULL)
 					{
 					i=ERR_R_MALLOC_FAILURE;
@@ -249,6 +258,7 @@ int Pclass;
 			else
 				s=ret->data;
 			memcpy(s,p,(int)len);
+			s[len]='\0';
 			p+=len;
 			}
 		else

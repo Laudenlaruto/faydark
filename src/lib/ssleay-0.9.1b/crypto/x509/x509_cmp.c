@@ -64,6 +64,9 @@
 #include "objects.h"
 #include "x509.h"
 
+#define R_ITEM_RSA_N	16
+#define R_ITEM_RSA_E	17
+
 int X509_issuer_and_serial_cmp(a,b)
 X509 *a;
 X509 *b;
@@ -268,16 +271,25 @@ X509 *x;
 EVP_PKEY *k;
 	{
 	EVP_PKEY *xk=NULL;
-	int ok=0;
+	int ok=0,type;
+	unsigned char *xd,*kd;
+	int xl,kl;
 
 	xk=X509_get_pubkey(x);
-	if (xk->type != k->type) goto err;
-	switch (k->type)
+	type=EVP_PKEY_key_type(xk);
+	if (type != EVP_PKEY_key_type(k)) goto err;
+	switch (type)
 		{
 #ifndef NO_RSA
 	case EVP_PKEY_RSA:
-		if (BN_cmp(xk->pkey.rsa->n,k->pkey.rsa->n) != 0) goto err;
-		if (BN_cmp(xk->pkey.rsa->e,k->pkey.rsa->e) != 0) goto err;
+		if (RSA_get(xk->pkey.rsa,R_ITEM_RSA_N,&xd,&xl) != 0) goto err;
+		if (RSA_get(k->pkey.rsa,R_ITEM_RSA_N,&kd,&kl) != 0) goto err;
+		if (xl != kl) goto err;
+		if (memcmp(xd,kd,xl) != 0) goto err;
+		if (RSA_get(xk->pkey.rsa,R_ITEM_RSA_E,&xd,&xl) != 0) goto err;
+		if (RSA_get(k->pkey.rsa,R_ITEM_RSA_E,&kd,&kl) != 0) goto err;
+		if (xl != kl) goto err;
+		if (memcmp(xd,kd,xl) != 0) goto err;
 		break;
 #endif
 #ifndef NO_DSA
@@ -298,4 +310,29 @@ EVP_PKEY *k;
 	ok=1;
 err:
 	return(ok);
+	}
+
+/* Faydark: RSA's */
+long X509_get_version(x)
+X509 *x;
+	{
+	return(ASN1_INTEGER_get(x->cert_info->version));
+	}
+
+ASN1_UTCTIME *X509_get_notBefore(x)
+X509 *x;
+	{
+	return(x->cert_info->validity->notBefore);
+	}
+
+ASN1_UTCTIME *X509_get_notAfter(x)
+X509 *x;
+	{
+	return(x->cert_info->validity->notAfter);
+	}
+
+int X509_get_signature_type(x)
+X509 *x;
+	{
+	return(EVP_PKEY_type(OBJ_obj2nid(x->sig_alg->algorithm)));
 	}

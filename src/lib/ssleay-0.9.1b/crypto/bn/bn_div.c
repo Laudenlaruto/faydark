@@ -133,7 +133,7 @@ BN_CTX *ctx;
 	BIGNUM *tmp,wnum,*snum,*sdiv,*res;
 	BN_ULONG *resp,*wnump;
 	BN_ULONG d0,d1;
-	int num_n,div_n;
+	int num_n,div_n,neg;
 
 	bn_check_top(num);
 	bn_check_top(divisor);
@@ -188,8 +188,8 @@ BN_CTX *ctx;
 	wnump= &(snum->d[num_n-1]);
 
 	/* Setup to 'res' */
-	res->neg= (num->neg^divisor->neg);
 	if (!bn_wexpand(res,(loop+1))) goto err;
+	res->neg= (num->neg^divisor->neg);
 	res->top=loop;
 	resp= &(res->d[loop-1]);
 
@@ -279,10 +279,12 @@ BN_CTX *ctx;
 		*(resp--)=q;
 		wnump--;
 		}
+	bn_fix_top(snum);	/* RSA's */
 	if (rm != NULL)
 		{
+		neg=num->neg;	/* RSA's: rm can be num */
 		BN_rshift(rm,snum,norm_shift);
-		rm->neg=num->neg;
+		rm->neg=neg;
 		}
 	return(1);
 err:

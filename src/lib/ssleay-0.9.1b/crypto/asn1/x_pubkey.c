@@ -142,7 +142,7 @@ EVP_PKEY *pkey;
 	a=pk->algor;
 
 	/* set the algorithm id */
-	if ((o=OBJ_nid2obj(pkey->type)) == NULL) goto err;
+	if ((o=OBJ_nid2obj(EVP_PKEY_key_type(pkey))) == NULL) goto err;
 	ASN1_OBJECT_free(a->algorithm);
 	a->algorithm=o;
 

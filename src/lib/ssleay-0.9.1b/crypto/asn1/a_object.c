@@ -294,7 +294,7 @@ long length;
 	p= *pp;
 
 	inf=ASN1_get_object(&p,&len,&tag,&xclass,length);
-	if (inf & 0x80)
+	if ((inf & 0x80) || (len > (length-(p- *pp))))
 		{
 		i=ASN1_R_BAD_OBJECT_HEADER;
 		goto err;

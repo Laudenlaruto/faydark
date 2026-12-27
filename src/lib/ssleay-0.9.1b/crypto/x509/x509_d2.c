@@ -89,21 +89,30 @@ char *file;
 char *path;
 	{
 	X509_LOOKUP *lookup;
+	int i= -1,j= -1;	/* RSA's: how many were loaded, -1 if not asked for */
 
 	if (file != NULL)
 		{
 		lookup=X509_STORE_add_lookup(ctx,X509_LOOKUP_file());
 		if (lookup == NULL) return(0);
-		X509_LOOKUP_load_file(lookup,file,X509_FILETYPE_PEM);
+		i=X509_LOOKUP_load_file(lookup,file,X509_FILETYPE_PEM);
 		}
 	if (path != NULL)
 		{
 		lookup=X509_STORE_add_lookup(ctx,X509_LOOKUP_hash_dir());
 		if (lookup == NULL) return(0);
-		X509_LOOKUP_add_dir(lookup,path,X509_FILETYPE_PEM);
+		j=X509_LOOKUP_add_dir(lookup,path,X509_FILETYPE_PEM);
 		}
-	if ((path == NULL) && (file == NULL))
+	if ((i == -1) && (j == -1))
+		{
+		X509err(X509_F_X509_STORE_LOAD_LOCATIONS,X509_R_NO_FILE_LOADED);
 		return(0);
+		}
+	if (((i == 0) && (j == 0)) || ((i == 0) && (j == -1)) ||
+		((i == -1) && (j == 0)))
+		return(0);
+	if (((i > 0) && (j == -1)) || ((i == -1) && (j > 0)))
+		return((j < i)?i:j);
 	return(1);
 	}
 

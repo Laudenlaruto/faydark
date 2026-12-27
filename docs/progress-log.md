@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
+- Matched (409): the names are in config/decompiled.txt. Most of these are RSA's own code, written from
+  retail's (marked in the files): the certificate layer (crypto/sslcert), the crypto_sslc_* algorithms (crypto/sslc), keys as lists of items
+  (crypto/os/r_eitem.c, crypto/pk, crypto/rsa/rsa_pk.c, crypto/dh/dh_meth.c), time, memory, locks and random numbers (crypto/os). The library was
+  assembled with ee-gcc 2.9-991111-01's assembler, which pads short loops (BN_get_word).
+
 ## 2026-12-27 (interactive, parallel workers): close drafts of the engine
 - Matched (25): BeginAdpcmTransfer__13VISoundDevicePPvUiiPi, DistanceSquared__C6VIBBoxRC7VIVect3, DistanceSquared__C6VIRectRC8VIVect2I, DistanceSquared__C7VIBRectRC7VIVect2, FindChar__7VIRFontUs, Init__11VIGUIDialogP20VIWndGenericRendererii, Init__17VIWndStationLogin, LockMipLevel__9VISurfaceiRiR12VIPixelStorePPUc, _$_10TcpManager, _$_11VIUDPSocket, __12VINameSprite, __13VISpellEffect, __16VIParticleSystem, __19VISpellEffectDriver, __20VIParticleDefinition, __4VIXm, __6VIFile, connection_pf__FP12connection_tPCce, fontPrintf__FiiPce, log_parse_failure__FPCce, snprintf16__8VIStringPUsiPCUse, snprintf16__8VIStringPUsiPCce, snprintf__8VIStringPciPCce, str8to16__8VIStringPUsUiPCc, vsnprintf16__8VIStringPUsiPCcPv.
 - What was missing: members that are 64-bit fields instead of cleared buffers (VIFile, VINameSprite), base classes that count users

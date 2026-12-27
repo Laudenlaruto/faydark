@@ -4,6 +4,8 @@
 func_002EAEA8 0x002EAEA8 0x68   # main/setup_kbd_device, after lgAudASync; ends by signalling a semaphore (iSignalSema)
 func_002EAF10 0x002EAF10 0x40   # the same unit; also ends with iSignalSema
 # SSL-C (src/lib/ssleay-0.9.1b): the unnamed code and tables behind the functions that come from source
+func_012B81A0 0x012B81A0 0x1B8   # after d2i_ASN1_bytes
+unk_012B8358 0x012B8358 0x100   # after d2i_ASN1_bytes
 unk_012B9AE0 0x012B9AE0 0x40   # after ASN1_UTCTIME_check
 func_012B9D68 0x012B9D68 0xC0   # after ASN1_get_object
 func_012B9F30 0x012B9F30 0xA0   # after ASN1_put_object
@@ -13,13 +15,19 @@ func_012BB818 0x012BB818 0xA8   # after ASN1_TYPE_set
 unk_012BB8C0 0x012BB8C0 0x78   # after ASN1_TYPE_set
 func_012BCB78 0x012BCB78 0xA80   # after BIO_f_buffer
 unk_012BD5F8 0x012BD5F8 0x30   # after BIO_f_buffer
+unk_012BD978 0x012BD978 0x18   # after BIO_free
 unk_012BEF14 0x012BEF14 0x54   # after BN_value_one
+unk_012BF480 0x012BF480 0x20   # after bn_expand2
 func_012C43D0 0x012C43D0 0x9A0   # after BIO_s_file
 unk_012C4D70 0x012C4D70 0x558   # after BIO_s_file
 func_012C6140 0x012C6140 0xC0   # after X509_LOOKUP_file
 unk_012C65B0 0x012C65B0 0x40   # after X509_load_crl_file
 func_012C65F0 0x012C65F0 0x3C8   # after X509_load_crl_file
+unk_012C8240 0x012C8240 0x1E0   # after SSLCERT_get_version
 unk_012CE2A8 0x012CE2A8 0x88   # after des_ede3_cbc_encrypt
+unk_012CE484 0x012CE484 0x4   # after DH_set_default_meth
+unk_012CE510 0x012CE510 0x28   # after DH_free
+unk_012CEEEC 0x012CEEEC 0x54   # after DSA_free_internal
 func_012CF178 0x012CF178 0x140   # after EVP_des_ede3_cbc
 unk_012CF2B8 0x012CF2B8 0x88   # after EVP_des_ede3_cbc
 func_012CF350 0x012CF350 0x40   # after EVP_des_cbc
@@ -30,7 +38,14 @@ func_012CF598 0x012CF598 0x30   # after EVP_enc_null
 unk_012CF5C8 0x012CF5C8 0xC0   # after EVP_enc_null
 unk_012CF6A8 0x012CF6A8 0x60   # after EVP_rc4_40
 unk_012CFF08 0x012CFF08 0xC8   # after EVP_DecodeFinal
+unk_012D00D0 0x012D00D0 0x18   # after ERR_free_strings
+unk_012D0458 0x012D0458 0x10   # after err_get_error_values
+unk_012D0530 0x012D0530 0x18   # after ERR_remove_state
+func_012D0548 0x012D0548 0x30   # after ERR_remove_state
+unk_012D0750 0x012D0750 0x1A8   # after ERR_get_state
+unk_012D0A84 0x012D0A84 0x2C   # after EVP_Cipher
 unk_012D1350 0x012D1350 0x50   # after EVP_read_pw_string
+unk_012D26D0 0x012D26D0 0x18   # after HMAC
 func_012D2F60 0x012D2F60 0x3A8   # after lh_doall_arg
 unk_012D33D8 0x012D33D8 0x30   # after lh_strhash
 unk_012D3418 0x012D3418 0x48   # after EVP_dss1
@@ -43,13 +58,26 @@ func_012D4AF0 0x012D4AF0 0xF0   # after OBJ_NAME_new_index
 func_012D4E90 0x012D4E90 0x30   # after OBJ_NAME_remove
 func_012D4F70 0x012D4F70 0x270   # after OBJ_NAME_cleanup
 unk_012D51E0 0x012D51E0 0x40   # after OBJ_NAME_cleanup
+func_012D57E0 0x012D57E0 0x40   # after OBJ_sn2nid
 func_012D5C28 0x012D5C28 0x50   # after OBJ_create
 unk_012D5C78 0x012D5C78 0x22C8   # after OBJ_create
 func_012D9E98 0x012D9E98 0x84   # after EVP_PKEY_free
 unk_012D9F1C 0x012D9F1C 0x1C   # after EVP_PKEY_free
+unk_012D9F80 0x012D9F80 0x18   # after EVP_PKEY_get_DH
 unk_012DA288 0x012DA288 0x10   # after PEM_read_bio_X509
 unk_012DA2D0 0x012DA2D0 0x10   # after PEM_read_bio_X509_CRL
+unk_012DD5A8 0x012DD5A8 0x20   # after PK_CTX_new
+func_012DF7B8 0x012DF7B8 0x88   # after R_EITEMS_add
+func_012DFCD4 0x012DFCD4 0x6C   # after R_time_set_func
+unk_012E01B0 0x012E01B0 0x238   # after R_thread_id
+unk_012E0644 0x012E0644 0x44   # after R_remalloc
+unk_012E0CA0 0x012E0CA0 0x18   # after R_rand_get_default
+unk_012E0DE0 0x012E0DE0 0x48   # after R_DIAG_print_stack_depth
+unk_012E109C 0x012E109C 0x14   # after R_time_set_export_func
 unk_012E5CC4 0x012E5CC4 0x3C   # after RC4_options
+unk_012E65B0 0x012E65B0 0x28   # after RSA_free
+unk_012E6614 0x012E6614 0x4   # after RSA_set_default_meth
+unk_012E69D8 0x012E69D8 0x38   # after RSA_sign
 func_012E8408 0x012E8408 0x30   # after ssl23_read_bytes
 unk_012EA610 0x012EA610 0x268   # after ssl2_shutdown
 unk_012EB4F0 0x012EB4F0 0xC8   # after ssl_verify_alarm_type
@@ -58,6 +86,7 @@ unk_012F03E0 0x012F03E0 0x20   # after SSL_get_version
 func_012F1A38 0x012F1A38 0x68   # after ssl2_do_write
 unk_012F5C00 0x012F5C00 0x20   # after ssl3_do_write
 unk_012F64F0 0x012F64F0 0x11C0   # after des_key_sched
+unk_012F8C00 0x012F8C00 0x38   # after SHA1_Final
 func_012F9890 0x012F9890 0x68   # after ssl_cipher_get_evp
 unk_012FC208 0x012FC208 0x38   # after SSL_SESSION_get_session_id
 func_012FCCF8 0x012FCCF8 0x30   # after sk_free
@@ -65,7 +94,9 @@ unk_012FE048 0x012FE048 0x88   # after tls1_alert_code
 func_012FE0D0 0x012FE0D0 0x1A0   # after tls1_alert_code
 unk_012FE300 0x012FE300 0xE8   # after tls1_clear
 func_012FFEE8 0x012FFEE8 0x88   # after X509_LOOKUP_by_subject
+unk_01300018 0x01300018 0x40   # after X509_STORE_new
 unk_01300468 0x01300468 0x30   # after X509_STORE_add_cert
+unk_013005B0 0x013005B0 0x30   # after X509_STORE_add_crl
 unk_01300824 0x01300824 0xC   # after X509_STORE_CTX_cleanup
 unk_01300E68 0x01300E68 0x78   # after X509_get_default_cert_file_env
 unk_013013D0 0x013013D0 0x28   # after X509_NAME_oneline
@@ -74,4 +105,5 @@ func_013018C8 0x013018C8 0x260   # after X509_verify_cert
 unk_01301B28 0x01301B28 0x60   # after X509_verify_cert
 func_013041A8 0x013041A8 0x40   # after X509_CRL_free
 unk_013041E8 0x013041E8 0x28   # after X509_CRL_free
+unk_01304D20 0x01304D20 0x30   # after X509_PUBKEY_get
 unk_01305830 0x01305830 0x40   # after X509_free

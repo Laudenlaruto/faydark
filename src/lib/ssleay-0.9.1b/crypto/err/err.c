@@ -63,17 +63,17 @@
 #include "buffer.h"
 #include "err.h"
 #include "crypto.h"
+#include "r_global.h"
 
 
-static LHASH *error_hash=NULL;
-static LHASH *thread_hash=NULL;
+/* Faydark: error_hash and thread_hash are in RSA's common structure */
 
 #ifndef NOPROTO
 static unsigned long err_hash(ERR_STRING_DATA *a);
 static int err_cmp(ERR_STRING_DATA *a, ERR_STRING_DATA *b);
 static unsigned long pid_hash(ERR_STATE *pid);
 static int pid_cmp(ERR_STATE *a,ERR_STATE *pid);
-static unsigned long get_error_values(int inc,char **file,int *line,
+unsigned long err_get_error_values(int inc,char **file,int *line,
 	char **data,int *flags);
 static void ERR_STATE_free(ERR_STATE *s);
 #else
@@ -81,7 +81,7 @@ static unsigned long err_hash();
 static int err_cmp();
 static unsigned long pid_hash();
 static int pid_cmp();
-static unsigned long get_error_values();
+unsigned long err_get_error_values();
 static void ERR_STATE_free();
 ERR_STATE *s;
 #endif
@@ -209,11 +209,13 @@ void ERR_load_strings(lib,str)
 int lib;
 ERR_STRING_DATA *str;
 	{
-	if (error_hash == NULL)
+	R_COMMON_GLOBAL *g=get_common_global();
+
+	if (g->error_hash == NULL)
 		{
 		CRYPTO_w_lock(CRYPTO_LOCK_ERR_HASH);
-		error_hash=lh_new(err_hash,err_cmp);
-		if (error_hash == NULL)
+		g->error_hash=lh_new(err_hash,err_cmp);
+		if (g->error_hash == NULL)
 			{
 			CRYPTO_w_unlock(CRYPTO_LOCK_ERR_HASH);
 			return;
@@ -227,7 +229,7 @@ ERR_STRING_DATA *str;
 	while (str->error)
 		{
 		str->error|=ERR_PACK(lib,0,0);
-		lh_insert(error_hash,(char *)str);
+		lh_insert(g->error_hash,(char *)str);
 		str++;
 		}
 	CRYPTO_w_unlock(CRYPTO_LOCK_ERR_HASH);
@@ -235,14 +237,18 @@ ERR_STRING_DATA *str;
 
 void ERR_free_strings()
 	{
+	R_COMMON_GLOBAL *g=get_common_global();
+
+#line 318
 	CRYPTO_w_lock(CRYPTO_LOCK_ERR);
 
-	if (error_hash != NULL)
+	if (g->error_hash != NULL)
 		{
-		lh_free(error_hash);
-		error_hash=NULL;
+		lh_free(g->error_hash);
+		g->error_hash=NULL;
 		}
 
+#line 333
 	CRYPTO_w_unlock(CRYPTO_LOCK_ERR);
 	}
 
@@ -254,7 +260,18 @@ char *file;
 int line;
 	{
 	ERR_STATE *es;
+	int i;
+	char *p;
 
+	if (file != NULL)
+		{
+		/* RSA's: the name without its directories */
+		p=file;
+		for (i=0; file[i] != '\0'; i++)
+			if (file[i] == '/')
+				p= &(file[i+1]);
+		file=p;
+		}
 	es=ERR_get_state();
 
 	es->top=(es->top+1)%ERR_NUM_ERRORS;
@@ -287,36 +304,36 @@ void ERR_clear_error()
 
 
 unsigned long ERR_get_error()
-	{ return(get_error_values(1,NULL,NULL,NULL,NULL)); }
+	{ return(err_get_error_values(1,NULL,NULL,NULL,NULL)); }
 
 unsigned long ERR_get_error_line(file,line)
 char **file;
 int *line;
-	{ return(get_error_values(1,file,line,NULL,NULL)); }
+	{ return(err_get_error_values(1,file,line,NULL,NULL)); }
 
 unsigned long ERR_get_error_line_data(file,line,data,flags)
 char **file;
 int *line;
 char **data;
 int *flags;
-	{ return(get_error_values(1,file,line,data,flags)); }
+	{ return(err_get_error_values(1,file,line,data,flags)); }
 
 unsigned long ERR_peek_error()
-	{ return(get_error_values(0,NULL,NULL,NULL,NULL)); }
+	{ return(err_get_error_values(0,NULL,NULL,NULL,NULL)); }
 
 unsigned long ERR_peek_error_line(file,line)
 char **file;
 int *line;
-	{ return(get_error_values(0,file,line,NULL,NULL)); }
+	{ return(err_get_error_values(0,file,line,NULL,NULL)); }
 
 unsigned long ERR_peek_error_line_data(file,line,data,flags)
 char **file;
 int *line;
 char **data;
 int *flags;
-	{ return(get_error_values(0,file,line,data,flags)); }
+	{ return(err_get_error_values(0,file,line,data,flags)); }
 
-static unsigned long get_error_values(inc,file,line,data,flags)
+unsigned long err_get_error_values(inc,file,line,data,flags)
 int inc;
 char **file;
 int *line;
@@ -408,17 +425,18 @@ char *ret;
 
 LHASH *ERR_get_string_table()
 	{
-	return(error_hash);
+	return(get_common_global()->error_hash);
 	}
 
 LHASH *ERR_get_err_state_table()
 	{
-	return(thread_hash);
+	return(get_common_global()->thread_hash);
 	}
 
 char *ERR_lib_error_string(e)
 unsigned long e;
 	{
+	R_COMMON_GLOBAL *g=get_common_global();
 	ERR_STRING_DATA d,*p=NULL;
 	unsigned long l;
 
@@ -426,10 +444,10 @@ unsigned long e;
 
 	CRYPTO_r_lock(CRYPTO_LOCK_ERR_HASH);
 
-	if (error_hash != NULL)
+	if (g->error_hash != NULL)
 		{
 		d.error=ERR_PACK(l,0,0);
-		p=(ERR_STRING_DATA *)lh_retrieve(error_hash,(char *)&d);
+		p=(ERR_STRING_DATA *)lh_retrieve(g->error_hash,(char *)&d);
 		}
 
 	CRYPTO_r_unlock(CRYPTO_LOCK_ERR_HASH);
@@ -440,6 +458,7 @@ unsigned long e;
 char *ERR_func_error_string(e)
 unsigned long e;
 	{
+	R_COMMON_GLOBAL *g=get_common_global();
 	ERR_STRING_DATA d,*p=NULL;
 	unsigned long l,f;
 
@@ -448,10 +467,10 @@ unsigned long e;
 
 	CRYPTO_r_lock(CRYPTO_LOCK_ERR_HASH);
 
-	if (error_hash != NULL)
+	if (g->error_hash != NULL)
 		{
 		d.error=ERR_PACK(l,f,0);
-		p=(ERR_STRING_DATA *)lh_retrieve(error_hash,(char *)&d);
+		p=(ERR_STRING_DATA *)lh_retrieve(g->error_hash,(char *)&d);
 		}
 
 	CRYPTO_r_unlock(CRYPTO_LOCK_ERR_HASH);
@@ -462,6 +481,7 @@ unsigned long e;
 char *ERR_reason_error_string(e)
 unsigned long e;
 	{
+	R_COMMON_GLOBAL *g=get_common_global();
 	ERR_STRING_DATA d,*p=NULL;
 	unsigned long l,r;
 
@@ -470,14 +490,14 @@ unsigned long e;
 
 	CRYPTO_r_lock(CRYPTO_LOCK_ERR_HASH);
 
-	if (error_hash != NULL)
+	if (g->error_hash != NULL)
 		{
 		d.error=ERR_PACK(l,0,r);
-		p=(ERR_STRING_DATA *)lh_retrieve(error_hash,(char *)&d);
+		p=(ERR_STRING_DATA *)lh_retrieve(g->error_hash,(char *)&d);
 		if (p == NULL)
 			{
 			d.error=ERR_PACK(0,0,r);
-			p=(ERR_STRING_DATA *)lh_retrieve(error_hash,
+			p=(ERR_STRING_DATA *)lh_retrieve(g->error_hash,
 				(char *)&d);
 			}
 		}
@@ -519,14 +539,23 @@ void ERR_remove_state(pid)
 unsigned long pid;
 	{
 	ERR_STATE *p,tmp;
+	R_COMMON_GLOBAL *g=get_common_global();
 
-	if (thread_hash == NULL)
+	if (g->thread_hash == NULL)
 		return;
 	if (pid == 0)
-		pid=(unsigned long)CRYPTO_thread_id();
+		pid=(unsigned long)R_thread_id();
 	tmp.pid=pid;
+#line 636
 	CRYPTO_w_lock(CRYPTO_LOCK_ERR);
-	p=(ERR_STATE *)lh_delete(thread_hash,(char *)&tmp);
+	p=(ERR_STATE *)lh_delete(g->thread_hash,(char *)&tmp);
+	if (g->thread_hash->num_items == 0)
+		{
+		/* RSA's */
+		lh_free(g->thread_hash);
+		g->thread_hash=NULL;
+		}
+#line 654
 	CRYPTO_w_unlock(CRYPTO_LOCK_ERR);
 
 	if (p != NULL) ERR_STATE_free(p);
@@ -538,29 +567,35 @@ ERR_STATE *ERR_get_state()
 	ERR_STATE *ret=NULL,tmp,*tmpp;
 	int i;
 	unsigned long pid;
+	R_COMMON_GLOBAL *g=get_common_global();
 
-	pid=(unsigned long)CRYPTO_thread_id();
+	pid=(unsigned long)R_thread_id();
 
+#line 686
 	CRYPTO_r_lock(CRYPTO_LOCK_ERR);
-	if (thread_hash == NULL)
+	if (g->thread_hash == NULL)
 		{
+#line 693
 		CRYPTO_r_unlock(CRYPTO_LOCK_ERR);
 		CRYPTO_w_lock(CRYPTO_LOCK_ERR);
-		if (thread_hash == NULL)
+		if (g->thread_hash == NULL)
 			{
 			MemCheck_off();
-			thread_hash=lh_new(pid_hash,pid_cmp);
+			g->thread_hash=lh_new(pid_hash,pid_cmp);
 			MemCheck_on();
+#line 700
 			CRYPTO_w_unlock(CRYPTO_LOCK_ERR);
-			if (thread_hash == NULL) return(&fallback);
+			if (g->thread_hash == NULL) return(&fallback);
 			}
 		else
+#line 713
 			CRYPTO_w_unlock(CRYPTO_LOCK_ERR);
 		}
 	else
 		{
 		tmp.pid=pid;
-		ret=(ERR_STATE *)lh_retrieve(thread_hash,(char *)&tmp);
+		ret=(ERR_STATE *)lh_retrieve(g->thread_hash,(char *)&tmp);
+#line 724
 		CRYPTO_r_unlock(CRYPTO_LOCK_ERR);
 		}
 
@@ -577,8 +612,10 @@ ERR_STATE *ERR_get_state()
 			ret->err_data[i]=NULL;
 			ret->err_data_flags[i]=0;
 			}
+#line 746
 		CRYPTO_w_lock(CRYPTO_LOCK_ERR);
-		tmpp=(ERR_STATE *)lh_insert(thread_hash,(char *)ret);
+		tmpp=(ERR_STATE *)lh_insert(g->thread_hash,(char *)ret);
+#line 753
 		CRYPTO_w_unlock(CRYPTO_LOCK_ERR);
 		if (tmpp != NULL) /* old entry - should not happen */
 			{
@@ -616,7 +653,7 @@ void ERR_add_error_data( VAR_PLIST(int , num))
 VAR_ALIST
         {
         VAR_BDEFN(args, int, num);
-	int i,n,s;
+	int i,n,s,old;
 	char *str,*p,*a;
 
 	s=64;
@@ -635,8 +672,9 @@ VAR_ALIST
 			n+=strlen(a);
 			if (n > s)
 				{
+				old=s+1;
 				s=n+20;
-				p=Realloc(str,s+1);
+				p=Realloc(str,s+1,old);
 				if (p == NULL)
 					{
 					Free(str);

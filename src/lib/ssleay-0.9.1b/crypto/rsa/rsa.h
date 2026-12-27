@@ -66,51 +66,25 @@ extern "C" {
 #include "bn.h"
 #include "crypto.h"
 
-typedef struct rsa_meth_st
-	{
-	char *name;
-	int (*rsa_pub_enc)();
-	int (*rsa_pub_dec)();
-	int (*rsa_priv_enc)();
-	int (*rsa_priv_dec)();
-	int (*rsa_mod_exp)();		/* Can be null */
-	int (*bn_mod_exp)();		/* Can be null */
-	int (*init)(/* RSA * */);	/* called at new */
-	int (*finish)(/* RSA * */);	/* called at free */
+typedef struct pk_method_st RSA_METHOD;	/* Faydark: RSA's */
 
-	int flags;			/* RSA_METHOD_FLAG_* things */
-	char *app_data;			/* may be needed! */
-	} RSA_METHOD;
+/* Faydark: RSA's: the numbers are in a list, the method is one of the public key methods (pk.h) */
+typedef struct rsa_cb_data_st
+	{
+	int unknown0;
+	int unknown4;
+	int unknown8;
+	} RSA_CB_DATA;
 
 typedef struct rsa_st
 	{
-	/* The first parameter is used to pickup errors where
-	 * this is passed instead of aEVP_PKEY, it is set to 0 */
 	int pad;
-	int version;
+	struct r_eitems_st *items;
 	RSA_METHOD *meth;
-	BIGNUM *n;
-	BIGNUM *e;
-	BIGNUM *d;
-	BIGNUM *p;
-	BIGNUM *q;
-	BIGNUM *dmp1;
-	BIGNUM *dmq1;
-	BIGNUM *iqmp;
-	/* be carefull using this if the RSA structure is shared */
-	CRYPTO_EX_DATA ex_data;
+	struct pk_ctx_st *ctx;
 	int references;
 	int flags;
-
-	/* Normally used to cache montgomery values */
-	char *method_mod_n;
-	char *method_mod_p;
-	char *method_mod_q;
-
-	/* all BIGNUM values are actually in the following data, if it is not
-	 * NULL */
-	char *bignum_data;
-	BN_BLINDING *blinding;
+	RSA_CB_DATA *cb_data;
 	} RSA;
 
 #define RSA_3	0x3L
@@ -132,6 +106,21 @@ typedef struct rsa_st
 
 #ifndef NOPROTO
 RSA *	RSA_new(void);
+/* RSA's */
+RSA *	RSA_new_meth(RSA_METHOD *meth);
+void	RSA_set_default_meth(RSA_METHOD *(*meth)());
+int	RSA_get(RSA *r, int id, unsigned char **data, int *len);
+int	RSA_set(RSA *r, int id, unsigned char *data, int len);
+RSA *	RSA_dup(RSA *r);
+struct pk_ctx_st *rsa_get_pk_ctx(RSA *r);
+void	RSA_set_sign_cb(int (*cb)());
+void	RSA_set_ASN1_OCTET_sign_cb(int (*cb)());
+void	RSA_set_verify_cb(int (*cb)());
+void	RSA_set_ASN1_OCTET_verify_cb(int (*cb)());
+int	rsa_sign_cb();
+int	rsa_verify_cb();
+int	rsa_sign_ASN1_OCTET_STRING_cb();
+int	rsa_verify_ASN1_OCTET_STRING_cb();
 RSA *	RSA_new_method(RSA_METHOD *method);
 int	RSA_size(RSA *);
 RSA *	RSA_generate_key(int bits, unsigned long e,void
@@ -282,6 +271,7 @@ char *RSA_get_ex_data();
 /* Error codes for the RSA functions. */
 
 /* Function codes. */
+#define RSA_F_RSA_NEW_METH				 107	/* RSA's */
 #define RSA_F_MEMORY_LOCK				 100
 #define RSA_F_RSA_EAY_PRIVATE_DECRYPT			 101
 #define RSA_F_RSA_EAY_PRIVATE_ENCRYPT			 102
@@ -305,6 +295,7 @@ char *RSA_get_ex_data();
 #define RSA_F_RSA_VERIFY_ASN1_OCTET_STRING		 120
 
 /* Reason codes. */
+#define RSA_R_NOT_SET					 14	/* RSA's */
 #define RSA_R_ALGORITHM_MISMATCH			 100
 #define RSA_R_BAD_E_VALUE				 101
 #define RSA_R_BAD_FIXED_HEADER_DECRYPT			 102

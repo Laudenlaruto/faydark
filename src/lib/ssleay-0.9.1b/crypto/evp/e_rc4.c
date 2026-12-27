@@ -80,8 +80,7 @@ static EVP_CIPHER r4_cipher=
 	rc4_init_key,
 	rc4_cipher,
 	NULL,
-	sizeof(EVP_CIPHER_CTX)-sizeof((((EVP_CIPHER_CTX *)NULL)->c))+
-		sizeof((((EVP_CIPHER_CTX *)NULL)->c.rc4)),
+	sizeof(((EVP_CIPHER_DATA *)NULL)->rc4),
 	NULL,
 	NULL,
 	};
@@ -111,9 +110,9 @@ unsigned char *iv;
 int enc;
 	{
 	if (key != NULL)
-		memcpy(&(ctx->c.rc4.key[0]),key,EVP_CIPHER_CTX_key_length(ctx));
-	RC4_set_key(&(ctx->c.rc4.ks),EVP_CIPHER_CTX_key_length(ctx),
-		ctx->c.rc4.key);
+		memcpy(&(((EVP_CIPHER_DATA *)ctx->data)->rc4.key[0]),key,EVP_CIPHER_CTX_key_length(ctx));
+	RC4_set_key(&(((EVP_CIPHER_DATA *)ctx->data)->rc4.ks),EVP_CIPHER_CTX_key_length(ctx),
+		((EVP_CIPHER_DATA *)ctx->data)->rc4.key);
 	}
 
 static void rc4_cipher(ctx,out,in,inl)
@@ -122,6 +121,6 @@ unsigned char *out;
 unsigned char *in;
 unsigned int inl;
 	{
-	RC4(&(ctx->c.rc4.ks),inl,in,out);
+	RC4(&(((EVP_CIPHER_DATA *)ctx->data)->rc4.ks),inl,in,out);
 	}
 #endif

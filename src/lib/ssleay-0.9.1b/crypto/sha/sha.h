@@ -76,6 +76,7 @@ typedef struct SHAstate_st
 	unsigned long Nl,Nh;
 	unsigned long data[SHA_LBLOCK];
 	int num;
+	void (*block)();	/* RSA's: SHA1_Setup() puts another one in */
 	} SHA_CTX;
 
 #ifndef NOPROTO
@@ -84,6 +85,7 @@ void SHA_Update(SHA_CTX *c, unsigned char *data, unsigned long len);
 void SHA_Final(unsigned char *md, SHA_CTX *c);
 unsigned char *SHA(unsigned char *d, unsigned long n,unsigned char *md);
 void SHA_Transform(SHA_CTX *c, unsigned char *data);
+int SHA1_Setup(SHA_CTX *c, void (*block)());
 void SHA1_Init(SHA_CTX *c);
 void SHA1_Update(SHA_CTX *c, unsigned char *data, unsigned long len);
 void SHA1_Final(unsigned char *md, SHA_CTX *c);

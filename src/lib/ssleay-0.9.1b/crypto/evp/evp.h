@@ -105,7 +105,7 @@ extern "C" {
 #define EVP_BLOWFISH_KEY_SIZE		16
 #define EVP_CAST5_KEY_SIZE		16
 #define EVP_RC5_32_12_16_KEY_SIZE	16
-#define EVP_MAX_MD_SIZE			(16+20) /* The SSLv3 md5+sha1 type */
+#define EVP_MAX_MD_SIZE			20	/* RSA's; SSLeay: 16+20, the SSLv3 md5+sha1 type */
 #define EVP_MAX_KEY_LENGTH		24
 #define EVP_MAX_IV_LENGTH		32
 
@@ -317,6 +317,48 @@ typedef struct evp_cipher_info_st
 	unsigned char iv[EVP_MAX_IV_LENGTH];
 	} EVP_CIPHER_INFO;
 
+/* what the data of an EVP_CIPHER_CTX is, by cipher (SSLeay has this union in the context) */
+typedef union evp_cipher_data_un
+	{
+#ifndef NO_RC4
+	struct
+		{
+		unsigned char key[EVP_RC4_KEY_SIZE];
+		RC4_KEY ks;	/* working key */
+		} rc4;
+#endif
+#ifndef NO_DES
+	des_key_schedule des_ks;/* key schedule */
+	struct
+		{
+		des_key_schedule ks;/* key schedule */
+		C_Block inw;
+		C_Block outw;
+		} desx_cbc;
+	struct
+		{
+		des_key_schedule ks1;/* key schedule */
+		des_key_schedule ks2;/* key schedule (for ede) */
+		des_key_schedule ks3;/* key schedule (for ede3) */
+		} des_ede;
+#endif
+#ifndef NO_IDEA
+	IDEA_KEY_SCHEDULE idea_ks;/* key schedule */
+#endif
+#ifndef NO_RC2
+	RC2_KEY rc2_ks;/* key schedule */
+#endif
+#ifndef NO_RC5
+	RC5_32_KEY rc5_ks;/* key schedule */
+#endif
+#ifndef NO_BLOWFISH
+	BF_KEY bf_ks;/* key schedule */
+#endif
+#ifndef NO_CAST
+	CAST_KEY cast_ks;/* key schedule */
+#endif
+	} EVP_CIPHER_DATA;
+
 typedef struct evp_cipher_ctx_st
 	{
 	EVP_CIPHER *cipher;
@@ -329,45 +371,11 @@ typedef struct evp_cipher_ctx_st
 	int num;				/* used by cfb/ofb mode */
 
 	char *app_data;		/* aplication stuff */
-	union	{
-#ifndef NO_RC4
-		struct
-			{
-			unsigned char key[EVP_RC4_KEY_SIZE];
-			RC4_KEY ks;	/* working key */
-			} rc4;
-#endif
-#ifndef NO_DES
-		des_key_schedule des_ks;/* key schedule */
-		struct
-			{
-			des_key_schedule ks;/* key schedule */
-			C_Block inw;
-			C_Block outw;
-			} desx_cbc;
-		struct
-			{
-			des_key_schedule ks1;/* key schedule */
-			des_key_schedule ks2;/* key schedule (for ede) */
-			des_key_schedule ks3;/* key schedule (for ede3) */
-			} des_ede;
-#endif
-#ifndef NO_IDEA
-		IDEA_KEY_SCHEDULE idea_ks;/* key schedule */
-#endif
-#ifndef NO_RC2
-		RC2_KEY rc2_ks;/* key schedule */
-#endif
-#ifndef NO_RC5
-		RC5_32_KEY rc5_ks;/* key schedule */
-#endif
-#ifndef NO_BLOWFISH
-		BF_KEY bf_ks;/* key schedule */
-#endif
-#ifndef NO_CAST
-		CAST_KEY cast_ks;/* key schedule */
-#endif
-		} c;
+	int data_size;		/* RSA's: of data */
+	char *data;		/* the cipher's own context, allocated */
+	int unknown7C;
+	int key_len;		/* RSA's: another length than the cipher's */
+	long ex_long;
 	} EVP_CIPHER_CTX;
 
 typedef struct evp_Encode_Ctx_st
@@ -396,23 +404,13 @@ typedef struct evp_Encode_Ctx_st
 #define EVP_get_cipherbynid(a) EVP_get_cipherbyname(OBJ_nid2sn(a))
 #define EVP_get_cipherbyobj(a) EVP_get_cipherbynid(OBJ_obj2nid(a))
 
-#define EVP_MD_type(e)			((e)->type)
-#define EVP_MD_pkey_type(e)		((e)->pkey_type)
-#define EVP_MD_size(e)			((e)->md_size)
-#define EVP_MD_block_size(e)		((e)->block_size)
 
 #define EVP_MD_CTX_block_size(e)	EVP_MD_block_size((e)->digest)
 #define EVP_MD_CTX_type(e)		((e)->digest)
 
-#define EVP_CIPHER_nid(e)		((e)->nid)
 #define EVP_CIPHER_block_size(e)	((e)->block_size)
-#define EVP_CIPHER_key_length(e)	((e)->key_len)
-#define EVP_CIPHER_iv_length(e)		((e)->iv_len)
 
-#define EVP_CIPHER_CTX_cipher(e)	((e)->cipher)
 #define EVP_CIPHER_CTX_nid(e)		((e)->cipher->nid)
-#define EVP_CIPHER_CTX_block_size(e)	((e)->cipher->block_size)
-#define EVP_CIPHER_CTX_key_length(e)	((e)->cipher->key_len)
 #define EVP_CIPHER_CTX_iv_length(e)	((e)->cipher->iv_len)
 #define EVP_CIPHER_CTX_get_app_data(e)	((e)->app_data)
 #define EVP_CIPHER_CTX_set_app_data(e,d) ((e)->app_data=(char *)(d))
@@ -433,7 +431,6 @@ typedef struct evp_Encode_Ctx_st
 #define BIO_get_cipher_status(b)	BIO_ctrl(b,BIO_C_GET_CIPHER_STATUS,0,NULL)
 #define BIO_get_cipher_ctx(b,c_pp)	BIO_ctrl(b,BIO_C_GET_CIPHER_CTX,0,(char *)c_pp)
 
-#define	EVP_Cipher(c,o,i,l)	(c)->cipher->do_cipher((c),(o),(i),(l))
 
 #define EVP_add_cipher_alias(n,alias) \
 	OBJ_NAME_add((alias),OBJ_NAME_TYPE_CIPHER_METH|OBJ_NAME_ALIAS,(n))
@@ -460,19 +457,19 @@ int	EVP_BytesToKey(EVP_CIPHER *type,EVP_MD *md,unsigned char *salt,
 
 EVP_CIPHER *EVP_get_cipherbyname(char *name);
 
-void	EVP_EncryptInit(EVP_CIPHER_CTX *ctx,EVP_CIPHER *type,
+int	EVP_EncryptInit(EVP_CIPHER_CTX *ctx,EVP_CIPHER *type,
 		unsigned char *key, unsigned char *iv);
 void	EVP_EncryptUpdate(EVP_CIPHER_CTX *ctx, unsigned char *out,
 		int *outl, unsigned char *in, int inl);
 void	EVP_EncryptFinal(EVP_CIPHER_CTX *ctx, unsigned char *out, int *outl);
 
-void	EVP_DecryptInit(EVP_CIPHER_CTX *ctx,EVP_CIPHER *type,
+int	EVP_DecryptInit(EVP_CIPHER_CTX *ctx,EVP_CIPHER *type,
 		unsigned char *key, unsigned char *iv);
 void	EVP_DecryptUpdate(EVP_CIPHER_CTX *ctx, unsigned char *out,
 		int *outl, unsigned char *in, int inl);
 int	EVP_DecryptFinal(EVP_CIPHER_CTX *ctx, unsigned char *outm, int *outl);
 
-void	EVP_CipherInit(EVP_CIPHER_CTX *ctx,EVP_CIPHER *type, unsigned char *key,
+int	EVP_CipherInit(EVP_CIPHER_CTX *ctx,EVP_CIPHER *type, unsigned char *key,
 		unsigned char *iv,int enc);
 void	EVP_CipherUpdate(EVP_CIPHER_CTX *ctx, unsigned char *out,
 		int *outl, unsigned char *in, int inl);
@@ -508,7 +505,42 @@ int	EVP_DecodeBlock(unsigned char *t, unsigned
 
 void	ERR_load_EVP_strings(void );
 
-void EVP_CIPHER_CTX_init(EVP_CIPHER_CTX *a);
+int EVP_CIPHER_CTX_init(EVP_CIPHER_CTX *a);
+/* RSA's */
+int EVP_MD_type(EVP_MD *md);
+int EVP_MD_pkey_type(EVP_MD *md);
+int EVP_MD_size(EVP_MD *md);
+int EVP_MD_block_size(EVP_MD *md);
+int EVP_CIPHER_nid(EVP_CIPHER *c);
+int EVP_CIPHER_key_length(EVP_CIPHER *c);
+int EVP_CIPHER_iv_length(EVP_CIPHER *c);
+void EVP_Cipher(EVP_CIPHER_CTX *ctx, unsigned char *out, unsigned char *in, unsigned int inl);
+int EVP_CIPHER_CTX_set_cipher(EVP_CIPHER_CTX *ctx, EVP_CIPHER *cipher);
+EVP_CIPHER_CTX *EVP_CIPHER_CTX_new(void);
+void EVP_CIPHER_CTX_free(EVP_CIPHER_CTX *ctx);
+unsigned char *EVP_CIPHER_CTX_iv(EVP_CIPHER_CTX *ctx);
+EVP_CIPHER *EVP_CIPHER_CTX_cipher(EVP_CIPHER_CTX *ctx);
+int EVP_CIPHER_CTX_block_size(EVP_CIPHER_CTX *ctx);
+int EVP_CIPHER_CTX_key_length(EVP_CIPHER_CTX *ctx);
+void EVP_CIPHER_CTX_set_key_length(EVP_CIPHER_CTX *ctx, int len);
+long EVP_CIPHER_CTX_ex_long(EVP_CIPHER_CTX *ctx);
+void EVP_CIPHER_CTX_set_ex_long(EVP_CIPHER_CTX *ctx, long l);
+int EVP_PKEY_key_type(EVP_PKEY *pkey);
+void EVP_PKEY_reference_inc(EVP_PKEY *pkey);
+int EVP_PKEY_save_type(EVP_PKEY *pkey);
+struct rsa_st *EVP_PKEY_get_RSA(EVP_PKEY *pkey);
+struct dsa_st *EVP_PKEY_get_DSA(EVP_PKEY *pkey);
+struct dh_st *EVP_PKEY_get_DH(EVP_PKEY *pkey);
+EVP_PKEY *SSL_EVP_PKEY_new(void);
+void SSL_EVP_PKEY_free(EVP_PKEY *pkey);
+void SSL_EVP_PKEY_reference_inc(EVP_PKEY *pkey);
+int EVP_OBJ_add_cipher(EVP_CIPHER *c);
+int EVP_OBJ_add_digest(EVP_MD *md);
+EVP_CIPHER *EVP_OBJ_get_cipherbyname(char *name);
+EVP_MD *EVP_OBJ_get_digestbyname(char *name);
+void EVP_OBJ_cleanup(void);
+EVP_MD *EVP_OBJ_get_digestbynid(int nid);
+EVP_CIPHER *EVP_OBJ_get_cipherbynid(int nid);
 void EVP_CIPHER_CTX_cleanup(EVP_CIPHER_CTX *a);
 
 #ifdef HEADER_BIO_H
@@ -624,15 +656,15 @@ int	EVP_BytesToKey();
 
 EVP_CIPHER *EVP_get_cipherbyname();
 
-void	EVP_EncryptInit();
+int	EVP_EncryptInit();
 void	EVP_EncryptUpdate();
 void	EVP_EncryptFinal();
 
-void	EVP_DecryptInit();
+int	EVP_DecryptInit();
 void	EVP_DecryptUpdate();
 int	EVP_DecryptFinal();
 
-void	EVP_CipherInit();
+int	EVP_CipherInit();
 void	EVP_CipherUpdate();
 int	EVP_CipherFinal();
 
@@ -658,7 +690,7 @@ int	EVP_DecodeBlock();
 
 void	ERR_load_EVP_strings();
 
-void EVP_CIPHER_CTX_init();
+int EVP_CIPHER_CTX_init();
 void EVP_CIPHER_CTX_cleanup();
 
 #ifdef HEADER_BIO_H
@@ -758,7 +790,11 @@ int EVP_CIPHER_get_asn1_iv();
 /* Error codes for the EVP functions. */
 
 /* Function codes. */
+#define EVP_F_EVP_CIPHER_CTX_INIT			 108
+#define EVP_F_EVP_CIPHER_CTX_NEW			 109
+#define EVP_F_EVP_CIPHER_CTX_SET_CIPHER			 110
 #define EVP_F_EVP_DIGESTINIT				 113
+#define EVP_F_EVP_ENCODE_CTX_NEW			 114
 #define EVP_F_EVP_MD_CTX_INIT				 116
 #define EVP_F_EVP_MD_CTX_NEW				 117
 #define EVP_F_EVP_MD_CTX_SET_DIGEST			 118
