@@ -7,6 +7,8 @@ struct VIBspNode {
     VIPlane plane;
     int front; // 0x10
     int back;  // 0x14
+
+    float Dist(const VIVect3 &p) const { return p.Dot(plane.n) + plane.d; }
 };
 
 struct VIBspTree {
@@ -45,8 +47,12 @@ struct VIIntArray {
     int &operator[](int i) const { return data[i]; }
 };
 
+class VIEnvRay;
+
 class VIZone {
 public:
+    int Collide(int node, VIEnvRay &ray, VIVect3 &start, VIVect3 &end);
+    int CollideLeaf(int leaf, VIEnvRay &ray, VIVect3 &start);
     int Pick(VIScenePickVars &vars);
     int Collide(VISceneCollVars &vars);
     int Pick(int node, VIScenePickVars &vars);
@@ -299,3 +305,41 @@ int VIWorld::Pick(int node, VIScenePickVars &vars)
     return result;
 }
 
+
+int VIZone::Collide(int node, VIEnvRay &ray, VIVect3 &start, VIVect3 &end)
+{
+    int result = 0;
+    VIVect3 mid;
+    if (node & 0xF0000000) {
+        if (node & 0x40000000)
+            return CollideLeaf(node & 0x0FFFFFFF, ray, start);
+        node &= 0x0FFFFFFF;
+    }
+    float d0 = tree.Node(node).Dist(start);
+    float d1 = tree.Node(node).Dist(end);
+    if (d0 >= 0.0f && d1 >= 0.0f) {
+        if (Collide(tree.Node(node).front, ray, start, end))
+            result = 1;
+    } else if (d0 <= 0.0f && d1 <= 0.0f) {
+        if (Collide(tree.Node(node).back, ray, start, end))
+            result = 1;
+    } else {
+        float t = d0 / (d0 - d1);
+        mid.x = (end.x - start.x) * t + start.x;
+        mid.y = (end.y - start.y) * t + start.y;
+        mid.z = (end.z - start.z) * t + start.z;
+        if (d0 > 0.0f) {
+            result = Collide(tree.Node(node).front, ray, start, mid) != 0;
+            if (!result) {
+                if (Collide(tree.Node(node).back, ray, mid, end))
+                    result = 1;
+            }
+        } else {
+            result = Collide(tree.Node(node).back, ray, start, mid) != 0;
+            if (!result) {
+                result = Collide(tree.Node(node).front, ray, mid, end) != 0;
+            }
+        }
+    }
+    return result;
+}
