@@ -53,7 +53,9 @@ def retail_symbols() -> set[str]:
     path = ROOT / "config" / "symbol_addrs.txt"
     if not path.exists():
         return set()
-    return set(re.findall(r"(?m)^\s*([^\s=/]+)\s*=", path.read_text()))
+    extra = ROOT / "config" / "extra.ld"  # and the file-static names it gives (SSLeay, libxml2)
+    named = re.findall(r"(?m)^PROVIDE\((\w+) =", extra.read_text()) if extra.exists() else []
+    return set(named) | set(re.findall(r"(?m)^\s*([^\s=/]+)\s*=", path.read_text()))
 
 
 def retail_addresses() -> dict[str, int]:

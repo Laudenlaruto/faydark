@@ -1,0 +1,22 @@
+# SSLeay 0.9.1b (vendored)
+
+The game's `.srs` code region holds RSA's SSL-C 1.1.0 ("Big Number part of RCOM 1.1.0 06-Mar-2001"), a closed product.
+It grew out of Eric Young's public SSLeay, and many of its functions are still SSLeay 0.9.1b's, word for word. Those are
+taken from the original source here; they are not decompiled code. `config/decompiled.txt` lists the ones that match.
+
+- **Source:** tag `SSLeay_0_9_1b` of https://github.com/openssl/openssl (the tar.gz GitHub makes of it: 1,454,034 bytes, sha256
+  `814dfddbf48b71582761926d06f75d557a8b6f81317025961b26258550fead98`). Only the `.c` files with a matching function and the
+  headers they need are here, in SSLeay's own folders. Licence: `COPYRIGHT` (free use and redistribution with the notice).
+- **Changed** from the original files (compare with the tag; no code was rewritten):
+  - `crypto/bn/bn.h`: 64-bit numbers (`SIXTY_FOUR_BIT_LONG`), what SSLeay's Configure sets for a 64-bit `long`.
+  - `crypto/crypto.h`: `Malloc`, `Free`... are RSA's `R_malloc`, `R_free`...
+  - RSA's structures have an extra `int` in places (`references_`, `extra_`: X509, X509_NAME, X509_NAME_ENTRY, BN_CTX, BN_MONT_CTX, SSL).
+  - RSA's numbers for errors and functions (`*_F_*`, `*_R_*`; `ERR_R_*_LIB` is the library + 2048), `NUM_NID`, and `MIN_NODES` in stack.c.
+  - `crypto/rc4/rc4_skey.c`: `RC4_options` returns "rc4(i f)".
+  - `#line` directives: RSA's files had other headers and a few lines more or less, and the line number is part of the code.
+- **`sys/`:** stand-ins for the C library headers, as for libxml2.
+- **Flags** (`config/cflags.txt`): Sony's egcs-based compiler, `ee-gcc2.9-991111 -O2 -G0`, with `-fno-strict-aliasing` (25 instead of 22
+  of the big-number functions match with it), `-DNO_ERR` (error calls without file and line), and `--source-path=` with the paths found in the game's error texts (`./bn/../bn/bn_lib.c`).
+- **Names:** the retail symbol table has no file-static names for this library. `config/extra.ld` gives those the matching functions
+  use; every address was read from retail's own instructions, and all uses of a name agree.
+- A function that is not listed differs from 0.9.1b: RSA changed it. SSLeay's version is then the model to start from.

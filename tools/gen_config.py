@@ -66,8 +66,10 @@ def static_funcs(order: int) -> list[dict]:
     for line in (path.read_text().splitlines() if path.exists() else []):
         fields = line.split("#", 1)[0].split()
         if fields:
-            out.append(dict(name=fields[0], addr=int(fields[1], 16), size=int(fields[2], 16),
-                            type="STT_FUNC", bind="STB_LOCAL", sec=".text", order=order + len(out)))
+            addr = int(fields[1], 16)  # unk_<ADDR>: a table without a name, not code
+            out.append(dict(name=fields[0], addr=addr, size=int(fields[2], 16),
+                            type="STT_OBJECT" if fields[0].startswith("unk_") else "STT_FUNC", bind="STB_LOCAL",
+                            sec=".srs" if addr >= 0x01000000 else ".text", order=order + len(out)))
     return out
 
 

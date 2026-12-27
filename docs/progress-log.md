@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive, eighth): SSLeay 0.9.1b
+- Matched (315): the functions of RSA's SSL-C that are still those of the public SSLeay 0.9.1b, compiled with Sony's ee-gcc 2.9-991111
+  (src/lib/ssleay-0.9.1b/README.md: source, licence, flags, what RSA changed).
+- tools/gen_config.py: entries of config/static_funcs.txt can be in .srs, and `unk_<ADDR>` ones are tables. tools/eecc.py: a static
+  that config/extra.ld gives an address is retail's, its definition in the source is not used.
+
 ## 2026-12-27 (interactive, seventh): VIWndGenericRenderer::EndEdit
 - Matched (1): VIWndGenericRenderer::EndEdit (25 instructions). f1C is cleared before RemoveChild and belongs to VIWnd, the base class.
 
