@@ -116,6 +116,9 @@ public:
 
     VIVect2I() { x = 0; y = 0; }
     VIVect2I(int ax, int ay) { x = ax; y = ay; }
+#ifdef VIVECT2I_COPY
+    VIVect2I(const VIVect2I &v) { x = v.x; y = v.y; }
+#endif
     VIVect2I &operator=(const VIVect2I &v) { x = v.x; y = v.y; return *this; }
     void Set(int ax, int ay) { x = ax; y = ay; }
 
@@ -406,7 +409,11 @@ public:
     VIVect3 n;      // 0x00
     float d;        // 0x0C
 
+#ifdef VIPLANE_CTOR
+    VIPlane() { n.Set(0.0f, 0.0f, 0.0f); d = 0.0f; }
+#else
     VIPlane() { d = 0.0f; }
+#endif
     VIVect3 Project(const VIVect3 &p) const;
     int RayIntersection(const VIVect3 &org, const VIVect3 &dir, float &t, VIVect3 &out) const;
     int LineIntersection(const VIVect3 &a, const VIVect3 &b, float &t, VIVect3 &out) const;
@@ -419,6 +426,9 @@ public:
     VIVect3 c;      // 0x00
     float r;        // 0x0C
 
+#ifdef VISPHERE_CTOR
+    VISphere() { c.Set(0.0f, 0.0f, 0.0f); r = 0.0f; }
+#endif
     int Init(const class VIBBox &box);
     int PointInSolid(const VIVect3 &p) const;
 };

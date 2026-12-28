@@ -1,0 +1,146 @@
+// The user interface as the windows that draw themselves see it (srs/VIUI, srs/VIUIWindow, srs/VIWnd). The classes are partial.
+#ifndef VIUIWINDOW_H
+#define VIUIWINDOW_H
+
+#pragma interface
+
+#define VIVECT2I_COPY
+#include "vimath.h"
+
+class VIRaster;
+class VIDictionary;
+
+struct VIColor32 {
+    unsigned char r, g, b, a;
+
+    VIColor32(unsigned char ar, unsigned char ag, unsigned char ab, unsigned char aa = 255) { r = ar; g = ag; b = ab; a = aa; }
+};
+
+struct VIColor32F {
+    float r, g, b, a;
+
+    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
+};
+
+class VIStringTable {
+public:
+    unsigned short *GetString(int id, int language);
+
+    int unknown0[12];
+};
+
+class VIString {
+public:
+    static void str8to16(unsigned short *to, unsigned int size, const char *from);
+    static unsigned short *strcpy16(unsigned short *to, unsigned int size, const unsigned short *from);
+    static unsigned short *strcat16(unsigned short *to, unsigned int size, const unsigned short *from);
+    static unsigned short *strcat16(unsigned short *to, unsigned int size, const char *from);
+    static int snprintf16(unsigned short *to, int size, const char *format, ...);
+};
+
+enum VIUICOLOR { VIUICOLOR_NORMAL, VIUICOLOR_SELECTED, VIUICOLOR_2, VIUICOLOR_3 };
+enum VIUISoundId { VIUISOUND_ALERT = 15 };
+enum VIMESSAGEPROMPT { VIMESSAGEPROMPT_NONE };
+enum VIAlphaBlendMode { VIALPHABLEND_NONE, VIALPHABLEND_3 = 3 };
+enum VIUITexId {};
+
+class VIFont {
+public:
+    void SetTextColor(const VIColor32 &color);
+    void SetTextColor(const VIColor32F &color);
+    int DrawString(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text, int x, int y);
+    int DrawString(VIRaster *raster, VIDictionary *dictionary, const char *text, int x, int y);
+    int DrawCenteredString(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text, int x, int y, unsigned int flags);
+    int DrawCenteredString(VIRaster *raster, VIDictionary *dictionary, const char *text, int x, int y, unsigned int flags);
+
+    int unknown0[4];
+};
+
+class VIUI {
+public:
+    int Begin2D();
+    int End2D();
+    int SoundPlay(VIUISoundId sound);
+    int Blit(int texture, VIVect2I at, VIAlphaBlendMode mode, float alpha, unsigned int flags);
+    int Blit(VIUITexId texture, VIVect2I at);
+    int BlitEx(VIUITexId texture, VIVect2I at, VIAlphaBlendMode mode, float alpha, unsigned int flags);
+    int BlitRect(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBlendMode mode, float alpha);
+    unsigned short *GetString(int id) { return strings.GetString(id, language); }
+
+    // the font, with the raster and the dictionary filled in
+    void Print(int x, int y, const unsigned short *text) { font.DrawString(raster, dictionary, text, x, y); }
+    void PrintCentered(const char *text, int x, int y, unsigned int flags) { font.DrawCenteredString(raster, dictionary, text, x, y, flags); }
+
+    VIStringTable strings;      // 0x00
+    int language;               // 0x30
+    int unknown34;
+    VIFont font;                // 0x38
+    VIRaster *raster;           // 0x48
+    int unknown4C;
+    VIDictionary *dictionary;   // 0x50
+};
+
+class VIUIWindow {
+public:
+    int Init(VIUI *ui, const VIVect2I &at, const VIVect2I &middle, int width, int rowCount, int flags);
+    void Open(bool now);
+    int Draw();
+    void Text(const unsigned short *text, int column, int row, VIUICOLOR color, unsigned int flags);
+    int TextBox(const unsigned short *text, int column, int row, int width, int rows, VIUICOLOR color, unsigned int flags);
+    int TextBox(const unsigned short *text, int column, int row, int width, int rows, const VIColor32F &color, unsigned int flags);
+    int TickR(int column, int row, bool pulse);
+    void DrawProgress(int column, int row, int width, float progress);
+    void ResetTickPulse();
+    void DrawFrame(int column, int row, int width, int rows, unsigned int flags);
+    const unsigned short *T(const char *text);
+    int CountLines(const unsigned short *text, int width);
+    VIVect2I RowCenter(int row);
+    int Width() const { return size.x; }
+    VIVect2I Corner() const { return VIVect2I(middle.x - (size.x >> 1), middle.y - (size.y >> 1)); }
+    float Amount() const { return openAmount; }
+
+    VIUI *ui;                   // 0x000
+    VIVect2I at;                // 0x004
+    VIVect2I middle;            // 0x00C
+    VIVect2I size;              // 0x014
+    int scroll;                 // 0x01C
+    int rows;                   // 0x020
+    int state;                  // 0x024
+    float openAmount;           // 0x028
+    int unknown2C[81];
+};
+
+class VIApp;
+
+class VIWnd {
+public:
+    static VIUI *mUI;
+    static VIWnd *mFocus;
+
+    static VIUI *UI() { return mUI; }
+    static VIApp *GetAppPtr();
+    void SetFocus(VIWnd *child, bool now);
+    void AddChild(VIWnd *child);
+    void RemoveChild(VIWnd *child);
+    void Show() { visible = 1; }
+    void Hide() { visible = 0; }
+
+    int unknown0[7];
+    int visible;                // 0x1C
+
+    virtual ~VIWnd();           // the table is at 0x20
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void OnMessage(VIWnd *from, int message, int value, int extra);
+};
+
+class VIWndMessage : public VIWnd {
+public:
+    void Setup(const unsigned short *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &at, int width);
+
+    int unknown24[275];
+};
+
+#endif
