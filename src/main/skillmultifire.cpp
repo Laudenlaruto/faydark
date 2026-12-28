@@ -1,63 +1,87 @@
 // SkillMultiFire::cast (main/SkillMultiFire), on its own: the missile weapon and item headers stay out of skill.h's way.
 #include "gameobject.h"
 #include "creature.h"
+#include "net.h"
+#include "player.h"
+#include "vec.h"
 
-#ifdef NONMATCHING
+void *blockAlloc(int size);
+float icos(int a);
+float isin(int a);
+extern unsigned int eRandState;
+extern char D_00486290[];       // "fx.lmp"
+extern char D_004783C8[];       // the sound of the bow
+
 class SkillMultiFire {
 public:
     char pad00[0x60];
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
-    virtual int getRankValue(int index, int rank);  // vtable slot 0x58
-    virtual void v11(); virtual void v12(); virtual void v13();
-    virtual int getRank(int level, int flag);       // vtable slot 0x78
+    virtual void vfn0();
+    virtual void vfn1();
+    virtual void vfn2();
+    virtual void vfn3();
+    virtual void vfn4();
+    virtual void vfn5();
+    virtual void vfn6();
+    virtual void vfn7();
+    virtual void vfn8();
+    virtual void vfn9();
+    virtual void vfn10();
+    virtual void vfn11();
+    virtual int getCasterValue(int index, int rank, GameObject *caster);    // vtable slot 0x68
+    virtual void vfn13();
+    virtual int limitRank(int rank, int most);                              // vtable slot 0x78
     int cast(int rank, Creature *c, Point3 at, short heading);
 };
-extern unsigned int syncRandState;
-void *lumpFindResource(char *, char *);
-extern char D_00486290[];
-extern char D_004783C8[];
 
-// NONMATCHING draft (not yet compared, from the m2c draft; the missile arguments are in m2c order and partly guessed): a
-// flash at the caster, then one missile weapon per skill count fanned out 0x42D heading steps apart, each at a random
-// height spread, with the damage range scaled from the caster's attack rating when it is a player.
+inline int randomNumber()
+{
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return eRandState >> 16;
+}
+
+// To the nearest int. The argument is evaluated twice.
+#define ROUND(x) ((x) >= 0.0f ? (int)((x) + 0.5f) : (int)((x) - 0.5f))
+
+// A flash, and a fan of arrows, all from about the same place. A player's arrows share the damage of his bow, those of the other creatures
+// do the damage of the rank.
 int SkillMultiFire::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    int flags = 0;
-    Point3 dir = at;
-    int count = getRank(20, 0);
-    item::description *desc = 0;
     int bonus = 0;
-    int bonusHi = 0;
-    void *fx = blockAlloc(0xBC);
-    if (fx) {
-        Point3 p(at.x + 0.0f, at.y, at.z + 20.0f);
-        new (fx) LightEffect(p, 0, 0, 124.0f, 115.0f, 204.0f, 0, 0, 0, 0, 0, 130.091568f, 60.0f, 0, 0);
-    }
-    int n = getRankValue(2, count);
-    float speed = (float)getRankValue(1, count);
-    short h = heading - (int)(534.5f * (n - 1));
-    float lo;
-    float hi;
+    int weaponFlags = 0;
+    int flags = 0;
+    Point3 vel, start;
+    start = at;
+    int r = limitRank(rank, 20);
+    new (blockAlloc(0xBC)) LightEffect(at + Point3(0.0f, 0.0f, 20.0f), 124.0f, 115.0f, 204.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 130.09157f, 60.0f, 0.5f, 1.0f);
+    int count = getCasterValue(2, r, c);
+    short a = heading - (int)(count * 0.5f * 534.5f);
+    float speed = getCasterValue(1, r, c);
+    int least, most;
     if (c->flags & 0x40) {
-        float scale = (float)getRankValue(0, rank) * 0.009999999776f / (float)n;
-        lo = scale;
-        hi = scale;
+        PlayerGold *p = &player[((Player *)c)->slot];
+        item::description *weapon = p->weaponSets[p->weaponSet];
+        float scale = getCasterValue(0, rank, c) * 0.01f;
+        scale /= count;
+        least = ROUND(player[((Player *)c)->slot].damageMin * scale);
+        most = ROUND(player[((Player *)c)->slot].damageMax * scale);
         flags = 0x40000;
+        bonus = item::getAttackBonus(weapon);
+        weaponFlags = (int)weapon->flags;
     } else {
-        lo = (float)getRankValue(0, rank);
-        hi = lo;
+        least = getCasterValue(0, rank, c);
+        float spread = least * 0.2f;
+        most = least + ROUND(spread * (randomNumber() * 0.0000152587890625f));
     }
-    for (int i = 0; i < n; i++) {
-        Point3 vel(icos(h) * speed, isin(h) * speed, 0.0f);
-        syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
-        dir.z = at.z - ((float)(syncRandState >> 16) * 0.0000152587890625f * 6.0f) - 6.0f;
-        void *m = blockAlloc(0x1C4);
-        if (m)
-            new (m) MissileWeapon(0, 0, 0, dir, vel, 0, c, 0, 0, (int)lo, (int)hi, bonus, bonusHi, 10000, flags | 0x40000000, 0);
-        h += 0x42D;
+    for (int i = 0; i < count; i++) {
+        vel.x = icos(a) * speed;
+        vel.y = isin(a) * speed;
+        vel.z = 0.0f;
+        start.z = at.z - syncRand() * 0.0000152587890625f * 6.0f + -6.0f;
+        new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(0, (_modelHeader *)item::globalItem[0].resource0,
+                                                              (_texture *)item::globalItem[0].resource1, start, vel, a - 0x4000, c, 0, 0, least, most,
+                                                              bonus, weaponFlags, 10000, flags | 0x40000000, 0);
+        a += 0x42D;
     }
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486290, D_004783C8), (GameObject *)c, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486290, D_004783C8), c, 1.0f);
     return 0;
 }
-#endif

@@ -519,6 +519,9 @@ public:
     UndeadKnight(Point3, short, char **);
     void setState(int newState);
     GameObject *clone();
+#ifdef UNDEADKNIGHT_RUN          // undeadknightrun.cpp
+    void msg_run();
+#endif
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
@@ -580,7 +583,11 @@ inline float distSq(const Point3 *a, const Point3 *b)
     float dz = a->z - b->z;
     return dx * dx + dy * dy + dz * dz;
 }
+#ifdef SKELETON_RUN
+short iatan2(float y, float x);     // as iatan2.cpp defines it
+#else
 int iatan2(float y, float x);
+#endif
 float icos(int a);
 float isin(int a);
 float ef1Noise(int seed);

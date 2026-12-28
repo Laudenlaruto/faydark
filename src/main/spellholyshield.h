@@ -4,7 +4,7 @@
 
 #include "creature.h"
 
-// Glows around the caster for a while; manaAbsorbOnHit is not decompiled yet.
+// Glows around the caster for a while.
 class SpellHolyShield : public Spell {
 public:
     float age;                  // 0x18: seconds since the cast
@@ -14,9 +14,7 @@ public:
 
     virtual ~SpellHolyShield();
     virtual void run(Point3 p, short heading);
-#ifdef NONMATCHING
     float manaAbsorbOnHit();
-#endif
 };
 
 #endif

@@ -11,12 +11,14 @@ extern char D_00486290[];       // "fx.lmp"
 
 class MultiFireProjectile : public GameObject {
 public:
-    char pad4C[0x54 - 0x4C];
+    ListHead owner;             // 0x4C
+    char pad50[0x54 - 0x50];
     float vx, vy, f5C;          // 0x54: velocity
     int done;                   // 0x60
-    char pad64[0x6C - 0x64];
+    char pad64[0x68 - 0x64];
+    int level;                  // 0x68
     int age;                    // 0x6C: frames in flight
-    char pad70[0x74 - 0x70];
+    struct MultiFireSkill *skill;   // 0x70
     int trail;                  // 0x74
     void terminate(int hit);
     void msg_run();
@@ -84,53 +86,62 @@ void MultiFireProjectile::msg_run()
     }
 }
 
-#ifdef NONMATCHING
-struct MultiFireSkillVt {
-    char pad00[0x60];
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
-    virtual int getRankValue(int index, int rank, void *at);    // vtable slot 0x58
-    virtual void v11(); virtual void v12();
-    virtual int getValue(int index, int rank, void *at);        // vtable slot 0x70
-};
-struct MultiFireOwnerVt {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
-    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
-    virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-    virtual int canAttack(GameObject *self);    // vtable slot 0xA0
-};
-extern char playerRaw[] asm("player");
+#include "creature.h"
+#include "net.h"
+#include "player.h"
 
-// NONMATCHING draft of msg_collision (not yet compared, raw offsets; the damage rounding is simplified): a player owner
-// (flag 0x40) hits with the skill's value scaled by its attack rating, anything else with the value and a random
-// spread, only when it may attack the victim (vtable slot 0xA0); either way the projectile ends.
+// The skill, as far as msg_collision reads it: the vptr sits at 0x60.
+struct MultiFireSkill {
+    char pad00[0x60];
+    virtual void vfn0();
+    virtual void vfn1();
+    virtual void vfn2();
+    virtual void vfn3();
+    virtual void vfn4();
+    virtual void vfn5();
+    virtual void vfn6();
+    virtual void vfn7();
+    virtual void vfn8();
+    virtual void vfn9();
+    virtual int getRankValue(int index, int rank);                      // vtable slot 0x58
+    virtual void vfn11();
+    virtual void vfn12();
+    virtual int getDamage(int index, int rank, ListHead *owner);        // vtable slot 0x70
+};
+
+#ifdef NONMATCHING
+// NONMATCHING: 193 of 196 instructions, same size: in the second rounding retail tests with bc1f and has the `+ 0.5f` arm first, ours tests with
+// bc1t and has the arms the other way round, like in spellconvertenemyrun.cpp. The first jump pass does it: the end of the ?: is directly the
+// jump over the else part, so it moves the second arm away. With an insn in between that goes away later the order would be retail's.
+// (With NONMATCHING defined the headers give 143 of 196: count without the #ifdef.)
+inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
+
+// To the nearest int. The argument is evaluated twice.
+#define ROUND(x) ((int)((x) >= 0.0f ? (x) + 0.5f : (x) - 0.5f))
+
+// One arrow of the fan. A player's arrows share the damage of his bow among them and spare the players and their pets; those of the
+// other creatures hurt their enemies for the damage of the rank and up to a fifth more.
 void MultiFireProjectile::msg_collision(GameObject *other)
 {
-    if (!*(int *)((char *)this + 0x4C))
+    if (!owner.first)
         return;
-    GameObject *owner = (GameObject *)((ListNode *)*(int *)((char *)this + 0x4C))->object;
-    MultiFireSkillVt *sk = *(MultiFireSkillVt **)((char *)this + 0x70);
-    int rank = *(int *)((char *)this + 0x68);
-    float lo;
-    float hi;
-    if (owner->flags & 0x40) {
-        if (other->flags & 0x01000040)
+    int least, most;
+    if (((GameObject *)owner.first->object)->flags & 0x40) {
+        if (other->flags & 0x1000040)
             return;
-        if ((other->flags & 0x20) && (*(unsigned *)((char *)other + 0xA0) & 0x04000000))
+        if ((other->flags & 0x20) && (((Creature *)other)->flags64 & 0x4000000))
             return;
-        char *pl = playerRaw + *(int *)((char *)owner + 0x3C0) * 0x5DB0;
-        float scale = (float)sk->getValue(0, rank, (char *)this + 0x4C) * 0.009999999776f / (float)sk->getRankValue(2, rank, sk);
-        lo = (float)*(int *)(pl + 0xD4) * scale;
-        hi = (float)*(int *)(pl + 0xD8) * scale;
+        float scale = skill->getDamage(0, level, &owner) * 0.01f;
+        scale /= skill->getRankValue(2, level);
+        least = ROUND(player[((Player *)owner.first->object)->slot].damageMin * scale);
+        most = ROUND(player[((Player *)owner.first->object)->slot].damageMax * scale);
     } else {
-        if (!((MultiFireOwnerVt *)owner)->canAttack(owner))
+        if (!((Creature *)owner.first->object)->isEnemy(other))
             return;
-        int v = sk->getValue(0, rank, (char *)this + 0x4C);
-        lo = (float)v;
-        hi = lo * 0.1999999881f * ((float)(int)eRand() * 0.0000152587890625f) + lo;
+        least = skill->getDamage(0, level, &owner);
+        most = least + ROUND(least * 0.2f * randf(this));
     }
-    gameAttackResolver(other, owner, 100000.0f, 0.0f, (int)lo, (int)hi, 0, 0, 0, false);
+    gameAttackResolver(other, (GameObject *)owner.first->object, least, most, 100000, 0, 0, 0x40000, 0, false);
     terminate(2);
 }
 #endif

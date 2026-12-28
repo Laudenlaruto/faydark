@@ -78,11 +78,20 @@ extern char D_004784D0[];       // "impct_mtl_stone%d.anm"
 extern char D_004784E8[];
 extern char D_004862A0[];       // "fx.lmp"
 
-// NONMATCHING draft (138/143): the level constant's load and the max.s operand order differ. Ends the arrow once; a hit
-// sounds off on ice or stone, blows up with a flash and shakes the camera.
+// The larger of two, by the EE's own instruction like minF in spellharmtouchrun.cpp: retail has max.s f12,f20,f12 with the constant first, and
+// every maximum in C++ (>?, ?:, if) puts it second and schedules the product differently.
+static inline float maxF(float a, float b)
+{
+    float r;
+    asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+// Complete and identical to retail with maxF. Ends the arrow once; a hit sounds off on ice or stone, blows up with a flash and shakes the
+// camera.
 void ExplodeArrowProjectile::terminate(int hit)
 {
-    if (!*(int *)((char *)this + 0x60)) {
+    if (!done) {
         if (hit) {
             char name[0x40];
             if (levelFlags & 0x40000) {
@@ -94,14 +103,12 @@ void ExplodeArrowProjectile::terminate(int hit)
             }
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862A0, name), this, 1.0f);
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862A0, D_004784E8), this, 1.0f);
-            makeExplosion(pos, (float)level * 0.1f >? 1.0f);
-            void *fx = blockAlloc(0xBC);
-            if (fx)
-                new (fx) LightEffect(pos, 255.0f, 10.0f, 10.0f, 0, 0, 0, 0, 0, 120.0f, 60.0f, 0.5f, 0.25f);
+            makeExplosion(pos, maxF(1.0f, level * 0.1f));
+            new (blockAlloc(0xBC)) LightEffect(pos, 255.0f, 10.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f, 0.25f);
             gameSetCameraShake((float)(level / 2), false);
         }
         objectAddToDeleteList(this);
-        *(int *)((char *)this + 0x60) = 1;
+        done = 1;
     }
 }
 #endif

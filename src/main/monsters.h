@@ -35,7 +35,7 @@ public:
     void msg_draw();
     GameObject *clone();
     void setState(int newState);
-#ifdef NONMATCHING
+#ifdef GHOUL_RUN                 // ghoulrun.cpp
     void msg_run();
 #endif
     void loseBodyPart(int part);
@@ -79,6 +79,9 @@ public:
     int f3D8;                   // 0x3D8
     Ant(Point3 pos, short h, char **tags, char *name, char type);
     GameObject *clone();
+#ifdef ANT_RUN
+    void msg_run();
+#endif
     void msg_draw();
     int msg_load(char *buf);
     void setState(int newState);
@@ -146,6 +149,9 @@ public:
     item::description attack;   // 0x408: the effects of its attacks
     int f450;                   // 0x450: saved with the elf
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
+#ifdef FEMALEDARKELF_RUN         // femaledarkelfrun.cpp
+    void msg_run();
+#endif
     int isEnemy(GameObject *other);
     void initType(bool flag);
     int msg_save(char *buf);
@@ -261,6 +267,12 @@ public:
     void initType(bool flag);
     void msg_hurt(float damage, GameObject *from, int kind);
     GameObject *clone();
+#ifdef SKELETON_RUN              // skeletonrun.cpp
+    void msg_run();
+#endif
+#ifdef WRAITH_RUN
+    Skeleton(Point3 at, short h, char **tags, char *name, int kind);
+#endif
 #ifdef NONMATCHING
     int bIsCircular(Skeleton *a, Skeleton *b);
     void findLeader();
@@ -368,6 +380,9 @@ public:
     void drawArrow();
     void setState(int newState);
     GameObject *clone();
+#ifdef WOODELFSOLDIER_RUN        // woodelfsoldierrun.cpp
+    void msg_run();
+#endif
 };
 
 class Scorpion : public Creature {
@@ -396,6 +411,9 @@ public:
     void generateDust(Point3 at);
     void setState(int newState);
     GameObject *clone();
+#ifdef CYCLOPS_RUN               // cyclopsrun.cpp
+    void msg_run();
+#endif
     int msg_load(char *buf);
 };
 
@@ -410,6 +428,9 @@ public:
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();
+#ifdef WRAITH_RUN
+    void msg_run();
+#endif
     int isEnemy(GameObject *other);
     void msg_draw();
     void setState(int newState);
@@ -425,6 +446,9 @@ public:
     int f458;                   // 0x458: saved with the elf, passed to initType
     MaleDarkElf(Point3 pos, short heading, char **tags, char *kind);
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
+#ifdef MALEDARKELF_RUN           // maledarkelfrun.cpp
+    void msg_run();
+#endif
     int isEnemy(GameObject *other);
     void initType(bool flag);
     void setState(int newState);

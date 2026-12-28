@@ -2,6 +2,7 @@
 // than creature.h; the skill is read through its vtable (vptr at 0x60, getRankValue at slot 0x58).
 #include "spellholyshield.h"
 #include "gameobject.h"
+#include "insphere.h"
 #include "vec.h"
 
 void P_OpenParticleSystem(int id);
@@ -25,42 +26,25 @@ public:
     virtual int getRankValue(int index, int rank);      // vtable slot 0x58
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 70/216 aligned, same size 0x360; retail's frame is 0x120 (ours 0xC0): it copies the sphere
-// vector and the scaled velocity through extra Point3 temporaries (a returned-by-value inSphere inlined, as in
-// spellrootrun.cpp, was tried and came out smaller and worse, 55/216).
-// A burst of 241 particles flies off the caster's model, a light flashes the first time, and the skill's mana-absorb
-// percentage for the rank is returned as a fraction.
+// Particles fly off the caster's model, a light flashes when the last flash is long enough ago, and the share of the damage that costs mana
+// instead is returned.
 float SpellHolyShield::manaAbsorbOnHit()
 {
-    Creature *c = (Creature *)caster;
-    short n = modelGetNmShadowPoints(c->getModel());
+    int points = modelGetNmShadowPoints(((Creature *)caster)->getModel());
     _modelHeader *model = ((Creature *)caster)->getModel();
     P_OpenParticleSystem(particles);
-    for (int i = 0; i < 0xF1; i++) {
-        Creature *cc = (Creature *)caster;
-        Point3 at = cc->pos;
-        int k = eRand() % n;
-        modelGetShadowPos(model, &cc->animation, at, cc->heading, k, &at, 0, 0, 1.0f);
-        Point3 v;
-        do {
-            v.x = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            v.y = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            v.z = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-        } while (dot(v, v) > 1.0f);
-        Point3 vel;
-        vel = v * 37.0f;
-        P_AddParticle(&hshit, &at, &vel, 0.0f);
+    for (int i = 0; i < 241; i++) {
+        Point3 at, v;
+        float spin;
+        modelGetShadowPos(model, &((Creature *)caster)->animation, caster->pos, caster->heading, (int)eRand() % points, &at, &spin, 0, 1.0f);
+        v = randomPoint(this) * 37.0f;
+        P_AddParticle(&hshit, &at, &v, 0.0f);
     }
     P_CloseParticleSystem(particles);
     if (f1C <= 0.0f) {
-        void *mem = blockAlloc(sizeof(LightEffect));
-        if (mem) {
-            Point3 lp(((Creature *)caster)->pos.x + 0.0f, ((Creature *)caster)->pos.y, ((Creature *)caster)->pos.z + 60.0f);
-            new (mem) LightEffect(lp, 64.0f, 64.0f, 125.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f, 0.2630019784f);
-        }
-        f1C = 0.2630019784f;
+        new (blockAlloc(0xBC)) LightEffect(caster->pos + Point3(0.0f, 0.0f, 60.0f), 64.0f, 64.0f, 125.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f,
+                                           0.263002f);
+        f1C = 0.263002f;
     }
-    return (float)((HolyShieldSkill *)*(void **)((char *)this + 8))->getRankValue(0, *(char *)this) * 0.01f;
+    return ((HolyShieldSkill *)skill)->getRankValue(0, rank) * 0.01f;
 }
-#endif

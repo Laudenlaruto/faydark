@@ -445,36 +445,4 @@ FireBeetle::FireBeetle(Point3 at, short h, char **tags, int a)
 }
 #endif
 
-#ifdef NONMATCHING
-// PARTIAL draft (prelude and hover only): the state switch (jtbl_004704D0, 15 cases) is not decoded yet.
-// Same hover logic as FireFly::msg_run with 15/10 tick delays; retail then switches on `state`.
-void FireBeetle::msg_run()
-{
-    newDamageHandler((_modelHeader *)resources[1].anim);
-    if (everyFrame((_modelHeader *)resources[1].anim))
-        return;
-    Point3 *pp = &pos;
-    objectActivationCheck(600);
-    creatureAdvanceAnimation(1.0f);
-    slideBack(1.0f);
-    if (hoverTimer < stunStart) {
-        int next = stunStart + 15;
-        if (!hovering) {
-            short h = heading;
-            short a = h + 0x2000;
-            if (eRand() & 1)
-                a = h - 0x2000;
-            Point3 t;
-            float cx = icos(a);
-            t.y = pp->y + isin(a) * 100.0f;
-            t.x = pp->x + cx * 100.0f;
-            t.z = pp->z;
-            hoverTarget = t;
-            next = stunStart + 10;
-        }
-        hoverTimer = next;
-        hovering ^= 1;
-    }
-    // switch (state) { ... } not yet transcribed
-}
-#endif
+// (msg_run is in firebeetlerun.cpp)

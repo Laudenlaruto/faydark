@@ -1052,7 +1052,7 @@ public:
     float f60;
     float f64;
     float f68;
-    unsigned char f6C;
+    char f6C;
     char f6D;
     char f6E;
     char f6F;
@@ -1077,6 +1077,9 @@ public:
 #endif
     GameObject *clone();
     void updateSmokelets();
+#ifdef STATICFIRE_RUN            // staticfirerun.cpp
+    void msg_run();
+#endif
 };
 
 class Root: public Projectile {
@@ -1292,8 +1295,13 @@ public:
     struct HitSet {
         Hit hits[5];
     } hitSet;                   // 0x54
+#if defined(PLAYERPROJECTILE_RUN) || defined(MISSILEWEAPON_RUN)  // read with a sign there
+    signed char fCC;
+    signed char fCD;
+#else
     unsigned char fCC;
     unsigned char fCD;
+#endif
     int fD0, fD4, fD8, fDC, fE0, fE4, fE8, fEC, fF0, fF4;
     signed char fF8;            // a fresh start: the first weapon effect runs once with other parameters
     short fFA;                  // spin angle's flag (0 = none)
@@ -1321,18 +1329,28 @@ public:
     ~MissileWeapon();
     virtual int findClosestShadowBall(GameObject *target);  // 0x88
     void msg_draw();
+#ifdef MISSILEWEAPON_RUN         // missileweaponrun.cpp
+    void msg_run();
+#endif
     void msg_collision(GameObject *other);
 };
 
 class playerProjectile : public MissileWeapon {
 public:
     ListHead f1C4;
+#ifdef PLAYERPROJECTILE_RUN
+    short f1C8;                 // compared with a sign there
+#else
     unsigned short f1C8;
+#endif
     signed char f1CA;
     playerProjectile(_modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner, _vagHeader *shot,
                      _vagHeader *hit, int a, int b, int c, int d, int e, char f, item::description *desc);
     GameObject *clone();
     void msg_draw();
+#ifdef PLAYERPROJECTILE_RUN      // playerprojectilerun.cpp
+    void msg_run();
+#endif
 };
 
 class beetleProjectile : public MissileWeapon {

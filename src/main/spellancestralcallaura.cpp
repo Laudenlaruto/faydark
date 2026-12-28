@@ -2,6 +2,7 @@
 // declared by what is used (same arrangement as spellundeadshield.cpp).
 #include "list.h"
 #include "item.h"
+#include "vec.h"
 
 class Creature {
 public:
@@ -43,24 +44,26 @@ public:
     int posInAura(Point3 *p, float *boost, float *unused);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 40/82 aligned, size 0x140 vs 0x150: retail saves $f20 and keeps dx live across the getRankValue call.
-// Whether a point is within the aura's radius of the caster; fills in the damage and speed boosts (a hundredth of the
-// skill's values).
+float sqrtf(float x);
+
+inline float distance(const Point3 *a, const Point3 *b)
+{
+    float dx = a->x - b->x;
+    float dy = a->y - b->y;
+    float dz = a->z - b->z;
+    return sqrtf(dx * dx + dy * dy + dz * dz);
+}
+
+// Whether a point is within the reach of the call; fills in what it adds to the damage and the second value, as fractions.
 int SpellAncestralCall::posInAura(Point3 *p, float *boost, float *unused)
 {
-    Creature *c = caster;
-    float dx = p->x - c->pos.x;
-    float dy = p->y - c->pos.y;
-    float dz = p->z - c->pos.z;
-    float d = dx * dx + dy * dy + dz * dz;
-    if (d <= (float)(skill->getRankValue(3, rank) * 12)) {
+    int reach = skill->getRankValue(3, rank) * 12;
+    if (distance(p, &caster->pos) <= reach) {
         if (boost)
-            *boost = (float)skill->getRankValue(0, rank) * 0.01f;
+            *boost = skill->getRankValue(0, rank) * 0.01f;
         if (unused)
-            *unused = (float)skill->getRankValue(1, rank) * 0.01f;
+            *unused = skill->getRankValue(1, rank) * 0.01f;
         return 1;
     }
     return 0;
 }
-#endif

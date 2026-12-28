@@ -1,126 +1,61 @@
-// SpellHarmTouch::attack (unit main/SkillHarmTouch), on its own with stub classes like spellcyclonector.cpp.
-#include "list.h"
+// SpellHarmTouch::attack (unit main/SkillHarmTouch), on its own.
+#include "gameobject.h"
+#include "creature.h"
+#include "particle.h"
+#include "skill.h"
 #include "vec.h"
 
-struct ParticleDef;
-struct AnimationState;
-struct _modelHeader;
-extern ParticleDef harm1;
-extern ParticleDef harm2;
-extern unsigned int syncRandState;
-void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *vel, float life);
 void *blockAlloc(int size);
-int modelGetNmShadowPoints(_modelHeader *m);
-void modelGetShadowPos(_modelHeader *m, AnimationState *a, Point3 at, short heading, int index, Point3 *out, float *unused, void *mat, float scale);
-
-class GameObject {
-public:
-    char pad00[0x0C];
-    unsigned int flags;         // 0x0C
-    Point3 pos;                 // 0x10
-    char pad1C[0x1C];
-    short heading;              // 0x38
-    char pad3A[0x0A];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual void vfn11();
-    virtual void vfn12();
-    virtual void vfn13();
-    virtual void vfn14();
-    virtual void vfn15();
-    virtual _modelHeader *getModel();   // vtable slot 0x80
-};
-
-struct Glow {
-    char pad[0x0E];
-    short g;
-    short pad10;
-    short a;
-    short pad14;
-    short g2;
-};
-
-class Creature : public GameObject {
-public:
-    char pad4C[0x42];
-    Glow glow;                  // 0x8E
-};
-
-class Skill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-    virtual int getDamage(int index, int rank, Creature *c);    // vtable slot 0x68
-};
-
-class Spell {
-public:
-    char rank;                  // 0x00
-    ListHead list04;
-    Skill *skill;               // 0x08
-    Creature *caster;           // 0x0C
-    int rand;                   // 0x10
-    virtual ~Spell();
-    virtual void run(Point3 p, short heading);
-    short eRand();
-};
+extern ParticleDef harm1, harm2;
 
 class SpellHarmTouch : public Spell {
 public:
-    float timer;                // 0x18
-    void attack(GameObject *target, int *minDamage, int *maxDamage);
+    float left;                 // 0x18: seconds the glow lasts
+    void attack(GameObject *target, int *least, int *most);
 };
 
-struct LightEffect {
-    LightEffect(Point3 pos, float a, float b, float c, float d, float e, float f, float g, float h, float i, float j,
-                float k, float l, GameObject *owner = 0, int flag = 0);
-};
-inline void *operator new(unsigned int size, void *place) throw() { return place; }
+inline float randf(Spell *s) { return (float)(int)s->eRand() * 0.0000152587890625f; }
 
 #ifdef NONMATCHING
-// NONMATCHING draft (not yet compared; transcribed from the m2c draft, the LightEffect arguments are in m2c order):
-// lights the caster up, and if the target is a creature (flag 0x20) sprays 101 pairs of particles from random shadow
-// points on its model toward it, flashes a light on it and rolls the damage range from the skill.
-void SpellHarmTouch::attack(GameObject *target, int *minDamage, int *maxDamage)
+// The smaller of two, by the EE's own instruction like in spellharmtouchrun.cpp.
+static inline float minF(float a, float b)
 {
-    float t = timer < 1.0f ? timer : 1.0f;
-    caster->glow.a = 0x71;
-    caster->glow.g = (int)(t * 128.0f);
-    caster->glow.g2 = (int)(t * 128.0f);
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+// The touch does its harm: the caster glows green, smoke flies from the points of the target's model away from him, a green light flashes, and
+// the damage is that of the rank and up to a fifth more. The spell is over then.
+void SpellHarmTouch::attack(GameObject *target, int *least, int *most)
+{
+    float t = minF(1.0f, left);
+    ((Creature *)caster)->glow.a = 0x71;
+    int v = (int)(t * 128.0f);
+    ((Creature *)caster)->glow.g2 = v;
+    ((Creature *)caster)->glow.g = v;
     if (target->flags & 0x20) {
+        Creature *c = (Creature *)target;
         for (int i = 0; i < 102; i++) {
-            unsigned int n = eRand() % modelGetNmShadowPoints(target->getModel());
-            Point3 dir;
-            Point3 at;
-            modelGetShadowPos(target->getModel(), 0, target->pos, target->heading, n, &at, 0, 0, 1.0f);
-            dir = at - caster->pos;
-            P_AddParticle(&harm1, &at, &dir, 0.0f);
-            P_AddParticle(&harm2, &at, &dir, 0.0f);
+            Point3 at, away;
+            float spin;
+            int n = (int)eRand() % modelGetNmShadowPoints(c->getModel());
+            modelGetShadowPos(c->getModel(), &c->animation, c->pos, c->heading, n, &at, &spin, 0, 1.0f);
+            away.x = at.x - caster->pos.x;
+            away.y = at.y - caster->pos.y;
+            away.z = 0.0f;
+            away *= 1.0f / sqrtf(dot(away, away));
+            away.x *= 53.435116f;
+            away.y *= 53.435116f;
+            away.z = randf(this) * 0.0f;
+            P_AddParticle(&harm1, &at, &away, 0.0f);
+            away *= 0.137f;
+            P_AddParticle(&harm2, &at, &away, 0.0f);
         }
-        if (blockAlloc(0xBC)) {
-            new (blockAlloc(0xBC)) LightEffect((target->pos + Point3(0.0f, 0.0f, 73.0f)), 0, 0, 83.0f, 218.0f, 73.0f, 0, 0, 0, 0, 0, 216.0f, 60.0f);
-        }
-        *minDamage = skill->getDamage(0, rank, caster);
-        *maxDamage = *minDamage + (int)((float)eRand() * 0.0000152587890625f);
+        new (blockAlloc(0xBC)) LightEffect(c->pos + Point3(0.0f, 0.0f, 73.0f), 83.0f, 218.0f, 73.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 216.0f, 60.0f, 0.5f,
+                                           0.365995f);
+        *least = skill->getCasterValue(0, rank, caster);
+        *most = *least + (int)(*least * 0.2f * randf(this));
         delete this;
     }
 }

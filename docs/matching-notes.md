@@ -1084,3 +1084,5 @@ inline of its own (`area(r)`).
 - A 16-byte gap in the frame can be natural: passing `obj->pos` by value leaves one, passing a named local does not.
 - v0 and v1 swapped near a call: the callee was declared `void`, or had no prototype.
 - Error handling written out at every place, instead of behind one `goto`, gives the variables more uses and so other registers (AlgaChoiceChoose).
+- Creature msg_runs go quickly from a matched sibling: the states, sounds and the death code are the same text.
+- Random numbers through two small helpers (randSigned calls randf) keep constants inside a loop; with one level they move out of it.

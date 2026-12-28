@@ -1,19 +1,39 @@
-// SkillSummonSkeleton::cast (unit main/SkillSummonSkeleton). Like skillspellruns.cpp it includes creature.h, which owns
-// Spell, so the skill and its spell are declared here by what they define.
+// SkillSummonSkeleton::cast (unit main/SkillSummonSkeleton), on its own. creature.h's Spell has no constructor: retail has it inlined
+// here, so the spell is declared under the real name after the headers.
+#define Spell CreatureSpell
 #include "creature.h"
 #include "monsters.h"
 #include "player.h"
+#undef Spell
 #include "vec.h"
 
 extern ParticleDef summonskeletonParticle1;
 extern ParticleDef summonskeletonParticle2;
-extern char *skelightParams[];      // per player: the parameters of the skelight that player summons
+extern char *skelightParams[][2];   // per player: the parameters of the skelight that player summons
 extern char D_00486358[];           // "fx.lmp"
 extern char D_00478A70[];           // the summoning sound
 extern unsigned int eRandState;
-struct AnimationHeader;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
-void *lumpFindResource(char *lump, char *name);
+void *blockAlloc(int size);
+
+class Spell {
+public:
+    char spRank;                // 0x00
+    ListHead spList;            // 0x04
+    Skill *spSkill;             // 0x08
+    Creature *spCaster;         // 0x0C
+    int spRand;                 // 0x10
+    Spell(int r, Creature *c, Skill *s)
+    {
+        spRank = r;
+        spCaster = c;
+        spSkill = s;
+        spRand = syncRand();
+    }
+    virtual ~Spell();
+    virtual void run(Point3 p, short heading);
+    virtual void draw();
+};
 
 class Skill {
 public:
@@ -33,8 +53,14 @@ public:
 
 class SpellSummonSkeleton : public Spell {
 public:
-    int f18;                    // 0x18
-    SpellSummonSkeleton(int rank, Creature *c, Skill *skill, Creature *minion);
+    ListHead minion;            // 0x18: the skeleton
+    SpellSummonSkeleton(int rank, Creature *c, Skill *skill, Creature *m) : Spell(rank, c, skill)
+    {
+        if (m)
+            listOnewayLink(&minion, (ListHead *)m, m);
+    }
+    virtual ~SpellSummonSkeleton();
+    virtual void run(Point3 p, short heading);
 };
 
 class SkillSummonSkeleton : public Skill {
@@ -42,71 +68,69 @@ public:
     Spell *cast(int rank, Creature *c, Point3 at, short heading);
 };
 
-inline Point3 randomInSphere()
+inline int randomNumber()
 {
-    Point3 dir;
-    do {
-        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-        dir.x = (float)(eRandState >> 16) * 0.000015258789f * 2.0f - 1.0f;
-        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-        dir.y = (float)(eRandState >> 16) * 0.000015258789f * 2.0f - 1.0f;
-        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-        dir.z = (float)(eRandState >> 16) * 0.000015258789f * 2.0f - 1.0f;
-    } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
-    return dir;
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return eRandState >> 16;
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 127/493 aligned, size 0x714 vs 0x7b4 (the Spell base constructor is called, not inlined, and
-// the particle loops are scheduled differently). A shower of particles bursts from the caster's model, then a skelight rises in front of them
-// and a spell keeps hold of it.
+inline Point3 randomPoint()
+{
+    Point3 p;
+    do {
+        p.x = randomNumber() * 0.0000152587890625f * 2.0f - 1.0f;
+        p.y = randomNumber() * 0.0000152587890625f * 2.0f - 1.0f;
+        p.z = randomNumber() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (p.x * p.x + p.y * p.y + p.z * p.z > 1.0f);
+    return p;
+}
+
+// Particles rise from the points of the caster's model and stream from them to `at`, then a skelight appears in front of `at`, sometimes
+// one of the better kind (1). A spell keeps hold of it.
 Spell *SkillSummonSkeleton::cast(int rank, Creature *c, Point3 at, short heading)
 {
     c->glow.r2 = -0x80;
     c->glow.g2 = -0x6E;
     c->glow.b2 = -0x80;
     c->glow.pad = 0x1E;
-    if (modelGetNmShadowPoints(c->getModel()) != 0) {
-        for (int i = 0; i < 0x20; i++) {
-            Point3 pos = c->pos;
-            modelGetShadowPos(c->getModel(), &c->animation, pos, c->heading, 0x1E, &pos, 0, 0, 1.0f);
-            Point3 d = randomInSphere();
-            Point3 off = d * 0.2369979918f;
-            pos = pos + off;
-            Point3 d2 = randomInSphere();
-            Point3 vel = d2 * 0.06800499558f;
-            P_AddParticle(&summonskeletonParticle1, &pos, &vel, 0.0f);
+    Point3 where, start, vel;
+    int points = modelGetNmShadowPoints(c->getModel());
+    if (points) {
+        for (int i = 0; i < 32; i++) {
+            modelGetShadowPos(c->getModel(), &c->animation, c->pos, c->heading, randomNumber() % points, &start, 0, 0, 1.0f);
+            start += randomPoint() * 0.236998f;
+            vel = randomPoint() * 0.068005f;
+            P_AddParticle(&summonskeletonParticle1, &start, &vel, 0.0f);
         }
-        for (int i = 0xC7; i >= 0; i--) {
-            Point3 pos = c->pos;
-            Point3 target;
-            modelGetShadowPos(c->getModel(), &c->animation, pos, c->heading, 0x1E, &target, 0, 0, 1.0f);
-            Point3 vel = (target - pos) * -2.000437975f;
-            P_AddParticle(&summonskeletonParticle2, &pos, &vel, 0.0f);
+        for (int i = 0; i < 200; i++) {
+            modelGetShadowPos(c->getModel(), &c->animation, c->pos, c->heading, randomNumber() % points, &start, 0, 0, 1.0f);
+            vel = at - start;
+            vel *= -2.000438f;
+            P_AddParticle(&summonskeletonParticle2, &start, &vel, 0.0f);
         }
     }
-    Point3 where = at;
+    where = at;
     where.x += icos(heading) * 36.0f;
     where.y += isin(heading) * 36.0f;
     where.z = worldFindHeight(world, where, 12.0f);
-    int minions = getRankValue(0, rank);
+    float roll = syncRand() * 0.0000152587890625f;
+    int power = getRankValue(0, rank);
     char **params = 0;
-    if (c->flags & 0x40) {
-        if ((unsigned)((Player *)c)->slot < 4)
-            params = &skelightParams[((Player *)c)->slot * 2];
-    }
-    Skelight *s = new (blockAlloc(sizeof(Skelight))) Skelight(where, heading, params, 0, minions);
-    if (s) {
-        if (rank > 0) {
-            s->charmTimer = -1;
-            s->flags64 |= 0x400000;
-            if (c->flags & 0x40)
-                s->f55 = ((Player *)c)->slot;
-        }
+    if ((c->flags & 0x40) && (unsigned)((Player *)c)->slot < 4)
+        params = skelightParams[((Player *)c)->slot];
+    Skelight *minion;
+    if (roll < getRankValue(1, rank) * 0.01f)
+        minion = new (blockAlloc(sizeof(Skelight))) Skelight(where, heading, params, 1, power);
+    else
+        minion = new (blockAlloc(sizeof(Skelight))) Skelight(where, heading, params, 0, power);
+    if (minion && rank > 0) {
+        minion->flags64 |= 0x400000;
+        minion->charmTimer = -1;
+        if (c->flags & 0x40)
+            minion->f55 = ((Player *)c)->slot;
     }
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486358, D_00478A70), at, 1.0f);
-    if (!s)
+    if (!minion)
         return 0;
-    return new (blockAlloc(0x1C)) SpellSummonSkeleton(rank, c, this, s);
+    return new (blockAlloc(sizeof(SpellSummonSkeleton))) SpellSummonSkeleton(rank, c, this, minion);
 }
-#endif

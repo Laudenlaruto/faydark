@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): creatures, projectiles and skills
+- Matched (22): cast__14SkillMultiFireiP8CreatureG6Point3s, cast__19SkillSummonSkeletoniP8CreatureG6Point3s, getRankDescription__18SkillHammerOfWrathPUsi, handleCounter__12SkillRiposteP8CreatureT1i, hitSomething__11SpellChargeP10GameObject, manaAbsorbOnHit__15SpellHolyShield, msg_run__10FireBeetle, msg_run__10StaticFire, msg_run__11MaleDarkElf, msg_run__13FemaleDarkElf, msg_run__13MissileWeapon, msg_run__14WoodElfSoldier, msg_run__16playerProjectile, msg_run__3Ant, msg_run__5Ghoul, msg_run__6Wraith, msg_run__7Cyclops, msg_run__8Skeleton, posInAura__18SpellAncestralCallP6Point3PfT2, runEffect__12SpellCycloneG6Point3, run__11SpellChargeG6Point3s, run__12SpellCycloneG6Point3s.
+- Close: UndeadKnight::msg_run (four stack slots), MultiFireProjectile::msg_collision, SpellConvertEnemy::run and SpellConvertUndead::run (the two arms of
+  one rounding are exchanged). SpellHarmTouch::attack, ExplodeArrowProjectile::terminate and RainOfFireSpell::msg_run need min.s/max.s: the owner decides.
+- The spit of Ant and Cyclops is a loop for one projectile: retail has its back edge.
+
 ## 2026-12-28 (interactive): BSAFE, second round
 - Matched (29): AlgaChoiceChoose, RSAGetMaxOutputLen, RSAGetBlockLen, RSASetContextDestructor, _A_ConstructFieldName, _A_BSafeError, _A_DecodeElement, BERDecodeUTCTime, DEREncodeUTCTime, EncodeUTC, DecodeUTC, BERDecodeGeneralizedTime, DEREncodeGeneralizedTime, EncodeGeneralized, DecodeGeneralized, ToGreenwich, DecodeFraction, CMP_DivideTwoWordsByWord, CountMethods, T_free, T_strlen, T_strcpy, T_strcmp, StringCopy, StringLength, StringCompare, CheckSurrender, BeginConstructed, U_MemPoolAdoptObject.
 - `_A_EncodeElement` and `CMP_ConvertToMont` with the loop form, accepted by the owner. CMP_Add and CMP_UpdateCoefficients would match with it too, on weaker evidence: left as drafts.

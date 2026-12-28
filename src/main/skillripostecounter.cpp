@@ -1,6 +1,8 @@
 // SkillRiposte::handleCounter (unit main/SkillRiposte), on its own: skill.h clashes with creature.h, so the skill is
 // declared here by what the function reads (its vtable slot 0x68).
+#include "gameobject.h"
 #include "creature.h"
+#include "particle.h"
 #include "vec.h"
 
 extern unsigned int syncRandState;
@@ -27,75 +29,52 @@ public:
     void handleCounter(Creature *attacker, Creature *victim, int rank);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 190/279 aligned, 173/279 identical, size 0x468 = retail (retail spills the victim to the stack and
-// numbers the saved registers differently; the spot/vel temporaries sit at other stack offsets): when the roll succeeds the riposter flashes and throws 200 particles from its
-// shadow points toward the attacker, then hits back for the skill's damage plus up to 20% more.
-void SkillRiposte::handleCounter(Creature *a, Creature *b, int rank)
+inline int randomNumber()
 {
-    if (rank) {
-        int dmg = getValue(0, rank, a);
-        int chance = getValue(1, rank, a);
-        syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
-        if ((int)((float)(int)(syncRandState >> 16) * 0.0000152587890625f * 100.0f) < chance) {
-            a->glow.r2 = a->glow.r = 0x82;
-            a->glow.g2 = a->glow.g = 0x82;
-            a->glow.b2 = a->glow.b = 0x83;
-            a->glow.pad = a->glow.a = 0x55;
-            int n = modelGetNmShadowPoints(a->getModel());
-            if (n) {
-                AnimationState *an = &a->animation;
-                for (int i = 0; i < 0xC8; i++) {
-                    Point3 spot;
-                    Point3 vel;
-                    Point3 d;
-                    Point3 at;
-                    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                    int idx = (int)(eRandState >> 16) % n;
-                    at = *(&a->pos);
-                    modelGetShadowPos(a->getModel(), an, at, a->heading, idx, &spot, 0, 0, 1.0f);
-                    do {
-                        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                        d.x = (float)(int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
-                        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                        d.y = (float)(int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
-                        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                        d.z = (float)(int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
-                    } while (d.x * d.x + d.y * d.y + d.z * d.z > 1.0f);
-                    Point3 diff = b->pos - *(&a->pos);
-                    vel = diff;
-                    d.x *= 50.68398666f;
-                    d.y *= 50.68398666f;
-                    d.z *= 50.68398666f;
-                    P_AddParticle(&riposteParticle1, &spot, &vel, 0.0f);
-                    if (i & 1)
-                        P_AddParticle(&riposteParticle2, &spot, &d, 0.0f);
-                }
-                short buf[40];
-                unsigned char *bb = (unsigned char *)buf;
-                short m = -1;
-                int j = 3;
-                short *q = &buf[0x3C / 2];
-                for (; j >= 0; j--) {
-                    *q = m;
-                    q -= 4;
-                }
-                bb[0x20] = -1;
-                bb[0x21] = -1;
-                unsigned char *c = bb + 8;
-                int k = 0x10;
-                for (int l = 0; l < 4; l++) {
-                    *(short *)(bb + k) = 0;
-                    *(short *)(c + k) = 0;
-                    k += 2;
-                }
-                float damage = dmg;
-                syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
-                float roll = (float)(int)(syncRandState >> 16) * 0.0000152587890625f;
-                gameAttackResolver(b, a, damage, damage + damage * roll * 0.1999999881f, 100000, 0, 0, 0x40, (item::description *)buf,
-                                   true);
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return eRandState >> 16;
+}
+
+// A random point in the unit sphere, from the global state.
+inline void inSphere(Point3 *p)
+{
+    do {
+        p->x = randomNumber() * 0.0000152587890625f * 2.0f - 1.0f;
+        p->y = randomNumber() * 0.0000152587890625f * 2.0f - 1.0f;
+        p->z = randomNumber() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
+}
+
+inline float syncRandf() { return syncRand() * 0.0000152587890625f; }
+
+// When the roll for the rank succeeds, c flashes and throws particles at his attacker, and hits back for the damage of the rank and up to a
+// fifth more.
+void SkillRiposte::handleCounter(Creature *c, Creature *attacker, int rank)
+{
+    if (!rank)
+        return;
+    int damage = getValue(0, rank, c);
+    int chance = getValue(1, rank, c);
+    if ((int)(syncRandf() * 100.0f) < chance) {
+        c->glow.r2 = c->glow.r = 0x82;
+        c->glow.g2 = c->glow.g = 0x82;
+        c->glow.b2 = c->glow.b = 0x83;
+        c->glow.pad = c->glow.a = 0x55;
+        int points = modelGetNmShadowPoints(c->getModel());
+        if (points) {
+            for (int i = 0; i < 200; i++) {
+                Point3 at, to, around;
+                modelGetShadowPos(c->getModel(), &c->animation, c->pos, c->heading, randomNumber() % points, &at, 0, 0, 1.0f);
+                inSphere(&around);
+                to = attacker->pos - c->pos;
+                around *= 50.68399f;
+                P_AddParticle(&riposteParticle1, &at, &to, 0.0f);
+                if (i & 1)
+                    P_AddParticle(&riposteParticle2, &at, &around, 0.0f);
             }
+            item::description d;
+            float least = damage;
+            gameAttackResolver(attacker, c, least, least + least * syncRandf() * 0.2f, 100000, 0, 0, 0x40, &d, true);
         }
     }
 }
-#endif

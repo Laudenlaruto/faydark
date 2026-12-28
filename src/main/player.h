@@ -26,6 +26,15 @@ enum PlayerState {
 class SpellCharge : public Spell {
 public:
     void hitSomething(GameObject *other);
+#ifdef SPELLCHARGE_RUN           // spellchargerun.cpp
+    char pad18[0x1C - 0x18];
+    int trail[10];              // 0x1C
+    unsigned int startFrame;    // 0x44
+    int hit;                    // 0x48: it ran into something
+    Light light;                // 0x4C
+    virtual ~SpellCharge();
+    virtual void run(Point3 p, short heading);
+#endif
 };
 
 // The Blessed spell and the regeneration skill, as far as the player reads them (skill.h has the full skill classes, but it
