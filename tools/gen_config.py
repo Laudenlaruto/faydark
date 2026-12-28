@@ -54,6 +54,13 @@ def load(elf_path: Path):
     files = [(order, s.name) for order, s in enumerate(f.get_section_by_name(".symtab").iter_symbols())
              if s["st_info"]["type"] == "STT_FILE"]
     syms += static_funcs(len(syms))
+    sizes = {l.split()[0]: l.split()[1:] for l in (ROOT / "config" / "symbol_sizes.txt").read_text().splitlines()
+             if l.strip() and not l.startswith("#")}
+    for s in syms:
+        if s["name"] in sizes:
+            old, new = (int(x, 16) for x in sizes[s["name"]])
+            assert s["size"] == old, f"config/symbol_sizes.txt: {s['name']} has the size 0x{s['size']:X}"
+            s["size"] = new
     return f, secs, syms, files
 
 

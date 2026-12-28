@@ -11279,3 +11279,8 @@ __18SpellAncestralCalliP8CreatureP5Skill src/main/spellancestralcallctor.cpp
 msg_collision__11DiseaseBoltP10GameObject src/main/diseasebolt.cpp
 msg_draw__8Catapult src/main/catapult.cpp
 msg_hurt__8CatapultfP10GameObjecti src/main/catapult.cpp
+DestroyPool__t6VIPool1Z17VIHSpritePlayNode src/engine/vipool_playnode.cpp
+Next__Ct6VIPool1Z19VIHSpriteAttachmenti src/engine/vihsprite_2.cpp
+Begin__Ct6VIPool1Z17VIHSpritePlayNode src/engine/end_2.cpp
+DestroyPool__t6VIPool1Z10VIEEBucket src/engine/tf16virealminterface.cpp
+drdp_process_icmp__FP6drdp_tPCvi src/engine/drdp_icmp.cpp

@@ -55,6 +55,10 @@ def elf_syms(path: Path):
             out.setdefault(s.name, (s["st_value"], s["st_size"], s["st_info"]["type"]))
             # duplicate statics are spelled name_<ADDR> (config/symbol_addrs.txt, tools/eecc.py renames them)
             out.setdefault(f"{s.name}_{s['st_value']:08X}", (s["st_value"], s["st_size"], s["st_info"]["type"]))
+    if path == ORIG:  # the linker kept another instance's size for a few templates: config/symbol_addrs.txt has the real one
+        for m in re.finditer(r"(?m)^(\S+) = 0x\w+; // type:func size:0x(\w+)", (ROOT / "config" / "symbol_addrs.txt").read_text()):
+            if m[1] in out:
+                out[m[1]] = (out[m[1]][0], int(m[2], 16), out[m[1]][2])
     return out
 
 

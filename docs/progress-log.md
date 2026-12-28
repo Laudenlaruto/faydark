@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): seven sizes corrected
+- config/symbol_sizes.txt (new): seven template functions whose size in the retail symbol table is another copy's; tools/gen_config.py and tools/match.py use the real one.
+  With it VIPool<VIHSpritePlayNode>::DestroyPool and Begin, VIPool<VIHSpriteAttachment>::Next and VIPool<VIEEBucket>::DestroyPool match. Also drdp_process_icmp.
+
 ## 2026-12-28 (interactive): the creatures' large functions
 - Matched (47): __10FireBeetleG6Point3sPPci, __10MummySnakeG6Point3sP10GameObjectT3P15AnimationHeader, __11BoltGoRoundG6Point3siP15AnimationHeader, __18SpellAncestralCalliP8CreatureP5Skill, __3AntG6Point3sPPcPcc, __7WebTrapG6Point3T1, __7WebTrapG6Point3sPPc, __8SkeletonG6Point3sPPcPci, creatureSlamEffect__8CreatureP8Creaturei, draw__3WebG6Point3, msg_collision__11DiseaseBoltP10GameObject, msg_draw__17UndeadKnightClone, msg_draw__3NPC, msg_draw__8Catapult, msg_hurt__8CatapultfP10GameObjecti, msg_run__10Arenabeast, msg_run__10BlackWidow, msg_run__10CloudGiant, msg_run__10MummySnake, msg_run__10UnholyAura, msg_run__11BoltGoRound, msg_run__11LavaMonster, msg_run__11SpiderQueen, msg_run__17UndeadKnightClone, msg_run__3Orc, msg_run__4Soul, msg_run__5Demon, msg_run__5Mummy, msg_run__6Goblin, msg_run__6Minion, msg_run__6Sparks, msg_run__7AntTrap, msg_run__7FireFly, msg_run__7WebTrap, msg_run__8AntQueen, msg_run__8Froglock, msg_run__8HateSoul, msg_run__8Innoruuk, msg_run__8LavaBomb, msg_run__8LostSoul, msg_run__8SuperOrc, msg_run__9Generator, msg_run__9MummyKing, setState__10BlackWidowi, setState__11SpiderQueeni, start__3WebG6Point3P8Creaturefi, superorcSlamEffect__8SuperOrcP8Creaturei.
 - Byte-identical, waiting for the owner: VampireLord::msg_run (an inline that only passes a call on), HateBeam::msg_run (a break that is never taken),

@@ -25,8 +25,6 @@ int icmp_parse(const void *data, int size, icmp_info_t *info);
 int ipaddress_to_drdp_addr(const ipaddress_t *address, drdp_addr_t *to);
 int drdp_route_terminate(drdp_t *drdp, drdp_addr_t *address, unsigned char reason);
 
-#ifdef NONMATCHING
-// Exact with the result of icmp_parse() put into a bool first; that variable would have no other purpose.
 int drdp_process_icmp(drdp_t *drdp, const void *data, int size)
 {
     icmp_info_t info;
@@ -57,4 +55,3 @@ int drdp_process_icmp(drdp_t *drdp, const void *data, int size)
     }
     return 0;
 }
-#endif

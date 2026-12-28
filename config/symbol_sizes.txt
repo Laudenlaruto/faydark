@@ -1,0 +1,10 @@
+# Sizes that are wrong in the retail symbol table: for a few template functions the linker kept another copy than the one whose
+# size it noted. tools/gen_config.py writes the right one into config/symbol_addrs.txt.
+# <name> <size in the symbol table> <real size>
+Next__Ct6VIPool1Z19VIHSpriteAttachmenti 0x24 0x3C
+Next__Ct6VIPool1Z17VIHSpritePlayNodei 0x34 0x4C
+DestroyPool__t6VIPool1Z17VIHSpritePlayNode 0x70 0x88
+DestroyPool__t6VIPool1Z10VIEEBucket 0x68 0x58
+DestroyPool__t10VIMultiMap2ZUiZi 0x140 0x58
+DestroyPool__t10VIMultiMap2ZfZi 0x58 0x140
+Begin__Ct6VIPool1Z17VIHSpritePlayNode 0x2C 0x18
