@@ -24,11 +24,11 @@ public:
 
 inline double magnitude(double d) { return d < 0.0 ? -d : d; }
 
-#ifdef NONMATCHING
 // Byte-identical with the `* 1.0f` in the king's sparkle below, and not without it (296 instead of 303 instructions). Retail copies the random point once
 // more, float by float (0x232528 to 0x23254C: sp+0x80 to sp+0x70), before it adds it: the multiplication by a size of 1, beside the one by 12 above, which the
 // compiler has dropped. The point `v` is not used in retail either (sp+0x40 is written and never read).
 // Someone of the towns: he rides (f46C) or walks about when he may, and stands still where he is pushed. The king sparkles.
+// Accepted by the project's owner, 2026-12-28.
 void NPC::msg_run()
 {
     everyFrame(model);
@@ -72,4 +72,3 @@ void NPC::msg_run()
         }
     }
 }
-#endif

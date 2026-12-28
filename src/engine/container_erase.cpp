@@ -18,7 +18,6 @@ struct VIRasterMaterialLRU { int unknown0, unknown4, unknown8, unknownC; };
 struct VILoaderTrans { long unknown0, unknown8, unknown10, unknown18, unknown20, unknown28; };
 struct VIHSpritePlay { int unknown[24]; };
 
-#ifdef NONMATCHING
 template int VIPool<VIParticleMotif *>::Erase(int);
 template int VIPool<VIPrimBuffer *>::Erase(int);
 template int VIPool<VIColorBuffer *>::Erase(int);
@@ -49,4 +48,3 @@ template int VIPool<VIRasterMaterialLRU>::MoveToLast(int);
 template int VIPool<VIHSpritePlay>::LinkFreeChain(int);
 template int VIPool<VIHSpritePlay>::Add();
 template int VIPool<VIHSpritePlay>::Erase(int);
-#endif

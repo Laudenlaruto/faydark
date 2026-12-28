@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): accepted by the project's owner
+- The union in the container nodes, 102 functions (Add, AddNode, Allocate, Erase, FreeNode, LeftRotate, RightRotate and LinkFreeChain of VIPool, VIMap, VIMultiMap
+  and VISet): retail reads the pointer to the nodes again after stores to exactly the members that mean something else in a free node.
+- NPC::msg_run: `* 1.0f` beside `* 12.0f`; retail has the copy of the point that it causes (0x232528). VampireLord::msg_run: advance() only passes a call on.
+  VICSprite::SetSkinsVisible: a loop over one slot; retail keeps the case numbers in saved registers, as for a loop.
+- With its corrected size VIMultiMap<unsigned int, int>::DestroyPool matches too (nothing special).
+- Not accepted, still drafts: the constructors of BlackWidow and SmallSpider (a value set twice), HateBeam::msg_run (a test that is never true).
+
 ## 2026-12-28 (interactive): seven sizes corrected
 - config/symbol_sizes.txt (new): seven template functions whose size in the retail symbol table is another copy's; tools/gen_config.py and tools/match.py use the real one.
   With it VIPool<VIHSpritePlayNode>::DestroyPool and Begin, VIPool<VIHSpriteAttachment>::Next and VIPool<VIEEBucket>::DestroyPool match. Also drdp_process_icmp.

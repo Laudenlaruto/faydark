@@ -95,11 +95,11 @@ inline void setDrawn(VampireLord *v, bool drawn)
     v->f3C0 = drawn;
 }
 
-#ifdef NONMATCHING
-// Byte-identical, but only with advance() above, which does nothing but pass its call on: without it two of the three calls are merged. The owner decides.
+// Byte-identical, but only with advance() above, which does nothing but pass its call on: without it two of the three calls are merged.
 // The vampire. Smoke comes off him while f3C8 is set: he turns into bats to flee (7), or for good (10), flies up (18) and falls on his enemy (19), whom he
 // then holds (f3CC) and drinks from; so too after the leap (13). With his weapon drawn (f3C0, state 21 changes it) he strikes (14 to 17), for f3D4 blows
 // in a row when he is in a rage.
+// Accepted by the project's owner, 2026-12-28.
 void VampireLord::msg_run()
 {
     if (f3C0)
@@ -608,4 +608,3 @@ void VampireLord::msg_run()
         break;
     }
 }
-#endif

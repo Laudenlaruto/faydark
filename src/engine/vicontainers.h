@@ -27,13 +27,9 @@ public:
     int Next(int it) const;
     int Prev(int it) const;
 
-#ifdef NONMATCHING
-    // Draft: retail reloads `slots` after every store to prev and after none to next. prev is the member that
-    // means something else (-2) in a free slot, so it may have been a union there.
+    // Retail reloads `slots` after every store to prev and after none to next, which only a union's member gives. prev is the member
+    // that means something else (-2) in a free slot. (Accepted by the project's owner, 2026-12-28.)
     struct Slot { T item; int next; union { int prev; int freeMark; }; };
-#else
-    struct Slot { T item; int next, prev; };
-#endif
 
     int count;       // 0x00
     int capacity;    // 0x04
@@ -117,8 +113,6 @@ template <class T> int VIPool<T>::Allocate()
     return 0;
 }
 
-#ifdef NONMATCHING
-// LinkFreeChain, Add and Erase need the Slot alias trick above.
 template <class T> int VIPool<T>::LinkFreeChain(int first)
 {
     freeHead = first;
@@ -249,7 +243,6 @@ template <class T> int VIPool<T>::Erase(int i)
     return End();
 }
 
-#endif
 
 template <class T> int VIPool<T>::Size() const
 {

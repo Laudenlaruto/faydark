@@ -154,8 +154,8 @@ int VICSprite::DetachItem(VICSpriteAttachSlot slot, VIScene &scene)
     return 0;
 }
 
-#ifdef NONMATCHING
 // Exact, but only as a loop that runs once: retail has set the numbers 3 and 7 in saved registers before the first call.
+// Accepted by the project's owner, 2026-12-28.
 int VICSprite::SetSkinsVisible(int visible, VIScene &scene)
 {
     if (visible)
@@ -177,7 +177,6 @@ int VICSprite::SetSkinsVisible(int visible, VIScene &scene)
     }
     return 0;
 }
-#endif
 
 #ifdef NONMATCHING
 // 21/42: retail counts an offset up beside the pointer.

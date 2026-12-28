@@ -17,7 +17,6 @@ class VIRefMap;
 class VIStaticLighting;
 typedef VIDictionary::VIDictEntry VIDictEntry;
 
-#ifdef NONMATCHING
 template int VIPool<VISpellEffect *>::LinkFreeChain(int);
 template int VIPool<VISpellEffect *>::Add(VISpellEffect *const &);
 template int VIPool<VISpellEffect *>::Erase(int);
@@ -97,4 +96,3 @@ template int VISet<VIWnd *>::Erase(int);
 template int VISet<VIWnd *>::FreeNode(int);
 template int VISet<VIWnd *>::LeftRotate(int);
 template int VISet<VIWnd *>::RightRotate(int);
-#endif

@@ -41,15 +41,10 @@ public:
 
     struct Node {
         int color;  // 0x00, 1 = red
-#ifdef NONMATCHING
-        // Draft: retail reloads `nodes` after stores to parent and left only (as for VIPool::Slot): the two
-        // members that mean something else in a free node.
+        // Retail reloads `nodes` after stores to parent and left only (as for VIPool::Slot): the two members that mean
+        // something else in a free node. (Accepted by the project's owner, 2026-12-28.)
         union { int parent; int nextFree; };
         union { int left; int freeMark; };
-#else
-        int parent; // 0x04, also the free-list link
-        int left;   // 0x08, -2 while free
-#endif
         int right;  // 0x0C
         K key;      // 0x10
         V value;
@@ -104,7 +99,6 @@ template <class K, class V> int VIMap<K, V>::Clear()
     return 0;
 }
 
-#ifdef NONMATCHING
 template <class K, class V> int VIMap<K, V>::Allocate()
 {
     if (capacity) {
@@ -134,9 +128,7 @@ template <class K, class V> int VIMap<K, V>::Allocate()
     }
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
 template <class K, class V> int VIMap<K, V>::LinkFreeChain(int first)
 {
     freeHead = first;
@@ -182,7 +174,6 @@ template <class K, class V> int VIMap<K, V>::AddNode(int parent, int goLeft)
     return n;
 }
 
-#endif
 
 template <class K, class V> int VIMap<K, V>::Insert(const K &key, const V &value)
 {
@@ -262,7 +253,6 @@ template <class K, class V> int VIMap<K, V>::Find(const K &key) const
     return End();
 }
 
-#ifdef NONMATCHING
 template <class K, class V> int VIMap<K, V>::FreeNode(int i)
 {
     nodes[i].nextFree = freeHead;
@@ -312,7 +302,6 @@ template <class K, class V> int VIMap<K, V>::Erase(int i)
     return next;
 }
 
-#endif
 
 template <class K, class V> int VIMap<K, V>::EraseFixup(int x)
 {
@@ -371,7 +360,6 @@ template <class K, class V> int VIMap<K, V>::EraseFixup(int x)
     return 0;
 }
 
-#ifdef NONMATCHING
 template <class K, class V> int VIMap<K, V>::LeftRotate(int x)
 {
     int y = nodes[x].right;
@@ -407,7 +395,6 @@ template <class K, class V> int VIMap<K, V>::RightRotate(int x)
     nodes[x].parent = y;
     return 0;
 }
-#endif
 
 template <class K, class V> int VIMap<K, V>::Begin() const
 {
@@ -485,12 +472,8 @@ public:
 
     struct Node {
         int color;
-#ifdef NONMATCHING
         union { int parent; int nextFree; }; // as in VIMap
         union { int left; int freeMark; };
-#else
-        int parent, left;
-#endif
         int right;
         K key;
         V value;
@@ -647,7 +630,6 @@ template <class K, class V> int VIMultiMap<K, V>::DestroyPool()
     return 0;
 }
 
-#ifdef NONMATCHING
 // The same tree code as in VIMap; equal keys go to the right.
 template <class K, class V> int VIMultiMap<K, V>::Allocate()
 {
@@ -724,7 +706,6 @@ template <class K, class V> int VIMultiMap<K, V>::AddNode(int parent, int goLeft
     return n;
 }
 
-#endif
 
 template <class K, class V> int VIMultiMap<K, V>::Insert(const K &key, const V &value)
 {
@@ -789,7 +770,6 @@ template <class K, class V> int VIMultiMap<K, V>::Insert(const K &key, const V &
     return n;
 }
 
-#ifdef NONMATCHING
 template <class K, class V> int VIMultiMap<K, V>::FreeNode(int i)
 {
     nodes[i].nextFree = freeHead;
@@ -839,7 +819,6 @@ template <class K, class V> int VIMultiMap<K, V>::Erase(int i)
     return next;
 }
 
-#endif
 
 template <class K, class V> int VIMultiMap<K, V>::EraseFixup(int x)
 {
@@ -898,7 +877,6 @@ template <class K, class V> int VIMultiMap<K, V>::EraseFixup(int x)
     return 0;
 }
 
-#ifdef NONMATCHING
 template <class K, class V> int VIMultiMap<K, V>::LeftRotate(int x)
 {
     int y = nodes[x].right;
@@ -934,7 +912,6 @@ template <class K, class V> int VIMultiMap<K, V>::RightRotate(int x)
     nodes[x].parent = y;
     return 0;
 }
-#endif
 
 template <class K> class VISet {
 public:
@@ -959,12 +936,8 @@ public:
 
     struct Node {
         int color;
-#ifdef NONMATCHING
         union { int parent; int nextFree; }; // as in VIMap
         union { int left; int freeMark; };
-#else
-        int parent, left;
-#endif
         int right;
         K key;
     };
@@ -1066,7 +1039,6 @@ template <class K> int VISet<K>::DestroyPool()
     return 0;
 }
 
-#ifdef NONMATCHING
 // The same tree code as in VIMap, without values.
 template <class K> int VISet<K>::Allocate()
 {
@@ -1143,7 +1115,6 @@ template <class K> int VISet<K>::AddNode(int parent, int goLeft)
     return n;
 }
 
-#endif
 
 template <class K> int VISet<K>::Insert(const K &key)
 {
@@ -1209,7 +1180,6 @@ template <class K> int VISet<K>::Insert(const K &key)
     return n;
 }
 
-#ifdef NONMATCHING
 template <class K> int VISet<K>::FreeNode(int i)
 {
     nodes[i].nextFree = freeHead;
@@ -1259,7 +1229,6 @@ template <class K> int VISet<K>::Erase(int i)
     return next;
 }
 
-#endif
 
 template <class K> int VISet<K>::EraseFixup(int x)
 {
@@ -1318,7 +1287,6 @@ template <class K> int VISet<K>::EraseFixup(int x)
     return 0;
 }
 
-#ifdef NONMATCHING
 template <class K> int VISet<K>::LeftRotate(int x)
 {
     int y = nodes[x].right;
@@ -1354,6 +1322,5 @@ template <class K> int VISet<K>::RightRotate(int x)
     nodes[x].parent = y;
     return 0;
 }
-#endif
 
 #endif
