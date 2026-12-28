@@ -111,6 +111,67 @@ extern SkillRegeneration *skills[];     // skills[19] is the regeneration skill
 
 class Player : public Creature {
 public:
+#ifdef PLAYER_CLONE              // playerclone.cpp: all members with their types, for the copy constructor
+    struct Slot3C8 {            // 0x18 bytes
+        int f00;
+        int f04;
+        ListHead list;          // 0x08
+        Point3 f0C;
+    };
+    int slot;                   // 0x3C0
+    char f3C4;
+    Slot3C8 slots3C8[5];        // 0x3C8
+    int f440;
+    int f444;
+    int f448;
+    int f44C;
+    char f450;
+    char f451;
+    char f452;
+    char idling;                // 0x453
+    char f454;
+    float f458;
+    float f45C;
+    float f460;
+    char abilityBonus[6];       // 0x464
+    char f46A;
+    char f46B;
+    int f46C;
+    char f470;
+    char f471;
+    char f472;
+    char f473;
+    char canEvade;              // 0x474
+    char f475;
+    char f476;
+    char f477;
+    int f478;
+    float f47C;
+    char f480;
+    int f484[5];
+    int spellSound;             // 0x498
+    short f49C;
+    short f49E;
+    short f4A0;
+    short f4A2;
+    short f4A4;
+    ListHead list4A8;
+    Point2 walk;                // 0x4AC
+    float f4B4;
+    Light light4B8;
+    Light light4F4;
+    int f530;
+    _modelHeader *modelHeader;  // 0x534: its models and their textures
+    _modelHeader *f538;
+    _modelHeader *f53C;
+    _texture *f540;
+    _texture *f544;
+    _texture *f548;
+    AnimationState anim54C;
+    ListHead list574;
+    int f578;
+    GameObject *clone();
+#else
     int slot;                   // 0x3C0: which player (index into player[])
     char pad3C4[4];
     struct Slot3C8 {            // 0x18 bytes
@@ -169,6 +230,7 @@ public:
     ListHead list574;           // 0x574
     PlayerState f578;           // 0x578: what the player is doing
     char pad57C[4];             // (blockAlloc(0x580) in playerRaisePlayer)
+#endif
 
     void stun(int duration);                            // 0xD0 in the table
     int getSkillRank(int skill);                        // 0xE0: the rank of a skill of the character

@@ -8,7 +8,6 @@
 #include "objectlists.h"
 #include "vec.h"
 
-#ifdef NONMATCHING
 // Exact (1024 of 1024) with the min.s helper, which each function needs a yes for: 0x0010F484 min.s f0,f0,f3 has the constant 1 first and in its own register, set after 128 and 32 (0x0010F470-0x0010F480); with ?:, if and an inline function 1015 of 1024. Also special: both ways of the slowness test count stunStart up, but retail works out both divisions (0x0010F418-0x0010F454, the second result is not used).
 char getClosestLivingPlayer(Point3 at, float best);
 GameObject *netGetLocalObject(Creature *c);
@@ -268,4 +267,3 @@ int Creature::everyFrame(_modelHeader *model)
     f3C += f40 * (1.0f / 60.0f);
     return 0;
 }
-#endif

@@ -3,7 +3,6 @@
 #include "math3d.h"
 #include "vec.h"
 
-#ifdef NONMATCHING
 // Exact (468 of 468) with the max.s helper of explodearrowcollision.cpp, which each function needs a yes for. In retail: max.s f7,f7,f4 with the constant -2 first at 0x0015275C, and rise.z is stored before (0x00152760) and after (0x00152768); with ?:, if and inline functions the first store goes and the operands turn round (458 of 468).
 extern ParticleDef waveTrail;
 extern ParticleDef waveMainParticle;
@@ -99,4 +98,3 @@ void WaveMaker::doWavelet(Point3 *at, Matrix33 *turn, int index)
         worldPerturbWater(world, *at, 435.0f, 24.0f);
     }
 }
-#endif

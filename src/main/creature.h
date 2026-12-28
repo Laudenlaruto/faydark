@@ -118,6 +118,9 @@ public:
 
     // _vt$10GameObject, in order (8-byte entries; 0x00 is the type info)
     virtual ~GameObject();                                              // 0x08
+#ifdef GAMEOBJECT_NEW                    // createbyname.cpp
+    void *operator new(unsigned int size) throw() { return blockAlloc(size); }
+#endif
     void operator delete(void *p) { blockFree(p); }                     // deleting destructors call blockFree
     virtual void msg_hurt(float damage, GameObject *from, int kind);    // 0x10
     virtual void msg_trigger(int id);                                   // 0x18

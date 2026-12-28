@@ -1,8 +1,6 @@
 // item::getValue (main/item), on its own.
 #include "item.h"
 
-#ifdef NONMATCHING
-// 1430 of 1432, same size. Left: the branch on weaponKind == 5 at 0x001021C4, a plain one in retail with the call's 0 in its delay slot, ours is a likely one. Special: damageAttribute compares through a pointer to d->quantity (0x20(s0), s0 = d + 4, where the value is read from d + 0x26).
 extern "C" float powf(float, float);
 extern "C" char *strstr(const char *, const char *);
 
@@ -10,11 +8,10 @@ extern "C" char *strstr(const char *, const char *);
 inline float raise(float v, float part) { return part * v + v; }
 
 // The `k`th value of the attribute `type` of an item, 0 when it has none.
-inline int damageAttribute(item::description *d, short *w, int type, int k = 0)
+inline int damageAttribute(item::description *d, int type, int k = 0)
 {
-    int i;
-    for (i = 0; i < 4; i++)
-        if (w[16 + 4 * i] == type)
+    for (int i = 0; i < 4; i++)
+        if (d->attributes[i].type == type)
             return (&d->attributes[i].value)[k];
     return 0;
 }
@@ -28,12 +25,10 @@ int item::getValue(description *d)
     float base;
     float value;
     int lo, hi, i, j;
-    short *w;
 
     if (d->entry->price > 0)
         return d->quantity * d->entry->price;
     base = 0.0f;
-    w = &d->quantity;
 
     if (d->entry->category == 0 && d->entry->weaponKind != 5) {
         float mn, mx;
@@ -46,59 +41,59 @@ int item::getValue(description *d)
         for (i = 0; i < 4; i++) {
             switch (d->attributes[i].type) {
             case 0x1D:
-                mn += damageAttribute(d, w, 0x1D) * 0.01f * 2.0f * mn * 0.459002f;
-                mx += damageAttribute(d, w, 0x1D, 1) * 0.01f * 2.0f * mx * 0.459002f;
+                mn += damageAttribute(d, 0x1D) * 0.01f * 2.0f * mn * 0.459002f;
+                mx += damageAttribute(d, 0x1D, 1) * 0.01f * 2.0f * mx * 0.459002f;
                 break;
             case 0x15:
-                mn += damageAttribute(d, w, 0x15) * 0.455006f;
-                mx += damageAttribute(d, w, 0x15, 1) * 0.455006f;
+                mn += damageAttribute(d, 0x15) * 0.455006f;
+                mx += damageAttribute(d, 0x15, 1) * 0.455006f;
                 break;
             case 0x16:
-                mn += damageAttribute(d, w, 0x16) * 0.457002f;
-                mx += damageAttribute(d, w, 0x16, 1) * 0.457002f;
+                mn += damageAttribute(d, 0x16) * 0.457002f;
+                mx += damageAttribute(d, 0x16, 1) * 0.457002f;
                 break;
             case 0x17:
-                mn += damageAttribute(d, w, 0x17) * 0.444f;
-                mx += damageAttribute(d, w, 0x17, 1) * 0.444f;
+                mn += damageAttribute(d, 0x17) * 0.444f;
+                mx += damageAttribute(d, 0x17, 1) * 0.444f;
                 break;
             case 0x26:
-                mn += damageAttribute(d, w, 0x26) * 0.453001f;
-                mx += damageAttribute(d, w, 0x26, 1) * 0.453001f;
+                mn += damageAttribute(d, 0x26) * 0.453001f;
+                mx += damageAttribute(d, 0x26, 1) * 0.453001f;
                 break;
             case 0x18:
-                mn += damageAttribute(d, w, 0x18) * 0.452f;
-                mx += damageAttribute(d, w, 0x18, 1) * 0.452f;
+                mn += damageAttribute(d, 0x18) * 0.452f;
+                mx += damageAttribute(d, 0x18, 1) * 0.452f;
                 break;
             case 0x19:
-                mn += damageAttribute(d, w, 0x19) * 0.22f;
-                mx += damageAttribute(d, w, 0x19, 1) * 0.22f;
+                mn += damageAttribute(d, 0x19) * 0.22f;
+                mx += damageAttribute(d, 0x19, 1) * 0.22f;
                 break;
             case 0x1B:
-                mn += damageAttribute(d, w, 0x1B) * 1.271993f * mn * 0.01f;
-                mx += damageAttribute(d, w, 0x1B, 1) * 1.271993f * mx * 0.01f;
+                mn += damageAttribute(d, 0x1B) * 0.01f * mn * 1.271993f;
+                mx += damageAttribute(d, 0x1B, 1) * 0.01f * mx * 1.271993f;
                 break;
             case 0x1F: {
-                float t = damageAttribute(d, w, 0x1F) * 0.01f;
-                mn += damageAttribute(d, w, 0x1F, 1) * t * 0.938997f;
-                mx += damageAttribute(d, w, 0x1F, 2) * t * 0.938997f;
+                float t = damageAttribute(d, 0x1F) * 0.01f;
+                mn += damageAttribute(d, 0x1F, 1) * t * 0.938997f;
+                mx += damageAttribute(d, 0x1F, 2) * t * 0.938997f;
                 break;
             }
             case 0x20: {
-                float t = damageAttribute(d, w, 0x20) * 0.01f;
-                mn += damageAttribute(d, w, 0x20, 1) * t * 0.953996f;
-                mx += damageAttribute(d, w, 0x20, 2) * t * 0.953996f;
+                float t = damageAttribute(d, 0x20) * 0.01f;
+                mn += damageAttribute(d, 0x20, 1) * t * 0.953996f;
+                mx += damageAttribute(d, 0x20, 2) * t * 0.953996f;
                 break;
             }
             case 0x21: {
-                float t = damageAttribute(d, w, 0x21) * 0.01f;
-                mn += damageAttribute(d, w, 0x21, 1) * t * 145.0816f;
-                mx += damageAttribute(d, w, 0x21, 1) * t * 145.0816f;
+                float t = damageAttribute(d, 0x21) * 0.01f;
+                mn += damageAttribute(d, 0x21, 1) * t * 145.0816f;
+                mx += damageAttribute(d, 0x21, 1) * t * 145.0816f;
                 break;
             }
             case 0x22: {
-                float t = damageAttribute(d, w, 0x22) * 0.01f;
-                mn += damageAttribute(d, w, 0x22, 1) * t * 1.018995f;
-                mx += damageAttribute(d, w, 0x22, 2) * t * 1.018995f;
+                float t = damageAttribute(d, 0x22) * 0.01f;
+                mn += damageAttribute(d, 0x22, 1) * t * 1.018995f;
+                mx += damageAttribute(d, 0x22, 2) * t * 1.018995f;
                 break;
             }
             case 0x14:
@@ -185,4 +180,3 @@ int item::getValue(description *d)
         value *= 0.005f;
     return (int)(value + 0.5f) * d->quantity;
 }
-#endif

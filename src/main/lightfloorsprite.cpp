@@ -2,7 +2,6 @@
 #include "light.h"
 #include "vec.h"
 
-#ifdef NONMATCHING
 // Exact (154 of 154) with the helpers for max.s and min.s, which each function needs a yes for. In retail: the value first and the constant second, with a
 // register of their own for the result (0x0013D90C max.s f0,f21,f1; 0x0013D910 min.s f21,f0,f2; the same for the two others); ?: and inline functions give
 // 143 of 154.
@@ -61,4 +60,3 @@ unsigned lightFloorSprite(Point3 pos)
     b = minF(maxF(b, 0.0f), 255.0f);
     return (int)r | (int)g << 8 | (int)b << 16;
 }
-#endif
