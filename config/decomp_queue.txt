@@ -54,7 +54,7 @@ partial main/Generator                             7    1928
 done  srs/VIVect3                                 7     712
 partial srs/VIBBox                                20    6332
 done    srs/VIPlane                                 5    1052
-partial srs/VIRect                                 13    1316
+done srs/VIRect                                 13    1316
 partial srs/VIBRect                               13    1836
 done    srs/VILList                                20    1180
 done  srs/VIFrustum                              9    1400

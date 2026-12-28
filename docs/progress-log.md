@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (unattended): draft fixes, MCA_Process
+- Matched (1): MCA_Process__FPi.
+- Drafts closer to retail after comparing called functions, constants and field offsets column by column (this found
+  real errors: wrong struct padding, a wrong vector row, missing statements, wrong call arguments): menuSwitch,
+  commProcessReal, getBlockingVehicle, the Rider draft in vehiclemsgdraw, sceSifResetIop and others.
+- Order of local declarations moves the stack frame: UnitRotate went from 22 to 59 of 79 identical. The same search over
+  other drafts found nothing more.
+- Queue: srs/VIRect relabelled done. Totals: 1,688,524 / 3,840,588 code bytes (43.965%), 9573 functions.
+
 ## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
 - Matched (119): the names are in config/decompiled.txt. RSA's connection: the cipher and digest of each direction in
   one structure, no compression, certificates and keys through its own SSLCERT and SSL_EVP_PKEY layer, features that can be switched on one by one.
