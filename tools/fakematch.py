@@ -227,7 +227,7 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
     return found
 
 
-VENDORED = ["src/lib/zlib", "src/lib/libtomcrypt-old", "src/lib/libtomcrypt-0.75", "src/lib/ssleay-0.9.1b", "src/lib/libxml2", "src/lib/newlib-1.9.0", "src/lib/newlib-1.8.2", "src/lib/newlib-1.10.0", "src/lib/libio-2.95.3", "src/lib/libstdc++-2.95.3", "src/lib/gcc-20001003"]  # unmodified upstream library sources (see their README.md)
+VENDORED = ["src/lib/zlib", "src/lib/libtomcrypt-old", "src/lib/libtomcrypt-0.75", "src/lib/ssleay-0.9.1b", "src/lib/libxml2", "src/lib/newlib-1.9.0", "src/lib/newlib-1.8.2", "src/lib/newlib-1.10.0", "src/lib/newlib-2000-10", "src/lib/libio-2.95.3", "src/lib/libstdc++-2.95.3", "src/lib/gcc-20001003"]  # unmodified upstream library sources (see their README.md)
 
 
 def without_line(hit: str) -> str:

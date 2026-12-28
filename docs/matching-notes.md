@@ -1086,3 +1086,5 @@ inline of its own (`area(r)`).
 - Error handling written out at every place, instead of behind one `goto`, gives the variables more uses and so other registers (AlgaChoiceChoose).
 - Creature msg_runs go quickly from a matched sibling: the states, sounds and the death code are the same text.
 - Random numbers through two small helpers (randSigned calls randf) keep constants inside a loop; with one level they move out of it.
+- Runtime code where only branch-likely bits or alignment nops differ: try -fexceptions. Check target constants in headers (FLT_ROUNDS) before suspecting another version.
+- Static functions that are missing from retail's symbols and inlined everywhere: the file was compiled with -O3 (the GSM library).

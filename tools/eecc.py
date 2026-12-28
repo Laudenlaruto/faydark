@@ -75,21 +75,25 @@ def retail_static_names(chunks, addrs: dict[str, int]) -> dict[str, str]:
     known = [addrs[n] for n, _ in chunks if n in addrs]
     if not known:
         return {}
-    lo, hi = min(known), max(known)
     renames = {}
-    for name, _ in chunks:
-        if name in addrs:
-            continue
-        named = [(s, a) for s, a in addrs.items() if re.fullmatch(re.escape(name) + r"_[0-9A-F]{8}", s)]
-        cands = [s for s, a in named if lo <= a <= hi]
-        if not cands:
-            # or right next to the range, with no other symbol in between (newlib dtoa.c: quorem is just before
-            # _dtoa_r, the file's only other function; libio's vfscanf: __sccl is just after)
-            cands = [s for s, a in named if not any(min(a, lo) < b < max(a, lo) and min(a, hi) < b < max(a, hi)
-                                                    for b in addrs.values())]
-        if len(cands) == 1:
-            renames[name] = cands[0]
-    return renames
+    while True:  # one that is found extends the range for the others (vfprintf.c: __sprint stands before __sbprintf)
+        lo, hi = min(known), max(known)
+        before = len(renames)
+        for name, _ in chunks:
+            if name in addrs or name in renames:
+                continue
+            named = [(s, a) for s, a in addrs.items() if re.fullmatch(re.escape(name) + r"_[0-9A-F]{8}", s)]
+            cands = [s for s, a in named if lo <= a <= hi]
+            if not cands:
+                # or right next to the range, with no other symbol in between (newlib dtoa.c: quorem is just before
+                # _dtoa_r, the file's only other function; libio's vfscanf: __sccl is just after)
+                cands = [s for s, a in named if not any(min(a, lo) < b < max(a, lo) and min(a, hi) < b < max(a, hi)
+                                                        for b in addrs.values())]
+            if len(cands) == 1:
+                renames[name] = cands[0]
+        known += [addrs[r] for r in renames.values()]
+        if len(renames) == before:
+            return renames
 
 
 def drop_retail_data(lines: list[str], retail: set[str]) -> list[str]:

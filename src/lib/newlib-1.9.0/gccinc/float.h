@@ -2,7 +2,7 @@
 #ifndef _FLOAT_H_
 #define _FLOAT_H_
 #define FLT_RADIX 2
-#define FLT_ROUNDS 1
+#define FLT_ROUNDS 0
 #define FLT_MANT_DIG 24
 #define FLT_DIG 6
 #define FLT_MIN_EXP (-125)

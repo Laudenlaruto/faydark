@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): the C runtime
+- Matched (12): __svfscanf, _strtod_r, _IO_strtod, __ieee754_fmodf, __throw, __sjthrow, __tfI80, __tfUI80, _vfprintf_r, _vfiprintf_r, __sprint_00306960, __sprint_0030C728.
+- src/lib/newlib-2000-10: vfprintf.c and vfscanf.c as the snapshot between 1.8.2 and 1.9.0 had them (its README.md names every line); the older copies are gone.
+- strtod.c and floatconv.c match unchanged: gccinc/float.h must say FLT_ROUNDS 0, the EE rounds towards zero.
+- gcc's _eh.c needs -fexceptions. Left in 0x300000..0x310000: assembly (memcpy, strlen, setjmp...).
+
 ## 2026-12-28 (interactive): creatures, projectiles and skills
 - Matched (22): cast__14SkillMultiFireiP8CreatureG6Point3s, cast__19SkillSummonSkeletoniP8CreatureG6Point3s, getRankDescription__18SkillHammerOfWrathPUsi, handleCounter__12SkillRiposteP8CreatureT1i, hitSomething__11SpellChargeP10GameObject, manaAbsorbOnHit__15SpellHolyShield, msg_run__10FireBeetle, msg_run__10StaticFire, msg_run__11MaleDarkElf, msg_run__13FemaleDarkElf, msg_run__13MissileWeapon, msg_run__14WoodElfSoldier, msg_run__16playerProjectile, msg_run__3Ant, msg_run__5Ghoul, msg_run__6Wraith, msg_run__7Cyclops, msg_run__8Skeleton, posInAura__18SpellAncestralCallP6Point3PfT2, runEffect__12SpellCycloneG6Point3, run__11SpellChargeG6Point3s, run__12SpellCycloneG6Point3s.
 - Close: UndeadKnight::msg_run (four stack slots), MultiFireProjectile::msg_collision, SpellConvertEnemy::run and SpellConvertUndead::run (the two arms of

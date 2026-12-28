@@ -2632,7 +2632,7 @@ atoi                                             src/lib/newlib-1.9.0/libc/stdli
 atol                                             src/lib/newlib-1.9.0/libc/stdlib/atol.c
 bcopy                                            src/lib/newlib-1.9.0/libc/string/bcopy.c
 bsearch                                          src/lib/newlib-1.9.0/libc/stdlib/bsearch.c
-cvt                                              src/lib/newlib-1.9.0/libc/stdio/vfprintf.c
+cvt src/lib/newlib-2000-10/libc/stdio/vfprintf.c
 exit                                             src/lib/newlib-1.9.0/libc/stdlib/exit.c
 fclose                                           src/lib/newlib-1.9.0/libc/stdio/fclose.c
 fdopen                                           src/lib/newlib-1.9.0/libc/stdio/fdopen.c
@@ -2680,7 +2680,7 @@ strupr                                           src/lib/newlib-1.9.0/libc/strin
 tolower                                          src/lib/newlib-1.9.0/libc/ctype/tolower.c
 toupper                                          src/lib/newlib-1.9.0/libc/ctype/toupper.c
 ungetc                                           src/lib/newlib-1.9.0/libc/stdio/ungetc.c
-vfprintf                                         src/lib/newlib-1.9.0/libc/stdio/vfprintf.c
+vfprintf src/lib/newlib-2000-10/libc/stdio/vfprintf.c
 vprintf                                          src/lib/newlib-1.9.0/libc/stdio/vprintf.c
 copysign                                      src/lib/newlib-1.9.0/libm/common/s_copysign.c
 scalbn                                        src/lib/newlib-1.9.0/libm/common/s_scalbn.c
@@ -2716,7 +2716,7 @@ atan2f                                        src/lib/newlib-1.9.0/libm/math/wf_
 expf                                          src/lib/newlib-1.9.0/libm/math/wf_exp.c
 fmodf                                         src/lib/newlib-1.9.0/libm/math/wf_fmod.c
 powf                                          src/lib/newlib-1.9.0/libm/math/wf_pow.c
-exponent                                      src/lib/newlib-1.8.2/libc/stdio/vfprintf.c
+exponent src/lib/newlib-2000-10/libc/stdio/vfprintf.c
 strerror                                      src/lib/newlib-1.8.2/libc/string/strerror.c
 _setlocale_r                                  src/lib/newlib-1.9.0/libc/locale/locale.c
 localeconv                                    src/lib/newlib-1.9.0/libc/locale/locale.c
@@ -2993,8 +2993,8 @@ is_open__3ios                                 src/lib/libio-2.95.3/streambuf.cc
 __static_initialization_and_destruction_0_01357ED8 src/lib/libio-2.95.3/streambuf.cc
 _GLOBAL_$I$_un_link__9streambuf               src/lib/libio-2.95.3/streambuf.cc
 _GLOBAL_$D$_un_link__9streambuf               src/lib/libio-2.95.3/streambuf.cc
-__sbprintf_003069A8                           src/lib/newlib-1.8.2/libc/stdio/vfprintf.c
-__sccl_00309078                               src/lib/newlib-1.9.0/libc/stdio/vfscanf.c
+__sbprintf_003069A8 src/lib/newlib-2000-10/libc/stdio/vfprintf.c
+__sccl_00309078 src/lib/newlib-2000-10/libc/stdio/vfscanf.c
 __7filebuf                                    src/lib/libio-2.95.3/filebuf.cc
 __7filebufi                                   src/lib/libio-2.95.3/filebuf.cc
 __7filebufiPci                                src/lib/libio-2.95.3/filebuf.cc
@@ -3345,8 +3345,8 @@ __register_frame_info_table                   src/lib/gcc-20001003/ee/_frame.c
 __deregister_frame_info                       src/lib/gcc-20001003/ee/_frame.c
 find_fde                                      src/lib/gcc-20001003/ee/_frame.c
 __ieee754_rem_pio2f                           src/lib/newlib-1.10.0/libm/math/ef_rem_pio2.c
-__sbprintf_0030C770                           src/lib/newlib-1.9.0/libc/stdio/vfiprintf.c
-vfiprintf                                     src/lib/newlib-1.9.0/libc/stdio/vfiprintf.c
+__sbprintf_0030C770 src/lib/newlib-2000-10/libc/stdio/vfiprintf.c
+vfiprintf src/lib/newlib-2000-10/libc/stdio/vfiprintf.c
 _calloc_r                                     src/lib/newlib-1.9.0/libc/stdlib/callocr.c
 _free_r                                       src/lib/newlib-1.9.0/libc/stdlib/freer.c
 _malloc_trim_r                                src/lib/newlib-1.9.0/libc/stdlib/freer.c
@@ -10606,3 +10606,15 @@ msg_run__3Ant src/main/antrun.cpp
 msg_run__6Wraith src/main/wraithrun.cpp
 msg_run__16playerProjectile src/main/playerprojectilerun.cpp
 msg_run__13MissileWeapon src/main/missileweaponrun.cpp
+__svfscanf src/lib/newlib-2000-10/libc/stdio/vfscanf.c
+_strtod_r src/lib/newlib-1.9.0/libc/stdlib/strtod.c
+_IO_strtod src/lib/libio-2.95.3/floatconv.c
+__ieee754_fmodf src/lib/newlib-1.10.0/libm/math/ef_fmod.c
+__throw src/lib/gcc-20001003/ee/_eh.c
+__sjthrow src/lib/gcc-20001003/ee/_eh.c
+__tfI80 src/lib/gcc-20001003/gcc/cp/tinfo2_ti.cc
+__tfUI80 src/lib/gcc-20001003/gcc/cp/tinfo2_ti.cc
+_vfprintf_r src/lib/newlib-2000-10/libc/stdio/vfprintf.c
+_vfiprintf_r src/lib/newlib-2000-10/libc/stdio/vfiprintf.c
+__sprint_00306960 src/lib/newlib-2000-10/libc/stdio/vfprintf.c
+__sprint_0030C728 src/lib/newlib-2000-10/libc/stdio/vfiprintf.c

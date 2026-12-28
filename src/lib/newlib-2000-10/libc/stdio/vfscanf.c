@@ -383,7 +383,7 @@ __svfscanf (fp, fmt0, ap)
 
 	      for (;;)
 		{
-		  if ((n = fp->_r) < (int)width)
+		  if ((n = fp->_r) < width)
 		    {
 		      sum += n;
 		      width -= n;
@@ -694,9 +694,9 @@ __svfscanf (fp, fmt0, ap)
 	     However, ANSI / ISO C makes no such stipulation; we have to get
 	     exact results even when there is an unreasonable amount of
 	     leading zeroes.  */
-	  long leading_zeroes = 0;
+	  long leading_zeroes;
 	  long zeroes, exp_adjust;
-	  char *exp_start = NULL;
+	  char *exp_start;
 #ifdef hardway
 	  if (width == 0 || width > sizeof (buf) - 1)
 	    width = sizeof (buf) - 1;
