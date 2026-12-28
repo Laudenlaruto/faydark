@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): world map pieces, the k-d tree, the monsters' lists
+- Matched (15): addpmlist__FPc, addpmlistptrscap__Fv, specialparse__FPPciiG6Point3Pc, doEntityDispatch__FP8MTObjDefiP13delayedEntityPib, getClearradius__FPCc, __4LineG6Point3sPPc, rotate__FP13PolysetHeaderiii, kdtreeGo__FPsiG8mgkdbbox, megatileKDTreeGenerate__FP13PolysetHeaderiPsPiT2iP8mgkdbboxPc, checkKDTree__FPsP13PolysetHeaderG8mgkdbboxi, kdtreeLeaf__FPsi, mtcInitialize__Fv, megatileInit__FP12MegatileRootPv, mtcGetweight2__FifPCcT2, displaySolidity__C12MegatileInst.
+- kdtreeleaf.cpp and megatileinst.cpp are compiled with -finline-functions (config/cflags.txt).
+- displayExits stays a draft: it is exact only with a call in its empty loop whose result is dropped, and retail does not show which call that was.
+
 ## 2026-12-28 (interactive): who decides on special constructs
 - The project's owner leaves it to the reviewing session to accept a function that needs a special construct, on evidence in retail's instructions
   (tools/fakematch_exceptions.txt, docs/decompiling.md). Weak evidence stays a draft: the constructors of BlackWidow and SmallSpider, HateBeam::msg_run.

@@ -1,11 +1,13 @@
 // Unit main/Line: the "game lines" (polylines placed in the level editor).
 
+#include "math3d.h"
 #include "vec.h"
 
 void *blockAlloc(int size);
 void blockFree(void *p);
 inline void *operator new(unsigned int size, void *place) throw() { return place; }
 
+extern "C" int strcasecmp(const char *, const char *);
 struct LinePoint {
     Point3 pos;
     Point3 dir;                         // 0x0C: the plane the point is crossed on
@@ -91,7 +93,6 @@ void gameLineDelete(Line * line) {
     gameLineCount--;
 }
 
-extern "C" int strcasecmp(const char *, const char *);
 inline float sqrtf(float x) { return __builtin_sqrtf(x); }
 inline float length(const Point3 &v) { return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); }
 inline float distance(const Point3 &a, const Point3 &b)
@@ -187,6 +188,87 @@ float distanceToPlane(Point3 *p, Point3 *n, Point3 *q);
 short iatan2(float y, float x);
 
 void *memAlloc(int size, char *tag);
+
+struct _worldHeader {
+    char pad00[0x70];
+    int megatiles;              // 0x70: set in levels that are put together from megatiles
+};
+extern _worldHeader *world;
+extern "C" char *strstr(const char *, const char *);
+extern "C" char *strchr(const char *, int);
+extern "C" int sscanf(const char *, const char *, ...);
+struct Point2 {
+    float x, y;
+    Point2() {}
+    Point2(float a, float b) : x(a), y(b) {}
+    ~Point2() {}
+};
+void matRot(Matrix33 *m, int axis, short angle);
+Point2 getMegatileCenter(Point2 p);
+Point2 getMegatileOriginalCenter(Point2 p);
+
+// The line that a level object's tags describe; in a level of megatiles it is turned and moved with its tile.
+Line::Line(Point3 at, short heading, char **tags)
+{
+    name = 0;
+    closed = -1;
+    flags = 0;
+    count = 0;
+    points = 0;
+    int norotate = 0;
+    for (int i = 0; tags[i]; i++) {
+        if (strstr(tags[i], "name=")) {
+            name = strchr(tags[i], '=') + 1;
+            if (strcasecmp(name, "barrier") == 0)
+                flags |= 1;
+        } else if (strstr(tags[i], "continous")) {
+            sscanf(tags[i], "continous=%d", &closed);
+        } else if (strstr(tags[i], "norotate")) {
+            sscanf(tags[i], "norotate=%d", &norotate);
+        } else if (sscanf(tags[i], "pcount=%d", &count)) {
+            int reversed = 0;
+            if (count < 0) {
+                count = -count;
+                reversed = 1;
+            }
+            points = (LinePoint *)memAlloc(count * sizeof(LinePoint), "point list");
+            i++;
+            if (!reversed) {
+                for (int j = 0; j < count; j++, i++) {
+                    sscanf(tags[i], "p=%f,%f,%f", &points[j].pos.x, &points[j].pos.y, &points[j].pos.z);
+                    points[j].index = j;
+                }
+            } else {
+                for (int j = 0; j < count; j++) {
+                    sscanf(tags[i + count - j - 1], "p=%f,%f,%f", &points[j].pos.x, &points[j].pos.y, &points[j].pos.z);
+                    points[j].index = j;
+                }
+                i += count;
+            }
+            i--;
+        }
+    }
+    if (world->megatiles && !norotate) {
+        Point2 origin = getMegatileOriginalCenter(Point2(at.x, at.y));
+        for (int j = 0; j < count; j++) {
+            points[j].pos.x -= origin.x;
+            points[j].pos.y -= origin.y;
+        }
+        Point2 center = getMegatileCenter(Point2(at.x, at.y));
+        Point3 p;
+        Matrix33 m;
+        matIdent(&m);
+        matRot(&m, 2, heading);
+        for (int j = 0; j < count; j++) {
+            matTransform(&p, &m, &points[j].pos);
+            p.x += center.x;
+            p.y += center.y;
+            p.z = points[j].pos.z;
+            points[j].pos = p;
+        }
+    }
+    initializeMe();
+}
 
 // The line made by joining `a` and `b` (the points of `b` after the first `skip`).
 Line::Line(Line *a, Line *b, int skip)

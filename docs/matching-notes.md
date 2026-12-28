@@ -1095,3 +1095,8 @@ inline of its own (`area(r)`).
 - A search loop with its test in the body (`for (;; i++) { if (!x[i]) break; ... }`) is not turned into a pointer loop.
 - An inline function that writes through a pointer (`add(&at, a, b)`) keeps retail's store and reload.
 - Locals of basic types in separate scopes share a stack slot; Point3 locals do not.
+- An offset such as 768 + 16 instead of 784: a nested struct.
+- `if (a) { fail; return 1; } if (b) { fail; return 1; }` instead of `if (a || b)` lets GCC rotate and count down the loop that follows.
+- The true type of a global array (`char *names[256]`, not `int *[]`) decides the order of the stores next to it.
+- Switch cases tested as 1, 2, 3 with `slti 2` between them: there is also a `case 0`.
+- One function-level `int i` for a loop and for a later result gives both the same register; a block-local `int t` per case changes them.

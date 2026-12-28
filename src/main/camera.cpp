@@ -971,7 +971,7 @@ int Camera::obtainTarget(Point3 *out)
 #ifdef NONMATCHING
 // NONMATCHING: every instruction is right, but retail's frame is 32 bytes larger (0xF0): two more Point3 between `c` and `up` that
 // nothing writes or reads; with two unused ones declared there it is exact. Also needs the yes for `min.s`/`max.s` with the constant
-// first (0x26d7c4, 0x26d7cc, 0x26d7d4, see Camera::DisableZooming).
+// first (0x26d7c4, 0x26d7cc, see Camera::DisableZooming).
 extern int gamePlayersPresent;
 float rayHit(Point3 *, Point3 *, Point3 *, Point3 *);
 

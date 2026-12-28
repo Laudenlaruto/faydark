@@ -114,17 +114,18 @@ struct MegatileRoot {
     int count;                      // 0x54
     int list[1];                    // 0x58
     char pad05C[0x29C];
-    int mode2;                      // 0x2F8
-    int count2;                     // 0x2FC
-    int list2[1];                   // 0x300
-    char pad304[0xC];
-    struct Cond {
-        signed char type;
-        char pad01[3];
-        int name;
-        int start;
-        int exit;
-    } cond[8];                      // 0x310
+    struct Extra {                  // 0x2F8
+        int mode;
+        int count;
+        int list[4];
+        struct Cond {
+            signed char type;
+            char pad01[3];
+            int name;
+            int start;
+            int exit;
+        } cond[8];                  // 0x310
+    } extra;
 };
 
 extern MegatileRoot *mgrg;
@@ -136,11 +137,6 @@ float mtcGetCurvi(int b, float w, const char *name);
 float mtcGetBranchi(int b, float w, const char *name);
 float mtcGetweight(int b, float w, const char *name, const char *bank);
 
-#ifdef NONMATCHING
-// NONMATCHING: 158 of 177 rows equal: the loop over the 33 table rows counts up in retail with a pointer for each half, and
-// the route conditions are reached as 0x300 + 16 * i with +16..+28 (as in mtcInitialize), ours as 0x310 + 16 * i.
-// 115/172 aligned (0x254 vs 0x2c4): retail tests the short as (unsigned)(v - 1) < 3, walks the 33 table rows with a countdown
-// and the route conditions with a pointer plus byte offset.
 // Relocates the megatile data after it is loaded: every offset in it becomes a pointer, then picks the route.
 void megatileInit(MegatileRoot *root, void *world)
 {
@@ -161,9 +157,10 @@ void megatileInit(MegatileRoot *root, void *world)
     case 1:
     case 2:
     case 3:
+        EdgeTable *t = root->table;
         for (i = 0; i < 0x21; i++) {
-            root->table->a[i].data += off;
-            root->table->b[i].data += off;
+            t->a[i].data += off;
+            t->b[i].data += off;
         }
         break;
     }
@@ -180,23 +177,22 @@ void megatileInit(MegatileRoot *root, void *world)
         }
         break;
     }
-    switch (root->mode2) {
+    switch (root->extra.mode) {
     case 0:
         break;
     case 1:
-        for (i = 0; i < root->count2; i++)
-            root->list2[i] += off;
+        for (i = 0; i < root->extra.count; i++)
+            root->extra.list[i] += off;
         break;
     }
-    for (i = 0; i < 8 && mgrg->cond[i].type; i++) {
-        if (mgrg->cond[i].type == 1)
-            mgrg->cond[i].name += off;
-        mgrg->cond[i].start += off;
-        mgrg->cond[i].exit += off;
+    for (i = 0; i < 8 && mgrg->extra.cond[i].type; i++) {
+        if (mgrg->extra.cond[i].type == 1)
+            mgrg->extra.cond[i].name += off;
+        mgrg->extra.cond[i].start += off;
+        mgrg->extra.cond[i].exit += off;
     }
     mtcInitialize();
 }
-#endif
 
 // Frees the slot, then runs the first entry that can be (the selected one first) and destroys the instance when one does.
 void MGInst::cycle(MGGlobals *g)
@@ -561,6 +557,11 @@ extern "C" double sqrt(double);
 // 99/138 aligned (0x218 vs 0x228): the second `(side + orient) % 4` is x - (x >> 2 << 2) in retail with the index in one register;
 // every spelling tried (% 4, unsigned, s - s / 4 * 4) folds to andi. The rest is register numbering.
 // How well the megatile's exit `a` lines up with the direction towards its exit `b`: 1 - 2 |cos| of the angle between them.
+static inline int mod(int a, int b)
+{
+    return a - a / b * b;
+}
+
 float MegatileInst::calcCurvi(int a, int b) const
 {
     if (b == -1)
@@ -574,7 +575,7 @@ float MegatileInst::calcCurvi(int a, int b) const
     dy = ey - dy;
     float nx = dx / sqrt(dx * dx + dy * dy);
     float ny = dy / sqrt(dx * dx + dy * dy);
-    double d = nx * mt_dx[(unsigned)(((MegatileTile *)tile)->exits[a].side + orient) % 4] + ny * mt_dy[(unsigned)(((MegatileTile *)tile)->exits[a].side + orient) % 4];
+    double d = nx * mt_dx[mod((((MegatileTile *)tile)->exits[a].side + orient), 4)] + ny * mt_dy[mod((((MegatileTile *)tile)->exits[a].side + orient), 4)];
 #undef K
     if (d < 0)
         d = 0 - d;
@@ -928,6 +929,21 @@ void MGGlobals::removeInstance(MGInst *i)
     return remove(i->mega, i->x, i->y);
 }
 
+// The size in cells; a quarter turn swaps the sides.
+int MegatileInst::getWidth() const
+{
+    if ((unsigned char)(orient & 1))
+        return ((MegatileTile *)tile)->height;
+    return ((MegatileTile *)tile)->width;
+}
+
+int MegatileInst::getHeight() const
+{
+    if ((unsigned char)(orient & 1))
+        return ((MegatileTile *)tile)->width;
+    return ((MegatileTile *)tile)->height;
+}
+
 // The solidity of the (x, y) cell of the megatile, as turned by its orientation.
 int MegatileInst::getSolidity(int x, int y) const
 {
@@ -946,26 +962,47 @@ int MegatileInst::getSolidity(int x, int y) const
 #undef T
 }
 
+int MegatileInst::getExitCount() const
+{
+    return ((MegatileTile *)tile)->exitCount;
+}
+
+// The height of the first cell of an exit.
+int MegatileInst::getExitZpos(int i) const
+{
+    return ((MegatileTile *)tile)->exits[i].z;
+}
+
+// The side an exit is on, with the megatile's own turn.
+int MegatileInst::getExitDir(int i) const
+{
+    return (((MegatileTile *)tile)->exits[i].side + orient) & 3;
+}
+
+int MegatileInst::getExitShift(int i) const
+{
+    return ((MegatileTile *)tile)->exits[i].wide != 0;
+}
+
 #ifdef NONMATCHING
-// 5/12 aligned, same size: retail keeps a counting-up loop that reloads the count each time; ours turns the empty loop into a
-// countdown.
+// NONMATCHING: exact with -finline-functions when the loop also calls getExitDir(i) and drops its result (the debug output that used it
+// is gone in retail); without such a call the empty loop becomes a countdown.
 // Debug display of the exits; the drawing is gone, only the walk is left.
 void MegatileInst::displayExits() const
 {
-    for (int i = 0; i < ((MegatileTile *)tile)->exitCount; i++) {
-    }
-}
-
-// 18/25 aligned, same size: retail counts rows in t0 and keeps the orientation in a3; ours has them swapped.
-// Debug display of the solidity grid; the drawing is gone, only the walk is left.
-void MegatileInst::displaySolidity() const
-{
-    for (int y = 0; y < ((orient & 1) ? ((MegatileTile *)tile)->width : ((MegatileTile *)tile)->height); y++) {
-        for (int x = 0; x < ((orient & 1) ? ((MegatileTile *)tile)->height : ((MegatileTile *)tile)->width); x++) {
-        }
+    for (int i = 0; i < getExitCount(); i++) {
     }
 }
 #endif
+
+// Debug display of the solidity grid; the drawing is gone, only the walk is left.
+void MegatileInst::displaySolidity() const
+{
+    for (int y = 0; y < getHeight(); y++) {
+        for (int x = 0; x < getWidth(); x++) {
+        }
+    }
+}
 
 // Debug display of the edging; empty.
 void MegatileInst::displayEdging() const

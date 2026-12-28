@@ -16,6 +16,8 @@ src/main/shopdaemon.cpp  -finline-functions
 src/main/displayquestinfo.cpp  -finline-functions
 src/main/hudmsgcallback.cpp  -finline-functions
 src/main/player.cpp  -finline-functions
+src/main/kdtreeleaf.cpp  -finline-functions
+src/main/megatileinst.cpp  -finline-functions
 
 # type_info functions that inline their bases' (stand-in declarations only): retail's bytes need the bases' __tf inlined
 # and the inline ones emitted (match.py gives 46 exact functions in the two files with these flags, 6 and 3 without).

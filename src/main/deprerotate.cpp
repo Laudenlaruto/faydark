@@ -148,7 +148,6 @@ void doWatertile(WaterPolysetData *src, WaterPolysetData *dst, int rot)
     }
 }
 
-#ifdef NONMATCHING
 struct DirBits {
     unsigned low : 16;
     unsigned negx : 1;
@@ -157,86 +156,86 @@ struct DirBits {
     unsigned rest : 13;
 };
 
-// 110/253 aligned, size 0x3d8 vs 0x3f4: retail frame is 64 bytes (ours 80, from the DirBits copy) and it enters the switch through
-// case 1 first; the bit twiddling matches the shape of retail but not its register use.
 // Turns the polyset a quarter turn per step of rot (1 to 3) inside a tile of cx by cy cells: its position and bounding box
 // are swapped and mirrored, and its light direction (dirFlags bits, or yaw and pitch) follows.
 void rotate(PolysetHeader *ps, int rot, int cx, int cy)
 {
     switch (rot) {
-    case 1: {
+    case 0:
+        break;
+    case 1:
         swap(ps->x4, ps->y4);
         swap(ps->box.min.x, ps->box.min.y);
         swap(ps->box.max.x, ps->box.max.y);
-        int v = cy * 15;
-        float f = v * 8;
-        ps->x4 = (v << 5) - ps->x4;
-        ps->box.min.x = f - ps->box.min.x;
-        ps->box.max.x = f - ps->box.max.x;
+        ps->x4 = cy * 480 - ps->x4;
+        ps->box.min.x = cy * 120 - ps->box.min.x;
+        ps->box.max.x = cy * 120 - ps->box.max.x;
         break;
-    }
-    case 2: {
-        float fx = cx * 0x78;
-        float fy = cy * 0x78;
-        ps->x4 = cx * 0x1E0 - ps->x4;
-        ps->y4 = cy * 0x1E0 - ps->y4;
-        ps->box.max.x = fx - ps->box.max.x;
-        ps->box.min.x = fx - ps->box.min.x;
-        ps->box.max.y = fy - ps->box.max.y;
-        ps->box.min.y = fy - ps->box.min.y;
+    case 2:
+        ps->x4 = cx * 480 - ps->x4;
+        ps->box.min.x = cx * 120 - ps->box.min.x;
+        ps->box.max.x = cx * 120 - ps->box.max.x;
+        ps->y4 = cy * 480 - ps->y4;
+        ps->box.min.y = cy * 120 - ps->box.min.y;
+        ps->box.max.y = cy * 120 - ps->box.max.y;
         break;
-    }
-    case 3: {
+    case 3:
         swap(ps->x4, ps->y4);
         swap(ps->box.min.x, ps->box.min.y);
         swap(ps->box.max.x, ps->box.max.y);
-        int v = cx * 15;
-        float f = v * 8;
-        ps->y4 = (v << 5) - ps->y4;
-        ps->box.min.y = f - ps->box.min.y;
-        ps->box.max.y = f - ps->box.max.y;
+        ps->y4 = cx * 480 - ps->y4;
+        ps->box.min.y = cx * 120 - ps->box.min.y;
+        ps->box.max.y = cx * 120 - ps->box.max.y;
         break;
-    }
     }
     if (ps->lightFlags & 1) {
-        DirBits d = *(DirBits *)&ps->dirFlags;
-        int odd = d.swapxy + d.negx + d.negz;
+        int bits = ((DirBits *)&ps->dirFlags)->swapxy + ((DirBits *)&ps->dirFlags)->negx + ((DirBits *)&ps->dirFlags)->negz;
         switch (rot) {
-        case 1:
-        case 3: {
-            d.swapxy = !d.swapxy;
-            int t = d.negx;
-            d.negx = d.negz;
-            d.negz = t;
-            *(DirBits *)&ps->dirFlags = d;
-            if ((rot == 1) ? !(odd & 1) : (odd & 1))
-                d.negz = !d.negz;
+        case 0:
+            break;
+        case 1: {
+            ((DirBits *)&ps->dirFlags)->swapxy = !((DirBits *)&ps->dirFlags)->swapxy;
+            int t = ((DirBits *)&ps->dirFlags)->negx;
+            ((DirBits *)&ps->dirFlags)->negx = ((DirBits *)&ps->dirFlags)->negz;
+            ((DirBits *)&ps->dirFlags)->negz = t;
+            if (bits & 1)
+                ((DirBits *)&ps->dirFlags)->negx = !((DirBits *)&ps->dirFlags)->negx;
             else
-                d.negx = !d.negx;
-            *(DirBits *)&ps->dirFlags = d;
+                ((DirBits *)&ps->dirFlags)->negz = !((DirBits *)&ps->dirFlags)->negz;
             break;
         }
         case 2:
-            d.negx = !d.negx;
-            d.negz = !d.negz;
-            *(DirBits *)&ps->dirFlags = d;
+            ((DirBits *)&ps->dirFlags)->negx = !((DirBits *)&ps->dirFlags)->negx;
+            ((DirBits *)&ps->dirFlags)->negz = !((DirBits *)&ps->dirFlags)->negz;
             break;
+        case 3: {
+            ((DirBits *)&ps->dirFlags)->swapxy = !((DirBits *)&ps->dirFlags)->swapxy;
+            int t = ((DirBits *)&ps->dirFlags)->negx;
+            ((DirBits *)&ps->dirFlags)->negx = ((DirBits *)&ps->dirFlags)->negz;
+            ((DirBits *)&ps->dirFlags)->negz = t;
+            if (bits & 1)
+                ((DirBits *)&ps->dirFlags)->negz = !((DirBits *)&ps->dirFlags)->negz;
+            else
+                ((DirBits *)&ps->dirFlags)->negx = !((DirBits *)&ps->dirFlags)->negx;
+            break;
+        }
         }
     } else {
         switch (rot) {
+        case 0:
+            break;
         case 1:
             swap(ps->yaw, ps->pitch);
-            ps->yaw = -ps->yaw;
+            ps->yaw *= -1;
             break;
         case 2:
-            ps->yaw = -ps->yaw;
-            ps->pitch = -ps->pitch;
+            ps->yaw *= -1;
+            ps->pitch *= -1;
             break;
         case 3:
             swap(ps->yaw, ps->pitch);
-            ps->pitch = -ps->pitch;
+            ps->pitch *= -1;
             break;
         }
     }
 }
-#endif

@@ -1,18 +1,12 @@
 // Vehicle::dualImpulse (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING: exact, but only with inline `min.s`/`max.s` (minF, maxF): retail has the constant first (0x2729b0, 0x272ab0: max.s before the loads that follow; the constant second here),
-// where C++ (?:, if, <?) puts it second. The same helper as in camera.cpp; needs an entry in tools/fakematch_exceptions.txt.
+// NONMATCHING: 312 of 323 rows equal. Both max.s of retail (0x2729b0, 0x272ab0) have the 0.0 second, as plain C++ gives it, and the
+// second one matches. The first stands in retail before the reload of rb.x (`lwc1 $f1,0($s6)`, 0x2729b4); ours sinks into the delay
+// slot of the call after it, for every place of the statement and every spelling tried (?:, if, >?, helper, -finline-functions).
 #ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
 #include "vecptr.h"
 
-
-static inline float maxF(float a, float b)
-{
-    float r;
-    asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
-    return r;
-}
 
 class Vehicle {
 public:
@@ -62,7 +56,7 @@ int Vehicle::dualImpulse(Vehicle *a, Vehicle *b, Point3 *at, Point3 *normal)
     matTransform(&u, &a->orient, &a->invInertia);
     scale(&t, &u);
     cross(&u, &t, &ra);
-    float da = maxF(dot(u, *normal), 0.0f);
+    float da = dot(u, *normal);
 
     sub(&rb, at, &b->pos);
     rb.x *= 1.0f / 39.0f;
@@ -72,9 +66,9 @@ int Vehicle::dualImpulse(Vehicle *a, Vehicle *b, Point3 *at, Point3 *normal)
     matTransform(&u, &b->orient, &b->invInertia);
     scale(&t, &u);
     cross(&u, &t, &rb);
-    float db = maxF(dot(u, *normal), 0.0f);
+    float db = dot(u, *normal);
 
-    float f = d / (a->invMass + b->invMass + da + db);
+    float f = d / (a->invMass + b->invMass + (da >? 0.0f) + (db >? 0.0f));
     a->backupJustForces();
     b->backupJustForces();
     float push;                 // three factors that were all tuned to 1: retail loads each
