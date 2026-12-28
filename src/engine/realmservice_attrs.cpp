@@ -1,6 +1,11 @@
+#include "wirenumbers.h"
 #include "realmattrs.h"
 
 namespace Base {
+void get(ByteStream::ReadIterator& it, RealmService::MatchGameAttrsImp& value);
+void get(ByteStream::ReadIterator& it, RealmService::GameAttrsImp& value);
+void get(ByteStream::ReadIterator& it, RealmService::GameStatsImp& value);
+
 
 void put(ByteStream& stream, const RealmService::MatchGameAttrs& value)
 {
@@ -110,9 +115,6 @@ void put(ByteStream& stream, const RealmService::Player& value)
     putFields(stream, *value.imp);
 }
 
-#ifdef NONMATCHING
-// 39/57 aligned: retail holds &value.id in a saved register across the string read, and stores the
-// loaded outcome back to its stack short (sh v1,0(sp)) before the switch.
 void get(ByteStream::ReadIterator& it, RealmService::PlayerImp& value)
 {
     get(it, value.name);
@@ -135,12 +137,33 @@ void get(ByteStream::ReadIterator& it, RealmService::PlayerImp& value)
         break;
     }
 }
-#endif
 
 void get(ByteStream::ReadIterator& it, RealmService::Player& value)
 {
     delete value.imp;
     value.imp = new RealmService::PlayerImp;
+    get(it, *value.imp);
+}
+
+
+void get(ByteStream::ReadIterator& it, RealmService::MatchGameAttrs& value)
+{
+    delete value.imp;
+    value.imp = new RealmService::MatchGameAttrsImp;
+    get(it, *value.imp);
+}
+
+void get(ByteStream::ReadIterator& it, RealmService::GameAttrs& value)
+{
+    delete value.imp;
+    value.imp = new RealmService::GameAttrsImp;
+    get(it, *value.imp);
+}
+
+void get(ByteStream::ReadIterator& it, RealmService::GameStats& value)
+{
+    delete value.imp;
+    value.imp = new RealmService::GameStatsImp;
     get(it, *value.imp);
 }
 

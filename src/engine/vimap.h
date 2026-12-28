@@ -625,8 +625,12 @@ template <class K, class V> const K &VIMultiMap<K, V>::Key(int i) const
 
 template <class K, class V> int VIMultiMap<K, V>::DestroyPool()
 {
-    for (int i = Begin(); i != End(); i = Next(i))
-        ;
+    // The index advances before the value is destroyed, as in VIPool.
+    for (int i = Begin(); i != End();) {
+        int j = i;
+        i = Next(i);
+        nodes[j].value.~V();
+    }
     return 0;
 }
 
@@ -775,6 +779,7 @@ template <class K, class V> int VIMultiMap<K, V>::Insert(const K &key, const V &
 
 template <class K, class V> int VIMultiMap<K, V>::FreeNode(int i)
 {
+    nodes[i].value.~V();
     nodes[i].nextFree = freeHead;
     nodes[i].freeMark = -2;
     freeHead = i;

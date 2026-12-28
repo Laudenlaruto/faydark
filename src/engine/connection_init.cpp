@@ -27,6 +27,11 @@ extern "C" int memcmp(const void *, const void *, unsigned int);
 extern "C" void _uassert(const char *, const char *, int);
 int endpoint_has_connection(const endpoint_t *, const connection_t *);
 
+int drdp_is_local_hardware_endpoint(unsigned long);
+int drdp_is_remote_hardware_endpoint(unsigned long);
+void endpoint_connection_free_arrivals(connection_t *);
+void _endpoint_connection_destroy(connection_t *, const char *, int);
+int connection_is_in_sync(connection_t *);
 void drdp_validate_send(int, int);
 void connection_send_internal(connection_t *, const unsigned char *, int, int);
 
@@ -321,4 +326,22 @@ void connection_send(connection_t *connection, const void *data, int size, int f
 {
     drdp_validate_send(size, flags);
     connection_send_internal(connection, (const unsigned char *)data, size, flags);
+}
+
+// Closed for good now, or as soon as everything is acknowledged.
+void connection_close_internal(connection_t *connection, int now)
+{
+    if (!(connection_is_valid(connection)))
+        _uassert("connection_is_valid( connection )", "../drdp/connection.cpp", 3818);
+    if (!(drdp_is_local_hardware_endpoint(connection->f48) || drdp_is_remote_hardware_endpoint(connection->f50)))
+        _uassert("drdp_is_local_hardware_endpoint( connection->local_id ) || drdp_is_remote_hardware_endpoint( connection->remote_id )", "../drdp/connection.cpp", 3822);
+    if (connection_is_closed(connection))
+        _uassert("!connection_is_closed( connection )", "../drdp/connection.cpp", 3823);
+    endpoint_connection_free_arrivals(connection);
+    connection->f1120 |= 0x800;
+    if (now || connection_is_in_sync(connection)) {
+        unsigned char reason = 10;
+        connection_terminate(connection, 1, &reason, 1);
+        _endpoint_connection_destroy(connection, "../drdp/connection.cpp", 3838);
+    }
 }

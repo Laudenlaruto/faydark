@@ -2,7 +2,9 @@
 #define SGIALLOC_INLINE
 #include "sgivector_impl.h"
 #include "sgialloc_impl.h"
+#include "wirenumbers.h"
 #include "realmattrs.h"
+#include "userstats.h"
 
 // First in the unit: retail's vector code below knows it already.
 template void* __malloc_alloc_template<0>::_S_oom_malloc(size_t);
@@ -31,34 +33,65 @@ void put(ByteStream& stream, const RealmService::MatchGameNode& value)
     put(stream, (short)value.level);
 }
 
-void put(ByteStream& stream, const RealmService::GameAttrsNode& value)
+void get(ByteStream::ReadIterator& it, RealmService::MatchGameNode& value)
 {
-    put(stream, value.flag);
-    put(stream, value.name);
-    put(stream, value.value);
+    get(it, value.type);
+    get(it, value.key);
+    get(it, value.text);
+    get(it, value.number);
+    get(it, value.low);
+    get(it, value.high);
+    short level;
+    get(it, level);
+    switch (level) {
+    case 0:
+        value.level = (RealmService::eRequiredLevel)0;
+        break;
+    case 1:
+        value.level = (RealmService::eRequiredLevel)level;
+        break;
+    case 2:
+        value.level = (RealmService::eRequiredLevel)level;
+        break;
+    case 3:
+        value.level = (RealmService::eRequiredLevel)level;
+        break;
+    }
 }
 
-void put(ByteStream& stream, const RealmService::GameStatsNode& value)
+void put(ByteStream& stream, const RealmService::UserStats& value)
 {
-    put(stream, value.name);
-    put(stream, value.value);
+    put(stream, value.level);
+    put(stream, value.f4);
+    put(stream, value.f8);
+    put(stream, value.fC);
+    put(stream, value.f10);
+    put(stream, value.f14);
+    put(stream, value.f18);
+    put(stream, value.f1C);
+    put(stream, value.f20);
+    put(stream, value.f24);
+    put(stream, value.f28);
+    put(stream, value.f2C);
+    put(stream, value.f30);
 }
 
-void get(ByteStream::ReadIterator& it, RealmService::GameAttrsNode& value)
+void get(ByteStream::ReadIterator& it, RealmService::UserStats& value)
 {
-    get(it, value.flag);
-    get(it, value.name);
-    get(it, value.value);
+    get(it, value.level);
+    get(it, value.f4);
+    get(it, value.f8);
+    get(it, value.fC);
+    get(it, value.f10);
+    get(it, value.f14);
+    get(it, value.f18);
+    get(it, value.f1C);
+    get(it, value.f20);
+    get(it, value.f24);
+    get(it, value.f28);
+    get(it, value.f2C);
+    get(it, value.f30);
 }
-
-#ifdef NONMATCHING
-// NONMATCHING: retail holds &value.value across the string read, in swapped saved registers.
-void get(ByteStream::ReadIterator& it, RealmService::GameStatsNode& value)
-{
-    get(it, value.name);
-    get(it, value.value);
-}
-#endif
 
 }
 

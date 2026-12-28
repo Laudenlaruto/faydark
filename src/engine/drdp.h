@@ -42,15 +42,15 @@ public:
     unsigned int f1C4;
     int f1C8;
     unsigned short f1CC;
-    unsigned long blockId; // 0x1D0
-    unsigned long blockRemaining;
-    unsigned long nextBlockId; // 0x1E0
-    unsigned long nextBlockRemaining;
+    struct {
+        unsigned long next;
+        unsigned long remaining;
+    } endpoint_block[2]; // 0x1D0: the one in use, the next one
     endpoint_t *f1F0;
     void *f1F4;
     void (*leaderSetCallback)(class drdp_t *, connection_t *); // 0x1F8
     void (*leaderRemoveCallback)(class drdp_t *, connection_t *); // 0x1FC
-    char pad200[0x204 - 0x200];
+    void (*endpointRemoveCallback)(class drdp_t *, unsigned long); // 0x200
     connection_t *f204;
     void *f208;
     int f20C;

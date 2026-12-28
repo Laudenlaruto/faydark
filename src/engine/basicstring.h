@@ -121,11 +121,15 @@ public:
     const charT* c_str() const
     {
         if (size() == 0)
-            return "";
+            return (const charT*)"";    // for wide strings too, as in libstdc++
         terminate();
         return data();
     }
-    void terminate() const { rep()->data()[size()] = charT(); }
+    void terminate() const
+    {
+        charT* end = rep()->data() + size();
+        *end = charT();
+    }
 #endif
 
 private:

@@ -1,6 +1,13 @@
 // The constructors of the RealmService requests, responses and notifications. They are apart from the destructors because
 // GCC 2.96's output depends on the text before a function.
+#include "wirenumbers.h"
 #include "realmservice.h"
+
+namespace Base {
+
+void get(ByteStream::ReadIterator& it, String& s);
+
+}
 
 namespace RealmService {
 

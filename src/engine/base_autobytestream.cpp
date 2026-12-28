@@ -26,16 +26,4 @@ void AutoByteStream::pack(ByteStream& stream) const
         (*p)->pack(stream);
 }
 
-#ifdef NONMATCHING
-// FAKEMATCH: retail stores the count back after reading it, which needs an identity helper in get() (see
-// realmservice_messages.cpp).
-void AutoByteStream::unpack(ByteStream::ReadIterator& it)
-{
-    short n;
-    get(it, n);
-    for (AutoVariableBase** p = variables.begin(); p != variables.end(); ++p)
-        (*p)->unpack(it);
-}
-#endif
-
 }

@@ -15,6 +15,7 @@ public:
     int Begin() const;
     int End() const;
     int Init(int n);
+    int Init(const VIPool &other);
     int Clear();
     int Allocate();
     int LinkFreeChain(int first);
@@ -66,6 +67,26 @@ template <class T> int VIPool<T>::Init(int n)
     return Allocate() < 0 ? -1 : 0;
 }
 
+template <class T> int VIPool<T>::Init(const VIPool<T> &other)
+{
+    Clear();
+    capacity = other.capacity;
+    if (Allocate() < 0)
+        return -1;
+    int i;
+    for (i = other.Begin(); i != other.End(); i = other.Next(i))
+        new (&slots[i]) Slot(other.slots[i]);
+    count = other.count;
+    freeHead = other.freeHead;
+    head = other.head;
+    tail = other.tail;
+    for (i = other.freeHead; i != -1; i = slots[i].next) {
+        slots[i].next = other.slots[i].next;
+        slots[i].freeMark = -2;
+    }
+    return 0;
+}
+
 template <class T> int VIPool<T>::Clear()
 {
     if (slots) {
@@ -86,11 +107,12 @@ template <class T> int VIPool<T>::Allocate()
 {
     if (capacity) {
         if (!slots) {
-            slots = new Slot[capacity];
+            // Raw storage: retail constructs nothing here, even where T has a constructor.
+            slots = (Slot *)new char[capacity * sizeof(Slot)];
             if (!slots)
                 return -1;
         } else {
-            Slot *grown = new Slot[capacity];
+            Slot *grown = (Slot *)new char[capacity * sizeof(Slot)];
             if (!grown)
                 return -1;
             for (int i = 0; i < count; i++)
@@ -193,10 +215,10 @@ template <class T> int VIPool<T>::Insert(const T &value, int before)
     freeHead = slots[i].next;
     slots[i].prev = slots[before].prev;
     slots[i].next = before;
-    if (before == head)
-        head = i;
-    else
+    if (before != head)
         slots[slots[before].prev].next = i;
+    else
+        head = i;
     slots[before].prev = i;
     count++;
     return i;
@@ -219,7 +241,7 @@ template <class T> int VIPool<T>::MoveToLast(int i)
         head = tail = i;
     tail = i;
     slots[i].next = -1;
-    return 0;
+    return i;
 }
 
 template <class T> int VIPool<T>::Erase(int i)
@@ -472,6 +494,7 @@ public:
     VIArray();
     ~VIArray();
     int Init(int n);
+    int Init(const VIArray &other);
     int Clear();
     int Allocate();
     int DestroyPool();
@@ -506,6 +529,18 @@ template <class T> int VIArray<T>::Init(int n)
         return -1;
     size = n;
     return Allocate() < 0 ? -1 : 0;
+}
+
+template <class T> int VIArray<T>::Init(const VIArray<T> &other)
+{
+    if (Clear() < 0)
+        return -1;
+    size = other.size;
+    if (Allocate() < 0)
+        return -1;
+    for (int i = 0; i < other.size; i++)
+        new (&data[i]) T(other.data[i]);
+    return 0;
 }
 
 template <class T> int VIArray<T>::Clear()
@@ -550,6 +585,7 @@ public:
     VIVector();
     ~VIVector();
     int Init(int n);
+    int Init(const VIVector &other);
     int Clear();
     int Allocate();
     int Add(const T &value);
@@ -588,6 +624,19 @@ template <class T> int VIVector<T>::Init(int n)
         return -1;
     capacity = n;
     return Allocate() < 0 ? -1 : 0;
+}
+
+template <class T> int VIVector<T>::Init(const VIVector<T> &other)
+{
+    if (Clear() < 0)
+        return -1;
+    capacity = other.capacity;
+    if (Allocate() < 0)
+        return -1;
+    for (int i = 0; i < other.size; i++)
+        new (&data[i]) T(other.data[i]);
+    size = other.size;
+    return 0;
 }
 
 template <class T> int VIVector<T>::Clear()

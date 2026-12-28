@@ -2,6 +2,19 @@
 #include "wirenumbers.h"        // first: unpackHeader() reads numbers too
 #include "realmservice.h"
 
+namespace Base {
+
+// A bool is four bytes in memory and one byte on the wire.
+inline void get(ByteStream::ReadIterator& it, bool& v)
+{
+    it.stream->get(&v, it, sizeof(char));
+    it.pos += sizeof(char);
+}
+
+void get(ByteStream::ReadIterator& it, String& s);
+
+}
+
 namespace RealmService {
 void ReqGetEncryptionKey::pack(Base::ByteStream& stream)
 {
@@ -328,9 +341,6 @@ void ReqGetRules::pack(Base::ByteStream& stream)
 }
 #endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out. Not among the 34 accepted on 2026-12-28.
 void ResGetServerAddress::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -338,7 +348,6 @@ void ResGetServerAddress::unpack(Base::ByteStream::ReadIterator& it)
     Base::get(it, str20);
     Base::get(it, f24);
 }
-#endif
 
 void ResTouchSession::unpack(Base::ByteStream::ReadIterator& it)
 {
@@ -396,9 +405,6 @@ void ResCreateAccount::unpack(Base::ByteStream::ReadIterator& it)
     Base::get(it, str20);
 }
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out. Not among the 34 accepted on 2026-12-28.
 void ResCreatePrivateGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -406,11 +412,7 @@ void ResCreatePrivateGame::unpack(Base::ByteStream::ReadIterator& it)
     Base::get(it, str20);
     Base::get(it, f24);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out. Not among the 34 accepted on 2026-12-28.
 void ResCreatePublicGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -418,7 +420,6 @@ void ResCreatePublicGame::unpack(Base::ByteStream::ReadIterator& it)
     Base::get(it, str20);
     Base::get(it, f24);
 }
-#endif
 
 void ResDestroyAvatar::unpack(Base::ByteStream::ReadIterator& it)
 {
@@ -426,9 +427,6 @@ void ResDestroyAvatar::unpack(Base::ByteStream::ReadIterator& it)
     Base::get(it, fC);
 }
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out. Not among the 34 accepted on 2026-12-28.
 void ResDoClientDiscovery::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -436,7 +434,6 @@ void ResDoClientDiscovery::unpack(Base::ByteStream::ReadIterator& it)
     Base::get(it, str20);
     Base::get(it, f24);
 }
-#endif
 
 void ResGetGame::unpack(Base::ByteStream::ReadIterator& it)
 {
@@ -468,9 +465,6 @@ void ResGetRealmTime::unpack(Base::ByteStream::ReadIterator& it)
     Base::get(it, f20);
 }
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out. Not among the 34 accepted on 2026-12-28.
 void ResGetUserInfo::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -481,7 +475,6 @@ void ResGetUserInfo::unpack(Base::ByteStream::ReadIterator& it)
     Base::get(it, f2C);
     Base::get(it, str30);
 }
-#endif
 
 void ResKickAvatar::unpack(Base::ByteStream::ReadIterator& it)
 {

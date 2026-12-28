@@ -88,11 +88,6 @@ int route_get_key_offset(int index)
     return offset;
 }
 
-int route_is_valid(route_t *route)
-{
-    return memcmp(route, "ROUTE", 4) == 0;
-}
-
 int route_get_bps_limit(route_t *route)
 {
     return bandwidth_get_bps_limit((bandwidth_t *)route->bandwidth);

@@ -9,6 +9,15 @@ struct route_table_t;
 struct route_cache_t;
 struct bandwidth_t;
 
+struct buffer_t {
+    char *data;                 // 0x00
+    int size;                   // 0x04
+    int pos;                    // 0x08
+    int error;                  // 0x0C
+    int readOnly;               // 0x10
+    int swap;                   // 0x14
+};
+
 struct leader_t {
     char pad0[0x10];
     unsigned long id;         // 0x10
@@ -20,6 +29,7 @@ void _uassert(const char *, const char *, int);
 int memcmp(const void *, const void *, unsigned int);
 int sprintf(char *, const char *, ...);
 void free(void *);
+char *strcpy(char *, const char *);
 }
 
 char *drdp_format_endpoint(char *, unsigned long);
@@ -50,6 +60,20 @@ void route_cache_release_expired(route_cache_t *, unsigned int);
 unsigned int bandwidth_get_flush_time(bandwidth_t *, unsigned int);
 void drdp_leader_remove_internal(drdp_t *drdp, unsigned long id);
 void drdp_resort(route_t *route);
+void drdp_leader_remove(drdp_t *drdp, unsigned long id);
+int drdp_is_hardware_endpoint(unsigned long id);
+int drdp_is_local_hardware_endpoint(unsigned long id);
+int drdp_process_icmp(drdp_t *, const void *, int);
+int drdp_process_udp(drdp_t *, const void *, int);
+int connection_send(connection_t *, const void *, int, int);
+void route_cache_touch(route_cache_t *, const drdp_addr_t *, const drdp_addr_t *, unsigned int);
+void buffer_init(buffer_t *, void *, int, int);
+void buffer_init_read(buffer_t *, const void *, int, int);
+void buffer_skip(buffer_t *, int);
+void buffer_append_uns8(buffer_t *, unsigned char);
+void buffer_append_uns64(buffer_t *, unsigned long);
+void buffer_appendm_uns8(buffer_t *, const unsigned char *, int);
+void buffer_read_uns16(buffer_t *, unsigned short *);
 
 void default_callback_leader_add(drdp_t * a0, connection_t * a1)
 {
@@ -101,16 +125,16 @@ int drdp_is_software_endpoint(unsigned long id)
 // The next block of endpoint numbers comes into use; its leaders are told about it.
 void drdp_assign_endpoint_block_master(drdp_t *drdp)
 {
-    if (!(drdp->nextBlockRemaining >= 2048))
+    if (!(drdp->endpoint_block[1].remaining >= 2048))
         _uassert("drdp->endpoint_block[1].remaining >= ENDPOINT_BLOCK_SIZE", "../drdp/drdp.cpp", 174);
-    drdp->blockId = drdp->nextBlockId;
-    drdp->blockRemaining = 2048;
-    route_table_update_block((route_table_t *)drdp->routes, drdp->nextBlockId, endpoint_get_id(drdp->f1F0));
+    drdp->endpoint_block[0].next = drdp->endpoint_block[1].next;
+    drdp->endpoint_block[0].remaining = 2048;
+    route_table_update_block((route_table_t *)drdp->routes, drdp->endpoint_block[1].next, endpoint_get_id(drdp->f1F0));
     vtree_t *leaders = (vtree_t *)drdp->leaders;
     for (leader_t *leader = (leader_t *)vtree_peek_first(leaders); leader; leader = (leader_t *)vtree_get_next(leaders, leader))
-        connection_send_uns8_uns64(leader->connection, 36, drdp->nextBlockId);
-    drdp->nextBlockId += 2048;
-    drdp->nextBlockRemaining -= 2048;
+        connection_send_uns8_uns64(leader->connection, 36, drdp->endpoint_block[1].next);
+    drdp->endpoint_block[1].next += 2048;
+    drdp->endpoint_block[1].remaining -= 2048;
 }
 
 void drdp_address_to_endpoint(const unsigned char *ip, unsigned short a, unsigned short b, unsigned long *id)
@@ -253,6 +277,30 @@ void drdp_destroy(drdp_t *drdp)
 }
 #endif
 
+#ifdef NONMATCHING
+// 69/71: the two lui of the assertion are the other way round.
+// A leader is gone. A leader tells the master, the master removes it.
+void drdp_connection_terminate(drdp_t *drdp, unsigned long id, const void *reason, int size)
+{
+    if (!vtree_lookup((vtree_t *)drdp->leaders, &id))
+        return;
+    drdp_leader_set_connection(drdp, id, 0);
+    if (drdp->f1AC == 1) {
+        buffer_t buffer;
+        char data[64];
+        buffer_init(&buffer, data, sizeof(data), 1);
+        buffer_append_uns8(&buffer, 6);
+        buffer_append_uns64(&buffer, id);
+        buffer_appendm_uns8(&buffer, (const unsigned char *)reason, size);
+        connection_send(drdp->f204, buffer.data, buffer.pos, 249);
+    } else {
+        if (!(drdp->f1AC == 0))
+            _uassert("drdp->role == DRDP_ROLE_MASTER", "../drdp/drdp.cpp", 2286);
+        drdp_leader_remove(drdp, id);
+    }
+}
+#endif
+
 void drdp_leader_remove(drdp_t *drdp, unsigned long id)
 {
     vtree_t *leaders = (vtree_t *)drdp->leaders;
@@ -295,3 +343,65 @@ void drdp_flush(drdp_t *drdp)
 done:
     drdp->f1C4 = drdp->f1A8;
 }
+
+char *drdp_format_endpoint(char *text, unsigned long id)
+{
+    unsigned char ip[4];
+    unsigned short port, drdp_port;
+    if (id == (unsigned long)-1) {
+        strcpy(text, "(invalid)");
+    } else if (drdp_is_hardware_endpoint(id)) {
+        drdp_endpoint_to_address(id, ip, &port, &drdp_port);
+        if (drdp_is_local_hardware_endpoint(id))
+            sprintf(text, "local:%u", drdp_port);
+        else
+            sprintf(text, "%u.%u.%u.%u:%u:%u", ip[0], ip[1], ip[2], ip[3], port, drdp_port);
+    } else {
+        sprintf(text, "0x%x", (int)id);
+    }
+    return text;
+}
+
+#ifdef NONMATCHING
+// 35/43: the second address is written with two registers swapped.
+void drdp_route_override(drdp_t *drdp, unsigned long from, unsigned long to)
+{
+    drdp_addr_t source;
+    drdp_addr_t target;
+    unsigned short port;
+    drdp_endpoint_to_address(from, source.ip, &source.port, &port);
+    drdp_endpoint_to_address(to, target.ip, &target.port, &port);
+    route_cache_touch((route_cache_t *)drdp->routeCache, &source, &target, drdp->f1A8);
+}
+#endif
+
+void drdp_process_packet(drdp_t *drdp, const void *data, int size)
+{
+    buffer_t buffer;
+    unsigned short port;
+    if (!(drdp_is_valid(drdp)))
+        _uassert("drdp_is_valid( drdp )", "../drdp/drdp.cpp", 1497);
+    buffer_init_read(&buffer, data, size, 1);
+    buffer_skip(&buffer, 4);
+    buffer_read_uns16(&buffer, &port);
+    if (port == 0)
+        drdp_process_icmp(drdp, data, size);
+    else
+        drdp_process_udp(drdp, data, size);
+}
+
+#ifdef NONMATCHING
+// 39/41: two argument registers are set in the other order.
+// A new block of endpoint numbers: for now if there is none, for later otherwise.
+void drdp_handle_block_transfer(drdp_t *drdp, unsigned long first)
+{
+    if (!(drdp->endpoint_block[0].remaining == 0 || drdp->endpoint_block[1].remaining == 0))
+        _uassert("drdp->endpoint_block[0].remaining == 0 || drdp->endpoint_block[1].remaining == 0", "../drdp/drdp.cpp", 2354);
+    int block = drdp->endpoint_block[1].remaining < drdp->endpoint_block[0].remaining;
+    drdp->endpoint_block[block].next = first;
+    drdp->endpoint_block[block].remaining = 2048;
+    unsigned long self = endpoint_get_id(drdp->f1F0);
+    route_table_update_block((route_table_t *)drdp->routes, first, self);
+    connection_send_uns8_uns64(drdp->f204, 34, first);
+}
+#endif

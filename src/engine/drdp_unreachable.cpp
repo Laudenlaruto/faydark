@@ -56,6 +56,10 @@ void buffer_append_uns32(buffer_t *buffer, unsigned int value);
 void buffer_append_uns64(buffer_t *buffer, unsigned long value);
 void buffer_append_packed_uns32(buffer_t *buffer, unsigned int value);
 void buffer_append_packed_uns64(buffer_t *buffer, unsigned long value);
+void buffer_read_uns32(buffer_t *buffer, unsigned int *value);
+void buffer_read_uns64(buffer_t *buffer, unsigned long *value);
+void buffer_read_packed_uns32(buffer_t *buffer, unsigned int *value);
+void buffer_read_packed_uns64(buffer_t *buffer, unsigned long *value);
 void buffer_skip(buffer_t *buffer, int size);
 unsigned int drdp_crc_table_get(int version);
 unsigned int drdp_crc(unsigned int crc, const char *data, unsigned int size);
@@ -70,7 +74,8 @@ unsigned long drdp_get_route_endpoint(drdp_t *drdp, unsigned long id);
 int drdp_get_route(drdp_t *drdp, unsigned long id, route_t **route);
 void drdp_send_reset_endpoint(drdp_t *drdp, const segment_header_t *header);
 
-static void drdp_send_buffer(drdp_t *drdp, buffer_t *buffer, const drdp_addr_t *to)
+// Everything goes out through here, with a checksum behind it.
+void drdp_crc_send(drdp_t *drdp, const drdp_addr_t *to, buffer_t *buffer, int a, int b, int c)
 {
     unsigned int crc = drdp_crc_table_get(2);
     buffer_append_uns32(buffer, crc ^ drdp_crc(0, buffer->data, buffer->pos));
@@ -79,7 +84,7 @@ static void drdp_send_buffer(drdp_t *drdp, buffer_t *buffer, const drdp_addr_t *
     address.port = to->port;
     drdp->bytes_sent += buffer->pos;
     if (!drdp->simulated)
-        usocket_sendto_addr(drdp->sockets[0], &address, buffer->data, buffer->pos, 0, 0, 0);
+        usocket_sendto_addr(drdp->sockets[0], &address, buffer->data, buffer->pos, a, b, c);
     bandwidth_send((bandwidth_t *)drdp->bandwidth, drdp->now, buffer->pos + 28);
 }
 
@@ -91,7 +96,7 @@ void drdp_send_drdp_port_unreachable(drdp_t *drdp, const drdp_addr_t *address, u
     drdp_remap_address_to_route(drdp, address, &to);
     buffer_init(&buffer, data, sizeof(data), 1);
     buffer_append_uns16(&buffer, port);
-    drdp_send_buffer(drdp, &buffer, &to);
+    drdp_crc_send(drdp, &to, &buffer, 0, 0, 0);
 }
 
 void drdp_send_drdp_proto_unreachable(drdp_t *drdp, const drdp_addr_t *address)
@@ -102,7 +107,7 @@ void drdp_send_drdp_proto_unreachable(drdp_t *drdp, const drdp_addr_t *address)
     drdp_remap_address_to_route(drdp, address, &to);
     buffer_init(&buffer, data, sizeof(data), 1);
     buffer_append_uns16(&buffer, 0xFFFD);
-    drdp_send_buffer(drdp, &buffer, &to);
+    drdp_crc_send(drdp, &to, &buffer, 0, 0, 0);
 }
 
 // Only what the flags say is there.
@@ -123,4 +128,27 @@ void buffer_append_segment_header(buffer_t *buffer, segment_header_t *header)
         buffer_append_packed_uns64(buffer, header->src);
     if (header->flags & 0x800)
         buffer_append_packed_uns64(buffer, header->dst);
+}
+
+void buffer_read_segment_header(buffer_t *buffer, segment_header_t *header, unsigned long route, unsigned long dst)
+{
+    buffer_read_packed_uns32(buffer, &header->flags);
+    header->size = header->flags & 0x7FF;
+    header->flags &= ~0x7FF;
+    if (header->flags & 0x2000)
+        buffer_read_uns32(buffer, &header->dst_instance);
+    if (header->flags & 0x40000)
+        buffer_read_uns32(buffer, &header->src_instance);
+    if (header->flags & 0x8000)
+        buffer_read_uns64(buffer, &header->route);
+    else
+        header->route = route;
+    if (header->flags & 0x1000)
+        header->src = header->route;
+    else
+        buffer_read_packed_uns64(buffer, &header->src);
+    if (header->flags & 0x800)
+        buffer_read_packed_uns64(buffer, &header->dst);
+    else
+        header->dst = dst;
 }

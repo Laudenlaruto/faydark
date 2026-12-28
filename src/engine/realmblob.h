@@ -7,6 +7,7 @@ namespace RealmService {
 
 class Blob {
 public:
+    Blob() : data(0), size(0) {}
     Blob(const unsigned char* source, unsigned int length);
     Blob(const Blob& other);
     ~Blob();

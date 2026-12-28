@@ -4,6 +4,7 @@
 class VIMatrix44 {
 public:
     VIMatrix44(const VIMatrix44 &other);
+    ~VIMatrix44();
     float m[4][4];
 } __attribute__((aligned(16)));
 
@@ -21,3 +22,10 @@ template int VIMultiMap<float, VIEmitterEntry>::LeftRotate(int);
 template int VIMultiMap<float, VIEmitterEntry>::RightRotate(int);
 template int VIMultiMap<float, VIEmitterEntry>::Allocate();
 template int VIMultiMap<float, VIEmitterEntry>::LinkFreeChain(int);
+template int VIMultiMap<float, VIEmitterEntry>::FreeNode(int);
+#ifdef NONMATCHING
+// 92/100: retail copies the pool's address for the loops of the expanded Next().
+template int VIMultiMap<float, VIEmitterEntry>::Begin() const;
+template int VIMultiMap<float, VIEmitterEntry>::Next(int) const;
+template int VIMultiMap<float, VIEmitterEntry>::DestroyPool();
+#endif

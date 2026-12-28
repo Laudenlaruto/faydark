@@ -190,16 +190,6 @@ connection_t *endpoint_find_connection(endpoint_t *endpoint, unsigned long id)
     return connection;
 }
 
-int endpoint_is_in_sync_internal(endpoint_t *endpoint)
-{
-    for (connection_t *connection = (connection_t *)vtree_peek_first((vtree_t *)endpoint->connections); connection;
-         connection = (connection_t *)vtree_get_next((vtree_t *)endpoint->connections, connection)) {
-        if (!connection_is_in_sync(connection))
-            return 0;
-    }
-    return 1;
-}
-
 int drdp_has_endpoint(const drdp_t *drdp, const endpoint_t *endpoint)
 {
     unsigned long id = endpoint_get_id(endpoint);
