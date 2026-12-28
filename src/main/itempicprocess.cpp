@@ -1,0 +1,75 @@
+// item::picProcess (main/item), on its own.
+#include "gameobject.h"
+#include "creature.h"
+
+int cdIsBusy();
+
+// Goes on with the pictures that are read from the disc: puts the one that has come into free blocks of the buffer and asks for the next.
+void item::picProcess()
+{
+    if (!picsToLoad)
+        return;
+    int cur = picInProgress;
+    if (cur >= 0)
+        picList[cur].lastUsed = drawFrameNm;
+    if (picLoadFinished) {
+        picTexture *t = (picTexture *)picList[cur].texture;
+        *t = *(picTexture *)picLoadBuffer;
+        picList[cur].lastUsed = drawFrameNm;
+        int *link = 0;
+        int n = 0;
+        char *from = picLoadBuffer + t->dataOffset;
+        int left = t->qwc;
+        while (left) {
+            int part = left < 80 ? left : 79;
+            left -= part;
+            int i;
+            for (;;) {
+                for (i = 0; i < 256; i++) {
+                    if (!picBuffer[i][0])
+                        break;
+                }
+                if (i != 256)
+                    break;
+                if (!picKickOneOut()) {
+                    for (int k = 0; k < n; k++)
+                        picBuffer[picList[cur].blocks[k]][0] = 0;
+                    picList[cur].blocks[0] = -1;
+                    return;
+                }
+            }
+            picList[cur].blocks[n] = i;
+            n++;
+            int *block = (int *)picBuffer[i];
+            if (link)
+                *link = (int)block;
+            else
+                t->firstBlock = block;
+            block[0] = part | (left ? 0x20000000 : 0x60000000);
+            link = &block[1];
+            memcpy(&block[4], from, part * 16);
+            from += part * 16;
+        }
+        picList[cur].blocks[n] = -1;
+        t->flags = -0x5805;
+        t->dataOffset = 0;
+        picInProgress = -1000000;
+        picLoadFinished = 0;
+    }
+    if (cdIsBusy())
+        return;
+    picsToLoad = 0;
+    for (int i = 0; i < 64; i++) {
+        if (picList[i].name[0] && picList[i].blocks[0] == -1) {
+            pic *p = picFind(picList[i].name);
+            if (p) {
+                cdLoadAsync((char *)D_00454320, picLoadBuffer, &picLoadFinished, p->size << 11, p->offset << 11);
+                picsToLoad = 1;
+                picInProgress = i;
+                picList[i].lastUsed = drawFrameNm;
+                return;
+            }
+            picList[i].blocks[0] = -2;
+        }
+    }
+}

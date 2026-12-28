@@ -18,7 +18,7 @@ struct _texture;
 struct _drawRecord;
 struct Point2 {
     float x, y;
-#if defined(SUPERORC_RUN) || defined(VAMPIRELORD_RUN)
+#if defined(SUPERORC_RUN) || defined(VAMPIRELORD_RUN) || defined(POINT2_CTOR)
     Point2() {}
     Point2(float ax, float ay) { x = ax; y = ay; }
 #endif
@@ -132,7 +132,11 @@ public:
     virtual _modelHeader *getModel();                                   // 0x80
     // Retail's GameObject vtable ends here; Creature, Trigger and Projectile each start their own slots at 0x88.
 
+#ifdef GENERICMOVE_INT                   // genericmove.cpp: it returns what was met; as int it changes how item::makeRandomPotion compiles
+    int genericMove(Point3 delta, GameObject *other);
+#else
     void genericMove(Point3 delta, GameObject *other);
+#endif
     unsigned int eRand();
     char *findTagString(char *key, int index);
     int findTagInt(char *key, int def);

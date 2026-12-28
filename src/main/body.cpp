@@ -72,58 +72,31 @@ void quaternionToMatrix(float *m, Quat *q)
     m[12] = 0;
 }
 
-#ifdef NONMATCHING
-// 20/109 aligned. The quaternion-to-matrix part is quaternionToMatrixT inlined (same register numbering problem).
-// Retail also keeps &rot in s3 (one more callee-saved register), is 0x28 bytes shorter than ours, and reloads eight of
-// the nine orient entries from memory for the inertia products (only m[0] stays in a register).
-void bodyUpdateMatrix(_body *b)
+// Brings what follows from the turn and the angular momentum up to date: the matrices and the angular speed.
+static inline void updateMatrices(_body *b)
 {
-    Quat *q = &b->quat;
+    quatNormalize(&b->quat);
+    quaternionToMatrixT(&b->orient, &b->quat);
+    Matrix33 m, t;
+    m.m[0] = b->orient.m[0] * b->invInertia[0];
+    m.m[3] = b->orient.m[3] * b->invInertia[0];
+    m.m[6] = b->orient.m[6] * b->invInertia[0];
+    m.m[1] = b->orient.m[1] * b->invInertia[1];
+    m.m[4] = b->orient.m[4] * b->invInertia[1];
+    m.m[7] = b->orient.m[7] * b->invInertia[1];
+    m.m[2] = b->orient.m[2] * b->invInertia[2];
+    m.m[5] = b->orient.m[5] * b->invInertia[2];
+    m.m[8] = b->orient.m[8] * b->invInertia[2];
     Matrix33 *rot = &b->rot;
-    quatNormalize(q);
-    float x = q->x;
-    float y = q->y;
-    float z = q->z;
-    float w = q->w;
-    float s = 2.0f / (x * x + y * y + z * z + w * w);
-    float xs = x * s;
-    float ys = y * s;
-    float zs = z * s;
-    float wx = w * xs;
-    float wy = w * ys;
-    float wz = w * zs;
-    float xx = x * xs;
-    float xy = x * ys;
-    float xz = x * zs;
-    float yy = y * ys;
-    float yz = y * zs;
-    float zz = z * zs;
-    Matrix33 *o = &b->orient;
-    o->m[0] = 1.0f - (yy + zz);
-    o->m[3] = xy + wz;
-    o->m[6] = xz - wy;
-    o->m[1] = xy - wz;
-    o->m[4] = 1.0f - (xx + zz);
-    o->m[7] = yz + wx;
-    o->m[2] = xz + wy;
-    o->m[5] = yz - wx;
-    o->m[8] = 1.0f - (xx + yy);
-    Matrix33 wi;
-    Matrix33 ot;
-    wi.m[0] = o->m[0] * b->invInertia[0];
-    wi.m[3] = o->m[3] * b->invInertia[0];
-    wi.m[6] = o->m[6] * b->invInertia[0];
-    wi.m[1] = o->m[1] * b->invInertia[1];
-    wi.m[4] = o->m[4] * b->invInertia[1];
-    wi.m[7] = o->m[7] * b->invInertia[1];
-    wi.m[2] = o->m[2] * b->invInertia[2];
-    wi.m[5] = o->m[5] * b->invInertia[2];
-    wi.m[8] = o->m[8] * b->invInertia[2];
-    matTranspose(&ot, o);
-    matMul(rot, &wi, &ot);
+    matTranspose(&t, &b->orient);
+    matMul(rot, &m, &t);
     matUntransform(&b->angVel, rot, &b->angMom);
 }
-#endif
+
+void bodyUpdateMatrix(_body *b)
+{
+    updateMatrices(b);
+}
 
 static inline void cross(Point3 *dst, const Point3 &a, const Point3 &b)
 {
@@ -282,83 +255,27 @@ void bodyInit(_body *b, float mass, float k, float sx, float sy, float sz)
     matUntransform(&b->angVel, &b->rot, &b->angMom);
 }
 
-#ifdef NONMATCHING
-// 99/200 aligned, 0x304 vs 0x328 bytes: prologue, quatMul call and the angMom update match. Retail integrates
-// the quaternion with a different load/store schedule (vel pointer s0+0x2C kept in v0) and, as in bodyUpdateMatrix,
-// reloads eight of the nine orient entries from memory for the inertia products.
+// Lets a force and a torque work on the body for `dt`.
 void bodyApplyForce(_body *b, Point3 force, Point3 torque, float dt)
 {
     Quat spin;
-    Quat dq;
-    Quat *q = &b->quat;
-    Point3 *pang = &b->angMom;
-    Matrix33 *rot = &b->rot;
     spin.x = b->angVel.x;
     spin.y = b->angVel.y;
     spin.z = b->angVel.z;
     spin.w = 0.0f;
-    quatMul(&dq, &spin, &b->quat);
-    float h = dt * 0.5f;
-    b->quat.w += dq.w * h;
-    b->quat.x += dq.x * h;
-    b->quat.y += dq.y * h;
-    b->quat.z += dq.z * h;
-    force.x *= dt;
-    force.y *= dt;
-    force.z *= dt;
-    b->vel.x += force.x;
-    b->vel.y += force.y;
-    b->vel.z += force.z;
-    torque.x *= dt;
-    torque.y *= dt;
-    torque.z *= dt;
-    pang->x += torque.x;
-    pang->y += torque.y;
-    pang->z += torque.z;
-    quatNormalize(q);
-    float x = q->x;
-    float y = q->y;
-    float z = q->z;
-    float w = q->w;
-    float s = 2.0f / (x * x + y * y + z * z + w * w);
-    float xs = x * s;
-    float ys = y * s;
-    float zs = z * s;
-    float wx = w * xs;
-    float wy = w * ys;
-    float wz = w * zs;
-    float xx = x * xs;
-    float xy = x * ys;
-    float xz = x * zs;
-    float yy = y * ys;
-    float yz = y * zs;
-    float zz = z * zs;
-    Matrix33 *o = &b->orient;
-    o->m[0] = 1.0f - (yy + zz);
-    o->m[3] = xy + wz;
-    o->m[6] = xz - wy;
-    o->m[1] = xy - wz;
-    o->m[4] = 1.0f - (xx + zz);
-    o->m[7] = yz + wx;
-    o->m[2] = xz + wy;
-    o->m[5] = yz - wx;
-    o->m[8] = 1.0f - (xx + yy);
-    Matrix33 wi;
-    Matrix33 ot;
-    wi.m[0] = o->m[0] * b->invInertia[0];
-    wi.m[3] = o->m[3] * b->invInertia[0];
-    wi.m[6] = o->m[6] * b->invInertia[0];
-    wi.m[1] = o->m[1] * b->invInertia[1];
-    wi.m[4] = o->m[4] * b->invInertia[1];
-    wi.m[7] = o->m[7] * b->invInertia[1];
-    wi.m[2] = o->m[2] * b->invInertia[2];
-    wi.m[5] = o->m[5] * b->invInertia[2];
-    wi.m[8] = o->m[8] * b->invInertia[2];
-    matTranspose(&ot, o);
-    matMul(rot, &wi, &ot);
-    matUntransform(&b->angVel, rot, pang);
+    Quat turn;
+    quatMul(&turn, &spin, &b->quat);
+    float half = dt * 0.5f;
+    b->quat.w += turn.w * half;
+    b->quat.x += turn.x * half;
+    b->quat.y += turn.y * half;
+    b->quat.z += turn.z * half;
+    force *= dt;
+    b->vel += force;
+    torque *= dt;
+    b->angMom += torque;
+    updateMatrices(b);
 }
-#endif
 
 float computeDelAccel(_body *b, Point3 *p, Point3 n)
 {

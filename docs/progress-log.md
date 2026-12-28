@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): creatures' movement, items, matrices, objects
+- Matched (41): creatureAdvanceAnimation__8Creaturef, flee2__8CreatureP10GameObject, persue2__8CreatureP10GameObjectfff, updateEnemy__8Creature, move2__8CreatureG6Point3, turnToFace__8CreatureiG6Point3, alternateEnemyInZone__8Creatureffss, dropItem__4itemG6Point3Pc, createRandomCombineableItem__4itemPQ24item11descriptionsPc, getName__4itemPQ24item11descriptioni, createNamedRandom__4itemPQ24item11descriptioniii, getPicName__4itemPciPQ24item11description, getDamageRangeAll__4itemPQ24item11descriptionPiT2i, getAttributeName__4itemiPc, matRot__FP8Matrix33is, matRot__FP8Matrix34is, matRot__FP8Matrix44is, matPostRot__FP8Matrix33is, matPostRot__FP8Matrix34is, evalHermite3D__FfP6Point3N41, evalHermite3DDYDX__FfP6Point3N41, segmentLineHit__FP6Point3N50, getBoundingSphere__FP6Point3iT0Pf, matInvert__FP8Matrix44T0, bodyUpdateMatrix__FP5_body, bodyApplyForce__FP5_bodyG6Point3T1f, findContactForces__FiPfN21, objectMoveWithWorldCollision__FP6Point3G6Point3fiT0, objectFindEmptySpot__FG6Point3iiPc, dropGold__4itemG6Point3i, dropTreasure__4itemG6Point3iffffffPci, objectIterateGrid__FPFP10GameObject_v, objectIterateRunLists__FPFP10GameObject_v, objectClear__Fv, getDataForAllObjects__FPciPiiT2T2, objGet__FP10GameObjectPc, __8ItemPropG6Point3sPPc, __8ItemPropG6Point3PQ24item11descriptionP8Matrix34, __4GoldG6Point3PPc, msg_run__12ParticleProp, msg_draw__4Gold.
+- body.cpp and prop.cpp are compiled with -finline-functions.
+- Loops that do nothing or run once, as retail has them: findContactForces (two empty counting loops, 0x15b880 to 0x15b8e4), ParticleProp::msg_run (a loop over
+  one, with its counter in s5 and the branch back).
+
 ## 2026-12-28 (interactive): world map pieces, the k-d tree, the monsters' lists
 - Matched (15): addpmlist__FPc, addpmlistptrscap__Fv, specialparse__FPPciiG6Point3Pc, doEntityDispatch__FP8MTObjDefiP13delayedEntityPib, getClearradius__FPCc, __4LineG6Point3sPPc, rotate__FP13PolysetHeaderiii, kdtreeGo__FPsiG8mgkdbbox, megatileKDTreeGenerate__FP13PolysetHeaderiPsPiT2iP8mgkdbboxPc, checkKDTree__FPsP13PolysetHeaderG8mgkdbboxi, kdtreeLeaf__FPsi, mtcInitialize__Fv, megatileInit__FP12MegatileRootPv, mtcGetweight2__FifPCcT2, displaySolidity__C12MegatileInst.
 - kdtreeleaf.cpp and megatileinst.cpp are compiled with -finline-functions (config/cflags.txt).

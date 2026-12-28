@@ -1018,6 +1018,9 @@ public:
     void msg_draw();
     ItemProp(Point3, item::description *, int);
     ItemProp(Point3, item::description *, Matrix34 *);
+#ifdef ITEMPROP_CTOR                     // itempropctor.cpp
+    ItemProp(Point3, short, char **);
+#endif
 };
 
 class Torch : public GameObject {

@@ -1228,8 +1228,8 @@ Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawF
 {
     flags |= 0x1809;
     objectUpdateInGrid(this);
-    f140 = props | 1;
     radius = 4.0f;
+    f140 = props | 1;
     f110 = *mat;
     strcpy(f54, lump);
     strcpy(f64, modelName);
@@ -1878,15 +1878,10 @@ ItemProp::ItemProp(Point3 at, item::description *d, int props)
     matMakeTransYaw(&f110, pos, heading + 0x4000);
 }
 
-#ifdef NONMATCHING
-// Retail has the Prop(Point3, char *, ..., Matrix34 *) constructor inlined here (0x31c bytes against our 0x1b0 with the
-// call). Declaring that constructor `inline` gives the inlined body, 0x310 bytes, 88/194 aligned (retail keeps one
-// register fewer: -1 and the lump pointer are loaded late), but then GCC emits no out-of-line copy of it, which retail
-// has at 0x154490, so that cannot be used.
 // An item lying in the world with the given orientation: shown with the item's proxy mesh, in the run list when
 // bit 1 of the prop's flags says so.
 ItemProp::ItemProp(Point3 at, item::description *d, Matrix34 *mat)
-    : Prop(at, (char *)D_004623A0, item::globalItem[item::getProxyMeshId(d)].name0,
+    : Prop(at, "equipmnt.lmp", item::globalItem[item::getProxyMeshId(d)].name0,
            item::globalItem[item::getProxyMeshId(d)].name1, -1, 0, mat)
 {
     contents = *d;
@@ -1896,7 +1891,6 @@ ItemProp::ItemProp(Point3 at, item::description *d, Matrix34 *mat)
         flags &= ~0x3000;
     objectUpdateInGrid(this);
 }
-#endif
 
 #include "body.h"
 void matToQuaternion(Quat *q, Matrix34 *m);
