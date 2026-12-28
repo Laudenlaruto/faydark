@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): three functions with accepted exceptions
+- Matched (3): msg_draw__10HolyStrike, run__15SpellConeOfFireG6Point3s, routeMakeLattice__Fv. Evidence for each in tools/fakematch_exceptions.txt.
+
 ## 2026-12-28 (interactive): spells and the route lattice
 - Matched (7): msg_collision__10HolyStrikeP10GameObject, msg_run__10HolyStrike, msg_run__12ShockOfFrost, msg_run__13HammerOfWrath, routeAddNode__FG6Point3, routeDrawLattice__Fv, run__16SpellConeOfFrostG6Point3s.
 - route.h: `RouteWay` (node() and set()) for a node's neighbours; heapIndex, next and generation named. routeUnrollVnode is natural code now.

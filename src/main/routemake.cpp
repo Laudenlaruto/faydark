@@ -8,8 +8,7 @@ template <class T> void swap(T &a, T &b);
 int worldCanPass(_worldHeader *w, Point3 from, Point3 to, float radius, int mask);
 
 // Everything needed is here, but reading the cycle counter has no C++ form: retail has four `mfc0 v0, $9` whose results are not
-// used (the time of the three steps, probably for a message that was taken out). With this inline assembly the function matches.
-#ifdef NONMATCHING
+// used (the time of the three steps, probably for a message that was taken out). Accepted by the owner, 2026-12-28.
 inline int cycleCount()
 {
     int count;
@@ -94,4 +93,3 @@ void routeMakeLattice()
     for (int i = 0; i < 8; i++)
         route_dirs[i] = Point3(icos(i << 13), isin(i << 13), 0.0f);
 }
-#endif

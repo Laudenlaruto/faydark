@@ -7,6 +7,10 @@
 #include "list.h"
 #include "vec.h"
 
+void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0, unsigned char r1,
+            unsigned char g1, unsigned char b1, unsigned char a1, float w);
+static const int debugAreas = 0;
+
 float icos(int a);
 float isin(int a);
 void soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
@@ -60,7 +64,6 @@ inline void lightSetRadius(Light *l, float radius)
     l->worldDirZ = falloff;
 }
 
-#ifdef NONMATCHING
 // NONMATCHING: 796 of 807 instructions with register names and stack offsets ignored: this function has 16 bytes of outgoing
 // arguments, although no call in it passes any on the stack, and 32 unused bytes ahead of `found`. A switched-off P_Line of one
 // line (from p to 96 units along the heading) between the smoke and the burning gives exactly that, and then everything matches; that
@@ -97,6 +100,9 @@ void SpellConeOfFire::run(Point3 p, short heading)
         vel.y += isin(angleInCone(this, heading, degrees)) * 40.000332f;
         P_AddParticle(&coneoffireParticle3, &at, &vel, 0.0f);
     }
+    if (debugAreas) {
+        P_Line(p, p + Point3(icos(heading) * 96.0f, isin(heading) * 96.0f, 0.0f), 255, 0, 0, 128, 255, 0, 0, 128, 1.0f);
+    }
     if (frameNm % 15 == 0) {
         ListHead found;
         int burnt = 0;
@@ -117,4 +123,3 @@ void SpellConeOfFire::run(Point3 p, short heading)
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_004864A0, D_00479498), caster->pos, 1.0f);
     }
 }
-#endif

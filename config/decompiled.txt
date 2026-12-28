@@ -9580,3 +9580,6 @@ msg_collision__10HolyStrikeP10GameObject src/main/holystrikecollision.cpp
 msg_run__13HammerOfWrath src/main/hammerofwrathrun.cpp
 msg_run__12ShockOfFrost src/main/shockoffrostrun.cpp
 run__16SpellConeOfFrostG6Point3s src/main/spellconeoffrostrun.cpp
+msg_draw__10HolyStrike src/main/holystrikedraw.cpp
+run__15SpellConeOfFireG6Point3s src/main/spellconeoffirerun.cpp
+routeMakeLattice__Fv src/main/routemake.cpp
