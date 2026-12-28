@@ -1631,8 +1631,8 @@ void textureDrawBorder(int x, int y, int w, int h, int color, unsigned int flags
 void fontColor(unsigned int color, int a, int b);
 
 #ifdef NONMATCHING
-// Draft, 192/279 aligned, 0x460 vs 0x468: retail's frame is 0x90 (nine saved registers; the loop keeps three running offsets,
-// the label y, the label pointer and the action pointer) where ours is 0x80; `p` is spilled to the stack in both.
+// Draft, 264/279 identical and the same size: left are the registers of rcursor and the phase (swapped) and the order
+// of the address set-up of the last pad test.
 // The pop-up menu of the inventory screen (equipMenu's): the labels, one per line from y 0x14D, the one under the cursor
 // in the highlight colour (accept on it chooses: the screen's state becomes the label's action, 0 closing the menu), the two
 // cursors swinging around it, the frame, and the back button closing the menu.
@@ -1646,11 +1646,10 @@ void menuSwitch(char **labels, int *actions, int p, int who)
         count++;
     updateCursor(p, 0, count, 0, 0x1E, (screenStruct *)s, 1);
     for (int i = 0; i < count; i++) {
-        int y = 0x14D + i * 0x1E;
         if (s->f18 == i) {
             fontStart(defaultFont, 5, 0x80323C3C, -1);
             fontColor(0x8049616A, -1, 0);
-            fontPrintCentered(mid, y, labels[i], 10000);
+            fontPrintCentered(mid, 0x14D + i * 0x1E, labels[i], 10000);
             fontEnd();
             if ((netLocalPad[inventory[who].f34].pressed & padAcceptButton) && s->f3C == 0.0f) {
                 chosen = i;
@@ -1660,7 +1659,7 @@ void menuSwitch(char **labels, int *actions, int p, int who)
         } else {
             fontStart(defaultFont, 5, 0x80323C3C, -1);
             fontColor(0x80323C3C, -1, 0);
-            fontPrintCentered(mid, y, labels[i], 10000);
+            fontPrintCentered(mid, 0x14D + i * 0x1E, labels[i], 10000);
             fontEnd();
         }
     }
@@ -1678,13 +1677,13 @@ void menuSwitch(char **labels, int *actions, int p, int who)
         textureDrawColor(lc, mid + (int)(sin(phase + (double)((float)drawFrameNm * rate)) * 10.0) + 0x50, s->f24 + 0x150, 1,
                          0x80808080);
     }
-    textureDrawBorder(s->f00 + 0x14, s->f04 + 0x118, 0x118, 0xA0, 0, 0, 0, 0, 0);
+    textureDrawBorder(s->f00 + 0x14, s->f04 + 0x118, 0x118, 0xA0, 1, 0x80808080, 0, 0, 0);
     struct pad *pd = &netLocalPad[inventory[who].f34];
     if ((pd->pressed & padBackButton) && multiHelpMessageOn[p] == 0) {
         resetMenu((screenStruct *)s);
-        s->f4C = 0;
         s->f18 = s->f70;
         s->f24 = s->f70 * buySellVertSpacing;
+        s->f4C = 0;
     }
     displayAcceptBack();
 }
