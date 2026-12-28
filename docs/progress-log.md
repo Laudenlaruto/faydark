@@ -4,6 +4,7 @@ Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-28 (interactive): BSAFE, second round
 - Matched (29): AlgaChoiceChoose, RSAGetMaxOutputLen, RSAGetBlockLen, RSASetContextDestructor, _A_ConstructFieldName, _A_BSafeError, _A_DecodeElement, BERDecodeUTCTime, DEREncodeUTCTime, EncodeUTC, DecodeUTC, BERDecodeGeneralizedTime, DEREncodeGeneralizedTime, EncodeGeneralized, DecodeGeneralized, ToGreenwich, DecodeFraction, CMP_DivideTwoWordsByWord, CountMethods, T_free, T_strlen, T_strcpy, T_strcmp, StringCopy, StringLength, StringCompare, CheckSurrender, BeginConstructed, U_MemPoolAdoptObject.
+- `_A_EncodeElement` and `CMP_ConvertToMont` with the loop form, accepted by the owner. CMP_Add and CMP_UpdateCoefficients would match with it too, on weaker evidence: left as drafts.
 - Two files (bertime.c, asnelem.c) call the T_ functions without a prototype, as the registers around the calls show (T_FUNCTIONS_UNDECLARED).
 
 ## 2026-12-28 (interactive): SSLeay 0.9.1b, more of RSA's changes

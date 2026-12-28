@@ -10582,3 +10582,5 @@ StringCompare src/lib/bsafe/tfuncs.c
 CheckSurrender src/lib/bsafe/tfuncs.c
 BeginConstructed src/lib/bsafe/asnstat.c
 U_MemPoolAdoptObject src/lib/bsafe/umempool.c
+_A_EncodeElement src/lib/bsafe/asnstat.c
+CMP_ConvertToMont src/lib/bsafe/cmpconv.c

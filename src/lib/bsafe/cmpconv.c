@@ -105,28 +105,33 @@ int CMP_CMPIntToFixedLenOctetStr(CMPInt *number, unsigned int fixedLen, unsigned
 
 int CMP_ConvertToMont(CMPInt *number, CMPInt *modulus, CMPInt *result)
 {
-  int status, i, length;
+  int status, i, length, need;
   CMPInt shifted;
 
   length = modulus->length;
   if (length < number->length)
     return (264);
   if (length == number->length) {
-    i = length - 1;
-    while (i >= 0 && modulus->value[i] == number->value[i])
-      i--;
-    if (i < 0 || modulus->value[i] < number->value[i])
+    for (i = length - 1; i >= 0; i--) {
+      if (modulus->value[i] != number->value[i])
+        break;
+    }
+    if (i < 0)
+      return (264);
+    if (modulus->value[i] < number->value[i])
       return (264);
   }
+  need = 2 * length + 1;
   CMP_Constructor(&shifted);
-  if ((status = CMP_reallocNoCopy(2 * length + 1, &shifted)) != 0)
-    goto end;
-  if ((status = CMP_Move(number, &shifted)) != 0)
-    goto end;
-  if ((status = CMP_ShiftLeftByCMPWords(length, &shifted)) != 0)
-    goto end;
-  status = CMP_ModularReduce(&shifted, modulus, result);
-end:
+  do {
+    if ((status = CMP_reallocNoCopy(need, &shifted)) != 0)
+      break;
+    if ((status = CMP_Move(number, &shifted)) != 0)
+      break;
+    if ((status = CMP_ShiftLeftByCMPWords(length, &shifted)) != 0)
+      break;
+    status = CMP_ModularReduce(&shifted, modulus, result);
+  } while (0);
   CMP_Destructor(&shifted);
   return (status);
 }
