@@ -20,6 +20,9 @@ public:
     int msg_save(char *buf);
     int isEnemy(GameObject *other);
     void setState(int newState);
+#ifdef DEMON_RUN  // demonrun.cpp
+    void msg_run();
+#endif
 };
 
 #endif

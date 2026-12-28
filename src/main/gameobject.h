@@ -287,14 +287,26 @@ public:
 
 class WebTrap : public GameObject {
 public:
+#if defined(WEBTRAP_RUN) || defined(WEBTRAP_CTOR)
+    int f4C;                    // it has caught someone
+#else
     GameObject *f4C;
+#endif
     int f50;
     Point3 f54;
     Point3 f60;
     Point3 f6C;
     Point3 f78;
+#ifdef WEBTRAP_RUN
+    signed char f84;            // counts down when it is over
+#else
     unsigned char f84;
+#endif
+#ifdef WEBTRAP_CTOR
+    ListNode *f88;              // whom it holds (its two constructors clear it themselves)
+#else
     ListHead f88;
+#endif
     GameObject *f8C;
     int f90;
     int f94;
@@ -304,8 +316,15 @@ public:
     WebTrap(Point3 a, Point3 b);
     void msg_run();
 #endif
+#ifdef WEBTRAP_CTOR             // webtrapctor.cpp
+    WebTrap(Point3 a, Point3 b);
+    WebTrap(Point3 at, short h, char **tags);
+#endif
     void msg_draw();
     GameObject *clone();
+#ifdef WEBTRAP_RUN  // webtraprun.cpp
+    void msg_run();
+#endif
 };
 
 class AnimatedMissile : public Projectile {
@@ -517,10 +536,13 @@ public:
     Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int a, int b, int c, int d);
     GameObject *clone();
     void msg_draw();
-#ifdef NONMATCHING
+    void msg_collision(GameObject *other);
+#if defined(NONMATCHING) && !defined(SPARKS_RUN)     // the old draft
     void msg_run();
 #endif
-    void msg_collision(GameObject *other);
+#ifdef SPARKS_RUN  // sparksrun.cpp
+    void msg_run();
+#endif
 };
 
 class OniBall : public Projectile {
@@ -548,6 +570,10 @@ public:
     int fA4;
     int fA8;
     int fAC;
+#ifdef LOSTSOUL_RUN  // lostsoulrun.cpp
+    ~LostSoul();                // keeps the destructor and the type_info in their own files
+    void msg_run();
+#endif
     LostSoul(Point3 pos, Point3 dir, int h, _vagHeader *v, int a, int b);
     GameObject *clone();
 #ifdef NONMATCHING
@@ -566,7 +592,10 @@ public:
     int f9C;
     UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader *sound);
     GameObject *clone();
-#ifdef NONMATCHING
+#if defined(NONMATCHING) && !defined(UNHOLYAURA_RUN)     // the old draft
+    void msg_run();
+#endif
+#ifdef UNHOLYAURA_RUN  // unholyaurarun.cpp
     void msg_run();
 #endif
 };
@@ -866,8 +895,13 @@ public:
     void setState(int s);
     void msg_trigger(int id);
     NPC(Point3 pos, short heading, char **tags);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) && !defined(NPC_RUN)
     void msg_run();
+#endif
+#ifdef NPC_RUN                  // npcrun.cpp
+    void msg_run();
+#endif
+#if defined(NONMATCHING) || defined(NPC_DRAW)  // npcdraw.cpp
     void msg_draw();
 #endif
 };
@@ -922,6 +956,9 @@ public:
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);
     void msg_draw();
+#ifdef CATAPULT_CPP              // catapult.cpp
+    void setOnFire(int on);
+#endif
     void initStuff(int c);
     PhProp();               // not defined; the subclasses' implicit constructors need one
     PhProp(Point3 at, Matrix34 *mat, char *lump, char *model, char *texture, long drawFlags, int c, item::description *d,
@@ -1035,7 +1072,7 @@ public:
     void msg_run();
 #endif
     void setHold(int v);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(CATAPULT_CPP)      // catapult.cpp
     void detach();
 #endif
     ~FireBomblet();
@@ -1072,7 +1109,7 @@ public:
     void newWind(int angle);
     void addSmokelet();
     StaticFire(Point3 at, short h, char **tags);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(STATICFIRE_DRAW)  // staticfiredraw.cpp
     void msg_draw();
 #endif
     GameObject *clone();
@@ -1295,7 +1332,7 @@ public:
     struct HitSet {
         Hit hits[5];
     } hitSet;                   // 0x54
-#if defined(PLAYERPROJECTILE_RUN) || defined(MISSILEWEAPON_RUN)  // read with a sign there
+#if defined(PLAYERPROJECTILE_RUN) || defined(MISSILEWEAPON_RUN) || defined(LAVABOMB_RUN)  // read with a sign there
     signed char fCC;
     signed char fCD;
 #else

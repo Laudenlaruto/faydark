@@ -1,4 +1,5 @@
 // Catapult (main/Catapult).
+#define CATAPULT_CPP            // FireBomblet::detach in gameobject.h
 #include "creature.h"
 
 extern char D_00477798[];       // "catapult.lmp"
@@ -26,10 +27,8 @@ public:
     AnimationState *animState() { return &anim; }
     Catapult(Point3 pos, short heading, char **tags);
     void msg_run();
-#ifdef NONMATCHING
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_draw();
-#endif
     int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_trigger(int id);
@@ -79,49 +78,34 @@ void Catapult::msg_trigger(int id)
     animAdd(animState(), (AnimationHeader *)lumpFindResource(D_00477798, D_004777D8), 1);
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 57/148 aligned, size 0x21c vs 0x258: retail goes through memory for the view axis and the camera offset
-// (store, reload, normalise in place, dot product read back) and spills one more value around the shadow draw; the
-// order and scheduling of those loads and stores does not follow from the source shape tried here.
-#include "prop.h"
 #include "world.h"
-float sqrtf(float x);
-void modelResetOptionalParams(void);
-void modelSetShadowScale(float f);
+#include "vec.h"
+void modelResetOptionalParams();
+void modelSetShadowScale(float scale);
 void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
 
-// Draws the catapult, with a shadow when the camera is looking along it (skipped when its top half-word is set).
+inline void normalize(Point3 &v) { v *= 1.0f / sqrtf(dot(v, v)); }
+
+// Draws the catapult, with its shadow while it is well in front of the camera.
 void Catapult::msg_draw()
 {
-    if (*(int *)((char *)this + 0x54) & 0xFFFF0000)
+    if (hidden || disabled)
         return;
-    Point3 *p = &pos;
-    Point3 d;
-    d.x = p->x - worldCameraPos.x;
-    d.y = p->y - worldCameraPos.y;
-    d.z = p->z - worldCameraPos.z;
-    Point3 f;
-    f.x = worldViewMatrix.m[2];
-    f.y = worldViewMatrix.m[6];
-    f.z = worldViewMatrix.m[10];
-    float inv = 1.0f / sqrtf(f.x * f.x + f.y * f.y + f.z * f.z);
-    f.x *= inv;
-    f.y *= inv;
-    f.z *= inv;
-    modelSetShadowScale(2.917963982f);
+    _drawRecord *record = 0;
     Matrix34 mat;
+    Point3 front(worldViewMatrix.m[2], worldViewMatrix.m[6], worldViewMatrix.m[10]);
+    Point3 way = pos - worldCameraPos;
+    normalize(front);
+    modelSetShadowScale(2.917964f);
     matMakeTransYaw(&mat, pos, heading + 0x4000);
-    _drawRecord *rec = 0;
-    if (d.x * f.x + d.y * f.y + d.z * f.z < -244.0f)
-        rec = modelDrawShadow((_modelHeader *)resources[1].anim, 1, &mat, animState(), 0);
-    if (*((char *)this + 0x55))
-        modelDraw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0, pos, &mat, animState(), -1, rec, 0);
+    if (dot(way, front) < -244.0f)
+        record = modelDrawShadow((_modelHeader *)resources[1].anim, 1, &mat, animState(), 0);
+    if (animating)
+        modelDraw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0, pos, &mat, animState(), -1, record, 0);
     else
-        modelDraw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0, pos, &mat, 0, -1, rec, 0);
+        modelDraw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0, pos, &mat, 0, -1, record, 0);
     modelResetOptionalParams();
 }
-
-#endif
 
 #include "gameobject.h"
 #include "vec.h"
@@ -179,20 +163,25 @@ void Catapult::msg_run()
                                   &attach, 1.0f);
 }
 
-#ifdef NONMATCHING
 extern char D_004777E8[];       // "reduceCarnage"
 extern char D_004777F8[];       // "catapult_broken.vif"
 extern char D_00477810[];       // "catapult_broken.tex"
 extern char D_00477828[];       // "deathScript"
 void objectAddToRunList(GameObject *o);
 
+// The way from `a` to `b`.
+inline void between(Point3 *way, const Point3 &a, const Point3 &b)
+{
+    way->x = b.x - a.x;
+    way->y = b.y - a.y;
+    way->z = b.z - a.z;
+}
+
 struct CatapultBroken {
     char pad00[0x12];
     signed char pieces;         // 0x12
 };
 
-// NONMATCHING: 108/162 aligned, size 0x280 vs 0x290: retail keeps the high half of the tex string address in a saved
-// register across the piece loop (and spills `from`), mine reloads it inside the loop.
 // Destroyed: scatters its pieces as props (some burning), lets the held bomblet fly at the attacker, runs its death script.
 void Catapult::msg_hurt(float damage, GameObject *from, int kind)
 {
@@ -214,21 +203,13 @@ void Catapult::msg_hurt(float damage, GameObject *from, int kind)
         }
     }
     if (loaded && shot && !cutMode) {
-        FireBomblet *b = (FireBomblet *)shot;
-        b->setHold(0);
-        b->detach();
-        Point3 *v = &((FireBomblet *)shot)->f4C;
+        ((FireBomblet *)shot)->setHold(0);
+        ((FireBomblet *)shot)->detach();
+        Point3 &way = ((FireBomblet *)shot)->f4C;
         shot = 0;
-        v->x = pos.x - from->pos.x;
-        v->y = pos.y - from->pos.y;
-        v->z = pos.z - from->pos.z;
-        float r = 1.0f / sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
-        v->x *= r;
-        v->y *= r;
-        v->z *= r;
-        v->x *= 4.0f;
-        v->y *= 4.0f;
-        v->z *= 4.0f;
+        between(&way, from->pos, pos);
+        normalize(way);
+        way *= 4.0f;
         loaded = 0;
     }
     char *death = findTagString(D_00477828, 0);
@@ -236,7 +217,6 @@ void Catapult::msg_hurt(float damage, GameObject *from, int kind)
         scriptStart(death);
     objectAddToDeleteList(this);
 }
-#endif
 
 
 #include "gameobject.h"

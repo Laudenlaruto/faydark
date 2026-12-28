@@ -13,11 +13,18 @@ public:
     short nmBolts;              // 0x4C
     char pad4E[2];
     int endFrame;               // 0x50
+#ifdef BOLTGOROUND_RUN          // boltgoroundrun.cpp, boltgoroundctor.cpp
+    float f54;                  // 0x54: how far the bolts reach
+#else
     int f54;
+#endif
     int bolts[4];               // 0x58: the lightning handles
     Point3 targets[4];          // 0x68
     int sound;                  // 0x98: the sequence the thunder plays (-1 when it has none)
     BoltGoRound(Point3 at, short heading, int delay, AnimationHeader *thunder);
+#ifdef BOLTGOROUND_RUN
+    ~BoltGoRound();             // keeps the destructor and the type_info in their own files
+#endif
     void msg_run();
 };
 

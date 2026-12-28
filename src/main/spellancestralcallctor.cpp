@@ -38,6 +38,11 @@ public:
                 float j, float k, float l, GameObject *owner = 0, int flag = 0);
 };
 
+enum PlayerState {              // player.h has them all
+    PLAYER_IDLE = 2,
+    PLAYER_CASTING = 6
+};
+
 class Creature {
 public:
     char pad00[0xC];
@@ -50,7 +55,7 @@ public:
     char pad148[0x3C0 - 0x148];
     int slot;                   // 0x3C0
     char pad3C4[0x578 - 0x3C4];
-    int state;                  // 0x578
+    PlayerState state;          // 0x578 (an enum, as in player.h: retail does not order it with the ints)
     void *operator new(unsigned int size) { return blockAlloc(size); }
 };
 
@@ -107,9 +112,6 @@ public:
     virtual void run(Point3 p, short heading);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 201 of 208 instructions, same size: where the state, the flag and the start frame are stored, retail loads target before
-// frameNm (into v1 and v0), ours the other way round (v0 and a0); the order of the statements does not matter.
 // Plays the call's sound and animation on the caster, lights the caster and starts the aura's particles.
 SpellAncestralCall::SpellAncestralCall(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
@@ -135,9 +137,9 @@ SpellAncestralCall::SpellAncestralCall(int r, Creature *c, Skill *s) : Spell(r, 
     if (!(caster->flags & 0x20000)) {
         new (blockAlloc(0xBC)) LightEffect(target->pos + Point3(0.0f, 0.0f, 36.0f), 0.0f, 155.0f, 255.0f, -96.0f, 0.0f, 0.0f, 0.0f, 0.0f, 180.0f, 144.0f, 0.0f, 5.0f,
                         (GameObject *)target, 0);
-        target->state = 6;
-        called = 0;
+        target->state = PLAYER_CASTING;
         startFrame = frameNm;
+        called = 0;
         for (int i = 0; i < 3; i++)
             lightning[i] = 0;
         duration = skill->getRankValue(2, rank);
@@ -145,4 +147,3 @@ SpellAncestralCall::SpellAncestralCall(int r, Creature *c, Skill *s) : Spell(r, 
         particles = P_CreateParticleSystem();
     }
 }
-#endif

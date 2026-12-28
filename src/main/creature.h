@@ -18,6 +18,10 @@ struct _texture;
 struct _drawRecord;
 struct Point2 {
     float x, y;
+#if defined(SUPERORC_RUN) || defined(VAMPIRELORD_RUN)
+    Point2() {}
+    Point2(float ax, float ay) { x = ax; y = ay; }
+#endif
 };
 class GameObject;
 void blockFree(void *p);
@@ -188,7 +192,11 @@ public:
     short statA;                // 0xC8: set by setParameters
     short statB;                // 0xCA: at least statA + 1
     short statC;                // 0xCC
+#if defined(DEMON_RUN) || defined(SKELETON_CTOR)    // demonrun.cpp, skeletonctor.cpp
+    int fD0;                    // 0xD0: what comes with its blows (the monsters keep a number here)
+#else
     GameObject *fD0;            // 0xD0
+#endif
     int fD4;                    // 0xD4
     int fD8;                    // 0xD8
 
@@ -368,12 +376,19 @@ public:
     void loseBodyPart(int part);
     Point3 findEvadeDestination();
     void setState(int newState);
+#ifdef ANTQUEEN_RUN  // antqueenrun.cpp
+    void msg_run();
+#endif
 };
 class Arenabeast : public Creature {
 public:
     int f3C0;                   // 0x3C0: the state it was last asked to go to
     int f3C4;                   // 0x3C4
+#ifdef ARENABEAST_RUN
+    int f3C8;                   // 0x3C8
+#else
     ListHead *f3C8;             // 0x3C8
+#endif
     int f3CC;                   // 0x3CC
     Arenabeast(Point3 pos, short h, char **tags);
     void msg_draw();
@@ -381,9 +396,31 @@ public:
     void msg_trigger(int id);
     void setState(int newState);
     void msg_moveCollision(GameObject **others);
+#ifdef ARENABEAST_RUN  // arenabeastrun.cpp
+    void msg_run();
+#endif
 };
 class CloudGiant : public Creature {
 public:
+#ifdef CLOUDGIANT_RUN            // cloudgiantrun.cpp
+    int f3C0;                   // 0x3C0: when it may cast again
+    char f3C4;                  // 0x3C4: it breathes
+    int f3C8;                   // 0x3C8: until when
+    int f3CC;
+    int phase;                  // 0x3D0
+    int angry;                  // 0x3D4: picks the other set of animations in some states
+    int showCloud;              // 0x3D8: drawn with its second model (the cloud under it) while set
+    fxWeaponState cloudState;   // 0x3DC
+    item::description d420;     // 0x420
+    fxWeaponState swordState;   // 0x468
+    item::description attack;   // 0x4A8: the effects of its attacks
+    int f4F0;                   // 0x4F0: its lightning flies
+    Point3 f4F4;                // 0x4F4: from here
+    Point3 f500;                // 0x500: to here
+    Point3 f50C;                // 0x50C: its way in a frame
+    int f518;                   // 0x518: the lightning
+    int sound;                  // 0x51C: the sequence playing (-1 when none)
+#else
     char pad3C0[0x3C4 - 0x3C0];
     char f3C4;                  // 0x3C4
     char pad3C5[3];
@@ -399,6 +436,7 @@ public:
     char pad4F0[0x518 - 0x4F0];
     int f518;                   // 0x518
     int sound;                  // 0x51C: the sequence playing (-1 when none)
+#endif
     CloudGiant(Point3 pos, short h, char **tags, char *name);
     void setState(int toState);
     void msg_draw();
@@ -406,6 +444,9 @@ public:
     void msg_hurt(float damage, GameObject *from, int kind);
     int msg_load(char *buf);
     int msg_save(char *buf);
+#ifdef CLOUDGIANT_RUN
+    void msg_run();
+#endif
 };
 class Innoruuk : public Creature {
 public:
@@ -422,10 +463,20 @@ public:
     int f3E4;                   // 0x3E4: until this frame
     int f3E8;                   // 0x3E8: the frame it died in
     int f3EC;                   // 0x3EC
+#ifdef INNORUUK_RUN
+    int trail;                  // 0x3F0
+    int f3F4;
+#else
     char pad3F0[0x3F8 - 0x3F0];
+#endif
     Light light;                // 0x3F8
+#ifdef INNORUUK_RUN
+    float f434;                 // 0x434: how far the light of his hammer reaches
+    fxWeaponState hammer;       // 0x438
+#else
     int f434;                   // 0x434
     char pad438[0x478 - 0x438];
+#endif
     item::description attack;   // 0x478: its pad18 is the ambient light offset of the second model
     int f4C0;                   // 0x4C0: the sound it plays
     void msg_draw();
@@ -435,6 +486,9 @@ public:
                      float push);
     Innoruuk(Point3 pos, short h, char **tags);
     void setState(int newState);
+#ifdef INNORUUK_RUN  // innoruukrun.cpp
+    void msg_run();
+#endif
 };
 struct Matrix34;
 class Minion : public Creature {
@@ -445,13 +499,20 @@ public:
     int f3CC;                   // 0x3CC: the state of the last one-shot
     int f3D0;                   // 0x3D0
     int f3D4;                   // 0x3D4
+#ifdef MINION_RUN
+    int f3D8;                   // 0x3D8: a frame
+#else
     float f3D8;                 // 0x3D8
+#endif
     Minion(Point3 pos, short heading, char **tags);
     void setState(int s);
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
     void getSoulAttachMatrix(Matrix34 *out);    // the matrix of the attachment point that carries its soul
+#ifdef MINION_RUN  // minionrun.cpp
+    void msg_run();
+#endif
 };
 class SuperOrc : public Creature {
 public:
@@ -461,15 +522,15 @@ public:
     fxWeaponState fxState;      // 0x3CC: the weapon effect
     item::description attack;   // 0x410
     SuperOrc(Point3 pos, short h, char **tags);
-#ifdef NONMATCHING
-    void msg_run();
-#endif
     GameObject *clone();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
     void msg_draw();
     void setState(int newState);
     void superorcSlamEffect(Creature *other, int anim);
+#ifdef SUPERORC_RUN  // superorcrun.cpp
+    void msg_run();
+#endif
 };
 class MummyKing : public Creature {
 public:
@@ -489,6 +550,12 @@ public:
     int f468;                   // 0x468
     int f46C;                   // 0x46C
     ListHead f470[4];           // 0x470
+#ifdef MUMMYKING_RUN             // mummykingrun.cpp
+    int f480;                   // 0x480: the frame from when it may vanish again
+    int f484;                   // 0x484: it has vanished (state 17)
+    char f488;                  // 0x488: its next blow is cold, else fire
+    void msg_run();
+#endif
 };
 class SpiderQueen : public Creature {
 public:
@@ -497,7 +564,7 @@ public:
     Web web;                    // 0x3C8
     int f404[8];
     SpiderQueen(Point3 pos, short h, char **tags);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) && !defined(SPIDERQUEEN_STATE)
     void setState(int newState);
 #endif
     GameObject *clone();
@@ -505,6 +572,12 @@ public:
     void msg_trigger(int id);
     int canGrab();
     void msg_hurt(float damage, GameObject *from, int kind);
+#ifdef SPIDERQUEEN_RUN  // spiderqueenrun.cpp
+    void msg_run();
+#endif
+#ifdef SPIDERQUEEN_STATE         // spiderqueenstate.cpp
+    void setState(int newState);
+#endif
 };
 class Nightmare;
 class UndeadKnight : public Creature {
@@ -557,6 +630,9 @@ public:
     void convertToBat();
     void convertToLord();
     GameObject *clone();
+#ifdef VAMPIRELORD_RUN  // vampirelordrun.cpp
+    void msg_run();
+#endif
 };
 
 int isBoss(GameObject *o);

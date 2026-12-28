@@ -10,7 +10,10 @@ public:
              int a, int b, int c, int d, int e);
     void msg_draw();
     void msg_collision(GameObject *other);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) && !defined(LAVABOMB_RUN)     // the old draft
+    void msg_run();
+#endif
+#ifdef LAVABOMB_RUN  // lavabombrun.cpp
     void msg_run();
 #endif
 };

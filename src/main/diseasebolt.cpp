@@ -59,7 +59,7 @@ public:
     Point3 f64;                 // its velocity
     int f70;                    // expiry frame
     int f74;
-    int f78;                    // set once it has hit something
+    bool f78;                   // set once it has hit something
     DiseaseBolt(short heading, int rank, Point3 at, GameObject *owner, Skill *skill);
     void msg_draw();
     void msg_collision(GameObject *other);
@@ -114,28 +114,22 @@ DiseaseBolt::DiseaseBolt(short h, int rank, Point3 at, GameObject *owner, Skill 
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
-#ifdef NONMATCHING
-// NONMATCHING: 131 of 134 instructions, same size: after isEnemy retail branches over a `b` to the end, ours branches to the end itself.
 // The bolt hits anything its caster is an enemy of (or anything, without a caster) once; it poisons with disease
 // (status 0x26) for the skill's damage and hurts for up to 20% more.
 void DiseaseBolt::msg_collision(GameObject *other)
 {
     if (f78)
         return;
-    int flags;
     if (f54.first) {
         if (!((Creature *)f54.first->object)->isEnemy(other))
             return;
-        flags = other->flags;
-    } else {
-        flags = other->flags;
-        if (!(flags & 0x20))
-            f78 = 1;
+    } else if (!(other->flags & 0x20)) {
+        f78 = 1;
     }
-    if (flags & 0x40) {
+    if (other->flags & 0x40) {
         if ((int)eRand() < 0)
             return;
-    } else if ((flags & 0x20) && (((Creature *)other)->flags64 & 0x200)) {
+    } else if ((other->flags & 0x20) && (((Creature *)other)->flags64 & 0x200)) {
         return;
     }
     short damage = f5C->getDamage(0, f60, &f4C);
@@ -146,7 +140,6 @@ void DiseaseBolt::msg_collision(GameObject *other)
                        &d, false);
     f78 = 1;
 }
-#endif
 
 extern char D_00477AD8[];       // the burst sound's name
 extern ParticleDef diseaseParticle1, diseaseParticle2, diseaseParticle3;

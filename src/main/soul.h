@@ -12,7 +12,11 @@ struct SoulOwner {
 class Soul : public Creature {
 public:
     SoulOwner *owner;           // 0x3C0: set while it is carried by a minion
+#ifdef SOUL_RUN
+    ListHead prey;              // 0x3C4: whom it is thrown at
+#else
     int f3C4;                   // 0x3C4
+#endif
     Soul(Point3 pos, short h, char **tags, Minion *minion);
     void setState(int newState);
     void msg_draw();
@@ -21,6 +25,9 @@ public:
     int msg_save(char *buf);
     int msg_load(char *buf);
     int demonNear();
+#ifdef SOUL_RUN  // soulrun.cpp
+    void msg_run();
+#endif
 };
 
 #endif

@@ -19,7 +19,11 @@ public:
     int fA4;                    // 0xA4
     int fA8;                    // 0xA8: its trail
     HateSoul(Point3 pos, Point3 dir, int h, int unused, int a);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) && !defined(HATESOUL_RUN)     // the old draft
+    void msg_run();
+#endif
+#ifdef HATESOUL_RUN  // hatesoulrun.cpp
+    ~HateSoul();                // keeps the destructor and the type_info in their own files
     void msg_run();
 #endif
 };
@@ -27,7 +31,12 @@ public:
 class HateBeam : public GameObject {
 public:
     ListHead segments;          // 0x4C
+#ifdef HATEBEAM_RUN             // hatebeamrun.cpp
+    int beams[3];               // 0x50: the lightning of the left hand
+    int beams2[3];              // 0x5C: of the right hand
+#else
     char pad50[0x68 - 0x50];
+#endif
     Light light;                // 0x68
     Skill *skill;               // 0xA4
     int f_A8;                   // 0xA8

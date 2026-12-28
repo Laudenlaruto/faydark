@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): the creatures' large functions
+- Matched (47): __10FireBeetleG6Point3sPPci, __10MummySnakeG6Point3sP10GameObjectT3P15AnimationHeader, __11BoltGoRoundG6Point3siP15AnimationHeader, __18SpellAncestralCalliP8CreatureP5Skill, __3AntG6Point3sPPcPcc, __7WebTrapG6Point3T1, __7WebTrapG6Point3sPPc, __8SkeletonG6Point3sPPcPci, creatureSlamEffect__8CreatureP8Creaturei, draw__3WebG6Point3, msg_collision__11DiseaseBoltP10GameObject, msg_draw__17UndeadKnightClone, msg_draw__3NPC, msg_draw__8Catapult, msg_hurt__8CatapultfP10GameObjecti, msg_run__10Arenabeast, msg_run__10BlackWidow, msg_run__10CloudGiant, msg_run__10MummySnake, msg_run__10UnholyAura, msg_run__11BoltGoRound, msg_run__11LavaMonster, msg_run__11SpiderQueen, msg_run__17UndeadKnightClone, msg_run__3Orc, msg_run__4Soul, msg_run__5Demon, msg_run__5Mummy, msg_run__6Goblin, msg_run__6Minion, msg_run__6Sparks, msg_run__7AntTrap, msg_run__7FireFly, msg_run__7WebTrap, msg_run__8AntQueen, msg_run__8Froglock, msg_run__8HateSoul, msg_run__8Innoruuk, msg_run__8LavaBomb, msg_run__8LostSoul, msg_run__8SuperOrc, msg_run__9Generator, msg_run__9MummyKing, setState__10BlackWidowi, setState__11SpiderQueeni, start__3WebG6Point3P8Creaturefi, superorcSlamEffect__8SuperOrcP8Creaturei.
+- Byte-identical, waiting for the owner: VampireLord::msg_run (an inline that only passes a call on), HateBeam::msg_run (a break that is never taken),
+  the constructors of BlackWidow and SmallSpider (a radius set twice), NPC::msg_run (a multiplication by 1.0f).
+- Close: Orc's constructor (643 of 644), Spider's (six register names), Web::run, FrostStormSpell's constructor, StaticFire::msg_draw.
+
 ## 2026-12-28 (interactive): the engine's own flags, and 460 more functions
 - config/cflags.txt: src/engine is compiled with -finline-functions and assembled with the 2.9 ee-as and -mips4 (evidence in the file).
   tools/eecc.py and tools/permute.py pass `-Wa,<option>` to the assembler.

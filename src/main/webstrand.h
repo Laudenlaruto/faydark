@@ -24,7 +24,8 @@ public:
     void start(Point3 from, Point3 to, int delay);
     void breakWeb();
     Web(int count, int speed);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(WEB_USER)      // blackwidowrun.cpp, spiderqueenrun.cpp
+    int bActive();
     void start(Point3 from, Creature *at, float speed, int delay);
     void draw(Point3 p);
     void run(Point3 p, int now);

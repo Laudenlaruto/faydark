@@ -1091,3 +1091,7 @@ inline of its own (`area(r)`).
 - Engine (-finline-functions): callers stand above the small functions they call; a call that retail expands needs its callee above it.
 - `int` instead of `void` as a callee's result moves a value from v0 to v1.
 - Copies by single words: the class has a copy constructor written out. A vector passed at offsets 0/4/8 from a kept pointer: a member function.
+- A 4-byte flag typed `bool` or `enum` instead of `int` changes which loads retail keeps across a store.
+- A search loop with its test in the body (`for (;; i++) { if (!x[i]) break; ... }`) is not turned into a pointer loop.
+- An inline function that writes through a pointer (`add(&at, a, b)`) keeps retail's store and reload.
+- Locals of basic types in separate scopes share a stack slot; Point3 locals do not.

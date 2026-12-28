@@ -50,13 +50,21 @@ public:
     int f3C8;
     float f3CC;                 // 0x3CC
     Web web;                    // 0x3D0
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(BLACKWIDOW_CTOR)  // blackwidowctor.cpp
     BlackWidow(Point3 pos, short h, char **tags, char *name);
+#endif
+#if defined(NONMATCHING) && !defined(BLACKWIDOW_STATE)
     void setState(int newState);
 #endif
     void msg_draw();
     GameObject *clone();
     void loseBodyPart(int part);
+#ifdef BLACKWIDOW_RUN  // blackwidowrun.cpp
+    void msg_run();
+#endif
+#ifdef BLACKWIDOW_STATE          // blackwidowstate.cpp
+    void setState(int newState);
+#endif
 };
 
 class Vampire : public Creature {
@@ -204,6 +212,9 @@ public:
     void initAttackVariant();
     int bCrossingWater();
     Froglock(Point3 pos, short heading, char **tags, char *name);
+#ifdef FROGLOCK_RUN  // froglockrun.cpp
+    void msg_run();
+#endif
 };
 
 class Gnome : public Creature {
@@ -246,6 +257,9 @@ public:
     void setState(int newState);
     LavaMonster(Point3 pos, short heading, char **tags, char *name);
     _modelHeader *getModel();
+#ifdef LAVAMONSTER_RUN  // lavamonsterrun.cpp
+    void msg_run();
+#endif
 };
 
 class Skeleton : public Creature {
@@ -270,7 +284,7 @@ public:
 #ifdef SKELETON_RUN              // skeletonrun.cpp
     void msg_run();
 #endif
-#ifdef WRAITH_RUN
+#if defined(WRAITH_RUN) || defined(SKELETON_CTOR)  // skeletonctor.cpp
     Skeleton(Point3 at, short h, char **tags, char *name, int kind);
 #endif
 #ifdef NONMATCHING
@@ -303,7 +317,7 @@ public:
 class Spider: public Creature {
 public:
     int kind;                   // 0x3C0: 1 and 2 are the other two skins
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(SPIDER_CTOR)  // spiderctor.cpp
     Spider(Point3 pos, short h, char **tags);
 #endif
     void msg_run();
@@ -488,9 +502,11 @@ public:
     static ListHead m_commanderList[20];
     void addCommander();
     void setState(int newState);
-#ifdef NONMATCHING
+#ifdef ORC_RUN                  // orcrun.cpp
     int commanderValid();
     void msg_run();
+#endif
+#if defined(NONMATCHING) || defined(ORC_CTOR)  // orcctor.cpp
     Orc(Point3 at, short h, char **tags, char *kind, char variant);
 #endif
     void initMiniboss();
@@ -527,6 +543,9 @@ public:
     GameObject *clone();
     void msg_moveCollision(GameObject **others);
     void dropItem(int which);
+#ifdef GOBLIN_RUN  // goblinrun.cpp
+    void msg_run();
+#endif
 };
 
 class SnowballSpell : public Projectile {
@@ -559,6 +578,9 @@ public:
     int f450;
     int f454;
     int f458;
+#ifdef MUMMY_RUN                 // mummyrun.cpp
+    Point3 f45C;                // 0x45C: where its enemy was last
+#endif
     Mummy(Point3, short, char **, char *);
     void setWeapon();
     void dropWeapon();
@@ -570,6 +592,9 @@ public:
     void initMiniboss();
     const char *getMinibossName();
     void msg_draw();
+#ifdef MUMMY_RUN
+    void msg_run();
+#endif
 };
 
 void P_DeleteParticleSystem(int id);
@@ -588,7 +613,12 @@ public:
 // A snake of the Mummy King's: it follows up to two objects until its time (6 seconds) runs out.
 class MummySnake : public GameObject {
 public:
+#ifdef MUMMYSNAKE_CTOR          // mummysnakector.cpp
+    ListHead master;            // 0x4C: the one who sent it
+    ListHead prey;              // 0x50: the one it follows
+#else
     ListHead targets[2];        // 0x4C: the objects it follows (the second one when there is one)
+#endif
     short f54;                  // 0x54: heading
     short pad56;
     int endFrame;               // 0x58: frameNm to end at
@@ -596,6 +626,9 @@ public:
     short pad5E;
     AnimationHeader *anim;      // 0x60
     MummySnake(Point3 pos, short heading, GameObject *a, GameObject *b, AnimationHeader *anim);
+#ifdef MUMMYSNAKE_RUN           // mummysnakerun.cpp: keeps the destructor and the type_info in their own files
+    ~MummySnake();
+#endif
     void msg_run();
 };
 
@@ -620,8 +653,16 @@ public:
     item::description attack;   // 0xA40
     int fA88;                   // 0xA88
     UndeadKnightClone(Point3, short, char **);
+#ifndef UNDEADKNIGHTCLONE_DRAW
     void msg_draw();
+#endif
     void setState(int newState);
+#ifdef UNDEADKNIGHTCLONE_RUN  // undeadknightclonerun.cpp
+    void msg_run();
+#endif
+#ifdef UNDEADKNIGHTCLONE_DRAW   // undeadknightclonedraw.cpp: down here it does not make that file the class's key file
+    void msg_draw();
+#endif
 };
 
 #endif
