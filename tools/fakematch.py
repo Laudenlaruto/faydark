@@ -155,7 +155,14 @@ def identical_branches(code: str) -> list[int]:
             if bodies:
                 j += 4
                 j += len(code[j:]) - len(code[j:].lstrip())
-            if j >= len(code) or code[j] != "{":
+            if j < len(code) and code[j] != "{":  # a single statement without braces
+                m2 = re.compile(r"(?!if\b|for\b|while\b|do\b|switch\b|else\b)[^;{}]*;").match(code, j)
+                if not m2:
+                    break
+                bodies.append(re.sub(r"\s+", "", m2.group(0)))
+                j = m2.end()
+                continue
+            if j >= len(code):
                 break
             d, s = 0, j
             while j < len(code):

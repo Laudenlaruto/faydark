@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): the checker sees branches without braces
+- soundFrame is exact with min.s, constant first (0x24b998), but with it in the file soundRestore takes other registers: still a draft. soundRestore, transferVAG (`$ra` in their asserts) and runBrowser (the same call on both sides of a test) had landed
+  before their evidence was written down: it is in tools/fakematch_exceptions.txt now.
+- tools/fakematch.py found identical branches only between braces. It sees single statements now: eleven places, all with a test that retail's instructions have (each was compiled
+  without the test: the code changes).
+
 ## 2026-12-29 (interactive): large engine functions, second part
 - Matched (12): SetProfiles__7VIWorld, SetupTimeOfDayFog__7VISceneR21VITerrainProfileBlendUi, SetupTimeOfDaySky__7VISceneR21VITerrainProfileBlend, SetupTimeOfDayLights__7VISceneR8VICameraR21VITerrainProfileBlend, InitTimeOfDay__7VIScene, Blit__8VIRasteriUiRC8VIVect2I16VIAlphaBlendModef, PickPrimBufferVUNC__8VIRasterR13VIPickSegmentR12VIPrimBufferR13VIMaterialPal, PickPrimBufferPackVUNC__8VIRasterR13VIPickSegmentR12VIPrimBufferR13VIMaterialPal, PickPrimBufferPackVUNCG__8VIRasterR13VIPickSegmentR12VIPrimBufferR13VIMaterialPal, PickPrimBufferPackVUNC__8VIRasterR13VIPickSegmentR12VIPrimBufferR13VIColorBufferR13VIMaterialPal, OnDrawSelf__11VIWndSplash, OnDrawSelf__17VIWndStationLogin.
 
