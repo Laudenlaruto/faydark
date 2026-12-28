@@ -166,18 +166,18 @@ VIQuatD VIQuatD::operator*(const VIQuatD &q) const
 }
 
 #ifdef NONMATCHING
-// Draft of the unit rotation (conj(q) * (v, 0) * q). NONMATCHING 59/79 aligned, same size: retail zero-initialises all four
+// Draft of the unit rotation (conj(q) * (v, 0) * q). NONMATCHING 59/79 identical (62 aligned), same size: retail zero-initialises all four
 // temporaries (the VIQuatD() constructor) and keeps the dead zero stores of p, which GCC removes here; retail's operator* has
-// no zero stores, so the constructor may not be the real source of them. Locals declared inv, t, r, p and the conjugate written
+// no zero stores, so the constructor may not be the real source of them. Locals declared inv, p, r, t and the conjugate written
 // 0.0 - x (retail calls dpsub(0, x)) fix the frame layout; `p = VIQuatD(v.x, v.y, v.z, 0.0)` keeps the zero stores but adds a
 // stack copy (0x15c). The permuter crashes on member names here.
 NOMOVE
 void VIQuatD::UnitRotate(const VIVect3D &v, VIVect3D &out) const
 {
     VIQuatD inv;
-    VIQuatD t;
-    VIQuatD r;
     VIQuatD p;
+    VIQuatD r;
+    VIQuatD t;
     inv.x = 0.0 - x;
     inv.y = 0.0 - y;
     inv.z = 0.0 - z;

@@ -4,7 +4,7 @@
 extern "C" unsigned int strlen(const char *s);
 
 #ifdef NONMATCHING
-// 51/66 aligned, 4 bytes short of retail (0x104 vs 0x108): retail keeps the digit range's own `b done` branch with
+// 50/66 aligned, 4 bytes short of retail (0x104 vs 0x108): retail keeps the digit range's own `b done` branch with
 // its (redundant) assignment and addresses the punctuation table as `lui at / addu at / lhu`; ours folds both.
 // Converts an ASCII character to its double-byte (full-width) Shift-JIS code: punctuation through a lookup table,
 // digits and letters by offset from the first code of their range.
@@ -31,7 +31,7 @@ unsigned int Ascii2Sjis(unsigned char c)
     }
     if (first)
         return asciiPunctuation[c - first][0];
-    return asciiRanges[range].sjis + c - asciiRanges[range].ascii;
+    return (unsigned short)(asciiRanges[range].sjis + c - asciiRanges[range].ascii);
 }
 #endif
 
