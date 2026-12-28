@@ -1222,8 +1222,7 @@ segments:
       - [0x15BFE8, cpp, decomp/stubs7_816]  # decompiled, see config/decompiled.txt
       - [0x15C008, cpp, decomp/stubs5_817]  # decompiled, see config/decompiled.txt
       - [0x15C018, asm, main/GLOBAL_I_mcDisableStartupScript]  # 1 funcs
-      - [0x15C038, asm, main/MCA_Process]  # 1 funcs
-      - [0x15C350, cpp, decomp/mcaprocess_818]  # decompiled, see config/decompiled.txt
+      - [0x15C038, cpp, decomp/mcaprocess_818]  # decompiled, see config/decompiled.txt
       - [0x15C638, cpp, decomp/stubs11_819]  # decompiled, see config/decompiled.txt
       - [0x15C688, cpp, decomp/mcaprocess_820]  # decompiled, see config/decompiled.txt
       - [0x15C6E8, cpp, decomp/stubs7_821]  # decompiled, see config/decompiled.txt

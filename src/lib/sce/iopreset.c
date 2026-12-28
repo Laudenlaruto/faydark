@@ -41,8 +41,8 @@ extern const char D_0047B8F0[];         /* "rom0:UDNL " */
 extern const char D_0047B900[];         /* the "too long" message */
 
 #ifdef NONMATCHING
-/* 48 of 85: the 64-bit header access is right (the packet type is 16-byte aligned), the order of the header and
- * DMA stores is not, and retail leaves the delay slot of the sceSifGetReg call empty. */
+/* 73 of 85, same size (83 aligned): only the lui of the sceSifGetReg argument is scheduled before the call, where
+ * ours puts it in the delay slot. */
 int sceSifResetIop(const char *arg, int flag)
 {
     sceSifDmaData dma;
@@ -57,9 +57,8 @@ int sceSifResetIop(const char *arg, int flag)
     for (i = 0; arg[i] != 0; i++)
         rdata.arg[i] = arg[i];
     rdata.size = i;
-    rdata.chdr.dsize = 0;
+    rdata.chdr.dsize = (rdata.chdr.daddr = 0);
     rdata.chdr.psize = sizeof(rdata);
-    rdata.chdr.daddr = 0;
     rdata.chdr.fcode = 0x80000003;
     dma.data = (u_int)&rdata;
     dma.addr = iopbuf;

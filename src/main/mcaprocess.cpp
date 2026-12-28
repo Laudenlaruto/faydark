@@ -48,7 +48,6 @@ extern "C" int sceMcChdir(int port, int slot, const char *newdir, int *curdir);
 extern "C" int sceMcMkdir(int port, int slot, const char *name);
 void serviceResult(queueCmd *cmd, int *result);
 
-#ifdef NONMATCHING
 // Runs the memory card command queue: when the library is idle, collects the last result, then starts the command at the
 // head of the queue; once a command has finished (clearBytes is -1) the head moves on. Returns whether anything is pending.
 int MCA_Process(int *result)
@@ -61,6 +60,7 @@ int MCA_Process(int *result)
     }
     if (commandQueueEmpty() == 0 && !busy) {
         checkResults = 1;
+        busy = 1;
         cq = commandQueue[queueStart];
         switch (cq.cmd) {
         case 0:
@@ -117,15 +117,13 @@ int MCA_Process(int *result)
             break;
         }
         if (clearBytes == -1) {
-            int next = queueStart + 1;
-            if (next == 0x100)
-                next = 0;
-            queueStart = next;
+            queueStart++;
+            if (queueStart == 0x100)
+                queueStart = 0;
         }
     }
     return commandQueueEmpty() == 0 || busy;
 }
-#endif
 
 extern const char D_00485BF8[];
 extern const char D_00475648[];

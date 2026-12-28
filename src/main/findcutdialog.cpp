@@ -110,7 +110,8 @@ float advanceFrame(float time)
                 float sound = (played - 0x400) * 0.000072916701f;
                 float pos = anim->slots[c].f18 * 0.016666666f - 0.07f;
                 lastAmountPlayed = played;
-                if (fabsf(sound - pos) < 0.02f)
+                correction = sound - pos;
+                if (fabsf(correction) < 0.02f)
                     correction = 0.0f;
                 else if (pos < sound)
                     correction = 0.1f;
