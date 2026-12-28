@@ -1111,3 +1111,5 @@ inline of its own (`area(r)`).
 - A field read through its struct type is scheduled past int stores; the same read through a `char *` cast is not.
 - Tables in .rodata must be declared `const`: it changes the order of the loads.
 - Particle code is mostly `at += push`, `scaleTo(&push, &v, s)` (item.h) and a random point in the unit sphere, by reference or by value: which one decides the addressing.
+
+- Whether a called function returns void or int changes the registers of the code after the call: check the declarations of the callees first.

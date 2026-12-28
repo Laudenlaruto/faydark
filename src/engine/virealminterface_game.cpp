@@ -6,6 +6,7 @@ int sprintf(char *text, const char *format, ...);
 int snprintf(char *text, unsigned int size, const char *format, ...);
 char *strcpy(char *to, const char *from);
 void *memset(void *p, int c, unsigned int size);
+int strcmp(const char *a, const char *b);
 }
 
 extern char g_localIp[];
@@ -109,6 +110,7 @@ public:
     void cancelGame();
     void UpdateNumPlayers(int count);
     void notifyClientDiscovered(const char *ip, int port);
+    void notifyClientRequestsConnect(const char *ip, int port);
 
     VIWndGenericRenderer *renderer; // 0x000C
     unsigned short game[130];       // 0x0010
@@ -187,4 +189,22 @@ void VIRealmInterface::notifyClientDiscovered(const char *ip, int port)
     state = 11;
     renderer->Page()->SetStringValue("ServerStatus", VIWnd::mUI->strings.GetString(1856, VIWnd::mUI->language), true);
     socket.GetInetAddress(&address, g_localIp, 1000);
+}
+
+void VIRealmInterface::notifyClientRequestsConnect(const char *ip, int port)
+{
+    printf("notifyClientRequestsConnect(%s, %i)\n", ip, port);
+    // Nothing is done with the comparison (0x1109128).
+    for (int i = 0; i < numPlayers - 1; i++)
+        strcmp(ip, players[i].ip);
+    if (numPlayers < maxPlayers) {
+        int added = numPlayers - 1;
+        memset(&players[added], 0, sizeof(players[added]));
+        snprintf(players[added].ip, 1023, ip);
+        players[added].port = port;
+        players[added].state = 7;
+        players[added].time = VITimer::GetTime();
+        memset(players[added].data, 0, sizeof(players[added].data));
+        UpdateNumPlayers(numPlayers + 1);
+    }
 }

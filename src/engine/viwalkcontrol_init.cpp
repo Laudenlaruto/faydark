@@ -114,8 +114,6 @@ int VIWalkControl::InitParms()
     return 0;
 }
 
-#ifdef NONMATCHING
-// This is retail's code. Its second powf(), of f044 (0x107d1bc), is called and the result dropped.
 int VIWalkControl::InitIntermediate()
 {
     float seconds = interval * 0.001f;
@@ -133,7 +131,6 @@ int VIWalkControl::InitIntermediate()
     flags = 0;
     return 0;
 }
-#endif
 
 #ifdef NONMATCHING
 // 82/84: retail reads the state before the vectors are cleared.

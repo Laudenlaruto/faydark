@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): spell events, memory card screens, sprites
+- 54 more engine functions: VISpellEventDriver, the screens of VIWndMcErr, VICSprite's attacks, VIRaster's materials.
+- As retail has them although they look useless: results that are dropped (VIWalkControl::InitIntermediate 0x107d1bc, VISpellEventDriver::NewCreateSprite 0x117e9bc,
+  VIWndGenericRenderer::ParseConfigBuffer 0x10be4d0, VIRealmInterface::notifyClientRequestsConnect 0x1109128), the same test twice (VITCPSocket2::Send 0x101e1f0),
+  the same call in both branches (drdp_handle_segment_endpoint_not_local 0x1049f78).
+
 ## 2026-12-28 (interactive): the engine, functions up to 0x140 bytes and more
 - 151 more engine functions, 0 moved. src/engine/zx_viwndcombo_key.cpp, a temporary copy that had landed by mistake, is gone.
 

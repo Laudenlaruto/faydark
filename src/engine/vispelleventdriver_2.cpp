@@ -622,8 +622,6 @@ int VISpellEventDriver::NewDestroySprite(VISpellEvent *event)
     return 0;
 }
 
-#ifdef NONMATCHING
-// This is retail's code. It drops the result of GetActorSpritePtr() at the end (0x117e9bc).
 int VISpellEventDriver::NewCreateSprite(VISpellEvent *event)
 {
     if (target == -1)
@@ -655,7 +653,6 @@ int VISpellEventDriver::NewCreateSprite(VISpellEvent *event)
     ProcessCreateSprite(created, true);
     return 0;
 }
-#endif
 
 int VISpellEventDriver::NewSetEmitterMotif(VISpellEvent *event)
 {

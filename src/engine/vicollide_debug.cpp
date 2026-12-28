@@ -31,8 +31,6 @@ public:
 int VICollide::QueryObj(const VIBBox &box, VIQueryTriList &list, int index)
 {
     VIBBox local;
-    local.min.Set(0.0f, 0.0f, 0.0f);
-    local.max.Set(0.0f, 0.0f, 0.0f);
     VICollBuffer *buffer = buffers[index];
     box.Transform(toObject, local);
     return Query(box, local, list, *buffer);
