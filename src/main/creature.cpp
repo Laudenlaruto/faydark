@@ -1012,9 +1012,8 @@ int Creature::enemyInZone2(float minR, float maxR, short dir, short zone, float 
 }
 
 #ifdef NONMATCHING
-// 98/131: registers and layout match; only the final `hitObj == o ? 0 : 1` tests differ: ours become
-// xor/sltu (and the two copies get merged), retail keeps branches (beql in the !strict path, bne in the
-// strict one).
+// NONMATCHING 121/131, same size: the strict path matches; in the !strict one our last test becomes xor/sltu where retail
+// keeps a beql, and two branches are `likely` ones.
 int Creature::objectIsCrowded(GameObject *o, float zoneRadius, float step, int strict)
 {
     if (o) {
@@ -1032,25 +1031,17 @@ int Creature::objectIsCrowded(GameObject *o, float zoneRadius, float step, int s
             from.z += 13.0f;
             float hit = worldHitscanWithObjects(world, from, dir, 1.0f, this, &hitObj, 3, 0);
             if (!strict) {
-                if (n >= 4) {
-                    if (0 < hit && hit < 1.0f) {
-                        if (hitObj == o)
-                            return 0;
-                        return 1;
-                    }
+                if (n < 4)
                     return 0;
-                }
-                return 0;
-            }
-            if (n >= 3 && 0 < hit) {
-                if (hit < 1.0f) {
-                    int r = 1;
+                if (0 < hit && hit < 1.0f) {
                     if (hitObj == o)
-                        r = 0;
-                    return r;
+                        return 0;
+                    return 1;
                 }
                 return 0;
             }
+            if (n >= 3 && 0 < hit && hit < 1.0f && hitObj != o)
+                return 1;
             return 0;
         }
     }
