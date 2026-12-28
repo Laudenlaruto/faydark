@@ -35,6 +35,10 @@ struct route_t {
     int f0BC;
     char bandwidth[48];         // 0xC0
     int terminated;             // 0xF0
+    int simulated;              // 0xF4: how much to lose and to delay
+    int fF8;
+    int fFC;
+    int flush_number;           // 0x100
 };
 
 struct buffer_t {
@@ -54,6 +58,11 @@ struct segment_header_t {
     unsigned long route;        // 0x10
     unsigned long src;          // 0x18
     unsigned long dst;          // 0x20
+};
+
+struct drdp_addr_t {
+    unsigned char ip[4];        // 0x00
+    unsigned short port;        // 0x04
 };
 
 struct reset_connection_t {
@@ -94,6 +103,30 @@ void message_destroy(message_t *message);
 int buffer_bytes_remaining(buffer_t *buffer);
 void buffer_copy(buffer_t *from, buffer_t *to, int size);
 void buffer_append_segment_header(buffer_t *buffer, segment_header_t *header);
+
+void vtree_remove(vtree_t *tree, void *item);
+void vtree_insert(vtree_t *tree, void *item);
+void *vlist_peek_head(vlist_t *list);
+void drdp_endpoint_to_address(unsigned long id, unsigned char *ip, unsigned short *port, unsigned short *number);
+void drdp_remap_address_to_route(drdp_t *drdp, const drdp_addr_t *from, drdp_addr_t *to);
+unsigned short drdp_get_port_drdp(const drdp_t *drdp);
+void drdp_crc_send(drdp_t *drdp, const drdp_addr_t *to, buffer_t *buffer, int simulated, int a4, int a5);
+char *drdp_format_addr1(const drdp_addr_t *addr);
+char *drdp_format_addr2(const drdp_addr_t *addr);
+void bandwidth_send(bandwidth_t *bandwidth, unsigned int now, int size);
+void buffer_init(buffer_t *buffer, void *data, int size, int swap);
+void buffer_append_uns16(buffer_t *buffer, unsigned short value);
+void buffer_appendm_uns8(buffer_t *buffer, const unsigned char *data, int count);
+unsigned int message_get_size(const message_t *message);
+unsigned char *message_get_data(message_t *message);
+int connection_flush(connection_t *connection, buffer_t *buffer, int number);
+int connection_get_last_route_flush_number(connection_t *connection);
+int connection_send_instance_local(connection_t *connection);
+int connection_has_instance_ack(connection_t *connection);
+unsigned int connection_get_instance_local(connection_t *connection);
+int connection_send_instance_push(const connection_t *connection);
+int connection_get_debug(connection_t *connection);
+void connection_recalc_desired_flush_time(connection_t *connection);
 
 int route_is_valid(route_t *route)
 {
@@ -230,4 +263,100 @@ void route_send_reset_connection(route_t *route, unsigned long src, unsigned lon
         reset.src_instance = src_instance;
     vset_add(&route->reset_connections, &reset);
     drdp_resort(route);
+}
+
+// Sends what the route has to send, as much as one packet takes: resets, forwarded segments, then what the connections have.
+void route_flush(route_t *route)
+{
+    unsigned char data[1500];
+    unsigned char segment[1500];
+    buffer_t out;
+    buffer_t part;
+    drdp_addr_t addr;
+    drdp_addr_t remapped;
+    unsigned short number;
+    int debug = 0;
+
+    buffer_init(&out, data, sizeof(data), 1);
+    drdp_endpoint_to_address(route->id, addr.ip, &addr.port, &number);
+    drdp_remap_address_to_route(route->drdp, &addr, &remapped);
+    buffer_append_uns16(&out, drdp_get_port_drdp(route->drdp));
+    buffer_append_uns16(&out, number);
+    int start = out.pos;
+    drdp_format_endpoint1(route->id);
+    drdp_get_time(route->drdp);
+    route_flush_reset_connection(route, &out);
+    route_flush_reset_endpoint(route, &out);
+
+    message_t *message;
+    vlist_t *messages = &route->messages;
+    while ((message = (message_t *)vlist_peek_head(messages)) != 0 && message_get_size(message) < (unsigned int)buffer_bytes_remaining(&out)) {
+        message_get_size(message);
+        buffer_appendm_uns8(&out, message_get_data(message), message_get_size(message));
+        vlist_remove_head(messages);
+        message_destroy(message);
+    }
+
+    connection_t *connection;
+#define connections (&route->connections)
+    while ((connection = (connection_t *)vtree_peek_first(connections)) != 0) {
+        if ((int)(connection_get_desired_flush_time(connection) - drdp_get_time(route->drdp)) > 0)
+            break;
+        if (buffer_bytes_remaining(&out) < 128)
+            break;
+        if (connection_get_last_route_flush_number(connection) == route->flush_number)
+            break;
+        buffer_init(&part, segment, buffer_bytes_remaining(&out) - 64, 1);
+        int result = connection_flush(connection, &part, route->flush_number);
+        switch (result) {
+        case 0: {
+            segment_header_t header;
+            drdp_format_endpoint1(connection_get_src(connection));
+            drdp_format_endpoint2(connection_get_dst(connection));
+            memset(&header, 0, sizeof(header));
+            header.flags = 0;
+            header.size = part.pos;
+            header.src = connection_get_src(connection);
+            header.dst = connection_get_dst(connection);
+            if (connection_send_instance_local(connection)) {
+                header.flags |= 0x2000;
+                if (!connection_has_instance_ack(connection))
+                    header.flags |= 0x80000;
+                header.dst_instance = connection_get_instance_local(connection);
+                if (connection_send_instance_push(connection))
+                    header.flags |= 0x4000;
+            }
+            buffer_append_segment_header(&out, &header);
+            buffer_appendm_uns8(&out, (unsigned char *)part.data, part.pos);
+            debug |= connection_get_debug(connection);
+            vtree_remove(connections, connection);
+            connection_recalc_desired_flush_time(connection);
+            vtree_insert(connections, connection);
+            break;
+        }
+        case -1:
+            vtree_remove(connections, connection);
+            connection_recalc_desired_flush_time(connection);
+            vtree_insert(connections, connection);
+            break;
+        case -2:                // no room left
+            goto done;
+        case -3:                // not connected
+            break;
+        }
+    }
+
+done:
+    if (out.pos > start) {
+        drdp_crc_send(route->drdp, &remapped, &out, route->simulated, route->fF8, route->fFC);
+        if (debug) {
+            drdp_get_time(route->drdp);
+            drdp_format_addr1(&addr);
+            drdp_format_addr2(&remapped);
+        }
+        bandwidth_send((bandwidth_t *)route->bandwidth, drdp_get_time(route->drdp), out.pos + 28);
+    }
+    route->flush_number++;
+    if (route->flush_number == -1)
+        route->flush_number = 0;
 }

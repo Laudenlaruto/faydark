@@ -54,7 +54,7 @@ void buffer_append_uns64(buffer_t *buffer, unsigned long value);
 void buffer_append_packed_uns64(buffer_t *buffer, unsigned long value);
 void buffer_appendm_uns8(buffer_t *buffer, const unsigned char *values, int count);
 void connection_send(connection_t *connection, const void *data, int size, int flags);
-int connection_send_uns8_uns64(connection_t *connection, unsigned char value, unsigned long a);
+void connection_send_uns8_uns64(connection_t *connection, unsigned char value, unsigned long a);
 int connection_send_uns8_uns64_uns64(connection_t *connection, unsigned char value, unsigned long a, unsigned long b);
 int connection_open(connection_t **connection, endpoint_t *endpoint, unsigned long to);
 void connection_set_bps_limit(connection_t *connection, int limit);
@@ -149,8 +149,6 @@ void drdp_send_addr(drdp_t *drdp, const drdp_addr_t *addresses, int count, const
 }
 #endif
 
-#ifdef NONMATCHING
-// Not retail's code yet.
 void drdp_assign_endpoint_block(drdp_t *drdp, connection_t *connection)
 {
     if (!((drdp->endpoint_block[1].next & (2048 - 1)) == 0))
@@ -159,10 +157,9 @@ void drdp_assign_endpoint_block(drdp_t *drdp, connection_t *connection)
         _uassert("drdp->endpoint_block[1].remaining >= ENDPOINT_BLOCK_SIZE", "../drdp/drdp.cpp", 222);
     route_table_update_block((route_table_t *)drdp->routes, drdp->endpoint_block[1].next, connection_get_dst(connection));
     connection_send_uns8_uns64(connection, 33, drdp->endpoint_block[1].next);
-    drdp->endpoint_block[1].remaining -= 2048;
     drdp->endpoint_block[1].next += 2048;
+    drdp->endpoint_block[1].remaining -= 2048;
 }
-#endif
 
 #ifdef NONMATCHING
 // The created drdp_t is loaded into another register.

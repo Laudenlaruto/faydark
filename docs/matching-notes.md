@@ -1113,3 +1113,10 @@ inline of its own (`area(r)`).
 - Particle code is mostly `at += push`, `scaleTo(&push, &v, s)` (item.h) and a random point in the unit sphere, by reference or by value: which one decides the addressing.
 
 - Whether a called function returns void or int changes the registers of the code after the call: check the declarations of the callees first.
+
+- VIQWord is a union: access through it aliases everything, so pointers are read again after each store.
+- `a < 0 || b` against two separate ifs decides whether constants move out of the loop in an expanded function.
+- The same call at the end of every switch case keeps the loop's increment from moving in front of it.
+- `x + 1 < 2` (unsigned) in retail: `x != -1 && x != 0` as a condition of its own.
+- Sequence numbers that wrap are compared in inline functions with `unsigned short` parameters: only this keeps the widened values for later.
+- `memcpy` of 4 bytes between stack structs gives lw/sw, a struct assignment lwl/lwr.

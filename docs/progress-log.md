@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): large engine functions, first part
+- Matched (28): CalcBVolumes__12VICollBufferiP7VIVect3, CalcBVolumes__12VIPrimBufferiP7VIVect3, CollideBufferPackVGF__9VICollideR12VICollSphereR12VICollBuffer, CollideBufferPackVGF__9VICollideR9VICollRayR12VICollBuffer, Color__13VIColorBufferR9VIColor32, connection_create_buffer__FPP12connection_tP10endpoint_tP8buffer_t, connection_destroy_buffer__FP12connection_tP8buffer_t, connection_flush__FP12connection_tP8buffer_ti, connection_parse_segment_body__FP12connection_tPC16segment_header_tP14segment_body_tP8buffer_t, drdp_assign_endpoint_block__FP6drdp_tP12connection_t, drdp_process_system_message__FP6drdp_tP9message_t, drdp_process_udp__FP6drdp_tPCvi, End__12VIPrimBuffer, endpoint_handle_segment__FP10endpoint_tP16segment_header_tP8buffer_t, ParseCollBuffer__10VIESFParse, ParseCSpriteObj__10VIESFParse, ParseFloraPrimBuffer__10VIESFParse, ParseFontObj__10VIESFParse, ParseHSpriteAnimObj__10VIESFParse, ParseHSpriteHierarchy__10VIESFParseR9VIHSprite, ParseParticleDefinition__10VIESFParseR9VIObjFileR20VIParticleDefinition, ParsePrimBuffer__10VIESFParse, ParseSimpleSpriteObj__10VIESFParse, ParseSkinPrimBuffer__10VIESFParse, ParseSpellEffectObj__10VIESFParse, QueryBufferPackVGF__9VICollideRC6VIBBoxT1R14VIQueryTriListR12VICollBuffer, route_flush__FP7route_t, Vertex__12VIPrimBufferR10VIVect3S16.
+- connection_create_buffer sets `result = -2` when malloc() fails, as its siblings do, and then returns 0 (retail: beqz to 0x101f820, `move v0,zero`): retail's slip.
+- connection_parse.cpp and viesfparse_large.cpp hold second copies of a few small functions above the ones they belong to: whether a callee is defined above
+  decides the delay slot of the branch before the call. One file per original unit will remove them.
+
 ## 2026-12-28 (interactive): spell events, memory card screens, sprites
 - 54 more engine functions: VISpellEventDriver, the screens of VIWndMcErr, VICSprite's attacks, VIRaster's materials.
 - As retail has them although they look useless: results that are dropped (VIWalkControl::InitIntermediate 0x107d1bc, VISpellEventDriver::NewCreateSprite 0x117e9bc,
