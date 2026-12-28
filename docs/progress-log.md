@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): large spell functions, runMusic, commProcessReal
+- Matched (19): __10PoisonRainiP10GameObjectG6Point3P5SkillP15AnimationHeader, __15ShockProjectileG6Point3sP10GameObjectP5Skilli, __15SpellFireFlaresiP8CreatureG6Point3P5Skill, __17GroundPoundEffectG6Point3sP5SkilliP8Creature, __18DarknessProjectileG6Point3T1P5SkilliP10GameObject, __8HolyBoltG6Point3iiP8CreatureP5Skill, __9FireStormiP10GameObjectG6Point3P5Skill, commProcessReal__Fv, msg_run__11DiseaseBolt, msg_run__11FireBomblet, msg_run__14FireStormFlare, msg_run__15FrostStormSpell, msg_run__17GroundPoundEffect, msg_run__18DarknessProjectile, runMusic__Fv, run__12SpellBlessedG6Point3s, run__18SpellAncestralCallG6Point3s, run__18SpellDiseaseEffectG6Point3s, terminate__19ColdArrowProjectilei.
+- Drafts that wait for the owner: gameLoop (the cycle counter), SpellDiseaseTrail::run (unused room in the frame), SpellPlanarSteelEffect::run.
+- Close: ShockProjectile::msg_run and HateProjectile::msg_run (one conversion to float before instead of after the first call), DiseaseBolt::msg_collision.
+
 ## 2026-12-28 (interactive): the unpack functions of the server's replies
 - Matched (34): unpack of ResAddBan, ResAddFriend, ResAddIgnore, ResAddInvite, ResAddRoomModerator, ResCancelGame, ResChangeEmail, ResChangePassword, ResConsumeKey, ResCreateAccount, ResDestroyAvatar, ResGetGame, ResGetRealmStats, ResGetRealmTime, ResGetRules, ResKickAvatar, ResLeaveRoom, ResLogin, ResLogout, ResModifyRoomBanner, ResRecordGameOutcome, ResRemoveBan, ResRemoveFriend, ResRemoveIgnore, ResRemoveInvite, ResRemoveRoomModerator, ResRoundTrip, ResSendInstantMessage, ResSendRoomMessage, ResStartGame, ResTouchSession, ResUpdateGameData, and of AutoArray<Player> and AutoArray<unsigned int>.
 - In src/engine/wirenumbers.h (numbers only), Base::get() ends with `v = fromWire(v)`, a conversion that does nothing on this machine: retail loads each number and stores it straight back. The owner

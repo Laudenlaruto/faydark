@@ -62,7 +62,7 @@ void SpellPlanarSteelEffect::run(Point3 p, short heading)
         c->glow.b2 = c->glow.b = blue;
         c->glow.pad = c->glow.a = alpha;
 
-        Point3 vel, at, spare, orb;         // spare: retail's frame has room for a vector here that nothing uses
+        Point3 vel, at, push, orb;          // push: nothing uses it; SpellBlessed::run, whose copy this is, has its `push` at this place of the frame
         if (--height < 0 && !burst) {
             burst = 1;
             short a = 0;

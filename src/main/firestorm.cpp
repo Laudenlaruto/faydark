@@ -2,6 +2,7 @@
 #include "gameobject.h"
 #include "creature.h"
 #include "light.h"
+#include "lightset.h"
 #include "vec.h"
 #include "player.h"
 #include "attribute.h"
@@ -97,7 +98,6 @@ int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 void objectAddToRunList(GameObject *o);
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
 
-#ifdef NONMATCHING
 void *blockAlloc(int size);
 void *lumpFindResource(char *lump, char *name);
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
@@ -105,52 +105,29 @@ void soundMakePersistant(int id);
 extern char D_00486248[];
 extern char D_00478098[];
 
-// NONMATCHING draft (not yet compared, transcribed from the m2c draft; the LightEffect arguments are in m2c order):
-// a light riding on the storm, the owner linked, a flash when the owner is on the ground (flag 0x20 set and 0x40 clear).
-FireStorm::FireStorm(int rank, GameObject *owner, Point3 at, Skill *skill) : GameObject(at, 0, 0)
+// A light rides on the storm; there is a flash when it is a creature that is not a player who calls it, and the storm waits 40 frames then.
+FireStorm::FireStorm(int rank, GameObject *owner, Point3 at, Skill *skill)
+    : GameObject(at, 0, 0), light(at, 255, 128, 0, -16, 0.0f, 0.500997f)
 {
-    light.worldDirW = 0.5009969473f;
-    light.worldCol[2] = 0;
-    light.worldCol[1] = 0x80;
-    light.worldCol[0] = 0xFF;
-    light.worldCol[3] = -0x10;
-    light.colR = 0xFF;
-    light.colG = 0x80;
-    light.colB = 0;
-    light.f10 = -0x10;
-    light.radius = light.worldRadius = 0.0f;
-    light.intensity = 1.0f / 0.0f;
-    light.worldDirZ = 1.0f / 0.0f;
-    light.x = at.x;
-    light.y = at.y;
-    light.z = at.z;
-    lightAdd(&light);
     flags |= 0x421B;
     if (owner)
         listOnewayLink(&f4C, &owner->list00, owner);
     f8C = rank;
     pos = at;
     f90 = (FireStormSkill *)skill;
-    f9C = f90->getValue(1, f8C, (ListHead *)owner) * 0xC;
-    int n;
-    int base;
-    if (!((owner->flags & 0x60) != 0x20)) {
-        f98 = 40.49999619f;
-        if (blockAlloc(0xBC)) {
-            new (blockAlloc(0xBC)) LightEffect(Point3(at.x, at.y, at.z + 12.0f), 0, 1, 255.0f, 128.0f, 0, 100.0f, 255.0f, 128.0f, 0, 100.0f, (float)f9C, (float)(f9C * 2), 0, 0);
-        }
-        n = f90->getValue(2, f8C, (ListHead *)owner);
-        base = (int)f98;
+    f9C = f90->getValue(1, f8C, &f4C) * 12;
+    if ((owner->flags & 0x60) == 0x20) {
+        f98 = (int)(frameNm + 40.499997f);
+        new (blockAlloc(0xBC)) LightEffect(at + Point3(0.0f, 0.0f, 12.0f), 255.0f, 128.0f, 0.0f, 100.0f, 255.0f, 128.0f, 0.0f, 100.0f, f9C, f9C * 2,
+                                           0.65f, 2.025f, 0, 1);
+        f94 = f98 + f90->getValue(2, f8C, &f4C) * 60;
     } else {
-        f98 = 0.0f;
-        n = f90->getValue(2, f8C, (ListHead *)owner);
-        base = frameNm;
+        f98 = 0;
+        f94 = frameNm + f90->getValue(2, f8C, &f4C) * 60;
     }
-    f94 = base + n * 0x3C;
-    fA0 = 0;
+    fA0 = 0.0f;
     lightUpdatePosition(&light);
     objectAddToRunList(this);
     sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486248, D_00478098), this, 1.0f);
     soundMakePersistant(sound);
 }
-#endif

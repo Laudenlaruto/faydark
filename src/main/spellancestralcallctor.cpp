@@ -2,8 +2,10 @@
 // layout are declared by what is used (same arrangement as spellfireflares.cpp).
 #include "list.h"
 #include "item.h"
+#include "vec.h"
 
 void *blockAlloc(int size);
+inline void *operator new(unsigned int size, void *place) throw() { return place; }
 void *lumpFindResource(char *lump, char *name);
 struct AnimationHeader;
 struct AnimationState;
@@ -34,7 +36,6 @@ class LightEffect {
 public:
     LightEffect(Point3 pos, float a, float b, float c, float d, float e, float f, float g, float h, float i,
                 float j, float k, float l, GameObject *owner = 0, int flag = 0);
-    void *operator new(unsigned int size) { return blockAlloc(0xBC); }
 };
 
 class Creature {
@@ -93,71 +94,54 @@ public:
 class SpellAncestralCall : public Spell {
 public:
     Creature *target;           // 0x18
-    int f1C;                    // 0x1C
-    float radiusSq;             // 0x24 is the squared radius; 0x20 the damage boost
-    float boost;                // 0x20
+    float time;                 // 0x1C: seconds since the call
+    float duration;             // 0x20
+    float radiusSq;             // 0x24
     int startFrame;             // 0x28
-    int f2C[3];                 // 0x2C
+    int lightning[3];           // 0x2C: the bolts that come down
     char pad38[0x7C - 0x38];
-    int f7C;                    // 0x7C
-    int particles;              // 0x80
+    int called;                 // 0x7C: the animation is over
+    int particles;              // 0x80: the particle system
     SpellAncestralCall(int rank, Creature *caster, Skill *skill);
+    virtual ~SpellAncestralCall();
+    virtual void run(Point3 p, short heading);
 };
 
 #ifdef NONMATCHING
-// NONMATCHING: 144/208 aligned, size 0x338 vs 0x34c: the scheduler places the Spell base stores differently and the
-// light's float arguments use an extra saved register.
+// NONMATCHING: 201 of 208 instructions, same size: where the state, the flag and the start frame are stored, retail loads target before
+// frameNm (into v1 and v0), ours the other way round (v0 and a0); the order of the statements does not matter.
 // Plays the call's sound and animation on the caster, lights the caster and starts the aura's particles.
-SpellAncestralCall::SpellAncestralCall(int rank, Creature *caster, Skill *skill) : Spell(rank, caster, skill)
+SpellAncestralCall::SpellAncestralCall(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     char name[0x40];
-    target = caster;
-    f1C = 0;
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486340, D_004788D0), (GameObject *)caster, 1.0f);
-    switch (player[target->slot].animSet) {
-    case 0:
+    target = c;
+    time = 0.0f;
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486340, D_004788D0), (GameObject *)c, 1.0f);
+    if (player[target->slot].animSet == 0)
         sprintf(name, D_004788E8);
-        break;
-    case 5:
+    else if (player[target->slot].animSet == 5)
         sprintf(name, D_004788F8);
-        break;
-    case 2:
+    else if (player[target->slot].animSet == 2)
         sprintf(name, D_00478908);
-        break;
-    case 1:
+    else if (player[target->slot].animSet == 1)
         sprintf(name, D_00478918);
-        break;
-    case 3:
+    else if (player[target->slot].animSet == 3)
         sprintf(name, D_00478928);
-        break;
-    case 7:
+    else if (player[target->slot].animSet == 7)
         sprintf(name, D_00478938);
-        break;
-    default:
+    else
         sprintf(name, D_004788F8);
-        break;
-    }
-    animAddOneShot((AnimationState *)target->animation, (AnimationHeader *)lumpFindResource(*target->resources, name),
-                   0.1f, 0.1f, 0x22);
-    if (!(this->caster->flags & 0x20000)) {
-        Creature *t = target;
-        Point3 off;
-        off.x = 0.0f;
-        off.y = 0.0f;
-        off.z = 36.0f;
-        Point3 p;
-        p.x = t->pos.x + off.x;
-        p.y = t->pos.y + off.y;
-        p.z = t->pos.z + off.z;
-        new LightEffect(p, 0.0f, 155.0f, 255.0f, -96.0f, 0.0f, 0.0f, 0.0f, 0.0f, 180.0f, 144.0f, 0.0f, 5.0f,
-                        (GameObject *)t, 0);
+    animAddOneShot((AnimationState *)target->animation, (AnimationHeader *)lumpFindResource(*target->resources, name), 0.1f, 0.1f, 0x22);
+    if (!(caster->flags & 0x20000)) {
+        new (blockAlloc(0xBC)) LightEffect(target->pos + Point3(0.0f, 0.0f, 36.0f), 0.0f, 155.0f, 255.0f, -96.0f, 0.0f, 0.0f, 0.0f, 0.0f, 180.0f, 144.0f, 0.0f, 5.0f,
+                        (GameObject *)target, 0);
         target->state = 6;
-        f7C = 0;
+        called = 0;
         startFrame = frameNm;
-        for (int i = 2; i >= 0; i--)
-            f2C[i] = 0;
-        boost = (float)this->skill->getRankValue(2, this->rank);
-        radiusSq = (float)(this->skill->getRankValue(3, this->rank) * 12);
+        for (int i = 0; i < 3; i++)
+            lightning[i] = 0;
+        duration = skill->getRankValue(2, rank);
+        radiusSq = skill->getRankValue(3, rank) * 12;
         particles = P_CreateParticleSystem();
     }
 }

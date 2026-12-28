@@ -1,4 +1,5 @@
 // SkillGroundPound (main/SkillGroundPound).
+#define GROUNDPOUNDEFFECT_CTOR  // the constructor in gameobject.h
 #include "player.h"
 #include "vec.h"
 
@@ -92,14 +93,13 @@ int SkillGroundPound::cast(int rank, Creature *c, Point3 at, short heading)
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
 #include "list.h"
 #include "gameobject.h"
 void objectAddToRunList(GameObject *o);
 extern const char D_00477988[];  // "hit_chnmail_bludg_hvy.anm"
 
-// NONMATCHING (175/209 aligned, same size): retail keeps a zero in $s5 for the steepness flag and branches on it with
-// bgezl, and loads `pos` through the &pos register for `lp`; the flag as an `int` local does not get there.
+inline double fabs(double x) { return __builtin_fabs(x); }
+
 // The shockwave of a ground pound: a lit ring that sits on the floor in front of the caster.
 GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Creature *caster) : GameObject(at, 0, 0),
       light(at, 0xC1, 0x75, 0x39, -0x20, 108.0f, 0.0f)
@@ -112,32 +112,19 @@ GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Cr
     if (caster)
         listOnewayLink(&f98, (ListHead *)caster, caster);
     f54 = 108.0f;
-    f50 = f4C = 0;
+    f4C = 0;
+    float depth;
     objectAddToRunList(this);
     pos.x = at.x + icos(heading) * 30.0f;
     pos.y = at.y + isin(heading) * 30.0f;
     float ground = worldFindHeight(world, pos, 6.0f);
-    double d = ground - pos.z;
-    if (d < 0)
-        d = 0 - d;
-    if (d >= 18.0)
-        f50 = 1;
+    f50 = fabs(ground - pos.z) >= 18.0;
     pos.z = ground;
-    float depth;
-    char water = worldCheckForWater(world, pos, 8.0f, &depth);
-    f4F = water;
-    if (water) {
+    f4F = worldCheckForWater(world, pos, 8.0f, &depth);
+    if (f4F)
         f50 = 0;
+    if (f4F || f50)
         lightDeactivate(&light);
-    } else if (f50) {
-        lightDeactivate(&light);
-    }
-    Point3 off;
-    off.x = 0.0f;
-    off.y = 0.0f;
-    off.z = 36.0f;
-    Point3 lp(pos.x + off.x, pos.y, pos.z + off.z);
-    *(Point3 *)&light.x = lp;
+    *(Point3 *)&light.x = pos + Point3(0.0f, 0.0f, 36.0f);
     lightUpdatePosition(&light);
 }
-#endif

@@ -51,6 +51,19 @@ class SpellAncestralCall : public Spell {
 public:
     int posInAura(Point3 *p, float *boost, float *unused);
     void runEffect(class Player *p);
+#ifdef SPELLANCESTRALCALL_RUN    // spellancestralcallrun.cpp
+    class Player *target;       // 0x18: who called
+    float time;                 // 0x1C: seconds since the call
+    float duration;             // 0x20
+    float radiusSq;             // 0x24
+    int startFrame;             // 0x28
+    int lightning[3];           // 0x2C: the bolts that come down, 0 = not yet
+    char pad38[0x7C - 0x38];
+    int called;                 // 0x7C: the animation is over
+    int particles;              // 0x80: the particle system
+    virtual ~SpellAncestralCall();
+    virtual void run(Point3 p, short heading);
+#endif
 };
 struct SkillHead {            // the start every skill object has (the vptr sits at 0x60, see skill.h)
     char pad00[4];
@@ -120,7 +133,13 @@ public:
     unsigned char canEvade;     // 0x474
     char pad475;
     unsigned char f476;         // 0x476: 0x2F while evading
+#ifdef SPELLANCESTRALCALL_RUN
+    char pad477[0x498 - 0x477];
+    int spellSound;             // 0x498: the sound that lasts as long as the spell, -1 = none
+    char pad49C[0x49E - 0x49C];
+#else
     char pad477[0x49E - 0x477];
+#endif
     short f49E;                 // 0x49E: the cooldown of the last cast (castNewStyle)
     char pad4A0[0x4A4 - 0x4A0];
     short f4A4;                 // 0x4A4: non-zero while the player cannot use the recall key

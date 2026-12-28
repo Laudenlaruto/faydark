@@ -308,6 +308,9 @@ public:
     void BuildMatrix(float, float, float, Point3 *);
     void StartDialogSwoop(GameObject *, int);
 #endif
+#ifdef CAMERA_RESET                     // gameloop.cpp
+    void Reset(int a, int b);
+#endif
 };
 
 typedef void (*NetHandler)(unsigned char *, int);

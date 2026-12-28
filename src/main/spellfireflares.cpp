@@ -47,10 +47,10 @@ struct GameObjectHead {
     float radius;               // 0x1C
     char pad20[0x48 - 0x20];
 };
-struct ResourceMap;
 class GameObject : public GameObjectHead {
 public:
-    GameObject(Point3 pos, ResourceMap *res, char **tags);
+    struct resourceMap;
+    GameObject(Point3 pos, resourceMap *res, char **tags);
     virtual ~GameObject();
 };
 class Creature {
@@ -76,6 +76,8 @@ public:
 };
 void objectAddToRunList(GameObject *o);
 // FireFlare, with its constructor inlined (the real one is in fireflare.cpp).
+inline void *operator new(unsigned int size, void *place) throw() { return place; }
+
 class FireFlare : public GameObject {
 public:
     Creature *caster;           // 0x4C
@@ -84,6 +86,7 @@ public:
     int hidden;                 // 0x58
     short angle;                // 0x5C: the flare's angle round the caster
     short f5E;
+    char pad60[0x6C - 0x60];
     FireFlare(Point3 at, int a, Creature *c, Skill *s, short b) : GameObject(at, 0, 0)
     {
         flags |= 0x421D;
@@ -98,7 +101,6 @@ public:
         objectUpdateInGrid(this);
         objectAddToRunList(this);
     }
-    void *operator new(unsigned int size) { return blockAlloc(size); }
 };
 typedef FireFlare FireFlareRef;
 void objectUpdateInGrid(GameObject *o);
@@ -140,7 +142,7 @@ public:
     int f28;
     Light light;                // 0x2C
     int f68;                    // 0x68: radius of the ring
-    short f6C;                  // 0x6C: how far each flare turns per frame
+    int f6C;                    // 0x6C: how far each flare turns per frame
     int f70;                    // 0x70: how far the flares have spread (grows to f68)
     int sound;                  // 0x74
     SpellFireFlares(int rank, Creature *c, Point3 at, Skill *s);
@@ -152,45 +154,37 @@ public:
 #include "lightset.h"
 #include "vec.h"
 
-#ifdef NONMATCHING
-// NONMATCHING: 133/256 aligned, size 0x3f0 vs 0x408 (saved-register numbering, the loop's Point3 copies and FireFlare's by-value at)
+// A ring of flares starts at the caster and spreads.
 SpellFireFlares::SpellFireFlares(int r, Creature *c, Point3 at, Skill *s) : Spell(r, c, s),
       light(at, 255, 128, 0, -16, 0.0f, 0.538999f)
 {
-    Light *l = &light;
     f1C = c;
-    int v = r * 2 + 0x41;
-    int q = v / 12;
-    f68 = v;
     power = r;
     f24 = s;
+    f68 = r * 2 + 65;
     f70 = 0;
-    f6C = 0x1194 / q;
-    f28 = frameNm + skill->getRankValue(2, rank) * 60;
-    (*(Point3 *)&l->x).z += 0.000022f;
-    lightUpdatePosition(l);
-    int n = f24->getRankValue(3, power);
-    if (n > 16)
-        n = 16;
-    short step = 0xFFFE / n;
-    short a = 0;
-    for (int i = n; i > 0; i--) {
+    f6C = 4500 / (f68 / 12);
+    f28 = frameNm + s->getRankValue(2, r) * 60;
+    light.z += 0.000022f;
+    lightUpdatePosition(&light);
+    int count = f24->getRankValue(3, power);
+    if (count > 16)
+        count = 16;
+    short step = 0xFFFE / count;
+    for (int i = 0; i < count; i++) {
+        int a = i * step;
         Point3 off;
-        off.x = icos(a) * (float)f70;
-        off.y = isin(a) * (float)f70;
+        off.x = icos(a) * f70;
+        off.y = isin(a) * f70;
         off.z = 0.0f;
-        off.x += at.x;
-        off.y += at.y;
-        off.z += at.z;
-        FireFlare *f = new FireFlare(off, power, f1C, f24, a);
-        a += step;
+        off += at;
+        FireFlare *f = new (blockAlloc(sizeof(FireFlare))) FireFlare(off, power, f1C, f24, a);
         if (f)
             listOnewayLink(&flares, (ListHead *)f, f);
     }
     sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862C8, D_004785E8), caster->pos, 1.0f);
     soundMakePersistant(sound);
 }
-#endif
 
 SpellFireFlares::~SpellFireFlares()
 {

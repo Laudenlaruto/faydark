@@ -3,6 +3,7 @@
 #include "list.h"
 #include "vec.h"
 #include "attribute.h"
+#include "insphere.h"
 
 extern char D_00486170[];       // "fx.lmp"
 extern char D_00477AB8[];       // "skull.vif"
@@ -30,6 +31,23 @@ struct BoltSkill : BoltSkillPad {   // the Skill, seen from here: only its vtabl
     virtual short getDamage(int index, int rank, ListHead *list);
 };
 
+struct BoltTurnSkill : BoltSkillPad {   // the same slot, read as an int by msg_run
+    virtual void s08();
+    virtual void s10();
+    virtual void s18();
+    virtual void s20();
+    virtual void s28();
+    virtual void s30();
+    virtual void s38();
+    virtual void s40();
+    virtual void s48();
+    virtual void s50();
+    virtual void s58();
+    virtual void s60();
+    virtual void s68();
+    virtual int getTurn(int index, int rank, ListHead *list);   // degrees a frame
+};
+
 class Skill;
 
 class DiseaseBolt : public Projectile {
@@ -46,27 +64,6 @@ public:
     void msg_draw();
     void msg_collision(GameObject *other);
     void msg_run();
-    void inSphere(Point3 *v)
-    {
-        do {
-            v->x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            v->y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            v->z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-        } while (v->x * v->x + v->y * v->y + v->z * v->z > 1.0f);
-    }
-    void burst(ParticleDef *def, float spread, float speed, Point3 *at, Point3 *v)
-    {
-        inSphere(at);
-        at->x *= spread;
-        at->y *= spread;
-        at->z *= spread;
-        *at += pos;
-        inSphere(v);
-        v->x *= speed;
-        v->y *= speed;
-        v->z *= speed;
-        P_AddParticle(def, at, v, 0.0f);
-    }
 };
 
 // A green-lit skull, turned a quarter and a bit from the bolt's heading.
@@ -115,89 +112,117 @@ DiseaseBolt::DiseaseBolt(short h, int rank, Point3 at, GameObject *owner, Skill 
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486170, D_00477AA0), this, 1.0f);
 }
 
+inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
+
 #ifdef NONMATCHING
-// NONMATCHING (109/135 aligned, size 0x228 vs 0x224: retail strength-reduces the attribute loop to two pointers and
-// lays the early return after the isEnemy branch).
+// NONMATCHING: 131 of 134 instructions, same size: after isEnemy retail branches over a `b` to the end, ours branches to the end itself.
 // The bolt hits anything its caster is an enemy of (or anything, without a caster) once; it poisons with disease
-// (status 0x26) for the skill's damage.
+// (status 0x26) for the skill's damage and hurts for up to 20% more.
 void DiseaseBolt::msg_collision(GameObject *other)
 {
-    if (f78 == 0) {
-        int fl;
-        if (f54.first) {
-            if (((Creature *)f54.first->object)->isEnemy(other) != 0)
-                fl = other->flags;
-            else
-                return;
-        } else {
-            fl = other->flags;
-            if (!(fl & 0x20))
-                f78 = 1;
-        }
-        if (fl & 0x40) {
-            if ((int)eRand() < 0)
-                return;
-        } else if ((fl & 0x20) && (((Creature *)other)->flags64 & 0x200))
+    if (f78)
+        return;
+    int flags;
+    if (f54.first) {
+        if (!((Creature *)f54.first->object)->isEnemy(other))
             return;
-        short dmg = f5C->getDamage(0, f60, &f4C);
-        item::description d;
-        setAttribute(&d, 0x26, dmg, dmg, 0);
-        float lo = dmg;
-        float hi = lo + lo * ((int)eRand() * 0.0000152587890625f) * 0.2f;
-        gameAttackResolver(other, f54.first ? (GameObject *)f54.first->object : 0, lo, hi, 100000, 0, 0, 0, &d, false);
-        f78 = 1;
+        flags = other->flags;
+    } else {
+        flags = other->flags;
+        if (!(flags & 0x20))
+            f78 = 1;
     }
+    if (flags & 0x40) {
+        if ((int)eRand() < 0)
+            return;
+    } else if ((flags & 0x20) && (((Creature *)other)->flags64 & 0x200)) {
+        return;
+    }
+    short damage = f5C->getDamage(0, f60, &f4C);
+    item::description d;
+    setAttribute(&d, 0x26, damage, damage, 0);
+    float least = damage;
+    gameAttackResolver(other, f54.first ? (GameObject *)f54.first->object : 0, least, least + least * randf(this) * 0.2f, 100000, 0, 0, 0,
+                       &d, false);
+    f78 = 1;
 }
 #endif
 
-#ifdef NONMATCHING
 extern char D_00477AD8[];       // the burst sound's name
 extern ParticleDef diseaseParticle1, diseaseParticle2, diseaseParticle3;
 
-// NONMATCHING (415/869 aligned, size 0xc80 vs 0xd94: retail stores the scaled sphere point back to the stack before adding
-// the position and keeps the three rand scales in memory; the frame layout already matches).
-// The bolt's per-frame run: a trail of particles, a turn towards its target, the move, and the burst when it ends.
+// Leaves a trail of particles, turns to its target as fast as the skill's rank lets it, and flies on. It bursts when it hits the
+// ground, has hit somebody and flies into something else, or when its time is over.
 void DiseaseBolt::msg_run()
 {
-    Point3 at;
-    Point3 v;
-    for (int i = 0; i < 5; i++)
-        burst(&diseaseParticle1, 10.0f, 16.0f, &at, &v);
-    for (int i = 0; i < 5; i++)
-        burst(&diseaseParticle2, 15.0f, 5.0f, &at, &v);
-    for (int i = 0; i < 6; i++)
-        burst(&diseaseParticle3, 15.0f, 5.0f, &at, &v);
+    Point3 v, at;
+    for (int i = 0; i < 5; i++) {
+        inSphere(this, &at);
+        at *= 10.0f;
+        at += pos;
+        inSphere(this, &v);
+        v *= 16.0f;
+        P_AddParticle(&diseaseParticle1, &at, &v, 0.0f);
+    }
+    for (int i = 0; i < 5; i++) {
+        inSphere(this, &at);
+        at *= 15.0f;
+        at += pos;
+        inSphere(this, &v);
+        v *= 5.0f;
+        P_AddParticle(&diseaseParticle2, &at, &v, 0.0f);
+    }
+    for (int i = 0; i < 6; i++) {
+        inSphere(this, &at);
+        at *= 15.0f;
+        at += pos;
+        inSphere(this, &v);
+        v *= 5.0f;
+        P_AddParticle(&diseaseParticle3, &at, &v, 0.0f);
+    }
     if (f58.first && f74 < frameNm) {
-        int turn = f5C->getDamage(1, f60, &f4C) * 0xB6;
-        GameObject *t = (GameObject *)f58.first->object;
-        unsigned int diff = iatan2(t->pos.y - pos.y, t->pos.x - pos.x) - heading;
-        int mag = diff < 0 ? -diff : diff;
-        if (mag < turn)
-            heading = heading + diff;
-        else if (diff <= 0)
-            heading = heading - turn;
+        int most = ((BoltTurnSkill *)f5C)->getTurn(1, f60, &f4C) * 0xB6;
+        GameObject *target = (GameObject *)f58.first->object;
+        int turn = iatan2(target->pos.y - pos.y, target->pos.x - pos.x) - heading;
+        if ((turn < 0 ? -turn : turn) < most)
+            heading += turn;
+        else if (turn > 0)
+            heading += most;
         else
-            heading = heading + turn;
+            heading -= most;
         f64.x = icos(heading) * 350.0f;
         f64.y = isin(heading) * 350.0f;
-        f64.z = 0;
+        f64.z = 0.0f;
     }
-    int r = move(f64);
-    if (r & 2) {
-        if (f78)
-            f70 = 0;
-    }
-    if (r & 1)
+    int bumped = move(f64);
+    if ((bumped & 2) && f78)
         f70 = 0;
-    if (frameNm >= f70) {
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486170, D_00477AD8), this, 1.0f);
-        addEffect(0xC, pos);
-        for (int i = 0; i < 10; i++) {
-            burst(&diseaseParticle1, 10.0f, 96.0f, &at, &v);
-            burst(&diseaseParticle2, 15.0f, 30.0f, &at, &v);
-            burst(&diseaseParticle3, 15.0f, 30.0f, &at, &v);
-        }
-        delete this;
+    if (bumped & 1)
+        f70 = 0;
+    if (frameNm < f70)
+        return;
+
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486170, D_00477AD8), this, 1.0f);
+    addEffect(0xC, pos);
+    for (int i = 0; i < 10; i++) {
+        inSphere(this, &at);
+        at *= 10.0f;
+        at += pos;
+        inSphere(this, &v);
+        v *= 96.0f;
+        P_AddParticle(&diseaseParticle1, &at, &v, 0.0f);
+        inSphere(this, &at);
+        at *= 15.0f;
+        at += pos;
+        inSphere(this, &v);
+        v *= 30.0f;
+        P_AddParticle(&diseaseParticle2, &at, &v, 0.0f);
+        inSphere(this, &at);
+        at *= 15.0f;
+        at += pos;
+        inSphere(this, &v);
+        v *= 30.0f;
+        P_AddParticle(&diseaseParticle3, &at, &v, 0.0f);
     }
+    delete this;
 }
-#endif

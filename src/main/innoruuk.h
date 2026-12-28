@@ -44,7 +44,13 @@ public:
     ListHead chain;             // 0x54: the objects the shock already went through (node object at 0xC)
     int endFrame;               // 0x58: the frame the shock ends on
     int f5C;                    // 0x5C
+#ifdef HATEPROJECTILE_RUN        // hateprojectilerun.cpp
+    int sound;                  // 0x60
+    char pad64[0x124 - 0x64];
+    int lightning[8];           // 0x124: the lightning bolts between the objects of the chain (-1 = not yet)
+#else
     char pad60[0x144 - 0x60];
+#endif
     Light light;                // 0x144
     char f180;                  // 0x180
     char f181;                  // 0x181
@@ -57,6 +63,9 @@ public:
     int alreadyChained(GameObject *o);
     void buildShockChainList(Point3 *from);
     void msg_draw();
+#ifdef HATEPROJECTILE_RUN
+    void msg_run();
+#endif
 };
 
 #endif

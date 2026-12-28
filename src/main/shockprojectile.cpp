@@ -1,4 +1,5 @@
 // ShockProjectile (main/ShockProjectile).
+#define SHOCKPROJECTILE_CTOR    // the constructor in gameobject.h
 #include "creature.h"
 #include "innoruuk.h"
 
@@ -39,7 +40,6 @@ ShockProjectile::~ShockProjectile() {}
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
 extern char D_00486108[];       // lump name
 extern char D_00477868[];       // sound sequence name
 float sqrtf(float x);
@@ -58,12 +58,10 @@ struct ShockSkill : ShockSkillPad {   // the Skill, seen from here: only its vta
     virtual void s58();
     virtual void s60();
     virtual void s68();
-    virtual short chainCount(int index, int rank, ListHead *list);
+    virtual int chainCount(int index, int rank, ListHead *list);
 };
 void objectAddToRunList(GameObject *o);
 
-// NONMATCHING: 98/166 aligned, size 0x28c vs 0x2a0: retail keeps a float zero in $f22 for the two zero stores (mine uses
-// $zero) and gives the skill and rank the lower saved registers, `this` the one after them.
 // Lights up in blue-green, hums, and works out how many targets the skill lets it chain through.
 ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, Skill *skill, int rank) : GameObject(at, 0, 0),
       light(at, 0, 0xE1, 0x140, -0x20, 156.0f, 0.0f)
@@ -79,20 +77,19 @@ ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, S
         listOnewayLink(&list194,(ListHead *)caster, caster);
     depth0 = 0;
     range = 341.0f;
+    Point3 *d = &dir;
     float c = icos(this->heading);
     float s = isin(this->heading);
     float inv = 1.0f / sqrtf(c * c + s * s);
-    Point3 *d = &dir;
-    d->z = 0.0f;
-    d->y = s * inv;
     d->x = c * inv;
-    d->x *= range * 0.01666666567f;
-    d->y *= range * 0.01666666567f;
-    maxDepth = ((ShockSkill *)skill)->chainCount(1, rank, &list194) + 1;
+    d->y = s * inv;
+    d->z = 0.0f;
+    dir.x *= range * 0.016666666f;
+    dir.y *= range * 0.016666666f;
+    maxDepth = ((ShockSkill *)this->skill)->chainCount(1, this->rank, &list194) + 1;
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486108, D_00477868), this, 1.0f);
 }
-#endif
 
 // Picks the nearest unchained object of the list at 0x50 within range and links it, then goes on from there until the depth is spent.
 void ShockProjectile::buildShockChainList(Point3 *from)

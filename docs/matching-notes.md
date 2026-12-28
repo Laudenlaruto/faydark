@@ -1079,3 +1079,6 @@ inline of its own (`area(r)`).
 - An address built as base + (index * size + 16n) + a small offset: the struct has a 64-bit member, or the array's real offset differs.
 - The engine mostly sets one `result` variable in every branch and returns once.
 - For the operand order of `addu`, use an inline accessor that returns a reference.
+- `addiu a0,gp` for a text next to `lui`/`addiu` for the same text: retail used a literal, not an extern array.
+- A C function declared `int` instead of `void` changes the argument order and the free registers around its calls (commProcessReal).
+- A 16-byte gap in the frame can be natural: passing `obj->pos` by value leaves one, passing a named local does not.

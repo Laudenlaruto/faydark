@@ -1,31 +1,29 @@
 // PoisonRain::PoisonRain (unit main/SkillPoisonRain), on its own.
 #include "poisonrain.h"
+#include "vec.h"
 
 void *blockAlloc(int size);
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 94/176 aligned, size 0x258 vs 0x2c0: retail passes two more floats (0.65, value+0.675) to LightEffect than its declaration takes.
-// A poison cloud that spreads over a radius for a while, with a green light and an optional sound.
+// A poison cloud that spreads over a radius for a while, with a green light and an optional sound. A caster that is no player gets it 40
+// frames later.
 PoisonRain::PoisonRain(int r, GameObject *owner, Point3 at, Skill *sk, AnimationHeader *anim) : GameObject(at, 0, 0)
 {
     flags |= 0x421B;
     rank = r;
     skill = (PoisonRainSkill *)sk;
     listOnewayLink(&f64, (ListHead *)owner, owner);
-    radius = (float)(skill->getValue(1, rank, &f64) * 12);
-    if ((owner->flags & 0x60) != 0x20)
-        start = 0;
+    radius = skill->getValue(1, rank, &f64) * 12;
+    if ((owner->flags & 0x20) && !(owner->flags & 0x40))
+        start = (int)(frameNm + 40.499997f);
     else
-        start = 40;
-    stop = start + skill->getValue(2, rank, &f64) * 0x3C;
-    if (blockAlloc(0xBC)) {
-        new (blockAlloc(0xBC)) LightEffect(Point3(at.x + 0.0f, at.y, at.z + 12.0f), 0, 1, 0, 255.0f, 0, 100.0f, 0, 255.0f, 0, 100.0f, radius, radius * 2.0f);
-    }
+        start = 0;
+    stop = start + skill->getValue(2, rank, &f64) * 60;
+    new (blockAlloc(0xBC)) LightEffect(at + Point3(0.0f, 0.0f, 12.0f), 0.0f, 255.0f, 0.0f, 100.0f, 0.0f, 255.0f, 0.0f, 100.0f, radius, radius * 2.0f,
+                                       0.65f, skill->getValue(2, rank, &f64) + 0.675f, 0, 1);
     f58 = skill->getValue(0, rank, &f64);
     sound = -1;
     if (anim)
         sound = soundPlaySequence(anim, this, 1.0f);
     objectAddToRunList(this);
 }
-#endif

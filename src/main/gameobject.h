@@ -498,6 +498,9 @@ public:
     Light light;           // 0x70
     FrostStormSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir);
     GameObject *clone();
+#ifdef FROSTSTORMSPELL_RUN       // froststormspellrun.cpp
+    void msg_run();
+#endif
 };
 
 class Sparks : public Projectile {
@@ -587,17 +590,20 @@ public:
 class Skill;
 class GroundPoundEffect : public GameObject {
 public:
-    unsigned char f4C;
-    unsigned char f4D;
-    unsigned char f4E;
-    unsigned char f4F;
+    signed char f4C;
+    signed char f4D;
+    signed char f4E;
+    signed char f4F;
     signed char f50;
     float f54;
     void *f58;
     Light light;           // 0x5C
     ListHead f98;
     GameObject *clone();
-#ifdef NONMATCHING
+#ifdef GROUNDPOUNDEFFECT_RUN    // groundpoundeffectrun.cpp
+    void msg_run();
+#endif
+#if defined(NONMATCHING) || defined(GROUNDPOUNDEFFECT_CTOR)     // skillgroundpound.cpp
     GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Creature *caster);
 #endif
 };
@@ -1009,11 +1015,11 @@ public:
     Point3 f4C;
     Light light;           // 0x58
     int f94;
-    unsigned char f98;
-    unsigned char f99;
+    signed char f98;
+    signed char f99;
     signed char f9A;
     signed char f9B;
-    unsigned char f9C;
+    signed char f9C;
     signed char f9D;
     float fA0;
     float fA4;
@@ -1024,6 +1030,9 @@ public:
     FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n);
 #if defined(NONMATCHING) || defined(FIREBOMBLET_CPP)
     void bounce();
+#endif
+#ifdef FIREBOMBLET_RUN          // firebombletrun.cpp
+    void msg_run();
 #endif
     void setHold(int v);
 #ifdef NONMATCHING
@@ -1102,7 +1111,7 @@ public:
     GameObject *clone();
     void msg_collision(GameObject *other);
     void msg_run();
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(HOLYBOLT_CTOR)     // holyboltctor.cpp
     HolyBolt(Point3 at, int heading, int rank, Creature *owner, Skill *skill);
 #endif
 };
@@ -1184,7 +1193,11 @@ public:
     int endFrame;               // 0x58: the frame it fades out by
     char pad5C[0x120 - 0x5C];
     Point3 dir;                 // 0x120: heading unit vector, scaled by the range
+#ifdef SHOCKPROJECTILE_RUN
+    int lightning[8];           // 0x12C: the lightning bolts between the objects of the chain (-1 = not yet)
+#else
     char pad12C[0x14C - 0x12C];
+#endif
     Light light;                // 0x14C
     char rank;                  // 0x188
     char depth0;                // 0x189 (cleared with the depth below)
@@ -1197,10 +1210,13 @@ public:
     void msg_draw();
     int alreadyChained(GameObject *obj);
     ~ShockProjectile();
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(SHOCKPROJECTILE_CTOR)   // shockprojectile.cpp
     ShockProjectile(Point3 at, short heading, GameObject *caster, Skill *skill, int rank);
 #endif
     void buildShockChainList(Point3 *from);
+#ifdef SHOCKPROJECTILE_RUN               // shockprojectilerun.cpp
+    void msg_run();
+#endif
 };
 
 class Savepoint : public GameObject {

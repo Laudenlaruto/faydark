@@ -59,7 +59,7 @@ void recievePacket(int player, unsigned char *audio)
     int last = -1;
     int i;
     int next;
-    for (i = 0; i < 16; i++) {
+    for (int i = 0; i < 16; i++) {
         int j = i + packetshift;
         Packet *q;
         j %= 16;
@@ -224,7 +224,6 @@ void commHandler(unsigned char *data, int len) { recievePacket(data[0x84], data)
 
 Packet *getBuffer(int player, int slot) { return &packetbuffer[player][(slot + packetshift) % 16]; }
 
-#ifdef NONMATCHING
 // One audio format the device offers (or is opened with).
 struct AudFormat {
     unsigned char type;  // 1 = PCM
@@ -261,23 +260,30 @@ extern int writecount;
 extern int drawFrameNm;
 extern short buffr[0x280];
 int netIsModem();
-extern "C" void lgAudEnumHint(int *hint);
+extern "C" int lgAudEnumHint(int *hint);
 extern "C" int lgAudEnumerate(int index, AudDevice *out);
 extern "C" int lgAudOpen(int index, AudOpenParams *params, int *handle);
-extern "C" void lgAudSetRecordingVolume(int handle, int a, unsigned char vol);
-extern "C" void lgAudStartRecording(int handle);
-extern "C" void lgAudStartPlayback(int handle);
+extern "C" int lgAudSetRecordingVolume(int handle, int a, unsigned char vol);
+extern "C" int lgAudStartRecording(int handle);
+extern "C" int lgAudStartPlayback(int handle);
 extern "C" int lgAudASync(int a, int *result);
 extern "C" int lgAudARead(int handle, int a, void *buf, int *size);
 extern "C" int lgAudAWrite(int handle, int a, void *buf, int *size);
-extern "C" void lgCodecEncode(int c, void *in, int inSize, void *out, int *outSize);
-extern "C" void lgCodecDecode(int c, void *in, int inSize, void *out, int *outSize);
+extern "C" int lgCodecEncode(int c, void *in, int inSize, void *out, int *outSize);
+extern "C" int lgCodecDecode(int c, void *in, int inSize, void *out, int *outSize);
 extern "C" void *memset(void *, int, unsigned);
 int netSendPacket(int handle, int mask, unsigned char *buf, int len);
 
+// advancePacketshift, which retail expands in commProcessReal.
+inline void nextPackets()
+{
+    for (int b = 0; b < 4; b++)
+        packetbuffer[b][packetshift % 16].used = 0;
+    packetshift++;
+    packetshift %= 16;
+}
+
 // Opens the voice device when needed and steps the record / mix / play state machine.
-// NONMATCHING: 412/492 identical, same size; register numbering of the loop counters, the
-// early-return delay slots and the packetshift++ reload differ. The permuter found nothing under 2375 in 5 minutes.
 void commProcessReal()
 {
     int r;
@@ -287,7 +293,6 @@ void commProcessReal()
     unsigned char sendbuf[0x90];
     int len;
     int mix[0x280];
-    int i;
     int n;
 
     if (netNetworkMode == 0)
@@ -304,17 +309,17 @@ void commProcessReal()
         if (!commEnable)
             return;
         lgAudEnumHint(&r);
-        int d = 0;
         if (r == 0 && lastCE == lastlastCE)
             return;
+        int d = 0;
         while (lgAudEnumerate(d, &dev) != 0x80000002) {
             int inIdx = -1;
-            for (i = 0; i < dev.nIn; i++) {
+            for (int i = 0; i < dev.nIn; i++) {
                 if (dev.in[i].type == 1 && dev.in[i].bits == 16 && dev.in[i].lo <= 8000 && dev.in[i].hi >= 8000)
                     inIdx = i;
             }
             int outIdx = -1;
-            for (i = 0; i < dev.nOut; i++) {
+            for (int i = 0; i < dev.nOut; i++) {
                 if (dev.out[i].type == 1 && dev.out[i].bits == 16 && dev.out[i].lo <= 8000 && dev.out[i].hi >= 8000)
                     outIdx = i;
             }
@@ -398,7 +403,7 @@ void commProcessReal()
             buffrfull = 0;
             readcount += n;
             int peak = 0;
-            for (i = 0; i < 0x280; i++) {
+            for (int i = 0; i < 0x280; i++) {
                 int v = buffr[i] << 1;
                 v = (v < 0) ? -v : v;
                 if (!(v < peak))
@@ -427,7 +432,7 @@ void commProcessReal()
                     lgCodecDecode(codec, q, 0x84, buffr, &len);
                     if (mixed == 0)
                         memset(mix, 0, 0xA00);
-                    for (i = 0; i < 0x280; i++)
+                    for (int i = 0; i < 0x280; i++)
                         mix[i] += buffr[i];
                     mixed++;
                 }
@@ -435,7 +440,7 @@ void commProcessReal()
             if (mixed == 0) {
                 memset(buffr, 0, 0x500);
             } else {
-                for (i = 0; i < 0x280; i++) {
+                for (int i = 0; i < 0x280; i++) {
                     int v = mix[i] * commPV / 0x8000;
                     if (v < -0x8000)
                         buffr[i] = -0x8000;
@@ -445,27 +450,24 @@ void commProcessReal()
                         buffr[i] = v;
                 }
             }
-            for (int b = 0; b < 4; b++)
-                packetbuffer[b][packetshift % 16].used = 0;
+            nextPackets();
             buffrmode = 3;
-            int &shift = packetshift;   // retail steps the ring start through its address
-            shift++;
-            shift %= 16;
         }
         case 3:
             buffrout = 0x500 - buffrfull;
-            if (lgAudAWrite(comm_handle, 1, (char *)buffr + buffrfull, &buffrout) != 0)
-                goto close;
+            if (lgAudAWrite(comm_handle, 1, (char *)buffr + buffrfull, &buffrout) != 0) {
+            close:
+                lgAudClose(comm_handle);
+                comm_handle = -1;
+                mask = 1 << netGetLocalPlayerNmSafe(0);
+                netSendMessage(commStatusHandle, &mask, 1);
+                commNameMask = 0;
+                return;
+            }
             buffrmode = 4;
-            continue;
+            break;
+        default:
+            return;
         }
-        return;
     }
-close:
-    lgAudClose(comm_handle);
-    comm_handle = -1;
-    mask = 1 << netGetLocalPlayerNmSafe(0);
-    netSendMessage(commStatusHandle, &mask, 1);
-    commNameMask = 0;
 }
-#endif
