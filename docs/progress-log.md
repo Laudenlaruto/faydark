@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): the GSM library from source
+- src/lib/gsm-1.0: GSM 06.10 of TU Berlin, adapted (README.md there names every change). All 27 functions of it match; new (8): gsm_encode, Gsm_Coder, Cut_Calculation_of_the_LTP_parameters, Gsm_RPE_Encoding, Gsm_RPE_Decoding, Decoding_of_the_coded_Log_Area_Ratios, Short_term_analysis_filtering, Short_term_synthesis_filtering.
+- The decompiled copies in src/lib/lgcodec are gone; lgcodecinit.c and lgcodecgsmencode.c (Logitech's own) stay. Open there: lgCodecOpen, lgFrameEncode, lgFrameDecode.
+
 ## 2026-12-28 (interactive): three functions with the min.s/max.s helper
 - Matched (3): attack__14SpellHarmTouchP10GameObjectPiT2, terminate__22ExplodeArrowProjectilei, msg_run__15RainOfFireSpell; accepted by the owner, evidence in tools/fakematch_exceptions.txt.
 
