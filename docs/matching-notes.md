@@ -1071,3 +1071,5 @@ inline of its own (`area(r)`).
   sit on the wrong side of a `jal`.
 - Elements of a small class type give `(base + offset) + index` addresses where a plain array gives another order (`RouteWay` in route.h).
 - An early `return` in an inline function gives the reversed float compare (`c.lt.s` / `bc1t`) that an `if` around the block does not.
+- The last step of a function in front of the others, with a jump over it: the original was a loop left by `break` (BSAFE's error handling). Needs the owner's yes.
+- `list[i]` and `*p++` give different loops: if retail tests the first element through the original pointer, it was an index.

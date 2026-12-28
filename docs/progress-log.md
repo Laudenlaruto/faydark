@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): RSA BSAFE Crypto-C
+- New: src/lib/bsafe (404 more functions, 3 moved there from src/engine). No source of it is public: written from retail's instructions. How it was
+  built (the engine's compiler, -O2 -G0, no strict aliasing) and the evidence: its README.md.
+- 21 of them are `do { ... break; ... } while (0)`, accepted by the owner one by one (tools/fakematch_exceptions.txt). Do not use the form elsewhere.
+- Open: about 20 close ones (CMP_Add, CMP_Subtract, BERDecodeInt, ...), the UTCTime and GeneralizedTime functions, B_CreateHardwareChooser, _A_EncodeElement, _A_DecodeElement.
+
 ## 2026-12-28 (interactive): three functions with accepted exceptions
 - Matched (3): msg_draw__10HolyStrike, run__15SpellConeOfFireG6Point3s, routeMakeLattice__Fv. Evidence for each in tools/fakematch_exceptions.txt.
 

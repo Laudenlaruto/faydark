@@ -134,3 +134,71 @@ func_013041A8 0x013041A8 0x40   # after X509_CRL_free
 unk_013041E8 0x013041E8 0x28   # after X509_CRL_free
 unk_01304D20 0x01304D20 0x30   # after X509_PUBKEY_get
 unk_01305830 0x01305830 0x40   # after X509_free
+
+# RSA BSAFE Crypto-C (src/lib/bsafe): file-static functions, names chosen here
+InitBlockCryptor 0x013063F8 0x10C
+InitEncrypt 0x013067C0 0x10C
+InitFeedback 0x01306B48 0x10C
+AHEncryptDecryptDestructor 0x01307090 0x24
+AHRandomDestructor 0x01307268 0x24
+InitBlock 0x01307710 0x9C
+EncodeBlockType2 0x01307870 0xFC
+DecodeBlockType1 0x01307970 0x90
+AIT_AESNewHandler 0x01307BB8 0x74
+FeedbackCipherAddInfo 0x01307FA0 0x22C
+FeedbackCipherNewHandler 0x013081D0 0x68
+AIT_ECBAddInfo 0x01308500 0x6C
+CBCEncryptUpdate 0x01309370 0x220
+CBCDecryptUpdate 0x01309590 0x220
+CBCDestroyContext 0x01309810 0x8C
+AMDesDecryptQuery 0x01309940 0x10
+AMDesDecryptInit 0x01309950 0x20
+AMDesDecryptBlock 0x01309970 0x20
+AMDesDecryptNotSupported 0x01309990 0x8
+AMDesDecryptGetBlockLen 0x01309998 0x10
+AMDesEncryptQuery 0x013099D8 0x10
+AMDesEncryptInit 0x013099E8 0x20
+AMDesEncryptBlock 0x01309A08 0x20
+AMDesEncryptNotSupported 0x01309A28 0x8
+AMDesEncryptGetBlockLen 0x01309A30 0x10
+AMDesEdeDecryptQuery 0x01309A70 0x10
+AMDesEdeDecryptInit 0x01309A80 0x50
+AMDesEdeDecryptBlock 0x01309AD0 0x20
+AMDesEdeDecryptNotSupported 0x01309AF0 0x8
+AMDesEdeDecryptGetBlockLen 0x01309AF8 0x10
+AMDesEdeEncryptQuery 0x01309B38 0x10
+AMDesEdeEncryptInit 0x01309B48 0x4C
+AMDesEdeEncryptBlock 0x01309B98 0x20
+AMDesEdeEncryptNotSupported 0x01309BB8 0x8
+AMDesEdeEncryptGetBlockLen 0x01309BC0 0x10
+ECBQuery 0x01309C00 0x10
+ECBInit 0x01309C10 0x4C
+ECBEncryptUpdate 0x01309C60 0x1A4
+ECBDecryptUpdate 0x01309E08 0x1A4
+ECBFinal 0x01309FB0 0x8
+ECBGetBlockLen 0x01309FB8 0x14
+ECBSetContextDestructor 0x01309FD0 0x14
+ECBDestroyContext 0x01309FE8 0x4C
+ECBResetIV 0x0130A038 0x8
+RSAQuery 0x0130A0A0 0x48
+RSAInit 0x0130A0E8 0x58
+RSAUpdate 0x0130A140 0x14
+RSAFinal 0x0130A158 0x18
+DecodePieces 0x0130E8C0 0x218
+HasPieces 0x0130EAD8 0x78
+BeginConstructed 0x0130F498 0xDC
+EndConstructed 0x0130F578 0x4C
+WriteElements 0x0130F5C8 0xDC
+AdoptHelper 0x01319058 0x114
+FindAllocedObject 0x01319338 0x4C
+RSAOperation 0x01319D40 0x14C
+MemorySet 0x0131A140 0x3C
+MemoryCopy 0x0131A180 0x34
+MemoryCompare 0x0131A1B8 0x3C
+MemoryMove 0x0131A1F8 0xA0
+unk_013092A8 0x013092A8 0x8   # ALGORITHM_WRAP_TYPE_TAG, before CBCQuery
+func_0130C6E0 0x0130C6E0 0x1468   # after DEREncodeBool: helpers of the UTCTime and GeneralizedTime functions
+unk_0130F6A8 0x0130F6A8 0x8   # END_OF_CONTENTS, after EndConstructed
+unk_01315D80 0x01315D80 0x1010   # S_BOXES, after DES
+unk_013181A0 0x013181A0 0x8   # KEY_WRAP_TYPE_TAG
+unk_013197F8 0x013197F8 0x160   # PUBLIC_KEY_INFO_TEMPLATE, PRIVATE_KEY_INFO_TEMPLATE, PRIVATE_KEY_INFO_VERSION
