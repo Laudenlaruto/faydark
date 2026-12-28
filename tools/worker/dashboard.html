@@ -123,31 +123,32 @@ details[open] summary { margin-bottom: 6px; }
   <div class="grid tiles" id="tiles"></div>
 
   <div class="card" style="margin-bottom: 12px" id="interactive-card" hidden>
-    <h2>Interactive session <span class="muted" id="interactive-updated"></span></h2>
+    <h2>Working now <span class="muted" id="interactive-updated"></span></h2>
     <div class="scroll"><table id="workers"></table></div>
-    <div class="scroll" style="margin-top: 12px"><table id="landings"></table></div>
+    <div class="sub" id="landings" style="margin-top: 10px"></div>
   </div>
 
   <div class="card" style="margin-bottom: 12px">
-    <h2>What's left <span class="muted" id="left-summary"></span></h2>
+    <h2>What's left</h2>
     <div class="scroll"><table id="remaining"></table></div>
   </div>
 
-  <div class="grid two">
-    <div class="card">
-      <div class="chart-head">
-        <h2 id="chart-title">Functions matched</h2>
-        <div class="seg" role="group" aria-label="Measure">
-          <button data-measure="functions" aria-pressed="true">Functions</button>
-          <button data-measure="bytes" aria-pressed="false">Code bytes</button>
-        </div>
+  <div class="card" style="margin-bottom: 12px">
+    <div class="chart-head">
+      <h2 id="chart-title">Functions matched</h2>
+      <div class="seg" role="group" aria-label="Measure">
+        <button data-measure="functions" aria-pressed="true">Functions</button>
+        <button data-measure="bytes" aria-pressed="false">Code bytes</button>
       </div>
-      <div id="chart"></div>
     </div>
-    <div class="card">
-      <h2>Claude quota</h2>
-      <div id="quota"></div>
-    </div>
+    <div id="chart"></div>
+  </div>
+
+  <details>
+  <summary style="margin: 4px 0 12px">Details: quota, queue, drafts, agent runs and log, permuter farm, commits</summary>
+  <div class="card" style="margin-bottom: 12px">
+    <h2>Claude quota</h2>
+    <div id="quota"></div>
   </div>
 
   <div class="grid half">
@@ -200,6 +201,7 @@ details[open] summary { margin-bottom: 6px; }
     <h2>Recent commits</h2>
     <div class="scroll"><table id="commits"></table></div>
   </div>
+  </details>
 </div>
 <div class="tooltip" id="tip"></div>
 
@@ -251,16 +253,14 @@ function renderInteractive(d) {
   if (!s) return;
   const old = d.now - s.updated > 180;
   $("interactive-updated").textContent = old ? `(as of ${fmtTime(s.updated)})` : "";
-  $("workers").innerHTML = `<tr><th>Worker</th><th>Working on</th><th class="num">Noted, not landed</th><th>Last change</th><th>Status</th></tr>` +
-    s.workers.map((w) => {
-      const busy = !old && !w.state && d.now - w.last < 1200;
-      return `<tr><td style="white-space:nowrap"><strong>${esc(w.name)}</strong></td><td>${esc(w.area)}</td><td class="num">${nf.format(w.noted)}</td>
-        <td class="muted" style="white-space:nowrap">${w.last ? fmtDur(d.now - w.last) + " ago" : "–"}</td>
-        <td style="white-space:nowrap"><span class="status-tag"><span class="dot ${busy ? "good pulse" : ""}"></span>${esc(w.state || (busy ? "working" : "quiet"))}</span></td></tr>`;
-    }).join("");
-  $("landings").innerHTML = `<tr><th>Landing on GitHub</th><th>Status</th></tr>` + (s.landings.length ? s.landings.map((l) => `<tr><td>${esc(l.title)}</td>
-      <td style="white-space:nowrap"><span class="status-tag"><span class="dot ${l.state === "building" ? "good pulse" : ""}"></span>${l.state === "building" ? "full build" : "waiting"}</span></td></tr>`).join("")
-    : `<tr><td class="empty" colspan="2">nothing waiting</td></tr>`);
+  $("workers").innerHTML = s.workers.map((w) => {
+    const busy = !old && !w.state && d.now - w.last < 1200;
+    return `<tr><td style="white-space:nowrap"><span class="status-tag"><span class="dot ${busy ? "good pulse" : ""}"></span><strong>${esc(w.name)}</strong></span></td>
+      <td>${esc(w.area)}${w.state ? ` <span class="muted">(${esc(w.state)})</span>` : ""}</td>
+      <td class="num muted" style="white-space:nowrap">${w.noted ? `${nf.format(w.noted)} ready for review` : ""}</td></tr>`;
+  }).join("");
+  const now = s.landings.filter((l) => l.state === "building"), wait = s.landings.length - now.length;
+  $("landings").textContent = s.landings.length ? `Going to GitHub: ${now.map((l) => l.title).join("; ") || "starting"}${wait ? ` (${wait} more waiting)` : ""}` : "";
 }
 
 function render(d) {
@@ -273,37 +273,20 @@ function render(d) {
     const r = d.runs.find((x) => x.name === a.current);
     detail = r ? `run ${r.name} · ${fmtDur(now - r.start)} · ${r.tools} tool calls · last activity ${fmtDur(now - a.last_activity)} ago` : "";
   } else if (a.state === "limited") detail = `${a.limited_reason ? a.limited_reason + " · " : ""}next run after ${fmtTime(a.limited_until)} (${fmtIn(a.limited_until, now)})`;
-  else if (a.state === "paused") detail = a.paused_by_owner ? "by you, until you resume it (rm build/.agent.pause on nyx)" : a.paused_until ? `until ${fmtTime(a.paused_until)} (${fmtIn(a.paused_until, now)}), or rm build/.agent.pause on nyx` : "rm build/.agent.pause on nyx to resume";
+  else if (a.state === "paused") detail = a.paused_by_owner ? "unattended agent paused by you" : a.paused_until ? `until ${fmtTime(a.paused_until)} (${fmtIn(a.paused_until, now)}), or rm build/.agent.pause on nyx` : "rm build/.agent.pause on nyx to resume";
   else detail = "cron starts the next run within 10 minutes";
   $("state-detail").textContent = detail;
   $("updated").textContent = `updated ${fmtClock(now)} · ${d.head}`;
 
   // tiles
   const p = d.progress;
-  const day24 = d.runs.filter((r) => now - r.start < 86400);
-  const today = day24.filter((r) => r.started !== false || r.name === a.current);
-  const skippedToday = day24.length - today.length;
-  const wip = d.queue.find((u) => u.status === "wip") || d.queue.find((u) => u.status === "todo");
-  const doneUnits = d.queue.filter((u) => u.status === "done").length;
-  const partialUnits = d.queue.filter((u) => u.status === "partial").length;
-  const day = d.history.filter((h) => h.t > now - 86400);
   const before = d.history.filter((h) => h.t <= now - 86400);
-  const dayGain = day.length ? day[day.length - 1].listed - (before.length ? before[before.length - 1].listed : 0) : 0;
+  const dayGain = d.history.length ? d.history[d.history.length - 1].listed - (before.length ? before[before.length - 1].listed : 0) : 0;
+  const share = (p.functions + p.other_functions) / (p.total_functions + p.total_other_functions);
+  const done = p.bytes + p.other_bytes, all = p.total_bytes + p.total_other_bytes;
   $("tiles").innerHTML = [
-    tile("Functions matched", `${nf.format(p.listed)}`,
-      `+${nf.format(dayGain)} in the last 24 h · main code ${nf.format(p.functions)} of ${nf.format(p.total_functions)} (${fmtPct(p.functions / p.total_functions, 1)}) · ` +
-      `small ones outside it ${nf.format(p.other_functions)} of ${nf.format(p.total_other_functions)} · ` +
-      `${nf.format(Math.max(0, p.listed - p.functions - p.other_functions))} the original has no name for`,
-      (p.functions + p.other_functions) / (p.total_functions + p.total_other_functions)),
-    tile("Code bytes from C++", `${fmtPct(p.bytes / p.total_bytes, 3)}`,
-      `${nf.format(p.bytes)} of ${nf.format(p.total_bytes)} bytes`, p.bytes / p.total_bytes),
-    tile("Current unit", wip ? esc(wip.unit.replace(/^main\//, "")) : "–",
-      wip ? `${wip.matched} / ${wip.functions} functions · ${doneUnits} units done, ${partialUnits} partial, of ${d.queue.length}` : "queue empty",
-      wip ? wip.matched / Math.max(1, wip.functions) : 0),
-    tile("Runs, last 24 h", `${today.length}`,
-      `${fmtDur(today.reduce((s, r) => s + (r.duration ?? ((r.end || now) - r.start)), 0))} of agent time · ` +
-      `${today.filter((r) => r.limit || r.capped).length} hit the limit` +
-      (skippedToday ? ` · ${skippedToday} didn't start` : "")),
+    tile("Functions matched", nf.format(p.listed), `${fmtPct(share, 0)} of all · +${nf.format(dayGain)} in the last 24 h`, share),
+    tile("Code done", fmtPct(done / all, 1), `${(done / 1e6).toFixed(2)} of ${(all / 1e6).toFixed(2)} MB`, done / all),
   ].join("");
 
   renderQuota(d);
@@ -318,27 +301,14 @@ function render(d) {
       <td class="num">${u.matched} / ${u.functions}</td>
       <td style="width:90px"><div class="meter small"><span style="width:${(100 * u.matched / Math.max(1, u.functions)).toFixed(1)}%"></span></div></td></tr>`).join("");
 
-  // what's left (docs/remaining.md; drafts counted live)
-  const left = p.total_bytes - p.bytes;
-  $("left-summary").textContent = `(${nf.format(left)} code bytes, ${fmtPct(left / p.total_bytes)}, and ` +
-    `${nf.format(p.total_functions - p.functions)} functions to go)`;
-  const leftTag = { "done": "good", "in progress": "good pulse", "todo": "", "blocked": "critical", "needs approval": "warning" };
-  const doneCell = (r) => {
-    if (r.bytes == null) return `<td class="muted">–</td>`;
-    const x = r.done_bytes / Math.max(1, r.bytes);
-    return `<td style="min-width:120px; white-space:nowrap" title="${nf.format(r.done_bytes)} of ${nf.format(r.bytes)} code bytes">
-      <strong>${fmtPct(x, 1)}</strong>
-      <div class="meter small" style="margin:3px 0"><span style="width:${(100 * x).toFixed(1)}%"></span></div>
-      <span class="muted">${nf.format(r.done_functions)} / ${nf.format(r.functions)} functions</span></td>`;
-  };
-  $("remaining").innerHTML = (d.remaining || []).length ? `<tr><th>Area</th><th>Done</th><th>What's left</th><th class="num">Drafts</th><th>Next step</th><th>Status</th></tr>` +
-    d.remaining.map((r) => `<tr><td style="white-space:nowrap" title="${esc(r.subsystem)}"><strong>${esc(r.area)}</strong></td>
-      ${doneCell(r)}
-      <td>${esc(r.left) || "–"}</td>
-      <td class="num">${r.drafts == null ? "–" : r.drafts}</td>
-      <td class="muted">${esc(r.next) || "–"}</td>
-      <td style="white-space:nowrap">${r.status ? `<span class="status-tag"><span class="dot ${leftTag[r.status] ?? ""}"></span>${esc(r.status)}</span>` : "–"}</td></tr>`).join("")
-    : `<tr><td class="empty">docs/remaining.md not found</td></tr>`;
+  // what's left (docs/remaining.md)
+  $("remaining").innerHTML = (d.remaining || []).map((r) => {
+    const x = r.bytes ? r.done_bytes / r.bytes : null;
+    return `<tr><td style="white-space:nowrap"><strong>${esc(r.area)}</strong></td>
+      <td style="min-width:110px" title="${x == null ? "" : `${nf.format(r.done_functions)} of ${nf.format(r.functions)} functions`}">${x == null ? "–" : `${fmtPct(x, 0)}
+        <div class="meter small" style="margin-top:3px"><span style="width:${(100 * x).toFixed(1)}%"></span></div>`}</td>
+      <td class="muted">${esc(r.left) || "–"}</td></tr>`;
+  }).join("") || `<tr><td class="empty">docs/remaining.md not found</td></tr>`;
 
   // nonmatching
   $("nm-count").textContent = `(${d.nonmatching.length})`;
@@ -524,7 +494,7 @@ function renderQuota(d) {
 // ---- progress chart: one series, step line, crosshair + tooltip
 function drawChart(d) {
   const el = $("chart");
-  const pts = d.history.map((h) => ({ t: h.t, v: h[measure], h }));
+  const pts = d.history.map((h) => ({ t: h.t, v: measure === "functions" ? h.listed : h[measure] + (h.other_bytes || 0), h }));
   $("chart-title").textContent = measure === "functions" ? "Functions matched" : "Code bytes from C++";
   if (pts.length === 0) { el.innerHTML = `<div class="empty">no history yet</div>`; return; }
   pts.push({ t: d.now, v: pts[pts.length - 1].v, h: null });

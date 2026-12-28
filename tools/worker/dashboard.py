@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -43,6 +44,7 @@ GAME_CODE = sum(b - a for a, b in CODE_RANGES)
 LOG_NAME = re.compile(r"^\d{8}-\d{4}$")
 
 _cache: dict = {}
+_busy = threading.Lock()  # one status at a time: the first one after a start takes a while
 
 
 def cached(key, stamp, fn):
@@ -120,16 +122,33 @@ def parse_decompiled(text: str) -> list[str]:
 # ---------------------------------------------------------------- progress
 
 def progress_history(head: str):
-    """One point per commit that changed config/decompiled.txt."""
+    """One point per day (the day's last commit that changed config/decompiled.txt), and every such commit of the last two days."""
     def load():
-        pts = []
+        pts, days, recent = [], {}, time.time() - 2 * 86400
         for line in git("log", "--reverse", "--format=%H%x09%ct%x09%s", "--", "config/decompiled.txt").splitlines():
+            t = int(line.split("\t", 2)[1])
+            days[t if t > recent else -(t // 86400)] = line
+        for line in days.values():
             h, t, subject = line.split("\t", 2)
             names = cached(("decomp-at", h), h, lambda: parse_decompiled(git("show", f"{h}:config/decompiled.txt")))
             pts.append({"t": int(t), "commit": h[:7], "subject": subject,
                         **tally(names)})
         return pts
     return cached("history", head, load)
+
+
+def list_changes(head: str):
+    """[(time, functions added)] of every commit that changed config/decompiled.txt."""
+    def load():
+        out, t = [], 0
+        for line in git("log", "--numstat", "--format=@%ct", "--", "config/decompiled.txt").splitlines():
+            if line.startswith("@"):
+                t = int(line[1:])
+            elif line.strip():
+                a, b = line.split()[:2]
+                out.append((t, int(a) - int(b)))
+        return out
+    return cached("changes", head, load)
 
 
 def unit_functions():
@@ -470,18 +489,22 @@ def agent_state(runs):
 
 
 def status():
+    with _busy:
+        return build_status()
+
+
+def build_status():
     head = git("rev-parse", "HEAD").strip()
     done = set(parse_decompiled((ROOT / "config" / "decompiled.txt").read_text()))
     logs = sorted(LOGDIR.glob("*.log"), reverse=True) if LOGDIR.is_dir() else []
     runs = [parse_run(l) for l in logs if LOG_NAME.match(l.name[:-4])][:60]
     quota = next(({"info": r["quota"], "observed": r["quota_t"]} for r in runs if r["quota"]), None)
     hist = progress_history(head)
+    changes = list_changes(head)
     drafts = nonmatching()
     for r in runs:
         end = r["end"] or time.time()
-        before = [p for p in hist if p["t"] < r["start"]]
-        during = [p for p in hist if r["start"] <= p["t"] <= end + 120]
-        r["functions_delta"] = (during[-1]["listed"] - (before[-1]["listed"] if before else 0)) if during else 0
+        r["functions_delta"] = sum(n for t, n in changes if r["start"] <= t <= end + 120)
     commits = [dict(zip(("commit", "t", "subject", "author"), l.split("\t", 3)))
                for l in git("log", "-20", "--format=%h%x09%ct%x09%s%x09%an").splitlines()]
     return {
