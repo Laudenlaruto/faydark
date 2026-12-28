@@ -189,7 +189,7 @@ ASN1_OBJECT *a;
 	unsigned long l;
 	unsigned char *p;
 	char *s;
-	char tbuf[32];
+	char tbuf[48];	/* RSA's; 32 in SSLeay */
 
 	if (buf_len <= 0) return(0);
 

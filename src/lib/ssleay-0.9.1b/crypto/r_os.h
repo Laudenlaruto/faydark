@@ -5,8 +5,8 @@
 
 typedef struct r_time_st
 	{
-	int day;
-	unsigned int sec;
+	int high;		/* upper half of the seconds */
+	unsigned int sec;	/* lower half */
 	unsigned int nsec;
 	} R_TIME;
 
@@ -19,6 +19,13 @@ typedef struct time_mi_st
 	} TIME_MI;
 
 #define R_ERROR_NULL_ARG	10017
+#ifndef R_ERROR_ALLOC
+#define R_ERROR_ALLOC		10005	/* in r_crypto.h too */
+#endif
+#define R_ERROR_BUFFER_TOO_SMALL	10016
+#define R_ERROR_NO_TIME		10019
+#define R_ERROR_BAD_FORMAT	10020
+#define R_ERROR_BAD_TIME	10022
 #define R_ERROR_NOT_AVAILABLE	10077
 
 int R_time_size(void);
@@ -54,7 +61,8 @@ int time_mi_time(TIME_MI *t);
 int time_mi_loffset(TIME_MI *to, TIME_MI *from, int nsec, int sec);
 int time_mi_cmp(TIME_MI *a, TIME_MI *b, int *result);
 int time_mi_import(TIME_MI *t, int type, unsigned char *data, int len);
-int time_mi_export(TIME_MI *t, int type, unsigned char *data, unsigned char *end, int len);
+int time_mi_export(TIME_MI *t, int type, unsigned char *data, int *outlen, int max);
+int time_mi_offset(TIME_MI *to, TIME_MI *from, long msec);
 
 int R_DIAG_check_stack();
 #define R_DIAG_CHECK_STACK() \

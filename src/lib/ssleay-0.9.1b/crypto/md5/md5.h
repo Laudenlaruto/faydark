@@ -70,11 +70,14 @@ extern "C" {
 #define MD5_LENGTH_BLOCK 8
 #define MD5_DIGEST_LENGTH 16
 
+/* RSA's: 32 bit also where a long has 64 */
+#define MD5_LONG unsigned int
+
 typedef struct MD5state_st
 	{
-	unsigned long A,B,C,D;
-	unsigned long Nl,Nh;
-	unsigned long data[MD5_LBLOCK];
+	MD5_LONG A,B,C,D;
+	MD5_LONG Nl,Nh;
+	MD5_LONG data[MD5_LBLOCK];
 	int num;
 	} MD5_CTX;
 

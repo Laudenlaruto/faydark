@@ -63,7 +63,6 @@
 
 #define HEADER_SIZE   8
 
-#ifndef NO_FP_API
 char *ASN1_d2i_fp(xnew,d2i,in,x)
 char *(*xnew)();
 char *(*d2i)();
@@ -83,7 +82,6 @@ unsigned char **x;
         BIO_free(b);
         return(ret);
         }
-#endif
 
 char *ASN1_d2i_bio(xnew,d2i,in,x)
 char *(*xnew)();

@@ -34,16 +34,14 @@ RSA_METHOD *meth;
 	rsa->cb_data=NULL;
 	if ((rsa->items=R_EITEMS_new()) == NULL) goto err;
 	rsa->references=1;
-	ret=rsa;
 	R_EITEMS_add(rsa->items,1,2,0,(unsigned char *)R_rand_get_default(),0,0);
 	R_EITEMS_add(rsa->items,1,3,0,NULL,0,0);
+	ret=rsa;
 	rsa=NULL;
 err:
-	if (rsa != NULL)
-		{
-		if (rsa->items != NULL) R_EITEMS_free(rsa->items);
-		Free(rsa);
-		}
+	if (rsa == NULL) return(ret);
+	if (rsa->items != NULL) R_EITEMS_free(rsa->items);
+	Free(rsa);
 	return(ret);
 	}
 
@@ -88,12 +86,10 @@ int *len;
 		{
 		if (data != NULL) *data=item->data;
 		if (len != NULL) *len=item->len;
+		return(0);
 		}
-	else
-		{
-		if (data != NULL) *data=NULL;
-		if (len != NULL) *len=0;
-		}
+	if (data != NULL) *data=NULL;
+	if (len != NULL) *len=0;
 	return(0);
 	}
 
@@ -110,9 +106,11 @@ int len;
 int RSA_size(r)
 RSA *r;
 	{
-	int ret=0,index=0;
-	R_EITEM *item=NULL;
+	int ret=0,index;
+	R_EITEM *item;
 
+	item=NULL;
+	index=0;
 	R_EITEMS_find_item(r->items,16,R_ITEM_RSA_N,&index,&item,0);
 	if (item != NULL)
 		{
@@ -130,11 +128,12 @@ unsigned char *sigbuf;
 unsigned int siglen;
 RSA *rsa;
 	{
-	int ret=0,index=0;
-	unsigned int len;
-	unsigned char *s=NULL;
-	R_EITEM *item=NULL;
 	PK_CTX *ctx;
+	R_EITEM *item=NULL;
+	int index=0;
+	unsigned int len;
+	int ret=0;
+	unsigned char *s=NULL;
 
 	if ((ctx=rsa_get_pk_ctx(rsa)) == NULL) goto err;
 	if (R_EITEMS_find_item(rsa->items,16,R_ITEM_RSA_N,&index,&item,0) != 0) goto err;
@@ -266,7 +265,7 @@ long length;
 	if ((PK_decode_rsa_public_key(ret->items,*pp,length,&len) != 0) ||
 		(R_EITEMS_compact(ret->items,0) != 0))
 		{
-		if ((a == NULL) || (*a != ret)) RSA_free(ret);
+		if ((a == NULL) || (ret != *a)) RSA_free(ret);
 		ret=NULL;
 		}
 err:
@@ -351,28 +350,31 @@ RSA *r;
 	{
 	PK_CTX *ctx;
 
-	ctx=r->ctx;
-	if (ctx == NULL)
+	if (r->ctx == NULL)
 		{
 #line 850
 		CRYPTO_w_lock(CRYPTO_LOCK_RSA);
-		ctx=r->ctx;
-		if (ctx == NULL)
+		if (r->ctx == NULL)
 			{
 			ctx=PK_CTX_new();
 			if (ctx != NULL)
 				{
-				if (PK_CTX_set(ctx,r->meth,r->items,0,0) == 0)
-					r->ctx=ctx;
-				else
+				if (PK_CTX_set(ctx,r->meth,r->items,0,0) != 0)
 					{
 					PK_CTX_free(ctx);
 					ctx=NULL;
 					}
+				else
+					r->ctx=ctx;
 				}
 			}
+		else
+			ctx=r->ctx;
 #line 871
 		CRYPTO_w_unlock(CRYPTO_LOCK_RSA);
 		}
+	else
+		ctx=r->ctx;
 	return(ctx);
 	}
+

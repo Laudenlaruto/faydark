@@ -75,7 +75,7 @@ extern "C" {
 #define RC2_DECRYPT	0
 
 /* I need to put in a mod for the alpha - eay */
-#define RC2_INT unsigned int
+#define RC2_INT unsigned short	/* RSA's */
 
 #define RC2_BLOCK	8
 #define RC2_KEY_LENGTH	16

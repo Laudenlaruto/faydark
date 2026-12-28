@@ -139,7 +139,8 @@ int crypto_sslc_decrypt_init(CRYPTO_CTX *ctx, R_DATA *key, R_DATA *iv)
 
 int crypto_sslc_decrypt(CRYPTO_CTX *ctx, unsigned char *in, unsigned int inl, unsigned char *out, unsigned int *outl)
 	{
-	EVP_DecryptUpdate(CIPHER(ctx),out,outl,in,inl);
+	/* EVP_EncryptUpdate, not Decrypt: that is what retail calls */
+	EVP_EncryptUpdate(CIPHER(ctx),out,outl,in,inl);
 	return(0);
 	}
 
@@ -218,12 +219,15 @@ int crypto_sslc_rsa_public_encrypt_init(CRYPTO_CTX *ctx, R_EITEMS *items)
 	ret=R_EITEMS_add(items,1,2,0,(unsigned char *)R_rand_get_default(),0,0);
 	if (ret != 0) return(ret);
 	ret=R_EITEMS_find_item(items,16,4097,&index,&item,0);
-	if (ret != 0) return(ret);
-	if (item == NULL)
-		return(R_ERROR_NOT_FOUND);
-	if (item->len != 1)
+	if (ret == 0)
+		{
+		if (item == NULL)
+			return(R_ERROR_NOT_FOUND);
+		if (item->len == 1)
+			return(PK_CTX_set(PKCTX(ctx),PK_METH_rsa_pkcs1(),items,0,0));
 		return(R_ERROR_BAD_VALUE);
-	return(PK_CTX_set(PKCTX(ctx),PK_METH_rsa_pkcs1(),items,0,0));
+		}
+	return(ret);
 	}
 
 int crypto_sslc_rsa_public_encrypt(CRYPTO_CTX *ctx, unsigned char *in, unsigned int inl, unsigned char *out, unsigned int *outl)
@@ -243,12 +247,15 @@ int crypto_sslc_rsa_public_decrypt_init(CRYPTO_CTX *ctx, R_EITEMS *items)
 	ret=R_EITEMS_add(items,1,2,0,(unsigned char *)R_rand_get_default(),0,0);
 	if (ret != 0) return(ret);
 	ret=R_EITEMS_find_item(items,16,4097,&index,&item,0);
-	if (ret != 0) return(ret);
-	if (item == NULL)
-		return(R_ERROR_NOT_FOUND);
-	if (item->len != 1)
+	if (ret == 0)
+		{
+		if (item == NULL)
+			return(R_ERROR_NOT_FOUND);
+		if (item->len == 1)
+			return(PK_CTX_set(PKCTX(ctx),PK_METH_rsa_pkcs1(),items,0,0));
 		return(R_ERROR_BAD_VALUE);
-	return(PK_CTX_set(PKCTX(ctx),PK_METH_rsa_pkcs1(),items,0,0));
+		}
+	return(ret);
 	}
 
 int crypto_sslc_rsa_public_decrypt(CRYPTO_CTX *ctx, unsigned char *in, unsigned int inl, unsigned char *out, unsigned int *outl)
@@ -268,12 +275,15 @@ int crypto_sslc_rsa_private_encrypt_init(CRYPTO_CTX *ctx, R_EITEMS *items)
 	ret=R_EITEMS_add(items,1,2,0,(unsigned char *)R_rand_get_default(),0,0);
 	if (ret != 0) return(ret);
 	ret=R_EITEMS_find_item(items,16,4097,&index,&item,0);
-	if (ret != 0) return(ret);
-	if (item == NULL)
-		return(R_ERROR_NOT_FOUND);
-	if (item->len != 1)
+	if (ret == 0)
+		{
+		if (item == NULL)
+			return(R_ERROR_NOT_FOUND);
+		if (item->len == 1)
+			return(PK_CTX_set(PKCTX(ctx),PK_METH_rsa_pkcs1(),items,0,0));
 		return(R_ERROR_BAD_VALUE);
-	return(PK_CTX_set(PKCTX(ctx),PK_METH_rsa_pkcs1(),items,0,0));
+		}
+	return(ret);
 	}
 
 int crypto_sslc_rsa_private_encrypt(CRYPTO_CTX *ctx, unsigned char *in, unsigned int inl, unsigned char *out, unsigned int *outl)
@@ -293,15 +303,83 @@ int crypto_sslc_rsa_private_decrypt_init(CRYPTO_CTX *ctx, R_EITEMS *items)
 	ret=R_EITEMS_add(items,1,2,0,(unsigned char *)R_rand_get_default(),0,0);
 	if (ret != 0) return(ret);
 	ret=R_EITEMS_find_item(items,16,4097,&index,&item,0);
-	if (ret != 0) return(ret);
-	if (item == NULL)
-		return(R_ERROR_NOT_FOUND);
-	if (item->len != 1)
+	if (ret == 0)
+		{
+		if (item == NULL)
+			return(R_ERROR_NOT_FOUND);
+		if (item->len == 1)
+			return(PK_CTX_set(PKCTX(ctx),PK_METH_rsa_pkcs1(),items,0,0));
 		return(R_ERROR_BAD_VALUE);
-	return(PK_CTX_set(PKCTX(ctx),PK_METH_rsa_pkcs1(),items,0,0));
+		}
+	return(ret);
 	}
 
 int crypto_sslc_rsa_private_decrypt(CRYPTO_CTX *ctx, unsigned char *in, unsigned int inl, unsigned char *out, unsigned int *outl)
 	{
 	return(PK_priv_dec(PKCTX(ctx),out,outl,(unsigned int)-1,in,inl,0));
+	}
+int crypto_sslc_dh_key_exch_phase_1(CRYPTO_CTX *ctx, unsigned char *out, int *outl)
+	{
+	unsigned int len;
+	int ret,i,j,n,k;
+
+	if (ctx->data == NULL)
+		{
+		ret=R_ERROR_NOT_SUPPORTED;
+		goto end;
+		}
+	if ((ret=PK_phase1(PKCTX(ctx),0)) != 0) goto end;
+	if ((ret=PK_get_info(PKCTX(ctx),PK_GET_SIZE,0,&len)) != 0) goto end;
+	if ((ret=PK_get_pubkey(PKCTX(ctx),out,outl,len,0)) != 0) goto end;
+	n= *outl;
+	if (n < len)
+		{
+		/* zeros in front */
+		k=len-n;
+		for (i=len-1,j=n-1; i>=k; i--,j--)
+			out[i]=out[j];
+		for (; i>=0; i--)
+			out[i]=0;
+		*outl=len;
+		}
+	else if (n > len)
+		ret=R_ERROR_FAILED;
+end:
+	return(ret);
+	}
+int crypto_sslc_dh_key_exch_phase_2(CRYPTO_CTX *ctx, unsigned char *in, int inl, unsigned char *out, int *outl)
+	{
+	unsigned int len;
+	int ret,i,j,n;
+
+	if (ctx->data == NULL)
+		{
+		ret=R_ERROR_NOT_SUPPORTED;
+		goto end;
+		}
+	if ((ret=PK_get_info(PKCTX(ctx),PK_GET_SIZE,0,&len)) != 0) goto end;
+	if (len != inl)
+		{
+		ret=R_ERROR_FAILED;
+		goto end;
+		}
+	if ((ret=PK_phase2(PKCTX(ctx),out,outl,inl,in,inl,0)) != 0)
+		{
+		ret=R_ERROR_FAILED;
+		goto end;
+		}
+	n= *outl;
+	if (n < len)
+		{
+		/* zeros in front */
+		for (i=inl-1,j=n-1; i>=inl-n; i--,j--)
+			out[i]=out[j];
+		for (; i>=0; i--)
+			out[i]=0;
+		*outl=inl;
+		}
+	else if (n > len)
+		ret=R_ERROR_FAILED;
+end:
+	return(ret);
 	}

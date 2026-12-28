@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): SSLeay 0.9.1b, more of RSA's changes
+- Matched (222): the names are in config/decompiled.txt. the connect side of SSL 2 and 3, RSA's BER reader and key
+  format interpreter, its big number layer, DES, RC2, RC4. Assembled with 2.96's assembler now (it fills the delay slot of a plain jump, as RSA's did).
+
 ## 2026-12-28 (interactive): large spell functions, runMusic, commProcessReal
 - Matched (19): __10PoisonRainiP10GameObjectG6Point3P5SkillP15AnimationHeader, __15ShockProjectileG6Point3sP10GameObjectP5Skilli, __15SpellFireFlaresiP8CreatureG6Point3P5Skill, __17GroundPoundEffectG6Point3sP5SkilliP8Creature, __18DarknessProjectileG6Point3T1P5SkilliP10GameObject, __8HolyBoltG6Point3iiP8CreatureP5Skill, __9FireStormiP10GameObjectG6Point3P5Skill, commProcessReal__Fv, msg_run__11DiseaseBolt, msg_run__11FireBomblet, msg_run__14FireStormFlare, msg_run__15FrostStormSpell, msg_run__17GroundPoundEffect, msg_run__18DarknessProjectile, runMusic__Fv, run__12SpellBlessedG6Point3s, run__18SpellAncestralCallG6Point3s, run__18SpellDiseaseEffectG6Point3s, terminate__19ColdArrowProjectilei.
 - gameLoop and SpellDiseaseTrail::run with exceptions the owner accepted (tools/fakematch_exceptions.txt). SpellPlanarSteelEffect::run stays a draft.

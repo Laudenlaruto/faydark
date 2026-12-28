@@ -119,6 +119,7 @@ int n;
 BN_ULONG *tmp;
 	{
 	int i,j,max;
+	BN_ULONG w;
 	BN_ULONG *ap,*rp;
 
 	max=n*2;
@@ -138,8 +139,8 @@ BN_ULONG *tmp;
 	for (i=n-2; i>0; i--)
 		{
 		j--;
-		ap++;
-		rp[j]=bn_mul_add_words(rp,ap,j,ap[-1]);
+		w= *(ap++);
+		rp[j]=bn_mul_add_words(rp,ap,j,w);
 		rp+=2;
 		}
 

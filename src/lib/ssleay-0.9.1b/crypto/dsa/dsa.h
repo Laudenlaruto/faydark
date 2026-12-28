@@ -197,6 +197,10 @@ int	DSA_print_fp();
 #define DSA_F_DSA_SIGN					 106
 #define DSA_F_DSA_SIGN_SETUP				 107
 #define DSA_F_DSA_VERIFY				 108
+/* RSA's */
+#define DSA_F_DSA_SIGN_CB				 105
+#define DSA_F_DSA_SIGN_SETUP_CB				 106
+#define DSA_F_DSA_VERIFY_CB				 108
 
 /* Reason codes. */
 #define DSA_R_NOT_SET					 14	/* RSA's */

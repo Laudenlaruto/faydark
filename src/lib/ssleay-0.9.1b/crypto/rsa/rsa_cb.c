@@ -40,8 +40,11 @@ unsigned char *sigret;
 unsigned int *siglen;
 RSA *rsa;
 	{
-	if (sign_ASN1_OCTET_cb == NULL) return(0);
-	return(sign_ASN1_OCTET_cb(type,m,m_len,sigret,siglen,rsa));
+	int ret=0;
+
+	if (sign_ASN1_OCTET_cb != NULL)
+		ret=(sign_ASN1_OCTET_cb(type,m,m_len,sigret,siglen,rsa));
+	return(ret);
 	}
 
 int RSA_verify_ASN1_OCTET_STRING(dtype, m, m_len, sigbuf, siglen, rsa)
@@ -52,8 +55,11 @@ unsigned char *sigbuf;
 unsigned int siglen;
 RSA *rsa;
 	{
-	if (verify_ASN1_OCTET_cb == NULL) return(0);
-	return(verify_ASN1_OCTET_cb(dtype,m,m_len,sigbuf,siglen,rsa));
+	int ret=0;
+
+	if (verify_ASN1_OCTET_cb != NULL)
+		ret=(verify_ASN1_OCTET_cb(dtype,m,m_len,sigbuf,siglen,rsa));
+	return(ret);
 	}
 
 int SSL_enable_RSA()

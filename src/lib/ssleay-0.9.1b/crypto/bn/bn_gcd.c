@@ -214,3 +214,27 @@ err:
 	return(ret);
 	}
 
+/* Faydark: RSA's: the same for one word */
+BN_ULONG BN_mod_inverse_word(n)
+BN_ULONG n;
+	{
+	BN_ULONG x=0,a=n,y=1;
+	int sign= -1;
+	BN_ULONG b,q,r,t;
+
+	b=(0-n)%n;		/* 2^64 mod n */
+	while (b != 0)
+		{
+		sign= -sign;
+		q=a/b;
+		r=a%b;
+		t=q*y+x;
+		a=b;
+		b=r;
+		x=y;
+		y=t;
+		}
+	if (sign < 0) x=n-x;
+	if (a == 1) return(x%n);
+	return(0);
+	}

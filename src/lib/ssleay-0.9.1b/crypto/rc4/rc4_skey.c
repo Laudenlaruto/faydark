@@ -92,13 +92,13 @@ register unsigned char *data;
         register RC4_INT tmp;
         register int id1,id2;
         register RC4_INT *d;
-        unsigned int i;
+        int i;
         
         d= &(key->data[0]);
-	for (i=0; i<256; i++)
-		d[i]=i;
         key->x = 0;     
         key->y = 0;     
+	for (i=255; i>=0; i--)
+		d[i]=i;
         id1=id2=0;     
 
 #define SK_LOOP(n) { \
@@ -108,12 +108,7 @@ register unsigned char *data;
 		d[(n)]=d[id2]; \
 		d[id2]=tmp; }
 
-	for (i=0; i < 256; i+=4)
-		{
-		SK_LOOP(i+0);
-		SK_LOOP(i+1);
-		SK_LOOP(i+2);
-		SK_LOOP(i+3);
-		}
+	for (i=0; i<256; i++)	/* RSA's: SSLeay does 4 at a time */
+		SK_LOOP(i);
 	}
     

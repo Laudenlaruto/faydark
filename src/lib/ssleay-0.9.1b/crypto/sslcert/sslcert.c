@@ -419,9 +419,9 @@ int SSLCERT_get_serialNumber_info(X509 *x, int *type, unsigned char **data, long
 	ret=sslcert.get_serial_item(x,&item);
 	if (ret)
 		{
-		*type=item.type;
 		*data=item.data;
 		*length=item.length;
+		*type=item.type;
 		}
 	return(ret);
 	}
@@ -898,75 +898,39 @@ long SSLCERT_get_version(X509 *x)
 
 char *SSLCERT_OID_to_string(unsigned char *oid, int len, int short_name)
 	{
-	if ((len != 3) || (oid[0] != 0x55) || (oid[1] != 0x04))
+	if (len != 3)
+		return(NULL);
+	if ((oid[0] != 0x55) || (oid[1] != 0x04))
 		return(NULL);
 	switch (oid[2])
 		{
 	case 3:
-		if (!short_name)
-			return("commonName");
-		else
-			return("CN");
+		return((short_name == 0)?"commonName":"CN");
 	case 4:
-		if (!short_name)
-			return("surname");
-		else
-			return("S");
+		return((short_name == 0)?"surname":"S");
 	case 5:
-		if (!short_name)
-			return("serialNumber");
-		else
-			return("SN");
+		return((short_name == 0)?"serialNumber":"SN");
 	case 6:
-		if (!short_name)
-			return("countryName");
-		else
-			return("C");
+		return((short_name == 0)?"countryName":"C");
 	case 7:
-		if (!short_name)
-			return("localityName");
-		else
-			return("L");
+		return((short_name == 0)?"localityName":"L");
 	case 8:
-		if (!short_name)
-			return("stateOrProvinceName");
-		else
-			return("ST");
+		return((short_name == 0)?"stateOrProvinceName":"ST");
 	case 10:
-		if (!short_name)
-			return("organizationName");
-		else
-			return("O");
+		return((short_name == 0)?"organizationName":"O");
 	case 11:
-		if (!short_name)
-			return("organizationalUnitName");
-		else
-			return("OU");
+		return((short_name == 0)?"organizationalUnitName":"OU");
 	case 12:
-		if (!short_name)
-			return("title");
-		else
-			return("T");
+		return((short_name == 0)?"title":"T");
 	case 13:
-		if (!short_name)
-			return("description");
-		else
-			return("D");
+		return((short_name == 0)?"description":"D");
 	case 42:
-		if (!short_name)
-			return("givenName");
-		else
-			return("G");
+		return((short_name == 0)?"givenName":"G");
 	case 43:
-		if (!short_name)
-			return("initials");
-		else
-			return("I");
+		return((short_name == 0)?"initials":"I");
 	case 45:
-		if (!short_name)
-			return("uniqueIdentifier");
-		else
-			return("UID");
+		return((short_name == 0)?"uniqueIdentifier":"UID");
+	default:
+		return(NULL);
 		}
-	return(NULL);
 	}

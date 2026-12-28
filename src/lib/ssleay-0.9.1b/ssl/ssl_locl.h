@@ -81,6 +81,7 @@
 /* Faydark: RSA's, for SSL_feature_set(), SSL_feature_test() */
 #define SSL_FEATURE_DH		0x01
 #define SSL_FEATURE_DSA		0x02
+#define SSL_FEATURE_eNULL	0x04
 #define SSL_FEATURE_ADH		0x08
 
 #define PKCS1_CHECK

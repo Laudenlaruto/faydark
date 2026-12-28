@@ -142,16 +142,15 @@ EVP_CIPHER_CTX *EVP_CIPHER_CTX_new()
 	{
 	EVP_CIPHER_CTX *ret;
 
-	ret=(EVP_CIPHER_CTX *)Malloc(sizeof(EVP_CIPHER_CTX));
-	if (ret == NULL) goto err;
+	if ((ret=(EVP_CIPHER_CTX *)Malloc(sizeof(EVP_CIPHER_CTX))) == NULL)
+		goto err;
 	ret->cipher=NULL;
 	ret->data=NULL;
 	ret->data_size=0;
 	ret->unknown7C=0;
 	ret->key_len=0;
 	ret->ex_long=0;
-	if (!EVP_CIPHER_CTX_init(ret)) goto err;
-	return(ret);
+	if (EVP_CIPHER_CTX_init(ret)) return(ret);
 err:
 	if (ret != NULL) Free(ret);
 	EVPerr(EVP_F_EVP_CIPHER_CTX_NEW,ERR_R_MALLOC_FAILURE);

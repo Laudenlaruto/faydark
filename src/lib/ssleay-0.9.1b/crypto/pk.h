@@ -13,6 +13,7 @@ typedef struct pk_method_st
 	int (*final)();
 	int (*unknown14)();
 	int (*get)();
+	int (**padding)();	/* RSA: add and check, type 1 and type 2 */
 	} PK_METHOD;
 
 typedef struct pk_ctx_st
@@ -23,7 +24,9 @@ typedef struct pk_ctx_st
 	int flags;
 	} PK_CTX;
 
+#define PK_FLAG_PUBLIC		0x01	/* what a RSA key can do */
 #define PK_FLAG_MALLOCED	0x01
+#define PK_FLAG_PRIVATE		0x04
 
 #define PK_OP_PRIV_ENC		1
 #define PK_OP_PRIV_DEC		2
@@ -32,8 +35,10 @@ typedef struct pk_ctx_st
 #define PK_OP_PHASE1		5
 #define PK_OP_PHASE2		6
 #define PK_OP_GET_PUBKEY	8
+#define PK_OP_VERIFY		9
 #define PK_OP_SIGN		10
 #define PK_GET_EITEM		257
+#define PK_GET_NAME		258	/* of the method for modular exponentiation */
 #define PK_GET_SIZE		259
 
 #define R_ITEM_RSA_N		16
@@ -59,9 +64,9 @@ int PK_encode_pkcs1_digest(unsigned char *out, int *outl, int max, char *oid, un
 int PK_encode_rsa_public_key();
 int PK_decode_rsa_public_key();
 int PK_decode_rsa_private_key();
-struct op_st *OP_rsa_pkcs1_private_key_decode(void);
-struct op_st *OP_rsa_pkcs1_public_key_decode(void);
-struct op_st *OP_rsa_pkcs1_public_key_encode(void);
+unsigned long *OP_rsa_pkcs1_private_key_decode(void);
+unsigned long *OP_rsa_pkcs1_public_key_decode(void);
+unsigned long *OP_rsa_pkcs1_public_key_encode(void);
 int OP_encode();
 int OP_decode();
 

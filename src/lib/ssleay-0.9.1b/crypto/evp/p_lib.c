@@ -345,3 +345,14 @@ EVP_PKEY *pkey;
 		ret=pkey->pkey.dh;
 	return(ret);
 	}
+
+/* Faydark: RSA's */
+int EVP_PKEY_get_num_primes(pkey)
+EVP_PKEY *pkey;
+	{
+	int n;
+
+	if (EVP_PKEY_type(pkey->type) != EVP_PKEY_RSA) return(0);
+	RSA_get(pkey->pkey.rsa,1,NULL,&n);
+	return(n);
+	}

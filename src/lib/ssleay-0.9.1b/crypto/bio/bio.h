@@ -315,6 +315,11 @@ typedef struct bio_f_buffer_ctx_struct
 #define BIO_C_SET_BIND_MODE			131
 #define BIO_C_GET_BIND_MODE			132
 #define BIO_C_FILE_TELL				133
+/* RSA's: the SIO_ functions have a library number of their own */
+#define SIOerr(f,r)	ERR_PUT_error(ERR_LIB_SIO,(f),(r),__FILE__,__LINE__)
+#define SIO_F_SIO_SOCKET_NBIO			109
+#define SIO_R_NOT_SUPPORTED			14
+#define BIO_C_OPEN_FILE				136	/* RSA's */
 #define BIO_C_GET_SOCKS				134
 #define BIO_C_SET_SOCKS				135
 

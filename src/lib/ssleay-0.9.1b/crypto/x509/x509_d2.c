@@ -108,9 +108,9 @@ char *path;
 		X509err(X509_F_X509_STORE_LOAD_LOCATIONS,X509_R_NO_FILE_LOADED);
 		return(0);
 		}
-	if (((i == 0) && (j == 0)) || ((i == 0) && (j == -1)) ||
-		((i == -1) && (j == 0)))
-		return(0);
+	if ((i == 0) && (j == 0)) return(0);
+	if ((i == 0) && (j == -1)) return(0);
+	if ((i == -1) && (j == 0)) return(0);
 	if (((i > 0) && (j == -1)) || ((i == -1) && (j > 0)))
 		return((j < i)?i:j);
 	return(1);

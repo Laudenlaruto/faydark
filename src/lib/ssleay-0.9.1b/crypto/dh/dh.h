@@ -69,10 +69,12 @@ extern "C" {
 
 #define DH_FLAG_CACHE_MONT_P	0x01
 
+#define DH_ITEMS		18	/* the type of all of them in a R_EITEMS */
 #define DH_ITEM_P		1
 #define DH_ITEM_G		2
 #define DH_ITEM_PUB_KEY		3
 #define DH_ITEM_PRIV_KEY	4
+#define DH_ITEM_BITS		5	/* its len: the bits of a private key */
 
 /* Faydark: RSA's: the numbers are in a list, the method is one of the public key methods (pk.h) */
 typedef struct dh_st

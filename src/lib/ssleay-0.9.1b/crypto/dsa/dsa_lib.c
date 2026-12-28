@@ -80,7 +80,6 @@ DSA *DSA_new_internal()
 	ret->p=NULL;
 	ret->q=NULL;
 	ret->g=NULL;
-	ret->flags=DSA_FLAG_CACHE_MONT_P;
 
 	ret->pub_key=NULL;
 	ret->priv_key=NULL;
@@ -88,6 +87,7 @@ DSA *DSA_new_internal()
 	ret->kinv=NULL;
 	ret->r=NULL;
 	ret->method_mont_p=NULL;
+	ret->flags=DSA_FLAG_CACHE_MONT_P;
 
 	ret->references=1;
 	return(ret);
@@ -257,11 +257,11 @@ int DSA_enable_default_method()
 
 	g->dsa_new=DSA_new_internal;
 	g->dsa_free=DSA_free_internal;
-	g->dsa_params_dup=NULL;
 	g->dsa_size=NULL;
 	g->dsa_sign_setup=NULL;
 	g->dsa_sign=NULL;
 	g->dsa_verify=NULL;
+	g->dsa_params_dup=NULL;
 	return(1);
 	}
 

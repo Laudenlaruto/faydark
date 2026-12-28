@@ -115,6 +115,7 @@ typedef struct err_state_st
 #define ERR_LIB_SSL3		23
 #define ERR_LIB_RSAREF		30
 #define ERR_LIB_PROXY		31
+#define ERR_LIB_SIO		16	/* RSA's */
 #define ERR_LIB_BIO		32
 #define ERR_LIB_PKCS7		33
 

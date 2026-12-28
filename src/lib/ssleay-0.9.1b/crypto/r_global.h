@@ -4,6 +4,7 @@
 
 #include "stack.h"
 #include "lhash.h"
+#include "r_os.h"
 
 typedef struct crypto_method_st
 	{
@@ -13,7 +14,7 @@ typedef struct crypto_method_st
 	int (*ctx_final)();
 	int (*get_info)();
 	int (*set_info)();
-	struct crypto_method_funcs_st *funcs;
+	int (**funcs)();		/* what each one of them is depends on the type */
 	int type;
 	char *(*algorithm)();
 	} CRYPTO_METHOD;
@@ -37,7 +38,7 @@ typedef struct r_common_global_st
 	struct dsa_st *(*dsa_params_dup)();
 	CRYPTO_METHOD methods[11];
 	int month_days[2][13];		/* days before each month, second row for leap years */
-	int zero_time[3];		/* an R_TIME */
+	R_TIME zero_time;
 	int unknown23C;
 	unsigned long des_tables[8][64];
 	} R_COMMON_GLOBAL;

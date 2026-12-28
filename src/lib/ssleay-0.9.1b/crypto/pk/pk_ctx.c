@@ -31,7 +31,7 @@ PK_CTX *PK_CTX_new()
 
 void PK_CTX_free(PK_CTX *ctx)
 	{
-	if (ctx->meth->cleanup != NULL)
+	if (ctx->meth != NULL)
 		ctx->meth->cleanup(ctx);
 	if (ctx->items != NULL)
 		R_EITEMS_free(ctx->items);
@@ -117,16 +117,18 @@ int PK_encode_pkcs1_digest(unsigned char *out, int *outl, int max, char *oid, un
 
 	/* SEQUENCE { SEQUENCE { OBJECT, NULL }, OCTET STRING } */
 	len=strlen(oid);
-	total=len+(mdlen+8);
+	total=(len+4)+(mdlen+4);
 	*outl=total+2;
 	if (max < total+2) return(1);
-	out[0]=0x30;
-	out[1]=total;
-	out[2]=0x30;
-	out[3]=total-4-mdlen;
-	out[4]=0x06;
-	out[5]=len;
-	memcpy(&(out[6]),oid,len);
+	p=out;
+	*(p++)=0x30;
+	*(p++)=total;
+	total-=mdlen+4;
+	*(p++)=0x30;
+	*(p++)=total;
+	*(p++)=0x06;
+	*(p++)=len;
+	memcpy(p,oid,len);
 	p= &(out[len+6]);
 	p[0]=0x05;
 	p[1]=0x00;

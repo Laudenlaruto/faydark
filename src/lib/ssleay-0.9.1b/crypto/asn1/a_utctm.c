@@ -59,6 +59,7 @@
 #include <stdio.h>
 #include <time.h>
 #include "cryptlib.h"
+#include "r_os.h"
 #include "asn1.h"
 
 /* ASN1err(ASN1_F_ASN1_UTCTIME_NEW,ASN1_R_UTCTIME_TOO_LONG);
@@ -176,37 +177,28 @@ char *str;
 
 ASN1_UTCTIME *ASN1_UTCTIME_set(s, t)
 ASN1_UTCTIME *s;
-time_t t;
+R_TIME *t;		/* RSA's */
 	{
-	char *p;
-	struct tm *ts;
-#if defined(THREADS) && !defined(WIN32)
-	struct tm data;
-#endif
-
+	if (t == NULL) return(NULL);
 	if (s == NULL)
-		s=ASN1_UTCTIME_new();
-	if (s == NULL)
-		return(NULL);
-
-#if defined(THREADS) && !defined(WIN32)
-	ts=(struct tm *)gmtime_r(&t,&data);
-#else
-	ts=(struct tm *)gmtime(&t);
-#endif
-	p=(char *)s->data;
-	if ((p == NULL) || (s->length < 14))
 		{
-		p=Malloc(20);
-		if (p == NULL) return(NULL);
-		if (s->data != NULL)
-			Free(s->data);
-		s->data=(unsigned char *)p;
+		s=ASN1_UTCTIME_new();
+		if (s == NULL) return(NULL);
+		}
+	if ((s->data == NULL) || (s->length < (unsigned int)17))
+		{
+		if (s->data != NULL) Free(s->data);
+		s->data=(unsigned char *)Malloc(17);
+		if (s->data == NULL) return(NULL);
 		}
 
-	sprintf(p,"%02d%02d%02d%02d%02d%02dZ",ts->tm_year%100,
-		ts->tm_mon+1,ts->tm_mday,ts->tm_hour,ts->tm_min,ts->tm_sec);
-	s->length=strlen(p);
-	s->type=V_ASN1_UTCTIME;
-	return(s);
+	if (R_time_export(t,1,s->data,14) == 0)
+		{
+		s->type=V_ASN1_UTCTIME;
+		s->length=strlen((char *)s->data);
+		return(s);
+		}
+	ASN1err(ASN1_F_ASN1_UTCTIME_SET,ASN1_R_INVALID_TIME_FORMAT);
+	return(NULL);
 	}
+

@@ -105,13 +105,27 @@ char *buf;
 int len;
 	{
 	int n;
+	int (*cb)()=NULL;	/* RSA's */
+	char *arg=NULL;
 	unsigned char mac[MAX_MAC_SIZE];
 	unsigned char *p;
 	int i;
 	unsigned int mac_size=0;
 
+	/* RSA's: the buffers are allocated when they are needed */
+	if (s->s2->rbuf == NULL)
+		{
+		if (!ssl2_setup_buffers(s))
+			return(-1);
+		}
+
 	if (SSL_in_init(s) && !s->in_handshake)
 		{
+		if (s->handshake_func == NULL)
+			{
+			SSLerr(SSL_F_SSL2_READ,SSL_R_UNINITIALIZED);
+			return(-1);
+			}
 		n=s->handshake_func(s);
 		if (n < 0) return(n);
 		if (n == 0)
@@ -144,7 +158,12 @@ int len;
 		{
 		if (s->first_packet)
 			{
-			n=read_n(s,5,SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2,0);
+			if (s->s2->rbuf == NULL)
+				{
+				if (!ssl2_alloc_read_buf(s,s->read_block))
+					return(-1);
+				}
+			n=read_n(s,5,s->read_block,0);
 			if (n <= 0) return(n); /* error or non-blocking */
 			s->first_packet=0;
 			p=s->packet;
@@ -158,7 +177,7 @@ int len;
 			}
 		else
 			{
-			n=read_n(s,2,SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2,0);
+			n=read_n(s,2,s->read_block,0);
 			if (n <= 0) return(n); /* error or non-blocking */
 			}
 		/* part read stuff */
@@ -187,6 +206,11 @@ int len;
 	if (s->rstate == SSL_ST_READ_BODY)
 		{
 		n=s->s2->rlength+2+s->s2->three_byte_header;
+		if (n > s->read_block)
+			{
+			if (!ssl2_alloc_read_buf(s,n))
+				return(-1);
+			}
 		if (n > (int)s->packet_length)
 			{
 			n-=s->packet_length;
@@ -243,7 +267,24 @@ int len;
 		 * they should really be using non-blocking sockets. */
 		if (s->s2->ract_data_length == 0)
 			return(0);
-		return(ssl2_read(s,buf,len));
+		n=ssl2_read(s,buf,len);
+		/* RSA's: tell the application */
+		if (!s->in_handshake)
+			{
+			if (s->app_data_callback != NULL)
+				{
+				cb=s->app_data_callback;
+				arg=s->app_data_arg;
+				}
+			else if (s->ctx->app_data_callback != NULL)
+				{
+				cb=s->ctx->app_data_callback;
+				arg=s->ctx->app_data_arg;
+				}
+			if (cb != NULL)
+				cb(s,SSL_CB_READ,arg);
+			}
+		return(n);
 		}
 	else
 		{
@@ -277,8 +318,8 @@ unsigned int extend;
 		}
 
 	if (!s->read_ahead) max=n;
-	if (max > (unsigned int)(SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2))
-		max=SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2;
+	if (max > (unsigned int)s->read_block)	/* RSA's */
+		max=s->read_block;
 	
 
 	/* Else we want more than we have.
@@ -361,9 +402,16 @@ int len;
 	{
 	unsigned int n,tot;
 	int i;
+	int (*cb)()=NULL;	/* RSA's */
+	char *arg=NULL;
 
 	if (SSL_in_init(s) && !s->in_handshake)
 		{
+		if (s->handshake_func == NULL)
+			{
+			SSLerr(SSL_F_SSL2_WRITE,SSL_R_UNINITIALIZED);
+			return(-1);
+			}
 		i=s->handshake_func(s);
 		if (i < 0) return(i);
 		if (i == 0)
@@ -391,6 +439,22 @@ int len;
 	for (;;)
 		{
 		i=do_ssl_write(s,&(buf[tot]),n);
+		/* RSA's: tell the application */
+		if (!s->in_handshake)
+			{
+			if (s->app_data_callback != NULL)
+				{
+				cb=s->app_data_callback;
+				arg=s->app_data_arg;
+				}
+			else if (s->ctx->app_data_callback != NULL)
+				{
+				cb=s->ctx->app_data_callback;
+				arg=s->ctx->app_data_arg;
+				}
+			if (cb != NULL)
+				cb(s,SSL_CB_WRITE,arg);
+			}
 		if (i <= 0)
 			{
 			s->s2->wnum=tot;
@@ -477,8 +541,8 @@ unsigned int len;
 	/* lets set the pad p */
 	if (s->s2->clear_text)
 		{
-		if (len > SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER)
-			len=SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER;
+		if (len > s->max_send_fragment-2)
+			len=s->max_send_fragment-2;
 		p=0;
 		s->s2->three_byte_header=0;
 		/* len=len; */
@@ -487,11 +551,11 @@ unsigned int len;
 		{
 		bs=EVP_CIPHER_CTX_block_size(s->read.cipher);
 		j=len+mac_size;
-		if ((j > SSL2_MAX_RECORD_LENGTH_3_BYTE_HEADER) &&
+		if ((j > s->max_send_fragment-3) &&
 			(!s->s2->escape))
 			{
-			if (j > SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER)
-				j=SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER;
+			if (j > s->max_send_fragment-2)
+				j=s->max_send_fragment-2;
 			/* set k to the max number of bytes with 2
 			 * byte header */
 			k=j-(j%bs);

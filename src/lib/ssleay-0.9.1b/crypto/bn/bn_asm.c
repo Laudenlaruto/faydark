@@ -257,12 +257,7 @@ BN_ULONG h,l,d;
 
 	i=BN_num_bits_word(d);
 	if ((i != BN_BITS2) && (h > (BN_ULONG)1<<i))
-		{
-#if !defined(NO_STDIO) && !defined(WIN16)
-		fprintf(stderr,"Division would overflow (%d)\n",i);
-#endif
-		abort();
-		}
+		return(0);	/* RSA's; SSLeay calls abort() */
 	i=BN_BITS2-i;
 	if (h >= d) h-=d;
 
@@ -287,14 +282,14 @@ BN_ULONG h,l,d;
 			if ((t&BN_MASK2h) ||
 				((dl*q) <= (
 					(t<<BN_BITS4)+
-					((l&BN_MASK2h)>>BN_BITS4))))
+					((l>>BN_BITS4)&BN_MASK2l))))
 				break;
 			q--;
 			}
 		th=q*dh;
 		tl=q*dl;
 		t=(tl>>BN_BITS4);
-		tl=(tl<<BN_BITS4)&BN_MASK2h;
+		tl=(tl&BN_MASK2l)<<BN_BITS4;
 		th+=t;
 
 		if (l < tl) th++;
@@ -308,7 +303,7 @@ BN_ULONG h,l,d;
 
 		if (--count == 0) break;
 
-		ret=q<<BN_BITS4;
+		ret=(q&BN_MASK2l)<<BN_BITS4;
 		h=((h<<BN_BITS4)|(l>>BN_BITS4))&BN_MASK2;
 		l=(l&BN_MASK2l)<<BN_BITS4;
 		}

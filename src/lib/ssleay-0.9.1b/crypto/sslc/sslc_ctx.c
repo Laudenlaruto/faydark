@@ -104,6 +104,8 @@ int crypto_sslc_des_ctx_init(CRYPTO_CTX *ctx)
 
 int crypto_sslc_digest_ctx_init(CRYPTO_CTX *ctx)
 	{
+	int ret;
+
 	if (ctx->data != NULL)
 		{
 		HMAC_free(DIGEST(ctx));
@@ -111,10 +113,11 @@ int crypto_sslc_digest_ctx_init(CRYPTO_CTX *ctx)
 		}
 	ctx->data=(char *)HMAC_new();
 	if (ctx->data == NULL)
-		return(R_ERROR_ALLOC);
-	if ((DIGEST(ctx)->md=(EVP_MD *)ctx->method->algorithm()) == NULL)
-		return(R_ERROR_FAILED);
-	return(0);
+		ret=R_ERROR_ALLOC;
+	else
+		ret=((DIGEST(ctx)->md=(EVP_MD *)ctx->method->algorithm())
+			== NULL)?R_ERROR_FAILED:0;
+	return(ret);
 	}
 
 int crypto_sslc_digest_ctx_final(CRYPTO_CTX *ctx)

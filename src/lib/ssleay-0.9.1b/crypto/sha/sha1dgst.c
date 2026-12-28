@@ -305,13 +305,19 @@ unsigned char *b;
 
 #ifndef SHA1_ASM
 
+/* RSA's: the rounds are loops, and the variables move on after each step */
+#define SHA1_NEXT() \
+	E=D; D=C; C=ROTATE(B,30); B=A; A=T;
+
 void sha1_block(c, W, num)
 SHA_CTX *c;
 register unsigned long *W;
 int num;
 	{
-	register ULONG A,B,C,D,E,T;
+	ULONG A,B,C,D,E,T;
 	ULONG X[16];
+	ULONG *next,*p,*xa,*xb,*xc,*xd;
+	int i;
 
 	A=c->h0;
 	B=c->h1;
@@ -321,108 +327,65 @@ int num;
 
 	for (;;)
 		{
-	BODY_00_15( 0,A,B,C,D,E,T,W);
-	BODY_00_15( 1,T,A,B,C,D,E,W);
-	BODY_00_15( 2,E,T,A,B,C,D,W);
-	BODY_00_15( 3,D,E,T,A,B,C,W);
-	BODY_00_15( 4,C,D,E,T,A,B,W);
-	BODY_00_15( 5,B,C,D,E,T,A,W);
-	BODY_00_15( 6,A,B,C,D,E,T,W);
-	BODY_00_15( 7,T,A,B,C,D,E,W);
-	BODY_00_15( 8,E,T,A,B,C,D,W);
-	BODY_00_15( 9,D,E,T,A,B,C,W);
-	BODY_00_15(10,C,D,E,T,A,B,W);
-	BODY_00_15(11,B,C,D,E,T,A,W);
-	BODY_00_15(12,A,B,C,D,E,T,W);
-	BODY_00_15(13,T,A,B,C,D,E,W);
-	BODY_00_15(14,E,T,A,B,C,D,W);
-	BODY_00_15(15,D,E,T,A,B,C,W);
-	BODY_16_19(16,C,D,E,T,A,B,W,W,W,W);
-	BODY_16_19(17,B,C,D,E,T,A,W,W,W,W);
-	BODY_16_19(18,A,B,C,D,E,T,W,W,W,W);
-	BODY_16_19(19,T,A,B,C,D,E,W,W,W,X);
+		next=W+16;
+		p=W;
+		for (i=0; i<16; i++)
+			{
+			T= *(p++)+E+K_00_19+ROTATE(A,5)+F_00_19(B,C,D);
+			SHA1_NEXT();
+			}
+		/* the words are read from W until they are in X */
+		xd=W;
+		for (i=16; i<20; i++)
+			{
+			if (i == 19) xd=X;
+			Xupdate(T,i,W,W,W,xd);
+			T+=E+(ROTATE(A,5)+K_00_19)+F_00_19(B,C,D);
+			SHA1_NEXT();
+			}
+		xb=W;
+		xa=xb;
+		for (i=20; i<40; i++)
+			{
+			if (i == 24) W=X;
+			if (i == 30) xb=X;
+			if (i == 32) xa=X;
+			Xupdate(T,i,xa,xb,W,X);
+			T+=E+(ROTATE(A,5)+K_20_39)+F_20_39(B,C,D);
+			SHA1_NEXT();
+			}
+		for (i=40; i<60; i++)
+			{
+			Xupdate(T,i,X,X,X,X);
+			T+=E+(ROTATE(A,5)+K_40_59)+F_40_59(B,C,D);
+			SHA1_NEXT();
+			}
+		for (i=60; i<80; i++)
+			{
+			Xupdate(T,i,X,X,X,X);
+			T=T+E+K_60_79+ROTATE(A,5)+F_60_79(B,C,D);
+			SHA1_NEXT();
+			}
 
-	BODY_20_31(20,E,T,A,B,C,D,W,W,W,X);
-	BODY_20_31(21,D,E,T,A,B,C,W,W,W,X);
-	BODY_20_31(22,C,D,E,T,A,B,W,W,W,X);
-	BODY_20_31(23,B,C,D,E,T,A,W,W,W,X);
-	BODY_20_31(24,A,B,C,D,E,T,W,W,X,X);
-	BODY_20_31(25,T,A,B,C,D,E,W,W,X,X);
-	BODY_20_31(26,E,T,A,B,C,D,W,W,X,X);
-	BODY_20_31(27,D,E,T,A,B,C,W,W,X,X);
-	BODY_20_31(28,C,D,E,T,A,B,W,W,X,X);
-	BODY_20_31(29,B,C,D,E,T,A,W,W,X,X);
-	BODY_20_31(30,A,B,C,D,E,T,W,X,X,X);
-	BODY_20_31(31,T,A,B,C,D,E,W,X,X,X);
-	BODY_32_39(32,E,T,A,B,C,D,X);
-	BODY_32_39(33,D,E,T,A,B,C,X);
-	BODY_32_39(34,C,D,E,T,A,B,X);
-	BODY_32_39(35,B,C,D,E,T,A,X);
-	BODY_32_39(36,A,B,C,D,E,T,X);
-	BODY_32_39(37,T,A,B,C,D,E,X);
-	BODY_32_39(38,E,T,A,B,C,D,X);
-	BODY_32_39(39,D,E,T,A,B,C,X);
+		c->h0=(c->h0+A)&0xffffffffL;
+		c->h1=(c->h1+B)&0xffffffffL;
+		c->h2=(c->h2+C)&0xffffffffL;
+		c->h3=(c->h3+D)&0xffffffffL;
+		c->h4=(c->h4+E)&0xffffffffL;
 
-	BODY_40_59(40,C,D,E,T,A,B,X);
-	BODY_40_59(41,B,C,D,E,T,A,X);
-	BODY_40_59(42,A,B,C,D,E,T,X);
-	BODY_40_59(43,T,A,B,C,D,E,X);
-	BODY_40_59(44,E,T,A,B,C,D,X);
-	BODY_40_59(45,D,E,T,A,B,C,X);
-	BODY_40_59(46,C,D,E,T,A,B,X);
-	BODY_40_59(47,B,C,D,E,T,A,X);
-	BODY_40_59(48,A,B,C,D,E,T,X);
-	BODY_40_59(49,T,A,B,C,D,E,X);
-	BODY_40_59(50,E,T,A,B,C,D,X);
-	BODY_40_59(51,D,E,T,A,B,C,X);
-	BODY_40_59(52,C,D,E,T,A,B,X);
-	BODY_40_59(53,B,C,D,E,T,A,X);
-	BODY_40_59(54,A,B,C,D,E,T,X);
-	BODY_40_59(55,T,A,B,C,D,E,X);
-	BODY_40_59(56,E,T,A,B,C,D,X);
-	BODY_40_59(57,D,E,T,A,B,C,X);
-	BODY_40_59(58,C,D,E,T,A,B,X);
-	BODY_40_59(59,B,C,D,E,T,A,X);
+		num-=64;
+		if (num <= 0) break;
 
-	BODY_60_79(60,A,B,C,D,E,T,X);
-	BODY_60_79(61,T,A,B,C,D,E,X);
-	BODY_60_79(62,E,T,A,B,C,D,X);
-	BODY_60_79(63,D,E,T,A,B,C,X);
-	BODY_60_79(64,C,D,E,T,A,B,X);
-	BODY_60_79(65,B,C,D,E,T,A,X);
-	BODY_60_79(66,A,B,C,D,E,T,X);
-	BODY_60_79(67,T,A,B,C,D,E,X);
-	BODY_60_79(68,E,T,A,B,C,D,X);
-	BODY_60_79(69,D,E,T,A,B,C,X);
-	BODY_60_79(70,C,D,E,T,A,B,X);
-	BODY_60_79(71,B,C,D,E,T,A,X);
-	BODY_60_79(72,A,B,C,D,E,T,X);
-	BODY_60_79(73,T,A,B,C,D,E,X);
-	BODY_60_79(74,E,T,A,B,C,D,X);
-	BODY_60_79(75,D,E,T,A,B,C,X);
-	BODY_60_79(76,C,D,E,T,A,B,X);
-	BODY_60_79(77,B,C,D,E,T,A,X);
-	BODY_60_79(78,A,B,C,D,E,T,X);
-	BODY_60_79(79,T,A,B,C,D,E,X);
-	
-	c->h0=(c->h0+E)&0xffffffffL; 
-	c->h1=(c->h1+T)&0xffffffffL;
-	c->h2=(c->h2+A)&0xffffffffL;
-	c->h3=(c->h3+B)&0xffffffffL;
-	c->h4=(c->h4+C)&0xffffffffL;
+		A=c->h0;
+		B=c->h1;
+		C=c->h2;
+		D=c->h3;
+		E=c->h4;
 
-	num-=64;
-	if (num <= 0) break;
-
-	A=c->h0;
-	B=c->h1;
-	C=c->h2;
-	D=c->h3;
-	E=c->h4;
-
-	W+=16;
+		W=next;
 		}
 	}
+
 #endif
 
 void SHA1_Final(md, c)

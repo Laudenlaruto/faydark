@@ -285,7 +285,24 @@ STACK *st;
 	st->num=0;
 	}
 
-void sk_pop_free(st,func)
+/* Faydark: RSA's */
+int sk_move(st,from,to)
+STACK *st;
+int from,to;
+	{
+	char *data;
+
+	if ((from < 0) || (from >= st->num)) return(-1);
+	data=st->data[from];
+	sk_delete(st,from);
+	if (to)
+		return(sk_push(st,data));
+	else
+		return(sk_insert(st,data,0));
+	}
+
+/* Faydark: RSA's */
+void sk_clear(st,func)
 STACK *st;
 void (*func)();
 	{
@@ -295,6 +312,14 @@ void (*func)();
 	for (i=0; i<st->num; i++)
 		if (st->data[i] != NULL)
 			func(st->data[i]);
+	sk_zero(st);
+	}
+
+void sk_pop_free(st,func)
+STACK *st;
+void (*func)();
+	{
+	sk_clear(st,func);
 	sk_free(st);
 	}
 

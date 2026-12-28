@@ -59,6 +59,7 @@
 #include <stdio.h>
 #include "cryptlib.h"
 #include "bn_lcl.h"
+#include "bn_me.h"
 
 #define TABLE_SIZE	16
 
@@ -310,6 +311,7 @@ err:
 /* #endif */
 
 /* #ifdef MONT_MUL_MOD */
+/* RSA's: works on the words itself, as bn_mod_exp_word() does */
 int BN_mod_exp_mont(rr,a,p,m,ctx,in_mont)
 BIGNUM *rr;
 BIGNUM *a;
@@ -318,141 +320,138 @@ BIGNUM *m;
 BN_CTX *ctx;
 BN_MONT_CTX *in_mont;
 	{
-	int i,j,bits,ret=0,wstart,wend,window,wvalue;
-	int start=1,ts=0;
-	BIGNUM *d,*aa,*r;
-	BIGNUM val[TABLE_SIZE];
-	BN_MONT_CTX *mont=NULL;
+	BN_ULONG *table[16];
+	unsigned char *exp=NULL;
+	int ret=0,i,c,zeros,n,start,num,window;
+	BIGNUM *val,*tmp2,*xx,*tmp,*aa;
+	BN_MONT_CTX *mont;
+	BN_ULONG *t,*t2,*x,*np,n0;
 
-	bn_check_top(a);
-	bn_check_top(p);
-	bn_check_top(m);
+	if (!(m->d[0] & 1)) return(0);
+	start=ctx->tos;
 
-	if (!(m->d[0] & 1))
+	if (BN_is_zero(a))
 		{
-		BNerr(BN_F_BN_MOD_EXP_MONT,BN_R_CALLED_WITH_EVEN_MODULUS);
-		return(0);
+		BN_zero(rr);
+		return(1);
 		}
-	d= &(ctx->bn[ctx->tos++]);
-	r= &(ctx->bn[ctx->tos++]);
-	bits=BN_num_bits(p);
-	if (bits == 0)
+	if (BN_is_zero(p))
 		{
-		BN_one(r);
+		BN_one(rr);
+		return(1);
+		}
+	if (BN_is_one(p))
+		{
+		BN_copy(rr,a);
 		return(1);
 		}
 
-	/* If this is not done, things will break in the montgomery
-	 * part */
-
-#if 1
 	if (in_mont != NULL)
 		mont=in_mont;
 	else
-#endif
 		{
 		if ((mont=BN_MONT_CTX_new()) == NULL) goto err;
-		if (!BN_MONT_CTX_set(mont,m,ctx)) goto err;
+		if (!BN_MONT_CTX_set_word(mont,m,ctx)) goto err;
 		}
 
-	BN_init(&val[0]);
-	ts=1;
-	if (BN_ucmp(a,m) >= 0)
-		{
-		BN_mod(&(val[0]),a,m,ctx);
-		aa= &(val[0]);
-		}
-	else
+	BN_gen_exp_bits(p,&exp,0,ctx);
+	ctx->tos++;
+	num=exp[3];
+	window=(2*BN_BITS2+exp[2]-1)/exp[2];	/* bytes for a word of p */
+	exp+=4;
+	n=mont->N.top;
+
+	if ((a->top == n) && (a->d[n-1] < m->d[n-1]))
 		aa=a;
-	if (!BN_to_montgomery(&(val[0]),aa,mont,ctx)) goto err; /* 1 */
-	if (!BN_mod_mul_montgomery(d,&(val[0]),&(val[0]),mont,ctx)) goto err; /* 2 */
-
-	if (bits <= 20) /* This is probably 3 or 0x10001, so just do singles */
-		window=1;
-	else if (bits >= 256)
-		window=5;	/* max size of window */
-	else if (bits >= 128)
-		window=4;
+	else if (a->top < n)
+		{
+		aa= &(ctx->bn[ctx->tos++]);
+		aa->top=a->top;
+		bn_zexpand(aa,n);
+		for (i=0; i<a->top; i++)
+			aa->d[i]=a->d[i];
+		}
 	else
-		window=3;
-
-	j=1<<(window-1);
-	for (i=1; i<j; i++)
 		{
-		BN_init(&(val[i]));
-		if (!BN_mod_mul_montgomery(&(val[i]),&(val[i-1]),d,mont,ctx))
-			goto err;
+		aa= &(ctx->bn[ctx->tos++]);
+		if (!BN_mod(aa,a,m,ctx)) goto err;
+		bn_zexpand(aa,n);
 		}
-	ts=i;
 
-	start=1;	/* This is used to avoid multiplication etc
-			 * when there is only the value '1' in the
-			 * buffer. */
-	wvalue=0;	/* The 'value' of the window */
-	wstart=bits-1;	/* The top bit of the window */
-	wend=0;		/* The bottom bit of the window */
+	i=num*n+(p->top*window+5)/4;
+	val= &(ctx->bn[ctx->tos++]);
+	tmp2= &(ctx->bn[ctx->tos++]);
+	xx= &(ctx->bn[ctx->tos++]);
+	tmp= &(ctx->bn[ctx->tos++]);
 
-        if (!BN_to_montgomery(r,BN_value_one(),mont,ctx)) goto err;
-	for (;;)
+	bn_wexpand(rr,n);
+	bn_wexpand(tmp2,n*4);
+	bn_wexpand(xx,n*2);
+	bn_wexpand(val,i);
+	bn_wexpand(tmp,n*2);
+	table[0]=val->d;
+	t=tmp->d;
+	t2=tmp2->d;
+	x=xx->d;
+	np=mont->N.d;
+	n0=mont->n0;
+
+	bn_mul_normal(t,aa->d,n,mont->RR.d,n);
+	bn_from_montgomery_words(table[0],t,np,n,n0);
+	if (num > 1)
 		{
-		if (BN_is_bit_set(p,wstart) == 0)
+		bn_sqr_normal(t,table[0],n,t2);
+		bn_from_montgomery_words(t2,t,np,n,n0);
+		for (i=1; i<num; i++)
 			{
-			if (!start)
-				{
-				if (!BN_mod_mul_montgomery(r,r,r,mont,ctx))
-				goto err;
-				}
-			if (wstart == 0) break;
-			wstart--;
-			continue;
+			table[i]=table[i-1]+n;
+			bn_mul_normal(t,table[i-1],n,t2,n);
+			bn_from_montgomery_words(table[i],t,np,n,n0);
 			}
-		/* We now have wstart on a 'set' bit, we now need to work out
-		 * how bit a window to do.  To do this we need to scan
-		 * forward until the last set bit before the end of the
-		 * window */
-		j=wstart;
-		wvalue=1;
-		wend=0;
-		for (i=1; i<window; i++)
-			{
-			if (wstart-i < 0) break;
-			if (BN_is_bit_set(p,wstart-i))
-				{
-				wvalue<<=(i-wend);
-				wvalue|=1;
-				wend=i;
-				}
-			}
-
-		/* wend is the size of the current window */
-		j=wend+1;
-		/* add the 'bytes above' */
-		if (!start)
-			for (i=0; i<j; i++)
-				{
-				if (!BN_mod_mul_montgomery(r,r,r,mont,ctx))
-					goto err;
-				}
-		
-		/* wvalue will be an odd number < 2^window */
-		if (!BN_mod_mul_montgomery(r,r,&(val[wvalue>>1]),mont,ctx))
-			goto err;
-
-		/* move the 'window' down further */
-		wstart-=wend+1;
-		wvalue=0;
-		start=0;
-		if (wstart < 0) break;
 		}
-	BN_from_montgomery(rr,r,mont,ctx);
+
+	c= *(exp++);
+	zeros= *(exp++);
+	memcpy(x,table[c>>1],n*sizeof(BN_ULONG));
+	while (zeros != 0)
+		{
+		for (i=0; i<zeros; i++)
+			{
+			bn_sqr_normal(t,x,n,t2);
+			bn_from_montgomery_words(x,t,np,n,n0);
+			}
+		c= *(exp++);
+		zeros= *(exp++);
+		if ((c == 0) && (zeros == 0)) goto zero;
+		if ((zeros != 0) || (c != 1))
+			{
+			bn_mul_normal(t,x,n,table[c>>1],n);
+			bn_from_montgomery_words(x,t,np,n,n0);
+			if (ctx->flags & BN_FLG_STOP) goto err;
+			}
+		else
+			{
+			/* the last one: aa is not in montgomery form, so
+			 * the result is not either */
+			bn_mul_normal(t,x,n,aa->d,n);
+			bn_from_montgomery_words(rr->d,t,np,n,n0);
+			goto end;
+			}
+		}
+zero:
+	for (i=n; i<n*2; i++)
+		x[i]=0;
+	bn_from_montgomery_words(rr->d,x,np,n,n0);
+end:
+	rr->top=n;
 	ret=1;
+	bn_fix_top(rr);
 err:
 	if ((in_mont == NULL) && (mont != NULL)) BN_MONT_CTX_free(mont);
-	ctx->tos-=2;
-	for (i=0; i<ts; i++)
-		BN_clear_free(&(val[i]));
+	ctx->tos=start;
 	return(ret);
 	}
+
 /* #endif */
 
 /* The old fallback, simple version :-) */

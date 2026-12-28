@@ -106,7 +106,7 @@ extern "C" {
 #define EVP_CAST5_KEY_SIZE		16
 #define EVP_RC5_32_12_16_KEY_SIZE	16
 #define EVP_MAX_MD_SIZE			20	/* RSA's; SSLeay: 16+20, the SSLv3 md5+sha1 type */
-#define EVP_MAX_KEY_LENGTH		24
+#define EVP_MAX_KEY_LENGTH		32 /* RSA's; 24 in SSLeay */
 #define EVP_MAX_IV_LENGTH		32
 
 #ifndef NO_RSA
@@ -806,8 +806,8 @@ int EVP_CIPHER_get_asn1_iv();
 #define EVP_F_EVP_PKEY_DECRYPT				 104
 #define EVP_F_EVP_PKEY_ENCRYPT				 105
 #define EVP_F_EVP_PKEY_NEW				 107
-#define EVP_F_EVP_SIGNFINAL				 107
-#define EVP_F_EVP_VERIFYFINAL				 108
+#define EVP_F_EVP_SIGNFINAL				 122
+#define EVP_F_EVP_VERIFYFINAL				 123
 #define EVP_F_RC2_MAGIC_TO_METH				 109
 
 /* Reason codes. */
@@ -815,13 +815,13 @@ int EVP_CIPHER_get_asn1_iv();
 #define EVP_R_DIFFERENT_KEY_TYPES			 102
 #define EVP_R_IV_TOO_LARGE				 102
 #define EVP_R_MISSING_PARMATERS				 115
-#define EVP_R_NO_SIGN_FUNCTION_CONFIGURED		 104
-#define EVP_R_NO_VERIFY_FUNCTION_CONFIGURED		 105
+#define EVP_R_NO_SIGN_FUNCTION_CONFIGURED		 118
+#define EVP_R_NO_VERIFY_FUNCTION_CONFIGURED		 119
 #define EVP_R_PUBLIC_KEY_NOT_RSA			 106
 #define EVP_R_UNSUPPORTED_CIPHER			 107
 #define EVP_R_UNSUPPORTED_KEY_SIZE			 108
 #define EVP_R_WRONG_FINAL_BLOCK_LENGTH			 121
-#define EVP_R_WRONG_PUBLIC_KEY_TYPE			 110
+#define EVP_R_WRONG_PUBLIC_KEY_TYPE			 122
  
 #ifdef  __cplusplus
 }

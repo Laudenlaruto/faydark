@@ -196,7 +196,7 @@ int which;
 	EVP_CIPHER *c;
 	EVP_MD *m;
 	SSL_CRYPT_STATE *state;	/* RSA's */
-	int exp,n,i,j,k;
+	int exp,n,i,j,k,exp_label_len;
 
 	exp=(s->s3->tmp.new_cipher->algorithms & SSL_EXPORT)?1:0;
 	c=s->s3->tmp.new_sym_enc;
@@ -235,7 +235,8 @@ int which;
 
 	p=s->s3->tmp.key_block;
 	i=EVP_MD_size(m);
-	j=(exp)?SSL_EXP_KEY_BYTES(s->s3->tmp.new_cipher):EVP_CIPHER_key_length(c);
+	if ((j=SSL_EXP_KEY_BYTES(s->s3->tmp.new_cipher)) == 0)
+		j=EVP_CIPHER_key_length(c);
 	k=EVP_CIPHER_iv_length(c);
 	if (	(which == SSL3_CHANGE_CIPHER_CLIENT_WRITE) ||
 		(which == SSL3_CHANGE_CIPHER_SERVER_READ))
@@ -244,6 +245,7 @@ int which;
 		key= &(p[ n]); n+=j+j;
 		iv=  &(p[ n]); n+=k+k;
 		exp_label=(unsigned char *)TLS_MD_CLIENT_WRITE_KEY_CONST;
+		exp_label_len=TLS_MD_CLIENT_WRITE_KEY_CONST_SIZE;
 		client_write=1;
 		}
 	else
@@ -253,6 +255,7 @@ int which;
 		key= &(p[ n]); n+=j+k;
 		iv=  &(p[ n]); n+=k;
 		exp_label=(unsigned char *)TLS_MD_SERVER_WRITE_KEY_CONST;
+		exp_label_len=TLS_MD_SERVER_WRITE_KEY_CONST_SIZE;
 		client_write=0;
 		}
 
@@ -269,8 +272,8 @@ int which;
 		 * same value since only the correct one will be used :-).
 		 */
 		p=buf;
-		memcpy(p,exp_label,TLS_MD_CLIENT_WRITE_KEY_CONST_SIZE);
-		p+=TLS_MD_CLIENT_WRITE_KEY_CONST_SIZE;
+		memcpy(p,exp_label,exp_label_len);
+		p+=exp_label_len;
 		memcpy(p,s->s3->client_random,SSL3_RANDOM_SIZE);
 		p+=SSL3_RANDOM_SIZE;
 		memcpy(p,s->s3->server_random,SSL3_RANDOM_SIZE);
@@ -359,7 +362,7 @@ printf("pre-master\n");
 { int z; for (z=0; z<s->session->master_key_length; z++) printf("%02X%c",s->session->master_key[z],((z+1)%16)?' ':'\n'); }
 #endif
 	if (!tls1_generate_key_block(s,p1,p2,num))
-		return(0);
+		goto err2;
 	memset(p2,0,num);
 	Free(p2);
 #ifdef TLS_DEBUG
@@ -370,6 +373,7 @@ printf("\nkey block\n");
 	return(1);
 err:
 	SSLerr(SSL_F_TLS1_SETUP_KEY_BLOCK,ERR_R_MALLOC_FAILURE);
+err2:
 	return(0);
 	}
 

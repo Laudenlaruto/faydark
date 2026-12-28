@@ -125,6 +125,46 @@ int len;
 	return(len);
 	}
 
+/* Faydark: RSA's */
+int BUF_MEM_append(b,data,len)
+BUF_MEM *b;
+char *data;
+int len;
+	{
+	int off,n,ret;
+
+	off=b->length;
+	n=off+len;
+	ret=BUF_MEM_grow(b,n);
+	if (ret == n)
+		memcpy(&(b->data[off]),data,len);
+	return(ret);
+	}
+
+/* Faydark: RSA's: take the first bytes out */
+int BUF_MEM_consume(b,out,len)
+BUF_MEM *b;
+char *out;
+int len;
+	{
+	int n=b->length;
+
+	if (len < n)
+		{
+		if (out != NULL)
+			memcpy(out,b->data,len);
+		memcpy(b->data,&(b->data[len]),b->length-len);
+		b->length-=len;
+		}
+	else
+		{
+		if (out != NULL)
+			memcpy(out,b->data,n);
+		b->length=0;
+		}
+	return(len);
+	}
+
 char *BUF_strdup(str)
 char *str;
 	{

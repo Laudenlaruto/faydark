@@ -335,8 +335,8 @@ typedef struct pem_ctx_st
 #endif
 
 #ifndef NOPROTO
-int	PEM_get_EVP_CIPHER_INFO(char *header, EVP_CIPHER_INFO *cipher);
-int	PEM_do_header (EVP_CIPHER_INFO *cipher, unsigned char *data,long *len,
+int	PEM_get_EVP_CIPHER_CTX(char *header, EVP_CIPHER_CTX *ctx);
+int	PEM_do_header (EVP_CIPHER_CTX *ctx, unsigned char *data,long *len,
 		int (*callback)());
 
 #ifdef HEADER_BIO_H
@@ -441,7 +441,7 @@ int PEM_write_bio_DSAparams(BIO *bp,DSA *x);
 
 #else
 
-int	PEM_get_EVP_CIPHER_INFO();
+int	PEM_get_EVP_CIPHER_CTX();
 int	PEM_do_header();
 int	PEM_read_bio();
 int	PEM_write_bio();
@@ -527,6 +527,8 @@ int PEM_write_bio_DSAparams();
 #define PEM_F_PEM_ASN1_WRITE_BIO			 105
 #define PEM_F_PEM_DO_HEADER				 106
 #define PEM_F_PEM_GET_EVP_CIPHER_INFO			 107
+#define PEM_F_PEM_GET_EVP_CIPHER_CTX			 118	/* RSA's */
+#define PEM_F_PEM_PWD_DEF_CB				 119	/* RSA's */
 #define PEM_F_PEM_READ					 108
 #define PEM_F_PEM_READ_BIO				 109
 #define PEM_F_PEM_SEALFINAL				 110

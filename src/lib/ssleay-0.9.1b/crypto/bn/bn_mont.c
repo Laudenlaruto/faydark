@@ -59,6 +59,7 @@
 #include <stdio.h>
 #include "cryptlib.h"
 #include "bn_lcl.h"
+#include "bn_me.h"
 
 #define MONT_WORD
 
@@ -67,38 +68,40 @@ BIGNUM *r,*a,*b;
 BN_MONT_CTX *mont;
 BN_CTX *ctx;
 	{
+	/* RSA's: works on the words itself */
 	BIGNUM *tmp,*tmp2;
+	int ret=0,n,i;
 
-        tmp= &(ctx->bn[ctx->tos]);
-        tmp2= &(ctx->bn[ctx->tos]);
-	ctx->tos+=2;
+	n=mont->ri;
+	tmp= &(ctx->bn[ctx->tos++]);
+	tmp2= &(ctx->bn[ctx->tos++]);
 
-	bn_check_top(tmp);
-	bn_check_top(tmp2);
+	if (bn_wexpand(tmp,n*2) == NULL) goto err;
+	if (bn_wexpand(r,n*2) == NULL) goto err;
 
 	if (a == b)
 		{
-#if 0
-		bn_wexpand(tmp,a->top*2);
-		bn_wexpand(tmp2,a->top*4);
-		bn_sqr_recursive(tmp->d,a->d,a->top,tmp2->d);
-		tmp->top=a->top*2;
-		if (tmp->d[tmp->top-1] == 0)
-			tmp->top--;
-#else
-		if (!BN_sqr(tmp,a,ctx)) goto err;
-#endif
+		if (bn_wexpand(tmp2,n*2) == NULL) goto err;
+		bn_sqr_normal(tmp->d,a->d,a->top,tmp2->d);
 		}
 	else
-		{
-		if (!BN_mul(tmp,a,b,ctx)) goto err;
-		}
+		bn_mul_normal(tmp->d,a->d,a->top,b->d,b->top);
+	i=a->top+b->top;
+	if (i < n*2)
+		for (; i<n*2; i++)
+			tmp->d[i]=0;
+	tmp->top=n*2;
+	tmp->neg=0;
+
 	/* reduce from aRR to aR */
-	if (!BN_from_montgomery(r,tmp,mont,ctx)) goto err;
-	ctx->tos-=2;
-	return(1);
+	bn_from_montgomery_words(r->d,tmp->d,mont->N.d,n,mont->n0);
+	r->top=n;
+	r->neg=0;
+	bn_fix_top(r);
+	ret=1;
 err:
-	return(0);
+	ctx->tos-=2;
+	return(ret);
 	}
 
 int BN_from_montgomery(ret,a,mont,ctx)
@@ -107,160 +110,61 @@ BIGNUM *a;
 BN_MONT_CTX *mont;
 BN_CTX *ctx;
 	{
-#ifdef BN_RECURSION
-	if (mont->use_word)
-#endif
+	/* RSA's: mont->ri is the number of words, and the carry is kept in
+	 * a variable; only the word version is left */
+	BIGNUM *n,*r;
+	BN_ULONG *ap,*np,*rp,n0,v,c,*nrp;
+	int nl,max,i;
+	int retn=0;
+
+	r= &(ctx->bn[ctx->tos]);
+
+	if (!BN_copy(r,a)) goto err1;
+	n= &(mont->N);
+
+	nl=n->top;
+	if ((mont->ri == 0) || (nl == 0)) { r->top=0; return(1); }
+
+	max=(nl+mont->ri+1); /* allow for overflow (no?) XXX */
+	if (bn_wexpand(r,max) == NULL) goto err1;
+	if (bn_wexpand(ret,max) == NULL) goto err1;
+
+	r->neg=a->neg^n->neg;
+	np=n->d;
+	rp=r->d;
+	nrp= &(r->d[nl]);
+
+	/* clear the top words of T */
+	for (i=r->top; i<max; i++) /* memset? XXX */
+		r->d[i]=0;
+
+	r->top=max;
+	n0=mont->n0;
+
+	c=0;
+	for (i=0; i<nl; i++)
 		{
-		BIGNUM *n,*r;
-		BN_ULONG *ap,*np,*rp,n0,v,*nrp;
-		int al,nl,max,i,x,ri;
-		int retn=0;
+		v=bn_mul_add_words(rp,np,nl,rp[0]*n0);
+		rp++;
+		v+=c;
+		c=(v < c);
+		ap=nrp;
+		*ap+=v;
+		c+=(*ap < v);
+		nrp++;
+		}
+	*nrp=c;
+	bn_fix_top(r);
 
-		r= &(ctx->bn[ctx->tos]);
+	BN_rshift(ret,r,mont->ri*BN_BITS2);
 
-		if (!BN_copy(r,a)) goto err1;
-		n= &(mont->N);
-
-		ap=a->d;
-		/* mont->ri is the size of mont->N in bits/words */
-		al=ri=mont->ri/BN_BITS2;
-
-		nl=n->top;
-		if ((al == 0) || (nl == 0)) { r->top=0; return(1); }
-
-		max=(nl+al+1); /* allow for overflow (no?) XXX */
-		if (bn_wexpand(r,max) == NULL) goto err1;
-		if (bn_wexpand(ret,max) == NULL) goto err1;
-
-		r->neg=a->neg^n->neg;
-		np=n->d;
-		rp=r->d;
-		nrp= &(r->d[nl]);
-
-		/* clear the top words of T */
-#if 1
-		for (i=r->top; i<max; i++) /* memset? XXX */
-			r->d[i]=0;
-#else
-		memset(&(r->d[r->top]),0,(max-r->top)*sizeof(BN_ULONG)); 
-#endif
-
-		r->top=max;
-		n0=mont->n0;
-
-#ifdef BN_COUNT
-printf("word BN_from_montgomery %d * %d\n",nl,nl);
-#endif
-		for (i=0; i<nl; i++)
-			{
-			v=bn_mul_add_words(rp,np,nl,(rp[0]*n0)&BN_MASK2);
-			nrp++;
-			rp++;
-			if (((nrp[-1]+=v)&BN_MASK2) >= v)
-				continue;
-			else
-				{
-				if (((++nrp[0])&BN_MASK2) != 0) continue;
-				if (((++nrp[1])&BN_MASK2) != 0) continue;
-				for (x=2; (((++nrp[x])&BN_MASK2) == 0); x++) ;
-				}
-			}
-		bn_fix_top(r);
-
-		/* mont->ri will be a multiple of the word size */
-#if 0
-		BN_rshift(ret,r,mont->ri);
-#else
-		x=ri;
-		rp=ret->d;
-		ap= &(r->d[x]);
-		if (r->top < x)
-			al=0;
-		else
-			al=r->top-x;
-		ret->top=al;
-		al-=4;
-		for (i=0; i<al; i+=4)
-			{
-			BN_ULONG t1,t2,t3,t4;
-
-			t1=ap[i+0];
-			t2=ap[i+1];
-			t3=ap[i+2];
-			t4=ap[i+3];
-			rp[i+0]=t1;
-			rp[i+1]=t2;
-			rp[i+2]=t3;
-			rp[i+3]=t4;
-			}
-		al+=4;
-		for (; i<al; i++)
-			rp[i]=ap[i];
-#endif
-
-		if (BN_ucmp(ret, &(mont->N)) >= 0)
-			{
-			BN_usub(ret,ret,&(mont->N)); /* XXX */
-			}
-		retn=1;
+	if (BN_ucmp(ret, &(mont->N)) >= 0)
+		{
+		BN_usub(ret,ret,&(mont->N)); /* XXX */
+		}
+	retn=1;
 err1:
-		return(retn);
-		}
-#ifdef BN_RECURSION
-	else /* bignum version */ 
-		{
-		BIGNUM *t1,*t2,*t3;
-		int j,i;
-
-#ifdef BN_COUNT
-printf("number BN_from_montgomery\n");
-#endif
-
-		t1= &(ctx->bn[ctx->tos]);
-		t2= &(ctx->bn[ctx->tos+1]);
-		t3= &(ctx->bn[ctx->tos+2]);
-
-		i=mont->Ni.top;
-		bn_wexpand(ret,i); /* perhaps only i*2 */
-		bn_wexpand(t1,i*4); /* perhaps only i*2 */
-		bn_wexpand(t2,i*2); /* perhaps only i   */
-
-		bn_mul_low_recursive(t2->d,a->d,mont->Ni.d,i,t1->d);
-
-		BN_zero(t3);
-		BN_set_bit(t3,mont->N.top*BN_BITS2);
-		bn_sub_words(t3->d,t3->d,a->d,i);
-		bn_mul_high(ret->d,t2->d,mont->N.d,t3->d,i,t1->d);
-
-		/* hmm... if a is between i and 2*i, things are bad */
-		if (a->top > i)
-			{
-			j=bn_add_words(ret->d,ret->d,&(a->d[i]),i);
-			if (j) /* overflow */
-				bn_sub_words(ret->d,ret->d,mont->N.d,i);
-			}
-		ret->top=i;
-		bn_fix_top(ret);
-		if (a->d[0])
-			BN_add_word(ret,1); /* Always? */
-		else	/* Very very rare */
-			{
-			for (i=1; i<mont->N.top-1; i++)
-				{
-				if (a->d[i])
-					{
-					BN_add_word(ret,1); /* Always? */
-					break;
-					}
-				}
-			}
-
-		if (BN_ucmp(ret,&(mont->N)) >= 0)
-			BN_usub(ret,ret,&(mont->N));
-
-		return(1);
-		}
-#endif
+	return(retn);
 	}
 
 BN_MONT_CTX *BN_MONT_CTX_new()

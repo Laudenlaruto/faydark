@@ -79,6 +79,7 @@
 #include <unistd.h>
 #endif
 #include "des.h"
+#include "r_global.h"
 
 #ifndef DES_DEFAULT_OPTIONS
 /* the following is tweaked from a config script, that is why it is a
@@ -428,18 +429,20 @@ YOU SHOULD NOT HAVE BOTH DES_RISC1 AND DES_RISC2 DEFINED!!!!!
 
 #else
 
+/* RSA's: the tables are in the global data (r_global.h) */
 #define D_ENCRYPT(LL,R,S) {\
+	R_COMMON_GLOBAL *global=get_common_global(); \
 	LOAD_DATA_tmp(R,S,u,t,E0,E1); \
 	t=ROTATE(t,4); \
 	LL^=\
-		des_SPtrans[0][(u>> 2L)&0x3f]^ \
-		des_SPtrans[2][(u>>10L)&0x3f]^ \
-		des_SPtrans[4][(u>>18L)&0x3f]^ \
-		des_SPtrans[6][(u>>26L)&0x3f]^ \
-		des_SPtrans[1][(t>> 2L)&0x3f]^ \
-		des_SPtrans[3][(t>>10L)&0x3f]^ \
-		des_SPtrans[5][(t>>18L)&0x3f]^ \
-		des_SPtrans[7][(t>>26L)&0x3f]; }
+		global->des_tables[0][(u>> 2L)&0x3f]^ \
+		global->des_tables[2][(u>>10L)&0x3f]^ \
+		global->des_tables[4][(u>>18L)&0x3f]^ \
+		global->des_tables[6][(u>>26L)&0x3f]^ \
+		global->des_tables[1][(t>> 2L)&0x3f]^ \
+		global->des_tables[3][(t>>10L)&0x3f]^ \
+		global->des_tables[5][(t>>18L)&0x3f]^ \
+		global->des_tables[7][(t>>26L)&0x3f]; }
 #endif
 #endif
 

@@ -295,6 +295,8 @@ typedef struct ssl_session_st
 /* RSA's */
 #define SSL_OP_QUIET_SHUTDOWN				0x00020000L
 #define SSL_OP_SHUTDOWN_IN_INIT				0x00040000L
+#define SSL_OP_DELAY_CLIENT_FINISHED			0x00400000L
+#define SSL_OP_DATA_BEFORE_FINISHED			0x00800000L
 
 /* Normally you will only use these if your application wants to use
  * the certificate store in other places, perhaps PKCS7 */
@@ -545,7 +547,7 @@ typedef struct ssl_st
 	int shutdown;	/* we have shut things down, 0x01 sent, 0x02
 			 * for received */
 	int state;	/* where we are */
-	int unknown34;	/* RSA's */
+	int flush_state;/* RSA's: the state before SSL3_ST_CW_FLUSH */
 	int rstate;	/* where we are when reading */
 
 	BUF_MEM *init_buf;	/* buffer used during init */
@@ -1398,6 +1400,7 @@ int SSL_get_ex_data_X509_STORE_CTX_idx();
 #define SSL_F_SSL_CLEAR					 165
 #define SSL_F_SSL3_SET_TMP_DH				 214
 #define SSL_F_SSL3_SET_TMP_RSA				 215
+#define SSL_F_SSL_CIPHER_DESCRIPTION			 216
 #define SSL_F_SSL3_CTX_SET_TMP_DH			 217
 #define SSL_F_SSL2_ALLOC_READ_BUF			 218
 #define SSL_F_SSL2_SETUP_BUFFERS			 219
@@ -1522,8 +1525,9 @@ int SSL_get_ex_data_X509_STORE_CTX_idx();
 #define SSL_R_REUSE_CERT_LENGTH_NOT_ZERO		 216
 #define SSL_R_REUSE_CERT_TYPE_NOT_ZERO			 217
 #define SSL_R_REUSE_CIPHER_LIST_NOT_ZERO		 218
-#define SSL_R_SHORT_READ				 220
-#define SSL_R_SIGNATURE_FOR_NON_SIGNING_CERTIFICATE	 221
+#define SSL_R_SHORT_READ				 219
+#define SSL_R_SIGNATURE_FOR_NON_SIGNING_CERTIFICATE	 220
+#define SSL_R_SSL23_DOING_SESSION_ID_REUSE		 221 /* RSA's */
 #define SSL_R_SSL3_SESSION_ID_TOO_SHORT			 222
 #define SSL_R_SSLV3_ALERT_BAD_CERTIFICATE		 1042
 #define SSL_R_SSLV3_ALERT_BAD_RECORD_MAC		 1020
@@ -1597,6 +1601,7 @@ int SSL_get_ex_data_X509_STORE_CTX_idx();
 #define SSL_R_X509_VERIFICATION_SETUP_PROBLEMS		 269
  
 /* RSA's */
+#define SSL_R_BUFFER_TOO_SMALL				 16
 #define SSL_R_UNINITIALIZED				 1101
 #define SSL_R_UNABLE_TO_LOAD_DSA_SHA1_ROUTINES		 1102
 

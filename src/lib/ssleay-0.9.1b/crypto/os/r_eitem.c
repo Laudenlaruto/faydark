@@ -175,21 +175,18 @@ int R_EITEMS_delete(R_EITEMS *items, int type, int id, int unknown)
 
 int R_EITEMS_find_item(R_EITEMS *items, int type, int id, int *index, R_EITEM **item, int flags)
 	{
-	int i,num,start,type_ok,id_ok;
+	int i,num,start,id_ok,type_ok;
 	R_EITEM *it;
 
-	if ((items == NULL) || (items->num == 0))
+	if ((items == NULL) || ((i=items->num) == 0))
 		{
 		*item=NULL;
 		return(1);
 		}
-	num=items->num;
 	start=0;
-	if (index != NULL)
-		{
-		start= *index;
-		if (start > num) start=num-1;
-		}
+	if (index != NULL) start= *index;
+	if (start > items->num) start=items->num-1;
+	num=i;
 	type_ok=(type == 0);
 	id_ok=(id == 0);
 	i=start;
@@ -202,10 +199,10 @@ int R_EITEMS_find_item(R_EITEMS *items, int type, int id, int *index, R_EITEM **
 			flags&= ~R_EITEM_FLAG_WRAP;
 			}
 		it=items->items[i];
-		if ((it->type == type) && (it->id == id))
+		if ((type == it->type) && (id == it->id))
 			{
-			type_ok=1;
 			id_ok=1;
+			type_ok=1;
 			break;
 			}
 		i++;

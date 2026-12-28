@@ -113,6 +113,7 @@ long length;
 if (ret->name != NULL) Free(ret->name);
 ret->name=X509_NAME_oneline(ret->cert_info->subject,NULL,0);
 
+#line 72
 	M_ASN1_D2I_Finish(a,X509_free,ASN1_F_D2I_X509);
 	}
 

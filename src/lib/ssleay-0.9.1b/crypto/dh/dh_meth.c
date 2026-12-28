@@ -7,7 +7,6 @@
 #include "pk.h"
 #include "r_os.h"
 
-#define DH_ITEMS	18
 
 #define DH_FLAG_CTX_SET	0x100
 
@@ -34,8 +33,8 @@ PK_METHOD *meth;
 	if ((dh->ctx=PK_CTX_new()) == NULL) goto err;
 	if ((dh->items=R_EITEMS_new()) == NULL) goto err;
 	dh->references=1;
-	ret=dh;
 	R_EITEMS_add(dh->items,1,2,0,(unsigned char *)R_rand_get_default(),0,0);
+	ret=dh;
 	dh=NULL;
 err:
 	if (dh != NULL)
@@ -105,33 +104,32 @@ unsigned char **data;
 int *len;
 	{
 	R_EITEM *item=NULL,tmp;
-	int again=1;
+	int first=1;
 
-	for (;;)
+again:
+	if (R_EITEMS_find_item(dh->items,DH_ITEMS,id,NULL,&item,0) == 0)
 		{
-		if (R_EITEMS_find_item(dh->items,DH_ITEMS,id,NULL,&item,0) == 0)
-			{
-			if (data != NULL) *data=item->data;
-			if (len != NULL) *len=item->len;
-			return(0);
-			}
-		if ((dh->ctx == NULL) || !again) break;
-		again=0;
-		R_EITEM_init(&tmp);
-		if (PK_get_eitem(dh->ctx,&tmp,id,0) != 0) break;
-		if (tmp.len == 0)
-			{
-			R_EITEM_free(&tmp);
-			break;
-			}
-		if (R_EITEMS_add(dh->items,DH_ITEMS,id,2,tmp.data,tmp.len,
-			R_EITEM_FLAG_REPLACE|R_EITEM_FLAG_DATA) != 0)
-			{
-			R_EITEM_free(&tmp);
-			break;
-			}
-		R_EITEM_free(&tmp);
+		if (data != NULL) *data=item->data;
+		if (len != NULL) *len=item->len;
+		return(0);
 		}
+	if ((dh->ctx == NULL) || !first) goto err;
+	first=0;
+	R_EITEM_init(&tmp);
+	if (PK_get_eitem(dh->ctx,&tmp,id,0) != 0) goto err;
+	if (tmp.len == 0)
+		{
+		R_EITEM_free(&tmp);
+		goto err;
+		}
+	if (R_EITEMS_add(dh->items,DH_ITEMS,id,2,tmp.data,tmp.len,
+		R_EITEM_FLAG_REPLACE|R_EITEM_FLAG_DATA) == 0)
+		{
+		R_EITEM_free(&tmp);
+		goto again;
+		}
+	R_EITEM_free(&tmp);
+err:
 	if (data != NULL) *data=NULL;
 	if (len != NULL) *len=0;
 	return(1);
@@ -174,15 +172,18 @@ DH *dh;
 	DH *ret;
 
 	ret=DH_new_meth(dh->meth);
-	if (ret == NULL) return(NULL);
-	if (R_EITEMS_dup(ret->items,dh->items,R_EITEM_FLAG_REPLACE|R_EITEM_FLAG_DATA) == NULL)
+	if (ret != NULL)
 		{
+		if (R_EITEMS_dup(ret->items,dh->items,
+			R_EITEM_FLAG_REPLACE|R_EITEM_FLAG_DATA) != NULL)
+			{
+			R_EITEMS_delete(ret->items,DH_ITEMS,DH_ITEM_PUB_KEY,0);
+			R_EITEMS_delete(ret->items,DH_ITEMS,DH_ITEM_PRIV_KEY,0);
+			return(ret);
+			}
 		DH_free(ret);
-		return(NULL);
 		}
-	R_EITEMS_delete(ret->items,DH_ITEMS,DH_ITEM_PUB_KEY,0);
-	R_EITEMS_delete(ret->items,DH_ITEMS,DH_ITEM_PRIV_KEY,0);
-	return(ret);
+	return(NULL);
 	}
 
 int SSL_enable_DH()

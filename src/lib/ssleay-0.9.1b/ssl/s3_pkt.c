@@ -94,14 +94,14 @@
  */
 
 #ifndef NOPROTO
-static int do_ssl3_write(SSL *s, int type, char *buf, unsigned int len);
+int ssl3_lwrite(SSL *s, int type, char *buf, unsigned int len);
 static int ssl3_write_pending(SSL *s, int type, char *buf, unsigned int len);
 static int ssl3_get_record(SSL *s);
 static int do_compress(SSL *ssl);
 static int do_uncompress(SSL *ssl);
 static int do_change_cipher_spec(SSL *ssl);
 #else
-static int do_ssl3_write();
+int ssl3_lwrite();
 static int ssl3_write_pending();
 static int ssl3_get_record();
 static int do_compress();
@@ -296,6 +296,18 @@ again:
 			goto f_err;
 			}
 
+		/* RSA's: the buffer grows with the records */
+		if (rr->length > s->s3->rbuf.len-SSL3_RT_HEADER_LENGTH)
+			{
+			if (!ssl3_alloc_read_buf(s,
+				rr->length+SSL3_RT_HEADER_LENGTH))
+				{
+				SSLerr(SSL_F_SSL3_GET_RECORD,ERR_R_MALLOC_FAILURE);
+				al=SSL_AD_INTERNAL_ERROR;
+				goto f_err;
+				}
+			}
+
 		s->rstate=SSL_ST_READ_BODY;
 		}
 
@@ -488,6 +500,8 @@ int len;
 	{
 	unsigned int tot,n,nw;
 	int i;
+	int (*cb)()=NULL;	/* RSA's */
+	char *arg=NULL;
 
 	s->rwstate=SSL_NOTHING;
 	tot=s->s3->wnum;
@@ -495,6 +509,11 @@ int len;
 
 	if (SSL_in_init(s) && !s->in_handshake)
 		{
+		if (s->handshake_func == NULL)
+			{
+			SSLerr(SSL_F_SSL3_WRITE_BYTES,SSL_R_UNINITIALIZED);
+			return(-1);
+			}
 		i=s->handshake_func(s);
 		if (i < 0) return(i);
 		if (i == 0)
@@ -507,12 +526,28 @@ int len;
 	n=(len-tot);
 	for (;;)
 		{
-		if (n > SSL3_RT_MAX_PLAIN_LENGTH)
-			nw=SSL3_RT_MAX_PLAIN_LENGTH;
+		if (n > s->max_send_fragment)
+			nw=s->max_send_fragment;
 		else
 			nw=n;
 			
-		i=do_ssl3_write(s,type,&(buf[tot]),nw);
+		i=ssl3_lwrite(s,type,&(buf[tot]),nw);
+		/* RSA's: tell the application */
+		if (!s->in_handshake)
+			{
+			if (s->app_data_callback != NULL)
+				{
+				cb=s->app_data_callback;
+				arg=s->app_data_arg;
+				}
+			else if (s->ctx->app_data_callback != NULL)
+				{
+				cb=s->ctx->app_data_callback;
+				arg=s->ctx->app_data_arg;
+				}
+			if (cb != NULL)
+				cb(s,SSL_CB_WRITE,arg);
+			}
 		if (i <= 0)
 			{
 			s->s3->wnum=tot;
@@ -529,7 +564,8 @@ int len;
 		}
 	}
 
-static int do_ssl3_write(s,type,buf,len)
+/* Faydark: do_ssl3_write() in SSLeay */
+int ssl3_lwrite(s,type,buf,len)
 SSL *s;
 int type;
 char *buf;
@@ -615,7 +651,8 @@ unsigned int len;
 
 	if (mac_size != 0)
 		{
-		s->method->ssl3_enc->mac(s,&(p[wr->length]),1);
+		if (s->method->ssl3_enc->mac(s,&(p[wr->length]),1) <= 0)
+			goto err;
 		wr->length+=mac_size;
 		wr->input=p;
 		wr->data=p;
@@ -699,9 +736,12 @@ int type;
 char *buf;
 int len;
 	{
-	int al,i,j,n,ret;
+	int al,i,n,ret,state;
 	SSL3_RECORD *rr;
 	void (*cb)()=NULL;
+	/* RSA's */
+	void (*info_cb)()=NULL,(*alert_cb)()=NULL;
+	char *alert_arg=NULL,*arg=NULL;
 	BIO *bio;
 
 	if (s->s3->rbuf.buf == NULL) /* Not initalised yet */
@@ -710,6 +750,11 @@ int len;
 
 	if (!s->in_handshake && SSL_in_init(s))
 		{
+		if (s->handshake_func == NULL)
+			{
+			SSLerr(SSL_F_SSL3_READ_BYTES,SSL_R_UNINITIALIZED);
+			return(-1);
+			}
 		i=s->handshake_func(s);
 		if (i < 0) return(i);
 		if (i == 0)
@@ -736,7 +781,9 @@ start:
 
 	/* we now have a packet which can be read and processed */
 
-	if (s->s3->change_cipher_spec && (rr->type != SSL3_RT_HANDSHAKE))
+	if ((s->s3->change_cipher_spec && (rr->type != SSL3_RT_HANDSHAKE)) ||
+		((s->s3->flags & SSL3_FLAGS_CCS_DUE) &&
+		(rr->type != SSL3_RT_CHANGE_CIPHER_SPEC)))
 		{
 		al=SSL_AD_UNEXPECTED_MESSAGE;
 		SSLerr(SSL_F_SSL3_READ_BYTES,SSL_R_DATA_BETWEEN_CCS_AND_FINISHED);
@@ -762,6 +809,19 @@ start:
 			al=SSL_AD_DECODE_ERROR;
 			SSLerr(SSL_F_SSL3_READ_BYTES,SSL_R_BAD_CLIENT_REQUEST);
 			goto err;
+			}
+
+		/* RSA's */
+		if (s->info_callback != NULL)
+			info_cb=s->info_callback;
+		else if (s->ctx->info_callback != NULL)
+			info_cb=s->ctx->info_callback;
+		if (info_cb != NULL)
+			{
+			state=s->state;
+			s->state=SSL_ST_CONNECT|0x101;
+			info_cb(s,SSL_CB_CONNECT_LOOP,1);
+			s->state=state;
 			}
 
 		if (SSL_is_init_finished(s) &&
@@ -808,11 +868,23 @@ start:
 			else if (s->ctx->info_callback != NULL)
 				cb=s->ctx->info_callback;
 
-			if (cb != NULL)
+			/* RSA's */
+			if (s->alert_info_callback != NULL)
 				{
-				j=(i<<8)|n;
-				cb(s,SSL_CB_READ_ALERT,j);
+				alert_cb=s->alert_info_callback;
+				alert_arg=s->alert_info_arg;
 				}
+			else if (s->ctx->alert_info_callback != NULL)
+				{
+				alert_cb=s->ctx->alert_info_callback;
+				alert_arg=s->ctx->alert_info_arg;
+				}
+
+			if (cb != NULL)
+				cb(s,SSL_CB_READ_ALERT,(i<<8)|n);
+			if (alert_cb != NULL)
+				alert_cb(s,SSL_CB_READ_ALERT,(i<<8)|n,
+					alert_arg);
 
 			if (i == 1)
 				{
@@ -880,8 +952,16 @@ start:
 			if (((s->state&SSL_ST_MASK) == SSL_ST_OK) &&
 				!(s->s3->flags & SSL3_FLAGS_NO_RENEGOTIATE_CIPHERS))
 				{
-				s->state=SSL_ST_BEFORE;
-				s->new_session=1;
+				if (s->s3->flags & SSL3_FLAGS_FINISHED_DUE)
+					{
+					s->state=SSL3_ST_CR_FINISHED_A;
+					s->s3->flags&= ~SSL3_FLAGS_FINISHED_DUE;
+					}
+				else
+					{
+					s->state=SSL_ST_ACCEPT;
+					s->new_session=1;
+					}
 				}
 			n=s->handshake_func(s);
 			if (n < 0) return(n);
@@ -964,6 +1044,23 @@ start:
 		goto f_err;
 		}
 
+	/* RSA's: tell the application */
+	if (!s->in_handshake)
+		{
+		if (s->app_data_callback != NULL)
+			{
+			cb=s->app_data_callback;
+			arg=s->app_data_arg;
+			}
+		else if (s->ctx->app_data_callback != NULL)
+			{
+			cb=s->ctx->app_data_callback;
+			arg=s->ctx->app_data_arg;
+			}
+		if (cb != NULL)
+			cb(s,SSL_CB_READ,arg);
+		}
+
 	if (len <= 0) return(len);
 
 	if ((unsigned int)len > rr->length)
@@ -995,11 +1092,31 @@ SSL *s;
 	int i;
 	unsigned char *sender;
 	int slen;
+	int state,cb_state;	/* RSA's */
+	void (*cb)();
 
-	if (s->state & SSL_ST_ACCEPT)
+	state=s->state;
+	if (state & SSL_ST_ACCEPT)
+		{
 		i=SSL3_CHANGE_CIPHER_SERVER_READ;
+		cb_state=SSL3_ST_CW_CHANGE_A;
+		}
 	else
+		{
 		i=SSL3_CHANGE_CIPHER_CLIENT_READ;
+		cb_state=SSL3_ST_CR_CHANGE_A;
+		}
+
+	if (s->info_callback != NULL)
+		cb=s->info_callback;
+	else
+		cb=s->ctx->info_callback;
+	if (cb != NULL)
+		{
+		s->state=cb_state;
+		cb(s,SSL_CB_CONNECT_LOOP,1);
+		s->state=state;
+		}
 
 	if (s->s3->tmp.key_block == NULL)
 		{
@@ -1013,7 +1130,8 @@ SSL *s;
 	/* we have to record the message digest at
 	 * this point so we can get it before we read
 	 * the finished message */
-	if (s->state & SSL_ST_CONNECT)
+	if ((s->state & SSL_ST_CONNECT) ||
+		(s->s3->flags & SSL3_FLAGS_FINISHED_DUE))
 		{
 		sender=s->method->ssl3_enc->server_finished;
 		slen=s->method->ssl3_enc->server_finished_len;
@@ -1024,10 +1142,11 @@ SSL *s;
 		slen=s->method->ssl3_enc->client_finished_len;
 		}
 
-	s->method->ssl3_enc->final_finish_mac(s,
-		&(s->s3->finish_dgst1),
-		&(s->s3->finish_dgst2),
-		sender,slen,&(s->s3->tmp.finish_md[0]));
+	if (!s->method->ssl3_enc->final_finish_mac(s,
+		s->s3->finish_dgst1,
+		s->s3->finish_dgst2,
+		sender,slen,&(s->s3->tmp.finish_md[0])))
+		return(0);
 
 	return(1);
 	}
@@ -1055,7 +1174,7 @@ int desc;
 	{
 	/* Map tls/ssl alert value to correct one */
 	desc=s->method->ssl3_enc->alert_value(desc);
-	if (desc < 0) return;
+	if (desc < 0) return(1);
 	/* If a fatal one, remove from cache */
 	if ((level == 2) && (s->session != NULL))
 		SSL_CTX_remove_session(s->ctx,s->session);
@@ -1064,19 +1183,21 @@ int desc;
 	s->s3->send_alert[0]=level;
 	s->s3->send_alert[1]=desc;
 	if (s->s3->wbuf.left == 0) /* data still being written out */
-		ssl3_dispatch_alert(s);
+		return(ssl3_dispatch_alert(s));
 	/* else data is still being written out, we will get written
 	 * some time in the future */
+	return(-1);
 	}
 
 int ssl3_dispatch_alert(s)
 SSL *s;
 	{
-	int i,j;
-	void (*cb)()=NULL;
+	int i;
+	void (*cb)();
+	char *arg=NULL;
 
 	s->s3->alert_dispatch=0;
-	i=do_ssl3_write(s,SSL3_RT_ALERT,&(s->s3->send_alert[0]),2);
+	i=ssl3_lwrite(s,SSL3_RT_ALERT,&(s->s3->send_alert[0]),2);
 	if (i <= 0)
 		{
 		s->s3->alert_dispatch=1;
@@ -1089,16 +1210,42 @@ SSL *s;
 		if (s->s3->send_alert[0] == SSL3_AL_FATAL)
 			BIO_flush(s->wbio);
 
+		/* RSA's */
+		if (s->debug)
+			{
+			s->rwstate=SSL_WRITING;
+			if ((int)BIO_flush(s->wbio) < 0)
+				{
+				if (BIO_should_write(s->wbio))
+					s->s3->alert_dispatch=1;
+				return(-1);
+				}
+			s->rwstate=SSL_NOTHING;
+			}
+
 		if (s->info_callback != NULL)
 			cb=s->info_callback;
-		else if (s->ctx->info_callback != NULL)
+		else
 			cb=s->ctx->info_callback;
-		
 		if (cb != NULL)
+			cb(s,SSL_CB_WRITE_ALERT,
+				(s->s3->send_alert[0]<<8)|s->s3->send_alert[1]);
+
+		/* RSA's */
+		cb=NULL;
+		if (s->alert_info_callback != NULL)
 			{
-			j=(s->s3->send_alert[0]<<8)|s->s3->send_alert[1];
-			cb(s,SSL_CB_WRITE_ALERT,j);
+			cb=s->alert_info_callback;
+			arg=s->alert_info_arg;
 			}
+		else if (s->ctx->alert_info_callback != NULL)
+			{
+			cb=s->ctx->alert_info_callback;
+			arg=s->ctx->alert_info_arg;
+			}
+		if (cb != NULL)
+			cb(s,SSL_CB_WRITE_ALERT,
+				(s->s3->send_alert[0]<<8)|s->s3->send_alert[1],arg);
 		}
 	return(i);
 	}

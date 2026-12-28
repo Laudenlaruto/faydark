@@ -104,25 +104,35 @@ static BIO_METHOD methods_filep=
 	file_free,
 	};
 
+/* RSA's: BIO_ctrl() opens it */
+int BIO_open_file(b,filename,mode)
+BIO *b;
+char *filename;
+char *mode;
+	{
+	char *arg[2];
+	int ret= -1;
+
+	arg[0]=filename;
+	arg[1]=mode;
+	if (BIO_ctrl(b,BIO_C_OPEN_FILE,1,(char *)arg))
+		ret=1;
+	return(ret);
+	}
+
 BIO *BIO_new_file(filename,mode)
 char *filename;
 char *mode;
 	{
 	BIO *ret;
-	FILE *file;
 
-	if ((file=fopen(filename,mode)) == NULL)
+	ret=BIO_new(BIO_s_file());
+	if (ret != NULL)
 		{
-		SYSerr(SYS_F_FOPEN,get_last_sys_error());
-		ERR_add_error_data(5,"fopen('",filename,"','",mode,"')");
-		BIOerr(BIO_F_BIO_NEW_FILE,ERR_R_SYS_LIB);
-		return(NULL);
+		if (BIO_open_file(ret,filename,mode) > 0) return(ret);
+		BIO_free(ret);
 		}
-	if ((ret=BIO_new(BIO_s_file_internal())) == NULL)
-		return(NULL);
-
-	BIO_set_fp(ret,file,BIO_CLOSE);
-	return(ret);
+	return(NULL);
 	}
 
 BIO *BIO_new_fp(stream,close_flag)

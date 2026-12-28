@@ -14,4 +14,5 @@ double atof(const char *);
 long strtol(const char *, char **, int);
 double strtod(const char *, char **);
 #define getenv(name) NULL     /* no environment: retail xmlInitMemory has no getenv branch */
+void qsort(void *, size_t, size_t, int (*)());
 #endif

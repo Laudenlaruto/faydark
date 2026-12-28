@@ -107,7 +107,7 @@ int count;
 unsigned char *key;
 unsigned char *iv;
 	{
-	EVP_MD_CTX c;
+	EVP_MD_CTX *c;	/* RSA's: made with EVP_MD_CTX_new() */
 	unsigned char md_buf[EVP_MAX_MD_SIZE];
 	int niv,nkey,addmd=0;
 	unsigned int mds=0,i;
@@ -116,22 +116,27 @@ unsigned char *iv;
 	niv=type->iv_len;
 
 	if (data == NULL) return(nkey);
+	if ((c=EVP_MD_CTX_new()) == NULL) return(0);
 
 	for (;;)
 		{
-		EVP_DigestInit(&c,md);
+		if (!EVP_DigestInit(c,md))
+			{
+			EVP_MD_CTX_free(c);
+			return(0);
+			}
 		if (addmd++)
-			EVP_DigestUpdate(&c,&(md_buf[0]),mds);
-		EVP_DigestUpdate(&c,data,datal);
+			EVP_DigestUpdate(c,&(md_buf[0]),mds);
+		EVP_DigestUpdate(c,data,datal);
 		if (salt != NULL)
-			EVP_DigestUpdate(&c,salt,8);
-		EVP_DigestFinal(&c,&(md_buf[0]),&mds);
+			EVP_DigestUpdate(c,salt,8);
+		EVP_DigestFinal(c,&(md_buf[0]),&mds);
 
 		for (i=1; i<(unsigned int)count; i++)
 			{
-			EVP_DigestInit(&c,md);
-			EVP_DigestUpdate(&c,&(md_buf[0]),mds);
-			EVP_DigestFinal(&c,&(md_buf[0]),&mds);
+			EVP_DigestInit(c,md);
+			EVP_DigestUpdate(c,&(md_buf[0]),mds);
+			EVP_DigestFinal(c,&(md_buf[0]),&mds);
 			}
 		i=0;
 		if (nkey)
@@ -160,7 +165,7 @@ unsigned char *iv;
 			}
 		if ((nkey == 0) && (niv == 0)) break;
 		}
-	memset(&c,0,sizeof(c));
+	EVP_MD_CTX_free(c);
 	memset(&(md_buf[0]),0,EVP_MAX_MD_SIZE);
 	return(type->key_len);
 	}

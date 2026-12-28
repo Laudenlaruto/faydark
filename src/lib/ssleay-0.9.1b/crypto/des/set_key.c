@@ -64,13 +64,14 @@
  * 1.0 First working version
  */
 #include "des_locl.h"
+#include "r_global.h"
 #include "podd.h"
 #include "sk.h"
 
 #ifndef NOPROTO
-static int check_parity(des_cblock (*key));
+int des_check_parity(des_cblock (*key));
 #else
-static int check_parity();
+int des_check_parity();
 #endif
 
 int des_check_key=0;
@@ -84,7 +85,7 @@ des_cblock (*key);
 		(*key)[i]=odd_parity[(*key)[i]];
 	}
 
-static int check_parity(key)
+int des_check_parity(key)
 des_cblock (*key);
 	{
 	int i;
@@ -167,9 +168,9 @@ des_key_schedule schedule;
 	register DES_LONG *k;
 	register int i;
 
-	if (des_check_key)
+	if (get_common_global()->des_check_key)	/* RSA's */
 		{
-		if (!check_parity(key))
+		if (!des_check_parity(key))
 			return(-1);
 
 		if (des_is_weak_key(key))

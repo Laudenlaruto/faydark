@@ -93,10 +93,12 @@ typedef struct cipher_sort_st
 
 typedef struct cipher_choice_st
 	{
+	char *name;			/* RSA's */
 	int type;
 	unsigned long algorithms;
 	unsigned long mask;
-	long top;
+	int by_name;			/* RSA's: one cipher, by its name */
+	unsigned long id;		/* RSA's: or by its number */
 	} CIPHER_CHOICE;
 
 typedef struct cipher_order_st
@@ -149,6 +151,10 @@ static SSL_CIPHER cipher_aliases[]={
 	{0,SSL_TXT_LOW,  0,SSL_LOW,0,SSL_STRONG_MASK},
 	{0,SSL_TXT_MEDIUM,0,SSL_MEDIUM,0,SSL_STRONG_MASK},
 	{0,SSL_TXT_HIGH, 0,SSL_HIGH,0,SSL_STRONG_MASK},
+
+	/* RSA's: the old name of EXP-RC4-64-MD5 */
+	{0,"RC4-64-MD5", 0,SSL_kRSA|SSL_aRSA|SSL_RC4|SSL_MD5|SSL_EXP|
+		SSL_SSLV2|SSL_LOW,SSL_EXP_64,SSL_ALL_CIPHERS},
 	};
 
 static int init_ciphers=1;
@@ -158,6 +164,18 @@ static int cmp_by_name(a,b)
 SSL_CIPHER **a,**b;
 	{
 	return(strcmp((*a)->name,(*b)->name));
+	}
+
+/* Faydark: RSA's */
+static int cmp_by_id(a,b)
+SSL_CIPHER **a,**b;
+	{
+	unsigned long l,m;
+
+	l=(*a)->id&0x00ffffffL;
+	m=(*b)->id&0x00ffffffL;
+	if (l == m) return(0);
+	return((l < m)?-1:1);
 	}
 
 static void load_ciphers()
@@ -249,6 +267,10 @@ EVP_MD **md;
 
 #define ITEM_SEP(a) \
 	(((a) == ':') || ((a) == ' ') || ((a) == ';') || ((a) == ','))
+#define ITEM_CHAR(a) \
+	((((a) >= 'A') && ((a) <= 'Z')) || \
+	 (((a) >= '0') && ((a) <= '9')) || \
+	 (((a) >= 'a') && ((a) <= 'z')) || ((a) == '-'))
 
 static void ll_append_tail(head,curr,tail)
 CIPHER_ORDER **head,*curr,**tail;
@@ -272,22 +294,26 @@ STACK **cipher_list,**cipher_list_by_id;
 char *str;
 	{
 	SSL_CIPHER *c;
-	char *l;
+	char *l,*p;
 	STACK *ret=NULL,*ok=NULL;
 #define CL_BUF	40
 	char buf[CL_BUF];
 	char *tmp_str=NULL;
 	unsigned long mask,algorithms,ma;
-	char *start;
 	int i,j,k,num=0,ch,multi;
 	unsigned long al;
-	STACK *ca_list=NULL;
+	STACK *ca_list=NULL,*id_list=NULL;
 	int current_x,num_x;
 	CIPHER_CHOICE *ops=NULL;
 	CIPHER_ORDER *list=NULL,*head=NULL,*tail=NULL,*curr,*tail2,*curr2;
 	int list_num;
 	int type;
 	SSL_CIPHER c_tmp,*cp;
+	/* RSA's */
+	unsigned long id,val;
+	int op;
+	int by_name;
+	char *name;
 
 	if (str == NULL) return(NULL);
 
@@ -306,25 +332,16 @@ char *str;
 		}
 	if (init_ciphers) load_ciphers();
 
-	num=ssl_method->num_ciphers();
-
-	if ((ret=(STACK *)sk_new(NULL)) == NULL) goto err;
-	if ((ca_list=(STACK *)sk_new(cmp_by_name)) == NULL) goto err;
-
 	mask =SSL_kFZA;
-#ifdef NO_RSA
-	mask|=SSL_aRSA|SSL_kRSA;
-#endif
-#ifdef NO_DSA
-	mask|=SSL_aDSS;
-#endif
-#ifdef NO_DH
-	mask|=SSL_kDHr|SSL_kDHd|SSL_kEDH|SSL_aDH;
-#endif
-
-#ifndef SSL_ALLOW_ENULL
-	mask|=SSL_eNULL;
-#endif
+	/* RSA's: SSLeay decides this when it is compiled */
+	if (!SSL_feature_test(SSL_FEATURE_DSA))
+		mask|=SSL_aDSS;
+	if (!SSL_feature_test(SSL_FEATURE_DH))
+		mask|=SSL_kDHr|SSL_kDHd|SSL_kEDH|SSL_aDH;
+	if (!SSL_feature_test(SSL_FEATURE_eNULL))
+		mask|=SSL_eNULL;
+	if (!SSL_feature_test(SSL_FEATURE_ADH))
+		mask|=SSL_aNULL;
 
 	mask|=(ssl_cipher_methods[SSL_ENC_DES_IDX ] == NULL)?SSL_DES :0;
 	mask|=(ssl_cipher_methods[SSL_ENC_3DES_IDX] == NULL)?SSL_3DES:0;
@@ -336,7 +353,13 @@ char *str;
 	mask|=(ssl_digest_methods[SSL_MD_MD5_IDX ] == NULL)?SSL_MD5 :0;
 	mask|=(ssl_digest_methods[SSL_MD_SHA1_IDX] == NULL)?SSL_SHA1:0;
 
-	if ((list=(CIPHER_ORDER *)Malloc(sizeof(CIPHER_ORDER)*num)) == NULL)
+	num=ssl_method->num_ciphers();
+
+	if ((ret=(STACK *)sk_new(NULL)) == NULL) goto err;
+	if ((ca_list=(STACK *)sk_new(cmp_by_name)) == NULL) goto err;
+	if ((id_list=(STACK *)sk_new(cmp_by_id)) == NULL) goto err;	/* RSA's */
+
+	if ((list=(CIPHER_ORDER *)Malloc(sizeof(CIPHER_ORDER)*num+1)) == NULL)
 		goto err;
 
 	/* Get the initial list of ciphers */
@@ -353,6 +376,7 @@ char *str;
 			list[list_num].active=0;
 			list_num++;
 			if (!sk_push(ca_list,(char *)c)) goto err;
+			if (!sk_push(id_list,(char *)c)) goto err;
 			}
 		}
 	
@@ -367,7 +391,10 @@ char *str;
 		head->prev=NULL;
 		head->next= &(list[1]);
 		tail= &(list[list_num-1]);
-		tail->prev= &(list[list_num-2]);
+		if (list_num < 2)	/* RSA's */
+			tail->prev=NULL;
+		else
+			tail->prev= &(list[list_num-2]);
 		tail->next=NULL;
 		}
 
@@ -408,24 +435,20 @@ char *str;
 		if (ch == '\0') break;
 
 		if (ch == '-')
-			{ j=CIPHER_DEL; l++; }
+			{ op=CIPHER_DEL; l++; }
 		else if (ch == '+')
-			{ j=CIPHER_ORD; l++; }
+			{ op=CIPHER_ORD; l++; }
 		else if (ch == '!')
-			{ j=CIPHER_KILL; l++; }
+			{ op=CIPHER_KILL; l++; }
 		else	
-			{ j=CIPHER_ADD; }
+			{ op=CIPHER_ADD; }
 
 		if (ITEM_SEP(ch))
 			{
 			l++;
 			continue;
 			}
-		ops[current_x].type=j;
-		ops[current_x].algorithms=0;
-		ops[current_x].mask=0;
 
-		start=l;
 		for (;;)
 			{
 			ch= *l;
@@ -447,21 +470,70 @@ char *str;
 				{
 				multi=1;
 				l++;
+				/* RSA's */
+				if (!ITEM_CHAR(*l))
+					{
+					while (!ITEM_SEP(*l) && (*l != '\0'))
+						l++;
+					goto end_loop;
+					}
 				}
 			else
+				{
 				multi=0;
+				if ((!ITEM_SEP(*l) && (*l != '\0')) || (i == 0))
+					{
+					while (!ITEM_SEP(*l) && (*l != '\0'))
+						l++;
+					goto end_loop;
+					}
+				}
 
 			c_tmp.name=buf;
 			j=sk_find(ca_list,(char *)&c_tmp);
 			if (j < 0)
-				goto end_loop;
+				{
+				/* RSA's: the number of a cipher, in hex */
+				p=buf;
+				val=0;
+				if (buf[0] == '0')
+					{
+					if (buf[1] == 'x')
+						p= &(buf[2]);
+					}
+				for ( ; *p; p++)
+					{
+					val<<=4;
+					if ((*p >= '0') && (*p <= '9'))
+						val+= *p-'0';
+					else if ((*p >= 'A') && (*p <= 'F'))
+						val+= *p-'A'+10;
+					else if ((*p >= 'a') && (*p <= 'f'))
+						val+= *p-'a'+10;
+					else
+						goto end_loop;
+					}
+				c_tmp.id=val;
+				j=sk_find(id_list,(char *)&c_tmp);
+				if (j < 0)
+					goto end_loop;
+				cp=(SSL_CIPHER *)sk_value(id_list,j);
+				ops[current_x].id=cp->id;
+				}
+			else
+				{
+				cp=(SSL_CIPHER *)sk_value(ca_list,j);
+				ops[current_x].id=0;
+				}
 
-			cp=(SSL_CIPHER *)sk_value(ca_list,j);
+			ops[current_x].type=op;
+			ops[current_x].name=cp->name;
 			ops[current_x].algorithms|=cp->algorithms;
 			/* We add the SSL_SSL_MASK so we can match the
 			 * SSLv2 and SSLv3 versions of RC4-MD5 */
 			ops[current_x].mask|=cp->mask;
-			if (!multi) break;
+			ops[current_x].by_name=(cp->valid == 1);
+			if (!multi || ops[current_x].by_name) break;
 			}
 		current_x++;
 		if (ch == '\0') break;
@@ -481,6 +553,9 @@ end_loop:
 		algorithms=ops[j].algorithms;
 		type=ops[j].type;
 		mask=ops[j].mask;
+		name=ops[j].name;
+		by_name=ops[j].by_name;
+		id=ops[j].id;
 
 		curr=head;
 		curr2=head;
@@ -492,6 +567,11 @@ end_loop:
 			curr2=curr->next;
 
 			cp=curr->cipher;
+			/* RSA's */
+			if (by_name && (strcmp(name,cp->name) != 0))
+				continue;
+			if ((id != 0) && (cp->id != id))
+				continue;
 			ma=mask & cp->algorithms;
 			if ((ma == 0) || ((ma & algorithms) != ma))
 				{
@@ -553,6 +633,7 @@ end_loop:
 		if (*cipher_list != NULL)
 			sk_free(*cipher_list);
 		*cipher_list=ret;
+		if (*cipher_list == NULL) goto err;
 		}
 
 	if (cipher_list_by_id != NULL)
@@ -560,14 +641,9 @@ end_loop:
 		if (*cipher_list_by_id != NULL)
 			sk_free(*cipher_list_by_id);
 		*cipher_list_by_id=sk_dup(ret);
+		if (*cipher_list_by_id == NULL) goto err;
+		sk_set_cmp_func(*cipher_list_by_id,ssl_cipher_ptr_id_cmp);
 		}
-
-	if (	(cipher_list_by_id == NULL) ||
-		(*cipher_list_by_id == NULL) ||
-		(cipher_list == NULL) ||
-		(*cipher_list == NULL))
-		goto err;
-	sk_set_cmp_func(*cipher_list_by_id,ssl_cipher_ptr_id_cmp);
 
 	ok=ret;
 	ret=NULL;
@@ -576,6 +652,7 @@ err:
 	if (ops != NULL) Free(ops);
 	if (ret != NULL) sk_free(ret);
 	if (ca_list != NULL) sk_free(ca_list);
+	if (id_list != NULL) sk_free(id_list);
 	if (list != NULL) Free(list);
 	return(ok);
 	}
@@ -585,11 +662,12 @@ SSL_CIPHER *cipher;
 char *buf;
 int len;
 	{
-	int export;
+	int export,bits;
 	char *ver,*exp;
 	char *kx,*au,*enc,*mac;
 	unsigned long alg,alg2;
-	static char *format="%-23s %s Kx=%-8s Au=%-4s Enc=%-9s Mac=%-4s%s\n";
+	char enc_buf[16],kx_buf[32];	/* RSA's */
+	static char *format="%-23s %s Kx=%-8s Au=%-4s Enc=%-9s Mac=%-4s%s";
 	
 	alg=cipher->algorithms;
 	alg2=cipher->algorithm2;
@@ -607,7 +685,13 @@ int len;
 	switch (alg&SSL_MKEY_MASK)
 		{
 	case SSL_kRSA:
-		kx=(export)?"RSA(512)":"RSA";
+		if (export)
+			{
+			sprintf(kx_buf,"RSA(%d)",(int)(alg2&0xff00));
+			kx=kx_buf;
+			}
+		else
+			kx="RSA";
 		break;
 	case SSL_kDHr:
 		kx="DH/RSA";
@@ -619,7 +703,13 @@ int len;
 		kx="Fortezza";
 		break;
 	case SSL_kEDH:
-		kx=(export)?"DH(512)":"DH";
+		if (export)
+			{
+			sprintf(kx_buf,"DSA(%d)",(int)(alg2&0xff00));
+			kx=kx_buf;
+			}
+		else
+			kx="DH";
 		break;
 	default:
 		kx="unknown";
@@ -645,30 +735,45 @@ int len;
 		break;
 		}
 
+	/* RSA's: SSLeay has the numbers in the texts */
+	bits=(int)(alg2&0xff)*8;
 	switch (alg&SSL_ENC_MASK)
 		{
 	case SSL_DES:
-		enc=export?"DES(40)":"DES(56)";
+		if ((bits == 0) || (bits > 56))
+			bits=56;
+		enc="DES";
 		break;
 	case SSL_3DES:
-		enc="3DES(168)";
+		if (bits == 0)
+			bits=168;
+		enc="3DES";
 		break;
 	case SSL_RC4:
-		enc=export?"RC4(40)":((alg2&SSL2_CF_8_BYTE_ENC)?"RC4(64)":"RC4(128)");
+		if (bits == 0)
+			bits=128;
+		enc="RC4";
 		break;
 	case SSL_RC2:
-		enc=export?"RC2(40)":"RC2(128)";
+		if (bits == 0)
+			bits=128;
+		enc="RC2";
 		break;
 	case SSL_IDEA:
-		enc="IDEA(128)";
+		if (bits == 0)
+			bits=128;
+		enc="IDEA";
 		break;
 	case SSL_eFZA:
+		bits= -1;
 		enc="Fortezza";
 		break;
 	case SSL_eNULL:
+		bits= -1;
 		enc="None";
 		break;
 	default:
+		bits= -1;
 		enc="unknown";
 		break;
 		}
@@ -689,12 +794,24 @@ int len;
 	if (buf == NULL)
 		{
 		buf=Malloc(128);
-		if (buf == NULL) return("Malloc Error");
+		if (buf == NULL)
+			{
+			SSLerr(SSL_F_SSL_CIPHER_DESCRIPTION,ERR_R_MALLOC_FAILURE);
+			return(NULL);
+			}
 		}
 	else if (len < 128)
-		return("Buffer too small");
+		{
+		SSLerr(SSL_F_SSL_CIPHER_DESCRIPTION,SSL_R_BUFFER_TOO_SMALL);
+		return(NULL);
+		}
 
-	sprintf(buf,format,cipher->name,ver,kx,au,enc,mac,exp);
+	if (bits <= 0)
+		strcpy(enc_buf,enc);
+	else
+		sprintf(enc_buf,"%s(%d)",enc,bits);
+
+	sprintf(buf,format,cipher->name,ver,kx,au,enc_buf,mac,exp);
 	return(buf);
 	}
 

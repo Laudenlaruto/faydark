@@ -494,7 +494,7 @@ SSL *s;
 	if ((s3=(SSL3_CTX *)Malloc(sizeof(SSL3_CTX))) == NULL)
 		{
 		SSLerr(SSL_F_SSL3_NEW,ERR_R_MALLOC_FAILURE);
-		return(0);
+		goto err2;
 		}
 	memset(s3,0,sizeof(SSL3_CTX));
 
@@ -502,18 +502,19 @@ SSL *s;
 	if ((s3->finish_dgst1=EVP_MD_CTX_new()) == NULL)
 		{
 		SSLerr(SSL_F_SSL3_NEW,ERR_R_MALLOC_FAILURE);
-		return(0);
+		goto err2;
 		}
 	if ((s3->finish_dgst2=EVP_MD_CTX_new()) == NULL)
-		{
-		SSLerr(SSL_F_SSL3_NEW,ERR_R_MALLOC_FAILURE);
-		return(0);
-		}
+		goto err;
 
 	s->s3=s3;
 
 	s->method->ssl_clear(s);
 	return(1);
+err:
+	SSLerr(SSL_F_SSL3_NEW,ERR_R_MALLOC_FAILURE);
+err2:
+	return(0);
 	}
 
 void ssl3_free(s)
@@ -973,7 +974,7 @@ SSL *s;
 	 * we don't want to send messages :-) */
 	if ((SSL_get_options(s) & SSL_OP_QUIET_SHUTDOWN) ||
 		((s->state == SSL_ST_BEFORE) &&
-		!(SSL_get_options(s) & SSL_OP_SHUTDOWN_IN_INIT)))
+		(SSL_get_options(s) & SSL_OP_SHUTDOWN_IN_INIT)))
 		{
 		s->shutdown=(SSL_SENT_SHUTDOWN|SSL_RECEIVED_SHUTDOWN);
 		return(1);

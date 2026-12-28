@@ -186,7 +186,10 @@ int which;
 
 	p=s->s3->tmp.key_block;
 	i=EVP_MD_size(m);
-	j=(exp)?SSL_EXP_KEY_BYTES(s->s3->tmp.new_cipher):EVP_CIPHER_key_length(c);
+	if (exp)
+		j=SSL_EXP_KEY_BYTES(s->s3->tmp.new_cipher);
+	else
+		j=EVP_CIPHER_key_length(c);
 	k=EVP_CIPHER_iv_length(c);
 	if (	(which == SSL3_CHANGE_CIPHER_CLIENT_WRITE) ||
 		(which == SSL3_CHANGE_CIPHER_SERVER_READ))

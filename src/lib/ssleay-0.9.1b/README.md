@@ -18,14 +18,19 @@ taken from the original source here; they are not decompiled code. What RSA adde
   - Single functions changed as RSA's instructions show: BUF_MEM_free, EVP_PKEY_save_parameters, EVP_PKEY_cmp_parameters, X509_new,
     X509_NAME_new, X509_NAME_ENTRY_new, X509_NAME_hash, BN_set_word.
   - **Whole files written from retail's code** (each says so at its top): `crypto/os`, `crypto/pk`, `crypto/sslc`, `crypto/sslcert`, `crypto/rsa/rsa_pk.c`,
-    `crypto/rsa/rsa_cb.c`, `crypto/dh/dh_meth.c`, `ssl/ssl_feat.c`, `ssl/ssl_glob.c`, `ssl/ssl_pkey.c` and the headers `pk.h`, `r_*.h`, `sslcert.h`. Folder names follow the paths in the game's error texts where
+    `crypto/rsa/rsa_cb.c`, `crypto/dh/dh_meth.c`, `ssl/ssl_feat.c`, `ssl/ssl_glob.c`, `ssl/ssl_pkey.c`; `crypto/asn1/ber.c` and `op.c` (RSA's BER reader and the small interpreter
+    that runs its key formats; the `OP_rsa_*` tables are programs for it, kept as numbers), `crypto/bn/bn_me.c`, `bn_bnme.c`, `bn_def.c`, `bn_mword.c`, `bn_estr.c`,
+    `bn_mfw.c`, `crypto/r_global.c`, `crypto/bio/sio*.c`, `crypto/evp/m_md5d.c`, `m_sha1d.c`, `crypto/pem/pem_pw.c`, and the headers `pk.h`, `ber.h`, `op.h`, `bn_me.h`, `r_*.h`,
+    `sslcert.h`. File names, field names and constants are chosen here unless the game's texts name them. Folder names follow the paths in the game's error texts where
     those give one.
   - **Written from retail's code in SSLeay's files:** `crypto/evp/md_ctx.c` (RSA's functions on EVP_MD_CTX), the three functions of `crypto/evp/digest.c`,
     and in `ssl/ssl_sess.c` the SSL_SESSION_get_/set_time and the functions behind them, marked there.
+  - `rsa_sign.c`, `rsa_saos.c`, `dsa_sign.c` and `dsa_vrf.c` hold only RSA's `*_cb` functions; the public ones are in `rsa_pk.c`, `rsa_cb.c` and `dsa_lib.c`.
   - `crypto/rc4/rc4_skey.c`: `RC4_options` returns "rc4(i f)".
   - `#line` directives: RSA's files had other headers and a few lines more or less, and the line number is part of the code.
 - **`sys/`:** stand-ins for the C library headers, as for libxml2.
-- **Flags** (`config/cflags.txt`): Sony's egcs-based compiler, `ee-gcc2.9-991111 -O2 -G0` (and the assembler of `ee-gcc2.9-991111-01`, which pads short loops), with `-fno-strict-aliasing` (25 instead of 22
+- **Flags** (`config/cflags.txt`): Sony's egcs-based compiler, `ee-gcc2.9-991111 -O2 -G0` (assembled with 2.96's assembler, which fills the delay slot of a plain jump as RSA's did;
+  `bn_lib.c` with that of `ee-gcc2.9-991111-01`, which pads short loops: RSA's did both, no package here does; `rc2_cbc.c` is compiled with `-O0`, as every variable read from the stack in retail shows), with `-fno-strict-aliasing` (25 instead of 22
   of the big-number functions match with it), `-DNO_ERR` (error calls without file and line), and `--source-path=` with the paths found in the game's error texts (`./bn/../bn/bn_lib.c`).
 - **Names:** the retail symbol table has no file-static names for this library. `config/extra.ld` gives those the matching functions
   use; every address was read from retail's own instructions, and all uses of a name agree.

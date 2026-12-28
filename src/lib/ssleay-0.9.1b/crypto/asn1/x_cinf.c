@@ -99,6 +99,7 @@ unsigned char **pp;
 	M_ASN1_I2D_finish();
 	}
 
+#line 53
 X509_CINF *d2i_X509_CINF(a,pp,length)
 X509_CINF **a;
 unsigned char **pp;

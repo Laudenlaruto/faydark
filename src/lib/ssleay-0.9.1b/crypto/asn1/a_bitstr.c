@@ -68,7 +68,7 @@ int i2d_ASN1_BIT_STRING(a,pp)
 ASN1_BIT_STRING *a;
 unsigned char **pp;
 	{
-	int ret,j,r,bits,len;
+	int ret,r,bits,len;
 	unsigned char *p,*d;
 
 	if (a == NULL) return(0);
@@ -82,22 +82,7 @@ unsigned char **pp;
 			bits=(int)a->flags&0x07;
 			}
 		else
-			{
-			for ( ; len > 0; len--)
-				{
-				if (a->data[len-1]) break;
-				}
-			j=a->data[len-1];
-			if      (j & 0x01) bits=0;
-			else if (j & 0x02) bits=1;
-			else if (j & 0x04) bits=2;
-			else if (j & 0x08) bits=3;
-			else if (j & 0x10) bits=4;
-			else if (j & 0x20) bits=5;
-			else if (j & 0x40) bits=6;
-			else if (j & 0x80) bits=7;
-			else bits=0; /* should not happen */
-			}
+			bits=0;	/* RSA's: SSLeay looks for the last bit */
 		}
 	else
 		bits=0;

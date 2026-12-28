@@ -235,6 +235,7 @@ extern "C" {
 
 #define BN_FLG_MALLOCED		0x01
 #define BN_FLG_STATIC_DATA	0x02
+#define BN_FLG_STOP		0x4000	/* RSA's: of a BN_CTX, stops BN_mod_exp_mont() */
 #define BN_FLG_FREE		0x8000	/* used for debuging */
 #define BN_set_flags(b,n)	((b)->flags|=(n))
 #define BN_get_flags(b,n)	((b)->flags&(n))
@@ -251,12 +252,18 @@ typedef struct bignum_st
 
 /* Used for temp variables */
 #define BN_CTX_NUM	12
+/* RSA's */
+typedef struct r_callback_st
+	{
+	int (*func)();		/* (cb, what, number), not 0 stops the work */
+	} R_CALLBACK;
+
 typedef struct bignum_ctx
 	{
 	int tos;
 	BIGNUM bn[BN_CTX_NUM+1];
 	int flags;
-	int extra_;
+	struct r_callback_st *cb;	/* RSA's: called during long work */
 	} BN_CTX;
 
 typedef struct bn_blinding_st
@@ -321,7 +328,7 @@ char *	BN_options(void);
 BN_CTX *BN_CTX_new(void);
 void	BN_CTX_init(BN_CTX *c);
 void	BN_CTX_free(BN_CTX *c);
-int     BN_rand(BIGNUM *rnd, int bits, int top,int bottom);
+int     BN_rand(BIGNUM *rnd, struct r_rand_st *rand, int bits, int top,int bottom);	/* RSA's: rand */
 int	BN_num_bits(BIGNUM *a);
 int	BN_num_bits_word(BN_ULONG);
 BIGNUM *BN_new(void);
