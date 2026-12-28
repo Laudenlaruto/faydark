@@ -3,6 +3,18 @@
 
 #include "vicontainers.h" // placement new
 
+// Retail inlined the iterators into their callers in some units.
+#ifdef VIMAP_INLINE_ITERATORS
+#define VIMAP_ITERATOR_INLINE inline
+#else
+#define VIMAP_ITERATOR_INLINE
+#endif
+#ifdef VIMAP_INLINE_END
+#define VIMAP_END_INLINE inline
+#else
+#define VIMAP_END_INLINE VIMAP_ITERATOR_INLINE
+#endif
+
 // Red-black tree in a growable node pool. Index 0 is the black nil node.
 template <class K, class V> class VIMap {
 public:
@@ -21,14 +33,19 @@ public:
     int End() const;
     int Next(int i) const;
     int DestroyPool();
+    int Erase(int i);
+    int EraseFixup(int x);
+    int FreeNode(int i);
+    int Size() const;
+    const K &Key(int i) const;
 
     struct Node {
         int color;  // 0x00, 1 = red
 #ifdef NONMATCHING
-        // FAKEMATCH: one-member unions give stores alias set 0, so `nodes` is reloaded after them as
-        // in retail (as for VIPool::Slot). LinkFreeChain and the rotates are then exact.
-        union { int parent; };
-        union { int left; };
+        // Draft: retail reloads `nodes` after stores to parent and left only (as for VIPool::Slot): the two
+        // members that mean something else in a free node.
+        union { int parent; int nextFree; };
+        union { int left; int freeMark; };
 #else
         int parent; // 0x04, also the free-list link
         int left;   // 0x08, -2 while free
@@ -108,10 +125,10 @@ template <class K, class V> int VIMap<K, V>::Allocate()
                 delete[] (char *)nodes;
             nodes = grown;
         }
-        nodes[0].left = 0;
         nodes[0].color = 0;
-        nodes[0].parent = 0;
+        nodes[0].left = 0;
         nodes[0].right = 0;
+        nodes[0].parent = 0;
         if (LinkFreeChain(count > 0 ? count : 1) < 0)
             return -1;
     }
@@ -128,11 +145,11 @@ template <class K, class V> int VIMap<K, V>::LinkFreeChain(int first)
     } else {
         int i;
         for (i = first; i < capacity - 1; i++) {
-            nodes[i].parent = i + 1;
-            nodes[i].left = -2;
+            nodes[i].nextFree = i + 1;
+            nodes[i].freeMark = -2;
         }
-        nodes[i].parent = -1;
-        nodes[i].left = -2;
+        nodes[i].nextFree = -1;
+        nodes[i].freeMark = -2;
     }
     return 0;
 }
@@ -148,11 +165,11 @@ template <class K, class V> int VIMap<K, V>::AddNode(int parent, int goLeft)
             return -1;
     }
     int n = freeHead;
-    freeHead = nodes[n].parent;
-    nodes[n].left = 0;
+    freeHead = nodes[n].nextFree;
     nodes[n].color = 1;
-    nodes[n].parent = parent;
+    nodes[n].left = 0;
     nodes[n].right = 0;
+    nodes[n].parent = parent;
     if (parent) {
         if (goLeft)
             nodes[parent].left = n;
@@ -165,67 +182,72 @@ template <class K, class V> int VIMap<K, V>::AddNode(int parent, int goLeft)
     return n;
 }
 
+#endif
+
 template <class K, class V> int VIMap<K, V>::Insert(const K &key, const V &value)
 {
     int parent = 0;
     int goLeft = 0;
-    for (int i = root; i;) {
+    int i = root;
+    while (i) {
         parent = i;
-        if (key < nodes[i].key) {
+        if (key < nodes[parent].key) {
             goLeft = 1;
-            i = nodes[i].left;
-        } else if (nodes[i].key < key) {
+            i = nodes[parent].left;
+        } else if (nodes[parent].key < key) {
             goLeft = 0;
-            i = nodes[i].right;
+            i = nodes[parent].right;
         } else {
-            return i;
+            return parent;
         }
     }
-    int n = AddNode(parent, goLeft);
-    if (n < 0)
+    int x = AddNode(parent, goLeft);
+    if (x < 0)
         return -1;
+    int n = x;
     new (&nodes[n].key) K(key);
     new (&nodes[n].value) V(value);
-    int x = n;
     while (x != root && nodes[nodes[x].parent].color) {
-        if (nodes[x].parent == nodes[nodes[nodes[x].parent].parent].left) {
-            int uncle = nodes[nodes[nodes[x].parent].parent].right;
-            if (nodes[uncle].color) {
-                nodes[nodes[x].parent].color = 0;
-                nodes[uncle].color = 0;
-                nodes[nodes[nodes[x].parent].parent].color = 1;
-                x = nodes[nodes[x].parent].parent;
+        parent = nodes[x].parent;
+        if (parent == nodes[nodes[parent].parent].left) {
+            i = nodes[nodes[parent].parent].right;
+            if (nodes[i].color) {
+                nodes[parent].color = 0;
+                nodes[i].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                x = nodes[parent].parent;
             } else {
-                if (x == nodes[nodes[x].parent].right) {
-                    x = nodes[x].parent;
+                if (x == nodes[parent].right) {
+                    x = parent;
                     LeftRotate(x);
                 }
-                nodes[nodes[x].parent].color = 0;
-                nodes[nodes[nodes[x].parent].parent].color = 1;
-                RightRotate(nodes[nodes[x].parent].parent);
+                parent = nodes[x].parent;
+                nodes[parent].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                RightRotate(nodes[parent].parent);
             }
         } else {
-            int uncle = nodes[nodes[nodes[x].parent].parent].left;
-            if (nodes[uncle].color) {
-                nodes[nodes[x].parent].color = 0;
-                nodes[uncle].color = 0;
-                nodes[nodes[nodes[x].parent].parent].color = 1;
-                x = nodes[nodes[x].parent].parent;
+            i = nodes[nodes[parent].parent].left;
+            if (nodes[i].color) {
+                nodes[parent].color = 0;
+                nodes[i].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                x = nodes[parent].parent;
             } else {
-                if (x == nodes[nodes[x].parent].left) {
-                    x = nodes[x].parent;
+                if (x == nodes[parent].left) {
+                    x = parent;
                     RightRotate(x);
                 }
-                nodes[nodes[x].parent].color = 0;
-                nodes[nodes[nodes[x].parent].parent].color = 1;
-                LeftRotate(nodes[nodes[x].parent].parent);
+                parent = nodes[x].parent;
+                nodes[parent].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                LeftRotate(nodes[parent].parent);
             }
         }
     }
     nodes[root].color = 0;
     return n;
 }
-#endif
 
 template <class K, class V> int VIMap<K, V>::Find(const K &key) const
 {
@@ -238,6 +260,115 @@ template <class K, class V> int VIMap<K, V>::Find(const K &key) const
             return i;
     }
     return End();
+}
+
+#ifdef NONMATCHING
+template <class K, class V> int VIMap<K, V>::FreeNode(int i)
+{
+    nodes[i].nextFree = freeHead;
+    nodes[i].freeMark = -2;
+    freeHead = i;
+    count--;
+    return 0;
+}
+
+template <class K, class V> int VIMap<K, V>::Erase(int i)
+{
+    int next = Next(i);
+    int y;
+    if (!nodes[i].left || !nodes[i].right)
+        y = i;
+    else
+        y = next;
+    int x;
+    if (nodes[y].left)
+        x = nodes[y].left;
+    else
+        x = nodes[y].right;
+    nodes[x].parent = nodes[y].parent;
+    if (!nodes[y].parent)
+        root = x;
+    else if (y == nodes[nodes[y].parent].left)
+        nodes[nodes[y].parent].left = x;
+    else
+        nodes[nodes[y].parent].right = x;
+    if (!nodes[y].color)
+        EraseFixup(x);
+    if (y != i) {
+        nodes[y].parent = nodes[i].parent;
+        nodes[y].left = nodes[i].left;
+        nodes[y].right = nodes[i].right;
+        nodes[y].color = nodes[i].color;
+        if (!nodes[i].parent)
+            root = y;
+        else if (nodes[nodes[i].parent].left == i)
+            nodes[nodes[i].parent].left = y;
+        else
+            nodes[nodes[i].parent].right = y;
+        nodes[nodes[i].left].parent = y;
+        nodes[nodes[i].right].parent = y;
+    }
+    FreeNode(i);
+    return next;
+}
+
+#endif
+
+template <class K, class V> int VIMap<K, V>::EraseFixup(int x)
+{
+    while (x != root && !nodes[x].color) {
+        if (x == nodes[nodes[x].parent].left) {
+            int w = nodes[nodes[x].parent].right;
+            if (nodes[w].color) {
+                nodes[w].color = 0;
+                nodes[nodes[x].parent].color = 1;
+                LeftRotate(nodes[x].parent);
+                w = nodes[nodes[x].parent].right;
+            }
+            if (!nodes[nodes[w].left].color && !nodes[nodes[w].right].color) {
+                nodes[w].color = 1;
+                x = nodes[x].parent;
+            } else {
+                if (!nodes[nodes[w].right].color) {
+                    nodes[nodes[w].left].color = 0;
+                    nodes[w].color = 1;
+                    RightRotate(w);
+                    w = nodes[nodes[x].parent].right;
+                }
+                nodes[w].color = nodes[nodes[x].parent].color;
+                nodes[nodes[x].parent].color = 0;
+                nodes[nodes[w].right].color = 0;
+                LeftRotate(nodes[x].parent);
+                x = root;
+            }
+        } else {
+            int w = nodes[nodes[x].parent].left;
+            if (nodes[w].color) {
+                nodes[w].color = 0;
+                nodes[nodes[x].parent].color = 1;
+                RightRotate(nodes[x].parent);
+                w = nodes[nodes[x].parent].left;
+            }
+            if (!nodes[nodes[w].right].color && !nodes[nodes[w].left].color) {
+                nodes[w].color = 1;
+                x = nodes[x].parent;
+            } else {
+                if (!nodes[nodes[w].left].color) {
+                    nodes[nodes[w].right].color = 0;
+                    nodes[w].color = 1;
+                    LeftRotate(w);
+                    w = nodes[nodes[x].parent].left;
+                }
+                nodes[w].color = nodes[nodes[x].parent].color;
+                nodes[nodes[x].parent].color = 0;
+                nodes[nodes[w].left].color = 0;
+                RightRotate(nodes[x].parent);
+                x = root;
+            }
+        }
+    }
+    nodes[x].color = 0;
+    return 0;
 }
 
 #ifdef NONMATCHING
@@ -287,12 +418,12 @@ template <class K, class V> int VIMap<K, V>::Begin() const
     return i;
 }
 
-template <class K, class V> int VIMap<K, V>::End() const
+template <class K, class V> VIMAP_END_INLINE int VIMap<K, V>::End() const
 {
     return 0;
 }
 
-template <class K, class V> int VIMap<K, V>::Next(int i) const
+template <class K, class V> VIMAP_ITERATOR_INLINE int VIMap<K, V>::Next(int i) const
 {
     if (nodes[i].right) {
         for (i = nodes[i].right; nodes[i].left; i = nodes[i].left)
@@ -304,6 +435,17 @@ template <class K, class V> int VIMap<K, V>::Next(int i) const
         i = p;
     }
     return i;
+}
+
+template <class K, class V> int VIMap<K, V>::Size() const
+{
+    int n = count - 1;
+    return n < 0 ? 0 : n;
+}
+
+template <class K, class V> const K &VIMap<K, V>::Key(int i) const
+{
+    return nodes[i].key;
 }
 
 template <class K, class V> int VIMap<K, V>::DestroyPool()
@@ -327,9 +469,29 @@ public:
     int End() const;
     int Next(int i) const;
     int DestroyPool();
+    int Last() const;
+    int Prev(int i) const;
+    int LowerBound(const K &key) const;
+    const K &Key(int i) const;
+    int Size() const;
+    int LinkFreeChain(int first);
+    int AddNode(int parent, int goLeft);
+    int Insert(const K &key, const V &value);
+    int LeftRotate(int x);
+    int RightRotate(int x);
+    int Erase(int i);
+    int EraseFixup(int x);
+    int FreeNode(int i);
 
     struct Node {
-        int color, parent, left, right;
+        int color;
+#ifdef NONMATCHING
+        union { int parent; int nextFree; }; // as in VIMap
+        union { int left; int freeMark; };
+#else
+        int parent, left;
+#endif
+        int right;
         K key;
         V value;
     };
@@ -405,12 +567,12 @@ template <class K, class V> int VIMultiMap<K, V>::Begin() const
     return i;
 }
 
-template <class K, class V> int VIMultiMap<K, V>::End() const
+template <class K, class V> VIMAP_END_INLINE int VIMultiMap<K, V>::End() const
 {
     return 0;
 }
 
-template <class K, class V> int VIMultiMap<K, V>::Next(int i) const
+template <class K, class V> VIMAP_ITERATOR_INLINE int VIMultiMap<K, V>::Next(int i) const
 {
     if (nodes[i].right) {
         for (i = nodes[i].right; nodes[i].left; i = nodes[i].left)
@@ -424,12 +586,355 @@ template <class K, class V> int VIMultiMap<K, V>::Next(int i) const
     return i;
 }
 
+template <class K, class V> int VIMultiMap<K, V>::Last() const
+{
+    int i = root;
+    if (i)
+        while (nodes[i].right)
+            i = nodes[i].right;
+    return i;
+}
+
+template <class K, class V> int VIMultiMap<K, V>::Prev(int i) const
+{
+    if (i == End())
+        return Last();
+    if (nodes[i].left) {
+        for (i = nodes[i].left; nodes[i].right; i = nodes[i].right)
+            ;
+    } else {
+        int p;
+        while ((p = nodes[i].parent) != 0 && nodes[p].left == i)
+            i = p;
+        i = p;
+    }
+    return i;
+}
+
+// The first entry whose key is not less than key.
+template <class K, class V> int VIMultiMap<K, V>::LowerBound(const K &key) const
+{
+    int last = 0;
+    for (int i = root; i;) {
+        last = i;
+        if (key < nodes[i].key)
+            i = nodes[i].left;
+        else if (nodes[i].key < key)
+            i = nodes[i].right;
+        else
+            i = nodes[i].left;
+    }
+    if (last && nodes[last].key < key)
+        return Next(last);
+    return last;
+}
+
+template <class K, class V> int VIMultiMap<K, V>::Size() const
+{
+    int n = count - 1;
+    return n < 0 ? 0 : n;
+}
+
+template <class K, class V> const K &VIMultiMap<K, V>::Key(int i) const
+{
+    return nodes[i].key;
+}
+
 template <class K, class V> int VIMultiMap<K, V>::DestroyPool()
 {
     for (int i = Begin(); i != End(); i = Next(i))
         ;
     return 0;
 }
+
+#ifdef NONMATCHING
+// The same tree code as in VIMap; equal keys go to the right.
+template <class K, class V> int VIMultiMap<K, V>::Allocate()
+{
+    if (capacity) {
+        if (!nodes) {
+            nodes = (Node *)new char[capacity * sizeof(Node)];
+            if (!nodes)
+                return -1;
+            count++;
+        } else {
+            Node *grown = (Node *)new char[capacity * sizeof(Node)];
+            if (!grown)
+                return -1;
+            for (int i = 0; i < count; i++)
+                new (&grown[i]) Node(nodes[i]);
+            if (DestroyPool() < 0)
+                return -1;
+            if (nodes)
+                delete[] (char *)nodes;
+            nodes = grown;
+        }
+        nodes[0].color = 0;
+        nodes[0].left = 0;
+        nodes[0].right = 0;
+        nodes[0].parent = 0;
+        if (LinkFreeChain(count > 0 ? count : 1) < 0)
+            return -1;
+    }
+    return 0;
+}
+
+template <class K, class V> int VIMultiMap<K, V>::LinkFreeChain(int first)
+{
+    freeHead = first;
+    if (first >= capacity) {
+        freeHead = -1;
+    } else {
+        int i;
+        for (i = first; i < capacity - 1; i++) {
+            nodes[i].nextFree = i + 1;
+            nodes[i].freeMark = -2;
+        }
+        nodes[i].nextFree = -1;
+        nodes[i].freeMark = -2;
+    }
+    return 0;
+}
+
+template <class K, class V> int VIMultiMap<K, V>::AddNode(int parent, int goLeft)
+{
+    if (freeHead == -1) {
+        if (!capacity)
+            capacity = 2;
+        else
+            capacity *= 2;
+        if (Allocate() < 0)
+            return -1;
+    }
+    int n = freeHead;
+    freeHead = nodes[n].nextFree;
+    nodes[n].color = 1;
+    nodes[n].left = 0;
+    nodes[n].right = 0;
+    nodes[n].parent = parent;
+    if (parent) {
+        if (goLeft)
+            nodes[parent].left = n;
+        else
+            nodes[parent].right = n;
+    } else {
+        root = n;
+    }
+    count++;
+    return n;
+}
+
+#endif
+
+template <class K, class V> int VIMultiMap<K, V>::Insert(const K &key, const V &value)
+{
+    int parent = 0;
+    int goLeft = 0;
+    int i = root;
+    while (i) {
+        parent = i;
+        if (key < nodes[i].key) {
+            goLeft = 1;
+            i = nodes[i].left;
+        } else {
+            goLeft = 0;
+            i = nodes[i].right;
+        }
+    }
+    int x = AddNode(parent, goLeft);
+    if (x < 0)
+        return -1;
+    int n = x;
+    new (&nodes[n].key) K(key);
+    new (&nodes[n].value) V(value);
+    while (x != root && nodes[nodes[x].parent].color) {
+        parent = nodes[x].parent;
+        if (parent == nodes[nodes[parent].parent].left) {
+            i = nodes[nodes[parent].parent].right;
+            if (nodes[i].color) {
+                nodes[parent].color = 0;
+                nodes[i].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                x = nodes[parent].parent;
+            } else {
+                if (x == nodes[parent].right) {
+                    x = parent;
+                    LeftRotate(x);
+                }
+                parent = nodes[x].parent;
+                nodes[parent].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                RightRotate(nodes[parent].parent);
+            }
+        } else {
+            i = nodes[nodes[parent].parent].left;
+            if (nodes[i].color) {
+                nodes[parent].color = 0;
+                nodes[i].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                x = nodes[parent].parent;
+            } else {
+                if (x == nodes[parent].left) {
+                    x = parent;
+                    RightRotate(x);
+                }
+                parent = nodes[x].parent;
+                nodes[parent].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                LeftRotate(nodes[parent].parent);
+            }
+        }
+    }
+    nodes[root].color = 0;
+    return n;
+}
+
+#ifdef NONMATCHING
+template <class K, class V> int VIMultiMap<K, V>::FreeNode(int i)
+{
+    nodes[i].nextFree = freeHead;
+    nodes[i].freeMark = -2;
+    freeHead = i;
+    count--;
+    return 0;
+}
+
+template <class K, class V> int VIMultiMap<K, V>::Erase(int i)
+{
+    int next = Next(i);
+    int y;
+    if (!nodes[i].left || !nodes[i].right)
+        y = i;
+    else
+        y = next;
+    int x;
+    if (nodes[y].left)
+        x = nodes[y].left;
+    else
+        x = nodes[y].right;
+    nodes[x].parent = nodes[y].parent;
+    if (!nodes[y].parent)
+        root = x;
+    else if (y == nodes[nodes[y].parent].left)
+        nodes[nodes[y].parent].left = x;
+    else
+        nodes[nodes[y].parent].right = x;
+    if (!nodes[y].color)
+        EraseFixup(x);
+    if (y != i) {
+        nodes[y].parent = nodes[i].parent;
+        nodes[y].left = nodes[i].left;
+        nodes[y].right = nodes[i].right;
+        nodes[y].color = nodes[i].color;
+        if (!nodes[i].parent)
+            root = y;
+        else if (nodes[nodes[i].parent].left == i)
+            nodes[nodes[i].parent].left = y;
+        else
+            nodes[nodes[i].parent].right = y;
+        nodes[nodes[i].left].parent = y;
+        nodes[nodes[i].right].parent = y;
+    }
+    FreeNode(i);
+    return next;
+}
+
+#endif
+
+template <class K, class V> int VIMultiMap<K, V>::EraseFixup(int x)
+{
+    while (x != root && !nodes[x].color) {
+        if (x == nodes[nodes[x].parent].left) {
+            int w = nodes[nodes[x].parent].right;
+            if (nodes[w].color) {
+                nodes[w].color = 0;
+                nodes[nodes[x].parent].color = 1;
+                LeftRotate(nodes[x].parent);
+                w = nodes[nodes[x].parent].right;
+            }
+            if (!nodes[nodes[w].left].color && !nodes[nodes[w].right].color) {
+                nodes[w].color = 1;
+                x = nodes[x].parent;
+            } else {
+                if (!nodes[nodes[w].right].color) {
+                    nodes[nodes[w].left].color = 0;
+                    nodes[w].color = 1;
+                    RightRotate(w);
+                    w = nodes[nodes[x].parent].right;
+                }
+                nodes[w].color = nodes[nodes[x].parent].color;
+                nodes[nodes[x].parent].color = 0;
+                nodes[nodes[w].right].color = 0;
+                LeftRotate(nodes[x].parent);
+                x = root;
+            }
+        } else {
+            int w = nodes[nodes[x].parent].left;
+            if (nodes[w].color) {
+                nodes[w].color = 0;
+                nodes[nodes[x].parent].color = 1;
+                RightRotate(nodes[x].parent);
+                w = nodes[nodes[x].parent].left;
+            }
+            if (!nodes[nodes[w].right].color && !nodes[nodes[w].left].color) {
+                nodes[w].color = 1;
+                x = nodes[x].parent;
+            } else {
+                if (!nodes[nodes[w].left].color) {
+                    nodes[nodes[w].right].color = 0;
+                    nodes[w].color = 1;
+                    LeftRotate(w);
+                    w = nodes[nodes[x].parent].left;
+                }
+                nodes[w].color = nodes[nodes[x].parent].color;
+                nodes[nodes[x].parent].color = 0;
+                nodes[nodes[w].left].color = 0;
+                RightRotate(nodes[x].parent);
+                x = root;
+            }
+        }
+    }
+    nodes[x].color = 0;
+    return 0;
+}
+
+#ifdef NONMATCHING
+template <class K, class V> int VIMultiMap<K, V>::LeftRotate(int x)
+{
+    int y = nodes[x].right;
+    nodes[x].right = nodes[y].left;
+    if (nodes[y].left)
+        nodes[nodes[y].left].parent = x;
+    nodes[y].parent = nodes[x].parent;
+    if (!nodes[x].parent)
+        root = y;
+    else if (x == nodes[nodes[x].parent].left)
+        nodes[nodes[x].parent].left = y;
+    else
+        nodes[nodes[x].parent].right = y;
+    nodes[y].left = x;
+    nodes[x].parent = y;
+    return 0;
+}
+
+template <class K, class V> int VIMultiMap<K, V>::RightRotate(int x)
+{
+    int y = nodes[x].left;
+    nodes[x].left = nodes[y].right;
+    if (nodes[y].right)
+        nodes[nodes[y].right].parent = x;
+    nodes[y].parent = nodes[x].parent;
+    if (!nodes[x].parent)
+        root = y;
+    else if (x == nodes[nodes[x].parent].left)
+        nodes[nodes[x].parent].left = y;
+    else
+        nodes[nodes[x].parent].right = y;
+    nodes[y].right = x;
+    nodes[x].parent = y;
+    return 0;
+}
+#endif
 
 template <class K> class VISet {
 public:
@@ -443,9 +948,24 @@ public:
     int End() const;
     int Next(int i) const;
     int DestroyPool();
+    int LinkFreeChain(int first);
+    int AddNode(int parent, int goLeft);
+    int Insert(const K &key);
+    int LeftRotate(int x);
+    int RightRotate(int x);
+    int Erase(int i);
+    int EraseFixup(int x);
+    int FreeNode(int i);
 
     struct Node {
-        int color, parent, left, right;
+        int color;
+#ifdef NONMATCHING
+        union { int parent; int nextFree; }; // as in VIMap
+        union { int left; int freeMark; };
+#else
+        int parent, left;
+#endif
+        int right;
         K key;
     };
 
@@ -546,6 +1066,294 @@ template <class K> int VISet<K>::DestroyPool()
     return 0;
 }
 
+#ifdef NONMATCHING
+// The same tree code as in VIMap, without values.
+template <class K> int VISet<K>::Allocate()
+{
+    if (capacity) {
+        if (!nodes) {
+            nodes = (Node *)new char[capacity * sizeof(Node)];
+            if (!nodes)
+                return -1;
+            count++;
+        } else {
+            Node *grown = (Node *)new char[capacity * sizeof(Node)];
+            if (!grown)
+                return -1;
+            for (int i = 1; i < count; i++)
+                new (&grown[i]) Node(nodes[i]);
+            if (DestroyPool() < 0)
+                return -1;
+            if (nodes)
+                delete[] (char *)nodes;
+            nodes = grown;
+        }
+        nodes[0].color = 0;
+        nodes[0].left = 0;
+        nodes[0].right = 0;
+        nodes[0].parent = 0;
+        if (LinkFreeChain(count > 0 ? count : 1) < 0)
+            return -1;
+    }
+    return 0;
+}
 
+template <class K> int VISet<K>::LinkFreeChain(int first)
+{
+    freeHead = first;
+    if (first >= capacity) {
+        freeHead = -1;
+    } else {
+        int i;
+        for (i = first; i < capacity - 1; i++) {
+            nodes[i].nextFree = i + 1;
+            nodes[i].freeMark = -2;
+        }
+        nodes[i].nextFree = -1;
+        nodes[i].freeMark = -2;
+    }
+    return 0;
+}
+
+template <class K> int VISet<K>::AddNode(int parent, int goLeft)
+{
+    if (freeHead == -1) {
+        if (!capacity)
+            capacity = 2;
+        else
+            capacity *= 2;
+        if (Allocate() < 0)
+            return -1;
+    }
+    int n = freeHead;
+    freeHead = nodes[n].nextFree;
+    nodes[n].color = 1;
+    nodes[n].left = 0;
+    nodes[n].right = 0;
+    nodes[n].parent = parent;
+    if (parent) {
+        if (goLeft)
+            nodes[parent].left = n;
+        else
+            nodes[parent].right = n;
+    } else {
+        root = n;
+    }
+    count++;
+    return n;
+}
+
+#endif
+
+template <class K> int VISet<K>::Insert(const K &key)
+{
+    int parent = 0;
+    int goLeft = 0;
+    int i = root;
+    while (i) {
+        parent = i;
+        if (key < nodes[parent].key) {
+            goLeft = 1;
+            i = nodes[parent].left;
+        } else if (nodes[parent].key < key) {
+            goLeft = 0;
+            i = nodes[parent].right;
+        } else {
+            return parent;
+        }
+    }
+    int x = AddNode(parent, goLeft);
+    if (x < 0)
+        return -1;
+    int n = x;
+    new (&nodes[n].key) K(key);
+    while (x != root && nodes[nodes[x].parent].color) {
+        parent = nodes[x].parent;
+        if (parent == nodes[nodes[parent].parent].left) {
+            i = nodes[nodes[parent].parent].right;
+            if (nodes[i].color) {
+                nodes[parent].color = 0;
+                nodes[i].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                x = nodes[parent].parent;
+            } else {
+                if (x == nodes[parent].right) {
+                    x = parent;
+                    LeftRotate(x);
+                }
+                parent = nodes[x].parent;
+                nodes[parent].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                RightRotate(nodes[parent].parent);
+            }
+        } else {
+            i = nodes[nodes[parent].parent].left;
+            if (nodes[i].color) {
+                nodes[parent].color = 0;
+                nodes[i].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                x = nodes[parent].parent;
+            } else {
+                if (x == nodes[parent].left) {
+                    x = parent;
+                    RightRotate(x);
+                }
+                parent = nodes[x].parent;
+                nodes[parent].color = 0;
+                nodes[nodes[parent].parent].color = 1;
+                LeftRotate(nodes[parent].parent);
+            }
+        }
+    }
+    nodes[root].color = 0;
+    return n;
+}
+
+#ifdef NONMATCHING
+template <class K> int VISet<K>::FreeNode(int i)
+{
+    nodes[i].nextFree = freeHead;
+    nodes[i].freeMark = -2;
+    freeHead = i;
+    count--;
+    return 0;
+}
+
+template <class K> int VISet<K>::Erase(int i)
+{
+    int next = Next(i);
+    int y;
+    if (!nodes[i].left || !nodes[i].right)
+        y = i;
+    else
+        y = next;
+    int x;
+    if (nodes[y].left)
+        x = nodes[y].left;
+    else
+        x = nodes[y].right;
+    nodes[x].parent = nodes[y].parent;
+    if (!nodes[y].parent)
+        root = x;
+    else if (y == nodes[nodes[y].parent].left)
+        nodes[nodes[y].parent].left = x;
+    else
+        nodes[nodes[y].parent].right = x;
+    if (!nodes[y].color)
+        EraseFixup(x);
+    if (y != i) {
+        nodes[y].parent = nodes[i].parent;
+        nodes[y].left = nodes[i].left;
+        nodes[y].right = nodes[i].right;
+        nodes[y].color = nodes[i].color;
+        if (!nodes[i].parent)
+            root = y;
+        else if (nodes[nodes[i].parent].left == i)
+            nodes[nodes[i].parent].left = y;
+        else
+            nodes[nodes[i].parent].right = y;
+        nodes[nodes[i].left].parent = y;
+        nodes[nodes[i].right].parent = y;
+    }
+    FreeNode(i);
+    return next;
+}
+
+#endif
+
+template <class K> int VISet<K>::EraseFixup(int x)
+{
+    while (x != root && !nodes[x].color) {
+        if (x == nodes[nodes[x].parent].left) {
+            int w = nodes[nodes[x].parent].right;
+            if (nodes[w].color) {
+                nodes[w].color = 0;
+                nodes[nodes[x].parent].color = 1;
+                LeftRotate(nodes[x].parent);
+                w = nodes[nodes[x].parent].right;
+            }
+            if (!nodes[nodes[w].left].color && !nodes[nodes[w].right].color) {
+                nodes[w].color = 1;
+                x = nodes[x].parent;
+            } else {
+                if (!nodes[nodes[w].right].color) {
+                    nodes[nodes[w].left].color = 0;
+                    nodes[w].color = 1;
+                    RightRotate(w);
+                    w = nodes[nodes[x].parent].right;
+                }
+                nodes[w].color = nodes[nodes[x].parent].color;
+                nodes[nodes[x].parent].color = 0;
+                nodes[nodes[w].right].color = 0;
+                LeftRotate(nodes[x].parent);
+                x = root;
+            }
+        } else {
+            int w = nodes[nodes[x].parent].left;
+            if (nodes[w].color) {
+                nodes[w].color = 0;
+                nodes[nodes[x].parent].color = 1;
+                RightRotate(nodes[x].parent);
+                w = nodes[nodes[x].parent].left;
+            }
+            if (!nodes[nodes[w].right].color && !nodes[nodes[w].left].color) {
+                nodes[w].color = 1;
+                x = nodes[x].parent;
+            } else {
+                if (!nodes[nodes[w].left].color) {
+                    nodes[nodes[w].right].color = 0;
+                    nodes[w].color = 1;
+                    LeftRotate(w);
+                    w = nodes[nodes[x].parent].left;
+                }
+                nodes[w].color = nodes[nodes[x].parent].color;
+                nodes[nodes[x].parent].color = 0;
+                nodes[nodes[w].left].color = 0;
+                RightRotate(nodes[x].parent);
+                x = root;
+            }
+        }
+    }
+    nodes[x].color = 0;
+    return 0;
+}
+
+#ifdef NONMATCHING
+template <class K> int VISet<K>::LeftRotate(int x)
+{
+    int y = nodes[x].right;
+    nodes[x].right = nodes[y].left;
+    if (nodes[y].left)
+        nodes[nodes[y].left].parent = x;
+    nodes[y].parent = nodes[x].parent;
+    if (!nodes[x].parent)
+        root = y;
+    else if (x == nodes[nodes[x].parent].left)
+        nodes[nodes[x].parent].left = y;
+    else
+        nodes[nodes[x].parent].right = y;
+    nodes[y].left = x;
+    nodes[x].parent = y;
+    return 0;
+}
+
+template <class K> int VISet<K>::RightRotate(int x)
+{
+    int y = nodes[x].left;
+    nodes[x].left = nodes[y].right;
+    if (nodes[y].right)
+        nodes[nodes[y].right].parent = x;
+    nodes[y].parent = nodes[x].parent;
+    if (!nodes[x].parent)
+        root = y;
+    else if (x == nodes[nodes[x].parent].left)
+        nodes[nodes[x].parent].left = y;
+    else
+        nodes[nodes[x].parent].right = y;
+    nodes[y].right = x;
+    nodes[x].parent = y;
+    return 0;
+}
+#endif
 
 #endif

@@ -59,28 +59,6 @@ VIMatrix44D::~VIMatrix44D()
 // A `double z = 0.0` local puts the zero in v0 like retail. The scheduler emits the last source store of each row first, so each
 // row is written rotated: y,z,w,x for row 0 (retail x,y,z,w) and x,y,z,w for rows 1..3 (retail w,x,y,z).
 NOMOVE
-void VIMatrix44D::Zero()
-{
-    double z = 0.0;
-    VIVect4D *r3 = &row[3], *r1 = &row[1], *r2 = &row[2];
-    row[0].y = z;
-    row[0].z = z;
-    row[0].w = z;
-    row[0].x = z;
-    r1->x = z;
-    r1->y = z;
-    r1->z = z;
-    r1->w = z;
-    r2->x = z;
-    r2->y = z;
-    r2->z = z;
-    r2->w = z;
-    r3->x = z;
-    r3->y = z;
-    r3->z = z;
-    r3->w = z;
-}
-
 void VIMatrix44D::Transpose()
 {
     for (int i = 0; i < 4; i++)
@@ -123,6 +101,28 @@ void VIMatrix44D::Identity()
     row[1].y = 1.0;
     row[2].z = 1.0;
     row[3].w = 1.0;
+}
+
+void VIMatrix44D::Zero()
+{
+    double z = 0.0;
+    VIVect4D *r3 = &row[3], *r1 = &row[1], *r2 = &row[2];
+    row[0].y = z;
+    row[0].z = z;
+    row[0].w = z;
+    row[0].x = z;
+    r1->x = z;
+    r1->y = z;
+    r1->z = z;
+    r1->w = z;
+    r2->x = z;
+    r2->y = z;
+    r2->z = z;
+    r2->w = z;
+    r3->x = z;
+    r3->y = z;
+    r3->z = z;
+    r3->w = z;
 }
 
 int VIMatrix44D::Debug()
@@ -375,6 +375,7 @@ void VIMatrix44D::InvertAffine(const VIMatrix44D &m)
         row[3].w = 1.0;
     }
 }
+
 #endif
 
 #ifdef NONMATCHING
@@ -432,6 +433,7 @@ int VIMatrix44D::Invert(const VIMatrix44D &m)
     }
     return 0;
 }
+
 #endif
 
 #ifdef NONMATCHING
@@ -469,6 +471,7 @@ void VIMatrix44D::ConvertTo(VIQuatD &q) const
         qa[k] = (row[i][k] + row[k][i]) * s;
     }
 }
+
 #endif
 
 #ifdef NONMATCHING
@@ -521,6 +524,7 @@ void VIMatrix44D::ConvertTo(VIQuatD &q, VIVect3D &scale, VIVect3D &t) const
         qa[k] = (row[i][k] * iv[i] + row[k][i] * iv[k]) * s;
     }
 }
+
 #endif
 
 #ifdef NONMATCHING
@@ -569,6 +573,7 @@ void VIMatrix44D::ConvertTo(VIQuatD &q, double &scale, VIVect3D &t) const
         qa[k] = (row[i][k] + row[k][i]) * s * inv;
     }
 }
+
 #endif
 
 // Euler angles, Z then X then Y (the same arrangement as VIMatrix44::ConvertToEulerZXY, in doubles). Hoisting &row[2].z/&row[2].x
@@ -853,6 +858,7 @@ void VIMatrix44D::BlendAccum(const VIVect3D &v, double w, VIVect4D &out) const
     out.z = out.z + r3->z * w;
     out.w = out.w + r3->w * w;
 }
+
 #endif
 
 NOMOVE
@@ -916,6 +922,7 @@ void VIMatrix44D::Transform(const VIVect3D &hpr, double s, const VIVect3D &t)
     row[3].z = t.z;
     row[3].w = 1.0;
 }
+
 #endif
 
 NOMOVE

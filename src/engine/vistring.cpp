@@ -114,24 +114,6 @@ int VIString::Clear()
     return Deallocate();
 }
 
-int VIString::Allocate()
-{
-    if (cap) {
-        char *p = new char[cap];
-        if (!p)
-            return -1;
-        *p = 0;
-        if (buf) {
-            strncpy(p, buf, len);
-            p[len] = 0;
-            if (buf)
-                delete[] buf;
-        }
-        buf = p;
-    }
-    return 0;
-}
-
 int VIString::Deallocate()
 {
     if (buf) {
@@ -198,6 +180,24 @@ int VIString::Concat(char c)
     return 0;
 }
 
+int VIString::Allocate()
+{
+    if (cap) {
+        char *p = new char[cap];
+        if (!p)
+            return -1;
+        *p = 0;
+        if (buf) {
+            strncpy(p, buf, len);
+            p[len] = 0;
+            if (buf)
+                delete[] buf;
+        }
+        buf = p;
+    }
+    return 0;
+}
+
 int VIString::Replace(char from, char to)
 {
     for (int i = 0; i < len;) {
@@ -238,17 +238,17 @@ void VIString::vsnprintf(char *dst, int n, const char *fmt, void *args)
     VI_vsnprintf(dst, n, fmt, args);
 }
 
-void VIString::vsnprintf16(unsigned short *dst, int n, const unsigned short *fmt, void *args)
-{
-    VI_vsnprintf(dst, n, fmt, args);
-}
-
 void VIString::vsnprintf16(unsigned short *dst, int n, const char *fmt, void *args)
 {
     unsigned int size = strlen(fmt) * 2 + 2;
     unsigned short wide[size];
     str8to16(wide, size, fmt);
     vsnprintf16(dst, n, wide, args);
+}
+
+void VIString::vsnprintf16(unsigned short *dst, int n, const unsigned short *fmt, void *args)
+{
+    VI_vsnprintf(dst, n, fmt, args);
 }
 
 void VIString::strlwr(char *s)
@@ -343,19 +343,6 @@ unsigned short VIString::char8to16(char c)
     return b;
 }
 
-// UTF-16 to Windows-1252; '?' for what it does not have.
-char VIString::char16to8(unsigned short c)
-{
-    static int ConversionTableSize = 32;
-    if (c < 0x100)
-        return c;
-    for (int i = 0; i < ConversionTableSize; i++) {
-        if (c == ConversionTable1252[i])
-            return i + 0x80;
-    }
-    return '?';
-}
-
 // The first place in hay where needle starts, or 0.
 const unsigned short *VIString::strstr16(const unsigned short *hay, const unsigned short *needle)
 {
@@ -436,13 +423,25 @@ unsigned short *VIString::str8to16(unsigned short *dst, unsigned int n, const ch
     return ret;
 }
 
-inline char Narrow(unsigned short c)
+extern int ConversionTableSize __asm__("ConversionTableSize.180");  // char16to8()'s static, 32
+
+template <class T> char charTto8(T c)
 {
-    static int ConversionTableSize = 32;
+    return (char)c;
+}
+
+template <> char charTto8(unsigned short c)
+{
+    return VIString::char16to8(c);
+}
+
+// UTF-16 to Windows-1252; '?' for what it does not have.
+char VIString::char16to8(unsigned short c)
+{
     if (c < 0x100)
         return c;
     for (int i = 0; i < ConversionTableSize; i++) {
-        if (c == VIString::ConversionTable1252[i])
+        if (c == ConversionTable1252[i])
             return i + 0x80;
     }
     return '?';
@@ -452,7 +451,7 @@ char *VIString::str16to8(char *dst, unsigned int n, const unsigned short *src)
 {
     char *ret = dst;
     while (*src && (unsigned int)(dst - ret + 1) < n)
-        *dst++ = Narrow(*src++);
+        *dst++ = char16to8(*src++);
     *dst = 0;
     return ret;
 }
@@ -484,16 +483,6 @@ unsigned short *VIString::strncpy16(unsigned short *dst, unsigned int n, const u
     }
     *dst = 0;
     return ret;
-}
-
-template <class T> char charTto8(T c)
-{
-    return (char)c;
-}
-
-template <> char charTto8(unsigned short c)
-{
-    return VIString::char16to8(c);
 }
 
 template char charTto8(char);

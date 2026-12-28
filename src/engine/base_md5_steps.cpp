@@ -10,6 +10,7 @@ public:
     int II(int a, int b, int c, int d, int x, int s, int ac);
     int rotate_left(int x, int n);
     int uadd(int a, int b);
+    int uadd(int a, int b, int c);
     int uadd(int a, int b, int c, int d);
 };
 
@@ -36,6 +37,24 @@ int MD5::II(int a, int b, int c, int d, int x, int s, int ac)
 int MD5::rotate_left(int x, int n)
 {
     return (x << n) | ((unsigned int)x >> (32 - n));
+}
+
+// Additions modulo 2^32.
+int MD5::uadd(int a, int b)
+{
+    long x = a & 0xffffffffL;
+    long y = b & 0xffffffffL;
+    return (int)((x + y) & 0xffffffffL);
+}
+
+int MD5::uadd(int a, int b, int c)
+{
+    return uadd(uadd(a, b), c);
+}
+
+int MD5::uadd(int a, int b, int c, int d)
+{
+    return uadd(uadd(a, b, c), d);
 }
 
 }

@@ -98,10 +98,7 @@ int VICSpriteCust::GetRobeTexture(int robe, VICSpriteTextSlot slot)
     return -1;
 }
 
-#ifdef NONMATCHING
-// 4/6 aligned.
 VIColor32 &VICSpriteCust::GetTintColor(VICSpriteTint tint)
 {
     return Tints[tint];
 }
-#endif

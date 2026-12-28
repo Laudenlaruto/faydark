@@ -12,6 +12,8 @@ struct close_t {
     char pad0[24];
     close_key_t key;            // 0x18
     unsigned int time;          // 0x28
+    const char *file;           // 0x2C
+    int line;                   // 0x30
 };
 
 struct close_set_t {
@@ -19,7 +21,21 @@ struct close_set_t {
     vlist_t list;               // 0x24
 };
 
-extern "C" void free(void *p);
+struct buffer_t;
+
+extern "C" {
+void *malloc(unsigned int size);
+void free(void *p);
+}
+void vtree_insert(vtree_t *tree, void *item);
+void vlist_insert(vlist_t *list, void *item);
+int vlist_get_size(vlist_t *list);
+void buffer_read_uns64(buffer_t *buffer, unsigned long *value);
+void buffer_read_uns32(buffer_t *buffer, unsigned int *value);
+void buffer_read_offset_uns32(buffer_t *buffer, unsigned int *value, unsigned int base);
+void buffer_append_uns64(buffer_t *buffer, unsigned long value);
+void buffer_append_uns32(buffer_t *buffer, unsigned int value);
+void buffer_append_offset_uns32(buffer_t *buffer, unsigned int value, unsigned int base);
 void vtree_init(vtree_t *tree, int link, int (*compare)(const void *, const void *), int key);
 void vlist_init(vlist_t *list, int link, int (*compare)(const void *, const void *), int key);
 void *vtree_lookup(const vtree_t *tree, const void *key);
@@ -31,6 +47,8 @@ int close_get_vnode_offset(int index);
 int close_get_vlink_offset(int index);
 int close_get_key_offset(int index);
 int uns32_cmp(const unsigned int *a, const unsigned int *b);
+
+void close_set_release_expired(close_set_t *set, unsigned int now);
 
 int close_key_t_cmp(const close_key_t *a, const close_key_t *b)
 {
@@ -48,12 +66,78 @@ int close_key_t_cmp(const close_key_t *a, const close_key_t *b)
     return result;
 }
 
+void close_set_init(close_set_t *set)
+{
+    vtree_init(&set->tree, close_get_vnode_offset(0), (int (*)(const void *, const void *))close_key_t_cmp, close_get_key_offset(0));
+    vlist_t *list = &set->list;
+    vlist_init(list, close_get_vlink_offset(0), (int (*)(const void *, const void *))uns32_cmp, close_get_key_offset(1));
+}
+
 int close_set_lookup(close_set_t *set, unsigned long id, unsigned int instance)
 {
     close_key_t key;
     key.id = id;
     key.instance = instance;
     return vtree_lookup(&set->tree, &key) != 0;
+}
+
+int close_get_vlink_offset(int index)
+{
+    return index == 0 ? 16 : -1;
+}
+
+// Two minutes are remembered.
+int close_set_insert(close_set_t *set, unsigned long id, unsigned int instance, unsigned int time, unsigned int now, const char *file, int line)
+{
+    unsigned int expires = time + 120000;
+    close_set_release_expired(set, now);
+    if ((int)(expires - now) >= 0) {
+        close_t *closed = (close_t *)malloc(sizeof(close_t));
+        if (!closed)
+            return -2;
+        closed->key.id = id;
+        closed->key.instance = instance;
+        closed->time = expires;
+        closed->file = file;
+        closed->line = line;
+        vlist_insert(&set->list, closed);
+        vtree_insert(&set->tree, closed);
+        drdp_format_endpoint1(closed->key.id);
+    }
+    return 0;
+}
+
+int close_set_create_buffer(close_set_t *set, buffer_t *buffer, unsigned int now)
+{
+    unsigned long count;
+    buffer_read_uns64(buffer, &count);
+    for (unsigned long i = 0; i < count; i++) {
+        close_t *closed = (close_t *)malloc(sizeof(close_t));
+        if (!closed)
+            return -2;
+        buffer_read_uns64(buffer, &closed->key.id);
+        buffer_read_uns32(buffer, &closed->key.instance);
+        buffer_read_offset_uns32(buffer, &closed->time, now);
+        vlist_insert(&set->list, closed);
+        vtree_insert(&set->tree, closed);
+    }
+    return 0;
+}
+
+void close_set_destroy_buffer(close_set_t *set, buffer_t *buffer, unsigned int now)
+{
+    close_t *closed;
+    if (buffer)
+        buffer_append_uns64(buffer, vlist_get_size(&set->list));
+    while ((closed = (close_t *)vlist_remove_head(&set->list)) != 0) {
+        if (buffer) {
+            buffer_append_uns64(buffer, closed->key.id);
+            buffer_append_uns32(buffer, closed->key.instance);
+            buffer_append_offset_uns32(buffer, closed->time, now);
+        }
+        free(closed);
+    }
+    vtree_init(&set->tree, close_get_vnode_offset(0), (int (*)(const void *, const void *))close_key_t_cmp, close_get_key_offset(0));
 }
 
 // Forgets the ones whose time is up.
@@ -68,13 +152,6 @@ void close_set_release_expired(close_set_t *set, unsigned int now)
     }
 }
 
-int close_get_vlink_offset(int index)
-{
-    return index == 0 ? 16 : -1;
-}
-
-#ifdef NONMATCHING
-// 10/12: retail has a second `jr ra` in front of the first case.
 int close_get_key_offset(int index)
 {
     int offset = -1;
@@ -88,4 +165,3 @@ int close_get_key_offset(int index)
     }
     return offset;
 }
-#endif

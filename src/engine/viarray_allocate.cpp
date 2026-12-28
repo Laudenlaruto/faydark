@@ -9,6 +9,9 @@ struct VIZoneRoom {
     ~VIZoneRoom();
 };
 
+template VIArray<VIZoneRoom>::~VIArray();
+template int VIArray<char>::Clear();
+template int VIArray<int>::Clear();
 template int VIArray<char>::Allocate();
 template int VIArray<int>::Allocate();
 template int VIArray<VIVect3>::Allocate();
@@ -27,11 +30,8 @@ template int VIArray<VIRadialFloraDist>::Allocate();
 template int VIArray<VIZoneStaticTableElem>::Allocate();
 template int VIArray<VIClipEntry>::Allocate();
 template int VIArray<VIZoneRoom>::Allocate();
-template int VIArray<VIZoneRoom>::DestroyPool();
-template VIArray<VIZoneRoom>::~VIArray();
 template int VIArray<VICSpritePartEmitter>::Allocate();
-template int VIArray<char>::Clear();
-template int VIArray<int>::Clear();
+template int VIArray<VIZoneRoom>::DestroyPool();
 template int VIArray<VIRadialFloraInst>::DestroyPool();
 template int VIArray<VIZone>::DestroyPool();
 template int VIArray<VICSpritePartEmitter>::DestroyPool();

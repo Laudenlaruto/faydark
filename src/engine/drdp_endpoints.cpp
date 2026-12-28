@@ -76,6 +76,8 @@ void message_destroy_buffer(message_t *message, buffer_t *buffer);
 void drdp_arrival_remove(drdp_t *drdp, message_t *message);
 int drdp_is_software_endpoint(unsigned long id);
 
+int drdp_has_endpoint(const drdp_t *drdp, const endpoint_t *endpoint);
+
 struct routes_by_desired_flush_time_t;
 
 void routes_by_desired_flush_time_resort(routes_by_desired_flush_time_t *routes, route_t *route)
@@ -138,15 +140,6 @@ void drdp_handle_block_received(drdp_t *drdp, unsigned long id, unsigned long bl
     }
 }
 
-int drdp_has_endpoint(const drdp_t *drdp, const endpoint_t *endpoint)
-{
-    unsigned long id = endpoint_get_id(endpoint);
-    int found = memcmp(drdp->magic, "DRDP", 4) == 0;
-    if (found)
-        found = endpoint == vtree_lookup((const vtree_t *)drdp->endpoints, &id);
-    return found;
-}
-
 int endpoint_connection_get_arrival_count(connection_t *connection)
 {
     int count = 0;
@@ -205,4 +198,13 @@ int endpoint_is_in_sync_internal(endpoint_t *endpoint)
             return 0;
     }
     return 1;
+}
+
+int drdp_has_endpoint(const drdp_t *drdp, const endpoint_t *endpoint)
+{
+    unsigned long id = endpoint_get_id(endpoint);
+    int found = memcmp(drdp->magic, "DRDP", 4) == 0;
+    if (found)
+        found = endpoint == vtree_lookup((const vtree_t *)drdp->endpoints, &id);
+    return found;
 }

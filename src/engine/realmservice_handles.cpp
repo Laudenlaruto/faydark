@@ -3,18 +3,6 @@
 
 namespace RealmService {
 
-MatchGameAttrsImp::MatchGameAttrsImp()
-{
-}
-
-GameAttrsImp::GameAttrsImp()
-{
-}
-
-GameStatsImp::GameStatsImp()
-{
-}
-
 MatchGameAttrs::MatchGameAttrs() : imp(new (operator new(sizeof(MatchGameAttrsImp))) MatchGameAttrsImp)
 {
 }
@@ -89,10 +77,6 @@ GameStats& GameStats::operator=(const GameStats& other)
     return *this;
 }
 
-PlayerImp::PlayerImp() : id(0), flag(false), outcome(eGameOutcome_4)
-{
-}
-
 void PlayerImp::setPlayerInfo(const unsigned short* name, unsigned int id, bool flag, eGameOutcome outcome)
 {
     this->name.assign(name);
@@ -124,4 +108,19 @@ Player& Player::operator=(const Player& other)
     return *this;
 }
 
+MatchGameAttrsImp::MatchGameAttrsImp()
+{
+}
+
+GameAttrsImp::GameAttrsImp()
+{
+}
+
+GameStatsImp::GameStatsImp()
+{
+}
+
+PlayerImp::PlayerImp() : id(0), flag(false), outcome(eGameOutcome_4)
+{
+}
 }

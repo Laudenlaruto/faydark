@@ -119,21 +119,6 @@ public:
     virtual ~VIGUIObject();
 };
 
-VIGUIObject::~VIGUIObject()
-{
-    memset(data, 0, sizeof(data));
-    f20 = 0;
-    f24 = 0;
-    if (model) {
-        delete model;
-        model = 0;
-    }
-    h30 = 0;
-    h32 = 0;
-    h3A = 0;
-    h3C = 0;
-}
-
 class VIGUIStringDataModel {
 public:
     ~VIGUIStringDataModel();
@@ -236,3 +221,18 @@ VIGUISelectionGrid::~VIGUISelectionGrid()
     Clear();
 }
 #endif
+
+VIGUIObject::~VIGUIObject()
+{
+    memset(data, 0, sizeof(data));
+    f20 = 0;
+    f24 = 0;
+    if (model) {
+        delete model;
+        model = 0;
+    }
+    h30 = 0;
+    h32 = 0;
+    h3A = 0;
+    h3C = 0;
+}

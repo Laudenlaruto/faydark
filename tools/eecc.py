@@ -169,6 +169,43 @@ def move_literals(chunks):
             target[k:k] = block
 
 
+def move_statics(chunks):
+    """Uninitialised statics of functions (`static char text[32];`: text.15 in .bss) go to the functions that use them.
+    With -finline-functions GCC holds the small functions back to the end of the file, but writes their statics
+    where the functions stood: ahead of the first function that is written."""
+    label = re.compile(r"([A-Za-z_]\w*\.\d+):\s*$")
+    done = set()
+    for ci in range(len(chunks)):
+        body, i = chunks[ci][1], 0
+        while i + 1 < len(body):
+            m = label.match(body[i + 1])
+            if not (m and m.group(1) not in done and re.match(r"\s*\.section\s+\.s?bss\s*$", body[i])):
+                i += 1
+                continue
+            end = i + 2
+            while re.match(r"\s*\.((p2)?align|space|previous)\b", body[end]):
+                end += 1
+                if body[end - 1].strip() == ".previous":
+                    break
+            use = re.compile(rf"(?<![\w$.]){re.escape(m.group(1))}(?![\w$])")
+            users = [cj for cj, (_, b) in enumerate(chunks)
+                     if any(use.search(l) and not label.match(l) for l in b)]
+            done.add(m.group(1))
+            if users == [ci] or not users:
+                i = end
+                continue
+            block = body[i:end]
+            if ci in users:
+                i = end
+            else:
+                del body[i:end]
+            for cj in users:
+                if cj != ci:
+                    target = chunks[cj][1]
+                    k = next(k for k, l in enumerate(target) if re.match(r"\s*\.section\s+\.text\.", l))
+                    target[k:k] = block
+
+
 def move_eh_entries(chunks, leftovers):
     """Each function gets a copy of the exception-table entries its code refers to (-fexceptions: a cleanup
     calls __rethrow with the address of its entry, `lui/addiu $LRTHn`: libio's constructors, operator new).
@@ -286,6 +323,7 @@ def split_functions(asm: str, stem: str):
     # leftovers (eh_frame, vtables, statics of the file) are not linked: the
     # retail versions in the disassembled data are used instead
     move_literals(chunks)
+    move_statics(chunks)
     move_eh_entries(chunks, pending)
     chunks = [(name, own_sections(body)) for name, body in chunks]
     renames = retail_static_names(chunks, retail_addresses())
@@ -413,6 +451,9 @@ def main():
     assembler = ROOT / "tools" / "compilers" / assemblers[-1] / "ee" / "bin" / "as" if assemblers else AS
     if not assembler.exists():
         sys.exit(f"{assembler}: missing (tools/get_compiler.sh {assemblers[-1]})")
+    # -Wa,<option>,...: for the assembler, as gcc's own (the engine: -mips4)
+    asflags = "".join(f" {o}" for f in cflags if f.startswith("-Wa,") for o in f[4:].split(","))
+    cflags = [f for f in cflags if not f.startswith("-Wa,")]
     cflags, cwd, name = source_path(src, cflags)
     r = ee_run([str(gcc), *cflags, "-ffunction-sections", "-S", name, "-o", str(s_file.resolve())], cwd)
     if r.returncode != 0:
@@ -439,7 +480,7 @@ def main():
         co = outdir / f"{safe}.o"
         cs.write_text(text)
         index[name] = str(co.relative_to(ROOT)) if co.is_absolute() and ROOT in co.parents else str(co)
-        script.append(f'"{assembler}" -EL -O2 -mabi=eabi{gflag} -o "{co}" "{cs}" || exit 1')
+        script.append(f'"{assembler}" -EL -O2 -mabi=eabi{gflag}{asflags} -o "{co}" "{cs}" || exit 1')
     sh = outdir / "assemble.sh"
     sh.write_text("set -e\n" + "\n".join(script) + "\n")
     r = ee_run(["sh", str(sh)])

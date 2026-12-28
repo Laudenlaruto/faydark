@@ -19,6 +19,7 @@ struct vtree_t {
 };
 
 void vtree_vnode_free(vtree_t *, vnode_t *);
+void vtree_remove(vtree_t *, void *);
 
 void *vtree_peek_first(vtree_t *tree)
 {
@@ -54,6 +55,30 @@ void *vtree_peek_end(vtree_t *tree, int end)
             return (char *)node - tree->offset;
     }
     return 0;
+}
+
+void *vtree_remove_end(vtree_t *tree, int end)
+{
+    void *item = vtree_peek_end(tree, end);
+    if (item)
+        vtree_remove(tree, item);
+    return item;
+}
+
+void *vtree_remove_first(vtree_t *tree)
+{
+    void *item = vtree_peek_first(tree);
+    if (item)
+        vtree_remove(tree, item);
+    return item;
+}
+
+void *vtree_remove_last(vtree_t *tree)
+{
+    void *item = vtree_peek_last(tree);
+    if (item)
+        vtree_remove(tree, item);
+    return item;
 }
 
 void vtree_free(vtree_t *tree)

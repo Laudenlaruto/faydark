@@ -50,14 +50,11 @@ void VIStation::DoEula()
     root.SetFocus(window, true);
 }
 
-#ifdef NONMATCHING
-// 14/16 aligned.
 void VIStation::End()
 {
     running = 0;
     fader.Begin(1.0f, 0.5f);
 }
-#endif
 
 void VIStation::ConsolePrint(const unsigned short *text)
 {

@@ -176,79 +176,6 @@ public:
     int count;                                  // 0xC
 };
 
-BlockAllocator::~BlockAllocator()
-{
-    while (head) {
-        Node *node = head;
-        head = node->next;
-        if (node->data)
-            delete[] node->data;
-        delete node;
-        count--;
-    }
-}
-
-class TcpConnection {
-public:
-    ~TcpConnection();
-    void Release();
-
-    TcpConnection *next;                        // 0x0
-    int f4;
-    VITCPSocket2 *socket;                       // 0x8
-    char padC[0x30 - 0xC];
-    BlockAllocator *allocator;                  // 0x30
-    data_block *block;                          // 0x34
-    char pad38[0xA8 - 0x38];
-    char *buffer;                               // 0xA8
-};
-
-TcpConnection::~TcpConnection()
-{
-    if (buffer)
-        delete[] buffer;
-    if (socket) {
-        socket->Close();
-        delete socket;
-    }
-    while (block) {
-        data_block *old = block;
-        block = old->next;
-        allocator->returnBlock(old);
-    }
-}
-
-class TcpManager {
-public:
-    ~TcpManager();
-
-    char pad0[0x6C];
-    TcpConnection *connections;                 // 0x6C
-    int count;                                  // 0x70
-    int socket;                                 // 0x74
-    int open;                                   // 0x78
-    BlockAllocator allocator;                   // 0x7C
-    char *buffer;                               // 0x8C
-    char net[4];                                // 0x90
-};
-
-TcpManager::~TcpManager()
-{
-    if (open)
-        close(socket);
-    while (connections) {
-        TcpConnection *connection = connections;
-        connections = connection->next;
-        connection->Release();
-        count--;
-    }
-    if (buffer) {
-        free(buffer);
-        buffer = 0;
-        sceLibnetTerminate(net);
-    }
-}
-
 class VIUDPSocket {
 public:
     ~VIUDPSocket();
@@ -327,4 +254,16 @@ VIGUIStringDataModel::~VIGUIStringDataModel()
     if (text)
         free(text);
     selected = -1;
+}
+
+BlockAllocator::~BlockAllocator()
+{
+    while (head) {
+        Node *node = head;
+        head = node->next;
+        if (node->data)
+            delete[] node->data;
+        delete node;
+        count--;
+    }
 }

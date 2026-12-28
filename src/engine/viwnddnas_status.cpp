@@ -10,10 +10,7 @@ public:
     VIDnasStatus Status();
 };
 
-#ifdef NONMATCHING
-// retail has jr; nop after the last sdr, ours fills the delay slot.
 VIDnasStatus VIWndDnas::Status()
 {
     return status;
 }
-#endif

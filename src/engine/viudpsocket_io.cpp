@@ -1,0 +1,74 @@
+// srs/VIUDPSocket: opening, sending and receiving. The classes are partial.
+
+struct sceInetAddress {
+    int reserved;               // 0x00
+    unsigned char data[12];     // 0x04
+};
+
+struct sceInetParam {
+    int type;                   // 0x00
+    int localPort;              // 0x04
+    char unknown8[64 - 8];
+};
+
+extern "C" {
+void *memset(void *p, int c, unsigned int size);
+int printf(const char *format, ...);
+int sceInetCreate(void *client, void *context, sceInetParam *parameters);
+int sceInetOpen(void *client, void *context, int id, int timeout);
+int sceInetSendTo(void *client, void *context, int id, const char *data, int size, int *flags, sceInetAddress *address, int port, int timeout);
+int sceInetRecvFrom(void *client, void *context, int id, char *data, int size, int *flags, sceInetAddress *address, int *port, int timeout);
+}
+
+class VIInetAddress {
+public:
+    sceInetAddress address;     // 0x00
+    int valid;                  // 0x10
+};
+
+class VIUDPSocket {
+public:
+    int Open();
+    int SendTo(VIInetAddress to, int port, const char *data, int size, int *flags, int timeout);
+    int RecvFrom(VIInetAddress *from, int *port, char *data, int size, int *flags, int timeout);
+
+    int localPort;              // 0x00
+    void *context;              // 0x04
+    char client[60];            // 0x08
+    int id;                     // 0x44
+};
+
+int VIUDPSocket::Open()
+{
+    sceInetParam parameters;
+    memset(&parameters, 0, sizeof(parameters));
+    parameters.type = 0;
+    parameters.localPort = localPort;
+    id = sceInetCreate(client, context, &parameters);
+    if (id < 0)
+        return -3;
+    int result = sceInetOpen(client, context, id, 1);
+    if (result == 0 || result == -500)
+        return 0;
+    printf("sceInetOpen failed\n");
+    return -3;
+}
+
+int VIUDPSocket::SendTo(VIInetAddress to, int port, const char *data, int size, int *flags, int timeout)
+{
+    if (id == -1)
+        return -1;
+    printf("VIUDPSocket::SendTo(%d.%d.%d.%d) port=%d\n", to.address.data[3], to.address.data[2], to.address.data[1], to.address.data[0], port);
+    return sceInetSendTo(client, context, id, data, size, flags, &to.address, port, timeout);
+}
+
+int VIUDPSocket::RecvFrom(VIInetAddress *from, int *port, char *data, int size, int *flags, int timeout)
+{
+    if (id == -1)
+        return -1;
+    int result = sceInetRecvFrom(client, context, id, data, size, flags, &from->address, port, timeout);
+    if (result > 0)
+        printf("VIUDPSocket::RecvFrom(%d.%d.%d.%d) port=%d\n", from->address.data[3], from->address.data[2], from->address.data[1], from->address.data[0], *port);
+    from->valid = 1;
+    return result;
+}

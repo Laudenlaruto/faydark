@@ -16,11 +16,6 @@ public:
     unsigned short f19C;
 };
 
-void VIWndReadMessage::Clear()
-{
-    f19C = 0;
-}
-
 char *VIWndReadMessage::Message() const
 {
     return (char *)this + 0x19C;
@@ -30,6 +25,11 @@ int VIWndReadMessage::Init()
 {
     Clear();
     return 0;
+}
+
+void VIWndReadMessage::Clear()
+{
+    f19C = 0;
 }
 
 void VIWndReadMessage::AppendMessage(const unsigned short *text)

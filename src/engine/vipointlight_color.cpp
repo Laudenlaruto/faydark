@@ -17,10 +17,7 @@ int VIPointLight::SetColor(VIColor32F &c)
     return 0;
 }
 
-#ifdef NONMATCHING
-// retail has jr; nop after the last sdr, ours fills the delay slot.
 VIColor32F VIPointLight::GetColor() const
 {
     return color;
 }
-#endif

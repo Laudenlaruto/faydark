@@ -1,6 +1,17 @@
 // srs/unet: bringing the network library up and down.
 
+struct ipaddress_t {
+    unsigned char address[4];   // 0x00
+    unsigned short port;        // 0x04
+};
+
+struct sceInetAddress {
+    int reserved;               // 0x00
+    unsigned char data[12];     // 0x04
+};
+
 extern "C" {
+int sceInetName2Address(void *client, void *buffer, int flags, sceInetAddress *address, const char *name, int retries, int timeout);
 int sceLibnetTerminate(void *net);
 int ReferThreadStatus(int thread, void *status);
 int TerminateThread(int thread);
@@ -51,13 +62,31 @@ void unet_startup()
     }
 }
 
+int unet_namelookup(const char *name, ipaddress_t *address)
+{
+    sceInetAddress found;
+    unet_startup();
+    int result;
+    if (sceInetName2Address(cd_0118E740, net_buf, 0, &found, name, 0, 0) < 0) {
+        result = -5;
+    } else {
+        address->address[0] = found.data[3];
+        address->address[1] = found.data[2];
+        address->address[2] = found.data[1];
+        address->address[3] = found.data[0];
+        address->port = 0;
+        result = 0;
+    }
+    return result;
+}
+
 int unet_gethostname(char *name, int size)
 {
-    int result;
     if (!net_ready) {
         unet_startup_thread(0);
         net_ready = 1;
     }
+    int result;
     if ((unsigned int)size < strlen(hostname) + 1) {
         result = -1;
     } else {
@@ -66,3 +95,15 @@ int unet_gethostname(char *name, int size)
     }
     return result;
 }
+
+#ifdef NONMATCHING
+// 65/66: one likely branch.
+int unet_get_local_address(ipaddress_t *address)
+{
+    char name[256];
+    int result = unet_gethostname(name, sizeof(name));
+    if (result == 0)
+        result = unet_namelookup(name, address);
+    return result;
+}
+#endif

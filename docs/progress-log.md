@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): the engine's own flags, and 460 more functions
+- config/cflags.txt: src/engine is compiled with -finline-functions and assembled with the 2.9 ee-as and -mips4 (evidence in the file).
+  tools/eecc.py and tools/permute.py pass `-Wa,<option>` to the assembler.
+- With -finline-functions the order of the functions in a file matters: a small function above its caller is expanded in it. The files are in retail's order.
+- Open: the container nodes (96 functions are exact only if the marks of a free node share a union with the links), VIMultiMap::Insert, drdp_process_icmp,
+  VICSprite::SetSkinsVisible; all under #ifdef NONMATCHING with a note.
+
 ## 2026-12-28 (interactive): the GSM library from source
 - src/lib/gsm-1.0: GSM 06.10 of TU Berlin, adapted (README.md there names every change). All 27 functions of it match; new (8): gsm_encode, Gsm_Coder, Cut_Calculation_of_the_LTP_parameters, Gsm_RPE_Encoding, Gsm_RPE_Decoding, Decoding_of_the_coded_Log_Area_Ratios, Short_term_analysis_filtering, Short_term_synthesis_filtering.
 - The decompiled copies in src/lib/lgcodec are gone; lgcodecinit.c and lgcodecgsmencode.c (Logitech's own) stay. Open there: lgCodecOpen, lgFrameEncode, lgFrameDecode.

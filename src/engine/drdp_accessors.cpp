@@ -224,7 +224,7 @@ int drdp_get_flush_interval(drdp_t *a0)
 void drdp_route_destroy(route_t *a0)
 {
     drdp_t *drdp = route_get_drdp(a0);
-    vtree_remove((vtree_t *)(drdp->pad1C0 - 0x1C0 + 0x5C), a0);
-    vtree_remove((vtree_t *)(drdp->pad1C0 - 0x1C0 + 0x38), a0);
+    vtree_remove((vtree_t *)drdp->routeList, a0);
+    vtree_remove((vtree_t *)drdp->routeTimes, a0);
     route_destroy(a0);
 }

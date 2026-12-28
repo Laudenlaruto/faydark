@@ -20,8 +20,6 @@ int uns32_cmp(const unsigned int *a, const unsigned int *b)
     return difference;
 }
 
-#ifdef NONMATCHING
-// 12/14 aligned.
 int uns64_cmp(const unsigned long *a, const unsigned long *b)
 {
     long difference = *a - *b;
@@ -31,4 +29,3 @@ int uns64_cmp(const unsigned long *a, const unsigned long *b)
         difference = -1;
     return difference;
 }
-#endif

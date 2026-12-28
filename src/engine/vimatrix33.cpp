@@ -17,13 +17,6 @@ static inline void ZeroRow(VIVect3 &d)
     d.z = 0.0f;
 }
 
-void VIMatrix33::Zero()
-{
-    ZeroRow(row[0]);
-    ZeroRow(row[1]);
-    ZeroRow(row[2]);
-}
-
 void VIMatrix33::Identity()
 {
     Zero();
@@ -106,6 +99,13 @@ VIMatrix33::VIMatrix33()
     Zero();
 }
 
+void VIMatrix33::Zero()
+{
+    ZeroRow(row[0]);
+    ZeroRow(row[1]);
+    ZeroRow(row[2]);
+}
+
 VIMatrix33::VIMatrix33(const VIMatrix33 &m)
 {
     row[0] = m.row[0];
@@ -183,6 +183,7 @@ VIVect3 operator*(const VIVect2 &v, const VIMatrix33 &m)
                    v.x * m.row[0].y + v.y * m.row[1].y + m.row[2].y,
                    v.x * m.row[0].z + v.y * m.row[1].z + m.row[2].z);
 }
+
 #endif
 
 // The translation is stored after the three rows (floats 9 and 10 of the object), not in row 2.
@@ -308,4 +309,5 @@ int VIMatrix33::Invert(const VIMatrix33 &m)
     }
     return 0;
 }
+
 #endif

@@ -86,40 +86,40 @@ void vlist_replace(vlist_t *list, void *old, void *item)
 }
 
 #ifdef NONMATCHING
-// 16/24 aligned.
+// 16/24 aligned: retail has the result in v1 and copies it.
 void *vlist_remove_head(vlist_t *list)
 {
     vlink_t *node = list->head;
-    if (!node)
-        return 0;
-    list->head = node->next;
-    if (!list->head)
-        list->tail = 0;
-    if (node->previous)
-        node->previous->next = node->next;
-    if (node->next)
-        node->next->previous = node->previous;
-    list->size--;
-    return (char *)node - list->link;
+    if (node) {
+        list->head = node->next;
+        if (!list->head)
+            list->tail = 0;
+        if (node->previous)
+            node->previous->next = node->next;
+        if (node->next)
+            node->next->previous = node->previous;
+        list->size--;
+    }
+    return item_of(list, node);
 }
 #endif
 
 #ifdef NONMATCHING
-// 16/24 aligned.
+// As vlist_remove_head().
 void *vlist_remove_tail(vlist_t *list)
 {
     vlink_t *node = list->tail;
-    if (!node)
-        return 0;
-    list->tail = node->previous;
-    if (!list->tail)
-        list->head = 0;
-    if (node->previous)
-        node->previous->next = node->next;
-    if (node->next)
-        node->next->previous = node->previous;
-    list->size--;
-    return (char *)node - list->link;
+    if (node) {
+        list->tail = node->previous;
+        if (!list->tail)
+            list->head = 0;
+        if (node->previous)
+            node->previous->next = node->next;
+        if (node->next)
+            node->next->previous = node->previous;
+        list->size--;
+    }
+    return item_of(list, node);
 }
 #endif
 

@@ -37,6 +37,11 @@ public:
     void *particles;            // 0x58
 };
 
+// The cards that fall, drift and blow about.
+VIVect3 sFallEffect[2][30][4];
+VIVect3 sFogCard[8][4];
+VIVect3 sDustCard[60][4];
+
 int VIEffectVolume::Type() const
 {
     return f24;

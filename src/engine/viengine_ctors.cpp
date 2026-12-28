@@ -37,13 +37,6 @@ public:
     virtual ~VIWnd();
 };
 
-VIWnd::VIWnd()
-{
-    f14 = 0;
-    f18 = 0;
-    f1C = 1;
-}
-
 class VIParticleDefinition;
 class VIRaster;
 
@@ -319,4 +312,11 @@ VIWndConnect::VIWndConnect()
     f7A4 = 0;
     f7A8 = 0;
     f7AC = 0;
+}
+
+VIWnd::VIWnd()
+{
+    f14 = 0;
+    f18 = 0;
+    f1C = 1;
 }

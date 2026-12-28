@@ -14,6 +14,7 @@ void vtree_init(vtree_t *, int, vset_cmp_t, int);
 int vtree_get_size(vtree_t *);
 void *vtree_lookup(const vtree_t *, const void *);
 void vtree_insert(vtree_t *, void *);
+void vtree_remove(vtree_t *, void *);
 void *vtree_remove_first(vtree_t *);
 
 extern "C" void *malloc(unsigned int);
@@ -51,6 +52,28 @@ int vset_add(vset_t *a0, const void *a1)
         }
     }
     return r;
+}
+
+int vset_remove(vset_t *set, const void *key)
+{
+    vtree_t *tree = (vtree_t *)set;
+    void *item = vtree_lookup(tree, key);
+    if (!item)
+        return -1;
+    vtree_remove(tree, item);
+    free(item);
+    return 0;
+}
+
+int vset_remove_first(vset_t *set, void *key)
+{
+    vtree_t *tree = (vtree_t *)set;
+    void *item = vtree_remove_first(tree);
+    if (!item)
+        return -1;
+    memcpy(key, item, tree->size);
+    free(item);
+    return 0;
 }
 
 void vset_remove_all(vset_t *a0)

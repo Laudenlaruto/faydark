@@ -5,13 +5,18 @@ class route_t;
 class endpoint_t;
 class message_t;
 struct vtree_t;
+struct route_table_t;
+struct route_cache_t;
+struct bandwidth_t;
 
 struct leader_t {
-    char pad0[0x18];
+    char pad0[0x10];
+    unsigned long id;         // 0x10
     connection_t *connection; // 0x18
 };
 
 extern "C" {
+void _uassert(const char *, const char *, int);
 int memcmp(const void *, const void *, unsigned int);
 int sprintf(char *, const char *, ...);
 void free(void *);
@@ -29,6 +34,22 @@ void vtree_insert(vtree_t *, void *);
 void *vtree_remove_by_key(vtree_t *, void *);
 void *vtree_lookup(const vtree_t *, const void *);
 unsigned long endpoint_get_id(const endpoint_t *);
+
+void *vtree_peek_first(vtree_t *);
+void *vtree_get_next(vtree_t *, void *);
+int route_table_update_block(route_table_t *, unsigned long, unsigned long);
+void drdp_invalidate_all_endpoints_owned_by_leader(drdp_t *, unsigned long);
+int connection_send_uns8_uns64(connection_t *, unsigned char, unsigned long);
+void usocket_destroy(usocket_t *);
+unsigned int route_get_desired_flush_time(route_t *);
+void route_flush(route_t *);
+int route_destroy_check(route_t *);
+void route_destroy(route_t *);
+connection_t *route_get_first_connection(route_t *);
+void route_cache_release_expired(route_cache_t *, unsigned int);
+unsigned int bandwidth_get_flush_time(bandwidth_t *, unsigned int);
+void drdp_leader_remove_internal(drdp_t *drdp, unsigned long id);
+void drdp_resort(route_t *route);
 
 void default_callback_leader_add(drdp_t * a0, connection_t * a1)
 {
@@ -77,9 +98,19 @@ int drdp_is_software_endpoint(unsigned long id)
     return id >= 0x800 && id <= 0xffffffff;
 }
 
-int drdp_is_valid(const drdp_t *drdp)
+// The next block of endpoint numbers comes into use; its leaders are told about it.
+void drdp_assign_endpoint_block_master(drdp_t *drdp)
 {
-    return memcmp(drdp, "DRDP", 4) == 0;
+    if (!(drdp->nextBlockRemaining >= 2048))
+        _uassert("drdp->endpoint_block[1].remaining >= ENDPOINT_BLOCK_SIZE", "../drdp/drdp.cpp", 174);
+    drdp->blockId = drdp->nextBlockId;
+    drdp->blockRemaining = 2048;
+    route_table_update_block((route_table_t *)drdp->routes, drdp->nextBlockId, endpoint_get_id(drdp->f1F0));
+    vtree_t *leaders = (vtree_t *)drdp->leaders;
+    for (leader_t *leader = (leader_t *)vtree_peek_first(leaders); leader; leader = (leader_t *)vtree_get_next(leaders, leader))
+        connection_send_uns8_uns64(leader->connection, 36, drdp->nextBlockId);
+    drdp->nextBlockId += 2048;
+    drdp->nextBlockRemaining -= 2048;
 }
 
 void drdp_address_to_endpoint(const unsigned char *ip, unsigned short a, unsigned short b, unsigned long *id)
@@ -157,6 +188,11 @@ char *drdp_format_addr3(const drdp_addr_t *addr)
     return text;
 }
 
+int drdp_is_valid(const drdp_t *drdp)
+{
+    return memcmp(drdp, "DRDP", 4) == 0;
+}
+
 void drdp_resort(route_t *route)
 {
     drdp_t *drdp = route_get_drdp(route);
@@ -174,12 +210,6 @@ void drdp_leader_remove_internal(drdp_t *drdp, unsigned long id)
     if (leader->connection)
         drdp->leaderRemoveCallback(drdp, leader->connection);
     free(leader);
-}
-
-int drdp_has_endpoint(const drdp_t *drdp, const endpoint_t *endpoint)
-{
-    unsigned long id = endpoint_get_id(endpoint);
-    return drdp_is_valid(drdp) && vtree_lookup((const vtree_t *)drdp->endpoints, &id) == endpoint;
 }
 
 static inline int drdp_is_address_endpoint(unsigned long id)
@@ -202,4 +232,66 @@ void drdp_leader_set_connection(drdp_t *drdp, unsigned long id, connection_t *co
             drdp->leaderSetCallback(drdp, connection);
         leader->connection = connection;
     }
+}
+
+#ifdef NONMATCHING
+// 45/47: only two strings are elsewhere; in retail functions that are missing here use strings before them.
+void drdp_destroy(drdp_t *drdp)
+{
+    if (!(drdp_is_valid(drdp)))
+        _uassert("drdp_is_valid( drdp )", "../drdp/drdp.cpp", 709);
+    *(ipaddr4_t *)drdp->magic = *(const ipaddr4_t *)"NULL";
+    for (int i = 0; i < 2; i++) {
+        if (drdp->sockets[i]) {
+            usocket_destroy(drdp->sockets[i]);
+            drdp->sockets[i] = 0;
+        }
+    }
+    if (drdp->f208)
+        free(drdp->f208);
+    free(drdp);
+}
+#endif
+
+void drdp_leader_remove(drdp_t *drdp, unsigned long id)
+{
+    vtree_t *leaders = (vtree_t *)drdp->leaders;
+    if (vtree_lookup(leaders, &id)) {
+        for (leader_t *leader = (leader_t *)vtree_peek_first(leaders); leader; leader = (leader_t *)vtree_get_next(leaders, leader)) {
+            if (leader->id != id && leader->connection)
+                connection_send_uns8_uns64(leader->connection, 3, id);
+        }
+        drdp_leader_remove_internal(drdp, id);
+        drdp_invalidate_all_endpoints_owned_by_leader(drdp, id);
+    }
+}
+
+// Sends what is due, as long as the bandwidth allows.
+void drdp_flush(drdp_t *drdp)
+{
+    route_cache_release_expired((route_cache_t *)drdp->routeCache, drdp->f1A8);
+    route_t *route;
+    while ((int)(bandwidth_get_flush_time((bandwidth_t *)drdp->bandwidth, drdp->f1A8) - drdp->f1A8) <= 0) {
+        route = (route_t *)vtree_peek_first((vtree_t *)drdp->routeTimes);
+        if (!route)
+            return;
+        if (drdp->f1A8 < route_get_desired_flush_time(route))
+            goto done;
+        route_flush(route);
+        if (route_destroy_check(route)) {
+            drdp_t *owner = route_get_drdp(route);
+            vtree_remove((vtree_t *)owner->routeList, route);
+            vtree_remove((vtree_t *)owner->routeTimes, route);
+            route_destroy(route);
+        } else {
+            vtree_remove((vtree_t *)drdp->routeTimes, route);
+            route_recalc_desired_flush_time(route);
+            vtree_insert((vtree_t *)drdp->routeTimes, route);
+        }
+    }
+    route = (route_t *)vtree_peek_first((vtree_t *)drdp->routeTimes);
+    if (route)
+        route_get_first_connection(route);
+done:
+    drdp->f1C4 = drdp->f1A8;
 }

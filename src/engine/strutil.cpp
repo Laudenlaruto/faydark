@@ -1,4 +1,4 @@
-// srs/strutil: small string functions, and turning the bytes of a number round.
+// srs/strutil: small string functions.
 
 extern "C" int sprintf(char *to, const char *format, ...);
 
@@ -55,15 +55,6 @@ int strlenWide(const unsigned short *text)
         length++;
     }
     return length;
-}
-
-void VIBufferSwap(int size, unsigned char *data)
-{
-    for (int i = 0; i < size >> 1; i++) {
-        unsigned char low = data[i];
-        data[i] = data[size - i - 1];
-        data[size - i - 1] = low;
-    }
 }
 
 char *UpStr(char *text)

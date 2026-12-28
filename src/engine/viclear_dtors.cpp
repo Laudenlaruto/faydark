@@ -13,8 +13,6 @@ public:
     virtual ~VIWindowManager();
 };
 
-VIWindowManager::~VIWindowManager() {}
-
 class VIWndEdit : public VIWnd {
 public:
     virtual ~VIWndEdit();
@@ -119,12 +117,6 @@ public:
     VIFile file;
     int open;                                   // 0x230
 };
-
-VIObjFile::~VIObjFile()
-{
-    if (open)
-        Close();
-}
 
 template <class K, class V> class VIMap {
 public:
@@ -264,3 +256,11 @@ public:
 };
 
 VIStation::~VIStation() {}
+
+VIWindowManager::~VIWindowManager() {}
+
+VIObjFile::~VIObjFile()
+{
+    if (open)
+        Close();
+}

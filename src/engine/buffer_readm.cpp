@@ -242,14 +242,10 @@ void buffer_readm_double(buffer_t *b, double *out, int n)
     buffer_readm(b, out, 8, n);
 }
 
-// NONMATCHING: 33/50 identical (48/50 aligned), same size: retail stores the value before the readOnly branch, ours in its
-// delay slot.
-#ifdef NONMATCHING
 void buffer_append_double(buffer_t *b, double value)
 {
     bufferAppend(b, value);
 }
-#endif
 
 void buffer_appendm_double(buffer_t *b, const double *in, int n)
 {
@@ -562,23 +558,60 @@ void buffer_appendm(buffer_t *b, const void *in, int size, int n)
     }
 }
 
+#ifdef NONMATCHING
+// 33/104 identical, same size: registers.
 void buffer_append_string(buffer_t *b, const char *s)
 {
     for (int i = 0; s[i] && !b->error; i++)
         bufferAppend(b, s[i]);
     bufferAppend(b, '\0');
 }
+#endif
 
+#ifdef NONMATCHING
+// 54/58: as above.
 void buffer_read_string(buffer_t *b, char *out, int size)
 {
-    int i = 0;
-    for (;;) {
-        char c;
-        bufferRead(b, &c);
-        if (!c || b->error)
+    int used = 0;
+    for (int i = 0;; i++) {
+        signed char c;
+        buffer_read_int8(b, &c);
+        if (c == 0 || b->error)
             break;
         if (i < size - 1)
-            out[i++] = c;
+            out[used++] = c;
     }
-    out[i] = '\0';
+    out[used] = 0;
 }
+#endif
+
+// Seven bits at a time; the top bit says that more follow.
+void buffer_append_packed_uns64(buffer_t *b, unsigned long value)
+{
+    do {
+        unsigned char byte = value;
+        value >>= 7;
+        byte &= 0x7F;
+        if (value)
+            byte |= 0x80;
+        buffer_append_uns8(b, byte);
+    } while (value);
+}
+
+#ifdef NONMATCHING
+// 50/54: retail sets the address of byte twice.
+void buffer_read_packed_uns64(buffer_t *b, unsigned long *out)
+{
+    unsigned char byte;
+    unsigned long value = 0;
+    unsigned int shift = 0;
+    do {
+        buffer_read_uns8(b, &byte);
+        value |= (unsigned long)(byte & 0x7F) << shift;
+        if (!(byte & 0x80))
+            break;
+        shift += 7;
+    } while (shift < 64);
+    *out = value;
+}
+#endif

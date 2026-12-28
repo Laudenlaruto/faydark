@@ -40,6 +40,13 @@ public:
     int f3FC;
 };
 
+static VIGameOptions sGameOptions;
+
+VIGameOptions *VIGetGameOptions()
+{
+    return &sGameOptions;
+}
+
 const char *VIGameOptions::Username() const
 {
     return &f10;
@@ -53,20 +60,6 @@ const char *VIGameOptions::Password() const
 const char *VIGameOptions::HomeShardName() const
 {
     return &f98;
-}
-
-void VIGameOptions::SetDefaults()
-{
-    memset(this, 0, 0x400);
-    f0 = 0;
-    f4 = 0;
-    f5 = 1;
-    f8 = 1.0f;
-    f6 = 0;
-    f7 = 0;
-    fC = 1.0f;
-    f97 = 1;
-    f3FC = 0x1234567;
 }
 
 void VIGameOptions::SetUsername(const char *a0)
@@ -86,16 +79,23 @@ void VIGameOptions::SetHomeShardName(const unsigned short *a0)
     VIString::strcpy16((unsigned short *)&f98, 0x40, a0);
 }
 
-extern char sGameOptions[];
-
-char *VIGetGameOptions()
-{
-    return sGameOptions;
-}
-
 VIGameOptions::VIGameOptions()
 {
     SetDefaults();
+}
+
+void VIGameOptions::SetDefaults()
+{
+    memset(this, 0, 0x400);
+    f0 = 0;
+    f4 = 0;
+    f5 = 1;
+    f8 = 1.0f;
+    f6 = 0;
+    f7 = 0;
+    fC = 1.0f;
+    f97 = 1;
+    f3FC = 0x1234567;
 }
 
 int VIGameOptions::Save()

@@ -59,6 +59,8 @@ def compile_setup(src: Path):
         out.append(f)
     gs = [f for f in out if re.fullmatch(r"-G\d+", f)]
     asflags = f"-G {gs[-1][2:]}" if gs and gs[-1] != "-G8" else ""
+    asflags = " ".join([asflags] * bool(asflags) + [o for f in out if f.startswith("-Wa,") for o in f[4:].split(",")])
+    out = [f for f in out if not f.startswith("-Wa,")]
     return gcc, assembler, out, asflags
 
 

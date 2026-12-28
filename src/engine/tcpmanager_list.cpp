@@ -6,21 +6,42 @@ public:
     int fd;                         // 0x4C
 };
 
-class TcpConnection {
-public:
-    void AddRef();
-    void Release();
+class TcpConnection;
+struct data_block;
 
-    TcpConnection *next;            // 0x00
-    TcpConnection *previous;        // 0x04
-    VITCPSocket2 *socket;           // 0x08
-    int fC;
-    int state;                      // 0x10
-    char pad14[0x2C - 0x14];
-    int references;                 // 0x2C
-    char pad30[0xC0 - 0x30];
-    bool removed;                   // 0xC0
+class BlockAllocator {
+public:
+    BlockAllocator(unsigned int size, unsigned int count);
+    ~BlockAllocator();
+
+    int unknown[4];
 };
+
+struct sceInetAddress {
+    int reserved;
+    unsigned char data[12];
+};
+
+class IPAddress {
+public:
+    IPAddress(sceInetAddress newAddress);
+
+    sceInetAddress address;
+};
+
+extern "C" {
+void *__wrap_memalign(unsigned int alignment, unsigned int size);
+void free(void *p);
+int close(int file);
+int printf(const char *format, ...);
+int sceLibnetInitialize(void *net, int size, int stack, int priority);
+int sceLibnetTerminate(void *net);
+int sceInetName2Address(void *client, void *buffer, int flags, sceInetAddress *address, const char *name, int retries, int timeout);
+}
+
+void *operator new(unsigned int size) throw();
+
+extern int dnsFailed;
 
 class TcpManager {
 public:
@@ -38,23 +59,45 @@ public:
         int f58;
     };
 
+    TcpManager(const TcpParams &newParams);
+    ~TcpManager();
+    void Release();
+    TcpConnection *EstablishConnection(const char *host, unsigned short port, unsigned int timeout);
     int getMaxFD();
     TcpConnection *getConnection(int fd);
     void addNewConnection(TcpConnection *connection);
     void removeConnection(TcpConnection *connection);
 
-    TcpParams params;               // 0x00
-    char pad5C[0x6C - 0x5C];
+    void *handler;                  // 0x00
+    TcpParams params;               // 0x04
+    char pad60[0x68 - 0x60];
+    int references;                 // 0x68
     TcpConnection *connections;     // 0x6C
     int count;                      // 0x70
     int socket;                     // 0x74
     int open;                       // 0x78
+    BlockAllocator allocator;       // 0x7C
+    char *buffer;                   // 0x8C
+    char net[4];                    // 0x90
 };
 
-void TcpConnection::AddRef()
-{
-    references++;
-}
+class TcpConnection {
+public:
+    TcpConnection(TcpManager *manager, BlockAllocator *allocator, TcpManager::TcpParams &params, const IPAddress &address, int port, unsigned int timeout);
+    void AddRef();
+    void Release();
+
+    TcpConnection *next;            // 0x00
+    TcpConnection *previous;        // 0x04
+    VITCPSocket2 *socket;           // 0x08
+    int fC;
+    int state;                      // 0x10
+    char pad14[0x2C - 0x14];
+    int references;                 // 0x2C
+    char pad30[0xC0 - 0x30];
+    bool removed;                   // 0xC0
+    int fC4;
+};
 
 TcpManager::TcpParams::TcpParams()
 {
@@ -75,6 +118,62 @@ TcpManager::TcpParams::TcpParams(const TcpParams &other)
     f50 = other.f50;
     f54 = other.f54;
     f58 = other.f58;
+}
+
+TcpConnection *TcpManager::EstablishConnection(const char *host, unsigned short port, unsigned int timeout)
+{
+    if (open)
+        return 0;
+    if ((unsigned int)count >= (unsigned int)params.f44)
+        return 0;
+    if (dnsFailed)
+        return 0;
+    sceInetAddress found;
+    if (sceInetName2Address(net, buffer, 0, &found, host, 2000, 1) == 0) {
+        printf("sceInetName2Address succeeded\n");
+    } else {
+        printf("DNS lookup failed\n");
+        dnsFailed = 1;
+        return 0;
+    }
+    IPAddress address(found);
+    TcpConnection *connection = new TcpConnection(this, &allocator, params, address, port, timeout);
+    connection->AddRef();
+    addNewConnection(connection);
+    return connection;
+}
+
+#ifdef NONMATCHING
+// 43/46: retail stores open earlier.
+TcpManager::TcpManager(const TcpParams &newParams) : handler(0), params(newParams), references(1), connections(0), count(0), socket(-1), open(0), allocator(newParams.f50, newParams.f54)
+{
+    buffer = (char *)__wrap_memalign(64, 2048);
+    sceLibnetInitialize(net, 2048, 8192, 32);
+    dnsFailed = 0;
+}
+#endif
+
+TcpManager::~TcpManager()
+{
+    if (open)
+        close(socket);
+    while (connections) {
+        TcpConnection *connection = connections;
+        connections = connection->next;
+        connection->Release();
+        count--;
+    }
+    if (buffer) {
+        free(buffer);
+        buffer = 0;
+        sceLibnetTerminate(net);
+    }
+}
+
+void TcpManager::Release()
+{
+    if (--references == 0)
+        delete this;
 }
 
 // One more than the highest socket in use, for select().

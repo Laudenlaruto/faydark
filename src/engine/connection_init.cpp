@@ -317,16 +317,6 @@ bool connection_is_valid(const connection_t *connection)
     return valid;
 }
 
-void connection_add_rtt_sample(connection_t *connection, unsigned short sample)
-{
-    connection->rttSamples[connection->rttIndex] = sample;
-    connection->rttMax = connection->rttSamples[0];
-    for (int i = 1; i < 16; i++)
-        connection->rttMax = connection->rttSamples[i] < connection->rttMax ? connection->rttMax : connection->rttSamples[i];
-    unsigned char next = connection->rttIndex + 1;
-    connection->rttIndex = next % 16;
-}
-
 void connection_send(connection_t *connection, const void *data, int size, int flags)
 {
     drdp_validate_send(size, flags);

@@ -22,11 +22,6 @@ void *VIGUIDataModel::GetName()
     return this;
 }
 
-void VIGUIDataModel::SetModelType(ModelType a0)
-{
-    f20 = a0;
-}
-
 ModelType VIGUIDataModel::GetModelType()
 {
     return f20;
@@ -41,4 +36,9 @@ void VIGUIDataModel::Initialize()
 {
     memset(this, 0, 0x20);
     SetModelType(ModelType_0);
+}
+
+void VIGUIDataModel::SetModelType(ModelType a0)
+{
+    f20 = a0;
 }

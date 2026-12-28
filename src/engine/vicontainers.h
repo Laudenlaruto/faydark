@@ -20,13 +20,17 @@ public:
     int LinkFreeChain(int first);
     int Add(const T &value);
     int Erase(int i);
+    int Add();
+    int Insert(const T &value, int before);
+    int MoveToLast(int i);
     int DestroyPool();
     int Next(int it) const;
+    int Prev(int it) const;
 
 #ifdef NONMATCHING
-    // FAKEMATCH: a one-member union gives prev stores alias set 0, so `slots` is reloaded after them
-    // as in retail. With it LinkFreeChain and Add are exact and Erase is 41/57; the real type is unknown.
-    struct Slot { T item; int next; union { int prev; }; };
+    // Draft: retail reloads `slots` after every store to prev and after none to next. prev is the member that
+    // means something else (-2) in a free slot, so it may have been a union there.
+    struct Slot { T item; int next; union { int prev; int freeMark; }; };
 #else
     struct Slot { T item; int next, prev; };
 #endif
@@ -124,10 +128,10 @@ template <class T> int VIPool<T>::LinkFreeChain(int first)
         int i;
         for (i = first; i < capacity - 1; i++) {
             slots[i].next = i + 1;
-            slots[i].prev = -2;
+            slots[i].freeMark = -2;
         }
         slots[i].next = -1;
-        slots[i].prev = -2;
+        slots[i].freeMark = -2;
     }
     return 0;
 }
@@ -155,6 +159,75 @@ template <class T> int VIPool<T>::Add(const T &value)
     return tail;
 }
 
+template <class T> int VIPool<T>::Add()
+{
+    if (freeHead == -1) {
+        if (!capacity)
+            capacity = 1;
+        else
+            capacity *= 2;
+        if (Allocate() < 0)
+            return -1;
+    }
+    new (&slots[freeHead].item) T;
+    slots[freeHead].prev = tail;
+    if (tail != -1)
+        slots[tail].next = freeHead;
+    else
+        tail = head = freeHead;
+    tail = freeHead;
+    freeHead = slots[tail].next;
+    slots[tail].next = -1;
+    count++;
+    return tail;
+}
+
+template <class T> int VIPool<T>::Insert(const T &value, int before)
+{
+    if (before == End())
+        return Add(value);
+    if (freeHead == -1) {
+        if (!capacity)
+            capacity = 1;
+        else
+            capacity *= 2;
+        if (Allocate() < 0)
+            return -1;
+    }
+    new (&slots[freeHead].item) T(value);
+    int i = freeHead;
+    freeHead = slots[i].next;
+    slots[i].prev = slots[before].prev;
+    slots[i].next = before;
+    if (before == head)
+        head = i;
+    else
+        slots[slots[before].prev].next = i;
+    slots[before].prev = i;
+    count++;
+    return i;
+}
+
+template <class T> int VIPool<T>::MoveToLast(int i)
+{
+    if (slots[i].next != -1)
+        slots[slots[i].next].prev = slots[i].prev;
+    else
+        tail = slots[i].prev;
+    if (slots[i].prev != -1)
+        slots[slots[i].prev].next = slots[i].next;
+    else
+        head = slots[i].next;
+    slots[i].prev = tail;
+    if (tail != -1)
+        slots[tail].next = i;
+    else
+        head = tail = i;
+    tail = i;
+    slots[i].next = -1;
+    return 0;
+}
+
 template <class T> int VIPool<T>::Erase(int i)
 {
     int next = slots[i].next;
@@ -167,8 +240,8 @@ template <class T> int VIPool<T>::Erase(int i)
         slots[prev].next = slots[i].next;
     else
         head = slots[i].next;
-    slots[i].prev = -2;
     slots[i].next = freeHead;
+    slots[i].freeMark = -2;
     freeHead = i;
     count--;
     if (next != -1)
@@ -210,12 +283,26 @@ template <class T> VIPOOL_END_INLINE int VIPool<T>::End() const
     return 0x7FFFFFFF;
 }
 
-template <class T> VIPOOL_ITERATOR_INLINE int VIPool<T>::Next(int it) const
+// Or both into DestroyPool(), but not Begin().
+#ifdef VIPOOL_INLINE_NEXT
+#define VIPOOL_NEXT_INLINE inline
+#else
+#define VIPOOL_NEXT_INLINE VIPOOL_ITERATOR_INLINE
+#endif
+
+template <class T> VIPOOL_NEXT_INLINE int VIPool<T>::Next(int it) const
 {
     int next = slots[it].next;
     if (next != -1)
         return next;
     return End();
+}
+
+template <class T> int VIPool<T>::Prev(int it) const
+{
+    if (it != End())
+        return slots[it].prev;
+    return tail;
 }
 
 template <class T> int VIPool<T>::DestroyPool()

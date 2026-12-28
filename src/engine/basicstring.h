@@ -116,6 +116,17 @@ public:
 
     size_t size() const { return rep()->len; }
     const charT* data() const { return dat; }
+#ifdef BASICSTRING_C_STR
+    // Only for units that use it, as above.
+    const charT* c_str() const
+    {
+        if (size() == 0)
+            return "";
+        terminate();
+        return data();
+    }
+    void terminate() const { rep()->data()[size()] = charT(); }
+#endif
 
 private:
     static Rep nilRep;

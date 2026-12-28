@@ -16,10 +16,25 @@ int sceSifDmaStat(unsigned int id);
 
 struct AudioDec {
     int state;                  // 0x00
-    char pad4[0x44 - 4];
+    char spuHeader[4];          // 0x04
+    int headerSize;             // 0x08
+    int type;                   // 0x0C
+    int rate;                   // 0x10
+    int channels;               // 0x14
+    int interleaveSize;         // 0x18
+    int interleaveStart;        // 0x1C
+    int interleaveEnd;          // 0x20
+    char dataHeader[4];         // 0x24
+    int dataSize;               // 0x28
+    int headerCount;            // 0x2C
+    unsigned char *data;        // 0x30
+    int put;                    // 0x34
+    int count;                  // 0x38
+    int size;                   // 0x3C
+    int totalBytes;             // 0x40
     int iopBuffer;              // 0x44
     int iopBufferSize;          // 0x48
-    int f4C;
+    int iopLastPosition;        // 0x4C
     int iopPausePosition;       // 0x50
     int iopBytes;               // 0x54
     int iopZeros;               // 0x58
@@ -28,6 +43,10 @@ struct AudioDec {
 
 void changeMasterVolume(unsigned int volume);
 int changeInputVolume(unsigned int volume);
+
+int sendToIOP(void *to, void *from, int size);
+int printf(const char *format, ...);
+void *memset(void *p, int c, unsigned int size);
 
 int audioDecDelete(AudioDec *decoder)
 {
@@ -62,6 +81,121 @@ void audioDecResume(AudioDec *decoder)
     sceSdRemote(1, 0x80E0, 0, 0x13, decoder->iopBuffer, (decoder->iopBufferSize / 1024) * 1024,
                 decoder->iopBuffer + decoder->iopPausePosition);
     decoder->state = 2;
+}
+
+int audioDecCreate(AudioDec *decoder, unsigned char *data, int size, int iopBuffer, int iopBufferSize, unsigned char *zeros, int iopZeros, int zerosSize)
+{
+    decoder->state = 0;
+    decoder->iopBufferSize = iopBufferSize;
+    decoder->iopBuffer = iopBuffer;
+    decoder->iopZeros = iopZeros;
+    decoder->data = data;
+    decoder->size = size;
+    decoder->f5C = zerosSize;
+    decoder->headerCount = 0;
+    decoder->put = 0;
+    decoder->count = 0;
+    decoder->totalBytes = 0;
+    decoder->iopBytes = 0;
+    decoder->iopLastPosition = 0;
+    decoder->iopPausePosition = 0;
+    memset(zeros, 0, zerosSize);
+    sendToIOP((void *)decoder->iopZeros, zeros, zerosSize);
+    changeMasterVolume(0x3FFF);
+    return 1;
+}
+
+void audioDecReset(AudioDec *decoder)
+{
+    audioDecPause(decoder);
+    decoder->state = 0;
+    decoder->headerCount = 0;
+    decoder->put = 0;
+    decoder->count = 0;
+    decoder->totalBytes = 0;
+    decoder->iopBytes = 0;
+    decoder->iopLastPosition = 0;
+    decoder->iopPausePosition = 0;
+}
+
+// Where the next bytes go: into the header, or into one or two pieces of the ring.
+void audioDecBeginPut(AudioDec *decoder, unsigned char **first, int *firstSize, unsigned char **second, int *secondSize)
+{
+    if (decoder->state == 0) {
+        *first = (unsigned char *)decoder->spuHeader + decoder->headerCount;
+        *firstSize = 40 - decoder->headerCount;
+        *second = decoder->data;
+        *secondSize = decoder->size;
+        return;
+    }
+    int free = decoder->size - decoder->count;
+    int behind = decoder->size - decoder->put;
+    if (behind >= free) {
+        *first = decoder->data + decoder->put;
+        *firstSize = free;
+        *second = 0;
+        *secondSize = 0;
+    } else {
+        *first = decoder->data + decoder->put;
+        *firstSize = behind;
+        *second = decoder->data;
+        *secondSize = free - (decoder->size - decoder->put);
+    }
+}
+
+void audioDecEndPut(AudioDec *decoder, unsigned int size)
+{
+    if (decoder->state == 0) {
+        unsigned int header = size < 40 - decoder->headerCount ? size : 40 - decoder->headerCount;
+        decoder->headerCount += header;
+        size -= header;
+        if ((unsigned int)decoder->headerCount >= 40) {
+            decoder->state = 1;
+            printf("-------- audio information --------------------\n");
+            printf("[%c%c%c%c]\n"
+                   "header size:                            %d\n"
+                   "type(0:PCM big, 1:PCM little, 2:ADPCM): %d\n"
+                   "sampling rate:                          %dHz\n"
+                   "channels:                               %d\n"
+                   "interleave size:                        %d\n"
+                   "interleave start block address:         %d\n"
+                   "interleave end block address:           %d\n",
+                   decoder->spuHeader[0], decoder->spuHeader[1], decoder->spuHeader[2], decoder->spuHeader[3], decoder->headerSize, decoder->type, decoder->rate,
+                   decoder->channels, decoder->interleaveSize, decoder->interleaveStart, decoder->interleaveEnd);
+            printf("[%c%c%c%c]\n"
+                   "data size:                              %d\n",
+                   decoder->dataHeader[0], decoder->dataHeader[1], decoder->dataHeader[2], decoder->dataHeader[3], decoder->dataSize);
+        }
+    }
+    decoder->put = (int)(decoder->put + size) % decoder->size;
+    decoder->count += size;
+    decoder->totalBytes += size;
+}
+
+// The free part of the ring on the other side, in blocks of 1024 bytes.
+void iopGetArea(int *first, int *firstSize, int *second, int *secondSize, AudioDec *decoder, int position)
+{
+    int size = (position + decoder->iopBufferSize - decoder->iopLastPosition - 1024) % decoder->iopBufferSize;
+    int behind = decoder->iopBufferSize - decoder->iopLastPosition;
+    if ((unsigned int)(position - decoder->iopLastPosition) < 1024) {
+        *first = decoder->iopBuffer;
+        *firstSize = 0;
+        *second = decoder->iopBuffer;
+        *secondSize = 0;
+        return;
+    }
+    size = size / 1024 * 1024;
+    if (behind >= size) {
+        *first = decoder->iopBuffer + decoder->iopLastPosition;
+        *firstSize = size;
+        *second = 0;
+        *secondSize = 0;
+    } else {
+        *first = decoder->iopBuffer + decoder->iopLastPosition;
+        *firstSize = decoder->iopBufferSize - decoder->iopLastPosition;
+        *second = decoder->iopBuffer;
+        *secondSize = size - (decoder->iopBufferSize - decoder->iopLastPosition);
+    }
 }
 
 int sendToIOP(void *to, void *from, int size)

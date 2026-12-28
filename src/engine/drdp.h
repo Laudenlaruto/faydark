@@ -21,9 +21,11 @@ struct ipaddr4_t {
 class drdp_t {
 public:
     char magic[4];
-    char pad4[0x14 - 4];
+    class usocket_t *sockets[2];    // 0x4
+    char padC[0x14 - 0xC];
     char endpoints[0x38 - 0x14];
-    char routeTimes[0x80 - 0x38]; // vtree of routes by desired flush time
+    char routeTimes[0x5C - 0x38]; // vtree of routes by desired flush time
+    char routeList[0x80 - 0x5C];
     char arrivals[0x98 - 0x80];
     char leaders[0xBC - 0x98];
     char connections[0xE0 - 0xBC];
@@ -36,18 +38,24 @@ public:
     int f1B4;
     int f1B8;
     unsigned int f1BC;
-    char pad1C0[0x1C8 - 0x1C0];
+    int f1C0;
+    unsigned int f1C4;
     int f1C8;
     unsigned short f1CC;
-    char pad1CE[0x1F0 - 0x1CE];
+    unsigned long blockId; // 0x1D0
+    unsigned long blockRemaining;
+    unsigned long nextBlockId; // 0x1E0
+    unsigned long nextBlockRemaining;
     endpoint_t *f1F0;
     void *f1F4;
     void (*leaderSetCallback)(class drdp_t *, connection_t *); // 0x1F8
     void (*leaderRemoveCallback)(class drdp_t *, connection_t *); // 0x1FC
     char pad200[0x204 - 0x200];
     connection_t *f204;
-    char pad208[0x210 - 0x208];
+    void *f208;
+    int f20C;
     void *f210;
+    int simulated; // 0x214
 };
 
 #endif

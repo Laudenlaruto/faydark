@@ -1088,3 +1088,6 @@ inline of its own (`area(r)`).
 - Random numbers through two small helpers (randSigned calls randf) keep constants inside a loop; with one level they move out of it.
 - Runtime code where only branch-likely bits or alignment nops differ: try -fexceptions. Check target constants in headers (FLT_ROUNDS) before suspecting another version.
 - Static functions that are missing from retail's symbols and inlined everywhere: the file was compiled with -O3 (the GSM library).
+- Engine (-finline-functions): callers stand above the small functions they call; a call that retail expands needs its callee above it.
+- `int` instead of `void` as a callee's result moves a value from v0 to v1.
+- Copies by single words: the class has a copy constructor written out. A vector passed at offsets 0/4/8 from a kept pointer: a member function.

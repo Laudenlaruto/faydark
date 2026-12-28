@@ -134,24 +134,9 @@ public:
     VIWndPair mPair;                            // 0x1A4
 };
 
-VIWndMessage::VIWndMessage()
-{
-}
-
-VIWndReadMessage::VIWndReadMessage()
-{
-    f198 = 0;
-    f41A4 = 1;
-}
-
 VIWndEula::VIWndEula()
 {
     f610 = 0;
-}
-
-VIWndOptions::VIWndOptions()
-{
-    f4AC = 0;
 }
 
 VIWndSplash::VIWndSplash()
@@ -169,4 +154,19 @@ VIWndPatcher::VIWndPatcher()
 VIWndMcErr::VIWndMcErr()
 {
     scePrintf("VIWndMcErr::VIWndMcErr\n");
+}
+
+VIWndOptions::VIWndOptions()
+{
+    f4AC = 0;
+}
+
+VIWndMessage::VIWndMessage()
+{
+}
+
+VIWndReadMessage::VIWndReadMessage()
+{
+    f198 = 0;
+    f41A4 = 1;
 }

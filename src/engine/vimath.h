@@ -25,6 +25,9 @@ public:
 
     VIVect3() { x = 0.0f; y = 0.0f; z = 0.0f; }
     VIVect3(float ax, float ay, float az) { x = ax; y = ay; z = az; }
+#ifdef VIVECT3_COPY
+    VIVect3(const VIVect3 &v) { x = v.x; y = v.y; z = v.z; }
+#endif
 
     VIVect3 &operator=(const VIVect3 &v) { x = v.x; y = v.y; z = v.z; return *this; }
     VIVect3 &operator=(const VIVect3D &v);
@@ -40,6 +43,7 @@ public:
     VIVect3 &operator-=(const VIVect3 &v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
     VIVect3 &operator*=(const VIVect3 &v) { x *= v.x; y *= v.y; z *= v.z; return *this; }
     VIVect3 &operator*=(float s) { x *= s; y *= s; z *= s; return *this; }
+    void AddScaled(const VIVect3 &v, float s) { x += v.x * s; y += v.y * s; z += v.z * s; }
     float Dot(const VIVect3 &v) const { return x * v.x + y * v.y + z * v.z; }
     // cross product
     VIVect3 operator^(const VIVect3 &v) const { return VIVect3(y * v.z - z * v.y, -x * v.z + z * v.x, x * v.y - y * v.x); }

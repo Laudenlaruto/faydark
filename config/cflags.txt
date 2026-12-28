@@ -20,9 +20,15 @@ src/main/typeinfo5.cpp  -finline-functions -fkeep-inline-functions
 # zero check (`break 7`); no exception data, like the game.
 # (-G0: the engine never addresses data through gp)
 # The engine's source says malloc() and free(), names GCC knows; the link turns them into __wrap_malloc and __wrap_free.
-src/engine/*    -mcheck-zero-division -G0 -Isrc/lib/newlib-1.9.0/gccinc -include src/lib/newlib-1.9.0/wrap/malloc.h
+# -finline-functions: retail has a unit's small functions after its large ones and its static initialisers, and constructors expanded
+# in the initialisers although they also exist as functions.
+# The older ee-as leaves `jr ra` its nop after the second half of a two-instruction macro (retail always does; 2.96's as fills it);
+# -mips4: no nop between a float compare and its branch (822 pairs in the engine, none with one).
+src/engine/*    -mcheck-zero-division -finline-functions -G0 --assembler=ee-gcc2.9-991111 -Wa,-mips4 -Isrc/lib/newlib-1.9.0/gccinc -include src/lib/newlib-1.9.0/wrap/malloc.h
 # Retail addresses cerr and the malloc handler absolutely in the expanded allocator code.
 src/engine/sgivector_assign.cpp  -G0
+# Its vector members are written with the allocator expanded by hand.
+src/engine/realmservice_nodes.cpp  -fno-inline-functions
 # MPI: retail defers the small functions to the end (inlining) and addresses its globals absolutely.
 src/engine/mpi.cpp  -finline-functions -G0
 
