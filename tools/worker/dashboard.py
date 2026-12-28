@@ -35,6 +35,7 @@ LOCK = ROOT / "build" / ".agent.lock"
 UNTIL = ROOT / "build" / ".agent.limited-until"
 REASON = ROOT / "build" / ".agent.limited-reason"
 PAUSE = ROOT / "build" / ".agent.pause"
+INTERACTIVE = ROOT / "build" / "interactive.json"  # tools/worker/interactive_status.py
 HTML = Path(__file__).with_name("dashboard.html")
 # the game's code: .text and the contiguous code block of .srs (as tools/progress.py)
 CODE_RANGES = [(0x100000, 0x31B510), (0x01000000, 0x0118E53C)]
@@ -417,6 +418,23 @@ def pause_state(now):
     return now < int(text), int(text)
 
 
+def interactive():
+    """Workers and landings of the interactive session, or None when none of it was reported in the last day."""
+    try:
+        d = json.loads(INTERACTIVE.read_text())
+        return d if time.time() - d["updated"] < 86400 else None
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def paused_by_owner() -> bool:
+    """The owner's own pause says "owner" (a landing under it adds a word); others are the short ones landings set."""
+    try:
+        return PAUSE.read_text().startswith("owner")
+    except OSError:
+        return False
+
+
 def agent_state(runs):
     now = time.time()
     pid = None
@@ -446,7 +464,7 @@ def agent_state(runs):
     except OSError:
         reason = None
     return {"state": state, "pid": pid if running else None, "limited_until": until, "limited_reason": reason,
-            "paused": paused, "paused_until": paused_until if paused else None, "current": current["name"] if current else None,
+            "paused": paused, "paused_by_owner": paused and paused_by_owner(), "paused_until": paused_until if paused else None, "current": current["name"] if current else None,
             "last_activity": max((mtime(Path(str(LOGDIR / current["name"]) + ".log.jsonl")),
                                   mtime(LOGDIR / (current["name"] + ".log")))) if current else None}
 
@@ -473,6 +491,7 @@ def status():
         "progress": {**tally(done), "total_functions": len(code_index()[1]), "total_bytes": sum(code_index()[1].values()),
                      "total_other_functions": len(code_index()[2]), "total_other_bytes": sum(code_index()[2].values())},
         "history": hist,
+        "interactive": interactive(),
         "queue": queue(done),
         "runs": runs,
         "nonmatching": drafts,
