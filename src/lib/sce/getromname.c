@@ -287,20 +287,20 @@ void subhour(sceCdCLOCK *t)
 
 /* shift a BCD clock time by a number of minutes */
 #ifdef NONMATCHING
-/* Draft: the two loops come out in the other order. */
+/* Draft 34/35: the sum of the minutes has its add operands the other way round. */
 void AdjustTime(sceCdCLOCK *t, int minutes)
 {
     convertfrombcd(t);
-    minutes = t->minute + minutes;
-    if (minutes < 0) {
-        while (minutes < 0) {
-            minutes += 60;
-            subhour(t);
-        }
-    } else {
+    minutes += t->minute;
+    if (minutes >= 0) {
         while (minutes >= 60) {
             addhour(t);
             minutes -= 60;
+        }
+    } else {
+        while (minutes < 0) {
+            minutes += 60;
+            subhour(t);
         }
     }
     t->minute = minutes;

@@ -221,8 +221,7 @@ void makeUnscrambleTable(void)
 #define PAGE_ADDRESS(page, map, offset) \
     ((page) + (((map)[(offset) >> 17] << 17) + ((offset) & 0x1FFFF)))
 
-// 86/101 aligned, same size: only register numbering is left (retail loads the page-relative offset into a1 and keeps
-// the relocated word of each block in v0/v1; an inline helper for the relocation made it worse, 82/101).
+// 100/101, same size: one add has its operands the other way round (the table offset plus the page).
 // The same for a page that was loaded with the level's texture pages: the offsets name a page (renumbered by `map`) and a place in it.
 void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *page)
 {
@@ -231,19 +230,24 @@ void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *
     t->drawFrame = -1;
     t->f0A = -0x5805;
     int addr = t->tableAt;
-    addr = (int)PAGE_ADDRESS(page, map, addr);
+    addr = (map[addr >> 17] << 17) + (addr & 0x1FFFF);
+    addr += (int)page;
     int flags = (unsigned short)t->flags;
     t->tableAt = addr;
     int *table = (int *)addr;
     if (flags & 1) {
-        *table = (int)PAGE_ADDRESS(page, map, *table);
+        int off = *table;
+        off = (map[*table >> 17] << 17) + (off & 0x1FFFF);
+        *table = (int)(page + off);
         return;
     }
     if (!(flags & 0x100))
         return;
     int total = 0x48;
     signed char *q = (signed char *)table;
-    *(int *)q = (int)PAGE_ADDRESS(page, map, *(int *)q);
+    int first = *(int *)q;
+    first = (map[*(int *)q >> 17] << 17) + (first & 0x1FFFF);
+    *(int *)q = (int)(page + first);
     q += 4;
     while (q[0] != -1) {
         int a = q[0], b = q[1], c = q[2], d = q[3];
