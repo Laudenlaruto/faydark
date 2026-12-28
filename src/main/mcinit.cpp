@@ -75,9 +75,14 @@ void mcHeartBeatRun(void);
 void mcHeartBeat(void);
 
 #ifdef NONMATCHING
-// NONMATCHING: 218 of 251 rows equal and the right size when slotFootPrint is declared volatile (retail reads it again after
-// each store and once more after the loop, where GCC would keep it in a register), but nothing shares that variable; as
-// written here the loop comes out three instructions short.
+// NONMATCHING: 250 of 251 rows equal: only `addu v0,v1,v0` at 0x250430 has its two operands the other way round here (written as
+// size + bits, the result goes to another register).
+// Raises a size to n when it is smaller.
+static inline void growTo(int &most, int n)
+{
+    if (most < n)
+        most = n;
+}
 void MC_Init(int disable)
 {
     char name[0x100];
@@ -110,39 +115,38 @@ void MC_Init(int disable)
     for (i = 0; i < actCount; i++) {
         int sum = 0;
         for (j = 0; j < actLevelCount[i]; j++) {
-            allActs[i][j].size = (allActs[i][j].size + _3map$autoMapBitsSize + 1000) & ~0x7F;
+            allActs[i][j].size = (_3map$autoMapBitsSize + allActs[i][j].size + 1000) & ~0x7F;
             if (maxSize < allActs[i][j].size) {
                 maxSize = allActs[i][j].size;
                 strcpy(name, allActs[i][j].name);
             }
             sum += allActs[i][j].size;
         }
-        if (slotFootPrint < sum)
-            slotFootPrint = sum;
+        growTo(slotFootPrint, sum);
     }
-    totalClusters = 0x351;
     bareSlotFootPrint = slotFootPrint + 0x288;
-    slotClusters = 0x2CB;
-    totalFootPrint = 0xB6F5C;
     slotFootPrint = 0xB29C8;
+    slotClusters = 0x2CB;
+    totalClusters = 0x351;
+    totalFootPrint = 0xB6F5C;
     memset(&iconHeader, 0, sizeof(iconHeader));
     iconHeader.head[0] = 'P';
     iconHeader.head[1] = 'S';
     iconHeader.head[2] = '2';
     iconHeader.head[3] = 'D';
     iconHeader.offsLF = 0x1A;
+    iconHeader.lightColor[0][0] = 1.0f;
     iconHeader.lightColor[0][1] = 0.96f;
     iconHeader.lightColor[0][2] = 0.92f;
+    iconHeader.lightColor[0][3] = 1.0f;
     iconHeader.lightDir[0][0] = 0.15f;
     iconHeader.lightDir[0][1] = 0.5f;
     iconHeader.lightDir[0][2] = -0.5f;
+    iconHeader.lightDir[0][3] = 1.0f;
     iconHeader.ambient[0] = 0.62f;
     iconHeader.ambient[1] = 0.63f;
     iconHeader.ambient[2] = 0.71f;
     iconHeader.ambient[3] = 1.0f;
-    iconHeader.lightColor[0][0] = 1.0f;
-    iconHeader.lightColor[0][3] = 1.0f;
-    iconHeader.lightDir[0][3] = 1.0f;
     AsciiString2Sjis((unsigned char *)"Champions Of Norrath", iconHeader.title);
     strcpy(iconHeader.fnameView, "icon.ico");
     strcpy(iconHeader.fnameCopy, "icon.ico");

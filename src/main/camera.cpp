@@ -968,10 +968,6 @@ int Camera::obtainTarget(Point3 *out)
     return 1;
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: every instruction is right, but retail's frame is 32 bytes larger (0xF0): two more Point3 between `c` and `up` that
-// nothing writes or reads; with two unused ones declared there it is exact. Also needs the yes for `min.s`/`max.s` with the constant
-// first (0x26d7c4, 0x26d7cc, see Camera::DisableZooming).
 extern int gamePlayersPresent;
 float rayHit(Point3 *, Point3 *, Point3 *, Point3 *);
 
@@ -1040,6 +1036,8 @@ void Camera::doNormalCam()
             Point3 a;
             Point3 b;
             Point3 c;
+            Point3 spare1;              // retail's frame has room for two more here (sp+128..159) that nothing uses
+            Point3 spare2;
             scaled(&a, &right, dot(right, d) * kr);
             scaled(&b, &up, dot(up, d) * ku);
             scaled(&c, &front, dot(front, d) * minF(kr, ku));
@@ -1081,7 +1079,6 @@ void Camera::doNormalCam()
     if (f16D)
         f16D--;
 }
-#endif
 
 // NONMATCHING: draft; the choice of side when several players stand around the speaker only handles the generic case (first
 // free slot of the three), not the special cases that use distanceToPlane.

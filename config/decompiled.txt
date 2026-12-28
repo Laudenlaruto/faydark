@@ -722,7 +722,7 @@ saveActivate__9Savepoint                      src/main/stubs5.cpp
 modelGetNmShadowPoints__FP12_modelHeader      src/main/stubs5.cpp
 modelSetHalo__FP7HaloDefi                     src/main/stubs5.cpp
 dropItem__8Skelighti                          src/main/stubs5.cpp
-getExitCount__C12MegatileInst                 src/main/stubs5.cpp
+getExitCount__C12MegatileInst src/main/megatileinst.cpp
 mtcGetweight__FifPCcT2                        src/main/stubs5.cpp
 mtcGetCurvi__FifPCc                           src/main/stubs5.cpp
 mtcGetBranchi__FifPCc                         src/main/stubs5.cpp
@@ -908,8 +908,8 @@ jumpGateClear__Fv                             src/main/stubs12.cpp
 soundGetDialogSize__FPc                       src/main/stubs12.cpp
 soundGetNmQueued__Fi                          src/main/stubs12.cpp
 soundGetFreeRam__Fv                           src/main/sound.cpp
-getWidth__C12MegatileInst                     src/main/stubs5.cpp
-getHeight__C12MegatileInst                    src/main/stubs5.cpp
+getWidth__C12MegatileInst src/main/megatileinst.cpp
+getHeight__C12MegatileInst src/main/megatileinst.cpp
 MC_ByteCopy__FPvT0i                           src/main/stubs11.cpp
 resetTextBody__Fv                             src/main/stubs11.cpp
 hudNetWaitMsgStart__Fv src/main/hudmsgcallback.cpp
@@ -1005,9 +1005,9 @@ SetPitchAtLevel__6Cameraii                    src/main/stubs2.cpp
 GetLastTarget__6Camera                        src/main/stubs2.cpp
 GetSaveFootPrint__6Camera                     src/main/stubs2.cpp
 __3Webii                                      src/main/stubs5.cpp
-getExitZpos__C12MegatileInsti                 src/main/stubs5.cpp
-getExitDir__C12MegatileInsti                  src/main/stubs5.cpp
-getExitShift__C12MegatileInsti                src/main/stubs5.cpp
+getExitZpos__C12MegatileInsti src/main/megatileinst.cpp
+getExitDir__C12MegatileInsti src/main/megatileinst.cpp
+getExitShift__C12MegatileInsti src/main/megatileinst.cpp
 mtcChoosestart__FPc                           src/main/stubs8.cpp
 addpmlistptrs__FPc                            src/main/stubs8.cpp
 inventoryInitNet__Fv                          src/main/stubs8.cpp
@@ -4707,8 +4707,8 @@ msg_alert__13FemaleDarkElfifG6Point3P10GameObject    src/main/femaledarkelf.cpp
 msg_alert__11MaleDarkElfifG6Point3P10GameObject    src/main/maledarkelf.cpp
 getVifAndTex__FPcT0PP12_modelHeaderPP8_texture    src/main/stubs2.cpp
 switchToNamePad__Fv    src/main/stubs2.cpp
-convertMax__Ff    src/main/kdtreeconvert.cpp
-convertMin__Ff    src/main/kdtreeconvert.cpp
+convertMax__Ff src/main/kdtreeleaf.cpp
+convertMin__Ff src/main/kdtreeleaf.cpp
 keyboardGetNextKey__Fv    src/main/keyboard.cpp
 __eq__FRC3msgT0    src/main/keyboard.cpp
 textSystemInit__Fv    src/main/keyboard.cpp
@@ -5048,7 +5048,7 @@ accumForceAndTorque__7VehicleP6Point3T1i src/main/vehicleaccumforce.cpp
 InitialiseIopDriver src/main/lginitialiseiopdriver.cpp
 msg_getPokeName__9SavepointPUsi src/main/savepointpokename.cpp
 amxGetPlayerVDir__FP5__amxPi src/main/amxautopropsetstate.cpp
-soundUpdateAdjustments__Fv                           src/main/soundmisc.cpp
+soundUpdateAdjustments__Fv src/main/sound.cpp
 runSequences__Fv                                     src/main/soundrunsequences.cpp
 lgAudEnumerate                                       src/lib/lgaud/lgaud.c
 msg_draw__22ExplodeArrowProjectile                   src/main/explodearrowdraw.cpp
@@ -11772,3 +11772,12 @@ Init__t6VIPool1Z19VIHSpriteAttachmentRCt6VIPool1Z19VIHSpriteAttachment src/engin
 Init__t6VIPool1Z13VIHSpritePlayRCt6VIPool1Z13VIHSpritePlay src/engine/container_hsprite.cpp
 Allocate__t8VIVector1Z10VIMatrix44 src/engine/container_hsprite.cpp
 __tfQ210GenericAPI15GenericResponse src/engine/genericapi_messages.cpp
+doNormalCam__6Camera src/main/camera.cpp
+dualImpulse__7VehicleP7VehicleT1P6Point3T3 src/main/vehicledualimpulse.cpp
+MC_CheckPlayerImportOrChange__Fv src/main/convertpointerstoindiciesfn.cpp
+loadPlayerInfo__FiPiP12playerStruct src/main/loadplayerinfo.cpp
+convertPointersToIndicies__Fi src/main/convertpointerstoindiciesfn.cpp
+convertIndiciesToPointers__Fi src/main/convertindiciestopointers.cpp
+runAmbient__Fv src/main/sound.cpp
+soundSetStreamVolume__Fif src/main/sound.cpp
+MC_SaveLevelEntities__FPc src/main/convertpointerstoindicies.cpp

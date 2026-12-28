@@ -116,47 +116,6 @@ public:
 extern long long partlist[] asm("partlist.1103");
 void Skelight::dropItem(int item) { partlist[0] = 0; }
 
-class MegatileInst {
-public:
-    int pad000;
-    struct Tile {
-        char pad000[0x56];
-        unsigned char width;            // 0x56
-        unsigned char height;           // 0x57
-        unsigned char exitCount;        // 0x58
-        char pad059[0x60 - 0x59];
-        struct Exit {
-            signed char zpos;           // 0x60
-            unsigned char dir;          // 0x61
-            unsigned char shift;        // 0x62
-            char pad03[2];
-        } exits[1];
-    } *tile;                    // 0x4
-    unsigned char rot;          // 0x8
-    int getExitCount() const;
-    int getExitZpos(int i) const;
-    int getExitDir(int i) const;
-    int getExitShift(int i) const;
-    int getWidth() const;
-    int getHeight() const;
-};
-int MegatileInst::getWidth() const
-{
-    if ((unsigned char)(rot & 1))
-        return tile->height;
-    return tile->width;
-}
-int MegatileInst::getHeight() const
-{
-    if ((unsigned char)(rot & 1))
-        return tile->width;
-    return tile->height;
-}
-int MegatileInst::getExitCount() const { return tile->exitCount; }
-int MegatileInst::getExitZpos(int i) const { return tile->exits[i].zpos; }
-int MegatileInst::getExitDir(int i) const { return (tile->exits[i].dir + rot) & 3; }
-int MegatileInst::getExitShift(int i) const { return tile->exits[i].shift != 0; }
-
 struct MegaRoute {
     char pad000[0x3C];
     float branch;               // 0x3C

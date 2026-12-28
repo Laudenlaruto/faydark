@@ -1100,3 +1100,9 @@ inline of its own (`area(r)`).
 - The true type of a global array (`char *names[256]`, not `int *[]`) decides the order of the stores next to it.
 - Switch cases tested as 1, 2, 3 with `slti 2` between them: there is also a `case 0`.
 - One function-level `int i` for a loop and for a later result gives both the same register; a block-local `int t` per case changes them.
+
+- A callee defined above its caller in the same file changes the caller's delay slots (`beqz` or `beqzl`). Try it on a draft whose only difference is a likely branch.
+- The items in `PlayerGold::InventoryPage` are `item::description`, 8-byte aligned (net.h, `#ifdef PLAYER_ITEMS`).
+- Index array members directly (`p->equipped[i] = ...`), not through a cast address: this gives retail's split address.
+- `rand() % 2 != 0` keeps the `sltu` that `rand() & 1` loses.
+- A temporary computed at the top of a loop body is moved out of the loop; lower down it stays.

@@ -99,7 +99,11 @@ struct PlayerGold {
     char pad13C[0x140 - 0x13C];
     long long learnedFeats;     // 0x140: the feats whose one-off bonus was given (givePlayerFeat)
     struct InventoryPage {      // 0x1208 bytes each: the items, then how many are in use
+#ifdef PLAYER_ITEMS                     // convertpointerstoindiciesfn.cpp, convertindiciestopointers.cpp: 8-byte aligned, as in retail
+        item::description slots[64];
+#else
         InvSlot slots[64];
+#endif
         int used;
         int pad;
     } pages[3];                 // 0x148

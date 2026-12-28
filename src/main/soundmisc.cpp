@@ -103,40 +103,6 @@ void soundMakePersistant(int id)
 extern float streamVolume[];
 void soundUpdateAdjustments(void);
 
-struct AdjBlk { int a, b, c, d; };
-extern int soundStereoEnable;
-
-// Sends the IOP driver the stereo flag and the three stream volumes (in 1/256ths, the last a full 256 once stream 2 is not playing).
-void soundUpdateAdjustments(void)
-{
-    AdjBlk l;
-    l.a = soundStereoEnable;
-    l.b = (int)(streamVolume[0] * 256.0f);
-    l.c = (int)(streamVolume[1] * 256.0f);
-    if (!(soundGetStreamPlayStatus(2) & 0x80))
-        l.d = 0x100;
-    else
-        l.d = (int)(streamVolume[2] * 256.0f);
-    *(AdjBlk *)&sbuffin = l;
-    sceSifCallRpc(gCd, 0x80, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
-}
-
-#ifdef NONMATCHING
-// First draft, 15/20 aligned and the same size: the max/min get the right operands but retail puts the max result in $f1
-// (the zero in $f1 too) and loads the old volume later; the expression that gives that is not found.
-// Sets the volume of a stream (kept between 0 and 1) and has the sound chip told when it changed.
-void soundSetStreamVolume(int stream, float vol)
-{
-    float *p = &streamVolume[stream];
-    float t = 0.0f >? vol;
-    float v = 1.0f <? t;
-    if (v != *p) {
-        *p = v;
-        soundUpdateAdjustments();
-    }
-}
-#endif
-
 extern int koffs[2];                // the key-off and key-on bits of each core
 extern int kons[2];
 

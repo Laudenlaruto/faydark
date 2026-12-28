@@ -391,6 +391,21 @@ void soundFlushCommandBuffer(void);
 void runMusicDucking(void);
 void soundUpdateAdjustments(void);
 
+static inline float soundMin(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+static inline float soundMax(float a, float b)
+{
+    float r;
+    asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+#ifdef NONMATCHING
+// NONMATCHING: 113 of 123 rows equal with inline min.s, the constant first (0x24b998); left are the registers of the voice loop.
 // The sound system's work for one frame.
 void soundFrame(void)
 {
@@ -429,15 +444,14 @@ void soundFrame(void)
     }
     if (!(soundGetStreamPlayStatus(0) & 0x20)) {
         float v = soundMusicVolume + soundMusicVolume;
-        float scale = 0.78125f;
-        float m = 1.0f;
-        soundSetStreamVolume(0, (m <? v) * scale);
+        soundSetStreamVolume(0, soundMin(1.0f, v) * 0.78125f);
     }
     if (disableSoundPlaying > 0)
         disableSoundPlaying--;
     if (!(soundFrameNm & 0xF))
         soundUpdateAdjustments();
 }
+#endif
 
 // The SPU pitch that plays the sound at its own rate: 0x1000 is 48 kHz.
 int getStockPitch(_vagHeader *vag)
@@ -663,7 +677,8 @@ void soundError(char *msg);
 extern const char D_004859B8[];     // "0"
 
 #ifdef NONMATCHING
-// Not byte-exact: the assert's last argument is the $ra register, as in soundInit.
+// NONMATCHING: 141 of 143 instructions. The assert is right with getRa(); left are the registers of `left` before the loop (0x24d170: retail
+// has the sum in v0, ours in s1).
 // Copies a sound's ADPCM data to SPU2 memory through the IOP buffer, 4 KB at a time.
 void transferVAG(_vagHeader *vag, int addr)
 {
@@ -673,12 +688,14 @@ void transferVAG(_vagHeader *vag, int addr)
     char *buf = (char *)memAlloc(vag->soundBytes, (char *)D_004859B0);
     if (!buf) {
         soundError("Couldn't allocate aligned VAG body copy.");
-        __assert("sound.cc", 0x70F, D_004859B8, (int)__builtin_return_address(0));
+        __assert("sound.cc", 0x70F, D_004859B8, getRa());
     }
     memcpy(buf, vag->data, vag->soundBytes);
     char *p = buf;
     FlushCache(0);
-    for (int left = (vag->soundBytes + 0x3F) & ~0x3F; left > 0;) {
+    int left = vag->soundBytes;
+    left = (left + 0x3F) & ~0x3F;
+    while (left > 0) {
         int n = left <? 0x1000;
         if (sceSdTransToIOP(p, IOPbuffer, n, 1) == -1)
             soundError("Failed to transfer to IOP.");
@@ -697,9 +714,37 @@ void transferVAG(_vagHeader *vag, int addr)
 }
 #endif
 
-#ifdef NONMATCHING
-// 254/259, same size: retail takes the address of streamVolume before it loads the 0.0f, and
-// uses a branch-likely around the soundUpdateAdjustments call.
+extern float streamVolume[];
+// Sets the volume of a stream (kept between 0 and 1) and has the sound chip told when it changed. Exact with inline min.s/max.s, the
+// constant first (0x24f5d4, 0x24f5e4; see tools/fakematch_exceptions.txt), and above the definition of soundUpdateAdjustments.
+void soundSetStreamVolume(int stream, float vol)
+{
+    vol = soundMax(0.0f, vol);
+    vol = soundMin(1.0f, vol);
+    if (vol != streamVolume[stream]) {
+        streamVolume[stream] = vol;
+        soundUpdateAdjustments();
+    }
+}
+
+struct AdjBlk { int a, b, c, d; };
+extern int soundStereoEnable;
+
+// Sends the IOP driver the stereo flag and the three stream volumes (in 1/256ths, the last a full 256 once stream 2 is not playing).
+void soundUpdateAdjustments(void)
+{
+    AdjBlk l;
+    l.a = soundStereoEnable;
+    l.b = (int)(streamVolume[0] * 256.0f);
+    l.c = (int)(streamVolume[1] * 256.0f);
+    if (!(soundGetStreamPlayStatus(2) & 0x80))
+        l.d = 0x100;
+    else
+        l.d = (int)(streamVolume[2] * 256.0f);
+    *(AdjBlk *)&sbuffin = l;
+    sceSifCallRpc(gCd, 0x80, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+}
+
 struct AmbientSound {           // 0x29 bytes: one of the sounds of an ambient group
     char name[0x28];
     char played;                // 0x28
@@ -717,18 +762,7 @@ struct AmbientGroup {           // 0x2A8 bytes: sounds of which one plays now an
 
 extern AmbientGroup ambientGroup[];
 extern int nmAmbientGroups;
-extern float streamVolume[];
 float animGetVolumeScale(int anim, int part);
-
-inline float soundMin(float a, float b)
-{
-    return a <? b;
-}
-
-inline float soundMax(float a, float b)
-{
-    return a >? b;
-}
 
 // Every flag of the stream and of its parts.
 inline int soundStreamFlags(int id)
@@ -741,7 +775,8 @@ inline int soundStreamFlags(int id)
     return flags;
 }
 
-// Starts a sound of an ambient group on stream 2 when its wait is over.
+// Starts a sound of an ambient group on stream 2 when its wait is over. Exact with inline min.s/max.s, the constant first (0x24dd34,
+// 0x24dd3c, 0x24dd40; see tools/fakematch_exceptions.txt), and with soundUpdateAdjustments defined above it (`bc1tl` at 0x24dd48).
 void runAmbient(void)
 {
     static char vatname[0x40];
@@ -790,7 +825,6 @@ void runAmbient(void)
         ambientGroup[i].sounds[k].played = 1;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // 295/315, 8 bytes short: retail ends the inlined line readers with its own copy of the
@@ -1088,37 +1122,52 @@ extern int streamBufferSize[];      // the IOP memory each stream wants
 extern int streamAllocation[];
 extern "C" int sceSifQueryMaxFreeMemSize(void);
 
+// Tells the IOP driver which ring a stream has.
+struct StreamRing {
+    int stream;
+    int addr;
+    int size;
+};
+
 // Gives the streams their rings in IOP memory, in as few allocations as fit, and tells the IOP driver about them.
-// NONMATCHING: the asserts' last argument is the $ra register, which __builtin_return_address(0) does not give.
+static inline int queryMaxSize()
+{
+    int maxSize = sceSifQueryMaxFreeMemSize();
+    scePrintf("maxSize=%dk\n", maxSize >> 10);
+    return maxSize;
+}
+
+// NONMATCHING: 186 of 246 rows equal, same size. The asserts are right with getRa(). Left: GCC keeps the result of `done < 3` in a saved
+// register here (partial redundancy elimination, because of the path with count <= 0), retail compares again each time and has the
+// address of `stream` in that register.
 void soundRestore(bool all)
 {
     int done = 0;
     int allocations = 0;
+    int maxSize;
     if (all) {
         streamBufferSize[0] = 0x32000;
         soundInitHardware();
     }
-    while (done < 3) {
-        int maxSize = sceSifQueryMaxFreeMemSize();
-        scePrintf("maxSize=%dk\n", maxSize >> 10);
-        if (maxSize < 0x4000)
-            break;
+    while (done < 3 && (maxSize = queryMaxSize()) >= 0x4000) {
         int total = streamBufferSize[done] + 0x1000;
         int count = 1;
         for (int i = done + 1; i < 3; i++) {
             int next = total + streamBufferSize[i] + 0x1000;
-            if (maxSize < next)
+            if (next <= maxSize) {
+                total = next;
+                count++;
+            } else {
                 break;
-            total = next;
-            count++;
+            }
         }
-        int bytes = total <? maxSize;
+        int bytes = total < maxSize ? total : maxSize;
         scePrintf("tot=%d maxSize=%d\n", total, maxSize);
         int buffer = (int)sceSifAllocIopHeap(bytes);
         if (!buffer)
-            __assert("sound.cc", 0x4CE, "buffer", (int)__builtin_return_address(0));
+            __assert("sound.cc", 0x4CE, "buffer", getRa());
         if (streamAllocation[allocations])
-            __assert("sound.cc", 0x4CF, "!streamAllocation[nmAllocations]", (int)__builtin_return_address(0));
+            __assert("sound.cc", 0x4CF, "!streamAllocation[nmAllocations]", getRa());
         streamAllocation[allocations] = buffer;
         allocations++;
         if (count == 1) {
@@ -1127,7 +1176,7 @@ void soundRestore(bool all)
             done++;
         } else {
             for (int i = 0; i < count; i++) {
-                int size = streamBufferSize[done];
+                int size = streamBufferSize[i];      // retail's mistake: i counts from 0 here, not from done
                 stream[done].iopBuffer = buffer + 0x800;
                 stream[done].iopSize = size;
                 buffer += size + 0x1000;
@@ -1135,7 +1184,7 @@ void soundRestore(bool all)
             }
         }
         if (done >= 4)
-            __assert("sound.cc", 0x4E0, "nmStreamsAllocated<=NMSTREAMS", (int)__builtin_return_address(0));
+            __assert("sound.cc", 0x4E0, "nmStreamsAllocated<=NMSTREAMS", getRa());
     }
     for (int i = done; i < 3; i++) {
         stream[i].iopBuffer = 0;
@@ -1145,11 +1194,12 @@ void soundRestore(bool all)
     for (int i = 0; i < 3; i++) {
         scePrintf("%d: %d %d\n", i, stream[i].iopBuffer, stream[i].iopSize);
         stream[i].f10 = 0;
-        StreamRequest m;
+        StreamRing m;
         m.stream = i;
         m.addr = stream[i].iopBuffer;
         m.size = stream[i].iopSize;
-        sbuffin = m;
+        char *packet = (char *)&sbuffin;
+        memcpy(packet, &m, sizeof(m));
         stream[i].used = 0;
         sceSifCallRpc(gCd, 0x30, 0, &sbuffin, 0xC, sbuff_007DD840, 0x40, 0, 0);
     }

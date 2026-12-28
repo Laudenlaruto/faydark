@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): camera, sound, saved players
+- Matched (9): doNormalCam__6Camera, dualImpulse__7VehicleP7VehicleT1P6Point3T3, MC_CheckPlayerImportOrChange__Fv, loadPlayerInfo__FiPiP12playerStruct, convertPointersToIndicies__Fi, convertIndiciesToPointers__Fi, runAmbient__Fv, soundSetStreamVolume__Fif, MC_SaveLevelEntities__FPc; 9 moved into their units.
+- Accepted on the evidence in tools/fakematch_exceptions.txt: Vehicle::dualImpulse, runAmbient, soundSetStreamVolume, MC_SaveLevelEntities. Camera::doNormalCam has
+  two vectors that nothing uses: retail's frame has their 32 bytes (sp+128).
+
 ## 2026-12-28 (interactive): 41 more sizes corrected
 - config/symbol_sizes.txt: the whole symbol table was compared with the code up to the next symbol; 41 more functions had another copy's size.
 - 32 of them match with the source as it is: 22 type_info functions of the RealmService notifications, containers of the sprites.

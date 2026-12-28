@@ -734,9 +734,7 @@ void saveLevelDataASync(char *buf, int size)
 
 extern int levelFlags;
 extern unsigned char gameOver;
-extern char D_00839AD8[];
 
-#ifdef NONMATCHING
 struct SaveTail {               // the end of a save: which levels it holds, then their data
     SavedLevelName rec[26];
     char data[4];
@@ -749,7 +747,7 @@ static inline int readCount()
     return count;
 }
 
-// NONMATCHING: draft
+// Exact with `mfc0 v1,$9` at 0x2507ec, whose result is not used (as in routeMakeLattice).
 // Records the level in the table of saved levels (adding its size when new) and saves its data if it still fits.
 int MC_SaveLevelEntities(char *name)
 {
@@ -776,7 +774,7 @@ int MC_SaveLevelEntities(char *name)
         t->rec[i].size = size;
     }
     if (0x1B898 + (total + t->rec[i].size) <= sizeof(ramSlot)) {
-        saveLevelDataASync(D_00839AD8 + total, t->rec[i].size);
+        saveLevelDataASync(&ramSlot[0x1B898] + total, t->rec[i].size);
         return 0;
     }
     for (i = 0; i < 26 && t->rec[i].name[0]; i++)
@@ -784,7 +782,6 @@ int MC_SaveLevelEntities(char *name)
 done:
     return 0;
 }
-#endif
 
 extern char D_00474E70[];
 extern char D_00485B18[];
