@@ -48,6 +48,8 @@ public:
     int SetLayerWrapMode(int layer, VIMaterialWrapMode mode);
     int SetLayerTexture(int layer, int texture, VIRaster &raster, VIDictionary &dictionary);
     int Process(long time);
+    int SetNumLayers(int count, VIRaster &raster, VIDictionary &dictionary);
+    int CopyLayer(int from, int to, VIRaster &raster, VIDictionary &dictionary);
 
     VILink link;                // 0x00
     int layerCount;             // 0x08
@@ -191,6 +193,54 @@ int VIMaterial::Process(long time)
             }
         }
         lastTime = time;
+    }
+    return 0;
+}
+
+int VIMaterial::SetNumLayers(int count, VIRaster &raster, VIDictionary &dictionary)
+{
+    if (count > 3)
+        return -1;
+    if (layerCount < count) {
+        for (int i = layerCount; i < count; i++) {
+            layers[i].texture = -1;
+            layers[i].flags = 1;
+            layers[i].color.r = 255;
+            layers[i].color.g = 255;
+            layers[i].color.b = 255;
+            layers[i].color.a = 255;
+            layers[i].blendMode = 0;
+            layers[i].matrix.Identity();
+            layers[i].uvOffset.Set(0.0f, 0.0f);
+        }
+    } else if (count < layerCount) {
+        for (int i = count; i < layerCount; i++) {
+            if (layers[i].texture != -1)
+                raster.ReleaseSurface(layers[i].texture, dictionary);
+        }
+    }
+    layerCount = count;
+    dirty = 1;
+    return 0;
+}
+
+int VIMaterial::CopyLayer(int from, int to, VIRaster &raster, VIDictionary &dictionary)
+{
+    if (from != to) {
+        layers[to].flags = layers[from].flags;
+        layers[to].color = layers[from].color;
+        layers[to].blendMode = layers[from].blendMode;
+        layers[to].matrix = layers[from].matrix;
+        layers[to].uvRate = layers[from].uvRate;
+        layers[to].uvOffset = layers[from].uvOffset;
+        layers[to].lodBias = layers[from].lodBias;
+        int texture = layers[from].texture;
+        if (layers[to].texture != -1)
+            raster.ReleaseSurface(layers[to].texture, dictionary);
+        layers[to].texture = texture;
+        if (texture != -1)
+            raster.ShareSurface(texture);
+        dirty = 1;
     }
     return 0;
 }

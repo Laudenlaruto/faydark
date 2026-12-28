@@ -25,8 +25,8 @@ int VINameSprite::Init(const char *newName, int newFont, const VIColor32F &newCo
 {
     strncpy(name, newName, 31);
     name[31] = 0;
-    font = newFont;
     color = newColor;
+    font = newFont;
     if (raster && raster->ShareFont(newFont) < 0)
         return -1;
     return 0;

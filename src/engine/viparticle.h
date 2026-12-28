@@ -68,6 +68,7 @@ public:
     int PatternSize() const;
     const VIVect3 &Pattern(int i) const;
     void ClearPattern();
+    int SetPattern(VIVect3 *points, int count);
 
     float friction;   // 0x0
     float birthrate;   // 0x4

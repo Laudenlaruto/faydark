@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): the engine, functions up to 0x140 bytes and more
+- 151 more engine functions, 0 moved. src/engine/zx_viwndcombo_key.cpp, a temporary copy that had landed by mistake, is gone.
+
 ## 2026-12-28 (interactive): objects, props, maps, network packets, the script interpreter's edges
 - Matched (29): findClosestShadowBall__13MissileWeaponP10GameObject, objectGetSortedCreatureList__FG6Point3sffP8ListHeadP8Creature, msg_collision__15PushPhysicsPropP10GameObject, msg_collision__13MissileWeaponP10GameObject, __10GameObjectG6Point3PQ210GameObject11resourceMapPPc, _$_10GameObject, __7Player1G6Point3sPPc, doWaveletCollision__9WaveMakerP6Point3i, addIcon__3mapP6Point3iPciT3N33, earlyInit__3mapP12_worldHeader, readMap__3mapPUc, revealMap__3mapG6Point3, amxObjectInPlayerTrigger__FP5__amxPi, move__10ProjectileG6Point3, amxGivePlayerItem__FP5__amxPi, amxGivePlayerRandomItem__FP5__amxPi, receivePackets__Fv, netSendPacket__FiiPUci, amxReapEnemies__FP5__amxPi, draw__8CreatureP12_modelHeaderP8_textureT1, amx_SetString, amx_FindPublic, amx_FindPubVar, amx_SetUserData, amx_BrowseRelocate__FP5__amx, msg_run__19ParticleMorphEffect, msg_run__15PushPhysicsProp, msg_run__6PhProp, msg_run__9WaveMaker.
 - phproprun.cpp is compiled with -finline-functions. Loops that retail has although they do nothing: map::earlyInit (over all tiles, 0x15c2b4), Creature::draw (14 passes

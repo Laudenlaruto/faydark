@@ -31,7 +31,7 @@ enum VIWidgetType { WIDGET_NONE, WIDGET_BUTTON, WIDGET_EDIT, WIDGET_CHECKBOX, WI
 class VIWidget {
 public:
     VIVect2I TickPos(VIUI *ui) const;
-    static unsigned short *FitString(VIUI *ui, const unsigned short *text, int width, int hidden);
+    unsigned short *FitString(VIUI *ui, const unsigned short *text, int width, int hidden);
 
     VIWidgetType type;          // 0x00
     unsigned short label[32];   // 0x04
@@ -45,17 +45,15 @@ VIVect2I VIWidget::TickPos(VIUI *ui) const
     VIVect2I offset(-22, 6);
     switch (type) {
     case WIDGET_BUTTON:
-        return VIVect2I(location.x + offset.x, location.y + offset.y);
+        return location + offset;
     case WIDGET_EDIT:
     case WIDGET_CHECKBOX:
     case WIDGET_COMBO:
         if (f50 < 0) {
-            VIVect2I at(location.x + f50 - ui->font.GetStringWidth(ui->raster, ui->dictionary, label), location.y);
-            return VIVect2I(at.x + offset.x, at.y + offset.y);
-        } else {
-            VIVect2I at(f50, location.y);
-            return VIVect2I(at.x + offset.x, at.y + offset.y);
+            int width = ui->font.GetStringWidth(ui->raster, ui->dictionary, label);
+            return VIVect2I(location.x + f50 - width, location.y) + offset;
         }
+        return VIVect2I(f50, location.y) + offset;
     default:
         return VIVect2I(0, 0);
     }

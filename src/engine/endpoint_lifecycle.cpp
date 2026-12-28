@@ -144,6 +144,8 @@ done:
 }
 #endif
 
+#ifdef NONMATCHING
+// Not retail's code yet.
 int endpoint_connection_create(endpoint_t *endpoint, connection_t **connection, unsigned long dst, unsigned long route_id, unsigned int instance, int open)
 {
     int result = -1;
@@ -172,6 +174,7 @@ done:
         connection_destroy(created);
     return result;
 }
+#endif
 
 void endpoint_send_reset_connection(endpoint_t *endpoint, const segment_header_t *segment_header)
 {

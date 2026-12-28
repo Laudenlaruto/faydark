@@ -38,6 +38,7 @@ public:
     int FreeNode(int i);
     int Size() const;
     const K &Key(int i) const;
+    V &operator[](int i) const { return nodes[i].value; }
 
     struct Node {
         int color;  // 0x00, 1 = red
@@ -460,6 +461,7 @@ public:
     int Prev(int i) const;
     int LowerBound(const K &key) const;
     const K &Key(int i) const;
+    V &operator[](int i) const { return nodes[i].value; }
     int Size() const;
     int LinkFreeChain(int first);
     int AddNode(int parent, int goLeft);

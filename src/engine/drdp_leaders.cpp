@@ -149,6 +149,8 @@ void drdp_send_addr(drdp_t *drdp, const drdp_addr_t *addresses, int count, const
 }
 #endif
 
+#ifdef NONMATCHING
+// Not retail's code yet.
 void drdp_assign_endpoint_block(drdp_t *drdp, connection_t *connection)
 {
     if (!((drdp->endpoint_block[1].next & (2048 - 1)) == 0))
@@ -160,6 +162,7 @@ void drdp_assign_endpoint_block(drdp_t *drdp, connection_t *connection)
     drdp->endpoint_block[1].remaining -= 2048;
     drdp->endpoint_block[1].next += 2048;
 }
+#endif
 
 #ifdef NONMATCHING
 // The created drdp_t is loaded into another register.

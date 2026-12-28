@@ -62,6 +62,8 @@ int vtree_validate_node(vtree_t *tree, vnode_t *node)
     return 1;
 }
 
+#ifdef NONMATCHING
+// 38/39: retail has a sltu that is not needed.
 int vtree_validate(vtree_t *tree)
 {
     vnode_t *root = tree->root;
@@ -69,7 +71,10 @@ int vtree_validate(vtree_t *tree)
         return 0;
     return vtree_validate_node(tree, root) ? 1 : 0;
 }
+#endif
 
+#ifdef NONMATCHING
+// Not retail's code yet.
 int vtree_validate_bh(vtree_t *tree)
 {
     int heights[2];
@@ -82,6 +87,7 @@ int vtree_validate_bh(vtree_t *tree)
     }
     return 1;
 }
+#endif
 
 // The number of black nodes down to the leaves (both sides are counted, for the check of the tree).
 int vtree_get_bh(vtree_t *tree, vnode_t *node)

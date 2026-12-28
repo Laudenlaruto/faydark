@@ -281,6 +281,7 @@ public:
     void Add(const VIMatrix44 &a, const VIMatrix44 &b);
     void Add(const VIMatrix44 &a, float f);
     void Mul(const VIMatrix44 &a, float f);
+    void Mul(const VIMatrix44 &a, const VIMatrix44 &b);
     void Mul(const VIVect3 &v, VIVect3 &out) const;    // v transformed as a point
     void BlendAccum(const VIVect4 &v, float f, VIVect4 &out) const;
     void BlendAccum(const VIVect3 &v, float f, VIVect4 &out) const;
@@ -411,6 +412,7 @@ public:
     float r;        // 0x0C
 
     int Init(const class VIBBox &box);
+    int PointInSolid(const VIVect3 &p) const;
 };
 
 // An axis-aligned box: min corner, max corner.
@@ -419,6 +421,7 @@ public:
     VIVect3 min;    // 0x00
     VIVect3 max;    // 0x0C
 
+    VIBBox() { min.Set(0.0f, 0.0f, 0.0f); max.Set(0.0f, 0.0f, 0.0f); }
     void Scale(float s);
     void Scale(const VIVect3 &s);
     void Union(const VIBBox &b);

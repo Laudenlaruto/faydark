@@ -60,12 +60,13 @@ class VIBoltHarmonic {
 public:
     void GenerateSamples(int set);
     VIVect3 Sample(int index);
+    void Update(int time);
 
     int f0;
     VIVect3 samples[2][17];     // 0x004
     int f19C;
     float phase;                // 0x1A0: between the two sets
-    int f1A4;
+    float speed;                // 0x1A4
     float size;                 // 0x1A8
 };
 
@@ -80,11 +81,29 @@ VIVect3 VIBoltHarmonic::Sample(int index)
 
 void VIBoltHarmonic::GenerateSamples(int set)
 {
-    VIVect3 *sample = samples[set];
-    for (int i = 0; i < 17; i++) {
+    int i;
+    VIVect3 *sample;
+    for (i = 0, sample = samples[set]; i < 17; i++) {
         sample->x = (((rand() / 131) & 0xFF) - 127) * (1.0f / 128.0f) * size;
         sample->y = (((rand() / 131) & 0xFF) - 127) * (1.0f / 128.0f) * size;
         sample->z = 0.0f;
         sample++;
     }
 }
+
+#ifdef NONMATCHING
+// 84/85: two instructions before the expanded GenerateSamples() are the other way round.
+void VIBoltHarmonic::Update(int time)
+{
+    float seconds = time * 0.001f;
+    if (phase >= 1.0f) {
+        phase = 0.0f;
+        for (int i = 0; i < 17; i++)
+            samples[0][i] = samples[1][i];
+        GenerateSamples(1);
+    } else {
+        phase += seconds * speed;
+        phase = phase <? 1.0f;
+    }
+}
+#endif

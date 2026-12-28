@@ -37,6 +37,7 @@ public:
 
     void SetMaxTextLen(int length);
     int Backspace();
+    int Insert(unsigned short c);
     void OnMessage(VIWnd *wnd, int message, int a, int b);
     int CaretOffset();
     bool SetCaretOffset(int offset);
@@ -65,6 +66,7 @@ public:
     Line *lines;                // 0x1B0
     int lineCount;              // 0x1B4
     int f1B8;
+    int spaces;                 // 0x1BC: whether they are allowed
 };
 
 void VIWndEdit::SetMaxTextLen(int length)
@@ -122,4 +124,18 @@ void VIWndEdit::OnMessage(VIWnd *wnd, int message, int a, int b)
     } else {
         VIWnd::OnMessage(wnd, message, a, b);
     }
+}
+
+int VIWndEdit::Insert(unsigned short c)
+{
+    if (!spaces && c == ' ')
+        return 0;
+    if (CaretOffset() + 1 >= maxLength)
+        return 0;
+    blinkTime = VITimer::GetTime();
+    memmove(text + CaretOffset() + 1, text + CaretOffset(), (maxLength - CaretOffset() - 1) * sizeof(unsigned short));
+    text[maxLength - 1] = 0;
+    text[CaretOffset()] = c;
+    SetCaretOffset(CaretOffset() + 1);
+    return 1;
 }

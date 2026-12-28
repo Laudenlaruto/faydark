@@ -2,6 +2,7 @@
 #pragma implementation "viparticle.h"
 #include "viparticle.h"
 
+void *operator new[](unsigned int size) throw();
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" unsigned int VIHashResourceID(const char *name);
 
@@ -306,6 +307,21 @@ int VIParticleAttributes::PatternSize() const
 const VIVect3 &VIParticleAttributes::Pattern(int i) const
 {
     return pattern[i];
+}
+
+int VIParticleAttributes::SetPattern(VIVect3 *points, int count)
+{
+    if (!points || count <= 0)
+        return -1;
+    ClearPattern();
+    pattern = new VIVect3[count];
+    if (!pattern)
+        return -1;
+    patternSize = count;
+    for (int i = 0; i < count; i++)
+        pattern[i] = points[i];
+    changed++;
+    return 0;
 }
 
 void VIParticleAttributes::ClearPattern()

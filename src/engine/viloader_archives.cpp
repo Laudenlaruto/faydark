@@ -69,6 +69,8 @@ public:
     char *allocated;            // 0x6C0
 };
 
+#ifdef NONMATCHING
+// 74/75.
 int VILoader::Clear()
 {
     for (int i = 0; i < archiveCount; i++) {
@@ -94,6 +96,7 @@ int VILoader::Clear()
     current = -1;
     return 0;
 }
+#endif
 
 int VILoader::Allocate()
 {
@@ -115,6 +118,8 @@ int VILoader::OpenResourceFile(int archive, const char *name, VIScene &scene)
     return 0;
 }
 
+#ifdef NONMATCHING
+// Not retail's code yet.
 // Reads start and end at what the device can do.
 int VILoader::Align(VILoaderTrans &transfer)
 {
@@ -132,3 +137,4 @@ int VILoader::Align(VILoaderTrans &transfer)
     transfer.alignedTo += rest;
     return 0;
 }
+#endif

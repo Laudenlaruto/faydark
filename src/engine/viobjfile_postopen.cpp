@@ -37,6 +37,8 @@ public:
     int inDirectory;            // 0x24C
 };
 
+#ifdef NONMATCHING
+// 79/80: "move v0,zero" is two instructions earlier.
 int VIObjFile::PostOpen()
 {
     if (mode == APPEND) {
@@ -51,15 +53,16 @@ int VIObjFile::PostOpen()
         Seek(0, SEEK_END);
         if (Tell() >= 32) {
             ReadFileHeader(0);
-            if (magic != 0x4F424A46) {
+            if (magic == 0x4F424A46) {
+                if (mode != WRITE) {
+                    if (Tell() != header)
+                        Seek(header, SEEK_CURRENT);
+                } else {
+                    Seek(0, SEEK_END);
+                }
+            } else {
                 AbortOpen();
                 return -2;
-            }
-            if (mode == WRITE) {
-                Seek(0, SEEK_END);
-            } else {
-                if (Tell() != header)
-                    Seek(header, SEEK_CURRENT);
             }
         } else {
             AbortOpen();
@@ -74,7 +77,8 @@ int VIObjFile::PostOpen()
         f238 = 0;
     }
     f244 = 0;
-    f248 = 0;
     inDirectory = 0;
+    f248 = 0;
     return 0;
 }
+#endif

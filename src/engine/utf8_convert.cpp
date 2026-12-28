@@ -12,6 +12,8 @@ inline int UTF8_size(const char *s)
     return size;
 }
 
+#ifdef NONMATCHING
+// Not retail's code yet: the order of the tests.
 int UTF8_convertToUTF16(const char *from, unsigned short *to, int size)
 {
     int count = 0;
@@ -31,7 +33,10 @@ int UTF8_convertToUTF16(const char *from, unsigned short *to, int size)
     *to = 0;
     return count;
 }
+#endif
 
+#ifdef NONMATCHING
+// Not retail's code yet.
 int UTF8_strnicmp(char *a, char *b, int size)
 {
     int result = 0;
@@ -46,7 +51,10 @@ int UTF8_strnicmp(char *a, char *b, int size)
     }
     return result;
 }
+#endif
 
+#ifdef NONMATCHING
+// Not retail's code yet.
 int UTF8_convertCharToUTF16(const char *from, unsigned short *to)
 {
     int length = UTF8_size(from);
@@ -59,3 +67,4 @@ int UTF8_convertCharToUTF16(const char *from, unsigned short *to)
         *to = ((s[0] & 0xF) << 12) + ((s[1] & 0x3F) << 6) + (s[2] & 0x3F);
     return length;
 }
+#endif

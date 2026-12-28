@@ -17,6 +17,7 @@ public:
 
     int Add(VIResource &resource, unsigned int id, VIResourceType type, int index);
     int Find(unsigned int id, VIResourceType &type, int &index);
+    int FindTyped(unsigned int id, VIResourceType type, int &index);
 
     VIMap<unsigned int, VIDictEntry> entries;
 };
@@ -38,5 +39,15 @@ int VIDictionary::Find(unsigned int id, VIResourceType &type, int &index)
     VIDictEntry &entry = entries.nodes[i].value;
     type = entry.type;
     index = entry.index;
+    return 1;
+}
+
+int VIDictionary::FindTyped(unsigned int id, VIResourceType type, int &index)
+{
+    int i = entries.Find(id);
+    VIDictEntry *entry;
+    if (i == entries.End() || type != (entry = &entries.nodes[i].value)->type)
+        return 0;
+    index = entry->index;
     return 1;
 }

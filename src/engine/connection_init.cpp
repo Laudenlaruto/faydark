@@ -328,6 +328,8 @@ void connection_send(connection_t *connection, const void *data, int size, int f
     connection_send_internal(connection, (const unsigned char *)data, size, flags);
 }
 
+#ifdef NONMATCHING
+// 72/75: with -fno-thread-jumps retail's code comes out (see the hand-over notes).
 // Closed for good now, or as soon as everything is acknowledged.
 void connection_close_internal(connection_t *connection, int now)
 {
@@ -345,3 +347,4 @@ void connection_close_internal(connection_t *connection, int now)
         _endpoint_connection_destroy(connection, "../drdp/connection.cpp", 3838);
     }
 }
+#endif

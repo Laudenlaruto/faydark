@@ -7,7 +7,9 @@ public:
     void SetListSelection(int index);
 };
 
-class VIWnd {
+class VIWnd;
+
+class VIWndHead {
 public:
     int f0[5];
     VIWnd *parent;              // 0x14
@@ -18,6 +20,10 @@ public:
     virtual void v4();
     virtual void v5();
     virtual void OnMessage(VIWnd *from, int message, int a, int b);
+};
+
+class VIWnd : public VIWndHead {
+public:
     int f24;
 };
 
