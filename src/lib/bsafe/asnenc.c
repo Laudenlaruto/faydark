@@ -106,25 +106,25 @@ int _A_AlgaError(int error)
 int _A_BSafeError(int error)
 {
   switch (error) {
-    case ASN_ERR_ALLOC:
     case 600:
       return (BE_ALLOC);
-    case ASN_ERR_SHORT:
-      return (BE_INPUT_LEN);
     case ASN_ERR_ENCODING:
-    case ASN_ERR_ARGUMENT:
-      return (BE_INPUT_DATA);
-    case ASN_ERR_OVERFLOW:
-      return (BE_OUTPUT_LEN);
     case 2053:
     case 2054:
     case 2055:
     case 2056:
+      return (BE_INPUT_DATA);
+    case ASN_ERR_ARGUMENT:
     case 2057:
       return (BE_DATA);
-    default:
-      return (error);
+    case ASN_ERR_ALLOC:
+      return (BE_ALLOC);
+    case ASN_ERR_OVERFLOW:
+      return (BE_OUTPUT_LEN);
+    case ASN_ERR_SHORT:
+      return (BE_INPUT_LEN);
   }
+  return (error);
 }
 
 int ASN_EncodeAlloc(ASN_TEMPLATE *template, unsigned int unknown, POINTER *values, ITEM *encoding)

@@ -133,21 +133,12 @@ int ALG_ErrorCode(int error)
   if (error == 0)
     return (0);
   switch (error) {
-    case 256:
-    case 1001:
-      return (AE_ALLOC);
+    case 262:
+      return (AE_INPUT_DATA);
+    case 267:
+      return (AE_INPUT_DATA);
     case 100:
     case 101:
-    case 257:
-    case 258:
-    case 259:
-    case 260:
-    case 261:
-    case 262:
-    case 264:
-    case 265:
-    case 266:
-    case 267:
     case 500:
     case 501:
     case 503:
@@ -163,13 +154,28 @@ int ALG_ErrorCode(int error)
     case 1202:
     case 1203:
       return (AE_INPUT_DATA);
-    case 263:
-      return (AE_MODULUS_7);
     case 268:
+      return (AE_OUTPUT_LEN);
+    case 257:
+    case 258:
+    case 259:
+    case 260:
+    case 261:
+    case 266:
+      return (AE_INPUT_DATA);
+    case 1001:
+      return (AE_ALLOC);
     case 505:
     case 1008:
       return (AE_OUTPUT_LEN);
-    default:
-      return (error);
+    case 256:
+      return (AE_ALLOC);
+    case 264:
+      return (AE_INPUT_DATA);
+    case 265:
+      return (AE_INPUT_DATA);
+    case 263:
+      return (AE_MODULUS_7);
   }
+  return (error);
 }

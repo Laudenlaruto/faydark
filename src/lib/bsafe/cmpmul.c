@@ -188,7 +188,7 @@ int CMP_MontSquare(CMPInt *a, CMPInt *modulus, CMPWord coefficient, CMPInt *resu
 }
 
 /* the high three halves of "high" and "low" divided by "divisor" */
-int CMP_DivOneAndHalfWordsByWord(CMPWord divisor, CMPWord high, CMPWord low, CMPWord *quotient, CMPWord *remainder)
+void CMP_DivOneAndHalfWordsByWord(CMPWord divisor, CMPWord high, CMPWord low, CMPWord *quotient, CMPWord *remainder)
 {
   CMPWord divisorLow, divisorHigh, quotientLow, quotientHigh, guess, number, numberHigh, productLow, productHigh, middle, middle2;
 

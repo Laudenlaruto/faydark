@@ -9,22 +9,26 @@ int AlgaChoiceChoose(void *handler, ALGA_CHOICE *choice, int encryptFlag, B_KEY 
 
   overallStatus = BE_METHOD_NOT_IN_CHOOSER;
   for (; *chooser != NULL; chooser++) {
-    if ((*chooser)->type != choice->type || (*chooser)->encryptFlag != encryptFlag)
-      continue;
-    if ((*chooser)->keyInfoType == NULL)
-      keyInfo = NULL;
-    else {
-      if ((status = B_KeyGetInfo(key, &keyInfo, (*chooser)->keyInfoType)) != 0)
-        goto check;
-    }
-    if ((status = choice->InitAlga(choice, keyInfo, unknown2C, *chooser, ((AH_HANDLER *)handler)->algorithm, surrender)) == 0) {
+    if ((*chooser)->type == choice->type && (*chooser)->encryptFlag == encryptFlag) {
+      if ((*chooser)->keyInfoType != NULL) {
+        if ((status = B_KeyGetInfo(key, &keyInfo, (*chooser)->keyInfoType)) != 0) {
+          if (status == BE_ALLOC || status == BE_HARDWARE || status == BE_CANCEL)
+            return (status);
+          overallStatus = status;
+          continue;
+        }
+      }
+      else
+        keyInfo = NULL;
+      if ((status = choice->InitAlga(choice, keyInfo, unknown2C, *chooser, ((AH_HANDLER *)handler)->algorithm, surrender)) != 0) {
+        if (status == BE_ALLOC || status == BE_HARDWARE || status == BE_CANCEL)
+          return (status);
+        overallStatus = status;
+        continue;
+      }
       choice->alga = (*chooser)->alga;
-      return (status);
+      return (0);
     }
-check:
-    if (status == BE_ALLOC || status == BE_HARDWARE || status == BE_CANCEL)
-      return (status);
-    overallStatus = status;
   }
   return (overallStatus);
 }

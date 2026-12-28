@@ -292,6 +292,7 @@ extern B_KEY_INFO_TYPE KITItem, KIT_8Byte, KIT_24Byte, KIT_DES8, KIT_PKCS_RSAPri
   KIT_RSAPublic;
 extern int DEVICE_NAME_FLAG;
 
+#ifndef T_FUNCTIONS_UNDECLARED
 POINTER T_malloc(unsigned int);
 POINTER T_realloc(POINTER, unsigned int);
 void T_free(POINTER);
@@ -302,6 +303,7 @@ int T_memcmp(POINTER, POINTER, unsigned int);
 unsigned int T_strlen(char *);
 void T_strcpy(char *, char *);
 int T_strcmp(char *, char *);
+#endif
 
 void B_MemoryPoolConstructor(B_MEMORY_POOL *);
 void B_MemoryPoolDestructor(B_MEMORY_POOL *);

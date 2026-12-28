@@ -38,6 +38,8 @@ int CMP_realloc(int, CMPInt *);
 int CMP_reallocNoCopy(int, CMPInt *);
 void CMP_free(CMPInt *);
 int CMP_RecomputeLength(int, CMPInt *);
+void CMP_DivOneAndHalfWordsByWord(CMPWord, CMPWord, CMPWord, CMPWord *, CMPWord *);
+void CMP_DivideTwoWordsByWord(CMPWord, CMPWord, CMPWord, CMPWord *, CMPWord *);
 void CMP_VectorMultiply(CMPWord, CMPInt *, int, int, CMPInt *, int);
 void CMP_AddInTrace(CMPInt *, CMPInt *);
 int CMP_FullCMPWordModReduce(CMPInt *, CMPWord, CMPWord *);

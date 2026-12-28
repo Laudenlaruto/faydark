@@ -14,12 +14,20 @@ typedef struct {
   POINTER unknown14;
 } HARDWARE_METHOD;
 
+/* what stands for a piece of hardware, given by its driver */
+typedef struct {
+  B_ALGORITHM_INFO_TYPE infoType;
+  int (*Open)(POINTER *, POINTER);
+  int (*GetDevice)(POINTER, DEVICE_NAME **);
+  void (*Close)(POINTER);
+} HARDWARE_TYPE;
+
 typedef struct {
   B_MEMORY_POOL pool;
   B_ALGORITHM_CHOOSER chooser;
   int *softwareIndex;
   DEVICE_NAME device;
-  int (**hardware)();
+  HARDWARE_TYPE *hardware;
   POINTER handle;
 } HARDWARE_CTX;
 
@@ -28,7 +36,7 @@ int B_DestroyHardwareChooser(B_ALGORITHM_CHOOSER *chooser)
   B_ALGORITHM_CHOOSER list;
   HARDWARE_METHOD *method;
   HARDWARE_CTX *context;
-  int (**hardware)();
+  HARDWARE_TYPE *hardware;
   int count;
 
   if ((list = *chooser) == NULL)
@@ -41,7 +49,7 @@ int B_DestroyHardwareChooser(B_ALGORITHM_CHOOSER *chooser)
     return;
   hardware = context->hardware;
   B_MemoryPoolDestructor(&context->pool);
-  hardware[5](context->handle);
+  hardware->Close(context->handle);
   T_free((POINTER)method->hardware);
   T_free((POINTER)method);
   *chooser = NULL;
@@ -133,4 +141,98 @@ int InstallNewAM(B_ALGORITHM_CHOOSER chooser, int count, int index, HARDWARE_MET
   chooser[index] = (B_ALGORITHM_METHOD *)method;
   *isHardware = 1;
   return (0);
+}
+
+/* which of the software chooser's methods the hardware takes over: the table of its last entry, if that is a hardware method too */
+static int CopySoftwareIndex(HARDWARE_METHOD *last, int count, B_ALGORITHM_CHOOSER software, HARDWARE_TYPE *type)
+{
+  int i, j, *index, *softwareIndex;
+
+  index = ((HARDWARE_CTX *)last->hardware)->softwareIndex;
+  index[count - 1] = -1;
+  index[count - 2] = -1;
+  for (i = 0; ; i++) {
+    if (software[i] == NULL)
+      return (0);
+    if (software[i]->type == &AM_FAUX_AIT)
+      break;
+  }
+  softwareIndex = ((HARDWARE_CTX *)((HARDWARE_METHOD *)software[i])->hardware)->softwareIndex;
+  j = 0;
+  for (i = 0; softwareIndex[i] != -1; i++) {
+    if (softwareIndex[i] == 1)
+      index[j] = softwareIndex[i];
+    j++;
+    if (software[i + 1]->type == &type->infoType)
+      j++;
+  }
+  return (0);
+}
+
+/* an empty chooser with its last entry */
+static int NewChooser(B_ALGORITHM_CHOOSER *chooser, int count, HARDWARE_TYPE *type, POINTER handle, DEVICE_NAME *device)
+{
+  HARDWARE_CTX *context;
+  HARDWARE_METHOD *last;
+  unsigned int size, lastSize;
+  POINTER table;
+
+  size = count * sizeof(**chooser);
+  if ((context = (HARDWARE_CTX *)T_malloc(sizeof(*context))) == NULL)
+    return (BE_ALLOC);
+  T_memset((POINTER)context, 0, sizeof(*context));
+  B_MemoryPoolConstructor(&context->pool);
+  lastSize = size + sizeof(*last) + 8;
+  if ((last = (HARDWARE_METHOD *)T_malloc(lastSize)) == NULL) {
+    T_free((POINTER)context);
+    return (BE_ALLOC);
+  }
+  T_memset((POINTER)last, 0, lastSize);
+  table = (POINTER)(last + 1);
+  table = table - ((unsigned int)table & 7) + 8;
+  last->method.type = &AM_FAUX_AIT;
+  last->hardware = (POINTER)context;
+  last->unknown14 = NULL;
+  context->handle = handle;
+  context->hardware = type;
+  context->softwareIndex = (int *)table;
+  if (device != NULL)
+    context->device = *device;
+  if (B_MemoryPoolAlloc(&context->pool, (POINTER *)chooser, size) != 0) {
+    T_free(last->hardware);
+    T_free((POINTER)last);
+    return (BE_ALLOC);
+  }
+  T_memset((POINTER)*chooser, 0xff, size);
+  context->chooser = *chooser;
+  (*chooser)[count - 2] = (B_ALGORITHM_METHOD *)last;
+  (*chooser)[count - 1] = NULL;
+  return (0);
+}
+
+/* how many entries the new chooser needs, without the "extra" ones that are given; 0 if it cannot be made */
+static int CountMethods(B_ALGORITHM_CHOOSER software, B_ALGORITHM_CHOOSER extra, HARDWARE_TYPE *type, int *extraCount)
+{
+  int count, taken;
+
+  count = 0;
+  taken = 0;
+  for (; *software != NULL; software++, count++) {
+    if ((*software)->type == &type->infoType)
+      taken++;
+    if ((*software)->type == &AM_FAUX_AIT)
+      break;
+  }
+  if (taken == 0)
+    return (0);
+  taken = taken + count + 2;
+  count = 0;
+  if (extra != NULL) {
+    while (extra[count] != NULL)
+      count++;
+    if (extra[count - 1]->type == &AM_FAUX_AIT)
+      return (0);
+  }
+  *extraCount = count;
+  return (taken);
 }

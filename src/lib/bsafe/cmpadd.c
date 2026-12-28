@@ -102,12 +102,12 @@ int CMP_AddInPlace(CMPInt *a, CMPInt *b)
 int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *difference)
 {
   int status, i, aLen, bLen, borrow;
-  CMPWord *aValue, *bValue, *value, word;
+  CMPWord *aValue, *bValue, *value;
 
-  aLen = a->length;
-  aValue = a->value;
   bLen = b->length;
+  aLen = a->length;
   bValue = b->value;
+  aValue = a->value;
   if (aLen < bLen)
     return (CMP_ERR_NEGATIVE_RESULT);
   if (difference->space < aLen) {
@@ -118,15 +118,12 @@ int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *difference)
   value[0] = aValue[0] - bValue[0];
   borrow = aValue[0] < value[0];
   for (i = 1; i < bLen; i++) {
-    word = aValue[i] - bValue[i];
-    if (!borrow) {
-      value[i] = word;
-      borrow = aValue[i] < word;
-    }
+    value[i] = aValue[i] - bValue[i];
+    if (!borrow)
+      borrow = aValue[i] < value[i];
     else {
-      word--;
-      value[i] = word;
-      borrow = aValue[i] <= word;
+      value[i]--;
+      borrow = aValue[i] <= value[i];
     }
   }
   if (i == aLen) {

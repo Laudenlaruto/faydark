@@ -3,7 +3,8 @@
 /* RSA as an algorithm method: the raw operation, for encryption and decryption alike */
 
 typedef struct {
-  unsigned char alg[36];
+  unsigned int blockLen;
+  unsigned char alg[32];
   int (*modularOperations[7])();
 } RSA_METHOD_CTX;
 
@@ -38,3 +39,31 @@ static int RSAFinal(RSA_METHOD_CTX *context, unsigned char *partOut, unsigned in
   *partOutLen = 0;
   return (ALG_RSAFinal(context));
 }
+
+static int RSAGetMaxOutputLen(RSA_METHOD_CTX *context, unsigned int *outputLen, unsigned int inputLen)
+{
+  if (inputLen % context->blockLen != 0)
+    inputLen += context->blockLen - inputLen % context->blockLen;
+  *outputLen = inputLen;
+  return (0);
+}
+
+static int RSAGetBlockLen(RSA_METHOD_CTX *context, unsigned int *blockLen)
+{
+  *blockLen = context->blockLen;
+  return (0);
+}
+
+static int RSASetContextDestructor(RESIZE_CONTEXT *context)
+{
+  context->Destructor = ALG_RSAContextDestroy;
+  return (0);
+}
+
+static ALGA_ENCRYPT RSA_ALGA = {
+  RSAQuery, RSAInit, RSAUpdate, RSAFinal, RSAGetMaxOutputLen, RSAGetBlockLen, RSASetContextDestructor
+};
+
+B_ALGORITHM_METHOD AM_RSA_DECRYPT = {&AIT_RSAPublic, 0, &KIT_RSAPublic, &RSA_ALGA};
+
+B_ALGORITHM_METHOD AM_RSA_ENCRYPT = {&AIT_RSAPublic, 1, &KIT_RSAPublic, &RSA_ALGA};

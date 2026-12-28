@@ -5,6 +5,7 @@ PROVIDE("_4item$picGroup" = _fbss);
 PROVIDE(block = block_011B1E08);
 /* RSA BSAFE (src/lib/bsafe): file-static names retail has no symbol for; the addresses are those retail's instructions use */
 PROVIDE(ALGORITHM_WRAP_TYPE_TAG = 0x013092A8);
+PROVIDE(DAYS_IN_MONTH = 0x0130DC10);
 PROVIDE(END_OF_CONTENTS = 0x0130F6A8);
 PROVIDE(ENCRYPTION_METHODS = 0x01308368);
 PROVIDE(FEEDBACK_METHODS = 0x01308390);
@@ -21,10 +22,6 @@ PROVIDE(RSA_PUBLIC_KEY_TEMPLATE = 0x01318BD8);
 PROVIDE(S_BOXES = 0x01315D80);
 PROVIDE(FEEDBACK_V_TABLE = 0x01306298);
 PROVIDE(WEAK_KEYS = 0x01316F28);
-PROVIDE(func_0130C948 = 0x0130C948);
-PROVIDE(func_0130CF60 = 0x0130CF60);
-PROVIDE(func_0130D270 = 0x0130D270);
-PROVIDE(func_0130DC0C = 0x0130DC0C);
 /* SSLeay (src/lib/ssleay-0.9.1b): file-static names the retail symbol table does not have; the addresses are those the matching functions use */
 PROVIDE(ASN1_TYPE_component_free = 0x012BB818);
 PROVIDE(BN_MONT_CTX_set = 0x012C3D38);

@@ -1082,3 +1082,5 @@ inline of its own (`area(r)`).
 - `addiu a0,gp` for a text next to `lui`/`addiu` for the same text: retail used a literal, not an extern array.
 - A C function declared `int` instead of `void` changes the argument order and the free registers around its calls (commProcessReal).
 - A 16-byte gap in the frame can be natural: passing `obj->pos` by value leaves one, passing a named local does not.
+- v0 and v1 swapped near a call: the callee was declared `void`, or had no prototype.
+- Error handling written out at every place, instead of behind one `goto`, gives the variables more uses and so other registers (AlgaChoiceChoose).

@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): BSAFE, second round
+- Matched (29): AlgaChoiceChoose, RSAGetMaxOutputLen, RSAGetBlockLen, RSASetContextDestructor, _A_ConstructFieldName, _A_BSafeError, _A_DecodeElement, BERDecodeUTCTime, DEREncodeUTCTime, EncodeUTC, DecodeUTC, BERDecodeGeneralizedTime, DEREncodeGeneralizedTime, EncodeGeneralized, DecodeGeneralized, ToGreenwich, DecodeFraction, CMP_DivideTwoWordsByWord, CountMethods, T_free, T_strlen, T_strcpy, T_strcmp, StringCopy, StringLength, StringCompare, CheckSurrender, BeginConstructed, U_MemPoolAdoptObject.
+- Two files (bertime.c, asnelem.c) call the T_ functions without a prototype, as the registers around the calls show (T_FUNCTIONS_UNDECLARED).
+
 ## 2026-12-28 (interactive): SSLeay 0.9.1b, more of RSA's changes
 - Matched (222): the names are in config/decompiled.txt. the connect side of SSL 2 and 3, RSA's BER reader and key
   format interpreter, its big number layer, DES, RC2, RC4. Assembled with 2.96's assembler now (it fills the delay slot of a plain jump, as RSA's did).

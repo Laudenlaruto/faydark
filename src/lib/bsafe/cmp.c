@@ -249,8 +249,8 @@ int CMP_PowerOfTwo(int exponent, CMPInt *number)
 
   if (exponent < 0)
     return (260);
-  word = exponent >> 6;
-  shift = exponent - word * CMP_WORD_SIZE;
+  word = exponent / CMP_WORD_SIZE;
+  shift = exponent % CMP_WORD_SIZE;
   if (number->space < word + 1) {
     if ((status = CMP_reallocNoCopy(word + 2, number)) != 0)
       return (status);
@@ -342,7 +342,7 @@ int CMP_AppendWord(CMPWord word, CMPInt *number)
   return (0);
 }
 
-int CMP_DivideTwoWordsByWord(CMPWord divisor, CMPWord high, CMPWord low, CMPWord *quotient, CMPWord *remainder)
+void CMP_DivideTwoWordsByWord(CMPWord divisor, CMPWord high, CMPWord low, CMPWord *quotient, CMPWord *remainder)
 {
   CMPWord quotientHigh, remainderHigh, quotientLow, remainderLow;
 
@@ -417,15 +417,15 @@ int CMP_RecomputeLength(int last, CMPInt *number)
 
 int CMP_GetOffsetOfMSB(CMPInt *number, int *offset)
 {
-  CMPWord word;
   int i;
+  CMPWord word;
 
   word = number->value[number->length - 1];
   if (word == 0) {
     *offset = CMP_WORD_SIZE;
     return (0);
   }
-  for (i = 0; !(word & 0x8000000000000000UL); i++)
+  for (i = 0; !(word & CMP_TOP_BIT); i++)
     word <<= 1;
   *offset = i;
   return (0);

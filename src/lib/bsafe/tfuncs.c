@@ -9,6 +9,9 @@ void *__sce_dnas2_symbol80004(void *, unsigned int);  /* realloc */
 static POINTER MemorySet(POINTER, int, unsigned int);
 static POINTER MemoryCopy(POINTER, POINTER, unsigned int);
 static int MemoryCompare(POINTER, POINTER, unsigned int);
+static char *StringCopy(char *, char *);
+static unsigned int StringLength(char *);
+static int StringCompare(char *, char *);
 static POINTER MemoryMove(POINTER, POINTER, unsigned int);
 
 void T_memset(POINTER output, int value, unsigned int len)
@@ -56,6 +59,54 @@ POINTER T_realloc(POINTER block, unsigned int len)
   return (result);
 }
 
+void T_free(POINTER block)
+{
+  if (block != NULL)
+    __sce_dnas2_symbol80003(block);
+}
+
+unsigned int T_strlen(char *string)
+{
+  return (StringLength(string));
+}
+
+void T_strcpy(char *output, char *input)
+{
+  StringCopy(output, input);
+}
+
+int T_strcmp(char *a, char *b)
+{
+  return (StringCompare(a, b));
+}
+
+static char *StringCopy(char *output, char *input)
+{
+  char *start = output;
+
+  while ((*output++ = *input++) != 0)
+    ;
+  return (start);
+}
+
+static unsigned int StringLength(char *string)
+{
+  char *start = string;
+
+  while (*string != 0)
+    string++;
+  return (string - start);
+}
+
+static int StringCompare(char *a, char *b)
+{
+  while (*a != 0 && *a == *b) {
+    a++;
+    b++;
+  }
+  return (*(unsigned char *)a - *(unsigned char *)b);
+}
+
 static POINTER MemorySet(POINTER output, int value, unsigned int len)
 {
   POINTER p = output;
@@ -100,4 +151,12 @@ static POINTER MemoryMove(POINTER output, POINTER input, unsigned int len)
       *p++ = *input++;
   }
   return (output);
+}
+
+/* does the program want to stop? */
+int CheckSurrender(A_SURRENDER_CTX *surrender)
+{
+  if (surrender == NULL)
+    return (0);
+  return (surrender->Surrender(surrender->handle) != 0);
 }

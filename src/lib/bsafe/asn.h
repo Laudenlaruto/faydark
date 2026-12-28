@@ -84,6 +84,10 @@ int _A_BSafeError(int);
 int _A_AlgaError(int);
 int _A_EncodeElement(ASN_ENCODE_CTX *, ASN_TEMPLATE *, POINTER *, char **);
 int _A_DecodeElement();
+void _A_GetElementEntryCount(unsigned int *, ASN_TEMPLATE *);
+void _A_ConstructElement(unsigned char *, unsigned int *, unsigned int, unsigned int *, ASN_ELEMENT **, unsigned int);
+void _A_StripFirstField(char **);
+int _A_ConstructFieldName(int, ASN_TEMPLATE *, char *, unsigned int, char **);
 int _A_DecodeType();
 int _A_EncodeType();
 

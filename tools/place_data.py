@@ -48,6 +48,11 @@ class Retail:
                 self.syms.setdefault(s.name, s["st_value"])
                 # duplicate statics are spelled name_<ADDR> (config/symbol_addrs.txt, tools/eecc.py)
                 self.syms.setdefault(f"{s.name}_{s['st_value']:08X}", s["st_value"])
+        # file-static functions retail has no symbol for: name and address from config/static_funcs.txt
+        for line in (ROOT / "config" / "static_funcs.txt").read_text().splitlines():
+            if line.strip() and not line.startswith(("#", "unk_")):
+                name, addr = line.split()[:2]
+                self.syms.setdefault(name, int(addr, 16))
 
     def word(self, addr: int) -> int:
         for a, n, d in self.secs:

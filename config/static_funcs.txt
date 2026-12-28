@@ -64,8 +64,23 @@ MemorySet 0x0131A140 0x3C
 MemoryCopy 0x0131A180 0x34
 MemoryCompare 0x0131A1B8 0x3C
 MemoryMove 0x0131A1F8 0xA0
+RSAGetMaxOutputLen 0x0130A170 0x34
+RSAGetBlockLen 0x0130A1A8 0x10
+RSASetContextDestructor 0x0130A1B8 0x14
+EncodeUTC 0x0130C6E0 0x268
+DecodeUTC 0x0130C948 0x614
+EncodeGeneralized 0x0130CF60 0x310
+DecodeGeneralized 0x0130D270 0x564
+ToGreenwich 0x0130D7D8 0x194
+DecodeFraction 0x0130D970 0x1D4
+func_01317598 0x01317598 0xC8   # helpers of B_CreateHardwareChooser, beside CountMethods
+func_01317660 0x01317660 0x178
+CountMethods 0x013177D8 0xD4
+StringCopy 0x0131A098 0x2C
+StringLength 0x0131A0C8 0x34
+StringCompare 0x0131A100 0x3C
+unk_0130DC10 0x0130DC10 0x140   # DAYS_IN_MONTH and the switch table of DecodeGeneralized
 unk_013092A8 0x013092A8 0x8   # ALGORITHM_WRAP_TYPE_TAG, before CBCQuery
-func_0130C6E0 0x0130C6E0 0x1468   # after DEREncodeBool: helpers of the UTCTime and GeneralizedTime functions
 unk_0130F6A8 0x0130F6A8 0x8   # END_OF_CONTENTS, after EndConstructed
 unk_01315D80 0x01315D80 0x1010   # S_BOXES, after DES
 unk_013181A0 0x013181A0 0x8   # KEY_WRAP_TYPE_TAG

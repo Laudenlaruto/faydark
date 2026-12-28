@@ -1,3 +1,6 @@
+/* This file does not see the prototypes of the T_ functions: retail keeps a value out of v0 after calls of T_memset, T_memcpy and
+   T_memmove here, as after calls of functions that return int. The other files have them as void. */
+#define T_FUNCTIONS_UNDECLARED
 #include "asn.h"
 
 /* The lengths and the encoding of the elements that wait in an encoding context, and the header of an encoded element */
@@ -156,9 +159,10 @@ int _A_GetIndefiniteElementLen(unsigned int *len, unsigned char *encoding, unsig
 /* puts "name[index]" or "name" of the template line in front of the field name */
 int _A_ConstructFieldName(int status, ASN_TEMPLATE *template, char *fieldName, unsigned int index, char **newFieldName)
 {
-  char *result;
+  char *result, *rest;
   unsigned int indexLen, restLen, nameLen, number;
 
+  rest = fieldName;
   result = fieldName;
   if (template->name != NULL) {
     indexLen = 0;
@@ -168,12 +172,12 @@ int _A_ConstructFieldName(int status, ASN_TEMPLATE *template, char *fieldName, u
         indexLen++;
     }
     if (indexLen != 0)
-      _A_StripFirstField(&fieldName);
+      _A_StripFirstField(&rest);
     restLen = 0;
-    if (fieldName != NULL)
-      restLen = T_strlen(fieldName) + 1;
+    if (rest != NULL)
+      restLen = T_strlen(rest) + 1;
     nameLen = T_strlen(template->name);
-    if ((result = (char *)T_realloc((POINTER)fieldName, nameLen + (restLen + indexLen) + 1)) == NULL) {
+    if ((result = (char *)T_realloc((POINTER)rest, nameLen + (restLen + indexLen) + 1)) == NULL) {
       *newFieldName = NULL;
       return (status);
     }
