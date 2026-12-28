@@ -80,6 +80,8 @@ static SSL_CIPHER *ssl23_get_cipher_by_char();
 
 char *SSL23_version_str="SSLv2/3 compatablity part of SSLeay 0.9.1a 06-Jul-1998";
 
+static int ssl23_pending();
+
 static SSL_METHOD SSLv23_data= {
 	TLS1_VERSION,
 	tls1_new,
@@ -97,13 +99,19 @@ static SSL_METHOD SSLv23_data= {
 	ssl3_ctx_ctrl,
 	ssl23_get_cipher_by_char,
 	ssl23_put_cipher_by_char,
-	ssl_undefined_function,
+	ssl23_pending,	/* RSA's */
 	ssl23_num_ciphers,
 	ssl23_get_cipher,
 	ssl_bad_method,
 	ssl23_default_timeout,
 	NULL,	/* Faydark: RSA's, see ssl23_data_init() */
 	};
+
+static int ssl23_pending(s)	/* RSA's */
+SSL *s;
+	{
+	return(0);
+	}
 
 static long ssl23_default_timeout()
 	{
@@ -195,6 +203,11 @@ int len;
 	clear_sys_error();
 	if (SSL_in_init(s) && (!s->in_handshake))
 		{
+		if (s->handshake_func == NULL)	/* RSA's */
+			{
+			SSLerr(SSL_F_SSL23_READ,SSL_R_UNINITIALIZED);
+			return(-1);
+			}
 		n=s->handshake_func(s);
 		if (n < 0) return(n);
 		if (n == 0)
@@ -228,6 +241,11 @@ int len;
 	clear_sys_error();
 	if (SSL_in_init(s) && (!s->in_handshake))
 		{
+		if (s->handshake_func == NULL)	/* RSA's */
+			{
+			SSLerr(SSL_F_SSL23_WRITE,SSL_R_UNINITIALIZED);
+			return(-1);
+			}
 		n=s->handshake_func(s);
 		if (n < 0) return(n);
 		if (n == 0)

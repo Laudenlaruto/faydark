@@ -1603,6 +1603,8 @@ int SSL_get_ex_data_X509_STORE_CTX_idx();
 /* RSA's */
 #define SSL_R_BUFFER_TOO_SMALL				 16
 #define SSL_R_UNINITIALIZED				 1101
+#define SSL_R_SSL3_SESSION_ID_TOO_LONG			 1105	/* RSA's; name made up */
+#define SSL_R_SSL2_CONNECTION_ID_TOO_LONG		 1110	/* RSA's; name made up */
 #define SSL_R_UNABLE_TO_LOAD_DSA_SHA1_ROUTINES		 1102
 
 #ifdef  __cplusplus

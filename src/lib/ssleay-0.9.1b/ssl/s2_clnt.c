@@ -302,7 +302,21 @@ SSL *s;
 	unsigned char *buf;
 	unsigned char *p;
 	int i,j;
+	unsigned int n;
 	STACK *sk=NULL,*cl;
+	void (*alert_cb)()=NULL;	/* RSA's */
+	char *alert_arg=NULL;
+
+	if (s->alert_info_callback != NULL)
+		{
+		alert_cb=s->alert_info_callback;
+		alert_arg=s->alert_info_arg;
+		}
+	else if (s->ctx->alert_info_callback != NULL)
+		{
+		alert_cb=s->ctx->alert_info_callback;
+		alert_arg=s->ctx->alert_info_arg;
+		}
 
 	buf=(unsigned char *)s->init_buf->data;
 	p=buf;
@@ -329,9 +343,15 @@ SSL *s;
 		s->s2->tmp.cert_type= *(p++);
 		n2s(p,i);
 		if (i < s->version) s->version=i;
-		n2s(p,i); s->s2->tmp.cert_length=i;
-		n2s(p,i); s->s2->tmp.csl=i;
-		n2s(p,i); s->s2->tmp.conn_id_length=i;
+		n2s(p,n); s->s2->tmp.cert_length=n;
+		n2s(p,n); s->s2->tmp.csl=n;
+		n2s(p,n);
+		if (n > SSL2_SSL_SESSION_ID_LENGTH)	/* RSA's */
+			{
+			SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_SSL2_CONNECTION_ID_TOO_LONG);
+			return(-1);
+			}
+		s->s2->tmp.conn_id_length=n;
 		s->state=SSL2_ST_GET_SERVER_HELLO_B;
 		s->init_num=0;
 		}
@@ -339,6 +359,9 @@ SSL *s;
 	/* SSL2_ST_GET_SERVER_HELLO_B */
 	j=s->s2->tmp.cert_length+s->s2->tmp.csl+s->s2->tmp.conn_id_length
 		- s->init_num;
+	if (!BUF_MEM_grow(s->init_buf,j+s->init_num))	/* RSA's */
+		return(-1);
+	buf=(unsigned char *)s->init_buf->data;
 	i=ssl2_read(s,(char *)&(buf[s->init_num]),j);
 	if (i != j) return(ssl2_part_read(s,SSL_F_GET_SERVER_HELLO,i));
 
@@ -349,6 +372,8 @@ SSL *s;
 		{
 		if (s->s2->tmp.cert_length != 0) 
 			{
+			if (alert_cb != NULL)
+				alert_cb(s,SSL_CB_READ_ALERT,0,alert_arg);
 			SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_REUSE_CERT_LENGTH_NOT_ZERO);
 			return(-1);
 			}
@@ -357,12 +382,16 @@ SSL *s;
 			if (!(s->options &
 				SSL_OP_SSLREF2_REUSE_CERT_TYPE_BUG))
 				{
-				SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_REUSE_CERT_TYPE_NOT_ZERO);
+				if (alert_cb != NULL)
+				alert_cb(s,SSL_CB_READ_ALERT,0,alert_arg);
+			SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_REUSE_CERT_TYPE_NOT_ZERO);
 				return(-1);
 				}
 			}
 		if (s->s2->tmp.csl != 0)
 			{
+			if (alert_cb != NULL)
+				alert_cb(s,SSL_CB_READ_ALERT,0,alert_arg);
 			SSLerr(SSL_F_GET_SERVER_HELLO,SSL_R_REUSE_CIPHER_LIST_NOT_ZERO);
 			return(-1);
 			}
@@ -443,17 +472,12 @@ SSL *s;
 			return(-1);
 			}
 		s->session->cipher=(SSL_CIPHER *)sk_value(cl,i);
+
+		if (s->session->peer != NULL)
+			SSLCERT_free(s->session->peer);
+		SSLCERT_reference_inc(s->session->cert->key->x509);
+		s->session->peer=s->session->cert->key->x509;
 		}
-
-	if ((s->session != NULL) && (s->session->peer != NULL))
-		X509_free(s->session->peer);
-
-	/* hmmm, can we have the problem of the other session with this
-	 * cert, Free's it before we increment the reference count. */
-	CRYPTO_w_lock(CRYPTO_LOCK_X509);
-	s->session->peer=s->session->cert->key->x509;
-	CRYPTO_add(&s->session->peer->references,1,CRYPTO_LOCK_X509);
-	CRYPTO_w_unlock(CRYPTO_LOCK_X509);
 
 	s->s2->conn_id_length=s->s2->tmp.conn_id_length;
 	memcpy(s->s2->conn_id,p,s->s2->tmp.conn_id_length);
@@ -467,12 +491,15 @@ SSL *s;
 	unsigned char *p,*d;
 /*	CIPHER **cipher;*/
 	int i,n,j;
+	void (*alert_cb)()=NULL;	/* RSA's */
+	char *alert_arg=NULL;
 
 	buf=(unsigned char *)s->init_buf->data;
 	if (s->state == SSL2_ST_SEND_CLIENT_HELLO_A)
 		{
 		if ((s->session == NULL) ||
-			(s->session->ssl_version != s->version))
+			(s->session->ssl_version != s->version) ||
+			(s->session->not_resumable))
 			{
 			if (!ssl_get_new_session(s,0))
 				{
@@ -493,6 +520,18 @@ SSL *s;
 
 		if (n == 0)
 			{
+			if (s->alert_info_callback != NULL)
+				{
+				alert_cb=s->alert_info_callback;
+				alert_arg=s->alert_info_arg;
+				}
+			else if (s->ctx->alert_info_callback != NULL)
+				{
+				alert_cb=s->ctx->alert_info_callback;
+				alert_arg=s->ctx->alert_info_arg;
+				}
+			if (alert_cb != NULL)
+				alert_cb(s,SSL_CB_WRITE_ALERT,1,alert_arg);
 			SSLerr(SSL_F_CLIENT_HELLO,SSL_R_NO_CIPHERS_AVAILABLE);
 			return(-1);
 			}
@@ -516,7 +555,7 @@ SSL *s;
 		s->s2->challenge_length=SSL2_CHALLENGE_LENGTH;
 		s2n(SSL2_CHALLENGE_LENGTH,p);		/* challenge length */
 		/*challenge id data*/
-		RAND_bytes(s->s2->challenge,SSL2_CHALLENGE_LENGTH);
+		R_rand_bytes(R_rand_get_default(),s->s2->challenge,SSL2_CHALLENGE_LENGTH);
 		memcpy(d,s->s2->challenge,SSL2_CHALLENGE_LENGTH);
 		d+=SSL2_CHALLENGE_LENGTH;
 
@@ -537,6 +576,7 @@ SSL *s;
 	SSL_SESSION *sess;
 	EVP_CIPHER *c;
 	EVP_MD *md;
+	char *rand=R_rand_get_default();	/* RSA's */
 
 	buf=(unsigned char *)s->init_buf->data;
 	if (s->state == SSL2_ST_SEND_CLIENT_MASTER_KEY_A)
@@ -559,19 +599,16 @@ SSL *s;
 		/* make key_arg data */
 		i=EVP_CIPHER_iv_length(c);
 		sess->key_arg_length=i;
-		if (i > 0) RAND_bytes(sess->key_arg,i);
+		if (i > 0) R_rand_bytes(rand,sess->key_arg,i);
 
 		/* make a master key */
 		i=EVP_CIPHER_key_length(c);
 		sess->master_key_length=i;
-		if (i > 0) RAND_bytes(sess->master_key,i);
+		if (i > 0) R_rand_bytes(rand,sess->master_key,i);
 
-		if (sess->cipher->algorithm2 & SSL2_CF_8_BYTE_ENC)
-			enc=8;
-		else if (sess->cipher->algorithms & SSL_EXP)
-			enc=5;
-		else
-			enc=i;
+		/* RSA's: the number of secret bytes is in the table */
+		enc=SSL_EXP_KEY_BYTES(sess->cipher);
+		if (enc == 0) enc=i;
 
 		if (i < enc)
 			{
@@ -642,6 +679,9 @@ SSL *s;
 	unsigned int n;
 	int cert_ch_len=0;
 	unsigned char *cert_ch;
+	int no_cert=0;		/* RSA's */
+	void (*alert_cb)()=NULL;	/* RSA's */
+	char *alert_arg=NULL;
 
 	buf=(unsigned char *)s->init_buf->data;
 	cert_ch= &(buf[2]);
@@ -708,13 +748,13 @@ SSL *s;
 				{
 				i=0;
 				}
-			X509_free(x509);
-			EVP_PKEY_free(pkey);
+			SSLCERT_free(x509);
+			SSLCERT_PKEY_free(pkey);
 			}
 		else if (i == 1)
 			{
-			if (x509 != NULL) X509_free(x509);
-			if (pkey != NULL) EVP_PKEY_free(pkey);
+			if (x509 != NULL) SSLCERT_free(x509);
+			if (pkey != NULL) SSLCERT_PKEY_free(pkey);
 			SSLerr(SSL_F_CLIENT_CERTIFICATE,SSL_R_BAD_DATA_RETURNED_BY_CALLBACK);
 			i=0;
 			}
@@ -723,6 +763,7 @@ SSL *s;
 			{
 			/* We have no client certificate to respond with
 			 * so send the correct error message back */
+			no_cert=1;
 			s->state=SSL2_ST_SEND_CLIENT_CERTIFICATE_B;
 			p=buf;
 			*(p++)=SSL2_MT_ERROR;
@@ -735,38 +776,46 @@ SSL *s;
 
 	if (s->state == SSL2_ST_SEND_CLIENT_CERTIFICATE_B)
 		{
-		return(ssl2_do_write(s));
+		i=ssl2_do_write(s);
+		if (no_cert == 1)
+			{
+			if (s->alert_info_callback != NULL)
+				{
+				alert_cb=s->alert_info_callback;
+				alert_arg=s->alert_info_arg;
+				}
+			else if (s->ctx->alert_info_callback != NULL)
+				{
+				alert_cb=s->ctx->alert_info_callback;
+				alert_arg=s->ctx->alert_info_arg;
+				}
+			if (alert_cb != NULL)
+				alert_cb(s,SSL_CB_WRITE_ALERT,2,alert_arg);
+			}
+		return(i);
 		}
 
 	if (s->state == SSL2_ST_SEND_CLIENT_CERTIFICATE_C)
 		{
-		EVP_MD_CTX ctx;
-
 		/* ok, now we calculate the checksum
 		 * do it first so we can reuse buf :-) */
-		p=buf;
-		EVP_SignInit(&ctx,s->ctx->rsa_md5);
-		EVP_SignUpdate(&ctx,s->s2->key_material,
+		if (!EVP_SignInit(s->md_ctx,s->ctx->rsa_md5)) return(-1);
+		EVP_SignUpdate(s->md_ctx,s->s2->key_material,
 			(unsigned int)s->s2->key_material_length);
-		EVP_SignUpdate(&ctx,cert_ch,(unsigned int)cert_ch_len);
-		n=i2d_X509(s->session->cert->key->x509,&p);
-		EVP_SignUpdate(&ctx,buf,(unsigned int)n);
+		EVP_SignUpdate(s->md_ctx,cert_ch,(unsigned int)cert_ch_len);
+		p=buf;
+		n=SSLCERT_to_binary(s->session->cert->key->x509,&p);
+		EVP_SignUpdate(s->md_ctx,buf,(unsigned int)n);
 
 		p=buf;
 		d=p+6;
 		*(p++)=SSL2_MT_CLIENT_CERTIFICATE;
 		*(p++)=SSL2_CT_X509_CERTIFICATE;
-		n=i2d_X509(s->cert->key->x509,&d);
+		n=SSLCERT_to_binary(s->cert->key->x509,&d);
 		s2n(n,p);
 
-		if (!EVP_SignFinal(&ctx,d,&n,s->cert->key->privatekey))
-			{
-			/* this is not good.  If things have failed it
-			 * means there so something wrong with the key.
-			 * We will contiune with a 0 length signature
-			 */
-			}
-		memset(&ctx,0,sizeof(ctx));
+		if (EVP_SignFinal(s->md_ctx,d,&n,s->cert->key->privatekey) <= 0)
+			goto err;
 		s2n(n,p);
 		d+=n;
 
@@ -776,6 +825,8 @@ SSL *s;
 		}
 	/* if (s->state == SSL2_ST_SEND_CLIENT_CERTIFICATE_D) */
 	return(ssl2_do_write(s));
+err:
+	return(-1);
 	}
 
 static int get_server_verify(s)
@@ -808,7 +859,6 @@ SSL *s;
 			}
 		}
 	
-	p=(unsigned char *)s->init_buf->data;
 	i=ssl2_read(s,(char *)&(p[s->init_num]),
 		(unsigned int)s->s2->challenge_length-s->init_num);
 	if (i < ((int)s->s2->challenge_length-s->init_num))
@@ -839,6 +889,15 @@ SSL *s;
 		s->init_num=i;
 		if (*p == SSL2_MT_REQUEST_CERTIFICATE)
 			{
+			void (*cb)();	/* RSA's */
+
+			s->state=SSL2_ST_GET_REQUEST_CERTIFICATE;
+			if (s->info_callback != NULL)
+				cb=s->info_callback;
+			else
+				cb=s->ctx->info_callback;
+			if (cb != NULL)
+				cb(s,SSL_CB_CONNECT_LOOP,1);
 			s->state=SSL2_ST_SEND_CLIENT_CERTIFICATE_A;
 			return(1);
 			}
@@ -997,7 +1056,7 @@ int padding;
 	int i= -1;
 
 	if ((c == NULL) || (c->key->x509 == NULL) ||
-		((pkey=X509_get_pubkey(c->key->x509)) == NULL))
+		((pkey=SSLCERT_get_pubkey(c->key->x509)) == NULL))
 		{
 		SSLerr(SSL_F_SSL_RSA_PUBLIC_ENCRYPT,SSL_R_NO_PUBLICKEY);
 		return(-1);

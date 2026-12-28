@@ -492,7 +492,8 @@ SSL *s;
 	unsigned char *buf;
 	unsigned char *p,*d;
 	int i;
-	unsigned long Time,l;
+	unsigned long l;
+	struct r_time_st *tm;	/* RSA's */
 
 	buf=(unsigned char *)s->init_buf->data;
 	if (s->state == SSL3_ST_CW_CLNT_HELLO_A)
@@ -507,15 +508,23 @@ SSL *s;
 		/* else use the pre-loaded session */
 
 		p=s->s3->client_random;
-		Time=time(NULL);			/* Time */
-		l2n(Time,p);
-		RAND_bytes(p,SSL3_RANDOM_SIZE-sizeof(Time));
+		tm=R_time_new();			/* Time */
+		R_time_export(tm,3,p,8);
+		/* the lower half of the seconds */
+		p[0]=p[4];
+		p[1]=p[5];
+		p[2]=p[6];
+		p[3]=p[7];
+		p+=4;
+		RAND_bytes(p,SSL3_RANDOM_SIZE-4);
+		R_time_free(tm);
 
 		/* Do the message type and length last */
 		d=p= &(buf[4]);
 
 		*(p++)=s->version>>8;
 		*(p++)=s->version&0xff;
+		s->client_version=s->version;	/* RSA's */
 
 		/* Random stuff */
 		memcpy(p,s->s3->client_random,SSL3_RANDOM_SIZE);
@@ -579,7 +588,7 @@ SSL *s;
 		SSL3_ST_CR_SRVR_HELLO_A,
 		SSL3_ST_CR_SRVR_HELLO_B,
 		SSL3_MT_SERVER_HELLO,
-		300, /* ?? */
+		1024,	/* RSA's */
 		&ok);
 
 	if (!ok) return((int)n);
@@ -602,15 +611,11 @@ SSL *s;
 	/* get the session-id */
 	j= *(p++);
 
-	if ((j != 0) && (j != SSL3_SESSION_ID_SIZE))
+	if (j > SSL3_SESSION_ID_SIZE)	/* RSA's */
 		{
-		/* SSLref returns 16 :-( */
-		if (j < SSL2_SSL_SESSION_ID_LENGTH)
-			{
-			al=SSL_AD_ILLEGAL_PARAMETER;
-			SSLerr(SSL_F_SSL3_GET_SERVER_HELLO,SSL_R_SSL3_SESSION_ID_TOO_SHORT);
-			goto f_err;
-			}
+		al=SSL_AD_ILLEGAL_PARAMETER;
+		SSLerr(SSL_F_SSL3_GET_SERVER_HELLO,SSL_R_SSL3_SESSION_ID_TOO_LONG);
+		goto f_err;
 		}
 	if ((j != 0) && (j == s->session->session_id_length) &&
 		(memcmp(p,s->session->session_id,j) == 0))
@@ -700,15 +705,12 @@ SSL *s;
 	CERT *c;
 	EVP_PKEY *pkey=NULL;
 
+	l=1024*100; /* 100k max cert list :-) */
 	n=ssl3_get_message(s,
 		SSL3_ST_CR_CERT_A,
 		SSL3_ST_CR_CERT_B,
 		-1,
-#if defined(MSDOS) && !defined(WIN32)
-		1024*30, /* 30k max cert list :-) */
-#else
-		1024*100, /* 100k max cert list :-) */
-#endif
+		(s->max_cert_verify)?s->max_cert_verify:l,	/* RSA's */
 		&ok);
 
 	if (!ok) return((int)n);
@@ -751,7 +753,7 @@ SSL *s;
 			}
 
 		q=p;
-		x=d2i_X509(NULL,&q,l);
+		x=SSLCERT_from_binary(NULL,&q,l);
 		if (x == NULL)
 			{
 			al=SSL_AD_BAD_CERTIFICATE;
@@ -792,9 +794,9 @@ SSL *s;
 	x=(X509 *)sk_value(sk,0);
 	sk=NULL;
 
-	pkey=X509_get_pubkey(x);
+	pkey=SSLCERT_get_pubkey(x);
 
-	if ((pkey == NULL) || EVP_PKEY_missing_parameters(pkey))
+	if ((pkey == NULL) || SSL_EVP_PKEY_missing_parameters(pkey))
 		{
 		x=NULL;
 		al=SSL3_AL_FATAL;
@@ -812,15 +814,15 @@ SSL *s;
 		}
 
 	c->cert_type=i;
-	CRYPTO_add(&x->references,1,CRYPTO_LOCK_X509);
+	SSLCERT_reference_inc(x);
 	if (c->pkeys[i].x509 != NULL)
-		X509_free(c->pkeys[i].x509);
+		SSLCERT_free(c->pkeys[i].x509);
 	c->pkeys[i].x509=x;
 	c->key= &(c->pkeys[i]);
 
-	if ((s->session != NULL) && (s->session->peer != NULL)) 
-		X509_free(s->session->peer);
-	CRYPTO_add(&x->references,1,CRYPTO_LOCK_X509);
+	if ((s->session != NULL) && (s->session->peer != NULL))
+		SSLCERT_free(s->session->peer);
+	SSLCERT_reference_inc(x);
 	s->session->peer=x;
 
 	x=NULL;
@@ -832,8 +834,8 @@ f_err:
 		ssl3_send_alert(s,SSL3_AL_FATAL,al);
 		}
 err:
-	if (x != NULL) X509_free(x);
-	if (sk != NULL) sk_pop_free(sk,X509_free);
+	if (x != NULL) SSLCERT_free(x);
+	if (sk != NULL) sk_pop_free(sk,SSLCERT_free);
 	return(ret);
 	}
 
@@ -843,21 +845,22 @@ SSL *s;
 #ifndef NO_RSA
 	unsigned char *q,md_buf[EVP_MAX_MD_SIZE*2];
 #endif
-	EVP_MD_CTX *md_ctx=s->md_ctx;	/* RSA's */
 	unsigned char *param,*p;
 	int al,i,j,param_len,ok;
-	long n,alg;
+	long n;
+	unsigned long alg,alg2,l;	/* RSA's: alg2, l */
 	EVP_PKEY *pkey=NULL;
 	RSA *rsa=NULL;
 #ifndef NO_DH
 	DH *dh=NULL;
 #endif
 
+	l=1024*100;
 	n=ssl3_get_message(s,
 		SSL3_ST_CR_KEY_EXCH_A,
 		SSL3_ST_CR_KEY_EXCH_B,
 		-1,
-		1024*8, /* ?? */
+		(s->max_cert_verify)?s->max_cert_verify:l,	/* RSA's */
 		&ok);
 
 	if (!ok) return((int)n);
@@ -872,20 +875,31 @@ SSL *s;
 
 	if (s->session->cert != NULL)
 		{
-#ifndef NO_RSA
 		if (s->session->cert->rsa_tmp != NULL)
 			{
 			RSA_free(s->session->cert->rsa_tmp);
 			s->session->cert->rsa_tmp=NULL;
 			}
-#endif
-#ifndef NO_DH
-		if (s->session->cert->dh_tmp)
+		if (s->session->cert->rsa_tmp_512 != NULL)
+			{
+			RSA_free(s->session->cert->rsa_tmp_512);
+			s->session->cert->rsa_tmp_512=NULL;
+			}
+		if (s->session->cert->rsa_tmp_1024 != NULL)
+			{
+			RSA_free(s->session->cert->rsa_tmp_1024);
+			s->session->cert->rsa_tmp_1024=NULL;
+			}
+		if (s->session->cert->dh_tmp != NULL)
 			{
 			DH_free(s->session->cert->dh_tmp);
 			s->session->cert->dh_tmp=NULL;
 			}
-#endif
+		if (s->session->cert->dh_tmp_512 != NULL)
+			{
+			DH_free(s->session->cert->dh_tmp_512);
+			s->session->cert->dh_tmp_512=NULL;
+			}
 		}
 	else
 		{
@@ -894,6 +908,7 @@ SSL *s;
 
 	param_len=0;
 	alg=s->s3->tmp.new_cipher->algorithms;
+	alg2=s->s3->tmp.new_cipher->algorithm2;
 
 #ifndef NO_RSA
 	if (alg & SSL_kRSA)
@@ -943,7 +958,15 @@ SSL *s;
 			SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE,SSL_R_INTERNAL_ERROR);
 			goto err;
 			}
-		s->session->cert->rsa_tmp=rsa;
+		if (alg & SSL_EXP)	/* RSA's */
+			{
+			if ((int)(alg2 & 0xff00) == SSL_EXP_1024)
+				s->session->cert->rsa_tmp_1024=rsa;
+			else
+				s->session->cert->rsa_tmp_512=rsa;
+			}
+		else
+			s->session->cert->rsa_tmp=rsa;
 		}
 	else
 #endif
@@ -963,7 +986,7 @@ SSL *s;
 			SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE,SSL_R_BAD_DH_P_LENGTH);
 			goto f_err;
 			}
-		if (!(DH_set(dh,1,p,i)))
+		if (DH_set(dh,1,p,i) != 0)
 			{
 			SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE,ERR_R_BN_LIB);
 			goto err;
@@ -978,7 +1001,7 @@ SSL *s;
 			SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE,SSL_R_BAD_DH_G_LENGTH);
 			goto f_err;
 			}
-		if (!(DH_set(dh,2,p,i)))
+		if (DH_set(dh,2,p,i) != 0)
 			{
 			SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE,ERR_R_BN_LIB);
 			goto err;
@@ -993,7 +1016,7 @@ SSL *s;
 			SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE,SSL_R_BAD_DH_PUB_KEY_LENGTH);
 			goto f_err;
 			}
-		if (!(DH_set(dh,3,p,i)))
+		if (DH_set(dh,3,p,i) != 0)
 			{
 			SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE,ERR_R_BN_LIB);
 			goto err;
@@ -1004,7 +1027,6 @@ SSL *s;
 #ifndef NO_RSA
 		if (alg & SSL_aRSA)
 			pkey=SSLCERT_get_pubkey(s->session->cert->pkeys[SSL_PKEY_RSA_ENC].x509);
-		else
 #endif
 #ifndef NO_DSA
 		if (alg & SSL_aDSS)
@@ -1012,7 +1034,11 @@ SSL *s;
 #endif
 		/* else anonymous DH, so no certificate or pkey. */
 
-		s->session->cert->dh_tmp=dh;
+		if (alg & SSL_EXP)	/* RSA's */
+			s->session->cert->dh_tmp_512=dh;
+		else
+			s->session->cert->dh_tmp=dh;
+		dh=NULL;
 		}
 	else if ((alg & SSL_kDHr) || (alg & SSL_kDHd))
 		{
@@ -1037,7 +1063,7 @@ SSL *s;
 		{
 		n2s(p,i);
 		n-=2;
-		j=EVP_PKEY_size(pkey);
+		j=SSL_EVP_PKEY_size(pkey);
 
 		if ((i != n) || (n > j) || (n <= 0))
 			{
@@ -1056,12 +1082,16 @@ SSL *s;
 			q=md_buf;
 			for (num=2; num > 0; num--)
 				{
-				EVP_DigestInit(md_ctx,(num == 2)
-					?s->ctx->md5:s->ctx->sha1);
-				EVP_DigestUpdate(md_ctx,&(s->s3->client_random[0]),SSL3_RANDOM_SIZE);
-				EVP_DigestUpdate(md_ctx,&(s->s3->server_random[0]),SSL3_RANDOM_SIZE);
-				EVP_DigestUpdate(md_ctx,param,param_len);
-				EVP_DigestFinal(md_ctx,q,(unsigned int *)&i);
+				if (!EVP_DigestInit(s->md_ctx,(num == 2)
+					?s->ctx->md5:s->ctx->sha1))
+					{
+					al=SSL_AD_INTERNAL_ERROR;	/* RSA's */
+					goto f_err;
+					}
+				EVP_DigestUpdate(s->md_ctx,&(s->s3->client_random[0]),SSL3_RANDOM_SIZE);
+				EVP_DigestUpdate(s->md_ctx,&(s->s3->server_random[0]),SSL3_RANDOM_SIZE);
+				EVP_DigestUpdate(s->md_ctx,param,param_len);
+				EVP_DigestFinal(s->md_ctx,q,(unsigned int *)&i);
 				q+=i;
 				j+=i;
 				}
@@ -1087,11 +1117,16 @@ SSL *s;
 			if (pkey->type == EVP_PKEY_DSA)
 			{
 			/* lets do DSS */
-			EVP_VerifyInit(md_ctx,EVP_dss1());
-			EVP_VerifyUpdate(md_ctx,&(s->s3->client_random[0]),SSL3_RANDOM_SIZE);
-			EVP_VerifyUpdate(md_ctx,&(s->s3->server_random[0]),SSL3_RANDOM_SIZE);
-			EVP_VerifyUpdate(md_ctx,param,param_len);
-			if (!EVP_VerifyFinal(md_ctx,p,(int)n,pkey))
+			if (!EVP_VerifyInit(s->md_ctx,s->ctx->dsa_sha1))	/* RSA's */
+				{
+				SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE,ERR_R_EVP_LIB);
+				al=SSL_AD_INTERNAL_ERROR;
+				goto f_err;
+				}
+			EVP_VerifyUpdate(s->md_ctx,&(s->s3->client_random[0]),SSL3_RANDOM_SIZE);
+			EVP_VerifyUpdate(s->md_ctx,&(s->s3->server_random[0]),SSL3_RANDOM_SIZE);
+			EVP_VerifyUpdate(s->md_ctx,param,param_len);
+			if (EVP_VerifyFinal(s->md_ctx,p,(int)n,pkey) <= 0)
 				{
 				/* bad signature */
 				al=SSL_AD_DECRYPT_ERROR;
@@ -1126,6 +1161,7 @@ SSL *s;
 f_err:
 	ssl3_send_alert(s,SSL3_AL_FATAL,al);
 err:
+	if (dh != NULL) DH_free(dh);	/* RSA's */
 	return(-1);
 	}
 
@@ -1139,15 +1175,12 @@ SSL *s;
 	unsigned char *p,*d,*q;
 	STACK *ca_sk=NULL;
 
+	l=1024*100; /* 100k max cert list :-) */
 	n=ssl3_get_message(s,
 		SSL3_ST_CR_CERT_REQ_A,
 		SSL3_ST_CR_CERT_REQ_B,
 		-1,
-#if defined(MSDOS) && !defined(WIN32)
-		1024*30,  /* 30k max cert list :-) */
-#else
-		1024*100, /* 100k max cert list :-) */
-#endif
+		(s->max_cert_verify)?s->max_cert_verify:l,	/* RSA's */
 		&ok);
 
 	if (!ok) return((int)n);
@@ -1227,7 +1260,7 @@ fclose(out);
 
 		q=p;
 
-		if ((xn=d2i_X509_NAME(NULL,&q,l)) == NULL)
+		if ((xn=SSLCERT_NAME_from_binary(NULL,&q,l)) == NULL)
 			{
 			/* If netscape tollerance is on, ignore errors */
 			if (s->options & SSL_OP_NETSCAPE_CA_DN_BUG)
@@ -1266,20 +1299,20 @@ cont:
 	s->s3->tmp.cert_req=1;
 	s->s3->tmp.ctype_num=ctype_num;
 	if (s->s3->tmp.ca_names != NULL)
-		sk_pop_free(s->s3->tmp.ca_names,X509_NAME_free);
+		sk_pop_free(s->s3->tmp.ca_names,SSLCERT_NAME_free);
 	s->s3->tmp.ca_names=ca_sk;
 	ca_sk=NULL;
 
 	ret=1;
 err:
-	if (ca_sk != NULL) sk_pop_free(ca_sk,X509_NAME_free);
+	if (ca_sk != NULL) sk_pop_free(ca_sk,SSLCERT_NAME_free);
 	return(ret);
 	}
 
 static int ca_dn_cmp(a,b)
 X509_NAME **a,**b;
 	{
-	return(X509_NAME_cmp(*a,*b));
+	return(SSLCERT_NAME_cmp(*a,*b));
 	}
 
 static int ssl3_get_server_done(s)
@@ -1311,15 +1344,19 @@ SSL *s;
 	{
 	unsigned char *p,*q,*d;
 	int n;
-	unsigned long l;
+	int max;
+	unsigned long l,l2;	/* RSA's: l2 */
 	EVP_PKEY *pkey=NULL;
+	DH *dh_clnt=NULL;
 
 	if (s->state == SSL3_ST_CW_KEY_EXCH_A)
 		{
 		d=(unsigned char *)s->init_buf->data;
 		p= &(d[4]);
+		max=s->init_buf->max;	/* RSA's */
 
 		l=s->s3->tmp.new_cipher->algorithms;
+		l2=s->s3->tmp.new_cipher->algorithm2;
 
 #ifndef NO_RSA
 		if (l & SSL_kRSA)
@@ -1327,7 +1364,14 @@ SSL *s;
 			RSA *rsa;
 			unsigned char tmp_buf[SSL_MAX_MASTER_KEY_LENGTH];
 
-			if (s->session->cert->rsa_tmp != NULL)
+			/* RSA's: other keys for the export ciphers */
+			if ((l & SSL_EXP) && ((int)(l2 & 0xff00) == SSL_EXP_1024) &&
+				(s->session->cert->rsa_tmp_1024 != NULL))
+				rsa=s->session->cert->rsa_tmp_1024;
+			else if ((l & SSL_EXP) &&
+				(s->session->cert->rsa_tmp_512 != NULL))
+				rsa=s->session->cert->rsa_tmp_512;
+			else if (!(l & SSL_EXP) && (s->session->cert->rsa_tmp != NULL))
 				rsa=s->session->cert->rsa_tmp;
 			else
 				{
@@ -1371,10 +1415,11 @@ SSL *s;
 				n+=2;
 				}
 
-			s->session->master_key_length=
+			if ((s->session->master_key_length=
 				s->method->ssl3_enc->generate_master_secret(s,
 					s->session->master_key,
-					tmp_buf,SSL_MAX_MASTER_KEY_LENGTH);
+					tmp_buf,SSL_MAX_MASTER_KEY_LENGTH)) == 0)
+				goto err;	/* RSA's */
 			memset(tmp_buf,0,SSL_MAX_MASTER_KEY_LENGTH);
 			}
 		else
@@ -1382,11 +1427,13 @@ SSL *s;
 #ifndef NO_DH
 		if (l & (SSL_kEDH|SSL_kDHr|SSL_kDHd))
 			{
-			DH *dh_srvr,*dh_clnt;
+			DH *dh_srvr;
 			unsigned char *data;
 			int len;
 
-			if (s->session->cert->dh_tmp != NULL)
+			if ((l & SSL_EXP) && (s->session->cert->dh_tmp_512 != NULL))
+				dh_srvr=s->session->cert->dh_tmp_512;
+			else if (!(l & SSL_EXP) && (s->session->cert->dh_tmp != NULL))
 				dh_srvr=s->session->cert->dh_tmp;
 			else
 				{
@@ -1397,7 +1444,7 @@ SSL *s;
 				}
 			
 			/* generate a new random key */
-			if ((dh_clnt=DHparams_dup(dh_srvr)) == NULL)
+			if ((dh_clnt=DH_params_dup(dh_srvr)) == NULL)
 				{
 				SSLerr(SSL_F_SSL3_SEND_CLIENT_KEY_EXCHANGE,ERR_R_DH_LIB);
 				goto err;
@@ -1413,19 +1460,18 @@ SSL *s;
 
 			/* RSA's: the numbers of a DH are read with DH_get() */
 			DH_get(dh_srvr,3,&data,&len);
-			DH_compute_key(p,&n,s->init_buf->max-(p-d),data,len,
-				dh_clnt);
-
-			if (n <= 0)
+			if (DH_compute_key(p,&n,max-(p-d),data,len,
+				dh_clnt) <= 0)
 				{
 				SSLerr(SSL_F_SSL3_SEND_CLIENT_KEY_EXCHANGE,ERR_R_DH_LIB);
 				goto err;
 				}
 
 			/* generate master key from the result */
-			s->session->master_key_length=
+			if ((s->session->master_key_length=
 				s->method->ssl3_enc->generate_master_secret(s,
-					s->session->master_key,p,n);
+					s->session->master_key,p,n)) == 0)
+				goto err;	/* RSA's */
 			/* clean up */
 			memset(p,0,n);
 
@@ -1459,6 +1505,7 @@ SSL *s;
 	/* SSL3_ST_CW_KEY_EXCH_B */
 	return(ssl3_do_write(s,SSL3_RT_HANDSHAKE));
 err:
+	if (dh_clnt != NULL) DH_free(dh_clnt);	/* RSA's */
 	return(-1);
 	}
 
@@ -1480,14 +1527,14 @@ SSL *s;
 		p= &(d[4]);
 		pkey=s->cert->key->privatekey;
 
-		s->method->ssl3_enc->cert_verify_mac(s,&(s->s3->finish_dgst2),
-			&(data[MD5_DIGEST_LENGTH]));
+		if (!s->method->ssl3_enc->cert_verify_mac(s,s->s3->finish_dgst2,
+			&(data[MD5_DIGEST_LENGTH]))) goto err;	/* RSA's */
 
 #ifndef NO_RSA
 		if (pkey->type == EVP_PKEY_RSA)
 			{
-			s->method->ssl3_enc->cert_verify_mac(s,
-				&(s->s3->finish_dgst1),&(data[0]));
+			if (!s->method->ssl3_enc->cert_verify_mac(s,
+				s->s3->finish_dgst1,&(data[0]))) goto err;	/* RSA's */
 			i=RSA_private_encrypt(
 				MD5_DIGEST_LENGTH+SHA_DIGEST_LENGTH,
 				data,&(p[2]),pkey->pkey.rsa,
@@ -1579,8 +1626,8 @@ SSL *s;
 			SSLerr(SSL_F_SSL3_SEND_CLIENT_CERTIFICATE,SSL_R_BAD_DATA_RETURNED_BY_CALLBACK);
 			}
 
-		if (x509 != NULL) X509_free(x509);
-		if (pkey != NULL) EVP_PKEY_free(pkey);
+		if (x509 != NULL) SSLCERT_free(x509);
+		if (pkey != NULL) SSLCERT_PKEY_free(pkey);
 		if (i == 0)
 			{
 			if (s->version == SSL3_VERSION)
@@ -1618,9 +1665,9 @@ SSL *s;
 	{
 	int i,idx;
 	long algs;
-	EVP_PKEY *pkey=NULL;
+	unsigned long alg2;	/* RSA's */
 	CERT *c;
-	RSA *rsa;
+	RSA *rsa=NULL;
 	DH *dh;
 
 	c=s->session->cert;
@@ -1632,19 +1679,33 @@ SSL *s;
 		}
 
 	algs=s->s3->tmp.new_cipher->algorithms;
+	alg2=s->s3->tmp.new_cipher->algorithm2;
 
 	/* we don't have a certificate */
 	if (algs & (SSL_aDH|SSL_aNULL))
 		return(1);
 
-	rsa=s->session->cert->rsa_tmp;
-	dh=s->session->cert->dh_tmp;
+	/* RSA's: other keys for the export ciphers */
+	if (algs & SSL_EXP)
+		{
+		if ((int)(alg2 & 0xff00) == SSL_EXP_1024)
+			rsa=c->rsa_tmp_1024;
+		if (rsa == NULL)
+			rsa=c->rsa_tmp_512;
+		dh=c->dh_tmp_512;
+		}
+	else
+		{
+		rsa=c->rsa_tmp;
+		dh=c->dh_tmp;
+		}
 
 	/* This is the passed certificate */
 
 	idx=c->cert_type;
-	pkey=X509_get_pubkey(c->pkeys[idx].x509);
-	i=X509_certificate_type(c->pkeys[idx].x509,pkey);
+	i=SSL_X509_certificate_type_ex(
+		SSLCERT_get_signature_type(c->pkeys[idx].x509),
+		SSLCERT_get_pubkey(c->pkeys[idx].x509));	/* RSA's */
 
 	
 	/* Check that we have a certificate if we require one */
@@ -1693,7 +1754,7 @@ SSL *s;
 #ifndef NO_RSA
 		if (algs & SSL_kRSA)
 			{
-			if ((rsa == NULL) || (RSA_size(rsa) > 512))
+			if ((rsa == NULL) || (RSA_size(rsa) > (unsigned int)(alg2 & 0xff00)))
 				{
 				SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM,SSL_R_MISSING_EXPORT_TMP_RSA_KEY);
 				goto f_err;
@@ -1704,7 +1765,7 @@ SSL *s;
 #ifndef NO_DH
 			if (algs & (SSL_kEDH|SSL_kDHr|SSL_kDHd))
 			{
-			if ((dh == NULL) || (DH_size(dh) > 512))
+			if ((dh == NULL) || (DH_size(dh) > (unsigned int)(alg2 & 0xff00)))
 				{
 				SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM,SSL_R_MISSING_EXPORT_TMP_DH_KEY);
 				goto f_err;

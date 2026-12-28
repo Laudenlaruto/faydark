@@ -615,6 +615,7 @@ TIMEOUT_PARAM *p;
 		if (p->ctx->remove_session_cb != NULL)
 			p->ctx->remove_session_cb(p->ctx,s);
 		SSL_SESSION_free(s);
+		s=NULL;
 		}
 	}
 

@@ -76,7 +76,8 @@ static void md2_block();
 
 /* The magic S table - I have converted it to hex since it is
  * basicaly just a random byte string. */
-static MD2_INT S[256]={
+/* Faydark: S in SSLeay; the name is not unique in the game */
+static MD2_INT md2_S[256]={
 	0x29, 0x2E, 0x43, 0xC9, 0xA2, 0xD8, 0x7C, 0x01,
 	0x3D, 0x36, 0x54, 0xA1, 0xEC, 0xF0, 0x06, 0x13,
 	0x62, 0xA7, 0x05, 0xF3, 0xC0, 0xC7, 0x73, 0x8C,
@@ -185,21 +186,21 @@ unsigned char *d;
 		state[i]=sp1[i];
 		state[i+16]=t=d[i];
 		state[i+32]=(t^sp1[i]);
-		j=sp2[i]^=S[t^j];
+		j=sp2[i]^=md2_S[t^j];
 		}
 	t=0;
 	for (i=0; i<18; i++)
 		{
 		for (j=0; j<48; j+=8)
 			{
-			t= state[j+ 0]^=S[t];
-			t= state[j+ 1]^=S[t];
-			t= state[j+ 2]^=S[t];
-			t= state[j+ 3]^=S[t];
-			t= state[j+ 4]^=S[t];
-			t= state[j+ 5]^=S[t];
-			t= state[j+ 6]^=S[t];
-			t= state[j+ 7]^=S[t];
+			t= state[j+ 0]^=md2_S[t];
+			t= state[j+ 1]^=md2_S[t];
+			t= state[j+ 2]^=md2_S[t];
+			t= state[j+ 3]^=md2_S[t];
+			t= state[j+ 4]^=md2_S[t];
+			t= state[j+ 5]^=md2_S[t];
+			t= state[j+ 6]^=md2_S[t];
+			t= state[j+ 7]^=md2_S[t];
 			}
 		t=(t+i)&0xff;
 		}

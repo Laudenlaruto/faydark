@@ -683,16 +683,16 @@ int BIO_printf();
 #define BIO_F_BIO_READ					 105
 #define BIO_F_BIO_SOCK_INIT				 112
 #define BIO_F_BIO_WRITE					 106
-#define BIO_F_BUFFER_CTRL				 114
+#define BIO_F_BUFFER_CTRL				 107	/* RSA's number */
 #define BIO_F_CONN_STATE				 115
-#define BIO_F_FILE_CTRL					 116
+#define BIO_F_FILE_CTRL					 110	/* RSA's number */
 #define BIO_F_MEM_WRITE					 117
 #define BIO_F_SSL_NEW					 119
 #define BIO_F_WSASTARTUP				 120
 
 /* Reason codes. */
 #define BIO_R_ACCEPT_ERROR				 100
-#define BIO_R_BAD_FOPEN_MODE				 101
+#define BIO_R_BAD_FOPEN_MODE				 100	/* RSA's number */
 #define BIO_R_BAD_REFERENCE_COUNT			 42	/* RSA's */
 #define BIO_R_BAD_HOSTNAME_LOOKUP			 102
 #define BIO_R_CONNECT_ERROR				 103

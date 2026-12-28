@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): SSLeay 0.9.1b, more of RSA's changes
+- Matched (143): the names are in config/decompiled.txt. the library's file-static functions, which retail has without a name:
+  found by comparing every static function of every file with the unnamed code. Eight tables and texts that the instructions do not show were wrong and are right now.
+
 ## 2026-12-28 (interactive): the C runtime
 - Matched (12): __svfscanf, _strtod_r, _IO_strtod, __ieee754_fmodf, __throw, __sjthrow, __tfI80, __tfUI80, _vfprintf_r, _vfiprintf_r, __sprint_00306960, __sprint_0030C728.
 - src/lib/newlib-2000-10: vfprintf.c and vfscanf.c as the snapshot between 1.8.2 and 1.9.0 had them (its README.md names every line); the older copies are gone.

@@ -82,8 +82,8 @@ static EVP_CIPHER d_cbc_ede_cipher2=
 	des_cbc_ede_cipher,
 	NULL,
 	sizeof(((EVP_CIPHER_DATA *)NULL)->des_ede),
-	EVP_CIPHER_get_asn1_iv,
-	EVP_CIPHER_set_asn1_iv,
+	NULL,	/* RSA's: no ASN.1 here */
+	NULL,
 	};
 
 static EVP_CIPHER d_cbc_ede_cipher3=
@@ -94,8 +94,8 @@ static EVP_CIPHER d_cbc_ede_cipher3=
 	des_cbc_ede_cipher,
 	NULL,
 	sizeof(((EVP_CIPHER_DATA *)NULL)->des_ede),
-	EVP_CIPHER_set_asn1_iv,
-	EVP_CIPHER_get_asn1_iv,
+	NULL,	/* RSA's: no ASN.1 here */
+	NULL,
 	};
 
 EVP_CIPHER *EVP_des_ede_cbc()
@@ -114,17 +114,18 @@ unsigned char *key;
 unsigned char *iv;
 int enc;
 	{
+	EVP_CIPHER_DATA *d=(EVP_CIPHER_DATA *)ctx->data;	/* RSA's: allocated */
+
 	if (iv != NULL)
 		memcpy(&(ctx->oiv[0]),iv,8);
 	memcpy(&(ctx->iv[0]),&(ctx->oiv[0]),8);
 
 	if (key != NULL)
 		{
-		des_set_key((des_cblock *)key,((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks1);
-		des_set_key((des_cblock *)&(key[8]),((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks2);
-		memcpy( (char *)((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks3,
-			(char *)((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks1,
-			sizeof(((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks1));
+		des_set_key((des_cblock *)key,d->des_ede.ks1);
+		des_set_key((des_cblock *)&(key[8]),d->des_ede.ks2);
+		memcpy(d->des_ede.ks3,d->des_ede.ks1,
+			sizeof(d->des_ede.ks1));
 		}
 	}
 
@@ -134,15 +135,17 @@ unsigned char *key;
 unsigned char *iv;
 int enc;
 	{
+	EVP_CIPHER_DATA *d=(EVP_CIPHER_DATA *)ctx->data;	/* RSA's: allocated */
+
 	if (iv != NULL)
 		memcpy(&(ctx->oiv[0]),iv,8);
 	memcpy(&(ctx->iv[0]),&(ctx->oiv[0]),8);
 
 	if (key != NULL)
 		{
-		des_set_key((des_cblock *)key,((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks1);
-		des_set_key((des_cblock *)&(key[8]),((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks2);
-		des_set_key((des_cblock *)&(key[16]),((EVP_CIPHER_DATA *)ctx->data)->des_ede.ks3);
+		des_set_key((des_cblock *)key,d->des_ede.ks1);
+		des_set_key((des_cblock *)&(key[8]),d->des_ede.ks2);
+		des_set_key((des_cblock *)&(key[16]),d->des_ede.ks3);
 		}
 	}
 

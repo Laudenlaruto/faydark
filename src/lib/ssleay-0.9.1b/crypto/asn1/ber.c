@@ -409,7 +409,7 @@ long BER_ITEMS_recalc_length(BER_ITEM *it)
 static int header_length(BER_ITEM *it)
 	{
 	int n=1;
-	unsigned long len;
+	unsigned int len;
 
 	if (it->tag >= 0x1f)
 		{
@@ -418,7 +418,7 @@ static int header_length(BER_ITEM *it)
 		else
 			n=(it->tag < 0x4000)?3:4;
 		}
-	len=(int)it->len;
+	len=it->len;
 	if (it->type & BER_TYPE_INDEFINITE)
 		n++;
 	else if (len < 0x80)

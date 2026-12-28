@@ -175,6 +175,8 @@ int max;
 		i= *p&0x7f;
 		if (*(p++) & 0x80)
 			{
+			/* RSA's: these two tests */
+			if (i > sizeof(long)) return(0);
 			if (max-- == 0) return(0);
 			while (i-- > 0)
 				{
@@ -186,6 +188,7 @@ int max;
 		else
 			ret=i;
 		}
+	if (ret < 0) return(0);
 	*pp=p;
 	*rl=ret;
 	return(1);

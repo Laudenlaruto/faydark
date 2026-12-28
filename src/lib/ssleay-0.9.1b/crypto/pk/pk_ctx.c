@@ -8,7 +8,7 @@ int pk_unimplemented();
 static PK_METHOD unimplemented_method=
 	{
 	pk_unimplemented,
-	NULL,
+	pk_unimplemented,
 	pk_unimplemented,
 	pk_unimplemented,
 	pk_unimplemented,

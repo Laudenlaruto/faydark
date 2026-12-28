@@ -110,7 +110,7 @@ int olen;
 			if (!HMAC_Final(ctx,out,&j)) goto err;
 			out+=j;
 			olen-=j;
-			HMAC_Final(ctx_tmp,A1,&A1_len); /* calc the next A1 value */
+			if (!HMAC_Final(ctx_tmp,A1,&A1_len)) goto err; /* calc the next A1 value */
 			}
 		else	/* last one */
 			{

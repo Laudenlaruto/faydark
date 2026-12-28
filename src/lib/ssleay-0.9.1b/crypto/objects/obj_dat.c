@@ -139,8 +139,8 @@ ADDED_OBJ *ca;
 	case ADDED_NID:
 		ret=a->nid;
 		break;
-	default:
-		abort();
+	default:	/* RSA's: no abort() */
+		break;
 		}
 	ret&=0x3fffffffL;
 	ret|=ca->type<<30L;
@@ -173,8 +173,8 @@ ADDED_OBJ *ca,*cb;
 		else return(strcmp(a->ln,b->ln));
 	case ADDED_NID:
 		return(a->nid-b->nid);
-	default:
-		abort();
+	default:	/* RSA's: no abort() */
+		break;
 		}
 	return(1); /* should not get here */
 	}

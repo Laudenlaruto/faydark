@@ -91,6 +91,10 @@ static EVP_CIPHER r4_40_cipher=
 	1,5 /* 40 bit */,0,
 	rc4_init_key,
 	rc4_cipher,
+	NULL,
+	sizeof(((EVP_CIPHER_DATA *)NULL)->rc4),	/* RSA's */
+	NULL,
+	NULL,
 	};
 
 EVP_CIPHER *EVP_rc4()

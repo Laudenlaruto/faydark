@@ -95,8 +95,8 @@ static EVP_CIPHER r2_cbc_cipher=
 	rc2_cbc_cipher,
 	NULL,
 	sizeof(((EVP_CIPHER_DATA *)NULL)->rc2_ks),
-	rc2_set_asn1_type_and_iv,
-	rc2_get_asn1_type_and_iv,
+	NULL,	/* RSA's: no ASN.1 here */
+	NULL,
 	};
 
 static EVP_CIPHER r2_64_cbc_cipher=
@@ -107,8 +107,8 @@ static EVP_CIPHER r2_64_cbc_cipher=
 	rc2_cbc_cipher,
 	NULL,
 	sizeof(((EVP_CIPHER_DATA *)NULL)->rc2_ks),
-	rc2_set_asn1_type_and_iv,
-	rc2_get_asn1_type_and_iv,
+	NULL,	/* RSA's: no ASN.1 here */
+	NULL,
 	};
 
 static EVP_CIPHER r2_40_cbc_cipher=
@@ -119,8 +119,8 @@ static EVP_CIPHER r2_40_cbc_cipher=
 	rc2_cbc_cipher,
 	NULL,
 	sizeof(((EVP_CIPHER_DATA *)NULL)->rc2_ks),
-	rc2_set_asn1_type_and_iv,
-	rc2_get_asn1_type_and_iv,
+	NULL,	/* RSA's: no ASN.1 here */
+	NULL,
 	};
 
 EVP_CIPHER *EVP_rc2_cbc()
@@ -144,12 +144,20 @@ unsigned char *key;
 unsigned char *iv;
 int enc;
 	{
+	EVP_CIPHER_DATA *d=(EVP_CIPHER_DATA *)ctx->data;	/* RSA's: allocated */
+	long bits;
+
 	if (iv != NULL)
 		memcpy(&(ctx->oiv[0]),iv,8);
 	memcpy(&(ctx->iv[0]),&(ctx->oiv[0]),8);
 	if (key != NULL)
-		RC2_set_key(&(((EVP_CIPHER_DATA *)ctx->data)->rc2_ks),EVP_CIPHER_CTX_key_length(ctx),
-			key,EVP_CIPHER_CTX_key_length(ctx)*8);
+		{
+		/* RSA's: the effective key bits can be set */
+		bits=EVP_CIPHER_CTX_ex_long(ctx);
+		if (bits == 0) bits=EVP_CIPHER_CTX_key_length(ctx)*8;
+		RC2_set_key(&(d->rc2_ks),EVP_CIPHER_CTX_key_length(ctx),
+			key,(int)bits);
+		}
 	}
 
 static void rc2_cbc_cipher(ctx,out,in,inl)

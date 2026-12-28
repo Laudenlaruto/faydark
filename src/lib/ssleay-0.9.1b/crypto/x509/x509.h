@@ -1122,10 +1122,10 @@ X509 *X509_find_by_subject();
 /* Error codes for the X509 functions. */
 
 /* Function codes. */
-#define X509_F_ADD_CERT_DIR				 100
-#define X509_F_BY_FILE_CTRL				 101
-#define X509_F_DIR_CTRL					 102
-#define X509_F_GET_CERT_BY_SUBJECT			 103
+#define X509_F_ADD_CERT_DIR				 213	/* RSA's number */
+#define X509_F_BY_FILE_CTRL				 214	/* RSA's number */
+#define X509_F_DIR_CTRL					 215	/* RSA's number */
+#define X509_F_GET_CERT_BY_SUBJECT			 216	/* RSA's number */
 #define X509_F_X509V3_ADD_EXT				 104
 #define X509_F_X509V3_ADD_EXTENSION			 105
 #define X509_F_X509V3_PACK_STRING			 106
@@ -1157,8 +1157,8 @@ X509 *X509_find_by_subject();
 #define X509_R_BAD_X509_FILETYPE			 154
 #define X509_R_CERT_ALREADY_IN_HASH_TABLE		 155
 #define X509_R_ERR_ASN1_LIB				 152
-#define X509_R_LOADING_CERT_DIR				 103
-#define X509_R_LOADING_DEFAULTS				 104
+#define X509_R_LOADING_CERT_DIR				 156	/* RSA's number */
+#define X509_R_LOADING_DEFAULTS				 157	/* RSA's number */
 #define X509_R_NO_CERT_SET_FOR_US_TO_VERIFY		 159
 #define X509_R_SHOULD_RETRY				 160
 #define X509_R_UNABLE_TO_FIND_PARAMETERS_IN_CHAIN	 161
@@ -1168,7 +1168,7 @@ X509 *X509_find_by_subject();
 #define X509_R_NO_FILE_LOADED				 158	/* RSA's */
 #define X509_R_NO_FILE_LOADED				 158	/* RSA's */
 #define X509_R_UNSUPPORTED_ALGORITHM			 153
-#define X509_R_WRONG_LOOKUP_TYPE			 112
+#define X509_R_WRONG_LOOKUP_TYPE			 165	/* RSA's number */
  
 #ifdef  __cplusplus
 }

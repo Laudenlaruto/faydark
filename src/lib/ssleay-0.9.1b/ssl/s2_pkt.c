@@ -519,7 +519,8 @@ static int do_ssl_write(s, buf, len)
 SSL *s;
 char *buf;
 unsigned int len;
-	{
+	{	int hs;
+
 	unsigned int j,k,olen,p,mac_size,bs;
 	register unsigned char *pp;
 
@@ -586,10 +587,12 @@ unsigned int len;
 	 * p is the number of padding bytes
 	 * if p == 0, it is a 2 byte header */
 
+	hs=(s->s2->three_byte_header == 1)?3:2;
 	s->s2->wlength=len;
 	s->s2->padding=p;
-	s->s2->mac_data= &(s->s2->wbuf[3]);
-	s->s2->wact_data= &(s->s2->wbuf[3+mac_size]);
+	/* RSA's: the data starts right after the header, whatever its size */
+	s->s2->mac_data= &(s->s2->wbuf[hs]);
+	s->s2->wact_data= &(s->s2->wbuf[hs+mac_size]);
 	/* we copy the data into s->s2->wbuf */
 	memcpy(s->s2->wact_data,buf,len);
 #ifdef PURIFY

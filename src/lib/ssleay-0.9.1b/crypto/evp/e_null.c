@@ -94,6 +94,8 @@ unsigned char *key;
 unsigned char *iv;
 int enc;
 	{
+	ctx->data=NULL;		/* RSA's */
+	ctx->data_size=0;
 	}
 
 static void null_cipher(ctx,out,in,inl)

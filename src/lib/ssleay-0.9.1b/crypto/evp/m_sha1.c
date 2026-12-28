@@ -73,6 +73,7 @@ static EVP_MD sha1_md=
 	EVP_PKEY_RSA_method,
 	SHA_CBLOCK,
 	sizeof(EVP_MD *)+sizeof(SHA_CTX),
+	SHA1_Setup,	/* RSA's */
 	};
 
 EVP_MD *EVP_sha1()

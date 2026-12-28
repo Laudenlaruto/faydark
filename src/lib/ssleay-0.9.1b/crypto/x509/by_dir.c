@@ -192,7 +192,7 @@ int type;
 	char *s,*ss,*p;
 	char **pp;
 
-	if (dir == NULL) return(0);
+	if ((dir == NULL) || (strlen(dir) == 0)) return(0);
 
 	s=dir;
 	p=s;
@@ -255,10 +255,6 @@ X509_OBJECT *ret;
 			X509 st_x509;
 			X509_CINF st_x509_cinf;
 			} x509;
-		struct	{
-			X509_CRL st_crl;
-			X509_CRL_INFO st_crl_info;
-			} crl;
 		} data;
 	int ok=0;
 	int i,j,k;
@@ -266,7 +262,7 @@ X509_OBJECT *ret;
 	BUF_MEM *b=NULL;
 	struct stat st;
 	X509_OBJECT stmp,*tmp;
-	char *postfix="";
+	char *postfix;
 
 	if (name == NULL) return(0);
 
@@ -276,14 +272,10 @@ X509_OBJECT *ret;
 		data.x509.st_x509.cert_info= &data.x509.st_x509_cinf;
 		data.x509.st_x509_cinf.subject=name;
 		stmp.data.x509= &data.x509.st_x509;
-		postfix="";
 		}
 	else if (type == X509_LU_CRL)
 		{
-		data.crl.st_crl.crl= &data.crl.st_crl_info;
-		data.crl.st_crl_info.issuer=name;
-		stmp.data.crl= &data.crl.st_crl;
-		postfix="r";
+		/* RSA's: no CRLs here, retail has an empty branch */
 		}
 	else
 		{
@@ -299,6 +291,7 @@ X509_OBJECT *ret;
 	
 	ctx=(BY_DIR *)xl->method_data;
 
+	postfix="";
 	h=X509_NAME_hash(name);
 	for (i=0; i<ctx->num_dirs; i++)
 		{
@@ -323,17 +316,12 @@ X509_OBJECT *ret;
 					ctx->dirs_type[i])) == 0)
 					break;
 				}
-			else if (type == X509_LU_CRL)
-				{
-				if ((X509_load_crl_file(xl,b->data,
-					ctx->dirs_type[i])) == 0)
-					break;
-				}
 			/* else case will caught higher up */
 			}
 
 		/* we have added it to the cache so now pull
 		 * it out again */
+#line 309 "./crypto/x509/../../crypto/x509/by_dir.c"
 		CRYPTO_r_lock(CRYPTO_LOCK_X509_STORE);
 		tmp=(X509_OBJECT *)lh_retrieve(xl->store_ctx->certs,
 			(char *)&stmp);

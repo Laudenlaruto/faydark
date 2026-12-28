@@ -9,7 +9,7 @@
 #include "pk.h"
 #include "r_os.h"
 
-static RSA_METHOD *(*default_RSA_meth)()=PK_METH_rsa_pkcs1;
+static RSA_METHOD *(*default_RSA_meth)()=PK_METH_rsa_pkcs1_SSLv23;
 
 RSA *RSA_new_meth(meth)
 RSA_METHOD *meth;

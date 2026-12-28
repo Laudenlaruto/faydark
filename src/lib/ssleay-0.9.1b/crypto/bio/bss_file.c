@@ -68,6 +68,15 @@
 #include <stdio.h>
 #include <errno.h>
 #include "cryptlib.h"
+
+/* RSA's: of Sony's sifdev.h */
+#define SCE_RDONLY	0x0001
+#define SCE_WRONLY	0x0002
+#define SCE_RDWR	0x0003
+#define SCE_CREAT	0x0200
+#define SCE_TRUNC	0x0400
+#define SCE_SEEK_SET	0
+#define SCE_SEEK_CUR	1
 #include "bio.h"
 #include "err.h"
 
@@ -102,6 +111,27 @@ static BIO_METHOD methods_filep=
 	file_ctrl,
 	file_new,
 	file_free,
+	};
+
+/* RSA's: the calls of the PS2's kernel */
+static int fd_write();
+static int fd_read();
+static int fd_puts();
+static int fd_gets();
+static long fd_ctrl();
+static int fd_new();
+static int fd_free();
+
+static BIO_METHOD methods_fdp=
+	{
+	BIO_TYPE_FD,"file descriptor",
+	fd_write,
+	fd_read,
+	fd_puts,
+	fd_gets,
+	fd_ctrl,
+	fd_new,
+	fd_free,
 	};
 
 /* RSA's: BIO_ctrl() opens it */
@@ -148,9 +178,11 @@ int close_flag;
 	return(ret);
 	}
 
+/* RSA's: on the PS2 a file is a file descriptor; the functions for stdio are
+ * there all the same */
 BIO_METHOD *BIO_s_file()
 	{
-	return(&methods_filep);
+	return(&methods_fdp);
 	}
 
 static int MS_CALLBACK file_new(bi)
@@ -221,12 +253,13 @@ char *ptr;
 	FILE *fp=(FILE *)b->ptr;
 	FILE **fpp;
 	char p[4];
+	char *arg[2];
 
 	switch (cmd)
 		{
 	case BIO_C_FILE_SEEK:
 	case BIO_CTRL_RESET:
-		ret=(long)fseek(fp,num,0);
+		if (fseek(fp,num,0) != 0) ret= -1;	/* RSA's */
 		break;
 	case BIO_CTRL_EOF:
 		ret=(long)feof(fp);
@@ -237,7 +270,7 @@ char *ptr;
 		break;
 	case BIO_C_SET_FILE_PTR:
 		file_free(b);
-		b->shutdown=(int)num;
+		b->shutdown=(num&BIO_CLOSE)?1:0;
 		b->ptr=(char *)ptr;
 		b->init=1;
 #if defined(MSDOS) || defined(WINDOWS)
@@ -249,8 +282,6 @@ char *ptr;
 #endif
 		break;
 	case BIO_C_SET_FILENAME:
-		file_free(b);
-		b->shutdown=(int)num&BIO_CLOSE;
 		if (num & BIO_FP_APPEND)
 			{
 			if (num & BIO_FP_READ)
@@ -275,11 +306,20 @@ char *ptr;
 		else
 			strcat(p,"t");
 #endif
-		fp=fopen(ptr,p);
+		arg[0]=ptr;
+		arg[1]=p;
+		goto open;
+	case BIO_C_OPEN_FILE:	/* RSA's: name and mode, see BIO_open_file() */
+		arg[0]=((char **)ptr)[0];
+		arg[1]=((char **)ptr)[1];
+open:
+		file_free(b);
+		b->shutdown=(num&BIO_CLOSE)?1:0;
+		fp=fopen(arg[0],arg[1]);
 		if (fp == NULL)
 			{
 			SYSerr(SYS_F_FOPEN,get_last_sys_error());
-			ERR_add_error_data(5,"fopen('",ptr,"','",p,"')");
+			ERR_add_error_data(5,"fopen('",arg[0],"','",arg[1],"')");
 			BIOerr(BIO_F_FILE_CTRL,ERR_R_SYS_LIB);
 			ret=0;
 			break;
@@ -299,10 +339,10 @@ char *ptr;
 		ret=(long)b->shutdown;
 		break;
 	case BIO_CTRL_SET_CLOSE:
-		b->shutdown=(int)num;
+		b->shutdown=(num&BIO_CLOSE)?1:0;
 		break;
 	case BIO_CTRL_FLUSH:
-		fflush((FILE *)b->ptr);
+		if (fflush((FILE *)b->ptr) != 0) ret= -1;
 		break;
 	case BIO_CTRL_DUP:
 		ret=1;
@@ -341,6 +381,221 @@ char *str;
 
 	n=strlen(str);
 	ret=file_write(bp,str,n);
+	return(ret);
+	}
+
+/* RSA's: as bss_fd.c, for sceOpen(), sceRead(), ... */
+static int fd_new(bi)
+BIO *bi;
+	{
+	bi->init=0;
+	bi->num=0;
+	bi->ptr=NULL;
+	bi->flags=0;
+	return(1);
+	}
+
+static int fd_free(a)
+BIO *a;
+	{
+	if (a == NULL) return(0);
+	if (a->shutdown)
+		{
+		if (a->init)
+			sceClose(a->num);
+		a->init=0;
+		a->flags=0;
+		}
+	return(1);
+	}
+
+static int fd_read(b,out,outl)
+BIO *b;
+char *out;
+int outl;
+	{
+	int ret=0;
+
+	if (out != NULL)
+		{
+		errno=0;
+		ret=sceRead(b->num,out,outl);
+		BIO_clear_retry_flags(b);
+		if (ret <= 0)
+			{
+			if (SIO_fd_should_retry(ret))
+				BIO_set_retry_read(b);
+			}
+		}
+	return(ret);
+	}
+
+static int fd_write(b,in,inl)
+BIO *b;
+char *in;
+int inl;
+	{
+	int ret;
+
+	errno=0;
+	ret=sceWrite(b->num,in,inl);
+	BIO_clear_retry_flags(b);
+	if (ret <= 0)
+		{
+		if (SIO_fd_should_retry(ret))
+			BIO_set_retry_write(b);
+		}
+	return(ret);
+	}
+
+static long fd_ctrl(b,cmd,num,ptr)
+BIO *b;
+int cmd;
+long num;
+char *ptr;
+	{
+	long ret=1;
+	int *ip,fd,flags;
+	char p[64];
+	struct	{
+		char *name;
+		char *mode;
+		int flags;
+		} arg;
+
+	switch (cmd)
+		{
+	case BIO_CTRL_RESET:
+		num=0;
+	case BIO_C_FILE_SEEK:
+		if (sceLseek(b->num,(int)num,SCE_SEEK_SET) != num) ret= -1;
+		break;
+	case BIO_C_FILE_TELL:
+	case BIO_CTRL_INFO:
+		ret=(long)sceLseek(b->num,0,SCE_SEEK_CUR);
+		break;
+	case BIO_CTRL_EOF:
+	case BIO_C_SET_FILE_PTR:
+		break;
+	case BIO_C_SET_FILENAME:
+		if (num & BIO_FP_APPEND)
+			{
+			if (num & BIO_FP_READ)
+				{
+				strcpy(p,"SCE_CREAT | SCE_RDWR");
+				flags=SCE_CREAT|SCE_RDWR;
+				}
+			else
+				{
+				strcpy(p,"SCE_CREAT | SCE_WRONLY");
+				flags=SCE_CREAT|SCE_WRONLY;
+				}
+			}
+		else if ((num & BIO_FP_READ) && (num & BIO_FP_WRITE))
+			{
+			strcpy(p,"SCE_RDWR");
+			flags=SCE_RDWR;
+			}
+		else if (num & BIO_FP_WRITE)
+			{
+			strcpy(p,"SCE_WRONLY");
+			strcpy(p,"SCE_CREAT | SCE_TRUNC | SCE_WRONLY");
+			flags=SCE_CREAT|SCE_TRUNC|SCE_WRONLY;
+			}
+		else if (num & BIO_FP_READ)
+			{
+			strcpy(p,"SCE_RDONLY");
+			flags=SCE_RDONLY;
+			}
+		else
+			{
+			BIOerr(BIO_F_FILE_CTRL,BIO_R_BAD_FOPEN_MODE);
+			ret=0;
+			break;
+			}
+		arg.flags=flags;
+		arg.name=ptr;
+		arg.mode=p;
+		goto open;
+	case BIO_C_SET_FD:
+		fd_free(b);
+		b->num= *((int *)ptr);
+		b->shutdown=(num&BIO_CLOSE)?1:0;
+		b->init=1;
+		break;
+	case BIO_C_GET_FD:
+		if (b->init)
+			{
+			ip=(int *)ptr;
+			if (ip != NULL) *ip=b->num;
+			ret=b->num;
+			}
+		else
+			ret= -1;
+		break;
+	case BIO_C_OPEN_FILE:
+		/* the flags are not set here in retail either */
+		arg.name=((char **)ptr)[0];
+		arg.mode=((char **)ptr)[1];
+open:
+		fd_free(b);
+		b->num= *((int *)ptr);
+		b->shutdown=(num&BIO_CLOSE)?1:0;
+		fd=sceOpen(arg.name,arg.flags);
+		if (fd < 0)
+			{
+			ret=0;
+			break;
+			}
+		b->num=fd;
+		b->init=1;
+		break;
+	case BIO_CTRL_GET_CLOSE:
+		ret=b->shutdown;
+		break;
+	case BIO_CTRL_SET_CLOSE:
+		b->shutdown=(num&BIO_CLOSE)?1:0;
+		break;
+	case BIO_CTRL_DUP:
+	case BIO_CTRL_FLUSH:
+		ret=1;
+		break;
+	default:
+		ret=0;
+		break;
+		}
+	return(ret);
+	}
+
+static int fd_puts(bp,str)
+BIO *bp;
+char *str;
+	{
+	int n,ret;
+
+	n=strlen(str);
+	ret=fd_write(bp,str,n);
+	return(ret);
+	}
+
+/* read more than the line and go back to its end */
+static int fd_gets(b,buf,size)
+BIO *b;
+char *buf;
+int size;
+	{
+	int ret=0,pos,n;
+
+	buf[0]='\0';
+	if (size <= 0) return(0);
+	pos=sceLseek(b->num,0,SCE_SEEK_CUR);
+	if (pos == -1) return(0);
+	if (sceRead(b->num,buf,size-1) <= 0) return(0);
+	n=strcspn(buf,"\n");
+	if (buf[n] == '\n') n++;
+	buf[n]='\0';
+	if (buf[0] != '\0') ret=strlen(buf);
+	if (sceLseek(b->num,pos+n,SCE_SEEK_SET) == -1) ret=0;
 	return(ret);
 	}
 

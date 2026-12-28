@@ -264,3 +264,20 @@ int R_EITEMS_compact(R_EITEMS *items, int flags)
 	items->block=block;
 	return(0);
 	}
+
+static int R_EITEMS_grow(R_EITEMS *items, int max)
+	{
+	R_EITEM **p;
+
+	if (items->max >= max) return(0);
+	if (max <= 0) return(0);
+	if (items->items == NULL)
+		p=(R_EITEM **)Malloc(max*sizeof(R_EITEM *));
+	else
+		p=(R_EITEM **)Realloc((char *)items->items,max*sizeof(R_EITEM *),
+			items->max*sizeof(R_EITEM *));
+	if (p == NULL) return(1);
+	items->max=max;
+	items->items=p;
+	return(0);
+	}

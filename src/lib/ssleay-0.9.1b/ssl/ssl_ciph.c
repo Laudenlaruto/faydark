@@ -175,27 +175,27 @@ SSL_CIPHER **a,**b;
 	l=(*a)->id&0x00ffffffL;
 	m=(*b)->id&0x00ffffffL;
 	if (l == m) return(0);
-	return((l < m)?-1:1);
+	return((l > m)?1:-1);
 	}
 
 static void load_ciphers()
 	{
 	init_ciphers=0;
 	ssl_cipher_methods[SSL_ENC_DES_IDX]= 
-		EVP_get_cipherbyname(SN_des_cbc);
+		EVP_OBJ_get_cipherbyname(SN_des_cbc);
 	ssl_cipher_methods[SSL_ENC_3DES_IDX]=
-		EVP_get_cipherbyname(SN_des_ede3_cbc);
+		EVP_OBJ_get_cipherbyname(SN_des_ede3_cbc);
 	ssl_cipher_methods[SSL_ENC_RC4_IDX]=
-		EVP_get_cipherbyname(SN_rc4);
+		EVP_OBJ_get_cipherbyname(SN_rc4);
 	ssl_cipher_methods[SSL_ENC_RC2_IDX]= 
-		EVP_get_cipherbyname(SN_rc2_cbc);
+		EVP_OBJ_get_cipherbyname(SN_rc2_cbc);
 	ssl_cipher_methods[SSL_ENC_IDEA_IDX]= 
-		EVP_get_cipherbyname(SN_idea_cbc);
+		EVP_OBJ_get_cipherbyname(SN_idea_cbc);
 
 	ssl_digest_methods[SSL_MD_MD5_IDX]=
-		EVP_get_digestbyname(SN_md5);
+		EVP_OBJ_get_digestbyname(SN_md5);
 	ssl_digest_methods[SSL_MD_SHA1_IDX]=
-		EVP_get_digestbyname(SN_sha1);
+		EVP_OBJ_get_digestbyname(SN_sha1);
 	}
 
 int ssl_cipher_get_evp(c,enc,md)

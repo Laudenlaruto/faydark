@@ -386,7 +386,7 @@ LHASH *lh;
 	if (lh->p == 0)
 		{
 		n=(LHASH_NODE **)Realloc((char *)lh->b,
-			(unsigned int)(sizeof(LHASH_NODE *)*lh->pmax),
+			(unsigned int)(sizeof(LHASH_NODE *)*(lh->num_alloc_nodes/2)),	/* RSA's */
 			(unsigned int)(sizeof(LHASH_NODE *)*lh->num_alloc_nodes));
 		if (n == NULL)
 			{

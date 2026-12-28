@@ -403,11 +403,7 @@ char *ptr;
 		break;
 
 	case BIO_CTRL_FLUSH:
-		if (ctx->obuf_len <= 0)
-			{
-			ret=BIO_ctrl(b->next_bio,cmd,num,ptr);
-			break;
-			}
+		if (ctx->obuf_len <= 0) goto next;
 
 		for (;;)
 			{
@@ -417,9 +413,6 @@ char *ptr;
 				r=BIO_write(b->next_bio,
 					&(ctx->obuf[ctx->obuf_off]),
 					ctx->obuf_len-ctx->obuf_off);
-#if 0
-fprintf(stderr,"FLUSH [%3d] %3d -> %3d\n",ctx->obuf_off,ctx->obuf_len-ctx->obuf_off,r);
-#endif
 				BIO_copy_next_retry(b);
 				if (r <= 0) return((long)r);
 				ctx->obuf_off+=r;
@@ -428,10 +421,11 @@ fprintf(stderr,"FLUSH [%3d] %3d -> %3d\n",ctx->obuf_off,ctx->obuf_len-ctx->obuf_
 				{
 				ctx->obuf_len=0;
 				ctx->obuf_off=0;
-				ret=1;
 				break;
 				}
 			}
+next:
+		ret=BIO_ctrl(b->next_bio,cmd,num,ptr);	/* RSA's: after the loop too */
 		break;
 	case BIO_CTRL_DUP:
 		dbio=(BIO *)ptr;

@@ -79,8 +79,8 @@ static EVP_CIPHER d_cbc_cipher=
 	des_cbc_cipher,
 	NULL,
 	sizeof(((EVP_CIPHER_DATA *)NULL)->des_ks),
-	EVP_CIPHER_get_asn1_iv,
-	EVP_CIPHER_set_asn1_iv,
+	NULL,	/* RSA's: no ASN.1 here */
+	NULL,
 	};
 
 EVP_CIPHER *EVP_des_cbc()
@@ -94,11 +94,13 @@ unsigned char *key;
 unsigned char *iv;
 int enc;
 	{
+	EVP_CIPHER_DATA *d=(EVP_CIPHER_DATA *)ctx->data;	/* RSA's: allocated */
+
 	if (iv != NULL)
 		memcpy(&(ctx->oiv[0]),iv,8);
 	memcpy(&(ctx->iv[0]),&(ctx->oiv[0]),8);
 	if (key != NULL)
-		des_set_key((des_cblock *)key,((EVP_CIPHER_DATA *)ctx->data)->des_ks);
+		des_set_key((des_cblock *)key,d->des_ks);
 	}
 
 static void des_cbc_cipher(ctx,out,in,inl)

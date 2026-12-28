@@ -135,8 +135,8 @@ int extend;
 
 	/* else we need to read more data */
 	if (!s->read_ahead) max=n;
-	if (max > SSL3_RT_MAX_PACKET_SIZE)
-		max=SSL3_RT_MAX_PACKET_SIZE;
+	if (max > s->s3->rbuf.len)	/* RSA's */
+		max=s->s3->rbuf.len;
 
 	/* First check if there is some left or we want to extend */
 	off=0;
@@ -211,6 +211,7 @@ int extend;
 		s->packet_length+=n;
 	else
 		s->packet_length+=n;
+	s->rwstate=SSL_NOTHING;	/* RSA's */
 	return(n);
 	}
 
