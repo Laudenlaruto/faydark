@@ -355,13 +355,13 @@ printf("\n");
 #endif
 	/* r->length is now the compressed data plus mac */
 	if (	(sess == NULL) ||
-		(s->enc_read_ctx == NULL) ||
-		(s->read_hash == NULL))
+		(s->read.cipher == NULL) ||
+		(s->read.mac == NULL))
 		clear=1;
 
 	if (!clear)
 		{
-		mac_size=EVP_MD_size(s->read_hash);
+		mac_size=s->read.mac_size;
 
 		if (rr->length > SSL3_RT_MAX_COMPRESSED_LENGTH+extra+mac_size)
 			{
@@ -388,6 +388,7 @@ printf("\n");
 		}
 
 	/* r->length is now just compressed */
+#ifndef NO_COMP	/* Faydark: RSA's has no compression */
 	if (s->expand != NULL)
 		{
 		if (rr->length > 
@@ -404,6 +405,7 @@ printf("\n");
 			goto f_err;
 			}
 		}
+#endif
 
 	if (rr->length > (unsigned int)SSL3_RT_MAX_PLAIN_LENGTH+extra)
 		{
@@ -434,6 +436,7 @@ err:
 	return(ret);
 	}
 
+#ifndef NO_COMP	/* Faydark: RSA's has no compression */
 static int do_uncompress(ssl)
 SSL *ssl;
 	{
@@ -451,7 +454,9 @@ SSL *ssl;
 
 	return(1);
 	}
+#endif
 
+#ifndef NO_COMP	/* Faydark: RSA's has no compression */
 static int do_compress(ssl)
 SSL *ssl;
 	{
@@ -470,6 +475,7 @@ SSL *ssl;
 	wr->input=wr->data;
 	return(1);
 	}
+#endif
 
 /* Call this to write data
  * It will return <= 0 if not all data has been sent or non-blocking IO.
@@ -556,14 +562,14 @@ unsigned int len;
 	sess=s->session;
 
 	if (	(sess == NULL) ||
-		(s->enc_write_ctx == NULL) ||
-		(s->write_hash == NULL))
+		(s->write.cipher == NULL) ||
+		(s->write.mac == NULL))
 		clear=1;
 
 	if (clear)
 		mac_size=0;
 	else
-		mac_size=EVP_MD_size(s->write_hash);
+		mac_size=s->write.mac_size;
 
 	p=wb->buf;
 
@@ -587,6 +593,7 @@ unsigned int len;
 	 * wr->data */
 
 	/* first we compress */
+#ifndef NO_COMP	/* Faydark: RSA's has no compression */
 	if (s->compress != NULL)
 		{
 		if (!do_compress(s))
@@ -596,6 +603,7 @@ unsigned int len;
 			}
 		}
 	else
+#endif
 		{
 		memcpy(wr->data,wr->input,wr->length);
 		wr->input=wr->data;
@@ -949,7 +957,7 @@ start:
 	/* make sure that we are not getting application data when we
 	 * are doing a handshake for the first time */
 	if (SSL_in_init(s) && (type == SSL3_RT_APPLICATION_DATA) &&
-		(s->enc_read_ctx == NULL))
+		(s->read.cipher == NULL))
 		{
 		al=SSL_AD_UNEXPECTED_MESSAGE;
 		SSLerr(SSL_F_SSL3_READ_BYTES,SSL_R_APP_DATA_IN_HANDSHAKE);
@@ -1040,7 +1048,7 @@ int type;
 	return(0);
 	}
 
-void ssl3_send_alert(s,level,desc)
+int ssl3_send_alert(s,level,desc)
 SSL *s;
 int level;
 int desc;

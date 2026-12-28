@@ -86,9 +86,11 @@ int slen;
 		p= &(d[4]);
 
 		i=s->method->ssl3_enc->final_finish_mac(s,
-			&(s->s3->finish_dgst1),
-			&(s->s3->finish_dgst2),
+			s->s3->finish_dgst1,
+			s->s3->finish_dgst2,
 			sender,slen,p);
+		if (i == 0)	/* RSA's */
+			return(-1);
 		p+=i;
 		l=i;
 
@@ -163,7 +165,7 @@ int b;
 	return(1);
 f_err:
 	ssl3_send_alert(s,SSL3_AL_FATAL,al);
-	return(0);
+	return(-1);
 	}
 
 /* for these 2 messages, we need to
@@ -202,23 +204,29 @@ X509 *x;
 	int n,i;
 	unsigned long l=7;
 	BUF_MEM *buf;
-	X509_STORE_CTX xs_ctx;
+	X509_STORE_CTX *xs_ctx=NULL;
 	X509_OBJECT obj;
 
 	/* TLSv1 sends a chain with nothing in it, instead of an alert */
 	buf=s->init_buf;
-	if (!BUF_MEM_grow(buf,(int)(10)))
+	if (!BUF_MEM_grow(buf,2048))
 		{
 		SSLerr(SSL_F_SSL3_OUTPUT_CERT_CHAIN,ERR_R_BUF_LIB);
 		return(0);
 		}
 	if (x != NULL)
 		{
-		X509_STORE_CTX_init(&xs_ctx,s->ctx->cert_store,NULL,NULL);
+		if (s->ctx->cert_store != NULL)
+			{
+			xs_ctx=SSLCERT_STORE_CTX_new();
+			if (xs_ctx == NULL)
+				return(0);
+			SSLCERT_STORE_CTX_init(xs_ctx,s->ctx->cert_store,NULL,NULL);
+			}
 
 		for (;;)
 			{
-			n=i2d_X509(x,NULL);
+			n=SSLCERT_to_binary(x,NULL);
 			if (!BUF_MEM_grow(buf,(int)(n+l+3)))
 				{
 				SSLerr(SSL_F_SSL3_OUTPUT_CERT_CHAIN,ERR_R_BUF_LIB);
@@ -226,29 +234,37 @@ X509 *x;
 				}
 			p=(unsigned char *)&(buf->data[l]);
 			l2n3(n,p);
-			i2d_X509(x,&p);
+			SSLCERT_to_binary(x,&p);
 			l+=n+3;
-			if (X509_NAME_cmp(X509_get_subject_name(x),
-				X509_get_issuer_name(x)) == 0) break;
+			if (SSLCERT_NAME_cmp(SSLCERT_get_subject_name(x),
+				SSLCERT_get_issuer_name(x)) == 0) break;
 
-			i=X509_STORE_get_by_subject(&xs_ctx,X509_LU_X509,
-				X509_get_issuer_name(x),&obj);
+			/* RSA's: the application has given the chain */
+			if ((s->ctx->cert_store == NULL) ||
+				(s->extra_certs != NULL)) break;
+
+			i=SSLCERT_STORE_get_by_subject(xs_ctx,X509_LU_X509,
+				SSLCERT_get_issuer_name(x),&obj);
 			if (i <= 0) break;
-			x=obj.data.x509;
+			x=(X509 *)obj.data.x509;
 			/* Count is one too high since the X509_STORE_get uped the
 			 * ref count */
-			X509_free(x);
+			SSLCERT_free(x);
 			}
 
-		X509_STORE_CTX_cleanup(&xs_ctx);
+		if (s->ctx->cert_store != NULL)
+			{
+			SSLCERT_STORE_CTX_cleanup(xs_ctx);
+			SSLCERT_STORE_CTX_free(xs_ctx);
+			}
 		}
 
-	/* Thwate special :-) */
-	if (s->ctx->extra_certs != NULL)
-	for (i=0; i<sk_num(s->ctx->extra_certs); i++)
+	/* RSA's */
+	if (s->extra_certs != NULL)
+	for (i=0; i<sk_num(s->extra_certs); i++)
 		{
-		x=(X509 *)sk_value(s->ctx->extra_certs,i);
-		n=i2d_X509(x,NULL);
+		x=(X509 *)sk_value(s->extra_certs,i);
+		n=SSLCERT_to_binary(x,NULL);
 		if (!BUF_MEM_grow(buf,(int)(n+l+3)))
 			{
 			SSLerr(SSL_F_SSL3_OUTPUT_CERT_CHAIN,ERR_R_BUF_LIB);
@@ -256,7 +272,24 @@ X509 *x;
 			}
 		p=(unsigned char *)&(buf->data[l]);
 		l2n3(n,p);
-		i2d_X509(x,&p);
+		SSLCERT_to_binary(x,&p);
+		l+=n+3;
+		}
+
+	/* Thwate special :-) */
+	if (s->ctx->extra_certs != NULL)
+	for (i=0; i<sk_num(s->ctx->extra_certs); i++)
+		{
+		x=(X509 *)sk_value(s->ctx->extra_certs,i);
+		n=SSLCERT_to_binary(x,NULL);
+		if (!BUF_MEM_grow(buf,(int)(n+l+3)))
+			{
+			SSLerr(SSL_F_SSL3_OUTPUT_CERT_CHAIN,ERR_R_BUF_LIB);
+			return(0);
+			}
+		p=(unsigned char *)&(buf->data[l]);
+		l2n3(n,p);
+		SSLCERT_to_binary(x,&p);
 		l+=n+3;
 		}
 
@@ -279,7 +312,7 @@ int *ok;
 	{
 	unsigned char *p;
 	unsigned long l;
-	long n;
+	long n,left;
 	int i,al;
 
 	if (s->s3->tmp.reuse_message)
@@ -292,18 +325,25 @@ int *ok;
 			goto f_err;
 			}
 		*ok=1;
-		return((int)s->s3->tmp.message_size);
+		return(s->s3->tmp.message_size);
 		}
 
 	p=(unsigned char *)s->init_buf->data;
 
 	if (s->state == st1)
 		{
+read_header:
 		i=ssl3_read_bytes(s,SSL3_RT_HANDSHAKE,
 			(char *)&(p[s->init_num]),
 			4-s->init_num);
 		if (i < (4-s->init_num))
 			{
+			if (i > 0)
+				{
+				/* RSA's: go on after a part of it */
+				s->init_num+=i;
+				goto read_header;
+				}
 			*ok=0;
 			return(ssl3_part_read(s,i));
 			}
@@ -337,12 +377,20 @@ int *ok;
 	/* next state (stn) */
 	p=(unsigned char *)s->init_buf->data;
 	n=s->s3->tmp.message_size;
+	left=n;
 	if (n > 0)
 		{
+read_body:
 		i=ssl3_read_bytes(s,SSL3_RT_HANDSHAKE,
-			(char *)&(p[s->init_num]),(int)n);
-		if (i != (int)n)
+			(char *)&(p[s->init_num]),(int)left);
+		if (i != (int)left)
 			{
+			if (i > 0)
+				{
+				left-=i;
+				s->init_num+=i;
+				goto read_body;
+				}
 			*ok=0;
 			return(ssl3_part_read(s,i));
 			}
@@ -364,7 +412,7 @@ EVP_PKEY *pkey;
 	int ret= -1,i,j;
 
 	if (pkey == NULL)
-		pk=X509_get_pubkey(x);
+		pk=SSLCERT_get_pubkey(x);
 	else
 		pk=pkey;
 	if (pk == NULL) goto err;
@@ -373,12 +421,6 @@ EVP_PKEY *pkey;
 	if (i == EVP_PKEY_RSA)
 		{
 		ret=SSL_PKEY_RSA_ENC;
-		if (x != NULL)
-			{
-			j=X509_get_ext_count(x);
-			/* check to see if this is a signing only certificate */
-			/* EAY EAY EAY EAY */
-			}
 		}
 	else if (i == EVP_PKEY_DSA)
 		{
@@ -392,7 +434,7 @@ EVP_PKEY *pkey;
 			ret=SSL_PKEY_DH_DSA;
 		else
 			{
-			j=X509_get_signature_type(x);
+			j=SSLCERT_get_signature_type(x);
 			if (j == EVP_PKEY_RSA)
 				ret=SSL_PKEY_DH_RSA;
 			else if (j== EVP_PKEY_DSA)
@@ -464,26 +506,24 @@ int ssl3_setup_buffers(s)
 SSL *s;
 	{
 	unsigned char *p;
-	unsigned int extra;
+	int len;
 
 	if (s->s3->rbuf.buf == NULL)
 		{
-		if (s->options & SSL_OP_MICROSOFT_BIG_SSLV3_BUFFER)
-			extra=SSL3_RT_MAX_EXTRA;
-		else
-			extra=0;
-		if ((p=(unsigned char *)Malloc(SSL3_RT_MAX_PACKET_SIZE+extra))
-			== NULL)
+		if (!ssl3_alloc_read_buf(s,s->read_block))
 			goto err;
-		s->s3->rbuf.buf=p;
 		}
 
 	if (s->s3->wbuf.buf == NULL)
 		{
-		if ((p=(unsigned char *)Malloc(SSL3_RT_MAX_PACKET_SIZE))
-			== NULL)
+		if ((s->max_send_fragment <= 0) ||
+			(s->max_send_fragment > SSL3_RT_MAX_PLAIN_LENGTH))
+			s->max_send_fragment=SSL3_RT_MAX_PLAIN_LENGTH;
+		len=s->max_send_fragment+SSL3_RT_WRITE_OVERHEAD;
+		if ((p=(unsigned char *)Malloc(len)) == NULL)
 			goto err;
 		s->s3->wbuf.buf=p;
+		s->s3->wbuf.len=len;
 		}
 	s->packet= &(s->s3->rbuf.buf[0]);
 	return(1);
@@ -491,3 +531,39 @@ err:
 	SSLerr(SSL_F_SSL3_SETUP_BUFFERS,ERR_R_MALLOC_FAILURE);
 	return(0);
 	}
+
+/* Faydark: RSA's: make s->s3->rbuf at least len bytes long; 0 for the
+ * longest record */
+int ssl3_alloc_read_buf(s,len)
+SSL *s;
+int len;
+	{
+	unsigned char *p;
+	int size,off=0,in_buf=0;
+
+	size=SSL3_RT_MAX_PACKET_SIZE;
+	if (len > off)	/* retail compares with off, which is still 0 */
+		size=len;
+	if ((s->read_block < size) || (s->s3->rbuf.buf == NULL))
+		{
+		p=s->s3->rbuf.buf;
+		if ((s->packet != NULL) && (p != NULL))
+			{
+			off=s->packet-p;
+			in_buf=1;
+			}
+		if (p != NULL)
+			p=(unsigned char *)Realloc(p,size,s->s3->rbuf.len);
+		else
+			p=(unsigned char *)Malloc(size);
+		if (p == NULL)
+			return(0);
+		s->s3->rbuf.buf=p;
+		s->read_block=size;
+		s->s3->rbuf.len=size;
+		if (in_buf)
+			s->packet=s->s3->rbuf.buf+off;
+		}
+	return(1);
+	}
+

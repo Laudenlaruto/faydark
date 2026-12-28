@@ -727,32 +727,41 @@ int SSL_CIPHER_get_bits(c,alg_bits)
 SSL_CIPHER *c;
 int *alg_bits;
 	{
-	int ret=0,a=0;
+	int ret=0,a=0,i;
 	EVP_CIPHER *enc;
 	EVP_MD *md;
 
 	if (c != NULL)
 		{
+		/* RSA's: SSLeay knows the 40 and 128 bits only */
 		if (!ssl_cipher_get_evp(c,&enc,&md))
 			return(0);
 
-		a=EVP_CIPHER_key_length(enc)*8;
-
-		if (c->algorithms & SSL_EXP)
-			{
-			ret=40;
-			}
-		else
-			{
-			if (c->algorithm2 & SSL2_CF_8_BYTE_ENC)
-				ret=64;
-			else
-				ret=a;
-			}
+		i=EVP_CIPHER_key_length(enc);
+		a=i*8;
+		if (c->algorithms & (SSL_DES|SSL_3DES))
+			a=(a*7)>>3;	/* without the parity bits */
+		ret=SSL_EXP_KEY_BYTES(c)*8;
+		if (ret == 0)
+			ret=a;
 		}
 
 	if (alg_bits != NULL) *alg_bits=a;
-	
+
 	return(ret);
+	}
+
+/* Faydark: RSA's */
+unsigned long SSL_CIPHER_get_id(c)
+SSL_CIPHER *c;
+	{
+	if (c == NULL) return(-1);
+	return(c->id&0x00ffffffL);
+	}
+
+int SSL_CIPHER_get_valid(c)
+SSL_CIPHER *c;
+	{
+	return(c->valid);
 	}
 

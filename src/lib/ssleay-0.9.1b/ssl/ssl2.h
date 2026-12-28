@@ -115,7 +115,7 @@ extern "C" {
 #define SSL2_TXT_DES_64_CBC_WITH_SHA		"DES-CBC-SHA"
 #define SSL2_TXT_DES_192_EDE3_CBC_WITH_MD5	"DES-CBC3-MD5"
 #define SSL2_TXT_DES_192_EDE3_CBC_WITH_SHA	"DES-CBC3-SHA"
-#define SSL2_TXT_RC4_64_WITH_MD5		"RC4-64-MD5"
+#define SSL2_TXT_RC4_64_WITH_MD5		"EXP-RC4-64-MD5" /* RSA's */
 
 #define SSL2_TXT_NULL				"NULL"
 
@@ -176,6 +176,7 @@ typedef struct ssl2_ctx_st
 
 	unsigned char *write_ptr;/* used to point to the start due to
 				  * 2/3 byte header. */
+	int unknown3C;		/* RSA's */
 
 	unsigned int padding;
 	unsigned int rlength; /* passed to ssl2_enc */

@@ -82,6 +82,7 @@ extern "C" {
 #define SSL_TXT_DES_192_EDE3_CBC_WITH_SHA SSL2_TXT_DES_192_EDE3_CBC_WITH_SHA	
 
 #define SSL_MAX_SSL_SESSION_ID_LENGTH		32
+#define SSL_MAX_SID_CTX_LENGTH			32 /* RSA's */
 
 #define SSL_MIN_RSA_MODULUS_LENGTH_IN_BYTES	(512/8)
 #define SSL_MAX_KEY_ARG_LENGTH			8
@@ -190,6 +191,7 @@ typedef struct ssl_method_st
 	struct ssl_method_st *(*get_ssl_method)();
 	long (*get_timeout)();
 	struct ssl3_enc_method *ssl3_enc; /* Extra SSLv3/TLS stuff */
+	int unknown58;	/* RSA's */
 	} SSL_METHOD;
 
 /* Lets make this into an ASN.1 type structure as follows
@@ -221,16 +223,18 @@ typedef struct ssl_session_st
 	/* session_id - valid? */
 	unsigned int session_id_length;
 	unsigned char session_id[SSL_MAX_SSL_SESSION_ID_LENGTH];
+	/* RSA's: the context the session is valid in */
+	unsigned int sid_ctx_length;
+	unsigned char sid_ctx[SSL_MAX_SID_CTX_LENGTH];
 
 	int not_resumable;
-	int unknown6C[9];	/* RSA's */
 
 	/* The cert is the certificate used to establish this connection */
 	struct cert_st /* CERT */ *cert;
 
 	/* This is the cert for the other end.  On servers, it will be
 	 * the same as cert->x509 */
-	struct sslcert_st /* SSLCERT, RSA's */ *peer;
+	X509 *peer;
 
 	int references;
 	long timeout;
@@ -274,12 +278,23 @@ typedef struct ssl_session_st
 #define SSL_OP_NETSCAPE_DEMO_CIPHER_CHANGE_BUG		0x80000000L
 #define SSL_OP_ALL					0x000FFFFFL
 
-#define SSL_CTX_set_options(ctx,op)	((ctx)->options|=(op))
-#define SSL_set_options(ssl,op)		((ssl)->options|=(op))
+/* RSA's: SSLeay sets the fields; OpenSSL has the same change */
+#define SSL_CTX_set_options(ctx,op) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_OPTIONS,op,NULL)
+#define SSL_CTX_get_options(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_OPTIONS,0,NULL)
+#define SSL_set_options(ssl,op) \
+	SSL_ctrl(ssl,SSL_CTRL_OPTIONS,op,NULL)
+#define SSL_get_options(ssl) \
+	SSL_ctrl(ssl,SSL_CTRL_OPTIONS,0,NULL)
 
 #define SSL_OP_NO_SSLv2					0x01000000L
 #define SSL_OP_NO_SSLv3					0x02000000L
 #define SSL_OP_NO_TLSv1					0x04000000L
+
+/* RSA's */
+#define SSL_OP_QUIET_SHUTDOWN				0x00020000L
+#define SSL_OP_SHUTDOWN_IN_INIT				0x00040000L
 
 /* Normally you will only use these if your application wants to use
  * the certificate store in other places, perhaps PKCS7 */
@@ -339,6 +354,7 @@ typedef struct ssl_ctx_st
 	SSL_SESSION *(*get_session_cb)();
 #endif
 
+	struct {		/* RSA's: SSLeay has them without a struct */
 	int sess_connect;	/* SSL new connection - started */
 	int sess_connect_renegotiate;/* SSL renegotiatene  - requested */
 	int sess_connect_good;	/* SSL new connection/renegotiate - finished */
@@ -354,10 +370,18 @@ typedef struct ssl_ctx_st
 				 * indicates that the application is supplying
 				 * session-id's from other processes -
 				 * spooky :-) */
+	} stats;
 
 	int references;
 
 	void (*info_callback)();
+	/* RSA's */
+	void (*alert_info_callback)();
+	char *alert_info_arg;
+	int (*app_data_callback)();
+	char *app_data_arg;
+	int (*verify_cert_callback)();	/* for each certificate */
+	char *verify_cert_arg;
 
 	/* if defined, these override the X509_verify_cert() calls */
 	int (*app_verify_callback)();
@@ -366,8 +390,13 @@ typedef struct ssl_ctx_st
 	/* default values to use in SSL structures */
 	struct cert_st /* CERT */ *default_cert;
 	int default_read_ahead;
+	int default_verify_depth;	/* RSA's */
 	int default_verify_mode;
 	int (*default_verify_callback)();
+
+	/* RSA's: what SSL_SESSION.sid_ctx has to be */
+	unsigned int sid_ctx_length;
+	unsigned char sid_ctx[SSL_MAX_SID_CTX_LENGTH];
 
 	/* Default password callback. */
 	int (*default_passwd_callback)();
@@ -378,15 +407,21 @@ typedef struct ssl_ctx_st
 	/* what we put in client requests */
 	STACK *client_CA;
 
-	int quiet_shutdown;
+	/* RSA's: how long the peer's certificates may be */
+	long max_cert_list;
+	long max_cert_verify;
 
 	CRYPTO_EX_DATA ex_data;
 
 	EVP_MD *rsa_md5;/* For SSLv2 - name is 'ssl2-md5' */
 	EVP_MD *md5;	/* For SSLv3/TLSv1 'ssl3-md5' */
 	EVP_MD *sha1;   /* For SSLv3/TLSv1 'ssl3->sha1' */
+	EVP_MD *dsa_sha1; /* RSA's: 'DSA-SHA1' */
 
 	STACK *extra_certs;
+	/* RSA's */
+	int max_send_fragment;
+	int read_block;
 	} SSL_CTX;
 
 #define SSL_SESS_CACHE_OFF			0x0000
@@ -401,21 +436,35 @@ typedef struct ssl_ctx_st
 
 #define SSL_CTX_sessions(ctx)		((ctx)->sessions)
 /* You will need to include lhash.h to access the following #define */
-#define SSL_CTX_sess_number(ctx)	((ctx)->sessions->num_items)
-#define SSL_CTX_sess_connect(ctx)	((ctx)->sess_connect)
-#define SSL_CTX_sess_connect_good(ctx)	((ctx)->sess_connect_good)
-#define SSL_CTX_sess_accept(ctx)	((ctx)->sess_accept)
-#define SSL_CTX_sess_accept_renegotiate(ctx)	((ctx)->sess_accept_renegotiate)
-#define SSL_CTX_sess_connect_renegotiate(ctx)	((ctx)->sess_connect_renegotiate)
-#define SSL_CTX_sess_accept_good(ctx)	((ctx)->sess_accept_good)
-#define SSL_CTX_sess_hits(ctx)		((ctx)->sess_hit)
-#define SSL_CTX_sess_cb_hits(ctx)	((ctx)->sess_cb_hit)
-#define SSL_CTX_sess_misses(ctx)	((ctx)->sess_miss)
-#define SSL_CTX_sess_timeouts(ctx)	((ctx)->sess_timeout)
-#define SSL_CTX_sess_cache_full(ctx)	((ctx)->sess_cache_full)
-
-#define SSL_CTX_sess_set_cache_size(ctx,t) ((ctx)->session_cache_size=(t))
-#define SSL_CTX_sess_get_cache_size(ctx)   ((ctx)->session_cache_size)
+/* RSA's: SSLeay reads the fields here; OpenSSL has the same change */
+#define SSL_CTX_sess_number(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_NUMBER,0,NULL)
+#define SSL_CTX_sess_connect(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_CONNECT,0,NULL)
+#define SSL_CTX_sess_connect_good(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_CONNECT_GOOD,0,NULL)
+#define SSL_CTX_sess_connect_renegotiate(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_CONNECT_RENEGOTIATE,0,NULL)
+#define SSL_CTX_sess_accept(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_ACCEPT,0,NULL)
+#define SSL_CTX_sess_accept_renegotiate(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_ACCEPT_RENEGOTIATE,0,NULL)
+#define SSL_CTX_sess_accept_good(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_ACCEPT_GOOD,0,NULL)
+#define SSL_CTX_sess_hits(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_HIT,0,NULL)
+#define SSL_CTX_sess_cb_hits(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_CB_HIT,0,NULL)
+#define SSL_CTX_sess_misses(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_MISSES,0,NULL)
+#define SSL_CTX_sess_timeouts(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_TIMEOUTS,0,NULL)
+#define SSL_CTX_sess_cache_full(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SESS_CACHE_FULL,0,NULL)
+#define SSL_CTX_sess_set_cache_size(ctx,t) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SET_SESS_CACHE_SIZE,t,NULL)
+#define SSL_CTX_sess_get_cache_size(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_GET_SESS_CACHE_SIZE,0,NULL)
 
 #define SSL_CTX_sess_set_new_cb(ctx,cb)	((ctx)->new_session_cb=(cb))
 #define SSL_CTX_sess_get_new_cb(ctx)	((ctx)->new_session_cb)
@@ -423,10 +472,10 @@ typedef struct ssl_ctx_st
 #define SSL_CTX_sess_get_remove_cb(ctx)	((ctx)->remove_session_cb)
 #define SSL_CTX_sess_set_get_cb(ctx,cb)	((ctx)->get_session_cb=(cb))
 #define SSL_CTX_sess_get_get_cb(ctx)	((ctx)->get_session_cb)
-#define SSL_CTX_set_session_cache_mode(ctx,m)	((ctx)->session_cache_mode=(m))
-#define SSL_CTX_get_session_cache_mode(ctx)	((ctx)->session_cache_mode)
-#define SSL_CTX_set_timeout(ctx,t)	((ctx)->session_timeout=(t))
-#define SSL_CTX_get_timeout(ctx)	((ctx)->session_timeout)
+#define SSL_CTX_set_session_cache_mode(ctx,m) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_SET_SESS_CACHE_MODE,m,NULL)
+#define SSL_CTX_get_session_cache_mode(ctx) \
+	SSL_CTX_ctrl(ctx,SSL_CTRL_GET_SESS_CACHE_MODE,0,NULL)
 
 #define SSL_CTX_set_info_callback(ctx,cb)	((ctx)->info_callback=(cb))
 #define SSL_CTX_get_info_callback(ctx)		((ctx)->info_callback)
@@ -441,11 +490,19 @@ typedef struct ssl_ctx_st
 #define SSL_X509_LOOKUP	4
 
 /* These will only be used when doing non-blocking IO */
-#define SSL_want(s)		((s)->rwstate)
-#define SSL_want_nothing(s)	((s)->rwstate == SSL_NOTHING)
-#define SSL_want_read(s)	((s)->rwstate == SSL_READING)
-#define SSL_want_write(s)	((s)->rwstate == SSL_WRITING)
-#define SSL_want_x509_lookup(s)	((s)->rwstate == SSL_X509_LOOKUP)
+/* RSA's: SSL_want() is a function */
+#define SSL_want_nothing(s)	(SSL_want(s) == SSL_NOTHING)
+#define SSL_want_read(s)	(SSL_want(s) == SSL_READING)
+#define SSL_want_write(s)	(SSL_want(s) == SSL_WRITING)
+#define SSL_want_x509_lookup(s)	(SSL_want(s) == SSL_X509_LOOKUP)
+
+/* RSA's: the cipher and the digest of one direction */
+typedef struct ssl_crypt_state_st
+	{
+	int mac_size;
+	EVP_MD_CTX *mac;		/* used for mac generation */
+	EVP_CIPHER_CTX *cipher;		/* cryptographic state */
+	} SSL_CRYPT_STATE;
 
 typedef struct ssl_st
 	{
@@ -482,15 +539,14 @@ typedef struct ssl_st
 	int in_handshake;
 	int (*handshake_func)();
 
-/*	int server;*/	/* are we the server side? */
+	int server;	/* are we the server side? */
 
 	int new_session;/* 1 if we are to use a new session */
-	int quiet_shutdown;/* don't send shutdown packets */
 	int shutdown;	/* we have shut things down, 0x01 sent, 0x02
 			 * for received */
 	int state;	/* where we are */
+	int unknown34;	/* RSA's */
 	int rstate;	/* where we are when reading */
-	int extra_;
 
 	BUF_MEM *init_buf;	/* buffer used during init */
 	int init_num;		/* amount read/written */
@@ -513,30 +569,21 @@ typedef struct ssl_st
 	/* These are the ones being used, the ones is SSL_SESSION are
 	 * the ones to be 'copied' into these ones */
 
-	EVP_CIPHER_CTX *enc_read_ctx;		/* cryptographic state */
-	EVP_MD *read_hash;			/* used for mac generation */
-#ifdef HEADER_COMP_H
-	COMP_CTX *expand;			/* uncompress */
-#else
-	char *expand;
-#endif
-
-	EVP_CIPHER_CTX *enc_write_ctx;		/* cryptographic state */
-	EVP_MD *write_hash;			/* used for mac generation */
-#ifdef HEADER_COMP_H
-	COMP_CTX *compress;			/* compression */
-#else
-	char *compress;	
-#endif
+	/* RSA's: SSLeay has enc_read_ctx, read_hash, expand and
+	 * enc_write_ctx, write_hash, compress */
+	SSL_CRYPT_STATE read;
+	SSL_CRYPT_STATE write;
+	void (*mac_free)();		/* frees read.mac and write.mac */
 
 	/* session info */
 
 	/* client cert? */
 	/* This is used to hold the server certificate used */
-	int unknown80;		/* RSA's */
 	struct cert_st /* CERT */ *cert;
 
-	int unknown88[10];	/* RSA's */
+	STACK *extra_certs;	/* RSA's */
+	unsigned int sid_ctx_length;
+	unsigned char sid_ctx[SSL_MAX_SID_CTX_LENGTH];
 
 	/* This can also be in the session once a session is established */
 	SSL_SESSION *session;
@@ -544,9 +591,14 @@ typedef struct ssl_st
 	/* Used in SSL2 and SSL3 */
 	int verify_mode;	/* 0 don't care about verify failure.
 				 * 1 fail if verify fails */
+	int verify_depth;	/* RSA's */
 	int (*verify_callback)(); /* fail if callback returns 0 */
 	void (*info_callback)(); /* optional informational callback */
-	int unknownC0[5];	/* RSA's */
+	/* RSA's */
+	void (*alert_info_callback)();
+	char *alert_info_arg;
+	int (*app_data_callback)();
+	char *app_data_arg;
 
 	int error;		/* error bytes to be written */
 	int error_code;		/* actual code */
@@ -566,6 +618,13 @@ typedef struct ssl_st
 	int references;
 	unsigned long options;
 	int first_packet;
+	/* RSA's */
+	int client_version;
+	int max_send_fragment;
+	int read_block;
+	long max_cert_list;
+	long max_cert_verify;
+	EVP_MD_CTX *md_ctx;
 	} SSL;
 
 #include "ssl2.h"
@@ -655,7 +714,7 @@ typedef struct ssl_st
 
 /* VMS linker has a 31 char name limit */
 #define SSL_CTX_set_cert_verify_callback(a,b,c) \
-		SSL_CTX_set_cert_verify_cb((a),(b),(c))
+		SSL_CTX_set_app_verify_cb((a),(b),(c))
 
 #if 1 /*SSLEAY_MACROS*/
 #define d2i_SSL_SESSION_bio(bp,s_id) (SSL_SESSION *)ASN1_d2i_bio( \
@@ -724,7 +783,49 @@ typedef struct ssl_st
 #define SSL_CTRL_GET_TOTAL_RENEGOTIATIONS	10
 #define SSL_CTRL_GET_FLAGS			11
 
-#define SSL_CTRL_EXTRA_CHAIN_CERT		11
+/* RSA's: the numbers from here */
+#define SSL_CTRL_EXTRA_CHAIN_CERT		12
+#define SSL_CTRL_NEED_TMP_RSA_512		13
+#define SSL_CTRL_NEED_TMP_RSA_1024		14
+#define SSL_CTRL_SET_TMP_RSA_512		15
+#define SSL_CTRL_SET_TMP_RSA_1024		16
+#define SSL_CTRL_ADD_CHAIN_CERT			17
+#define SSL_CTRL_CLEAR_CHAIN_CERTS		18
+
+/* RSA's: for SSL_ctrl() and SSL_CTX_ctrl(); OpenSSL has those up to 45 */
+#define SSL_CTRL_SESS_NUMBER			20
+#define SSL_CTRL_SESS_CONNECT			21
+#define SSL_CTRL_SESS_CONNECT_GOOD		22
+#define SSL_CTRL_SESS_CONNECT_RENEGOTIATE	23
+#define SSL_CTRL_SESS_ACCEPT			24
+#define SSL_CTRL_SESS_ACCEPT_GOOD		25
+#define SSL_CTRL_SESS_ACCEPT_RENEGOTIATE	26
+#define SSL_CTRL_SESS_HIT			27
+#define SSL_CTRL_SESS_CB_HIT			28
+#define SSL_CTRL_SESS_MISSES			29
+#define SSL_CTRL_SESS_TIMEOUTS			30
+#define SSL_CTRL_SESS_CACHE_FULL		31
+#define SSL_CTRL_OPTIONS			32
+#define SSL_CTRL_GET_READ_AHEAD			40
+#define SSL_CTRL_SET_READ_AHEAD			41
+#define SSL_CTRL_SET_SESS_CACHE_SIZE		42
+#define SSL_CTRL_GET_SESS_CACHE_SIZE		43
+#define SSL_CTRL_SET_SESS_CACHE_MODE		44
+#define SSL_CTRL_GET_SESS_CACHE_MODE		45
+#define SSL_CTRL_SET_MAX_CERT_SIZE		46
+#define SSL_CTRL_GET_MAX_CERT_SIZE		47
+#define SSL_CTRL_SET_MAX_SEND_FRAGMENT		50
+#define SSL_CTRL_GET_MAX_SEND_FRAGMENT		51
+#define SSL_CTRL_SET_DEBUG			52
+#define SSL_CTRL_SET_READ_BLOCK			53
+#define SSL_CTRL_GET_READ_BLOCK			54
+#define SSL_CTRL_GET_REFERENCES			55
+
+/* which of the two sizes SSL_CTRL_SET_MAX_CERT_SIZE is about */
+#define SSL_MAX_CERT_SIZE_BOTH			100
+#define SSL_MAX_CERT_SIZE_LIST			101
+#define SSL_MAX_CERT_SIZE_VERIFY		102
+#define SSL_MAX_CERT_SIZE_DEFAULT		(1024*100)
 
 #define SSL_session_reused(ssl) \
 	SSL_ctrl((ssl),SSL_CTRL_GET_SESSION_REUSED,0,NULL)
@@ -769,7 +870,7 @@ void BIO_ssl_shutdown(BIO *ssl_bio);
 int	SSL_CTX_set_cipher_list(SSL_CTX *,char *str);
 SSL_CTX *SSL_CTX_new(SSL_METHOD *meth);
 void	SSL_CTX_free(SSL_CTX *);
-void	SSL_clear(SSL *s);
+int	SSL_clear(SSL *s);
 void	SSL_CTX_flush_sessions(SSL_CTX *ctx,long tm);
 
 SSL_CIPHER *SSL_get_current_cipher(SSL *s);
@@ -795,7 +896,7 @@ BIO *	SSL_get_wbio(SSL *s);
 int	SSL_set_cipher_list(SSL *s, char *str);
 void	SSL_set_read_ahead(SSL *s, int yes);
 int	SSL_get_verify_mode(SSL *s);
-int	(*SSL_get_verify_callback(SSL *s))();
+int	(*SSL_get_verify_cb(SSL *s))();
 void	SSL_set_verify(SSL *s, int mode, int (*callback) ());
 int	SSL_use_RSAPrivateKey(SSL *ssl, RSA *rsa);
 int	SSL_use_RSAPrivateKey_ASN1(SSL *ssl, unsigned char *d, long len);
@@ -847,9 +948,9 @@ X509 *	SSL_get_peer_certificate(SSL *s);
 STACK *	SSL_get_peer_cert_chain(SSL *s);
 
 int SSL_CTX_get_verify_mode(SSL_CTX *ctx);
-int (*SSL_CTX_get_verify_callback(SSL_CTX *ctx))();
+int (*SSL_CTX_get_verify_cb(SSL_CTX *ctx))();
 void SSL_CTX_set_verify(SSL_CTX *ctx,int mode,int (*callback)());
-void SSL_CTX_set_cert_verify_cb(SSL_CTX *ctx, int (*cb)(),char *arg);
+void SSL_CTX_set_app_verify_cb(SSL_CTX *ctx, int (*cb)(),char *arg);
 int SSL_CTX_use_RSAPrivateKey(SSL_CTX *ctx, RSA *rsa);
 int SSL_CTX_use_RSAPrivateKey_ASN1(SSL_CTX *ctx, unsigned char *d, long len);
 int SSL_CTX_use_PrivateKey(SSL_CTX *ctx, EVP_PKEY *pkey);
@@ -864,7 +965,7 @@ int SSL_CTX_check_private_key(SSL_CTX *ctx);
 int SSL_check_private_key(SSL *ctx);
 
 SSL *	SSL_new(SSL_CTX *ctx);
-void    SSL_clear(SSL *s);
+int	SSL_clear(SSL *s);
 void	SSL_free(SSL *ssl);
 int 	SSL_accept(SSL *ssl);
 int 	SSL_connect(SSL *ssl);
@@ -942,8 +1043,8 @@ int SSL_CTX_set_default_verify_paths(SSL_CTX *ctx);
 int SSL_CTX_load_verify_locations(SSL_CTX *ctx,char *CAfile,char *CApath);
 SSL_SESSION *SSL_get_session(SSL *ssl);
 SSL_CTX *SSL_get_SSL_CTX(SSL *ssl);
-void SSL_set_info_callback(SSL *ssl,void (*cb)());
-void (*SSL_get_info_callback(SSL *ssl))();
+void SSL_set_info_cb(SSL *ssl,void (*cb)());
+void (*SSL_get_info_cb(SSL *ssl))();
 int SSL_state(SSL *ssl);
 
 void SSL_set_verify_result(SSL *ssl,long v);
@@ -978,7 +1079,7 @@ void BIO_ssl_shutdown();
 int	SSL_CTX_set_cipher_list();
 SSL_CTX *SSL_CTX_new();
 void	SSL_CTX_free();
-void	SSL_clear();
+int	SSL_clear();
 void	SSL_CTX_flush_sessions();
 
 SSL_CIPHER *SSL_get_current_cipher();
@@ -1056,9 +1157,9 @@ X509 *	SSL_get_peer_certificate();
 STACK *	SSL_get_peer_cert_chain();
 
 int SSL_CTX_get_verify_mode();
-int (*SSL_CTX_get_verify_callback())();
+int (*SSL_CTX_get_verify_cb())();
 void SSL_CTX_set_verify();
-void SSL_CTX_set_cert_verify_cb();
+void SSL_CTX_set_app_verify_cb();
 int SSL_CTX_use_RSAPrivateKey();
 int SSL_CTX_use_RSAPrivateKey_ASN1();
 int SSL_CTX_use_PrivateKey();
@@ -1072,7 +1173,7 @@ int SSL_CTX_check_private_key();
 int SSL_check_private_key();
 
 SSL *	SSL_new();
-void    SSL_clear();
+int	SSL_clear();
 void	SSL_free();
 int 	SSL_accept();
 int 	SSL_connect();
@@ -1153,8 +1254,8 @@ int SSL_CTX_set_default_verify_paths();
 int SSL_CTX_load_verify_locations();
 SSL_SESSION *SSL_get_session();
 SSL_CTX *SSL_get_SSL_CTX();
-void SSL_set_info_callback();
-void (*SSL_get_info_callback())();
+void SSL_set_info_cb();
+void (*SSL_get_info_cb())();
 int SSL_state();
 void SSL_set_verify_result();
 long SSL_get_verify_result();
@@ -1228,69 +1329,78 @@ int SSL_get_ex_data_X509_STORE_CTX_idx();
 #define SSL_F_SSL3_GET_SERVER_CERTIFICATE		 144
 #define SSL_F_SSL3_GET_SERVER_DONE			 145
 #define SSL_F_SSL3_GET_SERVER_HELLO			 146
-#define SSL_F_SSL3_OUTPUT_CERT_CHAIN			 147
-#define SSL_F_SSL3_READ_BYTES				 148
-#define SSL_F_SSL3_READ_N				 149
-#define SSL_F_SSL3_SEND_CERTIFICATE_REQUEST		 150
-#define SSL_F_SSL3_SEND_CLIENT_CERTIFICATE		 151
-#define SSL_F_SSL3_SEND_CLIENT_KEY_EXCHANGE		 152
-#define SSL_F_SSL3_SEND_CLIENT_VERIFY			 153
-#define SSL_F_SSL3_SEND_SERVER_CERTIFICATE		 154
-#define SSL_F_SSL3_SEND_SERVER_KEY_EXCHANGE		 155
-#define SSL_F_SSL3_SETUP_BUFFERS			 156
-#define SSL_F_SSL3_SETUP_KEY_BLOCK			 157
-#define SSL_F_SSL3_WRITE_BYTES				 158
-#define SSL_F_SSL3_WRITE_PENDING			 159
+#define SSL_F_SSL3_OUTPUT_CERT_CHAIN			 148
+#define SSL_F_SSL3_READ_BYTES				 149
+#define SSL_F_SSL3_READ_N				 150
+#define SSL_F_SSL3_SEND_CERTIFICATE_REQUEST		 151
+#define SSL_F_SSL3_SEND_CLIENT_CERTIFICATE		 152
+#define SSL_F_SSL3_SEND_CLIENT_KEY_EXCHANGE		 153
+#define SSL_F_SSL3_SEND_CLIENT_VERIFY			 154
+#define SSL_F_SSL3_SEND_SERVER_CERTIFICATE		 155
+#define SSL_F_SSL3_SEND_SERVER_KEY_EXCHANGE		 156
+#define SSL_F_SSL3_SETUP_BUFFERS			 157
+#define SSL_F_SSL3_SETUP_KEY_BLOCK			 158
+#define SSL_F_SSL3_WRITE_BYTES				 159
+#define SSL_F_SSL3_WRITE_PENDING			 160
 #define SSL_F_SSL_BAD_METHOD				 161
 #define SSL_F_SSL_BYTES_TO_CIPHER_LIST			 162
 #define SSL_F_SSL_CERT_NEW				 163
-#define SSL_F_SSL_CHECK_PRIVATE_KEY			 163
-#define SSL_F_SSL_CREATE_CIPHER_LIST			 164
-#define SSL_F_SSL_CTX_CHECK_PRIVATE_KEY			 165
-#define SSL_F_SSL_CTX_NEW				 166
-#define SSL_F_SSL_CTX_SET_SSL_VERSION			 167
-#define SSL_F_SSL_CTX_USE_CERTIFICATE			 168
-#define SSL_F_SSL_CTX_USE_CERTIFICATE_ASN1		 169
-#define SSL_F_SSL_CTX_USE_CERTIFICATE_FILE		 170
-#define SSL_F_SSL_CTX_USE_PRIVATEKEY			 171
-#define SSL_F_SSL_CTX_USE_PRIVATEKEY_ASN1		 172
-#define SSL_F_SSL_CTX_USE_PRIVATEKEY_FILE		 173
-#define SSL_F_SSL_CTX_USE_RSAPRIVATEKEY			 174
-#define SSL_F_SSL_CTX_USE_RSAPRIVATEKEY_ASN1		 175
-#define SSL_F_SSL_CTX_USE_RSAPRIVATEKEY_FILE		 176
+#define SSL_F_SSL_CHECK_PRIVATE_KEY			 164
+#define SSL_F_SSL_CREATE_CIPHER_LIST			 166
+#define SSL_F_SSL_CTX_CHECK_PRIVATE_KEY			 167
+#define SSL_F_SSL_CTX_NEW				 168
+#define SSL_F_SSL_CTX_SET_SSL_VERSION			 169
+#define SSL_F_SSL_CTX_USE_CERTIFICATE			 170
+#define SSL_F_SSL_CTX_USE_CERTIFICATE_ASN1		 171
+#define SSL_F_SSL_CTX_USE_CERTIFICATE_FILE		 172
+#define SSL_F_SSL_CTX_USE_PRIVATEKEY			 173
+#define SSL_F_SSL_CTX_USE_PRIVATEKEY_ASN1		 174
+#define SSL_F_SSL_CTX_USE_PRIVATEKEY_FILE		 175
+#define SSL_F_SSL_CTX_USE_RSAPRIVATEKEY			 176
+#define SSL_F_SSL_CTX_USE_RSAPRIVATEKEY_ASN1		 177
+#define SSL_F_SSL_CTX_USE_RSAPRIVATEKEY_FILE		 178
 #define SSL_F_SSL_DO_HANDSHAKE				 180
-#define SSL_F_SSL_GET_NEW_SESSION			 178
-#define SSL_F_SSL_GET_SERVER_SEND_CERT			 179
-#define SSL_F_SSL_GET_SIGN_PKEY				 180
-#define SSL_F_SSL_INIT_WBIO_BUFFER			 181
-#define SSL_F_SSL_LOAD_CLIENT_CA_FILE			 182
-#define SSL_F_SSL_NEW					 183
-#define SSL_F_SSL_RSA_PRIVATE_DECRYPT			 184
-#define SSL_F_SSL_RSA_PUBLIC_ENCRYPT			 185
+#define SSL_F_SSL_GET_NEW_SESSION			 181
+#define SSL_F_SSL_GET_SERVER_SEND_CERT			 182
+#define SSL_F_SSL_GET_SIGN_PKEY				 183
+#define SSL_F_SSL_INIT_WBIO_BUFFER			 184
+#define SSL_F_SSL_LOAD_CLIENT_CA_FILE			 185
+#define SSL_F_SSL_NEW					 186
+#define SSL_F_SSL_RSA_PRIVATE_DECRYPT			 187
+#define SSL_F_SSL_RSA_PUBLIC_ENCRYPT			 188
 #define SSL_F_SSL_SESSION_NEW				 189
-#define SSL_F_SSL_SESSION_PRINT_FP			 187
-#define SSL_F_SSL_SET_CERT				 188
-#define SSL_F_SSL_SET_FD				 189
-#define SSL_F_SSL_SET_PKEY				 190
-#define SSL_F_SSL_SET_RFD				 191
-#define SSL_F_SSL_SET_SESSION				 192
-#define SSL_F_SSL_SET_WFD				 193
+#define SSL_F_SSL_SESSION_PRINT_FP			 190
+#define SSL_F_SSL_SET_CERT				 191
+#define SSL_F_SSL_SET_FD				 192
+#define SSL_F_SSL_SET_PKEY				 194
+#define SSL_F_SSL_SET_RFD				 195
+#define SSL_F_SSL_SET_SESSION				 196
+#define SSL_F_SSL_SET_WFD				 197
 #define SSL_F_SSL_UNDEFINED_FUNCTION			 198
-#define SSL_F_SSL_USE_CERTIFICATE			 195
-#define SSL_F_SSL_USE_CERTIFICATE_ASN1			 196
-#define SSL_F_SSL_USE_CERTIFICATE_FILE			 197
+#define SSL_F_SSL_USE_CERTIFICATE			 199
+#define SSL_F_SSL_USE_CERTIFICATE_ASN1			 200
+#define SSL_F_SSL_USE_CERTIFICATE_FILE			 201
 #define SSL_F_SSL_USE_PRIVATEKEY			 202
-#define SSL_F_SSL_USE_PRIVATEKEY_ASN1			 199
-#define SSL_F_SSL_USE_PRIVATEKEY_FILE			 200
-#define SSL_F_SSL_USE_RSAPRIVATEKEY			 201
-#define SSL_F_SSL_USE_RSAPRIVATEKEY_ASN1		 202
-#define SSL_F_SSL_USE_RSAPRIVATEKEY_FILE		 203
-#define SSL_F_SSL_VERIFY_CERT_CHAIN			 204
+#define SSL_F_SSL_USE_PRIVATEKEY_ASN1			 203
+#define SSL_F_SSL_USE_PRIVATEKEY_FILE			 204
+#define SSL_F_SSL_USE_RSAPRIVATEKEY			 205
+#define SSL_F_SSL_USE_RSAPRIVATEKEY_ASN1		 206
+#define SSL_F_SSL_USE_RSAPRIVATEKEY_FILE		 207
+#define SSL_F_SSL_VERIFY_CERT_CHAIN			 208
 #define SSL_F_SSL_WRITE					 209
-#define SSL_F_TLS1_CHANGE_CIPHER_STATE			 206
-#define SSL_F_TLS1_ENC					 207
-#define SSL_F_TLS1_SETUP_KEY_BLOCK			 208
-#define SSL_F_WRITE_PENDING				 209
+#define SSL_F_TLS1_CHANGE_CIPHER_STATE			 210
+#define SSL_F_TLS1_ENC					 211
+#define SSL_F_TLS1_SETUP_KEY_BLOCK			 212
+#define SSL_F_WRITE_PENDING				 213
+
+/* Faydark: RSA's numbers, in their order; the names are ours */
+#define SSL_F_SSL3_NEW					 147
+#define SSL_F_SSL_CLEAR					 165
+#define SSL_F_SSL3_SET_TMP_DH				 214
+#define SSL_F_SSL3_SET_TMP_RSA				 215
+#define SSL_F_SSL3_CTX_SET_TMP_DH			 217
+#define SSL_F_SSL2_ALLOC_READ_BUF			 218
+#define SSL_F_SSL2_SETUP_BUFFERS			 219
 
 /* Reason codes. */
 #define SSL_R_APP_DATA_IN_HANDSHAKE			 100
@@ -1381,39 +1491,40 @@ int SSL_get_ex_data_X509_STORE_CTX_idx();
 #define SSL_R_NO_CIPHER_MATCH				 185
 #define SSL_R_NO_CLIENT_CERT_RECEIVED			 186
 #define SSL_R_NO_COMPRESSION_SPECIFIED			 187
-#define SSL_R_NO_PRIVATEKEY				 188
-#define SSL_R_NO_PRIVATE_KEY_ASSIGNED			 189
-#define SSL_R_NO_PROTOCOLS_AVAILABLE			 190
-#define SSL_R_NO_PUBLICKEY				 191
-#define SSL_R_NO_SHARED_CIPHER				 192
-#define SSL_R_NO_VERIFY_CALLBACK			 193
-#define SSL_R_NULL_SSL_CTX				 194
-#define SSL_R_NULL_SSL_METHOD_PASSED			 195
-#define SSL_R_OLD_SESSION_CIPHER_NOT_RETURNED		 196
-#define SSL_R_PACKET_LENGTH_TOO_LONG			 197
-#define SSL_R_PEER_DID_NOT_RETURN_A_CERTIFICATE		 198
-#define SSL_R_PEER_ERROR				 199
-#define SSL_R_PEER_ERROR_CERTIFICATE			 200
-#define SSL_R_PEER_ERROR_NO_CERTIFICATE			 201
-#define SSL_R_PEER_ERROR_NO_CIPHER			 202
-#define SSL_R_PEER_ERROR_UNSUPPORTED_CERTIFICATE_TYPE	 203
-#define SSL_R_PRE_MAC_LENGTH_TOO_LONG			 204
-#define SSL_R_PROBLEMS_MAPPING_CIPHER_FUNCTIONS		 205
+#define SSL_R_NO_METHOD_SPECIFIED			 188 /* RSA's */
+#define SSL_R_NO_PRIVATEKEY				 189
+#define SSL_R_NO_PRIVATE_KEY_ASSIGNED			 190
+#define SSL_R_NO_PROTOCOLS_AVAILABLE			 191
+#define SSL_R_NO_PUBLICKEY				 192
+#define SSL_R_NO_SHARED_CIPHER				 193
+#define SSL_R_NO_VERIFY_CALLBACK			 194
+#define SSL_R_NULL_SSL_CTX				 195
+#define SSL_R_NULL_SSL_METHOD_PASSED			 196
+#define SSL_R_OLD_SESSION_CIPHER_NOT_RETURNED		 197
+#define SSL_R_PACKET_LENGTH_TOO_LONG			 198
+#define SSL_R_PEER_DID_NOT_RETURN_A_CERTIFICATE		 199
+#define SSL_R_PEER_ERROR				 200
+#define SSL_R_PEER_ERROR_CERTIFICATE			 201
+#define SSL_R_PEER_ERROR_NO_CERTIFICATE			 202
+#define SSL_R_PEER_ERROR_NO_CIPHER			 203
+#define SSL_R_PEER_ERROR_UNSUPPORTED_CERTIFICATE_TYPE	 204
+#define SSL_R_PRE_MAC_LENGTH_TOO_LONG			 205
+#define SSL_R_PROBLEMS_MAPPING_CIPHER_FUNCTIONS		 206
 #define SSL_R_PROTOCOL_IS_SHUTDOWN			 207
-#define SSL_R_PUBLIC_KEY_ENCRYPT_ERROR			 207
-#define SSL_R_PUBLIC_KEY_IS_NOT_RSA			 208
-#define SSL_R_PUBLIC_KEY_NOT_RSA			 209
-#define SSL_R_READ_BIO_NOT_SET				 210
-#define SSL_R_READ_WRONG_PACKET_TYPE			 211
-#define SSL_R_RECORD_LENGTH_MISMATCH			 212
-#define SSL_R_RECORD_TOO_LARGE				 213
-#define SSL_R_REQUIRED_CIPHER_MISSING			 214
-#define SSL_R_REUSE_CERT_LENGTH_NOT_ZERO		 215
-#define SSL_R_REUSE_CERT_TYPE_NOT_ZERO			 216
-#define SSL_R_REUSE_CIPHER_LIST_NOT_ZERO		 217
-#define SSL_R_SHORT_READ				 218
-#define SSL_R_SIGNATURE_FOR_NON_SIGNING_CERTIFICATE	 219
-#define SSL_R_SSL3_SESSION_ID_TOO_SHORT			 220
+#define SSL_R_PUBLIC_KEY_ENCRYPT_ERROR			 208
+#define SSL_R_PUBLIC_KEY_IS_NOT_RSA			 209
+#define SSL_R_PUBLIC_KEY_NOT_RSA			 210
+#define SSL_R_READ_BIO_NOT_SET				 211
+#define SSL_R_READ_WRONG_PACKET_TYPE			 212
+#define SSL_R_RECORD_LENGTH_MISMATCH			 213
+#define SSL_R_RECORD_TOO_LARGE				 214
+#define SSL_R_REQUIRED_CIPHER_MISSING			 215
+#define SSL_R_REUSE_CERT_LENGTH_NOT_ZERO		 216
+#define SSL_R_REUSE_CERT_TYPE_NOT_ZERO			 217
+#define SSL_R_REUSE_CIPHER_LIST_NOT_ZERO		 218
+#define SSL_R_SHORT_READ				 220
+#define SSL_R_SIGNATURE_FOR_NON_SIGNING_CERTIFICATE	 221
+#define SSL_R_SSL3_SESSION_ID_TOO_SHORT			 222
 #define SSL_R_SSLV3_ALERT_BAD_CERTIFICATE		 1042
 #define SSL_R_SSLV3_ALERT_BAD_RECORD_MAC		 1020
 #define SSL_R_SSLV3_ALERT_CERTIFICATE_EXPIRED		 1045
@@ -1423,17 +1534,17 @@ int SSL_get_ex_data_X509_STORE_CTX_idx();
 #define SSL_R_SSLV3_ALERT_HANDSHAKE_FAILURE		 1040
 #define SSL_R_SSLV3_ALERT_ILLEGAL_PARAMETER		 1047
 #define SSL_R_SSLV3_ALERT_NO_CERTIFICATE		 1041
-#define SSL_R_SSLV3_ALERT_PEER_ERROR_CERTIFICATE	 221
-#define SSL_R_SSLV3_ALERT_PEER_ERROR_NO_CERTIFICATE	 222
-#define SSL_R_SSLV3_ALERT_PEER_ERROR_NO_CIPHER		 223
-#define SSL_R_SSLV3_ALERT_PEER_ERROR_UNSUPPORTED_CERTIFICATE_TYPE 224
+#define SSL_R_SSLV3_ALERT_PEER_ERROR_CERTIFICATE	 223
+#define SSL_R_SSLV3_ALERT_PEER_ERROR_NO_CERTIFICATE	 224
+#define SSL_R_SSLV3_ALERT_PEER_ERROR_NO_CIPHER		 225
+#define SSL_R_SSLV3_ALERT_PEER_ERROR_UNSUPPORTED_CERTIFICATE_TYPE 226
 #define SSL_R_SSLV3_ALERT_UNEXPECTED_MESSAGE		 1010
-#define SSL_R_SSLV3_ALERT_UNKNOWN_REMOTE_ERROR_TYPE	 225
+#define SSL_R_SSLV3_ALERT_UNKNOWN_REMOTE_ERROR_TYPE	 227
 #define SSL_R_SSLV3_ALERT_UNSUPPORTED_CERTIFICATE	 1043
-#define SSL_R_SSL_CTX_HAS_NO_DEFAULT_SSL_VERSION	 226
-#define SSL_R_SSL_HANDSHAKE_FAILURE			 227
-#define SSL_R_SSL_LIBRARY_HAS_NO_CIPHERS		 228
-#define SSL_R_SSL_SESSION_ID_IS_DIFFERENT		 229
+#define SSL_R_SSL_CTX_HAS_NO_DEFAULT_SSL_VERSION	 228
+#define SSL_R_SSL_HANDSHAKE_FAILURE			 229
+#define SSL_R_SSL_LIBRARY_HAS_NO_CIPHERS		 230
+#define SSL_R_SSL_SESSION_ID_IS_DIFFERENT		 231
 #define SSL_R_TLSV1_ALERT_ACCESS_DENIED			 1049
 #define SSL_R_TLSV1_ALERT_DECODE_ERROR			 1050
 #define SSL_R_TLSV1_ALERT_DECRYPTION_FAILED		 1021
@@ -1446,45 +1557,49 @@ int SSL_get_ex_data_X509_STORE_CTX_idx();
 #define SSL_R_TLSV1_ALERT_RECORD_OVERFLOW		 1022
 #define SSL_R_TLSV1_ALERT_UNKNOWN_CA			 1048
 #define SSL_R_TLSV1_ALERT_USER_CANCLED			 1090
-#define SSL_R_TLS_CLIENT_CERT_REQ_WITH_ANON_CIPHER	 230
-#define SSL_R_TLS_PEER_DID_NOT_RESPOND_WITH_CERTIFICATE_LIST 231
-#define SSL_R_TLS_RSA_ENCRYPTED_VALUE_LENGTH_IS_WRONG	 232
-#define SSL_R_TRIED_TO_USE_UNSUPPORTED_CIPHER		 233
-#define SSL_R_UNABLE_TO_DECODE_DH_CERTS			 234
-#define SSL_R_UNABLE_TO_EXTRACT_PUBLIC_KEY		 235
-#define SSL_R_UNABLE_TO_FIND_DH_PARAMETERS		 236
-#define SSL_R_UNABLE_TO_FIND_PUBLIC_KEY_PARAMETERS	 237
-#define SSL_R_UNABLE_TO_FIND_SSL_METHOD			 238
-#define SSL_R_UNABLE_TO_LOAD_SSL2_MD5_ROUTINES		 239
-#define SSL_R_UNABLE_TO_LOAD_SSL3_MD5_ROUTINES		 240
-#define SSL_R_UNABLE_TO_LOAD_SSL3_SHA1_ROUTINES		 241
-#define SSL_R_UNEXPECTED_MESSAGE			 242
-#define SSL_R_UNEXPECTED_RECORD				 243
-#define SSL_R_UNKNOWN_ALERT_TYPE			 244
-#define SSL_R_UNKNOWN_CERTIFICATE_TYPE			 245
-#define SSL_R_UNKNOWN_CIPHER_RETURNED			 246
-#define SSL_R_UNKNOWN_CIPHER_TYPE			 247
-#define SSL_R_UNKNOWN_KEY_EXCHANGE_TYPE			 248
-#define SSL_R_UNKNOWN_PKEY_TYPE				 249
-#define SSL_R_UNKNOWN_PROTOCOL				 250
-#define SSL_R_UNKNOWN_REMOTE_ERROR_TYPE			 251
-#define SSL_R_UNKNOWN_SSL_VERSION			 252
-#define SSL_R_UNKNOWN_STATE				 253
-#define SSL_R_UNSUPPORTED_CIPHER			 254
-#define SSL_R_UNSUPPORTED_COMPRESSION_ALGORITHM		 255
-#define SSL_R_UNSUPPORTED_PROTOCOL			 256
-#define SSL_R_UNSUPPORTED_SSL_VERSION			 257
-#define SSL_R_WRITE_BIO_NOT_SET				 258
-#define SSL_R_WRONG_CIPHER_RETURNED			 259
-#define SSL_R_WRONG_MESSAGE_TYPE			 260
-#define SSL_R_WRONG_NUMBER_OF_KEY_BITS			 261
-#define SSL_R_WRONG_SIGNATURE_LENGTH			 262
-#define SSL_R_WRONG_SIGNATURE_SIZE			 263
-#define SSL_R_WRONG_SSL_VERSION				 264
-#define SSL_R_WRONG_VERSION_NUMBER			 265
-#define SSL_R_X509_LIB					 266
-#define SSL_R_X509_VERIFICATION_SETUP_PROBLEMS		 267
+#define SSL_R_TLS_CLIENT_CERT_REQ_WITH_ANON_CIPHER	 232
+#define SSL_R_TLS_PEER_DID_NOT_RESPOND_WITH_CERTIFICATE_LIST 233
+#define SSL_R_TLS_RSA_ENCRYPTED_VALUE_LENGTH_IS_WRONG	 234
+#define SSL_R_TRIED_TO_USE_UNSUPPORTED_CIPHER		 235
+#define SSL_R_UNABLE_TO_DECODE_DH_CERTS			 236
+#define SSL_R_UNABLE_TO_EXTRACT_PUBLIC_KEY		 237
+#define SSL_R_UNABLE_TO_FIND_DH_PARAMETERS		 238
+#define SSL_R_UNABLE_TO_FIND_PUBLIC_KEY_PARAMETERS	 239
+#define SSL_R_UNABLE_TO_FIND_SSL_METHOD			 240
+#define SSL_R_UNABLE_TO_LOAD_SSL2_MD5_ROUTINES		 241
+#define SSL_R_UNABLE_TO_LOAD_SSL3_MD5_ROUTINES		 242
+#define SSL_R_UNABLE_TO_LOAD_SSL3_SHA1_ROUTINES		 243
+#define SSL_R_UNEXPECTED_MESSAGE			 244
+#define SSL_R_UNEXPECTED_RECORD				 245
+#define SSL_R_UNKNOWN_ALERT_TYPE			 246
+#define SSL_R_UNKNOWN_CERTIFICATE_TYPE			 247
+#define SSL_R_UNKNOWN_CIPHER_RETURNED			 248
+#define SSL_R_UNKNOWN_CIPHER_TYPE			 249
+#define SSL_R_UNKNOWN_KEY_EXCHANGE_TYPE			 250
+#define SSL_R_UNKNOWN_PKEY_TYPE				 251
+#define SSL_R_UNKNOWN_PROTOCOL				 252
+#define SSL_R_UNKNOWN_REMOTE_ERROR_TYPE			 253
+#define SSL_R_UNKNOWN_SSL_VERSION			 254
+#define SSL_R_UNKNOWN_STATE				 255
+#define SSL_R_UNSUPPORTED_CIPHER			 256
+#define SSL_R_UNSUPPORTED_COMPRESSION_ALGORITHM		 257
+#define SSL_R_UNSUPPORTED_PROTOCOL			 258
+#define SSL_R_UNSUPPORTED_SSL_VERSION			 259
+#define SSL_R_WRITE_BIO_NOT_SET				 260
+#define SSL_R_WRONG_CIPHER_RETURNED			 261
+#define SSL_R_WRONG_MESSAGE_TYPE			 262
+#define SSL_R_WRONG_NUMBER_OF_KEY_BITS			 263
+#define SSL_R_WRONG_SIGNATURE_LENGTH			 264
+#define SSL_R_WRONG_SIGNATURE_SIZE			 265
+#define SSL_R_WRONG_SSL_VERSION				 266
+#define SSL_R_WRONG_VERSION_NUMBER			 267
+#define SSL_R_X509_LIB					 268
+#define SSL_R_X509_VERIFICATION_SETUP_PROBLEMS		 269
  
+/* RSA's */
+#define SSL_R_UNINITIALIZED				 1101
+#define SSL_R_UNABLE_TO_LOAD_DSA_SHA1_ROUTINES		 1102
+
 #ifdef  __cplusplus
 }
 #endif

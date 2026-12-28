@@ -58,10 +58,21 @@
 
 #include <stdio.h>
 #include "evp.h"
-#include "hmac.h"
 #include "ssl_locl.h"
 
-static void tls1_P_hash(md,sec,sec_len,seed,seed_len,out,olen)
+/* Faydark: RSA's HMAC_CTX is allocated and its functions return 0 for an
+ * error; SSLeay's hmac.h has them as void */
+typedef struct hmac_ctx_st HMAC_CTX;
+#define HMAC_MAX_MD_CBLOCK	64
+HMAC_CTX *HMAC_new();
+void HMAC_free();
+int HMAC_Init();
+void HMAC_Update();
+int HMAC_Final();
+int HMAC_copy();
+EVP_MD *HMAC_digest();
+
+static int tls1_P_hash(md,sec,sec_len,seed,seed_len,out,olen)
 EVP_MD *md;
 unsigned char *sec;
 int sec_len;
@@ -70,47 +81,53 @@ int seed_len;
 unsigned char *out;
 int olen;
 	{
-	int chunk,n;
+	int chunk,ret=0;
 	unsigned int j;
-	HMAC_CTX ctx;
-	HMAC_CTX ctx_tmp;
+	HMAC_CTX *ctx;
+	HMAC_CTX *ctx_tmp;
 	unsigned char A1[HMAC_MAX_MD_CBLOCK];
 	unsigned int A1_len;
 	
 	chunk=EVP_MD_size(md);
 
-	HMAC_Init(&ctx,sec,sec_len,md);
-	HMAC_Update(&ctx,seed,seed_len);
-	HMAC_Final(&ctx,A1,&A1_len);
+	ctx=HMAC_new();
+	ctx_tmp=HMAC_new();
+	if ((ctx == NULL) || (ctx_tmp == NULL)) goto err;
 
-	n=0;
+	if (!HMAC_Init(ctx,sec,sec_len,md)) goto err;
+	HMAC_Update(ctx,seed,seed_len);
+	if (!HMAC_Final(ctx,A1,&A1_len)) goto err;
+
 	for (;;)
 		{
-		HMAC_Init(&ctx,NULL,0,NULL); /* re-init */
-		HMAC_Update(&ctx,A1,A1_len);
-		memcpy(&ctx_tmp,&ctx,sizeof(ctx)); /* Copy for A2 */ /* not needed for last one */
-		HMAC_Update(&ctx,seed,seed_len);
+		if (!HMAC_Init(ctx,NULL,0,NULL)) goto err; /* re-init */
+		HMAC_Update(ctx,A1,A1_len);
+		if (!HMAC_copy(ctx_tmp,ctx)) goto err; /* Copy for A2 */ /* not needed for last one */
+		HMAC_Update(ctx,seed,seed_len);
 
 		if (olen > chunk)
 			{
-			HMAC_Final(&ctx,out,&j);
+			if (!HMAC_Final(ctx,out,&j)) goto err;
 			out+=j;
 			olen-=j;
-			HMAC_Final(&ctx_tmp,A1,&A1_len); /* calc the next A1 value */
+			HMAC_Final(ctx_tmp,A1,&A1_len); /* calc the next A1 value */
 			}
 		else	/* last one */
 			{
-			HMAC_Final(&ctx,A1,&A1_len);
+			if (!HMAC_Final(ctx,A1,&A1_len)) goto err;
 			memcpy(out,A1,olen);
 			break;
 			}
 		}
-	HMAC_cleanup(&ctx);
-	HMAC_cleanup(&ctx_tmp);
+	ret=1;
+err:
+	if (ctx != NULL) HMAC_free(ctx);
+	if (ctx_tmp != NULL) HMAC_free(ctx_tmp);
 	memset(A1,0,sizeof(A1));
+	return(ret);
 	}
 
-static void tls1_PRF(md5,sha1,label,label_len,sec,slen,out1,out2,olen)
+static int tls1_PRF(md5,sha1,label,label_len,sec,slen,out1,out2,olen)
 EVP_MD *md5;
 EVP_MD *sha1;
 unsigned char *label;
@@ -130,14 +147,16 @@ int olen;
 	len+=(slen&1); /* add for odd, make longer */
 
 	
-	tls1_P_hash(md5 ,S1,len,label,label_len,out1,olen);
-	tls1_P_hash(sha1,S2,len,label,label_len,out2,olen);
+	if (!tls1_P_hash(md5 ,S1,len,label,label_len,out1,olen) ||
+		!tls1_P_hash(sha1,S2,len,label,label_len,out2,olen))
+		return(0);
 
 	for (i=0; i<olen; i++)
 		out1[i]^=out2[i];
+	return(1);
 	}
 
-static void tls1_generate_key_block(s,km,tmp,num)
+static int tls1_generate_key_block(s,km,tmp,num)
 SSL *s;
 unsigned char *km,*tmp;
 int num;
@@ -155,99 +174,69 @@ int num;
 	memcpy(p,s->s3->client_random,SSL3_RANDOM_SIZE);
 	p+=SSL3_RANDOM_SIZE;
 
-	tls1_PRF(s->ctx->md5,s->ctx->sha1,buf,(int)(p-buf),
+	return(tls1_PRF(s->ctx->md5,s->ctx->sha1,buf,(int)(p-buf),
 		s->session->master_key,s->session->master_key_length,
-		km,tmp,num);
+		km,tmp,num));
 	}
 
 int tls1_change_cipher_state(s,which)
 SSL *s;
 int which;
 	{
-	unsigned char *p,*key_block,*mac_secret;
+	unsigned char *p,*mac_secret;
 	unsigned char *exp_label,buf[TLS_MD_MAX_CONST_SIZE+
 		SSL3_RANDOM_SIZE*2];
 	unsigned char tmp1[EVP_MAX_KEY_LENGTH];
 	unsigned char tmp2[EVP_MAX_KEY_LENGTH];
 	unsigned char iv1[EVP_MAX_IV_LENGTH*2];
 	unsigned char iv2[EVP_MAX_IV_LENGTH*2];
-	unsigned char *ms,*key,*iv,*er1,*er2;
+	unsigned char *ms,*key,*iv;
 	int client_write;
 	EVP_CIPHER_CTX *dd;
 	EVP_CIPHER *c;
-	COMP_METHOD *comp;
 	EVP_MD *m;
-	int exp,n,i,j,k,exp_label_len;
+	SSL_CRYPT_STATE *state;	/* RSA's */
+	int exp,n,i,j,k;
 
 	exp=(s->s3->tmp.new_cipher->algorithms & SSL_EXPORT)?1:0;
 	c=s->s3->tmp.new_sym_enc;
 	m=s->s3->tmp.new_hash;
-	comp=s->s3->tmp.new_compression;
-	key_block=s->s3->tmp.key_block;
 
 	if (which & SSL3_CC_READ)
 		{
-		if ((s->enc_read_ctx == NULL) &&
-			((s->enc_read_ctx=(EVP_CIPHER_CTX *)
-			Malloc(sizeof(EVP_CIPHER_CTX))) == NULL))
-			goto err;
-		dd= s->enc_read_ctx;
-		s->read_hash=m;
-		if (s->expand != NULL)
-			{
-			COMP_CTX_free(s->expand);
-			s->expand=NULL;
-			}
-		if (comp != NULL)
-			{
-			s->expand=COMP_CTX_new(comp);
-			if (s->expand == NULL)
-				{
-				SSLerr(SSL_F_TLS1_CHANGE_CIPHER_STATE,SSL_R_COMPRESSION_LIBRARY_ERROR);
-				goto err2;
-				}
-			s->s3->rrec.comp=(unsigned char *)
-				Malloc(SSL3_RT_MAX_ENCRYPTED_LENGTH);
-			if (s->s3->rrec.comp == NULL)
-				goto err;
-			}
 		memset(&(s->s3->read_sequence[0]),0,8);
+		state= &(s->read);
 		mac_secret= &(s->s3->read_mac_secret[0]);
 		}
 	else
 		{
-		if ((s->enc_write_ctx == NULL) &&
-			((s->enc_write_ctx=(EVP_CIPHER_CTX *)
-			Malloc(sizeof(EVP_CIPHER_CTX))) == NULL))
-			goto err;
-		dd= s->enc_write_ctx;
-		s->write_hash=m;
-		if (s->compress != NULL)
-			{
-			COMP_CTX_free(s->compress);
-			s->compress=NULL;
-			}
-		if (comp != NULL)
-			{
-			s->compress=COMP_CTX_new(comp);
-			if (s->compress == NULL)
-				{
-				SSLerr(SSL_F_TLS1_CHANGE_CIPHER_STATE,SSL_R_COMPRESSION_LIBRARY_ERROR);
-				goto err2;
-				}
-			}
 		memset(&(s->s3->write_sequence[0]),0,8);
+		state= &(s->write);
 		mac_secret= &(s->s3->write_mac_secret[0]);
 		}
 
-	EVP_CIPHER_CTX_init(dd);
+	if (state->cipher == NULL)
+		{
+		if ((state->cipher=EVP_CIPHER_CTX_new()) == NULL)
+			goto err;
+		}
+	if (state->mac == NULL)
+		{
+		if ((state->mac=(EVP_MD_CTX *)HMAC_new()) == NULL)
+			goto err;
+		}
+	s->mac_free=HMAC_free;
+	if (!HMAC_Init(state->mac,NULL,0,m))
+		goto err;
+	state->mac_size=EVP_MD_size(m);
+	dd=state->cipher;
+	if (!EVP_CIPHER_CTX_init(dd))
+		goto err;
 
 	p=s->s3->tmp.key_block;
 	i=EVP_MD_size(m);
-	j=(exp)?5:EVP_CIPHER_key_length(c);
+	j=(exp)?SSL_EXP_KEY_BYTES(s->s3->tmp.new_cipher):EVP_CIPHER_key_length(c);
 	k=EVP_CIPHER_iv_length(c);
-	er1= &(s->s3->client_random[0]);
-	er2= &(s->s3->server_random[0]);
 	if (	(which == SSL3_CHANGE_CIPHER_CLIENT_WRITE) ||
 		(which == SSL3_CHANGE_CIPHER_SERVER_READ))
 		{
@@ -255,7 +244,6 @@ int which;
 		key= &(p[ n]); n+=j+j;
 		iv=  &(p[ n]); n+=k+k;
 		exp_label=(unsigned char *)TLS_MD_CLIENT_WRITE_KEY_CONST;
-		exp_label_len=TLS_MD_CLIENT_WRITE_KEY_CONST_SIZE;
 		client_write=1;
 		}
 	else
@@ -265,7 +253,6 @@ int which;
 		key= &(p[ n]); n+=j+k;
 		iv=  &(p[ n]); n+=k;
 		exp_label=(unsigned char *)TLS_MD_SERVER_WRITE_KEY_CONST;
-		exp_label_len=TLS_MD_SERVER_WRITE_KEY_CONST_SIZE;
 		client_write=0;
 		}
 
@@ -276,24 +263,21 @@ int which;
 		}
 
 	memcpy(mac_secret,ms,i);
-#ifdef TLS_DEBUG
-printf("which = %04X\nmac key=",which);
-{ int z; for (z=0; z<i; z++) printf("%02X%c",ms[z],((z+1)%16)?' ':'\n'); }
-#endif
 	if (exp)
 		{
 		/* In here I set both the read and write key/iv to the
 		 * same value since only the correct one will be used :-).
 		 */
 		p=buf;
-		memcpy(p,exp_label,exp_label_len);
-		p+=exp_label_len;
+		memcpy(p,exp_label,TLS_MD_CLIENT_WRITE_KEY_CONST_SIZE);
+		p+=TLS_MD_CLIENT_WRITE_KEY_CONST_SIZE;
 		memcpy(p,s->s3->client_random,SSL3_RANDOM_SIZE);
 		p+=SSL3_RANDOM_SIZE;
 		memcpy(p,s->s3->server_random,SSL3_RANDOM_SIZE);
 		p+=SSL3_RANDOM_SIZE;
-		tls1_PRF(s->ctx->md5,s->ctx->sha1,buf,(int)(p-buf),key,j,
-			tmp1,tmp2,EVP_CIPHER_key_length(c));
+		if (!tls1_PRF(s->ctx->md5,s->ctx->sha1,buf,(int)(p-buf),key,j,
+			tmp1,tmp2,EVP_CIPHER_key_length(c)))
+			return(0);
 		key=tmp1;
 
 		if (k > 0)
@@ -306,8 +290,9 @@ printf("which = %04X\nmac key=",which);
 			p+=SSL3_RANDOM_SIZE;
 			memcpy(p,s->s3->server_random,SSL3_RANDOM_SIZE);
 			p+=SSL3_RANDOM_SIZE;
-			tls1_PRF(s->ctx->md5,s->ctx->sha1,
-				buf,(int)(p-buf),"",0,iv1,iv2,k*2);
+			if (!tls1_PRF(s->ctx->md5,s->ctx->sha1,
+				buf,(int)(p-buf),"",0,iv1,iv2,k*2))
+				goto err2;
 			if (client_write)
 				iv=iv1;
 			else
@@ -317,14 +302,8 @@ printf("which = %04X\nmac key=",which);
 
 	s->session->key_arg_length=0;
 
-	EVP_CipherInit(dd,c,key,iv,(which & SSL3_CC_WRITE));
-#ifdef TLS_DEBUG
-printf("which = %04X\nkey=",which);
-{ int z; for (z=0; z<EVP_CIPHER_key_length(c); z++) printf("%02X%c",key[z],((z+1)%16)?' ':'\n'); }
-printf("\niv=");
-{ int z; for (z=0; z<k; z++) printf("%02X%c",iv[z],((z+1)%16)?' ':'\n'); }
-printf("\n");
-#endif
+	if (!EVP_CipherInit(dd,c,key,iv,(which & SSL3_CC_WRITE)))
+		goto err2;
 
 	memset(tmp1,0,sizeof(tmp1));
 	memset(tmp2,0,sizeof(tmp1));
@@ -343,7 +322,7 @@ SSL *s;
 	unsigned char *p1,*p2;
 	EVP_CIPHER *c;
 	EVP_MD *hash;
-	int num,exp;
+	int num;
 
 	if (s->s3->tmp.key_block_length != 0)
 		return(1);
@@ -357,10 +336,8 @@ SSL *s;
 	s->s3->tmp.new_sym_enc=c;
 	s->s3->tmp.new_hash=hash;
 
-	exp=(s->session->cipher->algorithms & SSL_EXPORT)?1:0;
-
 	num=EVP_CIPHER_key_length(c)+EVP_MD_size(hash)+EVP_CIPHER_iv_length(c);
-	num*=2;
+	num=num*2+1;	/* RSA's: one more */
 
 	ssl3_cleanup_key_block(s);
 
@@ -381,7 +358,8 @@ printf("server random\n");
 printf("pre-master\n");
 { int z; for (z=0; z<s->session->master_key_length; z++) printf("%02X%c",s->session->master_key[z],((z+1)%16)?' ':'\n'); }
 #endif
-	tls1_generate_key_block(s,p1,p2,num);
+	if (!tls1_generate_key_block(s,p1,p2,num))
+		return(0);
 	memset(p2,0,num);
 	Free(p2);
 #ifdef TLS_DEBUG
@@ -401,32 +379,26 @@ int send;
 	{
 	SSL3_RECORD *rec;
 	EVP_CIPHER_CTX *ds;
+	SSL_CRYPT_STATE *state;	/* RSA's */
 	unsigned long l;
-	int bs,i,ii,j,k,n=0;
+	int bs,i,ii,j,k;
 	EVP_CIPHER *enc;
 
 	if (send)
 		{
-		if (s->write_hash != NULL)
-			n=EVP_MD_size(s->write_hash);
-		ds=s->enc_write_ctx;
+		state= &(s->write);
 		rec= &(s->s3->wrec);
-		if (s->enc_write_ctx == NULL)
-			enc=NULL;
-		else
-			enc=EVP_CIPHER_CTX_cipher(s->enc_write_ctx);
 		}
 	else
 		{
-		if (s->read_hash != NULL)
-			n=EVP_MD_size(s->read_hash);
-		ds=s->enc_read_ctx;
+		state= &(s->read);
 		rec= &(s->s3->rrec);
-		if (s->enc_read_ctx == NULL)
-			enc=NULL;
-		else
-			enc=EVP_CIPHER_CTX_cipher(s->enc_read_ctx);
 		}
+	ds=state->cipher;
+	if (ds == NULL)
+		enc=NULL;
+	else
+		enc=EVP_CIPHER_CTX_cipher(ds);
 
 	if ((s->session == NULL) || (ds == NULL) ||
 		(enc == NULL))
@@ -437,7 +409,7 @@ int send;
 	else
 		{
 		l=rec->length;
-		bs=EVP_CIPHER_block_size(ds->cipher);
+		bs=EVP_CIPHER_CTX_block_size(ds);
 
 		if ((bs != 1) && send)
 			{
@@ -458,7 +430,7 @@ int send;
 			rec->length+=i;
 			}
 
-		EVP_Cipher(ds,rec->data,rec->input,l);
+		EVP_Cipher(ds,rec->data,rec->input,(int)l);
 
 		if ((bs != 1) && !send)
 			{
@@ -500,10 +472,10 @@ EVP_MD_CTX *in_ctx;
 unsigned char *out;
 	{
 	unsigned int ret;
-	EVP_MD_CTX ctx;
 
-	memcpy(&ctx,in_ctx,sizeof(EVP_MD_CTX));
-	EVP_DigestFinal(&ctx,out,&ret);
+	if (!EVP_MD_CTX_copy(s->md_ctx,in_ctx))
+		return(0);
+	EVP_DigestFinal(s->md_ctx,out,&ret);
 	return((int)ret);
 	}
 
@@ -515,7 +487,7 @@ int slen;
 unsigned char *out;
 	{
 	unsigned int i;
-	EVP_MD_CTX ctx;
+	int ret;
 	unsigned char buf[TLS_MD_MAX_CONST_SIZE+MD5_DIGEST_LENGTH+SHA_DIGEST_LENGTH];
 	unsigned char *q,buf2[12];
 
@@ -523,19 +495,21 @@ unsigned char *out;
 	memcpy(q,str,slen);
 	q+=slen;
 
-	memcpy(&ctx,in1_ctx,sizeof(EVP_MD_CTX));
-	EVP_DigestFinal(&ctx,q,&i);
+	if (!EVP_MD_CTX_copy(s->md_ctx,in1_ctx))
+		return(0);
+	EVP_DigestFinal(s->md_ctx,q,&i);
 	q+=i;
-	memcpy(&ctx,in2_ctx,sizeof(EVP_MD_CTX));
-	EVP_DigestFinal(&ctx,q,&i);
+	if (!EVP_MD_CTX_copy(s->md_ctx,in2_ctx))
+		return(0);
+	EVP_DigestFinal(s->md_ctx,q,&i);
 	q+=i;
 
-	tls1_PRF(s->ctx->md5,s->ctx->sha1,buf,(int)(q-buf),
+	ret=12;
+	if (!tls1_PRF(s->ctx->md5,s->ctx->sha1,buf,(int)(q-buf),
 		s->session->master_key,s->session->master_key_length,
-		out,buf2,12);
-	memset(&ctx,0,sizeof(EVP_MD_CTX));
-
-	return((int)12);
+		out,buf2,ret))
+		ret=0;
+	return(ret);
 	}
 
 int tls1_mac(ssl,md,send)
@@ -545,10 +519,9 @@ int send;
 	{
 	SSL3_RECORD *rec;
 	unsigned char *mac_sec,*seq;
-	EVP_MD *hash;
+	HMAC_CTX *hmac;
 	unsigned int md_size;
 	int i;
-	HMAC_CTX hmac;
 	unsigned char buf[5]; 
 
 	if (send)
@@ -556,17 +529,17 @@ int send;
 		rec= &(ssl->s3->wrec);
 		mac_sec= &(ssl->s3->write_mac_secret[0]);
 		seq= &(ssl->s3->write_sequence[0]);
-		hash=ssl->write_hash;
+		hmac=(HMAC_CTX *)ssl->write.mac;
 		}
 	else
 		{
 		rec= &(ssl->s3->rrec);
 		mac_sec= &(ssl->s3->read_mac_secret[0]);
 		seq= &(ssl->s3->read_sequence[0]);
-		hash=ssl->read_hash;
+		hmac=(HMAC_CTX *)ssl->read.mac;
 		}
 
-	md_size=EVP_MD_size(hash);
+	md_size=EVP_MD_size(HMAC_digest(hmac));
 
 	buf[0]=rec->type;
 	buf[1]=TLS1_VERSION_MAJOR;
@@ -575,29 +548,17 @@ int send;
 	buf[4]=rec->length&0xff;
 
 	/* I should fix this up TLS TLS TLS TLS TLS XXXXXXXX */
-	HMAC_Init(&hmac,mac_sec,EVP_MD_size(hash),hash);
-	HMAC_Update(&hmac,seq,8);
-	HMAC_Update(&hmac,buf,5);
-	HMAC_Update(&hmac,rec->input,rec->length);
-	HMAC_Final(&hmac,md,&md_size);
-
-#ifdef TLS_DEBUG
-printf("sec=");
-{unsigned int z; for (z=0; z<md_size; z++) printf("%02X ",mac_sec[z]); printf("\n"); }
-printf("seq=");
-{int z; for (z=0; z<8; z++) printf("%02X ",seq[z]); printf("\n"); }
-printf("buf=");
-{int z; for (z=0; z<5; z++) printf("%02X ",buf[z]); printf("\n"); }
-printf("rec=");
-{unsigned int z; for (z=0; z<rec->length; z++) printf("%02X ",buf[z]); printf("\n"); }
-#endif
+	if (!HMAC_Init(hmac,mac_sec,md_size,NULL))
+		return(0);
+	HMAC_Update(hmac,seq,8);
+	HMAC_Update(hmac,buf,5);
+	HMAC_Update(hmac,rec->input,rec->length);
+	if (!HMAC_Final(hmac,md,&md_size))
+		return(0);
 
 	for (i=7; i>=0; i--)
 		if (++seq[i]) break; 
 
-#ifdef TLS_DEBUG
-{unsigned int z; for (z=0; z<md_size; z++) printf("%02X ",md[z]); printf("\n"); }
-#endif
 	return(md_size);
 	}
 
@@ -609,6 +570,7 @@ int len;
 	{
 	unsigned char buf[SSL3_RANDOM_SIZE*2+TLS_MD_MASTER_SECRET_CONST_SIZE];
 	unsigned char buff[SSL_MAX_MASTER_KEY_LENGTH];
+	int ret=SSL3_MASTER_SECRET_SIZE;
 
 	/* Setup the stuff to munge */
 	memcpy(buf,TLS_MD_MASTER_SECRET_CONST,
@@ -617,10 +579,11 @@ int len;
 		s->s3->client_random,SSL3_RANDOM_SIZE);
 	memcpy(&(buf[SSL3_RANDOM_SIZE+TLS_MD_MASTER_SECRET_CONST_SIZE]),
 		s->s3->server_random,SSL3_RANDOM_SIZE);
-	tls1_PRF(s->ctx->md5,s->ctx->sha1,
+	if (!tls1_PRF(s->ctx->md5,s->ctx->sha1,
 		buf,TLS_MD_MASTER_SECRET_CONST_SIZE+SSL3_RANDOM_SIZE*2,p,len,
-		s->session->master_key,buff,SSL3_MASTER_SECRET_SIZE);
-	return(SSL3_MASTER_SECRET_SIZE);
+		s->session->master_key,buff,ret))
+		ret=0;
+	return(ret);
 	}
 
 int tls1_alert_code(code)

@@ -100,6 +100,18 @@ extern "C" {
 #define SSL3_CK_FZA_DMS_FZA_SHA			0x0300001D
 #define SSL3_CK_FZA_DMS_RC4_SHA			0x0300001E
 
+/* RSA's */
+#define SSL3_CK_RSA_RC4_56_SHA                 0x03000064
+#define SSL3_CK_RSA_DES_64_CBC_56_SHA          0x03000062
+#define SSL3_CK_EDH_DSS_RC4_128_SHA            0x03000066
+#define SSL3_CK_EDH_DSS_RC4_56_SHA             0x03000065
+#define SSL3_CK_EDH_DSS_DES_64_CBC_56_SHA      0x03000063
+#define SSL3_TXT_RSA_RC4_56_SHA                "EXP-RC4-56-SHA"
+#define SSL3_TXT_RSA_DES_64_CBC_56_SHA         "EXP-DES-56-SHA"
+#define SSL3_TXT_EDH_DSS_RC4_128_SHA           "EDH-DSS-RC4-SHA"
+#define SSL3_TXT_EDH_DSS_RC4_56_SHA            "EXP-EDH-DSS-RC4-56-SHA"
+#define SSL3_TXT_EDH_DSS_DES_64_CBC_56_SHA     "EXP-EDH-DSS-DES-56-SHA"
+
 #define SSL3_TXT_RSA_NULL_MD5			"NULL-MD5"
 #define SSL3_TXT_RSA_NULL_SHA			"NULL-SHA"
 #define SSL3_TXT_RSA_RC4_40_MD5 		"EXP-RC4-MD5"
@@ -154,6 +166,8 @@ extern "C" {
 #define SSL3_RT_MAX_COMPRESSED_LENGTH	(1024+SSL3_RT_MAX_PLAIN_LENGTH)
 #define SSL3_RT_MAX_ENCRYPTED_LENGTH	(1024+SSL3_RT_MAX_COMPRESSED_LENGTH)
 #define SSL3_RT_MAX_PACKET_SIZE		(SSL3_RT_MAX_ENCRYPTED_LENGTH+SSL3_RT_HEADER_LENGTH)
+/* RSA's: what a record written may need beside the data */
+#define SSL3_RT_WRITE_OVERHEAD			(SSL3_RT_HEADER_LENGTH+52)
 #define SSL3_RT_MAX_DATA_SIZE			(1024*1024)
 
 /* the states that a SSL3_RECORD can be in
@@ -218,6 +232,7 @@ typedef struct ssl3_buffer_st
 /*rw*/	int left;		/* how many bytes left */
 /*rw*/	int offset;		/* where to 'copy from' */
 /*rw*/	unsigned char *buf;	/* SSL3_RT_MAX_PACKET_SIZE bytes */
+	int len;		/* RSA's: size of buf */
 	} SSL3_BUFFER;
 
 #define SSL3_CT_RSA_SIGN			1
@@ -261,15 +276,18 @@ typedef struct ssl3_buffer_st
 #define AD_NO_RENEGOTIATION		23
 #endif
 
+/* RSA's: EVP_MAX_MD_SIZE, which is 36 in SSLeay */
+#define SSL3_MAX_MD_SIZE		20
+
 typedef struct ssl3_ctx_st
 	{
 	long flags;
 	int delay_buf_pop_ret;
 
 	unsigned char read_sequence[8];
-	unsigned char read_mac_secret[EVP_MAX_MD_SIZE];
+	unsigned char read_mac_secret[SSL3_MAX_MD_SIZE];
 	unsigned char write_sequence[8];
-	unsigned char write_mac_secret[EVP_MAX_MD_SIZE];
+	unsigned char write_mac_secret[SSL3_MAX_MD_SIZE];
 
 	unsigned char server_random[SSL3_RANDOM_SIZE];
 	unsigned char client_random[SSL3_RANDOM_SIZE];
@@ -289,8 +307,8 @@ typedef struct ssl3_ctx_st
 	char *wpend_buf;
 
 	/* used during startup, digest all incoming/outgoing packets */
-	EVP_MD_CTX finish_dgst1;
-	EVP_MD_CTX finish_dgst2;
+	EVP_MD_CTX *finish_dgst1;	/* RSA's: allocated */
+	EVP_MD_CTX *finish_dgst2;
 
 	/* this is set whenerver we see a change_cipher_spec message
 	 * come in when we are not looking for one */
@@ -313,7 +331,7 @@ typedef struct ssl3_ctx_st
 
 	struct	{
 		/* Actually only needs to be 16+20 for SSLv3 and 12 for TLS */
-		unsigned char finish_md[EVP_MAX_MD_SIZE*2];
+		unsigned char finish_md[SSL3_MAX_MD_SIZE*2];
 		
 		unsigned long message_size;
 		int message_type;
@@ -345,7 +363,6 @@ typedef struct ssl3_ctx_st
 #else
 		char *new_compression;
 #endif
-		int cert_request;
 		} tmp;
 	} SSL3_CTX;
 

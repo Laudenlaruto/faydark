@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
+- Matched (119): the names are in config/decompiled.txt. RSA's connection: the cipher and digest of each direction in
+  one structure, no compression, certificates and keys through its own SSLCERT and SSL_EVP_PKEY layer, features that can be switched on one by one.
+
 ## 2026-12-28 (interactive): the engine is compiled with -G0
 - Matched (41): CDDiskReady__6VIFilei, CleanUp__11VIGUIObject, Close__7VITimer, EnableIopStreaming__6VIFilei, GetDefault__10VILanguage, GetTime__7VITimer, InternalInit__9VIGUIPage, Intersects__C6VIBBoxRC8VISphere, IsIopStreamingEnabled__6VIFile, NumTextureSwaps__8VIRaster, OnDrawSelf__10VIWndCombo, ScaleStick__5VIPadUc, SetDefault__10VILanguage12VILanguageID, SetEcryptionKey__FPc, SetOrbitAngleBehind__12VIWalkCamera, SetSelector__9VIGUIPageP11VIGUIObject, ShowPatchMessage__12VIWndPatcher, UI__5VIWnd, VICdStreamStatus__Fv, VIFreeUSocketExApi__Fv, VIGetExpansionFlags__Fv, VIGetMcSessionId__Fv, VISetExpansionFlags__FUi, VISetFeatureFlags__FUi, VISetMcSessionId__FUl, __tf12VIWndConnect, __tf15VIWindowManager, __tf16VIRealmInterface, __tf17VIGUIToggleButton, __tf20VIGUIStringDataModel, __tf9VIGUIText, __tf9VIWndEdit, __tfQ210GenericAPI14GenericMessage, __tfQ212RealmService13GameStatsNode, __tfQ212RealmService13MatchGameNode, __tfQ212RealmService14MatchGameAttrs, __tfQ212RealmService9GameAttrs, __tfQ212RealmService9GameStats, char16to8__8VIStringUs, onDisconnect__16VIRealmInterface, str16to8__8VIStringPcUiPCUs.
 - config/cflags.txt: `-G0` for all of src/engine. Sixteen drafts carried the note "matches with -G0 only"; retail's engine never uses a gp-relative

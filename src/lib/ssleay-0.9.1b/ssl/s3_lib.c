@@ -62,12 +62,18 @@
 
 char *ssl3_version_str="SSLv3 part of SSLeay 0.9.1a 06-Jul-1998";
 
-#define SSL3_NUM_CIPHERS	(sizeof(ssl3_ciphers)/sizeof(SSL_CIPHER))
+#define SSL3_NUM_CIPHERS	((int)(sizeof(ssl3_ciphers)/sizeof(SSL_CIPHER)))
 
 #ifndef NOPROTO
 static long ssl3_default_timeout(void );
+static void ssl3_clear_tmp(SSL *s);
+static int ssl3_set_tmp_dh(DH **pdh,DH *dh);
+static int ssl3_set_tmp_rsa(RSA **prsa,RSA *rsa);
 #else
 static long ssl3_default_timeout();
+static void ssl3_clear_tmp();
+static int ssl3_set_tmp_dh();
+static int ssl3_set_tmp_rsa();
 #endif
 
 SSL_CIPHER ssl3_ciphers[]={
@@ -98,7 +104,7 @@ SSL_CIPHER ssl3_ciphers[]={
 	SSL3_TXT_ADH_RC4_40_MD5,
 	SSL3_CK_ADH_RC4_40_MD5,
 	SSL_kEDH |SSL_aNULL|SSL_RC4  |SSL_MD5 |SSL_EXP|SSL_SSLV3,
-	0,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 /* Cipher 18 */
@@ -116,7 +122,7 @@ SSL_CIPHER ssl3_ciphers[]={
 	SSL3_TXT_ADH_DES_40_CBC_SHA,
 	SSL3_CK_ADH_DES_40_CBC_SHA,
 	SSL_kEDH |SSL_aNULL|SSL_DES|SSL_SHA1|SSL_EXP|SSL_SSLV3,
-	0,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 /* Cipher 1A */
@@ -145,7 +151,7 @@ SSL_CIPHER ssl3_ciphers[]={
 	SSL3_TXT_RSA_RC4_40_MD5,
 	SSL3_CK_RSA_RC4_40_MD5,
 	SSL_kRSA|SSL_aRSA|SSL_RC4  |SSL_MD5 |SSL_EXP|SSL_SSLV3,
-	0,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 /* Cipher 04 */
@@ -172,7 +178,7 @@ SSL_CIPHER ssl3_ciphers[]={
 	SSL3_TXT_RSA_RC2_40_MD5,
 	SSL3_CK_RSA_RC2_40_MD5,
 	SSL_kRSA|SSL_aRSA|SSL_RC2  |SSL_MD5 |SSL_EXP|SSL_SSLV3,
-	0,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 /* Cipher 07 */
@@ -190,7 +196,7 @@ SSL_CIPHER ssl3_ciphers[]={
 	SSL3_TXT_RSA_DES_40_CBC_SHA,
 	SSL3_CK_RSA_DES_40_CBC_SHA,
 	SSL_kRSA|SSL_aRSA|SSL_DES|SSL_SHA1|SSL_EXP|SSL_SSLV3,
-	0,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 /* Cipher 09 */
@@ -219,7 +225,7 @@ SSL_CIPHER ssl3_ciphers[]={
 	SSL3_TXT_DH_DSS_DES_40_CBC_SHA,
 	SSL3_CK_DH_DSS_DES_40_CBC_SHA,
 	SSL_kDHd |SSL_aDH|SSL_DES|SSL_SHA1|SSL_EXP|SSL_SSLV3,
-	0,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 /* Cipher 0C */
@@ -246,7 +252,7 @@ SSL_CIPHER ssl3_ciphers[]={
 	SSL3_TXT_DH_RSA_DES_40_CBC_SHA,
 	SSL3_CK_DH_RSA_DES_40_CBC_SHA,
 	SSL_kDHr |SSL_aDH|SSL_DES|SSL_SHA1|SSL_EXP|SSL_SSLV3,
-	0,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 /* Cipher 0F */
@@ -275,7 +281,7 @@ SSL_CIPHER ssl3_ciphers[]={
 	SSL3_TXT_EDH_DSS_DES_40_CBC_SHA,
 	SSL3_CK_EDH_DSS_DES_40_CBC_SHA,
 	SSL_kEDH|SSL_aDSS|SSL_DES|SSL_SHA1|SSL_EXP|SSL_SSLV3,
-	0,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 /* Cipher 12 */
@@ -302,7 +308,7 @@ SSL_CIPHER ssl3_ciphers[]={
 	SSL3_TXT_EDH_RSA_DES_40_CBC_SHA,
 	SSL3_CK_EDH_RSA_DES_40_CBC_SHA,
 	SSL_kEDH|SSL_aRSA|SSL_DES|SSL_SHA1|SSL_EXP|SSL_SSLV3,
-	0,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 /* Cipher 15 */
@@ -352,6 +358,53 @@ SSL_CIPHER ssl3_ciphers[]={
 	SSL3_CK_FZA_DMS_RC4_SHA,
 	SSL_kFZA|SSL_aFZA |SSL_RC4  |SSL_SHA1|SSL_NOT_EXP|SSL_SSLV3,
 	0,
+	SSL_ALL_CIPHERS,
+	},
+
+/* Faydark: RSA's: the 56 bit export ciphers */
+/* Cipher 64 */
+	{
+	1,
+	SSL3_TXT_RSA_RC4_56_SHA,
+	SSL3_CK_RSA_RC4_56_SHA,
+	SSL_kRSA|SSL_aRSA|SSL_RC4  |SSL_SHA1|SSL_EXP|SSL_SSLV3,
+	SSL_EXP_56,
+	SSL_ALL_CIPHERS,
+	},
+/* Cipher 62 */
+	{
+	1,
+	SSL3_TXT_RSA_DES_64_CBC_56_SHA,
+	SSL3_CK_RSA_DES_64_CBC_56_SHA,
+	SSL_kRSA|SSL_aRSA|SSL_DES  |SSL_SHA1|SSL_EXP|SSL_SSLV3,
+	SSL_EXP_64,
+	SSL_ALL_CIPHERS,
+	},
+/* Cipher 66 */
+	{
+	1,
+	SSL3_TXT_EDH_DSS_RC4_128_SHA,
+	SSL3_CK_EDH_DSS_RC4_128_SHA,
+	SSL_kEDH|SSL_aDSS|SSL_RC4  |SSL_SHA1|SSL_SSLV3,
+	0,
+	SSL_ALL_CIPHERS,
+	},
+/* Cipher 65 */
+	{
+	1,
+	SSL3_TXT_EDH_DSS_RC4_56_SHA,
+	SSL3_CK_EDH_DSS_RC4_56_SHA,
+	SSL_kEDH|SSL_aDSS|SSL_RC4  |SSL_SHA1|SSL_EXP|SSL_SSLV3,
+	SSL_EXP_56,
+	SSL_ALL_CIPHERS,
+	},
+/* Cipher 63 */
+	{
+	1,
+	SSL3_TXT_EDH_DSS_DES_64_CBC_56_SHA,
+	SSL3_CK_EDH_DSS_DES_64_CBC_56_SHA,
+	SSL_kEDH|SSL_aDSS|SSL_DES  |SSL_SHA1|SSL_EXP|SSL_SSLV3,
+	SSL_EXP_64,
 	SSL_ALL_CIPHERS,
 	},
 
@@ -427,6 +480,9 @@ unsigned int u;
 int ssl3_pending(s)
 SSL *s;
 	{
+	/* RSA's: a record that is not complete has nothing to read */
+	if (s->rstate == SSL_ST_READ_BODY)
+		return(0);
 	return(s->s3->rrec.length);
 	}
 
@@ -435,40 +491,45 @@ SSL *s;
 	{
 	SSL3_CTX *s3;
 
-	if ((s3=(SSL3_CTX *)Malloc(sizeof(SSL3_CTX))) == NULL) goto err;
+	if ((s3=(SSL3_CTX *)Malloc(sizeof(SSL3_CTX))) == NULL)
+		{
+		SSLerr(SSL_F_SSL3_NEW,ERR_R_MALLOC_FAILURE);
+		return(0);
+		}
 	memset(s3,0,sizeof(SSL3_CTX));
 
+	/* RSA's: SSLeay allocates the buffers here */
+	if ((s3->finish_dgst1=EVP_MD_CTX_new()) == NULL)
+		{
+		SSLerr(SSL_F_SSL3_NEW,ERR_R_MALLOC_FAILURE);
+		return(0);
+		}
+	if ((s3->finish_dgst2=EVP_MD_CTX_new()) == NULL)
+		{
+		SSLerr(SSL_F_SSL3_NEW,ERR_R_MALLOC_FAILURE);
+		return(0);
+		}
+
 	s->s3=s3;
-	/*
-	s->s3->tmp.ca_names=NULL;
-	s->s3->tmp.key_block=NULL;
-	s->s3->tmp.key_block_length=0;
-	s->s3->rbuf.buf=NULL;
-	s->s3->wbuf.buf=NULL;
-	*/
 
 	s->method->ssl_clear(s);
 	return(1);
-err:
-	return(0);
 	}
 
 void ssl3_free(s)
 SSL *s;
 	{
-	ssl3_cleanup_key_block(s);
+	if (s->s3->finish_dgst1 != NULL)
+		EVP_MD_CTX_free(s->s3->finish_dgst1);
+	if (s->s3->finish_dgst2 != NULL)
+		EVP_MD_CTX_free(s->s3->finish_dgst2);
 	if (s->s3->rbuf.buf != NULL)
 		Free(s->s3->rbuf.buf);
 	if (s->s3->wbuf.buf != NULL)
 		Free(s->s3->wbuf.buf);
 	if (s->s3->rrec.comp != NULL)
 		Free(s->s3->rrec.comp);
-#ifndef NO_DH
-	if (s->s3->tmp.dh != NULL)
-		DH_free(s->s3->tmp.dh);
-#endif
-	if (s->s3->tmp.ca_names != NULL)
-		sk_pop_free(s->s3->tmp.ca_names,X509_NAME_free);
+	ssl3_clear_tmp(s);
 	memset(s->s3,0,sizeof(SSL3_CTX));
 	Free(s->s3);
 	s->s3=NULL;
@@ -478,23 +539,35 @@ void ssl3_clear(s)
 SSL *s;
 	{
 	unsigned char *rp,*wp;
-
-	ssl3_cleanup_key_block(s);
-	if (s->s3->tmp.ca_names != NULL)
-		sk_pop_free(s->s3->tmp.ca_names,X509_NAME_free);
+	int rlen,wlen;
+	EVP_MD_CTX *dgst1,*dgst2;
 
 	rp=s->s3->rbuf.buf;
 	wp=s->s3->wbuf.buf;
-
-	memset(s->s3,0,sizeof(SSL3_CTX));
-	if (rp != NULL) s->s3->rbuf.buf=rp;
-	if (wp != NULL) s->s3->wbuf.buf=wp;
+	/* RSA's */
+	rlen=s->s3->rbuf.len;
+	wlen=s->s3->wbuf.len;
+	dgst1=s->s3->finish_dgst1;
+	dgst2=s->s3->finish_dgst2;
 
 	if (s->s3->rrec.comp != NULL)
 		{
 		Free(s->s3->rrec.comp);
 		s->s3->rrec.comp=NULL;
 		}
+	ssl3_clear_tmp(s);
+
+	memset(s->s3,0,sizeof(SSL3_CTX));
+	s->s3->rbuf.len=rlen;
+	s->s3->wbuf.len=wlen;
+	s->s3->rbuf.buf=rp;
+	s->s3->wbuf.buf=wp;
+	s->s3->finish_dgst1=dgst1;
+	s->s3->finish_dgst2=dgst2;
+	if (s->s3->rbuf.buf != NULL)
+		memset(s->s3->rbuf.buf,0,s->s3->rbuf.len);
+
+	ssl_free_wbio_buffer(s);
 
 	s->packet_length=0;
 	s->s3->renegotiate=0;
@@ -502,6 +575,25 @@ SSL *s;
 	s->s3->num_renegotiations=0;
 	s->s3->in_read_app_data=0;
 	s->version=SSL3_VERSION;
+	s->s3->rrec.length=0;
+	s->s3->rrec.off=0;
+	}
+
+/* Faydark: RSA's: in SSLeay this is part of ssl3_clear() and ssl3_free() */
+static void ssl3_clear_tmp(s)
+SSL *s;
+	{
+	ssl3_cleanup_key_block(s);
+	if (s->s3->tmp.dh != NULL)
+		{
+		DH_free(s->s3->tmp.dh);
+		s->s3->tmp.dh=NULL;
+		}
+	if (s->s3->tmp.ca_names != NULL)
+		{
+		sk_pop_free(s->s3->tmp.ca_names,SSLCERT_NAME_free);
+		s->s3->tmp.ca_names=NULL;
+		}
 	}
 
 long ssl3_ctrl(s,cmd,larg,parg)
@@ -514,9 +606,6 @@ char *parg;
 
 	switch (cmd)
 		{
-	case SSL_CTRL_GET_SESSION_REUSED:
-		ret=s->hit;
-		break;
 	case SSL_CTRL_GET_CLIENT_CERT_REQUEST:
 		break;
 	case SSL_CTRL_GET_NUM_RENEGOTIATIONS:
@@ -532,10 +621,67 @@ char *parg;
 	case SSL_CTRL_GET_FLAGS:
 		ret=s->s3->flags;
 		break;
+	/* RSA's: the chain sent after the certificate */
+	case SSL_CTRL_ADD_CHAIN_CERT:
+		if (s->extra_certs == NULL)
+			{
+			if ((s->extra_certs=sk_new(NULL)) == NULL)
+				return(0);
+			}
+		if (sk_push(s->extra_certs,parg) > 0)
+			{
+			SSLCERT_reference_inc((X509 *)parg);
+			ret=1;
+			}
+		break;
+	case SSL_CTRL_CLEAR_CHAIN_CERTS:
+		if (s->extra_certs != NULL)
+			{
+			sk_pop_free(s->extra_certs,SSLCERT_free);
+			s->extra_certs=NULL;
+			}
+		ret=1;
+		break;
 	default:
 		break;
 		}
 	return(ret);
+	}
+
+/* Faydark: RSA's */
+static int ssl3_set_tmp_dh(pdh,dh)
+DH **pdh;
+DH *dh;
+	{
+	DH *new;
+
+	if (	((new=DHparams_dup(dh)) == NULL) ||
+		(!DH_generate_key(new)))
+		{
+		SSLerr(SSL_F_SSL3_SET_TMP_DH,ERR_R_DH_LIB);
+		return(0);
+		}
+	if (*pdh != NULL)
+		DH_free(*pdh);
+	*pdh=new;
+	return(1);
+	}
+
+static int ssl3_set_tmp_rsa(prsa,rsa)
+RSA **prsa;
+RSA *rsa;
+	{
+	RSA *new;
+
+	if ((new=RSA_dup(rsa)) == NULL)
+		{
+		SSLerr(SSL_F_SSL3_SET_TMP_RSA,ERR_R_RSA_LIB);
+		return(0);
+		}
+	if (*prsa != NULL)
+		RSA_free(*prsa);
+	*prsa=new;
+	return(1);
 	}
 
 long ssl3_ctx_ctrl(ctx,cmd,larg,parg)
@@ -550,80 +696,104 @@ char *parg;
 
 	switch (cmd)
 		{
-#ifndef NO_RSA
 	case SSL_CTRL_NEED_TMP_RSA:
-		if (	(cert->rsa_tmp == NULL) &&
+	case SSL_CTRL_NEED_TMP_RSA_512:
+		if (	(cert->rsa_tmp_512 == NULL) &&
 			((cert->pkeys[SSL_PKEY_RSA_ENC].privatekey == NULL) ||
-			 (EVP_PKEY_size(cert->pkeys[SSL_PKEY_RSA_ENC].privatekey) > (512/8)))
+			 (SSL_EVP_PKEY_size(cert->pkeys[SSL_PKEY_RSA_ENC].privatekey) > (512/8)))
+			)
+			return(1);
+		else
+			return(0);
+		/* break; */
+	case SSL_CTRL_NEED_TMP_RSA_1024:
+		if (	(cert->rsa_tmp_1024 == NULL) &&
+			((cert->pkeys[SSL_PKEY_RSA_ENC].privatekey == NULL) ||
+			 (SSL_EVP_PKEY_size(cert->pkeys[SSL_PKEY_RSA_ENC].privatekey) > (1024/8)))
 			)
 			return(1);
 		else
 			return(0);
 		/* break; */
 	case SSL_CTRL_SET_TMP_RSA:
+	case SSL_CTRL_SET_TMP_RSA_512:
 		{
 		RSA *rsa;
-		int i;
 
 		rsa=(RSA *)parg;
-		i=1;
 		if (rsa == NULL)
-			i=0;
-		else
 			{
-			if ((rsa=RSAPrivateKey_dup(rsa)) == NULL)
-				i=0;
-			}
-		if (!i)
-			{
-			SSLerr(SSL_F_SSL3_CTX_CTRL,ERR_R_RSA_LIB);
+			SSLerr(SSL_F_SSL3_CTX_SET_TMP_DH,ERR_R_PASSED_NULL_PARAMETER);
 			return(0);
 			}
+		if (RSA_size(rsa)*8 <= 512)
+			{
+			if (!ssl3_set_tmp_rsa(&cert->rsa_tmp_512,rsa))
+				return(0);
+			if (cert->rsa_tmp == NULL)
+				{
+				if (!ssl3_set_tmp_rsa(&cert->rsa_tmp,rsa))
+					return(0);
+				}
+			}
 		else
 			{
-			if (cert->rsa_tmp != NULL)
-				RSA_free(cert->rsa_tmp);
-			cert->rsa_tmp=rsa;
-			return(1);
+			if (!ssl3_set_tmp_rsa(&cert->rsa_tmp,rsa))
+				return(0);
 			}
+		return(1);
 		}
+		/* break; */
+	case SSL_CTRL_SET_TMP_RSA_1024:
+		if (parg == NULL)
+			{
+			SSLerr(SSL_F_SSL3_CTX_SET_TMP_DH,ERR_R_PASSED_NULL_PARAMETER);
+			return(0);
+			}
+		if (!ssl3_set_tmp_rsa(&cert->rsa_tmp_1024,(RSA *)parg))
+			return(0);
+		else
+			return(1);
 		/* break; */
 	case SSL_CTRL_SET_TMP_RSA_CB:
 		cert->rsa_tmp_cb=(RSA *(*)())parg;
 		break;
-#endif
-#ifndef NO_DH
 	case SSL_CTRL_SET_TMP_DH:
 		{
-		DH *new=NULL,*dh;
-		int rret=0;
+		DH *dh;
 
 		dh=(DH *)parg;
-		if (	((new=DHparams_dup(dh)) == NULL) ||
-			(!DH_generate_key(new)))
+		if (dh == NULL)
 			{
-			SSLerr(SSL_F_SSL3_CTX_CTRL,ERR_R_DH_LIB);
-			if (new != NULL) DH_free(new);
+			SSLerr(SSL_F_SSL3_CTX_SET_TMP_DH,ERR_R_PASSED_NULL_PARAMETER);
+			return(0);
+			}
+		if (DH_size(dh)*8 <= 512)
+			{
+			if (!ssl3_set_tmp_dh(&cert->dh_tmp_512,dh))
+				return(0);
+			if (cert->dh_tmp == NULL)
+				{
+				if (!ssl3_set_tmp_dh(&cert->dh_tmp,dh))
+					return(0);
+				}
 			}
 		else
 			{
-			if (cert->dh_tmp != NULL)
-				DH_free(cert->dh_tmp);
-			cert->dh_tmp=new;
-			rret=1;
+			if (!ssl3_set_tmp_dh(&cert->dh_tmp,dh))
+				return(0);
 			}
-		return(rret);
+		return(1);
 		}
 		/*break; */
 	case SSL_CTRL_SET_TMP_DH_CB:
 		cert->dh_tmp_cb=(DH *(*)())parg;
 		break;
-#endif
 	/* A Thwate special :-) */
 	case SSL_CTRL_EXTRA_CHAIN_CERT:
 		if (ctx->extra_certs == NULL)
 			{
-			if ((ctx->extra_certs=sk_new_null()) == NULL)
+			if ((ctx->extra_certs=sk_new(NULL)) == NULL)
 				return(0);
 			}
 		sk_push(ctx->extra_certs,(char *)parg);
@@ -728,7 +898,7 @@ STACK *have,*pref;
 		{
 		c=(SSL_CIPHER *)sk_value(have,i);
 		alg=c->algorithms&(SSL_MKEY_MASK|SSL_AUTH_MASK);
-		if (alg & SSL_EXPORT)
+		if (c->algorithms & SSL_EXPORT)	/* RSA's: SSLeay looks at alg */
 			{
 			ok=((alg & emask) == alg)?1:0;
 #ifdef CIPHER_DEBUG
@@ -764,7 +934,8 @@ unsigned char *p;
 
 	alg=s->s3->tmp.new_cipher->algorithms;
 
-#ifndef NO_DH
+	if (SSL_feature_test(SSL_FEATURE_DH))	/* RSA's */
+		{
 	if (alg & (SSL_kDHr|SSL_kEDH))
 		{
 #  ifndef NO_RSA
@@ -784,23 +955,25 @@ unsigned char *p;
 		p[ret++]=SSL3_CT_DSS_EPHEMERAL_DH;
 #  endif
 		}
-#endif /* !NO_DH */
+		}
 #ifndef NO_RSA
 	p[ret++]=SSL3_CT_RSA_SIGN;
 #endif
-#ifndef NO_DSA
-	p[ret++]=SSL3_CT_DSS_SIGN;
-#endif
+	if (SSL_feature_test(SSL_FEATURE_DSA))
+		p[ret++]=SSL3_CT_DSS_SIGN;
 	return(ret);
 	}
 
 int ssl3_shutdown(s)
 SSL *s;
 	{
+	int i;
 
 	/* Don't do anything much if we have not done the handshake or
 	 * we don't want to send messages :-) */
-	if ((s->quiet_shutdown) || (s->state == SSL_ST_BEFORE))
+	if ((SSL_get_options(s) & SSL_OP_QUIET_SHUTDOWN) ||
+		((s->state == SSL_ST_BEFORE) &&
+		!(SSL_get_options(s) & SSL_OP_SHUTDOWN_IN_INIT)))
 		{
 		s->shutdown=(SSL_SENT_SHUTDOWN|SSL_RECEIVED_SHUTDOWN);
 		return(1);
@@ -809,23 +982,27 @@ SSL *s;
 	if (!(s->shutdown & SSL_SENT_SHUTDOWN))
 		{
 		s->shutdown|=SSL_SENT_SHUTDOWN;
-#if 1
-		ssl3_send_alert(s,SSL3_AL_WARNING,SSL_AD_CLOSE_NOTIFY);
-#endif
+		i=ssl3_send_alert(s,SSL3_AL_WARNING,SSL_AD_CLOSE_NOTIFY);
+		if (i <= 0) return(i);
 		/* our shutdown alert has been sent now, and if it still needs
 	 	 * to be written, s->s3->alert_dispatch will be true */
 		}
 	else if (s->s3->alert_dispatch)
 		{
 		/* resend it if not sent */
-#if 1
-		ssl3_dispatch_alert(s);
-#endif
+		i=ssl3_dispatch_alert(s);
+		if (i <= 0) return(i);
 		}
-	else if (!(s->shutdown & SSL_RECEIVED_SHUTDOWN))
+
+	if ((s->shutdown & SSL_SENT_SHUTDOWN) &&
+		(SSL_get_options(s) & SSL_OP_SHUTDOWN_IN_INIT))
+		return(1);
+
+	if (!(s->shutdown & SSL_RECEIVED_SHUTDOWN))
 		{
 		/* If we are waiting for a close from our peer, we are closed */
-		ssl3_read_bytes(s,0,NULL,0);
+		i=ssl3_read_bytes(s,0,NULL,0);
+		if (i <= 0) return(i);
 		}
 
 	if ((s->shutdown == (SSL_SENT_SHUTDOWN|SSL_RECEIVED_SHUTDOWN)) &&
@@ -841,15 +1018,7 @@ char *buf;
 int len;
 	{
 	int ret,n;
-	BIO *under;
 
-#if 0
-	if (s->shutdown & SSL_SEND_SHUTDOWN)
-		{
-		s->rwstate=SSL_NOTHING;
-		return(0);
-		}
-#endif
 	clear_sys_error();
 	if (s->s3->renegotiate) ssl3_renegotiate_check(s);
 
@@ -869,27 +1038,32 @@ int len;
 
 			s->s3->delay_buf_pop_ret=ret;
 			}
-
+flush:
 		s->rwstate=SSL_WRITING;
 		n=BIO_flush(s->wbio);
 		if (n <= 0) return(n);
 		s->rwstate=SSL_NOTHING;
 
 		/* We have flushed the buffer */
-		under=BIO_pop(s->wbio);
-		s->wbio=under;
-		BIO_free(s->bbio);
-		s->bbio=NULL;
+		ssl_free_wbio_buffer(s);
+		s->s3->flags&= ~SSL3_FLAGS_POP_BUFFER;
+
 		ret=s->s3->delay_buf_pop_ret;
 		s->s3->delay_buf_pop_ret=0;
-
-		s->s3->flags&= ~SSL3_FLAGS_POP_BUFFER;
 		}
 	else
 		{
 		ret=ssl3_write_bytes(s,SSL3_RT_APPLICATION_DATA,
 			(char *)buf,len);
 		if (ret <= 0) return(ret);
+
+		/* RSA's: the handshake may have ended in there */
+		if ((s->s3->flags & SSL3_FLAGS_POP_BUFFER) &&
+			(s->wbio == s->bbio))
+			{
+			s->s3->delay_buf_pop_ret=ret;
+			goto flush;
+			}
 		}
 
 	return(ret);

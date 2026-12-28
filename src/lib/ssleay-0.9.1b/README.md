@@ -11,13 +11,14 @@ taken from the original source here; they are not decompiled code. What RSA adde
   - `crypto/bn/bn.h`: 64-bit numbers (`SIXTY_FOUR_BIT_LONG`), what SSLeay's Configure sets for a 64-bit `long`.
   - `crypto/crypto.h`: `Malloc`, `Free`... are RSA's `R_malloc`, `R_free`...
   - RSA's structures have an extra `int` in places (`references_`, `extra_`: X509, X509_NAME, X509_NAME_ENTRY, BN_CTX, BN_MONT_CTX, SSL).
-    SSL has more fields of RSA's whose use is not known yet (`unknown80`, `unknown88`, `unknownC0`).
+    SSL, SSL_CTX and SSL_SESSION have more of RSA's fields, marked in ssl.h: the cipher and digest of each direction (SSL_CRYPT_STATE), session id
+    context, alert callbacks... There is no compression (`NO_COMP`).
   - RSA's numbers for errors and functions (`*_F_*`, `*_R_*`; `ERR_R_*_LIB` is the library + 2048), `NUM_NID`, and `MIN_NODES` in stack.c.
   - The big number part has no error reports (`BNerr` is empty) and `bn_fix_top` is a function, not a macro. `EVP_MAX_IV_LENGTH` is 32.
   - Single functions changed as RSA's instructions show: BUF_MEM_free, EVP_PKEY_save_parameters, EVP_PKEY_cmp_parameters, X509_new,
     X509_NAME_new, X509_NAME_ENTRY_new, X509_NAME_hash, BN_set_word.
   - **Whole files written from retail's code** (each says so at its top): `crypto/os`, `crypto/pk`, `crypto/sslc`, `crypto/sslcert`, `crypto/rsa/rsa_pk.c`,
-    `crypto/rsa/rsa_cb.c`, `crypto/dh/dh_meth.c` and the headers `pk.h`, `r_*.h`, `sslcert.h`. Folder names follow the paths in the game's error texts where
+    `crypto/rsa/rsa_cb.c`, `crypto/dh/dh_meth.c`, `ssl/ssl_feat.c`, `ssl/ssl_glob.c`, `ssl/ssl_pkey.c` and the headers `pk.h`, `r_*.h`, `sslcert.h`. Folder names follow the paths in the game's error texts where
     those give one.
   - **Written from retail's code in SSLeay's files:** `crypto/evp/md_ctx.c` (RSA's functions on EVP_MD_CTX), the three functions of `crypto/evp/digest.c`,
     and in `ssl/ssl_sess.c` the SSL_SESSION_get_/set_time and the functions behind them, marked there.

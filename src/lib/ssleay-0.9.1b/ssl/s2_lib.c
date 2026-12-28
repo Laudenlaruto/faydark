@@ -69,7 +69,7 @@ static long ssl2_default_timeout();
 
 char *ssl2_version_str="SSLv2 part of SSLeay 0.9.1a 06-Jul-1998";
 
-#define SSL2_NUM_CIPHERS (sizeof(ssl2_ciphers)/sizeof(SSL_CIPHER))
+#define SSL2_NUM_CIPHERS ((int)(sizeof(ssl2_ciphers)/sizeof(SSL_CIPHER)))
 
 SSL_CIPHER ssl2_ciphers[]={
 /* NULL_WITH_MD5 v3 */
@@ -79,7 +79,7 @@ SSL_CIPHER ssl2_ciphers[]={
 	SSL2_TXT_NULL_WITH_MD5,
 	SSL2_CK_NULL_WITH_MD5,
 	SSL_kRSA|SSL_aRSA|SSL_eNULL|SSL_MD5|SSL_EXP|SSL_SSLV2,
-	0,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 #endif
@@ -89,7 +89,7 @@ SSL_CIPHER ssl2_ciphers[]={
 	SSL2_TXT_RC4_128_EXPORT40_WITH_MD5,
 	SSL2_CK_RC4_128_EXPORT40_WITH_MD5,
 	SSL_kRSA|SSL_aRSA|SSL_RC4|SSL_MD5|SSL_EXP|SSL_SSLV2,
-	SSL2_CF_5_BYTE_ENC,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 /* RC4_128_WITH_MD5 */
@@ -107,7 +107,7 @@ SSL_CIPHER ssl2_ciphers[]={
 	SSL2_TXT_RC2_128_CBC_EXPORT40_WITH_MD5,
 	SSL2_CK_RC2_128_CBC_EXPORT40_WITH_MD5,
 	SSL_kRSA|SSL_aRSA|SSL_RC2|SSL_MD5|SSL_EXP|SSL_SSLV2,
-	SSL2_CF_5_BYTE_ENC,
+	SSL_EXP_40,
 	SSL_ALL_CIPHERS,
 	},
 /* RC2_128_CBC_WITH_MD5 */
@@ -152,8 +152,8 @@ SSL_CIPHER ssl2_ciphers[]={
 	1,
 	SSL2_TXT_RC4_64_WITH_MD5,
 	SSL2_CK_RC4_64_WITH_MD5,
-	SSL_kRSA|SSL_aRSA|SSL_RC4|SSL_MD5|SSL_SSLV2|SSL_LOW,
-	SSL2_CF_8_BYTE_ENC,
+	SSL_kRSA|SSL_aRSA|SSL_RC4|SSL_MD5|SSL_EXP|SSL_SSLV2|SSL_LOW,
+	SSL_EXP_64,
 	SSL_ALL_CIPHERS,
 	},
 #endif
@@ -193,7 +193,7 @@ static SSL_METHOD SSLv2_data= {
 	ssl2_get_cipher,
 	ssl_bad_method,
 	ssl2_default_timeout,
-	&ssl3_undef_enc_method,
+	NULL,	/* Faydark: RSA's, see ssl2_data_init() */
 	};
 
 static long ssl2_default_timeout()
@@ -201,8 +201,19 @@ static long ssl2_default_timeout()
 	return(300);
 	}
 
+/* Faydark: RSA's: the methods that do nothing are in SSLC_GLOBAL */
+void ssl2_data_init()
+	{
+	SSLC_GLOBAL *global;
+
+	global=get_sslc_global();
+	if (SSLv2_data.ssl3_enc == NULL)
+		SSLv2_data.ssl3_enc= &global->undef_enc_method;
+	}
+
 SSL_METHOD *sslv2_base_method()
 	{
+	ssl2_data_init();
 	return(&SSLv2_data);
 	}
 
@@ -234,21 +245,14 @@ SSL *s;
 	if ((s2=(SSL2_CTX *)Malloc(sizeof(SSL2_CTX))) == NULL) goto err;
 	memset(s2,0,sizeof(SSL2_CTX));
 
-	if ((s2->rbuf=(unsigned char *)Malloc(
-		SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2)) == NULL) goto err;
-	if ((s2->wbuf=(unsigned char *)Malloc(
-		SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2)) == NULL) goto err;
+	/* RSA's: the buffers come with ssl2_setup_buffers() */
+	s2->rbuf=NULL;
+	s2->wbuf=NULL;
 	s->s2=s2;
 
 	ssl2_clear(s);
 	return(1);
 err:
-	if (s2 != NULL)
-		{
-		if (s2->wbuf != NULL) Free(s2->wbuf);
-		if (s2->rbuf != NULL) Free(s2->rbuf);
-		Free(s2);
-		}
 	return(0);
 	}
 
@@ -284,6 +288,7 @@ SSL *s;
 	s->packet=s2->rbuf;
 	s->version=SSL2_VERSION;
 	s->packet_length=0;
+	s->s2->ract_data_length=0;	/* RSA's */
 	}
 
 long ssl2_ctrl(s,cmd,larg,parg)
@@ -292,17 +297,7 @@ int cmd;
 long larg;
 char *parg;
 	{
-	int ret=0;
-
-	switch(cmd)
-		{
-	case SSL_CTRL_GET_SESSION_REUSED:
-		ret=s->hit;
-		break;
-	default:
-		break;
-		}
-	return(ret);
+	return(0);
 	}
 
 long ssl2_ctx_ctrl(ctx,cmd,larg,parg)
@@ -370,24 +365,92 @@ unsigned char *p;
 void ssl2_generate_key_material(s)
 SSL *s;
 	{
-	unsigned int i;
-	MD5_CTX ctx;
+	unsigned int i,n,len;
+	EVP_MD_CTX *ctx;	/* RSA's: SSLeay uses MD5_Init()... */
 	unsigned char *km;
 	unsigned char c='0';
 
-	km=s->s2->key_material;
-	for (i=0; i<s->s2->key_material_length; i+=MD5_DIGEST_LENGTH)
-		{
-		MD5_Init(&ctx);
+	ctx=EVP_MD_CTX_new();
+	EVP_DigestInit(ctx,EVP_md5_digest());
+	n=EVP_MD_CTX_size(ctx);
 
-		MD5_Update(&ctx,s->session->master_key,s->session->master_key_length);
-		MD5_Update(&ctx,(unsigned char *)&c,1);
+	km=s->s2->key_material;
+	for (i=0; i<s->s2->key_material_length; i+=n)
+		{
+		EVP_DigestInit(ctx,NULL);
+
+		EVP_DigestUpdate(ctx,s->session->master_key,s->session->master_key_length);
+		EVP_DigestUpdate(ctx,(unsigned char *)&c,1);
 		c++;
-		MD5_Update(&ctx,s->s2->challenge,s->s2->challenge_length);
-		MD5_Update(&ctx,s->s2->conn_id,s->s2->conn_id_length);
-		MD5_Final(km,&ctx);
-		km+=MD5_DIGEST_LENGTH;
+		EVP_DigestUpdate(ctx,s->s2->challenge,s->s2->challenge_length);
+		EVP_DigestUpdate(ctx,s->s2->conn_id,s->s2->conn_id_length);
+		EVP_DigestFinal(ctx,km,&len);
+		km+=n;
 		}
+	EVP_MD_CTX_free(ctx);
+	}
+
+/* Faydark: RSA's */
+int ssl2_setup_buffers(s)
+SSL *s;
+	{
+	unsigned char *p;
+	int len;
+
+	if (s->s2->rbuf == NULL)
+		{
+		if (!ssl2_alloc_read_buf(s,s->read_block))
+			goto err;
+		}
+
+	if (s->s2->wbuf == NULL)
+		{
+		len=s->max_send_fragment;
+		if ((len <= 0) ||
+			(len > (int)SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2))
+			{
+			s->max_send_fragment=
+				SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2;
+			len=s->max_send_fragment;
+			}
+		if ((p=(unsigned char *)Malloc(len)) == NULL)
+			goto err;
+		s->s2->wbuf=p;
+		}
+	return(1);
+err:
+	SSLerr(SSL_F_SSL2_SETUP_BUFFERS,ERR_R_MALLOC_FAILURE);
+	return(0);
+	}
+
+/* Make s->s2->rbuf at least len bytes long; 0 for the longest record */
+int ssl2_alloc_read_buf(s,len)
+SSL *s;
+int len;
+	{
+	unsigned char *p;
+	int size,off=0;
+
+	size=SSL2_MAX_RECORD_LENGTH_2_BYTE_HEADER+2;
+	if (len > off)	/* as in ssl3_alloc_read_buf() */
+		size=len;
+	if ((s->read_block < size) || (s->s2->rbuf == NULL))
+		{
+		p=s->s2->rbuf;
+		off=s->packet-p;
+		if (p != NULL)
+			p=(unsigned char *)Realloc(p,size,s->read_block);
+		else
+			p=(unsigned char *)Malloc(size);
+		if (p == NULL) goto err;
+		s->s2->rbuf=p;
+		s->packet=p+off;
+		s->read_block=size;
+		}
+	return(1);
+err:
+	SSLerr(SSL_F_SSL2_ALLOC_READ_BUF,ERR_R_MALLOC_FAILURE);
+	return(0);
 	}
 
 void ssl2_return_error(s,err)
@@ -409,6 +472,8 @@ SSL *s;
 	{
 	char buf[3];
 	int i,error;
+	void (*cb)()=NULL;	/* RSA's */
+	char *arg=NULL;
 
 	buf[0]=SSL2_MT_ERROR;
 	buf[1]=(s->error_code>>8)&0xff;
@@ -423,7 +488,29 @@ SSL *s;
 	if (i < 0)
 		s->error=error;
 	else if (i != s->error)
+		{
 		s->error=error-i;
+
+		/* RSA's */
+		if (s->debug)
+			{
+			s->rwstate=SSL_WRITING;
+			BIO_flush(s->wbio);
+			s->rwstate=SSL_NOTHING;
+			}
+		if (s->alert_info_callback != NULL)
+			{
+			cb=s->alert_info_callback;
+			arg=s->alert_info_arg;
+			}
+		else if (s->ctx->alert_info_callback != NULL)
+			{
+			cb=s->ctx->alert_info_callback;
+			arg=s->ctx->alert_info_arg;
+			}
+		if (cb != NULL)
+			cb(s,SSL_CB_WRITE_ALERT,s->error_code,arg);
+		}
 	/* else
 		s->error=0; */
 	}

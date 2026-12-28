@@ -209,7 +209,7 @@ int len;
 			}
 		else
 			{
-			mac_size=EVP_MD_size(s->read_hash);
+			mac_size=s->read.mac_size;
 			s->s2->mac_data=p;
 			s->s2->ract_data= &p[mac_size];
 			s->s2->pad_data= &p[mac_size+
@@ -228,7 +228,7 @@ int len;
 			s->s2->ract_data_length-=s->s2->padding;
 			if (	(memcmp(mac,s->s2->mac_data,
 				(unsigned int)mac_size) != 0) ||
-				(s->s2->rlength%EVP_CIPHER_CTX_block_size(s->enc_read_ctx) != 0))
+				(s->s2->rlength%EVP_CIPHER_CTX_block_size(s->read.cipher) != 0))
 				{
 				SSLerr(SSL_F_SSL2_READ,SSL_R_BAD_MAC_DECODE);
 				return(-1);
@@ -472,7 +472,7 @@ unsigned int len;
 	if (s->s2->clear_text)
 		mac_size=0;
 	else
-		mac_size=EVP_MD_size(s->write_hash);
+		mac_size=s->write.mac_size;
 
 	/* lets set the pad p */
 	if (s->s2->clear_text)
@@ -485,7 +485,7 @@ unsigned int len;
 		}
 	else
 		{
-		bs=EVP_CIPHER_CTX_block_size(s->enc_read_ctx);
+		bs=EVP_CIPHER_CTX_block_size(s->read.cipher);
 		j=len+mac_size;
 		if ((j > SSL2_MAX_RECORD_LENGTH_3_BYTE_HEADER) &&
 			(!s->s2->escape))

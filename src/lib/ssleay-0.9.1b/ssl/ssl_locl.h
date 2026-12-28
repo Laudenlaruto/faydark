@@ -58,6 +58,8 @@
 
 #ifndef HEADER_SSL_LOCL_H
 #define HEADER_SSL_LOCL_H
+
+#define NO_COMP	/* Faydark: RSA's has no compression */
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
@@ -74,6 +76,12 @@
 #include "x509.h"
 #include "err.h"
 #include "ssl.h"
+#include "sslcert.h"
+
+/* Faydark: RSA's, for SSL_feature_set(), SSL_feature_test() */
+#define SSL_FEATURE_DH		0x01
+#define SSL_FEATURE_DSA		0x02
+#define SSL_FEATURE_ADH		0x08
 
 #define PKCS1_CHECK
 
@@ -196,6 +204,15 @@
 #define SSL_NOT_EXP		0x00200000L
 #define SSL_EXPORT		SSL_EXP
 
+/* RSA's: algorithm2 of the export ciphers: the secret bytes of the key in
+ * the low byte, and the longest RSA or DH key they may be used with */
+#define SSL_EXP_512		0x00000200L
+#define SSL_EXP_1024		0x00000400L
+#define SSL_EXP_KEY_BYTES(c)	((int)((c)->algorithm2&0xff))
+#define SSL_EXP_40		(SSL_EXP_512|5)
+#define SSL_EXP_56		(SSL_EXP_1024|7)
+#define SSL_EXP_64		(SSL_EXP_1024|8)
+
 #define SSL_SSL_MASK		0x00c00000L
 #define SSL_SSLV2		0x00400000L
 #define SSL_SSLV3		0x00800000L
@@ -262,8 +279,13 @@ typedef struct cert_st
 	unsigned long mask;
 	unsigned long export_mask;
 
+	/* RSA's: SSLeay has only rsa_tmp and dh_tmp */
 	RSA *rsa_tmp;
+	RSA *rsa_tmp_512;	/* for the export ciphers */
+	RSA *rsa_tmp_1024;	/* for the 56 bit export ciphers */
 	DH *dh_tmp;
+	DH *dh_tmp_512;
+	DH *dh_tmp_1024;
 	RSA *(*rsa_tmp_cb)();
 	DH *(*dh_tmp_cb)();
 	CERT_PKEY pkeys[SSL_PKEY_NUM];
@@ -323,7 +345,80 @@ typedef struct ssl3_comp_st
 	COMP_METHOD *method; /* The method :-) */
 	} SSL3_COMP;
 
-extern SSL3_ENC_METHOD ssl3_undef_enc_method;
+/* RSA's: what SSLeay has as static variables */
+typedef struct sslc_global_st
+	{
+	STACK *ssl_meth;
+	int ssl_meth_num;
+	STACK *ssl_ctx_meth;
+	int ssl_ctx_meth_num;
+	SSL3_ENC_METHOD undef_enc_method;
+	} SSLC_GLOBAL;
+
+SSLC_GLOBAL *get_sslc_global();
+int SSL_accept();
+int SSL_connect();
+int ssl_clear_internal();
+void ssl_free_wbio_buffer();
+int SSL_set_ssl_method();
+int SSL_want();
+int SSL_get_ex_data_X509_STORE_CTX_idx();
+
+/* RSA's locks return a value */
+#define CRYPTO_lock	R_lock_ctrl
+int R_lock_ctrl();
+
+/* RSA's R_realloc also gets the old length */
+#undef Realloc
+#define Realloc(addr,len,old)	((char *(*)())R_realloc)((addr),(len),(old))
+
+/* RSA's EVP has functions for these */
+#undef EVP_CIPHER_key_length
+#undef EVP_CIPHER_iv_length
+#undef EVP_CIPHER_block_size
+#undef EVP_CIPHER_CTX_key_length
+#undef EVP_CIPHER_CTX_iv_length
+#undef EVP_CIPHER_CTX_block_size
+#undef EVP_MD_size
+#undef EVP_MD_CTX_size
+#undef EVP_CIPHER_CTX_cipher
+#undef EVP_Cipher
+EVP_CIPHER *EVP_CIPHER_CTX_cipher();
+EVP_MD *EVP_MD_CTX_digest();
+
+/* RSA's: made and freed by the library */
+EVP_CIPHER_CTX *EVP_CIPHER_CTX_new();
+void EVP_CIPHER_CTX_free();
+EVP_MD_CTX *EVP_MD_CTX_new();
+void EVP_MD_CTX_free();
+EVP_MD *EVP_md5_digest();
+EVP_MD *EVP_sha1_digest();
+
+EVP_PKEY *SSL_EVP_PKEY_new();
+void SSL_EVP_PKEY_free();
+void SSL_EVP_PKEY_reference_inc();
+int ssl2_alloc_read_buf();
+int ssl2_setup_buffers();
+int ssl3_alloc_read_buf();
+
+/* RSA's: the time of a session is an R_TIME */
+struct r_time_st *R_time_new();
+struct r_time_st *R_time();
+struct r_time_st *R_time_offset();
+struct r_time_st *R_time_import();
+int R_time_cmp();
+int R_time_size();
+void R_time_free();
+
+/* RSA's random numbers come from a method */
+char *R_rand_get_default();
+#define RAND_bytes(buf,num)	R_rand_bytes(R_rand_get_default(),(buf),(num))
+
+/* RSA's BIO has functions for these */
+#undef BIO_should_read
+#undef BIO_should_write
+#undef BIO_should_io_special
+#undef BIO_get_retry_reason
 extern SSL_CIPHER ssl2_ciphers[];
 extern SSL_CIPHER ssl3_ciphers[];
 
@@ -386,7 +481,7 @@ int	ssl2_pending(SSL *s);
 
 SSL_CIPHER *ssl3_get_cipher_by_char(unsigned char *p);
 int ssl3_put_cipher_by_char(SSL_CIPHER *c,unsigned char *p);
-void ssl3_init_finished_mac(SSL *s);
+int ssl3_init_finished_mac(SSL *s);
 int ssl3_send_server_certificate(SSL *s);
 int ssl3_get_finished(SSL *s,int state_a,int state_b);
 int ssl3_setup_key_block(SSL *s);
@@ -394,7 +489,7 @@ int ssl3_send_change_cipher_spec(SSL *s,int state_a,int state_b);
 int ssl3_change_cipher_state(SSL *s,int which);
 void ssl3_cleanup_key_block(SSL *s);
 int ssl3_do_write(SSL *s,int type);
-void ssl3_send_alert(SSL *s,int level, int desc);
+int ssl3_send_alert(SSL *s,int level, int desc);
 int ssl3_generate_master_secret(SSL *s, unsigned char *out,
 	unsigned char *p, int len);
 int ssl3_get_req_cert_type(SSL *s,unsigned char *p);
@@ -515,7 +610,7 @@ int	ssl2_pending();
 
 SSL_CIPHER *ssl3_get_cipher_by_char();
 int ssl3_put_cipher_by_char();
-void ssl3_init_finished_mac();
+int ssl3_init_finished_mac();
 int ssl3_send_server_certificate();
 int ssl3_get_finished();
 int ssl3_setup_key_block();
@@ -523,7 +618,7 @@ int ssl3_send_change_cipher_spec();
 int ssl3_change_cipher_state();
 void ssl3_cleanup_key_block();
 int ssl3_do_write();
-void ssl3_send_alert();
+int ssl3_send_alert();
 int ssl3_generate_master_secret();
 int ssl3_get_req_cert_type();
 long ssl3_get_message();

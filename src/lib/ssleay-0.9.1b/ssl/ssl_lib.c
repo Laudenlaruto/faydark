@@ -63,44 +63,43 @@
 
 char *SSL_version_str="SSLeay 0.9.1a 06-Jul-1998";
 
-static STACK *ssl_meth=NULL;
-static STACK *ssl_ctx_meth=NULL;
-static int ssl_meth_num=0;
-static int ssl_ctx_meth_num=0;
+/* Faydark: ssl_meth, ssl_ctx_meth and ssl3_undef_enc_method are in RSA's
+ * SSLC_GLOBAL, see ssl_glob.c */
 
-SSL3_ENC_METHOD ssl3_undef_enc_method={
-	ssl_undefined_function,
-	ssl_undefined_function,
-	ssl_undefined_function,
-	ssl_undefined_function,
-	ssl_undefined_function,
-	ssl_undefined_function,
-	};
-
-void SSL_clear(s)
+/* Faydark: RSA's, SSLeay's SSL_clear is the next one */
+int SSL_clear(s)
 SSL *s;
 	{
-	int state;
+	return(ssl_clear_internal(s,0));
+	}
 
-	if (s->method == NULL) return;
+int ssl_clear_internal(s,keep_method)
+SSL *s;
+int keep_method;	/* RSA's */
+	{
+	if (s->method == NULL)
+		{
+		SSLerr(SSL_F_SSL_CLEAR,SSL_R_NO_METHOD_SPECIFIED);
+		return(0);
+		}
+
+	if (ssl_clear_bad_session(s))
+		{
+		SSL_SESSION_free(s->session);
+		s->session=NULL;
+		}
 
 	s->error=0;
 	s->hit=0;
-
-	/* This is set if we are doing dynamic renegotiation so keep
-	 * the old cipher.  It is sort of a SSL_clear_lite :-) */
-	if (s->new_session) return;
-
-	state=s->state; /* Keep to check if we throw away the session-id */
+	s->shutdown=0;
+	s->state=SSL_ST_BEFORE|((s->server)?SSL_ST_ACCEPT:SSL_ST_CONNECT);
 	s->type=0;
 
 	s->version=s->method->version;
+	s->client_version=s->version;
 	s->rwstate=SSL_NOTHING;
-	s->state=SSL_ST_BEFORE;
 	s->rstate=SSL_ST_READ_HEADER;
 	s->read_ahead=s->ctx->default_read_ahead;
-
-/*	s->shutdown=(SSL_SENT_SHUTDOWN|SSL_RECEIVED_SHUTDOWN); */
 
 	if (s->init_buf != NULL)
 		{
@@ -110,16 +109,19 @@ SSL *s;
 
 	ssl_clear_cipher_ctx(s);
 
-	if (ssl_clear_bad_session(s))
-		{
-		SSL_SESSION_free(s->session);
-		s->session=NULL;
-		}
-
-	s->shutdown=(SSL_SENT_SHUTDOWN|SSL_RECEIVED_SHUTDOWN);
 	s->first_packet=0;
 
-	s->method->ssl_clear(s);
+	/* RSA's: back to the method of the SSL_CTX if there is no session
+	 * to use again */
+	if (!keep_method &&
+		((s->session == NULL) || (s->handshake_func == SSL_accept)))
+		{
+		if (!SSL_set_ssl_method(s,s->ctx->method))
+			return(0);
+		}
+	else
+		s->method->ssl_clear(s);
+	return(1);
 	}
 
 /* Used to change an SSL_CTXs default SSL method type */
@@ -145,6 +147,9 @@ SSL *SSL_new(ctx)
 SSL_CTX *ctx;
 	{
 	SSL *s;
+	STACK *ssl_meth;
+
+	ssl_meth=get_sslc_global()->ssl_meth;
 
 	if (ctx == NULL)
 		{
@@ -163,14 +168,19 @@ SSL_CTX *ctx;
 
 	if (ctx->default_cert != NULL)
 		{
+#line 288
 		CRYPTO_add(&ctx->default_cert->references,1,
 			CRYPTO_LOCK_SSL_CERT);
 		s->cert=ctx->default_cert;
 		}
 	else
 		s->cert=NULL;
+	s->sid_ctx_length=ctx->sid_ctx_length;
+	memcpy(s->sid_ctx,ctx->sid_ctx,sizeof(ctx->sid_ctx));
 	s->verify_mode=ctx->default_verify_mode;
+	s->verify_depth=ctx->default_verify_depth;
 	s->verify_callback=ctx->default_verify_callback;
+#line 300
 	CRYPTO_add(&ctx->references,1,CRYPTO_LOCK_SSL_CTX);
 	s->ctx=ctx;
 
@@ -178,17 +188,23 @@ SSL_CTX *ctx;
 
 	s->method=ctx->method;
 
-	if (!s->method->ssl_new(s))
+	if (((s->md_ctx=EVP_MD_CTX_new()) == NULL) ||
+		!s->method->ssl_new(s))
 		{
+		if (s->md_ctx != NULL)
+			EVP_MD_CTX_free(s->md_ctx);
 		SSL_CTX_free(ctx);
 		Free(s);
 		goto err;
 		}
 
-	s->quiet_shutdown=ctx->quiet_shutdown;
 	s->references=1;
+	s->server=(ctx->method->ssl_accept == ssl_undefined_function)?0:1;
 	s->options=ctx->options;
-	SSL_clear(s);
+	s->read_block=s->ctx->read_block;
+	s->max_send_fragment=s->ctx->max_send_fragment;
+	s->extra_certs=NULL;
+	ssl_clear_internal(s,1);
 
 	CRYPTO_new_ex_data(ssl_meth,(char *)s,&s->ex_data);
 
@@ -202,7 +218,10 @@ void SSL_free(s)
 SSL *s;
 	{
 	int i;
+	STACK *ssl_meth;
 
+	ssl_meth=get_sslc_global()->ssl_meth;
+#line 352
 	i=CRYPTO_add(&s->references,-1,CRYPTO_LOCK_SSL);
 #ifdef REF_PRINT
 	REF_PRINT("SSL",s);
@@ -248,18 +267,18 @@ SSL *s;
 
 	ssl_clear_cipher_ctx(s);
 
-	if (s->expand != NULL)
-		COMP_CTX_free(s->expand);
-	if (s->compress != NULL)
-		COMP_CTX_free(s->compress);
+	if (s->extra_certs != NULL)
+		sk_pop_free(s->extra_certs,SSLCERT_free);
 
 	if (s->cert != NULL) ssl_cert_free(s->cert);
 	/* Free up if allocated */
 
+	if (s->md_ctx != NULL) EVP_MD_CTX_free(s->md_ctx);
+
 	if (s->ctx) SSL_CTX_free(s->ctx);
 
 	if (s->client_CA != NULL)
-		sk_pop_free(s->client_CA,X509_NAME_free);
+		sk_pop_free(s->client_CA,SSLCERT_NAME_free);
 
 	if (s->method != NULL) s->method->ssl_free(s);
 
@@ -390,7 +409,14 @@ SSL *s;
 	return(s->verify_mode);
 	}
 
-int (*SSL_get_verify_callback(s))()
+/* Faydark: the functions on verify_depth are RSA's */
+int SSL_get_verify_depth(s)
+SSL *s;
+	{
+	return(s->verify_depth);
+	}
+
+int (*SSL_get_verify_cb(s))()
 SSL *s;
 	{
 	return(s->verify_callback);
@@ -402,7 +428,13 @@ SSL_CTX *ctx;
 	return(ctx->default_verify_mode);
 	}
 
-int (*SSL_CTX_get_verify_callback(ctx))()
+int SSL_CTX_get_verify_depth(ctx)
+SSL_CTX *ctx;
+	{
+	return(ctx->default_verify_depth);
+	}
+
+int (*SSL_CTX_get_verify_cb(ctx))()
 SSL_CTX *ctx;
 	{
 	return(ctx->default_verify_callback);
@@ -414,8 +446,14 @@ int mode;
 int (*callback)();
 	{
 	s->verify_mode=mode;
-	if (callback != NULL)
-		s->verify_callback=callback;
+	s->verify_callback=callback;
+	}
+
+void SSL_set_verify_depth(s, depth)
+SSL *s;
+int depth;
+	{
+	s->verify_depth=depth;
 	}
 
 void SSL_set_read_ahead(s, yes)
@@ -437,23 +475,6 @@ SSL *s;
 	return(s->method->ssl_pending(s));
 	}
 
-X509 *SSL_get_peer_certificate(s)
-SSL *s;
-	{
-	X509 *r;
-	
-	if ((s == NULL) || (s->session == NULL))
-		r=NULL;
-	else
-		r=s->session->peer;
-
-	if (r == NULL) return(r);
-
-	CRYPTO_add(&r->references,1,CRYPTO_LOCK_X509);
-
-	return(r);
-	}
-
 STACK *SSL_get_peer_cert_chain(s)
 SSL *s;
 	{
@@ -469,87 +490,22 @@ SSL *s;
 
 /* Now in theory, since the calling process own 't' it should be safe to
  * modify.  We need to be able to read f without being hassled */
-void SSL_copy_session_id(t,f)
-SSL *t,*f;
-	{
-	CERT *tmp;
-
-	/* Do we need to to SSL locking? */
-	SSL_set_session(t,SSL_get_session(f));
-
-	/* what if we are setup as SSLv2 but want to talk SSLv3 or
-	 * vice-versa */
-	if (t->method != f->method)
-		{
-		t->method->ssl_free(t);	/* cleanup current */
-		t->method=f->method;	/* change method */
-		t->method->ssl_new(t);	/* setup new */
-		}
-
-	tmp=t->cert;
-	if (f->cert != NULL)
-		{
-		CRYPTO_add(&f->cert->references,1,CRYPTO_LOCK_SSL_CERT);
-		t->cert=f->cert;
-		}
-	else
-		t->cert=NULL;
-	if (tmp != NULL) ssl_cert_free(tmp);
-	}
-
 /* Fix this so it checks all the valid key/cert options */
-int SSL_CTX_check_private_key(ctx)
-SSL_CTX *ctx;
-	{
-	if (	(ctx == NULL) ||
-		(ctx->default_cert == NULL) ||
-		(ctx->default_cert->key->x509 == NULL))
-		{
-		SSLerr(SSL_F_SSL_CTX_CHECK_PRIVATE_KEY,SSL_R_NO_CERTIFICATE_ASSIGNED);
-		return(0);
-		}
-	if 	(ctx->default_cert->key->privatekey == NULL)
-		{
-		SSLerr(SSL_F_SSL_CTX_CHECK_PRIVATE_KEY,SSL_R_NO_PRIVATE_KEY_ASSIGNED);
-		return(0);
-		}
-	return(X509_check_private_key(ctx->default_cert->key->x509, ctx->default_cert->key->privatekey));
-	}
-
 /* Fix this function so that it takes an optional type parameter */
-int SSL_check_private_key(ssl)
-SSL *ssl;
-	{
-	if (ssl == NULL)
-		{
-		SSLerr(SSL_F_SSL_CHECK_PRIVATE_KEY,ERR_R_PASSED_NULL_PARAMETER);
-		return(0);
-		}
-	if (ssl->cert == NULL)
-		return(SSL_CTX_check_private_key(ssl->ctx));
-	if (ssl->cert->key->x509 == NULL)
-		{
-		SSLerr(SSL_F_SSL_CHECK_PRIVATE_KEY,SSL_R_NO_CERTIFICATE_ASSIGNED);
-		return(0);
-		}
-	if (ssl->cert->key->privatekey == NULL)
-		{
-		SSLerr(SSL_F_SSL_CHECK_PRIVATE_KEY,SSL_R_NO_PRIVATE_KEY_ASSIGNED);
-		return(0);
-		}
-	return(X509_check_private_key(ssl->cert->key->x509,
-		ssl->cert->key->privatekey));
-	}
-
 int SSL_accept(s)
 SSL *s;
 	{
+	/* RSA's: start again after a finished handshake */
+	if (!SSL_in_init(s) || SSL_in_before(s))
+		ssl_clear_internal(s,0);
 	return(s->method->ssl_accept(s));
 	}
 
 int SSL_connect(s)
 SSL *s;
 	{
+	if (!SSL_in_init(s) || SSL_in_before(s))
+		ssl_clear_internal(s,0);
 	return(s->method->ssl_connect(s));
 	}
 
@@ -601,7 +557,8 @@ int num;
 int SSL_shutdown(s)
 SSL *s;
 	{
-	if ((s != NULL) && !SSL_in_init(s))
+	if ((s != NULL) && (!SSL_in_init(s) ||
+		(s->options & SSL_OP_SHUTDOWN_IN_INIT)))
 		return(s->method->ssl_shutdown(s));
 	else
 		return(1);
@@ -614,13 +571,76 @@ SSL *s;
 	return(s->method->ssl_renegotiate(s));
 	}
 
+/* Faydark: the switch in the next two is RSA's; OpenSSL has the same */
 long SSL_ctrl(s,cmd,larg,parg)
 SSL *s;
 int cmd;
 long larg;
 char *parg;
 	{
-	return(s->method->ssl_ctrl(s,cmd,larg,parg));
+	long l;
+
+	switch (cmd)
+		{
+	case SSL_CTRL_GET_READ_AHEAD:
+		return(s->read_ahead);
+	case SSL_CTRL_SET_READ_AHEAD:
+		l=s->read_ahead;
+		s->read_ahead=larg;
+		return(l);
+	case SSL_CTRL_SET_MAX_CERT_SIZE:
+		l=0;
+		if (((int)parg == SSL_MAX_CERT_SIZE_BOTH) ||
+			((int)parg == SSL_MAX_CERT_SIZE_LIST))
+			{
+			s->max_cert_list=larg;
+			l=1;
+			}
+		if (((int)parg == SSL_MAX_CERT_SIZE_VERIFY) ||
+			((int)parg == SSL_MAX_CERT_SIZE_BOTH))
+			{
+			s->max_cert_verify=larg;
+			l=1;
+			}
+		return(l);
+	case SSL_CTRL_GET_MAX_CERT_SIZE:
+		l=SSL_MAX_CERT_SIZE_DEFAULT;
+		if ((int)parg == SSL_MAX_CERT_SIZE_LIST)
+			{
+			if (s->max_cert_list != 0)
+				l=s->max_cert_list;
+			}
+		else if ((int)parg == SSL_MAX_CERT_SIZE_VERIFY)
+			{
+			if (s->max_cert_verify != 0)
+				l=s->max_cert_verify;
+			}
+		else
+			l=0;
+		return(l);
+	case SSL_CTRL_OPTIONS:
+		return(s->options|=larg);
+	case SSL_CTRL_GET_MAX_SEND_FRAGMENT:
+		return(s->max_send_fragment);
+	case SSL_CTRL_SET_MAX_SEND_FRAGMENT:
+		l=s->max_send_fragment;
+		s->max_send_fragment=larg;
+		return(l);
+	case SSL_CTRL_GET_READ_BLOCK:
+		return(s->read_block);
+	case SSL_CTRL_SET_READ_BLOCK:
+		l=s->read_block;
+		s->read_block=larg;
+		return(l);
+	case SSL_CTRL_SET_DEBUG:
+		l=s->debug;
+		s->debug=larg;
+		return(l);
+	case SSL_CTRL_GET_REFERENCES:
+		return(s->references);
+	default:
+		return(s->method->ssl_ctrl(s,cmd,larg,parg));
+		}
 	}
 
 long SSL_CTX_ctrl(ctx,cmd,larg,parg)
@@ -629,7 +649,103 @@ int cmd;
 long larg;
 char *parg;
 	{
-	return(ctx->method->ssl_ctx_ctrl(ctx,cmd,larg,parg));
+	long l;
+
+	switch (cmd)
+		{
+	case SSL_CTRL_GET_READ_AHEAD:
+		return(ctx->default_read_ahead);
+	case SSL_CTRL_SET_READ_AHEAD:
+		l=ctx->default_read_ahead;
+		ctx->default_read_ahead=larg;
+		return(l);
+	case SSL_CTRL_SET_MAX_CERT_SIZE:
+		l=0;
+		if (((int)parg == SSL_MAX_CERT_SIZE_BOTH) ||
+			((int)parg == SSL_MAX_CERT_SIZE_LIST))
+			{
+			ctx->max_cert_list=larg;
+			l=1;
+			}
+		if (((int)parg == SSL_MAX_CERT_SIZE_VERIFY) ||
+			((int)parg == SSL_MAX_CERT_SIZE_BOTH))
+			{
+			ctx->max_cert_verify=larg;
+			l=1;
+			}
+		return(l);
+	case SSL_CTRL_GET_MAX_CERT_SIZE:
+		l=SSL_MAX_CERT_SIZE_DEFAULT;
+		if ((int)parg == SSL_MAX_CERT_SIZE_LIST)
+			{
+			if (ctx->max_cert_list != 0)
+				l=ctx->max_cert_list;
+			}
+		else if ((int)parg == SSL_MAX_CERT_SIZE_VERIFY)
+			{
+			if (ctx->max_cert_verify != 0)
+				l=ctx->max_cert_verify;
+			}
+		else
+			l=0;
+		return(l);
+
+	case SSL_CTRL_SET_SESS_CACHE_SIZE:
+		l=ctx->session_cache_size;
+		ctx->session_cache_size=larg;
+		return(l);
+	case SSL_CTRL_GET_SESS_CACHE_SIZE:
+		return(ctx->session_cache_size);
+	case SSL_CTRL_SET_SESS_CACHE_MODE:
+		l=ctx->session_cache_mode;
+		ctx->session_cache_mode=larg;
+		return(l);
+	case SSL_CTRL_GET_SESS_CACHE_MODE:
+		return(ctx->session_cache_mode);
+
+	case SSL_CTRL_SESS_NUMBER:
+		return(ctx->sessions->num_items);
+	case SSL_CTRL_SESS_CONNECT:
+		return(ctx->stats.sess_connect);
+	case SSL_CTRL_SESS_CONNECT_GOOD:
+		return(ctx->stats.sess_connect_good);
+	case SSL_CTRL_SESS_CONNECT_RENEGOTIATE:
+		return(ctx->stats.sess_connect_renegotiate);
+	case SSL_CTRL_SESS_ACCEPT:
+		return(ctx->stats.sess_accept);
+	case SSL_CTRL_SESS_ACCEPT_GOOD:
+		return(ctx->stats.sess_accept_good);
+	case SSL_CTRL_SESS_ACCEPT_RENEGOTIATE:
+		return(ctx->stats.sess_accept_renegotiate);
+	case SSL_CTRL_SESS_HIT:
+		return(ctx->stats.sess_hit);
+	case SSL_CTRL_SESS_CB_HIT:
+		return(ctx->stats.sess_cb_hit);
+	case SSL_CTRL_SESS_MISSES:
+		return(ctx->stats.sess_miss);
+	case SSL_CTRL_SESS_TIMEOUTS:
+		return(ctx->stats.sess_timeout);
+	case SSL_CTRL_SESS_CACHE_FULL:
+		return(ctx->stats.sess_cache_full);
+	case SSL_CTRL_OPTIONS:
+		return(ctx->options|=larg);
+	case SSL_CTRL_GET_MAX_SEND_FRAGMENT:
+		return(ctx->max_send_fragment);
+	case SSL_CTRL_SET_MAX_SEND_FRAGMENT:
+		l=ctx->max_send_fragment;
+		ctx->max_send_fragment=larg;
+		return(l);
+	case SSL_CTRL_GET_READ_BLOCK:
+		return(ctx->read_block);
+	case SSL_CTRL_SET_READ_BLOCK:
+		l=ctx->read_block;
+		ctx->read_block=larg;
+		return(l);
+	case SSL_CTRL_GET_REFERENCES:
+		return(ctx->references);
+	default:
+		return(ctx->method->ssl_ctx_ctrl(ctx,cmd,larg,parg));
+		}
 	}
 
 int ssl_cipher_id_cmp(a,b)
@@ -787,7 +903,8 @@ unsigned char *p;
 		{
 		c=(SSL_CIPHER *)sk_value(sk,i);
 		j=ssl_put_cipher_by_char(s,c,p);
-		p+=j;
+		if (p != NULL)	/* RSA's */
+			p+=j;
 		}
 	return(p-q);
 	}
@@ -867,6 +984,9 @@ SSL_CTX *SSL_CTX_new(meth)
 SSL_METHOD *meth;
 	{
 	SSL_CTX *ret=NULL;
+	STACK *ssl_ctx_meth;
+
+	ssl_ctx_meth=get_sslc_global()->ssl_ctx_meth;
 	
 	if (meth == NULL)
 		{
@@ -874,11 +994,6 @@ SSL_METHOD *meth;
 		return(NULL);
 		}
 
-	if (SSL_get_ex_data_X509_STORE_CTX_idx() < 0)
-		{
-		SSLerr(SSL_F_SSL_CTX_NEW,SSL_R_X509_VERIFICATION_SETUP_PROBLEMS);
-		goto err;
-		}
 	ret=(SSL_CTX *)Malloc(sizeof(SSL_CTX));
 	if (ret == NULL)
 		goto err;
@@ -900,20 +1015,9 @@ SSL_METHOD *meth;
 	ret->remove_session_cb=NULL;
 	ret->get_session_cb=NULL;
 
-	ret->sess_connect=0;
-	ret->sess_connect_good=0;
-	ret->sess_accept=0;
-	ret->sess_accept_renegotiate=0;
-	ret->sess_connect_renegotiate=0;
-	ret->sess_accept_good=0;
-	ret->sess_miss=0;
-	ret->sess_timeout=0;
-	ret->sess_cache_full=0;
-	ret->sess_hit=0;
-	ret->sess_cb_hit=0;
+	memset(&ret->stats,0,sizeof(ret->stats));
 
 	ret->references=1;
-	ret->quiet_shutdown=0;
 
 /*	ret->cipher=NULL;*/
 /*	ret->s2->challenge=NULL;
@@ -922,12 +1026,19 @@ SSL_METHOD *meth;
 	ret->s2->conn_id=NULL; */
 
 	ret->info_callback=NULL;
+	ret->alert_info_callback=NULL;
+	ret->alert_info_arg=NULL;
+	ret->app_data_callback=NULL;
+	ret->app_data_arg=NULL;
+	ret->verify_cert_callback=NULL;
+	ret->verify_cert_arg=NULL;
 
 	ret->app_verify_callback=NULL;
 	ret->app_verify_arg=NULL;
 
 	ret->default_read_ahead=0;
 	ret->default_verify_mode=SSL_VERIFY_NONE;
+	ret->default_verify_depth= -1; /* Don't impose a limit (but x509_lu.c does) */
 	ret->default_verify_callback=NULL;
 	if ((ret->default_cert=ssl_cert_new()) == NULL)
 		goto err;
@@ -937,8 +1048,13 @@ SSL_METHOD *meth;
 
 	ret->sessions=lh_new(SSL_SESSION_hash,SSL_SESSION_cmp);
 	if (ret->sessions == NULL) goto err;
-	ret->cert_store=X509_STORE_new();
-	if (ret->cert_store == NULL) goto err;
+	ret->cert_store=SSLCERT_STORE_new();
+	if ((ret->cert_store != NULL) &&
+		(SSL_get_ex_data_X509_STORE_CTX_idx() < 0))
+		{
+		SSLerr(SSL_F_SSL_CTX_NEW,SSL_R_X509_VERIFICATION_SETUP_PROBLEMS);
+		goto err;
+		}
 
 	ssl_create_cipher_list(ret->method,
 		&ret->cipher_list,&ret->cipher_list_by_id,
@@ -964,13 +1080,25 @@ SSL_METHOD *meth;
 		SSLerr(SSL_F_SSL_CTX_NEW,SSL_R_UNABLE_TO_LOAD_SSL3_SHA1_ROUTINES);
 		goto err2;
 		}
+	if (SSL_feature_test(SSL_FEATURE_DSA))
+		{
+		if ((ret->dsa_sha1=EVP_get_digestbyname("DSA-SHA1")) == NULL)
+			{
+			SSLerr(SSL_F_SSL_CTX_NEW,SSL_R_UNABLE_TO_LOAD_DSA_SHA1_ROUTINES);
+			goto err2;
+			}
+		}
+	else
+		ret->dsa_sha1=NULL;
 
-	if ((ret->client_CA=sk_new_null()) == NULL)
+	if ((ret->client_CA=sk_new(NULL)) == NULL)
 		goto err;
 
 	CRYPTO_new_ex_data(ssl_ctx_meth,(char *)ret,&ret->ex_data);
 
 	ret->extra_certs=NULL;
+	ret->read_block=4096;
+	ret->max_send_fragment=SSL3_RT_MAX_PLAIN_LENGTH;
 
 	return(ret);
 err:
@@ -984,9 +1112,13 @@ void SSL_CTX_free(a)
 SSL_CTX *a;
 	{
 	int i;
+	STACK *ssl_ctx_meth;
+
+	ssl_ctx_meth=get_sslc_global()->ssl_ctx_meth;
 
 	if (a == NULL) return;
 
+#line 1493
 	i=CRYPTO_add(&a->references,-1,CRYPTO_LOCK_SSL_CTX);
 #ifdef REF_PRINT
 	REF_PRINT("SSL_CTX",a);
@@ -1007,7 +1139,7 @@ SSL_CTX *a;
 		lh_free(a->sessions);
 		}
 	if (a->cert_store != NULL)
-		X509_STORE_free(a->cert_store);
+		SSLCERT_STORE_free(a->cert_store);
 	if (a->cipher_list != NULL)
 		sk_free(a->cipher_list);
 	if (a->cipher_list_by_id != NULL)
@@ -1015,9 +1147,9 @@ SSL_CTX *a;
 	if (a->default_cert != NULL)
 		ssl_cert_free(a->default_cert);
 	if (a->client_CA != NULL)
-		sk_pop_free(a->client_CA,X509_NAME_free);
+		sk_pop_free(a->client_CA,SSLCERT_NAME_free);
 	if (a->extra_certs != NULL)
-		sk_pop_free(a->extra_certs,X509_free);
+		sk_pop_free(a->extra_certs,SSLCERT_free);
 	Free((char *)a);
 	}
 
@@ -1028,7 +1160,7 @@ int (*cb)();
 	ctx->default_passwd_callback=cb;
 	}
 
-void SSL_CTX_set_cert_verify_cb(ctx,cb,arg)
+void SSL_CTX_set_app_verify_cb(ctx,cb,arg)
 SSL_CTX *ctx;
 int (*cb)();
 char *arg;
@@ -1045,7 +1177,15 @@ int (*cb)();
 	ctx->default_verify_mode=mode;
 	ctx->default_verify_callback=cb;
 	/* This needs cleaning up EAY EAY EAY */
-	X509_STORE_set_verify_cb_func(ctx->cert_store,cb);
+	if (ctx->cert_store != NULL)
+		SSLCERT_STORE_set_verify_cb(ctx->cert_store,cb);
+	}
+
+void SSL_CTX_set_verify_depth(ctx,depth)
+SSL_CTX *ctx;
+int depth;
+	{
+	ctx->default_verify_depth=depth;
 	}
 
 void ssl_set_cert_masks(c)
@@ -1054,64 +1194,47 @@ CERT *c;
 	CERT_PKEY *cpk;
 	int rsa_enc,rsa_tmp,rsa_sign,dh_tmp,dh_rsa,dh_dsa,dsa_sign;
 	int rsa_enc_export,dh_rsa_export,dh_dsa_export;
+	int rsa_enc_export1024;
 	int rsa_tmp_export,dh_tmp_export;
 	unsigned long mask,emask;
 
 	if ((c == NULL) || (c->valid)) return;
 
-#ifndef NO_RSA
 	rsa_tmp=((c->rsa_tmp != NULL) || (c->rsa_tmp_cb != NULL))?1:0;
-	rsa_tmp_export=((c->rsa_tmp_cb != NULL) ||
-		(rsa_tmp && (RSA_size(c->rsa_tmp)*8 <= 512)))?1:0;
-#else
-	rsa_tmp=rsa_tmp_export=0;
-#endif
-#ifndef NO_DH
-	dh_tmp=((c->dh_tmp != NULL) || (c->dh_tmp_cb != NULL))?1:0;
-	dh_tmp_export=((c->dh_tmp_cb != NULL) ||
-		(dh_tmp && (DH_size(c->dh_tmp)*8 <= 512)))?1:0;
-#else
-	dh_tmp=dh_tmp_export=0;
-#endif
+	rsa_tmp_export=rsa_tmp;
+	if (!SSL_feature_test(SSL_FEATURE_DH))
+		dh_tmp=dh_tmp_export=0;
+	else
+		{
+		dh_tmp=((c->dh_tmp != NULL) || (c->dh_tmp_cb != NULL))?1:0;
+		dh_tmp_export=((c->dh_tmp_512 != NULL) ||
+			(c->dh_tmp_cb != NULL))?1:0;
+		}
 
 	cpk= &(c->pkeys[SSL_PKEY_RSA_ENC]);
 	rsa_enc= ((cpk->x509 != NULL) && (cpk->privatekey != NULL))?1:0;
-	rsa_enc_export=(rsa_enc && (EVP_PKEY_size(cpk->privatekey)*8 <= 512))?1:0;
+	rsa_enc_export=(rsa_enc && (SSL_EVP_PKEY_size(cpk->privatekey)*8 <= 512))?1:0;
+	rsa_enc_export1024=(rsa_enc && (SSL_EVP_PKEY_size(cpk->privatekey)*8 <= 1024))?1:0;
 	cpk= &(c->pkeys[SSL_PKEY_RSA_SIGN]);
 	rsa_sign=((cpk->x509 != NULL) && (cpk->privatekey != NULL))?1:0;
 	cpk= &(c->pkeys[SSL_PKEY_DSA_SIGN]);
 	dsa_sign=((cpk->x509 != NULL) && (cpk->privatekey != NULL))?1:0;
 	cpk= &(c->pkeys[SSL_PKEY_DH_RSA]);
 	dh_rsa=  ((cpk->x509 != NULL) && (cpk->privatekey != NULL))?1:0;
-	dh_rsa_export=(dh_rsa && (EVP_PKEY_size(cpk->privatekey)*8 <= 512))?1:0;
+	dh_rsa_export=(dh_rsa && (SSL_EVP_PKEY_size(cpk->privatekey)*8 <= 512))?1:0;
 	cpk= &(c->pkeys[SSL_PKEY_DH_DSA]);
 /* FIX THIS EAY EAY EAY */
 	dh_dsa=  ((cpk->x509 != NULL) && (cpk->privatekey != NULL))?1:0;
-	dh_dsa_export=(dh_dsa && (EVP_PKEY_size(cpk->privatekey)*8 <= 512))?1:0;
+	dh_dsa_export=(dh_dsa && (SSL_EVP_PKEY_size(cpk->privatekey)*8 <= 512))?1:0;
 
 	mask=0;
 	emask=0;
 
-#ifdef CIPHER_DEBUG
-	printf("rt=%d dht=%d re=%d rs=%d ds=%d dhr=%d dhd=%d\n",
-		rsa_tmp,dh_tmp,
-		rsa_enc,rsa_sign,dsa_sign,dh_rsa,dh_dsa);
-#endif
-
 	if (rsa_enc || (rsa_tmp && rsa_sign))
 		mask|=SSL_kRSA;
-	if (rsa_enc_export || (rsa_tmp_export && rsa_sign))
+	if (rsa_enc_export || rsa_enc_export1024 ||
+		(rsa_tmp_export && (rsa_sign || rsa_enc)))
 		emask|=SSL_kRSA;
-
-#if 0
-	/* The match needs to be both kEDH and aRSA or aDSA, so don't worry */
-	if (	(dh_tmp || dh_rsa || dh_dsa) && 
-		(rsa_enc || rsa_sign || dsa_sign))
-		mask|=SSL_kEDH;
-	if ((dh_tmp_export || dh_rsa_export || dh_dsa_export) &&
-		(rsa_enc || rsa_sign || dsa_sign))
-		emask|=SSL_kEDH;
-#endif
 
 	if (dh_tmp_export) 
 		emask|=SSL_kEDH;
@@ -1137,10 +1260,11 @@ CERT *c;
 		emask|=SSL_aDSS;
 		}
 
-#ifdef SSL_ALLOW_ADH
-	mask|=SSL_aNULL;
-	emask|=SSL_aNULL;
-#endif
+	if (SSL_feature_test(SSL_FEATURE_ADH))
+		{
+		mask|=SSL_aNULL;
+		emask|=SSL_aNULL;
+		}
 
 	c->mask=mask;
 	c->export_mask=emask;
@@ -1148,42 +1272,6 @@ CERT *c;
 	}
 
 /* THIS NEEDS CLEANING UP */
-X509 *ssl_get_server_send_cert(s)
-SSL *s;
-	{
-	unsigned long alg,mask,kalg;
-	CERT *c;
-	int i,export;
-
-	c=s->cert;
-	ssl_set_cert_masks(c);
-	alg=s->s3->tmp.new_cipher->algorithms;
-	export=(alg & SSL_EXPORT)?1:0;
-	mask=(export)?c->export_mask:c->mask;
-	kalg=alg&(SSL_MKEY_MASK|SSL_AUTH_MASK);
-
-	if 	(kalg & SSL_kDHr)
-		i=SSL_PKEY_DH_RSA;
-	else if (kalg & SSL_kDHd)
-		i=SSL_PKEY_DH_DSA;
-	else if (kalg & SSL_aDSS)
-		i=SSL_PKEY_DSA_SIGN;
-	else if (kalg & SSL_aRSA)
-		{
-		if (c->pkeys[SSL_PKEY_RSA_ENC].x509 == NULL)
-			i=SSL_PKEY_RSA_SIGN;
-		else
-			i=SSL_PKEY_RSA_ENC;
-		}
-	else /* if (kalg & SSL_aNULL) */
-		{
-		SSLerr(SSL_F_SSL_GET_SERVER_SEND_CERT,SSL_R_INTERNAL_ERROR);
-		return(NULL);
-		}
-	if (c->pkeys[i].x509 == NULL) return(NULL);
-	return(c->pkeys[i].x509);
-	}
-
 EVP_PKEY *ssl_get_sign_pkey(s,cipher)
 SSL *s;
 SSL_CIPHER *cipher;
@@ -1228,6 +1316,7 @@ int mode;
 		&& SSL_CTX_add_session(s->ctx,s->session)
 		&& (s->ctx->new_session_cb != NULL))
 		{
+#line 1823
 		CRYPTO_add(&s->session->references,1,CRYPTO_LOCK_SSL_SESSION);
 		if (!s->ctx->new_session_cb(s,s->session))
 			SSL_SESSION_free(s->session);
@@ -1239,10 +1328,10 @@ int mode;
 		((i & mode) == mode))
 		{
 		if (  (((mode & SSL_SESS_CACHE_CLIENT)
-			?s->ctx->sess_connect_good
-			:s->ctx->sess_accept_good) & 0xff) == 0xff)
+			?s->ctx->stats.sess_connect_good
+			:s->ctx->stats.sess_accept_good) & 0xff) == 0xff)
 			{
-			SSL_CTX_flush_sessions(s->ctx,time(NULL));
+			SSL_CTX_flush_sessions(s->ctx,1);
 			}
 		}
 	}
@@ -1257,14 +1346,11 @@ int SSL_set_ssl_method(s,meth)
 SSL *s;
 SSL_METHOD *meth;
 	{
-	int conn= -1;
 	int ret=1;
 
+	/* RSA's: SSLeay also changes s->handshake_func, but not the state */
 	if (s->method != meth)
 		{
-		if (s->handshake_func != NULL)
-			conn=(s->handshake_func == s->method->ssl_connect);
-
 		if (s->method->version == meth->version)
 			s->method=meth;
 		else
@@ -1273,12 +1359,8 @@ SSL_METHOD *meth;
 			s->method=meth;
 			ret=s->method->ssl_new(s);
 			}
-
-		if (conn == 1)
-			s->handshake_func=meth->ssl_connect;
-		else if (conn == 0)
-			s->handshake_func=meth->ssl_accept;
 		}
+	s->method->ssl_clear(s);
 	return(ret);
 	}
 
@@ -1288,11 +1370,17 @@ int i;
 	{
 	int reason;
 	BIO *bio;
+	unsigned long l;
 
 	if (i > 0) return(SSL_ERROR_NONE);
 
-	if (ERR_peek_error() != 0)
-		return(SSL_ERROR_SSL);
+	if ((l=ERR_peek_error()) != 0)
+		{
+		if (ERR_GET_LIB(l) == ERR_LIB_SYS)
+			return(SSL_ERROR_SYSCALL);
+		else
+			return(SSL_ERROR_SSL);
+		}
 
 	if ((i < 0) && SSL_want_read(s))
 		{
@@ -1374,21 +1462,21 @@ SSL *s;
 void SSL_set_accept_state(s)
 SSL *s;
 	{
+	s->server=1;
 	s->shutdown=0;
 	s->state=SSL_ST_ACCEPT|SSL_ST_BEFORE;
-	s->handshake_func=s->method->ssl_accept;
-	/* clear the current cipher */
-	ssl_clear_cipher_ctx(s);
+	s->handshake_func=SSL_accept;
+	ssl_clear_internal(s,0);
 	}
 
 void SSL_set_connect_state(s)
 SSL *s;
 	{
+	s->server=0;
 	s->shutdown=0;
 	s->state=SSL_ST_CONNECT|SSL_ST_BEFORE;
-	s->handshake_func=s->method->ssl_connect;
-	/* clear the current cipher */
-	ssl_clear_cipher_ctx(s);
+	s->handshake_func=SSL_connect;
+	ssl_clear_internal(s,0);
 	}
 
 int ssl_undefined_function(s)
@@ -1418,116 +1506,32 @@ SSL *s;
 		return("unknown");
 	}
 
-SSL *SSL_dup(s)
-SSL *s;
-        {
-	STACK *sk;
-	X509_NAME *xn;
-        SSL *ret;
-	int i;
-		 
-	if ((ret=SSL_new(SSL_get_SSL_CTX(s))) == NULL) return(NULL);
-			  
-	/* This copies version, session-id, SSL_METHOD and 'cert' */
-	SSL_copy_session_id(ret,s);
-
-	SSL_set_read_ahead(ret,SSL_get_read_ahead(s));
-	SSL_set_verify(ret,SSL_get_verify_mode(s),
-		SSL_get_verify_callback(s));
-
-	SSL_set_info_callback(ret,SSL_get_info_callback(s));
-	
-	ret->debug=s->debug;
-	ret->options=s->options;
-
-	/* copy app data, a little dangerous perhaps */
-	if (!CRYPTO_dup_ex_data(ssl_meth,&ret->ex_data,&s->ex_data))
-		goto err;
-
-	/* setup rbio, and wbio */
-	if (s->rbio != NULL)
-		{
-		if (!BIO_dup_state(s->rbio,(char *)&ret->rbio))
-			goto err;
-		}
-	if (s->wbio != NULL)
-		{
-		if (s->wbio != s->rbio)
-			{
-			if (!BIO_dup_state(s->wbio,(char *)&ret->wbio))
-				goto err;
-			}
-		else
-			ret->wbio=ret->rbio;
-		}
-
-	/* dup the cipher_list and cipher_list_by_id stacks */
-	if (s->cipher_list != NULL)
-		{
-		if ((ret->cipher_list=sk_dup(s->cipher_list)) == NULL)
-			goto err;
-		}
-	if (s->cipher_list_by_id != NULL)
-		if ((ret->cipher_list_by_id=sk_dup(s->cipher_list_by_id))
-			== NULL)
-			goto err;
-
-	/* Dup the client_CA list */
-	if (s->client_CA != NULL)
-		{
-		if ((sk=sk_dup(s->client_CA)) == NULL) goto err;
-		ret->client_CA=sk;
-		for (i=0; i<sk_num(sk); i++)
-			{
-			xn=(X509_NAME *)sk_value(sk,i);
-			if ((sk_value(sk,i)=(char *)X509_NAME_dup(xn)) == NULL)
-				{
-				X509_NAME_free(xn);
-				goto err;
-				}
-			}
-		}
-
-	ret->shutdown=s->shutdown;
-	ret->state=s->state;
-	ret->handshake_func=s->handshake_func;
-
-	if (0)
-		{
-err:
-		if (ret != NULL) SSL_free(ret);
-		ret=NULL;
-		}
-	return(ret);
-	}
-
 void ssl_clear_cipher_ctx(s)
 SSL *s;
 	{
-        if (s->enc_read_ctx != NULL)
-                {
-                EVP_CIPHER_CTX_cleanup(s->enc_read_ctx);
-                Free(s->enc_read_ctx);
-                s->enc_read_ctx=NULL;
-                }
-        if (s->enc_write_ctx != NULL)
-                {
-                EVP_CIPHER_CTX_cleanup(s->enc_write_ctx);
-                Free(s->enc_write_ctx);
-                s->enc_write_ctx=NULL;
-                }
+	/* RSA's */
+	SSL_CRYPT_STATE *state[2];
+	int i;
+
+	state[0]= &s->read;
+	state[1]= &s->write;
+	for (i=0; i<2; i++)
+		{
+		if (state[i]->cipher != NULL)
+			{
+			EVP_CIPHER_CTX_free(state[i]->cipher);
+			state[i]->cipher=NULL;
+			}
+		if (state[i]->mac != NULL)
+			{
+			s->mac_free(state[i]->mac);
+			state[i]->mac=NULL;
+			state[i]->mac_size=0;
+			}
+		}
 	}
 
 /* Fix this function so that it takes an optional type parameter */
-X509 *SSL_get_certificate(s)
-SSL *s;
-	{
-	if (s->cert != NULL)
-		return(s->cert->key->x509);
-	else
-		return(NULL);
-	}
-
 /* Fix this function so that it takes an optional type parameter */
 EVP_PKEY *SSL_get_privatekey(s)
 SSL *s;
@@ -1566,7 +1570,8 @@ int push;
 		}
 	BIO_reset(bbio);
 /*	if (!BIO_set_write_buffer_size(bbio,16*1024)) */
-	if (!BIO_set_read_buffer_size(bbio,1))
+	if (!BIO_set_write_buffer_size(bbio,2048) &&
+		!BIO_set_read_buffer_size(bbio,1))
 		{
 		SSLerr(SSL_F_SSL_INIT_WBIO_BUFFER,ERR_R_BUF_LIB);
 		return(0);
@@ -1583,33 +1588,25 @@ int push;
 		}
 	return(1);
 	}
+
+/* Faydark: RSA's */
+void ssl_free_wbio_buffer(s)
+SSL *s;
+	{
+	BIO *under;
+
+	if (s->bbio == NULL) return;
+
+	if (s->bbio == s->wbio)
+		{
+		under=BIO_pop(s->bbio);
+		if (under != NULL)
+			s->wbio=under;
+		}
+	BIO_free(s->bbio);
+	s->bbio=NULL;
+	}
 	
-void SSL_CTX_set_quiet_shutdown(ctx,mode)
-SSL_CTX *ctx;
-int mode;
-	{
-	ctx->quiet_shutdown=mode;
-	}
-
-int SSL_CTX_get_quiet_shutdown(ctx)
-SSL_CTX *ctx;
-	{
-	return(ctx->quiet_shutdown);
-	}
-
-void SSL_set_quiet_shutdown(s,mode)
-SSL *s;
-int mode;
-	{
-	s->quiet_shutdown=mode;
-	}
-
-int SSL_get_quiet_shutdown(s)
-SSL *s;
-	{
-	return(s->quiet_shutdown);
-	}
-
 void SSL_set_shutdown(s,mode)
 SSL *s;
 int mode;
@@ -1636,32 +1633,62 @@ SSL *ssl;
 	}
 
 #ifndef NO_STDIO
-int SSL_CTX_set_default_verify_paths(ctx)
-SSL_CTX *ctx;
-	{
-	return(X509_STORE_set_default_paths(ctx->cert_store));
-	}
-
-int SSL_CTX_load_verify_locations(ctx,CAfile,CApath)
-SSL_CTX *ctx;
-char *CAfile;
-char *CApath;
-	{
-	return(X509_STORE_load_locations(ctx->cert_store,CAfile,CApath));
-	}
 #endif
 
-void SSL_set_info_callback(ssl,cb)
+void SSL_set_info_cb(ssl,cb)
 SSL *ssl;
 void (*cb)();
 	{
 	ssl->info_callback=cb;
 	}
 
-void (*SSL_get_info_callback(ssl))()
+void (*SSL_get_info_cb(ssl))()
 SSL *ssl;
 	{
 	return((void (*)())ssl->info_callback);
+	}
+
+/* Faydark: RSA's */
+void SSL_set_alert_info_cb(ssl,cb,arg)
+SSL *ssl;
+void (*cb)();
+char *arg;
+	{
+	ssl->alert_info_callback=cb;
+	ssl->alert_info_arg=arg;
+	}
+
+void (*SSL_get_alert_info_cb(ssl))()
+SSL *ssl;
+	{
+	return(ssl->alert_info_callback);
+	}
+
+char *SSL_get_alert_info_cb_arg(ssl)
+SSL *ssl;
+	{
+	return(ssl->alert_info_arg);
+	}
+
+void SSL_set_app_data_cb(ssl,cb,arg)
+SSL *ssl;
+int (*cb)();
+char *arg;
+	{
+	ssl->app_data_callback=cb;
+	ssl->app_data_arg=arg;
+	}
+
+int (*SSL_get_app_data_cb(ssl))()
+SSL *ssl;
+	{
+	return(ssl->app_data_callback);
+	}
+
+char *SSL_get_app_data_cb_arg(ssl)
+SSL *ssl;
+	{
+	return(ssl->app_data_arg);
 	}
 
 int SSL_state(ssl)
@@ -1690,9 +1717,9 @@ int (*new_func)();
 int (*dup_func)();
 void (*free_func)();
         {
-	ssl_meth_num++;
-	return(CRYPTO_get_ex_new_index(ssl_meth_num-1,
-		&ssl_meth,argl,argp,new_func,dup_func,free_func));
+	get_sslc_global()->ssl_meth_num++;
+	return(CRYPTO_get_ex_new_index(get_sslc_global()->ssl_meth_num-1,
+		&get_sslc_global()->ssl_meth,argl,argp,new_func,dup_func,free_func));
         }
 
 int SSL_set_ex_data(s,idx,arg)
@@ -1717,9 +1744,9 @@ int (*new_func)();
 int (*dup_func)();
 void (*free_func)();
         {
-	ssl_ctx_meth_num++;
-	return(CRYPTO_get_ex_new_index(ssl_ctx_meth_num-1,
-		&ssl_ctx_meth,argl,argp,new_func,dup_func,free_func));
+	get_sslc_global()->ssl_ctx_meth_num++;
+	return(CRYPTO_get_ex_new_index(get_sslc_global()->ssl_ctx_meth_num-1,
+		&get_sslc_global()->ssl_ctx_meth,argl,argp,new_func,dup_func,free_func));
         }
 
 int SSL_CTX_set_ex_data(s,idx,arg)
@@ -1741,6 +1768,19 @@ int ssl_ok(s)
 SSL *s;
 	{
 	return(1);
+	}
+
+/* Faydark: RSA's */
+int SSL_want(s)
+SSL *s;
+	{
+	return(s->rwstate);
+	}
+
+int SSL_reuse(s)
+SSL *s;
+	{
+	return(s->hit);
 	}
 
 #if defined(_WINDLL) && defined(WIN16)

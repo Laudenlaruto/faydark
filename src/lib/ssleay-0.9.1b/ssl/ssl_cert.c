@@ -68,8 +68,8 @@ int SSL_get_ex_data_X509_STORE_CTX_idx()
 
 	if (ssl_x509_store_ctx_idx < 0)
 		{
-		ssl_x509_store_ctx_idx=X509_STORE_CTX_get_ex_new_index(
-			0,"SSL for verifiy callback",NULL,NULL,NULL);
+		ssl_x509_store_ctx_idx=SSLCERT_STORE_CTX_get_ex_new_index(
+			0,"SSL for verify callback",NULL,NULL,NULL);
 		}
 	return(ssl_x509_store_ctx_idx);
 	}
@@ -105,6 +105,7 @@ CERT *c;
 	{
 	int i;
 
+#line 79
 	i=CRYPTO_add(&c->references,-1,CRYPTO_LOCK_SSL_CERT);
 #ifdef REF_PRINT
 	REF_PRINT("CERT",c);
@@ -120,24 +121,27 @@ CERT *c;
 
 #ifndef NO_RSA
 	if (c->rsa_tmp) RSA_free(c->rsa_tmp);
+	if (c->rsa_tmp_512) RSA_free(c->rsa_tmp_512);
+	if (c->rsa_tmp_1024) RSA_free(c->rsa_tmp_1024);
 #endif
 #ifndef NO_DH
 	if (c->dh_tmp) DH_free(c->dh_tmp);
+	if (c->dh_tmp_512) DH_free(c->dh_tmp_512);
 #endif
 
 	for (i=0; i<SSL_PKEY_NUM; i++)
 		{
 		if (c->pkeys[i].x509 != NULL)
-			X509_free(c->pkeys[i].x509);
+			SSLCERT_free(c->pkeys[i].x509);
 		if (c->pkeys[i].privatekey != NULL)
-			EVP_PKEY_free(c->pkeys[i].privatekey);
+			SSLCERT_PKEY_free(c->pkeys[i].privatekey);
 #if 0
 		if (c->pkeys[i].publickey != NULL)
 			EVP_PKEY_free(c->pkeys[i].publickey);
 #endif
 		}
 	if (c->cert_chain != NULL)
-		sk_pop_free(c->cert_chain,X509_free);
+		sk_pop_free(c->cert_chain,SSLCERT_free);
 	Free(c);
 	}
 
@@ -153,198 +157,24 @@ int ssl_verify_cert_chain(s,sk)
 SSL *s;
 STACK *sk;
 	{
-	X509 *x;
 	int i;
-	X509_STORE_CTX ctx;
 
 	if ((sk == NULL) || (sk_num(sk) == 0))
 		return(0);
 
-	x=(X509 *)sk_value(sk,0);
-	X509_STORE_CTX_init(&ctx,s->ctx->cert_store,x,sk);
-	X509_STORE_CTX_set_ex_data(&ctx,SSL_get_ex_data_X509_STORE_CTX_idx(),
-		(char *)s);
-
+	/* RSA's */
 	if (s->ctx->app_verify_callback != NULL)
-		i=s->ctx->app_verify_callback(&ctx);
+		/* sslcert.h's prototype has three of the five arguments */
+		i=((int (*)())SSLCERT_do_application_cb)(s,sk,s->ctx->app_verify_callback,
+			s->ctx->app_verify_arg,&s->verify_result);
 	else
-		{
-#ifndef NO_X509_VERIFY
-		i=X509_verify_cert(&ctx);
-#else
-		i=0;
-		ctx.error=X509_V_ERR_APPLICATION_VERIFICATION;
+		i=SSLCERT_do_verify_cb((char *)s,(X509 **)sk,s->ctx->cert_store,
+			s->ctx->verify_cert_callback,s->ctx->verify_cert_arg,
+			&s->verify_result);
+
+	if (s->verify_result == X509_V_ERR_APPLICATION_VERIFICATION)
 		SSLerr(SSL_F_SSL_VERIFY_CERT_CHAIN,SSL_R_NO_VERIFY_CALLBACK);
-#endif
-		}
-
-	s->verify_result=ctx.error;
-	X509_STORE_CTX_cleanup(&ctx);
-
+	if (i)
+		ERR_clear_error();
 	return(i);
 	}
-
-static void set_client_CA_list(ca_list,list)
-STACK **ca_list;
-STACK *list;
-	{
-	if (*ca_list != NULL)
-		sk_pop_free(*ca_list,X509_NAME_free);
-
-	*ca_list=list;
-	}
-
-STACK *SSL_dup_CA_list(sk)
-STACK *sk;
-	{
-	int i;
-	STACK *ret;
-	X509_NAME *name;
-
-	ret=sk_new_null();
-	for (i=0; i<sk_num(sk); i++)
-		{
-		name=X509_NAME_dup((X509_NAME *)sk_value(sk,i));
-		if ((name == NULL) || !sk_push(ret,(char *)name))
-			{
-			sk_pop_free(ret,X509_NAME_free);
-			return(NULL);
-			}
-		}
-	return(ret);
-	}
-
-void SSL_set_client_CA_list(s,list)
-SSL *s;
-STACK *list;
-	{
-	set_client_CA_list(&(s->client_CA),list);
-	}
-
-void SSL_CTX_set_client_CA_list(ctx,list)
-SSL_CTX *ctx;
-STACK *list;
-	{
-	set_client_CA_list(&(ctx->client_CA),list);
-	}
-
-STACK *SSL_CTX_get_client_CA_list(ctx)
-SSL_CTX *ctx;
-	{
-	return(ctx->client_CA);
-	}
-
-STACK *SSL_get_client_CA_list(s)
-SSL *s;
-	{
-	if (s->type == SSL_ST_CONNECT)
-		{ /* we are in the client */
-		if (((s->version>>8) == SSL3_VERSION_MAJOR) &&
-			(s->s3 != NULL))
-			return(s->s3->tmp.ca_names);
-		else
-			return(NULL);
-		}
-	else
-		{
-		if (s->client_CA != NULL)
-			return(s->client_CA);
-		else
-			return(s->ctx->client_CA);
-		}
-	}
-
-static int add_client_CA(sk,x)
-STACK **sk;
-X509 *x;
-	{
-	X509_NAME *name;
-
-	if (x == NULL) return(0);
-	if ((*sk == NULL) && ((*sk=sk_new_null()) == NULL))
-		return(0);
-		
-	if ((name=X509_NAME_dup(X509_get_subject_name(x))) == NULL)
-		return(0);
-
-	if (!sk_push(*sk,(char *)name))
-		{
-		X509_NAME_free(name);
-		return(0);
-		}
-	return(1);
-	}
-
-int SSL_add_client_CA(ssl,x)
-SSL *ssl;
-X509 *x;
-	{
-	return(add_client_CA(&(ssl->client_CA),x));
-	}
-
-int SSL_CTX_add_client_CA(ctx,x)
-SSL_CTX *ctx;
-X509 *x;
-	{
-	return(add_client_CA(&(ctx->client_CA),x));
-	}
-
-static int name_cmp(a,b)
-X509_NAME **a,**b;
-	{
-	return(X509_NAME_cmp(*a,*b));
-	}
-
-#ifndef NO_STDIO
-STACK *SSL_load_client_CA_file(file)
-char *file;
-	{
-	BIO *in;
-	X509 *x=NULL;
-	X509_NAME *xn=NULL;
-	STACK *ret,*sk;
-
-	ret=sk_new(NULL);
-	sk=sk_new(name_cmp);
-
-	in=BIO_new(BIO_s_file_internal());
-
-	if ((ret == NULL) || (sk == NULL) || (in == NULL))
-		{
-		SSLerr(SSL_F_SSL_LOAD_CLIENT_CA_FILE,ERR_R_MALLOC_FAILURE);
-		goto err;
-		}
-	
-	if (!BIO_read_filename(in,file))
-		goto err;
-
-	for (;;)
-		{
-		if (PEM_read_bio_X509(in,&x,NULL) == NULL)
-			break;
-		if ((xn=X509_get_subject_name(x)) == NULL) goto err;
-		/* check for duplicates */
-		xn=X509_NAME_dup(xn);
-		if (xn == NULL) goto err;
-		if (sk_find(sk,(char *)xn) >= 0)
-			X509_NAME_free(xn);
-		else
-			{
-			sk_push(sk,(char *)xn);
-			sk_push(ret,(char *)xn);
-			}
-		}
-
-	if (0)
-		{
-err:
-		if (ret != NULL) sk_pop_free(ret,X509_NAME_free);
-		ret=NULL;
-		}
-	if (sk != NULL) sk_free(sk);
-	if (in != NULL) BIO_free(in);
-	if (x != NULL) X509_free(x);
-	return(ret);
-	}
-#endif
-

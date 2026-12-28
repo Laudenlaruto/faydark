@@ -61,16 +61,14 @@
 #include "rand.h"
 #include "ssl_locl.h"
 
-struct r_time_st *R_time_new();	/* Faydark: RSA's */
-int R_time_size();
-static int session_expired(); /* Faydark: a draft of what retail does with R_time_offset and R_time_cmp */
-
 #ifndef NOPROTO
 static void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s);
 static void SSL_SESSION_list_add(SSL_CTX *ctx,SSL_SESSION *s);
+static int remove_session(SSL_CTX *ctx,SSL_SESSION *c);
 #else
 static void SSL_SESSION_list_remove();
 static void SSL_SESSION_list_add();
+static int remove_session();
 #endif
 
 static int ssl_session_num=0;
@@ -140,8 +138,10 @@ int session;
 	if ((ss=SSL_SESSION_new()) == NULL) return(0);
 
 	/* If the context has a default timeout, use it */
-	if (s->ctx->session_timeout != 0)
+	if (s->ctx->session_timeout == 0)
 		ss->timeout=SSL_get_default_timeout(s);
+	else
+		ss->timeout=s->ctx->session_timeout;
 
 	if (s->session != NULL)
 		{
@@ -151,7 +151,7 @@ int session;
 
 	if (session)
 		{
-		if (s->version == SSL2_CLIENT_VERSION)
+		if (s->version == SSL2_VERSION)
 			{
 			ss->ssl_version=SSL2_VERSION;
 			ss->session_id_length=SSL2_SSL_SESSION_ID_LENGTH;
@@ -178,6 +178,7 @@ int session;
 			SSL_SESSION *r;
 
 			RAND_bytes(ss->session_id,ss->session_id_length);
+#line 135
 			CRYPTO_r_lock(CRYPTO_LOCK_SSL_CTX);
 			r=(SSL_SESSION *)lh_retrieve(s->ctx->sessions,
 				(char *)ss);
@@ -191,6 +192,9 @@ int session;
 		ss->session_id_length=0;
 		}
 
+	/* RSA's */
+	memcpy(ss->sid_ctx,s->sid_ctx,s->sid_ctx_length);
+	ss->sid_ctx_length=s->sid_ctx_length;
 	s->session=ss;
 	ss->ssl_version=s->version;
 
@@ -203,16 +207,19 @@ unsigned char *session_id;
 int len;
 	{
 	SSL_SESSION *ret=NULL,data;
+	struct r_time_st *now,*end;	/* RSA's */
+	int i;
 
 	/* conn_init();*/
 	data.ssl_version=s->version;
 	data.session_id_length=len;
-	if (len > SSL_MAX_SSL_SESSION_ID_LENGTH)
+	if (data.session_id_length > SSL_MAX_SSL_SESSION_ID_LENGTH)
 		return(0);
-	memcpy(data.session_id,session_id,len);;
+	memcpy(data.session_id,session_id,len);
 
 	if (!(s->ctx->session_cache_mode & SSL_SESS_CACHE_NO_INTERNAL_LOOKUP))
 		{
+#line 174
 		CRYPTO_r_lock(CRYPTO_LOCK_SSL_CTX);
 		ret=(SSL_SESSION *)lh_retrieve(s->ctx->sessions,(char *)&data);
 		CRYPTO_r_unlock(CRYPTO_LOCK_SSL_CTX);
@@ -222,13 +229,13 @@ int len;
 		{
 		int copy=1;
 
-		s->ctx->sess_miss++;
+		s->ctx->stats.sess_miss++;
 		ret=NULL;
 		if ((s->ctx->get_session_cb != NULL) &&
 			((ret=s->ctx->get_session_cb(s,session_id,len,&copy))
 				!= NULL))
 			{
-			s->ctx->sess_cb_hit++;
+			s->ctx->stats.sess_cb_hit++;
 
 			/* The following should not return 1, otherwise,
 			 * things are very strange */
@@ -237,8 +244,14 @@ int len;
 			if (!copy)
 				SSL_SESSION_free(ret);
 			}
-		if (ret == NULL) return(0);
+		if (ret == NULL) goto err;
 		}
+
+	/* RSA's */
+	if ((s->sid_ctx_length != 0) &&
+		((s->sid_ctx_length != ret->sid_ctx_length) ||
+		(memcmp(s->sid_ctx,ret->sid_ctx,s->sid_ctx_length) != 0)))
+		goto err;
 
 	if (ret->cipher == NULL)
 		{
@@ -253,25 +266,32 @@ int len;
 		else 
 			ret->cipher=ssl_get_cipher_by_char(s,&(buf[1]));
 		if (ret->cipher == NULL)
-			return(0);
+			goto err;
 		}
 
 	/* If a thread got the session, then 'swaped', and another got
 	 * it and then due to a time-out decided to 'Free' it we could
 	 * be in trouble.  So I'll increment it now, then double decrement
 	 * later - am I speaking rubbish?. */
+#line 245
 	CRYPTO_add(&ret->references,1,CRYPTO_LOCK_SSL_SESSION);
 
-	if (session_expired(ret)) /* timeout */
+	now=R_time_new();
+	end=R_time_new();
+	R_time_offset(end,ret->time,(int)ret->timeout,0);
+	i=R_time_cmp(end,R_time(now));
+	R_time_free(end);
+	R_time_free(now);
+	if (i == -1) /* timeout */
 		{
-		s->ctx->sess_timeout++;
+		s->ctx->stats.sess_timeout++;
 		/* remove it from the cache */
 		SSL_CTX_remove_session(s->ctx,ret);
 		SSL_SESSION_free(ret);		/* again to actually Free it */
-		return(0);
+		goto err;
 		}
 
-	s->ctx->sess_hit++;
+	s->ctx->stats.sess_hit++;
 
 	/* ret->time=time(NULL); */ /* rezero timeout? */
 	/* again, just leave the session 
@@ -281,6 +301,8 @@ int len;
 		SSL_SESSION_free(s->session);
 	s->session=ret;
 	return(1);
+err:
+	return(0);
 	}
 
 int SSL_CTX_add_session(ctx,c)
@@ -291,6 +313,7 @@ SSL_SESSION *c;
 	SSL_SESSION *s;
 
 	/* conn_init(); */
+#line 281
 	CRYPTO_add(&c->references,1,CRYPTO_LOCK_SSL_SESSION);
 
 	CRYPTO_w_lock(CRYPTO_LOCK_SSL_CTX);
@@ -318,47 +341,62 @@ SSL_SESSION *c;
 			while (SSL_CTX_sess_number(ctx) >
 				SSL_CTX_sess_get_cache_size(ctx))
 				{
-				if (!SSL_CTX_remove_session(ctx,
-					ctx->session_cache_tail))
-					break;
-				else
-					ctx->sess_cache_full++;
+				if (ctx->session_cache_tail != NULL)
+					{
+					if (!remove_session(ctx,
+						ctx->session_cache_tail))
+						break;
+					else
+						ctx->stats.sess_cache_full++;
+					}
 				}
 			}
 		}
+#line 319
 	CRYPTO_w_unlock(CRYPTO_LOCK_SSL_CTX);
 	return(ret);
 	}
 
+/* Faydark: in SSLeay this and the next one are one function */
 int SSL_CTX_remove_session(ctx,c)
+SSL_CTX *ctx;
+SSL_SESSION *c;
+	{
+	int ret;
+
+	if ((c != NULL) && (c->session_id_length != 0))
+		{
+#line 331
+		CRYPTO_w_lock(CRYPTO_LOCK_SSL_CTX);
+		ret=remove_session(ctx,c);
+		CRYPTO_w_unlock(CRYPTO_LOCK_SSL_CTX);
+		}
+	else
+		ret=0;
+	return(ret);
+	}
+
+static int remove_session(ctx,c)
 SSL_CTX *ctx;
 SSL_SESSION *c;
 	{
 	SSL_SESSION *r;
 	int ret=0;
 
-	if ((c != NULL) && (c->session_id_length != 0))
+	r=(SSL_SESSION *)lh_delete(ctx->sessions,(char *)c);
+	if (r != NULL)
 		{
-		CRYPTO_w_lock(CRYPTO_LOCK_SSL_CTX);
-		r=(SSL_SESSION *)lh_delete(ctx->sessions,(char *)c);
-		if (r != NULL)
-			{
-			ret=1;
-			SSL_SESSION_list_remove(ctx,c);
-			}
-
-		CRYPTO_w_unlock(CRYPTO_LOCK_SSL_CTX);
-
-		if (ret)
-			{
-			r->not_resumable=1;
-			if (ctx->remove_session_cb != NULL)
-				ctx->remove_session_cb(ctx,r);
-			SSL_SESSION_free(r);
-			}
+		ret=1;
+		SSL_SESSION_list_remove(ctx,c);
 		}
-	else
-		ret=0;
+
+	if (ret)
+		{
+		r->not_resumable=1;
+		if (ctx->remove_session_cb != NULL)
+			ctx->remove_session_cb(ctx,r);
+		SSL_SESSION_free(r);
+		}
 	return(ret);
 	}
 
@@ -409,17 +447,21 @@ SSL_SESSION *session;
 		if (meth == NULL)
 			{
 			SSLerr(SSL_F_SSL_SET_SESSION,SSL_R_UNABLE_TO_FIND_SSL_METHOD);
-			return(0);
+			goto end;
 			}
 
 		if (meth != s->method)
 			{
 			if (!SSL_set_ssl_method(s,meth))
-				return(0);
-			session->timeout=SSL_get_default_timeout(s);
+				goto end;
+			if (s->ctx->session_timeout == 0)
+				session->timeout=SSL_get_default_timeout(s);
+			else
+				session->timeout=s->ctx->session_timeout;
 			}
 
 		/* CRYPTO_w_lock(CRYPTO_LOCK_SSL);*/
+#line 430
 		CRYPTO_add(&session->references,1,CRYPTO_LOCK_SSL_SESSION);
 		if (s->session != NULL)
 			SSL_SESSION_free(s->session);
@@ -434,7 +476,16 @@ SSL_SESSION *session;
 			SSL_SESSION_free(s->session);
 			s->session=NULL;
 			}
+
+		meth=s->ctx->method;
+		if (meth != s->method)
+			{
+			if (!SSL_set_ssl_method(s,meth))
+				goto end;
+			}
+		ret=1;
 		}
+end:
 	return(ret);
 	}
 
@@ -487,7 +538,7 @@ SSL_SESSION *s;
 	CRYPTO_add(&s->references,1,CRYPTO_LOCK_SSL_SESSION);
 	}
 
-struct sslcert_st *SSL_SESSION_get_peer_certificate(s)
+X509 *SSL_SESSION_get_peer_certificate(s)
 SSL_SESSION *s;
 	{
 	return(s->peer);
@@ -517,18 +568,44 @@ SSL_SESSION *s;
 	return(s->session_id);
 	}
 
+long SSL_CTX_set_timeout(s,t)
+SSL_CTX *s;
+long t;
+	{
+	long l;
+
+	if (s == NULL) return(0);
+	l=s->session_timeout;
+	s->session_timeout=t;
+	return(l);
+	}
+
+long SSL_CTX_get_timeout(s)
+SSL_CTX *s;
+	{
+	if (s == NULL) return(0);
+	return(s->session_timeout);
+	}
+
 typedef struct timeout_param_st
 	{
 	SSL_CTX *ctx;
-	long time;
+	struct r_time_st *time; /* RSA's */
 	LHASH *cache;
 	} TIMEOUT_PARAM;
 
-static void timeout(s,p)
+static void session_timeout(s,p)
 SSL_SESSION *s;
 TIMEOUT_PARAM *p;
 	{
-	if ((p->time == 0) || session_expired(s)) /* timeout */
+	struct r_time_st *end;	/* RSA's */
+	int i;
+
+	end=R_time_new();
+	R_time_offset(end,s->time,(int)s->timeout,0);
+	i=R_time_cmp(end,p->time);
+	R_time_free(end);
+	if (i <= 0) /* timeout */
 		{
 		/* The reason we don't call SSL_CTX_remove_session() is to
 		 * save on locking overhead */
@@ -543,21 +620,27 @@ TIMEOUT_PARAM *p;
 
 void SSL_CTX_flush_sessions(s,t)
 SSL_CTX *s;
-long t;
+long t;		/* RSA's: 0 for all sessions, or those that are over now */
 	{
 	unsigned long i;
 	TIMEOUT_PARAM tp;
 
 	tp.ctx=s;
-	tp.cache=SSL_CTX_sessions(s);
+	tp.time=R_time_new();
+	tp.cache=s->sessions;
 	if (tp.cache == NULL) return;
-	tp.time=t;
+	if (t == 0)
+		R_time_import("99991231235959.9Z",17,2,tp.time);
+	else
+		R_time(tp.time);
+#line 565
 	CRYPTO_w_lock(CRYPTO_LOCK_SSL_CTX);
 	i=tp.cache->down_load;
 	tp.cache->down_load=0;
-	lh_doall_arg(tp.cache,(void (*)())timeout,(char *)&tp);
+	lh_doall_arg(tp.cache,(void (*)())session_timeout,(char *)&tp);
 	tp.cache->down_load=i;
 	CRYPTO_w_unlock(CRYPTO_LOCK_SSL_CTX);
+	R_time_free(tp.time);
 	}
 
 int ssl_clear_bad_session(s)
@@ -565,8 +648,11 @@ SSL *s;
 	{
 	if (	(s->session != NULL) &&
 		!(s->shutdown & SSL_SENT_SHUTDOWN) &&
-		!(SSL_in_init(s) || SSL_in_before(s)))
+		(SSL_in_init(s) != SSL_state(s)) &&
+		!SSL_in_before(s) &&
+		(SSL_state(s) != SSL_ST_OK))
 		{
+		s->session->not_resumable=1;
 		SSL_CTX_remove_session(s->ctx,s->session);
 		return(1);
 		}
@@ -634,18 +720,3 @@ SSL_SESSION *s;
 	}
 
 
-static int session_expired(s)
-SSL_SESSION *s;
-	{
-	struct r_time_st *end,*now;
-	int ret;
-
-	end=R_time_new();
-	now=R_time_new();
-	R_time_offset(end,s->time,s->timeout);
-	R_time(now);
-	ret=(R_time_cmp(end,now) < 0);
-	R_time_free(end);
-	R_time_free(now);
-	return(ret);
-	}

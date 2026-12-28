@@ -88,127 +88,105 @@ SSL *s;
 unsigned char *km;
 int num;
 	{
-	MD5_CTX m5;
-	SHA_CTX s1;
-	unsigned char buf[8],smd[SHA_DIGEST_LENGTH];
+	EVP_MD_CTX *m5,*s1;	/* RSA's: SSLeay uses MD5_CTX and SHA_CTX */
+	unsigned char buf[16],smd[SSL3_MAX_MD_SIZE];
 	unsigned char c='A';
-	int i,j,k;
+	unsigned int n;
+	int i,j,k,md5_len,sha_len;
 
 	k=0;
-	for (i=0; i<num; i+=MD5_DIGEST_LENGTH)
+	m5=EVP_MD_CTX_new();
+	s1=EVP_MD_CTX_new();
+	EVP_DigestInit(m5,EVP_md5_digest());
+	EVP_DigestInit(s1,EVP_sha1_digest());
+	md5_len=EVP_MD_CTX_size(m5);
+	sha_len=EVP_MD_CTX_size(s1);
+	for (i=0; i<num; i+=md5_len)
 		{
 		k++;
 		for (j=0; j<k; j++)
 			buf[j]=c;
 		c++;
-		SHA1_Init(  &s1);
-		SHA1_Update(&s1,buf,k);
-		SHA1_Update(&s1,s->session->master_key,
+		EVP_DigestInit(  s1,NULL);
+		EVP_DigestUpdate(s1,buf,k);
+		EVP_DigestUpdate(s1,s->session->master_key,
 			s->session->master_key_length);
-		SHA1_Update(&s1,s->s3->server_random,SSL3_RANDOM_SIZE);
-		SHA1_Update(&s1,s->s3->client_random,SSL3_RANDOM_SIZE);
-		SHA1_Final( smd,&s1);
+		EVP_DigestUpdate(s1,s->s3->server_random,SSL3_RANDOM_SIZE);
+		EVP_DigestUpdate(s1,s->s3->client_random,SSL3_RANDOM_SIZE);
+		EVP_DigestFinal( s1,smd,&n);
 
-		MD5_Init(  &m5);
-		MD5_Update(&m5,s->session->master_key,
+		EVP_DigestInit(  m5,NULL);
+		EVP_DigestUpdate(m5,s->session->master_key,
 			s->session->master_key_length);
-		MD5_Update(&m5,smd,SHA_DIGEST_LENGTH);
-		if ((i+MD5_DIGEST_LENGTH) > num)
+		EVP_DigestUpdate(m5,smd,sha_len);
+		if ((i+md5_len) > num)
 			{
-			MD5_Final(smd,&m5);
+			EVP_DigestFinal(m5,smd,&n);
 			memcpy(km,smd,(num-i));
 			}
 		else
-			MD5_Final(km,&m5);
+			EVP_DigestFinal(m5,km,&n);
 
-		km+=MD5_DIGEST_LENGTH;
+		km+=md5_len;
 		}
-	memset(smd,0,SHA_DIGEST_LENGTH);
+	memset(smd,0,sha_len);
+	EVP_MD_CTX_free(m5);
+	EVP_MD_CTX_free(s1);
 	}
 
 int ssl3_change_cipher_state(s,which)
 SSL *s;
 int which;
 	{
-	unsigned char *p,*key_block,*mac_secret;
+	unsigned char *p,*mac_secret;
 	unsigned char exp_key[EVP_MAX_KEY_LENGTH];
 	unsigned char exp_iv[EVP_MAX_KEY_LENGTH];
 	unsigned char *ms,*key,*iv,*er1,*er2;
 	EVP_CIPHER_CTX *dd;
 	EVP_CIPHER *c;
-	COMP_METHOD *comp;
 	EVP_MD *m;
-	MD5_CTX md;
+	EVP_MD_CTX *md;
+	SSL_CRYPT_STATE *state;	/* RSA's */
 	int exp,n,i,j,k;
 
 	exp=(s->s3->tmp.new_cipher->algorithms & SSL_EXPORT)?1:0;
 	c=s->s3->tmp.new_sym_enc;
 	m=s->s3->tmp.new_hash;
-	comp=s->s3->tmp.new_compression;
-	key_block=s->s3->tmp.key_block;
 
 	if (which & SSL3_CC_READ)
 		{
-		if ((s->enc_read_ctx == NULL) &&
-			((s->enc_read_ctx=(EVP_CIPHER_CTX *)
-			Malloc(sizeof(EVP_CIPHER_CTX))) == NULL))
-			goto err;
-		dd= s->enc_read_ctx;
-		s->read_hash=m;
-		/* COMPRESS */
-		if (s->expand != NULL)
-			{
-			COMP_CTX_free(s->expand);
-			s->expand=NULL;
-			}
-		if (comp != NULL)
-			{
-			s->expand=COMP_CTX_new(comp);
-			if (s->expand == NULL)
-				{
-				SSLerr(SSL_F_SSL3_CHANGE_CIPHER_STATE,SSL_R_COMPRESSION_LIBRARY_ERROR);
-				goto err2;
-				}
-			s->s3->rrec.comp=(unsigned char *)
-				Malloc(SSL3_RT_MAX_PLAIN_LENGTH);
-			if (s->s3->rrec.comp == NULL)
-				goto err;
-			}
 		memset(&(s->s3->read_sequence[0]),0,8);
+		state= &(s->read);
 		mac_secret= &(s->s3->read_mac_secret[0]);
 		}
 	else
 		{
-		if ((s->enc_write_ctx == NULL) &&
-			((s->enc_write_ctx=(EVP_CIPHER_CTX *)
-			Malloc(sizeof(EVP_CIPHER_CTX))) == NULL))
-			goto err;
-		dd= s->enc_write_ctx;
-		s->write_hash=m;
-		/* COMPRESS */
-		if (s->compress != NULL)
-			{
-			COMP_CTX_free(s->compress);
-			s->compress=NULL;
-			}
-		if (comp != NULL)
-			{
-			s->compress=COMP_CTX_new(comp);
-			if (s->compress == NULL)
-				{
-				SSLerr(SSL_F_SSL3_CHANGE_CIPHER_STATE,SSL_R_COMPRESSION_LIBRARY_ERROR);
-				goto err2;
-				}
-			}
 		memset(&(s->s3->write_sequence[0]),0,8);
+		state= &(s->write);
 		mac_secret= &(s->s3->write_mac_secret[0]);
 		}
 
-	EVP_CIPHER_CTX_init(dd);
+	if (state->cipher == NULL)
+		{
+		if ((state->cipher=EVP_CIPHER_CTX_new()) == NULL)
+			goto err;
+		}
+	if (state->mac == NULL)
+		{
+		if ((state->mac=EVP_MD_CTX_new()) == NULL)
+			goto err;
+		}
+	s->mac_free=EVP_MD_CTX_free;
+	if (!EVP_DigestInit(state->mac,m))
+		goto err;
+	state->mac_size=EVP_MD_size(m);
+	dd=state->cipher;
+	if (!EVP_CIPHER_CTX_init(dd))
+		goto err;
 
 	p=s->s3->tmp.key_block;
 	i=EVP_MD_size(m);
-	j=(exp)?5:EVP_CIPHER_key_length(c);
+	j=(exp)?SSL_EXP_KEY_BYTES(s->s3->tmp.new_cipher):EVP_CIPHER_key_length(c);
 	k=EVP_CIPHER_iv_length(c);
 	if (	(which == SSL3_CHANGE_CIPHER_CLIENT_WRITE) ||
 		(which == SSL3_CHANGE_CIPHER_SERVER_READ))
@@ -241,26 +219,29 @@ int which;
 		/* In here I set both the read and write key/iv to the
 		 * same value since only the correct one will be used :-).
 		 */
-		MD5_Init(&md);
-		MD5_Update(&md,key,j);
-		MD5_Update(&md,er1,SSL3_RANDOM_SIZE);
-		MD5_Update(&md,er2,SSL3_RANDOM_SIZE);
-		MD5_Final(&(exp_key[0]),&md);
+		md=EVP_MD_CTX_new();
+		EVP_DigestInit(md,EVP_md5_digest());
+		EVP_DigestUpdate(md,key,j);
+		EVP_DigestUpdate(md,er1,SSL3_RANDOM_SIZE);
+		EVP_DigestUpdate(md,er2,SSL3_RANDOM_SIZE);
+		EVP_DigestFinal(md,&(exp_key[0]),NULL);
 		key= &(exp_key[0]);
 
 		if (k > 0)
 			{
-			MD5_Init(&md);
-			MD5_Update(&md,er1,SSL3_RANDOM_SIZE);
-			MD5_Update(&md,er2,SSL3_RANDOM_SIZE);
-			MD5_Final(&(exp_iv[0]),&md);
+			EVP_DigestInit(md,NULL);
+			EVP_DigestUpdate(md,er1,SSL3_RANDOM_SIZE);
+			EVP_DigestUpdate(md,er2,SSL3_RANDOM_SIZE);
+			EVP_DigestFinal(md,&(exp_iv[0]),NULL);
 			iv= &(exp_iv[0]);
 			}
+		EVP_MD_CTX_free(md);
 		}
 
 	s->session->key_arg_length=0;
 
-	EVP_CipherInit(dd,c,key,iv,(which & SSL3_CC_WRITE));
+	if (!EVP_CipherInit(dd,c,key,iv,(which & SSL3_CC_WRITE)))
+		goto err2;
 
 	memset(&(exp_key[0]),0,sizeof(exp_key));
 	memset(&(exp_iv[0]),0,sizeof(exp_iv));
@@ -277,7 +258,7 @@ SSL *s;
 	unsigned char *p;
 	EVP_CIPHER *c;
 	EVP_MD *hash;
-	int num,exp;
+	int num;
 
 	if (s->s3->tmp.key_block_length != 0)
 		return(1);
@@ -290,16 +271,9 @@ SSL *s;
 
 	s->s3->tmp.new_sym_enc=c;
 	s->s3->tmp.new_hash=hash;
-#ifdef ZLIB
-	s->s3->tmp.new_compression=COMP_zlib();
-#endif
-/*	s->s3->tmp.new_compression=COMP_rle(); */
-/*	s->session->compress_meth= xxxxx */
-
-	exp=(s->session->cipher->algorithms & SSL_EXPORT)?1:0;
 
 	num=EVP_CIPHER_key_length(c)+EVP_MD_size(hash)+EVP_CIPHER_iv_length(c);
-	num*=2;
+	num=num*2+1;	/* RSA's: one more */
 
 	ssl3_cleanup_key_block(s);
 
@@ -342,22 +316,18 @@ int send;
 
 	if (send)
 		{
-		ds=s->enc_write_ctx;
+		ds=s->write.cipher;
 		rec= &(s->s3->wrec);
-		if (s->enc_write_ctx == NULL)
-			enc=NULL;
-		else
-			enc=EVP_CIPHER_CTX_cipher(s->enc_write_ctx);
 		}
 	else
 		{
-		ds=s->enc_read_ctx;
+		ds=s->read.cipher;
 		rec= &(s->s3->rrec);
-		if (s->enc_read_ctx == NULL)
-			enc=NULL;
-		else
-			enc=EVP_CIPHER_CTX_cipher(s->enc_read_ctx);
 		}
+	if (ds == NULL)
+		enc=NULL;
+	else
+		enc=EVP_CIPHER_CTX_cipher(ds);
 
 	if ((s->session == NULL) || (ds == NULL) ||
 		(enc == NULL))
@@ -368,7 +338,7 @@ int send;
 	else
 		{
 		l=rec->length;
-		bs=EVP_CIPHER_block_size(ds->cipher);
+		bs=EVP_CIPHER_CTX_block_size(ds);
 
 		/* COMPRESS */
 
@@ -383,7 +353,7 @@ int send;
 			rec->input[l-1]=(i-1);
 			}
 
-		EVP_Cipher(ds,rec->data,rec->input,l);
+		EVP_Cipher(ds,rec->data,rec->input,(int)l);
 
 		if ((bs != 1) && !send)
 			{
@@ -400,11 +370,12 @@ int send;
 	return(1);
 	}
 
-void ssl3_init_finished_mac(s)
+int ssl3_init_finished_mac(s)	/* RSA's: SSLeay's returns nothing */
 SSL *s;
 	{
-	EVP_DigestInit(&(s->s3->finish_dgst1),s->ctx->md5);
-	EVP_DigestInit(&(s->s3->finish_dgst2),s->ctx->sha1);
+	if (!EVP_DigestInit(s->s3->finish_dgst1,s->ctx->md5))
+		return(0);
+	return((EVP_DigestInit(s->s3->finish_dgst2,s->ctx->sha1))?1:0);
 	}
 
 void ssl3_finish_mac(s,buf,len)
@@ -412,8 +383,8 @@ SSL *s;
 unsigned char *buf;
 int len;
 	{
-	EVP_DigestUpdate(&(s->s3->finish_dgst1),buf,len);
-	EVP_DigestUpdate(&(s->s3->finish_dgst2),buf,len);
+	EVP_DigestUpdate(s->s3->finish_dgst1,buf,len);
+	EVP_DigestUpdate(s->s3->finish_dgst2,buf,len);
 	}
 
 int ssl3_cert_verify_mac(s,ctx,p)
@@ -431,12 +402,14 @@ unsigned char *sender;
 int len;
 unsigned char *p;
 	{
-	int ret;
+	int ret,i;
 
-	ret=ssl3_handshake_mac(s,ctx1,sender,len,p);
+	if ((ret=ssl3_handshake_mac(s,ctx1,sender,len,p)) == 0)
+		return(0);
 	p+=ret;
-	ret+=ssl3_handshake_mac(s,ctx2,sender,len,p);
-	return(ret);
+	if ((i=ssl3_handshake_mac(s,ctx2,sender,len,p)) == 0)
+		return(0);
+	return(ret+i);
 	}
 
 static int ssl3_handshake_mac(s,in_ctx,sender,len,p)
@@ -449,29 +422,28 @@ unsigned char *p;
 	unsigned int ret;
 	int npad,n;
 	unsigned int i;
-	unsigned char md_buf[EVP_MAX_MD_SIZE];
-	EVP_MD_CTX ctx;
+	unsigned char md_buf[SSL3_MAX_MD_SIZE];
 
-	memcpy(&ctx,in_ctx,sizeof(EVP_MD_CTX));
+	/* RSA's: SSLeay has the copy on the stack */
+	if (!EVP_MD_CTX_copy(s->md_ctx,in_ctx))
+		return(0);
 
-	n=EVP_MD_CTX_size(&ctx);
+	n=EVP_MD_CTX_size(s->md_ctx);
 	npad=(48/n)*n;
 
 	if (sender != NULL)
-		EVP_DigestUpdate(&ctx,sender,len);
-	EVP_DigestUpdate(&ctx,s->session->master_key,
+		EVP_DigestUpdate(s->md_ctx,sender,len);
+	EVP_DigestUpdate(s->md_ctx,s->session->master_key,
 		s->session->master_key_length);
-	EVP_DigestUpdate(&ctx,ssl3_pad_1,npad);
-	EVP_DigestFinal(&ctx,md_buf,&i);
+	EVP_DigestUpdate(s->md_ctx,ssl3_pad_1,npad);
+	EVP_DigestFinal(s->md_ctx,md_buf,&i);
 
-	EVP_DigestInit(&ctx,EVP_MD_CTX_type(&ctx));
-	EVP_DigestUpdate(&ctx,s->session->master_key,
+	EVP_DigestInit(s->md_ctx,EVP_MD_CTX_digest(s->md_ctx));
+	EVP_DigestUpdate(s->md_ctx,s->session->master_key,
 		s->session->master_key_length);
-	EVP_DigestUpdate(&ctx,ssl3_pad_2,npad);
-	EVP_DigestUpdate(&ctx,md_buf,i);
-	EVP_DigestFinal(&ctx,p,&ret);
-
-	memset(&ctx,0,sizeof(EVP_MD_CTX));
+	EVP_DigestUpdate(s->md_ctx,ssl3_pad_2,npad);
+	EVP_DigestUpdate(s->md_ctx,md_buf,i);
+	EVP_DigestFinal(s->md_ctx,p,&ret);
 
 	return((int)ret);
 	}
@@ -483,8 +455,7 @@ int send;
 	{
 	SSL3_RECORD *rec;
 	unsigned char *mac_sec,*seq;
-	EVP_MD_CTX md_ctx;
-	EVP_MD *hash;
+	EVP_MD_CTX *md_ctx;
 	unsigned char *p,rec_char;
 	unsigned int md_size;
 	int npad,i;
@@ -494,38 +465,39 @@ int send;
 		rec= &(ssl->s3->wrec);
 		mac_sec= &(ssl->s3->write_mac_secret[0]);
 		seq= &(ssl->s3->write_sequence[0]);
-		hash=ssl->write_hash;
+		md_ctx=ssl->write.mac;
+		md_size=ssl->write.mac_size;
 		}
 	else
 		{
 		rec= &(ssl->s3->rrec);
 		mac_sec= &(ssl->s3->read_mac_secret[0]);
 		seq= &(ssl->s3->read_sequence[0]);
-		hash=ssl->read_hash;
+		md_ctx=ssl->read.mac;
+		md_size=ssl->read.mac_size;
 		}
 
-	md_size=EVP_MD_size(hash);
 	npad=(48/md_size)*md_size;
 
 	/* Chop the digest off the end :-) */
 
-	EVP_DigestInit(  &md_ctx,hash);
-	EVP_DigestUpdate(&md_ctx,mac_sec,md_size);
-	EVP_DigestUpdate(&md_ctx,ssl3_pad_1,npad);
-	EVP_DigestUpdate(&md_ctx,seq,8);
+	EVP_DigestInit(  md_ctx,NULL);
+	EVP_DigestUpdate(md_ctx,mac_sec,md_size);
+	EVP_DigestUpdate(md_ctx,ssl3_pad_1,npad);
+	EVP_DigestUpdate(md_ctx,seq,8);
 	rec_char=rec->type;
-	EVP_DigestUpdate(&md_ctx,&rec_char,1);
+	EVP_DigestUpdate(md_ctx,&rec_char,1);
 	p=md;
 	s2n(rec->length,p);
-	EVP_DigestUpdate(&md_ctx,md,2);
-	EVP_DigestUpdate(&md_ctx,rec->input,rec->length);
-	EVP_DigestFinal( &md_ctx,md,NULL);
+	EVP_DigestUpdate(md_ctx,md,2);
+	EVP_DigestUpdate(md_ctx,rec->input,rec->length);
+	EVP_DigestFinal( md_ctx,md,NULL);
 
-	EVP_DigestInit(  &md_ctx,hash);
-	EVP_DigestUpdate(&md_ctx,mac_sec,md_size);
-	EVP_DigestUpdate(&md_ctx,ssl3_pad_2,npad);
-	EVP_DigestUpdate(&md_ctx,md,md_size);
-	EVP_DigestFinal( &md_ctx,md,&md_size);
+	EVP_DigestInit(  md_ctx,NULL);
+	EVP_DigestUpdate(md_ctx,mac_sec,md_size);
+	EVP_DigestUpdate(md_ctx,ssl3_pad_2,npad);
+	EVP_DigestUpdate(md_ctx,md,md_size);
+	EVP_DigestFinal( md_ctx,md,&md_size);
 
 	for (i=7; i>=0; i--)
 		if (++seq[i]) break; 
@@ -544,26 +516,27 @@ int len;
 		(unsigned char *)"BB",
 		(unsigned char *)"CCC",
 		};
-	unsigned char buf[EVP_MAX_MD_SIZE];
-	EVP_MD_CTX ctx;
+	unsigned char buf[SSL3_MAX_MD_SIZE];
 	int i,ret=0;
 	unsigned int n;
 
 	for (i=0; i<3; i++)
 		{
-		EVP_DigestInit(&ctx,s->ctx->sha1);
-		EVP_DigestUpdate(&ctx,salt[i],strlen((char *)salt[i]));
-		EVP_DigestUpdate(&ctx,p,len);
-		EVP_DigestUpdate(&ctx,&(s->s3->client_random[0]),
+		if (!EVP_DigestInit(s->md_ctx,s->ctx->sha1))
+			return(0);
+		EVP_DigestUpdate(s->md_ctx,salt[i],strlen((char *)salt[i]));
+		EVP_DigestUpdate(s->md_ctx,p,len);
+		EVP_DigestUpdate(s->md_ctx,&(s->s3->client_random[0]),
 			SSL3_RANDOM_SIZE);
-		EVP_DigestUpdate(&ctx,&(s->s3->server_random[0]),
+		EVP_DigestUpdate(s->md_ctx,&(s->s3->server_random[0]),
 			SSL3_RANDOM_SIZE);
-		EVP_DigestFinal(&ctx,buf,&n);
+		EVP_DigestFinal(s->md_ctx,buf,&n);
 
-		EVP_DigestInit(&ctx,s->ctx->md5);
-		EVP_DigestUpdate(&ctx,p,len);
-		EVP_DigestUpdate(&ctx,buf,n);
-		EVP_DigestFinal(&ctx,out,&n);
+		if (!EVP_DigestInit(s->md_ctx,s->ctx->md5))
+			return(0);
+		EVP_DigestUpdate(s->md_ctx,p,len);
+		EVP_DigestUpdate(s->md_ctx,buf,n);
+		EVP_DigestFinal(s->md_ctx,out,&n);
 		out+=n;
 		ret+=n;
 		}
