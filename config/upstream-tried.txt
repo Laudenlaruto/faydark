@@ -25,3 +25,8 @@ __vn__FUiPv last function of .text: configure.py --split fails on the 0-func pad
 sceSifMUnBindRpc 61/71 same size; load/store scheduling before CreateSema differs
 __sprint matches already (vfprintf.c 1.8.2 and vfiprintf.c) but cannot be listed: tools/eecc.py maps the suffixed static name only when no other symbol lies between it and the file's range (tooling)
 __tf5Spell (with __tf5Skill, __tf10GameObject and the other Spell*/Skill* type_info functions) retail addresses the type_info object through $gp; tools/eecc.py drop_retail_data drops its .comm, so the assembler never learns its size (tooling)
+kCopy already matched under its address-suffixed name (manifest name clash)
+__sccl already matched under its address-suffixed name (manifest name clash)
+_sceRpcFreePacket already matched under its address-suffixed name (manifest name clash)
+_sceRpcGetPacket already matched under its address-suffixed name (manifest name clash)
+getParticleVelocity__7VehicleP6Point3 73/74, one load scheduled earlier; load-order variants give the same or worse
