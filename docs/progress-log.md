@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): 41 more sizes corrected
+- config/symbol_sizes.txt: the whole symbol table was compared with the code up to the next symbol; 41 more functions had another copy's size.
+- 32 of them match with the source as it is: 22 type_info functions of the RealmService notifications, containers of the sprites.
+
 ## 2026-12-28 (interactive): more of the engine
 - 184 more engine functions, 5 moved: containers (now that the nodes' unions are accepted), connection and routes, sprites, lightning, the loader's archives.
 
