@@ -159,7 +159,7 @@ extern int kons[2];             // voices to key on, a bit each, per core
 extern int koffs[2];            // voices to key off
 extern int batchIopBuffer;      // IOP memory that receives the command queue
 
-extern "C" int FlushCache(int mode);
+extern "C" void FlushCache(int mode);
 extern "C" int sceSdTransToIOP(void *src, int dest, int size, int mode);
 extern "C" int sceSdRemote(int ret, int command, ...);
 

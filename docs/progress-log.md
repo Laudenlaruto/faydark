@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): browser, selection, map generator
+- Matched (15): doDriveline__7Vehicle, getParticleVelocity__7VehicleP6Point3, runConfigure__FiPUsi, runBrowser__FPUs, playerSelectionTask__Fv, makeLayer__FPA215_iPA215_cP13EdgingGeneralRiP13PolysetHeaderT3P16WaterPolysetDataT3P13collisionPartP12_worldHeader, transferVAG__FP10_vagHeaderi, asyncChangePlayers__Fv, soundRestore__Fb, runStreamQueing__Fv, soundChangeVolume__Fiff, soundGetStreamPlayStatus__Fi, doNamePad__Fv, Ascii2Sjis__FUc, soundMakePersistant__Fi; 0 moved.
+
 ## 2026-12-28 (interactive): damage, item values, net play, player copies
 - Matched (10): newDamageHandler__8CreatureP12_modelHeader, getValue__4itemPQ24item11description, clone__6Player, receiveControlPacket__FPiib, analDecompress__11CDecompressP15BitBufferReaderPQ211CDecompress9analStatePUcii, sendControlPacket__FiiiiiR9CCompressb, netGameStep__FbT0, everyFrame__8CreatureP12_modelHeader, doWavelet__9WaveMakerP6Point3P8Matrix33i, lightFloorSprite__FG6Point3.
 - advanceRealState is exact in the worker's copy but crashes the compiler with today's net.h: not listed yet. It goes through all inventories every 64th frame and does nothing there: retail has the three loops (0x132680 to 0x1326ec).

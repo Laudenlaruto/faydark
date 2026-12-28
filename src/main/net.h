@@ -436,6 +436,9 @@ public:
 #ifdef CAMERA_RESET                     // gameloop.cpp
     void Reset(int a, int b);
 #endif
+#ifdef CAMERA_MODE                      // playerselectiontask.cpp
+    int GetMode();
+#endif
 };
 
 typedef void (*NetHandler)(unsigned char *, int);

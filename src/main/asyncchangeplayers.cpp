@@ -62,8 +62,8 @@ extern int frontEndRunning;
 extern int asyncMode;
 extern int oldAsyncMode;
 extern int syncState;
-extern int flareAlpha;
-extern int flareDelta;
+extern int flareAlpha_00486CB0;
+extern int flareDelta_00486CB4;
 extern int delayCount;
 extern int drawFrameNm;
 extern int browserSlot;
@@ -80,8 +80,8 @@ extern int padBackButton;
 extern int padBackButtonFontChar;
 extern unsigned short hudHeaderUni[];
 extern unsigned short hudFooterUni[];
-extern char *raceStrings[];
-extern char *texStrings[];
+extern char *raceStrings[10];
+extern char *texStrings[10];
 extern Font *smallFont;
 extern char levelName[];
 
@@ -89,7 +89,7 @@ extern "C" char *strchr(const char *, int);
 unsigned short *textGetString(char *name);
 void ustrcpy(unsigned short *dst, unsigned short *src);
 void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f, float g, float h);
-void memcardTitle(unsigned short *buf);
+unsigned short *memcardTitle(unsigned short *buf);
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float v);
 void *lumpFindResource(char *lump, char *name);
 int runConfigure(int mode, unsigned short *title, int arg);
@@ -118,7 +118,6 @@ void textureDrawColor(_texture *tex, int x, int y, int z, unsigned int color);
 void hudShowMsg(unsigned short *title, unsigned short *a, unsigned short *b, int x, int y, int z);
 unsigned int playerGetMarkerColor(int player, int alpha);
 
-#ifdef NONMATCHING
 static inline void newMode(int mode, int keep)
 {
     if (keep == 0)
@@ -168,14 +167,13 @@ static inline void savePlayerPositions()
 #define COLOR(r, g, b, a) ((b) | ((g) << 8) | ((r) << 16) | ((a) << 24))
 #define PLAY(name) soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), 0, 1.0f)
 
-// NONMATCHING: about 1420 of 1633 rows equal, six instructions short. What is left is mostly registers (syncState in a5 where ours is in a6; the
-// brightness values and x in other saved registers); the rows of an imported player's box, where retail adds the height (36, 72, 188...) to
-// 199 or 101 at run time (0x258478, 0x2584ac...); and a compare in case 1.
 void asyncChangePlayers(void)
 {
     static char lname[0x80];
-    static int curPlayer, glowOffset, needReset, importPlayerCount, curImportPlayer, originalPort, originalSlot;
-    static int boxWidth = 0, boxHeight = 0;
+    static int curPlayer, glowOffset, needReset, importPlayerCount;
+    static int curImportPlayer = 0;
+    static int originalPort, originalSlot;
+    static int boxWidth = 300, boxHeight = 220;
     int mode = -1;
     unsigned short *msg = 0;
     PlayerGold *imported = tempBuffer;
@@ -188,11 +186,11 @@ void asyncChangePlayers(void)
     else
         glowOffset--;
     if (syncState != 2 && syncState != 3) {
-        flareAlpha += flareDelta;
-        if (flareAlpha >= 0x80)
-            flareAlpha = 0x7F;
-        else if (flareAlpha < 0)
-            flareAlpha = 0;
+        flareAlpha_00486CB0 += flareDelta_00486CB4;
+        if (flareAlpha_00486CB0 >= 0x80)
+            flareAlpha_00486CB0 = 0x7F;
+        else if (flareAlpha_00486CB0 < 0)
+            flareAlpha_00486CB0 = 0;
     }
     int pressed = pad[whichPad].pressed;
     int repeated = pad[whichPad].repeated;
@@ -212,13 +210,13 @@ void asyncChangePlayers(void)
             }
         }
         glowOffset = 32;
-        flareDelta = 8;
+        flareDelta_00486CB4 = 8;
         originalPort = MCA_Port;
         originalSlot = MCA_Slot;
         syncState++;
         needReset = 0;
         delayCount = 0;
-        flareAlpha = 0;
+        flareAlpha_00486CB0 = 0;
         break;
     case 1: {
         mode = 0;
@@ -247,7 +245,7 @@ void asyncChangePlayers(void)
             usprintf(hudFooterUni, textGetString("ImportAcceptBack"), 124.0f, padAcceptButtonFontChar, padBackButtonFontChar, 0, 0, 0, 0, 0);
         }
         int p = curPlayer;
-        if (flareDelta > 0) {
+        if (flareDelta_00486CB4 > 0) {
             if (repeated & 0x408000) {
                 while (p != 0) {
                     PLAY("menu_main_toggle.anm");
@@ -270,7 +268,7 @@ void asyncChangePlayers(void)
                 PLAY("menu_main_accept.anm");
                 syncState = 11;
             } else if (pressed & padBackButton) {
-                flareDelta = -16;
+                flareDelta_00486CB4 = -16;
             } else if (pressed & 0x10) {
                 syncState = 2;
                 PLAY("menu_main_accept.anm");
@@ -302,7 +300,7 @@ void asyncChangePlayers(void)
                 gameCam->Push();
                 popPause(0);
             }
-        } else if (flareAlpha == 0) {
+        } else if (flareAlpha_00486CB0 == 0) {
             syncState = 10;
         }
         break;
@@ -320,7 +318,7 @@ void asyncChangePlayers(void)
         mode = 5;
         int r = runBrowser(textGetString("MemcardChangePlayers"));
         if (r == -1) {
-            flareDelta = 8;
+            flareDelta_00486CB4 = 8;
             syncState = 1;
         } else if (r == 1) {
             importPlayerCount = slotInfoHeaders[browserSlot].nmPlayers;
@@ -328,16 +326,16 @@ void asyncChangePlayers(void)
             loadPlayerInfo(importPlayerCount, 0, (playerStruct *)tempBuffer);
             MCA_Cmd(1, 0, 0, 0);
             syncState = 4;
-            flareDelta = 8;
+            flareDelta_00486CB4 = 8;
             curImportPlayer = -1;
-            flareAlpha = 0;
+            flareAlpha_00486CB0 = 0;
         }
         break;
     }
     case 4:
         if (MCA_Busy()) {
             mode = 5;
-            flareAlpha = 0;
+            flareAlpha_00486CB0 = 0;
             break;
         }
         if (MCA_Result < 0) {
@@ -357,12 +355,12 @@ void asyncChangePlayers(void)
             curImportPlayer--;
         else if ((repeated & 0x802000) && curImportPlayer < importPlayerCount - 1)
             curImportPlayer++;
-        if (flareDelta > 0) {
+        if (flareDelta_00486CB4 > 0) {
             if (pressed & padAcceptButton)
                 syncState = 5;
             else if (pressed & padBackButton)
-                flareDelta = -16;
-        } else if (flareAlpha == 0) {
+                flareDelta_00486CB4 = -16;
+        } else if (flareAlpha_00486CB0 == 0) {
             syncState = 3;
         }
         break;
@@ -373,9 +371,8 @@ void asyncChangePlayers(void)
             tempPlayerStruct[curPlayer] = imported[curImportPlayer];
             tempPlayerStruct[curPlayer].creature = 0;
             playerRace[curPlayer] = tempPlayerStruct[curPlayer].texIndex;
-            needReset = 1;
             playerStatus[curPlayer] = 3;
-            syncState = 1;
+            needReset = syncState = 1;
         } else if (pressed & padBackButton) {
             syncState = 4;
         }
@@ -387,8 +384,7 @@ void asyncChangePlayers(void)
         if ((pressed & padAcceptButton) || playerStatus[curPlayer] != 1) {
             playerStatus[curPlayer] = 0;
             playerRace[curPlayer] = -1;
-            needReset = 1;
-            syncState = 1;
+            needReset = syncState = 1;
         } else if (pressed & padBackButton) {
             syncState = 1;
         }
@@ -414,7 +410,7 @@ void asyncChangePlayers(void)
         break;
     case 9:
         mode = 6;
-        flareAlpha = 0x7F;
+        flareAlpha_00486CB0 = 0x7F;
         if (pressed & padBackButton)
             syncState = 1;
         break;
@@ -463,6 +459,7 @@ void asyncChangePlayers(void)
     }
 
     char name[0x100];
+    int x;
     if (mode == 1) {
         usprintf(hudFooterUni, textGetString("MemcardContinueBack"), padAcceptButtonFontChar, padBackButtonFontChar, 0, 0, 0, 0, 0, 0);
         usprintf(text, textGetString("MemcardImportWarn"), curPlayer + 1, 0, 0, 0, 0, 0, 0, 0);
@@ -478,26 +475,26 @@ void asyncChangePlayers(void)
                 g = 64;
                 b = 64;
             }
-            int x = left + i * 131;
-            fontStart(smallFont, 6, (flareAlpha << 24) | 0x323C3C, -1);
+            x = left + i * 131;
+            fontStart(smallFont, 6, (flareAlpha_00486CB0 << 24) | 0x323C3C, -1);
             usprintf(text, textGetString("MemcardImportPWho"), i + 1, 0, 0, 0, 0, 0, 0, 0);
             fontPrintCenteredu(x + 55, 105, text, 1000000);
             fontEnd();
-            textureDrawBorder(x, 135, 112, 105, 6, COLOR(r, g, b, flareAlpha), 0, 1, 0);
+            textureDrawBorder(x, 135, 112, 105, 6, COLOR(r, g, b, flareAlpha_00486CB0), 0, 1, 0);
             if (playerStatus[i]) {
                 textureDrawColor((_texture *)lumpFindResource("hud.lmp", texStrings[playerRace[i]]), x + 6, 136, 6,
-                                 COLOR(r, g, b, flareAlpha));
+                                 COLOR(r, g, b, flareAlpha_00486CB0));
             } else {
-                textureDrawBorder(x, 135, 112, 108, 6, COLOR(r, g, b, flareAlpha), 0, 0, 1);
+                textureDrawBorder(x, 135, 112, 108, 6, COLOR(r, g, b, flareAlpha_00486CB0), 0, 0, 1);
             }
-            fontStart(smallFont, 6, (flareAlpha << 24) | 0x323C3C, -1);
+            fontStart(smallFont, 6, (flareAlpha_00486CB0 << 24) | 0x323C3C, -1);
             if (!netLocalPad[i].connected) {
                 fontPrintWrapCenteredu(x + 55, 250, textGetString("MemcardImportNoControllerPost"), 117, -100, 580, 21);
             } else if (playerStatus[i]) {
                 if (frontEndRunning)
-                    fontColor((flareAlpha << 24) | 0x235657, -1, 0);
+                    fontColor((flareAlpha_00486CB0 << 24) | 0x235657, -1, 0);
                 else
-                    fontColor(playerGetMarkerColor(i, flareAlpha), -1, 0);
+                    fontColor(playerGetMarkerColor(i, flareAlpha_00486CB0), -1, 0);
                 if (playerStatus[i] == 1)
                     strcpy(name, player[i].name);
                 else if (playerStatus[i] == 2)
@@ -516,42 +513,46 @@ void asyncChangePlayers(void)
         ustrcpy(hudHeaderUni, textGetString("MemcardImportAvail"));
         usprintf(hudFooterUni, textGetString("MemcardImportBack"), padAcceptButtonFontChar, padBackButtonFontChar, 0, 0, 0, 0, 0, 0);
         int left = 380 - importPlayerCount * 60;
-        fontStart(smallFont, 6, (flareAlpha << 24) | 0x235657, -1);
-        fontPrintu(left - 103, 235, textGetString("MemcardRace"), 1000000);
-        fontPrintu(left - 103, 271, textGetString("MemcardLevel"), 1000000);
-        fontPrintu(left - 103, 289, textGetString("MemcardExp"), 1000000);
-        fontPrintu(left - 103, 307, textGetString("MemcardGold"), 1000000);
-        fontPrintu(left - 103, 325, textGetString("MemcardHealth"), 1000000);
+        int y = 98;     // the picture's top is 3 higher, the name 101 lower
+        int h = 18;     // the height of a line
+        fontStart(smallFont, 6, (flareAlpha_00486CB0 << 24) | 0x235657, -1);
+        fontPrintu(left - 103, y + 101 + h * 2, textGetString("MemcardRace"), 1000000);
+        fontPrintu(left - 103, y + 101 + h * 4, textGetString("MemcardLevel"), 1000000);
+        fontPrintu(left - 103, y + 101 + h * 5, textGetString("MemcardExp"), 1000000);
+        fontPrintu(left - 103, y + 101 + h * 6, textGetString("MemcardGold"), 1000000);
+        fontPrintu(left - 103, y + 101 + h * 7, textGetString("MemcardHealth"), 1000000);
         fontEnd();
         for (i = 0; i < importPlayerCount; i++) {
-            int glow = i == curImportPlayer ? glowOffset + 96 : 64;
-            int x = left + i * 120;
-            textureDrawBorder(x - 6, 94, 112, 105, 6, COLOR(glow, glow, glow, flareAlpha), 0, 1, 0);
+            int glow = 64;
+            if (i == curImportPlayer)
+                glow = glowOffset + 96;
+            x = left + i * 120;
+            textureDrawBorder(x - 6, y - 4, 112, 105, 6, COLOR(glow, glow, glow, flareAlpha_00486CB0), 0, 1, 0);
             if (i < importPlayerCount)
-                textureDrawColor((_texture *)lumpFindResource("hud.lmp", texStrings[imported[i].texIndex]), x, 95, 6,
-                                 COLOR(glow, glow, glow, flareAlpha));
-            fontStart(smallFont, 6, (flareAlpha << 24) | 0x235657, -1);
+                textureDrawColor((_texture *)lumpFindResource("hud.lmp", texStrings[imported[i].texIndex]), x, y - 3, 6,
+                                 COLOR(glow, glow, glow, flareAlpha_00486CB0));
+            fontStart(smallFont, 6, (flareAlpha_00486CB0 << 24) | 0x235657, -1);
             if (i >= importPlayerCount) {
-                fontPrintCenteredu(x + 50, 199, textGetString("MemcardImportNotPresent"), 1000000);
+                fontPrintCenteredu(x + 50, y + 101, textGetString("MemcardImportNotPresent"), 1000000);
             } else {
                 strcpy(name, imported[i].name);
                 if (strchr(name, ' ') == 0 || strchr(name, ' ') - name >= 13)
                     strcpy(name + 15, "...");
-                fontPrintWrapCentered(x + 50, 199, name, 117, -100, 580, 21);
-                fontColor((flareAlpha << 24) | 0x323C3C, -1, 0);
+                fontPrintWrapCentered(x + 50, y + 101, name, 117, -100, 580, 21);
+                fontColor((flareAlpha_00486CB0 << 24) | 0x323C3C, -1, 0);
                 ustrcpy(text, textGetString(raceStrings[imported[i].texIndex]));
-                fontPrintWrapCenteredu(x + 50, 235, text, 117, -100, 580, 18);
+                fontPrintWrapCenteredu(x + 50, y + 101 + h * 2, text, 117, -100, 580, 18);
                 sprintf(number, "%d", imported[i].level);
-                fontPrintCentered(x + 50, 271, number, 10000);
+                fontPrintCentered(x + 50, y + 101 + h * 4, number, 10000);
                 sprintf(number, "%d", imported[i].f05C);
-                fontPrintCentered(x + 50, 289, number, 10000);
+                fontPrintCentered(x + 50, y + 101 + h * 5, number, 10000);
                 sprintf(number, "%d", imported[i].gold);
-                fontPrintCentered(x + 50, 307, number, 10000);
+                fontPrintCentered(x + 50, y + 101 + h * 6, number, 10000);
                 if (imported[i].hp == 100.0f)
                     sprintf(number, "%3.0f", imported[i].hp);
                 else
                     sprintf(number, "%2.0f", imported[i].hp);
-                fontPrintCentered(x + 50, 325, number, 10000);
+                fontPrintCentered(x + 50, y + 101 + h * 7, number, 10000);
             }
             fontEnd();
         }
@@ -562,6 +563,5 @@ void asyncChangePlayers(void)
         msg = text;
     }
     if (mode != 5)
-        hudShowMsg(hudHeaderUni, msg, hudFooterUni, flareAlpha, boxWidth, boxHeight);
+        hudShowMsg(hudHeaderUni, msg, hudFooterUni, flareAlpha_00486CB0, boxWidth, boxHeight);
 }
-#endif

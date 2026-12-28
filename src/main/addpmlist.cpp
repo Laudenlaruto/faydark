@@ -172,6 +172,11 @@ extern "C" void *memset(void *p, int c, unsigned n);
 
 void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, char **tags, int radius);
 
+static inline int randomBelow(int n)
+{
+    return (int)(n * randomFraction());
+}
+
 static inline int isTypeSeparator(char c)
 {
     return c == ',' || c == '-';
@@ -725,6 +730,9 @@ void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, cha
 #endif
 
 #ifdef NONMATCHING
+// NONMATCHING: 525 of 528 instructions, same size: retail loads the character isTypeSeparator tests with lbu (0x26ade0..0x26af14), also right
+// after the test for '(', where we keep the lb of that test. With `(unsigned char)` and an int parameter all instructions are right, but list and i
+// change registers.
 // Spawns the monsters a spawn point's tags describe: with probability "chance", between "countmin" and "countmax" of the types
 // listed by "type=" (a count of types, then each with an optional ';' list in parentheses and, after '-', the letters 'o'
 // (spawn once) and 'a' (always spawn)).
@@ -855,7 +863,7 @@ void monsterSpawn(char **tags, Point3 pos, short heading, bool filter)
     }
 
     if (!multiType) {
-        int r = (int)(num * randomFraction());
+        int r = randomBelow(num);
         for (int j = 0; j <= r; j++)
             if (!avail[r])
                 r++;
@@ -863,7 +871,7 @@ void monsterSpawn(char **tags, Point3 pos, short heading, bool filter)
     }
     for (int m = 0; m < count; m++) {
         if (multiType) {
-            int r = (int)(num * randomFraction());
+            int r = randomBelow(num);
             for (int j = 0; j <= r; j++)
                 if (!avail[r])
                     r++;
@@ -873,8 +881,9 @@ void monsterSpawn(char **tags, Point3 pos, short heading, bool filter)
                 num--;
             }
         }
+        char **t = tags;
         char *found = 0;
-        for (char **t = tags; *t; t++) {
+        for (; *t; t++) {
             found = strstr(*t, name);
             if (found)
                 break;

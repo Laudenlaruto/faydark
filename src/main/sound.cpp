@@ -43,8 +43,6 @@ void soundStopSound(int id)
     }
 }
 
-#ifdef NONMATCHING
-// 40/73: retail is 8 bytes longer around the clamps and the second command.
 // Sets the two sides of a playing channel.
 void soundChangeVolume(int id, float left, float right)
 {
@@ -54,16 +52,15 @@ void soundChangeVolume(int id, float left, float right)
     right *= soundSfxVolume;
     if (!soundStereoEnable)
         left = right = (left + right) * 0.5f;
-    int l = (int)(left * 16383.0f);
-    int r = (int)(right * 16383.0f);
-    l = l <? 0x3FFF;
-    r = r <? 0x3FFF;
+    int rightRaw = (int)(right * 16383.0f);
+    int leftRaw = (int)(left * 16383.0f);
+    int r = rightRaw <? 0x3FFF;
+    int l = leftRaw <? 0x3FFF;
     l = l >? 0;
     r = r >? 0;
     soundSetParam(channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1), l);
     soundSetParam(channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1) | 0x100, r);
 }
-#endif
 
 // (soundStartStream is in soundstartstream.cpp)
 
@@ -133,13 +130,17 @@ void runMusicDucking(void)
         soundSetStreamVolume(0, musicDuckAmount * soundMusicVolume * 0.46875f);
 }
 
-#ifdef NONMATCHING
-// 60/62: retail forms the two element addresses in the other order.
+// What the IOP driver answers to command 0x50: four numbers per stream (the fields of StreamPlayed).
+struct PlayReply {
+    int state[4][4];
+};
+
 // The state bits of a stream: what was asked for, or the flags of the part that plays.
 int soundGetStreamPlayStatus(int id)
 {
     sceSifCallRpc(gCd, 0x50, 0, &sbuffin, 0, sbuff_007DD840, 0x40, 0, 0);
-    if (sbuff_007DD840[id].a != sbuff_007DD840[id].b)
+    PlayReply *reply = (PlayReply *)sbuff_007DD840;
+    if (reply->state[id][0] != reply->state[id][1])
         return stream[id].mask | 1;
     if (stream[id].active > 0)
         return stream[id].mask | 1;
@@ -147,7 +148,6 @@ int soundGetStreamPlayStatus(int id)
         return stream[id].part[0].flags | 1;
     return 0;
 }
-#endif
 
 // Releases the first part that waits to be continued, or sends the pending continuation to the IOP.
 void soundContinueStreamRightNow(int id)
@@ -373,12 +373,6 @@ void soundInit(float volume)
     soundUpdateAdjustments();
 }
 
-// soundFrame: 110/123 aligned, same size (0x1ec). The channel loop holds its counter and pointer in other
-// registers, and the two constants of the music volume load in the other order.
-struct VoiceFlags {
-    int core[2];
-};
-
 extern int soundFrameNm;
 extern int sequenceInProgress;
 extern int disableSoundPlaying;
@@ -405,7 +399,8 @@ static inline float soundMax(float a, float b)
 }
 
 #ifdef NONMATCHING
-// NONMATCHING: 113 of 123 rows equal with inline min.s, the constant first (0x24b998); left are the registers of the voice loop.
+// NONMATCHING: every instruction is right (tools/match.py -DNONMATCHING: 123 of 123), but it needs the inline min.s with the constant first
+// (0x24b998), which is accepted for runAmbient and soundSetStreamVolume only.
 // The sound system's work for one frame.
 void soundFrame(void)
 {
@@ -427,15 +422,11 @@ void soundFrame(void)
     soundFlushCommandBuffer();
     soundFrameNm++;
     if ((soundFrameNm & 7) == 1) {
-        VoiceFlags ended;
-        VoiceFlags read;
-        read.core[0] = sceSdRemote(1, 0x8040, 0x1700, 0);
-        read.core[1] = sceSdRemote(1, 0x8040, 0x1701, 0);
-        ended = read;
+        int ended[2] = { sceSdRemote(1, 0x8040, 0x1700, 0), sceSdRemote(1, 0x8040, 0x1701, 0) };
         for (int i = 0; i < 43; i++) {
             int core = channelVoiceInfo[i].core;
             int voice = channelVoiceInfo[i].voice;
-            if ((ended.core[core] >> voice) & 1) {
+            if ((ended[core] >> voice) & 1) {
                 int f = channelInfo[i].flags;
                 if (!(f & 0x10))
                     channelInfo[i].flags = f & ~4;
@@ -676,9 +667,6 @@ extern "C" void *memcpy(void *dest, const void *src, unsigned int n);
 void soundError(char *msg);
 extern const char D_004859B8[];     // "0"
 
-#ifdef NONMATCHING
-// NONMATCHING: 141 of 143 instructions. The assert is right with getRa(); left are the registers of `left` before the loop (0x24d170: retail
-// has the sum in v0, ours in s1).
 // Copies a sound's ADPCM data to SPU2 memory through the IOP buffer, 4 KB at a time.
 void transferVAG(_vagHeader *vag, int addr)
 {
@@ -693,8 +681,7 @@ void transferVAG(_vagHeader *vag, int addr)
     memcpy(buf, vag->data, vag->soundBytes);
     char *p = buf;
     FlushCache(0);
-    int left = vag->soundBytes;
-    left = (left + 0x3F) & ~0x3F;
+    int left = (vag->soundBytes + 0x3F) & ~0x3F;
     while (left > 0) {
         int n = left <? 0x1000;
         if (sceSdTransToIOP(p, IOPbuffer, n, 1) == -1)
@@ -712,7 +699,6 @@ void transferVAG(_vagHeader *vag, int addr)
     sbuffin = m2;
     sceSifCallRpc(gCd, 0xC0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
 }
-#endif
 
 extern float streamVolume[];
 // Sets the volume of a stream (kept between 0 and 1) and has the sound chip told when it changed. Exact with inline min.s/max.s, the
@@ -827,19 +813,15 @@ void runAmbient(void)
 }
 
 #ifdef NONMATCHING
-// 295/315, 8 bytes short: retail ends the inlined line readers with its own copy of the
-// terminating store in each delay slot, we share it.
+// NONMATCHING: 310 of 330 rows equal, 8 bytes short. Left: the registers of two of the constants and of the flag `anims`, and with them three delay
+// slots of the first line reader (0x24df48, 0x24dfc4, 0x24dfd0: retail keeps v1 for something there, so it copies the terminating store instead).
 extern "C" int sscanf(const char *s, const char *format, ...);
 extern "C" char *strchr(const char *s, int c);
 extern "C" char *strstr(const char *s, const char *find);
 extern const char _ctype_[];
 
-inline int soundToLower(int c)
-{
-    if ((_ctype_ + 1)[c] & 1)
-        c += 0x20;
-    return c;
-}
+// The SDK's tolower, a macro there too.
+#define TOLOWER(c) ({ int x = (c); ((_ctype_ + 1)[(unsigned)(x)] & 1) ? x + 0x20 : x; })
 
 // Copies the line at the start of src and returns where it ends.
 inline char *soundReadLine(char *src, char *line)
@@ -864,7 +846,7 @@ void soundSetAmbientData(char *data)
     memset(ambientGroup, 0, 16 * sizeof(AmbientGroup));
     int pending = 0;
     for (int i = 0; data[i]; i++)
-        data[i] = soundToLower(data[i]);
+        data[i] = TOLOWER(data[i]);
     while (*data) {
         if (!pending)
             data = soundReadLine(data, line);
@@ -915,9 +897,6 @@ void soundSetAmbientData(char *data)
 }
 #endif
 
-#ifdef NONMATCHING
-// 288/304, same size: the order the fields of the new part are stored in differs, and with it
-// which of s1 and s2 holds the reply's first word.
 // Starts the next part of every stream that is done with the one before.
 bool runStreamQueing(void)
 {
@@ -956,19 +935,19 @@ bool runStreamQueing(void)
             stream[i].part[j] = stream[i].part[j + 1];
         stream[i].count--;
         strcpy((char *)&stream[i], next.name);
+        stream[i].mask = next.flags;
+        stream[i].f10 = next.f10;
+        stream[i].f18 = next.f18;
+        stream[i].f1C = next.f1C;
+        stream[i].active = next.f14;
+        stream[i].size = next.mode;
+        stream[i].f3C = next.f28;
+        stream[i].volume = next.f24;
+        stream[i].f28 = played[i].a;
         StreamRequest m;
         m.stream = i;
         m.addr = 0x3FFF;
         sbuffin = m;
-        stream[i].active = next.f14;
-        stream[i].f28 = played[i].a;
-        stream[i].f10 = next.f10;
-        stream[i].f18 = next.f18;
-        stream[i].f1C = next.f1C;
-        stream[i].mask = next.flags;
-        stream[i].size = next.mode;
-        stream[i].f3C = next.f28;
-        stream[i].volume = next.f24;
         sceSifCallRpc(gCd, 0x70, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
         if (stream[i].pending) {
             StreamRequest r;
@@ -985,7 +964,6 @@ bool runStreamQueing(void)
     }
     return started;
 }
-#endif
 
 int cdIsBusy(void);
 int cdCheckForFileInCurrentLayer(char *name);
@@ -1117,7 +1095,6 @@ void pauseProcess(void)
     }
 }
 
-#ifdef NONMATCHING
 extern int streamBufferSize[];      // the IOP memory each stream wants
 extern int streamAllocation[];
 extern "C" int sceSifQueryMaxFreeMemSize(void);
@@ -1129,7 +1106,7 @@ struct StreamRing {
     int size;
 };
 
-// Gives the streams their rings in IOP memory, in as few allocations as fit, and tells the IOP driver about them.
+// The largest block of IOP memory that is free.
 static inline int queryMaxSize()
 {
     int maxSize = sceSifQueryMaxFreeMemSize();
@@ -1137,9 +1114,7 @@ static inline int queryMaxSize()
     return maxSize;
 }
 
-// NONMATCHING: 186 of 246 rows equal, same size. The asserts are right with getRa(). Left: GCC keeps the result of `done < 3` in a saved
-// register here (partial redundancy elimination, because of the path with count <= 0), retail compares again each time and has the
-// address of `stream` in that register.
+// Gives the streams their rings in IOP memory, in as few allocations as fit, and tells the IOP driver about them.
 void soundRestore(bool all)
 {
     int done = 0;
@@ -1149,7 +1124,7 @@ void soundRestore(bool all)
         streamBufferSize[0] = 0x32000;
         soundInitHardware();
     }
-    while (done < 3 && (maxSize = queryMaxSize()) >= 0x4000) {
+    while ((maxSize = queryMaxSize()) >= 0x4000) {
         int total = streamBufferSize[done] + 0x1000;
         int count = 1;
         for (int i = done + 1; i < 3; i++) {
@@ -1185,6 +1160,8 @@ void soundRestore(bool all)
         }
         if (done >= 4)
             __assert("sound.cc", 0x4E0, "nmStreamsAllocated<=NMSTREAMS", getRa());
+        if (done >= 3)
+            break;
     }
     for (int i = done; i < 3; i++) {
         stream[i].iopBuffer = 0;
@@ -1205,7 +1182,6 @@ void soundRestore(bool all)
     }
     sceSifCallRpc(gCd, 0x20, 0, &sbuffin, 0, sbuff_007DD840, 0x40, 0, 0);
 }
-#endif
 
 #ifdef NONMATCHING
 extern float sequenceVolume;

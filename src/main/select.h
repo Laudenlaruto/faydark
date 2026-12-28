@@ -17,11 +17,13 @@ extern SelectInfo playerSelectInfo[];
 
 struct SelectTarget {
     char *name;
-    char pad04[0x10 - 4];
+    char *className;            // 0x04: text name of the race and class
+    char *f08;
+    char *sexName;              // 0x0C
     signed char cls;            // 0x10
     signed char armor;          // 0x11: 4 for the cloth set, else leather
     signed char bald;           // 0x12: "no hair" is one of the styles
-    char pad13;
+    char sliders;               // 0x13: 1 when the beard can be chosen too
     char *gloves;               // 0x14: name of the fourth body part
     char skins;                 // 0x18: how many of each there are
     char hairs;                 // 0x19

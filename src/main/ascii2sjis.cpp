@@ -3,37 +3,35 @@
 
 extern "C" unsigned int strlen(const char *s);
 
-#ifdef NONMATCHING
-// 50/66 aligned, 4 bytes short of retail (0x104 vs 0x108): retail keeps the digit range's own `b done` branch with
-// its (redundant) assignment and addresses the punctuation table as `lui at / addu at / lhu`; ours folds both.
-// Converts an ASCII character to its double-byte (full-width) Shift-JIS code: punctuation through a lookup table,
-// digits and letters by offset from the first code of their range.
+// Converts an ASCII character to its double-byte (full-width) Shift-JIS code: punctuation through a lookup table (`first` is what is left
+// out of it before the character's group, plus one), digits and letters by offset from the first code of their range.
 unsigned int Ascii2Sjis(unsigned char c)
 {
+    unsigned short code = 0;
     int first = 0;
     int range = 0;
-    if ((unsigned char)(c + 0xE0) < 0x10)
+    if (c >= 0x20 && c <= 0x2F)
         first = 1;
-    else if ((unsigned char)(c + 0xD0) < 0xA)
+    else if (c >= 0x30 && c <= 0x39)
         range = 0;
-    else if ((unsigned char)(c + 0xC6) < 7)
+    else if (c >= 0x3A && c <= 0x40)
         first = 0xB;
-    else if ((unsigned char)(c + 0xBF) < 0x1A)
+    else if (c >= 0x41 && c <= 0x5A)
         range = 1;
-    else if ((unsigned char)(c + 0xA5) < 6)
+    else if (c >= 0x5B && c <= 0x60)
         first = 0x25;
-    else if ((unsigned char)(c + 0x9F) < 0x1A)
+    else if (c >= 0x61 && c <= 0x7A)
         range = 2;
-    else {
+    else if (c >= 0x7B && c <= 0x7E)
         first = 0x3F;
-        if ((unsigned char)(c + 0x85) >= 4)
-            return 0;
-    }
+    else
+        return 0;
     if (first)
-        return asciiPunctuation[c - first][0];
-    return (unsigned short)(asciiRanges[range].sjis + c - asciiRanges[range].ascii);
+        code = ascii_special[c - first - 31][0];
+    else
+        code = ascii_table.code[range][0] + c - ascii_table.code[range][1];
+    return code;
 }
-#endif
 
 // Converts an ASCII string to Shift-JIS, storing each code with its two bytes swapped, and ends dst with 0.
 void AsciiString2Sjis(unsigned char *src, unsigned short *dst)

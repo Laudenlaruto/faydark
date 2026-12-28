@@ -120,7 +120,7 @@ public:
     char used[32];                      // 0xE349C: slots allocated
     char active[32];                    // 0xE34BC: slots in use
     int pad_E34DC;                      // 0xE34DC
-    int jmp[1];                         // 0xE34E0: jmp_buf (the generator bails out through it when it runs out of slots)
+    int jmp[0x34];                      // 0xE34E0: jmp_buf (the generator bails out through it when it runs out of slots)
 
     MGInst *createNewInstance(MegatileInst *m, int x, int y, int a, int b, float weight, int c, int selected, MGInst *owner);
     void init();

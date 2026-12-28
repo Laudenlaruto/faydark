@@ -130,7 +130,7 @@ int strncmp(const char *, const char *, unsigned int);
 unsigned int strlen(const char *);
 void *memcpy(void *, const void *, unsigned int);
 void *memmove(void *, const void *, unsigned int);
-int FlushCache(int);
+void FlushCache(int);
 extern const char _ctype_[];
 }
 

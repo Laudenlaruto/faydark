@@ -2,15 +2,13 @@
 #ifndef ASCII2SJIS_H
 #define ASCII2SJIS_H
 
-struct AsciiRange {
-    unsigned short sjis;        // 0x0: Shift-JIS code of the first character of the range
-    unsigned short ascii;       // 0x2: its ASCII code
+// The first Shift-JIS code of a range and the ASCII character it stands for.
+struct SjisRanges {
+    unsigned short code[3][2];
 };
 
-extern AsciiRange ascii_table[];    // digits, upper case, lower case
-extern int soundGroupLimit[];       // the table of the punctuation codes lies inside this data, at +0xB4
-#define asciiPunctuation ((unsigned short (*)[2])((char *)soundGroupLimit + 0xB4))
-#define asciiRanges ascii_table
+extern unsigned short ascii_special[33][2]; // the punctuation: Shift-JIS code, ASCII character
+extern SjisRanges ascii_table;              // digits, upper case, lower case
 
 unsigned int Ascii2Sjis(unsigned char c);
 void AsciiString2Sjis(unsigned char *src, unsigned short *dst);

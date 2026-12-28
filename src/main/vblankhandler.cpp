@@ -621,7 +621,6 @@ extern int dispEnv[];
 extern unsigned long long zwritesOn;
 extern unsigned long long zwritesOff;
 extern int engineEnvTexAddress;
-extern "C" int FlushCache(int mode);
 void makeSamplePacket(bool b);
 extern unsigned long long copyScreen[]; // the packet that copies the screen back for the supersampling
 extern unsigned long long *copyScreenFrame;

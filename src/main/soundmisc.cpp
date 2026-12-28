@@ -58,28 +58,27 @@ void soundPrintChannelInfo(void)
 struct SeqSlot {                // 0x4C bytes
     char pad00[4];
     char active;                // 0x04
-    char pad05[0x0B];
-    struct Play {
-        float f10;
-        int f14;
-        float f18;
-        int f1C;
-        char pad20[4];
-        unsigned short flags;
-        char pad26[2];
-    } play;                     // 0x10
+    char pad05[3];
+    struct Play {               // the animation that plays (runSequences)
+        int f00;                // 0x08
+        int f04;                // 0x0C
+        float f08;              // 0x10
+        float f0C;              // 0x14
+        float f10;              // 0x18
+        float f14;              // 0x1C
+        int f18;                // 0x20
+        unsigned short flags;   // 0x24
+    } play;                     // 0x08
     char pad28[0x14];
     char persistent;            // 0x3C
     char pad3D[0x0F];
 };
 
-extern SeqSlot sequence[];
+struct SequenceTable {
+    SeqSlot slot[32];
+};
 
-#ifdef NONMATCHING
-// NONMATCHING: 19 of 44 rows equal: the logic is right; retail reaches f18, f1C and flags through the slot's address + 0x10
-// and f10, f14 and persistent through the slot itself, the struct that gives that is not found.
-// First draft, 21/44 aligned, 0x98 bytes against 0xb0: retail addresses the sequence through four separate pointers (the
-// slot, +0x10 twice and +0x3C) and the stores are ordered by them; the structs that give that addressing are not found.
+extern SequenceTable sequence;
 
 // Keeps a sound from being cleared: a sequence (id with 0x8000) is reset to full volume and flagged, a plain channel is flagged.
 void soundMakePersistant(int id)
@@ -88,17 +87,16 @@ void soundMakePersistant(int id)
         return;
     if (id & 0x8000) {
         id &= 0xFF;
-        sequence[id].persistent = 1;
-        sequence[id].play.f10 = 1.0f;
-        sequence[id].play.f14 = 0;
-        sequence[id].play.f18 = 1.0f;
-        sequence[id].play.f1C = 0;
-        sequence[id].play.flags = (sequence[id].play.flags | 1) & 0xFFFB;
+        sequence.slot[id].persistent = 1;
+        sequence.slot[id].play.f08 = 1.0f;
+        sequence.slot[id].play.f10 = 1.0f;
+        sequence.slot[id].play.flags = (sequence.slot[id].play.flags | 1) & 0xFFFB;
+        sequence.slot[id].play.f0C = 0.0f;
+        sequence.slot[id].play.f14 = 0.0f;
     } else if (id >= 0) {
         channelInfo[id].flags |= 1;
     }
 }
-#endif
 
 extern float streamVolume[];
 void soundUpdateAdjustments(void);
@@ -111,7 +109,7 @@ void soundStopAllSounds(void)
 {
     signed char *t0, *t1;
     for (int j = 31; j >= 0; j--)
-        sequence[j].active = 0;
+        sequence.slot[j].active = 0;
     t0 = (signed char *)channelVoiceInfo;
     for (int i = 0; i < 0x2B; i++) {
         int o = i << 1;

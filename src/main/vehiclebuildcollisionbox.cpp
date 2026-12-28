@@ -1,6 +1,6 @@
 // Vehicle::buildCollisionBox (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING: 16 of 135 rows differ, same size, all in the first loop (the second one is exact): retail writes the flattened axis through
-// one pointer, copies it to the second array through another that it moves along, and keeps 0.0 in a register for both z.
+// NONMATCHING: 3 of 135 rows differ, same size: `addiu a1,sp,48` (the walker over axis) stands two instructions later in retail, so there GCC made it itself
+// out of axis[i].
 #ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
@@ -37,10 +37,14 @@ void Vehicle::buildCollisionBox()
 {
     Point3 flat[4];
     Point3 axis[4];
-    for (int i = 0; i < 3; i++) {
+    int i;
+    Point3 *a;
+    for (i = 0, a = axis; i < 3; i++, a++) {
         set(&flat[i], orient.m[i * 3], orient.m[i * 3 + 1], 0.0f);
         normalizeXY(&flat[i]);
-        set(&axis[i], flat[i].x, flat[i].y, 0.0f);
+        a->x = flat[i].x;
+        a->y = flat[i].y;
+        a->z = 0.0f;
     }
     for (int i = 0; i < 4; i++) {
         floorBox[i].x = axis[0].x * corner[i].x + axis[1].x * corner[i].y + axis[2].x * corner[i].z;

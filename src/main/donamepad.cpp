@@ -33,9 +33,7 @@ void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float 
 void hudShowMsg(unsigned short *title, unsigned short *a, unsigned short *b, int x, int y, int z);
 void setNewGridPosition(int pos, int snap);
 
-#ifdef NONMATCHING
-// NONMATCHING: 448 of 453 instructions, same size: after the left button on the first column retail picks `pos` without a
-// branch (li a0,6; xor; movn at 0x27f524), ours branches over the move.
+// The keyboard of the name entry for one frame. 1 when the name is accepted, -1 for back, else 0.
 int doNamePad(void)
 {
     if (otherHermiteTime == 1.0f) {
@@ -71,11 +69,11 @@ int doNamePad(void)
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_toggle.anm"), 0, 1.0f);
             if (pos != -2) {
                 if (pos % nameGridW == 0) {
+                    if (nameGridPos / nameGridW == 6)
+                        pos = -1;
+                    else
+                        pos = pos + nameGridW - 1;
                     snap = 1;
-                    int n = pos + nameGridW - 1;
-                    pos = -1;
-                    if (nameGridPos / nameGridW != 6)
-                        pos = n;
                 } else {
                     pos--;
                 }
@@ -168,4 +166,3 @@ int doNamePad(void)
         otherHermiteTime = 1.0f;
     return 0;
 }
-#endif
