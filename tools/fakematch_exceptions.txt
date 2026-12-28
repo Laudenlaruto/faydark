@@ -1,5 +1,5 @@
 # Constructs tools/fakematch.py would refuse, but which retail's own code shows were in the original.
-# Format: <file> | <volatile, identical branches, dead block, while (0) or asm min/max> | <the exact source line> | <function>: <evidence>
+# Format: <file> | <volatile, identical branches, dead block, while (0), asm min/max or identity inline> | <the exact source line> | <function>: <evidence>
 # One entry allows one occurrence of that line in that file; anything else is still rejected.
 # An entry needs evidence in retail's instructions that no plain source gives (not just "it matches with it"), and the
 # project owner's agreement (the first four: 2026-12-24; Goblin::setState, soundError, SpellLightningWeapons::run, SpellColdWeapons::run, SpellFireWeapons::run, SpellUndeadShield::run and SpellDiseaseShield::run: later the same day; PoisonRain::msg_run, FireStorm::msg_run, FireFlare::msg_run and DiseaseTrail::msg_run: 2026-12-25; gsIntHandler, engineLoadEnvTex, engineRestore and soundInit: 2026-12-26). It lives in tools/ so that the unattended agent cannot add to it.
@@ -57,3 +57,4 @@ src/lib/bsafe/cmpmod.c | while (0) | } while (0); | CMP_ConvertFromMont (0x1312a
 src/lib/bsafe/kit_rber.c | while (0) | } while (0); | KIT_RSAPublicBERMakeInfo (0x1318ac0): the last step stands in front of the others in retail, with a jump over it: a loop left by `break`. Accepted 2026-12-28
 src/lib/bsafe/alg_rsa.c | while (0) | } while (0); | RSAOperation (0x1319d40): the last step stands in front of the others in retail, with a jump over it: a loop left by `break`. Accepted 2026-12-28
 src/lib/bsafe/alg_rsa.c | while (0) | } while (0); | ALG_RSAInit (0x1319a50): the last step stands in front of the others in retail, with a jump over it: a loop left by `break`. Accepted 2026-12-28
+src/engine/wirenumbers.h | identity inline | inline T fromWire(T v) { return v; } | Base::get(), for the unpack functions of 32 RealmService replies (Res...) and of AutoArray<Player> and AutoArray<unsigned int> named in docs/progress-log.md, 2026-12-28: retail loads each number it has read and stores the same value straight back (lhu v0,0(sp) / sh v0,0(sp)), as a byte-order conversion that does nothing would; plain code never writes it back. Accepted 2026-12-28 for these 34; any other function that matches only because of it has to be asked for

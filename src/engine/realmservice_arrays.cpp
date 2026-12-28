@@ -1,5 +1,6 @@
 // The serialized lists of the RealmService messages.
 #include "sgivector_impl.h"
+#include "wirenumbers.h"        // first: unpackHeader() reads numbers too
 #include "realmattrs.h"
 #include "autoarray.h"
 
@@ -9,6 +10,7 @@ template void Base::AutoArray<Player>::pack(Base::ByteStream&) const;
 template void Base::AutoArray<GameStats>::pack(Base::ByteStream&) const;
 template void Base::AutoArray<GameAttrs>::pack(Base::ByteStream&) const;
 template void Base::AutoArray<MatchGameNode>::pack(Base::ByteStream&) const;
+template void Base::AutoArray<Player>::unpack(Base::ByteStream::ReadIterator&);
 template Base::AutoArray<Player>::~AutoArray();
 template Base::AutoArray<GameStats>::~AutoArray();
 template Base::AutoArray<GameAttrs>::~AutoArray();
@@ -17,8 +19,7 @@ template Base::AutoArray<GameAttrsNode>::~AutoArray();
 template Base::AutoArray<GameStatsNode>::~AutoArray();
 
 #ifdef NONMATCHING
-// unpack: retail stores the count back to its stack slot after
-// reading it (and inlines the node constructors). pack of the two node lists: the node copy constructor
+// unpack of the others: retail has the node constructors inlined. pack of the two node lists: the node copy constructor
 // is inlined in retail.
 template class Base::AutoArray<Player>;
 template class Base::AutoArray<GameStats>;

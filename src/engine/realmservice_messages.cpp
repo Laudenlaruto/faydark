@@ -1,4 +1,5 @@
 // The RealmService requests and responses: destructors and serializers.
+#include "wirenumbers.h"        // first: unpackHeader() reads numbers too
 #include "realmservice.h"
 
 namespace RealmService {
@@ -329,7 +330,7 @@ void ReqGetRules::pack(Base::ByteStream& stream)
 
 #ifdef NONMATCHING
 // FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
+// docs/progress-log.md). Plain get() leaves the store-back out. Not among the 34 accepted on 2026-12-28.
 void ResGetServerAddress::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -339,101 +340,65 @@ void ResGetServerAddress::unpack(Base::ByteStream::ReadIterator& it)
 }
 #endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResTouchSession::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResAddBan::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResAddFriend::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResAddIgnore::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResAddInvite::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResAddRoomModerator::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResCancelGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResConsumeKey::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
     Base::get(it, str20);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResCreateAccount::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
     Base::get(it, str20);
 }
-#endif
 
 #ifdef NONMATCHING
 // FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
+// docs/progress-log.md). Plain get() leaves the store-back out. Not among the 34 accepted on 2026-12-28.
 void ResCreatePrivateGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -445,7 +410,7 @@ void ResCreatePrivateGame::unpack(Base::ByteStream::ReadIterator& it)
 
 #ifdef NONMATCHING
 // FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
+// docs/progress-log.md). Plain get() leaves the store-back out. Not among the 34 accepted on 2026-12-28.
 void ResCreatePublicGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -455,19 +420,15 @@ void ResCreatePublicGame::unpack(Base::ByteStream::ReadIterator& it)
 }
 #endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResDestroyAvatar::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
 #ifdef NONMATCHING
 // FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
+// docs/progress-log.md). Plain get() leaves the store-back out. Not among the 34 accepted on 2026-12-28.
 void ResDoClientDiscovery::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -477,9 +438,6 @@ void ResDoClientDiscovery::unpack(Base::ByteStream::ReadIterator& it)
 }
 #endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResGetGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -488,11 +446,7 @@ void ResGetGame::unpack(Base::ByteStream::ReadIterator& it)
     Base::get(it, str24);
     Base::get(it, f28);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResGetRealmStats::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -506,22 +460,17 @@ void ResGetRealmStats::unpack(Base::ByteStream::ReadIterator& it)
     Base::get(it, f38);
     Base::get(it, f3C);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResGetRealmTime::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
     Base::get(it, f20);
 }
-#endif
 
 #ifdef NONMATCHING
 // FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
+// docs/progress-log.md). Plain get() leaves the store-back out. Not among the 34 accepted on 2026-12-28.
 void ResGetUserInfo::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -534,197 +483,121 @@ void ResGetUserInfo::unpack(Base::ByteStream::ReadIterator& it)
 }
 #endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResKickAvatar::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResLeaveRoom::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResLogin::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
     Base::get(it, str20);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResLogout::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResModifyRoomBanner::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRecordGameOutcome::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRemoveBan::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRemoveFriend::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRemoveIgnore::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRemoveInvite::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRemoveRoomModerator::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRoundTrip::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResSendInstantMessage::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResSendRoomMessage::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResStartGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
     Base::get(it, f20);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResChangePassword::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResChangeEmail::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResGetRules::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
     Base::get(it, str20);
 }
-#endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
-// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResUpdateGameData::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
     Base::get(it, fC);
 }
-#endif
 
 }

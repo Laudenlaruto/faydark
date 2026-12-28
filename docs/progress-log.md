@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): the unpack functions of the server's replies
+- Matched (34): unpack of ResAddBan, ResAddFriend, ResAddIgnore, ResAddInvite, ResAddRoomModerator, ResCancelGame, ResChangeEmail, ResChangePassword, ResConsumeKey, ResCreateAccount, ResDestroyAvatar, ResGetGame, ResGetRealmStats, ResGetRealmTime, ResGetRules, ResKickAvatar, ResLeaveRoom, ResLogin, ResLogout, ResModifyRoomBanner, ResRecordGameOutcome, ResRemoveBan, ResRemoveFriend, ResRemoveIgnore, ResRemoveInvite, ResRemoveRoomModerator, ResRoundTrip, ResSendInstantMessage, ResSendRoomMessage, ResStartGame, ResTouchSession, ResUpdateGameData, and of AutoArray<Player> and AutoArray<unsigned int>.
+- In src/engine/wirenumbers.h (numbers only), Base::get() ends with `v = fromWire(v)`, a conversion that does nothing on this machine: retail loads each number and stores it straight back. The owner
+  accepted it for these functions by name. Any other function that needs it has to be asked for.
+
 ## 2026-12-28 (interactive): the engine calls malloc() and free()
 - 288 more engine functions, 130 moved to other files (the RealmService destructors: their code depends on what stands before them in the file).
 - config/cflags.txt: src/engine is compiled with wrap/malloc.h, and its source says malloc() and free(). With the names __wrap_malloc and __wrap_free
