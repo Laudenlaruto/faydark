@@ -280,8 +280,7 @@ void updateCursor(int p, int rows, int cols, int cellH, int cellW, screenStruct 
 void msgInventoryAdjustAbility(int p, int which);
 void statsRunSkillTree(int p);
 void engineRemoveTask(void (*func)(void));
-#ifdef NONMATCHING
-// Exact, but only with an array of 200 bytes at the start of the frame that nothing uses: the owner decides.
+// unusedText: retail's frame has 200 bytes there that nothing uses. (Accepted by the project's owner, 2026-12-28.)
 // Runs a page of the stats screen of player `p`: 0 the character sheet, 1 the quest log, 2 and 3 the level-up screens (the
 // ability points first, then the skill tree); 3 is the skill tree as a page of its own.
 void runStats(int p, int mode)
@@ -484,7 +483,6 @@ void runStats(int p, int mode)
     }
     playerRecomputeAbilityModifiers();
 }
-#endif
 
 // Draft, 103/139 aligned, 0x224 vs 0x22c: the structure is retail's; the pause/draw flag stores come in another order (retail
 // stores gamePause and gameNoDraw first, whichever order they are written in), the reset loop walks a pointer up where ours

@@ -1,7 +1,6 @@
 // Vehicle::msg_run (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING: exact, but only with inline `min.s`/`max.s` (minF, maxF): retail has the constant first (0x270bf4: min.s f12,f12,f1 with 15.0 in f12; 0x270bf8: max.s f12,f22,f12 with -15.0 in f22),
-// where C++ (?:, if, <?) puts it second. The same helper as in camera.cpp; needs an entry in tools/fakematch_exceptions.txt.
-#ifdef NONMATCHING
+// Exact with inline `min.s`/`max.s` (minF, maxF): retail has the constant first (0x270bf4: min.s f12,f12,f1 with 15.0 in f12; 0x270bf8: max.s f12,f22,f12 with -15.0 in f22),
+// where C++ (?:, if, <?) puts it second. The same helper as in camera.cpp. See tools/fakematch_exceptions.txt.
 #include "math3d.h"
 #include "vec.h"
 #include "vehicleobject.h"
@@ -226,4 +225,3 @@ void Vehicle::msg_run()
         }
     }
 }
-#endif

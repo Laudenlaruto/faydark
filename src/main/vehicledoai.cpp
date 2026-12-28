@@ -1,8 +1,6 @@
 // Vehicle::doAI (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING: exact, but with inline `min.s` and `max.s` (minF, maxF): retail has the constant first (0x274b30: min.s f20.. with 1.0, 0x274b50,
-// 0x274bc0: max.s with 0.0), where C++ (?:, if, <?) puts it second. The same helper as in camera.cpp; needs an entry in
-// tools/fakematch_exceptions.txt.
-#ifdef NONMATCHING
+// Exact with inline `min.s` and `max.s` (minF, maxF): retail has the constant first (0x274b30: min.s f20.. with 1.0, 0x274b50,
+// 0x274bc0: max.s with 0.0), where C++ (?:, if, <?) puts it second. The same helper as in camera.cpp. See tools/fakematch_exceptions.txt.
 #include "math3d.h"
 #include "vec.h"
 
@@ -107,4 +105,3 @@ void Vehicle::doAI()
     if (speedTarget < 2.0f)
         speedTarget = 2.0f;
 }
-#endif

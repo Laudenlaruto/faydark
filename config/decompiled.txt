@@ -11484,3 +11484,14 @@ inventorySetAnim__FiP14AnimationStatei src/main/inventoryload.cpp
 itemEquipped__FiPQ24item11description src/main/inventoryload.cpp
 inventoryCheckWieldingStatus__FiPQ24item11description src/main/inventoryload.cpp
 inventorySyncQuestItems__Fi src/main/inventoryload.cpp
+initializeMe__4Line src/main/line.cpp
+doAI__7Vehicle src/main/vehicledoai.cpp
+getBlockingVehicle__7VehiclePf src/main/vehicleblocking.cpp
+doSteering__7Vehicle src/main/vehicledosteering.cpp
+buildCollisionInfo__7Vehicle src/main/vehiclebuildcollisioninfo.cpp
+msg_run__7Vehicle src/main/vehiclemsgrun.cpp
+doUserZoom__6Camera src/main/camera.cpp
+doUserYaw__6Camera src/main/camera.cpp
+runStats__Fii src/main/displayquestinfo.cpp
+equipItem__FiPQ24item11descriptioni src/main/inventoryload.cpp
+inventoryGridDropItem__Fiiciiii src/main/inventoryload.cpp

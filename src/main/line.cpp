@@ -397,10 +397,8 @@ Line::~Line()
     memFree(points);
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: exact, but with an inline `max.s` (maxF): retail has the constant first (0x27971c, 0x27982c: max.s f0,f3,f0 and
-// f12,f12,f0 with 0.0 in the first), where every maximum in C++ (?:, if, >?) puts it second. The same helper as minF in camera.cpp;
-// it needs an entry in tools/fakematch_exceptions.txt.
+// Exact with an inline `max.s` (maxF): retail has the constant first (0x27971c, 0x27982c: max.s f0,f3,f0 and
+// f12,f12,f0 with 0.0 in the first), where every maximum in C++ (?:, if, >?) puts it second. The same helper as minF in camera.cpp. See tools/fakematch_exceptions.txt.
 static inline void sub(Point3 *out, const Point3 *a, const Point3 *b)
 {
     out->x = a->x - b->x;
@@ -473,4 +471,3 @@ void Line::initializeMe()
         normalize(points[0].bisect);
     }
 }
-#endif

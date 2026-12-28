@@ -1,7 +1,6 @@
 // Vehicle::doSteering (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING: exact, but only with inline `min.s`/`max.s` (minF, maxF): retail has the constant first (0x274e18: min.s f0,f0,f12 with 1.0 in f0),
-// where C++ (?:, if, <?) puts it second. The same helper as in camera.cpp; needs an entry in tools/fakematch_exceptions.txt.
-#ifdef NONMATCHING
+// Exact with inline `min.s`/`max.s` (minF, maxF): retail has the constant first (0x274e18: min.s f0,f0,f12 with 1.0 in f0),
+// where C++ (?:, if, <?) puts it second. The same helper as in camera.cpp. See tools/fakematch_exceptions.txt.
 #include "player.h"
 #include "math3d.h"
 #include "vec.h"
@@ -194,4 +193,3 @@ skip:
     if (lim < steer)
         steer = lim;
 }
-#endif

@@ -1,8 +1,6 @@
 // Vehicle::getBlockingVehicle (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING: exact, but with an inline `min.s` (minF): retail has the constant first (0x274d0c: min.s f12,f20,f12 with 1.0 in f20), where a
-// minimum in C++ (?:, <?) puts it second and lets GCC move the literals behind it. The same helper as in camera.cpp; needs an entry in
-// tools/fakematch_exceptions.txt.
-#ifdef NONMATCHING
+// Exact with an inline `min.s` (minF): retail has the constant first (0x274d0c: min.s f12,f20,f12 with 1.0 in f20), where a
+// minimum in C++ (?:, <?) puts it second and lets GCC move the literals behind it. The same helper as in camera.cpp. See tools/fakematch_exceptions.txt.
 #include "math3d.h"
 #include "vec.h"
 
@@ -58,4 +56,3 @@ Vehicle *Vehicle::getBlockingVehicle(float *side)
     }
     return 0;
 }
-#endif

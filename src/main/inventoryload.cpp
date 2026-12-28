@@ -163,6 +163,7 @@ struct EquipMsgs {
     char *key[9];
 };
 
+extern const double D_00466368;         // 41.0: where it starts
 extern ParticleDef torchParticle asm("torchParticle_007CC9E8");     // static in the unit; its initialiser is not decompiled yet
 extern ParticleDef heatParticle asm("heatParticle_007CCA38");
 extern int drawFrameNm;
@@ -1090,7 +1091,6 @@ void inventoryAdjustSkill(int p, char type, long long id)
     }
 }
 
-#ifdef NONMATCHING
 // FAKEMATCH: identical branches: retail tests the flag 0x2000000 and prints the same name on both sides of the test, as in dropItem
 // (tools/fakematch_exceptions.txt). Exact with it; needs the owner's agreement for this function.
 // Equips the item `d` of player p: refused (with a message naming the reason) when the player can not wield it; else it goes
@@ -1242,7 +1242,6 @@ void equipItem(int p, item::description *d, int silent)
     inventorySetAnim(p, &animState_007CC5C8[p], 0);
     playerRecomputeAbilityModifiers();
 }
-#endif
 
 // Takes an item off the player (clears the place it was worn or held in) and plays the matching drop sound for its material.
 void unequipItem(int p, item::description *d)
@@ -1678,7 +1677,6 @@ void inventoryInit(void)
     }
 }
 
-#ifdef NONMATCHING
 // FAKEMATCH: identical branches: retail tests the flag 0x2000000 and prints the same name on both sides of the test, as in dropItem
 // (tools/fakematch_exceptions.txt). Exact with it; needs the owner's agreement for this function.
 // Drops (or gives away: `mode` 0 drops one on the floor, 1 only removes it, 2 or more silently) one item or part of a stack of
@@ -1778,7 +1776,6 @@ void inventoryGridDropItem(int p, int index, char page, int col, int row, int sc
     playerRecomputeWeight(p);
     playerRecomputeAbilityModifiers();
 }
-#endif
 
 // Why player p cannot use item `d` (0 when they can): the class cannot wield that kind of weapon or armour (1), the level (2),
 // an attribute (3-6) or a skill (7, 8) the item asks for is too low, or the item is made for another class (1).

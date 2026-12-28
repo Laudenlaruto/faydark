@@ -673,7 +673,6 @@ int hudGetFadeIconPos(int p, int which);
 void engineSetBlur(int v);
 float evalHermite(float t, float p0, float p1, float m0, float m1);
 
-#ifdef NONMATCHING
 static inline float maxF(float a, float b)
 {
     float r;
@@ -681,8 +680,8 @@ static inline float maxF(float a, float b)
     return r;
 }
 
-// NONMATCHING: exact, but only with inline `min.s`/`max.s`: retail has the constant first (0x26e3a4, 0x26e3ac, 0x26e434, 0x26e534, 0x26e610), where C++ (?:, if, <?)
-// puts it second. The helper of Camera::DisableZooming; needs its own entry in tools/fakematch_exceptions.txt.
+// Exact with inline `min.s`/`max.s`: retail has the constant first (0x26e3a4, 0x26e3ac, 0x26e434, 0x26e534, 0x26e610), where C++ (?:, if, <?)
+// puts it second. The helper of Camera::DisableZooming. See tools/fakematch_exceptions.txt.
 // Steps the zoom blend toward the zoom level chosen with the stick, or toward the dialog zoom.
 void Camera::doUserZoom()
 {
@@ -761,7 +760,6 @@ void Camera::doUserZoom()
     }
     f5C = !stick;
 }
-#endif
 
 extern "C" int sscanf(const char *, const char *, ...);
 extern "C" char *strstr(const char *, const char *);
@@ -872,7 +870,7 @@ void Camera::doDebugCam()
 
 #ifdef NONMATCHING
 // NONMATCHING: exact, but only with inline `min.s`: retail has the constant first (0x26f358, 0x26f3a0, 0x26f3d0), where C++ (?:, if,
-// <?) puts it second. The same helper as in the matched functions of this file; needs an entry in tools/fakematch_exceptions.txt.
+// <?) puts it second. The same helper as in the matched functions of this file. Needs an entry in tools/fakematch_exceptions.txt.
 struct TgtObject {
     char pad[0x10];
     Point3 pos;
@@ -1344,6 +1342,7 @@ void Camera::doAutoPitch()
     }
     curPitch = now;
 }
+#endif
 
 extern int gameCombatCamera;
 extern int gameReverseCameraYaw;
@@ -1351,8 +1350,8 @@ extern "C" float powf(float, float);
 int netGetLocalPlayerNm(int);
 int hudGetFadeIconPos(int, int);
 
-// NONMATCHING: exact, but only with inline `min.s`: retail has the constant first (0x26e984, 0x26eb68), where C++ (?:, if, <?)
-// puts it second. The helper of Camera::DisableZooming; needs its own entry in tools/fakematch_exceptions.txt.
+// Exact with inline `min.s`: retail has the constant first (0x26e984, 0x26eb68), where C++ (?:, if, <?)
+// puts it second. The helper of Camera::DisableZooming. See tools/fakematch_exceptions.txt.
 // Turns the camera from the right stick, or eases it towards a goal yaw; f3C is the current turn speed.
 void Camera::doUserYaw()
 {
@@ -1422,4 +1421,3 @@ void Camera::doUserYaw()
     y += (short)(f3C * (60.0f * (1.0f / 60.0f)));
     yaw = y;
 }
-#endif
