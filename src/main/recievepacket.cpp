@@ -276,7 +276,7 @@ extern "C" void *memset(void *, int, unsigned);
 int netSendPacket(int handle, int mask, unsigned char *buf, int len);
 
 // Opens the voice device when needed and steps the record / mix / play state machine.
-// NONMATCHING: 437/492 aligned, 8 bytes short (0x7c0 vs 0x7c8); register numbering of the loop counters, the
+// NONMATCHING: 412/492 identical, same size; register numbering of the loop counters, the
 // early-return delay slots and the packetshift++ reload differ. The permuter found nothing under 2375 in 5 minutes.
 void commProcessReal()
 {
@@ -448,8 +448,9 @@ void commProcessReal()
             for (int b = 0; b < 4; b++)
                 packetbuffer[b][packetshift % 16].used = 0;
             buffrmode = 3;
-            packetshift++;
-            packetshift %= 16;
+            int &shift = packetshift;   // retail steps the ring start through its address
+            shift++;
+            shift %= 16;
         }
         case 3:
             buffrout = 0x500 - buffrfull;
