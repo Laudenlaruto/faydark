@@ -170,13 +170,23 @@ float VIBBox::DistanceSquared(const VIVect3 &p) const
     return d.x * d.x + d.y * d.y + d.z * d.z;
 }
 
-#ifdef NONMATCHING
-// DistanceSquared inlined (retail repeats its body), then compared with the radius: matches with it.
+// DistanceSquared again: retail has it expanded in Intersects.
+inline float BoxDistanceSquared(const VIBBox &b, const VIVect3 &p)
+{
+    VIVect3 d;
+    d[0] = MAX(b.min[0] - p[0], 0.0f);
+    d[1] = MAX(b.min[1] - p[1], 0.0f);
+    d[2] = MAX(b.min[2] - p[2], 0.0f);
+    d[0] = MAX(p[0] - b.max[0], d[0]);
+    d[1] = MAX(p[1] - b.max[1], d[1]);
+    d[2] = MAX(p[2] - b.max[2], d[2]);
+    return d.x * d.x + d.y * d.y + d.z * d.z;
+}
+
 int VIBBox::Intersects(const VISphere &s) const
 {
-    return DistanceSquared(s.c) < s.r * s.r;
+    return BoxDistanceSquared(*this, s.c) < s.r * s.r;
 }
-#endif
 
 // The box of the eight transformed corners: the first sets both corners of `out`, the others grow them (min.s / max.s).
 // One VIVect3 `v` holds each corner in turn.

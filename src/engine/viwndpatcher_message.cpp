@@ -26,8 +26,6 @@ public:
     VIWnd mMessage;
 };
 
-#ifdef NONMATCHING
-// matches only with -G0 (retail engine uses no gp-relative access)
 void VIWndPatcher::ShowPatchMessage()
 {
     f478 = 1;
@@ -36,4 +34,3 @@ void VIWndPatcher::ShowPatchMessage()
     SetFocus(message, true);
     mUI->SoundPlay(SOUND_15);
 }
-#endif

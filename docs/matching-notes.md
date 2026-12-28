@@ -1066,3 +1066,4 @@ inline of its own (`area(r)`).
 - **A buffer cleared "inline" may be a few `long` fields**: `sd zero` in a row, in a constructor, are 64-bit members set to 0.
 - **A maximum whose operand is computed twice** in retail is a macro, `#define MAX(a, b) ((a) > (b) ? (a) : (b))`, not an inline function.
 - **A call that is not turned into a tail call** although its value is unused: the callee returns something the caller tests or drops.
+- **src/engine is compiled with `-G0`** (since 2026-12-28): a draft there that needed small data to be addressed with `lui` may simply match now.

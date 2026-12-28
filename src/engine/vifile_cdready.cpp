@@ -8,8 +8,6 @@ public:
     int CDDiskReady(int mode);
 };
 
-#ifdef NONMATCHING
-// matches only with -G0 (retail engine uses no gp-relative access)
 int VIFile::CDDiskReady(int mode)
 {
     if (!sIopStream) {
@@ -17,4 +15,3 @@ int VIFile::CDDiskReady(int mode)
     }
     return 2;
 }
-#endif

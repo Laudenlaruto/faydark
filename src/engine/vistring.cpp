@@ -346,8 +346,6 @@ unsigned short VIString::char8to16(char c)
     return b;
 }
 
-#ifdef NONMATCHING
-// Matches when the file is compiled with -G0 (retail addresses ConversionTableSize with lui).
 // UTF-16 to Windows-1252; '?' for what it does not have.
 char VIString::char16to8(unsigned short c)
 {
@@ -360,7 +358,6 @@ char VIString::char16to8(unsigned short c)
     }
     return '?';
 }
-#endif
 
 // The first place in hay where needle starts, or 0.
 const unsigned short *VIString::strstr16(const unsigned short *hay, const unsigned short *needle)
@@ -442,8 +439,6 @@ unsigned short *VIString::str8to16(unsigned short *dst, unsigned int n, const ch
     return ret;
 }
 
-#ifdef NONMATCHING
-// These two match when the file is compiled with -G0, like char16to8.
 inline char Narrow(unsigned short c)
 {
     static int ConversionTableSize = 32;
@@ -464,7 +459,6 @@ char *VIString::str16to8(char *dst, unsigned int n, const unsigned short *src)
     *dst = 0;
     return ret;
 }
-#endif
 
 char *VIString::strcpy8(char *dst, unsigned int n, const char *src)
 {

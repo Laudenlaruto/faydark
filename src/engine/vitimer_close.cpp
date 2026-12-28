@@ -13,8 +13,6 @@ public:
     static void Close();
 };
 
-#ifdef NONMATCHING
-// matches only with -G0 (retail engine uses no gp-relative access)
 void VITimer::Close()
 {
     Ready = 0;
@@ -22,4 +20,3 @@ void VITimer::Close()
     RemoveIntcHandler(9, HandlerID);
     EnableIntc(9);
 }
-#endif

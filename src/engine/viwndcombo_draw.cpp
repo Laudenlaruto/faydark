@@ -24,8 +24,6 @@ public:
     VIWidget *mWidget;
 };
 
-#ifdef NONMATCHING
-// matches only with -G0 (retail engine uses no gp-relative access)
 void VIWndCombo::OnDrawSelf()
 {
     VIUI *ui = mUI;
@@ -34,4 +32,3 @@ void VIWndCombo::OnDrawSelf()
     mWidget->RenderOverlay(ui);
     ui->End2D();
 }
-#endif

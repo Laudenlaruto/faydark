@@ -16,8 +16,6 @@ public:
     float f74;
 };
 
-#ifdef NONMATCHING
-// needs -G0: the float literal goes gp-relative under -G8
 void VIGUIPage::InternalInit()
 {
     memset(this, 0, 0x40);
@@ -28,4 +26,3 @@ void VIGUIPage::InternalInit()
     f70 = 1.0f;
     f74 = 0.03f;
 }
-#endif

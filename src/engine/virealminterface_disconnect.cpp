@@ -8,11 +8,8 @@ public:
     void onDisconnect();
 };
 
-#ifdef NONMATCHING
-// matches with -G0 only.
 void VIRealmInterface::onDisconnect()
 {
     connected = 0;
     printf(D_011D8E70);
 }
-#endif
