@@ -15,8 +15,10 @@ unsigned int *skipHuffman(unsigned int *p)
     return p + 2;
 }
 
+#define PACKET_BUILDER         // Packet's member functions (light.h)
 #include "texture.h"
 #include "resource.h"       // memAlloc, memFree
+#include "swap.h"
 #include "light.h"          // Packet
 
 extern const char D_00463530[];     // "textureCacheBuffer"
@@ -549,7 +551,6 @@ void textureCacheIn(_texture *t)
 }
 #endif
 
-#ifdef NONMATCHING
 extern int GLISTSIZE;
 extern unsigned long long *glistp;
 extern unsigned long long *gstart;
@@ -557,164 +558,131 @@ struct _drawRecord;
 void drawTexture(Packet &p, _texture *t, int x, int y, int a, int b, int c, int d);
 void drawAddToList(void *list, int color, _texture *t, _drawRecord *rec, int mode);
 
-// Draft: queues a textured quad at (x, y) tinted with `color` as a GS packet at the end of the display list.
+// Queues a textured quad at (x, y) tinted with `color` as a GS packet at the end of the display list.
 void _textureDrawColor(_texture *t, int x, int y, int a, unsigned int color)
 {
     if (GLISTSIZE - (glistp - gstart) >= 3000) {
         Packet pk;
-        unsigned long long *g = glistp;
-        unsigned *w32 = (unsigned *)g;
-        w32[2] = 0x11000000;
-        pk.tag = w32;
-        w32 = (unsigned *)g + 3;
-        *w32 = 0x50000000;
-        pk.vif = w32;
-        unsigned long long *w = g + 2;
-        w[1] = 0xE;
-        w[0] = ((unsigned long long)0x10000000 << 32) | 0x8000;
-        pk.gif = (unsigned *)w;
-        w = g + 4;
-        w[1] = 0x3F;
-        w[0] = 0;
-        w = g + 6;
-        w[1] = 6;
-        w[0] = 0;
-        w = g + 8;
-        w[1] = 0x14;
-        w[0] = 1;
-        w = g + 10;
-        w[1] = 1;
-        w32 = (unsigned *)w;
-        w32[0] = color;
-        w32[1] = 0;
-        w = g + 12;
-        w[1] = 0x42;
-        w[0] = 0x44;
-        w = g + 14;
-        w[0] = 0x156;
-        w[1] = 0;
-        w = g + 16;
-        w[0] = 0x3001D;
-        w[1] = 0x47;
-        pk.cur = (unsigned *)(g + 18);
+        unsigned *start = (unsigned *)glistp;
+        unsigned *p = start;
+        pk.tag = p;
+        p = start + 2;
+        *p = 0x11000000;                                    // FLUSH
+        p = start + 3;
+        pk.vif = p;
+        *p = 0x50000000;                                    // DIRECT
+        p = start + 4;
+        pk.gif = p;
+        ((unsigned long *)p)[0] = 0x1000000000008000;       // the GIF tag: registers follow (A+D)
+        ((unsigned long *)p)[1] = 0xE;
+        p += 4;
+        ((unsigned long *)p)[0] = 0;
+        ((unsigned long *)p)[1] = GS_TEXFLUSH;
+        p += 4;
+        ((unsigned long *)p)[0] = 0;
+        ((unsigned long *)p)[1] = GS_TEX0;
+        p += 4;
+        ((unsigned long *)p)[0] = 1;
+        ((unsigned long *)p)[1] = GS_TEX1;
+        p += 4;
+        p[0] = color;
+        ((float *)p)[1] = 0.0f;                             // Q
+        ((unsigned long *)p)[1] = GS_RGBAQ;
+        p += 4;
+        ((unsigned long *)p)[0] = 0x44;
+        ((unsigned long *)p)[1] = GS_ALPHA;
+        p += 4;
+        ((unsigned long *)p)[0] = 0x156;
+        ((unsigned long *)p)[1] = GS_PRIM;
+        p += 4;
+        ((unsigned long *)p)[0] = 0x3001D;
+        ((unsigned long *)p)[1] = GS_TEST;
+        p += 4;
+        pk.cur = p;
         drawTexture(pk, t, x, y + 1, 0, 0, t->width, t->height);
-        // (unfinished: after the call the tag, GIF and DIRECT sizes are patched in from pk, then
-        // drawAddToList(glistp, color, t, 0, 1) and glistp = pk.cur)
+        p = pk.cur;
+        *(unsigned long *)pk.gif |= (((unsigned long *)p - (unsigned long *)pk.gif) - 2) >> 1;
+        *pk.vif |= ((char *)p - (char *)pk.vif - 4) >> 4;
+        *(long *)pk.tag = ((((unsigned long *)p - (unsigned long *)pk.tag) - 2) >> 1) | 0x10000000;
+        if (((*(long *)pk.tag >> 28) & 7) == 1) {
+            *(long *)pk.tag = (*(long *)pk.tag & ~0x70000000) | 0x60000000;
+        } else {
+            ((unsigned long *)p)[0] = 0x60000000;
+            ((unsigned long *)p)[1] = 0;
+            p += 4;
+            pk.tag = 0;
+            pk.cur = p;
+        }
+        void *list = glistp;
+        glistp = (unsigned long long *)p;
+        drawAddToList(list, a, t, 0, 1);
     }
 }
-// FAKEMATCH: retail writes the packet words strictly in source order, each through a fresh `glistp + n` address (as if
-// the display list were volatile; the upstream C uses volatile pointers for it), where this compiler schedules the stores
-// freely (2/129 aligned). Every texture draw function of this unit (0x16D6D8..0x16F5E8) builds its packet this way.
-
-// Draft, 23/168 aligned, 0x7C bytes short (same FAKEMATCH caveat as above). Queues the texture as a flat quad at (x, y) with the colour
+// Queues the texture as a flat quad at (x, y) with the colour
 // word `color` and no dithering: a GS packet at the end of the display list holding the fixed state registers, the
 // colour, the rectangle (position in 1/16 pixel steps, the size from the texture) and the closing GIF/VIF sizes.
 void textureDrawColorND(_texture *t, int x, int y, int a, unsigned int color)
 {
     if (GLISTSIZE - (glistp - gstart) >= 3000) {
-        unsigned long long *g = glistp;
-        short w = t->width;
-        long long y0 = y * 16 + 0x7200;
-        int h16 = t->height * 16;
-        int x0 = (x << 5) + 0x5800;
-        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
-        unsigned long long *end = g + 26;
-        unsigned long long tag = ((((end - g) * 8) >> 3) - 2) >> 1 | 0x10000000;
-        g[3] = 0xE;
-        g[5] = 0x3F;
-        g[4] = 0;
-        g[7] = 6;
-        g[6] = 0;
-        g[9] = 0x14;
-        g[8] = 0x61;
-        g[11] = 1;
-        ((unsigned *)g)[20] = color;
-        g[13] = 0x42;
-        g[12] = 0x2A;
-        g[14] = 0x156;
-        g[15] = 0;
-        g[17] = 0x47;
-        g[16] = 0x3001C;
-        g[18] = 0x40004;
-        g[19] = 3;
-        unsigned long long z = 0xA000ULL << 20;
-        g[21] = 5;
-        g[20] = x0 | (y0 << 16) | z;
-        g[23] = 3;
-        g[22] = (((h16 + 4) << 16) | (w * 16 + 4));
-        g[25] = 5;
-        g[24] = (x0 + (w << 5)) | ((y0 + h16) << 16) | z;
-        ((unsigned *)g)[2] = 0x11000000;
-        ((unsigned *)g)[3] = 0x5000000C;
-        unsigned long long *gif = g + 2;
-        ((unsigned *)g)[21] = 0;
-        *gif |= (((end - gif) * 8 >> 3) - 2) >> 1;
-        *g = tag;
-        unsigned long long *next = end;
-        if (((tag >> 0x1C) & 7) == 1) {
-            *g = (tag & 0x8FFFFFFF) | 0x60000000;
-        } else {
-            *end = 0x60000000;
-            end[1] = 0;
-            next = g + 28;
-        }
-        unsigned long long *list = glistp;
-        glistp = next;
-        drawAddToList(list, a, t, 0, 0);
+        Packet pk(glistp);
+        pk.openDma();
+        pk.direct(12);
+        pk.openGif(0, 1);
+        pk.setReg(GS_TEXFLUSH, 0);
+        pk.setReg(GS_TEX0, 0);
+        pk.setReg(GS_TEX1, 0x61);
+        pk.setColor(color);
+        pk.setReg(GS_ALPHA, 0x2A);
+        pk.setReg(GS_PRIM, 0x156);
+        pk.setReg(GS_TEST, 0x3001C);
+        x <<= 5;
+        y <<= 4;
+        x += 0x5800;
+        y += 0x7200;
+        int w = t->width;
+        int h = t->height;
+        pk.setReg(GS_UV, 0x40004);
+        pk.setReg(GS_XYZ2, x | ((long)y << 16) | (0xA000L << 20));
+        pk.setReg(GS_UV, (w * 16 + 4) | ((h * 16 + 4) << 16));
+        pk.setReg(GS_XYZ2, (x + w * 32) | ((long)(y + h * 16) << 16) | (0xA000L << 20));
+        pk.closeGif();
+        pk.closeDma();
+        void *list = glistp;
+        glistp = (unsigned long long *)pk.cur;
+        drawAddToList(list, a, t, 0, 1);
     }
 }
 
-// Draft, 11/186 aligned, 0xEC bytes short (same FAKEMATCH caveat as above). Retail also turns the float position into
-// x * 32 + 22528 and y * 16 + 29184 and the call to drawAddToList takes them (m2c shows two float arguments); the last
-// two floats are not understood and left out. A quad of the whole texture at the float position (x, y) in the
-// colour word `color`, with the fixed 0x46E40000 corner words: a GS packet like textureDrawColorND's.
+// Draws the texture as a quad at the float position (x, y), its size scaled by (u, v), in the colour word `color`.
 void _textureDrawFloat(_texture *t, float x, float y, int a, unsigned int color, float u, float v)
 {
     if (GLISTSIZE - (glistp - gstart) >= 3000) {
-        unsigned long long *g = glistp;
-        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
-        unsigned long long *end = g + 26;
-        unsigned long long tag = ((((end - g) * 8) >> 3) - 2) >> 1 | 0x10000000;
-        g[3] = 0xE;
-        g[5] = 0x3F;
-        g[4] = 0;
-        g[7] = 6;
-        g[6] = 0;
-        g[9] = 0x14;
-        g[8] = 0x61;
-        g[11] = 1;
-        g[12] = 0x44;
-        g[13] = 0x42;
-        g[14] = 0x156;
-        g[15] = 0;
-        g[17] = 0x47;
-        g[16] = 0x3001D;
-        g[18] = 0x80008;
-        g[19] = 3;
-        g[21] = 5;
-        unsigned long long corner = 0x46E40000ULL | (0x46E40000ULL << 16) | (0xA000ULL << 20);
-        g[20] = corner;
-        g[23] = 3;
-        g[22] = ((unsigned long long)t->height << 20) | (t->width * 16);
-        g[24] = corner;
-        g[25] = 5;
-        ((unsigned *)g)[2] = 0x11000000;
-        ((unsigned *)g)[3] = 0x5000000C;
-        ((unsigned *)g)[20] = color;
-        ((unsigned *)g)[21] = 0;
-        g[2] |= (((end - (g + 2)) * 8 >> 3) - 2) >> 1;
-        *g = tag;
-        unsigned long long *next = end;
-        if (((tag >> 0x1C) & 7) == 1) {
-            *g = (tag & 0x8FFFFFFF) | 0x60000000;
-        } else {
-            *end = 0x60000000;
-            end[1] = 0;
-            next = g + 28;
-        }
-        unsigned long long *list = glistp;
-        glistp = next;
-        drawAddToList(list, a, t, 0, 0);
+        Packet pk(glistp);
+        pk.openDma();
+        pk.direct(12);
+        pk.openGif(0, 1);
+        pk.setReg(GS_TEXFLUSH, 0);
+        pk.setReg(GS_TEX0, 0);
+        pk.setReg(GS_TEX1, 0x61);
+        pk.setColor(color);
+        pk.setReg(GS_ALPHA, 0x44);
+        pk.setReg(GS_PRIM, 0x156);
+        pk.setReg(GS_TEST, 0x3001D);
+        x *= 32.0f;
+        y *= 16.0f;
+        x += 22528.0f;
+        y += 29184.0f;
+        float x1 = x + (float)(t->width * 32) * u;
+        float y1 = y + (float)(t->height * 16) * v;
+        pk.setReg(GS_UV, 0x80008);
+        pk.setReg(GS_XYZ2, (int)x | ((long)(int)y << 16) | (0xA000L << 20));
+        pk.setReg(GS_UV, (t->width * 16) | (t->height * 16 << 16));
+        pk.setReg(GS_XYZ2, (int)x1 | ((long)(int)y1 << 16) | (0xA000L << 20));
+        pk.closeGif();
+        pk.closeDma();
+        void *list = glistp;
+        glistp = (unsigned long long *)pk.cur;
+        drawAddToList(list, a, t, 0, 1);
     }
 }
 
@@ -724,170 +692,87 @@ extern int engineScreenSlide;
 extern char supersampleMode;
 int engineGetField();
 
-// Draft, 48/254 aligned, 0x54 bytes short (same FAKEMATCH caveat as above). Draws the texture at (x, y) in `color` as a halo (the
+// Draws the texture at (x, y) in `color` as a halo (the
 // special blend word `halo`), clipped to the scissor rectangle (x1, y1)-(x2, y2) (screen slide taken off y, doubled
 // when supersampling) which is put back to the full screen afterwards.
 void textureDrawColorSpecialHalo(_texture *t, int x, int y, int a, unsigned int color, int halo, int x1, int y1, int x2,
                                  int y2)
 {
     if (GLISTSIZE - (glistp - gstart) >= 3000) {
-        Packet pk;
-        unsigned long long *g = glistp;
-        unsigned long long blend = (halo * 16) | 0x1000C | 0x20001;
-        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
-        g[3] = 0xE;
-        g[5] = 0x3F;
-        ((unsigned *)g)[2] = 0x11000000;
-        int cx2 = x2 >= 0x280 ? 0x27F : x2;
-        g[4] = 0;
-        g[7] = 6;
-        g[6] = 0;
-        g[9] = 0x14;
-        g[8] = 1;
-        g[11] = 1;
-        g[13] = 0x42;
-        g[12] = 0x48;
-        g[15] = 0x3D;
-        g[14] = 0xFFFFFF & color;
-        g[17] = 0xA;
-        g[16] = 0;
-        g[18] = 0x176;
-        g[19] = 0;
-        g[20] = 0x1212303012123030ULL;
-        ((unsigned *)g)[3] = 0x50000000;
-        g[21] = 0x44;
-        ((unsigned *)g)[20] = 0x80808080;
-        int cx1 = x1 < 0 ? 0 : x1;
-        ((unsigned *)g)[21] = 0;
-        g[23] = 0x47;
-        g[22] = blend;
-        pk.tag = (unsigned *)g;
-        pk.gif = (unsigned *)(g + 2);
-        pk.vif = (unsigned *)g + 3;
-        long long cy1 = y1 - engineScreenSlide;
-        long long cy2 = y2 - engineScreenSlide;
-        if (cy2 >= 0x1C0)
-            cy2 = 0x1BF;
-        if (cy1 < 0)
-            cy1 = 0;
-        unsigned long long *c = g + 24;
-        if (supersampleMode) {
-            int extra = (engineGetField() & 1) * (cy2 & 1);
-            c[1] = 0x40;
-            c[0] = (cx1 * 2) | (((((cy2 >> 1) + extra) * 2) - 1) << 0x30) | (cy1 << 0x20) | (((cx2 * 2) - 1) << 0x10);
-        } else {
-            c[0] = cx1 | (cy2 << 0x30) | (cy1 << 0x20) | ((long long)cx2 << 0x10);
-            c[1] = 0x40;
-        }
-        pk.cur = (unsigned *)(c + 2);
+        Packet pk(glistp);
+        pk.openDma();
+        pk.openDirect();
+        pk.openGif(0, 1);
+        pk.setReg(GS_TEXFLUSH, 0);
+        pk.setReg(GS_TEX0, 0);
+        pk.setReg(GS_TEX1, 1);
+        pk.setColor(0x80808080);
+        pk.setReg(GS_ALPHA, 0x48);
+        pk.setFogColor(color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
+        pk.setReg(GS_FOG, 0);
+        pk.setReg(GS_PRIM, 0x176);
+        pk.setDither(0, 3, 0, 3, 2, 1, 2, 1, 0, 3, 0, 3, 2, 1, 2, 1);
+        pk.setTest(1, 6, halo, 0, 0, 0, 1, 1);
+        y1 -= engineScreenSlide;
+        y2 -= engineScreenSlide;
+        if (x1 < 0)
+            x1 = 0;
+        if (y1 < 0)
+            y1 = 0;
+        if (x2 >= 640)
+            x2 = 639;
+        if (y2 >= 448)
+            y2 = 447;
+        pk.setScissor(x1, y1, x2, y2);
         drawTexture(pk, t, x, y, 0, 0, t->width, t->height);
-        unsigned long long *q = (unsigned long long *)pk.cur;
-        q[0] = 0x3131757531317575ULL;
-        q[1] = 0x44;
-        q[2] = ((unsigned long long)engineScissory2 << 0x30) | ((unsigned long long)engineScissory1 << 0x20) |
-               0x04FF0000;
-        q[3] = 0x40;
-        unsigned *e = (unsigned *)(q + 4);
-        unsigned long long tag = ((((e - (unsigned *)g) * 4) >> 3) - 2) >> 1 | 0x10000000;
-        *(unsigned long long *)pk.gif |= (((e - pk.gif) * 4 >> 3) - 2) >> 1;
-        *pk.vif |= ((e - pk.vif) * 4 - 4) >> 4;
-        *g = tag;
-        if (((tag >> 0x1C) & 7) == 1) {
-            *g = (tag & 0x8FFFFFFF) | 0x60000000;
-        } else {
-            e[0] = 0x60000000;
-            e[2] = 0;
-            e += 4;
-        }
-        unsigned long long *list = glistp;
-        glistp = (unsigned long long *)e;
-        drawAddToList(list, a, t, 0, 0);
+        pk.setDither(5, 7, 5, 7, 1, 3, 1, 3, 5, 7, 5, 7, 1, 3, 1, 3);
+        pk.scissor(0, engineScissory1, 0x4FF, engineScissory2);
+        pk.closeGif();
+        pk.closeDirect();
+        pk.closeDma();
+        void *list = glistp;
+        glistp = (unsigned long long *)pk.cur;
+        drawAddToList(list, a, t, 0, 1);
     }
 }
 
-// Draft, 31/234 aligned, 0x5C bytes short (same FAKEMATCH caveat as above; the retail swap is a template `swap`). Draws the texture at (x, y) in `color` clipped to the
+// Draws the texture at (x, y) in `color` clipped to the
 // scissor rectangle (x1, y1)-(x2, y2), flipped in u and/or v (with a swap of the texel corners) as asked, and puts the
 // full-screen scissor back.
 void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color, int x1, int y1, int x2, int y2,
                            char flipU, char flipV)
 {
     if (GLISTSIZE - (glistp - gstart) >= 3000) {
-        Packet pk;
-        unsigned long long *g = glistp;
-        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
-        g[3] = 0xE;
-        long long cy2 = y2 - engineScreenSlide;
-        g[5] = 0x3F;
-        long long cy1 = y1 - engineScreenSlide;
-        int cx2 = x2 > 0x280 ? 0x280 : x2;
-        g[4] = 0;
-        g[7] = 6;
-        g[6] = 0;
-        if (cy2 >= 0x1C0)
-            cy2 = 0x1BF;
-        g[9] = 0x14;
-        g[8] = 1;
-        g[11] = 1;
-        g[13] = 0x42;
-        g[12] = 0x44;
-        ((unsigned *)g)[2] = 0x11000000;
-        g[14] = 0x156;
-        g[15] = 0;
-        ((unsigned *)g)[3] = 0x50000000;
-        int cx1 = x1 < 0 ? 0 : x1;
-        ((unsigned *)g)[20] = color;
-        if (cy1 < 0)
-            cy1 = 0;
-        g[17] = 0x47;
-        g[16] = 0x3001D;
-        ((unsigned *)g)[21] = 0;
-        pk.tag = (unsigned *)g;
-        pk.gif = (unsigned *)(g + 2);
-        pk.vif = (unsigned *)g + 3;
-        unsigned long long *c = g + 18;
-        if (supersampleMode) {
-            int extra = (engineGetField() & 1) * (cy2 & 1);
-            c[1] = 0x40;
-            c[0] = (cx1 * 2) | (((((cy2 >> 1) + extra) * 2) - 1) << 0x30) | (cy1 << 0x20) | (((cx2 * 2) - 1) << 0x10);
-            pk.cur = (unsigned *)(c + 2);
-        } else {
-            c[0] = cx1 | (cy2 << 0x30) | (cy1 << 0x20) | ((long long)cx2 << 0x10);
-            c[1] = 0x40;
-            pk.cur = (unsigned *)(c + 2);
-        }
-        int u0 = 0;
+        Packet pk(glistp);
+        y1 -= engineScreenSlide;
+        y2 -= engineScreenSlide;
+        pk.openDma();
+        pk.openDirect();
+        pk.openGif(0, 1);
+        pk.setReg(GS_TEXFLUSH, 0);
+        pk.setReg(GS_TEX0, 0);
+        pk.setReg(GS_TEX1, 1);
+        pk.setColor(color);
+        pk.setReg(GS_ALPHA, 0x44);
+        pk.setReg(GS_PRIM, 0x156);
+        pk.setReg(GS_TEST, 0x3001D);
+if (x1 < 0) x1 = 0; if (y1 < 0) y1 = 0; if (x2 > 640) x2 = 640; if (y2 >= 448) y2 = 447;
+        pk.setScissor(x1, y1, x2, y2);
+        int u0 = 0, v0 = 0;
         int u1 = t->width;
-        int v0 = 0;
         int v1 = t->height;
-        if (flipU) {
-            int tmp = u0;
-            u0 = u1;
-            u1 = tmp;
-        }
-        if (flipV) {
-            int tmp = v0;
-            v0 = v1;
-            v1 = tmp;
-        }
+        if (flipU)
+            swap(u0, u1);
+        if (flipV)
+            swap(v0, v1);
         drawTexture(pk, t, x, y, u0, v0, u1, v1);
-        unsigned long long *q = (unsigned long long *)pk.cur;
-        q[0] = ((unsigned long long)engineScissory2 << 0x30) | ((unsigned long long)engineScissory1 << 0x20) | 0x04FF0000;
-        q[1] = 0x40;
-        unsigned *e = (unsigned *)(q + 2);
-        unsigned long long tag = ((((e - (unsigned *)g) * 4) >> 3) - 2) >> 1 | 0x10000000;
-        *(unsigned long long *)pk.gif |= (((e - pk.gif) * 4 >> 3) - 2) >> 1;
-        *pk.vif |= ((e - pk.vif) * 4 - 4) >> 4;
-        *g = tag;
-        if (((tag >> 0x1C) & 7) == 1) {
-            *g = (tag & 0x8FFFFFFF) | 0x60000000;
-        } else {
-            e[0] = 0x60000000;
-            e[2] = 0;
-            e += 4;
-        }
-        unsigned long long *list = glistp;
-        glistp = (unsigned long long *)e;
-        drawAddToList(list, a, t, 0, 0);
+        pk.scissor(0, engineScissory1, 0x4FF, engineScissory2);
+        pk.closeGif();
+        pk.closeDirect();
+        pk.closeDma();
+        void *list = glistp;
+        glistp = (unsigned long long *)pk.cur;
+        drawAddToList(list, a, t, 0, 1);
     }
 }
 
@@ -908,6 +793,7 @@ extern const char D_004840C0[];     // "btile"
 extern const char D_004840C8[];     // "ctile"
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 
+#ifdef NONMATCHING
 // Draft, 141/388 aligned, 0x4C bytes short (same FAKEMATCH caveat as above; read from the m2c output, whose last arguments of the
 // textureDrawSuperColor calls are partly lost, so the scissor values passed there are a guess). Draws a frame of
 // interface tiles ("tile", "btile" or "ctile" by `kind`) around the rectangle (x, y, w, h): the four corners, the edges
@@ -977,10 +863,12 @@ void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, 
         }
     }
 }
+#endif
 
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern UncompEntry *uncompMapEnd[];     // &D_006E5E84: the page list heads, 8 bytes per page
 
+#ifdef NONMATCHING
 // Draft, 89/173 aligned, 0x34 bytes short. Sends the scratchpad bytes up to p->cur (the DMA tag chain being collected at 0x70000000) to
 // one 4 KB page of the decompression ring (the oldest page not used in the last 3 frames is freed first), in at most
 // 0xFF0 bytes; the rest is moved down to the scratchpad start and p->cur follows. The page is chained after *prevLink,
@@ -1036,53 +924,67 @@ void putBlock(_texture *t, Packet *p, struct uncompMap ***prevLinkArg, int **pre
     *prevTag = (int *)tag;
     uncompSpin = uncompSpin + 1 >= 0x500 ? 0 : uncompSpin + 1;
 }
+#endif
 
-// Draft, 41/131 aligned, 0x10 bytes short (same FAKEMATCH caveat as above). Queues the texture at (x, y) drawn with subtractive blending
+// Queues the texture at (x, y) drawn with subtractive blending
 // in `color` (a GS packet with the blend state, then drawTexture for the quad, then the closing sizes).
 void textureDrawColorSubtractive(_texture *t, int x, int y, int a, unsigned int color)
 {
     if (GLISTSIZE - (glistp - gstart) >= 3000) {
         Packet pk;
-        unsigned long long *g = glistp;
-        ((unsigned *)g)[2] = 0x11000000;
-        pk.tag = (unsigned *)g;
-        ((unsigned *)g)[3] = 0x50000000;
-        pk.vif = (unsigned *)g + 3;
-        g[3] = 0xE;
-        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
-        pk.gif = (unsigned *)(g + 2);
-        g[5] = 0x3F;
-        g[4] = 0;
-        g[7] = 6;
-        g[6] = 0;
-        g[9] = 0x14;
-        g[8] = 1;
-        g[11] = 1;
-        ((unsigned *)g)[20] = color;
-        ((unsigned *)g)[21] = 0;
-        g[13] = 0x42;
-        g[12] = ((unsigned long long)0x80 << 32) | 0xA1;
-        g[14] = 0x156;
-        g[15] = 0;
-        g[16] = 0x3001D;
-        g[17] = 0x47;
-        pk.cur = (unsigned *)(g + 18);
+        unsigned *start = (unsigned *)glistp;
+        unsigned *p = start;
+        pk.tag = p;
+        p = start + 2;
+        *p = 0x11000000;                                    // FLUSH
+        p = start + 3;
+        pk.vif = p;
+        *p = 0x50000000;                                    // DIRECT
+        p = start + 4;
+        pk.gif = p;
+        ((unsigned long *)p)[0] = 0x1000000000008000;       // the GIF tag: registers follow (A+D)
+        ((unsigned long *)p)[1] = 0xE;
+        p += 4;
+        ((unsigned long *)p)[0] = 0;
+        ((unsigned long *)p)[1] = GS_TEXFLUSH;
+        p += 4;
+        ((unsigned long *)p)[0] = 0;
+        ((unsigned long *)p)[1] = GS_TEX0;
+        p += 4;
+        ((unsigned long *)p)[0] = 1;
+        ((unsigned long *)p)[1] = GS_TEX1;
+        p += 4;
+        p[0] = color;
+        ((float *)p)[1] = 0.0f;                             // Q
+        ((unsigned long *)p)[1] = GS_RGBAQ;
+        p += 4;
+        ((unsigned long *)p)[0] = 0x80000000A1;
+        ((unsigned long *)p)[1] = GS_ALPHA;
+        p += 4;
+        ((unsigned long *)p)[0] = 0x156;
+        ((unsigned long *)p)[1] = GS_PRIM;
+        p += 4;
+        ((unsigned long *)p)[0] = 0x3001D;
+        ((unsigned long *)p)[1] = GS_TEST;
+        p += 4;
+        pk.cur = p;
         drawTexture(pk, t, x, y + 1, 0, 0, t->width, t->height);
-        unsigned *e = pk.cur;
-        unsigned long long tag = ((((e - (unsigned *)g) * 4) >> 3) - 2) >> 1 | 0x10000000;
-        *(unsigned long long *)pk.gif |= (((e - pk.gif) * 4 >> 3) - 2) >> 1;
-        *pk.vif |= ((e - pk.vif) * 4 - 4) >> 4;
-        *g = tag;
-        if (((tag >> 0x1C) & 7) == 1) {
-            *g = (tag & 0x8FFFFFFF) | 0x60000000;
+        p = pk.cur;
+        *(unsigned long *)pk.gif |= (((unsigned long *)p - (unsigned long *)pk.gif) - 2) >> 1;
+        *pk.vif |= ((char *)p - (char *)pk.vif - 4) >> 4;
+        *(long *)pk.tag = ((((unsigned long *)p - (unsigned long *)pk.tag) - 2) >> 1) | 0x10000000;
+        if (((*(long *)pk.tag >> 28) & 7) == 1) {
+            *(long *)pk.tag = (*(long *)pk.tag & ~0x70000000) | 0x60000000;
         } else {
-            e[2] = 0;
-            e[0] = 0x60000000;
-            e += 4;
+            ((unsigned long *)p)[0] = 0x60000000;
+            ((unsigned long *)p)[1] = 0;
+            p += 4;
+            pk.tag = 0;
+            pk.cur = p;
         }
-        unsigned long long *list = glistp;
-        glistp = (unsigned long long *)e;
-        drawAddToList(list, a, t, 0, 0);
+        void *list = glistp;
+        glistp = (unsigned long long *)p;
+        drawAddToList(list, a, t, 0, 1);
     }
 }
 
@@ -1090,133 +992,87 @@ extern char supersampleMode;
 extern int engineFullFrameMode;
 int engineGetField();
 
-// Draft, 48/252 aligned, 0x64 bytes short (same FAKEMATCH caveat as above). Appends to the packet the GS registers of a textured quad:
-// the texture's w x h at (x, y) with the texel rectangle (u0, v0)-(u1, v1). Full-frame (interlaced) mode draws it as
+#ifdef NONMATCHING
+// Draft, 220/252 identical: only the order of a few independent instructions in the full-frame branch differs.
+// Appends to the packet the GS registers of a textured quad: the texture's w x h at (x, y) with the texel rectangle (u0, v0)-(u1, v1). Full-frame (interlaced) mode draws it as
 // two field-sized strips, supersampling moves it by a field's worth of lines, the plain mode is one sprite.
 void drawTexture(Packet &pk, _texture *t, int x, int y, int u0, int v0, int u1, int v1)
 {
-    unsigned long long z = 0xA000ULL << 20;
-    unsigned long long *c = (unsigned long long *)pk.cur;
-    long long yy = y * 16 + 0x7200;
     if (engineFullFrameMode) {
-        int h = t->height << 16;
-        int x0 = (x << 5) + 0x5800;
-        int half = ((h >> 17) * 16);
-        int bit = yy & 0x10;
-        int ua = u0 * 16 + 4;
-        int ub = u1 * 16 + 4;
-        unsigned long long p1 = x0 | (yy << 16) | z;
-        unsigned long long p2 = (x0 + (t->width << 5)) | ((yy + (h >> 12)) << 16) | z;
-        c[0] = bit ? 2 : 3;
-        c[1] = 0x22;
-        c[2] = ua | ((v0 * 8 + 4) << 16);
-        c[3] = 3;
-        c[5] = 5;
-        c[4] = p1;
-        pk.cur = (unsigned *)(c + 22);
-        c[6] = ub | ((v1 * 8 + 4) << 16);
-        c[7] = 3;
-        c[9] = 5;
-        c[8] = p2;
-        c[11] = 0x22;
-        c[10] = bit ? 3 : 2;
-        c[12] = ua | ((half + v0 * 8) << 16);
-        c[13] = 3;
-        c[14] = p1;
-        c[15] = 5;
-        c[17] = 3;
-        c[16] = ub | ((half + v1 * 8) << 16);
-        c[19] = 5;
-        c[18] = p2;
-        c[21] = 0x22;
-        c[20] = 0;
-        return;
-    }
-    if (!supersampleMode) {
-        long long sx = x * 16 + 0x6C00;
-        c[0] = (u0 * 16 + 8) | ((v0 << 20) + 0x80000);
-        c[1] = 3;
-        pk.cur = (unsigned *)(c + 8);
-        c[2] = sx | (yy << 16) | z;
-        c[3] = 5;
-        c[5] = 3;
-        c[4] = (u1 * 16 + 8) | ((v1 << 20) + 0x80000);
-        c[7] = 5;
-        c[6] = (sx + t->width * 16) | ((yy + t->height * 16) << 16) | z;
-        return;
-    }
-    int sx = (x << 5) + 0x5800;
-    int dv;
-    if (yy & 0x10) {
-        long long next = yy + 0x10;
-        yy = !(engineGetField() & 1) ? yy - 0x10 : next;
-        dv = !(engineGetField() & 1) ? -4 : (t->height >> 1) * 16;
-    } else if (!(engineGetField() & 1)) {
-        dv = (t->height >> 1) * 16 - 4;
+        x <<= 5;
+        y <<= 4;
+        x += 0x5800;
+        y += 0x7200;
+long p0 = x | ((long)y << 16) | (0xA000L << 20); int y1 = y + t->height * 16; int va = v0 * 8; int x1 = x + t->width * 32; int ua = u0 * 16 + 4; int vb = v1 * 8; int half = (t->height >> 1) * 16; int ub = u1 * 16 + 4; long p1 = (x1) | ((long)(y1) << 16) | (0xA000L << 20); int odd = (y & 0x10) ? 2 : 3; int even = 3; if (!(y & 0x10)) even = 2; pk.setReg(GS_SCANMSK, odd); pk.setUV(ua, va + 4); pk.setReg(GS_XYZ2, p0); pk.setUV(ub, vb + 4); pk.setReg(GS_XYZ2, p1);
+ pk.setReg(GS_SCANMSK, even); pk.setUV(ua, half + va); pk.setReg(GS_XYZ2, p0); pk.setUV(ub, half + vb); pk.setReg(GS_XYZ2, p1); pk.setReg(GS_SCANMSK, 0);
+    } else if (supersampleMode) {
+        x <<= 5;
+        y <<= 4;
+        x += 0x5800;
+        y += 0x7200;
+        int dv;
+        if (y & 0x10) {
+            y = (engineGetField() & 1) ? y + 0x10 : y - 0x10;
+            dv = (engineGetField() & 1) ? (t->height >> 1) * 16 : -4;
+        } else {
+            dv = (engineGetField() & 1) ? 0 : (t->height >> 1) * 16 - 4;
+        }
+        
+        pk.setUV(u0 * 16 + 4, v0 * 8 + dv + 4);
+        pk.setXY(x, y);
+        pk.setUV(u1 * 16 + 4, v1 * 8 + dv + 4);
+        pk.setXY(x + t->width * 32, y + t->height * 16);
     } else {
-        dv = 0;
+        x <<= 4;
+        y <<= 4;
+        x += 0x6C00;
+        y += 0x7200;
+        pk.setUV(u0 * 16 + 8, v0 * 16 + 8);
+        pk.setXY(x, y);
+        pk.setUV(u1 * 16 + 8, v1 * 16 + 8);
+        pk.setXY(x + t->width * 16, y + t->height * 16);
     }
-    c[0] = (u0 * 16 + 4) | (((v0 * 8) + dv + 4) << 16);
-    c[1] = 3;
-    pk.cur = (unsigned *)(c + 8);
-    c[2] = sx | (yy << 16) | z;
-    c[3] = 5;
-    c[5] = 3;
-    c[4] = (u1 * 16 + 4) | (((v1 * 8) + dv + 4) << 16);
-    c[7] = 5;
-    c[6] = (sx + (t->width << 5)) | ((yy + t->height * 16) << 16) | z;
 }
+#endif
 
-// Draft, 25/150 aligned, 0x7C bytes short (same FAKEMATCH caveat as above). Queues a filled rectangle from (x0, y0) to (x1, y1) in the
+// Queues a filled rectangle from (x0, y0) to (x1, y1) in the
 // colour word `color` (positions in 1/16 pixels; doubled in x with supersampling) as a GS packet.
 void rectangleDraw(int x0, int y0, int x1, int y1, int a, unsigned int color)
 {
     if (GLISTSIZE - (glistp - gstart) >= 3000) {
-        unsigned long long *g = glistp;
-        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
-        g[3] = 0xE;
-        ((unsigned *)g)[2] = 0x11000000;
-        g[5] = 1;
-        ((unsigned *)g)[3] = 0x50000007;
-        g[7] = 0x42;
-        g[6] = 0x44;
-        ((unsigned *)g)[8] = color;
-        g[8] = 0x46;
-        g[9] = 0;
-        ((unsigned *)g)[9] = 0;
-        g[11] = 0x47;
-        g[10] = 0x31001;
-        long long px, py, qx, qy;
+        Packet pk(glistp);
+        pk.openDma();
+        pk.direct(7);
+        pk.openGif(0, 1);
+        pk.setColor(color);
+        pk.setReg(GS_ALPHA, 0x44);
+        pk.setReg(GS_PRIM, 0x46);
+        pk.setReg(GS_TEST, 0x31001);
         if (supersampleMode) {
-            px = (x0 << 5) + 0x5800;
-            py = y0 * 16 + 0x7200;
-            qx = (x1 << 5) + 0x5800;
+            x0 <<= 5;
+            y0 <<= 4;
+            x1 <<= 5;
+            y1 <<= 4;
+            x0 += 0x5800;
+            y0 += 0x7200;
+            x1 += 0x5800;
+            y1 += 0x7200;
         } else {
-            px = x0 * 16 + 0x6C00;
-            py = y0 * 16 + 0x7200;
-            qx = x1 * 16 + 0x6C00;
+            x0 <<= 4;
+            y0 <<= 4;
+            x1 <<= 4;
+            y1 <<= 4;
+            x0 += 0x6C00;
+            y0 += 0x7200;
+            x1 += 0x6C00;
+            y1 += 0x7200;
         }
-        qy = y1 * 16 + 0x7200;
-        unsigned long long z = 0xA000ULL << 20;
-        g[12] = px | (py << 16) | z;
-        g[13] = 5;
-        g[14] = qx | (qy << 16) | z;
-        g[15] = 5;
-        unsigned long long *end = g + 16;
-        unsigned long long tag = ((((end - g) * 8) >> 3) - 2) >> 1 | 0x10000000;
-        g[2] |= (((end - (g + 2)) * 8 >> 3) - 2) >> 1;
-        *g = tag;
-        unsigned long long *next = end;
-        if (((tag >> 0x1C) & 7) == 1) {
-            *g = (tag & 0x8FFFFFFF) | 0x60000000;
-        } else {
-            *end = 0x60000000;
-            end[1] = 0;
-            next = g + 18;
-        }
-        unsigned long long *list = glistp;
-        glistp = next;
+        pk.setReg(GS_XYZ2, x0 | ((long)y0 << 16) | (0xA000L << 20));
+        pk.setReg(GS_XYZ2, x1 | ((long)y1 << 16) | (0xA000L << 20));
+        pk.closeGif();
+        pk.closeDma();
+        void *list = glistp;
+        glistp = (unsigned long long *)pk.cur;
         drawAddToList(list, a, 0, 0, 0);
     }
 }
-#endif

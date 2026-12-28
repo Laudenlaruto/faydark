@@ -2,6 +2,7 @@
 
 #include "animationstate.h"
 #include "math3d.h"
+#define PACKET_BUILDER         // Packet's member functions (light.h)
 #include "light.h"          // Packet
 #include "body.h"           // Quat
 #include "creature.h"       // iatan2
@@ -361,18 +362,13 @@ void animRemoveNonpermanentAnimations(AnimationState *a)
 
 // The evaluated pose of an animation: a 16-byte header with the bone count at 8, then one 0x18-byte matrix per bone
 // (three columns of three 1/4096 rotation entries and a 1/64 translation entry, 8 bytes each).
-struct AnimBoneColumn {
-    short rot[3];
-    short trans;
-};
-
 struct AnimPose {
     int pad00;
     int pad04;
     short bones;
     short pad0A;
     int pad0C;
-    AnimBoneColumn columns[1][3];       // [bone][column], from 0x10
+    short m[1][3][4];           // 0x10: [bone][column]: three rotation entries, then the translation's
 };
 
 extern AnimPose identityResult;
@@ -393,10 +389,27 @@ extern AnimResult *arListBack;
 extern int drawFrameNm;
 extern AnimResult emergencyResult;
 
+// Takes the pose out of the list and puts it back in front as the most recently used one (the front one stays where it is).
+inline void useResult(AnimResult *r)
+{
+    r->lastUsed = drawFrameNm;
+    if (r->next) {
+        if (r->prev)
+            r->prev->next = r->next;
+        else
+            arListBack = r->next;
+        r->next->prev = r->prev;
+        r->prev = arList;
+        arList->next = r;
+        arList = r;
+        r->next = 0;
+    }
+}
+
 #ifdef NONMATCHING
-// Draft from the asm, 30/67 aligned, same size (0x10c): retail keeps a second copy of the result pointer (a2) for the
-// pose and orders the packet stores differently. Loads the pose of a state into the packet: a DMA ref tag to the pose,
-// then an MSCAL.
+// 59/67: the instructions are retail's, but its frame has 16 more bytes, which nothing uses (a Packet that is declared and not used, as in
+// animInit? Here it leaves no store).
+// Loads the pose of a state into the packet: a DMA ref tag to the pose, then an MSCAL.
 void animLoadBoneMatricies(Packet *p, AnimationState *a)
 {
     AnimResult *r = (AnimResult *)a->current;
@@ -409,39 +422,21 @@ void animLoadBoneMatricies(Packet *p, AnimationState *a)
         evaluateAnimation(a, true);
         r = (AnimResult *)a->current;
     }
-    AnimPose *pose;
-    if (r) {
-        int next = (int)r->next;
-        r->lastUsed = drawFrameNm;
-        if (next) {
-            if (r->prev == 0)
-                arListBack = r->next;
-            else
-                r->prev->next = r->next;
-            r->next->prev = r->prev;
-            r->prev = arList;
-            arList->next = r;
-            arList = r;
-            r->next = 0;
-        }
-        pose = &r->pose;
-    } else {
-        pose = &identityResult;
-    }
-    unsigned long long *q = (unsigned long long *)p->cur;
-    unsigned *t = p->cur + 4;
-    p->cur = p->cur + 8;
-    p->tag = t;
-    q[1] = 0;
-    q[0] = ((unsigned long long)(int)pose << 32) | ((pose->bones * 0x18 + 0x1F) >> 4) | 0x30000000;
-    q[3] = 0x1400003A;
-    q[2] = 0x10000000;
+    AnimResult *pose = r;
+    if (r)
+        useResult(r);
+    else
+        pose = (AnimResult *)&identityResult;
+    p->ref(pose, (long)(pose->pose.bones * 0x18 + 0x1F) >> 4);
+    p->tag = p->cur;
+    ((unsigned long *)p->cur)[0] = 0x10000000;
+    ((unsigned long *)p->cur)[1] = 0x1400003A;
+    p->cur += 4;
 }
 #endif
 
-#ifdef NONMATCHING
-// 41/81 aligned, 4 bytes over: retail keeps the state in s1, the bone in s0 and the matrix in s2 (ours s0, s2, s1),
-// loads the pose into a1 and computes the bone's address once for the three translation entries.
+inline int minInt(int a, int b) { return a < b ? a : b; }
+
 // The matrix of one bone (clamped to the pose's bones) of the animation's current pose.
 void animGetBoneMatrix(AnimationState *a, int bone, Matrix34 *out)
 {
@@ -450,71 +445,57 @@ void animGetBoneMatrix(AnimationState *a, int bone, Matrix34 *out)
     AnimPose *pose = (AnimPose *)a->current;
     if (pose == 0)
         pose = &identityResult;
-    int last = pose->bones - 1;
-    bone = bone <= 0 ? 0 : bone;
-    bone = bone >= last ? last : bone;
+    bone = maxInt(bone, 0);
+    bone = minInt(bone, pose->bones - 1);
     for (int row = 0; row < 3; row++) {
         for (int col = 0; col < 3; col++)
-            out->m[row * 3 + col] = (float)pose->columns[bone][col].rot[row] * (1.0f / 4096.0f);
+            out->m[row * 3 + col] = (float)pose->m[bone][col][row] * (1.0f / 4096.0f);
     }
-    out->m[9] = (float)pose->columns[bone][0].trans * (1.0f / 64.0f);
-    out->m[10] = (float)pose->columns[bone][1].trans * (1.0f / 64.0f);
-    out->m[11] = (float)pose->columns[bone][2].trans * (1.0f / 64.0f);
+    out->m[9] = (float)pose->m[bone][0][3] * (1.0f / 64.0f);
+    out->m[10] = (float)pose->m[bone][1][3] * (1.0f / 64.0f);
+    out->m[11] = (float)pose->m[bone][2][3] * (1.0f / 64.0f);
 }
-#endif
 
-#ifdef NONMATCHING
-// 22/53 aligned, 4 bytes over (0xd4 vs 0xd0); rasolve: not just register allocation. Retail's loop tests p->next with a
-// branch-likely and reuses it as the new back; same logic as below.
 extern AnimFrame *fsList;           // the most recently taken frame state
 extern AnimFrame *fsListBack;       // the least recently taken one
+
+// The same for a frame state.
+inline void useFrame(AnimFrame *f)
+{
+    if (f->next) {
+        if (f->prev)
+            f->prev->next = f->next;
+        else
+            fsListBack = f->next;
+        f->next->prev = f->prev;
+        f->prev = fsList;
+        fsList->next = f;
+        fsList = f;
+        f->next = 0;
+    }
+}
 
 // Hands out the frame state at the back of the list. Frame states whose slots keep one for good (flags 0x4800) are
 // moved to the front first.
 AnimFrame *getFreeFrameState(void)
 {
-    AnimFrame *back = fsListBack;
-    AnimFrame *p = back;
-    if (back->owner) {
-        AnimFrame *head = fsList;
-        if (back->owner->flags & 0x4800) {
-            AnimFrame *newBack = back;
-            do {
-                if (p->next) {
-                    if (p->prev == 0)
-                        newBack = p->next;
-                    else
-                        p->prev->next = p->next;
-                    back = newBack;
-                    p->next->prev = p->prev;
-                    p->prev = head;
-                    head->next = p;
-                    head = p;
-                    head->next = 0;
-                }
-                p = back;
-            } while (back->owner && (back->owner->flags & 0x4800));
-            fsList = head;
-            fsListBack = newBack;
-        }
-    }
-    AnimFrame *next = back->next;
-    animComponent *owner = back->owner;
-    fsListBack = next;
-    next->prev = 0;
-    if (owner)
-        owner->frame = 0;
-    back->prev = fsList;
-    fsList->next = back;
-    fsList = back;
-    back->f08 = 1000000;
-    back->next = 0;
-    back->f20 = 0;
-    back->f24 = 0;
-    back->owner = 0;
-    return back;
+    while (fsListBack->owner && (fsListBack->owner->flags & 0x4800))
+        useFrame(fsListBack);
+    AnimFrame *p = fsListBack;
+    fsListBack = p->next;
+    p->next->prev = 0;
+    if (p->owner)
+        p->owner->frame = 0;
+    p->prev = fsList;
+    fsList->next = p;
+    fsList = p;
+    p->f08 = 1000000;
+    p->next = 0;
+    p->f20 = 0;
+    p->f24 = 0;
+    p->owner = 0;
+    return p;
 }
-#endif
 
 // The part of a frame state after its list links, copied as one block (0xF00 bytes from 0x1C).
 struct FrameBlock {
@@ -587,10 +568,6 @@ AnimationState8::AnimationState8(const AnimationState8 &other)
     }
 }
 
-#ifdef NONMATCHING
-// Draft, 67/124 aligned, same size (0x1fc) but retail's frame is 16 bytes bigger: it loads glistp into a stack slot at 0(sp)
-// in the middle (dead store, unexplained), computes the fsListBack address from the same register as the first loop's
-// end (ours folds it into a lui) and loads the powf base before the call.
 // The frame states (0xF1C bytes each) and the evaluated poses (0x620 bytes each) the animation system hands out, both
 // kept in lists with the most recently used first.
 struct FrameStateSlot : AnimFrame {
@@ -600,47 +577,48 @@ extern FrameStateSlot frameStates[150];
 extern AnimResult animResults[100];
 extern "C" void *memset(void *, int, unsigned);
 extern "C" float powf(float, float);
-extern AnimFrame *fsList;
-extern AnimFrame *fsListBack;
+extern unsigned long long *glistp;
 
 // Links all the frame states and poses into their lists, builds the identity pose (1.0 on the diagonal of every
 // bone) and fills the pitch table.
 void animInit(void)
 {
+    int i;
     memset(frameStates, 0, sizeof(frameStates));
     fsList = &frameStates[0];
     frameStates[0].prev = &frameStates[1];
-    for (int i = 1; i < 149; i++) {
+    for (i = 1; i < 149; i++) {
         frameStates[i].prev = &frameStates[i + 1];
         frameStates[i].next = &frameStates[i - 1];
     }
-    fsListBack = &frameStates[149];
-    frameStates[149].next = &frameStates[148];
+    fsListBack = &frameStates[i];
+    frameStates[i].next = &frameStates[i - 1];
 
     memset(animResults, 0, sizeof(animResults));
     arList = &animResults[0];
     animResults[0].prev = &animResults[1];
-    for (int i = 1; i < 99; i++) {
+    for (i = 1; i < 99; i++) {
         animResults[i].prev = &animResults[i + 1];
         animResults[i].next = &animResults[i - 1];
     }
-    arListBack = &animResults[99];
-    animResults[99].next = &animResults[98];
+    arListBack = &animResults[i];
+    animResults[i].next = &animResults[i - 1];
 
-    identityResult.pad04 = 0x6DC18000;
     identityResult.bones = 64;
-    for (int i = 0; i < 64; i++) {
+    Packet pk(glistp);                          // nothing uses it, but retail has its store
+    identityResult.pad04 = 0x6DC18000;          // the UNPACK code of the bones
+    short (*m)[3][4] = identityResult.m;
+    for (int b = 0; b < 64; b++) {
         for (int c = 0; c < 3; c++) {
             for (int k = 0; k < 3; k++) {
                 if (c == k)
-                    identityResult.columns[i][c].rot[k] = 0x1000;
+                    m[b][c][k] = 0x1000;
             }
         }
     }
-    for (int i = -64; i < 64; i++)
-        pitchTab[i + 64] = powf(1.0594631f, (float)i);
+    for (int n = -64; n < 64; n++)
+        pitchTab[n + 64] = powf(1.0594631f, (float)n);
 }
-#endif
 
 // Starts a VIF packet that loads the identity matrices: a DMA tag (cnt) followed by an MSCAL.
 void animLoadIdentityMatricies(Packet *p)

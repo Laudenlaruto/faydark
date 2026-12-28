@@ -16,6 +16,8 @@ src/main/shopdaemon.cpp  -finline-functions
 src/main/displayquestinfo.cpp  -finline-functions
 src/main/hudmsgcallback.cpp  -finline-functions
 src/main/player.cpp  -finline-functions
+src/main/model.cpp  -finline-functions
+src/main/resource.cpp  -finline-functions
 src/main/phproprun.cpp  -finline-functions
 src/main/runfrontend.cpp  -finline-functions
 src/main/drawcharactercallback.cpp  -finline-functions

@@ -17,7 +17,13 @@ struct _modelHeader {
     unsigned short flags;       // 0x10: 2 = has chunk sets
     char nmParts;               // 0x12
     signed char weaponAttach;   // 0x13: the attachment point the effects of a weapon start from
+#ifdef MODEL_DRAWING            // model.cpp
+    char pad14[0x18 - 0x14];
+    long alpha;                 // 0x18: the blend mode it is drawn with (GS ALPHA)
+    unsigned char glowAlpha;    // 0x20: the fixed alpha of the second context, when flags has 0x10
+#else
     char pad14[0x21 - 0x14];
+#endif
     unsigned char setsAt;       // 0x21: the chunk sets start this many 16-byte entries after the header
     unsigned char attachAt;     // 0x22: the attachment points start this many 16-byte entries after the header
     unsigned char glowAt;       // 0x23: the glow points start this many 16-byte entries after the header

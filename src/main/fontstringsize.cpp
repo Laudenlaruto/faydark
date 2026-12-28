@@ -1,4 +1,5 @@
 // Unit main/fontStringSize: the public font entry points.
+#define PACKET_BUILDER         // Packet's member functions (light.h)
 #include "font.h"
 #include "../stdarg.h"
 
@@ -52,38 +53,25 @@ int _fontStringSize(Font *f, char *text, int n)
     return width >> 4;
 }
 
-#ifdef NONMATCHING
-// 17/50 aligned, 0xc8 vs retail's 0xb8: retail keeps the tag word read-modify-write (ld/or/sd of q[0] after the
-// other stores) and reloads nmChars/nmDirectQWords at the second use, as if the packet writes could alias them; ours
-// folds the `|= 1` into the constant and orders the stores differently. The tag is not yet written the way the original
-// macro did.
 // Closes the characters queued under the open GIF tag and starts a new one that draws in `color` (its alpha is `alpha`);
 // unless `keep`, the color becomes the one fontEnd restores.
 void fontColor(unsigned color, int alpha, int keep)
 {
-    unsigned long long *q = (unsigned long long *)p.cur;
     *reglistLoopCount += nmChars * 2;
     nmDirectQWords += nmChars * 2;
     nmChars = 0;
-    q[0] = (unsigned long long)0x8000 << 45;
-    q[1] = 0xE;
-    ((unsigned *)&q[2])[0] = color;
-    ((unsigned *)&q[2])[1] = 0;
-    q[3] = 1;
-    q[0] |= 1;
-    p.cur = (unsigned *)(q + 6);
-    reglistLoopCount = (unsigned short *)&q[4];
-    q[5] = 0x53;
-    q[4] = ((unsigned long long)0x24000000 << 32) | 0x8000;
-    p.gif = (unsigned *)q;
+    p.openGif(0, 0);
+    p.setColor(color);
+    p.closeGif();
+    reglistLoopCount = (unsigned short *)p.cur;
+    p.openRegList(0, 1, 2, 0x53);
     nmDirectQWords += 3;
     if (!keep) {
         lastFontColor = color;
-        lastFontCharAlpha = alpha;
         fontCharAlpha = alpha;
+        lastFontCharAlpha = alpha;
     }
 }
-#endif
 
 // The glyph number of a 16-bit character: 0x7FF for a newline, the table below 256 ('-' when unknown), else a search.
 static inline unsigned short glyphIndex(Font *f, unsigned short c)
@@ -155,38 +143,38 @@ void fontPrintu(int x, int y, unsigned short *text, int color)
     _fontPrintu(x, y, text, color);
 }
 
+// The end of the word at `p`, the space after it included (one character in Japanese).
+static inline char *wordEnd(char *p)
+{
+    char *e = p;
+    if (language == 5) {
+        if (*p)
+            e = p + 1;
+        return e;
+    }
+    while (*e && *e != ' ' && *e != '\n')
+        e++;
+    if (*e == ' ')
+        e++;
+    return e;
+}
+
+
 #ifdef NONMATCHING
-// 105/154 aligned, 0x278 vs 0x268: the logic is retail's (language 5 wraps after every character; a newline adds a
-// million to the line width to force a break). Retail loads the current character with lbu into two registers (one used
-// as a char through sll/sra, one as the loop test) and tests the first char of a word through them; plain `char c` gives
-// lb and a different branch layout. `unsigned char` + `char` copies are worse (86/156).
+// Draft: retail does not go through a helper for the end of the word, see fontPrintWrapCenteredu below.
 // Prints the text word-wrapped to maxWidth, every line centered on cx, lineHeight apart; a line is only drawn when its y
 // is between clipTop and clipBottom. Returns the height used.
 int fontPrintWrapCentered(int cx, int y, char *text, int maxWidth, int clipTop, int clipBottom, int lineHeight)
 {
     int startY = y;
-    int lineWidth = 0;
     char *lineStart = text;
     char *p = text;
-    char c = *p;
-    while (c) {
-        char *e;
-        if (language == 5) {
-            e = p;
-            if (c)
-                e = p + 1;
-        } else {
-            e = p;
-            if (c && c != ' ' && c != '\n') {
-                e++;
-                while (*e && *e != ' ' && *e != '\n')
-                    e++;
-            }
-            if (*e == ' ')
-                e++;
-        }
+    int lineWidth = 0;
+    while (*p) {
+        char *e = wordEnd(p);
         int w = _fontStringSize(curFont, p, e - p);
-        if (lineWidth + w >= maxWidth) {
+        int total = lineWidth + w;
+        if (total >= maxWidth) {
             if (clipTop < y && y < clipBottom) {
                 unsigned short buf[0x400];
                 int len = p - lineStart;
@@ -196,16 +184,14 @@ int fontPrintWrapCentered(int cx, int y, char *text, int maxWidth, int clipTop, 
             }
             lineStart = p;
             y += lineHeight;
-            lineWidth = w;
-        } else {
-            lineWidth += w;
+            total = w;
         }
+        lineWidth = total;
         if (*e == '\n') {
             lineWidth += 1000000;
             e++;
         }
         p = e;
-        c = *p;
     }
     if (lineStart < p) {
         if (clipTop < y && y < clipBottom) {
@@ -229,88 +215,64 @@ extern int drawBucket;
 extern unsigned *glistp;
 _drawRecord *drawAddToList(void *list, int bucket, _texture *tex, _drawRecord *rec, int mode);
 
-#ifdef NONMATCHING
 extern int restrictChars;
 
-// Draft, 32/123 aligned, 0x64 bytes short (same packet-store ordering caveat as fontColor). Starts the font drawing with `font`, queued in
+// Starts the font drawing with `font`, queued in
 // bucket `bucket`, text color `color` and character alpha `alpha`: opens a DMA packet (qword-aligned DIRECT block, GIF
 // tag with the fixed state registers and the color) and the first character run.
 void fontStart(Font *font, int bucket, unsigned int color, int alpha)
 {
-    Packet pk;
-    pk.cur = glistp;
-    p = pk;
+    p = Packet(glistp);
     drawBucket = bucket;
-    char *t = (char *)p.cur;
     curFont = font;
-    char *a = t + 12;
-    restrictChars = 100000;
-    fontCharAlpha = alpha;
-    p.cur = (unsigned *)a;
     nmChars = 0;
+    restrictChars = 100000;
     lastFontColor = color;
-    ((unsigned *)t)[2] = 0x11000000;
-    p.tag = (unsigned *)t;
-    while (((int)a & 0xF) != 0xC)
-        *a++ = 0;
-    char *gif = a + 4;
-    vifDirectQWordCount = (unsigned short *)a;
-    *(unsigned long long *)(a + 4) = (unsigned long long)0x8000 << 45;
-    *(unsigned long long *)(a + 0xC) = 0xE;
-    *(unsigned long long *)(a + 0x1C) = 0x3F;
-    *(unsigned long long *)(a + 0x14) = 0;
-    *(unsigned long long *)(a + 0x2C) = 6;
-    *(unsigned long long *)(a + 0x24) = 0;
-    *(unsigned long long *)(a + 0x3C) = 0x14;
-    *(unsigned long long *)(a + 0x34) = 1;
-    *(unsigned long long *)(a + 0x4C) = 1;
-    *(unsigned long long *)(a + 0x5C) = 0x42;
-    *(unsigned long long *)(a + 0x54) = 0x44;
-    *(unsigned long long *)(a + 0x64) = 0x156;
-    *(unsigned long long *)(a + 0x6C) = 0;
-    *(unsigned long long *)(a + 0x7C) = 0x47;
-    *(unsigned long long *)(a + 0x74) = 0x3001D;
-    *(unsigned long long *)(a + 4) |= (((a + 0x84 - gif) >> 3) - 2) >> 1;
-    *(unsigned *)a = 0x50000000;
-    p.cur = (unsigned *)(a + 0x94);
-    *(unsigned *)(a + 0x44) = color;
-    *(unsigned *)(a + 0x48) = 0;
-    p.gif = (unsigned *)gif;
-    reglistLoopCount = (unsigned short *)(a + 0x84);
-    *(unsigned long long *)(a + 0x8C) = 0x53;
-    *(unsigned long long *)(a + 0x84) = ((unsigned long long)0x24000000 << 32) | 0x8000;
-    nmDirectQWords = ((char *)p.cur - gif) >> 4;
+    fontCharAlpha = alpha;
+    p.openDma();
+    
+    char *c = (char *)p.cur;
+    while (((int)c & 0xF) != 0xC)
+        *c++ = 0;
+    p.cur = (unsigned *)c;
+    vifDirectQWordCount = (unsigned short *)c;
+    *p.cur++ = 0x50000000;
+    unsigned *start = p.cur;
+    p.openGif(0, 0);
+    p.setReg(GS_TEXFLUSH, 0);
+    p.setReg(GS_TEX0, 0);
+    p.setReg(GS_TEX1, 1);
+    p.setColor(color);
+    p.setReg(GS_ALPHA, 0x44);
+    p.setReg(GS_PRIM, 0x156);
+    p.setReg(GS_TEST, 0x3001D);
+    p.closeGif();
+    reglistLoopCount = (unsigned short *)p.cur;
+    p.openRegList(0, 1, 2, 0x53);
+    nmDirectQWords = ((char *)p.cur - (char *)start) >> 4;
     scissored = 0;
 }
 
-// Draft, 38/64 aligned, 0x10 bytes short (same packet-store ordering caveat as fontColor; the upstream C writes the
-// display list through volatile pointers). Clips the font to the rectangle (x1, y1)-(x2, y2) (x doubled for the GS, so up to 0x280): closes the
+// Clips the font to the rectangle (x1, y1)-(x2, y2) (x doubled for the GS, so up to 0x280): closes the
 // open GIF tag and starts a new one holding the scissor register, then continues the character run after it.
 void fontScissor(int x1, int y1, int x2, int y2)
 {
     *reglistLoopCount += nmChars * 2;
-    if (x2 > 0x280)
-        x2 = 0x280;
+    nmDirectQWords += nmChars * 2;
+    nmChars = 0;
     if (x1 < 0)
         x1 = 0;
     if (y1 < 0)
         y1 = 0;
-    if (y2 >= 0x1C0)
-        y2 = 0x1BF;
-    unsigned long long *q = (unsigned long long *)p.cur;
-    nmDirectQWords += nmChars * 2;
-    nmChars = 0;
-    q[0] = (unsigned long long)0x8000 << 45;
-    q[1] = 0xE;
-    q[3] = 0x40;
-    q[2] = ((unsigned long long)(x1 * 2)) | ((unsigned long long)(x2 * 2 - 1) << 16) | ((unsigned long long)y1 << 32) |
-           ((unsigned long long)y2 << 48);
-    p.cur = (unsigned *)(q + 6);
-    p.gif = (unsigned *)q;
-    q[0] |= 1;
-    reglistLoopCount = (unsigned short *)(q + 4);
-    q[5] = 0x53;
-    q[4] = ((unsigned long long)0x24000000 << 32) | 0x8000;
+    if (x2 > 640)
+        x2 = 640;
+    if (y2 >= 448)
+        y2 = 447;
+    p.openGif(0, 0);
+    p.scissor(x1 * 2, y1, x2 * 2 - 1, y2);
+    p.closeGif();
+    reglistLoopCount = (unsigned short *)p.cur;
+    p.openRegList(0, 1, 2, 0x53);
     scissored = 1;
     nmDirectQWords += 3;
 }
@@ -325,131 +287,124 @@ extern int engineFullFrameMode;
 extern int scanMask;
 void subfontPrintu(int x, int y, unsigned short *text, int n);
 
-// Closes the characters queued under the open GIF tag and opens a new one whose first register write is the scan mask
-// word `mask` (register 0x22), as fontColor does for a color.
-static void fontScanRun(unsigned long long mask)
+// Closes the characters queued under the open GIF tag and opens a new one that sets the scan mask, as fontColor does for a
+// color.
+static inline void setScanMask(int mask)
 {
-    unsigned long long *q = (unsigned long long *)p.cur;
     *reglistLoopCount += nmChars * 2;
     nmDirectQWords += nmChars * 2;
     nmChars = 0;
-    q[0] = (unsigned long long)0x8000 << 45;
-    q[1] = 0xE;
-    q[2] = mask;
-    q[3] = 0x22;
-    p.cur = (unsigned *)(q + 6);
-    p.gif = (unsigned *)q;
-    q[0] |= 1;
-    reglistLoopCount = (unsigned short *)(q + 4);
-    q[5] = 0x53;
-    q[4] = ((unsigned long long)0x24000000 << 32) | 0x8000;
+    p.openGif(0, 0);
+    p.setReg(GS_SCANMSK, mask);
+    p.closeGif();
+    reglistLoopCount = (unsigned short *)p.cur;
+    p.openRegList(0, 1, 2, 0x53);
+    scanMask = mask;
     nmDirectQWords += 3;
 }
 
 #include "texture.h"
-extern unsigned char D_0048698B;        // character alpha used when fontCharAlpha is -1
 int engineGetField();
-void drawTexture(Packet &pk, int a, int b, int c, int d, int e, int f, int g, int h);
 
-// Draft, 138/337 aligned (same packet-store ordering caveat as fontColor; the arguments of the drawTexture overload
-// that m2c lost are passed as zeros). Draws up to `n` characters of 16-bit text at (x, y) with the current font: each
+// Appends a glyph's quad in the interlaced full-frame mode: the lines of the field that the scan mask lets through.
+void drawTexture(Packet &pk, int height, int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1)
+{
+    if ((y0 & 0x10) ? scanMask == 2 : scanMask == 3) {
+        unsigned long *q = (unsigned long *)pk.cur; q[0] = (u0 + 4) | ((v0 + 4) << 16); q[1] = x0 | (y0 << 16); q[2] = (u1 + 4) | ((v1 + 4) << 16); q[3] = x1 | (y1 << 16); pk.cur += 8;
+    }
+    if ((!(y0 & 0x10) && scanMask == 2) || ((y0 & 0x10) && scanMask == 3)) {
+        int half = (height >> 1) * 16;
+        
+        unsigned long *q = (unsigned long *)pk.cur; q[0] = (u0 + 4) | ((half + v0) << 16); q[1] = x0 | (y0 << 16); q[2] = (u1 + 4) | ((half + v1) << 16); q[3] = x1 | (y1 << 16); pk.cur += 8;
+    }
+}
+
+// Exact with an empty `do {} while (0);` as the function's first statement, and only with something like it. Without it the 15
+// instructions of the prologue differ: retail's tests of y and n stay behind all the saves and moves, as behind the end of a loop that left
+// no instruction (a macro). fontPrintWrapu and fontPrintWrapCenteredu show the same thing after `startY = y`.
+// Draws up to `n` characters of 16-bit text at (x, y) with the current font: each
 // glyph (looked up from the 8-bit table, or searched in the glyph list above 255) adds its quad to the packet, moves
 // the pen by its advance and by the kerning of the previous glyph; the glyphs 0x5B..0x68 are drawn dimmed. Rows are
 // 1/16 pixel (doubled in x with supersampling, which also shifts odd lines by a field).
 void subfontPrintu(int x, int y, unsigned short *text, int n)
 {
-    if ((unsigned)(y + 100) < 0x385U && n != 0) {
-        int prevGlyph = -1;
+    do {} while (0);            // a debug macro that is empty here
+    if (y >= -100 && y <= 800 && n) {
+        int prev = -1;
+        int fieldShift, penShift, unitShift;
         int dimmed = 0;
-        int fieldShift;
-        int unitShift;
-        int penStep;
-        int px;
-        int py;
         if (supersampleMode) {
-            py = y * 16 + 0x7200;
-            px = (x << 5) + 0x5800;
-            if (py & 0x10) {
-                py = !(engineGetField() & 1) ? y * 16 + 0x71F0 : y * 16 + 0x7210;
+            x = x * 32 + 0x5800;
+            y = y * 16 + 0x7200;
+            if (y & 0x10) {
+                y = (engineGetField() & 1) ? y + 0x10 : y - 0x10;
                 fieldShift = (engineGetField() & 1) ? (curFont->texture->height >> 1) * 16 : -4;
-            } else if (engineGetField() & 1) {
-                fieldShift = 0;
             } else {
-                fieldShift = (curFont->texture->height >> 1) * 16 - 4;
+                fieldShift = (engineGetField() & 1) ? 0 : (curFont->texture->height >> 1) * 16 - 4;
             }
-            penStep = 5;
+            penShift = 5;
             unitShift = 3;
         } else {
+            x = x * 16 + 0x6C00;
+            y = y * 16 + 0x7200;
             fieldShift = 0;
-            penStep = 4;
-            px = x * 16 + 0x6C00;
+            penShift = 4;
             unitShift = 4;
-            py = y * 16 + 0x7200;
         }
         while (*text) {
             Font *f = curFont;
             unsigned short c = *text;
             int g = glyphIndex(f, c);
             if (g != 0x7FF) {
-                if (g > 0) {
-                    FontGlyph *gl = &f->glyphs[g];
-                    int u0 = gl->f02 * 16;
-                    int w0 = gl->f06 << unitShift;
-                    int v0 = gl->f04 * 16;
-                    int w1 = gl->f08 << unitShift;
-                    int dy = gl->f0A << unitShift;
-                    if (gl->kern >= 0) {
-                        FontKern *k = &f->kerns[gl->kern];
-                        if (k->cur == g) {
-                            while (k->prev != prevGlyph) {
-                                k++;
-                                if (k->cur != g)
-                                    break;
-                            }
-                            if (k->cur == g && k->prev == prevGlyph)
-                                px += supersampleMode ? k->amount * 16 : k->amount * 8;
-                        }
+                if (g <= 0) {
+                    x += f->glyphs[0].advance << penShift;
+                } else {
+                    int u0 = f->glyphs[g].f02 << 4;
+                    int v0 = f->glyphs[g].f06 << unitShift;
+                    int u1 = f->glyphs[g].f04 << 4;
+                    int v1 = f->glyphs[g].f08 << unitShift;
+                    int dy = f->glyphs[g].f0A << unitShift;
+                    if (f->glyphs[g].kern >= 0) {
+                        FontKern *kerns = f->kerns; for (int i = f->glyphs[g].kern; kerns[i].cur == g; i++) { if (kerns[i].prev == prev) { if (supersampleMode) x += kerns[i].amount << 4; else x += kerns[i].amount << 3; break; } }
                     }
-                    if ((unsigned)(g - 0x5B) >= 0xEU) {
-                        if (dimmed) {
-                            dimmed = 0;
-                            fontColor(lastFontColor, lastFontCharAlpha, 0);
-                        }
-                    } else {
+                    if (g >= 0x5B && g < 0x69) {
+                        int alpha = fontCharAlpha;
                         dimmed = 1;
-                        fontColor((((fontCharAlpha == -1) ? D_0048698B : (unsigned char)fontCharAlpha) << 24) | 0x606060,
-                                  -1, 1);
+                        if (alpha == -1)
+                            alpha = lastFontColor >> 24;
+                        fontColor((alpha << 24) | 0x606060, -1, 1);
+
+                    } else if (dimmed) {
+                        dimmed = 0;
+                        fontColor(lastFontColor, lastFontCharAlpha, 0);
                     }
                     if (engineFullFrameMode) {
-                        drawTexture(p, curFont->texture->height, px, py + dy * 2, v0, w1, 0, 0, 0);
-                        px += f->glyphs[g].advance << 5;
+                        drawTexture(p, curFont->texture->height, x, y + dy * 2, x + (u1 - u0) * 2, y + (dy + (v1 - v0)) * 2, u0,
+                                    v0, u1, v1);
+                        x += curFont->glyphs[g].advance << 5;
                     } else if (supersampleMode) {
-                        unsigned long long *q = (unsigned long long *)p.cur;
-                        q[0] = (((long long)(fieldShift + w0 + 4)) << 16) | (u0 + 4);
-                        q[1] = px | ((long long)(py + dy * 2) << 16);
-                        q[2] = (((long long)(fieldShift + w1 + 4)) << 16) | (v0 + 4);
-                        q[3] = (px + (v0 - u0) * 2) | ((long long)(py + (dy + (w1 - w0)) * 2) << 16);
-                        p.cur = (unsigned *)(q + 4);
-                        px += f->glyphs[g].advance << 5;
+                        unsigned long *q = (unsigned long *)p.cur;
+                        q[0] = (u0 + 4) | ((fieldShift + v0 + 4) << 16);
+                        q[1] = x | ((y + dy * 2) << 16);
+                        q[2] = (u1 + 4) | ((fieldShift + v1 + 4) << 16);
+                        q[3] = (x + (u1 - u0) * 2) | ((y + (dy + (v1 - v0)) * 2) << 16);
+                        p.cur += 8;
+                        x += curFont->glyphs[g].advance << 5;
                     } else {
-                        int top = py + dy;
-                        unsigned long long *q = (unsigned long long *)p.cur;
-                        q[0] = (((long long)(w0 + 8)) << 16) | (u0 + 8);
-                        q[3] = ((px + v0) - u0) | ((long long)(top + (w1 - w0)) << 16);
-                        q[1] = px | ((long long)top << 16);
-                        q[2] = (((long long)(w1 + 8)) << 16) | (v0 + 8);
-                        p.cur = (unsigned *)(q + 4);
-                        px += f->glyphs[g].advance * 16;
+                        unsigned long *q = (unsigned long *)p.cur;
+                        q[0] = (u0 + 8) | ((v0 + 8) << 16);
+                        q[1] = x | ((y + dy) << 16);
+                        q[2] = (u1 + 8) | ((v1 + 8) << 16);
+                        q[3] = (x + u1 - u0) | ((y + dy + (v1 - v0)) << 16);
+                        p.cur += 8;
+                        x += curFont->glyphs[g].advance << 4;
                     }
                     nmChars++;
-                } else {
-                    px += f->glyphs[0].advance << penStep;
                 }
             }
-            prevGlyph = g;
+            prev = g;
             text++;
-            n--;
-            if (n == 0 || !*text)
+            if (!--n)
                 break;
         }
         if (dimmed)
@@ -457,8 +412,8 @@ void subfontPrintu(int x, int y, unsigned short *text, int n)
     }
 }
 
-// Draft, 24/172 aligned, 0xD0 bytes short (retail has the run opening expanded three times in place, here a static
-// function; same packet-store ordering caveat as fontColor). Prints `n` characters of 16-bit text at (x, y):
+
+// Prints `n` characters of 16-bit text at (x, y):
 // in interlaced (full-frame) mode as the two fields one after the other, each under its own scan mask word (2 then 3,
 // 0 afterwards), otherwise straight with subfontPrintu; only if the display list has room.
 void _fontPrintu(int x, int y, unsigned short *text, int n)
@@ -468,18 +423,16 @@ void _fontPrintu(int x, int y, unsigned short *text, int n)
             subfontPrintu(x, y, text, n);
             return;
         }
-        fontScanRun(2);
-        scanMask = 2;
+        setScanMask(2);
         subfontPrintu(x, y, text, n);
-        fontScanRun(3);
-        scanMask = 3;
+        setScanMask(3);
         subfontPrintu(x, y, text, n);
-        fontScanRun(0);
-        scanMask = 0;
+        setScanMask(0);
     }
 }
 
-// Draft, 71/158 aligned, same size. Prints `text` left-aligned at x, word-wrapped to `maxWidth` pixels (a word longer than the
+#ifdef NONMATCHING
+// Draft: a few instructions off, see fontPrintWrapCenteredu. Prints `text` left-aligned at x, word-wrapped to `maxWidth` pixels (a word longer than the
 // line is cut where it no longer fits), lines `lineHeight` apart; only the lines between clipTop and clipBottom are
 // drawn and no more than restrictChars characters in all (fontLastPrintedPosition is how many were drawn). Returns the
 // height used.
@@ -490,60 +443,53 @@ int fontPrintWrapu(int x, int y, unsigned short *text, int maxWidth, int clipTop
     unsigned short *lineStart = text;
     unsigned short *p = text;
     int lineWidth = 0;
-    int done = 0;
     int full = 0;
-    if (*lineStart) {
-        do {
-            unsigned short *e = p;
-            if (language == 5) {
-                if (*p)
-                    e = p + 1;
-            } else {
-                for (;;) {
-                    unsigned short c = *e;
-                    if (c && c != ' ' && c != '\n') {
-                        if (_fontStringSizeu(curFont, p, e - p) < maxWidth) {
-                            e++;
-                            continue;
-                        }
-                        e--;
-                        c = *e;
-                    }
-                    if (c == ' ')
-                        e++;
+    int done = 0;
+    while (*p) {
+        unsigned short *e = p;
+        if (language == 5) {
+            if (*p)
+                e = p + 1;
+        } else {
+            while (*e && *e != ' ' && *e != '\n') {
+                if (_fontStringSizeu(curFont, p, e - p) >= maxWidth) {
+                    e--;
                     break;
                 }
-            }
-            int w = _fontStringSizeu(curFont, p, e - p);
-            int total = lineWidth + w;
-            if (total >= maxWidth) {
-                int n = p - lineStart;
-                int room = restrictChars - done;
-                int cnt = room >= n ? n : room;
-                if (clipTop < y && y < clipBottom && !full) {
-                    _fontPrintu(x, y, lineStart, cnt);
-                    fontLastPrintedPosition = done + cnt;
-                }
-                done += cnt;
-                lineStart = p;
-                if (done >= restrictChars)
-                    full = 1;
-                total = w;
-                y += lineHeight;
-            }
-            lineWidth = total;
-            if (*e == '\n') {
-                lineWidth += 1000000;
                 e++;
             }
-            p = e;
-        } while (*p);
+            if (*e == ' ')
+                e++;
+        }
+        int w = _fontStringSizeu(curFont, p, e - p);
+        int total = lineWidth + w;
+        if (total >= maxWidth) {
+            int n = p - lineStart;
+            int room = restrictChars - done;
+            int cnt = room < n ? room : n;
+            if (clipTop < y && y < clipBottom && !full) {
+                _fontPrintu(x, y, lineStart, cnt);
+                fontLastPrintedPosition = done + cnt;
+            }
+            done += cnt;
+            if (done >= restrictChars)
+                full = 1;
+            lineStart = p;
+            y += lineHeight;
+            total = w;
+        }
+        lineWidth = total;
+        if (*e == '\n') {
+            lineWidth += 1000000;
+            e++;
+        }
+        p = e;
     }
     if (lineStart < p) {
         if (clipTop < y && y < clipBottom && !full) {
             int n = p - lineStart;
             int room = restrictChars - done;
-            int cnt = room >= n ? n : room;
+            int cnt = room < n ? room : n;
             _fontPrintu(x, y, lineStart, cnt);
             fontLastPrintedPosition = done + cnt;
         }
@@ -552,50 +498,45 @@ int fontPrintWrapu(int x, int y, unsigned short *text, int maxWidth, int clipTop
     return y - startY;
 }
 
-// Draft, 99/147 aligned, 0x18 bytes long (the 16-bit text version of fontPrintWrapCentered above). Prints `text` word-wrapped to
+// FAKEMATCH: 130/141 with an empty `do {} while (0);` behind `startY = y` (see subfontPrintu). What is left: retail keeps the character of the
+// loop test in two registers, one for the Japanese branch (`andi; movn`), one for the search of the word's end.
+// The 16-bit text version of fontPrintWrapCentered above. Prints `text` word-wrapped to
 // `maxWidth` pixels with every line centred on `cx`, lines `lineHeight` apart; only the lines between clipTop and
 // clipBottom are drawn. Returns the height used.
 int fontPrintWrapCenteredu(int cx, int y, unsigned short *text, int maxWidth, int clipTop, int clipBottom, int lineHeight)
 {
     int startY = y;
-    int lineWidth = 0;
     unsigned short *lineStart = text;
     unsigned short *p = text;
-    unsigned short c = *p;
-    while (c) {
+    int lineWidth = 0;
+    while (*p) {
         unsigned short *e;
         if (language == 5) {
-            e = p;
-            if (c)
-                e = p + 1;
+            e = *p ? p + 1 : p;
         } else {
             e = p;
-            if (c && c != ' ' && c != '\n') {
+            while (*e && *e != ' ' && *e != '\n')
                 e++;
-                while (*e && *e != ' ' && *e != '\n')
-                    e++;
-            }
             if (*e == ' ')
                 e++;
         }
         int w = _fontStringSizeu(curFont, p, e - p);
-        if (lineWidth + w >= maxWidth) {
+        int total = lineWidth + w;
+        if (total >= maxWidth) {
             if (clipTop < y && y < clipBottom) {
                 int len = p - lineStart;
                 _fontPrintu(cx - (_fontStringSizeu(curFont, lineStart, len) >> 1), y, lineStart, len);
             }
             lineStart = p;
             y += lineHeight;
-            lineWidth = w;
-        } else {
-            lineWidth += w;
+            total = w;
         }
+        lineWidth = total;
         if (*e == '\n') {
             lineWidth += 1000000;
             e++;
         }
         p = e;
-        c = *p;
     }
     if (lineStart < p) {
         if (clipTop < y && y < clipBottom) {
@@ -607,31 +548,21 @@ int fontPrintWrapCenteredu(int cx, int y, unsigned short *text, int maxWidth, in
     return y - startY;
 }
 
-// Draft, 39/68 aligned, 0x10 bytes long. Ends the font drawing: puts the full-screen scissor back if one was set, patches the DMA sizes
+#endif
+
+// Ends the font drawing: puts the full-screen scissor back if one was set, patches the DMA sizes
 // of the open packet (the DIRECT size, the REGLIST loop count and the tag word, closed as in modelEndPacket) and queues
 // the packet with the font's texture unless the loading screen is running.
 void fontEnd()
 {
     if (scissored)
-        fontScissor(0, engineScissory1, 0x280, engineScissory2);
-    unsigned *cur = p.cur;
-    unsigned *tag = p.tag;
+        fontScissor(0, engineScissory1, 640, engineScissory2);
     *vifDirectQWordCount = nmDirectQWords + nmChars * 2;
-    unsigned long long word = (((((cur + 4) - tag) * 4 >> 3) - 2) >> 1) | 0x10000000;
-    *(unsigned long long *)tag = word;
     *reglistLoopCount += nmChars * 2;
-    if (((word >> 28) & 7) == 1) {
-        *(unsigned long long *)tag = (word & 0x8FFFFFFF) | 0x60000000;
-    } else {
-        p.tag = 0;
-        p.cur = cur + 4;
-        ((unsigned long long *)cur)[1] = 0;
-        ((unsigned long long *)cur)[0] = 0x60000000;
-    }
+    p.closeDma();
     if (!coreLoadingScreenRunning) {
         unsigned *list = glistp;
         glistp = p.cur;
         drawAddToList(list, drawBucket, curFont->texture, 0, 1);
     }
 }
-#endif

@@ -201,10 +201,14 @@ void textureUnlock(_texture *t)
 // FAKEMATCH: the farm's match stores nmAlwaysPages twice with an empty `do {} while (new_var)` in between
 void texAddAlwaysLoadedPage(int page)
 {
-    int n = nmAlwaysPages;
-    nmAlwaysPages = n + 1;
-    alwaysLoadedPage[n].page = page;
+    «alwaysLoadedPage[nmAlwaysPages].page = page;
+    alwaysLoadedPage[nmAlwaysPages].loaded = 0;
+    nmAlwaysPages++;¦alwaysLoadedPage[nmAlwaysPages].page = page;
+    alwaysLoadedPage[nmAlwaysPages++].loaded = 0;¦alwaysLoadedPage[nmAlwaysPages].loaded = 0;
+    alwaysLoadedPage[nmAlwaysPages].page = page;
+    nmAlwaysPages++;¦int n = nmAlwaysPages; alwaysLoadedPage[n].page = page;
     alwaysLoadedPage[n].loaded = 0;
+    nmAlwaysPages = n + 1;»
 }
 #endif
 

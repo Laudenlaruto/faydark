@@ -1,8 +1,11 @@
 // Unit main/ParticleDef: particle systems, particles, trails and lightning.
+#define PACKET_BUILDER         // Packet's member functions (light.h)
+#define PARTICLE_BLOCKS        // particle.h
 #include "world.h"
 #include "particle.h"
 #include "vec.h"
 #include "body.h"           // Quat, makeQuaternion
+#include "light.h"          // Packet
 
 // The task that draws all particles from the camera's point of view.
 void drawParticlesTask(void)
@@ -131,50 +134,51 @@ ParticleDef::ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h,
     setParticleDef(this, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
 }
 
-#ifdef NONMATCHING
-// 12/66 aligned, 0xf8 vs 0x110: the logic is retail's; retail walks the 4 x 4 lists with one running offset (a2 += 16 in the
-// inner loop, reset to row * 64 in the outer one) and the four field addresses as separate invariant bases, and splices
-// the blocks with the free-list head kept in a register; the same walk appears three times in P_Clear. Plus the handle-copy
-// quirk of the trail functions.
+// Gives a list's blocks back.
+static inline void freeList(ParticleList *l)
+{
+    if (l->first) {
+        ParticleBlock *last = l->last;
+        ParticleBlock *next = l->first;
+        do {
+            ParticleBlock *b = next;
+            next = b->next;
+            b->next = freeBlocks;
+            freeBlocks = b;
+        } while (freeBlocks != last);
+    }
+}
+
+// Empties all of a system's lists.
+static inline void emptyLists(ParticleSystem *ps)
+{
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++)
+            freeList(&ps->lists[i][j]);
+    }
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            ps->lists[i][j].first = 0;
+            ps->lists[i][j].last = 0;
+            ps->lists[i][j].f08 = 1;
+            ps->lists[i][j].f0C = 0x101;
+        }
+    }
+}
+
 // Frees a particle system: its blocks go back to the free list, its lists are emptied and the slot is released.
 void P_DeleteParticleSystem(int id)
 {
     if (id) {
         unsigned char slot = id;
+        ParticleSystem *ps;
         if (PS[slot].id == id) {
-            ParticleSystem *ps = &PS[slot];
-            ParticleBlock *free = freeBlocks;
-            for (int i = 0; i < 4; i++) {
-                for (int j = 0; j < 4; j++) {
-                    ParticleList *l = &ps->lists[i][j];
-                    if (l->first) {
-                        ParticleBlock *last = l->last;
-                        ParticleBlock *a = l->first;
-                        ParticleBlock *b = a;
-                        do {
-                            a = a->next;
-                            b->next = free;
-                            free = b;
-                            b = a;
-                        } while (free != last);
-                    }
-                }
-            }
-            freeBlocks = free;
-            for (int i = 0; i < 4; i++) {
-                for (int j = 0; j < 4; j++) {
-                    ParticleList *l = &ps->lists[i][j];
-                    l->first = 0;
-                    l->last = 0;
-                    l->f08 = 1;
-                    l->f0C = 0x101;
-                }
-            }
+            ps = &PS[slot];
+            emptyLists(ps);
             ps->id = 0;
         }
     }
 }
-#endif
 
 // Two emitters are equal when all their settings (the first 0x11 bytes) are.
 int ParticleEmitterData::operator==(const ParticleEmitterData &o)
@@ -248,12 +252,6 @@ short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, 
     return trails[i].id;
 }
 
-#ifdef NONMATCHING
-// 20/97 aligned, ours 0x13c vs retail's 0x184 (the age/time/lifetime difference is a plain int compare of the shorts, as
-// retail's lh/lh/subu/slt; casts to short gave sll/sra pairs). The logic is retail's (two loop copies, one per ring step),
-// but retail keeps the ring index in an int (it masks it with `andi 0xff` before indexing, even straight after the lbu),
-// the ring pointer and `age` in registers across the loop, tests the flags straight from the lbu (ours adds an andi 0xff for
-// `continue`), and enters the loop with the first test peeled.
 // Ages the trails and drops the points that outlived the trail's lifetime from the tail of their ring; a trail whose ring
 // empties is freed. A frozen trail (flag 1) is left alone.
 void updateTrails(void)
@@ -266,24 +264,17 @@ void updateTrails(void)
             continue;
         if (!(t->flags & 0x10))
             t->age++;
-        unsigned char head = t->head;
-        unsigned char i = t->tail;
         if (t->flags & 2) {
-            while (i != head && t->age - t->points[i].time >= t->lifetime) {
-                i = (i + 2) & 0x7F;
-                t->tail = i;
-            }
+            while (t->tail != t->head && t->age - t->points[t->tail].time >= t->lifetime)
+                t->tail = (t->tail + 2) & 0x7F;
         } else {
-            while (i != head && t->age - t->points[i].time >= t->lifetime) {
-                i = (i + 1) & 0x7F;
-                t->tail = i;
-            }
+            while (t->tail != t->head && t->age - t->points[t->tail].time >= t->lifetime)
+                t->tail = (t->tail + 1) & 0x7F;
         }
-        if (i == head)
+        if (t->tail == t->head)
             t->id = 0;
     }
 }
-#endif
 
 // Makes every trail and every lightning bolt free; handles restart at 1.
 void initTrails(void)
@@ -318,44 +309,47 @@ int allocDescriptor(ParticleDef *def)
     return 1;
 }
 
-extern char block_00700080[];       // the blocks, 0x1000 bytes (256 particles of 16 bytes) each
+// The VIF code that unpacks `num` vectors of `vn` + 1 numbers (`vl` 1: 16 bits each) to `addr`.
+static inline unsigned vifUnpack(int addr, int num, int vn, int vl)
+{
+    return addr | (num << 16) | (vl << 24) | (vn << 26) | 0x60000000;
+}
 
-#ifdef NONMATCHING
-// 57/120 aligned, 0x1d0 vs retail's 0x1ec: retail's frame is 0x20 bigger: it stores the address of the next entry
-// (entry + 0x10) to sp+0 in the tag branch and to sp+0x10 in the end branch, locals whose address is used somewhere
-// we can't see (probably an inlined helper filling a DMA tag struct), and it keeps the loop constants in saved registers.
 // Starts the particle code: the circle table, the empty descriptor list, the blocks' DMA tags (every 32nd entry of a block
 // starts a packet, alternating 0x240 and 0x80 quadwords; the last one ends it) and the two tasks.
 void P_Init(void)
 {
-    for (int i = 0; i < 64; i++) {
+    int i;
+    for (i = 0; i < 64; i++) {
         wigglyTab[i][0] = (int)(isin(i << 10) * 5.0f);
         wigglyTab[i][1] = (int)(icos(i << 10) * 5.0f);
     }
     nmSingle = 0;
     nmLines = 0;
     P_FrameNum = 0;
-    for (int i = 31; i >= 0; i--)
+    for (i = 0; i < 32; i++)
         descListMark[i] = -1;
     allocDescriptor(&invisible);
     for (int b = 0; b < 128; b++) {
-        int *e = (int *)(block_00700080 + b * 0x1000);
+        Particle *p = blocks[b];
         int toggle = 0;
-        for (int n = 0; n < 256; n++, e += 4) {
+        for (int n = 0; n < 256; n++) {
             if ((n & 0x1F) == 0) {
+                Packet pk(&p[n]);
                 int qw = toggle ? 0x80 : 0x240;
                 toggle ^= 1;
-                e[2] = qw | 0x04000000;
-                e[3] = qw | 0x60000000 | 0x013C0000 | 0x0C000000;
-                e[0] = 0;
-                e[1] = 0;
-            } else if ((n & 0x1F) != 0x1F) {
-                ((short *)e)[7] = 0;
+                *pk.cur++ = 0;
+                *pk.cur++ = 0;
+                *pk.cur++ = 0x04000000 | qw;
+                *pk.cur++ = vifUnpack(qw, 0x3C, 3, 1);
+            } else if ((n & 0x1F) == 0x1F) {
+                Packet pk(&p[n]);
+                *pk.cur++ = 0x14000018;
+                *pk.cur++ = 0;
+                *pk.cur++ = 0;
+                *pk.cur++ = 0;
             } else {
-                e[0] = 0x14000018;
-                e[1] = 0;
-                e[2] = 0;
-                e[3] = 0;
+                p[n].ref = 0;
             }
         }
     }
@@ -365,31 +359,19 @@ void P_Init(void)
     engineAddTask(P_Update, 0xF, (char *)D_00463E60, 2);
     engineAddTask(drawParticlesTask, 0x41, (char *)D_00463E70, 1);
 }
-#endif
 
-#ifdef NONMATCHING
-// 22/25 aligned, 4 bytes short: handle test through `bolt[slot].id` and the pointer taken inside, as the trail functions;
-// retail puts `jr ra; move v0,zero` right after the id test (the `lb` of `live` in a branch-likely delay slot), we put the
-// failing returns at the end. Early-return and `return a && b && c` forms were worse (10/25, 13/25).
 // Whether the bolt with this handle exists and both its trails are still there.
 int P_LightningIsLive(int id)
 {
-    if (id) {
-        unsigned char slot = id;
-        Bolt *b;
-        if (bolt[slot].id == id) {
-            b = &bolt[slot];
-            if (b->live) {
-                if (b->trailA) {
-                    if (b->trailB)
-                        return 1;
-                }
-            }
-        }
-    }
+    unsigned char slot = id;
+    Bolt *b;
+    if (!id || bolt[slot].id != id)
+        return 0;
+    b = &bolt[slot];
+    if (b->live && b->trailA && b->trailB)
+        return 1;
     return 0;
 }
-#endif
 
 extern int frameNm;
 
@@ -511,23 +493,26 @@ int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, fl
     return b->id;
 }
 
-#ifdef NONMATCHING
-// 88/138 aligned, 0x228 vs retail's 0x21c: the calls, the trail choice and the three-random sequence are retail's (one
-// store of eRandState). Retail sets `&mid` (s3) up in the prologue and keeps $f8 = 1/65536, $f9 = 1.0, one register lower than
-// ours; its schedule of the random offsets interleaves the three differently.
 // Draws the fractal line between two points: the middle is the average of the ends, moved by the line's own point and by a
 // random offset within `amp` (scaled by the bolt's jitter); it is added to one of the bolt's two trails (alternating by
 // frame) and the two halves are drawn the same way `depth` levels down.
 void drawFractalLine(Bolt *b, Point3 from, Point3 to, float amp, int depth)
 {
+    float mx = (from.x + to.x) * 0.5f, my = (from.y + to.y) * 0.5f, mz = (from.z + to.z) * 0.5f;
+    BoltSegment *s = &b->seg[linePos++];
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
     float rx = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    mx += s->pos.x;
+    mx += (rx + rx - 1.0f) * amp * b->jitter;
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
     float ry = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    my += s->pos.y;
+    my += (ry + ry - 1.0f) * amp * b->jitter;
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
     float rz = (int)(eRandState >> 16) * (1.0f / 65536.0f);
-    BoltSegment *s = &b->seg[linePos++];
-    Point3 mid((from.x + to.x) * 0.5f + s->pos.x + (rx + rx - 1.0f) * amp * b->jitter, (from.y + to.y) * 0.5f + s->pos.y + (ry + ry - 1.0f) * amp * b->jitter, (from.z + to.z) * 0.5f + s->pos.z + (rz + rz - 1.0f) * amp * b->jitter);
+    mz += s->pos.z;
+    mz += (rz + rz - 1.0f) * amp * b->jitter;
+    Point3 mid(mx, my, mz);
     if (depth)
         drawFractalLine(b, from, mid, amp * 0.5f, depth - 1);
     Trail *t = (drawFrameNm & 1) ? b->trailA : b->trailB;
@@ -536,7 +521,6 @@ void drawFractalLine(Bolt *b, Point3 from, Point3 to, float amp, int depth)
     if (depth)
         drawFractalLine(b, mid, to, amp * 0.5f, depth - 1);
 }
-#endif
 
 // Moves the points of a fractal line one frame (the line is a binary subdivision, so `depth` levels below this call
 // move 2^depth points, `amp` halving at each level): a point advances by its velocity, and when its timer runs out it picks
@@ -684,13 +668,7 @@ void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width)
     }
 }
 
-void quatTransform(Point3 *out, Quat *q, Point3 *v);
-
-#ifdef NONMATCHING
-// 130/133 aligned, same size: the cap of `steps` is a named local (`int maxSteps = 60`), which keeps the constant in a
-// register and compares with `slt` like retail (a literal gave `slti 61`). Left: `t->age++` uses v1 in retail, v0 here.
-// Declaring quatTransform as returning int here gives an exact match, but its retail body returns no value and the
-// definition is void: register steering, so not listed.
+Point3 *quatTransform(Point3 *out, Quat *q, Point3 *v);
 
 // Fills a swoosh trail with a sweep: two points `a` and `b` (relative to `center`) are turned about `axis` a little further
 // at each of `steps` steps (at least 60), a pair of swoosh points being added at each.
@@ -720,8 +698,6 @@ void P_RevolveTrail(int id, Point3 center, Point3 axis, Point3 a, Point3 b, int 
         }
     }
 }
-
-#endif
 
 static inline int minInt(int a, int b) { return a < b ? a : b; }
 
@@ -808,19 +784,24 @@ extern const char D_00463E80[];     // "particle.cc"
 extern const char D_00463E90[];     // "!terminateCallBackIn"
 void __assert(const char *file, unsigned int line, const char *expr, int value);
 
-#ifdef NONMATCHING
-// 162/165 aligned, same size (0x29c). Left: the assert's last argument (retail reads the $ra register: `move a3,ra`;
-// __builtin_return_address(0) reloads the saved copy, the same limit as objectCheck and memAlloc) and the order of two
-// scheduled pairs (`mul.s`/`addiu`, `swc1`/`li`). The sprite cell must be written with shifts and a shared `cx`/`cy`
-// (multiplications fold into `<< 9`). Fills a particle definition: x, y and z are the size at the start, the
+// The assert's last argument: retail passes $ra itself (`move a3,ra` at 0x180898), where __builtin_return_address(0)
+// loads the saved copy. getRa() is the debug macro of soundInit and objectCheck (tools/fakematch_exceptions.txt).
+// Fills a particle definition: x, y and z are the size at the start, the
 // size at the end and a scale; (a b c d) is the colour at birth and (e f g h) the colour at death; i is the life-time class
 // (0..3), j the behaviour (0..3: 2 = size moves from x to y, 3 = the colour is not offset into the float range) and k picks
 // the sprite cell in the 16 x 16 texture sheet. A terminate callback is not allowed (assert).
+static inline int getRa()
+{
+    int ret;
+    asm volatile("move %0, $31" : "=r"(ret));
+    return ret;
+}
+
 void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z,
                     int i, int j, int k, void (*fn)(void *))
 {
     if (fn)
-        __assert(D_00463E80, 0x1F6, D_00463E90, (int)__builtin_return_address(0));
+        __assert(D_00463E80, 0x1F6, D_00463E90, getRa());
     if (i < 0)
         i = 0;
     if (j < 0)
@@ -836,20 +817,18 @@ void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, 
     def->kind = ((j * 4 + i) << 4) >> 4;
     def->terminate = fn;
     def->f18 = zs;
-    float step;
     if (j == 2) {
         *(float *)&def->u0 = zs;
-        step = x * 0.01f;
+        def->f1C = x * 0.01f;
     } else {
-        step = (y - x) * life;
         int cx = (k & 0xF) << 5;
         int cy = (k >> 4) << 5;
         def->u0 = (cx + 1) << 4;
         def->v0 = (cy + 1) << 4;
         def->u1 = (cx + 0x1F) << 4;
         def->v1 = (cy + 0x1F) << 4;
+        def->f1C = (y - x) * life;
     }
-    def->f1C = step;
     def->self = def;
     def->size = x;
     if (j == 3) {
@@ -868,13 +847,9 @@ void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, 
     def->colorStep[2] = (g - c) * life;
     def->colorStep[3] = (h - d) * life;
 }
-#endif
 
 // P_UpdateParticleType lives in isolated.cpp (its descriptor block copy ICEs cc1plus depending on the text before it).
 
-extern char blockList[];            // one word per particle block: the link to the next
-
-#ifdef NONMATCHING
 // Drops every particle: the descriptors in use are released, the blocks of the global system and of every system in use go
 // back to the free list, and the free list is rebuilt as the chain of all 128 blocks.
 void P_Clear(void)
@@ -883,92 +858,39 @@ void P_Clear(void)
         P_Pop();
     for (int i = 1; i < 32; i++) {
         if (descListMark[i] != -1) {
-            ParticleDef *d = ((ParticleDef **)descList)[i * 16 + 6];
-            d->f04 = -1;
+            ParticleDef *d = descList[i].self;
             d->f08 = 0;
+            d->f04 = -1;
             descListMark[i] = -1;
         }
     }
     nmSingle = 0;
     nmLines = 0;
-    ParticleBlock *free = freeBlocks;
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++)
+            freeList(&globalSystem.lists[i][j]);
+    }
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            ParticleList *l = &globalSystem.lists[i][j];
-            if (l->first) {
-                ParticleBlock *last = l->last;
-                ParticleBlock *a = l->first;
-                ParticleBlock *b = a;
-                do {
-                    a = a->next;
-                    b->next = free;
-                    free = b;
-                    b = a;
-                } while (free != last);
-            }
+            globalSystem.lists[i][j].first = 0;
+            globalSystem.lists[i][j].last = 0;
+            globalSystem.lists[i][j].f08 = 1;
+            globalSystem.lists[i][j].f0C = 0x101;
         }
     }
-    freeBlocks = free;
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 4; j++) {
-            ParticleList *l = &globalSystem.lists[i][j];
-            l->first = 0;
-            l->last = 0;
-            l->f08 = 1;
-            l->f0C = 0x101;
-        }
-    }
-    free = freeBlocks;
     for (int s = 0; s < 16; s++) {
-        if (PS[s].id) {
-            for (int i = 0; i < 4; i++) {
-                for (int j = 0; j < 4; j++) {
-                    ParticleList *l = &PS[s].lists[i][j];
-                    if (l->first) {
-                        ParticleBlock *last = l->last;
-                        ParticleBlock *a = l->first;
-                        ParticleBlock *b = a;
-                        do {
-                            a = a->next;
-                            b->next = free;
-                            free = b;
-                            b = a;
-                        } while (free != last);
-                    }
-                }
-            }
-            for (int i = 0; i < 4; i++) {
-                for (int j = 0; j < 4; j++) {
-                    ParticleList *l = &PS[s].lists[i][j];
-                    l->first = 0;
-                    l->last = 0;
-                    l->f08 = 1;
-                    l->f0C = 0x101;
-                }
-            }
-        }
+        if (PS[s].id)
+            emptyLists(&PS[s]);
     }
-    ParticleBlock *blocks = (ParticleBlock *)blockList;
-    freeBlocks = blocks;
+    freeBlocks = blockList;
     for (int i = 0; i < 127; i++)
-        blocks[i].next = &blocks[i + 1];
-    blocks[127].next = 0;
+        blockList[i].next = &blockList[i + 1];
+    blockList[127].next = 0;
     initTrails();
     initParticleSystems();
 }
-#endif
 
-// A particle in a block (16 bytes).
-struct Particle {
-    short x, y, z;                  // 0x00: where it started
-    short time;                     // 0x06: when it was added
-    short vx, vy, vz;               // 0x08: its velocity, in 1/256 units
-    unsigned short ref;             // 0x0E: its descriptor number in the upper bits, 0 once it is gone
-};
-
-#ifdef NONMATCHING
-// First draft from the asm: 96/183 aligned, 0x2dc vs retail's 0x2cc (the schedule of the backdating arithmetic and of the
-// free-list splice differ; the stores of the two branches are retail's up to their order). Adds a particle of a type to the open system: the list of its kind
+// Adds a particle of a type to the open system: the list of its kind
 // gets a block from the free list when it is empty (list.f0C == 0x101), the particle takes the next slot of the last
 // block (slot 31 of each 32 holds the link, so it is skipped), and the type's use count goes up (a type being used for the
 // first time takes a descriptor). A positive `life` backdates the particle by that many seconds: its start is moved back
@@ -976,57 +898,51 @@ struct Particle {
 void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life)
 {
     ParticleList *list = &currentPS->lists[0][0] + def->kind;
-    if (def->f08 == 0 && !checkCanAllocDescriptor())
+    if (!def->f08 && !checkCanAllocDescriptor())
         return;
     if (list->f0C == 0x101) {
-        ParticleBlock *blk = freeBlocks;
-        if (!blk)
+        if (!freeBlocks)
             return;
         if (list->last)
-            list->last->next = blk;
-        list->last = blk;
-        freeBlocks = blk->next;
+            list->last->next = freeBlocks;
+        list->last = freeBlocks;
+        ParticleBlock *b = freeBlocks;
+        freeBlocks = b->next;
         if (!list->first)
-            list->first = blk;
+            list->first = b;
         list->f0C = 1;
     }
-    if (def->f08 == 0)
+    if (!def->f08)
         allocDescriptor(def);
-    int slot = list->f0C;
-    Particle *p = (Particle *)(block_00700080 + (((char *)list->last - blockList) << 10) + (slot << 4));
-    list->f0C = slot + 1;
-    if (((slot + 1) & 0x1F) == 0x1F)
-        list->f0C = slot + 3;
+    Particle *page = blocks[list->last - blockList];
+    Particle *p = &page[list->f0C++];
+    if ((list->f0C & 0x1F) == 0x1F)
+        list->f0C += 2;
     def->f08++;
     p->ref = def->f04 << 2;
     Point3 v = *vel;
     if (life > 0.0f) {
         int age = (int)(life * 60.0f);
-        float t = age * (1.0f / 16.0f);
-        float g = def->f18;
+        float t = age * 0.0625f;
         p->time = P_FrameNum - age;
-        Point3 s;
-        s.x = at->x - v.x * t;
-        s.y = at->y - v.y * t;
-        v.z -= age * 32 * g;
-        s.z = at->z - v.z * t - g * age * age;
+        float vz = v.z - (age * 32) * def->f18;
+        Point3 start(at->x - v.x * t, at->y - v.y * t, at->z - vz * t - def->f18 * age * age);
+        p->x = (int)start.x;
+        p->y = (int)start.y;
+        p->z = (int)start.z;
         p->vx = (int)(v.x * 256.0f);
         p->vy = (int)(v.y * 256.0f);
-        p->vz = (int)(v.z * 256.0f);
-        p->x = (int)s.x;
-        p->y = (int)s.y;
-        p->z = (int)s.z;
+        p->vz = (int)(vz * 256.0f);
     } else {
-        p->z = (int)at->z;
         p->time = P_FrameNum;
         p->x = (int)at->x;
         p->y = (int)at->y;
+        p->z = (int)at->z;
         p->vx = (int)(v.x * 256.0f);
         p->vy = (int)(v.y * 256.0f);
         p->vz = (int)(v.z * 256.0f);
     }
 }
-#endif
 
 // The part of a kept definition from 8 on; retail reads the pointer as a member of it (at 8 + 0x10).
 struct ParticleDescInfo {
@@ -1050,14 +966,14 @@ int updatePS(ParticleSystem *ps)
             ParticleBlock *end = l->last;
             int idx = l->f08;
             int limit = l->f0C;
-            char *base = block_00700080 + (((char *)n - blockList) << 10);
+            char *base = ((char *)blocks) + (((char *)n - (char *)blockList) << 10);
             int off = lifeTimes[j];
             while (!(n == end && idx == limit)) {
                 Particle *p = (Particle *)(base + idx * 16);
                 result = 1;
                 if (!(p->time + off < (short)P_FrameNum))
                     break;
-                ParticleDef *def = ((ParticleDescInfo *)(descList[(short)p->ref >> 2].b + 8))->def;
+                ParticleDef *def = descList[(short)p->ref >> 2].self;
                 if (def->terminate)
                     def->terminate(p);
                 p->ref = 0;
@@ -1073,7 +989,7 @@ int updatePS(ParticleSystem *ps)
                         idx = 1;
                         c->next = freeBlocks;
                         freeBlocks = c;
-                        base = block_00700080 + (((char *)n - blockList) << 10);
+                        base = ((char *)blocks) + (((char *)n - (char *)blockList) << 10);
                         continue;
                     }
                     idx += 2;
@@ -1105,7 +1021,7 @@ void frameNumWrappedPS(ParticleSystem * ps) {
             ParticleBlock * end = l->last;
             int idx = l->f08;
             int limit = l->f0C;
-            char * base = block_00700080 + (((char *) n - blockList) << 10);
+            char * base = ((char *)blocks) + (((char *) n - (char *)blockList) << 10);
             while (!(n == end && idx == limit)) {
                 Particle * p = (Particle *) (base + idx * 16);
                 idx++;
@@ -1118,7 +1034,7 @@ void frameNumWrappedPS(ParticleSystem * ps) {
                         else if (n != end) {
                             n = n->next;
                             idx = 1;
-                            base = block_00700080 - (- ((((char *) n) - blockList) << 10));
+                            base = ((char *)blocks) - (- ((((char *) n) - (char *)blockList) << 10));
                         }
                     }
                     else {
@@ -1131,88 +1047,76 @@ void frameNumWrappedPS(ParticleSystem * ps) {
 }
 
 #ifdef NONMATCHING
-#include "light.h"      // Packet
 
 typedef unsigned long long u64;
 
-// Draft, 47/257 aligned, 0x344 vs retail's 0x434 (not tuned: GS packet builders do not match without volatile, see
-// docs/decompiling.md). Retail keeps `ps` and the two VIF words 0x50000002 / 0x14000022 in stack slots (sp+0, +4, +8), as
-// if they were three elements of one local array, and walks the lists with a running pointer. Queues the
+// Draft: the steps are retail's; it differs in which constants are moved out of the loops (retail keeps 0x50000002 and 0x14000022 on the stack, and
+// 31, 30 and 0x60000000 in registers through the list loop, ours others), so in the registers too. Queues the
 // particles of one system for drawing: for each of the 3 kinds a DIRECT packet that sets the GS state (alpha/test, the
 // kind decides), then one DMA `ref` tag per run of 0x20-particle slices of each of the 4 lists, then the closing
 // padding of the VIF unpack.
 void drawPS(Packet &pk, ParticleSystem *ps)
 {
     for (int kind = 0; kind < 3; kind++) {
-        if (kind == 2) {
-            unsigned *tag = pk.cur;
-            pk.tag = tag;
-            pk.cur = tag + 4;
-            tag[2] = 0x14000022;
-            tag[3] = 0x11000000;
-            *(u64 *)tag = (((char *)pk.cur - (char *)tag) >> 3) - 2 >> 1 | 0x10000000;
-        } else {
-            unsigned *tag = pk.cur;
-            pk.tag = tag;
-            tag[2] = 0x11000000;
-            unsigned char *p = (unsigned char *)(tag + 3);
-            pk.cur = (unsigned *)p;
-            while (((int)p & 0xF) != 0xC)
-                *p++ = 0;
-            u64 *gif = (u64 *)(p + 4);
-            gif[0] = (u64)0x10000000 << 32 | 0x8000;
-            gif[1] = 0xE;
-            ((u64 *)(p + 0x14))[0] = kind ? 0x48 : 0x44;
-            ((u64 *)(p + 0x14))[1] = 0x42;
-            u64 *end = (u64 *)(p + 0x24);
-            gif[0] |= (((char *)end - (char *)gif) >> 3) - 2 >> 1;
-            *(u64 *)pk.tag = (((char *)end - (char *)pk.tag) >> 3) - 2 >> 1 | 0x10000000;
-            pk.gif = (unsigned *)gif;
-            *(unsigned *)p = 0x50000002;
-            pk.cur = (unsigned *)end;
+        switch (kind) {
+        case 1:
+            pk.openDma();
+            pk.alignDirect();
+            pk.direct(2);
+            pk.openGif(0, 1);
+            pk.setReg(GS_ALPHA, 0x48);
+            pk.closeGif();
+            pk.closeCnt();
+            break;
+        case 0:
+            pk.openDma();
+            pk.alignDirect();
+            pk.direct(2);
+            pk.openGif(0, 1);
+            pk.setReg(GS_ALPHA, 0x44);
+            pk.closeGif();
+            pk.closeCnt();
+            break;
+        case 2:
+            pk.tag = pk.cur;
+            pk.cur[2] = 0x14000022;
+            pk.cur[3] = 0x11000000;
+            pk.cur += 4;
+            pk.closeCnt();
+            break;
         }
         for (int j = 0; j < 4; j++) {
             ParticleList *l = &ps->lists[kind][j];
-            if (!l->first)
-                continue;
-            ParticleBlock *n = l->first;
+            ParticleBlock *first = l->first;
+            if (first) {
+            int to = l->f0C;
             ParticleBlock *last = l->last;
-            int count = l->f0C;
-            unsigned *tag;
-            for (;;) {
-                int start = (n == l->first ? l->f08 : 0) & ~0x1F;
-                int stop = n == last ? ((count + 0x1E) & ~0x1F) - 1 : 0x100;
-                tag = pk.cur;
-                pk.cur = tag + 4;
-                tag[2] = 0;
-                tag[3] = 0;
-                pk.tag = tag;
-                *(u64 *)tag = (u64)(unsigned)(block_00700080 + ((((char *)n - blockList) << 6) + start) * 16) << 32 |
-                              (stop - start) | 0x30000000;
-                if (n == last)
+            int from = l->f08;
+            ParticleBlock *b = first;
+            while (1) {
+                int start = 0;
+                if (b == first)
+                    start = from;
+                start &= ~31;
+                int end = b == last ? ((to + 30) & ~31) - 1 : 256;
+                pk.ref(&blocks[b - blockList][start], end - start);
+                if (b == last)
                     break;
-                n = n->next;
+                b = b->next;
             }
-            int rest = 0x1F - (count & 0x1F);
             pk.tag = pk.cur;
-            pk.cur = tag + 6;
-            if (rest < 0x1E) {
-                unsigned *w = tag + 6;
-                int pad = (0x1E - rest) * 2;
-                *w = (((count - 2) >> 5 & 1) ? pad + 0x80 : pad + 0x240) | 0x60000000 | rest << 17 | 0x02000000 | 0x0C000000;
-                pk.cur = ++w;
-                for (int k = rest * 2; k > 0; k--)
-                    *pk.cur++ = 0;
+            pk.cur += 2;
+            int left = 31 - to % 32;
+            if (left < 30) {
+                int addr = (((to - 2) >> 5) & 1 ? 0x80 : 0x240) + (30 - left) * 2;
+                pk.put(vifUnpack(addr, left * 2, 3, 2));
+                for (int n = 0; n < left * 2; n++)
+                    pk.put(0);
             }
-            unsigned *q = pk.cur;
-            q[0] = 0x14000017;
-            q[1] = 0x11000000;
-            unsigned char *e = (unsigned char *)(q + 2);
-            pk.cur = (unsigned *)e;
-            while ((int)e & 0xF)
-                *e++ = 0;
-            pk.cur = (unsigned *)e;
-            *(u64 *)pk.tag = (((char *)e - (char *)pk.tag) >> 3) - 2 >> 1 | 0x10000000;
+            pk.put(0x14000017); pk.put(0x11000000);
+            pk.align();
+            pk.closeCnt();
+            }
         }
     }
 }
@@ -1273,18 +1177,27 @@ void P_SplineTrail(int id, Point3 *pts, int n, float startFrac, float endFrac, i
     }
 }
 
-#ifdef NONMATCHING
-// Draft. The point (`pos`) and the tangent (`tangent`, either may be null) of a Catmull-Rom spline through `n` points at
+// minF and maxF in assembly, as in camera.cpp: retail has the constants first (`max.s f10,f2,f12` at 0x182adc,
+// `min.s f10,f0,f10` at 0x182ae0), a minimum in C++ puts them second.
+// The point (`pos`) and the tangent (`tangent`, either may be null) of a Catmull-Rom spline through `n` points at
 // `t` in [0, 1] along the whole spline: the same Hermite basis as P_SplineTrail, and its derivative for the tangent.
-// 416/429 aligned, same size. Left: the clamped `t` lives in f10 in retail (max.s f10,zero,t / min.s f10,one,f10, constants
-// first) and in f12 here, which renames f12 to f10 in 13 places; `if` clamps and either ternary form gave the same or worse.
-static inline float minF(float a, float b) { return a < b ? a : b; }
-static inline float maxF(float a, float b) { return a > b ? a : b; }
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+static inline float maxF(float a, float b)
+{
+    float r;
+    asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
 
 void P_GetSplineTrailPos(Point3 *pts, int n, float t, Point3 *pos, Point3 *tangent)
 {
-    float s = maxF(t, 0.0f);
-    s = minF(s, 1.0f);
+    float s = maxF(0.0f, t);
+    s = minF(1.0f, s);
     s *= n - 1;
     int i = (int)s;
     s -= i;
@@ -1309,7 +1222,6 @@ void P_GetSplineTrailPos(Point3 *pts, int n, float t, Point3 *pos, Point3 *tange
         *tangent = scaled(p0, 6.0f * s2 - 6.0f * s) + scaled(p1, -6.0f * s2 + 6.0f * s) +
                    scaled(m0, 3.0f * s2 - 4.0f * s + 1.0f) + scaled(m1, 3.0f * s2 - 2.0f * s);
 }
-#endif
 
 #ifdef NONMATCHING
 extern unsigned long long *glistp;

@@ -108,7 +108,7 @@ struct Trail {
     unsigned char tail;         // 0x404: the oldest point in the ring
     unsigned char head;         // 0x405: where the next one goes
     char f406;                  // 0x406
-    unsigned char flags;        // 0x407: 1 = frozen, 2 = points come in pairs, 0x10 = its age does not advance
+    char flags;                 // 0x407: 1 = frozen, 2 = points come in pairs, 0x10 = its age does not advance
     short lifetime;             // 0x408: in 1/60 s
     unsigned char r, g, b, a;   // 0x40A
     char pad40E;
@@ -138,7 +138,8 @@ struct Bolt {
     char pad72F;
     int id;                     // 0x730
 };
-extern Bolt bolt[20];short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
+extern Bolt bolt[20];
+short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
 void P_DeleteTrail(int id);
 void P_ExtendTrail(int id, Point3 p);
 void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width);
@@ -147,10 +148,25 @@ struct ParticleDefHead {        // the first 0x50 bytes of a ParticleDef: what t
     char b[0x50];
 };
 struct ParticleDesc {           // 0x40 bytes of a definition (from 0x10), as kept in descList
-    char b[0x40];               // 0x18 holds the ParticleDef * it was made from
+    char b[0x18];
+    ParticleDef *self;          // 0x18: the definition it was made from
+    char b1C[0x24];
 };
 void P_Pop(void);
 extern ParticleDesc descList[32];
+
+#ifdef PARTICLE_BLOCKS          // for particledef.cpp
+// A particle in a block (16 bytes).
+struct Particle {
+    short x, y, z;                  // 0x00: where it started
+    short time;                     // 0x06: when it was added
+    short vx, vy, vz;               // 0x08: its velocity, in 1/256 units
+    unsigned short ref;             // 0x0E: its descriptor number in the upper bits, 0 once it is gone
+};
+
+extern Particle blocks[128][256] asm("block_00700080");      // retail data without a name yet: the particles of each block
+extern ParticleBlock blockList[128];        // the link of each block to the next one of its list
+#endif
 extern int wigglyTab[64][2];                // sin and cos of the 64 steps of a circle, times 5
 extern ParticleDef invisible;               // the definition particles of no visible kind use
 struct _texture;

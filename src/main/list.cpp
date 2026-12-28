@@ -60,13 +60,11 @@ void listSetCopyObject(void *obj)
 static inline __listNode *allocNode()
 {
     __listNode *n = freeNodes;
-    __listNode *r = 0;
-    if (n) {
-        freeNodes = n->next;
-        n->flag = 0;
-        r = n;
-    }
-    return r;
+    if (!n)
+        return 0;
+    freeNodes = n->next;
+    n->flag = 0;
+    return n;
 }
 
 static inline void pushFront(ListHead *head, __listNode *n)
@@ -155,8 +153,6 @@ __listNode *listInsert(ListHead *head, __listNode *after, void *obj)
     return n;
 }
 
-#ifdef NONMATCHING
-// 23/35 and 22/34: the second allocNode() gets its pseudo registers swapped (retail: n=v1, result=a3).
 __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj)
 {
     __listNode *n1 = allocNode();
@@ -181,7 +177,6 @@ void listMutualLink(ListHead *a, void *objA, ListHead *b, void *objB)
     n1->partner = n2;
     n2->partner = n1;
 }
-#endif
 
 ListSafeIterator::ListSafeIterator(ListHead *head, int mask)
 {

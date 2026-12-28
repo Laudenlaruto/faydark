@@ -1,10 +1,12 @@
 // Unit main/findCutDialog: the cutscene player (the dialog table of a scene, camera, frame stepping).
+#define PACKET_BUILDER         // Packet's member functions (light.h)
 #include "resource.h"
 #include "findcutdialog.h"
 #include "net.h"            // gameCam
 #include "world.h"          // worldPlotRouteProcess
 #include "script.h"         // scriptActivatePostAction
 #include "pad.h"
+#include "light.h"          // Packet
 
 extern char cutSceneName[];
 extern unsigned int nmDialogNodes;      // how many dialog nodes the scene's .dbin holds
@@ -449,34 +451,26 @@ void cutStartScene(_cutscene *scene, char *name)
     engineAddTask(cutDrawFrame, 0x12C, (char *)D_00463FC0, 1);
 }
 
-#ifdef NONMATCHING
 extern char coreLoadingScreenRunning;
 extern unsigned long long *glistp;
 void drawAddToList(void *list, int slot, struct _texture *tex, struct _drawRecord *rec, int flags);
 
-// Draft, 8/82 aligned, 0xd0 vs retail's 0x148 (GS packet builder with plain stores, see drawLines in main/ParticleDef;
-// retail keeps the packet cursor, tags and DMA tag in a stack Packet). Puts the GS scissor
-// registers back to the whole screen (x 0..0x4FF, y 0..0x1BF) with a one-register-pair packet added to draw list 4, unless
-// the loading screen is running.
+// Puts the GS scissor registers back to the whole screen (x 0..0x4FF, y 0..0x1BF) with a packet in draw list 4, unless the loading screen
+// is running.
 void resetScissor(void)
 {
     if (coreLoadingScreenRunning)
         return;
-    unsigned *tag = (unsigned *)glistp;
-    tag[2] = 0x11000000;
-    unsigned long long *gif = (unsigned long long *)(tag + 4);
-    gif[0] = (unsigned long long)0x10000000 << 32 | 0x8000;
-    gif[1] = 0xE;
-    gif[2] = 0x01BF000004FF0000ull;
-    gif[3] = 0x40;
-    gif[4] = 0x01BF000004FF0000ull;
-    gif[5] = 0x41;
-    unsigned long long *end = gif + 6;
-    gif[0] |= (((char *)end - (char *)gif) >> 3) - 2 >> 1;
-    *(unsigned *)(tag + 3) = 0x50000000 | (((char *)end - (char *)(tag + 3)) - 4) >> 4;
-    *(unsigned long long *)tag = (((char *)end - (char *)tag) >> 3) - 2 >> 1 | 0x10000000;
-    unsigned long long *list = glistp;
-    glistp = end;
+    Packet pk(glistp);
+    pk.openDma();
+    pk.openDirect();
+    pk.openGif(0, 1);
+    pk.scissor(0, 0, 0x4FF, 447);
+    pk.setReg(GS_SCISSOR + 1, 0x01BF000004FF0000);      // the same for context 2
+    pk.closeGif();
+    pk.closeDirect();
+    pk.closeDma();
+    void *list = glistp;
+    glistp = (unsigned long long *)pk.cur;
     drawAddToList(list, 4, 0, 0, 0);
 }
-#endif
