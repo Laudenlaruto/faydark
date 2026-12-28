@@ -518,6 +518,7 @@ evaluateRampAtRank__5Skillii                  src/main/gameobject3.cpp
 swap__H1Zs_RX01T0_v                           src/main/gameobject3.cpp
 swap__H1Zf_RX01T0_v                           src/main/gameobject3.cpp
 initRamps__5Skill                             src/main/gameobject3.cpp
+Calculation_of_the_LTP_parameters             src/lib/lgcodec/calculation_of_the_ltp_parameters.c
 Long_term_analysis_filtering                  src/lib/lgcodec/calculation_of_the_ltp_parameters.c
 Gsm_Long_Term_Predictor                       src/lib/lgcodec/calculation_of_the_ltp_parameters.c
 Gsm_Long_Term_Synthesis_Filtering             src/lib/lgcodec/calculation_of_the_ltp_parameters.c
