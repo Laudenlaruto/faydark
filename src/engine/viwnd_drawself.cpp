@@ -10,12 +10,10 @@ public:
 };
 extern VIWndMcErr sWndMcErr;
 
-#ifdef NONMATCHING
-// retail leaves v0 unset when not the McErr window; also needs -G0.
-int VIWnd::OnDrawSelf()
-{
-    if (this == &sWndMcErr)
-        return sWndMcErr.OnDrawSelf();
-    return 0;
+// Matched by the permuter farm (4 changed lines from the draft).
+int VIWnd::OnDrawSelf() {
+    if (this == (& sWndMcErr)) {
+        return sWndMcErr . OnDrawSelf();
+        return 0;
+    }
 }
-#endif
