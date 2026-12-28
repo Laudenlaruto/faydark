@@ -34,7 +34,9 @@ struct _body {
     Matrix33 orient;            // 0x44: from the quaternion at 0x1C
     Matrix33 rot;               // 0x68
     Point3 angVel;              // 0x8C
+#ifndef PUSHPROP_BODY                    // where another member follows it at once
     char pad98[0xA0 - 0x98];
+#endif
 };
 
 void bodyInit(_body *b, float mass, float k, float sx, float sy, float sz);

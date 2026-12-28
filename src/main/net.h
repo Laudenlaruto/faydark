@@ -268,6 +268,17 @@ struct NetPartner {
     int f44BC;                  // 0x44BC
     int peerFrame;              // 0x44C0: last frame the partner reported
     char pad44C4[0x44D0 - 0x44C4];
+#ifdef NETPARTNER_LINK                   // netsendpacket.cpp and receivepackets.cpp: how the partner is reached, a part of its own
+    struct Link {
+        int contact;            // 0x44D0
+        char isLocal;           // 0x44D4
+        char disconnected;      // 0x44D5
+        char f44D6;             // 0x44D6
+        char f44D7;             // 0x44D7
+        int f44D8;              // 0x44D8
+        int f44DC;              // 0x44DC
+    } link;
+#else
     int contact;                // 0x44D0
     char isLocal;               // 0x44D4
     char disconnected;          // 0x44D5
@@ -275,6 +286,7 @@ struct NetPartner {
     char f44D7;                 // 0x44D7: state packet mismatch seen
     int f44D8;                  // 0x44D8: -1 when the partner is being kicked
     int f44DC;                  // 0x44DC
+#endif
 };
 
 struct KickState {
@@ -397,6 +409,9 @@ struct ButtonBlock {            // the controller configuration a peer announces
 };
 struct LaunchPeer {
     sceInetAddress addr0;       // 0x00
+#ifdef LAUNCHPEER_INFO                   // shownetplayerstatus.cpp: all the rest is a part of its own
+    struct Info {
+#endif
     sceInetAddress addr1;       // 0x10
     sceInetAddress addr2;       // 0x20
     int word30;                 // 0x30
@@ -426,6 +441,9 @@ struct LaunchPeer {
     int padF0;
     int xferDone;               // 0xF4
     int xferTotal;              // 0xF8
+#ifdef LAUNCHPEER_INFO
+    } info;
+#endif
 };
 struct PeerPacket {
     int peer;

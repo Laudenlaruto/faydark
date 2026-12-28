@@ -263,9 +263,14 @@ public:
 class PushPhysicsProp : public GameObject {
 public:
     float f4C;
+#ifdef PUSHPROP_BODY                     // pushpropcollision.cpp and pushproprun.cpp, which include body.h first
+    void msg_run();
+    _body body;                 // 0x50
+#else
     struct Block {         // 0x50..0xE8, copied as a block (contents unknown)
         int w[38];
     } f50;
+#endif
     Point3 fE8;
     int fF4;
     int fF8;
@@ -446,7 +451,13 @@ struct GameLinePoint {
     char pad18[0x24 - 0x18];
     Point3 normal;              // 0x24
     float length;               // 0x30: distance to the next point
+#ifdef EVERYFRAME                       // everyframe.cpp
+    char pad34[0x3C - 0x34];
+    unsigned char f3C;          // 0x3C: a creature on the path compares it (everyFrame)
+    char pad3D[3];
+#else
     char pad34[0x40 - 0x34];
+#endif
 };
 
 struct GameLine {
@@ -472,6 +483,9 @@ public:
     void doWaveletReflection(Point3 *at);
     void doWaveletCollision(Point3 *at, int type);
     void doWavelet(Point3 *at, Matrix33 *m, int phase);
+#ifdef WAVEMAKER_RUN                    // wavemakerrun.cpp
+    void msg_run();
+#endif
 };
 
 class FlyingText : public GameObject {
@@ -849,7 +863,11 @@ public:
     short f10C;
     short f10E;
     Matrix34 f110;
+#ifdef PHPROP_RUN                        // phproprun.cpp: read with its sign
+    short f140;
+#else
     unsigned short f140;
+#endif
     GameObject *clone();
     Prop();                // not defined; the subclasses' implicit constructors need one
     Prop(Point3 pos, int c);

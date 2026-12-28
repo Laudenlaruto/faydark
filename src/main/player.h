@@ -154,7 +154,12 @@ public:
     short f4A4;                 // 0x4A4: non-zero while the player cannot use the recall key
     char pad4A6[2];
     ListHead list4A8;           // 0x4A8
+#ifdef PUSHPROP_BODY                     // pushpropcollision.cpp
+    float walkX, walkY;         // 0x4AC: which way he is walking
+    char pad4B4[4];
+#else
     char pad4AC[0x4B8 - 0x4AC];
+#endif
     Light light4B8;             // 0x4B8
     Light light4F4;             // 0x4F4
     int f530;                   // 0x530: non-zero while the player cannot use the recall key

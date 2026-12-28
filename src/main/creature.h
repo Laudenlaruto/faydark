@@ -151,8 +151,17 @@ public:
 
 
 // Unit main/GutChunk; only its size and destructor are known.
+#ifdef EVERYFRAME                       // everyframe.cpp
+struct FxCreatureState {
+    int pad00[2];
+    struct Spark {
+        int pad0;
+        int left;
+    } sparks[3];                // 0x08
+#else
 struct FxCreatureState {
     char pad00[0x20];
+#endif
     FxCreatureState() {}
     ~FxCreatureState();
 };
@@ -160,19 +169,33 @@ struct FxCreatureState {
 // The flashes draw() lays over a creature. A member of its own: the clones copy it apart from FxCreatureState
 // (the two block copies take different scratch registers).
 struct CreatureFlash {
+#ifdef EVERYFRAME                       // everyframe.cpp
+    float f00;                  // 0x00 (Creature 0x358): how long it burns
+    float flashRed;             // 0x04
+    float f08;                  // 0x08 (0x360): how long sparks run over it
+#else
     char pad00[4];
     float flashRed;            // 0x04 (Creature 0x35C): draw() fades the ambient light towards red/blue with these
     char pad08[4];
+#endif
     float flashBlue;            // 0x0C (0x364)
     float flashGlow;            // 0x10 (0x368): number of halo sprites drawn (x3)
+#ifdef EVERYFRAME                       // everyframe.cpp
+    float f14;                  // 0x14 (0x36C): a glow that fades
+#else
     char pad14[0x18 - 0x14];
+#endif
 };
 
 class Creature : public GameObject {
 public:
     char miniboss;              // 0x4C
     int f50;                    // 0x50
+#ifdef EVERYFRAME                       // everyframe.cpp
+    unsigned char f54;          // 0x54
+#else
     char f54;                   // 0x54
+#endif
     signed char f55;            // 0x55: -1 at construction
     float f58[5];               // 0x58
     float ambientOffset[4];     // 0x6C: added to the ambient light while drawing
@@ -268,7 +291,11 @@ public:
 
     virtual void vfn16(Point3 at);                      // 0x88 (runNewStyleSpells calls it with the middle of the weapon)
     virtual void vfn17();                               // 0x90
+#ifdef EVERYFRAME                       // everyframe.cpp
+    virtual char *vfn18();                              // 0x98: its name for the boss meter
+#else
     virtual void vfn18();                               // 0x98
+#endif
     virtual int isEnemy(GameObject *other);             // 0xA0: 0 no, 1 or 2 (2: the other is a player-side object)
     virtual void vfn19b();                              // 0xA8
     virtual int turnToFace(int what, Point3 target);    // 0xB0

@@ -2,11 +2,23 @@
 #include "light.h"
 #include "vec.h"
 
-inline float clamp(float v, float lo, float hi)
+#ifdef NONMATCHING
+// Exact (154 of 154) with the helpers for max.s and min.s, which each function needs a yes for. In retail: the value first and the constant second, with a
+// register of their own for the result (0x0013D90C max.s f0,f21,f1; 0x0013D910 min.s f21,f0,f2; the same for the two others); ?: and inline functions give
+// 143 of 154.
+// The larger and the smaller of two, by the EE's own instructions (as in explodearrowcollision.cpp).
+static inline float maxF(float a, float b)
 {
-    v = v > lo ? v : lo;
-    v = v < hi ? v : hi;
-    return v;
+    float r;
+    asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
 }
 
 // The colour of what lies on the floor at `pos`: the lights that reach the floor, the scene's light where the map lets it through, and the ambient light.
@@ -22,12 +34,14 @@ unsigned lightFloorSprite(Point3 pos)
         if (!l->castsFloorLight)
             continue;
         Point3 way = *(Point3 *)&l->x - pos;
-        float far2 = dot(way, way);
+        float far2 = way.x * way.x + way.y * way.y + way.z * way.z;
         float part = 1.0f / sqrtf(far2);
         float bright = (l->radius * l->radius - far2) * l->intensity;
         if (!l->castsFloorLight)
             bright *= 0.25f;
-        bright = clamp(bright * (way.z * part), 0.0f, 1.0f);
+        bright *= way.z * part;
+        bright = maxF(bright, 0.0f);
+        bright = minF(bright, 1.0f);
         r += l->colR * bright;
         g += l->colG * bright;
         b += l->colB * bright;
@@ -35,15 +49,16 @@ unsigned lightFloorSprite(Point3 pos)
     float bright = scene.dir0.z;
     if (world)
         bright *= worldQueryLightMap(world, pos);
-    bright = bright > 0.0f ? bright : 0.0f;
+    bright = maxF(bright, 0.0f);
     r += scene.colC[0] * bright;
     g += scene.colC[1] * bright;
     b += scene.colC[2] * bright;
     r += scene.ambient[0];
     g += scene.ambient[1];
     b += scene.ambient[2];
-    r = clamp(r, 0.0f, 255.0f);
-    g = clamp(g, 0.0f, 255.0f);
-    b = clamp(b, 0.0f, 255.0f);
+    r = minF(maxF(r, 0.0f), 255.0f);
+    g = minF(maxF(g, 0.0f), 255.0f);
+    b = minF(maxF(b, 0.0f), 255.0f);
     return (int)r | (int)g << 8 | (int)b << 16;
 }
+#endif

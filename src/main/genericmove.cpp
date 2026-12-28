@@ -6,6 +6,8 @@
 #include "objectlists.h"
 #include "vec.h"
 
+#ifdef NONMATCHING
+// 371 of 374: one branch is a likely one where retail's is not, and the next one follows from it (0x00141EF0, 0x00141F00).
 float worldFindStandHeight(_worldHeader *w, Point3 at, float radius);
 int objectMoveWithWorldCollision(Point3 *pos, Point3 way, float radius, int kind, Point3 *hit);
 extern ListHead objectGrid[120][120];
@@ -107,3 +109,4 @@ int GameObject::genericMove(Point3 way, GameObject *other)
     }
     return met;
 }
+#endif

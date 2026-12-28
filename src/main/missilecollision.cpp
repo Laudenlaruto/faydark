@@ -1,0 +1,136 @@
+// MissileWeapon::msg_collision (main/Prop), on its own.
+#define MISSILEWEAPON_RUN       // fCC is read with a sign
+#include "gameobject.h"
+#include "body.h"
+#include "autoprop.h"
+#include "monsters.h"
+#include "vec.h"
+
+// The dodge skill as far as the missile's collision needs it (skill.h cannot be included next to creature.h: both
+// declare Spell). Its vptr is at 0x60; vfn11 is the virtual at vtable slot 0x60.
+class SkillDodge {
+public:
+    char pad00[0x60];
+    virtual void vfn0();
+    virtual void vfn1();
+    virtual void vfn2();
+    virtual void vfn3();
+    virtual void vfn4();
+    virtual void vfn5();
+    virtual void vfn6();
+    virtual void vfn7();
+    virtual void vfn8();
+    virtual void vfn9();
+    virtual void vfn10();
+    virtual int vfn11(int a, int b);
+    float getDeflectionChance(int level);
+};
+
+// A player character, as far as the missile's collision needs it.
+class Player : public Creature {
+public:
+    int slot;                   // 0x3C0
+    void playerBlockSparks(int hit);
+};
+int playerGetSkillRank(int player, int skill);
+void matIdent(Matrix33 *m);
+extern SkillDodge *skills[];    // skills[2] is the dodge skill
+
+void matRot(Matrix33 *a, int axis, short angle);
+
+// Something came into its way. What is no creature stops it (a barrel or the like is hit); a friend of its owner does not. The special arrows of a player
+// stick in the monster (0) or hurt in their own way (1, 5, 6). Then the target may turn it aside, or is struck: fCC is 1 when a monster was hurt, 3 for a
+// player and 2 when it only stops.
+void MissileWeapon::msg_collision(GameObject *other)
+{
+    if (fCC)
+        return;
+    GameObject *owner = 0;
+    if (f4C.first)
+        owner = (GameObject *)f4C.first->object;
+    if (other) {
+        if (!(other->flags & 0x20)) {
+            if (typeid(*other) == typeid(AutoContainer))
+                other->msg_hurt(0.0f, 0, 0);
+            fCC = 2;
+            return;
+        }
+        if (owner && (owner->flags & 0x20) && !((Creature *)owner)->isEnemy(other))
+            return;
+    }
+    if ((other->flags & 0x20) && owner && (owner->flags & 0x40)) {
+        if (other->flags & 0x40)
+            return;
+        if (other->flags & 0x1000000)
+            return;
+        if (fD0 == 0) {
+            listOnewayLink(&f124, (ListHead *)other, other);
+            fF4 = findClosestShadowBall(other);
+            if (fF4 && typeid(*other) != typeid(Skeleton)) {
+                _modelHeader *model = other->getModel();
+                if (model) {
+                    Creature *c = (Creature *)other;
+                    Point3 at;
+                    Matrix33 turn;
+                    Matrix33 mine;
+                    modelGetShadowPos(model, &c->animation, c->pos, c->heading, fF4, &at, 0, &turn, c->speedScale);
+                    matTranspose(&turn, &turn);
+                    matIdent(&mine);
+                    matRot(&mine, 2, heading);
+                    matMul((Matrix33 *)&f100, &mine, &turn);
+                }
+            } else {
+                listDestroy(&f124);
+            }
+            flags |= 1;
+        }
+        if (fD0 == 1) {
+            fE8 = 0x20;
+            fE4 = 10000;
+        } else if (fD0 == 5) {
+            fE8 = 0x400;
+            fE4 = 10000;
+        } else if (fD0 == 6) {
+            fE8 = 0x80;
+            fE4 = 10000;
+        }
+    }
+    if (!other)
+        return;
+    Player *player = 0;
+    int chance = 0;
+    if (other->flags & 0x40) {
+        player = (Player *)other;
+        chance = (int)(((SkillDodge *)skills[2])->getDeflectionChance(playerGetSkillRank(player->slot, 2)) * 100.0f);
+    } else if ((other->flags & 0x20) && ((Creature *)other)->fD8) {
+        chance = skills[2]->vfn11(0, (int)worldDifficulty);
+    }
+    if ((int)((unsigned)syncRand() % 100 + 1) < chance) {
+        if (other->flags & 0x40)
+            player->playerBlockSparks(0);
+        if (f1BC && f1C0)
+            new (blockAlloc(sizeof(PhProp))) PhProp(pos, f1BC, f1C0, 1, 0x2A, 0, 1.0f);
+        objectAddToDeleteList(this);
+        return;
+    }
+    if (!other)
+        return;
+    if (other->flags & 0x20) {
+        int result;
+        if (owner)
+            result = gameAttackResolver(other, owner, fD4, fD8, fE4, fDC, fE0, fE8, f128, false);
+        else
+            result = gameAttackResolver(other, this, fD4, fD8, fE4, fDC, fE0, fE8, f128, false);
+        if (result == 1) {
+            if (other->flags & 0x40)
+                fCC = 3;
+            else
+                fCC = 1;
+        } else {
+            fCC = 2;
+        }
+    } else {
+        if (typeid(*other) == typeid(PushPhysicsProp))
+            fCC = 2;
+    }
+}

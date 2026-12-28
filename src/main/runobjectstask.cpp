@@ -3,6 +3,9 @@
 #include "objectlists.h"
 #include "net.h"
 
+#ifdef NONMATCHING
+// Retail's frame has 16 bytes at sp+0 that nothing uses; with an unused Point3 at the start of the function this is retail's code to the byte (229 of 231
+// as it stands). The same mark: lightCharacterShadow, lightSetupForCharacter, iatan2, matMakeTransYaw, matMakeTransYawScale, matMakeYPRScale34_ReallySlow.
 extern ListHead ghostObjectGrid[120][120];
 int gameIsPaused();
 
@@ -76,3 +79,4 @@ void runObjectsTask()
             o->msg_run();
     }
 }
+#endif

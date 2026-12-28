@@ -4,6 +4,8 @@
 #include "body.h"           // Quat
 #include "vec.h"
 
+#ifdef NONMATCHING
+// 109 of 113, same size: q * v * conjugate(q); retail works out the products of the first multiplication in another order. It returns out.
 // *out = a * b.
 inline void quatMultiply(Quat *out, const Quat *a, const Quat *b)
 {
@@ -35,3 +37,4 @@ Point3 *quatTransform(Point3 *out, Quat *q, Point3 *v)
     out->z = p.z;
     return out;
 }
+#endif

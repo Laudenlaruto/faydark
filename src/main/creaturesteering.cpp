@@ -3,6 +3,8 @@
 #include "creature.h"
 #include "vec.h"
 
+#ifdef NONMATCHING
+// 336 of 340: the height that is added to from.z the second time stands in f1 and f0, ours in f2 and f1.
 float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who, GameObject **hit, int a, int b);
 
 inline float nearer(float a, float b) { return b < a ? b : a; }
@@ -90,3 +92,4 @@ Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *i
     }
     return steer;
 }
+#endif

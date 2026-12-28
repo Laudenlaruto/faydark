@@ -2,6 +2,8 @@
 #include "gameobject.h"
 #include "creature.h"
 
+#ifdef NONMATCHING
+// 229 instructions of 229; three stand in another order (the store of lastUsed comes one place later than retail's).
 int cdIsBusy();
 
 // Goes on with the pictures that are read from the disc: puts the one that has come into free blocks of the buffer and asks for the next.
@@ -9,17 +11,17 @@ void item::picProcess()
 {
     if (!picsToLoad)
         return;
-    int cur = picInProgress;
-    if (cur >= 0)
-        picList[cur].lastUsed = drawFrameNm;
+    if (picInProgress >= 0)
+        picList[picInProgress].lastUsed = drawFrameNm;
     if (picLoadFinished) {
+        int cur = picInProgress;
         picTexture *t = (picTexture *)picList[cur].texture;
         *t = *(picTexture *)picLoadBuffer;
+        char *from = picLoadBuffer + t->dataOffset;
         picList[cur].lastUsed = drawFrameNm;
+        int left = t->qwc;
         int *link = 0;
         int n = 0;
-        char *from = picLoadBuffer + t->dataOffset;
-        int left = t->qwc;
         while (left) {
             int part = left < 80 ? left : 79;
             left -= part;
@@ -45,14 +47,17 @@ void item::picProcess()
                 *link = (int)block;
             else
                 t->firstBlock = block;
-            block[0] = part | (left ? 0x20000000 : 0x60000000);
+            if (!left)
+                block[0] = part | 0x60000000;
+            else
+                block[0] = part | 0x20000000;
             link = &block[1];
             memcpy(&block[4], from, part * 16);
             from += part * 16;
         }
         picList[cur].blocks[n] = -1;
-        t->flags = -0x5805;
         t->dataOffset = 0;
+        t->flags = -0x5805;
         picInProgress = -1000000;
         picLoadFinished = 0;
     }
@@ -62,14 +67,16 @@ void item::picProcess()
     for (int i = 0; i < 64; i++) {
         if (picList[i].name[0] && picList[i].blocks[0] == -1) {
             pic *p = picFind(picList[i].name);
-            if (p) {
-                cdLoadAsync((char *)D_00454320, picLoadBuffer, &picLoadFinished, p->size << 11, p->offset << 11);
-                picsToLoad = 1;
-                picInProgress = i;
-                picList[i].lastUsed = drawFrameNm;
-                return;
+            if (!p) {
+                picList[i].blocks[0] = -2;
+                continue;
             }
-            picList[i].blocks[0] = -2;
+            cdLoadAsync((char *)D_00454320, picLoadBuffer, &picLoadFinished, p->size << 11, p->offset << 11);
+            picsToLoad = 1;
+            picInProgress = i;
+            picList[i].lastUsed = drawFrameNm;
+            break;
         }
     }
 }
+#endif
