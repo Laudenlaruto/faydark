@@ -9573,3 +9573,10 @@ tls1_new src/lib/ssleay-0.9.1b/ssl/t1_lib.c
 tlsv1_base_method src/lib/ssleay-0.9.1b/ssl/t1_lib.c
 OnDrawSelf__5VIWnd                            src/engine/viwnd_drawself.cpp
 MCA_Process__FPi src/main/mcaprocess.cpp
+routeAddNode__FG6Point3 src/main/routeclear.cpp
+routeDrawLattice__Fv src/main/routeclear.cpp
+msg_run__10HolyStrike src/main/holystrikerun.cpp
+msg_collision__10HolyStrikeP10GameObject src/main/holystrikecollision.cpp
+msg_run__13HammerOfWrath src/main/hammerofwrathrun.cpp
+msg_run__12ShockOfFrost src/main/shockoffrostrun.cpp
+run__16SpellConeOfFrostG6Point3s src/main/spellconeoffrostrun.cpp

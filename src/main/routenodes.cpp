@@ -1,43 +1,23 @@
-// Route lattice nodes: 512 records of 64 bytes.
-//   0x0C  unsigned short neighbours[12]  (low 15 bits)
-//   0x24  short links[]                   indexed by the other node
-//   0x34  short count
-//   0x38  unsigned short next             (free list)
-//   0x3A  short parent                    (-2 when free)
-struct RouteNode {
-    short x[29];
-    short parent;
-    short rest[2];
-};
-
-extern unsigned char nodes_00438F08[];
-extern int nodeused;
-extern int freeroot;
+// routeUnrollVnode (unit main/routeClear).
+#include "creature.h"
+#include "route.h"
 
 // Frees node `n` and everything that was hanging off it.
 void routeUnrollVnode(int n)
 {
-    unsigned char *b = nodes_00438F08;
-    int o = n * 64;
-    int off = o + 0x30;
-    unsigned char *e = (unsigned char *)(off + (int)b);
-    int p = *(short *)(e + 10);
-    int cnt;
-    int i;
-    if (p == -2)
+    int owner = nodes_00438F08[n].parent;
+    if (owner == -2)
         return;
-    *(unsigned short *)(e + 8) = freeroot;
-    *(short *)(e + 10) = -2;
+    int count = nodes_00438F08[n].count;
+    nodes_00438F08[n].count = 0;
+    nodes_00438F08[n].parent = -2;
+    nodes_00438F08[n].next = freeroot;
     freeroot = n;
     nodeused--;
-    cnt = *(short *)(e + 4);
-    *(short *)(e + 4) = 0;
-    for (i = 0; i < cnt; i++) {
-        unsigned int c = ((unsigned short *)(o + (nodes_00438F08 + 12)))[i] & 0x7FFF;
-        RouteNode *nb = (RouteNode *)nodes_00438F08;
-        short *q = (short *)((unsigned char *)nb + 4);
-        q[16 + c * 32 + p] = -1;
-        if (nb[c].parent == p)
+    for (int i = 0; i < count; i++) {
+        int c = nodes_00438F08[n].neighbours[i].node();
+        nodes_00438F08[c].links[owner] = -1;
+        if (nodes_00438F08[c].parent == owner)
             routeUnrollVnode(c);
     }
 }

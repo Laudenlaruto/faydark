@@ -69,7 +69,7 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    int eRand();
+    unsigned int eRand();
     virtual ~Spell();
     virtual void run(Point3 p, short heading);
     virtual void draw();
@@ -89,68 +89,63 @@ public:
     virtual void run(Point3 p, short heading);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 187/402 aligned, size 0x5D4 vs 0x650; retail keeps the Point3 temporaries and the
-// ring-of-particles constants in registers/stack slots differently (not investigated further).
+template <class T> inline float randf(T *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
+
+inline void lightSetRadius(Light *l, float radius)
+{
+    l->radius = radius;
+    l->worldRadius = radius;
+    float falloff = 1.0f / (radius * radius);
+    l->intensity = falloff;
+    l->worldDirZ = falloff;
+}
+
 // A spray of frost, puffs and ice shards fans out from p within the rank's angle, a damaging dummy projectile is
 // launched every eighth frame, and the light pulses.
 void SpellConeOfFrost::run(Point3 p, short heading)
 {
-    Point3 at = p;
-    float spread = (float)(int)((float)skill->getRankValue(2, rank) * 182.0444336f);
-    float scale = (float)skill->getRankValue(1, rank) * 0.01f + 1.0f;
-    Point3 vel;
+    int spread = (int)(skill->getRankValue(2, rank) * 182.04444f);
+    float scale = skill->getRankValue(1, rank) * 0.01f + 1.0f;
+    Point3 vel, start;
+    short a;
+    float speed;
     for (int i = 0; i < 15; i++) {
-        int ang = heading + (int)(((float)eRand() * 0.000015258789f - 0.5f) * spread);
-        int a = ang;
-        float speed = (float)eRand() * 0.000015258789f * 74.0f * scale;
+        a = heading + (int)((randf(this) - 0.5f) * spread);
+        speed = randf(this) * 74.0f * scale;
         vel.x = icos(a) * speed;
         vel.y = isin(a) * speed;
-        vel.z = ((float)eRand() * 0.000015258789f - 0.5f) * 6.0f * scale;
-        float t = (float)eRand() * 0.000015258789f;
-        Point3 v2;
-        v2 = vel * t;
-        Point3 d;
-        d = v2 * 0.01666666567f;
-        Point3 np;
-        np = d + at;
-        P_AddParticle(&primary, &np, &v2, 0.0f);
+        vel.z = (randf(this) - 0.5f) * 6.0f * scale;
+        start = p + vel * randf(this) * 0.016666666f;
+        P_AddParticle(&primary, &p, &vel, 0.0f);
     }
+    int wide = (int)(spread * 0.999977f);
     for (int i = 0; i < 6; i++) {
-        int ang = heading + (int)(((float)eRand() * 0.000015258789f - 0.5f) * spread);
-        unsigned int a = ang;
-        float speed = (((float)eRand() * 0.000015258789f * 0.1999999881f + 0.8999999762f) * 60.0f) * scale;
+        a = heading + (int)((randf(this) - 0.5f) * wide);
+        speed = (randf(this) * 0.2f + 0.9f) * 60.0f * scale;
         vel.x = icos(a) * speed;
         vel.y = isin(a) * speed;
-        vel.z = ((float)eRand() * 0.000015258789f - 0.5f) * 4.0f * scale;
-        P_AddParticle(&puff, &at, &vel, 0.0f);
+        vel.z = (randf(this) - 0.5f) * 4.0f * scale;
+        P_AddParticle(&puff, &p, &vel, 0.0f);
     }
+    wide = (int)(spread * 1.748988f);
     if (eRand() % 5 == 0) {
         for (int i = 0; i < 24; i++) {
-            int ang = heading + (int)(((float)eRand() * 0.000015258789f - 0.5f) * spread);
-            short a = ang;
+            a = heading + (int)((randf(this) - 0.5f) * wide);
             eRand();
             vel.x = icos(a) * 42.0f;
             vel.y = isin(a) * 42.0f;
-            vel.z = ((float)eRand() * 0.000015258789f - 0.5f) * 17.0f * scale;
-            P_AddParticle(&ice, &at, &vel, 0.0f);
+            vel.z = (randf(this) - 0.5f) * 17.0f * scale;
+            P_AddParticle(&ice, &p, &vel, 0.0f);
         }
     }
     if ((frameNm & 7) == 0) {
-        short a = heading + (int)(((float)eRand() * 0.000015258789f - 0.5f) * spread);
-        vel.x = 2.0f * (icos(a) * 74.0f) * scale;
-        vel.y = 2.0f * (isin(a) * 74.0f) * scale;
+        a = heading + (int)((randf(this) - 0.5f) * spread);
+        vel.x = icos(a) * 74.0f * 2.0f * scale;
+        vel.y = isin(a) * 74.0f * 2.0f * scale;
         vel.z = 0.0f;
-        float dmg = (float)skill->getRankValue(0, rank) * 0.1333333254f;
-        void *mem = blockAlloc(0x74);
-        if (mem)
-            new (mem) DummyDamager(at, vel, 0x2D, 10, 0x12, dmg, 0x80C040, caster, 1);
+        float damage = skill->getRankValue(0, rank) * 0.13333333f;
+        new (blockAlloc(0x74)) DummyDamager(p, vel, 0x2D, 10, 0x12, damage, 0x80C040, caster, 1);
     }
-    float r = (float)((int)(isin(frameNm * 1000) * 6.0f) + 108);
-    light.radius = r;
-    light.worldRadius = r;
-    light.intensity = 1.0f / (r * r);
-    light.worldDirZ = light.intensity;
+    lightSetRadius(&light, (int)(isin(frameNm * 1000) * 6.0f) + 108);
     lightUpdatePosition(&light);
 }
-#endif

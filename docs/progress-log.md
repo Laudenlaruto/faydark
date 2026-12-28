@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): spells and the route lattice
+- Matched (7): msg_collision__10HolyStrikeP10GameObject, msg_run__10HolyStrike, msg_run__12ShockOfFrost, msg_run__13HammerOfWrath, routeAddNode__FG6Point3, routeDrawLattice__Fv, run__16SpellConeOfFrostG6Point3s.
+- route.h: `RouteWay` (node() and set()) for a node's neighbours; heapIndex, next and generation named. routeUnrollVnode is natural code now.
+- Drafts: routePlot (routeplot.cpp, 4771/4827 with registers and stack offsets ignored; four 80-byte areas of its frame are unexplained),
+  routeMakeLattice (only the unused reads of the cycle counter have no C++ form), SpellConeOfFire::run, HolyStrike::msg_draw and
+  SpellPlanarSteelEffect::run (unused room in the frame). These wait for the owner: do not list them.
+
 ## 2026-12-28 (unattended): draft fixes, MCA_Process
 - Matched (1): MCA_Process__FPi.
 - Drafts closer to retail after comparing called functions, constants and field offsets column by column (this found

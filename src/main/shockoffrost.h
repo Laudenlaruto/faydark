@@ -13,15 +13,16 @@ public:
     Light light;                // 0x58
     short rank;                 // 0x94
     char pad96[2];
-    short tilt;                 // 0x98
-    char pad9A[0x9C - 0x9A];
+    int tilt;                   // 0x98: turns the model (msg_draw uses the low half)
     Point3 vel;                 // 0x9C
-    char padA8[0xC0 - 0xA8];
+    Point3 spark1;              // 0xA8: two places that circle around the bolt, where sparks come from
+    Point3 spark2;              // 0xB4
     int stop;                   // 0xC0: frame it expires
     int fC4;
     Skill *skill;               // 0xC8
     int fCC;
     ShockOfFrost(Point3 at, short heading, int rank, GameObject *caster, Skill *skill);
+    void msg_run();
 };
 
 #endif

@@ -1,48 +1,38 @@
-// HolyStrike::msg_draw (unit main/SkillHolyStrike), on its own: the HolyStrike object is not declared yet. Its position
-// sits at 0x10 and its flight direction in the xy plane at 0x6C/0x70.
+// HolyStrike::msg_draw (unit main/SkillHolyStrike), on its own: the HolyStrike object as holystrikector.cpp has it.
 #include "gameobject.h"
 #include "creature.h"
+#include "list.h"
+#include "vec.h"
 
-extern "C" float sqrtf(float);
 float isin(int a);
-struct _texture;
-extern _texture *haloTexture5;
 extern int frameNm;
+extern _texture *haloTexture5;
 
-class HolyStrike : public GameObject {
+class HolyStrike : public Projectile {
 public:
-    char pad4C[0x6C - sizeof(GameObject)];
-    float dirX;                 // 0x6C
-    float dirY;                 // 0x70
+    ListHead f54;               // 0x54: the owner's link
+    ListHead targets;           // 0x58
+    char pad5C[0x6C - 0x5C];
+    Point3 dir;                 // 0x6C: how it flies
     void msg_draw();
 };
 
+// *r = *a + *b.
+inline void vecAdd(Point3 *r, const Point3 *a, const Point3 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
+
 #ifdef NONMATCHING
-// NONMATCHING: first draft, 18/85 aligned, size 0xDC vs 0x15C; retail runs the normalisation and the sums through stack
-// Point3 temporaries (an inlined vector helper) that this flat version folds away.
-// A flashing halo sprite drawn one unit off the strike along its sideways direction.
+// NONMATCHING: 60 of 85 instructions, frame 64 instead of 176: this function has 16 bytes of outgoing arguments, although no call in
+// it passes any on the stack, and 96 unused bytes behind the three points. Three switched-off P_Line calls (from pos to
+// pos + side, pos + up and pos + dir) give exactly that, and then everything matches; that needs the project owner's agreement.
+// A spinning golden halo that pulses, just above and beside the bolt.
 void HolyStrike::msg_draw()
 {
-    Point3 side;
-    side.x = dirY;
-    side.y = -dirX;
-    side.z = 0.0f;
-    float inv = 1.0f / sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
-    side.x *= inv;
-    side.y *= inv;
-    side.z *= inv;
-    Point3 up;
-    up.x = 0.0f;
-    up.y = 0.0f;
-    up.z = 1.0f;
     Point3 at;
-    at.x = side.x + up.x;
-    at.y = side.y + up.y;
-    at.z = side.z + up.z;
-    at.x += pos.x;
-    at.y += pos.y;
-    at.z += pos.z;
-    P_FaceSprite(at, 5.0f, isin(frameNm << 10) * 250.0f + 5000.0f, 0xFA, 0xC8, 0x64, 0x80, haloTexture5,
-                 (short)(frameNm << 9), 3);
+    Point3 side(dir.y, -dir.x, 0.0f);
+    Point3 up(0.0f, 0.0f, 1.0f);
+    side *= 1.0f / sqrtf(dot(side, side));
+    vecAdd(&at, &side, &up);
+    at += pos;
+    P_FaceSprite(at, 5.0f, isin(frameNm << 10) * 250.0f + 5000.0f, 250, 200, 100, 128, haloTexture5, frameNm << 9, 3);
 }
 #endif

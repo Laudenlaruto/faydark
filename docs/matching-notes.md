@@ -1067,3 +1067,7 @@ inline of its own (`area(r)`).
 - **A maximum whose operand is computed twice** in retail is a macro, `#define MAX(a, b) ((a) > (b) ? (a) : (b))`, not an inline function.
 - **A call that is not turned into a tail call** although its value is unused: the callee returns something the caller tests or drops.
 - **src/engine is compiled with `-G0`** (since 2026-12-28): a draft there that needed small data to be addressed with `lui` may simply match now.
+- One variable declared above several loops, instead of one per loop, changes the scheduling around calls and the registers: try it when instructions
+  sit on the wrong side of a `jal`.
+- Elements of a small class type give `(base + offset) + index` addresses where a plain array gives another order (`RouteWay` in route.h).
+- An early `return` in an inline function gives the reversed float compare (`c.lt.s` / `bc1t`) that an `if` around the block does not.

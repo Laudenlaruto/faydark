@@ -3,25 +3,34 @@
 
 #include "item.h"
 
+// A way from one lattice node to another.
+struct RouteWay {
+    unsigned short bits;            // the node; the top bit is set on every way that is made
+
+    int node() const { return bits & 0x7FFF; }
+    void set(int n) { bits = n | 0x8000; }
+};
+
 // Route lattice node: 512 records of 64 bytes in nodes_00438F08.
 struct RouteLatticeNode {
     Point3 pos;                     // 0x00
-    unsigned short neighbours[12];  // 0x0C (low 15 bits)
-    short links[8];                 // 0x24 indexed by the other node
-    short count;                    // 0x34
-    short pad36;                    // 0x36
-    unsigned short next;            // 0x38 free list
-    short parent;                   // 0x3A (-2 when free)
-    int f3C;                        // 0x3C
+    RouteWay neighbours[12];        // 0x0C
+    short links[8];                 // 0x24 per cluster: the nearest of its nodes that leads here (-1 = none)
+    short count;                    // 0x34 of neighbours
+    short heapIndex;                // 0x36 routePlot: place in the heap (-1 = not in it yet, -2 = done)
+    short next;                     // 0x38 free list; routePlot: the node the way comes from
+    short parent;                   // 0x3A cluster it belongs to (-1 = the lattice itself, -2 = free)
+    int generation;                 // 0x3C routePlot: search that heapIndex and next belong to
 };
 
-// Cache entry of 8 recently used clusters (0x20 bytes each) in clustercache.
+// Cache entry of 8 recently used clusters (0x20 bytes each) in clustercache: the nodes made for a place that is no lattice node.
 struct RouteCluster {
     int node;                       // 0x00
     int lastUsed;                   // 0x04
-    int pad08[4];
-    int state;                      // 0x18 (-2 when free)
-    int pad1C;
+    Point3 pos;                     // 0x08
+    float radius;                   // 0x14
+    int state;                      // 0x18 what the request wanted (RouteQueue::f2C; -1 = a start, -2 = free)
+    int f1C;                        // 0x1C
 };
 
 extern RouteLatticeNode nodes_00438F08[512];
