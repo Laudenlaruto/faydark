@@ -1,14 +1,13 @@
 // Vehicle::finalizePosition (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 134/284 aligned, size 0x470 vs 0x45c: layout and call order match, the frame is 288 against 272 (one Point3 temp
-// too many) and the loops keep different pointers in saved registers than retail (this+12*i walkers, hoisted constants).
-#ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
+#include "vecptr.h"
 
 class GameObject;
 void objectUpdateInGrid(GameObject *o);
 extern int frameNm;
-extern const float D_004821BC;
+
+inline float length(const Point3 &v) { return __builtin_sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); }
 
 class Wheel {
 public:
@@ -24,7 +23,7 @@ public:
     char pad2B4[0x2C4 - 0x2B4];
     float prevLoad[4];          // 0x2C4
     char pad2D4[0x348 - 0x2D4];
-    float speedSq;              // 0x348
+    float speed;                // 0x348
     char pad34C[0x3E8 - 0x34C];
     int wheelCount;             // 0x3E8
     char pad3EC[0x41C - 0x3EC];
@@ -61,75 +60,49 @@ public:
 // and velocity. Returns 1 if an impulse was applied at once, else 0.
 int Vehicle::finalizePosition()
 {
-    Point3 dd;
+    Point3 rel;
     Point3 hit;
     Point3 v;
-    Point3 c;
-    Point3 p;
-    Point3 t;
-    Point3 s;
-    Point3 *wp = wheelPos;
-    char *b = (char *)this;
-    for (int i = 0; i < wheelCount; i++, b += 12) {
-        Point3 *w = (Point3 *)(b + 0x534);
-        matTransform(w, &orient, (Point3 *)(b + 0x4D4));
-        w->x += pos.x;
-        *(float *)(b + 0x538) += pos.y;
-        *(float *)(b + 0x53C) += pos.z;
+    for (int i = 0; i < wheelCount; i++) {
+        matTransform(&wheelPos[i], &orient, &wheelOffset[i]);
+        wheelPos[i] += pos;
     }
     down.x = -orient.m[6];
     down.y = -orient.m[7];
     down.z = -orient.m[8];
     objectUpdateInGrid((GameObject *)this);
-    int o = 0x6C0;
-    for (int i = 0; i < wheelCount; i++, o += 12) {
-        float r = rayHit(&wp[i], &down, *wheelRay[i] * 39.0f, &hit);
-        int found = r != D_004821BC;
+    int i;
+    for (i = 0; i < wheelCount; i++) {
+        float r = rayHit(&wheelPos[i], &down, *wheelRay[i] * 39.0f, &hit);
+        int found = r != -9999.0f;
         prevLoad[i] = load[i];
-        load[i] = 0;
+        load[i] = 0.0f;
         if (found) {
             if (r < 1.0f) {
                 if (r < load[i]) {
-                    v = getParticleVelocity(&wp[i]);
-                    c = v;
-                    if (impulse(&wp[i], &hit, &c, 0.5f, 0, 0))
+                    r = load[i];
+                    v = getParticleVelocity(&wheelPos[i]);
+                    if (impulse(&wheelPos[i], &hit, &v, 0.5f, 0, 0))
                         return 1;
                 }
                 load[i] = 1.0f - r;
-                *(float *)((char *)&wp[i] + 0x198) = hit.x;
-                *(float *)((char *)&wp[i] + 0x19C) = hit.y;
-                *(float *)((char *)this + o + 0x14) = hit.z;
+                hitPoint[i].x = hit.x;
+                hitPoint[i].y = hit.y;
+                hitPoint[i].z = hit.z;
             }
         }
     }
-    for (int i = 0; i < wheelCount; i++) {
-        float k = 1.0f - load[i];
-        Point3 s;
-        s.z = down.z * k;
-        s.x = down.x * k;
-        s.y = down.y * k;
-        float len = *wheelRay[i] * 39.0f;
-        t.x = s.x * len;
-        t.y = s.y * len;
-        t.z = s.z * len;
-        p.y = wp[i].y + t.y;
-        p.z = wp[i].z + t.z;
-        p.x = wp[i].x + t.x;
-        contact[i] = p;
-        Point3 d = contact[i] - pos;
-        dd = d;
-        matUntransform(&local[i], &orient, &dd);
-        Point3 w = getParticleVelocity(&contact[i]);
-        wheelVelocity[i] = w;
+    for (i = 0; i < wheelCount; i++) {
+        contact[i] = wheelPos[i] + down * (1.0f - load[i]) * (*wheelRay[i] * 39.0f);
+        rel = contact[i] - pos;
+        matUntransform(&local[i], &orient, &rel);
+        wheelVelocity[i] = getParticleVelocity(&contact[i]);
         wheels[i]->FinalizePosition();
     }
     resolveCreatureCollisions();
-    float sq = vel.x * vel.x + vel.y * vel.y + vel.z * vel.z;
-    float z = 0.0f;
-    speedSq = sq;
-    if (sq < z)
-        speedSq = z;
+    speed = length(vel);
+    if (speed < 0.0f)
+        speed = 0.0f;
     lastFrame = frameNm;
     return 0;
 }
-#endif

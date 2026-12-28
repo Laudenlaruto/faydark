@@ -1,15 +1,17 @@
 // Vehicle::doSuspension (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft: spring and damper per wheel, a trial integration step to see where the wheels would end up, the state put back,
-// then the corrected spring forces applied; the saved copies and loop shapes follow retail, scheduling and registers do not.
-#ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
+#include "vecptr.h"
 
 struct Quat {
     float v[4];
 };
 void quatToMat(Matrix33 *m, Quat *q);
-extern const float D_004821D0;
+
+static inline void clear(Point3 *v)
+{
+    v->z = v->y = v->x = 0.0f;
+}
 
 class Vehicle {
 public:
@@ -21,10 +23,9 @@ public:
     Point3 savedSpin;           // 0x278
     Point3 trialPos;            // 0x284
     char pad290[0x2A4 - 0x290];
-    float load[4];              // 0x2A4
-    char pad2B4[0x2C4 - 0x2B4];
-    float prevLoad[4];          // 0x2C4
-    char pad2D4[0x3E8 - 0x2D4];
+    float load[8];              // 0x2A4
+    float prevLoad[8];          // 0x2C4
+    char pad2E4[0x3E8 - 0x2E4];
     int wheelCount;             // 0x3E8
     char pad3EC[0x43C - 0x3EC];
     Quat quat;                  // 0x43C
@@ -48,77 +49,88 @@ public:
     void accumForceAndTorque(Point3 *at, Point3 *force, int a);
     void getNewRotAndPos(Point3 *force, Point3 *torque, float dt, int a, int b);
     void doSuspension();
+
+    // startGuessForce, stopGuessForce and queryGuessPosition (stubs13.cpp), written out here
+    void startGuess()
+    {
+        savedVel = vel;
+        savedSpin = spin;
+        savedPos = pos;
+        savedQuat = quat;
+        clear(&force);
+        clear(&torque);
+    }
+    void stopGuess()
+    {
+        getNewRotAndPos(&force, &torque, 1.0f / 60.0f, 0, 1);
+        trialPos = pos;
+        trialOrient = orient;
+        vel = savedVel;
+        spin = savedSpin;
+        pos = savedPos;
+        quat = savedQuat;
+        quatToMat(&orient, &quat);
+    }
+    void guessPosition(Point3 *out, Point3 *local)
+    {
+        matTransform(out, &trialOrient, local);
+        add(out, &trialPos);
+    }
 };
 
 // Computes each wheel's spring force, takes a trial step to see where the wheels end up, then applies the corrected forces.
 void Vehicle::doSuspension()
 {
-    float spring[4];
+    float spring[8];
+    float next[8];
     Point3 t;
     Point3 w;
     Point3 r;
-    savedVel = vel;
-    savedSpin = spin;
-    savedPos = pos;
-    savedQuat = quat;
-    force.x = force.y = force.z = torque.x = torque.y = 0.0f;
-    torque.z = 0.0f;
-    for (int i = 0; i < wheelCount; i++) {
-        float x = load[i];
-        if (x == 0.0f) {
-            spring[i] = 0.0f;
-            continue;
-        }
-        float *ray = wheelRay[i];
-        spring[i] = x * -ray[1];
-        if (!f860) {
-            float d = x - prevLoad[i];
-            float k = ray[2];
-            if (x < prevLoad[i])
-                k = k * ray[3];
-            spring[i] = spring[i] + d * 60.0f * -k;
-        }
-        t = down * spring[i];
-        accumForceAndTorque(&local[i], &t, 1);
-    }
-    getNewRotAndPos(&force, &torque, D_004821D0, 0, 1);
-    trialOrient = orient;
-    trialPos = pos;
-    quatToMat(&orient, &quat);
-    vel = savedVel;
-    spin = savedSpin;
-    pos = savedPos;
-    quat = savedQuat;
     Point3 up;
-    up.z = -trialOrient.m[8];
-    up.x = -trialOrient.m[6];
-    up.y = -trialOrient.m[7];
-    float next[4];
-    for (int i = 0; i < wheelCount; i++) {
-        if (spring[i] == 0.0f) {
-            next[i] = 0.0f;
-            continue;
+    int i;
+    startGuess();
+    for (i = 0; i < wheelCount; i++) {
+        float x = load[i];
+        if (x != 0.0f) {
+            float *ray = wheelRay[i];
+            spring[i] = x * -ray[1];
+            if (!f860) {
+                float d = x - prevLoad[i];
+                float k = ray[2];
+                if (x < prevLoad[i])
+                    k *= ray[3];
+                spring[i] = spring[i] + d * 60.0f * -k;
+            }
+            scaled(&t, &down, spring[i]);
+            accumForceAndTorque(&local[i], &t, 1);
+        } else {
+            spring[i] = 0.0f;
         }
-        matTransform(&w, &trialOrient, &local[i]);
-        w += trialPos;
-        r = w - contact[i];
-        next[i] = load[i] + (up.x * r.x + up.y * r.y + r.z * up.z) / (*wheelRay[i] * 39.0f);
     }
-    for (int i = 0; i < wheelCount; i++) {
-        if (load[i] == 0.0f && next[i] == 0.0f)
-            continue;
-        float *ray = wheelRay[i];
-        float s = next[i] * -ray[1];
-        if (!f860) {
-            float d = next[i] - prevLoad[i];
-            float k = ray[2];
-            if (next[i] < prevLoad[i])
-                k = k * ray[3];
-            s = s + d * 60.0f * -k;
+    stopGuess();
+    set(&up, -trialOrient.m[6], -trialOrient.m[7], -trialOrient.m[8]);
+    for (i = 0; i < wheelCount; i++) {
+        if (spring[i] != 0.0f) {
+            guessPosition(&w, &local[i]);
+            sub(&r, &w, &contact[i]);
+            next[i] = load[i] + dot(up, r) / (*wheelRay[i] * 39.0f);
+        } else {
+            next[i] = 0.0f;
         }
-        float m = (s + spring[i]) * 0.5f;
-        t = down * m;
-        accumForceAndTorque(&local[i], &t, 0);
+    }
+    for (i = 0; i < wheelCount; i++) {
+        if (load[i] != 0.0f || next[i] != 0.0f) {
+            float *ray = wheelRay[i];
+            float s = next[i] * -ray[1];
+            if (!f860) {
+                float speed = (next[i] - prevLoad[i]) * 60.0f;
+                float k = ray[2];
+                if (next[i] < prevLoad[i])
+                    k *= ray[3];
+                s = s + speed * -k;
+            }
+            scaled(&t, &down, (s + spring[i]) * 0.5f);
+            accumForceAndTorque(&local[i], &t, 0);
+        }
     }
 }
-#endif

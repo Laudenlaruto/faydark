@@ -11,24 +11,17 @@ extern int queueEnd;
 extern int queueStart;
 
 // Queues a memory card command; when the queue wraps onto its start, waits a little.
-#ifdef NONMATCHING
-// unverified: left by an interrupted run
 void MCA_Cmd(int cmd, int a, int b, int c)
 {
-    queueCmd *q = &commandQueue[queueEnd];
-    int next = queueEnd + 1;
-    if (next == 0x100)
-        next = 0;
-    q->cmd = cmd;
-    q->a = a;
-    q->b = b;
-    q->c = c;
-    queueEnd = next;
+    commandQueue[queueEnd].cmd = cmd;
+    commandQueue[queueEnd].a = a;
+    commandQueue[queueEnd].b = b;
+    commandQueue[queueEnd].c = c;
+    queueEnd++;
+    if (queueEnd == 256)
+        queueEnd = 0;
     if (queueEnd == queueStart) {
-        int i = 0xFF;
-        do {
-            i -= 0x20;
-        } while (i >= 0);
+        for (int i = 0; i < 256; i++)
+            ;
     }
 }
-#endif

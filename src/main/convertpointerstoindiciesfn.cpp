@@ -8,11 +8,11 @@ extern PlayerGold tempPlayerStruct[];
 // The index of the item a pointer stands for (-1 = none).
 static inline int indexOfItem(PlayerGold *pl, item::description *it)
 {
-    int page, k;
     if (it == 0)
         return -1;
-    for (page = 0; page < 3; page++) {
-        for (k = 0; k < pl->pages[page].used; k++) {
+    for (int page = 0; page < 3; page++) {
+        PlayerGold::InventoryPage *pg = &pl->pages[page];
+        for (int k = 0; k < pg->used; k++) {
             if ((item::description *)&pl->pages[page].slots[k] == it)
                 return k + page * 1000;
         }
@@ -21,28 +21,21 @@ static inline int indexOfItem(PlayerGold *pl, item::description *it)
 }
 
 #ifdef NONMATCHING
-// NONMATCHING draft, 63/191 aligned (0x328 vs 0x318): retail multiplies p once, keeps player+8 / temp+8 in s1/s0 and walks the
-// equipped slots by offset (t3 from 0x5580) with the search inlined per slot; ours rebuilds the bases. Retail pads the inner search loop's bnez with three nops (the known short-loop blocker),
-// does the three searches (equipped x16, weaponSets x2, weaponSets[2]) as separate inlined copies and packs the temp copy.
+// NONMATCHING: 145 of 202 rows equal, four instructions long: retail reaches the slots of both structures by one offset that
+// runs from 0x5580, and the page's items by page * 0x1208 in one register (ours splits it in two).
 void convertPointersToIndicies(int p)
 {
     playerPrintPaperDoll(p);
-    PlayerGold *pl = &player[p];
+    tempPlayerStruct[p] = player[p];
     PlayerGold *tmp = &tempPlayerStruct[p];
-    int i, k;
-
-    *tmp = *pl;
-    item::description **q = tmp->equipped;
-    item::description **r = pl->equipped;
-    for (i = 15; i >= 0; i--, q++, r++)
-        *(int *)q = indexOfItem(pl, *r);
-    q = tmp->weaponSets;
-    r = pl->weaponSets;
-    for (i = 1; i >= 0; i--, q++, r++)
-        *(int *)q = indexOfItem(pl, *r);
+    PlayerGold *pl = &player[p];
+    for (int i = 0; i < 16; i++)
+        *(int *)&tmp->equipped[i] = indexOfItem(pl, pl->equipped[i]);
+    for (int i = 0; i < 2; i++)
+        *(int *)&tmp->weaponSets[i] = indexOfItem(pl, pl->weaponSets[i]);
     *(int *)&tmp->weaponSets[2] = indexOfItem(pl, pl->weaponSets[2]);
-    for (i = 0; i < 3; i++) {
-        for (k = 0; k < tmp->pages[i].used; k++)
+    for (int i = 0; i < 3; i++) {
+        for (int k = 0; k < tmp->pages[i].used; k++)
             item::pack((item::description *)&tmp->pages[i].slots[k]);
     }
 }

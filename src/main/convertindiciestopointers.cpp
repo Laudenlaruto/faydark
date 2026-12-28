@@ -4,16 +4,15 @@
 
 void playerPrintPaperDoll(int p);
 
-// The item an index stands for (-1 = none); retail inlines this once per equipped slot.
+// The item an index stands for (-1 = none).
 static inline item::description *itemOfIndex(PlayerGold *pl, int idx)
 {
-    int base, page, k;
     if (idx == -1)
         return 0;
-    base = 0;
-    for (page = 0; page < 3; page++, base += 1000) {
-        for (k = 0; k < pl->pages[page].used; k++) {
-            if (k + base == idx)
+    for (int page = 0; page < 3; page++) {
+        PlayerGold::InventoryPage *pg = &pl->pages[page];
+        for (int k = 0; k < pg->used; k++) {
+            if (k + page * 1000 == idx)
                 return (item::description *)&pl->pages[page].slots[k];
         }
     }
@@ -21,25 +20,21 @@ static inline item::description *itemOfIndex(PlayerGold *pl, int idx)
 }
 
 #ifdef NONMATCHING
-// NONMATCHING: 92/191 aligned (0x320 vs 0x2f0; ours takes an extra saved register s7 and re-derives the player base per
-// search). Retail's search loop pads the inner bnez with three nops and keeps the page
-// stride in a2 (0x1208) and the index base in t2 (+1000); the three searches (equipped x16, weaponSets x2, weaponSets[2]) are
-// separate inlined copies.
+// NONMATCHING: 143 of 188 rows equal, one instruction long: retail takes `player + 8` only after the first loop (ours keeps
+// it in an extra saved register from the start) and loads `used` into another register.
 void convertIndiciesToPointers(int p)
 {
     PlayerGold *pl = &player[p];
-    int i, k;
-
-    for (i = 2; i >= 0; i--) {
-        for (k = 0; k < pl->pages[i].used; k++)
+    int i;
+    for (int i = 0; i < 3; i++) {
+        for (int k = 0; k < pl->pages[i].used; k++)
             item::unpack((item::description *)&pl->pages[i].slots[k]);
     }
     item::description **q = pl->equipped;
-    for (i = 15; i >= 0; i--, q++)
+    for (int i = 0; i < 16; i++, q++)
         *q = itemOfIndex(pl, (int)*q);
-    q = pl->weaponSets;
-    for (i = 1; i >= 0; i--, q++)
-        *q = itemOfIndex(pl, (int)*q);
+    for (int i = 0; i < 2; i++)
+        pl->weaponSets[i] = itemOfIndex(pl, (int)pl->weaponSets[i]);
     pl->weaponSets[2] = itemOfIndex(pl, (int)pl->weaponSets[2]);
     playerPrintPaperDoll(p);
 }

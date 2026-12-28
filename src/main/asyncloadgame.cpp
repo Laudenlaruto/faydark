@@ -1,7 +1,10 @@
 // asyncLoadGame (unit main/convertPointersToIndicies): the memory card state machine behind loading a saved game: configure, browse,
 // fade out, read the slot into the texture cache buffer, copy it to the RAM slot, load it and fade back in.
-struct DirEnt {
-    char b[0x40];
+struct DirEnt {                 // a save on the card
+    unsigned long long created;
+    unsigned long long changed;
+    char pad10[0x10];
+    char name[0x20];            // 0x20
 };
 struct SlotBuf {
     char b[0xB29C8];
@@ -37,10 +40,6 @@ extern DirEnt sortedDir[];
 extern DirEnt quickLoadStamp;
 extern SlotBuf ramSlot;
 extern char loadName[];
-extern char D_00474DE8[];
-extern char D_00474DF8[];
-extern char D_00474D98[];
-extern char D_00474E08[];
 extern char D_007F7FE0[];
 extern unsigned short hudFooterUni[];
 
@@ -58,7 +57,7 @@ void undoBrowser(void);
 void startProgress(void);
 void drawProgress(void);
 int MCA_Busy(void);
-int MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, int b, int c, int d);
 void textureReleaseCacheBuffer(void);
 void texturePrepareToLockCacheBuffer(void);
 SlotBuf *textureLockCacheBuffer(void);
@@ -71,66 +70,52 @@ void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float 
 void memcardTitle(unsigned short *buf);
 void hudShowMsg(unsigned short *title, unsigned short *a, unsigned short *b, int x, int y, int z);
 
-#ifdef NONMATCHING
-// NONMATCHING draft, 245/392 aligned (0x630 vs 0x5b4; frame 640 vs 592): ours hoists the -1/1 constants into s0/s1 and the quick-load
-// stamp pointer, where retail reloads them at each use and keeps only s0. Written from the asm (state 0 fade out, 1 prepare the cache buffer, 2 read the slot, 3 wait for the fade, 4 copy
-// and load, 5 wait for the level name, 9 error message). The size of the slot copy and the flare clamp are inferred from the asm.
 void asyncLoadGame(void)
 {
     unsigned short title[0x100];
     char name[0x40];
 
-    for (;;) {
-        if (ranConfig == 0) {
-            int r = runConfigure(0, textGetString(D_00474DE8), 0);
-            if (r == -1) {
-                ranConfig = 1;
-                newMode(-1, 0);
-                popPause(0);
-                return;
-            }
-            if (r != 1)
-                return;
-            ranConfig = r;
+again:
+    if (ranConfig == 0) {
+        int r = runConfigure(0, textGetString("menu_loadgame"), 0);
+        if (r == -1) {
+            ranConfig = 1;
+            goto cancel;
         }
-        if (ranBrowser == 0) {
-            int r = runBrowser(textGetString(D_00474DF8));
-            if (r == -1) {
-                newMode(-1, 0);
-                popPause(0);
-                return;
-            }
-            if (r < 0) {
-                if (r == -2) {
-                    ranConfig = 0;
-                    continue;
-                }
-            } else if (r == 0) {
-                return;
-            } else if (r == 1) {
-                ranBrowser = r;
-                flareDelta_00486CB4 = 0x10;
-                syncState = 0;
-                if (frontEndWasRunning != 0 && fullLaunchOK != 0)
-                    frontEndCleanUp(0);
-                hudResetFadeScreen(0);
-                prepareBrowserUndo();
-                quickLoadStamp = sortedDir[browserSlot];
-                startProgress();
-            }
+        if (r != 1)
+            return;
+        ranConfig = r;
+    }
+    if (ranBrowser == 0) {
+        int r = runBrowser(textGetString("MemcardLoad"));
+        switch (r) {
+        case -1:
+            goto cancel;
+        case -2:
+            ranConfig = 0;
+            goto again;
+        case 0:
+            return;
+        case 1:
+            ranBrowser = r;
+            flareDelta_00486CB4 = 0x10;
+            syncState = 0;
+            if (frontEndWasRunning != 0 && fullLaunchOK != 0)
+                frontEndCleanUp(0);
+            hudResetFadeScreen(0);
+            prepareBrowserUndo();
+            quickLoadStamp = sortedDir[browserSlot];
+            startProgress();
+            break;
         }
-        break;
     }
     if (syncState != 9)
         drawProgress();
-    {
-        int a = flareDelta_00486CB4 + flareAlpha_00486CB0;
-        if (a > 0x80)
-            a = 0x80;
-        if (a < 0)
-            a = 0;
-        flareAlpha_00486CB0 = a;
-    }
+    flareAlpha_00486CB0 += flareDelta_00486CB4;
+    if (flareAlpha_00486CB0 > 0x80)
+        flareAlpha_00486CB0 = 0x80;
+    if (flareAlpha_00486CB0 < 0)
+        flareAlpha_00486CB0 = 0;
     if (MCA_Busy() != 0)
         return;
     if (errorCondition != 0 && syncState != 9) {
@@ -163,7 +148,7 @@ void asyncLoadGame(void)
     case 2:
         localBuffer_1170 = textureLockCacheBuffer();
         if (localBuffer_1170 != 0) {
-            MCA_Cmd(0, (int)D_007F7FE0, 1, 0);
+            MCA_Cmd(0, (int)quickLoadStamp.name, 1, 0);
             MCA_Cmd(3, (int)localBuffer_1170, 0xB29C8, 0);
             MCA_Cmd(1, 0, 0, 0);
             syncState++;
@@ -200,22 +185,22 @@ void asyncLoadGame(void)
             newMode(-1, 0);
             MC_SavingOrLoading = 0;
             frontEndWasRunning = -1;
-            padInitPadIndexMap();
             MC_LastModeSuccessful = 1;
+            padInitPadIndexMap();
         }
         break;
     case 9:
-        usprintf(hudFooterUni, textGetString(D_00474D98), (float)padBackButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
+        usprintf(hudFooterUni, textGetString("MemcardBack"), (float)padBackButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
         memcardTitle(title);
-        hudShowMsg(title, textGetString(D_00474E08), hudFooterUni, 0x80, 0, 0);
+        hudShowMsg(title, textGetString("MemcardCantLoad"), hudFooterUni, 0x80, 0, 0);
         if (netLocalPad[whichPad].pad[3] & padBackButton) {
             if (frontEndWasRunning != 0)
                 gameBailFromGameLoop = 1;
             actionCoolOff = 0xF;
             frontEndWasRunning = -1;
+            floorDrawEnable = 1;
             objectDrawEnable = 1;
             coreClearColor = oldClearColor_1171;
-            floorDrawEnable = 1;
             MC_SavingOrLoading = 0;
             gameNoDraw = 0;
             undoBrowser();
@@ -224,5 +209,8 @@ void asyncLoadGame(void)
         }
         break;
     }
+    return;
+cancel:
+    newMode(-1, 0);
+    popPause(0);
 }
-#endif

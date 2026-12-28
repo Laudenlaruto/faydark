@@ -7,28 +7,34 @@
 struct Tweek {
     short a, b;
     float x, y, z;
-    Tweek() {}
-    Tweek(short a_, short b_, float x_, float y_, float z_) : a(a_), b(b_), x(x_), y(y_), z(z_) {}
+    void set(short a_, short b_, float x_, float y_, float z_)
+    {
+        Tweek v;
+        v.a = a_;
+        v.b = b_;
+        v.x = x_;
+        v.y = y_;
+        v.z = z_;
+        *this = v;
+    }
 };
 
 #ifdef NONMATCHING
-// NONMATCHING draft, 65/224 aligned (0x380 vs 0x320): written from the asm (each entry is built in its own 16-byte temporary at
-// sp+0xA0.. and copied into the table with ldl/ldr/sdl/sdr, which the constructor temporaries reproduce). Retail loads the float
-// constants one at a time, ours schedules them earlier; the struct is unit-private.
+// NONMATCHING: right size and the same instructions; the registers of the first entries differ (retail loads -935 before 991
+// and forms the address of t[i] 80 bytes later), 107 of 200 rows equal.
 void getTweeks(int i, short *a, short *b, Point3 *out)
 {
     Tweek t[10];
-
-    t[0] = Tweek(0x3DF, -0x3A7, -18.0f, -6.0f, 3.0f);
-    t[1] = Tweek(0x29C, -0xFE4, 12.0f, 2.0f, 1.0f);
-    t[2] = Tweek(0x4AA, 0, -21.0f, -5.0f, 11.0f);
-    t[3] = Tweek(0, 0, -21.0f, 9.0f, 8.0f);
-    t[4] = Tweek(0x23A, 0xB0, -29.0f, 3.0f, 0.0f);
-    t[5] = Tweek(0, 0, -22.0f, 5.0f, 7.0f);
-    t[6] = Tweek(0, 0, -28.0f, 4.0f, -7.0f);
-    t[7] = Tweek(0, 0, -24.0f, 4.0f, -1.0f);
-    t[8] = Tweek(0x2CC, 0x119, -27.0f, 2.0f, 0.0f);
-    t[9] = Tweek(0, 0, -24.0f, 9.0f, 2.0f);
+    t[0].set(0x3DF, -0x3A7, -18.0f, -6.0f, 3.0f);
+    t[1].set(0x29C, -0xFE4, 12.0f, 2.0f, 1.0f);
+    t[2].set(0x4AA, 0, -21.0f, -5.0f, 11.0f);
+    t[3].set(0, 0, -21.0f, 9.0f, 8.0f);
+    t[4].set(0x23A, 0xB0, -29.0f, 3.0f, 0.0f);
+    t[5].set(0, 0, -22.0f, 5.0f, 7.0f);
+    t[6].set(0, 0, -28.0f, 4.0f, -7.0f);
+    t[7].set(0, 0, -24.0f, 4.0f, -1.0f);
+    t[8].set(0x2CC, 0x119, -27.0f, 2.0f, 0.0f);
+    t[9].set(0, 0, -24.0f, 9.0f, 2.0f);
     *a = t[i].b;
     *b = t[i].a;
     matUntransform34Vec(out, &worldCameraMatrix, (Point3 *)&t[i].x);

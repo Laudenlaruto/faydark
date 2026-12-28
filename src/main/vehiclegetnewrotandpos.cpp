@@ -1,9 +1,11 @@
 // Vehicle::getNewRotAndPos (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 149/277 aligned, size 0x454 vs 0x450: same frame and structure (integrate, two clamps, move, turn); retail keeps
-// &spin, &fwd, &top and &up in s2..s5 and `b` in s6 (seven saved registers), we only save five and rematerialise the addresses.
+// NONMATCHING: 27 of 276 rows differ, same size. Left: the stretch from the spin update to the three vectors; retail reads spin.x at
+// this+0x4B0 there although it already has &spin in a register, and moves none of the reads of orient and no store of the up vector in
+// front of the spin stores.
 #ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
+#include "vecptr.h"
 
 extern "C" float acosf(float);
 class GameObject;
@@ -32,94 +34,47 @@ public:
     void getNewRotAndPos(Point3 *force, Point3 *torque, float dt, int a, int b);
 };
 
-extern const float D_0048219C;
-extern const float D_004821A0;
-
-static inline Point3 cross(Point3 *a, Point3 *b)
-{
-    Point3 r;
-    r.x = a->y * b->z - a->z * b->y;
-    r.y = a->z * b->x - a->x * b->z;
-    r.z = a->x * b->y - a->y * b->x;
-    return r;
-}
-
-static inline void scale(Point3 *out, Point3 *v, float k)
-{
-    out->x = v->x * k;
-    out->y = v->y * k;
-    out->z = v->z * k;
-}
-
-static inline Point3 scaled(Point3 *v, float k)
-{
-    Point3 r;
-    r.x = v->x * k;
-    r.y = v->y * k;
-    r.z = v->z * k;
-    return r;
-}
-
-static inline void add(Point3 *a, Point3 *b)
-{
-    a->x += b->x;
-    a->y += b->y;
-    a->z += b->z;
-}
-
-// Integrates the forces over dt into the velocity and spin, keeps the pitch and roll inside their limits, then moves and turns the
 // body. Unless b is set it also rebuilds the collision box and puts the vehicle back in its grid cell.
 void Vehicle::getNewRotAndPos(Point3 *force, Point3 *torque, float dt, int a, int b)
 {
-    Point3 t;
-    Point3 v;
+    Point3 *s = &spin;
+    vel += *force * invMass * dt;
+    spin.x += torque->x * invInertia.x * dt;
+    spin.y += torque->y * invInertia.y * dt;
+    spin.z += torque->z * invInertia.z * dt;
+
     Point3 up;
     Point3 fwd;
     Point3 row;
     Point3 right;
     Point3 top;
-    Point3 *pv = &vel;
-    Point3 *ps = &spin;
-    Point3 *pf = &fwd;
-    Point3 *pt = &top;
-    Point3 *pu = &up;
-    float z = 0.0f;
-    scale(&v, force, invMass);
-    scale(&t, &v, dt);
-    add(pv, &t);
-    spin.x += torque->x * invInertia.x * dt;
-    spin.y += torque->y * invInertia.y * dt;
-    spin.z += torque->z * invInertia.z * dt;
-    up.x = z;
-    up.y = z;
-    fwd.z = -orient.m[5];
-    row.z = orient.m[2];
-    fwd.x = -orient.m[3];
-    fwd.y = -orient.m[4];
-    row.x = orient.m[0];
-    row.y = orient.m[1];
-    up.z = 1.0f;
-    right = cross(&fwd, &up);
-    top = cross(&right, &fwd);
-    float ang = acosf(dot(top, row)) * D_0048219C - 90.0f;
-    if (ang <= -pitchLimit && spin.y < z)
-        spin.y = z;
-    if (pitchLimit <= ang && spin.y > 0.0f)
-        spin.y = 0.0f;
+    set(&up, 0.0f, 0.0f, 1.0f);
+    set(&fwd, -orient.m[3], -orient.m[4], -orient.m[5]);
+    set(&row, orient.m[0], orient.m[1], orient.m[2]);
+    cross(&right, &fwd, &up);
+    cross(&top, &right, &fwd);
+    float ang = acosf(dot(top, row)) * 57.2948f - 90.0f;
+    if (ang <= -pitchLimit) {
+        if (spin.y < 0.0f)
+            spin.y = 0.0f;
+    }
+    if (ang >= pitchLimit) {
+        if (spin.y > 0.0f)
+            spin.y = 0.0f;
+    }
     matUntransform(&top, &orient, &up);
-    ang = acosf(dot(fwd, top)) * D_004821A0 - 90.0f;
-    if (ang <= -rollLimit && spin.x < 0.0f)
-        spin.x = 0.0f;
-    if (rollLimit <= ang && spin.x > 0.0f)
-        spin.x = 0.0f;
-    Point3 e;
-    Point3 d;
-    scale(&d, &vel, 39.0f);
-    scale(&e, &d, dt);
-    add(&pos, &e);
-    Point3 w;
-    scale(&w, &spin, dt);
-    changeOrientation(w);
+    ang = acosf(dot(fwd, top)) * 57.2948f - 90.0f;
+    if (ang <= -rollLimit) {
+        if (spin.x < 0.0f)
+            spin.x = 0.0f;
+    }
+    if (ang >= rollLimit) {
+        if (spin.x > 0.0f)
+            spin.x = 0.0f;
+    }
+
+    pos += vel * 39.0f * dt;
+    changeOrientation(*s * dt);
     if (!b) {
         f874 = 0;
         buildCollisionBox();

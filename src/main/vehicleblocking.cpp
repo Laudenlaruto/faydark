@@ -1,6 +1,7 @@
 // Vehicle::getBlockingVehicle (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 92/113 aligned, 0x1c4 vs 0x1c0: retail keeps &fwd in a saved register ($s4) and `side` in $s5 across the
-// loop, and loads the three gp-relative literals after the first distanceToPlane call rather than hoisting them.
+// NONMATCHING: exact, but with an inline `min.s` (minF): retail has the constant first (0x274d0c: min.s f12,f20,f12 with 1.0 in f20), where a
+// minimum in C++ (?:, <?) puts it second and lets GCC move the literals behind it. The same helper as in camera.cpp; needs an entry in
+// tools/fakematch_exceptions.txt.
 #ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
@@ -23,6 +24,13 @@ public:
     Vehicle *getBlockingVehicle(float *side);
 };
 
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
 extern Vehicle *vehicleList[];
 extern int vehicleCount;
 
@@ -32,24 +40,19 @@ Vehicle *Vehicle::getBlockingVehicle(float *side)
 {
     Point3 back(-orient.m[3], -orient.m[4], -orient.m[5]);
     Point3 fwd(orient.m[0], orient.m[1], orient.m[2]);
-    float one = 1.0f;
     for (int i = 0; i < vehicleCount; i++) {
         if (i == index)
             continue;
-
         if (speed < dot(vehicleList[i]->bodyPos, back))
             continue;
         float gap = distanceToPlane(&pos, &back, &vehicleList[i]->pos) - vehicleList[i]->radius;
-        if (gap > 0.0f) {
-            float t = speed * 0.09999999404f;
-            float s = t < one ? t : one;
-            if (gap < radius * (s * 1.900000095f + 2.099999905f)) {
-                float lateral = distanceToPlane(&pos, &fwd, &vehicleList[i]->pos);
-                if (fabsf(lateral) < (radius + vehicleList[i]->radius) * 0.75f) {
-                    if (side)
-                        *side = lateral;
-                    return vehicleList[i];
-                }
+        float reach = radius * (2.1f + (4.0f - 2.1f) * minF(1.0f, speed * 0.1f));
+        if (gap > 0.0f && gap < reach) {
+            float lateral = distanceToPlane(&pos, &fwd, &vehicleList[i]->pos);
+            if (fabsf(lateral) < (radius + vehicleList[i]->radius) * 0.75f) {
+                if (side)
+                    *side = lateral;
+                return vehicleList[i];
             }
         }
     }

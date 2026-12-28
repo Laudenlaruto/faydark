@@ -1,6 +1,6 @@
 // Vehicle::doSteering (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 211/297 aligned, size 0x484 vs 0x4c4: the chase branch and the step limiting match up to scheduling; the
-// normalisation of the heading and the velocity (dir at sp+0x10 written through a pointer, y/z reloaded) is not reproduced.
+// NONMATCHING: exact, but only with inline `min.s`/`max.s` (minF, maxF): retail has the constant first (0x274e18: min.s f0,f0,f12 with 1.0 in f0),
+// where C++ (?:, if, <?) puts it second. The same helper as in camera.cpp; needs an entry in tools/fakematch_exceptions.txt.
 #ifdef NONMATCHING
 #include "player.h"
 #include "math3d.h"
@@ -10,12 +10,23 @@ extern "C" float atan2f(float, float);
 extern "C" float acosf(float);
 extern char cutMode;
 extern int gameControlPaused;
-extern const float D_004821F4;
-extern const float D_004821F8;
-extern const float D_004821FC;
-extern const float D_00482200;
-extern const float D_00482204;
-extern const float D_00482208;
+
+#define DT (1.0f / 60.0f)
+
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+// Makes `v` one long; its length before.
+static inline float normalize(Point3 &v)
+{
+    float len = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    v *= 1.0f / len;
+    return len;
+}
 
 struct PlayerSlot {
     char pad0000[0x5570];
@@ -95,8 +106,7 @@ void Vehicle::doSteering()
     if (hold)
         return;
     float diff = f360 - f35C;
-    float t = 1.0f < speedSq * D_004821F4 ? 1.0f : speedSq * D_004821F4;
-    float lim = f35C + diff * t;
+    float lim = f35C + diff * minF(1.0f, speedSq / 15.0f);
     float aim;
     if (chase) {
         if (target) {
@@ -106,8 +116,8 @@ void Vehicle::doSteering()
             else
                 aim = -lim;
         } else {
-            float a = atan2f(f7BC, -f7C0) * D_004821F8;
-            float b = atan2f(f254, -f258) * D_004821F8;
+            float a = atan2f(f7BC, -f7C0) * 57.2948f;
+            float b = atan2f(f254, -f258) * 57.2948f;
             float half = f354 * 0.5f;
             aim = b - a;
             if (!f3FC) {
@@ -128,7 +138,7 @@ void Vehicle::doSteering()
             if (lim < aim)
                 aim = lim;
         }
-        steer += (aim - steer) * 0.25f * D_004821FC;
+        steer += (aim - steer) * 0.25f * (60.0f * DT);
         return;
     }
     float stick = pad[driver].stick;
@@ -150,39 +160,35 @@ skip:
         stick = 0.0f;
     if (cutMode)
         stick = f2F0;
+    float ang = 0.0f;
     Point3 v = vel;
     Point3 dir(orient[0], orient[1], 0.0f);
-    float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y);
-    dir *= inv;
-    float len2 = v.x * v.x + v.y * v.y + v.z * v.z;
-    float k = 1.0f / len2;
-    v *= k;
-    float ang = 0.0f;
-    if (2.0f < len2)
-        ang = 90.0f - acosf(dot(v, dir)) * D_00482200;
+    normalize(dir);
+    float len = normalize(v);
+    if (len > 2.0f)
+        ang = 90.0f - acosf(dot(v, dir)) * 57.2948f;
     ang *= 0.5f;
     float want;
     if (driver != -1 && (stick < 0.0f ? -stick : stick) > 0.125f)
         want = ang + lim * -stick;
     else
         want = ang;
-    float cur = steer;
     float step;
-    if (cur < want)
-        step = f358 * D_00482204;
-    else if (want < cur)
-        step = -f358 * D_00482208;
+    if (steer < want)
+        step = f358 * DT;
+    else if (steer > want)
+        step = -f358 * DT;
     else
         step = 0.0f;
-    if (0.0f < step) {
-        if (want < cur + step)
-            step = want - cur;
+    if (step > 0.0f) {
+        if (steer + step > want)
+            step = want - steer;
     }
     if (step < 0.0f) {
-        if (cur + step < want)
-            step = want - cur;
+        if (steer + step < want)
+            step = want - steer;
     }
-    steer = cur + step;
+    steer += step;
     if (steer < -lim)
         steer = -lim;
     if (lim < steer)

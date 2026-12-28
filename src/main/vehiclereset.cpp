@@ -1,7 +1,4 @@
 // Vehicle::Reset (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 71/136 aligned, 0xC bytes smaller (0x22c vs 0x240): retail keeps the 0.0f in $f20 across the calls and uses
-// a 0x90 frame with an extra Point3 temp stored on the stack; we rematerialise the zero and use a 0x70 frame.
-#ifdef NONMATCHING
 #include "math3d.h"
 #include "body.h"
 
@@ -90,42 +87,44 @@ public:
     void Reset(int kind);
 };
 
+static inline void set(Point3 &p, float x, float y, float z)
+{
+    p.x = x;
+    p.y = y;
+    p.z = z;
+}
+
 // Puts the vehicle back at its start: still, facing its start heading, wheels reset, tuned from its spec.
 void Vehicle::Reset(int kind)
 {
     refreshSettings();
     spec = &allVehicleSpecs[kind];
-    spin.z = 0.0f;
     pos = start;
-    velocity.x = spin.z;
-    velocity.y = spin.z;
-    velocity.z = spin.z;
+    set(velocity, 0.0f, 0.0f, 0.0f);
+    set(spin, 0.0f, 0.0f, 0.0f);
     resetFrame = frameNm;
-    spin.x = spin.z;
-    spin.y = spin.z;
     f868 = 0;
     f404 = 0;
-    f350 = spin.z;
-    f2F0 = spin.z;
+    f350 = 0.0f;
+    f2F0 = 0.0f;
     f410 = 0;
     Matrix34 m;
     matMakeTransYaw(&m, pos, heading + 0x4000);
     matToQuaternion(&quat, &m);
     quatToMat(&orient, &quat);
     for (int i = 0; i < wheelCount; i++) {
-        suspension[i] = spin.z;
-        suspension[i + 8] = spin.z;
+        suspension[i] = suspension[i + 8] = 0.0f;
     }
-    f2F4 = spec->f30 * 0.07999999821f;
+    f2EC = 0.0f;
+    f2E4 = f2EC;
+    f2E8 = f2EC;
     f320 = f2EC;
+    f2F8 = 1.0f / drivenWheels;
+    f40C = 0;
+    f2F4 = spec->f30 * 0.08f;
+    f408 = 0;
     f328 = f2EC;
     f3B8 = f2EC;
-    f2E4 = f2EC;
-    f40C = 0;
-    f408 = 0;
-    f2F8 = 1.0f / drivenWheels;
-    f2EC = 0.0f;
-    f2E8 = f2EC;
     f6D = 0;
     f6E = 0;
     f6C = 0;
@@ -136,6 +135,5 @@ void Vehicle::Reset(int kind)
             first = i;
     }
     if (first != -1)
-        f340 = spec->f04 / (spec->f00 / f390) * 0.01666666567f * wheels[first]->f17C;
+        f340 = spec->f04 / (spec->f00 / f390) * (1.0f / 60.0f) * wheels[first]->f17C;
 }
-#endif

@@ -1,9 +1,10 @@
 // Vehicle::doMisc (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft: gravity, wheel and seat forces, then the lava steam particles; the control flow follows retail, the register
-// allocation and the particle block's scheduling have not been worked on.
+// NONMATCHING: 24 of 322 rows differ, same size, all in the wheel loop: retail walks local[] and wheelVelocity[] with two pointers and a
+// counter, GCC makes one of them here.
 #ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
+#include "vecptr.h"
 
 class GameObject {
 public:
@@ -13,8 +14,6 @@ struct ParticleDef;
 extern ParticleDef lavaSteamParticle;
 extern Point3 nullp;
 extern int frameNm;
-extern const float D_004821C8;
-extern const float D_004821CC;
 void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *angle, float f);
 
 class Wheel {
@@ -66,12 +65,27 @@ public:
     void doMisc();
 };
 
+static inline float randf(void *o) { return ((GameObject *)o)->eRand() * (1.0f / 65536.0f); }
+
+// A random point not further than 1 from the origin.
+static inline void randomInSphere(void *o, Point3 *r)
+{
+    do {
+        r->x = randf(o) * 2.0f - 1.0f;
+        r->y = randf(o) * 2.0f - 1.0f;
+        r->z = randf(o) * 2.0f - 1.0f;
+    } while (dot(*r, *r) > 1.0f);
+}
+
 // Applies gravity, the wheel forces and the seat loads, then spawns the lava steam particles.
 void Vehicle::doMisc()
 {
     Point3 force;
-    Point3 seat;
+    Point3 at;
     Point3 local2;
+    Point3 vel;
+    Point3 rnd;
+    Point3 pv;
     if (!(f414 & 1)) {
         force.x = 0.0f;
         force.y = 0.0f;
@@ -81,19 +95,17 @@ void Vehicle::doMisc()
     if (!f860) {
         for (int i = 0; i < wheelCount; i++) {
             float k = wheels[i]->f188 ? f370 : f36C;
-            k = k * D_004821C8 * f29C;
-            force.x = wheelVelocity[i].x * k;
-            force.y = wheelVelocity[i].y * k;
-            force.z = wheelVelocity[i].z * k;
+            scaled(&force, &wheelVelocity[i], k * (1.0f / 39.0f) * f29C);
             accumForceAndTorque(&local[i], &force, 0);
         }
     }
     for (int i = 0; i < seatCount; i++) {
         if (seatLoad[i]) {
-            getSeatPosition(i, &seat);
-            matUntransform(&local2, &orient, &seat);
-            force.x = force.y = 0.0f;
-            force.z = (float)-seatLoad[i] * D_004821CC;
+            getSeatPosition(i, &at);
+            matUntransform(&local2, &orient, &at);
+            force.x = 0.0f;
+            force.y = 0.0f;
+            force.z = -seatLoad[i] * (3500.0f / 2.2f);
             accumForceAndTorque(&local2, &force, 0);
             seatLoad[i] = 0;
         }
@@ -106,29 +118,22 @@ void Vehicle::doMisc()
     float rate = 0.0f;
     if (f2E4 == 1.0f) {
         on = 1;
-        rate = (float)((GameObject *)this)->eRand() * (1.0f / 65536.0f) * 10.0f + 5.0f;
+        rate = randf(this) * 50.0f + 10.0f;
     } else if (f2E4 == 0.0f && frameNm % 7 == 0) {
         on = 1;
-        rate = (float)((GameObject *)this)->eRand() * (1.0f / 65536.0f) * 25.0f + 5.0f;
+        rate = randf(this) * 25.0f + 5.0f;
     }
     for (int i = 0; i < smokeCount; i++) {
         if (!on || frameNm % smokeCount != i)
             continue;
-        Point3 vel;
-        Point3 at;
-        Point3 rnd;
         matTransform(&at, &orient, &smoke[i].a);
         at += pos;
         matTransform(&vel, &orient, &smoke[i].b);
         vel *= rate;
-        do {
-            rnd.x = (float)((GameObject *)this)->eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-            rnd.y = (float)((GameObject *)this)->eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-            rnd.z = (float)((GameObject *)this)->eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-        } while (1.0f < dot(rnd, rnd));
+        randomInSphere(this, &rnd);
         rnd *= 4.0f;
         vel += rnd;
-        Point3 pv = getParticleVelocity(&at);
+        pv = getParticleVelocity(&at);
         vel += pv;
         P_AddParticle(&lavaSteamParticle, &at, &vel, 0.0f);
     }

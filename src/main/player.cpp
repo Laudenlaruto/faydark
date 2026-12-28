@@ -29,6 +29,225 @@ float distanceToPlane(Point3 *a, Point3 *b, Point3 *c);
 extern Point3 gameFlatCollidePoints[];      // the four planes of the view frustum, as points and normals
 extern Point3 gameFlatCollideNormals[];
 
+extern PlayerGold player[];
+
+extern "C" {
+char *strcpy(char *dst, const char *src);
+char *strrchr(const char *s, int c);
+unsigned int strlen(const char *s);
+int strcmp(const char *a, const char *b);
+int atoi(const char *s);
+}
+
+void gameNetKick(int a);
+
+extern const char D_00464BA8[];         // "eqcache2.hdr"
+extern const char D_00464BB8[];         // "eqcache.hdr"
+extern const char D_00464BC8[];         // "eqCache header"
+extern const char D_00464BD8[];         // "wcache.hdr"
+extern const char D_00464BE8[];         // "wCache header"
+
+extern "C" void *memset(void *dst, int c, unsigned int n);
+
+extern const char D_004845C8[];         // "%s"
+extern const char D_00464CA8[];         // "wcache.dat"
+extern const char D_00464CB8[];         // "eqcache2.dat"
+extern const char D_00464CC8[];         // "eqcache.dat"
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+extern int drawFrameNm;
+extern int cacheLoadValid;
+extern int cacheLoadDelayTime;
+extern char cacheLoadName[];
+int cdIsBusy(void);
+void cdLoadAsync(char *name, void *dest, char *result, int size, int offset);
+
+extern const char D_004845B0[];         // "cloth"
+extern const char D_004845B8[];         // "%s_%s"
+extern const char D_00464BF8[], D_00464C08[], D_00464C18[], D_00464C28[], D_00464C38[];
+extern const char D_00464C48[], D_00464C58[], D_00464C68[], D_00464C80[], D_00464C98[];
+extern char *racePrefix[10];
+extern "C" char *strstr(const char *s, const char *sub);
+
+extern int gamePlayersPresent;
+extern char interfaceOn;
+
+extern int localPlayersAlive[4];
+extern int localNmPlayersAlive;
+extern int actionButton[4];
+extern pad netLocalPad[4];
+extern const char D_00464E18[];         // "jumpgate"
+extern const char D_004662D8[];         // "pausemenu"
+extern int gameControlPaused;
+extern char hudNetWaiting;
+extern char recallOn;
+int gameIsPaused(void);
+int DLG_Active(void);
+int engineTaskActive(char *name);
+int netGetCameraCustomControl(int player);
+void msgHudRecall(char c);
+
+extern const char D_00466248[], D_00466230[], D_00466220[], D_00466208[], D_004661F0[], D_004661E0[];
+extern const char D_004661C8[], D_004661B0[], D_00465F20[], D_004661A0[], D_00466190[], D_00466180[];
+extern const char D_00466170[], D_00466160[], D_00466150[], D_00466140[], D_00466130[], D_00465F08[];
+extern int healthPotionsLeft[4];    // in this order: the other way round playerGetPotionsLeft depends on the layout
+extern int manaPotionsLeft[4];
+
+extern char netPrediction;
+extern char thereIsACutPlayer;
+void enumerateAlivePlayers(void);
+
+int playerGetSkillRank(int p, int id);
+
+extern int fadeTimer[][7];           // per player: the countdowns and heights of the fading HUD icons
+extern int fadeIconY[][7];
+extern int abilityTable[5][4];          // per class: the starting attributes
+void playerRecomputeWeight(int p);
+void setupDefaultEquipment(int p);
+
+extern const char D_00464B48[];         // "dhs_idled.anm"
+extern const char D_00464B58[];         // "dha_idled.anm"
+extern const char D_00464B68[];         // "l_idled.anm"
+extern const char D_00464B78[];         // "b_idled.anm"
+extern const char D_00464B88[];         // "dw_idled.anm"
+extern const char D_00464B98[];         // "ohw_idled.anm"
+
+extern int spellButton1[4];
+extern int spellButtonUp[4];
+extern int spellButtonDown[4];
+
+void equipItem(int slot, item::description *d, int a);
+
+#include "vec.h"
+extern int gameMultiPlayerMarkersOn;
+extern _texture *haloTexture5;
+
+// Draft, 136/178 aligned, same size: retail keeps the outgoing Point3 at sp+0 and `off` at sp+0x10 (ours the other way round)
+// and numbers the colour/alpha/texture registers differently. `pos + off` (vec.h) is what puts `off` in memory.
+// In a multi-player game, a ring of 45 sprites around the player's feet in the player's marker colour (white-flashing when the
+// health is low), pulsing in size and opacity.
+static inline void vecAdd(Point3 *r, const Point3 *a, const Point3 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
+
+extern int nmPlayersAlive;
+extern int playersAlive[];              // the numbers of the players that are alive
+
+struct LightColor {
+    int r, g, b, a;
+};
+extern LightColor haloColor[];          // per player: the colours of the recall effect's halo and light
+extern LightColor castLightColor[];
+extern char levelName[];
+extern "C" int strcmp(const char *a, const char *b);
+extern "C" char *strcpy(char *dst, const char *src);
+extern char cutMode;
+extern signed char playerRecalled;
+extern signed char recallEnter;
+extern Point3 recallPos[];              // where each player stood when the recall began
+extern const char D_00465FE8[];         // "kelethin"
+extern const char D_00464DB8[];         // "gnomehub"
+extern const char D_00465FF8[];         // "beachhub"
+extern const char D_004846E0[];         // "elfhub"
+extern const char D_004846E8[];         // "airhub"
+extern void gameGetFullLevelName(char *name);
+
+// playerLogInventory moved to isolated.cpp (layout dependent).
+
+// playerAmmoRemaining (the first ammunition item of the first page) is in isolated.cpp: layout dependent.
+
+#include "gameobject.h"
+
+void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
+void matRot(Matrix34 *m, int axis, short angle);
+struct fxWeaponState;
+void fxRunWeapon(item::description *d, _modelHeader *m, fxWeaponState *st, Point3 at, short heading, _modelHeader *m2,
+                 AnimationState *a, float f0, int i0, int i1, float f1, Matrix34 *mat);
+
+// From here on the global `pad` array hides the type name `pad`.
+extern struct pad pad[4];
+extern const char D_00464B58[], D_00464B68[], D_00464B78[], D_00464B88[], D_00464B98[];
+
+extern int cheatMode;
+
+extern SkillTree::Node WarriorSkillTree[];      // each class's feats as the game ships them, ended by the name "END"
+extern SkillTree::Node ClericSkillTree[];
+extern SkillTree::Node ShadowKnightSkillTree[];
+extern SkillTree::Node WizardSkillTree[];
+extern SkillTree::Node RangerSkillTree[];
+
+// (declared here, not in creature.h: one more prototype there changed how compareStatePackets compiles)
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos,
+                               Point3 *dir, float scale);
+
+inline Point3 pointAdd(Point3 *a, Point3 *b) { return Point3(a->x + b->x, a->y + b->y, a->z + b->z); }
+inline Point3 pointScale(Point3 *a, float s) { return Point3(a->x * s, a->y * s, a->z * s); }
+
+
+// Player::castNewStyle is in playercast.cpp: here its code changed with the text before it and with new names in the
+// shared headers.
+
+extern char recallOn;
+extern char interfaceOn;
+extern int gameControlPaused;
+void soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
+extern char D_00465FC8[];       // "hit_mtlplate_bludg_med.anm"
+extern char D_004845F8[];       // "fx.lmp"
+
+inline float dotXY(Point3 *a, Point3 *b) { return a->x * b->x + a->y * b->y; }
+
+extern ParticleDef playerSlamParticle asm("slamParticle_007CB6E0");     // static in the unit; its initialiser is not decompiled yet
+
+// Player::playerDrawWeaponEffects is in isolated.cpp: layout dependent.
+
+#include "particle.h"
+#include "insphere.h"
+extern char D_00465130[];       // "spel_cas_curelw.anm"
+
+extern ParticleDef trailParticleSpark asm("trailParticleSpark_007CB550");   // static in the unit; initialiser not decompiled
+extern ParticleDef blueSpark;
+extern ParticleDef redSpark;
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *a, int index, Point3 *out,
+                               Point3 *out2, float scale);
+
+// The functions of this unit, in the original's order below.
+void playerDeallocateArmorCaches(void);
+void playerRaisePlayer(int p, Point3 at);
+void playerCheckRecallHotKey(void);
+int playerGetPotionsLeft(int p, int mana);
+void resetPlayerAnimations(int p);
+int playerGetFeatRank(int p, long long featId);
+int playerNetDead(void);
+void playerRecallSpell(void);
+int recomputePaperDollModifiers(int p);
+void playerRecomputeAbilityModifiers(void);
+void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex);
+float playerGetSlamDamageAdd(int level);
+
+// Asks for the piece `d` of the armour in `cache` (its picture name, without the extension, names it).
+static inline void loadPiece(ArmorCache *cache, char (*names)[0x80], int k, PlayerGold *g, item::description *d,
+                             _modelHeader **model, _texture **tex)
+{
+    if (gamePlayersPresent && d->entry->texture) {
+        char *name = names[k];
+        item::getPicName(name, g->texIndex, d);
+        name[strlen(name) - 4] = 0;
+        cacheEquipment(name, cache, model, tex);
+    }
+}
+
+// Copies the fields after the name of a feat node.
+inline void copyProps(SkillTree::Node::Props *to, SkillTree::Node::Props *from)
+{
+    to->f20 = from->f20;
+    to->f21 = from->f21;
+    to->f22 = from->f22;
+    to->featId = from->featId;
+    to->f24 = from->f24;
+}
+
+int Player::getSkillRank(int skill)
+{
+    return playerGetSkillRank(slot, skill);
+}
+
 // Spends `cost` of the player's energy; when there is not enough, the special attack in progress is cancelled and the
 // "not enough" sound plays. Returns whether it was paid.
 int Player::consumeEnergy(float cost)
@@ -56,6 +275,31 @@ int Player::outsideFrustum(Point3 *p)
     return 0;
 }
 
+// While charging (state 9) the player runs into things with its charge spell: the enemy in front of it at about the same height
+// is hit, anything else only ends the charge.
+void Player::msg_collision(GameObject *other)
+{
+    if (flags & 0x20000)
+        return;
+    if (f578 != 9)
+        return;
+    SpellCharge *charge = (SpellCharge *)checkIfSpellIsRunning(typeid(SpellCharge));
+    if ((other->flags & 0x1000220) == 0x20 && fabsf(other->pos.z - pos.z) < 60.0f) {
+        charge->hitSomething(other);
+        return;
+    }
+    charge->hitSomething(0);
+}
+
+// Gets the player off a mount: the last animation slot is reset and the state returns to 2.
+void Player::dismount()
+{
+    animation.slots[animation.count - 1].f10 = 1.0f;
+    f578 = (PlayerState)2;
+    f440 = frameNm;
+    animation.slots[animation.count - 1].f14 = (-0.08333333f);
+}
+
 // Whether the player may attack `other`: a creature that is not charmed, not an ally or a player-side object and not
 // invulnerable (flags 8, 0x40, 0x1000000, flags64 0x4000000), unless the creature is marked friendly (flags64 0x800).
 int Player::isEnemy(GameObject *other)
@@ -80,45 +324,25 @@ int Player::isEnemy(GameObject *other)
     return 1;
 }
 
-// Gets the player off a mount: the last animation slot is reset and the state returns to 2.
-void Player::dismount()
+#ifdef NONMATCHING
+// Draft, 63/89 aligned (0x164 vs 0x15c): the body matches; the member destructors are laid out as in retail (list574,
+// anim54C, light4F4, light4B8, list4A8, then slots3C8 backwards) but retail keeps `this` in s1 and computes the array pointer
+// (this + 0x3C8, s2) before the first member destructor, so its null check stays a compare against s2; ours holds `this` in s2
+// and folds the check into `this == -968`.
+// Takes the player's object out of the player table (unless the net prediction owns it) and refreshes the alive list.
+Player::~Player()
 {
-    animation.slots[animation.count - 1].f10 = 1.0f;
-    f578 = (PlayerState)2;
-    f440 = frameNm;
-    animation.slots[animation.count - 1].f14 = (-0.08333333f);
-}
-
-// Whether the animation `name` of the player's resources is playing in one of its animation slots.
-int Player::playerIsAnimPlaying(char *name)
-{
-    void *anim = lumpFindResource((char *)resources->id, name);
-    for (int i = 0; i < animation.count; i++) {
-        if (animation.slots[i].anim == anim)
-            return 1;
+    if (!netPrediction) {
+        if (!f452)
+            player[slot].creature = 0;
+        else
+            thereIsACutPlayer = 0;
+        for (int i = 0; i < 5; i++)
+            player[slot].f5574[i] = 0;
     }
-    return 0;
+    enumerateAlivePlayers();
 }
-
-extern PlayerGold player[];
-
-// The sound of a step: the flags of the item in hand (the first equipped one) pick the sound; 0x80000 when there is none.
-void Player::footFallSound()
-{
-    int flags = 0x80000;
-    item::description *d = player[slot].equipped[4];
-    if (d || (d = player[slot].equipped[10]))
-        flags = d->flags;
-    gameFootstepSound(pos, quiet, 0, flags);
-}
-
-extern "C" {
-char *strcpy(char *dst, const char *src);
-char *strrchr(const char *s, int c);
-unsigned int strlen(const char *s);
-int strcmp(const char *a, const char *b);
-int atoi(const char *s);
-}
+#endif
 
 // Finds an entry of the equipment (or weapon) tables from a name like "helmet12": the name without its extension and trailing
 // number picks the group, the number the entry of it. Returns 0 when there is none.
@@ -158,50 +382,53 @@ EqEntry *eqFind(char *name, int weapon)
     return 0;
 }
 
-// Whether player `p` can block with `action` (11 never): not with a bow in the hand, and only while holding something.
-int playerCanBlock(int p, int action)
+// Loads the headers of the equipment and weapon caches from the disc and turns their offsets into pointers.
+void playerInitArmorCache(void)
 {
-    item::description *weapon = player[p].equipped[2];
-    if (action == 11)
-        return 0;
-    if (weapon && weapon->entry->weaponKind == 4)
-        return 0;
-    PlayerGold *g = &player[p];
-    if (player[p].equipped[2])
-        return 1;
-    if (g->equipped[0])
-        return 1;
-    return player[p].equipped[3] != 0;
+    int size;
+    int small = nmPlayers >= 2 || coreForceSmallCharacters;
+    char *name = small ? (char *)D_00464BA8 : (char *)D_00464BB8;
+    cdDirectoryLookup(name, 0, &size, 0);
+    size = (size + 0x7FF) & ~0x7FF;
+    eqLumpHeader = (char *)memAlloc(size, (char *)D_00464BC8);
+    cdLoad(name, eqLumpHeader, size, 0);
+    nmEqGroups = *(int *)eqLumpHeader;
+    eqGroup = (EqGroup *)(eqLumpHeader + 4);
+    for (int i = 0; i < nmEqGroups; i++) {
+        eqGroup[i].name += (int)eqLumpHeader;
+        eqGroup[i].entries = (EqEntry *)((char *)eqGroup[i].entries + (int)eqLumpHeader);
+    }
+    char *wname = (char *)D_00464BD8;
+    cdDirectoryLookup(wname, 0, &size, 0);
+    size = (size + 0x7FF) & ~0x7FF;
+    wLumpHeader = (char *)memAlloc(size, (char *)D_00464BE8);
+    cdLoad(wname, wLumpHeader, size, 0);
+    nmWGroups = *(int *)wLumpHeader;
+    wGroup = (EqGroup *)(wLumpHeader + 4);
+    for (int i = 0; i < nmWGroups; i++) {
+        wGroup[i].name += (int)wLumpHeader;
+        wGroup[i].entries = (EqEntry *)((char *)wGroup[i].entries + (int)wLumpHeader);
+    }
+    for (int p = 0; p < 4; p++) {
+        cache_007CB770[6][p].isWeapon = 1;
+        cache_007CB770[5][p].isWeapon = 1;
+        cache_007CB770[9][p].isWeapon = 1;
+        cache_007CB770[7][p].isWeapon = 1;
+        cache_007CB770[8][p].isWeapon = 1;
+    }
 }
 
-void gameNetKick(int a);
-
-extern const char D_00464BA8[];         // "eqcache2.hdr"
-extern const char D_00464BB8[];         // "eqcache.hdr"
-extern const char D_00464BC8[];         // "eqCache header"
-extern const char D_00464BD8[];         // "wcache.hdr"
-extern const char D_00464BE8[];         // "wCache header"
-
-extern "C" void *memset(void *dst, int c, unsigned int n);
-
-extern const char D_004845C8[];         // "%s"
-extern const char D_00464CA8[];         // "wcache.dat"
-extern const char D_00464CB8[];         // "eqcache2.dat"
-extern const char D_00464CC8[];         // "eqcache.dat"
-extern "C" int sprintf(char *dst, const char *fmt, ...);
-extern int drawFrameNm;
-extern int cacheLoadValid;
-extern int cacheLoadDelayTime;
-extern char cacheLoadName[];
-int cdIsBusy(void);
-void cdLoadAsync(char *name, void *dest, char *result, int size, int offset);
-
-extern const char D_004845B0[];         // "cloth"
-extern const char D_004845B8[];         // "%s_%s"
-extern const char D_00464BF8[], D_00464C08[], D_00464C18[], D_00464C28[], D_00464C38[];
-extern const char D_00464C48[], D_00464C58[], D_00464C68[], D_00464C80[], D_00464C98[];
-extern char *racePrefix[10];
-extern "C" char *strstr(const char *s, const char *sub);
+// Whether every player's cached armour was built for the player's texture set and for the current character size.
+int playerCheckArmorCacheRaces(void)
+{
+    for (int i = 0; i < nmPlayers; i++) {
+        if (cache_007CB770[0][i].texIndex != player[i].texIndex + 1)
+            return 0;
+        if (cache_007CB770[0][i].small != (nmPlayers >= 2 || coreForceSmallCharacters))
+            return 0;
+    }
+    return 1;
+}
 
 #ifdef NONMATCHING
 // Draft, 166/237 aligned (0x39c vs 0x3b4): the logic is right (data statics, loops, memAlloc part); retail keeps the item
@@ -272,18 +499,93 @@ void playerAllocateArmorCache(int p, int race)
 }
 #endif
 
-extern int gamePlayersPresent;
-extern char interfaceOn;
-
-// Asks for the piece `d` of the armour in `cache` (its picture name, without the extension, names it).
-static inline void loadPiece(ArmorCache *cache, char (*names)[0x80], int k, PlayerGold *g, item::description *d,
-                             _modelHeader **model, _texture **tex)
+// Gives the model and texture of the piece of equipment `name` if the cache `c` holds it; otherwise asks for it to be loaded
+// from the cache file (one cache at a time, a few frames apart) and returns nothing until it has arrived. Last in the file:
+// playerEvadeHandler and playerNewQuickSpellToggle are matched by luck and change when this is compiled before them
+// (tools/fragile.py).
+void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex)
 {
-    if (gamePlayersPresent && d->entry->texture) {
-        char *name = names[k];
-        item::getPicName(name, g->texIndex, d);
-        name[strlen(name) - 4] = 0;
-        cacheEquipment(name, cache, model, tex);
+    if (c->loaded && !strcmp(name, c->name)) {
+        *tex = (_texture *)c->mem;
+        *model = (_modelHeader *)((char *)c->mem + c->modelOffset);
+        return;
+    }
+    *model = 0;
+    *tex = 0;
+    ArmorCache *loading = cacheLoadCache;
+    if (!loading) {
+        char buf[64];
+        if (c->retryDelay) {
+            c->retryDelay--;
+            return;
+        }
+        sprintf(buf, (char *)D_004845C8, name);
+        if (eqFind(buf, c->isWeapon)) {
+            cacheLoadValid = c->loaded;
+            cacheLoadDelayTime = drawFrameNm;
+            cacheLoadCache = c;
+            strcpy(cacheLoadName, name);
+            c->loaded = 0;
+            c->loading = 0;
+        } else
+            c->retryDelay = 600;
+    } else {
+        if (drawFrameNm - cacheLoadDelayTime < 4)
+            return;
+        if (!loading->loading) {
+            if (cdIsBusy())
+                return;
+            if (cacheLoadValid)
+                textureFreeTexture((_texture *)loading->mem);
+            loading->loading = 1;
+            EqEntry *e = eqFind(cacheLoadName, loading->isWeapon);
+            int start = e[0].offset << 11;
+            int modelOffset = (e[1].offset << 11) - start;
+            int size = modelOffset + (e[1].size << 11);
+            if (loading->isWeapon) {
+                cdLoadAsync((char *)D_00464CA8, loading->mem, &cacheCdDone, size, e[0].offset << 11);
+            } else {
+                cdLoadAsync(loading->small ? (char *)D_00464CB8 : (char *)D_00464CC8, loading->mem, &cacheCdDone, size, start);
+            }
+            loading->modelOffset = modelOffset;
+        } else {
+            if (!cacheCdDone)
+                return;
+            textureInitTexture((_texture *)loading->mem);
+            modelInitModel((char *)loading->mem + loading->modelOffset);
+            strcpy(loading->name, cacheLoadName);
+            loading->loaded = 1;
+            cacheLoadCache = 0;
+        }
+    }
+}
+
+// Frees the armour caches of the four players, waiting for a load that is still running, and the equipment headers.
+void playerDeallocateArmorCaches(void)
+{
+    if (cacheLoadCache) {
+        while (!cacheCdDone)
+            cdWait();
+        cacheLoadCache = 0;
+    }
+    for (int p = 0; p < 4; p++) {
+        for (int s = 0; s < 10; s++) {
+            ArmorCache *c = &cache_007CB770[s][p];
+            if (c->mem) {
+                memFree(c->mem);
+                c->mem = 0;
+                c->loaded = 0;
+            }
+            memset(c, 0, sizeof(ArmorCache));
+        }
+    }
+    if (eqLumpHeader) {
+        memFree(eqLumpHeader);
+        eqLumpHeader = 0;
+    }
+    if (wLumpHeader) {
+        memFree(wLumpHeader);
+        wLumpHeader = 0;
     }
 }
 
@@ -363,243 +665,443 @@ int Player::preCacheArmor()
 }
 #endif
 
-// Frees the armour caches of the four players, waiting for a load that is still running, and the equipment headers.
-void playerDeallocateArmorCaches(void)
-{
-    if (cacheLoadCache) {
-        while (!cacheCdDone)
-            cdWait();
-        cacheLoadCache = 0;
-    }
-    for (int p = 0; p < 4; p++) {
-        for (int s = 0; s < 10; s++) {
-            ArmorCache *c = &cache_007CB770[s][p];
-            if (c->mem) {
-                memFree(c->mem);
-                c->mem = 0;
-                c->loaded = 0;
-            }
-            memset(c, 0, sizeof(ArmorCache));
-        }
-    }
-    if (eqLumpHeader) {
-        memFree(eqLumpHeader);
-        eqLumpHeader = 0;
-    }
-    if (wLumpHeader) {
-        memFree(wLumpHeader);
-        wLumpHeader = 0;
-    }
-}
-
-// Whether every player's cached armour was built for the player's texture set and for the current character size.
-int playerCheckArmorCacheRaces(void)
-{
-    for (int i = 0; i < nmPlayers; i++) {
-        if (cache_007CB770[0][i].texIndex != player[i].texIndex + 1)
-            return 0;
-        if (cache_007CB770[0][i].small != (nmPlayers >= 2 || coreForceSmallCharacters))
-            return 0;
-    }
-    return 1;
-}
-
-// Loads the headers of the equipment and weapon caches from the disc and turns their offsets into pointers.
-void playerInitArmorCache(void)
-{
-    int size;
-    int small = nmPlayers >= 2 || coreForceSmallCharacters;
-    char *name = small ? (char *)D_00464BA8 : (char *)D_00464BB8;
-    cdDirectoryLookup(name, 0, &size, 0);
-    size = (size + 0x7FF) & ~0x7FF;
-    eqLumpHeader = (char *)memAlloc(size, (char *)D_00464BC8);
-    cdLoad(name, eqLumpHeader, size, 0);
-    nmEqGroups = *(int *)eqLumpHeader;
-    eqGroup = (EqGroup *)(eqLumpHeader + 4);
-    for (int i = 0; i < nmEqGroups; i++) {
-        eqGroup[i].name += (int)eqLumpHeader;
-        eqGroup[i].entries = (EqEntry *)((char *)eqGroup[i].entries + (int)eqLumpHeader);
-    }
-    char *wname = (char *)D_00464BD8;
-    cdDirectoryLookup(wname, 0, &size, 0);
-    size = (size + 0x7FF) & ~0x7FF;
-    wLumpHeader = (char *)memAlloc(size, (char *)D_00464BE8);
-    cdLoad(wname, wLumpHeader, size, 0);
-    nmWGroups = *(int *)wLumpHeader;
-    wGroup = (EqGroup *)(wLumpHeader + 4);
-    for (int i = 0; i < nmWGroups; i++) {
-        wGroup[i].name += (int)wLumpHeader;
-        wGroup[i].entries = (EqEntry *)((char *)wGroup[i].entries + (int)wLumpHeader);
-    }
-    for (int p = 0; p < 4; p++) {
-        cache_007CB770[6][p].isWeapon = 1;
-        cache_007CB770[5][p].isWeapon = 1;
-        cache_007CB770[9][p].isWeapon = 1;
-        cache_007CB770[7][p].isWeapon = 1;
-        cache_007CB770[8][p].isWeapon = 1;
-    }
-}
-
-// Brings player `p` back to life at `at`: the old player object is replaced by a new one built on a free spot nearby, facing a
-// random way, with half of its maximum health.
-void playerRaisePlayer(int p, Point3 at)
-{
-    if (netPlayerIsLocal(p))
-        gameNetKick(1);
-    delete player[p].creature;
-    Player *np = (Player *)blockAlloc(sizeof(Player));
-    if (np)
-        new (np) Player(objectFindEmptySpot(at, 0x60, 0x18, 0), syncRand(), p, 0);
-    player[p].hp = player[p].hpv.maxHp * 0.5f;
-    ((Player *)player[p].creature)->resurectEffect();
-}
-
-extern int localPlayersAlive[4];
-extern int localNmPlayersAlive;
-extern int actionButton[4];
-extern pad netLocalPad[4];
-extern const char D_00464E18[];         // "jumpgate"
-extern const char D_004662D8[];         // "pausemenu"
-extern int gameControlPaused;
-extern char hudNetWaiting;
-extern char recallOn;
-int gameIsPaused(void);
-int DLG_Active(void);
-int engineTaskActive(char *name);
-int netGetCameraCustomControl(int player);
-void msgHudRecall(char c);
-
-// Reads the recall key of every local player: pressing the action button together with button 0x100 calls the recall menu, as
-// long as nothing else (a pause, a dialog, a jump gate, a camera cut...) has the player's attention.
-void playerCheckRecallHotKey(void)
-{
-    for (int i = 0; i < localNmPlayersAlive; i++) {
-        int p = localPlayersAlive[i];
-        Player *pl = (Player *)player[p].creature;
-        if (gameControlPaused)
-            continue;
-        if (gameIsPaused())
-            continue;
-        if (DLG_Active())
-            continue;
-        if (pl->f4A4)
-            continue;
-        if (recallOn)
-            continue;
-        if (hudNetWaiting)
-            continue;
-        if (netGetCameraCustomControl(p))
-            continue;
-        if (engineTaskActive((char *)D_00464E18))
-            continue;
-        if (engineTaskActive((char *)D_004662D8))
-            continue;
-        if (pl->f530)
-            continue;
-        if (pl->flags & 0x400000)
-            continue;
-        if (!(netLocalPad[p].buttons & actionButton[p]))
-            continue;
-        if (!(netLocalPad[p].pressed & 0x100))
-            continue;
-        msgHudRecall(p);
-    }
-}
-
-extern const char D_00466248[], D_00466230[], D_00466220[], D_00466208[], D_004661F0[], D_004661E0[];
-extern const char D_004661C8[], D_004661B0[], D_00465F20[], D_004661A0[], D_00466190[], D_00466180[];
-extern const char D_00466170[], D_00466160[], D_00466150[], D_00466140[], D_00466130[], D_00465F08[];
-extern int healthPotionsLeft[4];    // in this order: the other way round playerGetPotionsLeft depends on the layout
-extern int manaPotionsLeft[4];
-
-// How many potions of the nine kinds of mana (`mana` = 1) or health potions player `p` carries on the third inventory page.
-int playerGetPotionsLeft(int p, int mana)
-{
-    static char *potionType[18] = {
-        (char *)D_00466248, (char *)D_00466230, (char *)D_00466220, (char *)D_00466208, (char *)D_004661F0,
-        (char *)D_004661E0, (char *)D_004661C8, (char *)D_004661B0, (char *)D_00465F20, (char *)D_004661A0,
-        (char *)D_00466190, (char *)D_00466180, (char *)D_00466170, (char *)D_00466160, (char *)D_00466150,
-        (char *)D_00466140, (char *)D_00466130, (char *)D_00465F08};  // .1289
-    int left = 0;
-    int first = mana ? 0 : 9;
-    PlayerGold *g = &player[p];
-    for (int i = first; i < first + 9; i++) {
-        for (int j = 0; j < g->pages[2].used; j++) {
-            PlayerGold::InvEntry *d = &g->invEntries(2)[j];
-            if (!strcmp(d->entry->name, potionType[i]))
-                left += d->quantity;
-        }
-    }
-    if (mana == 1)
-        manaPotionsLeft[p] = left;
-    else
-        healthPotionsLeft[p] = left;
-    return left;
-}
-
-extern char netPrediction;
-extern char thereIsACutPlayer;
-void enumerateAlivePlayers(void);
-
 #ifdef NONMATCHING
-// Draft, 63/89 aligned (0x164 vs 0x15c): the body matches; the member destructors are laid out as in retail (list574,
-// anim54C, light4F4, light4B8, list4A8, then slots3C8 backwards) but retail keeps `this` in s1 and computes the array pointer
-// (this + 0x3C8, s2) before the first member destructor, so its null check stays a compare against s2; ours holds `this` in s2
-// and folds the check into `this == -968`.
-// Takes the player's object out of the player table (unless the net prediction owns it) and refreshes the alive list.
-Player::~Player()
+// Draft, 52/171 aligned (0x27c vs 0x2ac): the logic of the second half agrees instruction for instruction (animation component
+// test, min.s cap, spell delete); the difference is the frame: retail has 208 bytes (eight 16-byte Point3 slots: two
+// attachment points, two argument copies of `pos`, the sum, the middle and the argument copy for vfn16, with two slots
+// unused) where ours has 192; the sum/middle Point3 values come back from inline helpers here (without them 176).
+// While a special attack is held, the weapon's two attachment points (their middle is handed to vfn16) are followed;
+// when it is let go (or the energy ran out) the glow of the spell effect starts to fade, its animation component is capped
+// and the spell that was running is deleted.
+void Player::runNewStyleSpells(struct pad *p)
 {
-    if (!netPrediction) {
-        if (!f452)
-            player[slot].creature = 0;
-        else
-            thereIsACutPlayer = 0;
-        for (int i = 0; i < 5; i++)
-            player[slot].f5574[i] = 0;
+    Point3 a;
+    Point3 b;
+    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 0, &a, 0, 1.0f);
+    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 1, &b, 0, 1.0f);
+    Point3 sum = pointAdd(&a, &b);
+    vfn16(pointScale(&sum, 0.5f));
+    PlayerGold *g = &player[slot];
+    if ((p->buttons & g->spellButtons) && f578 == 5 && g->energy.current > 0.0f)
+        return;
+    int comp = animFindComponentWithFlags(&animation, 0x8000);
+    if (comp >= 0 && animation.slots[comp].f08 < 1.0f)
+        return;
+    spellAlphaInc[slot] = -1;
+    lightInc[slot] = (-0.05f);
+    if (comp >= 0) {
+        float f10 = animation.slots[comp].f10;
+        animation.slots[comp].f10 = f10 < 1.0f ? f10 : 1.0f;
+        animation.slots[comp].f14 = (-0.05833333f);
     }
-    enumerateAlivePlayers();
+    f470 = 0;
+    if (f578 == 5)
+        f578 = (PlayerState)2;
+    if (list574.first && list574.first->object)
+        delete (Spell *)list574.first->object;
 }
 #endif
 
-
-// The health the player regenerates in a frame: a share of the maximum health that the regeneration feat (0x10), the gear
-// bonus and the equipped items' attribute 11 raise; then the pool of health a potion left is paid out.
-void Player::playerRegenerateHealth()
+#ifdef NONMATCHING
+// Draft. Builds gSkillTree from the five classes' feat tables: every node starts unused, then each table's nodes are copied
+// up to the "END" node, whose name is copied too as the terminator. Draft, 64/232 aligned, same size: retail keeps
+// `i * 56 + 0x20` in one register and adds the two table bases to it (the fields are not folded into the load offsets), with
+// the table pointers kept per class; ours forms a pointer to each node's fields. The tables end in "END" (D_00484608).
+void playerGlobalInit(void)
 {
-    if (flags & 0x20000)
+    for (int i = 0; i < 64; i++) {
+        for (int c = 0; c < 5; c++) {
+            gSkillTree[c].nodes[i].props.f20 = -1;
+            gSkillTree[c].nodes[i].props.f21 = 1;
+            gSkillTree[c].nodes[i].f30 = 0;
+        }
+    }
+    int i = 0;
+    while (strcmp(WarriorSkillTree[i].name, "END") != 0) {
+        strcpy(gSkillTree[0].nodes[i].name, WarriorSkillTree[i].name);
+        copyProps(&gSkillTree[0].nodes[i].props, &WarriorSkillTree[i].props);
+        i++;
+    }
+    strcpy(gSkillTree[0].nodes[i].name, "END");
+    i = 0;
+    while (strcmp(ClericSkillTree[i].name, "END") != 0) {
+        strcpy(gSkillTree[1].nodes[i].name, ClericSkillTree[i].name);
+        copyProps(&gSkillTree[1].nodes[i].props, &ClericSkillTree[i].props);
+        i++;
+    }
+    strcpy(gSkillTree[1].nodes[i].name, "END");
+    i = 0;
+    while (strcmp(ShadowKnightSkillTree[i].name, "END") != 0) {
+        strcpy(gSkillTree[2].nodes[i].name, ShadowKnightSkillTree[i].name);
+        copyProps(&gSkillTree[2].nodes[i].props, &ShadowKnightSkillTree[i].props);
+        i++;
+    }
+    strcpy(gSkillTree[2].nodes[i].name, "END");
+    i = 0;
+    while (strcmp(WizardSkillTree[i].name, "END") != 0) {
+        strcpy(gSkillTree[4].nodes[i].name, WizardSkillTree[i].name);
+        copyProps(&gSkillTree[4].nodes[i].props, &WizardSkillTree[i].props);
+        i++;
+    }
+    strcpy(gSkillTree[4].nodes[i].name, "END");
+    i = 0;
+    while (strcmp(RangerSkillTree[i].name, "END") != 0) {
+        strcpy(gSkillTree[3].nodes[i].name, RangerSkillTree[i].name);
+        copyProps(&gSkillTree[3].nodes[i].props, &RangerSkillTree[i].props);
+        i++;
+    }
+    strcpy(gSkillTree[3].nodes[i].name, "END");
+}
+#endif
+
+#ifdef NONMATCHING
+struct ItemPage {               // PlayerGold::InventoryPage, with whole items
+    item::description items[64];
+    int count;
+    int pad;
+};
+struct ItemPages {
+    char pad[0x148];
+    ItemPage page[3];
+};
+// Draft, 402 of 409: the order of the stores to f05C and spellButtons, and three copies of the address after memset.
+// The state of a new character in slot p: everything cleared, the starting values of its class (hit points and energy by
+// class, 10 energy, 500 gold, 125 weight capacity), the attributes from `stats` or from the class table.
+void playerInit(int p, int race, char *name, signed char look0, signed char look1, signed char look2, signed char look3,
+                char *stats)
+{
+    memset(&player[p], 0, sizeof(PlayerGold));
+    player[p].f5DA1[0x5DAE - 0x5DA1] = 0xAA;
+    player[p].f0E7 = 0xAA;
+    player[p].f0A8 = 0xAA;
+    for (int i = 0; i < 64; i++) {
+        player[p].skills[i].id = -1;
+        player[p].skills[i].rank = -1;
+    }
+    player[p].texIndex = race;
+    if ((unsigned)race < 2)
+        player[p].charClass = 0;
+    else if (race == 8 || race == 9)
+        player[p].charClass = 2;
+    else if (race == 4 || race == 5)
+        player[p].charClass = 1;
+    else if (race == 2 || race == 3)
+        player[p].charClass = 3;
+    else if (race == 6 || race == 7)
+        player[p].charClass = 4;
+    else
+        player[p].charClass = 3;
+    for (int i = 0; i < 7; i++) {
+        fadeTimer[p][i] = 0;
+        fadeIconY[p][i] = 0;
+    }
+    for (int i = 0; i < 64; i++)
+        for (int page = 2; page >= 0; page--)
+            ((ItemPages *)&player[p])->page[page].items[i].entry = 0;
+    player[p].pages[0].used = 0;
+    player[p].pages[1].used = 0;
+    player[p].pages[2].used = 0;
+    strcpy(player[p].savedLevel, "None");
+    player[p].energy.pool = 0;
+    player[p].energy.current = 10.0f;
+    player[p].energy.max = 10.0f;
+    player[p].gold = 500;
+    player[p].healthPoolStep = 0.075f;
+    player[p].energyPoolStep = 0.075f;
+    player[p].carry.maxWeight = 125.0f;
+    player[p].carry.weight = 0;
+    player[p].abilityPoints = 0;
+    player[p].f0F1 = 0;
+    player[p].f0F2 = 1;
+    for (int i = 63; i >= 0; i--)
+        player[p].featRank[i] = 0;
+    player[p].f0E4 = 0;
+    player[p].f0E5 = 0;
+    player[p].f0E6 = 0;
+    player[p].f0E0 = 0;
+    player[p].damageMax = 2;
+    player[p].damageMin = 1;
+    player[p].f0DC = 1;
+    player[p].attack = 11;
+    player[p].f05C = 0;
+    player[p].hpv.healthPool = 0;
+    player[p].f058 = 1;
+    player[p].level = 1;
+    player[p].f4560 = 0;
+    player[p].creature = 0;
+    player[p].f556C = -1;
+    player[p].f5568 = 0;
+    player[p].animSet = 5;
+    for (int i = 15; i >= 0; i--)
+        player[p].equipped[i] = 0;
+    player[p].f5BF0 = 0;
+    player[p].f5C16 = 0;
+    player[p].f5BF4 = 0;
+    player[p].spellButtons = 0;
+    player[p].weaponSet = 0;
+    player[p].quickSpell[0] = 0;
+    player[p].quickSpell[1] = 1;
+    player[p].quickSpellShown = 0;
+    player[p].quickSpellFade = 0;
+    for (int i = 1; i >= 0; i--)
+        player[p].weaponSets[i] = 0;
+    for (int i = 0; i < 15; i++) {
+        player[p].timers()[i].active = 0;
+        player[p].timers()[i].id = -1;
+    }
+    player[p].f5C04 = 0;
+    player[p].hp = player[p].hpv.maxHp;
+    player[p].quickSpellStep = 0;
+    player[p].f5C00 = 0;
+    player[p].quickSpellScroll = 0;
+    player[p].energy.current = player[p].energy.max;
+    player[p].carry.weight = 0;
+    if (stats) {
+        player[p].baseAttr[0] = stats[0];
+        player[p].baseAttr[1] = stats[1];
+        player[p].baseAttr[2] = stats[2];
+        player[p].baseAttr[3] = stats[3];
+    } else {
+        player[p].baseAttr[0] = abilityTable[player[p].charClass][0];
+        player[p].baseAttr[1] = abilityTable[player[p].charClass][1];
+        player[p].baseAttr[2] = abilityTable[player[p].charClass][2];
+        player[p].baseAttr[3] = abilityTable[player[p].charClass][3];
+    }
+    playerRecomputeWeight(p);
+    strcpy(player[p].name, name);
+    player[p].look0 = look0;
+    player[p].look1 = look1;
+    player[p].look2 = look2;
+    player[p].look3 = look3;
+    if (player[p].charClass == 0) {
+        player[p].hp = 53.0f;
+        player[p].energy.current = 16.0f;
+    } else if (player[p].charClass == 2) {
+        player[p].hp = 53.0f;
+        player[p].energy.current = 25.0f;
+    } else if (player[p].charClass == 1) {
+        player[p].hp = 53.0f;
+        player[p].energy.current = 35.0f;
+    } else if (player[p].charClass == 3) {
+        player[p].hp = 53.0f;
+        player[p].energy.current = 21.0f;
+    } else if (player[p].charClass == 4) {
+        player[p].hp = 53.0f;
+        player[p].energy.current = 40.0f;
+    }
+    playerRecomputeAbilityModifiers();
+    setupDefaultEquipment(p);
+}
+#endif
+
+// The player's body, and what slot `i` of its animation plays: an AnimationHeader (animationstate.h has the field as AnimData).
+#define BODY ((Player *)g->creature)
+#define SLOT_ANIM(i) (*(AnimationHeader **)&BODY->animation.slots[i].anim)
+
+// Puts the first four animation slots of a living player back to its idle set (weapon style `animSet`) and clears the rest.
+void resetPlayerAnimations(int p)
+{
+    PlayerGold *g = &player[p];
+    if (!g->creature)
         return;
-    PlayerGold *g = &player[slot];
     if (g->hp <= 0)
         return;
-    if (g->hp < g->hpv.maxHp) {
-        float rate = g->hpv.maxHp * 0.0001f;
-        float rank = playerGetFeatRank(slot, 0x10);
-        if (rank > 0)
-            rate *= rank * 0.1f + 1.2f;
-        rate += healthRegenBonus * 0.0001f;
-        for (int i = 0; i < 16; i++) {
-            item::description *d = g->equipped[i];
-            if (!d || !d->entry)
-                continue;
-            rate *= getAttribute(d, 11) * 0.01f + 1.0f;
-        }
-        g->hp += rate;
-        if (g->hp > g->hpv.maxHp)
-            g->hp = g->hpv.maxHp;
-    }
-    if (g->hpv.healthPool > 0) {
-        g->hp += g->healthPoolStep;
-        if (g->hp > g->hpv.maxHp) {
-            g->hp = g->hpv.maxHp;
-            g->hpv.healthPool = 0;
-        }
-        g->hpv.healthPool -= g->healthPoolStep;
-        if (g->hpv.healthPool < 0)
-            g->hpv.healthPool = 0;
+    int base = g->animSet * 13;
+    BODY->animation.slots[0].f08 = 1.0f;
+    BODY->animation.slots[0].f10 = 1.0f;
+    BODY->animation.slots[0].flags = 0x1205;
+    if (BODY->f452) {
+        if (player[p].animSet == 1)
+            SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources->id, "dhs_idled.anm");
+        else if (player[p].animSet == 2)
+            SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources->id, "dha_idled.anm");
+        else if (player[p].animSet == 3)
+            SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources->id, "l_idled.anm");
+        else if (player[p].animSet == 4)
+            SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources->id, "b_idled.anm");
+        else if (player[p].animSet == 7)
+            SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources->id, "dw_idled.anm");
+        else
+            SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources->id, "ohw_idled.anm");
+    } else
+        SLOT_ANIM(0) = (AnimationHeader *)BODY->resources[base + 8].anim;
+    SLOT_ANIM(1) = (AnimationHeader *)BODY->resources[base + 9].anim;
+    BODY->animation.slots[1].f08 = 0;
+    BODY->animation.slots[1].f10 = 0;
+    BODY->animation.slots[1].flags = 0x1205;
+    SLOT_ANIM(2) = (AnimationHeader *)BODY->resources[base + 10].anim;
+    BODY->animation.slots[2].f08 = 0;
+    BODY->animation.slots[2].f10 = 0;
+    BODY->animation.slots[2].flags = 0x1205;
+    SLOT_ANIM(3) = (AnimationHeader *)BODY->resources[base + 11].anim;
+    BODY->animation.slots[3].f08 = 0;
+    BODY->animation.slots[3].f10 = 0;
+    BODY->animation.slots[3].flags = 0x1205;
+    BODY->animation.slots[4].f08 = 0;
+    BODY->animation.slots[4].f10 = 0;
+    animResetFramestates(&BODY->animation);
+}
+
+// Draft, 502/513 aligned (0x804 vs 0x7dc). What made the difference: the early return stores damageTaken first (retail then
+// jumps past the final `hurtFlags = 0`), and `at` is written through a pointer (retail keeps &at in s1). What is left: the
+// first `player[slot].hp -= damage` has the multiplication as `mult a3,v0` + `mflo v0` where retail has the 3-operand
+// `mult v0,a3,v0` (one instruction fewer, here and in the later accesses).
+// What the player does with the damage it received this frame (kinds in hurtFlags): knockback and the hurt or knockdown
+// animation, the health lost with blood and gut chunks, the death (disintegration, falling animation, the other player's
+// "ouch"), and the chance of a flinch.
+extern int cheatInvulnerability;
+extern int g_BloodLevel;
+extern char netForceLocalUpdate;
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+extern const char D_00465F60[];         // "knockdown2_"
+extern const char D_00465F70[];         // "knockdown1_"
+extern const char D_004846C0[];         // "a.anm"
+extern const char D_004846C8[];         // "c.anm"
+extern const char D_004846D0[];         // "b.anm"
+extern const char D_004846D8[];         // "d.anm"
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void disintegrationEffect(GameObject *o, _modelHeader *m, AnimationState *a, Point3 at, short heading, float s, float t,
+                          int flag);
+void enumerateAlivePlayers(void);
+
+// Eases the last playing animation out: it fades over `t`, and its weight is not above 1.
+static inline void easeLastAnimation(Player *p, float t)
+{
+    if (p->animation.count >= 5) {
+        p->animation.slots[p->animation.count - 1].f14 = t;
+        if (p->animation.slots[p->animation.count - 1].f10 > 1.0f)
+            p->animation.slots[p->animation.count - 1].f10 = 1.0f;
     }
 }
 
-int playerGetSkillRank(int p, int id);
+void Player::playerDamageHandler()
+{
+    if (!(hurtFlags & 0x20000000)) {
+        if (cutMode || DLG_Active()) {
+            damageTaken = 0;
+            hurtFlags = 0;
+            return;
+        }
+    }
+    int hits = 0;
+    if (hurtFlags & 0x3C0000) {
+        if (hurtFlags & 0x40000) {
+            slideSpeed = 100.0f;
+            hits = 1;
+        } else if (hurtFlags & 0x80000) {
+            slideSpeed = 150.0f;
+            hits = 2;
+        } else if (hurtFlags & 0x100000) {
+            slideSpeed = 200.0f;
+            hits = 3;
+        } else if (hurtFlags & 0x200000) {
+            slideSpeed = 250.0f;
+            hits = 3;
+        }
+    }
+    if (hits > 0) {
+        short dir = hurtDir - heading;
+        if (f578 == 8) {
+            if (dir < -0x5FFF || dir >= 0x6000)
+                hits = 1;
+        }
+        f578 = (PlayerState)3;
+        f440 = frameNm;
+        if (netPlayerIsLocal(slot))
+            netForceLocalUpdate = 1;
+        playerPlaySound(slot, 12);
+        if (hits >= 2) {
+            char name[0x40];
+            if ((unsigned char)(player[slot].animSet - 2) < 2)
+                sprintf(name, "knockdown2_");
+            else
+                sprintf(name, "knockdown1_");
+            if (dir < -0x5FFF || dir >= 0x6000)
+                strcat(name, "a.anm");
+            else if ((unsigned short)(dir + 0x6000) < 0x4001)
+                strcat(name, "c.anm");
+            else if ((unsigned short)(dir + 0x2000) < 0x4001)
+                strcat(name, "b.anm");
+            else
+                strcat(name, "d.anm");
+            if (!playerIsAnimPlaying(name)) {
+                easeLastAnimation(this, -0.08333333f);
+                animAddOneShot(&animation, (AnimationHeader *)lumpFindResource((char *)resources->id, name), 0.1f,
+                        0.1f, 0x80A);
+            }
+        } else {
+            easeLastAnimation(this, -0.08333333f);
+            animAddOneShot(&animation,
+                    (AnimationHeader *)resources[8 + 13 * player[slot].animSet + 7].anim, 0.1f, 0.1f, 10);
+        }
+    }
+    float damage = damageTaken;
+    if (damage > 0 && f578 != 4) {
+        if (cheatInvulnerability && !(hurtFlags & 0x20000000)) {
+            damageTaken = 0;
+            damage = 0;
+        }
+        player[slot].hp -= damage;
+        Point3 at(pos.x, pos.y, pos.z + 36.0f);
+        if (g_BloodLevel > 0 || netNetworkMode) {
+            if (hurtFlags & 0xD) {
+                if (g_BloodLevel > 0)
+                    addEffect(0, at);
+                if (!(syncRand() & 7)) {
+                    void *mem = blockAlloc(0x268);
+                    if (mem)
+                        new (mem) GutChunk(at, 2, 1, 1.0f);
+                }
+            }
+        }
+        if (hurtFlags & 0x10) {
+            if (player[slot].hp <= 0)
+                disintegrationEffect(this, modelHeader, &animation, pos, heading, 1.0f, 0.0f, 0);
+        }
+        damageTaken = 0;
+        flags |= 0x100;
+        if (player[slot].hp <= damageTaken) {
+            flags |= 0x8;
+            player[slot].hp = damageTaken;
+            int race = player[slot].texIndex;
+            if (((unsigned)race < 2 || race == 4 || race == 5 || race == 8 || race == 9) && player[slot].animSet == 2)
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[2].anim, 0.5f, 0x206);
+            else
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[1].anim, 0.5f, 0x206);
+            f578 = (PlayerState)4;
+            f440 = frameNm;
+            flags |= 1;
+            enumerateAlivePlayers();
+            if (netPlayerIsLocal(slot)) {
+                gameNetKick(1);
+                netForceLocalUpdate = 1;
+            }
+            if (nmPlayers >= 2) {
+                int other = slot == 0;
+                if (player[other].hp > 0)
+                    playerPlaySound(other, 3);
+            }
+        } else if (!(hurtFlags & 0x400000)) {
+            if (f578 != 3 && f578 != 7 && f444 != 2) {
+                float chance = 0.04f - player[slot].f0E0 * 0.04f;
+                if (chance < damageTaken)
+                    chance = damageTaken;
+                if ((float)syncRand() < chance * 65536.0f || (hurtFlags & 0x4000000)) {
+                    f578 = (PlayerState)3;
+                    f440 = frameNm;
+                    if (netPlayerIsLocal(slot))
+                        netForceLocalUpdate = 1;
+                    playerPlaySound(slot, 12);
+                    easeLastAnimation(this, -0.08333333f);
+                    animAddOneShot(&animation,
+                            (AnimationHeader *)resources[8 + 13 * player[slot].animSet + 7].anim, 0.1f,
+                            0.1f, 10);
+                }
+            }
+        }
+    }
+    hurtFlags = 0;
+}
 
 // The energy the player regenerates in a frame: a share of the maximum energy that the energy feat (0x200), the gear bonus,
 // the equipped items' attribute 12, the Blessed spell and the regeneration skill raise; then the pool of energy left is paid out.
@@ -646,238 +1148,106 @@ void Player::playerRegenerateEnergy()
     }
 }
 
-extern int fadeTimer[][7];           // per player: the countdowns and heights of the fading HUD icons
-extern int fadeIconY[][7];
-extern int abilityTable[5][4];          // per class: the starting attributes
-void playerRecomputeWeight(int p);
-void setupDefaultEquipment(int p);
-
-#ifdef NONMATCHING
-// Draft, 74/393 aligned (0x4b8 vs 0x664): all stores and offsets are retail's, but retail recomputes `&player[p]` for every block
-// of stores where ours keeps one pointer, so it is 0x1ac bytes shorter. Spelling every access `player[p].x` (no local pointer)
-// gets 118/393 at 0x550; the rest is the stores' scheduling. Not done as is: the real source is probably a chain of inlined
-// initialisers.
-// The state of a new character in slot p: everything cleared, the starting values of its class (hit points and energy by
-// class, 10 energy, 500 gold, 125 weight capacity), the attributes from `stats` or from the class table.
-void playerInit(int p, int race, char *name, signed char look0, signed char look1, signed char look2, signed char look3,
-                char *stats)
+// The health the player regenerates in a frame: a share of the maximum health that the regeneration feat (0x10), the gear
+// bonus and the equipped items' attribute 11 raise; then the pool of health a potion left is paid out.
+void Player::playerRegenerateHealth()
 {
-    PlayerGold *g = &player[p];
-    memset(g, 0, sizeof(PlayerGold));
-    g->f0A8 = 0xAA;
-    g->f0E7 = 0xAA;
-    g->f5DA1[0x5DAE - 0x5DA1] = 0xAA;
-    for (int i = 0; i < 64; i++) {
-        g->skills[i].id = -1;
-        g->skills[i].rank = -1;
-    }
-    g->texIndex = race;
-    if (race < 2)
-        g->charClass = 0;
-    else if (race == 8 || race == 9)
-        g->charClass = 2;
-    else if (race == 4 || race == 5)
-        g->charClass = 1;
-    else if (race == 2 || race == 3)
-        g->charClass = 3;
-    else if (race == 6 || race == 7)
-        g->charClass = 4;
-    else
-        g->charClass = 3;
-    for (int i = 0; i < 7; i++) {
-        fadeTimer[p][i] = 0;
-        fadeIconY[p][i] = 0;
-    }
-    for (int i = 0; i < 64; i++)
-        for (int page = 2; page >= 0; page--)
-            g->invEntries(page)[i].entry = 0;
-    g->pages[0].used = 0;
-    g->pages[1].used = 0;
-    g->pages[2].used = 0;
-    strcpy(g->savedLevel, "None");
-    g->energy.max = 10.0f;
-    g->energy.pool = 0;
-    g->energy.current = 10.0f;
-    g->gold = 500;
-    g->energyPoolStep = 0.075f;
-    g->healthPoolStep = 0.075f;
-    g->carry.maxWeight = 125.0f;
-    g->carry.weight = 0;
-    g->f0F2 = 1;
-    g->abilityPoints = 0;
-    g->f0F1 = 0;
-    for (int i = 63; i >= 0; i--)
-        g->featRank[i] = 0;
-    g->f0E4[0] = 0;
-    g->f0E4[1] = 0;
-    g->f0E4[2] = 0;
-    g->f0E0 = 0;
-    g->attack = 11;
-    g->damageMax = 2;
-    g->damageMin = 1;
-    g->f0DC = 1;
-    g->hpv.healthPool = 0;
-    g->f05C = 0;
-    g->level = 1;
-    g->f058 = 1;
-    g->f4560 = 0;
-    g->creature = 0;
-    g->f556C = -1;
-    g->f5568 = 0;
-    g->animSet = 5;
-    for (int i = 15; i >= 0; i--)
-        g->equipped[i] = 0;
-    g->f5BF0 = 0;
-    g->f5C16 = 0;
-    g->f5BF4 = 0;
-    g->spellButtons = 0;
-    g->weaponSet = 0;
-    g->f5C1C = 0;
-    g->f5C1D = 1;
-    g->f5C00[3] = 0;
-    g->f5C00[0] = 0;
-    for (int i = 1; i >= 0; i--)
-        g->weaponSets[i] = 0;
-    for (int i = 14; i >= 0; i--) {
-        g->timers()[i].active = 0;
-        g->timers()[i].id = -1;
-    }
-    g->f5C00[1] = 0;
-    g->quickSpellStep = 0;
-    g->hp = g->hpv.maxHp;
-    g->f5C00[2] = 0;
-    g->energy.current = g->energy.max;
-    g->carry.weight = 0;
-    if (stats) {
-        g->baseAttr[0] = stats[0];
-        g->baseAttr[1] = stats[1];
-        g->baseAttr[2] = stats[2];
-        g->baseAttr[3] = stats[3];
-    } else {
-        g->baseAttr[0] = abilityTable[g->charClass][0];
-        g->baseAttr[1] = abilityTable[g->charClass][1];
-        g->baseAttr[2] = abilityTable[g->charClass][2];
-        g->baseAttr[3] = abilityTable[g->charClass][3];
-    }
-    playerRecomputeWeight(p);
-    strcpy(g->name, name);
-    g->look3 = look3;
-    g->look0 = look0;
-    g->look1 = look1;
-    g->look2 = look2;
-    if (g->charClass == 0) {
-        g->hp = 53.0f;
-        g->energy.current = 16.0f;
-    } else if (g->charClass == 1) {
-        g->hp = 53.0f;
-        g->energy.current = 25.0f;
-    } else if (g->charClass == 2) {
-        g->hp = 53.0f;
-        g->energy.current = 35.0f;
-    } else if (g->charClass == 3) {
-        g->hp = 53.0f;
-        g->energy.current = 21.0f;
-    } else if (g->charClass == 4) {
-        g->hp = 53.0f;
-        g->energy.current = 40.0f;
-    }
-    playerRecomputeAbilityModifiers();
-    setupDefaultEquipment(p);
-}
-#endif
-
-extern const char D_00464B48[];         // "dhs_idled.anm"
-extern const char D_00464B58[];         // "dha_idled.anm"
-extern const char D_00464B68[];         // "l_idled.anm"
-extern const char D_00464B78[];         // "b_idled.anm"
-extern const char D_00464B88[];         // "dw_idled.anm"
-extern const char D_00464B98[];         // "ohw_idled.anm"
-
-#ifdef NONMATCHING
-// Draft, 62/115 aligned (0x1cc vs 0x1c0), up from 36/116: retail has no loop (the three slots are unrolled; a `for k` loop was
-// 0x1d0), the call is written in every name arm (`lumpFindResource(player[p].creature->resources->id, name)`; the first arm,
-// animSet 1, uses the saved `c` instead) and the creature is read again after the call through `g` (the callee-saved pointer).
-// What is left is the register numbering of the prologue (retail: p * 0x5DB0 in a2, &player in a3, creature in t0).
-// (older notes, with a local PlayerGold *g for the reads before the call): the logic and field offsets agree (slot 0 f08/f10 = 1, flags 0x1205, slots 1-3 get
-// resources[8 + 13 * animSet + k], slot 4 f08/f10 cleared); retail keeps the creature pointer in t0 (a caller-saved register,
-// re-read after the lumpFindResource call) with the player base and index kept in a3/a2, and its stores run in a scheduled order.
-// An earlier version with the stores in retail's order and a local PlayerGold pointer was 41/112 at 0x1b4.
-// Puts the first four animation slots of a living player back to its idle set (weapon style `animSet`) and clears the rest.
-void resetPlayerAnimations(int p)
-{
-    PlayerGold *g = &player[p];
-    Player *c = (Player *)g->creature;
-    if (!c)
+    if (flags & 0x20000)
         return;
+    PlayerGold *g = &player[slot];
     if (g->hp <= 0)
         return;
-    int base = g->animSet * 13;
-    c->animation.slots[0].f08 = 1.0f;
-    c->animation.slots[0].f10 = 1.0f;
-    c->animation.slots[0].flags = 0x1205;
-    if (c->f452) {
-        void *idle;
-        if (g->animSet == 1)
-            idle = lumpFindResource((char *)c->resources->id, (char *)D_00464B48);
-        else if (g->animSet == 2)
-            idle = lumpFindResource((char *)player[p].creature->resources->id, (char *)D_00464B58);
-        else if (g->animSet == 3)
-            idle = lumpFindResource((char *)player[p].creature->resources->id, (char *)D_00464B68);
-        else if (g->animSet == 4)
-            idle = lumpFindResource((char *)player[p].creature->resources->id, (char *)D_00464B78);
-        else if (g->animSet == 7)
-            idle = lumpFindResource((char *)player[p].creature->resources->id, (char *)D_00464B88);
-        else
-            idle = lumpFindResource((char *)player[p].creature->resources->id, (char *)D_00464B98);
-        c = (Player *)g->creature;
-        c->animation.slots[0].anim = (AnimData *)idle;
-    } else
-        c->animation.slots[0].anim = c->resources[base + 8].anim;
-    c->animation.slots[1].anim = c->resources[base + 9].anim;
-    c->animation.slots[1].f08 = 0;
-    c->animation.slots[1].f10 = 0;
-    c->animation.slots[1].flags = 0x1205;
-    c->animation.slots[2].anim = c->resources[base + 10].anim;
-    c->animation.slots[2].f08 = 0;
-    c->animation.slots[2].f10 = 0;
-    c->animation.slots[2].flags = 0x1205;
-    c->animation.slots[3].anim = c->resources[base + 11].anim;
-    c->animation.slots[3].f08 = 0;
-    c->animation.slots[3].f10 = 0;
-    c->animation.slots[3].flags = 0x1205;
-    c->animation.slots[4].f08 = 0;
-    c->animation.slots[4].f10 = 0;
-    animResetFramestates(&c->animation);
+    if (g->hp < g->hpv.maxHp) {
+        float rate = g->hpv.maxHp * 0.0001f;
+        float rank = playerGetFeatRank(slot, 0x10);
+        if (rank > 0)
+            rate *= rank * 0.1f + 1.2f;
+        rate += healthRegenBonus * 0.0001f;
+        for (int i = 0; i < 16; i++) {
+            item::description *d = g->equipped[i];
+            if (!d || !d->entry)
+                continue;
+            rate *= getAttribute(d, 11) * 0.01f + 1.0f;
+        }
+        g->hp += rate;
+        if (g->hp > g->hpv.maxHp)
+            g->hp = g->hpv.maxHp;
+    }
+    if (g->hpv.healthPool > 0) {
+        g->hp += g->healthPoolStep;
+        if (g->hp > g->hpv.maxHp) {
+            g->hp = g->hpv.maxHp;
+            g->hpv.healthPool = 0;
+        }
+        g->hpv.healthPool -= g->healthPoolStep;
+        if (g->hpv.healthPool < 0)
+            g->hpv.healthPool = 0;
+    }
 }
-#endif
 
-
-#ifdef NONMATCHING
-// Draft, 43/62 aligned (0xf0 vs 0xf8): the same near miss as Creature::creatureAdvanceAnimation (two calls give retail's argument
-// set-ups; `at = &pos; if (flags & 0x200000) at = 0;` gives retail's movn where the ternary gave a movz; retail merges the two
-// calls into one jal (nop in its delay slot) and keeps `at` in a2 and the mask in a1; a single call is 19/62).
-// Plays the animation for `dt` (slowed by the slow effect) and turns the velocity it produced to the player's heading.
-int Player::playerAdvanceAnimation(float dt)
+// Slides the player's velocity (scaled by D_004803D0 for the test, 60 for the result) along the view frustum: when the player
+// is outside it, each plane it is behind goes into *planeMask and a velocity heading into the plane loses that part; a second
+// such plane stops it. Returns 1 when *vel was replaced by the clipped velocity.
+int Player::clipVelocityToFrustum(Point3 *vel, int *planeMask)
 {
-    Point3 *at = &pos;
-    if (flags & 0x200000)
-        at = 0;
-    int result;
-    if ((unsigned char)(slowPct - 1) < 60) {
-        dt = dt * (float)(60 - slowPct) * 0.016666666f;
-        result = animAdvanceAnimationTime(&animation, dt, at, &vel, 0);
-    } else
-        result = animAdvanceAnimationTime(&animation, dt, at, &vel, 0);
-    float c = icos(heading - 0x4000);
-    float s = isin(heading - 0x4000);
-    float x = vel.x;
-    float y = vel.y;
-    vel.x = -x * c + y * s;
-    vel.y = -x * s - y * c;
-    return result;
+    Point3 v;
+    int clipped = 0;
+    *planeMask = 0;
+    v = Point3(vel->x * 0.016666666f, vel->y * 0.016666666f, vel->z * 0.016666666f);
+    if (outsideFrustum(&pos)) {
+        for (int i = 0; i < 4; i++) {
+            if (distanceToPlane(&gameFlatCollidePoints[i], &gameFlatCollideNormals[i], &pos) < 0.0f) {
+                float d = dot(v, gameFlatCollideNormals[i]);
+                *planeMask |= 1 << i;
+                if (d < 0.0f) {
+                    if (clipped) {
+                        v.x = 0.0f;
+                        v.y = 0.0f;
+                        v.z = 0.0f;
+                        break;
+                    }
+                    clipped = 1;
+                    v = v - gameFlatCollideNormals[i] * d;
+                }
+            }
+        }
+        if (clipped) {
+            *vel = Point3(v.x * 60.0f, v.y * 60.0f, v.z * 60.0f);
+            return 1;
+        }
+    }
+    return 0;
 }
-#endif
 
+// Adds up what the worn items give player `p`: the armour total (returned, with half of attribute 2) and, written into the
+// creature, the five resistances (attributes 0-4) and into the player's maximum health and energy (attributes 5 and 6).
+// The off-hand slot (3) is skipped while the active weapon set holds a bow.
+int recomputePaperDollModifiers(int p)
+{
+    PlayerGold *g = &player[p];
+    if (!g->creature)
+        return 0;
+    int armor = 0;
+    for (int i = 4; i >= 0; i--)
+        g->creature->f58[i] = 0.0f;
+    item::description *held = g->weaponSets[g->weaponSet];
+    for (int slot = 0; slot < 16; slot++) {
+        if (held && slot == 3 && held->entry->weaponKind == 4)
+            continue;
+        item::description *d = g->equipped[slot];
+        if (!d)
+            continue;
+        if (d->entry->category == 1)
+            armor += item::getArmorBonus(d);
+        for (int k = 0; k < 5; k++)
+            g->creature->f58[k] += getAttribute(d, k) * 0.01f;
+        if (g->equipped[slot]->entry->category != 1)
+            armor += getAttribute(d, 13);
+        g->hpv.maxHp += getAttribute(d, 5);
+        g->energy.max += getAttribute(d, 6);
+    }
+    return armor + g->attr[2] / 2;
+}
 
 // Changes the player's state: 0 goes to the idle animation, 1 to the ready stance (speed 80).
 void Player::setState(int state)
@@ -902,247 +1272,6 @@ void Player::setState(int state)
         break;
     }
 }
-
-// While charging (state 9) the player runs into things with its charge spell: the enemy in front of it at about the same height
-// is hit, anything else only ends the charge.
-void Player::msg_collision(GameObject *other)
-{
-    if (flags & 0x20000)
-        return;
-    if (f578 != 9)
-        return;
-    SpellCharge *charge = (SpellCharge *)checkIfSpellIsRunning(typeid(SpellCharge));
-    if ((other->flags & 0x1000220) == 0x20 && fabsf(other->pos.z - pos.z) < 60.0f) {
-        charge->hitSomething(other);
-        return;
-    }
-    charge->hitSomething(0);
-}
-
-
-// Dodging: the weapon-toggle button went down while the block button is held.
-void Player::playerEvadeHandler(pad *p)
-{
-    if (levelFlags & 0x10000000)
-        return;
-    if (!canEvade)
-        return;
-    if ((p->pressed & weaponToggleButton[slot]) && (p->buttons & blockButton[slot])) {
-        f578 = (PlayerState)11;
-        int set = player[slot].animSet;
-        f476 = 0x2F;
-        AnimationHeader *evade = (AnimationHeader *)resources[set * 13 + 20].anim;
-        animAddOneShot(&animation, evade, 0.1f, 0.3f, 0x808);
-    }
-}
-
-extern int spellButton1[4];
-extern int spellButtonUp[4];
-extern int spellButtonDown[4];
-
-
-void equipItem(int slot, item::description *d, int a);
-
-#include "vec.h"
-extern int gameMultiPlayerMarkersOn;
-extern _texture *haloTexture5;
-
-// Draft, 136/178 aligned, same size: retail keeps the outgoing Point3 at sp+0 and `off` at sp+0x10 (ours the other way round)
-// and numbers the colour/alpha/texture registers differently. `pos + off` (vec.h) is what puts `off` in memory.
-// In a multi-player game, a ring of 45 sprites around the player's feet in the player's marker colour (white-flashing when the
-// health is low), pulsing in size and opacity.
-static inline void vecAdd(Point3 *r, const Point3 *a, const Point3 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
-
-// In a game of several players, draws a pulsing ring of sprites in the player's colour around their feet (it blinks black
-// when their health is under a third).
-void Player::maybeDrawMultiPlayerMarkers()
-{
-    if (f530 || nmPlayers == 1 || !gameMultiPlayerMarkersOn)
-        return;
-    if (netGetCameraCustomControl(slot) && !(flags & 0x400000))
-        return;
-    if (DLG_Active())
-        return;
-    if (player[slot].hp <= 0)
-        return;
-    Point3 at, off;
-    off.z = 0;
-    float degrees = 182.04444f;
-    float pulse = isin((slot * 500 + frameNm % 0x10000) * 0x232);
-    float radius = pulse + 20.0f;
-    int alpha = (int)(pulse * 14.0f + 57.0f);
-    _texture *tex = haloTexture5;
-    int r, gr, b;
-    if (player[slot].hp / player[slot].hpv.maxHp < 0.3333f && (frameNm & 2)) {
-        r = b = gr = 0;
-    } else if (slot == 0) {
-        r = 0xB6;
-        b = 0x3A;
-        gr = 0x2F;
-    } else if (slot == 1) {
-        r = 0x18;
-        b = 0x1E;
-        gr = 0xD9;
-    } else if (slot == 2) {
-        r = 0xD8;
-        b = 0x21;
-        gr = 0xDB;
-    } else {
-        r = 0x47;
-        b = 0xD1;
-        gr = 0x3D;
-    }
-    for (int i = 0; i < 360; i += 8) {
-        short angle = (short)(int)(i * degrees);
-        off.x = radius * isin(angle);
-        off.y = radius * icos(angle);
-        vecAdd(&at, &pos, &off);
-        P_FaceSprite(at, 6.0f, 1822.0f, r, gr, b, alpha, tex, 0, 0);
-    }
-}
-
-#ifdef NONMATCHING
-// Draft, 140/185 aligned (0x2c4 vs 0x2e4): retail keeps the pad in t2 and re-reads the state and `player` base (t3) in the
-// block-button test, and ours spends fewer instructions there; the later weapon-set loops line up. equipItem takes three
-// arguments (its mangled name) although retail leaves the `busy` flag in a3 when it calls it.
-// Switches between the two weapon sets (toggle button; backwards when pressed with no request pending) and equips the first
-// set that has an item, then recomputes the damage. While block is held the weapons are not touched when one is in use.
-void Player::playerNewQuickToggle(pad *p)
-{
-    PlayerGold *g = &player[slot];
-    int busy;
-    int tries = 0;
-    if (f578 == 11 || f578 == 8)
-        g->weaponToggle = 0;
-    if (p->buttons & blockButton[slot]) {
-        busy = 0;
-        if (f578 != 11 && (!player[slot].equipped[2] || player[slot].equipped[2]->entry->weaponKind != 4)) {
-            busy = 1;
-            if (!player[slot].equipped[2] && !player[slot].equipped[0])
-                busy = player[slot].equipped[3] != 0;
-        }
-        if (busy)
-            return;
-    }
-    if (!(levelFlags & 0x10000000)) {
-        if ((unsigned)(f578 - 2) >= 2) {
-            if (p->pressed & weaponToggleButton[slot])
-                g->weaponToggle = 1;
-        }
-        if (f578 == 2) {
-            if (g->weaponToggle) {
-                g->weaponToggle = 0;
-                do {
-                    g->weaponSet++;
-                    if (g->weaponSet >= 2)
-                        g->weaponSet = 0;
-                    tries++;
-                } while (!g->weaponSets[g->weaponSet] && tries < 3);
-            } else if (p->pressed & weaponToggleButton[slot]) {
-                busy = 1;
-                do {
-                    g->weaponSet--;
-                    if (g->weaponSet < 0)
-                        g->weaponSet = 1;
-                    tries++;
-                } while (!g->weaponSets[g->weaponSet] && tries < 3);
-            }
-            int active = g->weaponSet;
-            item::description *set = g->weaponSets[active];
-            if (set) {
-                if (g->equipped[2] != set && g->equipped[0] != set)
-                    equipItem(slot, set, 0);
-                if (active == 0) {
-                    item::description *off = g->weaponSets[2];
-                    if (off && g->equipped[1] != off)
-                        equipItem(slot, off, 0);
-                }
-            }
-        }
-    }
-    playerRecomputeDamage(g->weaponSets[g->weaponSet], 1);
-}
-#endif
-
-// The rank player `p` has in the feat `featId` of its class's skill tree, 0 when it is unlearned or not in the tree.
-int playerGetFeatRank(int p, long long featId)
-{
-    if ((unsigned)p >= 5)
-        return 0;
-    PlayerGold *g = &player[p];
-    for (int i = 0; i < 64; i++) {
-        if (gSkillTree[g->charClass].nodes[i].props.featId == featId) {
-            if (g->featRank[i] < 0)
-                return 0;
-            return g->featRank[i];
-        }
-    }
-    return 0;
-}
-
-// Raises the rank of the feat `featId` of player `p` to `rank` (it never lowers it).
-void playerSetFeatRank(int p, long long featId, int rank)
-{
-    PlayerGold *g = &player[p];
-    for (int i = 0; i < 64; i++) {
-        if (gSkillTree[g->charClass].nodes[i].props.featId == featId) {
-            if (g->featRank[i] < rank)
-                g->featRank[i] = rank;
-            return;
-        }
-    }
-}
-
-// Adds up the weight of everything player `p` carries; ammunition counts for half with the feat 0x10000.
-void playerRecomputeWeight(int p)
-{
-    PlayerGold *g = &player[p];
-    g->carry.weight = 0;
-    int *used = &g->pages[0].used;
-    for (int page = 0; page < 3; used += sizeof(PlayerGold::InventoryPage) / 4, page++) {
-        for (int i = 0; i < *used; i++) {
-            item::description *d = (item::description *)&g->pages[page].slots[i];
-            if (d) {
-                float scale = 1.0f;
-                if (d->entry->armorKind == 8 && playerGetFeatRank(p, 0x10000))
-                    scale = 0.5f;
-                g->carry.weight += item::getWeight(d) * scale;
-            }
-        }
-    }
-}
-
-extern int nmPlayersAlive;
-extern int playersAlive[];              // the numbers of the players that are alive
-
-// Whether no local player is alive (the game is over for this machine).
-int playerNetDead(void)
-{
-    for (int i = 0; i < nmPlayersAlive; i++) {
-        if (netPlayerIsLocal(playersAlive[i]))
-            return 0;
-    }
-    return 1;
-}
-
-struct LightColor {
-    int r, g, b, a;
-};
-extern LightColor haloColor[];          // per player: the colours of the recall effect's halo and light
-extern LightColor castLightColor[];
-extern char levelName[];
-extern "C" int strcmp(const char *a, const char *b);
-extern "C" char *strcpy(char *dst, const char *src);
-extern char cutMode;
-extern signed char playerRecalled;
-extern signed char recallEnter;
-extern Point3 recallPos[];              // where each player stood when the recall began
-extern const char D_00465FE8[];         // "kelethin"
-extern const char D_00464DB8[];         // "gnomehub"
-extern const char D_00465FF8[];         // "beachhub"
-extern const char D_004846E0[];         // "elfhub"
-extern const char D_004846E8[];         // "airhub"
-extern void gameGetFullLevelName(char *name);
 
 // Runs the recall spell: the lights of the effect are set when it starts (60 frames), and when it ends the players go
 // back to the hub of the area they are in (or to the level they were saved in, if they are in a hub already).
@@ -1207,307 +1336,28 @@ void playerRecallSpell(void)
     levelName[0x50] = -3;
 }
 
-// The colour (ABGR) of the map marker of player `p`, with `alpha` as its alpha.
-unsigned playerGetMarkerColor(int p, int alpha)
-{
-    if (p == 0)
-        return alpha << 24 | 0x3A2FB6;
-    if (p == 1)
-        return alpha << 24 | 0x1ED918;
-    if (p == 2)
-        return alpha << 24 | 0x21DBD8;
-    if (p == 3)
-        return alpha << 24 | 0xD13D47;
-    return alpha << 24 | 0x808080;
-}
-
-// Whether the first local player alive is busy (flag 0x400000 of its creature).
-int playerLocalPlayerBusy(void)
-{
-    for (int i = 0; i < nmPlayersAlive; i++) {
-        if (netPlayerIsLocal(playersAlive[i])) {
-            Creature *c = player[playersAlive[i]].creature;
-            unsigned busyFlag = 0x400000;
-            return (c->flags & busyFlag) != 0;
-        }
-    }
-    return 0;
-}
-
-// playerLogInventory moved to isolated.cpp (layout dependent).
-
-// The rank of skill `id` of player `p`, 0 when it is not learned.
-int playerGetSkillRank(int p, int id)
+// Adds up the weight of everything player `p` carries; ammunition counts for half with the feat 0x10000.
+void playerRecomputeWeight(int p)
 {
     PlayerGold *g = &player[p];
-    for (int i = 0; g->skills[i].id != -1; i++) {
-        if (g->skills[i].id == id)
-            return g->skills[i].rank;
-    }
-    return 0;
-}
-
-// Sets the rank of skill `id`, adding the skill at the end of the list when it is new.
-void playerSetSkillRank(int p, int id, int rank)
-{
-    PlayerGold *g = &player[p];
-    int i;
-    for (i = 0; g->skills[i].id != -1; i++) {
-        if (g->skills[i].id == id) {
-            g->skills[i].rank = rank;
-            return;
+    g->carry.weight = 0;
+    for (int page = 0; page < 3; page++) {
+        int *used = &g->pages[page].used;
+        for (int i = 0; i < *used; i++) {
+            item::description *d = (item::description *)&g->pages[page].slots[i];
+            if (!d)
+                continue;
+            float scale = 1.0f;
+            if (d->entry->armorKind == 8 && playerGetFeatRank(p, 0x10000))
+                scale = 0.5f;
+            g->carry.weight += item::getWeight(d) * scale;
         }
     }
-    g->skills[i].id = id;
-    g->skills[i].rank = rank;
-}
-
-// playerAmmoRemaining (the first ammunition item of the first page) is in isolated.cpp: layout dependent.
-
-#include "gameobject.h"
-
-void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
-void matRot(Matrix34 *m, int axis, short angle);
-struct fxWeaponState;
-void fxRunWeapon(item::description *d, _modelHeader *m, fxWeaponState *st, Point3 at, short heading, _modelHeader *m2,
-                 AnimationState *a, float f0, int i0, int i1, float f1, Matrix34 *mat);
-
-// A weapon thrown by a player: it spins at 2000 (the other way when `f` is 0) and is linked to its owner.
-playerProjectile::playerProjectile(_modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner,
-                                   _vagHeader *shot, _vagHeader *hit, int a, int b, int c, int d, int e, char f,
-                                   item::description *desc)
-    : MissileWeapon(0, model, tex, at, dir, h, owner, shot, hit, a, b, c, d, e, 4, desc)
-{
-    f1C8 = 2000;
-    f1CA = f;
-    if (!f)
-        f1C8 = -2000;
-    if (owner)
-        listOnewayLink(&f1C4, &owner->list00, owner);
-}
-
-// Draws a thrown weapon of a player: spun by f1C8 around the x axis; the weapon's effects run first unless f1CA is set.
-void playerProjectile::msg_draw()
-{
-    Matrix34 mat;
-    matMakeTransYaw(&mat, pos, heading);
-    matRot(&mat, 0, f1C8);
-    if (!f1CA) {
-        if (fF8) {
-            fF8 = 0;
-            fxRunWeapon(f128, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 0.0f, 0, 0,
-                        1.0f, &mat);
-        } else {
-            fxRunWeapon(f128, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 1.0f, 1, 0,
-                        1.0f, &mat);
-        }
-    }
-    modelDraw(f1BC, f1C0, 3, pos, &mat, 0, -1, 0, 0);
-}
-
-// From here on the global `pad` array hides the type name `pad`.
-extern struct pad pad[4];
-extern const char D_004662C8[];         // "nw_idled.anm"
-extern const char D_00464B58[], D_00464B68[], D_00464B78[], D_00464B88[], D_00464B98[];
-
-
-// Player::outsideFrustum as retail inlines it into clipVelocityToFrustum.
-inline int frustumTest(Point3 *p)
-{
-    gameBuildCollisionPlanes(p);
-    for (int i = 0; i < 4; i++) {
-        if (distanceToPlane(&gameFlatCollidePoints[i], &gameFlatCollideNormals[i], p) < 0.0f)
-            return 1;
-    }
-    return 0;
 }
 
 #ifdef NONMATCHING
-// Draft, 113/162 aligned (0x288 vs 0x270): the control flow and the inlined frustum test agree; retail keeps `1 << i` in a
-// fresh register (ours hoists the constant 1 into s8, which shifts the dot product's schedule and the register numbers).
-// Slides the player's velocity (scaled by D_004803D0 for the test, 60 for the result) along the view frustum: when the
-// player is outside it, each plane it is behind goes into *planeMask and a velocity heading into the plane loses that part;
-// a second such plane stops it. Returns 1 when *vel was replaced by the clipped velocity.
-int Player::clipVelocityToFrustum(Point3 *vel, int *planeMask)
-{
-    Point3 v;
-    int clipped = 0;
-    *planeMask = 0;
-    v = Point3(vel->x * 0.016666666f, vel->y * 0.016666666f, vel->z * 0.016666666f);
-    if (frustumTest(&pos)) {
-        for (int i = 0; i < 4; i++) {
-            if (distanceToPlane(&gameFlatCollidePoints[i], &gameFlatCollideNormals[i], &pos) < 0.0f) {
-                float d = v.x * gameFlatCollideNormals[i].x + v.y * gameFlatCollideNormals[i].y + v.z * gameFlatCollideNormals[i].z;
-                *planeMask |= 1 << i;
-                if (d < 0.0f) {
-                    if (!clipped) {
-                        clipped = 1;
-                        v = v - Point3(gameFlatCollideNormals[i].x * d, gameFlatCollideNormals[i].y * d, gameFlatCollideNormals[i].z * d);
-                    } else {
-                        v.x = 0.0f;
-                        v.y = 0.0f;
-                        v.z = 0.0f;
-                    }
-                }
-            }
-        }
-        if (clipped) {
-            *vel = Point3(v.x * 60.0f, v.y * 60.0f, v.z * 60.0f);
-            return 1;
-        }
-    }
-    return 0;
-}
-#endif
-
-
-// Adds up what the worn items give player `p`: the armour total (returned, with half of attribute 2) and, written into the
-// creature, the five resistances (attributes 0-4) and into the player's maximum health and energy (attributes 5 and 6).
-// The off-hand slot (3) is skipped while the active weapon set holds a bow.
-int recomputePaperDollModifiers(int p)
-{
-    PlayerGold *g = &player[p];
-    if (!g->creature)
-        return 0;
-    int armor = 0;
-    for (int i = 4; i >= 0; i--)
-        g->creature->f58[i] = 0.0f;
-    item::description *held = g->weaponSets[g->weaponSet];
-    for (int slot = 0; slot < 16; slot++) {
-        if (held && slot == 3 && held->entry->weaponKind == 4)
-            continue;
-        item::description *d = g->equipped[slot];
-        if (!d)
-            continue;
-        if (d->entry->category == 1)
-            armor += item::getArmorBonus(d);
-        for (int k = 0; k < 5; k++)
-            g->creature->f58[k] += getAttribute(d, k) * 0.01f;
-        if (g->equipped[slot]->entry->category != 1)
-            armor += getAttribute(d, 13);
-        g->hpv.maxHp += getAttribute(d, 5);
-        g->energy.max += getAttribute(d, 6);
-    }
-    return armor + g->attr[2] / 2;
-}
-
-#ifdef NONMATCHING
-// Draft, 196/236 aligned, 8 bytes off: retail folds `player + 0x54` into the offset of the first read of texIndex and computes
-// the address again (mult) for the two later reads; ours forms `player + 0x50` for all and some of the branch layouts differ.
-// Picks the animation that follows the last attack animation (f451, 1-5) for an attack of kind `type` (0 light, 1 and 5
-// heavy, 2 and 3 ranged, 7 special): a table of transitions, some of them chosen by chance (r is a 16-bit random number);
-// the characters of texture set 9 have their own transitions.
-void Player::playerFindRandomAttackAnim(int type)
-{
-    int r = syncRand() % 0x10000;
-    if (player[slot].texIndex == 9) {
-        if (type == 5) {
-            if (f451 == 1)
-                f451 = 2;
-            else if (f451 == 2)
-                f451 = 3;
-            else if (f451 == 3)
-                f451 = 1;
-        } else if (type == 0) {
-            if (f451 == 1) {
-                if (r < 0x5555)
-                    f451 = 2;
-                else if (r > 0xAAA9)
-                    f451 = 1;
-                else
-                    f451 = 3;
-            } else if (f451 == 2) {
-                if (r < 0x7FFF)
-                    f451 = 1;
-                else
-                    f451 = 3;
-            } else if (f451 == 3) {
-                f451 = 4;
-            } else if (f451 == 4) {
-                if (r < 0x7FFF)
-                    f451 = 2;
-                else
-                    f451 = 1;
-            } else if (f451 == 5) {
-                f451 = 4;
-                if (r >= 0x5555) {
-                    if (r > 0xAAA9)
-                        f451 = 1;
-                    else
-                        f451 = 3;
-                }
-            }
-        } else if (type == 1) {
-            if (f451 == 1)
-                f451 = 2;
-            else if (f451 == 2) {
-                if (r < 0x7FFF)
-                    f451 = 1;
-                else
-                    f451 = 3;
-            } else if (f451 == 3)
-                f451 = 2;
-        }
-    }
-    if (type == 0) {
-        if (player[slot].texIndex != 9) {
-            if (f451 == 1) {
-                f451 = r < 0x7FFF ? 2 : 4;
-            } else if (f451 == 2) {
-                if (r < 0x5555)
-                    f451 = 1;
-                else if (r > 0xAAA9)
-                    f451 = 5;
-                else
-                    f451 = 3;
-            } else if (f451 == 3) {
-                f451 = r < 0x7FFF ? 2 : 4;
-            } else if (f451 == 4) {
-                if (r < 0x5555)
-                    f451 = 1;
-                else if (r > 0xAAA9)
-                    f451 = 5;
-                else
-                    f451 = 3;
-            } else {
-                f451 = r < 0x7FFF ? 2 : 4;
-            }
-        }
-    } else if (type == 2 || type == 3) {
-        if (f451 == 1) {
-            f451 = r < 0x7FFF ? 2 : 4;
-        } else if (f451 == 2) {
-            f451 = r < 0x7FFF ? 1 : 3;
-        } else if (f451 == 3) {
-            f451 = r < 0x7FFF ? 2 : 4;
-        } else if (f451 == 4) {
-            f451 = r < 0x7FFF ? 1 : 3;
-        }
-    } else {
-        if (type == 5 || type == 1) {
-            if (player[slot].texIndex != 9) {
-                if (f451 == 1 || f451 == 3)
-                    f451 = 2;
-                else if (f451 == 2)
-                    f451 = r < 0x7FFF ? 1 : 3;
-            }
-        }
-        if (type == 7) {
-            if (f451 == 1)
-                f451 = 2;
-            else
-                f451 = 1;
-        }
-    }
-}
-#endif
-
-extern int cheatMode;
-
-#ifdef NONMATCHING
-// Draft, 240/336 aligned, 0x4 bytes over: the logic agrees; retail strength-reduces two addresses of the player (s1 = &player[p]
-// for the attribute copy and the item loop, s0 = &player[p].energy for everything else, both stepped by 0x5DB0) where ours
-// forms one base from the index (or, with a stepped pointer, a single base). Works out from the attributes (the character's own
+// Draft, 316 of 336: only the choice of `base` differs: retail loads each class's number behind its own jump, ours has the
+// numbers loaded ahead of the tests. Works out from the attributes (the character's own
 // plus what the worn items give) what the creature gets: the bonus of each attribute, the maximum health, energy and weight,
 // the armour (statE); the current health and energy are cut to the new maximum.
 void playerRecomputeAbilityModifiers(void)
@@ -1530,59 +1380,133 @@ void playerRecomputeAbilityModifiers(void)
             g->f0E0 += getAttribute(d, 0x1E) * 0.01f;
         }
         for (int k = 0; k < 4; k++) {
-            ((Player *)g->creature)->abilityBonus[k] = g->attr[k] - 5;
+            int bonus = g->attr[k] - 5;
+            ((Player *)g->creature)->abilityBonus[k] = bonus;
             if (k == 0 || k == 2)
-                ((Player *)g->creature)->abilityBonus[k] = g->attr[k] - 0x1E;
+            {
+                bonus = g->attr[k] - 0x1E;
+                ((Player *)g->creature)->abilityBonus[k] = bonus;
+            }
             if (((Player *)g->creature)->abilityBonus[k] < 0)
                 ((Player *)g->creature)->abilityBonus[k] = 0;
         }
-        int c = g->charClass;
-        if (c == 0) {
-            g->energy.perLevel = 0x12;
-            g->energy.max = 4.0f;
-        } else if (c == 2) {
-            g->energy.perLevel = 0xE;
-            g->energy.max = 5.0f;
-        } else if (c == 1) {
-            g->energy.perLevel = 0x10;
-            g->energy.max = 7.0f;
-        } else if (c == 4) {
-            g->energy.perLevel = 0xC;
-            g->energy.max = 10.0f;
-        } else if (c == 3) {
-            g->energy.perLevel = 0xE;
-            g->energy.max = 6.0f;
+        if (g->charClass == 0) {
+            player[p].energy.perLevel = 0x12;
+            player[p].energy.max = 4.0f;
+        } else if (g->charClass == 2) {
+            player[p].energy.perLevel = 0xE;
+            player[p].energy.max = 5.0f;
+        } else if (g->charClass == 1) {
+            player[p].energy.perLevel = 0x10;
+            player[p].energy.max = 7.0f;
+        } else if (g->charClass == 4) {
+            player[p].energy.perLevel = 0xC;
+            player[p].energy.max = 10.0f;
+        } else if (g->charClass == 3) {
+            player[p].energy.perLevel = 0xE;
+            player[p].energy.max = 6.0f;
         }
-        g->hpv.maxHp = g->energy.perLevel * (g->level + 1);
+        g->hpv.maxHp = player[p].energy.perLevel * (player[p].level + 1);
         g->hpv.maxHp = g->hpv.maxHp + playerGetFeatRank(p, 0x80) * 3 + g->attr[3] / 2;
-        int base;
-        if (c == 0)
+        int base = 0;
+        if (g->charClass == 0)
             base = 6;
-        else if (c == 2)
+        else if (g->charClass == 2)
             base = 8;
-        else if (c == 1)
+        else if (g->charClass == 1)
             base = 10;
-        else
-            base = c == 4 ? 14 : c == 3 ? 9 : 0;
-        g->energy.max = base * g->level;
-        g->energy.max = g->energy.max + playerGetFeatRank(((Player *)g->creature)->slot, 0x100) * 5 + g->attr[1] / 2;
-        g->carry.maxWeight = g->attr[0] + 0x7D;
-        g->carry.maxWeight += playerGetFeatRank(((Player *)g->creature)->slot, 0x40) * 15.0f;
+        else {
+            if (g->charClass == 3)
+                base = 9;
+            if (g->charClass == 4)
+                base = 14;
+        }
+        player[p].energy.max = base * player[p].level;
+        player[p].energy.max = player[p].energy.max + playerGetFeatRank(((Player *)g->creature)->slot, 0x100) * 5 + g->attr[1] / 2;
+        player[p].carry.maxWeight = g->attr[0] + 0x7D;
+        player[p].carry.maxWeight += playerGetFeatRank(((Player *)g->creature)->slot, 0x40) * 15.0f;
         if (cheatMode)
-            g->carry.maxWeight += 5e+3f;
+            player[p].carry.maxWeight += 5e+3f;
         if (9999.0f < g->carry.maxWeight)
             g->carry.maxWeight = 9999.0f;
         if (g->creature)
             g->creature->statE = recomputePaperDollModifiers(p);
-        if (g->energy.max < g->energy.current)
-            g->energy.current = g->energy.max;
+        if (player[p].energy.max < player[p].energy.current)
+            player[p].energy.current = player[p].energy.max;
         if (g->hpv.maxHp < g->hp)
             g->hp = g->hpv.maxHp;
     }
 }
 #endif
 
-#ifdef NONMATCHING
+// The rank player `p` has in the feat `featId` of its class's skill tree, 0 when it is unlearned or not in the tree.
+int playerGetFeatRank(int p, long long featId)
+{
+    if ((unsigned)p >= 5)
+        return 0;
+    PlayerGold *g = &player[p];
+    for (int i = 0; i < 64; i++) {
+        if (gSkillTree[g->charClass].nodes[i].props.featId == featId) {
+            if (g->featRank[i] < 0)
+                return 0;
+            return g->featRank[i];
+        }
+    }
+    return 0;
+}
+
+// Raises the rank of the feat `featId` of player `p` to `rank` (it never lowers it).
+void playerSetFeatRank(int p, long long featId, int rank)
+{
+    PlayerGold *g = &player[p];
+    for (int i = 0; i < 64; i++) {
+        if (gSkillTree[g->charClass].nodes[i].props.featId == featId) {
+            if (g->featRank[i] < rank)
+                g->featRank[i] = rank;
+            return;
+        }
+    }
+}
+
+// Whether player `p` can block with `action` (11 never): not with a bow in the hand, and only while holding something.
+int playerCanBlock(int p, int action)
+{
+    item::description *weapon = player[p].equipped[2];
+    if (action == 11)
+        return 0;
+    if (weapon && weapon->entry->weaponKind == 4)
+        return 0;
+    if (player[p].equipped[2])
+        return 1;
+    if (player[p].equipped[0])
+        return 1;
+    return player[p].equipped[3] != 0;
+}
+
+// The sound of a step: the flags of the item in hand (the first equipped one) pick the sound; 0x80000 when there is none.
+void Player::footFallSound()
+{
+    int flags = 0x80000;
+    item::description *d = player[slot].equipped[4];
+    if (d || (d = player[slot].equipped[10]))
+        flags = d->flags;
+    gameFootstepSound(pos, quiet, 0, flags);
+}
+
+// Draft, same size, 393/431 aligned. What is left is register allocation (the enemy and the kind swap s3/s4; the `bit`
+// variable is a retail-like guess: written as `kind |= 0x80000;` etc. the registers match but it is 2 instructions longer),
+// the `blocked` flag (retail has an extra `sltu` after the xori of typeid !=) and the retail frame layout of `range`
+// (the lowest slot, hence declared first). Retail builds the ray from `pos + Point3(0, 0, 36)` and `enemy->pos - pos` as
+// temporaries. Declaring this method in Player now (at the end) leaves playerPlayRandomIdle matching.
+// The int argument is unused. One attack of the player on `enemy`: with a weight of 0 a ray from the
+// player's chest to it must not be blocked (unless it is an AutoProp); the weapon of the attacking hand (the off-hand one while
+// the feat 0x40000 is learned and the off-hand weapon is in use), its damage, the attack kind bits of the animation set, the
+// slam bonus of the feat 0x20000, the Harm Touch spell; then the attack is resolved and the weapon effect told how it went.
+float playerGetSlamDamageAdd(int rank);
+
+// Rounds to the nearest whole number.
+#define ROUND(x) ((int)((x) >= 0 ? (x) + 0.5f : (x) - 0.5f))
+
 // Draft, 435/439 aligned, same size: only the scheduling differs, in the archery step retail loads damageMax into the register
 // damageMin just freed (ours loads it earlier into a0; playerAttackEnemy's slam bonus has the same pair). Tried: addScaled
 // helper, local lo/hi, unsigned p / rank variable (all worse). The feat id as an `int` parameter (not `long long`) put the `lui`
@@ -1615,6 +1539,87 @@ static inline int featRankOf(int p, int featId)
     return 0;
 }
 
+void Player::playerAttackEnemy(GameObject *enemy, int unused, float weight, int extraFlags)
+{
+    PlayerGold *g = &player[slot];
+    int range[2];
+    if (flags & 0x20000)
+        return;
+    if (weight == 0) {
+        bool blocked = false;
+        if (worldHitscan(world, pos + Point3(0, 0, 36.0f), enemy->pos - pos, 1.0f, 0) >= 0) {
+            if (typeid(*enemy) != typeid(AutoProp))
+                blocked = true;
+        }
+        if (blocked)
+            return;
+    }
+    int weaponFlags = 0;
+    int bonus = 0;
+    int kind = 1;
+    int hand = 0;
+    item::description *weapon;
+    if (g->equipped[0] && g->equipped[1] && featRankOf(slot, 0x40000) > 0 && (f450 & 1)) {
+        weapon = g->weaponSets[2];
+        hand = 1;
+    } else
+        weapon = g->weaponSets[g->weaponSet];
+    playerRecomputeDamage(weapon, 0);
+    if (weapon) {
+        kind = weapon->entry->flags;
+        bonus = item::getAttackBonus(weapon);
+        weaponFlags = (int)weapon->flags;
+    }
+    if (g->animSet == 1) {
+        if ((float)(frameNm - f440) >= 60.0f)
+            kind |= 0x1000;
+    }
+    if (weight != 0)
+        kind |= 0x80000;
+    else
+        kind |= g->animSet == 3 && (float)(frameNm - f440) >= 60.0f ? 0x80000 : 0x40000;
+    if (weapon) {
+        if (g->animSet == 4 || weapon->entry->weaponKind == 6) {
+            playerRecomputeDamage(0, 0);
+            kind |= 0x200000;
+        }
+    }
+    if (f444 == 2) {
+        kind |= 0x200000;
+        float add = playerGetSlamDamageAdd(featRankOf(slot, 0x20000));
+        g->damageMin += ROUND(g->damageMin * add);
+        g->damageMax += ROUND(g->damageMax * add);
+        if (enemy->flags & 0x20)
+            doSlamEffect((Creature *)enemy);
+    }
+    if (weight != 0) {
+        g->damageMin = ROUND(g->damageMin * weight);
+        g->damageMax = ROUND(g->damageMax * weight);
+    }
+    range[0] = g->damageMin;
+    range[1] = g->damageMax;
+    SpellHarmTouch *touch = (SpellHarmTouch *)checkIfSpellIsRunning(typeid(SpellHarmTouch));
+    if (touch) {
+        touch->attack(enemy, &range[0], &range[1]);
+        kind |= 0x200000;
+    }
+    if (gameAttackResolver(enemy, this, (float)range[0], (float)range[1], g->attack, bonus, weaponFlags, kind | extraFlags,
+            weapon, 0)) {
+        if (enemy->flags & 0x20) {
+            long long state = ((Creature *)enemy)->flags64;
+            if (state & 0x2000)
+                player[slot].weaponEffect[hand].hitKind = 3;
+            else if (state & 0x1000)
+                player[slot].weaponEffect[hand].hitKind = 2;
+            else if (state & 0x40000)
+                player[slot].weaponEffect[hand].hitKind = 1;
+            else
+                player[slot].weaponEffect[hand].hitKind = 0;
+            player[slot].weaponEffect[hand].phase = 5;
+        }
+    }
+}
+
 void Player::playerRecomputeDamage(item::description *weapon, int flag)
 {
     PlayerGold *g = &player[slot];
@@ -1643,8 +1648,8 @@ void Player::playerRecomputeDamage(item::description *weapon, int flag)
             twoHand = playerGetSkillRank(slot, 0x3D) * 0.05f + 1.15f;
         if (weapon->entry->weaponKind == 4) {
             float scale = ((SkillArchery *)skills[48])->getDamageScale(playerGetSkillRank(slot, 0x30));
-            g->damageMin += roundHalf(g->damageMin * scale);
-            g->damageMax += roundHalf(g->damageMax * scale);
+            g->damageMin += ROUND(g->damageMin * scale);
+            g->damageMax += ROUND(g->damageMax * scale);
         }
         if (g->weaponSets[2]) {
             if (weapon->entry->flags == 1)
@@ -1677,9 +1682,9 @@ void Player::playerRecomputeDamage(item::description *weapon, int flag)
         }
     }
     if (boost != 0) {
-        g->damageMin = roundHalf(g->damageMin * boost);
-        g->damageMax = roundHalf(g->damageMax * boost);
-        g->attack = roundHalf(g->attack * boost);
+        g->damageMin = ROUND(g->damageMin * boost);
+        g->damageMax = ROUND(g->damageMax * boost);
+        g->attack = ROUND(g->attack * boost);
     }
     if (timers[2]) {
         g->damageMin = (int)(g->damageMin * 1.5f);
@@ -1692,604 +1697,10 @@ void Player::playerRecomputeDamage(item::description *weapon, int flag)
         g->attack = (int)(g->attack * 1.2f);
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// Draft, same size, 393/431 aligned. What is left is register allocation (the enemy and the kind swap s3/s4; the `bit`
-// variable is a retail-like guess: written as `kind |= 0x80000;` etc. the registers match but it is 2 instructions longer),
-// the `blocked` flag (retail has an extra `sltu` after the xori of typeid !=) and the retail frame layout of `range`
-// (the lowest slot, hence declared first). Retail builds the ray from `pos + Point3(0, 0, 36)` and `enemy->pos - pos` as
-// temporaries. Declaring this method in Player now (at the end) leaves playerPlayRandomIdle matching.
-// The int argument is unused. One attack of the player on `enemy`: with a weight of 0 a ray from the
-// player's chest to it must not be blocked (unless it is an AutoProp); the weapon of the attacking hand (the off-hand one while
-// the feat 0x40000 is learned and the off-hand weapon is in use), its damage, the attack kind bits of the animation set, the
-// slam bonus of the feat 0x20000, the Harm Touch spell; then the attack is resolved and the weapon effect told how it went.
-float playerGetSlamDamageAdd(int rank);
-
-void Player::playerAttackEnemy(GameObject *enemy, int unused, float weight, int extraFlags)
-{
-    Player *self = this;
-    PlayerGold *g = &player[self->slot];
-    int range[2];
-    if (self->flags & 0x20000)
-        return;
-    if (weight == 0) {
-        bool blocked = false;
-        if (worldHitscan(world, self->pos + Point3(0, 0, 36.0f), enemy->pos - self->pos, 1.0f, 0) >= 0)
-            blocked = typeid(*enemy) != typeid(AutoProp);
-        if (blocked)
-            return;
-    }
-    int bonus = 0;
-    int weaponFlags = 0;
-    int kind = 1;
-    int hand = 0;
-    item::description *weapon;
-    if (g->equipped[0] && g->equipped[1] && featRankOf(self->slot, 0x40000) > 0 && (self->f450 & 1)) {
-        weapon = g->weaponSets[2];
-        hand = 1;
-    } else
-        weapon = g->weaponSets[g->weaponSet];
-    self->playerRecomputeDamage(weapon, 0);
-    if (weapon) {
-        kind = weapon->entry->flags;
-        bonus = item::getAttackBonus(weapon);
-        weaponFlags = (int)weapon->flags;
-    }
-    if (g->animSet == 1) {
-        if ((float)(frameNm - self->f440) >= 60.0f)
-            kind |= 0x1000;
-    }
-    int bit;
-    if (weight != 0)
-        bit = 0x80000;
-    else if (g->animSet != 3)
-        bit = 0x40000;
-    else if ((float)(frameNm - self->f440) >= 60.0f)
-        bit = 0x80000;
-    else
-        bit = 0x40000;
-    kind |= bit;
-    if (weapon) {
-        if (g->animSet == 4 || weapon->entry->weaponKind == 6) {
-            self->playerRecomputeDamage(0, 0);
-            kind |= 0x200000;
-        }
-    }
-    if (self->f444 == 2) {
-        kind |= 0x200000;
-        float add = playerGetSlamDamageAdd(featRankOf(self->slot, 0x20000));
-        g->damageMin += roundHalf(g->damageMin * add);
-        g->damageMax += roundHalf(g->damageMax * add);
-        if (enemy->flags & 0x20)
-            self->doSlamEffect((Creature *)enemy);
-    }
-    if (weight != 0) {
-        g->damageMin = roundHalf(g->damageMin * weight);
-        g->damageMax = roundHalf(g->damageMax * weight);
-    }
-    range[0] = g->damageMin;
-    range[1] = g->damageMax;
-    SpellHarmTouch *touch = (SpellHarmTouch *)self->checkIfSpellIsRunning(typeid(SpellHarmTouch));
-    if (touch) {
-        touch->attack(enemy, &range[0], &range[1]);
-        kind |= 0x200000;
-    }
-    if (gameAttackResolver(enemy, self, (float)range[0], (float)range[1], g->attack, bonus, weaponFlags, kind | extraFlags,
-                           weapon, 0)) {
-        if (enemy->flags & 0x20) {
-            long long state = ((Creature *)enemy)->flags64;
-            if (state & 0x2000)
-                player[self->slot].weaponEffect[hand].hitKind = 3;
-            else if (state & 0x1000)
-                player[self->slot].weaponEffect[hand].hitKind = 2;
-            else if (state & 0x40000)
-                player[self->slot].weaponEffect[hand].hitKind = 1;
-            else
-                player[self->slot].weaponEffect[hand].hitKind = 0;
-            player[self->slot].weaponEffect[hand].phase = 5;
-        }
-    }
-}
-#endif
-
-extern SkillTree::Node WarriorSkillTree[];      // each class's feats as the game ships them, ended by the name "END"
-extern SkillTree::Node ClericSkillTree[];
-extern SkillTree::Node ShadowKnightSkillTree[];
-extern SkillTree::Node WizardSkillTree[];
-extern SkillTree::Node RangerSkillTree[];
-
-// Copies the fields after the name of a feat node.
-inline void copyProps(SkillTree::Node::Props *to, SkillTree::Node::Props *from)
-{
-    to->f20 = from->f20;
-    to->f21 = from->f21;
-    to->f22 = from->f22;
-    to->featId = from->featId;
-    to->f24 = from->f24;
-}
-
-#ifdef NONMATCHING
-// Draft. Builds gSkillTree from the five classes' feat tables: every node starts unused, then each table's nodes are copied
-// up to the "END" node, whose name is copied too as the terminator. Draft, 64/232 aligned, same size: retail keeps
-// `i * 56 + 0x20` in one register and adds the two table bases to it (the fields are not folded into the load offsets), with
-// the table pointers kept per class; ours forms a pointer to each node's fields. The tables end in "END" (D_00484608).
-void playerGlobalInit(void)
-{
-    for (int i = 0; i < 64; i++) {
-        for (int c = 0; c < 5; c++) {
-            gSkillTree[c].nodes[i].props.f20 = -1;
-            gSkillTree[c].nodes[i].props.f21 = 1;
-            gSkillTree[c].nodes[i].f30 = 0;
-        }
-    }
-    int i = 0;
-    while (strcmp(WarriorSkillTree[i].name, "END") != 0) {
-        strcpy(gSkillTree[0].nodes[i].name, WarriorSkillTree[i].name);
-        copyProps(&gSkillTree[0].nodes[i].props, &WarriorSkillTree[i].props);
-        i++;
-    }
-    strcpy(gSkillTree[0].nodes[i].name, "END");
-    i = 0;
-    while (strcmp(ClericSkillTree[i].name, "END") != 0) {
-        strcpy(gSkillTree[1].nodes[i].name, ClericSkillTree[i].name);
-        copyProps(&gSkillTree[1].nodes[i].props, &ClericSkillTree[i].props);
-        i++;
-    }
-    strcpy(gSkillTree[1].nodes[i].name, "END");
-    i = 0;
-    while (strcmp(ShadowKnightSkillTree[i].name, "END") != 0) {
-        strcpy(gSkillTree[2].nodes[i].name, ShadowKnightSkillTree[i].name);
-        copyProps(&gSkillTree[2].nodes[i].props, &ShadowKnightSkillTree[i].props);
-        i++;
-    }
-    strcpy(gSkillTree[2].nodes[i].name, "END");
-    i = 0;
-    while (strcmp(WizardSkillTree[i].name, "END") != 0) {
-        strcpy(gSkillTree[4].nodes[i].name, WizardSkillTree[i].name);
-        copyProps(&gSkillTree[4].nodes[i].props, &WizardSkillTree[i].props);
-        i++;
-    }
-    strcpy(gSkillTree[4].nodes[i].name, "END");
-    i = 0;
-    while (strcmp(RangerSkillTree[i].name, "END") != 0) {
-        strcpy(gSkillTree[3].nodes[i].name, RangerSkillTree[i].name);
-        copyProps(&gSkillTree[3].nodes[i].props, &RangerSkillTree[i].props);
-        i++;
-    }
-    strcpy(gSkillTree[3].nodes[i].name, "END");
-}
-#endif
-
-// The timed attributes of worn items (types 0x15, 0x16 and 0x18) count down in their last halfword.
-inline int attributeV1(item::description *d, int type)
-{
-    int i;
-    for (i = 0; i < 4; i++)
-        if (d->attributes[i].type == type)
-            return d->attributes[i].v1;
-    return 0;
-}
-
-inline int attributeV2(item::description *d, int type)
-{
-    int i;
-    for (i = 0; i < 4; i++)
-        if (d->attributes[i].type == type)
-            return d->attributes[i].v2;
-    return 0;
-}
-
-// Stores the attribute in the slot that already holds `type`, else in the first free one.
-inline void setAttribute(item::description *d, int type, int value, int v1, int v2)
-{
-    int i;
-    for (i = 0; i < 4; i++) {
-        if (d->attributes[i].type == -1 || d->attributes[i].type == type) {
-            d->attributes[i].type = type;
-            d->attributes[i].value = value;
-            d->attributes[i].v1 = v1;
-            d->attributes[i].v2 = v2;
-            break;
-        }
-    }
-}
-
-inline void clearAttribute(item::description *d, int type)
-{
-    int i;
-    for (i = 0; i < 4; i++)
-        if (d->attributes[i].type == type)
-            d->attributes[i].type = -1;
-}
-
-// One tick of a timed attribute: the remaining time drops by one, and the attribute goes away when it runs out.
-inline void tickAttribute(item::description *d, int type)
-{
-    int left = attributeV2(d, type);
-    if (left > 0) {
-        left--;
-        int value = getAttribute(d, type);
-        int v1 = attributeV1(d, type);
-        setAttribute(d, type, value, v1, left);
-        if (left <= 0)
-            clearAttribute(d, type);
-    }
-}
-
-#ifdef NONMATCHING
-// Draft, 104/305 aligned (0x4e8 vs 0x4bc): the logic is right (read the time, value and v1 of the attribute, store it back with
-// the time minus one, clear it at 0); retail's search loops walk two pointers (type and field, both += 8) where the
-// index loops of getAttribute-style inlines use one offset register. A pointer-walk spelling is worse (100/294).
-// Counts down the timed effects on the items the player wears.
-void Player::playerProcessEffectTimers()
-{
-    if (flags & 0x20000)
-        return;
-    for (int i = 0; i < 16; i++) {
-        item::description *d = player[slot].equipped[i];
-        if (d && d->entry) {
-            tickAttribute(d, 0x15);
-            tickAttribute(d, 0x16);
-            tickAttribute(d, 0x18);
-        }
-    }
-}
-#endif
-
-// (declared here, not in creature.h: one more prototype there changed how compareStatePackets compiles)
-void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos,
-                               Point3 *dir, float scale);
-
-inline Point3 pointAdd(Point3 *a, Point3 *b) { return Point3(a->x + b->x, a->y + b->y, a->z + b->z); }
-inline Point3 pointScale(Point3 *a, float s) { return Point3(a->x * s, a->y * s, a->z * s); }
-
-#ifdef NONMATCHING
-// Draft, 52/171 aligned (0x27c vs 0x2ac): the logic of the second half agrees instruction for instruction (animation component
-// test, min.s cap, spell delete); the difference is the frame: retail has 208 bytes (eight 16-byte Point3 slots: two
-// attachment points, two argument copies of `pos`, the sum, the middle and the argument copy for vfn16, with two slots
-// unused) where ours has 192; the sum/middle Point3 values come back from inline helpers here (without them 176).
-// While a special attack is held, the weapon's two attachment points (their middle is handed to vfn16) are followed;
-// when it is let go (or the energy ran out) the glow of the spell effect starts to fade, its animation component is capped
-// and the spell that was running is deleted.
-void Player::runNewStyleSpells(struct pad *p)
-{
-    Point3 a;
-    Point3 b;
-    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 0, &a, 0, 1.0f);
-    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 1, &b, 0, 1.0f);
-    Point3 sum = pointAdd(&a, &b);
-    vfn16(pointScale(&sum, 0.5f));
-    PlayerGold *g = &player[slot];
-    if ((p->buttons & g->spellButtons) && f578 == 5 && g->energy.current > 0.0f)
-        return;
-    int comp = animFindComponentWithFlags(&animation, 0x8000);
-    if (comp >= 0 && animation.slots[comp].f08 < 1.0f)
-        return;
-    spellAlphaInc[slot] = -1;
-    lightInc[slot] = (-0.05f);
-    if (comp >= 0) {
-        float f10 = animation.slots[comp].f10;
-        animation.slots[comp].f10 = f10 < 1.0f ? f10 : 1.0f;
-        animation.slots[comp].f14 = (-0.05833333f);
-    }
-    f470 = 0;
-    if (f578 == 5)
-        f578 = (PlayerState)2;
-    if (list574.first && list574.first->object)
-        delete (Spell *)list574.first->object;
-}
-#endif
-
-void objectGetSortedCreatureList(Point3 pos, short heading, float radius, float arc, ListHead *out, Creature *who);
-
-// Player::castNewStyle is in playercast.cpp: here its code changed with the text before it and with new names in the
-// shared headers.
-
-extern char recallOn;
-extern char interfaceOn;
-extern int gameControlPaused;
-extern int gameFlags[];
-int jumpGateJumping(void);
-void soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
-extern char D_00465FB8[];       // "actintro"
-extern char D_00465FC8[];       // "hit_mtlplate_bludg_med.anm"
-extern char D_004845F8[];       // "fx.lmp"
-
-inline float dotXY(Point3 *a, Point3 *b) { return a->x * b->x + a->y * b->y; }
-
-extern ParticleDef playerSlamParticle asm("slamParticle_007CB6E0");     // static in the unit; its initialiser is not decompiled yet
-
-#ifdef NONMATCHING
-// 133/150 aligned, same size: the loop counter and &to swap registers (s4/s5) and the four loop-invariant addresses
-// (pos, animation of both objects) are spilled to the stack in another slot order (retail: this.pos 0x68, this.anim 0x60,
-// other.anim 0x64, other.pos 0x6c). Same shape as Creature::creatureSlamEffect.
-// The ground slam: sparks fly from points on the player's model towards points on the victim's.
-void Player::doSlamEffect(Creature *other)
-{
-    int nSrc = modelGetNmShadowPoints(modelHeader);
-    int nDst = modelGetNmShadowPoints(other->getModel());
-    int i = 99;
-    do {
-        Point3 dir, from, to;
-        float f0, f1;
-        i--;
-        modelGetShadowPos(modelHeader, &animation, pos, heading, syncRand() % nSrc, &from, &f0, 0, 1.0f);
-        modelGetShadowPos(other->getModel(), &other->animation, other->pos, other->heading, syncRand() % nDst, &to, &f1, 0, 1.0f);
-        Point3 *pto = &to;
-        dir.x = pto->x - from.x;
-        dir.y = to.y - from.y;
-        dir.z = to.z - from.z;
-        float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-        dir.x *= inv;
-        dir.y *= inv;
-        dir.z *= inv;
-        dir.x *= 30.0f;
-        dir.y *= 30.0f;
-        dir.z *= 30.0f;
-        P_AddParticle(&playerSlamParticle, &to, &dir, 0.0f);
-    } while (i >= 0);
-}
-#endif
-
-#ifdef NONMATCHING
-// Picks the enemy the player is most nearly facing within `r`: in front of them (cosine of at least 0.5), in sight
-// (nothing in the way of a hitscan from the player's chest), and the nearest once the angle is taken off the distance.
-// It becomes the only member of the player's enemies list.
-// 82/199 aligned, 0x310 vs 0x32c: retail keeps the five vector addresses (d, n, off, from, dir) and &pos in saved registers
-// and spills the two indices (idx, bestIdx) to the stack; ours leaves &d out of the registers and keeps idx in one.
-void Player::playerFindTarget(float r)
-{
-    float best = 1e13f;      // the worst score a target can have
-    int bestIdx = -1;
-    int idx = 0;
-    Point3 fwd(icos(heading), isin(heading), 0.0f);
-    Point3 lo, hi;
-    lo.x = pos.x - r;
-    lo.y = pos.y - r;
-    lo.z = pos.z - 72.0f;
-    hi.x = pos.x + r;
-    hi.y = pos.y + r;
-    hi.z = pos.z + 72.0f;
-    GameObject *list[256];
-    Point3 d, n, off, from, dir;
-    Point3 *pd = &d, *pn = &n, *poff = &off, *pfrom = &from, *pdir = &dir;
-    Point3 *me = &pos;
-    objectFindInBox(lo, hi, list, 256);
-    listDestroy(&list4A8);
-    for (int i = 0; list[i]; i++, idx++) {
-        GameObject *o = list[i];
-        if (o == this)
-            continue;
-        if (o->flags & 0x49)
-            continue;
-        if (!(o->flags & 0x20))
-            continue;
-        if (((Creature *)o)->charmTimer)
-            continue;
-        pd->x = o->pos.x - pos.x;
-        d.y = o->pos.y - pos.y;
-        d.z = 0.0f;
-        float len = sqrtf(pd->x * pd->x + d.y * d.y);
-        float inv = 1.0f / len;
-        pn->x = pd->x * inv;
-        n.y = d.y * inv;
-        n.z = poff->x = 0.0f;
-        float dot = pn->x * fwd.x + n.y * fwd.y;
-        if (dot < 0.5f)
-            continue;
-        float dist = len - o->radius;
-        if (r <= dist)
-            continue;
-        off.y = 0.0f;
-        off.z = 36.0f;
-        pfrom->x = me->x + poff->x;
-        from.y = me->y;
-        from.z = me->z + 36.0f;
-        Point3 *op = &o->pos;
-        pdir->x = op->x - me->x;
-        dir.y = op->y - me->y;
-        dir.z = op->z - me->z;
-        float score = dist - dot * 32.0f;
-        if (worldHitscan(world, from, dir, 1.0f, 0) >= 0.0f)
-            continue;
-        if (best < score)
-            continue;
-        best = score;
-        bestIdx = idx;
-    }
-    listDestroy(&enemies);
-    if (bestIdx != -1)
-        listOnewayLink(&enemies, &list[bestIdx]->list00, list[bestIdx]);
-}
-#endif
-
-// Player::playerDrawWeaponEffects is in isolated.cpp: layout dependent.
-
-#ifdef NONMATCHING
-// Draft, 502/513 aligned (0x804 vs 0x7dc). What made the difference: the early return stores damageTaken first (retail then
-// jumps past the final `hurtFlags = 0`), and `at` is written through a pointer (retail keeps &at in s1). What is left: the
-// first `player[slot].hp -= damage` has the multiplication as `mult a3,v0` + `mflo v0` where retail has the 3-operand
-// `mult v0,a3,v0` (one instruction fewer, here and in the later accesses).
-// What the player does with the damage it received this frame (kinds in hurtFlags): knockback and the hurt or knockdown
-// animation, the health lost with blood and gut chunks, the death (disintegration, falling animation, the other player's
-// "ouch"), and the chance of a flinch.
-extern int cheatInvulnerability;
-extern int g_BloodLevel;
-extern char netForceLocalUpdate;
-extern "C" int sprintf(char *dst, const char *fmt, ...);
-extern const char D_00465F60[];         // "knockdown2_"
-extern const char D_00465F70[];         // "knockdown1_"
-extern const char D_004846C0[];         // "a.anm"
-extern const char D_004846C8[];         // "c.anm"
-extern const char D_004846D0[];         // "b.anm"
-extern const char D_004846D8[];         // "d.anm"
-void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
-void disintegrationEffect(GameObject *o, _modelHeader *m, AnimationState *a, Point3 at, short heading, float s, float t,
-                          int flag);
-void enumerateAlivePlayers(void);
-
-// Eases the last playing animation out: it fades over `t`, and its weight is not above 1.
-static inline void easeLastAnimation(Player *p, float t)
-{
-    if (p->animation.count >= 5) {
-        p->animation.slots[p->animation.count - 1].f14 = t;
-        if (p->animation.slots[p->animation.count - 1].f10 > 1.0f)
-            p->animation.slots[p->animation.count - 1].f10 = 1.0f;
-    }
-}
-
-void Player::playerDamageHandler()
-{
-    Player *self = this;
-    if (!(self->hurtFlags & 0x20000000)) {
-        if (cutMode || DLG_Active()) {
-            self->damageTaken = 0;
-            self->hurtFlags = 0;
-            return;
-        }
-    }
-    int hits = 0;
-    if (self->hurtFlags & 0x3C0000) {
-        if (self->hurtFlags & 0x40000) {
-            self->slideSpeed = 100.0f;
-            hits = 1;
-        } else if (self->hurtFlags & 0x80000) {
-            self->slideSpeed = 150.0f;
-            hits = 2;
-        } else if (self->hurtFlags & 0x100000) {
-            self->slideSpeed = 200.0f;
-            hits = 3;
-        } else if (self->hurtFlags & 0x200000) {
-            self->slideSpeed = 250.0f;
-            hits = 3;
-        }
-    }
-    if (hits > 0) {
-        short dir = self->hurtDir - self->heading;
-        if (self->f578 == 8) {
-            if (dir < -0x5FFF || dir >= 0x6000)
-                hits = 1;
-        }
-        self->f578 = (PlayerState)3;
-        self->f440 = frameNm;
-        if (netPlayerIsLocal(self->slot))
-            netForceLocalUpdate = 1;
-        playerPlaySound(self->slot, 12);
-        if (hits >= 2) {
-            char name[0x40];
-            if ((unsigned char)(player[self->slot].animSet - 2) < 2)
-                sprintf(name, D_00465F60);
-            else
-                sprintf(name, D_00465F70);
-            if (dir < -0x5FFF || dir >= 0x6000)
-                strcat(name, D_004846C0);
-            else if ((unsigned short)(dir + 0x6000) < 0x4001)
-                strcat(name, D_004846C8);
-            else if ((unsigned short)(dir + 0x2000) < 0x4001)
-                strcat(name, D_004846D0);
-            else
-                strcat(name, D_004846D8);
-            if (!self->playerIsAnimPlaying(name)) {
-                easeLastAnimation(self, -0.083333328f);
-                animAddOneShot(&self->animation, (AnimationHeader *)lumpFindResource((char *)self->resources->id, name), 0.1f,
-                               0.1f, 0x80A);
-            }
-        } else {
-            easeLastAnimation(self, -0.083333328f);
-            animAddOneShot(&self->animation,
-                           (AnimationHeader *)self->resources[8 + 13 * player[self->slot].animSet + 7].anim, 0.1f, 0.1f, 10);
-        }
-    }
-    float damage = self->damageTaken;
-    if (damage > 0 && self->f578 != 4) {
-        if (cheatInvulnerability) {
-            if (!(self->hurtFlags & 0x20000000)) {
-                self->damageTaken = 0;
-                damage = 0;
-            }
-        }
-        player[self->slot].hp -= damage;
-        Point3 at;
-        Point3 *pat = &at;
-        pat->x = self->pos.x;
-        at.y = self->pos.y;
-        at.z = self->pos.z + 36.0f;
-        if (g_BloodLevel > 0 || netNetworkMode) {
-            if (self->hurtFlags & 0xD) {
-                if (g_BloodLevel > 0)
-                    addEffect(0, at);
-                if (!(syncRand() & 7)) {
-                    void *mem = blockAlloc(0x268);
-                    if (mem)
-                        new (mem) GutChunk(at, 2, 1, 1.0f);
-                }
-            }
-        }
-        if (self->hurtFlags & 0x10) {
-            if (player[self->slot].hp <= 0)
-                disintegrationEffect(self, self->modelHeader, &self->animation, self->pos, self->heading, 1.0f, 0.0f, 0);
-        }
-        self->damageTaken = 0;
-        self->flags |= 0x100;
-        if (player[self->slot].hp <= self->damageTaken) {
-            self->flags |= 0x8;
-            player[self->slot].hp = self->damageTaken;
-            int race = player[self->slot].texIndex;
-            if ((unsigned)race < 2 || race == 4 || race == 5 || race == 8 || race == 9) {
-                if (player[self->slot].animSet == 2)
-                    animAddTransitionTo(&self->animation, (AnimationHeader *)self->resources[2].anim, 0.5f, 0x206);
-                else
-                    animAddTransitionTo(&self->animation, (AnimationHeader *)self->resources[1].anim, 0.5f, 0x206);
-            } else
-                animAddTransitionTo(&self->animation, (AnimationHeader *)self->resources[1].anim, 0.5f, 0x206);
-            self->f578 = (PlayerState)4;
-            self->f440 = frameNm;
-            self->flags |= 1;
-            enumerateAlivePlayers();
-            if (netPlayerIsLocal(self->slot)) {
-                gameNetKick(1);
-                netForceLocalUpdate = 1;
-            }
-            if (nmPlayers >= 2) {
-                int other = self->slot == 0;
-                if (player[other].hp > 0)
-                    playerPlaySound(other, 3);
-            }
-        } else if (!(self->hurtFlags & 0x400000)) {
-            if (self->f578 != 3 && self->f578 != 7 && self->f444 != 2) {
-                float chance = 0.04f - player[self->slot].f0E0 * 0.04f;
-                if (chance < self->damageTaken)
-                    chance = self->damageTaken;
-                if ((float)syncRand() < chance * 65536.0f || (self->hurtFlags & 0x4000000)) {
-                    self->f578 = (PlayerState)3;
-                    self->f440 = frameNm;
-                    if (netPlayerIsLocal(self->slot))
-                        netForceLocalUpdate = 1;
-                    playerPlaySound(self->slot, 12);
-                    easeLastAnimation(self, -0.083333328f);
-                    animAddOneShot(&self->animation,
-                                   (AnimationHeader *)self->resources[8 + 13 * player[self->slot].animSet + 7].anim, 0.1f,
-                                   0.1f, 10);
-                }
-            }
-        }
-    }
-    self->hurtFlags = 0;
-}
-#endif
-
-#include "particle.h"
-#include "insphere.h"
-extern char D_00465130[];       // "spel_cas_curelw.anm"
-
-#ifdef NONMATCHING
-// Draft, 112/355 aligned (0x50c vs 0x58c): the logic, the LightEffect call (floats in f12-f19, 4 on the stack) and the function-
-// local ParticleDef agree; retail keeps `off`, `at` and the particle vectors (q, dir, to, diff, fast, vel) as separate Point3
-// temporaries in memory (frame 0x1C0 vs ours 0x190) and reloads each component through them, ours folds most away.
 // The effect when the player rises from the dead: the recall key is locked for a while, a light flashes on the player, a sound
-// plays, and a spray of particles bursts from the surface of the model (one more burst for every `D_004804DC` of cubed
-// shadow-point scale).
+// plays, and a spray of particles bursts from the surface of the model (one more burst for every `D_004804DC` of cubed shadow-
+// point scale).
 void Player::resurectEffect()
 {
     if (netNetworkMode)
@@ -2300,83 +1711,92 @@ void Player::resurectEffect()
         f4A4 = 1;
     flags |= 2;
     void *mem = blockAlloc(0xBC);
-    if (mem) {
-        Point3 off(0.0f, 0.0f, 36.0f);
-        pos.x += off.x;
-        pos.z += off.z;
-        new (mem) LightEffect(pos, 128.0f, 128.0f, 256.0f, -50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.0f,
-                              f4A4 * 0.016666666f);
-    }
+    if (mem)
+        new (mem) LightEffect(pos + Point3(0.0f, 0.0f, 36.0f), 128.0f, 128.0f, 256.0f, -50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.0f,
+            f4A4 * 0.016666666f);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00465130), player[slot].creature, 1.0f);
     static ParticleDef resurectParticle(0x46, 0x53, 0x4A, 0x23, 0x1F, 0x2B, 0x4B, 0x37, 0.0f, 19.6f, 0.0f, 3, 1, 8, 0);
-    int n = modelGetNmShadowPoints(modelHeader);
+    _modelHeader *model = modelHeader;
+    int n = modelGetNmShadowPoints(model);
     float acc = 0.0f;
     for (int i = 0; i < n; i++) {
         Point3 sp;
         float sf;
-        modelGetShadowPos(modelHeader, &animation, pos, heading, i, &sp, &sf, 0, 1.0f);
+        modelGetShadowPos(model, &animation, pos, heading, i, &sp, &sf, 0, 1.0f);
         acc += sf * sf * sf;
         while (0.0f < acc) {
-            float scale = sf * 0.00001f * 35.35f;
             acc -= 8.09e+10f;
-            Point3 q;
-            q = Point3(((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale, ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale, ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale);
+            float scale = sf * 0.00001f * 35.35f;
+            Point3 q(((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale, ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale, ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale);
             q += sp;
-            Point3 v;
-            inSphere(this, &v);
-            Point3 dir(v.x * 40.963f, v.y * 40.963f, v.z * 40.963f);
-            Point3 to = dir + q;
-            Point3 diff(to.x - q.x, to.y - q.y, to.z - q.z);
-            Point3 fast = diff * (-0.28089887f);
-            Point3 vel(fast.x * 0.5f, fast.y * 0.5f, fast.z * 0.5f);
+            Point3 to = q + randomPoint(this) * 40.963f;
+            Point3 vel = (to - q) * -0.28089887f * 0.5f;
             P_AddParticle(&resurectParticle, &to, &vel, (float)(int)eRand() * (1.0f / 65536.0f) * 0.4f);
         }
     }
 }
-#endif
 
-extern const char D_004660D8[];         // "hit_mtlplate_slash_miss.anm"
-extern ParticleDef trailParticleSpark asm("trailParticleSpark_007CB550");   // static in the unit; initialiser not decompiled
-extern ParticleDef blueSpark;
-extern ParticleDef redSpark;
-void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *a, int index, Point3 *out,
-                               Point3 *out2, float scale);
+// Plays a player's animation for `dt`, slowed by the slow effect.
+inline int advanceSlowed(Player *p, float dt, Point3 *at)
+{
+    if ((unsigned char)(p->slowPct - 1) < 60)
+        return animAdvanceAnimationTime(&p->animation, dt * (float)(60 - p->slowPct) * 0.016666666f, at, &p->vel, 0);
+    return animAdvanceAnimationTime(&p->animation, dt, at, &p->vel, 0);
+}
 
-#ifdef NONMATCHING
-// Draft, 185/398 aligned (0x638 vs 0x5c8): the structure agrees (sound + two attachment points, the 50-spark fan of kind 0, the
-// per-shadow-point loop of kinds 1 and 2) but ours is 0x70 bytes bigger: retail copies the hit point and `at`/`off` through
-// separate Point3 temporaries once (fp-relative struct copies) where ours rebuilds them in every pass, and reuses one 0xC0 vector.
+// Plays the animation for `dt` (slowed by the slow effect) and turns the velocity it produced to the player's heading.
+int Player::playerAdvanceAnimation(float dt)
+{
+    Point3 *at = &pos;
+    if (flags & 0x200000)
+        at = 0;
+    int result = advanceSlowed(this, dt, at);
+    float c = icos(heading - 0x4000);
+    float s = isin(heading - 0x4000);
+    float x = vel.x;
+    float y = vel.y;
+    vel.x = -x * c + y * s;
+    vel.y = -x * s - y * c;
+    return result;
+}
+
+// A random point in the unit sphere from the shared random numbers.
+inline void syncInSphere(Point3 *p)
+{
+    do {
+        p->x = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+        p->y = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+        p->z = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
+}
+
 // The sparks of a blocked blow: kind 0 (the first call, with its sound) sprays 50 sparks from the middle of the player's two
 // hands; kinds 1 and 2 (blue, red) throw five sparks from each point of the model.
 void Player::playerBlockSparks(int kind)
 {
-    char name[0x50];
+    char name[0x40];
     if (kind == 0) {
-        sprintf(name, D_004660D8);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, name), player[slot].creature, 1.0f);
+        sprintf(name, "hit_mtlplate_slash_miss.anm");
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), player[slot].creature, 1.0f);
     }
-    Point3 a, b;
+    Point3 at, a, b;
     modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 0, &a, 0, 1.0f);
     modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 1, &b, 0, 1.0f);
-    Point3 mid;
-    mid.x = (a.x + b.x) * 0.5f;
-    mid.y = (a.y + b.y) * 0.5f;
-    mid.z = (a.z + b.z) * 0.5f;
+    at.x = (a.x + b.x) * 0.5f;
+    at.y = (a.y + b.y) * 0.5f;
+    at.z = (a.z + b.z) * 0.5f;
+    Point3 vel, v;
     if (kind == 0) {
-        Point3 vel;
         vel.x = icos(heading) * 10.0f;
         vel.y = isin(heading) * 10.0f;
         vel.z = 10.0f;
         for (int i = 0; i < 50; i++) {
-            Point3 v;
-            do {
-                v.x = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-                v.y = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-                v.z = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-            v *= 5.0f;
+            inSphere(this, &v);
+            v.x *= 5.0f;
+            v.y *= 5.0f;
+            v.z *= 5.0f;
             vel += v;
-            P_AddParticle(&trailParticleSpark, &mid, &vel, 0.0f);
+            P_AddParticle(&trailParticleSpark, &at, &vel, 0.0f);
         }
         return;
     }
@@ -2387,104 +1807,27 @@ void Player::playerBlockSparks(int kind)
         Point3 hit;
         float w;
         modelGetShadowPos(modelHeader, &player[slot].creature->animation, pos, heading, i, &hit, &w, 0, 1.0f);
-        Point3 off;
-        off = Point3(0.0f, 0.0f, 36.0f);
-        Point3 at = pos;
-        at.x += off.x;
-        at.z += off.z;
+        at = hit;
+        Point3 middle = pos + Point3(0.0f, 0.0f, 36.0f);
         for (int k = 4; k >= 0; k--) {
-            Point3 d;
-            d.x = hit.x - at.x;
-            d.y = hit.y - at.y;
-            d.z = hit.z - at.z;
-            Point3 vel;
-            vel.x = d.x * 0.349f;
-            vel.y = d.y * 0.349f;
-            vel.z = d.z * 0.349f;
-            Point3 v;
-            do {
-                v.x = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-                v.y = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-                v.z = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+            vel = (hit - middle) * 0.349f;
+            syncInSphere(&v);
             v *= 4.77f;
             vel += v;
             if (kind == 1)
-                P_AddParticle(&blueSpark, &hit, &vel, (float)syncRand() * (1.0f / 65536.0f) * 0.1f);
+                P_AddParticle(&blueSpark, &at, &vel, (float)syncRand() * (1.0f / 65536.0f) * 0.1f);
             else if (kind == 2)
-                P_AddParticle(&redSpark, &hit, &vel, (float)syncRand() * (1.0f / 65536.0f) * 0.1f);
-        }
-    }
-}
-#endif
-
-// Gives the model and texture of the piece of equipment `name` if the cache `c` holds it; otherwise asks for it to be loaded
-// from the cache file (one cache at a time, a few frames apart) and returns nothing until it has arrived. Last in the file:
-// playerEvadeHandler and playerNewQuickSpellToggle are matched by luck and change when this is compiled before them
-// (tools/fragile.py).
-void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex)
-{
-    if (c->loaded && !strcmp(name, c->name)) {
-        *tex = (_texture *)c->mem;
-        *model = (_modelHeader *)((char *)c->mem + c->modelOffset);
-        return;
-    }
-    *model = 0;
-    *tex = 0;
-    ArmorCache *loading = cacheLoadCache;
-    if (!loading) {
-        char buf[64];
-        if (c->retryDelay) {
-            c->retryDelay--;
-            return;
-        }
-        sprintf(buf, (char *)D_004845C8, name);
-        if (eqFind(buf, c->isWeapon)) {
-            cacheLoadValid = c->loaded;
-            cacheLoadDelayTime = drawFrameNm;
-            cacheLoadCache = c;
-            strcpy(cacheLoadName, name);
-            c->loaded = 0;
-            c->loading = 0;
-        } else
-            c->retryDelay = 600;
-    } else {
-        if (drawFrameNm - cacheLoadDelayTime < 4)
-            return;
-        if (!loading->loading) {
-            if (cdIsBusy())
-                return;
-            if (cacheLoadValid)
-                textureFreeTexture((_texture *)loading->mem);
-            loading->loading = 1;
-            EqEntry *e = eqFind(cacheLoadName, loading->isWeapon);
-            int start = e[0].offset << 11;
-            int modelOffset = (e[1].offset << 11) - start;
-            int size = modelOffset + (e[1].size << 11);
-            if (loading->isWeapon) {
-                cdLoadAsync((char *)D_00464CA8, loading->mem, &cacheCdDone, size, e[0].offset << 11);
-            } else {
-                cdLoadAsync(loading->small ? (char *)D_00464CB8 : (char *)D_00464CC8, loading->mem, &cacheCdDone, size, start);
-            }
-            loading->modelOffset = modelOffset;
-        } else {
-            if (!cacheCdDone)
-                return;
-            textureInitTexture((_texture *)loading->mem);
-            modelInitModel((char *)loading->mem + loading->modelOffset);
-            strcpy(loading->name, cacheLoadName);
-            loading->loaded = 1;
-            cacheLoadCache = 0;
+                P_AddParticle(&redSpark, &at, &vel, (float)syncRand() * (1.0f / 65536.0f) * 0.1f);
         }
     }
 }
 
-int Player::getSkillRank(int skill)
-{
-    return playerGetSkillRank(slot, skill);
-}
+inline float lesser(float a, float b) { return a < b ? a : b; }
 
 #ifdef NONMATCHING
+struct GridPg {                 // one page of a screen's item grid
+    item::description cell[9][75];
+};
 extern char interfaceOn;
 extern void *invGrid;
 char scriptGetGameState(char *name);
@@ -2495,10 +1838,7 @@ int netPlayerIsLocal(int p);
 void msgInventoryGridDropItem(int p, int f22, char category, int x, int y, int d, int page);
 void removeItemFromInventory(int player, int index, int page, int drop);
 int hudGetFadeIconPos(int p, int which);
-extern const char D_004660F8[], D_00466108[], D_00466118[];
-
-// NONMATCHING: 476/510 aligned, size 0x818 vs 0x828; the two potion step clamps load in another order and retail forms
-// the inventory grid cell address twice.
+// Draft, 507 of 522: only the order of the loads and additions around the two pool steps differs.
 // Drinks a health (kind 0 and 2-4) or mana (kind 1 and 5-7) potion from the third inventory page. Kinds 0 and 1 pick the
 // potion that fits what is missing, else the best one carried.
 void Player::drinkPotion(int kind, int b, int c, int d)
@@ -2508,16 +1848,18 @@ void Player::drinkPotion(int kind, int b, int c, int d)
     PlayerGold *g = &player[slot];
     if (g->hp <= 0.0f)
         return;
+    float energyTotal = g->energy.pool + g->energy.current;
     float step = g->hpv.maxHp * (1.0f / 480.0f);
-    g->healthPoolStep = 0.49999999f < step ? 0.49999999f : step;
+    float hpStep = lesser(step, 0.49999999f);
     step = g->energy.max * (1.0f / 480.0f);
-    g->energyPoolStep = 0.49999999f < step ? 0.49999999f : step;
-    float energyTotal = g->energy.current + g->energy.pool;
+    float enStep = lesser(step, 0.49999999f);
+    g->healthPoolStep = hpStep;
     float hpTotal = g->hp + g->hpv.healthPool;
-    if (kind >= 2 && !scriptGetGameState((char *)D_004660F8)) {
-        scriptSetGameState((char *)D_004660F8, 1);
-        unsigned short *title = textGetString((char *)D_00466108);
-        unsigned short *text = textGetString((char *)D_00466118);
+    g->energyPoolStep = enStep;
+    if (kind >= 2 && !scriptGetGameState("PLAY_firstDrink")) {
+        scriptSetGameState("PLAY_firstDrink", 1);
+        unsigned short *title = textGetString("HelpfulHint");
+        unsigned short *text = textGetString("TutPotionUseBody");
         multiHudAddHelpMessage(slot, title, text, 0);
     }
     if (kind == 0) {
@@ -2558,21 +1900,21 @@ void Player::drinkPotion(int kind, int b, int c, int d)
                 g->hpv.healthPool = g->hpv.maxHp - g->hp;
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00465130), player[slot].creature, 1.0f);
             if (interfaceOn && netPlayerIsLocal(slot) && invGrid) {
-                msgInventoryGridDropItem(slot, ((item::description (*)[75])((char *)invGrid + slot * 0x23988 + 2 * 0xBDD8))[b][c].pad22, ((item::description (*)[75])((char *)invGrid + slot * 0x23988 + 2 * 0xBDD8))[b][c].entry->category, b, c, d, 2);
+                msgInventoryGridDropItem(slot, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].pad22, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].entry->category, b, c, d, 2);
             } else {
                 int j = found[k];
-                if (--g->invEntries(2)[j].quantity == 0)
+                if (--((ItemPages *)g)->page[2].items[j].quantity == 0)
                     removeItemFromInventory(slot, j, 2, 0);
             }
             int left = playerGetPotionsLeft(slot, 0);
             if (left >= 1 && left <= 5) {
-                (&fadeTimer[0][4])[slot * 7] = 240;
-                (&fadeIconY[0][4])[slot * 7] = hudGetFadeIconPos(slot, 4);
+                fadeTimer[slot][4] = 240;
+                fadeIconY[slot][4] = hudGetFadeIconPos(slot, 4);
             }
             playerRecomputeWeight(slot);
         } else {
-            (&fadeTimer[0][1])[slot * 7] = 120;
-            (&fadeIconY[0][1])[slot * 7] = hudGetFadeIconPos(slot, 1);
+            fadeTimer[slot][1] = 120;
+            fadeIconY[slot][1] = hudGetFadeIconPos(slot, 1);
         }
     } else {
         if (g->energy.max <= energyTotal)
@@ -2612,22 +1954,606 @@ void Player::drinkPotion(int kind, int b, int c, int d)
                 g->energy.pool = g->energy.max - g->energy.current;
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00465130), player[slot].creature, 1.0f);
             if (interfaceOn && netPlayerIsLocal(slot) && invGrid) {
-                msgInventoryGridDropItem(slot, ((item::description (*)[75])((char *)invGrid + slot * 0x23988 + 2 * 0xBDD8))[b][c].pad22, ((item::description (*)[75])((char *)invGrid + slot * 0x23988 + 2 * 0xBDD8))[b][c].entry->category, b, c, d, 2);
+                msgInventoryGridDropItem(slot, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].pad22, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].entry->category, b, c, d, 2);
             } else {
                 int j = found[k];
-                if (--g->invEntries(2)[j].quantity == 0)
+                if (--((ItemPages *)g)->page[2].items[j].quantity == 0)
                     removeItemFromInventory(slot, j, 2, 0);
             }
             int left = playerGetPotionsLeft(slot, 1);
             if (left >= 1 && left <= 5) {
-                (&fadeTimer[0][5])[slot * 7] = 240;
-                (&fadeIconY[0][5])[slot * 7] = hudGetFadeIconPos(slot, 5);
+                fadeTimer[slot][5] = 240;
+                fadeIconY[slot][5] = hudGetFadeIconPos(slot, 5);
             }
             playerRecomputeWeight(slot);
         } else {
-            (&fadeTimer[0][2])[slot * 7] = 120;
-            (&fadeIconY[0][2])[slot * 7] = hudGetFadeIconPos(slot, 2);
+            fadeTimer[slot][2] = 120;
+            fadeIconY[slot][2] = hudGetFadeIconPos(slot, 2);
         }
     }
 }
 #endif
+
+// How many potions of the nine kinds of mana (`mana` = 1) or health potions player `p` carries on the third inventory page.
+int playerGetPotionsLeft(int p, int mana)
+{
+    static char *potionType[18] = {
+        (char *)D_00466248, (char *)D_00466230, (char *)D_00466220, (char *)D_00466208, (char *)D_004661F0,
+        (char *)D_004661E0, (char *)D_004661C8, (char *)D_004661B0, (char *)D_00465F20, (char *)D_004661A0,
+        (char *)D_00466190, (char *)D_00466180, (char *)D_00466170, (char *)D_00466160, (char *)D_00466150,
+        (char *)D_00466140, (char *)D_00466130, (char *)D_00465F08};  // .1289
+    int left = 0;
+    int first = mana ? 0 : 9;
+    PlayerGold *g = &player[p];
+    for (int i = first; i < first + 9; i++) {
+        for (int j = 0; j < g->pages[2].used; j++) {
+            PlayerGold::InvEntry *d = &g->invEntries(2)[j];
+            if (!strcmp(d->entry->name, potionType[i]))
+                left += d->quantity;
+        }
+    }
+    if (mana == 1)
+        manaPotionsLeft[p] = left;
+    else
+        healthPotionsLeft[p] = left;
+    return left;
+}
+
+// A weapon thrown by a player: it spins at 2000 (the other way when `f` is 0) and is linked to its owner.
+playerProjectile::playerProjectile(_modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner,
+                                   _vagHeader *shot, _vagHeader *hit, int a, int b, int c, int d, int e, char f,
+                                   item::description *desc)
+    : MissileWeapon(0, model, tex, at, dir, h, owner, shot, hit, a, b, c, d, e, 4, desc)
+{
+    f1C8 = 2000;
+    f1CA = f;
+    if (!f)
+        f1C8 = -2000;
+    if (owner)
+        listOnewayLink(&f1C4, &owner->list00, owner);
+}
+
+// Quick spell selection: unless the spell button is held, the player is in state 5 or a step is already waiting, the up and
+// down buttons ask for the previous or the next spell.
+void Player::playerNewQuickSpellToggle(struct pad *p)
+{
+    PlayerGold *g = &player[slot];
+    if (p->buttons & spellButton1[slot])
+        return;
+    if (((Player *)player[slot].creature)->f578 == 5)
+        return;
+    if (g->quickSpellStep)
+        return;
+    int pressed = p->pressed;
+    if (pressed & spellButtonUp[slot])
+        g->quickSpellStep = -1;
+    else if (pressed & spellButtonDown[slot])
+        g->quickSpellStep = 1;
+}
+
+// Dodging: the weapon-toggle button went down while the block button is held.
+void Player::playerEvadeHandler(struct pad *p)
+{
+    if (levelFlags & 0x10000000)
+        return;
+    if (!canEvade)
+        return;
+    if ((p->pressed & weaponToggleButton[slot]) && (p->buttons & blockButton[slot])) {
+        f578 = (PlayerState)11;
+        int set = player[slot].animSet;
+        f476 = 0x2F;
+        AnimationHeader *evade = (AnimationHeader *)resources[set * 13 + 20].anim;
+        animAddOneShot(&animation, evade, 0.1f, 0.3f, 0x808);
+    }
+}
+
+// Whether the animation `name` of the player's resources is playing in one of its animation slots.
+int Player::playerIsAnimPlaying(char *name)
+{
+    void *anim = lumpFindResource((char *)resources->id, name);
+    for (int i = 0; i < animation.count; i++) {
+        if (animation.slots[i].anim == anim)
+            return 1;
+    }
+    return 0;
+}
+
+// The colour (ABGR) of the map marker of player `p`, with `alpha` as its alpha.
+unsigned playerGetMarkerColor(int p, int alpha)
+{
+    if (p == 0)
+        return alpha << 24 | 0x3A2FB6;
+    if (p == 1)
+        return alpha << 24 | 0x1ED918;
+    if (p == 2)
+        return alpha << 24 | 0x21DBD8;
+    if (p == 3)
+        return alpha << 24 | 0xD13D47;
+    return alpha << 24 | 0x808080;
+}
+
+// The rank of skill `id` of player `p`, 0 when it is not learned.
+int playerGetSkillRank(int p, int id)
+{
+    PlayerGold *g = &player[p];
+    for (int i = 0; g->skills[i].id != -1; i++) {
+        if (g->skills[i].id == id)
+            return g->skills[i].rank;
+    }
+    return 0;
+}
+
+// Sets the rank of skill `id`, adding the skill at the end of the list when it is new.
+void playerSetSkillRank(int p, int id, int rank)
+{
+    PlayerGold *g = &player[p];
+    int i;
+    for (i = 0; g->skills[i].id != -1; i++) {
+        if (g->skills[i].id == id) {
+            g->skills[i].rank = rank;
+            return;
+        }
+    }
+    g->skills[i].id = id;
+    g->skills[i].rank = rank;
+}
+
+float playerGetSlamDamageAdd(int level)
+{
+    return ((float)(level - 1) * 9.999901f + 99.99954f) * 0.01f;
+}
+
+// Whether no local player is alive (the game is over for this machine).
+int playerNetDead(void)
+{
+    for (int i = 0; i < nmPlayersAlive; i++) {
+        if (netPlayerIsLocal(playersAlive[i]))
+            return 0;
+    }
+    return 1;
+}
+
+// Whether the first local player alive is busy (flag 0x400000 of its creature).
+int playerLocalPlayerBusy(void)
+{
+    for (int i = 0; i < nmPlayersAlive; i++) {
+        if (netPlayerIsLocal(playersAlive[i])) {
+            Creature *c = player[playersAlive[i]].creature;
+            unsigned busyFlag = 0x400000;
+            return (c->flags & busyFlag) != 0;
+        }
+    }
+    return 0;
+}
+
+// Draws a thrown weapon of a player: spun by f1C8 around the x axis; the weapon's effects run first unless f1CA is set.
+void playerProjectile::msg_draw()
+{
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading);
+    matRot(&mat, 0, f1C8);
+    if (!f1CA) {
+        if (fF8) {
+            fF8 = 0;
+            fxRunWeapon(f128, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 0.0f, 0, 0,
+                        1.0f, &mat);
+        } else {
+            fxRunWeapon(f128, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 1.0f, 1, 0,
+                        1.0f, &mat);
+        }
+    }
+    modelDraw(f1BC, f1C0, 3, pos, &mat, 0, -1, 0, 0);
+}
+
+// Picks the enemy the player is most nearly facing within `r`: in front of them (cosine of at least 0.5), in sight (nothing in
+// the way of a hitscan from the player's chest), and the nearest once the angle is taken off the distance.
+void Player::playerFindTarget(float r)
+{
+    float best = 1e13f;
+    int bestIdx = -1;
+    Point3 fwd(icos(heading), isin(heading), 0.0f);
+    Point3 lo(pos.x - r, pos.y - r, pos.z - 72.0f);
+    Point3 hi(pos.x + r, pos.y + r, pos.z + 72.0f);
+    GameObject *list[256];
+    objectFindInBox(lo, hi, list, 256);
+    listDestroy(&list4A8);
+    for (int i = 0; list[i]; i++) {
+        GameObject *o = list[i];
+        if (o == this)
+            continue;
+        if (o->flags & 0x49)
+            continue;
+        if (!(o->flags & 0x20))
+            continue;
+        if (((Creature *)o)->charmTimer)
+            continue;
+        Point3 d(o->pos.x - pos.x, o->pos.y - pos.y, 0.0f);
+        float len = sqrtf(::dot(d, d));
+        Point3 n = d * (1.0f / len);
+        float dot = ::dot(n, fwd);
+        if (dot < 0.5f)
+            continue;
+        float dist = len - o->radius;
+        if (dist >= r)
+            continue;
+        float score = dist - dot * 32.0f;
+        if (worldHitscan(world, pos + Point3(0.0f, 0.0f, 36.0f), o->pos - pos, 1.0f, 0) >= 0.0f)
+            continue;
+        if (score > best)
+            continue;
+        best = score;
+        bestIdx = i;
+    }
+    listDestroy(&enemies);
+    if (bestIdx != -1)
+        listOnewayLink(&enemies, &list[bestIdx]->list00, list[bestIdx]);
+}
+
+// Switches between the two weapon sets (toggle button; backwards when pressed with no request pending) and equips the first
+// set that has an item, then recomputes the damage. While block is held the weapons are not touched when one is in use.
+void Player::playerNewQuickToggle(struct pad *p)
+{
+    PlayerGold *g = &player[slot];
+    int busy;
+    int tries = 0;
+    if (f578 == 11 || f578 == 8)
+        g->weaponToggle = 0;
+    if (p->buttons & blockButton[slot]) {
+        if (playerCanBlock(slot, f578))
+            return;
+    }
+    if (!(levelFlags & 0x10000000)) {
+        if ((unsigned)(f578 - 2) >= 2) {
+            if (p->pressed & weaponToggleButton[slot])
+                g->weaponToggle = 1;
+        }
+        if (f578 == 2) {
+            if (g->weaponToggle) {
+                g->weaponToggle = 0;
+                do {
+                    g->weaponSet++;
+                    if (g->weaponSet >= 2)
+                        g->weaponSet = 0;
+                    tries++;
+                } while (!g->weaponSets[g->weaponSet] && tries < 3);
+            } else if (p->pressed & weaponToggleButton[slot]) {
+                busy = 1;
+                do {
+                    g->weaponSet--;
+                    if (g->weaponSet < 0)
+                        g->weaponSet = 1;
+                    tries++;
+                } while (!g->weaponSets[g->weaponSet] && tries < 3);
+            }
+            int active = g->weaponSet;
+            item::description *set = g->weaponSets[active];
+            if (set) {
+                if (g->equipped[2] != set && g->equipped[0] != set)
+                    equipItem(slot, set, 0);
+                if (active == 0) {
+                    item::description *off = g->weaponSets[2];
+                    if (off && g->equipped[1] != off)
+                        equipItem(slot, off, 0);
+                }
+            }
+        }
+    }
+    playerRecomputeDamage(g->weaponSets[g->weaponSet], 1);
+}
+
+// Picks the animation that follows the last attack animation (f451, 1-5) for an attack of kind `type` (0 light, 1 and 5 heavy,
+// 2 and 3 ranged, 7 special): a table of transitions, some of them chosen by chance (r is a 16-bit random number); the
+// characters of texture set 9 have their own transitions.
+void Player::playerFindRandomAttackAnim(int type)
+{
+    int r = syncRand() % 0x10000;
+    if (player[slot].texIndex == 9) {
+        if (type == 5) {
+            if (f451 == 1)
+                f451 = 2;
+            else if (f451 == 2)
+                f451 = 3;
+            else if (f451 == 3)
+                f451 = 1;
+        } else if (type == 0) {
+            if (f451 == 1) {
+                if (r < 0x5555)
+                    f451 = 2;
+                else if (r <= 0xAAA9)
+                    f451 = 3;
+                else
+                    f451 = 5;
+            } else if (f451 == 2) {
+                if (r < 0x7FFF)
+                    f451 = 1;
+                else
+                    f451 = 3;
+            } else if (f451 == 3) {
+                f451 = 4;
+            } else if (f451 == 4) {
+                if (r < 0x7FFF)
+                    f451 = 2;
+                else
+                    f451 = 5;
+            } else if (f451 == 5) {
+                f451 = 4;
+                if (r >= 0x5555) {
+                    if (r <= 0xAAA9)
+                        f451 = 3;
+                    else
+                        f451 = 1;
+                }
+            }
+        } else if (type == 1) {
+            if (f451 == 1)
+                f451 = 2;
+            else if (f451 == 2) {
+                if (r < 0x7FFF)
+                    f451 = 1;
+                else
+                    f451 = 3;
+            } else if (f451 == 3)
+                f451 = 2;
+        }
+    }
+    if (type == 0 && player[slot].texIndex != 9) {
+        if (f451 == 1) {
+            f451 = r < 0x7FFF ? 2 : 4;
+        } else if (f451 == 2) {
+            if (r < 0x5555)
+                f451 = 1;
+            else if (r <= 0xAAA9)
+                f451 = 3;
+            else
+                f451 = 5;
+        } else if (f451 == 3) {
+            f451 = r < 0x7FFF ? 2 : 4;
+        } else if (f451 == 4) {
+            if (r < 0x5555)
+                f451 = 1;
+            else if (r <= 0xAAA9)
+                f451 = 3;
+            else
+                f451 = 5;
+        } else {
+            f451 = r < 0x7FFF ? 2 : 4;
+        }
+    } else if (type == 2 || type == 3) {
+        if (f451 == 1) {
+            f451 = r < 0x7FFF ? 2 : 4;
+        } else if (f451 == 2) {
+            f451 = r < 0x7FFF ? 1 : 3;
+        } else if (f451 == 3) {
+            f451 = r < 0x7FFF ? 2 : 4;
+        } else if (f451 == 4) {
+            f451 = r < 0x7FFF ? 1 : 3;
+        }
+    } else if ((type == 5 || type == 1) && player[slot].texIndex != 9) {
+        if (f451 == 1 || f451 == 3)
+            f451 = 2;
+        else if (f451 == 2)
+            f451 = r < 0x7FFF ? 1 : 3;
+    } else if (type == 7) {
+        if (f451 == 1)
+            f451 = 2;
+        else
+            f451 = 1;
+    }
+}
+
+// In a game of several players, draws a pulsing ring of sprites in the player's colour around their feet (it blinks black
+// when their health is under a third).
+void Player::maybeDrawMultiPlayerMarkers()
+{
+    if (f530 || nmPlayers == 1 || !gameMultiPlayerMarkersOn)
+        return;
+    if (netGetCameraCustomControl(slot) && !(flags & 0x400000))
+        return;
+    if (DLG_Active())
+        return;
+    if (player[slot].hp <= 0)
+        return;
+    Point3 at, off;
+    off.z = 0;
+    float degrees = 182.04444f;
+    float pulse = isin((slot * 500 + frameNm % 0x10000) * 0x232);
+    float radius = pulse + 20.0f;
+    int alpha = (int)(pulse * 14.0f + 57.0f);
+    _texture *tex = haloTexture5;
+    int r, gr, b;
+    if (player[slot].hp / player[slot].hpv.maxHp < 0.3333f && (frameNm & 2)) {
+        r = b = gr = 0;
+    } else if (slot == 0) {
+        r = 0xB6;
+        b = 0x3A;
+        gr = 0x2F;
+    } else if (slot == 1) {
+        r = 0x18;
+        b = 0x1E;
+        gr = 0xD9;
+    } else if (slot == 2) {
+        r = 0xD8;
+        b = 0x21;
+        gr = 0xDB;
+    } else {
+        r = 0x47;
+        b = 0xD1;
+        gr = 0x3D;
+    }
+    for (int i = 0; i < 360; i += 8) {
+        short angle = (short)(int)(i * degrees);
+        off.x = radius * isin(angle);
+        off.y = radius * icos(angle);
+        vecAdd(&at, &pos, &off);
+        P_FaceSprite(at, 6.0f, 1822.0f, r, gr, b, alpha, tex, 0, 0);
+    }
+}
+
+#ifdef NONMATCHING
+// Draft, about 240 of 303: only the outer loop differs (retail counts it upwards, ours down) and with it two registers.
+struct AttributeSet {           // item::description from 0x04 on: retail reads the types through this address
+    char pad00[0x20];
+    item::attribute attributes[4];
+};
+inline short &typeOf(AttributeSet *s, int i) { return s->attributes[i].type; }
+
+// The timed attributes of worn items (types 0x15, 0x16 and 0x18) count down in their last halfword.
+inline int attributeValue(item::description *d, int type)
+{
+    for (int i = 0; i < 4; i++) {
+        if (typeOf(((AttributeSet *)((char *)d + 4)), i) == type)
+            return d->attributes[i].value;
+    }
+    return 0;
+}
+
+inline int attributeV1(item::description *d, int type)
+{
+    for (int i = 0; i < 4; i++) {
+        if (typeOf(((AttributeSet *)((char *)d + 4)), i) == type)
+            return d->attributes[i].v1;
+    }
+    return 0;
+}
+
+inline int attributeV2(item::description *d, int type)
+{
+    for (int i = 0; i < 4; i++) {
+        if (typeOf(((AttributeSet *)((char *)d + 4)), i) == type)
+            return d->attributes[i].v2;
+    }
+    return 0;
+}
+
+// Stores the attribute in the slot that already holds `type`, else in the first free one.
+inline void setAttribute(item::description *d, int type, int value, int v1, int v2)
+{
+    for (int i = 0; i < 4; i++) {
+        if (typeOf(((AttributeSet *)((char *)d + 4)), i) == -1 || typeOf(((AttributeSet *)((char *)d + 4)), i) == type) {
+            typeOf(((AttributeSet *)((char *)d + 4)), i) = type;
+            d->attributes[i].value = value;
+            d->attributes[i].v1 = v1;
+            d->attributes[i].v2 = v2;
+            return;
+        }
+    }
+}
+
+inline void clearAttribute(item::description *d, int type)
+{
+    for (int i = 0; i < 4; i++) {
+        if (typeOf(((AttributeSet *)((char *)d + 4)), i) == type)
+            typeOf(((AttributeSet *)((char *)d + 4)), i) = -1;
+    }
+}
+
+// One tick of a timed attribute: the remaining time drops by one, and the attribute goes away when it runs out.
+inline void tickAttribute(item::description *d, int type)
+{
+    int left = attributeV2(d, type);
+    if (left > 0) {
+        left--;
+        int value = attributeValue(d, type);
+        int v1 = attributeV1(d, type);
+        setAttribute(d, type, value, v1, left);
+        if (left <= 0)
+            clearAttribute(d, type);
+    }
+}
+
+// Counts down the timed effects on the items the player wears.
+void Player::playerProcessEffectTimers()
+{
+    if (flags & 0x20000)
+        return;
+    PlayerGold *g = &player[slot];
+    for (int i = 0; i < 16; i++) {
+        item::description *d = g->equipped[i];
+        if (d && d->entry) {
+            tickAttribute(d, 0x15);
+            tickAttribute(d, 0x16);
+            tickAttribute(d, 0x18);
+        }
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// Draft, 142 of 150: only the stack slots of the four addresses kept over the loop differ (retail: both animations, then both
+// positions; ours positions first).
+// The ground slam: sparks fly from points on the player's model towards points on the victim's.
+void Player::doSlamEffect(Creature *other)
+{
+    int nSrc = modelGetNmShadowPoints(modelHeader);
+    int nDst = modelGetNmShadowPoints(other->getModel());
+    for (int i = 0; i < 100; i++) {
+        Point3 dir, from, to;
+        float f0, f1;
+        modelGetShadowPos(modelHeader, &animation, pos, heading, syncRand() % nSrc, &from, &f0, 0, 1.0f);
+        modelGetShadowPos(other->getModel(), &other->animation, other->pos, other->heading, syncRand() % nDst, &to, &f1, 0, 1.0f);
+        Point3 *pto = &to;
+        dir.x = pto->x - from.x;
+        dir.y = to.y - from.y;
+        dir.z = to.z - from.z;
+        float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+        dir.x *= inv;
+        dir.y *= inv;
+        dir.z *= inv;
+        dir.x *= 30.0f;
+        dir.y *= 30.0f;
+        dir.z *= 30.0f;
+        P_AddParticle(&playerSlamParticle, &to, &dir, 0.0f);
+    }
+}
+#endif
+
+// Reads the recall key of every local player: pressing the action button together with button 0x100 calls the recall menu, as
+// long as nothing else (a pause, a dialog, a jump gate, a camera cut...) has the player's attention.
+void playerCheckRecallHotKey(void)
+{
+    for (int i = 0; i < localNmPlayersAlive; i++) {
+        int p = localPlayersAlive[i];
+        Player *pl = (Player *)player[p].creature;
+        if (gameControlPaused)
+            continue;
+        if (gameIsPaused())
+            continue;
+        if (DLG_Active())
+            continue;
+        if (pl->f4A4)
+            continue;
+        if (recallOn)
+            continue;
+        if (hudNetWaiting)
+            continue;
+        if (netGetCameraCustomControl(p))
+            continue;
+        if (engineTaskActive((char *)D_00464E18))
+            continue;
+        if (engineTaskActive((char *)D_004662D8))
+            continue;
+        if (pl->f530)
+            continue;
+        if (pl->flags & 0x400000)
+            continue;
+        if (!(netLocalPad[p].buttons & actionButton[p]))
+            continue;
+        if (!(netLocalPad[p].pressed & 0x100))
+            continue;
+        msgHudRecall(p);
+    }
+}
+
+// Brings player `p` back to life at `at`: the old player object is replaced by a new one built on a free spot nearby, facing a
+// random way, with half of its maximum health.
+void playerRaisePlayer(int p, Point3 at)
+{
+    if (netPlayerIsLocal(p))
+        gameNetKick(1);
+    delete player[p].creature;
+    Player *np = (Player *)blockAlloc(sizeof(Player));
+    if (np)
+        new (np) Player(objectFindEmptySpot(at, 0x60, 0x18, 0), syncRand(), p, 0);
+    player[p].hp = player[p].hpv.maxHp * 0.5f;
+    ((Player *)player[p].creature)->resurectEffect();
+}

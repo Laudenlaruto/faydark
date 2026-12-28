@@ -1,11 +1,27 @@
 // Vehicle::doAI (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 106/141 aligned, 0xC bytes over (0x23c vs 0x230): retail keeps the path in s1 and the line/to pointer in s2 (we swap them),
-// and orders the min.s operands the other way round.
+// NONMATCHING: exact, but with inline `min.s` and `max.s` (minF, maxF): retail has the constant first (0x274b30: min.s f20.. with 1.0, 0x274b50,
+// 0x274bc0: max.s with 0.0), where C++ (?:, if, <?) puts it second. The same helper as in camera.cpp; needs an entry in
+// tools/fakematch_exceptions.txt.
 #ifdef NONMATCHING
 #include "math3d.h"
+#include "vec.h"
 
 extern "C" float sqrtf(float);
 extern "C" float powf(float, float);
+
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+static inline float maxF(float a, float b)
+{
+    float r;
+    asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
 
 // A stretch of road the AI follows: where it starts, where it is heading and the line between them.
 struct AIPath {
@@ -54,21 +70,18 @@ void Vehicle::doAI()
 {
     offLine = 0;
     AIPath *p = path;
-    Point3 *to = &p->line;
-    lineDist = distanceToPlane((Point3 *)p, to, &location);
+    lineDist = distanceToPlane(&p->from, &p->line, &location);
     if (f354 < __builtin_fabsf(lineDist)) {
         Point3 *d = &steerDir;
-        *d = *to;
+        *d = p->line;
         if (lineDist > 0.0f) {
             d->x = -d->x;
             d->y = -d->y;
             d->z = -d->z;
         }
-        to = &p->to;
         offLine = 1;
     } else {
-        to = &p->to;
-        steerDir = *to;
+        steerDir = p->to;
     }
     float zero = 0.0f;
     float hx = -headX;
@@ -76,23 +89,20 @@ void Vehicle::doAI()
     float inv = 1.0f / sqrtf(hx * hx + hy * hy);
     Point3 *h = &heading2d;
     h->z = zero;
-    h->y = hy * inv;
     h->x = hx * inv;
+    h->y = hy * inv;
     blocker = getBlockingVehicle(probe);
     float r = target->radius + target->radius;
-    float reach = r < 1.0f ? r : 1.0f;
-    float away = -distanceToPlane((Point3 *)target, to, &location);
+    float reach = minF(1.0f, r);
+    float away = -distanceToPlane((Point3 *)target, &p->to, &location);
     if (away < zero)
         away = zero;
     float k = away * 0.001666666591f;
-    float t = reach * (1.0f - (1.0f > k ? k : 1.0f));
+    float t = reach * (1.0f - minF(1.0f, k));
     speedTarget = f340 + (1.0f - f340) * t;
     f354 = (1.0f - t) * 240.0f;
     if (blocker == 0) {
-        float dot = to->x * h->x + to->y * h->y + to->z * h->z;
-        if (dot < zero)
-            dot = zero;
-        speedTarget = speedTarget * powf(dot, 3.0f);
+        speedTarget *= powf(maxF(0.0f, dot(p->to, heading2d)), 3.0f);
     }
     if (speedTarget < 2.0f)
         speedTarget = 2.0f;

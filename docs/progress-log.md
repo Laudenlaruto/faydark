@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): inventory, shop, player, camera, lines, world map
+- 94 more functions; 22 moved from the stubs files into their units.
+- Finding: src/main was compiled with -finline-functions too, with the functions in the original's order. Set for inventoryload, shopdaemon, displayquestinfo, hudmsgcallback, player so far (config/cflags.txt).
+- Exact, waiting for the owner: runStats (an array that nothing uses); equipItem and inventoryGridDropItem (the same call on both sides of a test, as in dropItem); Line::initializeMe, six functions of
+  Vehicle, Camera::doUserZoom and doUserYaw (min.s/max.s with the constant first).
+
 ## 2026-12-28 (interactive): accepted by the project's owner
 - The union in the container nodes, 102 functions (Add, AddNode, Allocate, Erase, FreeNode, LeftRotate, RightRotate and LinkFreeChain of VIPool, VIMap, VIMultiMap
   and VISet): retail reads the pointer to the nodes again after stores to exactly the members that mean something else in a free node.

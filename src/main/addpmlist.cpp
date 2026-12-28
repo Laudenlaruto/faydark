@@ -37,18 +37,16 @@ char *addpmlist(char *s)
             found = 1;
             break;
         }
-        if (s[j] == pmlistchars[i])
-            j++;
-        else
+        if (s[j++] != pmlistchars[i])
             j = 0;
         i++;
     }
     if (found)
         return pmlistchars + i;
     strcpy(pmlistchars + pmlistcharsused, s);
-    int at = pmlistcharsused;
-    pmlistcharsused = pmlistcharsused + strlen(s) + 1;
-    return pmlistchars + at;
+    char *p = pmlistchars + pmlistcharsused;
+    pmlistcharsused += strlen(s) + 1;
+    return p;
 }
 #endif
 
@@ -741,7 +739,7 @@ extern const char D_00485CC8[];     // "%d"
 extern unsigned int eRandState;
 void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, char **tags, int radius);
 
-static inline int isTypeSeparator(char c)
+static inline int isTypeSeparator(unsigned char c)
 {
     return c == ',' || c == '-';
 }

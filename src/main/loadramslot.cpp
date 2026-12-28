@@ -6,10 +6,10 @@
 struct InfoHeader {
     char name[0x14];
     char sub[0x50];
-    int playSeconds;
+    int playSeconds;            // 0x64
     int pad;
-    int difficulty;
-    int pad2;
+    signed char difficulty;     // 0x6C
+    char pad6D[3];
 };
 struct Str24 {
     char b[0x24];
@@ -20,7 +20,13 @@ struct Pt12 {
 
 extern char ramSlot[];
 extern InfoHeader newInfoHeader_1280 asm("newInfoHeader.1280");
-extern char playerStartYaw[];
+struct Hdr2 {
+    signed char a, b;
+};
+struct __attribute__((packed)) Hdr12 {
+    float x, y, z;
+};
+extern short playerStartYaw[4];
 struct Blob4 {
     char b[4];
 };
@@ -34,8 +40,6 @@ extern Seeds levelSeeds;
 extern Point3 playerStartPos[];
 extern char levelName[];
 extern char loadName[];
-extern char D_00485BC8[];
-extern char D_00485BD0[];
 extern Camera *gameCam;
 extern int gameAutoMapMode;
 extern int gameDifficulty;
@@ -53,59 +57,55 @@ void scriptClearAllGameState(void);
 void scriptSetGameState(char *name, int v);
 void inventorySyncQuestItems(int a);
 
-#ifdef NONMATCHING
-// NONMATCHING draft, 234/311 aligned (0x508 vs 0x518): the unaligned/aligned copy pairs (ldl/ldr/sdl/sdr vs ld/sd) are char-struct
-// copies. Retail keeps the ramSlot base in s7/s8 (ours swaps the saved registers) and walks the players with the pointer, offset
-// and index kept apart; Camera::Load is not declared in net.h, so it is called through its mangled name.
 void loadRamSlot(void)
 {
-    char *p = ramSlot;
-    char *s;
-    int i;
-
+    char *base = ramSlot;
+    char *p = base;
     newInfoHeader_1280 = *(InfoHeader *)p;
-    p += 0x70;
+    p += sizeof(InfoHeader);
     p += gameCam->Load(p);
     p += jumpGateLoad(p);
     levelSeeds = *(Seeds *)p;
-    p += 0x1000;
+    p += sizeof(Seeds);
     *(Blob4 *)&gameAutoMapMode = *(Blob4 *)p;
-    *(Blob4 *)&nmPlayers = *(Blob4 *)(p + 4);
-    s = p + 8;
-    for (i = 0; i < 4; i++) {
-        if (i >= nmPlayers) {
-            s += 0x5DBE;
-        } else {
-            playerStartYaw[i * 2] = s[0];
-            playerStartYaw[i * 2 + 1] = s[1];
-            s += 2;
-            playerStartPos[i] = *(Point3 *)s;
-            s += 0xC;
-            *(PBlob *)&player[i] = *(PBlob *)s;
-            s += sizeof(PBlob);
+    p += 4;
+    *(Blob4 *)&nmPlayers = *(Blob4 *)p;
+    p += 4;
+    for (int i = 0; i < 4; i++) {
+        if (i < nmPlayers) {
+            *(Hdr2 *)&playerStartYaw[i] = *(Hdr2 *)p;
+            p += 2;
+            *(Hdr12 *)&playerStartPos[i] = *(Hdr12 *)p;
+            p += 12;
+            *(PBlob *)&player[i] = *(PBlob *)p;
+            p += sizeof(PBlob);
             convertIndiciesToPointers(i);
             player[i].creature = 0;
+        } else {
+            p += 2;
+            p += 12;
+            p += sizeof(PBlob);
         }
     }
-    while ((s - ramSlot) & 3)
-        s++;
+    while ((p - base) & 3)
+        p++;
     scriptClearAllGameState();
-    while (*s != 0) {
-        scriptSetGameState(s, *(int *)(s + 0x20));
-        s += 0x24;
+    while (*p) {
+        scriptSetGameState(p, *(int *)(p + 0x20));
+        p += 0x24;
     }
     keepPlayerPositions = 1;
     gameDifficulty = newInfoHeader_1280.difficulty;
     curPlaySeconds = newInfoHeader_1280.playSeconds;
     if (strlen(newInfoHeader_1280.sub) != 0)
-        sprintf(levelName, D_00485BC8, newInfoHeader_1280.name, newInfoHeader_1280.sub);
+        sprintf(levelName, "%s_%s", newInfoHeader_1280.name, newInfoHeader_1280.sub);
     else
         strcpy(levelName, newInfoHeader_1280.name);
     levelName[0x50] = -3;
-    for (i = 0; i < (int)strlen(newInfoHeader_1280.name) + 1; i++)
+    for (int i = 0; i < (int)strlen(newInfoHeader_1280.name) + 1; i++)
         loadName[i] = newInfoHeader_1280.name[i];
     if (strlen(newInfoHeader_1280.sub) != 0) {
-        strcat(loadName, D_00485BD0);
+        strcat(loadName, "_");
         strcat(loadName, newInfoHeader_1280.sub);
     }
     if (gameNetReplicateQuestItems == 1) {
@@ -114,4 +114,3 @@ void loadRamSlot(void)
     }
     saveCheckPointCount = 0x63;
 }
-#endif

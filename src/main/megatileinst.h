@@ -73,9 +73,7 @@ struct MGInst {
         float weight;                   // 0xE08
         float total;                    // 0xE0C: the weights' sum
 
-#ifdef NONMATCHING
         void addPossible(MegatileInst *m, int a, int b, int c, int d, int f, float weight);
-#endif
         int pickRandom();
     };
 

@@ -1,171 +1,149 @@
 // Vehicle::resolveCreatureCollisions (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft: moves the body spheres, finds the creatures they overlap, pushes them out and hurts the ones in the way;
-// control flow follows retail, the register allocation has not been worked on.
-#ifdef NONMATCHING
+#include "player.h"
+#include "list.h"
 #include "math3d.h"
 #include "vec.h"
+#include "vecptr.h"
 
-extern "C" float sqrtf(float);
-extern "C" float atan2f(float, float);
 int iatan2(float y, float x);
-class GameObject;
-struct ListHead;
-void listDestroy(ListHead *head);
-void *listOnewayLink(ListHead *a, ListHead *b, void *obj);
 void objectUpdateInGrid(GameObject *o);
 int objectMoveWithWorldCollision(Point3 *pos, Point3 delta, float radius, int mode, Point3 *hit);
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 extern int objectIgnoreFlags;
 extern int frameNm;
-extern const float D_00482220;
-extern const float D_00482224;
 
-struct HurtThunk {
-    short adj;                  // 0x00: this adjustment
-    short pad02;
-    void (*fn)(void *self, float amount); // 0x04
-};
-
-struct HurtVtable {
-    char pad00[0x10];
-    HurtThunk hurt;             // 0x10
-};
-
-struct Victim {
-    char pad00[0x0C];
-    unsigned flags;             // 0x0C
-    Point3 pos;                 // 0x10
-    float radius;               // 0x1C
-    char pad20[0x28 - 0x20];
-    unsigned char hp;           // 0x28
-    char pad29[0x48 - 0x29];
-    HurtVtable *vt;             // 0x48
-    char pad4C[0x2EC - 0x4C];
-    short heading;              // 0x2EC
-    short pad2EE;
-    char pad2F0[0x2F4 - 0x2F0];
-    float push;                 // 0x2F4
-    char pad2F8[0x530 - 0x2F8];
-    int f530;                   // 0x530
-};
-
-struct Sphere {
-    char pad00[0x10];
-    Point3 pos;                 // 0x10
-    float radius;               // 0x1C
-    char pad20[0x50 - 0x20];
-    float offset;               // 0x50
-};
-
-struct Node {
-    Node *next;                 // 0x00
-    char pad04[0x0C - 0x04];
-    Victim *obj;                // 0x0C
+class VehicleBodySphere : public GameObject {
+public:
+    char pad4C[4];
+    float offset;               // 0x50: how far in front of the middle of the vehicle it sits
 };
 
 class Vehicle {
 public:
-    char pad000[0x8];
-    char pad008[0x10 - 0x8];
+    ListHead list00;
+    ListHead list04;
+    ListHead list08;
+    int flags;                  // 0x0C
     Point3 pos;                 // 0x10
     char pad01C[0x468 - 0x1C];
     Point3 fwd;                 // 0x468
     char pad474[0x838 - 0x474];
-    Sphere *spheres[4];         // 0x838
-    char pad848[0x858 - 0x848];
-    Node *hitList;              // 0x858
+    VehicleBodySphere *spheres[8];  // 0x838
+    ListHead hitList;           // 0x858
     int sphereCount;            // 0x85C
     Point3 getParticleVelocity(Point3 *at);
     void resolveCreatureCollisions();
 };
+
+static inline void findTouching(GameObject *o, GameObject **out, int max)
+{
+    objectFindInBox(Point3(o->pos.x - o->radius, o->pos.y - o->radius, o->pos.z - o->radius),
+                    Point3(o->pos.x + o->radius, o->pos.y + o->radius, o->pos.z + o->radius), out, max);
+}
+
+static inline void normalizeXY(Point3 *v)
+{
+    float inv = 1.0f / sqrtf(v->x * v->x + v->y * v->y);
+    v->x *= inv;
+    v->y *= inv;
+    v->z *= inv;
+}
+
+// The same; the length before.
+static inline float normalizeXYLen(Point3 *v)
+{
+    float len = sqrtf(v->x * v->x + v->y * v->y);
+    float inv = 1.0f / len;
+    v->x *= inv;
+    v->y *= inv;
+    v->z *= inv;
+    return len;
+}
 
 // Keeps the body spheres on the body, then pushes every creature that overlaps one of them out of the way and hurts the ones the
 // vehicle runs into at speed.
 void Vehicle::resolveCreatureCollisions()
 {
     GameObject *found[64];
-    Point3 d;
-    Point3 dir;
-    Point3 vel;
-    Point3 vdir;
-    for (int i = 0; i < sphereCount; i++) {
-        Sphere *s = spheres[i];
+    int i;
+    ListNode *n;
+    GameObject *o;
+    for (i = 0; i < sphereCount; i++) {
+        VehicleBodySphere *s = spheres[i];
         if (s) {
             s->pos.x = pos.x + fwd.x * s->offset;
             s->pos.y = pos.y + fwd.y * s->offset;
             s->pos.z = pos.z + fwd.z * s->offset;
-            objectUpdateInGrid((GameObject *)s);
+            objectUpdateInGrid(s);
         }
     }
     int saved = objectIgnoreFlags;
     objectIgnoreFlags = 1;
-    for (int i = 0; i < sphereCount; i++) {
-        Sphere *s = spheres[i];
+    for (i = 0; i < sphereCount; i++) {
+        VehicleBodySphere *s = spheres[i];
         if (!s)
             continue;
-        Point3 lo(s->pos.x - s->radius, s->pos.y - s->radius, s->pos.z - s->radius);
-        Point3 hi(s->pos.x + s->radius, s->pos.y + s->radius, s->pos.z + s->radius);
-        objectFindInBox(lo, hi, found, 64);
-        for (GameObject **g = found; *g; g++) {
-            Victim *v = (Victim *)*g;
-            if ((v->flags & 0x40) && v->f530)
+        o = s;
+        findTouching(o, found, 64);
+        for (int j = 0; found[j]; j++) {
+            if ((found[j]->flags & 0x40) && ((Player *)found[j])->f530)
                 continue;
-            if (v == (Victim *)s)
+            if (found[j] == s)
                 continue;
             int k;
             for (k = 0; k < sphereCount; k++)
-                if ((Sphere *)v == spheres[k])
+                if (found[j] == spheres[k])
                     break;
             if (k != sphereCount)
                 continue;
-            d.y = v->pos.y - s->pos.y;
-            d.x = v->pos.x - s->pos.x;
+            Point3 d;
+            float dx = found[j]->pos.x - s->pos.x;
+            float dy = found[j]->pos.y - s->pos.y;
+            d.x = dx;
+            d.y = dy;
             float dist = sqrtf(d.x * d.x + d.y * d.y);
-            if (!(dist + D_00482220 < s->radius + v->radius))
-                continue;
-            Node *n = hitList;
-            while (n && n->obj != (Victim *)*g)
-                n = n->next;
-            if (n)
-                continue;
-            listOnewayLink((ListHead *)&hitList, (ListHead *)&hitList, *g);
-            if (v->flags & 0x200)
-                continue;
-            if (!(D_00482220 < __builtin_fabsf(dist)))
-                continue;
-            float k2 = (v->radius + s->radius - dist) / dist;
-            Point3 move = d * k2;
-            objectMoveWithWorldCollision(&v->pos, move, s->radius, 1, 0);
-            objectUpdateInGrid(*g);
+            if (dist + 0.001f < s->radius + found[j]->radius) {
+                for (n = hitList.first; n; n = n->next)
+                    if (n->object == found[j])
+                        break;
+                if (n)
+                    continue;
+                listOnewayLink(&hitList, (ListHead *)found[j], found[j]);
+                if (found[j]->flags & 0x200)
+                    continue;
+                if (__builtin_fabsf(dist) > 0.001f) {
+                    float push = (s->radius + found[j]->radius - dist) / dist;
+                    objectMoveWithWorldCollision(&found[j]->pos, Point3(d.x * push, d.y * push, 0.0f), s->radius, 1, 0);
+                    objectUpdateInGrid(found[j]);
+                }
+            }
         }
     }
     objectIgnoreFlags = saved;
-    for (Node *n = hitList; n; n = n->next) {
-        Victim *v = n->obj;
-        d = Point3(v->pos.x - pos.x, v->pos.y - pos.y, 0.0f);
-        float inv = 1.0f / sqrtf(d.x * d.x + d.y * d.y);
-        d *= inv;
-        vel = getParticleVelocity(&v->pos);
-        vel.z = 0.0f;
-        float speed = sqrtf(vel.x * vel.x + vel.y * vel.y);
-        float is = 1.0f / speed;
-        vel *= is;
-        float dot = d.x * vel.x + d.y * vel.y + d.z * vel.z;
-        if (!(0.0f < dot))
-            continue;
-        speed *= dot;
-        if (!(4.0f < speed))
-            continue;
-        if (v->flags & 0x20) {
-            v->push = (speed - 4.0f) * D_00482224 / (float)v->hp;
-            v->heading = iatan2(d.y, d.x);
+    Point3 dir;
+    Point3 vel;
+    for (n = hitList.first; n; n = n->next) {
+        o = (GameObject *)n->object;
+        dir.x = o->pos.x - pos.x;
+        dir.y = o->pos.y - pos.y;
+        dir.z = 0.0f;
+        float zero = 0.0f;
+        normalizeXY(&dir);
+        vel = getParticleVelocity(&o->pos);
+        vel.z = zero;
+        float speed = normalizeXYLen(&vel);
+        float along = dot(dir, vel);
+        if (along > zero) {
+            speed *= along;
+            if (speed > 4.0f) {
+                if (o->flags & 0x20) {
+                    ((Creature *)o)->slideSpeed = (speed - 4.0f) * 1966.0f / (unsigned char)o->c28;
+                    ((Creature *)o)->hurtDir = iatan2(dir.y, dir.x);
+                }
+                if (!(o->flags & 0x40) && !(frameNm & 7))
+                    o->msg_hurt((int)((speed - 4.0f) * 256.0f) / (unsigned char)o->c28, 0, 0);
+            }
         }
-        if (v->flags & 0x40)
-            continue;
-        if (frameNm & 7)
-            continue;
-        v->vt->hurt.fn((char *)v + v->vt->hurt.adj, (float)(int)((speed - 4.0f) * 256.0f) / (float)v->hp);
     }
-    listDestroy((ListHead *)&hitList);
+    listDestroy(&hitList);
 }
-#endif

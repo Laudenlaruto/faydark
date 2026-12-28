@@ -1,7 +1,4 @@
 // Vehicle::addPassenger (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 128/132 aligned, one instruction over: retail shares one `li a1,1` for the seatKey2 and f408 stores and the vfnA0
-// argument; we load the stored 1 into a2 and the argument 1 again into a1 (getClosestSeat is inlined, as in retail).
-#ifdef NONMATCHING
 #include "player.h"
 #include "math3d.h"
 
@@ -21,7 +18,7 @@ public:
     virtual void vfn88();       // 0x88
     virtual void vfn90();       // 0x90
     virtual void vfn98();       // 0x98
-    virtual void vfnA0(int on); // 0xA0: hands the driver the controls
+    virtual void vfnA0();       // 0xA0: hands the driver the controls
     char pad_vehicle[0x3BC - sizeof(GameObject)];
     int driver;                 // 0x3BC: who sits at the wheel, -1 for nobody
     int seatKey[4];             // 0x3C0: who sits in each seat
@@ -82,11 +79,10 @@ void Vehicle::addPassenger(int who)
     if (driver == -1 && locked == 0) {
         f408 = 1;
         driver = who;
-        vfnA0(1);
+        vfnA0();
     }
     boardedFrame[who] = frameNm;
     Player *p = player[who].creature;
     p->f530 = (int)this;
     p->f578 = (PlayerState)0x10;
 }
-#endif

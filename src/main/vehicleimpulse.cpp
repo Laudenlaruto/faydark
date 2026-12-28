@@ -1,9 +1,7 @@
 // Vehicle::impulse (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 77/176 aligned, same size (0x2c8): the stack layout matches, but retail keeps the velocity in s2 and the
-// relative-position pointer in s4 (we swap them) and loads the pool scale after the two subtractions, so the float scheduling differs.
-#ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
+#include "vecptr.h"
 
 class Vehicle {
 public:
@@ -25,49 +23,33 @@ int Vehicle::impulse(Point3 *at, Point3 *vel, Point3 *normal, float bounce, int 
 {
     Point3 n;
     Point3 a;
+    Point3 r;
     Point3 out;
-    Point3 rel;
-    Point3 c;
-    Point3 b;
     float k = -(bounce + 1.0f);
     n.x = normal->x * k;
     n.y = normal->y * k;
     n.z = normal->z * k;
     if (flat)
         n.z = 0.0f;
-    float d = n.x * vel->x + n.y * vel->y + n.z * vel->z;
+    float d = dot(n, *vel);
     if (d < 0.0f)
         return 0;
-    Point3 *p = &pos;
-    Point3 *r = &rel;
-    r->x = (at->x - p->x) * 0.02564102411f;
-    r->y = (at->y - p->y) * 0.02564102411f;
-    r->z = at->z - p->z;
+    sub(&r, at, &pos);
+    r.x *= 1.0f / 39.0f;
+    r.y *= 1.0f / 39.0f;
     if (flat)
-        r->z = 0.0f;
+        r.z = 0.0f;
     else
-        r->z *= 0.02564102411f;
-    c.x = r->y * vel->z - r->z * vel->y;
-    c.y = r->z * vel->x - r->x * vel->z;
-    c.z = r->x * vel->y - r->y * vel->x;
-    n = c;
+        r.z *= 1.0f / 39.0f;
+    cross(&n, &r, vel);
     matUntransform(&a, &orient, &n);
-    a.x *= invInertia.x;
-    a.y = invInertia.y * a.y;
-    a.z *= invInertia.z;
+    scale(&a, &invInertia);
     matTransform(&n, &orient, &a);
-    b.x = n.y * r->z - n.z * r->y;
-    b.y = r->x * n.z - n.x * r->z;
-    b.z = n.x * r->y - n.y * r->x;
-    a = b;
-    float m = mass + (dot(a, *vel));
-    float s = d / m;
-    out.y = s * vel->y;
-    out.z = vel->z * s;
-    out.x = vel->x * s;
+    cross(&a, &n, &r);
+    float s = d / (mass + dot(a, *vel));
+    scaled(&out, vel, s);
     if (!keepBackup)
         backup();
-    addImpulse(&out, r, 1);
+    addImpulse(&out, &r, 1);
     return 1;
 }
-#endif

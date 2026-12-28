@@ -59,13 +59,16 @@ struct SeqSlot {                // 0x4C bytes
     char pad00[4];
     char active;                // 0x04
     char pad05[0x0B];
-    float f10;
-    int f14;
-    float f18;
-    int f1C;
-    char pad20[4];
-    unsigned short flags;       // 0x24
-    char pad26[0x16];
+    struct Play {
+        float f10;
+        int f14;
+        float f18;
+        int f1C;
+        char pad20[4];
+        unsigned short flags;
+        char pad26[2];
+    } play;                     // 0x10
+    char pad28[0x14];
     char persistent;            // 0x3C
     char pad3D[0x0F];
 };
@@ -73,6 +76,8 @@ struct SeqSlot {                // 0x4C bytes
 extern SeqSlot sequence[];
 
 #ifdef NONMATCHING
+// NONMATCHING: 19 of 44 rows equal: the logic is right; retail reaches f18, f1C and flags through the slot's address + 0x10
+// and f10, f14 and persistent through the slot itself, the struct that gives that is not found.
 // First draft, 21/44 aligned, 0x98 bytes against 0xb0: retail addresses the sequence through four separate pointers (the
 // slot, +0x10 twice and +0x3C) and the stores are ordered by them; the structs that give that addressing are not found.
 
@@ -82,13 +87,13 @@ void soundMakePersistant(int id)
     if (id == -1)
         return;
     if (id & 0x8000) {
-        SeqSlot *s = &sequence[id & 0xFF];
-        s->persistent = 1;
-        s->f10 = 1.0f;
-        s->f18 = 1.0f;
-        s->f14 = 0;
-        s->flags = (s->flags | 1) & 0xFFFB;
-        s->f1C = 0;
+        id &= 0xFF;
+        sequence[id].persistent = 1;
+        sequence[id].play.f10 = 1.0f;
+        sequence[id].play.f14 = 0;
+        sequence[id].play.f18 = 1.0f;
+        sequence[id].play.f1C = 0;
+        sequence[id].play.flags = (sequence[id].play.flags | 1) & 0xFFFB;
     } else if (id >= 0) {
         channelInfo[id].flags |= 1;
     }

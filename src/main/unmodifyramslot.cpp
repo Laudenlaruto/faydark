@@ -14,7 +14,10 @@ extern Camera *gameCam;
 extern char ramSlot[];
 extern char tempPlayerStruct[];
 extern Point3 originalPos[];
-extern signed char netStartBytes[8];
+struct Hdr2 {
+    signed char a, b;
+};
+extern short originalYaw[4];
 extern int nmPlayers;
 int jumpGateSaveFootPrint(void);
 
@@ -24,7 +27,7 @@ inline void MC_ByteCopy(void *d, void *s, int n)
         ((char *)d)[i] = ((char *)s)[i];
 }
 
-inline char *MC_GetRamPlayerPtr0(void)
+inline char *MC_GetRamPlayerPtr(const int i)
 {
     char *p = ramSlot + 0x70;
     p = gameCam->GetSaveFootPrint() + p;
@@ -32,7 +35,7 @@ inline char *MC_GetRamPlayerPtr0(void)
     p += 0x1008;
     for (int k = 0; k < 4; k++) {
         p += 0xE;
-        if (k == 0)
+        if (k == i)
             return p;
         p += 0x5DB0;
     }
@@ -46,33 +49,25 @@ inline void MC_SetRamNmPlayers(int n)
     p += 0x70;
     p = gameCam->GetSaveFootPrint() + p;
     p += jumpGateSaveFootPrint();
-    MC_ByteCopy(p + 0x1004, &n, 4);
+    p += 0x1004;
+    MC_ByteCopy(p, &n, 4);
+    p += 4;
 }
 
-// NONMATCHING draft, 64/93 aligned (0x17c vs 0x174): retail reads the start bytes through gp+index (lb -7680(a1)) with a counted-down
-// loop and the nmPlayers copy in v1/v0; netStartBytes is a guess for the gp-relative array at gp-0x1E00 (no symbol yet).
-#ifdef NONMATCHING
 void unModifyRamSlotForNetSave(void)
 {
-    MC_ByteCopy(MC_GetRamPlayerPtr0(), tempPlayerStruct, 0x5DB0);
+    MC_ByteCopy(MC_GetRamPlayerPtr(0), tempPlayerStruct, 0x5DB0);
     MC_SetRamNmPlayers(nmPlayers);
 
     char *p = ramSlot + 0x70;
     p = gameCam->GetSaveFootPrint() + p;
     p += jumpGateSaveFootPrint();
     p += 0x1008;
-    Point3 *q = originalPos;
-    int j = 0;
-    for (int i = 3; i >= 0; i--) {
-        signed char a = netStartBytes[j];
-        signed char b = netStartBytes[j + 1];
-        p[0] = a;
-        p[1] = b;
+    for (int i = 0; i < 4; i++) {
+        *(Hdr2 *)p = *(Hdr2 *)&originalYaw[i];
         p += 2;
-        j += 2;
-        *(Point3U *)p = *(Point3U *)q;
-        p += 0x5DBC;
-        q++;
+        *(Point3U *)p = *(Point3U *)&originalPos[i];
+        p += 12;
+        p += 0x5DB0;
     }
 }
-#endif

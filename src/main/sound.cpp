@@ -19,7 +19,6 @@ extern float masterVolume;
 extern unsigned int eRandState;
 extern char language;
 
-extern char D_00474630[];       // "mouth.vat", the file of the global dialogs
 
 // Stops a channel, or every channel of a sequence when the handle names one.
 void soundStopSound(int id)
@@ -103,7 +102,7 @@ void soundStartGlobalMusic(char *name, int flags)
     soundSetStreamVolume(0, musicDuckAmount * soundMusicVolume * 0.46875f);
     DialogDirEntry *d = soundFindGlobalDialog(name);
     if (d && d[1].start != d->start)
-        soundStartStream(0, D_00474630, f, d->start, d[1].start - d->start, d->f44, d->f48, d->f4C);
+        soundStartStream(0, "mouth.vat", f, d->start, d[1].start - d->start, d->f44, d->f48, d->f4C);
 }
 
 // Retunes a playing channel.
@@ -254,30 +253,26 @@ struct SequenceEvent {
     char pad06[0x1C - 6];
 };
 
-#ifdef NONMATCHING
-// 68/76 aligned, 0x138 vs 0x134 bytes: we copy the event pointer to a second register, retail uses it in place.
 // The length of the animation in seconds, counting the sounds that ring on after it.
 float soundComputeSequenceLength(AnimationHeader *h)
 {
     float longest = 0.0f;
-    if (h->f38) {
-        for (int i = 0; ((SequenceEvent *)h->f38)[i].frame < 0x7FFFFFFF; i++) {
-            SequenceEvent *e = &((SequenceEvent *)h->f38)[i];
-            float end = e->frame * 0.01666666667f;
-            if (e->sound >= 0) {
-                _vagHeader *vag = (_vagHeader *)h->sounds[e->sound].arg;
-                if (vag) {
-                    int samples = (vag->soundBytes >> 4) * 28;
-                    end += (float)samples / (float)convertEnd(vag->sampleRate);
-                }
+    if (!h->f38)
+        return longest;
+    for (int i = 0; ((SequenceEvent *)h->f38)[i].frame < 0x7FFFFFFF; i++) {
+        float end = ((SequenceEvent *)h->f38)[i].frame * (1.0f / 60.0f);
+        if (((SequenceEvent *)h->f38)[i].sound >= 0) {
+            _vagHeader *vag = (_vagHeader *)h->sounds[((SequenceEvent *)h->f38)[i].sound].arg;
+            if (vag) {
+                int samples = (vag->soundBytes >> 4) * 28;
+                end += (float)samples / (float)convertEnd(vag->sampleRate);
             }
-            if (longest < end)
-                longest = end;
         }
+        if (longest < end)
+            longest = end;
     }
     return longest;
 }
-#endif
 
 extern Point3 worldCameraPos;
 extern Matrix34 worldCameraMatrix;
@@ -322,14 +317,6 @@ void soundInitHardware(void);
 void soundRestore(bool all);
 void soundUpdateAdjustments(void);
 extern int IOPbuffer;
-extern const char D_00485978[];     // "a\n"
-extern const char D_00485980[];     // "b\n"
-extern const char D_00485988[];     // "c\n"
-extern const char D_00485990[];     // "d\n"
-extern const char D_00485998[];     // "e\n"
-extern const char D_00474668[];     // "sound.cc"
-extern const char D_004746E8[];     // "!batchIopBuffer"
-extern const char D_004746F8[];     // "!IOPbuffer"
 
 // 84/100 aligned, 0x1a4 vs 0x1ac bytes: the asserts' last argument is the $ra register (`move a3,ra`), and
 // __builtin_return_address(0) reloads the saved copy instead (as in memAlloc and objectCheckObject).
@@ -350,7 +337,7 @@ static inline int getRa()
 void soundInit(float volume)
 {
     int i;
-    scePrintf(D_00485978);
+    scePrintf("a\n");
     if (volume > 1.0f)
         masterVolume = 1.0f;
     else
@@ -359,21 +346,21 @@ void soundInit(float volume)
         masterVolume = 0.0f;
     sceSdRemoteInit();
     soundInitHardware();
-    scePrintf(D_00485980);
+    scePrintf("b\n");
     for (i = 0; i < 43; i++) {
         channelInfo[i].sound = 0;
         channelInfo[i].flags = 0;
     }
     if (batchIopBuffer)
-        __assert(D_00474668, 0x517, D_004746E8, getRa());
+        __assert("sound.cc", 0x517, "!batchIopBuffer", getRa());
     batchIopBuffer = (int)sceSifAllocIopHeap(0x1000);
-    scePrintf(D_00485988);
+    scePrintf("c\n");
     if (IOPbuffer)
-        __assert(D_00474668, 0x51D, D_004746F8, getRa());
+        __assert("sound.cc", 0x51D, "!IOPbuffer", getRa());
     IOPbuffer = (int)sceSifAllocIopHeap(0x1000);
-    scePrintf(D_00485990);
+    scePrintf("d\n");
     sceSifInitRpc(0);
-    scePrintf(D_00485998);
+    scePrintf("e\n");
     while (1) {
         sceSifBindRpc(gCd, 0x163A5, 0);
         i = 10000;
@@ -386,7 +373,6 @@ void soundInit(float volume)
     soundUpdateAdjustments();
 }
 
-#ifdef NONMATCHING
 // soundFrame: 110/123 aligned, same size (0x1ec). The channel loop holds its counter and pointer in other
 // registers, and the two constants of the music volume load in the other order.
 struct VoiceFlags {
@@ -452,7 +438,6 @@ void soundFrame(void)
     if (!(soundFrameNm & 0xF))
         soundUpdateAdjustments();
 }
-#endif
 
 // The SPU pitch that plays the sound at its own rate: 0x1000 is 48 kHz.
 int getStockPitch(_vagHeader *vag)
@@ -593,9 +578,6 @@ extern const char D_004859B0[];     // the memAlloc tag
 void *memAlloc(int size, char *tag);
 void memFree(void *p);
 
-#ifdef NONMATCHING
-// 210/265 aligned, 0x40c vs 0x424 bytes: the case trees of the two result switches differ, and with them the
-// registers of the arguments.
 // Sets up the reverb of the second core, dropping the sounds its work area overlaps.
 void soundSetAudioEffect(int mode, int depthL, int depthR, int delay, int feedback)
 {
@@ -610,47 +592,48 @@ void soundSetAudioEffect(int mode, int depthL, int depthR, int delay, int feedba
             vag->spuAddr = 0x5000;
     }
     EffectAttr *attr = (EffectAttr *)memAlloc(sizeof(EffectAttr), (char *)D_004859B0);
-    mode = mode >? 0;
-    mode = mode <? 9;
-    depthR = depthR >? -0x8000;
-    depthL = depthL >? -0x8000;
-    depthR = depthR <? 0x7FFF;
-    depthL = depthL <? 0x7FFF;
-    delay = delay >? 0;
-    feedback = feedback >? 0;
-    delay = delay <? 0x7F;
-    feedback = feedback <? 0x7F;
-    attr->depthR = depthR;
+    mode = (mode >? 0) <? 9;
+    depthL = (depthL >? -0x8000) <? 0x7FFF;
+    depthR = (depthR >? -0x8000) <? 0x7FFF;
+    delay = (delay >? 0) <? 0x7F;
+    feedback = (feedback >? 0) <? 0x7F;
+    attr->mode = mode;
     attr->depthL = depthL;
+    attr->depthR = depthR;
     attr->delay = delay;
     attr->feedback = feedback;
-    attr->mode = mode;
     sceSdRemote(1, 0x8050, 0x1D01, 0x1FFFFF);
     for (int n = 0; n < 2; n++) {
         int done = 0;
         int r = sceSdRemote(1, 0x8190, 1, n, attr->mode);
         switch (r) {
         case -210:
+            done = 1;
+            break;
         case -202:
+            done = 1;
+            break;
         case -201:
             done = 1;
             break;
         case 0:
             break;
         default:
-            if (r > -201)
-                done = 1;
+            done = 1;
             break;
         }
         r = sceSdRemote(1, 0x80F0, n, 1);
         switch (r) {
         case -202:
+            done = 1;
+            break;
         case 0:
             done = 1;
             break;
+        case 1:
+            break;
         default:
-            if (r > 1)
-                done = 1;
+            done = 1;
             break;
         }
         if (!done)
@@ -674,15 +657,10 @@ void soundSetAudioEffect(int mode, int depthL, int depthR, int delay, int feedba
     sbuffin = m2;
     sceSifCallRpc(gCd, 0xC0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
 }
-#endif
 
 extern "C" void *memcpy(void *dest, const void *src, unsigned int n);
 void soundError(char *msg);
-extern const char D_00474718[];     // "Couldn't allocate aligned VAG body copy."
 extern const char D_004859B8[];     // "0"
-extern const char D_00474748[];     // "Failed to transfer to IOP."
-extern const char D_00474768[];     // "Failed to transfer to SPU2"
-extern const char D_00474788[];     // "Complete transfer to SPU2 failed"
 
 #ifdef NONMATCHING
 // Not byte-exact: the assert's last argument is the $ra register, as in soundInit.
@@ -694,8 +672,8 @@ void transferVAG(_vagHeader *vag, int addr)
     sceSifCallRpc(gCd, 0xB0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
     char *buf = (char *)memAlloc(vag->soundBytes, (char *)D_004859B0);
     if (!buf) {
-        soundError((char *)D_00474718);
-        __assert(D_00474668, 0x70F, D_004859B8, (int)__builtin_return_address(0));
+        soundError("Couldn't allocate aligned VAG body copy.");
+        __assert("sound.cc", 0x70F, D_004859B8, (int)__builtin_return_address(0));
     }
     memcpy(buf, vag->data, vag->soundBytes);
     char *p = buf;
@@ -703,14 +681,14 @@ void transferVAG(_vagHeader *vag, int addr)
     for (int left = (vag->soundBytes + 0x3F) & ~0x3F; left > 0;) {
         int n = left <? 0x1000;
         if (sceSdTransToIOP(p, IOPbuffer, n, 1) == -1)
-            soundError((char *)D_00474748);
+            soundError("Failed to transfer to IOP.");
         p += n;
         left -= n;
         if (sceSdRemote(1, 0x80D0, 0, 0, IOPbuffer, addr, n) == -1)
-            soundError((char *)D_00474768);
+            soundError("Failed to transfer to SPU2");
         addr += n;
         if (sceSdRemote(1, 0x80F0, 0, 1) == -1)
-            soundError((char *)D_00474788);
+            soundError("Complete transfer to SPU2 failed");
     }
     memFree(buf);
     StreamRequest m2;
@@ -740,7 +718,6 @@ struct AmbientGroup {           // 0x2A8 bytes: sounds of which one plays now an
 extern AmbientGroup ambientGroup[];
 extern int nmAmbientGroups;
 extern float streamVolume[];
-extern const char D_004859A0[];     // "%s.vat"
 float animGetVolumeScale(int anim, int part);
 
 inline float soundMin(float a, float b)
@@ -803,7 +780,7 @@ void runAmbient(void)
         DialogDirEntry *d = soundFindDialog(ambientGroup[i].sounds[k].name);
         if (d) {
             if (d[1].start != d->start) {
-                sprintf(vatname, D_004859A0, engineCurrentLevelName);
+                sprintf(vatname, "%s.vat", engineCurrentLevelName);
                 soundStartStream(2, vatname, 0x80, d->start, d[1].start - d->start, d->f44, d->f48, d->f4C);
             }
         }
@@ -822,10 +799,6 @@ extern "C" int sscanf(const char *s, const char *format, ...);
 extern "C" char *strchr(const char *s, int c);
 extern "C" char *strstr(const char *s, const char *find);
 extern const char _ctype_[];
-extern const char D_004859C0[];     // " %d-%d "
-extern const char D_004859C8[];     // " %d "
-extern const char D_004859D0[];     // ".vag"
-extern const char D_004859D8[];     // " %s "
 
 inline int soundToLower(int c)
 {
@@ -865,10 +838,10 @@ void soundSetAmbientData(char *data)
         if (line[0] == ';')
             continue;
         if (strchr(line, '-')) {
-            if (sscanf(line, D_004859C0, &minTime, &maxTime) != 2)
+            if (sscanf(line, " %d-%d ", &minTime, &maxTime) != 2)
                 continue;
         } else {
-            if (sscanf(line, D_004859C8, &minTime) != 1)
+            if (sscanf(line, " %d ", &minTime) != 1)
                 continue;
             maxTime = minTime;
         }
@@ -878,23 +851,23 @@ void soundSetAmbientData(char *data)
         ambientGroup[nmAmbientGroups].timer = (int)((ambientGroup[nmAmbientGroups].minTime
             + (int)(eRandState >> 16) * (1.0f / 65536.0f)
               * (ambientGroup[nmAmbientGroups].maxTime - ambientGroup[nmAmbientGroups].minTime)) * 60.0f);
-        int sounds = 0;
         int anims = 0;
+        int sounds = 0;
         int named = 0;
         for (;;) {
             data = soundReadLine(data, line);
             if (line[0] == ';')
                 continue;
-            if (!named && sscanf(line, D_004859C8, &value) == 1) {
+            if (!named && sscanf(line, " %d ", &value) == 1) {
                 if (!anims) {
                     anims = 1;
                     ambientGroup[nmAmbientGroups].anim = value;
                 } else {
                     ambientGroup[nmAmbientGroups].animPart = value;
                 }
-            } else if (strstr(line, D_004859D0)) {
+            } else if (strstr(line, ".vag")) {
                 named = 1;
-                sscanf(line, D_004859D8, ambientGroup[nmAmbientGroups].sounds[sounds].name);
+                sscanf(line, " %s ", ambientGroup[nmAmbientGroups].sounds[sounds].name);
                 ambientGroup[nmAmbientGroups].sounds[sounds].played = 0;
                 sounds++;
             } else {
@@ -980,14 +953,12 @@ bool runStreamQueing(void)
 }
 #endif
 
-#ifdef NONMATCHING
 int cdIsBusy(void);
 int cdCheckForFileInCurrentLayer(char *name);
 void cdLoadAsyncIOP(char *name, int addr, char *done, int size, int offset);
+bool runStreamQueing(void);
 
 // Keeps the IOP rings of the streams filled, one disc read at a time.
-// NONMATCHING: 4 bytes long, 210 of 312 aligned; retail's frame is 16 bytes
-// smaller (no spill of the loop index) and it keeps two induction variables.
 void runScreaming(void)
 {
     static char loadDone = 1;
@@ -1002,32 +973,32 @@ void runScreaming(void)
         return;
     if (loadInProgress) {
         loadInProgress = 0;
-        int v = loadVoice;
-        int first = stream[v].f18 == stream[v].f10;
-        stream[v].f10 += loadAmount;
-        stream[v].active -= loadAmount;
+        int first = stream[loadVoice].f18 == stream[loadVoice].f10;
+        stream[loadVoice].f10 += loadAmount;
+        stream[loadVoice].active -= loadAmount;
         if (preloadAmount > 0
-            && (stream[v].used || (stream[v].count && stream[v].part[0].name[0]))) {
-            stream[v].pending += preloadAmount;
+            && (stream[loadVoice].used || (stream[loadVoice].count && stream[loadVoice].part[0].name[0]))) {
+            stream[loadVoice].pending += preloadAmount;
             preloadAmount = 0;
         }
+        int v = loadVoice;
+        int amount = loadAmount;
         if (stream[v].used) {
             StreamRequest m;
             m.stream = v;
-            m.addr = loadAmount;
+            m.addr = amount;
             m.size = loadSampleRate;
             m.volume = loadStereo;
             m.cont = first;
-            if (loadAmount > 0) {
+            if (amount > 0) {
                 sbuffin = m;
                 sceSifCallRpc(gCd, 0x40, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
             }
-        }
-        v = loadVoice;
-        if (!stream[v].active && (stream[v].mask & 1)) {
-            int loop = (stream[v].f3C * 2) & ~0x7FF;
-            stream[v].f10 = stream[v].f18 + loop;
-            stream[v].active = stream[v].f1C - loop;
+            if (!stream[loadVoice].active && (stream[loadVoice].mask & 1)) {
+                int loop = (stream[loadVoice].f3C * 2) & ~0x7FF;
+                stream[loadVoice].f10 = stream[loadVoice].f18 + loop;
+                stream[loadVoice].active = stream[loadVoice].f1C - loop;
+            }
         }
     }
     sceSifCallRpc(gCd, 0x50, 0, &sbuffin, 0, sbuff_007DD840, 0x40, 0, 0);
@@ -1044,12 +1015,14 @@ void runScreaming(void)
         if (!stream[i].iopBuffer)
             continue;
         StreamSlot *s = &stream[i];
-        int size = s->iopSize;
-        int write = (played[i].a + s->pending) % size;
-        int room = size - (write - played[i].b + size) % size - 0x800;
-        if (room < size / 2)
+        int size = stream[i].iopSize;
+        int write = (played[i].a + stream[i].pending) % size;
+        int room = size - (write - played[i].b + size) % size;
+        room -= 0x800;
+        if (room < size >> 1)
             continue;
-        room = (room <? size - write) & ~0x7FF;
+        room = room <? size - write;
+        room &= ~0x7FF;
         if (room <= 0)
             continue;
         if (s->used && s->active > 0 && cdCheckForFileInCurrentLayer((char *)s)) {
@@ -1081,7 +1054,6 @@ void runScreaming(void)
         }
     }
 }
-#endif
 
 int gameIsPaused(void);
 
@@ -1115,13 +1087,6 @@ void pauseProcess(void)
 extern int streamBufferSize[];      // the IOP memory each stream wants
 extern int streamAllocation[];
 extern "C" int sceSifQueryMaxFreeMemSize(void);
-extern const char D_00474640[];     // "maxSize=%dk\n"
-extern const char D_00474650[];     // "tot=%d maxSize=%d\n"
-extern const char D_00485970[];     // "buffer"
-extern const char D_00474678[];     // "!streamAllocation[nmAllocations]"
-extern const char D_004746A0[];     // "nmStreamsAllocated<=NMSTREAMS"
-extern const char D_004746C0[];     // "made %d allocations\n"
-extern const char D_004746D8[];     // "%d: %d %d\n"
 
 // Gives the streams their rings in IOP memory, in as few allocations as fit, and tells the IOP driver about them.
 // NONMATCHING: the asserts' last argument is the $ra register, which __builtin_return_address(0) does not give.
@@ -1135,7 +1100,7 @@ void soundRestore(bool all)
     }
     while (done < 3) {
         int maxSize = sceSifQueryMaxFreeMemSize();
-        scePrintf(D_00474640, maxSize >> 10);
+        scePrintf("maxSize=%dk\n", maxSize >> 10);
         if (maxSize < 0x4000)
             break;
         int total = streamBufferSize[done] + 0x1000;
@@ -1148,12 +1113,12 @@ void soundRestore(bool all)
             count++;
         }
         int bytes = total <? maxSize;
-        scePrintf(D_00474650, total, maxSize);
+        scePrintf("tot=%d maxSize=%d\n", total, maxSize);
         int buffer = (int)sceSifAllocIopHeap(bytes);
         if (!buffer)
-            __assert(D_00474668, 0x4CE, D_00485970, (int)__builtin_return_address(0));
+            __assert("sound.cc", 0x4CE, "buffer", (int)__builtin_return_address(0));
         if (streamAllocation[allocations])
-            __assert(D_00474668, 0x4CF, D_00474678, (int)__builtin_return_address(0));
+            __assert("sound.cc", 0x4CF, "!streamAllocation[nmAllocations]", (int)__builtin_return_address(0));
         streamAllocation[allocations] = buffer;
         allocations++;
         if (count == 1) {
@@ -1170,15 +1135,15 @@ void soundRestore(bool all)
             }
         }
         if (done >= 4)
-            __assert(D_00474668, 0x4E0, D_004746A0, (int)__builtin_return_address(0));
+            __assert("sound.cc", 0x4E0, "nmStreamsAllocated<=NMSTREAMS", (int)__builtin_return_address(0));
     }
     for (int i = done; i < 3; i++) {
         stream[i].iopBuffer = 0;
         stream[i].iopSize = 0;
     }
-    scePrintf(D_004746C0, allocations);
+    scePrintf("made %d allocations\n", allocations);
     for (int i = 0; i < 3; i++) {
-        scePrintf(D_004746D8, i, stream[i].iopBuffer, stream[i].iopSize);
+        scePrintf("%d: %d %d\n", i, stream[i].iopBuffer, stream[i].iopSize);
         stream[i].f10 = 0;
         StreamRequest m;
         m.stream = i;
@@ -1197,8 +1162,8 @@ extern float sequenceVolume;
 int findChannel(void);
 
 // Starts a sound on a free voice, or queues it when it has a delay (in seconds). Returns the channel, or -1.
-// NONMATCHING: 4 bytes short, 301 of 343 aligned; retail's last `loops` test branches around the `return -1`,
-// and the channel loop, the clamp of the pitch and the last command stores are scheduled differently.
+// NONMATCHING: 333 of 345 rows equal, same size: only the registers of the last command (the loop address 0x5000), where retail still
+// keeps the voice id alive.
 int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float delay)
 {
     if (disableSoundPlaying)
@@ -1218,7 +1183,7 @@ int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float
                 d->f14 = volume * sequenceVolume;
                 d->frame = soundFrameNm + (int)(delay * 60.0f);
                 d->sequence = sequenceInProgress;
-                return -1;
+                break;
             }
         }
         return -1;
@@ -1234,12 +1199,11 @@ int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float
     int channel = findChannel();
     if (channel == -1)
         return -1;
-    int pitch = (int)(vag->pitch * rate);
+    int pitch = ((int)(vag->pitch * rate) >? 0) <? 0x3FFF;
     channelInfo[channel].flags = 4;
-    channelInfo[channel].sound = (ChannelSound *)vag;
     int core = channelVoiceInfo[channel].core;
     int voice = channelVoiceInfo[channel].voice;
-    pitch = (pitch >? 0) <? 0x3FFF;
+    channelInfo[channel].sound = (ChannelSound *)vag;
     if (vag->loops)
         channelInfo[channel].flags = 0x14;
     channelInfo[channel].pitch = pitch;
@@ -1257,7 +1221,8 @@ int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float
         else
             pan(*pos, 360.0f, 840.0f, &left, &right);
     } else {
-        left = right = 1.0f;
+        left = 1.0f;
+        right = 1.0f;
     }
     left *= volume;
     right *= volume;

@@ -1,7 +1,10 @@
 // asyncSaveGame (unit main/convertPointersToIndicies): the memory card state machine behind saving a game: configure, browse for the
 // slot, pick the file name, snapshot the game to the RAM slot, write it, then wait for the player to confirm.
-struct DirEnt {
-    char b[0x40];
+struct DirEnt {                 // a save on the card
+    unsigned long long created;
+    unsigned long long changed;
+    char pad10[0x10];
+    char name[0x20];            // 0x20
 };
 struct PadRec {
     int pad[22];
@@ -33,16 +36,9 @@ extern char localSlotFileName_1166[] asm("localSlotFileName.1166");
 extern PadRec netLocalPad[];
 extern DirEnt sortedDir[];
 extern DirEnt quickLoadStamp;
-extern DirEnt MCA_DirContents;
+extern DirEnt MCA_DirContents[];
 extern char ramSlot[];
 extern char levelName[];
-extern char D_00474D40[];
-extern char D_00474D50[];
-extern char D_00474D60[];
-extern char D_00474D70[];
-extern char D_00474D88[];
-extern char D_00474D98[];
-extern char D_00474DA8[];
 extern unsigned short hudFooterUni[];
 
 extern "C" char *strcpy(char *, const char *);
@@ -56,7 +52,7 @@ void drawProgress(void);
 void prepareBrowserUndo(void);
 void undoBrowser(void);
 int MCA_Busy(void);
-int MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, int b, int c, int d);
 void resetWithClose(void);
 void gameGetFullLevelName(char *buf);
 void getBestSlotName(char *buf);
@@ -70,61 +66,61 @@ void msgHudSetPlayerBusy(char pad, char busy);
 int DLG_Active(void);
 
 #ifdef NONMATCHING
-// NONMATCHING draft, 289/393 aligned (0x624 vs 0x5d4; frame 832 vs 800): ours hoists the constant 1 into s0 and the cancel path
-// is laid out differently. Written from the asm (state 0 pick the file name, 1 snapshot the game, 2 write the file, 3 wait for the fade
-// then show the result, 4 wait for the confirm button, 9 error message). Retail reads the cop0 Count register into cycleStart in
-// state 0 (mfc0, no C++ spelling), so that store is left out here.
+static inline int readCount()
+{
+    int count;
+    __asm__ volatile("mfc0 %0,$9" : "=r"(count));
+    return count;
+}
+
+// NONMATCHING: 367 of 373 instructions in place, 8 bytes short: retail jumps from `r = 1` straight into the last case and stores
+// MC_SavingOrLoading before flareDelta and ranBrowser. Also needs a yes for `mfc0 v0,$9` at 0x2515f0 (into cycleStart, as in gameLoop).
 void asyncSaveGame(void)
 {
     unsigned short title[0x100];
     char name[0x100];
 
-    for (;;) {
-        if (ranConfig == 0) {
-            int r = runConfigure(0, textGetString(D_00474D40), 0);
-            if (r == -1) {
-                ranConfig = 1;
-                goto cancel;
-            }
-            if (r != 1)
-                return;
-            ranConfig = r;
+again:
+    if (ranConfig == 0) {
+        int r = runConfigure(0, textGetString("menu_savegame"), 0);
+        if (r == -1) {
+            ranConfig = 1;
+            goto cancel;
         }
-        if (ranBrowser == 0) {
-            int r;
-            if (configFormatted != 0) {
-                r = 1;
-            } else {
-                r = runBrowser(textGetString(D_00474D50));
-                if (r == -1)
-                    goto cancel;
-                if (r < 0) {
-                    if (r == -2) {
-                        ranConfig = 0;
-                        continue;
-                    }
-                } else if (r == 0) {
-                    return;
-                }
-            }
-            if (r == 1) {
-                MC_SavingOrLoading = 1;
+        if (r != 1)
+            return;
+        ranConfig = r;
+    }
+    if (ranBrowser == 0) {
+        int r;
+        if (configFormatted) {
+            r = 1;
+            goto browsed;
+        } else {
+            r = runBrowser(textGetString("MemcardSave"));
+            switch (r) {
+            case -1:
+                goto cancel;
+            case -2:
+                ranConfig = 0;
+                goto again;
+            case 0:
+                return;
+            case 1:
+            browsed:
+                MC_SavingOrLoading = r;
                 flareDelta_00486CB4 = 8;
-                ranBrowser = 1;
+                ranBrowser = r;
                 syncState = 0;
                 startProgress();
             }
         }
-        break;
     }
-    {
-        int a = flareAlpha_00486CB0 + flareDelta_00486CB4;
-        if (a >= 0x80)
-            a = 0x7F;
-        else if (a < 0)
-            a = 0;
-        flareAlpha_00486CB0 = a;
-    }
+    flareAlpha_00486CB0 += flareDelta_00486CB4;
+    if (flareAlpha_00486CB0 >= 0x80)
+        flareAlpha_00486CB0 = 0x7F;
+    else if (flareAlpha_00486CB0 < 0)
+        flareAlpha_00486CB0 = 0;
     if (syncState != 9 && syncState != 4)
         drawProgress();
     if (MCA_Busy() != 0)
@@ -137,11 +133,12 @@ void asyncSaveGame(void)
     case 0:
         MC_KickProtect = 1;
         gameGetFullLevelName(name);
+        cycleStart_1165 = readCount();
+        prepareBrowserUndo();
         if (configFormatted != 0 || browserSlot == sortedDirCount)
             getBestSlotName(localSlotFileName_1166);
         else
-            strcpy(localSlotFileName_1166, sortedDir[browserSlot].b);
-        prepareBrowserUndo();
+            strcpy(localSlotFileName_1166, sortedDir[browserSlot].name);
         syncState++;
         break;
     case 1:
@@ -160,7 +157,7 @@ void asyncSaveGame(void)
         break;
     case 3:
         if (flareDelta_00486CB4 > 0) {
-            quickLoadStamp = MCA_DirContents;
+            quickLoadStamp = MCA_DirContents[0];
             if (netNetworkMode != 0)
                 unModifyRamSlotForNetSave();
             MC_LastModeSuccessful = 1;
@@ -174,8 +171,8 @@ void asyncSaveGame(void)
         }
         break;
     case 4:
-        usprintf(hudFooterUni, textGetString(D_00474D60), (float)padAcceptButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
-        hudShowMsg(textGetString(D_00474D70), textGetString(D_00474D88), hudFooterUni, flareAlpha_00486CB0, 0, 0);
+        usprintf(hudFooterUni, textGetString("MemcardContinue"), (float)padAcceptButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
+        hudShowMsg(textGetString("MemcardSaveComplete"), textGetString("MemcardSaveGood"), hudFooterUni, flareAlpha_00486CB0, 0, 0);
         if ((netNetworkMode == 0 || levelName[0] == 0) && cutMode == 0 && DLG_Active() == 0) {
             if (flareDelta_00486CB4 > 0) {
                 if (netLocalPad[whichPad].pad[3] & padAcceptButton)
@@ -194,9 +191,9 @@ void asyncSaveGame(void)
         msgHudSetPlayerBusy(whichPad, 0);
         break;
     case 9:
-        usprintf(hudFooterUni, textGetString(D_00474D98), (float)padBackButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
+        usprintf(hudFooterUni, textGetString("MemcardBack"), (float)padBackButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
         memcardTitle(title);
-        hudShowMsg(title, textGetString(D_00474DA8), hudFooterUni, 0x80, 0, 0);
+        hudShowMsg(title, textGetString("MemcardCantSave"), hudFooterUni, 0x80, 0, 0);
         if ((netLocalPad[whichPad].pad[3] & padBackButton) || (netNetworkMode != 0 && levelName[0] != 0)) {
             msgHudSetPlayerBusy(whichPad, 0);
             actionCoolOff = 0xF;

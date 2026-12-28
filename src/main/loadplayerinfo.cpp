@@ -8,9 +8,10 @@ public:
 extern Camera *gameCam;
 extern char importInfoHeader[];
 int jumpGateSaveFootPrint(void);
-int MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, int b, int c, int d);
 
-// NONMATCHING draft, 59/76 aligned: retail frame is 64 (ours 48), keeps 23900 in a register and swaps which args sit in s1/s2.
+// NONMATCHING: 17 of 76 rows differ, 4 instructions short: retail adds 23900 from a saved register and then takes 4 off the relative seek
+// (addu, addiu -4), which every form written here folds to one addiu of 23896.
 #ifdef NONMATCHING
 void loadPlayerInfo(int n, int *words, playerStruct *players)
 {

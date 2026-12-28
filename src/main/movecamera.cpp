@@ -27,66 +27,63 @@ void matRot(Matrix33 *m, int axis, short ang);
 short lerpShortRot(short a, short b, float t, float c, float d);
 void lightSetSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level);
 
+static inline float lerp(float a, float b, float t)
+{
+    return a + (b - a) * t;
+}
+
 static inline int roundF(float f)
 {
     return (int)(f >= 0.0f ? f + 0.5f : f - 0.5f);
 }
 
-#ifdef NONMATCHING
-// NONMATCHING draft, 231/483 aligned (0x6c8 vs 0x78c; ours keeps fewer float constants live across the calls and schedules the light
-// rounding differently; the struct names are unit-private): written from the asm and the m2c output (blend the two camera anchors with a
-// hermite curve, rotate the camera light by the blended light angles, blend the light colours, then yaw/pitch with lerpShortRot).
 int moveCamera(void)
 {
-    Point3 t1, t2, a, b, d, up, l1, l2, light;
-    short s90, s92, s94, s96;
+    Point3 pos;
+    Point3 t1;
+    Point3 t2;
+    Point3 a;
+    Point3 b;
+    Point3 l1;
+    Point3 l2;
+    Point3 up(0.0f, -1.0f, 0.0f);
+    short yaw1, yaw2, tilt1, tilt2;
     Matrix33 m;
-    float t;
-    int ret = 1;
-
-    up = Point3(0.0f, -1.0f, 0.0f);
+    int moving = 1;
     if (delta == 0.0f)
-        ret = 0;
+        moving = 0;
     if (delta > 0.0f && dst == src)
         hermiteTime = 1.0f;
     if (delta < 0.0f && dst == src)
         hermiteTime = 0.0f;
-    getTweeks(src, &s90, &s94, (Point3 *)&t1);
-    getTweeks(dst, &s92, &s96, (Point3 *)&t2);
+    getTweeks(src, &yaw1, &tilt1, &t1);
+    getTweeks(dst, &yaw2, &tilt2, &t2);
     a = p1 + t1;
     b = p2 + t2;
-    evalHermite3D(hermiteTime, (Point3 *)&a, (Point3 *)&b, (Point3 *)&v1, (Point3 *)&v2, (Point3 *)&d);
-    t = evalHermite(hermiteTime, 0.0f, 1.0f, 0.5f, 0.5f);
+    evalHermite3D(hermiteTime, &a, &b, &v1, &v2, &pos);
+    float t = evalHermite(hermiteTime, 0.0f, 1.0f, 0.5f, 0.5f);
     m = lightMats[src];
-    matRot(&m, 2, (short)(lightInfo[src].f[1] * 0.0027777777f * 65536.0f));
-    matRot(&m, 0, (short)(lightInfo[src].f[0] * 0.0027777777f * 65536.0f));
-    matTransform((Point3 *)&l1, &m, (Point3 *)&up);
+    matRot(&m, 2, (short)(lightInfo[src].f[1] * (1.0f / 360.0f) * 65536.0f));
+    matRot(&m, 0, (short)(lightInfo[src].f[0] * (1.0f / 360.0f) * 65536.0f));
+    matTransform(&l1, &m, &up);
     m = lightMats[dst];
-    matRot(&m, 2, (short)(lightInfo[dst].f[1] * 0.0027777777f * 65536.0f));
-    matRot(&m, 0, (short)(lightInfo[dst].f[0] * 0.0027777777f * 65536.0f));
-    matTransform((Point3 *)&l2, &m, (Point3 *)&up);
-    light = l1 + (l2 - l1) * t;
-    {
-        float *f1 = lightInfo[src].f;
-        float *f2 = lightInfo[dst].f;
-        lightSetSceneLights(light, roundF(f1[2] + (f2[2] - f1[2]) * t), roundF(f1[3] + (f2[3] - f1[3]) * t),
-                            roundF(f1[4] + (f2[4] - f1[4]) * t), 0, roundF(f1[5] + (f2[5] - f1[5]) * t),
-                            roundF(f1[6] + (f2[6] - f1[6]) * t), roundF(f1[7] + (f2[7] - f1[7]) * t), 0, 0x80);
-    }
-    gameCam->SetYaw(lerpShortRot(yaws[src] + s90, yaws[dst] + s92, t, -1.0f, -1.0f));
-    gameCam->SetPitch(lerpShortRot(pitch1 + s94, pitch2 + s96, t, -1.0f, -1.0f));
-    gameCam->BuildMatrix(d.x, d.y, d.z, 0);
-    t = hermiteTime + delta * hermDeltaScale * 0.99999995f;
-    if ((t > 1.0f)) {
+    matRot(&m, 2, (short)(lightInfo[dst].f[1] * (1.0f / 360.0f) * 65536.0f));
+    matRot(&m, 0, (short)(lightInfo[dst].f[0] * (1.0f / 360.0f) * 65536.0f));
+    matTransform(&l2, &m, &up);
+    lightSetSceneLights(Point3(lerp(l1.x, l2.x, t), lerp(l1.y, l2.y, t), lerp(l1.z, l2.z, t)),
+                        roundF(lerp(lightInfo[src].f[2], lightInfo[dst].f[2], t)), roundF(lerp(lightInfo[src].f[3], lightInfo[dst].f[3], t)),
+                        roundF(lerp(lightInfo[src].f[4], lightInfo[dst].f[4], t)), 0,
+                        roundF(lerp(lightInfo[src].f[5], lightInfo[dst].f[5], t)), roundF(lerp(lightInfo[src].f[6], lightInfo[dst].f[6], t)),
+                        roundF(lerp(lightInfo[src].f[7], lightInfo[dst].f[7], t)), 0, 0x80);
+    gameCam->SetYaw(lerpShortRot(yaws[src] + yaw1, yaws[dst] + yaw2, t, -1.0f, -1.0f));
+    gameCam->SetPitch(lerpShortRot(pitch1 + tilt1, pitch2 + tilt2, t, -1.0f, -1.0f));
+    gameCam->BuildMatrix(pos.x, pos.y, pos.z, 0);
+    hermiteTime += delta * hermDeltaScale * (60.0f * (1.0f / 60.0f));
+    if (hermiteTime > 1.0f) {
         hermiteTime = delta = 0.0f;
         initPosition(dst, src);
-        t = hermiteTime;
-    } else {
-        hermiteTime = t;
     }
-    if (t < 0.0f) {
+    if (hermiteTime < 0.0f)
         hermiteTime = delta = 0.0f;
-    }
-    return ret;
+    return moving;
 }
-#endif

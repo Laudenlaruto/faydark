@@ -80,7 +80,9 @@ struct PlayerGold {
     int damageMax;              // 0xD8
     int f0DC;                   // 0xDC
     float f0E0;                 // 0xE0: the sum of the gear's attribute 30, times a constant (playerRecomputeAbilityModifiers)
-    char f0E4[3];               // 0xE4
+    char f0E4;                  // 0xE4
+    char f0E5;                  // 0xE5
+    char f0E6;                  // 0xE6
     char f0E7;                  // 0xE7
 
     int gold;                   // 0xE8
@@ -153,14 +155,23 @@ struct PlayerGold {
     int f5BF4;                  // 0x5BF4
     char pad5BF8[0x5BFC - 0x5BF8];
     int quickSpellStep;         // 0x5BFC: -1 / 1 when a quick-spell button asked for the previous / next spell
-    int f5C00[5];               // 0x5C00: cleared by playerInit
+    int f5C00;                  // 0x5C00
+    int f5C04;                  // 0x5C04
+    int quickSpellScroll;       // 0x5C08: how far the quick spell menu has been scrolled
+    float quickSpellShown;      // 0x5C0C: frames the quick spell menu stays up
+    int quickSpellFade;         // 0x5C10: what the menu's alpha changes by, in fours: 4 fading in, -1 fading out
     signed char weaponSet;      // 0x5C14: which weapon set is active
     signed char weaponToggle;   // 0x5C15: the weapon set is to be changed (set by the toggle button, cleared in states 8 and 11)
     char f5C16;                 // 0x5C16
     char pad5C17;
     int spellButtons;           // 0x5C18: the pad buttons that hold a special attack
-    char f5C1C;                 // 0x5C1C
-    char f5C1D;                 // 0x5C1D
+    union {
+        struct {
+            char f5C1C;         // 0x5C1C
+            char f5C1D;         // 0x5C1D
+        };
+        signed char quickSpell[2];  // 0x5C1C: the two quick spells
+    };
     signed char animSet;        // 0x5C1E: which group of 13 animations the player uses (the weapon style)
     char pad5C1F;
     struct WeaponEffect {       // the weapon effect state of a hand (0x40 bytes)

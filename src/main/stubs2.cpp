@@ -1,5 +1,7 @@
 // More one-line accessors (Camera, Vehicle, ...); they move into their units as those are decompiled.
 
+#include "select.h"
+
 struct Point3 {
     float x, y, z;
     Point3() {}
@@ -142,12 +144,6 @@ int playerSelectionRunning() { return playerSelRunning; }
 void init();
 void playerSelectionSetup() { init(); }
 
-struct PlayerSelectInfo {
-    char pad[0x20];
-    char skin;
-    char pad21[8];
-};
-extern PlayerSelectInfo playerSelectInfo[];
 extern int curPlayer;
 extern int selectMode;
 extern int lockAlpha;
@@ -284,17 +280,6 @@ void initLightInfo()
             lightInfo[i * 8 + j] = tmp.f[i * 8 + j];
 }
 
-struct SelectTarget {
-    char pad00[2];
-    char flag;
-    char pad03[5];
-    char skins;
-    char count;
-    char colors;
-    char beards;
-    char pad0c[636 - 0xC];
-};
-extern char targets[];
 extern char hairStyleSetting[];
 extern char hairColorSetting[];
 extern char beardSetting[];
@@ -303,35 +288,26 @@ extern char *npcLumpName;
 void *lumpFindResource(char *lump, char *name);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 
-#ifdef NONMATCHING
 // 78/97 aligned, 0x10 bytes short: retail duplicates the tail per branch, branch layout of the delta tests differs.
 int changeSkin(int who, int delta)
 {
-    int changed = 0;
     char name[0x40];
+    int changed = 0;
     if (delta == 0) {
         skinSetting[who] = 0;
-    } else {
-        if (delta > 0) {
-            if (skinSetting[who] < ((SelectTarget *)(targets + 0x10) + who)->skins - 1) {
-                skinSetting[who] += delta;
-                changed = 1;
-            }
-        } else if (delta < 0) {
-            if (skinSetting[who] > 0) {
-                skinSetting[who] += delta;
-                changed = 1;
-            }
-        }
+    } else if (delta > 0 && skinSetting[who] < targets[who].skins - 1) {
+        skinSetting[who] += delta;
+        changed = 1;
+    } else if (delta < 0 && skinSetting[who] > 0) {
+        skinSetting[who] += delta;
+        changed = 1;
     }
-    char *tname = *(char **)(targets + who * 636);
-    sprintf(name, "%s_bodyv1.vif", tname);
+    sprintf(name, "%s_bodyv1.vif", targets[who].name);
     targetObjs[who]->bodyVif = lumpFindResource(npcLumpName, name);
-    sprintf(name, "%s_bodyv%d.tex", tname, skinSetting[who] + 1);
+    sprintf(name, "%s_bodyv%d.tex", targets[who].name, skinSetting[who] + 1);
     targetObjs[who]->bodyTex = lumpFindResource(npcLumpName, name);
     return changed;
 }
-#endif
 
 // Matched by the permuter farm (4 changed lines from the draft).
 int changeBeard(int who, int delta) {
@@ -342,7 +318,7 @@ int changeBeard(int who, int delta) {
         return 0;
     }
     if (delta > 0) {
-        if (beardSetting[who] < ((SelectTarget *) (targets + 0x10) + who)->beards - 2) {
+        if (beardSetting[who] < targets[who].beards - 2) {
             beardSetting[who] += delta;
             return 1;
         }
@@ -361,7 +337,7 @@ int changeHairColor(int who, int delta)
         hairColorSetting[who] = 0;
         return 0;
     }
-    int hi = ((SelectTarget *)(targets + 0x10) + who)->colors - 1;
+    int hi = targets[who].hairColors - 1;
     if (delta > 0) {
         if (hairColorSetting[who] < hi) {
             hairColorSetting[who] += delta;
@@ -385,10 +361,9 @@ int changeHairStyle(int who, int delta)
     }
     int lo = 0;
     int hi;
-    SelectTarget *t = (SelectTarget *)(targets + 0x10) + who;
-    hi = t->count - 1;
-    if (t->flag != 0) {
-        hi = t->count - 2;
+    hi = targets[who].hairs - 1;
+    if (targets[who].bald != 0) {
+        hi = targets[who].hairs - 2;
         lo = -1;
     }
     if (delta > 0) {
@@ -412,12 +387,12 @@ void initPreSelect()
     flareAlpha_00486D3C = 0;
     lockAlpha = 0;
     selectMode = 0;
-    initPosition(0, playerSelectInfo[curPlayer].skin);
+    initPosition(0, playerSelectInfo[curPlayer].target);
 }
 
 void initPostSelect()
 {
-    initPosition(playerSelectInfo[curPlayer].skin, 0);
+    initPosition(playerSelectInfo[curPlayer].target, 0);
     delta = 0.054f;
     selectMode = 7;
     lockAlpha = 1;

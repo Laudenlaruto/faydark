@@ -9,7 +9,13 @@
 # with evidence from the binary (exception data, division traps, sqrt calls...)
 # that covers the whole family or file, and say what it is.
 
-# Game code (src/main/): the global flags, nothing to add.
+# Game code (src/main/): the global flags. The original was built with -finline-functions: in retail every unit has its small functions after its
+# static initialiser, and those defined above a caller are expanded in it. It is set for the files that hold a whole unit in the original's order.
+src/main/inventoryload.cpp  -finline-functions
+src/main/shopdaemon.cpp  -finline-functions
+src/main/displayquestinfo.cpp  -finline-functions
+src/main/hudmsgcallback.cpp  -finline-functions
+src/main/player.cpp  -finline-functions
 
 # type_info functions that inline their bases' (stand-in declarations only): retail's bytes need the bases' __tf inlined
 # and the inline ones emitted (match.py gives 46 exact functions in the two files with these flags, 6 and 3 without).

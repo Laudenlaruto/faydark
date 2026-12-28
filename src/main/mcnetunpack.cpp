@@ -3,13 +3,30 @@ struct Camera {
     int GetSaveFootPrint(void);
 };
 
-struct NetRec {
+// From the end, for copies whose areas may overlap.
+inline void MC_ByteCopyBack(void *d, void *s, int n)
+{
+    for (int i = n - 1; i >= 0; i--)
+        ((char *)d)[i] = ((char *)s)[i];
+}
+
+inline void MC_ByteCopy(void *d, void *s, int n)
+{
+    for (int i = 0; i < n; i++)
+        ((char *)d)[i] = ((char *)s)[i];
+}
+
+struct PackRec {
     char name[0x14];
     int size;
 };
-
-struct NetEnt {
-    char b[0x24];
+struct SaveTail {               // the end of a save: which levels it holds, then their data
+    PackRec rec[26];
+    char data[4];
+};
+struct GameState {              // a script variable
+    char name[0x20];
+    char value[4];
 };
 
 extern char ramSlot[];
@@ -19,58 +36,55 @@ extern Camera *gameCam;
 int jumpGateSaveFootPrint(void);
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
-#ifdef NONMATCHING
-// NONMATCHING draft, 41/208 aligned (0x378 vs 0x354; frame 0x8f40 vs 0x8f60): mirrors MC_NetPack. Retail pads its short alignment loops with three nops (known
-// blocker) and copies the 0x18 records and the 0x24 entries as struct copies (ldl/ldr/sdl/sdr).
 void MC_NetUnPack(void)
 {
-    char *base = ramSlot;
-    char *a, *b, *s;
-    NetEnt ents[1000];
-    NetRec recs[0x1A];
-    int i, n, total = 0;
-
-    a = base + 0x70;
-    a = a + gameCam->GetSaveFootPrint();
-    a = a + jumpGateSaveFootPrint();
-    a += 0x6DC6;
-    b = a;
-    for (i = 2; i >= 0; i--)
-        b += 0x5DBE;
-    while ((b - base) & 3)
-        b++;
-    while ((a - base) & 3)
-        a++;
-    s = a;
-    NetEnt *e = ents;
-    for (;;) {
-        *e = *(NetEnt *)s;
-        s += sizeof(NetEnt);
-        if (*(char *)e == 0)
-            break;
-        e++;
+    PackRec recs[27];
+    GameState states[1000];
+    char *src = ramSlot + 0x70;
+    src = gameCam->GetSaveFootPrint() + src;
+    src += jumpGateSaveFootPrint();
+    src += 0x1008;
+    src += 0x5DBE;
+    char *dst = src;
+    for (int i = 0; i < 3; i++) {
+        dst += 0xE;
+        dst += 0x5DB0;
     }
-    while ((long)s & 3)
+    while ((dst - ramSlot) & 3)
+        dst++;
+    while ((src - ramSlot) & 3)
+        src++;
+    GameState *s = states;
+    GameState *in = (GameState *)src;
+    for (;;) {
+        MC_ByteCopy(s, in, sizeof(GameState));
+        src += sizeof(GameState);
+        if (!in->name[0])
+            break;
+        in++;
         s++;
-    n = *(int *)s;
-    s += 4;
-    for (i = 0; i < n; i++) {
-        recs[i] = ((NetRec *)s)[i];
+    }
+    while ((int)src & 3)
+        src++;
+    src += 4;
+    int n = *(int *)(src - 4);
+    int total = 0;
+    for (int i = 0; i < n; i++) {
+        recs[i] = ((PackRec *)src)[i];
         total += recs[i].size;
     }
-    s += n * sizeof(NetRec);
-    while ((long)s & 3)
-        s++;
-    for (i = total - 1; i >= 0; i--)
-        D_00839AD8[i] = s[i];
-    memset(D_00839850, 0, 0x288);
-    for (i = 0; i < n; i++)
-        ((NetRec *)D_00839850)[i] = recs[i];
-    e = ents;
-    s = b;
-    do {
-        *(NetEnt *)s = *e;
-        s += sizeof(NetEnt);
-    } while ((e++)->b[0] != 0);
+    src += n * sizeof(PackRec);
+    while ((int)src & 3)
+        src++;
+    MC_ByteCopyBack(D_00839AD8, src, total);
+    PackRec *rec = (PackRec *)D_00839850;
+    memset(rec, 0, 0x288);
+    for (int i = 0; i < n; i++)
+        rec[i] = recs[i];
+    for (int i = 0;; i++) {
+        *(GameState *)dst = states[i];
+        if (!states[i].name[0])
+            break;
+        dst += sizeof(GameState);
+    }
 }
-#endif

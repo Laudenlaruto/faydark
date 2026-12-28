@@ -63,26 +63,15 @@ void soundMakeSequenceUnpausable(int id)
     }
 }
 
-struct SeqAtten {
-    int f0;
-    float a;                    // +4
-    float b;                    // +8
-};
-
-#ifdef NONMATCHING
-// retail keeps `sequence + (id * 76 + 0x40)` as a separate add and stores at +4/+8; GCC folds 0x40 into the
-// symbol offset (lui/addiu), and the store order differs
+// The distances at which the sounds of a sequence start to fade and are gone.
 void soundSetSequenceAttenuation(int id, float a, float b)
 {
     if (id != -1) {
         id &= 0xFF;
-        int off = id * 76 + 0x40;
-        SeqAtten *s = (SeqAtten *)((char *)sequence + off);
-        s->a = a;
-        s->b = b;
+        sequence[id].atten0 = a;
+        sequence[id].atten1 = b;
     }
 }
-#endif
 
 void MC_Kick()
 {

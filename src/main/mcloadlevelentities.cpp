@@ -1,8 +1,12 @@
 // MC_LoadLevelEntities (unit main/convertPointersToIndicies): loads a level's lump and, when the RAM slot has saved data for it,
 // restores the saved entities, floor info and map over the lump's defaults.
-struct LoadRec {
+struct PackRec {
     char name[0x14];
     int size;
+};
+struct SaveTail {               // the end of a save: which levels it holds, then their data
+    PackRec rec[26];
+    char data[4];
 };
 
 struct WorldInfo {
@@ -21,14 +25,9 @@ struct LumpEntry {
     int size;
 };
 
-extern LoadRec D_00839850[];
+extern char ramSlot[];
 extern char D_00839AD8[];
 extern char loadBuffer[];
-extern char D_00485AB8[];
-extern char D_00474C98[];
-extern char D_00474CA8[];
-extern char D_00474CB8[];
-extern char D_00485AC0[];
 extern signed char keepPlayerPositions;
 extern signed char gotPlayerStartThisLevel;
 extern signed char mcDisableStartupScript;
@@ -45,34 +44,20 @@ void objectPutSaveData(char *buf, int filter);
 int floorPutSaveInfo(char *buf);
 void megatileEntitize(char *buf, int filter);
 
-#ifdef NONMATCHING
-// NONMATCHING: 74/162 aligned (0x240 vs 0x288). Retail keeps the record index/offset sum in s2/s4 and re-derives the slot via
-// (idx*3)<<3 after the strcmp loop (bnez falls through to the "found" index, not a flag); the save-data block copies the two
-// size words with lwl/lwr through stack temporaries (0x50/0x54) and re-adds them for each memcpy. Not reproduced here.
 void MC_LoadLevelEntities(char *level, char *name)
 {
     char path[0x50];
+    int size[2];
+    SaveTail *t = (SaveTail *)&ramSlot[0x1B610];
     int total = 0;
-    int i = 0;
-    LoadRec *r = D_00839850;
-    int found = 0;
-    int hit;
-    void *lump;
-    int idx;
-
-    for (; i < 0x1A && r->name[0] != 0; i++, r++) {
-        if (strcmp(r->name, name) == 0) {
-            found = 1;
-            break;
-        }
-        total += r->size;
-    }
-    idx = found ? i : i;
-    hit = D_00839850[idx].name[0] != 0;
-    sprintf(path, D_00485AB8, level);
-    lump = lumpLoad(path);
-    if (lump != 0 && lumpFind(lump, D_00474C98) != 0 && lumpFind(lump, D_00474C98)->size != 0)
-        scriptSetScript(lumpFind(lump, D_00474C98)->data);
+    int i;
+    for (i = 0; i < 26 && t->rec[i].name[0] && strcmp(t->rec[i].name, name) != 0; i++)
+        total += t->rec[i].size;
+    int saved = t->rec[i].name[0] != 0;
+    sprintf(path, "%s.lmp", level);
+    LumpHeader *lump = lumpLoad(path);
+    if (lump && lumpFind(lump, "script.scr") && lumpFind(lump, "script.scr")->size)
+        scriptSetScript(lumpFind(lump, "script.scr")->data);
     else
         scriptSetScript(0);
     if (keepPlayerPositions) {
@@ -82,25 +67,22 @@ void MC_LoadLevelEntities(char *level, char *name)
         gotPlayerStartThisLevel = 0;
     }
     if (!mcDisableStartupScript)
-        scriptStart(D_00474CA8);
-    if (hit) {
-        int sz0, sz1;
-        char *src = D_00839AD8;
-        sz0 = *(int *)(src + total);
-        memcpy(loadBuffer, src + total + 8, sz0);
-        sz1 = *(int *)(src + total + sz0 + 8);
-        memcpy(loadBuffer + sz0, src + total + sz0 + 0x10, sz1);
-        map::readMap((unsigned char *)(src + total + sz0 + sz1 + 0x10));
+        scriptStart("preStart");
+    if (saved) {
+        memcpy(&size[0], &D_00839AD8[total], 4);
+        memcpy(loadBuffer, &D_00839AD8[total + 8], size[0]);
+        memcpy(&size[1], &D_00839AD8[total + size[0] + 8], 4);
+        memcpy(loadBuffer + size[0], &D_00839AD8[total + size[0] + 16], size[1]);
+        map::readMap((unsigned char *)&D_00839AD8[total + (size[0] + size[1]) + 16]);
         objectPutSaveData(loadBuffer, 0);
-        floorPutSaveInfo(loadBuffer + sz0);
+        floorPutSaveInfo(loadBuffer + size[0]);
     }
     if (lump) {
         if (world->tiled)
-            megatileEntitize(lumpFind(lump, D_00474CB8)->data, hit);
+            megatileEntitize(lumpFind(lump, "objects.ob")->data, saved);
         else
-            objectPutSaveData(lumpFind(lump, D_00474CB8)->data, hit);
+            objectPutSaveData(lumpFind(lump, "objects.ob")->data, saved);
     }
     if (!mcDisableStartupScript)
-        scriptStart(D_00485AC0);
+        scriptStart("start");
 }
-#endif

@@ -2,6 +2,8 @@
 #ifndef LINEPATH_H
 #define LINEPATH_H
 
+struct LinePoint;
+
 struct gameLinePathState {
     Point3 *start;                      // 0x00
     Point3 dir;                         // 0x04: heading of the segment it is on (x, y used)
@@ -16,8 +18,8 @@ struct gameLinePathState {
     short yaw;                          // 0x28
     char pad2A[2];
     float progress;                     // 0x2C: how far along the whole line, 0..1
-    Point3 *cur;                        // 0x30
-    Point3 *next;                       // 0x34
+    LinePoint *cur;                     // 0x30
+    LinePoint *next;                    // 0x34
 };
 void gameLineInitPathState(gameLinePathState *s, char *path, Point3 *start);
 int gameLineUpdatePosition(gameLinePathState *s);

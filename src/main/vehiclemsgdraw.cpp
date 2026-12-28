@@ -1,10 +1,7 @@
 // Vehicle::msg_draw (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 138/153 aligned, same size: the calls and the matrix copies match; retail keeps the position pointer in
-// s4, the seat's turn vector in s2 and the counter in s5 (we put the counter in s4 and reload the position), so the register
-// assignment and the float scheduling of the two copies differ.
-#ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
+#include "vecptr.h"
 
 struct _modelHeader;
 struct _texture;
@@ -65,10 +62,8 @@ void Vehicle::msg_draw()
     modelClippingOn = 1;
     modelDraw(model, texture, 1, pos, &m, 0, drawFlags, 0, 0);
     modelResetOptionalParams();
-    Rider **r = riders;
-    Point3 *so = seatOffset;
-    for (int i = 3; i >= 0; i--, r++, so++) {
-        if (*r) {
+    for (int i = 0; i < 4; i++) {
+        if (riders[i]) {
             m.m[0] = orient.m[0];
             m.m[1] = orient.m[1];
             m.m[2] = orient.m[2];
@@ -78,16 +73,15 @@ void Vehicle::msg_draw()
             m.m[6] = orient.m[6];
             m.m[7] = orient.m[7];
             m.m[8] = orient.m[8];
-            matRot(&m, 2, (short)(int)((*r)->yaw * 0.0055555553f * 32767.0f));
-            matRot(&m, 0, (short)(int)((*r)->pitch * 0.0055555553f * 32767.0f));
-            matTransform(&t, &orient, so);
-            t += pos;
+            matRot(&m, 2, (short)(int)(riders[i]->yaw / 180.0f * 32767.0f));
+            matRot(&m, 0, (short)(int)(riders[i]->pitch / 180.0f * 32767.0f));
+            matTransform(&t, &orient, &seatOffset[i]);
+            add(&t, &pos, &t);
             m.m[9] = t.x;
             m.m[10] = t.y;
             m.m[11] = t.z;
-            modelDraw((*r)->model, (*r)->texture, 1, t, &m, 0, (*r)->chunks, 0, 0);
+            modelDraw(riders[i]->model, riders[i]->texture, 1, t, &m, 0, riders[i]->chunks, 0, 0);
             modelResetOptionalParams();
         }
     }
 }
-#endif
