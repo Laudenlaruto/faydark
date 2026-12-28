@@ -1,8 +1,9 @@
 # Constructs tools/fakematch.py would refuse, but which retail's own code shows were in the original.
 # Format: <file> | <volatile, identical branches, dead block, while (0), asm min/max or identity inline> | <the exact source line> | <function>: <evidence>
 # One entry allows one occurrence of that line in that file; anything else is still rejected.
-# An entry needs evidence in retail's instructions that no plain source gives (not just "it matches with it"), and the
-# project owner's agreement (the first four: 2026-12-24; Goblin::setState, soundError, SpellLightningWeapons::run, SpellColdWeapons::run, SpellFireWeapons::run, SpellUndeadShield::run and SpellDiseaseShield::run: later the same day; PoisonRain::msg_run, FireStorm::msg_run, FireFlare::msg_run and DiseaseTrail::msg_run: 2026-12-25; gsIntHandler, engineLoadEnvTex, engineRestore and soundInit: 2026-12-26). It lives in tools/ so that the unattended agent cannot add to it.
+# An entry needs evidence in retail's instructions that no plain source gives (not just "it matches with it"). Until 2026-12-28 the project's owner
+# agreed to each one; since then the session that reviews and lands the work decides on that evidence (the owner's wish). The unattended agent and
+# the workers only propose. It lives in tools/ so that the unattended agent cannot add to it.
 
 src/main/inventoryload.cpp | identical branches | } else if (flags & 0x10000000) { | dropItem: retail tests the flag (lui v0,0x1000 at 0x1ae8f8) and has the same sprintf call on both sides of it; without the test the function is 16 bytes short
 src/main/startnewworld.cpp | volatile | asm volatile("add %0, $0, $28" : "=r"(gp)); | coreStartLoadingScreen: retail reads gp with `add a2,zero,gp` (0x2ce138); the compiler copies a register with `move`, never with the trapping `add`
@@ -76,3 +77,4 @@ src/main/vehiclemsgrun.cpp | asm min/max | asm("max.s %0, %1, %2" : "=f"(r) : "f
 src/main/camera.cpp | asm min/max | asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b)); | Camera::doUserZoom (0x26e3a4): the helper of Camera::DisableZooming; retail has the constant as the first operand, a minimum or maximum in C++ (?:, if, GCC's operators) puts it second. Accepted 2026-12-28 for this function only
 src/main/inventoryload.cpp | identical branches | } else if (flags & 0x2000000) { | equipItem: retail tests the flag (lui v0,0x200 at 0x1af2f0) and has the same sprintf call on both sides of it, as in dropItem. Accepted 2026-12-28 for this function only
 src/main/inventoryload.cpp | identical branches | } else if (flags & 0x2000000) { | inventoryGridDropItem: retail tests the flag (lui v0,0x200 at 0x1b081c) and has the same sprintf call on both sides of it, as in dropItem. Accepted 2026-12-28 for this function only
+src/engine/vimap.h | identical branches | } else if (nodes[i].key < key) { | VIMultiMap::Insert (0x11f3e48, 0x1220cb0, 0x1223258): retail compares the node's key with the new one a second time (sltu a0,v1,a3 at 0x1220d08) and never uses the result: an equal key had a branch of its own that does the same. Accepted 2026-12-28

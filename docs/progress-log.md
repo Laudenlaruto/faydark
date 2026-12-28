@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): who decides on special constructs
+- The project's owner leaves it to the reviewing session to accept a function that needs a special construct, on evidence in retail's instructions
+  (tools/fakematch_exceptions.txt, docs/decompiling.md). Weak evidence stays a draft: the constructors of BlackWidow and SmallSpider, HateBeam::msg_run.
+- Accepted: SpellPlanarSteelEffect::run (an unused vector; retail's frame has its place, and SpellBlessed::run, of which it is a copy, uses one there);
+  VIMultiMap::Insert for three types (a comparison that retail makes and does not use).
+
 ## 2026-12-28 (interactive): inventory, shop, player, camera, lines, world map
 - 94 more functions; 22 moved from the stubs files into their units.
 - Finding: src/main was compiled with -finline-functions too, with the functions in the original's order. Set for inventoryload, shopdaemon, displayquestinfo, hudmsgcallback, player so far (config/cflags.txt).

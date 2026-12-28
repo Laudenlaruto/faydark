@@ -11496,3 +11496,7 @@ runStats__Fii src/main/displayquestinfo.cpp
 equipItem__FiPQ24item11descriptioni src/main/inventoryload.cpp
 inventoryGridDropItem__Fiiciiii src/main/inventoryload.cpp
 obtainTarget__6CameraP6Point3 src/main/camera.cpp
+run__22SpellPlanarSteelEffectG6Point3s src/main/spellplanarsteelrun.cpp
+Insert__t10VIMultiMap2ZfZ14VIEmitterEntryRCfRC14VIEmitterEntry src/engine/vimap_emitters.cpp
+Insert__t10VIMultiMap2ZfZiRCfRCi src/engine/vimap_insert.cpp
+Insert__t10VIMultiMap2ZUiZiRCUiRCi src/engine/vimap_insert.cpp

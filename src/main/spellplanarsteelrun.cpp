@@ -41,8 +41,7 @@ inline void lightSetRadius(Light *l, float radius)
     l->worldDirZ = falloff;
 }
 
-#ifdef NONMATCHING
-// NONMATCHING as filed only by an unused vector (`spare`): retail's frame has 16 bytes there that nothing uses; without it 550/652. Owner decides.
+// `push` is not used: retail's frame has its 16 bytes (sp+128), and nothing in the function touches them.
 // Two blue orbs circle down around the caster and burst in a ring of sparks at his feet; sparks rain on him all the time.
 // He and his light pulse.
 void SpellPlanarSteelEffect::run(Point3 p, short heading)
@@ -132,4 +131,3 @@ void SpellPlanarSteelEffect::run(Point3 p, short heading)
         delete this;
     }
 }
-#endif

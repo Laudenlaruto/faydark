@@ -717,7 +717,10 @@ template <class K, class V> int VIMultiMap<K, V>::Insert(const K &key, const V &
         if (key < nodes[i].key) {
             goLeft = 1;
             i = nodes[i].left;
-        } else {
+        } else if (nodes[i].key < key) {
+            goLeft = 0;
+            i = nodes[i].right;
+        } else {                // an equal key goes to the right too: retail makes the comparison (sltu a0,v1,a3) and does not use it
             goLeft = 0;
             i = nodes[i].right;
         }

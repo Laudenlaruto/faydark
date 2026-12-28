@@ -12,15 +12,9 @@ template int VIMap<unsigned int, VIDictEntry>::Insert(const unsigned int &, cons
 template int VIMap<unsigned int, VIDictEntry>::EraseFixup(int);
 template int VIMap<int, VIEESurfCacheInfo>::Insert(const int &, const VIEESurfCacheInfo &);
 template int VIMap<int, VIEESurfCacheInfo>::EraseFixup(int);
-#ifdef NONMATCHING
-// 183/189: retail copies the key for a second comparison (greater or equal), but does the same in both cases.
 template int VIMultiMap<float, int>::Insert(const float &, const int &);
-#endif
 template int VIMultiMap<float, int>::EraseFixup(int);
-#ifdef NONMATCHING
-// 183/189: retail copies the key for a second comparison (greater or equal), but does the same in both cases.
 template int VIMultiMap<unsigned int, int>::Insert(const unsigned int &, const int &);
-#endif
 template int VIMultiMap<unsigned int, int>::EraseFixup(int);
 template int VISet<VIWnd *>::Insert(VIWnd *const &);
 template int VISet<VIWnd *>::EraseFixup(int);

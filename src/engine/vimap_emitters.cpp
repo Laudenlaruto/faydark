@@ -12,10 +12,7 @@ struct VIEmitterEntry {
     VIMatrix44 transform;
 };
 
-#ifdef NONMATCHING
-// 195/199: retail copies the key for a second comparison (greater or equal), but does the same in both cases.
 template int VIMultiMap<float, VIEmitterEntry>::Insert(const float &, const VIEmitterEntry &);
-#endif
 template int VIMultiMap<float, VIEmitterEntry>::EraseFixup(int);
 template int VIMultiMap<float, VIEmitterEntry>::Size() const;
 template int VIMultiMap<float, VIEmitterEntry>::Erase(int);
