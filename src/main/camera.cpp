@@ -868,9 +868,8 @@ void Camera::doDebugCam()
     BuildMatrix(worldCameraPos[0] + move.x, worldCameraPos[1] + move.y, worldCameraPos[2] + move.z, 0);
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: exact, but only with inline `min.s`: retail has the constant first (0x26f358, 0x26f3a0, 0x26f3d0), where C++ (?:, if,
-// <?) puts it second. The same helper as in the matched functions of this file. Needs an entry in tools/fakematch_exceptions.txt.
+// Exact with inline `min.s`: retail has the constant first (0x26f358, 0x26f3a0, 0x26f3d0), where C++ (?:, if,
+// <?) puts it second. The same helper as in the matched functions of this file. See tools/fakematch_exceptions.txt.
 struct TgtObject {
     char pad[0x10];
     Point3 pos;
@@ -968,7 +967,6 @@ int Camera::obtainTarget(Point3 *out)
     }
     return 1;
 }
-#endif
 
 #ifdef NONMATCHING
 // NONMATCHING: every instruction is right, but retail's frame is 32 bytes larger (0xF0): two more Point3 between `c` and `up` that

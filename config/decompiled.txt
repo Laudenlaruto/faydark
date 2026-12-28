@@ -11495,3 +11495,4 @@ doUserYaw__6Camera src/main/camera.cpp
 runStats__Fii src/main/displayquestinfo.cpp
 equipItem__FiPQ24item11descriptioni src/main/inventoryload.cpp
 inventoryGridDropItem__Fiiciiii src/main/inventoryload.cpp
+obtainTarget__6CameraP6Point3 src/main/camera.cpp
