@@ -1,5 +1,5 @@
 // Vehicle::getBlockingVehicle (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 72/112 aligned, 0x1b0 vs 0x1c0: retail keeps &fwd in a saved register ($s4) and `side` in $s5 across the
+// NONMATCHING draft, 92/113 aligned, 0x1c4 vs 0x1c0: retail keeps &fwd in a saved register ($s4) and `side` in $s5 across the
 // loop, and loads the three gp-relative literals after the first distanceToPlane call rather than hoisting them.
 #ifdef NONMATCHING
 #include "math3d.h"
@@ -30,7 +30,7 @@ extern int vehicleCount;
 // summed radii sideways), with its sideways offset in *side; 0 when the way is clear.
 Vehicle *Vehicle::getBlockingVehicle(float *side)
 {
-    Point3 back(-orient.m[6], -orient.m[7], -orient.m[8]);
+    Point3 back(-orient.m[3], -orient.m[4], -orient.m[5]);
     Point3 fwd(orient.m[0], orient.m[1], orient.m[2]);
     float one = 1.0f;
     for (int i = 0; i < vehicleCount; i++) {

@@ -1,5 +1,5 @@
 // Vehicle::msg_draw (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 108/153 aligned, size 0x260 vs 0x264: the calls and the matrix copies match; retail keeps the position pointer in
+// NONMATCHING draft, 138/153 aligned, same size: the calls and the matrix copies match; retail keeps the position pointer in
 // s4, the seat's turn vector in s2 and the counter in s5 (we put the counter in s4 and reload the position), so the register
 // assignment and the float scheduling of the two copies differ.
 #ifdef NONMATCHING
@@ -23,7 +23,6 @@ struct Rider {
     _texture *texture;          // 0x004
     char pad008[0x110 - 0x8];
     unsigned long chunks;       // 0x110
-    char pad114[0x118 - 0x114];
     float yaw;                  // 0x118
     float pitch;                // 0x11C
 };
