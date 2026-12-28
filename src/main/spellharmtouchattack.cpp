@@ -16,7 +16,6 @@ public:
 
 inline float randf(Spell *s) { return (float)(int)s->eRand() * 0.0000152587890625f; }
 
-#ifdef NONMATCHING
 // The smaller of two, by the EE's own instruction like in spellharmtouchrun.cpp.
 static inline float minF(float a, float b)
 {
@@ -59,4 +58,3 @@ void SpellHarmTouch::attack(GameObject *target, int *least, int *most)
         delete this;
     }
 }
-#endif

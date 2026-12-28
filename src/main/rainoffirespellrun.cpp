@@ -37,7 +37,6 @@ inline void lightSetRadius(Light *l, float radius)
     l->worldDirZ = falloff;
 }
 
-#ifdef NONMATCHING
 // The smaller of two, by the EE's own instruction like in spellharmtouchrun.cpp.
 static inline float minF(float a, float b)
 {
@@ -106,4 +105,3 @@ void RainOfFireSpell::msg_run()
         }
     }
 }
-#endif

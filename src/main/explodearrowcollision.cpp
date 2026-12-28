@@ -69,7 +69,6 @@ void ExplodeArrowProjectile::msg_collision(GameObject *other)
     terminate(2);
 }
 
-#ifdef NONMATCHING
 extern "C" int sprintf(char *, const char *, ...);
 void makeExplosion(Point3 at, float size);
 void gameSetCameraShake(float amount, bool quiet);
@@ -111,7 +110,6 @@ void ExplodeArrowProjectile::terminate(int hit)
         done = 1;
     }
 }
-#endif
 void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *vel, float life);
 extern ParticleDef trail_008D7090;
 

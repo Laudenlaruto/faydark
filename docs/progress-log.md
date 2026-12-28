@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): three functions with the min.s/max.s helper
+- Matched (3): attack__14SpellHarmTouchP10GameObjectPiT2, terminate__22ExplodeArrowProjectilei, msg_run__15RainOfFireSpell; accepted by the owner, evidence in tools/fakematch_exceptions.txt.
+
 ## 2026-12-28 (interactive): SSLeay 0.9.1b, more of RSA's changes
 - Matched (143): the names are in config/decompiled.txt. the library's file-static functions, which retail has without a name:
   found by comparing every static function of every file with the unnamed code. Eight tables and texts that the instructions do not show were wrong and are right now.
