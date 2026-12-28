@@ -111,14 +111,6 @@ void MC_SetNewAct(int act) {
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" unsigned int strlen(const char *s);
 
-void hudNetLevelWarp(char *level)
-{
-    unsigned char buf[0x50];
-    buf[0] = 6;
-    strcpy((char *)buf + 1, level);
-    netSendMessage(hudMsgHandle, buf, strlen(level) + 2);
-}
-
 void MC_ByteCopy(void *dst, void *src, int n)
 {
     for (int i = 0; i < n; i++)
@@ -129,13 +121,6 @@ void resetTextBody()
 {
     textBodyLen = 0;
     memset(textBody, 0, 0x800);
-}
-
-void hudNetWaitMsgStart()
-{
-    unsigned char buf[0x100];
-    buf[0] = 0;
-    netSendMessage(netWaitMsgHandler, buf, 1);
 }
 
 int MC_Busy()
@@ -166,7 +151,6 @@ void gameCameraTask()
     if (gameCam && !netNetworkMode)
         gameCam->Update();
 }
-
 void hudInitNet()
 {
     hudMsgHandle = netRegisterMessageHandler(hudMsgCallback);
@@ -174,24 +158,6 @@ void hudInitNet()
 }
 
 void helpMessageInit() { engineAddTask(helpMessageFrame, 0x32, D_0046A868, 1); }
-
-void msgHudAssignQuickSpell(int a, int b, int c)
-{
-    unsigned char buf[0x190];
-    buf[0] = 0;
-    buf[1] = a;
-    buf[2] = b;
-    buf[3] = c;
-    netSendMessage(hudMsgHandle, buf, 4);
-}
-
-void msgHudRecall(char c)
-{
-    unsigned char buf[0x190];
-    buf[0] = 3;
-    buf[1] = c;
-    netSendMessage(hudMsgHandle, buf, 2);
-}
 
 void MC_ResetRamSlot()
 {

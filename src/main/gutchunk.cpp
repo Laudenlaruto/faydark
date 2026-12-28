@@ -10,309 +10,32 @@
 
 void fxUpdateDust(int, int, int, int, int, int, int, int);
 
-// Sets the colours and fading of the dust particle that the fire and ice effects throw (8 colour values).
-void fxUpdateDust(int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1)
-{
-    P_UpdateParticleType(&fxDust, r0, g0, b0, a0, r1, g1, b1, a1, 20.6f, 9.5f, -5.0f, 2, 0, 2, 0);
-}
-
-void fxClear()
-{
-    fxUpdateDust(92, 90, 64, 34, 92, 85, 64, 0);
-}
-
-FxCreatureState::~FxCreatureState()
-{
-}
-
-// Counts the frames of its flicker and the life time that is left; the object deletes itself when that runs out.
-void FireEffect::msg_run()
-{
-    if (++f56 >= 60)
-        f56 = 0;
-    if (f50) {
-        if (--f50 == 0)
-            delete this;
-    }
-}
-
 extern int g_BloodLevel;
 
-// A gut chunk is only drawn with the blood setting on (or in a single player game), and not while its flag 1 is set.
-void GutChunk::msg_draw()
-{
-    if ((g_BloodLevel || !netNetworkMode) && !(f248 & 1))
-        PhProp::msg_draw();
-}
-
-// Fades the text out over its last frames and removes it when they are used up.
-void FlyingText::msg_run()
-{
-    if (f96 < 31)
-        f94 -= 3;
-    if (f94 < 0)
-        f94 = 0;
-    if (--f96 <= 0)
-        delete this;
-}
-
-// The shaft's life time counts down; at 0 it removes itself.
-void GlowingShaft::msg_run()
-{
-    if (--f4C <= 0)
-        delete this;
-}
-
-// A loose flame burns until the frame stored when it was lit.
-void LooseFire::msg_run()
-{
-    if (f50 < frameNm)
-        delete this;
-}
-
-extern const char D_00485098[];         // "fx.lmp"
-extern const char D_0046D020[];         // "icechunk.vif"
-extern const char D_0046D030[];         // "icechunk.tex"
-extern const char D_0046D040[];         // "iceshard.vif"
-extern const char D_0046D050[];         // "iceshard.tex"
 void objectAddToRunList(GameObject *o);
 
-// A flame: deletable, drawn and run every frame, with its life time of 100 frames.
-Fire::Fire(Point3 pos) : GameObject(pos, 0, 0)
-{
-    c28 = -16;
-    flags |= 0x4001;
-    objectAddToRunList(this);
-    f4C = 100;
-}
-
-extern const char D_004850F0[];         // "%d,%d"
-
-
-// The effect of a recall: a glowing cylinder where the player stands, and the effect's own timers (the order of the four
-// stores is the permuter's: f50, f58, the float, f54).
-RecallEffect::RecallEffect(Point3 at) : GameObject(at, 0, 0)
-{
-    flags |= 0x4009;
-    new (blockAlloc(sizeof(GlowingCylinder))) GlowingCylinder(pos, 70, 86, 126, 250);
-    f50 = 0;
-    f58 = 0;
-    f5C = 6.5218373f;
-    f54 = 1;
-}
 
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 
-extern const char D_0046D070[];         // "iceSheetBroken"
 char scriptGetGameState(char *name);
 
-// Matched by the permuter farm (1 changed lines from the draft).
-GlowingCylinder::GlowingCylinder(Point3 pos, int a, int b, int c, int d) : GameObject(pos, 0, 0) {
-    f4C = a;
-    flags |= 0x4009;
-    f50 = b;
-    f52 = c;
-    f54 = d;
-    flags |= 0x4009;
-    objectAddToRunList(this);
-    c28 = 0x30;
-    f58 = P_StartTrail(1, 0xF4, 0.4f, 4, 0x56, 0x7E, 0xFA, 0xC8);
-    P_ExtendTrail(f58, this->pos);
-    f5C = P_StartTrail(1, 0xF4, 0.4f, 4, 0x56, 0x7E, 0xFA, 0xC8);
-    P_ExtendTrail(f5C, this->pos);
-}
 
 extern "C" char *strcpy(char *dst, const char *src);
 void ustrcpy(unsigned short *dst, unsigned short *src);
 
-// A floating text, given as an ASCII string or as wide characters, with a random drift; it shows for 3 seconds (30 frames of
-// fading, or 180 when f8C is 1).
-FlyingText::FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsigned short *wstr) : GameObject(pos, 0, 0)
-{
-    flags |= 0x4009;
-    f90 = 0;
-    if (str)
-        strcpy((char *)text, str);
-    else
-        f90 = 1;
-    if (wstr)
-        ustrcpy(wtext, wstr);
-    f84 = a;
-    f88 = b;
-    f80 = c;
-    f8C = d;
-    f78 = eRand() % 60 - 30;
-    f7C = eRand() % 60 - 30;
-    c28 = -16;
-    objectAddToRunList(this);
-    if (f8C == 1)
-        f96 = 180;
-    else
-        f96 = 30;
-    f94 = 128;
-}
-
 extern ParticleDef shimmerElementalParticle;
 int gameCloseToCamera(Point3 *p);
-
-// The shimmer of an elemental creature: a particle at every sixth point of the shadow of its model (counting down), pushed
-// sideways by `drift` along its heading when that is not 0. Only when the creature is close to the camera.
-void fxRunCreatureShimmer(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state,
-                          float scale, float drift)
-{
-    if (!gameCloseToCamera(&at))
-        return;
-    if (!model)
-        return;
-    int i = modelGetNmShadowPoints(model) - 1;
-    if (i == 0)
-        return;
-    for (; i >= 0; i -= 6) {
-        Point3 p;
-        float f;
-        modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
-        Point3 vel = Point3(0.0f, 0.0f, 0.0f);
-        if (drift != 0.0f) {
-            Point3 push = Point3(icos(heading) * drift, isin(heading) * drift, 0);
-            p += push;
-        }
-        P_AddParticle(&shimmerElementalParticle, &p, &vel, 0.0f);
-    }
-}
-
-// Turns a creature into dust: a dust effect at each of the points of its model's shadow.
-void fxCreatureToDust(_modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale, float unused)
-{
-    int count = modelGetNmShadowPoints(model);
-    for (int i = 0; i < count; i++) {
-        Point3 p;
-        float f;
-        modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
-        addEffect(2, p);
-    }
-}
 
 void modelGetAttachmentMatrix(_modelHeader *m, AnimationState *anim, int n, Matrix34 *out, float scale);
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 void modelGetShadowPos(_modelHeader *m, Matrix34 *mat, int index, Point3 *out, float *outF);
 
-// Turns a weapon into sparkles: an effect at each point of the weapon's shadow, in the space of its attachment point on the
-// holder.
-void fxWeaponToSparkles(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,
-                        float unused, int attach)
-{
-    Matrix34 mat;
-    Matrix34 turn;
-    modelGetAttachmentMatrix(holder, anim, weapon->weaponAttach + attach, &mat, scale);
-    matMakeTransYaw(&turn, at, heading + 0x4000);
-    matMul(&mat, &mat, &turn);
-    int count = modelGetNmShadowPoints(weapon);
-    for (int i = 0; i < count; i++) {
-        Point3 p;
-        float f;
-        modelGetShadowPos(weapon, &mat, i, &p, &f);
-        addEffect(14, p);
-    }
-}
-
-extern const char D_0046CFB0[];         // "cylinder.vif"
-extern const char D_0046CFC0[];         // "cylinder.tex"
 _drawRecord *modelDrawEffect(_modelHeader *m, _texture *t, int a, Matrix34 *mat, float f, AnimationState *st, unsigned long flags);
 void matMakeTrans(Matrix34 *m, Point3 at);
 void matRot(Matrix34 *m, int axis, short angle);
 void matScale(Matrix34 *m, float x, float y, float z);
 
-// Three copies of the cylinder model, the first two turning one way and back and the third faster, with an ambient light
-// of the cylinder's colour that fades in over its first frames and out over its last ones.
-void GlowingCylinder::msg_draw()
-{
-    short color[4];
-    float fade = 1.0f;
-    int n = f4C;
-    if (n >= 61) {
-        fade = (70.0f - n) * 0.1f;
-        color[0] = (int)(f50 * fade);
-        color[1] = (int)(f52 * fade);
-        color[2] = (int)(f54 * fade);
-    } else if (n < 10) {
-        fade = n * 0.1f;
-        color[0] = (int)(f50 * fade);
-        color[1] = (int)(f52 * fade);
-        color[2] = (int)(f54 * fade);
-    } else {
-        color[0] = f50;
-        color[1] = f52;
-        color[2] = f54;
-    }
-    color[3] = 0;
-    lightSetAmbientColor(color);
-    Matrix34 mat;
-    matMakeTrans(&mat, pos);
-    matRot(&mat, 2, frameNm * 128);
-    matScale(&mat, 0.8f, 0.8f, fade + 1.0f);
-    _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_00485098, (char *)D_0046CFB0);
-    _texture *tex = (_texture *)lumpFindResource((char *)D_00485098, (char *)D_0046CFC0);
-    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
-    matMakeTrans(&mat, pos);
-    matRot(&mat, 2, -frameNm * 145);
-    matScale(&mat, 1.0f, 1.0f, fade + 1.0f);
-    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
-    matMakeTrans(&mat, pos);
-    matRot(&mat, 2, frameNm * 630 / 4);
-    matScale(&mat, 1.2f, 1.2f, fade + 1.0f);
-    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
-    lightResetOptionalParams();
-}
-
 extern void lightSetAmbientColor(short *color);
-
-// A shaft of light: its colour (f54, f56, f58) fades in over the first 30 frames of its life and out over the last 30; the
-// ambient light takes the faded colour and the model of the cylinder is drawn three times around the shaft, the first
-// one scaled by the fade, the second turning the other way and the third faster.
-void GlowingShaft::msg_draw()
-{
-    short color[4];
-    float fade = 1.0f;
-    float width;
-    int n = f4C;
-    if (n > f50 - 30) {
-        fade = ((float)f50 - n) * 0.033333332f;
-        color[0] = (int)(f54 * fade);
-        color[1] = (int)(f56 * fade);
-        color[2] = (int)(f58 * fade);
-    } else if (n < 30) {
-        fade = n * 0.033333332f;
-        color[0] = (int)(f54 * fade);
-        color[1] = (int)(f56 * fade);
-        color[2] = (int)(f58 * fade);
-    } else {
-        color[0] = f54;
-        color[1] = f56;
-        color[2] = f58;
-    }
-    color[3] = 0;
-    lightSetAmbientColor(color);
-    _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_00485098, (char *)D_0046CFB0);
-    _texture *tex = (_texture *)lumpFindResource((char *)D_00485098, (char *)D_0046CFC0);
-    Matrix34 mat;
-    width = 1.1369999f;
-    float depth = -(fade + 2.965f);
-    Point3 scale(width, 1.083f, depth);
-    Point3 at = pos + Point3(0, 0, depth + 371.638f);
-    matMakeTrans(&mat, at);
-    matRot(&mat, 2, frameNm * 128);
-    matScale(&mat, scale.x, scale.y, scale.z);
-    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
-    matMakeTrans(&mat, at);
-    matRot(&mat, 2, -frameNm * 145);
-    matScale(&mat, scale.x + 0.2f, scale.y + 0.2f, scale.z + 0.2f);
-    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
-    matMakeTrans(&mat, at);
-    matRot(&mat, 2, frameNm * 630 / 4);
-    matScale(&mat, scale.x + 0.4f, scale.y + 0.4f, scale.z + 0.4f);
-    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
-    lightResetOptionalParams();
-}
 
 struct Font;
 extern Font *defaultFont;
@@ -324,44 +47,216 @@ void fontPrintCentered(int x, int y, char *text, int color);
 void fontPrintCenteredu(int x, int y, unsigned short *text, int color);
 float matTransform(Point3 *out, Matrix44 *m, Point3 *in);
 
-// The number (or text) that floats up from a hit, projected to the screen: not at all with the damage display off; f8C 1 is the
-// text of a heal-like effect (reddish, lifted and bouncing), f88 1 hides it, f84 picks the colour of the text otherwise.
-void FlyingText::msg_draw()
+extern char *fxResourceMap[28];         // the names of the resources of the effects (the lump first)
+
+extern "C" float sqrtf(float);
+
+void P_SetTrailColor(int id, int r, int g, int b, int a);
+
+extern ParticleDef hitParticleDust2_007D69C0;
+#include "monsters.h"
+#include "insphere.h"
+
+void objectAddToMediumRunList(GameObject *o);
+
+void matMakeTrans(Matrix34 *m, Point3 at);
+void matRot(Matrix34 *m, int axis, short angle);
+void matScale(Matrix34 *m, float x, float y, float z);
+
+void objectUpdateInGrid(GameObject *o);
+
+void matIdent(Matrix34 *m);
+void matTrans(Matrix34 *a, float x, float y, float z);
+
+extern ParticleDef froststormParticle3;
+
+#include "lightset.h"
+
+extern ParticleDef flyingIcePuffParticle;
+extern ParticleDef iceHitParticle;
+
+extern ParticleDef fireParticle_007D5FC0;
+
+extern unsigned int eRandState;
+
+extern ParticleDef crispyCritterParticle;
+
+extern ParticleDef fireElementalBurstParticle;
+
+// Draft, same size, 143/158 aligned: only the allocation of the saved registers differs (retail: s2 = the copy of the direction,
+// s3 = the particle velocity, s4 = &pos, s5 = the particle definition, s6 = the direction being drawn; ours rotates them), the
+// stack layout (velocity at 0x10, copy at 0x20, direction at 0x30) is right.
+
+// A flying block of ice leaves a trail of puffs for its first 90 frames; once it has hit something (up to three times) it
+// throws 30 ice particles in random directions around it.
+// A scaled copy of a.
+static inline Point3 scaled(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
+
+
+
+struct fxBallLightningState;
+
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+void soundPlaySequence(AnimationHeader *anim, Point3 at, float volume);
+
+extern ParticleDef vaporParticle;
+
+extern ParticleDef splashParticle_0042AE10;
+extern unsigned int eRandState;
+
+#include "vec.h"
+
+// The smaller and the larger of two, by the EE's own instructions (as in camera.cpp).
+// FAKEMATCH: min.s and max.s through inline assembly; retail has the constants 300 and 79 as the first operands, a minimum in C++ puts them second.
+static inline float minF(float a, float b)
 {
-    if (!damageDisplayOn)
-        return;
-    Point3 at;
-    Point3 screen;
-    Point3 *p;
-    at.x = pos.x;
-    at.y = pos.y;
-    at.z = pos.z + 72.0f;
-    if (f8C == 1) {
-        fontStart(defaultFont, 5, (f94 << 24) | 0x602060, -1);
-        f78 = 5;
-        at.z += 60.0f;
-    } else {
-        if (f88 == 1)
-            return;
-        if (f84)
-            fontStart(defaultFont, 5, (f94 << 24) | 0x8080, -1);
-        else
-            fontStart(defaultFont, 5, (f94 << 24) | 0x323C3C, -1);
-    }
-    p = &screen;
-    float w = matTransform(p,&worldViewMatrix, &at);
-    float scale = 1.0f / w;
-    p->x *= scale;
-    screen.y *= scale;
-    screen.z *= scale;
-    if (f90)
-        fontPrintCenteredu(f78 + (int)(screen.x * 0.5f) + 0x140, f7C + (int)screen.y + 0xE0, wtext, 1000000);
-    else
-        fontPrintCentered(f78 + (int)(screen.x * 0.5f) + 0x140, f7C + (int)screen.y + 0xE0, (char *)text, 10000);
-    fontEnd();
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
 }
 
-extern char *fxResourceMap[28];         // the names of the resources of the effects (the lump first)
+static inline float maxF(float a, float b)
+{
+    float r;
+    asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+inline float lesser(float a, float b) { return a < b ? a : b; }
+inline float larger(float a, float b) { return a > b ? a : b; }
+void lightAdd(Light *l);
+__listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
+
+extern ParticleDef snowParticle2;
+
+extern ParticleDef gasParticle;
+
+extern ParticleDef particleBloodDrop;
+extern ParticleDef particleEctoDrop;
+extern ParticleDef particleSlimeDrop;
+extern const char D_0046CF38[];
+void floorAdd(Point3 pos, short heading, float size, int a, int b);
+
+extern ParticleDef coneOfColdParticle1;
+extern ParticleDef snowParticle1_007D5F70;
+extern unsigned int eRandState;
+
+extern ParticleDef BurningHandsParticle1;
+extern ParticleDef LineParticle1;
+
+extern ParticleDef cFireParticle;
+extern ParticleDef cSmokeParticle;
+
+extern ParticleDef ballSparkParticle_007D6330;
+extern ParticleDef ballSmokeParticle_007D6380;
+int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, float jitter, unsigned int color);
+
+extern ParticleDef ballParticle_007D6010;
+extern ParticleDef trailParticle_007D6060;
+
+struct ShooterPlayerSlot {
+    char pad0000[0x5570];
+    GameObject *creature;       // 0x5570
+    char pad5574[0x5DB0 - 0x5574];
+};
+extern ShooterPlayerSlot player[];
+
+// The functions of this unit, in the original's order below.
+
+// A random point of the unit ball (the first one of the random cube that falls inside).
+static inline Point3 randomUnitDirection(GameObject *o)
+{
+    Point3 dir;
+    do {
+        dir.x = (int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        dir.y = (int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        dir.z = (int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
+    return dir;
+}
+
+// One step of GameObject::eRand(), on the global state.
+static inline unsigned int eRandStep()
+{
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return eRandState >> 16;
+}
+
+// A random point in the unit sphere, by the shared generator.
+inline void randomInSphere(Point3 &v)
+{
+    do {
+        v.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        v.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        v.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+}
+
+inline void normalize3(Point3 &v) { v *= 1.0f / sqrtf(dot(v, v)); }
+
+// A random point in the unit sphere, by the shared generator, by value.
+inline Point3 pointInSphere()
+{
+    Point3 v;
+    do {
+        v.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        v.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        v.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+    return v;
+}
+
+inline float randomBetween(float lo, float hi) { return lo + (int)eRandStep() * 0.0000152587890625f * (hi - lo); }
+
+#define ROUND(x) ((int)((x) >= 0 ? (x) + 0.5f : (x) - 0.5f))
+
+// A random point in the unit sphere, from the global state.
+static inline void inSphere(Point3 *p)
+{
+    do {
+        p->x = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        p->y = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        p->z = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
+}
+
+#ifdef NONMATCHING
+// Draft, 135/208 aligned, 0x318 vs 0x340: retail's frame has one more Point3 slot (0x20, unused) between the two direction
+// variables (0 and 0x10) and the position copy (0x30), and reads the count signed (`lh`) at the start but unsigned (`lhu`) at the
+// end, where it tests `(short)(f4C - 1) <= 0`; the two random loops write straight into `vel` and `at`.
+// Draft of the flame: its glow sprite (fading over the first 20 and the last 20 frames of its 100), then two sparks per frame
+// thrown from random points around it, and it deletes itself when the count runs out.
+static inline void inSphere(GameObject *o, Point3 *p)
+{
+    do {
+        p->x = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        p->y = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        p->z = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
+}
+#endif
+
+// A random point of the unit ball, from the global generator.
+static inline Point3 randomBallPoint()
+{
+    Point3 dir;
+    do {
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        dir.x = (int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        dir.y = (int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        dir.z = (int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
+    return dir;
+}
+
+// The global generator, which retail inlines here (the members above use GameObject's own seed).
+static inline unsigned int eRand()
+{
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return eRandState >> 16;
+}
 
 // A gut chunk of the effects lump: the texture depends on bit 1 of its kind.
 GutChunk::GutChunk(Point3 at, int drawFlags, int kind, float scale)
@@ -383,34 +278,6 @@ GutChunk::GutChunk(Point3 at, char *lump, char *model, char *texture, long drawF
     f260 = 0;
 }
 
-extern "C" float sqrtf(float);
-
-#ifdef NONMATCHING
-// Draft, 45/85 aligned, 0x134 vs 0x15c: the logic is right (attachment matrix, turned by the heading, its translation against
-// the previous tip, sqrt of the horizontal motion against |dz|, iatan2); retail keeps the current tip, the previous one and the
-// difference as three Point3 temporaries in memory (0x70, 0x80, 0x90) that are stored and reloaded, ours folds them into registers.
-// Which way the tip of a weapon is moving: the heading of its motion since the last frame (from the position of the weapon's
-// attachment point on the holder), or the holder's own heading when it barely moves sideways.
-int fxGetWeaponMotion(_modelHeader *weapon, fxWeaponState *state, Point3 at, short heading, _modelHeader *holder,
-                      AnimationState *anim, int attach)
-{
-    Matrix34 mat;
-    Matrix34 turn;
-    modelGetAttachmentMatrix(holder, anim, weapon->weaponAttach + attach, &mat, 1.0f);
-    matMakeTransYaw(&turn, at, heading + 0x4000);
-    matMul(&mat, &mat, &turn);
-    Point3 now(mat.m[9], mat.m[10], mat.m[11]);
-    Point3 before(state->prevTip.x, state->prevTip.y, state->prevTip.z);
-    Point3 d = now - before;
-    int up = (int)d.z;
-    if (up < 0)
-        up = -up;
-    if (sqrtf(d.x * d.x + d.y * d.y) < (float)up)
-        return heading;
-    return iatan2(d.y, d.x);
-}
-#endif
-
 // The same for a model that is shown with an animation state.
 GutChunk::GutChunk(Point3 at, short h, _modelHeader *model, AnimationState *anim, char *lump, char *name, char *texture,
                    long drawFlags, int c, int kind, float scale)
@@ -422,141 +289,71 @@ GutChunk::GutChunk(Point3 at, short h, _modelHeader *model, AnimationState *anim
     f260 = 0;
 }
 
-void P_SetTrailColor(int id, int r, int g, int b, int a);
-
-// The two trails of the cylinder circle around its centre (20 units out, turning with the frame number) while it rises; for
-// its last 35 frames their colours fade out, and when its count runs out it removes itself.
-void GlowingCylinder::msg_run()
+// A gut chunk is only drawn with the blood setting on (or in a single player game), and not while its flag 1 is set.
+void GutChunk::msg_draw()
 {
-    Point3 p;
-    p.x = pos.x + icos(frameNm << 11) * 20.0f;
-    p.y = pos.y + isin(frameNm << 11) * 20.0f;
-    p.z = pos.z + (float)((70 - f4C) * 2);
-    P_ExtendTrail(f58, p);
-    p.x = pos.x - icos(frameNm << 11) * 20.0f;
-    p.y = pos.y - isin(frameNm << 11) * 20.0f;
-    P_ExtendTrail(f5C, p);
-    if (f4C < 35) {
-        float t = f4C * 0.028571428f;     // 1/35
-        int r, g, b, a;
-        r = (int)(t * 86.0f);
-        g = (int)(t * 126.0f);
-        b = (int)(t * 250.0f);
-        a = (int)(t * 200.0f);
-        P_SetTrailColor(f58, r, g, b, a);
-        P_SetTrailColor(f5C, r, g, b, a);
-    }
-    if (--f4C <= 0)
-        delete this;
+    if ((g_BloodLevel || !netNetworkMode) && !(f248 & 1))
+        PhProp::msg_draw();
 }
 
-// A block of ice: not created at all once the ice sheet of the level has been broken.
-Ice::Ice(Point3 pos, short h, char *lump, char *model, char *texture, char *a, char *b) : GameObject(pos, 0, 0)
+// A light of colour (r, g, b, a) and radius `radius` that moves to colour (r2, g2, b2, a2) and radius `radius2` over `seconds`
+// (at least one frame), optionally following `owner`.
+LightEffect::LightEffect(Point3 pos, float r, float g, float b, float a, float r2, float g2, float b2, float a2, float radius,
+                         float radius2, float sortKey, float seconds, GameObject *owner, int flag)
+    : GameObject(pos, 0, 0),
+      light(pos, (int)r, (int)g, (int)b, (int)a, radius, sortKey)
 {
-    c28 = 0x78;
-    if (scriptGetGameState((char *)D_0046D070)) {
-        delete this;
-        return;
-    }
-    heading = h;
-    flags |= 9;
-    f54 = texture;
-    f58 = a;
-    f5C = b;
-    f4C = lump;
-    f50 = model;
-    f60 = (GameObject *)lumpFindResource(lump, model);
-    f64 = (int)lumpFindResource(f4C, f54);
-    radius = 200.0f;
-    height = 200.0f;
-    objectAddToRunList(this);
-}
-
-// Draws the block of ice with its model and texture, turned a quarter around its heading.
-void Ice::msg_draw()
-{
-    Matrix34 mat;
-    matMakeTransYaw(&mat, pos, heading + 0x4000);
-    modelDraw((_modelHeader *)f60, (_texture *)f64, 1, pos, &mat, 0, -1, 0, 0);
-}
-
-// An ice chunk that is not drawn until its count has been used up once.
-IceChunk::IceChunk(Point3 pos, int heading) : GameObject(pos, 0, 0)
-{
-    f4C = 1;
-    this->heading = heading;
-    flags = 9;
-    objectAddToRunList(this);
-}
-
-// A cloud of dust: it lives from now for `delay` frames, with a puff rate of at least 10.
-dustCloud::dustCloud(Point3 pos, int delay, int rate, int a, int b) : GameObject(pos, 0, 0)
-{
-    f4C = pos;
-    f58 = frameNm + delay;
-    f64 = a;
-    f68 = b;
-    f5C = rate;
-    if (f5C < 10)
-        f5C = 10;
     flags |= 3;
-    f60 = 10.0f;
+    if (owner)
+        listOnewayLink(&f88, (ListHead *)owner, owner);
+    int frames = 1;
+    int wanted = (int)(seconds * 60.0f);
+    if (wanted > 0)
+        frames = wanted;
+    fB4 = frameNm + frames;
+    f8C = r;
+    f90 = g;
+    f94 = b;
+    f98 = a;
+    float inv = 1.0f / frames;
+    f9C = (r2 - r) * inv;
+    fA0 = (g2 - g) * inv;
+    fA4 = (b2 - b) * inv;
+    fA8 = (a2 - a) * inv;
+    fAC = radius;
+    fB0 = (radius2 - radius) * inv;
     objectAddToRunList(this);
+    fB8 = flag;
 }
 
-extern ParticleDef hitParticleDust2_007D69C0;
-#include "monsters.h"
-#include "insphere.h"
-
-// Until it ends, the cloud puffs out f5C / 10 dust particles a frame from random points within f60 units (the radius
-// grows towards f5C); every second it hurts everything in its box (f68 damage), except Cyclopes when f64 is 0.
-void dustCloud::msg_run()
+// The effect of a recall: a glowing cylinder where the player stands, and the effect's own timers (the order of the four
+// stores is the permuter's: f50, f58, the float, f54).
+RecallEffect::RecallEffect(Point3 at) : GameObject(at, 0, 0)
 {
-    if (frameNm < f58) {
-        if (f60 < (float)f5C)
-            f60 += 0.5f;
-        for (int i = 0; i < f5C / 10; i++) {
-            Point3 vel;
-            Point3 at;
-            inSphere(this, &at);
-            at *= f60;
-            at += pos;
-            inSphere(this, &vel);
-            vel *= 5.0f;
-            P_AddParticle(&hitParticleDust2_007D69C0, &at, &vel, 0.0f);
-        }
-        if (frameNm % 60 == 0) {
-            GameObject *list[64];
-            float r = (float)(int)f60;
-            Point3 lo(pos.x - r, pos.y - r, pos.z - r);
-            Point3 hi(pos.x + r, pos.y + r, pos.z + r);
-            objectFindInBox(lo, hi, list, 64);
-            for (int i = 0; list[i]; i++) {
-                GameObject *o = list[i];
-                if (f64 || !(typeid(*o) == typeid(Cyclops)))
-                    gameAttackResolver(o, 0, (float)f68, (float)f68, 100000, 0, 0, 0x5000040, 0, false);
-            }
-        }
-    } else {
-        delete this;
-    }
-}
-
-// A shaft of light that lives for `life` frames.
-GlowingShaft::GlowingShaft(Point3 pos, int life, int a, int b, int c) : GameObject(pos, 0, 0)
-{
-    f4C = life;
-    f50 = life;
-    f54 = a;
-    f56 = b;
-    f58 = c;
     flags |= 0x4009;
-    objectAddToRunList(this);
-    c28 = 0x30;
+    new (blockAlloc(sizeof(GlowingCylinder))) GlowingCylinder(pos, 70, 86, 126, 250);
+    f50 = 0;
+    f58 = 0;
+    f5C = 6.5218373f;
+    f54 = 1;
 }
 
-extern const char D_004850F8[];         // "%d"
-void objectAddToMediumRunList(GameObject *o);
+// An invisible missile that only hurts: it flies on with `vel`; bit 4 of `dmgFlags` makes it collide too.
+DummyDamager::DummyDamager(Point3 pos, Point3 vel, int a, int size, int dmgFlags, float f, int c, Creature *owner, short s)
+    : Projectile(pos, owner, 0)
+{
+    f54 = vel;
+    f6C = a;
+    radius = (float)size;
+    f60 = dmgFlags;
+    f68 = f;
+    f64 = c;
+    f6E = s;
+    flags |= 0x4008;
+    if (dmgFlags & 4)
+        flags |= 1;
+    objectAddToRunList(this);
+}
 
 // A water spout: its direction (18.4 units long) follows the heading it is given.
 WaterSpout::WaterSpout(Point3 pos, int h) : GameObject(pos, 0, 0)
@@ -571,379 +368,101 @@ WaterSpout::WaterSpout(Point3 pos, int h) : GameObject(pos, 0, 0)
     f59 = 0;
 }
 
-#ifdef NONMATCHING
-// Draft, 44/51 aligned, 0xc8 vs 0xd8: retail keeps the store of the parsed number to f54 (`lhu v1,16(sp); sh v1,84(s0)`) before the
-// one of the heading and the 100, and sign-extends the heading (sll/sra) with a `li a0,1` in between: what that stands for
-// is not known (a dead store is dropped here).
-// A shooter: the number in its tag is read, then its timer is set to 100 frames.
-Shooter::Shooter(Point3 pos, int heading, char **tagList) : GameObject(pos, 0, tagList)
+GlowingCylinder::GlowingCylinder(Point3 pos, int a, int b, int c, int d) : GameObject(pos, 0, 0)
 {
-    int value = 0;
-    if (tags[0])
-        sscanf(tags[0], D_004850F8, &value);
-    f54 = value;
-    f52 = heading;
-    f54 = 100;
-    for (int i = 3; i >= 0; i--)
-        f4D[i] = 0;
-    f4C = 0;
-    flags |= 9;
-    objectAddToMediumRunList(this);
-}
-#endif
-
-// A trap that shoots missiles: its tag holds the two numbers "a,b" (found with the permuter: `flags |= 9` goes last).
-MissileTrap::MissileTrap(Point3 pos, int heading, char **tagList) : GameObject(pos, 0, tagList)
-{
-    int a = 0;
-    int b = 0;
-    if (tags[0])
-        sscanf(tags[0], D_004850F0, &a, &b);
-    this->heading = heading;
     f4C = a;
-    f4E = b;
-    flags |= 9;
-}
-
-// A flame that burns for `seconds` (without a limit when it is 0), with a random flicker phase and speed.
-FireEffect::FireEffect(Point3 pos, float seconds) : GameObject(pos, 0, 0)
-{
-    flags |= 0x420C;
-    f50 = 0;
-    if (seconds > 0)
-        f50 = (int)(seconds * 60.0f);
-    f56 = eRand() % 60;
-    f54 = eRand() % 6000 + 8000;
+    flags |= 0x4009;
+    f50 = b;
+    f52 = c;
+    f54 = d;
+    flags |= 0x4009;
     objectAddToRunList(this);
+    c28 = 0x30;
+    f58 = P_StartTrail(1, 0xF4, 0.4f, 4, 0x56, 0x7E, 0xFA, 0xC8);
+    P_ExtendTrail(f58, this->pos);
+    f5C = P_StartTrail(1, 0xF4, 0.4f, 4, 0x56, 0x7E, 0xFA, 0xC8);
+    P_ExtendTrail(f5C, this->pos);
 }
 
-// A flame that goes out 120 frames from now; when `owner` is given it is linked to it.
-LooseFire::LooseFire(Point3 pos, GameObject *owner) : GameObject(pos, 0, 0)
+// A chunk of gore tumbling about: it drips blood (ecto with bit 1, slime with bit 2) while it rises, splats a decal on the
+// floor when it lands hard (and once more when it comes to rest), and squelches as it bounces.
+void GutChunk::msg_run()
 {
-    if (owner)
-        listOnewayLink(&f4C, (ListHead *)owner, owner);
-    f50 = frameNm + 120;
-    addEffect(5, this->pos);
-    objectAddToRunList(this);
-    flags |= 0x420C;
-    radius = 10.0f;
-}
-
-LooseIceChunk::LooseIceChunk(Point3 pos, int drawFlags)
-    : PhProp(pos, (char *)D_00485098, (char *)D_0046D020, (char *)D_0046D030, drawFlags, 0x30A, 0, 1.0f)
-{
-}
-
-FrostStormIceChunk::FrostStormIceChunk(Point3 pos, int drawFlags)
-    : PhProp(pos, (char *)D_00485098, (char *)D_0046D040, (char *)D_0046D050, drawFlags, 0x302, 0, 1.0f)
-{
-}
-
-inline PhIce::PhIce(Point3 pos, char *lump, char *model, char *texture, long drawFlags, int c)
-    : PhProp(pos, lump, model, texture, drawFlags, c, 0, 1.0f)
-{
-    f24C = 0;
-    f248 = 0;
-}
-
-extern const char D_0046D010[];         // "equipmnt.lmp"
-void matMakeTrans(Matrix34 *m, Point3 at);
-void matRot(Matrix34 *m, int axis, short angle);
-void matScale(Matrix34 *m, float x, float y, float z);
-
-// A falling ice chunk: counts its frames down and draws itself spinning around the vertical axis.
-void IceChunk::msg_run()
-{
-    Matrix34 mat;
-    f4C--;
-    matMakeTrans(&mat, pos);
-    matRot(&mat, 2, frameNm * 128);
-    matScale(&mat, 0.8f, 0.8f, 1.0f);
-    _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_0046D010, (char *)D_0046D020);
-    _texture *tex = (_texture *)lumpFindResource((char *)D_0046D010, (char *)D_0046D030);
-    modelDraw(model, tex, 5, pos, &mat, 0, -1, 0, 0);
-}
-
-// An ice chunk with nothing left of its count is removed the next time it is drawn.
-void IceChunk::msg_draw()
-{
-    if (f4C == 0)
-        delete this;
-}
-
-void objectUpdateInGrid(GameObject *o);
-
-// An invisible missile that only hurts: it flies on with `vel`; bit 4 of `dmgFlags` makes it collide too.
-DummyDamager::DummyDamager(Point3 pos, Point3 vel, int a, int size, int dmgFlags, float f, int c, Creature *owner, short s)
-    : Projectile(pos, owner, 0)
-{
-    f54 = vel;
-    f6C = a;
-    radius = (float)size;
-    flags |= 0x4008;
-    f68 = f;
-    f64 = c;
-    f6E = s;
-    f60 = dmgFlags;
-    if (dmgFlags & 4)
-        flags |= 1;
-    objectAddToRunList(this);
-}
-
-// A cloud of poison gas: it works `delay` frames from now, `a` is its strength (at least 10), linked to its owner if it has one.
-poisonGasSpell::poisonGasSpell(Point3 pos, int delay, int a, int b, GameObject *owner, int c) : GameObject(pos, 0, 0)
-{
-    f50 = pos;
-    f5C = frameNm + delay;
-    f60 = a;
-    f68 = b;
-    f6C = c;
-    if (owner)
-        listOnewayLink(&f4C, (ListHead *)owner, owner);
-    if (f60 < 10)
-        f60 = 10;
-    flags |= 3;
-    f64 = 10.0f;
-    objectAddToRunList(this);
-}
-
-FrostStormIceShard::FrostStormIceShard(Point3 at, Point3 vel, float scale) : GameObject(at, 0, 0)
-{
-    flags |= 0x421D;
-    pos = at;
-    f4C = 0;
-    expireFrame = frameNm + 120;
-    this->vel = vel;
-    radius = scale * 12.0f;
-    this->scale = scale;
-    objectUpdateInGrid(this);
-    objectAddToRunList(this);
-}
-
-void matIdent(Matrix34 *m);
-void matTrans(Matrix34 *a, float x, float y, float z);
-
-// Draws the shard (while its count is 0) with a little ambient light, turned a quarter around and stretched to twice its size
-// along the first axis.
-void FrostStormIceShard::msg_draw()
-{
-    Matrix34 mat;
-    if (f4C == 0) {
-        short ambient[4] = {7, 7, 0x2B, 0x80};
-        lightSetAmbientOffset(ambient);
-        matIdent(&mat);
-        matTrans(&mat, pos.x, pos.y, pos.z);
-        matRot(&mat, 1, -0x3FFF);
-        float size = scale * 0.5f;
-        matScale(&mat, size + size, size, size);
-        _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_00485098, (char *)D_0046D040);
-        _texture *tex = (_texture *)lumpFindResource((char *)D_00485098, (char *)D_0046D050);
-        modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
-        lightResetOptionalParams();
-    }
-}
-
-extern ParticleDef froststormParticle3;
-
-// The shard falls (gravity -0.404) leaving a trail of frost particles, and shatters into a burst of them when it is within 16
-// units of the floor, or when its time is up; after that it is deleted.
-void FrostStormIceShard::msg_run()
-{
-    if (f4C == 0 && expireFrame > frameNm) {
-        vel.z += -0.403998971f;
-        pos += vel;
-        for (int i = 0; i < scale * scale * 4.0727011f / 120.0f; i++) {
-            Point3 at;
-            Point3 v;
-            inSphere(this, &at);
-            at *= 0.85400498f;
-            at += pos;
-            inSphere(this, &v);
-            v *= 1.0780039f;
-            P_AddParticle(&froststormParticle3, &at, &v, 0.0f);
+    PhProp::msg_run();
+    if (body.vel.z > 1.0f) {
+        if (eRand() % 3 == 0 && g_BloodLevel) {
+            Point3 at = pos;
+            Point3 still(0, 0, 0);
+            if (f248 & 4)
+                P_AddParticle(&particleSlimeDrop, &at, &still, 0.0f);
+            else if (f248 & 2)
+                P_AddParticle(&particleEctoDrop, &at, &still, 0.0f);
+            else
+                P_AddParticle(&particleBloodDrop, &at, &still, 0.0f);
         }
-        if (pos.z - worldFindHeight(world, pos, radius) < 16.0f)
-            f4C = 1;
-    } else {
-        for (int i = 0; i < scale * scale * 4.0727011f; i++) {
-            Point3 at;
-            Point3 v;
-            inSphere(this, &at);
-            at *= 0.85400498f;
-            at += pos;
-            inSphere(this, &v);
-            v *= 10.780039f;
-            P_AddParticle(&froststormParticle3, &at, &v, 0.0f);
+    }
+    float floorZ = worldFindHeight(world, pos, 8.0f);
+    Point3 where = pos;
+    where.z = floorZ;
+    if ((f248 & 1) && !(f248 & 8) && where.z < pos.z && where.z > -10000.0f && ((f24C > -1.0f && body.vel.z < -1.0f) || (f24C > -2.0f && body.vel.z < -2.0f))) {
+        if (f248 & 4)
+            floorAdd(where, eRand(), 12.0f, (eRand() & 1) + 4, 0);
+        else if (f248 & 2)
+            floorAdd(where, eRand(), 12.0f, (eRand() & 1) + 7, 0);
+        else
+            floorAdd(where, eRand(), 12.0f, (eRand() & 1) + 1, 0);
+    }
+    if (f24C < 0.0f && body.vel.z > 0.0f) {
+        if (f24C < -1.0f)
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "bf_water.anm"), this, 0.5f);
+        if (f248 & 1) {
+            delete this;
+            return;
         }
-        delete this;
-    }
-}
-
-#include "lightset.h"
-
-#ifdef NONMATCHING
-void lightAdd(Light *l);
-__listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
-// NONMATCHING draft from the asm, 52/255 aligned, 0x2f4 vs 0x40c (retail inlines the LightEffect ctor and the Light stores
-// are in another order; the constants D_00480984..98 are declared, not yet named): a blue light (radius `scale` * D_00480984, clamped to [79, 300]) that
-// follows the caster; when the caster's state bits 5-6 are 01 a second, bigger light effect (inlined LightEffect ctor in
-// retail, called here) lasts 80 frames. f60 is dir * D_00480998.
-FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir)
-    : GameObject(pos, 0, 0)
-{
-    float r = scale * 1.715958f;
-    if (r > 300.0f)
-        r = 300.0f;
-    if (r < 79.0f)
-        r = 79.0f;
-    lightSet(&light, pos, 0, 128, 255, 150, r, 0.7f);
-    f54 = scale;
-    flags |= 1;
-    if ((owner->flags & 0x60) == 0x20) {
-        f50 = (int)((float)frameNm + 40.499997f);
-        f4C = f50 + delay;
-        new (blockAlloc(sizeof(LightEffect)))
-            LightEffect(Point3(pos.x, pos.y, pos.z + 12.0f), 0.0f, 128.0f, 255.0f, 100.0f, 0.0f, 128.0f, 255.0f, 100.0f,
-                        f54 + f54, 0.0f, 0.65f, 80.0f * 0.0166666675f, 0, 1);
-    } else {
-        f50 = 0;
-        f4C = frameNm + delay;
-    }
-    *(int *)((char *)this + 0x1C) = 0;
-    f58 = 1.0f;
-    f5C = count;
-    f60 = Point3(dir.x * 0.016666666f, dir.y * 0.016666666f, dir.z * 0.016666666f);
-    listOnewayLink(&f6C, (ListHead *)owner, owner);
-    objectAddToRunList(this);
-}
-#endif
-
-#ifdef NONMATCHING
-class RainOfFireSpell : public GameObject {
-public:
-    int f4C;
-    int f50;
-    float f54;
-    float f58;
-    int f5C;
-    Point3 f60;
-    ListHead f6C;
-    Light light;           // 0x70
-    char padA0[0xAC - 0xA0];
-    int fAC;
-    RainOfFireSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir, AnimationHeader *snd);
-    GameObject *clone();
-    void msg_run();
-};
-int soundPlaySequence(AnimationHeader *a, GameObject *o, float vol);
-// NONMATCHING draft from the asm, 75/261 aligned, 0x30c vs 0x424: the same shape as the FrostStormSpell constructor (a light of radius `scale`
-// clamped to [79, 300] that follows the caster, plus a second light effect when the caster's state bits 5-6 are 01), with an
-// orange light and a sound `snd` started on the object (fAC, -1 without one).
-RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir,
-                                 AnimationHeader *snd)
-    : GameObject(pos, 0, 0)
-{
-    float r = scale * 1.715958f;
-    if (r > 300.0f)
-        r = 300.0f;
-    if (r < 79.0f)
-        r = 79.0f;
-    float falloff = 1.0f / (r * r);
-    lightSet(&light, pos, -0x60, -0x60, -0x60, 0, r, 0.0f);
-    f54 = scale;
-    flags |= 3;
-    if ((owner->flags & 0x60) == 0x20) {
-        f50 = (int)((float)frameNm + 40.499997f);
-        f4C = f50 + delay;
-        new (blockAlloc(sizeof(LightEffect)))
-            LightEffect(Point3(pos.x, pos.y, pos.z + 12.0f), 255.0f, 128.0f, 0.0f, 100.0f, 255.0f, 128.0f, 0.0f, 100.0f,
-                        f54 + f54, 0.0f, 0.65f, 80.0f * 0.0166666675f, 0, 1);
-    } else {
-        f50 = 0;
-        f4C = frameNm + delay;
-    }
-    *(int *)((char *)this + 0x1C) = 0;
-    f58 = 1.0f;
-    f5C = count;
-    f60 = Point3(dir.x * 0.016666666f, dir.y * 0.016666666f, dir.z * 0.016666666f);
-    fAC = -1;
-    if (snd)
-        fAC = soundPlaySequence(snd, this, 1.0f);
-    listOnewayLink(&f6C, (ListHead *)owner, owner);
-    objectAddToRunList(this);
-}
-
-extern ParticleDef rainoffireCloud, rainoffireDrops;
-void lightUpdatePosition(Light *l);
-void soundStopSound(int id);
-// NONMATCHING draft from the asm, 185/394 aligned, 0x5ac vs 0x63c (the cloud particles' distance cap is a guess): the spell moves by f60 each frame and the radius f54 grows by f58 (f58 is 1
-// until the spell ends, then D_00480A18). While f58 is 1 it rains five cloud particles from the top of the spell in a circle
-// and five drops; every second it hurts every enemy of the caster in its box for `f5C` damage (attribute 0x15). When f4C
-// passes it stops its sound and shrinks; below a radius of 12 it deletes itself.
-void RainOfFireSpell::msg_run()
-{
-    if (f50 < frameNm) {
-        pos = f60 + pos;
-        Point3 at = pos;
-        f54 = f54 * f58;
-        *(Point3 *)&light.x = at;
-        lightUpdatePosition(&light);
-        float lr = *(float *)((char *)this + 0x8C) * f58;
-        light.radius = lr;
-        light.worldRadius = lr;
-        float inv = 1.0f / (lr * lr);
-        light.worldDirZ = inv;
-        light.intensity = inv;
-        if (f58 == 1.0f) {
-            for (int i = 0; i < 5; i++) {
-                short a = eRand();
-                float d = (int)eRand() * 0.0000152587890625f * f54;
-                Point3 vel;
-                inSphere(this, &vel);
-                vel = vel * 10.0f;
-                Point3 p;
-                p = Point3(pos.x + icos(a) * d, pos.y + isin(a) * d, 113.0f + pos.z);
-                P_AddParticle(&rainoffireCloud, &p, &vel, 0.0f);
+        if (f25C) {
+            if (!(f248 & 8) && where.z < pos.z && where.z > -10000.0f) {
+                if (f248 & 4)
+                    floorAdd(where, eRand(), 12.0f, eRand() % 1 + 4, 0);
+                else if (f248 & 2)
+                    floorAdd(where, eRand(), 12.0f, eRand() % 1 + 7, 0);
+                else
+                    floorAdd(where, eRand(), 12.0f, eRand() % 1 + 1, 0);
             }
-            for (int i = 0; i < 5; i++) {
-                int a = (short)eRand();
-                float d = (int)eRand() * 0.0000152587890625f;
-                Point3 p(icos(a) * (d * f54), isin(a) * (d * f54), 0.0f);
-                p.z = 89.0f - (int)eRand() * 0.0000152587890625f * 20.0f;
-                Point3 zero(0.0f, 0.0f, 0.0f);
-                p.x += pos.x;
-                p.y = pos.y + p.y;
-                p.z += pos.z;
-                P_AddParticle(&rainoffireDrops, &p, &zero, 0.0f);
-            }
-        }
-        if (frameNm % 60 == 0) {
-            Point3 lo(pos.x - f54, pos.y - f54, pos.z - f54);
-            GameObject *list[64];
-            objectFindInBox(lo, Point3(pos.x + f54, pos.y + f54, pos.z + f54), list, 64);
-            for (GameObject **p = list; *p; p++) {
-                if ((f6C.first ? (Creature *)((__listNode *)f6C.first)->object : 0)->isEnemy(*p)) {
-                    item::description d;
-                    setAttribute(&d, 0x15, f5C, f5C, 0);
-                    gameAttackResolver(*p, (f6C.first ? (GameObject *)((__listNode *)f6C.first)->object : 0), (float)f5C, (float)f5C, 100000, 0, 0, 0, &d, false);
-                }
-            }
-        }
-        if (f4C < frameNm) {
-            soundStopSound(fAC);
-            fAC = -1;
-            f58 = 0.95f;
-            if (f54 < 12.0f)
-                delete this;
+            f25C--;
         }
     }
+    if (!(f248 & 1) && !f260 && body.vel.x < 0.1f && body.vel.y < 0.1f) {
+        f260 = 1;
+        if (!(f248 & 8) && where.z <= pos.z && where.z > -10000.0f) {
+            if (f248 & 4)
+                floorAdd(where, eRand(), 12.0f, 3, 1);
+            else if (f248 & 2)
+                floorAdd(where, eRand(), 12.0f, 6, 1);
+            else
+                floorAdd(where, eRand(), 12.0f, 0, 1);
+        }
+    }
+    f24C = body.vel.z;
 }
-#endif
 
-#ifdef NONMATCHING
-// Draft, 46/120 aligned, 0x1e0 vs 0x1e8:retail clamps in two full branches (fB8 set: [-255, 255], else [0, 255]) and keeps `this`
-// in a3, stores the three colours right after their clamp and uses another statement order for the light's fields; the position is
-// a 12-byte copy of a Point3 temporary (`owner->pos + Point3(0, 0, 36)`) into light.x.
+inline void setLightColor(Light &l, short r, short g, short b, short a)
+{
+    l.worldCol[0] = l.colR = r;
+    l.worldCol[1] = l.colG = g;
+    l.worldCol[2] = l.colB = b;
+    l.worldCol[3] = l.f10 = a;
+}
+
+inline void setLightRadius(Light *l, float radius)
+{
+    l->radius = radius;
+    l->worldRadius = radius;
+    float falloff = 1.0f / (radius * radius);
+    l->intensity = falloff;
+    l->worldDirZ = falloff;
+}
+
+// Exact, but held back: the limits are the max.s and min.s helpers (retail 0x1d460c..0x1d4648).
 // A light that changes its colour (f8C..f98 plus the steps f9C..fA8) and size (fAC plus fB0) every frame, sits above its owner
 // and goes out at frame fB4. With fB8 set the colours may go negative (the light then darkens).
 void LightEffect::msg_run()
@@ -954,24 +473,25 @@ void LightEffect::msg_run()
     f98 += fA8;
     fAC += fB0;
     if (fB8) {
-        f8C = f8C < -255.0f ? -255.0f : f8C;
-        f90 = f90 < -255.0f ? -255.0f : f90;
-        f94 = f94 < -255.0f ? -255.0f : f94;
+        f8C = maxF(f8C, -255.0f);
+        f8C = minF(f8C, 255.0f);
+        f90 = maxF(f90, -255.0f);
+        f90 = minF(f90, 255.0f);
+        f94 = maxF(f94, -255.0f);
+        f94 = minF(f94, 255.0f);
     } else {
-        f8C = f8C < 0.0f ? 0.0f : f8C;
-        f90 = f90 < 0.0f ? 0.0f : f90;
-        f94 = f94 < 0.0f ? 0.0f : f94;
+        f8C = maxF(f8C, 0.0f);
+        f8C = minF(f8C, 255.0f);
+        f90 = maxF(f90, 0.0f);
+        f90 = minF(f90, 255.0f);
+        f94 = maxF(f94, 0.0f);
+        f94 = minF(f94, 255.0f);
     }
-    f8C = f8C > 255.0f ? 255.0f : f8C;
-    f90 = f90 > 255.0f ? 255.0f : f90;
-    f94 = f94 > 255.0f ? 255.0f : f94;
-    light.colR = light.worldCol[0] = (int)f8C;
-    light.colG = light.worldCol[1] = (int)f90;
-    light.colB = light.worldCol[2] = (int)f94;
-    light.f10 = light.worldCol[3] = (int)f98;
-    light.radius = fAC;
-    light.intensity = light.worldDirZ = 1.0f / (fAC * fAC);
-    light.worldRadius = fAC;
+    light.worldCol[0] = light.colR = (int)f8C;
+    light.worldCol[1] = light.colG = (int)f90;
+    light.worldCol[2] = light.colB = (int)f94;
+    light.worldCol[3] = light.f10 = (int)f98;
+    setLightRadius(&light, fAC);
     GameObject *owner = 0;
     if (f88.first)
         owner = (GameObject *)f88.first->object;
@@ -980,484 +500,6 @@ void LightEffect::msg_run()
     if (!(frameNm < fB4))
         delete this;
 }
-#endif
-
-extern ParticleDef flyingIcePuffParticle;
-extern ParticleDef iceHitParticle;
-
-// A random point of the unit ball (the first one of the random cube that falls inside).
-static inline Point3 randomUnitDirection(GameObject *o)
-{
-    Point3 dir;
-    do {
-        dir.x = (int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        dir.y = (int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        dir.z = (int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-    } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
-    return dir;
-}
-
-extern ParticleDef fireParticle_007D5FC0;
-
-extern unsigned int eRandState;
-
-// One step of GameObject::eRand(), on the global state.
-static inline unsigned int eRandStep()
-{
-    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-    return eRandState >> 16;
-}
-
-// A random point in the unit sphere, from the global state.
-static inline void inSphere(Point3 *p)
-{
-    do {
-        p->x = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-        p->y = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-        p->z = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
-}
-
-extern ParticleDef crispyCritterParticle;
-
-// Burns a creature to a crisp: embers at its shadow points, as many as the cubed size of the point's neighbourhood allows,
-// flung out with a random velocity and pushed sideways by `drift` along the heading when that is not 0.
-void crispyCritterEffect(GameObject *o, _modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale,
-                         float drift)
-{
-    if (model) {
-        float acc = 0.0f;
-        o->flags |= 2;
-        int count = modelGetNmShadowPoints(model);
-        for (int i = 0; i < count; i++) {
-            Point3 p;
-            float f;
-            modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
-            acc += f * f * f;
-            while (acc > 0.0f) {
-                acc -= 80900000000.0f;
-                float s = f * 0.00001f * 35.35f;
-                Point3 start = Point3(((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s);
-                start += p;
-                Point3 vel = Point3(((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 1.14f);
-                if (drift != 0.0f) {
-                    Point3 push(icos(heading) * drift, isin(heading) * drift, 0);
-                    start += push;
-                }
-                P_AddParticle(&crispyCritterParticle, &start, &vel, 0.0f);
-            }
-        }
-    }
-}
-
-// Turns a weapon into dust: three dust particles at each point of its shadow, thrown out in random directions.
-void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,
-                    float unused, int attach)
-{
-    Matrix34 mat;
-    Matrix34 turn;
-    modelGetAttachmentMatrix(holder, anim, weapon->weaponAttach + attach, &mat, scale);
-    matMakeTransYaw(&turn, at, heading + 0x4000);
-    matMul(&mat, &mat, &turn);
-    int count = modelGetNmShadowPoints(weapon);
-    for (int i = 0; i < count; i++) {
-        Point3 p;
-        float f;
-        modelGetShadowPos(weapon, &mat, i, &p, &f);
-        for (int k = 0; k < 3; k++) {
-            Point3 dir;
-            inSphere(&dir);
-            dir.x *= 3.45f;
-            dir.y *= 3.45f;
-            dir.z = dir.z * 3.45f - 4.0f;
-            Point3 start;
-            start.x = (float)((int)(eRandStep() % 6) - 3) + p.x;
-            start.y = (float)((int)(eRandStep() % 6) - 3) + p.y;
-            start.z = (float)((int)(eRandStep() % 6) - 3) + p.z;
-            P_AddParticle(&fxDust, &start, &dir, 0.0f);
-        }
-    }
-}
-
-extern ParticleDef fireElementalBurstParticle;
-
-// Draft, 114/222 aligned, 0x370 vs 0x378: retail tests the budget only after each spark (`if (acc > 0) do {...} while (budget > 0
-// && acc > 0)`, which came out smaller, 0x360) and orders the additions of the start point differently. Same shape as
-// crispyCritterEffect.
-// Draft of a fire elemental's burst of sparks (like crispyCritterEffect): while the budget (`amount` of 113) lasts, picks a random
-// point of the shadow of its model and throws sparks there for as long as the size of that point (squared, kept in the state)
-// lasts, each with a random start around the point, a random velocity and a random particle parameter.
-void fxRunCreatureFireBurst(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state,
-                            float amount, float scale, float drift)
-{
-    // The start of FxCreatureState (still padding in creature.h; naming the fields there no longer moves Creature::msg_poke).
-    struct BurstState {
-        int point;
-        float left;
-    } *burst = (BurstState *)state;
-    if (!gameCloseToCamera(&at))
-        return;
-    if (!model)
-        return;
-    if (amount > 1.0f)
-        amount = 1.0f;
-    int budget = (int)(amount * 113.0f);
-    int count = modelGetNmShadowPoints(model);
-    if (!count)
-        return;
-    Point3 push(icos(heading) * drift, isin(heading) * drift, 0);
-    at += push;
-    while (budget > 0) {
-        Point3 p;
-        float f;
-        burst->point = (int)eRandStep() % count;
-        modelGetShadowPos(model, anim, at, heading, burst->point, &p, &f, 0, scale);
-        burst->left = f * f;
-        while (burst->left > 0.0f) {
-            burst->left -= 28315000.0f;
-            budget--;
-            float s = f * 0.00001f * 35.35f;
-            Point3 start(((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s);
-            start += p;
-            Point3 vel(((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f);
-            P_AddParticle(&fireElementalBurstParticle, &start, &vel, (int)eRandStep() * 0.0000152587890625f * 0.4f);
-            if (budget <= 0)
-                break;
-        }
-    }
-}
-
-#ifdef NONMATCHING
-// Draft, 135/208 aligned, 0x318 vs 0x340: retail's frame has one more Point3 slot (0x20, unused) between the two direction
-// variables (0 and 0x10) and the position copy (0x30), and reads the count signed (`lh`) at the start but unsigned (`lhu`) at the
-// end, where it tests `(short)(f4C - 1) <= 0`; the two random loops write straight into `vel` and `at`.
-// Draft of the flame: its glow sprite (fading over the first 20 and the last 20 frames of its 100), then two sparks per frame
-// thrown from random points around it, and it deletes itself when the count runs out.
-static inline void inSphere(GameObject *o, Point3 *p)
-{
-    do {
-        p->x = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        p->y = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        p->z = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
-}
-#endif
-
-
-void Fire::msg_run()
-{
-    Point3 vel, at;
-    int alpha = 60;
-    if (f4C < 20)
-        alpha = 60 - (20 - f4C) * 3;
-    else if (f4C > 80)
-        alpha = (100 - f4C) * 3;
-    P_FaceSprite(pos, 5.0f, isin(frameNm << 10) * 250.0f + 8000.0f, 0xFF, 0x96, 0, alpha, haloTexture2, 0, 0);
-    for (int i = 0; i < 1; i++) {
-        inSphere(this, &vel);
-        vel *= 2.0f;
-        vel.z += 4.8f;
-        inSphere(this, &at);
-        at *= 2.0f;
-        if (at.z < 0.0f)
-            at.z = -at.z;
-        at.x += pos.x;
-        at.y += pos.y;
-        at.z += pos.z;
-        P_AddParticle(&fireParticle_007D5FC0, &at, &vel, 0.0f);
-    }
-    if (--f4C <= 0)
-        delete this;
-}
-
-// Draft, same size, 143/158 aligned: only the allocation of the saved registers differs (retail: s2 = the copy of the direction,
-// s3 = the particle velocity, s4 = &pos, s5 = the particle definition, s6 = the direction being drawn; ours rotates them), the
-// stack layout (velocity at 0x10, copy at 0x20, direction at 0x30) is right.
-
-// A flying block of ice leaves a trail of puffs for its first 90 frames; once it has hit something (up to three times) it
-// throws 30 ice particles in random directions around it.
-// A scaled copy of a.
-static inline Point3 scaled(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
-
-void PhIce::msg_run()
-{
-    Point3 drift;
-    drift.x = body.vel.x * body.invMass;
-    drift.y = body.vel.y * body.invMass;
-    drift.z = body.vel.z * body.invMass;
-    if (f248++ < 90) {
-        if ((eRand() & 7) == 0)
-            P_AddParticle(&flyingIcePuffParticle, &pos, &drift, 0.0f);
-    }
-    if (f230 && f24C < 3) {
-        for (int i = 0; i < 30; i++) {
-            Point3 vel = scaled(randomUnitDirection(this), (int)eRand() * 0.0000152587890625f * 20.0f);
-            vel.z *= 0.25;
-            if (vel.z < 0.0f)
-                vel.z = -vel.z;
-            vel.x += drift.x;
-            vel.y += drift.y;
-            P_AddParticle(&iceHitParticle, &pos, &vel, 0.0f);
-        }
-        f24C++;
-    }
-    PhProp::msg_run();
-}
-
-extern const char D_0046CFD0[];         // "swsh_arrow%d.anm"
-extern const char D_00485098[];         // "fx.lmp"
-
-#ifdef NONMATCHING
-// Draft without the Sparks branch's constructor call (see below): with it 99/154 aligned, 0x25c vs 0x268; the frame and the calls are right; retail keeps both 4.0 and 100.0 in saved registers
-// (f23, f22: four saved floats, ours three) because it loads 100.0 before the first icos call, so the two `* 100` are not
-// adjacent in its source; the arrow's x/y (icos/isin times 4, then times 100 after the random z) are held in f21/f20.
-
-// Every `f4E` frames the trap shoots: kind 0 a spray of sparks along its heading, kind 1 a random one of five arrows (with its
-// swish sound) fanned 500 units around the heading.
-void MissileTrap::msg_run()
-{
-    if (frameNm % f4E == 0) {
-        if (f4C == 0) {
-            float dx = icos(heading) * 240.0f;
-            float dy = isin(heading) * 240.0f;
-            Point3 vel(dx, dy, 0);
-            // new (blockAlloc(sizeof(Sparks))) Sparks(pos, vel, 0, 0, 0, 25, 12, 0, 80): declaring the constructor
-            // `Sparks(Point3, Point3, Creature *, _vagHeader *, _vagHeader *, int, int, int, int)` in gameobject.h breaks
-            // playerPlayRandomIdle (the last function of player.cpp), so it is left out until that one is isolated.
-        } else if (f4C == 1) {
-            short ang = heading + eRand() % 1000 - 500;
-            float dx = icos(ang) * 4.0f;
-            dx *= 100.0f;
-            float dy = isin(ang) * 4.0f;
-            dy *= 100.0f;
-            char name[0x50];
-            sprintf(name, D_0046CFD0, eRand() % 5 + 1);
-            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485098, name), this, 1.0f);
-            new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(0, (_modelHeader *)item::globalItem[0].resource0,
-                                                                  (_texture *)item::globalItem[0].resource1, pos, Point3(dx, dy, (float)(eRand() % 60 - 30)),
-                                                                  ang - 0x4000, 0, 0, 0, 2, 8, 0, 0, 100, 4, 0);
-        }
-    }
-}
-#endif
-
-extern const char D_0046D080[];         // "fire%d.tex"
-
-#ifdef NONMATCHING
-// Draft, 50/123 aligned, 0x1c8 vs 0x1ec: retail keeps each sprite's offset (0, 0, 8) in memory and reads its x back through a
-// pointer (`lwc1 $f0,0(a1)`) while the y and z of the position are added directly, with the 0x100 frame that implies (ours folds
-// the zeros away); what does that is not found (an inlined helper taking the offset by pointer?). The `short f54` of FireEffect is
-// read signed (`lh`).
-// A flickering flame: two sprites, an orange one on top of a glowing yellow halo; both fade out over the last 32 frames.
-void FireEffect::msg_draw()
-{
-    char name[32];
-    sprintf(name, D_0046D080, f56);
-    ResourceMap map((char *)D_00485098, name);
-    _texture *tex = (_texture *)map.get();
-    short alpha = 128;
-    if (f50 != 0 && f50 < 32)
-        alpha -= (32 - f50) * 4;
-    int halo = 48;
-    Point3 *p = &pos;
-    Point3 up(0, 0, 8.0f);
-    P_FaceSprite(Point3(p->x + up.x, p->y, p->z + up.z), 5.0f, f54 + isin(frameNm << 10) * 250.0f, 0x8B, 0x64, 0x6A, alpha, tex, 0x2000, 3);
-    Point3 up2(0, 0, 8.0f);
-    if (alpha < halo)
-        halo = alpha;
-    P_FaceSprite(Point3(p->x + up2.x, p->y, p->z + up2.z), 10.0f, (f54 + 5000) + isin(frameNm << 10) * 250.0f, 0xFF, 0x96, 0, halo, haloTexture2, 0, 2);
-}
-#endif
-
-struct fxBallLightningState;
-
-// What is left of the ball lightning effect: only a big local buffer.
-void fxRunBallLightning(fxBallLightningState *state, GameObject *from, GameObject *to, Point3 at, float size, int a, int b)
-{
-    char scratch[0x320];
-}
-
-#ifdef NONMATCHING
-// Draft, 34/122 aligned, 0x1c4 vs 0x1e8 bytes. Retail inlines IceChunk's constructor here (writing `inline` before the definition
-// of IceChunk::IceChunk above gives that shape, but then the listed out-of-line constructor disappears, so the draft is built
-// with the call: 0x178). Retail also keeps the shadow-point count and `anim` on the stack, holds a fourth float (f23 = 0.0) and
-// reads push.x through a pointer register (s7) while y and z are sp-relative; the permuter (2 min) found nothing.
-// A creature turning to ice: twenty ice chunks, one every twentieth of the way round the points of its model's shadow, pushed
-// sideways by `drift` along its heading when that is not 0.
-void fxRunCreatureIce(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float f0,
-                      float scale, float drift)
-{
-    int step = modelGetNmShadowPoints(model) / 20;
-    int idx = 0;
-    for (int n = 20; n > 0; n--) {
-        Point3 p;
-        float f;
-        idx = (idx + step) % modelGetNmShadowPoints(model);
-        modelGetShadowPos(model, anim, at, heading, idx, &p, &f, 0, scale);
-        if (drift != 0.0f) {
-            Point3 push;
-            push.x = icos(heading) * drift;
-            push.y = isin(heading) * drift;
-            push.z = 0.0f;
-            p.x += push.x;
-            p.y += push.y;
-            p.z += push.z;
-        }
-        new (blockAlloc(sizeof(IceChunk))) IceChunk(p, 0);
-    }
-}
-#endif
-
-extern const char D_0046D060[];         // "expl_ice%d.anm"
-extern "C" int sprintf(char *dst, const char *fmt, ...);
-void soundPlaySequence(AnimationHeader *anim, Point3 at, float volume);
-
-#ifdef NONMATCHING
-// Draft, 122/174 aligned, 0x2b4 vs 0x2b8 with LooseIceChunk's constructor `inline` (retail inlines it here, like IceChunk's in
-// fxRunCreatureIce; as a plain call it is 0x240 and the listed out-of-line constructor would vanish with `inline`). What is left:
-// retail adds `push` to p in the order z, x, y with p read before push is stored, and numbers the saved registers differently
-// (step s5, index s7, &p s6). The permuter can't parse syncRand().
-// A creature turning to ice: the shatter sound, then `n` ice chunks (of random look) at the points of its model's shadow, stepping
-// through them evenly, pushed sideways by `drift` along its heading when that is not 0.
-void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float n,
-                     float scale, float drift)
-{
-    int count = (int)n;
-    int step = modelGetNmShadowPoints(model) / count;
-    char name[64];
-    sprintf(name, D_0046D060, (unsigned)syncRand() % 3 + 1);
-    soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485098, name), at, 1.0f);
-    if (step == 0)
-        return;
-    int idx = 0;
-    for (; count > 0; count--) {
-        Point3 p;
-        float f;
-        idx = (idx + step) % modelGetNmShadowPoints(model);
-        modelGetShadowPos(model, anim, at, heading, idx, &p, &f, 0, scale);
-        int look = 2;
-        int r = (unsigned short)((unsigned)syncRand() % 10);
-        if (r)
-            look = r < 3 ? 3 : 4;
-        if (drift != 0.0f) {
-            Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
-            p = p + push;
-        }
-        new (blockAlloc(sizeof(LooseIceChunk))) LooseIceChunk(p, look);
-    }
-}
-#endif
-
-extern ParticleDef vaporParticle;
-
-// Draft, 135/219 aligned, 0x34c vs 0x374, built with --cflag=-finline-functions (retail inlines PhIce's constructor here, see the
-// progress log). Retail reloads x, y, z from `vel` after the random loop and computes the sum of squares again for the rsqrt
-// (ours reuses the loop test's value), numbers the model / counter registers the other way round and keeps the vapour particle's
-// address in s6. Once the ice sheet
-// of the level has been broken, the block shatters into one flying piece of ice for every second part of its model (each
-// with a random velocity and a trail of vapour puffs thrown in random directions), and deletes itself.
-void Ice::msg_run()
-{
-    Point3 vel;
-    if (scriptGetGameState((char *)D_0046D070)) {
-        _modelHeader *model = (_modelHeader *)lumpFindResource(f4C, f58);
-        for (int i = 0; i < model->nmParts; i += 2) {
-            PhIce *chunk = new (blockAlloc(sizeof(PhIce))) PhIce(pos, f4C, f58, f5C, 1 << i, 0x614);
-            if (chunk) {
-                chunk->f234 = 0x14;
-                *(float *)((char *)chunk + 0xFC) = ((int)eRand() * 0.0000152587890625f - 0.5f) * 5.0f;
-                *(float *)((char *)chunk + 0x100) = -100.0f - (int)eRand() * 0.0000152587890625f * 200.0f;
-                chunk->f30 = (int)eRand() * 0.0000152587890625f * 200.0f + 100.0f;
-                chunk->initStuff(0x614);
-            }
-            for (int j = 0; j < 1; j++) {
-                inSphere(this, &vel);
-                vel *= 1.0f / sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
-                float speed = (int)eRand() * 0.0000152587890625f * 10.0f;
-                vel *= speed * 35.0f;
-                vel.z = 0.0f;
-                vel.x *= 0.005f;
-                if (vel.y > 0.0f)
-                    vel.y = -vel.y;
-                P_AddParticle(&vaporParticle, &chunk->pos, &vel, 0.0f);
-            }
-        }
-        delete this;
-    }
-}
-
-extern ParticleDef splashParticle_0042AE10;
-extern unsigned int eRandState;
-
-// A random point of the unit ball, from the global generator.
-static inline Point3 randomBallPoint()
-{
-    Point3 dir;
-    do {
-        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-        dir.x = (int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
-        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-        dir.y = (int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
-        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-        dir.z = (int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
-    } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
-    return dir;
-}
-
-#include "vec.h"
-
-// Draft, same size (0x31c), 174/199 aligned: only the stack slots (retail puts the Point3 temporary of the result at 0x50 and
-// `off` at 0x60, ours the other way round) and the order of the two constants held in registers differ.
-// A splash of 407 droplets at `at`: each one starts at a random point of a disc of radius 19.11 around it and flies with a random
-// velocity (flattened sideways, thrown upwards), its particle parameter shrinking the faster it goes up.
-void fxWaterSplash(Point3 at, float unused)
-{
-    for (int i = 0; i < 407; i++) {
-        Point3 vel = randomBallPoint();
-        Point3 p = randomBallPoint();
-        p.z = 0.0f;
-        p = p * 19.11f + at;
-        vel.x *= 40.4f;
-        vel.y *= 40.4f;
-        vel.z = (vel.z + 1.2f) * 14.4f;
-        P_AddParticle(&splashParticle_0042AE10, &p, &vel, 1.0f - vel.z * 3.03f * 0.01f);
-    }
-}
-
-void lightAdd(Light *l);
-__listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
-
-// A light of colour (r, g, b, a) and radius `radius` that moves to colour (r2, g2, b2, a2) and radius `radius2` over `seconds`
-// (at least one frame), optionally following `owner`.
-LightEffect::LightEffect(Point3 pos, float r, float g, float b, float a, float r2, float g2, float b2, float a2, float radius,
-                         float radius2, float sortKey, float seconds, GameObject *owner, int flag)
-    : GameObject(pos, 0, 0),
-      light(pos, (int)r, (int)g, (int)b, (int)a, radius, sortKey)
-{
-    flags |= 3;
-    if (owner)
-        listOnewayLink(&f88, (ListHead *)owner, owner);
-    f8C = r;
-    f90 = g;
-    f94 = b;
-    f98 = a;
-    fAC = radius;
-    int frames = 1;
-    int wanted = (int)(seconds * 60.0f);
-    if (wanted > 0)
-        frames = wanted;
-    fB4 = frameNm + frames;
-    float inv = 1.0f / frames;
-    f9C = (r2 - r) * inv;
-    fA0 = (g2 - g) * inv;
-    fA4 = (b2 - b) * inv;
-    fA8 = (a2 - a) * inv;
-    fB0 = (radius2 - radius) * inv;
-    objectAddToRunList(this);
-    fB8 = flag;
-}
-
-extern ParticleDef snowParticle2;
 
 // Draft, 158/279 aligned, 0x450 vs 0x464: retail walks p, v and pos through pointer copies (s3..s5, three more saved registers,
 // frame 224 vs ours 208) and orders the two locals dir (0x30) / at (0x20) the other way; the unused normalised `dir` is kept
@@ -1534,314 +576,1080 @@ void DummyDamager::msg_collision(GameObject *other)
     gameAttackResolver(other, owner, f68, f68, 1000000, 0, 0, f64, &desc, false);
 }
 
-#ifdef NONMATCHING
-// Draft, 97/166 aligned, 0x2b4 vs 0x280: same structure as DummyDamager::msg_collision (four inline attribute loops, retail's
-// walk two pointers, ours index off a base register, which also costs the extra instructions).
-// Every 20 frames the fire burns what it touches: a player (attribute 0x15 worth 2 or 3 on the two harder difficulties,
-// 1 otherwise) or a creature (worth 8); nothing when the fire's owner is a player and the victim is one too.
-void LooseFire::msg_collision(GameObject *other)
+extern ParticleDef hitParticleBlood;
+extern ParticleDef hitParticleBigBlood;
+// What a hit throws up at `pos`: `kind` 0, 1 and 9 blood (with a sound), 2 dust, 3 and 6 slime, 4 jelly, 5 fires, 7 dirt, 8
+// snow, 10 ice, 11 and 12 onyx, 13 to 15 a mote of magic, 16 the stars of a stun, 18 those of confusion, 17 a bubble.
+void addEffect(int kind, Point3 pos)
 {
-    if (frameNm % 20 != 0)
+    if (kind != 5 && !gameCloseToCamera(&pos))
         return;
-    int victimFlags = other->flags;
-    __listNode *node = f4C.first;
-    if (node && (((GameObject *)node->object)->flags & 0x40)) {
-        if (victimFlags & 0x40)
-            return;
-    }
-    item::description desc;
-    if (victimFlags & 0x40) {
-        if (gameDifficulty == 2)
-            setAttribute(&desc, 0x15, 2, 2, 0);
-        else if (gameDifficulty == 3)
-            setAttribute(&desc, 0x15, 3, 3, 0);
-        else
-            setAttribute(&desc, 0x15, 1, 1, 0);
-    } else if (victimFlags & 0x20) {
-        setAttribute(&desc, 0x15, 8, 8, 0);
-    }
-    gameAttackResolver(other, 0, 0.0f, 0.0f, 10000000, 0, 0, 0x100C040, &desc, false);
-}
-#endif
-
-#ifdef NONMATCHING
-#include "cloudgiant.h"
-float gameDifficultyScale();
-void P_MoveLightning(int id, Point3 from, Point3 to, int alpha, int width);
-void soundStopSound(int id);
-// NONMATCHING draft, 125/245 aligned, size 0x3dc vs 0x3e8; structure from the asm, the attack description (attribute 0x18) is a guess. Every other frame (while its time lasts) each bolt reaches from the cloud towards its target
-// as far as f54 allows (f54 grows to 500 and shrinks again after endFrame); a creature on the way (bit 0x40 set, hit before the
-// end) is struck. When the time is over and the bolts have faded, the thunder stops and the object is deleted (vtable slot 3).
-void BoltGoRound::msg_run()
-{
-    if (frameNm >= endFrame) {
-        f54 -= 15.0f;
-        f54 = maxInt(f54, 0.0f);
-    } else if (f54 < 500.0f) {
-        f54 += 15.0f;
-    }
-    for (int i = frameNm & 1; i < nmBolts; i += 2) {
-        Point3 from = pos;
-        Point3 d = targets[i] - from;
-        float dist = d.x * d.x + d.y * d.y + d.z * d.z;
-        float inv = 1.0f / __builtin_sqrtf(dist);
-        float reach = f54;
-        if (dist * inv < reach)
-            reach = dist * inv;
-        Point3 step(d.x * inv * reach, d.y * inv * reach, d.z * inv * reach);
-        Point3 end(from.x + step.x, from.y + step.y, from.z + step.z);
-        if (frameNm < endFrame) {
-            GameObject *hit = 0;
-            float t = worldHitscanWithObjects(world, from, step, 1.1f, this, &hit, 3, 1);
-            if (hit && (hit->flags & 0x40) && t < 1.0f) {
-                end = hit->pos;
-                item::description desc;
-                gameDifficultyScale();
-                setAttribute(&desc, 0x18, 1, 1, 0);
-                gameAttackResolver(hit, 0, 0.0f, 0.0f, 100000, 0, 0, 0, &desc, false);
+    static ParticleDef hitParticleEcto(100, 90, 15, 204, 80, 70, 5, 0, 4.5f, 1.2f, -2.65f, 1, 0, 6, 0);
+    static ParticleDef hitParticleDust(92, 89, 64, 34, 92, 85, 64, 0, 20.68f, 9.55f, -5.03f, 2, 0, 2, 0);
+    static ParticleDef hitParticleSlime(39, 108, 40, 53, 40, 87, 19, 0, 3.98f, 16.48f, -5.49f, 3, 0, 2, 0);
+    static ParticleDef hitParticleJelly(39, 40, 108, 53, 160, 160, 220, 0, 3.98f, 16.48f, -5.49f, 3, 0, 2, 0);
+    static ParticleDef dirtParticle1(22, 21, 6, 235, 20, 19, 6, 0, 42.9284451f, 56.3326615f, -1.20938f, 2, 0, 4, 0);
+    static ParticleDef hitParticleSnowHit(108, 115, 130, 34, 108, 115, 130, 0, 20.68f, 9.55f, -5.03f, 2, 0, 2, 0);
+    static ParticleDef hitParticleIceHit(100, 210, 238, 90, 4, 63, 105, 0, 20.68f, 30.55f, 2.03f, 2, 0, 2, 0);
+    static ParticleDef hitParticleIce1(100, 210, 238, 90, 4, 63, 105, 0, 5.62f, 5.75f, -5.0f, 3, 1, 4, 0);
+    static ParticleDef onyxHitParticle1(23, 23, 23, 90, 4, 13, 8, 0, 20.68f, 30.55f, 2.03f, 2, 0, 2, 0);
+    static ParticleDef onyxHitParticle2(10, 10, 10, 90, 10, 10, 10, 0, 5.62f, 5.75f, -5.0f, 1, 0, 4, 0);
+    static ParticleDef onyxSparkParticle(255, 255, 255, 255, 0, 0, 0, 0, 26.0f, 10.0f, -15.0f, 2, 1, 0, 0);
+    static ParticleDef magicBlueParticle(80, 80, 250, 155, 50, 50, 250, 0, 1.0f, 30.0f, 0.0f, 2, 0, 9, 0);
+    static ParticleDef magicGreenParticle(50, 250, 50, 105, 50, 250, 50, 0, 1.0f, 30.0f, 0.0f, 2, 0, 9, 0);
+    static ParticleDef magicRedParticle(250, 20, 40, 185, 250, 20, 40, 0, 1.0f, 20.0f, 0.0f, 2, 0, 9, 0);
+    static ParticleDef stunParticle(255, 255, 255, 255, 0, 0, 0, 0, 1.0f, 20.0f, 0.0f, 1, 0, 9, 0);
+    static ParticleDef confuseParticle(128, 128, 0, 255, 0, 0, 0, 0, 1.0f, 40.0f, 2.0f, 2, 0, 9, 0);
+    static ParticleDef bubbleParticle(180, 180, 180, 190, 120, 120, 120, 15, 0.5f, 24.0f, 5.0f, 2, 1, 16, 0);
+    Point3 at;
+    switch (kind) {
+    case 0:
+    case 1:
+        if (!g_BloodLevel)
+            break;
+    case 9: {
+            at.x = pos.x - 6.0f + (int)(eRandStep() % 12);
+            at.y = pos.y - 6.0f + (int)(eRandStep() % 12);
+            at.z = pos.z - 6.0f + (int)(eRandStep() % 12);
+            Point3 v;
+            Point3 p;
+            Point3 dir;
+            randomInSphere(dir);
+            v.z = 0;
+            normalize3(dir);
+            dir *= 34.0f;
+            dir.z += 4.0f;
+            char name[0x40];
+            sprintf(name, "dism_blood_goosh%d.anm", (eRandStep() & 3) + 1);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), pos, 1.0f);
+            for (int i = 0; i < 300; i++) {
+                randomInSphere(v);
+                v.x *= 7.86f;
+                v.y *= 7.86f;
+                v.z *= 7.86f;
+                float far = (int)eRandStep() * 0.0000152587890625f;
+                Point3 push;
+                scaleTo(&push, &dir, far);
+                v += push;
+                randomInSphere(p);
+                p *= 0.7f;
+                p.x = at.x;
+                p.y = at.y;
+                p.z = at.z;
+                if (kind == 0)
+                    P_AddParticle(&hitParticleBlood, &p, &v, 0.0f);
+                else if (kind == 1)
+                    P_AddParticle(&hitParticleBigBlood, &p, &v, 0.0f);
+                else
+                    P_AddParticle(&hitParticleEcto, &p, &v, 0.0f);
             }
+            break;
         }
-        P_MoveLightning(bolts[i], from, end, 0x5E, 0);
-    }
-    if (endFrame < frameNm && f54 == 0.0f) {
-        soundStopSound(sound);
-        delete this;
-    }
-}
-#endif
-
-extern ParticleDef gasParticle;
-
-// Until f5C it puffs out f60 / 10 gas particles a frame from random points within f64 units (the radius grows towards f60);
-// every 30 frames it poisons (attribute 0x17 worth f6C) everything in its box that its owner considers an enemy.
-void poisonGasSpell::msg_run()
-{
-    if (frameNm < f5C) {
-        if (f64 < (float)f60)
-            f64 += 0.5f;
-        for (int i = 0; i < f60 / 10; i++) {
-            Point3 vel, at;
-            inSphere(this, &at);
-            at *= f64;
-            at += pos;
-            inSphere(this, &vel);
-            vel *= 5.0f;
-            P_AddParticle(&gasParticle, &at, &vel, 0.0f);
+    case 2: {
+            at.x = pos.x - 12.0f + (int)(eRandStep() % 24);
+            at.y = pos.y - 12.0f + (int)(eRandStep() % 24);
+            at.z = pos.z - 18.0f + (int)(eRandStep() % 36);
+            for (int i = 0; i < 150; i++) {
+                Point3 v, p;
+                randomInSphere(v);
+                v.x *= 10.45f;
+                v.y *= 10.45f;
+                v.z *= 10.45f;
+                p.x = (int)(eRandStep() % 12) - 6 + at.x;
+                p.y = (int)(eRandStep() % 12) - 6 + at.y;
+                p.z = (int)(eRandStep() % 12) - 6 + at.z;
+                P_AddParticle(&fxDust, &p, &v, 0.0f);
+            }
+            break;
         }
-        if (frameNm % 30 == 0 && f4C.first) {
-            GameObject *list[64];
-            float r = (float)(int)f64;
-            Point3 lo(pos.x - r, pos.y - r, pos.z - r);
-            Point3 hi(pos.x + r, pos.y + r, pos.z + r);
-            objectFindInBox(lo, hi, list, 64);
-            for (int i = 0; list[i]; i++) {
-                GameObject *o = list[i];
-                Creature *owner = (Creature *)f4C.first->object;
-                if (owner->isEnemy(o)) {
-                    item::description desc;
-                    setAttribute(&desc, 0x17, f6C, f6C, 0);
-                    gameAttackResolver(o, 0, 0.0f, 0.0f, 100000, 0, 0, 0x1000040, &desc, false);
+    case 3:
+    case 6: {
+            at.x = pos.x - 6.0f + (int)(eRandStep() % 12);
+            at.y = pos.y - 6.0f + (int)(eRandStep() % 12);
+            at.z = pos.z - 6.0f + (int)(eRandStep() % 12) + 18.0f;
+            for (int i = 0; i < 150; i++) {
+                Point3 v, p;
+                randomInSphere(v);
+                if (kind == 6) {
+                    v.x *= 16.0f;
+                    v.y *= 16.0f;
+                    v.z *= 16.0f;
+                } else {
+                    v.x *= 10.16f;
+                    v.y *= 10.16f;
+                    v.z *= 10.16f;
+                }
+                p.x = at.x;
+                p.y = at.y;
+                p.z = at.z;
+                P_AddParticle(&hitParticleSlime, &p, &v, 0.0f);
+            }
+            break;
+        }
+    case 4: {
+            at.x = pos.x - 6.0f + (int)(eRandStep() % 12);
+            at.y = pos.y - 6.0f + (int)(eRandStep() % 12);
+            at.z = pos.z - 6.0f + (int)(eRandStep() % 12) + 18.0f;
+            for (int i = 0; i < 150; i++) {
+                Point3 v, p;
+                randomInSphere(v);
+                v.x *= 16.0f;
+                v.y *= 16.0f;
+                v.z *= 16.0f;
+                p.x = (int)(eRandStep() % 24) - 12 + at.x;
+                p.y = (int)(eRandStep() % 24) - 12 + at.y;
+                p.z = (int)(eRandStep() % 24) - 12 + at.z;
+                P_AddParticle(&hitParticleJelly, &p, &v, 0.0f);
+            }
+            break;
+        }
+    case 5: {
+            int n = (syncRand() & 1) + 3;
+            for (int i = 0; i < n; i++) {
+                at.x = pos.x - 6.0f + (int)((unsigned)syncRand() % 12);
+                at.y = pos.y - 6.0f + (int)((unsigned)syncRand() % 12);
+                at.z = pos.z + (int)((unsigned)syncRand() % 18);
+                new (blockAlloc(sizeof(Fire))) Fire(at);
+            }
+            break;
+        }
+    case 7: {
+            for (int i = 0; i < 3; i++) {
+                Point3 v;
+                randomInSphere(at);
+                at *= 15.75f;
+                at.z = at.z * 0.75f + 0.07f;
+                randomInSphere(v);
+                v *= 4.75f;
+                v.z = v.z * 0.77f + 6.05f;
+                at += pos;
+                P_AddParticle(&dirtParticle1, &at, &v, 0.0f);
+            }
+            break;
+        }
+    case 8: {
+            at.x = pos.x - 12.0f + (int)(eRandStep() % 24);
+            at.y = pos.y - 12.0f + (int)(eRandStep() % 24);
+            at.z = pos.z - 18.0f + (int)(eRandStep() % 36);
+            for (int i = 0; i < 300; i++) {
+                Point3 v, p;
+                randomInSphere(v);
+                v.x *= 10.45f;
+                v.y *= 10.45f;
+                v.z *= 10.45f;
+                p.x = (int)(eRandStep() % 24) - 12 + at.x;
+                p.y = (int)(eRandStep() % 24) - 12 + at.y;
+                p.z = (int)(eRandStep() % 24) - 12 + at.z;
+                P_AddParticle(&hitParticleSnowHit, &p, &v, 0.0f);
+            }
+            break;
+        }
+    case 10: {
+            Point3 v, p;
+            at.x = pos.x - 5.0f + (int)(eRandStep() % 10);
+            at.y = pos.y - 5.0f + (int)(eRandStep() % 10);
+            at.z = pos.z - 5.0f + (int)(eRandStep() % 10);
+            for (int i = 0; i < 25; i++) {
+                randomInSphere(v);
+                v.x *= 5.45f;
+                v.y *= 5.45f;
+                v.z *= 5.45f;
+                p.x = (int)(eRandStep() % 24) - 12 + at.x;
+                p.y = (int)(eRandStep() % 24) - 12 + at.y;
+                p.z = (int)(eRandStep() % 24) - 12 + at.z;
+                P_AddParticle(&hitParticleIceHit, &p, &v, 0.0f);
+            }
+            at.x = pos.x - 6.0f + (int)(eRandStep() % 12);
+            at.y = pos.y - 6.0f + (int)(eRandStep() % 12);
+            at.z = pos.z - 6.0f + (int)(eRandStep() % 12) + 18.0f;
+            for (int i = 0; i < 80; i++) {
+                randomInSphere(v);
+                v.x *= 20.0f;
+                v.y *= 20.0f;
+                v.z *= 20.0f;
+                p.x = (int)(eRandStep() % 24) - 12 + at.x;
+                p.y = (int)(eRandStep() % 24) - 12 + at.y;
+                p.z = (int)(eRandStep() % 24) - 12 + at.z;
+                P_AddParticle(&hitParticleIce1, &p, &v, 0.0f);
+            }
+            break;
+        }
+    case 11:
+    case 12: {
+            Point3 v, p;
+            at.x = pos.x - 5.0f + (int)(eRandStep() % 10);
+            at.y = pos.y - 5.0f + (int)(eRandStep() % 10);
+            at.z = pos.z - 5.0f + (int)(eRandStep() % 10);
+            for (int i = 0; i < 15; i++) {
+                randomInSphere(v);
+                v.x *= 5.45f;
+                v.y *= 5.45f;
+                v.z *= 5.45f;
+                p.x = (int)(eRandStep() % 24) - 12 + at.x;
+                p.y = (int)(eRandStep() % 24) - 12 + at.y;
+                p.z = (int)(eRandStep() % 24) - 12 + at.z;
+                P_AddParticle(&onyxHitParticle1, &p, &v, 0.0f);
+            }
+            at.x = pos.x - 6.0f + (int)(eRandStep() % 12);
+            at.y = pos.y - 6.0f + (int)(eRandStep() % 12);
+            at.z = pos.z - 6.0f + (int)(eRandStep() % 12) + 18.0f;
+            for (int i = 0; i < 20; i++) {
+                randomInSphere(v);
+                v *= 40.0f;
+                p.x = (int)(eRandStep() % 24) - 12 + at.x;
+                p.y = (int)(eRandStep() % 24) - 12 + at.y;
+                p.z = (int)(eRandStep() % 24) - 12 + at.z;
+                P_AddParticle(&onyxHitParticle2, &p, &v, 0.0f);
+            }
+            if (kind == 11) {
+                for (int i = 0; i < 5; i++) {
+                    Point3 p = pointInSphere();
+                    p *= 5.0f;
+                    p += at;
+                    Point3 v = pointInSphere();
+                    v *= 21.6f;
+                    v.z += 1.633f;
+                    P_AddParticle(&onyxSparkParticle, &p, &v, 0.0f);
                 }
             }
+            break;
         }
-    } else {
+    case 13:
+    case 14:
+    case 15: {
+            at = pos;
+            Point3 still(0, 0, 0);
+            short angle = eRandStep();
+            float far = (int)eRandStep() * 0.0000152587890625f;
+            at.x += icos(angle) * far * 15.0f;
+            at.y += isin(angle) * far * 15.0f;
+            at.z += randomBetween(-0.5f, 0.5f) * 15.0f;
+            if (kind == 13)
+                P_AddParticle(&magicBlueParticle, &at, &still, 0.0f);
+            if (kind == 14)
+                P_AddParticle(&magicGreenParticle, &at, &still, 0.0f);
+            if (kind == 15)
+                P_AddParticle(&magicRedParticle, &at, &still, 0.0f);
+            break;
+        }
+    case 16: {
+            at = pos;
+            Point3 still(0, 0, 0);
+            short angle = eRandStep();
+            float far = (int)eRandStep() * 0.0000152587890625f;
+            at.x += icos(angle) * far * 15.0f;
+            at.y += isin(angle) * far * 15.0f;
+            at.z += randomBetween(-0.5f, 0.5f) * 15.0f;
+            P_AddParticle(&stunParticle, &at, &still, 0.0f);
+            break;
+        }
+    case 18: {
+            at = pos;
+            Point3 still(0, 0, 0);
+            short angle = eRandStep();
+            float far = (int)eRandStep() * 0.0000152587890625f;
+            at.x += icos(angle) * far * 15.0f;
+            at.y += isin(angle) * far * 15.0f;
+            at.z += randomBetween(-0.5f, 0.5f) * 15.0f;
+            P_AddParticle(&confuseParticle, &at, &still, 0.0f);
+            break;
+        }
+    case 17: {
+            Point3 still(0, 0, 0);
+            P_AddParticle(&bubbleParticle, &pos, &still, 0.0f);
+            break;
+        }
+    }
+}
+
+// A flame: deletable, drawn and run every frame, with its life time of 100 frames.
+Fire::Fire(Point3 pos) : GameObject(pos, 0, 0)
+{
+    c28 = -16;
+    flags |= 0x4001;
+    objectAddToRunList(this);
+    f4C = 100;
+}
+
+// A floating text, given as an ASCII string or as wide characters, with a random drift; it shows for 3 seconds (30 frames of
+// fading, or 180 when f8C is 1).
+FlyingText::FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsigned short *wstr) : GameObject(pos, 0, 0)
+{
+    flags |= 0x4009;
+    f90 = 0;
+    if (str)
+        strcpy((char *)text, str);
+    else
+        f90 = 1;
+    if (wstr)
+        ustrcpy(wtext, wstr);
+    f84 = a;
+    f88 = b;
+    f80 = c;
+    f8C = d;
+    f78 = eRand() % 60 - 30;
+    f7C = eRand() % 60 - 30;
+    c28 = -16;
+    objectAddToRunList(this);
+    if (f8C == 1)
+        f96 = 180;
+    else
+        f96 = 30;
+    f94 = 128;
+}
+
+// Fades the text out over its last frames and removes it when they are used up.
+void FlyingText::msg_run()
+{
+    if (f96 < 31)
+        f94 -= 3;
+    if (f94 < 0)
+        f94 = 0;
+    if (--f96 <= 0)
         delete this;
-    }
 }
 
-extern ParticleDef particleBloodDrop;
-extern ParticleDef particleEctoDrop;
-extern ParticleDef particleSlimeDrop;
-extern const char D_0046CF38[];
-void floorAdd(Point3 pos, short heading, float size, int a, int b);
-
-#ifdef NONMATCHING
-// NONMATCHING draft from the asm, 149/326 aligned, size 0x44c vs 0x518; floorAdd's arguments are guessed (retail also passes 12.0f).
-// A chunk of gore tumbling about: it drips blood (ecto with bit 1, slime with bit 2) while it rises, splats a decal on the
-// floor when it lands hard (and once more when it comes to rest), and squelches as it bounces.
-void GutChunk::msg_run()
+// A trap that shoots missiles: its tag holds the two numbers "a,b" (found with the permuter: `flags |= 9` goes last).
+MissileTrap::MissileTrap(Point3 pos, int heading, char **tagList) : GameObject(pos, 0, tagList)
 {
-    PhProp::msg_run();
-    if (body.vel.z > 1.0f) {
-        if (eRand() % 3 == 0 && g_BloodLevel) {
-            Point3 at = pos;
-            Point3 still(0.0f, 0.0f, 0.0f);
-            if (f248 & 4)
-                P_AddParticle(&particleSlimeDrop, &at, &still, 0.0f);
-            else if (f248 & 2)
-                P_AddParticle(&particleEctoDrop, &at, &still, 0.0f);
-            else
-                P_AddParticle(&particleBloodDrop, &at, &still, 0.0f);
-        }
-    }
-    float floorZ = worldFindHeight(world, pos, 8.0f);
-    Point3 where = pos;
-    where.z = floorZ;
-    if ((f248 & 9) == 1 && floorZ < pos.z) {
-        if (-10000.0f < floorZ && ((f24C > -1.0f && body.vel.z < -1.0f) || (f24C > -2.0f && body.vel.z < -2.0f))) {
-            int kind = (f248 & 4) ? 4 : (f248 & 2) ? 7 : 1;
-            short h = eRand();
-            floorAdd(where, h, (float)(kind + (eRand() & 1)), 0, 0);
-        }
-    }
-    if (f24C < 0.0f && body.vel.z > 0.0f) {
-        if (f24C < -1.0f)
-            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485098, (char *)D_0046CF38), this, 0.5f);
-        if (!(f248 & 1) && f25C != 0) {
-            short n = f25C - 1;
-            if (!(f248 & 8) && floorZ < pos.z && -10000.0f < floorZ) {
-                int kind = (f248 & 4) ? 4 : (f248 & 2) ? 7 : 1;
-                short h = eRand();
-                eRand();
-                floorAdd(where, h, (float)kind, 0, 0);
-                n = f25C - 1;
-            }
-            f25C = n;
-        }
-    }
-    if (!(f248 & 1) && f260 == 0 && body.vel.x < 0.1f && body.vel.y < 0.1f) {
-        f260 = 1;
-        if (!(f248 & 8) && floorZ <= pos.z && -10000.0f < floorZ) {
-            if (f248 & 4)
-                floorAdd(where, eRand(), 3.0f, 1, 0);
-            else if (f248 & 2)
-                floorAdd(where, eRand(), 6.0f, 1, 0);
-            else
-                floorAdd(where, eRand(), 0.0f, 1, 0);
-        }
-    }
-    f24C = body.vel.z;
+    int a = 0;
+    int b = 0;
+    if (tags[0])
+        sscanf(tags[0], "%d,%d", &a, &b);
+    this->heading = heading;
+    f4C = a;
+    f4E = b;
+    flags |= 9;
 }
-#endif
 
-extern ParticleDef coneOfColdParticle1;
-extern ParticleDef snowParticle1_007D5F70;
-extern unsigned int eRandState;
-
-// The global generator, which retail inlines here (the members above use GameObject's own seed).
-static inline unsigned int eRand()
+// Exact, but held back: both branches of a test do the same. Retail works out `(short)heading` and the constant 1 (0x1e5d10..0x1e5d1c)
+// and uses neither, and stores the parsed number to f54 (0x1e5d20) right before the 100 (0x1e5d2c).
+// A shooter: the number in its tag is read, then its timer is set to 100 frames.
+Shooter::Shooter(Point3 pos, int heading, char **tagList) : GameObject(pos, 0, tagList)
 {
-    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-    return eRandState >> 16;
+    int value = 0;
+    if (tags[0])
+        sscanf(tags[0], "%d", &value);
+    f54 = value;
+    f52 = heading;
+    if ((short)heading == 1)
+        f54 = 100;
+    else
+        f54 = 100;
+    for (int i = 3; i >= 0; i--)
+        f4D[i] = 0;
+    f4C = 0;
+    flags |= 9;
+    objectAddToMediumRunList(this);
 }
 
-// Cone of cold: sprays frost and snow particles along `angle`, and every 8th frame throws out an invisible damager.
-// NONMATCHING draft, 123/405 aligned, size 0x528 vs 0x654: retail inlines the unit-sphere random into the loops with different scheduling, and builds the
-// DummyDamager's fields inline after the Projectile constructor.
-#ifdef NONMATCHING
-void coneOfCold(Point3 pos, int angle, Creature *owner)
+FxCreatureState::~FxCreatureState()
 {
-    Point3 at, vel, spawn, dir;
-    float dy = isin(angle) * 61.32f;
-    for (int i = 0; i < 16; i++) {
-        do {
-            at = Point3((int)eRand() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f);
-        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-        at *= 1.12f;
-        at += pos;
-        do {
-            vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
-        vel.x *= 12.129f;
-        vel.z *= 12.129f;
-        vel.y = vel.y * 12.129f + dy;
-        vel.x += (icos(angle) * 61.32f);
-        P_AddParticle(&coneOfColdParticle1, &at, &vel, 0.0f);
-    }
-    for (int i = 0; i < 32; i++) {
-        do {
-            at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-        at *= 10.0f;
-        at += pos;
-        do {
-            vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
-        vel.x *= 12.129f;
-        vel.z *= 12.129f;
-        vel.x += (icos(angle) * 61.32f) * 0.5f;
-        vel.y = vel.y * 12.129f + dy * 0.5f;
-        P_AddParticle(&snowParticle1_007D5F70, &at, &vel, 0.0f);
-    }
-    dir.x = vel.x * 4.0f;
-    dir.y = vel.y * 4.0f;
-    dir.z = vel.z * 4.0f;
-    if ((frameNm & 7) == 0)
-        new DummyDamager(at, dir, 30, 4, 0x12, 5.0f, 0x80C040, owner, 1);
 }
-#endif
 
-extern ParticleDef BurningHandsParticle1;
-extern ParticleDef LineParticle1;
+// An ice chunk that is not drawn until its count has been used up once.
+IceChunk::IceChunk(Point3 pos, int heading) : GameObject(pos, 0, 0)
+{
+    f4C = 1;
+    this->heading = heading;
+    flags = 9;
+    objectAddToRunList(this);
+}
+
+// An ice chunk with nothing left of its count is removed the next time it is drawn.
+void IceChunk::msg_draw()
+{
+    if (f4C == 0)
+        delete this;
+}
+
+LooseIceChunk::LooseIceChunk(Point3 pos, int drawFlags)
+    : PhProp(pos, "fx.lmp", "icechunk.vif", "icechunk.tex", drawFlags, 0x30A, 0, 1.0f)
+{
+}
+
+FrostStormIceChunk::FrostStormIceChunk(Point3 pos, int drawFlags)
+    : PhProp(pos, "fx.lmp", "iceshard.vif", "iceshard.tex", drawFlags, 0x302, 0, 1.0f)
+{
+}
+
+// Turns a creature into dust: a dust effect at each of the points of its model's shadow.
+void fxCreatureToDust(_modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale, float unused)
+{
+    int count = modelGetNmShadowPoints(model);
+    for (int i = 0; i < count; i++) {
+        Point3 p;
+        float f;
+        modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
+        addEffect(2, p);
+    }
+}
+
+// Turns a weapon into sparkles: an effect at each point of the weapon's shadow, in the space of its attachment point on the
+// holder.
+void fxWeaponToSparkles(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,
+                        float unused, int attach)
+{
+    Matrix34 mat;
+    Matrix34 turn;
+    modelGetAttachmentMatrix(holder, anim, weapon->weaponAttach + attach, &mat, scale);
+    matMakeTransYaw(&turn, at, heading + 0x4000);
+    matMul(&mat, &mat, &turn);
+    int count = modelGetNmShadowPoints(weapon);
+    for (int i = 0; i < count; i++) {
+        Point3 p;
+        float f;
+        modelGetShadowPos(weapon, &mat, i, &p, &f);
+        addEffect(14, p);
+    }
+}
+
+inline PhIce::PhIce(Point3 pos, char *lump, char *model, char *texture, long drawFlags, int c)
+    : PhProp(pos, lump, model, texture, drawFlags, c, 0, 1.0f)
+{
+    f24C = 0;
+    f248 = 0;
+}
+
+// A block of ice: not created at all once the ice sheet of the level has been broken.
+Ice::Ice(Point3 pos, short h, char *lump, char *model, char *texture, char *a, char *b) : GameObject(pos, 0, 0)
+{
+    c28 = 0x78;
+    if (scriptGetGameState("iceSheetBroken")) {
+        delete this;
+        return;
+    }
+    heading = h;
+    flags |= 9;
+    f54 = texture;
+    f58 = a;
+    f5C = b;
+    f4C = lump;
+    f50 = model;
+    f60 = (GameObject *)lumpFindResource(lump, model);
+    f64 = (int)lumpFindResource(f4C, f54);
+    radius = 200.0f;
+    height = 200.0f;
+    objectAddToRunList(this);
+}
+
+// Draws the block of ice with its model and texture, turned a quarter around its heading.
+void Ice::msg_draw()
+{
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading + 0x4000);
+    modelDraw((_modelHeader *)f60, (_texture *)f64, 1, pos, &mat, 0, -1, 0, 0);
+}
+
+void fxClear()
+{
+    fxUpdateDust(92, 90, 64, 34, 92, 85, 64, 0);
+}
+
+// Sets the colours and fading of the dust particle that the fire and ice effects throw (8 colour values).
+void fxUpdateDust(int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1)
+{
+    P_UpdateParticleType(&fxDust, r0, g0, b0, a0, r1, g1, b1, a1, 20.6f, 9.5f, -5.0f, 2, 0, 2, 0);
+}
+
+// A flame that goes out 120 frames from now; when `owner` is given it is linked to it.
+LooseFire::LooseFire(Point3 pos, GameObject *owner) : GameObject(pos, 0, 0)
+{
+    if (owner)
+        listOnewayLink(&f4C, (ListHead *)owner, owner);
+    f50 = frameNm + 120;
+    addEffect(5, this->pos);
+    objectAddToRunList(this);
+    flags |= 0x420C;
+    radius = 10.0f;
+}
+
+// A loose flame burns until the frame stored when it was lit.
+void LooseFire::msg_run()
+{
+    if (f50 < frameNm)
+        delete this;
+}
+
+// A flame that burns for `seconds` (without a limit when it is 0), with a random flicker phase and speed.
+FireEffect::FireEffect(Point3 pos, float seconds) : GameObject(pos, 0, 0)
+{
+    flags |= 0x420C;
+    f50 = 0;
+    if (seconds > 0)
+        f50 = (int)(seconds * 60.0f);
+    f56 = eRand() % 60;
+    f54 = eRand() % 6000 + 8000;
+    objectAddToRunList(this);
+}
+
+// Counts the frames of its flicker and the life time that is left; the object deletes itself when that runs out.
+void FireEffect::msg_run()
+{
+    if (++f56 >= 60)
+        f56 = 0;
+    if (f50) {
+        if (--f50 == 0)
+            delete this;
+    }
+}
+
+// A cloud of poison gas: it works `delay` frames from now, `a` is its strength (at least 10), linked to its owner if it has one.
+poisonGasSpell::poisonGasSpell(Point3 pos, int delay, int a, int b, GameObject *owner, int c) : GameObject(pos, 0, 0)
+{
+    f50 = pos;
+    f5C = frameNm + delay;
+    f60 = a;
+    f68 = b;
+    f6C = c;
+    if (owner)
+        listOnewayLink(&f4C, (ListHead *)owner, owner);
+    if (f60 < 10)
+        f60 = 10;
+    flags |= 3;
+    f64 = 10.0f;
+    objectAddToRunList(this);
+}
+
+// A cloud of dust: it lives from now for `delay` frames, with a puff rate of at least 10.
+dustCloud::dustCloud(Point3 pos, int delay, int rate, int a, int b) : GameObject(pos, 0, 0)
+{
+    f4C = pos;
+    f58 = frameNm + delay;
+    f64 = a;
+    f68 = b;
+    f5C = rate;
+    if (f5C < 10)
+        f5C = 10;
+    flags |= 3;
+    f60 = 10.0f;
+    objectAddToRunList(this);
+}
+
+// A shaft of light that lives for `life` frames.
+GlowingShaft::GlowingShaft(Point3 pos, int life, int a, int b, int c) : GameObject(pos, 0, 0)
+{
+    f4C = life;
+    f50 = life;
+    f54 = a;
+    f56 = b;
+    f58 = c;
+    flags |= 0x4009;
+    objectAddToRunList(this);
+    c28 = 0x30;
+}
+
+// The shaft's life time counts down; at 0 it removes itself.
+void GlowingShaft::msg_run()
+{
+    if (--f4C <= 0)
+        delete this;
+}
+
+FrostStormIceShard::FrostStormIceShard(Point3 at, Point3 vel, float scale) : GameObject(at, 0, 0)
+{
+    flags |= 0x421D;
+    pos = at;
+    f4C = 0;
+    expireFrame = frameNm + 120;
+    this->vel = vel;
+    radius = scale * 12.0f;
+    this->scale = scale;
+    objectUpdateInGrid(this);
+    objectAddToRunList(this);
+}
 
 // Burning hands: three fans of fire particles that wobble around `angle`, a line of sparks straight ahead, and every 8th
 // frame an invisible damager.
-// NONMATCHING draft, 148/448 aligned, size 0x5b8 vs 0x700: retail inlines the unit-sphere random into the loops with different scheduling, and builds the
-// DummyDamager's fields inline after the Projectile constructor.
 #ifdef NONMATCHING
 void burningHands(Point3 pos, int angle, Creature *owner)
 {
-    Point3 at, vel, spawn, dir;
-    for (int n = 0; n < 3; n++) {
-        int t = (frameNm << 11) + n * 0x4F14;
-        float a = (float)(angle - 0x762 + n * 0x762);
-        float dx = icos((int)(a + isin(t) * 678.0f)) * 61.32f;
-        float dy = isin((int)(a + icos(t) * 678.0f)) * 61.32f;
-        for (int i = 0; i < 5; i++) {
-            do {
-                at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+    Point3 dir;
+    Point3 at;
+    Point3 vel;
+    for (int i = 0; i < 3; i++) {
+        dir.x = icos((int)(angle + i * 1890 - 1890 + isin(i * 20244 + (frameNm << 11)) * 678.0f)) * 61.32f;
+        dir.y = isin((int)(angle + i * 1890 - 1890 + icos(i * 20244 + (frameNm << 11)) * 678.0f)) * 61.32f;
+        for (int j = 0; j < 5; j++) {
+            randomInSphere(at);
             at *= 1.12f;
             at += pos;
-            do {
-                vel = Point3((int)eRand() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f);
-            } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
-            vel.x *= 2.655f;
-            vel.z *= 2.655f;
-            vel.y = vel.y * 2.655f + dy;
-            vel.x += dx;
+            randomInSphere(vel);
+            vel *= 2.655f;
+            vel.x += dir.x;
+            vel.y += dir.y;
             P_AddParticle(&BurningHandsParticle1, &at, &vel, 0.0f);
         }
     }
-    float dx = icos(angle) * 61.32f;
-    float dy = isin(angle) * 61.32f;
-    for (int i = 0; i < 5; i++) {
-        do {
-            at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+    dir.x = icos(angle) * 61.32f;
+    dir.y = isin(angle) * 61.32f;
+    for (int j = 0; j < 5; j++) {
+        randomInSphere(at);
         at *= 1.12f;
         at += pos;
-        do {
-            vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
-        vel.x *= 20.689f;
-        vel.z *= 20.689f;
-        vel.x += dx;
-        vel.y = vel.y * 20.689f + dy;
+        randomInSphere(vel);
+        vel *= 20.689f;
+        vel.x += dir.x;
+        vel.y += dir.y;
         P_AddParticle(&LineParticle1, &at, &vel, 0.0f);
     }
-    dir.x = vel.x * 4.0f;
-    dir.y = vel.y * 4.0f;
-    dir.z = vel.z * 4.0f;
-    if ((frameNm & 7) == 0)
-        new DummyDamager(at, dir, 30, 4, 10, 1.067f, 0x80C040, owner, 1);
+    Point3 push;
+    scaleTo(&push, &vel, 4.0f);
+    if (!(frameNm & 7))
+        new (blockAlloc(sizeof(DummyDamager))) DummyDamager(at, push, 30, 4, 10, 1.067f, 0x80C040, owner, 1);
 }
 #endif
 
-extern ParticleDef cFireParticle;
-extern ParticleDef cSmokeParticle;
+// Cone of cold: sprays frost and snow particles along `angle`, and every 8th frame throws out an invisible damager.
+#ifdef NONMATCHING
+void coneOfCold(Point3 pos, int angle, Creature *owner)
+{
+    Point3 dir;
+    Point3 at;
+    Point3 vel;
+    dir.x = icos(angle) * 61.32f;
+    dir.y = isin(angle) * 61.32f;
+    for (int i = 0; i < 16; i++) {
+        randomInSphere(at);
+        at *= 1.12f;
+        at += pos;
+        randomInSphere(vel);
+        vel *= 12.129f;
+        vel.x += dir.x;
+        vel.y += dir.y;
+        P_AddParticle(&coneOfColdParticle1, &at, &vel, 0.0f);
+    }
+    for (int i = 0; i < 32; i++) {
+        randomInSphere(at);
+        at *= 10.0f;
+        at += pos;
+        randomInSphere(vel);
+        vel *= 12.129f;
+        vel.x += dir.x * 0.5f;
+        vel.y += dir.y * 0.5f;
+        P_AddParticle(&snowParticle1_007D5F70, &at, &vel, 0.0f);
+    }
+    Point3 push;
+    scaleTo(&push, &vel, 4.0f);
+    if (!(frameNm & 7))
+        new (blockAlloc(sizeof(DummyDamager))) DummyDamager(at, push, 30, 4, 18, 5.0f, 0x80C040, owner, 1);
+}
+#endif
+
+// Three copies of the cylinder model, the first two turning one way and back and the third faster, with an ambient light
+// of the cylinder's colour that fades in over its first frames and out over its last ones.
+void GlowingCylinder::msg_draw()
+{
+    short color[4];
+    float fade = 1.0f;
+    int n = f4C;
+    if (n >= 61) {
+        fade = (70.0f - n) * 0.1f;
+        color[0] = (int)(f50 * fade);
+        color[1] = (int)(f52 * fade);
+        color[2] = (int)(f54 * fade);
+    } else if (n < 10) {
+        fade = n * 0.1f;
+        color[0] = (int)(f50 * fade);
+        color[1] = (int)(f52 * fade);
+        color[2] = (int)(f54 * fade);
+    } else {
+        color[0] = f50;
+        color[1] = f52;
+        color[2] = f54;
+    }
+    color[3] = 0;
+    lightSetAmbientColor(color);
+    Matrix34 mat;
+    matMakeTrans(&mat, pos);
+    matRot(&mat, 2, frameNm * 128);
+    matScale(&mat, 0.8f, 0.8f, fade + 1.0f);
+    _modelHeader *model = (_modelHeader *)lumpFindResource("fx.lmp", "cylinder.vif");
+    _texture *tex = (_texture *)lumpFindResource("fx.lmp", "cylinder.tex");
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    matMakeTrans(&mat, pos);
+    matRot(&mat, 2, -frameNm * 145);
+    matScale(&mat, 1.0f, 1.0f, fade + 1.0f);
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    matMakeTrans(&mat, pos);
+    matRot(&mat, 2, frameNm * 630 / 4);
+    matScale(&mat, 1.2f, 1.2f, fade + 1.0f);
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    lightResetOptionalParams();
+}
+
+// The two trails of the cylinder circle around its centre (20 units out, turning with the frame number) while it rises; for
+// its last 35 frames their colours fade out, and when its count runs out it removes itself.
+void GlowingCylinder::msg_run()
+{
+    Point3 p;
+    p.x = pos.x + icos(frameNm << 11) * 20.0f;
+    p.y = pos.y + isin(frameNm << 11) * 20.0f;
+    p.z = pos.z + (float)((70 - f4C) * 2);
+    P_ExtendTrail(f58, p);
+    p.x = pos.x - icos(frameNm << 11) * 20.0f;
+    p.y = pos.y - isin(frameNm << 11) * 20.0f;
+    P_ExtendTrail(f5C, p);
+    if (f4C < 35) {
+        float t = f4C * 0.028571428f;     // 1/35
+        int r, g, b, a;
+        r = (int)(t * 86.0f);
+        g = (int)(t * 126.0f);
+        b = (int)(t * 250.0f);
+        a = (int)(t * 200.0f);
+        P_SetTrailColor(f58, r, g, b, a);
+        P_SetTrailColor(f5C, r, g, b, a);
+    }
+    if (--f4C <= 0)
+        delete this;
+}
+
+void Fire::msg_run()
+{
+    Point3 vel, at;
+    int alpha = 60;
+    if (f4C < 20)
+        alpha = 60 - (20 - f4C) * 3;
+    else if (f4C > 80)
+        alpha = (100 - f4C) * 3;
+    P_FaceSprite(pos, 5.0f, isin(frameNm << 10) * 250.0f + 8000.0f, 0xFF, 0x96, 0, alpha, haloTexture2, 0, 0);
+    for (int i = 0; i < 1; i++) {
+        inSphere(this, &vel);
+        vel *= 2.0f;
+        vel.z += 4.8f;
+        inSphere(this, &at);
+        at *= 2.0f;
+        if (at.z < 0.0f)
+            at.z = -at.z;
+        at.x += pos.x;
+        at.y += pos.y;
+        at.z += pos.z;
+        P_AddParticle(&fireParticle_007D5FC0, &at, &vel, 0.0f);
+    }
+    if (--f4C <= 0)
+        delete this;
+}
+
+// The number (or text) that floats up from a hit, projected to the screen: not at all with the damage display off; f8C 1 is the
+// text of a heal-like effect (reddish, lifted and bouncing), f88 1 hides it, f84 picks the colour of the text otherwise.
+void FlyingText::msg_draw()
+{
+    if (!damageDisplayOn)
+        return;
+    Point3 at;
+    Point3 screen;
+    Point3 *p;
+    at.x = pos.x;
+    at.y = pos.y;
+    at.z = pos.z + 72.0f;
+    if (f8C == 1) {
+        fontStart(defaultFont, 5, (f94 << 24) | 0x602060, -1);
+        f78 = 5;
+        at.z += 60.0f;
+    } else {
+        if (f88 == 1)
+            return;
+        if (f84)
+            fontStart(defaultFont, 5, (f94 << 24) | 0x8080, -1);
+        else
+            fontStart(defaultFont, 5, (f94 << 24) | 0x323C3C, -1);
+    }
+    p = &screen;
+    float w = matTransform(p,&worldViewMatrix, &at);
+    float scale = 1.0f / w;
+    p->x *= scale;
+    screen.y *= scale;
+    screen.z *= scale;
+    if (f90)
+        fontPrintCenteredu(f78 + (int)(screen.x * 0.5f) + 0x140, f7C + (int)screen.y + 0xE0, wtext, 1000000);
+    else
+        fontPrintCentered(f78 + (int)(screen.x * 0.5f) + 0x140, f7C + (int)screen.y + 0xE0, (char *)text, 10000);
+    fontEnd();
+}
+
+// Every `f4E` frames the trap shoots: kind 0 a spray of sparks along its heading, kind 1 a random one of five arrows (with its
+// swish sound) fanned 500 units around the heading.
+void MissileTrap::msg_run()
+{
+    if (frameNm % f4E == 0) {
+        if (f4C == 0) {
+            Point3 vel(icos(heading) * 240.0f, isin(heading) * 240.0f, 0);
+            new (blockAlloc(sizeof(Sparks))) Sparks(pos, vel, 0, 0, 0, 25, 12, 0, 80);
+        } else if (f4C == 1) {
+            int ang = heading;
+            ang += eRand() % 1000 - 500;
+            Point3 vel(icos(ang) * 4.0f * 100.0f, isin(ang) * 4.0f * 100.0f, (int)(eRand() % 60) - 30);
+
+            char name[0x40];
+            sprintf(name, "swsh_arrow%d.anm", eRand() % 5 + 1);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
+            new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(0, (_modelHeader *)item::globalItem[0].resource0, (_texture *)item::globalItem[0].resource1, pos, vel, ang - 0x4000, 0, 0, 0, 2, 8, 0, 0, 100, 4, 0);
+        }
+    }
+}
+
+// Draft of an explosion of `scale` (1 = a fireball): a burst of 44 ball particles flung from a sphere of 9.8 * scale around it,
+// then scale * 16 sparks that fly out (1.89 * scale), fall (0.02 per frame, in double arithmetic) and leave a trail particle each
+// frame for 40 frames, all within this one call.
+void makeExplosion(Point3 pos, float scale)
+{
+    struct Spark {
+        Point3 pos;
+        Point3 vel;
+    };
+    int n = ROUND(scale * 0.5f * 32.0f);
+    Spark sparks[120];
+    for (int i = 0; i < 44; i++) {
+        Point3 at;
+        randomInSphere(at);
+        at *= scale * 9.8f;
+        Point3 dir = at;
+        normalize3(dir);
+        Point3 vel;
+        scaleTo(&vel, &dir, scale * 2.06f);
+        at += pos;
+        P_AddParticle(&ballParticle_007D6010, &at, &vel, (int)eRandStep() * 0.0000152587890625f * 0.19f);
+    }
+    for (int i = 0; i < n; i++) {
+        randomInSphere(sparks[i].vel);
+        sparks[i].vel *= scale * 1.89f;
+        sparks[i].pos = pos;
+    }
+    for (int frame = 0; frame < 40; frame++) {
+        for (int i = 0; i < n; i++) {
+            sparks[i].pos += sparks[i].vel;
+            sparks[i].vel.z -= 0.02;
+            Point3 v;
+            randomInSphere(v);
+            v *= scale * 1.54f;
+            P_AddParticle(&trailParticle_007D6060, &sparks[i].pos, &v, frame * 0.025f);
+        }
+    }
+}
+
+extern ParticleDef disintoParticle;
+extern ParticleDef blueDisintoParticle;
+// A creature falls to dust: the sound, then motes at the points of its shadow like crispyCritterEffect's, blue ones with
+// `blue`.
+void disintegrationEffect(GameObject *o, _modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale,
+                          float drift, int blue)
+{
+    if (model) {
+        float acc = 0.0f;
+        o->flags |= 2;
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_dsrptn_afteraffct.anm"), at, 1.0f);
+        int count = modelGetNmShadowPoints(model);
+        for (int i = 0; i < count; i++) {
+            Point3 p;
+            float f;
+            modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
+            acc += f * f * f;
+            while (acc > 0.0f) {
+                acc -= 80900000000.0f;
+                float s = f * 0.00001f * 35.35f;
+                Point3 start = Point3(((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s);
+                start += p;
+                Point3 vel = Point3(((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f);
+                if (drift != 0.0f) {
+                    Point3 push(icos(heading) * drift, isin(heading) * drift, 0);
+                    start += push;
+                }
+                if (blue)
+                    P_AddParticle(&blueDisintoParticle, &start, &vel, (int)eRandStep() * 0.0000152587890625f * 0.4f);
+                else
+                    P_AddParticle(&disintoParticle, &start, &vel, (int)eRandStep() * 0.0000152587890625f * 0.4f);
+            }
+        }
+    }
+}
+
+// The glow around a creature: its colour (fogs of two kinds, 4 numbers each) moves towards `to` (kind 0) or back to nothing
+// (kind 2) over `seconds`, then a halo stands at every point of its shadow, pushed along the heading by `drift`.
+void fxRunCreatureGlow(GameObject *o, _modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state,
+                       float size, float scale, float drift, short *to, short *to2, int kind, float seconds, int depth)
+{
+    if (gameCloseToCamera(&at) && model) {
+        int count = modelGetNmShadowPoints(model);
+        if (count) {
+            Point3 push(icos(heading) * drift, isin(heading) * drift, 0);
+            at += push;
+            if (o && (o->flags & 0x20)) {
+                Creature *c = (Creature *)o;
+                float fog[4];
+                float light[4];
+                for (int i = 0; i < 4; i++) {
+                    fog[i] = to[i];
+                    light[i] = to2[i];
+                }
+                if (kind == 0) {
+                    for (int i = 0; i < 4; i++) {
+                        c->f7C[i] += light[i] / (seconds * 60.0f);
+                        c->ambientOffset[i] += fog[i] / (seconds * 60.0f);
+                        if (c->ambientOffset[i] > fog[i])
+                            c->ambientOffset[i] = fog[i];
+                        if (c->f7C[i] > light[i])
+                            c->f7C[i] = light[i];
+                    }
+                } else if (kind == 2) {
+                    for (int i = 0; i < 4; i++) {
+                        c->f7C[i] -= light[i] / (seconds * 60.0f);
+                        c->ambientOffset[i] -= fog[i] / (seconds * 60.0f);
+                        if (c->ambientOffset[i] < 0.0f)
+                            c->ambientOffset[i] = 0.0f;
+                        if (c->f7C[i] < 0.0f)
+                            c->f7C[i] = 0.0f;
+                    }
+                }
+                for (int i = 0; i < count; i++) {
+                    Point3 p;
+                    float f;
+                    modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
+                    P_FaceSprite(p, -12.856f, isin(frameNm << 10) * 250.0f + 10000.0f - 2013.0f + (float)depth, (int)c->f7C[0], (int)c->f7C[1], (int)c->f7C[2], (int)c->f7C[3], haloTexture2, frameNm << 6, 3);
+                }
+            }
+        }
+    }
+}
+
+// Burns a creature to a crisp: embers at its shadow points, as many as the cubed size of the point's neighbourhood allows,
+// flung out with a random velocity and pushed sideways by `drift` along the heading when that is not 0.
+void crispyCritterEffect(GameObject *o, _modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale,
+                         float drift)
+{
+    if (model) {
+        float acc = 0.0f;
+        o->flags |= 2;
+        int count = modelGetNmShadowPoints(model);
+        for (int i = 0; i < count; i++) {
+            Point3 p;
+            float f;
+            modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
+            acc += f * f * f;
+            while (acc > 0.0f) {
+                acc -= 80900000000.0f;
+                float s = f * 0.00001f * 35.35f;
+                Point3 start = Point3(((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s);
+                start += p;
+                Point3 vel = Point3(((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 1.14f);
+                if (drift != 0.0f) {
+                    Point3 push(icos(heading) * drift, isin(heading) * drift, 0);
+                    start += push;
+                }
+                P_AddParticle(&crispyCritterParticle, &start, &vel, 0.0f);
+            }
+        }
+    }
+}
+
+// Draft of the wall shooter: it runs every frame while a player is within 720 units, else on the medium list. Every `f54` frames
+// (or while one of its four arrow counters runs) it looks along each of the four directions (a 192 wide, 720 long box) for
+// something with bit 0x40 set and a clear line to it; kind 0 sprays sparks, kind 1 (when that direction's counter is a
+// multiple of 8) shoots a random arrow with its swish sound, and counts the counter down.
+inline float distSqOf(const Point3 &a, const Point3 &b)
+{
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+    float dz = a.z - b.z;
+    return dx * dx + dy * dy + dz * dz;
+}
+
+void Shooter::msg_run()
+{
+    int near = 0;
+    for (int i = 0; i < nmPlayers; i++) {
+        if (player[i].creature && distSqOf(pos, player[i].creature->pos) < 518400.0f)
+            near = 1;
+    }
+    if (near != f4C) {
+        if (near)
+            objectAddToRunList(this);
+        else
+            objectAddToMediumRunList(this);
+    }
+    f4C = near;
+    float width = 96.0f;        // of the lane it watches in each direction, half
+    float reach = 720.0f;
+    if (f52 == 1) {
+        if (frameNm % f54 == 0) {
+            for (int i = 0; i < 4; i++) {
+                if (f4D[i] == 0)
+                    f4D[i] = 40;
+            }
+        }
+    }
+    if (frameNm % f54 == 0 || f4D[0] + f4D[1] + f4D[2] + f4D[3] != 0) {
+        for (int dir = 0; dir < 4; dir++) {
+            Point3 ray(0, 0, 0);
+            Point3 lo(pos.x, pos.y, pos.z - 60.0f);
+            Point3 hi(pos.x, pos.y, pos.z + 60.0f);
+            if (dir == 0) {
+                lo.y -= width;
+                hi.x += reach;
+                hi.y += width;
+                heading = 0;
+                ray.x = 1.0f;
+            } else if (dir == 1) {
+                lo.x -= width;
+                lo.y -= reach;
+                hi.x += width;
+                heading = -0x4000;
+                ray.y = -1.0f;
+            } else if (dir == 2) {
+                lo.x -= reach;
+                lo.y -= width;
+                hi.y += width;
+                heading = -0x8000;
+                ray.x = -1.0f;
+            } else {
+                lo.x -= width;
+                hi.x += width;
+                hi.y += reach;
+                heading = 0x4000;
+                ray.y = 1.0f;
+            }
+            GameObject *found[256];
+            objectFindInBox(lo, hi, found, 0x100);
+            for (int i = 0; found[i]; i++) {
+                if (!(found[i]->flags & 0x40))
+                    continue;
+                Point3 from(pos.x + icos(heading) * 36.0f, pos.y + isin(heading) * 36.0f, pos.z);
+                if (worldHitscan(world, from, ray, 48.0f, 0) != -1.0f)
+                    continue;
+                if (f52 == 0) {
+                    Point3 vel(icos(heading) * 240.0f, isin(heading) * 240.0f, 0.0f);
+                    Point3 at(pos.x + icos(heading) * 34.0f, pos.y + isin(heading) * 34.0f, pos.z);
+                    int n = 25;
+                    if (levelFlags & 0x8000)
+                        n = 60;
+                    new (blockAlloc(sizeof(Sparks))) Sparks(at, vel, 0, 0, 0, n, 12, 0, 80);
+                } else if (f52 == 1) {
+                    if (f4D[dir]) {
+                        if (!(f4D[dir] % 8)) {
+                            int ang = heading;
+                            ang += eRand() % 1000 - 500;
+                            Point3 vel(icos(ang) * 4.0f * 100.0f, isin(ang) * 4.0f * 100.0f, (int)(eRand() % 60) - 30);
+                            Point3 at(pos.x + icos(heading) * 22.0f, pos.y + isin(heading) * 22.0f, pos.z);
+                            char name[0x40];
+                            sprintf(name, "swsh_arrow%d.anm", eRand() % 5 + 1);
+                            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
+                            int a = 1;
+                            int b = 6;
+                            if (levelFlags & 0x8000) {
+                                a = 10;
+                                b = 34;
+                            }
+                            new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(0, (_modelHeader *)item::globalItem[0].resource0,
+                                    (_texture *)item::globalItem[0].resource1, at, vel,
+                                    ang - 0x4000, 0, 0, 0, a, b, 0, 0, 10, 4, 0);
+                        }
+                        if (f4D[dir] != 0)
+                            f4D[dir]--;
+                    }
+                }
+            }
+        }
+    }
+}
 
 // Draft of a burning creature's flames: two passes over random points of its model's shadow, first fire (budget 16.59 per unit of
 // `intensity`) then smoke (3.76 per unit); at each point it throws sparks for as long as the point's size (squared) lasts, each
@@ -1909,260 +1717,698 @@ again:
 }
 #endif
 
-extern ParticleDef ballSparkParticle_007D6330;
-extern ParticleDef ballSmokeParticle_007D6380;
-int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, float jitter, unsigned int color);
-
-// Draft of the shock effect on a creature: three lightning bolts between random points of its model's shadow (kept in the state as
-// two point numbers and the bolt's id, 8 bytes each from state + 8). A bolt is re-rolled when it has none or 20000 in 65536 of the
-// time, otherwise it follows its two points, and each end spits a spark (and every tenth time a puff of smoke).
-// NONMATCHING draft, 158/451 aligned, size 0x64c vs 0x70c: written from the m2c output alone; the arguments of P_MoveLightning and the first float are guesses.
-#ifdef NONMATCHING
-void fxRunCreatureShock(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float f0,
-                        float scale, float drift, unsigned int color)
+// The shimmer of an elemental creature: a particle at every sixth point of the shadow of its model (counting down), pushed
+// sideways by `drift` along its heading when that is not 0. Only when the creature is close to the camera.
+void fxRunCreatureShimmer(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state,
+                          float scale, float drift)
 {
-    struct Bolt {
-        short p;
-        short q;
-        int id;
-    } *bolts = (Bolt *)((char *)state + 8);
     if (!gameCloseToCamera(&at))
         return;
     if (!model)
         return;
+    int i = modelGetNmShadowPoints(model) - 1;
+    if (i == 0)
+        return;
+    for (; i >= 0; i -= 6) {
+        Point3 p;
+        float f;
+        modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
+        Point3 vel = Point3(0.0f, 0.0f, 0.0f);
+        if (drift != 0.0f) {
+            Point3 push = Point3(icos(heading) * drift, isin(heading) * drift, 0);
+            p += push;
+        }
+        P_AddParticle(&shimmerElementalParticle, &p, &vel, 0.0f);
+    }
+}
+
+// Draft, 114/222 aligned, 0x370 vs 0x378: retail tests the budget only after each spark (`if (acc > 0) do {...} while (budget > 0
+// && acc > 0)`, which came out smaller, 0x360) and orders the additions of the start point differently. Same shape as
+// crispyCritterEffect.
+// Draft of a fire elemental's burst of sparks (like crispyCritterEffect): while the budget (`amount` of 113) lasts, picks a random
+// point of the shadow of its model and throws sparks there for as long as the size of that point (squared, kept in the state)
+// lasts, each with a random start around the point, a random velocity and a random particle parameter.
+void fxRunCreatureFireBurst(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state,
+                            float amount, float scale, float drift)
+{
+    // The start of FxCreatureState (still padding in creature.h; naming the fields there no longer moves Creature::msg_poke).
+    struct BurstState {
+        int point;
+        float left;
+    } *burst = (BurstState *)state;
+    if (!gameCloseToCamera(&at))
+        return;
+    if (!model)
+        return;
+    if (amount > 1.0f)
+        amount = 1.0f;
+    int budget = (int)(amount * 113.0f);
     int count = modelGetNmShadowPoints(model);
     if (!count)
         return;
-    for (int i = 0; i < 3; i++) {
-        Point3 to, from;
+    Point3 push(icos(heading) * drift, isin(heading) * drift, 0);
+    at += push;
+    while (budget > 0) {
+        Point3 p;
         float f;
-        if (bolts[i].id == 0 || eRandStep() < 20000) {
-            bolts[i].id = 0;
-            bolts[i].p = (int)eRandStep() % count;
-            bolts[i].q = (int)eRandStep() % count;
-            modelGetShadowPos(model, anim, at, heading, bolts[i].p, &from, &f, 0, scale);
-            modelGetShadowPos(model, anim, at, heading, bolts[i].q, &to, &f, 0, scale);
-            if (drift != 0.0f) {
-                Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
-                from += push;
-                to += push;
-            }
-            bolts[i].id = P_StartLightning(from, to, 0xCF, 4, 7.779999733f, 4.46999979f, color);
-        } else {
-            if (bolts[i].p > count)
-                bolts[i].p = 0;
-            if (bolts[i].q > count)
-                bolts[i].q = 0;
-            modelGetShadowPos(model, anim, at, heading, bolts[i].p, &from, &f, 0, scale);
-            modelGetShadowPos(model, anim, at, heading, bolts[i].q, &to, &f, 0, scale);
-            if (drift != 0.0f) {
-                Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
-                from += push;
-                to += push;
-            }
-            P_MoveLightning(bolts[i].id, from, to, 0xCF, 4);
-            Point3 v;
-            do {
-                v = Point3((int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f);
-            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-            v.x *= 21.59999847f;
-            v.y *= 21.59999847f;
-            v.z = v.z * 21.59999847f + 1.632999897f;
-            P_AddParticle(&ballSparkParticle_007D6330, &from, &v, 0.0f);
-            if (eRandStep() % 10 == 0) {
-                v *= 0.25f;
-                P_AddParticle(&ballSmokeParticle_007D6380, &from, &v, 0.0f);
-            }
-            do {
-                v = Point3((int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f);
-            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-            v.x *= 21.59999847f;
-            v.y *= 21.59999847f;
-            v.z = v.z * 21.59999847f + 1.632999897f;
-            P_AddParticle(&ballSparkParticle_007D6330, &to, &v, 0.0f);
-            if (eRandStep() % 10 == 0) {
-                v *= 0.25f;
-                P_AddParticle(&ballSmokeParticle_007D6380, &to, &v, 0.0f);
-            }
+        burst->point = (int)eRandStep() % count;
+        modelGetShadowPos(model, anim, at, heading, burst->point, &p, &f, 0, scale);
+        burst->left = f * f;
+        while (burst->left > 0.0f) {
+            burst->left -= 28315000.0f;
+            budget--;
+            float s = f * 0.00001f * 35.35f;
+            Point3 start(((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s);
+            start += p;
+            Point3 vel(((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f);
+            P_AddParticle(&fireElementalBurstParticle, &start, &vel, (int)eRandStep() * 0.0000152587890625f * 0.4f);
+            if (budget <= 0)
+                break;
         }
     }
 }
-#endif
 
-extern ParticleDef ballParticle_007D6010;
-extern ParticleDef trailParticle_007D6060;
-
-// Draft of an explosion of `scale` (1 = a fireball): a burst of 44 ball particles flung from a sphere of 9.8 * scale around it,
-// then scale * 16 sparks that fly out (1.89 * scale), fall (0.02 per frame, in double arithmetic) and leave a trail particle each
-// frame for 40 frames, all within this one call.
-// NONMATCHING draft, 119/369 aligned, size 0x598 vs 0x5e0: retail's frame, the double arithmetic and the unit-sphere loops are scheduled differently, and the
-// 120-spark limit of its frame is a guess from the stack size.
-#ifdef NONMATCHING
-void makeExplosion(Point3 pos, float scale)
+// Draft of the shock effect on a creature: three lightning bolts between random points of its model's shadow (kept in the state as
+// two point numbers and the bolt's id, 8 bytes each from state + 8). A bolt is re-rolled when it has none or 20000 in 65536 of the
+// time, otherwise it follows its two points, and each end spits a spark (and every tenth time a puff of smoke).
+void P_MoveLightning(int id, Point3 from, Point3 to, int alpha, int width);
+void fxRunCreatureShock(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float f0,
+                        float scale, float drift, unsigned int color)
 {
-    struct Spark {
-        Point3 pos;
-        Point3 vel;
-    } sparks[120];
-    int n = (int)(scale * 0.5f * 32.0f);
-    Point3 at, vel, dir;
-    for (int i = 0; i < 44; i++) {
-        do {
-            at.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (dot(at, at) > 1.0f);
-        at *= scale * 9.799999237f;
-        dir = at;
-        float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-        vel.x = dir.x * inv * (scale * 2.059999943f);
-        vel.y = dir.y * inv * (scale * 2.059999943f);
-        vel.z = dir.z * inv * (scale * 2.059999943f);
-        at += pos;
-        P_AddParticle(&ballParticle_007D6010, &at, &vel, (int)eRandStep() * 0.0000152587890625f * 0.1899999976f);
-    }
-    for (int i = 0; i < n; i++) {
-        do {
-            at.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-        sparks[i].vel.x = at.x * (scale * 1.889999986f);
-        sparks[i].vel.y = at.y * (scale * 1.889999986f);
-        sparks[i].vel.z = at.z * (scale * 1.889999986f);
-        sparks[i].pos = pos;
-    }
-    for (int frame = 0; frame < 40; frame++) {
-        for (int i = 0; i < n; i++) {
-            sparks[i].pos += sparks[i].vel;
-            sparks[i].vel.z = (float)((double)sparks[i].vel.z - 0.02);
-            do {
-                at = Point3((int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f);
-            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-            at *= scale * 1.539999962f;
-            P_AddParticle(&trailParticle_007D6060, &sparks[i].pos, &at, (float)frame * 0.02499999851f);
-        }
-    }
-}
-#endif
-
-struct ShooterPlayerSlot {
-    char pad0000[0x5570];
-    GameObject *creature;       // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern ShooterPlayerSlot player[];
-
-// Draft of the wall shooter: it runs every frame while a player is within 720 units, else on the medium list. Every `f54` frames
-// (or while one of its four arrow counters runs) it looks along each of the four directions (a 192 wide, 720 long box) for
-// something with bit 0x40 set and a clear line to it; kind 0 sprays sparks, kind 1 (when that direction's counter is a
-// multiple of 8) shoots a random arrow with its swish sound, and counts the counter down.
-// NONMATCHING draft, 265/449 aligned, size 0x6e8 vs 0x710: written from the m2c output alone; the arguments of worldHitscan and of the arrow's MissileWeapon are guesses.
-#ifdef NONMATCHING
-void Shooter::msg_run()
-{
-    char near = 0;
-    for (int i = 0; i < nmPlayers; i++) {
-        GameObject *p = player[i].creature;
-        if (p) {
-            float dx = pos.x - p->pos.x;
-            float dy = pos.y - p->pos.y;
-            float dz = pos.z - p->pos.z;
-            if (dx * dx + dy * dy + dz * dz < 518400.0f)
-                near = 1;
-        }
-    }
-    if (near != f4C) {
-        if (near)
-            objectAddToRunList(this);
-        else
-            objectAddToMediumRunList(this);
-    }
-    f4C = near;
-    if (f52 == 1) {
-        if (frameNm % (short)f54 == 0) {
-            for (int i = 0; i < 4; i++) {
-                if (f4D[i] == 0)
-                    f4D[i] = 40;
-            }
-        }
-    }
-    if (frameNm % f54 == 0 || f4D[0] + f4D[1] + f4D[2] + f4D[3] != 0) {
-        for (int dir = 0; dir < 4; dir++) {
-            Point3 ray(0.0f, 0.0f, 0.0f);
-            Point3 lo(pos.x, pos.y, pos.z - 60.0f);
-            Point3 hi(pos.x, pos.y, pos.z + 60.0f);
-            switch (dir) {
-            case 0:
-                heading = 0;
-                ray.x = 1.0f;
-                hi.x = pos.x + 720.0f;
-                lo.y = pos.y - 96.0f;
-                hi.y = pos.y + 96.0f;
-                break;
-            case 1:
-                heading = -0x4000;
-                ray.y = -1.0f;
-                lo.x = pos.x - 96.0f;
-                hi.x = pos.x + 96.0f;
-                lo.y = pos.y - 720.0f;
-                break;
-            case 2:
-                heading = -0x8000;
-                ray.x = -1.0f;
-                lo.x = pos.x - 720.0f;
-                lo.y = pos.y - 96.0f;
-                hi.y = pos.y + 96.0f;
-                break;
-            default:
-                heading = 0x4000;
-                ray.y = 1.0f;
-                lo.x = pos.x - 96.0f;
-                hi.x = pos.x + 96.0f;
-                hi.y = pos.y + 720.0f;
-                break;
-            }
-            GameObject *found[256];
-            objectFindInBox(lo, hi, found, 0x100);
-            for (int i = 0; found[i]; i++) {
-                if (!(found[i]->flags & 0x40))
-                    continue;
-                Point3 from(pos.x + icos(heading) * 36.0f, pos.y + isin(heading) * 36.0f, pos.z);
-                if (worldHitscan(world, from, ray, 48.0f, 0) != -1.0f)
-                    continue;
-                if (f52 == 0) {
-                    Point3 vel(icos(heading) * 240.0f, isin(heading) * 240.0f, 0.0f);
-                    Point3 at(pos.x + icos(heading) * 34.0f, pos.y + isin(heading) * 34.0f, pos.z);
-                    int n = (levelFlags & 0x8000) ? 60 : 25;
-                    new (blockAlloc(sizeof(Sparks))) Sparks(at, vel, 0, 0, 0, n, 12, 0, 80);
-                } else if (f52 == 1) {
-                    if (f4D[dir] != 0) {
-                        if ((f4D[dir] & 7) == 0) {
-                            int ang = heading + eRand() % 1000 - 500;
-                            float dx = icos(ang) * 4.0f;
-                            float dy = isin(ang) * 4.0f;
-                            int up = eRand() % 60 - 30;
-                            Point3 vel(dx * 100.0f, dy * 100.0f, (float)up);
-                            Point3 at(pos.x + icos(heading) * 22.0f, pos.y + isin(heading) * 22.0f, pos.z);
-                            char name[0x50];
-                            sprintf(name, D_0046CFD0, eRand() % 5 + 1);
-                            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485098, name), this, 1.0f);
-                            int a = 1;
-                            int b = 6;
-                            if (levelFlags & 0x8000) {
-                                a = 10;
-                                b = 34;
-                            }
-                            new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(0, (_modelHeader *)item::globalItem[0].resource0,
-                                                                                  (_texture *)item::globalItem[0].resource1, at, vel,
-                                                                                  ang - 0x4000, 0, 0, 0, a, b, 0, 0, 10, 4, 0);
-                        }
-                        if (f4D[dir] != 0)
-                            f4D[dir]--;
+    if (gameCloseToCamera(&at) && model) {
+        int count = modelGetNmShadowPoints(model);
+        if (count) {
+            float f;
+            if (f0 > 1.0f)
+                f0 = 1.0f;
+            struct ShockState {
+                char pad00[8];
+                struct Bolt {
+                    short p;
+                    short q;
+                    int id;
+                } bolts[3];
+            } *s = (ShockState *)state;
+            for (int i = 0; i < 3; i++) {
+                if (s->bolts[i].id == 0 || eRandStep() < 20000) {
+                    Point3 from, to;
+                    s->bolts[i].id = 0;
+                    s->bolts[i].p = (int)eRandStep() % count;
+                    s->bolts[i].q = (int)eRandStep() % count;
+                    modelGetShadowPos(model, anim, at, heading, s->bolts[i].p, &from, &f, 0, scale);
+                    modelGetShadowPos(model, anim, at, heading, s->bolts[i].q, &to, &f, 0, scale);
+                    if (drift != 0.0f) {
+                        Point3 push(icos(heading) * drift, isin(heading) * drift, 0);
+                        from += push;
+                        to += push;
+                    }
+                    s->bolts[i].id = P_StartLightning(from, to, 207, 4, 7.78f, 4.47f, color);
+                } else {
+                    if (count < s->bolts[i].p)
+                        s->bolts[i].p = 0;
+                    if (count < s->bolts[i].q)
+                        s->bolts[i].q = 0;
+                    Point3 from, to;
+                    modelGetShadowPos(model, anim, at, heading, s->bolts[i].p, &from, &f, 0, scale);
+                    modelGetShadowPos(model, anim, at, heading, s->bolts[i].q, &to, &f, 0, scale);
+                    if (drift != 0.0f) {
+                        Point3 push(icos(heading) * drift, isin(heading) * drift, 0);
+                        from += push;
+                        to += push;
+                    }
+                    P_MoveLightning(s->bolts[i].id, from, to, (int)(f0 * 94.0f), -1);
+                    Point3 v;
+                    randomInSphere(v);
+                    v *= 21.6f;
+                    v.z += 1.633f;
+                    P_AddParticle(&ballSparkParticle_007D6330, &from, &v, 0.0f);
+                    if (eRandStep() % 10 == 0) {
+                        v *= 0.25f;
+                        P_AddParticle(&ballSmokeParticle_007D6380, &from, &v, 0.0f);
+                    }
+                    Point3 w;
+                    randomInSphere(w);
+                    w *= 21.6f;
+                    w.z += 1.633f;
+                    P_AddParticle(&ballSparkParticle_007D6330, &to, &w, 0.0f);
+                    if (eRandStep() % 10 == 0) {
+                        w *= 0.25f;
+                        P_AddParticle(&ballSmokeParticle_007D6380, &to, &w, 0.0f);
                     }
                 }
             }
         }
     }
 }
+
+extern "C" int abs(int);
+// The distance of two points on the ground.
+inline float flatDistanceOf(const Point3 &a, const Point3 &b)
+{
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+    return sqrtf(dx * dx + dy * dy);
+}
+
+// Which way the tip of a weapon is moving: the heading of its motion since the last frame (from the position of the weapon's
+// attachment point on the holder), or the holder's own heading when it barely moves sideways.
+int fxGetWeaponMotion(_modelHeader *weapon, fxWeaponState *state, Point3 at, short heading, _modelHeader *holder,
+                      AnimationState *anim, int attach)
+{
+    Matrix34 mat;
+    Matrix34 turn;
+    modelGetAttachmentMatrix(holder, anim, weapon->weaponAttach + attach, &mat, 1.0f);
+    matMakeTransYaw(&turn, at, heading + 0x4000);
+    matMul(&mat, &mat, &turn);
+    Point3 now(mat.m[9], mat.m[10], mat.m[11]);
+    Point3 before(state->prevTip.x, state->prevTip.y, state->prevTip.z);
+    Point3 d = now - before;
+    if (flatDistanceOf(now, before) < abs((int)d.z))
+        return heading;
+    return iatan2(d.y, d.x);
+}
+
+// A falling ice chunk: counts its frames down and draws itself spinning around the vertical axis.
+void IceChunk::msg_run()
+{
+    Matrix34 mat;
+    f4C--;
+    matMakeTrans(&mat, pos);
+    matRot(&mat, 2, frameNm * 128);
+    matScale(&mat, 0.8f, 0.8f, 1.0f);
+    _modelHeader *model = (_modelHeader *)lumpFindResource("equipmnt.lmp", "icechunk.vif");
+    _texture *tex = (_texture *)lumpFindResource("equipmnt.lmp", "icechunk.tex");
+    modelDraw(model, tex, 5, pos, &mat, 0, -1, 0, 0);
+}
+
+// A creature turning to ice: twenty ice chunks, one every twentieth of the way round the points of its model's shadow, pushed
+// sideways by `drift` along its heading when that is not 0.
+void fxRunCreatureIce(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float f0,
+                      float scale, float drift)
+{
+    int count = 20;
+    int idx = 0;
+    int step = modelGetNmShadowPoints(model) / count;
+    for (; count > 0; count--) {
+        Point3 p;
+        float f;
+        idx = (idx + step) % modelGetNmShadowPoints(model);
+        modelGetShadowPos(model, anim, at, heading, idx, &p, &f, 0, scale);
+        if (drift != 0.0f) {
+            Point3 push(icos(heading) * drift, isin(heading) * drift, 0);
+            p += push;
+        }
+        new (blockAlloc(sizeof(IceChunk))) IceChunk(p, 0);
+    }
+}
+
+#ifdef NONMATCHING
+// Draft, 122/174 aligned, 0x2b4 vs 0x2b8 with LooseIceChunk's constructor `inline` (retail inlines it here, like IceChunk's in
+// fxRunCreatureIce; as a plain call it is 0x240 and the listed out-of-line constructor would vanish with `inline`). What is left:
+// retail adds `push` to p in the order z, x, y with p read before push is stored, and numbers the saved registers differently
+// (step s5, index s7, &p s6). The permuter can't parse syncRand().
+// A creature turning to ice: the shatter sound, then `n` ice chunks (of random look) at the points of its model's shadow, stepping
+// through them evenly, pushed sideways by `drift` along its heading when that is not 0.
+void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float n,
+                     float scale, float drift)
+{
+    int count = (int)n;
+    int step = modelGetNmShadowPoints(model) / count;
+    char name[64];
+    sprintf(name, "expl_ice%d.anm", (unsigned)syncRand() % 3 + 1);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), at, 1.0f);
+    if (step == 0)
+        return;
+    int idx = 0;
+    for (; count > 0; count--) {
+        Point3 p;
+        float f;
+        idx = (idx + step) % modelGetNmShadowPoints(model);
+        modelGetShadowPos(model, anim, at, heading, idx, &p, &f, 0, scale);
+        int look = 2;
+        int r = (unsigned short)((unsigned)syncRand() % 10);
+        if (r)
+            look = r < 3 ? 3 : 4;
+        if (drift != 0.0f) {
+            Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
+            p = p + push;
+        }
+        new (blockAlloc(sizeof(LooseIceChunk))) LooseIceChunk(p, look);
+    }
+}
 #endif
+
+// Turns a weapon into dust: three dust particles at each point of its shadow, thrown out in random directions.
+void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,
+                    float unused, int attach)
+{
+    Matrix34 mat;
+    Matrix34 turn;
+    modelGetAttachmentMatrix(holder, anim, weapon->weaponAttach + attach, &mat, scale);
+    matMakeTransYaw(&turn, at, heading + 0x4000);
+    matMul(&mat, &mat, &turn);
+    int count = modelGetNmShadowPoints(weapon);
+    for (int i = 0; i < count; i++) {
+        Point3 p;
+        float f;
+        modelGetShadowPos(weapon, &mat, i, &p, &f);
+        for (int k = 0; k < 3; k++) {
+            Point3 dir;
+            inSphere(&dir);
+            dir.x *= 3.45f;
+            dir.y *= 3.45f;
+            dir.z = dir.z * 3.45f - 4.0f;
+            Point3 start;
+            start.x = (float)((int)(eRandStep() % 6) - 3) + p.x;
+            start.y = (float)((int)(eRandStep() % 6) - 3) + p.y;
+            start.z = (float)((int)(eRandStep() % 6) - 3) + p.z;
+            P_AddParticle(&fxDust, &start, &dir, 0.0f);
+        }
+    }
+}
+
+// What is left of the ball lightning effect: only a big local buffer.
+void fxRunBallLightning(fxBallLightningState *state, GameObject *from, GameObject *to, Point3 at, float size, int a, int b)
+{
+    char scratch[0x320];
+}
+
+void PhIce::msg_run()
+{
+    Point3 drift;
+    drift.x = body.vel.x * body.invMass;
+    drift.y = body.vel.y * body.invMass;
+    drift.z = body.vel.z * body.invMass;
+    if (f248++ < 90) {
+        if ((eRand() & 7) == 0)
+            P_AddParticle(&flyingIcePuffParticle, &pos, &drift, 0.0f);
+    }
+    if (f230 && f24C < 3) {
+        for (int i = 0; i < 30; i++) {
+            Point3 vel = scaled(randomUnitDirection(this), (int)eRand() * 0.0000152587890625f * 20.0f);
+            vel.z *= 0.25;
+            if (vel.z < 0.0f)
+                vel.z = -vel.z;
+            vel.x += drift.x;
+            vel.y += drift.y;
+            P_AddParticle(&iceHitParticle, &pos, &vel, 0.0f);
+        }
+        f24C++;
+    }
+    PhProp::msg_run();
+}
+
+// Draft, 135/219 aligned, 0x34c vs 0x374, built with --cflag=-finline-functions (retail inlines PhIce's constructor here, see the
+// progress log). Retail reloads x, y, z from `vel` after the random loop and computes the sum of squares again for the rsqrt
+// (ours reuses the loop test's value), numbers the model / counter registers the other way round and keeps the vapour particle's
+// address in s6. Once the ice sheet
+// of the level has been broken, the block shatters into one flying piece of ice for every second part of its model (each
+// with a random velocity and a trail of vapour puffs thrown in random directions), and deletes itself.
+void Ice::msg_run()
+{
+    Point3 vel;
+    if (scriptGetGameState("iceSheetBroken")) {
+        _modelHeader *model = (_modelHeader *)lumpFindResource(f4C, f58);
+        for (int i = 0; i < model->nmParts; i += 2) {
+            PhIce *chunk = new (blockAlloc(sizeof(PhIce))) PhIce(pos, f4C, f58, f5C, 1 << i, 0x614);
+            if (chunk) {
+                chunk->f234 = 0x14;
+                *(float *)((char *)chunk + 0xFC) = ((int)eRand() * 0.0000152587890625f - 0.5f) * 5.0f;
+                *(float *)((char *)chunk + 0x100) = -100.0f - (int)eRand() * 0.0000152587890625f * 200.0f;
+                chunk->f30 = (int)eRand() * 0.0000152587890625f * 200.0f + 100.0f;
+                chunk->initStuff(0x614);
+            }
+            for (int j = 0; j < 1; j++) {
+                inSphere(this, &vel);
+                vel *= 1.0f / sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
+                float speed = (int)eRand() * 0.0000152587890625f * 10.0f;
+                vel *= speed * 35.0f;
+                vel.z = 0.0f;
+                vel.x *= 0.005f;
+                if (vel.y > 0.0f)
+                    vel.y = -vel.y;
+                P_AddParticle(&vaporParticle, &chunk->pos, &vel, 0.0f);
+            }
+        }
+        delete this;
+    }
+}
+
+// Draft, same size (0x31c), 174/199 aligned: only the stack slots (retail puts the Point3 temporary of the result at 0x50 and
+// `off` at 0x60, ours the other way round) and the order of the two constants held in registers differ.
+// A splash of 407 droplets at `at`: each one starts at a random point of a disc of radius 19.11 around it and flies with a random
+// velocity (flattened sideways, thrown upwards), its particle parameter shrinking the faster it goes up.
+void fxWaterSplash(Point3 at, float unused)
+{
+    for (int i = 0; i < 407; i++) {
+        Point3 vel = randomBallPoint();
+        Point3 p = randomBallPoint();
+        p.z = 0.0f;
+        p = p * 19.11f + at;
+        vel.x *= 40.4f;
+        vel.y *= 40.4f;
+        vel.z = (vel.z + 1.2f) * 14.4f;
+        P_AddParticle(&splashParticle_0042AE10, &p, &vel, 1.0f - vel.z * 3.03f * 0.01f);
+    }
+}
+
+class Camera;
+extern Camera *gameCam;
+extern Point3 worldCameraPos;
+extern ParticleDef flameParticle;
+extern ParticleDef sparkParticle_007D6830;
+extern ParticleDef smokeParticle_007D68D0;
+extern ParticleDef smokeParticleSmall;
+// The smoke, the flames and the two sparks something that flies along burning leaves behind it: at `pos`, going with a part of
+// its speed `vel`, `amount` times as much; the smoke lies a step back with `behind`, and is thin near the camera.
+void fxFlyingFire(Point3 *pos, Point3 *vel, float spread, float amount, bool behind)
+{
+    if (!gameCloseToCamera(pos))
+        return;
+    int near = 0;
+    if (!*(int *)((char *)gameCam + 0x54)) {
+        float dx = pos->x - worldCameraPos.x;
+        float dy = pos->y - worldCameraPos.y;
+        if (dx * dx + dy * dy < 209764.0f)
+            near = 1;
+    }
+    int n = ROUND(amount * 3.0f);
+    Point3 v;
+    Point3 at;
+    Point3 from;
+    if (behind)
+        from = *pos - *vel * 2.0f;
+    else
+        from = *pos;
+    for (int i = 0; i < n; i++) {
+        v = *vel * 0.75f + pointInSphere() * 4.0f;
+        at = from + pointInSphere() * spread;
+        if (near)
+            P_AddParticle(&smokeParticleSmall, &at, &v, 0.0f);
+        else
+            P_AddParticle(&smokeParticle_007D68D0, &at, &v, 0.0f);
+    }
+    n = ROUND(amount * 10.0f);
+    for (int i = 0; i < n; i++) {
+        v = *vel * 0.5f;
+        at = *pos + pointInSphere() * spread;
+        P_AddParticle(&flameParticle, &at, &v, 0.0f);
+    }
+    for (int i = 0; i < 2; i++) {
+        v = *vel * 0.5f + pointInSphere() * 4.0f;
+        at = *pos + pointInSphere() * (spread + 2.0f);
+        P_AddParticle(&sparkParticle_007D6830, &at, &v, 0.0f);
+    }
+}
+
+#ifdef NONMATCHING
+// Draft, 97/166 aligned, 0x2b4 vs 0x280: same structure as DummyDamager::msg_collision (four inline attribute loops, retail's
+// walk two pointers, ours index off a base register, which also costs the extra instructions).
+// Every 20 frames the fire burns what it touches: a player (attribute 0x15 worth 2 or 3 on the two harder difficulties,
+// 1 otherwise) or a creature (worth 8); nothing when the fire's owner is a player and the victim is one too.
+void LooseFire::msg_collision(GameObject *other)
+{
+    if (frameNm % 20 != 0)
+        return;
+    int victimFlags = other->flags;
+    __listNode *node = f4C.first;
+    if (node && (((GameObject *)node->object)->flags & 0x40)) {
+        if (victimFlags & 0x40)
+            return;
+    }
+    item::description desc;
+    if (victimFlags & 0x40) {
+        if (gameDifficulty == 2)
+            setAttribute(&desc, 0x15, 2, 2, 0);
+        else if (gameDifficulty == 3)
+            setAttribute(&desc, 0x15, 3, 3, 0);
+        else
+            setAttribute(&desc, 0x15, 1, 1, 0);
+    } else if (victimFlags & 0x20) {
+        setAttribute(&desc, 0x15, 8, 8, 0);
+    }
+    gameAttackResolver(other, 0, 0.0f, 0.0f, 10000000, 0, 0, 0x100C040, &desc, false);
+}
+#endif
+
+// The `short f54` of FireEffect is read signed (`lh`). A flickering flame: two sprites, an orange one on top of a glowing
+// yellow halo; both fade out over the last 32 frames.
+void FireEffect::msg_draw()
+{
+    char name[32];
+    sprintf(name, "fire%d.tex", f56);
+    ResourceMap map("fx.lmp", name);
+    _texture *tex = (_texture *)map.get();
+    int alpha = 128;
+    if (f50 != 0 && f50 < 32)
+        alpha -= (32 - f50) * 4;
+    int halo = 48;
+    P_FaceSprite(pos + Point3(0, 0, 8.0f), 5.0f, f54 + isin(frameNm << 10) * 250.0f, 0x8B, 0x64, 0x6A, alpha, tex, 0x2000, 3);
+    if (alpha < 48)
+        halo = alpha;
+    P_FaceSprite(pos + Point3(0, 0, 8.0f), 10.0f, (f54 + 5000) + isin(frameNm << 10) * 250.0f, 0xFF, 0x96, 0, halo, haloTexture2, 0, 2);
+}
+
+// Until f5C it puffs out f60 / 10 gas particles a frame from random points within f64 units (the radius grows towards f60);
+// every 30 frames it poisons (attribute 0x17 worth f6C) everything in its box that its owner considers an enemy.
+void poisonGasSpell::msg_run()
+{
+    if (frameNm < f5C) {
+        if (f64 < (float)f60)
+            f64 += 0.5f;
+        for (int i = 0; i < f60 / 10; i++) {
+            Point3 vel, at;
+            inSphere(this, &at);
+            at *= f64;
+            at += pos;
+            inSphere(this, &vel);
+            vel *= 5.0f;
+            P_AddParticle(&gasParticle, &at, &vel, 0.0f);
+        }
+        if (frameNm % 30 == 0 && f4C.first) {
+            GameObject *list[64];
+            float r = (float)(int)f64;
+            Point3 lo(pos.x - r, pos.y - r, pos.z - r);
+            Point3 hi(pos.x + r, pos.y + r, pos.z + r);
+            objectFindInBox(lo, hi, list, 64);
+            for (int i = 0; list[i]; i++) {
+                GameObject *o = list[i];
+                Creature *owner = (Creature *)f4C.first->object;
+                if (owner->isEnemy(o)) {
+                    item::description desc;
+                    setAttribute(&desc, 0x17, f6C, f6C, 0);
+                    gameAttackResolver(o, 0, 0.0f, 0.0f, 100000, 0, 0, 0x1000040, &desc, false);
+                }
+            }
+        }
+    } else {
+        delete this;
+    }
+}
+
+// Until it ends, the cloud puffs out f5C / 10 dust particles a frame from random points within f60 units (the radius
+// grows towards f5C); every second it hurts everything in its box (f68 damage), except Cyclopes when f64 is 0.
+void dustCloud::msg_run()
+{
+    if (frameNm < f58) {
+        if (f60 < (float)f5C)
+            f60 += 0.5f;
+        for (int i = 0; i < f5C / 10; i++) {
+            Point3 vel;
+            Point3 at;
+            inSphere(this, &at);
+            at *= f60;
+            at += pos;
+            inSphere(this, &vel);
+            vel *= 5.0f;
+            P_AddParticle(&hitParticleDust2_007D69C0, &at, &vel, 0.0f);
+        }
+        if (frameNm % 60 == 0) {
+            GameObject *list[64];
+            float r = (float)(int)f60;
+            Point3 lo(pos.x - r, pos.y - r, pos.z - r);
+            Point3 hi(pos.x + r, pos.y + r, pos.z + r);
+            objectFindInBox(lo, hi, list, 64);
+            for (int i = 0; list[i]; i++) {
+                GameObject *o = list[i];
+                if (f64 || !(typeid(*o) == typeid(Cyclops)))
+                    gameAttackResolver(o, 0, (float)f68, (float)f68, 100000, 0, 0, 0x5000040, 0, false);
+            }
+        }
+    } else {
+        delete this;
+    }
+}
+
+// A shaft of light: its colour (f54, f56, f58) fades in over the first 30 frames of its life and out over the last 30; the
+// ambient light takes the faded colour and the model of the cylinder is drawn three times around the shaft, the first
+// one scaled by the fade, the second turning the other way and the third faster.
+void GlowingShaft::msg_draw()
+{
+    short color[4];
+    float fade = 1.0f;
+    float width;
+    int n = f4C;
+    if (n > f50 - 30) {
+        fade = ((float)f50 - n) * 0.033333332f;
+        color[0] = (int)(f54 * fade);
+        color[1] = (int)(f56 * fade);
+        color[2] = (int)(f58 * fade);
+    } else if (n < 30) {
+        fade = n * 0.033333332f;
+        color[0] = (int)(f54 * fade);
+        color[1] = (int)(f56 * fade);
+        color[2] = (int)(f58 * fade);
+    } else {
+        color[0] = f54;
+        color[1] = f56;
+        color[2] = f58;
+    }
+    color[3] = 0;
+    lightSetAmbientColor(color);
+    _modelHeader *model = (_modelHeader *)lumpFindResource("fx.lmp", "cylinder.vif");
+    _texture *tex = (_texture *)lumpFindResource("fx.lmp", "cylinder.tex");
+    Matrix34 mat;
+    width = 1.1369999f;
+    float depth = -(fade + 2.965f);
+    Point3 scale(width, 1.083f, depth);
+    Point3 at = pos + Point3(0, 0, depth + 371.638f);
+    matMakeTrans(&mat, at);
+    matRot(&mat, 2, frameNm * 128);
+    matScale(&mat, scale.x, scale.y, scale.z);
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    matMakeTrans(&mat, at);
+    matRot(&mat, 2, -frameNm * 145);
+    matScale(&mat, scale.x + 0.2f, scale.y + 0.2f, scale.z + 0.2f);
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    matMakeTrans(&mat, at);
+    matRot(&mat, 2, frameNm * 630 / 4);
+    matScale(&mat, scale.x + 0.4f, scale.y + 0.4f, scale.z + 0.4f);
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    lightResetOptionalParams();
+}
+
+// Draws the shard (while its count is 0) with a little ambient light, turned a quarter around and stretched to twice its size
+// along the first axis.
+void FrostStormIceShard::msg_draw()
+{
+    Matrix34 mat;
+    if (f4C == 0) {
+        short ambient[4] = {7, 7, 0x2B, 0x80};
+        lightSetAmbientOffset(ambient);
+        matIdent(&mat);
+        matTrans(&mat, pos.x, pos.y, pos.z);
+        matRot(&mat, 1, -0x3FFF);
+        float size = scale * 0.5f;
+        matScale(&mat, size + size, size, size);
+        _modelHeader *model = (_modelHeader *)lumpFindResource("fx.lmp", "iceshard.vif");
+        _texture *tex = (_texture *)lumpFindResource("fx.lmp", "iceshard.tex");
+        modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
+        lightResetOptionalParams();
+    }
+}
+
+// The shard falls (gravity -0.404) leaving a trail of frost particles, and shatters into a burst of them when it is within 16
+// units of the floor, or when its time is up; after that it is deleted.
+void FrostStormIceShard::msg_run()
+{
+    if (f4C == 0 && expireFrame > frameNm) {
+        vel.z += -0.403998971f;
+        pos += vel;
+        for (int i = 0; i < scale * scale * 4.0727011f / 120.0f; i++) {
+            Point3 at;
+            Point3 v;
+            inSphere(this, &at);
+            at *= 0.85400498f;
+            at += pos;
+            inSphere(this, &v);
+            v *= 1.0780039f;
+            P_AddParticle(&froststormParticle3, &at, &v, 0.0f);
+        }
+        if (pos.z - worldFindHeight(world, pos, radius) < 16.0f)
+            f4C = 1;
+    } else {
+        for (int i = 0; i < scale * scale * 4.0727011f; i++) {
+            Point3 at;
+            Point3 v;
+            inSphere(this, &at);
+            at *= 0.85400498f;
+            at += pos;
+            inSphere(this, &v);
+            v *= 10.780039f;
+            P_AddParticle(&froststormParticle3, &at, &v, 0.0f);
+        }
+        delete this;
+    }
+}
+
+void lightAdd(Light *l);
+__listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
+// NONMATCHING draft from the asm, 52/255 aligned, 0x2f4 vs 0x40c (retail inlines the LightEffect ctor and the Light stores
+// are in another order; the constants D_00480984..98 are declared, not yet named): a blue light (radius `scale` * D_00480984, clamped to [79, 300]) that
+// follows the caster; when the caster's state bits 5-6 are 01 a second, bigger light effect (inlined LightEffect ctor in
+// retail, called here) lasts 80 frames. f60 is dir * D_00480998.
+FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir)
+    : GameObject(pos, 0, 0),
+      light(pos, 0, 128, 255, 150, maxF(79.0f, minF(300.0f, scale * 1.715958f)), 0.7f)
+{
+    flags |= 1;
+    f54 = scale;
+    if ((owner->flags & 0x20) && !(owner->flags & 0x40)) {
+        f50 = (int)((float)frameNm + 40.499997f);
+        f4C = f50 + delay;
+        new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 12.0f), 0.0f, 128.0f, 255.0f, 100.0f, 0.0f, 128.0f, 255.0f, 100.0f, f54 * 2.0f, 0.0f, 0.65f, 1.34f, 0, 1);
+    } else {
+        f50 = 0;
+        f4C = frameNm + delay;
+    }
+    radius = 0;
+    f58 = 1.0f;
+    f5C = count;
+    f60 = dir * 0.016666666f;
+    listOnewayLink(&f6C, (ListHead *)owner, owner);
+    objectAddToRunList(this);
+}
+
+class RainOfFireSpell : public GameObject {
+public:
+    int f4C;
+    int f50;
+    float f54;
+    float f58;
+    int f5C;
+    Point3 f60;
+    ListHead f6C;
+    Light light;           // 0x70
+    int sound;             // 0xAC
+    RainOfFireSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir, AnimationHeader *snd);
+    GameObject *clone();
+    void msg_run();
+};
+int soundPlaySequence(AnimationHeader *a, GameObject *o, float vol);
+// The cloud darkens what is below it. A player's begins later than a monster's, with a light that flares up and sinks.
+RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int damage, GameObject *owner, Point3 dir, AnimationHeader *snd)
+    : GameObject(pos, 0, 0),
+      light(pos, -0x60, -0x60, -0x60, 0, maxF(79.0f, minF(300.0f, scale * 1.715958f)), 0.0f)
+{
+    flags |= 3;
+    f54 = scale;
+    if ((owner->flags & 0x20) && !(owner->flags & 0x40)) {
+        f50 = (int)(frameNm + 40.499997f);
+        f4C = f50 + delay;
+        new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 12.0f), 255.0f, 128.0f, 0.0f, 100.0f, 255.0f, 128.0f, 0.0f, 100.0f, f54 + f54, 0.0f, 0.65f,
+                                                          1.34f, 0, 1);
+    } else {
+        f50 = 0;
+        f4C = frameNm + delay;
+    }
+    radius = 0.0f;
+    f58 = 1.0f;
+    f5C = damage;
+    f60 = dir * 0.016666666f;
+    sound = -1;
+    if (snd)
+        sound = soundPlaySequence(snd, this, 1.0f);
+    listOnewayLink(&f6C, (ListHead *)owner, owner);
+    objectAddToRunList(this);
+}

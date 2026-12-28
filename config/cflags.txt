@@ -16,6 +16,10 @@ src/main/shopdaemon.cpp  -finline-functions
 src/main/displayquestinfo.cpp  -finline-functions
 src/main/hudmsgcallback.cpp  -finline-functions
 src/main/player.cpp  -finline-functions
+src/main/runfrontend.cpp  -finline-functions
+src/main/drawcharactercallback.cpp  -finline-functions
+src/main/playsoundfordlg.cpp  -finline-functions
+src/main/gutchunk.cpp  -finline-functions
 src/main/body.cpp  -finline-functions
 src/main/prop.cpp  -finline-functions
 src/main/kdtreeleaf.cpp  -finline-functions

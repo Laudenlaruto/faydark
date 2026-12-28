@@ -204,6 +204,29 @@ def move_statics(chunks):
                     target = chunks[cj][1]
                     k = next(k for k, l in enumerate(target) if re.match(r"\s*\.section\s+\.text\.", l))
                     target[k:k] = block
+    # and the guard word of a static object with a constructor (`static Camera c;`: _$tmp_0.12 in .sdata)
+    guard = re.compile(r"\s*(_\$tmp_\d+\.\d+):\s*$")
+    for ci in range(len(chunks)):
+        body, i = chunks[ci][1], 0
+        while i < len(body):
+            if not re.match(r"\s*\.sdata\s*$", body[i]):
+                i += 1
+                continue
+            end = i + 1
+            while end < len(body) and (guard.match(body[end]) or re.match(r"\s*\.(align|p2align|type|size|space|word)\b", body[end])):
+                end += 1
+            names = [m[1] for l in body[i:end] if (m := guard.match(l))]
+            use = re.compile(re.escape(names[0]) + r"(?!\d)") if len(names) == 1 else None
+            users = [cj for cj, (_, b) in enumerate(chunks)
+                     if any(use.search(l) for k, l in enumerate(b) if not (cj == ci and i <= k < end))] if use else []
+            if len(users) != 1 or users == [ci]:
+                i = end
+                continue
+            block = body[i:end]
+            del body[i:end]
+            target = chunks[users[0]][1]
+            k = next(k for k, l in enumerate(target) if re.match(r"\s*\.section\s+\.text\.", l))
+            target[k:k] = block
 
 
 def move_eh_entries(chunks, leftovers):

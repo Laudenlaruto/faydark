@@ -178,6 +178,7 @@ char *objectSaveGetFromStringPool(int i)
 void cutRunFrameTask() { cutRunFrame(false); }
 void MC_GetReadyForMainMenu() { resetQuickLoad(); }
 void MC_LoadRamSlot() { loadRamSlot(); }
+
 void gameInitGlobalSounds() { lumpLoad(D_0046C530); }
 int shopItemInList(int id, item::description *d, item::list *l)
 {
@@ -235,14 +236,6 @@ void engineSetScreenColor(int r, int g, int b, int a)
 }
 
 int playerIsRacePlayable(int race) { return typeToResource[race] != 0; }
-
-void hudResetFadeScreen(int a)
-{
-    if (a == 0)
-        fadeDownVal = 0;
-    else
-        fadeDownVal = 128;
-}
 
 int DLG_SetMutex()
 {

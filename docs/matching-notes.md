@@ -1106,3 +1106,8 @@ inline of its own (`area(r)`).
 - Index array members directly (`p->equipped[i] = ...`), not through a cast address: this gives retail's split address.
 - `rand() % 2 != 0` keeps the `sltu` that `rand() & 1` loses.
 - A temporary computed at the top of a loop body is moved out of the loop; lower down it stays.
+
+- A minimum from inline assembly also shows where a repeated `lui` before a join is kept: GCC does not merge delay slots across assembly.
+- A field read through its struct type is scheduled past int stores; the same read through a `char *` cast is not.
+- Tables in .rodata must be declared `const`: it changes the order of the loads.
+- Particle code is mostly `at += push`, `scaleTo(&push, &v, s)` (item.h) and a random point in the unit sphere, by reference or by value: which one decides the addressing.

@@ -741,10 +741,10 @@ public:
 
 class Shooter : public GameObject {
 public:
-    unsigned char f4C;
-    unsigned char f4D[4];
-    unsigned short f52;
-    unsigned short f54;
+    char f4C;
+    char f4D[4];
+    short f52;
+    short f54;
     Shooter(Point3 pos, int heading, char **tagList);
     GameObject *clone();
     void msg_run();
@@ -979,7 +979,7 @@ public:
     float f24C;
     Point3 f250;
     int f25C;
-    unsigned char f260;
+    char f260;                 // the splat where it comes to rest has been made
     GameObject *clone();
     void msg_run();
     void msg_draw();

@@ -138,7 +138,6 @@ extern const char D_004848D8[];         // "circlet"
 void menuSwitch(char **labels, int *actions, int p, int arg);
 extern "C" int sprintf(char *, const char *, ...);
 
-// equipMenu moved to equipmenu.cpp (layout dependent).
 
 void matIdent(Matrix34 *m);
 void matRot(Matrix34 *m, int axis, short angle);

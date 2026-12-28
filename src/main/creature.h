@@ -22,6 +22,10 @@ struct Point2 {
     Point2() {}
     Point2(float ax, float ay) { x = ax; y = ay; }
 #endif
+#ifdef POINT2_DTOR
+    Point2() {}             // for the files that pass it by value: with a destructor it goes by reference, as in retail
+    ~Point2() {}
+#endif
 };
 class GameObject;
 void blockFree(void *p);

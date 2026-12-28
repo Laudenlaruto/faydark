@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): effects, front end, dialogs, the world's loading
+- Matched (23): runFrontEnd__Fv, setSRSInfo__Fv, drawAutoMap__Fv, gameLoadWorld__FPc, gameAutoMapInit__Fi, dialogMsgCallback__FPUci, disintegrationEffect__FP10GameObjectP12_modelHeaderP14AnimationStateG6Point3sffi, fxRunCreatureGlow__FP10GameObjectP12_modelHeaderP14AnimationStateG6Point3sP15FxCreatureStatefffPsT9ifi, fxRunCreatureIce__FP12_modelHeaderP14AnimationStateG6Point3sP15FxCreatureStatefff, msg_run__8GutChunk, msg_run__11MissileTrap, makeExplosion__FG6Point3f, msg_run__7Shooter, fxRunCreatureShock__FP12_modelHeaderP14AnimationStateG6Point3sP15FxCreatureStatefffUi, fxGetWeaponMotion__FP12_modelHeaderP13fxWeaponStateG6Point3sT0P14AnimationStatei, fxFlyingFire__FP6Point3T0ffb, msg_draw__10FireEffect, addEffect__FiG6Point3, gameAttackResolver__FP10GameObjectT0ffiiiiPQ24item11descriptionb, __15FrostStormSpellG6Point3ifiP10GameObjectT1, __15RainOfFireSpellG6Point3ifiP10GameObjectT1P15AnimationHeader, msg_run__11LightEffect, __7ShooterG6Point3iPPc; 19 moved into their units.
+- runfrontend, drawcharactercallback, playsoundfordlg and gutchunk are compiled with -finline-functions; tools/eecc.py gives the guard word of a static object to its function.
+- Accepted: min.s/max.s in gameAttackResolver, LightEffect::msg_run and two constructors (tools/fakematch_exceptions.txt); Shooter's constructor (both branches of a
+  test do the same: retail computes the tested value at 0x1e5d10 and drops it).
+- runDialog is exact only when the drafts are compiled too: still a draft (its loop is a goto: retail hoists nothing out of it).
+
 ## 2026-12-28 (interactive): camera, sound, saved players
 - Matched (9): doNormalCam__6Camera, dualImpulse__7VehicleP7VehicleT1P6Point3T3, MC_CheckPlayerImportOrChange__Fv, loadPlayerInfo__FiPiP12playerStruct, convertPointersToIndicies__Fi, convertIndiciesToPointers__Fi, runAmbient__Fv, soundSetStreamVolume__Fif, MC_SaveLevelEntities__FPc; 9 moved into their units.
 - Accepted on the evidence in tools/fakematch_exceptions.txt: Vehicle::dualImpulse, runAmbient, soundSetStreamVolume, MC_SaveLevelEntities. Camera::doNormalCam has

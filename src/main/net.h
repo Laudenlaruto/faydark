@@ -323,6 +323,9 @@ public:
     void BuildMatrix(float, float, float, Point3 *);
     void StartDialogSwoop(GameObject *, int);
 #endif
+#ifdef CAMERA_SWOOP                     // playsoundfordlg.cpp
+    int AdvanceDialogSwoop(int step, float *progress);
+#endif
 #ifdef CAMERA_RESET                     // gameloop.cpp
     void Reset(int a, int b);
 #endif

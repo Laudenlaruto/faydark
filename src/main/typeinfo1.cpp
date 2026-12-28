@@ -142,9 +142,6 @@ class DiseaseCloud : public GameObject {
 class DarknessProjectile : public GameObject {
     virtual void key();
 };
-class SpellHarmTouch : public Spell {
-    virtual void key();
-};
 class SpellBlindingLight : public Spell {
     virtual void key();
 };
@@ -172,6 +169,5 @@ void LavaTractor::key() {}
 void DiseaseTrail::key() {}
 void DiseaseCloud::key() {}
 void DarknessProjectile::key() {}
-void SpellHarmTouch::key() {}
 void SpellBlindingLight::key() {}
 void PoisonRain::key() {}
