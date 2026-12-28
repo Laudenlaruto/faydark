@@ -6,16 +6,10 @@ class VICSpriteCust {
 public:
     static int GetFaceResourceID(int face, int variant, VICSpriteRace kind);
 
-    static int Race[][8];
+    static int Race[][4][2];
 };
 
-#ifdef NONMATCHING
-// table index codegen differs
 int VICSpriteCust::GetFaceResourceID(int face, int variant, VICSpriteRace kind)
 {
-    int index = face * 2 + int(kind) * 8;
-    if (variant)
-        index++;
-    return Race[0][index];
+    return Race[kind][face][variant != 0];
 }
-#endif

@@ -138,7 +138,7 @@ public:
     int SetStaticLighting(const VIColor32F &color);
     VIColor32F *GetStaticLighting() const;
     void SetZBias(int bias);
-    void CalcClipToScreen();
+    int CalcClipToScreen();
     long GetZBufferReg() const;
 
     char pad0[0xC];

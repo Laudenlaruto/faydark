@@ -19,7 +19,8 @@ src/main/typeinfo5.cpp  -finline-functions -fkeep-inline-functions
 # Snowblind engine, the .srs module (VI* classes): all its divisions keep GCC's
 # zero check (`break 7`); no exception data, like the game.
 # (-G0: the engine never addresses data through gp)
-src/engine/*    -mcheck-zero-division -G0
+# The engine's source says malloc() and free(), names GCC knows; the link turns them into __wrap_malloc and __wrap_free.
+src/engine/*    -mcheck-zero-division -G0 -Isrc/lib/newlib-1.9.0/gccinc -include src/lib/newlib-1.9.0/wrap/malloc.h
 # Retail addresses cerr and the malloc handler absolutely in the expanded allocator code.
 src/engine/sgivector_assign.cpp  -G0
 # MPI: retail defers the small functions to the end (inlining) and addresses its globals absolutely.

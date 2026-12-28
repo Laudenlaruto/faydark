@@ -3,7 +3,7 @@
 
 #include "basicstring.h"
 
-extern "C" void __wrap_free(void *);
+extern "C" void free(void *);
 extern "C" int printf(const char *, ...);
 
 template <class T> class VIArray {
@@ -312,10 +312,7 @@ public:
     virtual ~Encryptor();
 };
 
-// NONMATCHING: retail has bnez where this build emits bnezl.
-#ifdef NONMATCHING
 Encryptor::~Encryptor() {}
-#endif
 
 class VIUDPSocket {
 public:

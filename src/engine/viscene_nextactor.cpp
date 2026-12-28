@@ -54,8 +54,6 @@ int VIScene::GetNextActor(int index) const
     return -1;
 }
 
-#ifdef NONMATCHING
-// address operand order differs
 int VIScene::GetEnvFlags(const VIVect3 &position)
 {
     int region;
@@ -64,6 +62,5 @@ int VIScene::GetEnvFlags(const VIVect3 &position)
     if (mWorld.FindLeaf(position, region, leaf) < 0)
         return -1;
     VIWorldRegionData *data = &mWorld.mRegions[region];
-    return (data->mLeaves + leaf)->mEnvFlags;
+    return data->GetLeaf(leaf).mEnvFlags;
 }
-#endif

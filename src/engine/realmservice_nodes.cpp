@@ -1,5 +1,11 @@
 #define BASICSTRING_ASSIGN
+#define SGIALLOC_INLINE
+#include "sgivector_impl.h"
+#include "sgialloc_impl.h"
 #include "realmattrs.h"
+
+// First in the unit: retail's vector code below knows it already.
+template void* __malloc_alloc_template<0>::_S_oom_malloc(size_t);
 
 namespace Base {
 
@@ -85,36 +91,25 @@ MatchGameNode::MatchGameNode(const MatchGameNode& other)
     : type(other.type), key(other.key), text(other.text), number(other.number), low(other.low),
       high(other.high), level(other.level) {}
 
-#ifdef NONMATCHING
-// NONMATCHING: one instruction off: retail has bnez where the first string release gets bnezl.
 GameStatsNode::GameStatsNode(const GameStatsNode& other)
 {
     name = other.name;
     value = other.value;
 }
-#endif
 
-#ifdef NONMATCHING
-// NONMATCHING: 129/131: retail has bnez where two of the string releases get bnezl.
 GameAttrsNode::GameAttrsNode(const GameAttrsNode& other)
 {
     flag = other.flag;
     name = other.name;
     value = other.value;
 }
-#endif
 
 MatchGameNode::~MatchGameNode() {}
 
 GameStatsNode::~GameStatsNode() {}
 
-#ifdef NONMATCHING
-// NONMATCHING: one instruction off: retail has bnez where the first string release gets bnezl.
 GameAttrsNode::~GameAttrsNode() {}
-#endif
 
-#ifdef NONMATCHING
-// NONMATCHING: one instruction off: retail has bnez where the first string release gets bnezl.
 MatchGameNode& MatchGameNode::operator=(const MatchGameNode& other)
 {
     if (this != &other) {
@@ -128,10 +123,7 @@ MatchGameNode& MatchGameNode::operator=(const MatchGameNode& other)
     }
     return *this;
 }
-#endif
 
-#ifdef NONMATCHING
-// NONMATCHING: one instruction off: retail has bnez where the first string release gets bnezl.
 GameStatsNode& GameStatsNode::operator=(const GameStatsNode& other)
 {
     if (this != &other) {
@@ -140,10 +132,7 @@ GameStatsNode& GameStatsNode::operator=(const GameStatsNode& other)
     }
     return *this;
 }
-#endif
 
-#ifdef NONMATCHING
-// NONMATCHING: 99/101: the same bnez/bnezl difference.
 GameAttrsNode& GameAttrsNode::operator=(const GameAttrsNode& other)
 {
     if (this != &other) {
@@ -153,6 +142,13 @@ GameAttrsNode& GameAttrsNode::operator=(const GameAttrsNode& other)
     }
     return *this;
 }
-#endif
 
 }
+
+using namespace RealmService;
+
+template void vector<GameAttrsNode>::_M_insert_aux(GameAttrsNode*, const GameAttrsNode&);
+template void vector<GameStatsNode>::_M_insert_aux(GameStatsNode*, const GameStatsNode&);
+template vector<MatchGameNode>& vector<MatchGameNode>::operator=(const vector<MatchGameNode>&);
+template vector<GameAttrsNode>& vector<GameAttrsNode>::operator=(const vector<GameAttrsNode>&);
+template vector<GameStatsNode>& vector<GameStatsNode>::operator=(const vector<GameStatsNode>&);

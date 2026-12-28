@@ -16,8 +16,8 @@ void *vtree_lookup(const vtree_t *, const void *);
 void vtree_insert(vtree_t *, void *);
 void *vtree_remove_first(vtree_t *);
 
-extern "C" void *__wrap_malloc(unsigned int);
-extern "C" void __wrap_free(void *);
+extern "C" void *malloc(unsigned int);
+extern "C" void free(void *);
 extern "C" void *memcpy(void *, const void *, unsigned int);
 
 void vset_init(vset_t *a0, vset_cmp_t a1, int a2)
@@ -42,7 +42,7 @@ int vset_add(vset_t *a0, const void *a1)
     if (vtree_lookup(t, a1)) {
         r = 0;
     } else {
-        void *p = __wrap_malloc(t->size + 0x10);
+        void *p = malloc(t->size + 0x10);
         r = -2;
         if (p) {
             memcpy(p, a1, t->size);
@@ -57,5 +57,5 @@ void vset_remove_all(vset_t *a0)
 {
     void *p;
     while ((p = vtree_remove_first((vtree_t *)a0)) != 0)
-        __wrap_free(p);
+        free(p);
 }

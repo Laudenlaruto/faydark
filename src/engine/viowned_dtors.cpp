@@ -3,7 +3,7 @@
 
 #include "basicstring.h"
 
-extern "C" void __wrap_free(void *);
+extern "C" void free(void *);
 extern "C" int printf(const char *, ...);
 extern "C" void *memset(void *, int, unsigned int);
 extern "C" int sceLibnetTerminate(void *);
@@ -243,7 +243,7 @@ TcpManager::~TcpManager()
         count--;
     }
     if (buffer) {
-        __wrap_free(buffer);
+        free(buffer);
         buffer = 0;
         sceLibnetTerminate(net);
     }
@@ -264,7 +264,7 @@ VIUDPSocket::~VIUDPSocket()
 {
     Close();
     if (buffer) {
-        __wrap_free(buffer);
+        free(buffer);
         buffer = 0;
         sceLibnetTerminate(net);
     }
@@ -285,7 +285,7 @@ public:
 VINetworkStatus::~VINetworkStatus()
 {
     if (buffer) {
-        __wrap_free(buffer);
+        free(buffer);
         buffer = 0;
         printf("a1\n");
         sceLibnetTerminate(this);
@@ -325,6 +325,6 @@ public:
 VIGUIStringDataModel::~VIGUIStringDataModel()
 {
     if (text)
-        __wrap_free(text);
+        free(text);
     selected = -1;
 }

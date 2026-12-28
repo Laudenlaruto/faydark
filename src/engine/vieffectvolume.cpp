@@ -2,7 +2,7 @@
 
 #include "vimath.h"
 
-extern "C" void __wrap_free(void *);
+extern "C" void free(void *);
 class VIScene;
 
 class VIEffectVolume {
@@ -100,6 +100,6 @@ void VIEffectVolume::DetachAllResources()
 void VIEffectVolume::FreeParticles()
 {
     if (particles)
-        __wrap_free(particles);
+        free(particles);
     particles = 0;
 }

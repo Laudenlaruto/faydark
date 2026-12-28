@@ -11,22 +11,27 @@
 
 typedef __SIZE_TYPE__ size_t;
 
-extern "C" void* __wrap_malloc(size_t n);
-extern "C" void __wrap_free(void* p);
+// _S_oom_malloc and _S_refill (sgialloc_impl.h).
+#ifndef SGIALLOC_INLINE             // a unit that compiles them as functions of their own defines it empty
+#define SGIALLOC_INLINE inline
+#endif
+
+extern "C" void* malloc(size_t n);
+extern "C" void free(void* p);
 
 template <int inst>
 class __malloc_alloc_template {
 public:
     static void (*__malloc_alloc_oom_handler)();
-    static inline void* _S_oom_malloc(size_t n);
+    static SGIALLOC_INLINE void* _S_oom_malloc(size_t n);
     static void* allocate(size_t n)
     {
-        void* result = __wrap_malloc(n);
+        void* result = malloc(n);
         if (0 == result)
             result = _S_oom_malloc(n);
         return result;
     }
-    static void deallocate(void* p, size_t) { __wrap_free(p); }
+    static void deallocate(void* p, size_t) { free(p); }
 };
 
 template <bool threads, int inst>

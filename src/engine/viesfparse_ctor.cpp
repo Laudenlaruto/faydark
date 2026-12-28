@@ -22,9 +22,15 @@ public:
     VIESFColor mColors[256];
 };
 
-#ifdef NONMATCHING
-// not yet matching: retail's colour loop is shaped differently
-VIESFParse::VIESFParse() : f0(1), f4(0), f8(0), fC(0), f14(0), f18(0), f1C(0), f20(0), f24(0)
+VIESFParse::VIESFParse()
 {
+    f0 = 1;
+    f24 = 0;
+    fC = 0;
+    f14 = 0;
+    f18 = 0;
+    f20 = 0;
+    f1C = 0;
+    f4 = 0;
+    f8 = 0;
 }
-#endif

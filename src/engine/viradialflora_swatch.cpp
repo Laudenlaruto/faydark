@@ -13,7 +13,7 @@ public:
     char pad0[0x4B9C];
     void *f4B9C;
     char pad4BA0[4];
-    void *f4BA4;
+    int f4BA4;
 };
 
 struct VIRadialFloraSwatch {
@@ -29,23 +29,20 @@ public:
 
     VIScene *mScene;
     void *f4;
-    void *f8;
+    int f8;
     char padC[0x20 - 0xC];
     VIRadialFloraSwatch *mSwatches[1];
 };
 
-#ifdef NONMATCHING
-// not yet matching: store order differs
 int VIRadialFloraSystem::Init(VIScene &scene)
 {
     if (Clear() < 0)
         return -1;
-    f8 = scene.f4BA4;
     mScene = &scene;
     f4 = scene.f4B9C;
+    f8 = scene.f4BA4;
     return 0;
 }
-#endif
 
 int VIRadialFloraSystem::ReleaseSwatch(int i)
 {

@@ -68,8 +68,6 @@ VIColor32 VIMaterial::GetLayerColor(int layer) const
 }
 #endif
 
-#ifdef NONMATCHING
-// Register use differs (retail keeps two copies of the layer pointer).
 int VIMaterial::SetLayerModulate(int layer, int on)
 {
     if (on)
@@ -79,7 +77,6 @@ int VIMaterial::SetLayerModulate(int layer, int on)
     dirty = 1;
     return 0;
 }
-#endif
 
 int VIMaterial::SetLayerBlendMode(int layer, VIAlphaBlendMode mode)
 {

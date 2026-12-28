@@ -1,3 +1,4 @@
+#define REALMATTRS_PLAIN_NEW
 #include "realmattrs.h"
 
 namespace RealmService {
@@ -14,11 +15,11 @@ GameStatsImp::GameStatsImp()
 {
 }
 
-MatchGameAttrs::MatchGameAttrs() : imp(new MatchGameAttrsImp)
+MatchGameAttrs::MatchGameAttrs() : imp(new (operator new(sizeof(MatchGameAttrsImp))) MatchGameAttrsImp)
 {
 }
 
-MatchGameAttrs::MatchGameAttrs(const MatchGameAttrs& other) : imp(new MatchGameAttrsImp(*other.imp))
+MatchGameAttrs::MatchGameAttrs(const MatchGameAttrs& other) : imp(new (operator new(sizeof(MatchGameAttrsImp))) MatchGameAttrsImp(*other.imp))
 {
 }
 
@@ -27,27 +28,26 @@ MatchGameAttrs::~MatchGameAttrs()
     delete imp;
 }
 
-#ifdef NONMATCHING
-// 46/47, only beqz/beqzl differ.
 MatchGameAttrs& MatchGameAttrs::operator=(const MatchGameAttrs& other)
 {
     if (this != &other) {
-        delete imp;
-        imp = 0;
+        if (imp) {
+            delete imp;
+            imp = 0;
+        }
         if (other.imp)
-            imp = new MatchGameAttrsImp(*other.imp);
+            imp = new (operator new(sizeof(MatchGameAttrsImp))) MatchGameAttrsImp(*other.imp);
         else
-            imp = new MatchGameAttrsImp;
+            imp = new (operator new(sizeof(MatchGameAttrsImp))) MatchGameAttrsImp;
     }
     return *this;
 }
-#endif
 
-GameAttrs::GameAttrs() : imp(new GameAttrsImp)
+GameAttrs::GameAttrs() : imp(new (operator new(sizeof(GameAttrsImp))) GameAttrsImp)
 {
 }
 
-GameAttrs::GameAttrs(const GameAttrs& other) : imp(new GameAttrsImp(*other.imp))
+GameAttrs::GameAttrs(const GameAttrs& other) : imp(new (operator new(sizeof(GameAttrsImp))) GameAttrsImp(*other.imp))
 {
 }
 
@@ -56,24 +56,21 @@ GameAttrs::~GameAttrs()
     delete imp;
 }
 
-#ifdef NONMATCHING
-// 34/35, only beqz/beqzl differ.
 GameAttrs& GameAttrs::operator=(const GameAttrs& other)
 {
     if (this != &other) {
         delete imp;
         if (other.imp)
-            imp = new GameAttrsImp(*other.imp);
+            imp = new (operator new(sizeof(GameAttrsImp))) GameAttrsImp(*other.imp);
     }
     return *this;
 }
-#endif
 
-GameStats::GameStats() : imp(new GameStatsImp)
+GameStats::GameStats() : imp(new (operator new(sizeof(GameStatsImp))) GameStatsImp)
 {
 }
 
-GameStats::GameStats(const GameStats& other) : imp(new GameStatsImp(*other.imp))
+GameStats::GameStats(const GameStats& other) : imp(new (operator new(sizeof(GameStatsImp))) GameStatsImp(*other.imp))
 {
 }
 
@@ -82,18 +79,15 @@ GameStats::~GameStats()
     delete imp;
 }
 
-#ifdef NONMATCHING
-// 34/35, only beqz/beqzl differ.
 GameStats& GameStats::operator=(const GameStats& other)
 {
     if (this != &other) {
         delete imp;
         if (other.imp)
-            imp = new GameStatsImp(*other.imp);
+            imp = new (operator new(sizeof(GameStatsImp))) GameStatsImp(*other.imp);
     }
     return *this;
 }
-#endif
 
 PlayerImp::PlayerImp() : id(0), flag(false), outcome(eGameOutcome_4)
 {
@@ -107,11 +101,11 @@ void PlayerImp::setPlayerInfo(const unsigned short* name, unsigned int id, bool 
     this->outcome = outcome;
 }
 
-Player::Player() : imp(new PlayerImp)
+Player::Player() : imp(new (operator new(sizeof(PlayerImp))) PlayerImp)
 {
 }
 
-Player::Player(const Player& other) : imp(new PlayerImp(*other.imp))
+Player::Player(const Player& other) : imp(new (operator new(sizeof(PlayerImp))) PlayerImp(*other.imp))
 {
 }
 
@@ -120,17 +114,14 @@ Player::~Player()
     delete imp;
 }
 
-#ifdef NONMATCHING
-// 73/75 aligned: retail tests the string release and other.imp with bnez/beqz, ours with bnezl/beqzl.
 Player& Player::operator=(const Player& other)
 {
     if (this != &other) {
         delete imp;
         if (other.imp)
-            imp = new PlayerImp(*other.imp);
+            imp = new (operator new(sizeof(PlayerImp))) PlayerImp(*other.imp);
     }
     return *this;
 }
-#endif
 
 }

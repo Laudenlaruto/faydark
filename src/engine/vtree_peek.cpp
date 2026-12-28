@@ -1,7 +1,7 @@
 // Extreme-element and teardown members of the engine's intrusive red-black tree. The sentinel
 // node is embedded in the tree; `offset` is where the node sits inside its element.
 
-extern "C" void __wrap_free(void *);
+extern "C" void free(void *);
 
 struct vnode_t {
     int color;
@@ -62,6 +62,6 @@ void vtree_free(vtree_t *tree)
     if (root != &tree->nil) {
         vtree_vnode_free(tree, root->child[0]);
         vtree_vnode_free(tree, root->child[1]);
-        __wrap_free((char *)root - tree->offset);
+        free((char *)root - tree->offset);
     }
 }

@@ -1,7 +1,7 @@
 // VIFlatFileDirectory::Initialize.
 
 extern "C" {
-void __wrap_free(void *ptr);
+void free(void *ptr);
 char *__wrap_strdup(const char *str);
 }
 
@@ -19,7 +19,7 @@ void VIFlatFileDirectory::Initialize(VIFlatFileDirectory *parent, const char *na
     if (name) {
         mParent = parent;
         if (mName) {
-            __wrap_free(mName);
+            free(mName);
         }
         mName = __wrap_strdup(name);
     }

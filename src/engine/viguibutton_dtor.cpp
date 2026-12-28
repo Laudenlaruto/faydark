@@ -1,6 +1,6 @@
 // Destructors of VIGUIText and the buttons.
 
-extern "C" void __wrap_free(void *p);
+extern "C" void free(void *p);
 
 class VIGUIStringDataModel {
 public:
@@ -48,11 +48,11 @@ public:
 VIGUIButton::~VIGUIButton()
 {
     if (mText) {
-        __wrap_free(mText);
+        free(mText);
         mText = 0;
     }
     if (mText2) {
-        __wrap_free(mText2);
+        free(mText2);
         mText2 = 0;
     }
 }

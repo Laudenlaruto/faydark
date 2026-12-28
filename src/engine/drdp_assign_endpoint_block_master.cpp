@@ -14,7 +14,7 @@ struct leader_t {
 extern "C" {
 int memcmp(const void *, const void *, unsigned int);
 int sprintf(char *, const char *, ...);
-void __wrap_free(void *);
+void free(void *);
 }
 
 char *drdp_format_endpoint(char *, unsigned long);
@@ -173,7 +173,7 @@ void drdp_leader_remove_internal(drdp_t *drdp, unsigned long id)
 
     if (leader->connection)
         drdp->leaderRemoveCallback(drdp, leader->connection);
-    __wrap_free(leader);
+    free(leader);
 }
 
 int drdp_has_endpoint(const drdp_t *drdp, const endpoint_t *endpoint)

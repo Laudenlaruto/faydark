@@ -6,7 +6,7 @@ extern "C" {
 unsigned int strlen(const char *);
 char *strcpy(char *, const char *);
 char *strncpy(char *, const char *, unsigned int);
-void *__wrap_malloc(unsigned int);
+void *malloc(unsigned int);
 void *memcpy(void *, const void *, unsigned int);
 char *strlwr(char *);
 char *strupr(char *);
@@ -319,8 +319,6 @@ int VIString::strlen16(const unsigned short *s)
     return n;
 }
 
-#ifdef NONMATCHING
-// 34/35 identical; the length loop branch is bnezl here, bnez in retail.
 unsigned short *VIString::strdup16(const unsigned short *s)
 {
     int n = 0;
@@ -330,12 +328,11 @@ unsigned short *VIString::strdup16(const unsigned short *s)
         while (s[n]);
     }
     unsigned int size = n * 2 + 2;
-    unsigned short *p = (unsigned short *)__wrap_malloc(size);
+    unsigned short *p = (unsigned short *)malloc(size);
     if (p)
         memcpy(p, s, size);
     return p;
 }
-#endif
 
 // Windows-1252 to UTF-16.
 unsigned short VIString::char8to16(char c)

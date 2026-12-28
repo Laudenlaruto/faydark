@@ -104,20 +104,14 @@ void VIBBox::Bound(int first, const VIVect3 &p)
     }
 }
 
-#ifdef NONMATCHING
-// 11/43, 4 bytes short: same tests; ours copies `this` into a2 first, retail uses a0 throughout.
 // The sphere lies wholly outside one of the box's faces (1), so it can be culled.
 int VIBBox::CullIntersect(const VISphere &s) const
 {
-    if (s.r < min[0] - s.c[0]) return 1;
-    if (s.r < min[1] - s.c[1]) return 1;
-    if (s.r < min[2] - s.c[2]) return 1;
-    if (s.r < s.c[0] - max.x) return 1;
-    if (s.r < s.c[1] - max.y) return 1;
-    if (s.r < s.c[2] - max.z) return 1;
+    if (min[0] - s.c[0] > s.r || min[1] - s.c[1] > s.r || min[2] - s.c[2] > s.r
+        || s.c[0] - max.x > s.r || s.c[1] - max.y > s.r || s.c[2] - max.z > s.r)
+        return 1;
     return 0;
 }
-#endif
 
 // The 8 corners.
 int VIBBox::Store(VIVect3 *corners) const

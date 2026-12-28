@@ -4,7 +4,7 @@
 #include "vicontainers.h"
 #include "vimap.h"
 
-extern "C" void __wrap_free(void *);
+extern "C" void free(void *);
 extern "C" void *memset(void *, int, unsigned int);
 
 class VIMatrix44 {
@@ -62,11 +62,11 @@ public:
     virtual ~VIFlatFile()
     {
         if (data) {
-            __wrap_free(data);
+            free(data);
             data = 0;
         }
         if (names) {
-            __wrap_free(names);
+            free(names);
             names = 0;
         }
         handle = -1;
@@ -165,11 +165,11 @@ VIGUIComboBox::~VIGUIComboBox()
         char *item = *(char **)it;
         int next = items.Erase(it);
         if (item)
-            __wrap_free(item);
+            free(item);
         it = next;
     }
     if (buffer) {
-        __wrap_free(buffer);
+        free(buffer);
         buffer = 0;
     }
 }
@@ -181,21 +181,23 @@ public:
 
     virtual ~VIWnd();
     void RemoveChild(VIWnd *child);
+    VIWnd *Child(int i)
+    {
+        VISet<VIWnd *>::Node *node = &children.nodes[i];
+        return node->key;
+    }
 };
 
-// NONMATCHING: retail computes the node offset before loading the node array.
-#ifdef NONMATCHING
 VIWnd::~VIWnd()
 {
     for (int it = children.Begin(); it != children.End();) {
         int next = children.Next(it);
-        VIWnd *child = children.nodes[it].key;
+        VIWnd *child = Child(it);
         it = next;
         RemoveChild(child);
         delete child;
     }
 }
-#endif
 
 class VIGUISelectionGrid {
 public:

@@ -1073,3 +1073,9 @@ inline of its own (`area(r)`).
 - An early `return` in an inline function gives the reversed float compare (`c.lt.s` / `bc1t`) that an `if` around the block does not.
 - The last step of a function in front of the others, with a jump over it: the original was a loop left by `break` (BSAFE's error handling). Needs the owner's yes.
 - `list[i]` and `*p++` give different loops: if retail tests the first element through the original pointer, it was an index.
+- A callee that cannot throw changes the delay slots before calls to it: the C library's names (malloc, free), `throw()`, or a function defined above in
+  the same file.
+- With `-G0` the `extern int x[]` trick for globals is wrong: plain variables match.
+- An address built as base + (index * size + 16n) + a small offset: the struct has a 64-bit member, or the array's real offset differs.
+- The engine mostly sets one `result` variable in every branch and returns once.
+- For the operand order of `addu`, use an inline accessor that returns a reference.

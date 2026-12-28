@@ -35,12 +35,9 @@ public:
     VISphere mSphere;
 };
 
-#ifdef NONMATCHING
-// not yet matching
 int VIStreamAudioSprite::Init(const VIBBox &box)
 {
     mBox = box;
-    mSphere.Init(box);
+    mSphere.Init(mBox);
     return 0;
 }
-#endif

@@ -290,8 +290,6 @@ VIColor32F *VIRaster::GetStaticLighting() const
     return SPR_STATIC_LIGHTING;
 }
 
-#ifdef NONMATCHING
-// Only the order of the final register restores differs.
 void VIRaster::SetZBias(int bias)
 {
     if (bias > 0)
@@ -301,7 +299,6 @@ void VIRaster::SetZBias(int bias)
     CalcClipToScreen();
     lightsDirty = 1;
 }
-#endif
 
 long VIRaster::GetZBufferReg() const
 {

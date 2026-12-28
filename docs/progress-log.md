@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-28 (interactive): the engine calls malloc() and free()
+- 288 more engine functions, 130 moved to other files (the RealmService destructors: their code depends on what stands before them in the file).
+- config/cflags.txt: src/engine is compiled with wrap/malloc.h, and its source says malloc() and free(). With the names __wrap_malloc and __wrap_free
+  GCC does not know that the calls cannot throw and writes `bnezl` where retail has `bnez`.
+- Open: the `unpack` functions (retail stores each value back after reading it), eleven RealmGatewayAPI requests (order of the argument moves).
+
 ## 2026-12-28 (interactive): RSA BSAFE Crypto-C
 - New: src/lib/bsafe (404 more functions, 3 moved there from src/engine). No source of it is public: written from retail's instructions. How it was
   built (the engine's compiler, -O2 -G0, no strict aliasing) and the evidence: its README.md.

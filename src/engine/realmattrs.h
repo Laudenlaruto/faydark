@@ -6,8 +6,10 @@
 #include "realmblob.h"
 #include "placementnew.h"
 
+#ifndef REALMATTRS_PLAIN_NEW     // realmservice_handles.cpp allocates and constructs in two steps
 // The engine declares operator new as not throwing, so new-expressions check for null.
 void* operator new(__SIZE_TYPE__) throw();
+#endif
 
 #ifndef SGI_VECTOR_H
 // SGI containers, declared only: engine units cannot include the library headers.

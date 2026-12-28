@@ -35,24 +35,23 @@ unsigned short *textGetString(char *name)
     return (unsigned short *)(((int)*slot + len + 2) & ~1);
 }
 
-#ifdef NONMATCHING
-// Same hoisting of the table address as textRemoveText.
+// Puts every record of a text block into the table: the key, then the text at the next even address.
 void textAddText(void *buf)
 {
     char *rec = (char *)buf;
     while (*rec) {
         int len = strlen(rec);
-        int idx = hashKey(rec, len);
+        short idx = hashKey(rec, len);
         while (table[idx])
             idx = (idx + 1) & 0x1FFF;
         table[idx] = rec;
-        short *t = (short *)(((int)rec + len + 2) & ~1);
+        rec = (char *)(((int)rec + len + 2) & ~1);
+        short *t = (short *)rec;
         while (*t)
             t++;
         rec = (char *)(t + 1);
     }
 }
-#endif
 
 // Takes every key of a text block out of the table.
 void textRemoveText(void *buf)

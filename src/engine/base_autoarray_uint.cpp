@@ -14,9 +14,10 @@ inline void put(ByteStream& stream, unsigned int v)
 #include "autoarray.h"
 
 template void Base::AutoArray<unsigned int>::pack(Base::ByteStream&) const;
+template Base::AutoArray<unsigned int>::~AutoArray();
 
 #ifdef NONMATCHING
-// Destructor: one bnez is bnezl in ours. unpack: retail stores the count back to its stack slot after reading
+// unpack: retail stores the count back to its stack slot after reading
 // it (see realmservice_messages.cpp).
 template class Base::AutoArray<unsigned int>;
 #endif

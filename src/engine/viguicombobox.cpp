@@ -1,6 +1,6 @@
 // Small accessors of srs/VIGUIComboBox. The classes are partial: only the members these functions touch.
 
-extern "C" void __wrap_free(void *);
+extern "C" void free(void *);
 extern "C" char *__wrap_strdup(const char *);
 
 class VIGUIComboBox {
@@ -30,7 +30,7 @@ void VIGUIComboBox::SetPopupSize(int a0, int a1)
 void VIGUIComboBox::SetAction(const char *a0)
 {
     if (f12C)
-        __wrap_free(f12C);
+        free(f12C);
     if (a0)
         f12C = __wrap_strdup(a0);
     else

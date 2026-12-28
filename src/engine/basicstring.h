@@ -5,7 +5,7 @@
 
 typedef __SIZE_TYPE__ size_t;
 
-extern "C" void __wrap_free(void* p);
+extern "C" void free(void* p);
 extern "C" size_t strlen(const char* s);
 
 template <class charT>
@@ -30,7 +30,7 @@ struct string_char_traits<char> {
 template <int inst>
 class __malloc_alloc_template {
 public:
-    static void deallocate(void* p, size_t) { __wrap_free(p); }
+    static void deallocate(void* p, size_t) { free(p); }
 };
 
 template <bool threads, int inst>

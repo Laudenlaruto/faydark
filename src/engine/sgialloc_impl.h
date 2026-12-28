@@ -18,7 +18,7 @@ ostream& endl(ostream& os);
 extern "C" void exit(int status);
 
 template <int inst>
-inline void* __malloc_alloc_template<inst>::_S_oom_malloc(size_t n)
+SGIALLOC_INLINE void* __malloc_alloc_template<inst>::_S_oom_malloc(size_t n)
 {
     void (*handler)();
     void* result;
@@ -30,14 +30,14 @@ inline void* __malloc_alloc_template<inst>::_S_oom_malloc(size_t n)
             exit(1);
         }
         (*handler)();
-        result = __wrap_malloc(n);
+        result = malloc(n);
         if (result)
             return result;
     }
 }
 
 template <bool threads, int inst>
-inline void* __default_alloc_template<threads, inst>::_S_refill(size_t n)
+SGIALLOC_INLINE void* __default_alloc_template<threads, inst>::_S_refill(size_t n)
 {
     int nobjs = 20;
     char* chunk = _S_chunk_alloc(n, nobjs);

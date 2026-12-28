@@ -31,20 +31,23 @@ public:
     int mZone;
     char pad448[0x4B9C - 0x448];
     void *mRaster;
+
+    VISprite *Sprite(int i)
+    {
+        VISpriteEntry &entry = mSprites[i];
+        return entry.sprite;
+    }
 };
 
-#ifdef NONMATCHING
-// not yet matching: instruction scheduling and return paths differ
 int VIScene::RasterUISprite(VICamera &camera, int id, unsigned int color)
 {
     int zone = mZone;
-    void *raster = mRaster;
 
     mZone = -1;
-    if (!raster || mSprites[id].sprite->Raster(camera, *this, raster, color) < 0) {
+    if (!mRaster)
         return -1;
-    }
+    if (Sprite(id)->Raster(camera, *this, mRaster, color) < 0)
+        return -1;
     mZone = zone;
     return 0;
 }
-#endif

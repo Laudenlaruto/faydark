@@ -3,7 +3,7 @@
 struct sceInetPollFd;
 extern "C" int sceInetPoll(void *, int, sceInetPollFd *, int, int);
 
-extern "C" void __wrap_free(void *);
+extern "C" void free(void *);
 extern "C" char *__wrap_strdup(const char *);
 extern "C" int sceInetRecv(void *, int, int, void *, int, int *, int);
 
@@ -53,7 +53,7 @@ int VITCPSocket2::Poll(sceInetPollFd *a0, int a1, int a2)
 void VITCPSocket2::SetServer(const char *a0)
 {
     if (f0) {
-        __wrap_free(f0);
+        free(f0);
         f0 = 0;
     }
     if (a0)

@@ -30,11 +30,13 @@ public:
     char pad3F0[0x4B9C - 0x3F0];
     void *mRaster;
 
-    VISprite *Sprite(int i) { return (i + mSprites)->sprite; }
+    VISprite *Sprite(int i)
+    {
+        VISpriteEntry &entry = mSprites[i];
+        return entry.sprite;
+    }
 };
 
-#ifdef NONMATCHING
-// not yet matching: addu operand order
 int VIScene::RasterSprite(VICamera &camera, int id, unsigned int color)
 {
     if (!mRaster) {
@@ -42,4 +44,3 @@ int VIScene::RasterSprite(VICamera &camera, int id, unsigned int color)
     }
     return Sprite(id)->Raster(camera, *this, mRaster, color);
 }
-#endif

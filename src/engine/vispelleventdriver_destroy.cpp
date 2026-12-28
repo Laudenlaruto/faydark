@@ -33,12 +33,12 @@ public:
     char pad50[8];
     VILList mFree;
 
-    VISpellEventNode *Find(VISpellEvent *event)
+    VISpellEventNode *Find(int id)
     {
         VISpellEventNode *node;
 
         for (node = mEmitters; node->next; node = (VISpellEventNode *)node->next) {
-            if (node->event->id == event->id && node->event->type == 3) {
+            if (node->event->id == id && node->event->type == 3) {
                 return node;
             }
         }
@@ -46,11 +46,9 @@ public:
     }
 };
 
-#ifdef NONMATCHING
-// not yet matching: register allocation in the list search
 int VISpellEventDriver::NewDestroyEmitter(VISpellEvent *event)
 {
-    VISpellEventNode *found = Find(event);
+    VISpellEventNode *found = Find(event->id);
 
     if (found) {
         found->Remove();
@@ -58,4 +56,3 @@ int VISpellEventDriver::NewDestroyEmitter(VISpellEvent *event)
     }
     return 0;
 }
-#endif

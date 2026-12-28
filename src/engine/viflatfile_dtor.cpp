@@ -1,6 +1,6 @@
 // VIFlatFile destructor.
 
-extern "C" void __wrap_free(void *);
+extern "C" void free(void *);
 
 class VIFlatFileLayout {
 public:
@@ -19,11 +19,11 @@ public:
 VIFlatFile::~VIFlatFile()
 {
     if (f0) {
-        __wrap_free(f0);
+        free(f0);
         f0 = 0;
     }
     if (f4) {
-        __wrap_free(f4);
+        free(f4);
         f4 = 0;
     }
     f8 = -1;

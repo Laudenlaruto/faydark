@@ -2,7 +2,7 @@
 
 extern "C" int printf(const char *, ...);
 extern "C" void *__wrap_memalign(int, int);
-extern "C" void __wrap_free(void *);
+extern "C" void free(void *);
 extern "C" void sceLibnetInitialize(void *, int, int, int);
 extern "C" void sceLibnetTerminate(void *);
 
@@ -40,11 +40,11 @@ VITCPSocket2::VITCPSocket2(const char *server, int port)
 VITCPSocket2::~VITCPSocket2()
 {
     if (f0) {
-        __wrap_free(f0);
+        free(f0);
         f0 = 0;
     }
     if (fC) {
-        __wrap_free(fC);
+        free(fC);
         fC = 0;
         sceLibnetTerminate(f10);
     }

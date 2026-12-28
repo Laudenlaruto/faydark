@@ -60,7 +60,7 @@ struct VIMaterialLayer {
     VIMatrix33 matrix;                                  // 0x10
     float lodBias;                                      // 0x34
     VIVect2 uvRate;                                     // 0x38
-    int unknown40[20];
+    long unknown40[10];                                 // 0x40: 64-bit, as the addresses of a layer's fields show
 };
 struct VIMaterial {
     int unknown0[3];

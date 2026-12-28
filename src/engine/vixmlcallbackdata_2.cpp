@@ -3,7 +3,7 @@
 struct _xmlNode;
 extern "C" char *xmlGetProp(_xmlNode *node, const char *name);
 extern "C" int atoi(const char *s);
-extern "C" void __wrap_free(void *p);
+extern "C" void free(void *p);
 
 class VIXMLCallbackData {
 public:
@@ -22,7 +22,7 @@ int VIXMLCallbackData::GetIntegerAttribute(const char *name, int value)
         s = xmlGetProp(node, name);
     if (s) {
         value = atoi(s);
-        __wrap_free(s);
+        free(s);
     }
     return value;
 }

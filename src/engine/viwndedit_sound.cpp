@@ -4,7 +4,7 @@ enum VIUISoundId { SOUND_9 = 9, SOUND_11 = 11 };
 
 class VIUI {
 public:
-    void SoundPlay(VIUISoundId id);
+    int SoundPlay(VIUISoundId id);
 };
 
 class VIWnd {
@@ -17,14 +17,7 @@ public:
     void PlayActionSound(bool ok);
 };
 
-#ifdef NONMATCHING
-// conditional move operands differ
 void VIWndEdit::PlayActionSound(bool ok)
 {
-    VIUISoundId id = SOUND_11;
-    if (!ok) {
-        id = SOUND_9;
-    }
-    mUI->SoundPlay(id);
+    mUI->SoundPlay(ok ? SOUND_11 : SOUND_9);
 }
-#endif
