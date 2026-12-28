@@ -95,7 +95,6 @@ template <class T> inline float randf(T *o) { return (float)(int)o->eRand() * 0.
 // Complete and identical to retail with the switched-off marks: retail's frame has 16 bytes at sp+0 for stack arguments though no
 // call here has any, and 64 unused bytes at sp+0xE0 between the last loop's vectors and the arguments of DiseaseTrail's
 // constructor. Without the marks 15 instructions and 41 registers differ.
-#ifdef NONMATCHING
 // Particles between the last piece of the trail and p; when p is far enough from it a new piece is laid there.
 void SpellDiseaseTrail::run(Point3 p, short heading)
 {
@@ -148,4 +147,3 @@ void SpellDiseaseTrail::run(Point3 p, short heading)
         delete this;
     }
 }
-#endif

@@ -10328,3 +10328,5 @@ __9FireStormiP10GameObjectG6Point3P5Skill src/main/firestorm.cpp
 __17GroundPoundEffectG6Point3sP5SkilliP8Creature src/main/skillgroundpound.cpp
 __10PoisonRainiP10GameObjectG6Point3P5SkillP15AnimationHeader src/main/poisonrainctor.cpp
 __15SpellFireFlaresiP8CreatureG6Point3P5Skill src/main/spellfireflares.cpp
+gameLoop__Fv src/main/gameloop.cpp
+run__17SpellDiseaseTrailG6Point3s src/main/spelldiseasetrailrun.cpp

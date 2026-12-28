@@ -171,7 +171,6 @@ inline unsigned int randomNumber()
 
 // Complete and identical to retail with this inline assembly: outside a network game retail seeds its two random number
 // generators from the cycle counter (two `mfc0 $9`), and that instruction has no C++ form.
-#ifdef NONMATCHING
 inline unsigned int cycleCount()
 {
     unsigned int count;
@@ -441,4 +440,3 @@ void gameLoop()
     if (gameBailFromGameLoop == 101)
         frontEndInit(1);
 }
-#endif
