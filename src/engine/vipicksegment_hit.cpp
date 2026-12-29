@@ -13,11 +13,8 @@ public:
     float mDistance;
 };
 
-#ifdef NONMATCHING
-// float register allocation differs
 VIVect3 VIPickSegment::GetHitPoint()
 {
     VIVect3 way = mDirection * mDistance;
     return VIVect3(way.x + mStart.x, way.y + mStart.y, way.z + mStart.z);
 }
-#endif

@@ -18,7 +18,7 @@ public:
 
 class VICameraEffect {
 public:
-    int Apply(VIVect3 &position, VIVect3 &direction);
+    void Apply(VIVect3 &position, VIVect3 &direction);
 };
 
 class VIFlyCamera {
@@ -146,8 +146,6 @@ int VIFlyCamera::InitCameraIntermediate()
     return 0;
 }
 
-#ifdef NONMATCHING
-// 58/60: retail loads the position's x before its y.
 int VIFlyCamera::SetCamera(VICamera &camera, VIScene &scene)
 {
     VIVect3 at;
@@ -160,4 +158,3 @@ int VIFlyCamera::SetCamera(VICamera &camera, VIScene &scene)
     camera(shownAt, shownDirection);
     return 0;
 }
-#endif

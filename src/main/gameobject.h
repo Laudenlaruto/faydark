@@ -333,12 +333,14 @@ public:
     void msg_run();
 #endif
 #ifdef WEBTRAP_CTOR             // webtrapctor.cpp
+#ifndef NONMATCHING             // declared above
     WebTrap(Point3 a, Point3 b);
+#endif
     WebTrap(Point3 at, short h, char **tags);
 #endif
     void msg_draw();
     GameObject *clone();
-#ifdef WEBTRAP_RUN  // webtraprun.cpp
+#if defined(WEBTRAP_RUN) && !defined(NONMATCHING)  // webtraprun.cpp
     void msg_run();
 #endif
 };

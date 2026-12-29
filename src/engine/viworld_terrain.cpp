@@ -36,21 +36,12 @@ struct VIIntArray {
     int *data;
 };
 
-inline int VIClamp(int value, int low, int high)
-{
-    if (value < low)
-        value = low;
-    if (value > high)
-        value = high;
-    return value;
-}
-
 class VIWorld {
 public:
     int RenderByFrustum(VISceneRendVars &vars);
     int RenderByVolume(VISceneRendVars &vars);
     int CalcTerrainProfile(const VIVect3 &pos) const;
-    void CalcTerrainCell(const VIVect3 &pos, int &row, int &col) const;
+    int CalcTerrainCell(const VIVect3 &pos, int &row, int &col) const;
     int CalcTerrainCellBVolume(int row, int col, VIBBox &box) const;
 
     bool IsEmpty() const { if (tree.root || leafZone.count) return false; return true; }
@@ -83,9 +74,6 @@ int VIWorld::RenderByFrustum(VISceneRendVars &vars)
     return vars.clip->Pop() < 0 ? -1 : 0;
 }
 
-#ifdef NONMATCHING
-// Register allocation / load order differs from retail (profile lookup 11/21,
-// cell clamp 27/55, cell box 7/65).
 int VIWorld::CalcTerrainProfile(const VIVect3 &pos) const
 {
     int row, col;
@@ -94,7 +82,7 @@ int VIWorld::CalcTerrainProfile(const VIVect3 &pos) const
     return profiles[index];
 }
 
-void VIWorld::CalcTerrainCell(const VIVect3 &pos, int &row, int &col) const
+int VIWorld::CalcTerrainCell(const VIVect3 &pos, int &row, int &col) const
 {
     float size = zoneSize;
     float scale = (float)cells / size;
@@ -104,24 +92,25 @@ void VIWorld::CalcTerrainCell(const VIVect3 &pos, int &row, int &col) const
     rel[2] += half;
     row = (int)(rel[2] * scale);
     col = (int)(rel[0] * scale);
-    row = VIClamp(row, 0, rows * cells - 1);
-    col = VIClamp(col, 0, cols * cells - 1);
+    row = (row >? 0) <? (rows * cells - 1);
+    col = (col >? 0) <? (cols * cells - 1);
+    return 0;
 }
 
 int VIWorld::CalcTerrainCellBVolume(int row, int col, VIBBox &box) const
 {
     float size = zoneSize / (float)cells;
-    box.min.x = col * size;
+    box.min[0] = col * size;
     box.min[1] = bounds.min[1];
-    box.min.z = row * size;
-    box.max.x = (col + 1) * size;
-    box.max.y = bounds.max.y;
-    box.max.z = (row + 1) * size;
+    box.min[2] = row * size;
+    box.max[0] = (col + 1) * size;
+    box.max[1] = bounds.max[1];
+    box.max[2] = (row + 1) * size;
     if (type == 1) {
-        VIVect3 offset(-origin.x, -origin.y, -origin.z);
+        const VIVect3 &at = origin;
+        VIVect3 offset(-at.x, -at.y, -at.z);
         box.min += offset;
         box.max += offset;
     }
     return 0;
 }
-#endif

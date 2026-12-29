@@ -2,6 +2,7 @@
 #define SAVEPOINT_RUN           // its fields in gameobject.h
 #define CAMERA_RESET            // Camera::Reset in net.h
 #include "gameobject.h"
+#include "attribute.h"          // as in container.cpp; without it seven instructions take other registers (0x215410..0x21544C)
 #include "math3d.h"
 #include "particle.h"
 #include "light.h"
@@ -40,10 +41,6 @@ static inline void lightSetRadius(Light *l, float radius)
 // A random number from 0 to 1.
 static inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
-#ifdef NONMATCHING
-// NONMATCHING: 599 of 606, same size and frame: only at gameDeathTimerSingle[dead] (0x215410..0x21544C), where retail adds the index to the
-// address in $a0 (addu a0,a0,v0), ours the address to the index in $a1. With `short *t = gameDeathTimerSingle; t += dead;` one word is left (the order
-// of the two operands of that addu).
 // The savepoint. While the game is saved at it (f84) the crystal rises and for four frames (fCC) a ring of sparks flies from it; lit
 // (f80) it turns and its light breathes, or it throws up particles once it has saved by itself. Every eighth frame it looks who stands
 // on it: a dead player is raised beside the others, and when all are there (and were away since the last time) the game is saved.
@@ -141,4 +138,3 @@ void Savepoint::msg_run()
         }
     }
 }
-#endif

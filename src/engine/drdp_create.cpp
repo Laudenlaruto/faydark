@@ -10,13 +10,18 @@ struct route_cache_t { int unknown[24]; };
 struct bandwidth_t { int unknown[12]; };
 struct drdp_t;
 
+struct ipaddr4_t {
+    unsigned char byte[4];
+};
+
 struct ipaddress_t {
-    unsigned char ip[4];
+    ipaddr4_t ip;
     unsigned short port;
 };
 
 struct drdp_addr_t {
-    ipaddress_t ip;
+    ipaddr4_t ip;
+    unsigned short port;
 };
 
 typedef int (*compare_t)(const void *a, const void *b);
@@ -75,7 +80,7 @@ void bandwidth_init(bandwidth_t *bandwidth, int a, int b);
 void route_table_init(route_table_t *table, unsigned long first, unsigned long last);
 void route_cache_init(route_cache_t *cache);
 void vtree_init(vtree_t *tree, int node, compare_t compare, int key);
-int vtree_insert(vtree_t *tree, void *item);
+void vtree_insert(vtree_t *tree, void *item);
 void vlist_init(vlist_t *list, int link, compare_t compare, int key);
 int endpoint_get_vnode_offset(int which);
 int endpoint_get_key_offset(int which);
@@ -95,26 +100,62 @@ void default_callback_leader_remove(drdp_t *drdp, connection_t *connection);
 void drdp_assign_endpoint_block_master(drdp_t *drdp);
 void drdp_destroy(drdp_t *drdp);
 
+inline void endpoints_init(vtree_t *endpoints)
+{
+    vtree_init(endpoints, endpoint_get_vnode_offset(0), (compare_t)uns64_cmp, endpoint_get_key_offset(0));
+}
+
+inline void routes_by_desired_flush_time_init(vtree_t *routes)
+{
+    vtree_init(routes, route_get_vnode_offset(0), (compare_t)uns32_cmp, route_get_key_offset(0));
+}
+
+inline void routes_init(vtree_t *routes)
+{
+    vtree_init(routes, route_get_vnode_offset(1), (compare_t)uns64_cmp, route_get_key_offset(1));
+}
+
+inline void leaders_init(vtree_t *leaders)
+{
+    vtree_init(leaders, leader_get_vnode_offset(0), (compare_t)uns64_cmp, leader_get_key_offset(0));
+}
+
+inline void arrivals_init(vlist_t *arrivals)
+{
+    vlist_init(arrivals, message_get_vlink_offset(1), 0, 0);
+}
+
+inline void connections_init(vtree_t *connections)
+{
+    vtree_init(connections, connection_get_vnode_offset(1), (compare_t)uns64_cmp, connection_get_key_offset(0));
+}
+
+// drdp_addr_to_ipaddress(), expanded.
+inline void addr_to_ipaddress(const drdp_addr_t *address, ipaddress_t *ip)
+{
+    ip->ip = address->ip;
+    ip->port = address->port;
+}
+
 // The endpoint of the program itself; three numbers have a meaning of their own.
 inline unsigned long drdp_self_endpoint(unsigned int instance)
 {
-    int id = instance & 0xFFFF;
+    unsigned long id = instance & 0xFFFF;
     if (id == 0xFFFF)
         id = 0;
     if (id == 0xFFFE)
         id = 1;
-    if (id == 0xFFFD)
-        id = 2;
-    return id | 0xFFFF0000;
+    unsigned long result = id != 0xFFFD ? id : 2;
+    return result | 0xFFFFFFFFFFFF0000UL;
 }
 
-#ifdef NONMATCHING
-// Retail works out the place of every tree before the calls for its offsets and keeps it.
 int drdp_create_addr(drdp_t **out, const drdp_addr_t *address, int role, unsigned int now, bool simulated, void *user, leader_callback_t added, leader_callback_t removed, endpoint_callback_t endpointRemoved, int a, int b)
 {
-    int result = -2;
+    int result;
     drdp_t *drdp = (drdp_t *)__wrap_malloc(sizeof(drdp_t));
-    if (drdp) {
+    if (!drdp) {
+        result = -2;
+    } else {
         memset(drdp, 0, sizeof(drdp_t));
         drdp->magic = *(const drdp_magic *)"DRDP";
         drdp->simulated = simulated;
@@ -132,8 +173,8 @@ int drdp_create_addr(drdp_t **out, const drdp_addr_t *address, int role, unsigne
         drdp->f208 = 0;
         drdp->f20C = 0;
         drdp->self = 0;
-        memset(drdp->endpoint_block, 0, sizeof(drdp->endpoint_block));
         drdp->f210 = 0;
+        memset(drdp->endpoint_block, 0, sizeof(drdp->endpoint_block));
         bandwidth_init(&drdp->bandwidth, a, b);
         route_table_init(&drdp->routeTable, 2048, 0xFFFFFFFFUL);
         route_cache_init(&drdp->routeCache);
@@ -148,19 +189,20 @@ int drdp_create_addr(drdp_t **out, const drdp_addr_t *address, int role, unsigne
             drdp->leaderRemoved = removed;
         drdp->endpointRemoved = endpointRemoved;
         drdp->f1CE = 1;
-        vtree_init(&drdp->endpoints, endpoint_get_vnode_offset(0), (compare_t)uns64_cmp, endpoint_get_key_offset(0));
-        vtree_init(&drdp->routeTimes, route_get_vnode_offset(0), (compare_t)uns32_cmp, route_get_key_offset(0));
-        vtree_init(&drdp->routes, route_get_vnode_offset(1), (compare_t)uns64_cmp, route_get_key_offset(1));
-        vtree_init(&drdp->leaders, leader_get_vnode_offset(0), (compare_t)uns64_cmp, leader_get_key_offset(0));
-        vlist_init(&drdp->arrivals, message_get_vlink_offset(1), 0, 0);
-        vtree_init(&drdp->connections, connection_get_vnode_offset(1), (compare_t)uns64_cmp, connection_get_key_offset(0));
-        drdp->sockets[0] = 0;
+        endpoints_init(&drdp->endpoints);
+        routes_by_desired_flush_time_init(&drdp->routeTimes);
+        routes_init(&drdp->routes);
+        leaders_init(&drdp->leaders);
+        arrivals_init(&drdp->arrivals);
+        connections_init(&drdp->connections);
         drdp->sockets[1] = 0;
-        drdp->address = address->ip;
+        drdp->sockets[0] = 0;
+        addr_to_ipaddress(address, &drdp->address);
         result = usocket_create(&drdp->sockets[drdp->socketCount], 0, &drdp->address, 0);
         if (result == 0) {
             drdp->socketCount++;
-            ipaddress_t local = address->ip;
+            ipaddress_t local;
+            local.ip = address->ip;
             local.port = 0;
             if (usocket_create(&drdp->sockets[drdp->socketCount], 1, &local, 0) == 0)
                 drdp->socketCount++;
@@ -183,4 +225,3 @@ int drdp_create_addr(drdp_t **out, const drdp_addr_t *address, int role, unsigne
         drdp_destroy(drdp);
     return result;
 }
-#endif

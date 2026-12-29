@@ -60,7 +60,7 @@ void route_send_reset_endpoint(route_t *route, unsigned long id);
 route_t *connection_get_route(connection_t *connection);
 unsigned long connection_get_src(const connection_t *connection);
 unsigned long connection_get_dst(const connection_t *connection);
-int connection_send(connection_t *connection, const void *data, int size, int flags);
+void connection_send(connection_t *connection, const void *data, int size, int flags);
 void connection_terminate_reason(connection_t *connection, int now, unsigned char reason);
 int drdp_is_hardware_endpoint(unsigned long id);
 char *drdp_format_endpoint1(unsigned long id);
@@ -156,8 +156,6 @@ int drdp_process_connectionless(drdp_t *drdp, drdp_addr_t *from, buffer_t *buffe
     return 0;
 }
 
-#ifdef NONMATCHING
-// 42/44: two argument registers are set in the other order.
 void drdp_master_send_route_table(drdp_t *drdp, connection_t *connection)
 {
     char data[0x80000];
@@ -167,7 +165,6 @@ void drdp_master_send_route_table(drdp_t *drdp, connection_t *connection)
     drdp_append_route_table((route_table_t *)drdp->route_table, &buffer, endpoint_get_id(drdp->system));
     connection_send(connection, buffer.data, buffer.pos, 249);
 }
-#endif
 
 // -1 if they are too many.
 int drdp_get_leader_connections(drdp_t *drdp, connection_t **connections, int size)

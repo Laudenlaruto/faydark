@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): terrain, scenes, connections, names of resources
+- Matched (12): msg_run__9Savepoint, GetHitPoint__13VIPickSegment, drdp_create_addr__FPP6drdp_tPC11drdp_addr_tiUibPvPFP6drdp_tP12connection_t_vT6PFP6drdp_tUl_vii, drdp_endpoint_create__FP6drdp_tPP10endpoint_t, drdp_master_send_route_table__FP6drdp_tP12connection_t, SetCamera__11VIFlyCameraR8VICameraR7VIScene, VIHashResourceID_Icon__FPCc, VIHashResourceID_ItemIcon__FPCc, CalcTerrainCellBVolume__C7VIWorldiiR6VIBBox, CalcTerrainCell__C7VIWorldRC7VIVect3RiT2, CalcTerrainProfile__C7VIWorldRC7VIVect3, DrawCenteredString__8VIRasteriRC7VIVect3RC10VIColor32FPCc.
+
 ## 2026-12-29 (interactive): Player::msg_run, the largest function of the game
 - Matched: msg_run__6Player (27,496 bytes, 6874 instructions).
 - castNewStyle moved from playercast.cpp to playerrun.cpp: it stands in front of its caller, as in retail.

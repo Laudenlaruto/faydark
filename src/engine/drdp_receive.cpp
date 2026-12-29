@@ -78,7 +78,7 @@ void *__wrap_malloc(unsigned int size);
 void *vlist_peek_head(vlist_t *list);
 void *vlist_remove(vlist_t *list, void *item);
 void *vtree_lookup(const vtree_t *tree, const void *key);
-int vtree_insert(vtree_t *tree, void *item);
+void vtree_insert(vtree_t *tree, void *item);
 void vtree_remove(vtree_t *tree, void *item);
 void *vtree_peek_first(vtree_t *tree);
 void *vtree_get_next(vtree_t *tree, void *item);
@@ -131,8 +131,6 @@ inline int drdp_is_valid(const drdp_t *drdp)
     return memcmp(drdp->magic, "DRDP", 4) == 0;
 }
 
-#ifdef NONMATCHING
-// 73/96 aligned: retail picks the block with branches, ours with a comparison's result.
 int drdp_endpoint_create(drdp_t *drdp, endpoint_t **out)
 {
     endpoint_t *endpoint = 0;
@@ -143,7 +141,11 @@ int drdp_endpoint_create(drdp_t *drdp, endpoint_t **out)
         result = -1;
     } else {
         // The one that is used up first.
-        int block = drdp->endpoint_block[1].remaining == 0 ? 0 : drdp->endpoint_block[0].remaining == 0 ? 1 : drdp->endpoint_block[1].remaining < drdp->endpoint_block[0].remaining ? 1 : 0;
+        int block;
+        if (drdp->endpoint_block[1].remaining == 0 || (drdp->endpoint_block[0].remaining != 0 && drdp->endpoint_block[1].remaining >= drdp->endpoint_block[0].remaining))
+            block = 0;
+        else
+            block = 1;
         result = endpoint_create(&endpoint, drdp, drdp->endpoint_block[block].next);
         if (result == 0) {
             vtree_insert(&drdp->endpoints, endpoint);
@@ -159,13 +161,13 @@ int drdp_endpoint_create(drdp_t *drdp, endpoint_t **out)
             }
             *out = endpoint;
             endpoint = 0;
+            result = 0;
         }
     }
     if (endpoint)
         endpoint_destroy(endpoint);
     return result;
 }
-#endif
 
 inline void segment_header_read(segment_header_t *header, buffer_t *buffer, unsigned long from, unsigned long self)
 {
