@@ -58,6 +58,7 @@ public:
         VIVect3 hpr;            // 0x14
     };
 
+    virtual ~VIGroupSprite();
     int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
     int Collide(VICollSphere &sphere, VISceneFilter &filter, VIScene &scene, VICollide &collide);
     int Collide(VICollRay &ray, VISceneFilter &filter, VIScene &scene, VICollide &collide);

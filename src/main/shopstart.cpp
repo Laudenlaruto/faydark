@@ -1,5 +1,4 @@
 // main/shopDaemon's shopStart, in a file of its own.
-#ifdef NONMATCHING
 #include "resource.h"
 #include "net.h"
 #include "item.h"
@@ -65,8 +64,8 @@ inline void clearMenu(ShopState *s)
 struct Screens {                // both halves of the screen
     ShopState side[2];
 };
-// Clears what is set anew right after it. Retail shows only its traces: the 0.0f is the first constant of the last loop (0x1b452c) and the 447 the
-// last but one, which happens only when all six fields are cleared before they are set.
+// Clears what the loop sets anew right after it; the compiler drops such stores. Retail shows their traces: the 0.0f is the first constant that is
+// moved out of the last loop (0x1b452c) and the 447 the last but one. With any of the six left out they stand elsewhere (5 to 9 words differ).
 inline void clearPlace(ShopState *s)
 {
     s->f08 = 0;
@@ -76,7 +75,6 @@ inline void clearPlace(ShopState *s)
     s->f4C = 0;
     s->f50 = 0;
 }
-// Draft, 714 of 736, same size: left are the registers of the first list's count (0x74-0xc0) and of the count in the second list's loop (0x3bc-0x41c).
 // Opens the shop for player `p`. With `stock` set its lists are filled instead, for a party of `level`: arrows and the special
 // potions, then random weapons, armour and other goods whose value grows with the difficulty and the place in the list; the
 // first list is then sorted, the dearest first.
@@ -118,7 +116,9 @@ void shopStart(int p, int stock, int level)
                     }
                 }
             }
-            list = (ItemPage *)&shopList[1];
+        }
+        {
+            ItemPage *list = (ItemPage *)&shopList[1];
             list->count = 0;
             n = 0;
             tries = 0;
@@ -197,9 +197,9 @@ void shopStart(int p, int stock, int level)
         hudClearInfoMessage();
         startFrame = drawFrameNm;
         animStatePtr = &animState_007CCAD8;
-        gameNoDraw = 1;
         shopRunning = 1;
         shopIntro = 1;
+        gameNoDraw = 1;
         floorDrawEnable = 0;
         objectDrawEnable = 0;
         if (engineTaskActive("pauseMenu"))
@@ -245,4 +245,3 @@ void shopStart(int p, int stock, int level)
         engineAddTask(shopFrame, 0x32, "shop", 1);
     }
 }
-#endif

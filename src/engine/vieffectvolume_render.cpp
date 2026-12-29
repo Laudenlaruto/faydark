@@ -1,10 +1,13 @@
-// VIEffectVolume: drawing the shafts of light, the fog on the ground and the dust. The classes are partial.
+// VIEffectVolume: drawing shafts of light, fog on the ground and dust, and the shapes they are made of. The classes are partial.
 #define VIMATRIX44_CTOR
+#define VIVECT3_COPY
 #include "vimath.h"
 
 extern "C" {
 float sinf(float angle);
+float cosf(float angle);
 float atanf(float tangent);
+void sceVu0CopyMatrix(VIMatrix44 &to, const VIMatrix44 &from);
 }
 
 #define PI 3.14159265f
@@ -18,6 +21,7 @@ public:
 
 class VIRaster {
 public:
+    const VIMatrix44 &GetModelView() const;
     void SetMaterial(int material);
     void SetSolidFillUIAVGMaterial();
     void BeginTriFan();
@@ -31,7 +35,11 @@ class VICamera {
 public:
     int unknown0[2];
     VIVect3 direction;          // 0x08
-    int unknown14[39];
+    int unknown14[2];
+    VIVect3 location;           // 0x1C
+    int unknown28[2];
+    VIMatrix44 toCamera;        // 0x30
+    int unknown70[16];
     VIMatrix44 view;            // 0xB0
 };
 
@@ -80,6 +88,10 @@ public:
         VIVect3 to;             // 0x30
     };
 
+    static int GlobalInit(VIScene *scene);
+    int AllocParticles();
+    int Render(VICamera &camera, VIMatrix44 &world);
+    int RenderFallingLeaves(VICamera &camera, VIMatrix44 &world);
     int RenderLightShafts(VICamera &camera, VIMatrix44 &world);
     int RenderGroundFog(VICamera &camera, VIMatrix44 &world);
     int RenderDustStorm(VICamera &camera, VIMatrix44 &world);
@@ -87,12 +99,16 @@ public:
 
     static VIScene *mScene;
 
-    int unknown0[10];
+    int unknown0[9];
+    int type;                   // 0x24
     float f28;                  // 0x28
     float density;              // 0x2C
-    int unknown30[3];
+    float range;                // 0x30: how far it is seen
+    float from;                 // 0x34: hour of the day
+    float until;                // 0x38
     unsigned int flags;         // 0x3C
-    int unknown40[3];
+    int surfaces[2];            // 0x40
+    int changed;                // 0x48
     int materials[2];           // 0x4C
     int count;                  // 0x54
     void *particles;            // 0x58
@@ -111,6 +127,207 @@ public:
 
 extern VIVect3 sFogCard[8][4];
 extern VIVect3 sDustCard[60][4];
+extern VIVect3 sFallEffect[2][30][4];
+
+int VIEffectVolume::GlobalInit(VIScene *scene)
+{
+    mScene = scene;
+    VIVect3 corner[4];
+    VIVect3 turned[4];
+    int i;
+    for (i = 0; i < 8; i++) {
+        VIVect3 *card = sFogCard[i];
+        corner[0].Set(-0.5f, 0.5f, 0.0f);
+        corner[1].Set(0.5f, 0.5f, 0.0f);
+        corner[2].Set(0.5f, -0.5f, 0.0f);
+        corner[3].Set(-0.5f, -0.5f, 0.0f);
+        VIMatrix44 turn;
+        turn.RotateZ(i / 8.0f * 2.0f * PI);
+        turn.Mul(corner[0], card[0]);
+        turn.Mul(corner[1], card[1]);
+        turn.Mul(corner[2], card[2]);
+        turn.Mul(corner[3], card[3]);
+    }
+    for (i = 0; i < 60; i++) {
+        VIVect3 *card = sDustCard[i];
+        corner[0].Set(-0.5f, 0.5f, 0.0f);
+        corner[1].Set(0.5f, 0.5f, 0.0f);
+        corner[2].Set(0.5f, -0.5f, 0.0f);
+        corner[3].Set(-0.5f, -0.5f, 0.0f);
+        VIMatrix44 turn;
+        turn.RotateZ(-i / 60.0f * 2.0f * PI);
+        turn.Mul(corner[0], card[0]);
+        turn.Mul(corner[1], card[1]);
+        turn.Mul(corner[2], card[2]);
+        turn.Mul(corner[3], card[3]);
+    }
+    for (i = 0; i < 30; i++) {
+        corner[0].Set(-0.1f, -0.5f, -0.1f);
+        corner[1].Set(0.1f, -0.5f, -0.1f);
+        corner[2].Set(0.1f, -0.5f, 0.1f);
+        corner[3].Set(-0.1f, -0.5f, 0.1f);
+        float height = 0.5f;
+        VIMatrix44 turn;
+        float angle = i / 30.0f * 2.0f * PI;
+        turn.RotateY(angle);
+        turn.Mul(corner[0], turned[0]);
+        corner[0] = turned[0];
+        turn.Mul(corner[1], turned[1]);
+        corner[1] = turned[1];
+        turn.Mul(corner[2], turned[2]);
+        corner[2] = turned[2];
+        turn.Mul(corner[3], turned[3]);
+        corner[3] = turned[3];
+        turn.RotateX(sinf(angle) * 0.4f);
+        turn.Mul(corner[0], turned[0]);
+        corner[0] = turned[0];
+        turn.Mul(corner[1], turned[1]);
+        corner[1] = turned[1];
+        turn.Mul(corner[2], turned[2]);
+        corner[2] = turned[2];
+        turn.Mul(corner[3], turned[3]);
+        corner[3] = turned[3];
+        turn.RotateZ(-cosf(angle) * 0.4f);
+        VIVect3 *effect = sFallEffect[0][i];
+        turn.Mul(corner[0], effect[0]);
+        turn.Mul(corner[1], effect[1]);
+        turn.Mul(corner[2], effect[2]);
+        turn.Mul(corner[3], effect[3]);
+        effect[0].y += height;
+        effect[1].y += height;
+        effect[2].y += height;
+        effect[3].y += height;
+        effect = sFallEffect[1][i];
+        height = 0.4f;
+        corner[0].Set(-0.1f, -0.4f, -0.1f);
+        corner[1].Set(0.1f, -0.4f, -0.1f);
+        corner[2].Set(0.1f, -0.4f, 0.1f);
+        corner[3].Set(-0.1f, -0.4f, 0.1f);
+        turn.RotateX(sinf(angle) * height);
+        turn.Mul(corner[0], turned[0]);
+        corner[0] = turned[0];
+        turn.Mul(corner[1], turned[1]);
+        corner[1] = turned[1];
+        turn.Mul(corner[2], turned[2]);
+        corner[2] = turned[2];
+        turn.Mul(corner[3], turned[3]);
+        corner[3] = turned[3];
+        turn.RotateY(sinf(angle) * 0.23f);
+        turn.Mul(corner[0], effect[0]);
+        turn.Mul(corner[1], effect[1]);
+        turn.Mul(corner[2], effect[2]);
+        turn.Mul(corner[3], effect[3]);
+        effect[0].y += height;
+        effect[1].y += height;
+        effect[2].y += height;
+        effect[3].y += height;
+    }
+    return 0;
+}
+
+static inline double Absolute(double x)
+{
+    if (x < 0.0)
+        x = 0.0 - x;
+    return x;
+}
+
+// for a matrix that only turns and moves
+static inline void Invert(VIMatrix44 &to, const VIMatrix44 &from)
+{
+    to.Transpose(from);
+    to.row[3][0] = -(to.row[0][3] * to.row[0][0] + to.row[1][3] * to.row[1][0] + to.row[2][3] * to.row[2][0]);
+    to.row[3][1] = -(to.row[0][3] * to.row[0][1] + to.row[1][3] * to.row[1][1] + to.row[2][3] * to.row[2][1]);
+    to.row[3][2] = -(to.row[0][3] * to.row[0][2] + to.row[1][3] * to.row[1][2] + to.row[2][3] * to.row[2][2]);
+    to.row[2][3] = 0.0f;
+    to.row[1][3] = 0.0f;
+    to.row[0][3] = 0.0f;
+}
+
+int VIEffectVolume::Render(VICamera &camera, VIMatrix44 &matrix)
+{
+    if (changed) {
+        AllocParticles();
+        changed = 0;
+    }
+    VIVect3 eye = camera.location;
+    VIVect3 at;
+    VIMatrix44 view;
+    VIMatrix44 inverse;
+    VIMatrix44 place;
+    sceVu0CopyMatrix(view, camera.toCamera);
+    Invert(inverse, view);
+    sceVu0CopyMatrix(view, mScene->raster->GetModelView());
+    place.Mul(view, inverse);
+    at.Set(place.row[3].x, place.row[3].y, place.row[3].z);
+    eye -= at;
+    float distance = eye.Magnitude();
+    float near = range * 0.75f;
+    if (distance < near) {
+        f60 = 1.0f;
+    } else if (distance > range) {
+        f60 = 0.0f;
+        return 0;
+    } else {
+        f60 = 1.0f - (distance - near) / (range * 0.25f) >? 0.0f <? 1.0f;
+    }
+
+    float start = from;
+    float end = until;
+    float length = Absolute(start - end);
+    if (length <= 0.25f) {
+        if (start < end)
+            strength = 0.0f;
+        else
+            strength = 1.0f;
+    } else if (length >= 23.75f) {
+        if (start < end)
+            strength = 1.0f;
+        else
+            strength = 0.0f;
+    } else {
+        float hour = mScene->hour;
+        float last = end;
+        if (start > last) {
+            if (hour < last)
+                hour += 24.0f;
+            last += 24.0f;
+        }
+        if (start <= hour && hour <= last) {
+            strength = 1.0f;
+        } else {
+            if (hour > last + 1.0f / 12.0f)
+                hour -= 24.0f;
+            else if (hour < start - 1.0f / 12.0f)
+                hour += 24.0f;
+            if (start - 1.0f / 12.0f < hour && hour <= start)
+                strength = (hour - start + 1.0f / 12.0f) * 12.0f;
+            else if (last <= hour && hour < last + 1.0f / 12.0f)
+                strength = (last + 1.0f / 12.0f - hour) * 12.0f;
+            else
+                strength = 0.0f;
+            strength = strength >? 0.0f <? 1.0f;
+        }
+    }
+
+    switch (type) {
+    case 0:
+        break;
+    case 1:
+        RenderFallingLeaves(camera, matrix);
+        break;
+    case 2:
+        RenderLightShafts(camera, matrix);
+        break;
+    case 3:
+        RenderGroundFog(camera, matrix);
+        break;
+    case 4:
+        RenderDustStorm(camera, matrix);
+        break;
+    }
+    return 0;
+}
 
 int VIEffectVolume::RenderLightShafts(VICamera &camera, VIMatrix44 &matrix)
 {

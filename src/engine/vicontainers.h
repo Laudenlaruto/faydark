@@ -597,6 +597,7 @@ public:
     int Begin() const { return size ? 0 : End(); }
     int End() const { return 0x7FFFFFFF; }
     int Next(int i) const { return i == size - 1 ? End() : i + 1; }
+    int Size() const { return size; }
 
     T &operator[](int i) const { return data[i]; }
 

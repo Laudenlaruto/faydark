@@ -276,6 +276,9 @@ public:
 #ifdef VIMATRIX44_CTOR          // retail expands this constructor and Zero() in place
     VIMatrix44() { Zero(); }
 #endif
+#ifdef VIMATRIX44_COPY          // for structs with a matrix that are copied
+    VIMatrix44(const VIMatrix44 &m);
+#endif
     ~VIMatrix44();
     void Identity();
     void InvertAffine(const VIMatrix44 &m);

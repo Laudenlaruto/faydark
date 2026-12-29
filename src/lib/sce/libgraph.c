@@ -126,7 +126,7 @@ sceGsGParam *sceGsGetGParam(void)
 #define VIF1_FIFO (*(volatile u_long128 *)0x10005000)
 
 #ifdef NONMATCHING
-/* Exact, but not used: the insert needs cfc2/ctc2 (a control register of VU0) and holds an ordinary ori as well. */
+/* Assembly in the original: the insert (cfc2, ori, ctc2, sync.p) holds an ordinary ori too. */
 void sceGsResetPath(void)
 {
     static u_int init_vif_regs[8] __attribute__((aligned(16))) = {
@@ -277,7 +277,6 @@ int sceGsSyncV(int mode)
     return 1;
 }
 
-/* Exact, but not used yet: reads a control register of VU0 (cfc2, 0x2D201C, 0x2D203C, 0x2D2218). */
 /* what the paths' channels are doing */
 #define PRINT_STATE() \
     { \
@@ -293,7 +292,7 @@ int sceGsSyncV(int mode)
         scePrintf("GIF_STAT=%08x>\r\n", GIF_STAT); \
     }
 
-/* waits for the paths to the GS (mode 0), or tells which are busy */
+/* waits for the paths to the GS (mode 0), or tells which are busy; cfc2 reads the state of the vector units ($vi29) */
 int sceGsSyncPath(int mode, u_short timeout)
 {
     u_int n = 0;

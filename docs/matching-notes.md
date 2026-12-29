@@ -1187,3 +1187,6 @@ inline of its own (`area(r)`).
 
 - **VU0 code (engine): inline functions with asm statements** that hold only instructions C++ has no words for (v*, lqc2, sqc2, qmtc2, qmfc2, cfc2, ctc2); everything else stays C++. `#define VIMATRIX44_CTOR` before vimath.h where retail has
   `vsub.xyzw vf4,vf0,vf0` and four sqc2 behind a clearing loop.
+
+- A `const int` parameter of an inline function is inserted like a literal; a plain `int` parameter stays a variable in front of the loop (setCamera).
+- Fields inside an anonymous union are scheduled differently from plain shorts; `list[n]` in the condition and again in the body keeps both loads, a walking pointer merges them.
