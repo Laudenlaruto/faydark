@@ -86,76 +86,6 @@ void ustrcpy(unsigned short *dst, unsigned short *src);
 
 extern char D_004855D8[];  // AutoContainer poke name key
 
-#ifdef NONMATCHING
-extern "C" int sprintf(char *, const char *, ...);
-void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
-_drawRecord *modelDraw(_modelHeader *m, _texture *t, int a, Point3 at, Matrix34 *mat, AnimationState *st,
-                       unsigned long flags, _drawRecord *rec, int b);
-void modelResetOptionalParams();
-void lightResetOptionalParams();
-void lightSetAmbientColor(short *c);
-void modelSetShadowScale(float f);
-extern char modelClippingOn;
-extern char D_004854B8[];  // "%s.vif"
-extern char D_004854C0[];  // "%s.tex"
-extern char D_00470D18[];  // "multiwak"
-
-// Draws the model (and its shadow); a prop with "multiwak" tags also draws each extra model named by the tags.
-// NONMATCHING 60/182 aligned, size 0x2c8 vs 0x2d8 (frame 0x1F0 vs 0x1E0): the calls, strings and branches line up,
-// but the stack layout is the same and ours spills a pointer to 400(sp) where retail keeps &pos in s7, the shadow
-// record in fp and the animation in s5; that costs 16 bytes of frame and shifts every register choice.
-void AutoObject::msg_draw()
-{
-    Matrix34 mat;
-    _drawRecord *rec = 0;
-    AnimationState *st = 0;
-#define fD0 (*(int *)((char *)this + 0xD0))
-    matMakeTransYaw(&mat, pos, heading);
-    if (*(char *)((char *)this + 0x9C))
-        st = &anim;
-    if (flags & 0x100) {
-        static short flashColor[4] = {255, 255, 255, 0};      // flashColor.1053
-        lightSetAmbientColor(flashColor);
-    }
-    modelSetShadowScale(2.0f);
-    if (!(fD0 & 1))
-        rec = modelDrawShadow(model, 1, &mat, st, 0);
-    if (c29 == 0xFF || c28 == 0xFF)
-        modelClippingOn = 1;
-    if (fD0 & 2) {
-        short amb[4] = {128, 128, 128, 0};
-        lightSetAmbientColor(amb);
-        lightSetAmbientOnly();
-    }
-    modelDraw(model, *(_texture **)((char *)this + 0x94), 1, pos, &mat, st, *(unsigned long *)((char *)this + 0xC8), rec, 0);
-    if (*(char *)((char *)this + 0x6C)) {
-        char vif[0x80];
-        char tex[0x80];
-        int i = 0;
-        char *tag;
-        do {
-            tag = findTagString(D_00470D18, i);
-            i++;
-            if (tag) {
-                sprintf(vif, D_004854B8, tag);
-                sprintf(tex, D_004854C0, tag);
-                _modelHeader *m = (_modelHeader *)lumpFindResource((char *)this + 0x6D, vif);
-                _texture *t = (_texture *)lumpFindResource((char *)this + 0x6D, tex);
-                if (!(fD0 & 1))
-                    rec = modelDrawShadow(m, 1, &mat, st, 0);
-                modelDraw(m, t, 1, pos, &mat, st, -1, rec, 0);
-            }
-        } while (tag);
-    }
-    modelResetOptionalParams();
-    if ((flags & 0x100) || (fD0 & 2)) {
-        lightResetOptionalParams();
-        flags &= ~0x100;
-    }
-#undef fD0
-}
-#endif
-
 void AutoObject::msg_run() {}
 int AutoObject::msg_save(char *buf) { return 0; }
 int AutoObject::msg_load(char *buf) { return 0; }
@@ -200,39 +130,6 @@ int AutoProp::msg_load(char *buf)
     setState(v);
     return buf - start;
 }
-
-#ifdef NONMATCHING
-// Puts the prop in state s: the chunks of the model up to s are active, the state's animation plays to
-// its end, and the passable state follows the state's flag 1.
-// (Slots are 8 bytes from 0x128: the animation, then the flags; the 0x17C/0x180 fields are not in the header yet.)
-// NONMATCHING 59/66 aligned, same size (animAdd mode is (flags&2) ? 3 : 6): retail keeps s+1 in a separate register for the loop guard and
-// hoists this+0xC (s2) into the branch delay slot after the animation check; neither reshaped from source.
-void AutoProp::setState(int s)
-{
-    if (s < f120) {
-        char *p = (char *)this;
-        state = s;
-        *(int *)(p + 0x17C) = 0;
-        *(long long *)(p + 0x180) = 0;
-        if (s != 0) {
-            long long mask = 0;
-            int n = s + 1;
-            for (int i = 0; i < n; i++)
-                mask |= 1 << i;
-            *(long long *)(p + 0x180) = mask;
-        }
-        *(long long *)(p + 0xC8) = modelGetActiveChunks(model, *(int *)(p + 0x180));
-        p[0x9C] = 0;
-        int off = state * 8 + 0x120;
-        char *q = p + 0xC;
-        if (*(int *)(p + off + 8)) {
-            animAdd(&anim, *(AnimationHeader **)(p + off + 8), (*(int *)(q + off) & 2) ? 3 : 6);
-            animSetToEnd(&anim);
-        }
-        setPassableState(*(int *)(q + state * 8 + 0x120) & 1);
-    }
-}
-#endif
 
 extern "C" int sprintf(char *, const char *, ...);
 extern char D_00470FA8[];  // "hateicon"
@@ -353,93 +250,38 @@ extern char D_00485558[];  // "message"
 #ifdef NONMATCHING
 // A prop that is poked shows its lock message when one of its "key" scripts is not satisfied (and cannot
 // be poked), otherwise its "message" (or "message<state>"); true when there is something to show.
-// NONMATCHING 77/98 aligned: retail is 10 instructions longer (0x188 vs 0x160: extra `b`/nop pairs around the
-// returns); a `ret` variable puts the result in s4, which retail does not.
+// NONMATCHING 94/98, same size: only in the two inner findTagString calls the zero (a2) and `this` (a0) are set in the other order.
+// That the second answer is the pointer itself, read as a number, is what retail's code shows (0x220B78: beqz v0 leaves with it in v0).
 int AutoProp::msg_getPokeName(unsigned short *buf, int n)
 {
-    if (f11C & 0x10) {
+    if (!(f11C & 0x10))
+        return 0;
         char *key;
-        for (int i = 0; (key = findTagString(D_00485550, i)) != 0; i++) {
+        for (int i = 0; (key = findTagString("key", i)) != 0; i++) {
             if (!scriptStart(key)) {
-                char *lock = findTagString(D_00470F38, 0);
+                char *lock = findTagString("lockMessage", 0);
                 if (lock) {
                     ustrcpy(buf, textGetString(lock));
                 } else {
                     char text[64];
-                    sprintf(text, D_00470F48, modelName);
+                    sprintf(text, "%s: Missing lock message.", modelName);
                     ustrcpy(buf, modelName);
                 }
                 return 0;
             }
         }
         char name[16];
-        sprintf(name, D_00470F68, state);
-        if (findTagString(D_00485558, 0)) {
-            ustrcpy(buf, textGetString(findTagString(D_00485558, 0)));
+        sprintf(name, "message%d", state);
+        if (findTagString("message", 0)) {
+            ustrcpy(buf, textGetString(findTagString("message", 0)));
             return 1;
         }
-        if (findTagString(name, 0)) {
+        int r = (int)findTagString(name, 0);
+        if (r) {
             ustrcpy(buf, textGetString(findTagString(name, 0)));
-            return 1;
+            r = 1;
         }
-    }
-    return 0;
-}
-#endif
-
-#ifdef NONMATCHING
-#include "net.h"
-int strticmp(const char *a, const char *b);
-float gameDifficultyScale();
-extern char D_00470EB8[];
-// Draft. Once awake, advances the animation and counts frames; the prop named D_00470EB8 hurts and shoves
-// (sideways to its heading) any player standing in front of it while its animation flag is set.
-// NONMATCHING 148/161 aligned, same size: only the end of the player loop differs (retail keeps nmPlayers in a1
-// and computes h+0x4000 into a0 before h-0x4000; ours swaps the two registers).
-void AutoProp::msg_run()
-{
-    f118 = objectActiveProcessing(this, f118, (unsigned char)c28 + 0x1E0) != 0;
-    if (!f118)
-        return;
-    if (anim.count)
-        fC0 = animAdvanceAnimation(&anim, &pos, 0, 0);
-    else
-        fC0 = 0;
-    f17C++;
-    if (strticmp(modelName, D_00470EB8) != 0)
-        return;
-    Point3 at = pos;
-    Point3 off(icos(heading) * 48.0f, isin(heading) * 48.0f, 24.0f);
-    Point3 *o = &off;
-    at.x += o->x;
-    at.y += o->y;
-    at.z += o->z;
-    if (fC0 & 1)
-        f124 = 1;
-    else if (fC0 & 2)
-        f124 = 0;
-    if (!f124)
-        return;
-    for (int i = 0; i < nmPlayers; i++) {
-        char *base = (char *)player;
-        GameObject **slot = (GameObject **)(base + (i * 0x5DB0 + 0x5570));
-        if (*slot && !((*slot)->flags & 8)) {
-            Point3 *pp = &(*slot)->pos;
-            float px = at.x - pp->x;
-            float py = at.y - pp->y;
-            if (sqrtf(px * px + py * py) < 18.0f) {
-                float damage = gameDifficultyScale() * 0.3f;
-                gameAttackResolver(*slot, this, damage, damage, 10000, 0, 0, 0x41, 0, false);
-                *(float *)((char *)*slot + 0x2F4) = 100.0f;
-                int a = iatan2((*slot)->pos.y - at.y, (*slot)->pos.x - at.x);
-                int h = (unsigned short)heading;
-                if ((short)(a - h) < 0)
-                    *(unsigned short *)((char *)*slot + 0x2EC) = h - 0x4000;
-                else
-                    *(unsigned short *)((char *)*slot + 0x2EC) = h + 0x4000;
-            }
-        }
-    }
+        return r;
 }
 #endif
 
@@ -796,7 +638,6 @@ AddParticle::AddParticle(Point3 at, char **res, int n) : GameObject(at, 0, res),
     }
 }
 
-
 void AddParticle::particleOff() { particle = 0; }
 void AddParticle::debugReport() {}
 int AddParticle::bEdit() { return 0; }
@@ -1023,101 +864,6 @@ void AddParticle::lightInit(char **res)
     FIELD(0x17C) = 100;
 }
 
-#ifdef NONMATCHING
-#define SFIELD(off) (*(short *)((char *)this + (off)))
-#define BFIELD(off) (*(signed char *)((char *)this + (off)))
-// NONMATCHING: 207/280 aligned, size equal (0x470). Retail keeps a second Point3 copy at sp+16 (s6) for the by-value emitter
-// call and a 112-byte frame; ours uses 96 and passes &pos directly.
-void AddParticle::draw(Point3 at, Point3 *offset, int flag)
-{
-    Point3 pos = at;
-    if (f50 && particle) {
-        if (flag == 0) {
-            FIELD(0x180) = frameNm;
-        } else if (flag == 1 && BFIELD(0x75) < 0) {
-            FIELD(0x180) = (int)eRand() % (BFIELD(0x75) < 0 ? -BFIELD(0x75) : BFIELD(0x75));
-        } else {
-            FIELD(0x180)++;
-        }
-        ParticleDef *def = &this->def;
-        ParticleEmitterData *data = (ParticleEmitterData *)((char *)this + 0x64);
-        if (offset) {
-            short saved = SFIELD(0x84);
-            SFIELD(0x84) -= iatan2(offset->y, offset->z);
-            drawParticleEmitter(pos, def, data, FIELD(0x180), iatan2(offset->y, offset->x), 0, 0, 0);
-            SFIELD(0x84) = saved;
-        } else {
-            drawParticleEmitter(pos, def, data, FIELD(0x180), 0, 0, 0, 0);
-        }
-        if (flag == 0 || flag == 3) {
-            if (f60 && !fA0) {
-                particle = 0;
-                f60 = 0;
-            }
-        }
-    }
-    if (hasLight && lit) {
-        float r = light.radius;
-        int mode = FIELD(0x14C);
-        if (mode == 0) {
-            r = (float)FIELD(0x144);
-        } else if (mode == 1) {
-            if (FIELD(0x13C) < frameNm) {
-                float lo = (float)FIELD(0x144);
-                float span = (float)(FIELD(0x148) - FIELD(0x144));
-                FIELD(0x13C) = frameNm + FIELD(0x150);
-                r = lo + span * ((float)(int)eRand() * (1.0f / 65536.0f));
-            }
-        } else if (mode == 2) {
-            if (FIELD(0x13C) < frameNm) {
-                FIELD(0x13C) = frameNm + FIELD(0x150);
-                FIELD(0x140) = -FIELD(0x140);
-                if (FIELD(0x140) == 1)
-                    r = (float)FIELD(0x144);
-                else
-                    r = (float)FIELD(0x148);
-            }
-            if (FIELD(0x150))
-                r += (float)FIELD(0x140) * (float)(FIELD(0x148) - FIELD(0x144)) / (float)FIELD(0x150);
-        } else if (mode == 3) {
-            if (FIELD(0x13C) < frameNm) {
-                float lo = (float)FIELD(0x144);
-                FIELD(0x13C) = frameNm + FIELD(0x150);
-                if (r == lo)
-                    r = (float)FIELD(0x148);
-                else
-                    r = lo;
-            }
-        }
-        if (r >= 300.0f)
-            r = 299.0f;
-        if (r < 0.0f)
-            r = 0.0f;
-        *(Point3 *)&light.x = pos;
-        light.worldDirW = 0.0f;
-        light.worldCol[0] = lightCol[0];
-        light.worldCol[1] = lightCol[2];
-        light.worldCol[2] = lightCol[4];
-        light.worldCol[3] = lightCol[6];
-        light.worldDirZ = 1.0f / (r * r);
-        light.radius = r;
-        light.worldRadius = r;
-        light.intensity = 1.0f / (r * r);
-        light.colR = lightCol[0];
-        light.colG = lightCol[2];
-        light.colB = lightCol[4];
-        light.f10 = lightCol[6];
-        light.mode = 0;
-        lightAdd(&light);
-    }
-    if (f58 && lit) {
-        float n = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
-        int k = (int)(n * 22.0f);
-        P_FaceSprite(pos, (float)FIELD(0x17C), (float)(FIELD(0x174) + (k << FIELD(0x178))), FIELD(0x164), FIELD(0x168), FIELD(0x16C), FIELD(0x170), haloTexture2, 0, 2);
-    }
-}
-#endif
-
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir, float scale);
 void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage, int ignoreFlags);
 void makeExplosion(Point3 at, float size);
@@ -1183,219 +929,6 @@ void AutoChest::msg_run()
     }
 }
 
-#ifdef NONMATCHING
-extern char D_00470DF8[], D_00485530[], D_00470E08[], D_00470E18[], D_00470E28[], D_00470E38[], D_00470E48[], D_00485538[];
-extern char D_00470E58[], D_00485540[], D_00470E68[], D_00470E78[], D_00470E88[], D_00470E98[], D_00470EA8[], D_00470EB8[], D_00485548[];
-extern char D_00485480[], D_00485488[];
-extern "C" int sprintf(char *, const char *, ...);
-extern "C" char *strcat(char *, const char *);
-extern "C" int strcasecmp(const char *, const char *);
-void animRandomizeTime(AnimationState *a);
-int worldFindClosestDoor(_worldHeader *w, Point3 pos);
-void worldSetDoorCollision(_worldHeader *w, int door, int on);
-int worldGetDoorHeight(_worldHeader *w, int door);
-void objectAddToSlowRunList(GameObject *o);
-
-// Per-state animation table at 0x128: {animation, passable flag} pairs.
-struct PropState {
-    AnimationHeader *anim;
-    int passable;
-};
-#define STATES ((PropState *)((char *)this + 0x128))
-
-// NONMATCHING: 271/332 aligned, size 0x528 vs 0x530. Retail's frame is 176 (ours 160): the by-value Point3 for the door
-// lookup sits at 0x60 with another 16-byte slot at 0x50 that we do not reproduce, and the "States" loop and the "Passable"
-// loop schedule their pointer set-up differently.
-// The tags choose behaviour flags (f11C), the animation per state ("States" count, or one "<model>.anm"), the "Passable"
-// string of 0/1 flags, and whether it is a door (blocks a world door) or a switch.
-AutoProp::AutoProp(char *name, Point3 pos, short heading, char **res) : AutoObject(name, pos, heading, res)
-{
-    doorId = -1;
-    state = 0;
-    *(long long *)((char *)this + 0x180) = 0;
-    if (findTagInt(D_00470DF8, 0))
-        f11C |= 4;
-    if (findTagInt(D_00485530, 0))
-        f11C |= 8;
-    if (findTagInt(D_00470E08, 0)) {
-        flags |= 0x100000;
-        f11C |= 0x10;
-    }
-    if (findTagInt(D_00470E18, 0))
-        f11C |= 0x20;
-    if (findTagInt(D_00470E28, 0))
-        f11C |= 0x40;
-    if (findTagInt(D_00470E38, 0))
-        f11C |= 0x80;
-    if (findTagInt(D_00470E48, 0))
-        f11C |= 0x100;
-    char *mname = modelName;
-    char buf[32];
-    char buf2[32];
-    int n = findTagInt(D_00485538, 0);
-    if (n) {
-        f120 = n;
-        if (n >= 0) {
-            int i = 0;
-            do {
-                sprintf(buf, D_00470E58, mname, i);
-                STATES[i].anim = (AnimationHeader *)lumpFindResource(modelName + 0x21, buf);
-                i++;
-            } while (f120 >= i);
-        }
-    } else {
-        sprintf(buf2, D_00485540, mname);
-        f128 = (AnimationHeader *)lumpFindResource(modelName + 0x21, buf2);
-    }
-    char *p = findTagString(D_00470E68, 0);
-    if (p) {
-        for (int i = 0; *p && i < 10; i++, p++)
-            STATES[i].passable |= (*p == '1');
-    }
-    if (findTagInt(D_00470E78, 0)) {
-        f11C |= 1;
-        findTagInt(D_00470E88, 0);
-        Point3 at = this->pos;
-        doorId = worldFindClosestDoor(world, at);
-        worldSetDoorCollision(world, doorId, 1);
-        *(float *)((char *)this + 0x190) = (float)worldGetDoorHeight(world, doorId);
-        if (f120 == 0) {
-            f120 = 2;
-            STATES[1].anim = f128;
-            STATES[1].passable = 1;
-            f128 = 0;
-        }
-        goto settle;
-    } else if (findTagInt(D_00470E98, 0)) {
-        f11C |= 2;
-        if (f120 == 0) {
-            f120 = 2;
-            STATES[1].anim = f128;
-            f128 = 0;
-        }
-    settle:
-        if (f128) {
-            animAdd(&anim, f128, 6);
-            animSetToEnd(&anim);
-        }
-    } else if (f128) {
-        animAdd(&anim, f128, 1);
-        animRandomizeTime(&anim);
-    }
-    strcpy((char *)this + 0xD8, mname);
-    strcat((char *)this + 0xD8, D_00485480);
-    strcpy((char *)this + 0xF8, mname);
-    strcat((char *)this + 0xF8, D_00485488);
-    *(long long *)((char *)this + 0xC8) = modelGetActiveChunks(model, *(int *)((char *)this + 0x180));
-    setPassableState(STATES[0].passable & 1);
-    if (findTagInt(D_00470EA8, 0))
-        setState(findTagInt(D_00470EA8, 0));
-    objectAddToSlowRunList(this);
-    if (!strcasecmp(mname, D_00470EB8)) {
-        if (f128) {
-            char *h = (char *)f128;
-            h[0x18] = 1;
-            *(float *)(h + 0x14) = 0.25f;
-            h = (char *)f128;
-            h[0x20] = 2;
-            *(float *)(h + 0x1C) = 1.0f;
-            h = (char *)f128;
-            h[0x28] = 1;
-            *(float *)(h + 0x24) = 1.85f;
-            h = (char *)f128;
-            h[0x30] = 2;
-            *(float *)(h + 0x2C) = 2.6f;
-        }
-    } else if (!strcasecmp(mname, D_00485548)) {
-        *((signed char *)this + 0x28) = -0x58;
-    }
-    f124 = 0;
-}
-#endif
-
-#ifdef NONMATCHING
-extern char D_00470CD8[], D_00485478[], D_00485490[], D_00485498[], D_004854A0[], D_00470CE8[], D_00470CF8[], D_00470D08[], D_00470D28[];
-extern "C" float sqrtf(float);
-
-// NONMATCHING draft. Name copied lower-cased up to the first '-', ';' or ','; "LumpName" (or that name) + ".lmp" is the lump,
-// "<name>.vif" / "<name>.tex" the model and texture in it; radius/radius2/height tags and the model's bounding box give the
-// collision (0x1C, 0x20) and draw (0x28, 0x29) extents.
-// 166/429 identical, 313/429 aligned, size 0x668 vs 0x6c4 (name loop allocation and bounding-box scheduling differ).
-AutoObject::AutoObject(char *name, Point3 pos, short heading, char **res) : GameObject(pos, 0, res)
-{
-    char *dst = modelName;
-    *(short *)((char *)this + 0x38) = heading;
-    while (*name && *name != '-' && *name != ';' && *name != ',') {
-        char c = *name++;
-        *dst++ = isupper(c) ? c + 0x20 : c;
-    }
-    *dst = 0;
-    char *lump = modelName + 0x21;
-    if (findTagString(D_00470CD8, 0))
-        strcpy(lump, findTagString(D_00470CD8, 0));
-    else
-        strcpy(lump, modelName);
-    strcat(lump, D_00485478);
-    char file[32];
-    strcpy(file, modelName);
-    strcat(file, D_00485480);
-    model = (_modelHeader *)lumpFindResource(lump, file);
-    strcpy(file, modelName);
-    strcat(file, D_00485488);
-    *(void **)((char *)this + 0x94) = lumpFindResource(lump, file);
-#define radius ((float *)((char *)this + 0x1C))
-#define height ((float *)((char *)this + 0x20))
-    *radius = 12.0f;
-    *height = 60.0f;
-    if (findTagString(D_00485490, 0)) {
-        *radius = (float)findTagInt(D_00485490, 0);
-        if (*radius == 0.0f)
-            flags |= 1;
-    }
-    if (findTagString(D_00485498, 0)) {
-        *radius = (float)findTagInt(D_00485498, 0);
-        if (*radius == 0.0f)
-            flags |= 1;
-    }
-    if (findTagInt(D_004854A0, 0))
-        *height = (float)findTagInt(D_004854A0, 0);
-    *(unsigned char *)((char *)this + 0x28) = (unsigned char)*radius;
-    *(unsigned char *)((char *)this + 0x29) = (unsigned char)*height;
-    if (model) {
-        int x0, y0, z0, x1, y1, z1;
-        modelGetBoundingBox(model, -1, &x0, &y0, &z0, &x1, &y1, &z1);
-        Point3 a((float)x0, (float)y0, (float)z0);
-        Point3 b((float)x1, (float)y1, (float)z1);
-        unsigned char r = (unsigned char)(sqrtf((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) * 0.5f);
-        *(unsigned char *)((char *)this + 0x28) = r;
-        if ((float)r < *radius)
-            *(unsigned char *)((char *)this + 0x28) = (unsigned char)*radius;
-        Point3 c((float)x0, (float)y0, (float)z0);
-        Point3 d((float)x0, (float)y0, (float)z1);
-        unsigned char h = (unsigned char)(sqrtf((c.x - d.x) * (c.x - d.x) + (c.y - d.y) * (c.y - d.y) + (c.z - d.z) * (c.z - d.z)) * 0.5f);
-        *(unsigned char *)((char *)this + 0x29) = h;
-        if ((float)h < *radius)
-            *(unsigned char *)((char *)this + 0x29) = (unsigned char)*radius;
-    }
-    if (findTagString(D_00470CE8, 0)) {
-        int v = findTagInt(D_00470CE8, 0);
-        *(unsigned char *)((char *)this + 0x28) = v > 255 ? 255 : v;
-    }
-    if (findTagString(D_00470CF8, 0)) {
-        int v = findTagInt(D_00470CF8, 0);
-        *(unsigned char *)((char *)this + 0x29) = v > 255 ? 255 : v;
-    }
-    animInitState(&anim);
-    if (!cutMode && findTagString(D_00470D08, 0))
-        scriptStart(findTagString(D_00470D08, 0));
-    *(unsigned char *)((char *)this + 0x6C) = findTagString(D_00470D18, 0) != 0;
-    if (findTagInt(D_00470D28, 0))
-        *(int *)((char *)this + 0xD0) |= 2;
-}
-#undef radius
-#undef height
-#endif
-
 #define PB(off, NAME) \
     { \
         strcpy(key, NAME); \
@@ -1449,158 +982,6 @@ void AddParticle::particleInit(char **res)
 #undef PB
 #undef PH
 #undef PU
-
-#ifdef NONMATCHING
-// One table of frame windows: "<Name><i>" is a string of 0/1 per state, "<Name><i>State<j>on/off" override single states.
-#define LP_WINDOWS(WIN, NAME, FLAG, STR, ON, OFF) \
-    for (int j = 9; j >= 0; j--) { \
-        WIN[i * 10 + 9 - j].lo = -1; \
-        WIN[i * 10 + 9 - j].hi = 0; \
-    } \
-    sprintf(buf, NAME "%d", i); \
-    if ((s = findTagString(buf, 0))) { \
-        FLAG = 1; \
-        for (int j = 0; *s && j < 10; j++, s++) { \
-            WIN[i * 10 + j].lo = *s == 0x31 ? 0 : -1; \
-            WIN[i * 10 + j].hi = *s == 0x31 ? -1 : 0; \
-        } \
-    } \
-    for (int j = 0; j < 10; j++) { \
-        LPWindow *w = &WIN[i * 10 + j]; \
-        sprintf(buf, STR ON, i, j); \
-        if (findTagInt(buf, 0)) { \
-            w->lo = findTagInt(buf, 0); \
-            FLAG = 1; \
-            if (w->hi == 0) \
-                w->hi = -1; \
-        } \
-        sprintf(buf, STR OFF, i, j); \
-        if (findTagInt(buf, 0)) { \
-            FLAG = 1; \
-            if (w->lo == -1) \
-                w->lo = 0; \
-            w->hi = findTagInt(buf, 0); \
-        } \
-    } \
-    if (!FLAG) \
-        for (int j = 9; j >= 0; j--) { \
-            WIN[i * 10 + 9 - j].lo = 0; \
-            WIN[i * 10 + 9 - j].hi = -1; \
-        }
-
-// NONMATCHING draft: builds up to four AddParticle parts from the tags, then the frame windows (particle and light) per part.
-// 79/457 identical, 168/457 aligned, size 0x6f4 vs 0x724 (register allocation of the window loops; retail keeps more in s-regs).
-AutoPropLP::AutoPropLP(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
-{
-    char buf[32];
-    char *s;
-    made[0] = made[1] = made[2] = made[3] = 0;
-#define MAKE(n) \
-    if (hasLightOrParticleNumber(res, n)) \
-        made[n] = new AddParticle(pos, tags, n);
-    MAKE(0) MAKE(1) MAKE(2) MAKE(3)
-#undef MAKE
-    parts[0] = made[0];
-    parts[1] = made[1];
-    parts[2] = made[2];
-    parts[3] = made[3];
-    for (int i = 0; i < 4; i++) {
-        int pFlag = 0, lFlag = 0;
-        tint[i] = 0;
-        sprintf(buf, "Shadowballemitter%d", i);
-        if (findTagString(buf, 0)) {
-            fD0 |= 1;
-            tint[i] |= 1;
-        }
-        LP_WINDOWS(particleWin, "Particle", pFlag, "Particle%dState%d", "on", "off")
-        LP_WINDOWS(lightWin, "Light", lFlag, "Light%dState%d", "on", "off")
-    }
-    if (!strticmp(name, "lamp") || !strticmp(name, "antlight")) {
-        for (int i = 0; i < 4; i++)
-            if (made[i])
-                *(int *)((char *)made[i] + 0x17C) = 30;
-    }
-}
-#undef LP_WINDOWS
-#endif
-
-#ifdef NONMATCHING
-#define CB(off, T) (*(T *)((char *)this + (off)))
-#define KIND(NAME, V) \
-    if (!strticmp(modelName, NAME)) \
-        CB(0x120, char) = V;
-// NONMATCHING draft: the explode model/texture, the Breakable/Explodeable/Immovable bits, the container kind from the
-// "Sound" tag or the model name, then the water check and the optional pair of blockers ("extraLength").
-// 213/469 identical, size 0x6e4 vs 0x754; retail's frame is 0x100 (we get 0xa0): the Blocker positions go through more
-// Point3 temporaries (0x40..0x5f unused here).
-AutoContainer::AutoContainer(char *name, Point3 pos, short heading, char **res) : AutoObject(name, pos, heading, res)
-{
-    strcpy((char *)this + 0xE0, modelName);
-    strcat((char *)this + 0xE0, "_explode.vif");
-    CB(0xD8, void *) = lumpFindResource((char *)this + 0x6D, (char *)this + 0xE0);
-    strcpy((char *)this + 0x100, modelName);
-    strcat((char *)this + 0x100, "_explode.tex");
-    CB(0xDC, void *) = lumpFindResource((char *)this + 0x6D, (char *)this + 0x100);
-    if (findTagInt("Breakable", 0))
-        contents |= 1;
-    if (findTagInt("Explodeable", 0))
-        contents |= 4;
-    if (findTagInt("Immovable", 0))
-        contents |= 8;
-    CB(0x120, char) = 0;
-    if (findTagString("Sound", 0)) {
-        char *s = findTagString("Sound", 0);
-        if (!strcasecmp(s, "barrel"))
-            CB(0x120, char) = 0;
-        else if (!strcasecmp(s, "crate"))
-            CB(0x120, char) = 2;
-        else if (!strcasecmp(s, "basket"))
-            CB(0x120, char) = 2;
-        else if (!strcasecmp(s, "pot"))
-            CB(0x120, char) = 1;
-    }
-    KIND("weaprack", 0) KIND("vaseweb", 1) KIND("smalcrat", 0) KIND("hgurn", 1) KIND("goyle", 1)
-    KIND("boxafay", 0) KIND("boxbfay", 0) KIND("boxcfay", 2) KIND("baskcold", 2) KIND("greenpot", 2)
-    KIND("kelbask1", 2) KIND("kelbask2", 2) KIND("gothpic1", 2) KIND("gothpic2", 2) KIND("gothpic3", 2)
-    KIND("gothpic4", 2) KIND("gothpic5", 2) KIND("gothpic6", 2) KIND("crispy01", 1) KIND("crispy02", 1)
-    KIND("crispy03", 1) KIND("gothpot1", 1) KIND("gothpot2", 1) KIND("lavakeg", 0) KIND("hatebox", 0)
-    KIND("uncrate", 0) KIND("ap_barrel", 1) KIND("dt_pota", 1) KIND("dt_potb", 1)
-    if (contents & 4)
-        flags |= 0x100000;
-    flags |= 0x10;
-    CB(0x134, int) = -1;
-    CB(0x130, int) = 0;
-    CB(0x138, char) = worldCheckForWater(world, pos, 12.0f, 0);
-    CB(0xC8, long long) = -1;
-    if (findTagString("extraLength", 0) && findTagInt("extraLength", 0)) {
-        Point3 dir;
-        dir.x = icos(heading + 0x4000);
-        dir.y = isin(heading + 0x4000);
-        dir.z = 0;
-        Point3 off, at;
-        off.x = dir.x * 50.0f; off.y = dir.y * 50.0f; off.z = dir.z * 50.0f;
-        at.x = this->pos.x + off.x; at.y = this->pos.y + off.y; at.z = this->pos.z + off.z;
-        f140 = new Blocker(at, this->heading, 0);
-        if (f140) {
-            f140->flags |= 0x4000;
-            f140->radius = 36.0f;
-        }
-        Point3 off2, at2;
-        off2.x = dir.x * -40.0f; off2.y = dir.y * -40.0f; off2.z = dir.z * -40.0f;
-        at2.x = this->pos.x + off2.x; at2.y = this->pos.y + off2.y; at2.z = this->pos.z + off2.z;
-        f144 = new Blocker(at2, this->heading, 0);
-        if (f144) {
-            f144->flags |= 0x4000;
-            f144->radius = 36.0f;
-        }
-    } else {
-        f140 = 0;
-        f144 = 0;
-    }
-}
-#undef KIND
-#undef CB
-#endif
 
 // The particles of the unit.
 extern ParticleDef fuseParticle asm("fuseParticle_007D7950");

@@ -137,7 +137,12 @@ public:
     float f128;                 // 0x128
     float f12C;                 // 0x12C
     int f130;                   // 0x130
+#ifdef AUTOPROP_RUN             // autoprop.cpp
+    int f134;                   // 0x134
+    char inWater;               // 0x138: it stands in water
+#else
     char pad134[0x13C - 0x134];
+#endif
     int state;                  // 0x13C
     GameObject *f140;           // 0x140: owned objects, deleted with the container
     GameObject *f144;           // 0x144
@@ -159,5 +164,17 @@ public:
     void msg_draw();
     void msg_run();
 };
+
+#ifdef AUTOPROP_RUN
+struct PropStep {               // one state of a prop
+    AnimationHeader *anim;
+    int flags;                  // 1 = passable, 2 = its animation loops
+};
+struct PropSteps {              // where they stand in an AutoProp
+    char pad[0x128];
+    PropStep s[10];
+};
+#define STEP(i) ((PropSteps *)this)->s[i]
+#endif
 
 #endif

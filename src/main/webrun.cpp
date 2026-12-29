@@ -20,8 +20,8 @@ inline float distance2(const Point3 &a, const Point3 &b)
 }
 
 #ifdef NONMATCHING
-// All 276 instructions in size and frame; ours keeps &from twice (s1 and a copy in s2) and has one address of a copy less in a register. With a
-// `Point3 *place = &from;` before the loop only the place of that instruction and the names of s2 and s3 differ (15 lines).
+// NONMATCHING 246/278, same size and frame: &from is computed once more than in retail (s2 and its copy s1), so now has s4 instead of s2, and the
+// distance test loads at.z before the x and y of both places.
 // It flies on, three steps a frame; on the ground, or at something that is no creature, it becomes a trap. Whom it catches it pulls to p until it tears.
 void Web::run(Point3 p, int now)
 {
@@ -43,9 +43,9 @@ void Web::run(Point3 p, int now)
                         } else {
                             Point3 at = ((GameObject *)target.first->object)->pos;
                             at.z += ((GameObject *)target.first->object)->height * 0.5f;
-                            if (distance2(at, from) < ((GameObject *)target.first->object)->radius) {
+                            if (sqrtf((at.x - from.x) * (at.x - from.x) + (at.y - from.y) * (at.y - from.y)) < ((GameObject *)target.first->object)->radius) {
                                 f0C = true;
-                                f2C = now + pad34;
+                                f2C = pad34 + now;
                                 active = 5;
                                 f04 = 1.0f;
                             }

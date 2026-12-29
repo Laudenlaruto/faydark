@@ -34,6 +34,14 @@ extern int frameNm;
 
 extern unsigned int eRandState;
 
+// A random number, 0..0xFFFF.
+static inline unsigned short rand16()
+{
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return eRandState >> 16;
+}
+
+
 extern short texmapstart;          // first cell of the level's grid of texture pages
 extern short texmapend;
 extern short texmap[0xC80];         // texture page of each grid cell (100 cells per row)
@@ -93,7 +101,7 @@ extern "C" void waterStep(short *height, short *velocity, char *bits);      // r
 extern ParticleDef rainSplashParticle asm("rainSplashParticle_006EBAF0");   // retail data without a name yet
 extern ParticleDef droplet;
 extern unsigned long long *glistp;
-void drawAddToList(void *list, int priority, _texture *tex, _drawRecord *rec, int flag);
+_drawRecord *drawAddToList(void *list, int priority, _texture *tex, _drawRecord *rec, int flag);
 
 void texCacheData(_texture *t, int page);
 extern signed char worldLastDrawSucceded;
@@ -124,24 +132,10 @@ int DynamicLightReportTweekValues() { return 1; }
 int CopyDynamicLightValues() { return 1; }
 
 void worldRunWater(_worldHeader *w);
+struct WaterPolysetData;
+void smoothPatch(_worldHeader *w, WaterPolysetData *ps);
 
 // The horizontal part of a point.
-static inline Point2 operator*(const Point2 &a, float s) { return Point2(a.x * s, a.y * s); }
-static inline Point2 &operator+=(Point2 &a, const Point2 &b) { a.x += b.x; a.y += b.y; return a; }
-static inline bool mirroredPart(collisionPart *p) { return p->flags & 1; }
-static inline void mirror(Point2 &r, const Point2 &a, float c, float s) { r.x = a.x * c + a.y * s; r.y = a.x * s - a.y * c; }
-static inline void vecAdd(Point2 &r, const Point2 &a, const Point2 &b)
-{
-    r.x = a.x + b.x;
-    r.y = a.y + b.y;
-}
-
-static inline void vecScale(Point2 &r, const Point2 &a, float s)
-{
-    r.x = a.x * s;
-    r.y = a.y * s;
-}
-
 static inline void setXY(Point3 &p, float x, float y)
 {
     p.x = x;
@@ -152,6 +146,15 @@ static inline void setXY(Point2 &p, float x, float y)
 {
     p.x = x;
     p.y = y;
+}
+
+static inline Point2 operator*(const Point2 &a, float s) { return Point2(a.x * s, a.y * s); }
+
+static inline Point2 &operator+=(Point2 &a, const Point2 &b)
+{
+    a.x += b.x;
+    a.y += b.y;
+    return a;
 }
 
 // Exact, but held back: the five minima and maxima are the min.s/max.s helper (inline assembly). Retail has the operands in the order of the
@@ -1025,28 +1028,27 @@ float worldTestForbidden(_worldHeader *w, Point3 pos, float radius)
 }
 
 #ifdef NONMATCHING
-// 84/209 aligned, 0x324 vs retail's 0x344 (frame 352 vs 368): the cell window and the first instructions are retail's.
-// Retail needs every saved register for the loop and the line call, and spills the caller-saved temporaries with `sq`/`lq`
-// around P_Line; its two direction tables and the stack Point3s are laid out as sp+0x20/0x40/0x60..0x90.
+// 206/209 with -finline-functions: all as in retail but the place of `gx - 3` among the two spill stores before the loops (0x176bfc..0x176c04).
+static inline int toCell(float a, int b) { return (int)(a * (1.0f / 24.0f) - b + 0.5f); }
+
 // A debug view of the
 // route grid: around the point (3 cells each way) every cell shows, for each of its 8 neighbour directions whose bit is set
 // in the cell, a 6-unit white line from the cell's corner (cells are 24 units, drawn 180 units up).
 void worldDrawRouteData(_worldHeader *w, Point3 pos)
 {
-    int gx = (int)(pos.x * (1.0f / 24.0f) - w->pathX + 0.5f);
-    int gy = (int)(pos.y * (1.0f / 24.0f) - w->pathY + 0.5f);
+    int gy = toCell(pos.y, w->pathY);
+    int gx = toCell(pos.x, w->pathX);
     for (int y = gy - 3; y <= gy + 3; y++) {
-        for (int x = gx - 3; x <= gx + 3; x++) {
-            Point3 corner((x + w->pathX) * 24, (y + w->pathY) * 24, 180.0f);
+        int x1 = gx + 3;
+        for (int x = gx - 3; x <= x1; x++) {
             int bits = w->pathCells[y * w->pathWidth + x];
             float dirX[8] = {-1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, -1.0f, -1.0f};
             float dirY[8] = {-1.0f, -1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f};
+            Point3 corner((x + w->pathX) * 24, (y + w->pathY) * 24, 180.0f);
             for (int b = 0; b < 8; b++) {
                 if (!((bits >> b) & 1))
                     continue;
-                Point3 d(dirX[b], dirY[b], 0.0f);
-                Point3 step(d.x * 6.0f, d.y * 6.0f, 0.0f);
-                Point3 to(corner.x + step.x, corner.y + step.y, corner.z + step.z);
+                Point3 to = corner + Point3(dirX[b], dirY[b], 0.0f) * 6.0f;
                 P_Line(corner, to, 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
             }
         }
@@ -1591,10 +1593,9 @@ void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
     }
 }
 
-// First draft from the asm: 127/476 aligned, 0x738 vs retail's 0x788. Retail writes the packet words strictly in source
-// order and keeps `ps`, `w` and the priority in $s2/$s4/$s5; the packet is built here with raw pointer arithmetic until
-// a shared packet type exists (compare modelSetupCharacterWorld). `patch->owner` is a polyset here, a world entry in
-// worldFreeWorld: both start with the pointer to the water data. Draws the water patch of a water polyset: the patch is taken from
+#endif
+
+// Draws the water patch of a water polyset: the patch is taken from
 // the back of the patch list when the polyset has none (and smoothed), or moved to the front when it has one; then a
 // packet is built at glistp (a GIF block with the alpha and colour of the water, then the view matrix of the patch, then a
 // REF tag to the patch's height rows) and queued with drawAddToList. In levels with flag 0x10 a raindrop splash and a
@@ -1602,130 +1603,107 @@ void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
 void drawWaterPatch(_worldHeader *w, PolysetHeader *ps, int priority)
 {
     WaterPolysetData *data = (WaterPolysetData *)ps->emitter;
-    WaterPatch *patch = data->patch;
-    if (!patch) {
-        patch = waterListBack;
-        waterListBack = patch->prev;
+    if (!data->patch) {
+        WaterPatch *p = waterListBack;
+        waterListBack = p->prev;
         waterListBack->next = 0;
-        if (patch->owner)
-            patch->owner->data->patch = 0;
-        patch->next = waterList;
-        patch->owner = (WorldEntry *)ps;
-        waterList->prev = patch;
-        waterList = patch;
-        patch->prev = 0;
-        patch->f1294 = frameNm;
-        data->patch = patch;
-        patch->world = w;
+        if (p->owner)
+            p->owner->data->patch = 0;
+        p->next = waterList;
+        p->owner = (WorldEntry *)ps;
+        waterList->prev = p;
+        waterList = p;
+        p->prev = 0;
+        p->f1294 = frameNm;
+        p->world = w;
+        data->patch = p;
         smoothPatch(w, data);
-        patch = data->patch;
     } else {
-        patch->f1294 = frameNm;
-        if (patch->prev) {
-            if (patch->next)
-                patch->next->prev = patch->prev;
+        WaterPatch *p = data->patch;
+        p->f1294 = frameNm;
+        if (p->prev) {
+            if (p->next)
+                p->next->prev = p->prev;
             else
-                waterListBack = patch->prev;
-            patch->prev->next = patch->next;
-            patch->next = waterList;
-            waterList->prev = patch;
-            waterList = patch;
-            patch->prev = 0;
+                waterListBack = p->prev;
+            p->prev->next = p->next;
+            p->next = waterList;
+            waterList->prev = p;
+            waterList = p;
+            p->prev = 0;
         }
     }
-    unsigned long long *start = glistp;
-    ((unsigned *)start)[2] = 0x11000000;
+    WaterPatch *patch = data->patch;
+    Packet pk(glistp);
     int alt = ps->lightFlags & 0x1000;
-    char *q = (char *)start + 12;
-    while (((int)q & 0xF) != 0xC)
-        *q++ = 0;
-    char *gif = q + 4;
-    char *top = q;
-    *(unsigned long long *)(q + 4) = (0x10000000ULL << 32) | 0x8000;
-    *(unsigned long long *)(q + 0xC) = 0xE;
-    *(unsigned long long *)(q + 0x1C) = 0x3F;
-    *(unsigned long long *)(q + 0x14) = 0;
-    *(unsigned *)q = 0x50000000;
-    *(unsigned long long *)(q + 0x2C) = 6;
-    *(unsigned long long *)(q + 0x24) = 0;
-    *(unsigned long long *)(q + 0x3C) = 0x47;
-    *(unsigned long long *)(q + 0x34) = 0x71001;
+    pk.openDma();
+    pk.alignDirect();
+    pk.openDirect();
+    pk.openGif(0, 1);
+    pk.setReg(GS_TEXFLUSH, 0);
+    pk.setReg(GS_TEX0, 0);
+    pk.setTest(1, 0, 0, 1, 0, 0, 1, 3);
     int alpha = alt ? worldWaterAlpha2 : worldWaterAlpha;
     if (alpha < 0)
-        *(unsigned long long *)(q + 0x44) = ((unsigned long long)-alpha << 32) | 0x68;
+        pk.setReg(GS_ALPHA, ((long)-alpha << 32) | 0x68);
     else
-        *(unsigned long long *)(q + 0x44) = ((unsigned long long)alpha << 32) | 0x64;
-    *(unsigned long long *)(q + 0x4C) = 0x42;
-    char *p = q + 0x54;
-    *(unsigned long long *)p = 0x61;
-    *(unsigned long long *)(p + 8) = 0x14;
-    *(unsigned long long *)(p + 0x18) = 1;
-    *(unsigned long long *)(p + 0x10) = alt ? worldWaterColor2 : worldWaterColor;
+        pk.setReg(GS_ALPHA, ((long)alpha << 32) | 0x64);
+    pk.setReg(GS_TEX1, 0x61);
+    int color = alt ? worldWaterColor2 : worldWaterColor;
+    pk.setReg(GS_RGBAQ, color);
+    pk.closeGif();
+    pk.closeDirect();
+    pk.put(priority | 0x04000000);
+    pk.put(0x6C054000);
     float width = floorf(ps->box.max.x - ps->box.min.x + 0.5f);
-    char *e = p + 0x20;
-    *(unsigned long long *)gif |= (((e - gif) >> 3) - 2) >> 1;
-    *(unsigned *)top |= ((e - top) - 4) >> 4;
-    *(unsigned *)e = priority | 0x04000000;
-    *(unsigned *)(p + 0x24) = 0x6C054000;
-    char *cur = p + 0x28;
+    Matrix44 view;
+    Matrix34 place;
     Matrix34 flat;
     memset(&flat, 0, sizeof flat);
     flat.m[2] = alt ? worldWaterWavyness2 : worldWaterWavyness;
-    flat.m[6] = 1.0f;
     flat.m[4] = 1.0f;
-    Matrix34 place = flat;
+    flat.m[6] = 1.0f;
+    place = flat;
     place.m[9] = floorf(ps->box.min.x + 0.5f);
     place.m[10] = floorf(ps->box.min.y + 0.5f);
     place.m[11] = ps->z4 * 0.25f;
-    Matrix44 view;
     matMul(&view, &place, (Matrix44 *)worldCharViewMatrix);
-    *(Matrix44 *)cur = view;
-    cur += 0x40;
-    float scaled = width * 0.033333332f;
-    *(unsigned *)(cur) = 0x803E;
-    *(unsigned *)(cur + 4) = 0x20AE4000;
-    *(unsigned long long *)(cur + 8) = ((unsigned long long)*(unsigned *)&scaled << 32) | 0x43;
-    *(unsigned *)(cur + 0x10) = 0x14000036;
-    cur += 0x14;
-    while ((int)cur & 0xF)
-        *cur++ = 0;
-    unsigned long long tag = ((unsigned long long)((int)patch + 0x40) << 32) | 0xA1 | 0x30000000;
-    *start = (((cur - (char *)start) >> 3) - 2 >> 1) | 0x10000000;
-    char *next = cur + 0x10;
-    *(unsigned long long *)cur = tag;
-    *(unsigned long long *)(cur + 8) = 0;
-    if (((tag >> 28) & 3) == 1) {
-        *(unsigned long long *)cur = (tag & 0x8FFFFFFF) | 0x60000000;
-    } else {
-        *(unsigned long long *)next = 0x60000000;
-        *(unsigned long long *)(next + 8) = 0;
-        next = cur + 0x20;
-    }
+    pk.putMatrix((float *)&view);
+    union {
+        float f;
+        int i;
+    } scale;
+    scale.f = width * 0.033333332f;
+    pk.put(0x803E);
+    pk.put(0x20AE4000);
+    unsigned long tex = ((long)scale.i << 32) | 0x43;
+    pk.put(tex);
+    pk.put(tex >> 32);
+    pk.put(0x14000036);
+    pk.align();
+    pk.closeCnt();
+    pk.ref((char *)patch + 0x40, 0xA1);
+    pk.endDma();
     unsigned long long *list = glistp;
-    glistp = (unsigned long long *)next;
+    glistp = (unsigned long long *)pk.end();
     drawAddToList(list, 3, waterTexture, 0, 0);
     if ((levelFlags & 0x10) && !gameIsPaused()) {
-        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-        if ((eRandState >> 16) % 300 == 0) {
+        if (rand16() % 300 == 0) {
             Point3 at(ps->box.min.x, ps->box.min.y, ps->box.min.z);
             Point3 hi(ps->box.max.x, ps->box.max.y, ps->box.max.z);
-            Point3 span(hi.x - at.x, hi.y - at.y, hi.z - at.z);
-            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-            float r = (eRandState >> 16) * (1.0f / 65536.0f);
-            Point3 off(span.x * r, span.y * r, span.z * r);
-            at.x += off.x;
-            at.y += off.y;
+            at += (hi - at) * (rand16() * (1.0f / 65536.0f));
+            at.z = ps->box.min.z;
             worldPerturbWater(w, at, 1.5e+3f, 6.0f);
             Point3 vel(0.0f, 0.0f, 0.0f);
             at.z = worldFindHeight(w, at, 6.0f);
             P_AddParticle(&rainSplashParticle, &at, &vel, 0.0f);
-            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-            at.z = at.z + (eRandState >> 16) * (1.0f / 65536.0f) * 80.0f + 24.0f;
+            at.z = at.z + rand16() * (1.0f / 65536.0f) * 80.0f + 24.0f;
             P_AddParticle(&droplet, &at, &vel, 0.0f);
         }
     }
 }
 
+#ifdef NONMATCHING
 #endif
 
 // Walks the world's tree of boxes and collects (up to maxFound - 1, then a 0) the water entries whose box touches the
@@ -2105,11 +2083,6 @@ void worldSetViewCenter()
     worldViewCenter = worldCameraPos + Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * 600.0f;
 }
 
-#ifdef NONMATCHING
-// First draft from the asm: 104/480 aligned, 0x770 vs retail's 0x728 (frame 0x510 vs 0x530). The locals follow retail's
-// stack layout (from, dir, stop, chunk, list[256], then the Point2s r, rdir, rel and one offset per edge clip, 16 bytes
-// apart); `from` and `dir` are the by-value parameters, modified in place as retail does. Retail also spills `w` and the
-// step count to 0x4b0/0x4b4 and keeps the loop constants in $f9..$f13; the schedule of the cell walk is still far off.
 // Walks a ray through the height grids of the polysets near it, 240 units of horizontal distance at a time: each polyset's
 // grid is entered where the ray crosses its edge and stepped one cell at a time until a sample is above the ray, which
 // gives the distance (in units of the ray's horizontal length) at which it hit. A sample whose low bits match `mask` counts
@@ -2128,14 +2101,16 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
     int steps = 0;
     int bits = mask << 16;
     float inv = 1.0f / len;
-    float walked = 0.0f; dir *= inv; collisionFrame++;
+    float walked = 0.0f;
+    dir *= inv;
+    collisionFrame++;
     while (walked * 0.25f < maxDist) {
-        if (steps++ >= 1001) return -1.0f;
+        if (steps++ >= 1001)
+            return -1.0f;
         Point3 stop = from + dir * 240.0f;
         collisionPart *list[256];
-        
         makeCollisionList(w, minF(from.x, stop.x), minF(from.y, stop.y), maxF(from.x, stop.x), maxF(from.y, stop.y), list, 256);
-        float floorZ = 1e+11f;
+        float nearest = 1e+11f;
         float lowest;
         if (dir.z < 0.0f)
             lowest = -1e+7f;
@@ -2146,11 +2121,16 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
             HeightMap *map = part->map;
             if ((!bits || !(part->flags & 4)) && (float)(map->maxH + part->height) < lowest)
                 continue;
-            Point2 r; Point2 rdir;
-            float dz = from.z - part->height; Point2 rel(from.x - part->posX, from.y - part->posY); float c = part->cosine * 0.00003051851f; float s = part->sine * 0.00003051851f; 
-            «f:if (part->flags & 1) {¦if (part->flags & 1u) {¦if ((int)part->flags & 1) {¦if (mirroredPart(part)) {¦switch (part->flags & 1) { case 1:¦if ((part->flags & 1) ? 1 : 0) {¦bool m = (part->flags & 1) != 0; if (m) {»
-                «A:r.x = rel.x * c + rel.y * s;
-                r.y = rel.x * s - rel.y * c;¦r.y = rel.x * s - rel.y * c; r.x = rel.x * c + rel.y * s;¦float x = rel.x; r.x = x * c + rel.y * s; r.y = x * s - rel.y * c;¦float x = rel.x; float y = rel.y; r.x = x * c + y * s; r.y = x * s - y * c;¦r = Point2(rel.x * c + rel.y * s, rel.x * s - rel.y * c);¦float x = rel.x * c + rel.y * s; r.y = rel.x * s - rel.y * c; r.x = x;¦mirror(r, rel, c, s);»
+            Point2 r;
+            Point2 rdir;
+            short flags = part->flags;
+            float dz = from.z - part->height;
+            Point2 rel(from.x - part->posX, from.y - part->posY);
+            float c = part->cosine * 0.00003051851f;
+            float s = part->sine * 0.00003051851f;
+            if (flags & 1) {
+                r.x = rel.x * c + rel.y * s;
+                r.y = rel.x * s - rel.y * c;
                 rdir.x = dir.x * c + dir.y * s;
                 rdir.y = dir.x * s - dir.y * c;
             } else {
@@ -2165,47 +2145,56 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
             int y0 = map->y0;
             int width = map->width;
             int height = map->height;
-            int x1 = x0 + width; int y1 = y0 + height;
+            int x1 = x0 + width;
+            int y1 = y0 + height;
             float t = 0.0f;
-                if (r.x < x0) {
-                    if (rdir.x <= 0.01f)
-                        continue;
-                    float k = (x0 - r.x) / rdir.x;
-                    r += rdir * k; dz += dir.z * k; t += k;
-                }
-                if ((float)x1 < r.x) {
-                    if ((-0.01f) <= rdir.x)
-                        continue;
-                    float k = (x1 - r.x) / rdir.x;
-                    r += rdir * k; dz += dir.z * k; t += k;
-                }
-                if (r.y < y0) {
-                    if (rdir.y <= 0.01f)
-                        continue;
-                    float k = (y0 - r.y) / rdir.y;
-                    r += rdir * k; dz += dir.z * k; t += k;
-                }
-                if ((float)y1 < r.y) {
-                    if ((-0.01f) <= rdir.y)
-                        continue;
-                    float k = (y1 - r.y) / rdir.y;
-                    r += rdir * k; dz += dir.z * k; t += k;
-                }
-
+            if (r.x < x0) {
+                if (rdir.x <= 0.01f)
+                    continue;
+                float k = (x0 - r.x) / rdir.x;
+                r += rdir * k;
+                dz += dir.z * k;
+                t += k;
+            }
+            if ((float)x1 < r.x) {
+                if ((-0.01f) <= rdir.x)
+                    continue;
+                float k = (x1 - r.x) / rdir.x;
+                r += rdir * k;
+                dz += dir.z * k;
+                t += k;
+            }
+            if (r.y < y0) {
+                if (rdir.y <= 0.01f)
+                    continue;
+                float k = (y0 - r.y) / rdir.y;
+                r += rdir * k;
+                dz += dir.z * k;
+                t += k;
+            }
+            if ((float)y1 < r.y) {
+                if ((-0.01f) <= rdir.y)
+                    continue;
+                float k = (y1 - r.y) / rdir.y;
+                r += rdir * k;
+                dz += dir.z * k;
+                t += k;
+            }
             unsigned short *samples = (unsigned short *)map->samples;
-            int outside = 0;
-            int n = 1;
+            int stride = map->width;
             int ix = (int)r.x - x0;
             int iy = (int)r.y - y0;
+            int outside = 0;
+            int n = 1;
             do {
                 if (ix < 0 || iy < 0 || ix >= width || iy >= height) {
                     if (outside++ >= 4)
                         break;
                 } else {
-                    int h = samples[iy * map->width + ix] << 16;
+                    int h = samples[iy * stride + ix] << 16;
                     if (dz < (float)((h >> 20) + (h & bits))) {
-                        if (t < floorZ)
-                            floorZ = t;
+                        if (t < nearest)
+                            nearest = t;
                         break;
                     }
                 }
@@ -2216,8 +2205,8 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
                 dz += dir.z;
             } while (n++ < 1001);
         }
-        if (floorZ < 1e+10f) {
-            float hit = floorZ + walked * 0.25f;
+        if (nearest < 1e+10f) {
+            float hit = nearest + walked * 0.25f;
             if (hit < maxDist)
                 return hit * inv;
             return -1.0f;
@@ -2227,7 +2216,6 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
     }
     return -1.0f;
 }
-#endif
 
 // Marches along the ray in steps of 240 units of horizontal distance, looks at every object in the
 // box of each step and keeps the nearest one whose circle (radius, or 60 for ghosts flagged 0x40000) the ray crosses;

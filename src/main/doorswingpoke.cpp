@@ -1,79 +1,70 @@
 // DoorSwing::msg_poke (unit main/Container), on its own: it needs the world's door tables, which container.cpp does not see.
+#define PROPS_RUN               // gameobject.h: the run functions of these objects and their fields
 #include "gameobject.h"
 #include "texture.h"
 #include "net.h"
 #include "vec.h"
 
-extern char D_00485368[];     // "key"
-extern char D_00485370[];     // the door's kind tag
-extern char D_00485378[];     // its value for a stone door
-extern char D_00485380[];     // "fx.lmp"
-extern char D_004705A0[];     // sound of a locked stone door
-extern char D_004705B8[];     // ... of a locked door
-extern char D_004705D0[];     // "DoorLocked"
-extern char D_004705E0[];     // sound of an opening stone door
-extern char D_004705F8[];     // ... of an opening door
 void objectAddToRunList(GameObject *o);
 void worldSetDoorCollision(_worldHeader *w, int door, int on);
 int strcmp(const char *a, const char *b);
 void playerPlaySound(int who, int sound);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
 
-#ifdef NONMATCHING
-// 186/238 aligned, 8 bytes smaller than retail (0x3b0 against 0x3b8): the same code, but retail converts the door's fields to
-// float in another order (the sine and cosine after the position) and keeps the hinge in $f registers longer.
+// The angle of a door, as a cosine and a sine.
+inline float doorCos(short door) { return world->doors[door].cosine * 0.00003051851f; }
+inline float doorSin(short door) { return world->doors[door].sine * 0.00003051851f; }
+
 // Poked: a door with a "key" script only opens when that script allows it (else it says it is locked); an unlocked one starts
 // swinging, away from the poker: f58 is the side (+1 or -1) from which side of the door the player stands.
 void DoorSwing::msg_poke(int who)
 {
-    if (who != -10 && findTagString(D_00485368, 0) && scriptStart(findTagString(D_00485368, 0)) == 0) {
-        char *kind = findTagString(D_00485370, 0);
+    if (who != -10 && findTagString("key", 0) && scriptStart(findTagString("key", 0)) == 0) {
+        char *kind = findTagString("sound", 0);
         if (kind) {
-            if (strcmp(kind, D_00485378) == 0)
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_004705A0), this, 1.0f);
+            if (strcmp(kind, "jail") == 0)
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_jail_locked.anm"), this, 1.0f);
         } else {
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_004705B8), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_wd_locked.anm"), this, 1.0f);
         }
         playerPlaySound(who, 7);
-        hudSetInfoMessage(textGetString(D_004705D0), 0xB4, -1, 0);
+        hudSetInfoMessage(textGetString("DoorLocked"), 0xB4, -1, 0);
         return;
     }
     flags &= 0xFFEFFFFF;
     objectAddToRunList(this);
     if (f4C >= 0) {
         f54 = 600.0f;
-        char *kind = findTagString(D_00485370, 0);
+        char *kind = findTagString("sound", 0);
         if (kind) {
-            if (strcmp(kind, D_00485378) == 0)
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_004705E0), this, 1.0f);
+            if (strcmp(kind, "jail") == 0)
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_jail_open.anm"), this, 1.0f);
         } else {
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_004705F8), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_wd_open.anm"), this, 1.0f);
         }
         worldSetDoorCollision(world, f4C, 0);
-        Point3 dp((float)world->doors[f4C].x * 0.25f, (float)world->doors[f4C].y * 0.25f, (float)world->doors[f4C].z * 0.25f);
-        float dy = dp.y;
-        float cs = (float)world->doors[f4C].cosine * 0.00003051851f;
-        float sn = (float)world->doors[f4C].sine * 0.00003051851f;
-        float px, py;
-        if (!(world->entries[world->doors[f4C].first].flags & 0x40)) {
-            py = dp.x * sn + dy * cs;
-            px = dp.x * cs - dy * sn;
+        float c = doorCos(f4C);
+        float s = doorSin(f4C);
+        Point3 at(world->doors[f4C].x * 0.25f, world->doors[f4C].y * 0.25f, world->doors[f4C].z * 0.25f);
+        Point3 hinge;
+        if (world->entries[world->doors[f4C].first].flags & 0x40) {
+            hinge.x = at.x * c + at.y * s;
+            hinge.y = at.x * s - at.y * c;
         } else {
-            py = dp.x * sn - dy * cs;
-            px = dp.x * cs + dy * sn;
+            hinge.x = at.x * c - at.y * s;
+            hinge.y = at.x * s + at.y * c;
         }
-        Point3 hinge(px, py, 0.0f);
+        hinge.z = 0.0f;
         if (who == -10)
             who = 0;
-        Point3 *at = &player[who].creature->pos;
-        Point3 rel(at->x - hinge.x, at->y - hinge.y, at->z);
-        if (rel.x * cs + rel.y * sn < hinge.z)
+        Point3 *p = &player[who].creature->pos;
+        Point3 rel(p->x - hinge.x, p->y - hinge.y, p->z);
+        if (rel.x * c + rel.y * s < hinge.z)
             f58 = 1;
         else
             f58 = -1;
-        if (world->entries[world->doors[(short)f4C].first].flags & 0x40)
+        if (world->entries[world->doors[f4C].first].flags & 0x40)
             f58 = -f58;
         flags |= 1;
     }
 }
-#endif

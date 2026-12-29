@@ -3,11 +3,7 @@
 
 extern "C" void *memset(void *to, int value, unsigned long size);
 
-static inline int NotNegative(int x) { return x < 0 ? 0 : x; }
 
-#define RAINVOLUME RainVolume(intensity * volume)
-
-#define THUNDER ThunderVolume2(volume) * 0.9f
 inline void VIAtmosphere::SetIntensity(float value)
 {
     if (value > 0.0f && intensity == 0.0f)
@@ -15,7 +11,7 @@ inline void VIAtmosphere::SetIntensity(float value)
     intensity = value;
 }
 
-inline int VIAtmosphere::SetWeather(WXTYPE type, bool now)
+inline int VIAtmosphere::SetWeather(WXTYPE type, const bool now)
 {
     if (!active)
         return -1;
@@ -39,7 +35,7 @@ inline int VIAtmosphere::SetWeather(WXTYPE type, bool now)
     return 0;
 }
 
-inline int VIAtmosphere::SetDefaultSky(SKYTYPE type, bool now)
+inline int VIAtmosphere::SetDefaultSky(SKYTYPE type, const bool now)
 {
     if (!active)
         return -1;
@@ -80,7 +76,6 @@ inline int VIAtmosphere::SetDefaultSky(SKYTYPE type, bool now)
     }
     return 0;
 }
-
 void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
 {
     VIColor32 color(0, 0, 0, 255);
@@ -154,13 +149,15 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
             float intensities[7] = { 0.0f, 0.15f, 0.5f, 1.0f, 0.15f, 0.5f, 1.0f };
             int kinds[2];
             memset(kinds, 0, sizeof(kinds));
-            if (weather > 0)
+            int current = weather;
+            if (current > 0)
                 kinds[0] = 1;
-            if (weather >= 4)
+            if (current >= 4)
                 kinds[0] = 2;
-            if (nextWeather > 0)
+            int next = nextWeather;
+            if (next > 0)
                 kinds[1] = 1;
-            if (nextWeather >= 4)
+            if (next >= 4)
                 kinds[1] = 2;
             if (kinds[0] == 1 && kinds[1] == 2)
                 effectMix = blend;
@@ -181,7 +178,7 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
                 else
                     effectMix = 1.0f;
             }
-            SetIntensity(intensities[weather] + (intensities[nextWeather] - intensities[weather]) * blend);
+            SetIntensity(intensities[current] + (intensities[next] - intensities[current]) * blend);
             if (rain[0] == -1) {
                 rain[0] = sound->Play(rainSound, 127, VISOUNDCLASS_0);
                 ResetLightning();
@@ -193,9 +190,9 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
                 sound->SetPitch(rain[1], 4176);
             }
             if (rain[0])
-                sound->SetVolume(rain[0], RAINVOLUME);
+                sound->SetVolume(rain[0], RainVolume(intensity * volume));
             if (rain[1])
-                sound->SetVolume(rain[1], RAINVOLUME);
+                sound->SetVolume(rain[1], RainVolume(intensity * volume));
         } else {
             intensity = 0.0f;
             if (rain[0]) {
@@ -244,11 +241,11 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
             color = material->GetLayerColor(1);
             color.a = 64;
             material->SetLayerColor(1, color);
-            weather = nextWeather;
-            sky = nextSky;
             stormy = nextStormy;
             skyTexture = nextSkyTexture;
             blend = 0.0f;
+            weather = nextWeather;
+            sky = nextSky;
             if (wantedSky != sky)
                 SetDefaultSky(wantedSky, false);
             if (wantedWeather != weather)
@@ -274,18 +271,18 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
         thunderDelay -= time;
         if (thunderDelay <= 0.0f) {
             int handle = sound->Play(thunderSound, 127, VISOUNDCLASS_0);
-            sound->SetVolume(handle, THUNDER);
+            sound->SetVolume(handle, ThunderVolume(volume) * 0.9f);
             sound->SetPan(handle, -1.0f);
             handle = sound->Play(thunderSound, 127, VISOUNDCLASS_0);
-            sound->SetVolume(handle, THUNDER);
+            sound->SetVolume(handle, ThunderVolume(volume) * 0.9f);
             sound->SetPan(handle, 1.0f);
             sound->SetPitch(handle, 2496);
             ResetLightning();
         }
         if (rain[0])
-            sound->SetVolume(rain[0], RAINVOLUME);
+            sound->SetVolume(rain[0], RainVolume(intensity * volume));
         if (rain[1])
-            sound->SetVolume(rain[1], RAINVOLUME);
+            sound->SetVolume(rain[1], RainVolume(intensity * volume));
     } else if (intensity == 0.0f) {
         flashDelay = 0.0f;
         thunderDelay = 0.0f;

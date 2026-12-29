@@ -121,7 +121,9 @@ public:
 
 class VICamera {
 public:
-    int unknown00[7];
+    int unknown00[2];
+    VIVect3 direction;          // 0x08
+    int unknown14[2];
     VIVect3 position;           // 0x1C
     int unknown28[2];
     VIMatrix44 view;            // 0x30
@@ -182,7 +184,8 @@ public:
     struct DROP {
         VIVect3 position;       // 0x00
         VIColor32F color;       // 0x0C
-        int unknown1C[2];
+        float floor;            // 0x1C
+        int onWater;            // 0x20
     };
     struct STAR {
         VIVect3 position;       // 0x00
@@ -202,26 +205,25 @@ public:
     enum WXTYPE { WX_CLEAR };
     enum SKYTYPE { SKY_0, SKY_1, SKY_2 };
 
-    float ThunderPart() const { return (1.0f - effectMix) * intensity; }
-    float ThunderVolume(float volume) const { return (1.0f - distance) * volume * ((1.0f - effectMix) * intensity); }
-    float ThunderVolume2(float volume) const { float v = (1.0f - distance) * volume; v *= (1.0f - effectMix) * intensity; return v; }
-    float ThunderVolume3(float volume) const { return volume * ((1.0f - effectMix) * intensity) * 0.9f; }
+    float ThunderVolume(float volume) const { float v = (1.0f - distance) * volume; v *= (1.0f - effectMix) * intensity; return v; }
     float RainVolume(float volume) const { return volume * ((1.0f - effectMix) * 0.5f); }
 
     int SetResources(VIScene &scene);
-    int SetWeather(WXTYPE type, bool now);
-    int SetDefaultSky(SKYTYPE type, bool now);
+    int SetWeather(WXTYPE type, const bool now);
+    int SetDefaultSky(SKYTYPE type, const bool now);
     void SetIntensity(float value);
     void ClearAllSplashes();
     void ResetLightning();
     void ProcessTransitions(VIScene &scene, float hour, float volume);
+    void AddSplash(VIVect3 &at);
+    void ProcessWeather(VIScene &scene, VICamera &camera);
     void RenderWeather(VIScene &scene, VICamera &camera);
     void RenderStars(VIScene &scene, VICamera &camera);
     void RenderSplashes(VIScene &scene, VICamera &camera);
     void ProcessLavastorm(VIScene &scene, VICamera &camera);
 
     VIParticleSystem *particles;    // 0x0000
-    int unknown4;
+    float boxSize;              // 0x0004: the drops are in a cube round the camera
     int dropCapacity;           // 0x0008
     DROP *drops;                // 0x000C
     float particleScale;        // 0x0010
@@ -234,14 +236,16 @@ public:
     VIVect3 dropOffset;         // 0x003C
     float intensity;            // 0x0048
     float lavastormIntensity;   // 0x004C
-    int unknown50[12];
+    VIVect3 turbulence[2];      // 0x0050
+    VIVect3 falling[2];         // 0x0068
     float effectMix;            // 0x0080
-    int unknown84;
+    float phase;                // 0x0084
     float dropSizes[2];         // 0x0088: of the second kind and of the first
     float narrower[2];          // 0x0090: how much less when the camera looks up or down
     float lower[2];             // 0x0098
     int dropMaterials[2];       // 0x00A0
-    int unknownA8[256];
+    VIVect3 noise[64];          // 0x00A8
+    float fallSpeeds[64];       // 0x03A8
     float time;                 // 0x04A8
     int unknown4AC[8];
     int active;                 // 0x04CC

@@ -660,7 +660,7 @@ public:
     GameObject *clone();
     int msg_load(char *buf);
     void msg_run();
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(PROPS_RUN)
     void msg_poke(int who);
 #endif
     int msg_getPokeName(unsigned short *buf, int who);
@@ -1155,8 +1155,10 @@ public:
     int fB4;
     int fB8;
     int fBC;
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(PROPS_RUN)
     Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd);
+#endif
+#ifdef NONMATCHING
     void msg_run();
 #endif
     GameObject *clone();
@@ -1298,12 +1300,21 @@ public:
     int f80;
     int f84;
     Light light;           // 0x88
+#ifdef SAVEPOINT_RUN            // savepointrun.cpp
+    char fC4;                   // 0xC4: near enough to run
+    char fC5;                   // 0xC5: it has saved, and throws up particles
+    char fC6;                   // 0xC6: the players were away since it saved last
+    char fC7;                   // 0xC7: how many stand on it, -1 when some may not
+    char fC8;                   // 0xC8: how many stand on it
+    char fC9;                   // 0xC9: one of them is a player here
+#else
     unsigned char fC4;
     unsigned char fC5;
     signed char fC6;
     signed char fC7;
     unsigned char fC8;
     unsigned char fC9;
+#endif
     int fCC;
     Savepoint(Point3 pos, short heading, char **tags);
     GameObject *clone();
@@ -1312,6 +1323,9 @@ public:
     void msg_draw();
     void saveActivate();    // defined in stubs5.cpp
     void updatePlayersReady();
+#ifdef SAVEPOINT_RUN
+    void msg_run();
+#endif
 };
 
 class Chest : public GameObject {

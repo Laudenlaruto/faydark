@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): props, skill tree, sockets, pages, weather
+- Objects (12): setState__8AutoPropi, draw__11AddParticleG6Point3P6Point3i, msg_run__8AutoProp, msg_draw__10AutoObject, __8AutoPropPcG6Point3sPPc, __10AutoObjectPcG6Point3sPPc, __13AutoContainerPcG6Point3sPPc, __10AutoPropLPPcG6Point3sPPc, msg_run__7OniBall, __4RootG6Point3iP8CreaturefP10_vagHeader, msg_poke__9DoorSwingi, spawnItems__9AutoChest.
+- Engine below 0x400 bytes (15): AddGUIObject, ButtonXMLHandler, FixupTextBuffer, GetTextureID, HandleEvent, LoadFromMemCard, LoadRawFile, OnKeyDown, Open, ToggleXMLHandler, TopLevelXMLHandler, usocket_create, usocket_create_internal, usocket_recvfrom_addr_internal, usocket_sendto_addr.
+- Large ones (6): statsRunSkillTree__Fi, drawWaterPatch__FP12_worldHeaderP13PolysetHeaderi, worldHitscan__FP12_worldHeaderG6Point3T1fi, ProcessTransitions__12VIAtmosphereR7VISceneff, ProcessWeather__12VIAtmosphereR7VISceneR8VICamera, TessTriangle__8VIRasterR7VIVect3N21P21VIPrimVertexPackVUNCGN24.
+
 ## 2026-12-29 (interactive): windows, network device, weather, drawing the world
 - Engine below 0x400 bytes (31): Clear, Collide, DetachSurface, Free, GetDayOfWeek, GetHitPoint, GetMonth, GetRollColor, GetTextColor, HandleMemCardAbnormal, Init, MainLoopEnd, OnFile, OnKeyDown, OnMessage, Process, QueryIntersection, Read, RestartConnect, SetColor, UpdateActors, Write, drdp_crc, drdp_crc_table_get, ezNetCtlDownInterface, ezNetCtlSetAutoMode, ezNetCtlUpInterface, usystem_get_time_string.
 - Engine, large (6): MoveCamera__12VIWalkCameraR7VIScene, ProcessLavastorm__12VIAtmosphereR7VISceneR8VICamera, RenderStars__12VIAtmosphereR7VISceneR8VICamera, RenderWeather__12VIAtmosphereR7VISceneR8VICamera, SetResources__12VIAtmosphereR7VIScene, OnDrawSelf__9VIWndEdit.

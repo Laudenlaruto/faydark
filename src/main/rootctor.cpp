@@ -1,4 +1,5 @@
 // Root's constructor (unit main/Chest), on its own with the few declarations it needs.
+#define PROPS_RUN               // the props' declarations in gameobject.h
 #include "gameobject.h"
 #include "light.h"
 #include "particle.h"
@@ -6,79 +7,67 @@
 
 void objectAddToRunList(GameObject *o);
 
-#ifdef NONMATCHING
-// First draft, 87/246 aligned and 0x5C bytes smaller than retail (0x384 against 0x3E0): retail keeps &pos, &o->pos and the
-// facing/rel locals in callee-saved registers (s4, s1, s8, f20..f25) and the two best indices at 0xF0/0xF4(sp); the
-// locals that give that register use are not found yet.
-// The spell Root cast by `owner` at `at`: the nearest creature (flag 0x20, not 0x8 or 0x40, not already rooted) within 360
-// units, preferring one in front of the owner (a hit root grabs it for `secs` seconds and draws a trail to it); the
-// first and only two candidates are kept (ahead, behind), and with none the root dies at once.
+struct RootView {
+    char pad000[0xFC];
+    int f0FC;
+    char pad100[0x39C - 0x100];
+    int rooted;                 // 0x39C
+};
+
+// The spell Root cast by `owner` at `at`: the nearest creature (flag 0x20, not 0x8 or 0x40, not rooted already) within 360 units, one in
+// front of the owner before one behind him. The root holds it for `secs` seconds and draws a trail; with nobody near it goes away at once.
 Root::Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd) : Projectile(at, 0, 0)
 {
-    int idx[2];
-    int i = 0;
-    float bestAhead = 1e+7f;
-    float bestBehind = bestAhead;
-    light.castsFloorLight = 0;
-    light.mode = 0;
-    idx[0] = -1;
-    idx[1] = -1;
+    float nearAhead = 10000000.0f;
+    float nearBehind = 10000000.0f;
+    int ahead = -1;
+    int behind = -1;
     secs *= 60.0f;
     flags |= 0x4001;
     f58 = (int)(frameNm + secs);
     objectAddToRunList(this);
-    Point3 lo = Point3(pos.x - 360.0f, pos.y - 360.0f, pos.z - 360.0f);
+    Point3 lo(pos.x - 360.0f, pos.y - 360.0f, pos.z - 360.0f);
     Point3 hi(pos.x + 360.0f, pos.y + 360.0f, pos.z + 360.0f);
     GameObject *found[32];
-    objectFindInBox(lo, hi, found, 0x20);
-    if (found[0]) {
-        do {
-            GameObject *o = found[i];
-            if (o != this && o != owner && (o->flags & 0x20)) {
-                float dx = o->pos.x - pos.x;
-                float dy = o->pos.y - pos.y;
-                float dz = o->pos.z - pos.z;
-                float d2 = dx * dx + dy * dy + dz * dz;
-                if (d2 < bestAhead || d2 < bestBehind) {
-                    if (!(o->flags & 8)) {
-                    if (!(o->flags & 0x40) && !((float)*(int *)((char *)o + 0x39C) > 0.0f)) {
-                        // not rooted yet
-                        Point3 facing;
-                        facing = Point3(icos(owner->heading), isin(owner->heading), 0.0f);
-                        Point3 rel;
-                        rel.x = o->pos.x - owner->pos.x;
-                        rel.y = o->pos.y - owner->pos.y;
-                        rel.z = 0.0f;
-                        if (facing.x * rel.x + facing.y * rel.y > 0.0f) {
-                            bestAhead = d2;
-                            idx[0] = i;
+    objectFindInBox(lo, hi, found, 32);
+    for (int i = 0; found[i]; i++) {
+        GameObject *o = found[i];
+        if (o != this && o != owner && (o->flags & 0x20)) {
+            float d = sqrtf(distSq(&o->pos, &pos));
+            if (d < nearAhead || d < nearBehind) {
+                if (!(o->flags & 8)) {
+                    if (!(o->flags & 0x40)) {
+                        if ((float)((RootView *)o)->rooted > 0.0f)
+                            continue;
+                        Point3 facing(icos(owner->heading), isin(owner->heading), 0.0f);
+                        Point3 rel(o->pos.x - owner->pos.x, o->pos.y - owner->pos.y, 0.0f);
+                        if (dot(facing, rel) > 0.0f) {
+                            nearAhead = d;
+                            ahead = i;
                         } else {
-                            bestBehind = d2;
-                            idx[1] = i;
+                            nearBehind = d;
+                            behind = i;
                         }
-                    }
                     }
                 }
             }
-            i++;
-        } while (found[i]);
+        }
     }
-    if (idx[0] != -1)
-        fB0 = found[idx[0]];
-    else if (idx[1] != idx[0])
-        fB0 = found[idx[1]];
-    else {
+    if (ahead != -1) {
+        fB0 = found[ahead];
+    } else if (behind != ahead) {
+        fB0 = found[behind];
+    } else {
         fB0 = 0;
         delete this;
         return;
     }
     f54 = frameNm;
-    *(int *)((char *)fB0 + 0x39C) = (int)secs;
-    *(int *)((char *)fB0 + 0xFC) = frameNm;
+    ((RootView *)fB0)->rooted = (int)secs;
+    ((RootView *)fB0)->f0FC = frameNm;
     heading = fB0->heading;
     pos = fB0->pos;
-    fB8 = P_StartTrail(5, 0x1C6, 2.0f, 0x80, 0x80, 0x80, 0x80, 0x80);
+    fB8 = P_StartTrail(5, 0x1C6, 2.0f, 4, 0x80, 0x80, 0x80, 0x80);
     P_ExtendTrail(fB8, pos);
     fBC = 1;
 }
-#endif

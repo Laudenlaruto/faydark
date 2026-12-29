@@ -55,22 +55,16 @@ VIVect2I VIUIWindow::RowCenter(int row)
     return at;
 }
 
-#ifdef NONMATCHING
-// RowCenter() expanded.
 int VIUIWindow::TickR(int column, int row, bool pulse)
 {
     VIVect2I at = RowCenter(row);
     VIVect2I tick(x - (width >> 1) + column - 16, at.y - 5);
     return ui->BlitEx(UITEX_TICKR, tick, (VIAlphaBlendMode)3, pulse ? TickPulse() : 1.0f, 0);
 }
-#endif
 
-#ifdef NONMATCHING
-// RowCenter() expanded.
 int VIUIWindow::TickU(int column, int row, bool pulse)
 {
     VIVect2I at = RowCenter(row);
     VIVect2I tick(x - (width >> 1) + column - 8, at.y - 5);
     return ui->BlitEx(UITEX_TICKU, tick, (VIAlphaBlendMode)3, pulse ? TickPulse() : 1.0f, 0);
 }
-#endif

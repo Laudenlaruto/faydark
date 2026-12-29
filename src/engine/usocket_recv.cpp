@@ -18,7 +18,7 @@ struct usocket_t {
     char padB[200 - 11];
 };
 
-enum { USOCKET_TYPE_ICMP, USOCKET_TYPE_UDP, USOCKET_TYPE_TCP_CONNECT, USOCKET_TYPE_TCP_LISTEN };
+enum { USOCKET_TYPE_UDP, USOCKET_TYPE_ICMP, USOCKET_TYPE_TCP_CONNECT, USOCKET_TYPE_TCP_LISTEN };
 
 extern "C" {
 void *malloc(unsigned int size);
@@ -38,16 +38,15 @@ extern char cd_0118E740[];
 extern void *net_buf;
 extern ipaddress_t forward;
 
-#ifdef NONMATCHING
-// 48/49: retail does not lead the jump after malloc past the last test.
 int usocket_create_internal(usocket_t **out, int type, int id)
 {
     int result = -1;
     usocket_t *socket = 0;
     if ((unsigned int)type < 4) {
-        result = -2;
         socket = (usocket_t *)malloc(sizeof(usocket_t));
-        if (socket) {
+        if (!socket) {
+            result = -2;
+        } else {
             socket->magic = *(const usocket_magic *)"SOCKET";
             socket->type = type;
             socket->id = id;
@@ -64,7 +63,6 @@ int usocket_create_internal(usocket_t **out, int type, int id)
         usocket_destroy(socket);
     return result;
 }
-#endif
 
 // What comes from the forwarder has the real sender behind the data.
 int usocket_recvfrom_addr(usocket_t *socket, ipaddress_t *address, void *data, int size, int *received)
