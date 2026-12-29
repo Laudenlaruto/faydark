@@ -220,7 +220,7 @@ public:
     char glowType;              // 0x9C
     long long flags64;          // 0xA0
     float turnSpeed;            // 0xA8
-    unsigned char fAC;          // 0xAC
+    signed char fAC;            // 0xAC: what kind of creature it is, for the weapons made against a kind: 0x10, 0x12 ...
     unsigned char fAD;          // 0xAD
     float moveSpeed;            // 0xB0
     Point2 vel;                 // 0xB4

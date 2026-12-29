@@ -13,23 +13,23 @@ void Wheel::Reset()
     f188 = 0;
 }
 
-// Spins every wheel up to the speed the ground gives it (scaled by the throttle's change) and, on the driven ones, adds the
+// Spins every wheel up to the speed the ground gives it (scaled by the change of the engine's speed) and, on the driven ones, adds the
 // engine's share.
 void Vehicle::doDifferential()
 {
-    float last = throttle;
+    float last = rpm;
     float k;
     if (last < 0.0f)
-        throttle = 0.0f;
+        rpm = 0.0f;
     if (last != 0.0f)
-        k = throttle / last;
+        k = rpm / last;
     else
         k = 1.0f;
     for (int i = 0; i < wheelCount; i++) {
         wheels[i]->SetNaturalRPM();
         wheels[i]->ModifyRPM(wheels[i]->rpm * k);
         if (wheels[i]->driven != 0) {
-            float v = throttle / (*engineRpm / gearRatio);
+            float v = rpm / (spec->ratio / gearRatio);
             if (reverse != 0)
                 v = -v;
             else if (v < 0.0f)

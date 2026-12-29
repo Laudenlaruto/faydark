@@ -53,7 +53,7 @@ void ShockOfFrost::msg_collision(GameObject *other)
         if (other->flags & 0x40) {
             if ((int)eRand() < 0)
                 return;
-        } else if ((other->flags & 0x20) && (*(long long *)((char *)other + 0xA0) & 0x200)) {
+        } else if ((other->flags & 0x20) && (((Creature *)other)->flags64 & 0x200)) {
             return;
         }
     }

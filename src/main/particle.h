@@ -36,7 +36,6 @@ struct ParticleEmitterData {
     unsigned char f0E;          // 0x0E
     unsigned char f0F;          // 0x0F
     unsigned char f10;          // 0x10
-#ifdef PARTICLE_BLOCKS                  // particledef.cpp: what drawParticleEmitter reads
     signed char rate;           // 0x11: particles per frame, or the frames between two when negative; 0 = none
     short dx, dy, dz;           // 0x12: where they start, turned by the emitter's heading
     short vx, vy, vz;           // 0x18: their velocity
@@ -48,9 +47,6 @@ struct ParticleEmitterData {
     int offTime;                // 0x30
     unsigned char mode;         // 0x34: 1 = straight along the axis, 2 = without the mirroring
     char pad35[3];
-#else
-    char pad11[0x38 - 0x11];
-#endif
     int operator==(const ParticleEmitterData &o);
     int f38;                    // 0x38
     signed char f3C;            // 0x3C: bit 31 of the polyset's emitter word, while it is drawn

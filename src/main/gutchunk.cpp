@@ -2038,8 +2038,8 @@ void Ice::msg_run()
             PhIce *chunk = new (blockAlloc(sizeof(PhIce))) PhIce(pos, f4C, f58, f5C, 1 << i, 0x614);
             if (chunk) {
                 chunk->f234 = 0x14;
-                *(float *)((char *)chunk + 0xFC) = ((int)eRand() * 0.0000152587890625f - 0.5f) * 5.0f;
-                *(float *)((char *)chunk + 0x100) = -100.0f - (int)eRand() * 0.0000152587890625f * 200.0f;
+                chunk->fFC.x = ((int)eRand() * 0.0000152587890625f - 0.5f) * 5.0f;
+                chunk->fFC.y = -100.0f - (int)eRand() * 0.0000152587890625f * 200.0f;
                 chunk->f30 = (int)eRand() * 0.0000152587890625f * 200.0f + 100.0f;
                 chunk->initStuff(0x614);
             }
@@ -2077,7 +2077,11 @@ void fxWaterSplash(Point3 at, float unused)
     }
 }
 
-class Camera;
+class Camera {
+public:
+    char pad00[0x54];
+    int zoomLevel;              // 0x54
+};
 extern Camera *gameCam;
 extern Point3 worldCameraPos;
 extern ParticleDef flameParticle;
@@ -2091,7 +2095,7 @@ void fxFlyingFire(Point3 *pos, Point3 *vel, float spread, float amount, bool beh
     if (!gameCloseToCamera(pos))
         return;
     int near = 0;
-    if (!*(int *)((char *)gameCam + 0x54)) {
+    if (!gameCam->zoomLevel) {
         float dx = pos->x - worldCameraPos.x;
         float dy = pos->y - worldCameraPos.y;
         if (dx * dx + dy * dy < 209764.0f)

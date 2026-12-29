@@ -721,13 +721,13 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
                 }
             }
             drawAttachments__6PlayerP11_drawRecordf(
-                ((Player *)player[p].creature), modelDraw(((Player *)player[p].creature)->modelHeader, *(_texture **)((char *)((Player *)player[p].creature) + 0x540), 4, pos, &m, anim, chunks, 0, 0), 1.5f);
+                ((Player *)player[p].creature), modelDraw(((Player *)player[p].creature)->modelHeader, ((Player *)player[p].creature)->bodyTexture, 4, pos, &m, anim, chunks, 0, 0), 1.5f);
                         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
             int roll = (int)(eRandState >> 16) % 0x10000;
             if (player[p].animSet == 1) {
                 int cls = player[p].charClass;
                 if ((cls == 0 || cls == 2) && animState_007CC5C8[0].count == 1 && roll < 0xE1)
-                    animAddOneShot(anim, (AnimationHeader *)lumpFindResource(**(char ***)((char *)player[p].creature + 0x24), (char *)D_00466370), 0.3f, 0.3f, 0);
+                    animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources[0].id, (char *)D_00466370), 0.3f, 0.3f, 0);
             } else if (player[p].animSet == 5) {
                 if (player[p].charClass == 0) {
                     if (charAnimTest != 0)
@@ -747,11 +747,11 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
                     }
                     if (player[p].equipped[4] == 0 && charAnimTest == 0 && player[p].equipped[3] == 0 &&
                         animState_007CC5C8[0].count == 1 && roll < 0xC3)
-                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource(**(char ***)((char *)player[p].creature + 0x24), (char *)D_004663A0), 0.3f, 0.3f, 0);
+                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources[0].id, (char *)D_004663A0), 0.3f, 0.3f, 0);
                 } else {
                     if (player[p].equipped[4] == 0 && charAnimTest == 0 && player[p].equipped[3] == 0 &&
                         animState_007CC5C8[0].count == 1 && roll < 0xC3)
-                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource(**(char ***)((char *)player[p].creature + 0x24), (char *)D_004663A0), 0.3f, 0.3f, 0);
+                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources[0].id, (char *)D_004663A0), 0.3f, 0.3f, 0);
                 }
             }
             _modelHeader *stand = (_modelHeader *)lumpFindResource((char *)D_004662F0, (char *)D_004663B0);
@@ -1690,7 +1690,7 @@ void inventoryGridDropItem(int p, int index, char page, int col, int row, int sc
     item::description *d = &list->items[index];
     if (!d->entry)
         return;
-    *((char *)g->creature + 0x46A) = 0;     // a flag of the player's creature (no name yet)
+    ((Player *)g->creature)->f46A = 0;
     if (mode < 2) {
         long long flags = d->flags;
         if (flags & 0x800000) {

@@ -263,9 +263,8 @@ void Camera::Update()
 // Writes the world camera position and matrix, the angles, two words, three floats and 0x60 bytes of state; returns the size.
 int Camera::Save(char *p)
 {
-    char *a = (char *)this;
     char *out = p;
-    unsigned char *src = (unsigned char *)a + 0x100;
+    unsigned char *src = (unsigned char *)hidden;
     int i, j, k;
     short h;
     *(float *)p = worldCameraPos[0], p += 4;
@@ -277,15 +276,15 @@ int Camera::Save(char *p)
             *(float *)p = *q++, p += 4;
         }
     }
-    h = *(short *)(a + 0x68);
+    h = yaw;
     *(short *)p = h; p += 2;
-    h = *(short *)(a + 0x6A);
+    h = curPitch;
     *(short *)p = h; p += 2;
-    *(int *)p = *(int *)(a + 0x54), p += 4;
-    *(int *)p = *(int *)(a + 0x58), p += 4;
-    *(float *)p = *(float *)(a + 0x90), p += 4;
-    *(float *)p = *(float *)(a + 0xD4), p += 4;
-    *(float *)p = *(float *)(a + 0x8C), p += 4;
+    *(int *)p = zoomLevel, p += 4;
+    *(int *)p = prevZoomLevel, p += 4;
+    *(float *)p = zoomMag, p += 4;
+    *(float *)p = fD4, p += 4;
+    *(float *)p = zoomDist, p += 4;
     for (j = 0x5F; j >= 0; j--) {
         *p++ = *src++;
     }
@@ -296,7 +295,7 @@ int Camera::Save(char *p)
 int Camera::Load(char *p)
 {
     char *in = p;
-    char *dst = (char *)this + 0x100;
+    char *dst = (char *)hidden;
     Reset(1, 0);
     p += 4;
     worldCameraPos[0] = *(float *)(p - 4);
@@ -315,10 +314,10 @@ int Camera::Load(char *p)
     int h;
     p += 2;
     h = *(short *)(p - 2);
-    *(short *)((char *)this + 0x68) = h;
+    yaw = h;
     p += 2;
     h = *(short *)(p - 2);
-    *(short *)((char *)this + 0x6A) = h;
+    curPitch = h;
     p += 4;
     zoomLevel = *(int *)(p - 4);
     p += 4;
@@ -436,7 +435,7 @@ void Camera::Reset(int a, int b)
         f16E = nmPlayers;
     else
         f16E = nmPlayersAlive;
-    memset((char *)this + 0x100, 0, 0x60);
+    memset(hidden, 0, sizeof(hidden));
     SetYaw(-0x2000);
     SetPitch(levelPitch[zoomLevel]);
     SetZoomDistance(levelDist[zoomLevel]);

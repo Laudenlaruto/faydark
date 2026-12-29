@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Fields instead of byte offsets in 148 functions
+- Matched (0): .
+- 148 functions in 52 files reach their data through fields of a structure instead of byte offsets and casts, all still exact: AutoObject, AutoProp and AddParticle (autoprop.h), the script machine (amx.h, new), Vehicle, the cat, the players data, Logitechs library.
+- creature.h: fAC is signed (retail loads it with lb, first at 0x1ce474 in gameAttackResolver).
+
 ## 2026-12-29 (interactive): Engine: primitives, windows, cameras, lightning
 - Matched (31): ComputeTextRows__9VIWndEula, OnDrawSelf__9VIWndEula, OnKeyDown__9VIWndEulai, OnKeyDown__11VIWndSplashi, SelectPlay__11VIWndSplash, ScanNetworkConfigurations__11VIWndSplash, DefaultSceCombination__C11VIWndSplash, OnMessage__9VIWndDnasP5VIWndiii, DrawFakeSplashInterface__9VIWndDnas, OnKeyDown__12VIWndPatcheri, OnMessage__12VIWndPatcherP5VIWndiii, DrawFakeSplashInterface__12VIWndPatcher, Clear__12VIAtmosphereR7VIScene, GetLightning__12VIAtmospherePf, RenderSplashes__12VIAtmosphereR7VISceneR8VICamera, Init__11VIFlyCameraRC7VIVect3T1R8VICameraR7VIScene, Process__11VIFlyCameraR8VICameraR7VIScene, UpdateCameraPhysics__11VIFlyCameraf, BlendToCenterTransform__9VIHSpriteR7VIVect3RC7VIVect3fT2iR7VIScene, CalcLODLevelIndex__9VIHSpriteR13VIPickSegmentR8VIRaster, InterpTransAboutCenter__9VIHSpriteR7VISceneR7VIVect3R14VIHSpriteFrame, Pick__11VILODSpriteR13VIPickSegmentR13VISceneFilterR7VISceneR8VIRaster, Raster__11VILODSpriteR8VICameraR7VISceneR8VIRasterUi, UpdateSprite__13VIWalkControlR9VICSpriteR7VIScene, DrawPrimBuffer__8VIRasteriiiUi, DrawPrimBuffer__8VIRasteriiUi, DrawPrimBufferPackVU__8VIRasteriifUi, DrawPrimBufferPackVUNBW__8VIRasteriiUi, DrawPrimBufferPackVUNC__8VIRasteriiUi, DrawPrimBufferPackVUNCG__8VIRasteriiUi, DrawPrimBufferVUNC__8VIRasteriiUi.
 - VIWndEula::OnKeyDown has a buffer of 4096 bytes that nothing uses: retail keeps the room for it (0x010b5220). DrawFakeSplashInterface of VIWndDnas and VIWndPatcher store colours and a place that they never read (0x010a8038 to 0x010a8070, 0x010cc8c4).

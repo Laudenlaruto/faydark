@@ -35,7 +35,7 @@ void Cat::msg_draw()
 
 int Cat::readyToSwitch()
 {
-    return animMode() == 1;
+    return animation.count == 1;
 }
 
 void Cat::addTurnAnimation()
@@ -51,11 +51,11 @@ void Cat::addTurnAnimation()
     t = lean * 0.90909094f;
     leanInt = (int)(t * 2177.0f);
     if (t > 0.0f) {
-        walkWeight() = t;
-        runWeight() = 0.0f;
+        animation.slots[2].f08 = t;
+        animation.slots[3].f08 = 0.0f;
     } else {
-        runWeight() = -t;
-        walkWeight() = 0.0f;
+        animation.slots[3].f08 = -t;
+        animation.slots[2].f08 = 0.0f;
     }
 }
 
@@ -63,8 +63,8 @@ void Cat::addTurnAnimation()
 void Cat::subTurnAnimation()
 {
     float v = (-0.033333332f);
-    *(float *)((char *)&animation + 0x174 - 0x120) = v;
-    *(float *)((char *)&animation + 0x194 - 0x120) = v;
+    animation.slots[2].f0C = v;
+    animation.slots[3].f0C = v;
 }
 
 void Cat::msg_run()
@@ -101,14 +101,14 @@ void Cat::msg_run()
                 setState(3);
             }
         } else if (f3CC < stunStart) {
-            if (!(animFlags() & 0x20)) {
+            if (!(animation.status & 0x20)) {
                 f3CC = stunStart + eRand() % 0x12C + 0x78;
                 animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, 0.01f, 0.01f, 0x20);
             }
         }
         break;
     case 13:
-        if (f3C8 < stunStart && running == 0 && readyToSwitch() && !(animFlags() & 8)) {
+        if (f3C8 < stunStart && running == 0 && readyToSwitch() && !(animation.status & 8)) {
             if ((unsigned short)(eRand() & 1) == 0) {
                 switchToWalk();
                 setState(1);
@@ -117,7 +117,7 @@ void Cat::msg_run()
                 setState(3);
             }
         } else if (f3CC < stunStart) {
-            if (!(animFlags() & 0x20)) {
+            if (!(animation.status & 0x20)) {
                 f3CC = stunStart + eRand() % 0x1E0 + 0xF0;
                 if ((unsigned short)(eRand() & 1) == 0)
                     animAddOneShot(&animation, (AnimationHeader *)resources[17].anim, 0.2f, 0.3f, 0x20);
@@ -168,9 +168,9 @@ void Cat::setState(int newState)
         getSmartRandomDestination(0x12C);
         f3C8 = stunStart + eRand() % 0x12C + 0xB4;
         moveSpeed = 20.0f;
-        if (slideClamp() < 0.0f)
-            setSlideClamp(0.0f);
-        setSlideRate(0.33333335f);
+        if (animation.slots[1].f08 < 0.0f)
+            animation.slots[1].f08 = 0.0f;
+        animation.slots[1].f0C = 0.33333335f;
         break;
     }
     case 3: {
@@ -178,9 +178,9 @@ void Cat::setState(int newState)
         getSmartRandomDestination(0x12C);
         f3C8 = stunStart + eRand() % 0x12C + 0xB4;
         moveSpeed = 40.0f;
-        if (slideClamp() < 0.0f)
-            setSlideClamp(0.0f);
-        setSlideRate(0.33333335f);
+        if (animation.slots[1].f08 < 0.0f)
+            animation.slots[1].f08 = 0.0f;
+        animation.slots[1].f0C = 0.33333335f;
         break;
     }
     case 6:
@@ -196,32 +196,32 @@ void Cat::setState(int newState)
 void Cat::switchToWalk()
 {
     animResetFramestates(&animation);
-    AnimBlock kept = keptBlock();
+    animComponent kept = animation.slots[0];
     animation.count = 0;
     animAddHairy(&animation, (AnimationHeader *)resources[14].anim, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0x201);
     animAddHairy(&animation, (AnimationHeader *)resources[19].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
     animAddHairy(&animation, (AnimationHeader *)resources[20].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
     animAddHairy(&animation, (AnimationHeader *)resources[21].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
-    blendBlock() = kept;
-    blendRun() = 1.0f;
-    blendWalk() = 1.0f;
-    blendSpeed() = (-0.033333332f);
+    animation.slots[4] = kept;
+    animation.slots[4].f10 = 1.0f;
+    animation.slots[4].f08 = 1.0f;
+    animation.slots[4].f0C = (-0.033333332f);
     animation.count = 5;
 }
 
 void Cat::switchToRun()
 {
     animResetFramestates(&animation);
-    AnimBlock kept = keptBlock();
+    animComponent kept = animation.slots[0];
     animation.count = 0;
     animAddHairy(&animation, (AnimationHeader *)resources[14].anim, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0x201);
     animAddHairy(&animation, (AnimationHeader *)resources[11].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
     animAddHairy(&animation, (AnimationHeader *)resources[12].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
     animAddHairy(&animation, (AnimationHeader *)resources[13].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
-    blendBlock() = kept;
-    blendRun() = 1.0f;
-    blendWalk() = 1.0f;
-    blendSpeed() = (-0.033333332f);
+    animation.slots[4] = kept;
+    animation.slots[4].f10 = 1.0f;
+    animation.slots[4].f08 = 1.0f;
+    animation.slots[4].f0C = (-0.033333332f);
     animation.count = 5;
 }
 

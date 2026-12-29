@@ -2,6 +2,7 @@
 // uses it.
 #include "gameobject.h"
 #include "creature.h"
+#include "player.h"
 #include "list.h"
 #include "vec.h"
 
@@ -75,7 +76,7 @@ void HammerOfWrath::msg_run()
     int idle = 0;
     if (owner.first) {
         GameObject *o = (GameObject *)owner.first->object;
-        if ((o->flags & 0x40) && *(int *)((char *)o + 0x578) == 8) {
+        if ((o->flags & 0x40) && ((Player *)o)->f578 == 8) {
             state = 0;
             idle = 1;
         }

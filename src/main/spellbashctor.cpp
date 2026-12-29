@@ -6,7 +6,9 @@ void *lumpFindResource(char *lump, char *name);
 extern unsigned int syncRandState;
 extern char D_00478750[];       // the bash animation
 
-struct AnimationState;
+struct AnimationState {
+    char pad00[0x28];
+};
 struct AnimationHeader {
     char pad00[0x1C];
     float f1C;
@@ -34,8 +36,8 @@ public:
     char pad28[0x10];
     short heading;              // 0x38
     char pad3A[0xE6];
-    AnimationState *animation;  // 0x120 (address taken below)
-    char pad124[0x454];
+    AnimationState animation;   // 0x120
+    char pad148[0x578 - 0x148];
     PlayerState state;          // 0x578 (of the player)
 };
 
@@ -82,7 +84,7 @@ SpellBash::SpellBash(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     c->state = PLAYER_CASTING;
     AnimationHeader *h = (AnimationHeader *)lumpFindResource(c->resources->lump, D_00478750);
-    animAddOneShot((AnimationState *)((char *)c + 0x120), h, 0.1f, 0.1f, 0x812);
+    animAddOneShot(&c->animation, h, 0.1f, 0.1f, 0x812);
     h->f1C = 0.592001f;
     h->f20 = 2;
     f18 = 0;

@@ -5,6 +5,8 @@
 #include "player.h"
 #include "pad.h"
 
+class AutoProp : public GameObject {};      // only declared so that typeid() can name it
+
 extern int weaponToggleButton[4];
 extern int blockButton[4];
 
@@ -604,8 +606,8 @@ void playerInit(int p, int race, char *name, signed char look0, signed char look
     for (int i = 1; i >= 0; i--)
         player[p].weaponSets[i] = 0;
     for (int i = 0; i < 15; i++) {
-        player[p].timers()[i].active = 0;
-        player[p].timers()[i].id = -1;
+        player[p].skillSlots[i].active = 0;
+        player[p].skillSlots[i].skill = -1;
     }
     player[p].f5C04 = 0;
     player[p].hp = player[p].hpv.maxHp;
@@ -1649,7 +1651,7 @@ void Player::drinkPotion(int kind, int b, int c, int d)
             (char *)D_00466170, (char *)D_00466180, (char *)D_00466190, (char *)D_004661A0};
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < g->pages[2].used; j++) {
-                if (!strcmp(g->invEntries(2)[j].entry->name, potionType[i]))
+                if (!strcmp(g->pages[2].slots[j].entry->name, potionType[i]))
                     found[i] = j;
             }
         }
@@ -1703,7 +1705,7 @@ void Player::drinkPotion(int kind, int b, int c, int d)
             (char *)D_00466208, (char *)D_00466220, (char *)D_00466230, (char *)D_00466248};
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < g->pages[2].used; j++) {
-                if (!strcmp(g->invEntries(2)[j].entry->name, potionType[i]))
+                if (!strcmp(g->pages[2].slots[j].entry->name, potionType[i]))
                     found[i] = j;
             }
         }
@@ -2168,14 +2170,15 @@ void Player::maybeDrawMultiPlayerMarkers()
 struct AttributeSet {           // item::description from 0x04 on: retail reads the types through this address
     char pad00[0x20];
     item::attribute attributes[4];
+    short &type(int i) { return attributes[i].type; }
 };
-inline short &typeOf(AttributeSet *s, int i) { return s->attributes[i].type; }
+inline AttributeSet *attributesOf(item::description *d) { return (AttributeSet *)((char *)d + 4); }
 
 // The timed attributes of worn items (types 0x15, 0x16 and 0x18) count down in their last halfword.
 inline int attributeValue(item::description *d, int type)
 {
     for (int i = 0; i < 4; i++) {
-        if (typeOf(((AttributeSet *)((char *)d + 4)), i) == type)
+        if (attributesOf(d)->type(i) == type)
             return d->attributes[i].value;
     }
     return 0;
@@ -2184,7 +2187,7 @@ inline int attributeValue(item::description *d, int type)
 inline int attributeV1(item::description *d, int type)
 {
     for (int i = 0; i < 4; i++) {
-        if (typeOf(((AttributeSet *)((char *)d + 4)), i) == type)
+        if (attributesOf(d)->type(i) == type)
             return d->attributes[i].v1;
     }
     return 0;
@@ -2193,7 +2196,7 @@ inline int attributeV1(item::description *d, int type)
 inline int attributeV2(item::description *d, int type)
 {
     for (int i = 0; i < 4; i++) {
-        if (typeOf(((AttributeSet *)((char *)d + 4)), i) == type)
+        if (attributesOf(d)->type(i) == type)
             return d->attributes[i].v2;
     }
     return 0;
@@ -2203,8 +2206,8 @@ inline int attributeV2(item::description *d, int type)
 inline void setAttribute(item::description *d, int type, int value, int v1, int v2)
 {
     for (int i = 0; i < 4; i++) {
-        if (typeOf(((AttributeSet *)((char *)d + 4)), i) == -1 || typeOf(((AttributeSet *)((char *)d + 4)), i) == type) {
-            typeOf(((AttributeSet *)((char *)d + 4)), i) = type;
+        if (attributesOf(d)->type(i) == -1 || attributesOf(d)->type(i) == type) {
+            attributesOf(d)->type(i) = type;
             d->attributes[i].value = value;
             d->attributes[i].v1 = v1;
             d->attributes[i].v2 = v2;
@@ -2216,8 +2219,8 @@ inline void setAttribute(item::description *d, int type, int value, int v1, int 
 inline void clearAttribute(item::description *d, int type)
 {
     for (int i = 0; i < 4; i++) {
-        if (typeOf(((AttributeSet *)((char *)d + 4)), i) == type)
-            typeOf(((AttributeSet *)((char *)d + 4)), i) = -1;
+        if (attributesOf(d)->type(i) == type)
+            attributesOf(d)->type(i) = -1;
     }
 }
 

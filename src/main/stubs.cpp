@@ -1,7 +1,7 @@
 // One-line accessors, setters and empty stubs scattered over the executable. They move into their own units
 // as those units are decompiled.
 struct __amx;
-struct AnimationState;
+#include "animationstate.h"
 struct Point3;
 struct P_Particle;
 class GameObject;
@@ -38,7 +38,7 @@ extern GameObject *(*userCreateByNameFunction)(char *, Point3, short, char **);
 extern int (*userFilterFunction)(char *);
 extern void (*specialHandler)(int, Point3);
 
-void animInitState(AnimationState *a) { *((char *)a + 4) = 0; }
+void animInitState(AnimationState *a) { a->count = 0; }
 void animSetSpecialSoundHandler(void (*f)(int, Point3)) { specialHandler = f; }
 void objectSetCreateByNameFunction(GameObject *(*f)(char *, Point3, short, char **)) { userCreateByNameFunction = f; }
 void objectSetFilterFunction(int (*f)(char *)) { userFilterFunction = f; }

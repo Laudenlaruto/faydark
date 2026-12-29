@@ -2,6 +2,9 @@
 #include "creature.h"
 #include "math3d.h"
 #include "body.h"
+#include "player.h"
+#include "vehicle.h"
+#include "vec.h"
 
 extern int frameNm;
 void soundStopSound(int id);
@@ -64,81 +67,30 @@ int Skeleton::bIsCircular(Skeleton *a, Skeleton *b)
     return bIsCircular(a->commander->skel, b);
 }
 
-class NPC {
+class NPC : public Creature {
 public:
-    char pad000[0xC];
-    int flags;                  // 0xC
-    char pad010[0x46C - 0x10];
-    void *vehicle;              // 0x46C
-};
-
-class Vehicle {
-public:
-    char pad000[0x328];
-    float f328;                 // 0x328
-    char pad32C[0x3C0 - 0x32C];
-    int passengerIds[4];        // 0x3C0
-    int maxPassengers;          // 0x3D0
-    int passengers;             // 0x3D4
-    char pad3D8[0x43C - 0x3D8];
-    Quat quat;                  // 0x43C
-    char pad44C[0x864 - 0x44C];
-    int hasDriver;              // 0x864
-
-    void AddNPCDriver(NPC *npc);
-    int haveRoom();
-    int isPassenger(int id);
-    void startForces();
-    void msg_collision(GameObject *o);
-    void GetNPCPosition(Point3 *p, short *yaw);
-    void getSeatPosition(int seat, Point3 *p);
-    void addPassenger(int id);
-    void removePassenger(int id);
-    void msg_poke(int id);
-    void Kick();
-    void setMassAndIBody();
-    float getEngineTorque();
-    void getNewRotAndPos(Point3 *a, Point3 *b, float t, int c, int d);
-    void stopGuessForce();
-    void changeOrientation(Point3 p);
-    float rayHit(Point3 *pos, Point3 *unused, float scale, Point3 *out);
-    int getClosestSeat(Point3 *p);
-    void startGuessForce();
-    void GetPositionAndYaw(Point3 *a, Point3 *out, short *yaw);
-    void RemoveNPCDriver(NPC *npc);
-    void queryGuessPosition(Point3 *a, Point3 *b);
+    char pad3C0[0x46C - 0x3C0];
+    Vehicle *vehicle;           // 0x46C: the one it drives
 };
 
 void Vehicle::queryGuessPosition(Point3 *a, Point3 *b)
 {
-    Point3 *p = (Point3 *)((char *)this + 0x284);
-    matTransform(a, (Matrix33 *)((char *)this + 0x480), b);
-    float px = p->x;
-    a->x = a->x + px;
-    a->y = a->y + p->y;
-    a->z = a->z + p->z;
+    matTransform(a, &trialOrient, b);
+    *a += trialPos;
 }
-
-struct __attribute__((packed, aligned(4))) Quad8 {
-    long long a;
-};
-struct Quad16 {
-    Quad8 a, b;
-};
 
 void quatToMat(Matrix33 *m, Quat *q);
 
 void Vehicle::stopGuessForce()
 {
-    char *o = (char *)this;
-    getNewRotAndPos((Point3 *)(o + 0x7E0), (Point3 *)(o + 0x7EC), 0.016666666f, 0, 1);
-    *(Point3 *)(o + 0x284) = *(Point3 *)(o + 0x10);
-    *(Matrix33 *)(o + 0x480) = *(Matrix33 *)(o + 0x45C);
-    *(Point3 *)(o + 0x4A4) = *(Point3 *)(o + 0x260);
-    *(Point3 *)(o + 0x4B0) = *(Point3 *)(o + 0x278);
-    *(Point3 *)(o + 0x10) = *(Point3 *)(o + 0x26C);
-    *(Quad16 *)(o + 0x43C) = *(Quad16 *)(o + 0x44C);
-    quatToMat((Matrix33 *)(o + 0x45C), (Quat *)(o + 0x43C));
+    getNewRotAndPos(&guessForce, &guessTorque, 0.016666666f, 0, 1);
+    trialPos = pos;
+    trialOrient = orient;
+    vel = savedVel;
+    spin = savedSpin;
+    pos = savedPos;
+    quat = savedQuat;
+    quatToMat(&orient, &quat);
 }
 
 void Vehicle::changeOrientation(Point3 p)
@@ -154,7 +106,7 @@ void Vehicle::changeOrientation(Point3 p)
     quat.z += out.z;
     quat.w += out.w;
     quatNormalize(&quat);
-    quatToMat((Matrix33 *)((char *)this + 0x45C), &quat);
+    quatToMat(&orient, &quat);
 }
 
 extern _worldHeader *world;
@@ -182,8 +134,8 @@ int Vehicle::getClosestSeat(Point3 *p)
     int i = 1;
     float bestDist = 1e+5f;
     int best = -1;
-    for (; i < maxPassengers; i++) {
-        if (passengerIds[i] == -1) {
+    for (; i < seatCount; i++) {
+        if (seatKey[i] == -1) {
             Point3 v;
             getSeatPosition(i, &v);
             float dx = v.x - p->x;
@@ -198,97 +150,77 @@ int Vehicle::getClosestSeat(Point3 *p)
     return best;
 }
 
+static inline void clear(Point3 *p)
+{
+    p->x = 0.0f;
+    p->y = 0.0f;
+    p->z = 0.0f;
+}
+
 // Starts a guess of the vehicle's motion from where it is, with no force and no turning force yet.
 void Vehicle::startGuessForce()
 {
-    char *o = (char *)this;
-    *(Point3 *)(o + 0x260) = *(Point3 *)(o + 0x4A4);
-    *(Point3 *)(o + 0x278) = *(Point3 *)(o + 0x4B0);
-    *(Point3 *)(o + 0x26C) = *(Point3 *)(o + 0x10);
-    *(Quad16 *)(o + 0x44C) = *(Quad16 *)(o + 0x43C);
-    Point3 *f = (Point3 *)(o + 0x7E0);
-    Point3 *g = (Point3 *)(o + 0x7EC);
-    f->z = f->y = f->x = 0.0f;
-    g->z = g->y = g->x = 0.0f;
+    savedVel = vel;
+    savedSpin = spin;
+    savedPos = pos;
+    savedQuat = quat;
+    clear(&guessForce);
+    clear(&guessTorque);
 }
 
 
 float Vehicle::getEngineTorque()
 {
-    char *o = (char *)this;
-    float t, sc, a, b, v;
-    float *tb;
-    int i, j;
-    if (*(int *)(o + 0x400) != 0)
+    if (hold)
         return 0.0f;
-    t = *(float *)(o + 0x2EC);
-    sc = *(float *)(o + 0x2E4);
-    tb = (float *)(*(char **)(o + 0x804) + 8);
-    i = (int)(t * 0.001f);
-    j = i + 1;
+    int i = (int)(rpm * 0.001f);
+    int j = i + 1;
     if (i >= 10)
         i = 9;
     if (j >= 10)
         j = 9;
-    float *tbj = tb;
-    tbj = (float *)((unsigned)(j * 4) + (unsigned)tbj);
-    b = *tbj;
-    tb = (float *)((unsigned)(i * 4) + (unsigned)tb);
-    a = *tb;
-    v = a + (b - a) * ((t - (float)(i * 1000)) * 0.001f);
-    v *= sc;
-    if (sc == 0.0f)
-        v -= t * *(float *)(o + 0x394);
+    float a = spec->torque[i];
+    float b = spec->torque[j];
+    float v = a + (b - a) * ((rpm - (float)(i * 1000)) * 0.001f);
+    v *= throttle;
+    if (throttle == 0.0f)
+        v -= rpm * engineBrake;
     return v;
 }
 
 void Vehicle::GetPositionAndYaw(Point3 *a, Point3 *out, short *yaw)
 {
     Point3 v;
-    matTransform(&v, (Matrix33 *)((char *)this + 0x45C), a);
-    Point3 *p = (Point3 *)((char *)this + 0x10);
-    v.x += p->x;
-    v.y += p->y;
-    v.z += p->z;
+    matTransform(&v, &orient, a);
+    v += pos;
     *out = v;
-    *yaw = iatan2(-*(float *)((char *)this + 0x46C), -*(float *)((char *)this + 0x468));
+    *yaw = iatan2(-orient.m[4], -orient.m[3]);
 }
 
 void Vehicle::RemoveNPCDriver(NPC *npc)
 {
-    Creature *c = (Creature *)npc;
-    hasDriver = 0;
-    c->flags &= ~1;
-    if (c->findTagString("showName", 0))
-        c->flags |= 0x100000;
-    c->setState(0);
-    *(int *)((char *)c + 0x46C) = 0;
+    locked = 0;
+    npc->flags &= ~1;
+    if (npc->findTagString("showName", 0))
+        npc->flags |= 0x100000;
+    npc->setState(0);
+    npc->vehicle = 0;
 }
 
 
 void Vehicle::setMassAndIBody()
 {
-    char *o = (char *)this;
-    float m = *(float *)(o + 0x374);
-    float x = *(float *)(o + 0x378) * 0.025641025f;
-    float y = *(float *)(o + 0x37C) * 0.025641025f;
-    float z = *(float *)(o + 0x380) * 0.025641025f;
-    float a, b, c, r;
-    *(float *)(o + 0x29C) = m;
-    x = x * x;
-    y = y * y;
-    z = z * z;
-    r = 1.0f / m;
-    a = m * (x + y) * 0.08333333f;
-    c = m * (z + y) * 0.08333333f;
-    b = m * (x + z) * 0.08333333f;
-    *(float *)(o + 0x2A0) = r;
-    *(float *)(o + 0x4C0) = a;
-    *(float *)(o + 0x4BC) = c;
-    *(float *)(o + 0x4C4) = b;
-    *(float *)(o + 0x4CC) = 1.0f / a;
-    *(float *)(o + 0x4C8) = 1.0f / c;
-    *(float *)(o + 0x4D0) = 1.0f / b;
+    float x = sizeX * 0.025641025f;
+    float y = sizeY * 0.025641025f;
+    float z = sizeZ * 0.025641025f;
+    mass = baseMass;
+    invMass = 1.0f / baseMass;
+    inertia.y = baseMass * (x * x + y * y) * 0.08333333f;
+    inertia.x = baseMass * (z * z + y * y) * 0.08333333f;
+    inertia.z = baseMass * (x * x + z * z) * 0.08333333f;
+    invInertia.y = 1.0f / inertia.y;
+    invInertia.x = 1.0f / inertia.x;
+    invInertia.z = 1.0f / inertia.z;
 }
 
 extern char levelName[];
@@ -309,21 +241,21 @@ void Vehicle::Kick()
 void Vehicle::GetNPCPosition(Point3 *p, short *yaw)
 {
     getSeatPosition(0, p);
-    *yaw = iatan2(-*(float *)((char *)this + 0x46C), -*(float *)((char *)this + 0x468));
+    *yaw = iatan2(-orient.m[4], -orient.m[3]);
 }
 
 void Vehicle::msg_collision(GameObject *o)
 {
-    if ((o->flags & 0x40) && *(int *)((char *)o + 0x530))
+    if ((o->flags & 0x40) && ((Player *)o)->f530)
         return;
-    listOnewayLink((ListHead *)((char *)this + 0x858), (ListHead *)o, o);
+    listOnewayLink(&hitList, (ListHead *)o, o);
 }
 
-int Vehicle::isPassenger(int id)
+int Vehicle::isPassenger(int key)
 {
     int i;
-    for (i = 0; i < maxPassengers; i++) {
-        if (passengerIds[i] == id)
+    for (i = 0; i < seatCount; i++) {
+        if (seatKey[i] == key)
             return 1;
     }
     return 0;
@@ -331,14 +263,14 @@ int Vehicle::isPassenger(int id)
 
 void Vehicle::AddNPCDriver(NPC *npc)
 {
-    hasDriver = 1;
+    locked = 1;
     npc->vehicle = this;
     npc->flags = (npc->flags | 1) & 0xFFEFFFFF;
 }
 
 int Vehicle::haveRoom()
 {
-    if (passengers >= maxPassengers)
+    if (seatsTaken >= seatCount)
         return 0;
     if (f328 != 0.0f)
         return 0;
@@ -462,7 +394,7 @@ void Web::breakWeb()
     if (f0C && target.first) {
         GameObject *o = (GameObject *)target.first->object;
         if (o->flags & 0x20)
-            *(int *)((char *)o + 0x2F4) = 0;
+            ((Creature *)o)->slideSpeed = 0.0f;
     }
     f2C = 0;
 }

@@ -2,6 +2,8 @@
 #include "autoprop.h"
 #include "objectlists.h"
 #include "particle.h"
+#include "gameobject.h"
+#include "player.h"
 
 extern "C" int sprintf(char *, const char *, ...);
 
@@ -139,60 +141,49 @@ extern char D_00470FD8[];  // "spel_brazier_out.anm"
 
 // Goes to the next state (or back to the first one when the prop loops): the model chunks that went away break off
 // as props, the new animation plays, and the state's "action" scripts run.
-#define fC8 (*(long long *)((char *)this + 0xC8))
-#define f180 (*(long long *)((char *)this + 0x180))
 void AutoProp::advanceState()
 {
-    char *p = (char *)this;
     int old = state;
     if (state == 0) {
-        f180 |= 1;
-        fC8 = modelGetActiveChunks(model, (int)f180);
+        stateChunks |= 1;
+        chunks = modelGetActiveChunks(model, stateChunks);
     }
-    long long gone = modelGetActiveChunks(model, (int)f180);
-    if (state < f120 - 1) {
+    long long gone = modelGetActiveChunks(model, stateChunks);
+    if (state < nmStates - 1) {
         state++;
         f17C = 0;
-        f180 |= 1 << state;
+        stateChunks |= 1 << state;
     } else if (f11C & 0x80) {
         state = 0;
         f17C = 0;
     }
-    char *q = p + 0xC;
-    fC8 = modelGetActiveChunks(model, (int)f180);
-    setPassableState(*(int *)(q + state * 8 + 0x120) & 1);
-    gone &= ~fC8;
-    if (gone != fC8) {
+    chunks = modelGetActiveChunks(model, stateChunks);
+    setPassableState(steps[state].flags & 1);
+    gone &= ~chunks;
+    if (gone != chunks) {
         int i = 0;
         bool hate = strcasecmp(modelName, D_00470FA8) == 0;
         gone &= 0x7FFFFFFFFFFFFFFFLL;
-        if (gone) {
-            do {
-                if (!hate || i != 0x24) {
-                    if (gone & 1) {
-                        int fl = (f11C & 8) ? 0x1020E : 0x22E;
-                        if (f11C & 0x100)
-                            fl |= 0x100;
-                        PhProp *prop = new (blockAlloc(sizeof(PhProp)))
-                            PhProp(pos, p + 0x6D, p + 0xD8, p + 0xF8, 1LL << i, fl, 0, 1.0f);
-                        if (prop && (f11C & 8))
-                            addEffect(2, *(Point3 *)((char *)prop + 0x1A0));
-                    }
+        while (gone) {
+            if (!hate || i != 0x24) {
+                if (gone & 1) {
+                    int fl = (f11C & 8) ? 0x1020E : 0x22E;
+                    if (f11C & 0x100)
+                        fl |= 0x100;
+                    PhProp *prop = new (blockAlloc(sizeof(PhProp)))
+                        PhProp(pos, lumpName, vifName, texName, 1LL << i, fl, 0, 1.0f);
+                    if (prop && (f11C & 8))
+                        addEffect(2, prop->body.pos);
                 }
-                gone >>= 1;
-                i++;
-            } while (gone);
+            }
+            gone >>= 1;
+            i++;
         }
     }
-    if (state != old) {
-        char *r = p + 8;
-        int off = state * 8 + 0x120;
-        AnimationHeader **slot = (AnimationHeader **)(r + off);
-        if (*slot) {
-            int mode = (*(int *)(q + off) & 2) ? 3 : 6;
-            p[0x9C] = 0;
-            animAdd(&anim, *slot, mode);
-        }
+    if (state != old && steps[state].anim) {
+        int mode = steps[state].flags & 2 ? 3 : 6;
+        anim.count = 0;
+        animAdd(&anim, steps[state].anim, mode);
     }
     if (state != old) {
         char buf[0x10];
@@ -207,10 +198,8 @@ void AutoProp::advanceState()
     }
     objectAddToRunList(this);
     if (strcasecmp(modelName, D_00470FC8) == 0)
-        soundPlaySequence((AnimationHeader *)lumpFindResource(p + 0x6D, D_00470FD8), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(lumpName, D_00470FD8), this, 1.0f);
 }
-#undef fC8
-#undef f180
 
 void worldSetDoorCollision(_worldHeader *w, int door, int on);
 void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading);
@@ -236,7 +225,7 @@ void AutoProp::setPassableState(bool passable)
 
 void AutoProp::msg_poke(int who)
 {
-    if ((f11C & 0x10) && f120)
+    if ((f11C & 0x10) && nmStates)
         advanceState();
 }
 
@@ -288,7 +277,7 @@ int AutoProp::msg_getPokeName(unsigned short *buf, int n)
 // Advances the state; the gothic trap crumbles its wall, the actuator plays its hack animation.
 void AutoProp::msg_trigger(int id)
 {
-    if ((f11C & 0x40) && f120) {
+    if ((f11C & 0x40) && nmStates) {
         advanceState();
         if (state == 1 && strcasecmp(modelName, D_00470EC8) == 0) {
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_00470ED8, D_00470EE8), this, 1.0f);
@@ -302,7 +291,7 @@ void AutoProp::msg_trigger(int id)
 // Hit: advances the state; the gothic trap crumbles its wall, anything else plays the repulse and hit sounds.
 void AutoProp::msg_hurt(float damage, GameObject *from, int kind)
 {
-    if (f120 && (f11C & 0xC)) {
+    if (nmStates && (f11C & 0xC)) {
         advanceState();
         if (strcasecmp(modelName, D_00470EC8) == 0) {
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_00470ED8, D_00470EE8), this, 1.0f);
@@ -319,25 +308,24 @@ void AutoContainer::msg_hurt(float damage, GameObject *from, int kind)
     if (state != 1 && state != 4 && (contents & 1)) {
         objectAddToRunList(this);
         state = 1;
-        f130 = 0;
+        fuse = 0;
     }
 }
 
 // A creature walking into a pushable container nudges it along its own movement (unless it already
-// moves faster that way than 52) and the container runs again. Offsets 0x471/0x4AC/0x4B0 are the other
-// creature's (a flag byte and its movement), not in the headers yet.
+// moves faster that way than 52) and the container runs again.
 void AutoContainer::msg_collision(GameObject *other)
 {
-    if (netNetworkMode == 0 && other && (other->flags & 0x40) && !(contents & 8) && *((unsigned char *)other + 0x471) == 0) {
-        float mx = *(float *)((char *)other + 0x4AC);
-        float my = *(float *)((char *)other + 0x4B0);
+    if (netNetworkMode == 0 && other && (other->flags & 0x40) && !(contents & 8) && !((Player *)other)->f471) {
+        float mx = ((Player *)other)->walkVel.x;
+        float my = ((Player *)other)->walkVel.y;
         Point3 dir(mx, my, 0.0f);
         float inv = 1.0f / sqrtf(mx * mx + my * my);
         dir.x *= inv;
         dir.y *= inv;
-        if (f128 * dir.x + f12C * dir.y < 52.0f) {
-            f128 += mx * 0.52f;
-            f12C += *(float *)((char *)other + 0x4B0) * 0.52f;
+        if (velX * dir.x + velY * dir.y < 52.0f) {
+            velX += mx * 0.52f;
+            velY += ((Player *)other)->walkVel.y * 0.52f;
         }
         objectAddToRunList(this);
     }
@@ -351,7 +339,7 @@ void AutoContainer::msg_poke(int who)
         if (state == 0) {
             state = 3;
             objectAddToRunList(this);
-            f130 = 0xB4;
+            fuse = 180;
         }
     }
 }
@@ -363,17 +351,14 @@ extern char D_00470DD0[];  // "game_pu_coin.anm"
 void hudGivePlayerGold(int player, Point3 at, int amount);
 
 // A closed chest plays its opening sound and animation (by its kind: wood, metal, stone), is run again and
-// stays shut for good when it holds no gold; an open one pays out its gold. Offsets 0xE0/0xE8/0xF0 are not
-// in the header yet.
+// stays shut for good when it holds no gold; an open one pays out its gold.
 void AutoChest::msg_poke(int who)
 {
-    char *p = (char *)this;
-    int now = frameNm;
-    *(int *)(p + 0xE8) = now;
+    openTime = frameNm;
     if (openAnim)
-        *(int *)(p + 0xE8) = now + openAnim->length / 3;
-    if (fD8 == 0) {
-        switch (*(signed char *)(p + 0xF0)) {
+        openTime = frameNm + openAnim->length / 3;
+    if (opened == 0) {
+        switch (material) {
         case 0:
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470D88), this, 1.0f);
             break;
@@ -385,29 +370,29 @@ void AutoChest::msg_poke(int who)
             break;
         }
         animAdd(&anim, openAnim, 0x204);
-        fD8 = 1;
+        opened = 1;
         objectAddToRunList(this);
-        *(int *)(p + 0xE0) = *(int *)(p + 0xE8);
-        if (fDC <= 0)
+        bombTime = openTime;
+        if (gold <= 0)
             flags &= 0xFFEFFFFF;
     } else {
-        fC8 = 1;
+        chunks = 1;
         soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470DD0), this, 1.0f);
-        hudGivePlayerGold(who, pos, fDC);
-        fDC = 0;
+        hudGivePlayerGold(who, pos, gold);
+        gold = 0;
     }
 }
 
 // "Open chest", or the amount of gold when it holds some.
 int AutoChest::msg_getPokeName(unsigned short *buf, int n)
 {
-    if (fD8 == 0) {
+    if (opened == 0) {
         ustrcpy(buf, textGetString(D_00470D68));
         return 1;
     }
-    if (fDC > 0) {
+    if (gold > 0) {
         unsigned short text[200];
-        usprintf(text, textGetString(D_00470D78), fDC, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        usprintf(text, textGetString(D_00470D78), gold, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         ustrcpy(buf, text);
     }
     return 1;
@@ -416,15 +401,15 @@ int AutoChest::msg_getPokeName(unsigned short *buf, int n)
 int AutoChest::msg_save(char *buf)
 {
     char *start = buf;
-    *(int *)buf = fC8;
+    *(int *)buf = chunks;
     buf += 4;
-    *(short *)buf = fDC;
+    *(short *)buf = gold;
     buf += 2;
-    *buf = bE4;
+    *buf = bomb;
     buf += 1;
     *buf = bE5;
     buf += 1;
-    *(int *)buf = fD8;
+    *(int *)buf = opened;
     buf += 4;
     return buf - start;
 }
@@ -434,22 +419,22 @@ int AutoChest::msg_load(char *buf)
 {
     char *start = buf;
     buf += 4;
-    fC8 = ((int *)buf)[-1];
+    chunks = ((int *)buf)[-1];
     buf += 2;
     int amount = ((short *)buf)[-1];
-    fDC = amount;
+    gold = amount;
     buf += 1;
     int b4 = ((signed char *)buf)[-1];
-    bE4 = b4;
+    bomb = b4;
     buf += 1;
     int b5 = ((signed char *)buf)[-1];
     bE5 = b5;
     buf += 4;
-    fD8 = ((int *)buf)[-1];
-    if (fD8) {
+    opened = ((int *)buf)[-1];
+    if (opened) {
         animAdd(&anim, openAnim, 0x204);
         animSetToEnd(&anim);
-        if (fDC <= 0)
+        if (gold <= 0)
             flags &= 0xFFEFFFFF;
     }
     return buf - start;
@@ -485,7 +470,7 @@ int AutoContainer::msg_load(char *buf)
     buf += 4;
     state = *(int *)(buf - 4);
     if (state == 2) {
-        f130 = 0xB4;
+        fuse = 180;
         flags &= 0xFFEFFFFF;
         objectAddToRunList(this);
     }
@@ -511,23 +496,23 @@ float gameTreasureRamp();
 AutoChest::AutoChest(char *name, Point3 pos, short heading, char **res) : AutoObject(name, pos, heading, res)
 {
     flags |= 0x100018;
-    fE8 = 0;
-    bF0 = 0;
+    openTime = 0;
+    material = 0;
     if (findTagString(D_004854C8, 0)) {
         char *s = findTagString(D_004854C8, 0);
         if (!strcasecmp(s, D_004854D0))
-            bF0 = 0;
+            material = 0;
         else if (!strcasecmp(s, D_004854D8))
-            bF0 = 1;
+            material = 1;
         else if (!strcasecmp(s, D_004854E0))
-            bF0 = 2;
+            material = 2;
     }
-    fEC = 0;
+    noTreasure = 0;
     if (!strcasecmp(name, D_004854E8))
-        fEC = 1;
-    bE4 = eRand() < 2000;
+        noTreasure = 1;
+    bomb = eRand() < 2000;
     if (findTagInt(D_004854F0, 0))
-        bE4 = 1;
+        bomb = 1;
     float scale = 1.0f;
     if (findTagString(D_004854F8, 0))
         scale = findTagFloat(D_004854F8, 0);
@@ -536,26 +521,26 @@ AutoChest::AutoChest(char *name, Point3 pos, short heading, char **res) : AutoOb
     if (levelFlags & 0x8000)
         scale *= 3.0f;
     unsigned r = eRand();
-    fDC = (int)((int)(r % 12 + 12) * scale * gameTreasureRamp());
+    gold = (int)((int)(r % 12 + 12) * scale * gameTreasureRamp());
     if (eRand() < 10000)
-        fDC = 0;
-    int chunks = 0;
-    if (fDC) {
-        chunks = 1;
-        if (fDC >= 40)
-            chunks = fDC < 80 ? 2 : 4;
+        gold = 0;
+    int shown = 0;
+    if (gold) {
+        shown = 1;
+        if (gold >= 40)
+            shown = gold < 80 ? 2 : 4;
     }
     if (!strcasecmp(name, D_00470D38)) {
-        bE4 = 0;
-    } else if (*(char *)&bE4) {
-        fDC = 0;
-        chunks = 8;
+        bomb = 0;
+    } else if (bomb) {
+        gold = 0;
+        shown = 8;
     }
     char buf[0x20];
     strcpy(buf, modelName);
     strcat(buf, D_00485500);
-    openAnim = (AnimationHeader *)lumpFindResource(modelName + 0x21, buf);
-    fC8 = modelGetActiveChunks(model, chunks);
+    openAnim = (AnimationHeader *)lumpFindResource(lumpName, buf);
+    chunks = modelGetActiveChunks(model, shown);
 }
 
 AutoChestLP::AutoChestLP(char *name, Point3 pos, short heading, char **res) : AutoChest(name, pos, heading, res)
@@ -579,13 +564,13 @@ void AutoChestLP::msg_run()
 
 void AutoChestLP::msg_poke(int who)
 {
-    if (fD8 == 0) {
+    if (opened == 0) {
         AddParticle *e = effect;
         if (e) {
             e->particle = 1;
-            e->f60 = 1;
-            e->fA0 = 1;
-            e->f9C = frameNm + e->f90;
+            e->once = 1;
+            e->emitter.f3C = 1;
+            e->emitter.f38 = frameNm + e->emitter.onTime;
         }
     }
     AutoChest::msg_poke(who);
@@ -613,28 +598,28 @@ void AutoContainerLP::msg_run()
 #include "lightset.h"
 
 // Builds the emitter from its level tags; the light, when the tags give one, is set up here.
-AddParticle::AddParticle(Point3 at, char **res) : GameObject(at, 0, res), f4C(-1), f50(0), hasLight(0), f58(0), f60(0), lit(0)
+AddParticle::AddParticle(Point3 at, char **res) : GameObject(at, 0, res), number(-1), hasParticles(0), hasLight(0), hasHalo(0), once(0), lit(0)
 {
     Light *l = &light;
-    f140 = 1;
+    lightDir = 1;
     flags |= 0x400F;
     particleInit(res);
     lightInit(res);
     if (hasLight) {
-        lightSetValues(l, at, lightCol[0], lightCol[2], lightCol[4], lightCol[6], f144, 0.0f);
+        lightSetValues(l, at, lightR, lightG, lightB, lightA, lightRadius, 0.0f);
     }
 }
 
 // Same as above with the emitter number (the "<n>" suffix of the tags) given.
-AddParticle::AddParticle(Point3 at, char **res, int n) : GameObject(at, 0, res), f4C(n), f50(0), hasLight(0), f58(0), f60(0), lit(0)
+AddParticle::AddParticle(Point3 at, char **res, int n) : GameObject(at, 0, res), number(n), hasParticles(0), hasLight(0), hasHalo(0), once(0), lit(0)
 {
     Light *l = &light;
-    f140 = 1;
+    lightDir = 1;
     flags |= 0x400F;
     particleInit(res);
     lightInit(res);
     if (hasLight) {
-        lightSetValues(l, at, lightCol[0], lightCol[2], lightCol[4], lightCol[6], f144, 0.0f);
+        lightSetValues(l, at, lightR, lightG, lightB, lightA, lightRadius, 0.0f);
     }
 }
 
@@ -644,11 +629,11 @@ int AddParticle::bEdit() { return 0; }
 
 void AddParticle::particleOn(bool on)
 {
-    f60 = on;
+    once = on;
     particle = 1;
     if (on) {
-        fA0 = 1;
-        f9C = frameNm + f90;
+        emitter.f3C = 1;
+        emitter.f38 = frameNm + emitter.onTime;
     }
 }
 
@@ -678,24 +663,6 @@ void AddParticle::lightOff()
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
                                float f);
 
-struct LPWindow {
-    int lo;
-    int hi;
-};
-
-struct AutoPropLP : public AutoProp {
-    char pad190[0x198 - 0x190];
-    AddParticle *made[4];       // 0x198: as built by the constructor
-    AddParticle *parts[4];      // 0x1A8
-    int tint[4];                // 0x1B8: bit 0 set = the part is run at the prop's position
-    LPWindow particleWin[40];   // 0x1C8: frames (per part and state) in which the particle is on
-    LPWindow lightWin[40];      // 0x308: frames in which the light is on
-    AutoPropLP(char *name, Point3 pos, short heading, char **res);
-    void msg_run();
-    void msg_draw();
-    ~AutoPropLP();
-};
-
 // Each of the (up to four) particle/light parts is switched by two tables of frame windows indexed by the
 // prop's state; a part with a model attachment is run where the attachment sits.
 void AutoPropLP::msg_run()
@@ -703,44 +670,38 @@ void AutoPropLP::msg_run()
     Point3 at, dir;
     AutoProp::msg_run();
     if (f118) {
-#define S parts[i]
-#define LO(t) (t[i * 10 + st].lo)
-#define HI(t) (t[i * 10 + st].hi)
         for (int i = 0; i < 4; i++) {
-            if (!S)
+            if (!parts[i])
                 continue;
-            if (!S->f50 && !S->hasLight && !S->f58)
+            if (!parts[i]->hasParticles && !parts[i]->hasLight && !parts[i]->hasHalo)
                 continue;
             int st = state;
-            if (LO(particleWin) > HI(particleWin) || (LO(particleWin) < f17C && f17C < HI(particleWin))) {
-                S->particle = 1;
-                S->f60 = 0;
+            if (particleWin[i][st].lo > particleWin[i][st].hi || (particleWin[i][st].lo < f17C && f17C < particleWin[i][st].hi)) {
+                parts[i]->particle = 1;
+                parts[i]->once = 0;
             } else {
-                S->particle = 0;
+                parts[i]->particle = 0;
             }
-            if (LO(lightWin) > HI(lightWin) || (LO(lightWin) < f17C && f17C < HI(lightWin))) {
-                if (S->lit == 0)
-                    S->lit = 1;
-                if (S->hasLight)
-                    lightActivate(&S->light);
+            if (lightWin[i][st].lo > lightWin[i][st].hi || (lightWin[i][st].lo < f17C && f17C < lightWin[i][st].hi)) {
+                if (parts[i]->lit == 0)
+                    parts[i]->lit = 1;
+                if (parts[i]->hasLight)
+                    lightActivate(&parts[i]->light);
             } else {
-                if (S->lit != 0)
-                    S->lit = 0;
-                if (S->hasLight)
-                    lightDeactivate(&S->light);
+                if (parts[i]->lit != 0)
+                    parts[i]->lit = 0;
+                if (parts[i]->hasLight)
+                    lightDeactivate(&parts[i]->light);
             }
             if (tint[i] & 1) {
-                S->run(pos);
+                parts[i]->run(pos);
             } else {
                 modelGetCharAttachmentPos(model, pos, heading - 0x4001, &anim, i, &at, &dir, 1.0f);
-                S->run(at);
+                parts[i]->run(at);
             }
         }
     }
 }
-#undef S
-#undef LO
-#undef HI
 
 AutoPropLP::~AutoPropLP()
 {
@@ -760,18 +721,18 @@ void AutoPropLP::msg_draw()
         AddParticle *p = parts[i];
         if (!p)
             continue;
-        if (!p->f50 && !p->hasLight && !p->f58)
+        if (!p->hasParticles && !p->hasLight && !p->hasHalo)
             continue;
         int st = state;
-        if (particleWin[i * 10 + st].lo > particleWin[i * 10 + st].hi ||
-            (particleWin[i * 10 + st].lo < f17C && f17C < particleWin[i * 10 + st].hi)) {
+        if (particleWin[i][st].lo > particleWin[i][st].hi ||
+            (particleWin[i][st].lo < f17C && f17C < particleWin[i][st].hi)) {
             parts[i]->particle = 1;
-            parts[i]->f60 = 0;
+            parts[i]->once = 0;
         } else {
             parts[i]->particle = 0;
         }
-        if (lightWin[i * 10 + st].lo > lightWin[i * 10 + st].hi ||
-            (lightWin[i * 10 + st].lo < f17C && f17C < lightWin[i * 10 + st].hi)) {
+        if (lightWin[i][st].lo > lightWin[i][st].hi ||
+            (lightWin[i][st].lo < f17C && f17C < lightWin[i][st].hi)) {
             if (parts[i]->lit == 0)
                 parts[i]->lit = 1;
             if (parts[i]->hasLight)
@@ -805,23 +766,21 @@ void AutoPropLP::msg_draw()
 }
 
 // Reads the light ("DynamicLight") and halo ("Halo") tags of the object, each key suffixed with the object number when it has
-// one: lsrad/lerad radii (clamped to 0..300), lrc/lrt, lsr/lsg/lsb/lsa colour and hlr..hlf halo parameters. The parameter
-// block at 0x144..0x17C is plain ints here (lightCol in the header overlays 0x154..0x163 as shorts); strcpy of a literal
+// one: lsrad/lerad radii (clamped to 0..300), lrc/lrt, lsr/lsg/lsb/lsa colour and hlr..hlf halo parameters. strcpy of a literal
 // is what gives retail's aligned word copies.
-#define FIELD(off) (*(int *)((char *)this + (off)))
-#define LIGHT_TAG(off, NAME) \
+#define LIGHT_TAG(FIELD, NAME) \
     { \
         strcpy(key, NAME); \
         strcat(key, suffix); \
-        FIELD(off) = findTagInt(key, 0); \
+        FIELD = findTagInt(key, 0); \
     }
 extern "C" char *strcat(char *, const char *);
 extern "C" char *strcpy(char *, const char *);
 void AddParticle::lightInit(char **res)
 {
     char suffix[16];
-    if (f4C >= 0)
-        sprintf(suffix, "%d", f4C);
+    if (number >= 0)
+        sprintf(suffix, "%d", number);
     else
         suffix[0] = 0;
     char key[32];
@@ -830,38 +789,38 @@ void AddParticle::lightInit(char **res)
         strcat(key, suffix);
         if (findTagInt(key, 0)) {
             hasLight = 1;
-            LIGHT_TAG(0x144, "lsrad")
-            LIGHT_TAG(0x148, "lerad")
-            LIGHT_TAG(0x14C, "lrc")
-            LIGHT_TAG(0x150, "lrt")
-            LIGHT_TAG(0x154, "lsr")
-            LIGHT_TAG(0x158, "lsg")
-            LIGHT_TAG(0x15C, "lsb")
-            LIGHT_TAG(0x160, "lsa")
-            if (FIELD(0x144) > 300)
-                FIELD(0x144) = 300;
-            if (FIELD(0x144) < 0)
-                FIELD(0x144) = 0;
-            if (FIELD(0x148) > 300)
-                FIELD(0x148) = 300;
-            if (FIELD(0x148) < 0)
-                FIELD(0x148) = 0;
+            LIGHT_TAG(lightRadius, "lsrad")
+            LIGHT_TAG(lightEndRadius, "lerad")
+            LIGHT_TAG(lightMode, "lrc")
+            LIGHT_TAG(lightPeriod, "lrt")
+            LIGHT_TAG(lightR, "lsr")
+            LIGHT_TAG(lightG, "lsg")
+            LIGHT_TAG(lightB, "lsb")
+            LIGHT_TAG(lightA, "lsa")
+            if (lightRadius > 300)
+                lightRadius = 300;
+            if (lightRadius < 0)
+                lightRadius = 0;
+            if (lightEndRadius > 300)
+                lightEndRadius = 300;
+            if (lightEndRadius < 0)
+                lightEndRadius = 0;
         }
     }
     {
         strcpy(key, "Halo");
         strcat(key, suffix);
         if (findTagInt(key, 0)) {
-            f58 = 1;
-            LIGHT_TAG(0x164, "hlr")
-            LIGHT_TAG(0x168, "hlg")
-            LIGHT_TAG(0x16C, "hlb")
-            LIGHT_TAG(0x170, "hla")
-            LIGHT_TAG(0x174, "hls")
-            LIGHT_TAG(0x178, "hlf")
+            hasHalo = 1;
+            LIGHT_TAG(haloR, "hlr")
+            LIGHT_TAG(haloG, "hlg")
+            LIGHT_TAG(haloB, "hlb")
+            LIGHT_TAG(haloA, "hla")
+            LIGHT_TAG(haloSize, "hls")
+            LIGHT_TAG(haloFlicker, "hlf")
         }
     }
-    FIELD(0x17C) = 100;
+    f17C = 100;
 }
 
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir, float scale);
@@ -880,8 +839,8 @@ extern ParticleDef chestSmoke asm("smokeParticle_007D79A0");
 void AutoChest::msg_run()
 {
     fC0 = animAdvanceAnimation(&anim, &pos, 0, 0);
-    if (*(signed char *)&bE4) {
-        if (fE8 < frameNm) {
+    if (bomb) {
+        if (openTime < frameNm) {
             Point3 at = pos;
             if (model)
                 modelGetCharAttachmentPos(model, pos, heading, 0, 0, &at, 0, 1.0f);
@@ -898,7 +857,7 @@ void AutoChest::msg_run()
             v *= 1.28f;
             v.z *= 24.72f;
             P_AddParticle(&chestSmoke, &at, &v, 0.0f);
-            if ((float)(frameNm - *(int *)((char *)this + 0xE0)) > 90.0f) {
+            if ((float)(frameNm - bombTime) > 90.0f) {
                 Point3 e(pos.x, pos.y, pos.z + 14.7f);
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_explarrow_hit.anm"), this, 1.0f);
                 makeExplosion(e, 2.0f);
@@ -914,74 +873,63 @@ void AutoChest::msg_run()
                 objectRadialDamage(this, pos, dmg, 40.0f, 180.0f, 0x40800, 0, 0);
                 Point3 f(pos.x, pos.y, pos.z + 1.0f);
                 floorAdd(f, eRand(), 48.0f, 9, 0);
-                new (blockAlloc(0xBC)) LightEffect(pos, 128.0f, 100.0f, 78.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 168.0f, 60.0f, 1.0f, 0.35f);
+                new (blockAlloc(sizeof(LightEffect))) LightEffect(pos, 128.0f, 100.0f, 78.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 168.0f, 60.0f, 1.0f, 0.35f);
                 objectAddToDeleteList(this);
             }
         }
     } else {
-        if (fD8 != 2 && fE8 < frameNm) {
-            fD8 = 2;
+        if (opened != 2 && openTime < frameNm) {
+            opened = 2;
             objectDoMyActions(this, 1);
             spawnItems();
         }
-        if (*(unsigned short *)((char *)this + 0x9E) & 0x80)
+        if (anim.status & 0x80)
             objectRemoveFromRunList(this);
     }
 }
 
-#define PB(off, NAME) \
+#define EMITTER_TAG(FIELD, NAME) \
     { \
         strcpy(key, NAME); \
         strcat(key, suffix); \
-        *(unsigned char *)((char *)this + (off)) = findTagInt(key, 0); \
+        emitter.FIELD = findTagInt(key, 0); \
     }
-#define PH(off, NAME) \
-    { \
-        strcpy(key, NAME); \
-        strcat(key, suffix); \
-        *(unsigned short *)((char *)this + (off)) = findTagInt(key, 0); \
-    }
-#define PU(off) (*(unsigned char *)((char *)this + (off)))
-// Reads the "ParticleEmitter<n>" tag block (ps*/pe* colours, sizes, b* box/velocity tags) into 0x64..0x98
-// and hands them to P_UpdateParticleType for the definition at 0xAC.
+// Reads the "ParticleEmitter<n>" tag block (ps*/pe* colours, sizes, b* box/velocity tags) into the emitter
+// and hands them to P_UpdateParticleType for the definition.
 void AddParticle::particleInit(char **res)
 {
     char suffix[16];
-    if (f4C == -1)
+    if (number == -1)
         suffix[0] = 0;
     else
-        sprintf(suffix, "%d", f4C);
+        sprintf(suffix, "%d", number);
     char key[32];
     strcpy(key, "ParticleEmitter");
     strcat(key, suffix);
     if (findTagInt(key, 0)) {
-        f50 = 1;
-        PB(0x64, "psr") PB(0x65, "psg") PB(0x66, "pse") PB(0x67, "psa")
-        PB(0x68, "per") PB(0x69, "peg") PB(0x6A, "peb") PB(0x6B, "pea")
-        PH(0x6C, "pss") PH(0x6E, "pes") PH(0x70, "pgr")
-        PB(0x72, "plf") PB(0x73, "prm") PB(0x74, "ptx") PB(0x75, "bcn")
-        PH(0x76, "bxo") PH(0x78, "byo") PH(0x7A, "bzo") PH(0x7C, "bvx") PH(0x7E, "bvy") PH(0x80, "bvz")
-        PH(0x82, "byw") PH(0x84, "bpt") PH(0x86, "box") PH(0x88, "boy") PH(0x8A, "boz") PH(0x8C, "bvr")
-        PH(0x8E, "bar")
-        *(int *)((char *)this + 0x90) = (strcpy(key, "bot"), strcat(key, suffix), findTagInt(key, 0));
-        *(int *)((char *)this + 0x94) = (strcpy(key, "bft"), strcat(key, suffix), findTagInt(key, 0));
+        hasParticles = 1;
+        EMITTER_TAG(b0, "psr") EMITTER_TAG(b1, "psg") EMITTER_TAG(b2, "pse") EMITTER_TAG(b3, "psa")
+        EMITTER_TAG(b4, "per") EMITTER_TAG(b5, "peg") EMITTER_TAG(b6, "peb") EMITTER_TAG(b7, "pea")
+        EMITTER_TAG(f08, "pss") EMITTER_TAG(f0A, "pes") EMITTER_TAG(f0C, "pgr")
+        EMITTER_TAG(f0E, "plf") EMITTER_TAG(f0F, "prm") EMITTER_TAG(f10, "ptx") EMITTER_TAG(rate, "bcn")
+        EMITTER_TAG(dx, "bxo") EMITTER_TAG(dy, "byo") EMITTER_TAG(dz, "bzo") EMITTER_TAG(vx, "bvx") EMITTER_TAG(vy, "bvy") EMITTER_TAG(vz, "bvz")
+        EMITTER_TAG(yaw, "byw") EMITTER_TAG(pitch, "bpt") EMITTER_TAG(sx, "box") EMITTER_TAG(sy, "boy") EMITTER_TAG(sz, "boz") EMITTER_TAG(speedSpread, "bvr")
+        EMITTER_TAG(angleSpread, "bar")
+        EMITTER_TAG(onTime, "bot") EMITTER_TAG(offTime, "bft")
         strcpy(key, "bwa");
         strcat(key, suffix);
-        PU(0x98) |= findTagInt(key, 0) != 0;
+        emitter.mode |= findTagInt(key, 0) != 0;
         strcpy(key, "bfa");
         strcat(key, suffix);
-        int fl = PU(0x98);
+        int fl = emitter.mode;
         if (findTagInt(key, 0))
             fl |= 2;
-        PU(0x98) = fl;
-        P_UpdateParticleType(&this->def, PU(0x64), PU(0x65), PU(0x66), PU(0x67), PU(0x68), PU(0x69), PU(0x6A), PU(0x6B),
-                             (float)*(unsigned short *)((char *)this + 0x6C), (float)*(unsigned short *)((char *)this + 0x6E),
-                             (float)*(short *)((char *)this + 0x70), PU(0x72), PU(0x73), PU(0x74), 0);
+        emitter.mode = fl;
+        P_UpdateParticleType(&def, emitter.b0, emitter.b1, emitter.b2, emitter.b3, emitter.b4, emitter.b5, emitter.b6, emitter.b7,
+                             (float)emitter.f08, (float)emitter.f0A,
+                             (float)emitter.f0C, emitter.f0E, emitter.f0F, emitter.f10, 0);
     }
 }
-#undef PB
-#undef PH
-#undef PU
 
 // The particles of the unit.
 extern ParticleDef fuseParticle asm("fuseParticle_007D7950");

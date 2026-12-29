@@ -1,7 +1,7 @@
 /* main/lgCodecInit: LG codec library. */
 
 extern void __wrap_free(void *p);
-extern void gsm_destroy(int p);
+extern void gsm_destroy(void *p);
 
 typedef struct {
     int w[5];
@@ -219,11 +219,11 @@ int lgCodecDecode(int *c, int a1, int a2, int a3, int *a4)
     }
 }
 
-int lgCodecClose(void *c)
+int lgCodecClose(CodecInst *c)
 {
-    if (*(int *)c == 0x12C) {
-        gsm_destroy(*(int *)((char *)c + 0x14));
-        gsm_destroy(*(int *)((char *)c + 0x18));
+    if (c->info.w[0] == 0x12C) {
+        gsm_destroy(c->enc);
+        gsm_destroy(c->dec);
         __wrap_free(c);
     }
     return 0;

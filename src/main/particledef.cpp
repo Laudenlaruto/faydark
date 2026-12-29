@@ -305,7 +305,7 @@ int allocDescriptor(ParticleDef *def)
         return 0;
     descListMark[i] = 1;
     def->f04 = i;
-    descList[i] = *(ParticleDesc *)((char *)def + 0x10);
+    descList[i] = *(ParticleDesc *)&def->u0;
     return 1;
 }
 

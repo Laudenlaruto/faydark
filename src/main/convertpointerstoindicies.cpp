@@ -255,6 +255,15 @@ void mcHeartBeatRun(void)
 }
 extern int gameNetReplicateQuestItems;
 
+// What of a saved player (PlayerGold) the players of a network game share.
+struct SavedPlayer {
+    char pad0000[0x24];
+    char savedLevel[0x20];      // 0x24
+    float savedPos[3];          // 0x44
+    char pad0050[0x4568 - 0x50];
+    char quests[0x1004];        // 0x4568: the quest log and how many are in it
+};
+
 // Copies the first player's saved important things (a 2 byte and a 12 byte header, the name, the 12 bytes at 0x44 and the 0x1004
 // at 0x4568) into every other player's slot of the RAM save; the headers go through a stack buffer.
 void MC_ReplicateFirstPlayersImportantThings(void)
@@ -285,9 +294,11 @@ void MC_ReplicateFirstPlayersImportantThings(void)
         if (i == 0) {
             first = p;
         } else {
-            strcpy((char *)p + 0x24, (char *)first + 0x24);
-            MC_ByteCopy(p + 0x44, first + 0x44, 0xC);
-            MC_ByteCopy(p + 0x4568, first + 0x4568, 0x1004);
+            SavedPlayer *to = (SavedPlayer *)p;
+            SavedPlayer *from = (SavedPlayer *)first;
+            strcpy(to->savedLevel, from->savedLevel);
+            MC_ByteCopy(to->savedPos, from->savedPos, sizeof(from->savedPos));
+            MC_ByteCopy(to->quests, from->quests, sizeof(from->quests));
         }
         p += 0x5DB0;
     }
@@ -321,6 +332,8 @@ struct sceMcTblGetDir {         // an entry of the card's directory; its first 8
     unsigned int sec_min_hour_pad;
     unsigned short day_month;
     unsigned short year;
+    char pad08[0x20 - 8];
+    char name[0x20];            // 0x20
 };
 struct McStampTime {
     unsigned long long a:8;
@@ -336,14 +349,18 @@ struct McEntryTime {
     unsigned int d:16;
     unsigned short e;
 };
-extern char D_007F7FE0[];
+struct QuickLoadStamp {         // the entry of the save that the quick load loads
+    McStampTime time;
+    char pad10[0x20 - sizeof(McStampTime)];
+    char name[0x20];            // 0x20
+};
+extern QuickLoadStamp quickLoadStamp;
 
 // Whether the card's directory entry is the one the quick load stamp was made for (same name and creation time).
 int dirEntryIsQuickLoad(sceMcTblGetDir *dir)
 {
-    char *p = D_007F7FE0;
-    int r = strcmp((char *)dir + 0x20, p);
-    McStampTime *k = (McStampTime *)(p - 0x20);
+    int r = strcmp(dir->name, quickLoadStamp.name);
+    McStampTime *k = &quickLoadStamp.time;
     McEntryTime *e = (McEntryTime *)dir;
     if (r == 0) {
         if (e->b == (int)k->b) {
@@ -405,19 +422,18 @@ void MC_GetNetGameInfo(int *a1, int *a2, char *name)
 }
 
 extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
-extern char quickLoadStamp[0x40];
 extern char undoQuickLoadStamp[0x40];
 
 // Keeps the quick load stamp so the browser can undo a change of it.
 void prepareBrowserUndo(void)
 {
-    memcpy(undoQuickLoadStamp, quickLoadStamp, 0x40);
+    memcpy(undoQuickLoadStamp, &quickLoadStamp, 0x40);
 }
 
 // Puts the quick load stamp back as prepareBrowserUndo kept it.
 void undoBrowser(void)
 {
-    memcpy(quickLoadStamp, undoQuickLoadStamp, 0x40);
+    memcpy(&quickLoadStamp, undoQuickLoadStamp, 0x40);
 }
 
 // Sends the card the command sequence that resets the named file.

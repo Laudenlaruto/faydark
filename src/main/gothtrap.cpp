@@ -8,14 +8,14 @@ HackDoor::HackDoor(char *name, Point3 pos, short heading, char **res) : AutoProp
 
 HateGate::HateGate(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
 {
-    fD0 |= 1;
+    drawFlags |= 1;
 }
 
 HateInto::HateInto(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
 {
     anim.count = 0;
-    animAdd(&anim, f128, 1);
-    fD0 |= 1;
+    animAdd(&anim, steps[0].anim, 1);
+    drawFlags |= 1;
 }
 
 void objectAddToRunList(GameObject *o);
@@ -34,34 +34,8 @@ void HateBridge::setPassableState(bool passable)
     worldSetDoorCollision(world, doorId, 1);
     if (state == 0) {
         worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, 0.0f), 0);
-        worldSetDoorHeight(world, doorId, baseHeight);
+        worldSetDoorHeight(world, doorId, doorHeight);
     }
-    if (state == 1) {
-        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -350.0f), 0);
-        worldSetDoorHeight(world, doorId, baseHeight - 350.0f);
-    } else if (state == 2) {
-        worldSetDoorHeight(world, doorId, baseHeight + 256.0f);
-    }
-}
-
-void GothTrap::setPassableState(bool passable)
-{
-    worldSetDoorCollision(world, doorId, 1);
-    if (state == 0) {
-        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, 0.0f), 0);
-        worldSetDoorHeight(world, doorId, baseHeight);
-    }
-    if (state == 1) {
-        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -350.0f), 0);
-        worldSetDoorHeight(world, doorId, baseHeight - 350.0f);
-    } else if (state == 2) {
-        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -350.0f), 0);
-        worldSetDoorHeight(world, doorId, baseHeight + 256.0f);
-    }
-}
-
-void HateHole::setPassableState(bool passable)
-{
     if (state == 1) {
         worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -350.0f), 0);
         worldSetDoorHeight(world, doorId, doorHeight - 350.0f);
@@ -70,10 +44,36 @@ void HateHole::setPassableState(bool passable)
     }
 }
 
+void GothTrap::setPassableState(bool passable)
+{
+    worldSetDoorCollision(world, doorId, 1);
+    if (state == 0) {
+        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, 0.0f), 0);
+        worldSetDoorHeight(world, doorId, doorHeight);
+    }
+    if (state == 1) {
+        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -350.0f), 0);
+        worldSetDoorHeight(world, doorId, doorHeight - 350.0f);
+    } else if (state == 2) {
+        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -350.0f), 0);
+        worldSetDoorHeight(world, doorId, doorHeight + 256.0f);
+    }
+}
+
+void HateHole::setPassableState(bool passable)
+{
+    if (state == 1) {
+        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -350.0f), 0);
+        worldSetDoorHeight(world, doorId, floorHeight - 350.0f);
+    } else if (state == 2) {
+        worldSetDoorHeight(world, doorId, floorHeight + 256.0f);
+    }
+}
+
 HateHole::HateHole(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
 {
     flags |= 1;
-    doorHeight = worldGetDoorHeight(world, doorId);
+    floorHeight = worldGetDoorHeight(world, doorId);
     objectAddToRunList(this);
 }
 
@@ -88,13 +88,13 @@ EggSack::EggSack(char *name, Point3 pos, short heading, char **res) : AutoPropLP
 {
     for (int i = 0; i < 4; i++)
         tint[i] = 2;
-    f13C |= 2;
+    steps[2].flags |= 2;
 }
 
 AntTrap::AntTrap(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
 {
     flags |= 1;
-    trapAnim = (AnimationHeader *)lumpFindResource(&modelName[0x21], "anttrapa.anm");
+    trapAnim = (AnimationHeader *)lumpFindResource(lumpName, "anttrapa.anm");
     if (trapAnim) {
         animInitState(&anim);
         animAdd(&anim, trapAnim, 4);
@@ -110,7 +110,7 @@ HateBridge::HateBridge(char *name, Point3 pos, short heading, char **res) : Auto
     flags |= 1;
     setPassableState(true);
     objectAddToRunList(this);
-    c28 = -0x50;
+    c28 = 176;
 }
 
 void HateBridge::msg_run()

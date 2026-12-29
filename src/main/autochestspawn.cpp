@@ -14,14 +14,14 @@ static inline void chestThrowItem(AutoChest *c, item::description *d)
     if (p) {
         int a = ((int)c->eRand() & 0x3FFF) - 0x2000;
         Point3 v(icos(c->heading + a), isin(c->heading + a), 0.0f);
-        *(float *)((char *)p + 0xFC) = v.x * 24.0f;
-        *(float *)((char *)p + 0x100) = v.y * 24.0f;
+        p->fFC.x = v.x * 24.0f;
+        p->fFC.y = v.y * 24.0f;
         p->initStuff(0x441);
     }
 }
 
 // Throws out what the chest holds: the items that it names, a number of potions and random treasure. One that names no treasure
-// (and is not of the kind without, fEC) drops some by chance; one without potions may still hold arrows or a potion.
+// (and is not of the kind without, noTreasure) drops some by chance; one without potions may still hold arrows or a potion.
 void AutoChest::spawnItems()
 {
     for (int i = 0; findTagString("item", i); i++) {
@@ -50,12 +50,12 @@ void AutoChest::spawnItems()
         if (item::createRandom(&d, (int)value, catgry[eRand() % 3], -1, 1))
             chestThrowItem(this, &d);
     }
-    if (!treasure && !fEC) {
+    if (!treasure && !noTreasure) {
         item::dropTreasure(pos, heading, 36.0f, 2.0f, 0.0f, 0.0f, 2.5f, 0.75f, 0, 0);
         item::dropTreasure(pos, heading, 36.0f, 2.0f, 0.0f, 0.0f, 3.5f, 0.02f, 0, 0);
         item::dropTreasure(pos, heading, 36.0f, 2.0f, 0.0f, 0.0f, 4.5f, 0.005f, 0, 0);
     }
-    if (!potions && !fEC) {
+    if (!potions && !noTreasure) {
         item::description d;
         int chance = eRand();
         int found = 0;

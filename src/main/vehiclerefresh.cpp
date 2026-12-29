@@ -1,14 +1,9 @@
 // Vehicle::refreshSettings (unit main/Vehicle), on its own: the shared Vehicle header does not declare it.
-struct VEntry {                 // a vtable entry: the delta to add to `this`, then the function
-    short delta;
-    short index;
-    void (*fn)(void *);
-};
+#include "vehicleobject.h"
 
-
-class Vehicle {
+class Vehicle : public VehicleObject {
 public:
-    char pad000[0x29C];
+    char pad04C[0x29C - 0x4C];
     float mass;                 // 0x29C
     float invMass;              // 0x2A0
     char pad2A4[0x374 - 0x2A4];
@@ -28,8 +23,7 @@ public:
 // Reloads the mass and the box inertia (and their inverses) from the vehicle's base settings.
 void Vehicle::refreshSettings()
 {
-    VEntry *e = (VEntry *)(*(char **)((char *)this + 0x48) + 0xE0);
-    e->fn((char *)this + e->delta);
+    vfnE0();
     float x = sizeX * 0.025641025f;
     float y = sizeY * 0.025641025f;
     float z = sizeZ * 0.025641025f;

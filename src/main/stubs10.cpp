@@ -12,6 +12,7 @@ struct _modelHeader {
     unsigned char b24;          // 0x24
     unsigned char b25;          // 0x25
     signed char b26;            // 0x26
+    int tables[1];              // 0x28: offsets of the parts, b26 levels of detail of b12 + 1
 };
 
 struct _texture {
@@ -114,7 +115,7 @@ struct ModelPrimaryBone
 
 signed char modelGetPrimaryBone(_modelHeader *h, int i)
 {
-    ModelPrimaryBone *entries = (ModelPrimaryBone *)((char *)h + 0x28 + h->b26 * (h->b12 * 4 + 4));
+    ModelPrimaryBone *entries = (ModelPrimaryBone *)&h->tables[h->b26 * (h->b12 + 1)];
     return entries[i].value;
 }
 

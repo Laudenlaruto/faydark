@@ -1,5 +1,4 @@
 // AutoContainer's constructor (main/AutoProp), on its own.
-#define AUTOPROP_RUN            // AutoContainer's fields and the props' states in autoprop.h
 #include "autoprop.h"
 #include "objectlists.h"
 #include "gameobject.h"
@@ -9,38 +8,37 @@ extern "C" char *strcat(char *, const char *);
 extern "C" int strcasecmp(const char *, const char *);
 int strticmp(const char *a, const char *b);
 
-#define CB(off, T) (*(T *)((char *)this + (off)))
 #define KIND(NAME, V) \
     if (!strticmp(modelName, NAME)) \
-        CB(0x120, char) = V;
+        material = V;
 
 // Finds the explode model/texture, the Breakable/Explodeable/Immovable bits, the container kind from the
 // "Sound" tag or the model name, then the water check and the optional pair of blockers ("extraLength").
 AutoContainer::AutoContainer(char *name, Point3 pos, short heading, char **res) : AutoObject(name, pos, heading, res)
 {
-    strcpy((char *)this + 0xE0, modelName);
-    strcat((char *)this + 0xE0, "_explode.vif");
-    CB(0xD8, void *) = lumpFindResource((char *)this + 0x6D, (char *)this + 0xE0);
-    strcpy((char *)this + 0x100, modelName);
-    strcat((char *)this + 0x100, "_explode.tex");
-    CB(0xDC, void *) = lumpFindResource((char *)this + 0x6D, (char *)this + 0x100);
+    strcpy(vifName, modelName);
+    strcat(vifName, "_explode.vif");
+    brokenModel = (_modelHeader *)lumpFindResource(lumpName, vifName);
+    strcpy(texName, modelName);
+    strcat(texName, "_explode.tex");
+    brokenTexture = (_texture *)lumpFindResource(lumpName, texName);
     if (findTagInt("Breakable", 0))
         contents |= 1;
     if (findTagInt("Explodeable", 0))
         contents |= 4;
     if (findTagInt("Immovable", 0))
         contents |= 8;
-    CB(0x120, char) = 0;
+    material = 0;
     if (findTagString("Sound", 0)) {
         char *s = findTagString("Sound", 0);
         if (!strcasecmp(s, "barrel"))
-            CB(0x120, char) = 0;
+            material = 0;
         else if (!strcasecmp(s, "crate"))
-            CB(0x120, char) = 2;
+            material = 2;
         else if (!strcasecmp(s, "basket"))
-            CB(0x120, char) = 2;
+            material = 2;
         else if (!strcasecmp(s, "pot"))
-            CB(0x120, char) = 1;
+            material = 1;
     }
     KIND("weaprack", 0) KIND("vaseweb", 1) KIND("smalcrat", 0) KIND("hgurn", 1) KIND("goyle", 1)
     KIND("boxafay", 0) KIND("boxbfay", 0) KIND("boxcfay", 2) KIND("baskcold", 2) KIND("greenpot", 2)
@@ -51,10 +49,10 @@ AutoContainer::AutoContainer(char *name, Point3 pos, short heading, char **res) 
     if (contents & 4)
         flags |= 0x100000;
     flags |= 0x10;
-    f134 = -1;
-    f130 = 0;
+    fuseSound = -1;
+    fuse = 0;
     inWater = worldCheckForWater(world, this->pos, 12.0f, 0);
-    CB(0xC8, long long) = -1;
+    chunks = -1;
     if (findTagString("extraLength", 0) && findTagInt("extraLength", 0)) {
         Point3 dir(icos(heading + 0x4000), isin(heading + 0x4000), 0.0f);
         f140 = new (blockAlloc(sizeof(Blocker))) Blocker(this->pos + dir * 50.0f, this->heading, 0);

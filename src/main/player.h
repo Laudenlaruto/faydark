@@ -55,8 +55,6 @@ class SpellHolyShield : public Spell {
 public:
     float manaAbsorbOnHit();
 };
-// Only declared so typeid() can name them.
-class AutoProp : public GameObject {};
 // The Harm Touch spell: changes the damage of the player's next hit.
 class SpellHarmTouch : public Spell {
 public:
@@ -231,26 +229,18 @@ public:
             signed char healthRegenBonus;   // 0x467: points of health regeneration
         };
     };
-#ifdef PLAYER_MOVE
     char pad468[2];
     char f46A;                  // 0x46A
     char f46B;                  // 0x46B
     int f46C;                   // 0x46C
-#else
-    char pad468[0x470 - 0x468];
-#endif
 #ifdef PLAYER_RUN
     unsigned char f470;         // 0x470: how far the cast is: 0 not begun, 1 begun, 2 done
 #else
     char f470;                 // 0x470: cleared when an action fails for lack of energy
 #endif
-#ifdef PLAYER_MOVE
-    unsigned char f471;                  // 0x471: jumping or falling (a big splash; the move is a quarter faster)
-    unsigned char f472;                  // 0x472: a landing is still to be played
-    unsigned char f473;                  // 0x473
-#else
-    char pad471[0x474 - 0x471];
-#endif
+    unsigned char f471;         // 0x471: jumping or falling (a big splash; the move is a quarter faster)
+    unsigned char f472;         // 0x472: a landing is still to be played
+    unsigned char f473;         // 0x473
     unsigned char canEvade;     // 0x474
 #ifdef PLAYER_MOVE
 #ifdef PLAYER_RUN
@@ -297,25 +287,19 @@ public:
 #ifdef PUSHPROP_BODY                     // pushpropcollision.cpp
     float walkX, walkY;         // 0x4AC: which way he is walking
     char pad4B4[4];
-#elif defined(PLAYER_MOVE)
+#else
     Point2 walkVel;             // 0x4AC: the velocity the stick asked for
     float f4B4;                 // 0x4B4
-#else
-    char pad4AC[0x4B8 - 0x4AC];
 #endif
     Light light4B8;             // 0x4B8
     Light light4F4;             // 0x4F4
     int f530;                   // 0x530: non-zero while the player cannot use the recall key
     _modelHeader *modelHeader;  // 0x534: the character's model (attachment points)
-#ifdef PLAYER_MOVE
     _modelHeader *hair;         // 0x538
     _modelHeader *beard;        // 0x53C
     _texture *bodyTexture;      // 0x540
     _texture *beardTexture;     // 0x544
     _texture *hairTexture;      // 0x548
-#else
-    char pad538[0x54C - 0x538];
-#endif
     AnimationState anim54C;     // 0x54C (0x28 bytes)
     ListHead list574;           // 0x574
     PlayerState f578;           // 0x578: what the player is doing

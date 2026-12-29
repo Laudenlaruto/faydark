@@ -6,7 +6,9 @@
 
 // One slot of the global `player[]` array (size 0x5DB0); only the fields used so far.
 struct InvSlot {                // 0x48 bytes: an inventory item (only the fields its constructor sets)
-    char pad00[0x10];
+    item::itemTableEntry *entry;    // 0x00
+    short quantity;             // 0x04
+    char pad06[0x10 - 6];
     short a[4];                 // 0x10
     short b[4];                 // 0x18
     signed char f20;            // 0x20
@@ -108,7 +110,7 @@ struct PlayerGold {
         int pad;
     } pages[3];                 // 0x148
 
-    // The inventory loops of retail read a slot through a view that starts 8 bytes before the item (0x140 + 0x1208 * page,
+    // playerGetPotionsLeft reads a slot through a view that starts 8 bytes before the item (0x140 + 0x1208 * page,
     // 0x48 bytes each), which keeps the +8 in the load offsets instead of folding it into the base register.
     struct InvEntry {
         char pad00[8];
@@ -128,7 +130,7 @@ struct PlayerGold {
     item::description *equipped[16];    // 0x5588: the worn and held items; [2] is the weapon (a bow, weaponKind 4, stops blocking),
                                         // footFallSound reads the flags of [4], else of [10]
     item::description *weaponSets[4];   // 0x55C8: the held items of each weapon set, indexed by weaponSet
-    struct SkillSlot {          // 0x68 bytes each: a special attack the player has learned (and the timers() view of the same table)
+    struct SkillSlot {          // 0x68 bytes each: a special attack the player has learned
         char name[0x20];        // 0x00: "newstyle"
         short skill;            // 0x20: index into skills[], -1 = free
         short f22;              // 0x22
@@ -151,14 +153,6 @@ struct PlayerGold {
         int f60;                // 0x60
         char pad64[4];
     } skillSlots[15];           // 0x55D8
-    struct Timer {              // 0x68 bytes each, 15 of them from 0x55F0 (the last overlaps the fields that follow)
-        char pad00[8];
-        short id;               // 0x08: -1 = unused
-        char pad0A[2];
-        char active;            // 0x0C
-        char pad0D[0x68 - 0x0D];
-    };
-    Timer *timers() { return (Timer *)((char *)this + 0x55F0); }
     int f5BF0;                  // 0x5BF0: cleared when the inventory is opened
 #ifdef PLAYER_RUN
     float blockTime;            // 0x5BF4: seconds, counted down while the player blocks

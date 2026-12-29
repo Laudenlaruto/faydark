@@ -59,11 +59,11 @@ void FrostShard::msg_run()
         soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486520, name), pos, 1.0f);
         addEffect(10, pos);
         for (int n = 0; n < (int)((int)eRand() * 0.0000152587890625f * 4.0f); n++) {
-            PhProp *c = new (blockAlloc(0x248)) PhProp(pos, D_00486520, D_00479868, D_00479878, 1 << n, 0x112, 0, 1.0f);
+            PhProp *c = new (blockAlloc(sizeof(PhProp))) PhProp(pos, D_00486520, D_00479868, D_00479878, 1 << n, 0x112, 0, 1.0f);
             if (c) {
-                *(float *)((char *)c + 0xFC) = *(float *)((char *)c + 0xFC) * 0.3f + vel.x * 0.3f * 1.716f;
-                *(float *)((char *)c + 0x100) = *(float *)((char *)c + 0x100) * 0.3f + vel.y * 0.3f * 1.716f;
-                *(float *)((char *)c + 0x30) *= 0.6f;
+                c->fFC.x = c->fFC.x * 0.3f + vel.x * 0.3f * 1.716f;
+                c->fFC.y = c->fFC.y * 0.3f + vel.y * 0.3f * 1.716f;
+                c->f30 *= 0.6f;
                 c->initStuff(0x112);
             }
         }

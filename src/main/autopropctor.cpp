@@ -1,6 +1,5 @@
 // AutoProp's constructor, AutoProp::setState and AutoProp::msg_run (main/AutoProp), on their own.
 #define IATAN2_SHORT            // iatan2 as iatan2.cpp defines it, in creature.h
-#define AUTOPROP_RUN            // AutoContainer's fields and the props' states in autoprop.h
 #include "autoprop.h"
 #include "objectlists.h"
 #include "net.h"
@@ -40,7 +39,7 @@ AutoProp::AutoProp(char *name, Point3 pos, short heading, char **res) : AutoObje
 {
     doorId = -1;
     state = 0;
-    *(long long *)((char *)this + 0x180) = 0;
+    stateChunks = 0;
     if (findTagInt("Breakable", 0))
         f11C |= 4;
     if (findTagInt("Crumble", 0))
@@ -57,99 +56,99 @@ AutoProp::AutoProp(char *name, Point3 pos, short heading, char **res) : AutoObje
         f11C |= 0x80;
     if (findTagInt("RemoveChunks", 0))
         f11C |= 0x100;
-    f120 = findTagInt("States", 0);
-    if (f120) {
+    nmStates = findTagInt("States", 0);
+    if (nmStates) {
         char buf[32];
-        for (int i = 0; i <= f120; i++) {
+        for (int i = 0; i <= nmStates; i++) {
             sprintf(buf, "%s%d.anm", modelName, i);
-            STEP(i).anim = (AnimationHeader *)lumpFindResource(modelName + 0x21, buf);
+            steps[i].anim = (AnimationHeader *)lumpFindResource(lumpName, buf);
         }
     } else {
         char buf2[32];
         sprintf(buf2, "%s.anm", modelName);
-        f128 = (AnimationHeader *)lumpFindResource(modelName + 0x21, buf2);
+        steps[0].anim = (AnimationHeader *)lumpFindResource(lumpName, buf2);
     }
     char *passable = findTagString("Passable", 0);
     if (passable) {
         char *p = passable;
         for (int i = 0; i < 10 && *p; i++, p++)
-            STEP(i).flags |= (*p == '1');
+            steps[i].flags |= (*p == '1');
     }
     if (findTagInt("AutoDoor", 0)) {
         f11C |= 1;
         findTagInt("DoubleSided", 0);
         doorId = worldFindClosestDoor(world, this->pos);
         worldSetDoorCollision(world, doorId, 1);
-        *(float *)((char *)this + 0x190) = (float)worldGetDoorHeight(world, doorId);
-        if (f120 == 0) {
-            f120 = 2;
-            STEP(1).anim = f128;
-            STEP(1).flags = 1;
-            f128 = 0;
+        doorHeight = (float)worldGetDoorHeight(world, doorId);
+        if (nmStates == 0) {
+            nmStates = 2;
+            steps[1].anim = steps[0].anim;
+            steps[1].flags = 1;
+            steps[0].anim = 0;
         }
-        if (f128) {
-            animAdd(&anim, f128, 6);
+        if (steps[0].anim) {
+            animAdd(&anim, steps[0].anim, 6);
             animSetToEnd(&anim);
         }
     } else if (findTagInt("AutoSwitch", 0)) {
         f11C |= 2;
-        if (f120 == 0) {
-            f120 = 2;
-            STEP(1).anim = f128;
-            f128 = 0;
+        if (nmStates == 0) {
+            nmStates = 2;
+            steps[1].anim = steps[0].anim;
+            steps[0].anim = 0;
         }
-        if (f128) {
-            animAdd(&anim, f128, 6);
+        if (steps[0].anim) {
+            animAdd(&anim, steps[0].anim, 6);
             animSetToEnd(&anim);
         }
-    } else if (f128) {
-        animAdd(&anim, f128, 1);
+    } else if (steps[0].anim) {
+        animAdd(&anim, steps[0].anim, 1);
         animRandomizeTime(&anim);
     }
-    strcpy((char *)this + 0xD8, modelName);
-    strcat((char *)this + 0xD8, ".vif");
-    strcpy((char *)this + 0xF8, modelName);
-    strcat((char *)this + 0xF8, ".tex");
-    *(long long *)((char *)this + 0xC8) = modelGetActiveChunks(model, *(int *)((char *)this + 0x180));
-    setPassableState(STEP(0).flags & 1);
+    strcpy(vifName, modelName);
+    strcat(vifName, ".vif");
+    strcpy(texName, modelName);
+    strcat(texName, ".tex");
+    chunks = modelGetActiveChunks(model, stateChunks);
+    setPassableState(steps[0].flags & 1);
     if (findTagInt("StartState", 0))
         setState(findTagInt("StartState", 0));
     objectAddToSlowRunList(this);
     if (!strcasecmp(modelName, "pipepistona")) {
-        if (f128) {
-            ((AnimMarks *)f128)->mark[0].time = 0.25f;
-            ((AnimMarks *)f128)->mark[0].kind = 1;
-            ((AnimMarks *)f128)->mark[1].time = 1.0f;
-            ((AnimMarks *)f128)->mark[1].kind = 2;
-            ((AnimMarks *)f128)->mark[2].time = 1.85f;
-            ((AnimMarks *)f128)->mark[2].kind = 1;
-            ((AnimMarks *)f128)->mark[3].time = 2.6f;
-            ((AnimMarks *)f128)->mark[3].kind = 2;
+        if (steps[0].anim) {
+            ((AnimMarks *)steps[0].anim)->mark[0].time = 0.25f;
+            ((AnimMarks *)steps[0].anim)->mark[0].kind = 1;
+            ((AnimMarks *)steps[0].anim)->mark[1].time = 1.0f;
+            ((AnimMarks *)steps[0].anim)->mark[1].kind = 2;
+            ((AnimMarks *)steps[0].anim)->mark[2].time = 1.85f;
+            ((AnimMarks *)steps[0].anim)->mark[2].kind = 1;
+            ((AnimMarks *)steps[0].anim)->mark[3].time = 2.6f;
+            ((AnimMarks *)steps[0].anim)->mark[3].kind = 2;
         }
     } else if (!strcasecmp(modelName, "laundry")) {
-        *((signed char *)this + 0x28) = -0x58;
+        c28 = 168;
     }
-    f124 = 0;
+    hurting = 0;
 }
 
 // Puts the prop in state s: the chunks of the model up to s are active, the state's animation plays to
 // its end, and the passable state follows the state's flag 1.
 void AutoProp::setState(int s)
 {
-    if (s < f120) {
+    if (s < nmStates) {
         state = s;
         f17C = 0;
-        *(long long *)((char *)this + 0x180) = 0;
+        stateChunks = 0;
         if (state)
             for (int i = 0; i < state + 1; i++)
-                *(long long *)((char *)this + 0x180) |= 1 << i;
-        *(long long *)((char *)this + 0xC8) = modelGetActiveChunks(model, *(int *)((char *)this + 0x180));
-        *((char *)this + 0x9C) = 0;
-        if (STEP(state).anim) {
-            animAdd(&anim, STEP(state).anim, STEP(state).flags & 2 ? 3 : 6);
+                stateChunks |= 1 << i;
+        chunks = modelGetActiveChunks(model, stateChunks);
+        anim.count = 0;
+        if (steps[state].anim) {
+            animAdd(&anim, steps[state].anim, steps[state].flags & 2 ? 3 : 6);
             animSetToEnd(&anim);
         }
-        setPassableState(STEP(state).flags & 1);
+        setPassableState(steps[state].flags & 1);
     }
 }
 
@@ -171,10 +170,10 @@ void AutoProp::msg_run()
     Point3 off(icos(heading) * 48.0f, isin(heading) * 48.0f, 24.0f);
     at += off;
     if (fC0 & 1)
-        f124 = 1;
+        hurting = 1;
     else if (fC0 & 2)
-        f124 = 0;
-    if (!f124)
+        hurting = 0;
+    if (!hurting)
         return;
     for (int i = 0; i < nmPlayers; i++) {
         if (player[i].creature && !(player[i].creature->flags & 8)) {

@@ -1,28 +1,9 @@
 // AutoPropLP's constructor (main/AutoProp), on its own.
-#define AUTOPROP_RUN            // AutoContainer's fields and the props' states in autoprop.h
 #include "autoprop.h"
 
 extern "C" int sprintf(char *, const char *, ...);
 int strticmp(const char *a, const char *b);
 int hasLightOrParticleNumber(char **tags, int n);
-
-struct LPWindow {
-    int lo;
-    int hi;
-};
-
-struct AutoPropLP : public AutoProp {
-    char pad190[0x198 - 0x190];
-    AddParticle *made[4];       // 0x198: as built by the constructor
-    AddParticle *parts[4];      // 0x1A8
-    int tint[4];                // 0x1B8: bit 0 set = the part is run at the prop's position
-    LPWindow particleWin[4][10];   // 0x1C8: frames (per part and state) in which the particle is on
-    LPWindow lightWin[4][10];      // 0x308: frames in which the light is on
-    AutoPropLP(char *name, Point3 pos, short heading, char **res);
-    void msg_run();
-    void msg_draw();
-    ~AutoPropLP();
-};
 
 // Builds up to four parts (AddParticle) from the tags, then reads for each part in which frames of each state its particles and
 // its light are on: "Particle<part>" is a string of 0 and 1, one for each state, and "Particle<part>State<state>on" and "off" are
@@ -53,7 +34,7 @@ AutoPropLP::AutoPropLP(char *name, Point3 pos, short heading, char **res) : Auto
         tint[i] = 0;
         sprintf(buf, "Shadowballemitter%d", i);
         if (findTagString(buf, 0)) {
-            fD0 |= 1;
+            drawFlags |= 1;
             tint[i] |= 1;
         }
         for (int k = 0; k < 10; k++) {
@@ -129,12 +110,12 @@ AutoPropLP::AutoPropLP(char *name, Point3 pos, short heading, char **res) : Auto
     }
     if (!strticmp(name, "lamp") || !strticmp(name, "antlight")) {
         if (made[0])
-            *(int *)((char *)made[0] + 0x17C) = 30;
+            made[0]->f17C = 30;
         if (made[1])
-            *(int *)((char *)made[1] + 0x17C) = 30;
+            made[1]->f17C = 30;
         if (made[2])
-            *(int *)((char *)made[2] + 0x17C) = 30;
+            made[2]->f17C = 30;
         if (made[3])
-            *(int *)((char *)made[3] + 0x17C) = 30;
+            made[3]->f17C = 30;
     }
 }

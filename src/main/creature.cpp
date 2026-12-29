@@ -438,7 +438,7 @@ int Creature::objectActivationCheck(int range)
 void Creature::addSpell(Spell *spell)
 {
     if (spell)
-        listOnewayLink(&spells, (ListHead *)((char *)spell + 4), spell);
+        listOnewayLink(&spells, &spell->list04, spell);
 }
 
 void creature::sleepMonsters()
@@ -874,7 +874,7 @@ GameObject *Creature::ISeeDeadPeople(float r)
     objectFindInBox(lo, hi, list, 256);
     for (int i = 0; list[i]; i++) {
         GameObject *o = list[i];
-        if ((o->flags & 0x2A) == 0x28 && (*(unsigned short *)((char *)o + 0x126) & 0x80) &&
+        if ((o->flags & 0x2A) == 0x28 && (((Creature *)o)->animation.status & 0x80) &&
             typeid(*o) == typeid(*this))
             return list[i];
     }

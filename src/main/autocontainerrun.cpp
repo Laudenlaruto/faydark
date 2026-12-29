@@ -1,9 +1,9 @@
 // AutoContainer::msg_run (main/AutoProp), on its own.
-#define AUTOPROP_RUN            // AutoContainer's fields in autoprop.h
 #define GENERICMOVE_INT         // GameObject::genericMove as genericmove.cpp has it, in creature.h
 #define CATAPULT_CPP            // PhProp::setOnFire in gameobject.h
 #include "autoprop.h"
 #include "gameobject.h"
+#include "model.h"
 #include "particle.h"
 #include "light.h"
 #include "net.h"
@@ -29,21 +29,18 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
 
 static inline int minimum(int a, int b) { return a < b ? a : b; }
 
-#define BROKEN (*(char **)((char *)this + 0xD8))     // the broken model; at 0x12 it has the number of its chunks
-#define material (*(char *)((char *)this + 0x120))  // 0 wood, 1 clay, 2 basket
-
 // As Container::msg_run (containerrun.cpp): a pushed one slides on and stirs the water. A broken one (state 1) goes to pieces, and is gone for good
-// (state 4); one full of powder (bit 2 of `contents`) burns for f130 frames first and then explodes. It may leave gold, arrows, a potion or treasure.
+// (state 4); one full of powder (bit 2 of `contents`) burns for fuse frames first and then explodes. It may leave gold, arrows, a potion or treasure.
 void AutoContainer::msg_run()
 {
     if (state == 4)
         return;
     if (!(contents & 8)) {
-        Point3 delta(f128, f12C, 0.0f);
+        Point3 delta(velX, velY, 0.0f);
         genericMove(delta, 0);
     }
     if (inWater) {
-        if (f128 * f128 + f12C * f12C > 0.001f) {
+        if (velX * velX + velY * velY > 0.001f) {
             if (!worldPerturbWater(world, pos, 300.0f, 12.0f))
                 inWater = 0;
         } else {
@@ -59,18 +56,18 @@ void AutoContainer::msg_run()
             worldPerturbWater(world, pos, 1000.0f, 24.0f);
         }
     }
-    f128 *= 0.86f;
-    f12C *= 0.86f;
+    velX *= 0.86f;
+    velY *= 0.86f;
     if (!state) {
-        if (f128 * f128 + f12C * f12C < 0.01f)
+        if (velX * velX + velY * velY < 0.01f)
             objectRemoveFromRunList(this);
     } else if (contents & 4) {
-        if (f130 > 0) {
-            if (f130 == 180)
-                f134 = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "expl_fuse.anm"), this, 1.0f);
-            f130--;
+        if (fuse > 0) {
+            if (fuse == 180)
+                fuseSound = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "expl_fuse.anm"), this, 1.0f);
+            fuse--;
             state = 2;
-            if (f130 <= 0) {
+            if (fuse <= 0) {
                 gameSetCameraShake(10.0f, false);
                 state = 1;
             }
@@ -122,14 +119,14 @@ void AutoContainer::msg_run()
             bool few = false;
             if (findTagString("reduceCarnage", 0))
                 few = findTagInt("reduceCarnage", 0) != 0;
-            for (int i = 0; BROKEN && i < BROKEN[0x12]; i++) {
+            for (int i = 0; brokenModel && i < brokenModel->nmParts; i++) {
                 if (!few || (unsigned short)(eRand() & 1)) {
-                    PhProp *p = new (blockAlloc(sizeof(PhProp))) PhProp(pos, modelName + 0x21, (char *)this + 0xE0, (char *)this + 0x100, 1L << i, 534, 0, 1.0f);
+                    PhProp *p = new (blockAlloc(sizeof(PhProp))) PhProp(pos, lumpName, vifName, texName, 1L << i, 534, 0, 1.0f);
                     if (p && !(eRand() & 7))
                         p->setOnFire(1);
                 }
             }
-            soundStopSound(f134);
+            soundStopSound(fuseSound);
             delete this;
         }
     } else if (contents & 1) {
@@ -152,8 +149,8 @@ void AutoContainer::msg_run()
                 Point3 at = pos + Point3(x, y, z);
                 addEffect(contents & 0x400 ? 8 : 2, at);
             }
-            for (int i = 0; BROKEN && i < BROKEN[0x12]; i = contents & 0x200 ? i + 1 : i + 2)
-                new (blockAlloc(sizeof(PhProp))) PhProp(pos, modelName + 0x21, (char *)this + 0xE0, (char *)this + 0x100, 1 << i, 526, 0, 1.0f);
+            for (int i = 0; brokenModel && i < brokenModel->nmParts; i = contents & 0x200 ? i + 1 : i + 2)
+                new (blockAlloc(sizeof(PhProp))) PhProp(pos, lumpName, vifName, texName, 1 << i, 526, 0, 1.0f);
             state = 4;
             flags = 0x4003;
             if (eRand() < 24000)
@@ -187,8 +184,8 @@ void AutoContainer::msg_run()
                         if (p) {
                             int a = ((int)eRand() & 0x3FFF) - 0x2000;
                             Point3 v(icos(heading + a), isin(heading + a), 0.0f);
-                            *(float *)((char *)p + 0xFC) = v.x * 24.0f;
-                            *(float *)((char *)p + 0x100) = v.y * 24.0f;
+                            p->fFC.x = v.x * 24.0f;
+                            p->fFC.y = v.y * 24.0f;
                             p->initStuff(0x441);
                         }
                     }

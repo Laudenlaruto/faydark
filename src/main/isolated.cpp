@@ -498,16 +498,18 @@ int netPlayerIsConnected(int i)
 
 // --- P_UpdateParticleType (main/ParticleDef). The 0x40-byte descriptor block copy makes cc1plus ICE
 // (reload_cse_simplify_operands / final_scan_insn) depending on the text before it in particledef.cpp.
+struct ParticleDesc {
+    char b[0x40];
+};
 struct ParticleDef {
     int kind;
     int f04;
-    char pad[0x98 - 8];
+    char pad08[0x10 - 8];
+    ParticleDesc desc;          // 0x10
+    char pad50[0x98 - 0x50];
 };
 struct ParticleDefHead {
     char b[0x50];
-};
-struct ParticleDesc {
-    char b[0x40];
 };
 extern ParticleDesc descList[32];
 extern "C" int memcmp(const void *a, const void *b, unsigned int n);
@@ -522,7 +524,7 @@ void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, i
     setParticleDef(def, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
     if (def->f04 != -1) {
         if (memcmp(&save, def, 0x50) != 0)
-            descList[def->f04] = *(ParticleDesc *)((char *)def + 0x10);
+            descList[def->f04] = def->desc;
     }
 }
 
@@ -670,7 +672,9 @@ struct AnimationState {
     animComponent slots[1];     // 0x08; the derived states continue this array
 };
 struct Matrix34;
-struct fxWeaponState;
+struct fxWeaponState {
+    char pad00[0x40];
+};
 struct ArmorCache {
     char pad00[0x58];
 };
@@ -701,7 +705,9 @@ struct WeaponPlayer {           // PlayerGold
     item::description *weaponSets[4];   // 0x55C8: the held items of each weapon set, indexed by weaponSet
     char pad55D8[0x5C14 - 0x55D8];
     signed char weaponSet;      // 0x5C14
-    char pad5C18[0x5DB0 - 0x5C18];
+    char pad5C15[0x5C20 - 0x5C15];
+    fxWeaponState weaponEffect[2];      // 0x5C20: the main hand, then the off hand
+    char pad5CA0[0x5DB0 - 0x5CA0];
 };
 class Player {
 public:
@@ -773,17 +779,17 @@ void Player::playerDrawWeaponEffects(float f)
         int where = inventoryItemCheckSlot(self->slot, d);
         if (where == 0) {
             loadWeaponModel(g, d, &cache_007CB770[7][self->slot], &model, &tex);
-            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C20), self->pos, self->heading, self->modelHeader,
+            fxRunWeapon(d, model, &g->weaponEffect[0], self->pos, self->heading, self->modelHeader,
                         &self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
         }
         if (where == 1) {
             loadWeaponModel(g, d, &cache_007CB770[8][self->slot], &model, &tex);
-            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C60), self->pos, self->heading, self->modelHeader,
+            fxRunWeapon(d, model, &g->weaponEffect[1], self->pos, self->heading, self->modelHeader,
                         &self->animation, f, self->f578 == 1 || self->f578 == 6, 1, 1.0f, 0);
         }
         if (where == 2) {
             loadWeaponModel(g, d, &cache_007CB770[6][self->slot], &model, &tex);
-            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C20), self->pos, self->heading, self->modelHeader,
+            fxRunWeapon(d, model, &g->weaponEffect[0], self->pos, self->heading, self->modelHeader,
                         &self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
         }
     }

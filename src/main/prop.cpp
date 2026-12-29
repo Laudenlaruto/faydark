@@ -2163,7 +2163,7 @@ PushPhysicsProp::PushPhysicsProp(Point3 at, short h, char *lump, char *model, ch
     f4C = 0;
     bodyInit(body, 1.0f, 1.0f, height, height, height);
     pos.z += f100;
-    *(Point3 *)((char *)this + 0x60) = pos;
+    body->pos = pos;
     pos.z -= f100;
     objectAddToRunList(this);
     fE8 = pos;

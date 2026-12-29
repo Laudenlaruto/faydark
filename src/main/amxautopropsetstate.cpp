@@ -597,7 +597,12 @@ LumpEntry *lumpFind(void *lump, char *name);
 void DLG_StartDialog(char *name, DlgPacket *pkt, int extra1, int extra2);
 extern const char D_00483A00[]; // "%s.dbin"
 
-struct AnimationState;
+#include "animationstate.h"
+class UserParamProp : public GameObject {
+public:
+    char pad010[0x54 - 0x10];
+    AnimationState anim;        // 0x54
+};
 void animInitState(AnimationState *a);
 void animAdd(AnimationState *a, AnimationHeader *h, int mode);
 void animSetToEnd(AnimationState *a);
@@ -619,14 +624,14 @@ int amxStartPropAnim(__amx *amx, int *params)
     amx_GetAddr(amx, params[2], &l.addr);
     amx_GetString(l.name, l.addr);
     if (params[3] == -1) {
-        AnimationState *st = (AnimationState *)((char *)o + 0x54);
+        AnimationState *st = &((UserParamProp *)o)->anim;
         animInitState(st);
         animAdd(st, (AnimationHeader *)lumpFindResource(o->findTagString((char *)D_00483A10, 0), l.name), 6);
         animSetToEnd(st);
         animResetFramestates(st);
     } else {
         AnimationHeader *h = (AnimationHeader *)lumpFindResource(o->findTagString((char *)D_00483A10, 0), l.name);
-        animAddTransitionTo((AnimationState *)((char *)o + 0x54), h, 0.3f, params[3]);
+        animAddTransitionTo(&((UserParamProp *)o)->anim, h, 0.3f, params[3]);
     }
     return 0;
 }
@@ -720,20 +725,34 @@ int amxHitPlayers(__amx *amx, int *params)
 int objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 
 void objectUpdateInGrid(GameObject *obj);
-struct RideThunk {
-    short adj;
-    short pad;
-    void (*fn)(void *self, Point3 *in, Point3 *out, unsigned short *angle);
-};
 struct RideObject {
     char pad0[0x10];
     Point3 pos;                 // 0x10
     char pad1c[0x38 - 0x1C];
     unsigned short facing;      // 0x38
 };
-struct RideSource {
+class RideSource {              // Vehicle, as far as its virtual functions go
+public:
     char pad0[0x48];
-    char *vtable;               // 0x48
+    virtual void vfn08();
+    virtual void vfn10();
+    virtual void vfn18();
+    virtual void vfn20();
+    virtual void vfn28();
+    virtual void vfn30();
+    virtual void vfn38();
+    virtual void vfn40();
+    virtual void vfn48();
+    virtual void vfn50();
+    virtual void vfn58();
+    virtual void vfn60();
+    virtual void vfn68();
+    virtual void vfn70();
+    virtual void vfn78();
+    virtual void vfn80();
+    virtual void vfn88();
+    virtual void vfn90();
+    virtual void getRidePosition(Point3 *in, Point3 *out, unsigned short *angle);    // 0x98
 };
 
 // Places the first object where the second's attachment point (offset by the script's x/y/z) lies, and turns it to match.
@@ -761,8 +780,7 @@ int amxEntityRideVehicle(__amx *amx, int *params)
     in->x = (float)params[3];
     in->y = (float)params[4];
     in->z = (float)params[5];
-    RideThunk *t = (RideThunk *)(src->vtable + 0x98);
-    t->fn((char *)src + t->adj, in, out, &l.angle);
+    src->getRidePosition(in, out, &l.angle);
     dst->pos = *out;
     dst->facing = l.angle + params[6];
     objectUpdateInGrid((GameObject *)dst);
@@ -1020,48 +1038,6 @@ int amxSetNoCollide(__amx *amx, int *params)
         o->flags |= 1;
     } else {
         o->flags &= ~1;
-    }
-    return 0;
-}
-
-struct VtEntry {
-    short delta;
-    short index;
-    void (*fn)(void *, int);
-};
-struct VtObject {
-    char pad000[0x48];
-    VtEntry *vt;                // 0x48
-};
-
-// Sends message 3 to every object matching a name.
-int amxDeleteObjects(__amx *amx, int *params)
-{
-    struct {
-        char buf[0xA0];
-        int *addr;
-        int pad[3];
-        VtObject *arr[25];
-    } l;
-    VtObject **arrp;
-    int i;
-    VtObject *obj;
-    VtEntry *t;
-    i = 0;
-    amx_GetAddr(amx, params[1], &l.addr);
-    amx_GetString(l.buf, l.addr);
-    arrp = l.arr;
-    objectFindObject(l.buf, (GameObject **)arrp, 0x19);
-    // Near miss (41/43): retail tests the first entry in v0, we use v1.
-    if (*(void **)((char *)arrp) != 0) {
-        for (;;) {
-            obj = *(VtObject **)((char *)arrp + (i << 2));
-            t = obj->vt + 1;
-            t->fn((char *)obj + t->delta, 3);
-            i++;
-            if (*(void **)((char *)arrp + (i << 2)) == 0)
-                break;
-        }
     }
     return 0;
 }

@@ -1,28 +1,5 @@
 // amx_BrowseRelocate (main/amx_BrowseRelocate), on its own.
-struct AmxHeader {
-    int size;                   // 0x00
-    char pad04[0xC - 4];
-    int cod;                    // 0x0C: where the code starts
-    int dat;                    // 0x10: where it ends and the data starts
-    char pad14[0x20 - 0x14];
-    short numPublics;           // 0x20
-    int publics;                // 0x24
-    char pad28[0x38 - 0x28];
-    short numPubVars;           // 0x38
-    int pubVars;                // 0x3C
-};
-
-struct __amx {
-    AmxHeader *base;            // 0x00
-    char pad04[0x20 - 4];
-    int flags;                  // 0x20
-    int curline, curfile;       // 0x24, 0x28: where the program is, for the debugger
-    int dbgcode;                // 0x2C
-    int dbgaddr, dbgparam;      // 0x30, 0x34
-    char *dbgname;              // 0x38
-    int usertags[4];            // 0x3C
-    void *userdata[4];          // 0x4C
-};
+#include "amx.h"
 
 extern "C" int amx_Exec(__amx *amx, int *result, int index, int count, void *params);
 

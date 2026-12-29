@@ -1681,7 +1681,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
     }
     if (target->flags64 & 0x800)
         return 0;
-    if ((kinds & 0x8000000) && *((char *)target + 0xAC) != 0x10)
+    if ((kinds & 0x8000000) && target->fAC != 0x10)
         return 0;
     if (attacker && (attacker->flags & 0x80) && !(target->flags & 0x40) && ((LinkedObject *)attacker)->link) {
         if (typeid(*target) == typeid(*(GameObject *)((LinkedObject *)attacker)->link->object))
@@ -1737,7 +1737,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
     float critChance = attributeOf(weapon, 29) * 0.01f;
     if ((float)syncRand() < chance * 65536.0f)
         hit = 1;
-    if (target->timers[12] > 0 && hit && attacker && (attacker->flags & 0x20) && damage > 0.0f && attacker != target && *((char *)attacker + 0xAC) == 0x10) {
+    if (target->timers[12] > 0 && hit && attacker && (attacker->flags & 0x20) && damage > 0.0f && attacker != target && ((Creature *)attacker)->fAC == 0x10) {
         gameAttackResolver(attacker, target, damage, damage, 100000000, 0, 0, 0x100, weapon, false);
         ((Creature *)attacker)->f0FC = frameNm;
         ((Creature *)attacker)->timers[11] = 0x11;
@@ -1812,7 +1812,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
             damage += extra - extra * target->f58[4];
         }
     }
-    if (attributeOf(weapon, 27) && *((char *)target + 0xAC) == 0x10)
+    if (attributeOf(weapon, 27) && target->fAC == 0x10)
         damage = addPercent(damage, attributeOf(weapon, 27));
     if (attributeOf(weapon, 21)) {
         int lo = attributeOf(weapon, 21, 0);
@@ -1861,7 +1861,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_lightwpn_hit.anm"), target, 1.0f);
         *(float *)&target->flash.pad08 = 2.0f - target->f58[4] * 2.0f;
     }
-    if (attributeOf(weapon, 25) && *((char *)target + 0xAC) == 0x12) {
+    if (attributeOf(weapon, 25) && target->fAC == 0x12) {
         *(float *)&target->flash.pad08 = 2.0f;
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_lightwpn_hit.anm"), target, 1.0f);
         int lo = attributeOf(weapon, 25, 0);
@@ -1869,7 +1869,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
         float extra = lo + syncRand() % (hi - lo + 1);
         damage += extra - extra * target->f58[4];
     }
-    if (attributeOf(weapon, 26) && *((char *)target + 0xAC) == 0x12) {
+    if (attributeOf(weapon, 26) && target->fAC == 0x12) {
         unsigned short r = syncRand() % 100u;
         if (r <= attributeOf(weapon, 26)) {
             kinds |= 0x800;
@@ -1877,7 +1877,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
             damage += target->hitPoints;
         }
     }
-    if (attributeOf(weapon, 28) && *((char *)target + 0xAC) == 0x10) {
+    if (attributeOf(weapon, 28) && target->fAC == 0x10) {
         unsigned short r = syncRand() % 100u;
         if (r <= attributeOf(weapon, 28)) {
             kinds |= 0x2000000;
@@ -1944,7 +1944,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
             } else if (target->fD4)
                 ((SkillRiposte *)skills[9])->handleCounter(target, (Creature *)attacker, (int)worldDifficulty);
         }
-        if (attacker && (kinds & 0xD) && (target->flags & 0x40) && (attacker->flags & 0x20) && *((char *)attacker + 0xAC) == 0x10) {
+        if (attacker && (kinds & 0xD) && (target->flags & 0x40) && (attacker->flags & 0x20) && ((Creature *)attacker)->fAC == 0x10) {
             SpellUndeadShield *shield = (SpellUndeadShield *)target->checkIfSpellIsRunning(typeid(SpellUndeadShield));
             SpellSecondaryUndeadShield *second = (SpellSecondaryUndeadShield *)target->checkIfSpellIsRunning(typeid(SpellSecondaryUndeadShield));
             if (shield)

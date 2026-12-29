@@ -109,7 +109,7 @@ void FireBomblet::msg_run()
             speed = 3.5f;
         }
         if (cutMode)
-            *(int *)((char *)this + 0x44) = 0x246553;
+            seed = 0x246553;
         for (int i = 0; i < count; i++) {
             v = randomPoint(this) * speed;
             if (v.z < 0.0f)

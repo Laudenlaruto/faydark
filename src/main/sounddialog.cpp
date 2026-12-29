@@ -79,20 +79,11 @@ void soundStartDialogStream(int stream, int index, int volume)
 {
     DialogDirEntry *dir = soundGetDialogDir();
     if (dir) {
-        int i = 0;
-        if (index >= 0) {
-            DialogDirEntry *p = dir;
-            do {
-                if (!p->name[0])
-                    return;
-                p++;
-                i++;
-            } while (!(index < i));
+        for (int i = 0; i <= index; i++) {
+            if (!dir[i].name[0])
+                return;
         }
-        char *file = soundGetDialogFilename();
-        char *e = (char *)(index * 0x50) + (int)dir;
-        soundStartStream(stream, file, volume, *(int *)(e + 0x40), *(int *)(e + 0x90) - *(int *)(e + 0x40),
-                         *(int *)(e + 0x44), *(short *)(e + 0x48), *(int *)(e + 0x4C));
+        soundStartStream(stream, soundGetDialogFilename(), volume, dir[index].start, dir[index + 1].start - dir[index].start, dir[index].f44, dir[index].f48, dir[index].f4C);
     }
 }
 
@@ -203,49 +194,33 @@ DialogDirEntry *soundFindDialog(int index)
     DialogDirEntry *dir = soundGetDialogDir();
     if (!dir)
         return 0;
-    int i = 0;
-    if (index >= 0) {
-        DialogDirEntry *p = dir;
-        do {
-            if (p->name[0] == 0)
-                return 0;
-            p++;
-            i++;
-        } while (index >= i);
+    for (int i = 0; i <= index; i++) {
+        if (dir[i].name[0] == 0)
+            return 0;
     }
     return &dir[index];
 }
 
-// The size of the animation data of the dialog at an index (the lookup of soundFindDialog, inlined).
-int soundGetDialogSize(int index)
+// The same lookup, expanded where it is used.
+static inline DialogDirEntry *dialogAt(int index)
 {
     DialogDirEntry *dir = soundGetDialogDir();
-    int i, result;
-    DialogDirEntry *p;
-    if (dir != 0)
-        goto have;
-    i = 0;
-    goto tail;
-have:
-    i = 0;
-    if (index < 0)
-        goto compute;
-    p = dir;
-    do {
-        if (!p->name[0]) {
-            i = 0;
-            goto tail;
-        }
-        p++;
-        i++;
-    } while (index >= i);
-compute:
-    i = (int)(dir + index);
-tail:
-    result = 0;
-    if (i)
-        result = *(int *)(i + 0x90) - *(int *)(i + 0x40);
-    return result;
+    if (!dir)
+        return 0;
+    for (int i = 0; i <= index; i++) {
+        if (dir[i].name[0] == 0)
+            return 0;
+    }
+    return &dir[index];
+}
+
+// The size of the voice of the dialog at an index.
+int soundGetDialogSize(int index)
+{
+    DialogDirEntry *d = dialogAt(index);
+    if (!d)
+        return 0;
+    return d[1].start - d->start;
 }
 
 struct dialogDir;
@@ -258,20 +233,20 @@ extern char D_00474630[];       // the file of the global dialogs
 void soundStartDialogStream(int stream, char *name, int volume)
 {
     DialogDirEntry *d = soundFindDialog(name);
-    if (d && *(int *)((char *)d + 0x90) != *(int *)((char *)d + 0x40))
-        soundStartStream(stream, soundGetDialogFilename(), volume, *(int *)((char *)d + 0x40),
-                         *(int *)((char *)d + 0x90) - *(int *)((char *)d + 0x40), *(int *)((char *)d + 0x44),
-                         *(short *)((char *)d + 0x48), *(int *)((char *)d + 0x4C));
+    if (d && d[1].start != d->start)
+        soundStartStream(stream, soundGetDialogFilename(), volume, d->start,
+                         d[1].start - d->start, d->f44,
+                         d->f48, d->f4C);
 }
 
 // The same for a line of the global dialogs.
 void soundStartGlobalDialogStream(int stream, char *name, int volume)
 {
     DialogDirEntry *d = soundFindGlobalDialog(name);
-    if (d && *(int *)((char *)d + 0x90) != *(int *)((char *)d + 0x40))
-        soundStartStream(stream, D_00474630, volume, *(int *)((char *)d + 0x40),
-                         *(int *)((char *)d + 0x90) - *(int *)((char *)d + 0x40), *(int *)((char *)d + 0x44),
-                         *(short *)((char *)d + 0x48), *(int *)((char *)d + 0x4C));
+    if (d && d[1].start != d->start)
+        soundStartStream(stream, D_00474630, volume, d->start,
+                         d[1].start - d->start, d->f44,
+                         d->f48, d->f4C);
 }
 
 #ifdef NONMATCHING

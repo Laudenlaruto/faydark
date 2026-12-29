@@ -163,9 +163,9 @@ void debugRecall(int who)
         PlayerGold *p = &player[who];
         if (p->creature && p->hp > 0.0f) {
             for (int i = 0; i < p->pages[2].used; i++) {
-                if (strcmp(p->invEntries(2)[i].entry->name, D_00463758) == 0) {
+                if (strcmp(p->pages[2].slots[i].entry->name, D_00463758) == 0) {
                     found = 1;
-                    if (--p->invEntries(2)[i].quantity == 0)
+                    if (--p->pages[2].slots[i].quantity == 0)
                         removeItemFromInventory(who, i, 2, 0);
                     break;
                 }
@@ -490,7 +490,7 @@ void pauseMenuFrameRun()
                 for (int i = 0; i < 4; i++) {
                     if (i + 1 < nmPlayers && netPlayerIsConnected(i + 1)) {
                         kickMenuList[n] = i + 1;
-                        kickMenu[n].name = (char *)&player[i + 1];
+                        kickMenu[n].name = player[i + 1].name;
                         n++;
                     }
                 }

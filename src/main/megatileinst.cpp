@@ -4,10 +4,11 @@
 #include "vehicle.h"
 #include "vec.h"
 
+// The megatiles that can follow under one name.
 struct MegatileInstBank {
-    int unk0;
-    void *unk4;
-    int unk8;
+    int name;                   // 0x00: this and the next are offsets until megatileBankInit
+    MegatileInst *insts;        // 0x04
+    int count;                  // 0x08
 };
 
 // (test is defined before the lookups it calls, as in the original: below them its delay slots come out filled.)
@@ -269,11 +270,11 @@ int MGInst::init(MGGlobals *g)
             float branchi = mtcGetBranchi(exits[i].b, exits[i].weight, (const char *)mega->rot);
             for (int n = 0; n < mgrg->bankCount; n++) {
                 MegatileInstBank *bank = &mgrg->banks[n];
-                float w = mtcGetweight(exits[i].b, exits[i].weight, (const char *)mega->rot, (const char *)bank->unk0);
-                int isExit = bank->unk0 == mtcExit;
+                float w = mtcGetweight(exits[i].b, exits[i].weight, (const char *)mega->rot, (const char *)bank->name);
+                int isExit = bank->name == mtcExit;
                 if (w != 0.0f) {
-                    for (k = 0; k < bank->unk8; k++) {
-                        MegatileInst *cand = &((MegatileInst *)bank->unk4)[k];
+                    for (k = 0; k < bank->count; k++) {
+                        MegatileInst *cand = &bank->insts[k];
                         if (cand->tile != mega->tile) {
                             for (int e = 0; e < cand->getExitCount(); e++) {
                                 if (mega->getExitDir(i) == mt_reverse[cand->getExitDir(e)]) {
@@ -685,23 +686,12 @@ void megatileInstInit(MegatileInst *inst, void *base)
 
 void megatileBankInit(MegatileInstBank *bank, void *base)
 {
-    int count;
-    void *entries;
-    int offset = (int)base;
-    int start = bank->unk0;
-    count = bank->unk8;
-    entries = ((char *)bank->unk4) + offset;
-    bank->unk0 = start + offset;
-    bank->unk4 = entries;
-    if (count > 0) {
-        int *e = (int *)entries;
-        do {
-            count -= 1;
-            e[1] = e[1] + offset;
-            e[0] = e[0] + offset;
-            e = (int *)((char *)e + 0xC);
-        } while (count != 0);
-    }
+    int count = bank->count;
+    bank->name = bank->name + (int)base;
+    bank->insts = (MegatileInst *)((char *)bank->insts + (int)base);
+    MegatileInst *inst = bank->insts;
+    for (int i = 0; i < count; i++)
+        megatileInstInit(&inst[i], base);
 }
 
 // Prints the cached level seeds.
@@ -765,23 +755,21 @@ void MGInst::Exits::addPossible(MegatileInst *m, int a, int b, int c, int d, int
 // The cell id slot of (x, y), moving the window until it covers the position.
 int *MGWorldmap::get(int x, int y)
 {
-retry:
     if (x >= x0 && x < x1 && y >= y0 && y < y1)
         return &cell[(x + 64) % 32][(y + 64) % 32];
     if (spanTo(x, y))
         return &dummy;
-    goto retry;
+    return get(x, y);
 }
 
 // The edge flag slot of (x, y) in `layer`, moving the window until it covers the position.
 unsigned char *MGWorldmap::getEdge(int layer, int x, int y)
 {
-retry:
     if (x >= x0 && x < x1 && y >= y0 && y < y1)
         return &edge[layer][(x + 64) % 32][(y + 64) % 32];
     if (spanTo(x, y))
         return &edgeDummy;
-    goto retry;
+    return getEdge(layer, x, y);
 }
 
 // The edge flag of (x, y) in `layer`, 0 outside the window.

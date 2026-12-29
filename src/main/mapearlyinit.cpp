@@ -22,18 +22,18 @@ struct MapHeader {
 // Takes the map of a level, if it has one.
 void map::earlyInit(_worldHeader *world)
 {
-    if (*(int *)((char *)world + 0x6C) == 0) {
+    if (world->f6C == 0) {
         mapwidth = 0;
         mapheight = 0;
         return;
     }
-    MapHeader *h = *(MapHeader **)((char *)world + 0x80);
+    MapHeader *h = (MapHeader *)world->f80;
     if (!h) {
         mapwidth = 0;
         mapheight = 0;
         return;
     }
-    if (*(int *)((char *)world + 0x70))
+    if (world->megatiled)
         return;
     mapOffset[0] = h->x;
     mapOffset[1] = h->y;

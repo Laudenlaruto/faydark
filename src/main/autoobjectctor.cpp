@@ -1,5 +1,4 @@
 // AutoObject's constructor and AutoObject::msg_draw (main/AutoProp), on their own.
-#define AUTOPROP_RUN            // AutoContainer's fields and the props' states in autoprop.h
 #include "autoprop.h"
 #include "objectlists.h"
 #include "vec.h"
@@ -51,56 +50,54 @@ AutoObject::AutoObject(char *name, Point3 pos, short heading, char **res) : Game
         *dst = toLower(*name);
     *dst = 0;
     if (findTagString("LumpName", 0))
-        strcpy(modelName + 0x21, findTagString("LumpName", 0));
+        strcpy(lumpName, findTagString("LumpName", 0));
     else
-        strcpy(modelName + 0x21, modelName);
-    strcat(modelName + 0x21, ".lmp");
+        strcpy(lumpName, modelName);
+    strcat(lumpName, ".lmp");
     char file[32];
     strcpy(file, modelName);
     strcat(file, ".vif");
-    model = (_modelHeader *)lumpFindResource(modelName + 0x21, file);
+    model = (_modelHeader *)lumpFindResource(lumpName, file);
     strcpy(file, modelName);
     strcat(file, ".tex");
-    *(void **)((char *)this + 0x94) = lumpFindResource(modelName + 0x21, file);
-#define radius ((float *)((char *)this + 0x1C))
-#define height ((float *)((char *)this + 0x20))
-    *radius = 12.0f;
-    *height = 60.0f;
+    texture = (_texture *)lumpFindResource(lumpName, file);
+    radius = 12.0f;
+    height = 60.0f;
     if (findTagString("radius", 0)) {
-        *radius = (float)findTagInt("radius", 0);
-        if (*radius == 0.0f)
+        radius = (float)findTagInt("radius", 0);
+        if (radius == 0.0f)
             flags |= 1;
     }
     if (findTagString("radius2", 0)) {
-        *radius = (float)findTagInt("radius2", 0);
-        if (*radius == 0.0f)
+        radius = (float)findTagInt("radius2", 0);
+        if (radius == 0.0f)
             flags |= 1;
     }
     if (findTagInt("height", 0))
-        *height = (float)findTagInt("height", 0);
-    *(unsigned char *)((char *)this + 0x28) = (unsigned char)*radius;
-    *(unsigned char *)((char *)this + 0x29) = (unsigned char)*height;
+        height = (float)findTagInt("height", 0);
+    c28 = (unsigned char)radius;
+    c29 = (unsigned char)height;
     if (model) {
         int x0, y0, z0, x1, y1, z1;
         modelGetBoundingBox(model, -1, &x0, &y0, &z0, &x1, &y1, &z1);
         Point3 a(x0, y0, z0);
         Point3 b(x1, y1, z1);
         c28 = (unsigned char)(flatDistance(a, b) * 0.5f);
-        if ((unsigned char)c28 < *radius)
-            c28 = (unsigned char)*radius;
+        if ((unsigned char)c28 < radius)
+            c28 = (unsigned char)radius;
         a = Point3(x0, y0, z0);
         b = Point3(x0, y0, z1);
         c29 = (unsigned char)(distance(a, b) * 0.5f);
-        if ((unsigned char)c29 < *radius)
-            c29 = (unsigned char)*radius;
+        if ((unsigned char)c29 < radius)
+            c29 = (unsigned char)radius;
     }
     if (findTagString("drawradius", 0)) {
         int v = findTagInt("drawradius", 0);
-        *(unsigned char *)((char *)this + 0x28) = minimum(255, v);
+        c28 = minimum(255, v);
     }
     if (findTagString("drawheight", 0)) {
         int v = findTagInt("drawheight", 0);
-        *(unsigned char *)((char *)this + 0x29) = minimum(255, v);
+        c29 = minimum(255, v);
     }
     animInitState(&anim);
     if (!cutMode) {
@@ -108,15 +105,14 @@ AutoObject::AutoObject(char *name, Point3 pos, short heading, char **res) : Game
         if (script)
             scriptStart(script);
     }
-    *(unsigned char *)((char *)this + 0x6C) = findTagString("multiwak", 0) != 0;
+    multiwak = findTagString("multiwak", 0) != 0;
     if (findTagInt("fullbright", 0))
-        *(int *)((char *)this + 0xD0) |= 2;
+        drawFlags |= 2;
 }
 
 // Draws the model (and its shadow); a prop with "multiwak" tags also draws each extra model named by the tags.
 void AutoObject::msg_draw()
 {
-#define fD0 (*(int *)((char *)this + 0xD0))
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading);
     AnimationState *st = anim.count ? &anim : 0;
@@ -126,17 +122,17 @@ void AutoObject::msg_draw()
         lightSetAmbientColor(flashColor);
     }
     modelSetShadowScale(2.0f);
-    if (!(fD0 & 1))
+    if (!(drawFlags & 1))
         rec = modelDrawShadow(model, 1, &mat, st, 0);
     if ((unsigned char)c29 == 0xFF || (unsigned char)c28 == 0xFF)
         modelClippingOn = 1;
-    if (fD0 & 2) {
+    if (drawFlags & 2) {
         short amb[4] = {128, 128, 128, 0};
         lightSetAmbientColor(amb);
         lightSetAmbientOnly();
     }
-    modelDraw(model, *(_texture **)((char *)this + 0x94), 1, pos, &mat, st, *(unsigned long *)((char *)this + 0xC8), rec, 0);
-    if (*(char *)((char *)this + 0x6C)) {
+    modelDraw(model, texture, 1, pos, &mat, st, chunks, rec, 0);
+    if (multiwak) {
         char vif[0x80];
         char tex[0x80];
         int i = 0;
@@ -144,17 +140,16 @@ void AutoObject::msg_draw()
         while ((tag = findTagString("multiwak", i++)) != 0) {
             sprintf(vif, "%s.vif", tag);
             sprintf(tex, "%s.tex", tag);
-            _modelHeader *m = (_modelHeader *)lumpFindResource((char *)this + 0x6D, vif);
-            _texture *t = (_texture *)lumpFindResource((char *)this + 0x6D, tex);
-            if (!(fD0 & 1))
+            _modelHeader *m = (_modelHeader *)lumpFindResource(lumpName, vif);
+            _texture *t = (_texture *)lumpFindResource(lumpName, tex);
+            if (!(drawFlags & 1))
                 rec = modelDrawShadow(m, 1, &mat, st, 0);
             modelDraw(m, t, 1, pos, &mat, st, -1, rec, 0);
         }
     }
     modelResetOptionalParams();
-    if ((flags & 0x100) || (fD0 & 2)) {
+    if ((flags & 0x100) || (drawFlags & 2)) {
         lightResetOptionalParams();
         flags &= ~0x100;
     }
-#undef fD0
 }

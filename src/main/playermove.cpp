@@ -18,15 +18,16 @@ int netGetCameraCustomControl(int player);
 struct AttributeSet {           // item::description from 0x04 on: retail reads the types through this address
     char pad00[0x20];
     item::attribute attributes[4];
+    short &type(int i) { return attributes[i].type; }
 };
-inline short &typeOf(AttributeSet *s, int i) { return s->attributes[i].type; }
+inline AttributeSet *attributesOf(item::description *d) { return (AttributeSet *)((char *)d + 4); }
 
 // Stores the attribute in the slot that already holds `type`, else in the first free one.
 inline void setAttribute(item::description *d, int type, int value, int v1, int v2)
 {
     for (int i = 0; i < 4; i++) {
-        if (typeOf(((AttributeSet *)((char *)d + 4)), i) == -1 || typeOf(((AttributeSet *)((char *)d + 4)), i) == type) {
-            typeOf(((AttributeSet *)((char *)d + 4)), i) = type;
+        if (attributesOf(d)->type(i) == -1 || attributesOf(d)->type(i) == type) {
+            attributesOf(d)->type(i) = type;
             d->attributes[i].value = value;
             d->attributes[i].v1 = v1;
             d->attributes[i].v2 = v2;

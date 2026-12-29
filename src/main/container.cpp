@@ -1190,25 +1190,18 @@ void Timer::msg_run()
 
 extern char netNetworkMode;
 
-// A creature walking into it pushes it along, unless that creature's own push is already moving it faster.
+// A player walking into it pushes it along, unless his own push is already moving it faster.
 void Container::msg_collision(GameObject *other)
 {
-    struct CreatureView {
-        char pad00[0x471];
-        unsigned char f471;
-        char pad472[0x4AC - 0x472];
-        float f4AC;
-        float f4B0;
-    };
-    CreatureView *c = (CreatureView *)other;
+    Player *c = (Player *)other;
     if (netNetworkMode == 0 && (other->flags & 0x40) && !(f68 & 8) && c->f471 == 0) {
-        Point3 d(c->f4AC, c->f4B0, 0.0f);
+        Point3 d(c->walkVel.x, c->walkVel.y, 0.0f);
         float r = 1.0f / sqrtf(d.x * d.x + d.y * d.y);
         d.x *= r;
         d.y *= r;
         if (f6C.x * d.x + f6C.y * d.y < 52.0f) {
-            f6C.x += c->f4AC * 0.52f;
-            f6C.y += c->f4B0 * 0.52f;
+            f6C.x += c->walkVel.x * 0.52f;
+            f6C.y += c->walkVel.y * 0.52f;
         }
         objectAddToRunList(this);
     }
@@ -1735,8 +1728,8 @@ static inline void chestThrowItem(Chest *c, item::description *d)
     if (p) {
         int a = ((int)c->eRand() & 0x3FFF) - 0x2000;
         Point3 v(icos(c->heading + a), isin(c->heading + a), 0.0f);
-        *(float *)((char *)p + 0xFC) = v.x * 24.0f;
-        *(float *)((char *)p + 0x100) = v.y * 24.0f;
+        p->fFC.x = v.x * 24.0f;
+        p->fFC.y = v.y * 24.0f;
         p->initStuff(0x441);
     }
 }
@@ -1787,18 +1780,6 @@ extern char D_00470C60[];
 extern char D_00470C70[];
 extern ParticleDef rootParticle;
 void P_ExtendTrail(int id, Point3 p);
-
-// The model of `o` (the virtual at vtable +0x80, called through the table).
-static inline _modelHeader *objectModel(GameObject *o)
-{
-    struct Entry {
-        short off;
-        short pad;
-        _modelHeader *(*fn)(void *);
-    };
-    Entry *e = (Entry *)(*(char **)((char *)o + 0x48) + 0x80);
-    return e->fn((char *)o + e->off);
-}
 
 // A random place in a cube of this size around zero.
 static inline Point3 spread(GameObject *o, float size)

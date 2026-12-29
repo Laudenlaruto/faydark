@@ -75,8 +75,8 @@ int SkillGroundPound::canCast(Creature *c)
 int SkillGroundPound::cast(int rank, Creature *c, Point3 at, short heading)
 {
     if (c->flags & 0x40) {
-        *(int *)((char *)c + 0x578) = 10;
-        QuakeAnim *q = (QuakeAnim *)lumpFindResource(*(char **)c->resources, (char *)D_00477930);
+        ((Player *)c)->f578 = (PlayerState)10;
+        QuakeAnim *q = (QuakeAnim *)lumpFindResource((char *)c->resources->id, (char *)D_00477930);
         q->f14 = 0.25f;
         q->f18 = 1;
         q->f1C = 0.5f;

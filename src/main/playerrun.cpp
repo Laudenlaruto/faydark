@@ -112,23 +112,12 @@ static inline float minF(float a, float b)
 // Seconds as frames: a function, as retail builds the tables of the state 1 in code (0x19B6F0-0x19BBE0), which macros or plain numbers do not give.
 inline int frames(float seconds) { return (int)(seconds * 60.0f); }
 
-struct Attribute {              // item::attribute with its three numbers as an array
-    short type;
-    short data[3];
-};
-struct AttributeSet {           // item::description from 0x04 on
-    char pad00[0x20];
-    Attribute attributes[4];
-    short type(int i) { return attributes[i].type; }
-    short value(int i) { return attributes[i].data[0]; }
-};
-
 // An attribute of an item by its type: its value, 0 when the item does not have it.
 inline int attributeValue(item::description *d, int type)
 {
     for (int i = 0; i < 4; i++) {
-        if (((AttributeSet *)((char *)d + 4))->type(i) == type)
-            return ((AttributeSet *)((char *)d + 4))->value(i);
+        if (d->attributes[i].type == type)
+            return d->attributes[i].value;
     }
     return 0;
 }
@@ -276,7 +265,7 @@ void Player::castNewStyle(spellStruct *spell)
         } else {
             addSpell(s);
             if (skill->f08 == 1)
-                listOnewayLink(&list574, (ListHead *)((char *)s + 4), s);
+                listOnewayLink(&list574, &s->list04, s);
         }
     }
     f49E = skill->cooldown;
