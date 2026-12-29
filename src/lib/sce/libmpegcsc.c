@@ -137,3 +137,55 @@ int _ch4dma(int ch, void *arg)
     ExitHandler();
     return 0;
 }
+
+void _csc_storeRefImage(mpeg_sys *d, mpeg_img *img)
+{
+    sceMpegCbData cb;
+    ch4_env e;
+    int total = img->mbWidth * img->mbHeight;
+    int intr;
+    int id;
+
+    cb.type = 2;
+    _dispatchMpegCallback(d->mp, &cb);
+    if (REG(IPU_CTRL) & 0x4000)
+        REG(IPU_CTRL) = 0x40000000;
+    IPU_WAIT();
+    _sendIpuCommand(d, 0);
+    IPU_WAIT();
+    e.in = (u_int)img->data & 0x0fffffff;
+    e.left = total * 24;
+    if (e.left > 0xffff) {
+        id = AddDmacHandler2(4, _ch4dma, 0, &e);
+        REG(D_STAT) = 0x10;
+        EnableDmac(4);
+        intr = DIntr();
+        REG(D4_MADR) = e.in;
+        REG(D4_QWC) = 0xffff;
+        REG(D4_CHCR) = 0x101;
+        if (intr)
+            EIntr();
+        e.in = (e.in + 0xffff0) & 0x0fffffff;
+        e.left -= 0xffff;
+        if (total < 1024)
+            _doCSC(d, (u_int)d->outbuf, total);
+        else
+            _doCSC2(d, (u_int)d->outbuf, total);
+        DisableDmac(4);
+        RemoveDmacHandler(4, id);
+    } else {
+        intr = DIntr();
+        REG(D4_MADR) = (u_int)img->data & 0x0fffffff;
+        REG(D4_QWC) = e.left;
+        REG(D4_CHCR) = 0x101;
+        if (intr)
+            EIntr();
+        e.left = 0;
+        if (total < 1024)
+            _doCSC(d, (u_int)d->outbuf, total);
+        else
+            _doCSC2(d, (u_int)d->outbuf, total);
+    }
+    cb.type = 3;
+    _dispatchMpegCallback(d->mp, &cb);
+}

@@ -55,6 +55,17 @@ typedef struct {
     int pad64;
 } mpeg_img;
 
+/* one prediction the block functions have to make */
+typedef struct {
+    u_char *out;                /* 0x00 */
+    int x;                      /* 0x04 */
+    int rows;                   /* 0x08: up to the end of the block, and in the next one */
+    int rows2;                  /* 0x0C */
+    int step;                   /* 0x10 */
+    u_char *in;                 /* 0x14 */
+    u_char *in2;                /* 0x18 */
+} mpeg_block;
+
 typedef struct {
 #include "mpeg_struct.inc"
 } mpeg_sys;
@@ -89,10 +100,10 @@ extern void sceIpuRestartDMA(void *env);
 extern int _dispatchMpegCallback(sceMpeg *mp, void *cb);
 extern int _dispatchMpegCbNodata(sceMpeg *mp);
 extern int _ipuVdec(mpeg_sys *d, int table);
-extern int _slice0(mpeg_sys *d, int count);
+extern int _slice0(mpeg_sys *d, int total);
 extern int _waitBdecOut(mpeg_sys *d);
 extern void _doMC(mpeg_sys *d, int no);
-extern int _initSeq(sceMpeg *mp);
+extern void _initSeq(sceMpeg *mp);
 extern void _dispRefImage(mpeg_sys *d, mpeg_img *img, int count);
 extern void _dispRefImageField(mpeg_sys *d, mpeg_img *top, mpeg_img *bottom, int count);
 

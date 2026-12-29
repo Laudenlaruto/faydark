@@ -636,8 +636,6 @@ void _markOutput(mpeg_sys *d)
     d->gotPic = 1;
 }
 
-#ifdef NONMATCHING
-/* 91 of 93: retail loads ptsGap straight into the argument register of the multiplication. */
 void _getPtsDtsFlags(mpeg_sys *d, mpeg_img *img, long *pts, long *dts, u_long *flags)
 {
     if (d->ptsGapSet && img->pts < 0 && d->u098 >= 0) {
@@ -646,7 +644,8 @@ void _getPtsDtsFlags(mpeg_sys *d, mpeg_img *img, long *pts, long *dts, u_long *f
         int odd = d->u0A8;
         long gap = d->ptsGap;
         long lsb = count & 1;
-        int half = lsb & (odd & 1) & (gap & 1);
+        long gapLsb = gap & 1;
+        int half = lsb & (odd & 1) & gapLsb;
 
         *pts = base + ((int)((gap * count) >> 1) + half);
         if (lsb & d->ptsGap)
@@ -663,7 +662,6 @@ void _getPtsDtsFlags(mpeg_sys *d, mpeg_img *img, long *pts, long *dts, u_long *f
     *flags = (u_long)img->flags[2] << 8 | (u_long)img->flags[3] << 7 | (u_long)img->flags[4] << 6 | (u_long)img->flags[5] << 5
              | (u_long)img->flags[1] << 3 | (u_long)img->flags[0];
 }
-#endif
 
 void _dispRefImage(mpeg_sys *d, mpeg_img *img, int count)
 {
@@ -732,6 +730,7 @@ static inline void sync(void)
 {
     asm volatile("sync");
 }
+
 /* 82 of 91: sends the picture blocks a macroblock refers to into the scratchpad; i and tag have each other's registers. */
 void dmaRefImage(mpeg_sys *d)
 {
@@ -745,15 +744,15 @@ void dmaRefImage(mpeg_sys *d)
         u_int dst;
         u_long id;
 
-        tag[0] = ((u_long)(d->mc[d->mcNo].src[i] & 0x0fffffff) << 32) | 0x30000030;
-        dst = d->mc[d->mcNo].dst[i];
+        tag[0] = ((u_long)((u_int)d->mc[d->mcNo].src[i] & 0x0fffffff) << 32) | 0x30000030;
+        dst = (u_int)d->mc[d->mcNo].src2[i];
         id = i == n - 1 ? 0 : 3;
         tag[2] = ((u_long)(dst & 0x0fffffff) << 32) | (id << 28) | 0x30;
         tag += 4;
     }
     intr = DIntr();
     sync();
-    REG(D9_SADR) = d->mc[d->mcNo].spr;
+    REG(D9_SADR) = (u_int)d->mc[d->mcNo].spr;
     REG(D9_TADR) = (u_int)sprtagdata;
     REG(D9_QWC) = 0;
     REG(D9_CHCR) = 0x105;
@@ -771,4 +770,641 @@ void receiveDataFromIPU(void *p, int size)
     REG(D3_CHCR) = 0x100;
     if (intr)
         EIntr();
+}
+
+typedef int mv_t[2][2][2];
+
+extern void (*_rix[8])(mpeg_block *), (*_ri0[8])(mpeg_block *);
+extern void _copyRefImage(u_char *out, u_char *in);
+extern void _copyAddRefImage(u_char *out, u_char *pred, u_char *diff);
+void _getAllRefs(mpeg_sys *d, int x, int y, int mbType, int motionType, mv_t pmv, int sel[2][2], int *dmv);
+void _getRef0(mpeg_sys *d, mpeg_img *img, int srcField, int dstField, int yoff, int height, int x, int y, int mvx, int mvy,
+              int field, int average);
+
+void dmaRefImage(mpeg_sys *d);
+
+#define IPU_TOP 0x10002030
+#define D8_CHCR 0x1000D000
+#define D8_MADR 0x1000D010
+#define D8_QWC 0x1000D020
+#define D8_SADR 0x1000D080
+#define D9_MADR 0x1000D410
+
+int _motionComp0(mpeg_sys *d, int address, int increment, int mbType, int motionType, mv_t pmv, int sel[2][2], int *dmv)
+{
+    int intra = mbType & 1;
+    int col = address % d->mbWidth;
+    int row = address / d->mbWidth;
+    int x = col * 16;
+    int y = row * 16;
+    mpeg_img *img;
+
+    if (intra) {
+        while ((REG(D9_CHCR) >> 8) & 1)
+            ;
+        d->mc[d->mcNo].predicted = 0;
+    } else {
+        if (motionType < 1 || motionType > 3) {
+            _Error1(d, "Invalid modion type -- ignored(%d)", motionType);
+            d->mbError = 1;
+            return 0;
+        }
+        _getAllRefs(d, x, y, mbType, motionType, pmv, sel, dmv);
+        while ((REG(D9_CHCR) >> 8) & 1)
+            ;
+        dmaRefImage(d);
+        d->mc[d->mcNo].predicted = 1;
+    }
+    if (increment == 1 && (mbType & 2))
+        d->mc[d->mcNo].coded = 1;
+    else
+        d->mc[d->mcNo].coded = 0;
+    d->mc[d->mcNo].intra = intra;
+    if (d->picCode == 3) {
+        d->mc[d->mcNo].dest = (u_char *)d->ref[0][2]->data + (col * d->ref[0][2]->mbHeight + row) * 384;
+    } else {
+        img = d->picCode == 2 ? d->ref[2][2] : d->ref[1][2];
+        d->mc[d->mcNo].dest = (u_char *)img->data + (col * img->mbHeight + row) * 384;
+    }
+    return 1;
+}
+
+#ifdef NONMATCHING
+/* 442 of 449: three loads and a constant have other registers. */
+void _getAllRefs(mpeg_sys *d, int x, int y, int mbType, int motionType, mv_t pmv, int sel[2][2], int *dmv)
+{
+    int average = 0;
+    int cur = 1;
+
+    d->mc[d->mcNo].count = 0;
+    if ((mbType & 8) || d->picType == 2) {
+        int v[2][2];
+
+        if (d->picCode == 3) {
+            if (motionType == 2 || !(mbType & 8)) {
+                _getRef0(d, d->ref[0][0], 0, 0, 0, 16, x, y, pmv[0][0][0], pmv[0][0][1], 0, 0);
+            } else if (motionType == 1) {
+                _getRef0(d, d->ref[0][0], sel[0][0], 0, 0, 8, x, y, pmv[0][0][0], pmv[0][0][1] >> 1, 1, 0);
+                _getRef0(d, d->ref[0][0], sel[1][0], 1, 0, 8, x, y, pmv[1][0][0], pmv[1][0][1] >> 1, 1, 0);
+            } else if (motionType == 3) {
+                _dualPrimeVector(d, v, dmv, pmv[0][0][0], pmv[0][0][1] >> 1);
+                _getRef0(d, d->ref[0][0], 0, 0, 0, 8, x, y, pmv[0][0][0], pmv[0][0][1] >> 1, 1, 0);
+                _getRef0(d, d->ref[0][0], 1, 0, 0, 8, x, y, v[0][0], v[0][1], 1, 1);
+                _getRef0(d, d->ref[0][0], 1, 1, 0, 8, x, y, pmv[0][0][0], pmv[0][0][1] >> 1, 1, 0);
+                _getRef0(d, d->ref[0][0], 0, 1, 0, 8, x, y, v[1][0], v[1][1], 1, 1);
+            } else {
+                _Error1(d, "(a) invalid motion_type(%d)-0", motionType);
+            }
+        } else {
+            int bottom = d->picCode == 2;
+            mpeg_img *ref[2][2];
+
+            ref[0][0] = d->ref[1][0];
+            ref[0][1] = d->ref[2][0];
+            ref[1][0] = d->ref[1][1];
+            ref[1][1] = d->ref[2][1];
+            cur = 0;
+            if (d->picType == 2 && d->field)
+                cur = bottom != sel[0][0];
+            if (motionType == 1 || !(mbType & 8)) {
+                _getRef0(d, ref[cur][sel[0][0]], 0, 0, 0, 16, x, y, pmv[0][0][0], pmv[0][0][1], 0, 0);
+            } else if (motionType == 2) {
+                _getRef0(d, ref[cur][sel[0][0]], 0, 0, 0, 8, x, y, pmv[0][0][0], pmv[0][0][1], 0, 0);
+                cur = d->picType == 2 && d->field && bottom != sel[1][0];
+                _getRef0(d, ref[cur][sel[1][0]], 0, 0, 8, 8, x, y, pmv[1][0][0], pmv[1][0][1], 0, 0);
+            } else if (motionType == 3) {
+                cur = 0;
+                if (d->field)
+                    cur = 1;
+                _dualPrimeVector(d, v, dmv, pmv[0][0][0], pmv[0][0][1]);
+                _getRef0(d, ref[0][bottom], 0, 0, 0, 16, x, y, pmv[0][0][0], pmv[0][0][1], 0, 0);
+                _getRef0(d, ref[cur][!bottom], 0, 0, 0, 16, x, y, v[0][0], v[0][1], 0, 1);
+            } else {
+                _Error1(d, "(b) invalid motion_type(%d)-1", motionType);
+            }
+        }
+        average = 1;
+    }
+    if (mbType & 4) {
+        if (d->picCode == 3) {
+            cur = 1;
+            if (motionType == 2) {
+                _getRef0(d, d->ref[0][1], 0, 0, 0, 16, x, y, pmv[0][1][0], pmv[0][1][1], 0, average);
+            } else {
+                _getRef0(d, d->ref[0][1], sel[0][1], 0, 0, 8, x, y, pmv[0][1][0], pmv[0][1][1] >> 1, cur, average);
+                _getRef0(d, d->ref[0][1], sel[1][1], 1, 0, 8, x, y, pmv[1][1][0], pmv[1][1][1] >> 1, cur, average);
+            }
+        } else {
+            if (motionType == 1) {
+                _getRef0(d, sel[0][1] ? d->ref[2][1] : d->ref[1][1], 0, 0, 0, 16, x, y, pmv[0][1][0], pmv[0][1][1], 0, average);
+            } else if (motionType == 2) {
+                _getRef0(d, sel[0][1] ? d->ref[2][1] : d->ref[1][1], 0, 0, 0, 8, x, y, pmv[0][1][0], pmv[0][1][1], 0, average);
+                _getRef0(d, sel[1][1] ? d->ref[2][1] : d->ref[1][1], 0, 0, 8, 8, x, y, pmv[1][1][0], pmv[1][1][1], 0, average);
+            } else {
+                _Error1(d, "(c) invalid motion_type(%d)-2", motionType);
+            }
+        }
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+/* 89 of 263, same size: the registers are given out differently. */
+void _getRef0(mpeg_sys *d, mpeg_img *img, int srcField, int dstField, int yoff, int height, int x, int y, int mvx, int mvy,
+              int field, int average)
+{
+    int n;
+    mpeg_block *l;
+    mpeg_block *c;
+    u_char *out;
+    int luma;
+    int block;
+    int px;
+    int py;
+    int bx;
+    int by;
+    int cbx;
+    int cby;
+    int cmy;
+    int fx;
+    int fy;
+    int h;
+    u_char *in;
+    int yoff2;
+    int height2;
+    int chroma;
+
+    n = d->mc[d->mcNo].count;
+    l = &d->mc[d->mcNo].luma[n];
+    c = &d->mc[d->mcNo].chroma[n];
+    out = d->sprPred;
+    px = (mvx >> 1) + x;
+    if (field)
+        py = ((mvy >> 1) << 1) + srcField + yoff + y;
+    else
+        py = (mvy >> 1) + srcField + yoff + y;
+    bx = px >> 4;
+    by = py >> 4;
+    l->x = px - (bx << 4);
+    l->out = out + ((dstField + yoff) << 5);
+    block = bx * img->mbHeight + by;
+    py -= by << 4;
+    fx = mvx & 1;
+    fy = mvy & 1;
+    if (fy) {
+        if (py + (height << field) >= 16) {
+            h = (16 >> field) - (py >> field) - 1;
+            l->rows = h;
+            l->rows2 = height - h;
+        } else {
+            l->rows = height;
+            l->rows2 = 0;
+        }
+    } else {
+        if (py + (height << field) > 16) {
+            h = (16 >> field) - (py >> field);
+            l->rows = h;
+            l->rows2 = height - h;
+        } else {
+            l->rows = height;
+            l->rows2 = 0;
+        }
+    }
+    in = d->mc[d->mcNo].spr + n * 1536;
+    l->step = 16 << field;
+    l->in = in + (py << 4);
+    l->in2 = in + ((py << 4) + 768);
+    luma = (average << 2) | (fx << 1) | fy;
+
+    fx = mvx / 2;
+    cmy = mvy / 2;
+    yoff2 = yoff >> 1;
+    height2 = height >> 1;
+    px = (fx >> 1) + (x >> 1);
+    if (field)
+        py = ((cmy >> 1) << 1) + srcField + yoff2 + (y >> 1);
+    else
+        py = (cmy >> 1) + srcField + yoff2 + (y >> 1);
+    cbx = px >> 3;
+    cby = py >> 3;
+    c->x = px - (cbx << 3);
+    py -= cby << 3;
+    c->out = out + (((dstField + yoff2) << 4) + 512);
+    fx &= 1;
+    fy = cmy & 1;
+    if (fy) {
+        if (py + (height2 << field) >= 8) {
+            h = (8 >> field) - (py >> field) - 1;
+            c->rows = h;
+            c->rows2 = height2 - h;
+        } else {
+            c->rows = height2;
+            c->rows2 = 0;
+        }
+    } else {
+        if (py + (height2 << field) > 8) {
+            h = (8 >> field) - (py >> field);
+            c->rows = h;
+            c->rows2 = height2 - h;
+        } else {
+            c->rows = height2;
+            c->rows2 = 0;
+        }
+    }
+    in += ((cbx - bx) * 2 + (cby - by)) * 384;
+    c->step = 8 << field;
+    c->in = in + ((py << 3) + 256);
+    c->in2 = in + ((py << 3) + 1024);
+    chroma = (average << 2) | (fx << 1) | fy;
+
+    d->mc[d->mcNo].lumaFunc[n] = _rix[luma];
+    d->mc[d->mcNo].chromaFunc[n] = _ri0[chroma];
+    d->mc[d->mcNo].src[n] = (u_char *)img->data + block * 384;
+    d->mc[d->mcNo].src2[n] = (u_char *)img->data + (block + img->mbHeight) * 384;
+    d->mc[d->mcNo].count++;
+}
+#endif
+
+void _doMC(mpeg_sys *d, int no)
+{
+    int i;
+
+    if (d->mc[no].predicted) {
+        for (i = 0; i < d->mc[no].count; i++) {
+            d->mc[no].lumaFunc[i](&d->mc[no].luma[i]);
+            d->mc[no].chromaFunc[i](&d->mc[no].chroma[i]);
+        }
+    }
+    if (d->mc[no].intra && d->mc[no].skipped)
+        _Error(d, "intra && skip MB");
+    if (d->mc[no].intra)
+        _copyRefImage(d->mc[no].dest, d->mc[no].sprOut);
+    else if (d->mc[no].skipped)
+        _copyRefImage(d->mc[no].dest, d->sprPred);
+    else
+        _copyAddRefImage(d->mc[no].dest, d->sprPred, d->mc[no].sprOut);
+}
+
+/* waits until the IPU has given out the last block; 0 after an error */
+int _waitBdecOut(mpeg_sys *d)
+{
+    int ok = 1;
+    long top;
+    u_int bp;
+    int intr;
+    sceMpegCbData cb;
+    sceMpegCbData cb2;
+
+    _waitIpuIdle(d);
+    while (REG(D3_QWC) && !(REG(IPU_CTRL) & 0x4000)) {
+        if (!REG(D4_QWC) && !(REG(D4_CHCR) & 0x100)) {
+            cb.type = 1;
+            _dispatchMpegCallback(d->mp, &cb);
+        }
+        if (d->abort) {
+            stop_dma();
+            return 0;
+        }
+    }
+    bp = REG(IPU_BP);
+    top = *(long *)IPU_TOP;
+    d->bitBuf = top;
+    d->bitLeft = top < 0 ? ((bp & 0x1f) ? 32 - (bp & 0x1f) : 0) : 32;
+    if (REG(IPU_CTRL) & 0x4000) {
+        _Error(d, "Error code detected(BDEC)");
+        cb2.type = 2;
+        _dispatchMpegCallback(d->mp, &cb2);
+        REG(IPU_CTRL) = 0x40000000;
+        cb2.type = 3;
+        _dispatchMpegCallback(d->mp, &cb2);
+        intr = DIntr();
+        REG(D_ENABLEW) = REG(D_ENABLER) | 0x10000;
+        REG(D3_CHCR) = 0;
+        REG(D_ENABLEW) = REG(D_ENABLER) & ~0x10000;
+        if (intr)
+            EIntr();
+        ok = 0;
+        REG(D3_QWC) = 0;
+    }
+    return ok;
+}
+
+int _decMB0(mpeg_sys *d, int *mbType, int *motionType, int *dctType, mv_t pmv, int sel[2][2], int *dmv);
+
+int _slice0(mpeg_sys *d, int total)
+{
+    mv_t pmv;
+    int sel[2][2];
+    int dmv[2];
+    int address = 0;
+    int increment = 0;
+    int mbType;
+    int motionType;
+    int dctType;
+    int r;
+
+    r = _sliceA0(d, total, &address, &increment, pmv);
+    if (r)
+        return r;
+    d->mbError = 0;
+    while (1) {
+        if (address >= total)
+            return 0;
+        d->mc[d->mcNo].skipped = 0;
+        if (!_waitBdecOut(d))
+            return !d->abort ? 2 : 4;
+        if (increment == 0) {
+            if (!_peepBit(d, 23) || d->mbError) {
+                d->mbError = 0;
+                return 3;
+            }
+            increment = _mbAddressIncrement(d);
+            if (d->mbError) {
+                d->mbError = 0;
+                return 1;
+            }
+        }
+        if (address >= total) {
+            _Error(d, "Too many macroblocks in picture");
+            return 2;
+        }
+        if (increment == 1) {
+            if (!_decMB0(d, &mbType, &motionType, &dctType, pmv, sel, dmv)) {
+                d->mbError = 0;
+                return 1;
+            }
+        } else {
+            if (!_skipMB0(d, pmv, &motionType, sel, &mbType)) {
+                d->mbError = 0;
+                return 2;
+            }
+        }
+        if (!_motionComp0(d, address, increment, mbType, motionType, pmv, sel, dmv)) {
+            d->mbError = 0;
+            return 2;
+        }
+        if (address)
+            _doMC(d, d->mcNo ^ 1);
+        address++;
+        d->mcNo ^= 1;
+        increment--;
+    }
+}
+
+int _decMB0(mpeg_sys *d, int *mbType, int *motionType, int *dctType, mv_t pmv, int sel[2][2], int *dmv)
+{
+    int count;
+    int frame;
+    int dual;
+    int half;
+
+    REG(IPU_CTRL) = (REG(IPU_CTRL) & ~0x7000000) | (d->picType << 24);
+    *mbType = _ipuVdec(d, 1);
+    if (*mbType == 0) {
+        _Error(d, "Invalid macroblock_type code: 0");
+        d->mbError = 1;
+        return 0;
+    }
+    if (*mbType & 0xc) {
+        if (d->picCode == 3 && d->framePredDct)
+            *motionType = 2;
+        else
+            *motionType = _nextBit(d, 2);
+    } else if ((*mbType & 1) && d->concealMv) {
+        *motionType = d->picCode == 3 ? 2 : 1;
+    }
+    if (d->picCode == 3) {
+        count = *motionType == 1 ? 2 : 1;
+        frame = *motionType == 2;
+    } else {
+        count = *motionType == 2 ? 2 : 1;
+        frame = 0;
+    }
+    dual = *motionType == 3;
+    half = !frame && d->picCode == 3;
+    *dctType = (d->picCode == 3 && !d->framePredDct && (*mbType & 3)) ? _nextBit(d, 1) : 0;
+    if (*mbType & 0x10)
+        d->quantScale = _nextBit(d, 5);
+    if ((*mbType & 8) || ((*mbType & 1) && d->concealMv)) {
+        if (d->u860)
+            _motionVectors(d, pmv, dmv, sel, 0, count, frame, d->fcode[0][0] - 1, d->fcode[0][1] - 1, dual, half);
+        else
+            _motionVector(d, pmv[0][0], dmv, d->fcodeF - 1, d->fcodeF - 1, 0, 0, d->fullPelF);
+    }
+    if (d->mbError)
+        return 0;
+    if (*mbType & 4) {
+        if (d->u860)
+            _motionVectors(d, pmv, dmv, sel, 1, count, frame, d->fcode[1][0] - 1, d->fcode[1][1] - 1, 0, half);
+        else
+            _motionVector(d, pmv[0][1], dmv, d->fcodeB - 1, d->fcodeB - 1, 0, 0, d->fullPelB);
+    }
+    if (d->mbError)
+        return 0;
+    if ((*mbType & 1) && d->concealMv)
+        _flushBuf(d, 1);
+    if (*mbType & 3) {
+        receiveDataFromIPU(d->mc[d->mcNo].sprOut, 768);
+        _waitIpuIdle(d);
+        _sendIpuCommand(d, 0x20000000 | ((*mbType & 1) << 27) | (d->u1C8 << 26) | (*dctType << 25) | (d->quantScale << 16));
+    } else {
+        d->mc[d->mcNo].skipped = 1;
+    }
+    d->u1C8 = 0;
+    if (d->mbError)
+        return 0;
+    if (!(*mbType & 1))
+        d->u1C8 = 1;
+    if ((*mbType & 1) && !d->concealMv) {
+        pmv[0][0][0] = pmv[0][0][1] = pmv[1][0][0] = pmv[1][0][1] = 0;
+        pmv[0][1][0] = pmv[0][1][1] = pmv[1][1][0] = pmv[1][1][1] = 0;
+    }
+    if (d->picType == 2 && !(*mbType & 9)) {
+        pmv[0][0][0] = pmv[0][0][1] = pmv[1][0][0] = pmv[1][0][1] = 0;
+        if (d->picCode == 3) {
+            *motionType = 2;
+        } else {
+            *motionType = 1;
+            sel[0][0] = d->picCode == 2;
+        }
+    }
+    return 1;
+}
+
+int _ipuVdec(mpeg_sys *d, int table)
+{
+    int n = 0;
+    long v;
+    int cmd;
+    long top;
+    u_int bp;
+
+    wait_idle(d);
+    cmd = 0x30000000 | (table << 26);
+    REG(IPU_CMD) = cmd;
+    d->dirty = _isDirty[cmd >> 28];
+    while ((v = *(volatile long *)IPU_CMD) < 0) {
+        if (d->abort) {
+            stop_dma();
+            return 0;
+        }
+        if (n++ > 5000) {
+            _dispatchMpegCbNodata(d->mp);
+            n = 0;
+        }
+    }
+    bp = REG(IPU_BP);
+    top = *(long *)IPU_TOP;
+    d->bitBuf = top;
+    if (top < 0)
+        d->bitLeft = -(bp & 0x1f) & 0x1f;
+    else
+        d->bitLeft = 32;
+    d->mbError = (int)v == 0;
+    return (short)v;
+}
+
+int _updateRefImage(mpeg_sys *d, int field)
+{
+    mpeg_img *img = 0;
+    int ok = 0;
+    int need = d->picCode == 3 ? 2 : 4;
+    mpeg_img *other;
+
+
+    if (d->picType == 3) {
+        d->ref[0][2] = d->ref[0][3];
+        d->ref[1][2] = d->ref[1][3];
+        d->ref[2][2] = d->ref[2][3];
+        if (d->cntI + d->cntP >= need) {
+            d->brokenLink = 0;
+            d->brokenGop = 0;
+            d->closedGop = 0;
+        }
+        if ((d->brokenLink || d->brokenGop) && !d->closedGop) {
+            d->ref[0][0]->used = 0;
+            d->ref[1][0]->used = 0;
+            d->ref[2][0]->used = 0;
+        }
+        d->brokenLink = 0;
+        d->brokenGop = 0;
+        if (d->picCode == 3) {
+            if ((d->ref[0][0]->used == 1 || d->closedGop) && d->ref[0][1]->used == 1)
+                ok = 1;
+        } else {
+            if (((d->ref[1][0]->used == 1 && d->ref[2][0]->used == 1) || d->closedGop) && d->ref[1][1]->used == 1
+                && d->ref[2][1]->used == 1)
+                ok = 1;
+        }
+    } else {
+        if (!field) {
+            mpeg_img *t;
+
+            t = d->ref[0][0];
+            d->ref[0][0] = d->ref[0][1];
+            d->ref[0][1] = t;
+            t = d->ref[1][0];
+            d->ref[1][0] = d->ref[1][1];
+            d->ref[1][1] = t;
+            t = d->ref[2][0];
+            d->ref[2][0] = d->ref[2][1];
+            d->ref[2][1] = t;
+        }
+        d->ref[0][2] = d->ref[0][1];
+        d->ref[1][2] = d->ref[1][1];
+        d->ref[2][2] = d->ref[2][1];
+        if (d->picCode == 3) {
+            if (d->picType != 2 || d->ref[0][0]->used == 1)
+                ok = 1;
+        } else {
+            other = d->picCode == 1 ? d->ref[2][1] : d->ref[1][1];
+            if (d->picType != 2 || (field && other->used == 1) || (d->ref[1][0]->used == 1 && d->ref[2][0]->used == 1))
+                ok = 1;
+        }
+    }
+    switch (d->picCode) {
+    case 3:
+        img = d->ref[0][2];
+        break;
+    case 1:
+        img = d->ref[1][2];
+        break;
+    case 2:
+        img = d->ref[2][2];
+        break;
+    }
+    img->used = 0;
+    img->pts = d->nextPts;
+    img->dts = d->nextDts;
+    img->flags[0] = d->picType;
+    img->flags[1] = d->picCode;
+    img->flags[2] = d->progSeq;
+    img->flags[3] = d->progFrame;
+    img->flags[4] = d->topFirst;
+    img->flags[5] = d->repeatFirst;
+    img->centerOff[0] = d->centerH[0];
+    img->centerOff[1] = d->centerH[1];
+    img->centerOff[2] = d->centerH[2];
+    img->centerOff[3] = d->centerV[0];
+    img->centerOff[4] = d->centerV[1];
+    img->centerOff[5] = d->centerV[2];
+    img->dispWidth = d->dispHsize;
+    img->dispHeight = d->dispVsize;
+    return ok;
+}
+
+/* copies a picture through the scratchpad, one column of macroblocks at a time */
+void _cpr8(mpeg_sys *d, mpeg_img *img)
+{
+    u_int in = (u_int)img->data & 0x0fffffff;
+    int fields;
+    u_int out = (u_int)d->outbuf & 0x0fffffff;
+    int inStep;
+    int outStep;
+    int qwc;
+    int i;
+    int j;
+
+    if (d->picCode == 3 || d->outy == 0) {
+        inStep = img->mbHeight * 384;
+        qwc = inStep >> 4;
+        outStep = d->outy ? (d->outy >> 4) * 384 : inStep;
+        fields = 1;
+    } else {
+        outStep = (d->outy >> 4) * 192;
+        inStep = (img->mbHeight >> 1) * 384;
+        qwc = inStep >> 4;
+        fields = 2;
+    }
+    for (i = 0; i < fields; i++) {
+        u_int p = out;
+
+        for (j = 0; j < img->mbWidth; j++) {
+            int intr;
+
+            intr = DIntr();
+            REG(D9_SADR) = 0;
+            REG(D9_MADR) = in;
+            REG(D9_QWC) = qwc;
+            REG(D9_CHCR) = 0x101;
+            if (intr)
+                EIntr();
+            while (REG(D9_CHCR) & 0x100)
+                ;
+            intr = DIntr();
+            REG(D8_SADR) = 0;
+            REG(D8_MADR) = p;
+            REG(D8_QWC) = qwc;
+            REG(D8_CHCR) = 0x100;
+            if (intr)
+                EIntr();
+            while (REG(D8_CHCR) & 0x100)
+                ;
+            while (REG(D8_QWC))
+                ;
+            p += outStep;
+            in += inStep;
+        }
+        out += d->mbcount * 192;
+    }
 }

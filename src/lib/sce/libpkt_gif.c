@@ -1,5 +1,7 @@
 /* Sony SDK libpkt: GIF packet construction (srs/sceGifPk*). */
 
+typedef unsigned char u_char;
+typedef unsigned short u_short;
 typedef unsigned int u_int;
 typedef unsigned long u_long;
 typedef unsigned int u_long128 __attribute__((mode(TI)));
@@ -130,4 +132,31 @@ void sceGifPkAddGsAD(sceGifPacket *pPacket, u_int addr, u_long data)
     *p++ = data;
     *p++ = addr;
     pPacket->pCurrent = (u_int *)p;
+}
+
+/* sends an image into the GS's memory; the data stays where it is and is only referred to */
+void sceGifPkRefLoadImage(sceGifPacket *pPacket, u_short bp, u_char psm, u_short bw, u_long128 *image, u_int qwc, u_int x, u_int y,
+                          u_int w, u_int h)
+{
+    u_long tag[2] = { 0x1000000000000000, 0xE };
+    u_int n;
+    u_long *p;
+
+    sceGifPkCnt(pPacket, 0, 0, 0);
+    sceGifPkOpenGifTag(pPacket, *(u_long128 *)tag);
+    sceGifPkAddGsAD(pPacket, 0x50, ((u_long)bp << 32) | ((u_long)bw << 48) | ((u_long)psm << 56));
+    sceGifPkAddGsAD(pPacket, 0x51, ((u_long)x << 32) | ((u_long)y << 48));
+    sceGifPkAddGsAD(pPacket, 0x52, (u_long)w | ((u_long)h << 32));
+    sceGifPkAddGsAD(pPacket, 0x53, 0);
+    sceGifPkCloseGifTag(pPacket);
+    while (qwc) {
+        n = qwc > 0x7fff ? 0x7fff : qwc;
+        sceGifPkCnt(pPacket, 0, 0, 0);
+        p = (u_long *)sceGifPkReserve(pPacket, 4);
+        p[0] = (u_long)n | ((u_long)(n == qwc) << 15) | (2L << 58);
+        p[1] = 0;
+        sceGifPkRef(pPacket, image, n, 0, 0, 0);
+        image += n;
+        qwc -= n;
+    }
 }

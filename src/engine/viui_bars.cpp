@@ -51,20 +51,6 @@ public:
     VIRaster *raster;           // 0x48
 };
 
-void VIUI::FillRectangle(const VIVect2I *corners, const VIColor32F *color)
-{
-    raster->SetSolidFillUIMaterial();
-    VIVect2I second(corners[1].x, corners[0].y);
-    VIVect2I fourth(corners[0].x, corners[1].y);
-    raster->BeginTriFan();
-    raster->Color(*color);
-    raster->Vertex(corners[0]);
-    raster->Vertex(second);
-    raster->Vertex(corners[1]);
-    raster->Vertex(fourth);
-    raster->EndTriFan();
-}
-
 int VIUI::BlitBar(const char *text, VIColor32F color, VIVect2I at, VIUITexId left, VIUITexId middle, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow)
 {
     unsigned short wide[256];

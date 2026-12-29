@@ -47,7 +47,8 @@ struct VILoaderTrans {
 
 class VILoader {
 public:
-    struct Archive : public VIFile {
+    struct Archive {
+        VIFile file;                    // 0x00
         VIArray<VIResourceElem> dir;    // 0xC0
     };
 
@@ -69,12 +70,10 @@ public:
     char *allocated;            // 0x6C0
 };
 
-#ifdef NONMATCHING
-// 74/75.
 int VILoader::Clear()
 {
     for (int i = 0; i < archiveCount; i++) {
-        if (archives[i].Close() < 0)
+        if (archives[i].file.Close() < 0)
             return -1;
     }
     if (archives) {
@@ -96,7 +95,6 @@ int VILoader::Clear()
     current = -1;
     return 0;
 }
-#endif
 
 int VILoader::Allocate()
 {
@@ -113,7 +111,7 @@ int VILoader::OpenResourceFile(int archive, const char *name, VIScene &scene)
     VIESFParse parse;
     if (parse.ParseResourceFile(name, 1, scene, *(VIResourceDir *)&archives[archive].dir) < 0)
         return -1;
-    if (archives[archive].Open(name, 97) < 0)
+    if (archives[archive].file.Open(name, 97) < 0)
         return -1;
     return 0;
 }
@@ -126,7 +124,7 @@ int VILoader::Align(VILoaderTrans &transfer)
     Archive &archive = archives[transfer.archive];
     transfer.alignedTo = transfer.to;
     transfer.wantedSize = transfer.size;
-    int unit = archive.AsynchAlignment();
+    int unit = archive.file.AsynchAlignment();
     int extra = transfer.offset % unit;
     transfer.alignedTo += extra;
     transfer.size += extra;

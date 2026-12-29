@@ -71,19 +71,25 @@
     mpeg_img *ref[3][4];                     /* 0x1D0 */
     mpeg_img img[9];                         /* 0x200 */
     struct {
-        u_int spr;                           /* where the reference pictures' blocks go */
-        u_int sprOut;
-        u_int src[4];
-        u_int dst[4];
-        int pad28[65];
+        u_char *spr;                         /* where the reference pictures' blocks go */
+        u_char *sprOut;
+        u_char *src[4];                      /* 0x008: the block column of a reference, and the one beside it */
+        u_char *src2[4];                     /* 0x018 */
+        void (*lumaFunc[4])(mpeg_block *);       /* 0x028 */
+        void (*chromaFunc[4])(mpeg_block *);     /* 0x038 */
+        mpeg_block luma[4];                  /* 0x048 */
+        mpeg_block chroma[4];                /* 0x0B8 */
+        u_char *dest;                        /* 0x128 */
         int count;                           /* 0x12C */
-        int pad130[3];
+        int intra;                           /* 0x130 */
+        int coded;                           /* 0x134 */
+        int predicted;                       /* 0x138 */
         int skipped;                         /* 0x13C */
     } mc[2];                                 /* 0x5A8 */
     int mcNo;                                /* 0x828 */
     int u82C;                                /* 0x82C */
     int dirty;                               /* 0x830 */
-    u_int iqCmd;                             /* 0x834 */
+    u_char *sprPred;                         /* 0x834 */
     int gotPic;                              /* 0x838 */
     int pad83C;                              /* 0x83C */
     long nextPts;                            /* 0x840 */

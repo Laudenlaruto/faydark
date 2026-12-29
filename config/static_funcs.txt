@@ -368,3 +368,5 @@ X509_REVOKED_seq_cmp 0x013041D0 0x18   # file-static, crypto/asn1/x_crl.c
 unk_01347BF0 0x01347BF0 0x148   # texts of libmpeg (error messages) between two functions
 unk_01347D88 0x01347D88 0x38   # empty: the table behind it (_defIQM) stands on 64 bytes
 unk_002D4CA8 0x002D4CA8 0x18   # empty: the kernel calls behind it stand on 64 bytes
+unk_0133F4E0 0x0133F4E0 0x10   # the GIF tag of sceGifPkRefLoadImage
+unk_01345258 0x01345258 0x18   # a text behind _csc_storeRefImage

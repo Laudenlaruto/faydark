@@ -33,7 +33,7 @@ void _lastFrame(mpeg_sys *d)
 
 void _clearOnce(mpeg_sys *d)
 {
-    u_int spr = 0x70000000;
+    u_char *spr = (u_char *)0x70000000;
 
     _ipuSetMPEG1(1);
     d->mc[0].spr = spr;
@@ -264,5 +264,55 @@ void _initRefImages(u_int *f0, u_int *f1, u_int *f2, u_int *t0, u_int *t1, u_int
     *b0 = UNCACHED(buf0 + half);
     *b1 = UNCACHED(buf1 + half);
     *b2 = UNCACHED(buf2 + half);
+}
+#endif
+
+extern void _alalcFree(mpeg_alalc *a);
+extern u_char *_alalcAlloc(mpeg_sys *d, mpeg_alalc *a, u_int size, u_int align);
+
+/* the picture's size, and the memory for the reference pictures when it has changed */
+#ifdef NONMATCHING
+/* 150 of 170 aligned: retail computes the address of the last picture first. */
+void _initSeq(sceMpeg *mp)
+{
+    mpeg_sys *d = mp->sys;
+    int width;
+    int height;
+
+    if (!d->u860) {
+        d->picCode = 3;
+        d->progSeq = 1;
+        d->chromaFormat = 1;
+        d->progFrame = 1;
+        d->framePredDct = 1;
+        d->matrixCoeff = 5;
+    }
+    d->mbWidth = (d->hsize + 15) >> 4;
+    d->mbHeight = d->u860 && !d->progSeq ? ((d->vsize + 31) >> 5) * 2 : (d->vsize + 15) >> 4;
+    width = d->mbWidth * 16;
+    height = d->mbHeight * 16;
+    if (width != mp->width || height != mp->height) {
+        u_int size;
+
+
+        mp->height = height;
+        mp->width = width;
+        size = (u_int)(height * (width * 384)) >> 8;
+        _alalcFree(&d->heap);
+        d->u114 = (int)_alalcAlloc(d, &d->heap, size, 64);
+        d->u118 = (int)_alalcAlloc(d, &d->heap, size, 64);
+        d->u11C = (int)_alalcAlloc(d, &d->heap, size, 64);
+        _initRefImages(&d->img[0], &d->img[1], &d->img[2], &d->img[3], &d->img[4], &d->img[5], &d->img[6], &d->img[7],
+                       &d->img[8], d->u114, d->u118, d->u11C, width, height);
+        _RefImageInit(&d->img[0], width, height);
+        _RefImageInit(&d->img[1], width, height);
+        _RefImageInit(&d->img[2], width, height);
+        _RefImageInit(&d->img[3], width, height >> 1);
+        _RefImageInit(&d->img[4], width, height >> 1);
+        _RefImageInit(&d->img[5], width, height >> 1);
+        _RefImageInit(&d->img[6], width, height >> 1);
+        _RefImageInit(&d->img[7], width, height >> 1);
+        _RefImageInit(&d->img[8], width, height >> 1);
+    }
 }
 #endif

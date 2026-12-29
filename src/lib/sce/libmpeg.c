@@ -48,6 +48,17 @@ typedef struct {
     char pad2[0x68 - 0x2C];
 } mpeg_img;
 
+/* one prediction the block functions have to make */
+typedef struct {
+    u_char *out;                /* 0x00 */
+    int x;                      /* 0x04 */
+    int rows;                   /* 0x08: up to the end of the block, and in the next one */
+    int rows2;                  /* 0x0C */
+    int step;                   /* 0x10 */
+    u_char *in;                 /* 0x14 */
+    u_char *in2;                /* 0x18 */
+} mpeg_block;
+
 typedef struct {
 #include "mpeg_struct.inc"
 } mpeg_sys;
@@ -207,7 +218,7 @@ int sceMpegCreate(sceMpeg *mp, u_char *work, int size)
     _alalcSetDynamic(&d->heap);
     d->u868 = -1;
     d->u864 = 0;
-    d->iqCmd = 0x70003600;
+    d->sprPred = (u_char *)0x70003600;
     d->u86C = 0;
     return 1;
 }

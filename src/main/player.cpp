@@ -1115,8 +1115,9 @@ void playerRecomputeWeight(int p)
 }
 
 #ifdef NONMATCHING
-// Exact, but held back: `health` in the choice of the class's energy is set and never used. Retail (0x1a5838-0x1a587c) keeps the 0 of `base` alive up to
-// the last test and compares with 4 from a register, so the last branch held one more statement when the compiler made the conditional moves.
+// Draft: it comes out exact, but only with a guess: `health` in the choice of the class's energy is set and never used. Retail (0x1a5838-0x1a587c) keeps the 0 of `base` alive up to
+// the last test and compares with 4 from a register, so the last branch held one more statement when the compiler made the conditional moves;
+// which one, retail does not show.
 // Works out from the attributes (the character's own
 // plus what the worn items give) what the creature gets: the bonus of each attribute, the maximum health, energy and weight,
 // the armour (statE); the current health and energy are cut to the new maximum.
@@ -1588,7 +1589,6 @@ void Player::playerBlockSparks(int kind)
     }
 }
 
-inline float lesser(float a, float b) { return a < b ? a : b; }
 
 #ifdef NONMATCHING
 struct GridPg {                 // one page of a screen's item grid
@@ -1604,7 +1604,15 @@ int netPlayerIsLocal(int p);
 void msgInventoryGridDropItem(int p, int f22, char category, int x, int y, int d, int page);
 void removeItemFromInventory(int player, int index, int page, int drop);
 int hudGetFadeIconPos(int p, int which);
-// Draft, 507 of 522: only the order of the loads and additions around the two pool steps differs.
+// The smaller of the two, as retail's instruction has it (min.s with the constant first, as in animationstate.cpp and camera.cpp).
+inline float lesser(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+// Draft, 513 of 522, with min.s through the helper: retail has the 0.5 in a register while maxHp still lives, so the registers of the two steps differ.
 // Drinks a health (kind 0 and 2-4) or mana (kind 1 and 5-7) potion from the third inventory page. Kinds 0 and 1 pick the
 // potion that fits what is missing, else the best one carried.
 void Player::drinkPotion(int kind, int b, int c, int d)
@@ -1614,14 +1622,17 @@ void Player::drinkPotion(int kind, int b, int c, int d)
     PlayerGold *g = &player[slot];
     if (g->hp <= 0.0f)
         return;
-    float energyTotal = g->energy.pool + g->energy.current;
-    float step = g->hpv.maxHp * (1.0f / 480.0f);
-    float hpStep = lesser(step, 0.49999999f);
-    step = g->energy.max * (1.0f / 480.0f);
-    float enStep = lesser(step, 0.49999999f);
+    float emax = g->energy.max;
+    float maxHp = g->hpv.maxHp;
+    float step = maxHp * (1.0f / 480.0f);
+    float hpStep = lesser(0.49999999f, step);
+    step = emax * (1.0f / 480.0f);
     g->healthPoolStep = hpStep;
-    float hpTotal = g->hp + g->hpv.healthPool;
+    float enStep = lesser(0.49999999f, step);
     g->energyPoolStep = enStep;
+    float epool = g->energy.pool;
+    float hpTotal = g->hp + g->hpv.healthPool;
+    float energyTotal = g->energy.current + epool;
     if (kind >= 2 && !scriptGetGameState("PLAY_firstDrink")) {
         scriptSetGameState("PLAY_firstDrink", 1);
         unsigned short *title = textGetString("HelpfulHint");
