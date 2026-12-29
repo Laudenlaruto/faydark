@@ -123,8 +123,8 @@ class VIStreamAudioSprite : public VISprite {
 public:
     int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
 
-    int f40;
-    int f44;
+    bool looping;               // 0x40
+    int priority;               // 0x44
     char name[128];             // 0x48
 };
 
@@ -231,8 +231,6 @@ int VIParticleSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *soun
     return index;
 }
 
-#ifdef NONMATCHING
-// Close: retail loads the two numbers among the bounds, ours before or after them.
 int VIStreamAudioSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold)
 {
     int index = scene.CreateSprite(type, hold);
@@ -240,12 +238,11 @@ int VIStreamAudioSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *s
         return -1;
     VIStreamAudioSprite *copy = (VIStreamAudioSprite *)scene.Sprite(index);
     copy->CopyBounds(*this);
-    copy->f40 = f40;
-    copy->f44 = f44;
+    copy->looping = looping;
+    copy->priority = priority;
     VIString::strcpy8(copy->name, sizeof(copy->name), name);
     return index;
 }
-#endif
 
 int VIFloraSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold)
 {

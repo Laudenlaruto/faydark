@@ -1266,18 +1266,18 @@ extern float trailUV[10] asm("uvtab.888");
 extern char vu1swooshstart[] asm("vu1mapend");
 extern char vu1swooshend[];
 void endLightning(Bolt *b);
-static inline void refCodes(Packet &pk, void *data, long size, unsigned a, unsigned b)
+static inline void refCodes(Packet &pk, void *data, int size, unsigned a, unsigned b)
 {
-    pk.tag = pk.cur; ((unsigned long *)pk.cur)[0] = ((long)(int)data << 32) | size | 0x30000000; pk.cur[2] = a; pk.cur[3] = b; pk.cur += 4;
+    pk.tag = pk.cur; *(unsigned long *)pk.tag = ((long)(int)data << 32) | size | 0x30000000; pk.cur[2] = a; pk.cur[3] = b; pk.cur += 4;
 }
 static inline void mscalInt(Packet &pk, int code) { pk.tag = pk.cur; ((unsigned long *)pk.cur)[0] = 0x10000000; ((unsigned long *)pk.cur)[1] = code; pk.cur += 4; }
 static inline void closeState(Packet &pk, unsigned *q) { *(unsigned long *)pk.gif |= (((unsigned long *)pk.cur - (unsigned long *)pk.gif) - 2) >> 1; *q = 0x50000000 | (((char *)pk.cur - (char *)q - 4) >> 4); unsigned char *c = (unsigned char *)pk.cur; pk.vif = q; while ((int)c & 0xF) *c++ = 0; pk.cur = (unsigned *)c; }
 static inline unsigned *startDirect(Packet &pk) { unsigned *q = pk.cur; pk.cur = q + 1; return q; }
-static inline int loadProgram(Packet &pk, char *start, char *end)
+static inline int loadProgram(Packet &pk, char *end, char *start)
 {
     int size = (end - start + 15) >> 4 << 4;
     int at = (0x4000 - size) >> 3;
-    refCodes(pk, start, size >> 4, 0, 0x4A000000 | ((size >> 3) << 16) | at);
+    refCodes(pk, start, size >> 4, 0, at | 0x4A000000 | ((size >> 3) << 16));
     return at;
 }
 void drawTrails()
@@ -1317,7 +1317,7 @@ void drawTrails()
     pk.setReg(GS_DTHE, 0);
     closeState(pk, direct);
     pk.closeCnt();
-    int program = 0x14000000 | loadProgram(pk, vu1swooshstart, vu1swooshend);
+    int program = 0x14000000 | loadProgram(pk, vu1swooshend, vu1swooshstart);
     int buffer = 0;
     for (int i = 0; i < 64; i++) {
         Trail *t = &trails[i];

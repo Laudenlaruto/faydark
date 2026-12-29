@@ -10,12 +10,13 @@ public:
 };
 
 enum VIUITexId {};
+enum VIUIIconName {};
 enum VIAlphaBlendMode {};
 enum VIResourceType {};
 
 struct VIUITexture {
     VIUITexId id;               // 0x00
-    int name;                   // 0x04
+    VIUIIconName name;          // 0x04: the row of the icon's name in the table
     int x;                      // 0x08
     int y;                      // 0x0C
     int width;                  // 0x10
@@ -73,9 +74,8 @@ public:
     VIDictionary *dictionary;   // 0x50
 };
 
-#ifdef NONMATCHING
 // The one in viui_blit_stretch.cpp again: retail expands it here.
-int VIUI::Blit(int name, VIVect2I at, VIVect2I size, VIVect2I from, VIAlphaBlendMode mode, float alpha, unsigned int flags)
+inline int VIUI::Blit(int name, VIVect2I at, VIVect2I size, VIVect2I from, VIAlphaBlendMode mode, float alpha, unsigned int flags)
 {
     int index = -1;
     VIResourceType type;
@@ -142,7 +142,6 @@ int VIUI::BlitEx(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBlendMode
     VIString::str16to8(name, sizeof(name), icons.GetString(t->name, language));
     return Blit(VIHashResourceID_Icon(name), at, extent, from, mode, alpha, flags);
 }
-#endif
 
 // The icon between two caps.
 int VIUI::BlitAbilityIcon(VIVect2I at, int active, VIAlphaBlendMode mode, float alpha)

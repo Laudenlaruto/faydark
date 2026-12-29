@@ -77,6 +77,8 @@ void *memcpy(void *to, const void *from, unsigned int size);
 void audioDecBeginPut(AudioDec *decoder, unsigned char **first, int *firstSize, unsigned char **second, int *secondSize);
 void audioDecEndPut(AudioDec *decoder, int size);
 
+#ifdef NONMATCHING
+// 26/52: other registers for the two pieces.
 // The sound of the film goes into the ring of the decoder, in one or two pieces.
 int audioCallback(sceMpeg *mpeg, sceMpegCbDataStr *string, void *data)
 {
@@ -99,4 +101,5 @@ int audioCallback(sceMpeg *mpeg, sceMpegCbDataStr *string, void *data)
     audioDecEndPut(&audioDec, string->len);
     return 1;
 }
+#endif
 }

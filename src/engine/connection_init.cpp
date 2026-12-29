@@ -56,7 +56,7 @@ public:
     char padB0[0xB4 - 0xB0];
     int fB4;
     char padB8[0x1120 - 0xB8];
-    unsigned short f1120;
+    short f1120;
     unsigned char rttIndex; // 0x1122
     char pad1123;
     unsigned short rttMax;        // 0x1124
@@ -169,7 +169,7 @@ void connection_terminate_reason(connection_t *a0, int a1, unsigned char a2)
 
 int connection_is_terminated(connection_t *a0)
 {
-    return (a0->f1120 >> 8) & 1;
+    return (a0->f1120 & 0x100) != 0;
 }
 
 void connection_close(connection_t *a0)
@@ -328,8 +328,6 @@ void connection_send(connection_t *connection, const void *data, int size, int f
     connection_send_internal(connection, (const unsigned char *)data, size, flags);
 }
 
-#ifdef NONMATCHING
-// 72/75: with -fno-thread-jumps retail's code comes out (see the hand-over notes).
 // Closed for good now, or as soon as everything is acknowledged.
 void connection_close_internal(connection_t *connection, int now)
 {
@@ -347,4 +345,3 @@ void connection_close_internal(connection_t *connection, int now)
         _endpoint_connection_destroy(connection, "../drdp/connection.cpp", 3838);
     }
 }
-#endif

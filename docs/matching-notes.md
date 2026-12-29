@@ -1160,3 +1160,6 @@ inline of its own (`area(r)`).
 - **The compiler cuts decimals off instead of rounding:** retail's 0.0999999940 is `0.1f`; `0.099999994f` gives one step too little. A comparison of the instructions does not show it, livecheck.sh does.
 - A helper's parameter that is constant at the call can be `const`: its test is then decided at once and leaves no label.
 - If a store sinks below a load, check the type of the field.
+
+- **A callee in front of its caller must have a real body** to have its effect on the caller's branches; an empty definition shows nothing.
+- -DNONMATCHING also switches on declarations in shared headers: judge a draft that is nearly exact with the guard opened in its file only, too.

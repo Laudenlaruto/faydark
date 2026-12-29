@@ -107,8 +107,8 @@ void bandwidth_process(bandwidth_t *pBandwidth, unsigned int now)
             _uassert("( 1000 * pBandwidth->m_iBytesRecvSinceLastSample ) / TimeSinceLastSample < INT_MAX", "../drdp/bandwidth.cpp", 45);
         pBandwidth->bps_sent = (1000 * pBandwidth->bytes_sent) / elapsed;
         pBandwidth->bps_recv = (1000 * pBandwidth->bytes_recv) / elapsed;
-        pBandwidth->f18 = now;
-        pBandwidth->bytes_recv = 0;
         pBandwidth->bytes_sent = 0;
+        pBandwidth->bytes_recv = 0;
+        pBandwidth->f18 = now;
     }
 }

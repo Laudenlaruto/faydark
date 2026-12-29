@@ -36,6 +36,8 @@ union VIVertexWord {
     int i[4];
 };
 
+enum VIMicroProgram { MICRO_NONE, MICRO_RASTER };
+
 class VIRaster {
 public:
     int Blit(int surface, unsigned int flags, const VIVect2I &at, VIAlphaBlendMode mode, float alpha);
@@ -82,7 +84,7 @@ public:
     char pad4BCC[0x4C24 - 0x4BCC];
     _sceDmaTag *dmaTag;         // 0x4C24
     char pad4C28[0x4C4C - 0x4C28];
-    int micro;                  // 0x4C4C: the program in VU1, 1 for the raster's own
+    VIMicroProgram micro;       // 0x4C4C: the program in VU1
 };
 
 int VIRaster::Blit(int surface, unsigned int flags, const VIVect2I &at, VIAlphaBlendMode mode, float alpha)
@@ -92,7 +94,7 @@ int VIRaster::Blit(int surface, unsigned int flags, const VIVect2I &at, VIAlphaB
     VIVect3 normal;
     VIRasterSurface *picture = surfaces[surface];
     VIMaterial *material = (VIMaterial *)blitMaterial;
-    if (micro != 1)
+    if (micro != MICRO_RASTER)
         UploadRasterMicro(&dmaTag);
     material->surface = surface;
     material->blendMode = mode;
@@ -201,8 +203,6 @@ int VIRaster::Blit(int surface, unsigned int flags, const VIVect2I &at, VIAlphaB
     return 0;
 }
 
-#ifdef NONMATCHING
-// 654/658 and 661/666: only the order of the stores that clear p and color in the first block differs.
 int VIRaster::Blit(int surface, unsigned int flags, const VIVect2I &at, const VIVect2I &from, const VIVect2I &size, VIAlphaBlendMode mode, float alpha)
 {
     VIVect2I p;
@@ -211,7 +211,7 @@ int VIRaster::Blit(int surface, unsigned int flags, const VIVect2I &at, const VI
     VIVect2 scale;
     VIRasterSurface *picture = surfaces[surface];
     VIMaterial *material = (VIMaterial *)blitMaterial;
-    if (micro != 1)
+    if (micro != MICRO_RASTER)
         UploadRasterMicro(&dmaTag);
     material->surface = surface;
     material->blendMode = mode;
@@ -330,7 +330,7 @@ int VIRaster::StretchBlit(int surface, unsigned int flags, const VIVect2I &at, c
     VIVect2 scale;
     VIRasterSurface *picture = surfaces[surface];
     VIMaterial *material = (VIMaterial *)blitMaterial;
-    if (micro != 1)
+    if (micro != MICRO_RASTER)
         UploadRasterMicro(&dmaTag);
     material->surface = surface;
     material->blendMode = mode;
@@ -440,4 +440,3 @@ int VIRaster::StretchBlit(int surface, unsigned int flags, const VIVect2I &at, c
     FlushDMABufferIfFull();
     return 0;
 }
-#endif

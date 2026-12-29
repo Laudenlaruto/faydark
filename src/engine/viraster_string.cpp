@@ -166,7 +166,6 @@ int VIRaster::DrawString(int index, const VIVect2I &at, const VIColor32F &newCol
     return 0;
 }
 
-#ifdef NONMATCHING
 // 228/237: the registers in the loop over the widths.
 int VIRaster::DrawCenteredString(int index, const VIVect2I &at, const VIColor32F &newColor, const char *text, unsigned int how)
 {
@@ -179,9 +178,12 @@ int VIRaster::DrawCenteredString(int index, const VIVect2I &at, const VIColor32F
     if (AddMaterial(font->material, &dmaTag) < 0)
         return -1;
     int i;
+    int letter;
     int width = 0;
-    for (i = 0; i < count; i++)
-        width += font->letters[letters[i]].width + 1;
+    for (i = 0; i < count; i++) {
+        letter = letters[i];
+        width += font->letters[letter].width + 1;
+    }
     min = at;
     switch (how) {
     case 1:
@@ -202,7 +204,8 @@ int VIRaster::DrawCenteredString(int index, const VIVect2I &at, const VIColor32F
     max[1] += font->height;
     for (i = 0; i < count; i++) {
         BeginTriFan();
-        int image = font->letters[letters[i]].image;
+        letter = letters[i];
+        int image = font->letters[letter].image;
         Color(newColor);
         max[0] = min[0] + font->letters[letters[i]].width;
         UV(font->images[image].uv[0]);
@@ -218,9 +221,7 @@ int VIRaster::DrawCenteredString(int index, const VIVect2I &at, const VIColor32F
     }
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
 // As the one above.
 int VIRaster::DrawCenteredString(int index, const VIVect2I &at, const VIColor32F &newColor, const unsigned short *text, unsigned int how)
 {
@@ -233,9 +234,12 @@ int VIRaster::DrawCenteredString(int index, const VIVect2I &at, const VIColor32F
     if (AddMaterial(font->material, &dmaTag) < 0)
         return -1;
     int i;
+    int letter;
     int width = 0;
-    for (i = 0; i < count; i++)
-        width += font->letters[letters[i]].width + 1;
+    for (i = 0; i < count; i++) {
+        letter = letters[i];
+        width += font->letters[letter].width + 1;
+    }
     min = at;
     switch (how) {
     case 1:
@@ -256,7 +260,8 @@ int VIRaster::DrawCenteredString(int index, const VIVect2I &at, const VIColor32F
     max[1] += font->height;
     for (i = 0; i < count; i++) {
         BeginTriFan();
-        int image = font->letters[letters[i]].image;
+        letter = letters[i];
+        int image = font->letters[letter].image;
         Color(newColor);
         max[0] = min[0] + font->letters[letters[i]].width;
         UV(font->images[image].uv[0]);
@@ -272,4 +277,3 @@ int VIRaster::DrawCenteredString(int index, const VIVect2I &at, const VIColor32F
     }
     return 0;
 }
-#endif

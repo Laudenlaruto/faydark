@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): drawing of textures, playing of sprites, floors
+- Matched (15): unet_get_local_address__FP11ipaddress_t, bandwidth_process__FP11bandwidth_tUi, connection_close_internal__FP12connection_ti, Blit__8VIRasteriUiRC8VIVect2IN2316VIAlphaBlendModef, StretchBlit__8VIRasteriUiRC8VIVect2IN3316VIAlphaBlendModef, Copy__19VIStreamAudioSpriteR7VISceneP8VIRasterP13VISoundDeviceR9VICollidei, BlitEx__4VIUI9VIUITexIdG8VIVect2I16VIAlphaBlendModefUi, BlitEx__4VIUI9VIUITexIdG8VIVect2IT216VIAlphaBlendModefUi, Blit__4VIUI9VIUITexIdG8VIVect2I, Blit__4VIUI9VIUITexIdG8VIVect2IT2, floorDraw__Fv, DrawCenteredString__8VIRasteriRC8VIVect2IRC10VIColor32FPCcUi, DrawCenteredString__8VIRasteriRC8VIVect2IRC10VIColor32FPCUsUi, ProcessPlayList__9VIHSpriteiR7VIScene, ProcessPlayTiming__9VIHSpriteiR7VIScene.
+- Wrong decimals corrected in the drafts of Player::playerMove, Boat::set and SkulBoat::set.
+
 ## 2026-12-29 (interactive): terrain, scenes, connections, names of resources
 - Matched (12): msg_run__9Savepoint, GetHitPoint__13VIPickSegment, drdp_create_addr__FPP6drdp_tPC11drdp_addr_tiUibPvPFP6drdp_tP12connection_t_vT6PFP6drdp_tUl_vii, drdp_endpoint_create__FP6drdp_tPP10endpoint_t, drdp_master_send_route_table__FP6drdp_tP12connection_t, SetCamera__11VIFlyCameraR8VICameraR7VIScene, VIHashResourceID_Icon__FPCc, VIHashResourceID_ItemIcon__FPCc, CalcTerrainCellBVolume__C7VIWorldiiR6VIBBox, CalcTerrainCell__C7VIWorldRC7VIVect3RiT2, CalcTerrainProfile__C7VIWorldRC7VIVect3, DrawCenteredString__8VIRasteriRC7VIVect3RC10VIColor32FPCc.
 

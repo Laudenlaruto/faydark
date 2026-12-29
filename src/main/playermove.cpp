@@ -82,12 +82,12 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
                 float turn = abs(dir - heading) * (1.0f / 5500.0f);
                 if (turn > 1.0f)
                     turn = 1.0f;
-                animation.slots[5].f18 += turn * 0.99999994f;
+                animation.slots[5].f18 += turn * 0.99999995f;
             }
             heading = lerpShortRot(heading, dir, 0.2f, -1.0f, -1.0f);
         } else if (mode != 3) {
             if (mode == 4) {
-                heading = lerpShortRot(heading, dir, 0.0513676591f, -1.0f, -1.0f);
+                heading = lerpShortRot(heading, dir, 0.05136766f, -1.0f, -1.0f);
             } else if (mode == 6) {
                 heading = lerpShortRot(heading, dir, speed * 0.08f, -1.0f, -1.0f);
             } else if (shipOn) {

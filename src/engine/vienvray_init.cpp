@@ -17,6 +17,8 @@ public:
     float hit;                  // 0x38
 };
 
+#ifdef NONMATCHING
+// 57/58: one branch goes one instruction further.
 int VIEnvRay::Init(const VIVect3 &from, const VIVect3 &to, unsigned int newFlags)
 {
     start = from;
@@ -32,6 +34,7 @@ int VIEnvRay::Init(const VIVect3 &from, const VIVect3 &to, unsigned int newFlags
     hit = 1.0f;
     return 0;
 }
+#endif
 
 VIVect3 VIEnvRay::GetHitPoint() const
 {
