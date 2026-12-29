@@ -10,13 +10,13 @@ int item::createRandomByDropLevel(description *out, short level, int unused)
     int useSuffix = 0;
     int n = 0;
     int kind = syncRand() % 65536;
-    if (kind < 30000) {
+    if (kind < 30000)
         kind = 0;
-    } else if (kind > 59999) {
+    else if (kind < 60000)
+        kind = 1;
+    else {
         kind = 2;
         useSuffix = 1;
-    } else {
-        kind = 1;
     }
     if (syncRand() % 65536 < 3000)
         useSuffix = 1;

@@ -1,5 +1,6 @@
 // VIWndMessage: a text in a window with one or two answers below it. The classes are partial.
 #define VIWNDMESSAGE_WHOLE
+#define VIWNDMESSAGE_DRAW
 #include "viuiwindow.h"
 
 #ifdef NONMATCHING
@@ -46,4 +47,39 @@ void VIWndMessage::OnKeyDown(int key)
         mUI->SoundPlay(selection ? VIUISOUND_BACK : VIUISOUND_OK);
         break;
     }
+}
+
+// `line` is not used: retail's frame is 0x240 (0x010C0F20) and nothing touches sp+16 to sp+527.
+void VIWndMessage::OnDrawSelf()
+{
+    VIUI *ui = UI();
+    ui->Begin2D();
+    int columns[2];
+    unsigned short line[256];
+    int third = window.Width() / 3;
+    columns[0] = third;
+    columns[1] = third * 2;
+    window.Draw();
+    window.TextBox(text, 40, 1, window.Width() - 80, rows - 2, VIUICOLOR_NORMAL, 8);
+    switch (prompt) {
+    case 0:
+        window.TextBox(PromptText(UI()->GetString(786), 1), 0, rows - 1, window.Width(), 1, VIUICOLOR_NORMAL, 8);
+        break;
+    case 1:
+        window.TextBox(PromptText(UI()->GetString(786), selection == 0), columns[0] - 100, rows - 1, 200, 1, VIUICOLOR_NORMAL, 8);
+        window.TextBox(PromptText(UI()->GetString(753), selection == 1), columns[1] - 100, rows - 1, 200, 1, VIUICOLOR_NORMAL, 8);
+        break;
+    case 2:
+        window.TextBox(PromptText(UI()->GetString(21), selection == 0), columns[0] - 100, rows - 1, 200, 1, VIUICOLOR_NORMAL, 8);
+        window.TextBox(PromptText(UI()->GetString(22), selection == 1), columns[1] - 100, rows - 1, 200, 1, VIUICOLOR_NORMAL, 8);
+        break;
+    }
+    ui->End2D();
+}
+
+void VIWndMessage::Setup(const char *newTitle, const char *newText, VIMESSAGEPROMPT newPrompt, const VIVect2I &newAt, int newWidth)
+{
+    unsigned short buffer[256];
+    VIString::str8to16(buffer, sizeof(buffer), newText);
+    Setup(newTitle, buffer, newPrompt, newAt, newWidth);
 }

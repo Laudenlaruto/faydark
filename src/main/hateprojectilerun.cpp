@@ -78,7 +78,8 @@ void HateProjectile::msg_run()
 {
     Point3 lo, hi;
     GameObject *hit = 0;
-    int left = endFrame - frameNm + 180;
+    int left = endFrame + 180;
+    left -= frameNm;
     float timeLeft = left;
     soundChangeSequenceVolume(sound, 1.0f);
     pos.x += icos(heading) * f5C * 0.016666666f;

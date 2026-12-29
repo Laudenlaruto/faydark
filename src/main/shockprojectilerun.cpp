@@ -62,7 +62,8 @@ void ShockProjectile::msg_run()
 {
     Point3 lo, hi;
     GameObject *hit = 0;
-    int left = endFrame - frameNm + 300;
+    int left = endFrame + 300;
+    left -= frameNm;
     float timeLeft = left;
     soundChangeSequenceVolume(*(int *)pad5C, 1.0f);
     pos.x += dir.x;

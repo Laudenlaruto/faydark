@@ -1,30 +1,37 @@
 // item::create (main/item), on its own.
 #include "gameobject.h"
 
-#ifdef NONMATCHING
-// 1311 of 1352, same size: all that differs is the start of the loop in the inlined setAttribute, 41 times (0x00106184): retail has -1, the pointer to the
-// values (+0x2A), then the pointer to the types (+0x24), ours the last one first. Tried: with a second index for the types and `k++, i++` the start is retail's,
-// but the end of the loop is turned round (1270); with one index for both, (d->attributes + i)->type gives the start, but the values get no pointer of
-// their own, because gcse shares i * 8 between the test and the stores (1368 instructions).
 extern "C" char *strchr(const char *, int);
 extern "C" char *strcpy(char *, const char *);
 extern "C" int strcmp(const char *, const char *);
 extern "C" int sscanf(const char *, const char *, ...);
 extern "C" void *memset(void *, int, unsigned int);
 
-// Gives an item the attribute `type`, in the first place that is free or has it already.
-inline void setAttribute(item::description *d, int type, int value, int v1, int v2)
+struct Attribute {              // item::attribute with its three numbers as an array
+    short type;
+    short data[3];
+};
+struct AttributeSet {           // item::description from 0x04 on: retail reads the attributes through this address
+    char pad00[0x20];
+    Attribute attributes[4];
+    short type(int i) { return attributes[i].type; }
+    short value(int i) { return attributes[i].data[0]; }
+};
+inline AttributeSet *attributesOf(item::description *d) { return (AttributeSet *)((char *)d + 4); }
+
+// Stores the attribute in the slot that already holds `type`, else in the first free one. Returns whether there was one.
+inline bool setAttribute(item::description *d, int type, int value, int v1, int v2)
 {
-    int i = 0;
-    for (item::attribute *a = d->attributes; i < 4; i++, a++) {
-        if (a->type == -1 || a->type == type) {
-            a->type = type;
-            d->attributes[i].value = value;
-            d->attributes[i].v1 = v1;
-            d->attributes[i].v2 = v2;
-            break;
+    for (int i = 0; i < 4; i++) {
+        if (attributesOf(d)->type(i) == -1 || attributesOf(d)->type(i) == type) {
+            attributesOf(d)->attributes[i].type = type;
+            attributesOf(d)->attributes[i].data[0] = value;
+            attributesOf(d)->attributes[i].data[1] = v1;
+            attributesOf(d)->attributes[i].data[2] = v2;
+            return true;
         }
     }
+    return false;
 }
 
 // Makes an item from its name with what makes it special behind it ("sword+firedamage3-9+mesh2"). `named` looks among the items with a name of their own.
@@ -158,4 +165,3 @@ void item::create(char *name, description *d, int mesh, int named)
         d->flags = (d->flags & ~0xF800) | (n << 11);
     }
 }
-#endif

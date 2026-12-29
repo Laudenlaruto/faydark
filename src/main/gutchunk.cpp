@@ -1655,13 +1655,6 @@ void Shooter::msg_run()
     }
 }
 
-// Draft of a burning creature's flames: two passes over random points of its model's shadow, first fire (budget 16.59 per unit of
-// `intensity`) then smoke (3.76 per unit); at each point it throws sparks for as long as the point's size (squared) lasts, each
-// started at a random spot around the point and flung in a random direction (10 for fire, 9 for smoke) with a random particle parameter.
-// NONMATCHING, 309 of 381: only one thing is left. Retail loads 0.3 in each of the two arms (0x1DB034, 0x1DB17C), ours once before the loop, which costs a
-// saved register and renumbers the rest. With two different numbers there (0.9f / 3.0f in the second arm) everything else is exact. The compiler's loop
-// pass decides it by the size of the loop: ours has 239 instructions there, from about 245 on it leaves the constant where it is.
-#ifdef NONMATCHING
 static inline void set(Point3 *p, float x, float y, float z) { p->x = x; p->y = y; p->z = z; }
 static inline Point3 sphere()
 {
@@ -1682,6 +1675,9 @@ static inline Point3 times(Point3 a, float s) { return Point3(a.x * s, a.y * s, 
 
 static inline int roundTo(float f) { return (int)(f >= 0.0f ? f + 0.5f : f - 0.5f); }
 
+// A burning creature's flames: two passes over random points of its model's shadow, first fire (budget 16.59 per unit of
+// `intensity`) then smoke (3.76 per unit); at each point it throws sparks for as long as the point's size (squared) lasts, each
+// started at a random spot around the point and flung in a random direction (10 for fire, 9 for smoke) with a random particle parameter.
 void fxRunCreatureFire(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float f0,
                        float intensity, float drift, float f3)
 {
@@ -1689,12 +1685,17 @@ void fxRunCreatureFire(_modelHeader *model, AnimationState *anim, Point3 at, sho
         return;
     if (!model)
         return;
+    // Retail proves that a block ended here (the model is read from the stack again at 0x1DAD7C although $v0 still holds it), not what it said:
+    // f0 is not used below, so nothing of this is left. The words are those of fxRunCreatureFireBurst and fxRunCreatureShock, which clamp the
+    // same parameter in the same place.
+    if (f0 > 1.0f)
+        f0 = 1.0f;
     int count = modelGetNmShadowPoints(model);
     if (!count)
         return;
     int pass = 0;
     int n = roundTo(intensity * 16.593588f);
-again:
+again:      // not a loop statement: the compiler would align its head with nops, and retail has none here
         for (int i = 0; i < n; i++) {
             Point3 p, vel, push;
             float f;
@@ -1723,7 +1724,6 @@ again:
             goto again;
         }
 }
-#endif
 
 // The shimmer of an elemental creature: a particle at every sixth point of the shadow of its model (counting down), pushed
 // sideways by `drift` along its heading when that is not 0. Only when the creature is close to the camera.
@@ -2130,24 +2130,33 @@ void fxFlyingFire(Point3 *pos, Point3 *vel, float spread, float amount, bool beh
     }
 }
 
-// Gives an item the attribute `type`, in the first place that is free or has it already (as in itemcreate.cpp).
-static inline void giveAttribute(item::description *d, int type, int value, int v1, int v2)
+struct Attribute {              // item::attribute with its three numbers as an array
+    short type;
+    short data[3];
+};
+struct AttributeSet {           // item::description from 0x04 on: retail reads the attributes through this address
+    char pad00[0x20];
+    Attribute attributes[4];
+    short type(int i) { return attributes[i].type; }
+    short value(int i) { return attributes[i].data[0]; }
+};
+inline AttributeSet *attributesOf(item::description *d) { return (AttributeSet *)((char *)d + 4); }
+
+// Stores the attribute in the slot that already holds `type`, else in the first free one. Returns whether there was one.
+inline bool giveAttribute(item::description *d, int type, int value, int v1, int v2)
 {
-    int i = 0;
-    for (item::attribute *a = d->attributes; i < 4; i++, a++) {
-        if (a->type == -1 || a->type == type) {
-            a->type = type;
-            d->attributes[i].value = value;
-            d->attributes[i].v1 = v1;
-            d->attributes[i].v2 = v2;
-            break;
+    for (int i = 0; i < 4; i++) {
+        if (attributesOf(d)->type(i) == -1 || attributesOf(d)->type(i) == type) {
+            attributesOf(d)->attributes[i].type = type;
+            attributesOf(d)->attributes[i].data[0] = value;
+            attributesOf(d)->attributes[i].data[1] = v1;
+            attributesOf(d)->attributes[i].data[2] = v2;
+            return true;
         }
     }
+    return false;
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 148/160, same size: in the four loops of giveAttribute retail sets the pointer to the types (sp+36) after the constant -1 and
-// the pointer to the last value (0x1E09E8), ours before them.
 // Every 20 frames the fire burns what it touches: a player (attribute 0x15 worth 2 or 3 on the two harder difficulties, 1 otherwise)
 // or a creature (worth 8); nothing when the fire's owner is a player and the victim is one too.
 void LooseFire::msg_collision(GameObject *other)
@@ -2172,7 +2181,6 @@ void LooseFire::msg_collision(GameObject *other)
     }
     gameAttackResolver(other, 0, 0.0f, 0.0f, 10000000, 0, 0, 0x100C040, &desc, false);
 }
-#endif
 
 // The `short f54` of FireEffect is read signed (`lh`). A flickering flame: two sprites, an orange one on top of a glowing
 // yellow halo; both fade out over the last 32 frames.

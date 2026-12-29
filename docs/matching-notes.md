@@ -1193,3 +1193,7 @@ inline of its own (`area(r)`).
 
 - Check the content of a draft before calling the difference "only registers": displayItemStats and shopUnpackToGrid had such notes and real mistakes behind them.
 - One variable shared by several blocks gets another register priority than one per block. Declaration order gives the stack slots, assignment order the instructions.
+
+- `if (a >= b) return a; return b;` in an inline function keeps the branch; `?:` becomes max.s or min.s. If the last case of a switch has no break, its last call stays a jal.
+- Never compare strings in a listing that collapses spaces (DrawMainMenu has three in a row).
+- An invented virtual function in front of the destructor suppresses the table and the type description: read retail's _vt$ first.

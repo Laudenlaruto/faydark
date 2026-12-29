@@ -1,5 +1,6 @@
 // srs/VISceneFilter.
 
+#define VISCENEFILTER_TABLE
 #include "viscenefilter.h"
 
 int VISceneFilter::FilterActor(VIScene &scene, int actor)

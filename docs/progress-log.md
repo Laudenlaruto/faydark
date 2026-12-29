@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Engine windows and options, primitives; fxRunCreatureFire
+- Matched (27): OnKeyDown__12VIWndConnecti, OnMessage__12VIWndConnectP5VIWndiii, BeginConnect__12VIWndConnect, DnasErrorString__9VIWndDnasP14sceDNAS2Status, OnKeyDown__12VIWndOptionsi, OnMessage__12VIWndOptionsP5VIWndiii, Next__12VIWndOptions, Decrement__12VIWndOptions, Increment__12VIWndOptions, Select__12VIWndOptions, DrawMainMenu__12VIWndOptions, DrawGameOptions__12VIWndOptions, DrawSoundOptions__12VIWndOptions, Setup__12VIWndMessagePCcT115VIMESSAGEPROMPTRC8VIVect2Ii, __20VIWndGenericRenderer, _$_20VIWndGenericRenderer, GetValidMonth__20VIWndGenericRendererPCc, OnMessage__20VIWndGenericRendererP5VIWndiii, DrawBackdrop__20VIWndGenericRendererP4VIUIiPCUsT3, __tf20VIWndGenericRenderer, AddPage__20VIWndGenericRendererPCc, OnDrawSelf__12VIWndMessage, OnDrawSelf__10VIWndLegal, create__4itemPcPQ24item11descriptionii, msg_collision__9LooseFireP10GameObject, fxRunCreatureFire__FP12_modelHeaderP14AnimationStateG6Point3sP15FxCreatureStateffff, AddPlay__9VIHSpritei14VIPlaybackTypefR7VIScene.
+- fxRunCreatureFire clamps f0, which nothing reads afterwards: retail proves only that a block ends there (0x1dad6c to 0x1dad7c, the model is read from the stack again); fxRunCreatureFireBurst and fxRunCreatureShock clamp the same parameter in the same place.
+- Unused arrays the size of a hole in retail's frame: VIWndMessage::OnDrawSelf (512 bytes, 0x010c0f20), VIWndLegal::OnDrawSelf (32 bytes, 0x010bf8a8; the type is not known).
+
 ## 2026-12-29 (interactive): Fields instead of byte offsets in 148 functions
 - Matched (0): .
 - 148 functions in 52 files reach their data through fields of a structure instead of byte offsets and casts, all still exact: AutoObject, AutoProp and AddParticle (autoprop.h), the script machine (amx.h, new), Vehicle, the cat, the players data, Logitechs library.

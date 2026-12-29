@@ -69,7 +69,6 @@ class VIWndOptions : public VIWnd {
 public:
     int SaveAndExit();
     void Prev();
-    void Next();
     int Init(VIScene *scene);
 
     int f24;
@@ -124,34 +123,6 @@ void VIWndOptions::Prev()
         }
     }
 }
-
-#ifdef NONMATCHING
-// 56/62: retail keeps the old number for the test.
-void VIWndOptions::Next()
-{
-    if (page == -1) {
-        int old = cursor;
-        cursor = old + 1;
-        if (old < 3) {
-            window.ResetTickPulse();
-            mUI->SoundPlay((VIUISoundId)11);
-        } else {
-            mUI->SoundPlay((VIUISoundId)9);
-        }
-    } else {
-        int last[3] = { 2, 3, 3 };
-        if (VIGetFeatureFlags() & 0x100)
-            last[1] = 4;
-        if (item < last[page]) {
-            item++;
-            window.ResetTickPulse();
-            mUI->SoundPlay((VIUISoundId)11);
-        } else {
-            mUI->SoundPlay((VIUISoundId)9);
-        }
-    }
-}
-#endif
 
 int VIWndOptions::Init(VIScene *scene)
 {

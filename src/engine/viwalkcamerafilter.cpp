@@ -1,5 +1,6 @@
 // srs/VIWalkCameraFilter.
 
+#define VISCENEFILTER_TABLE
 #include "viscenefilter.h"
 
 class VIScene {

@@ -8,7 +8,11 @@ class VISceneFilter {
 public:
     int Init();
     int Init(int a);
+#ifdef VISCENEFILTER_TABLE       // set by the files that define a filter
     virtual int FilterActor(VIScene &scene, int actor);     // the table is at 0x10
+#else
+    int FilterActor(VIScene &scene, int actor);
+#endif
     int GetActor();
     int GetSprite();
     int GetAttachment();

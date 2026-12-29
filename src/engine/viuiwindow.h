@@ -39,8 +39,14 @@ public:
     static unsigned short *strcpy16(unsigned short *to, unsigned int size, const unsigned short *from);
     static unsigned short *strcat16(unsigned short *to, unsigned int size, const unsigned short *from);
     static unsigned short *strcat16(unsigned short *to, unsigned int size, const char *from);
+#ifdef VISTRING_COMPARE
+    static int strcmp16(const unsigned short *a, const unsigned short *b);
+#endif
     static int strlen16(const unsigned short *text);
     static unsigned short *strncpy16(unsigned short *to, unsigned int size, const unsigned short *from, int count);
+#ifdef VISTRING_SNPRINTF
+    static void snprintf(char *to, int size, const char *format, ...);
+#endif
     static void snprintf16(unsigned short *to, int size, const char *format, ...);
     static void snprintf16(unsigned short *to, int size, const unsigned short *format, ...);
 };
@@ -84,6 +90,9 @@ public:
     int Blit(int texture, VIVect2I at, VIAlphaBlendMode mode, float alpha, unsigned int flags);
     int Blit(VIUITexId texture, VIVect2I at);
     int BlitEx(VIUITexId texture, VIVect2I at, VIAlphaBlendMode mode, float alpha, unsigned int flags);
+#ifdef VIUI_STRETCHBLIT
+    int StretchBlitEx(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBlendMode mode, float alpha);
+#endif
     int BlitRect(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBlendMode mode, float alpha);
     int BlitHorz(VIVect2I at, VIUITexId texture, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags);
     int BlitVert(VIVect2I at, VIUITexId texture, int height, VIAlphaBlendMode mode, float alpha, unsigned int flags);
@@ -113,7 +122,11 @@ public:
     int unknown34;
     VIFont font;                // 0x38
     VIRaster *raster;           // 0x48
+#ifdef VIUI_SOUNDDEVICE
+    class VISoundDevice *soundDevice;   // 0x4C
+#else
     int unknown4C;
+#endif
     VIDictionary *dictionary;   // 0x50
 };
 
@@ -142,6 +155,9 @@ public:
     void ResetTickPulse();
     float TickPulse() const;
     void DrawFrame(int column, int row, int width, int rows, unsigned int flags);
+#ifdef VIUIWINDOW_HSCROLL
+    void DrawHScroll(int column, int row, int width, float amount, unsigned int flags);
+#endif
 #ifdef VIUIWINDOW_VSCROLL
     void DrawFrameVScroll(int column, int row, int width, int rows, float amount);
 #endif
@@ -189,6 +205,9 @@ public:
 #endif
     static VIUI *UI() { return mUI; }
     VIApp *GetAppPtr();
+#ifdef VIWND_SETAPPPTR
+    void SetAppPtr(void *app);
+#endif
     void SetFocus(VIWnd *child, bool now);
     void AddChild(VIWnd *child);
     void RemoveChild(VIWnd *child);
@@ -212,6 +231,12 @@ class VIWndMessage : public VIWnd {
 public:
     void Setup(const unsigned short *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &at, int width);
 #ifdef VIWNDMESSAGE_WHOLE
+#ifdef VIWNDMESSAGE_DRAW
+    virtual void OnDrawSelf();
+    const unsigned short *PromptText(const unsigned short *text, int marked);
+    void Setup(const char *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &at, int width);
+    void Setup(const char *title, const char *text, VIMESSAGEPROMPT prompt, const VIVect2I &at, int width);
+#endif
     virtual void OnKeyDown(int key);
 
     int unknown24;

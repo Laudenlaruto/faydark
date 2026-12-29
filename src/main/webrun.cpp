@@ -20,19 +20,19 @@ inline float distance2(const Point3 &a, const Point3 &b)
 }
 
 #ifdef NONMATCHING
-// NONMATCHING 246/278, same size and frame: &from is computed once more than in retail (s2 and its copy s1), so now has s4 instead of s2, and the
-// distance test loads at.z before the x and y of both places.
+// Draft, 263 of 278, same size and frame: only the registers of `i` and `now` ($s3 and $s2 in retail) are the other way round.
 // It flies on, three steps a frame; on the ground, or at something that is no creature, it becomes a trap. Whom it catches it pulls to p until it tears.
 void Web::run(Point3 p, int now)
 {
     if (now < f2C) {
         if (!f0C) {
+            Point3 *here = &from;
             for (int i = 0; i < 3; i++) {
                 from.x += to.x * (1.0f / 60.0f);
                 from.y += to.y * (1.0f / 60.0f);
                 from.z += to.z * (1.0f / 60.0f);
                 if (from.z <= worldFindHeight(world, from, 5.0f)) {
-                    new (blockAlloc(sizeof(WebTrap))) WebTrap(p, from);
+                    new (blockAlloc(sizeof(WebTrap))) WebTrap(p, *here);
                     breakWeb();
                     break;
                 }
@@ -43,7 +43,7 @@ void Web::run(Point3 p, int now)
                         } else {
                             Point3 at = ((GameObject *)target.first->object)->pos;
                             at.z += ((GameObject *)target.first->object)->height * 0.5f;
-                            if (sqrtf((at.x - from.x) * (at.x - from.x) + (at.y - from.y) * (at.y - from.y)) < ((GameObject *)target.first->object)->radius) {
+                            if (distance2(at, *here) < ((GameObject *)target.first->object)->radius) {
                                 f0C = true;
                                 f2C = pad34 + now;
                                 active = 5;
@@ -51,7 +51,7 @@ void Web::run(Point3 p, int now)
                             }
                         }
                     } else {
-                        new (blockAlloc(sizeof(WebTrap))) WebTrap(p, from);
+                        new (blockAlloc(sizeof(WebTrap))) WebTrap(p, *here);
                         breakWeb();
                         break;
                     }

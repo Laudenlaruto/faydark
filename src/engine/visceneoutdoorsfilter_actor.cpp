@@ -1,4 +1,5 @@
 // VISceneOutdoorsFilter: actors without the indoor flag pass.
+#define VISCENEFILTER_TABLE
 #include "viscenefilter.h"
 
 struct VISceneFilterActor {

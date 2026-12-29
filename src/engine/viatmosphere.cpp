@@ -1,4 +1,5 @@
 // Small accessors of srs/VIAtmosphere. The classes are partial: only the members these functions touch.
+#define VISCENEFILTER_TABLE
 #include "viscenefilter.h"
 
 class WeatherFilter : public VISceneFilter {
