@@ -1266,34 +1266,10 @@ extern float trailUV[10] asm("uvtab.888");
 extern char vu1swooshstart[] asm("vu1mapend");
 extern char vu1swooshend[];
 void endLightning(Bolt *b);
-static inline void setRef(Packet &pk, «t:void *data¦int data», «z:int¦long¦unsigned» size)
-{
-    pk.tag = pk.cur;
-    «d:*(unsigned long *)pk.tag = ((long)(int)data << 32) | size | 0x30000000;¦*(unsigned long *)pk.tag = ((unsigned long)(unsigned)data << 32) | size | 0x30000000;¦*(unsigned long *)pk.tag = ((long)(unsigned)data << 32) | size | 0x30000000;¦*(unsigned long *)pk.tag = ((unsigned long)(unsigned)data << 32) | (unsigned)size | 0x30000000;¦*(unsigned long *)pk.tag = ((long)(int)data << 32) | (unsigned long)(unsigned)size | 0x30000000;¦long tag = (long)(int)data << 32;
-    tag |= size;
-    tag |= 0x30000000;
-    *(long *)pk.tag = tag;¦long tag = ((long)(int)data << 32) | size;
-    *(long *)pk.tag = tag | 0x30000000;¦*(long *)pk.tag = size | ((long)(int)data << 32) | 0x30000000;¦*(unsigned long *)pk.tag = ((long)(int)data << 32) | (size | 0x30000000L);»
-}
-static inline void setCodes(Packet &pk, unsigned a, unsigned b)
-{
-«p:    pk.cur[3] = b;
-    pk.cur[2] = a;
-    pk.cur += 4;
-¦    pk.cur[2] = a;
-    pk.cur[3] = b;
-    pk.cur += 4;
-¦    unsigned *q = pk.cur;
-    pk.cur = q + 4;
-    q[2] = a;
-    q[3] = b;
-»}
 static inline void refCodes(Packet &pk, void *data, int size, unsigned a, unsigned b)
 {
     pk.tag = pk.cur; *(unsigned long *)pk.tag = ((long)(int)data << 32) | size | 0x30000000; pk.cur[2] = a; pk.cur[3] = b; pk.cur += 4;
 }
-static inline int minI(int a, int b) { return a < b ? a : b; }
-static inline void putTag(Packet &pk, int nloop, int eop, unsigned hi, unsigned regs, unsigned last) { pk.put(nloop | (eop << 15)); pk.put(hi); pk.put(regs); pk.put(last); }
 static inline void mscalInt(Packet &pk, int code) { pk.tag = pk.cur; ((unsigned long *)pk.cur)[0] = 0x10000000; ((unsigned long *)pk.cur)[1] = code; pk.cur += 4; }
 static inline void closeState(Packet &pk, unsigned *q) { *(unsigned long *)pk.gif |= (((unsigned long *)pk.cur - (unsigned long *)pk.gif) - 2) >> 1; *q = 0x50000000 | (((char *)pk.cur - (char *)q - 4) >> 4); unsigned char *c = (unsigned char *)pk.cur; pk.vif = q; while ((int)c & 0xF) *c++ = 0; pk.cur = (unsigned *)c; }
 static inline unsigned *startDirect(Packet &pk) { unsigned *q = pk.cur; pk.cur = q + 1; return q; }
@@ -1301,8 +1277,7 @@ static inline int loadProgram(Packet &pk, char *end, char *start)
 {
     int size = (end - start + 15) >> 4 << 4;
     int at = (0x4000 - size) >> 3;
-    setRef(pk, «t:¦(int)»start, size >> 4);
-    setCodes(pk, 0, at | 0x4A000000 | ((size >> 3) << 16));
+    refCodes(pk, start, size >> 4, 0, at | 0x4A000000 | ((size >> 3) << 16));
     return at;
 }
 void drawTrails()
@@ -1311,9 +1286,7 @@ void drawTrails()
         Bolt *b = &bolt[i];
         if (!b->live)
             continue;
-        int now = frameNm;
-        if (b->netStep)
-            now = trueNetFrameNm;
+        int now = b->netStep ? trueNetFrameNm : frameNm;
         if (now > b->endFrame) {
             endLightning(b);
             continue;
@@ -1324,8 +1297,7 @@ void drawTrails()
         linePos = 0;
         b->trailA->tail = b->trailA->head = 0;
         b->trailB->tail = b->trailB->head = 0;
-        b->trailA->age = 0;
-        b->trailB->age = 0;
+        b->trailB->age = b->trailA->age = 0;
         unsigned saved = eRandState;
         eRandState = frameNm * 553 + i * 1011;
         drawFractalLine(b, b->from, b->to, 1.0f, b->depth);
@@ -1345,7 +1317,7 @@ void drawTrails()
     pk.setReg(GS_DTHE, 0);
     closeState(pk, direct);
     pk.closeCnt();
-    int program = loadProgram(pk, vu1swooshend, vu1swooshstart);
+    int program = 0x14000000 | loadProgram(pk, vu1swooshend, vu1swooshstart);
     int buffer = 0;
     for (int i = 0; i < 64; i++) {
         Trail *t = &trails[i];
@@ -1385,8 +1357,7 @@ void drawTrails()
             pk.setReg(GS_ALPHA, 72);
         else
             pk.setReg(GS_ALPHA, 68);
-        float base = 524288.0f;
-        pk.putFloat(base);
+        pk.putFloat(524288.0f);
         pk.putFloat(trailUV[t->f406] + 524288.5f);
         pk.putFloat(128.0f / t->lifetime);
         pk.putFloat(t->width * 40);
@@ -1400,20 +1371,19 @@ void drawTrails()
         int tail = t->tail & 0xFE;
         int n = (t->head - tail) & 0x7F;
         while (n > 0) {
-            int c = n > 32 ? 32 : n;
-            if (c > 128 - tail)
+            int c = 32;
+            if (n < 33)
+                c = n;
+            if (128 - tail < c)
                 c = 128 - tail;
             int num = (c + 1) & ~1;
             int at = 128 - c + buffer;
-            setRef(pk, «t:¦(int)»&t->points[tail], num * 8 >> 4);
-            setCodes(pk, 0x04000000 | at, unpackCode(at, num, 3, 1));
-«o:            n -= c;
-            tail = (tail + c) & 0x7F;
-¦            tail = (tail + c) & 0x7F;
+            refCodes(pk, &t->points[tail], num * 8 >> 4, 0x04000000 | at, unpackCode(at, num, 3, 1));
             n -= c;
-»            buffer ^= 0x200;
+            tail = (tail + c) & 0x7F;
+            buffer ^= 0x200;
             if (t->flags & 2) {
-                mscalInt(pk, program | 0x14000000);
+                mscalInt(pk, program);
             } else {
                 mscalInt(pk, 0x14000026);
             }

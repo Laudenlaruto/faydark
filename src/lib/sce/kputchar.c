@@ -15,8 +15,6 @@ extern int kputs(const char *s);
 extern int kputchar(int c);
 extern void _printf(const char *fmt, va_list args);
 
-#ifdef NONMATCHING
-/* Not matching: retail leaves the return's delay slot empty after the store. */
 int kputchar(int c)
 {
     while (SIO_ISR & 0x8000)
@@ -24,7 +22,6 @@ int kputchar(int c)
     SIO_TXFIFO = c;
     return c;
 }
-#endif
 
 void deci2Putchar(int c)
 {

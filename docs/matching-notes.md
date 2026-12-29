@@ -1163,3 +1163,8 @@ inline of its own (`area(r)`).
 
 - **A callee in front of its caller must have a real body** to have its effect on the caller's branches; an empty definition shows nothing.
 - -DNONMATCHING also switches on declarations in shared headers: judge a draft that is nearly exact with the guard opened in its file only, too.
+
+- **-fcheck-new (engine):** write plain `new X(...)`; retail tests the result of every new.
+- The compiler orders some tables by the memory addresses of names: an unrelated declaration can change a function (viwndgenericrenderer_key.cpp: do not touch its declarations).
+- An address that is split oddly (this+8, then +0x1A0) means the layout of the struct is wrong.
+- A literal given to an inlined function is loaded late only if the parameter is const, in the class's declaration too.

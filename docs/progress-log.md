@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): -fcheck-new for the engine
+- Matched (25): sceScfGetLanguage, sceScfGetTimeZone, sceScfGetDateNotation, sceScfGetSummerTime, sceScfGetTimeNotation, frombcd, AdjustTime, SetNextComp, TimerBusClock2Freq, TimerFreq2BusClock, iRotateThreadReadyQueue, topThread, kputchar, sceSifResetIop, EndTimer, iAllocTimerCounter, iFreeTimerCounter, iGetTimerUsedUnusedCounters, iStartTimerCounter, iStopTimerCounter, SetTimerCount, iSuspendThread, iWakeupThread, DelayThread, _DelayThreadHandler.
+- src/engine is compiled with -fcheck-new: plain `new X(...)` gives retail's test of the result; `operator new(...) throw()` and the placement spelling are no longer needed.
+- src/lib/sce is compiled with ee-gcc2.9-991111-01, Sony's own release.
+- Not accepted: SkillBlunt's, SkillSlashing's and SkillResistPoison's type descriptions, which need a flag nothing else uses.
+- tools/match.py reports a link that failed instead of comparing the .elf of the run before.
+
 ## 2026-12-29 (interactive): type descriptions, the generic renderer window
 - Matched (35): __tf10GameObject, __tf5Skill, __tf5Spell, __tf11SpellCharge, __tf17SpellDiseaseTrail, __tf18SpellDiseaseShield, __tf17SpellConvertEnemy, __tf18SpellConvertUndead, __tf12SpellCyclone, __tf18SpellDiseaseEffect, __tf15SpellFireFlares, __tf9SpellBash, __tf12SpellBlessed, __tf17SpellMinorHealing, __tf18SpellAncestralCall, __tf19SpellSummonSkeleton, __tf21SpellLightningWeapons, __tf16SpellFireWeapons, __tf16SpellColdWeapons, __tf16SpellCriticalHit, __tf15SpellHolyShield, __tf12SpellHealing, __tf16SpellConeOfFrost, __tf17SpellUndeadShield, __tf26SpellSecondaryUndeadShield, __tf18SpellHammerOfWrath, __tf15SpellConeOfFire, __tf15SpellWizardBeam, __tf22SpellRangerCriticalHit, __tf15SpellShieldBash, __tf22SpellPlanarSteelEffect, ActionOccured__20VIWndGenericRendererPCc, onGetGame__16VIRealmInterfaceiiPCUsT3iPv, OnKeyDown__20VIWndGenericRendereri, SetDefaultEntries__9VICSprite.
 - web.cpp: the old drafts are gone; their functions stand in files of their own.

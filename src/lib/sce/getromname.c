@@ -56,7 +56,7 @@ void adddate(sceCdCLOCK *t);
 void subdate(sceCdCLOCK *t);
 void AdjustTime(sceCdCLOCK *t, int minutes);
 extern void GetOsdConfigParam(ConfigParam *config);
-extern void GetOsdConfigParam2(Config2Param *config, int size, int offset);
+extern int GetOsdConfigParam2(Config2Param *config, int size, int offset);
 
 static sceScfT10kConfig gConfig = { 540 };
 static char gRomName[15];
@@ -82,21 +82,23 @@ int IsT10K(void)
     return gRomName[4] == 'T';
 }
 
-#ifdef NONMATCHING
-/* Draft: 22/24: retail loads gConfig's address into v0, we get v1. */
 int sceScfGetLanguage(void)
 {
+    int r;
     ConfigParam config;
 
     GetOsdConfigParam(&config);
-    if (IsT10K())
-        return gConfig.language;
-    GetOsdConfigParam(&config);
-    if (config.version == 0)
-        return config.japLanguage;
-    return config.language;
+    if (IsT10K()) {
+        r = gConfig.language;
+    } else {
+        GetOsdConfigParam(&config);
+        if (config.version == 0)
+            r = config.japLanguage;
+        else
+            r = config.language;
+    }
+    return r;
 }
-#endif
 
 void sceScfSetT10kConfig(sceScfT10kConfig *config)
 {
@@ -123,84 +125,95 @@ int sceScfGetSpdif(void)
     return config.spdifMode;
 }
 
-#ifdef NONMATCHING
-/* Draft: 17/19: the same register. */
 int sceScfGetTimeZone(void)
 {
+    int r;
     ConfigParam config;
 
-    if (IsT10K())
-        return gConfig.timezone;
-    GetOsdConfigParam(&config);
-    return config.version ? config.timezoneOffset : 540;
+    if (IsT10K()) {
+        r = gConfig.timezone;
+    } else {
+        GetOsdConfigParam(&config);
+        if (config.version == 0)
+            r = 540;
+        else
+            r = config.timezoneOffset;
+    }
+    return r;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: 21/25. */
 int sceScfGetDateNotation(void)
 {
+    int r;
     ConfigParam config;
     Config2Param config2;
 
-    if (IsT10K())
-        return gConfig.dateNotation;
-    GetOsdConfigParam(&config);
-    if (config.version == 0)
-        return 0;
-    GetOsdConfigParam2(&config2, 1, 1);
-    return config2.dateFormat;
+    if (IsT10K()) {
+        r = gConfig.dateNotation;
+    } else {
+        GetOsdConfigParam(&config);
+        if (config.version == 0) {
+            r = 0;
+        } else {
+            GetOsdConfigParam2(&config2, 1, 1);
+            r = config2.dateFormat;
+        }
+    }
+    return r;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: 21/26. */
 int sceScfGetSummerTime(void)
 {
+    int r;
     ConfigParam config;
     Config2Param config2;
 
-    if (IsT10K())
-        return gConfig.summerTime;
-    GetOsdConfigParam(&config);
-    if (config.version == 0)
-        return 0;
-    GetOsdConfigParam2(&config2, 1, 1);
-    return config2.daylightSaving;
+    if (IsT10K()) {
+        r = gConfig.summerTime;
+    } else {
+        GetOsdConfigParam(&config);
+        if (config.version == 0) {
+            r = 0;
+        } else {
+            GetOsdConfigParam2(&config2, 1, 1);
+            r = config2.daylightSaving;
+        }
+    }
+    return r;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: 21/26. */
 int sceScfGetTimeNotation(void)
 {
+    int r;
     ConfigParam config;
     Config2Param config2;
 
-    if (IsT10K())
-        return gConfig.timeNotation;
-    GetOsdConfigParam(&config);
-    if (config.version == 0)
-        return 0;
-    GetOsdConfigParam2(&config2, 1, 1);
-    return config2.timeFormat;
+    if (IsT10K()) {
+        r = gConfig.timeNotation;
+    } else {
+        GetOsdConfigParam(&config);
+        if (config.version == 0) {
+            r = 0;
+        } else {
+            GetOsdConfigParam2(&config2, 1, 1);
+            r = config2.timeFormat;
+        }
+    }
+    return r;
 }
-#endif
 
 u_char tobcd(u_char v)
 {
     return v + (v / 10) * 6;
 }
 
-#ifdef NONMATCHING
-/* Draft: retail multiplies with `mult v1,a0; mflo v1`, we get the three-operand `mult v1,v1,a0`. */
 u_char frombcd(u_char v)
 {
     u_char hi = v >> 4;
 
-    return v - hi * 6;
+    hi *= 6;
+    return v - hi;
 }
-#endif
 
 void convertfrombcd(sceCdCLOCK *t)
 {
@@ -286,27 +299,26 @@ void subhour(sceCdCLOCK *t)
 }
 
 /* shift a BCD clock time by a number of minutes */
-#ifdef NONMATCHING
-/* Draft 34/35: the sum of the minutes has its add operands the other way round. */
 void AdjustTime(sceCdCLOCK *t, int minutes)
 {
+    int min;
+
     convertfrombcd(t);
-    minutes += t->minute;
-    if (minutes >= 0) {
-        while (minutes >= 60) {
+    min = t->minute + minutes;
+    if (min >= 0) {
+        while (min >= 60) {
             addhour(t);
-            minutes -= 60;
+            min -= 60;
         }
     } else {
-        while (minutes < 0) {
-            minutes += 60;
+        while (min < 0) {
+            min += 60;
             subhour(t);
         }
     }
-    t->minute = minutes;
+    t->minute = min;
     converttobcd(t);
 }
-#endif
 
 /* the console clock runs in JST: GMT is 9 hours earlier */
 void sceScfGetGMTfromRTC(sceCdCLOCK *rtc)

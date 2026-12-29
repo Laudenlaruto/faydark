@@ -226,11 +226,16 @@ SECTIONS {{
   /DISCARD/ : {{ *(.reginfo) *(.mdebug*) *(.pdr) *(.comment) *(.gnu.attributes) *(.MIPS.abiflags) *(.eh_frame) }}
 }}
 """)
+        Path(linked).unlink(missing_ok=True)  # a link that fails must not leave the function compared before
         r = subprocess.run([f"{BIN}ld", "-EL", "-m", "elf32lr5900", "-nostdlib", "--no-check-sections", "-e", "0",
                             "--noinhibit-exec", "-T", str(script), "-o", str(linked), str(obj)],
                            capture_output=True, text=True)
         for l in sorted({l for l in r.stderr.splitlines() if "undefined reference" in l})[:5]:
             print("  ! " + l.split(": ", 1)[-1])
+        if not Path(linked).exists():
+            print(f"-- {pretty}: the link failed: " + " | ".join(r.stderr.splitlines()[:3]))
+            results[name] = False
+            continue
         got = read_at(linked, oaddr, size)
         want = read_at(ORIG, oaddr, osize)
         wrong = wrong_data(linked, placed) if got == want else []

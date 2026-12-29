@@ -40,9 +40,7 @@ extern sceSifCmdResetData rdata_008E20C0;
 extern const char D_0047B8F0[];         /* "rom0:UDNL " */
 extern const char D_0047B900[];         /* the "too long" message */
 
-#ifdef NONMATCHING
-/* 73 of 85, same size (83 aligned): only the lui of the sceSifGetReg argument is scheduled before the call, where
- * ours puts it in the delay slot. */
+/* resets the IOP with an image: the command is sent by DMA, the registers say when it is done */
 int sceSifResetIop(const char *arg, int flag)
 {
     sceSifDmaData dma;
@@ -75,7 +73,6 @@ int sceSifResetIop(const char *arg, int flag)
     }
     return 0;
 }
-#endif
 
 int sceSifIsAliveIop(void)
 {

@@ -44,7 +44,8 @@ src/main/typeinfo5.cpp  -finline-functions -fkeep-inline-functions
 # in the initialisers although they also exist as functions.
 # The older ee-as leaves `jr ra` its nop after the second half of a two-instruction macro (retail always does; 2.96's as fills it);
 # -mips4: no nop between a float compare and its branch (822 pairs in the engine, none with one).
-src/engine/*    -mcheck-zero-division -finline-functions -G0 --assembler=ee-gcc2.9-991111 -Wa,-mips4 -Isrc/lib/newlib-1.9.0/gccinc -include src/lib/newlib-1.9.0/wrap/malloc.h
+# -fcheck-new: retail tests what operator new returns, although its declaration has no throw() (createAccount and ten others)
+src/engine/*    -mcheck-zero-division -finline-functions -fcheck-new -G0 --assembler=ee-gcc2.9-991111 -Wa,-mips4 -Isrc/lib/newlib-1.9.0/gccinc -include src/lib/newlib-1.9.0/wrap/malloc.h
 # Retail addresses cerr and the malloc handler absolutely in the expanded allocator code.
 src/engine/sgivector_assign.cpp  -G0
 # Its vector members are written with the allocator expanded by hand.
@@ -57,7 +58,10 @@ src/lib/*       -mcheck-zero-division
 
 # Sony SDK 2.8 libraries (src/lib/sce/README.md): Sony built them with its egcs-based
 # ee-gcc 2.9-ee-991111 at -O2 -G0 (it turns a final void call into a bare `j`, which 2.96 never does)
-src/lib/sce/*   --compiler=ee-gcc2.9-991111 --assembler=ee-gcc2.96 -G0
+# (991111-01: the only one that puts retail's two nops in front of div.s, TimerBusClock2Freq)
+src/lib/sce/*   --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.96 -G0
+src/lib/sce/iopreset.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0
+src/lib/sce/kputchar.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0
 
 # GCC/libstdc++ runtime: the only code with exception data (.eh_frame FDEs,
 # __EXCEPTION_TABLE__); zero checks on (__divdi3 & co.).

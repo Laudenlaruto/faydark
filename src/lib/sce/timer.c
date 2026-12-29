@@ -6,7 +6,7 @@ typedef unsigned long u_long;
 typedef struct Counter {
     struct Counter *next;       /* 0x00: free list, or the queue ordered by deadline */
     struct Counter *prev;       /* 0x04 */
-    int id;                     /* 0x08: low bits of its id, 0 while free */
+    volatile int id;                     /* 0x08: low bits of its id, 0 while free */
     u_int flags;                /* 0x0C: 1 running, 2 has a handler */
     u_long base;                /* 0x10: bus time it was started at */
     u_long count;               /* 0x18: ticks counted before that */
@@ -20,11 +20,11 @@ typedef struct Counter {
 typedef struct Timer {
     u_long rollover;            /* 0x00: overflows of the hardware counter */
     int handlerId;              /* 0x08: of cbTimerHandler, negative while not initialised */
-    int serial;                 /* 0x0C: counters allocated so far */
-    int used;                   /* 0x10 */
+    volatile int serial;                 /* 0x0C: counters allocated so far */
+    volatile int used;                   /* 0x10 */
     Counter *free;              /* 0x14 */
     Counter *queue;             /* 0x18 */
-    int current;                /* 0x1C: id of the counter whose handler runs */
+    volatile int current;                /* 0x1C: id of the counter whose handler runs */
 } Timer;
 
 #define T2_COUNT (*(volatile u_int *)0x10001000)
@@ -33,7 +33,7 @@ typedef struct Timer {
 #define COUNTER_ID(c) (((u_int)(c) << 4) | (c)->id)
 #define COUNTER_OF(id) ((Counter *)(((u_int)(id) >> 10) << 6))
 
-/* shared with the interrupt handler */
+/* shared with the interrupt handler (cbTimerHandler): the fields it changes or tests are volatile, as retail's reads show */
 extern Timer g_Timer;
 extern Counter g_CounterBuf[128];
 
@@ -115,8 +115,6 @@ int InitTimer(u_int mode)
     return 0;
 }
 
-#ifdef NONMATCHING
-/* // FAKEMATCH: exact only with Timer.used declared volatile; 43/46 without. */
 int EndTimer(void)
 {
     int intr;
@@ -137,7 +135,6 @@ int EndTimer(void)
         EIntr();
     return 0;
 }
-#endif
 
 int GetTimerPreScaleFactor(void)
 {
@@ -185,8 +182,6 @@ int StopTimerSystemTime(void)
     return 1;
 }
 
-#ifdef NONMATCHING
-/* SetNextComp: 80/100 aligned, 0x170 vs 0x190: retail's 64-bit queue walk is laid out differently. */
 void SetNextComp(u_long now)
 {
     Counter *c = g_Timer.queue;
@@ -195,31 +190,31 @@ void SetNextComp(u_long now)
     u_int mode;
     int prescale;
 
-    if (g_Timer.current >= 0)
-        return;
-    mode = T2_MODE;
-    if (c == 0) {
-        SetT2_COMP(0);
-        SetT2_MODE(mode & ~0x800);
-        return;
-    }
-    next = c->compare + c->base - c->count;
-    for (c = c->next; c != 0; c = c->next) {
-        t = c->compare + c->base - c->count;
-        if (t >= next + 0x7333)
-            break;
-        next = t;
-    }
-    prescale = mode & 3;
-    if ((long)(next - now) < 0x7333) {
-        SetT2_COMP(T2_COUNT + (int)(0x7333UL >> (prescale * 4)));
-        SetT2_MODE(mode & ~0x800);
-    } else {
-        SetT2_MODE(mode & ~0x800);
-        SetT2_COMP(next >> (prescale * 4));
+    if (g_Timer.current < 0) {
+        mode = T2_MODE;
+        if (c == 0) {
+            SetT2_COMP(0);
+            SetT2_MODE(mode & ~0x800);
+        } else {
+        next = c->compare + c->base - c->count;
+        for (c = c->next; c; c = c->next) {
+            t = c->compare + c->base - c->count;
+            if (t < next + 0x7333)
+                next = t;
+            else
+                break;
+        }
+        prescale = mode & 3;
+        if ((long)(next - now) < 0x7333) {
+            SetT2_COMP(T2_COUNT + (int)(0x7333UL >> (prescale * 4)));
+            SetT2_MODE(mode & ~0x800);
+        } else {
+            SetT2_MODE(mode & ~0x800);
+            SetT2_COMP(next >> (prescale * 4));
+        }
+        }
     }
 }
-#endif
 
 void InsertAlarm(Counter *c)
 {
@@ -355,8 +350,6 @@ u_long GetTimerSystemTime(void)
 }
 #endif
 
-#ifdef NONMATCHING
-/* // FAKEMATCH: exact only with Timer.serial and Counter.id declared volatile; 22/28 without. */
 int iAllocTimerCounter(void)
 {
     Counter *c = g_Timer.free;
@@ -372,7 +365,6 @@ int iAllocTimerCounter(void)
     c->id = ((g_Timer.serial << 1) & 0x3fe) | 1;
     return COUNTER_ID(c);
 }
-#endif
 
 int AllocTimerCounter(void)
 {
@@ -386,8 +378,6 @@ int AllocTimerCounter(void)
     return ret;
 }
 
-#ifdef NONMATCHING
-/* 38/40 aligned; exact with Timer.used volatile (FAKEMATCH). */
 int iFreeTimerCounter(int id)
 {
     Counter *c = COUNTER_OF(id);
@@ -405,7 +395,6 @@ int iFreeTimerCounter(int id)
     g_Timer.used--;
     return 0;
 }
-#endif
 
 int FreeTimerCounter(int id)
 {
@@ -419,8 +408,6 @@ int FreeTimerCounter(int id)
     return ret;
 }
 
-#ifdef NONMATCHING
-/* // FAKEMATCH: exact only with Timer.used declared volatile; 18/20 without. */
 int iGetTimerUsedUnusedCounters(int *used, int *unused)
 {
     if (g_Timer.handlerId < 0)
@@ -431,7 +418,6 @@ int iGetTimerUsedUnusedCounters(int *used, int *unused)
         *unused = 128 - g_Timer.used;
     return 0;
 }
-#endif
 
 int GetTimerUsedUnusedCounters(int *used, int *unused)
 {
@@ -445,8 +431,6 @@ int GetTimerUsedUnusedCounters(int *used, int *unused)
     return ret;
 }
 
-#ifdef NONMATCHING
-/* // FAKEMATCH: exact only with Timer.current declared volatile; 41/43 without. */
 int iStartTimerCounter(int id)
 {
     Counter *c = COUNTER_OF(id);
@@ -467,7 +451,6 @@ int iStartTimerCounter(int id)
     }
     return 0;
 }
-#endif
 
 int StartTimerCounter(int id)
 {
@@ -481,8 +464,6 @@ int StartTimerCounter(int id)
     return ret;
 }
 
-#ifdef NONMATCHING
-/* // FAKEMATCH: exact only with Timer.current declared volatile; 47/49 without. */
 int iStopTimerCounter(int id)
 {
     Counter *c = COUNTER_OF(id);
@@ -505,7 +486,6 @@ int iStopTimerCounter(int id)
     }
     return 1;
 }
-#endif
 
 int StopTimerCounter(int id)
 {
@@ -519,8 +499,6 @@ int StopTimerCounter(int id)
     return ret;
 }
 
-#ifdef NONMATCHING
-/* SetTimerCount: 48/51 aligned, the order of the two stores after iGetTimerSystemTime. */
 u_long SetTimerCount(int id, u_long count)
 {
     Counter *c = COUNTER_OF(id);
@@ -536,9 +514,9 @@ u_long SetTimerCount(int id, u_long count)
     ret = c->count;
     if (c->flags & 1) {
         u_long now = iGetTimerSystemTime();
-        c->count = count;
         ret += now - c->base;
         c->base = now;
+        c->count = count;
     } else {
         c->count = count;
     }
@@ -546,7 +524,6 @@ u_long SetTimerCount(int id, u_long count)
         EIntr();
     return ret;
 }
-#endif
 
 u_long iGetTimerBaseTime(int id)
 {
@@ -654,21 +631,15 @@ u_long TimerUSec2BusClock(u_int sec, u_int usec)
     return (u_long)sec * 147456000 + (u_long)usec * 147456000 / 1000000;
 }
 
-#ifdef NONMATCHING
-/* TimerBusClock2Freq: same code, but retail has two nops before div.s. */
 float TimerBusClock2Freq(u_long clock)
 {
     return 147456000.0f / clock;
 }
-#endif
 
-#ifdef NONMATCHING
-/* TimerFreq2BusClock: retail has two nops before div.s and calls after it. */
 u_long TimerFreq2BusClock(float freq)
 {
     return 147456000.0f / freq;
 }
-#endif
 
 #ifdef NONMATCHING
 /* NONMATCHING: hand-written kernel-mode store (mfc0/mtc0, di, sync.p, mtc0 $30); no C form. */
