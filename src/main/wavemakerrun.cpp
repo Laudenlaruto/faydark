@@ -62,29 +62,29 @@ void WaveMaker::msg_run()
     float length[50];
     Matrix33 turn;
     float speed = 1.7572854f;
-    f758++;
-    float gone = f758 * speed;
+    age++;
+    float gone = age * speed;
     int seen = 0;
     int left = 0;
     int n = 0;
     int i;
-    for (i = 0; i < f764->count; i++) {
-        at[i] = f764->points[i].pos + f764->points[i].normal * gone;
-        at[i].z = f760;
+    for (i = 0; i < line->count; i++) {
+        at[i] = line->points[i].pos + line->points[i].normal * gone;
+        at[i].z = waterHeight;
         if (i) {
             between(&way[i - 1], at[i], at[i - 1]);
             length[i - 1] = normalize(&way[i - 1]);
         }
     }
-    if (f764->closed) {
+    if (line->closed) {
         between(&way[i - 1], at[0], at[i - 1]);
         length[i - 1] = normalize(&way[i - 1]);
     }
     drift.z = 0.0f;
     drift.x = (chance(this) - 0.5f) * 3.0f;
     drift.y = (chance(this) - 0.5f) * 3.0f;
-    for (i = 0; i < f764->count; i++) {
-        float part = length[i] / f764->points[i].length;
+    for (i = 0; i < line->count; i++) {
+        float part = length[i] / line->points[i].length;
         p = at[i];
         float far = 0.0f;
         float size = part * 17.0f;
@@ -134,7 +134,7 @@ void WaveMaker::msg_run()
         }
     }
     if (!seen && left < f75C)
-        f758 = 0;
+        age = 0;
     f754 += f756;
     if (firstTime) {
         firstTime = 0;

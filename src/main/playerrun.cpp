@@ -164,7 +164,7 @@ inline void setColor(Light *l, int r, int g, int b, int a)
     l->colR = r;
     l->colG = g;
     l->colB = b;
-    l->f10 = a;
+    l->colA = a;
 }
 
 // The next random number that the players do not share, 0 to 65535.
@@ -473,13 +473,13 @@ void Player::msg_run()
                     worldPerturbWater(world, pos - Point3(0.0f, 0.0f, 32.0f), 3000.0f, 24.0f);
                 playerPlaySound(slot, 13);
                 tookOff = 1;
-                f30 = 360.0f;
+                speedZ = 360.0f;
                 pos.z += 0.02f;
             }
             inAir = 1;
         }
-        if (f30 > 0.0f)
-            f30 -= 13.499999f;
+        if (speedZ > 0.0f)
+            speedZ -= 13.499999f;
         playerMove(0, p, 0);
         break;
     case PLAYER_BLOCKING: {
@@ -1668,7 +1668,7 @@ void Player::msg_run()
         light4F4.colR = red;
         light4F4.colG = green;
         light4F4.colB = blue;
-        light4F4.f10 = fourth;
+        light4F4.colA = fourth;
     }
     if (player[slot].hp > 0.0f)
         runNewStyleSpells(p);

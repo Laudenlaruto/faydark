@@ -44,6 +44,6 @@ void ParticleProp::msg_run()
         P_AddParticle(&trailParticleSmoke, &at, &vel, 0.0f);
     }
     Prop::msg_run();
-    if (f10E < 10)
+    if (restTime < 10)
         delete this;
 }

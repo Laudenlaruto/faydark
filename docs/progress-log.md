@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Names for world, sound, particles, props and four creatures
+- Matched (0): .
+- Names, each read from its uses: _worldHeader, Light, WorldPart and the doors; the sound streams, dialogDir, DelaySound; particles and AnimationHeader; GameObject::speedZ, Prop, PhProp, Gold, the push block, the missiles, WaveMaker; the classes of gutchunk, container, firebomblet, innoruuk. soundPlaySound's arguments are rate, volume, delay (several prototypes had them swapped). ModelHalo is HaloDef.
+
 ## 2026-12-29 (interactive): One header each for VIFader, VIFile, VIDictionary, VIObjFile and VIWadFile; cdDirectoryLookup
 - Matched (1): cdDirectoryLookup__FPcPiT1i.
 - Engine: one complete header each for VIFader, VIFile (0xC0 bytes), VIDictionary with VIResource and VIResourceType, VIObjFile and VIWadFile in place of about 200 partial texts. VIObjFile and VIWadFile have a VIFile as a member, not as their base (their destructors call ~VIFile with 2: 0x10a6108, 0x1073a84). VIRESOURCE_CSPRITE is 9; 7 is VIRESOURCE_SKIN.

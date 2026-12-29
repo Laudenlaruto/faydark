@@ -14,8 +14,8 @@ static inline void chestThrowItem(AutoChest *c, item::description *d)
     if (p) {
         int a = ((int)c->eRand() & 0x3FFF) - 0x2000;
         Point3 v(icos(c->heading + a), isin(c->heading + a), 0.0f);
-        p->fFC.x = v.x * 24.0f;
-        p->fFC.y = v.y * 24.0f;
+        p->speed.x = v.x * 24.0f;
+        p->speed.y = v.y * 24.0f;
         p->initStuff(0x441);
     }
 }

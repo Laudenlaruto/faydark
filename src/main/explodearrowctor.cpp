@@ -45,7 +45,7 @@ ExplodeArrowProjectile::ExplodeArrowProjectile(Point3 at, short h, GameObject *c
     heading = h;
     radius = 8.0f;
     level = lvl;
-    float factor = (float)skill->getValue(1, level, (GameObject *)f4C.first->object);
+    float factor = (float)skill->getValue(1, level, (GameObject *)owner.first->object);
     vx = icos(heading) * factor;
     vy = isin(heading) * factor;
     f5C = 0;

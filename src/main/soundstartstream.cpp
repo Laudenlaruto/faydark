@@ -8,7 +8,7 @@
 extern "C" char *strcpy(char *dest, const char *src);
 
 // Adds a part to the queue of a stream: a piece of a file, or the whole file when no size is given.
-void soundStartStream(int id, char *file, int flags, int start, int size, int mode, int a, int b)
+void soundStartStream(int id, char *file, int flags, int start, int size, int sampleRate, int volume, int loopStart)
 {
     int lsn, fsize;
     int n = stream[id].count;
@@ -17,15 +17,15 @@ void soundStartStream(int id, char *file, int flags, int start, int size, int mo
         strcpy(stream[id].part[n].name, file);
         int bytes = fsize;
         stream[id].part[n].flags = flags;
-        stream[id].part[n].f10 = start;
-        stream[id].part[n].f18 = start;
-        stream[id].part[n].mode = mode;
+        stream[id].part[n].filePos = start;
+        stream[id].part[n].start = start;
+        stream[id].part[n].sampleRate = sampleRate;
         if (size >= 0)
             bytes = size;
-        stream[id].part[n].f28 = b;
-        stream[id].part[n].f24 = a;
-        stream[id].part[n].f1C = bytes;
-        stream[id].part[n].f14 = bytes;
+        stream[id].part[n].loopStart = loopStart;
+        stream[id].part[n].volume = volume;
+        stream[id].part[n].size = bytes;
+        stream[id].part[n].left = bytes;
         stream[id].count++;
         soundPrintStream(id);
     }

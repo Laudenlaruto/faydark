@@ -18,7 +18,7 @@ struct Light {
     short colR;                 // 0x0A
     short colG;                 // 0x0C
     short colB;                 // 0x0E
-    short f10;                  // 0x10
+    short colA;                  // 0x10
     unsigned short worldCol[4]; // 0x12
     char pad1A[0x1C - 0x1A];
     float radius;               // 0x1C

@@ -105,8 +105,8 @@ void PoisonProjectile::msg_run()
             if (pos.z < fA4 - 24.0f)
                 floorAdd(pos, (short)eRand(), (float)(int)(eRand() % 6 + 12), (eRand() & 1) + 4, 0);
         }
-        if (hit && f4C.first) {
-            objectRadialDamage((GameObject *)f4C.first->object, pos, (int)(2.0f * gameDifficultyScale()), 12.0f, 40.0f,
+        if (hit && owner.first) {
+            objectRadialDamage((GameObject *)owner.first->object, pos, (int)(2.0f * gameDifficultyScale()), 12.0f, 40.0f,
                                0x10000, 5, 0);
             addEffect(6, pos);
         }
@@ -118,7 +118,7 @@ void PoisonProjectile::msg_run()
 // Passes through its owner's own kind, and is spent on anything that is not another spit.
 void PoisonProjectile::msg_collision(GameObject *other)
 {
-    if (!f4C.first || typeid(*other) != typeid(*(GameObject *)f4C.first->object)) {
+    if (!owner.first || typeid(*other) != typeid(*(GameObject *)owner.first->object)) {
         if (typeid(*this) != typeid(*other))
             hit = 1;
     }
@@ -146,7 +146,7 @@ void SmallSpider::msg_collision(GameObject *other)
 }
 
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
-int soundPlaySound(_vagHeader *snd, Point3 *at, float volume, float pitch, float pan);
+int soundPlaySound(_vagHeader *snd, Point3 *at, float rate, float volume, float delay);
 
 void Spider::setState(int newState)
 {

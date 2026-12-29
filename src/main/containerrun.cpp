@@ -25,54 +25,54 @@ void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, Animat
 void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,
                         int flags);
 
-// Its pieces fly off: a prop for every chunk of its broken model (for every second one unless bit 9 of f68 is set).
+// Its pieces fly off: a prop for every chunk of its broken model (for every second one unless bit 9 of contents is set).
 #define BREAK_UP(FLAGS) \
     { \
-        char *broken = (char *)lumpFindResource(f4C, f58); \
-        for (int i = 0; i < broken[0x12]; i = f68 & 0x200 ? i + 1 : i + 2) \
-            new (blockAlloc(sizeof(PhProp))) PhProp(pos, f4C, f58, f5C, 1 << i, FLAGS, 0, 1.0f); \
+        char *broken = (char *)lumpFindResource(lumpName, brokenModel); \
+        for (int i = 0; i < broken[0x12]; i = contents & 0x200 ? i + 1 : i + 2) \
+            new (blockAlloc(sizeof(PhProp))) PhProp(pos, lumpName, brokenModel, brokenTexture, 1 << i, FLAGS, 0, 1.0f); \
     }
 
-// A container that was pushed slides on (and stirs the water it stands in). One that was broken (f80) goes to pieces: a barrel of powder
-// (bit 2 of f68) burns for f74 frames first and then explodes; another may leave gold, arrows or potions.
+// A container that was pushed slides on (and stirs the water it stands in). One that was broken (state) goes to pieces: a barrel of powder
+// (bit 2 of contents) burns for fuseLeft frames first and then explodes; another may leave gold, arrows or potions.
 void Container::msg_run()
 {
-    Point3 delta(f6C.x, f6C.y, 0.0f);
+    Point3 delta(pushVel.x, pushVel.y, 0.0f);
     genericMove(delta, 0);
-    if (f7C) {
-        if (f6C.x * f6C.x + f6C.y * f6C.y > 0.001f) {
+    if (inWater) {
+        if (pushVel.x * pushVel.x + pushVel.y * pushVel.y > 0.001f) {
             if (!worldPerturbWater(world, pos, 300.0f, 12.0f))
-                f7C = 0;
+                inWater = 0;
         } else {
             if (!worldCheckForWater(world, pos, 12.0f, 0))
-                f7C = 0;
+                inWater = 0;
         }
     } else if (!(frameNm & 7)) {
         if (worldCheckForWater(world, pos, 12.0f, 0)) {
-            f7C = 1;
+            inWater = 1;
             char name[64];
             sprintf(name, "foly_wtrsplash_sml%d.anm", eRand() % 1 + 1);
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 0.3f);
             worldPerturbWater(world, pos, 1000.0f, 24.0f);
         }
     }
-    f6C.x *= 0.86f;
-    f6C.y *= 0.86f;
-    if (!f80) {
-        if (f6C.x * f6C.x + f6C.y * f6C.y < 0.01f)
+    pushVel.x *= 0.86f;
+    pushVel.y *= 0.86f;
+    if (!state) {
+        if (pushVel.x * pushVel.x + pushVel.y * pushVel.y < 0.01f)
             objectRemoveFromRunList(this);
-    } else if (f68 & 4) {
-        if (f74 > 0) {
-            if (f74 == 180)
-                f78 = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "expl_fuse.anm"), this, 1.0f);
-            f74--;
-            f80 = 2;
-            if (f74 <= 0) {
+    } else if (contents & 4) {
+        if (fuseLeft > 0) {
+            if (fuseLeft == 180)
+                fuseSound = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "expl_fuse.anm"), this, 1.0f);
+            fuseLeft--;
+            state = 2;
+            if (fuseLeft <= 0) {
                 gameSetCameraShake(10.0f, false);
-                f80 = 1;
+                state = 1;
             }
             Point3 at;
-            modelGetCharAttachmentPos(f60, pos, heading, 0, 0, &at, 0, 1.0f);
+            modelGetCharAttachmentPos(model, pos, heading, 0, 0, &at, 0, 1.0f);
             Point3 v;
             inSphere(this, &v);
             if (v.z < 0.0f)
@@ -86,7 +86,7 @@ void Container::msg_run()
             v *= 1.28f;
             v.z *= 24.72f;
             P_AddParticle(&smokeParticle, &at, &v, 0.0f);
-        } else if (f80 == 1) {
+        } else if (state == 1) {
             Point3 e(pos.x, pos.y, pos.z + 14.7f);
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "expl_sweeten.anm"), this, 1.0f);
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "crsh_barrel.anm"), this, 1.0f);
@@ -96,12 +96,12 @@ void Container::msg_run()
             floorAdd(q, eRand(), 48.0f, 9, 0);
             new (blockAlloc(sizeof(LightEffect))) LightEffect(pos, 128.0f, 100.0f, 78.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 168.0f, 60.0f, 1.0f, 0.35f);
             BREAK_UP(534)
-            soundStopSound(f78);
+            soundStopSound(fuseSound);
             delete this;
         }
-    } else if (f68 & 1) {
-        if (f80 == 1) {
-            if (strcmp(levelName + 0x51, "tutor") != 0 && !(f68 & 0x20)) {
+    } else if (contents & 1) {
+        if (state == 1) {
+            if (strcmp(levelName + 0x51, "tutor") != 0 && !(contents & 0x20)) {
                 eRand();        // (retail calls it here, 0x21821C, and does not use what it gives)
                 new (blockAlloc(sizeof(Gold))) Gold(pos, (int)((float)(int)(eRand() & 3) * gameTreasureRamp()) + 1);
                 if ((int)eRand() < 7500) {
@@ -129,21 +129,21 @@ void Container::msg_run()
                         if (p) {
                             int a = ((int)eRand() & 0x3FFF) - 0x2000;
                             Point3 v(icos(heading + a), isin(heading + a), 0.0f);
-                            p->fFC.x = v.x * 24.0f;
-                            p->fFC.y = v.y * 24.0f;
+                            p->speed.x = v.x * 24.0f;
+                            p->speed.y = v.y * 24.0f;
                             p->initStuff(0x441);
                         }
                     }
                 }
             }
             char name[64];
-            if (f68 & 0x100) {
+            if (contents & 0x100) {
                 sprintf(name, "crsh_barrel.anm");
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
-            } else if (f68 & 0x40) {
+            } else if (contents & 0x40) {
                 sprintf(name, "crsh_claypot.anm");
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
-            } else if (f68 & 0x80) {
+            } else if (contents & 0x80) {
                 sprintf(name, "crsh_crate.anm");
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
             }
@@ -152,7 +152,7 @@ void Container::msg_run()
                 float y = (float)((int)eRand() % (int)(radius + radius)) - radius;
                 float z = (float)((int)eRand() % (int)height);
                 Point3 at = pos + Point3(x, y, z);
-                addEffect(f68 & 0x400 ? 8 : 2, at);
+                addEffect(contents & 0x400 ? 8 : 2, at);
             }
             BREAK_UP(526)
             delete this;

@@ -35,36 +35,36 @@ int convertEnd(int v);
 struct dialogDir {         // 0x50 bytes, the table ends with an entry without a name
     char name[0x40];
     int start;                  // 0x40: where the voice starts in the file
-    int f44;
-    short f48;
+    int sampleRate;             // the last three parameters of soundStartStream
+    short volume;
     short lang;                 // 0x4A: 0 for the default language
-    int f4C;
+    int loopStart;
 };
 typedef struct dialogDir DialogDirEntry;
 
 struct StreamPart {             // 0x30 bytes
     char name[0x10];            // 0x00: the file the part streams
-    int f10, f14, f18, f1C;     // 0x10
-    int mode;                   // 0x20
-    int f24, f28;
+    int filePos, left, start, size; // 0x10
+    int sampleRate;             // 0x20
+    int volume, loopStart;
     int flags;                  // 0x2C
 };
 
 struct StreamSlot {             // 0x1C4 bytes: one of the streams the IOP plays
     char used;                  // 0x00: the first letter of the name of the file it plays
     char pad01[0xF];
-    int f10;                    // 0x10
+    int filePos;                // 0x10: these five are those of the part it plays (StreamPart)
     int active;                 // 0x14
-    int f18;
-    int f1C;
+    int start;
+    int bytes;
     int mask;                   // 0x20
     int pending;                // 0x24: the address of a part waiting to be continued
     int f28;                    // 0x28
     int iopBuffer;              // 0x2C: the ring in IOP memory it plays from
     int iopSize;                // 0x30
-    int size;                   // 0x34
+    int sampleRate;             // 0x34: loadSampleRate takes it
     int volume;                 // 0x38
-    int f3C;
+    int loopStart;
     StreamPart part[8];         // 0x40
     int count;                  // 0x1C0
 };
@@ -72,7 +72,7 @@ struct StreamSlot {             // 0x1C4 bytes: one of the streams the IOP plays
 struct StreamRequest {          // sent to the IOP
     int stream;
     int addr;
-    int size;
+    int sampleRate;
     short volume;
     short cont;
 };
@@ -180,6 +180,6 @@ void soundSetStreamVolume(int stream, float vol);
 int soundGetStreamPlayStatus(int stream);
 void soundPrintStream(int stream);
 void soundStopSound(int id);
-void soundStartStream(int stream, char *file, int volume, int start, int size, int a, int b, int c);
+void soundStartStream(int stream, char *file, int flags, int start, int size, int sampleRate, int volume, int loopStart);
 
 #endif

@@ -62,8 +62,8 @@ void texProcessLoad(int page)
     case 0: {
         if (cdIsBusy())
             return;
-        int gx = (int)floorf(at.x / world->f68) + 50;
-        int gy = (int)floorf(at.y / world->f68) + 50;
+        int gx = (int)floorf(at.x / world->segmentSize) + 50;
+        int gy = (int)floorf(at.y / world->segmentSize) + 50;
         int want[9];
         if (page == -1) {
             for (int j = 0; j < 3; j++) {
@@ -104,8 +104,8 @@ void texProcessLoad(int page)
                 continue;
             float d;
             if (i < 9) {
-                float x = (gx + i % 3 - 51 + 0.5f) * world->f68 - at.x;
-                float y = (gx + i / 3 - 51 + 0.5f) * world->f68 - at.y;
+                float x = (gx + i % 3 - 51 + 0.5f) * world->segmentSize - at.x;
+                float y = (gx + i / 3 - 51 + 0.5f) * world->segmentSize - at.y;
                 d = x * x + y * y;
             } else
                 d = 0.0f;
@@ -177,7 +177,7 @@ void texProcessLoad(int page)
         if (left <= 0) {
             if (reallyLoad)
                 cdEndStream();
-            texturePageLoc[loadSlot] = (char *)world->f7C + (texturePageSegLoc[loadSlot][0] << 17);
+            texturePageLoc[loadSlot] = (char *)world->segmentCache + (texturePageSegLoc[loadSlot][0] << 17);
             for (int i = loadSegmentsLoaded; i < 128; i++)
                 texturePageSegLoc[loadSlot][i] = 0xFF;
             loadInProgress = 0;
@@ -189,7 +189,7 @@ void texProcessLoad(int page)
                     dumpMem(p, 0x400);
                 _texture *t = (_texture *)(p + 0x40);
                 for (int i = 0; i < n; i++)
-                    textureInitTexture(world, &t[i], texturePageSegLoc[loadSlot], (char *)world->f7C);
+                    textureInitTexture(world, &t[i], texturePageSegLoc[loadSlot], (char *)world->segmentCache);
             } else
                 *(int *)texturePageLoc[loadSlot] = 0;
             texturePageTable[loadPage] = loadSlot;
@@ -201,7 +201,7 @@ void texProcessLoad(int page)
             seg++;
         int part = left > 0x20000 ? 0x20000 : left;
         if (reallyLoad)
-            cdStreamLoadAsync((char *)world->f7C + (seg << 17), &loadCompleteFlag, part);
+            cdStreamLoadAsync((char *)world->segmentCache + (seg << 17), &loadCompleteFlag, part);
         segmentUsed[seg] = 1;
         texturePageSegLoc[loadSlot][loadSegmentsLoaded++] = seg;
         break;

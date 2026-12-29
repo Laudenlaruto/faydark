@@ -40,39 +40,39 @@ void FireBomblet::msg_run()
     int hit = 0;
     int done = 0;
     int dead = 0;
-    if (!f9C) {
-        if (f94 == -1)
+    if (!hold) {
+        if (voice == -1)
             gamePositionVisible(&pos, 960.0f);
-        pos += f4C;
-        fA8 += fAA;
-        f4C.z += -0.10973197f;
-        if (f4C.z < -7.033964f) {
-            f4C.z = -7.033964f;
-            done = f9A != 0;
+        pos += velocity;
+        tumble += tumbleSpeed;
+        velocity.z += -0.10973197f;
+        if (velocity.z < -7.033964f) {
+            velocity.z = -7.033964f;
+            done = bounces != 0;
         }
-        if (f94 != -1) {
-            float volume = length3(f4C) * 0.14216735f;
+        if (voice != -1) {
+            float volume = length3(velocity) * 0.14216735f;
             if (volume > 1.0f)
                 volume = 1.0f;
-            soundChangeSequenceVolume(f94, volume);
+            soundChangeSequenceVolume(voice, volume);
         }
         objectUpdateInGrid(this);
         *(Point3 *)&light.x = pos;
         lightUpdatePosition(&light);
-        if (!f98 && f4C.z < 0.0f)
-            f98 = 1;
-        if (f98 && !done) {
+        if (!falling && velocity.z < 0.0f)
+            falling = 1;
+        if (falling && !done) {
             float floor = worldFindHeight(world, pos, 4.0f) + radius;
             if (pos.z <= floor) {
-                if (length3(f4C) < 1.0f) {
+                if (length3(velocity) < 1.0f) {
                     dead = 1;
                 } else {
                     if (floor - pos.z > 18.0f) {
-                        f4C.x = -f4C.x;
-                        f4C.y = -f4C.y;
+                        velocity.x = -velocity.x;
+                        velocity.y = -velocity.y;
                     }
                     pos.z = floor;
-                    fA0 = floor - radius;
+                    floorZ = floor - radius;
                     hit = 1;
                     bounce();
                 }
@@ -92,19 +92,19 @@ void FireBomblet::msg_run()
             }
         }
     }
-    if (f98 && pos.z < fA4)
+    if (falling && pos.z < lowestZ)
         dead = 1;
     if (dead) {
         objectAddToDeleteList(this);
-        if (f94 >= 0)
-            soundStopSound(f94);
+        if (voice >= 0)
+            soundStopSound(voice);
         return;
     }
-    fxFlyingFire(&pos, &f4C, (unsigned char)c28, 1.0f, false);
+    fxFlyingFire(&pos, &velocity, (unsigned char)c28, 1.0f, false);
     if (hit) {
         int count = 309;
         float speed = 14.0f;
-        if (f9A > 1) {
+        if (bounces > 1) {
             count = 77;
             speed = 3.5f;
         }
@@ -117,25 +117,25 @@ void FireBomblet::msg_run()
             at = pos + randomPoint(this) * 14.0f;
             P_AddParticle(&sparkParticle, &at, &v, 0.0f);
         }
-        if (f9A == 1) {
+        if (bounces == 1) {
             if ((syncRand() & 3) || cutMode) {
                 int n = (unsigned)syncRand() % 3 + 2;
                 if (cutMode)
                     n = 5;
                 for (int k = 0; k < n; k++)
                     new (blockAlloc(sizeof(FireBombletJr))) FireBombletJr(this);
-                fB0 = 1 << (syncRand() & 3);
+                parts = 1 << (syncRand() & 3);
             }
-            fAA = 0xA37;
+            tumbleSpeed = 0xA37;
         } else {
-            fAA = (short)fAA / 2;
+            tumbleSpeed = (short)tumbleSpeed / 2;
         }
     }
-    if (!f9C) {
-        if (!f99) {
+    if (!hold) {
+        if (!flashed) {
             if (hit) {
                 lightSetRadius(&light, 240.0f);
-                f99 = 1;
+                flashed = 1;
             }
         } else if (light.radius > 24.0f) {
             lightSetRadius(&light, light.radius - 12.0f);

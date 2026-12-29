@@ -47,12 +47,12 @@ static inline float random01(GameObject *o) { return (int)o->eRand() * 0.0000152
 
 void PoisonArrowProjectile::msg_collision(GameObject *other)
 {
-    if (!f4C.first)
+    if (!owner.first)
         return;
-    int base = skill->getDamage(0, rank, &f4C);
+    int base = skill->getDamage(0, rank, &owner);
     int most = base + (int)(base * 0.2f * random01(this));
     int attack = 0x10040;
-    if (((Creature *)f4C.first->object)->flags & 0x40) {
+    if (((Creature *)owner.first->object)->flags & 0x40) {
         if (other->flags & 0x01000040)
             return;
         if ((other->flags & 0x20) && (((Creature *)other)->flags64 & 0x04000000))
@@ -61,11 +61,11 @@ void PoisonArrowProjectile::msg_collision(GameObject *other)
             attack = 0x90040;
         else if (rank >= 11)
             attack = 0x50040;
-        gameAttackResolver(other, ((Creature *)f4C.first->object), player[((Player *)f4C.first->object)->slot].damageMin + base, player[((Player *)f4C.first->object)->slot].damageMax + base, 100000, 0, 0, attack, 0, false);
+        gameAttackResolver(other, ((Creature *)owner.first->object), player[((Player *)owner.first->object)->slot].damageMin + base, player[((Player *)owner.first->object)->slot].damageMax + base, 100000, 0, 0, attack, 0, false);
     } else {
-        if (!((Creature *)f4C.first->object)->isEnemy(other))
+        if (!((Creature *)owner.first->object)->isEnemy(other))
             return;
-        gameAttackResolver(other, ((Creature *)f4C.first->object), base, most, 100000, 0, 0, attack, 0, false);
+        gameAttackResolver(other, ((Creature *)owner.first->object), base, most, 100000, 0, 0, attack, 0, false);
     }
     if (other->flags & 0x20)
         ((Creature *)other)->flash.flashBlue = skill->getRankValue(3, rank);
@@ -84,12 +84,12 @@ void PoisonArrowProjectile::terminate(int hit)
         v.y = isin(i) * 9.0f;
         P_AddParticle(&poisonPoof, &pos, &v, 0.0f);
     }
-    if (f4C.first) {
+    if (owner.first) {
         void *n = blockAlloc(0x70);
         if (n) {
             int a = skill->getRankValue(2, rank) * 12;
             int b = skill->getRankValue(3, rank) * 60;
-            new (n) poisonGasSpell(pos, b, a, 0, (GameObject *)f4C.first->object, 5);
+            new (n) poisonGasSpell(pos, b, a, 0, (GameObject *)owner.first->object, 5);
         }
     }
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_poisarrow_hit.anm"), this, 1.0f);

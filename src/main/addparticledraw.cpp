@@ -23,7 +23,7 @@ void AddParticle::draw(Point3 at, Point3 *offset, int flag)
             drawParticleEmitter(at, &def, &emitter, frame, 0, 0, 0, 0);
         }
         if (flag == 0 || flag == 3) {
-            if (once && !emitter.f3C) {
+            if (once && !emitter.on) {
                 particle = 0;
                 once = 0;
             }

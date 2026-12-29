@@ -199,7 +199,7 @@ void Catapult::msg_hurt(float damage, GameObject *from, int kind)
     if (loaded && shot && !cutMode) {
         ((FireBomblet *)shot)->setHold(0);
         ((FireBomblet *)shot)->detach();
-        Point3 &way = ((FireBomblet *)shot)->f4C;
+        Point3 &way = ((FireBomblet *)shot)->velocity;
         shot = 0;
         between(&way, from->pos, pos);
         normalize(way);

@@ -777,11 +777,6 @@ _drawRecord *modelDrawShadow(_modelHeader *m, int bucket, Matrix34 *mat, Animati
 // settings for the halo blend, `flag` choosing the alpha test), then for each of the `n` halos (8 bytes each: RGBA
 // colour, then the float size) a packet with its colour and size followed by the parts of the model at the first level
 // of detail, and a closing state packet that puts the settings back.
-struct ModelHalo {
-    unsigned char color[4];     // 0x00
-    float size;                 // 0x04
-};
-
 void modelDrawHalo(Packet *p, _modelHeader *m, char flag, HaloDef *halos, int n)
 {
     if (!(m->flags & 0x20))
@@ -805,12 +800,12 @@ void modelDrawHalo(Packet *p, _modelHeader *m, char flag, HaloDef *halos, int n)
         p->put(0x13000000);
         p->put(0x6002C000);
         p->put(1);
-        p->putFloat(((ModelHalo *)halos)[i].size);
+        p->putFloat(halos[i].size);
         p->put(0x6E01C002);
-        p->putByte(((ModelHalo *)halos)[i].color[0]);
-        p->putByte(((ModelHalo *)halos)[i].color[1]);
-        p->putByte(((ModelHalo *)halos)[i].color[2]);
-        p->putByte(((ModelHalo *)halos)[i].color[3]);
+        p->putByte(halos[i].color[0]);
+        p->putByte(halos[i].color[1]);
+        p->putByte(halos[i].color[2]);
+        p->putByte(halos[i].color[3]);
         p->put(0x1400002A);
         p->align();
         p->closeCnt();

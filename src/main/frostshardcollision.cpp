@@ -40,9 +40,9 @@ void FrostShard::msg_collision(GameObject *other)
 {
     GameObject *owner = 0;
     if (hit == 0 && other != target) {
-        if (f4C.first) {
+        if (this->owner.first) {
             if (other->flags & 0x20) {
-                owner = (GameObject *)f4C.first->object;
+                owner = (GameObject *)this->owner.first->object;
                 if (!((Creature *)owner)->isEnemy(other))
                     return;
             } else {
@@ -59,7 +59,7 @@ void FrostShard::msg_collision(GameObject *other)
                 return;
             }
         }
-        int v = skill->getEffectValue(2, rank, &f4C);
+        int v = skill->getEffectValue(2, rank, &this->owner);
         item::description d;
         float range = (float)v * 0.2f;
         setAttribute(&d, 0x16, v, v + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);

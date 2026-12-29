@@ -184,8 +184,8 @@ void AutoContainer::msg_run()
                         if (p) {
                             int a = ((int)eRand() & 0x3FFF) - 0x2000;
                             Point3 v(icos(heading + a), isin(heading + a), 0.0f);
-                            p->fFC.x = v.x * 24.0f;
-                            p->fFC.y = v.y * 24.0f;
+                            p->speed.x = v.x * 24.0f;
+                            p->speed.y = v.y * 24.0f;
                             p->initStuff(0x441);
                         }
                     }

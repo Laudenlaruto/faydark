@@ -110,7 +110,7 @@ public:
     char c28;                   // 0x28
     char c29;                   // 0x29
     char **tags;                // 0x2C: "key=value" strings, null-terminated (a pointer, as the clones' copy shows)
-    float f30;                  // 0x30
+    float speedZ;               // 0x30: how fast it rises, in units a second
     char *name;                 // 0x34: the name objectCreateByName gave it (a pointer, as the clones' copy shows)
     short heading;              // 0x38
     float f3C;                  // 0x3C
@@ -487,18 +487,18 @@ public:
 class Innoruuk : public Creature {
 public:
     void updateEnemy();
-    int f3C0;                  // 0x3C0: while set, its second model is drawn on it
-    int f3C4;                   // 0x3C4
-    int f3C8;                   // 0x3C8
+    int hasHammer;              // 0x3C0: while set, its second model is drawn on it
+    int dropsHammer;            // 0x3C4: the running animation makes him lose it
+    int shocking;               // 0x3C8: shock lines run over him
     int f3CC;                   // 0x3CC
-    int f3D0;                   // 0x3D0
+    int hammerGlows;            // 0x3D0
     int f3D4;                   // 0x3D4
-    int f3D8;                   // 0x3D8: the boss meter follows it while this is zero
-    ListHead f3DC;              // 0x3DC
-    int f3E0;                   // 0x3E0
-    int f3E4;                   // 0x3E4: until this frame
-    int f3E8;                   // 0x3E8: the frame it died in
-    int f3EC;                   // 0x3EC
+    int invulnerable;           // 0x3D8: its tag; the boss meter follows him while this is zero
+    ListHead droppedHammer;     // 0x3DC: the Prop that lies on the floor
+    int nextBall;               // 0x3E0: no ball of hate before this frame
+    int summonFrame;            // 0x3E4: he calls the hammer back after this frame
+    int deathFrame;             // 0x3E8: the frame it died in
+    int ringRadius;             // 0x3EC: of the ring of his death
 #ifdef INNORUUK_RUN
     int trail;                  // 0x3F0
     int f3F4;
@@ -507,14 +507,14 @@ public:
 #endif
     Light light;                // 0x3F8
 #ifdef INNORUUK_RUN
-    float f434;                 // 0x434: how far the light of his hammer reaches
+    float lightReach;           // 0x434: how far the light of his hammer reaches
     fxWeaponState hammer;       // 0x438
 #else
-    int f434;                   // 0x434
+    int lightReach;             // 0x434
     char pad438[0x478 - 0x438];
 #endif
     item::description attack;   // 0x478: its pad18 is the ambient light offset of the second model
-    int f4C0;                   // 0x4C0: the sound it plays
+    int voice;                  // 0x4C0: the sound it plays
     void msg_draw();
     void msg_trigger(int id);
     void msg_hurt(float damage, GameObject *from, int kind);

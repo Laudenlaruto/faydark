@@ -34,7 +34,7 @@ unsigned short *textGetString(char *name);
 void addQuestToLog(char *a, char *b);
 void hudAddHelpMessage(int a, unsigned short *b, unsigned short *c);
 _vagHeader *lumpFindResource(char *a, char *b);
-void soundPlaySound(_vagHeader *vag, Point3 *pos, float a, float b, float c);
+void soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float delay);
 
 void hudShowBust(char *name, unsigned short *text, int a, int b);
 

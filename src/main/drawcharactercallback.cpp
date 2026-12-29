@@ -449,7 +449,7 @@ void drawAutoMap(void)
 {
     if (!netNetworkMode && (validLocalPlayer < 0 || !player[validLocalPlayer].creature))
         return;
-    if (!world->f6C || !world->f80)
+    if (!world->mapTexture || !world->mapTiles)
         return;
     if (!gameIsPaused() && !cutMode) {
         for (int i = 0; i < nmPlayers; i++) {
@@ -1656,7 +1656,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
         if (flatDistance(target->pos, worldViewCenter) < 340.0f)
             worldActivityLevel[currScorePos]++;
     }
-    if (typeid(*target) == typeid(Innoruuk) && ((Innoruuk *)target)->f3D8)
+    if (typeid(*target) == typeid(Innoruuk) && ((Innoruuk *)target)->invulnerable)
         return 0;
     if (!(target->flags & 0x20)) {
         target->msg_hurt(minDamage + fmod((unsigned short)syncRand(), maxDamage - minDamage + 1.0f), attacker, kinds);

@@ -222,10 +222,10 @@ void beetleProjectile::msg_run()
     v *= 1.28f;
     v.z *= 24.72f;
     P_AddParticle(&smokeParticle, &pos, &v, 0.0f);
-    f1AC.z -= 8.9999991f;
-    if (move(f1AC))
-        fEC = 0;
-    if (frameNm >= fEC) {
+    velocity.z -= 8.9999991f;
+    if (move(velocity))
+        endFrame = 0;
+    if (frameNm >= endFrame) {
         soundPlaySequence((AnimationHeader *)f1C8, this, 1.0f);
         for (int n = 0; n < 5; n++) {
             Point3 pt;

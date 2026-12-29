@@ -18,7 +18,7 @@ void LavaBomb::msg_run()
     int i;
     Point3 at, v;
     f1C4 -= 2000;
-    f1AC.z -= 8.9999991f;
+    velocity.z -= 8.9999991f;
     for (i = 0; i < 7; i++) {
         at = randomPoint(this);
         at *= radius;
@@ -37,9 +37,9 @@ void LavaBomb::msg_run()
         v.z *= 10.0f;
         P_AddParticle(&lavamonsterParticle2, &at, &v, 0.0f);
     }
-    int hit = move(f1AC);
+    int hit = move(velocity);
     if (hit) {
-        fEC = 0;
+        endFrame = 0;
         if (f1C8)
             soundPlaySequence(f1C8, this, 1.0f);
         for (i = 0; i < 250; i++) {
@@ -51,7 +51,7 @@ void LavaBomb::msg_run()
             P_AddParticle(&lavamonsterParticle1, &at, &v, 0.0f);
         }
         if (hit == 2) {
-            if (fCC)
+            if (result)
                 addEffect(2, pos);
             else
                 addEffect(2, pos);
@@ -64,13 +64,13 @@ void LavaBomb::msg_run()
             char *lump = "lavabst.lmp";
             PhProp *p = new (blockAlloc(sizeof(PhProp))) PhProp(pos, lump, "lavarock.vif", "lavarock.tex", 1 << i, 0x112, 0, 1.0f);
             if (p) {
-                p->fFC.x = p->fFC.x * 0.3f + f1AC.x * 0.3f;
-                p->fFC.y = p->fFC.y * 0.3f + f1AC.y * 0.3f;
-                p->f30 *= 0.6f;
+                p->speed.x = p->speed.x * 0.3f + velocity.x * 0.3f;
+                p->speed.y = p->speed.y * 0.3f + velocity.y * 0.3f;
+                p->speedZ *= 0.6f;
                 p->initStuff(0x112);
             }
         }
     }
-    if (frameNm >= fEC)
+    if (frameNm >= endFrame)
         delete this;
 }

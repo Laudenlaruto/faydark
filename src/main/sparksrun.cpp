@@ -12,16 +12,16 @@ void objectRadialDamage(GameObject *from, Point3 at, int damage, float radius, f
 extern ParticleDef trailParticle asm("trailParticle_007D7540");
 extern ParticleDef fireSmokeParticle, fireSmoke, fireHitParticle;
 
-// Flies along f58 until the frame f54 (0 once it has hit something), with sparks and smoke behind it and its light; then it bursts, and with fB0 it hurts
+// Flies along velocity until the frame endFrame (0 once it has hit something), with sparks and smoke behind it and its light; then it bursts, and with burstDamage it hurts
 // what is near, in the name of the one who threw it.
 void Sparks::msg_run()
 {
     float speed = 9.6f;
     ParticleDef *trail = &trailParticle;
-    if (frameNm < f54) {
-        if (move(f58) == 1)
-            f54 = 0;
-        soundPan2D(fA4, &pos, 1.0f);
+    if (frameNm < endFrame) {
+        if (move(velocity) == 1)
+            endFrame = 0;
+        soundPan2D(voice, &pos, 1.0f);
         for (int i = 0; i < 3; i++) {
             Point3 v;
             inSphere(this, &v);
@@ -38,7 +38,7 @@ void Sparks::msg_run()
         }
         if ((unsigned short)(eRand() & 1)) {
             Point3 v;
-            Point3 at = pos - f58 * (1.0f / 60.0f) * 5.0f;
+            Point3 at = pos - velocity * (1.0f / 60.0f) * 5.0f;
             inSphere(this, &v);
             v *= 10.0f;
             P_AddParticle(&fireSmoke, &at, &v, 0.0f);
@@ -53,12 +53,12 @@ void Sparks::msg_run()
             v *= burst;
             P_AddParticle(&fireHitParticle, &pos, &v, 0.0f);
         }
-        if (fB0 > 0) {
+        if (burstDamage > 0) {
             GameObject *from = this;
-            if (f4C.first)
-                from = (GameObject *)f4C.first->object;
+            if (owner.first)
+                from = (GameObject *)owner.first->object;
             makeExplosion(pos, 2.0f);
-            objectRadialDamage(from, pos, fB0, 40.0f, fB4, 0x40820, fB0, 0);
+            objectRadialDamage(from, pos, burstDamage, 40.0f, burstReach, 0x40820, burstDamage, 0);
         }
         delete this;
     }

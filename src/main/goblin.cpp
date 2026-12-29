@@ -428,8 +428,8 @@ void objectAddToRunList(GameObject *o);
 void SnowballSpell::msg_collision(GameObject *other)
 {
     if (f6C == 0) {
-        if (f4C.first && other && (other->flags & 0x20)) {
-            GameObject *ow = (GameObject *)f4C.first->object;
+        if (owner.first && other && (other->flags & 0x20)) {
+            GameObject *ow = (GameObject *)owner.first->object;
             if (ow->flags & 0x40) {
                 if (other->flags & 0x40 || ((Creature *)other)->charmTimer)
                     return;
@@ -583,9 +583,9 @@ void SnowballSpell::msg_run()
         for (int i = 0; i < 7; i++) {
             PhProp *c = new (blockAlloc(sizeof(PhProp))) PhProp(pos, "fx.lmp", "boulder.vif", "boulder.tex", 1 << i, 0x112, 0, 1.0f);
             if (c) {
-                c->fFC.x = c->fFC.x * 0.3f + dir.x * 0.3f;
-                c->fFC.y = c->fFC.y * 0.3f + dir.y * 0.3f;
-                c->f30 *= 0.6f;
+                c->speed.x = c->speed.x * 0.3f + dir.x * 0.3f;
+                c->speed.y = c->speed.y * 0.3f + dir.y * 0.3f;
+                c->speedZ *= 0.6f;
                 c->initStuff(0x112);
             }
         }

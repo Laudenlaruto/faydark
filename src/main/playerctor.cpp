@@ -51,7 +51,7 @@ Player::Player(Point3 at, short heading, int p, int cut)
             light4B8.colR /= 2;
             light4B8.colG /= 2;
             light4B8.colB /= 2;
-            light4B8.f10 /= 2;
+            light4B8.colA /= 2;
         }
     }
     if ((signed char)player[p].look0 == -1) {

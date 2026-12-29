@@ -529,8 +529,8 @@ void AutoChestLP::msg_poke(int who)
         if (e) {
             e->particle = 1;
             e->once = 1;
-            e->emitter.f3C = 1;
-            e->emitter.f38 = frameNm + e->emitter.onTime;
+            e->emitter.on = 1;
+            e->emitter.nextChange = frameNm + e->emitter.onTime;
         }
     }
     AutoChest::msg_poke(who);
@@ -592,8 +592,8 @@ void AddParticle::particleOn(bool on)
     once = on;
     particle = 1;
     if (on) {
-        emitter.f3C = 1;
-        emitter.f38 = frameNm + emitter.onTime;
+        emitter.on = 1;
+        emitter.nextChange = frameNm + emitter.onTime;
     }
 }
 
@@ -868,10 +868,10 @@ void AddParticle::particleInit(char **res)
     strcat(key, suffix);
     if (findTagInt(key, 0)) {
         hasParticles = 1;
-        EMITTER_TAG(b0, "psr") EMITTER_TAG(b1, "psg") EMITTER_TAG(b2, "pse") EMITTER_TAG(b3, "psa")
-        EMITTER_TAG(b4, "per") EMITTER_TAG(b5, "peg") EMITTER_TAG(b6, "peb") EMITTER_TAG(b7, "pea")
-        EMITTER_TAG(f08, "pss") EMITTER_TAG(f0A, "pes") EMITTER_TAG(f0C, "pgr")
-        EMITTER_TAG(f0E, "plf") EMITTER_TAG(f0F, "prm") EMITTER_TAG(f10, "ptx") EMITTER_TAG(rate, "bcn")
+        EMITTER_TAG(r, "psr") EMITTER_TAG(g, "psg") EMITTER_TAG(b, "pse") EMITTER_TAG(a, "psa")
+        EMITTER_TAG(endR, "per") EMITTER_TAG(endG, "peg") EMITTER_TAG(endB, "peb") EMITTER_TAG(endA, "pea")
+        EMITTER_TAG(size, "pss") EMITTER_TAG(endSize, "pes") EMITTER_TAG(gravity, "pgr")
+        EMITTER_TAG(lifeClass, "plf") EMITTER_TAG(behaviour, "prm") EMITTER_TAG(picture, "ptx") EMITTER_TAG(rate, "bcn")
         EMITTER_TAG(dx, "bxo") EMITTER_TAG(dy, "byo") EMITTER_TAG(dz, "bzo") EMITTER_TAG(vx, "bvx") EMITTER_TAG(vy, "bvy") EMITTER_TAG(vz, "bvz")
         EMITTER_TAG(yaw, "byw") EMITTER_TAG(pitch, "bpt") EMITTER_TAG(sx, "box") EMITTER_TAG(sy, "boy") EMITTER_TAG(sz, "boz") EMITTER_TAG(speedSpread, "bvr")
         EMITTER_TAG(angleSpread, "bar")
@@ -885,9 +885,9 @@ void AddParticle::particleInit(char **res)
         if (findTagInt(key, 0))
             fl |= 2;
         emitter.mode = fl;
-        P_UpdateParticleType(&def, emitter.b0, emitter.b1, emitter.b2, emitter.b3, emitter.b4, emitter.b5, emitter.b6, emitter.b7,
-                             (float)emitter.f08, (float)emitter.f0A,
-                             (float)emitter.f0C, emitter.f0E, emitter.f0F, emitter.f10, 0);
+        P_UpdateParticleType(&def, emitter.r, emitter.g, emitter.b, emitter.a, emitter.endR, emitter.endG, emitter.endB, emitter.endA,
+                             (float)emitter.size, (float)emitter.endSize,
+                             (float)emitter.gravity, emitter.lifeClass, emitter.behaviour, emitter.picture, 0);
     }
 }
 

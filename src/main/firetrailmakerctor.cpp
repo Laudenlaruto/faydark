@@ -9,17 +9,17 @@ inline FireTrail::FireTrail(Point3 pos, Point3 dir, int kind, GameObject *owner,
 {
     flags |= 0x421A;
     if (owner)
-        listOnewayLink(&f60, (ListHead *)owner, owner);
+        listOnewayLink(&this->owner, (ListHead *)owner, owner);
     radius = 12.0f;
     height = 12.0f;
-    if (f60.first && (((GameObject *)f60.first->object)->flags & 0x40)) {
+    if (this->owner.first && (((GameObject *)this->owner.first->object)->flags & 0x40)) {
         flags |= 0x800;
         objectUpdateInGrid(this);
         radius = 28.0f;
     }
-    f4C = dir;
-    f5C = kind;
-    f58 = frameNm + (int)(seconds * 60.0f);
+    otherEnd = dir;
+    this->kind = kind;
+    endFrame = frameNm + (int)(seconds * 60.0f);
     objectAddToRunList(this);
 }
 
@@ -77,7 +77,7 @@ void FireTrailMaker::msg_run()
     pos.x = pos.x + icos((short)heading + wob) * 300.0f * step;
     pos.y = pos.y + isin((short)heading + wob) * 300.0f * step;
     if (f6C.first)
-        ((FireTrail *)f6C.first->object)->f4C = pos;
+        ((FireTrail *)f6C.first->object)->otherEnd = pos;
     int every = 6;
     if (owner)
         every = (owner->flags & 0x40) ? 3 : 6;

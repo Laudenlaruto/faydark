@@ -24,7 +24,7 @@ Root::Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd) 
     int behind = -1;
     secs *= 60.0f;
     flags |= 0x4001;
-    f58 = (int)(frameNm + secs);
+    endFrame = (int)(frameNm + secs);
     objectAddToRunList(this);
     Point3 lo(pos.x - 360.0f, pos.y - 360.0f, pos.z - 360.0f);
     Point3 hi(pos.x + 360.0f, pos.y + 360.0f, pos.z + 360.0f);
@@ -54,20 +54,20 @@ Root::Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd) 
         }
     }
     if (ahead != -1) {
-        fB0 = found[ahead];
+        target = found[ahead];
     } else if (behind != ahead) {
-        fB0 = found[behind];
+        target = found[behind];
     } else {
-        fB0 = 0;
+        target = 0;
         delete this;
         return;
     }
-    f54 = frameNm;
-    ((RootView *)fB0)->rooted = (int)secs;
-    ((RootView *)fB0)->f0FC = frameNm;
-    heading = fB0->heading;
-    pos = fB0->pos;
-    fB8 = P_StartTrail(5, 0x1C6, 2.0f, 4, 0x80, 0x80, 0x80, 0x80);
-    P_ExtendTrail(fB8, pos);
+    startFrame = frameNm;
+    ((RootView *)target)->rooted = (int)secs;
+    ((RootView *)target)->f0FC = frameNm;
+    heading = target->heading;
+    pos = target->pos;
+    trail = P_StartTrail(5, 0x1C6, 2.0f, 4, 0x80, 0x80, 0x80, 0x80);
+    P_ExtendTrail(trail, pos);
     fBC = 1;
 }

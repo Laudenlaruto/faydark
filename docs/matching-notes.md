@@ -1226,3 +1226,5 @@ inline of its own (`area(r)`).
 
 - Merging partial classes: compare the compiler's own offsets before and after (finds classes counted from a wrong base size); the argument of a destructor call tells a base (0) from a member (2); replace enumerators by value, not by name; a renamed field can meet a parameter of the same name (`length = length` compiles).
 - Still written out in three engine files or more: about 250 classes. Order for later: pads, sound, string table, material and surface; private container texts; GUI and windows; collision, particles, spell effects; sprites; VIESFParse; VIRaster, VIScene, VICamera, VIWorld and VIStation last.
+
+- Names still worth doing: Creature f100 (the frame in which a state ends; the header gives it another type, so read all monsters first), AnimFrame, TexCacheEntry, Camera f34, WaveEntry, MCConfig, the skill tree's Props; the classes in staticfire, web, skilldarkness, webtraprun, jumpgate, vampirelordrun, critter. Renaming: an entry of tools/fakematch_exceptions.txt is matched by the text of its line; names inside macros are not seen by ren.py; read the comments of changed declarations once at the end.

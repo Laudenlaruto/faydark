@@ -357,7 +357,7 @@ static inline void copyInner(int row, int col, MapTile *from, int rot)
 void makeLayer(int (*big)[216], char (*edges)[216], EdgingGeneral *eg, int &nPolysets, PolysetHeader *polysets, int &nWater, WaterPolysetData *water,
                int &nParts, collisionPart *parts, _worldHeader *world)
 {
-    MapTile (*pictures)[6][6] = (MapTile (*)[6][6])world->f80;
+    MapTile (*pictures)[6][6] = (MapTile (*)[6][6])world->mapTiles;
     for (int x = 1; x < (mgg->x1 - mgg->x0) * 6 + 23; x++) {
         for (int y = 1; y < (mgg->y1 - mgg->y0) * 6 + 23; y++) {
             if (edges[x][y] & 4)
@@ -849,7 +849,7 @@ void megatileGenerate(_worldHeader *world)
     memset(zeroTile, 0, sizeof(zeroTile));
     CHECK_HEAP(1308);
     CHECK_STACK(1309);
-    MapTile (*pictures)[6][6] = (MapTile (*)[6][6])world->f80;
+    MapTile (*pictures)[6][6] = (MapTile (*)[6][6])world->mapTiles;
     for (int y = 0; y < mgg->y1 - mgg->y0; y++) {
         for (int x = 0; x < mgg->x1 - mgg->x0; x++) {
             MGInst *inst = (MGInst *)*mgg->get(x + mgg->x0, y + mgg->y0);

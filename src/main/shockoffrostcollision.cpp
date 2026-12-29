@@ -38,9 +38,9 @@ public:
 void ShockOfFrost::msg_collision(GameObject *other)
 {
     last = 0;
-    if (f4C.first) {
+    if (this->owner.first) {
         if (other->flags & 0x20) {
-            GameObject *owner = (GameObject *)f4C.first->object;
+            GameObject *owner = (GameObject *)this->owner.first->object;
             if (!((Creature *)owner)->isEnemy(other))
                 return;
         } else {
@@ -57,7 +57,7 @@ void ShockOfFrost::msg_collision(GameObject *other)
             return;
         }
     }
-    short v = skill->getEffectValue(0, rank, &f4C);
+    short v = skill->getEffectValue(0, rank, &this->owner);
     item::description d;
     float range = (float)v * 0.2f;
     setAttribute(&d, 0x16, v, v + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);

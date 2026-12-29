@@ -57,10 +57,10 @@ void updateAnimation(animComponent *c)
     useFrame(c->frame);
     f = c->frame;
     int target = (int)c->position;
-    int count = ((AnimationHeader *)c->anim)->pad00;
+    int count = ((AnimationHeader *)c->anim)->numBones;
     if (target < f->time) {
         f->time = 0;
-        unsigned short *stream = (unsigned short *)((AnimationHeader *)c->anim)->f08;
+        unsigned short *stream = (unsigned short *)((AnimationHeader *)c->anim)->motion;
         int bit = 0;
         for (int i = 0; i < count; i++) {
             f->bones[i].time = 0;

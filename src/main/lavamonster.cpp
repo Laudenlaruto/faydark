@@ -42,28 +42,28 @@ void LavaBomb::msg_draw()
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading);
     matRot(&mat, 0, f1C4);
-    modelDraw(f1BC, f1C0, 3, pos, &mat, 0, -1, 0, 0);
+    modelDraw(model, texture, 3, pos, &mat, 0, -1, 0, 0);
 }
 
-// Burns what it hits unless that is of its owner's kind, and remembers in fCC that it has gone off.
+// Burns what it hits unless that is of its owner's kind, and remembers in result that it has gone off.
 void LavaBomb::msg_collision(GameObject *other)
 {
-    if ((signed char)fCC != 0)
+    if ((signed char)result != 0)
         return;
     {
         GameObject *owner = 0;
-        if (f4C.first)
-            owner = (GameObject *)((__listNode *)f4C.first)->object;
+        if (this->owner.first)
+            owner = (GameObject *)((__listNode *)this->owner.first)->object;
         int hit = 0;
         if (!owner || typeid(*other) != typeid(*owner)) {
             item::description d;
-            setAttribute(&d, 0x15, fD4, fD8, 0);
-            hit = gameAttackResolver(other, this, 0.0f, 0.0f, fE4, fDC, fE0, 0x20, &d, false);
+            setAttribute(&d, 0x15, damageMin, damageMax, 0);
+            hit = gameAttackResolver(other, this, 0.0f, 0.0f, skill, fDC, fE0, 0x20, &d, false);
         }
         if (hit == 1)
-            fCC = hit;
+            result = hit;
         else
-            fCC = 2;
+            result = 2;
     }
 }
 

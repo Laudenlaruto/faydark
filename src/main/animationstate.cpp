@@ -86,7 +86,7 @@ void animAdd(AnimationState *a, AnimationHeader *h, int mode)
 // (it ends with a zero).
 void animInitAnimation(AnimationHeader * h) {
     int base = (int) h;
-    h->f08 = h->f08 + base;
+    h->motion = h->motion + base;
     h->f10 = h->f10 + base;
     h->f0C = h->f0C + base;
     if (h->sounds) {
@@ -95,7 +95,7 @@ void animInitAnimation(AnimationHeader * h) {
         for (int i = 0; e[i].name; i++)
             e[i].name += base;
     }
-    if (h->f38) h->f38 = h->f38 + base;
+    if (h->events) h->events = h->events + base;
 }
 
 
@@ -666,7 +666,7 @@ struct animSound {
 };
 
 extern "C" float powf(float, float);
-int soundPlaySound(_vagHeader *snd, Point3 *at, float volume, float pitch, float pan);
+int soundPlaySound(_vagHeader *snd, Point3 *at, float rate, float volume, float delay);
 
 // Plays the sound of an animation with the randomness its entry asks for.
 void animPlaySound(void *vag, Point3 *at, animSound *snd, int group)
@@ -712,13 +712,13 @@ void playSoundGroup(AnimationHeader *h, int first, int end, Point3 *at)
 {
     signed char played = 0;
     for (int i = first; i < end; i++) {
-        AnimSoundEvent *e = &((AnimSoundEvent *)h->f38)[i];
+        AnimSoundEvent *e = &((AnimSoundEvent *)h->events)[i];
         if ((unsigned char)(e->group - 1) < 6) {
             if ((played >> e->group) & 1)
                 continue;
             int n = 1;
             for (int j = i + 1; j < end; j++) {
-                if (((AnimSoundEvent *)h->f38)[j].group == e->group)
+                if (((AnimSoundEvent *)h->events)[j].group == e->group)
                     n++;
             }
             eRandState = eRandState * 0x19660D + 0x3C6EF35F;
@@ -727,7 +727,7 @@ void playSoundGroup(AnimationHeader *h, int first, int end, Point3 *at)
             played |= 1 << e->group;
         }
         if (e->sound >= 0) {
-            animPlaySound((void *)h->sounds[e->sound].arg, at, (animSound *)e, (unsigned char)h->f3C);
+            animPlaySound((void *)h->sounds[e->sound].arg, at, (animSound *)e, (unsigned char)h->soundGroup);
         } else if (e->sound < -1) {
             if (specialHandler)
                 specialHandler(e->sound, *at);

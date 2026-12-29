@@ -50,7 +50,7 @@ void HolyBolt::msg_collision(GameObject *other)
             base = ((HolyBoltSkill *)fB8)->getRankValue(1, fBC);
             amount = base + (int)(random01(this) * 0.2f * base);
         }
-        gameAttackResolver(other, f4C.first ? (GameObject *)f4C.first->object : 0, base, amount, 10000000, 0, 0, 0x200C040, 0, false);
+        gameAttackResolver(other, owner.first ? (GameObject *)owner.first->object : 0, base, amount, 10000000, 0, 0, 0x200C040, 0, false);
         if (victim->hitPoints <= 0.0f)
             new (blockAlloc(0xB0)) LostSoul(pos, f58, heading, 0, 0, 1);
     }

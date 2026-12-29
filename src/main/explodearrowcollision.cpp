@@ -77,10 +77,10 @@ void ExplodeArrowProjectile::msg_run()
 // A hit on an enemy of the archer damages every enemy in a box around the arrow (its size is the skill's value 2), then ends the arrow; from level 6 and 12 on the blast carries an extra attack flag.
 void ExplodeArrowProjectile::msg_collision(GameObject *other)
 {
-    if (!f4C.first || !(((Creature *)f4C.first->object)->flags & 0x20) || !((Creature *)f4C.first->object)->isEnemy(other))
+    if (!owner.first || !(((Creature *)owner.first->object)->flags & 0x20) || !((Creature *)owner.first->object)->isEnemy(other))
         return;
     int attack = 0;
-    int range = skill->getValue(2, level, ((Creature *)f4C.first->object));
+    int range = skill->getValue(2, level, ((Creature *)owner.first->object));
     if (level >= 6)
         attack = level < 12 ? 0x40000 : 0x80000;
     float r = range;
@@ -90,10 +90,10 @@ void ExplodeArrowProjectile::msg_collision(GameObject *other)
     objectFindInBox(lo, hi, found, 512);
     for (int i = 0; found[i]; i++) {
         GameObject *o = found[i];
-        if (((Creature *)f4C.first->object)->isEnemy(o)) {
-            float damage = skill->getValue(0, level, ((Creature *)f4C.first->object));
+        if (((Creature *)owner.first->object)->isEnemy(o)) {
+            float damage = skill->getValue(0, level, ((Creature *)owner.first->object));
             int most = (int)(damage + damage * 0.2f * random01(this));
-            gameAttackResolver(o, ((Creature *)f4C.first->object), damage, most, 100000, 0, 0, attack, 0, false);
+            gameAttackResolver(o, ((Creature *)owner.first->object), damage, most, 100000, 0, 0, attack, 0, false);
         }
     }
     terminate(2);

@@ -121,16 +121,16 @@ void P_Update(void)
 
 ParticleDef::ParticleDef()
 {
-    f04 = -1;
-    f08 = 0;
+    descNm = -1;
+    alive = 0;
     setParticleDef(this, 0, 0, 0, 0, 0, 0, 0, 0, 1.0f, 1.0f, 0.0f, 3, 1, 1, 0);
 }
 
 ParticleDef::ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z, int i, int j,
                          int k, void (*fn)(void *))
 {
-    f04 = -1;
-    f08 = 0;
+    descNm = -1;
+    alive = 0;
     setParticleDef(this, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
 }
 
@@ -160,8 +160,8 @@ static inline void emptyLists(ParticleSystem *ps)
         for (int j = 0; j < 4; j++) {
             ps->lists[i][j].first = 0;
             ps->lists[i][j].last = 0;
-            ps->lists[i][j].f08 = 1;
-            ps->lists[i][j].f0C = 0x101;
+            ps->lists[i][j].firstNm = 1;
+            ps->lists[i][j].nextNm = 0x101;
         }
     }
 }
@@ -183,9 +183,9 @@ void P_DeleteParticleSystem(int id)
 // Two emitters are equal when all their settings (the first 0x11 bytes) are.
 int ParticleEmitterData::operator==(const ParticleEmitterData &o)
 {
-    return b0 == o.b0 && b1 == o.b1 && b2 == o.b2 && b3 == o.b3 && b4 == o.b4 && b5 == o.b5 && b6 == o.b6 &&
-           b7 == o.b7 && f08 == o.f08 && f0A == o.f0A && f0C == o.f0C && f0E == o.f0E && f0F == o.f0F &&
-           f10 == o.f10;
+    return r == o.r && g == o.g && b == o.b && a == o.a && endR == o.endR && endG == o.endG && endB == o.endB &&
+           endA == o.endA && size == o.size && endSize == o.endSize && gravity == o.gravity && lifeClass == o.lifeClass && behaviour == o.behaviour &&
+           picture == o.picture;
 }
 
 // Queues a camera-facing sprite, drawn by drawSingleParticles (1024 at most). The stores are written with the 16-bit
@@ -195,15 +195,15 @@ void P_FaceSprite(Point3 p, float w, float h, int r, int g, int b, int a, _textu
     if (nmSingle != 0x400) {
         SingleParticle *e = &singleBuffer[nmSingle++];
         e->pos = p;
-        e->f10 = w;
-        e->f0C = h;
+        e->lift = w;
+        e->size = h;
         e->r = r;
         e->g = g;
         e->b = b;
         e->a = a;
         e->tex = tex;
-        e->f1E = t;
-        e->f1C = s;
+        e->spriteFlags = t;
+        e->angle = s;
     }
 }
 
@@ -304,7 +304,7 @@ int allocDescriptor(ParticleDef *def)
     if (i == 32)
         return 0;
     descListMark[i] = 1;
-    def->f04 = i;
+    def->descNm = i;
     descList[i] = *(ParticleDesc *)((char *)def + 0x10);
     return 1;
 }
@@ -816,10 +816,10 @@ void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, 
     y *= 100.0f;
     def->kind = ((j * 4 + i) << 4) >> 4;
     def->terminate = fn;
-    def->f18 = zs;
+    def->gravity = zs;
     if (j == 2) {
         *(float *)&def->u0 = zs;
-        def->f1C = x * 0.01f;
+        def->sizeStep = x * 0.01f;
     } else {
         int cx = (k & 0xF) << 5;
         int cy = (k >> 4) << 5;
@@ -827,7 +827,7 @@ void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, 
         def->v0 = (cy + 1) << 4;
         def->u1 = (cx + 0x1F) << 4;
         def->v1 = (cy + 0x1F) << 4;
-        def->f1C = (y - x) * life;
+        def->sizeStep = (y - x) * life;
     }
     def->self = def;
     def->size = x;
@@ -859,8 +859,8 @@ void P_Clear(void)
     for (int i = 1; i < 32; i++) {
         if (descListMark[i] != -1) {
             ParticleDef *d = descList[i].self;
-            d->f08 = 0;
-            d->f04 = -1;
+            d->alive = 0;
+            d->descNm = -1;
             descListMark[i] = -1;
         }
     }
@@ -874,8 +874,8 @@ void P_Clear(void)
         for (int j = 0; j < 4; j++) {
             globalSystem.lists[i][j].first = 0;
             globalSystem.lists[i][j].last = 0;
-            globalSystem.lists[i][j].f08 = 1;
-            globalSystem.lists[i][j].f0C = 0x101;
+            globalSystem.lists[i][j].firstNm = 1;
+            globalSystem.lists[i][j].nextNm = 0x101;
         }
     }
     for (int s = 0; s < 16; s++) {
@@ -898,9 +898,9 @@ void P_Clear(void)
 void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life)
 {
     ParticleList *list = &currentPS->lists[0][0] + def->kind;
-    if (!def->f08 && !checkCanAllocDescriptor())
+    if (!def->alive && !checkCanAllocDescriptor())
         return;
-    if (list->f0C == 0x101) {
+    if (list->nextNm == 0x101) {
         if (!freeBlocks)
             return;
         if (list->last)
@@ -910,23 +910,23 @@ void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life)
         freeBlocks = b->next;
         if (!list->first)
             list->first = b;
-        list->f0C = 1;
+        list->nextNm = 1;
     }
-    if (!def->f08)
+    if (!def->alive)
         allocDescriptor(def);
     Particle *page = blocks[list->last - blockList];
-    Particle *p = &page[list->f0C++];
-    if ((list->f0C & 0x1F) == 0x1F)
-        list->f0C += 2;
-    def->f08++;
-    p->ref = def->f04 << 2;
+    Particle *p = &page[list->nextNm++];
+    if ((list->nextNm & 0x1F) == 0x1F)
+        list->nextNm += 2;
+    def->alive++;
+    p->ref = def->descNm << 2;
     Point3 v = *vel;
     if (life > 0.0f) {
         int age = (int)(life * 60.0f);
         float t = age * 0.0625f;
         p->time = P_FrameNum - age;
-        float vz = v.z - (age * 32) * def->f18;
-        Point3 start(at->x - v.x * t, at->y - v.y * t, at->z - vz * t - def->f18 * age * age);
+        float vz = v.z - (age * 32) * def->gravity;
+        Point3 start(at->x - v.x * t, at->y - v.y * t, at->z - vz * t - def->gravity * age * age);
         p->x = (int)start.x;
         p->y = (int)start.y;
         p->z = (int)start.z;
@@ -964,8 +964,8 @@ int updatePS(ParticleSystem *ps)
                 continue;
             ParticleBlock *n = first;
             ParticleBlock *end = l->last;
-            int idx = l->f08;
-            int limit = l->f0C;
+            int idx = l->firstNm;
+            int limit = l->nextNm;
             char *base = ((char *)blocks) + (((char *)n - (char *)blockList) << 10);
             int off = lifeTimes[j];
             while (!(n == end && idx == limit)) {
@@ -977,9 +977,9 @@ int updatePS(ParticleSystem *ps)
                 if (def->terminate)
                     def->terminate(p);
                 p->ref = 0;
-                if (--def->f08 == 0) {
-                    descListMark[def->f04] = -1;
-                    def->f04 = -1;
+                if (--def->alive == 0) {
+                    descListMark[def->descNm] = -1;
+                    def->descNm = -1;
                 }
                 idx++;
                 if ((idx & 0x1F) == 0x1F) {
@@ -996,11 +996,11 @@ int updatePS(ParticleSystem *ps)
                 }
             }
             l->first = n;
-            l->f08 = idx;
-            if (n == l->last && idx == l->f0C) {
+            l->firstNm = idx;
+            if (n == l->last && idx == l->nextNm) {
                 n->next = freeBlocks;
-                l->f08 = 1;
-                l->f0C = 0x101;
+                l->firstNm = 1;
+                l->nextNm = 0x101;
                 freeBlocks = l->first;
                 l->first = 0;
                 l->last = 0;
@@ -1019,8 +1019,8 @@ void frameNumWrappedPS(ParticleSystem *ps)
                 continue;
             ParticleBlock *n = l->first;
             ParticleBlock *end = l->last;
-            int idx = l->f08;
-            int limit = l->f0C;
+            int idx = l->firstNm;
+            int limit = l->nextNm;
             Particle *page = blocks[n - blockList];
             while (n != end || idx != limit) {
                 Particle *p = &page[idx++];
@@ -1092,9 +1092,9 @@ void drawPS(Packet &pk, ParticleSystem *ps)
             if (!l->first)
                 continue;
             ParticleBlock *first = l->first;
-            int to = l->f0C;
+            int to = l->nextNm;
             ParticleBlock *last = l->last;
-            int from = l->f08;
+            int from = l->firstNm;
             ParticleBlock *b = first;
             while (1) {
                 int start = 0;
@@ -1436,18 +1436,18 @@ void drawParticleEmitter(Point3 at, ParticleDef *def, ParticleEmitterData *d, in
         n = 0;
     else if (frame % abs(d->rate))
         return;
-    if (d->f38 < frame) {
+    if (d->nextChange < frame) {
         if (d->onTime == 0)
-            d->f3C = 1;
+            d->on = 1;
         else {
-            if (d->f3C)
-                d->f38 = (int)((frame + d->offTime) + randomHalf() * d->offTime);
+            if (d->on)
+                d->nextChange = (int)((frame + d->offTime) + randomHalf() * d->offTime);
             else
-                d->f38 = (int)((frame + d->onTime) + randomHalf() * d->onTime);
-            d->f3C = !d->f3C;
+                d->nextChange = (int)((frame + d->onTime) + randomHalf() * d->onTime);
+            d->on = !d->on;
         }
     }
-    if (!d->f3C)
+    if (!d->on)
         return;
     for (int i = 0; i < n; i++) {
         Point3 off(randomHalf() * d->sx, randomHalf() * d->sy, randomHalf() * d->sz);
@@ -1589,9 +1589,9 @@ void drawSingleParticles(int mode)
         int key = 0;
         int i;
         for (i = 0; i < nmSingle; i++) {
-            if (singleBuffer[i].tex && mode == ((singleBuffer[i].f1E & 4) != 0)) {
+            if (singleBuffer[i].tex && mode == ((singleBuffer[i].spriteFlags & 4) != 0)) {
                 tex = singleBuffer[i].tex;
-                key = (short)singleBuffer[i].f1E;
+                key = (short)singleBuffer[i].spriteFlags;
                 break;
             }
         }
@@ -1602,7 +1602,7 @@ void drawSingleParticles(int mode)
         pk.put(0x11000000);
         pk.alignDirect();
         pk.openDirect();
-        if (singleBuffer[i].f1E & 1)
+        if (singleBuffer[i].spriteFlags & 1)
             openGifPrim(pk, 0, 1, 0x15C);
         else
             openGifPrim(pk, 0, 1, 0x15E);
@@ -1611,7 +1611,7 @@ void drawSingleParticles(int mode)
         pk.setReg(GS_TEX1, 0x61);
         pk.setReg(GS_TEST, 0x71001);
         pk.setReg(GS_DIMX, 0x1212303012123030L);
-        if (singleBuffer[i].f1E & 2)
+        if (singleBuffer[i].spriteFlags & 2)
             pk.setReg(GS_ALPHA, 72);
         else
             pk.setReg(GS_ALPHA, 68);
@@ -1619,21 +1619,21 @@ void drawSingleParticles(int mode)
             SingleParticle *s = &singleBuffer[i];
             if (s->tex != tex)
                 continue;
-            if ((short)s->f1E != key)
+            if ((short)s->spriteFlags != key)
                 continue;
             s->tex = 0;
             if (GLISTSIZE - ((unsigned long long *)pk.cur - gstart) < 6000)
                 continue;
             Point3 a;
-            a = s->pos - Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * s->f10;
-            float wa = matTransform(&a, &worldViewMatrix, &a) + s->f10;
+            a = s->pos - Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * s->lift;
+            float wa = matTransform(&a, &worldViewMatrix, &a) + s->lift;
             if (wa < 20.0f)
                 continue;
             if (fabsf(a.x) > wa * 700.0f)
                 continue;
             if (fabsf(a.y) > wa * 300.0f)
                 continue;
-            float iz = 1.0f / (wa - s->f10);
+            float iz = 1.0f / (wa - s->lift);
             float ia = 1.0f / wa;
             a.x *= ia;
             a.y *= ia;
@@ -1642,10 +1642,10 @@ void drawSingleParticles(int mode)
             int x = toScreen(a.x);
             int y = toScreen(a.y);
             int z = (int)(a.z * 16.0f);
-            int h = (int)(s->f0C * 16.0f * ia);
-            if (s->f1E & 1) {
-                int c = (int)(icos(s->f1C) * h);
-                int sn = (int)(isin(s->f1C) * h);
+            int h = (int)(s->size * 16.0f * ia);
+            if (s->spriteFlags & 1) {
+                int c = (int)(icos(s->angle) * h);
+                int sn = (int)(isin(s->angle) * h);
                 pk.setUV(0x10, 0x10);
                 putPoint3(pk, x - c * 2, y - sn, z);
                 pk.setUV((tex->width - 1) << 4, 0x10);
@@ -1736,8 +1736,8 @@ void drawDistortionParticles(void)
         if (!first)
             continue;
         ParticleBlock *last = l->last;
-        int from = l->f08;
-        int to = l->f0C;
+        int from = l->firstNm;
+        int to = l->nextNm;
         ParticleBlock *b = first;
         while (1) {
             int start = 1;

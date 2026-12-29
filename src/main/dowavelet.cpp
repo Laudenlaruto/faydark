@@ -62,12 +62,12 @@ void WaveMaker::doWavelet(Point3 *at, Matrix33 *turn, int index)
     for (int angle = 0; angle < 0x10000; angle += step) {
         matTransform(&drop, turn, &arm);
         drop = drop + *at;
-        if (drop.z < f760) {
+        if (drop.z < waterHeight) {
             vel.x = (chance(this) - 0.5f) * 5.0f;
             vel.y = (chance(this) - 0.5f) * 5.0f;
             from.x = drop.x - way.x * 34.0f + (chance(this) - 0.5f) * 36.0f;
             from.y = drop.y - way.y * 34.0f + (chance(this) - 0.5f) * 36.0f;
-            from.z = f760;
+            from.z = waterHeight;
             P_AddParticle(&waveTrail, &from, &vel, 0.0f);
         } else if (coin(this)) {
             Point3 up(0.0f, 0.0f, -(short)f756 * 15.0f * 0.0005f);

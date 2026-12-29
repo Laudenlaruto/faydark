@@ -65,8 +65,8 @@ void WaterSpout::msg_run()
         scale2(at, 8.2f);
         add2(at, pos);
         at.z = pos.z - 56.0f;
-        at.x += f4C.x * 4.0f;
-        at.y += f4C.y * 4.0f;
+        at.x += jet.x * 4.0f;
+        at.y += jet.y * 4.0f;
         Point3 vel;
         randomUnit(this, vel);
         scale3(vel, 1.48f);
@@ -80,8 +80,8 @@ void WaterSpout::msg_run()
         Point3 vel;
         randomUnit(this, vel);
         scale3(vel, 1.48f);
-        vel.x += f4C.x;
-        vel.y += f4C.y;
+        vel.x += jet.x;
+        vel.y += jet.y;
         P_AddParticle(&waterParticle, &at, &vel, 0.0f);
     }
     if ((frameNm ^ 1) & 1) {
@@ -92,14 +92,14 @@ void WaterSpout::msg_run()
         Point3 vel;
         randomUnit(this, vel);
         scale3(vel, 1.4f);
-        vel.x += f4C.x;
-        vel.y += f4C.y;
+        vel.x += jet.x;
+        vel.y += jet.y;
         P_AddParticle(&foamParticle, &at, &vel, 0.0f);
     }
     if ((frameNm & 0x1F) == 0) {
         Point3 at;
-        at.x = pos.x + f4C.x * 4.0f;
-        at.y = pos.y + f4C.y * 4.0f;
+        at.x = pos.x + jet.x * 4.0f;
+        at.y = pos.y + jet.y * 4.0f;
         at.z = pos.z - 56.0f;
         worldPerturbWater(world, at, 1043.0f, 24.0f);
     }

@@ -50,7 +50,7 @@ void Gold::msg_draw()
     int worth = smaller(amount, 50);
     int bright = amount + 4;
     bright = bright < 26 ? bright : 25;
-    int age = frameNm - f50 - 20;
+    int age = frameNm - createdFrame - 20;
     bright = age < bright ? age : bright;
     bright = bright < 0 ? 0 : bright;
     P_FaceSprite(pos, 12.0f, worth * 114 + 6900, 255, 200, 50, bright, haloTexture2, 0, 2);
@@ -60,11 +60,11 @@ void Gold::msg_draw()
         int n = frameNm + i * 12;
         int t = n - n / 60 * 60;
         if (t == 59) {
-            f84[i] = pos + randomInBall(this) * 8.0f + Point3(0.0f, 0.0f, 8.0f);
+            sparks[i] = pos + randomInBall(this) * 8.0f + Point3(0.0f, 0.0f, 8.0f);
             t = 0;
         }
         int away = t - 30;
         away = away < 0 ? -away : away;
-        P_FaceSprite(f84[i], 12.0f, (int)((1.0f - away * 0.033333335f) * 2000.0f), 255, 200, 50, bright * 2, haloTexture1, (frameNm << 12) + (i << 15), 2);
+        P_FaceSprite(sparks[i], 12.0f, (int)((1.0f - away * 0.033333335f) * 2000.0f), 255, 200, 50, bright * 2, haloTexture1, (frameNm << 12) + (i << 15), 2);
     }
 }

@@ -191,8 +191,8 @@ void Creature::newDamageHandler(_modelHeader *model)
                     if (g) {
                         float speed = (int)eRand() * (1.0f / 65536.0f) * 80.0f + 20.0f;
                         short dir = eRand() % 16000 - 8000;
-                        g->fFC.x = g->fFC.x * 0.3f + icos(hurtDir + dir) * speed;
-                        g->fFC.y = g->fFC.y * 0.3f + isin(hurtDir + dir) * speed;
+                        g->speed.x = g->speed.x * 0.3f + icos(hurtDir + dir) * speed;
+                        g->speed.y = g->speed.y * 0.3f + isin(hurtDir + dir) * speed;
                         g->initStuff(18);
                     }
                 }
@@ -207,8 +207,8 @@ void Creature::newDamageHandler(_modelHeader *model)
                     if (g) {
                         float speed = (int)eRand() * (1.0f / 65536.0f) * 50.0f + 10.0f;
                         short dir = eRand() % 40000 - 20000;
-                        g->fFC.x = g->fFC.x * 0.3f + icos(hurtDir + dir) * speed;
-                        g->fFC.y = g->fFC.y * 0.3f + isin(hurtDir + dir) * speed;
+                        g->speed.x = g->speed.x * 0.3f + icos(hurtDir + dir) * speed;
+                        g->speed.y = g->speed.y * 0.3f + isin(hurtDir + dir) * speed;
                         g->initStuff(18);
                     }
                 }

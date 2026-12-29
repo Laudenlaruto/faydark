@@ -124,13 +124,13 @@ struct _worldHeader {
     int lastPage;                   // 0x5C: the number of the last texture page
     int segmentBlocks;              // 0x60: non-zero for a level with a segment cache; then the blocks of the largest 3x3 grid area
     TexPageInfo *pages;             // 0x64: one entry per page from firstPage on
-    float f68;                      // 0x68: 960.0 when the file leaves it 0
-    _texture *f6C;                  // 0x6C: a texture of the world, freed with it
+    float segmentSize;          // 0x68: the edge of a cell of the texture grid, 960.0 when the file leaves it 0
+    _texture *mapTexture;       // 0x6C: the pictures of the automap; 0 for a level without a map
     MegatileRoot *megatiled;        // 0x70: non-zero for a world built from megatiles (random levels)
     int flags;                      // 0x74: bit 0 = the texture grid is in units of four cells
-    int f78;                        // 0x78: added to the grid's cell lists when they are made absolute
-    void *f7C;                      // 0x7C: allocated memory, freed with the world
-    void *f80;                      // 0x80: an offset until worldInitWorld, then the address
+    int cellListBase;           // 0x78: added to the grid's cell lists when they are made absolute
+    void *segmentCache;         // 0x7C: memory for the texture pages round the camera ("segment cache")
+    void *mapTiles;             // 0x80: the automap's tiles (MapHeader; for megatiles their pictures): an offset until worldInitWorld, then the address
 };
 
 extern char texturePageTable[0x9C40];   // slot in texturePageLoc of each texture page, or -1

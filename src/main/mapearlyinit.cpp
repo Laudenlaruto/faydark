@@ -22,12 +22,12 @@ struct MapHeader {
 // Takes the map of a level, if it has one.
 void map::earlyInit(_worldHeader *world)
 {
-    if (world->f6C == 0) {
+    if (world->mapTexture == 0) {
         mapwidth = 0;
         mapheight = 0;
         return;
     }
-    MapHeader *h = (MapHeader *)world->f80;
+    MapHeader *h = (MapHeader *)world->mapTiles;
     if (!h) {
         mapwidth = 0;
         mapheight = 0;

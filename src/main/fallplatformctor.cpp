@@ -7,8 +7,8 @@ void objectAddToMediumRunList(GameObject *o);
 // A platform that falls once triggered; `variant` tells the kinds apart, a "goal" tag marks the one that ends the run.
 FallPlatform::FallPlatform(Point3 pos, char **tags, int variant) : WorldPart(pos, 0, tags)
 {
-    f69 = variant;
+    startsPath = variant;
     objectAddToMediumRunList(this);
     if (findTagInt("goal", 0))
-        f68 = 1;
+        pathEnd = 1;
 }

@@ -10,5 +10,5 @@ RollDoor::RollDoor(Point3 pos, short heading, char **tags) : WorldPart(pos, roll
     c29 = 84;
     this->heading = heading;
     flags &= ~2;
-    worldSetDoorCollision(world, f4C, 1);
+    worldSetDoorCollision(world, door, 1);
 }

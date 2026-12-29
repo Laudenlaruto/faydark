@@ -253,8 +253,8 @@ void MaleDarkElf::msg_run()
                         MissileWeapon(0, (_modelHeader *)resources[54].anim, (_texture *)resources[55].anim, from, vel, yaw - 0x4000, this, 0, 0,
                                       statA, statB / 2, 0, 0, statC, 4, 0);
                     if (m) {
-                        m->fFA = 3000;
-                        m->fFE = 2;
+                        m->spinSpeed = 3000;
+                        m->spinAxis = 2;
                     }
                 }
             }

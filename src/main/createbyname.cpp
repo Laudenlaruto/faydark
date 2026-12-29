@@ -161,11 +161,11 @@ CosmeticProp::CosmeticProp(Point3 at, short h, int addFlags, int ht, int r, char
     radius = (float)r;
     c28 = r;
     c29 = ht;
-    f4C = lump;
-    f50 = res;
-    f54 = res2;
-    f58 = (int)lumpFindResource(f4C, f50);
-    f5C = lumpFindResource(f4C, f54);
+    lumpName = lump;
+    modelName = res;
+    textureName = res2;
+    model = (int)lumpFindResource(lumpName, modelName);
+    texture = lumpFindResource(lumpName, textureName);
 }
 
 CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h) : GameObject(at, 0, 0)
@@ -178,10 +178,10 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
                                    char *res2, char *animName, int loopFlags, int unk90)
     : GameObject(at, 0, 0)
 {
-    f90 = unk90;
-    f4C = lump;
-    f94 = loopFlags;
-    f50 = res;
+    parts = unk90;
+    lumpName = lump;
+    animFlags = loopFlags;
+    modelName = res;
     flags |= 8;
     heading = h;
     flags |= addFlags;
@@ -189,15 +189,15 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
     radius = (float)r;
     c28 = r;
     c29 = ht;
-    f54 = res2;
-    f58 = animName;
-    f5C = lumpFindResource(f4C, f50);
-    f60 = (int)lumpFindResource(f4C, f54);
+    textureName = res2;
+    this->animName = animName;
+    model = lumpFindResource(lumpName, modelName);
+    texture = (int)lumpFindResource(lumpName, textureName);
     int mode = 1;
-    if (f94 & 2)
+    if (animFlags & 2)
         mode = 4;
-    animAdd(&anim, (AnimationHeader *)lumpFindResource(f4C, f58), mode);
-    if (f94 & 1)
+    animAdd(&anim, (AnimationHeader *)lumpFindResource(lumpName, this->animName), mode);
+    if (animFlags & 1)
         animSetToEnd(&anim);
     objectAddToSlowRunList(this);
 }
@@ -207,9 +207,9 @@ Prop::Prop(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     flags |= 0x1809;
     objectUpdateInGrid(this);
     heading = h;
-    f140 |= 1;
+    propFlags |= 1;
     radius = 4.0f;
-    matMakeTransYaw(&f110, pos, heading + 0x4000);
+    matMakeTransYaw(&matrix, pos, heading + 0x4000);
 }
 
 charAmbient_Light::charAmbient_Light(Point3 at) : GameObject(at, 0, 0)

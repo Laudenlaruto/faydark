@@ -1870,16 +1870,16 @@ void playerProjectile::msg_draw()
     matMakeTransYaw(&mat, pos, heading);
     matRot(&mat, 0, f1C8);
     if (!f1CA) {
-        if (fF8) {
-            fF8 = 0;
-            fxRunWeapon(f128, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 0.0f, 0, 0,
+        if (firstDraw) {
+            firstDraw = 0;
+            fxRunWeapon(weapon, model, (fxWeaponState *)&weaponState, pos, heading, 0, 0, 0.0f, 0, 0,
                         1.0f, &mat);
         } else {
-            fxRunWeapon(f128, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 1.0f, 1, 0,
+            fxRunWeapon(weapon, model, (fxWeaponState *)&weaponState, pos, heading, 0, 0, 1.0f, 1, 0,
                         1.0f, &mat);
         }
     }
-    modelDraw(f1BC, f1C0, 3, pos, &mat, 0, -1, 0, 0);
+    modelDraw(model, texture, 3, pos, &mat, 0, -1, 0, 0);
 }
 
 // Picks the enemy the player is most nearly facing within `r`: in front of them (cosine of at least 0.5), in sight (nothing in

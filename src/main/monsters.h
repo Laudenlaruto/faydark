@@ -330,8 +330,8 @@ public:
 
 class CdEyeball : public Creature {
 public:
-    short f3C0;                 // 0x3C0: from the "pitch" tag
-    unsigned short f3C2;        // 0x3C2: the heading it rests at
+    short pitch;                // 0x3C0: from the "pitch" tag
+    unsigned short restHeading; // 0x3C2: it never looks more than 0x1770 away from it
     CdEyeball(Point3 pos, short heading, char **tags);
     GameObject *clone();
     void msg_run();

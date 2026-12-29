@@ -16,31 +16,31 @@ inline void add(Point3 *sum, const Point3 &a, const Point3 &b)
     sum->z = a.z + b.z;
 }
 
-// Turns round and round (or, with fA4, keeps its way and rises in its last half second) with a trail that winds about its way.
+// Turns round and round (or, with straight, keeps its way and rises in its last half second) with a trail that winds about its way.
 void LostSoul::msg_run()
 {
-    if (!fA4) {
+    if (!straight) {
         heading += 500;
-        f58 = Point3(icos(heading) * 240.0f, isin(heading) * 240.0f, 50.0f);
-    } else if (f54 - frameNm < 30.0) {
-        f58.z += 50.0f;
+        velocity = Point3(icos(heading) * 240.0f, isin(heading) * 240.0f, 50.0f);
+    } else if (endFrame - frameNm < 30.0) {
+        velocity.z += 50.0f;
     }
     float r = 0.754f;
     int spin = 0x1AE0;
-    move(f58);
+    move(velocity);
     Point3 at;
-    Point3 side(f58.y, -f58.x, 0.0f);
+    Point3 side(velocity.y, -velocity.x, 0.0f);
     Point3 up(0.0f, 0.0f, 1.0f);
     normalize(side);
     side *= icos(frameNm * spin) * r;
     up *= isin(frameNm * spin) * r;
     add(&at, side, up);
     at += pos;
-    P_ExtendTrail(fAC, at);
-    if (fA8) {
+    P_ExtendTrail(trail, at);
+    if (lit) {
         *(Point3 *)&light.x = pos;
         lightUpdatePosition(&light);
     }
-    if (frameNm >= f54)
+    if (frameNm >= endFrame)
         delete this;
 }

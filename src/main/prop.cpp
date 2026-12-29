@@ -19,14 +19,14 @@ void modelResetOptionalParams();
 extern ResourceMap goldAnm;     // "fx.lmp", "inv_drop_coin.anm"
 
 // A coin pile of `amt` gold, dropped at pos; it plays its drop animation and stays in the run list until it lands
-// (f4C = landed, f50 = the frame it was created on).
+// (`landed`).
 Gold::Gold(Point3 pos, int amt) : GameObject(pos, 0, 0)
 {
     amount = amt;
-    f4C = 0;
+    landed = 0;
     flags |= 0x220C;
     animInitState(&anim);
-    f50 = frameNm;
+    createdFrame = frameNm;
     animAdd(&anim, (AnimationHeader *)goldAnm.get(), 0x204);
     objectAddToRunList(this);
 }
@@ -35,13 +35,13 @@ Gold::Gold(Point3 pos, int amt) : GameObject(pos, 0, 0)
 // when the animation has finished.
 void Gold::msg_run()
 {
-    if (f4C)
+    if (landed)
         return;
-    if (f50 == frameNm - 0x12)
+    if (createdFrame == frameNm - 0x12)
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "inv_drop_coin.anm"), this, 1.0f);
     animAdvanceAnimation(&anim, &pos, 0, 0);
     if (anim.status & 0x80) {
-        f4C = 1;
+        landed = 1;
         objectRemoveFromRunList(this);
     }
 }
@@ -64,11 +64,11 @@ int neverSaveAlwaysLoadFromLump(char *name)
 int CosmeticProp::msg_save(char *buf)
 {
     char *start = buf;
-    *(int *)buf = objectSaveAddToStringPool(f4C);
+    *(int *)buf = objectSaveAddToStringPool(lumpName);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool(f50);
+    *(int *)buf = objectSaveAddToStringPool(modelName);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool(f54);
+    *(int *)buf = objectSaveAddToStringPool(textureName);
     buf += 4;
     *(int *)buf = flags;
     buf += 4;
@@ -83,11 +83,11 @@ int CosmeticProp::msg_load(char *buf)
 {
     char *start = buf;
     buf += 4;
-    f4C = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    lumpName = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 4;
-    f50 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    modelName = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 4;
-    f54 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    textureName = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 4;
     flags = ((int *)buf)[-1];
     buf += 2;
@@ -96,27 +96,27 @@ int CosmeticProp::msg_load(char *buf)
     radius = ((short *)buf)[-1];
     c29 = (int)height;
     c28 = (int)radius;
-    f58 = (int)lumpFindResource(f4C, f50);
-    f5C = lumpFindResource(f4C, f54);
+    model = (int)lumpFindResource(lumpName, modelName);
+    texture = lumpFindResource(lumpName, textureName);
     return buf - start;
 }
 
 int CosmeticPropAnim::msg_save(char *buf)
 {
     char *start = buf;
-    *(int *)buf = objectSaveAddToStringPool(f4C);
+    *(int *)buf = objectSaveAddToStringPool(lumpName);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool(f50);
+    *(int *)buf = objectSaveAddToStringPool(modelName);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool(f54);
+    *(int *)buf = objectSaveAddToStringPool(textureName);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool(f58);
+    *(int *)buf = objectSaveAddToStringPool(animName);
     buf += 4;
     *(int *)buf = flags;
     buf += 4;
-    *(int *)buf = f94;
+    *(int *)buf = animFlags;
     buf += 4;
-    *(int *)buf = f90;
+    *(int *)buf = parts;
     buf += 4;
     *(short *)buf = (int)height;
     buf += 2;
@@ -130,31 +130,31 @@ int CosmeticPropAnim::msg_load(char *buf)
     char *start = buf;
     int mode = 1;
     buf += 4;
-    f4C = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    lumpName = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 4;
-    f50 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    modelName = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 4;
-    f54 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    textureName = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 4;
-    f58 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    animName = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 4;
     flags = ((int *)buf)[-1];
     buf += 4;
-    f94 = ((int *)buf)[-1];
+    animFlags = ((int *)buf)[-1];
     buf += 4;
-    f90 = ((int *)buf)[-1];
+    parts = ((int *)buf)[-1];
     buf += 2;
     height = ((short *)buf)[-1];
     buf += 2;
     radius = ((short *)buf)[-1];
     c29 = (int)height;
     c28 = (int)radius;
-    f5C = lumpFindResource(f4C, f50);
-    f60 = (int)lumpFindResource(f4C, f54);
-    if (f94 & 2)
+    model = lumpFindResource(lumpName, modelName);
+    texture = (int)lumpFindResource(lumpName, textureName);
+    if (animFlags & 2)
         mode = 4;
-    animAdd(&anim, (AnimationHeader *)lumpFindResource(f4C, f58), mode);
-    if (f94 & 1)
+    animAdd(&anim, (AnimationHeader *)lumpFindResource(lumpName, animName), mode);
+    if (animFlags & 1)
         animSetToEnd(&anim);
     objectAddToSlowRunList(this);
     return buf - start;
@@ -177,14 +177,14 @@ CosmeticProp::CosmeticProp(Point3 at, short h, int addFlags, int ht, int r, char
     flags |= addFlags;
     height = (float)ht;
     radius = (float)r;
-    f54 = res2;
+    textureName = res2;
     heading = h;
     c28 = r;
     c29 = ht;
-    f4C = lump;
-    f50 = res;
-    f58 = (int)lumpFindResource(f4C, f50);
-    f5C = lumpFindResource(f4C, f54);
+    lumpName = lump;
+    modelName = res;
+    model = (int)lumpFindResource(lumpName, modelName);
+    texture = lumpFindResource(lumpName, textureName);
 }
 
 // A shot fired by `owner` (it is linked into the owner's list when there is one); 12 units wide.
@@ -194,14 +194,14 @@ Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : GameObj
     f50 = 0;
     radius = 12.0f;
     if (owner)
-        listOnewayLink(&f4C, &owner->list00, owner);
+        listOnewayLink(&this->owner, &owner->list00, owner);
 }
 
 PushPhysicsProp::PushPhysicsProp(Point3 at) : GameObject(at, 0, 0)
 {
     flags |= 0x10;
     objectAddToRunList(this);
-    fE8 = pos;
+    supportPos = pos;
 }
 
 CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h) : GameObject(at, 0, 0)
@@ -214,26 +214,26 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
                                    char *res2, char *animName, int loopFlags, int unk90)
     : GameObject(at, 0, 0)
 {
-    f90 = unk90;
-    f94 = loopFlags;
+    parts = unk90;
+    animFlags = loopFlags;
     flags |= 8;
-    f54 = res2;
+    textureName = res2;
     height = (float)ht;
-    f58 = animName;
+    this->animName = animName;
     radius = (float)r;
     heading = h;
     flags |= addFlags;
     c28 = r;
     c29 = ht;
-    f4C = lump;
-    f50 = res;
-    f5C = lumpFindResource(f4C, f50);
-    f60 = (int)lumpFindResource(f4C, f54);
+    lumpName = lump;
+    modelName = res;
+    model = lumpFindResource(lumpName, modelName);
+    texture = (int)lumpFindResource(lumpName, textureName);
     int mode = 1;
-    if (f94 & 2)
+    if (animFlags & 2)
         mode = 4;
-    animAdd(&anim, (AnimationHeader *)lumpFindResource(f4C, f58), mode);
-    if (f94 & 1)
+    animAdd(&anim, (AnimationHeader *)lumpFindResource(lumpName, this->animName), mode);
+    if (animFlags & 1)
         animSetToEnd(&anim);
     objectAddToSlowRunList(this);
 }
@@ -244,7 +244,7 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
 void WaveMaker::getWaveletMat(int index, float t, Matrix33 *out)
 {
     float *a = (float *)&waves[index];
-    float *b = (float *)&waves[(index + 1) % ((int *)f764)[1]];
+    float *b = (float *)&waves[(index + 1) % ((int *)line)[1]];
     out->m[0] = a[0] + (b[0] - a[0]) * t;
     out->m[1] = a[1] + (b[1] - a[1]) * t;
     out->m[3] = a[3] + (b[3] - a[3]) * t;
@@ -318,24 +318,24 @@ void WaveMaker::doWaveletReflection(Point3 *at)
     P_AddParticle(&waveTrail, &p, &vel, zero);
 }
 
-// Draws the model (f4C, texture f50); for a few frames after being poked it is lit up (ambient offset 0x20 in the last
+// Draws the model (model, texture texture); for a few frames after being poked it is lit up (ambient offset 0x20 in the last
 // slot).
 void Prop::msg_draw()
 {
-    if (!(f140 & 1))
-        matMakeTransYaw(&f110, pos, heading + 0x4000);
-    if (frameNm - 3 < f104) {
+    if (!(propFlags & 1))
+        matMakeTransYaw(&matrix, pos, heading + 0x4000);
+    if (frameNm - 3 < pokeFrame) {
         short offset[4] = {0, 0, 0, 0};
         offset[3] = 0x20;
         lightSetAmbientOffset(offset);
     }
-    modelDraw((_modelHeader *)f4C, (_texture *)f50, 1, pos, &f110, 0, fE8, 0, 0);
-    if (frameNm - 3 < f104)
+    modelDraw((_modelHeader *)model, (_texture *)texture, 1, pos, &matrix, 0, parts, 0, 0);
+    if (frameNm - 3 < pokeFrame)
         lightResetOptionalParams();
 }
 
-// Common set-up of a prop from its `c` flags: 1/8/0x10 give a random start velocity (fFC) of growing strength, 0x10 also
-// a random upward speed (f30), 0x20/0x40 only an upward speed; 0x100/0x200/0x2000/0x4000/0x10000 set draw bits in f140;
+// Common set-up of a prop from its `c` flags: 1/8/0x10 give a random start velocity (speed) of growing strength, 0x10 also
+// a random upward speed (speedZ), 0x20/0x40 only an upward speed; 0x100/0x200/0x2000/0x4000/0x10000 set draw bits in propFlags;
 // 0x80 makes it static (taken off the run list unless it moves); a level flag halves everything.
 void Prop::init(int c)
 {
@@ -343,58 +343,58 @@ void Prop::init(int c)
     objectUpdateInGrid(this);
     radius = 4.0f;
     if (c & 0x100) {
-        f140 |= 2;
+        propFlags |= 2;
         flags |= 0x4000;
     }
     if (c & 0x200)
-        f140 |= 4;
+        propFlags |= 4;
     if (c & 1) {
-        fFC.x = (OBJ_RAND01() - 0.5f) * 124.0f;
-        fFC.y = (OBJ_RAND01() - 0.5f) * 124.0f;
+        speed.x = (OBJ_RAND01() - 0.5f) * 124.0f;
+        speed.y = (OBJ_RAND01() - 0.5f) * 124.0f;
     }
     if (c & 8) {
-        fFC.x = (OBJ_RAND01() - 0.5f) * 224.0f;
-        fFC.y = (OBJ_RAND01() - 0.5f) * 224.0f;
+        speed.x = (OBJ_RAND01() - 0.5f) * 224.0f;
+        speed.y = (OBJ_RAND01() - 0.5f) * 224.0f;
     }
     if (c & 0x10) {
-        fFC.x = (OBJ_RAND01() - 0.5f) * 324.0f;
-        fFC.y = (OBJ_RAND01() - 0.5f) * 324.0f;
-        f30 = OBJ_RAND01() * 480.0f;
+        speed.x = (OBJ_RAND01() - 0.5f) * 324.0f;
+        speed.y = (OBJ_RAND01() - 0.5f) * 324.0f;
+        speedZ = OBJ_RAND01() * 480.0f;
     }
     if (c & 0x20)
-        f30 = OBJ_RAND01() * 30.0f + 130.0f;
+        speedZ = OBJ_RAND01() * 30.0f + 130.0f;
     if (c & 0x40)
-        f30 = OBJ_RAND01() * 60.0f + 260.0f;
+        speedZ = OBJ_RAND01() * 60.0f + 260.0f;
     if (c & 2)
-        f10C = 0x7D0;
+        spin = 0x7D0;
     objectAddToRunList(this);
-    f10E = (c & 0x8000) ? 0x7FFF : 0xB4;
+    restTime = (c & 0x8000) ? 0x7FFF : 0xB4;
     if (c & 0x2000)
-        f140 |= 8;
+        propFlags |= 8;
     else if (c & 0x4000)
-        f140 |= 0x10;
+        propFlags |= 0x10;
     if (c & 0x10000)
-        f140 |= 0x20;
+        propFlags |= 0x20;
     if (c & 0x80) {
-        f10E = 0;
-        f140 |= 1;
-        if (!(f140 & 2))
+        restTime = 0;
+        propFlags |= 1;
+        if (!(propFlags & 2))
             objectRemoveFromRunList(this);
     }
     if (levelFlags & 0x100) {
-        float v = f30;
+        float v = speedZ;
         if (v > 400.0f) {
-            f30 = 400.0f;
+            speedZ = 400.0f;
             v = 400.0f;
         }
-        f30 = v * 0.25f;
-        Point2 *q = &fFC;
+        speedZ = v * 0.25f;
+        Point2 *q = &speed;
         q->x = q->x * 0.5f;
         q->y = q->y * 0.5f;
     }
 }
 
-int soundPlaySound(_vagHeader *snd, Point3 *at, float volume, float pitch, float pan);
+int soundPlaySound(_vagHeader *snd, Point3 *at, float rate, float volume, float delay);
 short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
 void P_ExtendTrail(int id, Point3 at);
 
@@ -405,31 +405,31 @@ void P_ExtendTrail(int id, Point3 at);
 
 void soundPan2D(int voice, Point3 *at, float pan);
 
-// Flies the shot and ends it on impact (f58 = 0 makes it expire at once): `move` says what it hit (1 the floor,
-// 2 something else, which only counts when f54 is set); the hit effect is the one the class names in vtable slot 0x88.
+// Flies the shot and ends it on impact (endFrame = 0 makes it expire at once): `move` says what it hit (1 the floor,
+// 2 something else, which only counts when hitsObjects is set); the hit effect is the one the class names in vtable slot 0x88.
 void AnimatedMissile::msg_run()
 {
     animAdvanceAnimation(&anim, &pos, 0, 0);
-    f60.z -= 10.0f;
-    int r = move(f60);
+    velocity.z -= 10.0f;
+    int r = move(velocity);
     if (r == 0) {
-    } else if (r == 2 && f54) {
-        f58 = 0;
+    } else if (r == 2 && hitsObjects) {
+        endFrame = 0;
         addEffect(hitEffect(), pos);
-        if (f6C)
-            soundPlaySound((_vagHeader *)f6C, &pos, 1.0f, 1.0f, 0.0f);
+        if (hitSound)
+            soundPlaySound((_vagHeader *)hitSound, &pos, 1.0f, 1.0f, 0.0f);
     } else if (r == 1) {
-        f58 = 0;
+        endFrame = 0;
         float t = worldFindStandHeight(world, pos, 0.0f);
         if (pos.z < t)
             pos.z = t;
         addEffect(hitEffect(), pos);
-        if (f6C)
-            soundPlaySound((_vagHeader *)f6C, &pos, 1.0f, 1.0f, 0.0f);
+        if (hitSound)
+            soundPlaySound((_vagHeader *)hitSound, &pos, 1.0f, 1.0f, 0.0f);
     }
-    if (f5C)
-        soundPan2D(f5C, &pos, 1.0f);
-    if (frameNm >= f58 && this)
+    if (voice)
+        soundPan2D(voice, &pos, 1.0f);
+    if (frameNm >= endFrame && this)
         delete this;
 }
 
@@ -438,14 +438,14 @@ void AnimatedMissile::msg_run()
 
 // Draft, 159/195 aligned, 8 bytes short (retail keeps 0.001 in $f22 and 0 in $f21 across the whole body; ours has them
 // the other way round: rasolve says `zero` must be allocated first, 165/195 that way; retail also adds the clipped
-// step with three loads before the stores). A tossed prop flies by its velocity (fFC, f30), slides along walls, bounces on the floor
-// and, when its timer (f10E) runs out, is taken off the run list or sinks into the ground and is deleted.
+// step with three loads before the stores). A tossed prop flies by its velocity (speed, speedZ), slides along walls, bounces on the floor
+// and, when its timer (restTime) runs out, is taken off the run list or sinks into the ground and is deleted.
 void Prop::msg_run()
 {
-    if (!(f140 & 1)) {
+    if (!(propFlags & 1)) {
         float zero = 0.0f;
         float eps = 0.001f;
-        Point3 step(fFC.x * 0.016666666f, fFC.y * 0.016666666f, 0.0f);
+        Point3 step(speed.x * 0.016666666f, speed.y * 0.016666666f, 0.0f);
         if (eps < step.x * step.x + step.y * step.y) {
             Point3 n;
             float t = worldClipMotion(world, pos, step, radius, 1, &n);
@@ -453,42 +453,42 @@ void Prop::msg_run()
             pos += step;
             objectUpdateInGrid(this);
             if (t < 1.0f) {
-                float k = eps - (n.x * fFC.x + n.y * fFC.y);
+                float k = eps - (n.x * speed.x + n.y * speed.y);
                 if (zero < k) {
-                    fFC.x = fFC.x + n.x * k * 1.5f;
-                    fFC.y = fFC.y + n.y * k * 1.5f;
+                    speed.x = speed.x + n.x * k * 1.5f;
+                    speed.y = speed.y + n.y * k * 1.5f;
                 }
             }
         }
-        float floorZ = f108 + worldFindStandHeight(world, pos, radius);
-        f30 = f30 - 26.999999f;
-        pos.z = pos.z + f30 * 0.016666666f;
-        if (pos.z <= floorZ && f30 <= 0.0f) {
-            fFC.x = fFC.x * 0.98f;
-            fFC.y = fFC.y * 0.98f;
+        float floorZ = centerHeight + worldFindStandHeight(world, pos, radius);
+        this->speedZ = this->speedZ - 26.999999f;
+        pos.z = pos.z + this->speedZ * 0.016666666f;
+        if (pos.z <= floorZ && speedZ <= 0.0f) {
+            speed.x = speed.x * 0.98f;
+            speed.y = speed.y * 0.98f;
             pos.z = floorZ;
-            if (f30 < -0.1f)
-                f30 = -f30 * 0.4f;
+            if (speedZ < -0.1f)
+                speedZ = -speedZ * 0.4f;
             else
-                f30 = 0.0f;
+                speedZ = 0.0f;
         }
-        heading += f10C;
-        f10C -= 10;
-        if (f10C < 0)
-            f10C = 0;
+        heading += spin;
+        spin -= 10;
+        if (spin < 0)
+            spin = 0;
     }
-    f10E--;
-    if (f10E <= 0 && !(f140 & 1)) {
-        f140 |= 1;
-        if (!(f140 & 2)) {
+    restTime--;
+    if (restTime <= 0 && !(propFlags & 1)) {
+        propFlags |= 1;
+        if (!(propFlags & 2)) {
             objectRemoveFromRunList(this);
             return;
         }
     }
-    if (f10E < -60) {
+    if (restTime < -60) {
         pos.z = pos.z - 0.1f;
-        f110.m[11] = f110.m[11] - 0.1f;
-        if (f10E < -300)
+        matrix.m[11] = matrix.m[11] - 0.1f;
+        if (restTime < -300)
             delete this;
     }
 }
@@ -557,7 +557,7 @@ struct SparkColor {
     int r, g, b, a;
 };
 
-// A missile: its matrix (spun by fFA..fFE when set), the ambient light, then either the model of the object it
+// A missile: its matrix (spun by spinSpeed..spinAxis when set), the ambient light, then either the model of the object it
 // follows (its shadow position used as the origin) or the weapon effect; the model is drawn and, for kinds 2, 5 and 6
 // with nothing followed, ten sparkles trail behind it.
 void MissileWeapon::msg_draw()
@@ -565,8 +565,8 @@ void MissileWeapon::msg_draw()
     Matrix34 mat;
     matMakeTransYawScale(&mat, pos, heading, 1.0f);
     modelClippingOn = 1;
-    if (fFA)
-        matRot(&mat, fFE, fFC);
+    if (spinSpeed)
+        matRot(&mat, spinAxis, spinAngle);
     modelSetHalo(0, 0);
     short amb[4] = {32, 32, 32, 0};     // the ambient offset of a missile
     if (levelFlags & 0x100) {
@@ -576,36 +576,36 @@ void MissileWeapon::msg_draw()
         amb[3] = 0x3C;
     }
     lightSetAmbientOffset(amb);
-    if (f124.first) {
-        Creature *c = (Creature *)f124.first->object;
+    if (stuckIn.first) {
+        Creature *c = (Creature *)stuckIn.first->object;
         _modelHeader *model = c->getModel();
         if (model) {
             Point3 origin;
             Matrix33 rot;
-            modelGetShadowPos(model, &c->animation, c->pos, c->heading, fF4, &origin, 0, &rot, c->speedScale);
-            matMul(&rot, &rot, (Matrix33 *)&f100);
+            modelGetShadowPos(model, &c->animation, c->pos, c->heading, shadowBall, &origin, 0, &rot, c->speedScale);
+            matMul(&rot, &rot, (Matrix33 *)&stuckTurn);
             matMakeTransYaw(&mat, origin, 0);
             matMul(&mat, &rot, &mat);
             matTrans(&mat, 0.0f, -24.0f, 0.0f);
             matScale(&mat, 3.0f, 1.0f, 3.0f);
         }
     }
-    if (!f124.first) {
-        item::description *d = f128;
+    if (!stuckIn.first) {
+        item::description *d = weapon;
         if (d && *(int *)d) {
-            if (fF8) {
-                fF8 = 0;
-                fxRunWeapon(d, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 0.0f, 0, 0, 1.0f, &mat);
+            if (firstDraw) {
+                firstDraw = 0;
+                fxRunWeapon(d, this->model, (fxWeaponState *)&weaponState, pos, heading, 0, 0, 0.0f, 0, 0, 1.0f, &mat);
             } else {
-                fxRunWeapon(d, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 1.0f, 1, 0, 1.0f, &mat);
+                fxRunWeapon(d, this->model, (fxWeaponState *)&weaponState, pos, heading, 0, 0, 1.0f, 1, 0, 1.0f, &mat);
             }
         }
     }
-    modelDraw(f1BC, f1C0, 1, pos, &mat, 0, -1, 0, 0);
+    modelDraw(this->model, texture, 1, pos, &mat, 0, -1, 0, 0);
     lightResetOptionalParams();
     modelResetOptionalParams();
-    if (!f124.first) {
-        int kind = fD0;
+    if (!stuckIn.first) {
+        int kind = this->kind;
         if (kind == 2 || kind == 5 || kind == 6) {
             SparkColor color = {255, 100, 50, 128};
             if (kind != 2) {
@@ -617,12 +617,12 @@ void MissileWeapon::msg_draw()
             if (kind == 0 || kind == 3)
                 color.a = 0;
             int i;
-            Point3 at(pos.x + f1AC.x * 0.08f, pos.y + f1AC.y * 0.08f, pos.z + f1AC.z * 0.08f);
+            Point3 at(pos.x + velocity.x * 0.08f, pos.y + velocity.y * 0.08f, pos.z + velocity.z * 0.08f);
             for (i = 0; i < 10; i++) {
                 float t = 0.08f - i * 0.01f;
-                at.x = pos.x + f1AC.x * t;
-                at.y = pos.y + f1AC.y * t;
-                at.z = pos.z + f1AC.z * t;
+                at.x = pos.x + velocity.x * t;
+                at.y = pos.y + velocity.y * t;
+                at.z = pos.z + velocity.z * t;
                 int a = color.a;
                 if (a > 128)
                     a = 128;
@@ -681,12 +681,12 @@ void AnimatedMissile::draw(_modelHeader *model, _texture *texture, float scale)
 void AnimatedMissile::msg_collision(GameObject *other)
 {
     GameObject *owner = 0;
-    if (f4C.first)
-        owner = (GameObject *)f4C.first->object;
+    if (this->owner.first)
+        owner = (GameObject *)this->owner.first->object;
     if (typeid(*other) != typeid(*owner)) {
         seed = seed * 0x19660D + 0x3C6EF35F;
         other->msg_hurt((float)((int)((seed >> 16) % 6) + 1), this, 0);
-        f54 = 1;
+        hitsObjects = 1;
     }
 }
 
@@ -696,9 +696,9 @@ Prop::Prop(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     flags |= 0x1809;
     objectUpdateInGrid(this);
     heading = h;
-    f140 |= 1;
+    propFlags |= 1;
     radius = 4.0f;
-    matMakeTransYaw(&f110, pos, h + 0x4000);
+    matMakeTransYaw(&matrix, pos, h + 0x4000);
 }
 
 // A prop with its model and texture, placed with a matrix; bit 1 of `props` puts it in the run list, bit 2 makes it
@@ -708,17 +708,17 @@ Prop::Prop(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, in
 {
     flags |= 0x5809;
     objectUpdateInGrid(this);
-    f140 = props | 1;
+    propFlags = props | 1;
     radius = 4.0f;
-    f110 = *mat;
-    f4C = model;
-    f50 = texture;
-    fE8 = drawFlags;
-    if (f140 & 2) {
+    matrix = *mat;
+    this->model = model;
+    this->texture = texture;
+    parts = drawFlags;
+    if (propFlags & 2) {
         objectAddToRunList(this);
         flags |= 0x4000;
     }
-    if (f140 & 4)
+    if (propFlags & 4)
         flags |= 0x1000;
 }
 
@@ -729,19 +729,19 @@ Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawF
     flags |= 0x1809;
     objectUpdateInGrid(this);
     radius = 4.0f;
-    f140 = props | 1;
-    f110 = *mat;
-    strcpy(f54, lump);
-    strcpy(f64, modelName);
-    strcpy(fA4, textureName);
-    f4C = (_modelHeader *)lumpFindResource(f54, f64);
-    f50 = (_texture *)lumpFindResource(f54, fA4);
-    fE8 = drawFlags;
-    if (f140 & 2) {
+    propFlags = props | 1;
+    matrix = *mat;
+    strcpy(lumpName, lump);
+    strcpy(this->modelName, modelName);
+    strcpy(this->textureName, textureName);
+    model = (_modelHeader *)lumpFindResource(lumpName, this->modelName);
+    texture = (_texture *)lumpFindResource(lumpName, this->textureName);
+    parts = drawFlags;
+    if (propFlags & 2) {
         objectAddToRunList(this);
         flags |= 0x4000;
     }
-    if (f140 & 4)
+    if (propFlags & 4)
         flags |= 0x1000;
 }
 
@@ -749,28 +749,28 @@ Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawF
 // model's bounding box (bit 2 of `props` moves the prop so that its centre sits at the given point).
 Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawFlags, int props) : GameObject(at, 0, 0)
 {
-    strcpy(f54, lump);
-    strcpy(f64, modelName);
-    strcpy(fA4, textureName);
-    f4C = (_modelHeader *)lumpFindResource(f54, f64);
-    f50 = (_texture *)lumpFindResource(f54, fA4);
-    fE8 = drawFlags;
+    strcpy(lumpName, lump);
+    strcpy(this->modelName, modelName);
+    strcpy(this->textureName, textureName);
+    model = (_modelHeader *)lumpFindResource(lumpName, this->modelName);
+    texture = (_texture *)lumpFindResource(lumpName, this->textureName);
+    parts = drawFlags;
     seed = seed * 0x19660D + 0x3C6EF35F;
     float zero = 0.0f;
-    fFC.y = zero;
-    fFC.x = zero;
-    f30 = zero;
-    f10C = 0;
+    speed.y = zero;
+    speed.x = zero;
+    speedZ = zero;
+    spin = 0;
     heading = seed >> 16;
     int minX, minY, minZ, maxX, maxY, maxZ;
-    modelGetBoundingBox((_modelHeader *)f4C, drawFlags, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
+    modelGetBoundingBox((_modelHeader *)model, drawFlags, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
     float cx = (minX + maxX) >> 1;
     float cy = (minY + maxY) >> 1;
     float cz = (minZ + maxZ) >> 1;
-    fF0.z = cz;
-    fF0.x = cx;
-    fF0.y = cy;
-    f108 = cz - (float)minZ;
+    center.z = cz;
+    center.x = cx;
+    center.y = cy;
+    centerHeight = cz - (float)minZ;
     if (props & 4) {
         pos.x += cx;
         pos.y += cy;
@@ -783,22 +783,22 @@ Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawF
 // The same with the model and texture given.
 Prop::Prop(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, int props) : GameObject(at, 0, 0)
 {
-    f4C = model;
-    fE8 = drawFlags;
-    f50 = texture;
+    this->model = model;
+    parts = drawFlags;
+    this->texture = texture;
     seed = seed * 0x19660D + 0x3C6EF35F;
     heading = seed >> 16;
-    f10C = 0;
-    f30 = fFC.x = fFC.y = 0.0f;
+    spin = 0;
+    speedZ = speed.x = speed.y = 0.0f;
     int minX, minY, minZ, maxX, maxY, maxZ;
     modelGetBoundingBox(model, drawFlags, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
     float cx = (minX + maxX) >> 1;
     float cy = (minY + maxY) >> 1;
     float cz = (minZ + maxZ) >> 1;
-    fF0.z = cz;
-    fF0.x = cx;
-    fF0.y = cy;
-    f108 = cz - (float)minZ;
+    center.z = cz;
+    center.x = cx;
+    center.y = cy;
+    centerHeight = cz - (float)minZ;
     if (props & 4) {
         pos.x += cx;
         pos.y += cy;
@@ -836,43 +836,43 @@ charDirectional_LightD::charDirectional_LightD(Point3 at) : GameObject(at, 0, 0)
     lightStart.i = pos.z;
 }
 
-// Draws the model at the prop's position, turned a quarter (heading + 0x4000); f58/f5C are its model and texture.
+// Draws the model at the prop's position, turned a quarter (heading + 0x4000); model/texture are its model and texture.
 void CosmeticProp::msg_draw()
 {
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading + 0x4000);
-    modelDraw((_modelHeader *)f58, (_texture *)f5C, 1, pos, &mat, 0, -1, 0, 0);
+    modelDraw((_modelHeader *)model, (_texture *)texture, 1, pos, &mat, 0, -1, 0, 0);
 }
 
 void CosmeticPropAnim::msg_draw()
 {
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading + 0x4000);
-    modelDraw((_modelHeader *)f5C, (_texture *)f60, 1, pos, &mat, &anim, f90, 0, 0);
+    modelDraw((_modelHeader *)model, (_texture *)texture, 1, pos, &mat, &anim, parts, 0, 0);
 }
 
 // msg_draw's function-local `static HaloDef halos` (a single 8-byte halo in small data, only its strength is ever set); a
 // local static here is placed 0x4000 off by tools/place_data.py (see the stepChange note in gameobject.cpp).
 extern HaloDef pokeHalo asm("halos.1192");
 
-// Draws the model (f4C, texture f50) with its shadow; for a few frames after being poked it pulses a halo.
+// Draws the model (model, texture texture) with its shadow; for a few frames after being poked it pulses a halo.
 void UserParamProp::msg_draw()
 {
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading + 0x4000);
-    if (frameNm - 3 < f168) {
+    if (frameNm - 3 < pokeFrame) {
         pokeHalo.color[3] = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
         modelSetHalo(&pokeHalo, 1);
     }
-    _drawRecord *rec = modelDrawShadow((_modelHeader *)f4C, 1, &mat, &anim, 0);
-    modelDraw((_modelHeader *)f4C, (_texture *)f50, 1, pos, &mat, &anim, f160, rec, 0);
+    _drawRecord *rec = modelDrawShadow((_modelHeader *)model, 1, &mat, &anim, 0);
+    modelDraw((_modelHeader *)model, (_texture *)texture, 1, pos, &mat, &anim, parts, rec, 0);
     modelResetOptionalParams();
 }
 
 void UserParamProp::msg_run()
 {
     animAdvanceAnimation(&anim, &pos, 0, 0);
-    f15C = objectActiveProcessing(this, f15C, 0x1E0);
+    active = objectActiveProcessing(this, active, 0x1E0);
 }
 
 void animRandomizeTime(AnimationState *a);
@@ -900,13 +900,13 @@ UserParamProp::UserParamProp(Point3 at, short h, char **tags) : GameObject(at, 0
         sprintf(lump, "%s.lmp", name);
         sprintf(model, "%s.vif", name);
         sprintf(texture, "%s.tex", name);
-        f4C = (_modelHeader *)lumpFindResource(lump, model);
-        f50 = (_texture *)lumpFindResource(lump, texture);
+        this->model = (_modelHeader *)lumpFindResource(lump, model);
+        this->texture = (_texture *)lumpFindResource(lump, texture);
     }
-    if (!f4C)
-        f4C = (_modelHeader *)lumpFindResource(findTagString("lump", 0), findTagString("model", 0));
-    if (!f50)
-        f50 = (_texture *)lumpFindResource(findTagString("lump", 0), findTagString("texture", 0));
+    if (!this->model)
+        this->model = (_modelHeader *)lumpFindResource(findTagString("lump", 0), findTagString("model", 0));
+    if (!this->texture)
+        this->texture = (_texture *)lumpFindResource(findTagString("lump", 0), findTagString("texture", 0));
     animInitState(&anim);
     if (findTagString("anim", 0)) {
         void *res = lumpFindResource(findTagString("lump", 0), findTagString("anim", 0));
@@ -917,16 +917,16 @@ UserParamProp::UserParamProp(Point3 at, short h, char **tags) : GameObject(at, 0
     if (findTagString("animMask", 0)) {
         int mask;
         sscanf(findTagString("animMask", 0), "%d", &mask);
-        f160 = modelGetActiveChunks((_modelHeader *)f4C, mask);
+        parts = modelGetActiveChunks((_modelHeader *)this->model, mask);
     } else {
-        f160 = modelGetActiveChunks((_modelHeader *)f4C, 0);
+        parts = modelGetActiveChunks((_modelHeader *)this->model, 0);
     }
 }
 
 // The poke name is the object's "message" tag, looked up as a text string.
 int UserParamProp::msg_getPokeName(unsigned short *buf, int who)
 {
-    f168 = frameNm;
+    pokeFrame = frameNm;
     if (findTagString("message", 0)) {
         ustrcpy(buf, textGetString(findTagString("message", 0)));
         return 1;
@@ -951,7 +951,7 @@ void Gold::msg_collision(GameObject *other)
 {
     if (other->flags & 0x20000)
         return;
-    if (!f4C)
+    if (!landed)
         return;
     if (!(other->flags & 0x40))
         return;
@@ -980,13 +980,13 @@ PhProp::PhProp(Point3 at, short h, _modelHeader *model, AnimationState *anim, ch
         glows = 1;
         flags = (flags | 0x100000) & ~0x800;
     }
-    f22C = -1;
-    f23A = 0;
+    lastPart = -1;
+    burning = 0;
     f234 = 0;
-    for (unsigned long long bits = fE8; bits; bits >>= 1)
-        f22C++;
+    for (unsigned long long bits = parts; bits; bits >>= 1)
+        lastPart++;
     Matrix34 bone;
-    animGetBoneMatrix(anim, modelGetPrimaryBone(model, f22C), &bone);
+    animGetBoneMatrix(anim, modelGetPrimaryBone(model, lastPart), &bone);
     Matrix34 turn;
     matMakeTransYawScale(&turn, Point3(0.0f, 0.0f, 0.0f), h + 0x4000, scale);
     matMul(&bone, &bone, &turn);
@@ -1006,7 +1006,7 @@ PhProp::PhProp(Point3 at, short h, _modelHeader *model, AnimationState *anim, ch
 // "PickUp <item name> x <count>"
 int ItemProp::msg_getPokeName(unsigned short *buf, int who)
 {
-    f104 = frameNm;
+    pokeFrame = frameNm;
     ustrcat(buf, textGetString("PickUp"));
     ustrcat(buf, " ");
     ustrcat(buf, item::getName(&contents, 1));
@@ -1029,7 +1029,7 @@ ItemProp::ItemProp(Point3 at, item::description *d, int props)
     if (contents.flags & 0x8000000000LL)
         flags &= ~0x3000;
     objectUpdateInGrid(this);
-    matMakeTransYaw(&f110, pos, heading + 0x4000);
+    matMakeTransYaw(&matrix, pos, heading + 0x4000);
 }
 
 // An item lying in the world with the given orientation: shown with the item's proxy mesh, in the run list when
@@ -1055,23 +1055,23 @@ int lilog2(long v);
 int Prop::msg_save(char *buf)
 {
     char *start = buf;
-    *(int *)buf = objectSaveAddToStringPool(f54);
+    *(int *)buf = objectSaveAddToStringPool(lumpName);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool(f64);
+    *(int *)buf = objectSaveAddToStringPool(modelName);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool(fA4);
+    *(int *)buf = objectSaveAddToStringPool(textureName);
     buf += 4;
-    if ((1LL << lilog2(fE8)) == fE8) {
-        *buf++ = lilog2(fE8);
+    if ((1LL << lilog2(parts)) == parts) {
+        *buf++ = lilog2(parts);
     } else {
         *(int *)buf = -1;
         buf += 4;
-        *(long long *)buf = fE8;
+        *(long long *)buf = parts;
         buf += 8;
         *buf++ = 0;
     }
     Quat q;
-    matToQuaternion(&q, &f110);
+    matToQuaternion(&q, &matrix);
     quatNormalize(&q);
     *buf = (int)(q.x * 127.0f);
     buf += 1;
@@ -1081,11 +1081,11 @@ int Prop::msg_save(char *buf)
     buf += 1;
     *(short *)buf = (int)(q.w * 1e+4f);
     buf += 2;
-    *(short *)buf = (int)f110.m[9];
+    *(short *)buf = (int)matrix.m[9];
     buf += 2;
-    *(short *)buf = (int)f110.m[10];
+    *(short *)buf = (int)matrix.m[10];
     buf += 2;
-    *(short *)buf = (int)f110.m[11];
+    *(short *)buf = (int)matrix.m[11];
     buf += 2;
     return buf - start;
 }
@@ -1103,18 +1103,18 @@ int Prop::msg_load(char *buf)
     buf += 4;
     char *texture = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 1;
-    strcpy(f54, lump);
-    strcpy(f64, model);
-    strcpy(fA4, texture);
+    strcpy(lumpName, lump);
+    strcpy(modelName, model);
+    strcpy(textureName, texture);
     flags |= 0x1000;
     Quat q;
     int shift = buf[-1];
     if (shift == -1) {
         buf += 11;
-        fE8 = *(long long *)(buf - 8);
+        parts = *(long long *)(buf - 8);
         buf += 1;
     } else {
-        fE8 = 1LL << shift;
+        parts = 1LL << shift;
     }
     buf += 1;
     int bx = buf[-1];
@@ -1129,17 +1129,17 @@ int Prop::msg_load(char *buf)
     q.y = by * 0.007874016f;
     q.z = bz * 0.007874016f;
     q.w = bw * 0.0001f;
-    quatToMat(&f110, &q);
+    quatToMat(&matrix, &q);
     float tx = ((short *)buf)[-1];
     buf += 2;
     float ty = ((short *)buf)[-1];
     buf += 2;
     float tz = ((short *)buf)[-1];
-    f110.m[9] = tx;
-    f110.m[10] = ty;
-    f110.m[11] = tz;
-    f4C = (_modelHeader *)lumpFindResource(f54, f64);
-    f50 = (_texture *)lumpFindResource(f54, fA4);
+    matrix.m[9] = tx;
+    matrix.m[10] = ty;
+    matrix.m[11] = tz;
+    this->model = (_modelHeader *)lumpFindResource(lumpName, modelName);
+    this->texture = (_texture *)lumpFindResource(lumpName, textureName);
     return buf - start;
 }
 
@@ -1165,7 +1165,7 @@ int ItemProp::msg_load(char *buf)
     buf += Prop::msg_load(buf);
     if (contents.flags & 0x8000000000LL)
         flags &= ~0x3000;
-    matMakeTransYaw(&f110, pos, heading + 0x4000);
+    matMakeTransYaw(&matrix, pos, heading + 0x4000);
     return buf - start;
 }
 
@@ -1175,9 +1175,9 @@ extern HaloDef itemHalo asm("halos.1292");
 // (flag 0x10000000) shows a flashing sprite for the first 30 frames of every 256.
 void ItemProp::msg_draw()
 {
-    if (!(f140 & 1))
-        matMakeTransYaw(&f110, pos, heading + 0x4000);
-    if (frameNm - 3 < f104 || (contents.entry->flags2 & 0x8000000000LL)) {
+    if (!(propFlags & 1))
+        matMakeTransYaw(&matrix, pos, heading + 0x4000);
+    if (frameNm - 3 < pokeFrame || (contents.entry->flags2 & 0x8000000000LL)) {
         itemHalo.color[3] = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
         modelSetHalo(&itemHalo, 1);
     } else {
@@ -1192,7 +1192,7 @@ void ItemProp::msg_draw()
                          (short)(frameNm << 10), 3);
         }
     }
-    modelDraw((_modelHeader *)f4C, (_texture *)f50, 1, pos, &f110, 0, fE8, 0, 0);
+    modelDraw((_modelHeader *)model, (_texture *)texture, 1, pos, &matrix, 0, parts, 0, 0);
     modelResetOptionalParams();
 }
 
@@ -1201,39 +1201,39 @@ void matScale(Matrix34 *m, float s);
 void matTrans(Matrix34 *m, float x, float y, float z);
 
 // The prop's model drawn from its rigid body: the matrix is the transposed rotation plus the body position, scaled and
-// moved by the model's pivot (fF0); the halo works as for ItemProp when the prop glows.
+// moved by the model's pivot (center); the halo works as for ItemProp when the prop glows.
 void PhProp::msg_draw()
 {
-    f110.m[0] = body.orient[0];
-    f110.m[1] = body.orient[3];
-    f110.m[2] = body.orient[6];
-    f110.m[3] = body.orient[1];
-    f110.m[4] = body.orient[4];
-    f110.m[5] = body.orient[7];
-    f110.m[6] = body.orient[2];
-    f110.m[7] = body.orient[5];
-    f110.m[8] = body.orient[8];
-    f110.m[9] = body.pos.x;
-    f110.m[10] = body.pos.y;
-    f110.m[11] = body.pos.z;
-    matScale(&f110, scale);
-    matTrans(&f110, -fF0.x, -fF0.y, -fF0.z);
+    matrix.m[0] = body.orient[0];
+    matrix.m[1] = body.orient[3];
+    matrix.m[2] = body.orient[6];
+    matrix.m[3] = body.orient[1];
+    matrix.m[4] = body.orient[4];
+    matrix.m[5] = body.orient[7];
+    matrix.m[6] = body.orient[2];
+    matrix.m[7] = body.orient[5];
+    matrix.m[8] = body.orient[8];
+    matrix.m[9] = body.pos.x;
+    matrix.m[10] = body.pos.y;
+    matrix.m[11] = body.pos.z;
+    matScale(&matrix, scale);
+    matTrans(&matrix, -center.x, -center.y, -center.z);
     if (glows) {
-        if (frameNm - 3 < f104 || (contents.entry->flags2 & 0x8000000000LL)) {
+        if (frameNm - 3 < pokeFrame || (contents.entry->flags2 & 0x8000000000LL)) {
             physHalo.color[3] = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
             modelSetHalo(&physHalo, 1);
         } else {
             item::setupHalo(&contents, 5.0f);
         }
     }
-    modelDraw((_modelHeader *)f4C, (_texture *)f50, 1, body.pos, &f110, 0, fE8, 0, 0);
+    modelDraw((_modelHeader *)model, (_texture *)texture, 1, body.pos, &matrix, 0, parts, 0, 0);
     if (glows)
         modelResetOptionalParams();
 }
 
 _drawRecord *modelDrawShadow(_modelHeader *m, int a, Matrix34 *mat, AnimationState *anim, char b);
 
-// Draws the pushable block's model (f104, texture f108) from its rigid body, which starts at 0x50 (position at 0x60,
+// Draws the pushable block's model (model, texture texture) from its rigid body, which starts at 0x50 (position at 0x60,
 // rotation at 0x94): the matrix is the transposed rotation plus the position.
 void PushPhysicsProp::msg_draw()
 {
@@ -1251,23 +1251,23 @@ void PushPhysicsProp::msg_draw()
     mat.m[9] = b[24];
     mat.m[10] = b[25];
     mat.m[11] = b[26];
-    _drawRecord *rec = modelDrawShadow(f104, 1, &mat, 0, 0);
-    modelDraw(f104, f108, 1, *(Point3 *)&b[24], &mat, 0, -1, rec, 0);
+    _drawRecord *rec = modelDrawShadow(model, 1, &mat, 0, 0);
+    modelDraw(model, texture, 1, *(Point3 *)&b[24], &mat, 0, -1, rec, 0);
 }
 
-// Saves the push strength (f100), three string-pool ids (f10C..f114, strings despite their type) and the 13 floats of
+// Saves the push strength (halfSize), three string-pool ids (lumpName..textureName, strings despite their type) and the 13 floats of
 // the rigid body from 0x60 (position, orientation, velocities).
 int PushPhysicsProp::msg_save(char *buf)
 {
     char *start = buf;
     float *b = (float *)this;
-    *(float *)buf = f100;
+    *(float *)buf = halfSize;
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool(f10C);
+    *(int *)buf = objectSaveAddToStringPool(lumpName);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool(f110);
+    *(int *)buf = objectSaveAddToStringPool(modelName);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool(f114);
+    *(int *)buf = objectSaveAddToStringPool(textureName);
     buf += 4;
     *(float *)buf = b[24];
     buf += 4;
@@ -1299,50 +1299,50 @@ int PushPhysicsProp::msg_save(char *buf)
 }
 
 
-// A pushable block of the level: `strength` (f100) sizes it (twice that high, 1.2 times that wide); the model and its
+// A pushable block of the level: `strength` (halfSize) sizes it (twice that high, 1.2 times that wide); the model and its
 // two animations come from the lump `lump`. The body's centre (at 0x60) is the position lifted by that height.
 PushPhysicsProp::PushPhysicsProp(Point3 at, short h, char *lump, char *model, char *tex, float strength)
     : GameObject(at, 0, 0)
 {
     _body *body = (_body *)&f50;
-    f100 = strength;
-    f10C = lump;
-    f110 = model;
-    f114 = tex;
-    f104 = (_modelHeader *)lumpFindResource(f10C, f110);
-    f108 = (_texture *)lumpFindResource(f10C, f114);
+    halfSize = strength;
+    lumpName = lump;
+    modelName = model;
+    textureName = tex;
+    this->model = (_modelHeader *)lumpFindResource(lumpName, modelName);
+    texture = (_texture *)lumpFindResource(lumpName, textureName);
     flags |= 0x10;
-    height = f100 + f100;
-    radius = f100 * 1.2f;
-    f4C = 0;
+    height = halfSize + halfSize;
+    radius = halfSize * 1.2f;
+    floorHeight = 0;
     bodyInit(body, 1.0f, 1.0f, height, height, height);
-    pos.z += f100;
+    pos.z += halfSize;
     body->pos = pos;
-    pos.z -= f100;
+    pos.z -= halfSize;
     objectAddToRunList(this);
-    fE8 = pos;
+    supportPos = pos;
     fF4 = 0;
-    fF8 = 0;
-    fFC = 0;
+    tipTime = 0;
+    pushTime = 0;
 }
 
-// Reads what msg_save wrote; the block is sized from the push strength (f100): twice that high, 1.2 times that wide.
+// Reads what msg_save wrote; the block is sized from the push strength (halfSize): twice that high, 1.2 times that wide.
 int PushPhysicsProp::msg_load(char *buf)
 {
     char *start = buf;
     float *b = (float *)this;
     buf += 4;
-    f100 = ((float *)buf)[-1];
+    halfSize = ((float *)buf)[-1];
     buf += 4;
-    f10C = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    lumpName = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 4;
-    f110 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    modelName = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 4;
-    f114 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
-    f104 = (_modelHeader *)lumpFindResource(f10C, f110);
-    f108 = (_texture *)lumpFindResource(f10C, f114);
-    height = f100 + f100;
-    radius = f100 * 1.2f;
+    textureName = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    model = (_modelHeader *)lumpFindResource(lumpName, modelName);
+    texture = (_texture *)lumpFindResource(lumpName, textureName);
+    height = halfSize + halfSize;
+    radius = halfSize * 1.2f;
     bodyInit((_body *)&f50, 1.0f, 1.0f, height, height, height);
     buf += 4;
     b[24] = ((float *)buf)[-1];
@@ -1378,7 +1378,7 @@ int PushPhysicsProp::msg_load(char *buf)
 // (-0.1f and -0.4f are literals: retail reads them from the constant pool next to D_0047FD5C, which place_data
 // puts at the retail addresses.)
 // Sets up the rigid body (at 0x190) from the model's bounding box: size, start position, the velocity from the Prop's
-// fFC/f100/f30 per frame, a random spin (stronger when `c` has 0x10 or 0x400), the orientation from the matrix, and
+// speed and speedZ per frame, a random spin (stronger when `c` has 0x10 or 0x400), the orientation from the matrix, and
 // the log2 of the scale word; 0x1000 makes the body immovable.
 void PhProp::initStuff(int c)
 {
@@ -1387,7 +1387,7 @@ void PhProp::initStuff(int c)
             c |= 0x1000;
     }
     int minX, minY, minZ, maxX, maxY, maxZ;
-    modelGetBoundingBox((_modelHeader *)f4C, fE8, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
+    modelGetBoundingBox((_modelHeader *)model, parts, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
     _body *b = (_body *)&body;
     float x0 = minX * scale;
     float x1 = maxX * scale;
@@ -1397,9 +1397,9 @@ void PhProp::initStuff(int c)
     float z1 = maxZ * scale;
     bodyInit(b, 1.0f, 1.0f, x1 - x0, y1 - y0, z1 - z0);
     body.pos = pos;
-    body.vel.x = fFC.x * 0.016666666f;
-    body.vel.y = fFC.y * 0.016666666f;
-    body.vel.z = f30 * 0.016666666f;
+    body.vel.x = speed.x * 0.016666666f;
+    body.vel.y = speed.y * 0.016666666f;
+    body.vel.z = speedZ * 0.016666666f;
     float k = 2.0f;
     if (c & 0x10)
         k = 10.0f;
@@ -1408,23 +1408,23 @@ void PhProp::initStuff(int c)
     body.angMom.x = (OBJ_RAND01() * 2.0f - 1.0f) * k;
     body.angMom.y = (OBJ_RAND01() * 2.0f - 1.0f) * k;
     body.angMom.z = (OBJ_RAND01() * 2.0f - 1.0f) * k;
-    f22C = -1;
-    unsigned long long v = fE8;
+    lastPart = -1;
+    unsigned long long v = parts;
     if (v) {
         int n = -1;
         do {
             v >>= 1;
             n++;
         } while (v);
-        f22C = n;
+        lastPart = n;
     }
-    matToQuaternion((Quat *)body.quat, &f110);
+    matToQuaternion((Quat *)body.quat, &matrix);
     quatNormalize((Quat *)body.quat);
     bodyUpdateMatrix(b);
     if (c & 0x800) {
-        f23C = -0.1f;
+        bounce = -0.1f;
     } else {
-        f23C = -0.4f;
+        bounce = -0.4f;
     }
     if (c & 0x1000) {
         body.invInertia[0] = 0;
@@ -1446,7 +1446,7 @@ PhProp::PhProp(Point3 at, char *lump, char *model, char *texture, long drawFlags
         glows = 1;
         flags = (flags | 0x100000) & ~0x800;
     }
-    f23A = 0;
+    burning = 0;
     f234 = 0;
     initStuff(c);
     if (glows && (c & 0x19)) {
@@ -1468,7 +1468,7 @@ PhProp::PhProp(Point3 at, _modelHeader *model, _texture *texture, long drawFlags
         glows = 1;
         flags = (flags | 0x100000) & ~0x800;
     }
-    f23A = 0;
+    burning = 0;
     f234 = 0;
     initStuff(c);
     if (glows && (c & 0x19)) {
@@ -1485,20 +1485,20 @@ PhProp::PhProp(Point3 at, Matrix34 *mat, char *lump, char *model, char *texture,
     : Prop(at, lump, model, texture, drawFlags, c | 4)
 {
     scale = sc;
-    f110 = *mat;
+    matrix = *mat;
     flags |= 0x4000;
     if (d) {
         contents = *d;
         glows = 1;
         flags = (flags | 0x100000) & ~0x800;
     }
-    f22C = -1;
-    f23A = 0;
+    lastPart = -1;
+    burning = 0;
     f234 = 0;
-    for (unsigned long long bits = fE8; bits; bits >>= 1)
-        f22C++;
+    for (unsigned long long bits = parts; bits; bits >>= 1)
+        lastPart++;
     Point3 off = pos - at;
-    matTransform(&off, &f110, &off);
+    matTransform(&off, &matrix, &off);
     pos = at + off;
     initStuff(c);
     if (glows && (c & 0x19)) {
@@ -1513,7 +1513,7 @@ PhProp::PhProp(Point3 at, Matrix34 *mat, char *lump, char *model, char *texture,
 // "PickUp <item name> x <count>"
 int PhProp::msg_getPokeName(unsigned short *buf, int who)
 {
-    f104 = frameNm;
+    pokeFrame = frameNm;
     ustrcat(buf, textGetString("PickUp"));
     ustrcat(buf, " ");
     ustrcat(buf, item::getName(&contents, 1));

@@ -49,7 +49,7 @@ public:
 class WeaponRack : public GameObject {
 public:
     int f4C;
-    item::description f50;  // 0x50: the weapon on display
+    item::description weapon;   // 0x50: the weapon on display
     WeaponRack(Point3 pos, int heading, char **tags);
     GameObject *clone();
     void msg_draw();
@@ -57,7 +57,7 @@ public:
 
 class Counter : public GameObject {
 public:
-    int f4C;
+    int count;
     Counter(Point3 pos, char **tags);
     GameObject *clone();
     void msg_trigger(int on);
@@ -65,7 +65,7 @@ public:
 
 class Fire: public GameObject {
 public:
-    short f4C;
+    short framesLeft;
     Fire(Point3 pos);
     GameObject *clone();
     void msg_run();
@@ -87,8 +87,8 @@ public:
 
 class WorldPart : public GameObject {
 public:
-    short f4C;                  // 0x4C: the door of the map
-    short f4E;                  // 0x4E: its height
+    short door;                 // 0x4C: the door of the map
+    short doorHeight;           // 0x4E: its height
 
     WorldPart(Point3 pos, resourceMap *res, char **tags);
     virtual ~WorldPart();
@@ -112,7 +112,7 @@ public:
 
 class Weather : public GameObject {
 public:
-    int f4C;
+    int kind;
     int f50;
     float f54;
     unsigned short f58;
@@ -122,7 +122,7 @@ public:
 
 class IceChunk : public GameObject {
 public:
-    short f4C;                  // 0x4C: a chunk whose count is 0 deletes itself when drawn
+    short framesLeft;           // 0x4C: a chunk whose count is 0 deletes itself when drawn
     IceChunk(Point3 pos, int heading);
     GameObject *clone();
     void msg_draw();
@@ -131,8 +131,8 @@ public:
 
 class MissileTrap : public GameObject {
 public:
-    short f4C;                  // 0x4C: what it shoots (0 sparks, 1 an arrow)
-    short f4E;                  // 0x4E: the period in frames
+    short kind;                 // 0x4C: what it shoots: 0 sparks, 1 an arrow
+    short period;               // 0x4E: in frames
     MissileTrap(Point3 pos, int heading, char **tagList);
     GameObject *clone();
     void msg_run();
@@ -157,15 +157,15 @@ class Vehicle;
 
 class VehicleBodySphere : public GameObject {
 public:
-    void *f4C;
-    float f50;
+    void *vehicle;
+    float along;                // its place along the vehicle
     VehicleBodySphere(Vehicle *vehicle, float f, float r);
     GameObject *clone();
 };
 
 class WaterSpout : public GameObject {
 public:
-    Point3 f4C;
+    Point3 jet;                 // which way the water goes, 18.4 long
     unsigned char f58;
     unsigned char f59;
     WaterSpout(Point3 pos, int h);
@@ -175,11 +175,11 @@ public:
 
 class GlowingShaft : public GameObject {
 public:
-    int f4C;
-    int f50;
-    short f54;
-    short f56;
-    short f58;
+    int framesLeft;
+    int life;                   // frames it lasts
+    short red;
+    short green;
+    short blue;
     GlowingShaft(Point3 pos, int life, int a, int b, int c);
     GameObject *clone();
     void msg_run();
@@ -188,8 +188,8 @@ public:
 
 class LooseFire : public GameObject {
 public:
-    ListHead f4C;
-    int f50;                    // 0x50: the frame after which it goes out
+    ListHead owner;             // who lit it, linked
+    int endFrame;               // 0x50: the frame after which it goes out
     LooseFire(Point3 pos, GameObject *owner);
     GameObject *clone();
     void msg_run();
@@ -199,7 +199,7 @@ public:
 // A shard of ice thrown by the Frost Storm: it flies on with `vel` and is gone 120 frames after its creation.
 class FrostStormIceShard : public GameObject {
 public:
-    int f4C;
+    int landed;
     float scale;                // 0x50
     Point3 vel;                 // 0x54
     int expireFrame;            // 0x60
@@ -211,7 +211,7 @@ public:
 
 class Projectile : public GameObject {
 public:
-    ListHead f4C;
+    ListHead owner;             // who shot it, linked
     char f50;
     GameObject *clone();
     int move(Point3 delta);     // 0 free, 1 hit the floor, 2 hit something else
@@ -263,17 +263,17 @@ public:
                 float j, float k, float l, GameObject *owner = 0, int flag = 0);
 
     Light light;           // 0x4C
-    ListHead f88;
-    float f8C, f90, f94, f98, f9C, fA0, fA4, fA8, fAC, fB0;
-    int fB4;
-    int fB8;
+    ListHead follows;           // the object it stays above, linked
+    float red, green, blue, strength, redStep, greenStep, blueStep, strengthStep, reach, reachStep;
+    int endFrame;
+    int darkens;                // set: the colours may go below 0, it takes light away
     GameObject *clone();
     void msg_run();
 };
 
 class PushPhysicsProp : public GameObject {
 public:
-    float f4C;
+    float floorHeight;          // of the ground under it
 #ifdef PUSHPROP_BODY                     // pushpropcollision.cpp and pushproprun.cpp, which include body.h first
     void msg_run();
     _body body;                 // 0x50
@@ -282,16 +282,16 @@ public:
         int w[38];
     } f50;
 #endif
-    Point3 fE8;
+    Point3 supportPos;          // what it stands on: its own place, or that of the block below; a corner too far from it tips it over
     int fF4;
-    int fF8;
-    int fFC;                    // 0xFC: counts down after a push
-    float f100;
-    _modelHeader *f104;
-    _texture *f108;
-    char *f10C;                 // 0x10C: the lump's name, then the model's and the texture's
-    char *f110;
-    char *f114;
+    int tipTime;                // frames it still tips
+    int pushTime;               // 0xFC: counts down after a push
+    float halfSize;             // half an edge of the block
+    _modelHeader *model;
+    _texture *texture;
+    char *lumpName;             // 0x10C: the lump's name, then the model's and the texture's
+    char *modelName;
+    char *textureName;
     GameObject *clone();
     PushPhysicsProp(Point3);
     PushPhysicsProp(Point3 at, short h, char *lump, char *model, char *tex, float strength);
@@ -347,11 +347,11 @@ public:
 
 class AnimatedMissile : public Projectile {
 public:
-    char f54;
-    int f58;
-    int f5C;
-    Point3 f60;
-    int f6C;
+    char hitsObjects;           // set: what it meets ends it too, not only the ground
+    int endFrame;
+    int voice;                  // the sound of its flight
+    Point3 velocity;
+    int hitSound;               // _vagHeader *
     AnimationState anim;   // 0x70
     GameObject *clone();
     virtual int hitEffect();    // 0x88: the effect shown on impact
@@ -363,12 +363,12 @@ public:
 
 class GlowingCylinder : public GameObject {
 public:
-    int f4C;
-    short f50;
-    short f52;
-    short f54;
-    int f58;
-    int f5C;
+    int framesLeft;
+    short red;
+    short green;
+    short blue;
+    int trail1;                 // the two trails that circle round it (P_StartTrail)
+    int trail2;
     GlowingCylinder(Point3 pos, int a, int b, int c, int d);
     GameObject *clone();
     void msg_draw();
@@ -378,11 +378,11 @@ public:
 class FireBomb : public GameObject {
 public:
     unsigned char f4C;
-    unsigned char f4D;
-    signed char f4E;
-    signed char f4F;
-    int f50;
-    int f54;
+    unsigned char scorchCount;  // marks its bomblets left on the floor
+    signed char skyDrop;
+    signed char fireOK;
+    int period;                 // frames between two drops
+    int timer;
     GameObject *clone();
     FireBomb(Point3 pos, short heading, char **tags);
     void msg_run();
@@ -390,12 +390,12 @@ public:
 
 class dustCloud : public GameObject {
 public:
-    Point3 f4C;
-    int f58;
-    int f5C;
-    float f60;
-    int f64;
-    int f68;
+    Point3 startPos;
+    int endFrame;
+    int strength;               // how far the cloud grows; a tenth of it is the particles a frame
+    float cloudRadius;
+    int hurtsCyclops;           // 0: a Cyclops is spared
+    int damage;
     dustCloud(Point3 pos, int delay, int rate, int a, int b);
     GameObject *clone();
     void msg_run();
@@ -406,13 +406,13 @@ class FireBomblet;
 #endif
 class FireBombletJr : public GameObject {
 public:
-    Point3 f4C;
-    unsigned char f58;
-    signed char f59;
-    unsigned short f5A;
-    unsigned short f5C;
-    float f60;
-    long long f68;
+    Point3 velocity;
+    unsigned char bounces;
+    signed char leavesFire;
+    unsigned short tumble;      // angle
+    unsigned short tumbleSpeed;
+    float lowestZ;              // it dies below this
+    long long parts;            // a bit per drawn part of the model
     GameObject *clone();
     void msg_draw();
     void bounce();
@@ -424,11 +424,11 @@ public:
 
 class FireTrail : public GameObject {
 public:
-    Point3 f4C;
-    int f58;
-    unsigned char f5C;
-    ListHead f60;
-    FireTrail(Point3 pos, Point3 dir, int f5C, GameObject *owner, float seconds);
+    Point3 otherEnd;            // it burns between pos and this
+    int endFrame;
+    unsigned char kind;         // not 0: trackfireTrailParticle
+    ListHead owner;
+    FireTrail(Point3 pos, Point3 dir, int kind, GameObject *owner, float seconds);
     GameObject *clone();
     void msg_collision(GameObject *other);
     void msg_run();
@@ -486,10 +486,10 @@ public:
     WaveEntry waves[50];   // 0x4C
     unsigned short f754;
     unsigned short f756;
-    int f758;
+    int age;                    // frames since it began
     int f75C;
-    float f760;
-    GameLine *f764;         // the line the waves travel along; its point count is the number of wavelets in the cycle
+    float waterHeight;
+    GameLine *line;             // the line the waves travel along; its point count is the number of wavelets in the cycle
     WaveMaker(Point3 at, short h, char **tags);
     GameObject *clone();
     void getWaveletMat(int index, float t, Matrix33 *out);
@@ -505,15 +505,15 @@ class FlyingText : public GameObject {
 public:
     unsigned char text[10];     // 0x4C
     unsigned short wtext[16];   // 0x56
-    int f78;
-    int f7C;
+    int offsetX;                // where it stands on the screen, off the place it belongs to
+    int offsetY;
     int f80;
     int f84;
-    int f88;
+    int hidden;
     int f8C;
-    int f90;
-    short f94;                  // 0x94: how visible the text is
-    short f96;                  // 0x96: frames left
+    int wide;                   // the text is in `wtext`
+    short alpha;                // 0x94: how visible the text is
+    short framesLeft;           // 0x96: frames left
     FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsigned short *wstr);
     GameObject *clone();
     void msg_draw();
@@ -523,9 +523,9 @@ public:
 class FireEffect : public GameObject {
 public:
     ListHead f4C;
-    int f50;
-    short f54;
-    char f56;
+    int framesLeft;             // 0 for no limit
+    short size;
+    char picture;               // 0 to 59: "fire%d.tex"
     FireEffect(Point3 pos, float seconds);
     GameObject *clone();
     void msg_run();
@@ -551,15 +551,15 @@ public:
 
 class Sparks : public Projectile {
 public:
-    int f54;
-    Point3 f58;
+    int endFrame;               // 0 once it has hit
+    Point3 velocity;
     Light light;           // 0x64
-    _vagHeader *fA0;
-    int fA4;
-    int fA8;
-    int fAC;
-    int fB0;
-    int fB4;
+    _vagHeader *hitSound;
+    int voice;
+    int damageMax;
+    int damageMin;
+    int burstDamage;            // 0: no explosion at the end
+    int burstReach;
     Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int a, int b, int c, int d);
     GameObject *clone();
     void msg_draw();
@@ -574,11 +574,11 @@ public:
 
 class OniBall : public Projectile {
 public:
-    int f54;
+    int endFrame;
     int f58;
-    Point3 f5C;
-    Point3 f68;
-    unsigned char f74;
+    Point3 velocity;
+    Point3 target;              // where it flies to
+    unsigned char givesMana;    // else hit points
     Light light;           // 0x78
     int fB4;
     OniBall(Point3 pos, int, GameObject *owner, _vagHeader *);
@@ -590,13 +590,13 @@ public:
 
 class LostSoul : public Projectile {
 public:
-    int f54;
-    Point3 f58;
+    int endFrame;
+    Point3 velocity;
     Light light;           // 0x64
     int fA0;
-    int fA4;
-    int fA8;
-    int fAC;
+    int straight;               // it keeps its way; else it turns round and round
+    int lit;                    // its light follows it
+    int trail;
 #ifdef LOSTSOUL_RUN  // lostsoulrun.cpp
     ~LostSoul();                // keeps the destructor and the type_info in their own files
     void msg_run();
@@ -610,12 +610,12 @@ public:
 
 class UnholyAura : public GameObject {
 public:
-    int f4C;
-    int f50;
-    int f54;
-    float f58;
+    int startFrame;
+    int endFrame;
+    int fading;                 // 1 once its owner is gone, else -1
+    float glow;                 // part of the alpha of its rings
     Light light;           // 0x5C
-    ListHead f98;
+    ListHead owner;
     int f9C;
     UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader *sound);
     GameObject *clone();
@@ -629,12 +629,12 @@ public:
 
 class IceBall : public Projectile {
 public:
-    int f54;
-    Point3 f58;
+    int endFrame;               // 0 once it has hit
+    Point3 velocity;
     Light light;           // 0x64
-    _vagHeader *fA0;
-    int fA4;
-    int fA8;
+    _vagHeader *hitSound;
+    int voice;
+    int damage;
     IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int n);
     GameObject *clone();
     void msg_draw();
@@ -666,9 +666,9 @@ public:
 
 class DoorSwing : public WorldPart {
 public:
-    unsigned short f50;
-    float f54;
-    unsigned char f58;
+    unsigned short angle;
+    float speed;
+    unsigned char side;         // 1 or -1: away from who opened it
     DoorSwing(Point3 pos, char **tags);
     GameObject *clone();
     int msg_load(char *buf);
@@ -681,10 +681,10 @@ public:
 
 class RollDoor : public WorldPart {
 public:
-    float f50;
-    int f54;
-    short f58;
-    short f5A;
+    float speed;
+    int openFrames;             // how long it has been opening
+    short roll;                 // angle
+    short opening;
     RollDoor(Point3 pos, short heading, char **tags);
     GameObject *clone();
     void msg_draw();
@@ -695,8 +695,8 @@ public:
 
 class FloorSwitch : public WorldPart {
 public:
-    unsigned char f50;
-    float f54;
+    unsigned char isPressed;
+    float sunk;                 // how far it is down, 0 to 1
     FloorSwitch(Point3 pos, char **tags);
     GameObject *clone();
     void msg_run();
@@ -704,13 +704,13 @@ public:
 
 class Ice : public GameObject {
 public:
-    char *f4C;                  // the lump of its model and texture
-    char *f50;                  // the model's name
-    char *f54;                  // the texture's name
+    char *lumpName;             // the lump of its model and texture
+    char *modelName;            // the model's name
+    char *textureName;          // the texture's name
     char *f58;
     char *f5C;
-    void *f60;                  // 0x60: its model (a _modelHeader)
-    int f64;                    // 0x64: its texture
+    void *model;                // 0x60: a _modelHeader
+    int texture;                // 0x64: _texture *
     Ice(Point3 pos, short heading, char *lump, char *model, char *texture, char *a, char *b);
     GameObject *clone();
     void msg_draw();
@@ -719,11 +719,11 @@ public:
 
 class CosmeticProp : public GameObject {
 public:
-    char *f4C;             // lump name
-    char *f50;             // first resource name
-    char *f54;             // second resource name
-    int f58;
-    void *f5C;
+    char *lumpName;             // lump name
+    char *modelName;            // first resource name
+    char *textureName;          // second resource name
+    int model;                  // _modelHeader *
+    void *texture;
     GameObject *clone();
     CosmeticProp(Point3 at, short heading);
     CosmeticProp(Point3 at, short heading, int addFlags, int h, int r, char *lump, char *res, char *res2);
@@ -734,20 +734,20 @@ public:
 
 class CosmeticPropAnim : public GameObject {
 public:
-    char *f4C;             // lump name
-    char *f50;             // resource names
-    char *f54;
-    char *f58;             // animation name
-    void *f5C;
-    int f60;
+    char *lumpName;             // lump name
+    char *modelName;            // resource names
+    char *textureName;
+    char *animName;             // animation name
+    void *model;
+    int texture;                // _texture *
     AnimationState anim;   // 0x64
     char f8C;
-    int f90;
-    int f94;               // bit 0 start at the end of the animation, bit 1 play it as a loop (mode 4)
+    int parts;                  // the parts of the model that are drawn
+    int animFlags;              // bit 0 start at the end of the animation, bit 1 play it as a loop (mode 4)
     GameObject *clone();
     CosmeticPropAnim(Point3 at, short heading);
     CosmeticPropAnim(Point3 at, short heading, int addFlags, int h, int r, char *lump, char *res, char *res2,
-                     char *animName, int loopFlags, int f90);
+                     char *animName, int loopFlags, int parts);
     void msg_run();
     int msg_save(char *buf);
     int msg_load(char *buf);
@@ -768,10 +768,10 @@ public:
 
 class Shooter : public GameObject {
 public:
-    char f4C;
-    char f4D[4];
-    short f52;
-    short f54;
+    char playerNear;            // a player is within 720 units: it runs every frame
+    char arrowsLeft[4];         // for each of the four directions: frames it goes on shooting, an arrow every 8
+    short kind;                 // what it shoots: 0 sparks, 1 arrows
+    short period;               // in frames
     Shooter(Point3 pos, int heading, char **tagList);
     GameObject *clone();
     void msg_run();
@@ -779,10 +779,10 @@ public:
 
 class DoorSecret : public WorldPart {
 public:
-    unsigned short f50;
-    unsigned short f52;
-    int f54;
-    unsigned char f58;
+    unsigned short moveX;       // quarter units it has moved along x
+    unsigned short moveY;       // and along y
+    int openFrame;
+    unsigned char open;
     DoorSecret(Point3 pos, char **tags);
     GameObject *clone();
     int msg_load(char *buf);
@@ -791,13 +791,13 @@ public:
 
 class PointSourceSound : public GameObject {
 public:
-    AnimationHeader *f4C;
-    void *f50;
+    AnimationHeader *sequence;  // this or `vag`
+    void *vag;
     int f54;
-    int f58;
-    float f5C;
-    int f60;                    // 0x60: the sound's id, -1 while none plays
-    signed char f64;
+    int range;
+    float volume;
+    int voice;                  // 0x60: the sound's id, -1 while none plays
+    signed char inRange;
     PointSourceSound(Point3 pos, AnimationHeader *anim, void *data, int a, int b, float c);
     ~PointSourceSound();
     void msg_run();
@@ -806,13 +806,13 @@ public:
 
 class poisonGasSpell : public GameObject {
 public:
-    ListHead f4C;
-    Point3 f50;
-    int f5C;
-    int f60;
-    float f64;
+    ListHead owner;             // who cast it, linked
+    Point3 startPos;
+    int endFrame;
+    int strength;               // how far the cloud grows; a tenth of it is the particles a frame
+    float cloudRadius;
     int f68;
-    int f6C;
+    int poison;                 // what it does (attribute 0x17)
     poisonGasSpell(Point3 pos, int delay, int a, int b, GameObject *owner, int c);
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     void msg_run();
@@ -820,12 +820,12 @@ public:
 
 class UserParamProp : public GameObject {
 public:
-    _modelHeader *f4C;
-    _texture *f50;
+    _modelHeader *model;
+    _texture *texture;
     AnimationState8 anim;  // 0x54
-    int f15C;
-    long long f160;
-    int f168;
+    int active;                 // near enough to run
+    long long parts;            // the parts of the model that are drawn (its tag "animMask")
+    int pokeFrame;              // frameNm when it was poked
     GameObject *clone();
     UserParamProp(Point3, short, char **);
     void msg_run();
@@ -836,23 +836,23 @@ public:
 
 class Container : public GameObject {
 public:
-    char *f4C;                  // the lump, then the names of the resources it holds
-    char *f50;
-    char *f54;
-    char *f58;
-    char *f5C;
-    _modelHeader *f60;          // 0x60: its model
-    _texture *f64;              // 0x64: and the model's texture
-    int f68;                    // 0x68: contents flags (bit 4 = poked)
-    Point2 f6C;
-    int f74;
-    int f78;
+    char *lumpName;             // the lump, then the names of the resources it holds
+    char *modelName;
+    char *textureName;
+    char *brokenModel;          // the names of its pieces
+    char *brokenTexture;
+    _modelHeader *model;        // 0x60: its model
+    _texture *texture;          // 0x64: and the model's texture
+    int contents;               // 0x68: 1 breaks when hurt, 4 a powder barrel that can be lit, 8 cannot be pushed, 0x200 all its pieces fly
+    Point2 pushVel;             // how it slides on after a push
+    int fuseLeft;               // frames until a powder barrel explodes
+    int fuseSound;
 #ifdef CONTAINER_RUN            // containerrun.cpp
-    char f7C;                   // 0x7C: it stands in water
+    char inWater;               // 0x7C: it stands in water
 #else
-    unsigned char f7C;
+    unsigned char inWater;
 #endif
-    int f80;
+    int state;                  // 0 whole, 1 goes to pieces, 2 its fuse burns, 3 it was lit
     Container(Point3 pos, short heading, char **tags);
     Container(Point3 pos, short heading, char *lump, char *name0, char *name1, char *name2, char *name3, int radius, int height,
               int contents, char **tags);
@@ -870,23 +870,23 @@ public:
 
 class Prop : public GameObject {
 public:
-    _modelHeader *f4C;
-    _texture *f50;
-    char f54[16];
-    char f64[64];
-    char fA4[64];
-    long long fE8;
-    Point3 fF0;
-    Point2 fFC;
-    int f104;
-    float f108;
-    short f10C;
-    short f10E;
-    Matrix34 f110;
+    _modelHeader *model;
+    _texture *texture;
+    char lumpName[16];          // empty when the model was given
+    char modelName[64];
+    char textureName[64];
+    long long parts;            // the parts of the model that are drawn, a bit for each
+    Point3 center;              // of the model's box: it turns about it
+    Point2 speed;               // across, in units a second
+    int pokeFrame;              // frameNm when it was poked: it is lit for three frames
+    float centerHeight;         // of `center` above the bottom of the box
+    short spin;                 // added to the heading each frame
+    short restTime;             // frames until it may come to rest; below -60 it sinks into the ground (msg_run)
+    Matrix34 matrix;
 #ifdef PHPROP_RUN                        // phproprun.cpp: read with its sign
-    short f140;
+    short propFlags;            // 1 at rest, 2 keeps running, 8 sounds of wood, 0x10 of metal, 0x20 its spin is limited
 #else
-    unsigned short f140;
+    unsigned short propFlags;   // 1 at rest, 2 keeps running, 8 sounds of wood, 0x10 of metal, 0x20 its spin is limited
 #endif
     GameObject *clone();
     Prop();                // not defined; the subclasses' implicit constructors need one
@@ -980,14 +980,14 @@ public:
         float rot[9];               // 0x68
         Point3 angVel;              // 0x8C
     } body;
-    float f228;
-    int f22C;                       // 0x22C: log2 of the scale word (fE8), -1 when 0
-    int f230;
+    float floorHeight;          // of the ground under it
+    int lastPart;               // 0x22C: the number of the last part that is drawn, -1 for none
+    int touching;               // a corner of it hit the ground in this frame
     int f234;
     char glows;                     // 0x238: draws the item halo
-    char f239;
-    char f23A;
-    float f23C;                     // 0x23C: -0.1 or -0.4, set by initStuff
+    char inWater;
+    char burning;               // 1 it burns as it flies, 2 it has set the ground on fire
+    float bounce;               // 0x23C: -0.1 or -0.4 (initStuff)
     float scale;                    // 0x240
     GameObject *clone();
     void msg_run();
@@ -1013,11 +1013,11 @@ public:
     GutChunk(Point3 at, char *lump, char *model, char *texture, long drawFlags, int c, int kind, float scale);
     GutChunk(Point3 at, short h, _modelHeader *model, AnimationState *anim, char *lump, char *name, char *texture,
              long drawFlags, int c, int kind, float scale);
-    int f248;
-    float f24C;
-    Point3 f250;
-    int f25C;
-    char f260;                 // the splat where it comes to rest has been made
+    int kind;                   // 1 not drawn, 2 ecto and 4 slime for blood, 8 leaves no splats
+    float lastVelZ;             // body.vel.z of the last frame: when it turns the chunk has hit the ground
+    Point3 startPos;
+    int splatsLeft;
+    char settled;               // the splat where it comes to rest has been made
     GameObject *clone();
     void msg_run();
     void msg_draw();
@@ -1037,8 +1037,8 @@ public:
 
 class PhIce : public PhProp {
 public:
-    int f248;
-    int f24C;
+    int age;                    // frames; it leaves a trail for the first 90
+    int hits;                   // how often it has hit the ground, up to 3
     PhIce(Point3 pos, char *lump, char *model, char *texture, long drawFlags, int c);
     GameObject *clone();
     void msg_run();
@@ -1094,21 +1094,21 @@ public:
 
 class FireBomblet : public GameObject {
 public:
-    Point3 f4C;
+    Point3 velocity;
     Light light;           // 0x58
-    int f94;
-    signed char f98;
-    signed char f99;
-    signed char f9A;
-    signed char f9B;
-    signed char f9C;
-    signed char f9D;
-    float fA0;
-    float fA4;
-    unsigned short fA8;
-    unsigned short fAA;
-    int fAC;
-    long long fB0;
+    int voice;                  // the sound that plays, -1 for none
+    signed char falling;        // it has begun to come down
+    signed char flashed;        // its light flared up at the first hit and fades
+    signed char bounces;
+    signed char thrown;         // it was given a velocity
+    signed char hold;           // setHold: it lies in the catapult
+    signed char leavesFire;
+    float floorZ;               // where it bounced last
+    float lowestZ;              // it dies below this
+    unsigned short tumble;      // angle
+    unsigned short tumbleSpeed;
+    int scorchCount;            // address of its thrower's count of scorch marks, 0 after detach
+    long long parts;            // a bit per drawn part of the model
     FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n);
 #if defined(NONMATCHING) || defined(FIREBOMBLET_CPP)
     void bounce();
@@ -1166,14 +1166,14 @@ public:
 
 class Root: public Projectile {
 public:
-    int f54;
-    int f58;
+    int startFrame;
+    int endFrame;
     Point3 f5C;
     Light light;           // 0x68
     Point3 fA4;
-    GameObject *fB0;
+    GameObject *target;
     int fB4;
-    int fB8;
+    int trail;
     int fBC;
 #if defined(NONMATCHING) || defined(PROPS_RUN) || defined(PLAYER_RUN)
     Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd);
@@ -1217,11 +1217,11 @@ public:
 
 class DummyDamager : public Projectile {
 public:
-    Point3 f54;
-    int f60;
-    int f64;
-    float f68;
-    short f6C;
+    Point3 velocity;
+    int damagerFlags;           // 1 ends at whatever it hits, 2 at the ground, 4 meets objects, 8 sets fire, 0x10 frost
+    int hurtKinds;
+    float damage;
+    short framesLeft;
     unsigned short f6E;
     int f70;
     DummyDamager(Point3 pos, Point3 vel, int a, int radius, int flags, float f, int c, Creature *owner, short s);
@@ -1232,23 +1232,23 @@ public:
 
 class FallPlatform : public WorldPart {
 public:
-    GameObject *f50;            // 0x50: (its copy in clone() needs the pointer type) saved with the platform as an int state,
+    GameObject *state;          // 0x50: (its copy in clone() needs the pointer type) saved with the platform as an int state,
                                 // 0 until triggered
-    int f54;
-    float f58;
-    float f5C;
-    int f60;
-    int f64;
+    int timer;
+    float fallSpeed;
+    float fallen;               // how far
+    int visitFrame;             // the frame findPath came by in
+    int pathFrame;              // the frame it was on a path in
 #ifdef PROPS_RUN
-    char f68;                   // 0x68: the path of platforms ends here
-    char f69;                   // 0x69: stepping on it looks for a path
-    short f6A;                  // 0x6A: how far along the path it is
-    short f6C;
+    char pathEnd;               // 0x68: the path of platforms ends here
+    char startsPath;            // 0x69: stepping on it looks for a path
+    short pathDepth;            // 0x6A: how far along the path it is
+    short shakeCut;             // frames less it shakes before it falls
 #else
-    unsigned char f68;
-    unsigned char f69;
-    unsigned short f6A;
-    unsigned short f6C;
+    unsigned char pathEnd;
+    unsigned char startsPath;
+    unsigned short pathDepth;
+    unsigned short shakeCut;    // frames less it shakes before it falls
 #endif
     FallPlatform(Point3 pos, char **tags, int variant);
     GameObject *clone();
@@ -1316,26 +1316,26 @@ public:
 class Savepoint : public GameObject {
 public:
     AnimationState anim;   // 0x4C
-    long long f78;
-    int f80;
-    int f84;
+    long long parts;            // a bit per drawn part of the model
+    int litFrames;              // 0 while it is dark
+    int saving;
     Light light;           // 0x88
 #ifdef SAVEPOINT_RUN            // savepointrun.cpp
-    char fC4;                   // 0xC4: near enough to run
-    char fC5;                   // 0xC5: it has saved, and throws up particles
-    char fC6;                   // 0xC6: the players were away since it saved last
-    char fC7;                   // 0xC7: how many stand on it, -1 when some may not
-    char fC8;                   // 0xC8: how many stand on it
-    char fC9;                   // 0xC9: one of them is a player here
+    char active;                // 0xC4: near enough to run
+    char saved;                 // 0xC5: it has saved, and throws up particles
+    char playersLeft;           // 0xC6: the players were away since it saved last
+    char nmReady;               // 0xC7: how many stand on it, -1 when some may not
+    char nmNear;                // 0xC8: how many stand on it
+    char localNear;             // 0xC9: one of them is a player here
 #else
-    unsigned char fC4;
-    unsigned char fC5;
-    signed char fC6;
-    signed char fC7;
-    unsigned char fC8;
-    unsigned char fC9;
+    unsigned char active;
+    unsigned char saved;
+    signed char playersLeft;
+    signed char nmReady;
+    unsigned char nmNear;
+    unsigned char localNear;
 #endif
-    int fCC;
+    int burstFrame;             // 1 to 3 while a ring of sparks flies from it
     Savepoint(Point3 pos, short heading, char **tags);
     GameObject *clone();
     int msg_load(char *buf);
@@ -1350,13 +1350,13 @@ public:
 
 class Chest : public GameObject {
 public:
-    short f4C;
-    int f50;
-    int f54;
-    signed char f58;
-    signed char f59;
+    short gold;
+    int openFrame;              // the frame it was poked in; one with a bomb blows up 90 frames later
+    int parts;                  // a bit per drawn part of the model; 1 once the gold is taken
+    signed char bomb;           // it blows up when it is opened
+    signed char look;           // which entry of chestResourceList
     AnimationState anim;   // 0x5C
-    int f84;
+    int opened;                 // 0 closed, 1 opening, 2 open
     Chest(Point3 pos, short heading, char **tags, int type);
     GameObject *clone();
     int msg_load(char *buf);
@@ -1374,12 +1374,12 @@ public:
     Gold(Point3 pos, int amount);
     Gold(Point3 at, char **tags);
 
-    char f4C;             // 0x4C: the coin has landed (its drop animation finished)
-    int f50;               // 0x50: frameNm when it was created
+    char landed;                // 0x4C: its drop animation is over
+    int createdFrame;           // 0x50: frameNm when it was created
     int f54;
     AnimationState anim;   // 0x58
     int amount;            // 0x80
-    Point3 f84[5];
+    Point3 sparks[5];           // where the five sparks stand (msg_draw)
     GameObject *clone();
     void msg_run();
     void msg_draw();
@@ -1399,31 +1399,31 @@ public:
         Hit hits[5];
     } hitSet;                   // 0x54
 #if defined(PLAYERPROJECTILE_RUN) || defined(MISSILEWEAPON_RUN) || defined(LAVABOMB_RUN)  // read with a sign there
-    signed char fCC;
-    signed char fCD;
+    signed char result;         // what became of it: 0 it flies, 1 it hurt a monster, 2 it was stopped, 3 it hurt a player
+    signed char active;         // near enough to run
 #else
-    unsigned char fCC;
-    unsigned char fCD;
+    unsigned char result;       // what became of it: 0 it flies, 1 it hurt a monster, 2 it was stopped, 3 it hurt a player
+    unsigned char active;       // near enough to run
 #endif
-    int fD0, fD4, fD8, fDC, fE0, fE4, fE8, fEC, fF0, fF4;
-    signed char fF8;            // a fresh start: the first weapon effect runs once with other parameters
-    short fFA;                  // spin angle's flag (0 = none)
-    short fFC;                  // spin angle
-    signed char fFE;            // spin axis
+    int kind, damageMin, damageMax, fDC, fE0, skill, hurtKinds, endFrame, voice, shadowBall;
+    signed char firstDraw;      // the first weapon effect runs once with other parameters
+    short spinSpeed;            // 0 for none
+    short spinAngle;            // spin angle
+    signed char spinAxis;       // spin axis
     struct Matrix {             // 3 x 3
         float m[3][3];
-    } f100;
-    ListHead f124;
-    item::description *f128;    // 0x128: what its hits do
+    } stuckTurn;
+    ListHead stuckIn;           // the creature it sticks in
+    item::description *weapon;  // 0x128: what it was shot with: its magic
     struct Block64 {
         int w[16];
-    } f12C;
+    } weaponState;
     int trail;                  // 0x16C: particle trail id, 0 = none
     Light light;                // 0x170
-    Point3 f1AC;
-    _vagHeader *f1B8;           // 0x1B8: the sound of a hit
-    _modelHeader *f1BC;
-    _texture *f1C0;
+    Point3 velocity;            // in units a second
+    _vagHeader *hitSound;       // 0x1B8: the sound of a hit
+    _modelHeader *model;
+    _texture *texture;
     GameObject *clone();
     MissileWeapon();        // not defined; the subclasses' implicit constructors need one
     MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner,

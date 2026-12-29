@@ -131,12 +131,12 @@ int GameObject::genericMove(Point3 way, GameObject *other)
     float ground = worldFindStandHeight(world, pos, radius);
     if (ground < stand)
         ground = stand;
-    f30 -= 8.9999991f;
-    pos.z += f30 * (1.0f / 60.0f);
+    speedZ -= 8.9999991f;
+    pos.z += speedZ * (1.0f / 60.0f);
     if (pos.z - 0.01f <= ground) {
         pos.z = ground;
-        if (f30 < 0.0f) {
-            f30 = 0.0f;
+        if (speedZ < 0.0f) {
+            speedZ = 0.0f;
             met |= 4;
         }
     }

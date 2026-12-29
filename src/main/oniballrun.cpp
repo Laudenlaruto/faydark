@@ -44,23 +44,23 @@ void OniBall::msg_run()
     }
     int homing = 0;
     if ((int)eRand() % 0x10000 < 0x1428) {
-        f68.x = pos.x - 500.0f + (float)(int)(eRand() % 1000);
-        f68.y = pos.y - 500.0f + (float)(int)(eRand() % 1000);
-        f68.z = pos.z - (float)(int)(eRand() % 500) + 500.0f;
+        target.x = pos.x - 500.0f + (float)(int)(eRand() % 1000);
+        target.y = pos.y - 500.0f + (float)(int)(eRand() % 1000);
+        target.z = pos.z - (float)(int)(eRand() % 500) + 500.0f;
     }
     if (best != -1) {
         if (player[best].hp > 0.0f && (pad[best].buttons & blockButton[best])) {
             GameObject *c = player[best].creature;
             homing = 1;
-            f68.x = c->pos.x;
-            f68.y = c->pos.y;
-            f68.z = c->pos.z + 36.0f;
+            target.x = c->pos.x;
+            target.y = c->pos.y;
+            target.z = c->pos.z + 36.0f;
         }
     }
     int turn = 0x666;
     int speed = 200;
     if (homing) {
-        float t = dist2D(&f68, &pos) * 0.0138888881f;
+        float t = dist2D(&target, &pos) * 0.0138888881f;
         if (t > 1.0f)
             t = 1.0f;
         else if (t < 0.6f)
@@ -69,28 +69,28 @@ void OniBall::msg_run()
     }
     if (!homing)
         turn /= 5;
-    short d = (short)(iatan2(f68.y - pos.y, f68.x - pos.x) - heading);
+    short d = (short)(iatan2(target.y - pos.y, target.x - pos.x) - heading);
     if ((d < 0 ? -d : d) < turn)
         heading += d;
     else if (d > 0)
         heading += turn;
     else
         heading -= turn;
-    f5C.x = icos(heading) * (float)speed;
-    f5C.y = isin(heading) * (float)speed;
-    d = (short)(f68.z - pos.z);
+    velocity.x = icos(heading) * (float)speed;
+    velocity.y = isin(heading) * (float)speed;
+    d = (short)(target.z - pos.z);
     if (d > -10 && d < 10)
-        f5C.z = 0.0f;
+        velocity.z = 0.0f;
     else
-        f5C.z = d > 0 ? 200.0f : -200.0f;
+        velocity.z = d > 0 ? 200.0f : -200.0f;
     if (!homing)
-        f5C = Point3(icos(heading) * 60.0f, isin(heading) * 60.0f, 50.0f);
+        velocity = Point3(icos(heading) * 60.0f, isin(heading) * 60.0f, 50.0f);
     Point3 zero(0.0f, 0.0f, 0.0f);
-    if ((signed char)f74 == 0)
+    if ((signed char)givesMana == 0)
         P_AddParticle(&oniRedParticle, &pos, &zero, 0.0f);
     else
         P_AddParticle(&oniBlueParticle, &pos, &zero, 0.0f);
-    move(f5C);
-    if (frameNm >= f54)
+    move(velocity);
+    if (frameNm >= endFrame)
         delete this;
 }

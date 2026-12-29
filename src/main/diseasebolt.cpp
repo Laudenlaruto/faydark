@@ -111,7 +111,7 @@ void DiseaseBolt::msg_collision(GameObject *other)
     } else if ((other->flags & 0x20) && (((Creature *)other)->flags64 & 0x200)) {
         return;
     }
-    short damage = f5C->getDamage(0, f60, &f4C);
+    short damage = f5C->getDamage(0, f60, &owner);
     item::description d;
     setAttribute(&d, 0x26, damage, damage, 0);
     float least = damage;
@@ -152,7 +152,7 @@ void DiseaseBolt::msg_run()
         P_AddParticle(&diseaseParticle3, &at, &v, 0.0f);
     }
     if (f58.first && f74 < frameNm) {
-        int most = ((BoltTurnSkill *)f5C)->getTurn(1, f60, &f4C) * 0xB6;
+        int most = ((BoltTurnSkill *)f5C)->getTurn(1, f60, &owner) * 0xB6;
         GameObject *target = (GameObject *)f58.first->object;
         int turn = iatan2(target->pos.y - pos.y, target->pos.x - pos.x) - heading;
         if ((turn < 0 ? -turn : turn) < most)

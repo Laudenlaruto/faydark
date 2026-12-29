@@ -19,7 +19,7 @@ ResourceMap globalDialogDir("mouth.lmp", "dialog.bin");
 struct DelaySound {
     struct _vagHeader *vag;
     Point3 pos;
-    float volume, pitch;
+    float rate, volume;
     int frame;
     int sequence;
     char positioned;

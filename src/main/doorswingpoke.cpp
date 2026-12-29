@@ -16,7 +16,7 @@ inline float doorCos(short door) { return world->doors[door].cosine * 0.00003051
 inline float doorSin(short door) { return world->doors[door].sine * 0.00003051851f; }
 
 // Poked: a door with a "key" script only opens when that script allows it (else it says it is locked); an unlocked one starts
-// swinging, away from the poker: f58 is the side (+1 or -1) from which side of the door the player stands.
+// swinging, away from the poker: side is the side (+1 or -1) from which side of the door the player stands.
 void DoorSwing::msg_poke(int who)
 {
     if (who != -10 && findTagString("key", 0) && scriptStart(findTagString("key", 0)) == 0) {
@@ -33,8 +33,8 @@ void DoorSwing::msg_poke(int who)
     }
     flags &= 0xFFEFFFFF;
     objectAddToRunList(this);
-    if (f4C >= 0) {
-        f54 = 600.0f;
+    if (door >= 0) {
+        speed = 600.0f;
         char *kind = findTagString("sound", 0);
         if (kind) {
             if (strcmp(kind, "jail") == 0)
@@ -42,12 +42,12 @@ void DoorSwing::msg_poke(int who)
         } else {
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_wd_open.anm"), this, 1.0f);
         }
-        worldSetDoorCollision(world, f4C, 0);
-        float c = doorCos(f4C);
-        float s = doorSin(f4C);
-        Point3 at(world->doors[f4C].x * 0.25f, world->doors[f4C].y * 0.25f, world->doors[f4C].z * 0.25f);
+        worldSetDoorCollision(world, door, 0);
+        float c = doorCos(door);
+        float s = doorSin(door);
+        Point3 at(world->doors[door].x * 0.25f, world->doors[door].y * 0.25f, world->doors[door].z * 0.25f);
         Point3 hinge;
-        if (world->entries[world->doors[f4C].first].flags & 0x40) {
+        if (world->entries[world->doors[door].first].flags & 0x40) {
             hinge.x = at.x * c + at.y * s;
             hinge.y = at.x * s - at.y * c;
         } else {
@@ -60,11 +60,11 @@ void DoorSwing::msg_poke(int who)
         Point3 *p = &player[who].creature->pos;
         Point3 rel(p->x - hinge.x, p->y - hinge.y, p->z);
         if (rel.x * c + rel.y * s < hinge.z)
-            f58 = 1;
+            side = 1;
         else
-            f58 = -1;
-        if (world->entries[world->doors[f4C].first].flags & 0x40)
-            f58 = -f58;
+            side = -1;
+        if (world->entries[world->doors[door].first].flags & 0x40)
+            side = -side;
         flags |= 1;
     }
 }

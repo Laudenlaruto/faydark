@@ -95,8 +95,8 @@ void item::dropTreasure(Point3 pos, int angle, float height, float speed, float 
             int off = (syncRand() & 0x3FFF) - 0x2000;
             int dir = angle + off;
             Point3 way(icos(dir), isin(dir), 0.0f);
-            p->fFC.x = way.x * 24.0f * speed;
-            p->fFC.y = way.y * 24.0f * speed;
+            p->speed.x = way.x * 24.0f * speed;
+            p->speed.y = way.y * 24.0f * speed;
             p->initStuff(0x441);
         }
     }

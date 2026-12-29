@@ -17,10 +17,10 @@ inline WorldPart::WorldPart(Point3 pos, resourceMap *res, char **tags) : GameObj
     flags |= 0x100003;
     if (findTagString(D_00485358, 0))
         flags &= ~0x100000;
-    f4C = worldFindClosestDoor(world, this->pos);
-    worldSetDoorCollision(world, f4C, 1);
-    f4E = worldGetDoorHeight(world, f4C);
-    if (f4C < 0)
+    door = worldFindClosestDoor(world, this->pos);
+    worldSetDoorCollision(world, door, 1);
+    doorHeight = worldGetDoorHeight(world, door);
+    if (door < 0)
         objectAddToDeleteList(this);
 }
 

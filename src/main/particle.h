@@ -7,14 +7,14 @@
 
 struct ParticleDef {
     int kind;                   // 0x00: 4 * the particle's behaviour + its life-time class
-    int f04;                    // 0x04: -1 in a fresh definition
-    int f08;                    // 0x08
+    int descNm;                 // 0x04: its number in descList, -1 while it has none
+    int alive;                  // 0x08: how many of its particles there are
     void (*terminate)(void *);  // 0x0C: called with each particle that dies
     // 0x10..0x50 is the descriptor part, copied into descList (see allocDescriptor)
     int u0, v0;                 // 0x10: lower corner of the sprite cell in the particle texture (1/16 texel); a float in a
                                 //       moving-size definition (behaviour 2)
-    float f18;                  // 0x18
-    float f1C;                  // 0x1C
+    float gravity;              // 0x18: in 1/256 units, z / 256
+    float sizeStep;             // 0x1C: per unit of life
     int u1, v1;                 // 0x20: upper corner of the cell
     ParticleDef *self;          // 0x28
     float size;                 // 0x2C
@@ -29,13 +29,13 @@ void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, 
 
 // The state of one particle emitter placed in the world (drawParticleEmitter).
 struct ParticleEmitterData {
-    unsigned char b0, b1, b2, b3, b4, b5, b6, b7;   // 0x00
-    unsigned short f08;         // 0x08
-    unsigned short f0A;         // 0x0A
-    short f0C;                  // 0x0C
-    unsigned char f0E;          // 0x0E
-    unsigned char f0F;          // 0x0F
-    unsigned char f10;          // 0x10
+    unsigned char r, g, b, a, endR, endG, endB, endA; // 0x00
+    unsigned short size;        // 0x08: at first
+    unsigned short endSize;     // 0x0A: and at last
+    short gravity;              // 0x0C
+    unsigned char lifeClass;    // 0x0E: 0 to 3: lifeTimes
+    unsigned char behaviour;    // 0x0F: 0 to 3
+    unsigned char picture;      // 0x10: the cell of the particle texture
     signed char rate;           // 0x11: particles per frame, or the frames between two when negative; 0 = none
     short dx, dy, dz;           // 0x12: where they start, turned by the emitter's heading
     short vx, vy, vz;           // 0x18: their velocity
@@ -48,8 +48,8 @@ struct ParticleEmitterData {
     unsigned char mode;         // 0x34: 1 = straight along the axis, 2 = without the mirroring
     char pad35[3];
     int operator==(const ParticleEmitterData &o);
-    int f38;                    // 0x38
-    signed char f3C;            // 0x3C: bit 31 of the polyset's emitter word, while it is drawn
+    int nextChange;             // 0x38: the frame in which it goes on or off
+    signed char on;             // 0x3C: bit 31 of the polyset's emitter word, while it is drawn
     char pad3D[0x48 - 0x3D];
 };
 
@@ -77,8 +77,8 @@ struct ParticleBlock {
 struct ParticleList {
     ParticleBlock *first;       // 0x00
     ParticleBlock *last;        // 0x04
-    int f08;                    // 0x08: 1 when empty
-    int f0C;                    // 0x0C: 0x101 when empty
+    int firstNm;                // 0x08: the first particle in use, in the first block; 1 when empty
+    int nextNm;                 // 0x0C: the next free place, in the last block; 0x101 when empty
 };
 
 #ifdef PARTICLE_CTORS           // particlespausedinit.cpp: the unit that has the systems
@@ -91,8 +91,8 @@ struct ParticleLists {
             for (int j = 0; j < 4; j++) {
                 lists[i][j].first = 0;
                 lists[i][j].last = 0;
-                lists[i][j].f08 = 1;
-                lists[i][j].f0C = 0x101;
+                lists[i][j].firstNm = 1;
+                lists[i][j].nextNm = 0x101;
             }
         }
     }
@@ -211,12 +211,12 @@ struct _texture;
 // A single camera-facing sprite queued for drawing (0x20 bytes, drawSingleParticles).
 struct SingleParticle {
     Point3 pos;                 // 0x00
-    float f0C;                  // 0x0C
-    float f10;                  // 0x10
+    float size;                 // 0x0C: half its edge
+    float lift;                 // 0x10: how far it is moved towards the camera
     unsigned char r, g, b, a;   // 0x14
     _texture *tex;              // 0x18
-    short f1C;                  // 0x1C
-    short f1E;                  // 0x1E
+    short angle;                // 0x1C
+    short spriteFlags;          // 0x1E: 1 turned by `angle`, 2 added to what is behind it (GS_ALPHA 72), 4 drawn in the other pass; those of one value are drawn together
 };
 extern SingleParticle singleBuffer[0x400];
 extern int nmSingle;

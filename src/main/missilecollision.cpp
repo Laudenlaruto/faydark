@@ -1,5 +1,5 @@
 // MissileWeapon::msg_collision (main/Prop), on its own.
-#define MISSILEWEAPON_RUN       // fCC is read with a sign
+#define MISSILEWEAPON_RUN       // `result` is read with a sign
 #include "gameobject.h"
 #include "body.h"
 #include "autoprop.h"
@@ -39,20 +39,20 @@ extern SkillDodge *skills[];    // skills[2] is the dodge skill
 void matRot(Matrix33 *a, int axis, short angle);
 
 // Something came into its way. What is no creature stops it (a barrel or the like is hit); a friend of its owner does not. The special arrows of a player
-// stick in the monster (0) or hurt in their own way (1, 5, 6). Then the target may turn it aside, or is struck: fCC is 1 when a monster was hurt, 3 for a
+// stick in the monster (0) or hurt in their own way (1, 5, 6). Then the target may turn it aside, or is struck: result is 1 when a monster was hurt, 3 for a
 // player and 2 when it only stops.
 void MissileWeapon::msg_collision(GameObject *other)
 {
-    if (fCC)
+    if (this->result)
         return;
     GameObject *owner = 0;
-    if (f4C.first)
-        owner = (GameObject *)f4C.first->object;
+    if (this->owner.first)
+        owner = (GameObject *)this->owner.first->object;
     if (other) {
         if (!(other->flags & 0x20)) {
             if (typeid(*other) == typeid(AutoContainer))
                 other->msg_hurt(0.0f, 0, 0);
-            fCC = 2;
+            this->result = 2;
             return;
         }
         if (owner && (owner->flags & 0x20) && !((Creature *)owner)->isEnemy(other))
@@ -63,36 +63,36 @@ void MissileWeapon::msg_collision(GameObject *other)
             return;
         if (other->flags & 0x1000000)
             return;
-        if (fD0 == 0) {
-            listOnewayLink(&f124, (ListHead *)other, other);
-            fF4 = findClosestShadowBall(other);
-            if (fF4 && typeid(*other) != typeid(Skeleton)) {
+        if (kind == 0) {
+            listOnewayLink(&stuckIn, (ListHead *)other, other);
+            shadowBall = findClosestShadowBall(other);
+            if (shadowBall && typeid(*other) != typeid(Skeleton)) {
                 _modelHeader *model = other->getModel();
                 if (model) {
                     Creature *c = (Creature *)other;
                     Point3 at;
                     Matrix33 turn;
                     Matrix33 mine;
-                    modelGetShadowPos(model, &c->animation, c->pos, c->heading, fF4, &at, 0, &turn, c->speedScale);
+                    modelGetShadowPos(model, &c->animation, c->pos, c->heading, shadowBall, &at, 0, &turn, c->speedScale);
                     matTranspose(&turn, &turn);
                     matIdent(&mine);
                     matRot(&mine, 2, heading);
-                    matMul((Matrix33 *)&f100, &mine, &turn);
+                    matMul((Matrix33 *)&stuckTurn, &mine, &turn);
                 }
             } else {
-                listDestroy(&f124);
+                listDestroy(&stuckIn);
             }
             flags |= 1;
         }
-        if (fD0 == 1) {
-            fE8 = 0x20;
-            fE4 = 10000;
-        } else if (fD0 == 5) {
-            fE8 = 0x400;
-            fE4 = 10000;
-        } else if (fD0 == 6) {
-            fE8 = 0x80;
-            fE4 = 10000;
+        if (kind == 1) {
+            hurtKinds = 0x20;
+            skill = 10000;
+        } else if (kind == 5) {
+            hurtKinds = 0x400;
+            skill = 10000;
+        } else if (kind == 6) {
+            hurtKinds = 0x80;
+            skill = 10000;
         }
     }
     if (!other)
@@ -108,8 +108,8 @@ void MissileWeapon::msg_collision(GameObject *other)
     if ((int)((unsigned)syncRand() % 100 + 1) < chance) {
         if (other->flags & 0x40)
             player->playerBlockSparks(0);
-        if (f1BC && f1C0)
-            new (blockAlloc(sizeof(PhProp))) PhProp(pos, f1BC, f1C0, 1, 0x2A, 0, 1.0f);
+        if (this->model && texture)
+            new (blockAlloc(sizeof(PhProp))) PhProp(pos, this->model, texture, 1, 0x2A, 0, 1.0f);
         objectAddToDeleteList(this);
         return;
     }
@@ -118,19 +118,19 @@ void MissileWeapon::msg_collision(GameObject *other)
     if (other->flags & 0x20) {
         int result;
         if (owner)
-            result = gameAttackResolver(other, owner, fD4, fD8, fE4, fDC, fE0, fE8, f128, false);
+            result = gameAttackResolver(other, owner, damageMin, damageMax, skill, fDC, fE0, hurtKinds, weapon, false);
         else
-            result = gameAttackResolver(other, this, fD4, fD8, fE4, fDC, fE0, fE8, f128, false);
+            result = gameAttackResolver(other, this, damageMin, damageMax, skill, fDC, fE0, hurtKinds, weapon, false);
         if (result == 1) {
             if (other->flags & 0x40)
-                fCC = 3;
+                this->result = 3;
             else
-                fCC = 1;
+                this->result = 1;
         } else {
-            fCC = 2;
+            this->result = 2;
         }
     } else {
         if (typeid(*other) == typeid(PushPhysicsProp))
-            fCC = 2;
+            this->result = 2;
     }
 }

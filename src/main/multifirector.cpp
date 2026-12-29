@@ -46,7 +46,7 @@ MultiFireProjectile::MultiFireProjectile(Point3 p, short h, GameObject *caster, 
     radius = 8.0f;
     skill = (MultiFireSkill *)sk;
     rank = lvl;
-    float factor = (float)skill->getValue(1, lvl, &f4C);
+    float factor = (float)skill->getValue(1, lvl, &owner);
     vx = icos(heading) * factor;
     vy = isin(heading) * factor;
     f5C = 0;

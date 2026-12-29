@@ -26,11 +26,11 @@ void PushPhysicsProp::msg_collision(GameObject *other)
         for (int i = 0; found[i]; i++) {
             GameObject *o = found[i];
             if (typeid(*o) == typeid(PushPhysicsProp))
-                ((PushPhysicsProp *)o)->fFC = 190;
+                ((PushPhysicsProp *)o)->pushTime = 190;
         }
     }
     if (typeid(*other) == typeid(PushPhysicsProp)) {
         PushPhysicsProp *o = (PushPhysicsProp *)other;
-        fFC = larger(fFC, o->fFC);
+        pushTime = larger(pushTime, o->pushTime);
     }
 }

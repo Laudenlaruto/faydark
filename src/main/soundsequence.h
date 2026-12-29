@@ -32,8 +32,8 @@ extern SequenceSlot sequence[];
 struct DelaySound {             // 0x24 bytes
     struct _vagHeader *vag;            // 0x00
     Point3 pos;                 // 0x04
-    float f10;                  // 0x10
-    float f14;                  // 0x14
+    float rate;                 // 0x10
+    float volume;               // 0x14
     int frame;                  // 0x18
     int sequence;               // 0x1C
     char positioned;            // 0x20

@@ -33,7 +33,7 @@ inline FrostStormIceShard::FrostStormIceShard(Point3 at, Point3 v, float s) : Ga
 {
     flags |= 0x421D;
     pos = at;
-    f4C = 0;
+    landed = 0;
     expireFrame = frameNm + 120;
     vel = v;
     scale = s;

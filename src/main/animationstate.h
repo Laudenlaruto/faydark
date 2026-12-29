@@ -129,9 +129,9 @@ struct AnimSoundEntry {
 };
 
 struct AnimationHeader {
-    int pad00;
+    int numBones;
     int length;                 // 0x04: frames
-    char *f08;                  // 0x08
+    char *motion;               // 0x08: a stream of bits in halfwords, the first bit on top (updateAnimation)
     char *f0C;                  // 0x0C
     char *f10;                  // 0x10
 #ifdef ANIMFRAME_MOTION
@@ -142,11 +142,11 @@ struct AnimationHeader {
     char pad19[0x34 - 0x19];
 #endif
     AnimSoundEntry *sounds;     // 0x34: table of AnimSoundEntry (an offset until animInitAnimation), 0 when there is none
-    char *f38;                  // 0x38: table of AnimEvent (an offset until animInitAnimation)
-    char f3C;
+    char *events;               // 0x38: table of AnimEvent (an offset until animInitAnimation)
+    char soundGroup;            // of its sounds: so many at once at most (soundGroupLimit)
     unsigned char soundMode;    // 0x3D
     short pad3E;
-    int f40;                    // 0x40: how long its sounds last, in frames
+    int soundLength;            // 0x40: how long its sounds last, in frames
 #ifdef ANIMFRAME_MOTION
     int pad44;
     unsigned long mask;         // 0x48: bit i = bone i is left out; 0 = the animation moves all bones

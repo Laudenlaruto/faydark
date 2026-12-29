@@ -57,9 +57,9 @@ void FrostShard::msg_run()
         for (int n = 0; n < (int)((int)eRand() * 0.0000152587890625f * 4.0f); n++) {
             PhProp *c = new (blockAlloc(sizeof(PhProp))) PhProp(pos, "fx.lmp", "iceshard.vif", "iceshard.tex", 1 << n, 0x112, 0, 1.0f);
             if (c) {
-                c->fFC.x = c->fFC.x * 0.3f + vel.x * 0.3f * 1.716f;
-                c->fFC.y = c->fFC.y * 0.3f + vel.y * 0.3f * 1.716f;
-                c->f30 *= 0.6f;
+                c->speed.x = c->speed.x * 0.3f + vel.x * 0.3f * 1.716f;
+                c->speed.y = c->speed.y * 0.3f + vel.y * 0.3f * 1.716f;
+                c->speedZ *= 0.6f;
                 c->initStuff(0x112);
             }
         }

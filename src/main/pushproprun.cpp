@@ -31,17 +31,17 @@ inline void flatWay(Point3 *way, const Point3 &a, const Point3 &b)
 // where it last lay is stuck for half a second.
 void PushPhysicsProp::msg_run()
 {
-    if (!fFC)
+    if (!pushTime)
         return;
-    fFC--;
+    pushTime--;
     body.vel.z -= 0.17999997f / body.invMass;
     Point3 force(0.0f, 0.0f, 0.0f);
     Point3 torque(0.0f, 0.0f, 0.0f);
-    if (fF8)
-        fF8--;
+    if (tipTime)
+        tipTime--;
     int tipped = 0;
     for (int i = 0; i < 8; i++) {
-        Point3 corner(f100, f100, f100);
+        Point3 corner(halfSize, halfSize, halfSize);
         if (i & 1)
             corner.x = -corner.x;
         if (i & 2)
@@ -50,12 +50,12 @@ void PushPhysicsProp::msg_run()
             corner.z = -corner.z;
         matUntransform(&corner, &body.orient, &corner);
         corner += body.pos;
-        float floor = f4C;
-        float dx = corner.x - fE8.x;
-        float dy = corner.y - fE8.y;
-        float size = f100 * 2.0f;
+        float floor = floorHeight;
+        float dx = corner.x - supportPos.x;
+        float dy = corner.y - supportPos.y;
+        float size = halfSize * 2.0f;
         if (dx * dx + dy * dy > size * size) {
-            fF8 = 30;
+            tipTime = 30;
             floor = 0.0f;
             tipped = 1;
         }
@@ -87,7 +87,7 @@ void PushPhysicsProp::msg_run()
         if (!fF4)
             fF4 = 60;
         Point3 dir;
-        flatWay(&dir, pos, fE8);
+        flatWay(&dir, pos, supportPos);
         dir *= 1.0f / sqrtf(dot(dir, dir));
         if (body.vel.x * dir.x + body.vel.y * dir.y < 2.0f) {
             body.vel.x += dir.x * 0.05f;
@@ -98,7 +98,7 @@ void PushPhysicsProp::msg_run()
     bodyApplyForce(&body, force, torque, 1.0f);
     CALM_BODY
     pos = body.pos;
-    pos.z -= f100;
+    pos.z -= halfSize;
     Point3 way(body.vel.x * body.invMass, body.vel.y * body.invMass, 0.0f);
     if (way.x * way.x + way.y * way.y > 0.001f) {
         Point3 normal;
@@ -114,7 +114,7 @@ void PushPhysicsProp::msg_run()
             }
         }
     }
-    fE8 = pos;
+    supportPos = pos;
     Point3 lo(pos.x - radius, pos.y - radius, pos.z);
     Point3 hi(pos.x + radius, pos.y + radius, pos.z + height - 6.0f);
     GameObject *found[16];
@@ -139,14 +139,14 @@ void PushPhysicsProp::msg_run()
                 if (top - pos.z < 6.0f) {
                     if (top > stand)
                         stand = top;
-                    fE8 = o->pos;
+                    supportPos = o->pos;
                     continue;
                 }
             }
             float part = (radius + o->radius - far) / far;
             Point3 out(off.x * part, off.y * part, 0.0f);
-            int stuck = fF8;
-            if (typeid(*o) == typeid(PushPhysicsProp) && ((PushPhysicsProp *)o)->fF8)
+            int stuck = tipTime;
+            if (typeid(*o) == typeid(PushPhysicsProp) && ((PushPhysicsProp *)o)->tipTime)
                 stuck = 1;
             if (!stuck) {
                 out *= worldClipMotion(world, pos, out, radius, 1, 0);
@@ -171,7 +171,7 @@ void PushPhysicsProp::msg_run()
     float ground = worldFindStandHeight(world, pos, radius);
     if (ground < stand)
         ground = stand;
-    f4C = ground;
+    floorHeight = ground;
     if (pos.z - 0.01f <= ground && body.vel.z <= 0.0f)
         pos.z = ground;
     objectUpdateInGrid(this);

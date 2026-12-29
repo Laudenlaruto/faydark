@@ -5,6 +5,6 @@
 PhIce::PhIce(Point3 pos, char *lump, char *model, char *texture, long drawFlags, int c)
     : PhProp(pos, lump, model, texture, drawFlags, c, 0, 1.0f)
 {
-    f24C = 0;
-    f248 = 0;
+    hits = 0;
+    age = 0;
 }

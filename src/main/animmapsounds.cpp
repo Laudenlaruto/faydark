@@ -16,7 +16,7 @@ struct AnimSoundEvent {
     char pad0F[0x1C - 0x0F];
 };
 
-inline AnimSoundEvent *events(AnimationHeader *h) { return (AnimSoundEvent *)h->f38; }
+inline AnimSoundEvent *events(AnimationHeader *h) { return (AnimSoundEvent *)h->events; }
 
 // Looks up the sounds of an animation that has just been loaded, and puts its events in order.
 void animMapAnimationSounds(AnimationHeader *h)
@@ -50,6 +50,6 @@ void animMapAnimationSounds(AnimationHeader *h)
                     events(h)[i].sound = count ? 0 : -1;
             }
         }
-        h->f40 = (int)(soundComputeSequenceLength(h) * 60.0f);
+        h->soundLength = (int)(soundComputeSequenceLength(h) * 60.0f);
     }
 }

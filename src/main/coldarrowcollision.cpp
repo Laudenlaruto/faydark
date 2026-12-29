@@ -47,11 +47,11 @@ static inline float random01(GameObject *o) { return (int)o->eRand() * 0.0000152
 // Damages the enemy it hits by the skill's value plus up to a fifth, with a burst of ice. A player's arrow hits with the weapon's damage, carries the skill's value 2 as a cold attribute and, from level 11 and 16 on, an extra attack flag. A creature that is hit is tinted by half of value 3.
 void ColdArrowProjectile::msg_collision(GameObject *other)
 {
-    if (!f4C.first)
+    if (!owner.first)
         return;
     int attack = 0x40;
     item::description weapon;
-    if (f4C.first && (((Creature *)f4C.first->object)->flags & 0x40)) {
+    if (owner.first && (((Creature *)owner.first->object)->flags & 0x40)) {
         if (other->flags & 0x01000040)
             return;
         if ((other->flags & 0x20) && (((Creature *)other)->flags64 & 0x04000000))
@@ -61,15 +61,15 @@ void ColdArrowProjectile::msg_collision(GameObject *other)
             attack |= 0x80000;
         else if (level >= 11)
             attack |= 0x40000;
-        setAttribute(&weapon, 32, 100, skill->getDamage(2, level, &f4C), skill->getDamage(2, level, &f4C));
-        gameAttackResolver(other, ((Creature *)f4C.first->object), player[((Player *)f4C.first->object)->slot].damageMin, player[((Player *)f4C.first->object)->slot].damageMax, 100000, 0, 0, attack, &weapon, false);
+        setAttribute(&weapon, 32, 100, skill->getDamage(2, level, &owner), skill->getDamage(2, level, &owner));
+        gameAttackResolver(other, ((Creature *)owner.first->object), player[((Player *)owner.first->object)->slot].damageMin, player[((Player *)owner.first->object)->slot].damageMax, 100000, 0, 0, attack, &weapon, false);
     } else {
-        if (!((Creature *)f4C.first->object)->isEnemy(other))
+        if (!((Creature *)owner.first->object)->isEnemy(other))
             return;
         addEffect(10, pos);
-        int base = skill->getDamage(0, level, &f4C);
+        int base = skill->getDamage(0, level, &owner);
         int most = base + (int)(base * 0.2f * random01(this));
-        gameAttackResolver(other, ((Creature *)f4C.first->object), base, most, 100000, 0, 0, attack, 0, false);
+        gameAttackResolver(other, ((Creature *)owner.first->object), base, most, 100000, 0, 0, attack, 0, false);
     }
     if (other->flags & 0x20)
         ((Creature *)other)->flash.flashRed += skill->getRankValue(3, level) / 2;

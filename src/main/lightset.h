@@ -19,7 +19,7 @@ inline Light::Light(Point3 at, short r, short g, short b, short a, float radius,
     colR = r;
     colG = g;
     colB = b;
-    f10 = a;
+    colA = a;
     worldCol[0] = r;
     worldCol[1] = g;
     worldCol[2] = b;
@@ -41,7 +41,7 @@ inline void lightSetValues(Light *l, Point3 at, short r, short g, short b, short
     l->colR = r;
     l->colG = g;
     l->colB = b;
-    l->f10 = a;
+    l->colA = a;
     l->worldCol[0] = r;
     l->worldCol[1] = g;
     l->worldCol[2] = b;

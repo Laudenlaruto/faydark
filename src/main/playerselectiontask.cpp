@@ -77,7 +77,7 @@ int hudRunSlider(int x, int y, int w, int h, int layer, unsigned int color, floa
 int hudFadeScreen(int n);
 void hudResetFadeScreen(int n);
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float v);
-int soundPlaySound(_vagHeader *snd, Point3 *at, float volume, float pitch, float pan);
+int soundPlaySound(_vagHeader *snd, Point3 *at, float rate, float volume, float delay);
 void *lumpFindResource(char *lump, char *name);
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int flags);
 void fontStart(Font *font, int a, unsigned int color, int b);

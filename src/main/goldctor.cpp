@@ -40,11 +40,11 @@ Gold::Gold(Point3 at, char **tags) : GameObject(at, 0, tags)
     amount = (int)((int)((unsigned)syncRand() % 5 + 10) * scale * gameTreasureRamp());
     if (!amount)
         amount = 8;
-    f4C = 1;
+    landed = 1;
     animInitState(&anim);
-    f50 = frameNm;
+    createdFrame = frameNm;
     animAdd(&anim, (AnimationHeader *)goldAnm.get(), 0x204);
     animSetToEnd(&anim);
     for (int i = 0; i < 5; i++)
-        f84[i] = pos + randomInBall(this) * 8.0f + Point3(0.0f, 0.0f, 8.0f);
+        sparks[i] = pos + randomInBall(this) * 8.0f + Point3(0.0f, 0.0f, 8.0f);
 }

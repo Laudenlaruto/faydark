@@ -1,5 +1,5 @@
 // PhProp::msg_run (main/Prop), with the two constructors of Prop that it has inlined.
-#define PHPROP_RUN              // Prop: the bits of f140 with a sign
+#define PHPROP_RUN              // Prop: propFlags with a sign
 #include "gameobject.h"
 #include "body.h"
 #include "objectlists.h"
@@ -20,17 +20,17 @@ Prop::Prop(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, in
 {
     flags |= 0x5809;
     objectUpdateInGrid(this);
-    f140 = props | 1;
+    propFlags = props | 1;
     radius = 4.0f;
-    f110 = *mat;
-    f4C = model;
-    f50 = texture;
-    fE8 = drawFlags;
-    if (f140 & 2) {
+    matrix = *mat;
+    this->model = model;
+    this->texture = texture;
+    parts = drawFlags;
+    if (propFlags & 2) {
         objectAddToRunList(this);
         flags |= 0x4000;
     }
-    if (f140 & 4)
+    if (propFlags & 4)
         flags |= 0x1000;
 }
 
@@ -40,19 +40,19 @@ Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawF
     flags |= 0x1809;
     objectUpdateInGrid(this);
     radius = 4.0f;
-    f140 = props | 1;
-    f110 = *mat;
-    strcpy(f54, lump);
-    strcpy(f64, modelName);
-    strcpy(fA4, textureName);
-    f4C = (_modelHeader *)lumpFindResource(f54, f64);
-    f50 = (_texture *)lumpFindResource(f54, fA4);
-    fE8 = drawFlags;
-    if (f140 & 2) {
+    propFlags = props | 1;
+    matrix = *mat;
+    strcpy(lumpName, lump);
+    strcpy(this->modelName, modelName);
+    strcpy(this->textureName, textureName);
+    model = (_modelHeader *)lumpFindResource(lumpName, this->modelName);
+    texture = (_texture *)lumpFindResource(lumpName, this->textureName);
+    parts = drawFlags;
+    if (propFlags & 2) {
         objectAddToRunList(this);
         flags |= 0x4000;
     }
-    if (f140 & 4)
+    if (propFlags & 4)
         flags |= 0x1000;
 }
 
@@ -67,8 +67,8 @@ inline int roll(GameObject *o)
 // when it has come to rest it becomes a prop, or an item to take.
 void PhProp::msg_run()
 {
-    if (!f239 && !(frameNm & 7) && worldCheckForWater(world, pos, 12.0f, 0)) {
-        f239 = 1;
+    if (!inWater && !(frameNm & 7) && worldCheckForWater(world, pos, 12.0f, 0)) {
+        inWater = 1;
         char name[64];
         seed = seed * 0x19660D + 0x3C6EF35F;
         sprintf(name, "foly_wtrsplash_sml%d.anm", 1);
@@ -80,17 +80,17 @@ void PhProp::msg_run()
     else
         body.vel.z -= 0.17999997f / body.invMass;
     int down = 0;
-    float floor = f228 + 2.0f;
+    float floor = floorHeight + 2.0f;
     Point3 force(0.0f, 0.0f, 0.0f);
     Point3 torque(0.0f, 0.0f, 0.0f);
-    f230 = 0;
-    unsigned long parts = fE8;
+    touching = 0;
+    unsigned long parts = this->parts;
     for (int i = 0; parts; i++, parts >>= 1) {
         if (!(parts & 1))
             continue;
-        Corner *box = modelGetCollision(f4C, i);
+        Corner *box = modelGetCollision(model, i);
         for (int k = 0; k < 8; k++) {
-            Point3 corner(box[k].x - fF0.x, box[k].y - fF0.y, box[k].z - fF0.z);
+            Point3 corner(box[k].x - center.x, box[k].y - center.y, box[k].z - center.z);
             if (corner.x * body.orient[6] + corner.y * body.orient[7] + corner.z * body.orient[8] + body.pos.z >= floor)
                 continue;
             matUntransform(&corner, (Matrix33 *)&body.orient, &corner);
@@ -105,7 +105,7 @@ void PhProp::msg_run()
                 down = 1;
                 bodyGetVelocity((_body *)&body, &corner, &vel);
                 float rise = vel.z;
-                if (rise < -1.0f && !f239) {
+                if (rise < -1.0f && !inWater) {
                     char sound[64];
                     int known = 1;
                     if (glows) {
@@ -146,9 +146,9 @@ void PhProp::msg_run()
                                 known = 0;
                         }
                     } else {
-                        if (f140 & 8)
+                        if (propFlags & 8)
                             strcpy(sound, "inv_drop_mdwp_wd.anm");
-                        else if (f140 & 0x10)
+                        else if (propFlags & 0x10)
                             strcpy(sound, "inv_drop_mdwp_mtl.anm");
                         else
                             known = 0;
@@ -157,8 +157,8 @@ void PhProp::msg_run()
                         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", sound), this, 1.0f);
                 }
                 if (rise < 0.0f) {
-                    bodyApplyImpulse((_body *)&body, corner, up, f23C);
-                    f230 = 1;
+                    bodyApplyImpulse((_body *)&body, corner, up, bounce);
+                    touching = 1;
                 }
                 float depth = floor - corner.z;
                 if (depth > 1.0f)
@@ -171,7 +171,7 @@ void PhProp::msg_run()
             }
         }
     }
-    if (f140 & 0x20) {
+    if (propFlags & 0x20) {
         float limit = 0.05f;
         if (body.angMom.x * body.invInertia[0] > limit)
             body.angMom.x = limit / body.invInertia[0];
@@ -198,7 +198,7 @@ void PhProp::msg_run()
     Point3 way(body.vel.x * body.invMass, body.vel.y * body.invMass, 0.0f);
     body.pos.z += body.vel.z * body.invMass;
     float ground = worldFindStandHeight(world, pos, radius);
-    f228 = ground;
+    floorHeight = ground;
     if (pos.z - 0.01f <= ground)
         pos.z = ground;
     if (way.x * way.x + way.y * way.y > 0.001f) {
@@ -214,7 +214,7 @@ void PhProp::msg_run()
                 body.vel.y += normal.y * into * 1.5f;
             }
         }
-        if (f23A) {
+        if (burning) {
             Point3 vel;
             bodyGetVelocity((_body *)&body, &pos, &vel);
             fxFlyingFire(&body.pos, &vel, (unsigned char)c28 * 0.8f, 1.0f, false);
@@ -223,28 +223,28 @@ void PhProp::msg_run()
     body.pos.x = pos.x;
     body.pos.y = pos.y;
     objectUpdateInGrid(this);
-    if (f23A == 1 && fabsf(pos.z - ground) < 12.0f && fabsf(body.angMom.x) < 0.8f && fabsf(body.angMom.y) < 0.8f && fabsf(body.angMom.z) < 0.8f
+    if (burning == 1 && fabsf(pos.z - ground) < 12.0f && fabsf(body.angMom.x) < 0.8f && fabsf(body.angMom.y) < 0.8f && fabsf(body.angMom.z) < 0.8f
         && fabsf(body.vel.x) < 0.8f && fabsf(body.vel.y) < 0.8f && fabsf(body.vel.z) < 0.8f) {
-        f23A = 2;
+        burning = 2;
         new (blockAlloc(sizeof(StaticFire))) StaticFire(pos, 240.0f, (unsigned)roll(this) % 40 * 60 + 480, 0.5f);
     }
-    if (f10E < -220 || (f10E-- <= 0 && fabsf(body.angMom.x) < 0.2f && fabsf(body.angMom.y) < 0.2f && fabsf(body.angMom.z) < 0.2f
+    if (restTime < -220 || (restTime-- <= 0 && fabsf(body.angMom.x) < 0.2f && fabsf(body.angMom.y) < 0.2f && fabsf(body.angMom.z) < 0.2f
         && fabsf(body.vel.x) < 0.2f && fabsf(body.vel.y) < 0.2f && fabsf(body.vel.z) < 0.2f)) {
         for (int i = 0; i < 3; i++) {
             for (int k = 0; k < 3; k++)
-                f110.m[i * 3 + k] = body.orient[k * 3 + i];
+                matrix.m[i * 3 + k] = body.orient[k * 3 + i];
         }
-        f110.m[9] = body.pos.x;
-        f110.m[10] = body.pos.y;
-        f110.m[11] = body.pos.z;
-        matScale(&f110, scale);
-        matTrans(&f110, -fF0.x, -fF0.y, -fF0.z);
+        matrix.m[9] = body.pos.x;
+        matrix.m[10] = body.pos.y;
+        matrix.m[11] = body.pos.z;
+        matScale(&matrix, scale);
+        matTrans(&matrix, -center.x, -center.y, -center.z);
         if (glows)
-            new (blockAlloc(sizeof(ItemProp))) ItemProp(pos, &contents, &f110);
-        else if (f54[0])
-            new (blockAlloc(sizeof(Prop))) Prop(pos, f54, f64, fA4, fE8, f140, &f110);
+            new (blockAlloc(sizeof(ItemProp))) ItemProp(pos, &contents, &matrix);
+        else if (lumpName[0])
+            new (blockAlloc(sizeof(Prop))) Prop(pos, lumpName, modelName, textureName, this->parts, propFlags, &matrix);
         else
-            new (blockAlloc(sizeof(Prop))) Prop(pos, f4C, f50, fE8, f140, &f110);
+            new (blockAlloc(sizeof(Prop))) Prop(pos, model, texture, this->parts, propFlags, &matrix);
         objectAddToDeleteList(this);
     }
 }

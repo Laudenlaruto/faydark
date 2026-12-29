@@ -18,14 +18,14 @@ inline void add(Point3 *sum, const Point3 &a, const Point3 &b)
     sum->z = a.z + b.z;
 }
 
-// Flies off with a trail that widens in the first quarter of a second, then turns a little every frame (fA0 is which way); it lasts ten seconds.
+// Flies off with a trail that widens in the first quarter of a second, then turns a little every frame (turnsBack is which way); it lasts ten seconds.
 void HateSoul::msg_run()
 {
-    int age = frameNm - f54;
+    int age = frameNm - startFrame;
     if (age < 15) {
-        P_SetTrailWidth(fA8, (int)(age * 0.06666667f * 700.0f + 35.0f));
+        P_SetTrailWidth(trail, (int)(age * 0.06666667f * 700.0f + 35.0f));
         dir = Point3(icos(heading) * 540.0f, isin(heading) * 540.0f, 50.0f);
-    } else if (fA0 == 0) {
+    } else if (turnsBack == 0) {
         heading += eRand() % 500 + 500;
         dir = Point3(icos(heading) * 540.0f, isin(heading) * 540.0f, 50.0f);
     } else {
@@ -43,11 +43,11 @@ void HateSoul::msg_run()
     up *= isin(frameNm * spin) * r;
     add(&at, side, up);
     at += pos;
-    P_ExtendTrail(fA8, at);
-    if (fA4) {
+    P_ExtendTrail(trail, at);
+    if (lit) {
         *(Point3 *)&light.x = pos;
         lightUpdatePosition(&light);
     }
-    if (frameNm - f54 > 600)
+    if (frameNm - startFrame > 600)
         delete this;
 }

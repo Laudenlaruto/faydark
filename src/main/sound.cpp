@@ -102,7 +102,7 @@ void soundStartGlobalMusic(char *name, int flags)
     soundSetStreamVolume(0, musicDuckAmount * soundMusicVolume * 0.46875f);
     DialogDirEntry *d = soundFindGlobalDialog(name);
     if (d && d[1].start != d->start)
-        soundStartStream(0, "mouth.vat", f, d->start, d[1].start - d->start, d->f44, d->f48, d->f4C);
+        soundStartStream(0, "mouth.vat", f, d->start, d[1].start - d->start, d->sampleRate, d->volume, d->loopStart);
 }
 
 // Retunes a playing channel.
@@ -167,7 +167,7 @@ void soundContinueStreamRightNow(int id)
         StreamRequest m;
         m.stream = id;
         m.addr = s->pending;
-        m.size = s->size;
+        m.sampleRate = s->sampleRate;
         m.volume = s->volume;
         m.cont = 1;
         sbuffin = m;
@@ -245,7 +245,7 @@ void startDlgRandom(dialogDir *dir, char *file, int stream, char *prefix, int fl
         }
         if (dir[index + 1].start != dir[index].start)
             soundStartStream(stream, file, flags, dir[index].start, dir[index + 1].start - dir[index].start,
-                             dir[index].f44, dir[index].f48, dir[index].f4C);
+                             dir[index].sampleRate, dir[index].volume, dir[index].loopStart);
     }
 }
 
@@ -260,12 +260,12 @@ struct SequenceEvent {
 float soundComputeSequenceLength(AnimationHeader *h)
 {
     float longest = 0.0f;
-    if (!h->f38)
+    if (!h->events)
         return longest;
-    for (int i = 0; ((SequenceEvent *)h->f38)[i].frame < 0x7FFFFFFF; i++) {
-        float end = ((SequenceEvent *)h->f38)[i].frame * (1.0f / 60.0f);
-        if (((SequenceEvent *)h->f38)[i].sound >= 0) {
-            _vagHeader *vag = (_vagHeader *)h->sounds[((SequenceEvent *)h->f38)[i].sound].arg;
+    for (int i = 0; ((SequenceEvent *)h->events)[i].frame < 0x7FFFFFFF; i++) {
+        float end = ((SequenceEvent *)h->events)[i].frame * (1.0f / 60.0f);
+        if (((SequenceEvent *)h->events)[i].sound >= 0) {
+            _vagHeader *vag = (_vagHeader *)h->sounds[((SequenceEvent *)h->events)[i].sound].arg;
             if (vag) {
                 int samples = (vag->soundBytes >> 4) * 28;
                 end += (float)samples / (float)convertEnd(vag->sampleRate);
@@ -379,7 +379,7 @@ void soundInit(float volume)
 extern int soundFrameNm;
 extern int sequenceInProgress;
 extern int disableSoundPlaying;
-int soundPlaySound(_vagHeader *vag, Point3 *pos, float a, float b, float c);
+int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float delay);
 void pauseProcess(void);
 void runScreaming(void);
 void runSequences(void);
@@ -410,7 +410,7 @@ void soundFrame(void)
         DelaySound *d = &delaySoundList[i];
         if (d->frame && soundFrameNm >= d->frame) {
             sequenceInProgress = d->sequence;
-            soundPlaySound(d->vag, d->positioned ? &d->pos : 0, d->f10, d->f14, 0.0f);
+            soundPlaySound(d->vag, d->positioned ? &d->pos : 0, d->rate, d->volume, 0.0f);
             d->frame = 0;
         }
     }
@@ -802,7 +802,7 @@ void runAmbient(void)
         if (d) {
             if (d[1].start != d->start) {
                 sprintf(vatname, "%s.vat", engineCurrentLevelName);
-                soundStartStream(2, vatname, 0x80, d->start, d[1].start - d->start, d->f44, d->f48, d->f4C);
+                soundStartStream(2, vatname, 0x80, d->start, d[1].start - d->start, d->sampleRate, d->volume, d->loopStart);
             }
         }
         if (left < 2)
@@ -813,8 +813,8 @@ void runAmbient(void)
 }
 
 #ifdef NONMATCHING
-// NONMATCHING: 310 of 330 rows equal, 8 bytes short. Left: the registers of two of the constants and of the flag `anims`, and with them three delay
-// slots of the first line reader (0x24df48, 0x24dfc4, 0x24dfd0: retail keeps v1 for something there, so it copies the terminating store instead).
+// NONMATCHING: 29 lines differ in an aligned comparison (worker 3 counts retail's size and 263 of 330 in place). Left: $s5 and $s7 are changed over
+// (the flag `anims` and the base of the table), and what stands in $v1 at the first test of line[0].
 extern "C" int sscanf(const char *s, const char *format, ...);
 extern "C" char *strchr(const char *s, int c);
 extern "C" char *strstr(const char *s, const char *find);
@@ -848,9 +848,10 @@ void soundSetAmbientData(char *data)
     for (int i = 0; data[i]; i++)
         data[i] = TOLOWER(data[i]);
     while (*data) {
-        if (!pending)
+        if (pending)
+            pending = 0;
+        else
             data = soundReadLine(data, line);
-        pending = 0;
         if (line[0] == ';')
             continue;
         if (strchr(line, '-')) {
@@ -936,13 +937,13 @@ bool runStreamQueing(void)
         stream[i].count--;
         strcpy((char *)&stream[i], next.name);
         stream[i].mask = next.flags;
-        stream[i].f10 = next.f10;
-        stream[i].f18 = next.f18;
-        stream[i].f1C = next.f1C;
-        stream[i].active = next.f14;
-        stream[i].size = next.mode;
-        stream[i].f3C = next.f28;
-        stream[i].volume = next.f24;
+        stream[i].filePos = next.filePos;
+        stream[i].start = next.start;
+        stream[i].bytes = next.size;
+        stream[i].active = next.left;
+        stream[i].sampleRate = next.sampleRate;
+        stream[i].loopStart = next.loopStart;
+        stream[i].volume = next.volume;
         stream[i].f28 = played[i].a;
         StreamRequest m;
         m.stream = i;
@@ -953,7 +954,7 @@ bool runStreamQueing(void)
             StreamRequest r;
             r.stream = i;
             r.addr = stream[i].pending;
-            r.size = stream[i].size;
+            r.sampleRate = stream[i].sampleRate;
             r.volume = stream[i].volume;
             r.cont = 1;
             sbuffin = r;
@@ -985,8 +986,8 @@ void runScreaming(void)
         return;
     if (loadInProgress) {
         loadInProgress = 0;
-        int first = stream[loadVoice].f18 == stream[loadVoice].f10;
-        stream[loadVoice].f10 += loadAmount;
+        int first = stream[loadVoice].start == stream[loadVoice].filePos;
+        stream[loadVoice].filePos += loadAmount;
         stream[loadVoice].active -= loadAmount;
         if (preloadAmount > 0
             && (stream[loadVoice].used || (stream[loadVoice].count && stream[loadVoice].part[0].name[0]))) {
@@ -999,7 +1000,7 @@ void runScreaming(void)
             StreamRequest m;
             m.stream = v;
             m.addr = amount;
-            m.size = loadSampleRate;
+            m.sampleRate = loadSampleRate;
             m.volume = loadStereo;
             m.cont = first;
             if (amount > 0) {
@@ -1007,9 +1008,9 @@ void runScreaming(void)
                 sceSifCallRpc(gCd, 0x40, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
             }
             if (!stream[loadVoice].active && (stream[loadVoice].mask & 1)) {
-                int loop = (stream[loadVoice].f3C * 2) & ~0x7FF;
-                stream[loadVoice].f10 = stream[loadVoice].f18 + loop;
-                stream[loadVoice].active = stream[loadVoice].f1C - loop;
+                int loop = (stream[loadVoice].loopStart * 2) & ~0x7FF;
+                stream[loadVoice].filePos = stream[loadVoice].start + loop;
+                stream[loadVoice].active = stream[loadVoice].bytes - loop;
             }
         }
     }
@@ -1040,25 +1041,25 @@ void runScreaming(void)
         if (s->used && s->active > 0 && cdCheckForFileInCurrentLayer((char *)s)) {
             room = room <? s->active;
             cdLoadAsyncIOP((char *)s, s->iopBuffer + write, &loadDone, (room + 0x7FF) & ~0x7FF,
-                           s->f10);
+                           s->filePos);
             loadInProgress = 1;
             loadVoice = i;
             loadAmount = room;
-            loadSampleRate = s->size;
+            loadSampleRate = s->sampleRate;
             loadStereo = s->volume;
             preloadAmount = 0;
             return;
         }
         if (!(s->mask & 1) && s->count > 0 && s->part[0].name[0]
-            && s->part[0].f14 > 0 && cdCheckForFileInCurrentLayer(s->part[0].name)) {
-            room = room <? s->part[0].f14;
+            && s->part[0].left > 0 && cdCheckForFileInCurrentLayer(s->part[0].name)) {
+            room = room <? s->part[0].left;
             cdLoadAsyncIOP(s->part[0].name, s->iopBuffer + write, &loadDone, (room + 0x7FF) & ~0x7FF,
-                           s->part[0].f10);
-            s->part[0].f10 += room;
-            s->part[0].f14 -= room;
+                           s->part[0].filePos);
+            s->part[0].filePos += room;
+            s->part[0].left -= room;
             loadInProgress = 1;
             loadVoice = i;
-            loadSampleRate = s->size;
+            loadSampleRate = s->sampleRate;
             loadStereo = s->volume;
             preloadAmount = room;
             loadAmount = 0;
@@ -1168,7 +1169,7 @@ void soundRestore(bool all)
     scePrintf("made %d allocations\n", allocations);
     for (int i = 0; i < 3; i++) {
         scePrintf("%d: %d %d\n", i, stream[i].iopBuffer, stream[i].iopSize);
-        stream[i].f10 = 0;
+        stream[i].filePos = 0;
         StreamRing m;
         m.stream = i;
         m.addr = stream[i].iopBuffer;
@@ -1200,8 +1201,8 @@ int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float
                 } else {
                     d->positioned = 0;
                 }
-                d->f10 = rate;
-                d->f14 = volume * sequenceVolume;
+                d->rate = rate;
+                d->volume = volume * sequenceVolume;
                 d->frame = soundFrameNm + (int)(delay * 60.0f);
                 d->sequence = sequenceInProgress;
                 break;

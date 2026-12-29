@@ -41,28 +41,28 @@ static inline void lightSetRadius(Light *l, float radius)
 // A random number from 0 to 1.
 static inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
-// The savepoint. While the game is saved at it (f84) the crystal rises and for four frames (fCC) a ring of sparks flies from it; lit
-// (f80) it turns and its light breathes, or it throws up particles once it has saved by itself. Every eighth frame it looks who stands
+// The savepoint. While the game is saved at it (saving) the crystal rises and for four frames (burstFrame) a ring of sparks flies from it; lit
+// (litFrames) it turns and its light breathes, or it throws up particles once it has saved by itself. Every eighth frame it looks who stands
 // on it: a dead player is raised beside the others, and when all are there (and were away since the last time) the game is saved.
 void Savepoint::msg_run()
 {
-    fC4 = objectActiveProcessing(this, fC4, 480);
-    if (f84) {
+    active = objectActiveProcessing(this, active, 480);
+    if (saving) {
         if (MC_LastModeSuccessful) {
             msgHudSavePoint(this);
             MC_LastModeSuccessful = 0;
         } else if (!MC_GetAsyncMode()) {
-            f84 = 0;
+            saving = 0;
         }
-        if (fCC) {
-            if (!f80) {
+        if (burstFrame) {
+            if (!litFrames) {
                 animAdd(&anim, (AnimationHeader *)lumpFindResource("savepnt.lmp", "rise.anm"), 4);
-                f78 = modelGetActiveChunks((_modelHeader *)resources[1].anim, 1);
-                f80 = 1;
+                parts = modelGetActiveChunks((_modelHeader *)resources[1].anim, 1);
+                litFrames = 1;
             }
-            if (fCC == 1)
+            if (burstFrame == 1)
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_lvl_save.anm"), this, 1.0f);
-            if (fCC) {
+            if (burstFrame) {
                 Matrix33 m;
                 Point3 at;
                 Point3 dir;
@@ -71,9 +71,9 @@ void Savepoint::msg_run()
                 Point3 centre;
                 float spin;
                 modelGetShadowPos((_modelHeader *)resources[1].anim, &anim, pos, heading, modelGetNmShadowPoints((_modelHeader *)resources[1].anim) - 1, &centre, &spin, 0, 1.0f);
-                fCC++;
+                burstFrame++;
                 matIdent(&m);
-                matRot(&m, 2, fCC * 2000);
+                matRot(&m, 2, burstFrame * 2000);
                 for (int a = 0; a <= 0xFFFF; a += 1000) {
                     matRot(&m, 2, 1000);
                     matTransform(&dir, &m, &axis);
@@ -86,23 +86,23 @@ void Savepoint::msg_run()
                         P_AddParticle(&saveParticle, &at, &vel, randf(this));
                     }
                 }
-                if (fCC > 3) {
-                    fCC = 0;
-                    f84 = 0;
+                if (burstFrame > 3) {
+                    burstFrame = 0;
+                    saving = 0;
                 }
             }
         }
     }
-    if (f80) {
-        if (++f80 == 0)
-            f80 = 1;
+    if (litFrames) {
+        if (++litFrames == 0)
+            litFrames = 1;
         if (anim.status & 0x80) {
             anim.count = 0;
             animAdd(&anim, (AnimationHeader *)lumpFindResource("savepnt.lmp", "float.anm"), 3);
         }
-        lightSetRadius(&light, isin(f80 << 9) * 4.0f + 120.0f);
+        lightSetRadius(&light, isin(litFrames << 9) * 4.0f + 120.0f);
         animAdvanceAnimation(&anim, &pos, 0, 0);
-    } else if (fC5) {
+    } else if (saved) {
         Point3 at = pos + randomPoint(this) * 10.0f + Point3(0.0f, 0.0f, 50.0f);
         Point3 vel = randomPoint(this) * 10.0f;
         P_AddParticle(&saveParticle2, &at, &vel, 0.0f);
@@ -110,7 +110,7 @@ void Savepoint::msg_run()
     if (!(frameNm & 7)) {
         updatePlayersReady();
         int dead = -1;
-        if (fC8 && nmPlayersAlive != nmPlayers && nmPlayers > 1) {
+        if (nmNear && nmPlayersAlive != nmPlayers && nmPlayers > 1) {
             for (int i = 0; i < nmPlayers; i++)
                 if (netPlayerIsConnected(i) && player[i].hp <= 0.0f)
                     dead = i;
@@ -126,12 +126,12 @@ void Savepoint::msg_run()
                     coreStartSwitchScene(4);
             }
         }
-        if (!gameCheckNoSaveZone() && fC6) {
-            if (fC7 > 0) {
-                fC6 = 0;
-                fC5 = 1;
+        if (!gameCheckNoSaveZone() && playersLeft) {
+            if (nmReady > 0) {
+                playersLeft = 0;
+                saved = 1;
                 MC_SaveCheckPoint(0, 0, 0);
-            } else if (fC7 == -1 && fC9) {
+            } else if (nmReady == -1 && localNear) {
                 unsigned short *text = textGetString("CheckPointNeedPlayers");
                 hudSetInfoMessage(text, 120, netGetLocalPlayerNm(0), 0);
             }

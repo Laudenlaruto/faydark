@@ -422,7 +422,7 @@ void worldWorldToScreen(Point3 *out, Point3 *in)
 // Turns a freshly loaded world file into a world: every offset in the header becomes an address, the height maps of the
 // doors are marked, the level's .tex file gives the pages' places, the emitters of the level are collected (one set of
 // particle data per distinct emitter), and the texture grid or the megatiles are set up. Returns the megatile offset
-// (f78) for a megatiled world, else 0.
+// (cellListBase) for a megatiled world, else 0.
 int worldInitWorld(_worldHeader *w)
 {
     char texBuf[0x5040];
@@ -435,7 +435,7 @@ int worldInitWorld(_worldHeader *w)
         int n = w->gridH * w->gridW;
         w->gridCells = p;
         for (int i = 0; i < n; i++) {
-            *p = (short *)((int)*p + (int)w + w->f78);
+            *p = (short *)((int)*p + (int)w + w->cellListBase);
             p++;
         }
     }
@@ -489,8 +489,8 @@ int worldInitWorld(_worldHeader *w)
         DynamicLightArray[i].owner = 0;
         DynamicLightArray[i].lastUsed = 0;
     }
-    if (w->f80)
-        w->f80 = (char *)w->f80 + (int)w;
+    if (w->mapTiles)
+        w->mapTiles = (char *)w->mapTiles + (int)w;
     for (int i = 0; i < w->numEntries; i++) {
         w->entries[i].data = (WorldEntryData *)((char *)w->entries[i].data + (int)w);
         WorldEntry *e = &w->entries[i];
@@ -507,8 +507,8 @@ int worldInitWorld(_worldHeader *w)
                 }
                 w->entries[i].f04 = j;
                 if (j == nmParticleEmitterRecs) {
-                    P_UpdateParticleType((ParticleDef *)ParticleEmitterArray[j].def, em->b0, em->b1, em->b2, em->b3, em->b4, em->b5, em->b6, em->b7,
-                                         em->f08, em->f0A, em->f0C, em->f0E, em->f0F, em->f10, 0);
+                    P_UpdateParticleType((ParticleDef *)ParticleEmitterArray[j].def, em->r, em->g, em->b, em->a, em->endR, em->endG, em->endB, em->endA,
+                                         em->size, em->endSize, em->gravity, em->lifeClass, em->behaviour, em->picture, 0);
                     ParticleEmitterArray[j].data = *em;
                     nmParticleEmitterRecs++;
                 }
@@ -517,11 +517,11 @@ int worldInitWorld(_worldHeader *w)
             e->f04 = 0;
         }
     }
-    if (w->f68 == 0.0f)
-        w->f68 = 960.0f;
-    if (w->f6C) {
-        w->f6C = (_texture *)((char *)w->f6C + (int)w);
-        textureInitTexture(w->f6C);
+    if (w->segmentSize == 0.0f)
+        w->segmentSize = 960.0f;
+    if (w->mapTexture) {
+        w->mapTexture = (_texture *)((char *)w->mapTexture + (int)w);
+        textureInitTexture(w->mapTexture);
     }
     if (w->megatiled) {
         w->numDoors = 0;
@@ -548,7 +548,7 @@ int worldInitWorld(_worldHeader *w)
     map::earlyInit(w);
     if (!w->megatiled)
         return 0;
-    return w->f78;
+    return w->cellListBase;
 }
 
 // Loads the lumps of the entries flagged 0x800 and, for a level with a segment cache, sizes it:
@@ -563,7 +563,7 @@ void worldAllocateSegments(_worldHeader *w)
         }
     }
     texLoadAlwaysLoadedPages();
-    if (w->segmentBlocks && !w->f7C) {
+    if (w->segmentBlocks && !w->segmentCache) {
         int most = 0;
         for (int y = 1; y < 99; y++) {
             for (int x = 1; x < 99; x++) {
@@ -575,7 +575,7 @@ void worldAllocateSegments(_worldHeader *w)
             }
         }
         w->segmentBlocks = most;
-        w->f7C = memAlloc(most << 17, "segment cache");
+        w->segmentCache = memAlloc(most << 17, "segment cache");
     }
 }
 
@@ -601,11 +601,11 @@ void worldFreeWorld(_worldHeader *w)
             i++;
         } while (i < w->numEntries);
     }
-    if (w->f6C)
-        textureFreeTexture(w->f6C);
-    if (w->f7C) {
-        memFree(w->f7C);
-        w->f7C = 0;
+    if (w->mapTexture)
+        textureFreeTexture(w->mapTexture);
+    if (w->segmentCache) {
+        memFree(w->segmentCache);
+        w->segmentCache = 0;
     }
     if (mt_dyndat) {
         memFree(mt_dyndat);
@@ -2393,7 +2393,7 @@ void worldAddToPaths(_worldHeader *w, Point3 p, float t)
 }
 
 // Draws the particle emitter a polyset stands for (its type is the low bits of dynLight, its position the polyset's x4
-// y4 z4 / 4, mirrored by the flip bits of dirFlags). The emitter keeps its clock in f38 and its on/off state in the top
+// y4 z4 / 4, mirrored by the flip bits of dirFlags). The emitter keeps its clock in nextChange and its on/off state in the top
 // bit of dynLight.
 void drawWorldParticleEmitter(PolysetHeader *ps)
 {
@@ -2402,12 +2402,12 @@ void drawWorldParticleEmitter(PolysetHeader *ps)
     at.y = ps->y4 * 0.25f;
     at.z = ps->z4 * 0.25f;
     ParticleEmitterData *data = ps->emitter;
-    data->f38 = ps->flags;
-    data->f3C = ps->dynLight >> 31;
+    data->nextChange = ps->flags;
+    data->on = ps->dynLight >> 31;
     drawParticleEmitter(at, &emitterDefs[ps->dynLight & 0x7FFFFFFF], data, frameNm, 0, (ps->dirFlags >> 16) & 1,
                         (ps->dirFlags >> 17) & 1, (ps->dirFlags >> 18) & 1);
-    ps->flags = data->f38;
-    if (data->f3C)
+    ps->flags = data->nextChange;
+    if (data->on)
         ps->dynLight |= 0x80000000;
     else
         ps->dynLight &= 0x7FFFFFFF;
@@ -2508,7 +2508,7 @@ void drawWorldDynamicLight(PolysetHeader *ps)
         l->colB = c2;
         l->intensity = inv;
         l->worldDirZ = inv;
-        l->f10 = c3;
+        l->colA = c3;
         l->worldCol[0] = c0;
         l->worldCol[1] = c1;
         l->worldCol[2] = c2;

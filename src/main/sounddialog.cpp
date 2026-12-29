@@ -70,7 +70,7 @@ DialogDirEntry *soundFindGlobalDialog(char *name)
 }
 
 char *soundGetDialogFilename();
-void soundStartStream(int stream, char *file, int volume, int start, int size, int a, int b, int c);
+void soundStartStream(int stream, char *file, int flags, int start, int size, int sampleRate, int volume, int loopStart);
 
 extern "C" void *memset(void *, int, unsigned int);
 
@@ -83,7 +83,7 @@ void soundStartDialogStream(int stream, int index, int volume)
             if (!dir[i].name[0])
                 return;
         }
-        soundStartStream(stream, soundGetDialogFilename(), volume, dir[index].start, dir[index + 1].start - dir[index].start, dir[index].f44, dir[index].f48, dir[index].f4C);
+        soundStartStream(stream, soundGetDialogFilename(), volume, dir[index].start, dir[index + 1].start - dir[index].start, dir[index].sampleRate, dir[index].volume, dir[index].loopStart);
     }
 }
 
@@ -93,7 +93,7 @@ void soundResetStream(int id)
     StreamRequest m;
     stream[id].used = 0;
     stream[id].active = 0;
-    stream[id].f1C = 0;
+    stream[id].bytes = 0;
     stream[id].count = 0;
     stream[id].mask = 0;
     stream[id].pending = 0;
@@ -116,13 +116,13 @@ int soundPlaySequence(AnimationHeader *h, GameObject *obj, float volume)
     unsigned char type;
     if (!h)
         return -1;
-    type = h->f3C;
+    type = h->soundGroup;
     free = -1;
     count = 0;
     for (i = 0; i < 32; i++) {
         if (!sequence[i].active) {
             free = i;
-        } else if ((unsigned char)sequence[i].anim->f3C == type) {
+        } else if ((unsigned char)sequence[i].anim->soundGroup == type) {
             count++;
             if (type != 0 && count >= soundGroupLimit[type])
                 return -1;
@@ -159,13 +159,13 @@ int soundPlaySequence(AnimationHeader *h, Point3 at, float volume)
     unsigned char type;
     if (!h)
         return -1;
-    type = h->f3C;
+    type = h->soundGroup;
     free = -1;
     count = 0;
     for (i = 0; i < 32; i++) {
         if (!sequence[i].active) {
             free = i;
-        } else if ((unsigned char)sequence[i].anim->f3C == type) {
+        } else if ((unsigned char)sequence[i].anim->soundGroup == type) {
             count++;
             if (type != 0 && count >= soundGroupLimit[type])
                 return -1;
@@ -226,7 +226,7 @@ int soundGetDialogSize(int index)
 struct dialogDir;
 char *soundGetDialogFilename();
 void startDlgRandom(dialogDir *dir, char *file, int stream, char *name, int volume);
-void soundStartStream(int stream, char *file, int volume, int start, int size, int a, int b, int c);
+void soundStartStream(int stream, char *file, int flags, int start, int size, int sampleRate, int volume, int loopStart);
 
 // Starts the voice of a dialog line, when it has any data.
 void soundStartDialogStream(int stream, char *name, int volume)
@@ -234,8 +234,8 @@ void soundStartDialogStream(int stream, char *name, int volume)
     DialogDirEntry *d = soundFindDialog(name);
     if (d && d[1].start != d->start)
         soundStartStream(stream, soundGetDialogFilename(), volume, d->start,
-                         d[1].start - d->start, d->f44,
-                         d->f48, d->f4C);
+                         d[1].start - d->start, d->sampleRate,
+                         d->volume, d->loopStart);
 }
 
 // The same for a line of the global dialogs.
@@ -244,8 +244,8 @@ void soundStartGlobalDialogStream(int stream, char *name, int volume)
     DialogDirEntry *d = soundFindGlobalDialog(name);
     if (d && d[1].start != d->start)
         soundStartStream(stream, "mouth.vat", volume, d->start,
-                         d[1].start - d->start, d->f44,
-                         d->f48, d->f4C);
+                         d[1].start - d->start, d->sampleRate,
+                         d->volume, d->loopStart);
 }
 
 #ifdef NONMATCHING
@@ -317,7 +317,7 @@ int soundGetStreamPreloadDone(int n)
             break;
     if (i == 8)
         return 1;
-    if (stream[n].pending <= 0xC800 && stream[n].part[i].f14)
+    if (stream[n].pending <= 0xC800 && stream[n].part[i].left)
         return 0;
     return 1;
 }
@@ -329,10 +329,10 @@ void soundFadeStream(int n)
     if (c < 8) {
         stream[n].part[c].name[0] = 0;
         stream[n].part[c].flags = 2;
-        stream[n].part[c].f10 = 0;
-        stream[n].part[c].f18 = 0;
-        stream[n].part[c].f1C = 0;
-        stream[n].part[c].f14 = 0;
+        stream[n].part[c].filePos = 0;
+        stream[n].part[c].start = 0;
+        stream[n].part[c].size = 0;
+        stream[n].part[c].left = 0;
         stream[n].count++;
     }
 }

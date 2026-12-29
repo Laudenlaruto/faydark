@@ -21,7 +21,7 @@ struct Light {
     short colR;                 // 0x0A
     short colG;
     short colB;
-    short f10;
+    short colA;
     unsigned short worldCol[4]; // 0x12
     char pad1A[2];
     float radius;               // 0x1C

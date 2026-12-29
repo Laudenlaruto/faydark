@@ -8,11 +8,11 @@ void modelDrawAttachment(_modelHeader *model, _texture *tex, int flags, _modelHe
                          unsigned long mask, int a, int b);
 void modelResetOptionalParams();
 
-// Draws it; while f3C0 is set its second model goes on it, relit with its own ambient offset.
+// Draws it; while hasHammer is set its second model goes on it, relit with its own ambient offset.
 void Innoruuk::msg_draw()
 {
     _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
-    if (f3C0) {
+    if (hasHammer) {
         modelSetRelightAttachment(pos);
         lightSetAmbientOffset(attack.pad18);
         modelDrawAttachment((_modelHeader *)resources[0x15].anim, (_texture *)resources[0x16].anim, 0,
@@ -39,21 +39,21 @@ void P_ExtendTrail(int id, Point3 p);
 
 #include "lightset.h"
 
-// A hate soul: an orange glow that drifts along; half of them keep the light off at first (fA0 = 1 with fA4 = 0).
+// A hate soul: an orange glow that drifts along; half of them keep the light off at first (turnsBack 1 and not `lit`).
 HateSoul::HateSoul(Point3 pos, Point3 dir, int h, int unused, int a) : Projectile(pos, 0, 0),
       light(pos, 200, 30, 0, -32, 120.0f, 0.0f)
 {
     radius = 0.0f;
     heading = h;
     this->dir = dir;
-    fA0 = eRand() & 1;
-    fA4 = a;
+    turnsBack = eRand() & 1;
+    lit = a;
     flags |= 0x4003;
-    f54 = frameNm;
+    startFrame = frameNm;
     objectAddToRunList(this);
-    fA8 = P_StartTrail(8, 35, 0.322f, 4, 255, 135, 100, 171);
-    P_ExtendTrail(fA8, this->pos);
-    if (fA0 == 1 && fA4 == 0)
+    trail = P_StartTrail(8, 35, 0.322f, 4, 255, 135, 100, 171);
+    P_ExtendTrail(trail, this->pos);
+    if (turnsBack == 1 && lit == 0)
         lightDeactivate(&light);
 }
 
@@ -189,7 +189,7 @@ void Innoruuk::msg_trigger(int id)
 // The meter follows his hit points.
 void Innoruuk::msg_hurt(float damage, GameObject *from, int kind)
 {
-    if (f3D8 == 0) {
+    if (invulnerable == 0) {
         Creature::msg_hurt(damage, from, kind);
         bossMeterCurrent = (int)hitPoints;
     }
@@ -275,7 +275,7 @@ Innoruuk::Innoruuk(Point3 pos, short h, char **tags) : Creature(pos, h, innoruuk
     turnSpeed = 1.2f;
     radius = 30.0f;
     createdFrame = frameNm;
-    f4C0 = -1;
+    voice = -1;
     flags64 |= 0x1030040400LL;
     moveSpeed = 0;
     damageTaken = 0;
@@ -288,23 +288,23 @@ Innoruuk::Innoruuk(Point3 pos, short h, char **tags) : Creature(pos, h, innoruuk
     resist[0] = 0.4f;
     resist[4] = 0.35f;
     speedScale = 2.0f;
-    f3C0 = 1;
-    f3C4 = 0;
-    f3C8 = 0;
+    hasHammer = 1;
+    dropsHammer = 0;
+    shocking = 0;
     f3CC = 0;
-    f3D0 = 0;
+    hammerGlows = 0;
     f3D4 = 0;
-    f3EC = 0;
-    f434 = 0;
+    ringRadius = 0;
+    lightReach = 0;
     if (findTagInt("invulnerable", 0)) {
         setParameters(100.0f, 100.0f, 4.0f, 4.2f, 3.0f, 1);
-        f3D8 = 1;
+        invulnerable = 1;
     } else {
         setParameters(60.0f, 2.4f, 4.0f, 4.2f, 10.5f, 1);
-        f3D8 = 0;
+        invulnerable = 0;
     }
     if (strcmp(levelName + 0x51, "hatecut") == 0)
-        f3C0 = 0;
+        hasHammer = 0;
     animInitState(&animation);
     animAdd(&animation, (AnimationHeader *)resources[15].anim, 1);
     setAnimEventFlags(0xA, 0.3f, 1, 0.7f, 1, 0.0f, 0, 0.0f, 0);
@@ -345,7 +345,7 @@ void Innoruuk::setState(int newState)
     switch (st) {
     case 0:
         *(int *)&f100 = stunStart + eRand() % 120;
-        if (f3C0)
+        if (hasHammer)
             animAddTransitionTo(&animation, ires(this, 14), 0.1f, 3);
         else
             animAddTransitionTo(&animation, ires(this, 15), 0.1f, 3);
@@ -354,20 +354,20 @@ void Innoruuk::setState(int newState)
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
         *(int *)&f100 = stunStart + eRand() % 120 + 300;
-        if (f3C0)
+        if (hasHammer)
             animAddTransitionTo(&animation, ires(this, 20), 0.3f, 0x803);
         else
             animAddTransitionTo(&animation, ires(this, 19), 0.3f, 0x803);
         animGlobalSync(&animation);
         break;
     case 3:
-        if (f3C0)
+        if (hasHammer)
             animAddTransitionTo(&animation, ires(this, 20), 0.1f, 0x803);
         else
             animAddTransitionTo(&animation, ires(this, 19), 0.1f, 0x803);
         break;
     case 5:
-        if (f3C0)
+        if (hasHammer)
             animAddTransitionTo(&animation, ires(this, 14), 0.1f, 3);
         else
             animAddTransitionTo(&animation, ires(this, 15), 0.1f, 3);
@@ -427,25 +427,25 @@ void Innoruuk::setState(int newState)
     }
     case 8:
         f3CC = 0;
-        f3D0 = 0;
-        f3C8 = 0;
-        if (eRand() % 100 > 30 || !f3C0) {
+        hammerGlows = 0;
+        shocking = 0;
+        if (eRand() % 100 > 30 || !hasHammer) {
             st = state;
             break;
         }
         if (state == 0x13) {
             if (eRand() % 100 < 50) {
                 animAddOneShot(&animation, ires(this, 5), 0.1f, 0.1f, 0x10);
-                f3C4 = 1;
+                dropsHammer = 1;
                 break;
             }
         }
         if (state == 0x14) {
             st = state;
-        } else if (f3C0 && eRand() % 100 < 20) {
+        } else if (hasHammer && eRand() % 100 < 20) {
             animAddOneShot(&animation, ires(this, 5), 0.1f, 0.1f, 0x10);
-            f3C4 = 1;
-            f3E4 = stunStart + 0xE10;
+            dropsHammer = 1;
+            summonFrame = stunStart + 0xE10;
         } else {
             animAddOneShot(&animation, ires(this, 13), 0.1f, 0.1f, 0x10);
         }
@@ -456,10 +456,10 @@ void Innoruuk::setState(int newState)
         gameCam->Push();
         gameCam->SetMode(2);
         flags64 |= 0x10000000LL;
-        f3E8 = stunStart;
+        deathFrame = stunStart;
         f3CC = 0;
-        f3D0 = 0;
-        f3C8 = 0;
+        hammerGlows = 0;
+        shocking = 0;
         dropTreasure(pos, heading, 36.0f, 1.0f, 10.0f, 1.0f, 6.0f, 1.0f, 0);
         animAddTransitionTo(&animation, ires(this, 4), 0.3f, 7);
         vfnC0();
@@ -467,8 +467,8 @@ void Innoruuk::setState(int newState)
     }
     }
     if (state == 0xF && st != 0xF) {
-        soundStopSound(f4C0);
-        f4C0 = -1;
+        soundStopSound(voice);
+        voice = -1;
     }
     state = st;
 }

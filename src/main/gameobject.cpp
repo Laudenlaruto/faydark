@@ -33,11 +33,11 @@ GameObject *ShopDaemon::clone() { return new (blockAlloc(sizeof(ShopDaemon))) Sh
 GameObject *Weather::clone() { return new (blockAlloc(sizeof(Weather))) Weather(*this); }
 void worldSetDoorHeight(_worldHeader *w, int door, float h);
 void worldReleaseDoor(_worldHeader *w, int door);
-// A part of the world (a door of the map, f4C) goes away with its object: the door is set to its height and let go.
+// A part of the world (a door of the map, framesLeft) goes away with its object: the door is set to its height and let go.
 WorldPart::~WorldPart()
 {
-    worldSetDoorHeight(world, f4C, f4E);
-    worldReleaseDoor(world, f4C);
+    worldSetDoorHeight(world, door, doorHeight);
+    worldReleaseDoor(world, door);
 }
 GameObject *IceChunk::clone() { return new (blockAlloc(sizeof(IceChunk))) IceChunk(*this); }
 GameObject *MissileTrap::clone() { return new (blockAlloc(sizeof(MissileTrap))) MissileTrap(*this); }
@@ -93,7 +93,7 @@ GameObject *LightEffect::clone() { return new (blockAlloc(sizeof(LightEffect))) 
 GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMissile))) AnimatedMissile(*this); }
 GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Savepoint(*this); }
 GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this); }
-// Creature's copy is retail's (bool active/wasActive/routeSideFlag, int f100, fx and flash as two members).
+// Creature's copy is retail's (bool active/wasActive/routeSideFlag, int stuckTurn, fx and flash as two members).
 // The monster clones (Ant...NPC) are this plus their own fields from 0x3C0.
 GameObject *Cat::clone()
 { return new (blockAlloc(sizeof(Cat))) Cat(*this); }

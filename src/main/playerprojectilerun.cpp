@@ -9,7 +9,7 @@ void *blockAlloc(int size);
 int iatan2(float y, float x);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
-int soundPlaySound(_vagHeader *snd, Point3 *at, float volume, float pitch, float pan);
+int soundPlaySound(_vagHeader *snd, Point3 *at, float rate, float volume, float delay);
 void floorAdd(Point3 pos, short heading, float size, int a, int b);
 void makeExplosion(Point3 at, float size);
 void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage, int from);
@@ -61,15 +61,15 @@ void playerProjectile::msg_run()
         if (f1C8 > -5000)
             f1C8 -= 200;
     }
-    f1AC.z -= 8.9999991f;
-    int hit = move(f1AC);
+    velocity.z -= 8.9999991f;
+    int hit = move(velocity);
     if (hit) {
-        fEC = 0;
+        endFrame = 0;
         if (hit == 2) {
-            if (!fCC && !f1CA)
+            if (!result && !f1CA)
                 addEffect(2, pos);
-            if (f1B8)
-                soundPlaySound(f1B8, &pos, 1.0f, 1.0f, 0.0f);
+            if (hitSound)
+                soundPlaySound(hitSound, &pos, 1.0f, 1.0f, 0.0f);
         } else if (hit == 1) {
             Point3 at = pos;
             at.z = worldFindHeight(world, pos, radius) + 5.0f;
@@ -78,11 +78,11 @@ void playerProjectile::msg_run()
             char name[0x40];
             sprintf(name, "impct_mtl_stone%d.anm", (syncRand() & 3) + 1);
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
-            if (f1B8)
-                soundPlaySound(f1B8, &pos, 1.0f, 1.0f, 0.0f);
+            if (hitSound)
+                soundPlaySound(hitSound, &pos, 1.0f, 1.0f, 0.0f);
         }
     }
-    if (frameNm >= fEC) {
+    if (frameNm >= endFrame) {
         if (f1CA == 1) {
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_firearrow_hit.anm"), this, 1.0f);
             for (int i = 0; i < 5; i++) {

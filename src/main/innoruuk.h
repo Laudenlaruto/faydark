@@ -12,12 +12,12 @@ struct AnimationHeader;
 
 class HateSoul : public Projectile {
 public:
-    int f54;                    // 0x54: the frame it ends on
+    int startFrame;             // 0x54: the frame it began in
     Point3 dir;                 // 0x58
     Light light;                // 0x64
-    int fA0;                    // 0xA0
-    int fA4;                    // 0xA4
-    int fA8;                    // 0xA8: its trail
+    int turnsBack;              // 0xA0: its heading falls instead of rising
+    int lit;                    // 0xA4: its light follows it
+    int trail;                  // 0xA8: its trail
     HateSoul(Point3 pos, Point3 dir, int h, int unused, int a);
 #if defined(NONMATCHING) && !defined(HATESOUL_RUN)     // the old draft
     void msg_run();

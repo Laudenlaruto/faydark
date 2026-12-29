@@ -47,7 +47,7 @@ int Projectile::move(Point3 way)
     }
     Point3 lo(pos.x - radius, pos.y - radius, pos.z);
     Point3 hi(pos.x + radius, pos.y + radius, pos.z + 12.0f);
-    GameObject *from = f4C.first ? (GameObject *)f4C.first->object : 0;
+    GameObject *from = owner.first ? (GameObject *)owner.first->object : 0;
     GameObject *found[256];
     objectFindInBox(lo, hi, found, 256);
     for (int i = 0; found[i]; i++) {

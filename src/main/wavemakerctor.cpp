@@ -41,28 +41,28 @@ WaveMaker::WaveMaker(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     Matrix33 m;
     objectAddToRunList(this);
     flags |= 1;
-    f764 = gameLineGetPtr(gameLineGet("wave"));
-    start = f764->points[0].pos;
+    line = gameLineGetPtr(gameLineGet("wave"));
+    start = line->points[0].pos;
     start.z = worldFindHeight(world, start, 32.0f);
-    worldCheckForWater(world, start, 32.0f, &f760);
+    worldCheckForWater(world, start, 32.0f, &waterHeight);
     int i;
-    for (i = 0; i < f764->count; i++) {
-        cross(&side, f764->points[i].normal, up);
+    for (i = 0; i < line->count; i++) {
+        cross(&side, line->points[i].normal, up);
         side *= 1.0f / sqrtf(dot(side, side));
         waves[i].f00[0] = side.x;
         waves[i].f00[1] = side.y;
         waves[i].f00[2] = side.z;
-        waves[i].f00[3] = -f764->points[i].normal.x;
-        waves[i].f00[4] = -f764->points[i].normal.y;
-        waves[i].f00[5] = -f764->points[i].normal.z;
+        waves[i].f00[3] = -line->points[i].normal.x;
+        waves[i].f00[4] = -line->points[i].normal.y;
+        waves[i].f00[5] = -line->points[i].normal.z;
         waves[i].f00[6] = up.x;
         waves[i].f00[7] = up.y;
         waves[i].f00[8] = up.z;
     }
-    int pieces = f764->count - (f764->closed == 0);
+    int pieces = line->count - (line->closed == 0);
     memset(splashInfoBits, 0, 504);
     for (i = 0; i < pieces; i++) {
-        GameLinePoint *p = &f764->points[i];
+        GameLinePoint *p = &line->points[i];
         from = p->pos;
         step = p->dir * 17.0f;
         for (float t = 0.0f; t <= p->length; t += 17.0f) {
@@ -73,8 +73,8 @@ WaveMaker::WaveMaker(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
             q = from;
             do {
                 float floor = worldFindHeight(world, q, 8.0f);
-                if (f760 - floor < 4.0f) {
-                    if (floor - f760 > 12.0f)
+                if (waterHeight - floor < 4.0f) {
+                    if (floor - waterHeight > 12.0f)
                         splashInfoBits[n >> 5] |= 1 << (n & 31);
                     break;
                 }
@@ -89,5 +89,5 @@ WaveMaker::WaveMaker(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     }
     f75C = nearestInt(n * 0.1f);
     f756 = 0x4A8;
-    f758 = 0;
+    age = 0;
 }

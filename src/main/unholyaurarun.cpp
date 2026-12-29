@@ -13,21 +13,21 @@ inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587
 // A ring of particles closes in on the creature in the first half second; then rings of halos glow around it, until its effect 12 is over and they fade.
 void UnholyAura::msg_run()
 {
-    if (!f98.first)
+    if (!this->owner.first)
         return;
-    Creature *owner = (Creature *)f98.first->object;
+    Creature *owner = (Creature *)this->owner.first->object;
     if (!owner->timers[12])
-        f54 = 1;
+        fading = 1;
     float turns = 357.474f;
     int from, to;
-    if (f54 == 1)
-        f58 -= 4.2666665f;
-    if (frameNm - f4C < 30.0f) {
-        int turn = (int)((f4C - frameNm) * turns);
+    if (fading == 1)
+        glow -= 4.2666665f;
+    if (frameNm - startFrame < 30.0f) {
+        int turn = (int)((startFrame - frameNm) * turns);
         from = turn - 0x4000;
         to = turn + 0xC000;
         for (int a = from; a < to; a += 0x2000) {
-            float r = (f4C - frameNm) * 1.225f;
+            float r = (startFrame - frameNm) * 1.225f;
             Point3 v(0.0f, 0.0f, 0.0f);
             Point3 at = pos + Point3(r * icos(a), r * isin(a), 0.0f);
             P_AddParticle(&unholyAuraParticle, &at, &v, 0.0f);
@@ -37,16 +37,16 @@ void UnholyAura::msg_run()
             }
         }
     }
-    if (frameNm - f4C < 60.0f)
-        f58 += 2.1333333f;
+    if (frameNm - startFrame < 60.0f)
+        glow += 2.1333333f;
     for (int i = 0; i > -30; i--) {
-        int age = frameNm - f4C;
+        int age = frameNm - startFrame;
         if (age > 64)
             age = 64;
         int turn = (int)(i * turns);
         from = turn - 0x4000;
         to = turn + 0xC000;
-        int alpha = (int)(f58 - 64.0f + age - i * 4 + -128.0f - i * isin(frameNm << 9));
+        int alpha = (int)(glow - 64.0f + age - i * 4 + -128.0f - i * isin(frameNm << 9));
         if (alpha < 0)
             alpha = 0;
         for (int a = from; a < to; a += 0x2000)
@@ -55,20 +55,20 @@ void UnholyAura::msg_run()
     from = -0x4000;
     to = 0xC000;
     for (int a = from; a < to; a += 0x1D1) {
-        int age = frameNm - f4C;
+        int age = frameNm - startFrame;
         if (age > 96)
             age = 96;
-        int alpha = (int)(f58 - 96.0f + age - isin(frameNm << 9) * -30.0f);
+        int alpha = (int)(glow - 96.0f + age - isin(frameNm << 9) * -30.0f);
         if (alpha < 0)
             alpha = 0;
         P_FaceSprite(owner->pos + Point3(-30.0f * icos(a), -30.0f * isin(a), 0.0f), 6.0f, 3322.0f, 64, 25, 64, alpha, haloTexture6, 0, 2);
     }
     for (int a = from; a < to; a += 0x438) {
-        int alpha = (int)(f58 - isin(frameNm << 9) * -15.0f + -64.0f);
+        int alpha = (int)(glow - isin(frameNm << 9) * -15.0f + -64.0f);
         if (alpha < 0)
             alpha = 0;
         P_FaceSprite(owner->pos + Point3(-15.0f * icos(a), -15.0f * isin(a), 0.0f), 6.0f, 3322.0f, 64, 25, 64, alpha, haloTexture6, 0, 2);
     }
-    if (f58 <= 0.0f && f54 == 1)
+    if (glow <= 0.0f && fading == 1)
         delete this;
 }

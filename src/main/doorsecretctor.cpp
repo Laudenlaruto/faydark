@@ -5,6 +5,6 @@
 // A secret door: its collision is switched on again after the part's setup, and it can be poked.
 DoorSecret::DoorSecret(Point3 pos, char **tags) : WorldPart(pos, 0, tags)
 {
-    worldSetDoorCollision(world, f4C, 1);
+    worldSetDoorCollision(world, door, 1);
     flags |= 0x100000;
 }
