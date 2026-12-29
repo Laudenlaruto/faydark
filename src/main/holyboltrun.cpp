@@ -10,8 +10,6 @@
 float icos(int a);
 float isin(int a);
 void soundPan2D(int id, Point3 *at, float pan);
-extern char D_00486500[];       // "fx.lmp"
-extern char D_004797A0[];       // the bounce sound
 extern ParticleDef skullHitParticle;
 
 // The bolt turns toward its target at most 0x444 a frame, flies at 240 a second with a corkscrew wobble, bounces off walls
@@ -68,7 +66,7 @@ void HolyBolt::msg_run()
                     continue;
                 heading = a;
             }
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486500, D_004797A0), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_dismiss_bnce.anm"), this, 1.0f);
             float speed = 57.6f;
             for (int n = 0; n < 25; n++) {
                 Point3 v;

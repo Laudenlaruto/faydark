@@ -6,10 +6,6 @@
 #include "insphere.h"
 
 extern int frameNm;
-extern char D_00486520[];       // "fx.lmp"
-extern char D_00479868[];       // "iceshard.vif"
-extern char D_00479878[];       // "iceshard.tex"
-extern char D_00479888[];       // the sound name format
 extern ParticleDef shockoffrostParticle1;
 extern ParticleDef shockoffrostParticle2;
 void *blockAlloc(int n);
@@ -55,11 +51,11 @@ void FrostShard::msg_run()
         stop = 0;
     if (frameNm >= stop) {
         char name[64];
-        sprintf(name, D_00479888, eRand() % 3 + 1);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486520, name), pos, 1.0f);
+        sprintf(name, "expl_ice%d.anm", eRand() % 3 + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), pos, 1.0f);
         addEffect(10, pos);
         for (int n = 0; n < (int)((int)eRand() * 0.0000152587890625f * 4.0f); n++) {
-            PhProp *c = new (blockAlloc(sizeof(PhProp))) PhProp(pos, D_00486520, D_00479868, D_00479878, 1 << n, 0x112, 0, 1.0f);
+            PhProp *c = new (blockAlloc(sizeof(PhProp))) PhProp(pos, "fx.lmp", "iceshard.vif", "iceshard.tex", 1 << n, 0x112, 0, 1.0f);
             if (c) {
                 c->fFC.x = c->fFC.x * 0.3f + vel.x * 0.3f * 1.716f;
                 c->fFC.y = c->fFC.y * 0.3f + vel.y * 0.3f * 1.716f;

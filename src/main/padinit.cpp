@@ -122,8 +122,6 @@ extern "C" int scePadGetSlotMax(int port);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern struct pad netLocalPad[4];
 extern int padFrame asm("padFrame.756");   // function-local static of padProcess in retail
-extern const char D_00484068[];   // "%d-%c"
-extern const char D_00484070[];   // "%d"
 
 // Once every 180 frames re-reads how many pads each port holds (and names them); every frame reads and processes
 // the four pads, copying the result for the network code.
@@ -144,9 +142,9 @@ void padProcess()
                 port = 1;
             }
             if (tapCount[port] >= 2)
-                sprintf(pad[i].name, D_00484068, port + 1, padIndexMap[slot] + 'A');
+                sprintf(pad[i].name, "%d-%c", port + 1, padIndexMap[slot] + 'A');
             else
-                sprintf(pad[i].name, D_00484070, padIndexMap[port] + 1);
+                sprintf(pad[i].name, "%d", padIndexMap[port] + 1);
         }
     }
     for (int i = 0; i < 4; i++) {

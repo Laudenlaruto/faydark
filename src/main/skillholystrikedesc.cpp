@@ -1,8 +1,6 @@
 // SkillHolyStrike::getRankDescription (unit main/SkillHolyStrike).
 #include "skill.h"
 
-extern const char D_00479110[];
-extern const char D_00479128[];
 
 static inline float scaled(int v)
 {
@@ -17,7 +15,7 @@ void SkillHolyStrike::getRankDescription(unsigned short *buf, int level)
     int b = getRankValue(1, level);
     int c = getRankValue(2, level);
     if (c != 0)
-        usprintf(buf, textGetString((char *)D_00479110), (float)a, scaled(a), (float)b, scaled(b), (float)c, 0, 0, 0);
+        usprintf(buf, textGetString("holystrike_rankdesc2"), (float)a, scaled(a), (float)b, scaled(b), (float)c, 0, 0, 0);
     else
-        usprintf(buf, textGetString((char *)D_00479128), (float)a, scaled(a), (float)b, scaled(b), 0, 0, 0, 0);
+        usprintf(buf, textGetString("holystrike_rankdesc1"), (float)a, scaled(a), (float)b, scaled(b), 0, 0, 0, 0);
 }

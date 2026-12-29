@@ -4,7 +4,6 @@
 
 void *lumpFindResource(char *lump, char *name);
 extern unsigned int syncRandState;
-extern char D_00478750[];       // the bash animation
 
 struct AnimationState {
     char pad00[0x28];
@@ -83,7 +82,7 @@ void objectGetSortedCreatureList(Point3 at, short heading, float range, float co
 SpellBash::SpellBash(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     c->state = PLAYER_CASTING;
-    AnimationHeader *h = (AnimationHeader *)lumpFindResource(c->resources->lump, D_00478750);
+    AnimationHeader *h = (AnimationHeader *)lumpFindResource(c->resources->lump, "bash.anm");
     animAddOneShot(&c->animation, h, 0.1f, 0.1f, 0x812);
     h->f1C = 0.592001f;
     h->f20 = 2;

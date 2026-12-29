@@ -8,23 +8,6 @@ void objectAddToSlowRunList(GameObject *o);
 extern int resourceFrame;
 extern GameObject::resourceMap skeletonResourceMap[][8];
 extern GameObject::resourceMap skeletonResMap[];    // the weapons, and 13 animations for each kind of them
-extern char D_00473F20[];       // "skeletonred"
-extern char D_00473F30[];       // "skeletonblue"
-extern char D_00473F40[];       // "skeletonswordohwred"
-extern char D_00473F58[];       // "skeletonswordohwblue"
-extern char D_00473F70[];       // "skeletonsworddhwred"
-extern char D_00473F88[];       // "skeletonsworddhwblue"
-extern char D_00473FA0[];       // "skeletonaxered"
-extern char D_00473FB0[];       // "skeletonaxeblue"
-extern char D_00473FC0[];       // "skeletonspearred"
-extern char D_00473FD8[];       // "skeletonspearblue"
-extern char D_00473FF0[];       // "skeletonbowred"
-extern char D_00474000[];       // "skeletonbowblue"
-extern char D_00474010[];       // "skeletonswordohw"
-extern char D_00474028[];       // "skeletonsworddhw"
-extern char D_00474040[];       // "skeletonaxe"
-extern char D_00474050[];       // "skeletonspear"
-extern char D_00474060[];       // "skeletonbow"
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
@@ -51,49 +34,49 @@ Skeleton::Skeleton(Point3 at, short h, char **tags, char *name, int look) : Crea
     f58[2] = 1.0f;
     f3C8 = eRand() % 5;
     f3CC = 0;
-    if (!strticmp(name, D_00473F20)) {
+    if (!strticmp(name, "skeletonred")) {
         f3CC = 2;
-    } else if (!strticmp(name, D_00473F30)) {
+    } else if (!strticmp(name, "skeletonblue")) {
         f3CC = 1;
-    } else if (!strticmp(name, D_00473F40)) {
+    } else if (!strticmp(name, "skeletonswordohwred")) {
         f3C8 = 0;
         f3CC = 2;
-    } else if (!strticmp(name, D_00473F58)) {
+    } else if (!strticmp(name, "skeletonswordohwblue")) {
         f3C8 = 0;
         f3CC = 1;
-    } else if (!strticmp(name, D_00473F70)) {
+    } else if (!strticmp(name, "skeletonsworddhwred")) {
         f3CC = 2;
         f3C8 = 1;
-    } else if (!strticmp(name, D_00473F88)) {
+    } else if (!strticmp(name, "skeletonsworddhwblue")) {
         f3CC = 1;
         f3C8 = 1;
-    } else if (!strticmp(name, D_00473FA0)) {
+    } else if (!strticmp(name, "skeletonaxered")) {
         f3CC = 2;
         f3C8 = 2;
-    } else if (!strticmp(name, D_00473FB0)) {
+    } else if (!strticmp(name, "skeletonaxeblue")) {
         f3CC = 1;
         f3C8 = 2;
-    } else if (!strticmp(name, D_00473FC0)) {
+    } else if (!strticmp(name, "skeletonspearred")) {
         f3CC = 2;
         f3C8 = 3;
-    } else if (!strticmp(name, D_00473FD8)) {
+    } else if (!strticmp(name, "skeletonspearblue")) {
         f3CC = 1;
         f3C8 = 3;
-    } else if (!strticmp(name, D_00473FF0)) {
+    } else if (!strticmp(name, "skeletonbowred")) {
         f3CC = 2;
         f3C8 = 4;
-    } else if (!strticmp(name, D_00474000)) {
+    } else if (!strticmp(name, "skeletonbowblue")) {
         f3CC = 2;
         f3C8 = 4;
-    } else if (!strticmp(name, D_00474010)) {
+    } else if (!strticmp(name, "skeletonswordohw")) {
         f3C8 = 0;
-    } else if (!strticmp(name, D_00474028)) {
+    } else if (!strticmp(name, "skeletonsworddhw")) {
         f3C8 = 1;
-    } else if (!strticmp(name, D_00474040)) {
+    } else if (!strticmp(name, "skeletonaxe")) {
         f3C8 = 2;
-    } else if (!strticmp(name, D_00474050)) {
+    } else if (!strticmp(name, "skeletonspear")) {
         f3C8 = 3;
-    } else if (!strticmp(name, D_00474060)) {
+    } else if (!strticmp(name, "skeletonbow")) {
         f3C8 = 4;
     }
     fD0 = 0;

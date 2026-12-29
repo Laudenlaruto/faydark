@@ -51,12 +51,6 @@ struct PlayerSlot {             // one entry of player[] (0x5DB0 bytes)
 };
 extern PlayerSlot player[];
 
-extern const char D_00483810[];  // "shop"
-extern const char D_00460860[];  // "talkCone"
-extern const char D_00460870[];  // "UpToShop"
-extern const char D_00460880[];  // "CannotTalk"
-extern const char D_00483818[];  // "TalkTo"
-extern const char D_00483820[];  // " "
 
 int gameSomeoneInShop();
 float icos(int a);
@@ -94,10 +88,10 @@ int Creature::msg_getPokeName(unsigned short *buf, int who)
     d.y = dy * inv;
     d.z = dz * inv;
     float cone = 0.5f;
-    if (findTagString((char *)D_00460860, 0))
-        cone = findTagFloat((char *)D_00460860, 0);
-    if (findTagInt((char *)D_00483810, 0) && gameSomeoneInShop()) {
-        usprintf(buf, textGetString((char *)D_00460870), 0, 0, 0, 0, 0, 0, 0, 0);
+    if (findTagString("talkCone", 0))
+        cone = findTagFloat("talkCone", 0);
+    if (findTagInt("shop", 0) && gameSomeoneInShop()) {
+        usprintf(buf, textGetString("UpToShop"), 0, 0, 0, 0, 0, 0, 0, 0);
         return 1;
     }
     Point3 face;
@@ -138,13 +132,13 @@ int Creature::msg_getPokeName(unsigned short *buf, int who)
             }
         }
         if (found) {
-            ustrcpy(buf, textGetString((char *)D_00460880));
+            ustrcpy(buf, textGetString("CannotTalk"));
             return 0;
         }
         unsigned short text[200];
-        usprintf(text, textGetString((char *)D_00483818), 0, 0, 0, 0, 0, 0, 0, 0);
+        usprintf(text, textGetString("TalkTo"), 0, 0, 0, 0, 0, 0, 0, 0);
         ustrcpy(buf, text);
-        ustrcat(buf, (char *)D_00483820);
+        ustrcat(buf, " ");
         ustrcat(buf, textGetString((char *)hasDialog));
         return 1;
     }

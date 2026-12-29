@@ -9,8 +9,6 @@ extern int frameNm;
 extern ParticleDef diseaseTrailParticle1;
 extern ParticleDef diseaseTrailParticle2;
 extern ParticleDef diseaseTrailParticle3;
-extern char D_00486180[];             // the lump of the hit's sound
-extern char D_00477B80[];             // the sound of a hit
 
 class Skill {
 public:
@@ -123,7 +121,7 @@ void DiseaseTrail::msg_run()
                 }
             }
             if (any) {
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486180, D_00477B80), this, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_distrail_hit.anm"), this, 1.0f);
                 delete this;
             }
         }

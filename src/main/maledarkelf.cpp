@@ -174,12 +174,6 @@ void MaleDarkElf::initType(bool flag)
 }
 
 extern GameObject::resourceMap mDarkElfResourceMap[];
-extern const char D_00477568[]; // "maledarkelfarcher"
-extern const char D_00477580[]; // "maledarkelfspear"
-extern const char D_00477598[]; // "maledarkelfsoldier"
-extern const char D_004775B0[]; // "maledarkelfknight"
-extern const char D_004775C8[]; // "maledarkelfstar"
-extern const char D_004775D8[]; // "maledarkelfassassin"
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
@@ -197,17 +191,17 @@ MaleDarkElf::MaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
     active = 0;
     state = 0;
     f3C0 = eRand() % 6;
-    if (!strticmp(kind, D_00477568))
+    if (!strticmp(kind, "maledarkelfarcher"))
         f3C0 = 0;
-    else if (!strticmp(kind, D_00477580))
+    else if (!strticmp(kind, "maledarkelfspear"))
         f3C0 = 1;
-    else if (!strticmp(kind, D_00477598))
+    else if (!strticmp(kind, "maledarkelfsoldier"))
         f3C0 = 2;
-    else if (!strticmp(kind, D_004775B0))
+    else if (!strticmp(kind, "maledarkelfknight"))
         f3C0 = 3;
-    else if (!strticmp(kind, D_004775C8))
+    else if (!strticmp(kind, "maledarkelfstar"))
         f3C0 = 4;
-    else if (!strticmp(kind, D_004775D8))
+    else if (!strticmp(kind, "maledarkelfassassin"))
         f3C0 = 5;
     chunkSet = 0;
     f3C4 = 0;

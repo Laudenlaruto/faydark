@@ -12,8 +12,6 @@ void soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 float worldFindPointHeight(_worldHeader *w, Point3 at);
 extern int frameNm;
 extern _texture *haloTexture5;
-extern char D_004865B0[];       // the lump
-extern char D_00479CB8[];       // the sound of the burst
 extern ParticleDef planarsteeleffectParticle1;
 extern ParticleDef planarsteeleffectParticle2;
 extern ParticleDef planarsteeleffectParticle3;
@@ -71,7 +69,7 @@ void SpellPlanarSteelEffect::run(Point3 p, short heading)
                 P_AddParticle(&planarsteeleffectParticle3, &from, &out, 0.0f);
                 a += 0x444;
             }
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004865B0, D_00479CB8), caster->pos, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_fire_hit.anm"), caster->pos, 1.0f);
         }
         for (int i = 0; i < 2; i++) {
             angle[i] -= 1500;

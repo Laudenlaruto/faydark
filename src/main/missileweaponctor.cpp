@@ -8,16 +8,11 @@
 #include "light.h"
 #include "item.h"
 
-extern char D_00483B70[];       // "fx.lmp"
 void objectAddToRunList(GameObject *o);
 int soundPlaySound(_vagHeader *snd, Point3 *at, float volume, float pitch, float pan);
 short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
 void P_ExtendTrail(int id, Point3 at);
 
-extern char D_00462098[];       // the launch sound of kind 2
-extern char D_004620B0[];       // ... of kind 1
-extern char D_004620C8[];       // ... of kind 5
-extern char D_004620E0[];       // ... of kind 6
 
 inline Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : GameObject(at, res, 0)
 {
@@ -51,13 +46,13 @@ MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point
         light.colB = light.worldCol[2] = 0xFF;
     }
     if (fD0 == 2)
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, D_00462098), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_explarrow.anm"), this, 1.0f);
     else if (fD0 == 1)
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, D_004620B0), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_firearrow.anm"), this, 1.0f);
     else if (fD0 == 5)
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, D_004620C8), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_icearrow.anm"), this, 1.0f);
     else if (fD0 == 6)
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, D_004620E0), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_shkarrow.anm"), this, 1.0f);
     if (fD0 == 0 || fD0 == 3)
         lightDeactivate(&light);
     int hasEffect = 0;

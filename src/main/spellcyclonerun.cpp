@@ -60,7 +60,6 @@ extern char netNetworkMode;
 extern signed char netForceLocalUpdate;
 extern struct pad pad[];
 extern ParticleDef swirlParticle, spark;
-extern char D_00477F78[];       // the last swing of the animation
 
 inline void vecScale(Point3 *r, const Point3 *a, float s)
 {
@@ -116,7 +115,7 @@ void SpellCyclone::run(Point3 p, short heading)
         interval = 5.370905f;
     int hits = frameNm % (int)interval == 0;
     if (!(player->animation.status & 0x30)) {
-        player->f578 = PLAYER_IDLE;
+        player->action = PLAYER_IDLE;
         delete this;
         return;
     }
@@ -126,7 +125,7 @@ void SpellCyclone::run(Point3 p, short heading)
         if (left <= 0.071992f) {
             player->animation.slots[player->animation.count - 1].f10 = 1.0f;
             player->animation.slots[player->animation.count - 1].f14 = -0.8333333f;
-            anim = (AnimClip *)lumpFindResource(*(char **)player->resources, D_00477F78);
+            anim = (AnimClip *)lumpFindResource(*(char **)player->resources, "cyclone2.anm");
             anim->at24 = 0.166995f;
             anim->f28 = 4;
             animAddOneShot(&player->animation, (AnimationHeader *)anim, 0.0f, 0.225999f, 0x32);

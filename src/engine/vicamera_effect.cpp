@@ -62,15 +62,6 @@ int VINameSprite::Clear()
 extern "C" void scePrintf(const char *format, ...);
 extern int D_01190BD0;
 
-#ifdef NONMATCHING
-// 12/14 aligned.
-void McErrSetMode(int mode)
-{
-    scePrintf("McErrSetMode (Mode = %d)\n", mode);
-    D_01190BD0 = mode;
-}
-#endif
-
 enum VICSpriteTextSlot { VICSpriteTextSlot0, VICSpriteTextSlot3 = 3 };
 enum VICSpriteTint { VICSpriteTint0 };
 class VIColor32 {

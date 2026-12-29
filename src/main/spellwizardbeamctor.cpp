@@ -4,8 +4,6 @@
 #include "vec.h"
 
 extern unsigned int syncRandState;
-extern char D_004864C0[];   // "fx.lmp"
-extern char D_00479590[];   // "spel_bw_beam.anm"
 
 short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
 unsigned int hsv(float h, float s, float v);
@@ -117,7 +115,7 @@ SpellWizardBeam::SpellWizardBeam(int r, Creature *c, Skill *s) : Spell(r, c, s)
         trailD[i] = P_StartTrail(1, 100, 2.0f, 5, c1 & 0xFF, (c1 >> 8) & 0xFF, (c1 >> 16) & 0xFF, 128);
         trailE[i] = P_StartTrail(1, 100, 2.0f, 5, c2 & 0xFF, (c2 >> 8) & 0xFF, (c2 >> 16) & 0xFF, 128);
     }
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004864C0, D_00479590), caster->pos, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_wbeam.anm"), caster->pos, 1.0f);
 }
 
 // The particles of the unit.

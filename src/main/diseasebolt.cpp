@@ -5,10 +5,6 @@
 #include "attribute.h"
 #include "insphere.h"
 
-extern char D_00486170[];       // "fx.lmp"
-extern char D_00477AB8[];       // "skull.vif"
-extern char D_00477AC8[];       // "skull.tex"
-extern char D_00477AA0[];       // the launch sound's name
 
 void objectAddToRunList(GameObject *o);
 void objectGetSortedCreatureList(Point3 at, short heading, float a, float b, ListHead *out, Creature *except);
@@ -92,7 +88,7 @@ DiseaseBolt::DiseaseBolt(short h, int rank, Point3 at, GameObject *owner, Skill 
         }
     }
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486170, D_00477AA0), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_disbolt.anm"), this, 1.0f);
 }
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
@@ -124,7 +120,6 @@ void DiseaseBolt::msg_collision(GameObject *other)
     f78 = 1;
 }
 
-extern char D_00477AD8[];       // the burst sound's name
 extern ParticleDef diseaseParticle1, diseaseParticle2, diseaseParticle3;
 
 // Leaves a trail of particles, turns to its target as fast as the skill's rank lets it, and flies on. It bursts when it hits the
@@ -178,7 +173,7 @@ void DiseaseBolt::msg_run()
     if (frameNm < f70)
         return;
 
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486170, D_00477AD8), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_disbolt_hit.anm"), this, 1.0f);
     addEffect(0xC, pos);
     for (int i = 0; i < 10; i++) {
         inSphere(this, &at);
@@ -214,8 +209,8 @@ void DiseaseBolt::msg_draw()
     color[2] = 7;
     color[3] = 0;
     lightSetAmbientColor(color);
-    _modelHeader *vif = (_modelHeader *)lumpFindResource(D_00486170, D_00477AB8);
-    _texture *tex = (_texture *)lumpFindResource(D_00486170, D_00477AC8);
+    _modelHeader *vif = (_modelHeader *)lumpFindResource("fx.lmp", "skull.vif");
+    _texture *tex = (_texture *)lumpFindResource("fx.lmp", "skull.tex");
     modelDraw(vif, tex, 3, pos, &m, 0, -1, 0, 0);
     lightResetOptionalParams();
 }

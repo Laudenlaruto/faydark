@@ -88,28 +88,6 @@ int UTF8_chricmp(char* a, char* b)
     return diff;
 }
 
-#ifdef NONMATCHING
-int UTF8_convertToUTF16(const char* src, unsigned short* dst, int max)
-{
-    int count = 0;
-    while (*src && count < max) {
-        unsigned char c = *src;
-        int size = sequenceSize(src);
-        if (size == 1)
-            *dst = (char)c;
-        else if (size == 2)
-            *dst = ((c & 0x1F) << 6) + (src[1] & 0x3F);
-        else if (size == 3)
-            *dst = ((c & 0xF) << 12) + ((src[1] & 0x3F) << 6) + (src[2] & 0x3F);
-        src += size;
-        count++;
-        dst++;
-    }
-    *dst = 0;
-    return count;
-}
-#endif
-
 int UTF16_convertToUTF8(const unsigned short* src, char* dst, int max)
 {
     while (*src && max) {
@@ -141,13 +119,6 @@ int UTF16_convertToUTF8(const unsigned short* src, char* dst, int max)
     *dst = 0;
     return 0;
 }
-
-#ifdef NONMATCHING
-int UTF8_charSize(const char* s)
-{
-    return sequenceSize(s);
-}
-#endif
 
 int UTF8_valid(char* s)
 {
@@ -280,20 +251,6 @@ int UTF8_strncmp(char* a, char* b, int max)
     }
     return diff;
 }
-
-#ifdef NONMATCHING
-int UTF8_convertCharToUTF16(const char* src, unsigned short* dst)
-{
-    int size = sequenceSize(src);
-    if (size == 1)
-        *dst = (char)*src;
-    else if (size == 2)
-        *dst = ((src[0] & 0x1F) << 6) + (src[1] & 0x3F);
-    else if (size == 3)
-        *dst = ((src[0] & 0xF) << 12) + ((src[1] & 0x3F) << 6) + (src[2] & 0x3F);
-    return size;
-}
-#endif
 
 int UTF16_convertCharToUTF8(unsigned short c, char* dst, int max)
 {

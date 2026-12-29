@@ -33,7 +33,7 @@ void Player::runNewStyleSpells(struct pad *p)
     modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 1, &b, 0, 1.0f);
     at = (a + b) * 0.5f;
     vfn16(at);
-    if (!(p->buttons & player[slot].spellButtons) || f578 != 5 || player[slot].energy.current <= 0.0f) {
+    if (!(p->buttons & player[slot].spellButtons) || action != PLAYER_SPECIAL_ATTACK || player[slot].energy.current <= 0.0f) {
         int comp = animFindComponentWithFlags(&animation, 0x8000);
         if (comp < 0 || animation.slots[comp].f08 >= 1.0f) {
             spellAlphaInc[slot] = -1;
@@ -42,11 +42,11 @@ void Player::runNewStyleSpells(struct pad *p)
                 animation.slots[comp].f10 = minF(animation.slots[comp].f10, 1.0f);
                 animation.slots[comp].f14 = -0.05833333f;
             }
-            f470 = 0;
-            if (f578 == 5)
-                f578 = PLAYER_IDLE;
-            if (list574.first && list574.first->object)
-                delete (Spell *)list574.first->object;
+            castStage = 0;
+            if (action == PLAYER_SPECIAL_ATTACK)
+                action = PLAYER_IDLE;
+            if (castSpell.first && castSpell.first->object)
+                delete (Spell *)castSpell.first->object;
         }
     }
 }

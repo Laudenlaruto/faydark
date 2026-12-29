@@ -15,8 +15,6 @@ float icos(int a);
 float isin(int a);
 extern int frameNm;
 extern unsigned int syncRandState;
-extern char D_00486158[];   // "fx.lmp"
-extern char D_00477A30[];   // "spel_bw_bull.anm"
 
 // A light, as far as the charge touches it (the shared declaration is in light.h).
 struct Light {
@@ -108,7 +106,7 @@ public:
 SpellCharge::SpellCharge(int r, Creature *c, Skill *s) : Spell(r, c, s),
       light(c->pos, 0x6C, 0x66, 0xD0, 0, 103.0f, 0.0f)
 {
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486158, D_00477A30), (GameObject *)caster, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_bw_bull.anm"), (GameObject *)caster, 1.0f);
     frames = frameNm;
     f48 = 0;
     Point3 q;

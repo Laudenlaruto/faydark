@@ -1,16 +1,6 @@
 // srs/VIPlane: planes n.p + d = 0.
 #include "vimath.h"
 
-#ifdef NONMATCHING
-// 19/27, same size: register numbering only (retail loads n.x, n.y before p.x, p.y and keeps p in $f8/$f9).
-// The point of the plane nearest p.
-VIVect3 VIPlane::Project(const VIVect3 &p) const
-{
-    float t = -(n.x * p.x + n.y * p.y + n.z * p.z + d);
-    return n * t + p;
-}
-#endif
-
 // Where the ray org + t dir meets the plane: t and the point; 0 when the ray is parallel to it.
 int VIPlane::RayIntersection(const VIVect3 &org, const VIVect3 &dir, float &t, VIVect3 &out) const
 {

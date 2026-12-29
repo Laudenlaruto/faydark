@@ -25,8 +25,6 @@ public:
 };
 
 extern ParticleDef poisonPoof;
-extern char D_00486280[];
-extern char D_00478340[];
 
 class PoisonArrowProjectile : public Projectile {
 public:
@@ -94,7 +92,7 @@ void PoisonArrowProjectile::terminate(int hit)
             new (n) poisonGasSpell(pos, b, a, 0, (GameObject *)f4C.first->object, 5);
         }
     }
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486280, D_00478340), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_poisarrow_hit.anm"), this, 1.0f);
     objectAddToDeleteList(this);
     done = 1;
 }

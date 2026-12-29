@@ -245,7 +245,6 @@ void beetleProjectile::msg_run()
     }
 }
 
-extern char D_00470510[];
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animSetToEnd(AnimationState *a);
@@ -328,7 +327,7 @@ void FireBeetle::setState(int newState)
                 part = 6;
             loseBodyPart(part);
         }
-        dropTreasure(pos, heading, 36.0f, 2.0f, 2.8f, 0.0f, 1.0f, 0.25f, D_00470510);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 2.8f, 0.0f, 1.0f, 0.25f, "fire_beetle_eye");
         animAddTransitionTo(&animation,(AnimationHeader *)resources[4 + (eRand() & 3)].anim, 0.1f, 6);
         if (flags & 2)
             animSetToEnd(&animation);

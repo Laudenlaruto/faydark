@@ -229,23 +229,6 @@ int VISoundDevice::NextChannel(unsigned long mask, int channel)
     return -1;
 }
 
-#ifdef NONMATCHING
-// Retail calls VILList::AddTail and VILNode::Remove out of line here; vilist.h inlines them.
-VIPlayback *VISoundDevice::NewPlayback()
-{
-    VILNode *n = free.RemHead();
-    if (n)
-        active.AddTail(n);
-    return (VIPlayback *)n;
-}
-
-void VISoundDevice::DeletePlayback(VIPlayback *p)
-{
-    p->Remove();
-    free.AddTail(p);
-}
-#endif
-
 VIPlayback *VISoundDevice::Playback(int handle)
 {
     VIPlayback *p = playbacks[(handle & 0xFF) % 46];

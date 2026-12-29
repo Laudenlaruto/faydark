@@ -8,8 +8,6 @@ float icos(int a);
 float isin(int a);
 void objectAddToRunList(GameObject *o);
 extern int frameNm;
-extern char D_00486520[];       // "fx.lmp"
-extern char D_00479898[];       // the cast sound
 
 #include "shockoffrost.h"
 
@@ -29,5 +27,5 @@ ShockOfFrost::ShockOfFrost(Point3 at, short h, int r, GameObject *caster, Skill 
     fC4 = 0;
     fCC = 0;
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486520, D_00479898), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_shockfrost.anm"), this, 1.0f);
 }

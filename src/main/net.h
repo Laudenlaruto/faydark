@@ -133,20 +133,20 @@ struct PlayerGold {
     struct SkillSlot {          // 0x68 bytes each: a special attack the player has learned
         char name[0x20];        // 0x00: "newstyle"
         short skill;            // 0x20: index into skills[], -1 = free
-        short f22;              // 0x22
+        short cooldown;         // 0x22: frames before the next cast (Player::castDelay)
         char active;            // 0x24
 #ifdef PLAYER_RUN
         signed char kind;       // 0x25: the low byte of the skill's f08
 #else
         unsigned char kind;     // 0x25: the low byte of the skill's f08
 #endif
-        short f26;              // 0x26
-        short f28;              // 0x28
+        short damageMin;        // 0x26: of the shot it gives
+        short damageMax;        // 0x28
         char pad2A[2];
-        float f2C;              // 0x2C
-        short f30[4];           // 0x30
-        short f38[4];           // 0x38
-        float f40;              // 0x40
+        float energyCost;       // 0x2C: what a cast takes; 999: it can only be cast with full energy
+        short haloColor[4];     // 0x30: of the halo round the caster
+        short lightColor[4];    // 0x38: of the light he gives while he casts
+        float lightInc;         // 0x40: how fast that light grows
         char pad44[4];
         long long feat;         // 0x48: the feat that gives the slot (the rows of givePlayerFeat's table)
         int f50[4];             // 0x50

@@ -13,8 +13,6 @@ void P_OpenParticleSystem(int id);
 void P_CloseParticleSystem(int id);
 unsigned short *textGetString(char *name);
 extern ParticleDef convertP asm("convertP_008D6B90");    // static in the unit
-extern char D_004861C8[];       // "immune"
-extern char D_004861D0[];       // "resist"
 
 // The skill, as far as run reads it: the vptr sits at 0x60.
 struct ConvertSkill {
@@ -69,7 +67,7 @@ void SpellConvertEnemy::run(Point3 p, short heading)
             continue;
         if (decide) {
             if (*(char *)&c->fAC == 0x10) {
-                new (blockAlloc(0x98)) FlyingText(c->pos, 0, 0, 0, 0, 0, textGetString(D_004861C8));
+                new (blockAlloc(0x98)) FlyingText(c->pos, 0, 0, 0, 0, 0, textGetString("immune"));
                 continue;
             }
             int odds, big;
@@ -85,7 +83,7 @@ void SpellConvertEnemy::run(Point3 p, short heading)
                 c->flags64 |= 0x400000;
                 c->charm((int)frames);
             } else if (big) {
-                new (blockAlloc(0x98)) FlyingText(c->pos, 0, 0, 0, 0, 0, textGetString(D_004861D0));
+                new (blockAlloc(0x98)) FlyingText(c->pos, 0, 0, 0, 0, 0, textGetString("resist"));
             }
         } else {
             Matrix34 m;

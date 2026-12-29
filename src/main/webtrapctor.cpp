@@ -7,7 +7,6 @@
 void objectAddToRunList(GameObject *o);
 extern _worldHeader *world;
 extern char D_00485330[];       // "fx.lmp"
-extern char D_00470358[];       // "spiderweb.tex"
 
 // A web between two points, for ten seconds.
 WebTrap::WebTrap(Point3 a, Point3 b) : GameObject(a, 0, 0)
@@ -27,7 +26,7 @@ WebTrap::WebTrap(Point3 a, Point3 b) : GameObject(a, 0, 0)
     f6C = (pos + f54) * 0.5f;
     f78 = f6C;
     objectAddToRunList(this);
-    f8C = (GameObject *)lumpFindResource(D_00485330, D_00470358);
+    f8C = (GameObject *)lumpFindResource(D_00485330, "spiderweb.tex");
     f90 = 0;
 }
 
@@ -53,7 +52,7 @@ WebTrap::WebTrap(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
         f94 = 0;
         f6C = (pos + f54) * 0.5f;
         f78 = f6C;
-        f8C = (GameObject *)lumpFindResource(D_00485330, D_00470358);
+        f8C = (GameObject *)lumpFindResource(D_00485330, "spiderweb.tex");
         f90 = 0;
         objectAddToRunList(this);
     } else {

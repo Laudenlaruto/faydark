@@ -69,7 +69,7 @@ void Web::run(Point3 p, int now)
             ((Creature *)target.first->object)->hurtDir = iatan2(((GameObject *)target.first->object)->pos.y - p.y, ((GameObject *)target.first->object)->pos.x - p.x) - 0x7FFF;
             from = ((GameObject *)target.first->object)->pos;
             from.z += ((GameObject *)target.first->object)->height * 0.5f;
-            if (f38 < now && (((GameObject *)target.first->object)->flags & 0x40) && ((Player *)target.first->object)->f578 == 1) {
+            if (f38 < now && (((GameObject *)target.first->object)->flags & 0x40) && ((Player *)target.first->object)->action == PLAYER_ATTACKING) {
                 active--;
                 if (!active)
                     breakWeb();

@@ -6,8 +6,6 @@
 void *lumpFindResource(char *lump, char *name);
 struct AnimationHeader;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
-extern char D_00486388[];   // "fx.lmp"
-extern char D_00478BC0[];   // the spell's sound
 extern unsigned int syncRandState;
 extern int frameNm;
 
@@ -165,7 +163,7 @@ SpellFireWeapons::SpellFireWeapons(int r, Creature *c, Skill *s) : Spell(r, c, s
         setAttribute(first, 0x15, power, roundInt((float)power + (float)power * 0.2f), length);
     if (second && !getAttribute(second, 0x15))
         setAttribute(second, 0x15, power, roundInt((float)power + (float)power * 0.2f), length);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486388, D_00478BC0), caster->pos, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_heatwpn.anm"), caster->pos, 1.0f);
 }
 
 // The particles of the unit.

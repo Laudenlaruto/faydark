@@ -44,7 +44,7 @@ void Vehicle::removePassenger(int who)
             player[who].creature->dismount();
             Player *p = player[who].creature;
             int isDriver = who == driver;
-            p->f530 = 0;
+            p->vehicle = 0;
             if (isDriver) {
                 Point3 at;
                 at.x = orient.m[0] * 20.0f;

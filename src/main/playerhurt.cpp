@@ -79,11 +79,11 @@ class Player : public Creature {
 public:
     int slot;                   // 0x3C0: which player (index into player[])
     char pad3C4[0x4A4 - 0x3C4];
-    short f4A4;                 // 0x4A4
+    short riseTime;                 // 0x4A4
     char pad4A6[0x530 - 0x4A6];
-    int f530;                   // 0x530
+    int vehicle;                   // 0x530
     char pad534[0x578 - 0x534];
-    int f578;                   // 0x578: the player's state
+    int action;                   // 0x578: the player's state
     void msg_hurt(float damage, GameObject *from, int kind);
     void playerBlockSparks(int kind);
 };
@@ -135,11 +135,11 @@ inline float dotXY(Point3 *a, Point3 *b) { return a->x * b->x + a->y * b->y; }
 void Player::msg_hurt(float damage, GameObject *from, int kind)
 {
     PlayerGold *g = &player[slot];
-    if (recallOn || f4A4 || f530 || !strcmp(levelName + 0x51, D_00465FB8) || jumpGateJumping() || gameControlPaused)
+    if (recallOn || riseTime || vehicle || !strcmp(levelName + 0x51, D_00465FB8) || jumpGateJumping() || gameControlPaused)
         return;
     if (interfaceOn && netPlayerIsLocal(slot))
         engineSetScreenColor(0x40, 0, 0, 0);
-    if (from && (f578 == 8 || f578 == 11) && !(kind & 0x40)) {
+    if (from && (action == 8 || action == 11) && !(kind & 0x40)) {
         int base = g->animSet * 13;
         if (syncRand() % 0x10000 < 0xAFC8)
             animAddOneShot((AnimationState *)animationData, (AnimationHeader *)resources[base + 18].anim, 0.2f, 0.2f, 0x812);

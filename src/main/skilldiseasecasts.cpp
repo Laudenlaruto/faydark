@@ -15,7 +15,7 @@ struct CasterView {
     char pad10[0x7C];
     short r, g, b, a, r2, g2, b2, pad;  // 0x8C
     char pad9C[0x578 - 0x9C];
-    int f578;
+    int action;
 };
 
 class DiseaseBolt {
@@ -88,7 +88,7 @@ int SkillCharge::cast(int rank, Creature *c, Point3 at, short heading)
     }
     if (o != 0) {
         if (((CasterView *)c)->flags & 64)
-            ((CasterView *)c)->f578 = 9;
+            ((CasterView *)c)->action = 9;
     }
     return (int)o;
 }

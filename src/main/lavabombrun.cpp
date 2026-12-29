@@ -11,9 +11,6 @@ void addEffect(int kind, Point3 at);
 float worldFindPointHeight(_worldHeader *w, Point3 at);
 extern _worldHeader *world;
 extern ParticleDef lavamonsterParticle1, lavamonsterParticle2;
-extern char D_0046D5B0[];       // "lavabst.lmp"
-extern char D_0046D760[];       // "lavarock.vif"
-extern char D_0046D770[];       // "lavarock.tex"
 
 // The bomb falls and tumbles and sheds sparks; where it hits it bursts into sparks and six pieces of lava, which keep some of its way.
 void LavaBomb::msg_run()
@@ -64,8 +61,8 @@ void LavaBomb::msg_run()
             addEffect(2, ground);
         }
         for (int i = 1; i < 7; i++) {
-            char *lump = D_0046D5B0;
-            PhProp *p = new (blockAlloc(sizeof(PhProp))) PhProp(pos, lump, D_0046D760, D_0046D770, 1 << i, 0x112, 0, 1.0f);
+            char *lump = "lavabst.lmp";
+            PhProp *p = new (blockAlloc(sizeof(PhProp))) PhProp(pos, lump, "lavarock.vif", "lavarock.tex", 1 << i, 0x112, 0, 1.0f);
             if (p) {
                 p->fFC.x = p->fFC.x * 0.3f + f1AC.x * 0.3f;
                 p->fFC.y = p->fFC.y * 0.3f + f1AC.y * 0.3f;

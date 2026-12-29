@@ -44,7 +44,7 @@ void Creature::initMiniboss()
 
 const char *Creature::getMinibossName()
 {
-    return D_00460750;
+    return "Pablo The Great";
 }
 
 void creatureGetParams()
@@ -74,57 +74,13 @@ int Creature::turnToFaceEnemy()
     return 0;
 }
 
-#ifdef NONMATCHING
-// 69/105 aligned, same size: layout is right (d, b3, a, e at 0x10..0x40; short col[4] at 0). Keeping the az
-// cosine in a local until after isin(az), and taking &b3/&e only where they are first used, fixed the register
-// pressure (retail keeps `secondary` in s3, zero in f21). What is left is the instruction order of the col[]
-// scaling (retail loads col[1] first) and of the three b3 stores.
-void setDirLight(short az, short el, short r, short g, short b, float flicker, bool secondary)
-{
-    short col[4];
-    col[0] = r;
-    col[1] = g;
-    col[2] = b;
-    col[3] = 0;
-    float f = 1.0f - flicker * ef1Noise(frameNm * 16 + 0x7EFE41);
-    col[2] = (int)(col[2] * f);
-    col[1] = (int)(col[1] * f);
-    float zero = 0;
-    col[0] = (int)(col[0] * f);
-    Point3 a;
-    Point3 b3;
-    Point3 e;
-    Point3 *pa = &a;
-    float ax = icos(az);
-    float ay = isin(az);
-    pa->x = ax;
-    a.y = ay;
-    a.z = zero;
-    float c = icos(el);
-    Point3 *pb = &b3;
-    pb->x = pa->x * c;
-    b3.y = a.y * c;
-    b3.z = a.z * c;
-    float s = isin(el);
-    Point3 *pe = &e;
-    pe->x = zero;
-    e.y = zero;
-    e.z = s;
-    Point3 d(pe->x + pb->x, b3.y, b3.z + e.z);
-    if (secondary)
-        lightSetSecondaryDirectional(d, col);
-    else
-        lightSetPrimaryDirectional(d, col);
-}
-#endif
-
 void Creature::death()
 {
-    char *script = findTagString((char *)D_00460798, 0);
+    char *script = findTagString("deathScript", 0);
     char *drop;
     if (script)
         scriptStart(script);
-    drop = findTagString((char *)D_004607A8, 0);
+    drop = findTagString("dropitem", 0);
     if (drop)
         item::dropItem(pos, drop);
     if (flags & 2) {
@@ -258,9 +214,9 @@ void Creature::msg_moveCollision(GameObject **others)
 void Creature::msg_trigger(int id)
 {
     if (hasDialog) {
-        if (findTagString((char *)D_00460850, 0)) {
+        if (findTagString("dialogScript", 0)) {
             if (!DLG_SetMutex())
-                scriptStart(findTagString((char *)D_00460850, 0));
+                scriptStart(findTagString("dialogScript", 0));
         }
     }
 }
@@ -394,11 +350,11 @@ int Creature::objectActivationCheck(int range)
     if (flags & 0xC00000) {
         if (old != active) {
             if (!active) {
-                script = findTagString((char *)D_004607B8, 0);
+                script = findTagString("followLostScript", 0);
                 if (script)
                     scriptStart(script);
             } else {
-                script = findTagString((char *)D_004607D0, 0);
+                script = findTagString("followFoundScript", 0);
                 if (script)
                     scriptStart(script);
             }
@@ -424,95 +380,6 @@ void creature::wakeMonsters()
 {
     objectIterateRunLists(wakeMonster);
 }
-
-#ifdef NONMATCHING
-// NONMATCHING: 336 of 340, same size; only two scratch registers differ (0x108874 $f1, 0x108888 $f0; ours $f2 and $f1). The compiler keeps
-// $f0 for the first minimum one instruction longer, because it orders the second minimum directly before the load of from.z.
-inline float least(float a, float b) { return a > b ? b : a; }
-
-// Probes ahead and to both sides of the creature; when something is in the way it picks a side to slide
-// round (remembered in steerSide) and returns the velocity that does it, zero otherwise. `ignore` is
-// an object whose blocking does not count (the one being chased).
-Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *ignore)
-{
-    Point3 steer;
-    steer.x = 0.0f;
-    steer.y = 0.0f;
-    steer.z = 0.0f;
-    GameObject *hits[5];
-    hits[0] = 0;
-    hits[1] = 0;
-    hits[2] = 0;
-    hits[3] = 0;
-    hits[4] = 0;
-    Point3 dir, from;
-    dir.x = icos(c->heading) * reach;
-    dir.y = isin(c->heading) * reach;
-    dir.z = c->radius;
-    from = c->pos;
-    from.z += 13.0f;
-    float front = worldHitscanWithObjects(world, from, dir, 1.0f, c, &hits[0], 3, 1);
-    if (front < 0.0f)
-        front = 1.0f;
-    from.x = c->pos.x + icos(c->heading + 0x4000) * c->radius;
-    from.y = c->pos.y + isin(c->heading + 0x4000) * c->radius;
-    from.z = c->pos.z + 13.0f;
-    float left = worldHitscanWithObjects(world, from, dir, 1.0f, c, &hits[1], 3, 1);
-    if (left < 0.0f)
-        left = 1.0f;
-    from.x = c->pos.x + icos(c->heading - 0x4000) * c->radius;
-    from.y = c->pos.y + isin(c->heading - 0x4000) * c->radius;
-    from.z = c->pos.z + 13.0f;
-    float right = worldHitscanWithObjects(world, from, dir, 1.0f, c, &hits[2], 3, 1);
-    if (right < 0.0f)
-        right = 1.0f;
-    if (front < 1.0f || left < 1.0f || right < 1.0f) {
-        if (c->steerSide == 0) {
-            from = c->pos;
-            float nearest = least(least(front, left), right);
-            from.z += 13.0f;
-            dir.x = icos(c->heading + 0x4000) * (c->radius + 5.0f);
-            dir.y = isin(c->heading + 0x4000) * (c->radius + 5.0f);
-            dir.z = c->radius;
-            float sideL = worldHitscanWithObjects(world, from, dir, 1.0f, c, &hits[3], 3, 1);
-            if (sideL < 0.0f)
-                sideL = 1.0f;
-            dir.x = icos(c->heading - 0x4000) * (c->radius + 5.0f);
-            dir.y = isin(c->heading - 0x4000) * (c->radius + 5.0f);
-            dir.z = c->radius;
-            float sideR = worldHitscanWithObjects(world, from, dir, 1.0f, c, &hits[4], 3, 1);
-            if (sideR < 0.0f)
-                sideR = 1.0f;
-            if (ignore && ((hits[0] == ignore && front == nearest) || (hits[1] == ignore && left == nearest) ||
-                           (hits[2] == ignore && right == nearest))) {
-            } else if (hits[3] == ignore && sideL < nearest) {
-                c->steerSide = 2;
-            } else if (hits[4] == ignore && sideR < nearest) {
-                c->steerSide = 1;
-            } else if ((front < 1.0f || right < 1.0f || left < 1.0f) && sideR < 1.0f) {
-                c->steerSide = 2;
-            } else if ((front < 1.0f || right < 1.0f || left < 1.0f) && sideL < 1.0f) {
-                c->steerSide = 1;
-            } else {
-                if (right < 1.0f)
-                    c->steerSide = 2;
-                else
-                    c->steerSide = 1;
-            }
-        }
-        if (c->steerSide == 1) {
-            steer.x = icos(c->heading - 0x2EE0) * c->radius * 2.0f;
-            steer.y = isin(c->heading - 0x2EE0) * c->radius * 2.0f;
-        } else if (c->steerSide == 2) {
-            steer.x = icos(c->heading + 0x2EE0) * c->radius * 2.0f;
-            steer.y = isin(c->heading + 0x2EE0) * c->radius * 2.0f;
-        }
-    } else {
-        c->steerSide = 0;
-    }
-    return steer;
-}
-#endif
 
 Point3 Creature::getCurrentRoutePoint()
 {
@@ -632,7 +499,6 @@ GameObject *Creature::ISeeDeadPeople(float r)
     return 0;
 }
 
-extern const char D_00483810[];  // "shop"
 extern int activePlayer;
 int gameSomeoneInShop();
 int netPlayerIsLocal(int player);
@@ -761,44 +627,6 @@ int Creature::enemyInZone2(float minR, float maxR, short dir, short zone, float 
     return 0;
 }
 
-#ifdef NONMATCHING
-// NONMATCHING 121/131, same size: the strict path matches; in the !strict one our last test becomes xor/sltu where retail
-// keeps a beql, and two branches are `likely` ones.
-int Creature::objectIsCrowded(GameObject *o, float zoneRadius, float step, int strict)
-{
-    if (o) {
-        if (!((frameNm ^ frameSlot) & 7)) {
-            int n = creature::numInRegion(o->pos, o->radius * 1.75f);
-            if (!objectInZone(o, zoneRadius, 0x4000))
-                return 0;
-            short ang = 0x4000 - iatan2(o->pos.x - pos.x, o->pos.y - pos.y);
-            Point3 dir;
-            dir.x = icos(ang) * step;
-            dir.y = isin(ang) * step;
-            dir.z = 0;
-            Point3 from = pos;
-            GameObject *hitObj = 0;
-            from.z += 13.0f;
-            float hit = worldHitscanWithObjects(world, from, dir, 1.0f, this, &hitObj, 3, 0);
-            if (!strict) {
-                if (n < 4)
-                    return 0;
-                if (0 < hit && hit < 1.0f) {
-                    if (hitObj == o)
-                        return 0;
-                    return 1;
-                }
-                return 0;
-            }
-            if (n >= 3 && 0 < hit && hit < 1.0f && hitObj != o)
-                return 1;
-            return 0;
-        }
-    }
-    return strict;
-}
-#endif
-
 // The box is filled like numInRegion's: x and y through pointers, z last.
 void sendAlertMessage(int kind, float radius, Point3 where, GameObject *who)
 {
@@ -857,15 +685,6 @@ void Creature::msg_hurt(float damage, GameObject *from, int kind)
     }
 }
 
-extern const char D_00460710[];  // "initScript"
-extern const char D_004837A8[];  // "wait"
-extern const char D_004837B0[];  // "hide"
-extern const char D_00460720[];  // "ShowName"
-extern const char D_00460730[];  // "HomeRange"
-extern const char D_004837C0[];  // "Scale"
-extern const char D_00460740[];  // "MiniBoss"
-extern const char D_004837D8[];  // "ambient"
-extern const char D_004837B8[];  // "Dead"
 extern unsigned char gameCreatureThinkSpinner;
 extern signed char cutMode;
 void objectRemoveFromGrid(GameObject *o);
@@ -905,30 +724,30 @@ Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags)
     fD4 = 0;
     frameSlot = gameCreatureThinkSpinner++;
     if (!cutMode) {
-        char *script = findTagString((char *)D_00460710, 0);
+        char *script = findTagString("initScript", 0);
         if (script)
             scriptStart(script);
     }
-    if (findTagInt((char *)D_004837A8, 0))
-        processing = findTagInt((char *)D_004837A8, 0);
-    if (findTagInt((char *)D_004837B0, 0)) {
+    if (findTagInt("wait", 0))
+        processing = findTagInt("wait", 0);
+    if (findTagInt("hide", 0)) {
         processing = 3;
         objectRemoveFromGrid(this);
     }
-    if (findTagString((char *)D_00460720, 0)) {
-        hasDialog = (int)findTagString((char *)D_00460720, 0);
+    if (findTagString("ShowName", 0)) {
+        hasDialog = (int)findTagString("ShowName", 0);
         flags |= 0x100000;
     }
-    if (findTagInt((char *)D_004837B8, 0))
+    if (findTagInt("Dead", 0))
         damageTaken = 1000.0f;
-    if (findTagInt((char *)D_00460730, 0))
-        homeRadius = findTagInt((char *)D_00460730, 0);
-    if (findTagInt((char *)D_004837C0, 0))
-        speedScale = findTagInt((char *)D_004837C0, 0) * 0.01f;
-    if (findTagInt((char *)D_00460740, 0))
+    if (findTagInt("HomeRange", 0))
+        homeRadius = findTagInt("HomeRange", 0);
+    if (findTagInt("Scale", 0))
+        speedScale = findTagInt("Scale", 0) * 0.01f;
+    if (findTagInt("MiniBoss", 0))
         flags64 |= 1;
-    if (findTagString((char *)D_004837C8, 0) || findTagString((char *)D_004837D0, 0) ||
-        findTagString((char *)D_004837D8, 0))
+    if (findTagString("light1", 0) || findTagString("light2", 0) ||
+        findTagString("ambient", 0))
         flags64 |= 0x40000000;
     startHeading = heading;
 }
@@ -945,7 +764,7 @@ void Creature::finishConstruction()
             height = 60.0f;
         c29 = (int)height + 1;
     }
-    if (findTagString((char *)D_004837E0, 0)) {
+    if (findTagString("dead", 0)) {
         flags64 |= 0x100000000LL;
         setState(10);
         animSetToEndFullyBlended(&animation);
@@ -966,7 +785,6 @@ Creature::~Creature()
 
 #include "vec.h"
 
-extern const char D_004837B8[];  // "Dead"
 
 // Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
 float creatureBossHPScale()
@@ -1020,7 +838,7 @@ void Creature::setParameters(float hpScale, float p1, float p2, float p3, float 
         statB = (unsigned short)statA + 1;
     statC = (int)(worldDifficulty * 12.0f * p3);
     statD = powf(p4 * worldDifficulty, 1.322f) * 8.0f;
-    if (findTagInt((char *)D_004837B8, 0))
+    if (findTagInt("Dead", 0))
         hitPoints = 0.0f;
 }
 

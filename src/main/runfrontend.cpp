@@ -61,7 +61,6 @@ extern char configLumpLoaded;
 extern int initializedLump;
 extern int myLumpBuffer;
 extern int finishFrameCount;
-extern const char D_0046BEC8[];         // "mx_mainmenu_l.vag"
 
 class Camera;
 extern Camera *gameCam;
@@ -83,9 +82,6 @@ extern char floorDrawEnable;
 extern char objectDrawEnable;
 extern int engineHoldMpeg;
 extern int emergencyMusicWaitAbort;
-extern const char D_0046C2C0[];         // "frontend"
-extern const char D_00484C20[];         // "fx.lmp"
-extern const char D_0046BF10[];         // "frontend.lmp"
 void MC_GetReadyForMainMenu(void);
 void MC_LoadGameBrowser(int a, int b);
 void padInitPadIndexMap(void);
@@ -99,18 +95,10 @@ extern unsigned short *playerSelectExitMessage;
 extern char playerSelectCount;
 extern char playerSelectStartPlayer;
 extern char playerSelectEnforce;
-extern const char D_0046C2D0[];         // "exitToMenuMsg"
-extern const char D_0046C2E0[];         // "needPlayers"
 unsigned short *textGetString(char *name);
 void scriptSetGameState(char *name, int value);
 extern "C" char *strcpy(char *dst, const char *src);
 
-extern const char D_0046C500[];         // "Kelethin"
-extern const char D_0046C510[];         // "Courageous"
-extern const char D_0046C520[];         // "Champion"
-extern const char D_00484C58[];         // "%s"
-extern const char D_00484C60[];         // "(%s)"
-extern const char D_00484C68[];         // "..."
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" char *strcat(char *dst, const char *src);
@@ -140,8 +128,7 @@ extern Menu commMenu_00428960[];
 extern Menu preConfigure_004289D0[];
 extern Menu menuNetImportOrNewPlayer[];
 extern Menu menuNetImportOrNewGame[];
-extern struct CreditsLine {
-    char heading;               // 0x00
+extern struct CreditsLine { char heading;               // 0x00
     char *text;                 // 0x04: 0 ends the list
 } creditsText[];
 void soundResetStream(int stream);
@@ -693,7 +680,7 @@ void stopCredits(void)
     endInit = 0;
     lineShift = 0;
     frontEndStartInCredits = 0;
-    soundStartGlobalMusic((char *)D_0046BEC8, 1);
+    soundStartGlobalMusic("mx_mainmenu_l.vag", 1);
     menuNm_00484BA0 = 0;
     menu_00484BA4 = frontMenu;
 }
@@ -784,7 +771,7 @@ void frontEndInit(int credits)
     floorDrawEnable = 1;
     objectDrawEnable = 1;
     frontEndSuspend = 0;
-    engineAddTask(runFrontEnd, 0x19, (char *)D_0046C2C0, 0);
+    engineAddTask(runFrontEnd, 0x19, "frontend", 0);
     if (frontEndStartInCredits) {
         creditsPosY = 0x1C0;
         menu_00484BA4 = creditMenu;
@@ -793,8 +780,8 @@ void frontEndInit(int credits)
         engineHoldMpeg = 1;
         emergencyMusicWaitAbort = 0;
     }
-    lumpLoad((char *)D_00484C20);
-    lumpLoad((char *)D_0046BF10);
+    lumpLoad("fx.lmp");
+    lumpLoad("frontend.lmp");
 }
 
 // Leaves the front end for the player selection screen, which starts with one player and the "exit to menu" message.
@@ -809,11 +796,11 @@ void launchPlayerSelect(void)
     frontEndSuspend = 1;
     hudNoDraw = 0;
     attemptLoadGame = 0;
-    playerSelectExitMessage = textGetString((char *)D_0046C2D0);
+    playerSelectExitMessage = textGetString("exitToMenuMsg");
     playerSelectCount = 1;
     playerSelectStartPlayer = 0;
     playerSelectEnforce = 0;
-    scriptSetGameState((char *)D_0046C2E0, 1);
+    scriptSetGameState("needPlayers", 1);
     engineSetDisplayDisable(10);
     engineSyncVBlank();
     strcpy(levelName, "kelsel2");

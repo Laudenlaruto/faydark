@@ -22,7 +22,6 @@ extern char ramSlot[0xB29C8];
 extern char quickLoadStamp[0x40];
 extern int ranConfig;
 extern int delayCount;
-extern char D_0046A868[];
 
 int netSendMessage(int handle, unsigned char *buf, int len);
 int netRegisterMessageHandler(void (*cb)(unsigned char *, int));
@@ -47,7 +46,6 @@ extern int curPlaySeconds;
 extern int delayCount;
 extern char MC_SavingOrLoading;
 extern int curAct;
-extern char D_00474CC8[];
 
 void resetQuickLoad();
 void MC_ResetRamSlot();
@@ -83,7 +81,7 @@ void MC_NewGame(int fresh)
 
 void MC_SetNewAct(int act)
 {
-    if (!MC_SavingOrLoading && !engineTaskActive(D_00474CC8)) {
+    if (!MC_SavingOrLoading && !engineTaskActive("deathTask")) {
         MC_ResetRamSlot();
         jumpGateHubReset(act);
     }
@@ -128,7 +126,7 @@ void hudInitNet()
     netWaitMsgHandler = netRegisterMessageHandler(netWaitCallBack);
 }
 
-void helpMessageInit() { engineAddTask(helpMessageFrame, 0x32, D_0046A868, 1); }
+void helpMessageInit() { engineAddTask(helpMessageFrame, 0x32, "HelpMessage", 1); }
 
 void MC_ResetRamSlot()
 {

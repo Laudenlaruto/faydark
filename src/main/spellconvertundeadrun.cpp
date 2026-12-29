@@ -13,7 +13,6 @@ void P_OpenParticleSystem(int id);
 void P_CloseParticleSystem(int id);
 unsigned short *textGetString(char *name);
 extern ParticleDef convertP asm("convertP_008D6BE0");    // static in the unit
-extern char D_004861F0[];       // "resist"
 
 // The skill, as far as run reads it: the vptr sits at 0x60.
 struct ConvertSkill {
@@ -80,7 +79,7 @@ void SpellConvertUndead::run(Point3 p, short heading)
                 c->flags64 |= 0x400000;
                 c->charm((int)frames);
             } else if (big) {
-                new (blockAlloc(0x98)) FlyingText(c->pos, 0, 0, 0, 0, 0, textGetString(D_004861F0));
+                new (blockAlloc(0x98)) FlyingText(c->pos, 0, 0, 0, 0, 0, textGetString("resist"));
             }
         } else {
             Matrix34 m;

@@ -10,8 +10,6 @@ int worldCheckForWater(_worldHeader *w, Point3 at, float depth, float *height);
 extern _worldHeader *world;
 extern float worldDifficulty;
 extern Skill *skills[];
-extern char D_00485290[];       // "fx.lmp"
-extern const char D_0046F140[]; // "swsh_arrow%d.anm"
 
 // The arrows of the ranger skills, by what is used.
 class ColdArrowProjectile {
@@ -153,8 +151,8 @@ void Froglock::msg_run()
                 yaw = yaw + (int)(eRand() % 1800) - 900;
                 Point3 vel(icos(yaw) * 400.0f, isin(yaw) * 400.0f, (int)(eRand() % 60) - 30);
                 char name[0x40];
-                sprintf(name, D_0046F140, (eRand() & 3) + 1);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485290, name), this, 1.0f);
+                sprintf(name, "swsh_arrow%d.anm", (eRand() & 3) + 1);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
                 switch ((int)fD0) {
                 case 1:
                     new (blockAlloc(sizeof(PoisonArrowProjectile)))

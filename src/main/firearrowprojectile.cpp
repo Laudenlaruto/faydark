@@ -6,8 +6,6 @@
 #include "attribute.h"
 
 extern _texture *haloTexture4;
-extern char D_00486260[];       // "fx.lmp"
-extern char D_004781C8[];       // "spel_we_firearrow_hit.anm"
 
 // The fire arrow skill as far as the arrow reads it.
 class FireArrowSkill {
@@ -61,7 +59,7 @@ void FireArrowProjectile::terminate(int hit)
         if (hit == 1)
             new (blockAlloc(sizeof(StaticFire))) StaticFire(pos, 300.0f, 0x3FC, 0.5f);
         if (hit)
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486260, D_004781C8), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_firearrow_hit.anm"), this, 1.0f);
         objectAddToDeleteList(this);
         done = 1;
     }

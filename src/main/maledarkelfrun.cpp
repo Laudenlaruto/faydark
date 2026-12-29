@@ -10,8 +10,6 @@ extern "C" int sprintf(char *buf, const char *fmt, ...);
 int iatan2(float y, float x);
 extern float worldDifficulty;
 extern Skill *skills[];
-extern char D_00486090[];       // the lump of the bow's sounds
-extern const char D_00477628[]; // the sound's name, with a number
 
 // The arrows of the ranger skills, by what is used.
 class ColdArrowProjectile {
@@ -213,8 +211,8 @@ void MaleDarkElf::msg_run()
                 yaw = yaw + (int)(eRand() % 1800) - 900;
                 Point3 vel(icos(yaw) * speed, isin(yaw) * speed, (int)(eRand() % 60) - 30);
                 char name[0x40];
-                sprintf(name, D_00477628, (eRand() & 3) + 1);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486090, name), this, 1.0f);
+                sprintf(name, "swsh_arrow%d.anm", (eRand() & 3) + 1);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
                 if (f3C0 == 0) {
                     f3C8 = 0;
                     switch ((int)fD0) {

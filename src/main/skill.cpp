@@ -2,14 +2,12 @@
 #include "skill.h"
 #include "item.h"
 
-extern const char D_00483EC8[];  // "enemy"
-extern const char D_00483ED0[];  // "enemies"
 
 unsigned short *getEnemyWord(int count)
 {
     if (count == 1)
-        return textGetString((char *)D_00483EC8);
-    return textGetString((char *)D_00483ED0);
+        return textGetString("enemy");
+    return textGetString("enemies");
 }
 
 // The running spell (creature.h), declared here by what eRand reads.
@@ -71,47 +69,42 @@ void SkillDiseaseEffect::initRamps()
     f42 = 1;
 }
 
-extern const char D_00463218[];  // "diseaseweapons"
-extern const char D_00463228[];  // "poisonweapons"
-extern const char D_00463238[];  // "hatebeam" (shared with Ball of Hate)
-extern const char D_00463248[];  // "diseaseeffect"
-extern const char D_00463258[];  // "hateeffect"
 
 SkillDiseaseWeapons::SkillDiseaseWeapons() : Skill(30)
 {
-    name = D_00463218;
+    name = "diseaseweapons";
     f04 = 0;
     f08 = 0;
 }
 
 SkillPoisonWeapons::SkillPoisonWeapons() : Skill(30)
 {
-    name = D_00463228;
+    name = "poisonweapons";
     f04 = 0;
     f08 = 0;
 }
 
 SkillHateBeam::SkillHateBeam() : Skill(30, 1)
 {
-    name = D_00463238;
+    name = "hatebeam";
     f04 = 0;
 }
 
 SkillBallOfHate::SkillBallOfHate() : Skill(30, 1)
 {
-    name = D_00463238;
+    name = "hatebeam";
     f04 = 0;
 }
 
 SkillDiseaseEffect::SkillDiseaseEffect() : Skill(30, 1)
 {
-    name = D_00463248;
+    name = "diseaseeffect";
     f04 = 0;
 }
 
 SkillHateEffect::SkillHateEffect() : Skill(30, 1)
 {
-    name = D_00463258;
+    name = "hateeffect";
     f04 = 0;
 }
 

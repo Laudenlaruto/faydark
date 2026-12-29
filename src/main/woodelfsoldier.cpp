@@ -8,10 +8,6 @@ void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
 void matRot(Matrix34 *m, int axis, short ang);
 
 extern GameObject::resourceMap wesResourceMap[];
-extern const char D_00474540[];         // "woodelfsoldier"
-extern const char D_00474550[];         // "woodelfarcher"
-extern const char D_00474560[];         // "woodelfspear"
-extern const char D_00474570[];         // "woodelfscout"
 int strticmp(const char *a, const char *b);
 void objectAddToRunList(GameObject *o);
 void objectAddToSlowRunList(GameObject *o);
@@ -39,13 +35,13 @@ WoodElfSoldier::WoodElfSoldier(Point3 pos, short h, char **tags, char *name)
         if (eRand() % 3 != 0)
             variant = 0;
     }
-    if (!strticmp(name, D_00474540))
+    if (!strticmp(name, "woodelfsoldier"))
         variant = 0;
-    else if (!strticmp(name, D_00474550))
+    else if (!strticmp(name, "woodelfarcher"))
         variant = 1;
-    else if (!strticmp(name, D_00474560))
+    else if (!strticmp(name, "woodelfspear"))
         variant = 2;
-    else if (!strticmp(name, D_00474570))
+    else if (!strticmp(name, "woodelfscout"))
         variant = 3;
     initType();
     activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
@@ -132,21 +128,18 @@ void WoodElfSoldier::drawArrow()
     }
 }
 
-extern const char D_004745E0[];         // "dialogScript"
-extern const char D_00474580[];         // "swsh_arrow%d.anm"
-extern const char D_00485920[];         // "fx.lmp"
 
 // The shot: without a dialogScript tag it hides the quiver chunk and looses an arrow from its chest along its heading.
 void WoodElfSoldier::msg_trigger(int id)
 {
-    if (!findTagString((char *)D_004745E0, 0)) {
+    if (!findTagString("dialogScript", 0)) {
         chunkSet &= ~0x400;
         activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
         Point3 at(pos.x, pos.y, pos.z + 58.0f);
         Point3 dir(icos(heading) * 400.0f, isin(heading) * 400.0f, 0.0f);
         char name[0x40];
-        sprintf(name, D_00474580, (eRand() & 3) + 1);
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485920, name), this, 1.0f);
+        sprintf(name, "swsh_arrow%d.anm", (eRand() & 3) + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
         new (blockAlloc(sizeof(MissileWeapon)))
             MissileWeapon(0, (_modelHeader *)item::globalItem[0].resource0, (_texture *)item::globalItem[0].resource1, at, dir,
                           heading - 0x4000, this, 0, 0, statA, statB / 2, 0, 0, statC, 4, 0);

@@ -2,8 +2,6 @@
 #include "skill.h"
 #include "particle.h"
 
-extern const char D_00477848[];  // "shock_rankdesc2"
-extern const char D_00477858[];  // "shock_rankdesc1"
 
 // The text about the skill at a rank.
 void SkillShock::getRankDescription(unsigned short *buf, int level)
@@ -12,9 +10,9 @@ void SkillShock::getRankDescription(unsigned short *buf, int level)
     int lo, hi;
     getRange(0.2f, 0, level, 0, &lo, &hi);
     if (n >= 2)
-        usprintf(buf, textGetString((char *)D_00477848), (float)lo, (float)hi, (float)n, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString("shock_rankdesc2"), (float)lo, (float)hi, (float)n, 0, 0, 0, 0, 0);
     else
-        usprintf(buf, textGetString((char *)D_00477858), (float)lo, (float)hi, 0, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString("shock_rankdesc1"), (float)lo, (float)hi, 0, 0, 0, 0, 0, 0);
 }
 
 // The particles of the unit.

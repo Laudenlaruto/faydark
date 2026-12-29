@@ -112,7 +112,6 @@ struct Codec {
 extern int audinitted;
 extern int comm_handle;
 extern int codec;
-extern char D_00486620[];
 extern "C" int lgAudInit(int a, int b);
 extern "C" void lgCodecInit();
 extern "C" Codec *lgCodecEnumerate(int i);
@@ -134,7 +133,7 @@ void commSystemInit()
     int last = -1;
     Codec *p;
     for (int i = 0; (p = lgCodecEnumerate(i)) != 0; i++) {
-        if (strcmp(p->name, D_00486620) == 0)
+        if (strcmp(p->name, "GSM") == 0)
             last = p->id;
     }
     lgCodecOpen(last, &codec);

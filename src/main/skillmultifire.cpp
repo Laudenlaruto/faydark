@@ -9,8 +9,6 @@ void *blockAlloc(int size);
 float icos(int a);
 float isin(int a);
 extern unsigned int eRandState;
-extern char D_00486290[];       // "fx.lmp"
-extern char D_004783C8[];       // the sound of the bow
 
 class SkillMultiFire {
 public:
@@ -82,7 +80,7 @@ int SkillMultiFire::cast(int rank, Creature *c, Point3 at, short heading)
                                                               bonus, weaponFlags, 10000, flags | 0x40000000, 0);
         a += 0x42D;
     }
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486290, D_004783C8), c, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_firearrow.anm"), c, 1.0f);
     return 0;
 }
 

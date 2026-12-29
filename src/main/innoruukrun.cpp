@@ -36,18 +36,6 @@ extern _texture *haloTexture1, *haloTexture2;
 extern ParticleDef innoruukParticle2, innoruukParticle3, summonhammerParticle, shockwaveInnoruukParticle, shockwaveInnoruukParticle2;
 extern float worldDifficulty;
 extern Skill *skills[];
-extern char D_00485278[];       // "fx.lmp"
-extern char D_0046EBB0[];       // "innoruuk.lmp"
-extern char D_0046EBE0[];       // "cast1.anm"
-extern char D_0046EC00[];       // "drophamr.anm"
-extern char D_0046EC70[];       // "hateaura.anm"
-extern char D_0046ECB0[];       // "lightning.anm"
-extern char D_0046ED00[];       // "hammer.vif"
-extern char D_0046ED10[];       // "hammer.tex"
-extern char D_0046EDC0[];       // "spel_ew_heatwpn_hit.anm"
-extern char D_0046EDD8[];       // "spel_ew_lightwpn_hit.anm"
-extern char D_0046EDF8[];       // "spel_he_dismiss_bnce.anm"
-extern char D_0046EE18[];       // "spel_fire_hit.anm"
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
@@ -426,7 +414,7 @@ void Innoruuk::msg_run()
             f3C0 = 0;
             Matrix34 mat;
             modelGetCharAttachmentMatrix((_modelHeader *)innoruukResourceMap[1].anim, pos, heading, &animation, 0, &mat, speedScale);
-            PhProp *p = new (blockAlloc(sizeof(PhProp))) PhProp(Point3(0.0f, 0.0f, 0.0f), &mat, D_0046EBB0, D_0046ED00, D_0046ED10, 1, 0xC001, 0, speedScale);
+            PhProp *p = new (blockAlloc(sizeof(PhProp))) PhProp(Point3(0.0f, 0.0f, 0.0f), &mat, "innoruuk.lmp", "hammer.vif", "hammer.tex", 1, 0xC001, 0, speedScale);
             if (p)
                 listOnewayLink(&f3DC, (ListHead *)p, p);
         }
@@ -439,7 +427,7 @@ void Innoruuk::msg_run()
             f3C0 = 0;
             Matrix34 mat;
             modelGetCharAttachmentMatrix((_modelHeader *)innoruukResourceMap[1].anim, pos, heading, &animation, 0, &mat, speedScale);
-            new (blockAlloc(sizeof(PhProp))) PhProp(Point3(0.0f, 0.0f, 0.0f), &mat, D_0046EBB0, D_0046ED00, D_0046ED10, 1, 0x4001, 0, speedScale);
+            new (blockAlloc(sizeof(PhProp))) PhProp(Point3(0.0f, 0.0f, 0.0f), &mat, "innoruuk.lmp", "hammer.vif", "hammer.tex", 1, 0x4001, 0, speedScale);
         }
         if (f3C0) {
             attack.pad10[0] = 115;
@@ -458,22 +446,22 @@ void Innoruuk::msg_run()
             if (eRand() % 6 == 0) {
                 switch ((unsigned short)(eRand() % 3)) {
                 case 0:
-                    soundPlaySequence((AnimationHeader *)lumpFindResource(D_0046EBB0, D_0046EC00), this, 1.0f);
+                    soundPlaySequence((AnimationHeader *)lumpFindResource("innoruuk.lmp", "drophamr.anm"), this, 1.0f);
                     break;
                 case 1:
-                    soundPlaySequence((AnimationHeader *)lumpFindResource(D_0046EBB0, D_0046EBE0), this, 1.0f);
+                    soundPlaySequence((AnimationHeader *)lumpFindResource("innoruuk.lmp", "cast1.anm"), this, 1.0f);
                     break;
                 case 2:
-                    soundPlaySequence((AnimationHeader *)lumpFindResource(D_0046EBB0, D_0046ECB0), this, 1.0f);
+                    soundPlaySequence((AnimationHeader *)lumpFindResource("innoruuk.lmp", "lightning.anm"), this, 1.0f);
                     break;
                 }
             } else {
                 switch ((unsigned short)(eRand() & 1)) {
                 case 0:
-                    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EDC0), this, 1.0f);
+                    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_heatwpn_hit.anm"), this, 1.0f);
                     break;
                 case 1:
-                    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EDD8), this, 1.0f);
+                    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_lightwpn_hit.anm"), this, 1.0f);
                     break;
                 }
             }
@@ -515,7 +503,7 @@ void Innoruuk::msg_run()
                 at.z = 160.0f;
                 at += pos;
                 new (blockAlloc(sizeof(HateSoul))) HateSoul(at, way, angle, 0, 1);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EDF8), this, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_dismiss_bnce.anm"), this, 1.0f);
             }
             if (stunStart % 37 == 0) {
                 int angle = heading + (int)(eRand() % 600) - 300;
@@ -525,7 +513,7 @@ void Innoruuk::msg_run()
                 at.z = 160.0f;
                 at += pos;
                 new (blockAlloc(sizeof(HateSoul))) HateSoul(at, way, angle, 0, 1);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EDF8), this, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_dismiss_bnce.anm"), this, 1.0f);
             }
         }
         if (stunStart - f3E8 > 2340 && stunStart - f3E8 < 2700) {
@@ -538,7 +526,7 @@ void Innoruuk::msg_run()
                 at.z = 160.0f;
                 at += pos;
                 new (blockAlloc(sizeof(HateSoul))) HateSoul(at, way, angle, 0, 1);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EDF8), this, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_dismiss_bnce.anm"), this, 1.0f);
             }
             if (stunStart % 37 == 0) {
                 int angle = heading + (int)(eRand() % 600) - 300;
@@ -548,7 +536,7 @@ void Innoruuk::msg_run()
                 at.z = 160.0f;
                 at += pos;
                 new (blockAlloc(sizeof(HateSoul))) HateSoul(at, way, angle, 0, 1);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EDF8), this, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_dismiss_bnce.anm"), this, 1.0f);
             }
         }
         if (stunStart - f3E8 > 2700 && stunStart - f3E8 < 2880) {
@@ -587,7 +575,7 @@ void Innoruuk::msg_run()
             if (stunStart % 37 == 0)
                 engineSetScreenColor(220, 15, 0, 255);
             if (frameNm % 120 == 0 && (unsigned short)(eRand() & 1))
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EDC0), this, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_heatwpn_hit.anm"), this, 1.0f);
         }
         if (stunStart - f3E8 > 3060) {
             if (stunStart - f3E8 == 3061) {
@@ -601,8 +589,8 @@ void Innoruuk::msg_run()
             if (stunStart - f3E8 == 3062) {
                 engineSetScreenColor(220, 15, 0, 255);
                 gameSetCameraShake(20.0f, false);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EE18), this, 1.0f);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_0046EBB0, D_0046EC70), this, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_fire_hit.anm"), this, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("innoruuk.lmp", "hateaura.anm"), this, 1.0f);
                 gameCam->Pop();
             }
             if (stunStart - f3E8 > 3060 && stunStart - f3E8 < 3125) {

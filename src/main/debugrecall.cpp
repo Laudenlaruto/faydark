@@ -28,8 +28,6 @@ void engineRemoveTask(void (*task)(void));
 extern int GLISTSIZE;
 extern unsigned long long *glistp;
 extern unsigned long long *gstart;
-extern const char D_004842F0[];     // "lava3"
-extern const char D_00463DD8[];     // "pauseMenu"
 extern "C" int strcmp(const char *, const char *);
 extern int jumping;
 
@@ -105,20 +103,6 @@ void fontEnd();
 void removeItemFromInventory(int player, int index, int page, int a);
 void playerRecomputeWeight(int player);
 
-extern const char D_004636E0[];     // "ErrorCannotRecall"
-extern const char D_004636F8[];     // "ErrorCannotRecallDead"
-extern const char D_00463710[];     // "kelethin"
-extern const char D_00463720[];     // "gnomehub"
-extern const char D_00463730[];     // "beachhub"
-extern const char D_004841D8[];     // "elfhub"
-extern const char D_004841E0[];     // "elfhubn"
-extern const char D_004841E8[];     // "airhub"
-extern const char D_004841F0[];     // "None"
-extern const char D_00463740[];     // "ErrorNoRecallTarget"
-extern const char D_00463758[];     // "recallpotion"
-extern const char D_00463780[];     // "ErrorNoRecallCharges"
-extern const char D_004841F8[];     // "fx.lmp"
-extern const char D_00463768[];     // "spel_gatescroll.anm"
 extern int nmPlayersAlive;
 extern int playersAlive[4];
 int gameCheckNoSaveZone(void);
@@ -132,30 +116,30 @@ void debugClearStartMenu(void);
 // The recall spell of player `who`: refused in a no-save zone, when dead, or at a hub level when
 // the player has no recall target; away from a hub it uses up a recall potion of the third inventory page (and is refused
 // without one). Then every living player is wrapped in a recall effect and the game resumes.
-static inline int inner(char *level) { return strcmp(D_004841D8, level) == 0 || strcmp(D_004841E0, level) == 0 || strcmp(D_004841E8, level) == 0; }
-static inline int inner1(char *level) { return strcmp(D_00463710, level) == 0 || strcmp(D_00463720, level) == 0 || strcmp(D_00463730, level) == 0; }
-static inline int inner2(char *level) { if (strcmp(D_004841D8, level) == 0 || strcmp(D_004841E0, level) == 0) return 1; return strcmp(D_004841E8, level) == 0; }
+static inline int inner(char *level) { return strcmp("elfhub", level) == 0 || strcmp("elfhubn", level) == 0 || strcmp("airhub", level) == 0; }
+static inline int inner1(char *level) { return strcmp("kelethin", level) == 0 || strcmp("gnomehub", level) == 0 || strcmp("beachhub", level) == 0; }
+static inline int inner2(char *level) { if (strcmp("elfhub", level) == 0 || strcmp("elfhubn", level) == 0) return 1; return strcmp("airhub", level) == 0; }
 void debugRecall(int who)
 {
     debugClearStartMenu();
     if (gameCheckNoSaveZone()) {
-        hudSetInfoMessage(textGetString((char *)D_004636E0), 180, -1, 0);
+        hudSetInfoMessage(textGetString("ErrorCannotRecall"), 180, -1, 0);
         return;
     }
     if (player[who].hp <= 0.0f) {
-        hudSetInfoMessage(textGetString((char *)D_004636F8), 180, -1, 0);
+        hudSetInfoMessage(textGetString("ErrorCannotRecallDead"), 180, -1, 0);
         return;
     }
     char *level = levelName + 0x51;
     int atHub = 1;
-    if (!(strcmp(D_00463710, level) == 0 || strcmp(D_00463720, level) == 0 || strcmp(D_00463730, level) == 0)) {
-        if (strcmp(D_004841D8, level) == 0 || strcmp(D_004841E0, level) == 0)
+    if (!(strcmp("kelethin", level) == 0 || strcmp("gnomehub", level) == 0 || strcmp("beachhub", level) == 0)) {
+        if (strcmp("elfhub", level) == 0 || strcmp("elfhubn", level) == 0)
             atHub = 1;
         else
-            atHub = strcmp(D_004841E8, level) == 0;
+            atHub = strcmp("airhub", level) == 0;
     }
-    if (atHub && strcmp((char *)&player[0] + 0x24, D_004841F0) == 0) {
-        hudSetInfoMessage(textGetString((char *)D_00463740), 180, -1, 0);
+    if (atHub && strcmp((char *)&player[0] + 0x24, "None") == 0) {
+        hudSetInfoMessage(textGetString("ErrorNoRecallTarget"), 180, -1, 0);
         return;
     }
     int found = 0;
@@ -163,7 +147,7 @@ void debugRecall(int who)
         PlayerGold *p = &player[who];
         if (p->creature && p->hp > 0.0f) {
             for (int i = 0; i < p->pages[2].used; i++) {
-                if (strcmp(p->pages[2].slots[i].entry->name, D_00463758) == 0) {
+                if (strcmp(p->pages[2].slots[i].entry->name, "recallpotion") == 0) {
                     found = 1;
                     if (--p->pages[2].slots[i].quantity == 0)
                         removeItemFromInventory(who, i, 2, 0);
@@ -176,14 +160,14 @@ void debugRecall(int who)
         recallOn = 60;
         for (int i = 0; i < nmPlayersAlive; i++)
             new (blockAlloc(sizeof(RecallEffect))) RecallEffect(player[playersAlive[i]].creature->pos);
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_004841F8, (char *)D_00463768), 0, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_gatescroll.anm"), 0, 1.0f);
         if (soundGetStreamPlayStatus(0) & 0x40)
             soundFadeStream(0);
         gamePause = 0;
         gameControlPaused = 0x3C;
         particlesPaused = 0;
     } else {
-        hudSetInfoMessage(textGetString((char *)D_00463780), 180, who, 0);
+        hudSetInfoMessage(textGetString("ErrorNoRecallCharges"), 180, who, 0);
     }
 }
 #endif
@@ -290,20 +274,6 @@ void cleanUp(void)
 // Whether the game camera is following the players.
 static inline bool cameraFollows() { return gameCam->f34 == 1; }
 // The names of the menu lines, which the menu tables have too.
-extern const char D_004637C8[];     // "menu_controls"
-extern const char D_00463870[];     // "menu_comm"
-extern const char D_004638E0[];     // "menu_returntogame"
-extern const char D_004638F8[];     // "menu_recall"
-extern const char D_00463908[];     // "menu_loadgame"
-extern const char D_00463918[];     // "menu_option"
-extern const char D_00463928[];     // "menu_changeplayers"
-extern const char D_00463940[];     // "menu_kickplayers"
-extern const char D_00463958[];     // "menu_exittomenu"
-extern const char D_00463968[];     // "menu_levelwarp"
-extern const char D_00463990[];     // "Clean Up"
-extern const char D_004639A0[];     // "menu_restartrace"
-extern const char D_004639B8[];     // "menu_quitrace"
-extern const char D_004639C8[];     // "menu_moremenu"
 static inline void fadeMusic()
 {
     if (soundGetStreamPlayStatus(0) & 0x40)
@@ -342,15 +312,17 @@ static inline char *pickText(bool c, char *a, char *b) { return c ? a : b; }
 // A frame of the pause menu: the lines that depend on the network game, the questions that are open (leaving a network game, leaving to the main menu,
 // keeping the changed settings; menuNm 51), the drawing, and what the accept and the back button do in the menu shown (menuNm 0 the pause menu, 1 the
 // level list, 2 options, 3 the controls, 4 the players to throw out, 5 communication).
+// Names, because retail has these five texts elsewhere: written out here, tools/eecc.py keeps them in one piece with the texts around them.
+extern const char D_004638E0[], D_00463968[], D_00463990[], D_00463918[], D_004639A0[];     // "menu_returntogame", "menu_levelwarp", "Clean Up", "menu_option", "menu_restartrace"
 void pauseMenuFrameRun()
 {
     int n = 0;
     while (mainMenu[n].name)
         n++;
     for (int i = 0; mainMenu[i].name; i++) {
-        if (!strcmp(mainMenu[i].name, D_00463958) || !strcmp(mainMenu[i].name, "menu_exitmultiplayer"))
-            mainMenu[i].name = pickText(netNetworkMode, (char *)"menu_exitmultiplayer", (char *)D_00463958);
-        if (!strcmp(mainMenu[i].name, D_00463940)) {
+        if (!strcmp(mainMenu[i].name, "menu_exittomenu") || !strcmp(mainMenu[i].name, "menu_exitmultiplayer"))
+            mainMenu[i].name = pickText(netNetworkMode, (char *)"menu_exitmultiplayer", "menu_exittomenu");
+        if (!strcmp(mainMenu[i].name, "menu_kickplayers")) {
             if (netNetworkMode && netGetLocalPlayerNm(0) == 0) {
                 if (connectedPlayers() > 1)
                     mainMenu[i].flags &= ~1;
@@ -413,18 +385,18 @@ void pauseMenuFrameRun()
         return;
     }
     for (int i = 0; menu_004842D4[i].name; i++) {
-        if (!strcmp(menu_004842D4[i].name, D_00463908) || !strcmp(menu_004842D4[i].name, D_004637C8)) {
+        if (!strcmp(menu_004842D4[i].name, "menu_loadgame") || !strcmp(menu_004842D4[i].name, "menu_controls")) {
             if (netNetworkMode)
                 menu_004842D4[i].color = 5;
             else
                 menu_004842D4[i].color = 0;
-        } else if (!strcmp(menu_004842D4[i].name, D_004638F8)) {
+        } else if (!strcmp(menu_004842D4[i].name, "menu_recall")) {
             if (player[netGetLocalPlayerNm(0)].hp <= 0.0f || DLG_Active() || engineTaskActive("jumpgate") || !cameraFollows() ||
-                (player[netGetLocalPlayerNm(0)].creature && ((Player *)player[netGetLocalPlayerNm(0)].creature)->f530))
+                (player[netGetLocalPlayerNm(0)].creature && ((Player *)player[netGetLocalPlayerNm(0)].creature)->vehicle))
                 menu_004842D4[i].color = 5;
             else
                 menu_004842D4[i].color = 0;
-        } else if (!strcmp(menu_004842D4[i].name, D_00463928)) {
+        } else if (!strcmp(menu_004842D4[i].name, "menu_changeplayers")) {
             if (!(gameCheckNoSaveZone() || netNetworkMode || DLG_Active() || !cameraFollows()))
                 menu_004842D4[i].color = 0;
             else
@@ -469,7 +441,7 @@ void pauseMenuFrameRun()
                 closeMenu();
             else if (!strcmp(menu_004842D4[line].name, "menu_savegame"))
                 MC_SaveGameBrowser(menuPlayerNm);
-            else if (!strcmp(menu_004842D4[line].name, D_00463908)) {
+            else if (!strcmp(menu_004842D4[line].name, "menu_loadgame")) {
                 closeMenu();
                 MC_LoadGameBrowser(menuPlayerNm, 1);
             } else if (!strcmp(menu_004842D4[line].name, D_00463968)) {
@@ -483,7 +455,7 @@ void pauseMenuFrameRun()
                         break;
                 }
                 menuSetPos(menu_004842D4, menu_004842D4[i].name ? i : lastWarpPos);
-            } else if (!strcmp(menu_004842D4[line].name, D_00463940)) {
+            } else if (!strcmp(menu_004842D4[line].name, "menu_kickplayers")) {
                 for (int i = 0; i < 4; i++)
                     kickMenu[i + 1].name = 0;
                 int n = 1;
@@ -498,17 +470,17 @@ void pauseMenuFrameRun()
                 menu_004842D4 = kickMenu;
                 menuNm_004842D0 = 4;
                 coreInterfaceFlare(0);
-            } else if (!strcmp(menu_004842D4[line].name, D_004638F8))
+            } else if (!strcmp(menu_004842D4[line].name, "menu_recall"))
                 msgHudRecall(menuPlayerNm);
             else if (!strcmp(menu_004842D4[line].name, "Enter Shop")) {
                 shopStart(0, 0, 1);
                 debugClearStartMenu();
             } else if (!strcmp(menu_004842D4[line].name, D_00463990))
                 cleanUp();
-            else if (!strcmp(menu_004842D4[line].name, D_00463958) || !strcmp(menu_004842D4[line].name, "menu_exitmultiplayer")) {
+            else if (!strcmp(menu_004842D4[line].name, "menu_exittomenu") || !strcmp(menu_004842D4[line].name, "menu_exitmultiplayer")) {
                 coreInterfaceFlare(0);
                 exitToMenuMode = 1;
-            } else if (!strcmp(menu_004842D4[line].name, D_00463928))
+            } else if (!strcmp(menu_004842D4[line].name, "menu_changeplayers"))
                 MC_ChangePlayers(menuPlayerNm, textGetString("MemcardPlayerChangerPost"), 4, 1, 0);
             else if (!strcmp(menu_004842D4[line].name, D_00463918)) {
                 menuNm_004842D0 = 2;
@@ -518,11 +490,11 @@ void pauseMenuFrameRun()
                 {
                 strcpy(levelName, "lava3");
                 startLevel();
-            } else if (!strcmp(menu_004842D4[line].name, D_004639B8))
+            } else if (!strcmp(menu_004842D4[line].name, "menu_quitrace"))
                 {
                 strcpy(levelName, "lava2");
                 startLevel();
-            } else if (!strcmp(menu_004842D4[line].name, D_004639C8)) {
+            } else if (!strcmp(menu_004842D4[line].name, "menu_moremenu")) {
                 coreInterfaceFlare(0);
                 menu_004842D4 = mainMenu;
             }
@@ -545,10 +517,10 @@ void pauseMenuFrameRun()
             break;
         }
         case 2:
-            if (!strcmp(menu[line].name, D_004637C8)) {
+            if (!strcmp(menu[line].name, "menu_controls")) {
                 menuNm_004842D0 = 3;
                 menu_004842D4 = preConfigure;
-            } else if (!strcmp(menu_004842D4[line].name, D_00463870)) {
+            } else if (!strcmp(menu_004842D4[line].name, "menu_comm")) {
                 menuNm_004842D0 = 5;
                 menu_004842D4 = commMenu;
             }
@@ -631,7 +603,7 @@ void debugCheckForPauseMenuStart(void)
                 } else {
                     menu_004842D4 = mainMenu;
                 }
-                if (strcmp(levelName + 0x51, D_004842F0) == 0)
+                if (strcmp(levelName + 0x51, "lava3") == 0)
                     useRaceMenu = 1;
                 else
                     useRaceMenu = 0;
@@ -641,7 +613,7 @@ void debugCheckForPauseMenuStart(void)
                 menuNm_004842D0 = 0;
                 coreInterfaceFlare(0);
                 debugPauseMenuOn = 1;
-                engineAddTask(pauseMenuFrameRun, 0x34, (char *)D_00463DD8, 1);
+                engineAddTask(pauseMenuFrameRun, 0x34, "pauseMenu", 1);
                 waitNetExitCount = 0;
                 return;
             }

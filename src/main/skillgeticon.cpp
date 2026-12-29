@@ -2,8 +2,6 @@
 // untouched; the lump and texture names are the retail rodata strings.
 void *lumpFindResource(char *lump, char *tex);
 
-extern char D_00463310[];
-extern char D_00463320[];
 
 #define ICON(C, A, B) \
     extern char D_##A[]; \
@@ -18,7 +16,7 @@ public:
 
 void *Skill::getIcon()
 {
-    return lumpFindResource(D_00463310, D_00463320);
+    return lumpFindResource("icons.lmp", "icblank.tex");
 }
 
 ICON(SkillShock, 004778A8, 004778B8)

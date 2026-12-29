@@ -10,8 +10,6 @@
 extern ParticleDef summonskeletonParticle1;
 extern ParticleDef summonskeletonParticle2;
 extern char *skelightParams[][2];   // per player: the parameters of the skelight that player summons
-extern char D_00486358[];           // "fx.lmp"
-extern char D_00478A70[];           // the summoning sound
 extern unsigned int eRandState;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 void *blockAlloc(int size);
@@ -129,7 +127,7 @@ Spell *SkillSummonSkeleton::cast(int rank, Creature *c, Point3 at, short heading
         if (c->flags & 0x40)
             minion->f55 = ((Player *)c)->slot;
     }
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486358, D_00478A70), at, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_sumskel.anm"), at, 1.0f);
     if (!minion)
         return 0;
     return new (blockAlloc(sizeof(SpellSummonSkeleton))) SpellSummonSkeleton(rank, c, this, minion);

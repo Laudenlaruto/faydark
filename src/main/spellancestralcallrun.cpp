@@ -18,8 +18,6 @@ void soundMakePersistant(int id);
 extern int playersAlive[];
 extern int nmPlayersAlive;
 extern ParticleDef callParticle;
-extern char D_00478958[];       // the thunder
-extern char D_00478970[];       // the humming that lasts as long as the call
 
 // The skill, as far as run reads it: the vptr sits at 0x60.
 struct CallSkill {
@@ -68,7 +66,7 @@ void SpellAncestralCall::run(Point3 p, short heading)
                 soundStopSound(target->spellSound);
                 target->spellSound = -1;
             }
-            target->f578 = (PlayerState)2;
+            target->action = PLAYER_IDLE;
             called = 1;
         } else {
             Point3 left, right;
@@ -80,12 +78,12 @@ void SpellAncestralCall::run(Point3 p, short heading)
             for (int i = 0; i < 3; i++) {
                 if (frameNm - startFrame == times.frame[i]) {
                     if (target->spellSound == -1 && i == 0) {
-                        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", D_00478958), target, 1.0f);
-                        target->spellSound = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", D_00478970), target, 1.0f);
+                        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_lightstart.anm"), target, 1.0f);
+                        target->spellSound = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_lightloop.anm"), target, 1.0f);
                         soundMakePersistant(target->spellSound);
                     }
                     if (i == 1)
-                        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", D_00478958), target, 1.0f);
+                        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_lightstart.anm"), target, 1.0f);
                     if (!lightning[i])
                         lightning[i] = P_StartLightning(sky, to[i], 0x168, 5, 15.9f, 8.5f, 0x5E808080);
                 }

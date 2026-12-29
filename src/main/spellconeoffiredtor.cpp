@@ -37,8 +37,6 @@ void *lumpFindResource(char *lump, char *name);
 struct AnimationHeader;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 void soundStopSound(int id);
-extern char D_004864A0[];   // "fx.lmp"
-extern char D_00479480[];   // "spel_ew_cfire_end.anm"
 
 void blockFree(void *p);
 
@@ -57,5 +55,5 @@ SpellConeOfFire::~SpellConeOfFire()
     soundStopSound(sound);
     sound = -1;
     lightDeactivate(&light);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004864A0, D_00479480), caster->pos, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_cfire_end.anm"), caster->pos, 1.0f);
 }

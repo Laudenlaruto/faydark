@@ -10,8 +10,6 @@ void soundMakePersistant(int id);
 void *lumpFindResource(char *lump, char *name);
 struct AnimationHeader;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
-extern char D_004862C8[];   // "fx.lmp"
-extern char D_004785E8[];   // "spel_ew_flares.anm"
 class GameObject;
 void objectUpdateInGrid(GameObject *o);
 void lightAdd(struct Light *l);
@@ -182,7 +180,7 @@ SpellFireFlares::SpellFireFlares(int r, Creature *c, Point3 at, Skill *s) : Spel
         if (f)
             listOnewayLink(&flares, (ListHead *)f, f);
     }
-    sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862C8, D_004785E8), caster->pos, 1.0f);
+    sound = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_flares.anm"), caster->pos, 1.0f);
     soundMakePersistant(sound);
 }
 

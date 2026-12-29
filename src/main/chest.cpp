@@ -38,10 +38,6 @@ int Chest::msg_load(char *buf)
     return buf - start;
 }
 
-extern char D_00485398[];   // "cellar1"
-extern char D_00485420[];   // "tutor"
-extern char D_00485438[];   // "gold"
-extern char D_00485440[];   // "bomb"
 extern char layoutPadding1234567890abcdef[];
 
 Chest::Chest(Point3 pos, short h, char **tags, int type) : GameObject(pos, chestResourceList[type], tags)
@@ -50,19 +46,19 @@ Chest::Chest(Point3 pos, short h, char **tags, int type) : GameObject(pos, chest
     heading = h;
     f59 = type;
     f58 = eRand() < 2000;
-    if (!strcmp(levelName + 0x51, D_00485398) || !strcmp(levelName + 0x51, D_00485420))
+    if (!strcmp(levelName + 0x51, "cellar1") || !strcmp(levelName + 0x51, "tutor"))
         f58 = 0;
-    char *key = D_00485438;
+    char *key = "gold";
     if (findTagString(key, 0))
         mult = findTagFloat(key, 0);
-    if (findTagInt(D_00485440, 0))
+    if (findTagInt("bomb", 0))
         f58 = 1;
     if (levelFlags & 0x10000)
         mult += mult;
     if (levelFlags & 0x8000)
         mult *= 3.0f;
     f4C = (int)((int)(eRand() % 12 + 12) * mult * gameTreasureRamp());
-    if (!strcmp(levelName + 0x51, D_00485420))
+    if (!strcmp(levelName + 0x51, "tutor"))
         f4C = 0;
     flags |= 0x100018;
     height = 25.0f;

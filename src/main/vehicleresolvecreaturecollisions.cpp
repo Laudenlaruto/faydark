@@ -86,7 +86,7 @@ void Vehicle::resolveCreatureCollisions()
         o = s;
         findTouching(o, found, 64);
         for (int j = 0; found[j]; j++) {
-            if ((found[j]->flags & 0x40) && ((Player *)found[j])->f530)
+            if ((found[j]->flags & 0x40) && ((Player *)found[j])->vehicle)
                 continue;
             if (found[j] == s)
                 continue;

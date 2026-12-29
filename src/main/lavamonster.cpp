@@ -161,7 +161,6 @@ void LavaMonster::setState(int newState)
 }
 
 extern GameObject::resourceMap lavaMonsterResourceMap[];
-extern char D_0046D7B8[];       // "lb_block"
 extern "C" int strcasecmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 void objectUpdateInGrid(GameObject *o);
@@ -186,7 +185,7 @@ LavaMonster::LavaMonster(Point3 pos, short heading, char **tags, char *name)
     f58[0] = 1.0f;
     speedScale = (float)(int)eRand() * 0.0000152587890625f * 0.2f + 0.9f;
     f418 = 0;
-    if (!strcasecmp(name, D_0046D7B8))
+    if (!strcasecmp(name, "lb_block"))
         f418 = 1;
     setParameters(3.0f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
     chunkSet = eRand() % 15;

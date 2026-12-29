@@ -1,13 +1,11 @@
 // SkillArchery (main/SkillArchery).
 #include "skill.h"
 
-extern const char D_00478568[];  // "archery_rankdesc"
 
-extern const char D_004862B0[];  // "archery"
 
 SkillArchery::SkillArchery() : Skill(30, 3)
 {
-    name = D_004862B0;
+    name = "archery";
     f04 = 0;
 }
 
@@ -24,7 +22,7 @@ void SkillArchery::initRamps()
 void SkillArchery::getRankDescription(unsigned short *buf, int level)
 {
     float v = getRankValue(0, level);
-    usprintf(buf, textGetString((char *)D_00478568), v, 0, 0, 0, 0, 0, 0, 0);
+    usprintf(buf, textGetString("archery_rankdesc"), v, 0, 0, 0, 0, 0, 0, 0);
 }
 
 float SkillArchery::getEnergyCost(int level)

@@ -2,8 +2,6 @@
 #include "skill.h"
 #include "particle.h"
 
-extern const char D_00478E18[];
-extern const char D_00478E30[];
 
 // The text about the skill at a rank.
 void SkillHolyShield::getRankDescription(unsigned short *buf, int level)
@@ -11,9 +9,9 @@ void SkillHolyShield::getRankDescription(unsigned short *buf, int level)
     int a = getRankValue(0, level);
     int b = getRankValue(1, level);
     if (b >= 2)
-        usprintf(buf, textGetString((char *)D_00478E18), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString("holyshield_rankdesc2"), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
     else
-        usprintf(buf, textGetString((char *)D_00478E30), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString("holyshield_rankdesc"), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
 }
 
 // The particles of the unit.

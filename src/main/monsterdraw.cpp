@@ -48,14 +48,12 @@ void WoodElfSoldier::msg_draw()
     drawArrow();
 }
 
-extern char D_004858C0[];
-extern char D_004858D0[];
 void *lumpFindResource(char *name, char *type);
 
 _modelHeader *VampireLord::getModel()
 {
     if (hasCustomModel)
-        return (_modelHeader *)lumpFindResource(D_004858C0, D_004858D0);
+        return (_modelHeader *)lumpFindResource("bat.lmp", "bat.vif");
     return (_modelHeader *)resources[1].anim;
 }
 

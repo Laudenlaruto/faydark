@@ -27,7 +27,6 @@ extern char tempPlayerStruct[];
 extern Point3 originalPos[];
 extern short originalYaw[4];
 extern unsigned char gameOver;
-extern char D_00474A68[];
 int jumpGateSaveFootPrint(void);
 extern "C" char *strcpy(char *, const char *);
 int netGetLocalPlayerNm(int i);

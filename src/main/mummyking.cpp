@@ -119,24 +119,6 @@ inline DustDevil::DustDevil(Point3 pos) : GameObject(pos, 0, 0)
 
 __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
 
-#ifdef NONMATCHING
-// 34/54 aligned: retail keeps this+0x50 (the second list head) in a fifth saved register from before the GameObject constructor.
-// Follows a, and b when given, for 360 frames.
-MummySnake::MummySnake(Point3 pos, short heading, GameObject *a, GameObject *b, AnimationHeader *anim_)
-    : GameObject(pos, 0, 0)
-{
-    flags |= 9;
-    targets[0].first = 0;
-    targets[1].first = 0;
-    anim = anim_;
-    listOnewayLink(&targets[0], (ListHead *)a, a);
-    if (b)
-        listOnewayLink(&targets[1], (ListHead *)b, b);
-    endFrame = frameNm + 0x168;
-    objectAddToRunList(this);
-}
-#endif
-
 // 48/57 aligned (DustDevil::DustDevil inlines as in retail): retail keeps `who` in s1 and `tag` in s2 (ours swapped) and takes
 // &owner before the vtable store.
 // Spawns a mummy once its DustDevil's wait is over, and ends when the mummy dies or `who` does.

@@ -47,8 +47,6 @@ extern int delayCount;
 extern int saveCheckPointCount;
 extern unsigned char saveConfigEndGame;
 extern int gameBailFromGameLoop;
-extern char D_00474CC8[];
-extern char D_00485A78[];
 void newMode(int mode, int keep);
 void pushPause(void);
 int engineTaskActive(char *name);
@@ -76,8 +74,8 @@ void MC_SaveConfigSilent(int flags, int endGame)
 void MC_ResetAutoCheckPointSave(char *level)
 {
     if (asyncMode != 7 && asyncMode != 3) {
-        if (engineTaskActive(D_00474CC8) == 0) {
-            if (strcmp(level, D_00485A78) == 0)
+        if (engineTaskActive("deathTask") == 0) {
+            if (strcmp(level, "arena1") == 0)
                 saveCheckPointCount = 10;
             else
                 saveCheckPointCount = 1;
@@ -208,8 +206,6 @@ extern int MC_CheckPointAge;
 extern int gameRecallInhibit;
 extern int gameNoDraw;
 extern char engineCurrentLevelName[];
-extern char D_00485AD0[];
-extern char D_00474D00[];
 extern "C" void scePrintf(const char *fmt, ...);
 extern "C" char *strstr(const char *, const char *);
 void MC_SaveCheckPoint(int a, int b, int c);
@@ -240,16 +236,16 @@ void mcHeartBeatRun(void)
         return;
     if (asyncMode != -1 || saveCheckPointCount <= 0 || frontEndRunning != 0)
         return;
-    if (gameRecallInhibit != 0 && strcmp(engineCurrentLevelName, D_00485A78) != 0)
+    if (gameRecallInhibit != 0 && strcmp(engineCurrentLevelName, "arena1") != 0)
         return;
     if (gameNoDraw != 0 || !cameraFollows())
         return;
-    if (strstr(engineCurrentLevelName, D_00485AD0) != 0 || gamePause != 0)
+    if (strstr(engineCurrentLevelName, "kelsel") != 0 || gamePause != 0)
         return;
     if (saveCheckPointCount == 0x63) {
         saveCheckPointCount = 0;
     } else if (--saveCheckPointCount == 0) {
-        scePrintf(D_00474D00);
+        scePrintf("mcHeartBeat RUN\n");
         MC_SaveCheckPoint(0, 1, 0);
     }
 }
@@ -518,7 +514,6 @@ PlayerGold *MC_GetRamPlayerPtr(int i)
     return 0;
 }
 
-extern char D_00474E48[];
 extern char whichPad;
 int runConfigure(int a, unsigned short *text, int b);
 
@@ -526,7 +521,7 @@ int runConfigure(int a, unsigned short *text, int b);
 void asyncConfigure(void)
 {
     unsigned short buf[0x80];
-    usprintf(buf, textGetString(D_00474E48), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    usprintf(buf, textGetString("ConfigTitle"), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     whichPad = 0;
     int r = runConfigure(1, buf, 0);
     if (r != 0 && r != 2) {
@@ -595,9 +590,6 @@ struct SortedDirEntry {         // sortedDir: the directory in slot order, 0x40 
 extern SortedDirEntry sortedDir[];
 extern int sortedDirCount;
 extern "C" int sscanf(const char *s, const char *fmt, ...);
-extern char D_004753C8[];
-extern char D_00474BE8[];
-extern char D_00485B78[];
 
 // Writes the name of the first "slot%d" number (up to 63) that no save in the directory uses.
 void getBestSlotName(char *out)
@@ -609,14 +601,14 @@ void getBestSlotName(char *out)
     for (n = 0; n < 0x40; n++) {
         for (i = 0; i < sortedDirCount; i++) {
             strcpy(tmp, names + i * 0x40 + 0xC);
-            sscanf(tmp, D_00485B78, &found);
+            sscanf(tmp, "slot%d", &found);
             if (found == n)
                 break;
         }
         if (i == sortedDirCount)
             break;
     }
-    sprintf(out, D_004753C8, D_00474BE8, n);
+    sprintf(out, "%s_slot%d", "BASLUS-20565", n);
 }
 
 void MCA_Process(int *error);
@@ -799,10 +791,7 @@ done:
     return 0;
 }
 
-extern char D_00474E70[];
 extern char D_00485B18[];
-extern char D_00485BA8[];
-extern char D_00485BD8[];
 extern int MCA_Port;
 extern int MCA_Slot;
 extern "C" int scePadGetSlotMax(int port);
@@ -811,7 +800,7 @@ char *getSlotName(int port, int slot, char *maxSlots);
 // The memory card title: the "MemcardPS2" text with the name of the current slot.
 unsigned short *memcardTitle(unsigned short *buf)
 {
-    unsigned short *fmt = textGetString(D_00474E70);
+    unsigned short *fmt = textGetString("MemcardPS2");
     usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     return buf;
 }
@@ -827,18 +816,15 @@ char *getSlotName(int port, int slot, char *maxSlots)
     if (port != -1 && slot != -1) {
         int max = maxSlots ? maxSlots[port] : scePadGetSlotMax(port);
         if (max >= 2)
-            sprintf(name, D_00485BD8, port + 1, slot + 'A');
+            sprintf(name, "%d-%c", port + 1, slot + 'A');
         else
-            sprintf(name, D_00485BA8, port + 1);
+            sprintf(name, "%d", port + 1);
     } else {
         name[0] = D_00485B18[0];
     }
     return name;
 }
 
-extern char D_00475390[]; // "memcardLoadGame"
-extern char D_004753A0[]; // "Memcard2OverwriteMsg"
-extern char D_004753B8[]; // "Memcard3SaveMsg"
 extern int browserOverwrite;
 extern float progress;
 
@@ -849,13 +835,13 @@ void drawProgress(void)
     rectangleDraw(0x77, 0x105, (int)progress + 0x77, 0x10F, 6, ((int)((float)flareAlpha_00486CB0 * 0.0078125f * 128.0f) << 24) | 0x276B7F);
     rectangleDraw(0x77, 0x103, 0x209, 0x111, 6, ((int)((float)flareAlpha_00486CB0 * 0.0078125f * 64.0f) << 24) | 0x141414);
     if (asyncMode == 3) {
-        unsigned short *fmt = textGetString(D_00475390);
+        unsigned short *fmt = textGetString("memcardLoadGame");
         usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     } else if (browserOverwrite != 0) {
-        unsigned short *fmt = textGetString(D_004753A0);
+        unsigned short *fmt = textGetString("Memcard2OverwriteMsg");
         usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     } else {
-        unsigned short *fmt = textGetString(D_004753B8);
+        unsigned short *fmt = textGetString("Memcard3SaveMsg");
         usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     }
     hudShowMsg(0, buf, 0, flareAlpha_00486CB0, 0, 0);

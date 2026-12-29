@@ -14,14 +14,6 @@ int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 int P_CreateParticleSystem();
 int sprintf(char *buf, const char *fmt, ...);
-extern char D_00486340[];   // "fx.lmp"
-extern char D_004788D0[];
-extern char D_004788E8[];
-extern char D_004788F8[];
-extern char D_00478908[];
-extern char D_00478918[];
-extern char D_00478928[];
-extern char D_00478938[];
 extern unsigned int syncRandState;
 extern int frameNm;
 
@@ -118,21 +110,21 @@ SpellAncestralCall::SpellAncestralCall(int r, Creature *c, Skill *s) : Spell(r, 
     char name[0x40];
     target = c;
     time = 0.0f;
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486340, D_004788D0), (GameObject *)c, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_bw_ancestral.anm"), (GameObject *)c, 1.0f);
     if (player[target->slot].animSet == 0)
-        sprintf(name, D_004788E8);
+        sprintf(name, "ohw_warcry.anm");
     else if (player[target->slot].animSet == 5)
-        sprintf(name, D_004788F8);
+        sprintf(name, "nw_warcry.anm");
     else if (player[target->slot].animSet == 2)
-        sprintf(name, D_00478908);
+        sprintf(name, "dha_warcry.anm");
     else if (player[target->slot].animSet == 1)
-        sprintf(name, D_00478918);
+        sprintf(name, "dhs_warcry.anm");
     else if (player[target->slot].animSet == 3)
-        sprintf(name, D_00478928);
+        sprintf(name, "l_warcry.anm");
     else if (player[target->slot].animSet == 7)
-        sprintf(name, D_00478938);
+        sprintf(name, "dw_warcry.anm");
     else
-        sprintf(name, D_004788F8);
+        sprintf(name, "nw_warcry.anm");
     animAddOneShot((AnimationState *)target->animation, (AnimationHeader *)lumpFindResource(*target->resources, name), 0.1f, 0.1f, 0x22);
     if (!(caster->flags & 0x20000)) {
         new (blockAlloc(0xBC)) LightEffect(target->pos + Point3(0.0f, 0.0f, 36.0f), 0.0f, 155.0f, 255.0f, -96.0f, 0.0f, 0.0f, 0.0f, 0.0f, 180.0f, 144.0f, 0.0f, 5.0f,

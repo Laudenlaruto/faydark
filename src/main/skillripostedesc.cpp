@@ -2,7 +2,6 @@
 #include "skill.h"
 #include "particle.h"
 
-extern const char D_004786C0[];  // "riposte_rankdesc"
 
 static inline int scaleRound(int a, float k)
 {
@@ -16,7 +15,7 @@ void SkillRiposte::getRankDescription(unsigned short *buf, int level)
 {
     int a = getRankValue(0, level);
     int c = getRankValue(1, level);
-    usprintf(buf, textGetString((char *)D_004786C0), (float)a, (float)scaleRound(a, 0.2f), (float)c, 0, 0, 0, 0, 0);
+    usprintf(buf, textGetString("riposte_rankdesc"), (float)a, (float)scaleRound(a, 0.2f), (float)c, 0, 0, 0, 0, 0);
 }
 
 // The particles of the unit.

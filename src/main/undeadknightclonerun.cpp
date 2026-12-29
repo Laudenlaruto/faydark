@@ -15,12 +15,6 @@ void modelGetCharAttachmentMatrix(_modelHeader *m, Point3 pos, short heading, An
 extern GameObject::resourceMap udkResourceMap[];
 extern ParticleDef udkParticle3, udkParticle4;
 extern char levelName[];        // (the short name of the level at 0x51)
-extern const char D_004858B8[]; // "battle3"
-extern char D_004858A0[];       // "udk.lmp"
-extern char D_00473210[];       // "sword.vif"
-extern char D_00473220[];       // "sword.tex"
-extern char D_00473230[];       // "shield.vif"
-extern char D_00473240[];       // "shield.tex"
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
@@ -80,7 +74,7 @@ void UndeadKnightClone::msg_run()
                 setState(17);
             else
                 steerAndRouteToEnemy();
-        } else if (!enemyInZone(300.0f, 0x7FFF) && strcmp(levelName + 0x51, D_004858B8) == 0) {
+        } else if (!enemyInZone(300.0f, 0x7FFF) && strcmp(levelName + 0x51, "battle3") == 0) {
             setState(10);
         } else {
             steerAndRouteToEnemy();
@@ -190,11 +184,11 @@ void UndeadKnightClone::msg_run()
             f9FC = 0;
             Matrix34 sword;
             modelGetCharAttachmentMatrix((_modelHeader *)udkResourceMap[1].anim, pos, heading, &animation, 0, &sword, speedScale);
-            new (blockAlloc(sizeof(PhProp))) PhProp(Point3(0.0f, 0.0f, 0.0f), &sword, D_004858A0, D_00473210, D_00473220, 1, 0x4101, 0, speedScale);
+            new (blockAlloc(sizeof(PhProp))) PhProp(Point3(0.0f, 0.0f, 0.0f), &sword, "udk.lmp", "sword.vif", "sword.tex", 1, 0x4101, 0, speedScale);
             fA88 = 0;
             Matrix34 shield;
             modelGetCharAttachmentMatrix((_modelHeader *)udkResourceMap[1].anim, pos, heading, &animation, 1, &shield, speedScale);
-            new (blockAlloc(sizeof(PhProp))) PhProp(Point3(0.0f, 0.0f, 0.0f), &shield, D_004858A0, D_00473230, D_00473240, 1, 0x4101, 0, speedScale);
+            new (blockAlloc(sizeof(PhProp))) PhProp(Point3(0.0f, 0.0f, 0.0f), &shield, "udk.lmp", "shield.vif", "shield.tex", 1, 0x4101, 0, speedScale);
             objectAddToDeleteList(this);
             objectRemoveFromRunList(this);
         }

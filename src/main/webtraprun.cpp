@@ -52,7 +52,7 @@ void WebTrap::msg_run()
         } else if (f84 == 49 && (((GameObject *)f88.first->object)->flags & 0x20)) {
             ((Creature *)f88.first->object)->slideSpeed = 0.0f;
         }
-        if (f94 < frameNm && (((GameObject *)f88.first->object)->flags & 0x40) && ((Player *)f88.first->object)->f578 == 1) {
+        if (f94 < frameNm && (((GameObject *)f88.first->object)->flags & 0x40) && ((Player *)f88.first->object)->action == PLAYER_ATTACKING) {
             if (f98 >= 2)
                 f98--;
             else

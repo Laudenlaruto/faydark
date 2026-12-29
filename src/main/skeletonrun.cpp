@@ -8,8 +8,6 @@ void *blockAlloc(int size);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern float worldDifficulty;
 extern Skill *skills[];
-extern char D_00485910[];       // the lump of the bow's sounds
-extern const char D_00474088[]; // the sound's name, with a number
 
 // The arrows of the ranger skills, by what is used.
 class ColdArrowProjectile {
@@ -156,8 +154,8 @@ void Skeleton::msg_run()
                 vel *= 400.0f;
                 vel += randomPoint(this) * 48.0f;
                 char name[0x40];
-                sprintf(name, D_00474088, (eRand() & 3) + 1);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485910, name), this, 1.0f);
+                sprintf(name, "swsh_arrow%d.anm", (eRand() & 3) + 1);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
                 switch ((int)fD0) {
                 case 1:
                     new (blockAlloc(sizeof(ColdArrowProjectile))) ColdArrowProjectile(from, yaw, this, (int)worldDifficulty, skills[44]);

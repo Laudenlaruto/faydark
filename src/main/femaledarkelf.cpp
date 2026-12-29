@@ -119,8 +119,6 @@ void FemaleDarkElf::initType(bool flag)
 }
 
 extern GameObject::resourceMap femDarkElfResourceMap[];
-extern const char D_004770D0[]; // "femaledarkelfsoldier"
-extern const char D_004770E8[]; // "femaledarkelfnecro"
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 void animAdd(AnimationState *a, AnimationHeader *h, int mode);
@@ -138,9 +136,9 @@ FemaleDarkElf::FemaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
     active = 0;
     state = 0;
     f3C0 = eRand() & 1;
-    if (!strticmp(kind, D_004770D0))
+    if (!strticmp(kind, "femaledarkelfsoldier"))
         f3C0 = 0;
-    else if (!strticmp(kind, D_004770E8))
+    else if (!strticmp(kind, "femaledarkelfnecro"))
         f3C0 = 1;
     fD0 = 0;
     f3C4 = 0;

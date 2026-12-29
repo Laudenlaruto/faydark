@@ -6,9 +6,6 @@
 #include "netlobby.h"
 
 extern GameObject::resourceMap gnomeResourceMap[];
-extern const char D_0046F310[];  // "gnomesoldier"
-extern const char D_0046F320[];  // "gnomeworker"
-extern const char D_0046F330[];  // "gnomepeasant"
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
@@ -32,11 +29,11 @@ Gnome::Gnome(Point3 pos, short heading, char **tags, char *name) : Creature(pos,
     charmTimer = -1;
     setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
     f3C4 = eRand() % 3;
-    if (!strticmp(name, D_0046F310))
+    if (!strticmp(name, "gnomesoldier"))
         f3C4 = 0;
-    else if (!strticmp(name, D_0046F320))
+    else if (!strticmp(name, "gnomeworker"))
         f3C4 = 1;
-    else if (!strticmp(name, D_0046F330))
+    else if (!strticmp(name, "gnomepeasant"))
         f3C4 = 2;
     initType();
     activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);

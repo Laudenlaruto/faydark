@@ -14,7 +14,6 @@ extern int drawFrameNm;
 extern int halos;
 extern int nmHalos;
 extern int coreInterfaceFadeUpVal[4];
-extern char D_00474630[];
 extern char loadName[];
 
 int DLG_Active();
@@ -23,7 +22,7 @@ int gameCheckPlayerAlive();
 
 int textureGetCacheBufferSize() { return uncompCacheAlloc ? 0x500100 : 0; }
 void texturePrepareToLockCacheBuffer() { textureUncompBufferLocked = 1; }
-char *soundGetGlobalDialogFilename() { return D_00474630; }
+char *soundGetGlobalDialogFilename() { return "mouth.vat"; }
 void soundSetMusicDuckAmount(float f) { desiredMusicDuckAmount = 1.0f - f; }
 int hudInfoMessageShowing() { return infoMessageTimer != 0; }
 int commandQueueEmpty() { return queueStart == queueEnd; }

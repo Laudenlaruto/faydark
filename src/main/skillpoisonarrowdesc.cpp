@@ -2,8 +2,6 @@
 #include "skill.h"
 #include "particle.h"
 
-extern const char D_004782F8[];
-extern const char D_00478310[];
 
 // The text about the skill at a rank.
 void SkillPoisonArrow::getRankDescription(unsigned short *buf, int level)
@@ -12,9 +10,9 @@ void SkillPoisonArrow::getRankDescription(unsigned short *buf, int level)
     int y = getRankValue(2, level);
     int z = getRankValue(3, level);
     if (y == 1)
-        usprintf(buf, textGetString((char *)D_004782F8), (float)x, (float)y, (float)z, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString("poisonarrow_rankdesc1"), (float)x, (float)y, (float)z, 0, 0, 0, 0, 0);
     else
-        usprintf(buf, textGetString((char *)D_00478310), (float)x, (float)y, (float)z, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString("poisonarrow_rankdesc2"), (float)x, (float)y, (float)z, 0, 0, 0, 0, 0);
 }
 
 // The particles of the unit.

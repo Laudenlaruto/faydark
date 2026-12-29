@@ -5,9 +5,7 @@
 #include "vec.h"
 #include "math3d.h"
 
-extern char D_00486500[];       // "fx.lmp"
-extern char D_004797C0[];       // the skull mesh
-extern char D_004797D0[];       // the skull texture
+extern char D_00486500[];       // "fx.lmp", as a name: written out it lands behind the guards of the two maps, retail has it before them
 extern HaloDef D_004797E0;
 struct Ambient {
     short v[4];
@@ -30,8 +28,8 @@ public:
 // Draws the spinning skull with its halo and a bluish ambient light.
 void HolyBolt::msg_draw()
 {
-    static ResourceMap skullVif(D_00486500, D_004797C0);
-    static ResourceMap skullTex(D_00486500, D_004797D0);
+    static ResourceMap skullVif(D_00486500, "skull.vif");
+    static ResourceMap skullTex(D_00486500, "skull.tex");
     _modelHeader *model = (_modelHeader *)skullVif.get();
     _texture *tex = (_texture *)skullTex.get();
     HaloDef halo = D_004797E0;

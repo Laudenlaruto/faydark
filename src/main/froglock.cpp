@@ -59,8 +59,6 @@ int Froglock::bCrossingWater()
 }
 
 extern GameObject::resourceMap froglockResourceMap[];
-extern const char D_0046F120[];     // "froglocktrident"
-extern const char D_0046F130[];     // "froglockblowgun"
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
@@ -80,11 +78,11 @@ Froglock::Froglock(Point3 pos, short heading, char **tags, char *name) : Creatur
     active = 0;
     state = 0;
     f3C0 = 0x11;
-    if (!strticmp(name, D_0046F120)) {
+    if (!strticmp(name, "froglocktrident")) {
         f3C0 = 0x11;
         if ((int)eRand() * 0.0000152587890625f < 0.1f)
             fD0 = (GameObject *)((eRand() & 1) + 1);
-    } else if (!strticmp(name, D_0046F130)) {
+    } else if (!strticmp(name, "froglockblowgun")) {
         f3C0 = 0x10;
         if ((int)eRand() * 0.0000152587890625f < 0.1f)
             fD0 = (GameObject *)((eRand() & 3) + 1);

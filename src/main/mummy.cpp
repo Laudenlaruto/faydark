@@ -193,7 +193,6 @@ void Mummy::initType(bool flag)
     }
 }
 
-extern const char D_00472D78[];         // "mummytongue"
 
 class SpellConeOfFire : public Spell {
 public:
@@ -344,7 +343,7 @@ void Mummy::setState(int newState)
             objectAddToDeleteList(this);
         } else {
             if (!(flags64 & 0x100000000LL))
-                dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, (char *)D_00472D78);
+                dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, "mummytongue");
             if (type == 0 || type == 2)
                 animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 7].anim, 0.3f, 0x806);
             else if (type == 4)
@@ -360,16 +359,6 @@ void Mummy::setState(int newState)
 }
 
 extern GameObject::resourceMap mummyResourceMap[];
-extern const char D_00472C10[]; // "mummytemplesoldier"
-extern const char D_00472C28[]; // "mummytso"
-extern const char D_00472C38[]; // "mummydesertshaman"
-extern const char D_00472C50[]; // "mummydsh"
-extern const char D_00472C60[]; // "mummytempleshaman"
-extern const char D_00472C78[]; // "mummytsh"
-extern const char D_00472C88[]; // "mummyelitesoldier"
-extern const char D_00472CA0[]; // "mummyeso"
-extern const char D_00472CB0[]; // "mummyeliteshaman"
-extern const char D_00472CC8[]; // "mummyesh"
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
@@ -390,15 +379,15 @@ Mummy::Mummy(Point3 at, short h, char **tags, char *kind) : Creature(at, h, mumm
     f450 = 0;
     f454 = 0;
     f458 = 0;
-    if (!strticmp(kind, D_00472C10) || !strticmp(kind, D_00472C28))
+    if (!strticmp(kind, "mummytemplesoldier") || !strticmp(kind, "mummytso"))
         type = 2;
-    else if (!strticmp(kind, D_00472C38) || !strticmp(kind, D_00472C50))
+    else if (!strticmp(kind, "mummydesertshaman") || !strticmp(kind, "mummydsh"))
         type = 1;
-    else if (!strticmp(kind, D_00472C60) || !strticmp(kind, D_00472C78))
+    else if (!strticmp(kind, "mummytempleshaman") || !strticmp(kind, "mummytsh"))
         type = 3;
-    else if (!strticmp(kind, D_00472C88) || !strticmp(kind, D_00472CA0))
+    else if (!strticmp(kind, "mummyelitesoldier") || !strticmp(kind, "mummyeso"))
         type = 4;
-    else if (!strticmp(kind, D_00472CB0) || !strticmp(kind, D_00472CC8))
+    else if (!strticmp(kind, "mummyeliteshaman") || !strticmp(kind, "mummyesh"))
         type = 5;
     else
         type = 0;

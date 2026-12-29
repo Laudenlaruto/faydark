@@ -11,8 +11,6 @@ void P_ExtendTrail(int id, Point3 p);
 void objectGetSortedCreatureList(Point3 at, short heading, float angle, float range, ListHead *out, Creature *skip);
 void objectAddToRunList(GameObject *o);
 extern int frameNm;
-extern char D_00486460[];       // "fx.lmp"
-extern char D_004790D0[];       // "spel_he_hstrike.anm"
 
 class HolyStrike : public Projectile {
 public:
@@ -49,7 +47,7 @@ HolyStrike::HolyStrike(short h, int r, Point3 at, GameObject *caster, Skill *sk)
     objectGetSortedCreatureList(pos, heading, 360.0f, 75.0f, &f58,
                                 (caster && (caster->flags & 0x20)) ? (Creature *)caster : 0);
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486460, D_004790D0), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hstrike.anm"), this, 1.0f);
 }
 
 // The particles of the unit.

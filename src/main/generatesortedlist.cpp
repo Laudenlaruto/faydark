@@ -12,7 +12,6 @@ extern char slotInfoHeaders[][0x70];
 extern int sortedPlayerRace[][4];
 extern int sortedDirCount;
 extern int MCA_LastDirCount;
-extern char D_00485AE8[];
 
 extern "C" char *strstr(const char *a, const char *b);
 int moreRecent(int a, int b);
@@ -27,7 +26,7 @@ void generateSortedListAndInfoHeaders(void)
     int i, j, k;
 
     for (i = 0; i < MCA_LastDirCount; i++) {
-        if (strstr(MCA_DirContents[i].name, D_00485AE8)) {
+        if (strstr(MCA_DirContents[i].name, "slot")) {
             for (j = 0; j < count && !moreRecent(i, order[j]); j++)
                 ;
             for (k = count; k > j; k--)

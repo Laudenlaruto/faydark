@@ -10,8 +10,6 @@ class GameObject;
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 int P_CreateParticleSystem(void);
 extern unsigned int syncRandState;
-extern char D_004863E8[];
-extern char D_00478E48[];
 
 class Creature {
 public:
@@ -74,7 +72,7 @@ public:
 
 SpellHolyShield::SpellHolyShield(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004863E8, D_00478E48), (GameObject *)caster, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hshield.anm"), (GameObject *)caster, 1.0f);
     new (blockAlloc(0x5C)) GlowingShaft(caster->pos, 0x5A, 0x56, 0x7E, 0xFA);
     f1C = 0;
     f18 = 0;

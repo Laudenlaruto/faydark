@@ -16,8 +16,6 @@ float isin(int a);
 void soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 void objectGetSortedCreatureList(Point3 at, short heading, float angle, float range, ListHead *out, Creature *skip);
 extern int frameNm;
-extern char D_004864A0[];       // the lump
-extern char D_00479498[];       // the sound when it burns somebody
 extern ParticleDef coneoffireParticle1;
 extern ParticleDef coneoffireParticle2;
 extern ParticleDef coneoffireParticle3;
@@ -120,6 +118,6 @@ void SpellConeOfFire::run(Point3 p, short heading)
             burnt = 1;
         }
         if (burnt)
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004864A0, D_00479498), caster->pos, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_cfire_hit.anm"), caster->pos, 1.0f);
     }
 }

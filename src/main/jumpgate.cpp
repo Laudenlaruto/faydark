@@ -10,7 +10,6 @@ extern short playerStartYaw[4];
 void objectAddToRunList(GameObject *o);
 extern int jumping;
 extern char *jumpGateHurtDest;
-extern char D_00476B70[], D_00486038[], D_00486040[], D_00486048[], D_00486050[], D_00486058[], D_00486060[];
 namespace map {
 int addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offset, char *halfSize, char *value, char *script);
 }
@@ -24,12 +23,12 @@ JumpGate::JumpGate(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 
 
     c28 = 0x48;
     flags |= 0x100008;
-    if (!findTagInt(D_00476B70, 0))
-        map::addIcon(&pos, 0, D_00486038, 0, 0, 0, 0, 0);
+    if (!findTagInt("hideicon", 0))
+        map::addIcon(&pos, 0, "portal", 0, 0, 0, 0, 0);
     this->heading = heading;
     f4D = 0;
     f4E = 0;
-    f4F = findTagInt(D_00486040, 0);
+    f4F = findTagInt("hurt", 0);
     fD0 = 0;
     lightDeactivate(&light);
     objectAddToRunList(this);
@@ -37,12 +36,12 @@ JumpGate::JumpGate(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 
         strcpy((char *)f50, "jumphurt");
     else
         strcpy((char *)f50, "jumpgate");
-    if (findTagString(D_00486048, 0)) {
-        strcpy((char *)f50, findTagString(D_00486048, 0));
+    if (findTagString("lump", 0)) {
+        strcpy((char *)f50, findTagString("lump", 0));
     }
-    sprintf((char *)f90, D_00486050, f50);
-    sprintf(vif, D_00486058, f50);
-    sprintf(tex, D_00486060, f50);
+    sprintf((char *)f90, "%s.lmp", f50);
+    sprintf(vif, "%s.vif", f50);
+    sprintf(tex, "%s.tex", f50);
     f15C = (GameObject *)lumpFindResource((char *)f90, vif);
     f160 = (int)lumpFindResource((char *)f90, tex);
     if (f4F) {
@@ -257,33 +256,32 @@ int JumpGate::msg_load(char *buf)
 int engineTaskActive(char *name);
 extern int nmPlayersAlive;
 extern int playersAlive[4];
-extern char D_00476B90[], D_00476BE8[], D_00476C00[], D_00476C10[], D_00476C28[], D_00486068[];
 
 // The poke prompt: what the gate says when it is poked, and whether it can be used now.
 int JumpGate::msg_getPokeName(unsigned short *out, int who)
 {
-    if (f4F != 0 || engineTaskActive(D_00476B90) != 0)
+    if (f4F != 0 || engineTaskActive("jumpgate") != 0)
         return 0;
-    if (findTagString(D_00486068, 0) != 0 && scriptStart(findTagString(D_00486068, 0)) == 0)
+    if (findTagString("script", 0) != 0 && scriptStart(findTagString("script", 0)) == 0)
         return 0;
     if (f4D == 0) {
         f4D = 1;
         jumpGateAddDestination();
-        hudSetInfoMessage(textGetString(D_00476BE8), 180, playersAlive[who], 0);
+        hudSetInfoMessage(textGetString("JumpGateActivate"), 180, playersAlive[who], 0);
     }
     if (jumpGateDestCount == 1) {
-        ustrcpy(out, textGetString(D_00476C00));
+        ustrcpy(out, textGetString("JumpGateVirgin"));
         return 0;
     }
     for (int i = 0; i < nmPlayersAlive; i++) {
         if (i != who) {
             if (distanceSq(pos, player[playersAlive[i]].creature->pos) > 9216.0f) {
-                ustrcpy(out, textGetString(D_00476C10));
+                ustrcpy(out, textGetString("JumpGateNeedPlayers"));
                 return 0;
             }
         }
     }
-    ustrcpy(out, textGetString(D_00476C28));
+    ustrcpy(out, textGetString("JumpGate"));
     return 1;
 }
 
@@ -322,7 +320,6 @@ extern signed char lastDest, curDest;
 extern float cursorTime;
 extern int padBackButtonFontChar, padAcceptButtonFontChar;
 extern unsigned short hudFooterUni[];
-extern char D_00476D00[], D_00486088[], D_00476D10[], D_00476D20[];
 void textureDrawBorder(int x1, int y1, int x2, int y2, int border, unsigned int color, char *tex, int a, int b);
 void fontStart(Font *f, int a, unsigned int color, int b);
 unsigned int fontColor(unsigned int color, int a, int b);
@@ -341,7 +338,7 @@ void jumpGateTaskDraw(void);
 void jumpGateTaskDraw(void)
 {
     char buf[0x80];
-    if (engineTaskActive(D_00476D00))
+    if (engineTaskActive("pauseMenu"))
         return;
     if (flareAlpha_00486D90) {
         textureDrawBorder(0xBA, 0x7A, 0x10C, 0xC5, 6, (flareAlpha_00486D90 << 24) | 0x808080, 0, 1, 0);
@@ -370,12 +367,12 @@ void jumpGateTaskDraw(void)
         float top = from + (to - from) * evalHermite(cursorTime, 0.0f, 1.0f, 0.5f, 0.5f);
         rectangleDraw(0xC2, (int)top, 0x1BE, (int)(top + 23.0f), 6, ((flareAlpha_00486D90 / 2) << 24) | 0x366876);
         if (curDest == thisLevel)
-            usprintf(hudFooterUni, textGetString(D_00486088), (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+            usprintf(hudFooterUni, textGetString("Back"), (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
                      0.0f, 0.0f);
         else
-            usprintf(hudFooterUni, textGetString(D_00476D10), (float)padAcceptButtonFontChar, (float)padBackButtonFontChar,
+            usprintf(hudFooterUni, textGetString("AcceptBack"), (float)padAcceptButtonFontChar, (float)padBackButtonFontChar,
                      0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-        hudShowMsg(textGetString(D_00476D20), 0, hudFooterUni, flareAlpha_00486D90, 0x131, 0xB5);
+        hudShowMsg(textGetString("JumpGateTitle"), 0, hudFooterUni, flareAlpha_00486D90, 0x131, 0xB5);
     }
     if (jumping)
         doJumpEffect(1);
@@ -397,7 +394,6 @@ extern int gameControlPaused, gameControlDontResetPause, gamePause;
 extern char particlesPaused, hudNoDraw;
 extern int padBackButton, padAcceptButton;
 extern char levelName[];
-extern char D_00486080[], D_00476CA8[], D_00476CC0[];
 int netPlayerIsConnected(int who);
 int debugStartMenuIsOn(void);
 void debugClearStartMenu(void);
@@ -452,12 +448,12 @@ void jumpGateTaskRun(void)
             break;
         }
         if ((pad[jumpGateWho].buttons & padBackButton) || !netPlayerIsConnected(jumpGateWho)) {
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486080, D_00476CA8), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_accept.anm"), 0, 1.0f);
             jumpGateState++;
             break;
         }
         if (curDest != thisLevel && (pad[jumpGateWho].buttons & padAcceptButton)) {
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486080, D_00476CA8), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_accept.anm"), 0, 1.0f);
             jumping = 1;
             jumpGateState++;
             break;
@@ -466,12 +462,12 @@ void jumpGateTaskRun(void)
             lastDest = curDest;
             curDest--;
             cursorTime = 0.0f;
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486080, D_00476CC0), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_toggle.anm"), 0, 1.0f);
         } else if (curDest < jumpGateDestCount - 1 && (pad[jumpGateWho].edges & 0x204000)) {
             lastDest = curDest;
             curDest++;
             cursorTime = 0.0f;
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486080, D_00476CC0), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_toggle.anm"), 0, 1.0f);
         }
         break;
     }

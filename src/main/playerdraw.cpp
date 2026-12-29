@@ -64,22 +64,22 @@ void Player::drawAttachments(_drawRecord *rec, float halo)
             cachePiece(&cache_007CB770[5][slot], g->texIndex, d, &model, &tex);
             break;
         case 2:
-            if (!f3C4 && !f530)
+            if (!released && !vehicle)
                 cacheHandPiece(&cache_007CB770[6][slot], g->texIndex, d, &model, &tex);
             break;
         case 0:
-            if (!f3C4 && !f530)
+            if (!released && !vehicle)
                 cacheHandPiece(&cache_007CB770[7][slot], g->texIndex, d, &model, &tex);
             break;
         case 1:
-            if (!f3C4 && !f530)
+            if (!released && !vehicle)
                 cacheHandPiece(&cache_007CB770[8][slot], g->texIndex, d, &model, &tex);
             break;
         case 3:
             cacheHandPiece(&cache_007CB770[9][slot], g->texIndex, d, &model, &tex);
             break;
         default:
-            if ((!f3C4 && !f530) || interfaceOn) {
+            if ((!released && !vehicle) || interfaceOn) {
                 model = (_modelHeader *)item::globalItem[item::getProxyMeshId(d)].resource0;
                 tex = (_texture *)item::globalItem[item::getProxyMeshId(d)].resource1;
             }
@@ -222,7 +222,7 @@ inline float viewDepth(const Point3 &p)
 // both hands, and the sign over a player of the net game who is busy.
 void Player::msg_draw()
 {
-    if (cutMode && !f452 && thereIsACutPlayer && strcmp(engineCurrentLevelName, "bronzeht") && strcmp(engineCurrentLevelName, "gnomehub")
+    if (cutMode && !cutPlayer && thereIsACutPlayer && strcmp(engineCurrentLevelName, "bronzeht") && strcmp(engineCurrentLevelName, "gnomehub")
         && strcmp(engineCurrentLevelName, "nas")) {
         hidden = 1;
         return;
@@ -275,8 +275,8 @@ void Player::msg_draw()
             break;
         }
     }
-    if (f4A4) {
-        glow.c[2] = glow.c[3] = f4A4 * 15;
+    if (riseTime) {
+        glow.c[2] = glow.c[3] = riseTime * 15;
         glow.c[1] = glow.c[0] = glow.c[3] >> 1;
         lightSetAmbientOffset(glow.c);
     }

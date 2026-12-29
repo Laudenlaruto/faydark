@@ -762,10 +762,6 @@ void Camera::doUserZoom()
 
 extern "C" int sscanf(const char *, const char *, ...);
 extern "C" char *strstr(const char *, const char *);
-extern char D_00475D70[], D_00475D80[], D_00475D90[], D_00475DA0[], D_00475DB0[], D_00475DC0[], D_00475DE8[], D_00475DF8[];
-extern char D_00475E08[], D_00475E18[], D_00475E28[], D_00475E38[], D_00475E48[], D_00475E68[], D_00475E78[], D_00475E90[];
-extern char D_00475EA0[], D_00475EB8[], D_00475EC8[], D_00475EE0[], D_00475EF0[], D_00475F08[], D_00475F18[], D_00475F30[];
-extern char D_00475F40[], D_00485E30[], D_00485E38[];
 extern Camera *gameCam;
 extern float worldWaterBumpAmount, worldWaterBumpRadius, worldWaterWavyness, worldWaterWavyness2;
 extern int worldWaterBumpTimer, worldWaterColor, worldWaterColor2, worldWaterAlpha, worldWaterAlpha2;
@@ -779,43 +775,43 @@ void cvProcess(char **lines)
     int n = 0;
     if (lines == 0) return;
     while (lines[n]) {
-        if (strstr(lines[n], D_00475D70)) {
-            sscanf(lines[n], D_00475D80, &fl);
+        if (strstr(lines[n], "camMaxHeight")) {
+            sscanf(lines[n], "camMaxHeight=%f", &fl);
             gameCam->SetMaxHeight(fl);
-        } else if (strstr(lines[n], D_00475D90)) {
-            sscanf(lines[n], D_00475DA0, &a);
+        } else if (strstr(lines[n], "dimLevel")) {
+            sscanf(lines[n], "dimLevel=%d", &a);
             if (a == 2) levelFlags |= 0x20000000;
             else if (a == 1) levelFlags |= 0x04000000;
-        } else if (strstr(lines[n], D_00475DB0)) {
-            if (sscanf(lines[n], D_00475DC0, &f, &g, &h, &i, &j, &k, &l, &m) == 8) fxUpdateDust(f, g, h, i, j, k, l, m);
-        } else if (strstr(lines[n], D_00485E30)) {
-            sscanf(lines[n], D_00475DE8, &a);
+        } else if (strstr(lines[n], "dustColor")) {
+            if (sscanf(lines[n], "dustColor=%d,%d,%d,%d,%d,%d,%d,%d\n", &f, &g, &h, &i, &j, &k, &l, &m) == 8) fxUpdateDust(f, g, h, i, j, k, l, m);
+        } else if (strstr(lines[n], "noFight")) {
+            sscanf(lines[n], "noFight=%d", &a);
             if (a != 0) levelFlags |= 0x10000000;
-        } else if (strstr(lines[n], D_00475DF8)) {
-            sscanf(lines[n], D_00475E08, &a, &b);
+        } else if (strstr(lines[n], "camPitch")) {
+            sscanf(lines[n], "camPitch%d=%d\n", &a, &b);
             gameCam->SetPitchAtLevel(a - 1, b);
-        } else if (strstr(lines[n], D_00475E18)) {
+        } else if (strstr(lines[n], "camDisableZoom")) {
             gameCam->DisableZooming();
-        } else if (strstr(lines[n], D_00485E38)) {
-            sscanf(lines[n], D_00475E28, &a, &b);
+        } else if (strstr(lines[n], "camZoom")) {
+            sscanf(lines[n], "camZoom%d=%d\n", &a, &b);
             gameCam->SetDistanceAtLevel(a - 1, (float)b);
-        } else if (strstr(lines[n], D_00475E38)) {
-            sscanf(lines[n], D_00475E48, &c, &d, &e, &worldWaterAlpha2);
+        } else if (strstr(lines[n], "waterColor2")) {
+            sscanf(lines[n], "waterColor2=%d,%d,%d,%d\n", &c, &d, &e, &worldWaterAlpha2);
             worldWaterColor2 = c | (d << 8) | (e << 16);
-        } else if (strstr(lines[n], D_00475E68)) {
-            sscanf(lines[n], D_00475E78, &c, &d, &e, &worldWaterAlpha);
+        } else if (strstr(lines[n], "waterColor")) {
+            sscanf(lines[n], "waterColor=%d,%d,%d,%d\n", &c, &d, &e, &worldWaterAlpha);
             worldWaterColor = c | (d << 8) | (e << 16);
-        } else if (strstr(lines[n], D_00475E90)) {
-            sscanf(lines[n], D_00475EA0, &worldWaterBumpAmount);
-        } else if (strstr(lines[n], D_00475EB8)) {
-            sscanf(lines[n], D_00475EC8, &worldWaterBumpRadius);
-        } else if (strstr(lines[n], D_00475EE0)) {
-            sscanf(lines[n], D_00475EF0, &worldWaterBumpTimer);
-        } else if (strstr(lines[n], D_00475F08)) {
-            sscanf(lines[n], D_00475F18, &worldWaterWavyness2);
+        } else if (strstr(lines[n], "waterBumpAmount")) {
+            sscanf(lines[n], "waterBumpAmount=%f\n", &worldWaterBumpAmount);
+        } else if (strstr(lines[n], "waterBumpRadius")) {
+            sscanf(lines[n], "waterBumpRadius=%f\n", &worldWaterBumpRadius);
+        } else if (strstr(lines[n], "waterBumpTimer")) {
+            sscanf(lines[n], "waterBumpTimer=%d\n", &worldWaterBumpTimer);
+        } else if (strstr(lines[n], "waterWavyness2")) {
+            sscanf(lines[n], "waterWavyness2=%f\n", &worldWaterWavyness2);
             worldWaterWavyness2 = worldWaterWavyness2 * 0.0234375f;
-        } else if (strstr(lines[n], D_00475F30)) {
-            sscanf(lines[n], D_00475F40, &worldWaterWavyness);
+        } else if (strstr(lines[n], "waterWavyness")) {
+            sscanf(lines[n], "waterWavyness=%f\n", &worldWaterWavyness);
             worldWaterWavyness = worldWaterWavyness * 0.0234375f;
         }
         n++;

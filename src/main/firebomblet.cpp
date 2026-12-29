@@ -10,9 +10,6 @@ inline float length3(const Point3 &a) { return sqrtf(a.x * a.x + a.y * a.y + a.z
 inline float lengthSq(const Point3 &a) { return a.x * a.x + a.y * a.y + a.z * a.z; }
 
 extern GameObject::resourceMap bombResMap[];
-extern const char D_00477758[]; // "frequency"
-extern const char D_004860B8[]; // "skydrop"
-extern const char D_004860C0[]; // "fireOK"
 void objectAddToRunList(GameObject *o);
 
 // A fire bomb dropper: "frequency" seconds (60 frames each, default 240 frames) between drops, from a random start.
@@ -23,16 +20,16 @@ FireBomb::FireBomb(Point3 pos, short heading, char **tags) : GameObject(pos, bom
     flags = 0x4001;
     f4D = 0;
     objectAddToRunList(this);
-    if (findTagString((char *)D_00477758, 0))
-        f50 = findTagInt((char *)D_00477758, 0) * 60;
+    if (findTagString("frequency", 0))
+        f50 = findTagInt("frequency", 0) * 60;
     else
         f50 = 240;
-    if (findTagString((char *)D_004860B8, 0))
-        f4E = findTagInt((char *)D_004860B8, 0);
+    if (findTagString("skydrop", 0))
+        f4E = findTagInt("skydrop", 0);
     else
         f4E = 0;
-    if (findTagString((char *)D_004860C0, 0))
-        f4F = findTagInt((char *)D_004860C0, 0);
+    if (findTagString("fireOK", 0))
+        f4F = findTagInt("fireOK", 0);
     else
         f4F = 1;
     f54 = syncRand() % f50;
@@ -40,7 +37,6 @@ FireBomb::FireBomb(Point3 pos, short heading, char **tags) : GameObject(pos, bom
 
 int gamePositionVisible(Point3 *p, float range);
 void *blockAlloc(int size);
-extern const char D_004860C8[]; // "script"
 
 // Every f50 frames, if its position is visible, throws a FireBomblet from a random angle; with "skydrop" set it comes from
 // 401 away with a velocity towards the dropper, otherwise from a random distance 332..717 and 1037 below with none.
@@ -48,7 +44,7 @@ void FireBomb::msg_run()
 {
     if (f54++ == f50) {
         f54 = 0;
-        if (!findTagString((char *)D_004860C8, 0) || scriptStart(findTagString((char *)D_004860C8, 0))) {
+        if (!findTagString("script", 0) || scriptStart(findTagString("script", 0))) {
             if (gamePositionVisible(&pos, 960.0f)) {
                 short a = heading + (int)((unsigned)syncRand() % 8123) - 4061;
                 Point3 dir;
@@ -277,8 +273,6 @@ void FireBombletJr::msg_run()
     }
 }
 
-extern const char D_00477728[]; // "firebomb.lmp"
-extern const char D_00477768[]; // "catapult_fireball_hit.anm"
 void floorAdd(Point3 pos, short heading, float size, int a, int b);
 
 // The first bounce plays the hit sound; each one slows it down (a lit one more so). When it turns back up off the floor it leaves a scorch
@@ -287,7 +281,7 @@ void FireBomblet::bounce()
 {
     Point3 at;
     if (!f9A)
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00477728, (char *)D_00477768), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("firebomb.lmp", "catapult_fireball_hit.anm"), this, 1.0f);
     f9A++;
     if (f9B)
         f4C *= 0.33f;

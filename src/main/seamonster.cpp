@@ -2,7 +2,6 @@
 #include "monsters.h"
 
 extern "C" int sprintf(char *, const char *, ...);
-extern const char D_0046EB90[];  // "MBSeaMonster%d"
 extern char minibossName[] asm("buffer.1056_007D6DD0");
 
 extern GameObject::resourceMap seamonsterResourceMap[];
@@ -106,7 +105,6 @@ void SeaMonster::setState(int newState)
     state = newState;
 }
 
-extern const char D_0046EAF0[];  // "mx_boss_generic%d_l.vag"
 void soundResetStream(int stream);
 void soundStartMusic(char *name, int flags);
 void objectRemoveFromRunList(GameObject *o);
@@ -116,7 +114,7 @@ void SeaMonster::msg_run()
     char buf[32];
     if (active && !f3C0 && (int)(flags64 & 1)) {
         soundResetStream(0);
-        sprintf(buf, D_0046EAF0, (eRand() & 3) + 1);
+        sprintf(buf, "mx_boss_generic%d_l.vag", (eRand() & 3) + 1);
         soundStartMusic(buf, 0x103);
         f3C0 = 1;
     }
@@ -211,6 +209,6 @@ void SeaMonster::msg_draw()
 
 const char *SeaMonster::getMinibossName()
 {
-    sprintf(minibossName, D_0046EB90, miniboss);
+    sprintf(minibossName, "MBSeaMonster%d", miniboss);
     return minibossName;
 }

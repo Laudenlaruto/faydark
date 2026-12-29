@@ -21,8 +21,6 @@ public:
 
 extern int frameNm;
 extern _worldHeader *world;
-extern char D_00485380[];       // "fx.lmp"
-extern char D_00470628[];
 float evalHermite(float t, float p0, float p1, float m0, float m1);
 char *lumpFindResource(char *a, char *b);
 void soundPlaySequence(AnimationHeader *a, GameObject *o, float v);
@@ -37,7 +35,7 @@ void DoorSecret::msg_run()
     if (t < 0x14)
         f50++;
     if (t == 0x78)
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470628), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_stnslid_open.anm"), this, 1.0f);
     if (t >= 0x79) {
         float f = (t - 0x78) * 0.016666666f;
         if (f > 1.0f)

@@ -7,8 +7,6 @@ void *blockAlloc(int size);
 void floorAdd(Point3 pos, short heading, float size, int a, int b);
 void objectAddToSlowRunList(GameObject *o);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
-extern char D_00485920[];       // "fx.lmp"
-extern const char D_00474580[]; // "swsh_arrow%d.anm"
 
 // variant is the kind of soldier: 0 fights hand to hand, 1 commands and shoots, 2 follows a commander, 3 does both. A commander with nothing to
 // do may shoot over the edge of his platform (state 14).
@@ -164,8 +162,8 @@ void WoodElfSoldier::msg_run()
                 vel *= 400.0f;
                 vel.z += (int)((unsigned)syncRand() % 60) - 30;
                 char name[0x40];
-                sprintf(name, D_00474580, (eRand() & 3) + 1);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485920, name), this, 1.0f);
+                sprintf(name, "swsh_arrow%d.anm", (eRand() & 3) + 1);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
                 new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(0, (_modelHeader *)item::globalItem[0].resource0,
                                                                       (_texture *)item::globalItem[0].resource1, from, vel, yaw - 0x4000, this, 0, 0,
                                                                       statA, statB / 2, 0, 0, statC, 4, 0);
@@ -187,8 +185,8 @@ void WoodElfSoldier::msg_run()
             chunkSet &= ~0x400;
             activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
             char name[0x40];
-            sprintf(name, D_00474580, (eRand() & 3) + 1);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485920, name), this, 1.0f);
+            sprintf(name, "swsh_arrow%d.anm", (eRand() & 3) + 1);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
             arrowActive = 1;
             arrowPos = Point3(pos.x, pos.y, pos.z + 58.0f);
             arrowYaw = heading;

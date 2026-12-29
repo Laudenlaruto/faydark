@@ -652,8 +652,6 @@ struct AnimSoundEvent {
 };
 
 extern "C" int strcmp(const char *, const char *);
-extern const char D_00463398[];
-extern const char D_00483F80[];
 int soundMapSound(char *name, int unused);
 float soundComputeSequenceLength(AnimationHeader *h);
 

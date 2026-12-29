@@ -74,12 +74,6 @@ void animGlobalSync(AnimationState *a);
 
 extern GameObject::resourceMap antResourceMap[];
 extern GameObject::resourceMap santResourceMap[];
-extern const char D_004852D8[];     // "Color"
-extern const char D_004852E0[];     // "Type"
-extern const char D_0046FA28[];     // "antblack"
-extern const char D_0046FA38[];     // "antdroneblack"
-extern const char D_0046FA48[];     // "antdrone"
-extern const char D_0046FA58[];     // "antblocker"
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
@@ -103,17 +97,17 @@ Ant::Ant(Point3 pos, short h, char **tags, char *name, char type)
     f3CC = 0;
     f3D4 = 0;
     variant = eRand() & 1;
-    variant = findTagInt((char *)D_004852D8, 0);
-    kind = findTagInt((char *)D_004852E0, 0);
-    if (!strticmp(name, D_0046FA28)) {
+    variant = findTagInt("Color", 0);
+    kind = findTagInt("Type", 0);
+    if (!strticmp(name, "antblack")) {
         variant = 1;
-    } else if (!strticmp(name, D_0046FA38)) {
+    } else if (!strticmp(name, "antdroneblack")) {
         kind = 1;
         variant = 1;
-    } else if (!strticmp(name, D_0046FA48)) {
+    } else if (!strticmp(name, "antdrone")) {
         variant = 0;
         kind = 1;
-    } else if (!strticmp(name, D_0046FA58)) {
+    } else if (!strticmp(name, "antblocker")) {
         variant = 0;
         kind = 2;
     }

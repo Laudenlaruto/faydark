@@ -540,17 +540,17 @@ void givePlayerFeat(long long feat, int p, int slot)
             if (spellTable[i].skill != 0x1D) {
                 strcpy(s->name, spellTable[i].name);
                 s->skill = spellTable[i].skill;
-                s->f22 = spellTable[i].f22;
+                s->cooldown = spellTable[i].cooldown;
                 s->active = spellTable[i].active;
                 s->kind = spellTable[i].kind;
-                s->f26 = spellTable[i].f26;
-                s->f28 = spellTable[i].f28;
-                s->f2C = spellTable[i].f2C;
+                s->damageMin = spellTable[i].damageMin;
+                s->damageMax = spellTable[i].damageMax;
+                s->energyCost = spellTable[i].energyCost;
                 for (int j = 0; j < 4; j++)
-                    s->f30[j] = spellTable[i].f30[j];
+                    s->haloColor[j] = spellTable[i].haloColor[j];
                 for (int j = 0; j < 4; j++)
-                    s->f38[j] = spellTable[i].f38[j];
-                s->f40 = spellTable[i].f40;
+                    s->lightColor[j] = spellTable[i].lightColor[j];
+                s->lightInc = spellTable[i].lightInc;
                 s->feat = spellTable[i].feat;
                 for (int j = 0; j < 4; j++)
                     s->f50[j] = spellTable[i].f50[j];

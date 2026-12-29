@@ -8,7 +8,6 @@
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animSetToEnd(AnimationState *a);
-extern char D_0046FEA0[];       // "venomsac"
 
 // The widow's states: 0 idle, 1 wander, 3 walk, 5 and 9 stand, 6, 13, 14 and 15 her attacks, 8 hurt, 10 dead (a leg or two come off), 16 waiting in the pit.
 void BlackWidow::setState(int newState)
@@ -80,7 +79,7 @@ void BlackWidow::setState(int newState)
         loseBodyPart(eRand() & 7);
         if (eRand() % 3 == 0)
             loseBodyPart(8);
-        dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, D_0046FEA0);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, "venomsac");
         animAddTransitionTo(&animation, (AnimationHeader *)resources[8 + (eRand() & 3)].anim, 0.3f, 6);
         if (flags & 2)
             animSetToEnd(&animation);

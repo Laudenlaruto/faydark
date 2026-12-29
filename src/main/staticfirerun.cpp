@@ -13,7 +13,6 @@ int gamePositionVisible(Point3 *p, float range);
 void objectAddToDeleteList(GameObject *o);
 extern char levelName[];
 extern char cutMode;
-extern const char D_004778F8[];     // the level whose fires go out in the cut scenes
 extern ParticleDef fireParticle asm("fireParticle_008D63C0");       // static in the unit
 extern ParticleDef sparkParticle asm("sparkParticle_008D6460");     // static in the unit
 
@@ -33,7 +32,7 @@ inline void lightSetRadius(Light *l, float radius)
 // when the last of its smoke is gone.
 void StaticFire::msg_run()
 {
-    if (strcmp(levelName + 0x51, D_004778F8) == 0 && cutMode)
+    if (strcmp(levelName + 0x51, "faydark3") == 0 && cutMode)
         f6D = 1;
     else
         f6D = 0;

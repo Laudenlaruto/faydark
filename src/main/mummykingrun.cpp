@@ -13,13 +13,6 @@ void soundFadeStream(int stream);
 Point3 objectFindEmptySpot(Point3 near, int radius, int step, char *found);
 void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist);
 extern float worldDifficulty;
-extern char D_00472F80[];       // "ShowName"
-extern char D_00472F90[];       // "mummydesertsoldier"
-extern char D_00472C10[];       // "mummytemplesoldier"
-extern char D_00472C88[];       // "mummyelitesoldier"
-extern char D_00472C38[];       // "mummydesertshaman"
-extern char D_00472C60[];       // "mummytempleshaman"
-extern char D_00472CB0[];       // "mummyeliteshaman"
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
@@ -74,7 +67,7 @@ void MummyKing::msg_run()
     if (!(flags64 & 0x4000000))
         hasDialog = 0;
     else if (!hasDialog)
-        hasDialog = (int)findTagString(D_00472F80, 0);
+        hasDialog = (int)findTagString("ShowName", 0);
     if (weapon)
         fxRunWeapon(&attack, (_modelHeader *)resources[weapon].anim, (fxWeaponState *)pad3C4, pos, heading, (_modelHeader *)resources[1].anim, &animation, 0.5f,
                     state == 6 || state == 13 || state == 16 || state == 15, 0, 1.0f, 0);
@@ -233,11 +226,11 @@ void MummyKing::msg_run()
                 char *kind;
                 float third = maxHitPoints * 0.33333333f;
                 if (hitPoints > maxHitPoints - third)
-                    kind = D_00472F90;
+                    kind = "mummydesertsoldier";
                 else if (hitPoints > maxHitPoints - (third + third))
-                    kind = D_00472C10;
+                    kind = "mummytemplesoldier";
                 else
-                    kind = D_00472C88;
+                    kind = "mummyelitesoldier";
                 found = 0;
                 Point3 spot = objectFindEmptySpot(pos, 200, 15, &found);
                 if (!found)
@@ -254,11 +247,11 @@ void MummyKing::msg_run()
                 char *kind;
                 float third = maxHitPoints * 0.33333333f;
                 if (hitPoints > maxHitPoints - third)
-                    kind = D_00472C38;
+                    kind = "mummydesertshaman";
                 else if (hitPoints > maxHitPoints - (third + third))
-                    kind = D_00472C60;
+                    kind = "mummytempleshaman";
                 else
-                    kind = D_00472CB0;
+                    kind = "mummyeliteshaman";
                 found = 0;
                 Point3 spot = objectFindEmptySpot(pos, 200, 15, &found);
                 if (!found)

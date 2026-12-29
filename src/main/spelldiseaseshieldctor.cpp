@@ -7,8 +7,6 @@ struct AnimationHeader;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 extern int frameNm;
 extern unsigned int syncRandState;
-extern char D_00486198[];       // "fx.lmp"
-extern char D_00477C60[];       // the shield's sound
 
 class Creature {
 public:
@@ -95,7 +93,7 @@ SpellDiseaseShield::SpellDiseaseShield(int r, Creature *c, Skill *s) : Spell(r, 
         inSphere(&vels[i]);
     }
     at = caster->pos;
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486198, D_00477C60), caster->pos, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_dishield.anm"), caster->pos, 1.0f);
 }
 
 // The particles of the unit.

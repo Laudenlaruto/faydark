@@ -28,8 +28,6 @@ public:
     void set();
 };
 
-extern char D_00476D30[];
-extern char D_00476D40[];
 
 // The tractor's mass, drag, hull and its four wheels.
 void LavaTractor::set()
@@ -59,10 +57,10 @@ void LavaTractor::set()
     f388 = 0;
     f414 = 0;
     f3E8 = 0;
-    addWheel(D_00476D30, 1, 1.0f, 31.0f, -89.0f, -19.0f);
-    addWheel(D_00476D40, 1, 0.0f, 47.0f, 63.0f, -19.0f);
-    addWheel(D_00476D40, 1, 0.0f, -47.0f, 63.0f, -19.0f);
-    addWheel(D_00476D30, 1, 1.0f, -31.0f, -89.0f, -19.0f);
+    addWheel("wheelfrnt.vif", 1, 1.0f, 31.0f, -89.0f, -19.0f);
+    addWheel("wheelbk.vif", 1, 0.0f, 47.0f, 63.0f, -19.0f);
+    addWheel("wheelbk.vif", 1, 0.0f, -47.0f, 63.0f, -19.0f);
+    addWheel("wheelfrnt.vif", 1, 1.0f, -31.0f, -89.0f, -19.0f);
     f918 = 0.4102564f;
     f91C = 14248.0f;
     f920 = 2004.0f;

@@ -11,9 +11,6 @@ extern "C" int strcasecmp(const char *a, const char *b);
 void objectUpdateInGrid(GameObject *o);
 extern char levelName[];        // (the short name of the level at 0x51)
 extern ParticleDef kingParticle;
-extern char D_00485848[];       // "firiona"
-extern char D_00485850[];       // "airhub"
-extern char D_004720B8[];       // "we_king.lmp"
 
 // What he rides on: Vehicle, as far as he knows it.
 class Carriage : public GameObject {
@@ -32,7 +29,7 @@ inline double magnitude(double d) { return d < 0.0 ? -d : d; }
 void NPC::msg_run()
 {
     everyFrame(model);
-    if (!strcasecmp(f42C, D_00485848) && strcasecmp(levelName + 0x51, D_00485850)) {
+    if (!strcasecmp(f42C, "firiona") && strcasecmp(levelName + 0x51, "airhub")) {
         glow.g = glow.r = 50;
         glow.b = 154;
         glow.a = 83;
@@ -61,7 +58,7 @@ void NPC::msg_run()
             break;
         }
     }
-    if (!strcmp(lumpName, D_004720B8)) {
+    if (!strcmp(lumpName, "we_king.lmp")) {
         Point3 at, dir;
         modelGetCharAttachmentPos(model, pos, heading, &animation, 0, &at, &dir, speedScale);
         if (!(eRand() & 3)) {

@@ -2,16 +2,14 @@
 #include "skill.h"
 #include "particle.h"
 
-extern const char D_00478EF8[];  // "healing_rankdesc1"
-extern const char D_00478F10[];  // "healing_rankdesc2"
 
 // The text about the skill at a rank.
 void SkillHealing::getRankDescription(unsigned short *buf, int level)
 {
     if (level < 5)
-        usprintf(buf, textGetString((char *)D_00478EF8), getRankValue(0, level), 0, 0, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString("healing_rankdesc1"), getRankValue(0, level), 0, 0, 0, 0, 0, 0, 0);
     else
-        usprintf(buf, textGetString((char *)D_00478F10), getRankValue(0, level), getRankValue(1, level),
+        usprintf(buf, textGetString("healing_rankdesc2"), getRankValue(0, level), getRankValue(1, level),
                  getRankValue(2, level), 0, 0, 0, 0, 0);
 }
 

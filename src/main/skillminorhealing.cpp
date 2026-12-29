@@ -2,7 +2,6 @@
 #include "skill.h"
 #include "vec.h"
 
-extern const char D_00478808[];  // "minorhealing_rankdesc"
 
 void SkillMinorHealing::initRamps()
 {
@@ -17,7 +16,7 @@ void SkillMinorHealing::initRamps()
 void SkillMinorHealing::getRankDescription(unsigned short *buf, int level)
 {
     float v = getRankValue(0, level);
-    usprintf(buf, textGetString((char *)D_00478808), v, 0, 0, 0, 0, 0, 0, 0);
+    usprintf(buf, textGetString("minorhealing_rankdesc"), v, 0, 0, 0, 0, 0, 0, 0);
 }
 
 float SkillMinorHealing::getEnergyCost(int level)

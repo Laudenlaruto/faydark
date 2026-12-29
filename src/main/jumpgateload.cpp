@@ -18,10 +18,6 @@ int jumpGateLoad(char *buf)
 
 class AnimationHeader;
 class GameObject;
-extern char D_00476B90[]; // "jumpGateTaskRun"
-extern char D_00476C80[]; // "jumpGateTaskDraw"
-extern char D_00476C90[]; // jump sound sequence
-extern char D_00486080[];
 extern int jumping;
 extern char jumpGateState;
 extern char jumpGateWho;
@@ -42,10 +38,10 @@ void jumpGateInit(int who, char *dest, char hidden)
     jumpHidden = hidden;
     jumpGateState = 0;
     jumping = 0;
-    engineAddTask(jumpGateTaskRun, 0x14, D_00476B90, 0);
-    engineAddTask(jumpGateTaskDraw, 0x14, D_00476C80, 1);
+    engineAddTask(jumpGateTaskRun, 0x14, "jumpgate", 0);
+    engineAddTask(jumpGateTaskDraw, 0x14, "jumpgatedraw", 1);
     gameNetKick(0);
-    soundPlaySequence(lumpFindResource(D_00486080, D_00476C90), 0, 1.0f);
+    soundPlaySequence(lumpFindResource("fx.lmp", "spel_gatescroll.anm"), 0, 1.0f);
 }
 
 // Saves the destination list: a count, then 0x1E0 bytes of entries; returns the size written.

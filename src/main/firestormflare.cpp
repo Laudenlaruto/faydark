@@ -5,9 +5,6 @@ struct AmbientOffset {
     short v[4];
 };
 extern AmbientOffset D_00486240[];
-extern char D_00486248[];       // "fx.lmp"
-extern char D_00478060[];       // "boulder.vif"
-extern char D_00478070[];       // "boulder.tex"
 void lightSetAmbientOnly();
 
 class FireStormFlare : public GameObject {
@@ -27,8 +24,8 @@ void FireStormFlare::msg_draw()
         lightSetAmbientOffset(off.v);
         lightSetAmbientOnly();
         matMakeTransYawScale(&m, pos, 0, scale * 0.85f);
-        _modelHeader *vif = (_modelHeader *)lumpFindResource(D_00486248, D_00478060);
-        _texture *tex = (_texture *)lumpFindResource(D_00486248, D_00478070);
+        _modelHeader *vif = (_modelHeader *)lumpFindResource("fx.lmp", "boulder.vif");
+        _texture *tex = (_texture *)lumpFindResource("fx.lmp", "boulder.tex");
         modelDraw(vif, tex, 3, pos, &m, 0, -1, 0, 0);
         lightResetOptionalParams();
     }

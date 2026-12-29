@@ -3,11 +3,6 @@
 unsigned short *textGetString(char *key);
 void ustrcpy(unsigned short *dst, unsigned short *src);
 
-extern char D_00470580[];  // Switch poke name key
-extern char D_00470590[];  // RollDoor
-extern char D_00470818[];  // WeaponRack
-extern char D_00485430[];  // Container
-extern char D_004855D8[];  // AutoContainer
 
 class Switch {
 public:
@@ -16,7 +11,7 @@ public:
 
 int Switch::msg_getPokeName(unsigned short *buf, int n)
 {
-    ustrcpy(buf, textGetString(D_00470580));
+    ustrcpy(buf, textGetString("FlipSwitch"));
     return 1;
 }
 
@@ -27,7 +22,7 @@ public:
 
 int RollDoor::msg_getPokeName(unsigned short *buf, int n)
 {
-    ustrcpy(buf, textGetString(D_00470590));
+    ustrcpy(buf, textGetString("OpenDoor"));
     return 1;
 }
 
@@ -38,7 +33,7 @@ public:
 
 int WeaponRack::msg_getPokeName(unsigned short *buf, int n)
 {
-    ustrcpy(buf, textGetString(D_00470818));
+    ustrcpy(buf, textGetString("SearchWeaponRack"));
     return 1;
 }
 
@@ -52,14 +47,12 @@ public:
 int Container::msg_getPokeName(unsigned short *buf, int n)
 {
     if (flags & 4)
-        ustrcpy(buf, textGetString(D_00485430));
+        ustrcpy(buf, textGetString("Ignite"));
     return 1;
 }
 
 extern "C" int strcmp(const char *a, const char *b);
 void ustrcpy(unsigned short *dst, char *src);
-extern char D_00485390[];
-extern char D_00485398[];
 extern char levelName[];
 
 class DoorSecret {
@@ -69,8 +62,8 @@ public:
 
 int DoorSecret::msg_getPokeName(unsigned short *buf, int n)
 {
-    ustrcpy(buf, D_00485390);
-    return strcmp(levelName + 0x51, D_00485398) == 0;
+    ustrcpy(buf, " ");
+    return strcmp(levelName + 0x51, "cellar1") == 0;
 }
 
 class Chest {

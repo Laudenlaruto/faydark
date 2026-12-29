@@ -9,13 +9,13 @@ int paramRunning()
 // A list pointer is either null or inside the node pool.
 #define CHECK_NODE(p)                                                                        \
     if ((p) && ((p) < nodes_007AD000 || &nodes_007AD000[0x17D0] < (p))) {                    \
-        scePrintf(D_004644A0, file, line);                                                   \
+        scePrintf("list integrity breach! %s:%d\n", file, line);                                                   \
         *(int *)0 = 0;                                                                       \
     }
 // A list head / object pointer is null, in main RAM, or in the scratchpad.
 #define CHECK_DATA(p)                                                                        \
     if ((p) && (unsigned)(p) - 0x100000 > 0x7F00000 && (unsigned)(p) - 0x70000000 >= 0x4001) { \
-        scePrintf(D_004644A0, file, line);                                                   \
+        scePrintf("list integrity breach! %s:%d\n", file, line);                                                   \
         *(int *)0 = 0;                                                                       \
     }
 

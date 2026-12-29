@@ -4,7 +4,6 @@
 #include "math3d.h"
 
 extern char levelName[];
-extern const char D_00485240[];     // "airhub"
 extern "C" int strcasecmp(const char *a, const char *b);
 extern GameObject::resourceMap soulResourceMap[];
 void objectAddToRunList(GameObject *o);
@@ -37,7 +36,7 @@ Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, 
         flags |= 9;
         listOnewayLink(link, (ListHead *)minion, minion);
         animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
-    } else if (strcasecmp(levelName + 0x51, D_00485240) == 0) {
+    } else if (strcasecmp(levelName + 0x51, "airhub") == 0) {
         animAdd(&animation, (AnimationHeader *)resources[6].anim, 1);
         setState(0x18);
     } else {
@@ -151,7 +150,7 @@ void animGlobalSync(AnimationState *a);
 // In the "airhub" level it always goes to state 0x18; a carried soul only accepts 0x10-0x16, and 0x11 is final.
 void Soul::setState(int newState)
 {
-    if (strcasecmp(levelName + 0x51, D_00485240) == 0)
+    if (strcasecmp(levelName + 0x51, "airhub") == 0)
         newState = 0x18;
     if (setStateProcessing(&newState))
         return;
@@ -288,7 +287,7 @@ void Soul::msg_trigger(int id)
 int Soul::msg_save(char *buf)
 {
     char *start = buf;
-    if (strcasecmp(levelName + 0x51, D_00485240) != 0)
+    if (strcasecmp(levelName + 0x51, "airhub") != 0)
         buf += Creature::msg_save(buf);
     return buf - start;
 }
@@ -296,7 +295,7 @@ int Soul::msg_save(char *buf)
 int Soul::msg_load(char *buf)
 {
     char *start = buf;
-    if (strcasecmp(levelName + 0x51, D_00485240) != 0)
+    if (strcasecmp(levelName + 0x51, "airhub") != 0)
         buf += Creature::msg_load(buf);
     return buf - start;
 }

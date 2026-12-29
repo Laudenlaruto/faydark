@@ -10,8 +10,6 @@
 struct _worldHeader;
 extern _worldHeader *world;
 extern int frameNm;
-extern char D_00486248[];             // "fx.lmp"
-extern const char D_004780B0[];       // "spel_ew_firestorm_hit.anm"
 void *blockAlloc(int size);
 void *lumpFindResource(char *lump, char *name);
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
@@ -163,7 +161,7 @@ void FireStorm::msg_run()
                     }
                 }
                 if (any)
-                    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486248, (char *)D_004780B0), this, 1.0f);
+                    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_firestorm_hit.anm"), this, 1.0f);
             }
         } else
             delete this;

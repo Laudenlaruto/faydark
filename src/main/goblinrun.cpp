@@ -12,9 +12,6 @@ extern "C" int sprintf(char *buf, const char *fmt, ...);
 void objectAddToSlowRunList(GameObject *o);
 extern float worldDifficulty;
 extern Skill *skills[];
-extern char D_004857B8[];       // "fx.lmp"
-extern const char D_00471F30[]; // "swsh_arrow%d.anm"
-extern char D_00471F48[];       // "spel_he_heal.anm"
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
@@ -218,8 +215,8 @@ void Goblin::msg_run()
                     short yaw = creatureFindLeadYaw(((GameObject *)enemies.first->object), 400.0f);
                     Point3 vel(icos(yaw) * 400.0f, isin(yaw) * 400.0f, (int)(eRand() % 60) - 30);
                     char name[0x40];
-                    sprintf(name, D_00471F30, (eRand() & 3) + 1);
-                    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004857B8, name), this, 1.0f);
+                    sprintf(name, "swsh_arrow%d.anm", (eRand() & 3) + 1);
+                    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
                     switch ((int)fD0) {
                     case 1:
                         new (blockAlloc(sizeof(ColdArrowProjectile))) ColdArrowProjectile(from, yaw, this, (int)worldDifficulty, skills[44]);
@@ -302,7 +299,7 @@ void Goblin::msg_run()
                         glow.b2 = 255;
                         glow.pad = 150;
                         dead->setState(16);
-                        soundPlaySequence((AnimationHeader *)lumpFindResource(D_004857B8, D_00471F48), dead, 1.0f);
+                        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_heal.anm"), dead, 1.0f);
                         break;
                     }
                 }

@@ -4,8 +4,6 @@
 #include "list.h"
 #include "vec.h"
 
-extern char D_004863C0[];           // "fx.lmp"
-extern char D_00478D20[];           // the root sound
 struct AnimationHeader;
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 void *lumpFindResource(char *lump, char *name);
@@ -47,7 +45,7 @@ Spell *SkillRoot::cast(int rank, Creature *c, Point3 at, short heading)
 {
     int count = 0;
     int r = getRankStat(rank, 0x14);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004863C0, D_00478D20), c, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_shock.anm"), c, 1.0f);
     int most = getRankValue(0, r);
     ListHead unused;
     unused.first = 0;

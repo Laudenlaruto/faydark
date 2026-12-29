@@ -90,20 +90,3 @@ void VIBoltHarmonic::GenerateSamples(int set)
         sample++;
     }
 }
-
-#ifdef NONMATCHING
-// 84/85: two instructions before the expanded GenerateSamples() are the other way round.
-void VIBoltHarmonic::Update(int time)
-{
-    float seconds = time * 0.001f;
-    if (phase >= 1.0f) {
-        phase = 0.0f;
-        for (int i = 0; i < 17; i++)
-            samples[0][i] = samples[1][i];
-        GenerateSamples(1);
-    } else {
-        phase += seconds * speed;
-        phase = phase <? 1.0f;
-    }
-}
-#endif

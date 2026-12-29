@@ -111,7 +111,7 @@ void *memAlloc(int size, char *tag)
 {
     unsigned ra = returnAddress();
     size = maxInt(size, 0x40);
-    memCheckHeapReal(D_00483B18, 0x1F6);
+    memCheckHeapReal("mem.cc", 0x1F6);
     MemNode *n = startNode;
     MemNode *first = n;
     int pad = -1;
@@ -167,7 +167,7 @@ void *memAlloc(int size, char *tag)
         n = n->next;
         if (n == first) {
             memDumpHeap();
-            scePrintf(D_00461EB8, ra, size);
+            scePrintf("memAlloc failed!  (ra=%x, size=%d)\n", ra, size);
             *(int *)0 = 0;
             return 0;
         }
@@ -212,20 +212,20 @@ void memCheckHeapReal(const char *, int)
 
 void memDumpHeap()
 {
-    scePrintf(D_00461EE0);
-    scePrintf(D_00461F10, MEM_DumpCount);
+    scePrintf("---------------------------------------\n");
+    scePrintf("     Start Heap Dump (%d)\n", MEM_DumpCount);
     MemNode *n = startNode;
     do {
         char *data = n->data;
         if (!n->used)
-            scePrintf(D_00461F30, data, n->size);
+            scePrintf("Free at %x, %d bytes.\n", data, n->size);
         else
-            scePrintf(D_00461F48, data, n->tag, n->ra, n->size);
+            scePrintf("Used at %x '%s' (ra=%x), %d bytes.\n", data, n->tag, n->ra, n->size);
         n = n->next;
     } while (n != startNode);
-    scePrintf(D_00461F70, MEM_HeapCapacity, MEM_HeapCapacity - MEM_FreeHeap, MEM_FreeHeap);
-    scePrintf(D_00461F90, MEM_DumpCount++);
-    scePrintf(D_00461EE0);
+    scePrintf("Total=%d, Used=%d, Free=%d\n", MEM_HeapCapacity, MEM_HeapCapacity - MEM_FreeHeap, MEM_FreeHeap);
+    scePrintf("      End Heap Dump (%d) \n", MEM_DumpCount++);
+    scePrintf("---------------------------------------\n");
 }
 
 void dumpMem(void *p, int len)
@@ -242,8 +242,8 @@ void memListNonLumpAllocations()
     MemNode *first = n;
     do {
         if (n->used) {
-            if (!strstr(n->tag, D_00483B20))
-                scePrintf(D_00461FB0, n->tag, n->size >> 10);
+            if (!strstr(n->tag, ".lmp"))
+                scePrintf("%s: \t%dk\n", n->tag, n->size >> 10);
             first = startNode;
         }
         n = n->next;
@@ -264,7 +264,7 @@ void *__wrap_memalign(int align, int size)
 {
     if (!enableMallocWrapper)
         return memalign(align, size);
-    return memAlloc(size, (char *)D_00461EA8);
+    return memAlloc(size, "fake malloc");
 }
 
 void *__wrap_realloc(void *p, int size)
@@ -278,7 +278,7 @@ void *__wrap_malloc(unsigned size)
 {
     if (!enableMallocWrapper)
         return malloc(size);
-    return memAlloc(size, (char *)D_00461EA8);
+    return memAlloc(size, "fake malloc");
 }
 
 void __wrap_free(void *p)
@@ -323,7 +323,7 @@ void memScrambleFree()
 // Gives a block back to the heap, joined with the next and the previous one when they are free.
 void memFree(void *p)
 {
-    memCheckHeapReal(D_00483B18, 0x247);
+    memCheckHeapReal("mem.cc", 0x247);
     MemNode *n = (MemNode *)p;
     n = (MemNode *)((char *)n - 0x1C);
     int size = n->size;

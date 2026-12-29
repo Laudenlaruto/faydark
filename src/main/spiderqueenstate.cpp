@@ -10,7 +10,6 @@
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animSetToEnd(AnimationState *a);
-extern char D_0046FEA0[];       // "venomsac"
 
 // The queen's states: 0 idle, 1 wander, 3 walk, 5 and 9 stand, 6, 13 and 15 to 20 her attacks (mode is which one), 8 hurt (by where the blow came from),
 // 10 dead, with the sac of venom for a treasure.
@@ -118,7 +117,7 @@ void SpiderQueen::setState(int newState)
         break;
     case 10: {
         radius = 65.0f;
-        dropTreasure(pos + Point3(icos(heading) * 60.0f, isin(heading) * 60.0f, 0.0f), heading, 36.0f, 1.0f, 6.0f, 1.0f, 6.0f, 1.0f, D_0046FEA0);
+        dropTreasure(pos + Point3(icos(heading) * 60.0f, isin(heading) * 60.0f, 0.0f), heading, 36.0f, 1.0f, 6.0f, 1.0f, 6.0f, 1.0f, "venomsac");
         flags &= ~1;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[5].anim, 0.3f, 6);
         if (flags & 2)

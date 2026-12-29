@@ -1,13 +1,11 @@
 // SkillDodge (main/SkillDodge).
 #include "skill.h"
 
-extern const char D_00478EB8[];  // "dodge_rankdesc"
 
-extern const char D_00486400[];  // "dodge"
 
 SkillDodge::SkillDodge() : Skill(30, 3)
 {
-    name = D_00486400;
+    name = "dodge";
     f04 = 0;
 }
 
@@ -24,7 +22,7 @@ void SkillDodge::initRamps()
 void SkillDodge::getRankDescription(unsigned short *buf, int level)
 {
     int v = getRankValue(0, level);
-    usprintf(buf, textGetString((char *)D_00478EB8), (float)v, 0, 0, 0, 0, 0, 0, 0);
+    usprintf(buf, textGetString("dodge_rankdesc"), (float)v, 0, 0, 0, 0, 0, 0, 0);
 }
 
 float SkillDodge::getEnergyCost(int level)

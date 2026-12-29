@@ -3,7 +3,6 @@
 
 extern GameObject::resourceMap badgerResourceMap[][22];
 extern char levelName[];
-extern const char D_0046DBE0[];  // "faydark1"
 extern "C" int strcmp(const char *a, const char *b);
 void animAdd(AnimationState *a, AnimationHeader *h, int mode);
 void animInitState(AnimationState *a);
@@ -162,7 +161,7 @@ Badger::Badger(Point3 pos, short heading, char **tags, int variant) : Creature(p
     } else {
         c28 = 0x2D;
         fE4 = -15.0f;
-        if (!strcmp(levelName + 0x51, D_0046DBE0))
+        if (!strcmp(levelName + 0x51, "faydark1"))
             setParameters(20.0f, 4.6f, 3.0f, 3.0f, 4.5f, 1);
         else
             setParameters(10.0f, 4.2f, 2.5f, 1.8f, 2.0f, 1);

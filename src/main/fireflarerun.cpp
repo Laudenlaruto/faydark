@@ -9,8 +9,6 @@ extern int frameNm;
 extern ParticleDef fireflaresParticle1;
 extern ParticleDef fireflaresParticle2;
 extern ParticleDef fireflaresParticle3;
-extern char D_004862C8[];             // "fx.lmp"
-extern char D_004785D0[];             // the sound of a hit
 
 class Skill {
 public:
@@ -111,7 +109,7 @@ void FireFlare::msg_run()
                 }
             }
             if (hidden)
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862C8, D_004785D0), this, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_flares_hit.anm"), this, 1.0f);
             if (hidden && skill->getRankValue(1, rank)) {
                 float r = (int)radius * 2;
                 GameObject *found[64];

@@ -12,8 +12,6 @@ void soundStopSound(int id);
 class FireStormSkill;
 struct _worldHeader;
 extern _worldHeader *world;
-extern char D_00486248[];             // "fx.lmp"
-extern const char D_004780B0[];       // "spel_ew_firestorm_hit.anm"
 
 class FireStorm : public GameObject {
 public:
@@ -102,8 +100,6 @@ void *blockAlloc(int size);
 void *lumpFindResource(char *lump, char *name);
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 void soundMakePersistant(int id);
-extern char D_00486248[];
-extern char D_00478098[];
 
 // A light rides on the storm; there is a flash when it is a creature that is not a player who calls it, and the storm waits 40 frames then.
 FireStorm::FireStorm(int rank, GameObject *owner, Point3 at, Skill *skill)
@@ -128,6 +124,6 @@ FireStorm::FireStorm(int rank, GameObject *owner, Point3 at, Skill *skill)
     fA0 = 0.0f;
     lightUpdatePosition(&light);
     objectAddToRunList(this);
-    sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486248, D_00478098), this, 1.0f);
+    sound = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_firestorm.anm"), this, 1.0f);
     soundMakePersistant(sound);
 }

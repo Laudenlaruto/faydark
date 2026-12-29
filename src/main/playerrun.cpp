@@ -95,7 +95,7 @@ class SpellShieldBash : public Spell {
 public:
     virtual int hasHit();                               // 0x20
 };
-class Seat : public GameObject {                        // what a player sits on (Player::f530)
+class Seat : public GameObject {                        // what a player sits on (Player::vehicle)
 public:
     virtual void getSeat(int slot, Point3 *at, short *heading);     // 0x88
 };
@@ -231,7 +231,7 @@ inline PlayerGold::SkillSlot *chosenRealSpell(int slot)
 // nearest enemy in front of the player (or straight ahead), and the energy it costs is taken.
 void Player::castNewStyle(spellStruct *spell)
 {
-    if (f49E > 0 || !spell || strcmp(spell->name, "newstyle"))
+    if (castDelay > 0 || !spell || strcmp(spell->name, "newstyle"))
         return;
     SkillHead *skill = skills[spell->skill];
     if (!(skill->f04 & 1) && (flags & 0x20000))
@@ -265,10 +265,10 @@ void Player::castNewStyle(spellStruct *spell)
         } else {
             addSpell(s);
             if (skill->f08 == 1)
-                listOnewayLink(&list574, &s->list04, s);
+                listOnewayLink(&castSpell, &s->list04, s);
         }
     }
-    f49E = skill->cooldown;
+    castDelay = skill->cooldown;
     player[slot].energy.current -= skill->getEnergyCost(getSkillRank(spell->skill));
 }
 
@@ -293,24 +293,24 @@ void Player::msg_run()
     light4B8.z += 64.0f;
     lightUpdatePosition(&light4B8);
     lightDeactivate(&light4F4);
-    if (f4A4) {
-        f4A4--;
-        if (f4A4 < 20)
+    if (riseTime) {
+        riseTime--;
+        if (riseTime < 20)
             flags &= ~2;
     }
     if (g->hp > 0.0f) {
         if (!netGetCameraCustomControl(slot) && !cutMode && !gameIsPaused() && !pad[slot].buttons) {
-            if (++f4A0 > hue) {
+            if (++idleFrames > idleLimit) {
                 playerPlaySound(slot, 1);
-                f4A0 = 0;
-                hue = (syncRandBelow(30) + slot * 45) * 60 + 3600;
+                idleFrames = 0;
+                idleLimit = (syncRandBelow(30) + slot * 45) * 60 + 3600;
             }
         } else {
-            f4A0 = 0;
+            idleFrames = 0;
         }
     }
-    if (f49E > 0)
-        f49E--;
+    if (castDelay > 0)
+        castDelay--;
     if (g->hp > 0.0f && g->hp / g->hpv.maxHp < 0.4f) {
         int beat = frameNm & 0x3F;
         if (beat == 0)
@@ -319,7 +319,7 @@ void Player::msg_run()
             padBigRumble(slot, 0.09f, 1.0f);
     }
     if (processing) {
-        switch (f578) {
+        switch (action) {
         case 0:
             playerAdvanceAnimation(1.0f);
             break;
@@ -335,7 +335,7 @@ void Player::msg_run()
     f4B4 = 1.0f;
     if (!hidden && !(flags & 8))
         playerDrawWeaponEffects(1.0f);
-    if ((gameControlPaused && !netNetworkMode) || DLG_Active() || f4A4 || recallOn || netGetCameraCustomControl(slot) ||
+    if ((gameControlPaused && !netNetworkMode) || DLG_Active() || riseTime || recallOn || netGetCameraCustomControl(slot) ||
         engineTaskActive("jumpgate") || !netPlayerIsConnected(slot) || (flags & 0x400000) || hudNetWaiting)
         p = &zeroPad_007CC570;
     else
@@ -372,15 +372,15 @@ void Player::msg_run()
     item::description *weapon = g->weaponSets[g->weaponSet];
     if (weapon) {
         if (weapon->entry->weaponKind == 4)
-            f47C = 0.33f;
+            attackDelay = 0.33f;
         else
-            f47C = 0.15f;
+            attackDelay = 0.15f;
         if (weapon->entry->weaponKind == 4) {
-            if (f47C < 0.0f)
-                f47C = 0.0f;
+            if (attackDelay < 0.0f)
+                attackDelay = 0.0f;
         }
     } else {
-        f47C = 0.33f;
+        attackDelay = 0.33f;
     }
     if (player[slot].hp > 0.0f) {
         if (p->pressed & healthPotionButton[slot])
@@ -395,7 +395,7 @@ void Player::msg_run()
     if (!(flags & 0x20000)) {
         if (g->spellButtons && g->spellButtons != spellButton1[slot] && g->spellButtons != spellButton2[slot])
             g->spellButtons = 0;
-        if (f578 != 5) {
+        if (action != PLAYER_SPECIAL_ATTACK) {
             if (p->pressed & spellButton1[slot]) {
                 g->spellButtons = spellButton1[slot];
                 g->spellHand = 0;
@@ -405,7 +405,7 @@ void Player::msg_run()
             }
         }
     }
-    if (g->charClass == 0 && timers[2] && f578 != 15) {
+    if (g->charClass == 0 && timers[2] && action != PLAYER_WAR_CRY) {
         g->energy.current -= g->energy.max * 0.0016666666f;
         if (g->energy.current <= 0.0f) {
             g->energy.current = 0.0f;
@@ -429,7 +429,7 @@ void Player::msg_run()
         }
     }
     int held = 0;               // the button that holds the shield spell
-    if (!(p->buttons & 0xF000) && !f49E) {
+    if (!(p->buttons & 0xF000) && !castDelay) {
         for (int i = 0; i < 2; i++) {
             if ((i == 0 && (p->pressed & spellButton1[slot])) || (i && (p->pressed & spellButton2[slot]))) {
                 PlayerGold::SkillSlot *s = &player[slot].skillSlots[player[slot].quickSpell[i]];
@@ -447,17 +447,17 @@ void Player::msg_run()
             }
         }
     }
-    f44C = 0;
-    if ((p->buttons & blockButton[slot]) && !(levelFlags & 0x10000000) && playerCanBlock(slot, f578))
-        f44C = 1;
-    switch (f578) {
-    case 16:
+    wantsBlock = 0;
+    if ((p->buttons & blockButton[slot]) && !(levelFlags & 0x10000000) && playerCanBlock(slot, action))
+        wantsBlock = 1;
+    switch (action) {
+    case PLAYER_SITTING:
         if ((flags & 0x20000) && (p->pressed & 0x10)) {
-            f578 = PLAYER_IDLE;
+            action = PLAYER_IDLE;
             break;
         }
         playerAdvanceAnimation(1.0f);
-        ((Seat *)f530)->getSeat(slot, &pos, &heading);
+        ((Seat *)vehicle)->getSeat(slot, &pos, &heading);
         objectUpdateInGrid(this);
         if (!playerIsAnimPlaying("nw_seated.anm") && strcmp(levelName + 0x51, "bronzeht")) {
             if (lumpFindResource(resources->id, "nw_seated.anm"))
@@ -466,23 +466,23 @@ void Player::msg_run()
                 animAddTransitionTo(&animation, (AnimationHeader *)lumpFindResource(resources->id, "nw_idlea.anm"), 0.1f, 3);
         }
         break;
-    case 7:
-        if (animation.slots[animation.count - 1].f18 >= 4.0199996f || f472) {
-            if (!f473) {
+    case 7:                     // a leap
+        if (animation.slots[animation.count - 1].f18 >= 4.0199996f || inAir) {
+            if (!tookOff) {
                 if (quiet)
                     worldPerturbWater(world, pos - Point3(0.0f, 0.0f, 32.0f), 3000.0f, 24.0f);
                 playerPlaySound(slot, 13);
-                f473 = 1;
+                tookOff = 1;
                 f30 = 360.0f;
                 pos.z += 0.02f;
             }
-            f472 = 1;
+            inAir = 1;
         }
         if (f30 > 0.0f)
             f30 -= 13.499999f;
         playerMove(0, p, 0);
         break;
-    case 8: {
+    case PLAYER_BLOCKING: {
         int start = 0;
         int group = player[slot].animSet * 13;
         if (!playerIsAnimPlaying(resources[group + 20].id))
@@ -494,14 +494,14 @@ void Player::msg_run()
             if (!canEvade || start) {
                 canEvade = 1;
                 animAddTransitionTo(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 16].anim, 0.1f, 0x803);
-                f578 = PLAYER_STATE_8;
+                action = PLAYER_BLOCKING;
             }
             g->blockTime -= 0.016666666f;
         } else {
             g->blockTime = 0.0f;
             canEvade = 0;
-            f578 = PLAYER_IDLE;
-            f44C = 0;
+            action = PLAYER_IDLE;
+            wantsBlock = 0;
             animation.slots[animation.count - 1].f14 = -0.08333333f;
             animation.slots[animation.count - 2].f14 = -0.08333333f;
         }
@@ -520,34 +520,34 @@ void Player::msg_run()
         playerEvadeHandler(p);
         break;
     }
-    case 11:
+    case PLAYER_EVADING:
         playerAdvanceAnimation(1.0f);
         if (!(animation.status & 8)) {
             if (!(p->buttons & blockButton[slot])) {
-                f578 = PLAYER_IDLE;
+                action = PLAYER_IDLE;
                 animation.slots[animation.count - 1].f14 = -0.08333333f;
                 animation.slots[animation.count - 2].f14 = -0.08333333f;
                 canEvade = 0;
             } else {
                 canEvade = 1;
-                f578 = PLAYER_STATE_8;
+                action = PLAYER_BLOCKING;
             }
         }
         playerMove(1, p, 0);
         break;
-    case 15:
+    case PLAYER_WAR_CRY:
         playerAdvanceAnimation(1.0f);
         if (f0FC == frameNm - 30)
             new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 36.0f), 255.0f, 155.0f, 0.0f, -96.0f, 0.0f, 0.0f, 0.0f, 0.0f,
                                                               180.0f, 144.0f, 0.0f, 5.0f, this, 0);
         if (!(animation.status & 0x20)) {
             f0FC = frameNm;
-            f578 = PLAYER_IDLE;
+            action = PLAYER_IDLE;
             animation.slots[animation.count - 1].f10 = 1.0f;
             animation.slots[animation.count - 1].f14 = -0.08333333f;
         }
         break;
-    case 10: {
+    case PLAYER_GROUND_POUND: {
         int events = playerAdvanceAnimation(1.0f);
         if (events & 1) {
             playerPlaySound(slot, 10);
@@ -573,13 +573,13 @@ void Player::msg_run()
             new (blockAlloc(sizeof(GroundPoundEffect))) GroundPoundEffect(pos, heading, (Skill *)skills[38], playerGetSkillRank(slot, 38), this);
         if (!(animation.status & 8)) {
             animation.slots[animation.count - 1].f10 = 1.0f;
-            f440 = frameNm;
-            f578 = PLAYER_IDLE;
+            actionFrame = frameNm;
+            action = PLAYER_IDLE;
             animation.slots[animation.count - 1].f14 = -0.08333333f;
         }
         break;
     }
-    case 6:
+    case PLAYER_CASTING:
         if (flags & 0x20000) {
             playerAdvanceAnimation(1.0f);
             if (flags & 0x20000)
@@ -590,44 +590,44 @@ void Player::msg_run()
             if (s && s->skill == 49) {
                 SpellBash *bash = (SpellBash *)checkIfSpellIsRunning(typeid(SpellBash));
                 if (bash && bash->hasHit())
-                    f448 = 1;
+                    cutShort = 1;
             }
             if (s && s->skill == 34) {
                 SpellShieldBash *bash = (SpellShieldBash *)checkIfSpellIsRunning(typeid(SpellShieldBash));
                 if (bash && bash->hasHit())
-                    f448 = 1;
+                    cutShort = 1;
             }
         }
         break;
-    case 9:
+    case PLAYER_CHARGING:
         animation.slots[3].f0C = 0.1f;
         animation.slots[3].f10 = 1.0f;
         animation.slots[3].f14 = 0.0f;
         playerAdvanceAnimation(2.0f);
         playerMove(2, p, 0);
         break;
-    case 2: {
-        f478 = 0;
-        if (f477) {
+    case PLAYER_IDLE: {
+        shotSpell = 0;
+        if (groundTime) {
             PlayerGold *me = &player[slot];
             PlayerGold::SkillSlot *s = chosenSpell(slot);
             int cast = 0;
             if (s->kind == 2) {
                 if ((p->pressed & player[slot].spellButtons) && animation.count >= 4) {
                     if (!(levelFlags & 0x10000000)) {
-                        if (!f49E)
+                        if (!castDelay)
                             cast = 1;
-                    } else if (!f49E) {
+                    } else if (!castDelay) {
                         playerPlaySound(slot, 6);
                     }
                 }
-            } else if (((p->buttons & player[slot].spellButtons) || f448) && player[slot].energy.current > 1.0f) {
+            } else if (((p->buttons & player[slot].spellButtons) || cutShort) && player[slot].energy.current > 1.0f) {
                 if (!(levelFlags & 0x10000000)) {
-                    if (f49E)
+                    if (castDelay)
                         return;
                     cast = 1;
                 } else {
-                    if (f49E)
+                    if (castDelay)
                         return;
                     playerPlaySound(slot, 6);
                 }
@@ -644,11 +644,11 @@ void Player::msg_run()
                         cast = 0;
                         hudSetInfoMessage(textGetString("slam_warn"), 180, slot, 0);
                     }
-                } else if (s->f2C == 999.0f && player[slot].energy.current < player[slot].energy.max) {
+                } else if (s->energyCost == 999.0f && player[slot].energy.current < player[slot].energy.max) {
                     cast = 0;
                 }
             }
-            f448 = 0;
+            cutShort = 0;
             if (cast && s->active) {
                 float cost;
                 if (!strcmp(s->name, "newstyle")) {
@@ -657,14 +657,14 @@ void Player::msg_run()
                 } else if (s->skill == 37)
                     cost = (float)(playerGetFeatRank(slot, 0x20000LL) - 1) * 3.999981f + 13.0f;
                 else
-                    cost = s->f2C;
+                    cost = s->energyCost;
                 if (player[slot].energy.current >= cost || cost == 999.0f) {
                     int other = 0;          // a spell that is cast in the state 5
                     if (!strcmp(s->name, "newstyle")) {
                         if (s->kind == 7)
                             castNewStyle((spellStruct *)s);
                         else if (s->kind == 8)
-                            f478 = (int)s;
+                            shotSpell = (int)s;
                         else
                             other = 1;
                     } else if (s->skill == 14) {
@@ -684,19 +684,19 @@ void Player::msg_run()
                         if (!timers[2]) {
                             animAddOneShot(&animation, (AnimationHeader *)lumpFindResource(resources->id, name), 0.1f, 0.1f, 0x22);
                             timers[2] = 780;
-                            f578 = PLAYER_STATE_15;
+                            action = PLAYER_WAR_CRY;
                             f0FC = frameNm;
                             break;
                         }
                     } else if (s->skill == 37) {
-                        if (!f444 && animation.count < 6) {
+                        if (!attackMode && animation.count < 6) {
                             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_bw_slam.anm"), this, 1.0f);
                             turnSpeed = 2.8f;
-                            f460 = 0.857f;
-                            f440 = frameNm;
-                            f450 = 0;
+                            blowTime = 0.857f;
+                            actionFrame = frameNm;
+                            blowCount = 0;
                             walkBlend = 0.0f;
-                            f444 = 2;
+                            attackMode = 2;
                             me->energy.current -= cost;
                             for (int i = 1; i < animation.capacity; i++) {
                                 animation.slots[i].f08 = 0.0f;
@@ -706,11 +706,11 @@ void Player::msg_run()
                             if (!(flags & 0x20000))
                                 new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 44.0f), 255.0f, 103.0f, 115.0f, 0.0f, 0.0f, 0.0f,
                                                                                   0.0f, 0.0f, 120.0f, 60.0f, 0.5f, 1.187997f, 0, 0);
-                            f578 = PLAYER_STATE_1;
+                            action = PLAYER_ATTACKING;
                         }
                     } else if (s->skill == 12) {
-                        f440 = frameNm;
-                        f578 = PLAYER_STATE_10;
+                        actionFrame = frameNm;
+                        action = PLAYER_GROUND_POUND;
                         animAddOneShot(&animation, (AnimationHeader *)lumpFindResource(resources->id, "dha_quake.anm"), 0.1f, 0.1f, 0xA);
                     } else if (s->skill == 4 || s->skill == 5 || s->skill == 6 || s->skill == 19 || s->skill == 18) {
                         PlayerGold *q = &player[slot];
@@ -718,17 +718,17 @@ void Player::msg_run()
                             q->weaponSet = 1;
                         if (player[slot].animSet == 4) {
                             if (player[slot].equipped[8]) {
-                                f444 = 1;
+                                attackMode = 1;
                                 if (s->skill == 4)
-                                    f475 = 1;
+                                    shotKind = 1;
                                 else if (s->skill == 5)
-                                    f475 = 2;
+                                    shotKind = 2;
                                 else if (s->skill == 6)
-                                    f475 = 3;
+                                    shotKind = 3;
                                 else if (s->skill == 19)
-                                    f475 = 5;
+                                    shotKind = 5;
                                 else if (s->skill == 18)
-                                    f475 = 6;
+                                    shotKind = 6;
                             } else if (!(flags & 0x20000)) {
                                 for (int i = 0; i < 64; i++)
                                     ;
@@ -743,15 +743,15 @@ void Player::msg_run()
                                 fadeIconY[slot][3] = hudGetFadeIconPos(slot, 3);
                             }
                         }
-                        f49E = s->f22;
+                        castDelay = s->cooldown;
                     } else {
                         other = 1;
                     }
                     if (other) {
-                        f49E = s->f22;
+                        castDelay = s->cooldown;
                         playerPlaySound(slot, 11);
-                        f578 = PLAYER_SPECIAL_ATTACK;
-                        f440 = frameNm;
+                        action = PLAYER_SPECIAL_ATTACK;
+                        actionFrame = frameNm;
                         break;
                     }
                 } else {
@@ -760,10 +760,10 @@ void Player::msg_run()
             }
         }
         int button = attackButton[slot];
-        if (f475 || f478)
+        if (shotKind || shotSpell)
             button = player[slot].spellButtons;
         if (!(p->buttons & player[slot].spellButtons))
-            f475 = 0;
+            shotKind = 0;
         if ((levelFlags & 0x10000000) && ((p->buttons & button) || (p->pressed & blockButton[slot])))
             playerPlaySound(slot, 6);
         if (!(levelFlags & 0x10000000) && (p->buttons & (button | held))) {
@@ -779,12 +779,12 @@ void Player::msg_run()
                         turnToFace(0, o->pos);
                         at = firstEnemy()->pos;
                         if (!playerIsAnimPlaying("b_attackb.anm") && !playerIsAnimPlaying("nw_atakseq3.anm")) {
-                            f440 = frameNm;
+                            actionFrame = frameNm;
                             if (distance(at, pos) < 60.0f) {
-                                f578 = PLAYER_STATE_1;
+                                action = PLAYER_ATTACKING;
                                 if (g->animSet == 4) {
                                     animAddOneShot(&animation, (AnimationHeader *)lumpFindResource(resources->id, "b_attackb.anm"), 0.1f, 0.1f, 0x802);
-                                    f460 = 0.9f;
+                                    blowTime = 0.9f;
                                 } else if (g->animSet == 6) {
                                     animAddOneShot(&animation, (AnimationHeader *)lumpFindResource(resources->id, "nw_atakseq3.anm"), 0.1f, 0.1f, 0x802);
                                 }
@@ -796,12 +796,12 @@ void Player::msg_run()
             }
             if (player[slot].animSet == 6) {
                 if (p->buttons & button) {
-                    f578 = PLAYER_STATE_0;
-                    f475 = 7;
+                    action = PLAYER_SHOOTING;
+                    shotKind = 7;
                 }
             } else if (player[slot].animSet == 4) {
-                if (f444 || (p->buttons & (button | held))) {
-                    f444 = 0;
+                if (attackMode || (p->buttons & (button | held))) {
+                    attackMode = 0;
                     if (player[slot].equipped[8]) {
                         playerDrawTargettingLine(slot);
                         if (padGetAnalogButton(p, attackButton[slot]) < 0.13f && padGetAnalogButton(p, player[slot].spellButtons) < 0.13f) {
@@ -812,8 +812,8 @@ void Player::msg_run()
                             break;
                         }
                         if (p->buttons & attackButton[slot])
-                            f475 = 0;
-                        f578 = PLAYER_STATE_0;
+                            shotKind = 0;
+                        action = PLAYER_SHOOTING;
                     } else if (!(flags & 0x20000)) {
                         for (int i = 0; i < 64; i++) {
                             if (player[slot].pages[0].slots[i].entry && player[slot].pages[0].slots[i].entry->armorKind == 8)
@@ -832,29 +832,29 @@ void Player::msg_run()
                         }
                     }
                 }
-            } else if ((float)(frameNm - f440) >= f47C * 60.0f && (f444 || ((p->pressed & attackButton[slot]) | held))) {
-                f578 = PLAYER_STATE_1;
+            } else if ((float)(frameNm - actionFrame) >= attackDelay * 60.0f && (attackMode || ((p->pressed & attackButton[slot]) | held))) {
+                action = PLAYER_ATTACKING;
             }
-            if (f578 == 0 || f578 == 1) {
-                f440 = frameNm;
-                f460 = 1.6f;
-                f451 = 1;
-                f444 = 0;
-                f450 = 0;
+            if (action == PLAYER_SHOOTING || action == PLAYER_ATTACKING) {
+                actionFrame = frameNm;
+                blowTime = 1.6f;
+                lastAttackAnim = 1;
+                attackMode = 0;
+                blowCount = 0;
                 walkBlend = 0.0f;
                 for (int i = 1; i < animation.capacity; i++) {
                     animation.slots[i].f08 = 0.0f;
                     animation.slots[i].f10 = 0.0f;
                 }
-                if (f578 == 0)
+                if (action == PLAYER_SHOOTING)
                     animAddOneShot(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 14].anim, 0.1f, 0.1f, 0x12);
                 else
                     animAddOneShot(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 14].anim, 0.1f, 0.1f, 0x802);
                 break;
             }
-        } else if (f44C == 1 || ((p->buttons & blockButton[slot]) && !(levelFlags & 0x10000000))) {
-            if (playerCanBlock(slot, f578))
-                f578 = PLAYER_STATE_8;
+        } else if (wantsBlock == 1 || ((p->buttons & blockButton[slot]) && !(levelFlags & 0x10000000))) {
+            if (playerCanBlock(slot, action))
+                action = PLAYER_BLOCKING;
             else
                 hudSetInfoMessage(textGetString("ErrorBlocking"), 180, slot, 0);
         }
@@ -869,10 +869,10 @@ void Player::msg_run()
             footFallSound();
         break;
     }
-    case 0: {
+    case PLAYER_SHOOTING: {
         playerDrawTargettingLine(slot);
         int when = 22;
-        if (f475 == 7)
+        if (shotKind == 7)
             when = 17;
         item::description *weapon = g->weaponSets[g->weaponSet];
         float speed = 1.0f;
@@ -886,7 +886,7 @@ void Player::msg_run()
         if (slowPct > 0 && slowPct <= 60)
             speed *= (float)(60 - slowPct) * 0.016666666f;
         when = (int)((float)when / speed);
-        if (f475 == 7 && weapon) {
+        if (shotKind == 7 && weapon) {
             float force = 500.0f;
             if (weapon->flags & 0x1000000)
                 force = 350.0f;
@@ -903,9 +903,9 @@ void Player::msg_run()
                     target.y += c->vel2.y * t;
                 }
             }
-            if (frameNm - f440 == when && !(flags & 0x20000)) {
+            if (frameNm - actionFrame == when && !(flags & 0x20000)) {
                 Point3 hand, front;
-                f3C4 = 1;
+                released = 1;
                 modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 0, &hand, &front, 1.0f);
                 short angle = heading + (int)((unsigned int)syncRand() % 2600) - 1300;
                 if (enemies.first)
@@ -941,7 +941,7 @@ void Player::msg_run()
                     }
                 }
             }
-        } else if (frameNm - f440 == when) {
+        } else if (frameNm - actionFrame == when) {
             if (player[slot].equipped[8]) {
                 Point3 from(pos.x, pos.y, pos.z + 48.0f);
                 Point3 hand;
@@ -997,9 +997,9 @@ void Player::msg_run()
                 PlayerGold::SkillSlot *s = chosenSpell(slot);
                 int skill = s->skill;
                 if (skill == -1)
-                    f478 = 0;
+                    shotSpell = 0;
                 int left = player[slot].equipped[8]->quantity;
-                if (f478 && skill == 46) {
+                if (shotSpell && skill == 46) {
                     SkillHead *k = skills[46];
                     int used = k->arrowsUsed(2, playerGetSkillRank(slot, 46));
                     if (!(flags & 0x20000))
@@ -1018,27 +1018,27 @@ void Player::msg_run()
                     char name[64];
                     sprintf(name, "swsh_arrow%d.anm", syncRandBelow(5) + 1);
                     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
-                    if (f478) {
-                        castNewStyle((spellStruct *)f478);
-                        f49E = 0;
+                    if (shotSpell) {
+                        castNewStyle((spellStruct *)shotSpell);
+                        castDelay = 0;
                     } else {
                         int least = me->damageMin;
                         int most = me->damageMax;
-                        if (f475) {
-                            least = s->f26;
-                            most = s->f28;
+                        if (shotKind) {
+                            least = s->damageMin;
+                            most = s->damageMax;
                         }
-                        if (f475 != 3) {
+                        if (shotKind != 3) {
                             int kinds = bow->entry->flags;
-                            if (f475)
+                            if (shotKind)
                                 kinds &= ~4;
                             if (!(flags & 0x20000))
-                                new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(f475, (_modelHeader *)item::globalItem[0].resource0,
+                                new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(shotKind, (_modelHeader *)item::globalItem[0].resource0,
                                      (_texture *)item::globalItem[0].resource1, from, dir, aim - 0x4000, this, 0, 0,
                                      least, most, attack, bowFlags,
                                      me->attack, kinds, bow);
                         }
-                        if (f475 == 3) {
+                        if (shotKind == 3) {
                             int low, high;
                             item::getDamageRange(bow, &low, &high);
                             int shots = 1;
@@ -1047,7 +1047,7 @@ void Player::msg_run()
                                 more = player[slot].equipped[8]->quantity - 1;
                             if (more == 0) {
                                 if (!(flags & 0x20000))
-                                    new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(f475, (_modelHeader *)item::globalItem[0].resource0,
+                                    new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(shotKind, (_modelHeader *)item::globalItem[0].resource0,
                                          (_texture *)item::globalItem[0].resource1, from, dir, aim - 0x4000, this, 0, 0,
                                          low, high, attack, bowFlags,
                                          me->attack + ((Player *)me->creature)->abilityBonus[2], bow->entry->flags, bow);
@@ -1059,18 +1059,18 @@ void Player::msg_run()
                                     dir.x = icos(yaw) * 4.0f * 100.0f;
                                     dir.y = isin(yaw) * 4.0f * 100.0f;
                                     if (!(flags & 0x20000))
-                                        new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(f475, (_modelHeader *)item::globalItem[0].resource0,
+                                        new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(shotKind, (_modelHeader *)item::globalItem[0].resource0,
                                              (_texture *)item::globalItem[0].resource1, from, dir, yaw - 0x4000, this, 0, 0,
                                              low, high, attack, bowFlags,
                                              me->attack + ((Player *)me->creature)->abilityBonus[2], bow->entry->flags, bow);
                                     at += fan / more;
                                 }
                             }
-                            me->energy.current -= s->f2C;
-                        } else if (f475 == 1 || f475 == 2 || f475 == 5 || f475 == 6) {
-                            me->energy.current -= s->f2C;
+                            me->energy.current -= s->energyCost;
+                        } else if (shotKind == 1 || shotKind == 2 || shotKind == 5 || shotKind == 6) {
+                            me->energy.current -= s->energyCost;
                         }
-                        f475 = 0;
+                        shotKind = 0;
                     }
                     if (!(flags & 0x20000)) {
                         if (left == 0) {
@@ -1089,20 +1089,20 @@ void Player::msg_run()
             }
         }
         playerRecomputeWeight(slot);
-        if ((p->pressed & attackButton[slot]) && frameNm - f440 >= 15)
-            f444 = 1;
+        if ((p->pressed & attackButton[slot]) && frameNm - actionFrame >= 15)
+            attackMode = 1;
         if (netNetworkMode)
             playerMove(6, p, 0);
         else
             playerMove(1, p, 0);
         if (!(animation.status & 0x10)) {
-            f3C4 = 0;
-            if ((float)(frameNm - f440) >= f47C * 60.0f)
-                f578 = PLAYER_IDLE;
+            released = 0;
+            if ((float)(frameNm - actionFrame) >= attackDelay * 60.0f)
+                action = PLAYER_IDLE;
         }
         break;
     }
-    case 1: {
+    case PLAYER_ATTACKING: {
         PlayerGold *me = &player[slot];
         // Per weapon style: when the swings of the attack are played (in seconds), and the frames in which they hit. What retail shows is the
         // frames; the seconds in frames() are the roundest that give them.
@@ -1122,7 +1122,7 @@ void Player::msg_run()
         int spearHits[11] = {0, frames(0.27f), frames(0.97f), frames(1.59f), frames(1.82f), frames(2.27f), frames(2.77f), frames(3.42f), frames(3.92f), frames(4.37f), 999};
         float slamTimes[3] = {0.857f, 0.857f, 0.857f};
         int slamHits[3] = {0, frames(0.39f), 999};
-        if (f444 == 2) {
+        if (attackMode == 2) {
             glow.r2 = 142;
             glow.g2 = 58;
             glow.b2 = 82;
@@ -1206,7 +1206,7 @@ void Player::msg_run()
             times[i] /= speed;
         for (int i = 0; i < swings + 2; i++)
             hits[i] = (int)((float)hits[i] / speed);
-        if (frameNm - f440 == 1 || !enemies.first) {
+        if (frameNm - actionFrame == 1 || !enemies.first) {
             float reach = 48.0f;
             Point3 facing(icos(heading), isin(heading), 0.0f);
             if (me->animSet == 1 || me->animSet == 3)
@@ -1217,7 +1217,7 @@ void Player::msg_run()
             int best = -1;
             float bestScore = 1e+13f;
             objectFindInBox(lo, hi, found, 256);
-            listDestroy(&list4A8);
+            listDestroy(&sweepTargets);
             for (int i = 0; found[i]; i++) {
                 GameObject *o = found[i];
                 if (o == this)
@@ -1237,8 +1237,8 @@ void Player::msg_run()
                 Point3 dir = to * (1.0f / away);
                 if (dot(dir, facing) < 0.0f)
                     continue;
-                if (me->animSet == 2 && (signed char)f450 == 3)
-                    listOnewayLink(&list4A8, (ListHead *)o, o);
+                if (me->animSet == 2 && (signed char)blowCount == 3)
+                    listOnewayLink(&sweepTargets, (ListHead *)o, o);
                 float straight = dot(dir, facing);
                 if (straight < 0.5f)
                     continue;
@@ -1255,18 +1255,18 @@ void Player::msg_run()
             if (best != -1)
                 listOnewayLink(&enemies, (ListHead *)found[best], found[best]);
         }
-        if (enemies.first && (float)(frameNm - f440) <= 29.639998f) {
+        if (enemies.first && (float)(frameNm - actionFrame) <= 29.639998f) {
             GameObject *o = firstEnemy();
             turnToFace(0, o->pos);
         }
         float lunge = 0.433f;
-        if (f444 == 2)
+        if (attackMode == 2)
             lunge = 0.567f;
-        if ((float)(frameNm - f440) <= lunge * 60.0f)
+        if ((float)(frameNm - actionFrame) <= lunge * 60.0f)
             playerMove(4, p, 0);
         else
             playerMove(3, p, 0);
-        int now = frameNm - f440;
+        int now = frameNm - actionFrame;
         int strike = 0;
         int whoosh = 0;
         int shout = 0;
@@ -1287,7 +1287,7 @@ void Player::msg_run()
         }
         if (me->animSet == 2 && now >= hits[4]) {
             short edge = 0x4000 - (now - hits[4]) * 1800;
-            for (ListSafeIterator it(&list4A8, 0); it.back; it.next()) {
+            for (ListSafeIterator it(&sweepTargets, 0); it.back; it.next()) {
                 __listNode *n = it.back;
                 GameObject *o = (GameObject *)n->object;
                 if ((short)(0x4000 - iatan2(o->pos.x - pos.x, o->pos.y - pos.y) - heading) < edge) {
@@ -1295,11 +1295,11 @@ void Player::msg_run()
                     listRemove(n);
                 }
             }
-            f444 = 0;
+            attackMode = 0;
         } else if (strike) {
             if (enemies.first)
                 playerAttackEnemy(firstEnemy(), extra, 0.0f, 0);
-            f444 = 0;
+            attackMode = 0;
         }
         if (whoosh) {
             char name[64];
@@ -1360,76 +1360,76 @@ void Player::msg_run()
                 if (!strcmp(s->name, "newstyle"))
                     castNewStyle((spellStruct *)s);
             }
-            if ((float)(frameNm - f440) > earliest) {
-                f450++;
-                if ((signed char)f450 > swings - 1)
-                    f450 = swings - 1;
-                if (f444 != 2)
-                    f444 = 1;
-                f44C = 0;
+            if ((float)(frameNm - actionFrame) > earliest) {
+                blowCount++;
+                if ((signed char)blowCount > swings - 1)
+                    blowCount = swings - 1;
+                if (attackMode != 2)
+                    attackMode = 1;
+                wantsBlock = 0;
                 playerFindRandomAttackAnim(me->animSet);
                 char name[100];
                 if (me->animSet == 0)
-                    sprintf(name, "ohw_atakseq%d.anm", f451);
+                    sprintf(name, "ohw_atakseq%d.anm", lastAttackAnim);
                 else if (me->animSet == 5)
-                    sprintf(name, "nw_atakseq%d.anm", f451);
+                    sprintf(name, "nw_atakseq%d.anm", lastAttackAnim);
                 else if (me->animSet == 2)
-                    sprintf(name, "dha_atakseq%d.anm", f451);
+                    sprintf(name, "dha_atakseq%d.anm", lastAttackAnim);
                 else if (me->animSet == 1)
-                    sprintf(name, "dhs_atakseq%d.anm", f451);
+                    sprintf(name, "dhs_atakseq%d.anm", lastAttackAnim);
                 else if (me->animSet == 3)
-                    sprintf(name, "l_atakseq%d.anm", f451);
+                    sprintf(name, "l_atakseq%d.anm", lastAttackAnim);
                 else if (me->animSet == 7)
-                    sprintf(name, "dw_atakseq%d.anm", f451);
+                    sprintf(name, "dw_atakseq%d.anm", lastAttackAnim);
                 else if (me->animSet == 4)
                     sprintf(name, "b_attackb.anm");
                 else if (me->animSet == 6)
                     sprintf(name, "nw_atakseq3.anm");
                 if (me->animSet == 4 || me->animSet == 6) {
-                    if ((float)(frameNm - f440) > 39.599995f) {
+                    if ((float)(frameNm - actionFrame) > 39.599995f) {
                         playerFindTarget(60.0f);
                         if (enemies.first) {
                             if (me->animSet == 4)
-                                f460 = 0.9f;
+                                blowTime = 0.9f;
                             animAddTransitionTo(&animation, (AnimationHeader *)lumpFindResource(resources->id, name), 0.1f, 0x802);
-                            f440 = frameNm;
+                            actionFrame = frameNm;
                         }
-                    } else if ((float)(frameNm - f440) > 53.999997f) {
-                        f578 = PLAYER_IDLE;
+                    } else if ((float)(frameNm - actionFrame) > 53.999997f) {
+                        action = PLAYER_IDLE;
                     }
                 } else {
-                    f460 = 1.6f;
+                    blowTime = 1.6f;
                     animAddTransitionTo(&animation, (AnimationHeader *)lumpFindResource(resources->id, name), 0.1f, 0x802);
-                    f440 = frameNm;
+                    actionFrame = frameNm;
                 }
             }
-        } else if (f44C == 1 || ((p->pressed & blockButton[slot]) && !(levelFlags & 0x10000000))) {
-            if (playerCanBlock(slot, f578))
-                f578 = PLAYER_STATE_8;
+        } else if (wantsBlock == 1 || ((p->pressed & blockButton[slot]) && !(levelFlags & 0x10000000))) {
+            if (playerCanBlock(slot, action))
+                action = PLAYER_BLOCKING;
             else
                 hudSetInfoMessage(textGetString("ErrorBlocking"), 180, -1, 0);
         }
-        if ((float)(frameNm - f440) >= earliest) {
+        if ((float)(frameNm - actionFrame) >= earliest) {
             PlayerGold::SkillSlot *s = chosenSpell(slot);
             if (s && s->skill == 37 && (p->pressed & player[slot].spellButtons))
-                f448 = 1;
+                cutShort = 1;
         }
-        if ((sqrtf(p->leftX * p->leftX + p->leftY * p->leftY) > 0.8f && (float)(frameNm - f440) >= 39.299996f) ||
-            (float)(frameNm - f440) >= f460 * 60.0f || f448) {
+        if ((sqrtf(p->leftX * p->leftX + p->leftY * p->leftY) > 0.8f && (float)(frameNm - actionFrame) >= 39.299996f) ||
+            (float)(frameNm - actionFrame) >= blowTime * 60.0f || cutShort) {
             turnSpeed = 1.4f;
-            f444 = 0;
+            attackMode = 0;
             for (int i = 4; i <= animation.count - 1; i++) {
                 animation.slots[i].f10 = 1.0f;
                 animation.slots[i].f14 = -0.08333333f;
             }
-            f578 = PLAYER_IDLE;
-            f440 = frameNm;
+            action = PLAYER_IDLE;
+            actionFrame = frameNm;
         }
         playerEvadeHandler(p);
         break;
     }
-    case 3:
-        if (f470) {
+    case PLAYER_STUNNED:
+        if (castStage) {
             if (spellSound != -1) {
                 soundStopSound(spellSound);
                 spellSound = -1;
@@ -1437,28 +1437,28 @@ void Player::msg_run()
             spellAlphaInc[slot] = -1;
             lightInc[slot] = -0.05f;
             animation.slots[animation.count - 2].f14 = -0.05833333f;
-            f470 = 0;
+            castStage = 0;
         } else if (canEvade) {
             animation.slots[animation.count - 2].f14 = -0.05833333f;
             canEvade = 0;
         }
         playerAdvanceAnimation(1.0f);
         if (!(animation.status & 8)) {
-            f475 = 0;
-            f444 = 0;
-            f440 = frameNm;
-            f578 = PLAYER_IDLE;
-            f3C4 = 0;
+            shotKind = 0;
+            attackMode = 0;
+            actionFrame = frameNm;
+            action = PLAYER_IDLE;
+            released = 0;
         }
         break;
-    case 4:
+    case PLAYER_DEAD:
         if (spellSound != -1) {
             soundStopSound(spellSound);
             spellSound = -1;
         }
         spellAlphaInc[slot] = -1;
         lightInc[slot] = -0.05f;
-        if ((double)(frameNm - f440) == 180.0) {
+        if ((double)(frameNm - actionFrame) == 180.0) {
             Point3 mid, left, right;
             modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 0, &left, 0, 1.0f);
             modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 1, &right, 0, 1.0f);
@@ -1469,7 +1469,7 @@ void Player::msg_run()
         }
         playerAdvanceAnimation(1.0f);
         break;
-    case 5: {
+    case PLAYER_SPECIAL_ATTACK: {
         PlayerGold::SkillSlot *s = chosenRealSpell(slot);
         playerAdvanceAnimation(1.0f);
         if (netNetworkMode)
@@ -1480,14 +1480,14 @@ void Player::msg_run()
             SkillHead *k = skills[s->skill];
             if (!k->canUse(this))
                 break;
-            if (f470 >= 2) {
+            if (castStage >= 2) {
                 if (s->kind == 1) {
                     float cost = k->getEnergyCost(getSkillRank(s->skill));
                     player[slot].energy.current -= cost * 0.016666666f;
                 }
                 if (!((short)animation.status & 0x8000)) {
-                    f470 = 0;
-                    f578 = PLAYER_IDLE;
+                    castStage = 0;
+                    action = PLAYER_IDLE;
                 }
                 break;
             }
@@ -1495,13 +1495,13 @@ void Player::msg_run()
             float from = 1.0f;
             if (netNetworkMode)
                 from = 0.5f;
-            if (f470 == 0 && which < 0) {
+            if (castStage == 0 && which < 0) {
                 if (k->f08 != 6)
                     animAddTransitionTo(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 13].anim, 0.1f, 0x8003);
-                f470 = 1;
-            } else if (f470 == 1) {
+                castStage = 1;
+            } else if (castStage == 1) {
                 if (k->f08 == 6 || animation.slots[which].f08 >= from) {
-                    f470 = 2;
+                    castStage = 2;
                     castNewStyle((spellStruct *)s);
                     if (k->f08 == 0) {
                         animation.slots[which].f10 = minF(animation.slots[which].f10, 1.0f);
@@ -1517,12 +1517,12 @@ void Player::msg_run()
         mid.x = (left.x + right.x) * 0.5f;
         mid.y = (left.y + right.y) * 0.5f;
         mid.z = (left.z + right.z) * 0.5f;
-        if (f470 == 0)
+        if (castStage == 0)
             spellAlphaInc[slot] = 1;
         if (!s)
             break;
         if (s->kind == 1) {
-            if (f470 == 0) {
+            if (castStage == 0) {
                 if (s->skill == 9) {
                     haloColor[slot][0] = 100;
                     haloColor[slot][1] = 200;
@@ -1536,7 +1536,7 @@ void Player::msg_run()
                 lightInc[slot] = 0.05f;
                 animAddTransitionTo(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 13].anim, 0.1f, 0x8003);
             }
-            f470 = 1;
+            castStage = 1;
             if (!(p->buttons & player[slot].spellButtons)) {
                 if (spellSound != -1) {
                     soundStopSound(spellSound);
@@ -1544,54 +1544,54 @@ void Player::msg_run()
                 }
                 spellAlphaInc[slot] = -1;
                 lightInc[slot] = -0.05f;
-                f578 = PLAYER_IDLE;
+                action = PLAYER_IDLE;
                 animation.slots[animation.count - 1].f14 = -0.05833333f;
-                f470 = 0;
+                castStage = 0;
             }
         } else if (s->kind == 2) {
-            if (f470 == 0) {
-                haloColor[slot][0] = s->f30[0];
-                haloColor[slot][1] = s->f30[1];
-                haloColor[slot][2] = s->f30[2];
-                castLightColor[slot][0] = s->f38[0];
-                castLightColor[slot][1] = s->f38[1];
-                castLightColor[slot][2] = s->f38[2];
-                castLightColor[slot][3] = s->f38[3];
+            if (castStage == 0) {
+                haloColor[slot][0] = s->haloColor[0];
+                haloColor[slot][1] = s->haloColor[1];
+                haloColor[slot][2] = s->haloColor[2];
+                castLightColor[slot][0] = s->lightColor[0];
+                castLightColor[slot][1] = s->lightColor[1];
+                castLightColor[slot][2] = s->lightColor[2];
+                castLightColor[slot][3] = s->lightColor[3];
                 lightIntensity[slot] = 0.0f;
-                lightInc[slot] = s->f40;
+                lightInc[slot] = s->lightInc;
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_curelw.anm"), player[slot].creature, 1.0f);
                 animAddTransitionTo(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 13].anim, 0.1f, 0x8003);
-                f470 = 1;
+                castStage = 1;
             }
             if (animation.slots[animation.count - 1].f08 >= 10.0f) {
                 soundStopSound(spellSound);
                 spellSound = -1;
                 spellAlphaInc[slot] = -1;
                 lightInc[slot] = -0.05f;
-                f578 = PLAYER_IDLE;
+                action = PLAYER_IDLE;
                 animation.slots[animation.count - 1].f14 = -0.05833333f;
-                f470 = 0;
+                castStage = 0;
             }
         } else if (s->kind == 0) {
-            if (f470 == 0) {
+            if (castStage == 0) {
                 if (s->skill == 26) {
-                    f0FC = f440;
+                    f0FC = actionFrame;
                     player[slot].creature->timers[11] = 41;
                 } else if (s->skill == 27) {
-                    f0FC = f440;
+                    f0FC = actionFrame;
                     new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 36.0f), 255.0f, 100.0f, 255.0f, -96.0f, 0.0f, 0.0f, 0.0f,
                                                                       0.0f, 48.0f, 353.0f, 0.0f, 1.0f, 0, 0);
-                    player[slot].creature->timers[13] = s->f22;
+                    player[slot].creature->timers[13] = s->cooldown;
                 }
-                lightInc[slot] = s->f40;
+                lightInc[slot] = s->lightInc;
                 for (int i = 0; i < 3; i++)
-                    haloColor[slot][i] = s->f30[i];
+                    haloColor[slot][i] = s->haloColor[i];
                 for (int i = 0; i < 4; i++)
-                    castLightColor[slot][i] = s->f38[i];
-                f470 = 1;
+                    castLightColor[slot][i] = s->lightColor[i];
+                castStage = 1;
                 animAddOneShot(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 13].anim, 0.1f, 0.1f, 0x8022);
-            } else if (f470 != 2 && animation.slots[animation.count - 1].f08 >= 1.0f) {
-                f470 = 2;
+            } else if (castStage != 2 && animation.slots[animation.count - 1].f08 >= 1.0f) {
+                castStage = 2;
                 switch (s->skill) {
                 case 25:
                     new (blockAlloc(sizeof(Root))) Root(mid, heading, this, 30.0f, 0);
@@ -1619,7 +1619,7 @@ void Player::msg_run()
                     new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 36.0f), 0.0f, 155.0f, 255.0f, -96.0f, 0.0f, 0.0f, 0.0f,
                                                                       0.0f, 180.0f, 144.0f, 0.0f, 0.8f, 0, 0);
                     int damage = (int)powf((float)(playerGetFeatRank(slot, 0x8000LL) * 5), 1.1f);
-                    objectRadialDamage(this, pos, s->f28 + damage, 60.0f, 240.0f,
+                    objectRadialDamage(this, pos, s->damageMax + damage, 60.0f, 240.0f,
                                        0x100900, 64, 0);
                     break;
                 }
@@ -1630,9 +1630,9 @@ void Player::msg_run()
                     soundStopSound(spellSound);
                     spellSound = -1;
                 }
-                f578 = PLAYER_IDLE;
+                action = PLAYER_IDLE;
                 spellAlphaInc[slot] = -1;
-                f470 = 0;
+                castStage = 0;
             }
         }
         break;

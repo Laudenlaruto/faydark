@@ -42,8 +42,6 @@ extern int spriteCount;
 extern char floorDrawEnable;
 extern char vu1floorstart[];
 extern char vu1floorend[];
-extern const char D_00464430[];         // "engine.lmp"
-extern const char D_00464440[];         // "floorsprite.tex"
 extern unsigned long long *glistp;
 extern unsigned long zwritesOff;
 extern unsigned long zwritesOn;
@@ -234,7 +232,7 @@ void floorDraw(void)
     pk.setReg(GS_ZBUF, zwritesOn);
     pk.closeGif();
     pk.closeDma();
-    static ResourceMap tex((char *)D_00464430, (char *)D_00464440);
+    static ResourceMap tex("engine.lmp", "floorsprite.tex");
     unsigned long long *list = glistp;
     glistp = (unsigned long long *)pk.end();
     drawAddToList(list, 0, (_texture *)tex.get(), 0, 0);

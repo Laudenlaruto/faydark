@@ -15,7 +15,6 @@ void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *pa
 // Goblin::msg_draw is in goblindraw.cpp: here its code changed with new names in creature.h.
 
 extern GameObject::resourceMap goblinResourceMap[];
-extern char D_00471ED0[], D_00471EE0[], D_00471EF0[], D_00471F00[], D_00471F10[], D_00471F20[];
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 void *memset(void *p, int c, unsigned n);
@@ -44,17 +43,17 @@ Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
     f3CC = (unsigned short)(eRand() % 5);
     if (f3CC == 3)
         f3CC = 0;
-    if (!strticmp(kind, D_00471ED0))
+    if (!strticmp(kind, "goblinrecruit"))
         f3CC = 0;
-    else if (!strticmp(kind, D_00471EE0))
+    else if (!strticmp(kind, "goblinsoldier"))
         f3CC = 1;
-    else if (!strticmp(kind, D_00471EF0))
+    else if (!strticmp(kind, "goblinleader1"))
         f3CC = 3;
-    else if (!strticmp(kind, D_00471F00))
+    else if (!strticmp(kind, "goblinleader"))
         f3CC = 2;
-    else if (!strticmp(kind, D_00471F10))
+    else if (!strticmp(kind, "goblinarcher"))
         f3CC = 4;
-    else if (!strticmp(kind, D_00471F20))
+    else if (!strticmp(kind, "goblinshaman"))
         f3CC = 5;
     f3E0 = 0;
     f3DC = 0;
@@ -210,9 +209,6 @@ void Goblin::msg_alert(int kind, float radius, Point3 where, GameObject *who)
 
 void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
 void matRot(Matrix34 *m, int axis, short angle);
-extern char D_004857B8[];       // "fx.lmp"
-extern char D_00471FE8[];       // "boulder.vif"
-extern char D_00471FF8[];       // "boulder.tex"
 
 // Draws the spinning boulder.
 void SnowballSpell::msg_draw()
@@ -220,8 +216,8 @@ void SnowballSpell::msg_draw()
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading);
     matRot(&mat, 0, roll);
-    _modelHeader *model = (_modelHeader *)lumpFindResource(D_004857B8, D_00471FE8);
-    _texture *tex = (_texture *)lumpFindResource(D_004857B8, D_00471FF8);
+    _modelHeader *model = (_modelHeader *)lumpFindResource("fx.lmp", "boulder.vif");
+    _texture *tex = (_texture *)lumpFindResource("fx.lmp", "boulder.tex");
     modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
 }
 
@@ -231,7 +227,6 @@ void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, Animat
 
 void animGlobalSync(AnimationState *a);
 void objectAddToRunList(GameObject *o);
-extern char D_004857C8[], D_004857D0[];
 
 // The goblin's states: 0 and 9 idle, 1 wander, 2 and 14 walk, 3 and 4 run, 5 and 13 transitions, 6 attack, 8 hurt,
 // 10 dying (drops its weapons, treasure and perhaps arrows), 15 stunned, 16 spawning.
@@ -364,7 +359,7 @@ void Goblin::setState(int newState)
         }
         break;
     case 10: {
-        if (!findTagInt(D_004857C8, 0)) {
+        if (!findTagInt("dead", 0)) {
             GameObject *found[0x80];
             Point3 p = pos;
             Point3 lo(p.x - 96.0f, p.y - 96.0f, p.z - 96.0f);
@@ -382,7 +377,7 @@ void Goblin::setState(int newState)
             dropItem(1);
             dropItem(2);
         }
-        if (findTagInt(D_004857C8, 0))
+        if (findTagInt("dead", 0))
             flags |= 1;
         if (hurtFlags & 0x3C0000)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 6);
@@ -391,7 +386,7 @@ void Goblin::setState(int newState)
         if (!(flags64 & 0x100000000LL)) {
             dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
             if (f3CC == 4 && eRand() < 0x1770)
-                item::dropItem(pos, D_004857D0);
+                item::dropItem(pos, "arrows");
         }
         vfnC0();
         break;
@@ -560,7 +555,6 @@ void Goblin::initType(bool flag)
 
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 extern ParticleDef iceballParticle1;
-extern char D_00472008[];       // "boulder%d.wav"-style format of the break sound
 // Draft (167/284 aligned, size 0x444 vs 0x470; retail keeps more values live across the calls, e.g. &pos in a saved
 // register): spins and throws ice particles, flies on along dir; when its time is up or it hits the floor it plays a sound,
 // bursts into 7 boulder props and deletes itself.
@@ -583,11 +577,11 @@ void SnowballSpell::msg_run()
         expireFrame = 0;
     if (frameNm >= expireFrame) {
         char name[64];
-        sprintf(name, D_00472008, eRand() % 3 + 1);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_004857B8, name), pos, 1.0f);
+        sprintf(name, "expl_ice%d.anm", eRand() % 3 + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), pos, 1.0f);
         addEffect(10, pos);
         for (int i = 0; i < 7; i++) {
-            PhProp *c = new (blockAlloc(sizeof(PhProp))) PhProp(pos, D_004857B8, D_00471FE8, D_00471FF8, 1 << i, 0x112, 0, 1.0f);
+            PhProp *c = new (blockAlloc(sizeof(PhProp))) PhProp(pos, "fx.lmp", "boulder.vif", "boulder.tex", 1 << i, 0x112, 0, 1.0f);
             if (c) {
                 c->fFC.x = c->fFC.x * 0.3f + dir.x * 0.3f;
                 c->fFC.y = c->fFC.y * 0.3f + dir.y * 0.3f;

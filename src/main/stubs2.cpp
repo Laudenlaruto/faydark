@@ -178,7 +178,6 @@ extern SoundLumpName D_004761A8; // "sel_fr.lmp"
 extern SoundLumpName D_004761B8; // "sel_ge.lmp"
 extern SoundLumpName D_004761C8; // "sel_en.lmp"
 extern SoundLumpName playerSelectSoundLump;
-extern char D_004761D8[]; // "playerSelection"
 extern char firstTime_00486D88;
 extern char language;
 extern Camera *gameCam;
@@ -205,7 +204,7 @@ void playerSelectionStart()
     else
         playerSelectSoundLump = D_004761C8;
     lumpLoad((char *)&playerSelectSoundLump);
-    engineAddTask(playerSelectionTask, 9, D_004761D8, 1);
+    engineAddTask(playerSelectionTask, 9, "playerSelection", 1);
     playerSelRunning = 1;
 }
 

@@ -76,8 +76,6 @@ inline Spell::~Spell() {}
 void *lumpFindResource(char *lump, char *name);
 struct AnimationHeader;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
-extern char D_00486430[];   // "fx.lmp"
-extern char D_00478FA8[];   // "spel_ew_cfrost.anm"
 
 void blockFree(void *p);
 
@@ -97,7 +95,7 @@ public:
 // A pale blue light just above the caster while the cone is cast, and the cast sound.
 SpellConeOfFrost::SpellConeOfFrost(int r, Creature *c, Skill *s) : Spell(r, c, s), light(c->pos + Point3(0.0f, 0.0f, 60.0f), 77, 76, 187, 0, 156.0f, 0.0f)
 {
-    sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486430, D_00478FA8), caster->pos, 1.0f);
+    sound = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_cfrost.anm"), caster->pos, 1.0f);
 }
 
 

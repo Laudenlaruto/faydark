@@ -1,8 +1,6 @@
 // SkillPoisonRain::getRankDescription (unit main/SkillPoisonRain), on its own.
 #include "skill.h"
 
-extern const char D_004799C8[];     // "poisonrain_rankdesc1"
-extern const char D_004799E0[];     // "poisonrain_rankdesc2"
 
 static inline float scaled(int v)
 {
@@ -18,7 +16,7 @@ void SkillPoisonRain::getRankDescription(unsigned short *buf, int level)
     int b = getRankValue(1, level);
     int c = getRankValue(2, level);
     if (c == 1)
-        usprintf(buf, textGetString((char *)D_004799C8), (float)a, scaled(a), (float)b, (float)c, 0, 0, 0, 0);
+        usprintf(buf, textGetString("poisonrain_rankdesc1"), (float)a, scaled(a), (float)b, (float)c, 0, 0, 0, 0);
     else
-        usprintf(buf, textGetString((char *)D_004799E0), (float)a, scaled(a), (float)b, (float)c, 0, 0, 0, 0);
+        usprintf(buf, textGetString("poisonrain_rankdesc2"), (float)a, scaled(a), (float)b, (float)c, 0, 0, 0, 0);
 }

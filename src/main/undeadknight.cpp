@@ -292,7 +292,6 @@ void UndeadKnight::setState(int newState)
 extern "C" int strcmp(const char *a, const char *b);
 #endif
 
-extern const char D_004858B8[]; // "battle3"
 extern char levelName[];
 
 UndeadKnightClone::UndeadKnightClone(Point3 at, short h, char **tags) : Creature(at, h, udkResourceMap, 10.0f, tags), light(at, 255, 128, 128, -16, 120.0f, 0.0f)
@@ -314,7 +313,7 @@ UndeadKnightClone::UndeadKnightClone(Point3 at, short h, char **tags) : Creature
     f58[2] = 0.6f;
     f58[4] = 0.3f;
     speedScale = 1.3f;
-    if (!strcmp(levelName + 0x51, D_004858B8))
+    if (!strcmp(levelName + 0x51, "battle3"))
         setParameters(1.4f, 1.2f, 1.0f, 1.0f, 0.01f, 1);
     else
         setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.2f, 1);

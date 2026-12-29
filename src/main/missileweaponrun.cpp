@@ -21,12 +21,6 @@ extern int levelFlags;
 extern ParticleDef trailParticleFire, trailParticleSmoke;
 extern ParticleDef ballSparkParticle asm("ballSparkParticle_00600BE0");
 extern ParticleDef snowParticle1 asm("snowParticle1_00600C30");
-extern char D_00483B70[];       // "fx.lmp"
-extern char D_004620F8[];       // "spel_hit_explarrow.anm"
-extern char D_00462110[];       // "spel_cold_afteraffct.anm"
-extern char D_00462130[];       // "spel_elctric_afteraffct.anm"
-extern const char D_00462150[]; // "impct_mtl_ice%d.anm"
-extern const char D_00462168[]; // "impct_mtl_stone%d.anm"
 
 // (the unit defines it before this function, so it is inlined here)
 inline unsigned int GameObject::eRand()
@@ -71,11 +65,11 @@ void MissileWeapon::msg_run()
         hit |= 2;
     if (hit) {
         if (fD0 == 1 || fD0 == 2)
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, D_004620F8), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_hit_explarrow.anm"), this, 1.0f);
         else if (fD0 == 5)
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, D_00462110), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cold_afteraffct.anm"), this, 1.0f);
         else if (fD0 == 6)
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, D_00462130), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_elctric_afteraffct.anm"), this, 1.0f);
         fEC = 0;
         if (hit == 2 && fCC) {
             if (fD0 == 0 || fD0 == 3) {
@@ -96,16 +90,16 @@ void MissileWeapon::msg_run()
             } else if (fD0 == 0 || fD0 == 3) {
                 char name[0x40];
                 if (levelFlags & 0x40000) {
-                    sprintf(name, D_00462150, (eRand() & 3) + 1);
+                    sprintf(name, "impct_mtl_ice%d.anm", (eRand() & 3) + 1);
                     addEffect(8, pos);
                 } else {
-                    sprintf(name, D_00462168, (eRand() & 3) + 1);
+                    sprintf(name, "impct_mtl_stone%d.anm", (eRand() & 3) + 1);
                     if (levelFlags & 0x100)
                         addEffect(17, pos);
                     else
                         addEffect(2, pos);
                 }
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
             }
             if (f1B8)
                 soundPlaySound(f1B8, &pos, 1.0f, 1.0f, 0.0f);

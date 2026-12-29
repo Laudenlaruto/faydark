@@ -9,7 +9,6 @@ extern "C" char *strstr(const char *a, const char *b);
 int strticmp(const char *a, const char *b);
 void animRandomizeTime(AnimationState *a);
 void objectAddToSlowRunList(GameObject *o);
-extern char D_0046FFE0[];       // "blackwidowpit"
 extern GameObject::resourceMap blackWidowResourceMap[];
 
 #ifdef NONMATCHING
@@ -36,7 +35,7 @@ BlackWidow::BlackWidow(Point3 pos, short h, char **tags, char *name)
     f3C0 = 0;
     setParameters(1.0f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
     animInitState(&animation);
-    if (strticmp(name, D_0046FFE0) == 0) {
+    if (strticmp(name, "blackwidowpit") == 0) {
         animAdd(&animation, (AnimationHeader *)resources[18].anim, 4);
         flags |= 1;
         flags64 |= 0x01200800LL;

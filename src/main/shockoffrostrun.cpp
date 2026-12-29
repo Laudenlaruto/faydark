@@ -13,10 +13,6 @@ void objectAddToRunList(GameObject *o);
 void *blockAlloc(int n);
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 extern int frameNm;
-extern char D_00486520[];       // "fx.lmp"
-extern char D_00479868[];       // "iceshard.vif"
-extern char D_00479878[];       // "iceshard.tex"
-extern char D_004798B0[];       // the sound of the end
 extern ParticleDef shockoffrostParticle1;
 extern ParticleDef shockoffrostParticle2;
 extern ParticleDef shockoffrostParticle3;
@@ -132,10 +128,10 @@ void ShockOfFrost::msg_run()
     if (r & 1)
         stop = 0;
     if (frameNm >= stop) {
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486520, D_004798B0), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_shockfrost_hit.anm"), this, 1.0f);
         addEffect(10, pos);
         for (int n = 0; n < (int)((int)eRand() * 0.0000152587890625f * 4.0f); n++) {
-            PhProp *c = new (blockAlloc(sizeof(PhProp))) PhProp(pos, D_00486520, D_00479868, D_00479878, 1 << n, 0x112, 0, 1.0f);
+            PhProp *c = new (blockAlloc(sizeof(PhProp))) PhProp(pos, "fx.lmp", "iceshard.vif", "iceshard.tex", 1 << n, 0x112, 0, 1.0f);
             if (c) {
                 c->fFC.x = c->fFC.x * 0.3f + vel.x * 0.3f * 1.716f;
                 c->fFC.y = c->fFC.y * 0.3f + vel.y * 0.3f * 1.716f;

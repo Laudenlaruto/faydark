@@ -21,10 +21,6 @@ extern int bossMeterCurrent;
 extern char *batParams[2];
 extern float worldDifficulty;
 extern Skill *skills[];
-extern char D_004858E8[];       // "fx.lmp"
-extern char D_004858F0[];       // "bat"
-extern char D_00473780[];       // "spel_fire_hit.anm"
-extern char D_004737A8[];       // "spel_we_explarrow_hit.anm"
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
@@ -124,7 +120,7 @@ void VampireLord::msg_run()
         adv = advance(this, 1.0f);
     slideBack(0.5f);
     if (cutMode && (adv & 0x80)) {
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_004858E8, D_00473780), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_fire_hit.anm"), this, 1.0f);
         Point3 at(pos.x, pos.y, pos.z + 1.0f);
         floorAdd(at, eRand(), 48.0f, 9, 0);
         flags |= 0xA;
@@ -180,7 +176,7 @@ void VampireLord::msg_run()
                 at *= 12.0f;
                 at += pos;
                 at.z += 24.0f;
-                new (blockAlloc(sizeof(Critter))) Critter(D_004858F0, at, heading + eRand(), batParams);
+                new (blockAlloc(sizeof(Critter))) Critter("bat", at, heading + eRand(), batParams);
             }
         }
         if (f100 > stunStart && enemies.first) {
@@ -576,7 +572,7 @@ void VampireLord::msg_run()
                 at *= 12.0f;
                 at += pos;
                 at.z += 24.0f;
-                new (blockAlloc(sizeof(Critter))) Critter(D_004858F0, at, heading + eRand(), batParams);
+                new (blockAlloc(sizeof(Critter))) Critter("bat", at, heading + eRand(), batParams);
             }
         }
         if (f100 > stunStart && enemies.first) {
@@ -600,7 +596,7 @@ void VampireLord::msg_run()
             objectUpdateInGrid(this);
             processing &= ~8;
             makeExplosion(pos, 4.0f);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004858E8, D_004737A8), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_explarrow_hit.anm"), this, 1.0f);
             state = 0;
             f100 = stunStart + eRand() % 90 + 90;
             animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);

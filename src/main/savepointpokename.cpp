@@ -3,11 +3,6 @@ extern int nmPlayers;
 extern int nmPlayersAlive;
 extern int MC_CheckPointAge;
 extern char netNetworkMode;
-extern char D_00470728[];
-extern char D_00470738[];
-extern char D_00470748[];
-extern char D_00470760[];
-extern char D_00470770[];
 int MC_Busy(void);
 int gameCheckNoSaveZone(void);
 void hudSetInfoMessage(unsigned short *text, int frames, int slot, char flag);
@@ -44,20 +39,20 @@ int Savepoint::msg_getPokeName(unsigned short *out, int who)
                 break;
         }
         if (i == nmPlayersAlive)
-            hudSetInfoMessage((unsigned short *)textGetString(D_00470728), 180, -1, 0);
+            hudSetInfoMessage((unsigned short *)textGetString("SaveInactive"), 180, -1, 0);
         else
-            hudSetInfoMessage((unsigned short *)textGetString(D_00470738), 180, -1, 0);
+            hudSetInfoMessage((unsigned short *)textGetString("SaveVehicle"), 180, -1, 0);
         return 0;
     }
     if (netNetworkMode) {
         if (MC_CheckPointAge >= 0x709 && fC7 == -1) {
-            ustrcpy(out, (unsigned short *)textGetString(D_00470748));
+            ustrcpy(out, (unsigned short *)textGetString("SaveGameNetPlayersBusy"));
         } else {
-            unsigned short *t = (unsigned short *)textGetString(D_00470760);
+            unsigned short *t = (unsigned short *)textGetString("SaveGameNet");
             ustrcpy(out, t);
         }
         return 1;
     }
-    ustrcpy(out, (unsigned short *)textGetString(D_00470770));
+    ustrcpy(out, (unsigned short *)textGetString("SaveGame"));
     return 1;
 }

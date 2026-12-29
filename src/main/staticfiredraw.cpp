@@ -8,7 +8,6 @@ extern "C" char *strstr(const char *a, const char *b);
 int gamePositionVisible(Point3 *at, float range);
 extern char levelName[];        // (the short name of the level at 0x51)
 extern _texture *haloTexture2, *haloTexture7, *haloTexture8;
-extern char D_00486138[];       // "kel"
 
 // From `a` to `b`, as far as `t` says.
 #define LERP(a, b, t) ((a) + ((b) - (a)) * (t))
@@ -38,7 +37,7 @@ static inline float maxF(float a, float b)
 void StaticFire::msg_draw()
 {
     int i = f7A;
-    bool kelethin = strstr(levelName + 0x51, D_00486138) != 0;
+    bool kelethin = strstr(levelName + 0x51, "kel") != 0;
     if (gamePositionVisible(&pos, 941.0f) && f6E && f7C && !f6D)
         P_FaceSprite(pos + Point3(0.0f, 0.0f, 12.0f), 26.0f, (f60 * 59.0f + 12000.0f) * f64, 185, 104, 81, 110, haloTexture2, 0, 6);
     while (i != f78) {

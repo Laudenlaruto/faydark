@@ -6,13 +6,6 @@
 
 void objectAddToRunList(GameObject *o);
 extern unsigned char wrathHammerCount;
-extern char D_00486488[];       // "fx.lmp"
-extern char D_00479330[];       // "spel_he_hammer.anm"
-extern char D_00479290[];       // "warhammer+frostburst10,10-20"
-extern char D_004792B0[];       // "warhammer+frostburst12,12-24"
-extern char D_004792D0[];       // "warhammer+frostburst14,14-26"
-extern char D_004792F0[];       // "warhammer+frostburst16,16-28"
-extern char D_00479310[];       // "warhammer+frostburst18,18-30"
 
 class Skill {
 public:
@@ -57,25 +50,25 @@ HammerOfWrath::HammerOfWrath(Point3 at, short h, GameObject *caster, int r, Skil
     rank = r;
     switch (r) {
     case 0:
-        item::create(D_00479290, &weapon, -1, 0);
+        item::create("warhammer+frostburst10,10-20", &weapon, -1, 0);
         break;
     case 1:
-        item::create(D_004792B0, &weapon, -1, 0);
+        item::create("warhammer+frostburst12,12-24", &weapon, -1, 0);
         break;
     case 2:
-        item::create(D_004792D0, &weapon, -1, 0);
+        item::create("warhammer+frostburst14,14-26", &weapon, -1, 0);
         break;
     case 3:
-        item::create(D_004792F0, &weapon, -1, 0);
+        item::create("warhammer+frostburst16,16-28", &weapon, -1, 0);
         break;
     default:
-        item::create(D_00479310, &weapon, -1, 0);
+        item::create("warhammer+frostburst18,18-30", &weapon, -1, 0);
         break;
     }
     rank++;
     flags |= 1;
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486488, D_00479330), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hammer.anm"), this, 1.0f);
     fB4 = 16384.0f;
     start = pos;
     skill = sk;

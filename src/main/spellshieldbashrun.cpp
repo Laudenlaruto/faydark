@@ -112,8 +112,8 @@ void SpellShieldBash::run(Point3 p, short heading)
             doEffect();
         }
     }
-    if (!(pl->animation.status & 0x10) || pl->f448) {
-        pl->f578 = (PlayerState)2;
+    if (!(pl->animation.status & 0x10) || pl->cutShort) {
+        pl->action = PLAYER_IDLE;
         delete this;
         return;
     }

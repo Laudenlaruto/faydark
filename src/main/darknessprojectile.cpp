@@ -7,8 +7,6 @@
 #include "list.h"
 #include "vec.h"
 
-extern char D_004861B0[];       // "fx.lmp"
-extern char D_00477D78[];       // the sound of the cast
 void objectAddToRunList(GameObject *o);
 
 class DarknessProjectile : public GameObject {
@@ -36,7 +34,7 @@ DarknessProjectile::DarknessProjectile(Point3 at, Point3 dir, Skill *s, int r, G
     rank = r;
     settled = 0;
     flying = 1;
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004861B0, D_00477D78), c, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_engulf.anm"), c, 1.0f);
     if (c)
         listOnewayLink(&caster, &c->list00, c);
     short ambient[4];

@@ -5,8 +5,6 @@
 
 void objectAddToRunList(GameObject *o);
 void *lumpFindResource(char *, char *);
-extern char D_00486260[];
-extern char D_004781B0[];
 
 class FireArrowSkill {
 public:
@@ -55,5 +53,5 @@ FireArrowProjectile::FireArrowProjectile(Point3 p, short h, GameObject *caster, 
     f68 = 0;
     f60 = 0;
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486260, D_004781B0), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_firearrow.anm"), this, 1.0f);
 }

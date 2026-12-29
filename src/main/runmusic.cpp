@@ -26,13 +26,6 @@ extern int lastMusicState;              // -1 = ambience, 0 = the level's theme,
 extern int timeLastTransition;
 extern short numEnvironments;
 
-extern char D_004866D8[];       // "kelsel"
-extern char D_004866E0[];       // "kelsel2"
-extern char D_004866E8[];       // "_env_"
-extern char D_004866F0[];       // "amb_"
-extern char D_004866F8[];       // "mx_env"
-extern char D_0047ACB0[];       // "mx_theme"
-extern char D_0047ACC0[];       // "mx_boss_g"
 
 inline unsigned int randomNumber()
 {
@@ -54,7 +47,7 @@ inline void startTheme()
     if (dir) {
         int i;
         for (i = 0; dir[i].name[0]; i++)
-            if (strstr(dir[i].name, D_0047ACB0))
+            if (strstr(dir[i].name, "mx_theme"))
                 break;
         if (dir[i].name[0]) {
             soundStartMusic(dir[i].name, 0x202);
@@ -71,7 +64,7 @@ inline void startSurroundings()
         int found = 0;
         int i;
         for (i = 0; dir[i].name[0]; i++) {
-            if (strstr(dir[i].name, D_004866F8))
+            if (strstr(dir[i].name, "mx_env"))
                 found++;
             if (found == n)
                 break;
@@ -91,7 +84,7 @@ inline void startBattle()
         int found = 0;
         int i;
         for (i = 0; dir[i].name[0]; i++) {
-            if (strstr(dir[i].name, D_0047ACC0))
+            if (strstr(dir[i].name, "mx_boss_g"))
                 found++;
             if (found == n)
                 break;
@@ -109,7 +102,7 @@ inline void startAmbience()
     if (dir) {
         int i;
         for (i = 0; dir[i].name[0]; i++)
-            if (strstr(dir[i].name, D_004866F0))
+            if (strstr(dir[i].name, "amb_"))
                 break;
         if (dir[i].name[0]) {
             soundStartDialogStream(0, i, 0x203);
@@ -124,7 +117,7 @@ inline void startAmbience()
 void runMusic()
 {
     memset(worldActivityLevel, 0, sizeof(worldActivityLevel));
-    if (cutMode || strcmp(levelName + 0x51, D_004866D8) == 0 || strcmp(levelName + 0x51, D_004866E0) == 0) {
+    if (cutMode || strcmp(levelName + 0x51, "kelsel") == 0 || strcmp(levelName + 0x51, "kelsel2") == 0) {
         if (--musicTimer <= 0) {
             musicTimer = randomNumber() % 7200 + 14400;
             if (!(soundAllFlags(0) & 0x20)) {
@@ -132,9 +125,9 @@ void runMusic()
                 if (dir) {
                     int i;
                     for (i = 0; dir[i].name[0]; i++) {
-                        if (strstr(dir[i].name, D_004866E8))
+                        if (strstr(dir[i].name, "_env_"))
                             break;
-                        if (strstr(dir[i].name, D_0047ACB0))
+                        if (strstr(dir[i].name, "mx_theme"))
                             break;
                     }
                     if (dir[i].name[0])
@@ -147,7 +140,7 @@ void runMusic()
             if (dir) {
                 int i;
                 for (i = 0; dir[i].name[0]; i++)
-                    if (strstr(dir[i].name, D_004866F0))
+                    if (strstr(dir[i].name, "amb_"))
                         break;
                 if (dir[i].name[0])
                     soundStartDialogStream(0, i, 3);

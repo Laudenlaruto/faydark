@@ -12,8 +12,6 @@ float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
 extern _worldHeader *world;
 extern float worldDifficulty;
 extern Skill *skills[];
-extern char D_004852B8[];       // "fx.lmp"
-extern char D_0046F820[];       // "spel_he_heal.anm"
 
 inline double fabs(double x) { return __builtin_fabs(x); }
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
@@ -179,7 +177,7 @@ void Wraith::msg_run()
                 s->glow.pad = 0x96;
                 s->flags64 |= 0x1000000;
                 listOnewayLink(&list3C8, (ListHead *)s, s);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_004852B8, D_0046F820), s, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_heal.anm"), s, 1.0f);
             }
         }
         if (fade > 0)

@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Names for the player and his skills; a thousand texts as literals
+- Matched (0): .
+- Names, each read from its uses: Player (action, actionFrame, attackMode, castSpell, sweepTargets, evadeTime, idleFrames, vehicle ...; the states of `action`) and PlayerGold::SkillSlot (cooldown, damageMin, damageMax, energyCost, haloColor, lightColor, lightInc). Corrected: `hue` is the limit of the idle frames.
+- About 1,000 nameless texts are literals where they are used; ten stay by name, because as literals they would land at another place in the data. 25 more stale drafts are gone.
+
 ## 2026-12-29 (interactive): amx_Exec, startNewWorld, engine: files, flora, timers
 - Matched (26): SetDirection__17VIParticleEmitterRC7VIVect3, SetDMAHeaders__9VISurface, DrawSwatch__19VIRadialFloraSystemiR8VICamera, CreateSwatch__19VIRadialFloraSystemiR16VIRadialFloraLoc, ClampScale__12VIPointLightR10VIMatrix44, __20VIParticleAttributes, Init__12VICollSphereRC12VICollSphereRC10VIMatrix44, Init__9VICollRayRC9VICollRayRC10VIMatrix44, Copy__9VIObjFileR9VIObjFileRUlRUi, Copy__9VIObjFileR9VIObjFileUlRUlRUi, McErrSyncIdle__FP5VIPad, GetMonthCode__FPCc, ProcessInactiveEvents__18VISpellEventDriver, ProcessWaitEvent__18VISpellEventDriver, strFileRead, setup_main__Fv, VIEEDMASync__Fi, VIEEFileDelayTh__FiUsPv, VIEERasterDMACHandler__Fi, Handler__7VITimeri, sAlarmCallback__FiUsPv, VIDisplayScreen16__FPCcib, ClearVRAM__FUcUcUcUc, Process__9VIStation, amx_Exec, startNewWorld__Fv.
 - amx_Exec, the interpreter of the game's scripts (9,176 bytes), is exact: 131 instructions of the script language, each a label of its own, reached through the table that amx_BrowseRelocate writes into the code. startNewWorld is exact.

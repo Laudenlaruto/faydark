@@ -3,8 +3,6 @@
 
 void objectAddToRunList(GameObject *o);
 void *lumpFindResource(char *, char *);
-extern char D_004862A0[];
-extern char D_004784A0[];
 
 class Skill;
 
@@ -54,5 +52,5 @@ ExplodeArrowProjectile::ExplodeArrowProjectile(Point3 at, short h, GameObject *c
     f6C = 0;
     done = 0;
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862A0, D_004784A0), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_explarrow.anm"), this, 1.0f);
 }

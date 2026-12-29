@@ -2,12 +2,11 @@
 #include "skill.h"
 #include "vec.h"
 
-extern const char D_00477FD0[];
 
 SkillHarmTouch::SkillHarmTouch()
 {
     f04 = 0;
-    name = D_00477FD0;
+    name = "harmtouch";
     f08 = 7;
     f0C = 300;
 }

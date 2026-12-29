@@ -11,8 +11,6 @@ struct AnimationHeader;
 class GameObject;
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 extern unsigned int syncRandState;
-extern char D_00486418[];
-extern char D_00478F28[];
 
 class Creature {
 public:
@@ -89,7 +87,7 @@ public:
 // An orange shaft of light on the caster and a particle system; the heal per frame is a fraction of the target's hp.
 SpellHealing::SpellHealing(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486418, D_00478F28), (GameObject *)caster, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_heal.anm"), (GameObject *)caster, 1.0f);
     target = (Player *)c;
     new (blockAlloc(0x5C)) GlowingShaft(caster->pos, 0x5A, 0xFA, 200, 100);
     particles = P_CreateParticleSystem();

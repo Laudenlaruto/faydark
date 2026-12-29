@@ -9,9 +9,6 @@ int strticmp(const char *a, const char *b);
 extern float worldDifficulty;
 extern Skill *skills[];
 extern char levelName[];
-extern char D_00486090[];       // the lump of the sounds
-extern char D_00477110[];       // the sound of the dead that rise
-extern const char D_00477100[]; // the level where they do not
 
 // What she casts, by what is used.
 class DiseaseBolt {
@@ -130,7 +127,7 @@ void FemaleDarkElf::msg_run()
             if (adv & 1) {
                 int spell = eRand() & 1;
                 Creature *dead = 0;
-                if (strticmp(levelName + 0x51, D_00477100)) {
+                if (strticmp(levelName + 0x51, "islcaves")) {
                     dead = (Creature *)ISeeDeadPeople(300.0f);
                     if (dead)
                         spell = 3;
@@ -173,7 +170,7 @@ void FemaleDarkElf::msg_run()
                         glow.b2 = 255;
                         glow.pad = 150;
                         dead->setState(15);
-                        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486090, D_00477110), dead, 1.0f);
+                        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_heal.anm"), dead, 1.0f);
                     }
                     break;
                 }

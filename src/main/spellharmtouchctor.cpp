@@ -7,8 +7,6 @@ struct AnimationHeader;
 class GameObject;
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 extern unsigned int syncRandState;
-extern char D_00486228[];
-extern char D_00477FF8[];
 
 class Creature;
 class Skill;
@@ -45,5 +43,5 @@ public:
 SpellHarmTouch::SpellHarmTouch(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     timer = 0.660998f;
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486228, D_00477FF8), (GameObject *)c, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_harm.anm"), (GameObject *)c, 1.0f);
 }

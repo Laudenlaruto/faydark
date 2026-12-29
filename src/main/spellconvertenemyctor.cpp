@@ -10,8 +10,6 @@ int isBoss(GameObject *o);
 int P_CreateParticleSystem();
 extern int frameNm;
 extern unsigned int syncRandState;
-extern char D_004861C0[];       // "fx.lmp"
-extern char D_00477E08[];       // the conversion's sound
 
 class Creature {
 public:
@@ -89,7 +87,7 @@ SpellConvertEnemy::SpellConvertEnemy(int r, Creature *c, Skill *s) : Spell(r, c,
     int max = skill->getRankValue(0, rank);
     f70 = 0;
     f74 = 0;
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004861C0, D_00477E08), (GameObject *)caster, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_convert.anm"), (GameObject *)caster, 1.0f);
     objectGetSortedCreatureList(caster->pos, caster->heading, 333.0f, 139.0f, &found, 0);
     for (ListNode *node = found.first; node && n < max; node = node->next) {
         Creature *v = (Creature *)node->object;
@@ -109,8 +107,6 @@ struct FlyingText {
     FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsigned short *wstr);
 };
 extern ParticleDef convertP_008D6B90;
-extern char D_004861C8[];
-extern char D_004861D0[];
 void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *vel, float life);
 void P_OpenParticleSystem(int id);
 void P_CloseParticleSystem(int id);

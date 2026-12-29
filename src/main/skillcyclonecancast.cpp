@@ -1,7 +1,6 @@
 // SkillCyclone::canCast (main/SkillCyclone).
 #include "player.h"
 
-extern const char D_00477F28[];
 
 unsigned short *textGetString(char *name);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
@@ -25,7 +24,7 @@ int SkillCyclone::canCast(Creature *c)
     if (c->flags & 0x40) {
         if (player[((Player *)c)->slot].f5C1E == 4) {
             ok = 0;
-            hudSetInfoMessage(textGetString((char *)D_00477F28), 0xB4, ((Player *)c)->slot, 0);
+            hudSetInfoMessage(textGetString("cyclone_warn"), 0xB4, ((Player *)c)->slot, 0);
         }
     }
     return ok;

@@ -9,8 +9,6 @@ float icos(int a);
 float isin(int a);
 void P_ExtendTrail(int id, Point3 p);
 extern int frameNm;
-extern char D_00486460[];       // "fx.lmp"
-extern char D_004790E8[];       // the sound of the end
 extern ParticleDef holystrikeParticle1, holystrikeParticle2, holystrikeParticle3;
 
 class HolyStrikeSkill {
@@ -106,7 +104,7 @@ void HolyStrike::msg_run()
     if (frameNm < stop)
         return;
 
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486460, D_004790E8), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hstrike_hit.anm"), this, 1.0f);
     new (blockAlloc(0xBC)) LightEffect(pos, 255.0f, 200.0f, 135.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.5f, 1.0f);
     for (int i = 0; i < 25; i++) {
         inSphere(this, &at);

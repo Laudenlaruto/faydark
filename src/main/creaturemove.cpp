@@ -10,8 +10,6 @@ int worldCheckForWater(_worldHeader *w, Point3 at, float radius, float *height);
 float worldFindStandHeight(_worldHeader *w, Point3 at, float radius);
 int objectMoveWithWorldCollision(Point3 *pos, Point3 way, float radius, int kind, Point3 *hit);
 void objectUpdateInGrid(GameObject *o);
-extern char D_00483800[];       // "fx.lmp"
-extern char D_00460830[];       // "foly_wtrsplash_sml%d.anm"
 
 // Moves the creature by `way` and its own velocity (units a second): it splashes in water, stops at walls, pushes itself out of what it runs into or
 // stands on it, and falls. Returns 1 when it met a wall, 2 when it met an object and 4 when it came to the ground.
@@ -45,8 +43,8 @@ int Creature::move2(Point3 way)
             quiet = 1;
             char name[64];
             eRand();
-            sprintf(name, D_00460830, 1);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483800, name), this, 0.6f);
+            sprintf(name, "foly_wtrsplash_sml%d.anm", 1);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 0.6f);
             worldPerturbWater(world, pos, 1500.0f, 24.0f);
         }
     }

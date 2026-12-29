@@ -1210,3 +1210,5 @@ inline of its own (`area(r)`).
 
 - Packet::vif is an int *, cur an unsigned *: retail keeps vif in a register across stores to cur, which works only if the types differ (modelDrawShadow).
 - Retail's 0x3eaaaaaa is `0.33333333f`, 0x3eaaaaa9 is `0.3333333f`. If a value needs a copy that survives to the scheduler, look for a second variable (`int start = ..; for (int n = start; n < end;)`).
+
+- Tools for names: build/t/search/ren.py (renames a field by asking the compiler), lits.py (writes out texts), cmpobj.py (compares whole objects before and after). Retail's own debug texts and attribute names are the best source for names.

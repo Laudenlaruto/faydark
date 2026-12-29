@@ -10,9 +10,6 @@ extern "C" int sprintf(char *buf, const char *fmt, ...);
 void objectAddToSlowRunList(GameObject *o);
 extern float worldDifficulty;
 extern Skill *skills[];
-extern char D_00485780[];       // "fx.lmp"
-extern const char D_004719A8[]; // "swsh_arrow%d.anm"
-extern char D_004719C0[];       // "spel_he_heal.anm"
 
 // In the plane.
 inline float distance2(const Point3 &a, const Point3 &b)
@@ -215,8 +212,8 @@ void Orc::msg_run()
                     yaw = yaw + (int)(eRand() % 1800) - 900;
                     Point3 vel(icos(yaw) * 400.0f, isin(yaw) * 400.0f, (int)(eRand() % 60) - 30);
                     char name[0x40];
-                    sprintf(name, D_004719A8, (eRand() & 3) + 1);
-                    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485780, name), this, 1.0f);
+                    sprintf(name, "swsh_arrow%d.anm", (eRand() & 3) + 1);
+                    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
                     switch ((int)fD0) {
                     case 1:
                         new (blockAlloc(sizeof(ColdArrowProjectile)))
@@ -256,7 +253,7 @@ void Orc::msg_run()
                         glow.b2 = 0xFF;
                         glow.pad = 0x96;
                         dead->setState(17);
-                        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485780, D_004719C0), dead, 1.0f);
+                        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_heal.anm"), dead, 1.0f);
                     } else {
                         glow.r = 0;
                         glow.g = 0xFF;

@@ -12,7 +12,6 @@
 #include "objectlists.h"    // worldClipMotion
 inline int minInt(int a, int b) { return a < b ? a : b; }
 
-extern const char D_004636A0[];     // "water patches"
 
 extern float farClip;
 void worldSetFrustum(float, float, float, float);
@@ -46,13 +45,7 @@ extern short texmapstart;          // first cell of the level's grid of texture 
 extern short texmapend;
 extern short texmap[0xC80];         // texture page of each grid cell (100 cells per row)
 
-extern const char D_00463640[];     // "world.cc"
-extern const char D_00484168[];     // "%s.tex"
-extern const char D_00484170[];     // "qmt1\n"
-extern const char D_00484178[];     // "qmt2\n"
 
-extern const char D_00484180[];     // "%s.lmp"
-extern const char D_00463650[];     // "segment cache"
 void texLoadAlwaysLoadedPages();
 
 #ifdef NONMATCHING
@@ -368,7 +361,7 @@ void worldAllocateWaterPatches(int n)
         nmWaterPatches = 0;
     }
     if (n) {
-        waterPatch = (WaterPatch *)memAlloc(n * sizeof(WaterPatch), (char *)D_004636A0);
+        waterPatch = (WaterPatch *)memAlloc(n * sizeof(WaterPatch), "water patches");
         nmWaterPatches = n;
         waterInit();
     }
@@ -474,7 +467,7 @@ int worldInitWorld(_worldHeader *w)
     int *t = (int *)texBuf;
     while ((int)t & 0x3F)
         t++;
-    sprintf(texName, D_00484168, engineCurrentLevelName);
+    sprintf(texName, "%s.tex", engineCurrentLevelName);
     cdLoad(texName, t, 0x5000, 0);
     t++;
     if (t[0]) {
@@ -535,11 +528,11 @@ int worldInitWorld(_worldHeader *w)
         w->doors = 0;
         w->megatiled = (MegatileRoot *)((char *)w->megatiled + (int)w);
         megatileInit(w->megatiled, w);
-        _engineCheckStack(D_00463640, 0x147);
-        scePrintf(D_00484170);
+        _engineCheckStack("world.cc", 0x147);
+        scePrintf("qmt1\n");
         megatileGenerate(w);
-        scePrintf(D_00484178);
-        _engineCheckStack(D_00463640, 0x14B);
+        scePrintf("qmt2\n");
+        _engineCheckStack("world.cc", 0x14B);
     } else {
         texmapstart = w->firstPage;
         texmapend = w->lastPage;
@@ -565,7 +558,7 @@ void worldAllocateSegments(_worldHeader *w)
     char name[0xA0];
     for (int i = 0; i < w->numEntries; i++) {
         if (w->entries[i].flags & 0x800) {
-            sprintf(name, D_00484180, (char *)w->entries[i].data);
+            sprintf(name, "%s.lmp", (char *)w->entries[i].data);
             lumpLoad(name);
         }
     }
@@ -582,7 +575,7 @@ void worldAllocateSegments(_worldHeader *w)
             }
         }
         w->segmentBlocks = most;
-        w->f7C = memAlloc(most << 17, (char *)D_00463650);
+        w->f7C = memAlloc(most << 17, "segment cache");
     }
 }
 

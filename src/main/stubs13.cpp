@@ -246,7 +246,7 @@ void Vehicle::GetNPCPosition(Point3 *p, short *yaw)
 
 void Vehicle::msg_collision(GameObject *o)
 {
-    if ((o->flags & 0x40) && ((Player *)o)->f530)
+    if ((o->flags & 0x40) && ((Player *)o)->vehicle)
         return;
     listOnewayLink(&hitList, (ListHead *)o, o);
 }

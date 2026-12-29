@@ -134,7 +134,6 @@ extern ParticleDef gasParticle;
 extern ParticleDef particleBloodDrop;
 extern ParticleDef particleEctoDrop;
 extern ParticleDef particleSlimeDrop;
-extern const char D_0046CF38[];
 void floorAdd(Point3 pos, short heading, float size, int a, int b);
 
 extern ParticleDef coneOfColdParticle1;

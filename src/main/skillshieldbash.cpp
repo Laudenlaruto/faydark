@@ -1,7 +1,6 @@
 // SkillShieldBash (main/SkillShieldBash).
 #include "player.h"
 
-extern const char D_00479C00[];  // "shieldbash_warn"
 
 unsigned short *textGetString(char *name);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
@@ -24,7 +23,7 @@ int SkillShieldBash::canCast(Creature *c)
     int ok = 1;
     if (c->flags & 0x40) {
         if (!player[((Player *)c)->slot].f5594) {
-            hudSetInfoMessage(textGetString((char *)D_00479C00), 0xB4, ((Player *)c)->slot, 0);
+            hudSetInfoMessage(textGetString("shieldbash_warn"), 0xB4, ((Player *)c)->slot, 0);
             ok = 0;
         }
     }

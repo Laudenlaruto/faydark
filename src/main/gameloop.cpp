@@ -10,8 +10,7 @@ struct GamestateInit {
     int value;                  // 0x04
 };
 
-extern "C" {
-int strcmp(const char *a, const char *b);
+extern "C" { int strcmp(const char *a, const char *b);
 void scePrintf(const char *fmt, ...);
 unsigned int sceSifQueryMaxFreeMemSize();
 unsigned int sceSifQueryTotalFreeMemSize();
@@ -138,30 +137,6 @@ extern int bossMeterCurrent;
 extern int bossMeterAlpha;
 extern char cheatOn;
 
-extern char D_004866A0[];       // "core.cc"
-extern char D_00486708[];       // "a\n"
-extern char D_00486710[];       // "b\n"
-extern char D_00486718[];       // "c\n"
-extern char D_00486720[];       // "d\n"
-extern char D_00486728[];       // "elfhub"
-extern char D_00486730[];       // "elfhubn"
-extern char D_00486738[];       // "airhub"
-extern char D_00486740[];       // "env.lmp"
-extern char D_00486748[];       // "etex"
-extern char D_0047ACD0[];       // "runwater"
-extern char D_0047ACE0[];       // "gameSetObjectVis"
-extern char D_0047ACF8[];       // "plotroute"
-extern char D_0047AD08[];       // "gameMiscSync"
-extern char D_0047AD18[];       // "textMessageProcess"
-extern char D_0047AD30[];       // "textMessageDraw"
-extern char D_0047AD40[];       // "commProcess"
-extern char D_0047AD50[];       // "frontend"
-extern char D_0047AD60[];       // "to level %s\n"
-extern char D_0047AD70[];       // "kelethin"
-extern char D_0047AD80[];       // "gnomehub"
-extern char D_0047AD90[];       // "beachhub"
-extern char D_0047ADA0[];       // "preLevelStart %dk %dk\n"
-extern char D_0047ADB8[];       // "still running %d min\n"
 
 inline unsigned int randomNumber()
 {
@@ -203,7 +178,7 @@ void gameLoop()
     levelName[0x51] = 0;
     levelName[0xF2] = 0;
     gameInit();
-    engineAddTask(worldRunWaterTask, 0, D_0047ACD0, 2);
+    engineAddTask(worldRunWaterTask, 0, "runwater", 2);
     inventoryInit();
     supersampleMode = 1;
     engineSetDisplayDisable(1);
@@ -211,12 +186,12 @@ void gameLoop()
     lightVU0StoppedProcessing();
     coreInterfaceBrightness[0] = 1.0f;
     coreInterfaceBrightness[1] = 1.0f;
-    engineAddTask(gameSetObjectVis, 0, D_0047ACE0, 0);
-    engineAddTask(plotRouteTask, 1000, D_0047ACF8, 0);
-    engineAddTask(gameMiscTaskSync, 1, D_0047AD08, 0);
-    engineAddTask(textMessageProcess, 123, D_0047AD18, 0);
-    engineAddTask(textMessageDraw, 125, D_0047AD30, 1);
-    engineAddTask(commProcess, 124, D_0047AD40, 0);
+    engineAddTask(gameSetObjectVis, 0, "gameSetObjectVis", 0);
+    engineAddTask(plotRouteTask, 1000, "plotroute", 0);
+    engineAddTask(gameMiscTaskSync, 1, "gameMiscSync", 0);
+    engineAddTask(textMessageProcess, 123, "textMessageProcess", 0);
+    engineAddTask(textMessageDraw, 125, "textMessageDraw", 1);
+    engineAddTask(commProcess, 124, "commProcess", 0);
     if (superGamestateInit.name) {
         scriptSetGameState(superGamestateInit.name, superGamestateInit.value);
         superGamestateInit.name = 0;
@@ -229,7 +204,7 @@ void gameLoop()
                     playerPlaySound((int)randomNumber() % nmPlayers, 2);
             }
         }
-        if (levelName[0] && gamePlayersPresent && !engineTaskActive(D_0047AD50) && nmPlayers > 0 && !MC_Busy()) {
+        if (levelName[0] && gamePlayersPresent && !engineTaskActive("frontend") && nmPlayers > 0 && !MC_Busy()) {
             int alive = 0;
             for (int i = 0; i < nmPlayers; i++) {
                 if (player[i].hp > 0.0f)
@@ -250,7 +225,7 @@ void gameLoop()
             if (netNetworkMode)
                 netWaitForPeersToCatchUp();
             frameNm = 0;
-            scePrintf(D_0047AD60, levelName);
+            scePrintf("to level %s\n", levelName);
             if (netNetworkMode && netBroadCastStart) {
                 if (!netIsUp) {
                     netIsUp = 1;
@@ -268,17 +243,17 @@ void gameLoop()
             particlesPaused = 0;
             worldDrawEnable = 0;
             gameCreatureThinkSpinner = 0;
-            _engineCheckStack(D_004866A0, 0x666);
+            _engineCheckStack("core.cc", 0x666);
             startNewWorld();
             enginePushBorderColor(0xFF);
-            _engineCheckStack(D_004866A0, 0x671);
-            scePrintf(D_00486708);
+            _engineCheckStack("core.cc", 0x671);
+            scePrintf("a\n");
             coreLoading = 10;
             coreLoadingStart = drawFrameNm;
-            scePrintf(D_00486710);
+            scePrintf("b\n");
             scriptRun();
-            scePrintf(D_00486718);
-            _engineCheckStack(D_004866A0, 0x6A4);
+            scePrintf("c\n");
+            _engineCheckStack("core.cc", 0x6A4);
             if (netNetworkMode)
                 netStartLevel();
             enginePushBorderColor(0xFFFF);
@@ -309,8 +284,8 @@ void gameLoop()
             enginePopBorderColor();
             enginePopBorderColor();
             enginePushBorderColor(0xFF00);
-            _engineCheckStack(D_004866A0, 0x6CD);
-            scePrintf(D_00486720);
+            _engineCheckStack("core.cc", 0x6CD);
+            scePrintf("d\n");
             if (netNetworkMode) {
                 netGameStep(true, false);
                 netClearContact();
@@ -324,15 +299,15 @@ void gameLoop()
                         break;
                 }
             }
-            if (strcmp(D_0047AD70, levelName + 0x51) == 0)
+            if (strcmp("kelethin", levelName + 0x51) == 0)
                 shopStart(0, 1, 1);
-            else if (strcmp(D_0047AD80, levelName + 0x51) == 0)
+            else if (strcmp("gnomehub", levelName + 0x51) == 0)
                 shopStart(0, 1, 2);
-            else if (strcmp(D_0047AD90, levelName + 0x51) == 0)
+            else if (strcmp("beachhub", levelName + 0x51) == 0)
                 shopStart(0, 1, 3);
-            else if (strcmp(D_00486728, levelName + 0x51) == 0 || strcmp(D_00486730, levelName + 0x51) == 0)
+            else if (strcmp("elfhub", levelName + 0x51) == 0 || strcmp("elfhubn", levelName + 0x51) == 0)
                 shopStart(0, 1, 4);
-            else if (strcmp(D_00486738, levelName + 0x51) == 0)
+            else if (strcmp("airhub", levelName + 0x51) == 0)
                 shopStart(0, 1, 5);
             endLoadingScreen();
             P_Clear();
@@ -340,16 +315,16 @@ void gameLoop()
             engineSetDisplayDisable(6);
             engineSetScreenColor(-128, -128, -128, 0);
             worldDrawEnable = 1;
-            if (lumpQuery(D_00486740)) {
-                _texture *env = (_texture *)lumpFindByType(lumpQuery(D_00486740), D_00486748, 0)->offset;
+            if (lumpQuery("env.lmp")) {
+                _texture *env = (_texture *)lumpFindByType(lumpQuery("env.lmp"), "etex", 0)->offset;
                 textureInitTexture(env);
                 engineLoadEnvTex(env);
             }
             frameNm = 0;
-            _engineCheckStack(D_004866A0, 0x700);
+            _engineCheckStack("core.cc", 0x700);
             unsigned int most = sceSifQueryMaxFreeMemSize() >> 10;
             unsigned int total = sceSifQueryTotalFreeMemSize() >> 10;
-            scePrintf(D_0047ADA0, most, total);
+            scePrintf("preLevelStart %dk %dk\n", most, total);
             enginePopBorderColor();
         }
 
@@ -393,7 +368,7 @@ void gameLoop()
         item::picProcess();
         texProcessDecompress();
         if (drawFrameNm % 600 == 0)
-            scePrintf(D_0047ADB8, drawFrameNm / 3600);
+            scePrintf("still running %d min\n", drawFrameNm / 3600);
         if (coreLoading) {
             if (!texIsLoading())
                 coreLoading--;

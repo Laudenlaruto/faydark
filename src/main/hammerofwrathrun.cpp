@@ -11,9 +11,6 @@ float isin(int a);
 int iatan2(float y, float x);
 extern int frameNm;
 extern signed char cutMode;
-extern char D_00486488[];       // "fx.lmp"
-extern char D_00479348[];       // the sound when it charges
-extern char D_00479360[];       // the sound when it hits
 
 class HammerSkill {
 public:
@@ -76,7 +73,7 @@ void HammerOfWrath::msg_run()
     int idle = 0;
     if (owner.first) {
         GameObject *o = (GameObject *)owner.first->object;
-        if ((o->flags & 0x40) && ((Player *)o)->f578 == 8) {
+        if ((o->flags & 0x40) && ((Player *)o)->action == PLAYER_BLOCKING) {
             state = 0;
             idle = 1;
         }
@@ -144,7 +141,7 @@ void HammerOfWrath::msg_run()
         pitchSpeed -= pitchSpeed * yawDrag;
         if (timer++ > 60) {
             state = 2;
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486488, D_00479348), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_charge_mord.anm"), this, 1.0f);
         }
         break;
     }
@@ -168,7 +165,7 @@ void HammerOfWrath::msg_run()
         vel = way * dot(way, vel);
         if (distanceSq(spot, pos) < 576.0f) {
             gameAttackResolver(enemy, this, skill->getRankValue(0, rank), 40000.0f, 0, 0, 0, 0x104, &weapon, false);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486488, D_00479360), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hammer_hit.anm"), this, 1.0f);
             state = 3;
             timer = 0;
         }
@@ -201,7 +198,7 @@ void HammerOfWrath::msg_run()
         if (timer == 47) {
             float damage = skill->getRankValue(0, rank);
             gameAttackResolver(enemy, this, damage, damage + damage * randf(this) * 0.2f, 300000, 0, 0, 0x101, &weapon, false);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486488, D_00479360), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hammer_hit.anm"), this, 1.0f);
         }
         if (timer > 60)
             timer = 0;
@@ -237,7 +234,7 @@ void HammerOfWrath::msg_run()
             if (best) {
                 float damage = skill->getRankValue(0, rank);
                 gameAttackResolver(best, this, damage, damage + damage * randf(this) * 0.2f, 3000, 0, 0, 0x101, &weapon, false);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486488, D_00479360), this, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hammer_hit.anm"), this, 1.0f);
             }
         }
         if (target.first) {

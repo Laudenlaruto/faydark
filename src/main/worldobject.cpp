@@ -19,8 +19,6 @@ void texCacheData(_texture *t, int page);
 void drawWaterPatch(_worldHeader *w, PolysetHeader *ps, int priority);
 struct _drawRecord *drawAddToList(void *list, int priority, _texture *tex, _drawRecord *rec, int flag);
 
-extern const char D_00484168[];     // "%s.tex"
-extern const char D_00484180[];     // "%s.lmp"
 extern "C" int sprintf(char *, const char *, ...);
 
 // What a tile entity's polyset header points at.
@@ -34,8 +32,6 @@ struct WorldObject {
 };
 extern "C" char *strcpy(char *, const char *);
 extern "C" char *strchr(const char *, int);
-extern const char D_004841A8[];     // "%s.vif"
-extern const char D_004841B0[];     // "%s.anm"
 extern float worldTileEntityLightScale;
 void lightSetupForCharacter(Packet *p, Point3 at);
 void *lumpFindResource(char *lump, char *name);
@@ -53,17 +49,17 @@ void drawWorldObject(_worldHeader *w, PolysetHeader *ps, int priority)
         char lump[160];
         char name[160];
         char file[160];
-        sprintf(lump, D_00484180, obj->lump);
+        sprintf(lump, "%s.lmp", obj->lump);
         strcpy(name, obj->model);
         if (strchr(name, '_')) {
             *strchr(name, '_') = 0;
             obj->flags |= 0x10;
         }
-        sprintf(file, D_004841A8, name);
+        sprintf(file, "%s.vif", name);
         obj->header = (_modelHeader *)lumpFindResource(lump, file);
-        sprintf(file, D_00484168, name);
+        sprintf(file, "%s.tex", name);
         obj->texture = (_texture *)lumpFindResource(lump, file);
-        sprintf(file, D_004841B0, name);
+        sprintf(file, "%s.anm", name);
         obj->anim = (AnimationHeader *)lumpFindResource(lump, file);
     }
     AnimationState *anim = 0;

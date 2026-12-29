@@ -5,8 +5,6 @@
 
 void objectAddToRunList(GameObject *o);
 void *lumpFindResource(char *, char *);
-extern char D_00486280[];
-extern char D_00478328[];
 
 class PoisonArrowSkill {
 public:
@@ -55,5 +53,5 @@ PoisonArrowProjectile::PoisonArrowProjectile(Point3 p, short h, GameObject *cast
     f6C = 0;
     f60 = 0;
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486280, D_00478328), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_poisarrow.anm"), this, 1.0f);
 }

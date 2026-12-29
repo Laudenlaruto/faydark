@@ -2,8 +2,6 @@
 #include "skill.h"
 #include "particle.h"
 
-extern const char D_00477958[];  // "groundpound_rankdesc2"
-extern const char D_00477970[];  // "groundpound_rankdesc1"
 
 // The text about the skill at a rank.
 void SkillGroundPound::getRankDescription(unsigned short *buf, int level)
@@ -14,9 +12,9 @@ void SkillGroundPound::getRankDescription(unsigned short *buf, int level)
     int lo, hi;
     getRange(0.2f, 0, level, 0, &lo, &hi);
     if (c)
-        usprintf(buf, textGetString((char *)D_00477958), (float)lo, (float)hi, (float)b, (float)c, (float)d, 0, 0, 0);
+        usprintf(buf, textGetString("groundpound_rankdesc2"), (float)lo, (float)hi, (float)b, (float)c, (float)d, 0, 0, 0);
     else
-        usprintf(buf, textGetString((char *)D_00477970), (float)lo, (float)hi, (float)b, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString("groundpound_rankdesc1"), (float)lo, (float)hi, (float)b, 0, 0, 0, 0, 0);
 }
 
 // The particles of the unit.

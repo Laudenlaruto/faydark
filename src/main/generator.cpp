@@ -16,10 +16,10 @@ Generator::Generator(Point3 pos, short h, char **tags) : Creature(pos, h, 0, 8.0
     active = 0;
     state = 0;
     setParameters(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1);
-    spawnName = findTagString((char *)D_0046DED0, 0);
-    if (findTagInt((char *)D_0046DEE0, 0))
+    spawnName = findTagString("generator", 0);
+    if (findTagInt("triggerable", 0))
         spawnFlags |= 1;
-    if (findTagInt((char *)D_0046DEF0, 0))
+    if (findTagInt("radiustrigger", 0))
         spawnFlags |= 2;
     interval = 600;
     f3C8 = stunStart;
@@ -27,7 +27,7 @@ Generator::Generator(Point3 pos, short h, char **tags) : Creature(pos, h, 0, 8.0
     spawned.first = 0;
     saved = 0;
     objectAddToSlowRunList(this);
-    if (strcasecmp(spawnName, D_00485230) == 0)
+    if (strcasecmp(spawnName, "ant") == 0)
         spawnFlags |= 2;
 }
 

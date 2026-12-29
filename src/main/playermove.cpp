@@ -49,7 +49,7 @@ Point3 playerV;                 // the velocity of the last move, in units a sec
 
 inline float dotProduct(const Point3 &a, const Point3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 
-// Exact, but held back: in the branches of the styles 2, 1 and 3 the second swing (f444 == 2) sets `lunge` to the 0.0f it already has. Retail
+// Exact, but held back: in the branches of the styles 2, 1 and 3 the second swing (attackMode == 2) sets `lunge` to the 0.0f it already has. Retail
 // loads that 0.0f at the start of each of the three branches into $f20 (0x1a40dc, 0x1a413c, 0x1a41e4) and stores the register, while the other four
 // branches store zero directly; the compiler does that only when the value is set twice.
 // FAKEMATCH: the two last branches after playerAdvanceAnimation(rate) are identical in retail: it compares the speed with 0.3 through dpcmp
@@ -64,8 +64,8 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
     int planeMask = 0;
     Point3 vel(0.0f, 0.0f, 0.0f);
     int result = 0;
-    if (f476) {
-        f476--;
+    if (evadeTime) {
+        evadeTime--;
         p->leftX = 0.0f;
         p->leftY = 0.0f;
     }
@@ -81,7 +81,7 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
         speed = 0.814f;
     if (mode != 5 && speed > 0.01f) {
         if (mode == 1) {
-            if (f578 == 8) {
+            if (action == PLAYER_BLOCKING) {
                 float turn = abs(dir - heading) * (1.0f / 5500.0f);
                 if (turn > 1.0f)
                     turn = 1.0f;
@@ -108,7 +108,7 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
         side = isin(heading + netGetCameraYaw(slot) + 0x4000) * speed;
         ahead = icos(heading + netGetCameraYaw(slot) + 0x4000) * speed;
     }
-    if (mode == 2 || f578 == 1)
+    if (mode == 2 || action == PLAYER_ATTACKING)
         speed = 1.0f;
     if (quiet) {
         int wet = 1;
@@ -186,7 +186,7 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
         scaleTo(&vel, &back, ahead * -180.0f);
         scaleTo(&push, &right, side * 180.0f);
         vel += push;
-        if (f473 && f471)
+        if (tookOff && f471)
             vel *= 1.25f;
         walkVel.x = vel.x;
         walkVel.y = vel.y;
@@ -203,41 +203,41 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
     } else if (mode == 5) {
         vel = *to;
     }
-    if (f444 != 2)
+    if (attackMode != 2)
         lastHit = 0;
-    if (f578 == 1) {
+    if (action == PLAYER_ATTACKING) {
         if (player[slot].animSet == 2) {
             float start = 0.15f;
             float lunge = 0.0f;
-            if (f444 == 2) {
+            if (attackMode == 2) {
                 start = 0.1f;
                 lunge = 0.0f;
             }
-            float t = frameNm - f440;
+            float t = frameNm - actionFrame;
             if (t >= start * 60.0f && t <= 22.5f) {
                 vel.x = icos(heading) * lunge;
                 vel.y = isin(heading) * lunge;
             }
         } else if (player[slot].animSet == 1) {
             float lunge = 0.0f;
-            if (f444 == 2)
+            if (attackMode == 2)
                 lunge = 0.0f;
-            float t = frameNm - f440;
+            float t = frameNm - actionFrame;
             if (t >= 0.667f * 60.0f && t <= 90.0f) {
                 vel.x = icos(heading) * lunge;
                 vel.y = isin(heading) * lunge;
             }
         } else if (player[slot].animSet == 0) {
-            if (f444 == 2) {
+            if (attackMode == 2) {
                 float lunge = 0.0f;
-                float t = frameNm - f440;
+                float t = frameNm - actionFrame;
                 if (t >= 0.15f * 60.0f && t <= 0.561f * 60.0f) {
                     vel.x = icos(heading) * lunge;
                     vel.y = isin(heading) * lunge;
                 }
             } else {
                 float lunge = 0.0f;
-                float t = frameNm - f440;
+                float t = frameNm - actionFrame;
                 if (t >= 0.15f * 60.0f && t <= 22.5f) {
                     vel.x = icos(heading) * lunge;
                     vel.y = isin(heading) * lunge;
@@ -246,31 +246,31 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
         } else if (player[slot].animSet == 3) {
             float start = 0.433f;
             float lunge = 0.0f;
-            if (f444 == 2) {
+            if (attackMode == 2) {
                 start = 0.1f;
                 lunge = 0.0f;
             }
-            float t = frameNm - f440;
+            float t = frameNm - actionFrame;
             if (t >= start * 60.0f && t <= 1.633f * 60.0f) {
                 vel.x = icos(heading) * lunge;
                 vel.y = isin(heading) * lunge;
             }
-        } else if (f444 == 2) {
+        } else if (attackMode == 2) {
             float lunge = 0.0f;
-            float t = frameNm - f440;
+            float t = frameNm - actionFrame;
             if (t >= 0.184f * 60.0f && t <= 0.637f * 60.0f) {
                 vel.x = icos(heading) * lunge;
                 vel.y = isin(heading) * lunge;
             }
         } else {
             float lunge = 0.0f;
-            float t = frameNm - f440;
+            float t = frameNm - actionFrame;
             if (t >= 0.103f * 60.0f && t <= 0.391f * 60.0f) {
                 vel.x = icos(heading) * lunge;
                 vel.y = isin(heading) * lunge;
             }
         }
-        if (f444 == 2 && (lastHit & 3)) {
+        if (attackMode == 2 && (lastHit & 3)) {
             vel.x = 0.0f;
             vel.y = 0.0f;
         }
@@ -299,20 +299,20 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
         }
     }
     if (hit & 4) {
-        f477 = 15;
-        if (f472) {
+        groundTime = 15;
+        if (inAir) {
             footFallSound();
             animation.slots[animation.count - 1].f14 = -0.0583333299f;
-            f578 = PLAYER_IDLE;
+            action = PLAYER_IDLE;
             f471 = 0;
-            f472 = 0;
+            inAir = 0;
         }
         if (!(flags & 0x20000) && mode == 2 && (hit & 3))
             ((SpellCharge *)checkIfSpellIsRunning(typeid(SpellCharge)))->hitSomething(0);
     } else {
-        f477--;
-        if (f477 < 0)
-            f477 = 0;
+        groundTime--;
+        if (groundTime < 0)
+            groundTime = 0;
     }
     if (!netGetCameraCustomControl(slot) && nmPlayersAlive > 1 && !netNetworkMode) {
         if (next.x != pos.x || next.y != pos.y) {

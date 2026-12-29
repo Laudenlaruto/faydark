@@ -225,9 +225,9 @@ int Player::consumeEnergy(float cost)
         e->current -= cost;
         return 1;
     }
-    f470 = 0;
-    if (f578 == 5)
-        f578 = (PlayerState)2;
+    castStage = 0;
+    if (action == PLAYER_SPECIAL_ATTACK)
+        action = PLAYER_IDLE;
     playerPlaySound(slot, 4);
     return 0;
 }
@@ -249,7 +249,7 @@ void Player::msg_collision(GameObject *other)
 {
     if (flags & 0x20000)
         return;
-    if (f578 != 9)
+    if (action != PLAYER_CHARGING)
         return;
     SpellCharge *charge = (SpellCharge *)checkIfSpellIsRunning(typeid(SpellCharge));
     if ((other->flags & 0x1000220) == 0x20 && fabsf(other->pos.z - pos.z) < 60.0f) {
@@ -263,8 +263,8 @@ void Player::msg_collision(GameObject *other)
 void Player::dismount()
 {
     animation.slots[animation.count - 1].f10 = 1.0f;
-    f578 = (PlayerState)2;
-    f440 = frameNm;
+    action = PLAYER_IDLE;
+    actionFrame = frameNm;
     animation.slots[animation.count - 1].f14 = (-0.08333333f);
 }
 
@@ -296,7 +296,7 @@ int Player::isEnemy(GameObject *other)
 Player::~Player()
 {
     if (!netPrediction) {
-        if (!f452)
+        if (!cutPlayer)
             player[slot].creature = 0;
         else
             thereIsACutPlayer = 0;
@@ -636,7 +636,7 @@ void resetPlayerAnimations(int p)
     BODY->animation.slots[0].f08 = 1.0f;
     BODY->animation.slots[0].f10 = 1.0f;
     BODY->animation.slots[0].flags = 0x1205;
-    if (BODY->f452) {
+    if (BODY->cutPlayer) {
         if (player[p].animSet == 1)
             SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources->id, "dhs_idled.anm");
         else if (player[p].animSet == 2)
@@ -721,12 +721,12 @@ void Player::playerDamageHandler()
     }
     if (hits > 0) {
         short dir = hurtDir - heading;
-        if (f578 == 8) {
+        if (action == PLAYER_BLOCKING) {
             if (dir < -0x5FFF || dir >= 0x6000)
                 hits = 1;
         }
-        f578 = (PlayerState)3;
-        f440 = frameNm;
+        action = PLAYER_STUNNED;
+        actionFrame = frameNm;
         if (netPlayerIsLocal(slot))
             netForceLocalUpdate = 1;
         playerPlaySound(slot, 12);
@@ -756,7 +756,7 @@ void Player::playerDamageHandler()
         }
     }
     float damage = damageTaken;
-    if (damage > 0 && f578 != 4) {
+    if (damage > 0 && action != PLAYER_DEAD) {
         if (cheatInvulnerability && !(hurtFlags & 0x20000000)) {
             damageTaken = 0;
             damage = 0;
@@ -788,8 +788,8 @@ void Player::playerDamageHandler()
                 animAddTransitionTo(&animation, (AnimationHeader *)resources[2].anim, 0.5f, 0x206);
             else
                 animAddTransitionTo(&animation, (AnimationHeader *)resources[1].anim, 0.5f, 0x206);
-            f578 = (PlayerState)4;
-            f440 = frameNm;
+            action = PLAYER_DEAD;
+            actionFrame = frameNm;
             flags |= 1;
             enumerateAlivePlayers();
             if (netPlayerIsLocal(slot)) {
@@ -802,13 +802,13 @@ void Player::playerDamageHandler()
                     playerPlaySound(other, 3);
             }
         } else if (!(hurtFlags & 0x400000)) {
-            if (f578 != 3 && f578 != 7 && f444 != 2) {
+            if (action != PLAYER_STUNNED && action != 7 && attackMode != 2) {
                 float chance = 0.04f - player[slot].stunResistance * 0.04f;
                 if (chance < damageTaken)
                     chance = damageTaken;
                 if ((float)syncRand() < chance * 65536.0f || (hurtFlags & 0x4000000)) {
-                    f578 = (PlayerState)3;
-                    f440 = frameNm;
+                    action = PLAYER_STUNNED;
+                    actionFrame = frameNm;
                     if (netPlayerIsLocal(slot))
                         netForceLocalUpdate = 1;
                     playerPlaySound(slot, 12);
@@ -980,15 +980,15 @@ void Player::setState(int state)
         } else {
             animAddTransitionTo(&animation, (AnimationHeader *)resources[base + 8].anim, 0.3f, 3);
         }
-        f578 = (PlayerState)0;
+        action = PLAYER_SHOOTING;
         break;
     case 1:
         moveSpeed = 80.0f;
         resetRouting();
-        if (f578 != state)
+        if (action != state)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[base + 9].anim, 0.1f, 3);
         animGlobalSync(&animation);
-        f578 = (PlayerState)state;
+        action = (PlayerState)state;
         break;
     }
 }
@@ -1200,7 +1200,7 @@ void playerSetFeatRank(int p, long long featId, int rank)
 int playerCanBlock(int p, int action)
 {
     item::description *weapon = player[p].equipped[2];
-    if (action == 11)
+    if (action == PLAYER_EVADING)
         return 0;
     if (weapon && weapon->entry->weaponKind == 4)
         return 0;
@@ -1287,7 +1287,7 @@ void Player::playerAttackEnemy(GameObject *enemy, int unused, float weight, int 
     int kind = 1;
     int hand = 0;
     item::description *weapon;
-    if (g->equipped[0] && g->equipped[1] && featRankOf(slot, 0x40000) > 0 && (f450 & 1)) {
+    if (g->equipped[0] && g->equipped[1] && featRankOf(slot, 0x40000) > 0 && (blowCount & 1)) {
         weapon = g->weaponSets[2];
         hand = 1;
     } else
@@ -1299,20 +1299,20 @@ void Player::playerAttackEnemy(GameObject *enemy, int unused, float weight, int 
         weaponFlags = (int)weapon->flags;
     }
     if (g->animSet == 1) {
-        if ((float)(frameNm - f440) >= 60.0f)
+        if ((float)(frameNm - actionFrame) >= 60.0f)
             kind |= 0x1000;
     }
     if (weight != 0)
         kind |= 0x80000;
     else
-        kind |= g->animSet == 3 && (float)(frameNm - f440) >= 60.0f ? 0x80000 : 0x40000;
+        kind |= g->animSet == 3 && (float)(frameNm - actionFrame) >= 60.0f ? 0x80000 : 0x40000;
     if (weapon) {
         if (g->animSet == 4 || weapon->entry->weaponKind == 6) {
             playerRecomputeDamage(0, 0);
             kind |= 0x200000;
         }
     }
-    if (f444 == 2) {
+    if (attackMode == 2) {
         kind |= 0x200000;
         float add = playerGetSlamDamageAdd(featRankOf(slot, 0x20000));
         g->damageMin += ROUND(g->damageMin * add);
@@ -1432,16 +1432,16 @@ void Player::playerRecomputeDamage(item::description *weapon, int flag)
 void Player::resurectEffect()
 {
     if (netNetworkMode)
-        f4A4 = 0x5A;
+        riseTime = 0x5A;
     else
-        f4A4 = 0x3C;
+        riseTime = 0x3C;
     if (recallOn)
-        f4A4 = 1;
+        riseTime = 1;
     flags |= 2;
     void *mem = blockAlloc(0xBC);
     if (mem)
         new (mem) LightEffect(pos + Point3(0.0f, 0.0f, 36.0f), 128.0f, 128.0f, 256.0f, -50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.0f,
-            f4A4 * 0.016666666f);
+            riseTime * 0.016666666f);
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_curelw.anm"), player[slot].creature, 1.0f);
     static ParticleDef resurectParticle(0x46, 0x53, 0x4A, 0x23, 0x1F, 0x2B, 0x4B, 0x37, 0.0f, 19.6f, 0.0f, 3, 1, 8, 0);
     _modelHeader *model = modelHeader;
@@ -1758,7 +1758,7 @@ void Player::playerNewQuickSpellToggle(struct pad *p)
     PlayerGold *g = &player[slot];
     if (p->buttons & spellButton1[slot])
         return;
-    if (((Player *)player[slot].creature)->f578 == 5)
+    if (((Player *)player[slot].creature)->action == PLAYER_SPECIAL_ATTACK)
         return;
     if (g->quickSpellStep)
         return;
@@ -1777,9 +1777,9 @@ void Player::playerEvadeHandler(struct pad *p)
     if (!canEvade)
         return;
     if ((p->pressed & weaponToggleButton[slot]) && (p->buttons & blockButton[slot])) {
-        f578 = (PlayerState)11;
+        action = PLAYER_EVADING;
         int set = player[slot].animSet;
-        f476 = 0x2F;
+        evadeTime = 0x2F;
         AnimationHeader *evade = (AnimationHeader *)resources[set * 13 + 20].anim;
         animAddOneShot(&animation, evade, 0.1f, 0.3f, 0x808);
     }
@@ -1894,7 +1894,7 @@ void Player::playerFindTarget(float r)
     Point3 hi(pos.x + r, pos.y + r, pos.z + 72.0f);
     GameObject *list[256];
     objectFindInBox(lo, hi, list, 256);
-    listDestroy(&list4A8);
+    listDestroy(&sweepTargets);
     for (int i = 0; list[i]; i++) {
         GameObject *o = list[i];
         if (o == this)
@@ -1934,18 +1934,18 @@ void Player::playerNewQuickToggle(struct pad *p)
     PlayerGold *g = &player[slot];
     int busy;
     int tries = 0;
-    if (f578 == 11 || f578 == 8)
+    if (action == PLAYER_EVADING || action == PLAYER_BLOCKING)
         g->weaponToggle = 0;
     if (p->buttons & blockButton[slot]) {
-        if (playerCanBlock(slot, f578))
+        if (playerCanBlock(slot, action))
             return;
     }
     if (!(levelFlags & 0x10000000)) {
-        if ((unsigned)(f578 - 2) >= 2) {
+        if ((unsigned)(action - 2) >= 2) {
             if (p->pressed & weaponToggleButton[slot])
                 g->weaponToggle = 1;
         }
-        if (f578 == 2) {
+        if (action == PLAYER_IDLE) {
             if (g->weaponToggle) {
                 g->weaponToggle = 0;
                 do {
@@ -1979,7 +1979,7 @@ void Player::playerNewQuickToggle(struct pad *p)
     playerRecomputeDamage(g->weaponSets[g->weaponSet], 1);
 }
 
-// Picks the animation that follows the last attack animation (f451, 1-5) for an attack of kind `type` (0 light, 1 and 5 heavy,
+// Picks the animation that follows the last attack animation (lastAttackAnim, 1-5) for an attack of kind `type` (0 light, 1 and 5 heavy,
 // 2 and 3 ranged, 7 special): a table of transitions, some of them chosen by chance (r is a 16-bit random number); the
 // characters of texture set 9 have their own transitions.
 void Player::playerFindRandomAttackAnim(int type)
@@ -1987,95 +1987,95 @@ void Player::playerFindRandomAttackAnim(int type)
     int r = syncRand() % 0x10000;
     if (player[slot].texIndex == 9) {
         if (type == 5) {
-            if (f451 == 1)
-                f451 = 2;
-            else if (f451 == 2)
-                f451 = 3;
-            else if (f451 == 3)
-                f451 = 1;
+            if (lastAttackAnim == 1)
+                lastAttackAnim = 2;
+            else if (lastAttackAnim == 2)
+                lastAttackAnim = 3;
+            else if (lastAttackAnim == 3)
+                lastAttackAnim = 1;
         } else if (type == 0) {
-            if (f451 == 1) {
+            if (lastAttackAnim == 1) {
                 if (r < 0x5555)
-                    f451 = 2;
+                    lastAttackAnim = 2;
                 else if (r <= 0xAAA9)
-                    f451 = 3;
+                    lastAttackAnim = 3;
                 else
-                    f451 = 5;
-            } else if (f451 == 2) {
+                    lastAttackAnim = 5;
+            } else if (lastAttackAnim == 2) {
                 if (r < 0x7FFF)
-                    f451 = 1;
+                    lastAttackAnim = 1;
                 else
-                    f451 = 3;
-            } else if (f451 == 3) {
-                f451 = 4;
-            } else if (f451 == 4) {
+                    lastAttackAnim = 3;
+            } else if (lastAttackAnim == 3) {
+                lastAttackAnim = 4;
+            } else if (lastAttackAnim == 4) {
                 if (r < 0x7FFF)
-                    f451 = 2;
+                    lastAttackAnim = 2;
                 else
-                    f451 = 5;
-            } else if (f451 == 5) {
-                f451 = 4;
+                    lastAttackAnim = 5;
+            } else if (lastAttackAnim == 5) {
+                lastAttackAnim = 4;
                 if (r >= 0x5555) {
                     if (r <= 0xAAA9)
-                        f451 = 3;
+                        lastAttackAnim = 3;
                     else
-                        f451 = 1;
+                        lastAttackAnim = 1;
                 }
             }
         } else if (type == 1) {
-            if (f451 == 1)
-                f451 = 2;
-            else if (f451 == 2) {
+            if (lastAttackAnim == 1)
+                lastAttackAnim = 2;
+            else if (lastAttackAnim == 2) {
                 if (r < 0x7FFF)
-                    f451 = 1;
+                    lastAttackAnim = 1;
                 else
-                    f451 = 3;
-            } else if (f451 == 3)
-                f451 = 2;
+                    lastAttackAnim = 3;
+            } else if (lastAttackAnim == 3)
+                lastAttackAnim = 2;
         }
     }
     if (type == 0 && player[slot].texIndex != 9) {
-        if (f451 == 1) {
-            f451 = r < 0x7FFF ? 2 : 4;
-        } else if (f451 == 2) {
+        if (lastAttackAnim == 1) {
+            lastAttackAnim = r < 0x7FFF ? 2 : 4;
+        } else if (lastAttackAnim == 2) {
             if (r < 0x5555)
-                f451 = 1;
+                lastAttackAnim = 1;
             else if (r <= 0xAAA9)
-                f451 = 3;
+                lastAttackAnim = 3;
             else
-                f451 = 5;
-        } else if (f451 == 3) {
-            f451 = r < 0x7FFF ? 2 : 4;
-        } else if (f451 == 4) {
+                lastAttackAnim = 5;
+        } else if (lastAttackAnim == 3) {
+            lastAttackAnim = r < 0x7FFF ? 2 : 4;
+        } else if (lastAttackAnim == 4) {
             if (r < 0x5555)
-                f451 = 1;
+                lastAttackAnim = 1;
             else if (r <= 0xAAA9)
-                f451 = 3;
+                lastAttackAnim = 3;
             else
-                f451 = 5;
+                lastAttackAnim = 5;
         } else {
-            f451 = r < 0x7FFF ? 2 : 4;
+            lastAttackAnim = r < 0x7FFF ? 2 : 4;
         }
     } else if (type == 2 || type == 3) {
-        if (f451 == 1) {
-            f451 = r < 0x7FFF ? 2 : 4;
-        } else if (f451 == 2) {
-            f451 = r < 0x7FFF ? 1 : 3;
-        } else if (f451 == 3) {
-            f451 = r < 0x7FFF ? 2 : 4;
-        } else if (f451 == 4) {
-            f451 = r < 0x7FFF ? 1 : 3;
+        if (lastAttackAnim == 1) {
+            lastAttackAnim = r < 0x7FFF ? 2 : 4;
+        } else if (lastAttackAnim == 2) {
+            lastAttackAnim = r < 0x7FFF ? 1 : 3;
+        } else if (lastAttackAnim == 3) {
+            lastAttackAnim = r < 0x7FFF ? 2 : 4;
+        } else if (lastAttackAnim == 4) {
+            lastAttackAnim = r < 0x7FFF ? 1 : 3;
         }
     } else if ((type == 5 || type == 1) && player[slot].texIndex != 9) {
-        if (f451 == 1 || f451 == 3)
-            f451 = 2;
-        else if (f451 == 2)
-            f451 = r < 0x7FFF ? 1 : 3;
+        if (lastAttackAnim == 1 || lastAttackAnim == 3)
+            lastAttackAnim = 2;
+        else if (lastAttackAnim == 2)
+            lastAttackAnim = r < 0x7FFF ? 1 : 3;
     } else if (type == 7) {
-        if (f451 == 1)
-            f451 = 2;
+        if (lastAttackAnim == 1)
+            lastAttackAnim = 2;
         else
-            f451 = 1;
+            lastAttackAnim = 1;
     }
 }
 
@@ -2083,7 +2083,7 @@ void Player::playerFindRandomAttackAnim(int type)
 // when their health is under a third).
 void Player::maybeDrawMultiPlayerMarkers()
 {
-    if (f530 || nmPlayers == 1 || !gameMultiPlayerMarkersOn)
+    if (vehicle || nmPlayers == 1 || !gameMultiPlayerMarkersOn)
         return;
     if (netGetCameraCustomControl(slot) && !(flags & 0x400000))
         return;
@@ -2261,7 +2261,7 @@ void playerCheckRecallHotKey(void)
             continue;
         if (DLG_Active())
             continue;
-        if (pl->f4A4)
+        if (pl->riseTime)
             continue;
         if (recallOn)
             continue;
@@ -2273,7 +2273,7 @@ void playerCheckRecallHotKey(void)
             continue;
         if (engineTaskActive("pausemenu"))
             continue;
-        if (pl->f530)
+        if (pl->vehicle)
             continue;
         if (pl->flags & 0x400000)
             continue;

@@ -10,8 +10,6 @@ struct AnimationHeader;
 class GameObject;
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 extern unsigned int syncRandState;
-extern char D_00486328[];
-extern char D_00478820[];
 
 class Creature {
 public:
@@ -86,7 +84,7 @@ public:
 
 SpellMinorHealing::SpellMinorHealing(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486328, D_00478820), (GameObject *)caster, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_heal.anm"), (GameObject *)caster, 1.0f);
     target = (Player *)c;
     new (blockAlloc(0x5C)) GlowingShaft(caster->pos, 0x5A, 0xFA, 200, 100);
     age = 0;

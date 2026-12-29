@@ -45,7 +45,6 @@ extern char vu1floorend[];
 extern int spriteCount;
 extern int fadePacket;
 extern FloorSprite *freeList;
-extern char D_00464400[];       // "drawFloorSprites (must be before drawworld)"
 
 // Empties the floor: every sprite goes back on the free list, each with the tag that skips the floor program.
 void floorClear(void)
@@ -207,5 +206,5 @@ int floorPutSaveInfo(char *pc)
 void floorInit(void)
 {
     floorClear();
-    engineAddTask(floorDraw, 0x1C, D_00464400, 1);
+    engineAddTask(floorDraw, 0x1C, "drawFloorSprites (must be before drawworld)", 1);
 }

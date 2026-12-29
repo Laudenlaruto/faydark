@@ -5,8 +5,6 @@
 
 struct Matrix33;
 extern int frameNm;
-extern char D_004864C0[];             // "fx.lmp"
-extern char D_004795A8[];             // the sound of the beam on its target
 void P_SplineTrail(int id, Point3 *pts, int n, float startFrac, float endFrac, int total);
 void P_CircleTrail(int id, Point3 center, Point3 axis, float radius, int steps);
 void P_GetSplineTrailPos(Point3 *pts, int n, float t, Point3 *pos, Point3 *tangent);
@@ -126,7 +124,7 @@ void SpellWizardBeam::run(Point3 p, short heading)
         }
     }
     if (target) {
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_004864C0, D_004795A8), caster->pos, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_wbeam_hit.anm"), caster->pos, 1.0f);
         Point3 armDir[6];
         Point3 armSide[6];
         short turn = 0xFFFE / nm;

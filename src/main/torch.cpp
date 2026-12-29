@@ -97,7 +97,6 @@ extern _texture *haloTexture4;
 float ef1Noise(int seed);
 
 extern char levelName[];
-extern char D_004857D8[];
 char *strstr(const char *s, const char *sub);
 void objectRemoveFromRunList(GameObject *o);
 
@@ -113,7 +112,7 @@ void Lantern::msg_run()
     float inv = 1.0f / (r * r);
     l->intensity = inv;
     l->worldDirZ = inv;
-    if (strstr(levelName + 0x51, D_004857D8))
+    if (strstr(levelName + 0x51, "mine"))
         light.worldRadius = 0;
     if (f95 > 30) {
         objectRemoveFromRunList(this);

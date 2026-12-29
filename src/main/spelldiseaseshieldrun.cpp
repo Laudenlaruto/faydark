@@ -9,8 +9,6 @@ extern int frameNm;
 extern ParticleDef diseaseshieldParticle1;
 extern ParticleDef diseaseshieldParticle2;
 extern _texture *haloTexture5;
-extern char D_00486198[];       // "fx.lmp"
-extern char D_00477C78[];       // the sound of a hit
 
 class Skill {
 public:
@@ -134,7 +132,7 @@ void SpellDiseaseShield::run(Point3 p, short heading)
                 }
             }
             if (any)
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486198, D_00477C78), caster->pos, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_dishield_hit.anm"), caster->pos, 1.0f);
         }
     } else
         delete this;

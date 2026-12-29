@@ -23,7 +23,6 @@ struct LevelNames {
     char world[0x50];           // 0x51
     char area[0x30];            // 0xA1
 };
-extern const char D_00484F10[];     // "%s_%s"
 extern int nmPlayersAlive;
 extern int playersAlive[4];
 extern int gameNoDraw;
@@ -217,14 +216,6 @@ extern "C" void scePrintf(const char *fmt, ...);
 extern char *playerLumpName[10] asm("playerLumpName.1068");
 extern char *playerLowLumpName[10] asm("playerLowLumpName.1069");
 extern char *racePrefix[10];
-extern const char D_0046C660[];         // "select.lmp"
-extern const char D_0046C670[];         // "select2.lmp"
-extern const char D_0046C680[];         // "%s_hair%da.vif"
-extern const char D_0046C690[];         // "%s_hair%d%c.tex"
-extern const char D_0046C6A0[];         // "%s_beard%da.vif"
-extern const char D_0046C6B0[];         // "%s_beard%d%c.tex"
-extern const char D_0046C6C8[];         // "%s_bodyv1.vif"
-extern const char D_0046C6D8[];         // "%s_bodyv%d.tex"
 void lumpRename(char *from, char *to);
 void lumpLock(int n);
 void *lumpPartialLoad(char *lumpName, char *name);
@@ -232,8 +223,7 @@ void playerAllocateArmorCache(int p, int race);
 void playerDeallocateArmorCaches(void);
 int MC_GetAsyncMode(void);
 
-extern int attackButton[4], spellButton1[4], spellButton2[4], actionButton[4], automapButton[4], blockButton[4],
-    healthPotionButton[4], energyPotionButton[4], weaponToggleButton[4];
+extern int attackButton[4], spellButton1[4], spellButton2[4], actionButton[4], automapButton[4], blockButton[4], healthPotionButton[4], energyPotionButton[4], weaponToggleButton[4];
 extern char netNetworkMode;
 void MC_SaveConfig(void);
 
@@ -242,12 +232,8 @@ void soundUpdateMusicVolume(void);
 
 extern int gameNetReplicateQuestItems;      // set while the quest items of a net game are being copied to the peers
 
-extern const char D_00484EB0[];         // "camera"
-extern const char D_0046C9A0[];         // "drawWorld"
-extern int dropButton, infoButton, dropButtonFontChar, infoButtonFontChar, padAcceptButton, padBackButton, equipButton,
-    equipButtonFontChar;
-extern int attackButton[4], spellButton1[4], spellButton2[4], actionButton[4], automapButton[4], blockButton[4],
-    healthPotionButton[4], energyPotionButton[4], weaponToggleButton[4];
+extern int dropButton, infoButton, dropButtonFontChar, infoButtonFontChar, padAcceptButton, padBackButton, equipButton, equipButtonFontChar;
+extern int attackButton[4], spellButton1[4], spellButton2[4], actionButton[4], automapButton[4], blockButton[4], healthPotionButton[4], energyPotionButton[4], weaponToggleButton[4];
 void gameCameraTask(void);
 void helpMessageInit(void);
 void animSetSpecialSoundHandler(void (*handler)(int, Point3));
@@ -681,30 +667,30 @@ int loadPlayerLumps(void)
             strcpy(name, playerLowLumpName[player[i].texIndex]);
         lumpLoad(name);
         lumpRename(name, playerLumpName[player[i].texIndex]);
-        char *lump = (char *)D_0046C660;
+        char *lump = "select.lmp";
         if (nmPlayers >= 2 || coreForceSmallCharacters)
-            lump = (char *)D_0046C670;
+            lump = "select2.lmp";
         if ((signed char)player[i].look0 != -1) {
-            sprintf(buf, D_0046C680, racePrefix[player[i].texIndex], (signed char)player[i].look0 + 1);
+            sprintf(buf, "%s_hair%da.vif", racePrefix[player[i].texIndex], (signed char)player[i].look0 + 1);
             void *model = lumpPartialLoad(lump, buf);
-            sprintf(buf, D_0046C690, racePrefix[player[i].texIndex], (signed char)player[i].look0 + 1,
+            sprintf(buf, "%s_hair%d%c.tex", racePrefix[player[i].texIndex], (signed char)player[i].look0 + 1,
                     (signed char)player[i].look1 + 'a');
             void *tex = lumpPartialLoad(lump, buf);
             if (!model || !tex)
                 player[i].look0 = -1;
         }
         if ((signed char)player[i].look2 != -1) {
-            sprintf(buf, D_0046C6A0, racePrefix[player[i].texIndex], (signed char)player[i].look2 + 1);
+            sprintf(buf, "%s_beard%da.vif", racePrefix[player[i].texIndex], (signed char)player[i].look2 + 1);
             void *model = lumpPartialLoad(lump, buf);
-            sprintf(buf, D_0046C6B0, racePrefix[player[i].texIndex], (signed char)player[i].look2 + 1,
+            sprintf(buf, "%s_beard%d%c.tex", racePrefix[player[i].texIndex], (signed char)player[i].look2 + 1,
                     (signed char)player[i].look1 + 'a');
             void *tex = lumpPartialLoad(lump, buf);
             if (!model || !tex)
                 player[i].look2 = -1;
         }
-        sprintf(buf, D_0046C6C8, racePrefix[player[i].texIndex]);
+        sprintf(buf, "%s_bodyv1.vif", racePrefix[player[i].texIndex]);
         lumpPartialLoad(lump, buf);
-        sprintf(buf, D_0046C6D8, racePrefix[player[i].texIndex], (signed char)player[i].look3 + 1);
+        sprintf(buf, "%s_bodyv%d.tex", racePrefix[player[i].texIndex], (signed char)player[i].look3 + 1);
         lumpPartialLoad(lump, buf);
         playerAllocateArmorCache(i, player[i].texIndex);
     }
@@ -740,8 +726,7 @@ struct LevelInfo {              // 0x3C bytes
     unsigned short environments;    // 0x38
 };
 extern LevelInfo levelInfo[] asm("list.1073");
-extern struct LevelLight {
-    int r, g, b;                // 0x00
+extern struct LevelLight { int r, g, b;                // 0x00
     int r2, g2, b2;             // 0x0C
     Point3 dir;                 // 0x18
 } lightStart;
@@ -1045,8 +1030,8 @@ void gamePopConfig()
 // Starts the game's tasks, sets the buttons of the pad for the country's convention and copies the saved options into their globals.
 void gameInit(void)
 {
-    engineAddTask(gameCameraTask, 0xB, (char *)D_00484EB0, 0);
-    engineAddTask(gameDrawWorld, 0x1E, (char *)D_0046C9A0, 1);
+    engineAddTask(gameCameraTask, 0xB, "camera", 0);
+    engineAddTask(gameDrawWorld, 0x1E, "drawWorld", 1);
     if (controlStyle == 1) {
         dropButton = 0x10;
         infoButton = 0x80;
@@ -1280,7 +1265,7 @@ int gameCheckNoSaveZone()
     objectIterateRunLists(checkSave);
     for (int i = 0; i < nmPlayers; i++) {
         Creature *c = player[i].creature;
-        if (c && ((Player *)c)->f530)
+        if (c && ((Player *)c)->vehicle)
             return 1;
     }
     return saveOk == 0;
@@ -1369,7 +1354,7 @@ void gameGetFullLevelName(char *dst)
 {
     LevelNames *n = (LevelNames *)levelName;
     if (n->area[0])
-        sprintf(dst, D_00484F10, n->world, n->area);
+        sprintf(dst, "%s_%s", n->world, n->area);
     else
         strcpy(dst, n->world);
 }
@@ -2069,7 +2054,7 @@ void gameRadialDamage(GameObject *src, Point3 center, int damage, float inner, f
 #endif
 
 // Closes everything the local players could have open (menus, inventory, shop, memory card screens) in a network game; with
-// `keep` 0 it also kicks the vehicle (f530) of every living player.
+// `keep` 0 it also kicks the vehicle of every living player.
 void gameNetKick(int keep)
 {
     if (netNetworkMode) {
@@ -2082,8 +2067,8 @@ void gameNetKick(int keep)
         if (keep == 0) {
             for (int i = 0; i < nmPlayersAlive; i++) {
                 Player *p = (Player *)player[playersAlive[i]].creature;
-                if (p->f530)
-                    ((Vehicle *)p->f530)->Kick();
+                if (p->vehicle)
+                    ((Vehicle *)p->vehicle)->Kick();
             }
         }
     }

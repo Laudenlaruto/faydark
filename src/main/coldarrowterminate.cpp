@@ -10,8 +10,6 @@
 float icos(int a);
 float isin(int a);
 void objectAddToDeleteList(GameObject *o);
-extern char D_00486270[];       // "fx.lmp"
-extern char D_00478278[];       // the sound of the ice
 extern ParticleDef pack, coldSpeck, coldSmoke;
 
 class ColdArrowProjectile : public Projectile {
@@ -64,7 +62,7 @@ void ColdArrowProjectile::terminate(int hit)
                 P_AddParticle(&coldSmoke, &pos, &v, 0.0f);
             }
         }
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486270, D_00478278), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_coldarrow_hit.anm"), this, 1.0f);
     }
     objectAddToDeleteList(this);
     done = 1;

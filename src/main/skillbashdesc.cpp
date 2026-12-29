@@ -2,8 +2,6 @@
 #include "skill.h"
 #include "particle.h"
 
-extern const char D_00478730[];  // "bash_rankdesc1"
-extern const char D_00478740[];  // "bash_rankdesc2"
 
 // The text about the skill at a rank.
 void SkillBash::getRankDescription(unsigned short *buf, int level)
@@ -14,9 +12,9 @@ void SkillBash::getRankDescription(unsigned short *buf, int level)
     int c = getRankValue(2, level);
     int d = getRankValue(3, level);
     if (d == 1)
-        usprintf(buf, textGetString((char *)D_00478730), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
+        usprintf(buf, textGetString("bash_rankdesc1"), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
     else
-        usprintf(buf, textGetString((char *)D_00478740), (float)lo, (float)hi, (float)d, (float)b, (float)c, 0, 0, 0);
+        usprintf(buf, textGetString("bash_rankdesc2"), (float)lo, (float)hi, (float)d, (float)b, (float)c, 0, 0, 0);
 }
 
 // The particles of the unit.

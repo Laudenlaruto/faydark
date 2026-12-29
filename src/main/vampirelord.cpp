@@ -205,9 +205,6 @@ void VampireLord::convertToBat()
     flags64 |= 0x100000;
 }
 
-extern char D_004858C0[]; // "bat.lmp"
-extern char D_004858D0[]; // "bat.vif"
-extern char D_004858D8[]; // "bat.tex"
 void modelSetShadowBrightness(float f);
 void modelResetOptionalParams();
 void modelSetRelightAttachment(Point3 at);
@@ -219,8 +216,8 @@ void VampireLord::msg_draw()
 {
     if (hasCustomModel) {
         modelSetShadowBrightness(0.0f);
-        _modelHeader *m = (_modelHeader *)lumpFindResource(D_004858C0, D_004858D0);
-        _texture *t = (_texture *)lumpFindResource(D_004858C0, D_004858D8);
+        _modelHeader *m = (_modelHeader *)lumpFindResource("bat.lmp", "bat.vif");
+        _texture *t = (_texture *)lumpFindResource("bat.lmp", "bat.tex");
         draw(m, t, 0);
         modelResetOptionalParams();
     } else {
@@ -478,7 +475,6 @@ void Vampire::msg_run()
 
 
 extern GameObject::resourceMap vampirelordResourceMap[];
-extern char D_004858C8[]; // "wings"
 
 // A vampire lord: radius 18, starts as the lord model (no bat yet); the "wings" tag turns the wings model on.
 VampireLord::VampireLord(Point3 at, short h, char **tags) : Creature(at, h, vampirelordResourceMap, 10.0f, tags)
@@ -511,7 +507,7 @@ VampireLord::VampireLord(Point3 at, short h, char **tags) : Creature(at, h, vamp
     animAdd(&animation, (AnimationHeader *)resources[5].anim, 1);
     animRandomizeTime(&animation);
     objectAddToSlowRunList(this);
-    lumpLoad(D_004858C0);
+    lumpLoad("bat.lmp");
     setAnimEventFlags(0x12, 0.3f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(0xD, 0.3f, 1, 0.499999f, 2, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(0xE, 0.2f, 1, 0.600001f, 2, 0.0f, 0, 0.0f, 0);
@@ -523,7 +519,7 @@ VampireLord::VampireLord(Point3 at, short h, char **tags) : Creature(at, h, vamp
     setAnimEventFlags(0x14, 2.0f, 0x40, 2.1f, 0x80, 0.0f, 0, 0.0f, 0);
     chunkSet = 0;
     f3C0 = 0;
-    if (!findTagInt(D_004858C8, 0))
+    if (!findTagInt("wings", 0))
         chunkSet |= 2;
     activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
     finishConstruction();

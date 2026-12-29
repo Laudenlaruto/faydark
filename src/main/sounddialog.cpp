@@ -227,7 +227,6 @@ struct dialogDir;
 char *soundGetDialogFilename();
 void startDlgRandom(dialogDir *dir, char *file, int stream, char *name, int volume);
 void soundStartStream(int stream, char *file, int volume, int start, int size, int a, int b, int c);
-extern char D_00474630[];       // the file of the global dialogs
 
 // Starts the voice of a dialog line, when it has any data.
 void soundStartDialogStream(int stream, char *name, int volume)
@@ -244,7 +243,7 @@ void soundStartGlobalDialogStream(int stream, char *name, int volume)
 {
     DialogDirEntry *d = soundFindGlobalDialog(name);
     if (d && d[1].start != d->start)
-        soundStartStream(stream, D_00474630, volume, d->start,
+        soundStartStream(stream, "mouth.vat", volume, d->start,
                          d[1].start - d->start, d->f44,
                          d->f48, d->f4C);
 }
@@ -276,7 +275,7 @@ void soundStartGlobalDialogStreamRandom(int stream, char *name, int volume)
 {
     dialogDir *dir = (dialogDir *)globalDialogDir.get();
     if (dir) {
-        char *file = D_00474630;
+        char *file = "mouth.vat";
         if (file)
             startDlgRandom(dir, file, stream, name, volume);
     }
@@ -291,8 +290,6 @@ void soundPrintStream(int n)
 
 extern "C" int sprintf(char *, const char *, ...);
 extern char engineCurrentLevelName[];
-extern const char D_004859A8[];     // "%s.lmp"
-extern const char D_00474708[];     // "dialog.bin"
 void *lumpQuery(char *name);
 void *lumpFindResource(char *lump, char *name);
 
@@ -302,10 +299,10 @@ DialogDirEntry *soundGetDialogDir(void)
 {
     char lump[0x50];
 
-    sprintf(lump, D_004859A8, engineCurrentLevelName);
+    sprintf(lump, "%s.lmp", engineCurrentLevelName);
     if (!lumpQuery(lump))
         return 0;
-    DialogDirEntry *dir = (DialogDirEntry *)lumpFindResource(lump, (char *)D_00474708);
+    DialogDirEntry *dir = (DialogDirEntry *)lumpFindResource(lump, "dialog.bin");
     for (int i = 0; i < dir[i].name[0]; i++)
         ;
     return dir;

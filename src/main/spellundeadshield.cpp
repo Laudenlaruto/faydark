@@ -13,8 +13,6 @@ struct AnimationHeader;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 extern int frameNm;
 extern unsigned int syncRandState;
-extern char D_00486448[];   // "fx.lmp"
-extern char D_00479018[];   // "spel_he_unshield.anm"
 
 // A light, as far as the shield touches it (the shared declaration is in light.h).
 struct Light {
@@ -106,7 +104,7 @@ SpellUndeadShield::SpellUndeadShield(int r, Creature *c, Skill *s)
     frames = frameNm + skill->getRankValue(1, rank) * 60;
     power = 85;
     particles = P_CreateParticleSystem();
-    sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486448, D_00479018), caster->pos, 1.0f);
+    sound = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_unshield.anm"), caster->pos, 1.0f);
     soundMakePersistant(sound);
 }
 

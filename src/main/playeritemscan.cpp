@@ -39,7 +39,7 @@ inline float distanceSquared(const Point3 &a, const Point3 &b)
 void Player::playerItemScan(struct pad *p, int draw)
 {
     static unsigned short msg[4][256];
-    if (f530)
+    if (vehicle)
         return;
     if (player[slot].hp <= 0.0f)
         return;

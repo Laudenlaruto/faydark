@@ -12,9 +12,6 @@ void playerPlaySound(int player, int sound);
 void objectGetListInRadius(Point3 at, short r, float range, ListHead *out);
 extern int frameNm;
 extern unsigned int syncRandState;
-extern char D_00486210[];       // "fx.lmp"
-extern char D_00477F50[];       // "cyclone1.anm"
-extern char D_00477F60[];       // "spel_bw_cyclone.anm"
 
 struct Light {
     Light *next;
@@ -131,7 +128,7 @@ SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, c, s),
 {
     light.frame = frameNm;
     c->state = PLAYER_CASTING;
-    f78 = (CycloneAnim *)lumpFindResource(*c->lump, D_00477F50);
+    f78 = (CycloneAnim *)lumpFindResource(*c->lump, "cyclone1.anm");
     f68 = f78->f04 * 0.016666666f * skill->getRankValue(1, rank);
     f78->f14 = 0.05f;
     f78->f18 = 1;
@@ -143,7 +140,7 @@ SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, c, s),
     f6C = c->pos;
     if (!(caster->flags & 0x20000)) {
         playerPlaySound(c->player, 10);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486210, D_00477F60), (GameObject *)c, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_bw_cyclone.anm"), (GameObject *)c, 1.0f);
         ListHead found;
         objectGetListInRadius(c->pos, c->heading, 480.0f, &found);
         for (ListNode *n = found.first; n; n = n->next)

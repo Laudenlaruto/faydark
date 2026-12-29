@@ -2,9 +2,6 @@
 #include "skill.h"
 #include "particle.h"
 
-extern const char D_004779E8[];
-extern const char D_00477A00[];
-extern const char D_00477A18[];
 
 // Charge's rank text: the first value (and its +20% rounded), then the further ranked values the skill has, picking the
 // longest of three texts.
@@ -16,7 +13,7 @@ void SkillCharge::getRankDescription(unsigned short *buf, int level)
     int d = getRankValue(3, level);
     float t;
     if (d != 0 && c != 0 && b != 0) {
-        unsigned short *s = textGetString((char *)D_004779E8);
+        unsigned short *s = textGetString("charge_rankdesc3");
         float fa = (float)a;
         float r1;
         float fb;
@@ -28,7 +25,7 @@ void SkillCharge::getRankDescription(unsigned short *buf, int level)
         r2 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
         usprintf(buf, s, fa, r1, fb, r2, (float)c, (float)d, 0, 0);
     } else if (c != 0 && b != 0) {
-        unsigned short *s = textGetString((char *)D_00477A00);
+        unsigned short *s = textGetString("charge_rankdesc2");
         float fa = (float)a;
         float r1;
         float fb;
@@ -40,7 +37,7 @@ void SkillCharge::getRankDescription(unsigned short *buf, int level)
         r2 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
         usprintf(buf, s, fa, r1, fb, r2, (float)c, 0, 0, 0);
     } else {
-        unsigned short *s = textGetString((char *)D_00477A18);
+        unsigned short *s = textGetString("charge_rankdesc1");
         float fa = (float)a;
         float r1;
         t = fa + fa * 0.2f;

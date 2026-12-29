@@ -43,8 +43,6 @@ float icos(int a);
 float isin(int a);
 class AnimationHeader;
 class GameObject;
-extern char D_00486478[];
-extern char D_00479218[];
 void soundPlaySequence(AnimationHeader *anim, GameObject *obj, float vol);
 
 class FrostStormSpell {
@@ -66,6 +64,6 @@ int SkillFrostStorm::cast(int rank, Creature *c, Point3 at, short heading)
     dir.y = isin(heading) * speed;
     dir.z = 0.0f;
     new (blockAlloc(0xAC)) FrostStormSpell(pos, delay, (float)scale, count, (GameObject *)c, dir);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486478, D_00479218), (GameObject *)c, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_froststorm.anm"), (GameObject *)c, 1.0f);
     return 0;
 }

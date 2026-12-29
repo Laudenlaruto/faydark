@@ -2,8 +2,6 @@
 #include "skill.h"
 #include "particle.h"
 
-extern const char D_00479B48[];  // "rangercriticalhit_rankdesc"
-extern const char D_00479B68[];  // "rangercriticalhit_rankdesc2"
 
 // "rangercriticalhit_rankdesc2"
 void SkillRangerCriticalHit::getRankDescription(unsigned short *buf, int level)
@@ -12,9 +10,9 @@ void SkillRangerCriticalHit::getRankDescription(unsigned short *buf, int level)
     int b = getRankValue(1, level);
     int c = getRankValue(2, level);
     if (b)
-        usprintf(buf, textGetString((char *)D_00479B48), (float)a, (float)c, (float)b, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString("rangercriticalhit_rankdesc"), (float)a, (float)c, (float)b, 0, 0, 0, 0, 0);
     else
-        usprintf(buf, textGetString((char *)D_00479B68), (float)a, (float)c, (float)b, (float)b, (float)b, (float)b, (float)b, (float)b);
+        usprintf(buf, textGetString("rangercriticalhit_rankdesc2"), (float)a, (float)c, (float)b, (float)b, (float)b, (float)b, (float)b, (float)b);
 }
 
 // The particles of the unit.

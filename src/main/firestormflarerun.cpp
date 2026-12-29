@@ -8,8 +8,6 @@
 extern int frameNm;
 struct _worldHeader;
 extern _worldHeader *world;
-extern char D_00486248[];       // "fx.lmp"
-extern char D_00478080[];       // the sound when it lands
 extern ParticleDef firestormParticle1, firestormParticle2, firestormParticle3;
 float icos(int a);
 float isin(int a);
@@ -64,7 +62,7 @@ void FireStormFlare::msg_run()
         }
         if (pos.z - worldFindHeight(world, pos, radius) < 16.0f) {
             landed = 1;
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486248, D_00478080), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_flares_hit.anm"), this, 1.0f);
         }
     } else if (ring < radius * 3.0f * scale) {
         ring += 7;

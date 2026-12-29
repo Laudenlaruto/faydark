@@ -2,8 +2,6 @@
 #define CATAPULT_CPP            // FireBomblet::detach in gameobject.h
 #include "creature.h"
 
-extern char D_00477798[];       // "catapult.lmp"
-extern char D_004777D8[];       // "catapult.anm"
 
 class FireBomblet;
 class Catapult : public GameObject {
@@ -66,7 +64,7 @@ int Catapult::msg_load(char *buf)
     buf++;
     if (buf[-1]) {
         animInitState(animState());
-        animAdd(animState(), (AnimationHeader *)lumpFindResource(D_00477798, D_004777D8), 1);
+        animAdd(animState(), (AnimationHeader *)lumpFindResource("catapult.lmp", "catapult.anm"), 1);
     }
     return buf - p;
 }
@@ -75,7 +73,7 @@ int Catapult::msg_load(char *buf)
 void Catapult::msg_trigger(int id)
 {
     animInitState(animState());
-    animAdd(animState(), (AnimationHeader *)lumpFindResource(D_00477798, D_004777D8), 1);
+    animAdd(animState(), (AnimationHeader *)lumpFindResource("catapult.lmp", "catapult.anm"), 1);
 }
 
 #include "world.h"
@@ -163,10 +161,6 @@ void Catapult::msg_run()
                                   &attach, 1.0f);
 }
 
-extern char D_004777E8[];       // "reduceCarnage"
-extern char D_004777F8[];       // "catapult_broken.vif"
-extern char D_00477810[];       // "catapult_broken.tex"
-extern char D_00477828[];       // "deathScript"
 void objectAddToRunList(GameObject *o);
 
 // The way from `a` to `b`.
@@ -191,13 +185,13 @@ void Catapult::msg_hurt(float damage, GameObject *from, int kind)
     if (!active)
         objectAddToRunList(this);
     int reduce = 0;
-    if (findTagString(D_004777E8, 0))
-        reduce = findTagInt(D_004777E8, 0) != 0;
-    CatapultBroken *broken = (CatapultBroken *)lumpFindResource(D_00477798, D_004777F8);
+    if (findTagString("reduceCarnage", 0))
+        reduce = findTagInt("reduceCarnage", 0) != 0;
+    CatapultBroken *broken = (CatapultBroken *)lumpFindResource("catapult.lmp", "catapult_broken.vif");
     for (int i = 0; i < broken->pieces; i++) {
         if (!reduce || (unsigned short)(eRand() & 1)) {
             PhProp *prop = new (blockAlloc(sizeof(PhProp)))
-                PhProp(pos, D_00477798, D_004777F8, D_00477810, 1 << i, 0x216, 0, 1.0f);
+                PhProp(pos, "catapult.lmp", "catapult_broken.vif", "catapult_broken.tex", 1 << i, 0x216, 0, 1.0f);
             if (prop && !(eRand() & 7))
                 prop->setOnFire(1);
         }
@@ -212,7 +206,7 @@ void Catapult::msg_hurt(float damage, GameObject *from, int kind)
         way *= 4.0f;
         loaded = 0;
     }
-    char *death = findTagString(D_00477828, 0);
+    char *death = findTagString("deathScript", 0);
     if (death)
         scriptStart(death);
     objectAddToDeleteList(this);
@@ -222,11 +216,6 @@ void Catapult::msg_hurt(float damage, GameObject *from, int kind)
 #include "gameobject.h"
 void objectAddToRunList(GameObject *o);
 extern GameObject::resourceMap catapultResourceMap[];
-extern char D_004777C8[];       // "launchvel"
-extern char D_004860E0[];       // "stagger"
-extern char D_004860E8[];       // "script"
-extern char D_004860F0[];       // "hide"
-extern char D_004860F8[];       // "cutHold"
 #include "list.h"
 
 // Sets up the animation, the launch speed, and a ring of blockers around the catapult unless hidden.
@@ -240,26 +229,26 @@ Catapult::Catapult(Point3 pos, short heading, char **tags) : GameObject(pos, cat
     animating = 0;
     fired = 0;
     loaded = 0;
-    if (findTagString(D_004777C8, 0))
-        speed = findTagInt(D_004777C8, 0) * 0.0166666657f;
+    if (findTagString("launchvel", 0))
+        speed = findTagInt("launchvel", 0) * 0.0166666657f;
     else
         speed = 5.516665936f;
-    if (findTagString(D_004860E0, 0))
-        delay = findTagInt(D_004860E0, 0) * 60;
+    if (findTagString("stagger", 0))
+        delay = findTagInt("stagger", 0) * 60;
     else
         delay = 0;
-    script = findTagString(D_004860E8, 0);
-    if (findTagString(D_004860F0, 0))
-        hidden = findTagInt(D_004860F0, 0);
+    script = findTagString("script", 0);
+    if (findTagString("hide", 0))
+        hidden = findTagInt("hide", 0);
     else
         hidden = 0;
     objectAddToRunList(this);
     animInitState(animState());
     disabled = 0;
-    if (findTagInt(D_004860F8, 0))
+    if (findTagInt("cutHold", 0))
         delay = 0;
     else
-        animAdd(animState(), (AnimationHeader *)lumpFindResource(D_00477798, D_004777D8), 1);
+        animAdd(animState(), (AnimationHeader *)lumpFindResource("catapult.lmp", "catapult.anm"), 1);
     if (!hidden) {
         float r = 30.0f;
         float space = 22.5f;

@@ -97,7 +97,7 @@ void runHUD(int p)
     int left = x + 7;
     if (!g->creature)
         return;
-    if (((Player *)g->creature)->f530)
+    if (((Player *)g->creature)->vehicle)
         return;
     if (GLISTSIZE - (glistp - gstart) < 3000)
         return;
@@ -127,7 +127,7 @@ void runHUD(int p)
         char name[80];
         sprintf(name, "bar_blue%02d.tex", (frameNm >> 2) % 11);
         int alpha = 128;
-        if (((Player *)g->creature)->f49E > 0)
+        if (((Player *)g->creature)->castDelay > 0)
             alpha = 42;
         _texture *tex = (_texture *)lumpFind(hud, name)->offset;
         textureDrawSuperColor(tex, left + 8, 63, 6, (alpha << 24) | 0xACACAC, left + 8, 24, (int)(left + 8 + g->energy.current / g->energy.max * span), 124, 0, 0);

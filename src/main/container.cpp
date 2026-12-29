@@ -18,9 +18,6 @@ extern GameObject::resourceMap *chestResourceList[];
 int MC_Busy(void);
 int DLG_CheckMutex();
 void MC_SaveGameBrowser(int player);
-extern const char D_004853A0[];     // "onOnly"
-extern const char D_004853A8[];     // "offOnly"
-extern const char D_004853E0[];     // "time"
 
 // A glowing halo sprite that pulses with the frame counter (orange for sparks).
 void Sparks::msg_draw()
@@ -57,11 +54,11 @@ void Lever::msg_run()
             objectRemoveFromRunList(this);
             active = 0;
             on = dir == 1;
-            if (findTagInt((char *)D_004853A0, 0)) {
+            if (findTagInt("onOnly", 0)) {
                 on = 1;
                 forced = 1;
             }
-            if (findTagInt((char *)D_004853A8, 0)) {
+            if (findTagInt("offOnly", 0)) {
                 on = 0;
                 forced = 1;
             }
@@ -113,8 +110,6 @@ int DoorSecret::msg_load(char *buf)
     return buf - start;
 }
 
-extern char D_004706A8[];     // "savepnt.lmp"
-extern char D_00470700[];     // "float.anm"
 
 // Loads whether it is lit (and how); a lit savepoint switches its light on and floats, and always rejoins the run list.
 int Savepoint::msg_load(char *buf)
@@ -129,7 +124,7 @@ int Savepoint::msg_load(char *buf)
         fC4 = 1;
         f78 = modelGetActiveChunks((_modelHeader *)resources[1].anim, 1);
         anim.count = 0;
-        animAdd(&anim, (AnimationHeader *)lumpFindResource(D_004706A8, D_00470700), 3);
+        animAdd(&anim, (AnimationHeader *)lumpFindResource("savepnt.lmp", "float.anm"), 3);
     }
     objectAddToRunList(this);
     int b1 = (signed char)buf[-1];
@@ -205,14 +200,13 @@ void CdEyeball::msg_run()
         heading = cur + 0x1770;
 }
 GameObject *objectFindObject(char *name);
-extern char D_004853C8[];       // "target"
 
 // Names the poke the same as its target does.
 int PokeReflector::msg_getPokeName(unsigned short *buf, int who)
 {
     *buf = 0;
-    if (findTagString(D_004853C8, 0)) {
-        GameObject *o = objectFindObject(findTagString(D_004853C8, 0));
+    if (findTagString("target", 0)) {
+        GameObject *o = objectFindObject(findTagString("target", 0));
         if (o)
             return o->msg_getPokeName(buf, who);
     }
@@ -224,8 +218,8 @@ void objectFindObject(char *name, GameObject **out, int mode);
 void PokeReflector::msg_poke(int who)
 {
     GameObject *found[16];
-    if (findTagString(D_004853C8, 0)) {
-        objectFindObject(findTagString(D_004853C8, 0), found, 0x10);
+    if (findTagString("target", 0)) {
+        objectFindObject(findTagString("target", 0), found, 0x10);
         for (int i = 0; found[i]; i++)
             found[i]->msg_poke(who);
     }
@@ -265,8 +259,6 @@ struct PlayerSlot {
 extern PlayerSlot player[];
 float icos(int a);
 float isin(int a);
-extern char D_004707E0[];     // "PullLever"
-extern char D_004707F0[];     // "PushLever"
 
 // Names the poke "PullLever" or "PushLever" by which side of the handle the player stands on.
 int Lever::msg_getPokeName(unsigned short *buf, int who)
@@ -275,9 +267,9 @@ int Lever::msg_getPokeName(unsigned short *buf, int who)
     Point3 fwd(icos(heading - 0x4000), isin(heading - 0x4000), 0.0f);
     Point3 d = p - pos;
     if (dot(d, fwd) * dir > 0.0f)
-        ustrcpy(buf, textGetString(D_004707E0));
+        ustrcpy(buf, textGetString("PullLever"));
     else
-        ustrcpy(buf, textGetString(D_004707F0));
+        ustrcpy(buf, textGetString("PushLever"));
     return 1;
 }
 
@@ -331,8 +323,6 @@ int DoorSwing::msg_load(char *buf)
     return buf - start;
 }
 
-extern char D_00485380[];     // "fx.lmp"
-extern char D_00470610[];     // "door_stn_open.anm"
 
 // Poked: drops the ready flag and, if it has a door, starts opening with the stone door sound.
 void RollDoor::msg_poke(int who)
@@ -340,13 +330,12 @@ void RollDoor::msg_poke(int who)
     flags &= 0xFFEFFFFF;
     if (f4C >= 0) {
         objectAddToRunList(this);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470610), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_stn_open.anm"), this, 1.0f);
         f5A = 1;
     }
 }
 
 extern char levelName[];
-extern char D_00485388[];     // "gothic"
 char *strstr(const char *s, const char *sub);
 
 // Runs: swings by its speed, damped; on the gothic levels it bounces back at one end and everywhere else at the other, then
@@ -360,7 +349,7 @@ void DoorSwing::msg_run()
     p.x = zero;
     p.y = zero;
     p.z = zero;
-    if (strstr(levelName + 0x51, D_00485388)) {
+    if (strstr(levelName + 0x51, "gothic")) {
         if ((short)f50 >= 0x43E9 && f54 > zero)
             f54 = -f54 * 0.1f;
     } else {
@@ -388,25 +377,23 @@ void RollDoor::msg_run()
     }
 }
 
-extern char D_00485368[];     // "key"
-extern char D_004705D0[];     // "DoorLocked"
 void playerPlaySound(int who, int sound);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
 
 // Poked: a door with a "key" script only opens when that script allows it, else it says it is locked; once open it starts the stone door sound.
 void DoorSecret::msg_poke(int who)
 {
-    if (findTagString(D_00485368, 0)) {
-        if (scriptStart(findTagString(D_00485368, 0)) == 0) {
+    if (findTagString("key", 0)) {
+        if (scriptStart(findTagString("key", 0)) == 0) {
             playerPlaySound(who, 7);
-            hudSetInfoMessage(textGetString(D_004705D0), 0xB4, -1, 0);
+            hudSetInfoMessage(textGetString("DoorLocked"), 0xB4, -1, 0);
             return;
         }
     }
     flags &= 0xFFEFFFFF;
     f58 = 1;
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470610), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_stn_open.anm"), this, 1.0f);
     f54 = frameNm;
 }
 
@@ -545,17 +532,14 @@ void Container::msg_poke(int who)
 }
 
 int sprintf(char *, const char *, ...);
-extern char D_00470800[];     // "game_leverpull%d.anm"
-extern char D_00485360[];     // "disable"
-extern char D_00470590[];     // "OpenDoor"
 
 // Poked: drops the ready flag, plays one of its two pull sounds and starts swinging.
 void Lever::msg_poke(int who)
 {
     char name[0x40];
     flags &= 0xFFEFFFFF;
-    sprintf(name, D_00470800, (eRand() & 1) + 1);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, name), this, 1.0f);
+    sprintf(name, "game_leverpull%d.anm", (eRand() & 1) + 1);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
     objectAddToRunList(this);
     active = 1;
 }
@@ -563,9 +547,9 @@ void Lever::msg_poke(int who)
 // Names the poke "OpenDoor" unless the door is disabled.
 int DoorSwing::msg_getPokeName(unsigned short *buf, int who)
 {
-    if (findTagInt(D_00485360, 0))
+    if (findTagInt("disable", 0))
         return 0;
-    ustrcpy(buf, textGetString(D_00470590));
+    ustrcpy(buf, textGetString("OpenDoor"));
     return 1;
 }
 
@@ -656,9 +640,6 @@ void Container::msg_hurt(float damage, GameObject *from, int kind)
     }
 }
 
-extern const char D_004853E8[];     // "count"
-extern char D_00470C10[];     // "OpenChest"
-extern char D_00470C20[];     // "PickUpGold"
 void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f, float g,
               float h);
 
@@ -666,7 +647,7 @@ void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float 
 // actions, as on unless "onOnly" forces on or "offOnly" forces off.
 void Counter::msg_trigger(int on)
 {
-    int target = findTagString((char *)D_004853E8, 0) ? findTagInt((char *)D_004853E8, 0) : 1;
+    int target = findTagString("count", 0) ? findTagInt("count", 0) : 1;
     int hit = 0;
     if (on) {
         int n = f4C + 1;
@@ -679,8 +660,8 @@ void Counter::msg_trigger(int on)
         hit = old == target;
     }
     if (hit) {
-        int v = findTagInt((char *)D_004853A0, 0) ? 1 : on;
-        objectDoMyActions(this, findTagInt((char *)D_004853A8, 0) ? 0 : v);
+        int v = findTagInt("onOnly", 0) ? 1 : on;
+        objectDoMyActions(this, findTagInt("offOnly", 0) ? 0 : v);
     }
 }
 
@@ -689,11 +670,11 @@ int Chest::msg_getPokeName(unsigned short *buf, int who)
 {
     unsigned short tmp[200];
     if (!f84) {
-        ustrcpy(buf, textGetString(D_00470C10));
+        ustrcpy(buf, textGetString("OpenChest"));
         return 1;
     }
     if (f4C > 0) {
-        usprintf(tmp, textGetString(D_00470C20), f4C, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        usprintf(tmp, textGetString("PickUpGold"), f4C, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         ustrcpy(buf, tmp);
     }
     return 1;
@@ -709,9 +690,6 @@ Counter::Counter(Point3 pos, char **tags) : GameObject(pos, 0, tags)
     flags |= 3;
 }
 
-extern const char D_00485400[];     // "radius"
-extern const char D_00485408[];     // "radius2"
-extern const char D_00470830[];     // "standable"
 
 // An invisible blocker: its radius (24, or from the "radius" and "radius2" tags) and, if "standable", a floor of height 1;
 // a zero radius makes it hit nothing.
@@ -719,11 +697,11 @@ Blocker::Blocker(Point3 pos, short heading, char **tags) : GameObject(pos, 0, ta
 {
     radius = 24.0f;
     this->heading = heading;
-    if (findTagString((char *)D_00485400, 0))
-        radius = findTagInt((char *)D_00485400, 0);
-    if (findTagString((char *)D_00485408, 0))
-        radius = findTagInt((char *)D_00485408, 0);
-    if (findTagInt((char *)D_00470830, 0)) {
+    if (findTagString("radius", 0))
+        radius = findTagInt("radius", 0);
+    if (findTagString("radius2", 0))
+        radius = findTagInt("radius2", 0);
+    if (findTagInt("standable", 0)) {
         flags |= 0x10;
         height = 1.0f;
     }
@@ -742,16 +720,14 @@ Teleporter::Teleporter(Point3 pos, short heading, char **tags) : Creature(pos, h
 }
 
 extern GameObject::resourceMap wallEyeResourceMap[];
-extern char D_00485410[];   // "pitch"
-extern char D_00485418[];   // "scale"
 
 CdEyeball::CdEyeball(Point3 pos, short heading, char **tags) : Creature(pos, heading, wallEyeResourceMap, 1.0f, tags)
 {
     f3C2 = heading;
     turnSpeed = 1.0f;
-    f3C0 = findTagInt(D_00485410, 0);
+    f3C0 = findTagInt("pitch", 0);
     speedScale = 1.0f;
-    int scale = findTagInt(D_00485418, 0);
+    int scale = findTagInt("scale", 0);
     if (scale)
         speedScale = scale * 0.01f;
     flags |= 9;
@@ -769,7 +745,6 @@ Container::Container(Point3 pos, short heading, char **tags) : GameObject(pos, 0
     f7C = worldCheckForWater(world, this->pos, 12.0f, 0);
 }
 
-extern char D_00485358[];   // "name"
 int worldFindClosestDoor(_worldHeader *w, Point3 pos);
 void objectAddToDeleteList(GameObject *o);
 
@@ -777,7 +752,7 @@ void objectAddToDeleteList(GameObject *o);
 WorldPart::WorldPart(Point3 pos, resourceMap *res, char **tags) : GameObject(pos, res, tags)
 {
     flags |= 0x100003;
-    if (findTagString(D_00485358, 0))
+    if (findTagString("name", 0))
         flags &= ~0x100000;
     f4C = worldFindClosestDoor(world, this->pos);
     worldSetDoorCollision(world, f4C, 1);
@@ -884,7 +859,6 @@ void PointSourceSound::msg_run()
     }
 }
 
-extern char D_004853F8[];       // "testLoc"
 void objectAddString(char *name, GameObject *obj);
 
 // A marker numbered in creation order and named "testLoc".
@@ -893,7 +867,7 @@ TestLocation::TestLocation(Point3 pos, short heading, char **tags) : GameObject(
     static int locationNumber = 0;
     flags |= 3;
     index = locationNumber++;
-    objectAddString(D_004853F8, this);
+    objectAddString("testLoc", this);
 }
 
 extern Point3 shite;
@@ -1039,7 +1013,7 @@ int Container::msg_load(char *buf)
 void Timer::msg_trigger(int id)
 {
     objectAddToRunList(this);
-    int t = findTagInt((char *)D_004853E0, 0);
+    int t = findTagInt("time", 0);
     f50 = id;
     f4C = t * 60;
 }
@@ -1113,7 +1087,6 @@ UnholyAura::UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader 
 }
 
 extern GameObject::resourceMap crystalResourceMap[];
-extern char D_004853B8[];       // "crystal"
 
 #include "lightset.h"
 
@@ -1129,7 +1102,7 @@ Savepoint::Savepoint(Point3 pos, short h, char **tags) : GameObject(pos, crystal
     fC5 = 0;
     fC6 = 0;
     lightDeactivate(&light);
-    map::addIcon(&pos, 0, D_004853B8, 0, 0, 0, 0, 0);
+    map::addIcon(&pos, 0, "crystal", 0, 0, 0, 0, 0);
     animInitState(&anim);
     f78 = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
     heading = h;
@@ -1159,8 +1132,6 @@ void WeaponRack::msg_draw()
     modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
 }
 
-extern char D_004853D0[];   // "random"
-extern char D_004853D8[];   // "arrows"
 
 // NONMATCHING: 104/109 aligned; the inlined item::description constructor's first loop keeps the -1 in $a0 and the counter
 // in $v1 in retail (ours the other way round).
@@ -1172,15 +1143,14 @@ WeaponRack::WeaponRack(Point3 pos, int h, char **tags) : GameObject(pos, 0, tags
     float value = gameItemTreasureRamp();
     value *= (int)eRand() * 0.0000152587890625f * 0.1f + 0.95f;
     value *= (worldDifficulty * 0.2f + 0.8f) * 200.0f;
-    if (findTagString(D_004853D0, 0))
-        value *= findTagFloat(D_004853D0, 0);
+    if (findTagString("random", 0))
+        value *= findTagFloat("random", 0);
     if (!item::createRandom(&f50, (int)value, 0, -1, 1)) {
-        item::create(D_004853D8, &f50, -1, 0);
+        item::create("arrows", &f50, -1, 0);
         f50.quantity = 40;
     }
 }
 
-extern char D_00470908[];   // "spel_cas_otiluk.anm"
 
 // NONMATCHING (80/99 aligned): same instructions, but our register choice for the Point3 temporary and the 100/-32/255
 // light constants differs, which reorders the light stores.
@@ -1193,7 +1163,7 @@ IceBall::IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHe
     fA8 = n;
     flags |= 1;
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470908), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_otiluk.anm"), this, 1.0f);
     fA0 = v2;
 }
 
@@ -1260,7 +1230,6 @@ Container::Container(Point3 pos, short h, char *lump, char *name0, char *name1, 
     f7C = worldCheckForWater(world, this->pos, 12.0f, 0);
 }
 
-extern char D_004708D0[];   // "spel_ew_shockfire.anm"
 
 // A burst of sparks with an orange light, thrown by a spell.
 Sparks::Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int a, int b, int c, int d)
@@ -1274,7 +1243,7 @@ Sparks::Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHead
     fA8 = b;
     fAC = a;
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_004708D0), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_shockfire.anm"), this, 1.0f);
     fA0 = v2;
 }
 
@@ -1327,7 +1296,6 @@ OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(
     f68.z = this->pos.z + (float)(int)(eRand() % 2000) + 36.0f;
 }
 
-extern char D_004708E8[];   // sound lump of the sparks' hit
 
 // A spell's sparks hit an enemy of the caster once: a flash of light, a sound and an attack worth 0 with attribute 0x1F
 // carrying the spell's two values.
@@ -1341,7 +1309,7 @@ void Sparks::msg_collision(GameObject *other)
             void *mem = blockAlloc(sizeof(LightEffect));
             if (mem)
                 new (mem) LightEffect(pos, 255.0f, 200.0f, 100.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 180.0f, 120.0f, 1.0f, 1.0f);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_004708E8), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_shockfire_hit.anm"), this, 1.0f);
             item::description desc;
             int va = fAC;
             int vb = fA8;
@@ -1606,8 +1574,6 @@ void Chest::msg_poke(int who)
     f4C = 0;
 }
 
-extern char D_00470C60[];
-extern char D_00470C70[];
 extern ParticleDef rootParticle;
 void P_ExtendTrail(int id, Point3 p);
 

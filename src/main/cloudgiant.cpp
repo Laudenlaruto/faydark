@@ -15,7 +15,6 @@ void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *pa
 
 extern GameObject::resourceMap cloudgiantResourceMap[];
 extern int strticmp(const char *a, const char *b);
-extern char D_0046D300[];       // "cloudgiantking"
 void objectAddToSlowRunList(GameObject *o);
 
 // The cloud giant; "cloudgiantking" is the boss version: stronger, with fire damage of 10 on its attacks and a far larger
@@ -39,7 +38,7 @@ CloudGiant::CloudGiant(Point3 pos, short h, char **tags, char *name) : Creature(
     fD0 = 0;
     f518 = 0;
     chunkSet = 0;
-    if (!strticmp(name, D_0046D300)) {
+    if (!strticmp(name, "cloudgiantking")) {
         phase = 1;
         fD0 = (GameObject *)1;
         angry = 0;

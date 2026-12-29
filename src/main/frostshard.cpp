@@ -1,9 +1,6 @@
 // FrostShard (main/SkillShockOfFrost).
 #include "creature.h"
 
-extern char D_00486520[];       // "fx.lmp"
-extern char D_00479868[];       // "iceshard.vif"
-extern char D_00479878[];       // "iceshard.tex"
 
 void matRot(Matrix34 *m, int axis, short ang);
 
@@ -26,8 +23,8 @@ void FrostShard::msg_draw()
     color[2] = 0x2A;
     color[3] = 0x80;
     lightSetAmbientColor(color);
-    _modelHeader *vif = (_modelHeader *)lumpFindResource(D_00486520, D_00479868);
-    _texture *tex = (_texture *)lumpFindResource(D_00486520, D_00479878);
+    _modelHeader *vif = (_modelHeader *)lumpFindResource("fx.lmp", "iceshard.vif");
+    _texture *tex = (_texture *)lumpFindResource("fx.lmp", "iceshard.tex");
     modelDraw(vif, tex, 3, pos, &m, 0, -1, 0, 0);
     lightResetOptionalParams();
 }
@@ -53,8 +50,8 @@ void ShockOfFrost::msg_draw()
     color[2] = 0x2A;
     color[3] = 0x80;
     lightSetAmbientColor(color);
-    _modelHeader *vif = (_modelHeader *)lumpFindResource(D_00486520, D_00479868);
-    _texture *tex = (_texture *)lumpFindResource(D_00486520, D_00479878);
+    _modelHeader *vif = (_modelHeader *)lumpFindResource("fx.lmp", "iceshard.vif");
+    _texture *tex = (_texture *)lumpFindResource("fx.lmp", "iceshard.tex");
     modelDraw(vif, tex, 3, pos, &m, 0, -1, 0, 0);
     lightResetOptionalParams();
 }

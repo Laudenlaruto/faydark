@@ -137,9 +137,6 @@ int soundMapSound(char *name, int unused)
 
 extern "C" int scePrintf(const char *, ...);
 void __assert(const char *file, unsigned int line, const char *expr, int value);
-extern const char D_004747B0[];     // "SOUND ERROR: %s\n"
-extern const char D_00474668[];     // "sound.cc"
-extern const char D_004859B8[];     // "0"
 
 // The return address register, read in assembly as retail does (tools/fakematch_exceptions.txt).
 static inline int getRa()
@@ -152,8 +149,8 @@ static inline int getRa()
 // Prints a sound error and fails an assert (the caller's address goes with it).
 void soundError(char *msg)
 {
-    scePrintf(D_004747B0, msg);
-    __assert(D_00474668, 0x770, D_004859B8, getRa());
+    scePrintf("SOUND ERROR: %s\n", msg);
+    __assert("sound.cc", 0x770, "0", getRa());
 }
 
 void *memAlloc(int size, char *name);

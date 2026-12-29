@@ -20,8 +20,6 @@ public:
 
 void objectAddToRunList(GameObject *o);
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
-extern char D_00486180[];
-extern char D_00477BA0[];
 
 // A stand-in with the one virtual used.
 class Skill {
@@ -96,6 +94,6 @@ SpellDiseaseTrail::SpellDiseaseTrail(Point3 a, int r, Creature *c, Skill *s) : S
     DiseaseTrail *t = new (blockAlloc(sizeof(DiseaseTrail))) DiseaseTrail(spRank, at, at, caster, (Skill *)spSkill);
     if (t) {
         listOnewayLink(&trail, (ListHead *)t, t);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486180, D_00477BA0), caster->pos, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_distrail.anm"), caster->pos, 1.0f);
     }
 }

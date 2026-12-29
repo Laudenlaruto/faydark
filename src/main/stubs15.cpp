@@ -16,7 +16,6 @@ extern float musicDuckAmount;
 extern float soundMusicVolume;
 extern char vatname[] asm("vatname.844");
 extern char engineCurrentLevelName[];
-extern const char D_004859A0[];     // "%s.vat"-style format
 extern char MC_KickProtect;
 extern int ranConfig;
 extern int ranBrowser;
@@ -51,7 +50,7 @@ void soundUpdateMusicVolume()
 
 char *soundGetDialogFilename()
 {
-    sprintf(vatname, D_004859A0, engineCurrentLevelName);
+    sprintf(vatname, "%s.vat", engineCurrentLevelName);
     return vatname;
 }
 

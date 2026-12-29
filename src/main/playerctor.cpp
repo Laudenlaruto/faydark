@@ -40,7 +40,7 @@ Player::Player(Point3 at, short heading, int p, int cut)
     if (cut)
         thereIsACutPlayer = 1;
     c28 = 0x30;
-    f452 = cut;
+    cutPlayer = cut;
     spellSound = -1;
     if (!(levelFlags & 0x24800000)) {
         lightDeactivate(&light4B8);
@@ -81,7 +81,7 @@ Player::Player(Point3 at, short heading, int p, int cut)
     bodyTexture = (_texture *)lumpFindResource(selectLumpName, name);
     flags |= 0x1004040;
     slot = p;
-    if (!f452) {
+    if (!cutPlayer) {
         scePrintf("player unnulled\n");
         player[slot].creature = this;
     }
@@ -95,27 +95,27 @@ Player::Player(Point3 at, short heading, int p, int cut)
     }
     for (int i = 0; i < 16; i++)
         timers[i] = 0;
-    f451 = 1;
-    f460 = 1.6f;
+    lastAttackAnim = 1;
+    blowTime = 1.6f;
     f46B = 0;
-    hue = slot * 2700 + 3600;
+    idleLimit = slot * 2700 + 3600;
     f46C = 0;
-    f3C4 = 0;
-    f470 = 0;
+    released = 0;
+    castStage = 0;
     f471 = 0;
-    f472 = 0;
+    inAir = 0;
     canEvade = 0;
-    f476 = 0;
-    f44C = 0;
+    evadeTime = 0;
+    wantsBlock = 0;
     lastHit = 0;
-    f49E = 0;
+    castDelay = 0;
     idling = 0;
-    f4A0 = 0;
+    idleFrames = 0;
     f46A = 0;
-    f475 = 0;
-    f478 = 0;
-    f578 = PLAYER_IDLE;
-    f448 = 0;
+    shotKind = 0;
+    shotSpell = 0;
+    action = PLAYER_IDLE;
+    cutShort = 0;
     int base = player[slot].animSet * 13;
     animInitState(&animation);
     resetPlayerAnimations(slot);

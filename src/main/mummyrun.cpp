@@ -10,8 +10,6 @@ void *blockAlloc(int size);
 void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist);
 extern float worldDifficulty;
 extern Skill *skills[];
-extern char D_00485890[];       // "fx.lmp"
-extern char D_00472D18[];       // "spel_he_heal.anm"
 
 class FireStorm {
 public:
@@ -238,7 +236,7 @@ void Mummy::msg_run()
                     glow.b2 = 0xFF;
                     glow.pad = 0x96;
                     dead->setState(16);
-                    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485890, D_00472D18), dead, 1.0f);
+                    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_heal.anm"), dead, 1.0f);
                 } else {
                     switch (type) {
                     case 1: {

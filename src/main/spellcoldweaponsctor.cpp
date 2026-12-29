@@ -8,8 +8,6 @@ void *lumpFindResource(char *lump, char *name);
 struct AnimationHeader;
 class GameObject;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
-extern char D_004863A0[];   // "fx.lmp"
-extern char D_00478C70[];   // the spell's sound
 extern unsigned int syncRandState;
 extern int frameNm;
 
@@ -159,7 +157,7 @@ SpellColdWeapons::SpellColdWeapons(int r, Creature *c, Skill *s) : Spell(r, c, s
     caster->glowG2 = 0x32;
     caster->glowB2 = 0xFF;
     caster->glowPad = 0;
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004863A0, D_00478C70), caster->pos, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_coldwpn.anm"), caster->pos, 1.0f);
 }
 
 // The particles of the unit.

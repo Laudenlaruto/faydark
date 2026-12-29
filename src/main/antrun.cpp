@@ -10,8 +10,6 @@ void floorAdd(Point3 pos, short heading, float size, int a, int b);
 extern float worldDifficulty;
 extern Skill *skills[];
 extern ParticleDef ectopileParticle1_007D7170;
-extern char D_004852C0[];       // "ant.lmp"
-extern char D_0046F9C8[];       // "spel_ant_spit.anm"
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
@@ -148,7 +146,7 @@ void Ant::msg_run()
                         yaw = heading - 4000;
                     yaw = yaw + (int)(eRand() % 2000) - 1000;
                     Point3 vel(icos(yaw) * 300.0f, isin(yaw) * 300.0f, 80.0f + (int)(eRand() % 15));
-                    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004852C0, D_0046F9C8), this, 1.0f);
+                    soundPlaySequence((AnimationHeader *)lumpFindResource("ant.lmp", "spel_ant_spit.anm"), this, 1.0f);
                     new (blockAlloc(sizeof(PoisonProjectile)))
                         PoisonProjectile(resources, 15, 16, 17, 19, from, vel, heading - 0x4000, randf(this) * 0.5f + 0.5f, this);
                 }

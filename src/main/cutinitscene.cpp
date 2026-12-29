@@ -13,14 +13,6 @@ extern int cutLoadedDialogStream;
 extern int displayMusicPos;
 extern int displayTextDisable;
 extern int subtitlesOn;
-extern const char D_004843B8[];         // "%s.anm"
-extern const char D_004843C8[];         // "anim1"
-extern const char D_004843D0[];         // "anim2"
-extern const char D_00484380[];         // "%s.vag"
-extern const char D_004843C0[];         // "Player"
-extern const char D_004843D8[];         // "Player2"
-extern const char D_00463F60[];         // "autoprop"
-extern const char D_00463F70[];         // "autodoor"
 float icos(int a);
 float isin(int a);
 extern "C" void *memmove(void *, const void *, unsigned int);
@@ -193,7 +185,7 @@ void cutInitScene(_cutscene *c)
         int size = 0;
         for (int i = 0; i < (int)nmDialogNodes; i++) {
             char name[80];
-            sprintf(name, (char *)D_004843B8, dialogPacket + i * 0x448 + 0x31);
+            sprintf(name, "%s.anm", dialogPacket + i * 0x448 + 0x31);
             for (int j = 0; dlgDir[j].name[0]; j++) {
                 if (!strcmp(name, dlgDir[j].name)) {
                     int n = dlgDir[j + 1].offset - dlgDir[j].offset;
@@ -203,13 +195,13 @@ void cutInitScene(_cutscene *c)
             }
         }
         size = (size + 0x7FF) & ~0x7FF;
-        anim_00790F60[0].data = memAlloc(size, (char *)D_004843C8);
+        anim_00790F60[0].data = memAlloc(size, "anim1");
         anim_00790F60[0].size = 0;
-        anim_00790F60[1].data = memAlloc(size, (char *)D_004843D0);
+        anim_00790F60[1].data = memAlloc(size, "anim2");
         anim_00790F60[1].size = 0;
         if (displayDialogPos < (int)nmDialogNodes) {
             char name[80];
-            sprintf(name, (char *)D_00484380, dialogPacket + displayDialogPos * 0x448 + 0x31);
+            sprintf(name, "%s.vag", dialogPacket + displayDialogPos * 0x448 + 0x31);
             soundStartDialogStream(2, name, 40);
         }
     }
@@ -230,12 +222,12 @@ void cutInitScene(_cutscene *c)
         actor[i].tags = 0;
         if (actor[i].created) {
             eRandState = 0x392FA + i;
-            if (!strcmp(actor[i].name, (char *)D_004843C0)) {
+            if (!strcmp(actor[i].name, "Player")) {
                 if (player[0].hp > 0.0f)
                     actor[i].object = new (blockAlloc(sizeof(Player))) Player(actor[i].pos, actor[i].heading, 0, 1);
                 else
                     actor[i].object = 0;
-            } else if (!strcmp(actor[i].name, (char *)D_004843D8)) {
+            } else if (!strcmp(actor[i].name, "Player2")) {
                 if (nmPlayers > 1 && player[1].hp > 0.0f)
                     actor[i].object = new (blockAlloc(sizeof(Player))) Player(actor[i].pos, actor[i].heading, 1, 1);
                 else
@@ -279,7 +271,7 @@ void cutInitScene(_cutscene *c)
             if (best) {
                 actor[i].object = best;
                 actor[i].tags = best->tags;
-                if (!best->findTagString((char *)D_00463F60, 0) && !best->findTagString((char *)D_00463F70, 0)) {
+                if (!best->findTagString("autoprop", 0) && !best->findTagString("autodoor", 0)) {
                     best->heading = actor[i].heading;
                     best->pos = actor[i].pos;
                     objectUpdateInGrid(best);

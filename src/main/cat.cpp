@@ -14,7 +14,7 @@ Cat::Cat(Point3 pos, short h, char **tags) : Creature(pos, h, catResourceMap, 10
     f3C8 = 0;
     f3CC = 0;
     speedScale = (float)(int)eRand() * 0.0000152587890625f * 0.5f + 1.5f;
-    running = findTagInt((char *)D_00485150, 0);
+    running = findTagInt("type", 0);
     animInitState(&animation);
     if (running == 0) {
         state = 0;

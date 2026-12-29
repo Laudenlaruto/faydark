@@ -102,10 +102,6 @@ void ExplodeArrowProjectile::msg_collision(GameObject *other)
 extern "C" int sprintf(char *, const char *, ...);
 void makeExplosion(Point3 at, float size);
 void gameSetCameraShake(float amount, bool quiet);
-extern char D_004784B8[];       // "impct_mtl_ice%d.anm"
-extern char D_004784D0[];       // "impct_mtl_stone%d.anm"
-extern char D_004784E8[];
-extern char D_004862A0[];       // "fx.lmp"
 
 // The larger of two, by the EE's own instruction like minF in spellharmtouchrun.cpp: retail has max.s f12,f20,f12 with the constant first, and
 // every maximum in C++ (>?, ?:, if) puts it second and schedules the product differently.
@@ -124,14 +120,14 @@ void ExplodeArrowProjectile::terminate(int hit)
         if (hit) {
             char name[0x40];
             if (levelFlags & 0x40000) {
-                sprintf(name, D_004784B8, (eRand() & 3) + 1);
+                sprintf(name, "impct_mtl_ice%d.anm", (eRand() & 3) + 1);
                 addEffect(8, pos);
             } else {
-                sprintf(name, D_004784D0, (eRand() & 3) + 1);
+                sprintf(name, "impct_mtl_stone%d.anm", (eRand() & 3) + 1);
                 addEffect(2, pos);
             }
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862A0, name), this, 1.0f);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862A0, D_004784E8), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_explarrow_hit.anm"), this, 1.0f);
             makeExplosion(pos, maxF(1.0f, level * 0.1f));
             new (blockAlloc(0xBC)) LightEffect(pos, 255.0f, 10.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f, 0.25f);
             gameSetCameraShake((float)(level / 2), false);

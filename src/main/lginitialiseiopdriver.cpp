@@ -25,16 +25,13 @@ struct IopBuf {
 
 extern IopClient GLibData;
 extern IopBuf LocalData;
-extern const char D_0047C038[];
 extern char kdm_rpccall_end[];
 
 extern "C" int printf(const char *, ...);
 extern "C" int WaitSema(int);
 extern "C" int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
 
-extern "C" void InitialiseIopDriver(void)
-{
-    LocalData.a = GLibData.f40;
+extern "C" void InitialiseIopDriver(void) { LocalData.a = GLibData.f40;
     LocalData.b = GLibData.f44;
     LocalData.c.c = 0x106;
     LocalData.d.d = 0;
@@ -44,7 +41,7 @@ extern "C" void InitialiseIopDriver(void)
     if (LocalData.e != 0)
         while (1)
             ;
-    printf(D_0047C038, LocalData.c.cb[1], LocalData.d.db[0]);
+    printf("driver version = %d.%02d\n", LocalData.c.cb[1], LocalData.d.db[0]);
     if (LocalData.c.c != LocalData.d.d)
         while (1)
             ;

@@ -9,9 +9,6 @@
 #include "timer.h"
 #include "vec.h"
 
-extern const char D_004608A0[];     // "Out of sync (seed=%08x:%d)\n"
-extern const char D_00461E40[];     // "runObjects"
-extern const char D_00461E30[];     // "drawObjects"
 
 // compareStatePackets is in isolated.cpp (it depends on the text before it).
 
@@ -475,8 +472,8 @@ void objectInit()
 {
     int i, j;
 
-    engineAddTask(runObjectsTask, 10, (char *)D_00461E40, 0);
-    engineAddTask(drawObjectsTask, 21, (char *)D_00461E30, 1);
+    engineAddTask(runObjectsTask, 10, "runObjects", 0);
+    engineAddTask(drawObjectsTask, 21, "drawObjects", 1);
     {
         ListHead list;          // an empty list, destroyed at once (its destructor is the listDestroy call)
         list.first = 0;
@@ -575,7 +572,7 @@ void netInit()
     }
     if (ifid != -100)
         sceInetInterfaceControl(cd_004F3E90, g_net_buf, ifid, 9, myaddr, 16);
-    if (sceSifSearchModuleByName(D_00460A48) >= 0)
+    if (sceSifSearchModuleByName("INET_SPEED_UART_driver") >= 0)
         isModem = 1;
 }
 
@@ -1001,9 +998,9 @@ GameObject *objectCreateByName(char *name, Point3 pos, short heading, char **tag
 void objectCheckObject(GameObject *obj)
 {
     if (!obj->list08.first)
-        __assert(D_00461E50, 0x676, D_00461E60, ra);
+        __assert("object.cc", 0x676, "o->gridReference.next", ra);
     if (!VALIDPTR(obj->list08.first))
-        __assert(D_00461E50, 0x677, D_00461E78, ra);
+        __assert("object.cc", 0x677, "VALIDPTR(o->gridReference.next)", ra);
 }
 
 // Checks every object of the grid and of the run lists. `ra`, for the asserts, is read in assembly as retail does
@@ -1142,7 +1139,6 @@ extern short stepChangeD[2] asm("stepChange.1987");
 
 #include "netlobby.h"
 
-extern const char D_004608F8[];     // "%d.%d.%d.%d"
 
 // Broadcasts our presence while looking for peers, collects their addresses (sorted by first address byte) and starts
 // the game when the host's start message arrives.
@@ -1219,7 +1215,7 @@ int netStartNetworkGameFrame()
         fontStart(defaultFont, 6, 0x80808080, -1);
         char buf[0xD0];
         for (int i = 0; i < nmPartners; i++) {
-            sprintf(buf, D_004608F8, partners[i].ip[3], partners[i].ip[2], partners[i].ip[1], partners[i].ip[0]);
+            sprintf(buf, "%d.%d.%d.%d", partners[i].ip[3], partners[i].ip[2], partners[i].ip[1], partners[i].ip[0]);
             fontPrintCentered(320, 50 + i * 20, buf, 10000);
         }
         fontEnd();
@@ -1227,7 +1223,6 @@ int netStartNetworkGameFrame()
     return 0;
 }
 
-extern const char D_004609B0[];     // "Net Launch buff"
 
 // Lessons: the PlayerGold locals run an inline InvSlot constructor (the clear loops), `char flags` (not unsigned
 // char) avoids a redundant `andi 0xff` on the `flags & 1` tests, and the buttons copy needs a local `int *cfg`.
@@ -1263,7 +1258,7 @@ void netStartNetworkGameInit()
         tmp = *storage;
         storage[netGameLaunchInfo.peerIndex] = tmp;
     }
-    lnet_buf = (int)memAlloc(0x8000, (char *)D_004609B0);
+    lnet_buf = (int)memAlloc(0x8000, "Net Launch buff");
     int cfg2[16];
     memset(cfg2, 0, 0x40);
     cfg2[1] = 0xBB8;

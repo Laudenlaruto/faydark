@@ -107,8 +107,6 @@ void Innoruuk::deathEffect(GameObject *o, _modelHeader *model, AnimationState *a
 
 HateBeam::~HateBeam() {}
 
-extern char D_00485278[];   // "fx.lmp"
-extern char D_0046EF48[];   // "spel_ew_shock.anm"
 // A shock of hate: a purple-red glow that is linked to the object it came from, with four jumps to make.
 HateProjectile::HateProjectile(Point3 pos, short h, GameObject *parent, Skill *skill, int a, AnimationHeader *anim)
     : GameObject(pos, 0, 0),
@@ -127,7 +125,7 @@ HateProjectile::HateProjectile(Point3 pos, short h, GameObject *parent, Skill *s
     maxChain = 4;
     f181 = 0;
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EF48), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_shock.anm"), this, 1.0f);
 }
 
 // Links the nearest object (in the plane) inside its range that the shock has not been through yet; with jumps left it
@@ -325,8 +323,6 @@ Innoruuk::Innoruuk(Point3 pos, short h, char **tags) : Creature(pos, h, innoruuk
     finishConstruction();
 }
 
-extern char D_0046EBB0[];   // "innoruuk.lmp"
-extern char D_0046EC80[];   // "hitreact1.anm"
 void coreStartSwitchScene(int scene);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animGlobalSync(AnimationState *a);
@@ -455,7 +451,7 @@ void Innoruuk::setState(int newState)
         }
         break;
     case 10: {
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_0046EBB0, D_0046EC80), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("innoruuk.lmp", "hitreact1.anm"), this, 1.0f);
         coreStartSwitchScene(10);
         gameCam->Push();
         gameCam->SetMode(2);

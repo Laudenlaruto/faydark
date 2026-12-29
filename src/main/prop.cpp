@@ -10,10 +10,6 @@
 
 extern char *neverSave[];
 
-extern char D_00483B70[];       // "fx.lmp"
-extern char D_00462388[];       // "inv_drop_coin.anm"
-extern char D_00462370[];       // "inv_equip_coin.anm"
-extern char D_00483BF8[];       // "message"
 void hudGivePlayerGold(int player, Point3 at, int amount);
 void objectAddToRunList(GameObject *o);     // not in gameobject.h: new names there shift other files' CSE hashing
 void objectAddToSlowRunList(GameObject *o);
@@ -42,7 +38,7 @@ void Gold::msg_run()
     if (f4C)
         return;
     if (f50 == frameNm - 0x12)
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, D_00462388), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "inv_drop_coin.anm"), this, 1.0f);
     animAdvanceAnimation(&anim, &pos, 0, 0);
     if (anim.status & 0x80) {
         f4C = 1;
@@ -262,10 +258,6 @@ void WaveMaker::getWaveletMat(int index, float t, Matrix33 *out)
     out->m[8] = one;
 }
 
-extern const char D_00483E48[];     // "%sname"
-extern const char D_00483E50[];     // "%s.anm"
-extern const char D_00483BA8[];     // "name"
-extern const char D_00463070[];     // "%s_%s.anm"
 
 // The animation `name` of an object, looked up in its lump: "<name>name" in its tags gives the file name, else the
 // object's own "name" tag gives "<tag>_<name>.anm", else plain "<name>.anm".
@@ -278,18 +270,18 @@ void *objectFindAnimation(GameObject *o, char *name)
         lump = ((NPC *)o)->lumpName;
     else
         lump = (char *)o->resources->id;
-    sprintf(key, D_00483E48, name);
+    sprintf(key, "%sname", name);
     if (o->findTagString(key, 0)) {
-        sprintf(path, D_00483E50, o->findTagString(key, 0));
+        sprintf(path, "%s.anm", o->findTagString(key, 0));
         return lumpFindResource(lump, path);
     }
-    if (o->findTagString((char *)D_00483BA8, 0)) {
-        sprintf(path, D_00463070, o->findTagString((char *)D_00483BA8, 0), name);
+    if (o->findTagString("name", 0)) {
+        sprintf(path, "%s_%s.anm", o->findTagString("name", 0), name);
         void *anim = lumpFindResource(lump, path);
         if (anim)
             return anim;
     }
-    sprintf(path, D_00483E50, name);
+    sprintf(path, "%s.anm", name);
     return lumpFindResource(lump, path);
 }
 
@@ -406,10 +398,6 @@ int soundPlaySound(_vagHeader *snd, Point3 *at, float volume, float pitch, float
 short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
 void P_ExtendTrail(int id, Point3 at);
 
-extern char D_00462098[];       // the launch sound of kind 2
-extern char D_004620B0[];       // ... of kind 1
-extern char D_004620C8[];       // ... of kind 5
-extern char D_004620E0[];       // ... of kind 6
 
 // MissileWeapon::MissileWeapon: draft in missileweaponctor.cpp (it has Projectile's constructor inlined; 303/330 there).
 
@@ -505,15 +493,6 @@ void Prop::msg_run()
     }
 }
 
-extern const char D_00462190[];     // "game_butn_cantdo.anm"
-extern const char D_004621A8[];     // "inv_equip_mdwp_wd.anm"
-extern const char D_004621C0[];     // "inv_equip_chain.anm"
-extern const char D_004621D8[];     // "inv_equip_mdwp_mtl.anm"
-extern const char D_004621F0[];     // "inv_equip_leather.anm"
-extern const char D_00462208[];     // "inv_equip_cloth.anm"
-extern const char D_00462220[];     // "inv_equip_potion.anm"
-extern const char D_00462238[];     // "inv_equip_jewelry.anm"
-extern const char D_00462250[];     // "*gotItemNotify"
 int playerGetFeatRank(int who, long long feat);
 void addItemToInventory(int who, item::description *d, int count);
 void playerRecomputeWeight(int who);
@@ -531,34 +510,34 @@ int playerMaybeGetItem(int who, item::description *d)
     }
     float weight = item::getWeight(d) * scale;
     if (player[who].pages[d->entry->category].used + 1 >= 0x40) {
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, (char *)D_00462190), 0, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_butn_cantdo.anm"), 0, 1.0f);
         return 0;
     }
     if (player[who].carry.maxWeight >= player[who].carry.weight + weight) {
         char anim[64];
         long long f = d->flags;
         if (f & 0x800000)
-            sprintf(anim, D_004621A8);
+            sprintf(anim, "inv_equip_mdwp_wd.anm");
         else if (f & 0x200000)
-            sprintf(anim, D_004621C0);
+            sprintf(anim, "inv_equip_chain.anm");
         else if (f & 0x40000)
-            sprintf(anim, D_004621D8);
+            sprintf(anim, "inv_equip_mdwp_mtl.anm");
         else if (f & 0x100000)
-            sprintf(anim, D_004621F0);
+            sprintf(anim, "inv_equip_leather.anm");
         else if (f & 0x80000)
-            sprintf(anim, D_00462208);
+            sprintf(anim, "inv_equip_cloth.anm");
         else if (f & 0x1000000)
-            sprintf(anim, D_00462220);
+            sprintf(anim, "inv_equip_potion.anm");
         else if (f & 0x4000000)
-            sprintf(anim, D_00462238);
+            sprintf(anim, "inv_equip_jewelry.anm");
         else if (f & 0x2000000)
-            sprintf(anim, D_00462238);
+            sprintf(anim, "inv_equip_jewelry.anm");
         else if (f & 0x10000000)
-            sprintf(anim, D_00462238);
+            sprintf(anim, "inv_equip_jewelry.anm");
         else
-            sprintf(anim, D_00462238);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, anim), player[who].creature, 1.0f);
-        scriptStart((char *)D_00462250);
+            sprintf(anim, "inv_equip_jewelry.anm");
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", anim), player[who].creature, 1.0f);
+        scriptStart("*gotItemNotify");
         addItemToInventory(who, d, 1);
         playerRecomputeWeight(who);
         return 1;
@@ -908,17 +887,6 @@ void UserParamProp::msg_run()
 }
 
 extern const char D_00483BA0[];     // "action"
-extern const char D_00462350[];     // "noCollide"
-extern const char D_00483BB0[];     // "rname"
-extern const char D_00483BB8[];     // "%s.lmp"
-extern const char D_00483BC0[];     // "%s.vif"
-extern const char D_00483BC8[];     // "%s.tex"
-extern const char D_00483BD0[];     // "lump"
-extern const char D_00483BD8[];     // "model"
-extern const char D_00483BE0[];     // "texture"
-extern const char D_00483BE8[];     // "anim"
-extern const char D_00462360[];     // "animMask"
-extern const char D_00483BF0[];     // "%d"
 void animRandomizeTime(AnimationState *a);
 void objectRemoveQuotations(char *s);
 // A prop the level designer sets up with tags: model and texture from "name" (or "rname", or "lump" +
@@ -928,39 +896,39 @@ UserParamProp::UserParamProp(Point3 at, short h, char **tags) : GameObject(at, 0
     heading = h;
     if (findTagString((char *)D_00483BA0, 0))
         flags |= 0x100000;
-    if (findTagInt((char *)D_00462350, 0))
+    if (findTagInt("noCollide", 0))
         flags |= 1;
     flags |= 8;
-    char *name = findTagString((char *)D_00483BA8, 0);
+    char *name = findTagString("name", 0);
     char model[0x80];
     char texture[0x80];
     char lump[0x80];
     if (!name) {
-        name = findTagString((char *)D_00483BB0, 0);
+        name = findTagString("rname", 0);
         if (name)
             objectRemoveQuotations(name);
     }
     if (name) {
-        sprintf(lump, D_00483BB8, name);
-        sprintf(model, D_00483BC0, name);
-        sprintf(texture, D_00483BC8, name);
+        sprintf(lump, "%s.lmp", name);
+        sprintf(model, "%s.vif", name);
+        sprintf(texture, "%s.tex", name);
         f4C = (_modelHeader *)lumpFindResource(lump, model);
         f50 = (_texture *)lumpFindResource(lump, texture);
     }
     if (!f4C)
-        f4C = (_modelHeader *)lumpFindResource(findTagString((char *)D_00483BD0, 0), findTagString((char *)D_00483BD8, 0));
+        f4C = (_modelHeader *)lumpFindResource(findTagString("lump", 0), findTagString("model", 0));
     if (!f50)
-        f50 = (_texture *)lumpFindResource(findTagString((char *)D_00483BD0, 0), findTagString((char *)D_00483BE0, 0));
+        f50 = (_texture *)lumpFindResource(findTagString("lump", 0), findTagString("texture", 0));
     animInitState(&anim);
-    if (findTagString((char *)D_00483BE8, 0)) {
-        void *res = lumpFindResource(findTagString((char *)D_00483BD0, 0), findTagString((char *)D_00483BE8, 0));
+    if (findTagString("anim", 0)) {
+        void *res = lumpFindResource(findTagString("lump", 0), findTagString("anim", 0));
         animAdd(&anim, (AnimationHeader *)res, 1);
         animRandomizeTime(&anim);
         objectAddToSlowRunList(this);
     }
-    if (findTagString((char *)D_00462360, 0)) {
+    if (findTagString("animMask", 0)) {
         int mask;
-        sscanf(findTagString((char *)D_00462360, 0), D_00483BF0, &mask);
+        sscanf(findTagString("animMask", 0), "%d", &mask);
         f160 = modelGetActiveChunks((_modelHeader *)f4C, mask);
     } else {
         f160 = modelGetActiveChunks((_modelHeader *)f4C, 0);
@@ -971,8 +939,8 @@ UserParamProp::UserParamProp(Point3 at, short h, char **tags) : GameObject(at, 0
 int UserParamProp::msg_getPokeName(unsigned short *buf, int who)
 {
     f168 = frameNm;
-    if (findTagString(D_00483BF8, 0)) {
-        ustrcpy(buf, textGetString(findTagString(D_00483BF8, 0)));
+    if (findTagString("message", 0)) {
+        ustrcpy(buf, textGetString(findTagString("message", 0)));
         return 1;
     }
     return 0;
@@ -1001,18 +969,14 @@ void Gold::msg_collision(GameObject *other)
         return;
     if (!amount)
         return;
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, D_00462370), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "inv_equip_coin.anm"), this, 1.0f);
     hudGivePlayerGold(((PlayerCreature *)other)->playerIndex, pos, amount);
     amount = 0;
     objectAddToDeleteList(this);
 }
 
-extern const char D_00483B80[];     // "PickUp"
-extern const char D_00483B88[];     // " "
-extern const char D_00483B90[];     // " x %d"
 int playerMaybeGetItem(int player, item::description *d);
 
-extern const char D_00462260[];         // "game_swish_chest%d.anm"
 int modelGetPrimaryBone(_modelHeader *m, int bits);
 void animGetBoneMatrix(AnimationState *anim, int bone, Matrix34 *out);
 
@@ -1045,8 +1009,8 @@ PhProp::PhProp(Point3 at, short h, _modelHeader *model, AnimationState *anim, ch
     if (glows && (c & 0x19)) {
         char sound[0x40];
         seed = seed * 0x19660D + 0x3C6EF35F;
-        sprintf(sound, D_00462260, (seed >> 16) % 3 + 1);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, sound), this, 1.0f);
+        sprintf(sound, "game_swish_chest%d.anm", (seed >> 16) % 3 + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", sound), this, 1.0f);
     }
     flags |= 0x2000;
 }
@@ -1055,21 +1019,20 @@ PhProp::PhProp(Point3 at, short h, _modelHeader *model, AnimationState *anim, ch
 int ItemProp::msg_getPokeName(unsigned short *buf, int who)
 {
     f104 = frameNm;
-    ustrcat(buf, textGetString((char *)D_00483B80));
-    ustrcat(buf, (char *)D_00483B88);
+    ustrcat(buf, textGetString("PickUp"));
+    ustrcat(buf, " ");
     ustrcat(buf, item::getName(&contents, 1));
     if (contents.quantity >= 2) {
         char count[0xD0];
-        sprintf(count, D_00483B90, contents.quantity);
+        sprintf(count, " x %d", contents.quantity);
         ustrcat(buf, count);
     }
     return 1;
 }
 
-extern const char D_004623A0[];     // "equipmnt.lmp"
 // An item lying in the world, shown with its proxy mesh from equipmnt.lmp.
 ItemProp::ItemProp(Point3 at, item::description *d, int props)
-    : Prop(at, (char *)D_004623A0, item::globalItem[item::getProxyMeshId(d)].name0,
+    : Prop(at, "equipmnt.lmp", item::globalItem[item::getProxyMeshId(d)].name0,
            item::globalItem[item::getProxyMeshId(d)].name1, -1, props)
 {
     contents = *d;
@@ -1501,8 +1464,8 @@ PhProp::PhProp(Point3 at, char *lump, char *model, char *texture, long drawFlags
     if (glows && (c & 0x19)) {
         char name[0x40];
         seed = seed * 0x19660D + 0x3C6EF35F;
-        sprintf(name, D_00462260, (seed >> 16) % 3 + 1);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, 1.0f);
+        sprintf(name, "game_swish_chest%d.anm", (seed >> 16) % 3 + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
     }
 }
 
@@ -1523,8 +1486,8 @@ PhProp::PhProp(Point3 at, _modelHeader *model, _texture *texture, long drawFlags
     if (glows && (c & 0x19)) {
         char name[0x40];
         seed = seed * 0x19660D + 0x3C6EF35F;
-        sprintf(name, D_00462260, (seed >> 16) % 3 + 1);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, 1.0f);
+        sprintf(name, "game_swish_chest%d.anm", (seed >> 16) % 3 + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
     }
 }
 
@@ -1553,8 +1516,8 @@ PhProp::PhProp(Point3 at, Matrix34 *mat, char *lump, char *model, char *texture,
     if (glows && (c & 0x19)) {
         char name[0x40];
         seed = seed * 0x19660D + 0x3C6EF35F;
-        sprintf(name, D_00462260, (seed >> 16) % 3 + 1);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, 1.0f);
+        sprintf(name, "game_swish_chest%d.anm", (seed >> 16) % 3 + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
     }
     flags |= 0x2000;
 }
@@ -1563,12 +1526,12 @@ PhProp::PhProp(Point3 at, Matrix34 *mat, char *lump, char *model, char *texture,
 int PhProp::msg_getPokeName(unsigned short *buf, int who)
 {
     f104 = frameNm;
-    ustrcat(buf, textGetString((char *)D_00483B80));
-    ustrcat(buf, (char *)D_00483B88);
+    ustrcat(buf, textGetString("PickUp"));
+    ustrcat(buf, " ");
     ustrcat(buf, item::getName(&contents, 1));
     if (contents.quantity >= 2) {
         char count[0xD0];
-        sprintf(count, D_00483B90, contents.quantity);
+        sprintf(count, " x %d", contents.quantity);
         ustrcat(buf, count);
     }
     return 1;

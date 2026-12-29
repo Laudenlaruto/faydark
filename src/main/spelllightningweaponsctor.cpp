@@ -8,8 +8,6 @@ void *lumpFindResource(char *lump, char *name);
 struct AnimationHeader;
 class GameObject;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
-extern char D_00486370[];   // "fx.lmp"
-extern char D_00478AF8[];   // the spell's sound
 extern unsigned int syncRandState;
 extern int frameNm;
 
@@ -159,5 +157,5 @@ SpellLightningWeapons::SpellLightningWeapons(int r, Creature *c, Skill *s) : Spe
     caster->glowG2 = 0x70;
     caster->glowB2 = 0x9A;
     caster->glowPad = 0x1E;
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486370, D_00478AF8), caster->pos, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_lightwpn.anm"), caster->pos, 1.0f);
 }

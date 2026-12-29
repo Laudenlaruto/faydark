@@ -6,17 +6,17 @@ PushTrigger::PushTrigger(Point3 pos, int h, char **tags) : GameObject(pos, 0, ta
 {
     flags |= 0x10000B;
     heading = h;
-    if (findTagInt((char *)D_0046CD20, 0))
+    if (findTagInt("hasPhysics", 0))
         flags &= ~1;
-    char *icon = findTagString((char *)D_00484FA0, 0);
+    char *icon = findTagString("icon", 0);
     if (icon) {
         int ladderUp = 0;
-        if (strcmp(icon, D_00484FA8) != 0)
-            ladderUp = strcmp(icon, D_0046CD30) != 0;
-        char *offset = findTagString((char *)D_0046CD40, 0);
-        char *half = findTagString((char *)D_0046CD50, 0);
-        char *value = findTagString((char *)D_0046CD60, 0);
-        char *script = findTagString((char *)D_0046CD70, 0);
+        if (strcmp(icon, "laddup") != 0)
+            ladderUp = strcmp(icon, "ladddown") != 0;
+        char *offset = findTagString("iconOffset", 0);
+        char *half = findTagString("iconHalfSize", 0);
+        char *value = findTagString("iconValue", 0);
+        char *script = findTagString("iconScript", 0);
         map::addIcon(&pos, ladderUp, icon, h, offset, half, value, script);
     }
 }
@@ -41,10 +41,10 @@ static inline float maxF(float a, float b)
 // The zone reaches from the position by the tags "w" and "h"; "t" names the script.
 Trigger::Trigger(Point3 pos, char **tags) : GameObject(pos, 0, tags)
 {
-    float w = findTagInt((char *)D_00484FD8, 0);
-    float h = -findTagInt((char *)D_00484FE0, 0);
+    float w = findTagInt("w", 0);
+    float h = -findTagInt("h", 0);
     flags = 3;
-    script = findTagString((char *)D_00484FE8, 0);
+    script = findTagString("t", 0);
     float x2 = this->pos.x + w;
     float y2 = this->pos.y + h;
     zoneMin.x = minF(this->pos.x, x2);
@@ -110,11 +110,11 @@ void Trigger::msg_run()
         return;
     int on = inside;
     int changed = 0;
-    if (params && params->findTagInt((char *)D_00484FF0, 0)) {
+    if (params && params->findTagInt("onOnly", 0)) {
         on = 1;
         changed = 1;
     }
-    if (params && params->findTagInt((char *)D_00484FC8, 0)) {
+    if (params && params->findTagInt("offOnly", 0)) {
         on = 0;
         changed = 1;
     }
@@ -127,21 +127,21 @@ void Trigger::msg_run()
         result = scriptStart(script);
     } else {
         char buf[0xA0];
-        sprintf(buf, D_00484FF8, script);
+        sprintf(buf, "not%s", script);
         result = scriptStart(buf);
     }
     currentRunningObject = 0;
     state = inside;
     if (!changed)
         return;
-    if (params && params->findTagInt((char *)D_00485000, 0)) {
+    if (params && params->findTagInt("timeout", 0)) {
         if (delay == -1) {
             state = 0;
             return;
         }
-        delay = params->findTagInt((char *)D_00485000, 0) << 2;
+        delay = params->findTagInt("timeout", 0) << 2;
     } else {
-        if (params->findTagInt((char *)D_0046CD90, 0) && result == 0) {
+        if (params->findTagInt("needScriptHit", 0) && result == 0) {
             state = 0;
             return;
         }
@@ -200,9 +200,9 @@ int PushTrigger::msg_getPokeName(unsigned short *buf, int who)
     int i;
     char *key;
 
-    for (i = 0; (key = findTagString((char *)D_00484FB0, i)) != 0; i++) {
+    for (i = 0; (key = findTagString("key", i)) != 0; i++) {
         if (scriptStart(key) == 0) {
-            char *msg = findTagString((char *)D_0046CD80, 0);
+            char *msg = findTagString("lockMessage", 0);
             if (msg)
                 ustrcpy(buf, textGetString(msg));
             else
@@ -210,8 +210,8 @@ int PushTrigger::msg_getPokeName(unsigned short *buf, int who)
             return 0;
         }
     }
-    if (findTagString((char *)D_00484FB8, 0))
-        ustrcpy(buf, textGetString(findTagString((char *)D_00484FB8, 0)));
+    if (findTagString("message", 0))
+        ustrcpy(buf, textGetString(findTagString("message", 0)));
     else
         *buf = 0;
     return 1;
@@ -220,9 +220,9 @@ int PushTrigger::msg_getPokeName(unsigned short *buf, int who)
 
 void PushTrigger::msg_poke(int who)
 {
-    if (findTagString((char *)D_00484FC0, 0)) {
-        objectDoMyActions(this, findTagInt((char *)D_00484FC8, 0) == 0);
-        if (findTagInt((char *)D_00484FD0, 0))
+    if (findTagString("action", 0)) {
+        objectDoMyActions(this, findTagInt("offOnly", 0) == 0);
+        if (findTagInt("once", 0))
             delete this;
     }
 }

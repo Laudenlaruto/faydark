@@ -1,7 +1,6 @@
 // SkillConvertUndead (main/SkillConvertUndead).
 #include "player.h"
 
-extern const char D_00477E88[];  // "convertundead_warn"
 
 unsigned short *textGetString(char *name);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
@@ -38,7 +37,7 @@ int SkillConvertUndead::canCast(Creature *c)
                 return 1;
         }
     }
-    hudSetInfoMessage(textGetString((char *)D_00477E88), 0xB4, ((Player *)c)->slot, 0);
+    hudSetInfoMessage(textGetString("convertundead_warn"), 0xB4, ((Player *)c)->slot, 0);
     return 0;
 }
 

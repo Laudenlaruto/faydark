@@ -570,7 +570,7 @@ void HUDRunFrame(void)
         if (hudNetWaiting)
             continue;
         Creature *c = player[p].creature;
-        if (c && ((Player *)c)->f530)
+        if (c && ((Player *)c)->vehicle)
             continue;
         if (jumpGateJumping())
             continue;

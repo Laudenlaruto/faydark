@@ -10,9 +10,7 @@ extern "C" int strcmp(const char *left, const char *right);
 extern "C" unsigned int strlen(const char *s);
 extern int amx_LittleEndian;
 
-extern "C" int amx_Flags(__amx *amx, unsigned short *flags)
-{
-    *flags = 0;
+extern "C" int amx_Flags(__amx *amx, unsigned short *flags) { *flags = 0;
     if (amx == 0)
         return 0x11;
     AmxHeader *hdr = amx->base;
@@ -23,9 +21,7 @@ extern "C" int amx_Flags(__amx *amx, unsigned short *flags)
 }
 
 
-extern "C" int amx_Callback(__amx *amx, int index, int *result, int *params)
-{
-    AmxHeader *hdr = amx->base;
+extern "C" int amx_Callback(__amx *amx, int index, int *result, int *params) { AmxHeader *hdr = amx->base;
     AmxEntry *entry = (AmxEntry *)((char *)hdr + hdr->natives) + index;
     int (*func)(__amx *, int *) = (int (*)(__amx *, int *))entry->value;
     amx->error = 0;
@@ -33,9 +29,7 @@ extern "C" int amx_Callback(__amx *amx, int index, int *result, int *params)
     return amx->error;
 }
 
-extern "C" int amx_GetPublic(__amx *amx, int index, char *name)
-{
-    AmxHeader *hdr = amx->base;
+extern "C" int amx_GetPublic(__amx *amx, int index, char *name) { AmxHeader *hdr = amx->base;
     int result = 0x14;
     if (index < hdr->numPublics) {
         AmxEntry *entry = (AmxEntry *)((char *)hdr + hdr->publics) + index;
@@ -45,9 +39,7 @@ extern "C" int amx_GetPublic(__amx *amx, int index, char *name)
     return result;
 }
 
-extern "C" int amx_GetPubVar(__amx *amx, int index, char *name, int *value)
-{
-    AmxHeader *hdr = amx->base;
+extern "C" int amx_GetPubVar(__amx *amx, int index, char *name, int *value) { AmxHeader *hdr = amx->base;
     int result = 0x14;
     if (index < hdr->numPubVars) {
         AmxEntry *entry = (AmxEntry *)((char *)hdr + hdr->pubVars) + index;
@@ -58,18 +50,14 @@ extern "C" int amx_GetPubVar(__amx *amx, int index, char *name, int *value)
     return result;
 }
 
-extern "C" int amx_GetAddr(__amx *amx, int addr, int **out)
-{
-    AmxHeader *hdr = amx->base;
+extern "C" int amx_GetAddr(__amx *amx, int addr, int **out) { AmxHeader *hdr = amx->base;
     if ((addr >= amx->hea && addr < amx->stk) || addr >= amx->stp)
         return 5;
     *out = (int *)((char *)hdr + (hdr->dat + addr));
     return 0;
 }
 
-extern "C" int amx_GetString(char *dst, int *src)
-{
-    unsigned char *cursor = (unsigned char *)src;
+extern "C" int amx_GetString(char *dst, int *src) { unsigned char *cursor = (unsigned char *)src;
     int first = *(int *)cursor;
     int byte;
     if (first >= 0x100) {
@@ -96,61 +84,43 @@ extern "C" int amx_GetString(char *dst, int *src)
     return 0;
 }
 
-extern "C" int amx_InitJIT()
-{
-    return 0x18;
+extern "C" int amx_InitJIT() { return 0x18;
 }
 
-extern "C" int amx_NameLength(__amx *amx, int *length)
-{
-    *length = amx->base->entrySize - sizeof(int);
+extern "C" int amx_NameLength(__amx *amx, int *length) { *length = amx->base->entrySize - sizeof(int);
     return 0;
 }
 
-extern "C" int amx_NumPublics(__amx *amx, int *count)
-{
-    *count = amx->base->numPublics;
+extern "C" int amx_NumPublics(__amx *amx, int *count) { *count = amx->base->numPublics;
     return 0;
 }
 
-extern "C" int amx_NumPubVars(__amx *amx, int *count)
-{
-    *count = amx->base->numPubVars;
+extern "C" int amx_NumPubVars(__amx *amx, int *count) { *count = amx->base->numPubVars;
     return 0;
 }
 
 extern "C" int amx_Debug() { return 0x15; }
 
-extern "C" int amx_SetCallback(__amx *amx, int (*callback)(__amx *, int, int *, int *))
-{
-    amx->callback = callback;
+extern "C" int amx_SetCallback(__amx *amx, int (*callback)(__amx *, int, int *, int *)) { amx->callback = callback;
     return 0;
 }
 
-extern "C" int amx_SetDebugHook(__amx *amx, int (*debug)(__amx *))
-{
-    amx->debug = debug;
+extern "C" int amx_SetDebugHook(__amx *amx, int (*debug)(__amx *)) { amx->debug = debug;
     return 0;
 }
 
-extern "C" int amx_RaiseError(__amx *amx, int error)
-{
-    amx->error = error;
+extern "C" int amx_RaiseError(__amx *amx, int error) { amx->error = error;
     return 0;
 }
 
 extern int amxNativeInfoData[2] __asm__("n.723");
 
-extern "C" int *amx_NativeInfo(int code, int address)
-{
-    amxNativeInfoData[0] = code;
+extern "C" int *amx_NativeInfo(int code, int address) { amxNativeInfoData[0] = code;
     amxNativeInfoData[1] = address;
     return amxNativeInfoData;
 }
 
-extern "C" int amx_GetUserData(__amx *amx, int tag, void **data)
-{
-    int index;
+extern "C" int amx_GetUserData(__amx *amx, int tag, void **data) { int index;
     for (index = 0; index < 4; index++) {
         if (amx->usertags[index] == tag)
             break;
@@ -171,9 +141,7 @@ static inline int amxLookupNative(AmxNativeInfo *list, int count, char *name)
     return 0;
 }
 
-extern "C" int amx_Register(__amx *amx, AmxNativeInfo *list, int count)
-{
-    AmxHeader *hdr = amx->base;
+extern "C" int amx_Register(__amx *amx, AmxNativeInfo *list, int count) { AmxHeader *hdr = amx->base;
     AmxEntry *entry = (AmxEntry *)((char *)hdr + hdr->natives);
     int error = 0;
     for (int i = 0; i < hdr->numNatives; i++, entry++) {
@@ -188,9 +156,7 @@ extern "C" int amx_Register(__amx *amx, AmxNativeInfo *list, int count)
     return error;
 }
 
-extern "C" int amx_Allot(__amx *amx, int cells, int *address, int **physical)
-{
-    AmxHeader *hdr = amx->base;
+extern "C" int amx_Allot(__amx *amx, int cells, int *address, int **physical) { AmxHeader *hdr = amx->base;
     int size = cells * 4;
     if (amx->stk - amx->hea - size < 0x40u)
         return 0x10;
@@ -200,16 +166,11 @@ extern "C" int amx_Allot(__amx *amx, int cells, int *address, int **physical)
     return 0;
 }
 
-extern "C" int amx_Release(__amx *amx, int address)
-{
-    if (address < amx->hea)
-        amx->hea = address;
+extern "C" int amx_Release(__amx *amx, int address) { if (address < amx->hea) amx->hea = address;
     return 0;
 }
 
-extern "C" int amx_StrLen(int *source, unsigned int *length)
-{
-    unsigned char *cursor;
+extern "C" int amx_StrLen(int *source, unsigned int *length) { unsigned char *cursor;
     int offset;
     int value;
     int first = *source;
@@ -250,7 +211,6 @@ void MC_SaveGameBrowser(int player);
 void MC_SaveCheckPoint(int a, int b, int c);
 
 extern unsigned int syncRandState;
-extern const char D_004614A0[];     // "amxSaveCheckPoint\n"-style debug text
 extern unsigned char myaddr[];
 
 void ustrcpy(unsigned short *dst, unsigned short *src)
@@ -373,7 +333,7 @@ int amxSaveGame(__amx *amx, int *params)
 
 int amxSaveCheckPoint(__amx *amx, int *params)
 {
-    scePrintf(D_004614A0);
+    scePrintf("amxSaveCheckPoint\n");
     MC_SaveCheckPoint(0, 0, 1);
     return 0;
 }

@@ -3,7 +3,6 @@
 #include "player.h"
 #include "vec.h"
 
-extern const char D_00477918[];  // "groundpound_warn"
 
 unsigned short *textGetString(char *name);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
@@ -28,9 +27,6 @@ struct PlayerSlot {
 };
 extern PlayerSlot player[];
 
-extern const char D_00477930[];  // "dha_quake.anm"
-extern const char D_00477940[];  // "spel_bw_pound.anm"
-extern const char D_00486140[];  // "fx.lmp"
 
 // The quake animation's camera-shake keys.
 struct QuakeAnim {
@@ -66,7 +62,7 @@ int SkillGroundPound::canCast(Creature *c)
                 ok = 0;
         }
         if (!ok)
-            hudSetInfoMessage(textGetString((char *)D_00477918), 0xB4, ((Player *)c)->slot, 0);
+            hudSetInfoMessage(textGetString("groundpound_warn"), 0xB4, ((Player *)c)->slot, 0);
     }
     return ok;
 }
@@ -75,8 +71,8 @@ int SkillGroundPound::canCast(Creature *c)
 int SkillGroundPound::cast(int rank, Creature *c, Point3 at, short heading)
 {
     if (c->flags & 0x40) {
-        ((Player *)c)->f578 = (PlayerState)10;
-        QuakeAnim *q = (QuakeAnim *)lumpFindResource((char *)c->resources->id, (char *)D_00477930);
+        ((Player *)c)->action = (PlayerState)10;
+        QuakeAnim *q = (QuakeAnim *)lumpFindResource((char *)c->resources->id, "dha_quake.anm");
         q->f14 = 0.25f;
         q->f18 = 1;
         q->f1C = 0.5f;
@@ -86,7 +82,7 @@ int SkillGroundPound::cast(int rank, Creature *c, Point3 at, short heading)
         q->f2C = 1.4779720f;
         q->f30 = 8;
         animAddOneShot(&c->animation, (AnimationHeader *)q, 0.1f, 0.1f, 10);
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00486140, (char *)D_00477940), (GameObject *)c, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_bw_pound.anm"), (GameObject *)c, 1.0f);
     }
     return 0;
 }
@@ -96,7 +92,6 @@ int SkillGroundPound::cast(int rank, Creature *c, Point3 at, short heading)
 #include "list.h"
 #include "gameobject.h"
 void objectAddToRunList(GameObject *o);
-extern const char D_00477988[];  // "hit_chnmail_bludg_hvy.anm"
 
 inline double fabs(double x) { return __builtin_fabs(x); }
 
@@ -108,7 +103,7 @@ GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Cr
     heading = h;
     f58 = skill;
     f4D = n;
-    soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00486140, (char *)D_00477988), (GameObject *)caster, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "hit_chnmail_bludg_hvy.anm"), (GameObject *)caster, 1.0f);
     if (caster)
         listOnewayLink(&f98, (ListHead *)caster, caster);
     f54 = 108.0f;

@@ -10,8 +10,6 @@
 
 extern char cutSceneName[];
 extern unsigned int nmDialogNodes;      // how many dialog nodes the scene's .dbin holds
-extern const char D_00484370[];         // "%s.lmp"
-extern const char D_00484378[];         // "%s.dbin"
 
 // Looks for the dialog file of the running cutscene (`<scene>.dbin` in the level's lump) and counts its nodes (0x448 bytes
 // each). Returns the file's address, or 0 when the scene has none.
@@ -20,11 +18,11 @@ void *findCutDialog(void)
     char lumpName[0x50];
     char sceneName[0x50];
     char dialogName[0x50];
-    sprintf(lumpName, D_00484370, engineCurrentLevelName);
+    sprintf(lumpName, "%s.lmp", engineCurrentLevelName);
     strcpy(sceneName, cutSceneName);
     if (strrchr(sceneName, '.'))
         *strrchr(sceneName, '.') = 0;
-    sprintf(dialogName, D_00484378, sceneName);
+    sprintf(dialogName, "%s.dbin", sceneName);
     void *dialog = lumpFindResource(lumpName, dialogName);
     if (dialog)
         nmDialogNodes = (unsigned int)lumpFind(lumpLoad(lumpName), dialogName)->size / 0x448;
@@ -76,11 +74,6 @@ void soundStartMusic(int n, int volume);
 void soundContinueStream(int stream);
 extern "C" char *strstr(const char *, const char *);
 extern "C" unsigned int strlen(const char *);
-extern const char D_00484380[];         // "%s.vag"
-extern const char D_00484388[];         // "idle"
-extern const char D_00484390[];         // "talk"
-extern const char D_00484398[];         // ".anm"
-extern const char D_004843A0[];         // "anm"
 extern int displayMusicPos;             // the next entry of dlgDir (80 bytes each) to play
 extern int displayTextDisable;
 
@@ -127,11 +120,11 @@ void executeAction(Action *a)
                         char name[80];
                         soundContinueStream(2);
                         if (displayDialogPos >= 0 && displayDialogPos < (int)nmDialogNodes) {
-                            sprintf(name, (char *)D_00484380, dialogPacket + displayDialogPos * 0x448 + 0x31);
+                            sprintf(name, "%s.vag", dialogPacket + displayDialogPos * 0x448 + 0x31);
                             size = soundGetDialogSize(name);
                         }
                         if (displayDialogPos + 1 < (int)nmDialogNodes) {
-                            sprintf(name, (char *)D_00484380, dialogPacket + (displayDialogPos + 1) * 0x448 + 0x31);
+                            sprintf(name, "%s.vag", dialogPacket + (displayDialogPos + 1) * 0x448 + 0x31);
                             soundStartDialogStream(2, name, 40);
                         }
                     }
@@ -162,7 +155,7 @@ void executeAction(Action *a)
                                 dialogActor = 0;
                         }
                         if (dialogActor) {
-                            AnimationHeader *idle = objectFindAnimation(dialogActor, (char *)D_00484388);
+                            AnimationHeader *idle = objectFindAnimation(dialogActor, "idle");
                             if (displayDialogPos < animationLoadPos && anim_00790F60[displayDialogPos & 1].size) {
                                 AnimationHeader *line = (AnimationHeader *)anim_00790F60[displayDialogPos & 1].data;
                                 animInitAnimation(line);
@@ -177,7 +170,7 @@ void executeAction(Action *a)
                                     last->f18 += 30.0f;
                                 }
                             } else {
-                                AnimationHeader *talk = objectFindAnimation(dialogActor, (char *)D_00484390);
+                                AnimationHeader *talk = objectFindAnimation(dialogActor, "talk");
                                 if (talk) {
                                     animAddTransitionTo(&dialogActor->animation, talk, 0.3f, 3);
                                     if (idle) {
@@ -277,7 +270,7 @@ void executeAction(Action *a)
             if (a->args[2] != 0xBADFEED) {
                 int n = a->args[0];
                 for (ResEntry *e = (ResEntry *)obj->resources; e->name && n >= 0; e++) {
-                    if (!strstr(e->name, (char *)D_00484398))
+                    if (!strstr(e->name, ".anm"))
                         continue;
                     if (n == 0) {
                         h = (AnimationHeader *)e->data;
@@ -294,7 +287,7 @@ void executeAction(Action *a)
                 void *lump = lumpLoad(from);
                 int n = 0;
                 LumpEntry *e;
-                while ((e = lumpFindByType(lump, (char *)D_004843A0, n)) != 0) {
+                while ((e = lumpFindByType(lump, "anm", n)) != 0) {
                     if (hashName(e->name) == a->args[0]) {
                         h = (AnimationHeader *)lumpFind(lump, e->name)->offset;
                         break;
@@ -422,7 +415,6 @@ float advanceFrame(float time)
     return time;
 }
 
-extern const char D_004843B8[];         // "%s.anm"
 void cdLoadAsync(char *name, void *dest, char *result, int size, int offset);
 int cdIsBusy(void);
 void cutInitScene(_cutscene *scene);
@@ -433,7 +425,6 @@ void matIdent(Matrix34 *m);
 void matRot(Matrix34 *m, int axis, short angle);
 extern struct pad pad[4];       // the variable hides the type name
 
-extern const char D_004843C0[];         // "Player"
 void soundClearStreamQue(int stream);
 void objectCancelAllAlwaysDraw(void);
 void unremoveMonster(GameObject *o);
@@ -459,7 +450,7 @@ void cutStop(void)
     engineRemoveTask(cutDrawFrame);
     objectCancelAllAlwaysDraw();
     for (int i = 0; i < nmActors; i++) {
-        if (!strcmp(actor[i].name, D_004843C0)) {
+        if (!strcmp(actor[i].name, "Player")) {
             if (actor[i].object && player[0].creature && player[0].hp > 0) {
                 player[0].creature->pos = actor[i].object->pos;
                 player[0].creature->heading = actor[i].object->heading;
@@ -524,7 +515,6 @@ extern Font *smallFont;
 extern int subtitlesOn;
 extern int displayTextDisable;
 extern char levelName[];
-extern const char D_00463F50[];         // "actintro"
 void fontStart(Font *font, int a, unsigned int color, int b);
 void fontEnd(void);
 void fontScissor(int x1, int y1, int x2, int y2);
@@ -581,14 +571,14 @@ void cutDrawFrame(void)
     resetScissor();
     if (!cutInit)
         return;
-    if (displayFrame >= 2 && musicSize > 40000 && !strcmp(D_00463F50, &levelName[0x51]) && dialogPacket && displayDialogPos > 0 && displayDialogPos - 1 < (int)nmDialogNodes) {
+    if (displayFrame >= 2 && musicSize > 40000 && !strcmp("actintro", &levelName[0x51]) && dialogPacket && displayDialogPos > 0 && displayDialogPos - 1 < (int)nmDialogNodes) {
         fontStart(smallFont, 5, 0x805A6E83, -1);
         float speed = (fontPrintWrapCenteredu(0x140, 0x1D9 - (displayFrame >> 1), dialogLine(), 0x26C, -100, -100, 0x21) * 0x357 + 0x537F0) / (float)musicSize;
         fontPrintWrapCenteredu(0x140, 0x1AC - (int)(displayFrame * speed), dialogLine(), 0x26C, -100, 0x244, 0x21);
         fontEnd();
         displayTextDisable = 1;
     }
-    if (subtitlesOn && dialogPacket && !displayTextDisable && displayDialogPos > 0 && displayDialogPos - 1 < (int)nmDialogNodes && strcmp(D_00463F50, &levelName[0x51])) {
+    if (subtitlesOn && dialogPacket && !displayTextDisable && displayDialogPos > 0 && displayDialogPos - 1 < (int)nmDialogNodes && strcmp("actintro", &levelName[0x51])) {
         fontStart(smallFont, 7, 0x805A5A5A, -1);
         int extra = fontPrintWrapCenteredu(0x140, 0x186, dialogLine(), 0x26C, -100, -0x5A, 0x12) - 11;
         if (extra < 0x2B) {
@@ -636,7 +626,7 @@ void cutRunFrame(bool paused)
             animationLoading = 0;
         } else if (anim_00790F60[0].data) {
             if (!cdIsBusy() && animationLoadPos < (int)nmDialogNodes && !anim_00790F60[animationLoadPos & 1].size) {
-                sprintf(animName, D_004843B8, dialogPacket + animationLoadPos * 0x448 + 0x31);
+                sprintf(animName, "%s.anm", dialogPacket + animationLoadPos * 0x448 + 0x31);
                 int i = 0;
                 for (; dlgDir[i].name[0]; i++) {
                     if (!strcmp(animName, dlgDir[i].name)) {
@@ -743,8 +733,8 @@ void cutStartScene(_cutscene *scene, char *name)
     else
         worldSetFrustum(50.0f, 1.33f, 80.0f, 0.75f);
     strcpy(cutSceneName, name);
-    engineAddTask(cutRunFrameTask, 0x12C, (char *)D_00463FB0, 0);
-    engineAddTask(cutDrawFrame, 0x12C, (char *)D_00463FC0, 1);
+    engineAddTask(cutRunFrameTask, 0x12C, "cutRunFrame", 0);
+    engineAddTask(cutDrawFrame, 0x12C, "cutDrawFrame", 1);
 }
 
 extern char coreLoadingScreenRunning;

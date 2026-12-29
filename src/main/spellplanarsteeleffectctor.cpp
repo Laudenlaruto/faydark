@@ -5,8 +5,6 @@
 
 extern unsigned int syncRandState;
 extern int frameNm;
-extern char D_004865B0[];       // the lump
-extern char D_00479CA0[];       // "spel_gatescroll.anm"
 
 struct AnimationHeader;
 void *lumpFindResource(char *lump, char *name);
@@ -99,7 +97,7 @@ SpellPlanarSteelEffect::SpellPlanarSteelEffect(int r, Creature *c, Skill *s) : S
     int k = 0x7FFF;
     for (int i = 0; i < 2; i++)
         ramp[i] = i * k;
-    AnimationHeader *h = (AnimationHeader *)lumpFindResource(D_004865B0, D_00479CA0);
+    AnimationHeader *h = (AnimationHeader *)lumpFindResource("fx.lmp", "spel_gatescroll.anm");
     soundPlaySequence(h, c->pos, 1.0f);
 }
 

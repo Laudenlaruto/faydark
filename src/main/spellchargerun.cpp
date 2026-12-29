@@ -13,8 +13,6 @@ void playerPlaySound(int who, int sound);
 void gameSetCameraShake(float amount, bool quiet);
 void addEffect(int kind, Point3 at);
 extern ParticleDef chargeHeat, chargeParticle, chargeHit;
-extern char D_00486158[];       // "fx.lmp"
-extern char D_00477A48[];       // the sound of the impact
 
 struct PlayerSlot {
     char pad0000[0x5C1E];
@@ -49,13 +47,13 @@ void SpellCharge::run(Point3 p, short heading)
         Player *c = (Player *)caster;
         if (c->flags & 0x40) {
             if (hit) {
-                c->f578 = PLAYER_STATE_3;
+                c->action = PLAYER_STUNNED;
                 c->animation.slots[3].f14 = -0.05833333f;
                 playerPlaySound(c->slot, 12);
                 animAddOneShot(&c->animation, (AnimationHeader *)c->resources[player[c->slot].animSet * 13 + 15].anim, 0.1f, 0.1f, 10);
                 c->msg_hurt(2.0f, c, 0);
             } else {
-                c->f578 = PLAYER_IDLE;
+                c->action = PLAYER_IDLE;
             }
         }
         delete this;
@@ -91,7 +89,7 @@ void SpellCharge::run(Point3 p, short heading)
 void SpellCharge::hitSomething(GameObject *other)
 {
     if (!hit) {
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486158, D_00477A48), caster, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_bw_bull_hit.anm"), caster, 1.0f);
         gameSetCameraShake(10.0f, false);
         if (!other) {
             for (int i = 0; i < 8; i++) {

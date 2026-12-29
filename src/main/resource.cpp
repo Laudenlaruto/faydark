@@ -128,7 +128,7 @@ int cdCheckForFileInCurrentLayer(char *name)
     char *p;
     int i;
 
-    sprintf(buf, D_00484000, name);
+    sprintf(buf, "%s;1", name);
     for (p = buf; *p; p++)
         *p = toupper(*p);
     for (i = 0; i < currentLayerDir->count; i++) {
@@ -146,7 +146,7 @@ void cdStartStream(char *name, int offset)
     streamOutput = 0;
     streamSizeLeft = 0;
     if (!cdDirectoryLookup(name, &lsn, &size, 0)) {
-        scePrintf(D_004633F0, name);
+        scePrintf("'%s' not found\n", name);
         return;
     }
     streaming = 1;
@@ -212,7 +212,7 @@ void cdLoadAsyncIOP(char *name, int iopAddr, char *result, int size, int offset)
     int lsn;
 
     if (!cdDirectoryLookup(name, &lsn, &fsize, 0)) {
-        scePrintf(D_004633F0, name);
+        scePrintf("'%s' not found\n", name);
         ASSERT(0);
         return;
     }
@@ -235,7 +235,7 @@ void cdLoadIOP(char *name, int iopAddr, int size, int offset)
     int lsn;
 
     if (!cdDirectoryLookup(name, &lsn, &fsize, 0)) {
-        scePrintf(D_004633F0, name);
+        scePrintf("'%s' not found\n", name);
         ASSERT(0);
     } else {
         if (!size)
@@ -261,7 +261,7 @@ void cdLoadAsync(char *name, void *dest, char *result, int size, int offset)
 
     cdWait();
     if (!cdDirectoryLookup(name, &lsn, &fsize, 0)) {
-        scePrintf(D_004633F0, name);
+        scePrintf("'%s' not found\n", name);
         *(int *)0 = 2;
         return;
     }
@@ -308,24 +308,24 @@ int initFile(char *name, void *data, int size)
     if (!dot)
         return 0;
     ext = dot + 1;
-    if (strcmp(ext, D_00483F98) == 0) {
+    if (strcmp(ext, "anm") == 0) {
         animInitAnimation((AnimationHeader *)data);
-    } else if (strcmp(ext, D_00483FA0) == 0) {
+    } else if (strcmp(ext, "vif") == 0) {
         modelInitModel(data);
-    } else if (strcmp(ext, D_00483FA8) == 0) {
+    } else if (strcmp(ext, "tex") == 0) {
         textureInitTexture((_texture *)data);
-    } else if (strcmp(ext, D_00483FB0) == 0) {
+    } else if (strcmp(ext, "fnt") == 0) {
         fontInitFont((Font *)data);
-    } else if (strcmp(ext, D_00483FB8) == 0) {
+    } else if (strcmp(ext, "world") == 0) {
         int used = worldInitWorld((_worldHeader *)data);
         if (used)
             unused = size - used;
-    } else if (strcmp(ext, D_00483FC0) == 0) {
+    } else if (strcmp(ext, "vag") == 0) {
         unused = size - 0x40;
         soundAddSound(name, (_vagHeader *)data, noNewVags);
-    } else if (strcmp(ext, D_00483FC8) == 0) {
+    } else if (strcmp(ext, "uni") == 0) {
         textAddText(data);
-    } else if (strcmp(ext, D_00483FD0) == 0) {
+    } else if (strcmp(ext, "etex") == 0) {
     }
     return unused;
 }
@@ -352,7 +352,7 @@ int initLump(void *lump)
     int i, j;
 
     i = 0;
-    memCheckHeapReal(D_00483FD8, 0x12A);
+    memCheckHeapReal("lump.cc", 0x12A);
     last = 0;
     freed = 0;
     for (; i < n; i++) {
@@ -363,7 +363,7 @@ int initLump(void *lump)
             int size = entries[i].size;
 
             if (!size) {
-                scePrintf(D_004633C0, entries[i].name);
+                scePrintf("!!!!!!!!!! %s is fucked\n", entries[i].name);
                 ASSERT(size);
             }
             last = entries[i].offset;
@@ -376,8 +376,8 @@ int initLump(void *lump)
                 memcpy((void *)entries[i].offset, (void *)last, entries[i].size);
             }
 
-            stripPrefix((char *)entries[i].name, D_00483FE0, 5);
-            char pal = stripPrefix((char *)entries[i].name, D_00483FE8, 4);
+            stripPrefix((char *)entries[i].name, "ntsc_", 5);
+            char pal = stripPrefix((char *)entries[i].name, "pal_", 4);
 
             refs = 0;
             for (int j = 0; j < i; j++) {
@@ -408,10 +408,10 @@ int initLump(void *lump)
 
     for (i = 0; i < n; i++) {
         char *dot = strrchr(entries[i].name, '.');
-        if (dot && strcmp(dot + 1, D_00483F98) == 0)
+        if (dot && strcmp(dot + 1, "anm") == 0)
             animMapAnimationSounds((AnimationHeader *)entries[i].offset);
     }
-    memCheckHeapReal(D_00483FD8, 0x190);
+    memCheckHeapReal("lump.cc", 0x190);
     return freed;
 }
 
@@ -432,11 +432,11 @@ void freeLump(void *lump)
         dot = strrchr(e[i].name, '.');
         if (dot) {
             ext = dot + 1;
-            if (strcmp(ext, D_00483FA8) == 0)
+            if (strcmp(ext, "tex") == 0)
                 textureFreeTexture((_texture *)data);
-            else if (strcmp(ext, D_00483FB8) == 0)
+            else if (strcmp(ext, "world") == 0)
                 worldFreeWorld((_worldHeader *)data);
-            else if (strcmp(ext, D_00483FC8) == 0)
+            else if (strcmp(ext, "uni") == 0)
                 textRemoveText(data);
         }
     }
@@ -457,11 +457,11 @@ void lumpUnload(void *data)
         void *res = (char *)data + 0x100;
         if (dot) {
             char *ext = dot + 1;
-            if (strcmp(ext, D_00483FA8) == 0)
+            if (strcmp(ext, "tex") == 0)
                 textureFreeTexture((_texture *)res);
-            else if (strcmp(ext, D_00483FB8) == 0)
+            else if (strcmp(ext, "world") == 0)
                 worldFreeWorld((_worldHeader *)res);
-            else if (strcmp(ext, D_00483FC8) == 0)
+            else if (strcmp(ext, "uni") == 0)
                 textRemoveText(res);
         }
     } else {
@@ -581,7 +581,7 @@ void cdInit(void)
     sceCdReadDvdDualInfo(&isDual, &dualLayer2Start);
     if (isDual)
         CDmode.spindlctrl = 0;
-    if (sceCdSearchFile(&file, D_004633E0))
+    if (sceCdSearchFile(&file, "\\BG\\DATA"))
         loadDirectory(&layer0Dir, file.lsn, (file.size + 0x7FF) >> 11);
     sceCdStInit(0x28, 3, ((unsigned int)sceSifAllocIopHeap(0x14800) + 0x7FF) & ~0x7FF);
 }
@@ -597,7 +597,7 @@ int cdDirectoryLookup(char *name, int *lsn, int *size, int)
     char *p;
     int i;
 
-    sprintf(buf, D_00484000, name);
+    sprintf(buf, "%s;1", name);
     for (p = buf; *p; p++)
         *p = toupper(*p);
     for (i = 0; i < currentLayerDir->count; i++) {
@@ -607,13 +607,13 @@ int cdDirectoryLookup(char *name, int *lsn, int *size, int)
     if (isDual && i == currentLayerDir->count) {
         if (currentLayerDir == &layer0Dir) {
             cdWait();
-            int found = sceCdLayerSearchFile(&file1, D_004633E0, 1);
+            int found = sceCdLayerSearchFile(&file1, "\\BG\\DATA", 1);
             if (layer1Dir.count == 0 && found)
                 loadDirectory(&layer1Dir, file1.lsn, (file1.size + 0x7FF) >> 11);
             other = &layer1Dir;
         } else {
             cdWait();
-            sceCdLayerSearchFile(&file0, D_004633E0, 0);
+            sceCdLayerSearchFile(&file0, "\\BG\\DATA", 0);
             other = &layer0Dir;
         }
         for (i = 0; i < other->count; i++) {
@@ -666,7 +666,7 @@ void lumpSitrepMemReport(void)
 {
     int i;
     for (i = 0; i < nmLumps; i++)
-        scePrintf(D_00463448, lumps[i].name);
+        scePrintf("sitlmpmem: %s\n", lumps[i].name);
 }
 
 void lumpUnusedReport(void)
@@ -767,16 +767,16 @@ int lumpMemoryReport(void)
 
     for (i = 0; i < nmLumps; i++) {
         if (lumps[i].flags & 1)
-            scePrintf(D_00463400, lumps[i].name, lumps[i].size >> 10, (char *)lumps[i].data);
+            scePrintf("%s: \t%dk (partial:%s) ", lumps[i].name, lumps[i].size >> 10, (char *)lumps[i].data);
         else
-            scePrintf(D_00463418, lumps[i].name, lumps[i].size >> 10);
+            scePrintf("%s: \t%dk ", lumps[i].name, lumps[i].size >> 10);
         if (lumps[i].soundSize)
-            scePrintf(D_00463428, lumps[i].soundSize >> 10);
+            scePrintf("\t%dk sound\n", lumps[i].soundSize >> 10);
         else
-            scePrintf(D_00484020);
+            scePrintf("\n");
         total += lumps[i].size;
     }
-    scePrintf(D_00463438, total >> 10);
+    scePrintf("%dk of lumps\n", total >> 10);
     return total;
 }
 
@@ -790,13 +790,13 @@ void lumpLoadAsync(char *name)
     if (lumpQuery(name))
         return;
     if (cdDirectoryLookup(name, &lsn, &size, 0)) {
-        lump = memAlloc(((size + 0x7FF) & ~0x7FF) + 0x100, (char *)D_00484028);
+        lump = memAlloc(((size + 0x7FF) & ~0x7FF) + 0x100, "poodle");
         cdLoadAsync(name, lump, &lumpLoadCompletionFlag, 0, 0);
         lumpLoadLump = lump;
         lumpLoadSize = size;
         strcpy(lumpLoadName, name);
     } else {
-        scePrintf(D_00463458);
+        scePrintf("!!!!!!lump not found\n");
         ASSERT(0);
     }
 }
@@ -865,9 +865,9 @@ LumpHeader *lumpLoad(char *name)
         return (LumpHeader *)found;
     if (cdDirectoryLookup(name, &lsn, &size, 0)) {
         // boss sound banks may not take new sound memory outside their own level
-        if (strcmp(name, D_00463470) == 0 && strcmp(engineCurrentLevelName, D_00484030) != 0)
+        if (strcmp(name, "vamplord.lmp") == 0 && strcmp(engineCurrentLevelName, "gothic2") != 0)
             noNewVags = 1;
-        if (strcmp(name, D_00463480) == 0 && strcmp(engineCurrentLevelName, D_00463490) != 0)
+        if (strcmp(name, "superorc.lmp") == 0 && strcmp(engineCurrentLevelName, "ruinint1") != 0)
             noNewVags = 1;
         void *lump = memAlloc(((size + 0x7FF) & ~0x7FF) + 0x100, lumps[nmLumps].name);
         cdLoad(name, lump, 0, 0);
@@ -878,7 +878,7 @@ LumpHeader *lumpLoad(char *name)
         cdProcess();
         noNewVags = 0;
     } else {
-        scePrintf(D_00463458);
+        scePrintf("!!!!!!lump not found\n");
         ASSERT(0);
     }
     return (LumpHeader *)lumpQuery(name);
@@ -936,9 +936,9 @@ void lumpLoadGlob(char *name)
         offset += padded;
         soundRam = soundGetFreeRam();
         // boss sound banks may not take new sound memory outside their own level
-        if (strcmp(globDir[i].name, D_00463470) == 0 && strcmp(engineCurrentLevelName, D_00484030) != 0)
+        if (strcmp(globDir[i].name, "vamplord.lmp") == 0 && strcmp(engineCurrentLevelName, "gothic2") != 0)
             noNewVags = 1;
-        if (strcmp(globDir[i].name, D_00463480) == 0 && strcmp(engineCurrentLevelName, D_00463490) != 0)
+        if (strcmp(globDir[i].name, "superorc.lmp") == 0 && strcmp(engineCurrentLevelName, "ruinint1") != 0)
             noNewVags = 1;
         newSize = size - initLump(data) + 0x100;
         noNewVags = 0;
@@ -948,10 +948,10 @@ void lumpLoadGlob(char *name)
         lumps[nmLumps].lock = 0;
         lumps[nmLumps].flags = 0;
         // strcpy of a literal, expanded inline
-        if (strcmp(globDir[i].name, D_004634A0) == 0)
-            memcpy(lumps[nmLumps].name, D_004634B0, 13);
-        else if (strcmp(globDir[i].name, D_004634C0) == 0)
-            memcpy(lumps[nmLumps].name, D_004634D0, 13);
+        if (strcmp(globDir[i].name, "gaydark1.lmp") == 0)
+            memcpy(lumps[nmLumps].name, "faydark1.lmp", 13);
+        else if (strcmp(globDir[i].name, "gaydark2.lmp") == 0)
+            memcpy(lumps[nmLumps].name, "faydark2.lmp", 13);
         else
             strcpy(lumps[nmLumps].name, globDir[i].name);
         lumps[nmLumps].allocated = 1;

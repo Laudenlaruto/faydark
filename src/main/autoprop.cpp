@@ -86,7 +86,6 @@ void objectAddToRunList(GameObject *o);
 unsigned short *textGetString(char *key);
 void ustrcpy(unsigned short *dst, unsigned short *src);
 
-extern char D_004855D8[];  // AutoContainer poke name key
 
 void AutoObject::msg_run() {}
 int AutoObject::msg_save(char *buf) { return 0; }
@@ -94,17 +93,6 @@ int AutoObject::msg_load(char *buf) { return 0; }
 _modelHeader *AutoObject::getModel() { return model; }
 
 extern "C" int strcasecmp(const char *a, const char *b);
-extern char D_00470EC8[];  // "gothtrap"
-extern char D_00470ED8[];  // "gothtrap.lmp"
-extern char D_00470EE8[];  // "cs_wallcrumble.anm"
-extern char D_00470F78[];  // "fayactuator"
-extern char D_00470F88[];  // "fayswitc.lmp"
-extern char D_00470F98[];  // "fayacthack.anm"
-extern char D_00470D68[];  // "OpenChest"
-extern char D_00470D78[];  // "PickUpGold"
-extern char D_00485508[];  // "fx.lmp"
-extern char D_00470F00[];  // "spel_he_repulse.anm"
-extern char D_00470F18[];  // "hit_chnmail_bludg_hvy.anm"
 
 void worldReleaseDoor(_worldHeader *w, int id);
 
@@ -134,10 +122,6 @@ int AutoProp::msg_load(char *buf)
 }
 
 extern "C" int sprintf(char *, const char *, ...);
-extern char D_00470FA8[];  // "hateicon"
-extern char D_00470FB8[];  // "action%d"
-extern char D_00470FC8[];  // "dt_brazier"
-extern char D_00470FD8[];  // "spel_brazier_out.anm"
 
 // Goes to the next state (or back to the first one when the prop loops): the model chunks that went away break off
 // as props, the new animation plays, and the state's "action" scripts run.
@@ -162,7 +146,7 @@ void AutoProp::advanceState()
     gone &= ~chunks;
     if (gone != chunks) {
         int i = 0;
-        bool hate = strcasecmp(modelName, D_00470FA8) == 0;
+        bool hate = strcasecmp(modelName, "hateicon") == 0;
         gone &= 0x7FFFFFFFFFFFFFFFLL;
         while (gone) {
             if (!hate || i != 0x24) {
@@ -187,7 +171,7 @@ void AutoProp::advanceState()
     }
     if (state != old) {
         char buf[0x10];
-        sprintf(buf, D_00470FB8, state);
+        sprintf(buf, "action%d", state);
         if (findTagString(buf, 0)) {
             currentRunningObject = this;
             char *t;
@@ -197,8 +181,8 @@ void AutoProp::advanceState()
         }
     }
     objectAddToRunList(this);
-    if (strcasecmp(modelName, D_00470FC8) == 0)
-        soundPlaySequence((AnimationHeader *)lumpFindResource(lumpName, D_00470FD8), this, 1.0f);
+    if (strcasecmp(modelName, "dt_brazier") == 0)
+        soundPlaySequence((AnimationHeader *)lumpFindResource(lumpName, "spel_brazier_out.anm"), this, 1.0f);
 }
 
 void worldSetDoorCollision(_worldHeader *w, int door, int on);
@@ -230,11 +214,6 @@ void AutoProp::msg_poke(int who)
 }
 
 void ustrcpy(unsigned short *dst, char *src);
-extern char D_00485550[];  // "key"
-extern char D_00470F38[];  // "lockMessage"
-extern char D_00470F48[];  // "%s: Missing lock message."
-extern char D_00470F68[];  // "message%d"
-extern char D_00485558[];  // "message"
 
 #ifdef NONMATCHING
 // A prop that is poked shows its lock message when one of its "key" scripts is not satisfied (and cannot
@@ -279,12 +258,12 @@ void AutoProp::msg_trigger(int id)
 {
     if ((f11C & 0x40) && nmStates) {
         advanceState();
-        if (state == 1 && strcasecmp(modelName, D_00470EC8) == 0) {
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00470ED8, D_00470EE8), this, 1.0f);
+        if (state == 1 && strcasecmp(modelName, "gothtrap") == 0) {
+            soundPlaySequence((AnimationHeader *)lumpFindResource("gothtrap.lmp", "cs_wallcrumble.anm"), this, 1.0f);
             return;
         }
-        if (strcasecmp(modelName, D_00470F78) == 0)
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00470F88, D_00470F98), this, 1.0f);
+        if (strcasecmp(modelName, "fayactuator") == 0)
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fayswitc.lmp", "fayacthack.anm"), this, 1.0f);
     }
 }
 
@@ -293,12 +272,12 @@ void AutoProp::msg_hurt(float damage, GameObject *from, int kind)
 {
     if (nmStates && (f11C & 0xC)) {
         advanceState();
-        if (strcasecmp(modelName, D_00470EC8) == 0) {
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00470ED8, D_00470EE8), this, 1.0f);
+        if (strcasecmp(modelName, "gothtrap") == 0) {
+            soundPlaySequence((AnimationHeader *)lumpFindResource("gothtrap.lmp", "cs_wallcrumble.anm"), this, 1.0f);
             return;
         }
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470F00), this, 1.0f);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470F18), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_repulse.anm"), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "hit_chnmail_bludg_hvy.anm"), this, 1.0f);
     }
 }
 
@@ -344,10 +323,6 @@ void AutoContainer::msg_poke(int who)
     }
 }
 
-extern char D_00470D88[];  // "door_wdchst_open.anm"
-extern char D_00470DA0[];  // "door_mtlchst_open.anm"
-extern char D_00470DB8[];  // "door_stnchst_open.anm"
-extern char D_00470DD0[];  // "game_pu_coin.anm"
 void hudGivePlayerGold(int player, Point3 at, int amount);
 
 // A closed chest plays its opening sound and animation (by its kind: wood, metal, stone), is run again and
@@ -360,13 +335,13 @@ void AutoChest::msg_poke(int who)
     if (opened == 0) {
         switch (material) {
         case 0:
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470D88), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_wdchst_open.anm"), this, 1.0f);
             break;
         case 1:
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470DA0), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_mtlchst_open.anm"), this, 1.0f);
             break;
         case 2:
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470DB8), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_stnchst_open.anm"), this, 1.0f);
             break;
         }
         animAdd(&anim, openAnim, 0x204);
@@ -377,7 +352,7 @@ void AutoChest::msg_poke(int who)
             flags &= 0xFFEFFFFF;
     } else {
         chunks = 1;
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470DD0), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_pu_coin.anm"), this, 1.0f);
         hudGivePlayerGold(who, pos, gold);
         gold = 0;
     }
@@ -387,12 +362,12 @@ void AutoChest::msg_poke(int who)
 int AutoChest::msg_getPokeName(unsigned short *buf, int n)
 {
     if (opened == 0) {
-        ustrcpy(buf, textGetString(D_00470D68));
+        ustrcpy(buf, textGetString("OpenChest"));
         return 1;
     }
     if (gold > 0) {
         unsigned short text[200];
-        usprintf(text, textGetString(D_00470D78), gold, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        usprintf(text, textGetString("PickUpGold"), gold, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         ustrcpy(buf, text);
     }
     return 1;
@@ -459,7 +434,7 @@ int AutoContainer::msg_save(char *buf)
 int AutoContainer::msg_getPokeName(unsigned short *buf, int n)
 {
     if (contents & 4)
-        ustrcpy(buf, textGetString(D_004855D8));
+        ustrcpy(buf, textGetString("Ignite"));
     return 1;
 }
 
@@ -478,15 +453,6 @@ int AutoContainer::msg_load(char *buf)
 }
 
 // Draw/run the attached effect at this object's position, then the plain behaviour.
-extern char D_004854C8[];  // "Sound"
-extern char D_004854D0[];  // "wood"
-extern char D_004854D8[];  // "metal"
-extern char D_004854E0[];  // "stone"
-extern char D_004854E8[];  // "leanto"
-extern char D_004854F0[];  // "bomb"
-extern char D_004854F8[];  // "gold"
-extern char D_00485500[];  // ".anm"
-extern char D_00470D38[];  // "deathweb"
 extern "C" char *strcpy(char *, const char *);
 extern "C" char *strcat(char *, const char *);
 float gameTreasureRamp();
@@ -498,24 +464,24 @@ AutoChest::AutoChest(char *name, Point3 pos, short heading, char **res) : AutoOb
     flags |= 0x100018;
     openTime = 0;
     material = 0;
-    if (findTagString(D_004854C8, 0)) {
-        char *s = findTagString(D_004854C8, 0);
-        if (!strcasecmp(s, D_004854D0))
+    if (findTagString("Sound", 0)) {
+        char *s = findTagString("Sound", 0);
+        if (!strcasecmp(s, "wood"))
             material = 0;
-        else if (!strcasecmp(s, D_004854D8))
+        else if (!strcasecmp(s, "metal"))
             material = 1;
-        else if (!strcasecmp(s, D_004854E0))
+        else if (!strcasecmp(s, "stone"))
             material = 2;
     }
     noTreasure = 0;
-    if (!strcasecmp(name, D_004854E8))
+    if (!strcasecmp(name, "leanto"))
         noTreasure = 1;
     bomb = eRand() < 2000;
-    if (findTagInt(D_004854F0, 0))
+    if (findTagInt("bomb", 0))
         bomb = 1;
     float scale = 1.0f;
-    if (findTagString(D_004854F8, 0))
-        scale = findTagFloat(D_004854F8, 0);
+    if (findTagString("gold", 0))
+        scale = findTagFloat("gold", 0);
     if (levelFlags & 0x10000)
         scale += scale;
     if (levelFlags & 0x8000)
@@ -530,7 +496,7 @@ AutoChest::AutoChest(char *name, Point3 pos, short heading, char **res) : AutoOb
         if (gold >= 40)
             shown = gold < 80 ? 2 : 4;
     }
-    if (!strcasecmp(name, D_00470D38)) {
+    if (!strcasecmp(name, "deathweb")) {
         bomb = 0;
     } else if (bomb) {
         gold = 0;
@@ -538,7 +504,7 @@ AutoChest::AutoChest(char *name, Point3 pos, short heading, char **res) : AutoOb
     }
     char buf[0x20];
     strcpy(buf, modelName);
-    strcat(buf, D_00485500);
+    strcat(buf, ".anm");
     openAnim = (AnimationHeader *)lumpFindResource(lumpName, buf);
     chunks = modelGetActiveChunks(model, shown);
 }

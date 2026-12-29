@@ -1,7 +1,6 @@
 // SkillBash (main/SkillBash).
 #include "player.h"
 
-extern const char D_00478708[];  // "bash_warn"
 
 unsigned short *textGetString(char *name);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
@@ -24,7 +23,7 @@ int SkillBash::canCast(Creature *c)
     int ok = 1;
     if (c->flags & 0x40) {
         if (!player[((Player *)c)->slot].f5594) {
-            hudSetInfoMessage(textGetString((char *)D_00478708), 0xB4, ((Player *)c)->slot, 0);
+            hudSetInfoMessage(textGetString("bash_warn"), 0xB4, ((Player *)c)->slot, 0);
             ok = 0;
         }
     }

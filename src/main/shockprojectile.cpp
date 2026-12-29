@@ -40,8 +40,6 @@ ShockProjectile::~ShockProjectile() {}
 
 #include "lightset.h"
 
-extern char D_00486108[];       // lump name
-extern char D_00477868[];       // sound sequence name
 float sqrtf(float x);
 struct ShockSkillPad { char pad[0x60]; };
 struct ShockSkill : ShockSkillPad {   // the Skill, seen from here: only its vtable slot 0x70 is called
@@ -66,7 +64,7 @@ void objectAddToRunList(GameObject *o);
 ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, Skill *skill, int rank) : GameObject(at, 0, 0),
       light(at, 0, 0xE1, 0x140, -0x20, 156.0f, 0.0f)
 {
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486108, D_00477868), caster, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_shock.anm"), caster, 1.0f);
     flags |= 1;
     this->heading = heading;
     endFrame = frameNm;
@@ -88,7 +86,7 @@ ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, S
     dir.y *= range * 0.016666666f;
     maxDepth = ((ShockSkill *)this->skill)->chainCount(1, this->rank, &list194) + 1;
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486108, D_00477868), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_shock.anm"), this, 1.0f);
 }
 
 // Picks the nearest unchained object of the list at 0x50 within range and links it, then goes on from there until the depth is spent.

@@ -30,8 +30,6 @@ struct PlayerSlot {             // one entry of player[] (0x5DB0 bytes)
 };
 extern PlayerSlot player[];
 
-extern const char D_00483810[];  // "shop"
-extern const char D_00460850[];  // "dialogScript"
 extern int activePlayer;
 int gameSomeoneInShop();
 int netPlayerIsLocal(int player);
@@ -49,7 +47,7 @@ void Creature::msg_poke(int who)
         return;
     if (!player[who].object)
         return;
-    if (findTagInt((char *)D_00483810, 0) && gameSomeoneInShop()) {
+    if (findTagInt("shop", 0) && gameSomeoneInShop()) {
         if (netPlayerIsLocal(who))
             shopStart(who, 0, 1);
         return;
@@ -74,7 +72,7 @@ void Creature::msg_poke(int who)
     if (zero < d.x * pf->x + d.y * face.y) {
         if (!DLG_SetMutex()) {
             activePlayer = who;
-            scriptStart(findTagString((char *)D_00460850, 0));
+            scriptStart(findTagString("dialogScript", 0));
         }
     }
 }

@@ -143,8 +143,6 @@ void Ulthork::setState(int newState)
 }
 
 extern Skill *skills[];
-extern const char D_00485258[];    // "fx.lmp"
-extern const char D_0046E490[];    // "spel_he_heal.anm"
 
 // States: 0 and 1 wait and wander, 3 closes in, 5 and 6 are the melee wait and swing, 13 casts (a frost shock, a frost
 // storm, or healing a fallen ally).
@@ -247,7 +245,7 @@ void Ulthork::msg_run()
                     if (fallen) {
                         setCastGlow();
                         ((Creature *)fallen)->setState(14);
-                        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485258, (char *)D_0046E490), fallen, 1.0f);
+                        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_heal.anm"), fallen, 1.0f);
                     }
                     break;
                 }

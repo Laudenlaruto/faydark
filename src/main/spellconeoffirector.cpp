@@ -63,8 +63,6 @@ void *lumpFindResource(char *lump, char *name);
 struct AnimationHeader;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 void soundMakePersistant(int id);
-extern char D_004864A0[];   // "fx.lmp"
-extern char D_00479468[];   // "spel_ew_cfire.anm"
 
 void blockFree(void *p);
 
@@ -84,7 +82,7 @@ public:
 SpellConeOfFire::SpellConeOfFire(int r, Creature *c, Skill *s) : Spell(r, c, s),
       light(c->pos, 0xFF, 0x7D, 0, 0x42, 0.0f, 0.601f)
 {
-    sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_004864A0, D_00479468), caster->pos, 1.0f);
+    sound = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_cfire.anm"), caster->pos, 1.0f);
     soundMakePersistant(sound);
 }
 

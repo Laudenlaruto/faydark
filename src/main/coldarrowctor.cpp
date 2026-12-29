@@ -5,8 +5,6 @@
 
 void objectAddToRunList(GameObject *o);
 void *lumpFindResource(char *, char *);
-extern char D_00486270[];
-extern char D_00478260[];
 
 class ColdArrowSkill {
 public:
@@ -55,7 +53,7 @@ ColdArrowProjectile::ColdArrowProjectile(Point3 p, short h, GameObject *caster, 
     f6C = 0;
     f60 = 0;
     objectAddToRunList(this);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486270, D_00478260), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_coldarrow.anm"), this, 1.0f);
 }
 
 // The particles of the unit.

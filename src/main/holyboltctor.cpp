@@ -11,8 +11,6 @@ float icos(int a);
 float isin(int a);
 void objectAddToRunList(GameObject *o);
 extern int frameNm;
-extern char D_00486500[];       // "fx.lmp"
-extern char D_00479788[];       // the cast sound
 
 class BoltSkill {
 public:
@@ -89,7 +87,7 @@ HolyBolt::HolyBolt(Point3 at, int h, int rank, Creature *owner, Skill *sk) : Pro
     }
     fB4 = P_StartTrail(4, 0x2EE, 0.322f, 4, 0x6B, 0x64, 0xEA, 0xAB);
     P_ExtendTrail(fB4, pos + Point3(icos(heading) * 10.0f, isin(heading) * 10.0f, 0.0f));
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486500, D_00479788), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_dismiss.anm"), this, 1.0f);
 }
 
 // The particles of the unit.

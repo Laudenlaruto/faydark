@@ -5,9 +5,6 @@
 extern "C" int sprintf(char *, const char *, ...);
 void P_DeleteTrail(int id);
 
-extern char D_004783F8[];       // "impct_mtl_ice%d.anm"
-extern char D_00478410[];       // "impct_mtl_stone%d.anm"
-extern char D_00486290[];       // "fx.lmp"
 
 class MultiFireProjectile : public GameObject {
 public:
@@ -44,13 +41,13 @@ void MultiFireProjectile::terminate(int hit)
         if (hit) {
             char name[0x40];
             if (levelFlags & 0x40000) {
-                sprintf(name, D_004783F8, (eRand() & 3) + 1);
+                sprintf(name, "impct_mtl_ice%d.anm", (eRand() & 3) + 1);
                 addEffect(8, pos);
             } else {
-                sprintf(name, D_00478410, (eRand() & 3) + 1);
+                sprintf(name, "impct_mtl_stone%d.anm", (eRand() & 3) + 1);
                 addEffect(2, pos);
             }
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486290, name), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
         }
         objectAddToDeleteList(this);
         done = 1;
