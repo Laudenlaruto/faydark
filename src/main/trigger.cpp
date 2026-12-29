@@ -21,25 +21,39 @@ PushTrigger::PushTrigger(Point3 pos, int h, char **tags) : GameObject(pos, 0, ta
     }
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: same size; retail stores the script after the first min.s and max.s, and has $f2 and $f3 the other way round.
+// The smaller and the larger of two, by the EE's own instructions (as in camera.cpp).
+// FAKEMATCH: min.s and max.s through inline assembly; in retail (0x1d1524..0x1d1534) all four stand before the store of the script (0x1d1538),
+// where it does not go when a minimum in C++ makes them.
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+static inline float maxF(float a, float b)
+{
+    float r;
+    asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+// The zone reaches from the position by the tags "w" and "h"; "t" names the script.
 Trigger::Trigger(Point3 pos, char **tags) : GameObject(pos, 0, tags)
 {
     float w = findTagInt((char *)D_00484FD8, 0);
     float h = -findTagInt((char *)D_00484FE0, 0);
     flags = 3;
-    char *s = findTagString((char *)D_00484FE8, 0);
+    script = findTagString((char *)D_00484FE8, 0);
     float x2 = this->pos.x + w;
     float y2 = this->pos.y + h;
-    zoneMin.y = y2 < this->pos.y ? y2 : this->pos.y;
-    zoneMax.y = y2 > this->pos.y ? y2 : this->pos.y;
-    zoneMax.x = x2 > this->pos.x ? x2 : this->pos.x;
-    zoneMin.x = x2 < this->pos.x ? x2 : this->pos.x;
-    script = s;
+    zoneMin.x = minF(this->pos.x, x2);
+    zoneMin.y = minF(this->pos.y, y2);
+    zoneMax.x = maxF(this->pos.x, x2);
+    zoneMax.y = maxF(this->pos.y, y2);
     objectAddToMediumRunList(this);
     activator = -1;
 }
-#endif
 
 // Once, finds the TriggerParams partner placed in the zone; then every frame tests the players against the zone and
 // runs the script (or "not<script>") when the state flips. The box corners go through locals so the float registers

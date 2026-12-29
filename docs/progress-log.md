@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): the player
+- Matched (4): runDialog__Fv, playerItemScan__6PlayerP3padi, __7TriggerG6Point3PPc, coneOfCold__FG6Point3iP8Creature; 0 moved. Superseded files are gone: hitsound.cpp, froststormspellctor.cpp, rainoffirespellctor.cpp.
+- Accepted (tools/fakematch_exceptions.txt): min.s/max.s in Trigger's constructor.
+- player.cpp waits (setupDefaultEquipment and four more are exact in the worker's copy): its functions depend on the headers' text, and those have changed since.
+
 ## 2026-12-29 (interactive): the world unit
 - Matched (6): worldSetFrustum__Fffff, worldTransformFrustum__FP8Matrix34, worldMoveDoor__FP12_worldHeaderiG6Point3s, worldReset__FP12_worldHeader, worldCanPass__FP12_worldHeaderG6Point3T1fi, worldClipMotion__FP12_worldHeaderG6Point3T1fiP6Point3.
 - The angles of a door are in a union (texture.h, #ifdef WORLD_DOOR_ANGLE_UNION: without the guard it breaks functions of other files that never use them).

@@ -187,16 +187,6 @@ int amxPlayersLoaded(__amx *amx, int *params)
     return 0;
 }
 
-int gameCheckPlayerAlive()
-{
-    int n = 0;
-    for (int i = 0; i < nmPlayers; i++) {
-        if (player[i].hp > 0.0f)
-            n++;
-    }
-    return n;
-}
-
 int amxSetPostAction(__amx *amx, int *params)
 {
     char buf[0xA0];

@@ -141,35 +141,12 @@ void msgShopSell(int a, int b, char c, int d, int e, int f, int g)
     netSendMessage(shopMsgHandle, buf, 13);
 }
 
-extern char deathNetHack;
-extern char deathState;
-extern char D_0046C540[];
-void hudResetFadeScreen(int a);
-void gameDeath();
-int engineAddTask(void (*fn)(), int prio, char *name, int flags);
-void gameDeathStart(int net)
-{
-    deathNetHack = net;
-    deathState = 0;
-    hudResetFadeScreen(0);
-    engineAddTask(gameDeath, 0x14, D_0046C540, 0);
-}
 
 struct PlayerItems {
     char pad000[0x5588];
     item::description *slots[16];   // 0x5588
     char pad55C8[0x5DB0 - 0x55C8];
 };
-extern PlayerItems player[];
-
-int inventoryItemCheckSlot(int p, item::description *d)
-{
-    for (int i = 0; i < 16; i++) {
-        if (d == player[p].slots[i])
-            return i;
-    }
-    return -100000000;
-}
 
 void engineSetVideoMode(bool b)
 {

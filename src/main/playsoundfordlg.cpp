@@ -184,7 +184,6 @@ int engineTaskActive(char *name);
 int soundGetStreamPreloadDone(int stream);
 int soundGetNmQueued(int stream);
 void soundContinueStream(int stream);
-void runDialog(void);
 // The next field of a message, of type T.
 #define MSG_READ(T) (((T *)(p += sizeof(T)))[-1])
 // The functions of this unit, in the original's order below.
@@ -525,8 +524,7 @@ void runAnimation(void)
     }
 }
 
-#ifdef NONMATCHING
-// Exact, but held back: the swoop-in loop is a `goto`. In retail (0x1d2974..0x1d29f4) nothing is hoisted out of it: the constants
+// The swoop-in loop is a `goto`. In retail (0x1d2974..0x1d29f4) nothing is hoisted out of it: the constants
 // 0.75f, 720.0f, 0x54 and the two addresses are loaded anew each time round, which GCC does for no kind of loop statement.
 // The dialog's per-frame task: the camera swoops in or out, otherwise it reads the buttons of the local player
 // (accept, up/down for the answers; each sent as a dialog message), starts the speaker's animation once the voice plays,
@@ -662,7 +660,6 @@ void runDialog(void)
         }
     }
 }
-#endif
 
 // Draws the dialog box: the text of the line, then, once all of it is shown, the answers (the chosen
 // one highlighted, the marker sliding between the lines) or the "Affirmation" prompt, or the "more" prompt, the box texture and

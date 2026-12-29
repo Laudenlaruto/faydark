@@ -18,7 +18,7 @@ struct _texture;
 struct _drawRecord;
 struct Point2 {
     float x, y;
-#if defined(SUPERORC_RUN) || defined(VAMPIRELORD_RUN) || defined(POINT2_CTOR)
+#if defined(SUPERORC_RUN) || defined(VAMPIRELORD_RUN) || defined(POINT2_CTOR) || defined(PLAYER_MOVE)
     Point2() {}
     Point2(float ax, float ay) { x = ax; y = ay; }
 #endif
@@ -314,7 +314,11 @@ public:
     void msg_hurt(float damage, GameObject *from, int kind);
     GameObject *clone();
     const char *getMinibossName();
+#ifdef PLAYER_MOVE               // player.cpp: it returns what was met
+    int move(Point3 delta);
+#else
     void move(Point3 delta);
+#endif
     int bExitStatePersueIdle();
     void charm(int duration);
     virtual void stun(int duration);            // vtable slot 0xD0

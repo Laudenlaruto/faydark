@@ -40,7 +40,6 @@ extern int jumping;
 extern char jumpGateDestCount;
 extern char jumpGateEntries[];
 extern int drawFrameNm;
-extern DlgCreature *dialogCreature;
 extern signed char hairStyleSetting[];
 extern HairTarget targets[];
 extern SoundQueue D_007DD450[];
@@ -143,8 +142,6 @@ void MissileTrap::msg_trigger(int on)
 
 void DoorSwing::msg_trigger(int id) { msg_poke(-10); }
 void RollDoor::msg_trigger(int id) { msg_poke(0); }
-
-int DLG_GetPlayerYaw(Point3 *p) { return iatan2(dialogCreature->y - p->y, dialogCreature->x - p->x); }
 
 int getHairStyle(int i) { return hairStyleSetting[i] + targets[i].hair; }
 

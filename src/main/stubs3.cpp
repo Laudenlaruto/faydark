@@ -13,7 +13,6 @@ extern int netNmReady;
 extern int modelOption;
 extern float globalShadowBrightness;
 extern float shadowBrightness;
-extern float worldDifficulty;
 extern int coreSwitchScene;
 extern int coreSwitchSceneStart;
 extern int drawFrameNm;
@@ -56,11 +55,6 @@ void textureReleaseCacheBuffer()
 
 int gridAdjust() { return language ? 0x1D : 0; }
 void cutMsgHandlerFunction(unsigned char *buf, int n) { netNmReady++; }
-float gameTreasureRamp()
-{
-    float k = 0.4f;
-    return worldDifficulty * k;
-}
 
 void modelSetPosDither() { modelOption |= 0x2; }
 void modelSetAttachmentFlip() { modelOption |= 0x80; }

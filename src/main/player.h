@@ -26,6 +26,9 @@ enum PlayerState {
 class SpellCharge : public Spell {
 public:
     void hitSomething(GameObject *other);
+#ifdef PLAYER_MOVE
+    float getYawScale();
+#endif
 #ifdef SPELLCHARGE_RUN           // spellchargerun.cpp
     char pad18[0x1C - 0x18];
     int trail[10];              // 0x1C
@@ -173,7 +176,11 @@ public:
     GameObject *clone();
 #else
     int slot;                   // 0x3C0: which player (index into player[])
+#ifdef PLAYER_MOVE
+    char f3C4;                  // 0x3C4
+#else
     char pad3C4[4];
+#endif
     struct Slot3C8 {            // 0x18 bytes
         char pad00[8];
         ListHead list;          // 0x08
@@ -182,12 +189,23 @@ public:
     int f440;                   // 0x440: frameNm of the last dismount
     int f444;                   // 0x444: 2 while the player is in the middle of a special attack
     int f448;
+#ifdef PLAYER_MOVE
+    int f44C;                   // 0x44C
+#else
     char pad44C[0x450 - 0x44C];
+#endif
     unsigned char f450;         // 0x450: bit 0 = the off-hand weapon is in use
     signed char f451;           // 0x451: the attack animation that was played last (1-5)
     char f452;                  // 0x452: the idle animation is looked up by name (see resetPlayerAnimations)
     char idling;                // 0x453: an idle animation is playing
+#ifdef PLAYER_MOVE               // player.cpp
+    char pad454[4];
+    float walkSpeed;            // 0x458: the speed of the last frame (it falls by 0.05 a frame at most)
+    float walkBlend;            // 0x45C: how much of the walking animations is mixed in
+    float f460;                 // 0x460
+#else
     char pad454[0x464 - 0x454];
+#endif
     union {
         signed char abilityBonus[4];    // 0x464: what each attribute of the character gives the creature
         struct {
@@ -197,27 +215,60 @@ public:
             signed char healthRegenBonus;   // 0x467: points of health regeneration
         };
     };
+#ifdef PLAYER_MOVE
+    char pad468[2];
+    char f46A;                  // 0x46A
+    char f46B;                  // 0x46B
+    int f46C;                   // 0x46C
+#else
     char pad468[0x470 - 0x468];
+#endif
     char f470;                 // 0x470: cleared when an action fails for lack of energy
+#ifdef PLAYER_MOVE
+    unsigned char f471;                  // 0x471: jumping or falling (a big splash; the move is a quarter faster)
+    unsigned char f472;                  // 0x472: a landing is still to be played
+    unsigned char f473;                  // 0x473
+#else
     char pad471[0x474 - 0x471];
+#endif
     unsigned char canEvade;     // 0x474
+#ifdef PLAYER_MOVE
+    char f475;                  // 0x475
+#else
     char pad475;
+#endif
     unsigned char f476;         // 0x476: 0x2F while evading
 #ifdef SPELLANCESTRALCALL_RUN
     char pad477[0x498 - 0x477];
+    int spellSound;             // 0x498: the sound that lasts as long as the spell, -1 = none
+    char pad49C[0x49E - 0x49C];
+#elif defined(PLAYER_MOVE)
+    signed char f477;           // 0x477: frames since the player stood on the ground, counted down from 15
+    int f478;                   // 0x478
+    char pad47C[4];
+    unsigned char lastHit;      // 0x480: what the last move ran into (1, 2 walls or objects, 4 the ground)
+    char pad481[0x498 - 0x481];
     int spellSound;             // 0x498: the sound that lasts as long as the spell, -1 = none
     char pad49C[0x49E - 0x49C];
 #else
     char pad477[0x49E - 0x477];
 #endif
     short f49E;                 // 0x49E: the cooldown of the last cast (castNewStyle)
+#ifdef PLAYER_MOVE
+    short f4A0;                 // 0x4A0
+    short hue;                  // 0x4A2: each player's own angle, 15 degrees apart from the next
+#else
     char pad4A0[0x4A4 - 0x4A0];
+#endif
     short f4A4;                 // 0x4A4: non-zero while the player cannot use the recall key
     char pad4A6[2];
     ListHead list4A8;           // 0x4A8
 #ifdef PUSHPROP_BODY                     // pushpropcollision.cpp
     float walkX, walkY;         // 0x4AC: which way he is walking
     char pad4B4[4];
+#elif defined(PLAYER_MOVE)
+    Point2 walkVel;             // 0x4AC: the velocity the stick asked for
+    char pad4B4[0x4B8 - 0x4B4];
 #else
     char pad4AC[0x4B8 - 0x4AC];
 #endif
@@ -225,7 +276,15 @@ public:
     Light light4F4;             // 0x4F4
     int f530;                   // 0x530: non-zero while the player cannot use the recall key
     _modelHeader *modelHeader;  // 0x534: the character's model (attachment points)
+#ifdef PLAYER_MOVE
+    _modelHeader *hair;         // 0x538
+    _modelHeader *beard;        // 0x53C
+    _texture *bodyTexture;      // 0x540
+    _texture *beardTexture;     // 0x544
+    _texture *hairTexture;      // 0x548
+#else
     char pad538[0x54C - 0x538];
+#endif
     AnimationState anim54C;     // 0x54C (0x28 bytes)
     ListHead list574;           // 0x574
     PlayerState f578;           // 0x578: what the player is doing
@@ -263,7 +322,14 @@ public:
     void playerPlayRandomIdle();
     void playerProcessEffectTimers();
     int playerAdvanceAnimation(float dt);
+#ifdef PLAYER_MOVE               // the draft in player.cpp
+    int playerMove(int mode, struct pad *pd, Point3 *to);
+#else
     void playerMove(int mode, struct pad *pd, Point3 *to);
+#endif
+#ifdef PLAYER_ITEMSCAN           // player.cpp
+    void playerItemScan(struct pad *p, int draw);
+#endif
     void doSlamEffect(Creature *other);
     void drinkPotion(int a, int b, int c, int d);
     void playerFindTarget(float r);

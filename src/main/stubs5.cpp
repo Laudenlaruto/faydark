@@ -4,7 +4,6 @@ struct __amx;
 extern int uncompCacheAlloc;
 extern char textureUncompBufferLocked;
 extern float desiredMusicDuckAmount;
-extern void *curDlg;
 extern short infoMessageTimer;
 extern int queueStart;
 extern int queueEnd;
@@ -26,8 +25,6 @@ int textureGetCacheBufferSize() { return uncompCacheAlloc ? 0x500100 : 0; }
 void texturePrepareToLockCacheBuffer() { textureUncompBufferLocked = 1; }
 char *soundGetGlobalDialogFilename() { return D_00474630; }
 void soundSetMusicDuckAmount(float f) { desiredMusicDuckAmount = 1.0f - f; }
-int lineToY(int i) { return i * 18 + 295; }
-int DLG_Active() { return curDlg != 0; }
 int hudInfoMessageShowing() { return infoMessageTimer != 0; }
 int commandQueueEmpty() { return queueStart == queueEnd; }
 char *MC_GetLoadName() { return loadName; }

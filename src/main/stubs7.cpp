@@ -31,12 +31,6 @@ extern int compositeR;
 extern int compositeG;
 extern int compositeB;
 extern int fadeDownVal;
-extern int optionsShowing;
-extern int realDlgPos;
-extern int dialogMutex;
-extern void *curDlg;
-extern void *dialogCreature;
-extern char *dialogLumpName;
 extern int asyncMode;
 extern int oldAsyncMode;
 extern int syncState;
@@ -68,7 +62,6 @@ void cutRunFrame(bool b);
 void resetQuickLoad();
 void loadRamSlot();
 void newMode(int mode, int keep);
-extern char D_0046C530[];
 struct screenStruct {
     int f[17];
 };
@@ -179,7 +172,6 @@ void cutRunFrameTask() { cutRunFrame(false); }
 void MC_GetReadyForMainMenu() { resetQuickLoad(); }
 void MC_LoadRamSlot() { loadRamSlot(); }
 
-void gameInitGlobalSounds() { lumpLoad(D_0046C530); }
 int shopItemInList(int id, item::description *d, item::list *l)
 {
     int r = 0;
@@ -221,7 +213,6 @@ void fontRestrict(int c)
         restrictChars = c;
 }
 
-
 void engineSetBlur(int v)
 {
     int a = 128 - v;
@@ -236,30 +227,6 @@ void engineSetScreenColor(int r, int g, int b, int a)
 }
 
 int playerIsRacePlayable(int race) { return typeToResource[race] != 0; }
-
-int DLG_SetMutex()
-{
-    if (dialogMutex != 0)
-        return -1;
-    dialogMutex = 1;
-    return 0;
-}
-
-int DLG_WaitingAt(int pos)
-{
-    int r = 0;
-    if (optionsShowing)
-        r = pos == realDlgPos;
-    return r;
-}
-
-void setExtraParams(Creature *c, char *lump)
-{
-    if (curDlg == 0) {
-        dialogCreature = c;
-        dialogLumpName = lump;
-    }
-}
 
 void *MC_GetRamSlot(int *size)
 {

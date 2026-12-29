@@ -9,13 +9,11 @@ extern char *mtcStart;
 extern char *pmlistptrs[256];
 extern int pmlistptrsused;
 extern int invMsgHandle;
-extern int dialogMsgHandle;
 extern int shopMsgHandle;
 extern int cutMsgHandler;
 
 int netRegisterMessageHandler(void (*cb)(unsigned char *, int));
 void invMsgCallback(unsigned char *buf, int n);
-void dialogMsgCallback(unsigned char *buf, int n);
 void shopMsgCallback(unsigned char *buf, int n);
 void cutMsgHandlerFunction(unsigned char *buf, int n);
 
@@ -23,7 +21,6 @@ void mtcChoosestart(char *s) { strcpy(s, mtcStart); }
 void addpmlistptrs(char *s) { pmlistptrs[pmlistptrsused++] = s; }
 
 void inventoryInitNet() { invMsgHandle = netRegisterMessageHandler(invMsgCallback); }
-void DLG_InitNet() { dialogMsgHandle = netRegisterMessageHandler(dialogMsgCallback); }
 void shopInitNet() { shopMsgHandle = netRegisterMessageHandler(shopMsgCallback); }
 void cutInitNet() { cutMsgHandler = netRegisterMessageHandler(cutMsgHandlerFunction); }
 

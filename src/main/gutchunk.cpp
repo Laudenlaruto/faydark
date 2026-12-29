@@ -1159,6 +1159,7 @@ FrostStormIceShard::FrostStormIceShard(Point3 at, Point3 vel, float scale) : Gam
     objectAddToRunList(this);
 }
 
+// Draft, 446 of 448: retail clears the counter of the fans after it loads the 1.0f (0x1d7f54), ours before.
 // Burning hands: three fans of fire particles that wobble around `angle`, a line of sparks straight ahead, and every 8th
 // frame an invisible damager.
 #ifdef NONMATCHING
@@ -1195,13 +1196,16 @@ void burningHands(Point3 pos, int angle, Creature *owner)
     }
     Point3 push;
     scaleTo(&push, &vel, 4.0f);
-    if (!(frameNm & 7))
-        new (blockAlloc(sizeof(DummyDamager))) DummyDamager(at, push, 30, 4, 10, 1.067f, 0x80C040, owner, 1);
+    if (!(frameNm & 7)) {
+        short s = 1;
+        new (blockAlloc(sizeof(DummyDamager))) DummyDamager(at, push, 30, 4, 10, 1.067f, 0x80C040, owner, s);
+    }
 }
 #endif
 
+// Exact, but held back: the damager's last argument through a `short` of its own. In retail (0x1d8b5c, 0x1d8b9c) the 1 is loaded only
+// after the 30 is stored, into the same register; the constant in the call itself is loaded with the others, into a register of its own.
 // Cone of cold: sprays frost and snow particles along `angle`, and every 8th frame throws out an invisible damager.
-#ifdef NONMATCHING
 void coneOfCold(Point3 pos, int angle, Creature *owner)
 {
     Point3 dir;
@@ -1231,10 +1235,11 @@ void coneOfCold(Point3 pos, int angle, Creature *owner)
     }
     Point3 push;
     scaleTo(&push, &vel, 4.0f);
-    if (!(frameNm & 7))
-        new (blockAlloc(sizeof(DummyDamager))) DummyDamager(at, push, 30, 4, 18, 5.0f, 0x80C040, owner, 1);
+    if (!(frameNm & 7)) {
+        short s = 1;
+        new (blockAlloc(sizeof(DummyDamager))) DummyDamager(at, push, 30, 4, 18, 5.0f, 0x80C040, owner, s);
+    }
 }
-#endif
 
 // Three copies of the cylinder model, the first two turning one way and back and the third faster, with an ambient light
 // of the cylinder's colour that fades in over its first frames and out over its last ones.

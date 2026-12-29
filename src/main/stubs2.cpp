@@ -105,13 +105,10 @@ extern int playerSelRunning;
 extern int jumping;
 extern int engineDisplayDisable;
 extern int musicTimer_004866C4;
-extern int musicTimer_00484F0C;
-extern int dialogMutex;
 extern short infoMessageTimer;
 extern int asyncMode;
 extern int curAct;
 extern int progress;
-extern float worldDifficulty;
 
 void skirmishInit() {}
 void randomMonsters(char *name, int count, float a, float b) {}
@@ -120,12 +117,9 @@ void engineSetDisplayDisable(int v) { engineDisplayDisable = v; }
 void enginePushBorderColor(unsigned color) {}
 void enginePopBorderColor() {}
 void coreSetMusicTimer(int v) { musicTimer_004866C4 = v; }
-void gameSetMusicTimer(int v) { musicTimer_00484F0C = v; }
 int CopyValues() { return 1; }
 int ReportTweekValues() { return 1; }
 void soundLoadSRS(char *name) {}
-int DLG_CheckMutex() { return dialogMutex; }
-void DLG_ForceMutexRelease() { dialogMutex = 0; }
 void playerDrawTargettingLine(int player) {}
 void playerPrintPaperDoll(int player) {}
 void hudClearInfoMessage() { infoMessageTimer = 0; }
@@ -133,7 +127,6 @@ void netWaitCallBack(unsigned char *buf, int n) {}
 int MC_GetAsyncMode() { return asyncMode; }
 int MC_GetCurAct() { return curAct; }
 void startProgress() { progress = 0; }
-float gameDifficultyScale() { return worldDifficulty; }
 void _shopCheck(int item) {}
 void shopInit() {}
 int shopNumItemsInGrid(int a, int b, int c) { return 0; }
