@@ -60,14 +60,6 @@ int VIMaterial::SetLayerColor(int layer, const VIColor32 &c)
     return 0;
 }
 
-#ifdef NONMATCHING
-// Not exact yet.
-VIColor32 VIMaterial::GetLayerColor(int layer) const
-{
-    return layers[layer].color;
-}
-#endif
-
 int VIMaterial::SetLayerModulate(int layer, int on)
 {
     if (on)

@@ -4214,7 +4214,6 @@ _$_11MaleDarkElf                             src/main/gameobject.cpp
 __tf11MaleDarkElf                            src/main/gameobject.cpp
 __tf3Orc                                         src/main/orc.cpp
 __tf6Goblin                                      src/main/goblin.cpp
-sceGsResetGraph                               src/lib/sce/libgraph.c
 sceInsockShutdown                             src/lib/sce/libinsck.c
 _$_10CloudGiant                                  src/main/cloudgiant.cpp
 __tf15PushPhysicsProp                            src/main/gameobject.cpp
@@ -4259,7 +4258,6 @@ __tf9Container                                   src/main/gameobject.cpp
 msg_trigger__5Timeri                             src/main/container.cpp
 msg_run__5Timer                                  src/main/container.cpp
 msg_run__11SmallSpider                           src/main/web.cpp
-worldPlotRouteProcess__Fi                     src/main/worldinitworld.cpp
 msg_draw__8Froglock                           src/main/froglock.cpp
 run__11AddParticleG6Point3                    src/main/autoprop.cpp
 msg_save__8SkeletonPc                         src/main/skeleton.cpp
@@ -13631,3 +13629,20 @@ Project__C8VIPlaneDRC8VIVect3D src/engine/viplaned_project.cpp
 Transform__11VIMatrix44DRC7VIQuatDdRC8VIVect3D src/engine/vimatrix44d.cpp
 Transform__11VIMatrix44DRC7VIQuatDRC8VIVect3DT2 src/engine/vimatrix44d.cpp
 Transform__11VIMatrix44DRC8VIVect3DN21 src/engine/vimatrix44d.cpp
+PushBBox__11VIClipStackR6VIBBox src/engine/viclipstack_push.cpp
+PushFrustum__11VIClipStackR8VICamera src/engine/viclipstack_push.cpp
+PushPortal__11VIClipStackR8VICameraiP7VIVect3 src/engine/viclipstack_push.cpp
+PushPortal__11VIClipStackR7VIVect3fiP7VIVect3R7VIPlane src/engine/viclipstack_push.cpp
+PushTranslatedFrustum__11VIClipStackR8VICameraRC7VIVect3 src/engine/viclipstack_push.cpp
+PushTranslatedVolume__11VIClipStackiP7VIVect3iP7VIPlaneRC7VIVect3 src/engine/viclipstack_push.cpp
+ClipByTop__11VIClipStackiP7VIVect3RiPP7VIVect3 src/engine/viclipstack_push.cpp
+CullByTop__11VIClipStackRC6VIBBox src/engine/viclipstack_push.cpp
+Clip__9VIClipperiP7VIVect3iP7VIPlaneRiPP7VIVect3 src/engine/viclipper_clip.cpp
+memRealloc__FPvi src/main/mem.cpp
+initLump__FPv src/main/resource.cpp
+memAlloc__FiPc src/main/mem.cpp
+ConstructDMAPacket__10VIMaterialR8VIRasterP7VIQWord src/engine/vimaterial_passes.cpp
+ConstructSolidFillPass__10VIMaterialiR8VIRasterP7VIQWord src/engine/vimaterial_passes.cpp
+ConstructTextPass__10VIMaterialiR8VIRasterP7VIQWord src/engine/vimaterial_passes.cpp
+ConstructWirePass__10VIMaterialiR8VIRasterP7VIQWord src/engine/vimaterial_passes.cpp
+GetLayerColor__C10VIMateriali src/engine/vimaterial_color.cpp

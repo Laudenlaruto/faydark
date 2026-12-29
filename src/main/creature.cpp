@@ -1681,8 +1681,7 @@ void Creature::slideBack(float dt)
 
 // Three sweeps of `radius` along `ang`: from the point itself and from the points a `lateral` distance to
 // either side; the result is the shortest fraction (0..1) any of them gets. The probes are pathIsClear expanded
-// inline (probePath); `from` is used through `&from` so no extra copy of it is made, and the last probe
-// reuses `r` (found by the permuter farm).
+// inline (probePath); `from` is used through `&from` so no extra copy of it is made.
 float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, float radius)
 {
     Point3 *pf = &from;
@@ -1692,13 +1691,11 @@ float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, floa
     left.y = pf->y + isin(ang - 0x4000) * lateral;
     right.x = pf->x + icos(ang + 0x4000) * lateral;
     right.y = pf->y + isin(ang + 0x4000) * lateral;
-    float a = probePath(this, *pf, ang, radius);
-    float result = a;
+    float result = probePath(this, *pf, ang, radius);
     float r = probePath(this, left, ang, radius);
-    if (r < a)
+    if (r < result)
         result = r;
-    float r3 = probePath(this, right, ang, radius);
-    r = r3;
+    r = probePath(this, right, ang, radius);
     if (r < result)
         result = r;
     return result;

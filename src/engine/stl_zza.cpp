@@ -2,8 +2,6 @@
 #include "vimath.h"
 
 class VICamera;
-
-static inline void GetPlace(const VIMatrix44 &m, VIVect3 &at) { at.x = m.row[3].x; at.y = m.row[3].y; at.z = m.row[3].z; }
 class VIScene;
 class VISceneFilter;
 
@@ -59,8 +57,8 @@ int VILODSprite::Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsi
     const VIMatrix44 &modelView = raster.GetModelView();
     if (flags & 1)
         return 0;
-    GetPlace(modelView, at);
-    float distance = at.x * at.x + at.y * at.y + at.z * at.z;
+    at = (const VIVect3 &)modelView.row[3];
+    float distance = at[0] * at[0] + at[1] * at[1] + at[2] * at[2];
     int i = 0;
     while (levels[i].distance * levels[i].distance < distance && i < count) {
         if (scene.GetSpriteType(levels[i].sprite) == 1)
@@ -76,9 +74,9 @@ int VILODSprite::Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &sc
 {
     VIVect3 at;
     const VIMatrix44 &modelView = raster.GetModelView();
-    GetPlace(modelView, at);
+    at = (const VIVect3 &)modelView.row[3];
     at -= segment.from;
-    float distance = at.x * at.x + at.y * at.y + at.z * at.z;
+    float distance = at[0] * at[0] + at[1] * at[1] + at[2] * at[2];
     int i = 0;
     while (levels[i].distance * levels[i].distance < distance && i < count)
         i++;

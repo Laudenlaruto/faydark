@@ -38,25 +38,23 @@ int Cat::readyToSwitch()
     return animMode() == 1;
 }
 
-// Matched by the permuter farm (2 changed lines from the draft).
-void Cat::addTurnAnimation() {
-    float t = turnVel * 0.001953125f;
-    if (t > 1.0f) t = 1.0f;
-    if (t < - 1.0f) t = - 1.0f;
-    float v = leanVel + (t - lean) * 0.09f;
-    float p = lean + v;
-    float damp = v * 0.6f;
-    float out = t = p * 0.90909094f;
-    lean = p;
-    v = v - damp;
-    leanVel = v;
-    leanInt = (int) (out * 2177.0f);
-    if (out > 0.0f) {
-        walkWeight() = out;
+void Cat::addTurnAnimation()
+{
+    float t = turnVel * (1.0f / 512.0f);
+    if (t > 1.0f)
+        t = 1.0f;
+    if (t < -1.0f)
+        t = -1.0f;
+    leanVel += (t - lean) * 0.09f;
+    lean += leanVel;
+    leanVel -= leanVel * 0.6f;
+    t = lean * 0.90909094f;
+    leanInt = (int)(t * 2177.0f);
+    if (t > 0.0f) {
+        walkWeight() = t;
         runWeight() = 0.0f;
-    }
-    else {
-        runWeight() = - out;
+    } else {
+        runWeight() = -t;
         walkWeight() = 0.0f;
     }
 }

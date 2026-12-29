@@ -144,16 +144,13 @@ int Generator::msg_save(char *buf)
     return buf - start;
 }
 
-// Matched by the permuter farm: the state goes through a local, read back from just behind the advanced pointer.
+#define LOAD(p, t) (p += sizeof(t), ((t *)p)[-1])
+
 int Generator::msg_load(char *buf)
 {
-    int loadedState;
     char *start = buf;
-    buf += 4;
-    loadedState = ((int *)buf)[-1];
-    state = loadedState;
-    buf += 4;
-    saved = ((int *)buf)[-1];
+    state = LOAD(buf, int);
+    saved = LOAD(buf, int);
     return buf - start;
 }
 

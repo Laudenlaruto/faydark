@@ -81,20 +81,11 @@ void MC_NewGame(int fresh)
     MC_ResetRamSlot();
 }
 
-// Matched by the permuter farm (1 changed lines from the draft).
-void MC_SetNewAct(int act) {
-    if (!MC_SavingOrLoading) {
-        if (engineTaskActive(D_00474CC8)) {
-            curAct = act;
-        }
-        else {
-            MC_ResetRamSlot();
-            jumpGateHubReset(act);
-            curAct = act;
-        }
-    }
-    else {
-        curAct = act;
+void MC_SetNewAct(int act)
+{
+    if (!MC_SavingOrLoading && !engineTaskActive(D_00474CC8)) {
+        MC_ResetRamSlot();
+        jumpGateHubReset(act);
     }
     curAct = act;
 }

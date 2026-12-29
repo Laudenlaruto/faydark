@@ -7,6 +7,7 @@ struct Creature {
 };
 class SpellPlanarSteelEffect {
 public:
+    char pad[0x6C];
     SpellPlanarSteelEffect(int power, Creature *target, Skill *skill);
 };
 
@@ -26,19 +27,18 @@ extern int nmPlayers;
 extern Skill *skills[];
 
 // Gives every player's hero the Planar Steel effect, and refills a cooldown that is running.
-// Matched by the permuter farm (10 changed lines from the draft).
-int amxPlanarSteel(__amx * amx, int * params) {
+int amxPlanarSteel(__amx *amx, int *params)
+{
     int i;
+
     for (i = 0; i < nmPlayers; i++) {
-        Creature * * h = (Creature * *) (((char *) (& player[i])) - - 0x5570);
-        float * cd = (float *) (((char *) h) - 0x54C4);
-        if ((* cd) > 0.0f) {
-            * cd = cd[1];
-        }
-        if ((* h) != 0) {
-            SpellPlanarSteelEffect * s = (SpellPlanarSteelEffect *) blockAlloc(0x6C);
-            if (s != 0) new(s) SpellPlanarSteelEffect(1, * h, skills[0x74 / 4]);
-            (* h)->addSpell((Spell *) s);
+        if (player[i].cooldown > 0.0f)
+            player[i].cooldown = player[i].cooldownMax;
+        if (player[i].hero) {
+            SpellPlanarSteelEffect *s = (SpellPlanarSteelEffect *)blockAlloc(0x6C);
+            if (s)
+                new (s) SpellPlanarSteelEffect(1, player[i].hero, skills[0x1D]);
+            player[i].hero->addSpell((Spell *)s);
         }
     }
     return 0;

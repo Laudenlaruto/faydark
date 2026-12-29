@@ -97,86 +97,88 @@ void memInit(void *base, int size)
     MEM_DumpCount = 0;
 }
 
-#ifdef NONMATCHING
-// 4/123: draft of the algorithm only. Retail copies ra into s1 at entry (`move s1,ra`) while
-// __builtin_return_address(0) reloads it from the frame; retail also re-reads rawMin/mark/MEM_FreeHeap
-// inside the search loop, ours hoists them.
+// The address its caller returns to. (Retail copies the register, 0x144388; __builtin_return_address reads it back from the stack.)
+static inline unsigned returnAddress()
+{
+    unsigned ra;
+    asm volatile("move %0,$31" : "=r"(ra));
+    return ra;
+}
+
+// Takes `size` bytes from the heap: the first free block that is large enough. The data starts on a multiple of 256 (what lies before it stays a
+// free block of its own), and what is left behind becomes one as well when it is more than rawMin. Dumps the heap and crashes when nothing fits.
 void *memAlloc(int size, char *tag)
 {
-    unsigned ra = (unsigned)__builtin_return_address(0);
+    unsigned ra = returnAddress();
     size = maxInt(size, 0x40);
     memCheckHeapReal(D_00483B18, 0x1F6);
     MemNode *n = startNode;
     MemNode *first = n;
     int pad = -1;
-    do {
+    char *data;
+    for (;;) {
         if (!n->used) {
-            char *data = n->data;
+            data = n->data;
             int need;
-            int misaligned = (unsigned char)(int)data;
-            if (!misaligned) {
-                need = size;
-            } else {
+            int misaligned = (int)n->data & 0xFF;
+            if (misaligned) {
                 pad = rawMin + 0x1C;
-                int addr = (int)n + pad;
-                pad = pad - addr % 256 + 0x100;
+                pad = pad - ((int)n + pad) % 256 + 0x100;
                 need = size + pad;
+            } else {
+                need = size;
             }
             need = (need + 7) & ~7;
-            int avail = n->size;
-            if (avail >= need) {
+            if (n->size >= need) {
                 if (misaligned) {
                     int front = pad - 0x38;
-                    MemNode *nn = (MemNode *)((char *)n + front);
-                    MemNode *np = (MemNode *)((char *)nn + 0x1C);
-                    MemNode *nxt = n->next;
+                    MemNode *np = (MemNode *)((char *)n + front + 0x1C);
+                    np->next = n->next;
                     np->prev = n;
-                    data = (char *)n + pad;
-                    np->next = nxt;
-                    np->size = avail - front - 0x1C;
-                    n->size = front;
+                    np->size = n->size - front - 0x1C;
                     n->next->prev = np;
                     n->next = np;
-                    n = np;
+                    n->size = front;
+                    data = np->data;
                     np->magic = (short)0xABCD;
                     np->used = 0;
                     np->tag = 0;
-                    avail = n->size;
+                    n = np;
                 }
-                if (rawMin < avail - need) {
+                if (n->size - need > rawMin) {
                     MemNode *rest = (MemNode *)((char *)n + need + 0x1C);
                     rest->next = n->next;
                     rest->prev = n;
-                    rest->size = avail - need - 0x1C;
+                    rest->size = n->size - need - 0x1C;
                     n->next->prev = rest;
                     rest->magic = (short)0xABCD;
                     rest->used = 0;
-                    n->next = rest;
                     rest->tag = 0;
+                    n->next = rest;
                     n->size = need;
-                    avail = need;
                 }
-                MEM_FreeHeap = MEM_FreeHeap - avail - 0x1C;
+                MEM_FreeHeap -= n->size + 0x1C;
                 n->tag = tag;
                 n->used = 1;
                 n->marks = mark;
-                movingNode = n->next;
-                n->ra = ra;
-                return data;
+                goto found;
             }
         }
         n = n->next;
-    } while (n != first);
-    memDumpHeap();
-    scePrintf(D_00461EB8, ra, size);
-    *(int *)0 = 0;
-    return 0;
+        if (n == first) {
+            memDumpHeap();
+            scePrintf(D_00461EB8, ra, size);
+            *(int *)0 = 0;
+            return 0;
+        }
+    }
+found:
+    movingNode = n->next;
+    n->ra = ra;
+    return data;
 }
-#endif
 
-#ifdef NONMATCHING
-// 35/60: same instructions up to scheduling: retail keeps `rest->tag = 0` (sw zero,8(v0)) in the memFree
-// delay slot and stores n->size before the call; ours swaps those two, plus a few register-order details.
+// Makes a block smaller in place (when that frees more than 128 bytes) or moves it to a larger one.
 void *memRealloc(void *p, int newSize)
 {
     MemNode *n = (MemNode *)((char *)p - 0x1C);
@@ -187,23 +189,22 @@ void *memRealloc(void *p, int newSize)
         memcpy(q, p, n->size);
         return q;
     }
-    if (size - newSize < 0x81)
-        return p;
-    newSize = (newSize + 7) & ~7;
-    MemNode *rest = (MemNode *)((char *)n + newSize + 0x1C);
-    rest->next = n->next;
-    rest->prev = n;
-    rest->size = size - newSize - 0x1C;
-    n->next->prev = rest;
-    rest->magic = (short)0xABCD;
-    rest->used = 1;
-    n->size = newSize;
-    n->next = rest;
-    rest->tag = 0;
-    memFree((char *)p + newSize + 0x1C);
+    if (size - newSize > 0x80) {
+        newSize = (newSize + 7) & ~7;
+        MemNode *rest = (MemNode *)((char *)n + newSize + 0x1C);
+        rest->next = n->next;
+        rest->prev = n;
+        rest->size = size - newSize - 0x1C;
+        n->next->prev = rest;
+        rest->magic = (short)0xABCD;
+        rest->used = 1;
+        rest->tag = 0;
+        n->next = rest;
+        n->size = newSize;
+        memFree((char *)p + newSize + 0x1C);
+    }
     return p;
 }
-#endif
 
 void memCheckHeapReal(const char *, int)
 {

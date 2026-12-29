@@ -169,16 +169,13 @@ int Trigger::msg_save(char *buf)
     return buf - start;
 }
 
-// Matched by the permuter farm: the state goes through a local, read back from just behind the advanced pointer.
+#define LOAD(p, t) (p += sizeof(t), ((t *)p)[-1])
+
 int Trigger::msg_load(char *buf)
 {
-    char loadedState;
     char *start = buf;
-    buf += 4;
-    delay = ((int *)buf)[-1];
-    buf += 1;
-    loadedState = buf[-1];
-    state = loadedState;
+    delay = LOAD(buf, int);
+    state = LOAD(buf, char);
     return buf - start;
 }
 
@@ -198,25 +195,25 @@ void TriggerParams::msg_trigger(int on)
     }
 }
 
-// Matched by the permuter farm (7 changed lines from the draft).
-int PushTrigger::msg_getPokeName(unsigned short * buf, int who) {
-    int i = 0;
-    char * key;
-    for (;;) {
-        key = findTagString((char *) D_00484FB0, i);
-        i = i++;
-        if (!key) {
-            break;
-        }
+int PushTrigger::msg_getPokeName(unsigned short *buf, int who)
+{
+    int i;
+    char *key;
+
+    for (i = 0; (key = findTagString((char *)D_00484FB0, i)) != 0; i++) {
         if (scriptStart(key) == 0) {
-            char * msg = findTagString((char *) D_0046CD80, 0);
-            if (msg) ustrcpy(buf, textGetString(msg));
-            else * buf = 0;
+            char *msg = findTagString((char *)D_0046CD80, 0);
+            if (msg)
+                ustrcpy(buf, textGetString(msg));
+            else
+                *buf = 0;
             return 0;
         }
     }
-    if (findTagString((char *) D_00484FB8, 0)) ustrcpy(buf, textGetString(findTagString((char *) D_00484FB8, 0)));
-    else * buf = 0;
+    if (findTagString((char *)D_00484FB8, 0))
+        ustrcpy(buf, textGetString(findTagString((char *)D_00484FB8, 0)));
+    else
+        *buf = 0;
     return 1;
 }
 

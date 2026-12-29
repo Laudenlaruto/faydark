@@ -322,26 +322,17 @@ void *lumpQuery(char *name);
 void *lumpFindResource(char *lump, char *name);
 
 // The dialog table of the current level: the "dialog.bin" in the level's lump, or 0 without one (the loop that follows only
-// counted the entries for a debug listing). Found by the permuter: the resource goes through a void * temporary and the
-// first entry is read through a copy of the pointer.
+// counted the entries for a debug listing).
 DialogDirEntry *soundGetDialogDir(void)
 {
     char lump[0x50];
+
     sprintf(lump, D_004859A8, engineCurrentLevelName);
     if (!lumpQuery(lump))
         return 0;
-    void *res = lumpFindResource(lump, (char *)D_00474708);
-    DialogDirEntry *dir = (DialogDirEntry *)res;
-    int i = 0;
-    DialogDirEntry *p = dir;
-    DialogDirEntry *first = p;
-    if (first->name[0] > 0) {
-        p = first;
-        do {
-            p++;
-            i++;
-        } while (i < p->name[0]);
-    }
+    DialogDirEntry *dir = (DialogDirEntry *)lumpFindResource(lump, (char *)D_00474708);
+    for (int i = 0; i < dir[i].name[0]; i++)
+        ;
     return dir;
 }
 

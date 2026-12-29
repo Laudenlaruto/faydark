@@ -72,21 +72,17 @@ void gameLineAdd(Point3 at, short heading, char **tags)
     *slot = l;
 }
 
-// Matched by the permuter farm (10 changed lines from the draft).
-void gameLineDelete(Line * line) {
+void gameLineDelete(Line *line)
+{
     int i;
-    int cnt = gameLineCount;
-    for (i = 0; i < cnt; i++) {
+    int j;
+    int count = gameLineCount;
+
+    for (i = 0; i < count; i++) {
         if (gameLines[i] == line) {
-            int j;
-            int m;
-            if (line != 0) {
-                delete(line);
-            }
-            ;
-            for (j = i + 1; j < gameLineCount; j++) {
+            delete line;
+            for (j = i + 1; j < gameLineCount; j++)
                 gameLines[j - 1] = gameLines[j];
-            }
             break;
         }
     }

@@ -10,10 +10,8 @@ public:
 };
 extern VIWndMcErr sWndMcErr;
 
-// Matched by the permuter farm (4 changed lines from the draft).
-int VIWnd::OnDrawSelf() {
-    if (this == (& sWndMcErr)) {
-        return sWndMcErr . OnDrawSelf();
-        return 0;
-    }
+int VIWnd::OnDrawSelf()
+{
+    if (this == &sWndMcErr)
+        return sWndMcErr.OnDrawSelf();
 }

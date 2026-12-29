@@ -10,16 +10,15 @@ extern int blockButton[4];
 
 extern float lightIntensity[];          // per player: the glow of the spell effect and how fast it changes
 extern float lightInc[];
-extern float spellAlpha[];              // the effect's opacity
-extern float spellAlphaInc[];
+extern int spellAlpha[];                // the effect's opacity
+extern int spellAlphaInc[];
 
-// Matched by the permuter farm (1 changed lines from the draft).
-void playerClearSpellEffect(void) {
+void playerClearSpellEffect(void)
+{
     for (int i = 0; i < nmPlayers; i++) {
         lightIntensity[i] = 0;
         lightInc[i] = 0;
         spellAlpha[i] = 0;
-        lightInc[i] = 0;
         spellAlphaInc[i] = 0;
     }
 }

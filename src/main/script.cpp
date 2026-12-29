@@ -162,16 +162,14 @@ void scriptSetPostAction(char *name)
 }
 
 // Runs the script public named by the pending post action (cleared first) with scriptInPostAction set around it.
-// Matched by the permuter farm: the flag's value is held in a local set before the script test.
 void scriptActivatePostAction()
 {
-    int inPostAction;
     if (postAction[0]) {
         char name[0xD0];
+        int inPostAction = 1;
         strcpy(name, postAction);
         postAction[0] = 0;
         AMX *amx = curScriptPtr;
-        inPostAction = 1;
         if (amx) {
             scriptInPostAction = inPostAction;
             int index;

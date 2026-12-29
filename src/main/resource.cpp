@@ -330,8 +330,16 @@ int initFile(char *name, void *data, int size)
     return unused;
 }
 
-#ifdef NONMATCHING
-// 215/237: retail copies the "pal_" flag into a second register before the reference-count loops, which shifts the temporaries of two loops.
+// Takes a prefix off a name (in place). Returns whether the name had it.
+static int stripPrefix(char *name, const char *prefix, int len)
+{
+    if (strncmp(name, prefix, len) != 0)
+        return 0;
+    char *rest = name + len;
+    memmove(name, rest, strlen(name) - (len - 1));
+    return 1;
+}
+
 // Relocate a freshly loaded lump and initialise its members. Member data is compacted down over the bytes initFile gives back, "ntsc_"
 // prefixes are stripped and unshared "pal_" members dropped. Returns the bytes freed.
 int initLump(void *lump)
@@ -351,8 +359,7 @@ int initLump(void *lump)
         entries[i].offset += (int)lump;
         entries[i].name += (int)lump;
         if (last < (unsigned int)entries[i].offset) {
-            char *name;
-            int pal, refs;
+            int refs;
             int size = entries[i].size;
 
             if (!size) {
@@ -361,7 +368,7 @@ int initLump(void *lump)
             }
             last = entries[i].offset;
             if (freed > 0) {
-                for (j = i + 1; j < n; j++) {
+                for (int j = i + 1; j < n; j++) {
                     if (entries[j].offset + (int)lump == entries[i].offset)
                         entries[j].offset -= freed;
                 }
@@ -369,26 +376,15 @@ int initLump(void *lump)
                 memcpy((void *)entries[i].offset, (void *)last, entries[i].size);
             }
 
-            name = entries[i].name;
-            if (strncmp(name, D_00483FE0, 5) == 0) {
-                char *rest = name + 5;
-                memmove(name, rest, strlen(name) - 4);
-            }
-            name = entries[i].name;
-            if (strncmp(name, D_00483FE8, 4) != 0) {
-                pal = 0;
-            } else {
-                char *rest = name + 4;
-                memmove(name, rest, strlen(name) - 3);
-                pal = 1;
-            }
+            stripPrefix((char *)entries[i].name, D_00483FE0, 5);
+            char pal = stripPrefix((char *)entries[i].name, D_00483FE8, 4);
 
             refs = 0;
-            for (j = 0; j < i; j++) {
+            for (int j = 0; j < i; j++) {
                 if (entries[i].offset == entries[j].offset)
                     refs++;
             }
-            for (j = i + 1; j < n; j++) {
+            for (int j = i + 1; j < n; j++) {
                 if (entries[i].offset == entries[j].offset + (int)lump)
                     refs++;
             }
@@ -398,8 +394,8 @@ int initLump(void *lump)
             if (pal) {
                 freed += entries[i].size;
                 freed &= ~0x7F;
-                for (j = i; j < n; j++)
-                    entries[j] = entries[j + 1];
+                for (int k = i; k < n; k++)
+                    entries[k] = entries[k + 1];
                 i--;
                 n--;
                 h->count--;
@@ -418,7 +414,6 @@ int initLump(void *lump)
     memCheckHeapReal(D_00483FD8, 0x190);
     return freed;
 }
-#endif
 
 void freeLump(void *lump)
 {
@@ -591,8 +586,8 @@ void cdInit(void)
     sceCdStInit(0x28, 3, ((unsigned int)sceSifAllocIopHeap(0x14800) + 0x7FF) & ~0x7FF);
 }
 
-#ifdef NONMATCHING
-// First draft, 103/138 aligned, 12 bytes too long.
+// Finds a file of \\BG\\DATA: in the directory of the layer in use, then on a dual layer disc in the other one's, which becomes the one in use when it
+// has the file. (Both ways of the test at 0x1650a4 store the same speed; retail keeps the address that was compared.)
 int cdDirectoryLookup(char *name, int *lsn, int *size, int)
 {
     char buf[80];
@@ -611,16 +606,15 @@ int cdDirectoryLookup(char *name, int *lsn, int *size, int)
     }
     if (isDual && i == currentLayerDir->count) {
         if (currentLayerDir == &layer0Dir) {
-            int found;
             cdWait();
-            found = sceCdLayerSearchFile(&file1, D_004633E0, 1);
-            other = &layer1Dir;
+            int found = sceCdLayerSearchFile(&file1, D_004633E0, 1);
             if (layer1Dir.count == 0 && found)
                 loadDirectory(&layer1Dir, file1.lsn, (file1.size + 0x7FF) >> 11);
+            other = &layer1Dir;
         } else {
-            other = &layer0Dir;
             cdWait();
             sceCdLayerSearchFile(&file0, D_004633E0, 0);
+            other = &layer0Dir;
         }
         for (i = 0; i < other->count; i++) {
             if (strcmp(buf, other->entries[i].name) == 0)
@@ -628,21 +622,24 @@ int cdDirectoryLookup(char *name, int *lsn, int *size, int)
         }
         if (i < other->count) {
             currentLayerDir = other;
-            CDmode.spindlctrl = 0;
+            if (currentLayerDir == &layer0Dir)
+                CDmode.spindlctrl = 0;
+            else
+                CDmode.spindlctrl = 0;
         }
     }
     if (i == currentLayerDir->count)
         return 0;
     if (lsn) {
-        *lsn = currentLayerDir->entries[i].lsn;
+        int where = currentLayerDir->entries[i].lsn;
         if (currentLayerDir == &layer1Dir)
-            *lsn += dualLayer2Start;
+            where += dualLayer2Start;
+        *lsn = where;
     }
     if (size)
         *size = currentLayerDir->entries[i].size;
     return 1;
 }
-#endif
 
 void cdLoad(char *name, void *dest, int size, int offset)
 {

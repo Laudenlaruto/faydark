@@ -738,8 +738,8 @@ void playSoundGroup(AnimationHeader *h, int first, int end, Point3 *at)
     }
 }
 
-// Matched by the permuter farm (2 changed lines from the draft).
-int extractRotation(Quat * q) {
+int extractRotation(Quat *q)
+{
     float x = q->x;
     float y = q->y;
     float z = q->z;
@@ -747,8 +747,8 @@ int extractRotation(Quat * q) {
     float s = 2.0f * (x * y + z * w);
     int heading = iatan2(s, x * x - y * y - z * z + w * w);
     Quat undo;
-    makeQuaternion(& undo, (short) - heading, 0.0f, 0.0f, 1.0f);
-    quatMul(q, & undo, q);
+    makeQuaternion(&undo, (short)-heading, 0.0f, 0.0f, 1.0f);
+    quatMul(q, &undo, q);
     return heading;
 }
 

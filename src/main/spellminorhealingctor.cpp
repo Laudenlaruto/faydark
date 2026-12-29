@@ -84,13 +84,11 @@ public:
     virtual ~SpellMinorHealing();
 };
 
-// Matched by the permuter farm (the temporary for the first product).
 SpellMinorHealing::SpellMinorHealing(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486328, D_00478820), (GameObject *)caster, 1.0f);
     target = (Player *)c;
     new (blockAlloc(0x5C)) GlowingShaft(caster->pos, 0x5A, 0xFA, 200, 100);
     age = 0;
-    float base;
-    healPerFrame = (base = player[target->slot].hp * 0.016666666f) * (skill->getRankValue(0, rank) * 0.01f);
+    healPerFrame = player[target->slot].hp * skill->getRankValue(0, rank) * 0.01f * 0.016666666f;
 }

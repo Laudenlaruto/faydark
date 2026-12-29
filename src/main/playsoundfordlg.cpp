@@ -829,18 +829,17 @@ void DLG_InitNet()
     dialogMsgHandle = netRegisterMessageHandler(dialogMsgCallback);
 }
 
-// Matched by the permuter farm (1 changed lines from the draft).
 void DLG_Clear(void)
 {
     int i;
+
     for (i = 0; i < 2; i++) {
-        if (anim_007D0DC8[i] . data) {
-            memFree(anim_007D0DC8[i] . data);
-            anim_007D0DC8[i] . data = 0;
+        if (anim_007D0DC8[i].data) {
+            memFree(anim_007D0DC8[i].data);
+            anim_007D0DC8[i].data = 0;
         }
     }
     dialogCreature = 0;
-    realDlgPos = -1;
     dialogLumpName = 0;
     dialogMutex = 0;
     curDlg = 0;

@@ -1010,34 +1010,29 @@ int updatePS(ParticleSystem *ps)
     return result;
 }
 
-// Matched by the permuter farm (10 changed lines from the draft).
-void frameNumWrappedPS(ParticleSystem * ps) {
+void frameNumWrappedPS(ParticleSystem *ps)
+{
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            ParticleList * l = & ps->lists[i][j];
-            ParticleBlock * first = l->first;
-            if (!first) continue;
-            ParticleBlock * n = first;
-            ParticleBlock * end = l->last;
+            ParticleList *l = &ps->lists[i][j];
+            if (!l->first)
+                continue;
+            ParticleBlock *n = l->first;
+            ParticleBlock *end = l->last;
             int idx = l->f08;
             int limit = l->f0C;
-            char * base = ((char *)blocks) + (((char *) n - (char *)blockList) << 10);
-            while (!(n == end && idx == limit)) {
-                Particle * p = (Particle *) (base + idx * 16);
-                idx++;
+            Particle *page = blocks[n - blockList];
+            while (n != end || idx != limit) {
+                Particle *p = &page[idx++];
                 p->time -= 0x8000;
                 if ((idx & 0x1F) == 0x1F) {
-                    if (!(idx != 0xFF)) {
-                        if (!(n != end)) {
+                    if (idx == 0xFF) {
+                        if (n == end)
                             break;
-                        }
-                        else if (n != end) {
-                            n = n->next;
-                            idx = 1;
-                            base = ((char *)blocks) - (- ((((char *) n) - (char *)blockList) << 10));
-                        }
-                    }
-                    else {
+                        n = n->next;
+                        idx = 1;
+                        page = blocks[n - blockList];
+                    } else {
                         idx += 2;
                     }
                 }

@@ -55,27 +55,31 @@ extern const char D_00484180[];     // "%s.lmp"
 extern const char D_00463650[];     // "segment cache"
 void texLoadAlwaysLoadedPages();
 
-// Matched by the permuter farm (1 changed lines from the draft).
-void worldPlotRouteProcess(int) {
-    if (frameNm & 1) return;
+#ifdef NONMATCHING
+// 45/46: at the end of the queue retail stores i, this stores the equal value of head (0x17D5A8).
+void worldPlotRouteProcess(int)
+{
+    if (frameNm & 1)
+        return;
     int tail = rqTail;
     int i = tail;
     int head = rqHead;
-    if (head == tail) return;
-    if (routeQueue[tail] . list . first == 0) {
-        rqTail = i;
-        for (;;) {
+    if (head == tail)
+        return;
+    if (routeQueue[tail].list.first == 0) {
+        do {
             i = (i + 1) & 0x7F;
             rqTail = i;
-            if (head == i) return;
-            if (routeQueue[i] . list . first != 0) break;
-        }
-        rqTail = i;
+            if (head == i)
+                return;
+        } while (routeQueue[i].list.first == 0);
         tail = i;
     }
-    if (head == tail) return;
+    if (head == tail)
+        return;
     routePlot(routeQueue[tail]);
 }
+#endif
 
 extern "C" float tanf(float x);
 extern float worldScrz;             // distance of the screen plane

@@ -61,8 +61,8 @@ void SkillHateEffect::initRamps()
     f4C = 2.0f;
 }
 
-// Matched by the permuter farm (4 changed lines from the draft).
-void SkillDiseaseEffect::initRamps() {
+void SkillDiseaseEffect::initRamps()
+{
     f0E = 1;
     f24 = 1.0f;
     f4C = 1.0f;

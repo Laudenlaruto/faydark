@@ -161,11 +161,14 @@ ordinary loads, moves or arithmetic, and nothing to hold a register.
 | `libmpeg.c` (+ `mpeg_struct.inc`) | libmpeg (decoder object, picture loop) | 35/36 (1 draft) |
 <<<<<<< ours
 <<<<<<< ours
+<<<<<<< ours
 | `libmpegdec.c` (+ `mpeg_local.inc`) | libmpeg (bit reader, picture headers, motion vectors, output) | 35/47 (2 drafts, 10 to do; 18 more are MMI blocks) |
 | `libmpegseq.c` | libmpeg (errors, sequence headers, feeding the IPU) | 19/21 (1 draft, `_initSeq` to do) |
 | `libmpegcsc.c` | libmpeg (colour conversion) | 4/5 (`_csc_storeRefImage` to do) |
 | `libmpegdemux.c` | libmpeg (program stream) | 11/15 (1 draft, 3 to do) |
 =======
+=======
+>>>>>>> theirs
 =======
 >>>>>>> theirs
 | `libmpegdec.c` (+ `mpeg_local.inc`) | libmpeg (bit reader, picture headers, motion vectors, output) | 44/47 (3 drafts; 18 more are MMI blocks) |
@@ -174,6 +177,9 @@ ordinary loads, moves or arithmetic, and nothing to hold a register.
 | `libmpegdemux.c` | libmpeg (program stream) | 14/15 (1 draft) |
 | `libvu0.c` | libvu0 (the functions that are ordinary C) | 7/42 (35 are asm) |
 <<<<<<< ours
+<<<<<<< ours
+>>>>>>> theirs
+=======
 >>>>>>> theirs
 =======
 >>>>>>> theirs

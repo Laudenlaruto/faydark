@@ -141,8 +141,8 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
     return selected;
 }
 
-// Matched by the permuter farm (6 changed lines from the draft).
-unsigned int lerpColor(unsigned int a, unsigned int b, float t) {
+unsigned int lerpColor(unsigned int a, unsigned int b, float t)
+{
     float ar = a & 0xFF;
     float ag = (a & 0xFF00) >> 8;
     float ab = (a & 0xFF0000) >> 16;
@@ -151,12 +151,10 @@ unsigned int lerpColor(unsigned int a, unsigned int b, float t) {
     float bg = (b & 0xFF00) >> 8;
     float bb = (b & 0xFF0000) >> 16;
     float ba = (b & 0xFF000000) >> 24;
-    unsigned int r = (unsigned int) (ar + (br - ar) * t);
-    unsigned int al = (unsigned int) (aa + (ba - aa) * t);
-    r |= al << 24;
-    unsigned int bl = (unsigned int) (ab + ((bb - ab) * t));
-    unsigned int g;
-    return r | ((bl << 16) | (((unsigned int) (ag + ((bg - ag) * t))) << 8));
+    return (unsigned int)(ar + (br - ar) * t)
+           | ((unsigned int)(ag + (bg - ag) * t) << 8)
+           | ((unsigned int)(ab + (bb - ab) * t) << 16)
+           | ((unsigned int)(aa + (ba - aa) * t) << 24);
 }
 
 // Selects line `line` of the menu, clamped to its lines: the position is kept in the colour field of the terminating line

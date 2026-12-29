@@ -9,11 +9,9 @@ extern "C" int strcasecmp(const char *a, const char *b);
 extern GameObject::resourceMap soulResourceMap[];
 void objectAddToRunList(GameObject *o);
 
-// NONMATCHING: 124/130 identical, same size; only the register for the -1 (a0/a1) and the setParameters delay-slot
-// store differ (the permuter did not get below score 250).
-// Matched by the permuter farm (2 changed lines from the draft).
-Soul::Soul(Point3 pos, short h, char * * tags, Minion * minion) : Creature(pos, h, soulResourceMap, 10.0f, tags) {
-    ListHead * link = (ListHead *) & owner;
+Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, soulResourceMap, 10.0f, tags)
+{
+    ListHead *link = (ListHead *)&owner;
     link->first = 0;
     c28 = 0x1E;
     radius = 15.0f;
@@ -34,18 +32,16 @@ Soul::Soul(Point3 pos, short h, char * * tags, Minion * minion) : Creature(pos, 
     f58[2] = 1.0f;
     f58[3] = 1.0f;
     setParameters(3.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
-    animInitState(& animation);
+    animInitState(&animation);
     if (minion) {
         flags |= 9;
-        listOnewayLink(link, (ListHead *) minion, minion);
-        animAdd(& animation, (AnimationHeader *) resources[13] . anim, 1);
-    }
-    else if (strcasecmp(levelName + 0x51, D_00485240) == 0) {
-        animAdd(& animation, (AnimationHeader *) resources[6] . anim, 1);
+        listOnewayLink(link, (ListHead *)minion, minion);
+        animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
+    } else if (strcasecmp(levelName + 0x51, D_00485240) == 0) {
+        animAdd(&animation, (AnimationHeader *)resources[6].anim, 1);
         setState(0x18);
-    }
-    else {
-        animAdd(& animation, (AnimationHeader *) resources[7] . anim, 1);
+    } else {
+        animAdd(&animation, (AnimationHeader *)resources[7].anim, 1);
     }
     active = 1;
     objectAddToRunList(this);

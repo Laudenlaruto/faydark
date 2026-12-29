@@ -100,7 +100,6 @@ public:
 
 #include "lightset.h"
 
-// Matched by the permuter farm (3 changed lines from the draft).
 SpellUndeadShield::SpellUndeadShield(int r, Creature *c, Skill *s)
     : Spell(r, c, s), light(c->pos, 250, 200, 100, 150, 0.0f, 0.400001f)
 {

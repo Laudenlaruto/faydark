@@ -661,48 +661,57 @@ public:
     virtual void SetState(int state);
 };
 
-struct HitBody {
+// What amxHitPlayers needs of a creature: GameObject ends with the vtable pointer, Creature's fields follow.
+class HitObject {
+public:
     char pad0[0x10];
-    Point3 pos;                 // 0x10
-    char pad1c[0x2EC - 0x1C];
-    unsigned short angle;       // 0x2EC
-    char pad2ee[0x2F4 - 0x2EE];
-    float knock;                // 0x2F4
-    char pad2f8[0x48 - 0x48];
-    char *vtable() { return *(char **)((char *)this + 0x48); }
+    Point3 pos;                                     // 0x10
+    char pad1C[0x48 - 0x1C];
+    virtual ~HitObject();                           // vtable slot 0x08
+    virtual void msg_damage(float amount, int a, int b);    // vtable slot 0x10
+};
+class HitBody : public HitObject {
+public:
+    char pad4C[0x2EC - 0x4C];
+    unsigned short angle;                           // 0x2EC
+    char pad2EE[0x2F4 - 0x2EE];
+    float knock;                                    // 0x2F4
 };
 short iatan2(float y, float x);
-struct HitThunk {
-    short adj;
-    short pad;
-    void (*fn)(void *self, float f, int a, int b);
-};
 
-// Matched by the permuter farm (2 changed lines from the draft).
-int amxHitPlayers(__amx * amx, int * params) {
+static inline float distance(const Point3 &a, const Point3 &b)
+{
+    float x = a.x - b.x;
+    float y = a.y - b.y;
+    float z = a.z - b.z;
+
+    return sqrtf(x * x + y * y + z * z);
+}
+
+static inline void sub(Point3 *dst, const Point3 &a, const Point3 &b)
+{
+    dst->x = a.x - b.x;
+    dst->y = a.y - b.y;
+    dst->z = a.z - b.z;
+}
+
+int amxHitPlayers(__amx *amx, int *params)
+{
     int i;
     char buf[0xA0];
-    int * addr;
-    Point3 v;
-    amx_GetAddr(amx, params[1], & addr);
+    int *addr;
+
+    amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    DistObj * target = (DistObj *) objectFindObject(buf);
+    DistObj *target = (DistObj *)objectFindObject(buf);
     for (i = 0; i < nmPlayersAlive; i++) {
-        HitBody * b = (HitBody *) player[playersAlive[i]] . flags;
-        Point3 * tp = & target->pos;
-        Point3 * bp = & b->pos;
-        float dx = bp->x - tp->x;
-        float dy = bp->y - tp->y;
-        float dz = bp->z - tp->z;
-        if (sqrtf(dx * dx + dy * dy + dz * dz) < (float) params[2]) {
-            v . x = dx;
-            HitThunk * t = (HitThunk *) (b->vtable() + 0x10);
-            float f = (float) params[3];
-            v . y = bp->y - tp->y;
-            v . z = bp->z - tp->z;
-            t->fn((char *) b + t->adj, f, 0, 0);
-            ((HitBody *) player[playersAlive[i]] . flags)->knock = (float) params[4];
-            ((HitBody *) player[playersAlive[i]] . flags)->angle = iatan2(v . y, v . x);
+        HitBody *b = (HitBody *)player[playersAlive[i]].flags;
+        if (distance(b->pos, target->pos) < (float)params[2]) {
+            Point3 v;
+            sub(&v, b->pos, target->pos);
+            b->msg_damage((float)params[3], 0, 0);
+            ((HitBody *)player[playersAlive[i]].flags)->knock = (float)params[4];
+            ((HitBody *)player[playersAlive[i]].flags)->angle = iatan2(v.y, v.x);
         }
     }
     return 0;

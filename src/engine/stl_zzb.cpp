@@ -58,7 +58,7 @@ int VILODSprite::Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsi
     if (flags & 1)
         return 0;
     at = (const VIVect3 &)modelView.row[3];
-    float distance = at.x * at.x + at.y * at.y + at.z * at.z;
+    float distance = at.Dot(at);
     int i = 0;
     while (levels[i].distance * levels[i].distance < distance && i < count) {
         if (scene.GetSpriteType(levels[i].sprite) == 1)
@@ -76,7 +76,7 @@ int VILODSprite::Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &sc
     const VIMatrix44 &modelView = raster.GetModelView();
     at = (const VIVect3 &)modelView.row[3];
     at -= segment.from;
-    float distance = at.x * at.x + at.y * at.y + at.z * at.z;
+    float distance = at.Dot(at);
     int i = 0;
     while (levels[i].distance * levels[i].distance < distance && i < count)
         i++;

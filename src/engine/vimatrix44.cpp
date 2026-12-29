@@ -404,21 +404,21 @@ void VIMatrix44::Transform(const VIQuat &q, const VIVect3 &s, const VIVect3 &t)
     row[3][0] = t[0];                      row[3][1] = t[1];                      row[3][2] = t[2];                      row[3][3] = 1.0f;
 }
 
-// Matched by the permuter farm (17 changed lines from the draft).
-void VIMatrix44::UnitRotate(const VIQuat & q) {
-    float x2 = 2.0f * q . x;
-    float y2 = 2.0f * q . y;
-    float z2 = 2.0f * q . z;
-    float w2 = 2.0f * q . w;
-    float xx = x2 * q . x;
-    float zz = z2 * q . z;
-    float wy = w2 * q . y;
-    float xy = x2 * q . y;
-    float yy = y2 * q . y;
-    float xz = x2 * q . z;
-    float yz = y2 * q . z;
-    float wx = w2 * q . x;
-    float wz = w2 * q . z;
+void VIMatrix44::UnitRotate(const VIQuat &q)
+{
+    float x2 = 2.0f * q.x;
+    float y2 = 2.0f * q.y;
+    float z2 = 2.0f * q.z;
+    float w2 = 2.0f * q.w;
+    float xx = x2 * q.x;
+    float zz = z2 * q.z;
+    float wy = w2 * q.y;
+    float xy = x2 * q.y;
+    float yy = y2 * q.y;
+    float xz = x2 * q.z;
+    float yz = y2 * q.z;
+    float wx = w2 * q.x;
+    float wz = w2 * q.z;
     row[0][0] = 1.0f - (yy + zz);
     row[0][1] = xy + wz;
     row[0][2] = xz - wy;
@@ -437,15 +437,14 @@ void VIMatrix44::UnitRotate(const VIQuat & q) {
     row[3][3] = 1.0f;
 }
 
-// Matched by the permuter farm (1 changed line from the draft).
 // The rotation of any quaternion (scaled by 2 / its squared norm).
 void VIMatrix44::Rotate(const VIQuat &q)
 {
     float s = 2.0f / (q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
-    float xs = q.x * s, ys = q.y * s, zs = q.z * s;
-    float xx = q.x * xs, yy = q.y * ys, zz = q.z * zs;
-    float xy = q.x * ys, xz = q.x * zs, yz = q.y * zs;
-    float wx = q.w * xs, wy = q.w * ys, wz = q.w * zs;
+    float xs = q.x *s, ys = q.y *s, zs = q.z *s;
+    float xx = q.x *xs, yy = q.y *ys, zz = q.z *zs;
+    float xy = q.x *ys, xz = q.x *zs, yz = q.y *zs;
+    float wx = q.w *xs, wy = q.w *ys, wz = q.w *zs;
 
     row[0][0] = 1.0f - (yy + zz); row[0][1] = xy + wz;          row[0][2] = xz - wy;          row[0][3] = 0.0f;
     row[1][0] = xy - wz;          row[1][1] = 1.0f - (xx + zz); row[1][2] = yz + wx;          row[1][3] = 0.0f;

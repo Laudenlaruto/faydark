@@ -36,14 +36,12 @@ int FloorSwitch::msg_save(char *buf)
     return buf - start;
 }
 
-// Matched by the permuter farm: the flag goes through a local, read back from just behind the advanced pointer.
+#define LOAD(p, t) (p += sizeof(t), ((t *)p)[-1])
+
 int FloorSwitch::msg_load(char *buf)
 {
-    signed char loadedPressed;
     char *start = buf;
-    buf += 1;
-    loadedPressed = ((signed char *)buf)[-1];
-    pressed = loadedPressed;
+    pressed = LOAD(buf, signed char);
     return buf - start;
 }
 

@@ -531,10 +531,11 @@ int _getpic(sceMpeg *mp)
  * branch; a static inline helper gives that but swaps the registers of mp and the result. */
 #endif
 
-// Matched by the permuter farm (3 changed lines from the draft).
-int _decodeOrSkipFrame(sceMpeg * mp, int cnt, int n) {
-    mpeg_sys * d = SYS(mp);
+int _decodeOrSkipFrame(sceMpeg *mp, int cnt, int n)
+{
+    mpeg_sys *d = SYS(mp);
     int skip = 0, r;
+
     if (n == -1 || cnt < n) {
         if (d->started == 0) {
             mp->frameCount = 0;
@@ -542,15 +543,16 @@ int _decodeOrSkipFrame(sceMpeg * mp, int cnt, int n) {
         }
         r = _updateRefImage(d, 0);
         r = r && _decPicture(d);
-    }
-    else {
+    } else {
         r = _updateRefImage(d, 0);
         skip = 1;
         _dispatchMpegCbNodata(mp);
     }
-    if (d->abort) return 0;
+    if (d->abort)
+        return 0;
     _outputFrame(d, d->frameNo, d->refCount);
-    if (d->picCode != 3 && !skip) d->field = d->field == 0;
+    if (d->picCode != 3 && !skip)
+        d->field = d->field == 0;
     mp->frameCount = d->frameNo - d->frameBase;
     if (d->field == 0) {
         d->frameNo++;
