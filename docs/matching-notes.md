@@ -1202,3 +1202,6 @@ inline of its own (`area(r)`).
 - A constant loaded only where it is compared, in rotating registers, was a row number or a subscript earlier. Both arms of a choice hold all their stores, and the compiler joins the equal ends.
 
 - Before a union is put in to explain a load that stands behind a store: try -fno-strict-aliasing for the whole library (Logitech's keyboard). An enum instead of an int has the same effect for one field (sceMpegDemuxPssRing).
+
+- A helper that returns whether it succeeded compiles differently from a void one, even when nobody uses the result (setAttribute). If retail loads a value from the stack again although a register still holds it, a block ended in between.
+- `else if` with the last condition written out differs from a plain `else`. Old notes that naming a field breaks a function may be out of date since the memory layout is right.

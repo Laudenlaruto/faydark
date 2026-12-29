@@ -543,9 +543,9 @@ void Orc::leaveCommander()
     ListNode *n = list468.first;
     ListHead *mine = &list468;
     if (n) {
-        signed char *c = (signed char *)n->object;
-        if (c[0x46C] > 0)
-            c[0x46C]--;
+        Orc *c = (Orc *)n->object;
+        if (c->f46C > 0)
+            c->f46C--;
         listDestroy(mine);
         mine->first = 0;
     }

@@ -115,7 +115,7 @@ void Nightmare::msg_run()
             setState(3);
         break;
     case 10:
-        if (*(unsigned short *)((char *)&animation + 6) & 0x80)
+        if (animation.status & 0x80)
             objectRemoveFromRunList(this);
         break;
     }
