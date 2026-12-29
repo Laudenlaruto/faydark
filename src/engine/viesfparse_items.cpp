@@ -414,8 +414,6 @@ int VIESFParse::ParseWorldBaseHeader(VIWorld &world)
     return file->ReadEnd() < 0 ? -1 : 0;
 }
 
-#ifdef NONMATCHING
-// 113/120: retail keeps the 1 that the version is compared with in a saved register (0x11767cc).
 int VIESFParse::ParseWorldZoneProxies(VIWorld &world)
 {
     unsigned short type;
@@ -427,6 +425,7 @@ int VIESFParse::ParseWorldZoneProxies(VIWorld &world)
     int count;
     file->Read(count);
     for (int i = 0; i < count; i++) {
+        int named = 1;          // the version with names
         if (world.zones[i].Init() < 0)
             return -1;
         file->Read(world.zones[i].id);
@@ -441,14 +440,13 @@ int VIESFParse::ParseWorldZoneProxies(VIWorld &world)
         file->Read(world.zones[i].bounds.max.x);
         file->Read(world.zones[i].bounds.max.y);
         file->Read(world.zones[i].bounds.max.z);
-        if (version == 1) {
+        if (version == named) {
             char name[32];
             file->ReadString(name, 31);
         }
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }
-#endif
 
 int VIESFParse::ParseSkinLODSpriteObj()
 {

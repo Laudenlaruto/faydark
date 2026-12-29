@@ -424,8 +424,15 @@ public:
 };
 
 // The four profiles of the ground around a place, and how much of each.
+#ifdef VISCENE_PROFILEKIND
+enum VITerrainKind {};
+#endif
 struct VITerrainProfileBlend {
+#ifdef VISCENE_PROFILEKIND       // retail: not of the same type as a plain number
+    VITerrainKind profile[4];   // 0x00
+#else
     int profile[4];             // 0x00
+#endif
     float weight[4];            // 0x10
 };
 

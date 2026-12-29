@@ -84,30 +84,31 @@ int VIRFont::FindChar(const unsigned short code)
     return low <= high ? mid : -1;
 }
 
-#ifdef NONMATCHING
-// 76/94 and 60/96: retail turns the loop of the first FindChar() round as well, with the test for the character before it (0x011351D8, 0x01135350).
 int VIRFont::GetWidth(char c)
 {
+    int width = 0;
     int index = FindChar(c);
     if (index < 0) {
         index = FindChar('?');
         if (index < 0)
             return -1;
     }
-    return chars[index].width;
+    width += chars[index].width;
+    return width;
 }
 
 int VIRFont::GetWidth(unsigned short c)
 {
+    int width = 0;
     int index = FindChar(c);
     if (index < 0) {
         index = FindChar('?');
         if (index < 0)
             return -1;
     }
-    return chars[index].width;
+    width += chars[index].width;
+    return width;
 }
-#endif
 
 int VIRFont::GetStringWidth(const char *text, int spacing)
 {

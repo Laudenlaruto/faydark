@@ -55,6 +55,15 @@ public:
     void *paletteData;          // 0x38
     int paletteTransfer;        // 0x3C
     int numLevels;              // 0x40
+#ifdef VIEESURFCACHE_MIPS
+
+    struct Mip {
+        int unknown0[4];
+        void *data;             // 0x10
+        int transfer;           // 0x14: quadwords
+    };
+    Mip mipmaps[1];             // 0x44
+#endif
 };
 
 class VIMaterial {

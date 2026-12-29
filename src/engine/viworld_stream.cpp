@@ -1,4 +1,5 @@
 // VIWorld: zones that come and go, and what is seen from one.
+#define VISCENE_PROFILEKIND
 #include "viscene.h"
 
 int VIWorld::StreamLeaf(int leaf, VISceneStreamRadialVars &vars)
@@ -210,8 +211,6 @@ int VIWorld::FindLeaf(const VIVect3 &at, int &zone, int &leaf) const
     return 0;
 }
 
-#ifdef NONMATCHING
-// 139/142: retail loads the number of the last corner four instructions earlier.
 int VIWorld::CalcProfileBlend(const VIVect3 &at, VITerrainProfileBlend &blend)
 {
     int corner[4];
@@ -254,14 +253,13 @@ int VIWorld::CalcProfileBlend(const VIVect3 &at, VITerrainProfileBlend &blend)
         corner[2] = corner[0];
         corner[3] = corner[1];
     }
-    blend.profile[0] = regions[corner[0]].kind;
-    blend.profile[1] = regions[corner[1]].kind;
-    blend.profile[2] = regions[corner[2]].kind;
-    blend.profile[3] = regions[corner[3]].kind;
+    blend.profile[0] = (VITerrainKind)regions[corner[0]].kind;
+    blend.profile[1] = (VITerrainKind)regions[corner[1]].kind;
+    blend.profile[2] = (VITerrainKind)regions[corner[2]].kind;
+    blend.profile[3] = (VITerrainKind)regions[corner[3]].kind;
     blend.weight[0] = (1.0f - across) * (1.0f - down);
     blend.weight[1] = across * (1.0f - down);
     blend.weight[2] = (1.0f - across) * down;
     blend.weight[3] = across * down;
     return 0;
 }
-#endif

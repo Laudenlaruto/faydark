@@ -290,6 +290,9 @@ public:
 };
 
 // 4x4 matrix, row-major; the translation is row 3.
+#ifdef VIMATRIX44_ASSIGN
+extern "C" void sceVu0CopyMatrix(void *to, const void *from);
+#endif
 class VIMatrix44 {
 public:
     VIVect4 row[4];     // 0x00
@@ -299,6 +302,9 @@ public:
 #endif
 #ifdef VIMATRIX44_COPY          // for structs with a matrix that are copied
     VIMatrix44(const VIMatrix44 &m);
+#endif
+#ifdef VIMATRIX44_ASSIGN        // retail expands this where a struct with a matrix is assigned
+    VIMatrix44 &operator=(const VIMatrix44 &m) { sceVu0CopyMatrix(this, &m); return *this; }
 #endif
     ~VIMatrix44();
     void Identity();

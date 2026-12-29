@@ -117,8 +117,6 @@ int VIESFParse::ParseObject()
     return 0;
 }
 
-#ifdef NONMATCHING
-// 243/249: the jumps to the return of -1.
 int VIESFParse::ParseSurfaceObj()
 {
     int width;
@@ -178,30 +176,32 @@ int VIESFParse::ParseSurfaceObj()
             return -1;
         file->Read(bytes);
         for (int row = 0; row < height; row++) {
-            int result;
             if (file->Read(line, bytes) < 0)
                 return -1;
             switch (depth) {
             case 0:
-                result = Convert4(store, line, to, width);
+                if (Convert4(store, line, to, width) < 0)
+                    return -1;
                 break;
             case 1:
-                result = Convert8(store, line, to, width);
+                if (Convert8(store, line, to, width) < 0)
+                    return -1;
                 break;
             case 2:
-                result = Convert16(store, line, to, width);
+                if (Convert16(store, line, to, width) < 0)
+                    return -1;
                 break;
             case 3:
-                result = Convert24(store, line, to, width);
+                if (Convert24(store, line, to, width) < 0)
+                    return -1;
                 break;
             case 4:
-                result = Convert32(store, line, to, width);
+                if (Convert32(store, line, to, width) < 0)
+                    return -1;
                 break;
             default:
                 return -1;
             }
-            if (result < 0)
-                return -1;
             to += stride;
         }
         if (surface->UnlockMipLevel(level) < 0)
@@ -209,9 +209,10 @@ int VIESFParse::ParseSurfaceObj()
         width = (width >> 1) < 1 ? 1 : width >> 1;
         height = (height >> 1) < 1 ? 1 : height >> 1;
     }
-    return file->ReadEnd() < 0 ? -1 : index;
+    if (file->ReadEnd() < 0)
+        return -1;
+    return index;
 }
-#endif
 
 int VIESFParse::ParseMaterialPalObj()
 {
@@ -620,8 +621,6 @@ int VIESFParse::ParseSkinSubSpriteObj()
     return file->ReadEnd() < 0 ? -1 : index;
 }
 
-#ifdef NONMATCHING
-// 169/176: retail sets the number 4 (the type of the resource) in a saved register at the start.
 int VIESFParse::ParseSimpleSubSpriteObj()
 {
     unsigned short type;
@@ -634,6 +633,7 @@ int VIESFParse::ParseSimpleSubSpriteObj()
     VIResourceType resource;
     if (file->ReadBegin(type, version) < 0)
         return -1;
+    VIResourceType wanted = VIRESOURCE_SPRITE;
     file->Read(id);
     file->Read(paletteID);
     file->Read(box.min.x);
@@ -645,7 +645,7 @@ int VIESFParse::ParseSimpleSubSpriteObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_SPRITE)
+        if (resource != wanted)
             return -1;
         file->ReadEnd();
         return index;
@@ -687,7 +687,6 @@ int VIESFParse::ParseSimpleSubSpriteObj()
     }
     return file->ReadEnd() < 0 ? -1 : index;
 }
-#endif
 
 int VIESFParse::ParseEffectVolumeSpriteObj()
 {
