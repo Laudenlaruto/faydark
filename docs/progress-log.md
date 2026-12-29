@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): the compiler's memory layout
+- tools/ee-run starts the compiler with an unlimited stack, which gives it the memory layout of the Linux of its time. ee-gcc orders tables by the addresses of its data; many functions that were "exact but for a few places, which change with the text around them" come out exact.
+- Matched (7): sceInetGetInterfaceList, sceInetGetNameServers, ObjectXMLHandler__FG17VIXMLCallbackData, PageXMLHandler__FG17VIXMLCallbackData, RasterActorBBox__7VISceneR8VICamerai, SetResources__13VICSpriteCustR8VIRasterR12VIDictionary, TextXMLHandler__FG17VIXMLCallbackData.
+
 ## 2026-12-29 (interactive): alarms, the disc library, strings and trees
 - Matched (17): AlarmHandler, SetTimerAlarm, iSetTimerAlarm, ReleaseTimerAlarm, iReleaseTimerAlarm, _sceCd_cd_callback, _sceCd_cd_read_intr, _sceCd_ncmd_prechk, _sceCd_scmd_prechk, cmd_sem_init, cdvd_exit, _sceCdSC, sceCdRead, sceCdReadIOPm, sceCdLayerSearchFile, Copy__9VICSpriteR7VISceneP8VIRasterP13VISoundDeviceR9VICollidei, Pack__14VIHSpriteFrameR18VIHSpritePackFrame.
 - 0x2D1000 to 0x30C000: of what is still open there, 180 functions (7,264 bytes) were assembly by origin (system call stubs, exception handlers, setjmp, memcpy and its like).

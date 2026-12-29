@@ -4,13 +4,21 @@
 # (e.g. inside the faydark-worker image), otherwise in a linux/386 container.
 #   tools/ee-run <command> [args...]
 # The repo is mounted at the same path, so absolute and relative paths work.
+#
+# Memory layout: ee-gcc orders some of its tables by the addresses of its own data, so its output depends on how
+# the kernel hands out memory. Linux up to 2.6.8 gave a program each new block at a higher address, later kernels
+# give it at a lower one. An unlimited stack selects the old layout. Without it HTMLparser.c's htmlParseTryOrFinish
+# has 177 wrong instructions, with it none; a string's destructor is folded in all 496 places, as in retail.
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 case "$(uname -sm)" in
   "Linux x86_64"|"Linux i686")
-    if [ -e /lib/ld-linux.so.2 ]; then exec "$@"; fi;;
+    if [ -e /lib/ld-linux.so.2 ]; then
+      ulimit -s unlimited || { echo "tools/ee-run: the stack limit cannot be lifted; the compiler's output would differ" >&2; exit 1; }
+      exec "$@"
+    fi;;
 esac
 if [ "$(docker inspect -f '{{.State.Running}}' norrath-eecc 2>/dev/null)" = "true" ]; then
-  exec docker exec -i -w "$PWD" norrath-eecc "$@"
+  exec docker exec -i -w "$PWD" norrath-eecc sh -c 'ulimit -s unlimited && exec "$@"' sh "$@"
 fi
-exec docker run --rm -i --platform linux/386 -v "$ROOT:$ROOT" -w "$PWD" \
+exec docker run --rm -i --platform linux/386 --ulimit stack=-1:-1 -v "$ROOT:$ROOT" -w "$PWD" \
   i386/debian:bookworm-slim "$@"

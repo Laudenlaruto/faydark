@@ -15,8 +15,6 @@ int sprintf(char *to, const char *format, ...);
 void free(void *p);
 }
 
-void *operator new(unsigned int size) throw();
-
 enum VIXMLCallbackType { XML_BEGIN, XML_END };
 enum GUIType { GUITYPE_OBJECT, GUITYPE_TEXT, GUITYPE_TOGGLE, GUITYPE_EDIT, GUITYPE_BUTTON, GUITYPE_COMBOBOX };
 
@@ -48,30 +46,108 @@ public:
     static VIUI *mUI;
 };
 
+extern "C" int VIHashResourceID(const char *name);
+
+enum VIUITexId {};
+enum VIGUISelectEffect { SELECTEFFECT_SCROLLLEFT = 1, SELECTEFFECT_FADEALPHA };
+enum VIGUITileType { TILETYPE_HORIZ = 1, TILETYPE_VERT, TILETYPE_BOTH };
+enum VIGUITileSet { TILESET_PARCHMENT };
+enum VIGUITextAlignment { ALIGNMENT_CENTER = 1 };
+
+struct VIColor32F {
+    float r, g, b, a;
+
+    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
+};
+
+class VIGUIDataStore;
+
 class VIGUIObject {
 public:
+    VIGUIObject(const char *name, GUIType type, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
+
     GUIType GetGUIType();
     int GetButtonX();
     int GetButtonY();
+    void SetPosition(short x, short y);
+    void SetSelectEffect(VIGUISelectEffect effect);
+    void SetSelectedX(short x);
+    void SetSelectedAlpha(float alpha);
+    void SetButtonPosition(short x, short y);
+    void SetImageOffset(short x, short y);
+    void SetBGColor(VIColor32F color);
+    void SetAlpha(float alpha);
+    void SetTileType(VIGUITileType type);
+    void SetSize(short width, short height);
+    void SetTileSet(VIGUITileSet set);
+    void SetDepthLevel(unsigned char level);
 
     int unknown0[37];
     virtual ~VIGUIObject();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void SetTexture(int texture);
+    virtual void SetTexture(VIUITexId texture);
+    virtual void SetRollTexture(VIUITexId texture);
+    virtual void SetCapTexture(VIUITexId texture);
+    virtual void SetTextureID(int id);
+    virtual void SetRollTextureID(int id);
+    virtual void Render(float alpha);
+    virtual void OnKeyUp(int key);
+    virtual void OnKeyDown(int key);
+    virtual void HandleEvent(VIWnd *wnd, int message, int a, int b);
 };
 
-class VIGUIComboBox : public VIGUIObject {
+class VIGUIToggleButton : public VIGUIObject {
 public:
+    VIGUIToggleButton(const char *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
+
+    virtual ~VIGUIToggleButton();
+    virtual void SetToggleTexture(VIUITexId texture);
+
+    int unknown98;
+};
+
+class VIGUIStringDataModel {
+public:
+    void SetString(const char *text);
+};
+
+class VIGUIText : public VIGUIObject {
+public:
+    VIGUIText(const char *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
+
+    VIGUIStringDataModel *GetStringDataModel();
+    void SetAlignment(VIGUITextAlignment alignment);
+    void SetTextColor(VIColor32F color);
+    void SetRollColor(VIColor32F color);
+    void SetEditLabel(const char *label);
+    void SetMaxChars(int count);
+    void SetShadow(bool shadow);
+    void SetWrapMode(bool wrap);
+    void SetPassword(int on) { password = on; }
+
+    int unknown98[10];
+    int password;               // 0xC0
+    int unknownC4[16];
+};
+
+class VIGUIButton : public VIGUIText {
+public:
+    VIGUIButton(const char *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
+
+    void SetNextPage(const char *page);
+    void SetAction(const char *action);
+
+    int unknown104[2];
+};
+
+class VIGUIComboBox : public VIGUIText {
+public:
+    VIGUIComboBox(const char *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store, bool hideChoice);
+
+    void SetAction(const char *action);
     void AddOption(char *text);
     void SetPopupSize(int width, int height);
+
+    int unknown104[11];
 };
 
 class VIGUIPage {
@@ -80,6 +156,9 @@ public:
     void Init(VIWndGenericRenderer *renderer, int columns, int rows);
     void AddGUIObject(VIGUIObject *object);
     void AddGUIObject(VIGUIObject *object, int column, int row);
+    void SetSelector(VIGUIObject *object);
+    void SetSelectorX(short x);
+    void SetSelectorY(short y);
 
     int unknown[31];
 };
@@ -89,6 +168,7 @@ public:
     VIGUIPage *GetCurrentGUIPage();
     void SetCurrentGUIPage(VIGUIPage *page);
     VIGUIObject *GetCurrentGUIObject();
+    void SetCurrentGUIObject(VIGUIObject *object);
     VIWndGenericRenderer *GetGenericRenderer();
 };
 
@@ -187,6 +267,201 @@ int GetTextureID(const char *name)
         texture = atoi(name);
     }
     return texture;
+}
+
+void ObjectXMLHandler(VIXMLCallbackData data)
+{
+    VIGUIPageBuilder *builder = (VIGUIPageBuilder *)data.GetClientData();
+    if (!builder)
+        return;
+    VIXMLHandler *handler = data.GetXMLHandler();
+    if (!handler)
+        return;
+    const char *tag = data.GetTagName();
+    if (!tag)
+        return;
+    VIGUIObject *object = builder->GetCurrentGUIObject();
+    if (!object)
+        return;
+    if (data.GetCallbackType() == XML_BEGIN) {
+        if (strcasecmp(tag, "Position") == 0) {
+            int x = data.GetIntegerAttribute("x", 0);
+            int y = data.GetIntegerAttribute("y", 0);
+            object->SetPosition(x, y);
+        } else if (strcasecmp(tag, "SelectorPos") == 0) {
+            int x = data.GetIntegerAttribute("x", -1);
+            int y = data.GetIntegerAttribute("y", -1);
+            VIGUIPage *page = builder->GetCurrentGUIPage();
+            if (page) {
+                page->SetSelectorX(x);
+                page->SetSelectorY(y);
+            }
+        } else if (strcasecmp(tag, "SelectEffect") == 0) {
+            char *type = data.GetAttribute("type");
+            if (type) {
+                if (strcasecmp(type, "scrollleft") == 0)
+                    object->SetSelectEffect(SELECTEFFECT_SCROLLLEFT);
+                else if (strcasecmp(type, "fadealpha") == 0)
+                    object->SetSelectEffect(SELECTEFFECT_FADEALPHA);
+                free(type);
+            }
+            object->SetSelectedX(data.GetIntegerAttribute("xtarget", 0));
+            object->SetSelectedAlpha(data.GetIntegerAttribute("alphatarget", 255) / 255.0f);
+        } else if (strcasecmp(tag, "ButtonPos") == 0) {
+            int x = data.GetIntegerAttribute("x", 0);
+            int y = data.GetIntegerAttribute("y", 0);
+            object->SetButtonPosition(x, y);
+        } else if (strcasecmp(tag, "ImageOffset") == 0) {
+            int x = data.GetIntegerAttribute("x", 0);
+            int y = data.GetIntegerAttribute("y", 0);
+            object->SetImageOffset(x, y);
+        } else if (strcasecmp(tag, "BGColor") == 0) {
+            float r = data.GetIntegerAttribute("r", 0) / 255.0f;
+            float g = data.GetIntegerAttribute("g", 0) / 255.0f;
+            float b = data.GetIntegerAttribute("b", 0) / 255.0f;
+            float a = data.GetIntegerAttribute("a", 0) / 255.0f;
+            object->SetBGColor(VIColor32F(r, g, b, a));
+        } else if (strcasecmp(tag, "Image") == 0) {
+            char *name = data.GetAttribute("imageName");
+            char *type = data.GetAttribute("imageType");
+            char *tile = data.GetAttribute("tile");
+            char *cap = data.GetAttribute("capTexture");
+            object->SetAlpha(data.GetIntegerAttribute("alpha", 255) / 255.0f);
+            if (name) {
+                object->SetTextureID(VIHashResourceID(name));
+                free(name);
+            } else if (type) {
+                object->SetTexture((VIUITexId)GetTextureID(type));
+                free(type);
+            }
+            if (tile) {
+                if (strcasecmp(tile, "horiz") == 0)
+                    object->SetTileType(TILETYPE_HORIZ);
+                else if (strcasecmp(tile, "vert") == 0)
+                    object->SetTileType(TILETYPE_VERT);
+                else if (strcasecmp(tile, "both") == 0)
+                    object->SetTileType(TILETYPE_BOTH);
+                free(tile);
+            }
+            if (cap) {
+                object->SetCapTexture((VIUITexId)GetTextureID(cap));
+                free(cap);
+            }
+        } else if (strcasecmp(tag, "Size") == 0) {
+            int width = data.GetIntegerAttribute("width", -1);
+            int height = data.GetIntegerAttribute("height", -1);
+            if (width != -1 && height != -1)
+                object->SetSize(width, height);
+        } else if (strcasecmp(tag, "Tileset") == 0) {
+            char *type = data.GetAttribute("type");
+            if (type) {
+                if (strcasecmp(type, "Parchment") == 0)
+                    object->SetTileSet(TILESET_PARCHMENT);
+                free(type);
+            }
+        } else if (strcasecmp(tag, "Depth") == 0) {
+            object->SetDepthLevel(data.GetIntegerAttribute("index", 0));
+        }
+    } else if (data.GetCallbackType() == XML_END) {
+        if (strcasecmp(tag, "Object") == 0) {
+            handler->PopXMLCallbackFunction();
+            VIGUIPage *page = builder->GetCurrentGUIPage();
+            if (page)
+                page->AddGUIObject(object);
+        } else if (strcasecmp(tag, "Selector") == 0) {
+            handler->PopXMLCallbackFunction();
+            VIGUIPage *page = builder->GetCurrentGUIPage();
+            if (page)
+                page->SetSelector(object);
+        }
+    }
+}
+
+void TextXMLHandler(VIXMLCallbackData data)
+{
+    VIGUIPageBuilder *builder = (VIGUIPageBuilder *)data.GetClientData();
+    if (!builder)
+        return;
+    builder->GetGenericRenderer();
+    VIUI *ui = VIWnd::mUI;
+    VIXMLHandler *handler = data.GetXMLHandler();
+    if (!handler)
+        return;
+    const char *tag = data.GetTagName();
+    if (!tag)
+        return;
+    VIGUIText *text = (VIGUIText *)builder->GetCurrentGUIObject();
+    if (!text)
+        return;
+    GUIType type = text->GetGUIType();
+    if (type != GUITYPE_TEXT && type != GUITYPE_BUTTON && type != GUITYPE_COMBOBOX)
+        return;
+    if (data.GetCallbackType() == XML_BEGIN) {
+        if (strcasecmp(tag, "TextColor") == 0) {
+            float r = data.GetIntegerAttribute("r", 0) / 255.0f;
+            float g = data.GetIntegerAttribute("g", 0) / 255.0f;
+            float b = data.GetIntegerAttribute("b", 0) / 255.0f;
+            text->SetTextColor(VIColor32F(r, g, b, 1.0f));
+            return;
+        } else if (strcasecmp(tag, "RollColor") == 0) {
+            float r = data.GetIntegerAttribute("r", 0) / 255.0f;
+            float g = data.GetIntegerAttribute("g", 0) / 255.0f;
+            float b = data.GetIntegerAttribute("b", 0) / 255.0f;
+            text->SetRollColor(VIColor32F(r, g, b, 1.0f));
+            return;
+        } else if (strcasecmp(tag, "EditLabel") == 0) {
+            char *title = data.GetAttribute("title");
+            if (title) {
+                text->SetEditLabel(FilterTokens(ui, title));
+                free(title);
+            }
+        } else if (strcasecmp(tag, "MaxChars") == 0) {
+            int size = data.GetIntegerAttribute("size", -1);
+            if (size != -1)
+                text->SetMaxChars(size);
+        } else if (strcasecmp(tag, "Shadow") == 0) {
+            char *active = data.GetAttribute("active");
+            if (active) {
+                if (strcasecmp(active, "false") == 0)
+                    text->SetShadow(false);
+                else
+                    text->SetShadow(true);
+                free(active);
+            }
+        } else if (strcasecmp(tag, "Wrap") == 0) {
+            char *mode = data.GetAttribute("mode");
+            if (mode) {
+                if (strcasecmp(mode, "true") == 0)
+                    text->SetWrapMode(true);
+                else
+                    text->SetWrapMode(false);
+                free(mode);
+            }
+        } else if (strcasecmp(tag, "Password") == 0) {
+            char *mode = data.GetAttribute("mode");
+            if (mode) {
+                if (strcasecmp(mode, "true") == 0)
+                    text->SetPassword(1);
+                else
+                    text->SetPassword(0);
+                free(mode);
+            }
+        }
+    } else if (data.GetCallbackType() == XML_END) {
+        if (strcasecmp(tag, "Text") == 0) {
+            handler->PopXMLCallbackFunction();
+            VIGUIPage *page = builder->GetCurrentGUIPage();
+            if (!page)
+                return;
+            int x = text->GetButtonX();
+            int y = text->GetButtonY();
+            if (x == -1 || y == -1)
+                page->AddGUIObject(text);
+            else
+                page->AddGUIObject(text, x, y);
+        }
+    }
+    ObjectXMLHandler(data);
 }
 
 void ButtonXMLHandler(VIXMLCallbackData data)
@@ -308,7 +583,7 @@ void ToggleXMLHandler(VIXMLCallbackData data)
         if (strcasecmp(tag, "ToggleImage") == 0) {
             char *image = data.GetAttribute("imageType");
             if (image) {
-                object->SetTexture(GetTextureID(image));
+                ((VIGUIToggleButton *)object)->SetToggleTexture((VIUITexId)GetTextureID(image));
                 free(image);
             }
             return;
@@ -328,6 +603,116 @@ void ToggleXMLHandler(VIXMLCallbackData data)
         }
     }
     ObjectXMLHandler(data);
+}
+
+void PageXMLHandler(VIXMLCallbackData data)
+{
+    VIGUIPageBuilder *builder = (VIGUIPageBuilder *)data.GetClientData();
+    if (!builder)
+        return;
+    builder->GetGenericRenderer();
+    VIUI *ui = VIWnd::mUI;
+    VIXMLHandler *handler = data.GetXMLHandler();
+    if (!handler)
+        return;
+    const char *tag = data.GetTagName();
+    if (!tag)
+        return;
+    if (data.GetCallbackType() == XML_BEGIN) {
+        if (strcasecmp(tag, "Text") == 0) {
+            char *name = data.GetAttribute("name");
+            char *value = data.GetAttribute("val");
+            char *alignment = data.GetAttribute("alignment");
+            VIGUIText *text = new VIGUIText(name, builder->GetGenericRenderer(), (VIGUIDataStore *)handler);
+            if (name)
+                free(name);
+            if (value) {
+                text->GetStringDataModel()->SetString(FilterTokens(ui, value));
+                free(value);
+            }
+            if (alignment) {
+                if (strcasecmp(alignment, "center") == 0)
+                    text->SetAlignment(ALIGNMENT_CENTER);
+                free(alignment);
+            }
+            builder->SetCurrentGUIObject(text);
+            handler->PushXMLCallbackFunction(TextXMLHandler);
+        } else if (strcasecmp(tag, "Toggle") == 0) {
+            char *name = data.GetAttribute("name");
+            VIGUIToggleButton *toggle = new VIGUIToggleButton(name, builder->GetGenericRenderer(), (VIGUIDataStore *)handler);
+            if (name)
+                free(name);
+            builder->SetCurrentGUIObject(toggle);
+            handler->PushXMLCallbackFunction(ToggleXMLHandler);
+        } else if (strcasecmp(tag, "ComboBox") == 0) {
+            bool list = false;
+            char *name = data.GetAttribute("name");
+            char *value = data.GetAttribute("val");
+            char *alignment = data.GetAttribute("alignment");
+            char *action = data.GetAttribute("action");
+            char *listMode = data.GetAttribute("listMode");
+            if (listMode && strcmp(listMode, "true") == 0) {
+                list = true;
+                free(listMode);
+            }
+            VIGUIComboBox *combo = new VIGUIComboBox(name, builder->GetGenericRenderer(), (VIGUIDataStore *)handler, list);
+            if (name)
+                free(name);
+            if (value) {
+                combo->GetStringDataModel()->SetString(FilterTokens(ui, value));
+                free(value);
+            }
+            if (alignment) {
+                if (strcasecmp(alignment, "center") == 0)
+                    combo->SetAlignment(ALIGNMENT_CENTER);
+                free(alignment);
+            }
+            if (action) {
+                combo->SetAction(action);
+                free(action);
+            }
+            builder->SetCurrentGUIObject(combo);
+            handler->PushXMLCallbackFunction(ComboXMLHandler);
+        } else if (strcasecmp(tag, "Button") == 0) {
+            char *name = data.GetAttribute("name");
+            char *value = data.GetAttribute("val");
+            char *nextPage = data.GetAttribute("nextPage");
+            char *action = data.GetAttribute("action");
+            char *alignment = data.GetAttribute("alignment");
+            VIGUIButton *button = new VIGUIButton(name, builder->GetGenericRenderer(), (VIGUIDataStore *)handler);
+            if (name)
+                free(name);
+            if (value) {
+                button->GetStringDataModel()->SetString(FilterTokens(ui, value));
+                free(value);
+            }
+            if (nextPage) {
+                button->SetNextPage(nextPage);
+                free(nextPage);
+            }
+            if (action) {
+                button->SetAction(action);
+                free(action);
+            }
+            if (alignment) {
+                if (strcasecmp(alignment, "center") == 0)
+                    button->SetAlignment(ALIGNMENT_CENTER);
+                free(alignment);
+            }
+            builder->SetCurrentGUIObject(button);
+            handler->PushXMLCallbackFunction(ButtonXMLHandler);
+        } else if (strcasecmp(tag, "Object") == 0 || strcasecmp(tag, "Selector") == 0) {
+            char *name = data.GetAttribute("name");
+            VIGUIObject *object = new VIGUIObject(name, GUITYPE_EDIT, builder->GetGenericRenderer(), (VIGUIDataStore *)handler);
+            if (name)
+                free(name);
+            builder->SetCurrentGUIObject(object);
+            handler->PushXMLCallbackFunction(ObjectXMLHandler);
+        }
+    } else if (data.GetCallbackType() == XML_END) {
+        if (strcasecmp(tag, "Text") == 0)
+            handler->PopXMLCallbackFunction();
+    }
 }
 
 void TopLevelXMLHandler(VIXMLCallbackData data)

@@ -107,7 +107,7 @@ public:
     void GoBack();
     void ForceDisconnect();
     void ParseHostsBuffer(const char *buffer);
-    int ValidateString(VIGUIPage *page, const char *text, const char *label, VIColor32F color);
+    bool ValidateString(VIGUIPage *page, const char *text, const char *const label, VIColor32F color);
     void OnKeyUp(int key);
     void DrawTick(VIUI *ui, VIVect2I at);
     int BeginEdit(VIWnd *owner, const unsigned short *title, const unsigned short *text, int length, int secret);
@@ -223,24 +223,24 @@ static int IsDigit(char c)
 #ifdef NONMATCHING
 // 54/55: the last branch is a likely one in retail.
 // At least a letter or a digit; the label takes the color otherwise.
-int VIWndGenericRenderer::ValidateString(VIGUIPage *page, const char *text, const char *label, VIColor32F color)
+bool VIWndGenericRenderer::ValidateString(VIGUIPage *page, const char *text, const char *const label, VIColor32F color)
 {
-    if (page && text) {
-        int letters = 0;
-        int digits = 0;
-        for (int i = 0; text[i]; i++) {
-            if (IsLetter(text[i]))
-                letters++;
-            else if (IsDigit(text[i]))
-                digits++;
-        }
-        if (letters || digits)
-            return 1;
-        if (!label)
-            return 0;
-        page->SetLabelTextColor(label, color);
+    if (!page || !text)
+        return false;
+    int letters = 0;
+    int digits = 0;
+    for (int i = 0; text[i]; i++) {
+        if (IsLetter(text[i]))
+            letters++;
+        else if (IsDigit(text[i]))
+            digits++;
     }
-    return 0;
+    if (!letters && !digits) {
+        if (label)
+            page->SetLabelTextColor(label, color);
+        return false;
+    }
+    return true;
 }
 #endif
 

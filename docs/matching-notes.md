@@ -1174,3 +1174,6 @@ inline of its own (`area(r)`).
 
 - **SDK code: a typedef and the tag of its struct are different types** when ee-gcc2.9 decides whether two pointers can overlap (sceSifRegisterRpc: one word).
 - SDK globals that an interrupt callback shares are volatile; the sign is a load right behind the store of the same variable.
+
+- **The compiler's output depends on the memory layout of the machine** (tables ordered by address). tools/ee-run selects the layout of old Linux; never start ee-gcc without it. Drafts from before 2026-12-29 whose rest seemed to change
+  with unrelated declarations deserve another comparison.

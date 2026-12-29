@@ -333,24 +333,22 @@ int sceInetControl(NetClient *client, int *buf, int cid, int code, void *data, i
     return result;
 }
 
-#ifdef NONMATCHING
-/* Not matching: retail shifts the size one instruction later. */
 int sceInetGetInterfaceList(NetClient *client, int *buf, int *list, int count)
 {
     int result;
+    int error;
 
     buf[0] = count;
     if (CallRpc(client, 8, buf, 4, count * 4 + 4) < 0)
         return -0x21E;
     result = buf[0];
-    if (result >= 0) {
-        result = MemcpyS(client, list, buf, 1, result * sizeof(int));
-        if (result >= 0)
-            result = buf[0];
-    }
-    return result;
+    if (result < 0)
+        return result;
+    error = MemcpyS(client, list, buf, 1, result * sizeof(int));
+    if (error < 0)
+        return error;
+    return buf[0];
 }
-#endif
 
 int sceInetInterfaceControl(NetClient *client, int *buf, int id, int code, void *data, int length)
 {
@@ -390,24 +388,22 @@ typedef struct {
     char address[16];
 } NameServer;
 
-#ifdef NONMATCHING
-/* Not matching: retail shifts the size one instruction later. */
 int sceInetGetNameServers(NetClient *client, int *buf, void *servers, int count)
 {
     int result;
+    int error;
 
     buf[0] = count;
     if (CallRpc(client, 0xB, buf, 4, (count * 16) | 4) < 0)
         return -0x21E;
     result = buf[0];
-    if (result >= 0) {
-        result = MemcpyS(client, servers, buf, 1, result * sizeof(NameServer));
-        if (result >= 0)
-            result = buf[0];
-    }
-    return result;
+    if (result < 0)
+        return result;
+    error = MemcpyS(client, servers, buf, 1, result * sizeof(NameServer));
+    if (error < 0)
+        return error;
+    return buf[0];
 }
-#endif
 
 int sceInetChangeThreadPriority(NetClient *client, int *buf, int priority)
 {

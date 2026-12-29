@@ -12978,3 +12978,10 @@ sceCdReadIOPm src/lib/sce/libcdvd.c
 sceCdLayerSearchFile src/lib/sce/libcdvd.c
 Copy__9VICSpriteR7VISceneP8VIRasterP13VISoundDeviceR9VICollidei src/engine/vicsprite_copy.cpp
 Pack__14VIHSpriteFrameR18VIHSpritePackFrame src/engine/vihspriteframe_pack.cpp
+sceInetGetInterfaceList src/lib/sce/CallRpc.c
+sceInetGetNameServers src/lib/sce/CallRpc.c
+ObjectXMLHandler__FG17VIXMLCallbackData src/engine/viguipagebuilder_handlers.cpp
+PageXMLHandler__FG17VIXMLCallbackData src/engine/viguipagebuilder_handlers.cpp
+RasterActorBBox__7VISceneR8VICamerai src/engine/viscene_actorbox.cpp
+SetResources__13VICSpriteCustR8VIRasterR12VIDictionary src/engine/vicspritecust_resources.cpp
+TextXMLHandler__FG17VIXMLCallbackData src/engine/viguipagebuilder_handlers.cpp
