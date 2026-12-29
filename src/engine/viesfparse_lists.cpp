@@ -104,8 +104,6 @@ int VIESFParse::ParseHSpriteAnimArray()
     return file->ReadEnd() < 0 ? -1 : 0;
 }
 
-#ifdef NONMATCHING
-// 89/92: retail tests the type with bne after li/lhu, ours with bnel.
 int VIESFParse::ParseHSpriteAttachments(VIHSprite &sprite)
 {
     int count;
@@ -136,15 +134,12 @@ int VIESFParse::ParseHSpriteAttachments(VIHSprite &sprite)
             return -1;
         }
         if (id) {
-            if (!dictionary->FindTyped(id, resource, index))
-                return -1;
-            if ((node == -1 ? sprite.AttachSkin(index, *scene) : sprite.Attach(index, node, *scene)) < 0)
+            if (!dictionary->FindTyped(id, resource, index) || (node == -1 ? sprite.AttachSkin(index, *scene) : sprite.Attach(index, node, *scene)) < 0)
                 return -1;
         }
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }
-#endif
 
 int VIESFParse::ParseHSpriteSpriteArray()
 {

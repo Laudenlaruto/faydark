@@ -134,8 +134,6 @@ VIWndEdit::~VIWndEdit()
         delete[] lines;
 }
 
-#ifdef NONMATCHING
-// 138/141: retail has the address of text[i] in v0, ours in the register of the length (0x010ACC58).
 void VIWndEdit::ComputeTextRows()
 {
     VIUI *ui = UI();
@@ -152,7 +150,6 @@ void VIWndEdit::ComputeTextRows()
     while (text[i]) {
         if (text[i] == ' ')
             space = i;
-        int length = &text[i] - start;
         if (text[i] == '\n') {
             lines[lineCount].start = start;
             lines[lineCount].length = &text[i] + 1 - start;
@@ -162,6 +159,7 @@ void VIWndEdit::ComputeTextRows()
             start = &text[i];
             space = 0;
         } else {
+            int length = &text[i] - start;
             memcpy(row, start, length * sizeof(unsigned short));
             row[&text[i] - start] = 0;
             if (ui->TextWidth(row) >= 389) {
@@ -189,7 +187,6 @@ void VIWndEdit::ComputeTextRows()
         lineCount++;
     }
 }
-#endif
 
 bool VIWndEdit::MoveCaretUp()
 {

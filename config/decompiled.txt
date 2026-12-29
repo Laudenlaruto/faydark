@@ -13968,3 +13968,10 @@ Tessellate__12VIRasterTessiiP12VITessVertex src/engine/virastertess_tree.cpp
 GetWidth__7VIRFontUs src/engine/virfont_width.cpp
 GetWidth__7VIRFontc src/engine/virfont_width.cpp
 CalcProfileBlend__7VIWorldRC7VIVect3R21VITerrainProfileBlend src/engine/viworld_stream.cpp
+SetPersonalLight__7VISceneifRC10VIColor32F src/engine/viscene_actorlight.cpp
+Read__5VIPadR12VIConsolePad src/engine/vipad_read.cpp
+Scale__7VIBRectRC7VIVect2 src/engine/vibrect.cpp
+ComputeTextRows__9VIWndEdit src/engine/viwndedit_move.cpp
+ParseHSpriteAttachments__10VIESFParseR9VIHSprite src/engine/viesfparse_lists.cpp
+VIUSocketRecv__FP9usocket_tPviPiP14sceInetAddressT3 src/engine/viusocket_ex.cpp
+hudRunSlider__FiiiiiUifPii src/main/hudmsgcallback.cpp

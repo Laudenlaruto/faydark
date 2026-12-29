@@ -329,7 +329,6 @@ int VIFreeUSocketEx(usocket_t *socket)
     return 0;
 }
 
-#ifdef NONMATCHING
 // 64/64: the result is in another saved register.
 int VIUSocketRecv(usocket_t *socket, void *data, int size, int *flags, sceInetAddress *address, int *port)
 {
@@ -346,13 +345,12 @@ int VIUSocketRecv(usocket_t *socket, void *data, int size, int *flags, sceInetAd
         *flags = message->flags;
         *address = message->address;
         *port = message->port;
-        ll_add_tail(&sFreeMessages, message);
         result = message->size;
+        ll_add_tail(&sFreeMessages, message);
     }
     SignalSema(ex->receiveSemaphore);
     return result;
 }
-#endif
 
 int VIUSocketSend(usocket_t *socket, const void *data, int size, int flags, sceInetAddress *address, int port)
 {

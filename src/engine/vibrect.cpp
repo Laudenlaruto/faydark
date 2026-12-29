@@ -12,15 +12,14 @@ void VIBRect::Scale(float s)
     max.ScaleAbout(c, s);
 }
 
-#ifdef NONMATCHING
-// 36/38, same size: retail loads min.x, min.y before max.x (ours min.x, max.x); as VIBBox::Scale(VIVect3).
 void VIBRect::Scale(const VIVect2 &s)
 {
-    VIVect2 c = min + max;
+    VIVect2 c;
+    c = min;
+    c += max;
     min.ScaleAbout(c, s);
     max.ScaleAbout(c, s);
 }
-#endif
 
 void VIBRect::Union(const VIBRect &b)
 {

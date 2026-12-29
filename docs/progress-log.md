@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): VIPad::Read, hudRunSlider, SetPersonalLight and others by a search after causes
+- Matched (7): SetPersonalLight__7VISceneifRC10VIColor32F, Read__5VIPadR12VIConsolePad, Scale__7VIBRectRC7VIVect2, ComputeTextRows__9VIWndEdit, ParseHSpriteAttachments__10VIESFParseR9VIHSprite, VIUSocketRecv__FP9usocket_tPviPiP14sceInetAddressT3, hudRunSlider__FiiiiiUifPii.
+- SetPersonalLight: a name for a part of an object (`const VIVect4 &up = transform.row[1]`). VIPad::Read: if and else instead of an early return. ParseHSpriteAttachments: two tests joined with ||. ComputeTextRows: a variable declared only where it is used. hudRunSlider: 4 is a variable, the right edge is worked out in steps (0x1c3aac to 0x1c3abc). VIUSocketRecv: the message goes back to the free list after its size is read. VIBRect::Scale: as VIBBox::Scale.
+
 ## 2026-12-29 (interactive): VIRasterTess, VIRaster, VINameSprite, VIRFont, VIESFParse, CalcProfileBlend
 - Matched (16): ParseWorldZoneProxies__10VIESFParseR7VIWorld, ParseSimpleSubSpriteObj__10VIESFParse, ParseSurfaceObj__10VIESFParse, RasterDeferred__12VINameSpriteR8VIRaster, Raster__12VINameSpriteR8VICameraR7VISceneR8VIRasterUi, AddMaterial__8VIRasteriPP10_sceDmaTag, CalcClipToScreen__8VIRaster, Pick__8VIRasterR13VIPickSegmentiR7VIVect3N23, PointInTriangle__8VIRasterR7VIVect3R7VIPlaneT1N21, CalcCenteredStringScreenRect__8VIRasteriRC7VIVect3PCcR6VIRect, InitTree__12VIRasterTess, StoreResult__12VIRasterTessiP12VITessVertex, Tessellate__12VIRasterTessiiP12VITessVertex, GetWidth__7VIRFontUs, GetWidth__7VIRFontc, CalcProfileBlend__7VIWorldRC7VIVect3R21VITerrainProfileBlend.
 - VIRasterTess (3), VIRaster (5), VINameSprite (2), VIRFont::GetWidth (2), VIESFParse (3), VIWorld::CalcProfileBlend. libxml2's xmlParsePI, xmlParseCDSect and xmlParseSystemLiteral: the source is right, the difference is the compiler's memory layout (src/lib/libxml2/README.md).

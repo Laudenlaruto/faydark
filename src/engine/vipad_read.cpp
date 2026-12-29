@@ -47,10 +47,6 @@ public:
     int state;                  // 0x58
 };
 
-#ifdef NONMATCHING
-// 281/282: retail works out the address of the last text's pointer two instructions later. (As void, printf's callers here agree better.)
-// In the last scheduling pass the address and the -1 of `actuators` are worth the same in retail (then the -1 comes first); here the address is worth one step more.
-// Types of the names and of the fields, orders of the stores, a function for the reset: 57 forms, none better.
 int VIPad::Read(VIConsolePad &pad)
 {
     static char act_align[6] = { 0, 1, -1, -1, -1, -1 };
@@ -84,44 +80,44 @@ int VIPad::Read(VIConsolePad &pad)
         }
         if (id != 7) {
             scePadSetMainMode(port, slot, 1, 3);
-            return 0;
+        } else {
+            if (scePadRead(port, slot, data) <= 0 || data[0])
+                return 0;
+            pad.rightX = ScaleStick(data[4]);
+            pad.rightY = ScaleStick(data[5]);
+            pad.leftX = ScaleStick(data[6]);
+            pad.leftY = ScaleStick(data[7]);
+            pad.up = (~data[3] >> 4) & 1;
+            pad.down = (~data[3] >> 7) & 1;
+            pad.left = (~data[3] >> 6) & 1;
+            pad.right = (~data[3] >> 5) & 1;
+            pad.square = (~data[2] >> 7) & 1;
+            pad.cross = (~data[2] >> 6) & 1;
+            pad.circle = (~data[2] >> 5) & 1;
+            pad.triangle = (~data[2] >> 4) & 1;
+            pad.l3 = (~data[3] >> 2) & 1;
+            pad.select = (~data[3] >> 3) & 1;
+            pad.start = ~data[3] & 1;
+            pad.r3 = (~data[3] >> 1) & 1;
+            pad.r1 = (~data[2] >> 3) & 1;
+            pad.l2 = ~data[2] & 1;
+            pad.r2 = (~data[2] >> 1) & 1;
+            pad.l1 = (~data[2] >> 2) & 1;
+            return 1;
         }
-        if (scePadRead(port, slot, data) <= 0 || data[0])
-            return 0;
-        pad.rightX = ScaleStick(data[4]);
-        pad.rightY = ScaleStick(data[5]);
-        pad.leftX = ScaleStick(data[6]);
-        pad.leftY = ScaleStick(data[7]);
-        pad.up = (~data[3] >> 4) & 1;
-        pad.down = (~data[3] >> 7) & 1;
-        pad.left = (~data[3] >> 6) & 1;
-        pad.right = (~data[3] >> 5) & 1;
-        pad.square = (~data[2] >> 7) & 1;
-        pad.cross = (~data[2] >> 6) & 1;
-        pad.circle = (~data[2] >> 5) & 1;
-        pad.triangle = (~data[2] >> 4) & 1;
-        pad.l3 = (~data[3] >> 2) & 1;
-        pad.select = (~data[3] >> 3) & 1;
-        pad.start = ~data[3] & 1;
-        pad.r3 = (~data[3] >> 1) & 1;
-        pad.r1 = (~data[2] >> 3) & 1;
-        pad.l2 = ~data[2] & 1;
-        pad.r2 = (~data[2] >> 1) & 1;
-        pad.l1 = (~data[2] >> 2) & 1;
-        return 1;
-    }
-    if (IsReady()) {
+    } else {
+        if (IsReady()) {
+            power[0] = 0;
+            power[1] = 0;
+            scePadSetActDirect(port, slot, power);
+        }
         power[0] = 0;
         power[1] = 0;
-        scePadSetActDirect(port, slot, power);
+        vibrating = 0;
+        stopTime = 0;
+        stopTimeHf = 0;
+        actuators = -1;
+        printf("pad not ready (%s)\n", names[now]);
     }
-    power[0] = 0;
-    power[1] = 0;
-    vibrating = 0;
-    stopTime = 0;
-    stopTimeHf = 0;
-    actuators = -1;
-    printf("pad not ready (%s)\n", names[now]);
     return 0;
 }
-#endif
