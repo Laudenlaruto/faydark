@@ -13950,3 +13950,5 @@ lumpLoadGlob__FPc src/main/resource.cpp
 GetAsciiCode                                  src/lib/lgkbm/lgkbdread.c
 GetInput__9VIConsolePiPvi                     src/engine/viconsole_input.cpp
 sceGsResetGraph                               src/lib/sce/libgraph.c
+monsterSpawn__FPPcG6Point3sb src/main/addpmlist.cpp
+CalcRadialLoc__19VIRadialFloraSystemG7VIVect3R16VIRadialFloraLoc src/engine/viradialflora_location.cpp

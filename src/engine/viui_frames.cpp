@@ -11,6 +11,7 @@ VIUITexture *GetUITexture(VIUITexId id);
 
 #ifdef NONMATCHING
 // 270/272: in the place of the left edge retail takes the address of the sum before it stores the offset.
+// Not it: the class VIVect2I (32 forms of its constructors, copy and operator+), the form of the call (39), a function for the sum (16).
 int VIUI::BlitFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIAlphaBlendMode mode, float alpha, unsigned char left)
 {
     VIVect2I begin;

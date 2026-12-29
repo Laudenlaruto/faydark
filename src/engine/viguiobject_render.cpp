@@ -61,6 +61,9 @@ public:
 
 #ifdef NONMATCHING
 // 77/317, 309 aligned without registers: retail loads the texture from the stack again before each call.
+// 50 rows by exact comparison. It is not a question of types: the texture has no register in retail (the load before BlitRect stands without a store in front
+// of it). One more register is taken there: the station (t0) and its ui (t5) do not share one, as they do here. The 3 of `tileType == TILE_BOTH` is loaded
+// at the start of the block (0x01031568); with a variable for the blend mode, set before it, that load comes out, but nothing else changes.
 void VIGUIObject::Render(float time)
 {
     VIStation *station = (VIStation *)renderer->GetAppPtr();

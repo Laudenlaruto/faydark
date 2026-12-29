@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): monsterSpawn, CalcRadialLoc; notes on the HUD and engine drafts
+- Matched (2): monsterSpawn__FPPcG6Point3sb, CalcRadialLoc__19VIRadialFloraSystemG7VIVect3R16VIRadialFloraLoc.
+- monsterSpawn: isTypeSeparator takes an int and is given an unsigned char (lbu at 0x26ade4 and 0x26af14), and the bracket loop is `while (depth)`. CalcRadialLoc: a variable holds the 1 both numbers are compared with (li at 0x10d5708, before the first call; compared at 0x10d57a8 and 0x10d57b8).
+- Vehicle::getNewRotAndPos stays a draft: exact only with two multiplications by 1.0 that retail does not show; what it lacks are four memory accesses in front of the barrier at 0x271f88.
+
 ## 2026-12-29 (interactive): Names for creatures, network play, skills and animation; nameless data as source; doAutoPitch
 - Matched (10): doAutoPitch__6Camera, SetSkyColor__12VIAtmosphereR7VISceneRC9VIColor32, Play__19VISpellEffectSystemiUiiiPi, quatTransform__FP6Point3P4QuatT0, lightSetupAmbientWorld__FP6Packeti, matMakeTransYaw__FP8Matrix34G6Point3s, matMakeTransYawScale__FP8Matrix34G6Point3sf, matMakeYPRScale34_ReallySlow__FP8Matrix34G6Point3sssf, iatan2__Fff, lumpLoadGlob__FPc.
 - Names, each read from its uses: animComponent (weightIn, weightOut, position, nextEvent), Creature (resist, species, glowColor, pendingDamage ...), CreatureFlash (burnTime, shockTime, charmTime), NetPartner (lead, trueFrame, silentFrames, kicked, outOfSync ...), Skill (flags, kind), SkillTree (level).

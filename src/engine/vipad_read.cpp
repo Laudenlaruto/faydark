@@ -49,6 +49,8 @@ public:
 
 #ifdef NONMATCHING
 // 281/282: retail works out the address of the last text's pointer two instructions later. (As void, printf's callers here agree better.)
+// In the last scheduling pass the address and the -1 of `actuators` are worth the same in retail (then the -1 comes first); here the address is worth one step more.
+// Types of the names and of the fields, orders of the stores, a function for the reset: 57 forms, none better.
 int VIPad::Read(VIConsolePad &pad)
 {
     static char act_align[6] = { 0, 1, -1, -1, -1, -1 };

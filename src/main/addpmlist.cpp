@@ -177,7 +177,7 @@ static inline int randomBelow(int n)
     return (int)(n * randomFraction());
 }
 
-static inline int isTypeSeparator(char c)
+static inline int isTypeSeparator(int c)
 {
     return c == ',' || c == '-';
 }
@@ -726,10 +726,6 @@ void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, cha
 }
 #endif
 
-#ifdef NONMATCHING
-// NONMATCHING: 525 of 528 instructions, same size: retail loads the character isTypeSeparator tests with lbu (0x26ade0..0x26af14), also right
-// after the test for '(', where we keep the lb of that test. With `(unsigned char)` and an int parameter all instructions are right, but list and i
-// change registers.
 // Spawns the monsters a spawn point's tags describe: with probability "chance", between "countmin" and "countmax" of the types
 // listed by "type=" (a count of types, then each with an optional ';' list in parentheses and, after '-', the letters 'o'
 // (spawn once) and 'a' (always spawn)).
@@ -804,7 +800,7 @@ void monsterSpawn(char **tags, Point3 pos, short heading, bool filter)
                 i++;
             }
             int depth = 1;
-            do {
+            while (depth) {
                 switch (list[i]) {
                 case '(':
                     depth++;
@@ -814,9 +810,9 @@ void monsterSpawn(char **tags, Point3 pos, short heading, bool filter)
                     break;
                 }
                 i++;
-            } while (depth);
+            }
         } else {
-            while (!isTypeSeparator(list[i]) && list[i])
+            while (!isTypeSeparator((unsigned char)list[i]) && list[i])
                 i++;
             if (list[i] == '-') {
                 i++;
@@ -888,7 +884,6 @@ void monsterSpawn(char **tags, Point3 pos, short heading, bool filter)
         spawn(pos, radius, line, heading, found, filter, tags, clearRadius);
     }
 }
-#endif
 
 // Whether a monster of this name spawns with a variable radius: the scorpion, the beetles and the ant.
 int getVariableradius(const char *name)

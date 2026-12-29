@@ -126,10 +126,11 @@ int VIRadialFloraSystem::CreateSwatch(int index, VIRadialFloraLoc &at)
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
 
-#ifdef NONMATCHING
-// 93/111: retail has the 1 of the test in a register from the start, and two floats the other way round.
+// Retail sets a register to 1 at the start (0x010D5708), before CalcWorldGridOffset is called, and compares both
+// numbers with it (0x010D57A8, 0x010D57B8). With the 1 written into the tests it is set later, and two floats change places.
 int VIRadialFloraSystem::CalcRadialLoc(VIVect3 location, VIRadialFloraLoc &at)
 {
+    int undivided = 1;          // the rows or columns of a world that is one square
     int row;
     int column;
     VIVect3 offset;
@@ -142,7 +143,7 @@ int VIRadialFloraSystem::CalcRadialLoc(VIVect3 location, VIRadialFloraLoc &at)
     at.cell[1] = (int)(offset[0] * (1.0f / CELL));
     if (offset[0] < 0.0f)
         at.cell[1]--;
-    if (scene->GetWorldGridNumRows() != 1 && scene->GetWorldGridNumCols() != 1) {
+    if (scene->GetWorldGridNumRows() != undivided && scene->GetWorldGridNumCols() != undivided) {
         at.cell[0] = MIN(MAX(at.cell[0], -25), 24);
         at.cell[1] = MIN(MAX(at.cell[1], -25), 24);
     }
@@ -152,4 +153,3 @@ int VIRadialFloraSystem::CalcRadialLoc(VIVect3 location, VIRadialFloraLoc &at)
         at.zone = -1;
     return 0;
 }
-#endif

@@ -280,6 +280,8 @@ inline int clearBackground(unsigned int color)
 // 304 of 414. Retail has the block of the failure in front of the loop, takes the addresses of DISPFB2, DISPLAY2 and DISPLAY1 out of the
 // loop (kept on the stack), and differs in registers for it. Tried for the block: while, for, do, goto, return and break behind it,
 // functions expanded in place; none moves it.
+// 111 rows by exact comparison. The picture as the condition of a loop (`while (startPicture() < 0) { failure }`), which has the shape of retail's branch
+// back to the block: 105, but the block still does not move. The three addresses follow from the loop's length, so they wait for the block as well.
 void playPss(int (*read)(void *, int), PssWork *work, int (*stop)())
 {
     sceMpeg mpeg;

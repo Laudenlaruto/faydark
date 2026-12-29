@@ -39,6 +39,7 @@ public:
 #ifdef NONMATCHING
 // 328/334: only the registers in which spilled values are loaded, from 0x30C on: retail is one further in their rotation, so one more
 // value was loaded before that and not needed in the end. The order of the two addresses at 0x344 follows from it.
+// 61 forms of `single` (int, bool, a member function with one to three returns, the other sense, a switch that is always 1): none better.
 static inline int Differ(const VIVect2I &a, const VIVect2I &b) { return a.x != b.x || a.y != b.y; }
 
 int VIRadialFloraSystem::Update(const VIVect3 &at)

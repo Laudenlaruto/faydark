@@ -1221,3 +1221,5 @@ inline of its own (`area(r)`).
 
 - Nameless data (D_...) was mostly source: a local array with initial values, or a strcpy/strcmp the compiler expanded. Only three addresses lay inside a named object. Tools: build/t/search/sigs.py (stale drafts by name and parameters), cntf.py (uses of nameless fields per struct), nmall.py (compiles every file with drafts).
 - The scheduler of this compiler counts the memory accesses in a straight run: the first store that finds more than 32 waiting becomes a barrier for every access around it. One access more or less in front moves the barrier and changes order and registers far behind. Suspect it when a long run of loads and stores goes wrong far from the real difference; build/t/search/memc.py prints the count (getNewRotAndPos lacks 4 in front, getTweeks 2).
+
+- A constant that is only compared, but loaded long before the comparison, comes from a variable that holds it (CalcRadialLoc).
