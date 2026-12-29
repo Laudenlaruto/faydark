@@ -71,8 +71,8 @@ Froglock::Froglock(Point3 pos, short heading, char **tags, char *name) : Creatur
     radius = 18.0f;
     createdFrame = frameNm;
     flags64 |= 0x8000LL << 18;
-    f58[3] = 0.15f;
-    fAC = 9;
+    resist[3] = 0.15f;
+    species = 9;
     moveSpeed = 0.0f;
     damageTaken = 0.0f;
     active = 0;

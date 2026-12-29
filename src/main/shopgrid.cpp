@@ -130,6 +130,8 @@ inline void clearMenu(screenStruct *s)
 
 // Draft, 1273 of 1280 with an empty debug macro between msgInvItemSetAttributes and msgInventoryGridDropItem (retail keeps the store of
 // `mode`, 0x128c, between those two calls; without the macro it goes above both). Left: retail reads s->stoneColumn before that store.
+// In retail's order after the first scheduling pass the column and the setting of `mode` have changed places: the column must have been worth more
+// there (a step more behind it), or `mode` waited for something in the block. 28 more forms of the call and of the place of `mode = 2` change nothing.
 // Runs the item grid of a screen of player `p` for a frame. `mode`: 0 buying, 1 selling, 2 the inventory, 3 the inventory while a
 // stone is chosen that is to be worked into the item picked next; `side` is the half of the screen. The cell under the mouse is what
 // the buttons act on.

@@ -6,7 +6,7 @@
 SkillArchery::SkillArchery() : Skill(30, 3)
 {
     name = "archery";
-    f04 = 0;
+    flags = 0;
 }
 
 void SkillArchery::initRamps()

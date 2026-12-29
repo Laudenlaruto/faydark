@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Names for creatures, network play, skills and animation; nameless data as source; doAutoPitch
+- Matched (10): doAutoPitch__6Camera, SetSkyColor__12VIAtmosphereR7VISceneRC9VIColor32, Play__19VISpellEffectSystemiUiiiPi, quatTransform__FP6Point3P4QuatT0, lightSetupAmbientWorld__FP6Packeti, matMakeTransYaw__FP8Matrix34G6Point3s, matMakeTransYawScale__FP8Matrix34G6Point3sf, matMakeYPRScale34_ReallySlow__FP8Matrix34G6Point3sssf, iatan2__Fff, lumpLoadGlob__FPc.
+- Names, each read from its uses: animComponent (weightIn, weightOut, position, nextEvent), Creature (resist, species, glowColor, pendingDamage ...), CreatureFlash (burnTime, shockTime, charmTime), NetPartner (lead, trueFrame, silentFrames, kicked, outOfSync ...), Skill (flags, kind), SkillTree (level).
+- The nameless data of src/main is written as source again: local tables, the five skill trees, the default lights, expanded strcpy and strcmp. HaloDef corrected: a colour and a size, 8 bytes; modelSetHalo takes an array.
+- Camera::doAutoPitch: the retry is a goto (with any loop the compiler takes the 0.0 out; retail loads it inside, 0x26dca8); min.s and max.s through the file's helpers, seven places.
+- tools/match.py: objdump leaves out runs of zero words (nop) unless it gets -z; listings counted addresses too low behind them. The full build compares bytes and was never affected.
+
 ## 2026-12-29 (interactive): One header each for VIColor32, VIColor32F, VITimer, VIString, VILNode and VILList
 - Matched (2): _VIAlert, GetLocalTime__11VITimeOfDayPci.
 - Engine: one complete header each for VIColor32F, VIColor32 (vicolor.h), VITimer (vitimer.h), VIString, VILNode and VILList (vilist.h) in place of 230 partial texts; _VIAlert and VITimeOfDay::GetLocalTime are exact by that alone.

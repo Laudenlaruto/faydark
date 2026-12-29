@@ -6,7 +6,7 @@
 SkillDodge::SkillDodge() : Skill(30, 3)
 {
     name = "dodge";
-    f04 = 0;
+    flags = 0;
 }
 
 void SkillDodge::initRamps()

@@ -26,9 +26,9 @@ BlackWidow::BlackWidow(Point3 pos, short h, char **tags, char *name)
     createdFrame = frameNm;
     radius = 15.0f;
     speedScale = 0.5f;
-    fAC = 0x12;
+    species = 0x12;
     flags64 |= 0x8000001000LL;
-    f58[2] = 0.9f;
+    resist[2] = 0.9f;
     active = 0;
     state = 0;
     f3CC = 0;

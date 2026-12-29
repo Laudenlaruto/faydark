@@ -31,7 +31,7 @@ void *findCutDialog(void)
     return dialog;
 }
 
-// The minimum and maximum as the EE computes them (constant first in retail: 0x187d68, 0x187d70; 0x18c82c, 0x18c830).
+// The minimum and maximum as the EE computes them (constant first in retail: 0x187d68, 0x187d70; 0x18c850, 0x18c854).
 static inline float minF(float a, float b)
 {
     float r;

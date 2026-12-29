@@ -1017,7 +1017,7 @@ struct statePacket {
 };
 struct NetPartnerSync {
     char pad0000[0x44D7];
-    char f44D7;                 // 0x44D7: state packet mismatch seen
+    char outOfSync;             // 0x44D7: a state of his did not agree with ours
     char pad44D8[0x44E0 - 0x44D8];
 };
 extern char MC_Debug;
@@ -1043,7 +1043,7 @@ void compareStatePackets(statePacket *a, statePacket *b, int idx)
             int bl = (eRandState >> 16) & 0xff;
             engineSetScreenColor(r, g, bl, 128);
         }
-        ((NetPartnerSync *)partners)[idx].f44D7 = 1;
+        ((NetPartnerSync *)partners)[idx].outOfSync = 1;
     }
 }
 

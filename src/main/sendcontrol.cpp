@@ -23,7 +23,7 @@ void sendControlPacket(int who, int from, int to, int kind, int me, CCompress &c
         PUT(p, localPlayer(0));
     int more = to - from;
     PUT(p, more + 1);
-    int behind = partners[who].f44BC - to;
+    int behind = partners[who].lastFrame - to;
     PUT(p, behind);
     CCompress c = compressor;
     if (!direct) {

@@ -84,14 +84,14 @@ UndeadKnight::UndeadKnight(Point3 at, short h, char **tags) : Creature(at, h, ud
     turnSpeed = 1.2f;
     radius = 20.0f;
     createdFrame = frameNm;
-    fAC = 0x10;
+    species = 0x10;
     flags64 |= 0x2020020000LL;
     hasWeapon = 1;
     hasShield = 1;
-    f58[0] = -0.2f;
-    f58[3] = 1.0f;
-    f58[2] = 1.0f;
-    f58[4] = 0.3f;
+    resist[0] = -0.2f;
+    resist[3] = 1.0f;
+    resist[2] = 1.0f;
+    resist[4] = 0.3f;
     speedScale = 1.3f;
     moveSpeed = 0.0f;
     damageTaken = 0.0f;
@@ -305,13 +305,13 @@ UndeadKnightClone::UndeadKnightClone(Point3 at, short h, char **tags) : Creature
     f9FC = 1;
     radius = 20.0f;
     createdFrame = frameNm;
-    fAC = 0x10;
+    species = 0x10;
     fA88 = 1;
     flags64 |= 0x2202002LL << 16;
-    f58[0] = -0.2f;
-    f58[3] = 1.0f;
-    f58[2] = 0.6f;
-    f58[4] = 0.3f;
+    resist[0] = -0.2f;
+    resist[3] = 1.0f;
+    resist[2] = 0.6f;
+    resist[4] = 0.3f;
     speedScale = 1.3f;
     if (!strcmp(levelName + 0x51, "battle3"))
         setParameters(1.4f, 1.2f, 1.0f, 1.0f, 0.01f, 1);

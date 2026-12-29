@@ -160,12 +160,12 @@ MummyKing::MummyKing(Point3 pos, short heading, char **tags) : Creature(pos, hea
     radius = 25.0f;
     createdFrame = frameNm;
     flags64 |= 0x820010000LL;
-    f58[0] = (-0.2f);
-    f58[3] = 0.7f;
-    f58[2] = 0.6f;
+    resist[0] = (-0.2f);
+    resist[3] = 0.7f;
+    resist[2] = 0.6f;
     speedScale = 1.0f;
     weapon = 0xE;
-    f58[4] = 0.3f;
+    resist[4] = 0.3f;
     moveSpeed = 0;
     damageTaken = 0;
     active = 0;

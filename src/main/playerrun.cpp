@@ -234,7 +234,7 @@ void Player::castNewStyle(spellStruct *spell)
     if (castDelay > 0 || !spell || strcmp(spell->name, "newstyle"))
         return;
     SkillHead *skill = skills[spell->skill];
-    if (!(skill->f04 & 1) && (flags & 0x20000))
+    if (!(skill->flags & 1) && (flags & 0x20000))
         return;
     if (!skill->canUse(this))
         return;
@@ -264,7 +264,7 @@ void Player::castNewStyle(spellStruct *spell)
             delete s;
         } else {
             addSpell(s);
-            if (skill->f08 == 1)
+            if (skill->kind == 1)
                 listOnewayLink(&castSpell, &s->list04, s);
         }
     }
@@ -537,11 +537,11 @@ void Player::msg_run()
         break;
     case PLAYER_WAR_CRY:
         playerAdvanceAnimation(1.0f);
-        if (f0FC == frameNm - 30)
+        if (glowFrame == frameNm - 30)
             new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 36.0f), 255.0f, 155.0f, 0.0f, -96.0f, 0.0f, 0.0f, 0.0f, 0.0f,
                                                               180.0f, 144.0f, 0.0f, 5.0f, this, 0);
         if (!(animation.status & 0x20)) {
-            f0FC = frameNm;
+            glowFrame = frameNm;
             action = PLAYER_IDLE;
             animation.slots[animation.count - 1].weightOut = 1.0f;
             animation.slots[animation.count - 1].weightOutStep = -0.08333333f;
@@ -685,7 +685,7 @@ void Player::msg_run()
                             animAddOneShot(&animation, (AnimationHeader *)lumpFindResource(resources->id, name), 0.1f, 0.1f, 0x22);
                             timers[2] = 780;
                             action = PLAYER_WAR_CRY;
-                            f0FC = frameNm;
+                            glowFrame = frameNm;
                             break;
                         }
                     } else if (s->skill == 37) {
@@ -1496,14 +1496,14 @@ void Player::msg_run()
             if (netNetworkMode)
                 from = 0.5f;
             if (castStage == 0 && which < 0) {
-                if (k->f08 != 6)
+                if (k->kind != 6)
                     animAddTransitionTo(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 13].anim, 0.1f, 0x8003);
                 castStage = 1;
             } else if (castStage == 1) {
-                if (k->f08 == 6 || animation.slots[which].weightIn >= from) {
+                if (k->kind == 6 || animation.slots[which].weightIn >= from) {
                     castStage = 2;
                     castNewStyle((spellStruct *)s);
-                    if (k->f08 == 0) {
+                    if (k->kind == 0) {
                         animation.slots[which].weightOut = minF(animation.slots[which].weightOut, 1.0f);
                         animation.slots[which].weightOutStep = -0.05833333f;
                     }
@@ -1575,10 +1575,10 @@ void Player::msg_run()
         } else if (s->kind == 0) {
             if (castStage == 0) {
                 if (s->skill == 26) {
-                    f0FC = actionFrame;
+                    glowFrame = actionFrame;
                     player[slot].creature->timers[11] = 41;
                 } else if (s->skill == 27) {
-                    f0FC = actionFrame;
+                    glowFrame = actionFrame;
                     new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 36.0f), 255.0f, 100.0f, 255.0f, -96.0f, 0.0f, 0.0f, 0.0f,
                                                                       0.0f, 48.0f, 353.0f, 0.0f, 1.0f, 0, 0);
                     player[slot].creature->timers[13] = s->cooldown;

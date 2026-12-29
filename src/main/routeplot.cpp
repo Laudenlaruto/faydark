@@ -49,6 +49,11 @@ int rlcompare(const void *a, const void *b);     // by RouteLink::dist (gameobje
 //  - 0x4264: the constant -1 is loaded a few instructions earlier.
 //  - 0x4744: retail works out nodes + to * 64 + 0x30 ahead of the distance to a neighbour, as if the loop read a field of that
 //    node (count, heapIndex, next or parent) and did not use it.
+// Tests only, not in the code (rows of the exact comparison; this version: 881): 80 bytes of plain data in the empty loop over the neighbours (an
+// array that nothing uses) give 438 and retail's frame; five unused Point3, which take as much, give 836. With an unused read of the neighbour's count in
+// the search loop as well: 255. Nearly all of those seem to follow from 0x1FFC (and its copy), where retail keeps the address of a Point3 of routeConnect
+// in the loop and ours moves it out. Assumed, not proved: the loop pass weighs the loop's length (848 instructions here) against a limit that falls with
+// every value moved, so retail's loop was longer at that moment.
 inline double fabs(double x) { return __builtin_fabs(x); }
 
 // Puts a lattice point into routeLinks (sorted by distance) if it is nearer than the last one there.

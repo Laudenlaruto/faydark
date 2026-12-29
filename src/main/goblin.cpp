@@ -489,11 +489,11 @@ void Goblin::initType(bool flag)
         speedScale = 1.4f;
         setParameters(1.6f, 1.4f, 1.5f, 1.4f, 1.5f, !flag);
         flags64 |= 0x8000LL << 22;
-        f58[3] = 0.2f;
+        resist[3] = 0.2f;
     } else if (state == 2) {
         setParameters(2.0f, 1.6f, 0.7f, 1.4f, 1.6f, !flag);
         flags64 |= 0x8000LL << 22;
-        f58[3] = 0.2f;
+        resist[3] = 0.2f;
     } else if (state == 4) {
         setParameters(0.8f, 0.8f, 0.7f, 0.8f, 0.8f, !flag);
         flags64 |= 0x8000LL << 18;
@@ -508,7 +508,7 @@ void Goblin::initType(bool flag)
         }
     } else if (state == 5) {
         setParameters(0.8f, 1.0f, 0.7f, 1.0f, 1.6f, !flag);
-        f58[4] = 0.2f;
+        resist[4] = 0.2f;
         glowType = 6;
         flags64 |= 0x8000LL << 19;
     }

@@ -144,7 +144,7 @@ int getFeatCost(int p, int node)
 {
     PlayerGold *g = &player[p];
     SkillTree *t = &gSkillTree[g->charClass];
-    int level = t->nodes[node].props.f22;
+    int level = t->nodes[node].props.level;
     int rank = playerGetFeatRank(p, t->nodes[node].props.featId);
     if (level < 5)
         return rank * level + level;
@@ -167,6 +167,8 @@ void displayQuestInfo(questStruct *quest, int p)
 // Draft, 121/144 aligned, 0x220 vs 0x240: retail has a separate `language == 3` case that zeroes the two offsets (already zero:
 // written out, ours turns the whole thing into conditional moves), builds the heading's y with a branch where ours uses a
 // movn, and keeps the usprintf calls in the same order.
+// Tests only, not in the code: if the arm of `shift` holds one thing more that dies late (or its condition has a second part that is only seen to be
+// true late, as `dx >= 0`), everything from 0x1bc808 on is exact (xori s4,0 at 0x1bc848). The arms of the language seem to lack such a value too.
 // Prints a line of the character sheet: the label `text`, right-aligned at a column of the screen of player `which`, and
 // the number `value` beside it (right-aligned, or centred when `centered` is set); `row` picks the place (-6/-5 the headings
 // at the top, 1-4 the four ability rows, -2 the points line, any other the main block) and `shift` moves the label up.
@@ -711,7 +713,7 @@ void displayResistances(int p)
         int y = s->y + pos[i][1] + 0xBC;
         if (i != 0) {
             char buf[0x40];
-            sprintf(buf, "%d%%", (int)(g->creature->f58[i - 1] * 100.0f + 0.5f));
+            sprintf(buf, "%d%%", (int)(g->creature->resist[i - 1] * 100.0f + 0.5f));
             fontPrintCentered(x, y, buf, 10000);
         } else {
             fontPrintCenteredu(pos[i][0] + p * 320, pos[i][1], textGetString(names[i]), 1000000);

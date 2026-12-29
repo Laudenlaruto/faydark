@@ -33,7 +33,7 @@ int SkillConvertUndead::canCast(Creature *c)
     objectFindInBox(lo, hi, list, 512);
     for (int i = 0; list[i]; i++) {
         if (c->isEnemy(list[i])) {
-            if ((signed char)((Creature *)list[i])->fAC == 0x10)
+            if ((signed char)((Creature *)list[i])->species == 0x10)
                 return 1;
         }
     }

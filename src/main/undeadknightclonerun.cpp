@@ -173,8 +173,8 @@ void UndeadKnightClone::msg_run()
                 Point3 vel;
                 inSphere(this, &vel);
                 vel *= 24.0f;
-                if (fE4 != 0.0f) {
-                    Point3 drift(icos(heading) * fE4, isin(heading) * fE4, 0.0f);
+                if (bodyOffset != 0.0f) {
+                    Point3 drift(icos(heading) * bodyOffset, isin(heading) * bodyOffset, 0.0f);
                     from += drift;
                 }
                 P_AddParticle(&udkParticle4, &from, &vel, 0.0f);
@@ -225,8 +225,8 @@ void UndeadKnightClone::msg_run()
             Point3 vel;
             inSphere(this, &vel);
             vel *= 12.0f;
-            if (fE4 != 0.0f) {
-                Point3 drift(icos(heading) * fE4, isin(heading) * fE4, 0.0f);
+            if (bodyOffset != 0.0f) {
+                Point3 drift(icos(heading) * bodyOffset, isin(heading) * bodyOffset, 0.0f);
                 from += drift;
             }
             P_AddParticle(&udkParticle3, &from, &vel, 0.0f);

@@ -56,7 +56,7 @@ Demon::Demon(Point3 pos, short h, char **tags) : Creature(pos, h, demonResourceM
 {
     turnSpeed = 0.8f;
     radius = 20.0f;
-    f58[1] = -0.25f;
+    resist[1] = -0.25f;
     createdFrame = frameNm;
     flags64 |= 0x8001LL << 18;
     moveSpeed = 0.0f;
@@ -65,7 +65,7 @@ Demon::Demon(Point3 pos, short h, char **tags) : Creature(pos, h, demonResourceM
     state = 0;
     f100 = 0;
     f3C4 = 0;
-    f58[0] = 1.0f;
+    resist[0] = 1.0f;
     if ((int)eRand() * 0.0000152587890625f < 0.5f)
         fD0 = (GameObject *)((eRand() & 3) + 1);
     initAttackVariant();

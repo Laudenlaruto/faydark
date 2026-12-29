@@ -75,7 +75,7 @@ inline int getFeatCost(int p, int node)
 {
     PlayerGold *g = &player[p];
     SkillTree *t = &gSkillTree[g->charClass];
-    int level = t->nodes[node].props.f22;
+    int level = t->nodes[node].props.level;
     int rank = playerGetFeatRank(p, t->nodes[node].props.featId);
     if (level < 5)
         return rank * level + level;
@@ -255,7 +255,7 @@ void statsRunSkillTree(int p)
                     if (playerGetFeatRank(who, e->id) > 0 && e->id == 0x20000)
                         learned = 1;
                 } else {
-                    if (playerGetSkillRank(who, e->id) > 0 && skills[(int)e->id]->f08 != 3)
+                    if (playerGetSkillRank(who, e->id) > 0 && skills[(int)e->id]->kind != 3)
                         learned = 1;
                 }
                 if (pd->pressed & infoButton) {

@@ -14,9 +14,9 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     Point3 at = pos;
     at.z = f3C;
     int state = 0;
-    if (fE4 != 0.0f) {
-        at.x += icos(heading) * fE4;
-        at.y += isin(heading) * fE4;
+    if (bodyOffset != 0.0f) {
+        at.x += icos(heading) * bodyOffset;
+        at.y += isin(heading) * bodyOffset;
     }
     matMakeTransYawScale(&mat, at, heading + 0x4000, speedScale);
     float halfHeight = height * 0.5f;
@@ -134,7 +134,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     }
     if (state) {
         int lim = (int)(scale * 60.0f);
-        if (lim >= frameNm - f0FC) {
+        if (lim >= frameNm - glowFrame) {
             fxRunCreatureGlow(this, model, &animation, pos, heading, &fx, 0.0f, 1.0f, 0.0f,
                               inner, outer, 0, scale, offset);
         } else if (lim >= timers[state]) {

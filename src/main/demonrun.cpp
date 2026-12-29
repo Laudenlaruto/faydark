@@ -247,7 +247,7 @@ void Demon::msg_run()
         break;
     case 10:
         move2(Point3(0.0f, 0.0f, 0.0f));
-        fxRunCreatureFire((_modelHeader *)resources[1].anim, &animation, pos, heading, &fx, 1.0f, speedScale, fE4, (unsigned char)c28);
+        fxRunCreatureFire((_modelHeader *)resources[1].anim, &animation, pos, heading, &fx, 1.0f, speedScale, bodyOffset, (unsigned char)c28);
         if (attackVariant && f100 + 60 < stunStart) {
             dropWeapon();
             flags |= 2;

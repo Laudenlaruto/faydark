@@ -22,7 +22,7 @@ public:
     int Create(VISpellEffect *effect, VIScene *scene);
     void SetCaster(int actor);
     void SetTarget(int actor);
-    void AddSecondaryTarget(int actor);
+    int AddSecondaryTarget(int actor);
     void SetVibrateCallback(VIVibrateCallback callback, void *context);
     void SetCameraEffect(VICameraEffect *effect);
     void SetPlayerActor(int actor);
@@ -86,8 +86,6 @@ public:
     Pool effects;               // 0x458
 };
 
-#ifdef NONMATCHING
-// 121/130 aligned: retail returns by itself when there is no target.
 int VISpellEffectSystem::Play(int effect, unsigned int first, int caster, int target, int *targets)
 {
     int id = -1;
@@ -125,7 +123,6 @@ int VISpellEffectSystem::Play(int effect, unsigned int first, int caster, int ta
     playback->start = scene->GetTime();
     return id;
 }
-#endif
 
 int VISpellEffectSystem::Process()
 {

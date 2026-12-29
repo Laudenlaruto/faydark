@@ -31,10 +31,10 @@ void netGameStep(bool waiting, bool stalled)
     receivePackets();
     if (!waiting) {
         for (int i = 0; i < nmPartners; i++) {
-            if (partners[i].link.f44DC) {
-                int n = partners[i].link.f44DC++;
+            if (partners[i].link.kickNotice) {
+                int n = partners[i].link.kickNotice++;
                 if (n > 120)
-                    partners[i].link.f44DC = 0;
+                    partners[i].link.kickNotice = 0;
                 if (n % 10 == 0) {
                     int kind = 0xBD43;
                     sendTo(partners[i].ip, partners[i].port, &kind, 4);
@@ -48,11 +48,11 @@ void netGameStep(bool waiting, bool stalled)
                 continue;
             if (partners[i].link.disconnected)
                 continue;
-            if (partners[i].link.f44D6)
+            if (partners[i].link.kicked)
                 continue;
-            if (partners[i].f44CC++ > 900) {
-                partners[i].link.f44D6 = 1;
-                partners[i].link.f44D8 = -1;
+            if (partners[i].silentFrames++ > 900) {
+                partners[i].link.kicked = 1;
+                partners[i].link.kickFrame = -1;
                 memset(&kickState, 0, sizeof(kickState));
                 kickState.active = 1;
             }
@@ -64,7 +64,7 @@ void netGameStep(bool waiting, bool stalled)
                     continue;
                 if (partners[i].link.disconnected)
                     continue;
-                if (partners[i].link.f44D6)
+                if (partners[i].link.kicked)
                     continue;
                 if (kickState.confirmed[i])
                     continue;
@@ -74,7 +74,7 @@ void netGameStep(bool waiting, bool stalled)
                 *p++ = 0xBD41;
                 int mask = 0;
                 for (int k = 0; k < nmPartners; k++) {
-                    if (partners[k].link.f44D6 == 1)
+                    if (partners[k].link.kicked == 1)
                         mask |= 1 << k;
                 }
                 *p++ = mask;
@@ -84,8 +84,8 @@ void netGameStep(bool waiting, bool stalled)
             if (all) {
                 kickState.active = 2;
                 for (int i = 0; i < nmPartners; i++) {
-                    if (partners[i].link.f44D6)
-                        partners[i].link.f44D8 = partners[i].f44BC + 1;
+                    if (partners[i].link.kicked)
+                        partners[i].link.kickFrame = partners[i].lastFrame + 1;
                 }
             }
         }
@@ -96,24 +96,24 @@ void netGameStep(bool waiting, bool stalled)
                     continue;
                 if (partners[i].link.disconnected)
                     continue;
-                if (partners[i].link.f44D6)
+                if (partners[i].link.kicked)
                     continue;
                 for (int k = 0; k < nmPartners; k++) {
                     if (partners[k].link.isLocal)
                         continue;
-                    if (partners[k].link.f44D6 != 1)
+                    if (partners[k].link.kicked != 1)
                         continue;
-                    if (partners[k].link.f44D8 < partners[i].f44C8)
+                    if (partners[k].link.kickFrame < partners[i].trueFrame)
                         continue;
                     all = false;
                     CCompress c;
-                    sendControlPacket(i, larger(0, partners[k].f44BC - 40), partners[k].f44BC, 0xBD42, k, c, true);
+                    sendControlPacket(i, larger(0, partners[k].lastFrame - 40), partners[k].lastFrame, 0xBD42, k, c, true);
                 }
             }
             if (all) {
                 for (int i = 0; i < nmPartners; i++) {
-                    if (partners[i].link.f44D6 == 1)
-                        partners[i].link.f44D6 = 2;
+                    if (partners[i].link.kicked == 1)
+                        partners[i].link.kicked = 2;
                 }
                 kickState.active = 0;
             }
@@ -128,10 +128,10 @@ void netGameStep(bool waiting, bool stalled)
             continue;
         if (partners[i].link.disconnected)
             continue;
-        if (partners[i].link.f44D6)
+        if (partners[i].link.kicked)
             continue;
-        least = smaller(least, partners[i].f44C4);
-        oldest = smaller(oldest, partners[i].f44C8);
+        least = smaller(least, partners[i].lead);
+        oldest = smaller(oldest, partners[i].trueFrame);
     }
     int late = ahead - least;
     PadFrame raw;
@@ -210,7 +210,7 @@ void netGameStep(bool waiting, bool stalled)
     int others = 0;
     for (int i = 0; i < nmPartners; i++) {
         NetPartner *p = &partners[i];
-        if (p->link.isLocal || p->link.disconnected || p->link.f44D6)
+        if (p->link.isLocal || p->link.disconnected || p->link.kicked)
             continue;
         others++;
     }
@@ -221,7 +221,7 @@ void netGameStep(bool waiting, bool stalled)
     int turn = 0;
     for (int i = 0; i < nmPartners; i++) {
         NetPartner *partner = &partners[i];
-        if (partner->link.isLocal || partner->link.disconnected || partner->link.f44D6)
+        if (partner->link.isLocal || partner->link.disconnected || partner->link.kicked)
             continue;
         if (packetSendCycleTime != turn * packetSendCycleLength / others) {
             turn++;
@@ -249,7 +249,7 @@ void netGameStep(bool waiting, bool stalled)
         packetSendCycleTime = 0;
 
     for (int i = 0; i < nmPartners; i++) {
-        if (partners[i].link.f44D6 && !partners[i].link.disconnected && partners[i].link.f44D8 == trueNetFrameNm) {
+        if (partners[i].link.kicked && !partners[i].link.disconnected && partners[i].link.kickFrame == trueNetFrameNm) {
             unsigned short text[256];
             ustrcpy(text, player[i].name);
             ustrcat(text, textGetString("netMessagePlayerExit"));

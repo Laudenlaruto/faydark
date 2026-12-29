@@ -138,24 +138,24 @@ void Creature::newDamageHandler(_modelHeader *model)
         }
         if (hitPoints <= 0.0f) {
             flags |= 9;
-            if (flash.f00 > 1.0f)
-                flash.f00 = 1.0f;
+            if (flash.burnTime > 1.0f)
+                flash.burnTime = 1.0f;
             if (flash.flashRed > 1.0f)
                 flash.flashRed = 1.0f;
-            if (flash.f08 > 1.0f)
-                flash.f08 = 1.0f;
+            if (flash.shockTime > 1.0f)
+                flash.shockTime = 1.0f;
             if (flash.flashBlue > 1.0f)
                 flash.flashBlue = 1.0f;
             if (flash.flashGlow > 1.0f)
                 flash.flashGlow = 1.0f;
-            if ((hurtFlags & 0x20) || flash.f00 > 1.0f) {
+            if ((hurtFlags & 0x20) || flash.burnTime > 1.0f) {
                 flags |= 0x2000000;
             } else if ((hurtFlags & 0x10) && model) {
-                disintegrationEffect(this, model, &animation, pos, heading, speedScale, fE4, 0);
+                disintegrationEffect(this, model, &animation, pos, heading, speedScale, bodyOffset, 0);
             } else if ((hurtFlags & 0x2000000) && model) {
-                disintegrationEffect(this, model, &animation, pos, heading, speedScale, fE4, 1);
+                disintegrationEffect(this, model, &animation, pos, heading, speedScale, bodyOffset, 1);
             } else if (!(flags64 & 0x20000000) && flash.flashRed > 0.0f && model && !(eRand() & 7)) {
-                fxCreatureToIce(model, &animation, pos, heading, &fx, radius, speedScale, fE4);
+                fxCreatureToIce(model, &animation, pos, heading, &fx, radius, speedScale, bodyOffset);
                 flags |= 0x4002;
                 flags64 |= 0x20000000000LL;
             } else if (!(flags64 & 0x20000000) && (hurtFlags & 0x800) && (hurtFlags & 0x40000)

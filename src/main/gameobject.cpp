@@ -327,7 +327,7 @@ int netInContact()
             continue;
         if (partners[i].disconnected)
             continue;
-        if (partners[i].f44D6)
+        if (partners[i].kicked)
             continue;
         if (partners[i].contact == 0)
             return 0;
@@ -339,7 +339,7 @@ int netGetNmConnectedPartners()
 {
     int n = 0;
     for (int i = 0; i < nmPartners; i++) {
-        if (!partners[i].disconnected && !partners[i].f44D6)
+        if (!partners[i].disconnected && !partners[i].kicked)
             n++;
     }
     return n;
@@ -383,11 +383,11 @@ void netKickPlayer(int n)
         return;
     if (partners[n].disconnected)
         return;
-    if (partners[n].f44D6)
+    if (partners[n].kicked)
         return;
-    partners[n].f44D6 = 1;
-    partners[n].f44D8 = -1;
-    partners[n].f44DC = 1;
+    partners[n].kicked = 1;
+    partners[n].kickFrame = -1;
+    partners[n].kickNotice = 1;
     memset(&kickState, 0, 8);
     kickState.active = 1;
 }

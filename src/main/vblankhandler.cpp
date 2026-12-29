@@ -382,20 +382,21 @@ extern char packetBuffer[];             // two display lists of 0x445C0 bytes, d
 #ifdef NONMATCHING
 static inline unsigned long zbufValue(int zbp, int psm, int mask) { return (long)zbp | ((long)psm << 24) | ((long)mask << 32); }
 
-// Draft, 142/188 aligned, right size: the same instructions, but retail reads the draw buffer's address later and takes other registers.
+// Draft, 155/188 aligned, right size: the same instructions; retail loads its large constants next to where they are used, here they get registers of their own.
 // Sets the GS up for the second drawing context (the environment map) and builds the sample packet.
 void initSupersample(void)
 {
     char *buffer = packetBuffer;
     Packet pk(buffer);
     openCnt(pk);
-    dispEnv[4] &= ~0x1FF;
     pk.openGif(0, 1);
+    dispEnv[4] &= ~0x1FF;
     int page = engineDrawBufferStartAddress >> 13;
+    int zpage = page + 140;
     pk.setReg(0x4D, page | 0x02140000);
-    pk.setReg(0x4F, (page + 140) | 0x02000000);
-    zwritesOn = zbufValue(page + 140, 2, 0);
-    zwritesOff = zbufValue(page + 140, 2, 1);
+    pk.setReg(0x4F, zpage | 0x02000000);
+    zwritesOn = zbufValue(zpage, 2, 0);
+    zwritesOff = zbufValue(zpage, 2, 1);
     setScissors(pk, 0, 0, 1279, 447);
     pk.setReg(0x19, 0x5800 | (0x7200UL << 32));
     pk.setReg(0x43, 0x2A);
@@ -683,7 +684,8 @@ static inline void setHardware(int address, int value) { *(volatile int *)addres
 static inline void printIopMemory(const char *const text) { scePrintf(text, sceSifQueryMaxFreeMemSize() >> 10, sceSifQueryTotalFreeMemSize() >> 10); }
 
 // Draft, 485/486 aligned, right size: at 0x190580..0x19058C (DISPFB = 0x1400 after the legal notice) retail loads the value between the two halves of the
-// address, ours after them.
+// address, ours after them. The scheduler has a tie there and takes the source order; with sceGsSyncPath declared void the order is retail's, but
+// v0 and v1 change places.
 // Starts the engine: marks the unused part of the stack, sets the display up and shows the legal notice, takes the memory for the heap, starts the
 // IOP and every part of the game's engine, and loads the engine's own textures and font.
 void engineInit(float volume)

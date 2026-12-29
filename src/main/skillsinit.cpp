@@ -133,61 +133,61 @@ Skill *skills[] = {
 inline SkillResistPoison::SkillResistPoison() : Skill(30, 3)
 {
     name = "resistpoison";
-    f04 = 0;
+    flags = 0;
 }
 
 inline SkillDiseaseWeapons::SkillDiseaseWeapons() : Skill(30)
 {
     name = "diseaseweapons";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 inline SkillPoisonWeapons::SkillPoisonWeapons() : Skill(30)
 {
     name = "poisonweapons";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 inline SkillHateBeam::SkillHateBeam() : Skill(30)
 {
     name = "hatebeam";
-    f04 = 0;
-    f08 = 1;
+    flags = 0;
+    kind = 1;
 }
 
 inline SkillBallOfHate::SkillBallOfHate() : Skill(30)
 {
     name = "hatebeam";
-    f04 = 0;
-    f08 = 1;
+    flags = 0;
+    kind = 1;
 }
 
 inline SkillDiseaseEffect::SkillDiseaseEffect() : Skill(30)
 {
     name = "diseaseeffect";
-    f04 = 0;
-    f08 = 1;
+    flags = 0;
+    kind = 1;
 }
 
 inline SkillHateEffect::SkillHateEffect() : Skill(30)
 {
     name = "hateeffect";
-    f04 = 0;
-    f08 = 1;
+    flags = 0;
+    kind = 1;
 }
 
 inline SkillBlunt::SkillBlunt() : Skill(30, 3)
 {
     name = "Blunt";
-    f04 = 0;
+    flags = 0;
 }
 
 inline SkillSlashing::SkillSlashing() : Skill(30, 3)
 {
     name = "Slashing";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillWizardBeam skillWizardBeam;

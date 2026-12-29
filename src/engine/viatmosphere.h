@@ -28,6 +28,9 @@ public:
 #ifdef VIATMOSPHERE_LIGHTNING
     unsigned char &operator[](int i) { return (&r)[i]; }
 #endif
+#ifdef VIATMOSPHERE_SKYCOLOR
+    unsigned char &Alpha() { return a; }
+#endif
 };
 
 class VILNode {

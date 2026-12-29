@@ -16,7 +16,7 @@ SeaMonster::SeaMonster(Point3 pos, short heading, char **tags) : Creature(pos, h
     radius = 35.0f;
     createdFrame = frameNm;
     flags64 |= 0x8000040000LL;
-    fE4 = 10.0f;
+    bodyOffset = 10.0f;
     moveSpeed = 0.0f;
     damageTaken = 0.0f;
     active = 0;

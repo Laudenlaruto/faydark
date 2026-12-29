@@ -19,7 +19,7 @@ Ant::Ant(Point3 pos, short h, char **tags, char *name, char type)
     radius = 18.0f;
     createdFrame = frameNm;
     flags64 |= 0x8000001000LL;
-    fAC = 0x12;
+    species = 0x12;
     damageTaken = 0.0f;
     active = 0;
     state = 0;
@@ -62,7 +62,7 @@ Ant::Ant(Point3 pos, short h, char **tags, char *name, char type)
                 speedScale = (float)((double)((float)(int)(eRand() % 6) * 0.05f) + 0.75);
                 setParameters(1.3f, 1.2f, 0.5f, 1.0f, 1.0f, 1);
             }
-            f58[0] = 0.2f;
+            resist[0] = 0.2f;
         } else {
             if (kind == 1) {
                 chunkSet = 1;
@@ -72,7 +72,7 @@ Ant::Ant(Point3 pos, short h, char **tags, char *name, char type)
                 speedScale = (float)((double)((float)(int)(eRand() % 6) * 0.05f) + 0.75);
                 setParameters(1.4f, 1.2f, 0.5f, 1.0f, 1.0f, 1);
             }
-            f58[0] = 0.3f;
+            resist[0] = 0.3f;
         }
     }
     fD0 = 0;

@@ -59,7 +59,7 @@ void SpellDiseaseEffect::run(Point3 p, short heading)
                 if (victims.first && (c->flags & 0x20) && ((Creature *)victims.first->object)->isEnemy(c)
                     && !c->checkIfSpellIsRunning(typeid(SpellDiseaseEffect))) {
                     SpellDiseaseEffect *s = new (blockAlloc(sizeof(SpellDiseaseEffect))) SpellDiseaseEffect(
-                        (int)(f1A4 * 0.5f - c->f58[3] * 5.0f), 0, c, (GameObject *)victims.first->object, f1AC);
+                        (int)(f1A4 * 0.5f - c->resist[3] * 5.0f), 0, c, (GameObject *)victims.first->object, f1AC);
                     c->addSpell(s);
                 }
             }

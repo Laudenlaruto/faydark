@@ -1641,7 +1641,7 @@ int playerGetSkillRank(int p, int skill);
 void playerPlaySound(int p, int sound);
 extern "C" double fmod(double a, double b);
 
-// Exact, but held back: the minimum is the min.s helper (retail 0x1cea84).
+// Exact, but held back: the minimum is the min.s helper (retail 0x1cea8c).
 // FAKEMATCH: min.s through inline assembly; with a minimum in C++ GCC drops the `lui` before 0x1cea90, which assembly in between makes it keep.
 // Resolves a blow of `attacker` (or of nobody) on `target`: whether it hits (`skill` against the target's defense), what it does with the
 // weapon's attributes, the target's resistances, critical hits and shields, with the sounds and the flying number. Returns 1 for a hit.
@@ -1664,7 +1664,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
     }
     if (target->flags64 & 0x800)
         return 0;
-    if ((kinds & 0x8000000) && target->fAC != 0x10)
+    if ((kinds & 0x8000000) && target->species != 0x10)
         return 0;
     if (attacker && (attacker->flags & 0x80) && !(target->flags & 0x40) && ((LinkedObject *)attacker)->link) {
         if (typeid(*target) == typeid(*(GameObject *)((LinkedObject *)attacker)->link->object))
@@ -1720,9 +1720,9 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
     float critChance = attributeOf(weapon, 29) * 0.01f;
     if ((float)syncRand() < chance * 65536.0f)
         hit = 1;
-    if (target->timers[12] > 0 && hit && attacker && (attacker->flags & 0x20) && damage > 0.0f && attacker != target && ((Creature *)attacker)->fAC == 0x10) {
+    if (target->timers[12] > 0 && hit && attacker && (attacker->flags & 0x20) && damage > 0.0f && attacker != target && ((Creature *)attacker)->species == 0x10) {
         gameAttackResolver(attacker, target, damage, damage, 100000000, 0, 0, 0x100, weapon, false);
-        ((Creature *)attacker)->f0FC = frameNm;
+        ((Creature *)attacker)->glowFrame = frameNm;
         ((Creature *)attacker)->timers[11] = 0x11;
     }
     if (defense > 0)
@@ -1753,14 +1753,14 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
         }
         odds = attributeOf(weapon, 31) * 0.01f;
         if ((float)syncRand() < odds * 65536.0f) {
-            float before = *(float *)&target->flash;
-            *(float *)&target->flash = 1.0f - target->f58[0];
-            if (before <= 0.0f && *(float *)&target->flash > 0.0f)
+            float before = target->flash.burnTime;
+            target->flash.burnTime = 1.0f - target->resist[0];
+            if (before <= 0.0f && target->flash.burnTime > 0.0f)
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_fire_hit.anm"), target, 1.0f);
             int lo = attributeOf(weapon, 31, 1);
             int hi = attributeOf(weapon, 31, 2);
             float extra = lo + syncRand() % (hi - lo + 1);
-            damage += extra - extra * target->f58[0];
+            damage += extra - extra * target->resist[0];
         }
         odds = attributeOf(weapon, 32) * 0.01f;
         if ((float)syncRand() < odds * 65536.0f) {
@@ -1768,7 +1768,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
             int lo = attributeOf(weapon, 32, 1);
             int hi = attributeOf(weapon, 32, 2);
             float extra = lo + syncRand() % (hi - lo + 1);
-            damage += extra - extra * target->f58[1];
+            damage += extra - extra * target->resist[1];
             float old = target->flash.flashRed;
             float cold;
             if (target->hitPoints != 0.0f)
@@ -1787,32 +1787,32 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
         }
         odds = attributeOf(weapon, 34) * 0.01f;
         if ((float)syncRand() < odds * 65536.0f) {
-            *(float *)&target->flash.pad08 = 2.0f;
+            target->flash.shockTime = 2.0f;
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_lightwpn_hit.anm"), target, 1.0f);
             int lo = attributeOf(weapon, 34, 1);
             int hi = attributeOf(weapon, 34, 2);
             float extra = lo + syncRand() % (hi - lo + 1);
-            damage += extra - extra * target->f58[4];
+            damage += extra - extra * target->resist[4];
         }
     }
-    if (attributeOf(weapon, 27) && target->fAC == 0x10)
+    if (attributeOf(weapon, 27) && target->species == 0x10)
         damage = addPercent(damage, attributeOf(weapon, 27));
     if (attributeOf(weapon, 21)) {
         int lo = attributeOf(weapon, 21, 0);
         int hi = attributeOf(weapon, 21, 1);
-        float before = *(float *)&target->flash;
+        float before = target->flash.burnTime;
         float extra = lo + syncRand() % (hi - lo + 1);
-        damage += extra - extra * target->f58[0];
+        damage += extra - extra * target->resist[0];
         if (!(kinds & 0x10000000))
-            *(float *)&target->flash = 2.0f - target->f58[0] * 2.0f;
-        if (before <= 0.0f && *(float *)&target->flash > 0.0f)
+            target->flash.burnTime = 2.0f - target->resist[0] * 2.0f;
+        if (before <= 0.0f && target->flash.burnTime > 0.0f)
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_fire_hit.anm"), target, 1.0f);
     }
     if (attributeOf(weapon, 22)) {
         int lo = attributeOf(weapon, 22, 0);
         int hi = attributeOf(weapon, 22, 1);
         float extra = lo + syncRand() % (hi - lo + 1);
-        extra -= extra * target->f58[1];
+        extra -= extra * target->resist[1];
         damage += extra;
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_coldwpn_hit.anm"), target->pos, 1.0f);
         float old = target->flash.flashRed;
@@ -1827,32 +1827,32 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
     }
     if (attributeOf(weapon, 23)) {
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_poisarrow_hit.anm"), target, 1.0f);
-        target->flash.flashBlue = 5.0f - target->f58[2] * 5.0f;
+        target->flash.flashBlue = 5.0f - target->resist[2] * 5.0f;
         target->f370 = attributeOf(weapon, 23, 0);
         target->f372 = attributeOf(weapon, 23, 1);
     }
     if (attributeOf(weapon, 38)) {
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_disbolt_hit.anm"), target, 1.0f);
         if (!target->checkIfSpellIsRunning(typeid(SpellDiseaseEffect)))
-            target->addSpell(new SpellDiseaseEffect((int)(5.0f - target->f58[3] * 5.0f), 0, target, attacker, (Skill *)skills[29]));
+            target->addSpell(new SpellDiseaseEffect((int)(5.0f - target->resist[3] * 5.0f), 0, target, attacker, (Skill *)skills[29]));
     }
     if (attributeOf(weapon, 24)) {
         int lo = attributeOf(weapon, 24, 0);
         int hi = attributeOf(weapon, 24, 1);
         float extra = lo + syncRand() % (hi - lo + 1);
-        damage += extra - extra * target->f58[4];
+        damage += extra - extra * target->resist[4];
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_lightwpn_hit.anm"), target, 1.0f);
-        *(float *)&target->flash.pad08 = 2.0f - target->f58[4] * 2.0f;
+        target->flash.shockTime = 2.0f - target->resist[4] * 2.0f;
     }
-    if (attributeOf(weapon, 25) && target->fAC == 0x12) {
-        *(float *)&target->flash.pad08 = 2.0f;
+    if (attributeOf(weapon, 25) && target->species == 0x12) {
+        target->flash.shockTime = 2.0f;
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_lightwpn_hit.anm"), target, 1.0f);
         int lo = attributeOf(weapon, 25, 0);
         int hi = attributeOf(weapon, 25, 1);
         float extra = lo + syncRand() % (hi - lo + 1);
-        damage += extra - extra * target->f58[4];
+        damage += extra - extra * target->resist[4];
     }
-    if (attributeOf(weapon, 26) && target->fAC == 0x12) {
+    if (attributeOf(weapon, 26) && target->species == 0x12) {
         unsigned short r = syncRand() % 100u;
         if (r <= attributeOf(weapon, 26)) {
             kinds |= 0x800;
@@ -1860,7 +1860,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
             damage += target->hitPoints;
         }
     }
-    if (attributeOf(weapon, 28) && target->fAC == 0x10) {
+    if (attributeOf(weapon, 28) && target->species == 0x10) {
         unsigned short r = syncRand() % 100u;
         if (r <= attributeOf(weapon, 28)) {
             kinds |= 0x2000000;
@@ -1872,9 +1872,9 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
         int immune = 0;
         int color = 0;
         if (kinds & 0x100) {
-            if (target->f58[4] >= 1.0f)
+            if (target->resist[4] >= 1.0f)
                 immune = 1;
-            else if (target->f58[4] > 0.0f)
+            else if (target->resist[4] > 0.0f)
                 color = 1;
         }
         if (kinds & 4) {
@@ -1895,29 +1895,29 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
             if (target->flags64 & 0x20)
                 color = 1;
         }
-        if (target->f58[1] >= 1.0f)
+        if (target->resist[1] >= 1.0f)
             immune = 1;
-        else if (target->f58[1] > 0.0f)
+        else if (target->resist[1] > 0.0f)
             color = 1;
-        if (target->f58[0] >= 1.0f)
+        if (target->resist[0] >= 1.0f)
             immune = 1;
-        else if (target->f58[0] > 0.0f)
+        else if (target->resist[0] > 0.0f)
             color = 1;
         if (target->flags64 & 0x100)
             immune = 1;
         if (target->flags64 & 0x80)
             color = 1;
-        if (target->f58[4] >= 1.0f)
+        if (target->resist[4] >= 1.0f)
             immune = 1;
-        else if (target->f58[4] > 0.0f)
+        else if (target->resist[4] > 0.0f)
             color = 1;
-        if (target->f58[2] >= 1.0f)
+        if (target->resist[2] >= 1.0f)
             immune = 1;
-        else if (target->f58[2] > 0.0f)
+        else if (target->resist[2] > 0.0f)
             color = 1;
-        if (target->f58[3] >= 1.0f)
+        if (target->resist[3] >= 1.0f)
             immune = 1;
-        else if (target->f58[3] > 0.0f)
+        else if (target->resist[3] > 0.0f)
             color = 1;
         if (attacker && (kinds & 0xD) && (target->flags & 0x20) && (attacker->flags & 0x20)) {
             if (target->flags & 0x40) {
@@ -1927,7 +1927,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
             } else if (target->fD4)
                 ((SkillRiposte *)skills[9])->handleCounter(target, (Creature *)attacker, (int)worldDifficulty);
         }
-        if (attacker && (kinds & 0xD) && (target->flags & 0x40) && (attacker->flags & 0x20) && ((Creature *)attacker)->fAC == 0x10) {
+        if (attacker && (kinds & 0xD) && (target->flags & 0x40) && (attacker->flags & 0x20) && ((Creature *)attacker)->species == 0x10) {
             SpellUndeadShield *shield = (SpellUndeadShield *)target->checkIfSpellIsRunning(typeid(SpellUndeadShield));
             SpellSecondaryUndeadShield *second = (SpellSecondaryUndeadShield *)target->checkIfSpellIsRunning(typeid(SpellSecondaryUndeadShield));
             if (shield)
@@ -1943,14 +1943,14 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
         if (target->flags & 0x40)
             isPlayer = 1;
         if (kinds & 0x800000) {
-            target->fC4 += damage;
+            target->pendingDamage += damage;
             damage = 0.0f;
             if (!(frameNm & 0x1F) || (target->hitPoints > 0.0f && target->hitPoints - damage <= 0.0f)) {
-                if (target->fC4 <= 1.0f)
-                    target->fC4 = 1.0f;
-                sprintf(text, "%d", (int)(target->fC4 + 0.5f));
-                target->msg_hurt((int)target->fC4, attacker, kinds);
-                target->fC4 = 0.0f;
+                if (target->pendingDamage <= 1.0f)
+                    target->pendingDamage = 1.0f;
+                sprintf(text, "%d", (int)(target->pendingDamage + 0.5f));
+                target->msg_hurt((int)target->pendingDamage, attacker, kinds);
+                target->pendingDamage = 0.0f;
             }
         }
         if (!isPlayer && (damageDisplayOn || netNetworkMode) && !(target->flags & 8) && (!(kinds & 0x200) || !(target->flags64 & 0x100)) && !cutMode) {

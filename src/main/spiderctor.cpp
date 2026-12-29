@@ -41,8 +41,8 @@ Spider::Spider(Point3 pos, short h, char **tags)
     resources[11].anim->events[1].flags = 1;
     if (strstr(levelName + 0x51, "ice")) {
         kind = 1;
-        f58[1] = 1.0f;
-        f58[2] = -1.0f;
+        resist[1] = 1.0f;
+        resist[2] = -1.0f;
     } else if (strstr(levelName + 0x51, "tower")) {
         kind = 2;
     }

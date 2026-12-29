@@ -306,14 +306,14 @@ SpiderQueen::SpiderQueen(Point3 pos, short h, char **tags)
     turnSpeed = 0.7f;
     radius = 70.0f;
     createdFrame = frameNm;
-    fAC = 0x13;
+    species = 0x13;
     homeRadius = 2000.0f;
-    fE4 = -50.0f;
+    bodyOffset = -50.0f;
     flags64 |= 0x8020002000LL;
     active = 0;
     state = 0;
     speedScale = 1.0f;
-    f58[2] = 1.0f;
+    resist[2] = 1.0f;
     mode = 0;
     setParameters(68.0f, 1.4f, 4.0f, 4.2f, 10.5f, 1);
     for (int i = 0; i < 8; i++)

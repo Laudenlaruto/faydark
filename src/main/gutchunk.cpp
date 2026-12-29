@@ -1486,28 +1486,28 @@ void fxRunCreatureGlow(GameObject *o, _modelHeader *model, AnimationState *anim,
                 }
                 if (kind == 0) {
                     for (int i = 0; i < 4; i++) {
-                        c->f7C[i] += light[i] / (seconds * 60.0f);
+                        c->glowColor[i] += light[i] / (seconds * 60.0f);
                         c->ambientOffset[i] += fog[i] / (seconds * 60.0f);
                         if (c->ambientOffset[i] > fog[i])
                             c->ambientOffset[i] = fog[i];
-                        if (c->f7C[i] > light[i])
-                            c->f7C[i] = light[i];
+                        if (c->glowColor[i] > light[i])
+                            c->glowColor[i] = light[i];
                     }
                 } else if (kind == 2) {
                     for (int i = 0; i < 4; i++) {
-                        c->f7C[i] -= light[i] / (seconds * 60.0f);
+                        c->glowColor[i] -= light[i] / (seconds * 60.0f);
                         c->ambientOffset[i] -= fog[i] / (seconds * 60.0f);
                         if (c->ambientOffset[i] < 0.0f)
                             c->ambientOffset[i] = 0.0f;
-                        if (c->f7C[i] < 0.0f)
-                            c->f7C[i] = 0.0f;
+                        if (c->glowColor[i] < 0.0f)
+                            c->glowColor[i] = 0.0f;
                     }
                 }
                 for (int i = 0; i < count; i++) {
                     Point3 p;
                     float f;
                     modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
-                    P_FaceSprite(p, -12.856f, isin(frameNm << 10) * 250.0f + 10000.0f - 2013.0f + (float)depth, (int)c->f7C[0], (int)c->f7C[1], (int)c->f7C[2], (int)c->f7C[3], haloTexture2, frameNm << 6, 3);
+                    P_FaceSprite(p, -12.856f, isin(frameNm << 10) * 250.0f + 10000.0f - 2013.0f + (float)depth, (int)c->glowColor[0], (int)c->glowColor[1], (int)c->glowColor[2], (int)c->glowColor[3], haloTexture2, frameNm << 6, 3);
                 }
             }
         }

@@ -114,44 +114,44 @@ void Mummy::initType(bool flag)
     switch (type) {
     case 0:
         setParameters(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, !flag);
-        f58[0] = -0.2f;
-        f58[3] = 0.5f;
-        f58[2] = 0.3f;
+        resist[0] = -0.2f;
+        resist[3] = 0.5f;
+        resist[2] = 0.3f;
         break;
     case 2:
         setParameters(1.2f, 1.2f, 1.2f, 1.2f, 1.2f, !flag);
-        f58[0] = -0.2f;
-        f58[3] = 0.5f;
-        f58[2] = 0.3f;
+        resist[0] = -0.2f;
+        resist[3] = 0.5f;
+        resist[2] = 0.3f;
         break;
     case 1:
         setParameters(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, !flag);
-        f58[0] = -0.2f;
-        f58[3] = 0.5f;
-        f58[2] = 0.3f;
-        f58[4] = 0.2f;
+        resist[0] = -0.2f;
+        resist[3] = 0.5f;
+        resist[2] = 0.3f;
+        resist[4] = 0.2f;
         glowType = 6;
         break;
     case 3:
         setParameters(0.8f, 1.0f, 1.0f, 1.0f, 1.0f, !flag);
-        f58[0] = -0.2f;
-        f58[3] = 0.5f;
-        f58[2] = 0.3f;
-        f58[4] = 0.2f;
+        resist[0] = -0.2f;
+        resist[3] = 0.5f;
+        resist[2] = 0.3f;
+        resist[4] = 0.2f;
         glowType = 6;
         break;
     case 4:
         setParameters(1.5f, 1.3f, 1.4f, 1.2f, 1.3f, !flag);
-        f58[0] = -0.2f;
-        f58[3] = 0.5f;
-        f58[2] = 0.3f;
+        resist[0] = -0.2f;
+        resist[3] = 0.5f;
+        resist[2] = 0.3f;
         break;
     case 5:
         setParameters(1.3f, 1.0f, 1.0f, 1.2f, 1.2f, !flag);
-        f58[0] = -0.2f;
-        f58[3] = 0.5f;
-        f58[2] = 0.3f;
-        f58[4] = 0.2f;
+        resist[0] = -0.2f;
+        resist[3] = 0.5f;
+        resist[2] = 0.3f;
+        resist[4] = 0.2f;
         glowType = 6;
         break;
     }
@@ -337,7 +337,7 @@ void Mummy::setState(int newState)
         break;
     case 10:
         if (flags64 & 0x1000000) {
-            fxCreatureToDust((_modelHeader *)resources[1].anim, &animation, pos, heading, speedScale, fE4);
+            fxCreatureToDust((_modelHeader *)resources[1].anim, &animation, pos, heading, speedScale, bodyOffset);
             flags |= 0x4002;
             flags64 |= 0x20000000000LL;
             objectAddToDeleteList(this);
@@ -370,7 +370,7 @@ Mummy::Mummy(Point3 at, short h, char **tags, char *kind) : Creature(at, h, mumm
     turnSpeed = 1.2f;
     radius = 15.0f;
     createdFrame = frameNm;
-    fAC = 0x10;
+    species = 0x10;
     flags64 |= 0x400010000LL;
     moveSpeed = 0;
     damageTaken = 0;

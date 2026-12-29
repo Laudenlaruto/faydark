@@ -75,7 +75,7 @@ void SpellConvertUndead::run(Point3 p, short heading)
                 odds = chance;
             }
             if ((int)((unsigned)syncRand() % 100 + 1) < odds) {
-                *(float *)c->flash.pad14 = frames * 0.016666666f;       // the charm in seconds
+                c->flash.charmTime = frames * 0.016666666f;       // the charm in seconds
                 c->flags64 |= 0x400000;
                 c->charm((int)frames);
             } else if (big) {

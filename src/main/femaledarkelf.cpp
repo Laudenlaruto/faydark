@@ -130,7 +130,7 @@ FemaleDarkElf::FemaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
     turnSpeed = 1.2f;
     radius = 15.0f;
     createdFrame = frameNm;
-    fAC = 9;
+    species = 9;
     moveSpeed = 0.0f;
     damageTaken = 0.0f;
     active = 0;

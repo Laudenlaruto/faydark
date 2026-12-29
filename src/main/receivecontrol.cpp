@@ -23,11 +23,11 @@ void receiveControlPacket(int *packet, int length, bool direct)
 
     if (partners[who].link.isLocal || partners[who].link.disconnected)
         return;
-    if (partners[who].link.f44D6 && !direct)
+    if (partners[who].link.kicked && !direct)
         return;
-    if (partners[who].link.f44D7)
+    if (partners[who].link.outOfSync)
         return;
-    partners[who].f44CC = 0;
+    partners[who].silentFrames = 0;
     partners[who].link.contact = 1;
     NetPartner *partner = &partners[who];
     p++;
@@ -36,21 +36,21 @@ void receiveControlPacket(int *packet, int length, bool direct)
         if (local == 0)
             kickState.confirmed[n] = 1;
     } else {
-        partner->f44C8 = frame - NEXT(unsigned char, p);
+        partner->trueFrame = frame - NEXT(unsigned char, p);
     }
-    partner->f44C4 = frame - partner->f44C8;
-    if (partner->f44BC >= frame) {
+    partner->lead = frame - partner->trueFrame;
+    if (partner->lastFrame >= frame) {
         if (direct && local)
-            partners[who].link.f44D8 = partners[who].f44BC + 1;
+            partners[who].link.kickFrame = partners[who].lastFrame + 1;
         return;
     }
     int count = NEXT(unsigned char, p);
     int ack = NEXT(signed char, p) + frame;
     int first = frame - count + 1;
     partner->peerFrame = larger(partner->peerFrame, ack);
-    if (partner->f44BC + 1 < first)
+    if (partner->lastFrame + 1 < first)
         return;
-    int skip = partner->f44BC - first + 1;
+    int skip = partner->lastFrame - first + 1;
     int n = count - skip;
     {
         PadFrame frames[n];
@@ -69,10 +69,10 @@ void receiveControlPacket(int *packet, int length, bool direct)
             partner->history[i & 0xFF].frame = i;
             partner->history[i & 0xFF].length = 0;
         }
-        partner->f44BC = frame;
+        partner->lastFrame = frame;
     }
     if (direct && local)
-        partners[who].link.f44D8 = partners[who].f44BC + 1;
+        partners[who].link.kickFrame = partners[who].lastFrame + 1;
     p = (unsigned char *)(((int)p + 3) & ~3);
     if (NEXT(int, p) == 0xBD40) {
         statePacket *s = (statePacket *)p;

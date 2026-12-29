@@ -1192,26 +1192,25 @@ void Camera::StartDialogSwoop(GameObject *obj, int flip)
     swoopTime = 0.0f;
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: same size, 419 of 505 rows equal. Left: the normalisation of the step (retail reads d back through a pointer in a1 and
-// takes its 0.0 for `up` from d.z), the registers of the constants, where `curPitch` is read. Also needs the yes for `min.s`/`max.s`.
+// Exact with inline `min.s`/`max.s` (0x26E118, 0x26E11C, 0x26E168, 0x26E174, 0x26E1E8, 0x26E1F4, 0x26E224), as the function of the zoom above.
+// The goto: with any kind of loop the compiler takes the 0.0 out of it; retail loads it inside from d.z (0x26DCA8) and copies it for the test behind (0x26DCD0).
 struct _worldHeader;
 short iatan2(float y, float x);
 void matIdent(Matrix33 *m);
 void matRot(Matrix33 *m, int axis, short ang);
 float worldHitscan(_worldHeader *w, Point3 from, Point3 to, float dist, int flags);
 
-static inline void normalizeFlat(Point3 *v)
-{
-    float inv = 1.0f / sqrtf(v->x * v->x + v->y * v->y);
-    v->x *= inv;
-    v->y *= inv;
-    v->z *= inv;
-}
-
 static inline int higher(int a, int b)
 {
     return b < a ? a : b;
+}
+
+// round for an angle: each sign has a return of its own (the conversion to short stands in both, 0x26E010 and 0x26E02C).
+static inline short roundAngle(float f)
+{
+    if (f >= 0.0f)
+        return (short)(f + 0.5f);
+    return (short)(f - 0.5f);
 }
 
 void Camera::doAutoPitch()
@@ -1222,7 +1221,7 @@ void Camera::doAutoPitch()
     if (netNetworkMode && nmPlayersAlive) {
         if (localNmPlayersAlive) {
             n = localNmPlayersAlive;
-            for (i = 0; i < n; i++)
+            for (i = 0; i < localNmPlayersAlive; i++)
                 ids[i] = localPlayersAlive[i];
         } else {
             if (netCamPlayer == -1)
@@ -1246,7 +1245,8 @@ void Camera::doAutoPitch()
         ring = fD8 * 6000.0f + 4000.0f;
         span = n * 4;
     }
-    do {
+again:
+    {
         int k = f4C % span / 4;
         YawPlayer *pl = &player[ids[k]];
         if (!pl->creature)
@@ -1258,18 +1258,16 @@ void Camera::doAutoPitch()
         Point3 from;
         Matrix33 m;
         if (f160) {
-            d.y = worldCameraPos[1] - c.y;
             d.x = worldCameraPos[0] - c.x;
+            d.y = worldCameraPos[1] - c.y;
         } else {
-            d.y = worldCameraPos[1] - target.y;
             d.x = worldCameraPos[0] - target.x;
+            d.y = worldCameraPos[1] - target.y;
         }
         d.z = 0.0f;
-        normalizeFlat(&d);
+        normalize(&d);
         int j = f4C % 4;
-        up.x = 0.0f;
-        up.y = -1.0f;
-        up.z = 0.0f;
+        set(&up, 0.0f, -1.0f, 0.0f);
         set(&from, c.x, c.y, c.z + 40.0f);
         short dir = iatan2(d.x, d.y) + (int)(ring * 0.5f) - (int)(j * (ring * 0.25f));
         for (i = 1; i < 6; i++) {
@@ -1280,7 +1278,9 @@ void Camera::doAutoPitch()
             hidden[ids[k]][j][i] = worldHitscan((_worldHeader *)world, from, to, levelDist[1], 0) > 0.0f;
         }
         f4C++;
-    } while ((f48 || f16D) && f4C < span);
+    }
+    if ((f48 || f16D) && f4C < span)
+        goto again;
 
     int first = 6;
     for (int k = 0; k < n; k++)
@@ -1300,7 +1300,7 @@ void Camera::doAutoPitch()
         else
             lim = higher(0, first - 1);
         clearPitch = 0x3FFF - zoomSteps[lim];
-        short want = round(higher(clearPitch, levelPitch[zoomLevel]));
+        short want = roundAngle(higher(clearPitch, levelPitch[zoomLevel]));
         now = curPitch;
         if (f48) {
             f98 = 0.0f;
@@ -1332,7 +1332,6 @@ void Camera::doAutoPitch()
     }
     curPitch = now;
 }
-#endif
 
 extern int gameCombatCamera;
 extern int gameReverseCameraYaw;

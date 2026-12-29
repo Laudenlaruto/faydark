@@ -99,7 +99,7 @@ void MaleDarkElf::initType(bool flag)
     case 4:
         break;
     case 5:
-        f58[2] = 0.2f;
+        resist[2] = 0.2f;
         break;
     }
     item::description *d = &attack;
@@ -185,7 +185,7 @@ MaleDarkElf::MaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
     turnSpeed = 1.2f;
     radius = 15.0f;
     createdFrame = frameNm;
-    fAC = 9;
+    species = 9;
     moveSpeed = 0.0f;
     damageTaken = 0.0f;
     active = 0;

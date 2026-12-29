@@ -17,7 +17,7 @@ Natasla::Natasla(Point3 pos, short heading, char **tags) : Creature(pos, heading
     state = 0;
     f100 = 0;
     for (int i = 4; i >= 0; i--)
-        f58[i] = 1.0f;
+        resist[i] = 1.0f;
     speedScale = 1.0f;
     setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
     hitPoints = 1000.0f;

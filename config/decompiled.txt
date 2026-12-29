@@ -13937,3 +13937,13 @@ smoothPatch__FP12_worldHeaderP16WaterPolysetData src/main/worldinitworld.cpp
 texProcessLoad__Fi src/main/texprocessload.cpp
 _VIAlert src/engine/viassert.cpp
 GetLocalTime__11VITimeOfDayPci src/engine/vitimeofday_local.cpp
+doAutoPitch__6Camera src/main/camera.cpp
+SetSkyColor__12VIAtmosphereR7VISceneRC9VIColor32 src/engine/viatmosphere_lightning.cpp
+Play__19VISpellEffectSystemiUiiiPi src/engine/vispelleffectsystem_play.cpp
+quatTransform__FP6Point3P4QuatT0 src/main/evalhermite3d.cpp
+lightSetupAmbientWorld__FP6Packeti src/main/light.cpp
+matMakeTransYaw__FP8Matrix34G6Point3s src/main/evalhermite3d.cpp
+matMakeTransYawScale__FP8Matrix34G6Point3sf src/main/evalhermite3d.cpp
+matMakeYPRScale34_ReallySlow__FP8Matrix34G6Point3sssf src/main/evalhermite3d.cpp
+iatan2__Fff src/main/evalhermite3d.cpp
+lumpLoadGlob__FPc src/main/resource.cpp

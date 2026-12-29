@@ -71,7 +71,7 @@ void SpellLightningWeapons::run(Point3 p, short heading)
     if (f18 > frameNm) {
         if (frameNm < f20) {
             fxRunCreatureShock(caster->getModel(), &((Creature *)caster)->animation, caster->pos, caster->heading, &((Creature *)caster)->fx, 4.999935627f, ((Creature *)caster)->speedScale,
-                               ((Creature *)caster)->fE4, 0x5E808080);
+                               ((Creature *)caster)->bodyOffset, 0x5E808080);
         }
         if (f1C != 0 && frameNm % 30 == 0) {
             float r = f1C;

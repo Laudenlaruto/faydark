@@ -22,8 +22,8 @@ Ulthork::Ulthork(Point3 pos, short heading, char **tags) : Creature(pos, heading
     turnSpeed = 1.2f;
     radius = 35.0f;
     flags64 |= 0x8001LL << 18;
-    f58[1] = 1.0f;
-    f58[0] = -0.3f;
+    resist[1] = 1.0f;
+    resist[0] = -0.3f;
     createdFrame = frameNm;
     moveSpeed = 0.0f;
     damageTaken = 0.0f;

@@ -1034,7 +1034,7 @@ void inventoryAdjustSkill(int p, char type, long long id)
         if (playerGetSkillRank(p, skill) < 20) {
             g->skillPoints--;
             if (playerGetSkillRank(p, skill) <= 0) {
-                if (skills[skill]->f08 == 3)
+                if (skills[skill]->kind == 3)
                     return playerSetSkillRank(p, skill, 1);
                 return givePlayerSkill(skill, p);
             }

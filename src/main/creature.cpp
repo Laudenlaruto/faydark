@@ -696,7 +696,7 @@ Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags)
     flags |= 0x20;
     damageTaken = 0.0f;
     speedScale = 1.0f;
-    fE4 = 0.0f;
+    bodyOffset = 0.0f;
     hitPoints = hp;
     maxHitPoints = hp;
     activeChunks = -1;

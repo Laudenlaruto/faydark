@@ -593,7 +593,7 @@ void doJumpEffect(int on)
                 Creature *c = player[playersAlive[i]].creature;
                 if (!jumpHidden) {
                     P_StartLightning(c->pos + Point3(0.0f, 0.0f, 50.0f), jumpGatePos, 0x1EC, 4, 7.7f, 4.4f, 0x5E808080);
-                    fxRunCreatureShock(c->getModel(), &c->animation, c->pos, c->heading, &c->fx, 1.5f, c->speedScale, c->fE4, 0x5E808080);
+                    fxRunCreatureShock(c->getModel(), &c->animation, c->pos, c->heading, &c->fx, 1.5f, c->speedScale, c->bodyOffset, 0x5E808080);
                 }
                 c->glow.r = c->glow.r2 = 10;
                 c->glow.g = c->glow.g2 = 10;
@@ -604,7 +604,7 @@ void doJumpEffect(int on)
     } else {
         if (jumping == 30) {
             for (int i = 0; i < nmPlayersAlive; i++) {
-                player[playersAlive[i]].creature->f0FC = frameNm;
+                player[playersAlive[i]].creature->glowFrame = frameNm;
                 player[playersAlive[i]].creature->timers[10] = 120;
             }
         }

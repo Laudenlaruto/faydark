@@ -26,7 +26,7 @@ void WoodElfSoldier::msg_run()
     case 0:
         if (variant == 2 && !commanderValid())
             joinCommander();
-        if (*(float *)flash.pad00 > 0.0f) {
+        if (flash.burnTime > 0.0f) {
             setState(7);
         } else if (enemyInZone(400.0f, 0x7FFF)) {
             setState(3);
@@ -42,7 +42,7 @@ void WoodElfSoldier::msg_run()
         }
         break;
     case 1:
-        if (*(float *)flash.pad00 > 0.0f) {
+        if (flash.burnTime > 0.0f) {
             setState(7);
         } else if (enemyInZone(400.0f, 0x7FFF)) {
             setState(0);
@@ -70,7 +70,7 @@ void WoodElfSoldier::msg_run()
         break;
     case 3:
         if (enemies.first) {
-            if (*(float *)flash.pad00 > 0.0f) {
+            if (flash.burnTime > 0.0f) {
                 setState(7);
             } else if (variant == 1 || variant == 3) {
                 if (variant == 3 && enemyInZone(60.0f, 0xBB8))

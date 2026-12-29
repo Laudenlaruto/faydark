@@ -576,6 +576,7 @@ static inline int withBit(int mask, bool set, int bit)
 // not used later (it ends the block there) makes rotate() exact, and an unused read of the polyset in front of the second translate() gives that one's
 // address the order of retail (index, then base); then 17 rows are left, in 0x25f9c4..0x25fa20, where retail deals
 // with x before y. `closed` below is never read: retail tests the neighbours of a water square and does nothing with the result (0x261f58..0x261fd8).
+// A test of the polyset's address round both calls (`if (&polysets[nPolysets])`) gives 26 rows, but stays in the code as two instructions.
 // Builds a random level out of megatiles: grows the layout from a start tile, copies the polysets, collision parts and lights of every tile to its
 // place, closes the borders with edging and makes the world's grids and tree. Starts again with another seed when the layout fails.
 void megatileGenerate(_worldHeader *world)

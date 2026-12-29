@@ -40,8 +40,8 @@ void receivePackets()
             int mask = packet[1];
             for (int i = 0; i < nmPartners; i++) {
                 if ((mask >> i) & 1) {
-                    partners[i].link.f44D6 = 1;
-                    partners[i].link.f44D8 = -1;
+                    partners[i].link.kicked = 1;
+                    partners[i].link.kickFrame = -1;
                 }
             }
             for (int i = 0; i < nmPartners; i++) {
@@ -49,10 +49,10 @@ void receivePackets()
                     continue;
                 if (partners[i].link.disconnected)
                     continue;
-                if (partners[i].link.f44D6) {
+                if (partners[i].link.kicked) {
                     NetPartner *p = &partners[i];
                     CCompress c;
-                    sendControlPacket(0, larger(0, p->f44BC - 40), p->f44BC, 0xBD42, i, c, true);
+                    sendControlPacket(0, larger(0, p->lastFrame - 40), p->lastFrame, 0xBD42, i, c, true);
                 }
             }
             break;

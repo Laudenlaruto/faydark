@@ -1288,7 +1288,7 @@ OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(
         f74 = 1;
         ((Creature *)owner)->timers[10] = 30;
     }
-    ((Creature *)owner)->f0FC = frameNm;
+    ((Creature *)owner)->glowFrame = frameNm;
     f58 = (int)(0.05f * ((Creature *)owner)->maxHitPoints);
     objectAddToRunList(this);
     this->pos.z += 36.0f;

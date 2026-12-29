@@ -26,12 +26,12 @@ Skeleton::Skeleton(Point3 at, short h, char **tags, char *name, int look) : Crea
     radius = 18.0f;
     createdFrame = frameNm;
     flags64 |= 0x10000;
-    fAC = 0x10;
+    species = 0x10;
     damageTaken = 0.0f;
     active = 0;
     state = 0;
-    f58[3] = 1.0f;
-    f58[2] = 1.0f;
+    resist[3] = 1.0f;
+    resist[2] = 1.0f;
     f3C8 = eRand() % 5;
     f3CC = 0;
     if (!strticmp(name, "skeletonred")) {

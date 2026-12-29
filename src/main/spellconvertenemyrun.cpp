@@ -66,7 +66,7 @@ void SpellConvertEnemy::run(Point3 p, short heading)
         if (!c)
             continue;
         if (decide) {
-            if (*(char *)&c->fAC == 0x10) {
+            if (*(char *)&c->species == 0x10) {
                 new (blockAlloc(0x98)) FlyingText(c->pos, 0, 0, 0, 0, 0, textGetString("immune"));
                 continue;
             }
@@ -79,7 +79,7 @@ void SpellConvertEnemy::run(Point3 p, short heading)
                 odds = chance;
             }
             if ((int)((unsigned)syncRand() % 100 + 1) < odds) {
-                *(float *)c->flash.pad14 = frames * 0.016666666f;       // the charm in seconds
+                c->flash.charmTime = frames * 0.016666666f;       // the charm in seconds
                 c->flags64 |= 0x400000;
                 c->charm((int)frames);
             } else if (big) {

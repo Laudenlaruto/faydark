@@ -25,11 +25,11 @@ Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, 
     active = 0;
     state = 0;
     f100 = 0;
-    f58[0] = 1.0f;
-    f58[1] = 1.0f;
-    f58[4] = 1.0f;
-    f58[2] = 1.0f;
-    f58[3] = 1.0f;
+    resist[0] = 1.0f;
+    resist[1] = 1.0f;
+    resist[4] = 1.0f;
+    resist[2] = 1.0f;
+    resist[3] = 1.0f;
     setParameters(3.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
     animInitState(&animation);
     if (minion) {

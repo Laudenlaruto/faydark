@@ -145,22 +145,22 @@ Badger::Badger(Point3 pos, short heading, char **tags, int variant) : Creature(p
     turnSpeed = 1.0f;
     radius = 35.0f;
     createdFrame = frameNm;
-    fAC = 3;
+    species = 3;
     flags64 |= 0x200000000LL;
     damageTaken = 0.0f;
     active = 0;
     state = 0;
     this->variant = variant;
     if (this->variant == 1) {
-        f58[1] = 1.0f;
-        f58[0] = -0.3f;
+        resist[1] = 1.0f;
+        resist[0] = -0.3f;
         speedScale = 0.8f;
-        fE4 = -10.0f;
+        bodyOffset = -10.0f;
         radius = 25.0f;
         setParameters(6.0f, 3.2f, 3.0f, 1.8f, 2.0f, 1);
     } else {
         c28 = 0x2D;
-        fE4 = -15.0f;
+        bodyOffset = -15.0f;
         if (!strcmp(levelName + 0x51, "faydark1"))
             setParameters(20.0f, 4.6f, 3.0f, 3.0f, 4.5f, 1);
         else

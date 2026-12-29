@@ -248,13 +248,13 @@ Vampire::Vampire(Point3 at, short h, char **tags) : Creature(at, h, vampireResou
     turnSpeed = 0.7f;
     radius = 18.0f;
     createdFrame = frameNm;
-    f58[0] = -0.2f;
-    f58[3] = 1.0f;
-    f58[4] = 0.3f;
-    f58[2] = 1.0f;
+    resist[0] = -0.2f;
+    resist[3] = 1.0f;
+    resist[4] = 0.3f;
+    resist[2] = 1.0f;
     moveSpeed = 0;
     active = 0;
-    fAC = 0x10;
+    species = 0x10;
     flags64 |= 0x400000000LL;
     state = 0;
     setParameters(0.8f, 1.0f, 0.8f, 1.0f, 1.0f, 1);
@@ -461,7 +461,7 @@ void Vampire::msg_run()
             setState(3);
         break;
     case 10:
-        fxRunCreatureFire((_modelHeader *)resources[1].anim, &animation, pos, heading, &fx, 1.0f, speedScale, fE4,
+        fxRunCreatureFire((_modelHeader *)resources[1].anim, &animation, pos, heading, &fx, 1.0f, speedScale, bodyOffset,
                           (float)(unsigned char)c28);
         if (f100 + 0x3C < stunStart) {
             flags |= 2;
@@ -483,14 +483,14 @@ VampireLord::VampireLord(Point3 at, short h, char **tags) : Creature(at, h, vamp
     radius = 18.0f;
     createdFrame = frameNm;
     flags64 |= 0x20420000000LL;
-    f58[0] = -0.2f;
-    fAC = 0x10;
+    resist[0] = -0.2f;
+    species = 0x10;
     moveSpeed = 0;
     active = 0;
     state = 0;
-    f58[3] = 1.0f;
-    f58[2] = 1.0f;
-    f58[4] = 0.3f;
+    resist[3] = 1.0f;
+    resist[2] = 1.0f;
+    resist[4] = 0.3f;
     hasCustomModel = 0;
     f3D4 = 0;
     f3D8 = 0;

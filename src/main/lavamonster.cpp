@@ -175,14 +175,14 @@ LavaMonster::LavaMonster(Point3 pos, short heading, char **tags, char *name)
     c28 = 0x28;
     radius = 30.0f;
     flags64 |= 0x4000020800LL;
-    f58[1] = -0.2f;
+    resist[1] = -0.2f;
     createdFrame = frameNm;
     damageTaken = 0;
     active = 0;
     state = 13;
-    fAC = 0xB;
+    species = 0xB;
     f3C0 = 0;
-    f58[0] = 1.0f;
+    resist[0] = 1.0f;
     speedScale = (float)(int)eRand() * 0.0000152587890625f * 0.2f + 0.9f;
     f418 = 0;
     if (!strcasecmp(name, "lb_block"))

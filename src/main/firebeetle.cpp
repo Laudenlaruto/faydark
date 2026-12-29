@@ -150,7 +150,7 @@ FireFly::FireFly(Point3 at, short h, char **tags) : FireBeetle(at, h, tags, 0), 
     radius = 12.0f;
     state = 1;
     createdFrame = frameNm;
-    fAC = 0x12;
+    species = 0x12;
     flags64 |= 0x101000;
     f100 = 0x168;
     speedScale = 0.5f;

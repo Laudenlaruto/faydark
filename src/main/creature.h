@@ -175,23 +175,13 @@ struct FxCreatureState {
 
 // The flashes draw() lays over a creature. A member of its own: the clones copy it apart from FxCreatureState
 // (the two block copies take different scratch registers).
-struct CreatureFlash {
-#ifdef EVERYFRAME                       // everyframe.cpp
-    float f00;                  // 0x00 (Creature 0x358): how long it burns
-    float flashRed;             // 0x04
-    float f08;                  // 0x08 (0x360): how long sparks run over it
-#else
-    char pad00[4];
-    float flashRed;            // 0x04 (Creature 0x35C): draw() fades the ambient light towards red/blue with these
-    char pad08[4];
-#endif
+struct CreatureFlash {          // all of them fade by themselves (everyFrame)
+    float burnTime;             // 0x00 (Creature 0x358): seconds it still burns (fxRunCreatureFire)
+    float flashRed;             // 0x04 (0x35C): draw() fades the ambient light towards red/blue with these
+    float shockTime;            // 0x08 (0x360): seconds sparks still run over it (fxRunCreatureShock)
     float flashBlue;            // 0x0C (0x364)
     float flashGlow;            // 0x10 (0x368): number of halo sprites drawn (x3)
-#ifdef EVERYFRAME                       // everyframe.cpp
-    float f14;                  // 0x14 (0x36C): a glow that fades
-#else
-    char pad14[0x18 - 0x14];
-#endif
+    float charmTime;            // 0x14 (0x36C): seconds it is still charmed (SpellConvertEnemy, SpellConvertUndead): a violet glow
 };
 
 class Creature : public GameObject {
@@ -204,9 +194,9 @@ public:
     char f54;                   // 0x54
 #endif
     signed char f55;            // 0x55: -1 at construction
-    float f58[5];               // 0x58
+    float resist[5];            // 0x58: how much of a blow it is spared: fire, cold, poison, disease, magic (displayResistances); 1 all of it, below 0 it hurts more
     float ambientOffset[4];     // 0x6C: added to the ambient light while drawing
-    float f7C[4];               // 0x7C
+    float glowColor[4];         // 0x7C: of the glow round it: red, green, blue and strength, as far as they have come (fxRunCreatureGlow)
     struct Glow {               // 0x8C: copied as one 16-byte block
         short r;                // 0x8C
         short g;                // 0x8E
@@ -220,13 +210,13 @@ public:
     char glowType;              // 0x9C
     long long flags64;          // 0xA0
     float turnSpeed;            // 0xA8
-    signed char fAC;            // 0xAC: what kind of creature it is, for the weapons made against a kind: 0x10, 0x12 ...
+    signed char species;        // 0xAC: what it is, for the weapons made against a kind: 0x10 undead, 0x12 bugs ("undeadbonus", "bugzapper" in item::create)
     unsigned char fAD;          // 0xAD
     float moveSpeed;            // 0xB0
     Point2 vel;                 // 0xB4
     short turnRate;             // 0xBC
     float damageTaken;          // 0xC0: total damage received
-    float fC4;                  // 0xC4
+    float pendingDamage;        // 0xC4: of blows below one point, until they make a whole one
     short statA;                // 0xC8: set by setParameters
     short statB;                // 0xCA: at least statA + 1
     short statC;                // 0xCC
@@ -240,13 +230,13 @@ public:
 
     float statD;                // 0xDC
     float speedScale;           // 0xE0
-    float fE4;                  // 0xE4
+    float bodyOffset;           // 0xE4: its body is drawn this far ahead of `pos` along its heading
     short statE;                // 0xE8
     bool active;                // 0xEC: within activation range
     bool wasActive;             // 0xF0
     int chunkSet;               // 0xF4
     int createdFrame;           // 0xF8: frameNm when the creature was constructed (Generator)
-    int f0FC;                 // 0xFC: frame of the last glow trigger (draw compares it with frameNm)
+    int glowFrame;              // 0xFC: frameNm of the last glow trigger (draw compares it with frameNm)
     int f100;                   // 0x100
 
     Point3 routeTarget;         // 0x104: x and y are -1 when unset

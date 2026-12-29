@@ -19,11 +19,11 @@ Minion::Minion(Point3 pos, short heading, char **tags) : Creature(pos, heading, 
     createdFrame = frameNm;
     speedScale = 1.3f;
     hasWeapon = 1;
-    f58[3] = 0.5f;
-    f58[2] = 0.5f;
-    f58[0] = 0.5f;
-    f58[1] = 0.5f;
-    f58[4] = 0.5f;
+    resist[3] = 0.5f;
+    resist[2] = 0.5f;
+    resist[0] = 0.5f;
+    resist[1] = 0.5f;
+    resist[4] = 0.5f;
     moveSpeed = 0;
     damageTaken = 0;
     active = 0;

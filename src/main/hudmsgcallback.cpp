@@ -307,10 +307,11 @@ int hudGetFadeIconPos(int p, int which)
 
 static inline bool cameraFollows() { return gameCam->f34 == 1; }
 #ifdef NONMATCHING
-// Draft, 237 of 240: only the branch of `bossMeterMax > 0` differs (retail jumps over an empty `b`, ours has the condition
-// the other way round). Draws the HUD's information message (fading in and out with its timer) and, while a boss is
-// fighting, its name and health meter: a bar whose width is the health's share (fading out after the death), under the meter
-// texture (the Japanese one has its own, wider texture).
+// Draft, 236 of 240: only the branch of `bossMeterMax > 0` differs. Retail jumps over an empty `b` (0x001C213C): something stood behind the two tests of a
+// living boss that kept the branch from being turned round early and vanished later. Exact with any third test that is certainly true there (!interfaceOn,
+// !hudNoDraw, cameraFollows(): all in the `if` around it), so the code does not say what it was; about 90 forms without such a test are not exact.
+// Draws the HUD's information message (fading in and out with its timer) and, while a boss is fighting, its name and health meter: a bar whose
+// width is the health's share (fading out after the death), under the meter texture (the Japanese one has its own, wider texture).
 void helpfulMessagesDraw(void)
 {
     static int messageAlpha = 0;

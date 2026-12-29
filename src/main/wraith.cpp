@@ -19,14 +19,14 @@ Wraith::Wraith(Point3 pos, short h, char **tags) : Creature(pos, h, wraithResour
     fade = 100;
     list3C8.first = 0;
     damageTaken = 0;
-    f58[3] = 1.0f;
-    f58[2] = 1.0f;
-    f58[4] = ev;
+    resist[3] = 1.0f;
+    resist[2] = 1.0f;
+    resist[4] = ev;
     active = 0;
     state = 0;
     setParameters(1.4f, 1.4f, 1.3f, 1.0f, 1.0f, 1);
     homeRadius = 600.0f;
-    fAC = 0x10;
+    species = 0x10;
     flags64 |= 0x400200000LL;
     animInitState(&animation);
     animAdd(&animation, (AnimationHeader *)resources[9].anim, 1);

@@ -70,6 +70,9 @@ inline unsigned int rgba(int r, int g, int b, int a) { return (a << 24) | (b << 
 
 // Draft, 853 of 857 instructions: retail takes g + 12, a part of the address of the two quick spells, out of the loop over the eight slots, ours
 // does not; the stack slots and registers of the rest follow from it.
+// Seen in the loop pass: g + 12 stands directly in front of its use, behind the address of `button` and that of "%c" (life 1, about 4 are needed); in
+// retail it must have been worked out before those two. About 45 forms of the access change nothing (73 rows by exact comparison). The loop over the
+// two buttons as a function that gets p and works out &player[p] itself: 46 rows and retail's frame, but it takes the address from `player`, not from g.
 // The ring of the eight learned spells of player `p` around the spell book, in column `column` of the screen: the pad's direction
 // chooses one of them, and the two spell buttons make it a quick spell. In the inventory (`inBook`) the ring stands lower and the
 // equip button puts the skill or feat `id` into the chosen slot, whose picture is drawn too.

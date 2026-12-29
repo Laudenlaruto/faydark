@@ -31,7 +31,7 @@ void playerGlobalInit(void)
     i = 0;
     while (strcmp(WarriorSkillTree[i].name, "END") != 0) {
         strcpy(t->nodes[i].name, WarriorSkillTree[i].name);
-        t->nodes[i].props.f20 = WarriorSkillTree[i].props.f20; t->nodes[i].props.f21 = WarriorSkillTree[i].props.f21; t->nodes[i].props.f22 = WarriorSkillTree[i].props.f22; t->nodes[i].props.featId = WarriorSkillTree[i].props.featId; t->nodes[i].props.f24 = WarriorSkillTree[i].props.f24;
+        t->nodes[i].props.f20 = WarriorSkillTree[i].props.f20; t->nodes[i].props.f21 = WarriorSkillTree[i].props.f21; t->nodes[i].props.level = WarriorSkillTree[i].props.level; t->nodes[i].props.featId = WarriorSkillTree[i].props.featId; t->nodes[i].props.f24 = WarriorSkillTree[i].props.f24;
         i++;
     }
     strcpy(t->nodes[i].name, "END");
@@ -39,7 +39,7 @@ void playerGlobalInit(void)
     i = 0;
     while (strcmp(ClericSkillTree[i].name, "END") != 0) {
         strcpy(t->nodes[i].name, ClericSkillTree[i].name);
-        t->nodes[i].props.f20 = ClericSkillTree[i].props.f20; t->nodes[i].props.f21 = ClericSkillTree[i].props.f21; t->nodes[i].props.f22 = ClericSkillTree[i].props.f22; t->nodes[i].props.featId = ClericSkillTree[i].props.featId; t->nodes[i].props.f24 = ClericSkillTree[i].props.f24;
+        t->nodes[i].props.f20 = ClericSkillTree[i].props.f20; t->nodes[i].props.f21 = ClericSkillTree[i].props.f21; t->nodes[i].props.level = ClericSkillTree[i].props.level; t->nodes[i].props.featId = ClericSkillTree[i].props.featId; t->nodes[i].props.f24 = ClericSkillTree[i].props.f24;
         i++;
     }
     strcpy(t->nodes[i].name, "END");
@@ -47,7 +47,7 @@ void playerGlobalInit(void)
     i = 0;
     while (strcmp(ShadowKnightSkillTree[i].name, "END") != 0) {
         strcpy(t->nodes[i].name, ShadowKnightSkillTree[i].name);
-        t->nodes[i].props.f20 = ShadowKnightSkillTree[i].props.f20; t->nodes[i].props.f21 = ShadowKnightSkillTree[i].props.f21; t->nodes[i].props.f22 = ShadowKnightSkillTree[i].props.f22; t->nodes[i].props.featId = ShadowKnightSkillTree[i].props.featId; t->nodes[i].props.f24 = ShadowKnightSkillTree[i].props.f24;
+        t->nodes[i].props.f20 = ShadowKnightSkillTree[i].props.f20; t->nodes[i].props.f21 = ShadowKnightSkillTree[i].props.f21; t->nodes[i].props.level = ShadowKnightSkillTree[i].props.level; t->nodes[i].props.featId = ShadowKnightSkillTree[i].props.featId; t->nodes[i].props.f24 = ShadowKnightSkillTree[i].props.f24;
         i++;
     }
     strcpy(t->nodes[i].name, "END");
@@ -55,7 +55,7 @@ void playerGlobalInit(void)
     i = 0;
     while (strcmp(WizardSkillTree[i].name, "END") != 0) {
         strcpy(t->nodes[i].name, WizardSkillTree[i].name);
-        t->nodes[i].props.f20 = WizardSkillTree[i].props.f20; t->nodes[i].props.f21 = WizardSkillTree[i].props.f21; t->nodes[i].props.f22 = WizardSkillTree[i].props.f22; t->nodes[i].props.featId = WizardSkillTree[i].props.featId; t->nodes[i].props.f24 = WizardSkillTree[i].props.f24;
+        t->nodes[i].props.f20 = WizardSkillTree[i].props.f20; t->nodes[i].props.f21 = WizardSkillTree[i].props.f21; t->nodes[i].props.level = WizardSkillTree[i].props.level; t->nodes[i].props.featId = WizardSkillTree[i].props.featId; t->nodes[i].props.f24 = WizardSkillTree[i].props.f24;
         i++;
     }
     strcpy(t->nodes[i].name, "END");
@@ -63,7 +63,7 @@ void playerGlobalInit(void)
     i = 0;
     while (strcmp(RangerSkillTree[i].name, "END") != 0) {
         strcpy(t->nodes[i].name, RangerSkillTree[i].name);
-        t->nodes[i].props.f20 = RangerSkillTree[i].props.f20; t->nodes[i].props.f21 = RangerSkillTree[i].props.f21; t->nodes[i].props.f22 = RangerSkillTree[i].props.f22; t->nodes[i].props.featId = RangerSkillTree[i].props.featId; t->nodes[i].props.f24 = RangerSkillTree[i].props.f24;
+        t->nodes[i].props.f20 = RangerSkillTree[i].props.f20; t->nodes[i].props.f21 = RangerSkillTree[i].props.f21; t->nodes[i].props.level = RangerSkillTree[i].props.level; t->nodes[i].props.featId = RangerSkillTree[i].props.featId; t->nodes[i].props.f24 = RangerSkillTree[i].props.f24;
         i++;
     }
     strcpy(t->nodes[i].name, "END");

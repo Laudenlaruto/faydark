@@ -28,7 +28,7 @@ CloudGiant::CloudGiant(Point3 pos, short h, char **tags, char *name) : Creature(
     createdFrame = frameNm;
     sound = -1;
     flags64 |= 0x8001LL << 18;
-    f58[4] = 0.3f;
+    resist[4] = 0.3f;
     moveSpeed = 0;
     damageTaken = 0;
     active = 0;

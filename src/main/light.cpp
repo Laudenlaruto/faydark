@@ -401,44 +401,40 @@ void lightGlobalCharLightScale(float scale)
     globalCharLightScale = scale;
 }
 
-#ifdef NONMATCHING
-// 41/52 aligned, same size: same stores and constants, but the scheduler orders the stores and the 1.0f/-1.0f/D_0047FCC0 loads
-// differently (retail copies 1.0f with mov.s for the loop); permuter best 710.
+// Writes the light block of an object that is lit by the ambient light alone: `level` for the first of the four lights, nothing for the others.
 void lightSetupAmbientWorld(Packet *pkt, int level)
 {
     unsigned *p = pkt->cur;
     *p++ = 0x6D048000;
-    float *m = (float *)(p + 10);
-    m[20] = -1.0f;
     p[8] = 0x1400000E;
-    p[34] = 0x14000004;
-    ((short *)p)[2] = level;
-    m[16] = 1e+21f;
-    ((short *)p)[0] = level;
-    ((short *)p)[1] = level;
-    ((short *)p)[3] = 0;
-    m[0] = 1.0f;
-    m[4] = 0;
-    m[8] = 0;
-    m[12] = 0;
-    pkt->cur = p + 35;
     p[9] = 0x6C06C000;
-    short *s = (short *)(p + 2);
-    float *f = (float *)(p + 11);
-    for (int i = 0; i < 3; i++) {
-        s[i * 4 + 0] = 0;
-        s[i * 4 + 1] = 0;
-        s[i * 4 + 2] = 0;
-        s[i * 4 + 3] = 0;
-        f[i + 0] = 1.0f;
-        f[i + 4] = 0;
-        f[i + 8] = 0;
-        f[i + 12] = 0;
-        f[i + 16] = 0;
-        f[i + 20] = 0;
+    p[34] = 0x14000004;
+    pkt->cur = p + 35;
+    short *color = (short *)p;
+    float *row = (float *)(p + 10);
+    color[0] = level;
+    color[1] = level;
+    color[2] = level;
+    color[3] = 0;
+    row[0] = 1.0f;
+    row[4] = 0.0f;
+    row[8] = 0.0f;
+    row[12] = 0.0f;
+    row[16] = 1e+21f;
+    row[20] = -1.0f;
+    for (int i = 1; i < 4; i++) {
+        color[i * 4 + 0] = 0;
+        color[i * 4 + 1] = 0;
+        color[i * 4 + 2] = 0;
+        color[i * 4 + 3] = 0;
+        row[i] = 1.0f;
+        row[i + 4] = 0.0f;
+        row[i + 8] = 0.0f;
+        row[i + 12] = 0.0f;
+        row[i + 16] = 0.0f;
+        row[i + 20] = 0.0f;
     }
 }
-#endif
 
 void lightSetupAmbientAndDirOnly(Packet *pkt, Point3 pos, float scale)
 {

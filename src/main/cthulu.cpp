@@ -19,7 +19,7 @@ Cthulu::Cthulu(Point3 pos, short heading, char **tags)
     f100 = 0;
     speedScale = (float)((double)((float)(int)eRand() * 0.0000152587890625f * 0.4f) + 0.3);
     radius = radius * speedScale;
-    fE4 = speedScale * -15.0f;
+    bodyOffset = speedScale * -15.0f;
     f3C0 = stunStart + eRand() % 600;
     f3C4 = eRand() & 1;
     f3C8 = 0;

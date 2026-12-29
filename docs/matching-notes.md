@@ -1218,3 +1218,6 @@ inline of its own (`area(r)`).
 - A fifth cause: the place of ONE statement. In a straight run of stores two swapped registers can be a tie that one statement decides: move every statement to every place (a few minutes) before trying other forms (Boat::set, SkulBoat::set).
 
 - Engine classes: one header each, with the complete class. When a draft is close, include the complete class first: partial texts hide causes (_VIAlert, GetLocalTime).
+
+- Nameless data (D_...) was mostly source: a local array with initial values, or a strcpy/strcmp the compiler expanded. Only three addresses lay inside a named object. Tools: build/t/search/sigs.py (stale drafts by name and parameters), cntf.py (uses of nameless fields per struct), nmall.py (compiles every file with drafts).
+- The scheduler of this compiler counts the memory accesses in a straight run: the first store that finds more than 32 waiting becomes a barrier for every access around it. One access more or less in front moves the barrier and changes order and registers far behind. Suspect it when a long run of loads and stores goes wrong far from the real difference; build/t/search/memc.py prints the count (getNewRotAndPos lacks 4 in front, getTweeks 2).

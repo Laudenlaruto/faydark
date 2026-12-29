@@ -62,7 +62,7 @@ HolyBolt::HolyBolt(Point3 at, int h, int rank, Creature *owner, Skill *sk) : Pro
         if (o == this || o == owner || !(o->flags & 0x20))
             continue;
         float d = sqrtf(distanceSq(o->pos, pos));
-        if ((d < frontDist || d < backDist) && *(char *)&((Creature *)o)->fAC == 0x10 && !(o->flags & 8)) {
+        if ((d < frontDist || d < backDist) && *(char *)&((Creature *)o)->species == 0x10 && !(o->flags & 8)) {
             Point3 ahead(icos(owner->heading), isin(owner->heading), 0.0f);
             Point3 to(o->pos.x - owner->pos.x, o->pos.y - owner->pos.y, 0.0f);
             if (dot(ahead, to) > 0.0f) {

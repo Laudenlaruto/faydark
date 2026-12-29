@@ -24,9 +24,9 @@ SmallSpider::SmallSpider(Point3 pos, short h, char **tags) : Creature(pos, h, sm
     speedScale = 0.2f;
     moveSpeed = 50.0f;
     heading = h;
-    fAC = 0x12;
+    species = 0x12;
     flags64 |= 0x8004001000LL;
-    f58[2] = 1.0f;
+    resist[2] = 1.0f;
     active = 0;
     state = 0;
     setParameters(0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 1);

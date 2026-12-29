@@ -449,7 +449,7 @@ SuperOrc::SuperOrc(Point3 pos, short h, char **tags)
     c28 = 0x50;
     radius = 20.0f;
     createdFrame = frameNm;
-    fAC = 9;
+    species = 9;
     fD8 = 1;
     speedScale = 1.3f;
     moveSpeed = 0;
@@ -468,7 +468,7 @@ SuperOrc::SuperOrc(Point3 pos, short h, char **tags)
     setAnimEventFlags(4, 0.3f, 1, 0.8f, 2, 1.3f, 4, 0.0f, 0);
     setAnimEventFlags(5, 1.05f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(6, 0.3f, 1, 0.7f, 2, 0.0f, 0, 0.0f, 0);
-    f58[4] = f58[3] = f58[2] = f58[1] = f58[0] = 0.5f;
+    resist[4] = resist[3] = resist[2] = resist[1] = resist[0] = 0.5f;
     finishConstruction();
 }
 

@@ -913,9 +913,6 @@ void *lumpFindResource(char *lumpName, char *name)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 85/198 aligned: GCC's loop pass left the loop of retail alone (globDir[i], -2048 and 1 are computed inside it each time). Written with a
-// goto instead of the while it comes to 142 of 198, so the pass did not take it for a loop; what in the source did that is not known.
 // Load every lump of a glob file: the first sector is the table of contents, the lumps follow, each padded to a sector.
 void lumpLoadGlob(char *name)
 {
@@ -924,8 +921,11 @@ void lumpLoadGlob(char *name)
 
     cdLoad(name, globDir, 0x800, 0);
     FlushCache(0);
-    while (globDir[i].name[0]) {
+    for (;;) {
+        if (!globDir[i].name[0])
+            break;
         int size = globDir[i].size;
+        char *lumpName = globDir[i].name;
         int padded = (size + 0x7FF) & ~0x7FF;
         void *data = memAlloc(padded + 0x100, lumps[nmLumps].name);
         int soundRam;
@@ -936,9 +936,9 @@ void lumpLoadGlob(char *name)
         offset += padded;
         soundRam = soundGetFreeRam();
         // boss sound banks may not take new sound memory outside their own level
-        if (strcmp(globDir[i].name, "vamplord.lmp") == 0 && strcmp(engineCurrentLevelName, "gothic2") != 0)
+        if (strcmp(lumpName, "vamplord.lmp") == 0 && strcmp(engineCurrentLevelName, "gothic2") != 0)
             noNewVags = 1;
-        if (strcmp(globDir[i].name, "superorc.lmp") == 0 && strcmp(engineCurrentLevelName, "ruinint1") != 0)
+        if (strcmp(lumpName, "superorc.lmp") == 0 && strcmp(engineCurrentLevelName, "ruinint1") != 0)
             noNewVags = 1;
         newSize = size - initLump(data) + 0x100;
         noNewVags = 0;
@@ -948,16 +948,15 @@ void lumpLoadGlob(char *name)
         lumps[nmLumps].lock = 0;
         lumps[nmLumps].flags = 0;
         // strcpy of a literal, expanded inline
-        if (strcmp(globDir[i].name, "gaydark1.lmp") == 0)
+        if (strcmp(lumpName, "gaydark1.lmp") == 0)
             memcpy(lumps[nmLumps].name, "faydark1.lmp", 13);
-        else if (strcmp(globDir[i].name, "gaydark2.lmp") == 0)
+        else if (strcmp(lumpName, "gaydark2.lmp") == 0)
             memcpy(lumps[nmLumps].name, "faydark2.lmp", 13);
         else
-            strcpy(lumps[nmLumps].name, globDir[i].name);
-        lumps[nmLumps].allocated = 1;
+            strcpy(lumps[nmLumps].name, lumpName);
         lumps[nmLumps].data = data;
+        lumps[nmLumps].allocated = 1;
         nmLumps++;
         i++;
     }
 }
-#endif

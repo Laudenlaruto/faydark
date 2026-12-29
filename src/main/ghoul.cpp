@@ -14,11 +14,11 @@ Ghoul::Ghoul(Point3 pos, short heading, int blue, char **tags)
     moveSpeed = 170.0f;
     turnSpeed = 0.7f;
     radius = 18.0f;
-    f58[4] = 0.3f;
-    f58[3] = 1.0f;
-    f58[2] = 1.0f;
+    resist[4] = 0.3f;
+    resist[3] = 1.0f;
+    resist[2] = 1.0f;
     createdFrame = frameNm;
-    fAC = 0x10;
+    species = 0x10;
     flags64 |= 0x8000LL << 18;
     active = 0;
     state = 0;

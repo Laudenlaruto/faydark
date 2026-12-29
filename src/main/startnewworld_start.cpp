@@ -51,7 +51,7 @@ struct PlayerSlot {                 // 0x5DB0 bytes: what a player has beside th
 };
 extern PlayerSlot player[];
 
-// The vitals of the player in slot i of the list.
+// The vitals of the player in slot i of the list. Retail works out the list (0x002CD490), then + 160 (0x002CD498) and + 36 (0x002CD4A8) from it.
 static inline PlayerVitals *vitalsOf(PlayerSlot *list, int i) { return &list[i].vitals; }
 
 // Loads the world whose name is in levelName and puts the players in it. levelName holds four names: 0x00 the level asked for, 0x51 the level now (up to a

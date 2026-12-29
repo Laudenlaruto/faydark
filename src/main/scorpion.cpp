@@ -35,7 +35,7 @@ Scorpion::Scorpion(Point3 pos, short h, char **tags) : Creature(pos, h, scorpion
     radius = 30.0f;
     createdFrame = frameNm;
     turnSpeed = 1.2f;
-    fAC = 0x12;
+    species = 0x12;
     flags64 |= 0x8000001000LL;
     fD8 = 1;
     moveSpeed = 0;
@@ -47,7 +47,7 @@ Scorpion::Scorpion(Point3 pos, short h, char **tags) : Creature(pos, h, scorpion
     float half = 0.5f;
     float weight = 0.4f;
     chunkSet = 0;
-    f58[2] = weight;
+    resist[2] = weight;
     speedScale = (float)((int)(eRand() % 6) * 0.05f + 0.75);
     radius *= speedScale;
     variant = eRand() & 1;

@@ -367,76 +367,76 @@ int SkillPoisonRain::canCast(Creature *c) { return 1; }
 SkillFireArrow::SkillFireArrow() : Skill(30, 8)
 {
     name = "firearrow";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillColdArrow::SkillColdArrow() : Skill(30, 8)
 {
     name = "coldarrow";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillPoisonArrow::SkillPoisonArrow() : Skill(30, 8)
 {
     name = "poisonarrow";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillMultiFire::SkillMultiFire() : Skill(30, 8)
 {
     name = "multifire";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillExplodeArrow::SkillExplodeArrow() : Skill(30, 8)
 {
     name = "explodearrow";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillRiposte::SkillRiposte() : Skill(30, 3)
 {
     name = "riposte";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillRegeneration::SkillRegeneration() : Skill(30, 3)
 {
     name = "regeneration";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillLifeTap::SkillLifeTap() : Skill(30, 3)
 {
     name = "lifetap";
-    f04 = 0;
+    flags = 0;
 }
 
 
 SkillShock::SkillShock() : Skill(30)
 {
     name = "shock";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 
 SkillConeOfFrost::SkillConeOfFrost() : Skill(30, 1)
 {
     name = "coneoffrost";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillConeOfFire::SkillConeOfFire() : Skill(30, 1)
 {
     name = "coneoffire";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillWizardBeam::SkillWizardBeam() : Skill(30, 1)
 {
     name = "wizardbeam";
-    f04 = 0;
+    flags = 0;
 }
 
 // Skills with no extra fields set: both of the first two fields are zero.
@@ -444,8 +444,8 @@ SkillWizardBeam::SkillWizardBeam() : Skill(30, 1)
 SkillGroundPound::SkillGroundPound() : Skill(30)
 {
     name = "groundpound";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
@@ -505,8 +505,8 @@ void SkillGroundPound::initRamps()
 SkillCharge::SkillCharge() : Skill(30)
 {
     name = "charge";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 // Sets the per-rank ramps, ramp by ramp.
@@ -532,240 +532,240 @@ void SkillCharge::initRamps()
 SkillDiseaseBolt::SkillDiseaseBolt() : Skill(30)
 {
     name = "diseasebolt";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillDiseaseTrail::SkillDiseaseTrail() : Skill(30)
 {
     name = "diseasetrail";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillDiseaseShield::SkillDiseaseShield() : Skill(30)
 {
     name = "diseaseshield";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillDarkness::SkillDarkness() : Skill(30)
 {
     name = "darkness";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillFireStorm::SkillFireStorm() : Skill(30)
 {
     name = "firestorm";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 
 SkillAncestralCall::SkillAncestralCall() : Skill(30, (char)1)
 {
     name = "ancestralcall";
-    f08 = 0;
+    kind = 0;
 }
 
 SkillFireFlares::SkillFireFlares() : Skill(30)
 {
     name = "fireflares";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillBash::SkillBash() : Skill(30)
 {
     name = "bash";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillBlessed::SkillBlessed() : Skill(30)
 {
     name = "blessed";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillMinorHealing::SkillMinorHealing() : Skill(30)
 {
     name = "minorhealing";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillRoot::SkillRoot() : Skill(30)
 {
     name = "root";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillHolyStrike::SkillHolyStrike() : Skill(30)
 {
     name = "holystrike";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillLightningWeapons::SkillLightningWeapons() : Skill(30)
 {
     name = "lightningweapons";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillHealing::SkillHealing() : Skill(30)
 {
     name = "healing";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillUndeadShield::SkillUndeadShield() : Skill(30)
 {
     name = "undeadshield";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillShockOfFire::SkillShockOfFire() : Skill(30)
 {
     name = "shockoffire";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillCriticalHit::SkillCriticalHit() : Skill(30)
 {
     name = "criticalhit";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillHolyShield::SkillHolyShield() : Skill(30)
 {
     name = "holyshield";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillFireWeapons::SkillFireWeapons() : Skill(30)
 {
     name = "fireweapons";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillColdWeapons::SkillColdWeapons() : Skill(30)
 {
     name = "coldweapons";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillFrostStorm::SkillFrostStorm() : Skill(30)
 {
     name = "froststorm";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillHammerOfWrath::SkillHammerOfWrath() : Skill(30)
 {
     name = "hammerofwrath";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillPoisonRain::SkillPoisonRain() : Skill(30)
 {
     name = "poisonrain";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillSummonSkeleton::SkillSummonSkeleton() : Skill(30)
 {
     name = "summonskeleton";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillRangerCriticalHit::SkillRangerCriticalHit() : Skill(30)
 {
     name = "rangercriticalhit";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillBlindingLight::SkillBlindingLight() : Skill(180)
 {
     name = "blindinglight";
-    f08 = 0;
-    f04 = 0;
+    kind = 0;
+    flags = 0;
 }
 
 
 SkillConvertEnemy::SkillConvertEnemy() : Skill(600)
 {
     name = "convertenemy";
-    f08 = 0;
-    f04 = 0;
+    kind = 0;
+    flags = 0;
 }
 
 SkillConvertUndead::SkillConvertUndead() : Skill(600)
 {
     name = "convertundead";
-    f08 = 0;
-    f04 = 0;
+    kind = 0;
+    flags = 0;
 }
 
 SkillRepulseUndead::SkillRepulseUndead() : Skill(30)
 {
     name = "repulseundead";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillEntangle::SkillEntangle() : Skill(30)
 {
     name = "entangle";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillShieldBash::SkillShieldBash() : Skill(30)
 {
     name = "shieldbash";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillDismissUndead::SkillDismissUndead() : Skill(30)
 {
     name = "dismissundead";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillClericRoot::SkillClericRoot() : Skill(30)
 {
     name = "clericroot";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillShockOfFrost::SkillShockOfFrost() : Skill(30)
 {
     name = "shockoffrost";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 struct RampObject { char pad[0xC]; unsigned int flags; };
@@ -968,7 +968,7 @@ void SkillDiseaseShield::getRankDescription(unsigned short *buf, int level)
 SkillCyclone::SkillCyclone() : Skill(30, 0)
 {
     name = "cyclone";
-    f04 = 1;
+    flags = 1;
 }
 
 

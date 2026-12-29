@@ -579,7 +579,7 @@ void Innoruuk::msg_run()
         }
         if (stunStart - f3E8 > 3060) {
             if (stunStart - f3E8 == 3061) {
-                deathEffect(this, getModel(), &animation, pos, heading, speedScale, fE4);
+                deathEffect(this, getModel(), &animation, pos, heading, speedScale, bodyOffset);
                 flags |= 3;
                 flags64 |= 0x20000000000LL;
                 engineSetScreenColor(220, 15, 0, 255);

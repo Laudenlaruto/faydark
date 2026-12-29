@@ -225,7 +225,7 @@ Critter::Critter(char *name, Point3 pos, short heading, char **tags) : Creature(
     radius = 10.0f;
     createdFrame = frameNm;
     flags |= 8;
-    fAC = 0x12;
+    species = 0x12;
     f434 = 2;
     chunkSet = 0;
     moveSpeed = 0.0f;

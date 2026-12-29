@@ -207,7 +207,7 @@ inline void copyProps(SkillTree::Node::Props *to, SkillTree::Node::Props *from)
 {
     to->f20 = from->f20;
     to->f21 = from->f21;
-    to->f22 = from->f22;
+    to->level = from->level;
     to->featId = from->featId;
     to->f24 = from->f24;
 }
@@ -492,6 +492,7 @@ struct ItemPages {
     char pad[0x148];
     ItemPage page[3];
 };
+// Draft, 404 of 409: experience is cleared before hpv.healthPool (0x1a1980), and f5BF4 is a float in retail (net.h has an int; no other file uses it).
 // The state of a new character in slot p: everything cleared, the starting values of its class (hit points and energy by
 // class, 10 energy, 500 gold, 125 weight capacity), the attributes from `stats` or from the class table.
 void playerInit(int p, int race, char *name, signed char look0, signed char look1, signed char look2, signed char look3,
@@ -947,7 +948,7 @@ int recomputePaperDollModifiers(int p)
         return 0;
     int armor = 0;
     for (int i = 4; i >= 0; i--)
-        g->creature->f58[i] = 0.0f;
+        g->creature->resist[i] = 0.0f;
     item::description *held = g->weaponSets[g->weaponSet];
     for (int slot = 0; slot < 16; slot++) {
         if (held && slot == 3 && held->entry->weaponKind == 4)
@@ -958,7 +959,7 @@ int recomputePaperDollModifiers(int p)
         if (d->entry->category == 1)
             armor += item::getArmorBonus(d);
         for (int k = 0; k < 5; k++)
-            g->creature->f58[k] += getAttribute(d, k) * 0.01f;
+            g->creature->resist[k] += getAttribute(d, k) * 0.01f;
         if (g->equipped[slot]->entry->category != 1)
             armor += getAttribute(d, 13);
         g->hpv.maxHp += getAttribute(d, 5);

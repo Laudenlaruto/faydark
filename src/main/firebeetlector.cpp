@@ -57,9 +57,9 @@ FireBeetle::FireBeetle(Point3 at, short h, char **tags, int look) : Creature(at,
     radius = 12.0f;
     createdFrame = frameNm;
     flags64 |= 0x8000001000LL;
-    fAC = 0x12;
-    f58[1] = -0.25f;
-    f58[0] = 1.0f;
+    species = 0x12;
+    resist[1] = -0.25f;
+    resist[0] = 1.0f;
     active = 0;
     state = 0;
     f3C4 = 0;

@@ -21,7 +21,7 @@ Gnome::Gnome(Point3 pos, short heading, char **tags, char *name) : Creature(pos,
     damageTaken = 0.0f;
     createdFrame = frameNm;
     active = 0;
-    fAC = 9;
+    species = 9;
     flags |= 0x1000000;
     flags64 |= 0x400040000LL;
     state = 0;
@@ -103,7 +103,7 @@ GnomeNavigator::GnomeNavigator(Point3 pos, short heading, char **tags) : Creatur
     c28 = 15;
     radius = 15.0f;
     createdFrame = frameNm;
-    fAC = 9;
+    species = 9;
     turnSpeed = 1.2f;
     flags |= 0x1000000;
     flags64 |= 0x400040000LL;

@@ -168,8 +168,8 @@ Skelight::Skelight(Point3 at, short h, char **tags, char flag, int difficulty) :
     damageTaken = 0;
     active = 0;
     state = 0;
-    f58[3] = 1.0f;
-    f58[2] = 1.0f;
+    resist[3] = 1.0f;
+    resist[2] = 1.0f;
     if (flag)
         fD0 = (GameObject *)(eRand() % 3 + 1);
     initWeapon();

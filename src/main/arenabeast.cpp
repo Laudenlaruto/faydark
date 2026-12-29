@@ -106,8 +106,8 @@ Arenabeast::Arenabeast(Point3 pos, short h, char **tags)
     c28 = 0x55;
     c29 = 0x50;
     radius = 50.0f;
-    f58[4] = 0.3f;
-    f58[2] = 0.2f;
+    resist[4] = 0.3f;
+    resist[2] = 0.2f;
     speedScale = 1.0f;
     createdFrame = frameNm;
     flags64 |= 0x8801LL << 18;
@@ -117,7 +117,7 @@ Arenabeast::Arenabeast(Point3 pos, short h, char **tags)
     active = 0;
     state = 0;
     f100 = 0;
-    fE4 = 0;
+    bodyOffset = 0;
     setParameters(60.0f, 2.4f, 2.0f, 4.2f, 10.5f, 1);
     animInitState(&animation);
     animAdd(&animation, (AnimationHeader *)resources[17].anim, 1);

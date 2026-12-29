@@ -5,9 +5,9 @@
 
 SkillHarmTouch::SkillHarmTouch()
 {
-    f04 = 0;
+    flags = 0;
     name = "harmtouch";
-    f08 = 7;
+    kind = 7;
     f0C = 300;
 }
 

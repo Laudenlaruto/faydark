@@ -88,10 +88,10 @@ Player::Player(Point3 at, short heading, int p, int cut)
     turnSpeed = 1.4f;
     radius = 12.0f;
     for (int i = 0; i < 5; i++)
-        f58[i] = 0.0f;
+        resist[i] = 0.0f;
     for (int i = 0; i < 4; i++) {
         ambientOffset[i] = 0.0f;
-        f7C[i] = 0.0f;
+        glowColor[i] = 0.0f;
     }
     for (int i = 0; i < 16; i++)
         timers[i] = 0;

@@ -82,7 +82,7 @@ void advanceRealState(int steps)
             }
             netTrueStep = 1;
             for (int i = 0; i < nmPartners; i++) {
-                if (partners[i].link.f44D6 && partners[i].link.f44D8 == trueNetFrameNm && player[i].creature) {
+                if (partners[i].link.kicked && partners[i].link.kickFrame == trueNetFrameNm && player[i].creature) {
                     player[i].creature->flags &= ~0x400000;
                     player[i].creature->msg_hurt(1000000.0f, 0, 0x20000040);
                     ((Player *)player[i].creature)->playerDamageHandler();

@@ -87,7 +87,7 @@ def syms_ld(defined: set = frozenset(), path: Path = OUT / "syms.ld") -> Path:
 
 
 def disasm(path: Path, start: int, size: int) -> list[str]:
-    r = subprocess.run([f"{BIN}objdump", "-d", "-m", "mips:5900", "--no-show-raw-insn", f"--start-address=0x{start:x}",
+    r = subprocess.run([f"{BIN}objdump", "-d", "-m", "mips:5900", "--no-show-raw-insn", "-z", f"--start-address=0x{start:x}",
                         f"--stop-address=0x{start + size:x}", str(path)], capture_output=True, text=True)
     out = []
     for line in r.stdout.splitlines():

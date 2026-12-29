@@ -22,7 +22,7 @@ NPC::NPC(Point3 pos, short heading, char *name, char *model, char *tex, char *id
     *(short *)(self + 0x42A) = v;
     flags |= 0x1000008;
     for (int i = 4; i >= 0; i--)
-        f58[i] = 1.0f;
+        resist[i] = 1.0f;
     c28 = 0x24;
     radius = 20.0f;
     active = 0;

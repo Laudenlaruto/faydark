@@ -282,11 +282,11 @@ Innoruuk::Innoruuk(Point3 pos, short h, char **tags) : Creature(pos, h, innoruuk
     active = 0;
     state = 0;
     f100 = 0;
-    f58[3] = 0.4f;
-    f58[2] = 0.4f;
-    f58[1] = 0.35f;
-    f58[0] = 0.4f;
-    f58[4] = 0.35f;
+    resist[3] = 0.4f;
+    resist[2] = 0.4f;
+    resist[1] = 0.35f;
+    resist[0] = 0.4f;
+    resist[4] = 0.35f;
     speedScale = 2.0f;
     f3C0 = 1;
     f3C4 = 0;

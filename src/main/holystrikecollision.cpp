@@ -52,7 +52,7 @@ void HolyStrike::msg_collision(GameObject *other)
         return;
     }
     int damage;
-    if (*(char *)&((Creature *)other)->fAC == 0x10)
+    if (*(char *)&((Creature *)other)->species == 0x10)
         damage = skill->getRankValue(1, rank);
     else
         damage = skill->getRankValue(0, rank);

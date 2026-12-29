@@ -23,8 +23,8 @@ struct Point3;
 class Skill {
 public:
     const char *name;       // 0x00: internal skill name
-    int f04;                // 0x04
-    int f08;                // 0x08
+    int flags;                  // 0x04: bit 0 = may be used by a creature that is not under the player's control
+    int kind;                   // 0x08: SkillSlot::kind takes it (see SkillHead in player.h)
     // 0x0E..0x5C: two sets of five ramps, each a level, a base value and what every rank adds, stored as columns. initRamps
     // fills the first set ramp by ramp, then the second. The fields of the other struct name the same words one by one.
     union {                         // (from 0x0C, so that its 4-byte alignment does not move it)
@@ -81,13 +81,13 @@ public:
     Skill(int maxRank) { f0C = maxRank; }
     Skill(int maxRank, int v)
     {
-        f08 = v;
+        kind = v;
         f0C = maxRank;
     }
     Skill(int maxRank, char owned)
     {
         f0C = maxRank;
-        f04 = owned;
+        flags = owned;
     }
     char pad5C[0x60 - 0x5C];
     virtual void vfn0();

@@ -73,39 +73,39 @@ void SkillDiseaseEffect::initRamps()
 SkillDiseaseWeapons::SkillDiseaseWeapons() : Skill(30)
 {
     name = "diseaseweapons";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillPoisonWeapons::SkillPoisonWeapons() : Skill(30)
 {
     name = "poisonweapons";
-    f04 = 0;
-    f08 = 0;
+    flags = 0;
+    kind = 0;
 }
 
 SkillHateBeam::SkillHateBeam() : Skill(30, 1)
 {
     name = "hatebeam";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillBallOfHate::SkillBallOfHate() : Skill(30, 1)
 {
     name = "hatebeam";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillDiseaseEffect::SkillDiseaseEffect() : Skill(30, 1)
 {
     name = "diseaseeffect";
-    f04 = 0;
+    flags = 0;
 }
 
 SkillHateEffect::SkillHateEffect() : Skill(30, 1)
 {
     name = "hateeffect";
-    f04 = 0;
+    flags = 0;
 }
 
 

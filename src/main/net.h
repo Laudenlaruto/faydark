@@ -367,12 +367,12 @@ struct NetPartner {
 #else
     char pad44B0[0x44BC - 0x44B0];
 #endif
-    int f44BC;                  // 0x44BC
+    int lastFrame;              // 0x44BC: up to which frame his controller is known
     int peerFrame;              // 0x44C0: last frame the partner reported
 #ifdef NETPARTNER_HISTORY
-    int f44C4;                  // 0x44C4
-    int f44C8;                  // 0x44C8
-    int f44CC;                  // 0x44CC
+    int lead;                   // 0x44C4: how far he runs ahead of his true frame
+    int trueFrame;              // 0x44C8: his trueNetFrameNm, as his last packet told
+    int silentFrames;           // 0x44CC: steps since he was heard; above 900 he is thrown out
 #else
     char pad44C4[0x44D0 - 0x44C4];
 #endif
@@ -381,19 +381,19 @@ struct NetPartner {
         int contact;            // 0x44D0
         char isLocal;           // 0x44D4
         char disconnected;      // 0x44D5
-        char f44D6;             // 0x44D6
-        char f44D7;             // 0x44D7
-        int f44D8;              // 0x44D8
-        int f44DC;              // 0x44DC
+        char kicked;            // 0x44D6: 1 he is being thrown out, 2 all others know
+        char outOfSync;         // 0x44D7: a state of his did not agree with ours; nothing more is taken from him
+        int kickFrame;          // 0x44D8: the frame in which he leaves the game, -1 not known yet
+        int kickNotice;         // 0x44DC: counts the 120 steps in which he is told so (packet 0xBD43)
     } link;
 #else
     int contact;                // 0x44D0
     char isLocal;               // 0x44D4
     char disconnected;          // 0x44D5
-    char f44D6;                 // 0x44D6
-    char f44D7;                 // 0x44D7: state packet mismatch seen
-    int f44D8;                  // 0x44D8: -1 when the partner is being kicked
-    int f44DC;                  // 0x44DC
+    char kicked;                // 0x44D6: 1 he is being thrown out, 2 all others know
+    char outOfSync;             // 0x44D7: a state of his did not agree with ours; nothing more is taken from him
+    int kickFrame;              // 0x44D8: the frame in which he leaves the game, -1 not known yet
+    int kickNotice;             // 0x44DC: counts the 120 steps in which he is told so (packet 0xBD43)
 #endif
 };
 

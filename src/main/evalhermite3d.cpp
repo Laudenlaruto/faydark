@@ -278,15 +278,12 @@ float distanceToPlane2(Point3 *a, Point2 *n, Point3 *p)
     return n->x * dx + n->y * dy;
 }
 
-#ifdef NONMATCHING
-// 9/13 aligned: the same code, but retail's frame is 32 bytes (ours 16): it has a 16-byte local that nothing reads.
-// FAKEMATCH: the upstream C declares `volatile int pad[2]` (an unused 16-byte local) to get that frame.
-
+// The angle of the direction (x, y), 65536 to a full turn.
 int iatan2(float y, float x)
 {
+    Point3 unused;              // retail's frame has room for one more local that nothing uses: addiu sp,sp,-32 at 0x15a198
     return (short)(int)(atan2f(y, x) * 10430.378f);
 }
-#endif
 
 // Index of the highest set bit (0 for negative values and for 0 and 1).
 int lilog2(long v)
@@ -384,9 +381,7 @@ static inline int rotDirection(short a, short b, int *dist)
     return (short)(a - b) > 0 ? -1 : 1;
 }
 
-#ifdef NONMATCHING
-// Draft: the cosine and sine retail inlines into matMakeTransYaw (icos's series with this file's own constant copies).
-
+// icos and isin as retail expands them in the two functions below.
 static inline float cosineOf(int angle)
 {
     float sign = 1.0f;
@@ -397,56 +392,74 @@ static inline float cosineOf(int angle)
     }
     float x = (float)a * 0.0000479369f;
     float x2 = x * x;
-    float x3 = x * x2;
-    float s = x - x3 * 0.16666542f;
-    float x5 = x3 * x2;
-    s = s + x5 * 0.008326326f;
-    float x7 = x5 * x2;
-    s = s - x7 * 0.00018835102f;
+    float p = x * x2;
+    float s = x - p * 0.16666542f;
+    p = p * x2;
+    s = s + p * 0.008326326f;
+    float q = p * x2;
+    s = s - q * 0.00018835102f;
     return sign * (1.0f - (s + s) * s);
 }
 
-// 39/89 aligned, same size: retail's frame is 32 bytes (ours 16) with the by-value pos copy at sp+0 and nothing in
-// sp+16..31, as in iatan2 and matMakeYPRScale34_ReallySlow (an unexplained 16-byte slot in this unit's functions);
-// it also numbers the registers differently (cos/sin inlined as in icos, whose own draft has the x2/x3 swap).
+static inline float sineOf(int angle)
+{
+    int a = angle - 0x4000;
+    float sign = 1.0f;
+    a = (short)a;
+    if ((a ^ (a << 1)) & 0x8000) {
+        sign = -1.0f;
+        a = (a << 17) >> 17;
+    }
+    float x = (float)a * 0.0000479369f;
+    float x2 = x * x;
+    float p = x * x2;
+    float s = x - p * 0.16666542f;
+    p = p * x2;
+    s = s + p * 0.008326326f;
+    p = p * x2;
+    s = s - p * 0.00018835102f;
+    return sign * (1.0f - (s + s) * s);
+}
+
 // A rotation by `yaw` about the vertical axis at pos.
 void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw)
 {
+    Point3 unused;              // retail's frame has room for one more local that nothing uses: addiu sp,sp,-32 at 0x157668
     float c = cosineOf(yaw);
-    float s = cosineOf(yaw - 0x4000);
+    float s = sineOf(yaw);
     m->m[0] = c;
-    m->m[4] = c;
-    m->m[8] = 1.0f;
+    m->m[1] = s;
     m->m[2] = 0.0f;
+    m->m[3] = -s;
+    m->m[4] = c;
     m->m[5] = 0.0f;
     m->m[6] = 0.0f;
     m->m[7] = 0.0f;
+    m->m[8] = 1.0f;
     m->m[9] = pos.x;
     m->m[10] = pos.y;
     m->m[11] = pos.z;
-    m->m[1] = s;
-    m->m[3] = -s;
 }
 
-// Draft, as above (also with the unexplained 16-byte slot below the by-value pos copy): the same matrix, scaled.
+// The same matrix, scaled.
 void matMakeTransYawScale(Matrix34 *m, Point3 pos, short yaw, float scale)
 {
+    Point3 unused;              // retail's frame has room for one more local that nothing uses: addiu sp,sp,-32 at 0x1577d0
     float c = cosineOf(yaw) * scale;
+    float s = sineOf(yaw) * scale;
     m->m[0] = c;
-    m->m[4] = c;
-    m->m[8] = scale;
+    m->m[1] = s;
     m->m[2] = 0.0f;
+    m->m[3] = -s;
+    m->m[4] = c;
     m->m[5] = 0.0f;
     m->m[6] = 0.0f;
     m->m[7] = 0.0f;
+    m->m[8] = scale;
     m->m[9] = pos.x;
     m->m[10] = pos.y;
     m->m[11] = pos.z;
-    float s = cosineOf(yaw - 0x4000) * scale;
-    m->m[1] = s;
-    m->m[3] = -s;
 }
-#endif
 
 // Turns angle a towards b by `speed` times their distance, at least lo and at most hi per call (-1 means no limit).
 short lerpShortRot(short a, short b, float speed, float lo, float hi)
@@ -503,10 +516,7 @@ Quat *quatMul(Quat *out, Quat *a, Quat *b)
     return out;
 }
 
-#ifdef NONMATCHING
-// Draft, 56/113 aligned and 4 bytes short (0x1c0 vs 0x1c4): q * (0, v) * conjugate(q) with quatMul's body inlined twice
-// (each expansion has its own 16-byte result; the frame, the two block copies and the product order are retail's). Retail
-// loads and negates the conjugate z first; a Quat constructor and z-first assignments did not move it.
+// quatMul as retail expands it in quatTransform: *out = a * b.
 static inline void quatMulInline(Quat *out, Quat *a, Quat *b)
 {
     Quat r;
@@ -517,26 +527,26 @@ static inline void quatMulInline(Quat *out, Quat *a, Quat *b)
     *out = r;
 }
 
-// Rotates the vector v by the quaternion q.
-void quatTransform(Point3 *out, Quat *q, Point3 *v)
+// Turns the vector v by the quaternion q: q * v * conjugate(q).
+Point3 *quatTransform(Point3 *out, Quat *q, Point3 *v)
 {
     Quat conj;
+    conj.w = q->w;
     conj.x = -q->x;
     conj.y = -q->y;
     conj.z = -q->z;
-    conj.w = q->w;
     Quat p;
+    p.w = 0.0f;
     p.x = v->x;
     p.y = v->y;
     p.z = v->z;
-    p.w = 0.0f;
     quatMulInline(&p, q, &p);
     quatMulInline(&p, &p, &conj);
     out->x = p.x;
     out->y = p.y;
     out->z = p.z;
+    return out;
 }
-#endif
 
 // HSV (each clamped to 0..1) to a packed 0xFFBBGGRR colour: the usual six sectors of the hue circle.
 static inline unsigned packColor(float r, float g, float b)
@@ -847,13 +857,10 @@ void matInvert(Matrix34 *out, Matrix34 *in)
 
 void matRot(Matrix34 *a, int axis, short angle);
 
-#ifdef NONMATCHING
-// 72/84 aligned, same size: everything is retail's (identity stored in the upstream order, then pos) except the frame:
-// retail's is 80 bytes (ours 64).
-// FAKEMATCH: an unused `Point3 q;` local (16 bytes of frame) makes it match exactly (as the upstream C has).
 // Builds the matrix the slow way: identity at pos, rotated by yaw (a quarter turn ahead), pitch and roll, then scaled.
 void matMakeYPRScale34_ReallySlow(Matrix34 *m, Point3 pos, short yaw, short pitch, short roll, float scale)
 {
+    Point3 unused;              // retail's frame has room for one more local that nothing uses: addiu sp,sp,-80 at 0x157940
     float zero = 0.0f;
     float one = 1.0f;
     m->m[0] = one;
@@ -881,7 +888,6 @@ void matMakeYPRScale34_ReallySlow(Matrix34 *m, Point3 pos, short yaw, short pitc
     m->m[7] *= scale;
     m->m[8] *= scale;
 }
-#endif
 
 // The box that bounds the transformed corners (the corners are transformed in place, then each axis is put back in
 // min/max order).

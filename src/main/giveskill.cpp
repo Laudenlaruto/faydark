@@ -13,7 +13,7 @@ int playerGetSkillRank(int p, int skill);
 void givePlayerSkill(int skill, int p)
 {
     PlayerGold *g = &player[p];
-    if (skills[skill]->f08 == 3)
+    if (skills[skill]->kind == 3)
         return;
     int free = -1;
     for (int i = 0; i < 15; i++) {
@@ -32,7 +32,7 @@ void givePlayerSkill(int skill, int p)
     memset(s, 0, sizeof(PlayerGold::SkillSlot));
     strcpy(s->name, "newstyle");
     s->skill = skill;
-    s->kind = skills[skill]->f08;
+    s->kind = skills[skill]->kind;
     s->active = 1;
     playerSetSkillRank(p, skill, maxInt(1, playerGetSkillRank(p, skill)));
 }

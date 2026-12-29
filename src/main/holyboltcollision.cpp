@@ -43,7 +43,7 @@ void HolyBolt::msg_collision(GameObject *other)
         }
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_hit_mm.anm"), this, 1.0f);
         int base, amount;
-        if ((char)victim->fAC == 0x10) {
+        if ((char)victim->species == 0x10) {
             base = ((HolyBoltSkill *)fB8)->getRankValue(0, fBC);
             amount = base + (int)(random01(this) * 0.2f * base);
         } else {

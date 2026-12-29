@@ -1,6 +1,7 @@
 // VIAtmosphere: the end of it, the color of the sky, the flashes of a thunderstorm and the splashes of the rain.
 #define VIATMOSPHERE_INIT               // the destructor of the emitters
 #define VIATMOSPHERE_LIGHTNING
+#define VIATMOSPHERE_SKYCOLOR
 #include "viatmosphere.h"
 
 #define RANDOM() (((rand() * 131) & 0xFF) * (1.0f / 255.0f))
@@ -43,8 +44,6 @@ void VIAtmosphere::Clear(VIScene &scene)
     active = 0;
 }
 
-#ifdef NONMATCHING
-// 82/88: three addresses that do not change in the loop are made in another order (0x01067C80).
 int VIAtmosphere::SetSkyColor(VIScene &scene, const VIColor32 &color)
 {
     if (!active)
@@ -57,14 +56,13 @@ int VIAtmosphere::SetSkyColor(VIScene &scene, const VIColor32 &color)
         VIMaterial *material = raster->GetMaterialPalEntry(palette, i);
         for (int j = 0; j < material->layerCount; j++) {
             layerColor = color;
-            layerColor[3] = material->GetLayerColor(j)[3];
+            layerColor.Alpha() = material->GetLayerColor(j).Alpha();
             if (material->SetLayerColor(j, layerColor) < 0)
                 return -1;
         }
     }
     return 0;
 }
-#endif
 
 int VIAtmosphere::GetLightning(float *light)
 {

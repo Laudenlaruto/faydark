@@ -162,27 +162,27 @@ int Creature::everyFrame(_modelHeader *model)
         else
             stunStart++;
     }
-    if (flash.f14 > 0.0f) {
-        int bright = (int)(minF(1.0f, flash.f14) * 128.0f);
+    if (flash.charmTime > 0.0f) {
+        int bright = (int)(minF(1.0f, flash.charmTime) * 128.0f);
         glow.r = glow.b = glow.r2 = glow.b2 = bright;
         glow.a = 32;
-        flash.f14 -= 1.0f / 60.0f;
+        flash.charmTime -= 1.0f / 60.0f;
     }
-    if (flash.f00 > 0.0f) {
+    if (flash.burnTime > 0.0f) {
         if (netGetLocalObject(this) == this && !(flags & 0x4000000))
-            fxRunCreatureFire(model, &animation, pos, heading, &fx, flash.f00, speedScale, fE4, (unsigned char)c28);
-        flash.f00 -= 1.0f / 60.0f;
+            fxRunCreatureFire(model, &animation, pos, heading, &fx, flash.burnTime, speedScale, bodyOffset, (unsigned char)c28);
+        flash.burnTime -= 1.0f / 60.0f;
         if (!(frameNm & 0x1F)) {
             item::description d;
             setAttribute(&d, 21, 1, 1, 0);
             gameAttackResolver(this, this, 0.0f, 0.0f, 100000, 0, 0, 0x1180C040, &d, false);
         }
     }
-    if (flash.f08 > 0.0f) {
+    if (flash.shockTime > 0.0f) {
         if (netGetLocalObject(this) == this && !(flags & 0x4000000))
-            fxRunCreatureShock(model, &animation, pos, heading, &fx, flash.f08, speedScale, fE4, 0x5E808080);
-        flash.f08 -= 1.0f / 60.0f;
-        if (flash.f08 <= 0.0f) {
+            fxRunCreatureShock(model, &animation, pos, heading, &fx, flash.shockTime, speedScale, bodyOffset, 0x5E808080);
+        flash.shockTime -= 1.0f / 60.0f;
+        if (flash.shockTime <= 0.0f) {
             for (int i = 0; i < 3; i++)
                 fx.sparks[i].left = 0;
         }
@@ -197,8 +197,8 @@ int Creature::everyFrame(_modelHeader *model)
             slowPct = 0;
         else
             slowPct = flash.flashRed <= 60.0f ? (int)flash.flashRed : 59;
-        if (slowPct > 60.0f - f58[1] * 60.0f)
-            slowPct = (int)(60.0f - f58[1] * 60.0f);
+        if (slowPct > 60.0f - resist[1] * 60.0f)
+            slowPct = (int)(60.0f - resist[1] * 60.0f);
         if (flags & 0x40) {
             if (slowPct > 30)
                 slowPct = 30;
@@ -213,8 +213,8 @@ int Creature::everyFrame(_modelHeader *model)
         if (timers[7] <= 0 || (flags & 8)) {
             timers[7] = 0;
             slowPct = 0;
-        } else if (frameNm - f0FC < 31) {
-            slowPct = (frameNm - f0FC) * 2;
+        } else if (frameNm - glowFrame < 31) {
+            slowPct = (frameNm - glowFrame) * 2;
             if (slowPct > 60)
                 slowPct = 60;
         } else if (timers[7] < 31) {
@@ -222,8 +222,8 @@ int Creature::everyFrame(_modelHeader *model)
         } else {
             slowPct = 60;
         }
-        if (slowPct > 60.0f - f58[4] * 60.0f)
-            slowPct = (int)(60.0f - f58[4] * 60.0f);
+        if (slowPct > 60.0f - resist[4] * 60.0f)
+            slowPct = (int)(60.0f - resist[4] * 60.0f);
     }
     if (flash.flashBlue > 0.0f) {
         flash.flashBlue -= 1.0f / 60.0f;

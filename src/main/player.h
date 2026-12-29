@@ -81,8 +81,8 @@ public:
 };
 struct SkillHead {            // the start every skill object has (the vptr sits at 0x60, see skill.h)
     char pad00[4];
-    int f04;                    // 0x04: bit 0 = may be used by a creature that is not under the player's control
-    int f08;                    // 0x08: 3 for the skills that start at rank 1; 1 = the spell it makes is linked to the caster
+    int flags;                  // 0x04: bit 0 = may be used by a creature that is not under the player's control
+    int kind;                   // 0x08: SkillSlot::kind takes it: 3 for the skills that start at rank 1; 1 = the spell it makes is linked to the caster
     short cooldown;             // 0x0C: frames before the next cast (set in Player::castDelay)
     char pad0E[0x60 - 0x0E];
     virtual int canUse(Creature *by);                                           // 0x08
@@ -410,7 +410,7 @@ struct SkillTree {
         struct Props {          // 0x20
             unsigned char f20;  // 0x20: -1 for an unused node
             unsigned char f21;  // 0x21
-            signed char f22;    // 0x22
+            signed char level;  // 0x22: what getFeatCost goes by
             char pad23;
             float f24;          // 0x24
             long long featId;   // 0x28
