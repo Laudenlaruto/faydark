@@ -2,7 +2,6 @@
 // (main/SkillBlessed, main/SkillFireStorm, ...) as they are decompiled.
 #include "skill.h"
 
-extern const char D_004793E8[];  // "hammerofwrath_rankdesc"
 extern const char D_00479C10[];  // "shieldbash_rankdesc1"
 extern const char D_00479C28[];  // "shieldbash_rankdesc2"
 extern const char D_00478730[];  // "bash_rankdesc1"
@@ -267,12 +266,6 @@ void SkillFrostStorm::getRankDescription(unsigned short *buf, int level)
     usprintf(buf, textGetString((char *)D_00479230), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
 }
 
-// round half away from zero
-static inline int roundHalf(float v)
-{
-    return v >= 0.0f ? (int)(v + 0.5f) : (int)(v - 0.5f);
-}
-
 // a + a * k, rounded to the nearest integer
 static inline int scaleRound(int a, float k)
 {
@@ -328,20 +321,6 @@ void SkillMultiFire::getRankDescription(unsigned short *buf, int level)
     int b = getRankValue(2, rank);
     usprintf(buf, textGetString((char *)D_004783E0), (float)b, (float)a, 0, 0, 0, 0, 0, 0);
 }
-
-#ifdef NONMATCHING
-// 93/96 aligned (95/96 with the rounding of the second pair): same operations and size; only `mtc1 zero,$f0` and the `mtc1 v0,$f13`
-// of the second rounding are in the opposite order (a scheduling difference; the local-variable spellings of the roundings
-// are worse, 51/98).
-void SkillHammerOfWrath::getRankDescription(unsigned short *buf, int level)
-{
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    usprintf(buf, textGetString((char *)D_004793E8), (float)a, (float)roundHalf(a + a * 0.2f), (float)b,
-             (float)roundHalf(b + b * 0.2f), (float)c, 0, 0, 0);
-}
-#endif
 
 float SkillLifeTap::getChance(int level)
 {

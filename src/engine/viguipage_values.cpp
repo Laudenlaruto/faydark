@@ -125,7 +125,7 @@ bool VIGUIPage::GetBoolValue(const char *name)
 }
 
 #ifdef NONMATCHING
-// 53/64: two saved registers are the other way round.
+// 53/64: two saved registers are the other way round; not the type of the object, a switch, or an early return.
 void VIGUIPage::SetStringValue(const char *name, const char *value, bool wide)
 {
     VIGUIObject *object = GetObjectByName(name);

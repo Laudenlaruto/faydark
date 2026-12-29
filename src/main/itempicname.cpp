@@ -6,14 +6,14 @@
 void item::getPicName(char *out, int size, description *d)
 {
     static char *raceArmorPrefix[10] = {
-        (char *)D_00483728, (char *)D_00483730, (char *)D_00483738, (char *)D_00483740, (char *)D_00483748,
-        (char *)D_00483750, (char *)D_00483758, (char *)D_00483760, (char *)D_00483768, (char *)D_00483770};
+        "bm", "bf", "wem", "wef", "hem",
+        "hef", "em", "ef", "dem", "def"};
     char name[256];
     if (d->entry->texture)
-        sprintf(name, D_00483778, d->entry->texture);
+        sprintf(name, "%s.tex", d->entry->texture);
     else
         strcpy(name, globalItem[d->entry->proxyMeshId].name1);
-    sprintf(out, D_00483780, name);
+    sprintf(out, "%s", name);
     if (d->entry->category == 0 && !(d->flags & (1LL << 34))) {
         int prefix = d->prefix;
         int look = 1;
@@ -23,23 +23,23 @@ void item::getPicName(char *out, int size, description *d)
             look = 1;
         if (prefix != 0xFF && (d->flags & 0x800000))
             look = prefixTable[prefix].picVariantC;
-        if (strstr(d->entry->name, D_00483788))
+        if (strstr(d->entry->name, "+"))
             look = (d->entry->damageMin + d->entry->damageMax) % 18;
         if (look == 0)
             look = 1;
         if (d->entry->texture)
-            sprintf(name, D_00483778, d->entry->texture);
+            sprintf(name, "%s.tex", d->entry->texture);
         else
             strcpy(name, globalItem[d->entry->proxyMeshId].name1);
-        sprintf(out, D_00483780, name);
+        sprintf(out, "%s", name);
         int kind = ((d->flags >> 11) + 1) & 0x1F;
-        sprintf(out + strlen(out) - 5, D_00460640, kind, look);
+        sprintf(out + strlen(out) - 5, "%d%d.tex", kind, look);
     } else if (d->entry->category == 1) {
         if (d->entry->armorKind == 3)
             return;
         int small = size == 6 || size == 7;
         bool odd = size % 2;
-        if (!strstr(d->entry->name, D_00483258)) {
+        if (!strstr(d->entry->name, "circlet")) {
             if (d->flags & 0x80000) {
                 if (!odd && !small)
                     size = 6;
@@ -52,30 +52,30 @@ void item::getPicName(char *out, int size, description *d)
                     size = 1;
             }
         }
-        if (strstr(d->entry->name, D_00483258) && (size == 6 || size == 7)) {
+        if (strstr(d->entry->name, "circlet") && (size == 6 || size == 7)) {
             int n;
-            if (strstr(d->entry->name, D_00460650)) {
-                sscanf(d->entry->name, D_00460660, &n);
-                sprintf(name, D_00460670, n);
-            } else if (strstr(d->entry->name, D_00460688)) {
-                sscanf(d->entry->name, D_00460698, &n);
-                sprintf(name, D_004606A8, n);
+            if (strstr(d->entry->name, "circlet1")) {
+                sscanf(d->entry->name, "circlet1%d", &n);
+                sprintf(name, "cloth1helmet6%d.tex", n);
+            } else if (strstr(d->entry->name, "circlet2")) {
+                sscanf(d->entry->name, "circlet2%d", &n);
+                sprintf(name, "cloth2helmet6%d.tex", n);
             } else {
-                sscanf(d->entry->name, D_004606C0, &n);
-                sprintf(name, D_004606D0, n);
+                sscanf(d->entry->name, "circlet3%d", &n);
+                sprintf(name, "cloth3helmet6%d.tex", n);
             }
         }
-        sprintf(out, D_00483790, raceArmorPrefix[size], name);
+        sprintf(out, "%s_%s", raceArmorPrefix[size], name);
         int prefix = d->prefix;
         int look = prefixTable[prefix].picVariantB;
-        if (strstr(d->entry->name, D_00483788))
+        if (strstr(d->entry->name, "+"))
             look = getValue(d) % 4;
         if (prefix == 0xFF)
             look = 1;
-        sprintf(out + strlen(out) - 4, D_00483798, look);
+        sprintf(out + strlen(out) - 4, "%d.tex", look);
     } else {
-        if (strstr(out, D_004837A0)) {
-            sprintf(out + strlen(out) - 5, D_00483798, (int)(((d->flags >> 11) + 1) & 0x1F));
+        if (strstr(out, "1.tex")) {
+            sprintf(out + strlen(out) - 5, "%d.tex", (int)(((d->flags >> 11) + 1) & 0x1F));
         }
     }
 }

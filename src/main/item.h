@@ -244,9 +244,6 @@ void ustrcpy(unsigned short *dst, unsigned short *src);
 void ustrcpy(unsigned short *dst, char *src);
 void ustrcat(unsigned short *dst, unsigned short *src);
 void ustrcat(unsigned short *dst, char *src);
-extern const char D_00483230[];  // "%s_name"
-extern const char D_00483238[];  // " "
-extern const char D_00483240[];  // "of"
 extern int gameDifficulty;
 extern float worldDifficulty;
 extern unsigned int syncRandState;
@@ -265,61 +262,9 @@ extern "C" char *strchr(const char *, int);
 extern "C" char *strstr(const char *, const char *);
 extern "C" int sscanf(const char *, const char *, ...);
 
-extern const char D_00483258[];  // "circlet"
-extern const char D_00483728[];
-extern const char D_00483730[];
-extern const char D_00483738[];
-extern const char D_00483740[];
-extern const char D_00483748[];
-extern const char D_00483750[];
-extern const char D_00483758[];
-extern const char D_00483760[];
-extern const char D_00483768[];
-extern const char D_00483770[];
-extern const char D_00483778[];  // "%s.tex"
-extern const char D_00483780[];  // "%s"
-extern const char D_00483788[];  // "+"
-extern const char D_00483790[];  // "%s_%s"
-extern const char D_00483798[];  // "%d.tex"
-extern const char D_004837A0[];  // "1.tex"
-extern const char D_00460640[];  // "%d%d.tex"
-extern const char D_00460650[];  // "circlet1"
-extern const char D_00460660[];  // "circlet1%d"
-extern const char D_00460670[];  // "cloth1helmet6%d.tex"
-extern const char D_00460688[];  // "circlet2"
-extern const char D_00460698[];  // "circlet2%d"
-extern const char D_004606A8[];  // "cloth2helmet6%d.tex"
-extern const char D_004606C0[];  // "circlet3%d"
-extern const char D_004606D0[];  // "cloth3helmet6%d.tex"
 
 
-extern const char D_00454300[];  // "piccache.hdr"
-extern const char D_00454310[];  // "picCache header"
-extern const char D_00454320[];  // "piccache.dat"
-extern const char D_00454330[];  // "equipmnt.lmp"
-extern const char D_00483228[];  // "und "
 // Potion names (makeRandomPotion)
-extern const char D_0045E440[];  // "leshealingpotion"
-extern const char D_0045E458[];  // "smallhealpotion"
-extern const char D_0045E468[];  // "minorhealpotion"
-extern const char D_0045E478[];  // "healingpotion"
-extern const char D_0045E488[];  // "largehealpotion"
-extern const char D_0045E4A8[];  // "greathealpotion"
-extern const char D_0045E4C8[];  // "exhealingpotion"
-extern const char D_0045E4D8[];  // "gianthealpotion"
-extern const char D_0045E4F8[];  // "fullhealpotion"
-extern const char D_0045E518[];  // "lesrejuvpotion"
-extern const char D_0045E528[];  // "smallrejuvpotion"
-extern const char D_0045E540[];  // "minorrejuvpotion"
-extern const char D_0045E558[];  // "rejuvpotion"
-extern const char D_0045E578[];  // "largerejuvpotion"
-extern const char D_0045E5A0[];  // "greatrejuvpotion"
-extern const char D_0045E5D0[];  // "exrejuvpotion"
-extern const char D_0045E5F0[];  // "giantrejuvpotion"
-extern const char D_0045E618[];  // "fullrejuvpotion"
-extern const char D_0045E640[];  // "recallpotion"
-extern const char D_004606E8[];  // "pic_dagger1.tex"
-extern const char D_004606F8[];  // "compbow_shot.anm"
 
 // Cached picture `name`, or 0 (queued for loading) if it isn't in memory yet.
 inline void *picGet(char *name)
@@ -369,57 +314,12 @@ inline int enchantLevel(item::description *d)
 
 // Float literals that cannot be built from a lui (still in the disassembled .lit4).
 // getValue's weights, one per damage / price attribute (consecutive .sdata floats).
-extern const char D_00483248[];  // "spear"
 // item::create: the attribute tokens of an item name ("sword+firedamage3-9+mesh2")
-extern const char D_00454428[];  // "damageincrease%d"
-extern const char D_00454440[];  // "stunresistance%d"
-extern const char D_00454458[];  // "critical%d"
-extern const char D_00454468[];  // "undeaddestroy%d"
-extern const char D_00454478[];  // "undeadbonus%d"
-extern const char D_00454488[];  // "bugexploder%d"
-extern const char D_00454498[];  // "bugzapper%d-%d"
-extern const char D_004544A8[];  // "firedamage%d-%d"
-extern const char D_004544B8[];  // "colddamage%d-%d"
-extern const char D_004544C8[];  // "shockdamage%d-%d"
-extern const char D_004544E0[];  // "poisondamage%d-%d"
-extern const char D_004544F8[];  // "attackspeed%d"
-extern const char D_00454508[];  // "requiredlevel%d"
-extern const char D_00454518[];  // "requiredstrength%d"
-extern const char D_00454530[];  // "requiredintelligence%d"
-extern const char D_00454548[];  // "requireddexterity%d"
-extern const char D_00454560[];  // "requiredstamina%d"
-extern const char D_00454578[];  // "requiredclass%d"
-extern const char D_00454588[];  // "armorbonus%d"
-extern const char D_00454598[];  // "healthregeneration%d"
-extern const char D_004545B0[];  // "manaregeneration%d"
-extern const char D_004545C8[];  // "healthbonus%d"
-extern const char D_004545D8[];  // "manabonus%d"
-extern const char D_004545E8[];  // "strengthbonus%d"
-extern const char D_004545F8[];  // "intelligencebonus%d"
-extern const char D_00454610[];  // "dexteritybonus%d"
-extern const char D_00454628[];  // "staminabonus%d"
-extern const char D_00454638[];  // "resistfire%d"
-extern const char D_00454648[];  // "resistcold%d"
-extern const char D_00454658[];  // "resistpoison%d"
-extern const char D_00454668[];  // "resistdisease%d"
-extern const char D_00454678[];  // "resistmagic%d"
-extern const char D_00454688[];  // "poisonburst%d,%d"
-extern const char D_004546A0[];  // "fireburst%d,%d-%d"
-extern const char D_004546B8[];  // "frostburst%d,%d-%d"
-extern const char D_004546D0[];  // "lightningburst%d,%d-%d"
-extern const char D_004546E8[];  // "weightmodifier%d"
-extern const char D_00454700[];  // "costmodifier%d"
-extern const char D_00454710[];  // "requiredblunt%d"
-extern const char D_00454720[];  // "requiredslashing%d"
-extern const char D_00483260[];  // "mesh%d"
-extern const char D_00454738[];  // "diseasedamage%d-%d"
 extern "C" void *memset(void *, int, unsigned int);
 extern "C" float powf(float, float);
 // createRandom: rolls (multiples of 1/65536 scaled to 0..1) choosing the weapon / armor class
 // dropTreasure: probabilities, as multiples of 1/65536 for comparing with a 16-bit roll
-extern const char D_00483218[];  // "arrows"
 float gameTreasureRamp();
 float gameItemTreasureRamp();
-extern const char D_00483250[];  // "potion"
 
 #endif

@@ -4,12 +4,6 @@
 #include "texture.h"
 #include "vec.h"
 
-extern const char D_004844F8[];         // "menu_": a name with it is a key of the text table
-extern const char D_00484500[];         // " : "
-extern const char D_00484508[];         // "on"
-extern const char D_00484510[];         // "off"
-extern const char D_00464480[];         // "menu_recall"
-extern const char D_00464490[];         // "recallpotion"
 extern float t_004844E8;                // 0..1: how far the menu has faded in
 extern float coreInterfaceBrightness[];
 extern float commThresh;
@@ -96,9 +90,9 @@ void menuDraw(int x, int y, Menu *menu, unsigned color, unsigned selColor, Font 
         int tx = x;
         int ty = y - h / 2 + line * 22 + scroll - 3;
         line++;
-        if (strstr(menu[i].name, D_004844F8)) {
-            if (!strcmp(menu[i].name, D_00464480))
-                usprintf(text, textGetString((char *)D_00464480), queryInventoryItem((char *)D_00464490, player), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        if (strstr(menu[i].name, "menu_")) {
+            if (!strcmp(menu[i].name, "menu_recall"))
+                usprintf(text, textGetString("menu_recall"), queryInventoryItem("recallpotion", player), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             else
                 ustrcpy(text, textGetString(menu[i].name));
         } else
@@ -106,8 +100,8 @@ void menuDraw(int x, int y, Menu *menu, unsigned color, unsigned selColor, Font 
         int w = 0;
         switch (menu[i].color) {
         case 3:
-            ustrcat(text, (char *)D_00484500);
-            ustrcat(text, *menu[i].value ? textGetString((char *)D_00484508) : textGetString((char *)D_00484510));
+            ustrcat(text, " : ");
+            ustrcat(text, *menu[i].value ? textGetString("on") : textGetString("off"));
             w = 2;
             break;
         case 4:

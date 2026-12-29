@@ -71,7 +71,7 @@ void item::picProcess()
                 picList[i].blocks[0] = -2;
                 continue;
             }
-            cdLoadAsync((char *)D_00454320, picLoadBuffer, &picLoadFinished, p->size << 11, p->offset << 11);
+            cdLoadAsync("piccache.dat", picLoadBuffer, &picLoadFinished, p->size << 11, p->offset << 11);
             picsToLoad = 1;
             picInProgress = i;
             picList[i].lastUsed = drawFrameNm;

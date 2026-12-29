@@ -13,10 +13,6 @@ extern "C" void *memset(void *dst, int c, unsigned int n);
 extern "C" char *strcpy(char *dst, const char *src);
 extern char interfaceOn;
 extern char *racePrefix[10];
-extern const char D_004845B0[];         // "cloth"
-extern const char D_004845B8[];         // "%s_%s"
-extern const char D_00464BF8[], D_00464C08[], D_00464C18[], D_00464C28[], D_00464C38[];
-extern const char D_00464C48[], D_00464C58[], D_00464C68[], D_00464C80[], D_00464C98[];
 
 inline int larger(int a, int b) { return a < b ? b : a; }
 
@@ -25,9 +21,9 @@ inline int larger(int a, int b) { return a < b ? b : a; }
 void playerAllocateArmorCache(int p, int race)
 {
     static int equipmentSlot2Cache[18] = {7, 8, 6, 9, 0, -1, -1, -1, -1, 2, 1, 3, 4, 5, -1, -1, -1, -1};  // .1137
-    static char *armorName[10] = {(char *)D_00464BF8, (char *)D_00464C08, (char *)D_00464C18, (char *)D_00464C28,
-        (char *)D_00464C38, (char *)D_00464C48, (char *)D_00464C58, (char *)D_00464C68,
-        (char *)D_00464C80, (char *)D_00464C98};  // .1138
+    static char *armorName[10] = {"armor(body)", "armor(boots)", "armor(gloves)", "armor(helmet)",
+        "armor(leggings)", "armor(quiver)", "armor(lefthand)", "armor(righthand)",
+        "armor(righthand2)", "armor(shield)"};  // .1138
     int need[10];
     char buf[160];
     memset(need, 0, sizeof(need));
@@ -42,11 +38,11 @@ void playerAllocateArmorCache(int p, int race)
             strcpy(buf, e->texture);
         else {
             if ((unsigned)(race - 6) < 2) {
-                if (!strstr(e->texture, D_004845B0))
+                if (!strstr(e->texture, "cloth"))
                     continue;
-            } else if (strstr(e->texture, D_004845B0))
+            } else if (strstr(e->texture, "cloth"))
                 continue;
-            sprintf(buf, (char *)D_004845B8, racePrefix[race], e->texture);
+            sprintf(buf, "%s_%s", racePrefix[race], e->texture);
         }
         while (buf[strlen(buf) - 1] >= '0' && buf[strlen(buf) - 1] <= '9')
             buf[strlen(buf) - 1] = 0;

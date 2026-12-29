@@ -27,8 +27,6 @@ struct SkillHead {
 };
 extern SkillHead *skills[];
 
-extern const char D_00484B38[];         // "fx.lmp"
-extern const char D_0046A948[];         // "menu_spell_assign.anm"
 extern "C" char *strstr(const char *, const char *);
 extern "C" char *strcpy(char *, const char *);
 void givePlayerFeat(long long feat, int p, int slot);
@@ -80,5 +78,5 @@ void hudAssignSpellBookSpell(int p, int slot, int kind, long spell)
     } else
         givePlayerFeat(spell, p, slot);
     if (netPlayerIsLocal(p))
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484B38, (char *)D_0046A948), 0, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_spell_assign.anm"), 0, 1.0f);
 }

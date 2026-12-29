@@ -18,7 +18,7 @@ public:
     void SetButtonPosition(short newX, short newY) { buttonX = newX; buttonY = newY; }
     void SetImageOffset(short newX, short newY) { imageX = newX; imageY = newY; }
     void SetAlpha(float newAlpha) { alpha = newAlpha; }
-    void SetPosition(short newX, short newY) { x = newX; left = newX; y = newY; }
+    void SetPosition(short newX, short newY) { x = newX; y = newY; left = newX; }
 
     char name[32];              // 0x00
     GUIType type;               // 0x20

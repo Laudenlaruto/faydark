@@ -40,25 +40,25 @@ struct ItemPage {               // a list of the shop: the items and how many th
     int pad;
 };
 struct ShopState {              // InventoryState with the shop's own fields
-    int f00, f04, f08, f0C;
+    int x, y, width, height;
     char f10;
-    int f14, f18, f1C, f20, f24, f28, f2C, f30, f34, f38;
-    float f3C, f40, f44, f48;
-    int f4C, f50, f54, f58;
+    int move, row, column, columnX, rowY, scroll, slideIn, spellMenu, player, owner;
+    float moveTime, slide, cursorX, cursorY;
+    int mode, tab, choice, combining;
     float f5C;                  // 0x5C: 0.2 at start
-    void *f60;
-    int f64, f68, f6C, f70;
+    void *chosen;
+    int stone, stoneColumn, stoneRow, menuRow;
 };
 
 inline void clearMenu(ShopState *s)
 {
-    s->f24 = 0;
-    s->f28 = 0;
-    s->f18 = 0;
-    s->f1C = 0;
-    s->f3C = 0;
-    s->f40 = 0;
-    s->f14 = 0;
+    s->rowY = 0;
+    s->scroll = 0;
+    s->row = 0;
+    s->column = 0;
+    s->moveTime = 0;
+    s->slide = 0;
+    s->move = 0;
 }
 
 struct Screens {                // both halves of the screen
@@ -68,12 +68,12 @@ struct Screens {                // both halves of the screen
 // moved out of the last loop (0x1b452c) and the 447 the last but one. With any of the six left out they stand elsewhere (5 to 9 words differ).
 inline void clearPlace(ShopState *s)
 {
-    s->f08 = 0;
-    s->f0C = 0;
-    s->f44 = 0;
-    s->f48 = 0;
-    s->f4C = 0;
-    s->f50 = 0;
+    s->width = 0;
+    s->height = 0;
+    s->cursorX = 0;
+    s->cursorY = 0;
+    s->mode = 0;
+    s->tab = 0;
 }
 // Opens the shop for player `p`. With `stock` set its lists are filled instead, for a party of `level`: arrows and the special
 // potions, then random weapons, armour and other goods whose value grows with the difficulty and the place in the list; the
@@ -212,32 +212,32 @@ void shopStart(int p, int stock, int level)
         shopTick = lumpFindResource("shop.lmp", "shoptick.vag");
         for (int i = 0; i < 2; i++) {
             clearPlace(&((Screens *)shop)->side[i]);
-            ((Screens *)inventory)->side[i].f50 = 0;
-            ((Screens *)shop)->side[i].f4C = 3;
-            ((Screens *)shop)->side[i].f50 = 0;
-            ((Screens *)shop)->side[i].f08 = 0x140;
-            ((Screens *)shop)->side[i].f0C = 0x1BF;
-            ((Screens *)shop)->side[i].f44 = (float)(i * 0x140) + 100.0f;
-            ((Screens *)shop)->side[i].f48 = 200.0f;
+            ((Screens *)inventory)->side[i].tab = 0;
+            ((Screens *)shop)->side[i].mode = 3;
+            ((Screens *)shop)->side[i].tab = 0;
+            ((Screens *)shop)->side[i].width = 0x140;
+            ((Screens *)shop)->side[i].height = 0x1BF;
+            ((Screens *)shop)->side[i].cursorX = (float)(i * 0x140) + 100.0f;
+            ((Screens *)shop)->side[i].cursorY = 200.0f;
             if (i == 0)
-                ((ShopState *)shop)[0].f00 = 0;
+                ((ShopState *)shop)[0].x = 0;
             else if (i == 1)
-                ((ShopState *)shop)[1].f00 = 0x140;
-            ((Screens *)shop)->side[i].f04 = 0;
-            ((Screens *)shop)->side[i].f60 = 0;
-            player[i].f5BF0 = 0;
-            ((Screens *)shop)->side[i].f54 = 0;
-            ((Screens *)shop)->side[i].f2C = 0;
-            ((Screens *)shop)->side[i].f30 = 0;
-            ((Screens *)shop)->side[i].f70 = 0;
+                ((ShopState *)shop)[1].x = 0x140;
+            ((Screens *)shop)->side[i].y = 0;
+            ((Screens *)shop)->side[i].chosen = 0;
+            player[i].figureYaw = 0;
+            ((Screens *)shop)->side[i].choice = 0;
+            ((Screens *)shop)->side[i].slideIn = 0;
+            ((Screens *)shop)->side[i].spellMenu = 0;
+            ((Screens *)shop)->side[i].menuRow = 0;
             ((Screens *)shop)->side[i].f5C = 0.2f;
             clearMenu(&((Screens *)shop)->side[i]);
         }
-        shop[0].f34 = p;
-        shop[0].f38 = p;
-        shop[1].f34 = -1;
-        shop[1].f38 = -1;
-        shop[1].f4C = 2;
+        shop[0].player = p;
+        shop[0].owner = p;
+        shop[1].player = -1;
+        shop[1].owner = -1;
+        shop[1].mode = 2;
         shopDisableMouse[0] = 0;
         shopDisableMouse[1] = 0;
         shopMouseDecay[0] = 0;

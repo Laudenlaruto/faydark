@@ -4,9 +4,6 @@
 #include "creature.h"
 #include "pad.h"
 
-extern char D_004844F0[];               // the lump of the menu sounds
-extern char D_00464450[];               // the sound of a move or a change
-extern char D_00464468[];               // the sound of the accept button
 extern float t_004844E8;                // 0..1: how far the menu has faded in; it takes input once it is 1
 extern int gameBailFromGameLoop;
 extern int padAcceptButton;             // the button bit that accepts
@@ -14,7 +11,7 @@ extern struct pad pad[4];               // the variable hides the type name
 
 static inline void menuSound(char *name)
 {
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004844F0, name), 0, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), 0, 1.0f);
 }
 
 // Runs the menu for a frame: it fades in, then the pad (the given one, or all four ORed) moves the selection over the lines that can be selected and
@@ -73,22 +70,22 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
                 selected = 0;
         }
         if (selected != old && gameBailFromGameLoop != 0x65)
-            menuSound(D_00464450);
+            menuSound("menu_main_toggle.anm");
         if (pressed & 0x408000) {
             switch (menu[selected].color) {
             case 0:
                 break;
             case 1:
                 (*menu[selected].value)--;
-                menuSound(D_00464450);
+                menuSound("menu_main_toggle.anm");
                 break;
             case 2:
                 *(float *)menu[selected].value -= 0.1f;
-                menuSound(D_00464450);
+                menuSound("menu_main_toggle.anm");
                 break;
             case 3:
                 *menu[selected].value = !*menu[selected].value;
-                menuSound(D_00464450);
+                menuSound("menu_main_toggle.anm");
                 break;
             }
         }
@@ -109,7 +106,7 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
         if (pressed & padAcceptButton) {
             if (menu[selected].color == 3) {
                 *menu[selected].value = !*menu[selected].value;
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_004844F0, D_00464468), 0, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_accept.anm"), 0, 1.0f);
             }
         }
         if (pressed & 0x802000) {
@@ -118,15 +115,15 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
                 break;
             case 1:
                 (*menu[selected].value)++;
-                menuSound(D_00464450);
+                menuSound("menu_main_toggle.anm");
                 break;
             case 2:
                 *(float *)menu[selected].value += 0.1f;
-                menuSound(D_00464450);
+                menuSound("menu_main_toggle.anm");
                 break;
             case 3:
                 *menu[selected].value = !*menu[selected].value;
-                menuSound(D_00464450);
+                menuSound("menu_main_toggle.anm");
                 break;
             }
         }

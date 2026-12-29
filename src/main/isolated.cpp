@@ -328,8 +328,6 @@ Creature *netGetLocalObject(Creature *c)
 
 // --- objectDoMyActions (main/GameObject_2): retail inlines the "action" tag lookup (the key is a writable global buffer,
 // lower-cased in place) and runs each action script, or, when `immediate` is 0, the script "not<action>"
-extern char D_00483AF0[];               // "action"
-extern const char D_00483AF8[];         // "not%s"
 extern GameObject *currentRunningObject;
 int scriptStart(char *name);
 extern "C" int sprintf(char *, const char *, ...);
@@ -338,7 +336,7 @@ static inline char *findActionTag(GameObject *obj, int index)
 {
     if (!obj->tags)
         return 0;
-    for (char *p = D_00483AF0; *p != 0; p++) {
+    for (char *p = "action"; *p != 0; p++) {
         int c = *p;
         int r = c;
         if ((_ctype_ + 1)[c] & 1)
@@ -346,7 +344,7 @@ static inline char *findActionTag(GameObject *obj, int index)
         *p = r;
     }
     for (int i = 0; obj->tags[i]; i++) {
-        if (strncmp(obj->tags[i], D_00483AF0, 6) == 0) {
+        if (strncmp(obj->tags[i], "action", 6) == 0) {
             char *e = obj->tags[i];
             if (e[6] == '=' && --index == -1)
                 return e + 7;
@@ -365,7 +363,7 @@ void objectDoMyActions(GameObject *obj, int immediate)
         if (immediate) {
             scriptStart(action);
         } else {
-            sprintf(buf, D_00483AF8, action);
+            sprintf(buf, "not%s", action);
             scriptStart(buf);
         }
     }
@@ -550,7 +548,7 @@ struct AmmoPlayer {             // PlayerGold: 0x5DB0 bytes, the inventory view 
     char pad5574[0x5C1E - 0x5574];
     signed char animSet;        // 0x5C1E: which group of 13 animations the player uses (the weapon style)
     char pad5C1F[0x5DA0 - 0x5C1F];
-    unsigned char f5DA0;        // 0x5DA0: frames the controls stay blanked after the player left a menu
+    unsigned char busyCountdown; // 0x5DA0: frames the controls stay blanked after the player left a menu
     char pad5DA1[0x5DB0 - 0x5DA1];
 };
 extern AmmoPlayer player[];
@@ -589,38 +587,38 @@ struct MovePad {                // pad (0x58 bytes)
     char pad1C[0x58 - 0x1C];
 };
 struct screenStruct {
-    int f00;                    // 0x00: where the screen is drawn
-    int f04;
+    int x;                      // 0x00: where the screen is drawn
+    int y;
     char pad08[0x14 - 0x08];
-    int f14;                    // 0x14: the move in progress
-    int f18;                    // 0x18: cursor column
-    int f1C;                    // 0x1C: cursor row
+    int move;                   // 0x14: the move in progress
+    int row;                    // 0x18: the line the cursor is on
+    int column;                 // 0x1C: its column
     char pad20[0x28 - 0x20];
-    int f28;                    // 0x28: first row shown of the item grid
+    int scroll;                 // 0x28: how far the item grid is scrolled, in pixels
     char pad2C[0x44 - 0x2C];
-    float f44;                  // 0x44: the mouse cursor
-    float f48;
+    float cursorX;              // 0x44: the mouse cursor
+    float cursorY;
 };
 extern MovePad netLocalPad[4];
 
-// Starts a cursor move of the shop screen from a player's pad (right 1, left -1, down 4, up 2) when none is in progress and
+// Starts a cursor move of the shop screen from a player's pad (down 1, up -1, right 4, left 2; the stick's bits are set in padinit.cpp) when none is in progress and
 // the cursor has room to go that way; returns the direction in progress.
-int getMoveDir(int p, int rows, int cols, screenStruct *s)
+int getMoveDir(int p, int columns, int rows, screenStruct *s)
 {
     if ((netLocalPad[p].buttons & 0x4000) || (netLocalPad[p].buttons & 0x200000)) {
-        if (s->f14 == 0 && s->f18 <= cols - 2)
-            s->f14 = 1;
+        if (s->move == 0 && s->row <= rows - 2)
+            s->move = 1;
     } else if ((netLocalPad[p].buttons & 0x1000) || (netLocalPad[p].buttons & 0x100000)) {
-        if (s->f14 == 0 && s->f18 > 0)
-            s->f14 = -1;
+        if (s->move == 0 && s->row > 0)
+            s->move = -1;
     } else if ((netLocalPad[p].buttons & 0x2000) || (netLocalPad[p].buttons & 0x800000)) {
-        if (s->f14 == 0 && s->f1C < rows - 1)
-            s->f14 = 4;
+        if (s->move == 0 && s->column < columns - 1)
+            s->move = 4;
     } else if ((netLocalPad[p].buttons & 0x8000) || (netLocalPad[p].buttons & 0x400000)) {
-        if (s->f14 == 0 && s->f1C > 0)
-            s->f14 = 2;
+        if (s->move == 0 && s->column > 0)
+            s->move = 2;
     }
-    return s->f14;
+    return s->move;
 }
 
 // --- displayWeight (main/ShopDaemon). Layout dependent in shopdaemon.cpp (follows getMoveDir above, which moved out of it).
@@ -632,7 +630,6 @@ struct playerStruct {           // PlayerGold
     float maxWeight;            // 0x138: what can be carried
 };
 extern _texture *scaleTex[];            // the weight scale's bar, one per 14 percent
-extern const char D_00484950[];         // "%.1f/%d"
 extern Font *smallFont;
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 void textureDrawColor(_texture *tex, int x, int y, int z, unsigned int color);
@@ -649,11 +646,11 @@ void displayWeight(playerStruct *p, screenStruct *s)
     int step = (int)(p->weight / p->maxWeight * 100.0f) / 14;
     if (step > 5)
         step = 6;
-    textureDrawColor(scaleTex[step], s->f00 + 8, s->f04 + 4, 1, 0x80808080);
+    textureDrawColor(scaleTex[step], s->x + 8, s->y + 4, 1, 0x80808080);
     fontStart(smallFont, 1, 0x80323C3C, -1);
     int max = (int)p->maxWeight;
-    sprintf(text, D_00484950, (double)p->weight, max);
-    fontPrint(s->f00 - fontStringSize(smallFont, text, 100000) + 0x7F, s->f04 + 0x11, text, 100000);
+    sprintf(text, "%.1f/%d", (double)p->weight, max);
+    fontPrint(s->x - fontStringSize(smallFont, text, 100000) + 0x7F, s->y + 0x11, text, 100000);
     fontEnd();
 }
 
@@ -804,7 +801,7 @@ extern int hideAbilityAdjustMouse[2];
 extern MovePad zeroPad_007D03E8;        // a pad with nothing pressed
 
 // Moves the shop's mouse cursor with the stick of the player's pad (keeping it on the screen's half) and scrolls the item grid
-// (its first row, `f28`, up to `last`) when the cursor reaches the top or the bottom of the screen.
+// (`scroll`, up to `last`) when the cursor reaches the top or the bottom of the screen.
 void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
 {
     MovePad *pd;
@@ -814,53 +811,34 @@ void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
         pd = &netLocalPad[p];
     if (!multiHelpMessageOn[p]) {
         if (!shopDisableMouse[side] && !hideAbilityAdjustMouse[side]) {
-            s->f44 += pd->leftX * 5.594952f;
-            s->f48 += pd->leftY * 5.594952f;
+            s->cursorX += pd->leftX * 5.594952f;
+            s->cursorY += pd->leftY * 5.594952f;
         }
-        if (s->f44 < (float)s->f00)
-            s->f44 = (float)s->f00;
-        if ((float)(s->f00 + 0x140) < s->f44)
-            s->f44 = (float)(s->f00 + 0x140);
-        if (s->f48 < 0.0f)
-            s->f48 = 0.0f;
-        if (s->f48 > 428.0f)
-            s->f48 = 428.0f;
-        if (380.79996f < s->f48)
-            s->f28 += 2;
-        if (425.6f < s->f48)
-            s->f28 += 2;
-        if (s->f48 < 112.0f)
-            s->f28 -= 2;
-        if (s->f48 < 22.399998f)
-            s->f28 -= 2;
-        if (s->f28 < 0)
-            s->f28 = 0;
-        if (last < s->f28)
-            s->f28 = last;
+        if (s->cursorX < (float)s->x)
+            s->cursorX = (float)s->x;
+        if ((float)(s->x + 0x140) < s->cursorX)
+            s->cursorX = (float)(s->x + 0x140);
+        if (s->cursorY < 0.0f)
+            s->cursorY = 0.0f;
+        if (s->cursorY > 428.0f)
+            s->cursorY = 428.0f;
+        if (380.79996f < s->cursorY)
+            s->scroll += 2;
+        if (425.6f < s->cursorY)
+            s->scroll += 2;
+        if (s->cursorY < 112.0f)
+            s->scroll -= 2;
+        if (s->cursorY < 22.399998f)
+            s->scroll -= 2;
+        if (s->scroll < 0)
+            s->scroll = 0;
+        if (last < s->scroll)
+            s->scroll = last;
     }
 }
 
 // --- item::makeRandomPotion (main/item). Layout dependent in item.cpp: any new method declared in gameobject.h changed how its
 // tables are addressed there.
-extern const char D_0045E440[];  // "leshealingpotion"
-extern const char D_0045E458[];  // "smallhealpotion"
-extern const char D_0045E468[];  // "minorhealpotion"
-extern const char D_0045E478[];  // "healingpotion"
-extern const char D_0045E488[];  // "largehealpotion"
-extern const char D_0045E4A8[];  // "greathealpotion"
-extern const char D_0045E4C8[];  // "exhealingpotion"
-extern const char D_0045E4D8[];  // "gianthealpotion"
-extern const char D_0045E4F8[];  // "fullhealpotion"
-extern const char D_0045E518[];  // "lesrejuvpotion"
-extern const char D_0045E528[];  // "smallrejuvpotion"
-extern const char D_0045E540[];  // "minorrejuvpotion"
-extern const char D_0045E558[];  // "rejuvpotion"
-extern const char D_0045E578[];  // "largerejuvpotion"
-extern const char D_0045E5A0[];  // "greatrejuvpotion"
-extern const char D_0045E5D0[];  // "exrejuvpotion"
-extern const char D_0045E5F0[];  // "giantrejuvpotion"
-extern const char D_0045E618[];  // "fullrejuvpotion"
-extern const char D_0045E640[];  // "recallpotion"
 extern int gameDifficulty;
 extern float worldDifficulty;
 extern unsigned int syncRandState;
@@ -874,14 +852,14 @@ static inline int syncRand()
 // The potion names by strength, as retail data: GCC numbers function-local statics by declaration count, so
 // the headers must not decide their names.
 static char *manaPotions[9] asm("manaPotions.1170") = {
-    (char *)D_0045E618, (char *)D_0045E5F0, (char *)D_0045E5D0,
-    (char *)D_0045E5A0, (char *)D_0045E578, (char *)D_0045E558,
-    (char *)D_0045E540, (char *)D_0045E528, (char *)D_0045E518
+    "fullrejuvpotion", "giantrejuvpotion", "exrejuvpotion",
+    "greatrejuvpotion", "largerejuvpotion", "rejuvpotion",
+    "minorrejuvpotion", "smallrejuvpotion", "lesrejuvpotion"
 };
 static char *healthPotions[9] asm("healthPotions.1171") = {
-    (char *)D_0045E4F8, (char *)D_0045E4D8, (char *)D_0045E4C8,
-    (char *)D_0045E4A8, (char *)D_0045E488, (char *)D_0045E478,
-    (char *)D_0045E468, (char *)D_0045E458, (char *)D_0045E440
+    "fullhealpotion", "gianthealpotion", "exhealingpotion",
+    "greathealpotion", "largehealpotion", "healingpotion",
+    "minorhealpotion", "smallhealpotion", "leshealingpotion"
 };
 
 // Picks a random potion for a drop: mana, health or (rarely) recall, with the
@@ -909,7 +887,7 @@ void item::makeRandomPotion(description *d)
         else
             create(healthPotions[9 - gameDifficulty * 3], d, -1, 0);
     } else {
-        create((char *)D_0045E640, d, -1, 0);
+        create("recallpotion", d, -1, 0);
     }
 }
 
@@ -925,8 +903,6 @@ struct HudCreature {                    // Creature
     virtual ~HudCreature();             // 0x08
     virtual void msg_hurt(float damage, void *from, int kind);      // 0x10
 };
-extern const char D_0046A590[];         // "MSG RECV:  Set player %d to busy=%d, countdown=%d\n"
-extern const char D_0046A5C8[];         // "netMessagePlayerExit"
 extern char levelName[];
 extern char recallOn;
 extern int gamePause;
@@ -974,17 +950,17 @@ void hudMsgCallback(unsigned char *p, int n)
     case 2: {
         int pl = MSG_READ(signed char);
         int busy = *(signed char *)p;
-        scePrintf(D_0046A590, pl, busy, player[pl].f5DA0);
+        scePrintf("MSG RECV:  Set player %d to busy=%d, countdown=%d\n", pl, busy, player[pl].busyCountdown);
         HudCreature *c = player[pl].creature;
         if (c) {
             if (busy) {
                 c->flags |= 0x400000;
-                player[pl].f5DA0 = 0;
+                player[pl].busyCountdown = 0;
                 if (busy >= 2)
                     player[pl].creature->flags |= 0x800000;
             } else {
                 netBlankControllerButtons(pl, 0x3C, 0xF0);
-                player[pl].f5DA0 = 10;
+                player[pl].busyCountdown = 10;
                 player[pl].creature->flags &= ~0x800000;
             }
         }
@@ -1013,7 +989,7 @@ void hudMsgCallback(unsigned char *p, int n)
             }
             unsigned short text[0x100];
             ustrcpy(text, player[pl].name);
-            ustrcat(text, textGetString((char *)D_0046A5C8));
+            ustrcat(text, textGetString("netMessagePlayerExit"));
             hudSetInfoMessage(text, 300, -1, 0);
             netDisconnectPlayer(pl);
         }
@@ -1048,7 +1024,6 @@ extern char MC_Debug;
 extern int megatileSeed;
 extern int megatileRot;
 extern unsigned int eRandState;
-extern const char D_004608A0[];         // "Out of sync (seed=%08x:%d)\n"
 void engineSetScreenColor(int r, int g, int b, int a);
 
 void compareStatePackets(statePacket *a, statePacket *b, int idx)
@@ -1057,7 +1032,7 @@ void compareStatePackets(statePacket *a, statePacket *b, int idx)
         if (MC_Debug) {
             char buf[80];
             unsigned short wbuf[80];
-            sprintf(buf, D_004608A0, megatileSeed, megatileRot);
+            sprintf(buf, "Out of sync (seed=%08x:%d)\n", megatileSeed, megatileRot);
             ustrcpy(wbuf, buf);
             hudSetInfoMessage(wbuf, 300, -1, 0);
             eRandState = eRandState * 1664525 + 1013904223;
@@ -1086,12 +1061,6 @@ extern MovePad pad[4];
 extern _worldHeader *world;
 extern int nmPlayers;
 extern int validLocalPlayer;
-extern const char D_00463DE8[];     // "x:%d y:%d -- Mega %d, %d"
-extern const char D_00463E08[];     // "x:%d y:%d"
-extern const char D_00463E18[];     // "Build: %s,  %s\n"
-extern const char D_00463E28[];     // "Dec 30 2003"
-extern const char D_00463E38[];     // "18:58:39"
-extern const char D_00463E48[];     // "Megatile seed %08x:%d\n"
 Point3 getMegatileOriginalPosition(Point3 at);
 void fontPrintCentered(int x, int y, char *text, int color);
 
@@ -1116,15 +1085,15 @@ void showCoords(void)
     fontStart(smallFont, 7, 0x80404040, -1);
     if (world->megatiled) {
         Point3 mega = getMegatileOriginalPosition(pos);
-        sprintf(buf, D_00463DE8, roundToInt(pos.x), roundToInt(pos.y), roundToInt(mega.x), roundToInt(mega.y));
+        sprintf(buf, "x:%d y:%d -- Mega %d, %d", roundToInt(pos.x), roundToInt(pos.y), roundToInt(mega.x), roundToInt(mega.y));
     } else {
-        sprintf(buf, D_00463E08, roundToInt(pos.x), roundToInt(pos.y));
+        sprintf(buf, "x:%d y:%d", roundToInt(pos.x), roundToInt(pos.y));
     }
     fontPrintCentered(0x140, 10, buf, 10000);
-    sprintf(buf, D_00463E18, D_00463E28, D_00463E38);
+    sprintf(buf, "Build: %s,  %s\n", "Dec 30 2003", "18:58:39");
     fontPrintCentered(0x140, 0x1A, buf, 10000);
     if (world->megatiled) {
-        sprintf(buf, D_00463E48, megatileSeed, megatileRot);
+        sprintf(buf, "Megatile seed %08x:%d\n", megatileSeed, megatileRot);
         fontPrintCentered(0x140, 0x28, buf, 10000);
     }
     fontEnd();
@@ -1142,13 +1111,6 @@ struct IdleCreature {           // Creature
     IdleResourceMap *resources; // 0x24
 };
 extern unsigned int syncRandState;
-extern const char D_00464B48[];         // "dhs_idled.anm"
-extern const char D_00464B58[];         // "dha_idled.anm"
-extern const char D_00464B68[];         // "l_idled.anm"
-extern const char D_00464B78[];         // "b_idled.anm"
-extern const char D_004662C8[];         // "nw_idled.anm"
-extern const char D_00464B88[];         // "dw_idled.anm"
-extern const char D_00464B98[];         // "ohw_idled.anm"
 void *lumpFindResource(char *lump, char *name);
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 inline float sqrtf(float x) { return __builtin_sqrtf(x); }
@@ -1172,37 +1134,37 @@ void Player::playerPlayRandomIdle()
             if (set == 1)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B48),
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "dhs_idled.anm"),
                                     0.5f, 1);
             else if (set == 2)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B58),
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "dha_idled.anm"),
                                     0.5f, 1);
             else if (set == 3)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B68),
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "l_idled.anm"),
                                     0.5f, 1);
             else if (set == 4)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B78),
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "b_idled.anm"),
                                     0.5f, 1);
             else if (set == 5)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_004662C8),
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "nw_idled.anm"),
                                     0.5f, 1);
             else if (set == 7)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B88),
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "dw_idled.anm"),
                                     0.5f, 1);
             else
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B98),
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "ohw_idled.anm"),
                                     0.5f, 1);
             idling = 1;
         }

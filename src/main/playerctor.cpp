@@ -165,7 +165,7 @@ Player::Player(Point3 at, short heading, int p, int cut)
     playerRecomputeAbilityModifiers();
     for (int i = 0; i < 2; i++)
         memset(&player[slot].weaponEffect[i], 0, sizeof(player[slot].weaponEffect[i]));
-    player[slot].f5DA0 = 0;
+    player[slot].busyCountdown = 0;
     enumerateAlivePlayers();
 }
 #endif

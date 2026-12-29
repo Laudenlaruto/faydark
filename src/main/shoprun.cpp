@@ -24,7 +24,6 @@ int inventoryPadFindButton(int buttons);
 void msgHudSetPlayerBusy(char player, char busy);
 int netGetLocalPlayerNm(int i);
 void textureDrawBorder(int x, int y, int w, int h, int color, unsigned int flags, char *unused, int a, int b);
-extern const char D_00466CC8[];         // "PressEnterShop"
 void shopKick(void);
 
 // Runs one player's shop screen, as shopDraw draws it. While both players are on the menu (or alone) the shop is closed
@@ -35,13 +34,13 @@ void shopRun(int p)
     int i;
     shopActiveFrame = frameNm;
     screenStruct *s = (screenStruct *)&shop[p];
-    int who = s->f34;
-    if (s->f4C != 2) {
+    int who = s->player;
+    if (s->mode != 2) {
         playerStruct *pl = (playerStruct *)&player[who];
         displayGold(pl, s);
         displayWeight(pl, s);
     }
-    switch (shop[p].f4C) {
+    switch (shop[p].mode) {
     case 3:
         doHelpfulMessage(p, who, s, -2, 0, 0);
         mainMenu(p, who);
@@ -56,41 +55,41 @@ void shopRun(int p)
         break;
     case 2: {
         int button = inventoryPadFindButton(padAcceptButton);
-        if ((shop[0].f4C == 2 && shop[1].f4C == 2) || nmPlayers == 1) {
+        if ((shop[0].mode == 2 && shop[1].mode == 2) || nmPlayers == 1) {
             msgHudSetPlayerBusy(netGetLocalPlayerNm(0), 0);
             shopKick();
-        } else if (button != -1 && button != shop[p ^ 1].f34) {
-            if (shop[0].f34 != button && shop[1].f34 != button && button >= 0 && shop[p].f34 != button) {
-                s->f4C = 3;
+        } else if (button != -1 && button != shop[p ^ 1].player) {
+            if (shop[0].player != button && shop[1].player != button && button >= 0 && shop[p].player != button) {
+                s->mode = 3;
                 float still = 0.0f;
-                s->f28 = 0;
-                s->f18 = 0;
-                s->f1C = 0;
-                s->f3C = still;
-                s->f14 = 0;
-                s->f34 = button;
-                s->f40 = still;
-                s->f24 = 0;
+                s->scroll = 0;
+                s->row = 0;
+                s->column = 0;
+                s->moveTime = still;
+                s->move = 0;
+                s->player = button;
+                s->slide = still;
+                s->rowY = 0;
                 shopUnpackToGrid(button, p, 1);
             }
         } else {
-            shop[p].f34 = -1;
+            shop[p].player = -1;
             int alive = 0;
             for (i = 0; i < nmPlayers; i++) {
-                int other = shop[p ^ 1].f34;
+                int other = shop[p ^ 1].player;
                 if (other >= 0 && player[other].hp > 0.0f) {
                     if (i != other && localNmPlayersAlive >= 2)
                         alive = 1;
                 }
             }
             if (alive) {
-                int x = s->f00;
-                int mid = x + s->f08 / 2;
-                int y = (int)((float)s->f0C * 0.75f);
+                int x = s->x;
+                int mid = x + s->width / 2;
+                int y = (int)((float)s->height * 0.75f);
                 unsigned short text[0x80];
                 textureDrawBorder(x + 0x1E, y + 0x19, 0x10E, 0x33, 4, 0x80616369, 0, 0, 0);
                 fontStart(defaultFont, 5, 0x80323C3C, -1);
-                usprintf(text, textGetString((char *)D_00466CC8), 0, 0, 0, 0, 0, 0, 0, 0);
+                usprintf(text, textGetString("PressEnterShop"), 0, 0, 0, 0, 0, 0, 0, 0);
                 fontPrintCenteredu(mid, y + 0x23, text, 250);
                 fontEnd();
             }

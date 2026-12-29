@@ -94,7 +94,7 @@ inline int getFeatCost(int p, int node)
 // accept button, which learns the next rank when the entry it needs is known, a point is left and the level is high enough.
 void statsRunSkillTree(int p)
 {
-    int who = statsScreen[p].f34;
+    int who = statsScreen[p].player;
     InventoryState *s = &inventory[p];
     int cur = -1;
     PlayerGold *g = &player[who];
@@ -103,8 +103,8 @@ void statsRunSkillTree(int p)
         pd = &zeroPad;
     else
         pd = &netLocalPad[who];
-    int mx = (int)s->f44;
-    int my = (int)s->f48 + s->f28;
+    int mx = (int)s->cursorX;
+    int my = (int)s->cursorY + s->scroll;
     Places18 wizard = *(Places18 *)D_00469058;
     Places15 warrior = *(Places15 *)D_00469328;
     Places15 shadowKnight = *(Places15 *)D_00469580;
@@ -136,15 +136,15 @@ void statsRunSkillTree(int p)
     fontStart(smallFont, 5, 0x801E6464, -1);
     sprintf(num, "%d   ", g->skillPoints);
     ustrcpy(buf, num);
-    fontPrintCenteredu(s->f00 + 0x35, 0x6A, buf, 1000000);
+    fontPrintCenteredu(s->x + 0x35, 0x6A, buf, 1000000);
     if (g->skillPoints == 1)
         ustrcpy(buf, textGetString("PointRemaining"));
     else
         ustrcpy(buf, textGetString("PointsRemaining"));
-    fontPrintu(s->f00 + 0x46, 0x6A, buf, 1000000);
+    fontPrintu(s->x + 0x46, 0x6A, buf, 1000000);
     fontEnd();
     int learned = 0;
-    textureDrawSuperColor((_texture *)lumpFindResource("inventry.lmp", "skillpointheader.tex"), s->f00, 0x62, 5, 0x80808080, s->f00, 0x63, s->f00 + 0x140, 0x200, 0, 0);
+    textureDrawSuperColor((_texture *)lumpFindResource("inventry.lmp", "skillpointheader.tex"), s->x, 0x62, 5, 0x80808080, s->x, 0x63, s->x + 0x140, 0x200, 0, 0);
     for (int i = 0; table[i].x != -1; i++) {
         SkillPlace *e = &table[i];
         if (e->id) {
@@ -159,21 +159,21 @@ void statsRunSkillTree(int p)
             fontStart(smallFont, 5, 0x801E6464, -1);
             if (rank == 0)
                 fontColor(0x400F3232, -1, 0);
-            fontScissor(s->f00, 0x97, s->f00 + 0x140, 0x1DE);
-            fontPrintCentered(s->f00 + e->x + 0x45, e->y - s->f28 + 0x8C, num, 10000);
+            fontScissor(s->x, 0x97, s->x + 0x140, 0x1DE);
+            fontPrintCentered(s->x + e->x + 0x45, e->y - s->scroll + 0x8C, num, 10000);
             fontEnd();
             if (!e->isSkill) {
                 if (playerGetFeatRank(who, e->id) > 0)
-                    statsDrawSkillTreeBranch(who, e->x, e->y, s->f00, s->f28, 0, e->id);
+                    statsDrawSkillTreeBranch(who, e->x, e->y, s->x, s->scroll, 0, e->id);
             } else {
                 if (playerGetSkillRank(who, e->id) > 0)
-                    statsDrawSkillTreeBranch(who, e->x, e->y, s->f00, s->f28, 1, e->id);
+                    statsDrawSkillTreeBranch(who, e->x, e->y, s->x, s->scroll, 1, e->id);
             }
-            if (mx >= e->x + s->f00 && mx <= e->x + s->f00 + 0x32 && my >= e->y + 0x9E && my <= e->y + 0xD0) {
+            if (mx >= e->x + s->x && mx <= e->x + s->x + 0x32 && my >= e->y + 0x9E && my <= e->y + 0xD0) {
                 cur = i;
                 _texture *corona = (_texture *)lumpFindResource("inventry.lmp", "spelliconcorona.tex");
                 int alpha = (int)(isin(drawFrameNm << 10) * 16.0f + 128.0f);
-                textureDrawSuperColor(corona, s->f00 + e->x - 0x12, e->y - s->f28 + 0x8C, 5, (alpha << 24) | 0x808080, s->f00, 0x96, s->f00 + 0x140, 0x200, 0, 0);
+                textureDrawSuperColor(corona, s->x + e->x - 0x12, e->y - s->scroll + 0x8C, 5, (alpha << 24) | 0x808080, s->x, 0x96, s->x + 0x140, 0x200, 0, 0);
                 if (!e->isSkill) {
                     if (playerGetFeatRank(who, e->id) > 0 && e->id == 0x20000)
                         learned = 1;
@@ -183,7 +183,7 @@ void statsRunSkillTree(int p)
                 }
                 if (pd->pressed & infoButton) {
                     if (learned) {
-                        s->f30 ^= 1;
+                        s->spellMenu ^= 1;
                         if (netPlayerIsLocal(who))
                             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_shop_book.anm"), 0, 1.0f);
                     } else {
@@ -191,8 +191,8 @@ void statsRunSkillTree(int p)
                         multiHudAddHelpMessage(who, textGetString("NoSpellSelected"), textGetString("NoSpellSelectedDesc"), p);
                     }
                 }
-                if (s->f30)
-                    drawNewestQuickSpellMenu(who, p, s->f30, e->isSkill, e->id);
+                if (s->spellMenu)
+                    drawNewestQuickSpellMenu(who, p, s->spellMenu, e->isSkill, e->id);
             }
         }
     }
@@ -220,8 +220,8 @@ void statsRunSkillTree(int p)
             ustrcpy(desc, textGetString(key));
             rank = playerGetFeatRank(who, table[cur].id);
             found = getFeatCost(who, found);
-            describeLevel(now, (skillStruct *)&t->nodes[i], rank, statsScreen[p].f34);
-            describeLevel(then, (skillStruct *)&t->nodes[i], rank + 1, statsScreen[p].f34);
+            describeLevel(now, (skillStruct *)&t->nodes[i], rank, statsScreen[p].player);
+            describeLevel(then, (skillStruct *)&t->nodes[i], rank + 1, statsScreen[p].player);
         } else {
             long long id = table[cur].id;
             DescribedSkill *sk = (DescribedSkill *)skills[(int)id];
@@ -233,14 +233,14 @@ void statsRunSkillTree(int p)
             sk->getRankDescription(now, rank);
             sk->getRankDescription(then, rank + 1);
         }
-        if (s->f30 == 0 && s->f50 == 5) {
+        if (s->spellMenu == 0 && s->tab == 5) {
             shopDisableMouse[p] = pad[who].buttons & 2;
             if (shopDisableMouse[p])
                 shopPromptOK[p] = 0;
         }
-        int x = s->f00 + 0x12;
+        int x = s->x + 0x12;
         int y;
-        if (s->f30 == 0 && (s->f48 > 260.0f || (pad[who].buttons & 2)))
+        if (s->spellMenu == 0 && (s->cursorY > 260.0f || (pad[who].buttons & 2)))
             y = 0x99;
         else
             y = 0x114;
@@ -257,7 +257,7 @@ void statsRunSkillTree(int p)
             fontColor(0x801E6464, -1, 0);
             fontPrintu(x, y2, textGetString("FeatRequiredLevel"), 1000000);
             sprintf(key, "%d", table[cur].level + rank);
-            if (player[who].f058 >= table[cur].level + rank)
+            if (player[who].takenLevel >= table[cur].level + rank)
                 fontColor(0x7E424E43, -1, 0);
             else
                 fontColor(0x80031978, -1, 0);
@@ -267,7 +267,7 @@ void statsRunSkillTree(int p)
         fontColor(0x801E6464, -1, 0);
         fontPrintu(x, y2, textGetString("FeatDescription"), 1000000);
         fontColor(0x7E424E43, -1, 0);
-        if (s->f30 == 0 && (pad[who].buttons & 2)) {
+        if (s->spellMenu == 0 && (pad[who].buttons & 2)) {
             y2 += 0x11;
             y2 += fontPrintWrapu(x + 0xB, y2, desc, 0x112, -100, 0x258, 0x11);
         } else {
@@ -275,7 +275,7 @@ void statsRunSkillTree(int p)
             fontPrintu(x + 0x58, y2, line, 1000000);
             y2 += 0x11;
         }
-        if (s->f30 == 0 && (pad[who].buttons & 2)) {
+        if (s->spellMenu == 0 && (pad[who].buttons & 2)) {
             if (rank) {
                 fontColor(0x801E6464, -1, 0);
                 fontPrintu(x, y2, textGetString("CurrentLevel"), 1000000);
@@ -293,7 +293,7 @@ void statsRunSkillTree(int p)
         }
         fontEnd();
         textureSmoothBorder(x - 0xA, y - 4, 0x131, y2 - y + 0x14, 6, 0x78000000, 0, 0, 0);
-        if (!shopDisableMouse[p] && (pad[statsScreen[p].f34].pressed & padAcceptButton)) {
+        if (!shopDisableMouse[p] && (pad[statsScreen[p].player].pressed & padAcceptButton)) {
             int ok = 0;
             if (table[cur].needId == -1) {
                 ok = 1;
@@ -334,11 +334,11 @@ void statsRunSkillTree(int p)
                     ok = playerGetSkillRank(who, table[cur].needId) > 0;
                 }
             }
-            if (ok && total && rank < 20 && player[who].f058 >= table[cur].level + rank) {
+            if (ok && total && rank < 20 && player[who].takenLevel >= table[cur].level + rank) {
                 int id = table[cur].id;
                 if (!table[cur].isSkill) {
                     if (g->skillPoints > 0) {
-                        int q = statsScreen[p].f34;
+                        int q = statsScreen[p].player;
                         msgInventoryAdjustSkill(q, 0, table[cur].id);
                         if (netPlayerIsLocal(q))
                             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_lvl_select.anm"), 0, 1.0f);
@@ -351,9 +351,9 @@ void statsRunSkillTree(int p)
                     }
                 }
                 playerRecomputeAbilityModifiers();
-                playerRecomputeWeight(statsScreen[p].f34);
+                playerRecomputeWeight(statsScreen[p].player);
             }
         }
     }
-    textureDrawSuperColor(tree, s->f00, 0x9E - s->f28, 3, 0x80808080, s->f00, 0x63, s->f00 + 0x140, 0x200, 0, 0);
+    textureDrawSuperColor(tree, s->x, 0x9E - s->scroll, 3, 0x80808080, s->x, 0x63, s->x + 0x140, 0x200, 0, 0);
 }

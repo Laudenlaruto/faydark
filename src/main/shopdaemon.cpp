@@ -1,6 +1,5 @@
 // Unit main/ShopDaemon.
 extern int padBackButtonFontChar;
-#define INVENTORY_STONE         // f2C, f54 and f64 of the screen in inventory.h
 #include "resource.h"
 #include "net.h"
 #include "item.h"
@@ -30,8 +29,6 @@ void fontColor(unsigned int color, int a, int b);
 void textureDrawColor(_texture *tex, int x, int y, int z, unsigned int color);
 void *lumpFindResource(char *lump, char *name);
 
-extern const char D_004849F0[];         // "hud.lmp"
-extern const char D_00467820[];         // "helpbar.tex"
 
 void shopInventoryGridRun(int player, int d, int a, screenStruct *s);
 void shopInventoryGridDraw(int player, int d, int a, screenStruct *s);
@@ -79,14 +76,12 @@ void rectangleDraw(int x1, int y1, int x2, int y2, int color, unsigned int flags
 extern struct pad netLocalPad[4];
 
 extern _texture *scaleTex[];            // the weight scale's bar, one per 14 percent
-extern const char D_00484950[];         // "%.1f/%d"
 void fontPrint(int x, int y, char *text, int color);
 void displayWeight(playerStruct *p, screenStruct *s);       // in isolated.cpp
 
 extern "C" unsigned int strlen(const char *s);
 
 extern _texture *moneyTex[];            // the gold pile's picture, one per 100 gold (the 7th for everything above)
-extern const char D_00484948[];         // "%d"
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 int fontStringSize(Font *f, char *text, int arg);
 
@@ -96,7 +91,6 @@ extern int hideAbilityAdjustMouse[2];
 
 // shopRunMouseLogic is in isolated.cpp.
 
-extern const char D_00484928[];         // "spear"
 extern "C" char *strstr(const char *a, const char *b);
 void playerLogInventory(int p);
 void inventoryGridDropItem(int p, int index, char page, int a, int b, int c, int d);
@@ -110,14 +104,10 @@ extern GameObject *itemToDestroy;
 extern int padAcceptButton;
 extern int sellMode[4];
 extern char helpMessageOn;
-extern const char D_00484930[];         // "fx.lmp"
-extern const char D_00466C48[];         // "game_butn_tab.anm"
-extern const char D_00466C60[];         // "menu_shop_tab.anm"
 extern int shopRunning;
 int soundPlaySequence(struct AnimationHeader *h, GameObject *at, float volume);
 
-extern const char D_00466C30[];         // "game_butn_browse.anm"
-int getMoveDir(int p, int rows, int cols, screenStruct *s);
+int getMoveDir(int p, int columns, int rows, screenStruct *s);
 float evalHermite(float t, float p0, float p1, float m0, float m1);
 
 extern InventoryState shop[];           // each player's shop screen
@@ -131,9 +121,6 @@ extern _texture *marble;
 extern _texture *bevel;
 extern int shopIntro;
 extern int startFrame;
-extern const char D_00466C00[];         // "inventry.lmp"
-extern const char D_00466C10[];         // "shop.lmp"
-extern const char D_00466C20[];         // "front.tex"
 void shopRun(int p);
 void shopUnpackToGrid(int p, int a, int b);
 void inventoryDrawPlayerColor(int p, int side, int c);
@@ -143,15 +130,11 @@ void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color,
 extern "C" float expf(float x);
 void textureDrawColorSpecialHalo(_texture *tex, int x, int y, int z, unsigned int color, int a, int b, int c, int w, int h);
 
-extern const char D_00484958[];         // "arrows"
-extern const char D_00466E10[];         // "healingpotion"
 void objectAddToRunList(GameObject *o);
 void shopRestock(void);
 
 extern _texture *taskBar[];             // the task bar's tabs: the 6 pictures, then their 6 glowing ones
 extern _texture *invHeader;
-extern const char D_00466C10[];         // "shop.lmp"
-extern char *const D_004678D8[6];       // "tabweapons.tex" ... "tabmagicglow.tex"
 extern const int D_004678F0[3];         // 0x61, 0x8E, 0xBC: the x of the shop's three tabs
 extern const int D_00467900[6];         // 0x1B, 0x48, 0x76, 0xA5, 0xD3, 0x100: the x of the six tabs
 float isin(int a);
@@ -169,40 +152,18 @@ int inventoryPadFindButton(int buttons);
 void msgHudSetPlayerBusy(char player, char busy);
 int netGetLocalPlayerNm(int i);
 void textureDrawBorder(int x, int y, int w, int h, int color, unsigned int flags, char *unused, int a, int b);
-extern const char D_00466CC8[];         // "PressEnterShop"
 void shopKick(void);
 void doHelpfulMessage(int p, int who, screenStruct *s, int a, int b, item::description *d);
 void mainMenu(int p, int who);
 
 extern int padBackButton;
 extern _texture *rcursor, *lcursor;
-extern const char D_00466C78[];         // "buttontop.tex"
-extern const char D_00466C88[];         // "buttonbottom.tex"
-extern const char D_00466CA0[];         // "menu_shop_back.anm"
-extern const char D_00466CB8[];         // "buysell.tex"
-extern const char D_00484938[];         // "Buy"
-extern const char D_00484940[];         // "Sell"
 extern "C" double sin(double x);
 void resetMenu(screenStruct *s);
 
 extern char shopPromptOK[4];     // the player's help bar has been drawn once
 extern int drewHelpfulMessageHelpBar;
 extern int infoButtonFontChar, equipButtonFontChar, dropButtonFontChar;
-extern const char D_00467740[];         // "OtherEnter"
-extern const char D_00467750[];         // "Player1Enter"
-extern const char D_00467760[];         // "Player2Enter"
-extern const char D_00467770[];         // "AcceptExit"
-extern const char D_00467780[];         // "ChooseBack"
-extern const char D_00467790[];         // "SelectChooseDone"
-extern const char D_004677A8[];         // "SpellBookChooseDone"
-extern const char D_004677C0[];         // "ChooseDone"
-extern const char D_004677D0[];         // "SellBack"
-extern const char D_004677E0[];         // "UnequipDropBack"
-extern const char D_004677F0[];         // "DropBack"
-extern const char D_00467800[];         // "EquipDropBack"
-extern const char D_00467810[];         // "CombineWith"
-extern const char D_004849E0[];         // "Back"
-extern const char D_004849E8[];         // "BuyBack"
 void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, int b, int c, int d);
 int itemEquipped(int p, item::description *d);
 
@@ -210,14 +171,10 @@ int itemEquipped(int p, item::description *d);
 
 extern int itemInfoHeight[];            // per player: how many lines the info box of the picked item takes
 extern _texture *tinyIcon[];            // the small icons; the 8th is the gold coin of the info box
-extern const char D_00484948[];         // "%d"
-extern const char D_004849F8[];         // "x %d"
 void fontPrint(int x, int y, char *text, int color);
 void fontScissor(int x1, int y1, int x2, int y2);
 void displayItemStats(int p, int x, int y, item::description *d, int a, int b, int lines);
 
-extern const char D_00467830[];         // "inventrybox%d.tex"
-extern const char D_00467848[];         // "inventryboxend.tex"
 extern int iRandState;
 extern int buySellVertSpacing;
 extern int drewBitmap[4];               // per player: the mouse is over an item's bitmap this frame
@@ -225,9 +182,6 @@ extern "C" int sprintf(char *dst, const char *fmt, ...);
 float isin(int angle);
 int inventoryCheckWieldingStatus(int p, item::description *d);
 
-extern const char D_00467918[];         // "mousecursor.tex"
-extern const char D_00467928[];         // "mousecursor2.tex"
-extern const char D_00467940[];         // "inventoryunderbar.tex"
 extern int localRandState;
 void textureDrawFloat(_texture *t, float x, float y, int z, unsigned int color, float sx, float sy);
 void runStats(int column, int page);
@@ -251,7 +205,7 @@ void shopMsgCallback(unsigned char *p, int len)
         PlayerGold::InventoryPage *pg = &player[who].pages[page];
         item::description *item = (item::description *)&pg->slots[index];
         float value = (float)item::getValue(item);
-        if (item->entry->armorKind == 8 || strstr(item->entry->name, D_00484928))
+        if (item->entry->armorKind == 8 || strstr(item->entry->name, "spear"))
             value *= 20.0f;
         value /= (float)item->quantity;
         int pay = (int)(value * 0.2f);
@@ -308,33 +262,33 @@ void shopBuy(char p, item::description *d)
 // players on the marble backdrop, closes the screen of a dead player, ends the intro, and draws the front frame.
 void shopFrame(void)
 {
-    if (!lumpQuery((char *)D_00466C00)) {
+    if (!lumpQuery("inventry.lmp")) {
         inventoryLoad();
-        if (lumpQuery((char *)D_00466C00))
+        if (lumpQuery("inventry.lmp"))
             shopUnpackToGrid(0, 0, 1);
         return;
     }
     if (nmPlayers == 1 || netNetworkMode) {
         shopRun(0);
-        if (lumpQuery((char *)D_00466C00)) {
+        if (lumpQuery("inventry.lmp")) {
             for (int i = 0; i < 2; i++)
                 textureDrawColor(marble, 0, i * marble->height + 0x6F, 0, 0x80808080);
         }
     } else if (nmPlayers >= 2 && netNetworkMode == 0) {
         shopRun(1);
         shopRun(0);
-        if (shop[0].f34 >= 0 && (player + shop[0].f34)->hp <= 0.0f)
-            shop[shop[0].f34].f4C = 2;
-        if (shop[1].f34 >= 0 && (player + shop[1].f34)->hp <= 0.0f)
-            shop[shop[1].f34].f4C = 2;
-        if (lumpQuery((char *)D_00466C00)) {
+        if (shop[0].player >= 0 && (player + shop[0].player)->hp <= 0.0f)
+            shop[shop[0].player].mode = 2;
+        if (shop[1].player >= 0 && (player + shop[1].player)->hp <= 0.0f)
+            shop[shop[1].player].mode = 2;
+        if (lumpQuery("inventry.lmp")) {
             for (int i = 0; i < 2; i++)
                 textureDrawColor(marble, 0, i * marble->height + 0x6F, 0, 0x80808080);
-            if (shop[1].f4C == 2) {
-                inventoryDrawPlayerColor(shop[0].f34, 0, 1);
+            if (shop[1].mode == 2) {
+                inventoryDrawPlayerColor(shop[0].player, 0, 1);
             } else {
-                inventoryDrawPlayerColor(shop[0].f34, 0, 1);
-                inventoryDrawPlayerColor(shop[1].f34, 1, 1);
+                inventoryDrawPlayerColor(shop[0].player, 0, 1);
+                inventoryDrawPlayerColor(shop[1].player, 1, 1);
                 for (int i = 0; i < 2; i++)
                     textureDrawColor(marble, 0x140, i * marble->height + 0x6F, 0, 0x80808080);
                 textureDrawColor(bevel, 0x13A, 0, 1, 0x80808080);
@@ -342,20 +296,19 @@ void shopFrame(void)
         }
     }
     shopIntro = drawFrameNm - startFrame == 0x14 ? 0 : shopIntro;
-    if (nmPlayers == 1 || shop[1].f4C == 2) {
-        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C10, (char *)D_00466C20), 0x140, 0, 1, 0x80808080);
-    } else if (shop[0].f4C == 2) {
-        textureDrawSuperColor((_texture *)lumpFindResource((char *)D_00466C10, (char *)D_00466C20), 0, 0, 1, 0x80808080, 0, 0,
+    if (nmPlayers == 1 || shop[1].mode == 2) {
+        textureDrawColor((_texture *)lumpFindResource("shop.lmp", "front.tex"), 0x140, 0, 1, 0x80808080);
+    } else if (shop[0].mode == 2) {
+        textureDrawSuperColor((_texture *)lumpFindResource("shop.lmp", "front.tex"), 0, 0, 1, 0x80808080, 0, 0,
                               0x280, 0x1C0, 1, 0);
     }
 }
 
-// Moves the cursor of a screen's grid with the pad: the direction of the stick or d-pad (getMoveDir; 4 and 2 are down
-// and up, -1 and 1 left and right), limited to the `rows` by `cols` of the grid, then eased over frames (f3C steps by 1/11
-// through evalHermite) from the cell it is in (f18 column, f1C row) to the next one; the pixel position (f24, f20) follows with
-// cells `cellW` by `cellH` pixels, and the cell is changed once it has been crossed (with a sound when `sound` is set; when it is
-// not, the pad's confirm and cancel buttons are cleared first).
-void updateCursor(int p, int rows, int cols, int cellH, int cellW, screenStruct *s, int sound)
+// Moves the cursor of a screen's grid with the pad (getMoveDir: 1 and -1 are down and up, 4 and 2 right and left) as far as the `columns` by `rows` of the grid
+// go. It glides from its cell (`column`, `row`) to the next one (moveTime goes up by 1/11 a frame, through evalHermite); its place in pixels (columnX, rowY) goes
+// along, a cell being `columnWidth` by `rowHeight`, and the cell changes once it has been crossed, with a sound if `sound` is set. If it is not, the directions
+// of the left stick are cleared first, so that only the d-pad moves it.
+void updateCursor(int p, int columns, int rows, int columnWidth, int rowHeight, screenStruct *s, int sound)
 {
     if (multiHelpMessageOn[p] || sellMode[p] || helpMessageOn)
         return;
@@ -365,48 +318,48 @@ void updateCursor(int p, int rows, int cols, int cellH, int cellW, screenStruct 
         netLocalPad[p].buttons &= 0xFF7FFFFF;
         netLocalPad[p].buttons &= 0xFFBFFFFF;
     }
-    s->f14 = getMoveDir(p, rows, cols, s);
-    if (rows > 0) {
-        int dir = s->f14;
+    s->move = getMoveDir(p, columns, rows, s);
+    if (columns > 0) {
+        int dir = s->move;
         if (dir == -1) {
-            if (s->f18 < 0)
-                s->f14 = 0;
+            if (s->row < 0)
+                s->move = 0;
         } else if (dir == 1) {
-            if (cols - 1 < s->f18)
-                s->f14 = 0;
+            if (rows - 1 < s->row)
+                s->move = 0;
         } else if (dir == 4) {
-            if (rows < s->f1C + 1)
-                s->f14 = 0;
+            if (columns < s->column + 1)
+                s->move = 0;
         } else if (dir == 2) {
-            if (s->f1C - 1 < 0)
-                s->f14 = 0;
+            if (s->column - 1 < 0)
+                s->move = 0;
         }
     }
-    if (s->f14 == -1 || s->f14 == 1) {
-        s->f3C += 0.09090909f;
-        float h = evalHermite(s->f3C, 0.0f, 1.0f, 0.0f, 0.0f);
-        s->f24 = s->f18 * cellW + (int)((h + 0.01f) * (float)cellW * (float)s->f14);
-        if (s->f24 >= cellW * (s->f18 + 1) || s->f24 <= cellW * (s->f18 - 1)) {
+    if (s->move == -1 || s->move == 1) {
+        s->moveTime += 0.09090909f;
+        float h = evalHermite(s->moveTime, 0.0f, 1.0f, 0.0f, 0.0f);
+        s->rowY = s->row * rowHeight + (int)((h + 0.01f) * (float)rowHeight * (float)s->move);
+        if (s->rowY >= rowHeight * (s->row + 1) || s->rowY <= rowHeight * (s->row - 1)) {
             if (sound && netPlayerIsLocal(p))
-                soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466C30), 0, 1.0f);
-            int v = s->f18 + s->f14;
-            s->f14 = 0;
-            s->f3C = 0.0f;
-            s->f18 = v;
-            s->f24 = v * cellW;
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_butn_browse.anm"), 0, 1.0f);
+            int v = s->row + s->move;
+            s->move = 0;
+            s->moveTime = 0.0f;
+            s->row = v;
+            s->rowY = v * rowHeight;
         }
-    } else if (cellH > 0 && (s->f14 == 4 || s->f14 == 2)) {
-        s->f3C += 0.09090909f;
-        float h = evalHermite(s->f3C, 0.0f, 1.0f, 0.0f, 0.0f);
-        s->f20 = s->f1C * cellH + (int)((h + 0.01f) * (float)cellH * (float)(s->f14 - 3));
-        if (s->f20 >= cellH * (s->f1C + 1) || s->f20 <= cellH * (s->f1C - 1)) {
+    } else if (columnWidth > 0 && (s->move == 4 || s->move == 2)) {
+        s->moveTime += 0.09090909f;
+        float h = evalHermite(s->moveTime, 0.0f, 1.0f, 0.0f, 0.0f);
+        s->columnX = s->column * columnWidth + (int)((h + 0.01f) * (float)columnWidth * (float)(s->move - 3));
+        if (s->columnX >= columnWidth * (s->column + 1) || s->columnX <= columnWidth * (s->column - 1)) {
             if (sound && netPlayerIsLocal(p))
-                soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466C30), 0, 1.0f);
-            int v = s->f1C + s->f14 - 3;
-            s->f14 = 0;
-            s->f3C = 0.0f;
-            s->f1C = v;
-            s->f20 = v * cellH;
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_butn_browse.anm"), 0, 1.0f);
+            int v = s->column + s->move - 3;
+            s->move = 0;
+            s->moveTime = 0.0f;
+            s->column = v;
+            s->columnX = v * columnWidth;
         }
     }
 }
@@ -425,102 +378,102 @@ void updateTaskBar(int p, screenStruct *s)
     if (netLocalPad[p].pressed & padAcceptButton) {
         if (hot >= 0) {
             pad[p].repeat = netLocalPad[p].repeat = 0;
-            s->f50 = hot;
-            s->f18 = 0;
-            s->f1C = 0;
-            s->f24 = 0;
-            s->f28 = 0;
-            s->f20 = 0;
+            s->tab = hot;
+            s->row = 0;
+            s->column = 0;
+            s->rowY = 0;
+            s->scroll = 0;
+            s->columnX = 0;
             if (netPlayerIsLocal(p))
-                soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466C48), 0, 1.0f);
-            statsScreen[p].f24 = 0;
-            statsScreen[p].f28 = 0;
-            statsScreen[p].f18 = 0;
-            s->f14 = 0;
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_butn_tab.anm"), 0, 1.0f);
+            statsScreen[p].rowY = 0;
+            statsScreen[p].scroll = 0;
+            statsScreen[p].row = 0;
+            s->move = 0;
             return;
         }
     }
     if ((netLocalPad[p].repeat & 8) || (netLocalPad[p].repeat & 2)) {
-        s->f14 = 0;
-        if (s->f50 > tabs - 2)
+        s->move = 0;
+        if (s->tab > tabs - 2)
             return;
-        s->f50 = s->f50 + 1;
-        s->f18 = 0;
-        s->f1C = 0;
-        s->f24 = 0;
-        s->f28 = 0;
-        s->f20 = 0;
-        s->f30 = 0;
+        s->tab = s->tab + 1;
+        s->row = 0;
+        s->column = 0;
+        s->rowY = 0;
+        s->scroll = 0;
+        s->columnX = 0;
+        s->spellMenu = 0;
         if (netPlayerIsLocal(p))
-            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466C60), 0, 1.0f);
-        statsScreen[p].f24 = 0;
-        statsScreen[p].f28 = 0;
-        statsScreen[p].f18 = 0;
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_shop_tab.anm"), 0, 1.0f);
+        statsScreen[p].rowY = 0;
+        statsScreen[p].scroll = 0;
+        statsScreen[p].row = 0;
     } else if ((netLocalPad[p].repeat & 4) || (netLocalPad[p].repeat & 1)) {
-        s->f14 = 0;
-        if (s->f50 <= 0)
+        s->move = 0;
+        if (s->tab <= 0)
             return;
-        s->f50 = s->f50 - 1;
-        s->f18 = 0;
-        s->f1C = 0;
-        s->f24 = 0;
-        s->f28 = 0;
-        s->f20 = 0;
-        s->f30 = 0;
+        s->tab = s->tab - 1;
+        s->row = 0;
+        s->column = 0;
+        s->rowY = 0;
+        s->scroll = 0;
+        s->columnX = 0;
+        s->spellMenu = 0;
         if (netPlayerIsLocal(p))
-            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466C60), 0, 1.0f);
-        statsScreen[p].f24 = 0;
-        statsScreen[p].f28 = 0;
-        statsScreen[p].f18 = 0;
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_shop_tab.anm"), 0, 1.0f);
+        statsScreen[p].rowY = 0;
+        statsScreen[p].scroll = 0;
+        statsScreen[p].row = 0;
     }
 }
 
-// The shop's Buy/Sell menu of one player: the task bar, the cursor, the button picture (top or bottom lit by the choice, f18),
+// The shop's Buy/Sell menu of one player: the task bar, the cursor, the button picture (top or bottom lit by the choice, `row`),
 // "Buy" and "Sell" (the chosen one in the highlight colour; accept on it opens the shop's items screen (0) or the player's own
-// (1)), back (play the sound and leave: f4C = 2), and the two cursors that swing around the button.
+// (1)), back (play the sound and leave: mode 2), and the two cursors that swing around the button.
 void mainMenu(int p, int who)
 {
     screenStruct *s = (screenStruct *)&shop[p];
     shopDrawTaskBar(s);
     updateCursor(who, 0, 2, 0, 0x27, s, 1);
-    s->f54 = s->f18;         // the choice, for the screens that follow
-    if (s->f18 == 0)
-        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C10, (char *)D_00466C78), s->f00 + 0x42, 0xD2, 0, 0x80808080);
+    s->choice = s->row;         // the choice, for the screens that follow
+    if (s->row == 0)
+        textureDrawColor((_texture *)lumpFindResource("shop.lmp", "buttontop.tex"), s->x + 0x42, 0xD2, 0, 0x80808080);
     else
-        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C10, (char *)D_00466C88), s->f00 + 0x42, 0xF8, 0, 0x80808080);
-    int mid = s->f00 + s->f08 / 2;
+        textureDrawColor((_texture *)lumpFindResource("shop.lmp", "buttonbottom.tex"), s->x + 0x42, 0xF8, 0, 0x80808080);
+    int mid = s->x + s->width / 2;
     fontStart(defaultFont, 0, 0x80323C3C, -1);
-    if (s->f18 == 0) {
+    if (s->row == 0) {
         fontColor(0x8049616A, -1, 0);
-        fontPrintCenteredu(mid, 0xCB, textGetString((char *)D_00484938), 1000000);
-        if ((netLocalPad[who].pressed & padAcceptButton) && s->f3C == 0.0f) {
+        fontPrintCenteredu(mid, 0xCB, textGetString("Buy"), 1000000);
+        if ((netLocalPad[who].pressed & padAcceptButton) && s->moveTime == 0.0f) {
             resetMenu(s);
-            s->f4C = 0;
+            s->mode = 0;
         }
     } else {
         fontColor(0x80323C3C, -1, 0);
-        fontPrintCenteredu(mid, 0xCB, textGetString((char *)D_00484938), 1000000);
+        fontPrintCenteredu(mid, 0xCB, textGetString("Buy"), 1000000);
     }
-    if (s->f18 == 1) {
+    if (s->row == 1) {
         fontColor(0x8049616A, -1, 0);
-        fontPrintCenteredu(mid, 0xF3, textGetString((char *)D_00484940), 1000000);
-        if ((netLocalPad[who].pressed & padAcceptButton) && s->f3C == 0.0f) {
+        fontPrintCenteredu(mid, 0xF3, textGetString("Sell"), 1000000);
+        if ((netLocalPad[who].pressed & padAcceptButton) && s->moveTime == 0.0f) {
             inventoryUnpack(who, p, false);
             resetMenu(s);
-            s->f4C = 1;
+            s->mode = 1;
         }
     } else {
         fontColor(0x80323C3C, -1, 0);
-        fontPrintCenteredu(mid, 0xF3, textGetString((char *)D_00484940), 1000000);
+        fontPrintCenteredu(mid, 0xF3, textGetString("Sell"), 1000000);
     }
     if (!shopDisableMouse[p] && !shopMouseDecay[p] && (netLocalPad[who].pressed & padBackButton)) {
         if (netPlayerIsLocal(who))
-            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466CA0), 0, 1.0f);
-        s->f4C = 2;
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_shop_back.anm"), 0, 1.0f);
+        s->mode = 2;
     }
     fontEnd();
-    if (s->f4C == 3) {
-        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C10, (char *)D_00466CB8), s->f00 + 0x3C, 0xAE, 0, 0x80808080);
+    if (s->mode == 3) {
+        textureDrawColor((_texture *)lumpFindResource("shop.lmp", "buysell.tex"), s->x + 0x3C, 0xAE, 0, 0x80808080);
         int gap = 0;
         int swing = 0;
         if (language == 3) {
@@ -538,10 +491,10 @@ void mainMenu(int p, int who)
         int left = mid - gap - rc->width;
         double amp = (double)(swing + 10);
         double phase = (double)who * 1.5;
-        textureDrawColor(rc, left - (int)(amp * sin(phase + (double)((float)drawFrameNm * rate))) - 0x26, s->f24 + 0xCE, 1,
+        textureDrawColor(rc, left - (int)(amp * sin(phase + (double)((float)drawFrameNm * rate))) - 0x26, s->rowY + 0xCE, 1,
                          0x80808080);
         _texture *lc = lcursor;
-        textureDrawColor(lc, mid + ((int)(amp * sin(phase + (double)((float)drawFrameNm * rate))) + gap + 0x2C), s->f24 + 0xCE, 1,
+        textureDrawColor(lc, mid + ((int)(amp * sin(phase + (double)((float)drawFrameNm * rate))) + gap + 0x2C), s->rowY + 0xCE, 1,
                          0x80808080);
     }
 }
@@ -577,14 +530,14 @@ void displayGold(playerStruct *p, screenStruct *s)
     int lift = 0;
     if (tex->flags & 0x800)
         lift = 1;
-    int y = lift + s->f04 + 0x26;
-    textureDrawColor(tex, s->f00 + 0x116, y - tex->height, 1, 0x80808080);
+    int y = lift + s->y + 0x26;
+    textureDrawColor(tex, s->x + 0x116, y - tex->height, 1, 0x80808080);
     fontStart(smallFont, 1, 0x80323C3C, -1);
     if (p->gold > 99999999)
         p->gold = 99999999;
-    sprintf(text, D_00484948, p->gold);
+    sprintf(text, "%d", p->gold);
     commaString(text);
-    fontPrint(s->f00 - fontStringSize(smallFont, text, 100000) + 0x113, s->f04 + 0x10, text, 100000);
+    fontPrint(s->x - fontStringSize(smallFont, text, 100000) + 0x113, s->y + 0x10, text, 100000);
     fontEnd();
 }
 
@@ -594,13 +547,13 @@ void shopDraw(int p)
 {
     shopActiveFrame = frameNm;
     screenStruct *s = (screenStruct *)&shop[p];
-    int who = s->f34;
-    if (s->f4C != 2 && shop[p].f4C != 3) {
+    int who = s->player;
+    if (s->mode != 2 && shop[p].mode != 3) {
         playerStruct *pl = (playerStruct *)&player[who];
         displayGold(pl, s);
         displayWeight(pl, s);
     }
-    switch (shop[p].f4C) {
+    switch (shop[p].mode) {
     case 3:
         mainMenu(p, who);
         doHelpfulMessage(p, who, s, -2, 0, 0);
@@ -652,10 +605,10 @@ ShopDaemon::ShopDaemon(Point3 pos) : GameObject(pos, 0, 0)
     lastRestock = frameNm;
     objectAddToRunList(this);
     item::list *list = shopList;
-    item::create((char *)D_00484958, (item::description *)list->items, -1, 0);
+    item::create("arrows", (item::description *)list->items, -1, 0);
     list->count = 1;
     list += 2;
-    item::create((char *)D_00466E10, (item::description *)list->items, -1, 0);
+    item::create("healingpotion", (item::description *)list->items, -1, 0);
     list->count = 1;
     shopRestock();
 }
@@ -745,7 +698,7 @@ void printHelpMessage(unsigned short *text)
     fontStart(mediumFont, 7, 0x80464646, -1);
     fontPrintCenteredu(0x140, 0x19C, text, 1000000);
     fontEnd();
-    textureDrawColor((_texture *)lumpFindResource((char *)D_004849F0, (char *)D_00467820), 0, 0x19C, 7, 0x40808080);
+    textureDrawColor((_texture *)lumpFindResource("hud.lmp", "helpbar.tex"), 0, 0x19C, 7, 0x40808080);
 }
 
 // The help bar at the bottom of a player's shop screen: first the "press accept to enter the shop" hint when `showHint`,
@@ -756,7 +709,7 @@ void doHelpfulMessage(int p, int who, screenStruct *s, int mode, int showHint, i
 {
     unsigned short text[0x100];
     int draw = 1;
-    if (s->f58 == 0 && (unsigned)mode >= 2 && mode != -2)
+    if (s->combining == 0 && (unsigned)mode >= 2 && mode != -2)
         mode = 2;
     int off = 0;
     if (localNmPlayersAlive >= 2) {
@@ -767,14 +720,14 @@ void doHelpfulMessage(int p, int who, screenStruct *s, int mode, int showHint, i
     }
     if (showHint) {
         if (localNmPlayersAlive >= 3) {
-            usprintf(text, textGetString((char *)D_00467740), (float)padAcceptButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            usprintf(text, textGetString("OtherEnter"), (float)padAcceptButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         } else if (p == 0) {
-            usprintf(text, textGetString((char *)D_00467750), (float)padAcceptButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            usprintf(text, textGetString("Player1Enter"), (float)padAcceptButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         } else {
-            usprintf(text, textGetString((char *)D_00467760), (float)padAcceptButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            usprintf(text, textGetString("Player2Enter"), (float)padAcceptButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         }
         fontStart(mediumFont, 7, 0x80464646, -1);
-        if (localNmPlayersAlive >= 2 && language != 0 && mode == 2 && s->f50 < 3) {
+        if (localNmPlayersAlive >= 2 && language != 0 && mode == 2 && s->tab < 3) {
             fontPrintWrapCenteredu(off + 0x140, 0x17E, text, 0x140, -100, 0x244, 0x1F);
         } else {
             for (unsigned short *c = text; *c; c++) {
@@ -791,47 +744,47 @@ void doHelpfulMessage(int p, int who, screenStruct *s, int mode, int showHint, i
         if (shopPromptOK[p] && who >= 0 && who < nmPlayers && !(player[who].creature->flags & 8)) {
             fontStart(mediumFont, 7, 0x80464646, -1);
             if (mode == -1) {
-                usprintf(text, textGetString((char *)D_00467770), (float)padAcceptButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-            } else if (s->f50 == 3 || s->f50 == 4) {
-                usprintf(text, textGetString((char *)D_004849E0), (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-            } else if (s->f50 == 5) {
-                if (player[who].f0F2 == 0) {
-                    usprintf(text, textGetString((char *)D_00467780), (float)padAcceptButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                } else if (s->f30) {
-                    usprintf(text, textGetString((char *)D_00467790), 127.0f, 128.0f, 129.0f, 130.0f, (float)padAcceptButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f);
+                usprintf(text, textGetString("AcceptExit"), (float)padAcceptButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            } else if (s->tab == 3 || s->tab == 4) {
+                usprintf(text, textGetString("Back"), (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            } else if (s->tab == 5) {
+                if (player[who].pointsSpent == 0) {
+                    usprintf(text, textGetString("ChooseBack"), (float)padAcceptButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                } else if (s->spellMenu) {
+                    usprintf(text, textGetString("SelectChooseDone"), 127.0f, 128.0f, 129.0f, 130.0f, (float)padAcceptButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f);
                 } else {
-                    usprintf(text, textGetString((char *)D_004677A8), (float)infoButtonFontChar, (float)padAcceptButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                    usprintf(text, textGetString("SpellBookChooseDone"), (float)infoButtonFontChar, (float)padAcceptButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 }
             } else if (mode == -2) {
-                usprintf(text, textGetString((char *)D_004677C0), (float)padAcceptButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                usprintf(text, textGetString("ChooseDone"), (float)padAcceptButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             } else if (mode == 0) {
-                usprintf(text, textGetString((char *)D_004849E8), (float)infoButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                usprintf(text, textGetString("BuyBack"), (float)infoButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             } else if (mode == 1) {
-                usprintf(text, textGetString((char *)D_004677D0), (float)infoButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                usprintf(text, textGetString("SellBack"), (float)infoButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             } else if (mode == 2) {
-                ItemPage *page = &((PlayerPages *)&player[who])->pages[s->f50];
+                ItemPage *page = &((PlayerPages *)&player[who])->pages[s->tab];
                 if (item) {
                     item = &page->items[item->pad22];
                     if (itemEquipped(who, item)) {
-                        usprintf(text, textGetString((char *)D_004677E0), (float)equipButtonFontChar, (float)dropButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                        usprintf(text, textGetString("UnequipDropBack"), (float)equipButtonFontChar, (float)dropButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     } else if (item->entry->flags2 & (1LL << 41)) {
-                        usprintf(text, textGetString((char *)D_004677F0), (float)dropButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                        usprintf(text, textGetString("DropBack"), (float)dropButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     } else {
-                        usprintf(text, textGetString((char *)D_00467800), (float)equipButtonFontChar, (float)dropButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                        usprintf(text, textGetString("EquipDropBack"), (float)equipButtonFontChar, (float)dropButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     }
                 } else {
-                    usprintf(text, textGetString((char *)D_004849E0), (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                    usprintf(text, textGetString("Back"), (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 }
             } else if (mode == 3) {
                 if (item) {
-                    if (s->f58)
-                        usprintf(text, textGetString((char *)D_00467810), (float)equipButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                    if (s->combining)
+                        usprintf(text, textGetString("CombineWith"), (float)equipButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 } else {
                     draw = 0;
                 }
             }
             if (draw) {
-                if (localNmPlayersAlive >= 2 && language != 0 && mode == 2 && s->f50 < 3) {
+                if (localNmPlayersAlive >= 2 && language != 0 && mode == 2 && s->tab < 3) {
                     fontPrintWrapCenteredu(off + 0x140, 0x17E, text, 0x140, -100, 0x244, 0x1F);
                 } else {
                     for (unsigned short *c = text; *c; c++) {
@@ -921,7 +874,7 @@ void shopUnpackToGrid(int p, int screen, int fromShop)
 // added.
 void shopPackToList(int screen, int fromShop)
 {
-    int p = shop[screen].f34;
+    int p = shop[screen].player;
     for (int i = 0; i < 64; i++) {
         for (int pg = 0; pg < 3; pg++)
             ((PlayerPages *)&player[p])->pages[pg].items[i].entry = 0;
@@ -946,7 +899,7 @@ void shopPackToList(int screen, int fromShop)
 
 // Draws the info box of an item the cursor is on: the name (cut with "..." until it fits 0x11D pixels, printed wrapped in the
 // quality's color), its value (what a sale pays when `sell` is set; with commas) beside the coin and the quantity when there
-// are several, then the item's stats under it. `slide` moves the box in and out (the screen's f40 goes 0..1 while `s->f2C` is
+// are several, then the item's stats under it. `slide` moves the box in and out (the screen's `slide` goes 0..1 while `slideIn` is
 // set); `y` below 0x106 puts it under the cursor.
 void shopDrawInfoBox(int p, screenStruct *s, item::description *d, int sell, int c1, int c2, int unused, int y)
 {
@@ -956,20 +909,20 @@ void shopDrawInfoBox(int p, screenStruct *s, item::description *d, int sell, int
     int top, x;
     if (y < 0x106) {
         top = 0xE5;
-        x = s->f00 + 0xA4;
+        x = s->x + 0xA4;
     } else {
         top = 0x4E;
-        x = s->f00 + 0xA3;
+        x = s->x + 0xA3;
     }
-    if (s->f2C)
-        s->f40 += 0.09090909f;
+    if (s->slideIn)
+        s->slide += 0.09090909f;
     else
-        s->f40 -= 0.09090909f;
-    if (s->f40 < 0.0f)
-        s->f40 = 0.0f;
-    else if (s->f40 > 1.0f)
-        s->f40 = 1.0f;
-    top -= (int)((evalHermite(s->f40, 0.0f, 1.0f, 0.0f, 0.0f) + 0.01f) * 96.0f);
+        s->slide -= 0.09090909f;
+    if (s->slide < 0.0f)
+        s->slide = 0.0f;
+    else if (s->slide > 1.0f)
+        s->slide = 1.0f;
+    top -= (int)((evalHermite(s->slide, 0.0f, 1.0f, 0.0f, 0.0f) + 0.01f) * 96.0f);
     if (!d->entry)
         return;
     ustrcpy(name, item::getName(d, 1));
@@ -998,11 +951,11 @@ void shopDrawInfoBox(int p, screenStruct *s, item::description *d, int sell, int
     fontScissor(0, top, 0x280, 0x197);
     float value = (float)item::getValue(d);
     if (sell) {
-        if (d->entry->armorKind != 8 && !strstr(d->entry->name, D_00484928))
+        if (d->entry->armorKind != 8 && !strstr(d->entry->name, "spear"))
             value /= (float)d->quantity;
         value *= 0.2f;
     }
-    sprintf(text, D_00484948, (int)value);
+    sprintf(text, "%d", (int)value);
     int dy = 0;
     if (d->entry->armorKind == 8)
         dy = -0x13;
@@ -1013,7 +966,7 @@ void shopDrawInfoBox(int p, screenStruct *s, item::description *d, int sell, int
     else
         fontPrint(x - 0x4A, ty + 0x2B, text, 100000);
     if (d->quantity >= 2) {
-        sprintf(text, D_004849F8, d->quantity);
+        sprintf(text, "x %d", d->quantity);
         fontPrintCentered(x, top + 0x14, text, 10000);
     }
     fontEnd();
@@ -1030,12 +983,12 @@ void shopDrawInfoBox(int p, screenStruct *s, item::description *d, int sell, int
 void shopDrawItemBitmap(int column, screenStruct *s, float y, item::description *d, int col, int row, int inv)
 {
     int x0, y0, x1, y1;
-    int owner = s->f34;
-    ItemPage *list = &((PlayerPages *)&player[owner])->pages[s->f50];
-    GridPage *grid = &((GridPage (*)[3])invGrid)[column][s->f50];
+    int owner = s->player;
+    ItemPage *list = &((PlayerPages *)&player[owner])->pages[s->tab];
+    GridPage *grid = &((GridPage (*)[3])invGrid)[column][s->tab];
     if (inv) {
-        list = (ItemPage *)&shopList[s->f50];
-        grid = &((GridPage (*)[3])shopGrid)[column][s->f50];
+        list = (ItemPage *)&shopList[s->tab];
+        grid = &((GridPage (*)[3])shopGrid)[column][s->tab];
     }
     int w = 0x20;
     int h = 0x22;
@@ -1052,9 +1005,9 @@ void shopDrawItemBitmap(int column, screenStruct *s, float y, item::description 
     }
     int top = (int)(y - 24.0f);
     int xx = off + 0xE;
-    x0 = xx + s->f00 + 1;
+    x0 = xx + s->x + 1;
     y0 = top;
-    x1 = xx + s->f00 + 0x21;
+    x1 = xx + s->x + 0x21;
     y1 = top + 1;
     shopClipGridCoordinates(&x0, &y0, &x1, &y1);
     grid->cell[col][row].compareToItem(&grid->cell[col][row - 1]);
@@ -1066,18 +1019,18 @@ void shopDrawItemBitmap(int column, screenStruct *s, float y, item::description 
     shopClipGridCoordinates(&x0, &y0, &x1, &y1);
     grid->cell[col][row].compareToItem(&grid->cell[col + 1][row]);
     xx = off + 0xE;
-    x0 = xx + s->f00 + 1;
+    x0 = xx + s->x + 1;
     y0 = top;
-    x1 = xx + s->f00 + 0x21;
+    x1 = xx + s->x + 0x21;
     y1 = top + 1;
     if (col % 3 == 0 && ((row - 1) & 1)) {
         char name[0x20];
         iRandState = col * 12012 + row * 0x3CC5B + owner * 0x352927;
         iRandState = iRandState * 0x19660D + 0x3C6EF35F;
-        sprintf(name, D_00467830, ((unsigned)iRandState >> 16) % 3 + 1);
-        textureDrawSuperColor((_texture *)lumpFindResource((char *)D_00466C00, name), x0, y0, 0, 0x80808080, 0, 0x69, 0x280, 0x200, 0, 0);
+        sprintf(name, "inventrybox%d.tex", ((unsigned)iRandState >> 16) % 3 + 1);
+        textureDrawSuperColor((_texture *)lumpFindResource("inventry.lmp", name), x0, y0, 0, 0x80808080, 0, 0x69, 0x280, 0x200, 0, 0);
         if (col == 6)
-            textureDrawSuperColor((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467848), x0 + 0x60, y0, 0, 0x80808080, 0, 0x69, 0x280, 0x200, 0, 0);
+            textureDrawSuperColor((_texture *)lumpFindResource("inventry.lmp", "inventryboxend.tex"), x0 + 0x60, y0, 0, 0x80808080, 0, 0x69, 0x280, 0x200, 0, 0);
     }
     if (d->entry) {
         int first = 1;
@@ -1092,18 +1045,18 @@ void shopDrawItemBitmap(int column, screenStruct *s, float y, item::description 
         int dx = (w >> 1) - picW / 2;
         int dy = (h - picH) / 2 + 6;
         int by = (int)(y - 30.0f);
-        y1 = s->f00 + off + 0x11;
+        y1 = s->x + off + 0x11;
         x1 = by + 9;
-        y0 = s->f00 + w;
+        y0 = s->x + w;
         y0 += off + 0xF;
         x0 = x1 + h - 2;
         shopClipGridCoordinates(&y1, &x1, &y0, &x0);
-        if ((float)y1 <= s->f44 && s->f44 <= (float)(y0 + 2) && (float)(x1 - 4) <= s->f48 && s->f48 <= (float)(x0 - 2)) {
+        if ((float)y1 <= s->cursorX && s->cursorX <= (float)(y0 + 2) && (float)(x1 - 4) <= s->cursorY && s->cursorY <= (float)(x0 - 2)) {
             drewBitmap[owner] = 1;
             over = 1;
             glow = (int)(isin(drawFrameNm << 10) * 32.0f + 140.0f);
         }
-        int px = s->f00 + (dx + off) + 0xF;
+        int px = s->x + (dx + off) + 0xF;
         int py = dy + (int)(y - 30.0f);
         if (!itemEquipped(owner, &list->items[grid->cell[col][row].pad22])) {
             int status = inventoryCheckWieldingStatus(owner, d);
@@ -1162,23 +1115,23 @@ void shopDrawGradient(int x0, int y0, int x1, int y1)
 void shopDrawTaskBar(screenStruct *s)
 {
     if (shopRunning) {
-        TabNames names = *(TabNames *)D_004678D8;
+        TabNames names = *(TabNames *)"`xF";
         Tab3 xs = *(Tab3 *)D_004678F0;
-        _texture *glow = (_texture *)lumpFindResource((char *)D_00466C10, names.name[s->f50 + 3]);
+        _texture *glow = (_texture *)lumpFindResource("shop.lmp", names.name[s->tab + 3]);
         int alpha = (int)(isin(drawFrameNm << 10) * 32.0f + 132.0f);
-        textureDrawColor(glow, s->f00 + xs.x[s->f50], 0x3B, 0, (alpha << 24) | 0x808080);
-        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C10, names.name[s->f50]), s->f00, 0x30, 0, 0x80808080);
-        textureDrawColor(invHeader, s->f00, 0, 0, 0x80808080);
+        textureDrawColor(glow, s->x + xs.x[s->tab], 0x3B, 0, (alpha << 24) | 0x808080);
+        textureDrawColor((_texture *)lumpFindResource("shop.lmp", names.name[s->tab]), s->x, 0x30, 0, 0x80808080);
+        textureDrawColor(invHeader, s->x, 0, 0, 0x80808080);
     } else {
         Tab6 xs = *(Tab6 *)D_00467900;
         int alpha = (int)(isin(drawFrameNm << 10) * 32.0f + 132.0f);
-        textureDrawColor(taskBar[s->f50 + 6], s->f00 + xs.x[s->f50], 0x3B, 0, (alpha << 24) | 0x808080);
-        textureDrawColor(taskBar[s->f50], s->f00, 0x30, 0, 0x80808080);
+        textureDrawColor(taskBar[s->tab + 6], s->x + xs.x[s->tab], 0x3B, 0, (alpha << 24) | 0x808080);
+        textureDrawColor(taskBar[s->tab], s->x, 0x30, 0, 0x80808080);
     }
 }
 
 // Draws one column of the shop (`inv` 0) or of the inventory screen (`inv` 1): the mouse cursor (with the picked item under
-// it), then by the screen's page the stats or the grid of items, whose rows are drawn from the scroll position `f28` with a
+// it), then by the screen's page the stats or the grid of items, whose rows are drawn from the scroll position `scroll` with a
 // fade at the bottom; the item under the cursor gets its info box.
 void shopInventoryGridDraw(int p, int inv, int column, screenStruct *s)
 {
@@ -1188,72 +1141,72 @@ void shopInventoryGridDraw(int p, int inv, int column, screenStruct *s)
     localRandState = p * 0xE171F;
     for (int i = 0; i < 4; i++)
         itemInfoHeight[i] = 0;
-    int visible = s->f24 - buySellVertSpacing * 2;
+    int visible = s->rowY - buySellVertSpacing * 2;
     hideAbilityAdjustMouse[column] = 0;
     if (visible < 0)
         visible = 0;
-    if (player[p].abilityPoints != 0 && s->f50 == 5)
+    if (player[p].abilityPoints != 0 && s->tab == 5)
         hideAbilityAdjustMouse[column] = 1;
     if (multiHelpMessageOn[p])
         shopDisableMouse[column] = 1;
     if (!shopDisableMouse[column] && !shopMouseDecay[column] && !hideAbilityAdjustMouse[column]) {
-        if (s->f58 == 0) {
-            textureDrawFloat((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467918), s->f44, s->f48, 7,
+        if (s->combining == 0) {
+            textureDrawFloat((_texture *)lumpFindResource("inventry.lmp", "mousecursor.tex"), s->cursorX, s->cursorY, 7,
                     0x80808080, 1.0f, 1.0f);
-            textureDrawFloat((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467918), s->f44, s->f48 + 3.0f, 7,
+            textureDrawFloat((_texture *)lumpFindResource("inventry.lmp", "mousecursor.tex"), s->cursorX, s->cursorY + 3.0f, 7,
                     0x34000000, 1.0f, 1.0f);
         } else {
-            textureDrawFloat((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467928), s->f44, s->f48, 7,
+            textureDrawFloat((_texture *)lumpFindResource("inventry.lmp", "mousecursor2.tex"), s->cursorX, s->cursorY, 7,
                     0x80808080, 1.0f, 1.0f);
-            textureDrawFloat((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467928), s->f44, s->f48 + 3.0f, 7,
+            textureDrawFloat((_texture *)lumpFindResource("inventry.lmp", "mousecursor2.tex"), s->cursorX, s->cursorY + 3.0f, 7,
                     0x34000000, 1.0f, 1.0f);
-            if (s->f58) {
-                _texture *pic = (_texture *)item::getPic(player[p].texIndex, s->f64);
-                textureDrawColor(pic, (int)(s->f44 + 22.0f), (int)(s->f48 + 22.0f), 7, 0x80808080);
-                textureDrawColor(pic, (int)(s->f44 + 22.0f), (int)(s->f48 + 25.0f), 7, 0x34000000);
+            if (s->combining) {
+                _texture *pic = (_texture *)item::getPic(player[p].texIndex, s->stone);
+                textureDrawColor(pic, (int)(s->cursorX + 22.0f), (int)(s->cursorY + 22.0f), 7, 0x80808080);
+                textureDrawColor(pic, (int)(s->cursorX + 22.0f), (int)(s->cursorY + 25.0f), 7, 0x34000000);
             }
         }
     }
     shopDisableMouse[column] = 0;
     if (shopMouseDecay[column] > 0)
         shopMouseDecay[column]--;
-    if (s->f30 == 1)
-        shopDisableMouse[column] = s->f30;
-    if (s->f50 == 3) {
+    if (s->spellMenu == 1)
+        shopDisableMouse[column] = s->spellMenu;
+    if (s->tab == 3) {
         runStats(column, 0);
-    } else if (s->f50 == 4) {
+    } else if (s->tab == 4) {
         runStats(column, 1);
-    } else if (s->f50 == 5) {
-        if (player[p].f0F2 == 0)
+    } else if (s->tab == 5) {
+        if (player[p].pointsSpent == 0)
             runStats(column, 2);
         else
             runStats(column, 3);
     } else {
         int w = 32;
-        int cx = (int)(s->f44 - (float)s->f00 - 17.0f);
+        int cx = (int)(s->cursorX - (float)s->x - 17.0f);
         int hoverCol = cx / w;
         float y = (float)(-(rcursor->height >> 1) - visible + 0x8C);
-        int cy = (int)(s->f48 + y + (float)s->f28 - 229.0f);
+        int cy = (int)(s->cursorY + y + (float)s->scroll - 229.0f);
         int hoverRow = cy / 34;
         if (cy < 0)
             hoverRow = -1;
         if (cx < -4)
             hoverCol = -4;
-        shopDrawGradient(s->f00 + 0xF, 0x19D, s->f00 + 0x131, 0x1DE);
-        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467940), column * 0x140, 0x62, 5, 0x80808080);
+        shopDrawGradient(s->x + 0xF, 0x19D, s->x + 0x131, 0x1DE);
+        textureDrawColor((_texture *)lumpFindResource("inventry.lmp", "inventoryunderbar.tex"), column * 0x140, 0x62, 5, 0x80808080);
         iRandState = p * 0x3184B3;
         for (int row = 0; row < 0x4B; row++) {
             for (int c = 0; c < 9; c++) {
                 item::description *d;
                 if (inv == 0)
-                    d = &((GridPage (*)[3])shopGrid)[column][s->f50].cell[c][row];
+                    d = &((GridPage (*)[3])shopGrid)[column][s->tab].cell[c][row];
                 else
-                    d = &((GridPage (*)[3])invGrid)[column][s->f50].cell[c][row];
+                    d = &((GridPage (*)[3])invGrid)[column][s->tab].cell[c][row];
                 y = (float)(-(rcursor->height >> 1) - visible + buySellVertSpacing * row + 0x8C);
-                y -= (float)s->f28;
+                y -= (float)s->scroll;
                 if (y < 475.0f && y > -50.0f) {
                     if (hoverRow == row && hoverCol == c)
-                        shopDrawInfoBox(p, s, d, inv, 0x46, 0x80, (int)s->f44, (int)(s->f48 + 32.0f));
+                        shopDrawInfoBox(p, s, d, inv, 0x46, 0x80, (int)s->cursorX, (int)(s->cursorY + 32.0f));
                     if (inv == 0)
                         shopDrawItemBitmap(column, s, y, d, c, row, 1);
                     else
@@ -1268,8 +1221,8 @@ void shopInventoryGridDraw(int p, int inv, int column, screenStruct *s)
 // Which hot spot of the shop's row of buttons (3 in the shop, 6 otherwise) the mouse is over; -1 outside the row.
 int shopMouseOnHotSpot(screenStruct *s)
 {
-    int y = (int)s->f48;
-    int x = (int)(s->f44 - (float)s->f00);
+    int y = (int)s->cursorY;
+    int x = (int)(s->cursorX - (float)s->x);
     int first = 0x10;
     if (shopRunning)
         first = 0x5B;

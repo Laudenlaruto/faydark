@@ -1001,156 +1001,20 @@ void Chest::msg_run()
 }
 
 extern ParticleDef trailParticle asm("trailParticle_007D7540");
-extern ParticleDef fireSmokeParticle, fireSmoke, fireHitParticle;
 int move__10ProjectileG6Point3(Projectile *, Point3);
 void lightUpdatePosition(Light *l);
-
-inline void sparkSample(GameObject *o, Point3 *v)
-{
-    do {
-        v->x = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
-        v->y = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
-        v->z = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
-    } while (v->x * v->x + v->y * v->y + v->z * v->z > 1.0f);
-}
 
 // NONMATCHING: 137/429 aligned, size 0x5bc vs 0x6b4 (retail resamples the five fire-smoke vectors twice, the first sample and its
 // scaling being dead, like IceBall's peeled loop; the source form is unknown). Flies along f58 until the end frame (f54; 0 once it has hit something): three trail
 // particles, five fire smoke, now and then a spark trail behind it, and its light follows. At the end it bursts into 50 fire
 // particles and, with damage (fB0), an explosion and a radial hit credited to the caster, then deletes itself.
-#ifdef NONMATCHING
-void Sparks::msg_run()
-{
-    if (frameNm < f54) {
-        if (move(f58) == 1)
-            f54 = 0;
-        soundPan2D(fA4, &pos, 1.0f);
-        Point3 v;
-        for (int i = 0; i < 3; i++) {
-            sparkSample(this, &v);
-            v *= 9.6f;
-            P_AddParticle(&trailParticle, &pos, &v, 0.0f);
-        }
-        for (int i = 0; i < 5; i++) {
-            sparkSample(this, &v);
-            v = v * 9.6f;
-            P_AddParticle(&fireSmokeParticle, &pos, &v, 0.0f);
-        }
-        if (eRand() & 1) {
-            Point3 back;
-            back.x = (f58 * 0.016666666f).x * 5.0f;
-            back.y = (f58 * 0.016666666f).y * 5.0f;
-            back.z = (f58 * 0.016666666f).z * 5.0f;
-            Point3 at(pos.x - back.x, pos.y - back.y, pos.z - back.z);
-            sparkSample(this, &v);
-            v *= 10.0f;
-            P_AddParticle(&fireSmoke, &at, &v, 0.0f);
-        }
-        light.x = pos.x;
-        light.y = pos.y;
-        light.z = pos.z;
-        lightUpdatePosition(&light);
-        return;
-    }
-    float h = 57.6f;
-    Point3 v;
-    for (int i = 0; i < 50; i++) {
-        sparkSample(this, &v);
-        v *= h;
-        P_AddParticle(&fireHitParticle, &pos, &v, 0.0f);
-    }
-    if (fB0 > 0) {
-        GameObject *src = this;
-        if (f4C.first)
-            src = (GameObject *)f4C.first->object;
-        makeExplosion(pos, 2.0f);
-        objectRadialDamage(src, pos, fB0, 40.0f, (float)fB4, 0x40820, fB0, 0);
-    }
-    if (this)
-        delete this;
-}
-#endif
 
-extern ParticleDef unholyAuraParticle;
-extern _texture *haloTexture6;
 void P_FaceSprite(Point3 at, float size, float spin, int r, int g, int b, int a, _texture *tex, short blend, int mode);
 
 // NONMATCHING: 177/399 aligned, size 0x634 vs 0x63c (retail spills the owner and &owner->pos to the stack, 0x130 frame vs our
 // 0x120, so every register after that differs; the structure and constants follow the asm). While its owner (f98, a creature) lives the aura swirls: an unholy particle ring that
 // closes in as the end frame (f4C) nears, then rings of halo sprites that spin with the frame; when the owner is gone (f54 == 1)
 // it fades out (f58 is the fade) and deletes itself.
-#ifdef NONMATCHING
-void UnholyAura::msg_run()
-{
-    if (!f98.first)
-        return;
-    GameObject *owner = (GameObject *)f98.first->object;
-    if (*(int *)((char *)owner + 0x3B0) == 0)
-        f54 = 1;
-    float k = 357.474f;
-    if (f54 == 1)
-        f58 = f58 - 4.2666665f;
-    if ((float)(frameNm - f4C) < 30.0f) {
-        int base = (int)((float)(f4C - frameNm) * k);
-        for (int a = base - 0x4000; a < base + 0xC000; a += 0x2000) {
-            float r = (float)(f4C - frameNm) * 1.225f;
-            Point3 zero(0.0f, 0.0f, 0.0f);
-            Point3 d(r * icos(a), r * isin(a), 0.0f);
-            Point3 v;
-            v.x = pos.x + d.x;
-            v.y = pos.y + d.y;
-            v.z = pos.z;
-            P_AddParticle(&unholyAuraParticle, &v, &zero, 0.0f);
-            int i = 2;
-            do {
-                i--;
-                Point3 j((float)eRand() * 0.000015258789f, (float)eRand() * 0.000015258789f, 0.0f);
-                v = j + v;
-                P_AddParticle(&unholyAuraParticle, &v, &zero, 0.0f);
-            } while (i >= 0);
-        }
-    }
-    if ((float)(frameNm - f4C) < 60.0f)
-        f58 = f58 + 2.1333333f;
-    for (int fp = 0; fp >= -0x1D; fp--) {
-        int n = frameNm - f4C;
-        if (n >= 0x41)
-            n = 0x40;
-        int base = (int)((float)fp * k);
-        unsigned int alpha = (int)(f58 - 64.0f + (float)n - (float)(fp * 4) + -128.0f - (float)fp * isin(frameNm << 9));
-        if (alpha < 0)
-            alpha = 0;
-        for (int a = base - 0x4000; a < base + 0xC000; a += 0x2000) {
-            Point3 d((float)fp * icos(a), (float)fp * isin(a), 0.0f);
-            P_FaceSprite(Point3(owner->pos.x + d.x, owner->pos.y + d.y, owner->pos.z), 6.0f, 3322.0f, -(fp * 2), 0x19, -(fp * 2), alpha,
-                         haloTexture6, 0, 2);
-        }
-    }
-    int a = -0x4000;
-    do {
-        int n = frameNm - f4C;
-        if (n >= 0x61)
-            n = 0x60;
-        int alpha = (int)(f58 - 96.0f + (float)n - isin(frameNm << 9) * -30.0f);
-        if (alpha < 0)
-            alpha = 0;
-        Point3 d(icos(a) * -30.0f, isin(a) * -30.0f, 0.0f);
-        a += 0x1D1;
-        P_FaceSprite(Point3(owner->pos.x + d.x, owner->pos.y + d.y, owner->pos.z), 6.0f, 3322.0f, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
-    } while (a < 0xC000);
-    a = -0x4000;
-    do {
-        int alpha = (int)(f58 - isin(frameNm << 9) * -15.0f + -64.0f);
-        if (alpha < 0)
-            alpha = 0;
-        Point3 d(icos(a) * -15.0f, isin(a) * -15.0f, 0.0f);
-        a += 0x438;
-        P_FaceSprite(Point3(owner->pos.x + d.x, owner->pos.y + d.y, owner->pos.z), 6.0f, 3322.0f, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
-    } while (a < 0xC000);
-    if (f58 <= 0.0f && f54 == 1 && this)
-        delete this;
-}
-#endif
 
 // Loads what msg_save wrote and looks the model and texture up in the lump.
 int Container::msg_load(char *buf)
@@ -1632,40 +1496,6 @@ void FallPlatform::msg_run()
 }
 
 void lightUpdatePosition(Light *l);
-
-#ifdef NONMATCHING
-// Draft, not yet compared. A soul with no target (fA4 == 0) turns 500 per frame and drifts on a circle of 240 at height 50;
-// one with a target (fA4 != 0) rises by 50 when it has less than 30 frames left. Each frame it moves by f58 and extends its
-// trail with a point that spirals round the direction of travel (the axes are the horizontal normal and straight up).
-void LostSoul::msg_run()
-{
-    if (fA4 == 0) {
-        heading += 500;
-        f58 = Point3(icos(heading) * 240.0f, isin(heading) * 240.0f, 50.0f);
-    } else if ((double)(f54 - frameNm) < 30.0) {
-        f58.z += 50.0f;
-    }
-    Projectile::move(f58);
-    float r = 0.754f;
-    Point3 side(f58.y, -f58.x, 0.0f);
-    Point3 up(0.0f, 0.0f, 1.0f);
-    float inv = 1.0f / sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
-    side = side * inv;
-    side = side * (icos(frameNm * 0x1AE0) * r);
-    up = up * (isin(frameNm * 0x1AE0) * r);
-    Point3 at = side + up;
-    at += pos;
-    P_ExtendTrail(fAC, at);
-    if (fA8) {
-        light.x = pos.x;
-        light.y = pos.y;
-        light.z = pos.z;
-        lightUpdatePosition(&light);
-    }
-    if (frameNm >= f54)
-        delete this;
-}
-#endif
 
 // Burns whoever walks through it (every twelfth frame), except its owner and, when the owner is a player, other players.
 void FireTrail::msg_collision(GameObject *other)

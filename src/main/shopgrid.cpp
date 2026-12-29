@@ -3,7 +3,6 @@
 #include "net.h"
 #include "item.h"
 #include "pad.h"
-#define INVENTORY_STONE
 #include "inventory.h"
 #include "texture.h"
 #include "gameobject.h"
@@ -120,17 +119,17 @@ inline void msgShopSell(int a, int b, char c, int d, int e, int f, int g)
 
 inline void clearMenu(screenStruct *s)
 {
-    s->f14 = 0;
-    s->f24 = 0;
-    s->f28 = 0;
-    s->f18 = 0;
-    s->f1C = 0;
-    s->f3C = 0;
-    s->f40 = 0;
+    s->move = 0;
+    s->rowY = 0;
+    s->scroll = 0;
+    s->row = 0;
+    s->column = 0;
+    s->moveTime = 0;
+    s->slide = 0;
 }
 
 // Draft, 1273 of 1280 with an empty debug macro between msgInvItemSetAttributes and msgInventoryGridDropItem (retail keeps the store of
-// `mode`, 0x128c, between those two calls; without the macro it goes above both). Left: retail reads s->f68 before that store.
+// `mode`, 0x128c, between those two calls; without the macro it goes above both). Left: retail reads s->stoneColumn before that store.
 // Runs the item grid of a screen of player `p` for a frame. `mode`: 0 buying, 1 selling, 2 the inventory, 3 the inventory while a
 // stone is chosen that is to be worked into the item picked next; `side` is the half of the screen. The cell under the mouse is what
 // the buttons act on.
@@ -144,7 +143,7 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
         pd = &zeroPad_007D03E8;
     else
         pd = &netLocalPad[p];
-    int visible = s->f24 - buySellVertSpacing * 2;
+    int visible = s->rowY - buySellVertSpacing * 2;
     float offset = 0.0f;
     if (visible < 0)
         visible = 0;
@@ -153,28 +152,28 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
         if (netPlayerIsLocal(p))
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_shop_back.anm"), 0, 1.0f);
         if (mode < 2) {
-            shop[side].f4C = 3;
+            shop[side].mode = 3;
             clearMenu((screenStruct *)&shop[side]);
-            int line = shop[side].f54;
-            shop[side].f18 = line;
-            shop[side].f24 = line * 39;
+            int line = shop[side].choice;
+            shop[side].row = line;
+            shop[side].rowY = line * 39;
         }
-        statsScreen[side].f24 = 0;
-        statsScreen[side].f18 = 0;
+        statsScreen[side].rowY = 0;
+        statsScreen[side].row = 0;
     }
-    if (s->f50 >= 4) {
-        if (!statsScreen[side].f14)
+    if (s->tab >= 4) {
+        if (!statsScreen[side].move)
             updateTaskBar(p, s);
     } else {
         updateTaskBar(p, s);
     }
     if (!shopDisableMouse[side] && !shopMouseDecay[side] && !hideAbilityAdjustMouse[side])
-        shopRunMouseLogic(p, side, s, s->f50 == 5 ? 500 : 2239);
+        shopRunMouseLogic(p, side, s, s->tab == 5 ? 500 : 2239);
     int cellW = 32;
     int cellH = 34;
-    int left = (int)(s->f44 - (float)s->f00 - 17.0f);
+    int left = (int)(s->cursorX - (float)s->x - 17.0f);
     offset = 140 - (rcursor->height >> 1) - visible;
-    int above = (int)(s->f48 + offset + (float)s->f28 - 229.0f);
+    int above = (int)(s->cursorY + offset + (float)s->scroll - 229.0f);
     int column = left / cellW;
     int row = above / cellH;
     if (above < 0)
@@ -186,12 +185,12 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
         for (int c = 0; c < 9; c++) {
             item::description *it;
             if (mode == 0)
-                it = &((ItemGrid *)shopGrid)[side][s->f50][c][r];
+                it = &((ItemGrid *)shopGrid)[side][s->tab][c][r];
             else
-                it = &((ItemGrid *)invGrid)[side][s->f50][c][r];
-            if (player[p].abilityPoints && s->f50 == 5)
+                it = &((ItemGrid *)invGrid)[side][s->tab][c][r];
+            if (player[p].abilityPoints && s->tab == 5)
                 continue;
-            if (s->f50 >= 3)
+            if (s->tab >= 3)
                 continue;
             if (row != r || column != c)
                 continue;
@@ -221,7 +220,7 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                         scale = 0.5f;
                     float weight = item::getWeight(it) * scale;
                     if (item::getValue(it) <= g->gold) {
-                        if (player[p].pages[s->f50].used >= 64) {
+                        if (player[p].pages[s->tab].used >= 64) {
                             if (netPlayerIsLocal(p))
                                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_shop_nobuy.anm"), 0, 1.0f);
                         } else if (g->carry.weight + weight <= g->carry.maxWeight) {
@@ -251,10 +250,10 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                 int pay = (int)(value * 0.2f);
                 if (pay < 1)
                     pay = 1;
-                if (hit[many] && s->f3C == 0.0f)
+                if (hit[many] && s->moveTime == 0.0f)
                     sellMode[side] = 1;
                 if (sellMode[side]) {
-                    GridPage *page = &((ItemGrid *)invGrid)[side][s->f50];
+                    GridPage *page = &((ItemGrid *)invGrid)[side][s->tab];
                     int answer = 3;
                     if (it->flags & 0x4000000000LL) {
                         sellMode[side] = 0;
@@ -264,7 +263,7 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                         multiHudAddHelpMessage(p, title, textGetString("CantSell"), side);
                         return;
                     }
-                    if (itemEquipped(p, &((PlayerPages *)g)->pages[s->f50].items[(*page)[c][r].pad22])) {
+                    if (itemEquipped(p, &((PlayerPages *)g)->pages[s->tab].items[(*page)[c][r].pad22])) {
                         int x = -160;
                         if (side == 1)
                             x = 160;
@@ -296,22 +295,22 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                     continue;
                 helped = 1;
                 doHelpfulMessage(side, p, (screenStruct *)&inventory[side], 2, 0, it);
-                if (s->f3C == 0.0f) {
+                if (s->moveTime == 0.0f) {
                     int drop = pd->pressed & dropButton;
                     if (many)
                         drop = pd->repeat & dropButton;
-                    s->f70 = 0;
-                    s->f60 = it;
+                    s->menuRow = 0;
+                    s->chosen = it;
                     if (pd->pressed & equipButton) {
                         if (it->flags & 0x800000000LL) {
-                            s->f64 = it;
+                            s->stone = it;
                             mode = 3;
-                            s->f58 = helped;
-                            s->f68 = c;
-                            s->f6C = r;
+                            s->combining = helped;
+                            s->stoneColumn = c;
+                            s->stoneRow = r;
                         } else {
-                            ItemPage *pack = &((PlayerPages *)g)->pages[s->f50];
-                            GridPage *page = &((ItemGrid *)invGrid)[side][s->f50];
+                            ItemPage *pack = &((PlayerPages *)g)->pages[s->tab];
+                            GridPage *page = &((ItemGrid *)invGrid)[side][s->tab];
                             item::description *own = &pack->items[(*page)[c][r].pad22];
                             if (itemEquipped(p, own))
                                 msgUnequipItem(p, own);
@@ -359,17 +358,17 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                     continue;
                 helped = 1;
                 doHelpfulMessage(side, p, (screenStruct *)&inventory[side], 3, 0, it);
-                if (s->f3C == 0.0f) {
-                    GridPage *page = &((ItemGrid *)invGrid)[side][s->f50];
-                    s->f70 = 0;
-                    s->f60 = it;
+                if (s->moveTime == 0.0f) {
+                    GridPage *page = &((ItemGrid *)invGrid)[side][s->tab];
+                    s->menuRow = 0;
+                    s->chosen = it;
                     if (pd->pressed & equipButton) {
                         if (it->suffix == 0xFF && it->entry->armorKind != 8 && (it->entry->category == 0 || it->entry->category == 1)
                                 && !(it->flags & 0x1000000)) {
                             char text[208];
                             int k;
                             for (k = 0; combineTable[k].name; k++) {
-                                if (!strcmp(s->f64->entry->name, combineTable[k].name)) {
+                                if (!strcmp(s->stone->entry->name, combineTable[k].name)) {
                                     if (!combineTable[k].text[it->entry->category]) {
                                         if (netPlayerIsLocal(p))
                                             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_shop_nobuy.anm"), 0, 1.0f);
@@ -387,17 +386,17 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                             for (int i = 0; i < 75; i++) {
                                 for (int j = 0; j < 9; j++) {
                                     if ((*page)[j][i].compareToItem(it))
-                                        done = shopItemSetAttributes(p, s->f50, combineTable[k].text[it->entry->category], &(*page)[j][i]);
+                                        done = shopItemSetAttributes(p, s->tab, combineTable[k].text[it->entry->category], &(*page)[j][i]);
                                 }
                             }
                             if (!done)
                                 return;
-                            msgInvItemSetAttributes(p, s->f50, combineTable[k].text[it->entry->category], &((PlayerPages *)&player[p])->pages[s->f50].items[it->pad22]);
+                            msgInvItemSetAttributes(p, s->tab, combineTable[k].text[it->entry->category], &((PlayerPages *)&player[p])->pages[s->tab].items[it->pad22]);
                             do {} while (0);        // a debug macro that is empty here
-                            msgInventoryGridDropItem(p, s->f64->pad22, s->f64->entry->category, s->f68, s->f6C, side, 2);
+                            msgInventoryGridDropItem(p, s->stone->pad22, s->stone->entry->category, s->stoneColumn, s->stoneRow, side, 2);
                             mode = 2;
                             playerRecomputeWeight(p);
-                            s->f58 = 0;
+                            s->combining = 0;
                         } else {
                             if (it->suffix != 0xFF) {
                                 unsigned short *title = textGetString("CantCombineTitle");

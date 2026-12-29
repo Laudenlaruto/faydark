@@ -87,8 +87,6 @@ int VIFile::MemorySegmOpen(int count, MemSegm *segments, int newMode, long newLi
     return 0;
 }
 
-#ifdef NONMATCHING
-// 36/44 aligned: retail compares the start once and tests the result twice.
 // The piece that holds the position.
 int VIFile::MemorySegmCalcSegm()
 {
@@ -97,7 +95,7 @@ int VIFile::MemorySegmCalcSegm()
     int middle;
     while (low <= high) {
         middle = (low + high) >> 1;
-        if (position >= pieces[middle].start && position < pieces[middle].start + pieces[middle].segment.size)
+        if (pieces[middle].start <= position && position < pieces[middle].start + pieces[middle].segment.size)
             break;
         if (position < pieces[middle].start)
             high = middle - 1;
@@ -108,4 +106,3 @@ int VIFile::MemorySegmCalcSegm()
     offset = position - pieces[middle].start;
     return 0;
 }
-#endif

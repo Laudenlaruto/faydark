@@ -135,52 +135,6 @@ void FireBeetle::msg_moveCollision(GameObject **others)
     }
 }
 
-#ifdef NONMATCHING
-// 78/153 aligned, 0x260 vs 0x24c: retail's frame is 16 bytes larger (separate Point3 temporaries per steer call and for the
-// hover target), the conditional move for the turn direction also differs.
-// Alternates between circling a point 100 units to the side of its heading and wandering to random destinations.
-void FireFly::msg_run()
-{
-    newDamageHandler((_modelHeader *)resources[1].anim);
-    if (everyFrame((_modelHeader *)resources[1].anim))
-        return;
-    objectActivationCheck(600);
-    creatureAdvanceAnimation(1.0f);
-    slideBack(1.0f);
-    if (stunStart > hoverTimer) {
-        short next = stunStart + 30;
-        if (!hovering) {
-            short h = heading;
-            short a = h + 0x2000;
-            if (eRand() & 1)
-                a = h - 0x2000;
-            float cx = icos(a);
-            Point3 t;
-            t.x = pos.x + cx * 100.0f;
-            t.y = pos.y + isin(a) * 100.0f;
-            t.z = pos.z;
-            next = stunStart + 20;
-            hoverTarget = t;
-        }
-        hoverTimer = next;
-        hovering ^= 1;
-    }
-    int arrived;
-    if (hovering)
-        arrived = steerAndRouteToPosition(hoverTarget);
-    else
-        arrived = steerAndRouteToPosition(wanderTarget);
-    if (arrived || *(int *)&f100 < stunStart) {
-        resetRouting();
-        Point3 dest;
-        dest = getSmartRandomDestination(300);
-        wanderTarget = dest;
-        *(int *)&f100 = stunStart + eRand() % 3 + 300;
-    }
-    *(Point3 *)&light.x = pos;
-}
-#endif
-
 void animRandomizeTime(AnimationState *a);
 void objectAddToSlowRunList(GameObject *o);
 
@@ -383,66 +337,5 @@ void FireBeetle::setState(int newState)
     }
     state = newState;
 }
-
-#ifdef NONMATCHING
-extern GameObject::resourceMap fireBeetleResourceMap[];
-
-// The skill object whose virtual at vtable offset 0x60 gives the power of a rank at a difficulty (not declared in the
-// headers: adding it to SkillHead shifts gameInitSkillRamps, see Demon::initAttackVariant).
-struct PowerSkill {
-    char pad[0x60];
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual int getPower(int rank, int difficulty);
-};
-extern PowerSkill *skills[];
-
-// 196/249 aligned, 0x3e4 vs 0x3f0: same calls in the same order, but the register assignment and where the argument setup
-// is scheduled around the first eRand differ. A beetle of kind `a`: its resource map and size vary, 1 in 4 or so carry a bonus attribute
-// (type 0x15) scaled by the difficulty, and its attack animations raise events at fixed times.
-FireBeetle::FireBeetle(Point3 at, short h, char **tags, int a)
-    : Creature(at, h, &fireBeetleResourceMap[a], (float)(int)(eRand() % 6 + 8), tags)
-{
-    setParameters(1.0f, 1.2f, 1.2f, 1.0f, 1.2f, 1);
-    fAC = 0x12;
-    moveSpeed = 180.0f;
-    turnSpeed = 20.0f;
-    radius = 12.0f;
-    createdFrame = frameNm;
-    f58[1] = -0.25f;
-    flags64 |= 0x8000001000LL;
-    f58[0] = 1.0f;
-    active = 0;
-    state = 0;
-    f3C4 = 0;
-    speedScale = (float)(int)(eRand() % 6) * 0.05f + 0.8f;
-    radius *= speedScale;
-    animInitState(&animation);
-    animAdd(&animation, (AnimationHeader *)resources[10].anim, 1);
-    animRandomizeTime(&animation);
-    if ((float)(int)eRand() * 0.0000152587890625f < 0.1f) {
-        int base = skills[13]->getPower(0, (int)worldDifficulty);
-        float range = (float)base * 0.2f;
-        int spread = base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f));
-        setAttribute(&attack, 0x15, base, spread, 0);
-    }
-    objectAddToSlowRunList(this);
-    setAnimEventFlags(3, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(4, 0.5f, 2, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(5, 0.5f, 2, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(6, 0.5f, 2, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    chunkSet |= 1;
-    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
-    finishConstruction();
-}
-#endif
 
 // (msg_run is in firebeetlerun.cpp)

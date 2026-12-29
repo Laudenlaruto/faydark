@@ -43,7 +43,6 @@ extern char multiHelpMessageOn[4];
 extern char multiRelease[4];
 extern int yesNoPos[4];
 extern int activeDelay[4];
-extern const char D_0046A920[];         // "MSG SEND:  Set player %d to busy=%d\n"
 
 extern int multiSide[4];                // which side of the screen player p's help window is on
 extern unsigned short *multiTitle[4];
@@ -56,13 +55,6 @@ extern _texture *crystalTex[4];         // the coloured gem of each player
 extern float bustAlpha;
 extern char hudBustCovered;
 extern char hudNetWaiting;
-extern const char D_00484B80[];         // "HUD Run"
-extern const char D_0046A7F0[];         // "HUD Draw"
-extern const char D_00484B30[];         // "hud.lmp"
-extern const char D_0046A800[];         // "playerred.tex"
-extern const char D_0046A810[];         // "playergreen.tex"
-extern const char D_0046A820[];         // "playeryellow.tex"
-extern const char D_0046A838[];         // "playerblue.tex"
 void engineAddTask(void (*task)(), int priority, char *name, int flags);
 
 extern int controlPaused;               // frames the pad is dead for after a message opens
@@ -70,18 +62,14 @@ extern unsigned short *title;           // the help window's texts
 extern unsigned short *body;
 extern int nmPlayersAlive;
 extern int playersAlive[4];
-extern const char D_00484B38[];         // "fx.lmp"
-extern const char D_0046A628[];         // "butn_message.anm"
 int soundMakeSequenceUnpausable(int seq);
 
 extern int fadeTimer[4][7];             // per player: the countdowns of the fading HUD icons
-extern const char D_0046A948[];         // "menu_spell_assign.anm"
 
 extern struct pad netLocalPad[4];
 extern int padAcceptButton;
 extern short gameDeathTimerSingle[4];   // frames until a dead player's respawn
 extern char cutMode;
-extern const char D_0046AA80[];         // "netCamToggle"
 int DLG_Active(void);
 int playerGetMarkerColor(int p, int alpha);
 
@@ -93,19 +81,11 @@ void drawCompass(void);
 void doNetCamToggle(void);
 extern int coreLoading;
 void hudRunNoControllers(int p);
-extern const char D_0046A790[];         // "noconnect.tex"
-extern const char D_0046A7A0[];         // "netMessageLostConnection"
 
-extern const char D_0046A7C0[];         // "netMessageKickedOut"
-extern const char D_0046A7D8[];         // "netMessageHostGone"
 void gameNetKick(int p);
 extern int gameBailFromGameLoop;
-extern const char D_00484B78[];         // "kelsel2"
 extern char playerSelectCount;
-extern const char D_0046A750[];         // "controllerOutMsg"
 extern int frontEndRunning;
-extern const char D_0046A700[];         // "frontend.lmp"
-extern const char D_0046A710[];         // "gamefontsmall.fnt"
 extern char hudNoController;
 
 extern int netTrouble;                  // frames the connection has been bad for
@@ -113,10 +93,6 @@ extern char netKickedOut;
 extern int coreLoading;
 extern int drawFrameNm;
 extern int gameBailFromGameLoop;
-extern const char D_0046A790[];         // "noconnect.tex"
-extern const char D_0046A7A0[];         // "netMessageLostConnection"
-extern const char D_0046A7C0[];         // "netMessageKickedOut"
-extern const char D_0046A7D8[];         // "netMessageHostGone"
 void gameNetKick(int p);
 int netPlayerIsConnected(int p);
 void drawGold(void);
@@ -146,10 +122,6 @@ extern char powerOffMode;
 extern char playerSelectCount;
 extern int frontEndRunning;
 extern char hudNoController;
-extern const char D_00484B78[];         // "kelsel2"
-extern const char D_0046A750[];         // "controllerOutMsg"
-extern const char D_0046A700[];         // "frontend.lmp"
-extern const char D_0046A710[];         // "gamefontsmall.fnt"
 extern "C" int strcmp(const char *a, const char *b);
 
 extern Font *smallFont;
@@ -158,8 +130,6 @@ extern Font *smallFont;
 int playerGetSkillRank(int p, int skill);
 
 #include "gameobject.h"
-extern const char D_0046A590[];         // "MSG RECV:  Set player %d to busy=%d, countdown=%d\n"
-extern const char D_0046A5C8[];         // "netMessagePlayerExit"
 extern char recallOn;
 extern int gameControlPaused;
 extern int gamePause;
@@ -173,8 +143,6 @@ void netDisconnectPlayer(int p);
 
 // hudMsgCallback is in isolated.cpp.
 
-extern const char D_0046A768[];         // "jumpgate"
-extern const char D_0046A778[];         // "*inventoryOnNotify"
 extern int levelUpFade[4];
 void inventoryStart(int p, int levelUp);
 void givePlayerExperience(int p, int amount);
@@ -188,9 +156,6 @@ extern char MC_Debug;
 #include "math3d.h"
 #include "world.h"
 extern int validLocalPlayer;
-extern const char D_0046A9F8[];         // "compass.lmp"
-extern const char D_0046AA08[];         // "compass.vif"
-extern const char D_0046AA18[];         // "compass.tex"
 void matRot(Matrix34 *m, int axis, short angle);
 void matIdent(Matrix34 *m);
 void modelSetNoZRead(void);
@@ -200,46 +165,24 @@ extern int bossMeterCurrent;            // the boss's health, bossMeterMax its l
 extern int bossMeterMax;
 extern int bossMeterAlpha;
 extern char bossMeterName[];            // the text key of the boss's name
-extern const char D_00484B30[];         // "hud.lmp"
-extern const char D_0046A600[];         // "bossmeter.tex"
-extern const char D_0046A610[];         // "bossmeter_pal.tex"
 void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, int b, int c, int d);
 int fontStringSizeu(Font *f, unsigned short *text, int arg);
 
-extern const char D_00484B68[];         // "yes"
-extern const char D_00484B70[];         // "no"
-extern const char D_0046A728[];         // "button.tex"
-extern const char D_0046A738[];         // "game_butn_browse.anm"
 unsigned int colorScale(unsigned int color, float scale);
 int fontPrintWrapCenteredu(int x, int y, unsigned short *text, int w, int a, int b, int c);
 
 extern "C" int sprintf(char *dst, const char *fmt, ...);
-extern const char D_00484B88[];         // "%c"
 void fontPrint(int x, int y, char *text, int color);
 void fontPrintu(int x, int y, unsigned short *text, int color);
 int MC_Busy(void);
 extern InventoryState quickSpellMenu[4];    // the quick spell menu of each player (as a screen)
 extern int spellButtonUp[4];            // the pad button each player scrolls the quick spells up with, and down
 extern int spellButtonDown[4];
-extern const char D_00484B48[];         // "%s"
-extern const char D_00484B90[];         // "_name"
-extern const char D_00484B98[];         // "?"
-extern const char D_0046A8E8[];         // "EmptySpellSlot"
-extern const char D_0046A980[];         // "butn_spell_scroll.anm"
-extern const char D_0046A998[];         // "RangedTag"
-extern const char D_0046A9A8[];         // "MeleeTag"
-extern const char D_0046A9B8[];         // "%c%c%c%c"
 extern "C" char *strcat(char *dst, const char *src);
-void updateCursor(int p, int rows, int cols, int cellH, int cellW, screenStruct *s, int sound);
+void updateCursor(int p, int columns, int rows, int columnWidth, int rowHeight, screenStruct *s, int sound);
 int hudGetButtonIcon(int button);
 
-extern const char D_0046AA28[];         // "bust.lmp"
-extern const char D_0046AA38[];         // "frame.tex"
-extern const char D_0046AA48[];         // "fieldmeter.tex"
-extern const char D_0046AA58[];         // "bar_yellow0%d.tex"
-extern const char D_0046AA70[];         // "fieldnumber.tex"
 void fontPrintCentered(int x, int y, char *text, int color);
-extern const char D_00484B58[];         // "%d"
 void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color, int x1, int y1, int x2, int y2, char flipU,
                            char flipV);
 
@@ -249,7 +192,6 @@ extern unsigned long long *gstart;
 extern char particlesPaused;
 extern int gamePause;
 extern int gameControlPaused;
-extern const char D_0046A858[];         // "Affirmation"
 int fontPrintWrapu(int x, int y, unsigned short *text, int w, int a, int b, int c);
 void scriptActivatePostAction(void);
 void msgHudSetPlayerBusy(char p, char busy);
@@ -257,8 +199,6 @@ void msgHudSetPlayerBusy(char p, char busy);
 extern int playerGoldx[4];              // where each player's gold counter is on the screen
 extern int playerGoldy[4];
 extern int playerGoldIconx[4];          // where each player's gold icon is
-extern const char D_00484B58[];         // "%d"
-extern const char D_0046A848[];         // "gold03.tex"
 void commaString(char *s);
 void fontColor(unsigned int color, int a, int b);
 int fontStringSize(Font *f, char *text, int arg);
@@ -452,7 +392,7 @@ void hudAddHelpMessage(int p, unsigned short *titleText, unsigned short *bodyTex
         }
         if (show) {
             soundMakeSequenceUnpausable(
-                soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484B38, (char *)D_0046A628), 0, 1.0f));
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "butn_message.anm"), 0, 1.0f));
             coreInterfaceFlare(0);
             helpMessageOn = 1;
             title = titleText;
@@ -540,7 +480,7 @@ void hudRunNoControllers(int n)
 {
     if (powerOffMode)
         return;
-    if (!strcmp(&levelName[0x51], D_00484B78))
+    if (!strcmp(&levelName[0x51], "kelsel2"))
         n = playerSelectCount;
     // netlobby.h declares the four pads as one PadInfo
     int out = -1;
@@ -555,12 +495,12 @@ void hudRunNoControllers(int n)
     }
     if (out >= 0) {
         unsigned short text[0x190];
-        usprintf(text, textGetString((char *)D_0046A750), (float)(int)pad[out].name, 0, 0, 0, 0, 0, 0, 0);
-        Font *font = frontEndRunning ? (Font *)lumpFindResource((char *)D_0046A700, (char *)D_0046A710) : mediumFont;
+        usprintf(text, textGetString("controllerOutMsg"), (float)(int)pad[out].name, 0, 0, 0, 0, 0, 0, 0);
+        Font *font = frontEndRunning ? (Font *)lumpFindResource("frontend.lmp", "gamefontsmall.fnt") : mediumFont;
         fontStart(font, 7, 0x801E6464, -1);
         int lines = fontPrintWrapCenteredu(0x140, 0xC8, text, 0x190, -0x64, 0x244, 0x15);
         fontEnd();
-        textureDrawBorder(0x70, 0xC0, 0x1A0, lines + 0x15, 7, 0x80808080, frontEndRunning ? (char *)D_0046A700 : 0, 0, 0);
+        textureDrawBorder(0x70, 0xC0, 0x1A0, lines + 0x15, 7, 0x80808080, (char *)(frontEndRunning ? "frontend.lmp" : 0), 0, 0);
         hudNoController = 1;
     } else
         hudNoController = 0;
@@ -634,7 +574,7 @@ void HUDRunFrame(void)
             continue;
         if (jumpGateJumping())
             continue;
-        if (engineTaskActive((char *)D_0046A768))
+        if (engineTaskActive("jumpgate"))
             continue;
         if (recallOn)
             continue;
@@ -644,7 +584,7 @@ void HUDRunFrame(void)
         if (c->flags & 0x400000)
             continue;
         if (!(c->flags & 8) && player[p].hp > 0.0f) {
-            if (player[p].level > player[p].f058) {
+            if (player[p].level > player[p].takenLevel) {
                 inventoryStart(p, 1);
                 levelUpFade[p] = 0;
             } else {
@@ -653,7 +593,7 @@ void HUDRunFrame(void)
         }
         for (q = 0; q < nmPlayers; q++) {
             if (player[q].pages[0].used > 0)
-                scriptStart((char *)D_0046A778);
+                scriptStart("*inventoryOnNotify");
         }
     }
     if (MC_Debug && (pads[0].pressed & 0x4000)) {
@@ -685,15 +625,15 @@ void HUDDrawFrame(void)
         hudRunNoControllers(nmPlayers);
     if (netNetworkMode && netTrouble) {
         if (drawFrameNm & 0x20) {
-            _texture *tex = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A790);
+            _texture *tex = (_texture *)lumpFindResource("hud.lmp", "noconnect.tex");
             textureDrawColor(tex, 0x140 - tex->width / 2, 0xE0 - tex->height / 2, 7, 0x80808080);
         }
         if (netTrouble > 0x4B0)
-            showNetMessage(D_0046A7A0);
+            showNetMessage("netMessageLostConnection");
         if (netKickedOut)
-            showNetMessage(D_0046A7C0);
+            showNetMessage("netMessageKickedOut");
         if (!netPlayerIsConnected(0))
-            showNetMessage(D_0046A7D8);
+            showNetMessage("netMessageHostGone");
         if (netTrouble > 0x708 || (netTrouble > 0x258 && (netKickedOut || !netPlayerIsConnected(0)))) {
             gameNetKick(0);
             gameBailFromGameLoop = 1;
@@ -704,12 +644,12 @@ void HUDDrawFrame(void)
 // Starts the HUD: its run and draw tasks, and the gem textures of the four players.
 void HUDInit(void)
 {
-    engineAddTask(HUDRunFrame, 0x32, (char *)D_00484B80, 0);
-    engineAddTask(HUDDrawFrame, 0x33, (char *)D_0046A7F0, 1);
-    crystalTex[0] = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A800);
-    crystalTex[1] = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A810);
-    crystalTex[2] = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A820);
-    crystalTex[3] = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A838);
+    engineAddTask(HUDRunFrame, 0x32, "HUD Run", 0);
+    engineAddTask(HUDDrawFrame, 0x33, "HUD Draw", 1);
+    crystalTex[0] = (_texture *)lumpFindResource("hud.lmp", "playerred.tex");
+    crystalTex[1] = (_texture *)lumpFindResource("hud.lmp", "playergreen.tex");
+    crystalTex[2] = (_texture *)lumpFindResource("hud.lmp", "playeryellow.tex");
+    crystalTex[3] = (_texture *)lumpFindResource("hud.lmp", "playerblue.tex");
     bustAlpha = 1.0f;
     hudBustCovered = 0;
     hudNetWaiting = 0;
@@ -879,8 +819,8 @@ void helpMessageFrame(void)
             if (body)
                 lines = fontPrintWrapu(0x84, 0x82, body, 0x194, 0, 0x1C0, 0x15);
             char text[0x10];
-            sprintf(text, D_00484B88, padAcceptButtonFontChar);
-            int w = fontStringSizeu(mediumFont, textGetString((char *)D_0046A858), 1000000);
+            sprintf(text, "%c", padAcceptButtonFontChar);
+            int w = fontStringSizeu(mediumFont, textGetString("Affirmation"), 1000000);
             int alpha = 0x80 - controlPaused * 10;
             if (alpha < 0)
                 alpha = 0;
@@ -889,7 +829,7 @@ void helpMessageFrame(void)
             fontColor(colorScale((alpha << 24) | 0x464646, coreInterfaceBrightness[0]), -1, 0);
             int x = 0x144 - w / 2;
             fontPrint(x - 0x19, lines + 0x8B, text, 100000);
-            fontPrintu(x, lines + 0x8B, textGetString((char *)D_0046A858), 1000000);
+            fontPrintu(x, lines + 0x8B, textGetString("Affirmation"), 1000000);
             fontEnd();
             textureDrawBorder(0x74, 0x5E, 0x1A0, lines + 0x4C, 6, colorScale(0x80808080, coreInterfaceBrightness[0]), 0, 0, 0);
             rectangleDraw(0x7C, 0x66, 0x21C, lines + 0xB9, 6, 0x3F000000);
@@ -922,9 +862,9 @@ void helpMessageFrame(void)
         fontPrintCenteredu(x + 0xA0, 0x64, multiTitle[i], 1000000);
         fontColor(colorScale(0x80464646, coreInterfaceBrightness[i]), -1, 0);
         int lines = fontPrintWrapu(x + 0x24, 0x82, multiBody[i], 0x100, 0, 0x1C0, 0x15);
-        sprintf(text, D_00484B88, padAcceptButtonFontChar);
+        sprintf(text, "%c", padAcceptButtonFontChar);
         fontPrint(x + 0x87, lines + 0x87, text, 100000);
-        fontPrintu(x + 0xA0, lines + 0x87, textGetString((char *)D_0046A858), 1000000);
+        fontPrintu(x + 0xA0, lines + 0x87, textGetString("Affirmation"), 1000000);
         fontEnd();
         textureDrawBorder(x + 0x1A, 0x5E, 0x10C, lines + 0x4C, 6, colorScale(0x80808080, coreInterfaceBrightness[i]), 0, 0, 0);
         rectangleDraw(x + 0x22, 0x66, x + 0x12E, lines + 0xB2, 6, 0x3F000000);
@@ -957,7 +897,7 @@ void msgHudSetPlayerBusy(char p, char busy)
         *w++ = 2;
         *w++ = p;
         *w++ = busy;
-        scePrintf(D_0046A920, p, busy);
+        scePrintf("MSG SEND:  Set player %d to busy=%d\n", p, busy);
         netSendMessage(hudMsgHandle, buf, w - buf);
     }
 }
@@ -1002,7 +942,7 @@ void hudAssignQuickSpell(int p, int slot, int spell)
 {
     PlayerGold *g = &player[p];
     if (netPlayerIsLocal(p))
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484B38, (char *)D_0046A948), 0, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_spell_assign.anm"), 0, 1.0f);
     if (slot == 0) {
         if (g->f5C1D == spell)
             g->f5C1D = g->f5C1C;
@@ -1040,25 +980,25 @@ void drawNewQuickSpellMenu(int p)
     struct pad *pd = &pad[p];
     PlayerGold *g = &player[p];
     InventoryState *s = &quickSpellMenu[p];
-    int moved = s->f14 == 0;
+    int moved = s->move == 0;
     int baseX = x1[p];
-    int row = s->f18 - 1;
+    int row = s->row - 1;
     row = row < 0 ? 0 : row;
     if (!gameControlPaused && !DLG_Active() && cameraFollows() && !gamePause && !engineTaskActive("jumpgate") &&
         !MC_Busy()) {
-        if (s->f18 == 0)
+        if (s->row == 0)
             ((Player *)g->creature)->playerNewQuickToggle(pd);
         else
             ((Player *)g->creature)->playerNewQuickSpellToggle(pd);
         updateCursor(p, 0, 3, 0, 0x14, (screenStruct *)s, 0);
     }
-    if (s->f14)
+    if (s->move)
         moved++;
     if (moved == 2)
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "butn_spell_scroll.anm"), 0, 1.0f);
     int dx = p == 1 ? -0x5E : 0;
     if (menuAlpha[p] > 0) {
-        rectangleDraw(baseX + dx + 0x13, s->f24 + 0x4A, baseX + dx + 0x8C, s->f24 + 0x5C, 1, ((menuAlpha[p] / 2) << 24) | 0x808080);
+        rectangleDraw(baseX + dx + 0x13, s->rowY + 0x4A, baseX + dx + 0x8C, s->rowY + 0x5C, 1, ((menuAlpha[p] / 2) << 24) | 0x808080);
     }
     for (int i = 0; i < 3; i++) {
         char text[0x20];
@@ -1339,15 +1279,15 @@ void drawCompass(void)
     Creature *c = player[validLocalPlayer].creature;
     matRot(&m, 2, (short)(iatan2(c->pos.y - drawCompassPoint.y, c->pos.x - drawCompassPoint.x) - 0x8000));
     modelSetNoZRead();
-    _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_0046A9F8, (char *)D_0046AA08);
-    _texture *tex = (_texture *)lumpFindResource((char *)D_0046A9F8, (char *)D_0046AA18);
+    _modelHeader *model = (_modelHeader *)lumpFindResource("compass.lmp", "compass.vif");
+    _texture *tex = (_texture *)lumpFindResource("compass.lmp", "compass.tex");
     Point3 scale1(0.0f, 0.0f, 1.0f);
     modelDraw(model, tex, 5, scale1, &m, 0, -1, 0, 0);
     modelResetOptionalParams();
     lightDisableVolumetricLighting();
     lightDisableLocalLights();
-    _modelHeader *model2 = (_modelHeader *)lumpFindResource((char *)D_0046A9F8, (char *)D_0046AA08);
-    _texture *tex2 = (_texture *)lumpFindResource((char *)D_0046A9F8, (char *)D_0046AA18);
+    _modelHeader *model2 = (_modelHeader *)lumpFindResource("compass.lmp", "compass.vif");
+    _texture *tex2 = (_texture *)lumpFindResource("compass.lmp", "compass.tex");
     Point3 scale2(0.0f, 0.0f, 1.0f);
     modelDraw(model2, tex2, 5, scale2, &m, 0, -1, 0, 0);
     modelResetOptionalParams();
@@ -1442,7 +1382,7 @@ void doNetCamToggle(void)
                     fontPrintCentered(0x140, 0x160, player[gameCam->GetTargetNum()].name, 10000);
                     if (nmPlayersAlive >= 2) {
                         fontColor(0x804D4D4D, -1, 0);
-                        usprintf(text, textGetString((char *)D_0046AA80), (float)padAcceptButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
+                        usprintf(text, textGetString("netCamToggle"), (float)padAcceptButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
                         fontPrintCenteredu(0x140, 0x174, text, 1000000);
                     }
                     fontEnd();

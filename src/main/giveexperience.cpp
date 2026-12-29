@@ -14,9 +14,9 @@ void hudSetInfoMessage(unsigned short *text, int time, int player, char always);
 void givePlayerExperience(int p, int xp)
 {
     PlayerGold *g = &player[p];
-    g->f05C += xp;
+    g->experience += xp;
     for (;;) {
-        if (g->f05C < experienceTable[g->level])
+        if (g->experience < experienceTable[g->level])
             break;
         int level = g->level;
         if (level < 6)

@@ -544,7 +544,7 @@ void asyncChangePlayers(void)
                 fontPrintWrapCenteredu(x + 50, y + 101 + h * 2, text, 117, -100, 580, 18);
                 sprintf(number, "%d", imported[i].level);
                 fontPrintCentered(x + 50, y + 101 + h * 4, number, 10000);
-                sprintf(number, "%d", imported[i].f05C);
+                sprintf(number, "%d", imported[i].experience);
                 fontPrintCentered(x + 50, y + 101 + h * 5, number, 10000);
                 sprintf(number, "%d", imported[i].gold);
                 fontPrintCentered(x + 50, y + 101 + h * 6, number, 10000);

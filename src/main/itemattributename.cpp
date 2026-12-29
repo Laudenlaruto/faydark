@@ -23,7 +23,7 @@ static inline unsigned short *withAnd(unsigned short *name)
     if (name[0] == 'd' && name[1] == 'e' && name[3] == ' ') {
         if (item::undEnable == 2) {
             static unsigned short und[128];
-            ustrcpy(und, (char *)D_00483228);
+            ustrcpy(und, "und ");
             ustrcat(und, name);
             return und;
         }

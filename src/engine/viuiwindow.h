@@ -147,6 +147,10 @@ public:
     void SetTitle(const char *text);
     void SetTitle(const unsigned short *text);
     int Draw();
+#ifdef VIUIWINDOW_STATE
+    int IsOpening() const;
+    int IsOpen() const;
+#endif
     void Text(const unsigned short *text, int column, int row, VIUICOLOR color, unsigned int flags);
     int TextBox(const unsigned short *text, int column, int row, int width, int rows, VIUICOLOR color, unsigned int flags);
     int TextBox(const unsigned short *text, int column, int row, int width, int rows, const VIColor32F &color, unsigned int flags);

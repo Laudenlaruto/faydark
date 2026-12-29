@@ -48,10 +48,10 @@ struct PlayerGold {
     Point3 savedPos;            // 0x44: and where in it
     int charClass;              // 0x50: 4 = the class the named-item drops favour (see item::createNamedRandom)
     int texIndex;               // 0x54: which armour texture set the character wears (read as a word)
-    char f058;                  // 0x58: set by the inventory message 9
+    char takenLevel;            // 0x58: the level whose points have been given out; behind `level` while a level-up waits (statsInit counts it up)
     signed char level;          // 0x59
     char pad05A[0x5C - 0x5A];
-    int f05C;                   // 0x5C: cleared by playerInit
+    int experience;             // 0x5C: against experienceTable (StatExperience)
     char pad060[0x78 - 0x60];
     int baseAttr[4];            // 0x78: the attributes before the gear (inventoryAdjustAbility raises them)
     char pad088[0x90 - 0x88];
@@ -81,7 +81,7 @@ struct PlayerGold {
     int damageMin;              // 0xD4: the damage the player does (playerRecomputeDamage)
     int damageMax;              // 0xD8
     int f0DC;                   // 0xDC
-    float f0E0;                 // 0xE0: the sum of the gear's attribute 30, times a constant (playerRecomputeAbilityModifiers)
+    float stunResistance;       // 0xE0: the gear's attribute 30 ("stunresistance" in item::create) / 100: how much less often a hit stuns him
     char f0E4;                  // 0xE4
     char f0E5;                  // 0xE5
     char f0E6;                  // 0xE6
@@ -90,8 +90,8 @@ struct PlayerGold {
     int gold;                   // 0xE8
     int skillPoints;            // 0xEC: points left to spend on feats and skills
     unsigned char abilityPoints;    // 0xF0: points left to spend on the attributes
-    signed char f0F1;           // 0xF1: the player's number again (inventoryExit); -1 for none
-    char f0F2;                 // 0xF2: set when the points are used up
+    signed char statsPlayer;    // 0xF1: whose stats screen he sees (his own number), -1 for none
+    char pointsSpent;           // 0xF2: 0 while points of a level-up are to be given out (stats screen), 1 when the last is spent
     signed char featRank[64];   // 0xF3: the rank of each feat of the class's skill tree (negative = not learned)
     char pad133;
     struct Carry {              // 0x134
@@ -123,7 +123,7 @@ struct PlayerGold {
     int f4560;                  // 0x4560
     char pad4564[0x4568 - 0x4564];
     questStruct quests[64];     // 0x4568: the quest log of the character
-    int f5568;                  // 0x5568: how many quests are in the log
+    int questCount;             // 0x5568: how many quests are in the log
     int f556C;                  // 0x556C: playerInit sets it to -1
     Creature *creature;         // 0x5570
     int f5574[5];               // 0x5574: cleared when the player's object is destroyed
@@ -153,7 +153,7 @@ struct PlayerGold {
         int f60;                // 0x60
         char pad64[4];
     } skillSlots[15];           // 0x55D8
-    int f5BF0;                  // 0x5BF0: cleared when the inventory is opened
+    int figureYaw;              // 0x5BF0: how far his figure on the inventory screen is turned (right stick)
 #ifdef PLAYER_RUN
     float blockTime;            // 0x5BF4: seconds, counted down while the player blocks
 #else
@@ -203,7 +203,7 @@ struct PlayerGold {
         char pad04[12];
     } blank;
 #else
-    unsigned char f5DA0;        // 0x5DA0: frames the controls stay blanked after the player left a menu (hudMsgCallback)
+    unsigned char busyCountdown; // 0x5DA0: frames the controls stay blanked after he left a menu; the name is that of retail's debug text ("Set player %d to busy=%d, countdown=%d")
     char f5DA1[0x5DB0 - 0x5DA1];    // 0x5DA1: playerInit sets the byte at 0x5DAE to 0xAA
 #endif
 };

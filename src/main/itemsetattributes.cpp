@@ -75,9 +75,9 @@ inline ItemPage *itemPage(int p, int page) { return &((ItemPages *)&player[p])->
 // Which of the two inventory screens the player has.
 inline int inventorySide(int p)
 {
-    if (inventory[0].f38 == p)
+    if (inventory[0].owner == p)
         return 0;
-    return inventory[1].f38 == p;
+    return inventory[1].owner == p;
 }
 
 // Gives the item `d` the attributes that `text` names ("name+attribute+attribute..."). The item it is worked into, in the player's

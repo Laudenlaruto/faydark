@@ -17,6 +17,8 @@ int printf(const char *format, ...);
 int sceInetCreate(void *client, void *context, sceInetParam *parameters);
 int sceInetOpen(void *client, void *context, int id, int timeout);
 int sceInetSendTo(void *client, void *context, int id, const char *data, int size, int *flags, sceInetAddress *address, int port, int timeout);
+int sceInetName2Address(void *client, void *context, int id, sceInetAddress *address, const char *name, int timeout, int retries);
+int memcmp(const void *a, const void *b, unsigned int size);
 int sceInetRecvFrom(void *client, void *context, int id, char *data, int size, int *flags, sceInetAddress *address, int *port, int timeout);
 }
 
@@ -30,6 +32,16 @@ class VIUDPSocket {
 public:
     int Open();
     int SendTo(VIInetAddress to, int port, const char *data, int size, int *flags, int timeout);
+    void SendTo(VIInetAddress to, int port, VIInetAddress own, const char *internal, int internalPort, const char *data, int size, int *flags, int timeout);
+    void SendTo(VIInetAddress to, int port, VIInetAddress own, VIInetAddress internal, int internalPort, const char *data, int size, int *flags, int timeout);
+    int GetInetAddress(VIInetAddress *address, const char *name, int timeout)
+    {
+        memset(address, 0, sizeof(*address));
+        int result = sceInetName2Address(client, context, 0, &address->address, name, timeout, 1);
+        if (!result)
+            address->valid = 1;
+        return result;
+    }
     int RecvFrom(VIInetAddress *from, int *port, char *data, int size, int *flags, int timeout);
 
     int localPort;              // 0x00
@@ -71,4 +83,28 @@ int VIUDPSocket::RecvFrom(VIInetAddress *from, int *port, char *data, int size, 
         printf("VIUDPSocket::RecvFrom(%d.%d.%d.%d) port=%d\n", from->address.data[3], from->address.data[2], from->address.data[1], from->address.data[0], *port);
     from->valid = 1;
     return result;
+}
+
+// A machine behind the same router has our address: it is reached by its own one there.
+void VIUDPSocket::SendTo(VIInetAddress to, int port, VIInetAddress own, const char *internal, int internalPort, const char *data, int size, int *flags, int timeout)
+{
+    if (*internal && memcmp(&to, &own, sizeof(sceInetAddress)) == 0) {
+        GetInetAddress(&to, internal, 1000);
+        SendTo(to, internalPort, data, size, flags, timeout);
+        printf("Sending to internal IP\n");
+    } else {
+        printf("Sending to external IP\n");
+        SendTo(to, port, data, size, flags, timeout);
+    }
+}
+
+void VIUDPSocket::SendTo(VIInetAddress to, int port, VIInetAddress own, VIInetAddress internal, int internalPort, const char *data, int size, int *flags, int timeout)
+{
+    if (memcmp(&to, &own, sizeof(sceInetAddress)) == 0) {
+        SendTo(internal, internalPort, data, size, flags, timeout);
+        printf("Sending to internal IP\n");
+    } else {
+        SendTo(to, port, data, size, flags, timeout);
+        printf("Sending to external IP\n");
+    }
 }

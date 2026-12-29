@@ -115,13 +115,13 @@ void runHUD(int p)
     }
     DRAW_POOL(x + 15, g->hp, g->hpv.maxHp, g->hpv.healthPool, 47, 51, 0x80000060)
     DRAW_POOL(left + 8, g->energy.current, g->energy.max, g->energy.pool, 66, 70, 0x805A4632)
-    if (g->f058 > 0) {
+    if (g->takenLevel > 0) {
         char name[80];
         sprintf(name, "bar_green%02d.tex", (frameNm >> 2) % 11);
-        int from = experienceTable[g->f058 - 1];
-        int next = experienceTable[g->f058];
+        int from = experienceTable[g->takenLevel - 1];
+        int next = experienceTable[g->takenLevel];
         _texture *tex = (_texture *)lumpFind(hud, name)->offset;
-        textureDrawSuperColor(tex, left + 8, 56, 6, 0x80808080, left + 8, 24, (int)(left + 8 + (float)(g->f05C - from) / (float)(next - from) * span), 124, 0, 0);
+        textureDrawSuperColor(tex, left + 8, 56, 6, 0x80808080, left + 8, 24, (int)(left + 8 + (float)(g->experience - from) / (float)(next - from) * span), 124, 0, 0);
     }
     {
         char name[80];
@@ -134,7 +134,7 @@ void runHUD(int p)
     }
     int pulse = (int)(isin(frameNm << 10) * 25.0f);
     fontStart(smallFont, 5, 0x80323C3C, -1);
-    if (player[p].level > player[p].f058)
+    if (player[p].level > player[p].takenLevel)
         fontColor(COLOR(pulse / 2 + 50, pulse / 2 + 60, pulse / 2 + 60, 128), -1, 0);
     char label[64];
     sprintf(label, "%s", g->name);
@@ -155,13 +155,13 @@ void runHUD(int p)
     char barName[80];
     sprintf(barName, "hud_statusbar00.tex", 0);
     fontStart(smallFont, 6, 0x80323C3C, -1);
-    if (player[p].level > player[p].f058)
+    if (player[p].level > player[p].takenLevel)
         fontColor(COLOR(pulse / 2 + 50, pulse / 2 + 60, pulse / 2 + 60, 128), -1, 0);
     sprintf(label, "%d", g->level);
     fontPrintCentered(left + 122, 43, label, 10000);
     fontEnd();
     _texture *status = (_texture *)lumpFind(hud, barName)->offset;
-    if (player[p].creature && !(player[p].creature->flags & 8) && player[p].hp > 0.0f && player[p].level > player[p].f058) {
+    if (player[p].creature && !(player[p].creature->flags & 8) && player[p].hp > 0.0f && player[p].level > player[p].takenLevel) {
         levelUpFade[p] += 4;
         if (levelUpFade[p] >= 128)
             levelUpFade[p] = 128;

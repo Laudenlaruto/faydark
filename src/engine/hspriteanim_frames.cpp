@@ -1,8 +1,8 @@
-// VIHSpriteAnim: SetNodeFrame. The classes are partial.
+// VIHSpriteAnim: GetNodeFrame and SetNodeFrame. The classes are partial.
 #include "vimath.h"
 
 struct VIPackedQuat {
-    unsigned short x, y, z, w;
+    short x, y, z, w;
     VIPackedQuat &operator=(const VIPackedQuat &q) { x = q.x; y = q.y; z = q.z; w = q.w; return *this; }
 };
 
@@ -26,6 +26,7 @@ struct VIAnimNode {
 
 class VIHSpriteAnim {
 public:
+    int GetNodeFrame(int node, int frame, VIHSpriteFrame &value);
     int SetNodeFrame(int node, int frame, VIHSpriteFrame &value);
     int SetNodeFrame(int node, int frame, VIHSpritePackFrame &value);
 
@@ -53,5 +54,33 @@ int VIHSpriteAnim::SetNodeFrame(int node, int frame, VIHSpritePackFrame &value)
         return -1;
     frame += nodes[node].first;
     all[frame] = value;
+    return 0;
+}
+
+inline void Unpack(const VIPackedQuat &from, VIFrameRotation &to, float step)
+{
+    to.x = from.x * step;
+    to.y = from.y * step;
+    to.z = from.z * step;
+    to.w = from.w * step;
+}
+
+int VIHSpriteAnim::GetNodeFrame(int node, int frame, VIHSpriteFrame &value)
+{
+    frame += nodes[node].first;
+    switch (format) {
+    case 0: {
+        value = ((VIHSpriteFrame *)frames)[frame];
+        break;
+    }
+    case 1: {
+        VIHSpritePackFrame &packed = ((VIHSpritePackFrame *)frames)[frame];
+        Unpack(packed.rotation, value.rotation, 1.0f / 32767.0f);
+        Unpack(packed.location, (VIFrameRotation &)value.scale, 1.0f / 512.0f);
+        break;
+    }
+    default:
+        return -1;
+    }
     return 0;
 }

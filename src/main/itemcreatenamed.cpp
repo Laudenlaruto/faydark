@@ -68,7 +68,7 @@ int item::createNamedRandom(description *out, int maxValue, int kind, int level)
             strcpy(name, namedItemTable[i].name);
             create(name, &d, -1, 1);
             int value = getValue(&d);
-            if (!strstr(namedItemTable[i].name, D_00483250)) {
+            if (!strstr(namedItemTable[i].name, "potion")) {
                 int bonus = value - 1200;
                 if (bonus < 0)
                     bonus = 0;

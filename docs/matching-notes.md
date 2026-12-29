@@ -1207,3 +1207,6 @@ inline of its own (`area(r)`).
 - `else if` with the last condition written out differs from a plain `else`. Old notes that naming a field breaks a function may be out of date since the memory layout is right.
 
 - If retail loads a member again behind a store into an int array, the member itself is an int. `v[1] = 0.0f` (operator[]) gives sw zero, `v.y = 0.0f` swc1. `if (f() >= 0) { ...; return 0; } return -1;` turns bltz into bltzl.
+
+- Packet::vif is an int *, cur an unsigned *: retail keeps vif in a register across stores to cur, which works only if the types differ (modelDrawShadow).
+- Retail's 0x3eaaaaaa is `0.33333333f`, 0x3eaaaaa9 is `0.3333333f`. If a value needs a copy that survives to the scheduler, look for a second variable (`int start = ..; for (int n = start; n < end;)`).

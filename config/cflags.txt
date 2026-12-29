@@ -166,3 +166,5 @@ src/lib/ssleay-0.9.1b/ssl/*  --source-path=./ssl/../ssl/
 src/lib/gsm-1.0/*  -include src/lib/newlib-1.9.0/wrap/malloc.h -Isrc/lib/gsm-1.0 -Isrc/lib/newlib-1.9.0/libc/include -Isrc/lib/newlib-1.9.0/gccinc -DHAS_STDLIB_H -DHAS_STRING_H -w -DSASR -DNDEBUG -DLTP_CUT -O3
 # Logitech's timer: retail reaches its two variables with lui, not through $gp (0x2e7814, 0x2e7864)
 src/main/get_time.cpp  -G0
+# createByName (a draft): retail expands the constructors of its objects in place
+src/main/createbyname.cpp  -finline-functions

@@ -19,7 +19,6 @@ HateInto::HateInto(char *name, Point3 pos, short heading, char **res) : AutoProp
 }
 
 void objectAddToRunList(GameObject *o);
-float gameDifficultyScale();
 
 struct _worldHeader;
 extern _worldHeader *world;
@@ -144,52 +143,6 @@ void HateGate::msg_run()
         P_AddParticle(&HateGateParticle, &p, &zero, 0.0f);
     }
 }
-
-#ifdef NONMATCHING
-// 85/129 aligned, 0x1e4 vs 0x204: retail keeps both a pointer into list[] and the index (s0/s1, a 4th saved s3 in the
-// second loop); ours builds the box and the first loop slightly differently.
-// While armed the trap hurts everything in its box; every thirtieth frame it plays its animation if something
-// alive is in the way.
-void AntTrap::msg_run()
-{
-    AutoProp::msg_run();
-    if (fC0 & 1) {
-        GameObject *list[128];
-        Point3 hi, lo;
-        lo.x = pos.x - radius;
-        lo.y = pos.y - radius;
-        lo.z = pos.z - radius;
-        hi.x = pos.x + radius;
-        hi.y = pos.y + radius;
-        hi.z = pos.z + radius;
-        objectFindInBox(lo, hi, list, 128);
-        for (int i = 0; list[i]; i++) {
-            GameObject *o = list[i];
-            if (!(o->flags & 8)) {
-                float damage = 2.0f * gameDifficultyScale();
-                gameAttackResolver(o, this, damage, damage, 10000, 0, 0, 8, 0, false);
-            }
-        }
-    }
-    if (frameNm % 30 == 0 && (anim.status & 0x80)) {
-        GameObject *list[128];
-        Point3 hi, lo;
-        lo.x = pos.x - radius;
-        lo.y = pos.y - radius;
-        lo.z = pos.z - radius;
-        hi.x = pos.x + radius;
-        hi.y = pos.y + radius;
-        hi.z = pos.z + radius;
-        objectFindInBox(lo, hi, list, 128);
-        for (int i = 0; list[i]; i++) {
-            if (list[i]->flags & 0x20) {
-                if (!(list[i]->flags & 8))
-                    animAddTransitionTo(&anim, trapAnim, 0.1f, 6);
-            }
-        }
-    }
-}
-#endif
 
 // The same for the gate's entrance, every other point.
 void HateInto::msg_run()

@@ -113,8 +113,6 @@ extern char interfaceOn;
 extern int gameControlPaused;
 extern int gameFlags[];
 extern char D_00465FB8[];       // "actintro"
-extern char D_00465FC8[];       // "hit_mtlplate_bludg_med.anm"
-extern char D_004845F8[];       // "fx.lmp"
 extern "C" int strcmp(const char *, const char *);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 int jumpGateJumping(void);
@@ -153,8 +151,8 @@ void Player::msg_hurt(float damage, GameObject *from, int kind)
         Point3 rel(from->pos.x - pos.x, from->pos.y - pos.y, 0.0f);
         if (dotXY(&fwd, &rel) > 0.0f) {
             char name[0x40];
-            sprintf(name, D_00465FC8);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, name), pos, 1.0f);
+            sprintf(name, "hit_mtlplate_bludg_med.anm");
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), pos, 1.0f);
             playerBlockSparks(0);
             if (kind & 0x20000)
                 damage *= 0.5f;

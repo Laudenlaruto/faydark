@@ -40,9 +40,6 @@ struct skillStruct {            // an entry of the skill tables: the name of its
     int f30;                    // 0x30
 };
 
-extern const char D_00484A48[];         // "fx.lmp"
-extern const char D_00468EE0[];         // "menu_lvlup.anm"
-extern const char D_00468EF0[];         // "LevelUpMessage"
 extern int experienceTable[];           // the experience each level starts at
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 
@@ -60,17 +57,6 @@ void textureDrawColor(_texture *tex, int x, int y, int z, unsigned int color);
 int playerGetSkillRank(int p, int skill);
 void playerSetSkillRank(int p, int skill, int rank);
 
-extern const char D_00484A30[];         // "%d"
-extern const char D_00468F10[];         // "OLD STYLE DESC NEEDED"
-extern const char D_00484A60[];         // " "
-extern const char D_00484A90[];         // "+1"
-extern const char D_00484A98[];         // "+%d"
-extern const char D_00484AA8[];         // "+3"
-extern const char D_00484AB0[];         // "+5"
-extern const char D_00484AC0[];         // "%d%%"
-extern const char D_00484AC8[];         // "1-%d"
-extern const char D_00468F28[], D_00484AA0[], D_00468F38[], D_00484AB8[], D_00468F48[], D_00468F58[], D_00468F68[],
-    D_00484AD0[], D_00468F80[];         // ArmorBonus, Pounds, HitPoints, Mana, ManaRegenRate, BindWoundStats, dualwield_rankdesc,
                                         // Dmg, slam_rankdesc
 void ustrcat(unsigned short *dst, unsigned short *src);
 void ustrcat(unsigned short *dst, char *src);
@@ -78,18 +64,12 @@ float playerGetSlamDamageAdd(int rank);
 
 extern PlayerGold::SkillSlot spellTable[] asm("spellTable.1065");     // the special attacks and feats' bonuses, ended by "END"
 
-extern const char D_00468F90[];         // "NextLevel"
-extern const char D_00484AD8[];         // "+15"
-extern const char D_00484A70[];         // "%d-%d"
 void fontPrint(int x, int y, char *text, int color);
 int fontStringSize(Font *f, char *text, int arg);
 
-extern const char D_00468FA0[], D_00468FB0[], D_00468FC0[], D_00468FD0[], D_00468FE8[], D_00469000[];
                                         // the heading and the five resistance names of the stats screen
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 
-extern const char D_00468EC8[];         // "game_lvl_complet.anm"
-extern const char D_00484A80[];         // "stats"
 extern int gamePause;
 extern int gameNoDraw;
 extern char floorDrawEnable;
@@ -122,9 +102,9 @@ void displaySkillInfo(skillStruct *skill, int p)
     InventoryState *s = &statsScreen[p];
     fontStart(smallFont, 6, 0x80323C3C, -1);
     fontColor(0x80323C3C, -1, 0);
-    fontPrintWrapu(s->f00 + 0xC, 0xA, textGetString(skill->name), 0x10A, -500, 500, 0x15);
+    fontPrintWrapu(s->x + 0xC, 0xA, textGetString(skill->name), 0x10A, -500, 500, 0x15);
     fontEnd();
-    rectangleDraw(s->f00 + 5, 6, s->f00 + s->f08 - 5, 0xBC, 3, 0x3C000000);
+    rectangleDraw(s->x + 5, 6, s->x + s->width - 5, 0xBC, 3, 0x3C000000);
 }
 
 // Adds a quest (its name and its text) to the log of every player; stops at the first player whose log is full or already has
@@ -133,16 +113,16 @@ void addQuestToLog(char *name, char *text)
 {
     for (int p = 0; p < nmPlayers; p++) {
         PlayerGold *g = &player[p];
-        if (g->f5568 >= 64)
+        if (g->questCount >= 64)
             return;
-        for (int i = 0; i < g->f5568; i++) {
+        for (int i = 0; i < g->questCount; i++) {
             if (!strcmp(g->quests[i].name, name))
                 return;
         }
-        questStruct *q = &g->quests[g->f5568];
+        questStruct *q = &g->quests[g->questCount];
         strcpy(q->name, name);
         strcpy(q->text, text);
-        g->f5568++;
+        g->questCount++;
     }
 }
 
@@ -151,11 +131,11 @@ void removeAllQuestsFromLog(void)
 {
     for (int p = 0; p < nmPlayers; p++) {
         PlayerGold *g = &player[p];
-        for (int i = 0; i < g->f5568; i++) {
+        for (int i = 0; i < g->questCount; i++) {
             strcpy(g->quests[i].name, "NoQuests");
             strcpy(g->quests[i].text, "NoQuests");
         }
-        g->f5568 = 0;
+        g->questCount = 0;
     }
 }
 
@@ -178,9 +158,9 @@ void displayQuestInfo(questStruct *quest, int p)
     InventoryState *s = &statsScreen[p];
     fontStart(smallFont, 6, 0x80323C3C, -1);
     fontColor(0x80323C3C, -1, 0);
-    fontPrintu(statsScreen[p].f00 + 0x18, 0x5B, textGetString(quest->name), 1000000);
+    fontPrintu(statsScreen[p].x + 0x18, 0x5B, textGetString(quest->name), 1000000);
     fontColor(0x802D2D2D, -1, 0);
-    fontPrintWrapu(s->f00 + 0x18, 0x71, textGetString(quest->text), 0x12C, -500, 600, 0x15);
+    fontPrintWrapu(s->x + 0x18, 0x71, textGetString(quest->text), 0x12C, -500, 600, 0x15);
     fontEnd();
 }
 
@@ -228,7 +208,7 @@ void printStat(int which, unsigned short *text, int value, int row, int centered
     if (shift)
         y -= 0x38;
     fontPrintu(labelX - fontStringSizeu(smallFont, buf, 1000000), y, buf, 1000000);
-    usprintf(buf, (char *)D_00484A30, (float)value, 0, 0, 0, 0, 0, 0, 0);
+    usprintf(buf, "%d", (float)value, 0, 0, 0, 0, 0, 0, 0);
     if (!centered) {
         fontPrintu(valueX - fontStringSizeu(smallFont, buf, 1000000), y, buf, 1000000);
     } else if (which) {
@@ -253,19 +233,19 @@ void statsFrame(void)
     }
     Point3 light(-0.5f, -0.5f, 0.5f);
     lightSetSceneLights(light, 0x65, 0x6B, 0x4E, 0, 0x26, 0x28, 0x30, 0, 0x80);
-    int p = statsScreen[0].f34;
-    if (player[p].f0F1 != -1) {
+    int p = statsScreen[0].player;
+    if (player[p].statsPlayer != -1) {
         Point3 pos(0.0f, -108.0f, 0.0f);
         Matrix34 view;
         matIdent(&view);
         matRot(&view, 0, 0x4000);
         matRot(&view, 2, 0);
         worldSetViewMatricies(&pos, &view);
-        inventoryDrawPlayer(player[p].f0F1, 1, &animState_007D0440[player[p].f0F1], 0);
+        inventoryDrawPlayer(player[p].statsPlayer, 1, &animState_007D0440[player[p].statsPlayer], 0);
         for (int i = 0; i < 3; i++)
             textureDrawColor(marble, 0, i * marble->height, 0, 0x80808080);
         textureDrawColor(stage, 0x140, 0, 0, 0x80808080);
-        statsScreen[0].f34 = player[p].f0F1;
+        statsScreen[0].player = player[p].statsPlayer;
     }
 }
 
@@ -279,7 +259,7 @@ extern "C" unsigned int strlen(const char *s);
 void ustrcpy(unsigned short *dst, char *src);
 int fontStringSizeu(Font *f, unsigned short *text, int arg);
 void fontPrintu(int x, int y, unsigned short *text, int color);
-void updateCursor(int p, int rows, int cols, int cellH, int cellW, screenStruct *s, int sound);
+void updateCursor(int p, int columns, int rows, int columnWidth, int rowHeight, screenStruct *s, int sound);
 void msgInventoryAdjustAbility(int p, int which);
 void statsRunSkillTree(int p);
 void engineRemoveTask(void (*func)(void));
@@ -296,22 +276,22 @@ void runStats(int p, int mode)
     char name[0x40];
     char other[0x40];
     screenStruct *s = (screenStruct *)&statsScreen[p];
-    PlayerGold *g = &player[statsScreen[p].f34];
+    PlayerGold *g = &player[statsScreen[p].player];
     if (p == 1)
-        statsScreen[1].f00 = 0x140;
+        statsScreen[1].x = 0x140;
     else
-        s->f00 = 0;
-    if (mode == 2 && statsScreen[p].f4C == 2) {
+        s->x = 0;
+    if (mode == 2 && statsScreen[p].mode == 2) {
         engineRemoveTask(statsFrame);
-        g->f0F1 = -1;
-        givePlayerExperience(statsScreen[p].f34, 0);
+        g->statsPlayer = -1;
+        givePlayerExperience(statsScreen[p].player, 0);
     } else if (mode == 2 || mode == 3) {
         if (GLISTSIZE - (glistp - gstart) < 3000)
             return;
-        if (g->f0F2 == 0 && mode == 2) {
+        if (g->pointsSpent == 0 && mode == 2) {
             int right;
             fontStart(smallFont, 5, 0x801E6464, -1);
-            fontPrintCenteredu(s->f00 + 0xA0, 0x20, textGetString("LevelUp"), 1000000);
+            fontPrintCenteredu(s->x + 0xA0, 0x20, textGetString("LevelUp"), 1000000);
             fontEnd();
             fontStart(smallFont, 5, 0x801E6464, -1);
             sprintf(num, "%d   ", g->abilityPoints);
@@ -320,12 +300,12 @@ void runStats(int p, int mode)
                 ustrcat(buf, textGetString("PointRemaining"));
             else
                 ustrcat(buf, textGetString("PointsRemaining"));
-            fontPrintCenteredu(s->f00 + 0xA0, 0xCC, buf, 1000000);
+            fontPrintCenteredu(s->x + 0xA0, 0xCC, buf, 1000000);
             fontEnd();
-            textureDrawBorder(s->f00 + 0x12, 0x19, 0x124, 0x197, 4, 0x80616369, 0, 0, 0);
+            textureDrawBorder(s->x + 0x12, 0x19, 0x124, 0x197, 4, 0x80616369, 0, 0, 0);
             fontStart(smallFont, 6, 0x801E6464, -1);
             fontColor(0x80323C3C, -1, 0);
-            fontPrintWrapu(s->f00 + 0x1E, 0x37, textGetString("abilityAdjust"), 0x10A, -50, 0xFA, 0x11);
+            fontPrintWrapu(s->x + 0x1E, 0x37, textGetString("abilityAdjust"), 0x10A, -50, 0xFA, 0x11);
             right = p * 0x140 + 0x96;
             int x0 = right - fontStringSizeu(smallFont, textGetString("StatStrength"), 1000000);
             fontPrintu(x0, 239, textGetString("StatStrength"), 1000000);
@@ -346,66 +326,66 @@ void runStats(int p, int mode)
             fontEnd();
             fontStart(smallFont, 5, 0x801E6464, -1);
             unsigned short *text;
-            if (s->f18 == 0)
+            if (s->row == 0)
                 text = textGetString("selectStatStrengthDesc");
-            else if (s->f18 == 1)
+            else if (s->row == 1)
                 text = textGetString("selectStatIntelDesc");
-            else if (s->f18 == 2)
+            else if (s->row == 2)
                 text = textGetString("selectStatDexterityDesc");
             else
                 text = textGetString("selectStatStaminaDesc");
-            fontPrintWrapu(s->f00 + 0x1E, 0x14B, text, 0x10A, -50, 0x258, 0x11);
+            fontPrintWrapu(s->x + 0x1E, 0x14B, text, 0x10A, -50, 0x258, 0x11);
             fontEnd();
-            updateCursor(statsScreen[p].f34, 0, 4, 0, 0x14, s, 1);
+            updateCursor(statsScreen[p].player, 0, 4, 0, 0x14, s, 1);
             _texture *lc = lcursor;
-            textureDrawColor(lc, s->f00 - rcursor->width - (int)(sin((double)p * 1.5 + (double)((float)drawFrameNm * 0.1f)) * 10.0) + 0xE6, s->f24 - (rcursor->height >> 1) + 0xFD, 6, 0x80808080);
-            rectangleDraw(s->f00 + 0x12, s->f24 + 0xF3, s->f00 + 0x135, s->f24 + 0x109, 5, 0x40366876);
-            if (pad[statsScreen[p].f34].repeat & padAcceptButton) {
-                if (statsScreen[p].f14 == 0) {
+            textureDrawColor(lc, s->x - rcursor->width - (int)(sin((double)p * 1.5 + (double)((float)drawFrameNm * 0.1f)) * 10.0) + 0xE6, s->rowY - (rcursor->height >> 1) + 0xFD, 6, 0x80808080);
+            rectangleDraw(s->x + 0x12, s->rowY + 0xF3, s->x + 0x135, s->rowY + 0x109, 5, 0x40366876);
+            if (pad[statsScreen[p].player].repeat & padAcceptButton) {
+                if (statsScreen[p].move == 0) {
                     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_lvl_select.anm"), 0, 1.0f);
-                    int who = statsScreen[p].f34;
-                    if (s->f18 == 0)
+                    int who = statsScreen[p].player;
+                    if (s->row == 0)
                         msgInventoryAdjustAbility(who, 0);
-                    else if (s->f18 == 1)
+                    else if (s->row == 1)
                         msgInventoryAdjustAbility(who, 1);
-                    else if (s->f18 == 2)
+                    else if (s->row == 2)
                         msgInventoryAdjustAbility(who, 2);
-                    else if (s->f18 == 3)
+                    else if (s->row == 3)
                         msgInventoryAdjustAbility(who, 3);
                 }
             }
         } else {
             statsRunSkillTree(p);
-            if (mode == 2 && !shopDisableMouse[p] && (pad[statsScreen[p].f34].pressed & padBackButton)) {
-                s->f4C = 2;
-                g->f0F2 = 0;
+            if (mode == 2 && !shopDisableMouse[p] && (pad[statsScreen[p].player].pressed & padBackButton)) {
+                s->mode = 2;
+                g->pointsSpent = 0;
             }
             return;
         }
     } else if (mode == 1) {
         int extra = 0;
-        int who = statsScreen[p].f34;
+        int who = statsScreen[p].player;
         screenStruct *q = (screenStruct *)&statsScreen[who];
-        updateCursor(who, 0, player[0].f5568, 0, 0x28, q, 1);
+        updateCursor(who, 0, player[0].questCount, 0, 0x28, q, 1);
         textureDrawColor((_texture *)lumpFindResource("inventry.lmp", "parchment.tex"), p * 0x140 - 4, 0x68, 5, 0x80808080);
-        for (int i = 0; i < player[0].f5568; i++) {
+        for (int i = 0; i < player[0].questCount; i++) {
             questStruct *quest = &player[0].quests[i];
             fontStart(smallFont, 6, 0x80323C3C, -1);
             fontColor(0x80323C3C, -1, 0);
-            int y = q->f24;
+            int y = q->rowY;
             y = 0x6A - y;
             y += extra;
             y += i * 0x16;
             fontPrintWrapu(p * 0x140 + 0x18, y, textGetString(quest->name), 0x127, 0x52, 0x1A2, 0x15);
             fontColor(0x802D2D2D, -1, 0);
-            y = q->f24;
+            y = q->rowY;
             y = 0x80 - y;
             y += extra;
             y += i * 0x16;
             extra += fontPrintWrapu(p * 0x140 + 0x18, y, textGetString(quest->text), 0x127, 0x52, 0x1A2, 0x15);
             fontEnd();
         }
-        if (player[0].f5568 == 0) {
+        if (player[0].questCount == 0) {
             fontStart(smallFont, 6, 0x80323C3C, -1);
             fontPrintCenteredu(p * 0x140 + 0xA0, 0xE0, textGetString("NoQuests"), 1000000);
             fontEnd();
@@ -420,9 +400,9 @@ void runStats(int p, int mode)
             strcpy(name + strlen(name), "...");
         fontPrintCentered(p * 0x140 + 0xA0, 0x6B, name, 10000);
         if (g->charClass == 2)
-            usprintf(str, textGetString("StatShortDescription"), (float)g->f058, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            usprintf(str, textGetString("StatShortDescription"), (float)g->takenLevel, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         else
-            usprintf(str, textGetString("StatLevelDescription"), (float)g->f058, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+            usprintf(str, textGetString("StatLevelDescription"), (float)g->takenLevel, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         ustrcat(str, " ");
         if ((unsigned)g->texIndex < 2) {
             ustrcat(str, textGetString("BarbarianWarrior"));
@@ -438,8 +418,8 @@ void runStats(int p, int mode)
             ustrcat(str, textGetString("WoodElfBard"));
         }
         fontPrintCenteredu(p * 0x140 + 0xA0, 0x81, str, 1000000);
-        printStat(p, textGetString("StatExperience"), g->f05C, -7, 1, 0);
-        printStat(p, textGetString("StatNextLevel"), experienceTable[(int)g->f058], -6, 1, 0);
+        printStat(p, textGetString("StatExperience"), g->experience, -7, 1, 0);
+        printStat(p, textGetString("StatNextLevel"), experienceTable[(int)g->takenLevel], -6, 1, 0);
         int indent = 0;
         if (language == 4)
             indent = 0x28;
@@ -498,41 +478,41 @@ void statsInit(int mode, int p)
     hudClearInfoMessage();
     gamePause = 1;
     gameNoDraw = 1;
-    player[p].f0F1 = p;
-    objectDrawEnable = player[p].f0F2 = floorDrawEnable = 0;
+    player[p].statsPlayer = p;
+    objectDrawEnable = player[p].pointsSpent = floorDrawEnable = 0;
     P_Push();
     if (mode == 1) {
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484A48, (char *)D_00468EC8), 0, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_lvl_complet.anm"), 0, 1.0f);
         resetMenu((screenStruct *)statsScreen);
-        player[p].f058++;
+        player[p].takenLevel++;
     }
     for (int i = 0; i < 2; i++) {
         statsScreen[i].f10 = mode;
         if (mode != 1)
-            statsScreen[i].f50 = 0;
+            statsScreen[i].tab = 0;
         else
-            statsScreen[i].f50 = 5;
-        statsScreen[i].f08 = 0x140;
-        statsScreen[i].f0C = 0x1C0;
-        statsScreen[i].f24 = 0;
-        statsScreen[i].f18 = 0;
-        statsScreen[i].f3C = 0;
-        statsScreen[i].f4C = 0;
-        statsScreen[i].f34 = -1;
-        statsScreen[i].f00 = 0;
-        statsScreen[i].f04 = 0;
+            statsScreen[i].tab = 5;
+        statsScreen[i].width = 0x140;
+        statsScreen[i].height = 0x1C0;
+        statsScreen[i].rowY = 0;
+        statsScreen[i].row = 0;
+        statsScreen[i].moveTime = 0;
+        statsScreen[i].mode = 0;
+        statsScreen[i].player = -1;
+        statsScreen[i].x = 0;
+        statsScreen[i].y = 0;
     }
-    if (player[p].f0F1 != -1 || nmPlayers == 1) {
+    if (player[p].statsPlayer != -1 || nmPlayers == 1) {
         Point3 dir(41.0f, 151.0f, 46.0f);
         lightPushSceneLights(dir, 0, 0, 0, 0, 0, 0, 0, 0, 0x80);
         AnimationState *a = &animState_007D0440[p];
         animInitState(a);
         inventorySetAnim(p, a, 1);
         animGlobalSync(a);
-        statsScreen[0].f00 = 0;
+        statsScreen[0].x = 0;
     }
     statsDrawDelay = 2;
-    engineAddTask(statsFrame, 0x32, (char *)D_00484A80, 1);
+    engineAddTask(statsFrame, 0x32, "stats", 1);
 }
 
 // Gives player `p` the feat `feat` (a bit of the feat flags): finds a free slot of the player's list unless `slot` names one,
@@ -601,7 +581,7 @@ void removeQuestFromLog(char *name)
     for (int p = 0; p < nmPlayers; p++) {
         PlayerGold *g = &player[p];
         int found = -1;
-        for (int i = 0; i < g->f5568; i++) {
+        for (int i = 0; i < g->questCount; i++) {
             if (!strcmp(name, g->quests[i].name)) {
                 strcpy(g->quests[i].name, "NoQuests");
                 strcpy(g->quests[i].text, "NoQuests");
@@ -609,11 +589,11 @@ void removeQuestFromLog(char *name)
             }
         }
         if (found != -1) {
-            for (int i = found; i < g->f5568 - 1; i++) {
+            for (int i = found; i < g->questCount - 1; i++) {
                 strcpy(g->quests[i].name, g->quests[i + 1].name);
                 strcpy(g->quests[i].text, g->quests[i + 1].text);
             }
-            g->f5568--;
+            g->questCount--;
         }
     }
 }
@@ -623,46 +603,46 @@ void removeQuestFromLog(char *name)
 void describeLevel(unsigned short *out, skillStruct *skill, int rank, int unused)
 {
     char buf[0x200];
-    ustrcpy(out, (char *)D_00468F10);
+    ustrcpy(out, "OLD STYLE DESC NEEDED");
     long long f = skill->flags;
     if (f & 0x20) {
-        sprintf(buf, D_00484A90);
+        sprintf(buf, "+1");
         ustrcpy(out, buf);
-        ustrcat(out, (char *)D_00484A60);
-        ustrcat(out, textGetString((char *)D_00468F28));
+        ustrcat(out, " ");
+        ustrcat(out, textGetString("ArmorBonus"));
     } else if (f & 0x40) {
-        sprintf(buf, D_00484A98, rank * 15);
+        sprintf(buf, "+%d", rank * 15);
         ustrcpy(out, buf);
-        ustrcat(out, (char *)D_00484A60);
-        ustrcat(out, textGetString((char *)D_00484AA0));
+        ustrcat(out, " ");
+        ustrcat(out, textGetString("Pounds"));
     } else if (f & 0x80) {
-        sprintf(buf, D_00484AA8);
+        sprintf(buf, "+3");
         ustrcpy(out, buf);
-        ustrcat(out, (char *)D_00484A60);
-        ustrcat(out, textGetString((char *)D_00468F38));
+        ustrcat(out, " ");
+        ustrcat(out, textGetString("HitPoints"));
     } else if (f & 0x100) {
-        sprintf(buf, D_00484AB0);
+        sprintf(buf, "+5");
         ustrcpy(out, buf);
-        ustrcat(out, (char *)D_00484A60);
-        ustrcat(out, textGetString((char *)D_00484AB8));
+        ustrcat(out, " ");
+        ustrcat(out, textGetString("Mana"));
     } else if (f & 0x200) {
-        sprintf(buf, D_00484AC0, rank * 15 + 120);
+        sprintf(buf, "%d%%", rank * 15 + 120);
         ustrcpy(out, buf);
-        ustrcat(out, (char *)D_00484A60);
-        ustrcat(out, textGetString((char *)D_00468F48));
+        ustrcat(out, " ");
+        ustrcat(out, textGetString("ManaRegenRate"));
     } else if (f & 0x10) {
-        sprintf(buf, D_00484AC0, rank * 10 + 110);
+        sprintf(buf, "%d%%", rank * 10 + 110);
         ustrcpy(out, buf);
-        ustrcat(out, textGetString((char *)D_00468F58));
+        ustrcat(out, textGetString("BindWoundStats"));
     } else if (f & 0x40000) {
-        usprintf(out, textGetString((char *)D_00468F68), (float)(rank * 2 + 60), 0, 0, 0, 0, 0, 0, 0);
+        usprintf(out, textGetString("dualwield_rankdesc"), (float)(rank * 2 + 60), 0, 0, 0, 0, 0, 0, 0);
     } else if (f & 0x8000) {
-        sprintf(buf, D_00484AC8, (int)powf((float)(rank * 5), 1.1f) + 5);
+        sprintf(buf, "1-%d", (int)powf((float)(rank * 5), 1.1f) + 5);
         ustrcpy(out, buf);
-        ustrcat(out, (char *)D_00484A60);
-        ustrcat(out, textGetString((char *)D_00484AD0));
+        ustrcat(out, " ");
+        ustrcat(out, textGetString("Dmg"));
     } else if (f & 0x20000) {
-        unsigned short *text = textGetString((char *)D_00468F80);
+        unsigned short *text = textGetString("slam_rankdesc");
         usprintf(out, text, (float)(playerGetSlamDamageAdd(rank) * 100.0f >= 0 ? (int)(playerGetSlamDamageAdd(rank) * 100.0f + 0.5f) : (int)(playerGetSlamDamageAdd(rank) * 100.0f - 0.5f)), 0, 0, 0, 0, 0, 0, 0);
     }
 }
@@ -675,43 +655,43 @@ int displayNextLevel(skillStruct *skill, int feat, int p, int x)
     char buf[0x20];
     unsigned short ubuf[0x100];
     PlayerGold *g = &player[p];
-    fontPrintWrapu(x + 0x156, 0x10E, textGetString((char *)D_00468F90), 0x10A, -0x32, 0x258, 0x15);
+    fontPrintWrapu(x + 0x156, 0x10E, textGetString("NextLevel"), 0x10A, -0x32, 0x258, 0x15);
     int rank = g->featRank[feat];
     int next = rank + 1;
     long long f = skill->flags;
     if (f & 0x20) {
-        sprintf(buf, D_00484A90);
+        sprintf(buf, "+1");
         fontPrint(x + 0x1B8, 0x10E, buf, 100000);
-        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00468F28), 1000000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString("ArmorBonus"), 1000000);
     } else if (f & 0x40) {
-        sprintf(buf, D_00484AD8);
+        sprintf(buf, "+15");
         fontPrint(x + 0x1B8, 0x10E, buf, 100000);
-        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00484AA0), 1000000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString("Pounds"), 1000000);
     } else if (f & 0x80) {
-        sprintf(buf, D_00484AA8);
+        sprintf(buf, "+3");
         fontPrint(x + 0x1B8, 0x10E, buf, 100000);
-        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00468F38), 1000000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString("HitPoints"), 1000000);
     } else if (f & 0x8) {
-        sprintf(buf, D_00484A70, next * 5 + 8, next * 5 + 16);
+        sprintf(buf, "%d-%d", next * 5 + 8, next * 5 + 16);
         fontPrint(x + 0x1B8, 0x10E, buf, 100000);
-        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00484AD0), 1000000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString("Dmg"), 1000000);
     } else if (f & 0x100) {
-        sprintf(buf, D_00484AB0);
+        sprintf(buf, "+5");
         fontPrint(x + 0x1B8, 0x10E, buf, 100000);
-        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00484AB8), 1000000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString("Mana"), 1000000);
     } else if (f & 0x200) {
-        sprintf(buf, D_00484AC0, rank * 15 + 135);
+        sprintf(buf, "%d%%", rank * 15 + 135);
         ustrcpy(ubuf, buf);
-        ustrcat(ubuf, (char *)D_00484A60);
-        ustrcat(ubuf, textGetString((char *)D_00468F48));
+        ustrcat(ubuf, " ");
+        ustrcat(ubuf, textGetString("ManaRegenRate"));
         fontPrintu(x + 0x1B8, 0x10E, ubuf, 1000000);
     } else if (f & 0x10) {
-        sprintf(buf, D_00484AC0, rank * 10 + 120);
+        sprintf(buf, "%d%%", rank * 10 + 120);
         fontPrint(x + 0x1B8, 0x10E, buf, 100000);
     } else if (f & 0x8000) {
-        sprintf(buf, D_00484AC8, (int)powf((float)(rank * 5 + 5), 1.1f) + 5);
+        sprintf(buf, "1-%d", (int)powf((float)(rank * 5 + 5), 1.1f) + 5);
         fontPrint(x + 0x1B8, 0x10E, buf, 100000);
-        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00484AD0), 1000000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString("Dmg"), 1000000);
     }
     return 0;
 }
@@ -720,19 +700,19 @@ int displayNextLevel(skillStruct *skill, int feat, int p, int x)
 // creature as percentages.
 void displayResistances(int p)
 {
-    char *names[6] = {(char *)D_00468FA0, (char *)D_00468FB0, (char *)D_00468FC0,
-                      (char *)D_00468FD0, (char *)D_00468FE8, (char *)D_00469000};
+    char *names[6] = {"Resistances", "FireResistance", "ColdResistance",
+                      "PoisonResistance", "DiseaseResistance", "MagicResistance"};
     int pos[6][2] = {{0x111, 0x9C}, {0x27, 7}, {0x27, 0x38}, {0x27, 0x6B}, {0x27, 0x9E}, {0x27, 0xCC}};
     InventoryState *s = &statsScreen[p];
-    PlayerGold *g = &player[statsScreen[p].f34];
+    PlayerGold *g = &player[statsScreen[p].player];
     fontStart(smallFont, 6, 0x80323C3C, -1);
     fontColor(0x80323C3C, -1, 0);
     for (int i = 0; i < 6; i++) {
-        int x = s->f00 + pos[i][0] + 0xED;
-        int y = s->f04 + pos[i][1] + 0xBC;
+        int x = s->x + pos[i][0] + 0xED;
+        int y = s->y + pos[i][1] + 0xBC;
         if (i != 0) {
             char buf[0x40];
-            sprintf(buf, D_00484AC0, (int)(g->creature->f58[i - 1] * 100.0f + 0.5f));
+            sprintf(buf, "%d%%", (int)(g->creature->f58[i - 1] * 100.0f + 0.5f));
             fontPrintCentered(x, y, buf, 10000);
         } else {
             fontPrintCenteredu(pos[i][0] + p * 320, pos[i][1], textGetString(names[i]), 1000000);

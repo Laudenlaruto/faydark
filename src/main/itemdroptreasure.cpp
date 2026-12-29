@@ -51,10 +51,10 @@ void item::dropTreasure(Point3 pos, int angle, float height, float speed, float 
         int r = syncRand();
         description d;
         if (r < 8000)
-            create((char *)D_00483218, &d, -1, 0);
+            create("arrows", &d, -1, 0);
         else
             makeRandomPotion(&d);
-        new (blockAlloc(sizeof(PhProp))) PhProp(pos + Point3(0.0f, 0.0f, height), (char *)D_00454330, globalItem[getProxyMeshId(&d)].name0, globalItem[getProxyMeshId(&d)].name1, 1, 0x441, &d, 1.0f);
+        new (blockAlloc(sizeof(PhProp))) PhProp(pos + Point3(0.0f, 0.0f, height), "equipmnt.lmp", globalItem[getProxyMeshId(&d)].name0, globalItem[getProxyMeshId(&d)].name1, 1, 0x441, &d, 1.0f);
     }
     if (syncRand() < 655.36f) {
         description d;
@@ -65,7 +65,7 @@ void item::dropTreasure(Point3 pos, int angle, float height, float speed, float 
             if (!createRandomCombineableItem(&d, (int)worldDifficulty, kind))
                 return;
         }
-        new (blockAlloc(sizeof(PhProp))) PhProp(pos + Point3(0.0f, 0.0f, height), (char *)D_00454330, globalItem[getProxyMeshId(&d)].name0, globalItem[getProxyMeshId(&d)].name1, 1, 0x441, &d, 1.0f);
+        new (blockAlloc(sizeof(PhProp))) PhProp(pos + Point3(0.0f, 0.0f, height), "equipmnt.lmp", globalItem[getProxyMeshId(&d)].name0, globalItem[getProxyMeshId(&d)].name1, 1, 0x441, &d, 1.0f);
     }
     if (syncRand() < itemChance * 65536.0f) {
         description d;
@@ -90,7 +90,7 @@ void item::dropTreasure(Point3 pos, int angle, float height, float speed, float 
             if (!createRandom(&d, level, sort, -1, (int)worldDifficulty))
                 return;
         }
-        PhProp *p = new (blockAlloc(sizeof(PhProp))) PhProp(pos + Point3(0.0f, 0.0f, height), (char *)D_00454330, globalItem[getProxyMeshId(&d)].name0, globalItem[getProxyMeshId(&d)].name1, 1, 0x441, &d, 1.0f);
+        PhProp *p = new (blockAlloc(sizeof(PhProp))) PhProp(pos + Point3(0.0f, 0.0f, height), "equipmnt.lmp", globalItem[getProxyMeshId(&d)].name0, globalItem[getProxyMeshId(&d)].name1, 1, 0x441, &d, 1.0f);
         if (p) {
             int off = (syncRand() & 0x3FFF) - 0x2000;
             int dir = angle + off;

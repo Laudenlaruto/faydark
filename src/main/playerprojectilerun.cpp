@@ -16,11 +16,6 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
 extern _worldHeader *world;
 extern ParticleDef fuseParticle asm("fuseParticle_007CB640");
 extern ParticleDef smokeParticle asm("smokeParticle_007CB690");
-extern char D_004845F8[];       // "fx.lmp"
-extern const char D_00466258[]; // "impct_mtl_stone%d.anm"
-extern char D_00466270[];       // "spel_we_firearrow_hit.anm"
-extern char D_00466290[];       // "spel_cas_zomgas.anm"
-extern char D_004662A8[];       // "spel_we_explarrow_hit.anm"
 
 inline double fabs(double x) { return __builtin_fabs(x); }
 
@@ -81,15 +76,15 @@ void playerProjectile::msg_run()
             if (!f1CA)
                 addEffect(2, at);
             char name[0x40];
-            sprintf(name, D_00466258, (syncRand() & 3) + 1);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, name), this, 1.0f);
+            sprintf(name, "impct_mtl_stone%d.anm", (syncRand() & 3) + 1);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
             if (f1B8)
                 soundPlaySound(f1B8, &pos, 1.0f, 1.0f, 0.0f);
         }
     }
     if (frameNm >= fEC) {
         if (f1CA == 1) {
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00466270), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_firearrow_hit.anm"), this, 1.0f);
             for (int i = 0; i < 5; i++) {
                 Point3 at;
                 inSphere(&at);
@@ -106,10 +101,10 @@ void playerProjectile::msg_run()
             else
                 gas = new (blockAlloc(sizeof(poisonGasSpell))) poisonGasSpell(pos, 300, 20, 0, 0, 5);
             if (gas)
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00466290), gas, 1.0f);
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_zomgas.anm"), gas, 1.0f);
         } else if (f1CA == 3) {
             Point3 at(pos.x, pos.y, pos.z + 14.7f);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_004662A8), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_explarrow_hit.anm"), this, 1.0f);
             makeExplosion(at, 2.0f);
             objectRadialDamage(this, pos, 50, 40.0f, 180.0f, 0x40800, 0, 0x40);
             Point3 mark(pos.x, pos.y, pos.z + 1.0f);

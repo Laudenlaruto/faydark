@@ -8,5 +8,5 @@ void item::dropItem(Point3 pos, char *name)
 {
     description d;
     create(name, &d, -1, 0);
-    new (blockAlloc(sizeof(PhProp))) PhProp(pos + Point3(0.0f, 0.0f, 36.0f), (char *)D_00454330, globalItem[getProxyMeshId(&d)].name0, globalItem[getProxyMeshId(&d)].name1, 1, 0x441, &d, 1.0f);
+    new (blockAlloc(sizeof(PhProp))) PhProp(pos + Point3(0.0f, 0.0f, 36.0f), "equipmnt.lmp", globalItem[getProxyMeshId(&d)].name0, globalItem[getProxyMeshId(&d)].name1, 1, 0x441, &d, 1.0f);
 }

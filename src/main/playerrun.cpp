@@ -347,14 +347,14 @@ void Player::msg_run()
         cheatOn = 1;
         for (int i = 0; i < nmPlayers; i++) {
             player[i].gold = 75000;
-            player[i].f058 = 20;
+            player[i].takenLevel = 20;
             player[i].level = 20;
             player[i].attack = 200;
             player[i].hp = 5000.0f;
             player[i].hpv.maxHp = 5000.0f;
             player[i].energy.current = 5000.0f;
             player[i].energy.max = 5000.0f;
-            player[i].f05C = experienceTable[19];
+            player[i].experience = experienceTable[19];
             player[i].skillPoints = 999;
         }
     }

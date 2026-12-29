@@ -8,17 +8,12 @@
 #include "inventory.h"
 #include "texture.h"
 
-extern const char D_00466A40[];         // "%cAccept %cBack"
-extern const char D_00466A50[];         // "menulong.tex"
-extern char D_00484888[];               // "hud.lmp"
 extern struct pad netLocalPad[4];
 
 void displayGold(playerStruct *p, screenStruct *s);
 void displayWeight(playerStruct *p, screenStruct *s);
 void doHelpfulMessage(int p, int owner, screenStruct *s, int a, int b, item::description *item);
 
-extern const char D_00484828[];         // "fx.lmp"
-extern const char D_00466548[];         // "menu_char_incr.anm"
 void playerRecomputeAbilityModifiers(void);
 
 void givePlayerFeat(long long id, int p, int rank);
@@ -28,12 +23,6 @@ void playerSetFeatRank(int p, long long id, int rank);
 int playerGetSkillRank(int p, int id);
 void playerSetSkillRank(int p, int id, int rank);
 
-extern const char D_00466B98[];         // "invtagred.tex"
-extern const char D_00466BA8[];         // "invtaggreen.tex"
-extern const char D_00466BB8[];         // "invtagyellow.tex"
-extern const char D_00466BD0[];         // "invtagblue.tex"
-extern const char D_00466BF0[];         // "shop.lmp"
-extern const char D_004662F0[];         // "inventry.lmp"
 
 extern int invMsgHandle;
 extern AnimationState8 animState_007CC5C8[];    // the inventory screen's character animation of each player
@@ -45,7 +34,6 @@ void animGlobalSync(AnimationState *a);
 void shopUnpackToGrid(int p, int screen, int flag);
 
 extern int buySellVertSpacing;
-extern const char D_00466348[];         // "game_lvl_complet.anm"
 void resetMenu(screenStruct *s);
 void inventoryUnpack(int p, int screen, bool noShop);
 
@@ -75,16 +63,11 @@ void displayItems(int p, int who, screenStruct *s, int mode);
 extern int padAcceptButton;
 extern int padBackButton;
 int scriptStart(char *name);
-extern const char D_00466330[];         // "*exitInventoryNotify"
 
 #include "light.h"
 void hudClearInfoMessage(void);
 void P_Push(void);
-extern const char D_004663D0[];         // "inventoryRun"
-extern const char D_004663E0[];         // "inventoryDraw"
 
-extern const char D_00466A60[], D_00466A70[], D_00466A80[], D_00466A90[], D_00466AA0[], D_00466AB0[], D_00466AC0[],
-    D_00466AD0[], D_00466AE0[], D_00466AF0[];     // the players' lump files: sonya2, ragnar2, elf_mdk, eru_male, elf_fdk2,
                                                   // elf_fhi2, elf_fwo2, eru_fem, hem_high, elf_mwo2 (".lmp")
                                                   // the idle animations: dhs, dha, l, b, nw, dw, ohw ("_idleb.anm")
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
@@ -94,31 +77,18 @@ int playerGetPotionsLeft(int p, int which);
 void playerRecomputeWeight(int p);
 int scriptGetGameState(char *name);
 void scriptSetGameState(char *name, int value);
-extern const char D_004663F0[];         // "recallpotion"
-extern const char D_00466400[];         // "PLAY_firstRecall"
-extern const char D_00466418[];         // "HelpfulHint"
-extern const char D_00466428[];         // "TutRecallUseBody"
-extern const char D_00484838[];         // "heart"
-extern const char D_00484840[];         // "shell"
 
-extern const char D_00466470[], D_004667B0[], D_004667C8[], D_004667E0[], D_004664D0[], D_004664E8[], D_00466500[],
-    D_00466518[], D_00466530[];     // inv_drop_ mdwp_wd, chain, sm_shield, plate, mdwp_mtl, leather, cloth, potion, jewelry (".anm")
 
 extern char loadFinished asm("loadFinished.1038");     // static of inventoryLoad: set by cdLoadAsync when the file is read
 void _shopCheck(int);
 void *textureLockCacheBuffer(void);
 int lumpAdd(void *lump, const char *name);
 void invInitSharedInterfaceTextures(void);
-extern const char D_004662F0[];         // "inventry.lmp"
 
 extern void *iconLump, *hudLump;
 extern void *moneyTex[7], *scaleTex[7], *selectionBox[4], *taskBar[12], *tinyIcon[9];
 extern void *invHeader, *lcursor, *rcursor, *marble, *bevel, *stage, *arrowLeft, *arrowRight;
 extern char *iconName[9] asm("iconName.1132");     // static of this unit: the names of the nine tiny icons
-extern const char D_00466838[], D_00466848[], D_00466858[], D_00466868[], D_00466878[], D_00466888[], D_00466898[],
-    D_004668A8[], D_004668B8[], D_004668C8[], D_004668D8[], D_004668E8[], D_004668F8[], D_00466908[], D_00466918[],
-    D_00466928[], D_00466938[], D_00466948[], D_00466958[], D_00466970[], D_00466988[], D_004669A0[], D_004669B8[],
-    D_004669D0[], D_004669E8[], D_00466A00[], D_00466A10[], D_00466A30[];
                                                     // "icons.lmp", "gold0%d.tex", "scale0%d.tex", "inv_header.tex",
                                                     // "cursorleft.tex", "cursorright.tex", "bigback.tex", "marblebevel.tex",
                                                     // "stage.tex", "striptop.tex", "stripbottom.tex", "stripright.tex",
@@ -128,12 +98,10 @@ extern const char D_00466838[], D_00466848[], D_00466858[], D_00466868[], D_0046
 #define INV_TEX(name) ((void *)lumpFind(inventoryLump, (char *)(name))->offset)
 
 #include "gameobject.h"
-extern const char D_00466440[], D_00466458[], D_00466488[], D_004664A0[], D_004664B8[];
                                         // inv_drop_ lgwp_wd, smwp_wd, chainmail, lgwp_mtl, smwp_mtl (".anm")
 void *blockAlloc(int size);
 void removeItemFromInventory(int p, int index, int page, int drop);
 
-extern const char D_004848D8[];         // "circlet"
 
 void menuSwitch(char **labels, int *actions, int p, int arg);
 extern "C" int sprintf(char *, const char *, ...);
@@ -145,16 +113,7 @@ void worldSetViewMatricies(Point3 *pos, Matrix34 *cam);
 void inventoryDrawPlayer(int p, int a, AnimationState *anim, int b);
 void textureDrawSuperColor(_texture *tex, int x, int y, int z, unsigned int color, int a, int b, int c, int d, char e, char f);
 
-extern const char D_004848D0[];         // "spear"
 
-extern const char D_00466560[];         // "game_butn_cantdo.anm"
-extern const char D_00466608[];         // the table of the reasons an item can not be equipped (10 string keys)
-extern const char D_00466630[];         // "ElfNoBigTitle"
-extern const char D_00466640[];         // "*bowEquipNotify"
-extern const char D_00466650[];         // "bowEquipped"
-extern const char D_00466660[];         // "*weaponEquipNotify"
-extern const char D_00466678[], D_00466690[], D_004666A8[], D_004666C0[], D_004666D8[], D_004666F0[], D_00466708[],
-    D_00466720[], D_00466738[], D_00466750[], D_00466768[], D_00466780[], D_00466798[];   // "inv_equip_*.anm"
 void multiHudAddHelpMessage(int p, unsigned short *title, unsigned short *text, int second);
 unsigned short *textGetString(char *name);
 void inventorySetAnim(int p, AnimationState *anim, int arg);
@@ -168,16 +127,11 @@ extern ParticleDef heatParticle asm("heatParticle_007CCA38");
 extern int drawFrameNm;
 
 extern "C" double sin(double x);
-void updateCursor(int p, int rows, int cols, int cellH, int cellW, screenStruct *s, int sound);
+void updateCursor(int p, int columns, int rows, int columnWidth, int rowHeight, screenStruct *s, int sound);
 void textureDrawBorder(int x, int y, int w, int h, int color, unsigned int flags, char *unused, int a, int b);
 void fontColor(unsigned int color, int a, int b);
 
 extern const char D_00466370[];         // "dhs_idlec.anm"
-extern const char D_00466380[];         // "nw_idlep.anm"
-extern const char D_00466390[];         // "nw_idled.anm"
-extern const char D_004663A0[];         // "nw_idlec.anm"
-extern const char D_004663B0[];         // "stand.vif"
-extern const char D_004663C0[];         // "stand.tex"
 extern int charAnimTest;                // frames since the idle test animation of the screen began (0 = not running)
 extern int worldWaterBumpSpeed;
 void matMakeYPRScale34_ReallySlow(Matrix34 *m, Point3 pos, short yaw, short pitch, short roll, float scale);
@@ -194,7 +148,7 @@ typedef item::description ItemGrid[3][9][75];      // a screen's item grid: a pa
 struct CharInfo {
     int charClass;              // 0x50 in PlayerGold
     int texIndex;               // 0x54
-    char f058;                  // 0x58
+    char takenLevel;            // 0x58
     signed char level;          // 0x59
 };
 struct ItemPage {               // a page of the inventory: the items and how many there are
@@ -325,14 +279,14 @@ int inventoryLoad(void)
         char *mem = (char *)textureLockCacheBuffer();
         if (mem && !cdIsBusy()) {
             inventoryLoadState = 1;
-            cdLoadAsync((char *)D_004662F0, mem, &loadFinished, 0, 0);
+            cdLoadAsync("inventry.lmp", mem, &loadFinished, 0, 0);
             invGrid = mem + 0x300000;
             for (int t = 0; t < 4; t++)
                 for (int x = 0; x < 75; x++)
                     for (int y = 0; y < 9; y++)
                         for (int k = 0; k < 3; k++)
                             ((ItemGrid *)invGrid)[t][k][y][x].entry = 0;
-            shopUnpackToGrid(inventory[0].f34, 0, 0);
+            shopUnpackToGrid(inventory[0].player, 0, 0);
             shopGrid = mem + 0x400000;
         }
         break;
@@ -342,7 +296,7 @@ int inventoryLoad(void)
             char *mem = (char *)textureLockCacheBuffer();
             if (mem == 0)
                 *(int *)mem = 0;
-            lumpAdd(mem, D_004662F0);
+            lumpAdd(mem, "inventry.lmp");
             inventoryLoadState = 2;
             inventoryLump = mem;
             invInitSharedInterfaceTextures();
@@ -417,7 +371,7 @@ void invMsgCallback(unsigned char *p, int n)
     case 9: {
         int pl = MSG_READ(signed char);
         int v = MSG_READ(short);
-        player[pl].f058 = v;
+        player[pl].takenLevel = v;
         break;
     }
     case 10: {
@@ -435,14 +389,14 @@ void invMsgCallback(unsigned char *p, int n)
 void inventoryDraw(int p)
 {
     InventoryState *s = &inventory[p];
-    PlayerGold *g = &player[inventory[p].f34];
-    if (s->f4C != 2) {
+    PlayerGold *g = &player[inventory[p].player];
+    if (s->mode != 2) {
         displayGold((playerStruct *)g, (screenStruct *)s);
         displayWeight((playerStruct *)g, (screenStruct *)s);
-        if (s->f4C != 2)
+        if (s->mode != 2)
             return;
     }
-    return doHelpfulMessage(p, inventory[p].f34, (screenStruct *)s, -2, 1, 0);
+    return doHelpfulMessage(p, inventory[p].player, (screenStruct *)s, -2, 1, 0);
 }
 
 // Runs the inventory screen of player `p` for a frame: leaving it for good once both screens are done, accepting a second
@@ -450,41 +404,41 @@ void inventoryDraw(int p)
 void inventoryRun(int p)
 {
     InventoryState *s = &inventory[p];
-    if ((inventory[0].f4C == 2 && inventory[1].f4C == 2) || (localNmPlayersAlive == 1 && inventory[p].f4C == 2))
+    if ((inventory[0].mode == 2 && inventory[1].mode == 2) || (localNmPlayersAlive == 1 && inventory[p].mode == 2))
         return invShutDown(p);
-    if (s->f4C == 2) {
+    if (s->mode == 2) {
         int btn = inventoryPadFindButton(padAcceptButton);
-        if (inventory[0].f34 == btn)
+        if (inventory[0].player == btn)
             return;
-        if (inventory[1].f34 == btn)
+        if (inventory[1].player == btn)
             return;
         if (btn < 0)
             return;
-        if (inventory[p].f34 == btn)
+        if (inventory[p].player == btn)
             return;
 CharInfo *g = &((PlayerView *)&player[btn])->info;
-if (g->level > g->f058)
+if (g->level > g->takenLevel)
             return msgInventoryExit(p, btn, 1);
         else
             return msgInventoryExit(p, btn, 0);
-    } else if (s->f4C == 0) {
-        displayItems(p, inventory[p].f34, (screenStruct *)&inventory[p], s->f58 == 1 ? 3 : 2);
-        int who = inventory[p].f34;
+    } else if (s->mode == 0) {
+        displayItems(p, inventory[p].player, (screenStruct *)&inventory[p], s->combining == 1 ? 3 : 2);
+        int who = inventory[p].player;
         int pressed = netLocalPad[who].pressed;
         if ((pressed & padBackButton) || (pressed & 0x100)) {
             if (multiHelpMessageOn[who])
                 return;
-            if (s->f58) {
-                s->f58 = 0;
-            } else if (s->f30) {
-                s->f30 = 0;
+            if (s->combining) {
+                s->combining = 0;
+            } else if (s->spellMenu) {
+                s->spellMenu = 0;
             } else {
                 for (int i = 0; i < nmPlayers; i++) {
                     if (player[i].pages[0].used >= 2)
-                        scriptStart((char *)D_00466330);
+                        scriptStart("*exitInventoryNotify");
                 }
-                s->f4C = 2;
-                s->f34 = -1;
+                s->mode = 2;
+                s->player = -1;
             }
         }
     }
@@ -508,8 +462,8 @@ void inventoryReset(void)
         InventoryState *s = inventory;
         do {
             n--;
-            s->f18 = 0;
-            s->f24 = 0;
+            s->row = 0;
+            s->rowY = 0;
             s++;
         } while (n != 0);
     }
@@ -564,10 +518,10 @@ void inventoryAdjustAbility(int p, int which)
         g->abilityPoints--;
     }
     if (netPlayerIsLocal(p))
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466548), 0, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_char_incr.anm"), 0, 1.0f);
     if (g->abilityPoints == 0) {
         g->abilityPoints = 0;
-        g->f0F2 = 1;
+        g->pointsSpent = 1;
     }
     playerRecomputeAbilityModifiers();
 }
@@ -610,23 +564,23 @@ void inventoryExit(int screen, int p, int last)
     signed char msg[0x190];
     InventoryState *s = &inventory[screen];
     resetMenu((screenStruct *)s);
-    int v = s->f70;
-    s->f4C = 0;
-    s->f18 = v;
-    s->f24 = v * buySellVertSpacing;
+    int v = s->menuRow;
+    s->mode = 0;
+    s->row = v;
+    s->rowY = v * buySellVertSpacing;
     inventoryUnpack(p, screen, false);
     if (last) {
-        int who = inventory[screen].f34;
+        int who = inventory[screen].player;
         if (netPlayerIsLocal(who))
-            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466348), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_lvl_complet.anm"), 0, 1.0f);
         msg[0] = 9;
         msg[1] = who;
         int level = player[who].level;
         msg[2] = level;
         netSendMessage(invMsgHandle, (unsigned char *)msg, 3);
-        inventory[screen].f50 = 5;
-        player[who].f0F1 = who;
-        player[who].f0F2 = 0;
+        inventory[screen].tab = 5;
+        player[who].statsPlayer = who;
+        player[who].pointsSpent = 0;
         if (netNetworkMode)
             statsScreen[0].f10 = 1;
         else
@@ -693,31 +647,31 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
     Matrix34 m;
     if ((unsigned)p < 5) {
         if (player[p].creature) {
-            struct pad *pd = &netLocalPad[inventory[screen].f34];
+            struct pad *pd = &netLocalPad[inventory[screen].player];
             animAdvanceAnimation(anim, &pos, 0, 0);
-            player[p].f5BF0 += (int)(pd->rightX * 608.0f);
+            player[p].figureYaw += (int)(pd->rightX * 608.0f);
             unsigned long long chunks = player[p].creature->activeChunks;
             if (side == 1) {
                 at.x = 47.0f;
                 at.y = 30.0f;
                 at.z = -44.0f;
-                matMakeYPRScale34_ReallySlow(&m, at, player[p].f5BF0 - 0x4000, -0x57, -0x37, 1.189998f);
+                matMakeYPRScale34_ReallySlow(&m, at, player[p].figureYaw - 0x4000, -0x57, -0x37, 1.189998f);
             } else if (side == 2) {
                 at.x = -43.446f;
                 at.y = 30.0f;
                 at.z = -44.0f;
-                matMakeYPRScale34_ReallySlow(&m, at, player[p].f5BF0 - 0x2C78, -0x57, -0x37, 1.189998f);
+                matMakeYPRScale34_ReallySlow(&m, at, player[p].figureYaw - 0x2C78, -0x57, -0x37, 1.189998f);
             } else if (side == 0) {
                 if (p == 0) {
                     at.x = -17.0f;
                     at.y = 0;
                     at.z = 3.0f;
-                    matMakeYPRScale34_ReallySlow(&m, at, player[0].f5BF0 - 0x2BF6, -0x57, -0x37, 0.470001f);
+                    matMakeYPRScale34_ReallySlow(&m, at, player[0].figureYaw - 0x2BF6, -0x57, -0x37, 0.470001f);
                 } else {
                     at.x = 19.0f;
                     at.y = 0;
                     at.z = 3.0f;
-                    matMakeYPRScale34_ReallySlow(&m, at, player[p].f5BF0 - 0x399E, -0x57, -0x37, 0.47f);
+                    matMakeYPRScale34_ReallySlow(&m, at, player[p].figureYaw - 0x399E, -0x57, -0x37, 0.47f);
                 }
             }
             drawAttachments__6PlayerP11_drawRecordf(
@@ -737,25 +691,25 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
                             player[p].equipped[i] = 0;
                     }
                     if (charAnimTest == 0 && worldWaterBumpSpeed != 0) {
-                        if (((netLocalPad[inventory[screen].f34].buttons) & 0x400) && ((netLocalPad[inventory[screen].f34].buttons) & 0x200)) {
+                        if (((netLocalPad[inventory[screen].player].buttons) & 0x400) && ((netLocalPad[inventory[screen].player].buttons) & 0x200)) {
                             charAnimTest = 1;
-                            animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466380), 0.3f, 0.3f, 0);
+                            animAddOneShot(anim, (AnimationHeader *)lumpFindResource("fx.lmp", "nw_idlep.anm"), 0.3f, 0.3f, 0);
                         }
                     } else if (player[p].equipped[12] == 0 && animState_007CC5C8[0].count == 1 && roll < 0xC3 &&
                                charAnimTest != 0) {
-                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466390), 0.3f, 0.3f, 0);
+                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource("fx.lmp", "nw_idled.anm"), 0.3f, 0.3f, 0);
                     }
                     if (player[p].equipped[4] == 0 && charAnimTest == 0 && player[p].equipped[3] == 0 &&
                         animState_007CC5C8[0].count == 1 && roll < 0xC3)
-                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources[0].id, (char *)D_004663A0), 0.3f, 0.3f, 0);
+                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources[0].id, "nw_idlec.anm"), 0.3f, 0.3f, 0);
                 } else {
                     if (player[p].equipped[4] == 0 && charAnimTest == 0 && player[p].equipped[3] == 0 &&
                         animState_007CC5C8[0].count == 1 && roll < 0xC3)
-                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources[0].id, (char *)D_004663A0), 0.3f, 0.3f, 0);
+                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources[0].id, "nw_idlec.anm"), 0.3f, 0.3f, 0);
                 }
             }
-            _modelHeader *stand = (_modelHeader *)lumpFindResource((char *)D_004662F0, (char *)D_004663B0);
-            _texture *standTex = (_texture *)lumpFindResource((char *)D_004662F0, (char *)D_004663C0);
+            _modelHeader *stand = (_modelHeader *)lumpFindResource("inventry.lmp", "stand.vif");
+            _texture *standTex = (_texture *)lumpFindResource("inventry.lmp", "stand.tex");
             at.x = 492.0f;
             at.y = 1465.0f;
             at.z = -491.0f;
@@ -765,7 +719,7 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
                 standRoll = 0x518;
             }
             matMakeYPRScale34_ReallySlow(&m, at, 0, 0, standRoll, 14.616776f);
-            matRot(&m, 2, (short)player[p].f5BF0);
+            matRot(&m, 2, (short)player[p].figureYaw);
             modelDraw(stand, standTex, 4, pos, &m, 0, -1, 0, 0);
             playerDrawWeaponEffects__6Playerf(player[p].creature, 1.0f);
         }
@@ -787,32 +741,32 @@ void inventoryFrameDraw(void)
         lightSetSceneLights(light, 0x65, 0x6B, 0x4E, 0, 0x26, 0x28, 0x30, 0, 0x80);
         if (localNmPlayersAlive == 1) {
             setInventoryCamera();
-            inventoryDrawPlayer(inventory[0].f34, 1, (AnimationState *)&animState_007CC5C8[inventory[0].f34], 0);
+            inventoryDrawPlayer(inventory[0].player, 1, (AnimationState *)&animState_007CC5C8[inventory[0].player], 0);
             textureDrawColor((_texture *)invHeader, 0, 0, 0, 0x80808080);
             textureDrawColor((_texture *)marble, 0, 0x69, 0, 0x80808080);
             textureDrawColor((_texture *)stage, 0x13F, 0, 0, 0x80808080);
             inventoryDraw(0);
         } else {
-            if (inventory[1].f4C == 2) {
+            if (inventory[1].mode == 2) {
                 setInventoryCamera();
-                inventoryDrawPlayerColor(inventory[0].f34, 0, 0);
-                inventoryDrawPlayer(inventory[0].f34, 1, (AnimationState *)&animState_007CC5C8[inventory[0].f34], 0);
+                inventoryDrawPlayerColor(inventory[0].player, 0, 0);
+                inventoryDrawPlayer(inventory[0].player, 1, (AnimationState *)&animState_007CC5C8[inventory[0].player], 0);
                 textureDrawColor((_texture *)stage, 0x13F, 0, 0, 0x80808080);
             } else {
-                inventoryDrawPlayerColor(inventory[0].f34, 0, 0);
-                inventoryDrawPlayerColor(inventory[1].f34, 1, 0);
+                inventoryDrawPlayerColor(inventory[0].player, 0, 0);
+                inventoryDrawPlayerColor(inventory[1].player, 1, 0);
                 textureDrawColor((_texture *)invHeader, 0x140, 0, 0, 0x80808080);
                 textureDrawColor((_texture *)marble, 0x140, 0x69, 0, 0x80808080);
             }
-            if (inventory[0].f4C == 2) {
+            if (inventory[0].mode == 2) {
                 setInventoryCamera();
-                inventoryDrawPlayer(inventory[1].f34, 2, (AnimationState *)&animState_007CC5C8[inventory[1].f34], 1);
+                inventoryDrawPlayer(inventory[1].player, 2, (AnimationState *)&animState_007CC5C8[inventory[1].player], 1);
                 textureDrawSuperColor((_texture *)stage, 0, 1, 0, 0x80808080, 0, 0, 0x280, 0x200, 1, 0);
             } else {
                 textureDrawColor((_texture *)invHeader, 0, 0, 0, 0x80808080);
                 textureDrawColor((_texture *)marble, 0, 0x69, 0, 0x80808080);
             }
-            if (inventory[0].f4C != 2 && inventory[1].f4C != 2)
+            if (inventory[0].mode != 2 && inventory[1].mode != 2)
                 textureDrawColor((_texture *)bevel, 0x13A, 0, 6, 0x80808080);
             setInventoryCamera();
             inventoryDraw(1);
@@ -848,36 +802,36 @@ void inventoryStart(int p, int announce)
     if (netNetworkMode)
         n = 1;
     for (int i = 0; i < n; i++) {
-        inventory[i].f34 = -1;
-        inventory[i].f38 = p;
-        inventory[i].f4C = 2;
-        inventory[i].f18 = 0;
-        inventory[i].f1C = 0;
-        inventory[i].f24 = 0;
-        inventory[i].f28 = 0;
-        inventory[i].f20 = 0;
+        inventory[i].player = -1;
+        inventory[i].owner = p;
+        inventory[i].mode = 2;
+        inventory[i].row = 0;
+        inventory[i].column = 0;
+        inventory[i].rowY = 0;
+        inventory[i].scroll = 0;
+        inventory[i].columnX = 0;
     }
     gameCam->SetMode(0);
     msgHudSetPlayerBusy(p, 1);
-    player[p].f5BF0 = 0;
+    player[p].figureYaw = 0;
     if (!netNetworkMode)
         gamePause = 1;
     inventoryUnpack(p, 0, true);
     inventoryDrawDelay = 2;
-    engineAddTask(inventoryFrameRun, 0x32, (char *)D_004663D0, 1);
-    engineAddTask(inventoryFrameDraw, 0x32, (char *)D_004663E0, 1);
+    engineAddTask(inventoryFrameRun, 0x32, "inventoryRun", 1);
+    engineAddTask(inventoryFrameDraw, 0x32, "inventoryDraw", 1);
     if (announce) {
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466348), 0, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_lvl_complet.anm"), 0, 1.0f);
         PlayerGold *g = &player[p];
         int level = g->level;
         msg[0] = 9;
         msg[2] = level;
         msg[1] = p;
         netSendMessage(invMsgHandle, msg, 3);
-        inventory[0].f50 = 5;
+        inventory[0].tab = 5;
         statsScreen[0].f10 = 1;
-        player[p].f0F1 = p;
-        player[p].f0F2 = 0;
+        player[p].statsPlayer = p;
+        player[p].pointsSpent = 0;
     }
 }
 
@@ -897,10 +851,10 @@ int addItemToInventory(int p, item::description *item, int hint)
             if (d->prefix != item->prefix)
                 continue;
             if (d->suffix == item->suffix) {
-                if (gameDifficulty == 1 && hint && !strcmp(entry->name, (char *)D_004663F0) &&
-                    !scriptGetGameState((char *)D_00466400)) {
-                    scriptSetGameState((char *)D_00466400, 1);
-                    hudAddHelpMessage(p, textGetString((char *)D_00466418), textGetString((char *)D_00466428));
+                if (gameDifficulty == 1 && hint && !strcmp(entry->name, "recallpotion") &&
+                    !scriptGetGameState("PLAY_firstRecall")) {
+                    scriptSetGameState("PLAY_firstRecall", 1);
+                    hudAddHelpMessage(p, textGetString("HelpfulHint"), textGetString("TutRecallUseBody"));
                 }
                 d->quantity += item->quantity;
                 playerRecomputeWeight(p);
@@ -910,7 +864,7 @@ int addItemToInventory(int p, item::description *item, int hint)
             }
         }
     }
-    if (!strcmp(entry->name, (char *)D_00484838) || !strcmp(item->entry->name, (char *)D_00484840)) {
+    if (!strcmp(entry->name, "heart") || !strcmp(item->entry->name, "shell")) {
         for (int i = 0; i < page->count; i++) {
             item::description *d = &page->items[i];
             if (d->entry && !strcmp(d->entry->name, item->entry->name))
@@ -919,9 +873,9 @@ int addItemToInventory(int p, item::description *item, int hint)
     }
     if (!page->items[page->count].entry) {
     page->items[page->count] = *item;
-    if (hint && !strcmp(item->entry->name, (char *)D_004663F0) && !scriptGetGameState((char *)D_00466400)) {
-        scriptSetGameState((char *)D_00466400, 1);
-        hudAddHelpMessage(p, textGetString((char *)D_00466418), textGetString((char *)D_00466428));
+    if (hint && !strcmp(item->entry->name, "recallpotion") && !scriptGetGameState("PLAY_firstRecall")) {
+        scriptSetGameState("PLAY_firstRecall", 1);
+        hudAddHelpMessage(p, textGetString("HelpfulHint"), textGetString("TutRecallUseBody"));
     }
     playerGetPotionsLeft(p, 0);
     playerGetPotionsLeft(p, 1);
@@ -1005,37 +959,37 @@ void dropItem(int p, item::description *d, int index, int drop)
     long long flags = d->flags;
     if (flags & 0x800000) {
         if ((unsigned)((unsigned char)d->entry->weaponKind - 1) < 4)
-            sprintf(name, D_00466440);
+            sprintf(name, "inv_drop_lgwp_wd.anm");
         else if (flags & 0x20000000)
-            sprintf(name, D_00466458);
+            sprintf(name, "inv_drop_smwp_wd.anm");
         else
-            sprintf(name, D_00466470);
+            sprintf(name, "inv_drop_mdwp_wd.anm");
     } else if (flags & 0x200000) {
-        sprintf(name, D_00466488);
+        sprintf(name, "inv_drop_chainmail.anm");
     } else if (flags & 0x40000) {
         if ((unsigned)((unsigned char)d->entry->weaponKind - 1) < 3)
-            sprintf(name, D_004664A0);
+            sprintf(name, "inv_drop_lgwp_mtl.anm");
         else if (flags & 0x20000000)
-            sprintf(name, D_004664B8);
+            sprintf(name, "inv_drop_smwp_mtl.anm");
         else
-            sprintf(name, D_004664D0);
+            sprintf(name, "inv_drop_mdwp_mtl.anm");
     } else if (flags & 0x100000) {
-        sprintf(name, D_004664E8);
+        sprintf(name, "inv_drop_leather.anm");
     } else if (flags & 0x80000) {
-        sprintf(name, D_00466500);
+        sprintf(name, "inv_drop_cloth.anm");
     } else if (flags & 0x1000000) {
-        sprintf(name, D_00466518);
+        sprintf(name, "inv_drop_potion.anm");
     } else if (flags & 0x4000000) {
-        sprintf(name, D_00466530);
+        sprintf(name, "inv_drop_jewelry.anm");
     } else if (flags & 0x2000000) {
-        sprintf(name, D_00466530);
+        sprintf(name, "inv_drop_jewelry.anm");
     } else if (flags & 0x10000000) {
-        sprintf(name, D_00466530);
+        sprintf(name, "inv_drop_jewelry.anm");
     } else {
-        sprintf(name, D_00466530);
+        sprintf(name, "inv_drop_jewelry.anm");
     }
     if (netPlayerIsLocal(p))
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, name), 0, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), 0, 1.0f);
     Point3 spot;
     spot = objectFindEmptySpot(player[p].creature->pos, 0x30, 0xC, 0);
     if (g->animSet == 7)
@@ -1045,20 +999,20 @@ void dropItem(int p, item::description *d, int index, int drop)
         resetPlayerAnimations(p);
     }
     int n;
-    if (((item::description *)s->f60)->entry->armorKind == 8)
-        n = ((item::description *)s->f60)->quantity < 20 ? ((item::description *)s->f60)->quantity : 20;
+    if (s->chosen->entry->armorKind == 8)
+        n = s->chosen->quantity < 20 ? s->chosen->quantity : 20;
     else
         n = 1;
-    ((item::description *)s->f60)->quantity = ((item::description *)s->f60)->quantity - n;
+    s->chosen->quantity = s->chosen->quantity - n;
     ItemProp *prop = new (blockAlloc(sizeof(ItemProp))) ItemProp(spot, d, 0);
     if (prop)
         prop->contents.quantity = n;
-    if (((item::description *)s->f60)->quantity <= 0) {
+    if (s->chosen->quantity <= 0) {
         removeItemFromInventory(p, index, d->entry->category, drop);
         inventorySetAnim(p, &animState_007CC5C8[p], 0);
-        s->f60 = 0;
+        s->chosen = 0;
     } else {
-        s->f18 = s->f70;
+        s->row = s->menuRow;
     }
     playerRecomputeWeight(p);
     playerRecomputeAbilityModifiers();
@@ -1104,12 +1058,12 @@ void equipItem(int p, item::description *d, int silent)
     int status = inventoryCheckWieldingStatus(p, d);
     if (status != 0) {
         if (netPlayerIsLocal(p))
-            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466560), 0, 1.0f);
-        EquipMsgs msgs = *(EquipMsgs *)D_00466608;
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_butn_cantdo.anm"), 0, 1.0f);
+        EquipMsgs msgs = *(EquipMsgs *)"HHH";
         int second = 0;
-        if (inventory[0].f38 != p)
-            second = inventory[1].f38 == p;
-        multiHudAddHelpMessage(p, textGetString((char *)D_00466630), textGetString(msgs.key[status]), second);
+        if (inventory[0].owner != p)
+            second = inventory[1].owner == p;
+        multiHudAddHelpMessage(p, textGetString("ElfNoBigTitle"), textGetString(msgs.key[status]), second);
         return;
     }
     signed char hand = -1;
@@ -1117,10 +1071,10 @@ void equipItem(int p, item::description *d, int silent)
         if (d->entry->armorKind != 8) {
     if (d->entry->weaponKind != 4 && d->entry->weaponKind != 6) {
         hand = 0;
-        scriptStart((char *)D_00466660);
+        scriptStart("*weaponEquipNotify");
     } else {
-        scriptStart((char *)D_00466640);
-        scriptSetGameState((char *)D_00466650, 1);
+        scriptStart("*bowEquipNotify");
+        scriptSetGameState("bowEquipped", 1);
         hand = 1;
     }
         }
@@ -1204,39 +1158,39 @@ void equipItem(int p, item::description *d, int silent)
         long long flags = d->flags;
         if (flags & 0x800000) {
             if ((unsigned char)(d->entry->weaponKind - 1) < 4)
-                sprintf(name, D_00466678);
+                sprintf(name, "inv_equip_lgwp_wd.anm");
             else if (flags & 0x20000000)
-                sprintf(name, D_00466690);
+                sprintf(name, "inv_equip_smwp_wd.anm");
             else
-                sprintf(name, D_004666A8);
+                sprintf(name, "inv_equip_mdwp_wd.anm");
         } else if (flags & 0x200000) {
-            sprintf(name, D_004666C0);
+            sprintf(name, "inv_equip_chain.anm");
         } else if (d->entry->armorKind == 3) {
-            sprintf(name, D_004666D8);
+            sprintf(name, "inv_equip_sm_shield.anm");
         } else if (flags & 0x400000) {
-            sprintf(name, D_004666F0);
+            sprintf(name, "inv_equip_plate.anm");
         } else if (flags & 0x40000) {
             if ((unsigned char)(d->entry->weaponKind - 1) < 3)
-                sprintf(name, D_00466708);
+                sprintf(name, "inv_equip_lgwp_mtl.anm");
             else if (flags & 0x20000000)
-                sprintf(name, D_00466720);
+                sprintf(name, "inv_equip_smwp_mtl.anm");
             else
-                sprintf(name, D_00466738);
+                sprintf(name, "inv_equip_mdwp_mtl.anm");
         } else if (flags & 0x100000) {
-            sprintf(name, D_00466750);
+            sprintf(name, "inv_equip_leather.anm");
         } else if (flags & 0x80000) {
-            sprintf(name, D_00466768);
+            sprintf(name, "inv_equip_cloth.anm");
         } else if (flags & 0x1000000) {
-            sprintf(name, D_00466780);
+            sprintf(name, "inv_equip_potion.anm");
         } else if (flags & 0x4000000) {
-            sprintf(name, D_00466798);
+            sprintf(name, "inv_equip_jewelry.anm");
         } else if (flags & 0x2000000) {
-            sprintf(name, D_00466798);
+            sprintf(name, "inv_equip_jewelry.anm");
         } else {
-            sprintf(name, D_00466798);
+            sprintf(name, "inv_equip_jewelry.anm");
         }
         if (netPlayerIsLocal(p))
-            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, name), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), 0, 1.0f);
     }
     inventorySetAnim(p, &animState_007CC5C8[p], 0);
     playerRecomputeAbilityModifiers();
@@ -1280,29 +1234,29 @@ void unequipItem(int p, item::description *d)
     }
     long long flags = d->flags;
     if (flags & 0x800000)
-        sprintf(name, D_00466470);
+        sprintf(name, "inv_drop_mdwp_wd.anm");
     else if (flags & 0x200000)
-        sprintf(name, D_004667B0);
+        sprintf(name, "inv_drop_chain.anm");
     else if (d->entry->armorKind == 3)
-        sprintf(name, D_004667C8);
+        sprintf(name, "inv_drop_sm_shield.anm");
     else if (flags & 0x400000)
-        sprintf(name, D_004667E0);
+        sprintf(name, "inv_drop_plate.anm");
     else if (flags & 0x40000)
-        sprintf(name, D_004664D0);
+        sprintf(name, "inv_drop_mdwp_mtl.anm");
     else if (flags & 0x100000)
-        sprintf(name, D_004664E8);
+        sprintf(name, "inv_drop_leather.anm");
     else if (flags & 0x80000)
-        sprintf(name, D_00466500);
+        sprintf(name, "inv_drop_cloth.anm");
     else if (flags & 0x1000000)
-        sprintf(name, D_00466518);
+        sprintf(name, "inv_drop_potion.anm");
     else if (flags & 0x4000000)
-        sprintf(name, D_00466530);
+        sprintf(name, "inv_drop_jewelry.anm");
     else if (flags & 0x2000000)
-        sprintf(name, D_00466530);
+        sprintf(name, "inv_drop_jewelry.anm");
     else
-        sprintf(name, D_00466530);
+        sprintf(name, "inv_drop_jewelry.anm");
     if (netPlayerIsLocal(p))
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, name), 0, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), 0, 1.0f);
     inventorySetAnim(p, &animState_007CC5C8[p], 0);
     playerRecomputeAbilityModifiers();
 }
@@ -1342,21 +1296,21 @@ int queryInventoryItem(char *name, int p)
     return count;
 }
 
-// The loops compare against `s->f60` (re-read in the loop, which GCC hoists into copies of the first load).
+// The loops compare against `s->chosen` (re-read in the loop, which GCC hoists into copies of the first load).
 // Opens the pop-up menu of the item the screen holds: a stack can be dropped (its label shows the amount), a worn item can be
 // unequipped, anything else equipped or dropped.
 void equipMenu(int p, int arg)
 {
     PlayerGold *g = &player[p];
     InventoryState *s = &inventory[p];
-    item::description *d = (item::description *)s->f60;
+    item::description *d = s->chosen;
     int worn = 0;
     for (int i = 0; i < 16; i++) {
-        if (g->equipped[i] == (item::description *)s->f60)
+        if (g->equipped[i] == s->chosen)
             worn = 1;
     }
     for (int i = 0; i < 2; i++) {
-        if (g->weaponSets[i] == (item::description *)s->f60)
+        if (g->weaponSets[i] == s->chosen)
             worn = 1;
     }
     if (d->flags & 0x100) {
@@ -1389,22 +1343,22 @@ void equipMenu(int p, int arg)
 void menuSwitch(char **labels, int *actions, int p, int who)
 {
     InventoryState *s = &inventory[p];
-    int mid = s->f00 + s->f08 / 2;
+    int mid = s->x + s->width / 2;
     int chosen = -1;
     int count = 0;
     while (labels[count])
         count++;
     updateCursor(p, 0, count, 0, 0x1E, (screenStruct *)s, 1);
     for (int i = 0; i < count; i++) {
-        if (s->f18 == i) {
+        if (s->row == i) {
             fontStart(defaultFont, 5, 0x80323C3C, -1);
             fontColor(0x8049616A, -1, 0);
             fontPrintCentered(mid, 0x14D + i * 0x1E, labels[i], 10000);
             fontEnd();
-            if ((netLocalPad[inventory[who].f34].pressed & padAcceptButton) && s->f3C == 0.0f) {
+            if ((netLocalPad[inventory[who].player].pressed & padAcceptButton) && s->moveTime == 0.0f) {
                 chosen = i;
                 resetMenu((screenStruct *)s);
-                s->f4C = actions[i];
+                s->mode = actions[i];
             }
         } else {
             fontStart(defaultFont, 5, 0x80323C3C, -1);
@@ -1414,25 +1368,25 @@ void menuSwitch(char **labels, int *actions, int p, int who)
         }
     }
     if (chosen != -1 && actions[chosen] == 0) {
-        s->f18 = s->f70;
-        s->f24 = s->f70 * buySellVertSpacing;
+        s->row = s->menuRow;
+        s->rowY = s->menuRow * buySellVertSpacing;
     }
-    if (s->f4C != 0) {
+    if (s->mode != 0) {
 float rate = 0.1f;
         _texture *rc = (_texture *)rcursor;
         int w = rc->width;
         textureDrawColor(rc, mid - w - (int)(sin((double)p * 1.5 + (double)((float)drawFrameNm * rate)) * 10.0) - 0x50,
-                         s->f24 + 0x150, 1, 0x80808080);
+                         s->rowY + 0x150, 1, 0x80808080);
         _texture *lc = (_texture *)lcursor;
         textureDrawColor(lc, mid + (int)(sin((double)p * 1.5 + (double)((float)drawFrameNm * rate)) * 10.0) + 0x50,
-                         s->f24 + 0x150, 1, 0x80808080);
+                         s->rowY + 0x150, 1, 0x80808080);
     }
-    textureDrawBorder(s->f00 + 0x14, s->f04 + 0x118, 0x118, 0xA0, 1, 0x80808080, 0, 0, 0);
-    if ((netLocalPad[inventory[who].f34].pressed & padBackButton) && !multiHelpMessageOn[p]) {
+    textureDrawBorder(s->x + 0x14, s->y + 0x118, 0x118, 0xA0, 1, 0x80808080, 0, 0, 0);
+    if ((netLocalPad[inventory[who].player].pressed & padBackButton) && !multiHelpMessageOn[p]) {
         resetMenu((screenStruct *)s);
-        s->f18 = s->f70;
-        s->f24 = s->f70 * buySellVertSpacing;
-        s->f4C = 0;
+        s->row = s->menuRow;
+        s->rowY = s->menuRow * buySellVertSpacing;
+        s->mode = 0;
     }
     displayAcceptBack();
 }
@@ -1441,11 +1395,11 @@ float rate = 0.1f;
 void displayAcceptBack(void)
 {
     char text[0x80];
-    sprintf(text, D_00466A40, padAcceptButtonFontChar, padBackButtonFontChar);
+    sprintf(text, "%cAccept %cBack", padAcceptButtonFontChar, padBackButtonFontChar);
     fontStart(defaultFont, 7, 0x80464646, -1);
     fontPrintCentered(0x140, 0x1B, text, 10000);
     fontEnd();
-    textureDrawColor((_texture *)lumpFindResource(D_00484888, (char *)D_00466A50), 0xC9, 0x17, 7, 0x80808080);
+    textureDrawColor((_texture *)lumpFindResource("hud.lmp", "menulong.tex"), 0xC9, 0x17, 7, 0x80808080);
 }
 
 void msgInventoryGridDropItem(int a, int b, char c, int d, int e, int f, int g)
@@ -1499,15 +1453,17 @@ int inventoryPadFindButton(int buttons)
 }
 
 // Draws the colour tag of player `color` in column `column` of the inventory (or shop) screen.
+// Not as literals: the table is copied from one in the data, and tools/eecc.py knows no address for the texts that only that refers to.
+extern const char D_00466B98[], D_00466BA8[], D_00466BB8[], D_00466BD0[];     // "invtagred.tex", "invtaggreen.tex", "invtagyellow.tex", "invtagblue.tex"
 void inventoryDrawPlayerColor(int color, int column, int shop)
 {
     char *tag[4] = {(char *)D_00466B98, (char *)D_00466BA8, (char *)D_00466BB8, (char *)D_00466BD0};
     if ((unsigned)color < 4) {
         if (shop)
-            textureDrawColor((_texture *)lumpFindResource((char *)D_00466BF0, tag[color]), column * 320 + 0x83, 0x15, 1,
+            textureDrawColor((_texture *)lumpFindResource("shop.lmp", tag[color]), column * 320 + 0x83, 0x15, 1,
                              0x80808080);
         else
-            textureDrawColor((_texture *)lumpFindResource((char *)D_004662F0, tag[color]), column * 320 + 0x83, 0x15, 1,
+            textureDrawColor((_texture *)lumpFindResource("inventry.lmp", tag[color]), column * 320 + 0x83, 0x15, 1,
                              0x80808080);
     }
 }
@@ -1518,47 +1474,47 @@ void invInitSharedInterfaceTextures(void)
     char name[0x10];
     char name2[0x10];
     char tiny[0xA0];
-    inventoryLump = lumpLoad((char *)D_004662F0);
-    iconLump = lumpLoad((char *)D_00466838);
-    hudLump = lumpLoad(D_00484888);
+    inventoryLump = lumpLoad("inventry.lmp");
+    iconLump = lumpLoad("icons.lmp");
+    hudLump = lumpLoad("hud.lmp");
     for (int i = 0; i < 7; i++) {
-        sprintf(name, D_00466848, i);
+        sprintf(name, "gold0%d.tex", i);
         moneyTex[i] = INV_TEX(name);
     }
     for (int i = 0; i < 7; i++) {
-        sprintf(name2, D_00466858, i);
+        sprintf(name2, "scale0%d.tex", i);
         scaleTex[i] = INV_TEX(name2);
     }
-    invHeader = INV_TEX(D_00466868);
-    lcursor = INV_TEX(D_00466878);
-    rcursor = INV_TEX(D_00466888);
-    marble = INV_TEX(D_00466898);
-    bevel = INV_TEX(D_004668A8);
-    stage = INV_TEX(D_004668B8);
-    selectionBox[0] = INV_TEX(D_004668C8);
-    selectionBox[1] = INV_TEX(D_004668D8);
-    selectionBox[2] = INV_TEX(D_004668E8);
-    selectionBox[3] = INV_TEX(D_004668F8);
-    taskBar[0] = INV_TEX(D_00466908);
-    taskBar[1] = INV_TEX(D_00466918);
-    taskBar[2] = INV_TEX(D_00466928);
-    taskBar[3] = INV_TEX(D_00466938);
-    taskBar[4] = INV_TEX(D_00466948);
-    taskBar[5] = INV_TEX(D_00466958);
-    taskBar[6] = INV_TEX(D_00466970);
-    taskBar[7] = INV_TEX(D_00466988);
-    taskBar[8] = INV_TEX(D_004669A0);
-    taskBar[9] = INV_TEX(D_004669B8);
-    taskBar[10] = INV_TEX(D_004669D0);
-    taskBar[11] = INV_TEX(D_004669E8);
-    arrowLeft = INV_TEX(D_00466A00);
-    arrowRight = INV_TEX(D_00466A10);
+    invHeader = INV_TEX("inv_header.tex");
+    lcursor = INV_TEX("cursorleft.tex");
+    rcursor = INV_TEX("cursorright.tex");
+    marble = INV_TEX("bigback.tex");
+    bevel = INV_TEX("marblebevel.tex");
+    stage = INV_TEX("stage.tex");
+    selectionBox[0] = INV_TEX("striptop.tex");
+    selectionBox[1] = INV_TEX("stripbottom.tex");
+    selectionBox[2] = INV_TEX("stripright.tex");
+    selectionBox[3] = INV_TEX("stripleft.tex");
+    taskBar[0] = INV_TEX("tabweapon.tex");
+    taskBar[1] = INV_TEX("tabarmor.tex");
+    taskBar[2] = INV_TEX("tabmagic.tex");
+    taskBar[3] = INV_TEX("tabstats.tex");
+    taskBar[4] = INV_TEX("tabquests.tex");
+    taskBar[5] = INV_TEX("tababilities.tex");
+    taskBar[6] = INV_TEX("tabweaponglow.tex");
+    taskBar[7] = INV_TEX("tabarmorglow.tex");
+    taskBar[8] = INV_TEX("tabmagicglow.tex");
+    taskBar[9] = INV_TEX("tabstatsglow.tex");
+    taskBar[10] = INV_TEX("tabquestsglow.tex");
+    taskBar[11] = INV_TEX("tababilitiesglow.tex");
+    arrowLeft = INV_TEX("arrowleft.tex");
+    arrowRight = INV_TEX("arrowright.tex");
     for (int i = 0; i < 9; i++) {
-        sprintf(tiny, D_00466A30, iconName[i]);
+        sprintf(tiny, "tiny%s.tex", iconName[i]);
         tinyIcon[i] = INV_TEX(tiny);
     }
-    lcursor = INV_TEX(D_00466878);
-    rcursor = INV_TEX(D_00466888);
+    lcursor = INV_TEX("cursorleft.tex");
+    rcursor = INV_TEX("cursorright.tex");
 }
 
 // Starts the idle animation of the player's
@@ -1667,12 +1623,12 @@ void inventoryInit(void)
 {
     memset(inventory, 0, 0x1D0);
     for (int i = 0; i < 2; i++) {
-        inventory[i].f4C = 2;
-        inventory[i].f08 = 0x140;
-        inventory[i].f0C = 0x1C0;
-        inventory[i].f00 = 0;
-        inventory[i].f04 = 0;
-        inventory[i].f34 = -1;
+        inventory[i].mode = 2;
+        inventory[i].width = 0x140;
+        inventory[i].height = 0x1C0;
+        inventory[i].x = 0;
+        inventory[i].y = 0;
+        inventory[i].player = -1;
     }
 }
 
@@ -1695,39 +1651,39 @@ void inventoryGridDropItem(int p, int index, char page, int col, int row, int sc
         long long flags = d->flags;
         if (flags & 0x800000) {
             if ((unsigned char)(d->entry->weaponKind - 1) < 4)
-                sprintf(name, D_00466440);
+                sprintf(name, "inv_drop_lgwp_wd.anm");
             else if (flags & 0x20000000)
-                sprintf(name, D_00466458);
+                sprintf(name, "inv_drop_smwp_wd.anm");
             else
-                sprintf(name, D_00466470);
+                sprintf(name, "inv_drop_mdwp_wd.anm");
         } else if (flags & 0x200000) {
-            sprintf(name, D_004667B0);
+            sprintf(name, "inv_drop_chain.anm");
         } else if (d->entry->armorKind == 3) {
-            sprintf(name, D_004667C8);
+            sprintf(name, "inv_drop_sm_shield.anm");
         } else if (flags & 0x400000) {
-            sprintf(name, D_004667E0);
+            sprintf(name, "inv_drop_plate.anm");
         } else if (flags & 0x40000) {
             if ((unsigned char)(d->entry->weaponKind - 1) < 3)
-                sprintf(name, D_004664A0);
+                sprintf(name, "inv_drop_lgwp_mtl.anm");
             else if (flags & 0x20000000)
-                sprintf(name, D_004664B8);
+                sprintf(name, "inv_drop_smwp_mtl.anm");
             else
-                sprintf(name, D_004664D0);
+                sprintf(name, "inv_drop_mdwp_mtl.anm");
         } else if (flags & 0x100000) {
-            sprintf(name, D_004664E8);
+            sprintf(name, "inv_drop_leather.anm");
         } else if (flags & 0x80000) {
-            sprintf(name, D_00466500);
+            sprintf(name, "inv_drop_cloth.anm");
         } else if (flags & 0x1000000) {
-            sprintf(name, D_00466518);
+            sprintf(name, "inv_drop_potion.anm");
         } else if (flags & 0x4000000) {
-            sprintf(name, D_00466530);
+            sprintf(name, "inv_drop_jewelry.anm");
         } else if (flags & 0x2000000) {
-            sprintf(name, D_00466530);
+            sprintf(name, "inv_drop_jewelry.anm");
         } else {
-            sprintf(name, D_00466530);
+            sprintf(name, "inv_drop_jewelry.anm");
         }
         if (netPlayerIsLocal(p))
-            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, name), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), 0, 1.0f);
     }
     if (g->animSet == 7)
         inventorySwitchDualWield(p, d);
@@ -1736,7 +1692,7 @@ void inventoryGridDropItem(int p, int index, char page, int col, int row, int sc
         resetPlayerAnimations(p);
     }
     int n;
-    if (d->entry->armorKind == 8 || strstr(d->entry->name, D_004848D0))
+    if (d->entry->armorKind == 8 || strstr(d->entry->name, "spear"))
         n = d->quantity < 20 ? d->quantity : 20;
     else
         n = 1;
@@ -1785,7 +1741,7 @@ int inventoryCheckWieldingStatus(int p, item::description *d)
     if (d->entry->category == 1) {
         if (d->flags & 0x80000) {
             result = player[p].charClass != 4;
-        } else if (!strstr(d->entry->name, D_004848D8)) {
+        } else if (!strstr(d->entry->name, "circlet")) {
             if (player[p].charClass == 4)
                 result = 1;
         }
@@ -1815,7 +1771,7 @@ int inventoryCheckWieldingStatus(int p, item::description *d)
             if (d->flags & (0x8000LL << 21))
                 result = 0;
     }
-    int level = g->f058;
+    int level = g->takenLevel;
     if (level < getAttribute(d, 0xE))
         result = 2;
     if (g->attr[0] < getAttribute(d, 0xF))
@@ -1849,13 +1805,13 @@ void inventoryUnpack(int p, int screen, bool noShop)
     inventorySetAnim(p, a, 1);
     animGlobalSync(a);
     int x = screen * 320;
-    inventory[screen].f44 = x + 100.0f;
-    inventory[screen].f48 = 200.0f;
-    inventory[screen].f00 = x;
-    inventory[screen].f4C = 0;
-    inventory[screen].f34 = p;
-    inventory[screen].f38 = p;
-    statsScreen[screen].f34 = p;
+    inventory[screen].cursorX = x + 100.0f;
+    inventory[screen].cursorY = 200.0f;
+    inventory[screen].x = x;
+    inventory[screen].mode = 0;
+    inventory[screen].player = p;
+    inventory[screen].owner = p;
+    statsScreen[screen].player = p;
     if (!noShop)
         shopUnpackToGrid(p, screen, 0);
 }
@@ -1913,9 +1869,9 @@ void invShutDown(int)
     engineRemoveTask(inventoryFrameDraw);
     msgHudSetPlayerBusy(netGetLocalPlayerNm(0), 0);
     for (int i = 0; i < 2; i++) {
-        if (netPlayerIsLocal(inventory[i].f38)) {
+        if (netPlayerIsLocal(inventory[i].owner)) {
             unsigned char msg[0x190];
-            PlayerGold *g = &player[inventory[i].f38];
+            PlayerGold *g = &player[inventory[i].owner];
             int set = g->weaponSet;
             item::description *weapon = g->weaponSets[set];
             int kind = 5;
@@ -1925,7 +1881,7 @@ void invShutDown(int)
                 else
                     kind = weapon->entry->weaponKind;
             }
-            invWriteWeaponMsg(msg, inventory[i].f38, kind);
+            invWriteWeaponMsg(msg, inventory[i].owner, kind);
             netSendMessage(invMsgHandle, msg, 3);
         }
     }

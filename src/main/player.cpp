@@ -33,8 +33,7 @@ extern Point3 gameFlatCollideNormals[];
 
 extern PlayerGold player[];
 
-extern "C" {
-char *strcpy(char *dst, const char *src);
+extern "C" { char *strcpy(char *dst, const char *src);
 char *strrchr(const char *s, int c);
 unsigned int strlen(const char *s);
 int strcmp(const char *a, const char *b);
@@ -43,18 +42,9 @@ int atoi(const char *s);
 
 void gameNetKick(int a);
 
-extern const char D_00464BA8[];         // "eqcache2.hdr"
-extern const char D_00464BB8[];         // "eqcache.hdr"
-extern const char D_00464BC8[];         // "eqCache header"
-extern const char D_00464BD8[];         // "wcache.hdr"
-extern const char D_00464BE8[];         // "wCache header"
 
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
-extern const char D_004845C8[];         // "%s"
-extern const char D_00464CA8[];         // "wcache.dat"
-extern const char D_00464CB8[];         // "eqcache2.dat"
-extern const char D_00464CC8[];         // "eqcache.dat"
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 extern int drawFrameNm;
 extern int cacheLoadValid;
@@ -63,10 +53,6 @@ extern char cacheLoadName[];
 int cdIsBusy(void);
 void cdLoadAsync(char *name, void *dest, char *result, int size, int offset);
 
-extern const char D_004845B0[];         // "cloth"
-extern const char D_004845B8[];         // "%s_%s"
-extern const char D_00464BF8[], D_00464C08[], D_00464C18[], D_00464C28[], D_00464C38[];
-extern const char D_00464C48[], D_00464C58[], D_00464C68[], D_00464C80[], D_00464C98[];
 extern char *racePrefix[10];
 extern "C" char *strstr(const char *s, const char *sub);
 
@@ -77,8 +63,6 @@ extern int localPlayersAlive[4];
 extern int localNmPlayersAlive;
 extern int actionButton[4];
 extern pad netLocalPad[4];
-extern const char D_00464E18[];         // "jumpgate"
-extern const char D_004662D8[];         // "pausemenu"
 extern int gameControlPaused;
 extern char hudNetWaiting;
 extern char recallOn;
@@ -88,9 +72,6 @@ int engineTaskActive(char *name);
 int netGetCameraCustomControl(int player);
 void msgHudRecall(char c);
 
-extern const char D_00466248[], D_00466230[], D_00466220[], D_00466208[], D_004661F0[], D_004661E0[];
-extern const char D_004661C8[], D_004661B0[], D_00465F20[], D_004661A0[], D_00466190[], D_00466180[];
-extern const char D_00466170[], D_00466160[], D_00466150[], D_00466140[], D_00466130[], D_00465F08[];
 extern int healthPotionsLeft[4];    // in this order: the other way round playerGetPotionsLeft depends on the layout
 extern int manaPotionsLeft[4];
 
@@ -106,12 +87,6 @@ extern int abilityTable[5][4];          // per class: the starting attributes
 void playerRecomputeWeight(int p);
 void setupDefaultEquipment(int p);
 
-extern const char D_00464B48[];         // "dhs_idled.anm"
-extern const char D_00464B58[];         // "dha_idled.anm"
-extern const char D_00464B68[];         // "l_idled.anm"
-extern const char D_00464B78[];         // "b_idled.anm"
-extern const char D_00464B88[];         // "dw_idled.anm"
-extern const char D_00464B98[];         // "ohw_idled.anm"
 
 extern int spellButton1[4];
 extern int spellButtonUp[4];
@@ -144,11 +119,6 @@ extern char cutMode;
 extern signed char playerRecalled;
 extern signed char recallEnter;
 extern Point3 recallPos[];              // where each player stood when the recall began
-extern const char D_00465FE8[];         // "kelethin"
-extern const char D_00464DB8[];         // "gnomehub"
-extern const char D_00465FF8[];         // "beachhub"
-extern const char D_004846E0[];         // "elfhub"
-extern const char D_004846E8[];         // "airhub"
 extern void gameGetFullLevelName(char *name);
 
 // playerLogInventory moved to isolated.cpp (layout dependent).
@@ -165,7 +135,6 @@ void fxRunWeapon(item::description *d, _modelHeader *m, fxWeaponState *st, Point
 
 // From here on the global `pad` array hides the type name `pad`.
 extern struct pad pad[4];
-extern const char D_00464B58[], D_00464B68[], D_00464B78[], D_00464B88[], D_00464B98[];
 
 extern int cheatMode;
 
@@ -190,8 +159,6 @@ extern char recallOn;
 extern char interfaceOn;
 extern int gameControlPaused;
 void soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
-extern char D_00465FC8[];       // "hit_mtlplate_bludg_med.anm"
-extern char D_004845F8[];       // "fx.lmp"
 
 inline float dotXY(Point3 *a, Point3 *b) { return a->x * b->x + a->y * b->y; }
 
@@ -201,7 +168,6 @@ extern ParticleDef playerSlamParticle asm("slamParticle_007CB6E0");     // stati
 
 #include "particle.h"
 #include "insphere.h"
-extern char D_00465130[];       // "spel_cas_curelw.anm"
 
 extern ParticleDef trailParticleSpark asm("trailParticleSpark_007CB550");   // static in the unit; initialiser not decompiled
 extern ParticleDef blueSpark;
@@ -383,10 +349,10 @@ void playerInitArmorCache(void)
 {
     int size;
     int small = nmPlayers >= 2 || coreForceSmallCharacters;
-    char *name = small ? (char *)D_00464BA8 : (char *)D_00464BB8;
+    char *name = (char *)(small ? "eqcache2.hdr" : "eqcache.hdr");
     cdDirectoryLookup(name, 0, &size, 0);
     size = (size + 0x7FF) & ~0x7FF;
-    eqLumpHeader = (char *)memAlloc(size, (char *)D_00464BC8);
+    eqLumpHeader = (char *)memAlloc(size, "eqCache header");
     cdLoad(name, eqLumpHeader, size, 0);
     nmEqGroups = *(int *)eqLumpHeader;
     eqGroup = (EqGroup *)(eqLumpHeader + 4);
@@ -394,10 +360,10 @@ void playerInitArmorCache(void)
         eqGroup[i].name += (int)eqLumpHeader;
         eqGroup[i].entries = (EqEntry *)((char *)eqGroup[i].entries + (int)eqLumpHeader);
     }
-    char *wname = (char *)D_00464BD8;
+    char *wname = "wcache.hdr";
     cdDirectoryLookup(wname, 0, &size, 0);
     size = (size + 0x7FF) & ~0x7FF;
-    wLumpHeader = (char *)memAlloc(size, (char *)D_00464BE8);
+    wLumpHeader = (char *)memAlloc(size, "wCache header");
     cdLoad(wname, wLumpHeader, size, 0);
     nmWGroups = *(int *)wLumpHeader;
     wGroup = (EqGroup *)(wLumpHeader + 4);
@@ -446,7 +412,7 @@ void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **
             c->retryDelay--;
             return;
         }
-        sprintf(buf, (char *)D_004845C8, name);
+        sprintf(buf, "%s", name);
         if (eqFind(buf, c->isWeapon)) {
             cacheLoadValid = c->loaded;
             cacheLoadDelayTime = drawFrameNm;
@@ -470,9 +436,9 @@ void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **
             int modelOffset = (e[1].offset << 11) - start;
             int size = modelOffset + (e[1].size << 11);
             if (loading->isWeapon) {
-                cdLoadAsync((char *)D_00464CA8, loading->mem, &cacheCdDone, size, e[0].offset << 11);
+                cdLoadAsync("wcache.dat", loading->mem, &cacheCdDone, size, e[0].offset << 11);
             } else {
-                cdLoadAsync(loading->small ? (char *)D_00464CB8 : (char *)D_00464CC8, loading->mem, &cacheCdDone, size, start);
+                cdLoadAsync((char *)(loading->small ? "eqcache2.dat" : "eqcache.dat"), loading->mem, &cacheCdDone, size, start);
             }
             loading->modelOffset = modelOffset;
         } else {
@@ -526,7 +492,7 @@ struct ItemPages {
     char pad[0x148];
     ItemPage page[3];
 };
-// Draft, 404 of 409: f05C is cleared before hpv.healthPool (0x1a1980), and f5BF4 is a float in retail (net.h has an int; no other file uses it).
+// Draft, 404 of 409: experience is cleared before hpv.healthPool (0x1a1980), and f5BF4 is a float in retail (net.h has an int; no other file uses it).
 // The state of a new character in slot p: everything cleared, the starting values of its class (hit points and energy by
 // class, 10 energy, 500 gold, 125 weight capacity), the attributes from `stats` or from the class table.
 void playerInit(int p, int race, char *name, signed char look0, signed char look1, signed char look2, signed char look3,
@@ -571,30 +537,30 @@ void playerInit(int p, int race, char *name, signed char look0, signed char look
     player[p].carry.maxWeight = 125.0f;
     player[p].carry.weight = 0;
     player[p].abilityPoints = 0;
-    player[p].f0F1 = 0;
-    player[p].f0F2 = 1;
+    player[p].statsPlayer = 0;
+    player[p].pointsSpent = 1;
     for (int i = 63; i >= 0; i--)
         player[p].featRank[i] = 0;
     player[p].f0E4 = 0;
     player[p].f0E5 = 0;
     player[p].f0E6 = 0;
-    player[p].f0E0 = 0;
+    player[p].stunResistance = 0;
     player[p].damageMax = 2;
     player[p].damageMin = 1;
     player[p].f0DC = 1;
     player[p].attack = 11;
-    player[p].f05C = 0;
+    player[p].experience = 0;
     player[p].hpv.healthPool = 0;
-    player[p].f058 = 1;
+    player[p].takenLevel = 1;
     player[p].level = 1;
     player[p].f4560 = 0;
     player[p].creature = 0;
     player[p].f556C = -1;
-    player[p].f5568 = 0;
+    player[p].questCount = 0;
     player[p].animSet = 5;
     for (int i = 15; i >= 0; i--)
         player[p].equipped[i] = 0;
-    player[p].f5BF0 = 0;
+    player[p].figureYaw = 0;
     player[p].f5C16 = 0;
     player[p].f5BF4 = 0;
     player[p].spellButtons = 0;
@@ -713,12 +679,6 @@ extern int cheatInvulnerability;
 extern int g_BloodLevel;
 extern char netForceLocalUpdate;
 extern "C" int sprintf(char *dst, const char *fmt, ...);
-extern const char D_00465F60[];         // "knockdown2_"
-extern const char D_00465F70[];         // "knockdown1_"
-extern const char D_004846C0[];         // "a.anm"
-extern const char D_004846C8[];         // "c.anm"
-extern const char D_004846D0[];         // "b.anm"
-extern const char D_004846D8[];         // "d.anm"
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void disintegrationEffect(GameObject *o, _modelHeader *m, AnimationState *a, Point3 at, short heading, float s, float t,
                           int flag);
@@ -843,7 +803,7 @@ void Player::playerDamageHandler()
             }
         } else if (!(hurtFlags & 0x400000)) {
             if (f578 != 3 && f578 != 7 && f444 != 2) {
-                float chance = 0.04f - player[slot].f0E0 * 0.04f;
+                float chance = 0.04f - player[slot].stunResistance * 0.04f;
                 if (chance < damageTaken)
                     chance = damageTaken;
                 if ((float)syncRand() < chance * 65536.0f || (hurtFlags & 0x4000000)) {
@@ -1065,8 +1025,8 @@ void playerRecallSpell(void)
     if (cutMode || !nmPlayersAlive)
         return;
     char *level = levelName + 0x51;
-    if (strcmp(D_00465FE8, level) && strcmp(D_00464DB8, level) && strcmp(D_00465FF8, level) &&
-        strcmp(D_004846E0, level) && strcmp(D_004846E8, level)) {
+    if (strcmp("kelethin", level) && strcmp("gnomehub", level) && strcmp("beachhub", level) &&
+        strcmp("elfhub", level) && strcmp("airhub", level)) {
         for (int i = 0; i < nmPlayers; i++) {
             Creature *c = player[i].creature;
             if (c && player[i].hp > 0) {
@@ -1078,15 +1038,15 @@ void playerRecallSpell(void)
         }
         recallEnter = 1;
         if (levelFlags & 0x20000)
-            memcpy(levelName, D_00465FE8, 9);
+            memcpy(levelName, "kelethin", 9);
         else if (levelFlags & 0x10000)
-            memcpy(levelName, D_00464DB8, 9);
+            memcpy(levelName, "gnomehub", 9);
         else if (levelFlags & 0x8000)
-            memcpy(levelName, D_00465FF8, 9);
+            memcpy(levelName, "beachhub", 9);
         else if (levelFlags & 0x400)
-            memcpy(levelName, D_004846E0, 7);
+            memcpy(levelName, "elfhub", 7);
         else if (levelFlags & 0x200)
-            memcpy(levelName, D_004846E8, 7);
+            memcpy(levelName, "airhub", 7);
     } else {
         playerRecalled = 1;
         for (int i = 0; i < nmPlayers; i++)
@@ -1130,7 +1090,7 @@ void playerRecomputeAbilityModifiers(void)
             continue;
         for (int i = 0; i < 4; i++)
             g->attr[i] = g->baseAttr[i];
-        g->f0E0 = 0.0f;
+        g->stunResistance = 0.0f;
         for (int i = 0; i < 16; i++) {
             item::description *d = g->equipped[i];
             if (!d)
@@ -1139,7 +1099,7 @@ void playerRecomputeAbilityModifiers(void)
             g->attr[1] += getAttribute(d, 8);
             g->attr[2] += getAttribute(d, 9);
             g->attr[3] += getAttribute(d, 10);
-            g->f0E0 += getAttribute(d, 0x1E) * 0.01f;
+            g->stunResistance += getAttribute(d, 0x1E) * 0.01f;
         }
         for (int k = 0; k < 4; k++) {
             int bonus = g->attr[k] - 5;
@@ -1395,7 +1355,7 @@ void Player::playerRecomputeDamage(item::description *weapon, int flag)
     int dexBonus = g->attr[2] / 4;
     g->damageMin = 1;
     g->damageMax = 2;
-    g->attack = g->f058 * 20;
+    g->attack = g->takenLevel * 20;
     if (weapon) {
         item::getDamageRangeAll(weapon, &g->damageMin, &g->damageMax, flag);
         g->attack += item::getAttackBonus(weapon);
@@ -1435,7 +1395,7 @@ void Player::playerRecomputeDamage(item::description *weapon, int flag)
     } else {
         g->damageMin = strBonus + 1;
         g->damageMax = strBonus + 2;
-        g->attack = g->f058 * 20 + strBonus;
+        g->attack = g->takenLevel * 20 + strBonus;
     }
     float boost = 0;
     for (int i = 0; i < nmPlayersAlive; i++) {
@@ -1482,7 +1442,7 @@ void Player::resurectEffect()
     if (mem)
         new (mem) LightEffect(pos + Point3(0.0f, 0.0f, 36.0f), 128.0f, 128.0f, 256.0f, -50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.0f,
             f4A4 * 0.016666666f);
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00465130), player[slot].creature, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_curelw.anm"), player[slot].creature, 1.0f);
     static ParticleDef resurectParticle(0x46, 0x53, 0x4A, 0x23, 0x1F, 0x2B, 0x4B, 0x37, 0.0f, 19.6f, 0.0f, 3, 1, 8, 0);
     _modelHeader *model = modelHeader;
     int n = modelGetNmShadowPoints(model);
@@ -1647,8 +1607,8 @@ void Player::drinkPotion(int kind, int b, int c, int d)
         for (int n = 0; n < 9; n++)
             found[n] = -1;
         static char *potionType[9] = {
-            (char *)D_00465F08, (char *)D_00466130, (char *)D_00466140, (char *)D_00466150, (char *)D_00466160,
-            (char *)D_00466170, (char *)D_00466180, (char *)D_00466190, (char *)D_004661A0};
+            "leshealingpotion", "smallhealpotion", "minorhealpotion", "healingpotion", "largehealpotion",
+            "greathealpotion", "exhealingpotion", "gianthealpotion", "fullhealpotion"};
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < g->pages[2].used; j++) {
                 if (!strcmp(g->pages[2].slots[j].entry->name, potionType[i]))
@@ -1676,7 +1636,7 @@ void Player::drinkPotion(int kind, int b, int c, int d)
             g->hpv.healthPool += (float)(k + 1) * 60.0f;
             if (g->hpv.maxHp < g->hp + g->hpv.healthPool)
                 g->hpv.healthPool = g->hpv.maxHp - g->hp;
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00465130), player[slot].creature, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_curelw.anm"), player[slot].creature, 1.0f);
             if (interfaceOn && netPlayerIsLocal(slot) && invGrid) {
                 msgInventoryGridDropItem(slot, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].pad22, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].entry->category, b, c, d, 2);
             } else {
@@ -1701,8 +1661,8 @@ void Player::drinkPotion(int kind, int b, int c, int d)
         for (int n = 0; n < 9; n++)
             found[n] = -1;
         static char *potionType[9] = {
-            (char *)D_00465F20, (char *)D_004661B0, (char *)D_004661C8, (char *)D_004661E0, (char *)D_004661F0,
-            (char *)D_00466208, (char *)D_00466220, (char *)D_00466230, (char *)D_00466248};
+            "lesrejuvpotion", "smallrejuvpotion", "minorrejuvpotion", "rejuvpotion", "largerejuvpotion",
+            "greatrejuvpotion", "exrejuvpotion", "giantrejuvpotion", "fullrejuvpotion"};
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < g->pages[2].used; j++) {
                 if (!strcmp(g->pages[2].slots[j].entry->name, potionType[i]))
@@ -1730,7 +1690,7 @@ void Player::drinkPotion(int kind, int b, int c, int d)
             g->energy.pool += (float)(k + 1) * 60.0f;
             if (g->energy.max < g->energy.current + g->energy.pool)
                 g->energy.pool = g->energy.max - g->energy.current;
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00465130), player[slot].creature, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_curelw.anm"), player[slot].creature, 1.0f);
             if (interfaceOn && netPlayerIsLocal(slot) && invGrid) {
                 msgInventoryGridDropItem(slot, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].pad22, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].entry->category, b, c, d, 2);
             } else {
@@ -1756,10 +1716,10 @@ void Player::drinkPotion(int kind, int b, int c, int d)
 int playerGetPotionsLeft(int p, int mana)
 {
     static char *potionType[18] = {
-        (char *)D_00466248, (char *)D_00466230, (char *)D_00466220, (char *)D_00466208, (char *)D_004661F0,
-        (char *)D_004661E0, (char *)D_004661C8, (char *)D_004661B0, (char *)D_00465F20, (char *)D_004661A0,
-        (char *)D_00466190, (char *)D_00466180, (char *)D_00466170, (char *)D_00466160, (char *)D_00466150,
-        (char *)D_00466140, (char *)D_00466130, (char *)D_00465F08};  // .1289
+        "fullrejuvpotion", "giantrejuvpotion", "exrejuvpotion", "greatrejuvpotion", "largerejuvpotion",
+        "rejuvpotion", "minorrejuvpotion", "smallrejuvpotion", "lesrejuvpotion", "fullhealpotion",
+        "gianthealpotion", "exhealingpotion", "greathealpotion", "largehealpotion", "healingpotion",
+        "minorhealpotion", "smallhealpotion", "leshealingpotion"};  // .1289
     int left = 0;
     int first = mana ? 0 : 9;
     PlayerGold *g = &player[p];
@@ -2309,9 +2269,9 @@ void playerCheckRecallHotKey(void)
             continue;
         if (netGetCameraCustomControl(p))
             continue;
-        if (engineTaskActive((char *)D_00464E18))
+        if (engineTaskActive("jumpgate"))
             continue;
-        if (engineTaskActive((char *)D_004662D8))
+        if (engineTaskActive("pausemenu"))
             continue;
         if (pl->f530)
             continue;
