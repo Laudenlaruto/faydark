@@ -1,39 +1,11 @@
-// VICSprite::SetDefaultEntries: an animation that a character does not have is replaced by one it has. The classes are partial.
+// VICSprite::SetDefaultEntries: an animation that a character does not have is replaced by one it has.
+#define VICSPRITE_EVENTS
+#include "vicsprite.h"
 
-struct VICSpriteAnimParams {
-    float speed;                // 0x00
-    int once;                   // 0x04
-    int unknown8[2];
-    int sound;                  // 0x10
-    int soundDelay;             // 0x14
-
-    void NoSound() { soundDelay = -1; sound = -1; }
-    void Slow(float s) { speed *= s; }
-};
-
-struct VICSpriteAnimEntry {
-    int animation;              // 0x00: -1 for none
-    int unknown4;
-    VICSpriteAnimParams params; // 0x08
-    int unknown20[5];
-};
-
-class VICSprite {
-public:
-    int SetDefaultEntries();
-
-    int unknown0[102];
-    int kind;                   // 0x198
-    int unknown19C[3];
-    VICSpriteAnimEntry entries[66]; // 0x1A8
-};
-
-#ifdef NONMATCHING
-// 383/394: retail computes the addresses of the fields once, speed, sound and soundDelay in another way.
 int VICSprite::SetDefaultEntries()
 {
     for (int i = 0; i < 66; i++) {
-        if (entries[i].animation != -1)
+        if (animations[i].animation[0] != -1)
             continue;
         switch (i) {
         case 0:
@@ -60,20 +32,20 @@ int VICSprite::SetDefaultEntries()
         case 39:
         case 45:
         case 46:
-            entries[i] = entries[0];
+            animations[i] = animations[0];
             break;
         case 65:
-            if (kind == 9) {
-                entries[i] = entries[0];
- entries[i].params.once = 1;
-            } else if (entries[41].animation != -1) {
-                entries[i] = entries[41];
-                entries[i].params.speed *= 0.5f;
+            if (race == 9) {
+                    animations[i] = animations[0];
+                animations[i].type = VIPLAYBACK_ONCE;
+            } else if (animations[41].animation[0] != -1) {
+                animations[i] = animations[41];
+                animations[i].speed *= 0.5f;
             } else {
-                entries[i] = entries[0];
- entries[i].params.once = 1;
+                animations[i] = animations[0];
+            animations[i].type = VIPLAYBACK_ONCE;
             }
-            entries[i].params.NoSound();
+            animations[i].sound[0] = animations[i].sound[1] = -1;
             break;
         case 7:
         case 56:
@@ -83,8 +55,8 @@ int VICSprite::SetDefaultEntries()
         case 61:
         case 63:
         case 64:
-            entries[i] = entries[0];
- entries[i].params.once = 1;
+            animations[i] = animations[0];
+            animations[i].type = VIPLAYBACK_ONCE;
             break;
         case 23:
         case 25:
@@ -102,10 +74,10 @@ int VICSprite::SetDefaultEntries()
         case 51:
         case 52:
         case 53:
-            if (entries[23].animation != -1)
-                entries[i] = entries[23];
+            if (animations[23].animation[0] != -1)
+                animations[i] = animations[23];
             else
-                entries[i] = entries[0];
+                animations[i] = animations[0];
             break;
         case 22:
         case 24:
@@ -114,15 +86,14 @@ int VICSprite::SetDefaultEntries()
         case 32:
         case 36:
         case 40:
-            if (entries[22].animation != -1)
-                entries[i] = entries[22];
-            else if (entries[23].animation != -1)
-                entries[i] = entries[23];
+            if (animations[22].animation[0] != -1)
+                animations[i] = animations[22];
+            else if (animations[23].animation[0] != -1)
+                animations[i] = animations[23];
             else
-                entries[i] = entries[0];
+                animations[i] = animations[0];
             break;
         }
     }
     return 0;
 }
-#endif

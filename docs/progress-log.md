@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): type descriptions, the generic renderer window
+- Matched (35): __tf10GameObject, __tf5Skill, __tf5Spell, __tf11SpellCharge, __tf17SpellDiseaseTrail, __tf18SpellDiseaseShield, __tf17SpellConvertEnemy, __tf18SpellConvertUndead, __tf12SpellCyclone, __tf18SpellDiseaseEffect, __tf15SpellFireFlares, __tf9SpellBash, __tf12SpellBlessed, __tf17SpellMinorHealing, __tf18SpellAncestralCall, __tf19SpellSummonSkeleton, __tf21SpellLightningWeapons, __tf16SpellFireWeapons, __tf16SpellColdWeapons, __tf16SpellCriticalHit, __tf15SpellHolyShield, __tf12SpellHealing, __tf16SpellConeOfFrost, __tf17SpellUndeadShield, __tf26SpellSecondaryUndeadShield, __tf18SpellHammerOfWrath, __tf15SpellConeOfFire, __tf15SpellWizardBeam, __tf22SpellRangerCriticalHit, __tf15SpellShieldBash, __tf22SpellPlanarSteelEffect, ActionOccured__20VIWndGenericRendererPCc, onGetGame__16VIRealmInterfaceiiPCUsT3iPv, OnKeyDown__20VIWndGenericRendereri, SetDefaultEntries__9VICSprite.
+- web.cpp: the old drafts are gone; their functions stand in files of their own.
+
 ## 2026-12-29 (interactive): drawing of textures, playing of sprites, floors
 - Matched (15): unet_get_local_address__FP11ipaddress_t, bandwidth_process__FP11bandwidth_tUi, connection_close_internal__FP12connection_ti, Blit__8VIRasteriUiRC8VIVect2IN2316VIAlphaBlendModef, StretchBlit__8VIRasteriUiRC8VIVect2IN3316VIAlphaBlendModef, Copy__19VIStreamAudioSpriteR7VISceneP8VIRasterP13VISoundDeviceR9VICollidei, BlitEx__4VIUI9VIUITexIdG8VIVect2I16VIAlphaBlendModefUi, BlitEx__4VIUI9VIUITexIdG8VIVect2IT216VIAlphaBlendModefUi, Blit__4VIUI9VIUITexIdG8VIVect2I, Blit__4VIUI9VIUITexIdG8VIVect2IT2, floorDraw__Fv, DrawCenteredString__8VIRasteriRC8VIVect2IRC10VIColor32FPCcUi, DrawCenteredString__8VIRasteriRC8VIVect2IRC10VIColor32FPCUsUi, ProcessPlayList__9VIHSpriteiR7VIScene, ProcessPlayTiming__9VIHSpriteiR7VIScene.
 - Wrong decimals corrected in the drafts of Player::playerMove, Boat::set and SkulBoat::set.

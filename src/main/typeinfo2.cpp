@@ -134,3 +134,4 @@ void ColdArrowProjectile::key() {}
 void PoisonArrowProjectile::key() {}
 void ExplodeArrowProjectile::key() {}
 void HolyStrike::key() {}
+void GameObject::key() {}

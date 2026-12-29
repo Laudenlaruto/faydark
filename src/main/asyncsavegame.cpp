@@ -73,8 +73,9 @@ static inline int readCount()
     return count;
 }
 
-// NONMATCHING: 367 of 373 instructions in place, 8 bytes short: retail jumps from `r = 1` straight into the last case and stores
-// MC_SavingOrLoading before flareDelta and ranBrowser. Also needs a yes for `mfc0 v0,$9` at 0x2515f0 (into cycleStart, as in gameLoop).
+// NONMATCHING: everything but one branch, 8 bytes short: retail has `beqz v0` over a jump of its own, `b` with `li v1,1` in its slot (0x2514BC..0x2514C8), to the last
+// case; ours turns the branch round and needs neither. About 25 forms tried (switch, if, goto, helper function, the case's body twice).
+// Also needs a yes for `mfc0 v0,$9` at 0x2515f0 (into cycleStart, as in gameLoop).
 void asyncSaveGame(void)
 {
     unsigned short title[0x100];
@@ -93,27 +94,24 @@ again:
     }
     if (ranBrowser == 0) {
         int r;
-        if (configFormatted) {
+        if (configFormatted)
             r = 1;
-            goto browsed;
-        } else {
+        else
             r = runBrowser(textGetString("MemcardSave"));
-            switch (r) {
-            case -1:
-                goto cancel;
-            case -2:
-                ranConfig = 0;
-                goto again;
-            case 0:
-                return;
-            case 1:
-            browsed:
-                MC_SavingOrLoading = r;
-                flareDelta_00486CB4 = 8;
-                ranBrowser = r;
-                syncState = 0;
-                startProgress();
-            }
+        switch (r) {
+        case -1:
+            goto cancel;
+        case -2:
+            ranConfig = 0;
+            goto again;
+        case 0:
+            return;
+        case 1:
+            flareDelta_00486CB4 = 8;
+            ranBrowser = r;
+            MC_SavingOrLoading = r;
+            syncState = 0;
+            startProgress();
         }
     }
     flareAlpha_00486CB0 += flareDelta_00486CB4;

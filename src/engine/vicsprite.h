@@ -363,6 +363,7 @@ public:
     int Process(VICamera &camera, const VIVect3 &at, VIScene &scene);
     int SetAnimation(VICSpriteAnimID animation, int half, VIScene &scene);
     int SetItemAction(int slot, VIScene &scene);
+    int SetDefaultEntries();
     int CalcVolumeAndPan(VICamera &camera, const VIVect3 &at, float &volume, float &pan);
 
     // BPU and BPL: of the upper and the lower half of the body

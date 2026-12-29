@@ -19,6 +19,10 @@ namespace RealmService {
 class UserStats;
 class Blob;
 class MatchGameAttrs;
+#ifdef REALM_RECORD_OUTCOME
+class Player;
+class GameStats;
+#endif
 
 class RealmGatewayAPICore : public GenericAPI::GenericAPICore {
 public:
@@ -29,6 +33,10 @@ public:
 class RealmGatewayAPI {
 public:
     int getGameCode() const;
+#ifdef REALM_RECORD_OUTCOME        // only for the file that defines it
+    int recordGameOutcome(const unsigned short* session, unsigned int game, const Player* players, const GameStats* stats, unsigned int count,
+                          const GameStats* moreStats, unsigned int moreCount, void* context);
+#endif
     void onCreateAccount(unsigned int a0, int a1, unsigned short const * a2, void * a3);
     void onConsumeKey(unsigned int a0, int a1, unsigned short const * a2, void * a3);
     void onLogin(unsigned int a0, int a1, unsigned short const * a2, void * a3);
