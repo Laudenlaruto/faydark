@@ -535,9 +535,6 @@ JumpGate::~JumpGate()
     ((FxCreatureState *)&f13C)->~FxCreatureState();
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: draft of doJumpEffect, 213/510 aligned, 0x74c vs 0x7f8: the eRand constants and zoom factor are kept in
-// stack slots/$f21 in retail, and the particle and shadow loops schedule differently.
 #include "player.h"
 struct ParticleDef;
 extern ParticleDef jumpParticleJump;
@@ -549,10 +546,39 @@ void fxRunCreatureShock(_modelHeader *model, AnimationState *anim, Point3 at, sh
 void hudLetterBox(void);
 void engineSetBlur(int v);
 
+// The free-running generator, expanded where it is used, and a fraction from it.
+inline unsigned int freeRand()
+{
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return eRandState >> 16;
+}
+inline float freeRandf() { return (int)freeRand() * 0.0000152587890625f; }
+
+// The way from `b` to `a`.
+inline void between(Point3 *way, const Point3 &a, const Point3 &b)
+{
+    way->x = a.x - b.x;
+    way->y = a.y - b.y;
+    way->z = a.z - b.z;
+}
+
+// A random way, up to half a unit along each axis.
+inline void randomWay(Point3 *way)
+{
+    way->x = freeRandf() - 0.5f;
+    way->y = freeRandf() - 0.5f;
+    way->z = freeRandf() - 0.5f;
+}
+
+// How fast the camera is pulled back, for how far away it was.
+inline float zoomSpeed(float zoom) { return zoom * 1.653974f; }
+
 // The jump effect: the camera spins and pulls back, and the players' particles fly to the gate (or lightning when
 // the jump hurts).
 void doJumpEffect(int on)
 {
+    Point3 at, from, to, v;
+    short turn;
     hudNoDraw = 1;
     hudLetterBox();
     float zoom = 0.25f;
@@ -562,82 +588,53 @@ void doJumpEffect(int on)
             zoom = 1.0f;
     }
     engineSetBlur((int)(jumpGateTime * 24.0f + 80.0f));
-    gameCam->SetYaw(gameCam->GetYaw() + (int)(jumpGateTime * 186.0f * (float)on));
-    gameCam->SetZoomDistance(gameCam->GetZoomDistance() - (float)(int)(jumpGateTime * (float)on * (zoom * 1.653974f)));
+    gameCam->SetYaw(gameCam->GetYaw() + (int)(jumpGateTime * 186.0f * on));
+    gameCam->SetZoomDistance(gameCam->GetZoomDistance() - (int)(jumpGateTime * on * zoomSpeed(zoom)));
     gameCam->SetNoTargetUpdates(5);
     if (jumpGateHurtDest) {
         for (int i = 0; i < nmPlayersAlive; i++) {
-            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-            if ((eRandState >> 16) % 10 == 0) {
+            if (freeRand() % 10 == 0) {
                 Creature *c = player[playersAlive[i]].creature;
-                if (jumpHidden == 0) {
-                    Point3 off(0.0f, 0.0f, 50.0f);
-                    Point3 from(c->pos.x + off.x, c->pos.y, c->pos.z + off.z);
-                    P_StartLightning(from, jumpGatePos, 0x1EC, 4, 7.7f, 4.4f, 0x5E808080);
-                    fxRunCreatureShock(c->getModel(), &c->animation, c->pos, c->heading, &c->fx, 1.5f, c->speedScale, c->fE4,
-                                       0x5E808080);
+                if (!jumpHidden) {
+                    P_StartLightning(c->pos + Point3(0.0f, 0.0f, 50.0f), jumpGatePos, 0x1EC, 4, 7.7f, 4.4f, 0x5E808080);
+                    fxRunCreatureShock(c->getModel(), &c->animation, c->pos, c->heading, &c->fx, 1.5f, c->speedScale, c->fE4, 0x5E808080);
                 }
+                c->glow.r = c->glow.r2 = 10;
+                c->glow.g = c->glow.g2 = 10;
+                c->glow.b = c->glow.b2 = 0x80;
                 c->glow.pad = c->glow.a = 0x40;
-                c->glow.r2 = 10;
-                c->glow.r = 10;
-                c->glow.g2 = 10;
-                c->glow.g = 10;
-                c->glow.b2 = 0x80;
-                c->glow.b = 0x80;
             }
         }
     } else {
         if (jumping == 30) {
-            for (int i = nmPlayersAlive; i > 0; i--) {
-                player[playersAlive[nmPlayersAlive - i]].creature->f0FC = frameNm;
-                player[playersAlive[nmPlayersAlive - i]].creature->timers[10] = 0x78;
+            for (int i = 0; i < nmPlayersAlive; i++) {
+                player[playersAlive[i]].creature->f0FC = frameNm;
+                player[playersAlive[i]].creature->timers[10] = 120;
             }
         }
         int count = (int)(jumpGateTime * 35.0f);
         for (int i = 0; i < nmPlayersAlive; i++) {
-            Creature *c = player[playersAlive[i]].creature;
             for (int k = 0; k < 50; k++) {
-                Point3 off(0.0f, 0.0f, 50.0f);
-                Point3 from = c->pos;
-                from.x += off.x;
-                from.z += off.z;
-                Point3 to = jumpGatePos;
-                Point3 d(to.x - from.x, to.y - from.y, to.z - from.z);
-                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                float t = (int)(eRandState >> 16) * 0.0000152587890625f;
-                Point3 at(from.x + d.x * t, from.y + d.y * t, from.z + d.z * t);
-                Point3 vel;
-                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                vel.x = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
-                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                vel.y = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
-                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                vel.z = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
-                vel *= 5.0f;
-                P_AddParticle(&jumpParticleJump, &at, &vel, 0.0f);
+                from = player[playersAlive[i]].creature->pos + Point3(0.0f, 0.0f, 50.0f);
+                to = jumpGatePos;
+                between(&v, to, from);
+                at = from + v * freeRandf();
+                randomWay(&v);
+                v *= 5.0f;
+                P_AddParticle(&jumpParticleJump, &at, &v, 0.0f);
             }
+            int n = modelGetNmShadowPoints(((Player *)player[playersAlive[i]].creature)->modelHeader);
             _modelHeader *model = ((Player *)player[playersAlive[i]].creature)->modelHeader;
-            int n = modelGetNmShadowPoints(model);
             for (int k = 0; k < count; k++) {
-                Point3 spot;
-                float spotF;
-                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                Creature *p = player[playersAlive[i]].creature;
-                modelGetShadowPos(model, &p->animation, p->pos, p->heading, (int)(eRandState >> 16) % n, &spot, &spotF, 0, 1.0f);
-                Point3 vel;
-                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                vel.x = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
-                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                vel.y = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
-                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-                vel.z = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
-                vel *= 5.0f;
-                P_AddParticle(&jumpParticleJump, &spot, &vel, 0.0f);
+                Creature *c = player[playersAlive[i]].creature;
+                modelGetShadowPos(model, &c->animation, c->pos, c->heading, (int)freeRand() % n, &at, (float *)&turn, 0, 1.0f);
+                randomWay(&v);
+                v *= 5.0f;
+                P_AddParticle(&jumpParticleJump, &at, &v, 0.0f);
             }
         }
     }
 }
-#endif
 
 // Where the jump begins and ends, where the gate stands, and the particles of the unit.
 #include "particle.h"

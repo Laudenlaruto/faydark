@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Cthulu, jump gates, network receive, particles, game settings
+- Matched (14): gameSetDefaultGameConfig__Fi, gameMaybeSaveConfig__Fii, doJumpEffect__Fi, msg_run__6Cthulu, drdp_handle_segment__FP6drdp_tP8buffer_tUl, drdp_invalidate_all_endpoints_owned_by_leader__FP6drdp_tUl, drdp_receive__FP6drdp_t, drdp_receive_packet__FP6drdp_tPviPii, drdp_slave_read_route_table__FP8buffer_tP13route_table_tUl, drdp_validate_send__Fii, drawSingleParticles__Fi, P_DrawParticles__FP8Matrix34, textureInitTexture__FP12_worldHeaderP8_texturePUcPc, texLoadAlwaysLoadedPages__Fv.
+- VIEESurfCache::Deallocate had replaced the file of RemoveFromFreeMap by mistake: that file is back, Deallocate has its own.
+
 ## 2026-12-29 (interactive): jump gates, sprites' events, trails, resource files
 - Matched (23): msg_run__8JumpGate, realloc__14BlockAllocator, Decompress__9VICSFFileR6VIFileRiPPQ26VIFile7MemSegm, Parse__9VICSFFileR6VIFileR10VIESFParseR7VIScene, _GLOBAL_$D$VIMemCardStatus__FPi, _GLOBAL_$I$VIMemCardStatus__FPi, VIMovieStartup__Fii, ReadBegin__9VIObjFileRUsT1RUlRUi, WriteEnd__9VIObjFileRUi, SetTracks__17VISceneSoundTrack, OnTick__7VISetupi, Copy__12VISkinSpriteR7VISceneP8VIRasterP13VISoundDeviceR9VICollidei, Copy__13VISoundSpriteR7VISceneP8VIRasterP13VISoundDeviceR9VICollidei, Release__13VISoundSpriteR7VISceneR12VIDictionaryP8VIRasterP13VISoundDeviceR9VICollide, Release__14VISimpleSpriteR7VISceneR12VIDictionaryP8VIRasterP13VISoundDeviceR9VICollide, Render__9VITrailFxR8VIRasterR8VICamera, VITrailFxInit__FR8VIRasterR12VIDictionary, _GLOBAL_$D$VITrailFxInit__FR8VIRasterR12VIDictionary, _GLOBAL_$I$VITrailFxInit__FR8VIRasterR12VIDictionary, __static_initialization_and_destruction_0_01026F20, drawParticleEmitter__FG6Point3P11ParticleDefP19ParticleEmitterDataisbN25, Process__9VICSpriteR8VICameraRC7VIVect3R7VIScene, SetAnimation__9VICSprite15VICSpriteAnimIDiR7VIScene.
 

@@ -355,6 +355,9 @@ public:
     void setState(int newState);
     void msg_draw();
     void msg_moveCollision(GameObject **);
+#ifdef CTHULU_RUN               // cthulurun.cpp
+    void msg_run();
+#endif
 };
 
 class SeaMonster : public Creature {

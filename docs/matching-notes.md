@@ -1145,3 +1145,8 @@ inline of its own (`area(r)`).
 - An exchanged pair of registers behind a call may be the declared result of the function called: scePrintf returns void.
 - A register that seems to live too long may be an argument the draft lacks.
 - Colours in the HUD come from one macro: `(b | (r << 16 | g << 8)) | a << 24`.
+
+- A loop limit that is a separate copy set just before the loop: the source repeats the whole expression in the loop's test.
+- 0.0 in the register of a later variable: that variable was declared with the value 0.
+- Two enum members of the same type make the compiler read again after a store; int against enum does not.
+- A const static member lets a load leave a loop across calls.

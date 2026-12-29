@@ -1256,12 +1256,11 @@ static inline unsigned rgba(unsigned char r, unsigned char g, unsigned char b, u
 static inline void putPoint(Packet &pk, int x, int y, int z) { pk.setReg(GS_XYZ2, x | ((long)y << 16) | ((long)z << 32)); }
 
 #ifdef NONMATCHING
-// 510/601: the steps are retail's; it differs in how the DIRECT and GIF tags are opened and closed (retail writes the DIRECT code once, with its
-// size, and sets pk.vif last), which gives other registers down to the loop.
+// 540/601: the steps are retail's; GCC hoists two constants more out of the loop over the trails here (66 and 0x14000028), which gives other
+// registers from there on, and the first packet's end is a little different.
 // Draws the lightning bolts (each frame its fractal line goes into the two trails of the bolt, with a random seed of its own) and then all trails: the
 // VU program and the GS state, then per trail its colours and texture strip and its points in pieces of up to 32, one MSCAL each.
-struct TextureResource { int frame; char *lump; char *name; void *data; void *get() asm("get__11ResourceMap"); };
-extern TextureResource trailTexture;
+extern ResourceMap trailTexture;
 extern int trueNetFrameNm;
 extern float trailUV[10] asm("uvtab.888");
 extern char vu1swooshstart[] asm("vu1mapend");
@@ -1272,8 +1271,8 @@ static inline void refCodes(Packet &pk, void *data, long size, unsigned a, unsig
     pk.tag = pk.cur; ((unsigned long *)pk.cur)[0] = ((long)(int)data << 32) | size | 0x30000000; pk.cur[2] = a; pk.cur[3] = b; pk.cur += 4;
 }
 static inline void mscalInt(Packet &pk, int code) { pk.tag = pk.cur; ((unsigned long *)pk.cur)[0] = 0x10000000; ((unsigned long *)pk.cur)[1] = code; pk.cur += 4; }
+static inline void closeState(Packet &pk, unsigned *q) { *(unsigned long *)pk.gif |= (((unsigned long *)pk.cur - (unsigned long *)pk.gif) - 2) >> 1; *q = 0x50000000 | (((char *)pk.cur - (char *)q - 4) >> 4); unsigned char *c = (unsigned char *)pk.cur; pk.vif = q; while ((int)c & 0xF) *c++ = 0; pk.cur = (unsigned *)c; }
 static inline unsigned *startDirect(Packet &pk) { unsigned *q = pk.cur; pk.cur = q + 1; return q; }
-static inline void endDirect(Packet &pk, unsigned *q) { *q = 0x50000000 | (((char *)pk.cur - (char *)q - 4) >> 4); pk.vif = q; }
 static inline int loadProgram(Packet &pk, char *start, char *end)
 {
     int size = (end - start + 15) >> 4 << 4;
@@ -1316,9 +1315,7 @@ void drawTrails()
     pk.setReg(GS_CLAMP, 0x08000020000AL);
     pk.setReg(GS_TEST, 0x71001);
     pk.setReg(GS_DTHE, 0);
-    endDirect(pk, direct);
-    pk.closeGif();
-    pk.align();
+    closeState(pk, direct);
     pk.closeCnt();
     int program = 0x14000000 | loadProgram(pk, vu1swooshstart, vu1swooshend);
     int buffer = 0;
@@ -1385,22 +1382,21 @@ void drawTrails()
             n -= c;
             tail = (tail + c) & 0x7F;
             buffer ^= 0x200;
-            if (t->flags & 2)
+            if (t->flags & 2) {
                 mscalInt(pk, program);
-            else
+            } else {
                 mscalInt(pk, 0x14000026);
+            }
         }
     }
     pk.openTag();
     pk.put(0x10000000);
     pk.alignDirect();
-    direct = startDirect(pk);
+    unsigned *direct2 = startDirect(pk);
     pk.openGif(0, 1);
     pk.setReg(GS_CLAMP, 0);
     pk.setReg(GS_DTHE, 1);
-    endDirect(pk, direct);
-    pk.closeGif();
-    pk.align();
+    closeState(pk, direct2);
     pk.closeDma();
     unsigned long long *list = glistp;
     glistp = (unsigned long long *)pk.end();
@@ -1562,12 +1558,12 @@ void drawLines()
 // XYZ3: a vertex without a drawing kick.
 static inline void putPoint3(Packet &pk, int x, int y, int z) { pk.setReg(0xD, x | ((long)y << 16) | ((long)z << 32)); }
 
-#ifdef NONMATCHING
+// A screen coordinate in 12.4, with the offset that puts 0 in the middle of the drawing area.
+static inline int toScreen(float v) { return (int)(v * 16.0f) + 0x8000; }
 #include "texture.h"
 extern int GLISTSIZE;
 extern unsigned long long *gstart;
 
-// 470/504, same length: only the order of some instructions around the two divisions and in the four vertices differs.
 // Draws the single sprites of singleBuffer: `mode` picks the sprites whose flag bit 2 matches; the
 // packet takes the sprites of one texture and one flag set (bit 0: rotated, drawn as a quad of four vertices; bit 1: the
 // other blend mode) at a time, taking each from the buffer (tex = 0) as it goes, and is added to draw list 3 (4 when mode).
@@ -1579,12 +1575,13 @@ void drawSingleParticles(int mode)
     if (GLISTSIZE - (glistp - gstart) < 6000) {
         nmSingle = 0;
         return;
-    } while (1) {
+    }
+    while (1) {
         _texture *tex = 0;
         int key = 0;
         int i;
         for (i = 0; i < nmSingle; i++) {
-            if (singleBuffer[i].tex && ((singleBuffer[i].f1E & 4) != 0) == mode) {
+            if (singleBuffer[i].tex && mode == ((singleBuffer[i].f1E & 4) != 0)) {
                 tex = singleBuffer[i].tex;
                 key = (short)singleBuffer[i].f1E;
                 break;
@@ -1634,25 +1631,25 @@ void drawSingleParticles(int mode)
             a.y *= ia;
             a.z *= iz;
             pk.setColor(rgba(s->r, s->g, s->b, s->a));
-            int x = (int)(a.x * 16.0f) + 0x8000;
-            int y = (int)(a.y * 16.0f) + 0x8000;
+            int x = toScreen(a.x);
+            int y = toScreen(a.y);
             int z = (int)(a.z * 16.0f);
             int h = (int)(s->f0C * 16.0f * ia);
             if (s->f1E & 1) {
                 int c = (int)(icos(s->f1C) * h);
                 int sn = (int)(isin(s->f1C) * h);
-                pk.setReg(GS_UV, 0x100010);
+                pk.setUV(0x10, 0x10);
                 putPoint3(pk, x - c * 2, y - sn, z);
-                pk.setReg(GS_UV, ((tex->width - 1) << 4) | 0x100000);
+                pk.setUV((tex->width - 1) << 4, 0x10);
                 putPoint3(pk, x + sn * 2, y - c, z);
-                pk.setReg(GS_UV, ((tex->height - 1) << 20) | 0x10);
+                pk.setUV(0x10, (tex->height - 1) << 4);
                 putPoint(pk, x - sn * 2, y + c, z);
-                pk.setReg(GS_UV, ((tex->width - 1) << 4) | ((tex->height - 1) << 20));
+                pk.setUV((tex->width - 1) << 4, (tex->height - 1) << 4);
                 putPoint(pk, x + c * 2, y + sn, z);
             } else {
-                pk.setReg(GS_UV, 0x100010);
+                pk.setUV(0x10, 0x10);
                 putPoint(pk, x - h * 2, y - h, z);
-                pk.setReg(GS_UV, ((tex->width - 1) << 4) | ((tex->height - 1) << 20));
+                pk.setUV((tex->width - 1) << 4, (tex->height - 1) << 4);
                 putPoint(pk, x + h * 2, y + h, z);
             }
         }
@@ -1666,5 +1663,152 @@ void drawSingleParticles(int mode)
         drawAddToList(list, mode ? 4 : 3, tex, 0, 0);
     }
 }
-#endif
 
+extern ResourceMap particletex;
+extern char objectDrawEnable;
+extern int pushLevel;
+extern float worldScrz;
+void drawDistortionParticles(void);
+void drawTrails();
+
+// The sprite cell of a descriptor (its first part).
+struct SpriteCell {
+    int u0, v0;
+    float f08, f0C;
+    int u1, v1;
+};
+
+// Draws all particles of the frame: the trails, the single sprites, then one packet with the VU program's constants (the view, the GIF tags, the
+// descriptor list) and the particles of the global system and of every open system (each with its own matrix), then the lines and the distortion. The
+// cells of the animated rows of the texture move on first (row 4 every frame, rows 1 and 2 every other). Gives up when the display list is nearly full.
+void P_DrawParticles(Matrix34 *camera)
+{
+    if (!objectDrawEnable)
+        return;
+    if (!pushLevel)
+        drawTrails();
+    if (!gameIsPaused()) {
+        int even = !(frameNm & 1);
+        for (int i = 0; i < 32; i++) {
+            if (descListMark[i] == -1)
+                continue;
+            SpriteCell *d = (SpriteCell *)&descList[i];
+            int row = d->v0 >> 9;
+            if ((even && (row == 1 || row == 2)) || row == 4) {
+                d->u0 += 512;
+                d->u1 += 512;
+                if (d->u0 >= 8192) {
+                    d->u0 -= 8192;
+                    d->u1 -= 8192;
+                }
+            }
+        }
+    }
+    if (!pushLevel)
+        drawSingleParticles(1);
+    Packet pk(glistp);
+    Matrix44 view;
+    matMakeViewMatrix(&view, 0.99999999f, 0.46666664f, worldScrz, 1.0f, 4095.9375f, 18.0f, 1800.0f);
+    view.m[0] *= 0.00125f;
+    view.m[5] *= 0.0025f;
+    view.m[10] = view.m[10] * 0.00048828872f - 1.0f;
+    view.m[14] *= 0.00048828872f;
+    pk.openTag();
+    pk.put(0x11000000);
+    pk.alignDirect();
+    pk.direct(6);
+    pk.openGif(0, 1);
+    pk.setReg(GS_TEXFLUSH, 0);
+    pk.setReg(GS_TEX0, 0);
+    pk.setReg(GS_TEX1, 1);
+    pk.setReg(GS_TEST, 0x71001);
+    pk.setReg(GS_DIMX, 0x1212303012123030L);
+    pk.closeGif();
+    pk.put(0x13000000);
+    pk.put(0x6C8AC000);
+    Matrix44 world;
+    matMul(&world, camera, &view);
+    pk.putMatrix(world.m);
+    pk.put(32);
+    pk.put(0);
+    pk.put(0);
+    pk.putFloat((short)P_FrameNum);
+    pk.putFloat(800.0f);
+    pk.putFloat(400.0f);
+    pk.putFloat(2.3058079e+18f);
+    pk.putFloat(1.0f);
+    pk.putFloat(526336.0f);
+    pk.putFloat(526336.0f);
+    pk.putFloat(3.919929597226071e+19f);
+    pk.put(0);
+    pk.put(0x801E);
+    pk.put(0x50AB4000);
+    pk.put(0x43431);
+    pk.put(0);
+    pk.put(0x801E);
+    pk.put(0x4024C000);
+    pk.put(0x4141);
+    pk.put(0);
+    pk.put(0);
+    pk.put(0);
+    pk.closeCnt();
+    pk.ref(descList, 128);
+    pk.openTag();
+    pk.put(0x14000014);
+    pk.put(0x10000000);
+    pk.align();
+    pk.closeCnt();
+    drawPS(pk, &globalSystem);
+    for (int i = 0; i < 16; i++) {
+        if (!PS[i].id)
+            continue;
+        Matrix44 clip;
+        Matrix34 place;
+        matMul(&place, &PS[i].matrix, camera);
+        matMul(&clip, &place, &view);
+        pk.openTag();
+        pk.put(0x6C04C000);
+        pk.putMatrix(clip.m);
+        pk.put(0x1400004A);
+        pk.put(0x10000000);
+        pk.align();
+        pk.closeCnt();
+        drawPS(pk, &PS[i]);
+    }
+    Matrix44 last;
+    matMul(&last, camera, &view);
+    pk.openTag();
+    pk.put(0x6C04C000);
+    pk.putMatrix(last.m);
+    pk.put(0x1400004A);
+    pk.put(0x10000000);
+    pk.align();
+    pk.closeCnt();
+    if (GLISTSIZE - (glistp - gstart) < 3000)
+        return;
+    pk.openTag();
+    pk.alignDirect();
+    pk.direct(3);
+    pk.openGif(0, 1);
+    pk.setReg(GS_DIMX, 0x3131757531317575L);
+    pk.setReg(GS_TEX1, 0x61);
+    pk.closeGif();
+    pk.align();
+    pk.closeDma();
+    unsigned long long *list = glistp;
+    glistp = (unsigned long long *)pk.end();
+    drawAddToList(list, 4, (_texture *)particletex.get(), 0, 0);
+    if (GLISTSIZE - (glistp - gstart) < 3000) {
+        nmSingle = 0;
+        return;
+    }
+    if (!pushLevel)
+        drawSingleParticles(0);
+    nmSingle = 0;
+    if (GLISTSIZE - (glistp - gstart) < 3000)
+        return;
+    drawLines();
+    if (GLISTSIZE - (glistp - gstart) < 6000)
+        return;
+    drawDistortionParticles();
+}

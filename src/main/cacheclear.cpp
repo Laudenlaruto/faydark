@@ -219,11 +219,9 @@ void makeUnscrambleTable(void)
 #endif
 
 // An address inside a page: the offset's top bits (above bit 17) number the page in `map`, which is where that one went.
-#ifdef NONMATCHING
 #define PAGE_ADDRESS(page, map, offset) \
     ((page) + (((map)[(offset) >> 17] << 17) + ((offset) & 0x1FFFF)))
 
-// 100/101, same size: one add has its operands the other way round (the table offset plus the page).
 // The same for a page that was loaded with the level's texture pages: the offsets name a page (renumbered by `map`) and a place in it.
 void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *page)
 {
@@ -233,10 +231,9 @@ void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *
     t->f0A = -0x5805;
     int addr = t->tableAt;
     addr = (map[addr >> 17] << 17) + (addr & 0x1FFFF);
-    addr += (int)page;
+    int *table = (int *)(page + addr);
     int flags = (unsigned short)t->flags;
-    t->tableAt = addr;
-    int *table = (int *)addr;
+    t->tableAt = (int)table;
     if (flags & 1) {
         int off = *table;
         off = (map[*table >> 17] << 17) + (off & 0x1FFFF);
@@ -264,7 +261,6 @@ void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *
     }
     t->size6 = total;
 }
-#endif
 
 // Turns the offsets inside a freshly loaded texture into addresses (once: drawFrame is -1 afterwards) and works
 // out the size of its block table in 128-byte units.
@@ -306,31 +302,29 @@ extern AlwaysLoadedPage alwaysLoadedPage[];
 extern _worldHeader *world;
 void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *page);
 
-#ifdef NONMATCHING
-// 77/99 aligned, 8 bytes over: register numbering (retail keeps the address of engineCurrentLevelName in fp, loads world
-// into a0 first) and the identity-map fill counts with a decrementing pointer instead of an index.
 // Loads the textures the level wants resident from the level's .tex file and prepares them.
 void texLoadAlwaysLoadedPages(void)
 {
     for (int i = 0; i < nmAlwaysPages; i++) {
+        char name[0x70];
         int page = alwaysLoadedPage[i].page;
-        int size = (world->pages[page - world->firstPage].size + 0x7FF) & -0x800;
+        int size = world->pages[page - world->firstPage].size;
+        size = (size + 0x7FF) & -0x800;
         char *data = (char *)memAlloc(size, (char *)D_00463620);
         alwaysLoadedPage[i].data = data;
         texturePageTable[page] = i + 9;
         texturePageLoc[i + 9] = data;
-        char name[0x70];
         sprintf(name, D_00484100, engineCurrentLevelName);
         cdLoad(name, data, size, world->pages[page - world->firstPage].offset);
         unsigned char map[256];
-        for (int j = 255; j >= 0; j--)
+        for (int j = 0; j < 256; j++)
             map[j] = j;
+        int n = *(int *)data;
         _texture *tex = (_texture *)(data + 0x40);
-        for (int n = *(int *)data; n > 0; n--, tex++)
-            textureInitTexture(world, tex, map, data);
+        for (int k = 0; k < n; k++)
+            textureInitTexture(world, &tex[k], map, data);
     }
 }
-#endif
 
 extern const char D_004635E8[];     // "Assertion \"%s\" failed in %s:%d  context:%s (%x)\n"
 extern const char *context;         // what the game is doing, for the report

@@ -256,22 +256,24 @@ static inline void setLightRadius(Light *l, float f)
 #ifdef NONMATCHING
 extern ParticleDef candleParticle asm("candleParticle_007D7CE0");
 
-// NONMATCHING 150/198, size 0x30C vs 0x318: the code is retail's, but retail has two zeros where the compiler makes one of ours: that of
-// the two stores into v was allocated to s4 (saved at 0x230308 without a visible use, the stores became sw zero) and that of the test
-// w.z < 0 is loaded in the loop (0x230498); ours is one and is kept in a float register, which shifts the others.
+// Exact (198 of 198) with `w *= 1.0f`, a statement without effect on the numbers; that is why it waits here for a decision. Retail shows it was there:
+// $s4 is saved at 0x230308 and restored at 0x2305E8 but never set or read, and w.z is read three times from the stack (0x230494, 0x2304CC, 0x2304E8)
+// though its value is in a register. Both come from `w *= factor`: Candle2::msg_run has `w *= 2.0f` at the same place, there $s4 holds &w.
 // Throws a spark every frame; every fifth frame the light radius flickers (bigger when f90 is 1). Leaves the run list
 // once its counter passes 30.
 void Candle::msg_run()
 {
+    float k = 0.3f;
     for (int i = 0; i < 1; i++) {
         Point3 v;
         inSphere(this, &v);
-        v *= 0.3f;
+        v *= k;
         v.x = 0.0f;
         v.y = 0.0f;
         v.z += 3.5f;
         Point3 w;
         inSphere(this, &w);
+        w *= 1.0f;
         if (w.z < 0.0f)
             w.z = -w.z;
         w.x = pos.x;

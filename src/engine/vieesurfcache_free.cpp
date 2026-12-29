@@ -1,137 +1,33 @@
-// VIEESurfCache::Deallocate: gives a block back, and joins it with the free ones beside it.
-#include "vicontainers.h"
-#include "vimap.h"
+// srs/VIEESurfCache: removing an entry from the free map.
 
-#define PAGE 0x2000             // the size of a page of the surface memory
-#define NOBODY 0xFF             // owner of the pages that are free for any size
-
-struct VIEEBucket {
-    int address;                // 0x00
-    int size;                   // 0x04
-    int owner;                  // 0x08
-    int freeEntry;              // 0x0C: in the map of free blocks, or -1
+template <class K, class V> class VIMultiMap {
+public:
+    int Erase(int it);
 };
 
-struct VIEESurfAlloc {
-    int block;                  // 0x00
-    int bank;                   // 0x04
-    int size;                   // 0x08
+struct VIEESurf {
+    int unknown0[3];
+    int freeIt;                     // 0x0C
+    int unknown10[2];
 };
-
-struct VIEESurfCacheInfo;
 
 class VIEESurfCache {
 public:
-    int Deallocate(VIEESurfAlloc &allocation);
-    int AddToFreeMap(int block);
-    int RemoveFromFreeMap(int block);
+    int RemoveFromFreeMap(int i);
 
-    int unknown0[5];
-    int used;                   // 0x14
-    int unknown18[2];
-    VIPool<VIEEBucket> blocks;  // 0x20
-    VIMap<int, VIEESurfCacheInfo> entries;  // 0x38
-    VIMultiMap<unsigned int, int> freeMap;  // 0x4C: by bank and size
+    char pad0[0x28];
+    VIEESurf *surfaces;             // 0x28
+    char pad2C[0x4C - 0x2C];
+    VIMultiMap<unsigned int, int> freeMap; // 0x4C
 };
 
-#define RoundUp(value, unit) (((value) & ((unit) - 1)) ? (value) - ((value) & ((unit) - 1)) + (unit) : (value))
-inline int VIEESurfCache::RemoveFromFreeMap(int block)
+int VIEESurfCache::RemoveFromFreeMap(int i)
 {
-    int entry = blocks[block].freeEntry;
-    if (entry < 0)
-        return -1;
-    if (freeMap.Erase(entry) < 0)
-        return -1;
-    blocks[block].freeEntry = -1;
-    return 0;
-}
-
-int VIEESurfCache::Deallocate(VIEESurfAlloc &allocation)
-{
-    int block = allocation.block;
-    int next;
-    int page;
-    int added;
-    VIEEBucket rest;
-    if (block != blocks.Begin()) {
-        next = blocks.Prev(block);
-        if (blocks[next].freeEntry != -1 && blocks[next].owner == blocks[block].owner) {
-            if (RemoveFromFreeMap(next) < 0)
-                return -1;
-            blocks[next].size += blocks[block].size;
-            if (blocks.Erase(block) < 0)
-                return -1;
-            block = next;
-        }
-    }
-    next = blocks.Next(block);
-    if (next != blocks.End() && blocks[next].freeEntry != -1 && blocks[next].owner == blocks[block].owner) {
-        if (RemoveFromFreeMap(next) < 0)
+    int it = surfaces[i].freeIt;
+    if (it >= 0) {
+        if (freeMap.Erase(it) < 0)
             return -1;
-        blocks[block].size += blocks[next].size;
-        if (blocks.Erase(next) < 0)
-            return -1;
+        surfaces[i].freeIt = -1;
     }
-    if ((blocks[block].address & -PAGE) != blocks[block].address) {
-        page = RoundUp(blocks[block].address, PAGE);
-        if (page < blocks[block].address + blocks[block].size) {
-            rest.size = blocks[block].address + blocks[block].size - page;
-            rest.address = page;
-            rest.owner = allocation.bank;
-            rest.freeEntry = -1;
-            blocks[block].size -= rest.size;
-            added = blocks.Insert(rest, blocks.Next(block));
-            if (added < 0)
-                return -1;
-            if (AddToFreeMap(block) < 0)
-                return -1;
-            block = added;
-        }
-    }
-    if ((blocks[block].address & -PAGE) == blocks[block].address) {
-        if (blocks[block].size >= PAGE) {
-            int size = blocks[block].size;
-            if (RoundUp(size, PAGE) != size) {
-                int end = blocks[block].address + blocks[block].size;
-                page = end & -PAGE;
-                rest.address = page;
-                rest.size = end - page;
-                rest.owner = allocation.bank;
-                rest.freeEntry = -1;
-                blocks[block].owner = NOBODY;
-                blocks[block].size -= rest.size;
-                added = blocks.Insert(rest, blocks.Next(block));
-                if (added < 0)
-                    return -1;
-                if (AddToFreeMap(added) < 0)
-                    return -1;
-            }
-            blocks[block].owner = NOBODY;
-        }
-        if (blocks[block].owner == NOBODY) {
-            if (block != blocks.Begin()) {
-                next = blocks.Prev(block);
-                if (blocks[next].freeEntry != -1 && blocks[next].owner == blocks[block].owner) {
-                    if (RemoveFromFreeMap(next) < 0)
-                        return -1;
-                    blocks[next].size += blocks[block].size;
-                    if (blocks.Erase(block) < 0)
-                        return -1;
-                    block = next;
-                }
-            }
-            next = blocks.Next(block);
-            if (next != blocks.End() && blocks[next].freeEntry != -1 && blocks[next].owner == blocks[block].owner) {
-                if (RemoveFromFreeMap(next) < 0)
-                    return -1;
-                blocks[block].size += blocks[next].size;
-                if (blocks.Erase(next) < 0)
-                    return -1;
-            }
-        }
-    }
-    if (AddToFreeMap(block) < 0)
-        return -1;
-    used -= allocation.size;
     return 0;
 }
