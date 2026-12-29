@@ -12307,3 +12307,10 @@ SetSunLight__8VIRasterRC10VIMatrix44RC16VIRasterDirLight src/engine/viraster_lig
 UploadBillboardMicro__8VIRasterPP10_sceDmaTag src/engine/viraster_lights.cpp
 UploadPerMaterial__8VIRasterPP10_sceDmaTag src/engine/viraster_lights.cpp
 UploadRasterMicro__8VIRasterPP10_sceDmaTag src/engine/viraster_lights.cpp
+setupDefaultEquipment__Fi src/main/playerequipment.cpp
+playerPlaySound__Fii src/main/playersound.cpp
+playerAllocateArmorCache__Fii src/main/playerarmor.cpp
+preCacheArmor__6Player src/main/playerarmor.cpp
+playerGlobalInit__Fv src/main/playerglobalinit.cpp
+drawAttachments__6PlayerP11_drawRecordf src/main/playerdraw.cpp
+msg_draw__6Player src/main/playerdraw.cpp

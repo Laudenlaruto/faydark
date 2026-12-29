@@ -199,7 +199,8 @@ public:
     char f452;                  // 0x452: the idle animation is looked up by name (see resetPlayerAnimations)
     char idling;                // 0x453: an idle animation is playing
 #ifdef PLAYER_MOVE               // player.cpp
-    char pad454[4];
+    char hidden;                // 0x454: the character was not drawn this frame
+    char pad455[3];
     float walkSpeed;            // 0x458: the speed of the last frame (it falls by 0.05 a frame at most)
     float walkBlend;            // 0x45C: how much of the walking animations is mixed in
     float f460;                 // 0x460
@@ -324,6 +325,9 @@ public:
     int playerAdvanceAnimation(float dt);
 #ifdef PLAYER_MOVE               // the draft in player.cpp
     int playerMove(int mode, struct pad *pd, Point3 *to);
+    void drawAttachments(struct _drawRecord *rec, float halo);
+    void playerItemScan(struct pad *p, int draw);
+    void msg_draw();
 #else
     void playerMove(int mode, struct pad *pd, Point3 *to);
 #endif

@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): the player's large functions
+- Matched (7): setupDefaultEquipment__Fi, playerPlaySound__Fii, playerAllocateArmorCache__Fii, preCacheArmor__6Player, playerGlobalInit__Fv, drawAttachments__6PlayerP11_drawRecordf, msg_draw__6Player. They stand in files of their own: inside player.cpp they shift its other functions.
+- playerdraw.cpp declares gamePlayersPresent before net.h: drawAttachments depends on it.
+
 ## 2026-12-29 (interactive): VIRaster's lights and GS packets, connections
 - 28 more engine functions, 4 moved: Allocate, BlitBegin, BlitEnd, CalcMatrices, Complete, Init, InitGSRegisters, PickPrimBuffer, SetClearColor, SetDirLight, SetFogRegisters, SetGSDitherMatrix, SetGSScissoring, SetObjectBlends, SetPointLight, SetSunLight, UploadBillboardMicro, UploadPerMaterial, UploadRasterMicro, connection_has_reliable, connection_record_acks, connection_record_flush_ack, drdp_destroy, drdp_handle_block_transfer, drdp_send_reset_connection.
 - Removed: viwndmcerr.cpp, viwndmcerr_4.cpp, zl_viarray_allocate.cpp, zl_viatmosphere_weather.cpp, zl_vibbox.cpp, zl_vibig_dtors.cpp (empty now, or temporary copies that had landed by mistake).
