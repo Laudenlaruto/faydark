@@ -9,6 +9,11 @@
 
 struct VIColor32F {
     float r, g, b, a;
+
+#ifdef VIPARTICLE_COLOR_CTOR    // viparticleattributes.cpp
+    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
+    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
+#endif
 };
 
 class VIParticleAttributes {
@@ -77,7 +82,7 @@ public:
     float lifespanVar;   // 0x10
     float velocity;   // 0x14
     float velocityVar;   // 0x18
-    char pad1C[0x28 - 0x1C];
+    VIVect3 unknown1C;   // 0x1C
     float startSize;   // 0x28
     float startSizeVar;   // 0x2C
     float endSize;   // 0x30

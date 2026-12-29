@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): amx_Exec, startNewWorld, engine: files, flora, timers
+- Matched (26): SetDirection__17VIParticleEmitterRC7VIVect3, SetDMAHeaders__9VISurface, DrawSwatch__19VIRadialFloraSystemiR8VICamera, CreateSwatch__19VIRadialFloraSystemiR16VIRadialFloraLoc, ClampScale__12VIPointLightR10VIMatrix44, __20VIParticleAttributes, Init__12VICollSphereRC12VICollSphereRC10VIMatrix44, Init__9VICollRayRC9VICollRayRC10VIMatrix44, Copy__9VIObjFileR9VIObjFileRUlRUi, Copy__9VIObjFileR9VIObjFileUlRUlRUi, McErrSyncIdle__FP5VIPad, GetMonthCode__FPCc, ProcessInactiveEvents__18VISpellEventDriver, ProcessWaitEvent__18VISpellEventDriver, strFileRead, setup_main__Fv, VIEEDMASync__Fi, VIEEFileDelayTh__FiUsPv, VIEERasterDMACHandler__Fi, Handler__7VITimeri, sAlarmCallback__FiUsPv, VIDisplayScreen16__FPCcib, ClearVRAM__FUcUcUcUc, Process__9VIStation, amx_Exec, startNewWorld__Fv.
+- amx_Exec, the interpreter of the game's scripts (9,176 bytes), is exact: 131 instructions of the script language, each a label of its own, reached through the table that amx_BrowseRelocate writes into the code. startNewWorld is exact.
+- Not accepted: VIEEDMAIsBusy, whose assembly block holds ordinary instructions.
+
 ## 2026-12-29 (interactive): Engine: files, pages, dialogs, animations; names for shop, inventory and players; 73 stale drafts removed
 - Matched (19): GetLong__Q24Base7CConfigPc, GetString__Q24Base7CConfigPc, LoadFile__Q24Base7CConfigPc, GetNodeFrame__13VIHSpriteAnimiiR14VIHSpriteFrame, MemorySegmCalcSegm__6VIFile, MemorySegmRead__6VIFilePvi, MemorySegmWrite__6VIFilePCvi, FindFile__19VIFlatFileDirectoryPCc, MakeFile__19VIFlatFileDirectoryPCcT1i, _$_19VIFlatFileDirectory, Render__11VIGUIDialog, Initialize__11VIGUIObject, Render__9VIGUIPage, _$_9VIGUIPage, HandleKeyPress__18VIGUISelectionGridi, _$_18VIGUISelectionGrid, SendTo__11VIUDPSocketG13VIInetAddressiT1PCciT4iPii, SendTo__11VIUDPSocketG13VIInetAddressiT1T1iPCciPii, sceSdRemoteCallbackInit.
 - 73 stale drafts of functions that match elsewhere are gone from src/main (about 7,000 lines).

@@ -92,37 +92,33 @@ int VICollRay::Skitter(VIVect3 &v)
 }
 #endif
 
-// NONMATCHING: 9/117 identical (59/117 aligned), size 0x190 vs 0x1d4. Retail copies the x/y/z of each transformed vector
-// through pointers at `sp+4`/`sp+8` (addu with constant offsets) and keeps a second zeroed VIVect4 live across the calls;
-// ours uses plain member copies.
-#ifdef NONMATCHING
 int VICollRay::Init(const VICollRay &ray, const VIMatrix44 &m)
 {
-    VIVect4 t, d;
-    t = ray.p0 * m;
-    p0.x = t.x;
-    p0.y = t.y;
-    p0.z = t.z;
-    t = ray.p1 * m;
-    p1.x = t.x;
-    p1.y = t.y;
-    p1.z = t.z;
-    t.x = ray.origin.x;
-    t.y = ray.origin.y;
-    t.z = ray.origin.z;
-    t.w = 0.0f;
-    d = t * m;
-    d.Normalize();
-    origin.x = d.x;
-    origin.y = d.y;
-    origin.z = d.z;
+    VIVect4 at;
+    VIVect4 direction;
+    at = ray.p0 * m;
+    p0[0] = at[0];
+    p0[1] = at[1];
+    p0[2] = at[2];
+    at = ray.p1 * m;
+    p1[0] = at[0];
+    p1[1] = at[1];
+    p1[2] = at[2];
+    at[0] = ray.origin[0];
+    at[1] = ray.origin[1];
+    at[2] = ray.origin[2];
+    at[3] = 0.0f;
+    direction = at * m;
+    direction.Normalize();
+    origin[0] = direction[0];
+    origin[1] = direction[1];
+    origin[2] = direction[2];
     Precalc();
     hitTime = ray.hitTime;
     hitIndex = ray.hitIndex;
     hitNormal = ray.hitNormal;
     return 0;
 }
-#endif
 
 int VICollRay::Init(const VIVect3 &a, const VIVect3 &b)
 {

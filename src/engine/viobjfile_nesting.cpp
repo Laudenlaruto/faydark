@@ -20,6 +20,13 @@ class VIObjFile : public VIFile {
 public:
     enum FileMode { READ, WRITE, APPEND };
 
+    struct Head {
+        unsigned short type;    // 0x00
+        unsigned short version; // 0x02
+        unsigned int size;      // 0x04
+        unsigned int children;  // 0x08
+    };
+
     struct Object {
         unsigned short type;    // 0x00
         unsigned short version; // 0x02
@@ -31,6 +38,8 @@ public:
 
     int WriteBegin(unsigned short type, unsigned short version, unsigned long &at);
     int WriteEnd(unsigned int &size);
+    int Copy(VIObjFile &from, unsigned long &at, unsigned int &size);
+    int Copy(VIObjFile &from, unsigned long position, unsigned long &at, unsigned int &size);
     int ReadBegin(unsigned short &type, unsigned short &version, unsigned long &at, unsigned int &size);
 
     FileMode mode;              // 0x0C0
@@ -152,4 +161,106 @@ int VIObjFile::ReadBegin(unsigned short &type, unsigned short &version, unsigned
         return 0;
     }
     return -1;
+}
+
+int VIObjFile::Copy(VIObjFile &from, unsigned long &at, unsigned int &size)
+{
+    if (!f234 || reading)
+        return -1;
+    if (!from.f238 || from.writing)
+        return -1;
+    if (depth != -1 && objects[depth].size && !objects[depth].children)
+        return -1;
+    unsigned char *buffer = new unsigned char[4096];
+    if (!buffer)
+        return -1;
+    if (!(mode == WRITE || mode == APPEND))
+        Seek(0, SEEK_END);
+    at = Tell();
+    Head head;
+    if (from.Read(&head, sizeof(head)) < 0)
+        return -1;
+    Write(&head, sizeof(head));
+    if (depth == -1)
+        inDirectory = 1;
+    if (VIEndian != 1) {
+        VIBufferSwap(2, (unsigned char *)&head.type);
+        VIBufferSwap(2, (unsigned char *)&head.version);
+        VIBufferSwap(4, (unsigned char *)&head.size);
+        VIBufferSwap(4, (unsigned char *)&head.children);
+    }
+    size = head.size + sizeof(head);
+    unsigned long left = head.size;
+    while (left >= 4096) {
+        left -= 4096;
+        from.Read(buffer, 4096);
+        Write(buffer, 4096);
+    }
+    if (left) {
+        from.Read(buffer, left);
+        Write(buffer, left);
+    }
+    if (from.depth >= 0) {
+        from.objects[from.depth].left -= head.size;
+        from.objects[from.depth].left -= sizeof(head);
+    }
+    if (depth == -1) {
+        numObjects++;
+    } else {
+        objects[depth].size += head.size;
+        objects[depth].size += sizeof(head);
+        objects[depth].children++;
+    }
+    delete[] buffer;
+    return 0;
+}
+
+int VIObjFile::Copy(VIObjFile &from, unsigned long position, unsigned long &at, unsigned int &size)
+{
+    if (!f234 || reading)
+        return -1;
+    if (!from.f238 || from.writing)
+        return -1;
+    if (depth != -1 && objects[depth].size && !objects[depth].children)
+        return -1;
+    unsigned char *buffer = new unsigned char[4096];
+    if (!buffer)
+        return -1;
+    from.depth = -1;
+    if (from.Seek(position, SEEK_BEGIN) < 0)
+        return -1;
+    if (!(mode == WRITE || mode == APPEND))
+        Seek(0, SEEK_END);
+    at = Tell();
+    Head head;
+    if (from.Read(&head, sizeof(head)) < 0)
+        return -1;
+    Write(&head, sizeof(head));
+    if (depth == -1)
+        inDirectory = 1;
+    if (VIEndian != 1) {
+        VIBufferSwap(2, (unsigned char *)&head.type);
+        VIBufferSwap(2, (unsigned char *)&head.version);
+        VIBufferSwap(4, (unsigned char *)&head.size);
+        VIBufferSwap(4, (unsigned char *)&head.children);
+    }
+    unsigned long left = head.size;
+    while (left >= 4096) {
+        left -= 4096;
+        from.Read(buffer, 4096);
+        Write(buffer, 4096);
+    }
+    if (left) {
+        from.Read(buffer, left);
+        Write(buffer, left);
+    }
+    if (depth == -1) {
+        numObjects++;
+    } else {
+        objects[depth].size += head.size;
+        objects[depth].size += sizeof(head);
+        objects[depth].children++;
+    }
+    delete[] buffer;
+    return 0;
 }

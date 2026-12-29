@@ -70,10 +70,13 @@ public:
 
     int unknown38[83];
     int animation;              // 0x184
+
+    int HasTripped(int trigger);
 };
 
 class VICSprite : public VIHSprite {
 public:
+    int IsActionComplete(int action);
     int SetAction(VICSpriteAnimID action, VIScene &scene);
     int SetAttackAction(VICSpriteAttachSlot slot, VIScene &scene);
     int SetAttackAltAction(VICSpriteAttachSlot slot, VIScene &scene);
@@ -313,7 +316,10 @@ public:
     int target;                 // 0x0C
     int numTargets;             // 0x10
     int targets[8];             // 0x14
-    int unknown34[5];
+    int unknown34;
+    long startTime;             // 0x38
+    int castTime;               // 0x40
+    int hitTime;                // 0x44
     VILList drivers;            // 0x48
     void (*vibrate)(unsigned char, unsigned char, int, void *); // 0x54
     void *vibrateData;          // 0x58
@@ -771,25 +777,22 @@ int VISpellEventDriver::ProcessSetEmitterMotif(VISpellActiveEvent *active)
     return 0;
 }
 
-#ifdef NONMATCHING
-// Retail tests the node for zero again before deleting it, though it read from it, and leaves two delay slots empty.
 int VISpellEventDriver::ProcessInactiveEvents()
 {
-    VISpellActiveEvent *node = (VISpellActiveEvent *)inactive.head;
-    while (node->next) {
-        VISpellActiveEvent *next = (VISpellActiveEvent *)node->next;
-        if (node->emitter && node->emitter->ParticleCount() > 0) {
-            if (node->event->type == 3)
-                ProcessCreateEmitter(node, false);
+    VILNode *next;
+    for (VILNode *node = inactive.head; node->next; node = next) {
+        next = node->next;
+        VISpellActiveEvent *event = (VISpellActiveEvent *)node;
+        if (event->emitter && event->emitter->ParticleCount() > 0) {
+            if (event->event->type == 3)
+                ProcessCreateEmitter(event, false);
         } else {
-            node->Remove();
-            delete node;
+            event->Remove();
+            delete event;
         }
-        node = next;
     }
     return 0;
 }
-#endif
 
 int VISpellEventDriver::ParticleCount() const
 {
@@ -1018,4 +1021,79 @@ int VISpellEventDriver::Process()
     if (nextEvent == events->count && !active.head->next && !inactive.head->next && !wait && !lightning)
         return 0;
     return 1;
+}
+
+int VISpellEventDriver::ProcessWaitEvent()
+{
+    if (wait) {
+        switch (wait->event->id) {
+        case 0:
+            if (target == -1) {
+                delete wait;
+                wait = 0;
+            } else {
+                VISprite *sprite = scene->GetActorSpritePtr(target);
+                if (sprite) {
+                    if (sprite->type != VISPRITE_CSPRITE) {
+                        delete wait;
+                        wait = 0;
+                    } else if (action == -1 || ((VICSprite *)sprite)->IsActionComplete(action)) {
+                        delete wait;
+                        wait = 0;
+                    }
+                } else {
+                    delete wait;
+                    wait = 0;
+                }
+            }
+            break;
+        case 1:
+            if ((int)(scene->GetTime() - wait->startTime) > wait->event->value) {
+                delete wait;
+                wait = 0;
+            }
+            break;
+        case 2:
+            if ((int)(scene->GetTime() - effect->startTime) > effect->castTime) {
+                delete wait;
+                wait = 0;
+            }
+            break;
+        case 3:
+            if (target == -1) {
+                delete wait;
+                wait = 0;
+            } else {
+                VISprite *sprite = scene->GetActorSpritePtr(target);
+                if (sprite) {
+                    if (sprite->type != VISPRITE_CSPRITE) {
+                        delete wait;
+                        wait = 0;
+                    } else {
+                        int trigger = triggers[wait->event->value];
+                        if (trigger != -1 && ((VIHSprite *)sprite)->HasTripped(trigger)) {
+                            delete wait;
+                            wait = 0;
+                        }
+                    }
+                    if (wait && (int)(scene->GetTime() - wait->startTime) > wait->event->flags) {
+                        delete wait;
+                        wait = 0;
+                    }
+                } else {
+                    delete wait;
+                    wait = 0;
+                }
+            }
+            break;
+        case 4:
+            if ((int)(scene->GetTime() - effect->startTime) > effect->hitTime) {
+                delete wait;
+                wait = 0;
+            }
+            break;
+        }
+        return 0;
+    }
+    return -1;
 }

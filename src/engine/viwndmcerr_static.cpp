@@ -90,6 +90,16 @@ public:
     int unknown18[86];
 };
 
+struct VIConsolePad {
+    int unknown0;
+    float buttons[20];          // 0x04
+};
+
+class VIPad {
+public:
+    int Read(VIConsolePad &pad);
+};
+
 class VIWndMcErr : public VIWnd {
 public:
     VIWndMcErr();
@@ -128,7 +138,7 @@ public:
     VIWnd *parent;              // 0x1AC
     int mode;                   // 0x1B0
     int result;                 // 0x1B4
-    int state[21];              // 0x1B8
+    VIConsolePad last;          // 0x1B8
 };
 
 VIWndMcErr sWndMcErr;
@@ -175,7 +185,7 @@ int McErrSyncSet(const VIVect2I &position, int screen)
     sWndMcErr.parent = 0;
     sWndMcErr.result = 0;
     sWndMcErr.GotoScreen(screen);
-    memset(sWndMcErr.state, 0, sizeof(sWndMcErr.state));
+    memset(&sWndMcErr.last, 0, sizeof(sWndMcErr.last));
     return 0;
 }
 
@@ -975,4 +985,33 @@ void VIWndMcErr::DrawPrompt(int line, const unsigned short *left, const unsigned
         VIString::strcat16(text, sizeof(text), "|w");
         window.TextBox(text, half - 200, line, 400, 1, (VIUICOLOR)1, 8);
     }
+}
+
+int McErrSyncIdle(VIPad *pad)
+{
+    scePrintf("McErrSyncIdle ()\n");
+    if (sWndMcErr.screen == 10)
+        sWndMcErr.screen = 15;
+    if (sWndMcErr.screen == 11)
+        sWndMcErr.screen = 50;
+    scePrintf("VIWndMcErr :: OnDrawSelf(mScreen = %d)\n", sWndMcErr.screen);
+    sWndMcErr.ProcessScreen(0, 0, 0);
+    if (pad) {
+        VIConsolePad state;
+        if (pad->Read(state)) {
+            for (int i = 0; i < 20; i++) {
+                if ((sWndMcErr.last.buttons[i] != 0.0f) != (state.buttons[i] != 0.0f)) {
+                    if (state.buttons[i] != 0.0f) {
+                        scePrintf("VIWndMcErr::OnKeyDown(KeyCode = %d)\n", i + 128);
+                        sWndMcErr.ProcessScreen(3, i + 128, 0);
+                    } else {
+                        scePrintf("VIWndMcErr::OnKeyUp(KeyCode = %d)\n", i + 128);
+                        sWndMcErr.ProcessScreen(4, i + 128, 0);
+                    }
+                }
+            }
+            sWndMcErr.last = state;
+        }
+    }
+    return sWndMcErr.result;
 }

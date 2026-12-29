@@ -176,6 +176,8 @@ static inline bool isEmpty(int cell) { return !(cell & 4); }
 
 #ifdef NONMATCHING
 // NONMATCHING: 796 of 801 rows equal, same size: only a0 and a1 are swapped where the count of the parts is read (0x25cfac).
+// The two values are equal for the register allocator but for their lifetimes (13 and 12 instructions). Retail seems to have a tie: one instruction more
+// between the two copies in front of the loop, gone in the end. In makeLayer dx and dy stand behind the copy of the part; here that is 202 rows.
 // Puts a big piece (4 by 4 cells) wherever its pattern fits in one of the four turns: 1 = must not be free floor, 2 = must be, 3 = must be empty and
 // is taken. There are two versions of the piece, of which one is picked at random.
 void doBigUnitPlacement(int (*big)[216], char (*edges)[216], unsigned char (*pattern)[4][4], EdgingGeneral *eg, int setA, int setB, int &nPolysets,
@@ -570,8 +572,10 @@ static inline int withBit(int mask, bool set, int bit)
 
 // NONMATCHING: same size, 4851 of 4914 instructions aligned. Left are the order of the argument loads of rotate() and of the second
 // translate() of a tile's polysets (0x25f968 and 0x25f9c0: retail finishes the address of the polyset before it loads mgg), and the registers of
-// what follows up to 0x25fb30. `closed` below is never read: retail tests the neighbours of a water square and does nothing with the result
-// (0x261f58..0x261fd8).
+// what follows up to 0x25fb30: the same code is 62 rows apart when every instruction is compared exactly. Tests only, not in the code: a condition on the polyset in front of rotate() whose result is
+// not used later (it ends the block there) makes rotate() exact, and an unused read of the polyset in front of the second translate() gives that one's
+// address the order of retail (index, then base); then 17 rows are left, in 0x25f9c4..0x25fa20, where retail deals
+// with x before y. `closed` below is never read: retail tests the neighbours of a water square and does nothing with the result (0x261f58..0x261fd8).
 // Builds a random level out of megatiles: grows the layout from a start tile, copies the polysets, collision parts and lights of every tile to its
 // place, closes the borders with edging and makes the world's grids and tree. Starts again with another seed when the layout fails.
 void megatileGenerate(_worldHeader *world)

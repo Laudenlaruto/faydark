@@ -197,14 +197,6 @@ int VIRaster::GetMaterialPalSize(int pal)
     return materialPals[pal]->size;
 }
 
-#ifdef NONMATCHING
-// Register allocation differs (retail keeps the palette in a0).
-int VIRaster::GetMaterialPalEntry(int pal, int i)
-{
-    return materialPals[pal]->entries[i];
-}
-#endif
-
 int VIRaster::GetWidth(int font, char c)
 {
     return fonts[font]->GetWidth(c) + 1;

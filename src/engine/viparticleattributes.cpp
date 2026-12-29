@@ -1,10 +1,38 @@
 // Snowblind particle system: the attributes a particle definition and its motifs share (srs/VIParticleAttributes).
 #pragma implementation "viparticle.h"
+#define VIPARTICLE_COLOR_CTOR
 #include "viparticle.h"
 
 void *operator new[](unsigned int size) throw();
+extern "C" void *memset(void *to, int value, unsigned int size);
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" unsigned int VIHashResourceID(const char *name);
+
+VIParticleAttributes::VIParticleAttributes()
+{
+    memset(this, 0, sizeof(VIParticleAttributes));
+    SetFriction(0.0f);
+    SetBirthrate(100.0f);
+    SetBirthrateVar(0.0f);
+    SetLifespan(0.5f);
+    SetLifespanVar(0.0f);
+    SetVelocity(2.0f);
+    SetVelocityVar(0.0f);
+    SetStartSize(0.2f);
+    SetStartSizeVar(0.0f);
+    SetEndSize(0.2f);
+    SetEndSizeVar(0.0f);
+    SetStartColorVar(VIColor32F(0.0f, 0.0f, 0.0f, 0.0f));
+    SetEndColorVar(VIColor32F(0.0f, 0.0f, 0.0f, 0.0f));
+    SetInheritVelocity(0.0f);
+    SetDeltaSpawn(0.0f);
+    SetNozzleAxis(VIVect3(0.0f, 1.0f, 0.0f));
+    SetNozzleHprVar(VIVect3(1.0f, 1.0f, 1.0f));
+    SetGradientRepeat(1.0f);
+    SetGravityOn(0);
+    for (int i = 0; i < 32; i++)
+        SetGradientColor(i, VIColor32F(1.0f, 1.0f - i / 31.0f, 0.0f, 1.0f - i / 31.0f));
+}
 
 float VIParticleAttributes::Friction() const
 {

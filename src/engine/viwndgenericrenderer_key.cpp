@@ -224,6 +224,35 @@ static inline const char *TwoDigits(const char *number)
     return number;
 }
 
+const char *GetMonthCode(const char *name)
+{
+    if (!strcmp(name, "Jan"))
+        return "01";
+    if (!strcmp(name, "Feb"))
+        return "02";
+    if (!strcmp(name, "Mar"))
+        return "03";
+    if (!strcmp(name, "Apr"))
+        return "04";
+    if (!strcmp(name, "May"))
+        return "05";
+    if (!strcmp(name, "Jun"))
+        return "06";
+    if (!strcmp(name, "Jul"))
+        return "07";
+    if (!strcmp(name, "Aug"))
+        return "08";
+    if (!strcmp(name, "Sep"))
+        return "09";
+    if (!strcmp(name, "Oct"))
+        return "10";
+    if (!strcmp(name, "Nov"))
+        return "11";
+    if (!strcmp(name, "Dec"))
+        return "12";
+    return "00";
+}
+
 WString MakeBirthdayString(const char *day, const char *month, const char *year)
 {
     const char *code = GetMonthCode(month);

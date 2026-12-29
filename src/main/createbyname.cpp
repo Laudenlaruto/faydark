@@ -26,9 +26,11 @@ void *blockAlloc(int size);
 #include "vec.h"
 
 #ifdef NONMATCHING
-// 3891 of 3900 (needs -finline-functions). Left: (1) PowderKeg and PowderKegSnow (0x0014EB80 to 0x0014EC4C): retail takes the new object to the end through a second
-// register (0x0014EBE8 b 0x14FB14 with move v0,s0; when there is no memory 0x0014FB10 move v0,zero), as it does for the kinds whose constructor is inlined; an
-// expression round the new gives that shape for the first but then the second does not share its end.
+// 3891 of 3900. Left: PowderKeg and PowderKegSnow (0x0014EB80 to 0x0014EC4C): retail takes the new object to the end through a second register (0x0014EBE8
+// b 0x14FB14 with move v0,s0; without memory 0x0014FB10 move v0,zero), as for the kinds whose constructor is expanded, and the second keg joins the first
+// (0x0014EC44 b 0x14EBC8). Both come out exactly when the heading, the lump's name, the radius or the tags of BOTH kegs go through a function that is
+// expanded (tests only); which one it was cannot be seen in the code. Not it: one function that makes the whole keg (44 rows at best), a class of their own
+// with an expanded constructor (71; retail has no such class), default arguments (71): each copies the position, which retail does not.
 void objectAddToRunList(GameObject *o);
 void objectAddToSlowRunList(GameObject *o);
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
