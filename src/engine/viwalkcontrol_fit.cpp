@@ -7,6 +7,8 @@ public:
     virtual int Accept(int what);
 };
 
+class VICSprite;
+
 enum VIWalkAnimation {
     WALKANIMATION_STAND, WALKANIMATION_WALK, WALKANIMATION_BACK, WALKANIMATION_RUN, WALKANIMATION_TURNLEFT, WALKANIMATION_TURNRIGHT, WALKANIMATION_FALL,
     WALKANIMATION_LEFT = 10, WALKANIMATION_RIGHT, WALKANIMATION_SWIM, WALKANIMATION_FLOAT
@@ -71,6 +73,7 @@ public:
     int AutoPitch(float seconds);
     int InitIntermediate();
     int ClearForces();
+    int UpdateSprite(VICSprite &sprite, VIScene &scene);
 
     int interval;               // 0x000: milliseconds
     int longest;                // 0x004

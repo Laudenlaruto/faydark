@@ -25,6 +25,9 @@ public:
 
     VIColor32() {}
     VIColor32(unsigned char ar, unsigned char ag, unsigned char ab, unsigned char aa) { r = ar; g = ag; b = ab; a = aa; }
+#ifdef VIATMOSPHERE_LIGHTNING
+    unsigned char &operator[](int i) { return (&r)[i]; }
+#endif
 };
 
 class VILNode {
@@ -122,6 +125,9 @@ public:
     int GetMaterialPalSize(int palette);
     VIMaterial *GetMaterialPalEntry(int palette, int index);
     int SetFog(int mode, float start, float end, const VIColor32F &color);
+#ifdef VIATMOSPHERE_LIGHTNING
+    int ReleaseMaterial(int index, VIDictionary &dictionary);
+#endif
     int SetMaterial(int material);
     int SetModelView(const VIMatrix44 &matrix);
     int BeginBillboards(VIBillboard **billboard, int count);
@@ -228,6 +234,13 @@ public:
         VIParticleEmitter smoke;    // 0x420
     };
 
+#ifdef VIATMOSPHERE_LIGHTNING
+    struct SPLASH : public VILNode {
+        VIVect3 position;       // 0x010
+        float light;            // 0x01C
+        int frame;              // 0x020: of 4
+    };
+#endif
     enum WXTYPE { WX_CLEAR };
     enum SKYTYPE { SKY_0, SKY_1, SKY_2 };
 
@@ -238,6 +251,13 @@ public:
     int Init(long time, VIRaster &raster, int unused);
     void SetEffectMix(float value);
     void SetLavastormIntensity(float value);
+#endif
+#ifdef VIATMOSPHERE_LIGHTNING
+    void Clear(VIScene &scene);
+    int SetSkyColor(VIScene &scene, const VIColor32 &color);
+    int GetLightning(float *light);
+    void RecomputeLightningPatches();
+    void ClearAllFireballs();
 #endif
     int SetResources(VIScene &scene);
     int SetWeather(WXTYPE type, const bool now);

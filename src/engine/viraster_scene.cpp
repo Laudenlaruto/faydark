@@ -223,24 +223,6 @@ int VIRaster::UploadPreTrans(_sceDmaTag **tag)
 }
 #endif
 
-#ifdef NONMATCHING
-// 43/60: retail tests the types in another order.
-int VIRaster::DrawPrimBuffer(int index, int colors, int strip, unsigned int flags)
-{
-    VIPrimBuffer *buffer = primBuffers[index];
-    if (microcode != 1)
-        UploadRasterMicro(&dmaTag);
-    switch (buffer->type) {
-    case 2:
-        return DrawPrimBufferPackVUNC(index, colors, strip, flags);
-    case 4:
-    case 5:
-        return -1;
-    }
-    return -1;
-}
-#endif
-
 int VIRaster::DrawPrimBuffer(int index, int strip, float blend, unsigned int flags)
 {
     VIPrimBuffer *buffer = primBuffers[index];

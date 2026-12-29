@@ -142,7 +142,13 @@ public:
     void ResetTickPulse();
     float TickPulse() const;
     void DrawFrame(int column, int row, int width, int rows, unsigned int flags);
+#ifdef VIUIWINDOW_VSCROLL
+    void DrawFrameVScroll(int column, int row, int width, int rows, float amount);
+#endif
     const unsigned short *T(const char *text);
+#ifdef VIUIWINDOW_T16
+    const unsigned short *T(const unsigned short *text);
+#endif
     int CountLines(const unsigned short *text, int width);
     VIVect2I RowCenter(int row);
     void CopyAsteriks(unsigned short *to, int size, int count);

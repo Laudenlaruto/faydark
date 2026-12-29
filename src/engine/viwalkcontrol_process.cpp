@@ -1,4 +1,5 @@
 // VIWalkControl: how something with legs moves through a scene. The class is partial.
+#define VIWALKCONTROL_PROCESS
 #define VIVECT3_CROSS
 #include "vimath.h"
 
@@ -13,6 +14,25 @@ public:
 };
 
 static inline void SetScaled(VIVect3 &v, const VIVect3 &w, float s) { v.x = w.x * s; v.y = w.y * s; v.z = w.z * s; }
+
+enum VICSpriteAnimID { VICSPRITE_SWIM = 7 };
+
+class VIHSprite {
+public:
+    int BlendToCenterTransform(VIVect3 &center, const VIVect3 &turn, float size, const VIVect3 &place, int time, VIScene &scene);
+
+    float GetScale() const { return scale; }
+
+    int unknown0[52];
+    float scale;                // 0xD0
+};
+
+class VICSprite : public VIHSprite {
+public:
+    int SetLocomotion(VICSpriteAnimID animation, VIScene &scene);
+};
+
+class VICSprite;
 
 enum VIWalkAnimation {
     WALKANIMATION_STAND, WALKANIMATION_WALK, WALKANIMATION_BACK, WALKANIMATION_RUN, WALKANIMATION_TURNLEFT, WALKANIMATION_TURNRIGHT, WALKANIMATION_FALL,
@@ -78,6 +98,7 @@ public:
     int AutoPitch(float seconds);
     int InitIntermediate();
     int ClearForces();
+    int UpdateSprite(VICSprite &sprite, VIScene &scene);
 
     int interval;               // 0x000: milliseconds
     int longest;                // 0x004
@@ -353,5 +374,28 @@ int VIWalkControl::UpdateLocomotion(float seconds)
         else
             now.animation = WALKANIMATION_FLOAT;
     }
+    return 0;
+}
+
+int VIWalkControl::UpdateSprite(VICSprite &sprite, VIScene &scene)
+{
+    VIVect3 center(0.0f, height * sprite.GetScale(), 0.0f);
+    VIVect3 turn;
+    VIVect3 place;
+    if (!(flags & 16))
+        sprite.SetLocomotion((VICSpriteAnimID)last.animation, scene);
+    else
+        sprite.SetLocomotion(VICSPRITE_SWIM, scene);
+    if ((now.state & WALK_UNDER) && !(now.state & WALK_SURFACE)) {
+        turn.Set(0.0f, now.angles.y, 0.0f);
+        place.Set(0.0f, 0.0f, 0.0f);
+    } else {
+        if (now.state & WALK_SURFACE)
+            place.Set(0.0f, height - height * sprite.GetScale(), 0.0f);
+        else
+            place.Set(0.0f, 0.0f, 0.0f);
+        turn.Set(0.0f, 0.0f, 0.0f);
+    }
+    sprite.BlendToCenterTransform(center, turn, 1.0f, place, 400, scene);
     return 0;
 }
