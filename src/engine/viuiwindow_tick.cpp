@@ -1,4 +1,5 @@
 // VIUIWindow: where a row is, and the arrows beside it. The classes are partial.
+#define VIVECT2I_COPY
 #include "vimath.h"
 
 class VIRaster;
@@ -43,17 +44,16 @@ public:
     int scroll;                 // 0x1C
 };
 
-#ifdef NONMATCHING
-// 36/36 instructions, but in another order.
 VIVect2I VIUIWindow::RowCenter(int row)
 {
     VIVect2I at;
-    int size = ui->font.GetHeight(ui->raster, ui->dictionary) - 4;
-    at.x = x - 8;
-    at.y = y - (height >> 1) + scroll + size * row + 5;
+    int step = ui->font.GetHeight(ui->raster, ui->dictionary) - 4;
+    at.x = x;
+    at.y = y - (height >> 1) + scroll + step * row;
+    at.x -= 8;
+    at.y += 5;
     return at;
 }
-#endif
 
 #ifdef NONMATCHING
 // RowCenter() expanded.

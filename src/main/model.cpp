@@ -246,9 +246,35 @@ void modelProcessGlows(_modelHeader *m, AnimationState *anim, Matrix34 *world)
     }
 }
 
-#ifdef NONMATCHING
-// 81/116 aligned, same size: retail numbers pos/n/dir as s1/s2/s3 (ours n/pos), plus the operand order of the first
-// `base + n * 52` (as in modelGetAttachmentMatrix); the arithmetic is right.
+void matPostRot(Matrix33 *m, int axis, short angle);
+float icos(int a);
+float isin(int a);
+
+inline Point3 &operator*=(Point3 &a, float s)
+{
+    a.x *= s;
+    a.y *= s;
+    a.z *= s;
+    return a;
+}
+
+inline Point3 &operator+=(Point3 &a, const Point3 &b)
+{
+    a.x += b.x;
+    a.y += b.y;
+    a.z += b.z;
+    return a;
+}
+
+// Turns a point by the angle of `c` and `s`, a model facing the other way than a character.
+static inline void turnAbout(Point3 *p, float c, float s)
+{
+    float x = -p->x;
+    float y = p->y;
+    p->x = x * c + y * s;
+    p->y = x * s - y * c;
+}
+
 // The position (and direction) of attachment point `n` of a character at `at` facing `heading`, scaled by `scale`.
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos,
                                Point3 *dir, float scale)
@@ -269,21 +295,13 @@ void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, Animat
     float c = icos(angle);
     float s = isin(angle);
     if (pos) {
-        float x = -(pos->x * scale);
-        float y = pos->y * scale;
-        float z = pos->z * scale;
-        pos->x = x * c + y * s + at.x;
-        pos->y = x * s - y * c + at.y;
-        pos->z = z + at.z;
+        *pos *= scale;
+        turnAbout(pos, c, s);
+        *pos += at;
     }
-    if (dir) {
-        float x = -dir->x;
-        float y = dir->y;
-        dir->x = x * c + y * s;
-        dir->y = x * s - y * c;
-    }
+    if (dir)
+        turnAbout(dir, c, s);
 }
-#endif
 
 // Turns the table offsets of a freshly loaded model into pointers.
 void modelInitModel(void *p)
@@ -756,4 +774,105 @@ _drawRecord *modelDraw(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix3
     void *list = glistp;
     glistp = pk.end();
     return drawAddToList(list, a, tex, rec, 0);
+}
+
+// The shadow points of a model: a 16-byte header with their number, then groups of 45 points, 16 bytes of VIF codes before each.
+struct ModelShadowPoint {
+    short x, y, z;              // 0x00: position in 1/16 units
+    short size;                 // 0x06: its low byte is the bone's number * 4 as well
+};
+
+struct ModelShadow {
+    int f00;
+    int nmPoints;               // 0x04
+    int f08, f0C;
+};
+
+static inline void setPoint(Point3 &p, float x, float y, float z)
+{
+    p.x = x;
+    p.y = y;
+    p.z = z;
+}
+
+static inline void matSet(Matrix33 *m, float a, float b, float c, float d, float e, float f, float g, float h, float i)
+{
+    m->m[0] = a;
+    m->m[1] = b;
+    m->m[2] = c;
+    m->m[3] = d;
+    m->m[4] = e;
+    m->m[5] = f;
+    m->m[6] = g;
+    m->m[7] = h;
+    m->m[8] = i;
+}
+
+// Where shadow point `n` of a character at `at` facing `heading` is, scaled by `scale`, with the pose of `anim`; `size` gets its size and
+// `rot` the rotation of its bone.
+void modelGetShadowPos(_modelHeader *m, AnimationState *anim, Point3 at, short heading, int n, Point3 *pos, float *size, Matrix33 *rot,
+                       float scale)
+{
+    Point3 p;
+    char *q = (char *)m + m->shadowAt * 16;
+    int nm = ((ModelShadow *)q)->nmPoints;
+    q += sizeof(ModelShadow);
+    if (n >= nm) {
+        p = Point3(0.0f, 0.0f, 0.0f);
+        if (size)
+            *size = 0.0f;
+        if (rot)
+            matIdent(rot);
+    } else {
+        q += 16;
+        q += n * sizeof(ModelShadowPoint);
+        q += n / 45 * 16;
+        ModelShadowPoint *point = (ModelShadowPoint *)q;
+        Matrix34 bone;
+        if (anim)
+            animGetBoneMatrix(anim, (unsigned char)point->size >> 2, &bone);
+        else
+            matIdent(&bone);
+        p = Point3(point->x * 0.0625f, point->y * 0.0625f, point->z * 0.0625f);
+        matTransform(&p, &bone, &p);
+        if (size)
+            *size = point->size * scale;
+        if (rot) {
+            matSet(rot, bone.m[0], bone.m[1], bone.m[2], bone.m[3], bone.m[4], bone.m[5], bone.m[6], bone.m[7], bone.m[8]);
+            matPostRot(rot, 2, heading - 0x4000);
+        }
+    }
+    int angle = heading - 0x4000;
+    float c = icos(angle);
+    float s = isin(angle);
+    float x = -p.x;
+    float y = p.y;
+    p.x = x * c + y * s;
+    p.y = x * s - y * c;
+    p *= scale;
+    p += at;
+    *pos = p;
+}
+
+// The same with a matrix, for a model without bones.
+void modelGetShadowPos(_modelHeader *m, Matrix34 *mat, int n, Point3 *pos, float *size)
+{
+    char *q = (char *)m + m->shadowAt * 16;
+    int nm = ((ModelShadow *)q)->nmPoints;
+    q += sizeof(ModelShadow);
+    if (n >= nm) {
+        Point3 zero;
+        setPoint(zero, 0.0f, 0.0f, 0.0f);
+        matTransform(pos, mat, &zero);
+        *size = 0.0f;
+    } else {
+        q += 16;
+        q += n * sizeof(ModelShadowPoint);
+        q += n / 45 * 16;
+        ModelShadowPoint *point = (ModelShadowPoint *)q;
+        Point3 at;
+        setPoint(at, point->x * 0.0625f, point->y * 0.0625f, point->z * 0.0625f);
+        matTransform(pos, mat, &at);
+        *size = point->size;
+    }
 }

@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): the rest of the start-up code, and a round of everything
+- Start-up code: 117 functions, all the game's units but SpellBlessed's (it is named after a constructor that does not match yet). Units spread over several files have
+  a file src/main/<first variable>init.cpp. Some global objects leave no code of their own and only change the tests around the next one: which of them belong to
+  a unit is not proven where retail's symbol table has several candidates.
+- tools/eecc.py tells the assembler the size of a variable it drops (retail's data has it): small ones are addressed through gp again.
+- Engine below 0x400 bytes (49): AddPlay, Begin, CalcDataSize, CalcLODLevelIndex, CalcPortalPlane, CalcZoneIndex, Clear, Init, LinkMotifBlender, Load, NetCnfCombination, OnKeyDown, Parse, Process, ReadBegin, SetTextColor, SharedInit, SwimUp, UpdateDirections, VIFreeUSocketEx, VIInitUSocketEx, VIMemCardAsyncIdle, VIMemCardDeleteFile, VIMemCardGetDir, VIMemCardPad, VIMemCardPadAsync, VIMemCardPrepare, VIMemCardReadFileAsync, VIMemCardStatus, VIMemCardUnpad, VIMemCardWriteFile, VIMemCardWriteFileAsync, VIUSocketRecvThread, Vertex, buffer_read_ip_header, drdp_endpoint_transfer, vlist_insert, vlist_remove.
+- Engine, large (12): BlitStuddedFrame__4VIUIG8VIVect2IT1G14VIUIFrameParamT3ii16VIAlphaBlendModefUc, CalcFrustum__8VICameraRC10VIMatrix44T1, Draw__10VIUIWindow, Move__13VIWalkControliR7VIScene, Process__18VISpellEventDriver, RenderBoltVertices__11VILightningR8VIRasterP7VIVect3i, Reset__6VIBolt, RowCenter__10VIUIWindowi, Update__14VIBoltHarmonici, Update__6VIBoltiR7VIVect3T2R10VIMatrix44, UpdatePhysics__13VIWalkControlf, Walk__13VIWalkControlff.
+- Drawing and world (10): worldFindWaterPatches__FP12_worldHeaderG6Point3T1PP13PolysetHeaderi, waterInit__Fv, modelGetShadowPos__FP12_modelHeaderP14AnimationStateG6Point3siP6Point3PfP8Matrix33f, modelGetShadowPos__FP12_modelHeaderP8Matrix34iP6Point3Pf, modelGetCharAttachmentPos__FP12_modelHeaderG6Point3sP14AnimationStateiP6Point3T5f, padGetUnprocessedData__FiP18padUnprocessedData, padProcessData__FP3padP18padUnprocessedDataP12padStateData, worldInitWorld__FP12_worldHeader, worldRunWater__FP12_worldHeader, worldPrecacheWorld__FP12_worldHeaderP8Matrix34.
+- Objects (9): msg_run__4Trap, msg_run__12FallPlatform, findPath__12FallPlatformi, msg_run__11FloorSwitch, msg_run__5Chest, msg_poke__5Chesti, msg_run__7IceBall, msg_run__5Torch, __6SpiderG6Point3sPPc.
+
 ## 2026-12-29 (interactive): small round
 - Matched (9): msg_run__9AutoChest, CreateDefaultResources__8VIRaster, SetDefaultLights__8VIRasterRC10VIMatrix44, Clear__8VIRaster, DebugResources__8VIRaster, DrawString__8VIRasteriRC8VIVect2IRC10VIColor32FPCUs, DrawString__8VIRasteriRC8VIVect2IRC10VIColor32FPCc, modelDrawHalo__FP6PacketP12_modelHeadercP7HaloDefi, drawWorldParticleEmitter__FP13PolysetHeader.
 

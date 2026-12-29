@@ -34,7 +34,7 @@ public:
     const unsigned short *T(const unsigned short *text);
     unsigned short *T(unsigned short id);
     void ResetTickPulse();
-    long CountLines(const unsigned short *a0, int a1);
+    int CountLines(const unsigned short *a0, int a1);
     int IsOpening() const;
     int IsOpen() const;
     void Open(bool now);
@@ -130,7 +130,7 @@ int VIUIWindow::TextBox(const unsigned short *a0, int a1, int a2, int a3, int a4
     return TextBox(a0, a1, a2, a3, a4, colors[a5], a6);
 }
 
-long VIUIWindow::CountLines(const unsigned short *a0, int a1)
+int VIUIWindow::CountLines(const unsigned short *a0, int a1)
 {
-    return TextBox(a0, 0, 0, a1, 0x100, colors[0], -1);
+    return TextBox(a0, 0, 0, a1, 0x100, (VIUICOLOR)0, -1);
 }

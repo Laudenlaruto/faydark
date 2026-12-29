@@ -37,8 +37,8 @@ public:
 
 class VIUIWindow {
 public:
-    int Text(const unsigned short *text, int x, int row, const VIColor32F &color, unsigned int flags);
-    int Text(const unsigned short *text, int x, int row, VIUICOLOR color, unsigned int flags);
+    void Text(const unsigned short *text, int x, int row, const VIColor32F &color, unsigned int flags);
+    void Text(const unsigned short *text, int x, int row, VIUICOLOR color, unsigned int flags);
     int TextBox(const unsigned short *text, int x, int row, int width, int rows, const VIColor32F &color, unsigned int flags);
 
     VIUI *ui;                   // 0x000
@@ -56,7 +56,7 @@ public:
 
 #ifdef NONMATCHING
 // Retail calculates the place and the colour, stores them and does not use them (0x103f344 to 0x103f404); this compiler leaves such stores out.
-int VIUIWindow::Text(const unsigned short *text, int column, int row, const VIColor32F &color, unsigned int flags)
+void VIUIWindow::Text(const unsigned short *text, int column, int row, const VIColor32F &color, unsigned int flags)
 {
     VIVect2I corner;
     int step = ui->font.GetHeight(ui->raster, ui->dictionary) - 4;
@@ -67,11 +67,11 @@ int VIUIWindow::Text(const unsigned short *text, int column, int row, const VICo
     VIColor32F faded = color;
     float out = 1.0f - fade;
     faded.a *= 1.0f - out * out;
-    return TextBox(text, column, row, 640, 1, color, flags);
+    TextBox(text, column, row, 640, 1, color, flags);
 }
 
-int VIUIWindow::Text(const unsigned short *text, int column, int row, VIUICOLOR color, unsigned int flags)
+void VIUIWindow::Text(const unsigned short *text, int column, int row, VIUICOLOR color, unsigned int flags)
 {
-    return Text(text, column, row, colors[color], flags);
+    Text(text, column, row, colors[color], flags);
 }
 #endif

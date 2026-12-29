@@ -27,7 +27,7 @@ void padInitPadIndexMap();
 extern unsigned char pad_dma_buf[];
 extern struct pad pad[4];      // the variable hides the type name: write `struct pad` after this line
 extern padStateData stateData[4];
-extern padRaw rdata_006E1CC0[4];   // the last read of each pad
+extern unsigned char rdata_006E1CC0[4][32];    // the last read of each pad, bytes as scePadRead gives them: 1 = mode, 2/3 = buttons (0 = down), 4..7 = sticks, 16/17 = pressure of L1 and R1
 extern char needActAlign[4];
 extern unsigned char actAlignData[6];
 
@@ -212,9 +212,6 @@ void padRunFrame()
 }
 
 
-#ifdef NONMATCHING
-// 124/199 aligned. Retail builds each 0.0/1.0 with `lui/mtc1 1.0; bnez; mtc1 zero` in $f0 (a float local
-// that is set to 0 when the bit is clear) and keeps the state pointer in s4 (we use s3).
 // Turns one raw read into the pad's button bits, pressures and sticks, and works out which buttons went down (and
 // auto-repeat after 20 frames, every 4th frame).
 static inline float bitValue(int b, int m)
@@ -229,19 +226,18 @@ void padProcessData(struct pad *p, padUnprocessedData *raw, padStateData *state)
         p->buttons &= ~0x800;
         startInhibit--;
     }
-    int b = p->buttons;
-    p->analogRight = bitValue(b, 0x2000);
-    p->analogLeft = bitValue(b, 0x8000);
-    p->analogUp = bitValue(b, 0x1000);
-    p->analogDown = bitValue(b, 0x4000);
-    p->analogCircle = bitValue(b, 0x20);
-    p->analogSquare = bitValue(b, 0x80);
-    p->analogTriangle = bitValue(b, 0x10);
-    p->analogCross = bitValue(b, 0x40);
+    p->analogRight = bitValue(p->buttons, 0x2000);
+    p->analogLeft = bitValue(p->buttons, 0x8000);
+    p->analogUp = bitValue(p->buttons, 0x1000);
+    p->analogDown = bitValue(p->buttons, 0x4000);
+    p->analogCircle = bitValue(p->buttons, 0x20);
+    p->analogSquare = bitValue(p->buttons, 0x80);
+    p->analogTriangle = bitValue(p->buttons, 0x10);
+    p->analogCross = bitValue(p->buttons, 0x40);
     p->analogL1 = raw->pressure0 * 0.0039215684f;
-    p->analogL2 = bitValue(b, 1);
     p->analogR1 = raw->pressure1 * 0.0039215684f;
-    p->analogR2 = bitValue(b, 2);
+    p->analogL2 = (float)(p->buttons & 1);
+    p->analogR2 = bitValue(p->buttons, 2);
     processAnalogInput(raw->rightX, raw->rightY, &p->rightX, &p->rightY);
     processAnalogInput(raw->leftX, raw->leftY, &p->leftX, &p->leftY);
     if (p->leftX > 0.8f)
@@ -252,48 +248,25 @@ void padProcessData(struct pad *p, padUnprocessedData *raw, padStateData *state)
         p->buttons |= 0x200000;
     if (p->leftY < (-0.8f))
         p->buttons |= 0x100000;
-    b = p->buttons;
-    p->pressed = p->repeat = (b ^ last) & b;
-    if (b == 0) {
-        state->heldFrames = 0;
-    } else if (b == state->buttons) {
+    p->repeat = p->pressed = (p->buttons ^ last) & p->buttons;
+    if (p->buttons && p->buttons == state->buttons) {
         state->heldFrames++;
-        if (state->heldFrames >= 21 && (state->heldFrames & 3) == 0)
+        if (state->heldFrames > 20 && (state->heldFrames & 3) == 0)
             p->repeat = p->buttons;
     } else {
         state->heldFrames = 0;
     }
-    b = p->buttons;
     if (padFilter) {
         int mask = padAcceptButton | padBackButton;
-        b = b & mask;
-        p->repeat &= mask;
+        p->analogRight = p->analogLeft = p->analogUp = p->analogDown = p->analogCircle = p->analogSquare = p->analogTriangle =
+            p->analogCross = p->analogL1 = p->analogR1 = p->analogL2 = p->analogR2 = p->rightX = p->rightY = p->leftX = p->leftY = 0.0f;
         p->pressed &= mask;
-        p->analogRight = 0;
-        p->leftY = 0;
-        p->leftX = 0;
-        p->rightY = 0;
-        p->rightX = 0;
-        p->analogR2 = 0;
-        p->analogL2 = 0;
-        p->analogR1 = 0;
-        p->analogL1 = 0;
-        p->analogCross = 0;
-        p->analogTriangle = 0;
-        p->analogSquare = 0;
-        p->analogCircle = 0;
-        p->analogDown = 0;
-        p->analogUp = 0;
-        p->analogLeft = 0;
-        p->buttons = b;
+        p->buttons &= mask;
+        p->repeat &= mask;
     }
-    state->buttons = b;
+    state->buttons = p->buttons;
 }
-#endif
 
-#ifdef NONMATCHING
-// 101/121 aligned: retail compares the id with 0x79 after a redundant `andi 0xff` (we fold it away) and recomputes the
-// address of the raw read through a chain of register copies for the final byte copies.
 // Reads one pad and converts it; returns 1 when it holds usable analog data. A pad that is not in analog mode
 // (or has to be told to enter pressure mode, or align its actuators) is configured first and reports no data.
 int padGetUnprocessedData(int index, padUnprocessedData *out)
@@ -308,15 +281,14 @@ int padGetUnprocessedData(int index, padUnprocessedData *out)
     }
     int count = 0;
     if (slot < tapCount[port])
-        count = scePadRead(port, slot, &rdata_006E1CC0[index]);
+        count = scePadRead(port, slot, (padRaw *)rdata_006E1CC0[index]);
     memset(out, 0, 8);
     out->rightX = 0x80;
     out->rightY = 0x80;
     out->leftX = 0x80;
     out->leftY = 0x80;
     if (count > 0) {
-        int id = rdata_006E1CC0[index].id;
-        if ((id & 0xF0) != 0x70) {
+        if ((rdata_006E1CC0[index][1] & 0xF0) != 0x70) {
             scePadSetMainMode(port, slot, 1, 3);
             needActAlign[index] = 1;
             return 0;
@@ -326,24 +298,23 @@ int padGetUnprocessedData(int index, padUnprocessedData *out)
             needActAlign[index] = 0;
             return 0;
         }
-        if ((id & 0xFF) != 0x79) {
+        if (rdata_006E1CC0[index][1] != 0x79) {
             if (scePadInfoPressMode(port, slot) == 1) {
                 scePadEnterPressMode(port, slot);
                 return 0;
             }
         }
-        out->buttons = ~(rdata_006E1CC0[index].buttonsLo | rdata_006E1CC0[index].buttonsHi << 8);
-        out->rightX = rdata_006E1CC0[index].rightX;
-        out->rightY = rdata_006E1CC0[index].rightY;
-        out->leftX = rdata_006E1CC0[index].leftX;
-        out->leftY = rdata_006E1CC0[index].leftY;
-        out->pressure0 = rdata_006E1CC0[index].pressure0;
-        out->pressure1 = rdata_006E1CC0[index].pressure1;
+        out->buttons = ~(rdata_006E1CC0[index][3] | rdata_006E1CC0[index][2] << 8);
+        out->rightX = rdata_006E1CC0[index][4];
+        out->rightY = rdata_006E1CC0[index][5];
+        out->leftX = rdata_006E1CC0[index][6];
+        out->leftY = rdata_006E1CC0[index][7];
+        out->pressure0 = rdata_006E1CC0[index][16];
+        out->pressure1 = rdata_006E1CC0[index][17];
         return 1;
     }
     return 0;
 }
-#endif
 
 // The pressure of one button; on the network the digital state stands in for it.
 float padGetAnalogButton(struct pad *p, int button)

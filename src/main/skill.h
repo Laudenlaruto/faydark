@@ -13,6 +13,12 @@ class GameObject;
 struct ListHead;
 struct Point3;
 
+#ifdef SKILL_CTORS              // skillsinit.cpp: the unit that has the skills
+#define SKILL_CTOR(name) name();
+#else
+#define SKILL_CTOR(name)
+#endif
+
 // Player skills: the vptr sits at 0x60 (GCC 2 puts it at the first virtual declaration).
 class Skill {
 public:
@@ -147,9 +153,9 @@ class SkillShockOfFire : public Skill { public: SkillShockOfFire();void initRamp
 class SkillFrostStorm : public Skill { public: SkillFrostStorm(); void initRamps(); int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillBlessed : public Skill { public: SkillBlessed();void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillLightningWeapons : public Skill { public: SkillLightningWeapons();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading);float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
-class SkillBlunt : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
-class SkillSlashing : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
-class SkillResistPoison : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
+class SkillBlunt : public Skill { public: SKILL_CTOR(SkillBlunt) int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
+class SkillSlashing : public Skill { public: SKILL_CTOR(SkillSlashing) int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
+class SkillResistPoison : public Skill { public: SKILL_CTOR(SkillResistPoison) int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
 class SkillPoisonRain : public Skill { public: SkillPoisonRain();void initRamps(); int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); int canCast(Creature *c); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillSummonSkeleton : public Skill { public: SkillSummonSkeleton();void initRamps();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillBash : public Skill { public: SkillBash();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading);void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };

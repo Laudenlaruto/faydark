@@ -66,7 +66,8 @@ int netSendMessage(int handle, unsigned char *buf, int len);
 int netGetNmConnectedPartners(void);
 
 #ifdef NONMATCHING
-// 190/191: only the branch after the partner count test is branch-likely in retail (0x18c1d0).
+// Exact as soon as executeAction (0x187b38, no draft yet) is defined above it, as in retail: without it 190/191, the branch after the partner
+// count test is not branch-likely (0x18c1d0).
 // Runs one frame of the scene: the actors' msg_run, the route plotter, then every action due by `time`. Waits for the other
 // players on a sync action (the time steps back one frame), and keeps the dialog actor's animation in step with the sound.
 // Returns the time to go on with.

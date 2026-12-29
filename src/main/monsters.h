@@ -438,7 +438,7 @@ public:
     ListHead list3C8;           // 0x3C8
     Wraith(Point3 pos, short h, char **tags);
     static int s_wraithCount;
-    static ListNode *s_rWraithList[];
+    static ListHead s_rWraithList[60];
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();

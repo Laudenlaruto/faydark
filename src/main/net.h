@@ -275,7 +275,7 @@ public:
     void compress(BitBufferWriter *w, struct PadFrame *in, int n);
 #else
     int f40, f44;
-    float f48;
+    int f48;                    // 0x48: how many frames so far
 #endif
     CCompress();
 };

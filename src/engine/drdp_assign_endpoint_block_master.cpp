@@ -398,3 +398,14 @@ void drdp_handle_block_transfer(drdp_t *drdp, unsigned long first)
     route_table_update_block((route_table_t *)drdp->routes, first, endpoint_get_id(drdp->f1F0));
     connection_send_uns8_uns64(drdp->f204, 34, first);
 }
+
+unsigned long endpoint_get_id(const endpoint_t *endpoint);
+void endpoint_transfer(endpoint_t *endpoint, unsigned long id, const void *data, int size);
+
+void drdp_endpoint_transfer(drdp_t *drdp, endpoint_t *endpoint, unsigned long id, const void *data, int size)
+{
+    vtree_remove((vtree_t *)drdp->endpoints, endpoint);
+    drdp_format_endpoint1(endpoint_get_id(endpoint));
+    drdp_format_endpoint2(id);
+    endpoint_transfer(endpoint, id, data, size);
+}

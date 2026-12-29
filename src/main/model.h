@@ -27,7 +27,12 @@ struct _modelHeader {
     unsigned char setsAt;       // 0x21: the chunk sets start this many 16-byte entries after the header
     unsigned char attachAt;     // 0x22: the attachment points start this many 16-byte entries after the header
     unsigned char glowAt;       // 0x23: the glow points start this many 16-byte entries after the header
+#ifdef MODEL_DRAWING
+    unsigned char shadowAt;     // 0x24: the shadow points start this many 16-byte entries after the header
+    char pad25;
+#else
     char pad24[0x26 - 0x24];
+#endif
     char nmLods;                // 0x26
     unsigned char trailAt;      // 0x27: the weapon trail's two points are at this many 16-byte entries after the header
     int tables[1];              // 0x28: offsets, made into pointers by modelInitModel; nmLods * (nmParts + 1) of them

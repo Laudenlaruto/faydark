@@ -1,7 +1,30 @@
 // Unit main/Torch.
+#define PROPS_RUN               // gameobject.h: the run functions of these objects and their fields
 #include "gameobject.h"
 #include "creature.h"
 #include "attribute.h"
+#include "lightset.h"
+#include "vec.h"
+
+// Lit torches (lit != 0) start in the 0x200 state, unlit ones in state 1.
+Torch::Torch(Point3 pos, char **tags, int lit) : GameObject(pos, 0, tags),
+      light(pos, 200, 150, 50, 0, 240.0f, 1.0f)
+{
+    f8A = lit;
+    light.castsFloorLight = 1;
+    if ((char)lit)
+        flags |= 0x200;
+    else
+        flags |= 1;
+    c28 = -16;
+    light.worldCol[0] = 0x33;
+    light.worldCol[1] = 0x27;
+    light.worldCol[2] = 0x12;
+    light.worldCol[3] = 0;
+    f88 = 0;
+    f89 = 0;
+    flags |= 0x10008;
+}
 
 // Reads whether it is lit (f8A) and sets the flag that goes with it: 0x200 when lit, 1 when not.
 int Torch::msg_load(char *buf)
@@ -31,8 +54,6 @@ Candle2::Candle2(Point3 pos) : GameObject(pos, 0, 0)
 
 void lightAdd(Light *l);
 
-#include "lightset.h"
-#include "vec.h"
 #include "insphere.h"
 
 Lamp::Lamp(Point3 pos) : GameObject(pos, 0, 0),
@@ -124,26 +145,6 @@ void Lamp::msg_draw()
 }
 
 extern _texture *haloTexture2;
-
-// Lit torches (lit != 0) start in the 0x200 state, unlit ones in state 1.
-Torch::Torch(Point3 pos, char **tags, int lit) : GameObject(pos, 0, tags),
-      light(pos, 200, 150, 50, 0, 240.0f, 1.0f)
-{
-    f8A = lit;
-    light.castsFloorLight = 1;
-    if ((char)lit)
-        flags |= 0x200;
-    else
-        flags |= 1;
-    c28 = -16;
-    light.worldCol[0] = 0x33;
-    light.worldCol[1] = 0x27;
-    light.worldCol[2] = 0x12;
-    light.worldCol[3] = 0;
-    f88 = 0;
-    f89 = 0;
-    flags |= 0x10008;
-}
 
 Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0),
       light(pos, 200, 150, 50, 0, 240.0f, 1.0f)
@@ -242,10 +243,8 @@ void Candle2::msg_run()
     f4D++;
 }
 
-#ifdef NONMATCHING
-extern ParticleDef candleParticle asm("candleParticle_007D7CE0");
-
-static inline void candleRadius(Light *l, float f)
+// How far a light reaches.
+static inline void setLightRadius(Light *l, float f)
 {
     l->radius = f;
     l->worldRadius = f;
@@ -254,19 +253,25 @@ static inline void candleRadius(Light *l, float f)
     l->worldDirZ = inv;
 }
 
-// Draft (162/196 aligned, size 0x30c vs retail 0x318): retail also saves s4 without any visible use of it.
+#ifdef NONMATCHING
+extern ParticleDef candleParticle asm("candleParticle_007D7CE0");
+
+// NONMATCHING 150/198, size 0x30C vs 0x318: the code is retail's, but retail has two zeros where the compiler makes one of ours: that of
+// the two stores into v was allocated to s4 (saved at 0x230308 without a visible use, the stores became sw zero) and that of the test
+// w.z < 0 is loaded in the loop (0x230498); ours is one and is kept in a float register, which shifts the others.
 // Throws a spark every frame; every fifth frame the light radius flickers (bigger when f90 is 1). Leaves the run list
 // once its counter passes 30.
 void Candle::msg_run()
 {
-    float k = 0.29999998f;
-    Point3 v;
-    Point3 w;
-    for (int n = 0; n < 1; n++) {
-        randSphere(this, &v);
-        v.y = v.x = 0.0f;
-        v.z = v.z * k + 3.5f;
-        randSphere(this, &w);
+    for (int i = 0; i < 1; i++) {
+        Point3 v;
+        inSphere(this, &v);
+        v *= 0.3f;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z += 3.5f;
+        Point3 w;
+        inSphere(this, &w);
         if (w.z < 0.0f)
             w.z = -w.z;
         w.x = pos.x;
@@ -279,20 +284,12 @@ void Candle::msg_run()
     }
     if (++f88 == 5) {
         f88 = 0;
-        int r;
         if (f90 == 1)
-            r = ((eRand() - 8) & 0xF) + 0x54;
+            setLightRadius(&light, (float)(int)(((eRand() - 8) & 0xF) + 84));
         else
-            r = ((eRand() - 8) & 0xF) + 0x30;
-        Light *l = &light;
-        float f = (float)r;
-        l->radius = f;
-        l->worldRadius = f;
-        float inv = 1.0f / (f * f);
-        l->intensity = inv;
-        l->worldDirZ = inv;
+            setLightRadius(&light, (float)(int)(((eRand() - 8) & 0xF) + 48));
     }
-    if (f8D > 30) {
+    if ((signed char)f8D > 30) {
         objectRemoveFromRunList(this);
         f8C = 0;
     }
@@ -310,14 +307,14 @@ void Torch::msg_draw()
     p.z = pos.z - 6.0f;
     float n = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
     int v = (int)(n * 22.0f);
-    if ((unsigned)(f8A - 3) < 2)
+    if (f8A == 3 || f8A == 4)
         p.z += 12.0f;
     f89 = 0;
     if (!f88) {
         objectAddToRunList(this);
         f88 = 1;
     }
-    if ((unsigned)(f8A - 2) < 2)
+    if (f8A == 2 || f8A == 3)
         P_FaceSprite(pos, 26.0f, (float)((v << 6) + 0x4E20), 0x7C, 0x51, 0x3E, 0x7D, haloTexture2, 0, 0);
     else
         P_FaceSprite(p, 25.0f, (float)((v << 6) + 0x36AC), 0xFA, 0x96, 0, 0x28, haloTexture2, 0, 2);
@@ -326,7 +323,7 @@ void Torch::msg_draw()
 // A creature touching the burning torch (f8A not 2 or 3) is burned every 12th frame.
 void Torch::msg_collision(GameObject *other)
 {
-    if ((other->flags & 0x40) && (signed char)f8A != 2 && (signed char)f8A != 3) {
+    if ((other->flags & 0x40) && f8A != 2 && f8A != 3) {
         if (frameNm % 12 == 0) {
             item::description d;
             setAttribute(&d, 0x15, 1, 1, 0);
@@ -335,55 +332,51 @@ void Torch::msg_collision(GameObject *other)
     }
 }
 
-#ifdef NONMATCHING
 extern ParticleDef torchParticle asm("torchParticle_007D7BA0");
 extern ParticleDef heatParticle asm("heatParticle_007D7C40");
 extern ParticleDef fireSparkParticle;
 
-// Draft: the structure follows the m2c output (spark count and spread depend on the state in f8A; every 8th frame it also
-// throws a heat particle; random flicker of the light and a rare fire spark).
-// Draft (122/504 aligned, size 0x790 vs retail 0x7e8, frame 208 vs 272): retail keeps more stack temporaries and the
-// sphere constants hoisted into callee-saved float registers.
+// The sparks of a burning torch: how many, how wide and how high depends on how it burns (f8A); every eighth frame its hot air
+// flickers, and now and then a spark flies off. Its light trembles. When nobody has drawn it for 30 frames it leaves the run list.
 void Torch::msg_run()
 {
-    int count;
-    switch (f8A) {
-    case 2: count = 3; break;
-    case 4: count = 4; break;
-    case 5: count = 3; break;
-    default: count = 1; break;
-    }
-    Point3 w;
-    Point3 v;
-    Point3 u;
-    Point3 c1;
-    Point3 t;
-    Point3 d;
-    Point3 c2;
-    Point3 s;
-    for (int n = count; n > 0; n--) {
-        randSphere(this, &v);
-        v.x *= 2.0f;
-        v.y *= 2.0f;
-        v.z = 2.0f * v.z + 4.8f;
-        randSphere(this, &w);
-        switch (f8A) {
-        case 2:
-        case 5:
-            w.x *= 10.0f; w.y *= 10.0f; w.z += 5.0f;
-            break;
-        case 3:
-            w.x *= 5.0f; w.y *= 5.0f; w.z += 10.0f;
-            break;
-        case 4:
-            w.x *= 15.0f; w.y *= 15.0f; w.z += 10.0f;
-            break;
-        case 1:
-            w.x *= 10.0f; w.y *= 10.0f;
-            break;
-        default:
-            w.x *= 4.0f; w.y *= 4.0f; w.z *= 4.0f;
-            break;
+    int count = 1;
+    if (f8A == 2)
+        count = 3;
+    else if (f8A == 3)
+        count = 1;
+    else if (f8A == 4)
+        count = 4;
+    else if (f8A == 5)
+        count = 3;
+    for (int i = 0; i < count; i++) {
+        Point3 v;
+        Point3 w;
+        inSphere(this, &v);
+        v *= 2.0f;
+        v.z += 4.8f;
+        inSphere(this, &w);
+        if (f8A == 2) {
+            w.x *= 10.0f;
+            w.y *= 10.0f;
+            w.z += 5.0f;
+        } else if (f8A == 3) {
+            w.x *= 5.0f;
+            w.y *= 5.0f;
+            w.z += 10.0f;
+        } else if (f8A == 4) {
+            w.x *= 15.0f;
+            w.y *= 15.0f;
+            w.z += 10.0f;
+        } else if (f8A == 5) {
+            w.x *= 10.0f;
+            w.y *= 10.0f;
+            w.z += 5.0f;
+        } else if (f8A == 1) {
+            w.x *= 10.0f;
+            w.y *= 10.0f;
+        } else {
+            w *= 4.0f;
         }
         if (w.z < 0.0f)
             w.z = -w.z;
@@ -394,32 +387,24 @@ void Torch::msg_run()
             P_AddParticle(&torchParticle, &w, &v, 0.25f);
         else
             P_AddParticle(&torchParticle, &w, &v, 0.0f);
-        if (!(frameNm & 7) && (unsigned)(f8A - 4) >= 2) {
-            v.z += (float)(int)eRand() * (1.0f / 65536.0f) * 20.0f;
-            randSphere(this, &t);
-            c1 = t;
-            u = c1 * 10.0f;
-            w = u;
+        if (!(frameNm & 7) && !(f8A == 4 || f8A == 5)) {
+            v.z += (float)(int)eRand() * 0.0000152587890625f * 20.0f;
+            w = randomPoint(this) * 10.0f;
             if (w.z < 0.0f)
                 w.z = -w.z;
             w += pos;
             P_AddParticle(&heatParticle, &w, &v, 0.0f);
         }
     }
-    float nz = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
-    float r = (float)((int)(nz * 22.0f) + 0xA0);
-    light.radius = r;
-    light.worldRadius = r;
-    float inv = 1.0f / (r * r);
-    light.worldDirZ = inv;
-    light.intensity = inv;
-    light.x = pos.x + ef1Noise(frameNm * 2 + (int)this * 0x19660D) * 8.0f;
-    light.y = pos.y + ef1Noise((int)this * 0x19660D + frameNm * 2 + 0x19660D) * 8.0f;
-    light.z = pos.z + ef1Noise((int)this * 0x19660D + frameNm * 2 + 0x32CC1A) * 8.0f;
-    if (f8A != 0 && f8A != 4 && eRand() < 0x31A) {
-        randSphere(this, &s);
-        c2 = s;
-        d = Point3(c2.x * 30.36f, c2.y * 30.36f, c2.z * 30.36f + 12.65f);
+    int seed = (int)this * 0x19660D;
+    float size = (float)((int)(ef1Noise(seed + frameNm * 16 + 0x7EFE41) * 22.0f) + 160);
+    setLightRadius(&light, size);
+    light.x = pos.x + ef1Noise(frameNm * 2 + seed) * 8.0f;
+    light.y = pos.y + ef1Noise(seed + frameNm * 2 + 0x19660D) * 8.0f;
+    light.z = pos.z + ef1Noise(seed + frameNm * 2 + 0x32CC1A) * 8.0f;
+    if (f8A && f8A != 4 && eRand() < 0x31A) {
+        Point3 d = randomPoint(this) * 30.36f;
+        d.z += 12.65f;
         P_AddParticle(&fireSparkParticle, &pos, &d, 0.0f);
     }
     if ((signed char)f89 > 30) {
@@ -428,4 +413,16 @@ void Torch::msg_run()
     }
     f89++;
 }
-#endif
+
+// The particles of the unit.
+#include "particle.h"
+extern ParticleDef torchParticle asm("torchParticle_007D7BA0");
+ParticleDef torchParticle(132, 83, 45, 59, 108, 46, 13, 94, 50.0f, 5.0f, 1.3f, 2, 1, 9, 0);
+ParticleDef torchSmokeParticle(90, 74, 60, 48, 60, 50, 45, 0, 30.0f, 60.0f, 2.0f, 2, 0, 6, 0);
+extern ParticleDef heatParticle asm("heatParticle_007D7C40");
+ParticleDef heatParticle(5, 128, 128, 402, 128, 128, 128, -68, 38.0f, 34.0f, 0.0f, 1, 3, 0, 0);
+ParticleDef fireSparkParticle(402, 295, 391, 485, 126, 58, 27, 0, 2.4f, 28.15f, -14.5f, 1, 2, 0, 0);
+extern ParticleDef candleParticle asm("candleParticle_007D7CE0");
+ParticleDef candleParticle(128, 96, 26, 152, 119, 55, 1, 47, 2.6f, 0.47f, 0.14f, 1, 1, 4, 0);
+ParticleDef candle2Particle(128, 96, 26, 152, 119, 55, 1, 47, 3.6f, 0.47f, 0.14f, 1, 1, 4, 0);
+ParticleDef lampParticle(164, 120, 10, 790, 154, 55, 47, 0, 25.598f, 0.172f, 0.0f, 2, 1, 9, 0);

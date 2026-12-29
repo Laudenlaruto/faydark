@@ -177,7 +177,7 @@ void displayQuestInfo(questStruct *quest, int p)
     InventoryState *s = &statsScreen[p];
     fontStart(smallFont, 6, 0x80323C3C, -1);
     fontColor(0x80323C3C, -1, 0);
-    fontPrintu(s->f00 + 0x18, 0x5B, textGetString(quest->name), 1000000);
+    fontPrintu(statsScreen[p].f00 + 0x18, 0x5B, textGetString(quest->name), 1000000);
     fontColor(0x802D2D2D, -1, 0);
     fontPrintWrapu(s->f00 + 0x18, 0x71, textGetString(quest->text), 0x12C, -500, 600, 0x15);
     fontEnd();
@@ -1292,3 +1292,5 @@ void statsDrawSkillTreeBranch(int who, int x, int y, int left, int scroll, int i
     left += 5;
     textureDrawSuperColor((_texture *)lumpFindResource("inventry.lmp", name), left + x - 9, y - scroll + 0x89, 4, 0x60FFFFFF, left, 0x63, left + 0x140, 0x200, 0, 0);
 }
+
+AnimationState animState_007D0440[4];

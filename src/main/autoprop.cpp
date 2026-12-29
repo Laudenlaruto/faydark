@@ -3,6 +3,83 @@
 #include "objectlists.h"
 #include "particle.h"
 
+extern "C" int sprintf(char *, const char *, ...);
+
+// objectFindTagInt (main/GameObject_2), expanded where it is used.
+static inline int findTagIntIn(char **tags, char *key, int index)
+{
+    if (!tags)
+        return 0;
+    for (char *p = key; *p; p++) {
+        int c = *p;
+        int d = c;
+        if (isupper(c))
+            d = c + 32;
+        *p = d;
+    }
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return atoi(v + 1);
+        }
+    }
+    return 0;
+}
+
+// Whether the tags have an emitter, a light or a halo with the number `n`.
+int hasLightOrParticleNumber(char **tags, int n)
+{
+    char key[32];
+    sprintf(key, "ParticleEmitter%d", n);
+    if (findTagIntIn(tags, key, 0))
+        return 1;
+    sprintf(key, "DynamicLight%d", n);
+    if (findTagIntIn(tags, key, 0))
+        return 1;
+    sprintf(key, "Halo%d", n);
+    return findTagIntIn(tags, key, 0) != 0;
+}
+
+// The same for a key written out in the code, whose length is known.
+static inline int findTagIntNamed(char **tags, char *const key, int len, int index)
+{
+    if (!tags)
+        return 0;
+    for (char *p = key; *p; p++) {
+        int c = *p;
+        int d = c;
+        if (isupper(c))
+            d = c + 32;
+        *p = d;
+    }
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return atoi(v + 1);
+        }
+    }
+    return 0;
+}
+#define findTagIntOf(tags, name, index) findTagIntNamed(tags, name, sizeof(name) - 1, index)
+
+// Whether the tags have an emitter, a light or a halo, without a number or with one of 0 to 3.
+int hasLightOrParticle(char **tags)
+{
+    if (findTagIntOf(tags, "ParticleEmitter", 0))
+        return 1;
+    if (findTagIntOf(tags, "DynamicLight", 0))
+        return 1;
+    if (findTagIntOf(tags, "Halo", 0))
+        return 1;
+    for (int i = 0; i < 4; i++)
+        if (hasLightOrParticleNumber(tags, i))
+            return 1;
+    return 0;
+}
+
 void objectAddToRunList(GameObject *o);
 unsigned short *textGetString(char *key);
 void ustrcpy(unsigned short *dst, unsigned short *src);
@@ -886,83 +963,6 @@ void AutoPropLP::msg_draw()
     AutoObject::msg_draw();
 }
 
-// Draft: tag lookup inlined three times (key lowered in place, as objectFindTagInt does).
-#ifdef NONMATCHING
-extern "C" int strncmp(const char *, const char *, unsigned);
-extern "C" int atoi(const char *);
-extern const char _ctype_[];
-#define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
-int hasLightOrParticleNumber(char **tags, int n);
-
-// Draft (hasLightOrParticle 108/188 aligned, size 0x2d4 vs 0x2f0; ...Number 134/207, same size 0x33c): retail inlines the tag lookup (lower-casing the literal key in place, strncmp
-// length folded to the constant) three times; a macro that takes the literal folds strlen like retail (an inline function
-// does not). Retail zeroes the index before the tags test: declaring `idx_` before `result = 0` helps ...Number (77 identical vs 52)
-// but costs hasLightOrParticle alignment (133 -> 108); retail also puts the atoi call ahead of the lookup loop.
-#define TAG_INT(tags, KEY, index, result) \
-    do { \
-        int idx_ = (index); \
-        result = 0; \
-        if (tags) { \
-            for (char *p_ = (KEY); *p_; p_++) { \
-                int c_ = *p_; \
-                int d_ = c_; \
-                if (isupper(c_)) \
-                    d_ = c_ + 32; \
-                *p_ = d_; \
-            } \
-            int len_ = strlen(KEY); \
-            for (int i_ = 0; (tags)[i_]; i_++) { \
-                if (strncmp((tags)[i_], KEY, len_) == 0) { \
-                    char *v_ = (tags)[i_] + len_; \
-                    if (*v_ == 61 && idx_-- == 0) { \
-                        result = atoi(v_ + 1); \
-                        break; \
-                    } \
-                } \
-            } \
-        } \
-    } while (0)
-
-int hasLightOrParticle(char **tags)
-{
-    int r;
-    TAG_INT(tags, "ParticleEmitter", 0, r);
-    if (r)
-        return 1;
-    TAG_INT(tags, "DynamicLight", 0, r);
-    if (r)
-        return 1;
-    TAG_INT(tags, "Halo", 0, r);
-    if (r)
-        return 1;
-    for (int i = 0; i < 4; i++)
-        if (hasLightOrParticleNumber(tags, i))
-            return 1;
-    return 0;
-}
-
-// Draft: the key is built with sprintf into a local buffer, so strlen is a real call here.
-extern "C" int sprintf(char *, const char *, ...);
-int hasLightOrParticleNumber(char **tags, int n)
-{
-    char buf[32];
-    char *key = buf;
-    int r;
-    sprintf(buf, "ParticleEmitter%d", n);
-    TAG_INT(tags, key, 0, r);
-    if (r)
-        return r;
-    sprintf(buf, "DynamicLight%d", n);
-    TAG_INT(tags, key, 0, r);
-    if (r)
-        return r;
-    sprintf(buf, "Halo%d", n);
-    TAG_INT(tags, key, 0, r);
-    return r != 0;
-}
-
-#endif
-
 // Reads the light ("DynamicLight") and halo ("Halo") tags of the object, each key suffixed with the object number when it has
 // one: lsrad/lerad radii (clamped to 0..300), lrc/lrt, lsr/lsg/lsb/lsa colour and hlr..hlf halo parameters. The parameter
 // block at 0x144..0x17C is plain ints here (lightCol in the header overlays 0x154..0x163 as shorts); strcpy of a literal
@@ -1601,3 +1601,10 @@ AutoContainer::AutoContainer(char *name, Point3 pos, short heading, char **res) 
 #undef KIND
 #undef CB
 #endif
+
+// The particles of the unit.
+extern ParticleDef fuseParticle asm("fuseParticle_007D7950");
+ParticleDef fuseParticle(255, 255, 255, 255, 0, 0, 0, 0, 8.0f, 3.0f, -5.0f, 2, 1, 0, 0);
+extern ParticleDef smokeParticle asm("smokeParticle_007D79A0");
+ParticleDef smokeParticle(100, 44, 0, 23, -77, -54, 0, 0, 26.0f, 21.0f, -3.88f, 2, 0, 5, 0);
+ParticleDef PETestParticle(130, 130, 130, 0, 100, 100, 100, 205, 5.0f, 5.0f, 1.0f, 3, 1, 4, 0);

@@ -17,6 +17,7 @@ public:
 // float register allocation differs
 VIVect3 VIPickSegment::GetHitPoint()
 {
-    return mStart + mDirection * mDistance;
+    VIVect3 way = mDirection * mDistance;
+    return VIVect3(way.x + mStart.x, way.y + mStart.y, way.z + mStart.z);
 }
 #endif

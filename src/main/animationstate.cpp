@@ -1,5 +1,6 @@
 // Unit main/AnimationState.
 
+#define ANIMFRAME_BONES
 #include "animationstate.h"
 #include "math3d.h"
 #define PACKET_BUILDER         // Packet's member functions (light.h)
@@ -11,6 +12,29 @@ extern unsigned int eRandState;
 extern float groupVolumeScale[];    // volume of each sound group
 extern float pitchTab[128];         // 1.0 in the middle (64)
 struct _vagHeader;
+
+// Also animRemove below: draft from the asm, 41/107 aligned.
+// Drops the slots that are not marked permanent (0x1000), keeping the others in order.
+void animRemoveNonpermanentAnimations(AnimationState *a)
+{
+    int kept = 0;
+    for (int i = 0; i < a->count; i++) {
+        if (!(a->slots[i].flags & 0x1000)) {
+            if (a->slots[i].frame) {
+                a->slots[i].frame->owner = 0;
+                a->slots[i].frame = 0;
+            }
+        } else {
+            a->slots[kept] = a->slots[i];
+            if (a->slots[i].frame && kept != i) {
+                a->slots[kept].frame->owner = &a->slots[kept];
+                a->slots[i].frame = 0;
+            }
+            kept++;
+        }
+    }
+    a->count = kept;
+}
 
 void animResetFramestates(AnimationState *a)
 {
@@ -300,9 +324,9 @@ static inline void syncFrame(animComponent *s)
     if (s->flags & 0x800) {
         updateAnimation(s);
         AnimFrame *f = s->frame;
-        float d = s->f18 - (float)f->f1C;
-        f->f20 = f->f20 - (f->f20 + f->f2C * d);
-        f->f24 = f->f24 - (f->f24 + f->f30 * d);
+        float d = s->f18 - (float)f->bones[0].time;
+        f->bones[0].x = f->bones[0].x - (f->bones[0].x + f->bones[0].dx * d);
+        f->bones[0].y = f->bones[0].y - (f->bones[0].y + f->bones[0].dy * d);
     }
 }
 
@@ -336,29 +360,6 @@ void animGlobalSync(AnimationState *a)
     }
 }
 
-
-// Also animRemove below: draft from the asm, 41/107 aligned.
-// Drops the slots that are not marked permanent (0x1000), keeping the others in order.
-void animRemoveNonpermanentAnimations(AnimationState *a)
-{
-    int kept = 0;
-    for (int i = 0; i < a->count; i++) {
-        if (!(a->slots[i].flags & 0x1000)) {
-            if (a->slots[i].frame) {
-                a->slots[i].frame->owner = 0;
-                a->slots[i].frame = 0;
-            }
-        } else {
-            a->slots[kept] = a->slots[i];
-            if (a->slots[i].frame && kept != i) {
-                a->slots[kept].frame->owner = &a->slots[kept];
-                a->slots[i].frame = 0;
-            }
-            kept++;
-        }
-    }
-    a->count = kept;
-}
 
 // The evaluated pose of an animation: a 16-byte header with the bone count at 8, then one 0x18-byte matrix per bone
 // (three columns of three 1/4096 rotation entries and a 1/64 translation entry, 8 bytes each).
@@ -489,8 +490,8 @@ AnimFrame *getFreeFrameState(void)
     fsList = p;
     p->f08 = 1000000;
     p->next = 0;
-    p->f20 = 0;
-    p->f24 = 0;
+    p->bones[0].x = 0;
+    p->bones[0].y = 0;
     p->owner = 0;
     return p;
 }
@@ -517,7 +518,7 @@ AnimationState::AnimationState(const AnimationState &other)
             f->f08 = src->f08;
             f->f00 = src->f00;
             f->f04 = src->f04;
-            *(FrameBlock *)&f->f1C = *(FrameBlock *)&src->f1C;
+            *(FrameBlock *)f->bones = *(FrameBlock *)src->bones;
         }
     }
 }
@@ -539,7 +540,7 @@ AnimationState4::AnimationState4(const AnimationState4 &other)
             f->f08 = src->f08;
             f->f00 = src->f00;
             f->f04 = src->f04;
-            *(FrameBlock *)&f->f1C = *(FrameBlock *)&src->f1C;
+            *(FrameBlock *)f->bones = *(FrameBlock *)src->bones;
         }
     }
 }
@@ -561,17 +562,14 @@ AnimationState8::AnimationState8(const AnimationState8 &other)
             f->f08 = src->f08;
             f->f00 = src->f00;
             f->f04 = src->f04;
-            *(FrameBlock *)&f->f1C = *(FrameBlock *)&src->f1C;
+            *(FrameBlock *)f->bones = *(FrameBlock *)src->bones;
         }
     }
 }
 
 // The frame states (0xF1C bytes each) and the evaluated poses (0x620 bytes each) the animation system hands out, both
 // kept in lists with the most recently used first.
-struct FrameStateSlot : AnimFrame {
-    char slotPad[0xF1C - sizeof(AnimFrame)];
-};
-extern FrameStateSlot frameStates[150];
+extern AnimFrame frameStates[150];
 extern AnimResult animResults[100];
 extern "C" void *memset(void *, int, unsigned);
 extern "C" float powf(float, float);
@@ -921,3 +919,5 @@ void animFrame(void)
     groupVolumeScale[296] = full; groupVolumeScale[297] = full; groupVolumeScale[298] = full;
     groupVolumeScale[299] = full;
 }
+
+AnimFrame frameStates[150];

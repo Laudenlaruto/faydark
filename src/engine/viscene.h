@@ -438,7 +438,12 @@ struct VITerrainProfileBlend {
 };
 
 struct VITerrainProfile {
-    int unknown0[6];
+#ifdef VIWORLD_CTOR
+    VITerrainProfile() { color.Set(0.0f, 0.0f, 0.0f, 0.0f); }
+#endif
+
+    int unknown0[2];
+    VIColor32F color;           // 0x08
     VIAtmosphere::SKYTYPE sky;  // 0x18
     int unknown1C[3];
 };
@@ -456,6 +461,9 @@ struct VIWorldLeaf {
 
 class VIWorldTree {
 public:
+#ifdef VIWORLD_CTOR
+    VIWorldTree();
+#endif
     int Init(int numNodes, int numLeaves);
 
     const VIArray<VIWorldNode> &Nodes() const { return nodes; }
@@ -466,6 +474,9 @@ public:
 
 class VIWorld {
 public:
+#ifdef VIWORLD_CTOR
+    VIWorld();
+#endif
     int QueryProximal(VISceneProxQueryVars &vars);
     int Pick(VIScenePickVars &vars);
     int Stream(VISceneStreamRadialVars &vars);

@@ -5,6 +5,58 @@
 #include "vec.h"
 #include "lightset.h"
 
+extern short playerStartYaw[4];
+void objectAddToRunList(GameObject *o);
+extern int jumping;
+extern char *jumpGateHurtDest;
+extern char D_00476B70[], D_00486038[], D_00486040[], D_00486048[], D_00486050[], D_00486058[], D_00486060[];
+namespace map {
+int addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offset, char *halfSize, char *value, char *script);
+}
+extern signed char gotPlayerStartThisLevel;
+extern Point3 playerStartPos[];
+
+JumpGate::JumpGate(Point3 pos, short heading, char **tags) : GameObject(pos, 0, tags), light(pos + Point3(0.0f, 0.0f, 84.0f), 140, 140, 300, -16, 240.0f, 0.0f)
+{
+    char vif[0x80];
+    char tex[0x80];
+
+    c28 = 0x48;
+    flags |= 0x100008;
+    if (!findTagInt(D_00476B70, 0))
+        map::addIcon(&pos, 0, D_00486038, 0, 0, 0, 0, 0);
+    this->heading = heading;
+    f4D = 0;
+    f4E = 0;
+    f4F = findTagInt(D_00486040, 0);
+    fD0 = 0;
+    lightDeactivate(&light);
+    objectAddToRunList(this);
+    if (f4F)
+        strcpy((char *)f50, "jumphurt");
+    else
+        strcpy((char *)f50, "jumpgate");
+    if (findTagString(D_00486048, 0)) {
+        strcpy((char *)f50, findTagString(D_00486048, 0));
+    }
+    sprintf((char *)f90, D_00486050, f50);
+    sprintf(vif, D_00486058, f50);
+    sprintf(tex, D_00486060, f50);
+    f15C = (GameObject *)lumpFindResource((char *)f90, vif);
+    f160 = (int)lumpFindResource((char *)f90, tex);
+    if (f4F) {
+        lightActivate(&light);
+        fD4 = 60.0f;
+    }
+    if (jumping && !jumpGateHurtDest) {
+        for (int i = 0; i < nmPlayers; i++) {
+            playerStartPos[i] = objectFindEmptySpot(this->pos, 0x24, 0x18, 0);
+            playerStartYaw[i] = syncRand();
+        }
+        gotPlayerStartThisLevel = 3;
+    }
+}
+
 // Writes the two state bytes; returns the number of bytes written.
 int JumpGate::msg_save(char *buf)
 {
@@ -349,56 +401,6 @@ void jumpGateTaskRun(void)
     }
 }
 
-extern int jumping;
-extern char *jumpGateHurtDest;
-extern char D_00476B70[], D_00486038[], D_00486040[], D_00486048[], D_00486050[], D_00486058[], D_00486060[];
-namespace map {
-int addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offset, char *halfSize, char *value, char *script);
-}
-extern signed char gotPlayerStartThisLevel;
-extern Point3 playerStartPos[];
-
-JumpGate::JumpGate(Point3 pos, short heading, char **tags) : GameObject(pos, 0, tags), light(pos + Point3(0.0f, 0.0f, 84.0f), 140, 140, 300, -16, 240.0f, 0.0f)
-{
-    char vif[0x80];
-    char tex[0x80];
-
-    c28 = 0x48;
-    flags |= 0x100008;
-    if (!findTagInt(D_00476B70, 0))
-        map::addIcon(&pos, 0, D_00486038, 0, 0, 0, 0, 0);
-    this->heading = heading;
-    f4D = 0;
-    f4E = 0;
-    f4F = findTagInt(D_00486040, 0);
-    fD0 = 0;
-    lightDeactivate(&light);
-    objectAddToRunList(this);
-    if (f4F)
-        strcpy((char *)f50, "jumphurt");
-    else
-        strcpy((char *)f50, "jumpgate");
-    if (findTagString(D_00486048, 0)) {
-        strcpy((char *)f50, findTagString(D_00486048, 0));
-    }
-    sprintf((char *)f90, D_00486050, f50);
-    sprintf(vif, D_00486058, f50);
-    sprintf(tex, D_00486060, f50);
-    f15C = (GameObject *)lumpFindResource((char *)f90, vif);
-    f160 = (int)lumpFindResource((char *)f90, tex);
-    if (f4F) {
-        lightActivate(&light);
-        fD4 = 60.0f;
-    }
-    if (jumping && !jumpGateHurtDest) {
-        for (int i = 0; i < nmPlayers; i++) {
-            playerStartPos[i] = objectFindEmptySpot(this->pos, 0x24, 0x18, 0);
-            playerStartYaw[i] = syncRand();
-        }
-        gotPlayerStartThisLevel = 3;
-    }
-}
-
 // The 0x13C member is destroyed with FxCreatureState's destructor but is smaller than that type here, so it is called by hand.
 JumpGate::~JumpGate()
 {
@@ -509,3 +511,11 @@ void doJumpEffect(int on)
     }
 }
 #endif
+
+// Where the jump begins and ends, where the gate stands, and the particles of the unit.
+#include "particle.h"
+Point3 startPos, endPos;
+Point3 jumpGatePos;
+ParticleDef jumpParticleOn(151, 17, 47, 124, 55, 129, 99, 166, 18.0f, 0.0f, -1.0f, 2, 1, 8, 0);
+ParticleDef jumpParticleJump(52, 74, 259, 132, 34, 87, 40, 0, 8.0f, 14.0f, 1.0f, 3, 1, 1, 0);
+ParticleDef jumpParticle2(151, 17, 47, 124, 55, 129, 99, 166, 18.0f, 0.0f, 2.0f, 2, 1, 8, 0);

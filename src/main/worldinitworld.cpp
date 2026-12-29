@@ -1,5 +1,6 @@
 // Unit main/worldInitWorld: world setup and queries.
 #define WORLD_DOOR_ANGLE_UNION
+#define PACKET_BUILDER
 #include "prop.h"
 #include "texture.h"
 #include "world.h"
@@ -167,19 +168,6 @@ static inline void vecScale(Point3 &r, const Point3 &a, float s)
     r.x = a.x * s;
     r.y = a.y * s;
     r.z = a.z * s;
-}
-
-// getSegmentBlocks, inlined into worldAllocateSegments.
-inline int segmentBlocksAt(_worldHeader *w, int x, int y)
-{
-    int cell = y * 100 + x;
-    if (cell < texmapstart || cell > texmapend)
-        return 0;
-    int first = w->firstPage;
-    int page = texmap[cell - texmapstart];
-    if (page < first || page > w->lastPage)
-        return 0;
-    return (w->pages[page - first].size + 0x1FFFF) / 0x20000;
 }
 
 // A plane's normal times a vector.
@@ -414,11 +402,6 @@ void worldWorldToScreen(Point3 *out, Point3 *in)
     out->y = out->y * 2.0f / out->z * 240.0f + 240.0f;
 }
 
-#ifdef NONMATCHING
-// 362/429 aligned, same frame (0x5130). Left: register numbering of the page-table loop (retail keeps the entry in a0, the
-// copy in a1, firstPage in v1), the polysets/doors stores landing in the delay slots of the loop tests, the swapped a0/a1
-// of the height-sample loop, and the order the emitter call's arguments are loaded. `for (int ...)` loops make the
-// permuter crash (DeclList), so it hasn't been permuted yet.
 // Turns a freshly loaded world file into a world: every offset in the header becomes an address, the height maps of the
 // doors are marked, the level's .tex file gives the pages' places, the emitters of the level are collected (one set of
 // particle data per distinct emitter), and the texture grid or the megatiles are set up. Returns the megatile offset
@@ -441,10 +424,8 @@ int worldInitWorld(_worldHeader *w)
     }
     if (w->polysets) {
         w->polysets = (WorldPolyset *)((char *)w->polysets + (int)w);
-        WorldPolyset *ps;
-        int i;
-        for (i = 0, ps = w->polysets; i < w->numPolysets; i++, ps++)
-            ps->map = (HeightMap *)((int)ps->map + (int)w);
+        for (int i = 0; i < w->numPolysets; i++)
+            w->polysets[i].map = (HeightMap *)((int)w->polysets[i].map + (int)w);
     }
     if (w->pathCells)
         w->pathCells = (int *)((char *)w->pathCells + (int)w);
@@ -452,19 +433,17 @@ int worldInitWorld(_worldHeader *w)
         w->f4C = (char *)w->f4C + (int)w;
     if (w->doors) {
         w->doors = (WorldDoor *)((char *)w->doors + (int)w);
-        WorldPolyset *polys = w->polysets;
-        WorldDoor *d = w->doors;
         for (int i = 0; i < w->numDoors; i++) {
-            HeightMap *m = polys[d->polyset].map;
-            unsigned short *s = (unsigned short *)m->samples;
-            for (int k = 0; k < m->width * m->height; k++) {
-                int v = *s;
+            WorldPolyset *ps = w->polysets + w->doors[i].polyset;
+            HeightMap *m = ps->map;
+            unsigned short *samples = (unsigned short *)m->samples;
+            int cells = m->width * m->height;
+            for (int k = 0; k < cells; k++) {
+                int v = samples[k];
                 if (v & 1)
-                    *s = (v & 0xF) + 0x7D00;
-                s++;
+                    samples[k] = (v & 0xF) + 0x7D00;
             }
             m->maxH = 2000;
-            d++;
         }
     }
     w->pages = (TexPageInfo *)((char *)w->pages + (int)w);
@@ -474,21 +453,18 @@ int worldInitWorld(_worldHeader *w)
     sprintf(texName, D_00484168, engineCurrentLevelName);
     cdLoad(texName, t, 0x5000, 0);
     t++;
-    int pg = t[0];
-    if (pg != 0) {
+    if (t[0]) {
         for (int i = 0; i < w->lastPage - w->firstPage + 1; i++) {
             w->pages[i].offset = 0;
             w->pages[i].size = 0x40;
         }
-        pg = t[0];
-        for (int k = pg; (unsigned)(k + 2) >= 2; k = pg) {
-            w->pages[k - w->firstPage].offset = t[1];
+        while (t[0] != -1 && t[0] != -2) {
+            w->pages[t[0] - w->firstPage].offset = t[1];
             w->pages[t[0] - w->firstPage].size = t[2];
             t += 3;
-            pg = t[0];
         }
     }
-    if (pg == -2)
+    if (t[0] == -2)
         megatile_ramkmax = 0x3C00;
     nmParticleEmitterRecs = 0;
     for (int i = 0; i < 16; i++) {
@@ -499,9 +475,9 @@ int worldInitWorld(_worldHeader *w)
     if (w->f80)
         w->f80 = (char *)w->f80 + (int)w;
     for (int i = 0; i < w->numEntries; i++) {
+        w->entries[i].data = (WorldEntryData *)((char *)w->entries[i].data + (int)w);
         WorldEntry *e = &w->entries[i];
-        ParticleEmitterData *em = (ParticleEmitterData *)((char *)e->data + (int)w);
-        e->data = (WorldEntryData *)em;
+        ParticleEmitterData *em = (ParticleEmitterData *)e->data;
         if (e->flags & 0x80)
             continue;
         if (e->flags & 0x4000) {
@@ -532,8 +508,8 @@ int worldInitWorld(_worldHeader *w)
     }
     if (w->megatiled) {
         w->numDoors = 0;
-        w->megatiled = (MegatileRoot *)((char *)w->megatiled + (int)w);
         w->doors = 0;
+        w->megatiled = (MegatileRoot *)((char *)w->megatiled + (int)w);
         megatileInit(w->megatiled, w);
         _engineCheckStack(D_00463640, 0x147);
         scePrintf(D_00484170);
@@ -553,22 +529,19 @@ int worldInitWorld(_worldHeader *w)
     if (w->tree && *w->tree == 0x4567)
         w->tree += 1;
     map::earlyInit(w);
-    return w->megatiled ? w->f78 : 0;
+    if (!w->megatiled)
+        return 0;
+    return w->f78;
 }
 
-// 196/401 aligned, 0x634 vs retail's 0x644: the nine inlined cell lookups (getSegmentBlocks' early-return form; the
-// nested-if form gives 0x61c) match the first one or two, then retail lays the miss paths out differently (it shares
-// x + 1 in a register from the first branch's delay slot) and sums its nine terms as ((a+b)+(c+d))+((e+f)+(g+h))+i, which
-// as written (0x600 and 24/401) is worse than the plain row-order sum.
 // Loads the lumps of the entries flagged 0x800 and, for a level with a segment cache, sizes it:
 // the cache holds the most 128 KB blocks the texture pages of any 3x3 area of the level's grid take together.
 void worldAllocateSegments(_worldHeader *w)
 {
-    char name[0x90];
+    char name[0xA0];
     for (int i = 0; i < w->numEntries; i++) {
-        WorldEntry *e = &w->entries[i];
-        if (e->flags & 0x800) {
-            sprintf(name, D_00484180, (char *)e->data);
+        if (w->entries[i].flags & 0x800) {
+            sprintf(name, D_00484180, (char *)w->entries[i].data);
             lumpLoad(name);
         }
     }
@@ -577,9 +550,9 @@ void worldAllocateSegments(_worldHeader *w)
         int most = 0;
         for (int y = 1; y < 99; y++) {
             for (int x = 1; x < 99; x++) {
-                int sum = segmentBlocksAt(w, x - 1, y - 1) + segmentBlocksAt(w, x, y - 1) + segmentBlocksAt(w, x + 1, y - 1) +
-                          segmentBlocksAt(w, x - 1, y) + segmentBlocksAt(w, x, y) + segmentBlocksAt(w, x + 1, y) +
-                          segmentBlocksAt(w, x - 1, y + 1) + segmentBlocksAt(w, x, y + 1) + segmentBlocksAt(w, x + 1, y + 1);
+                int sum = getSegmentBlocks(w, x - 1, y - 1) + getSegmentBlocks(w, x - 1, y) + getSegmentBlocks(w, x - 1, y + 1) +
+                          getSegmentBlocks(w, x, y - 1) + getSegmentBlocks(w, x, y) + getSegmentBlocks(w, x, y + 1) +
+                          getSegmentBlocks(w, x + 1, y - 1) + getSegmentBlocks(w, x + 1, y) + getSegmentBlocks(w, x + 1, y + 1);
                 if (sum > most)
                     most = sum;
             }
@@ -588,7 +561,6 @@ void worldAllocateSegments(_worldHeader *w)
         w->f7C = memAlloc(most << 17, (char *)D_00463650);
     }
 }
-#endif
 
 // Frees what the world holds on to: the textures of its entries, the water patches' links, the megatile data.
 void worldFreeWorld(_worldHeader *w)
@@ -1365,15 +1337,13 @@ int worldClipCubeToFrustum(float (*box)[2], int mask)
 // Sets the bits of mask for the clip frustum planes (whose bit is clear) that the box is completely inside.
 int worldClipCubeToClipFrustum(float (*box)[2], int mask)
 {
-    FrustumPlane *pl = worldClipFrustum;
-    signed char *s = clipFrustumNormalSign[0];
-    for (int i = 0; i < 6; i++, pl++, s += 3) {
+    for (int i = 0; i < 6; i++) {
         if ((mask >> i) & 1)
             continue;
-        float e = pl->d;
-        e += pl->a * box[0][s[0] ^ 1];
-        e += pl->b * box[1][s[1] ^ 1];
-        e += pl->c * box[2][s[2] ^ 1];
+        float e = worldClipFrustum[i].d;
+        e += worldClipFrustum[i].a * box[0][clipFrustumNormalSign[i][0] ^ 1];
+        e += worldClipFrustum[i].b * box[1][clipFrustumNormalSign[i][1] ^ 1];
+        e += worldClipFrustum[i].c * box[2][clipFrustumNormalSign[i][2] ^ 1];
         if (e >= 0.0f)
             mask |= 1 << i;
     }
@@ -1400,9 +1370,16 @@ int worldClipCubeToFrustumOnce(float (*box)[2])
     return 1;
 }
 
-// 41/108 aligned, 0x19c vs retail's 0x1bc. Retail walks the grid with a pointer that starts at the tile's word 2
-// and is advanced by 8 per tile, whose final value it spills to the stack at the end of every patch (a local we
-// don't have); it keeps the loop constants in registers and reads waterPatch once per patch, not per tile.
+#endif
+
+// A VIF code that unpacks `num` rows of the given format to `address`.
+static inline void putUnpack(Packet &p, int address, int format, int num)
+{
+    unsigned code = 0x60000000 | address;
+    code |= (format << 24) | (num << 16);
+    p.put(code);
+}
+
 // Clears the pool, links the patches into a list and sets up each patch's grid of packet tags.
 void waterInit()
 {
@@ -1411,36 +1388,34 @@ void waterInit()
     waterPatch[0].next = &waterPatch[1];
     int i;
     for (i = 1; i < nmWaterPatches - 1; i++) {
-        waterPatch[i].prev = &waterPatch[i - 1];
         waterPatch[i].next = &waterPatch[i + 1];
+        waterPatch[i].prev = &waterPatch[i - 1];
     }
+    waterPatch[i].prev = &waterPatch[i - 1];
     waterListBack = &waterPatch[i];
-    waterListBack->prev = &waterPatch[i - 1];
-    for (int n = 0; n < nmWaterPatches; n++)
-        waterPatch[n].f1294 = 0xFFFE7960;
-    for (int n = 0; n < nmWaterPatches; n++) {
-        int j = 0;
-        do {
-            WaterTile *t = &waterPatch[n].tile[j];
-            t->tag = j == 0 ? 0 : 0x14000038;
-            t->f04 = 0;
+    for (i = 0; i < nmWaterPatches; i++)
+        waterPatch[i].f1294 = 0xFFFE7960;
+    Packet p;
+    for (i = 0; i < nmWaterPatches; i++) {
+        for (int j = 0; j < 33; j++) {
+            p.cur = (unsigned *)&waterPatch[i].tile[j];
+            if (j == 0)
+                p.put(0);
+            else
+                p.put(0x14000038);
+            p.put(0);
             if (j == 32) {
-                t->f08 = 0;
-                t->f0C = 0;
+                p.put(0);
+                p.put(0);
             } else {
-                int v = ((j + 1) % 3) * 0x12C;
-                t->f08 = v | 0x04000000;
-                t->f0C = v | 0x60000000 | 0x01200000;
+                int address = ((j + 1) % 3) * 0x12C;
+                p.put(address | 0x04000000);
+                putUnpack(p, address, 1, 32);
             }
-            j++;
-        } while (j < 33);
+        }
     }
 }
 
-// 190/321 aligned (147/316 identical), 0x50c vs retail's 0x4f8: the rain bump loop and the first loop match up to register
-// numbers (it needs `waterPatch[i]` spelled out each time, a local patch pointer gives 101/316). In the edge-copy loop retail
-// reloads `waterPatch` every iteration and copies with `lhu`/`sh` through plain halfword pointers (stride 0x50 / 0x40 bytes),
-// so those are probably `unsigned short *` walks rather than struct member copies; ours hoists `waterPatch` out.
 // Runs the water: patches nobody asked for in 200 frames are given back; a random raindrop bump
 // is added now and then (every random number of frames) to every patch, each patch takes one step, and the edges of
 // neighbouring patches are made to meet (heights and speeds of the border rows are copied both ways).
@@ -1491,41 +1466,53 @@ void worldRunWater(_worldHeader *w)
                 }
             }
         }
-        waterStep(waterPatch[i].tile[0].height, &waterPatch[i].velocity[0][0], waterPatch[i].owner->data->waterBits);
+        WorldEntryData *data = waterPatch[i].owner->data;
+        waterStep(waterPatch[i].tile[0].height, waterPatch[i].velocity[0], data->waterBits);
     }
     for (int i = 0; i < nmWaterPatches; i++) {
         if (!waterPatch[i].owner)
             continue;
         WaterPolysetData *d = (WaterPolysetData *)waterPatch[i].owner->data;
         if (d->neighbor[0] != -1) {
-            WaterPatch *n = waterPatch[i].world->entries[d->neighbor[0]].data->patch;
+            WorldEntry *e = &waterPatch[i].world->entries[d->neighbor[0]];
+            WaterPatch *n = e->data->patch;
             if (n) {
+                short *mine = waterPatch[i].tile[0].height;
+                short *his = n->tile[0].height;
                 for (int k = 0; k < 32; k++)
-                    waterPatch[i].tile[k].height[0] = n->tile[k].height[30];
+                    mine[k * 40] = his[k * 40 + 30];
                 for (int k = 0; k < 32; k++)
-                    n->tile[k].height[31] = waterPatch[i].tile[k].height[1];
+                    his[k * 40 + 31] = mine[k * 40 + 1];
+                short *mineV = waterPatch[i].velocity[0];
+                short *hisV = n->velocity[0];
                 for (int k = 0; k < 32; k++)
-                    waterPatch[i].velocity[k][0] = n->velocity[k][30];
+                    mineV[k * 32] = hisV[k * 32 + 30];
                 for (int k = 0; k < 32; k++)
-                    n->velocity[k][31] = waterPatch[i].velocity[k][1];
+                    hisV[k * 32 + 31] = mineV[k * 32 + 1];
             }
         }
         if (d->neighbor[2] != -1) {
-            WaterPatch *n = waterPatch[i].world->entries[d->neighbor[2]].data->patch;
+            WorldEntry *e = &waterPatch[i].world->entries[d->neighbor[2]];
+            WaterPatch *n = e->data->patch;
             if (n) {
+                short *mine = waterPatch[i].tile[0].height;
+                short *his = n->tile[0].height;
                 for (int k = 0; k < 32; k++)
-                    waterPatch[i].tile[0].height[k] = n->tile[30].height[k];
+                    mine[k] = his[30 * 40 + k];
                 for (int k = 0; k < 32; k++)
-                    n->tile[31].height[k] = waterPatch[i].tile[1].height[k];
+                    his[31 * 40 + k] = mine[40 + k];
+                short *mineV = waterPatch[i].velocity[0];
+                short *hisV = n->velocity[0];
                 for (int k = 0; k < 32; k++)
-                    waterPatch[i].velocity[0][k] = n->velocity[30][k];
+                    mineV[k] = hisV[30 * 32 + k];
                 for (int k = 0; k < 32; k++)
-                    n->velocity[31][k] = waterPatch[i].velocity[1][k];
+                    hisV[31 * 32 + k] = mineV[32 + k];
             }
         }
     }
 }
 
+#ifdef NONMATCHING
 // 151/157: only the order of the values computed before the inner loop (retail has 10 - y before y < 10).
 // Resets the water of a patch: every point takes the average of its own old height and of the neighbouring patches' edge
 // heights that are within 10 points of it (weighted by how close they are), and its speed is cleared.
@@ -1722,9 +1709,8 @@ void drawWaterPatch(_worldHeader *w, PolysetHeader *ps, int priority)
     }
 }
 
-// 65/129 aligned, 0x1f8 vs 0x204: the logic is retail's. Retail keeps w, the two boxes and the stack in registers one
-// number higher, does not hoist w->entries out of the leaf loop (it reloads it every entry) and counts the leaf's
-// entries in a different register than the entry pointer.
+#endif
+
 // Walks the world's tree of boxes and collects (up to maxFound - 1, then a 0) the water entries whose box touches the
 // box min..max. A tree node is a halfword header: bit 15 set = split node (bit 14 = it has children, the low 12 bits the
 // axis), otherwise a leaf with that many entry numbers after it.
@@ -1739,19 +1725,38 @@ void worldFindWaterPatches(_worldHeader *w, Point3 min, Point3 max, PolysetHeade
         short h = *n;
         if (h & 0x8000) {
             int axis = *(unsigned short *)n & 0xFFF;
+            n++;
             if (h & 0x4000) {
-                short *p = n + 1;
-                float lo = (p[0] | p[1] << 16) << 2;
-                p += 2;
-                float hi = (p[0] | p[1] << 16) << 2;
-                p += 6;
-                if ((&min.x)[axis] <= lo)
-                    stack[sp++] = p + 1;
-                if (hi <= (&max.x)[axis])
-                    stack[sp++] = p + *p;
+                int lo = n[0] | n[1] << 16;
+                n += 2;
+                int hi = n[0] | n[1] << 16;
+                n += 6;
+                if ((&min.x)[axis] <= lo << 2)
+                    stack[sp++] = n + 1;
+                if (hi << 2 <= (&max.x)[axis])
+                    stack[sp++] = n + *n;
             }
         } else {
-            «i:unsigned short *ids = (unsigned short *)n + 1; for (int k = h; k != 0; k--) { WorldEntry *e = &w->entries[*ids++];¦n++; for (int k = h; k != 0; k--) { WorldEntry *e = &w->entries[*(unsigned short *)n++];¦unsigned short *ids = (unsigned short *)n + 1; for (int k = 0; k < h; k++) { WorldEntry *e = &w->entries[ids[k]];¦unsigned short *ids = (unsigned short *)n + 1; while (h--) { WorldEntry *e = &w->entries[*ids++];» if (!(e->flags & 0x80)) continue; «l:if (max.x < e->minX || min.x > e->maxX || max.y < e->minY || min.y > e->maxY || max.z < e->minZ || min.z > e->maxZ) continue; *found++ = (PolysetHeader *)e; if (--maxFound == 1) goto done;¦if (max.x < e->minX) continue; if (e->maxX < min.x) continue; if (max.y < e->minY) continue; if (e->maxY < min.y) continue; if (max.z < e->minZ) continue; if (e->maxZ < min.z) continue; *found++ = (PolysetHeader *)e; if (--maxFound == 1) goto done;»
+            n++;
+            for (int k = h; k != 0; k--) {
+                WorldEntry *e = &w->entries[*(unsigned short *)n++];
+                if (!(e->flags & 0x80))
+                    continue;
+                if (e->minX > max.x)
+                    continue;
+                if (e->maxX < min.x)
+                    continue;
+                if (e->minY > max.y)
+                    continue;
+                if (e->maxY < min.y)
+                    continue;
+                if (e->minZ > max.z)
+                    continue;
+                if (e->maxZ < min.z)
+                    continue;
+                *(WorldEntry **)found++ = e;        // one struct with two names in our headers: retail reads w->entries again after this store
+                if (--maxFound == 1)
+                    goto done;
             }
         }
     }
@@ -1759,33 +1764,32 @@ done:
     *found = 0;
 }
 
-// 79/195 aligned, same frame (176), 16 bytes smaller than retail (0x30c vs 0x31c): the whole body is retail's. Retail keeps
-// the found-list pointer ($a3) and the patch counter ($t7) apart and does not hoist D_00480060 out of the loop; ours
-// merges them ($s0/$t6), schedules the constant loads differently and has no `nop` in the inner loop head.
+#ifdef NONMATCHING
+// 138/199 with the flag: all as in retail but the order of the three loads of the door's position (y, z, x there; y, x, z here), which renumbers the $f registers.
 // Pushes the water near pos down by `amount` with a falloff to radius (a splash): every water patch in reach has its speed
 // grid raised by amount - amount * dist^2 / radius^2 at the points inside the circle (kept below 0x7FFF). Returns the
 // number of patches found, or 0 during a cutscene skip.
 int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
 {
     PolysetHeader *found[16];
-    short result = 0;
-    if (cutSkipMode == 0) {
+    if (cutSkipMode) return 0;
+            {
         Point3 min(pos.x - radius, pos.y - radius, pos.z - 1.0f);
-        Point3 max(pos.x + radius, pos.y + radius, pos.z + 60.0f);
-        worldFindWaterPatches(w, min, max, found, 16);
-        int count = 0;
-        for (PolysetHeader **f = found; *f; f++, count++) {
-            WorldEntry *e = (WorldEntry *)*f;
+            Point3 max(pos.x + radius, pos.y + radius, pos.z + 60.0f);
+            worldFindWaterPatches(w, min, max, found, 16);
+            int count = 0;
+            for (;
+            found[count];
+            count++) { WorldEntry *e = (WorldEntry *)found[count];
             WaterPatch *patch = e->data->patch;
-            if (!patch)
-                continue;
-            Point3 g;
-            g.x = pos.y - e->doorY * 0.25f;
+            if (!patch) continue;
+            float r = radius * 32.0f;
             float scale = 1.0f / ((int)((e->maxX - e->minX) * 0.08333333f + 0.5f) * 12.0f);
-            g.z = pos.z - e->doorZ * 0.25f;
-            g.y = (pos.x - e->doorX * 0.25f) * 32.0f * scale + 16.0f;
+            Point3 g;
+            setXYZ(g, pos.y - e->doorY * 0.25f, pos.x - e->doorX * 0.25f, pos.z - e->doorZ * 0.25f);
+            g.y = g.y * 32.0f * scale + 16.0f;
             g.x = g.x * 32.0f * scale + 16.0f;
-            float r = radius * 32.0f * scale;
+            r *= scale; 
             int x0 = (int)(g.y - radius - 1.0f);
             int x1 = (int)(g.y + radius + 1.0f);
             int y0 = (int)(g.x - radius - 1.0f);
@@ -1798,28 +1802,31 @@ int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
                 y0 = 0;
             if (y1 > 31)
                 y1 = 31;
-            float falloff = amount / (r * r);
-            for (int i = x0; i <= x1; i++) {
-                for (int j = y0; j <= y1; j++) {
+            float r2 = r * r;
+            float falloff = amount / r2;
+            for (int i = x0;
+            i <= x1;
+            i++) {
+                for (int j = y0;
+            j <= y1;
+            j++) {
                     float dx = i - g.y;
                     float dy = j - g.x;
                     float d = dx * dx + dy * dy;
-                    if ((r * r) < d)
+                    if (r2 < d)
                         continue;
                     int v = (int)(amount - d * falloff) + patch->velocity[i][j];
-                    v = minInt(0x7FFF, v);
+                    if (v > 0x7FFF) v = 0x7FFF;
                     patch->velocity[i][j] = v;
                 }
             }
         }
-        result = count;
-    }
-    return result;
+        return count;
+            }
 }
 
-// 71/337 aligned, 0x50c vs retail's 0x544 (frame 720 vs 736): the animation loop, the stack setup and the tree walk follow
-// worldPrecacheWorld's draft (same open differences); the frame is 16 bytes short (retail keeps the zero vector for
-// animAdvanceAnimationTime at sp+0x10, below the node stack at sp+0x20).
+#endif
+
 // Same walk as worldPrecacheWorld, but a visible entry is drawn (drawWorldPolyset, with a flag
 // when it still crosses the clip frustum) while the display list has room; with drawing off it only asks for its texture.
 // First the world's animated textures advance (not while paused). Gives up when less than 3000 words of display list are left.
@@ -1829,12 +1836,17 @@ void worldDrawWorld(_worldHeader *w)
     if (!w)
         return;
     if (!gameIsPaused()) {
-        for (int i = 0; i < 64 && worldAnimation[i].active; i++) {
+        Packet other;
+        for (int i = 0; i < 64; i++) {
+            WorldAnim *a = &worldAnimation[i];
+            if (!a->active)
+                break;
             Point3 v(0.0f, 0.0f, 0.0f);
-            animAdvanceAnimationTime((AnimationState *)&worldAnimation[i], 1.0f, &v, 0, 0);
+            animAdvanceAnimationTime((AnimationState *)a, 1.0f, &v, 0, 0);
         }
     }
     PrecacheNode stack[16];
+    int sp = 1;
     stack[0].node = w->tree;
     stack[0].mask = 0x8000;
     stack[0].box[0][0] = -100000.0f;
@@ -1843,79 +1855,96 @@ void worldDrawWorld(_worldHeader *w)
     stack[0].box[1][1] = 100000.0f;
     stack[0].box[2][0] = -60.0f;
     stack[0].box[2][1] = 780.0f;
-    int sp = 1;
-    while (sp-- > 0) {
+    while (sp > 0) {
+        sp--;
         short *n = stack[sp].node;
-        short h = n[0];
+        short h = *n;
         if (h & 0x8000) {
+            int axis = *(unsigned short *)n & 0xFFF;
+            n++;
             int mask = stack[sp].mask;
-            int axis = (unsigned short)h & 0xFFF;
-            int planeLo = ((unsigned short)n[3] | n[4] << 16);
+            int hi = n[0] | n[1] << 16;
+            n += 2;
+            int lo = n[0] | n[1] << 16;
+            n += 2;
             if (mask == 0x803F) {
-                stack[sp + 1].mask = 0x803F;
-                stack[sp + 1].node = n + 9 + n[9];
-                stack[sp].node = n + 10;
-                sp += 2;
+                n += 4;
+                stack[sp].node = n + 1;
+                sp++;
+                stack[sp].mask = 0x803F;
+                stack[sp].node = n + *n;
+                sp++;
             } else {
-                stack[sp].box[axis][1] = ((unsigned short)n[1] | n[2] << 16) * 4;
-                stack[sp].box[2][0] = ((unsigned short)n[5] | n[6] << 16) * 4;
-                stack[sp].box[2][1] = ((unsigned short)n[7] | n[8] << 16) * 4;
-                float oldHi = stack[sp].box[axis][1];
-                int lowMask = worldClipCubeToFrustum(stack[sp].box, mask);
-                stack[sp].box[axis][1] = oldHi;
-                float oldLo = stack[sp].box[axis][0];
-                stack[sp].box[axis][0] = planeLo * 4;
-                int highMask = worldClipCubeToFrustum(stack[sp].box, mask);
-                if (lowMask) {
-                    if (highMask) {
+                float planeHi = hi << 2;
+                int zlo = n[0] | n[1] << 16;
+                n += 2;
+                int zhi = n[0] | n[1] << 16;
+                n += 2;
+                stack[sp].box[2][0] = zlo << 2;
+                stack[sp].box[2][1] = zhi << 2;
+                float old = stack[sp].box[axis][1];
+                stack[sp].box[axis][1] = planeHi;
+                int low = worldClipCubeToFrustum(stack[sp].box, mask);
+                stack[sp].box[axis][1] = old;
+                old = stack[sp].box[axis][0];
+                stack[sp].box[axis][0] = lo << 2;
+                int high = worldClipCubeToFrustum(stack[sp].box, mask);
+                if (low) {
+                    if (high) {
                         stack[sp + 1] = stack[sp];
-                        stack[sp].box[axis][0] = oldLo;
-                        stack[sp].mask = lowMask;
-                        stack[sp].node = n + 10;
-                        stack[sp + 1].mask = highMask;
-                        stack[sp + 1].node = n + 9 + n[9];
-                        sp += 2;
+                        stack[sp].box[axis][0] = old;
+                        stack[sp].box[axis][1] = planeHi;
+                        stack[sp].mask = low;
+                        stack[sp].node = n + 1;
+                        sp++;
+                        stack[sp].mask = high;
+                        stack[sp].node = n + *n;
+                        sp++;
                     } else {
-                        stack[sp].box[axis][0] = oldLo;
-                        stack[sp].mask = lowMask;
-                        sp += 1;
-                        stack[sp].node = n + 10;
+                        stack[sp].box[axis][0] = old;
+                        stack[sp].box[axis][1] = planeHi;
+                        stack[sp].mask = low;
+                        stack[sp].node = n + 1;
+                        sp++;
                     }
-                } else if (highMask) {
-                    sp += 1;
-                    stack[sp].mask = highMask;
-                    stack[sp].node = n + 9 + n[9];
+                } else if (high) {
+                    stack[sp].mask = high;
+                    stack[sp].node = n + *n;
+                    sp++;
                 }
             }
         } else {
-            for (int i = 0; i < h; i++) {
-                WorldEntry *entry = &w->entries[(unsigned short)n[1 + i]];
+            n++;
+            int mask = stack[sp].mask;
+            for (int k = h; k != 0; k--) {
+                WorldEntry *e = &w->entries[*(unsigned short *)n++];
                 int clip = 0;
-                if ((stack[sp].mask) != 0x803F) {
-                    float box[3][2] = {{entry->minX, entry->maxX}, {entry->minY, entry->maxY}, {entry->minZ, entry->maxZ}};
-                    int inside = worldClipCubeToFrustum(box, (stack[sp].mask));
+                if (mask != 0x803F) {
+                    float box[3][2] = {{e->minX, e->maxX}, {e->minY, e->maxY}, {e->minZ, e->maxZ}};
+                    int inside = worldClipCubeToFrustum(box, mask);
                     if (!inside)
                         continue;
                     clip = worldClipCubeToClipFrustum(box, inside) != 0x803F;
                 }
-                if (worldDrawEnable) {
-                    if (GLISTSIZE - (glistp - gstart) < 3000)
-                        return;
-                    drawWorldPolyset(w, (PolysetHeader *)entry, clip);
-                } else if (!(entry->flags & 0xC880)) {
-                    int page = entry->page;
-                    if (page != 0) {
-                        int slot = texturePageTable[page];
-                        if (slot != -1) {
-                            _texture *tex = (_texture *)(texturePageLoc[slot] + entry->textureOffset);
+                if (!worldDrawEnable) {
+                    if (e->flags & 0xC880)
+                        continue;
+                    if (e->page != 0) {
+                        int slot = texturePageTable[e->page];
+                        if (slot == -1) {
+                            worldLastDrawSucceded = 0;
+                        } else {
+                            _texture *tex = (_texture *)(texturePageLoc[slot] + e->textureOffset);
                             if (tex && (tex->flags & 0x100) && tex->data == 0) {
                                 worldLastDrawSucceded = 0;
-                                texCacheData(tex, page);
+                                texCacheData(tex, e->page);
                             }
-                        } else {
-                            worldLastDrawSucceded = 0;
                         }
                     }
+                } else {
+                    if (GLISTSIZE - (glistp - gstart) < 3000)
+                        return;
+                    drawWorldPolyset(w, (PolysetHeader *)e, clip);
                 }
             }
         }
@@ -1923,9 +1952,9 @@ void worldDrawWorld(_worldHeader *w)
     modelClippingOn = 0;
 }
 
-// 117/281 aligned, 0x430 vs retail's 0x464, same frame (688): the stack (16 nodes of 0x20 bytes, popped first) and the leaf
-// test with an aggregate-initialised `float box[3][2]` (which gives retail's staging copy) are retail's. The split node is
-// decoded with a moving pointer in retail (`lh 2(s1); addiu s1,s1,4`); a `short *p` walk gave 75/281 and a bigger frame.
+#ifdef NONMATCHING
+#endif
+
 // Walks the tree of boxes of the world against the frustum of cam and asks the texture cache for
 // the page of every visible entry that is not loaded yet; a page that is not even on the level's list marks the last draw
 // as failed. Nodes: see worldFindWaterPatches; the 0x803F mask means "inside every plane", which needs no more clipping.
@@ -1935,6 +1964,7 @@ void worldPrecacheWorld(_worldHeader *w, Matrix34 *cam)
         return;
     worldTransformFrustum(cam);
     PrecacheNode stack[16];
+    int sp = 1;
     stack[0].node = w->tree;
     stack[0].mask = 0x8000;
     stack[0].box[0][0] = -100000.0f;
@@ -1943,70 +1973,85 @@ void worldPrecacheWorld(_worldHeader *w, Matrix34 *cam)
     stack[0].box[1][1] = 100000.0f;
     stack[0].box[2][0] = -60.0f;
     stack[0].box[2][1] = 780.0f;
-    int sp = 1;
-    while (sp-- > 0) {
-        PrecacheNode *e = &stack[sp];
-        short *n = e->node;
-        short h = n[0];
+    while (sp > 0) {
+        sp--;
+        short *n = stack[sp].node;
+        short h = *n;
         if (h & 0x8000) {
-            int mask = e->mask;
-            int axis = (unsigned short)h & 0xFFF;
-            int planeLo = ((unsigned short)n[3] | n[4] << 16);
+            int axis = *(unsigned short *)n & 0xFFF;
+            n++;
+            int mask = stack[sp].mask;
+            int hi = n[0] | n[1] << 16;
+            n += 2;
+            int lo = n[0] | n[1] << 16;
+            n += 2;
             if (mask == 0x803F) {
-                stack[sp + 1].mask = 0x803F;
-                stack[sp + 1].node = n + 9 + n[9];
-                e->node = n + 10;
-                sp += 2;
+                n += 4;
+                stack[sp].node = n + 1;
+                sp++;
+                stack[sp].mask = 0x803F;
+                stack[sp].node = n + *n;
+                sp++;
             } else {
-                float planeHi = ((unsigned short)n[1] | n[2] << 16) * 4;
-                e->box[2][0] = ((unsigned short)n[5] | n[6] << 16) * 4;
-                e->box[2][1] = ((unsigned short)n[7] | n[8] << 16) * 4;
-                float oldHi = e->box[axis][1];
-                e->box[axis][1] = planeHi;
-                int lowMask = worldClipCubeToFrustum(e->box, mask);
-                e->box[axis][1] = oldHi;
-                float oldLo = e->box[axis][0];
-                e->box[axis][0] = planeLo * 4;
-                int highMask = worldClipCubeToFrustum(e->box, mask);
-                if (lowMask) {
-                    if (highMask) {
-                        stack[sp + 1] = *e;
-                        e->box[axis][0] = oldLo;
-                        e->mask = lowMask;
-                        e->node = n + 10;
-                        e->box[axis][1] = planeHi;
-                        stack[sp + 1].mask = highMask;
-                        stack[sp + 1].node = n + 9 + n[9];
-                        sp += 2;
+                float planeHi = hi << 2;
+                int zlo = n[0] | n[1] << 16;
+                n += 2;
+                int zhi = n[0] | n[1] << 16;
+                n += 2;
+                stack[sp].box[2][0] = zlo << 2;
+                stack[sp].box[2][1] = zhi << 2;
+                float old = stack[sp].box[axis][1];
+                stack[sp].box[axis][1] = planeHi;
+                int low = worldClipCubeToFrustum(stack[sp].box, mask);
+                stack[sp].box[axis][1] = old;
+                old = stack[sp].box[axis][0];
+                stack[sp].box[axis][0] = lo << 2;
+                int high = worldClipCubeToFrustum(stack[sp].box, mask);
+                if (low) {
+                    if (high) {
+                        stack[sp + 1] = stack[sp];
+                        stack[sp].box[axis][0] = old;
+                        stack[sp].box[axis][1] = planeHi;
+                        stack[sp].mask = low;
+                        stack[sp].node = n + 1;
+                        sp++;
+                        stack[sp].mask = high;
+                        stack[sp].node = n + *n;
+                        sp++;
                     } else {
-                        e->box[axis][0] = oldLo;
-                        e->mask = lowMask;
-                        sp += 1;
-                        e->node = n + 10;
-                        e->box[axis][1] = planeHi;
+                        stack[sp].box[axis][0] = old;
+                        stack[sp].box[axis][1] = planeHi;
+                        stack[sp].mask = low;
+                        stack[sp].node = n + 1;
+                        sp++;
                     }
-                } else if (highMask) {
-                    sp += 1;
-                    e->mask = highMask;
-                    e->node = n + 9 + n[9];
+                } else if (high) {
+                    stack[sp].mask = high;
+                    stack[sp].node = n + *n;
+                    sp++;
                 }
             }
         } else {
-            int mask = e->mask;
-            for (int i = 0; i < h; i++) {
-                WorldEntry *entry = &w->entries[(unsigned short)n[1 + i]];
-                float box[3][2] = {{entry->minX, entry->maxX}, {entry->minY, entry->maxY}, {entry->minZ, entry->maxZ}};
-                if ((mask == 0x803F || worldClipCubeToFrustum(box, mask)) && !(entry->flags & 0xC880)) {
-                    int page = entry->page;
-                    if (page != 0) {
-                        int slot = texturePageTable[page];
-                        if (slot != -1) {
-                            _texture *tex = (_texture *)(texturePageLoc[slot] + entry->textureOffset);
-                            if (tex && (tex->flags & 0x100) && tex->data == 0)
-                                texCacheData(tex, page);
-                        } else {
-                            worldLastDrawSucceded = 0;
-                        }
+            n++;
+            int mask = stack[sp].mask;
+            for (int k = h; k != 0; k--) {
+                WorldEntry *e = &w->entries[*(unsigned short *)n++];
+                if (mask != 0x803F) {
+                    float box[3][2] = {{e->minX, e->maxX}, {e->minY, e->maxY}, {e->minZ, e->maxZ}};
+                    if (!worldClipCubeToFrustum(box, mask))
+                        continue;
+                }
+                if (e->flags & 0xC880)
+                    continue;
+                int page = e->page;
+                if (page != 0) {
+                    int slot = texturePageTable[page];
+                    if (slot == -1) {
+                        worldLastDrawSucceded = 0;
+                    } else {
+                        _texture *tex = (_texture *)(texturePageLoc[slot] + e->textureOffset);
+                        if (tex && (tex->flags & 0x100) && tex->data == 0)
+                            texCacheData(tex, page);
                     }
                 }
             }
@@ -2014,7 +2059,6 @@ void worldPrecacheWorld(_worldHeader *w, Matrix34 *cam)
     }
     worldTransformFrustum(&worldCameraMatrix);
 }
-#endif
 
 // 1800.0 f24; before that D_0048007C was f24). What is left is when the constants are loaded: retail loads 1.0 early and
 // 1800.0 only after the first call, ours the other way round (a local for 1.0 or for only one of the planes is worse).
@@ -2440,7 +2484,8 @@ void drawWorldDynamicLight(PolysetHeader *ps)
     unsigned slot = getDynamicLightNumber(ps);
     if (slot >= 16)
         return;
-    Light *l = (Light *)DynamicLightArray[slot].light;
+    DynamicLight *dl = &DynamicLightArray[slot];     // a pointer: written in one expression, GCC's choice here depends on the text before it
+    Light *l = (Light *)dl->light;
     int radius = (int)l->radius;
     switch (d->type) {
     case 0:

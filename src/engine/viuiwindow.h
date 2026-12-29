@@ -22,6 +22,7 @@ struct VIColor32F {
     VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
     VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
     void Set(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
+    void SetAlpha(float aa) { a = aa; }
 };
 
 class VIStringTable {
@@ -37,6 +38,8 @@ public:
     static unsigned short *strcpy16(unsigned short *to, unsigned int size, const unsigned short *from);
     static unsigned short *strcat16(unsigned short *to, unsigned int size, const unsigned short *from);
     static unsigned short *strcat16(unsigned short *to, unsigned int size, const char *from);
+    static int strlen16(const unsigned short *text);
+    static unsigned short *strncpy16(unsigned short *to, unsigned int size, const unsigned short *from, int count);
     static void snprintf16(unsigned short *to, int size, const char *format, ...);
     static void snprintf16(unsigned short *to, int size, const unsigned short *format, ...);
 };
@@ -84,9 +87,13 @@ public:
     int BlitHorz(VIVect2I at, VIUITexId texture, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags);
     int BlitVert(VIVect2I at, VIUITexId texture, int height, VIAlphaBlendMode mode, float alpha, unsigned int flags);
     int BlitFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIAlphaBlendMode mode, float alpha, unsigned char left);
+    int BlitStuddedFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIUIFrameParam studs, int columns, int rows,
+                         VIAlphaBlendMode mode, float alpha, unsigned char left);
     int BlitFillFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIUITexId fill, VIAlphaBlendMode mode, float alpha,
                       unsigned char left);
     int BlitBar(const char *text, VIColor32F color, VIVect2I at, VIUITexId texture, VIUITexId ends, int width,
+                VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow);
+    int BlitBar(const unsigned short *text, VIColor32F color, VIVect2I at, VIUITexId texture, VIUITexId ends, int width,
                 VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow);
     void FillRectangle(const VIVect2I *corners, const VIColor32F *color);
     int DrawStringEx(const unsigned short *text, int x, int y, VIColor32F color, int shadow);
@@ -109,6 +116,11 @@ public:
     VIDictionary *dictionary;   // 0x50
 };
 
+// a colour without a constructor
+struct VIPlainColor {
+    float r, g, b, a;
+};
+
 class VIUIWindow {
 public:
 #ifdef VIUIWINDOW_CTOR
@@ -127,12 +139,19 @@ public:
     int TickR(int column, int row, bool pulse);
     void DrawProgress(int column, int row, int width, float progress);
     void ResetTickPulse();
+    float TickPulse() const;
     void DrawFrame(int column, int row, int width, int rows, unsigned int flags);
     const unsigned short *T(const char *text);
     int CountLines(const unsigned short *text, int width);
     VIVect2I RowCenter(int row);
+    void CopyAsteriks(unsigned short *to, int size, int count);
+    void AppendEllipsis(unsigned short *text, int width);
+    int TextWidth(const unsigned short *text);
+    void DrawTextInternal(const unsigned short *text, int x, int y, const VIColor32F &color, unsigned int flags);
     int Width() const { return size.x; }
     VIVect2I Corner() const { return VIVect2I(middle.x - (size.x >> 1), middle.y - (size.y >> 1)); }
+    VIVect2I Middle() const { return middle; }
+    VIVect2I End() const { return VIVect2I(middle.x + (size.x >> 1), middle.y + (size.y >> 1)); }
     float Amount() const { return openAmount; }
 
     VIUI *ui;                   // 0x000
@@ -143,9 +162,12 @@ public:
     int rows;                   // 0x020
     int state;                  // 0x024
     float openAmount;           // 0x028
-    int unknown2C[77];
+    float openDirection;        // 0x02C: 1 opening, -1 closing
+    char title[256];            // 0x030
+    VIPlainColor colors[3];     // 0x130
     long tickStart;             // 0x160
-    int unknown168[2];
+    int frame;                  // 0x168: 0 to 2
+    int unknown16C;
 };
 
 class VIApp;

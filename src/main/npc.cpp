@@ -618,3 +618,7 @@ void Rondo::msg_trigger(int id)
         f3C4 = 1;
     }
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef kingParticle(114, 108, 26, 118, 133, 73, 97, 1, 6.0f, 5.0f, 0.05f, 3, 1, 9, 0);

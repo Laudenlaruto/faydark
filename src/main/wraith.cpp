@@ -33,7 +33,7 @@ Wraith::Wraith(Point3 pos, short h, char **tags) : Creature(pos, h, wraithResour
     objectAddToSlowRunList(this);
     setAnimEventFlags(3, ev, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(5, 0.4f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    listOnewayLink((ListHead *)&s_rWraithList[s_wraithCount], (ListHead *)this, this);
+    listOnewayLink(&s_rWraithList[s_wraithCount], (ListHead *)this, this);
     s_wraithCount++;
     finishConstruction();
 }
@@ -44,8 +44,8 @@ int Wraith::isEnemy(GameObject *other)
     int found = 0;
     if (other) {
         for (int i = 0; i < s_wraithCount; i++) {
-            if (s_rWraithList[i]) {
-                Wraith *w = (Wraith *)s_rWraithList[i]->object;
+            if (s_rWraithList[i].first) {
+                Wraith *w = (Wraith *)s_rWraithList[i].first->object;
                 if (w == this) {
                     found = 1;
                 } else if (w->enemies.first && w->enemies.first->object == other) {
@@ -53,7 +53,7 @@ int Wraith::isEnemy(GameObject *other)
                     float far = dist2D(&w->pos, &other->pos);
                     if (near * 3.0f < far || (near < far && found == 1)) {
                         listDestroy(&w->enemies);
-                        ((Wraith *)s_rWraithList[i]->object)->enemies.first = 0;
+                        ((Wraith *)s_rWraithList[i].first->object)->enemies.first = 0;
                     } else {
                         return 0;
                     }

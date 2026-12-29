@@ -38,3 +38,8 @@ void AntTrap::msg_run()
         }
     }
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef FireParticle(205, 204, 99, 5, 129, 20, 74, 4, 19.0f, 32.0f, 1.35f, 1, 1, 6, 0);
+ParticleDef HateGateParticle(227, 204, 95, 8, 100, 56, 26, 6, 10.0f, 15.0f, 0.5f, 3, 1, 11, 0);

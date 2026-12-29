@@ -8,7 +8,7 @@ static int GetEndian()
     return *(char *)&one == 1 ? ENDIAN_LITTLE : ENDIAN_BIG;
 }
 
-int VIEndian = GetEndian();
+extern const int VIEndian = GetEndian();
 
 void VIBufferSwap(int size, unsigned char *data)
 {

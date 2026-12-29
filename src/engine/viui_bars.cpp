@@ -41,7 +41,7 @@ public:
     int BlitBar(const unsigned short *text, VIColor32F color, VIVect2I at, VIUITexId left, VIUITexId middle, VIUITexId right, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow);
     int BlitBar(const char *text, VIColor32F color, VIVect2I at, VIUITexId left, VIUITexId middle, VIUITexId right, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow);
     int BlitBar(unsigned short text, VIColor32F color, VIVect2I at, VIUITexId left, VIUITexId middle, VIUITexId right, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow);
-    int FillRectangle(const VIVect2I *corners, const VIColor32F *color);
+    void FillRectangle(const VIVect2I *corners, const VIColor32F *color);
 
     VIStringTable strings;      // 0x00
     VIStringTable icons;        // 0x10
@@ -51,7 +51,7 @@ public:
     VIRaster *raster;           // 0x48
 };
 
-int VIUI::FillRectangle(const VIVect2I *corners, const VIColor32F *color)
+void VIUI::FillRectangle(const VIVect2I *corners, const VIColor32F *color)
 {
     raster->SetSolidFillUIMaterial();
     VIVect2I second(corners[1].x, corners[0].y);
@@ -62,7 +62,7 @@ int VIUI::FillRectangle(const VIVect2I *corners, const VIColor32F *color)
     raster->Vertex(second);
     raster->Vertex(corners[1]);
     raster->Vertex(fourth);
-    return raster->EndTriFan();
+    raster->EndTriFan();
 }
 
 int VIUI::BlitBar(const char *text, VIColor32F color, VIVect2I at, VIUITexId left, VIUITexId middle, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow)

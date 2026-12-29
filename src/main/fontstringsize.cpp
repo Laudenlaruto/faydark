@@ -6,19 +6,6 @@
 extern "C" int vsprintf(char *buf, const char *fmt, va_list ap);
 void ustrcpy(unsigned short *dst, char *src);
 
-// printf to the screen: the text is formatted, widened to UTF-16 and printed with the default color.
-void fontPrintf(int x, int y, char *fmt, ...)
-{
-    va_list ap;
-    char text[0x400];
-    unsigned short wide[0x400];
-    va_start(ap, fmt);
-    vsprintf(text, fmt, ap);
-    va_end(ap);
-    ustrcpy(wide, text);
-    fontPrintu(x, y, wide, 100000);
-}
-
 // The width in pixels of the first `n` characters of text (stops at the end of the string), with the kerning of each
 // pair of glyphs; widths are in 1/16 pixel inside (kerning in 1/8 unless supersampling).
 int _fontStringSize(Font *f, char *text, int n)
@@ -51,6 +38,19 @@ int _fontStringSize(Font *f, char *text, int n)
             break;
     }
     return width >> 4;
+}
+
+// printf to the screen: the text is formatted, widened to UTF-16 and printed with the default color.
+void fontPrintf(int x, int y, char *fmt, ...)
+{
+    va_list ap;
+    char text[0x400];
+    unsigned short wide[0x400];
+    va_start(ap, fmt);
+    vsprintf(text, fmt, ap);
+    va_end(ap);
+    ustrcpy(wide, text);
+    fontPrintu(x, y, wide, 100000);
 }
 
 // Closes the characters queued under the open GIF tag and starts a new one that draws in `color` (its alpha is `alpha`);
@@ -566,3 +566,5 @@ void fontEnd()
         drawAddToList(list, drawBucket, curFont->texture, 0, 1);
     }
 }
+
+Packet p(glistp);       // the display list the font code appends to

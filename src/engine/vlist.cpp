@@ -17,7 +17,7 @@ struct vlist_t {
 };
 
 void *vlist_lookup(const vlist_t *list, void *key);
-void vlist_remove(vlist_t *list, void *item);
+void *vlist_remove(vlist_t *list, void *item);
 
 inline vlink_t *node_of(vlist_t *list, void *item)
 {
@@ -85,9 +85,7 @@ void vlist_replace(vlist_t *list, void *old, void *item)
         to->previous->next = to;
 }
 
-#ifdef NONMATCHING
-// 16/24 aligned: retail has the result in v1 and copies it.
-void *vlist_remove_head(vlist_t *list)
+inline void *unlink_head(vlist_t *list)
 {
     vlink_t *node = list->head;
     if (node) {
@@ -99,14 +97,12 @@ void *vlist_remove_head(vlist_t *list)
         if (node->next)
             node->next->previous = node->previous;
         list->size--;
+        return (char *)node - list->link;
     }
-    return item_of(list, node);
+    return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-// As vlist_remove_head().
-void *vlist_remove_tail(vlist_t *list)
+inline void *unlink_tail(vlist_t *list)
 {
     vlink_t *node = list->tail;
     if (node) {
@@ -118,8 +114,47 @@ void *vlist_remove_tail(vlist_t *list)
         if (node->next)
             node->next->previous = node->previous;
         list->size--;
+        return (char *)node - list->link;
     }
-    return item_of(list, node);
+    return 0;
+}
+
+#ifdef NONMATCHING
+// 20/24, both: retail has the result in v1 and copies it.
+void *vlist_remove_head(vlist_t *list)
+{
+    void *item = 0;
+    vlink_t *node = list->head;
+    if (node) {
+        list->head = node->next;
+        if (!list->head)
+            list->tail = 0;
+        if (node->previous)
+            node->previous->next = node->next;
+        if (node->next)
+            node->next->previous = node->previous;
+        list->size--;
+        item = (char *)node - list->link;
+    }
+    return item;
+}
+
+void *vlist_remove_tail(vlist_t *list)
+{
+    void *item = 0;
+    vlink_t *node = list->tail;
+    if (node) {
+        list->tail = node->previous;
+        if (!list->tail)
+            list->head = 0;
+        if (node->previous)
+            node->previous->next = node->next;
+        if (node->next)
+            node->next->previous = node->previous;
+        list->size--;
+        item = (char *)node - list->link;
+    }
+    return item;
 }
 #endif
 
@@ -161,4 +196,42 @@ void *vlist_get_prev(vlist_t *list, void *item)
 {
     vlink_t *previous = node_of(list, item)->previous;
     return previous ? (char *)previous - list->link : 0;
+}
+
+void *vlist_remove(vlist_t *list, void *item)
+{
+    vlink_t *node = node_of(list, item);
+    if (node == list->head)
+        return unlink_head(list);
+    if (node == list->tail)
+        return unlink_tail(list);
+    if (node->previous)
+        node->previous->next = node->next;
+    if (node->next)
+        node->next->previous = node->previous;
+    list->size--;
+    return (char *)node - list->link;
+}
+
+// After those that are not greater.
+void vlist_insert(vlist_t *list, void *item)
+{
+    vlink_t *node = node_of(list, item);
+    void *key = (char *)node + list->key;
+    if (!list->head || list->compare(key, (char *)list->head + list->key) < 0) {
+        vlist_add_head(list, item);
+    } else if (list->compare((char *)list->tail + list->key, key) <= 0) {
+        vlist_add_tail(list, item);
+    } else {
+        vlink_t *next = list->head->next;
+        while (list->compare(key, (char *)next + list->key) >= 0)
+            next = next->next;
+        node->next = next;
+        node->previous = next->previous;
+        if (next)
+            next->previous = node;
+        if (node->previous)
+            node->previous->next = node;
+        list->size++;
+    }
 }

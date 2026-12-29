@@ -10,6 +10,28 @@ struct AnimData;
 struct animComponent;
 
 // The evaluated state of a playing animation (getFreeFrameState).
+#ifdef ANIMFRAME_BONES           // animationstate.cpp
+// What the evaluator remembers of a bone: the frame it was last worked out for, where it was then and how fast it moved.
+struct AnimFrameBone {
+    short time;                 // 0x00
+    float x, y, z;              // 0x04
+    float dx, dy, dz;           // 0x10: per frame
+    float rot[4];               // 0x1C
+    float rotStep[4];           // 0x2C
+    AnimFrameBone() {}
+};
+
+struct AnimFrame {
+    void *f00;                  // 0x00
+    int f04;                    // 0x04
+    int f08;                    // 0x08: 1000000 when taken
+    AnimFrame *prev;            // 0x0C: list of frame states, most recently taken first
+    AnimFrame *next;            // 0x10
+    animComponent *owner;       // 0x14: the slot using it
+    int pad18;
+    AnimFrameBone bones[64];    // 0x1C: the first is how the whole animation moves
+};
+#else
 struct AnimFrame {
     void *f00;                  // 0x00
     int f04;                    // 0x04
@@ -25,6 +47,7 @@ struct AnimFrame {
     float f2C;                  // 0x2C
     float f30;                  // 0x30
 };
+#endif
 
 // A playing animation (0x20 bytes).
 struct animComponent {

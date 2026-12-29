@@ -181,6 +181,7 @@ struct VISpellEvent {
     float scale;                // 0x14
     float f18;
     float f1C;
+    int unknown20[3];
 };
 
 class VISpellActiveEvent : public VILNode {
@@ -216,8 +217,8 @@ public:
     VIParticleEmitter *emitter; // 0x78
     VIParticleEmitter *secondEmitter;   // 0x7C
     VIMotifBlender *blender;    // 0x80
-    int f84;
-    int unknown88;
+    int attractor;              // 0x84
+    float attraction;           // 0x88
     int actor;                  // 0x8C: -1 for none
     int secondActor;            // 0x90
     int unknown94[2];
@@ -228,7 +229,9 @@ public:
 };
 
 struct VISpellEventList {
-    int unknown0[3];
+    int unknown0;
+    int count;                  // 0x04
+    VISpellEvent *events;       // 0x08
 };
 
 struct VISpellEffect {
@@ -259,6 +262,10 @@ public:
     int NewCreateSprite(VISpellEvent *event);
     int NewDestroySprite(VISpellEvent *event);
     int NewSetEmitterMotif(VISpellEvent *event);
+    int NewWait(VISpellEvent *event);
+    int NewSetEmitterAttractor(VISpellEvent *event);
+    int NewDestroyEmitter(VISpellEvent *event);
+    int NewPlayTargetProjectile(VISpellEvent *event);
     int NewVibrateController(VISpellEvent *event);
     int NewPlayTargetInstant(VISpellEvent *event);
     int NewPlayTargetLightning(VISpellEvent *event);
@@ -267,6 +274,10 @@ public:
     int ProcessCreateSprite(VISpellActiveEvent *active, bool first);
     int ProcessSetEmitterMotif(VISpellActiveEvent *active);
     int ProcessInactiveEvents();
+    int ProcessProjectileEvent();
+    int ProcessLightningEvent();
+    int ProcessWaitEvent();
+    int Process();
     int ParticleCount() const;
     VISpellActiveEvent *FindCreateEmitter(int id);
     VISpellActiveEvent *FindCreateSound(int id);
@@ -277,9 +288,9 @@ public:
     VISpellEffectDriver *effect;    // 0x10
     VIScene *scene;             // 0x14
     int target;                 // 0x18
-    int f1C;
-    VISpellActiveEvent *hit;    // 0x20
-    VISpellActiveEvent *wait;   // 0x24
+    int nextEvent;              // 0x1C
+    VISpellActiveEvent *wait;    // 0x20
+    VISpellActiveEvent *projectile;   // 0x24
     VILightning *f28;
     VILightning *f2C;
     VISpellActiveEvent *lightning;  // 0x30
@@ -318,7 +329,7 @@ VISpellActiveEvent::VISpellActiveEvent(VISpellEvent *e, VIScene *s)
     emitter = 0;
     secondEmitter = 0;
     blender = 0;
-    f84 = -1;
+    attractor = -1;
     actor = -1;
     secondActor = -1;
     f2C[0].Set(0.0f, 0.0f, 0.0f);
@@ -788,8 +799,8 @@ int VISpellEventDriver::ParticleCount() const
         count += node->ParticleCount();
     for (node = (VISpellActiveEvent *)inactive.head; node->next; node = (VISpellActiveEvent *)node->next)
         count += node->ParticleCount();
-    if (wait)
-        count += wait->ParticleCount();
+    if (projectile)
+        count += projectile->ParticleCount();
     return count;
 }
 
@@ -799,9 +810,9 @@ VISpellEventDriver::VISpellEventDriver(VISpellEffectDriver *owner, VISpellEventL
     events = list;
     scene = place;
     target = actor;
-    f1C = 0;
-    hit = 0;
+    nextEvent = 0;
     wait = 0;
+    projectile = 0;
     f28 = 0;
     f2C = 0;
     lightning = 0;
@@ -878,8 +889,133 @@ VISpellEventDriver::~VISpellEventDriver()
         delete node;
     while ((node = (VISpellActiveEvent *)inactive.RemHead()) != 0)
         delete node;
-    delete hit;
     delete wait;
+    delete projectile;
     delete f28;
     delete f2C;
+}
+
+// The next three are second copies (vispell_events.cpp, vispelleventdriver_destroy.cpp); retail expands them in Process.
+int VISpellEventDriver::NewWait(VISpellEvent *event)
+{
+    wait = new (operator new(sizeof(VISpellActiveEvent))) VISpellActiveEvent(event, scene);
+    wait->startTime = scene->GetTime();
+    return 0;
+}
+
+int VISpellEventDriver::NewSetEmitterAttractor(VISpellEvent *event)
+{
+    VISpellActiveEvent *found = FindCreateEmitter(event->id);
+    if (!found)
+        return -1;
+    found->attractor = event->value;
+    found->attraction = event->scale;
+    return 0;
+}
+
+int VISpellEventDriver::NewDestroyEmitter(VISpellEvent *event)
+{
+    VISpellActiveEvent *found = FindCreateEmitter(event->id);
+    if (found) {
+        found->Remove();
+        inactive.AddTail(found);
+    }
+    return 0;
+}
+
+// Returns 0 when there is nothing left to do.
+int VISpellEventDriver::Process()
+{
+    if (projectile) {
+        ProcessProjectileEvent();
+        if (projectile)
+            return 1;
+    }
+    if (lightning)
+        ProcessLightningEvent();
+    if (wait)
+        ProcessWaitEvent();
+    ProcessInactiveEvents();
+    VISpellActiveEvent *node = (VISpellActiveEvent *)active.head;
+    while (node->next) {
+        VISpellActiveEvent *following = (VISpellActiveEvent *)node->next;
+        switch (node->event->type) {
+        case 3:
+            ProcessCreateEmitter(node, true);
+            break;
+        case 11:
+            ProcessCreateSound(node, true);
+            break;
+        case 9:
+            ProcessCreateSprite(node, true);
+            break;
+        case 6:
+            ProcessSetEmitterMotif(node);
+            break;
+        case 14:
+            ProcessFadeSprite(node);
+            break;
+        }
+        node = following;
+    }
+    if (!wait && nextEvent < events->count) {
+        VISpellEvent *event = &events->events[nextEvent];
+        switch (event->type) {
+        case 1:
+            NewWait(event);
+            break;
+        case 2:
+            NewSetAction(event);
+            break;
+        case 3:
+            NewCreateEmitter(event);
+            break;
+        case 6:
+            NewSetEmitterMotif(event);
+            break;
+        case 5:
+            NewSetEmitterAttractor(event);
+            break;
+        case 4:
+            NewDestroyEmitter(event);
+            break;
+        case 7:
+            NewPlayTargetInstant(event);
+            break;
+        case 8:
+            NewPlayTargetProjectile(event);
+            break;
+        case 11:
+            NewCreateSound(event);
+            break;
+        case 12:
+            NewDestroySound(event);
+            break;
+        case 9:
+            NewCreateSprite(event);
+            break;
+        case 10:
+            NewDestroySprite(event);
+            break;
+        case 13:
+            NewPlayTargetLightning(event);
+            break;
+        case 14:
+            NewFadeSprite(event);
+            break;
+        case 15:
+            NewPlayAttack(event);
+            break;
+        case 16:
+            NewVibrateController(event);
+            break;
+        case 17:
+            NewShakeCamera(event);
+            break;
+        }
+        nextEvent++;
+    }
+    if (nextEvent == events->count && !active.head->next && !inactive.head->next && !wait && !lightning)
+        return 0;
+    return 1;
 }

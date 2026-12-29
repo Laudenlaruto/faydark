@@ -10,15 +10,15 @@ enum VIMESSAGEPROMPT { VIMESSAGEPROMPT_0 };
 
 class VIWndMessage {
 public:
-    int Setup(const char *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &size, int flags);
-    int Setup(const unsigned short *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &size,
+    void Setup(const char *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &size, int flags);
+    void Setup(const unsigned short *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &size,
               int flags);
 };
 
-int VIWndMessage::Setup(const char *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &size,
+void VIWndMessage::Setup(const char *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &size,
                         int flags)
 {
     unsigned short buffer[0x100];
     VIString::str8to16(buffer, 0x200, title);
-    return Setup(buffer, text, prompt, size, flags);
+    Setup(buffer, text, prompt, size, flags);
 }

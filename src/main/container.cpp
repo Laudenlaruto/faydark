@@ -1,4 +1,5 @@
 // Unit main/Container.
+#define PROPS_RUN               // gameobject.h: the run functions of these objects and their fields
 #include "gameobject.h"
 #include "trigger.h"
 #include "timer.h"
@@ -568,41 +569,29 @@ int DoorSwing::msg_getPokeName(unsigned short *buf, int who)
     return 1;
 }
 
-extern char D_00485358[];     // "name"
-extern char D_00470640[];     // "triggerName"
-extern char D_00470650[];     // "door_floorswitch%d.anm"
 void worldFindDoorBoundingBox(_worldHeader *w, int door, Point3 *lo, Point3 *hi);
 void worldSetDoorHeight(_worldHeader *w, int door, float height);
 int strcmp(const char *a, const char *b);
 
-// Runs: is pressed while an object (one named like its "triggerName" tag, when it has one) stands on it. Pressed it sinks by a
+// Runs: is pressed while an object (the one that its "keyObject" tag names, when it has one) stands on it. Pressed it sinks by a
 // quarter a frame to one, released it rises back; the sound and the actions go out at each change of side.
-#ifdef NONMATCHING
 void FloorSwitch::msg_run()
 {
-    int pressed = 0;
     GameObject *found[0x40];
     Point3 lo;
     Point3 hi;
+    int pressed = 0;
     worldFindDoorBoundingBox(world, f4C, &lo, &hi);
     hi.z += 6.0f;
     objectFindInBox(lo, hi, found, 0x40);
-    char *want = findTagString(D_00470640, 0);
-    GameObject **it = found;
-    if (*it != 0) {
-        do {
-            if (!((*it)->flags & 1)) {
-                if (want == 0) {
-                    pressed = 1;
-                    break;
-                }
-                if ((*it)->findTagString(D_00485358, 0) && strcmp((*it)->findTagString(D_00485358, 0), want) == 0) {
-                    pressed = 1;
-                    break;
-                }
-            }
-            it++;
-        } while (*it != 0);
+    char *want = findTagString("keyObject", 0);
+    for (int i = 0; found[i]; i++) {
+        if (found[i]->flags & 1)
+            continue;
+        if (!want || (found[i]->findTagString("name", 0) && !strcmp(found[i]->findTagString("name", 0), want))) {
+            pressed = 1;
+            break;
+        }
     }
     int changed = 0;
     switch ((signed char)f50) {
@@ -610,8 +599,8 @@ void FloorSwitch::msg_run()
         if (pressed) {
             objectAddToRunList(this);
             char name[0x40];
-            sprintf(name, D_00470650, (eRand() & 1) + 1);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, name), this, 1.0f);
+            sprintf(name, "game_floorplt_dprss%d.anm", (eRand() & 1) + 1);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
             changed = f50 = 1;
         } else if (f54 > 0.0f) {
             f54 -= 0.25f;
@@ -623,26 +612,30 @@ void FloorSwitch::msg_run()
         }
         break;
     case 1:
-        if (!pressed) {
+        if (pressed) {
+            if (f54 < 1.0f) {
+                f54 += 0.25f;
+                Point3 p(0.0f, 0.0f, -f54);
+                worldMoveDoor(world, f4C, p, 0);
+                worldSetDoorHeight(world, f4C, (float)f4E - f54);
+                if (f54 >= 1.0f)
+                    objectAddToMediumRunList(this);
+            }
+        } else {
             f50 = 0;
             changed = 1;
-        } else if (f54 < 1.0f) {
-            f54 += 0.25f;
-            Point3 p(0.0f, 0.0f, -f54);
-            worldMoveDoor(world, f4C, p, 0);
-            worldSetDoorHeight(world, f4C, (float)f4E - f54);
-            if (f54 >= 1.0f)
-                objectAddToMediumRunList(this);
         }
         break;
     }
     if (changed) {
-        int down = (signed char)f50 ^ 1;
-        int on = findTagInt((char *)D_004853A0, 0) == 0 ? down == 0 : 1;
-        objectDoMyActions(this, findTagInt((char *)D_004853A8, 0) == 0 ? on : 0);
+        int on = (signed char)f50 == 1;
+        if (findTagInt("onOnly", 0))
+            on = 1;
+        if (findTagInt("offOnly", 0))
+            on = 0;
+        objectDoMyActions(this, on);
     }
 }
-#endif
 
 // Hurt: unless it is already breaking, a container that takes hits starts breaking (faster for a kind-0x800 hit), and one
 // that only opens when hurt just opens.
@@ -799,9 +792,7 @@ class Trap : public GameObject {
 public:
     char f4C[4];
     Trap(Point3 pos, short heading, char **tags);
-#ifdef NONMATCHING
     void msg_run();
-#endif
 };
 
 Trap::Trap(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 0)
@@ -813,10 +804,6 @@ Trap::Trap(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 0)
     objectAddToSlowRunList(this);
 }
 
-#ifdef NONMATCHING
-// 76/99 aligned, 0x190 vs 0x198: the logic is retail's (Point3 constructors give its store order, a pointer for the clear
-// loop its decrementing pointer); retail computes &inside[0] (s3) before the clear loop, here it is first used after it, and
-// the flags test reloads list[i] into a1 instead of v1.
 // Hurts each player in its box once per visit (f4C remembers, per player, who was in the box last frame).
 void Trap::msg_run()
 {
@@ -825,22 +812,19 @@ void Trap::msg_run()
     Point3 hi(pos.x + radius, pos.y + radius, pos.z + radius);
     objectFindInBox(lo, hi, list, 128);
     char inside[4];
-    char *clear = &inside[3];
-    for (int i = 3; i >= 0; i--)
-        *clear-- = 0;
+    for (int i = 0; i < 4; i++)
+        inside[i] = 0;
     for (int i = 0; list[i]; i++) {
-        GameObject *o = list[i];
-        if ((o->flags & 0x48) == 0x40) {
-            int who = ((Player *)o)->slot;
-            inside[who] = 1;
-            if (f4C[who] == 0)
-                gameAttackResolver(o, this, 20.0f, 30.0f, 10000, 0, 0, 0, 0, false);
+        Player *p = (Player *)list[i];
+        if ((p->flags & 0x48) == 0x40) {
+            inside[p->slot] = 1;
+            if (!f4C[p->slot])
+                gameAttackResolver(list[i], this, 20.0f, 30.0f, 10000, 0, 0, 0, 0, false);
         }
     }
     for (int i = 0; i < 4; i++)
         f4C[i] = inside[i];
 }
-#endif
 
 void soundStopSound(int id);
 
@@ -964,8 +948,6 @@ void Chest::msg_draw()
     modelDraw(model, tex, 1, pos, &mat, a, f54, rec, 0);
 }
 
-#ifdef NONMATCHING
-extern char D_00470BF0[];
 extern ParticleDef fuseParticle asm("fuseParticle_007D7720");
 extern ParticleDef smokeParticle asm("smokeParticle_007D7770");
 void makeExplosion(Point3 at, float size);
@@ -979,6 +961,9 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
 // (y and z straight off the stack), keeps `&pos` in s2, and its scaling/abs code is ordered differently; the source form
 // behind that is unknown. While the chest burns (f58) it smokes at its fuse attachment point and,
 // 90 frames after f50, blows up: sound, explosion, radial damage, scorch mark and a light, then deletes itself.
+extern float worldDifficulty;
+// While the chest burns (f58) it smokes at its fuse attachment point and, 90 frames after f50, blows up: sound, explosion, radial
+// damage, scorch mark and a light, then deletes itself. Otherwise it waits for its lid to be open.
 void Chest::msg_run()
 {
     animAdvanceAnimation(&anim, &pos, 0, 0);
@@ -989,27 +974,23 @@ void Chest::msg_run()
         inSphere(this, &v);
         if (v.z < 0.0f)
             v.z = -v.z;
-        v.z = v.z * 5.0f * 5.0f;
-        v.x *= 5.0f;
-        v.y *= 5.0f;
+        v *= 5.0f;
+        v.z *= 5.0f;
         P_AddParticle(&fuseParticle, &at, &v, 0.0f);
         inSphere(this, &v);
         if (v.z < 0.0f)
             v.z = -v.z;
-        v.z *= 1.28f * 24.72f;
-        v.y *= 1.28f;
-        v.x *= 1.28f;
+        v *= 1.28f;
+        v.z *= 24.72f;
         P_AddParticle(&smokeParticle, &at, &v, 0.0f);
         if ((float)(frameNm - f50) > 90.0f) {
-            Point3 p = Point3(pos.x, pos.y, pos.z + 14.7f);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470BF0), this, 1.0f);
-            makeExplosion(p, 2.0f);
-            objectRadialDamage(this, pos, 4, 0.0f, 0.0f, 0x40800, 0, 0);
-            Point3 q = Point3(pos.x, pos.y, pos.z + 1.0f);
+            Point3 e(pos.x, pos.y, pos.z + 14.7f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_explarrow_hit.anm"), this, 1.0f);
+            makeExplosion(e, 2.0f);
+            objectRadialDamage(this, pos, (int)((worldDifficulty - 2.0f) * 4.0f + 15.0f), 40.0f, 180.0f, 0x40800, 0, 0);
+            Point3 q(pos.x, pos.y, pos.z + 1.0f);
             floorAdd(q, eRand(), 48.0f, 9, 0);
-            void *mem = blockAlloc(sizeof(LightEffect));
-            if (mem)
-                new (mem) LightEffect(pos, 128.0f, 100.0f, 78.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 168.0f, 60.0f, 1.0f, 0.35f);
+            new (blockAlloc(sizeof(LightEffect))) LightEffect(pos, 128.0f, 100.0f, 78.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 168.0f, 60.0f, 1.0f, 0.35f);
             delete this;
         }
     } else if (anim.status & 0x80) {
@@ -1018,9 +999,7 @@ void Chest::msg_run()
         objectRemoveFromRunList(this);
     }
 }
-#endif
 
-#ifdef NONMATCHING
 extern int blockButton[];
 struct PadState {
     int pad00[2];
@@ -1032,8 +1011,8 @@ extern ParticleDef oniRedParticle;
 extern ParticleDef oniBlueParticle;
 int playerGetSkillRank(int who, int skill);
 
-// NONMATCHING: 296/319 aligned, size 0x4fc vs 0x50c (retail fills the clamp's delay slot with the D_00481634 load and has a different prologue order of $f20/$f21). Homes on the nearest player with Life Tap (skill 0x3B), or wanders to a
-// random point near itself; a blocking player with life left becomes the target and the ball speeds up with distance.
+// Homes on the nearest player with Life Tap (skill 0x3B) while that player blocks, faster from farther away; otherwise it wanders to
+// a random point near itself.
 void OniBall::msg_run()
 {
     int best = -1;
@@ -1077,26 +1056,23 @@ void OniBall::msg_run()
     if (!homing)
         turn /= 5;
     short d = (short)(iatan2(f68.y - pos.y, f68.x - pos.x) - heading);
-    int a = d < 0 ? -d : d;
-    if (a >= turn) {
-        if (d <= 0)
-            heading = heading - turn;
-        else
-            heading = heading + turn;
-    } else {
-        heading = heading + d;
-    }
+    if ((d < 0 ? -d : d) < turn)
+        heading += d;
+    else if (d > 0)
+        heading += turn;
+    else
+        heading -= turn;
     f5C.x = icos(heading) * (float)speed;
     f5C.y = isin(heading) * (float)speed;
-    short t = (short)f5C.y;
-    if ((unsigned short)(t + 9) < 0x13)
+    d = (short)(f68.z - pos.z);
+    if (d > -10 && d < 10)
         f5C.z = 0.0f;
     else
-        f5C.z = t > 0 ? 200.0f : -200.0f;
+        f5C.z = d > 0 ? 200.0f : -200.0f;
     if (!homing)
         f5C = Point3(icos(heading) * 60.0f, isin(heading) * 60.0f, 50.0f);
     Point3 zero(0.0f, 0.0f, 0.0f);
-    if (f74 == 0)
+    if ((signed char)f74 == 0)
         P_AddParticle(&oniRedParticle, &pos, &zero, 0.0f);
     else
         P_AddParticle(&oniBlueParticle, &pos, &zero, 0.0f);
@@ -1104,7 +1080,6 @@ void OniBall::msg_run()
     if (frameNm >= f54)
         delete this;
 }
-#endif
 
 extern ParticleDef trailParticle asm("trailParticle_007D7540");
 extern ParticleDef fireSmokeParticle, fireSmoke, fireHitParticle;
@@ -1446,53 +1421,44 @@ IceBall::IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHe
     fA0 = v2;
 }
 
-#ifdef NONMATCHING
-extern char D_00470920[];   // "hit_iceball%d.anm"
 extern ParticleDef iceBallParticle1;
 void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,
                         int flags);
 
-// NONMATCHING: 148/290 aligned, size 0x3a8 vs 0x488. Retail keeps `speed` in $f24 for the whole function, emits the
-// radial-damage call sites in the opposite order (pos copied from s3 first) and has the particle loop's sampling code
-// twice (peeled first iteration); the source form of that duplication is unknown.
-// Flies on f58 a frame at a time, trailing three frost particles. When it lands or hits something it bursts: an effect,
+// Flies on f58 a frame at a time, trailing three frost particles (the place of each is drawn twice, only the second counts). When it lands or hits something it bursts: an effect,
 // a light, the hit sound, and radial damage around it (credited to its owner); it deletes itself at f54.
 void IceBall::msg_run()
 {
-    int r = move(f58);
-    if (r) {
+    float speed = 9.6f;
+    if (move(f58)) {
         addEffect(10, pos);
         f54 = 0;
-        void *mem = blockAlloc(sizeof(LightEffect));
-        if (mem)
-            new (mem) LightEffect(pos, 200.0f, 200.0f, 255.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 180.0f, 120.0f, 1.0f, 1.0f);
-        char name[32];
-        sprintf(name, D_00470920, (eRand() & 3) + 1);
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, name), this, 1.0f);
+        new (blockAlloc(sizeof(LightEffect))) LightEffect(pos, 200.0f, 200.0f, 255.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 180.0f, 120.0f, 1.0f, 1.0f);
+        char name[64];
+        sprintf(name, "hit_iceball%d.anm", (eRand() & 3) + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
         GameObject *owner = 0;
         if (f4C.first)
             owner = (GameObject *)f4C.first->object;
         if (owner && (owner->flags & 0x40))
             objectRadialDamage(this, pos, fA8, 40.0f, 80.0f, 0x40500, 0x40, 0);
         else
-            objectRadialDamage(this, pos, fA8, 40.0f, 80.0f, 0x40500, 0x40, 0);
+            objectRadialDamage(this, pos, fA8, 40.0f, 80.0f, 0x40500, 0, 0);
     }
     soundPan2D(fA4, &pos, 1.0f);
-    short i = 0;
-    Point3 v;
-    do {
-        do {
-            v = Point3(2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f, 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f, 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f);
-        } while (lengthSq(v) > 1.0f);
-        v = 9.6f * v;
+    for (int i = 0; i < 3; i++) {
+        Point3 v;
+        inSphere(this, &v);
+        v *= speed;
+        inSphere(this, &v);
+        v *= speed;
         P_AddParticle(&iceBallParticle1, &pos, &v, 0.0f);
-    } while (++i < 3);
+    }
     *(Point3 *)&light.x = pos;
     lightUpdatePosition(&light);
     if (frameNm >= f54)
         delete this;
 }
-#endif
 
 // A container made from code, with its own lump and resource names; bit 4 of `contents` makes it ready to be poked.
 Container::Container(Point3 pos, short h, char *lump, char *name0, char *name1, char *name2, char *name3, int rad, int ht,
@@ -1609,64 +1575,45 @@ void Sparks::msg_collision(GameObject *other)
     }
 }
 
-#ifdef NONMATCHING
-// Draft. Chains the platforms: the neighbours (box of 156 x 156 x 60) that are FallPlatforms not yet visited this frame and
-// not triggered are picked at random until one of them finds a path; a platform with f68 set ends the chain.
+// Chains the platforms: the neighbours (box of 156 x 156 x 60) that are FallPlatforms not yet visited this frame and not triggered
+// are picked at random until one of them finds a path; a platform with f68 set ends the chain.
 int FallPlatform::findPath(int depth)
 {
     f6A = depth;
     f60 = frameNm;
-    if ((signed char)f68) {
+    if (f68) {
         f64 = frameNm;
         return 1;
     }
     GameObject *list[16];
-    Point3 hi, lo;
-    hi.y = pos.y + 156.0f;
-    lo.x = pos.x - 156.0f;
-    lo.y = pos.y - 156.0f;
-    lo.z = pos.z - 60.0f;
-    hi.x = pos.x + 156.0f;
-    hi.z = pos.z + 60.0f;
+    Point3 lo(pos.x - 156.0f, pos.y - 156.0f, pos.z - 60.0f);
+    Point3 hi(pos.x + 156.0f, pos.y + 156.0f, pos.z + 60.0f);
     objectFindInBox(lo, hi, list, 16);
     for (;;) {
-        short n = 0;
-        if (list[0]) {
-            GameObject **p = list;
-            GameObject **q = list;
-            do {
-                GameObject *o = *p;
-                if (o != this) {
-                    if (typeid(*o) == typeid(FallPlatform) && ((FallPlatform *)o)->f60 != frameNm &&
-                        ((FallPlatform *)o)->f50 == 0) {
-                        n++;
-                        *q = *p;
-                        q++;
-                    }
-                }
-                p++;
-            } while (*p);
-        }
-        int r = 0;
-        if (n) {
-            r = ((FallPlatform *)list[eRand() % n])->findPath(f6A + 1);
-            if (r == 0)
+        int n = 0;
+        for (int i = 0; list[i]; i++) {
+            FallPlatform *o = (FallPlatform *)list[i];
+            if (o == this || typeid(*o) != typeid(FallPlatform))
                 continue;
-            f64 = frameNm;
+            if (o->f60 == frameNm || o->f50)
+                continue;
+            list[n++] = list[i];
         }
-        return r;
+        if (!n)
+            return 0;
+        int r = ((FallPlatform *)list[(int)eRand() % n])->findPath(f6A + 1);
+        if (r) {
+            f64 = frameNm;
+            return r;
+        }
     }
 }
-#endif
 
-extern char D_00470670[];   // "door_fallplatform%d.anm"
 void worldSetDoorFlash(_worldHeader *w, int door, int on);
 
-// NONMATCHING: 254/364 aligned, size 0x598 vs 0x5b0 (states 2-4 are close; state 0's typeid loops differ: retail keeps the list base in s5 and
-// calls the virtual through the neighbour in a different register). A door platform's state (f50): 0 waits until something stands on it (then starts the
-// chain of neighbours via findPath and tells the ones off the path to trigger), 1 shakes (the door flashes on some
-// frames) and plays a sound, 2 falls with an increasing speed, 3 waits 4 frames, 4 rises back in 60 frames on a hermite curve.
-#ifdef NONMATCHING
+// A door platform's state (f50): 0 waits until something stands on it (then starts the chain of neighbours via findPath and tells
+// the ones off the path to trigger), 1 shakes (the door flashes on some frames) and plays a sound, 2 falls with an increasing
+// speed, 3 waits 4 frames, 4 rises back in 60 frames on a hermite curve.
 void FallPlatform::msg_run()
 {
     switch ((int)f50) {
@@ -1674,7 +1621,7 @@ void FallPlatform::msg_run()
         GameObject *found[0x40];
         Point3 lo, hi;
         worldFindDoorBoundingBox(world, f4C, &lo, &hi);
-        lo.z -= 12.0f;
+        lo.z = hi.z - 12.0f;
         hi.z += 6.0f;
         objectFindInBox(lo, hi, found, 0x40);
         int on = 0;
@@ -1686,27 +1633,26 @@ void FallPlatform::msg_run()
         }
         if (!on)
             break;
-        if ((signed char)f69) {
+        if (f69) {
             findPath(0);
-            static GameObject *list[0x20];
-            Point3 a, b;
-            a.x = pos.x - 156.0f;
-            a.y = pos.y - 156.0f;
-            a.z = pos.z - 60.0f;
-            b.x = pos.x + 156.0f;
-            b.y = pos.y + 156.0f;
-            b.z = pos.z + 60.0f;
-            objectFindInBox(a, b, list, 0x20);
-            short best = 0;
-            for (GameObject **p = list; *p; p++) {
-                if (*p != this && typeid(**p) == typeid(FallPlatform) && ((FallPlatform *)*p)->f64 == frameNm &&
-                    best < ((FallPlatform *)*p)->f6A)
-                    best = ((FallPlatform *)*p)->f6A;
+            static GameObject *list[32];
+            Point3 lo(pos.x - 156.0f, pos.y - 156.0f, pos.z - 60.0f);
+            Point3 hi(pos.x + 156.0f, pos.y + 156.0f, pos.z + 60.0f);
+            objectFindInBox(lo, hi, list, 32);
+            int last = 0;
+            for (int i = 0; list[i]; i++) {
+                FallPlatform *o = (FallPlatform *)list[i];
+                if (o == this || typeid(*o) != typeid(FallPlatform))
+                    continue;
+                if (o->f64 == frameNm && last < o->f6A)
+                    last = o->f6A;
             }
-            for (GameObject **p = list; *p; p++) {
-                if (*p != this && typeid(**p) == typeid(FallPlatform) &&
-                    (((FallPlatform *)*p)->f64 != frameNm || ((FallPlatform *)*p)->f6A < best))
-                    (*p)->msg_trigger(1);
+            for (int i = 0; list[i]; i++) {
+                FallPlatform *o = (FallPlatform *)list[i];
+                if (o == this || typeid(*o) != typeid(FallPlatform))
+                    continue;
+                if (o->f64 != frameNm || o->f6A < last)
+                    o->msg_trigger(1);
             }
         }
         objectAddToRunList(this);
@@ -1714,18 +1660,20 @@ void FallPlatform::msg_run()
         break;
     }
     case 1: {
-        int n = f54;
-        f54 = n + 1;
-        if ((unsigned)(n - 3) < 3)
+        f54++;
+        if (f54 >= 4 && f54 <= 6)
             worldSetDoorFlash(world, f4C, 1);
-        if ((unsigned)(f54 - 15) < 3)
+        if (f54 >= 15 && f54 <= 17)
             worldSetDoorFlash(world, f4C, 1);
-        if (((signed char)f69 ? 0x31 : 0x22) - f6C < f54) {
+        int wait = 34;
+        if (f69)
+            wait = 49;
+        if (wait - f6C < f54) {
             f54 = 0;
             f50 = (GameObject *)2;
             char name[0x40];
-            sprintf(name, D_00470670, eRand() % 3 + 1);
-            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, name), this, 1.0f);
+            sprintf(name, "game_platform_fall%d.anm", eRand() % 3 + 1);
+            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
         }
         break;
     }
@@ -1769,7 +1717,6 @@ void FallPlatform::msg_run()
     }
     }
 }
-#endif
 
 void lightUpdatePosition(Light *l);
 
@@ -1857,85 +1804,64 @@ void FireTrail::msg_run()
         delete this;
 }
 
-extern char D_00485448[];   // the key of the items a chest holds by name
-extern char D_00485450[];   // the key of the number of potions
-extern char D_00470990[];
-extern char D_00470C30[];
-extern char D_00470C48[];
-extern int catagry_1401[] asm("catagry.1401");
 extern int levelFlags;
 void hudGivePlayerGold(int player, Point3 at, int amount);
 
 // Throws item `d` out of the chest as a prop, at a random heading around the chest's.
 static inline void chestThrowItem(Chest *c, item::description *d)
 {
-    PhProp *p = (PhProp *)blockAlloc(sizeof(PhProp));
-    if (p) {
-        Point3 off, at;
-        off.x = 0.0f;
-        off.y = 0.0f;
-        off.z = 12.0f;
-        at.x = c->pos.x + off.x;
-        at.y = c->pos.y;
-        at.z = c->pos.z + off.z;
-        new (p) PhProp(at, D_00470990, item::globalItem[item::getProxyMeshId(d)].name0,
+    PhProp *p = new (blockAlloc(sizeof(PhProp))) PhProp(c->pos + Point3(0.0f, 0.0f, 12.0f), "equipmnt.lmp", item::globalItem[item::getProxyMeshId(d)].name0,
                        item::globalItem[item::getProxyMeshId(d)].name1, 1, 0x441, d, 1.0f);
-    }
     if (p) {
         int a = ((int)c->eRand() & 0x3FFF) - 0x2000;
-        Point3 v;
-        v.x = icos(c->heading + a);
-        v.y = isin(c->heading + a);
-        v.z = 0.0f;
+        Point3 v(icos(c->heading + a), isin(c->heading + a), 0.0f);
         *(float *)((char *)p + 0xFC) = v.x * 24.0f;
         *(float *)((char *)p + 0x100) = v.y * 24.0f;
         p->initStuff(0x441);
     }
 }
 
-// NONMATCHING: 261/470 aligned, 0x6cc vs retail 0x77c (retail keeps 0x200 of stack: three separate description + Point3 slots; hoisting the descriptions made it worse). The first poke opens the chest (sound, animation, joins the run list) and throws
-// its contents out: the items it names, a number of potions, and random treasure; the next ones take its gold.
-#ifdef NONMATCHING
+// The first poke opens the chest (sound, animation, joins the run list) and throws its contents out: the items it names, a number of
+// potions, and random treasure; the next ones take its gold.
 void Chest::msg_poke(int who)
 {
     if (f84 == 0) {
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470C30), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "door_wdchst_open.anm"), this, 1.0f);
         animAdd(&anim, (AnimationHeader *)resources[3].anim, 0x204);
         f84 = 1;
         objectAddToRunList(this);
         f50 = frameNm;
         if (f4C <= 0)
             flags &= 0xFFEFFFFF;
-        for (int i = 0; findTagString(D_00485448, i); i++) {
+        for (int i = 0; findTagString("item", i); i++) {
             item::description d;
-            item::create(findTagString(D_00485448, i), &d, -1, 0);
+            item::create(findTagString("item", i), &d, -1, 0);
             chestThrowItem(this, &d);
         }
-        for (int i = 0; i < findTagInt(D_00485450, 0); i++) {
+        for (int i = 0; i < findTagInt("potions", 0); i++) {
             item::description d;
             item::makeRandomPotion(&d);
             chestThrowItem(this, &d);
         }
-        for (int i = 0; findTagString(D_004853D0, i); i++) {
+        for (int i = 0; findTagString("random", i); i++) {
             item::description d;
-            float value = findTagFloat(D_004853D0, i) * gameItemTreasureRamp();
+            float value = findTagFloat("random", i) * gameItemTreasureRamp();
             value *= ((float)(int)eRand() * 0.0000152587890625f * 0.1f + 0.95f) * 600.0f;
             if (levelFlags & 0x10000)
                 value += value;
             if (levelFlags & 0x8000)
                 value += value;
-            unsigned r = eRand();
-            if (item::createRandom(&d, (int)value, catagry_1401[r % 3], -1, 1))
+            static int catagry[] = {0, 1, 2};
+            if (item::createRandom(&d, (int)value, catagry[eRand() % 3], -1, 1))
                 chestThrowItem(this, &d);
         }
         return;
     }
     f54 = 1;
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470C48), this, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_pu_coin.anm"), this, 1.0f);
     hudGivePlayerGold(who, pos, f4C);
     f4C = 0;
 }
-#endif
 
 extern char D_00470C60[];
 extern char D_00470C70[];
@@ -1954,54 +1880,51 @@ static inline _modelHeader *objectModel(GameObject *o)
     return e->fn((char *)o + e->off);
 }
 
-// NONMATCHING: 119/318 aligned, 0x4b0 vs retail 0x500 (the head is near: retail loads D_00481610 into $f21 first and keeps 20.0f/0.0f in $f22/$f23 for the whole function; our static ResourceMaps are not guarded the same way). The root turns and drags itself around its target (fB0): it follows the target at 20
-// units, sprinkles leaf particles from the target's shadow points, and dies at its end frame.
+// A random place in a cube of this size around zero.
+static inline Point3 spread(GameObject *o, float size)
+{
+    float x = ((float)(int)o->eRand() * 0.0000152587890625f - 0.5f) * size;
+    float y = ((float)(int)o->eRand() * 0.0000152587890625f - 0.5f) * size;
+    float z = ((float)(int)o->eRand() * 0.0000152587890625f - 0.5f) * size;
+    return Point3(x, y, z);
+}
+
+// The root turns and drags itself around its target (fB0): it follows the target at 20 units, sprinkles leaf particles from the
+// target's shadow points, and dies at its end frame.
+// NONMATCHING 316/320, same size: only the last argument of P_AddParticle, retail loads its 0.0f anew (mtc1 zero,$f12 at 0x21A310)
+// where ours copies the zero that the vector has.
 #ifdef NONMATCHING
 void Root::msg_run()
 {
     heading += 0x1FF;
-    float zero = 0.0f;
-    float twenty = 20.0f;
-    float k = 108.343f;
-    float cx = icos(heading) * k;
-    float cy = isin(heading) * k;
-    Point3 dir(cx, cy, 28.217f);
-    f5C = dir;
-    Point3 side;
-    side.x = f5C.y;
-    GameObject *t = fB0;
+    f5C = Point3(icos(heading) * 108.343f, isin(heading) * 108.343f, 28.217f);
     f5C.z = (float)fBC * 0.937f;
-    side.y = -f5C.x;
-    side.z = zero;
-    float inv = 1.0f / sqrtf(lengthSq(side));
-    side *= inv;
-    pos.x = t->pos.x + icos(frameNm << 11) * twenty;
-    pos.y = t->pos.y + isin(frameNm << 11) * twenty;
-    pos.z = pos.z + f5C.z;
+    Point3 side(f5C.y, -f5C.x, 0.0f);
+    side *= 1.0f / sqrtf(lengthSq(side));
+    GameObject *t = fB0;
+    pos.x = t->pos.x + icos(frameNm << 11) * 20.0f;
+    pos.y = t->pos.y + isin(frameNm << 11) * 20.0f;
+    pos.z += f5C.z;
     if ((float)(frameNm - f54) < 90.0f)
         P_ExtendTrail(fB8, pos);
-    static ResourceMap leafVif(D_00485380, D_00470C60);
-    static ResourceMap leafTex(D_00485380, D_00470C70);
-    _modelHeader *model = objectModel(t);
+    static ResourceMap leafVif("fx.lmp", "leafclump.vif");
+    static ResourceMap leafTex("fx.lmp", "leafclump.tex");
+    _modelHeader *model = t->getModel();
     int n = modelGetNmShadowPoints(model);
-    if (n != 0) {
+    if (n) {
         for (int i = 0; i < n; i++) {
-            Point3 p = t->pos;
             Point3 sp;
             float spin;
-            modelGetShadowPos(model, (AnimationState *)((char *)t + 0x120), p, t->heading, i, &sp, &spin, 0, 1.0f);
+            modelGetShadowPos(model, (AnimationState *)((char *)t + 0x120), t->pos, t->heading, i, &sp, &spin, 0, 1.0f);
             if ((int)eRand() % 0x10000 < 0x17A && sp.z < (float)(frameNm - f54) * 1.5f) {
-                Point3 off(0.0f, 0.0f, 36.0f);
-                Point3 at(t->pos.x + off.x, t->pos.y, t->pos.z + off.z);
+                Point3 at = t->pos + Point3(0.0f, 0.0f, 36.0f);
                 sp.x += (sp.x - at.x) * 0.239f;
                 sp.y += (sp.y - at.y) * 0.239f;
                 sp.z += (sp.z - at.z) * 0.239f;
-                Point3 r(((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f, ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f, ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f);
-                sp.x += r.x;
-                sp.y += r.y;
-                sp.z = sp.z + r.z + 11.269f;
-                Point3 zv(0.0f, 0.0f, 0.0f);
-                P_AddParticle(&rootParticle, &sp, &zv, 0.0f);
+                sp += spread(this, 8.166f);
+                sp.z += 11.269f;
+                Point3 still(0.0f, 0.0f, 0.0f);
+                P_AddParticle(&rootParticle, &sp, &still, 0.0f);
             }
         }
     }

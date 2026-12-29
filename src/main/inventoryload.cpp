@@ -1939,3 +1939,11 @@ void invShutDown(int)
     engineSetBlur(0x80);
     interfaceOn = 0;
 }
+
+// The animations of the characters on the inventory screen, and the particles of the unit.
+#include "particle.h"
+AnimationState8 animState_007CC5C8[4];
+extern ParticleDef torchParticle asm("torchParticle_007CC9E8");
+ParticleDef torchParticle(238, 210, 100, 180, 105, 63, 4, 0, 30.0f, 5.0f, 0.95f, 2, 1, 0, 0);
+extern ParticleDef heatParticle asm("heatParticle_007CCA38");
+ParticleDef heatParticle(5, 128, 128, 402, 128, 128, 128, -68, 38.0f, 34.0f, 0.0f, 2, 3, 0, 0);

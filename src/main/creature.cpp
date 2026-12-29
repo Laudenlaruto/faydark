@@ -11,6 +11,32 @@ struct PlayerSlot {
 };
 extern PlayerSlot player[];
 
+int creature::numInRegion(Point3 p, float r)
+{
+    GameObject *list[128];
+    int n = 0;
+    Point3 lo, hi;
+    Point3 *plo = &lo, *phi = &hi;
+    float lx = p.x - r;
+    float ly = p.y - r;
+    float lz = p.z - r;
+    plo->x = lx;
+    plo->y = ly;
+    float hx = p.x + r;
+    float hy = p.y + r;
+    float hz = p.z + r;
+    lo.z = lz;
+    phi->x = hx;
+    phi->y = hy;
+    hi.z = hz;
+    objectFindInBox(lo, hi, list, 128);
+    for (int i = 0; list[i]; i++) {
+        if ((list[i]->flags & 0x68) == 0x20)
+            n++;
+    }
+    return n;
+}
+
 void Creature::initMiniboss()
 {
     miniboss = 1;
@@ -423,32 +449,6 @@ void creature::sleepMonsters()
 void creature::wakeMonsters()
 {
     objectIterateRunLists(wakeMonster);
-}
-
-int creature::numInRegion(Point3 p, float r)
-{
-    GameObject *list[128];
-    int n = 0;
-    Point3 lo, hi;
-    Point3 *plo = &lo, *phi = &hi;
-    float lx = p.x - r;
-    float ly = p.y - r;
-    float lz = p.z - r;
-    plo->x = lx;
-    plo->y = ly;
-    float hx = p.x + r;
-    float hy = p.y + r;
-    float hz = p.z + r;
-    lo.z = lz;
-    phi->x = hx;
-    phi->y = hy;
-    hi.z = hz;
-    objectFindInBox(lo, hi, list, 128);
-    for (int i = 0; list[i]; i++) {
-        if ((list[i]->flags & 0x68) == 0x20)
-            n++;
-    }
-    return n;
 }
 
 #ifdef NONMATCHING
@@ -2333,3 +2333,11 @@ void Creature::updateEnemy()
     }
 }
 #endif
+
+// The particles of the unit.
+#define CUTMODE_DECLARED
+#include "particle.h"
+extern ParticleDef trailParticleSpark asm("trailParticleSpark_004E2080");
+ParticleDef trailParticleSpark(200, 200, 150, 300, 200, 175, 100, 0, 2.0f, 5.0f, -20.0f, 1, 2, 2, 0);
+extern ParticleDef slamParticle asm("slamParticle_004E20D0");
+ParticleDef slamParticle(228, 150, 150, 150, 255, 0, 0, 0, -8.0f, 15.0f, -0.0f, 2, 2, 6, 0);

@@ -899,3 +899,5 @@ int getVariableradius(const char *name)
         variable = 1;
     return variable;
 }
+
+DynLevel dynlevels[16];

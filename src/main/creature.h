@@ -701,7 +701,7 @@ inline float distSq(const Point3 *a, const Point3 *b)
     float dz = a->z - b->z;
     return dx * dx + dy * dy + dz * dz;
 }
-#ifdef SKELETON_RUN
+#if defined(SKELETON_RUN) || defined(IATAN2_SHORT)
 short iatan2(float y, float x);     // as iatan2.cpp defines it
 #else
 int iatan2(float y, float x);

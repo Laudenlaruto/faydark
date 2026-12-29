@@ -260,6 +260,10 @@ public:
 
     void Add(const VIVect4 &a, const VIVect4 &b) { x = a.x + b.x; y = a.y + b.y; z = a.z + b.z; w = a.w + b.w; }
     void Add(const VIVect4 &a, float f) { x = a.x + f; y = a.y + f; z = a.z + f; w = a.w + f; }
+#ifdef VIVECT4_PROJECT
+    void Set(float ax, float ay, float az, float aw) { x = ax; y = ay; z = az; w = aw; }
+    VIVect4 &operator*=(float s) { x *= s; y *= s; z *= s; w *= s; return *this; }
+#endif
 };
 
 // 4x4 matrix, row-major; the translation is row 3.
@@ -295,6 +299,9 @@ public:
     void Mul(const VIMatrix44 &a, float f);
     void Mul(const VIMatrix44 &a, const VIMatrix44 &b);
     void Mul(const VIVect3 &v, VIVect3 &out) const;    // v transformed as a point
+#ifdef VIVECT4_PROJECT
+    void Mul(const VIVect4 &v, VIVect3 &out) const;
+#endif
     void SubMatrixMul(const VIVect3 &v, VIVect3 &out) const;    // v transformed as a direction
     void BlendAccum(const VIVect4 &v, float f, VIVect4 &out) const;
     void BlendAccum(const VIVect3 &v, float f, VIVect4 &out) const;

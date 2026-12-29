@@ -1,4 +1,5 @@
 // srs/VIWalkControl: turning and pitching. The class is partial.
+#define VIVECT3_CROSS
 #include "vimath.h"
 
 #define VIMIN(a, b) ((b) < (a) ? (b) : (a))
@@ -10,19 +11,26 @@ public:
     int SetTargetHeading(float heading);
     int TurnLeft(float amount);
     int PitchDown(float amount);
+    int SwimUp(float amount);
+    int UpdateDirections();
     int AutoPitch(float seconds);
 
     char pad0[104];
     float pitchLow;             // 0x068
     float pitchHigh;            // 0x06C
     float pitchRate;            // 0x070
-    char pad74[188 - 116];
+    VIVect3 forward;            // 0x074: level
+    VIVect3 right;              // 0x080
+    VIVect3 looking;            // 0x08C
+    VIVect3 up;                 // 0x098
+    char padA4[188 - 164];
     VIVect3 angles;             // 0x0BC
     char padC8[224 - 200];
     VIVect3 force;              // 0x0E0
     VIVect3 turnForce;          // 0x0EC
     int liquid;                 // 0x0F8
-    char padFC[264 - 252];
+    int unknownFC;
+    long unknown100;
     float targetHeading;        // 0x108
     char pad10C[292 - 268];
     float turnSpeed;            // 0x124
@@ -114,5 +122,27 @@ int VIWalkControl::PitchDown(float amount)
         delta.AddScaled(axis, swimSpeed);
         force.AddScaled(delta, amount);
     }
+    return 0;
+}
+
+int VIWalkControl::SwimUp(float amount)
+{
+    if ((liquid & 0x10A8) || (liquid & 0x854)) {
+        amount = amount >? -1.0f;
+        amount = amount <? 1.0f;
+        force.AddScaled(VIVect3(0.0f, 1.0f, 0.0f), swimSpeed * amount);
+    }
+    return 0;
+}
+
+int VIWalkControl::UpdateDirections()
+{
+    forward.HPR(angles[0], 0.0f, angles[2]);
+    looking.HPR(angles[0], angles[1], angles[2]);
+    VIVect3 vertical;
+    vertical.Set(0.0f, 1.0f, 0.0f);
+    right.Cross(forward, vertical);
+    right.Normalize();
+    up.Cross(looking, right);
     return 0;
 }

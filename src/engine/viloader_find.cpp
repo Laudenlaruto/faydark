@@ -25,6 +25,9 @@ public:
     int Clear();
     int Allocate();
     int Find(int archive, unsigned int id, unsigned long &offset, unsigned int &size);
+    int Load(int archive, unsigned int id);
+    int Load(int archive, unsigned int id, unsigned long offset, unsigned int size, int priority);
+    int Load(int archive, unsigned int id, unsigned long offset, unsigned int size);
 
     int archiveCount;           // 0x000
     Archive *archives;          // 0x004
@@ -35,6 +38,15 @@ public:
     char pad69C[1720 - 1692];
     int bufferSize;             // 0x6B8
 };
+
+int VILoader::Load(int archive, unsigned int id)
+{
+    unsigned long offset;
+    unsigned int size;
+    if (!Find(archive, id, offset, size))
+        return -1;
+    return Load(archive, id, offset, size);
+}
 
 int VILoader::Init(int newBuffer, int newArchives)
 {

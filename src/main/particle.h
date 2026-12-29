@@ -46,7 +46,11 @@ struct ParticleEmitterData {
 // A slot of the table of distinct emitters of a level: the data, then the room up to the next one (0x98 bytes).
 struct ParticleEmitterSlot {
     ParticleEmitterData data;
+#ifdef WORLD_SLOTS               // worldtileentitylightscaleinit.cpp: the unit that has the slots
+    ParticleDef def;
+#else
     char def[0x98 - 0x48];      // 0x48: the ParticleDef made from it (emitterDefs[i] is this address)
+#endif
 };
 extern ParticleEmitterSlot ParticleEmitterArray[16];
 extern int nmParticleEmitterRecs;
@@ -67,8 +71,27 @@ struct ParticleList {
     int f0C;                    // 0x0C: 0x101 when empty
 };
 
+#ifdef PARTICLE_CTORS           // particlespausedinit.cpp: the unit that has the systems
+// The lists of a system, empty at first.
+struct ParticleLists {
+    ParticleList lists[4][4];
+    ParticleLists()
+    {
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 4; j++) {
+                lists[i][j].first = 0;
+                lists[i][j].last = 0;
+                lists[i][j].f08 = 1;
+                lists[i][j].f0C = 0x101;
+            }
+        }
+    }
+};
+struct ParticleSystem : ParticleLists {
+#else
 struct ParticleSystem {
     ParticleList lists[4][4];   // 0x000
+#endif
     Matrix34 matrix;            // 0x100: where the system sits
     int id;                     // 0x130
     int f134;                   // 0x134
@@ -76,7 +99,9 @@ struct ParticleSystem {
 
 extern char particlesPaused;
 extern char objectDrawEnable;
+#ifndef CUTMODE_DECLARED        // creature.cpp has it as a signed char
 extern char cutMode;
+#endif
 extern int pushLevel;
 extern unsigned short P_FrameNum;           // the particle clock; wraps at 0x8000
 int gameIsPaused();
@@ -89,7 +114,9 @@ void frameNumWrappedPS(ParticleSystem *ps);
 extern ParticleBlock *freeBlocks;           // the particle blocks nobody uses
 extern ParticleSystem PS[16];
 extern ParticleSystem *currentPS;           // the system new particles go to
+#ifndef PARTICLE_CTORS
 extern ParticleSystem globalSystem;         // the one used outside any opened system
+#endif
 extern int psSequenceNm;                    // the next handle to give out
 
 struct Matrix34;

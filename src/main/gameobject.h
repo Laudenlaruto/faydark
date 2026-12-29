@@ -570,7 +570,7 @@ public:
     int fB4;
     OniBall(Point3 pos, int, GameObject *owner, _vagHeader *);
     GameObject *clone();
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(PROPS_RUN)
     void msg_run();
 #endif
 };
@@ -625,7 +625,7 @@ public:
     IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int n);
     GameObject *clone();
     void msg_draw();
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(PROPS_RUN)
     void msg_run();
 #endif
 };
@@ -1046,13 +1046,17 @@ public:
     Light light;           // 0x4C
     signed char f88;
     unsigned char f89;
+#ifdef PROPS_RUN
+    char f8A;                   // 0x8A: how it burns, 0 when it is out
+#else
     unsigned char f8A;
+#endif
     GameObject *clone();
     int msg_load(char *buf);
     void msg_draw();
     Torch(Point3 pos, char **tags, int lit);
     void msg_collision(GameObject *other);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(PROPS_RUN)
     void msg_run();
 #endif
 };
@@ -1213,14 +1217,21 @@ public:
     float f5C;
     int f60;
     int f64;
+#ifdef PROPS_RUN
+    char f68;                   // 0x68: the path of platforms ends here
+    char f69;                   // 0x69: stepping on it looks for a path
+    short f6A;                  // 0x6A: how far along the path it is
+    short f6C;
+#else
     unsigned char f68;
     unsigned char f69;
     unsigned short f6A;
     unsigned short f6C;
+#endif
     FallPlatform(Point3 pos, char **tags, int variant);
     GameObject *clone();
     void msg_trigger(int id);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(PROPS_RUN)
     int findPath(int depth);
     void msg_run();
 #endif
@@ -1317,7 +1328,7 @@ public:
     int msg_load(char *buf);
     void msg_draw();
     int msg_getPokeName(unsigned short *buf, int who);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(PROPS_RUN)
     void msg_run();
     void msg_poke(int who);
 #endif

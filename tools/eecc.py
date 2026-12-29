@@ -113,8 +113,21 @@ def drop_retail_data(lines: list[str], retail: set[str]) -> list[str]:
     labels = {m.group(1) for l in lines if (m := re.match(r"([A-Za-z_.][\w.$]*):", l.strip()))}
     drop = (labels - funcs) & retail
     # common blocks too (libxml2's xmlInputCallbackTable): the retail definition is the one to use
-    common = re.compile(r"\s*\.(l?comm)\s+([^\s,]+)")
+    common = re.compile(r"\s*\.(l?comm)\s+([^\s,]+)(?:\s*,\s*(\d+))?")
+    # the assembler still needs to know the size of what is dropped, to address the small ones (-G8) through $gp
+    sizes = [f"\t.extern\t{m.group(2)}, {m.group(3)}" for l in lines
+             if (m := common.match(l)) and m.group(2) in retail and m.group(3)]
     lines = [l for l in lines if not ((m := common.match(l)) and m.group(2) in retail)]
+    for i, l in enumerate(lines):
+        if (m := re.match(r"([A-Za-z_][\w.$]*):\s*$", l)) and m.group(1) in drop:
+            size, j = 0, i + 1
+            unit = {"space": 1, "skip": 1, "byte": 1, "half": 2, "word": 4, "float": 4, "dword": 8}
+            while j < len(lines) and (d := re.match(r"\s*\.(space|skip|byte|half|word|float|dword)\s+(.+)$", lines[j])):
+                size += int(d.group(2)) if d.group(1) in ("space", "skip") else unit[d.group(1)] * len(d.group(2).split(","))
+                j += 1
+            if 0 < size <= 8:
+                sizes.append(f"\t.extern\t{m.group(1)}, {size}")
+    lines += sizes
     if not drop:
         return lines
     out, skipping = [], False

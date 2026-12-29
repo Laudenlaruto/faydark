@@ -13,6 +13,13 @@ struct sceMpegCbDataError {
     char *errMessage;           // 0x04
 };
 
+struct sceMpegCbDataStr {
+    int type;
+    int unknown4;
+    unsigned char *data;        // 0x08
+    unsigned int len;           // 0x0C
+};
+
 #define T1_COUNT ((volatile unsigned int *)0x10000800)
 
 extern "C" {
@@ -61,6 +68,35 @@ int strFileClose()
     } else {
         sceClose(file->fd);
     }
+    return 1;
+}
+}
+
+extern "C" {
+void *memcpy(void *to, const void *from, unsigned int size);
+void audioDecBeginPut(AudioDec *decoder, unsigned char **first, int *firstSize, unsigned char **second, int *secondSize);
+void audioDecEndPut(AudioDec *decoder, int size);
+
+// The sound of the film goes into the ring of the decoder, in one or two pieces.
+int audioCallback(sceMpeg *mpeg, sceMpegCbDataStr *string, void *data)
+{
+    unsigned char *first;
+    int firstSize;
+    unsigned char *second;
+    int secondSize;
+    audioDecBeginPut(&audioDec, &first, &firstSize, &second, &secondSize);
+    string->data += 4;
+    string->len -= 4;
+    int rest = string->len - firstSize;
+    if (firstSize + secondSize < string->len)
+        return 0;
+    if (rest > 0) {
+        memcpy(first, string->data, string->len - rest);
+        memcpy(second, string->data + (string->len - rest), rest);
+    } else {
+        memcpy(first, string->data, string->len);
+    }
+    audioDecEndPut(&audioDec, string->len);
     return 1;
 }
 }

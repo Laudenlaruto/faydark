@@ -2126,31 +2126,45 @@ void fxFlyingFire(Point3 *pos, Point3 *vel, float spread, float amount, bool beh
     }
 }
 
+// Gives an item the attribute `type`, in the first place that is free or has it already (as in itemcreate.cpp).
+static inline void giveAttribute(item::description *d, int type, int value, int v1, int v2)
+{
+    int i = 0;
+    for (item::attribute *a = d->attributes; i < 4; i++, a++) {
+        if (a->type == -1 || a->type == type) {
+            a->type = type;
+            d->attributes[i].value = value;
+            d->attributes[i].v1 = v1;
+            d->attributes[i].v2 = v2;
+            break;
+        }
+    }
+}
+
 #ifdef NONMATCHING
-// Draft, 97/166 aligned, 0x2b4 vs 0x280: same structure as DummyDamager::msg_collision (four inline attribute loops, retail's
-// walk two pointers, ours index off a base register, which also costs the extra instructions).
-// Every 20 frames the fire burns what it touches: a player (attribute 0x15 worth 2 or 3 on the two harder difficulties,
-// 1 otherwise) or a creature (worth 8); nothing when the fire's owner is a player and the victim is one too.
+// NONMATCHING: 148/160, same size: in the four loops of giveAttribute retail sets the pointer to the types (sp+36) after the constant -1 and
+// the pointer to the last value (0x1E09E8), ours before them.
+// Every 20 frames the fire burns what it touches: a player (attribute 0x15 worth 2 or 3 on the two harder difficulties, 1 otherwise)
+// or a creature (worth 8); nothing when the fire's owner is a player and the victim is one too.
 void LooseFire::msg_collision(GameObject *other)
 {
     if (frameNm % 20 != 0)
         return;
-    int victimFlags = other->flags;
     __listNode *node = f4C.first;
     if (node && (((GameObject *)node->object)->flags & 0x40)) {
-        if (victimFlags & 0x40)
+        if (other->flags & 0x40)
             return;
     }
     item::description desc;
-    if (victimFlags & 0x40) {
+    if (other->flags & 0x40) {
         if (gameDifficulty == 2)
-            setAttribute(&desc, 0x15, 2, 2, 0);
+            giveAttribute(&desc, 0x15, 2, 2, 0);
         else if (gameDifficulty == 3)
-            setAttribute(&desc, 0x15, 3, 3, 0);
+            giveAttribute(&desc, 0x15, 3, 3, 0);
         else
-            setAttribute(&desc, 0x15, 1, 1, 0);
-    } else if (victimFlags & 0x20) {
-        setAttribute(&desc, 0x15, 8, 8, 0);
+            giveAttribute(&desc, 0x15, 1, 1, 0);
+    } else if (other->flags & 0x20) {
+        giveAttribute(&desc, 0x15, 8, 8, 0);
     }
     gameAttackResolver(other, 0, 0.0f, 0.0f, 10000000, 0, 0, 0x100C040, &desc, false);
 }
