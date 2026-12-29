@@ -21,11 +21,6 @@ public:
     int CalcHitColor(VIPickSegment &segment, VIVect3 &a, VIVect3 &b, VIVect3 &c, VIColor32 &colorA, VIColor32 &colorB, VIColor32 &colorC);
 };
 
-#ifdef NONMATCHING
-// 317/382 without registers. In retail the address of v gets no register: segment (s6) is allocated before colorB (s7) and colorC (fp), which takes
-// 8 counted uses of segment where this has 7, and the address of plane is used three times (s1) where this has two. Tried: 300 forms of the
-// differences, of v and of the rows, 288 of the colour's stores;
-// accessors that return references to the plane's normal and to the segment's colour (64).
 int VIRaster::CalcHitColor(VIPickSegment &segment, VIVect3 &a, VIVect3 &b, VIVect3 &c, VIColor32 &colorA, VIColor32 &colorB, VIColor32 &colorC)
 {
     VIVect3 d;
@@ -43,9 +38,9 @@ int VIRaster::CalcHitColor(VIPickSegment &segment, VIVect3 &a, VIVect3 &b, VIVec
     m.row[1][0] = d[1];
     m.row[2][0] = d[2];
     Sub(d, c, a);
-    m.row[0].y = d.x;
-    m.row[1].y = d.y;
-    m.row[2].y = d.z;
+    m.row[0][1] = d.x;
+    m.row[1][1] = d.y;
+    m.row[2][1] = d.z;
     if (plane(a, b, c)) {
         m.row[0].z = plane.n.x;
         m.row[1].z = plane.n.y;
@@ -69,8 +64,9 @@ int VIRaster::CalcHitColor(VIPickSegment &segment, VIVect3 &a, VIVect3 &b, VIVec
             segment.color[3] = ca[3] + d.Dot(alpha);
             return 1;
         }
+        segment.color = colorA;
+    } else {
+        segment.color = colorA;
     }
-    segment.color = colorA;
     return 0;
 }
-#endif

@@ -18,26 +18,28 @@ public:
     int Cull(VIPickSegment &segment, VIBBox &box);
 };
 
-#ifdef NONMATCHING
-// 52/54: the last branch.
 int VIRaster::Cull(VIPickSegment &segment, VISphere &sphere)
 {
-    VIVect3 offset(segment.start.x - sphere.c.x, segment.start.y - sphere.c.y, segment.start.z - sphere.c.z);
+    int culled = 1;
+    VIVect3 offset;
+    offset = segment.start;
+    offset -= sphere.c;
     float c = offset.Dot(offset) - sphere.r * sphere.r;
     if (c > 0.0f) {
         float b = offset.Dot(segment.direction);
-        if (b >= 0.0f)
-            return 1;
-        float d = b * b - c;
-        if (d <= 0.0f)
-            return 1;
-        if (-(b + sqrtf(d)) * segment.inverseLength >= segment.hit)
-            return 1;
-        return 0;
+        if (b < 0.0f) {
+            float d = b * b - c;
+            if (d > 0.0f) {
+                float t = -(b + sqrtf(d)) * segment.inverseLength;
+                if (t < segment.hit)
+                    culled = 0;
+            }
+        }
+    } else {
+        culled = 0;                 // it starts inside
     }
-    return 1;
+    return culled;
 }
-#endif
 
 int VIRaster::Cull(VIPickSegment &segment, VIBBox &box)
 {

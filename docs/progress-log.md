@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): CalcHitColor, BufferedWrite, Flip and Cull
+- Matched (4): CalcHitColor__8VIRasterR13VIPickSegmentR7VIVect3N22R9VIColor32N25, Cull__8VIRasterR13VIPickSegmentR8VISphere, Flip__8VIRaster, BufferedWrite__6VIFilePCvi.
+- VIRaster::CalcHitColor: the matrix is filled with d.x, d.y, d.z the second time, with d[0], d[1], d[2] the first; both arms set the segment's colour. Cull (segment, sphere): the draft's logic was wrong, a segment that starts inside the sphere is not culled (retail returns 0 at 0x10f9e0c); one variable holds the result. Flip: ?: for the picture that is shown. BufferedWrite: the end stands in both arms.
+
 ## 2026-12-29 (interactive): RenderFallingLeaves, VIScene::Clear, VIFader::Update, InitCombo and others: wrong types
 - Matched (8): NewPlayTargetLightning__18VISpellEventDriverP12VISpellEvent, CreateParticleDefinition__16VIParticleSystemi, Clear__7VIScene, Update__7VIFader, RenderFallingLeaves__14VIEffectVolumeR8VICameraR10VIMatrix44, LockPalette__9VISurfaceRiR12VIPixelStorePPUc, InitCombo__8VIWidgetPCUsiG8VIVect2IiPPCUsii, InitCombo__8VIWidgetPCUsiG8VIVect2Iiiii.
 - Wrong types in the partial classes in front of a draft: VIScene::Clear (GlobalFree returns nothing), VIFader::Update and RenderFallingLeaves (VIRaster's functions return an int), CreateParticleDefinition (blendMode is an enum, seen in the constructor only), LockPalette (the surface's formats are enums), InitCombo, both (items is a pointer, also when it holds a number). NewPlayTargetLightning: a plain new.

@@ -1235,3 +1235,5 @@ inline of its own (`area(r)`).
 - lumpLoad: retail stores through $zero in the branch for a missing file. The compiler uses a register it knows to be 0 there unless the branch can be reached in two ways: something stood there that left no code.
 
 - When no order of the lines changes anything, a type is wrong, often one the draft does not name: a member set by an inline constructor, the result of a called function. build/t/search/htypes.py tries other types for all members and results in front of a draft; contra.py lists declarations that contradict the definition in another file: run it first.
+
+- A draft that is far off although it looks right may be wrong: read retail's branches and what each returns before looking for forms (VIRaster::Cull). A return value that is set at the start of the function is a variable for the result. d.x and d[0] of a vector give different code (d[0] is read back from the stack): try both, line by line.

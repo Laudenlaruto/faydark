@@ -39,8 +39,6 @@ int VIFile::BufferFlush()
     return 0;
 }
 
-#ifdef NONMATCHING
-// 158/192: retail has one call of memcpy for both branches at the end.
 int VIFile::BufferedWrite(const void *from, int count)
 {
     atEnd = 0;
@@ -61,6 +59,13 @@ int VIFile::BufferedWrite(const void *from, int count)
         bufferPosition = position;
     if (bufferOffset >= 0 && bufferOffset + count < 32768) {
         memcpy(buffer + (int)bufferOffset, from, count);
+        long end = bufferOffset + count;
+        bufferSize = bufferSize < end ? end : bufferSize;
+        dirtyStart = bufferOffset < dirtyStart ? bufferOffset : dirtyStart;
+        dirtyEnd = end < dirtyEnd ? dirtyEnd : end;
+        bufferOffset = end;
+        position += count;
+        return count;
     } else {
         if (bufferSize)
             BufferFlush();
@@ -73,16 +78,15 @@ int VIFile::BufferedWrite(const void *from, int count)
         dirtyStart = kept;
         bufferPosition = position - kept;
         memcpy(buffer + (int)bufferOffset, from, count);
+        long end = bufferOffset + count;
+        bufferSize = bufferSize < end ? end : bufferSize;
+        dirtyStart = bufferOffset < dirtyStart ? bufferOffset : dirtyStart;
+        dirtyEnd = end < dirtyEnd ? dirtyEnd : end;
+        bufferOffset = end;
+        position += count;
+        return count;
     }
-    long end = bufferOffset + count;
-    bufferSize = bufferSize < end ? end : bufferSize;
-    dirtyStart = bufferOffset < dirtyStart ? bufferOffset : dirtyStart;
-    dirtyEnd = end < dirtyEnd ? dirtyEnd : end;
-    position += count;
-    bufferOffset = end;
-    return count;
 }
-#endif
 
 // What is in the buffer; then the sector in which the place is, whole sectors 16 at a time, and at last up to 16 into the buffer.
 int VIFile::BufferedRead(void *to, int count)

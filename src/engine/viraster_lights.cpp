@@ -697,8 +697,6 @@ int VIRaster::SetObjectBlends(int count, VIMatrix44 *blends)
 #define GS_DISPLAY2 (*(volatile unsigned long *)0x120000A0)
 #define GS_EXTDATA (*(volatile unsigned long *)0x120000D0)
 
-#ifdef NONMATCHING
-// Not retail's code yet: it writes the registers through pointers it has made ready before, but not the two places of the picture.
 // The next picture is drawn. Both read circuits show the one that is ready.
 int VIRaster::Flip()
 {
@@ -708,19 +706,12 @@ int VIRaster::Flip()
     int second = *(long *)((char *)&DBuffer + 464) & 511;
     int even = ~frame & 1;
     GS_PMODE = 0x7F23;
-    long shown = (long)second | 0x51400;
-    if (!even)
-        shown = (long)first | 0x51400;
-    GS_DISPFB2 = shown;
+    GS_DISPFB2 = (long)(even ? second : first) | 0x51400;
     GS_DISPLAY2 = 0x1BF9FF0183227CUL;
-    shown = (long)second | 0x51400;
-    if (!even)
-        shown = (long)first | 0x51400;
-    GS_DISPFB1 = shown;
+    GS_DISPFB1 = (long)(even ? second : first) | 0x51400;
     GS_DISPLAY1 = 0x1BF9FF0183327DUL;
     GS_EXTDATA = 0;
     sceGsSyncPath(0, 0);
     frame++;
     return 0;
 }
-#endif

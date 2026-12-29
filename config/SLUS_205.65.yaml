@@ -3862,153 +3862,150 @@ segments:
       - [0x4506A0, cpp, decomp/vifile_open_3603]  # decompiled, see config/decompiled.txt
       - [0x450808, cpp, decomp/vifile_close_3604]  # decompiled, see config/decompiled.txt
       - [0x4508C8, cpp, decomp/vifile_buffer_3605]  # decompiled, see config/decompiled.txt
-      - [0x450E10, asm, srs/VIFile]  # 1 funcs
-      - [0x451110, cpp, decomp/vifile_buffer_3606]  # decompiled, see config/decompiled.txt
-      - [0x451238, cpp, decomp/vifile_read_3607]  # decompiled, see config/decompiled.txt
-      - [0x4513A0, asm, srs/VIFile_2]  # 1 funcs
-      - [0x451478, cpp, decomp/vifile_open_3608]  # decompiled, see config/decompiled.txt
-      - [0x451618, cpp, decomp/vifile_2_3609]  # decompiled, see config/decompiled.txt
-      - [0x451638, cpp, decomp/viengine_ctors_3610]  # decompiled, see config/decompiled.txt
-      - [0x4516A0, cpp, decomp/vifile_2_3611]  # decompiled, see config/decompiled.txt
-      - [0x4516F8, cpp, decomp/vifile_3_3612]  # decompiled, see config/decompiled.txt
-      - [0x451728, cpp, decomp/vifile_seek_3613]  # decompiled, see config/decompiled.txt
-      - [0x451788, cpp, decomp/vifile_2_3614]  # decompiled, see config/decompiled.txt
-      - [0x451790, cpp, decomp/vifile_5_3615]  # decompiled, see config/decompiled.txt
-      - [0x4517E8, cpp, decomp/vifile_read_3616]  # decompiled, see config/decompiled.txt
-      - [0x4518E8, cpp, decomp/vifile_buffer_3617]  # decompiled, see config/decompiled.txt
-      - [0x451A68, cpp, decomp/vifile_4_3618]  # decompiled, see config/decompiled.txt
-      - [0x451A88, cpp, decomp/vifile_2_3619]  # decompiled, see config/decompiled.txt
-      - [0x451A90, cpp, decomp/vifile_3620]  # decompiled, see config/decompiled.txt
-      - [0x451AD0, cpp, decomp/vifile_cdready_3621]  # decompiled, see config/decompiled.txt
-      - [0x451B08, cpp, decomp/vifile_buffer_3622]  # decompiled, see config/decompiled.txt
-      - [0x451D38, cpp, decomp/vieedma_send_3623]  # decompiled, see config/decompiled.txt
-      - [0x451DA0, cpp, decomp/viee_interrupts_3624]  # decompiled, see config/decompiled.txt
-      - [0x451DC8, cpp, decomp/vipointsprite_init_3625]  # decompiled, see config/decompiled.txt
-      - [0x451E68, cpp, decomp/visprite_clampscale_3626]  # decompiled, see config/decompiled.txt
-      - [0x452028, cpp, decomp/vipointsprite_ctor_3627]  # decompiled, see config/decompiled.txt
-      - [0x452068, cpp, decomp/viwnd_misc_dtors_3628]  # decompiled, see config/decompiled.txt
-      - [0x4520D0, cpp, decomp/vipointsprite_ui_3629]  # decompiled, see config/decompiled.txt
-      - [0x4521D0, cpp, decomp/vipointsprite_3630]  # decompiled, see config/decompiled.txt
-      - [0x4521E0, cpp, decomp/vipointsprite_ui_3631]  # decompiled, see config/decompiled.txt
-      - [0x4522F0, cpp, decomp/vipointlight_copy_3632]  # decompiled, see config/decompiled.txt
-      - [0x4523D0, cpp, decomp/vipointsprite_3_3633]  # decompiled, see config/decompiled.txt
-      - [0x452410, cpp, decomp/viwndpatcher_draw_3634]  # decompiled, see config/decompiled.txt
-      - [0x452B90, cpp, decomp/viwndpatcher_keys_3635]  # decompiled, see config/decompiled.txt
-      - [0x4532F0, cpp, decomp/viwndmessage_ctor_3636]  # decompiled, see config/decompiled.txt
-      - [0x453348, cpp, decomp/viwndsplash_dtor_3637]  # decompiled, see config/decompiled.txt
-      - [0x4533F0, cpp, decomp/viwndpatcher_init_3638]  # decompiled, see config/decompiled.txt
-      - [0x453468, cpp, decomp/viwndpatcher_3_3639]  # decompiled, see config/decompiled.txt
-      - [0x4534B0, cpp, decomp/viwndpatcher_3640]  # decompiled, see config/decompiled.txt
-      - [0x4534C0, cpp, decomp/viwndpatcher_2_3641]  # decompiled, see config/decompiled.txt
-      - [0x4534E0, cpp, decomp/viwndpatcher_message_3642]  # decompiled, see config/decompiled.txt
-      - [0x453520, cpp, decomp/message_create_3643]  # decompiled, see config/decompiled.txt
-      - [0x4535B8, cpp, decomp/drdp_keys_3644]  # decompiled, see config/decompiled.txt
-      - [0x453628, cpp, decomp/viquatd_3645]  # decompiled, see config/decompiled.txt
-      - [0x454778, cpp, decomp/message_create_3646]  # decompiled, see config/decompiled.txt
-      - [0x454AD8, cpp, decomp/message_duplicate_3647]  # decompiled, see config/decompiled.txt
-      - [0x454B48, cpp, decomp/message_destroy_buffer_3648]  # decompiled, see config/decompiled.txt
-      - [0x454C20, cpp, decomp/drdp_keys_3649]  # decompiled, see config/decompiled.txt
-      - [0x454C48, cpp, decomp/message_destroy_buffer_3650]  # decompiled, see config/decompiled.txt
-      - [0x454C58, cpp, decomp/message_duplicate_3651]  # decompiled, see config/decompiled.txt
-      - [0x454CB0, cpp, decomp/vimaterial_init_3652]  # decompiled, see config/decompiled.txt
-      - [0x4554B8, cpp, decomp/vimaterial_passes_3653]  # decompiled, see config/decompiled.txt
-      - [0x455F60, cpp, decomp/vimaterial_3654]  # decompiled, see config/decompiled.txt
-      - [0x456030, cpp, decomp/vimaterial_filltype_3655]  # decompiled, see config/decompiled.txt
-      - [0x456090, cpp, decomp/vimaterial_init_3656]  # decompiled, see config/decompiled.txt
-      - [0x456130, cpp, decomp/vimaterial_3657]  # decompiled, see config/decompiled.txt
-      - [0x456178, cpp, decomp/vimaterial_color_3658]  # decompiled, see config/decompiled.txt
-      - [0x4561A0, cpp, decomp/vimaterial_3659]  # decompiled, see config/decompiled.txt
-      - [0x4561F0, cpp, decomp/vimaterial_filltype_3660]  # decompiled, see config/decompiled.txt
-      - [0x456250, cpp, decomp/vimaterial_3661]  # decompiled, see config/decompiled.txt
-      - [0x456368, cpp, decomp/vimaterial_filltype_3662]  # decompiled, see config/decompiled.txt
-      - [0x456400, cpp, decomp/viquat_3663]  # decompiled, see config/decompiled.txt
+      - [0x451238, cpp, decomp/vifile_read_3606]  # decompiled, see config/decompiled.txt
+      - [0x4513A0, asm, srs/VIFile]  # 1 funcs
+      - [0x451478, cpp, decomp/vifile_open_3607]  # decompiled, see config/decompiled.txt
+      - [0x451618, cpp, decomp/vifile_2_3608]  # decompiled, see config/decompiled.txt
+      - [0x451638, cpp, decomp/viengine_ctors_3609]  # decompiled, see config/decompiled.txt
+      - [0x4516A0, cpp, decomp/vifile_2_3610]  # decompiled, see config/decompiled.txt
+      - [0x4516F8, cpp, decomp/vifile_3_3611]  # decompiled, see config/decompiled.txt
+      - [0x451728, cpp, decomp/vifile_seek_3612]  # decompiled, see config/decompiled.txt
+      - [0x451788, cpp, decomp/vifile_2_3613]  # decompiled, see config/decompiled.txt
+      - [0x451790, cpp, decomp/vifile_5_3614]  # decompiled, see config/decompiled.txt
+      - [0x4517E8, cpp, decomp/vifile_read_3615]  # decompiled, see config/decompiled.txt
+      - [0x4518E8, cpp, decomp/vifile_buffer_3616]  # decompiled, see config/decompiled.txt
+      - [0x451A68, cpp, decomp/vifile_4_3617]  # decompiled, see config/decompiled.txt
+      - [0x451A88, cpp, decomp/vifile_2_3618]  # decompiled, see config/decompiled.txt
+      - [0x451A90, cpp, decomp/vifile_3619]  # decompiled, see config/decompiled.txt
+      - [0x451AD0, cpp, decomp/vifile_cdready_3620]  # decompiled, see config/decompiled.txt
+      - [0x451B08, cpp, decomp/vifile_buffer_3621]  # decompiled, see config/decompiled.txt
+      - [0x451D38, cpp, decomp/vieedma_send_3622]  # decompiled, see config/decompiled.txt
+      - [0x451DA0, cpp, decomp/viee_interrupts_3623]  # decompiled, see config/decompiled.txt
+      - [0x451DC8, cpp, decomp/vipointsprite_init_3624]  # decompiled, see config/decompiled.txt
+      - [0x451E68, cpp, decomp/visprite_clampscale_3625]  # decompiled, see config/decompiled.txt
+      - [0x452028, cpp, decomp/vipointsprite_ctor_3626]  # decompiled, see config/decompiled.txt
+      - [0x452068, cpp, decomp/viwnd_misc_dtors_3627]  # decompiled, see config/decompiled.txt
+      - [0x4520D0, cpp, decomp/vipointsprite_ui_3628]  # decompiled, see config/decompiled.txt
+      - [0x4521D0, cpp, decomp/vipointsprite_3629]  # decompiled, see config/decompiled.txt
+      - [0x4521E0, cpp, decomp/vipointsprite_ui_3630]  # decompiled, see config/decompiled.txt
+      - [0x4522F0, cpp, decomp/vipointlight_copy_3631]  # decompiled, see config/decompiled.txt
+      - [0x4523D0, cpp, decomp/vipointsprite_3_3632]  # decompiled, see config/decompiled.txt
+      - [0x452410, cpp, decomp/viwndpatcher_draw_3633]  # decompiled, see config/decompiled.txt
+      - [0x452B90, cpp, decomp/viwndpatcher_keys_3634]  # decompiled, see config/decompiled.txt
+      - [0x4532F0, cpp, decomp/viwndmessage_ctor_3635]  # decompiled, see config/decompiled.txt
+      - [0x453348, cpp, decomp/viwndsplash_dtor_3636]  # decompiled, see config/decompiled.txt
+      - [0x4533F0, cpp, decomp/viwndpatcher_init_3637]  # decompiled, see config/decompiled.txt
+      - [0x453468, cpp, decomp/viwndpatcher_3_3638]  # decompiled, see config/decompiled.txt
+      - [0x4534B0, cpp, decomp/viwndpatcher_3639]  # decompiled, see config/decompiled.txt
+      - [0x4534C0, cpp, decomp/viwndpatcher_2_3640]  # decompiled, see config/decompiled.txt
+      - [0x4534E0, cpp, decomp/viwndpatcher_message_3641]  # decompiled, see config/decompiled.txt
+      - [0x453520, cpp, decomp/message_create_3642]  # decompiled, see config/decompiled.txt
+      - [0x4535B8, cpp, decomp/drdp_keys_3643]  # decompiled, see config/decompiled.txt
+      - [0x453628, cpp, decomp/viquatd_3644]  # decompiled, see config/decompiled.txt
+      - [0x454778, cpp, decomp/message_create_3645]  # decompiled, see config/decompiled.txt
+      - [0x454AD8, cpp, decomp/message_duplicate_3646]  # decompiled, see config/decompiled.txt
+      - [0x454B48, cpp, decomp/message_destroy_buffer_3647]  # decompiled, see config/decompiled.txt
+      - [0x454C20, cpp, decomp/drdp_keys_3648]  # decompiled, see config/decompiled.txt
+      - [0x454C48, cpp, decomp/message_destroy_buffer_3649]  # decompiled, see config/decompiled.txt
+      - [0x454C58, cpp, decomp/message_duplicate_3650]  # decompiled, see config/decompiled.txt
+      - [0x454CB0, cpp, decomp/vimaterial_init_3651]  # decompiled, see config/decompiled.txt
+      - [0x4554B8, cpp, decomp/vimaterial_passes_3652]  # decompiled, see config/decompiled.txt
+      - [0x455F60, cpp, decomp/vimaterial_3653]  # decompiled, see config/decompiled.txt
+      - [0x456030, cpp, decomp/vimaterial_filltype_3654]  # decompiled, see config/decompiled.txt
+      - [0x456090, cpp, decomp/vimaterial_init_3655]  # decompiled, see config/decompiled.txt
+      - [0x456130, cpp, decomp/vimaterial_3656]  # decompiled, see config/decompiled.txt
+      - [0x456178, cpp, decomp/vimaterial_color_3657]  # decompiled, see config/decompiled.txt
+      - [0x4561A0, cpp, decomp/vimaterial_3658]  # decompiled, see config/decompiled.txt
+      - [0x4561F0, cpp, decomp/vimaterial_filltype_3659]  # decompiled, see config/decompiled.txt
+      - [0x456250, cpp, decomp/vimaterial_3660]  # decompiled, see config/decompiled.txt
+      - [0x456368, cpp, decomp/vimaterial_filltype_3661]  # decompiled, see config/decompiled.txt
+      - [0x456400, cpp, decomp/viquat_3662]  # decompiled, see config/decompiled.txt
       - [0x456D98, asm, srs/VIMatrix44_2]  # 2 funcs
-      - [0x457038, cpp, decomp/vimatrix44_vu0_3664]  # decompiled, see config/decompiled.txt
-      - [0x457498, cpp, decomp/viengine_ctors2_3665]  # decompiled, see config/decompiled.txt
-      - [0x457518, cpp, decomp/viquerytrilist_intersect_3666]  # decompiled, see config/decompiled.txt
-      - [0x457760, cpp, decomp/viquerytrilist_init_3667]  # decompiled, see config/decompiled.txt
-      - [0x457810, cpp, decomp/viowner_dtors_3668]  # decompiled, see config/decompiled.txt
-      - [0x457888, cpp, decomp/viquerytrilist_init_3669]  # decompiled, see config/decompiled.txt
-      - [0x457940, cpp, decomp/viquerytrilist_reset_3670]  # decompiled, see config/decompiled.txt
-      - [0x4579C8, cpp, decomp/viquerytrilist_2_3671]  # decompiled, see config/decompiled.txt
-      - [0x457A10, cpp, decomp/viquerytrilist_3672]  # decompiled, see config/decompiled.txt
+      - [0x457038, cpp, decomp/vimatrix44_vu0_3663]  # decompiled, see config/decompiled.txt
+      - [0x457498, cpp, decomp/viengine_ctors2_3664]  # decompiled, see config/decompiled.txt
+      - [0x457518, cpp, decomp/viquerytrilist_intersect_3665]  # decompiled, see config/decompiled.txt
+      - [0x457760, cpp, decomp/viquerytrilist_init_3666]  # decompiled, see config/decompiled.txt
+      - [0x457810, cpp, decomp/viowner_dtors_3667]  # decompiled, see config/decompiled.txt
+      - [0x457888, cpp, decomp/viquerytrilist_init_3668]  # decompiled, see config/decompiled.txt
+      - [0x457940, cpp, decomp/viquerytrilist_reset_3669]  # decompiled, see config/decompiled.txt
+      - [0x4579C8, cpp, decomp/viquerytrilist_2_3670]  # decompiled, see config/decompiled.txt
+      - [0x457A10, cpp, decomp/viquerytrilist_3671]  # decompiled, see config/decompiled.txt
       - [0x457A30, asm, srs/VIWndReadMessage]  # 1 funcs
-      - [0x457B98, cpp, decomp/viwndreadmessage_message_3673]  # decompiled, see config/decompiled.txt
-      - [0x457C60, cpp, decomp/viwndmessage_ctor_3674]  # decompiled, see config/decompiled.txt
-      - [0x457CA8, cpp, decomp/viwndmessage_dtor_3675]  # decompiled, see config/decompiled.txt
-      - [0x457D20, cpp, decomp/viwndreadmessage_3676]  # decompiled, see config/decompiled.txt
-      - [0x457D48, cpp, decomp/viwndreadmessage_message_3677]  # decompiled, see config/decompiled.txt
-      - [0x457DE0, cpp, decomp/viwndreadmessage_3678]  # decompiled, see config/decompiled.txt
-      - [0x457DE8, cpp, decomp/viwndreadmessage_2_3679]  # decompiled, see config/decompiled.txt
-      - [0x457E20, cpp, decomp/viwndreadmessage_3680]  # decompiled, see config/decompiled.txt
-      - [0x457E48, cpp, decomp/viwndreadmessage_prev_3681]  # decompiled, see config/decompiled.txt
-      - [0x457E98, cpp, decomp/viwnd_scroll_3682]  # decompiled, see config/decompiled.txt
-      - [0x457EF0, cpp, decomp/realmservice_constructors_3683]  # decompiled, see config/decompiled.txt
-      - [0x4594B0, cpp, decomp/realmservice_forcedlogout_3684]  # decompiled, see config/decompiled.txt
-      - [0x459528, cpp, decomp/vimemcardstatus_3685]  # decompiled, see config/decompiled.txt
+      - [0x457B98, cpp, decomp/viwndreadmessage_message_3672]  # decompiled, see config/decompiled.txt
+      - [0x457C60, cpp, decomp/viwndmessage_ctor_3673]  # decompiled, see config/decompiled.txt
+      - [0x457CA8, cpp, decomp/viwndmessage_dtor_3674]  # decompiled, see config/decompiled.txt
+      - [0x457D20, cpp, decomp/viwndreadmessage_3675]  # decompiled, see config/decompiled.txt
+      - [0x457D48, cpp, decomp/viwndreadmessage_message_3676]  # decompiled, see config/decompiled.txt
+      - [0x457DE0, cpp, decomp/viwndreadmessage_3677]  # decompiled, see config/decompiled.txt
+      - [0x457DE8, cpp, decomp/viwndreadmessage_2_3678]  # decompiled, see config/decompiled.txt
+      - [0x457E20, cpp, decomp/viwndreadmessage_3679]  # decompiled, see config/decompiled.txt
+      - [0x457E48, cpp, decomp/viwndreadmessage_prev_3680]  # decompiled, see config/decompiled.txt
+      - [0x457E98, cpp, decomp/viwnd_scroll_3681]  # decompiled, see config/decompiled.txt
+      - [0x457EF0, cpp, decomp/realmservice_constructors_3682]  # decompiled, see config/decompiled.txt
+      - [0x4594B0, cpp, decomp/realmservice_forcedlogout_3683]  # decompiled, see config/decompiled.txt
+      - [0x459528, cpp, decomp/vimemcardstatus_3684]  # decompiled, see config/decompiled.txt
       - [0x45A280, asm, srs/VIMemCardReadFile]  # 1 funcs
-      - [0x45A398, cpp, decomp/vimemcardstatus_3686]  # decompiled, see config/decompiled.txt
-      - [0x45A760, cpp, decomp/vimemcardsetproductid_3687]  # decompiled, see config/decompiled.txt
-      - [0x45A798, cpp, decomp/vimemcardsetproducttitle_3688]  # decompiled, see config/decompiled.txt
-      - [0x45A7C0, cpp, decomp/vimemcardlazyinit_3689]  # decompiled, see config/decompiled.txt
-      - [0x45A880, cpp, decomp/vimemcardstatus_3690]  # decompiled, see config/decompiled.txt
+      - [0x45A398, cpp, decomp/vimemcardstatus_3685]  # decompiled, see config/decompiled.txt
+      - [0x45A760, cpp, decomp/vimemcardsetproductid_3686]  # decompiled, see config/decompiled.txt
+      - [0x45A798, cpp, decomp/vimemcardsetproducttitle_3687]  # decompiled, see config/decompiled.txt
+      - [0x45A7C0, cpp, decomp/vimemcardlazyinit_3688]  # decompiled, see config/decompiled.txt
+      - [0x45A880, cpp, decomp/vimemcardstatus_3689]  # decompiled, see config/decompiled.txt
       - [0x45A950, asm, srs/VIRadialFloraSystem]  # 1 funcs
-      - [0x45AE98, cpp, decomp/viradialflorasystem_render_3691]  # decompiled, see config/decompiled.txt
-      - [0x45B128, cpp, decomp/viradialflora_location_3692]  # decompiled, see config/decompiled.txt
-      - [0x45B540, cpp, decomp/viradialflora_insts_3693]  # decompiled, see config/decompiled.txt
-      - [0x45BF20, cpp, decomp/viradialflora_location_3694]  # decompiled, see config/decompiled.txt
-      - [0x45C0E0, cpp, decomp/vizoneradialflora_precalc_3695]  # decompiled, see config/decompiled.txt
-      - [0x45C380, cpp, decomp/viradialflora_ctor_3696]  # decompiled, see config/decompiled.txt
-      - [0x45C3E0, cpp, decomp/viradialflora_swatch_3697]  # decompiled, see config/decompiled.txt
-      - [0x45C438, cpp, decomp/viradialflora_clear_3698]  # decompiled, see config/decompiled.txt
-      - [0x45C4B8, cpp, decomp/viradialflora_swatch_3699]  # decompiled, see config/decompiled.txt
-      - [0x45C510, cpp, decomp/viradialflora_zone_3700]  # decompiled, see config/decompiled.txt
-      - [0x45C588, cpp, decomp/viradialflorasystem_2_3701]  # decompiled, see config/decompiled.txt
-      - [0x45C5B8, cpp, decomp/viradialflorasystem_3702]  # decompiled, see config/decompiled.txt
-      - [0x45C5C0, cpp, decomp/vizoneradialflora_3703]  # decompiled, see config/decompiled.txt
-      - [0x45C5F0, cpp, decomp/vizoneradialflora_clear_3704]  # decompiled, see config/decompiled.txt
-      - [0x45C650, cpp, decomp/viwndsplash_init_3705]  # decompiled, see config/decompiled.txt
-      - [0x45C718, cpp, decomp/viwndsplash_draw_3706]  # decompiled, see config/decompiled.txt
-      - [0x45CD08, cpp, decomp/viwndsplash_play_3707]  # decompiled, see config/decompiled.txt
+      - [0x45AE98, cpp, decomp/viradialflorasystem_render_3690]  # decompiled, see config/decompiled.txt
+      - [0x45B128, cpp, decomp/viradialflora_location_3691]  # decompiled, see config/decompiled.txt
+      - [0x45B540, cpp, decomp/viradialflora_insts_3692]  # decompiled, see config/decompiled.txt
+      - [0x45BF20, cpp, decomp/viradialflora_location_3693]  # decompiled, see config/decompiled.txt
+      - [0x45C0E0, cpp, decomp/vizoneradialflora_precalc_3694]  # decompiled, see config/decompiled.txt
+      - [0x45C380, cpp, decomp/viradialflora_ctor_3695]  # decompiled, see config/decompiled.txt
+      - [0x45C3E0, cpp, decomp/viradialflora_swatch_3696]  # decompiled, see config/decompiled.txt
+      - [0x45C438, cpp, decomp/viradialflora_clear_3697]  # decompiled, see config/decompiled.txt
+      - [0x45C4B8, cpp, decomp/viradialflora_swatch_3698]  # decompiled, see config/decompiled.txt
+      - [0x45C510, cpp, decomp/viradialflora_zone_3699]  # decompiled, see config/decompiled.txt
+      - [0x45C588, cpp, decomp/viradialflorasystem_2_3700]  # decompiled, see config/decompiled.txt
+      - [0x45C5B8, cpp, decomp/viradialflorasystem_3701]  # decompiled, see config/decompiled.txt
+      - [0x45C5C0, cpp, decomp/vizoneradialflora_3702]  # decompiled, see config/decompiled.txt
+      - [0x45C5F0, cpp, decomp/vizoneradialflora_clear_3703]  # decompiled, see config/decompiled.txt
+      - [0x45C650, cpp, decomp/viwndsplash_init_3704]  # decompiled, see config/decompiled.txt
+      - [0x45C718, cpp, decomp/viwndsplash_draw_3705]  # decompiled, see config/decompiled.txt
+      - [0x45CD08, cpp, decomp/viwndsplash_play_3706]  # decompiled, see config/decompiled.txt
       - [0x45CED8, asm, srs/VIWndSplash]  # 1 funcs
-      - [0x45D150, cpp, decomp/viwndsplash_play_3708]  # decompiled, see config/decompiled.txt
-      - [0x45D658, cpp, decomp/viwndmessage_ctor_3709]  # decompiled, see config/decompiled.txt
-      - [0x45D6A8, cpp, decomp/viwndsplash_dtor_3710]  # decompiled, see config/decompiled.txt
-      - [0x45D740, cpp, decomp/viwndsplash_free_3711]  # decompiled, see config/decompiled.txt
-      - [0x45D7C0, cpp, decomp/viwndsplash_3712]  # decompiled, see config/decompiled.txt
-      - [0x45D7C8, cpp, decomp/viwndsplash_3_3713]  # decompiled, see config/decompiled.txt
-      - [0x45D808, cpp, decomp/viwndsplash_combination_3714]  # decompiled, see config/decompiled.txt
-      - [0x45D8F0, cpp, decomp/parserInternals_3715]  # decompiled, see config/decompiled.txt
-      - [0x4630C8, cpp, decomp/vimovie_startup_3716]  # decompiled, see config/decompiled.txt
-      - [0x463220, cpp, decomp/vimovie_shutdown_3717]  # decompiled, see config/decompiled.txt
-      - [0x4632E0, cpp, decomp/vimovieplay_3718]  # decompiled, see config/decompiled.txt
-      - [0x463358, cpp, decomp/viwndstationlogin_draw_3719]  # decompiled, see config/decompiled.txt
-      - [0x463878, cpp, decomp/viwndstationlogin_keys_3720]  # decompiled, see config/decompiled.txt
-      - [0x4639A8, cpp, decomp/viwndstationlogin_message_3721]  # decompiled, see config/decompiled.txt
-      - [0x463AE0, cpp, decomp/viwnd_free_3722]  # decompiled, see config/decompiled.txt
-      - [0x463B48, cpp, decomp/viwndmessage_dtor_3723]  # decompiled, see config/decompiled.txt
-      - [0x463BC0, cpp, decomp/viwndstation_init_3724]  # decompiled, see config/decompiled.txt
-      - [0x463C48, cpp, decomp/viwndstationlogin_3725]  # decompiled, see config/decompiled.txt
-      - [0x463C58, cpp, decomp/parser_3726]  # decompiled, see config/decompiled.txt
+      - [0x45D150, cpp, decomp/viwndsplash_play_3707]  # decompiled, see config/decompiled.txt
+      - [0x45D658, cpp, decomp/viwndmessage_ctor_3708]  # decompiled, see config/decompiled.txt
+      - [0x45D6A8, cpp, decomp/viwndsplash_dtor_3709]  # decompiled, see config/decompiled.txt
+      - [0x45D740, cpp, decomp/viwndsplash_free_3710]  # decompiled, see config/decompiled.txt
+      - [0x45D7C0, cpp, decomp/viwndsplash_3711]  # decompiled, see config/decompiled.txt
+      - [0x45D7C8, cpp, decomp/viwndsplash_3_3712]  # decompiled, see config/decompiled.txt
+      - [0x45D808, cpp, decomp/viwndsplash_combination_3713]  # decompiled, see config/decompiled.txt
+      - [0x45D8F0, cpp, decomp/parserInternals_3714]  # decompiled, see config/decompiled.txt
+      - [0x4630C8, cpp, decomp/vimovie_startup_3715]  # decompiled, see config/decompiled.txt
+      - [0x463220, cpp, decomp/vimovie_shutdown_3716]  # decompiled, see config/decompiled.txt
+      - [0x4632E0, cpp, decomp/vimovieplay_3717]  # decompiled, see config/decompiled.txt
+      - [0x463358, cpp, decomp/viwndstationlogin_draw_3718]  # decompiled, see config/decompiled.txt
+      - [0x463878, cpp, decomp/viwndstationlogin_keys_3719]  # decompiled, see config/decompiled.txt
+      - [0x4639A8, cpp, decomp/viwndstationlogin_message_3720]  # decompiled, see config/decompiled.txt
+      - [0x463AE0, cpp, decomp/viwnd_free_3721]  # decompiled, see config/decompiled.txt
+      - [0x463B48, cpp, decomp/viwndmessage_dtor_3722]  # decompiled, see config/decompiled.txt
+      - [0x463BC0, cpp, decomp/viwndstation_init_3723]  # decompiled, see config/decompiled.txt
+      - [0x463C48, cpp, decomp/viwndstationlogin_3724]  # decompiled, see config/decompiled.txt
+      - [0x463C58, cpp, decomp/parser_3725]  # decompiled, see config/decompiled.txt
       - [0x467670, asm, srs/xmlParseSystemLiteral]  # 1 funcs
-      - [0x467B50, cpp, decomp/parser_3727]  # decompiled, see config/decompiled.txt
+      - [0x467B50, cpp, decomp/parser_3726]  # decompiled, see config/decompiled.txt
       - [0x469A50, asm, srs/xmlParsePI]  # 1 funcs
-      - [0x46A320, cpp, decomp/parser_3728]  # decompiled, see config/decompiled.txt
+      - [0x46A320, cpp, decomp/parser_3727]  # decompiled, see config/decompiled.txt
       - [0x475FA0, asm, srs/xmlParseCDSect]  # 1 funcs
-      - [0x476670, cpp, decomp/parser_3729]  # decompiled, see config/decompiled.txt
-      - [0x4801E0, cpp, decomp/vieedebugvu0memory_3730]  # decompiled, see config/decompiled.txt
-      - [0x480250, cpp, decomp/vieedma_send_3731]  # decompiled, see config/decompiled.txt
-      - [0x480280, cpp, decomp/vieeloadirx_3732]  # decompiled, see config/decompiled.txt
-      - [0x4802F8, cpp, decomp/vieedma_send_3733]  # decompiled, see config/decompiled.txt
-      - [0x480380, cpp, decomp/viee_interrupts_3734]  # decompiled, see config/decompiled.txt
+      - [0x476670, cpp, decomp/parser_3728]  # decompiled, see config/decompiled.txt
+      - [0x4801E0, cpp, decomp/vieedebugvu0memory_3729]  # decompiled, see config/decompiled.txt
+      - [0x480250, cpp, decomp/vieedma_send_3730]  # decompiled, see config/decompiled.txt
+      - [0x480280, cpp, decomp/vieeloadirx_3731]  # decompiled, see config/decompiled.txt
+      - [0x4802F8, cpp, decomp/vieedma_send_3732]  # decompiled, see config/decompiled.txt
+      - [0x480380, cpp, decomp/viee_interrupts_3733]  # decompiled, see config/decompiled.txt
       - [0x4803F8, asm, srs/VIEEDMAIsBusy]  # 1 funcs
-      - [0x480428, cpp, decomp/vieedma_send_3735]  # decompiled, see config/decompiled.txt
-      - [0x480518, cpp, decomp/vieedebugvu0memory_3736]  # decompiled, see config/decompiled.txt
-      - [0x480550, cpp, decomp/vieekbfree_3737]  # decompiled, see config/decompiled.txt
-      - [0x480578, asm, srs/VIRaster]  # 1 funcs
-      - [0x480658, cpp, decomp/viraster_cull_3738]  # decompiled, see config/decompiled.txt
-      - [0x480738, cpp, decomp/viraster_picktriangle_3739]  # decompiled, see config/decompiled.txt
-      - [0x480C00, asm, srs/VIRaster_2]  # 1 funcs
+      - [0x480428, cpp, decomp/vieedma_send_3734]  # decompiled, see config/decompiled.txt
+      - [0x480518, cpp, decomp/vieedebugvu0memory_3735]  # decompiled, see config/decompiled.txt
+      - [0x480550, cpp, decomp/vieekbfree_3736]  # decompiled, see config/decompiled.txt
+      - [0x480578, cpp, decomp/viraster_cull_3737]  # decompiled, see config/decompiled.txt
+      - [0x480738, cpp, decomp/viraster_picktriangle_3738]  # decompiled, see config/decompiled.txt
+      - [0x480C00, cpp, decomp/viraster_hitcolor_3739]  # decompiled, see config/decompiled.txt
       - [0x4811F8, cpp, decomp/viworld_ctor_3740]  # decompiled, see config/decompiled.txt
       - [0x481318, cpp, decomp/viworld_stream_3741]  # decompiled, see config/decompiled.txt
       - [0x481538, cpp, decomp/viworld_profiles_3742]  # decompiled, see config/decompiled.txt
@@ -4115,22 +4112,21 @@ segments:
       - [0x490088, cpp, decomp/vieedma_send_3841]  # decompiled, see config/decompiled.txt
       - [0x490128, cpp, decomp/viraster_ctor_3842]  # decompiled, see config/decompiled.txt
       - [0x4904A8, cpp, decomp/vilistowner_dtors_3843]  # decompiled, see config/decompiled.txt
-      - [0x490580, asm, srs/VIRaster_3]  # 1 funcs
+      - [0x490580, asm, srs/VIRaster]  # 1 funcs
       - [0x4908B0, cpp, decomp/viraster_lights_3844]  # decompiled, see config/decompiled.txt
       - [0x490A90, cpp, decomp/viraster_init_3845]  # decompiled, see config/decompiled.txt
       - [0x490E08, cpp, decomp/viraster_resources_3846]  # decompiled, see config/decompiled.txt
       - [0x491178, cpp, decomp/viraster_projection_3847]  # decompiled, see config/decompiled.txt
-      - [0x491300, asm, srs/VIRaster_4]  # 1 funcs
-      - [0x491438, cpp, decomp/viraster_lights_3848]  # decompiled, see config/decompiled.txt
+      - [0x491300, cpp, decomp/viraster_lights_3848]  # decompiled, see config/decompiled.txt
       - [0x4915B0, cpp, decomp/viraster_blit_3849]  # decompiled, see config/decompiled.txt
       - [0x4931C0, cpp, decomp/viraster_vertex_3850]  # decompiled, see config/decompiled.txt
       - [0x4933D0, cpp, decomp/viraster_billboards_3851]  # decompiled, see config/decompiled.txt
-      - [0x493A20, asm, srs/VIRaster_5]  # 1 funcs
+      - [0x493A20, asm, srs/VIRaster_2]  # 1 funcs
       - [0x493B00, cpp, decomp/viraster_2d_3852]  # decompiled, see config/decompiled.txt
       - [0x493BD8, cpp, decomp/viraster_vertex_3853]  # decompiled, see config/decompiled.txt
       - [0x493F10, cpp, decomp/viraster_primbuffer_3854]  # decompiled, see config/decompiled.txt
       - [0x4940B0, cpp, decomp/viraster_release_3855]  # decompiled, see config/decompiled.txt
-      - [0x4941D0, asm, srs/VIRaster_6]  # 1 funcs
+      - [0x4941D0, asm, srs/VIRaster_3]  # 1 funcs
       - [0x4942B0, cpp, decomp/viraster_21_3856]  # decompiled, see config/decompiled.txt
       - [0x494460, cpp, decomp/viraster_release_3857]  # decompiled, see config/decompiled.txt
       - [0x494548, cpp, decomp/viraster_addmaterial_3858]  # decompiled, see config/decompiled.txt
@@ -4148,7 +4144,7 @@ segments:
       - [0x497028, cpp, decomp/viraster_tesspack_3870]  # decompiled, see config/decompiled.txt
       - [0x497A00, cpp, decomp/viraster_tesstriangle_3871]  # decompiled, see config/decompiled.txt
       - [0x497E60, cpp, decomp/viraster_primbuffer_3872]  # decompiled, see config/decompiled.txt
-      - [0x498208, asm, srs/VIRaster_7]  # 1 funcs
+      - [0x498208, asm, srs/VIRaster_4]  # 1 funcs
       - [0x4984A8, cpp, decomp/viraster_clip_3873]  # decompiled, see config/decompiled.txt
       - [0x4985A8, cpp, decomp/viraster_lights_3874]  # decompiled, see config/decompiled.txt
       - [0x498AB8, cpp, decomp/viraster_scene_3875]  # decompiled, see config/decompiled.txt
@@ -4199,7 +4195,7 @@ segments:
       - [0x49A8C0, cpp, decomp/viraster_lights_3919]  # decompiled, see config/decompiled.txt
       - [0x49A970, cpp, decomp/viraster_3920]  # decompiled, see config/decompiled.txt
       - [0x49A9A8, cpp, decomp/viraster_2_3921]  # decompiled, see config/decompiled.txt
-      - [0x49A9B0, asm, srs/VIRaster_8]  # 1 funcs
+      - [0x49A9B0, asm, srs/VIRaster_5]  # 1 funcs
       - [0x49A9E0, cpp, decomp/viraster_3922]  # decompiled, see config/decompiled.txt
       - [0x49AA20, cpp, decomp/viraster_2_3923]  # decompiled, see config/decompiled.txt
       - [0x49AA28, cpp, decomp/viraster_projection_3924]  # decompiled, see config/decompiled.txt
@@ -4218,13 +4214,13 @@ segments:
       - [0x49AFF8, cpp, decomp/viraster_lights_3937]  # decompiled, see config/decompiled.txt
       - [0x49B0E8, cpp, decomp/viraster_debugee_3938]  # decompiled, see config/decompiled.txt
       - [0x49B170, cpp, decomp/viraster_3939]  # decompiled, see config/decompiled.txt
-      - [0x49B180, asm, srs/VIRaster_9]  # 1 funcs
+      - [0x49B180, asm, srs/VIRaster_6]  # 1 funcs
       - [0x49B200, cpp, decomp/viraster_lights_3940]  # decompiled, see config/decompiled.txt
       - [0x49B2D8, cpp, decomp/viraster_2_3941]  # decompiled, see config/decompiled.txt
       - [0x49B2E0, cpp, decomp/viraster_dmac_3942]  # decompiled, see config/decompiled.txt
       - [0x49B340, cpp, decomp/viraster_small2_3943]  # decompiled, see config/decompiled.txt
       - [0x49B398, cpp, decomp/viee_interrupts_3944]  # decompiled, see config/decompiled.txt
-      - [0x49B3E8, asm, srs/VIRaster_10]  # 2 funcs
+      - [0x49B3E8, asm, srs/VIRaster_7]  # 2 funcs
       - [0x49B428, cpp, decomp/virect_3945]  # decompiled, see config/decompiled.txt
       - [0x49B960, cpp, decomp/vizone_ctor_3946]  # decompiled, see config/decompiled.txt
       - [0x49BA90, asm, srs/VIZone]  # 1 funcs
