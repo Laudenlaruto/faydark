@@ -60,8 +60,6 @@ int connection_message_get_desired_flush_time(connection_t *connection, message_
     return time;
 }
 
-#ifdef NONMATCHING
-// 68/79: two saved registers are the other way round.
 // The list whose first message is the most urgent, and when it has to go.
 void connection_get_next_message(connection_t *connection, message_list_t **list, unsigned int *time, int has_time)
 {
@@ -83,13 +81,17 @@ void connection_get_next_message(connection_t *connection, message_list_t **list
     message = (message_t *)vlist_peek_head(state_queue);
     if (message) {
         int desired = connection_message_get_desired_flush_time(connection, message);
-        if (!has_time || (int)(desired - *time) < 0) {
+        if (has_time) {
+            if ((int)(desired - *time) < 0) {
+                *time = desired;
+                *list = (message_list_t *)state_queue;
+            }
+        } else {
             *time = desired;
             *list = (message_list_t *)state_queue;
         }
     }
 }
-#endif
 
 void connection_tx_reset(connection_t *connection)
 {
@@ -154,32 +156,30 @@ void connection_record_acks(connection_t *connection, segment_body_t *body)
         connection_record_state_acks(connection, body->acks);
 }
 
-#ifdef NONMATCHING
-// 49/56: retail converts the number once more for the last call.
 void connection_record_state_acks(connection_t *connection, const state_ack_t *ack)
 {
-    unsigned char type = ack->type;
-    unsigned short seqnum = ack->seqnum;
+    int i = 0;
+    unsigned char type = ack[0].type;
+    unsigned short seqnum = ack[0].seqnum;
     while (type != 248) {
         channel_t *channel = &connection->channels[type];
         if (uns16_sub(seqnum, channel->acked) > 0) {
             if (channel->send_state == 2) {
                 if (message_get_seqnum(channel->last) == seqnum) {
-                    vlist_remove(&connection->state_queue, channel->last);
                     channel->send_state = 0;
+                    vlist_remove(&connection->state_queue, channel->last);
                     message_destroy(channel->last);
                     channel->last = 0;
                 }
             }
             channel->acked = seqnum;
-            message_seqnum_remove_thru((message_seqnum_t *)&channel->waiting, seqnum);
+            message_seqnum_remove_thru((message_seqnum_t *)&channel->waiting, channel->acked);
         }
-        ack++;
-        type = ack->type;
-        seqnum = ack->seqnum;
+        i++;
+        type = ack[i].type;
+        seqnum = ack[i].seqnum;
     }
 }
-#endif
 
 void connection_record_flush_ack(connection_t *connection, unsigned short flush)
 {
@@ -418,8 +418,6 @@ void connection_terminate(connection_t *connection, int now, void *reason, int s
     }
 }
 
-#ifdef NONMATCHING
-// Close: the connection and the result are in each other's register.
 int connection_send_internal(connection_t *connection, const unsigned char *data, int size, int type)
 {
     if (!(!connection_has_closed(connection)))
@@ -427,26 +425,30 @@ int connection_send_internal(connection_t *connection, const unsigned char *data
     if (!(!endpoint_is_closed(connection->endpoint)))
         _uassert("!endpoint_is_closed( connection->endpoint )", "../drdp/connection.cpp", 1231);
     int result = 0;
-    if (!connection_is_terminated(connection)) {
-        switch (type) {
-        case 252:
-            result = connection_send_best_effort(connection, data, size);
-            break;
-        case 249:
-        case 251:
-            result = connection_send_guaranteed(connection, data, size, type);
-            break;
-        default:
-            result = connection_send_state(connection, data, size, type);
-            break;
-        }
-        if (result == 0) {
-            route_resort(connection);
-            result = 0;
-        }
+    if (connection_is_terminated(connection))
+        goto done;
+    switch (type) {
+    case 252:
+        result = connection_send_best_effort(connection, data, size);
+        if (result)
+            goto done;
+        break;
+    case 249:
+    case 251:
+        result = connection_send_guaranteed(connection, data, size, type);
+        if (result)
+            goto done;
+        break;
+    default:
+        result = connection_send_state(connection, data, size, type);
+        if (result)
+            goto done;
+        break;
     }
+    route_resort(connection);
+    result = 0;
+done:
     if (result)
         connection_terminate_reason(connection, 1, 7);
     return result;
 }
-#endif

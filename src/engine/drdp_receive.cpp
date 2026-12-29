@@ -329,39 +329,45 @@ void drdp_slave_read_route_table(buffer_t *buffer, route_table_t *table, unsigne
     }
 }
 
-#ifdef NONMATCHING
-// Only which registers hold the tree and the new route.
+static inline void drdp_destroy_connections(drdp_t *drdp, unsigned long id)
+{
+    vtree_t *connections = &drdp->connections;
+    drdp_format_endpoint1(id);
+    connection_t *connection = (connection_t *)vtree_peek_first_in_range(connections, &id, &id);
+    while (connection) {
+        connection_t *next = (connection_t *)vtree_get_next_in_range(connections, &id, &id, connection);
+        _endpoint_connection_destroy(connection, "../drdp/drdp.cpp", 1950);
+        connection = next;
+    }
+}
+
+static inline void drdp_re_route_connections(drdp_t *drdp, unsigned long id, unsigned long to)
+{
+    route_t *route = 0;
+    connection_t *connection = (connection_t *)vtree_peek_first_in_range(&drdp->connections, &id, &id);
+    if (connection) {
+        int result = drdp_get_route(drdp, to, &route);
+        if (!(result == 0))
+            _uassert("result == 0", "../drdp/drdp.cpp", 979);
+        do {
+            if (connection_get_route(connection) != route)
+                route_link_connection(route, connection);
+            connection = (connection_t *)vtree_get_next_in_range(&drdp->connections, &id, &id, connection);
+        } while (connection);
+    }
+}
+
 void drdp_handle_endpoint_info(drdp_t *drdp, unsigned long id, unsigned long to)
 {
     route_table_update(&drdp->routeTable, id, to);
     if (to == -1UL) {
-        drdp_format_endpoint1(id);
-        unsigned long key = id;
-        connection_t *connection = (connection_t *)vtree_peek_first_in_range(&drdp->connections, &key, &key);
-        while (connection) {
-            connection_t *next = (connection_t *)vtree_get_next_in_range(&drdp->connections, &key, &key, connection);
-            _endpoint_connection_destroy(connection, "../drdp/drdp.cpp", 1950);
-            connection = next;
-        }
+        drdp_destroy_connections(drdp, id);
         if (drdp->endpointRemoved)
             drdp->endpointRemoved(drdp, id);
     } else {
-        route_t *route = 0;
-        unsigned long key = id;
-        connection_t *connection = (connection_t *)vtree_peek_first_in_range(&drdp->connections, &key, &key);
-        if (connection) {
-            int result = drdp_get_route(drdp, to, &route);
-            if (!(result == 0))
-                _uassert("result == 0", "../drdp/drdp.cpp", 979);
-            while (connection) {
-                if (connection_get_route(connection) != route)
-                    route_link_connection(route, connection);
-                connection = (connection_t *)vtree_get_next_in_range(&drdp->connections, &key, &key, connection);
-            }
-        }
+        drdp_re_route_connections(drdp, id, to);
     }
 }
-#endif
 
 void drdp_validate_send(int size, int message_type)
 {

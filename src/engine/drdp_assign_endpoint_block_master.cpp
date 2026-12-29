@@ -155,16 +155,12 @@ void drdp_address_to_endpoint(const unsigned char *ip, unsigned short a, unsigne
 
 void drdp_endpoint_to_address(unsigned long id, unsigned char *ip, unsigned short *a, unsigned short *b)
 {
-    unsigned char *p;
-    int i;
-
     *b = id;
     id >>= 16;
     *a = id;
     id >>= 16;
-    p = ip + 3;
-    for (i = 3; i >= 0; i--) {
-        *p-- = id;
+    for (int i = 0; i < 4; i++) {
+        ip[3 - i] = id;
         id >>= 8;
     }
 }
@@ -359,8 +355,6 @@ char *drdp_format_endpoint(char *text, unsigned long id)
     return text;
 }
 
-#ifdef NONMATCHING
-// 35/43: the second address is written with two registers swapped.
 void drdp_route_override(drdp_t *drdp, unsigned long from, unsigned long to)
 {
     drdp_addr_t source;
@@ -370,7 +364,6 @@ void drdp_route_override(drdp_t *drdp, unsigned long from, unsigned long to)
     drdp_endpoint_to_address(to, target.ip, &target.port, &port);
     route_cache_touch((route_cache_t *)drdp->routeCache, &source, &target, drdp->f1A8);
 }
-#endif
 
 void drdp_process_packet(drdp_t *drdp, const void *data, int size)
 {

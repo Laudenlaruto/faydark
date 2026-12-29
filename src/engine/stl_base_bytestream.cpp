@@ -307,13 +307,16 @@ void AutoByteStream::pack(ByteStream &to) const
         (*variable)->pack(to);
 }
 
-#ifdef NONMATCHING
-// Retail copies the two bytes itself and then writes the number back to where it is (0x01001B88: lhu, sh of the same place): a macro for the order of
-// the bytes that does nothing here.
+// As in wirenumbers.h: numbers travel in the console's own order of the bytes, there is nothing to convert. Retail stores the number back all the same
+// (0x01001B88: lhu, sh of the same place).
+template <class T>
+inline T fromWire(T v) { return v; }
+
 inline void get(ByteStream::ReadIterator &from, unsigned short &value)
 {
-    from.get(&value, sizeof(value));
+    memcpy(&value, from.stream->getBuffer() + from.position, sizeof(value));
     from.advance(sizeof(value));
+    value = fromWire(value);
 }
 
 void AutoByteStream::unpack(ByteStream::ReadIterator &from)
@@ -323,6 +326,5 @@ void AutoByteStream::unpack(ByteStream::ReadIterator &from)
     for (vector<AutoVariableBase *>::iterator variable = variables.begin(); variable != variables.end(); ++variable)
         (*variable)->unpack(from);
 }
-#endif
 
 }

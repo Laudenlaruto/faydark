@@ -36,8 +36,6 @@ void route_table_init(route_table_t *table, unsigned long first, unsigned long l
     vtree_insert(&table->entries, entry);
 }
 
-#ifdef NONMATCHING
-// 25/33 aligned: retail stores the leader only when there is none.
 int route_table_find(route_table_t *table, unsigned long id, unsigned long *leader)
 {
     uns64_range_t range;
@@ -48,12 +46,10 @@ int route_table_find(route_table_t *table, unsigned long id, unsigned long *lead
     route_entry_t *entry = (route_entry_t *)vtree_lookup(&table->entries, &range);
     if (!entry) {
         *leader = -1;
-        return 0;
-    }
-    if (!entry->leader) {
+    } else {
+        if (!entry->leader)
+            return -1;
         *leader = entry->leader;
-        return -1;
     }
     return 0;
 }
-#endif

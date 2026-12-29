@@ -67,6 +67,7 @@ void route_table_update(route_table_t *table, unsigned long id, unsigned long le
 int route_table_update_block(route_table_t *table, unsigned long first, unsigned long leader);
 int drdp_get_route(drdp_t *drdp, unsigned long id, route_t **route);
 int drdp_leader_add(drdp_t *drdp, connection_t *connection);
+void drdp_append_route_table(route_table_t *table, buffer_t *buffer, unsigned long self);
 void drdp_slave_read_route_table(buffer_t *buffer, route_table_t *table, unsigned long master);
 void drdp_invalidate_all_endpoints_owned_by_leader(drdp_t *drdp, unsigned long id);
 void drdp_handle_endpoint_destroyed(drdp_t *drdp, unsigned long id, unsigned long from);
@@ -124,6 +125,51 @@ static inline void drdp_assign_endpoint_block(drdp_t *drdp, connection_t *connec
     connection_send_uns8_uns64(connection, 33, drdp->endpoint_block[1].next);
     drdp->endpoint_block[1].next += 2048;
     drdp->endpoint_block[1].remaining -= 2048;
+}
+
+static inline void drdp_send_route_table(drdp_t *drdp, connection_t *connection)
+{
+    char data[0x80000];
+    buffer_t buffer;
+    buffer_init(&buffer, data, sizeof(data), 1);
+    buffer_append_uns8(&buffer, 48);
+    drdp_append_route_table(ROUTE_TABLE(drdp), &buffer, endpoint_get_id(drdp->f1F0));
+    connection_send(connection, buffer.data, buffer.pos, 249);
+}
+
+// A new leader gets the table, two blocks of numbers to give away and the list of the other leaders.
+int drdp_leader_add(drdp_t *drdp, connection_t *connection)
+{
+    buffer_t buffer;
+    char data[512];
+    leader_t *leader;
+    int result;
+    unsigned long id = connection_get_dst(connection);
+    if (vtree_lookup(LEADERS(drdp), &id)) {
+        result = -1;
+        goto done;
+    }
+    result = drdp_leader_add_internal(drdp, connection_get_dst(connection), connection);
+    if (result)
+        goto done;
+    drdp_send_route_table(drdp, connection);
+    if (!(drdp->endpoint_block[1].remaining >= 2 * 2048))
+        _uassert("drdp->endpoint_block[1].remaining >= 2 * ENDPOINT_BLOCK_SIZE", "../drdp/drdp.cpp", 2501);
+    drdp_assign_endpoint_block(drdp, connection);
+    drdp_assign_endpoint_block(drdp, connection);
+    connection_send_uns8(connection, 4);
+    buffer_init(&buffer, data, sizeof(data), 1);
+    buffer_append_uns8(&buffer, 1);
+    for (leader = (leader_t *)vtree_peek_first(LEADERS(drdp)); leader; leader = (leader_t *)vtree_get_next(LEADERS(drdp), leader)) {
+        if (leader->connection != connection && leader->connection)
+            buffer_append_uns64(&buffer, leader->id);
+    }
+    if (!(!buffer.error))
+        _uassert("!buffer.overflow", "../drdp/drdp.cpp", 2528);
+    connection_send(connection, buffer.data, buffer.pos, 249);
+    result = 0;
+done:
+    return result;
 }
 
 static inline void drdp_handle_block_transfer(drdp_t *drdp, unsigned long first)

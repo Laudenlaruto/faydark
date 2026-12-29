@@ -44,6 +44,12 @@ void buffer_append_uns32(buffer_t *buffer, unsigned int value);
 void buffer_append_offset_uns32(buffer_t *buffer, unsigned int value, unsigned int offset);
 void buffer_append_packed_uns64(buffer_t *buffer, unsigned long value);
 void buffer_appendm_uns8(buffer_t *buffer, const unsigned char *values, int count);
+void buffer_read_uns8(buffer_t *buffer, unsigned char *value);
+void buffer_read_uns16(buffer_t *buffer, unsigned short *value);
+void buffer_read_uns32(buffer_t *buffer, unsigned int *value);
+void buffer_read_offset_uns32(buffer_t *buffer, unsigned int *value, unsigned int offset);
+void buffer_read_packed_uns64(buffer_t *buffer, unsigned long *value);
+void buffer_readm_uns8(buffer_t *buffer, unsigned char *values, int count);
 
 int message_list_contains_type_seqnum(message_list_t *messages, unsigned char type, unsigned short seqnum)
 {
@@ -75,6 +81,33 @@ void message_destroy_buffer(message_t *message, buffer_t *buffer)
     }
     message->magic = *(const message_magic *)"NULL";
     free(message);
+}
+
+// What message_destroy_buffer has written.
+int message_create_buffer(message_t **message, endpoint_t *endpoint, connection_t *connection, buffer_t *buffer)
+{
+    message_t header;
+    *message = 0;
+    unsigned int now = endpoint_get_time(endpoint);
+    buffer_readm_uns8(buffer, (unsigned char *)&header.magic, 4);
+    buffer_read_packed_uns64(buffer, &header.src);
+    buffer_read_packed_uns64(buffer, &header.dst);
+    buffer_read_uns32(buffer, (unsigned int *)&header.size);
+    buffer_read_uns16(buffer, &header.seqnum);
+    buffer_read_uns8(buffer, &header.type);
+    buffer_read_uns8(buffer, &header.f37);
+    buffer_read_uns16(buffer, &header.f38);
+    buffer_read_offset_uns32(buffer, &header.time, now);
+    buffer_read_offset_uns32(buffer, &header.first_time, now);
+    message_t *created = (message_t *)malloc(header.size + sizeof(message_t));
+    if (!created)
+        return -2;
+    *created = header;
+    created->endpoint = endpoint;
+    created->connection = connection;
+    buffer_readm_uns8(buffer, (unsigned char *)(created + 1), header.size);
+    *message = created;
+    return 0;
 }
 
 int message_create(message_t **message, endpoint_t *endpoint, connection_t *connection, unsigned long src, unsigned long dst, const void *data, unsigned int size,

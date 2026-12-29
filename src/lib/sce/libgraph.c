@@ -277,7 +277,6 @@ int sceGsSyncV(int mode)
     return 1;
 }
 
-#ifdef NONMATCHING
 /* Exact, but not used yet: reads a control register of VU0 (cfc2, 0x2D201C, 0x2D203C, 0x2D2218). */
 /* what the paths' channels are doing */
 #define PRINT_STATE() \
@@ -355,7 +354,6 @@ int sceGsSyncPath(int mode, u_short timeout)
         busy |= 16;
     return busy;
 }
-#endif
 
 typedef struct {
     u_long NLOOP : 15;

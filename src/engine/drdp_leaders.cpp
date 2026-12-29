@@ -129,13 +129,12 @@ void drdp_handle_endpoint_destroyed(drdp_t *drdp, unsigned long id, unsigned lon
         drdp->endpointRemoveCallback(drdp, id);
 }
 
-#ifdef NONMATCHING
-// Retail saves and restores the stack pointer around the packet, as if it were in a block of its own.
 // The same data to many, without a connection.
 void drdp_send_addr(drdp_t *drdp, const drdp_addr_t *addresses, int count, const void *data, int size)
 {
+    int packet_size = size + 2;
+    char packet[packet_size];
     ipaddress_t address;
-    char packet[size + 2];
     memset(packet, 0xFF, 2);
     memcpy(packet + 2, data, size);
     for (int i = 0; i < count; i++) {
@@ -143,11 +142,10 @@ void drdp_send_addr(drdp_t *drdp, const drdp_addr_t *addresses, int count, const
         address.port = addresses[i].port;
         drdp->f1B4 += size;
         if (!drdp->simulated)
-            usocket_sendto_addr(drdp->sockets[0], &address, packet, size + 2, 0, 0, 0);
+            usocket_sendto_addr(drdp->sockets[0], &address, packet, packet_size, 0, 0, 0);
         bandwidth_send((bandwidth_t *)drdp->bandwidth, drdp->f1A8, size + 30);
     }
 }
-#endif
 
 void drdp_assign_endpoint_block(drdp_t *drdp, connection_t *connection)
 {
@@ -161,8 +159,6 @@ void drdp_assign_endpoint_block(drdp_t *drdp, connection_t *connection)
     drdp->endpoint_block[1].remaining -= 2048;
 }
 
-#ifdef NONMATCHING
-// The created drdp_t is loaded into another register.
 int drdp_create_master(drdp_t **drdp, const drdp_addr_t *address, unsigned int time, bool reuse, void *data, connection_callback_t added,
                        connection_callback_t removed, endpoint_callback_t endpoint_removed, const void *info, int info_size)
 {
@@ -174,8 +170,8 @@ int drdp_create_master(drdp_t **drdp, const drdp_addr_t *address, unsigned int t
             created->f208 = malloc(info_size);
             if (!created->f208)
                 goto done;
-            memcpy(created->f208, info, info_size);
             created->f20C = info_size;
+            memcpy(created->f208, info, info_size);
         }
         *drdp = created;
         created = 0;
@@ -186,7 +182,6 @@ done:
         drdp_destroy(created);
     return result;
 }
-#endif
 
 int drdp_create_leader(drdp_t **drdp, const drdp_addr_t *address, const drdp_addr_t *master, unsigned int time, bool reuse, void *data,
                        connection_callback_t added, connection_callback_t removed, endpoint_callback_t endpoint_removed, const void *info, int info_size)

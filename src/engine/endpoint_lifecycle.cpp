@@ -113,57 +113,61 @@ void buffer_append_uns8(buffer_t *buffer, unsigned char value);
 void buffer_append_uns64(buffer_t *buffer, unsigned long value);
 void buffer_appendm_uns8(buffer_t *buffer, const unsigned char *values, int count);
 
-#ifdef NONMATCHING
-// 68/74: retail does not lead the jump after malloc past the last test (as in usocket_create_internal).
 int endpoint_create(endpoint_t **endpoint, drdp_t *drdp, unsigned long id)
 {
-    int result = -2;
+    int result;
     endpoint_t *created = (endpoint_t *)malloc(sizeof(endpoint_t));
     vtree_t *connections = &created->connections;
     vlist_t *arrivals = &created->arrivals;
-    if (!created)
-        goto done;
-    result = 0;
-    created->magic = *(const endpoint_magic *)"ENDPOINT";
-    created->drdp = drdp;
-    created->id = id;
-    created->app = 0;
-    created->next_instance = drdp_get_time(drdp);
-    created->flags = 0;
-    created->fA8 = 0;
-    created->created = drdp_get_time(created->drdp);
-    vtree_init(connections, connection_get_vnode_offset(0), (compare_t)uns64_cmp, connection_get_key_offset(0));
-    vlist_init(arrivals, message_get_vlink_offset(0), 0, 0);
-    close_set_init(&created->closed);
-    *endpoint = created;
-    created = 0;
-done:
+    if (!created) {
+        result = -2;
+    } else {
+        created->magic = *(const endpoint_magic *)"ENDPOINT";
+        created->drdp = drdp;
+        created->id = id;
+        created->app = 0;
+        created->next_instance = drdp_get_time(drdp);
+        created->flags = 0;
+        created->fA8 = 0;
+        created->created = drdp_get_time(created->drdp);
+        vtree_init(connections, connection_get_vnode_offset(0), (compare_t)uns64_cmp, connection_get_key_offset(0));
+        vlist_init(arrivals, message_get_vlink_offset(0), 0, 0);
+        close_set_init(&created->closed);
+        *endpoint = created;
+        created = 0;
+        result = 0;
+    }
     if (created)
         endpoint_destroy(created);
     return result;
 }
-#endif
 
-#ifdef NONMATCHING
-// Not retail's code yet.
+static inline void endpoint_connection_insert(endpoint_t *endpoint, connection_t *connection)
+{
+    vtree_insert(&endpoint->connections, connection);
+    drdp_connection_insert(endpoint->drdp, connection);
+}
+
 int endpoint_connection_create(endpoint_t *endpoint, connection_t **connection, unsigned long dst, unsigned long route_id, unsigned int instance, int open)
 {
-    int result = -1;
+    int result;
     connection_t *created = 0;
     route_t *route;
-    vtree_t *connections = &endpoint->connections;
-    if (route_id == (unsigned long)-1)
+    if (route_id == (unsigned long)-1) {
+        result = -1;
         goto done;
-    if (vtree_lookup(connections, &dst))
+    }
+    if (vtree_lookup(&endpoint->connections, &dst)) {
+        result = -1;
         goto done;
+    }
     result = drdp_get_route(endpoint->drdp, route_id, &route);
     if (result)
         goto done;
     result = connection_create(&created, endpoint, dst, instance, open & 3);
     if (result)
         goto done;
-    vtree_insert(connections, created);
-    drdp_connection_insert(endpoint->drdp, created);
+    endpoint_connection_insert(endpoint, created);
     route_link_connection(route, created);
     drdp_format_endpoint1(connection_get_src(created));
     drdp_format_endpoint2(connection_get_dst(created));
@@ -174,7 +178,6 @@ done:
         connection_destroy(created);
     return result;
 }
-#endif
 
 void endpoint_send_reset_connection(endpoint_t *endpoint, const segment_header_t *segment_header)
 {

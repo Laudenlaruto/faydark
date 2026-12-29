@@ -104,97 +104,106 @@ int connection_create(connection_t **out, endpoint_t *endpoint, unsigned long ds
     return result;
 }
 
-#ifdef NONMATCHING
-// Close: retail does not move the number 1300 out of the loop, but the file name of the assertion.
+// Exact, proposed: the pointer `messages` to the local list (retail has its address in s5 before the first call, 0x0101F890).
+// 4096 messages may be on their way.
+static inline int connection_window_is_full(const connection_t *connection)
+{
+    return uns16_sub(connection->f1160, connection->f1164 + 4096) > 0;
+}
+
 // Parts of 1300 bytes. All or nothing.
 int connection_send_guaranteed(connection_t *connection, const unsigned char *data, int size, int type)
 {
     message_t *message = 0;
     int result;
     int sent = 0;
-    vlist_t messages;
-    vlist_init(&messages, message_get_vlink_offset(0), 0, 0);
+    vlist_t list;
+    vlist_t *messages = &list;
+    vlist_init(messages, message_get_vlink_offset(0), 0, 0);
     connection->guaranteed_time = endpoint_get_time(connection->endpoint);
     do {
-        int part = (unsigned int)(size - sent) > 1300 ? 1300 : size - sent;
-        unsigned char part_type = (unsigned int)(sent + part) >= (unsigned int)size ? type : 250;
-        if (uns16_sub(connection->f1160, connection->f1164 + 4096) > 0) {
+        int part = size - sent;
+        if ((unsigned int)part > 1300)
+            part = 1300;
+        int last = (unsigned int)(sent + part) >= (unsigned int)size;
+        unsigned char part_type = last ? type : 250;
+        if (connection_window_is_full(connection)) {
             if (!(!connection_is_sw_sw(connection)))
                 _uassert("!connection_is_sw_sw( connection )", "../drdp/connection.cpp", 1060);
             result = -1;
             goto done;
         }
-        result = message_create(&message, connection->endpoint, connection, connection->src, connection->dst, data + sent, part, part_type, connection->f1160++, endpoint_get_time(connection->endpoint));
+        unsigned int time = endpoint_get_time(connection->endpoint);
+        endpoint_t *endpoint = connection->endpoint;
+        int seqnum = connection->f1160;
+        connection->f1160 = seqnum + 1;
+        result = message_create(&message, endpoint, connection, connection->src, connection->dst, data + sent, part, part_type, seqnum, time);
         sent += 1300;
         if (result)
             goto done;
-        vlist_add_tail(&messages, message);
+        vlist_add_tail(messages, message);
     } while (sent == 0 || (unsigned int)sent < (unsigned int)size);
-    vlist_get_size(&messages);
-    while (vlist_peek_head(&messages)) {
-        message_get_seqnum((message_t *)vlist_peek_head(&messages));
-        message_get_size((message_t *)vlist_peek_head(&messages));
-        vlist_add_tail(&connection->unreliable_queue, vlist_remove_head(&messages));
+    vlist_get_size(messages);
+    while (vlist_peek_head(messages)) {
+        message_get_seqnum((message_t *)vlist_peek_head(messages));
+        message_get_size((message_t *)vlist_peek_head(messages));
+        vlist_add_tail(&connection->unreliable_queue, vlist_remove_head(messages));
     }
     result = 0;
 done:
-    while (vlist_peek_head(&messages))
-        message_destroy((message_t *)vlist_remove_head(&messages));
+    while (vlist_peek_head(messages))
+        message_destroy((message_t *)vlist_remove_head(messages));
     return result;
 }
-#endif
 
-#ifdef NONMATCHING
-// Close: retail keeps the result in another register and sets it to -1 first of all.
 int connection_send_state(connection_t *connection, const unsigned char *data, int size, int type)
 {
-    int result = -1;
     message_t *message = 0;
-    if (type < 248) {
-        result = connection_allocate_state_channels(connection);
-        if (result == 0) {
-            channel_t *channel = &connection->channels[type];
-            if (channel->last)
-                message = channel->last;
-            else
-                message = (message_t *)vlist_peek_tail(&channel->waiting);
-            int same;
-            if (message) {
-                same = 0;
-                if (message_get_size(message) == (unsigned int)size && memcmp(data, message_get_data(message), size) == 0)
-                    same = 1;
-            } else {
-                same = size == 0;
-            }
-            if (!same) {
-                result = message_create(&message, connection->endpoint, connection, connection->src, connection->dst, data, size, type, 0xFFFF, endpoint_get_time(connection->endpoint));
-                if (result == 0) {
-                    switch (channel->send_state) {
-                    case 0:
-                        vlist_add_tail(&connection->unreliable_queue, message);
-                        break;
-                    case 1:
-                        vlist_replace(&connection->unreliable_queue, channel->last, message);
-                        break;
-                    case 2:
-                        vlist_add_tail(&connection->unreliable_queue, message);
-                        vlist_remove(&connection->state_queue, channel->last);
-                        break;
-                    }
-                    if (channel->last)
-                        message_destroy(channel->last);
-                    channel->last = message;
-                    channel->send_state = 1;
-                    result = 0;
-                }
-            } else {
-                result = 0;
-            }
-        }
+    channel_t *channel;
+    int same;
+    int result = -1;
+    if (type >= 248)
+        goto done;
+    result = connection_allocate_state_channels(connection);
+    if (result)
+        goto done;
+    channel = &connection->channels[type];
+    if (channel->last)
+        message = channel->last;
+    else
+        message = (message_t *)vlist_peek_tail(&channel->waiting);
+    if (message) {
+        same = 0;
+        if (message_get_size(message) == (unsigned int)size && memcmp(data, message_get_data(message), size) == 0)
+            same = 1;
+    } else {
+        same = size == 0;
     }
+    if (!same) {
+        result = message_create(&message, connection->endpoint, connection, connection->src, connection->dst, data, size, type, 0xFFFF, endpoint_get_time(connection->endpoint));
+        if (result)
+            goto done;
+        switch (channel->send_state) {
+        case 0:
+            vlist_add_tail(&connection->unreliable_queue, message);
+            break;
+        case 1:
+            vlist_replace(&connection->unreliable_queue, channel->last, message);
+            break;
+        case 2:
+            vlist_add_tail(&connection->unreliable_queue, message);
+            vlist_remove(&connection->state_queue, channel->last);
+            break;
+        }
+        if (channel->last)
+            message_destroy(channel->last);
+        channel->last = message;
+        channel->send_state = 1;
+    }
+    result = 0;
+done:
     return result;
 }
-#endif
 
 static void buffer_append_message_size(buffer_t *buffer, unsigned short size)
 {
@@ -233,8 +242,12 @@ int connection_append_message(connection_t *connection, buffer_t *buffer, messag
     return 0;
 }
 
-#ifdef NONMATCHING
-// Three saved registers are the other way round.
+static inline void xor_uns8(unsigned char *out, const unsigned char *a, const unsigned char *b, int count)
+{
+    for (int i = 0; i < count; i++)
+        out[i] = a[i] ^ b[i];
+}
+
 int connection_append_state(connection_t *connection, buffer_t *buffer, message_t *message, message_list_t *messages, unsigned short flush)
 {
     unsigned char difference[1300];
@@ -264,13 +277,8 @@ int connection_append_state(connection_t *connection, buffer_t *buffer, message_
         if (message_get_seqnum(old) == channel->acked) {
             offset = (unsigned char)(seqnum - message_get_seqnum(old));
             int common = message_get_size(message) < message_get_size(old) ? message_get_size(message) : message_get_size(old);
-            unsigned char *out = difference;
-            unsigned char *from = (unsigned char *)message_get_data(message);
-            unsigned char *with = (unsigned char *)message_get_data(old);
-            for (int i = 0; i < common; i++)
-                out[i] = from[i] ^ with[i];
-            out += common;
-            memcpy(out, (unsigned char *)message_get_data(message) + common, message_get_size(message) - common);
+            xor_uns8(difference, (unsigned char *)message_get_data(message), (unsigned char *)message_get_data(old), common);
+            memcpy(difference + common, (unsigned char *)message_get_data(message) + common, message_get_size(message) - common);
         } else {
             memcpy(difference, message_get_data(message), message_get_size(message));
         }
@@ -289,4 +297,3 @@ int connection_append_state(connection_t *connection, buffer_t *buffer, message_
     vlist_add_tail(&connection->state_queue, message);
     return 0;
 }
-#endif
