@@ -1171,3 +1171,6 @@ inline of its own (`area(r)`).
 
 - **Containers and strings of the engine:** include the real <string>, <vector>, <map>, <queue> (src/lib/libstdc++-2.95.3) instead of extracts. Put the user of a container into the same file, in retail's order: which small
   functions are expanded in the instances depends on it. The real type matters: GenericAPICore's list is a queue<>, not a deque<>.
+
+- **SDK code: a typedef and the tag of its struct are different types** when ee-gcc2.9 decides whether two pointers can overlap (sceSifRegisterRpc: one word).
+- SDK globals that an interrupt callback shares are volatile; the sign is a load right behind the store of the same variable.

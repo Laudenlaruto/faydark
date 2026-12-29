@@ -279,8 +279,11 @@ struct VICSpritePartEmitter {
     int definition;             // 0x000: -1 for none
     int unknown4[3];
     int emitter[248];           // 0x010: a VIParticleEmitter
-    int bound;                  // 0x3F0: 1 if an event of an animation starts it
-    int unknown3F4[3];
+    // enums, by the order of the copies in VICSprite::Copy
+    enum BIND { BIND_NONE, BIND_EVENT } bound;  // 0x3F0: BIND_EVENT if an event of an animation starts it
+    int unknown3F4;
+    int unknown3F8;
+    enum KIND { KIND0 } unknown3FC;
     VICSpriteAnimID animation;  // 0x400
     unsigned int trigger;       // 0x404
     int unknown408[2];
@@ -331,7 +334,6 @@ public:
         int sound;              // 0x00: -1 for none
         float volume;           // 0x04
         int handle;             // 0x08: -1 for none
-        int unknownC;
     };
 
     struct Look {
@@ -364,6 +366,7 @@ public:
     int SetAnimation(VICSpriteAnimID animation, int half, VIScene &scene);
     int SetItemAction(int slot, VIScene &scene);
     int SetDefaultEntries();
+    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
     int CalcVolumeAndPan(VICamera &camera, const VIVect3 &at, float &volume, float &pan);
 
     // BPU and BPL: of the upper and the lower half of the body
@@ -381,7 +384,7 @@ public:
     static VIColor32 NameColors[3];
 
     int flags;                  // 0x0190: 1 if it holds items
-    int skeleton;               // 0x0194: 1 for two halves with animations of their own
+    VICSpriteSkelType skeleton; // 0x0194: 1 for two halves with animations of their own
     VICSpriteRace race;         // 0x0198
     VICSpriteSex sex;           // 0x019C
     int palette;                // 0x01A0
@@ -390,9 +393,13 @@ public:
     int skin;                   // 0x0F10
     int nodeIDs[9];             // 0x0F14: 3 for the name, 8 for the helm
     TextSlot textSlots[19];     // 0x0F38
+#ifdef VICSPRITE_HAIR           // for the file that copies the three at once
+    struct Hair { int hair, length, tail; } hair;   // 0x1100
+#else
     int hair;                   // 0x1100
     int hairLength;             // 0x1104
     int hairTail;               // 0x1108
+#endif
     Item items[3];              // 0x110C
     int attached[6];            // 0x1130: the items, 3 the skin, 4 the name, 5 the helm
     Look look;                  // 0x1148

@@ -66,7 +66,7 @@ if (triggers[i].id == Particle1BPLRefID || triggers[i].id == Particle2BPLRefID)
                     half = UPPER;
 
             for (int j = 0; j < emitters.Size(); j++) {
-                if (emitters[j].bound == 1 && emitters[j].animation == playing[half].animation && emitters[j].trigger == triggers[i].id)
+                if (emitters[j].bound == VICSpritePartEmitter::BIND_EVENT && emitters[j].animation == playing[half].animation && emitters[j].trigger == triggers[i].id)
                     emitters[j].started = scene.GetTime();
             }
             ResetTrigger(i);

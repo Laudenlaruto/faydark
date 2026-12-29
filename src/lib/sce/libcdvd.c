@@ -101,16 +101,18 @@ extern int sceSifCheckStatRpc(sceSifClientData *cd);
 extern void sceSifWriteBackDCache(void *addr, int size);
 extern void sceSifAddCmdHandler(u_int fid, void *func, void *data);
 extern void sceSifRemoveCmdHandler(u_int fid);
-extern int scePrintf(const char *fmt, ...);
+extern void scePrintf(const char *fmt, ...);
 extern void *memcpy(void *d, const void *s, size_t n);
 extern void _Cdvd_cbLoop(void *arg);
 extern void _sceCd_Poff_Intr(void *pkt, void *data);
 
-extern int SCE_CD_debug, cb_thid, scmd_sema_keep_cmd, ncmd_sema_keep_cmd, cb_semid, Init_seq;
-extern int _sceCd_ncmd_semid, _sceCd_scmd_semid, _sceCd_rcmd_semid, _sceCd_c_cb_sem, _sceCd_ee_read_mode;
+/* The callback _sceCd_cd_callback runs in the interrupt of the DMA; what it shares with the threads is volatile, as retail's
+   repeated reads show (0x2E2414 to 0x2E2420). */
+extern int SCE_CD_debug, cb_thid, scmd_sema_keep_cmd, ncmd_sema_keep_cmd, Init_seq;
+extern volatile int cb_semid, _sceCd_ncmd_semid, _sceCd_scmd_semid, _sceCd_rcmd_semid, _sceCd_c_cb_sem, _sceCd_ee_read_mode;
 extern int _ncmd_bind, _icmd_bind, _sf_bind, _scmd_dr_bind, _scmd_bind, _it_bind;
-extern int sceCdCbfunc_num;
-extern int sceCdCbfunc_number;
+extern volatile int sceCdCbfunc_num;
+extern volatile int sceCdCbfunc_number;
 extern u_int _sceCd_ncmdrdata[24];
 extern cd_read_param _sceCd_ncmdsdata;
 extern cd_rd_intr _sceCd_rd_intr_data;
@@ -128,9 +130,12 @@ extern const char D_0047BAA8[], D_0047BAC8[], D_0047BAE0[], D_0047BAF0[], D_0047
     D_0047BC20[], D_0047BC38[], D_0047BC50[], D_0047BC68[], D_0047BC78[];
 
 #define UNCACHED(p) ((u_int *)((u_int)(p) | 0x20000000))
-#define DELAY()   \
-    i = 0x100000;  \
-    while (--i != -1)
+#define DELAY() \
+    { \
+        int n = 0x100000; \
+        while (--n != -1) \
+            ; \
+    }
 
 int sceCdSync(int mode);
 int sceCdSyncS(int mode);
@@ -140,7 +145,6 @@ int _sceCd_ncmd_prechk(int cmd);
 int sceCdNcmdDiskReady(void);
 int PowerOffCB(void);
 
-#ifdef NONMATCHING
 /* 13 of 40: retail reloads sceCdCbfunc_num after each store (the volatile here reproduces part of it). */
 void _sceCd_cd_callback(void *arg)
 {
@@ -158,7 +162,6 @@ void _sceCd_cd_callback(void *arg)
         _sceCd_c_cb_sem = 0;
     sceCdCbfunc_num = 0;
 }
-#endif
 
 int sceCdInitEeCB(int cb_prio, void *stack_addr, int stack_size)
 {
@@ -181,45 +184,36 @@ int sceCdInitEeCB(int cb_prio, void *stack_addr, int stack_size)
     return ret;
 }
 
-#ifdef NONMATCHING
-/* 10 of 46 aligned: register allocation of the two copy loops. */
 void _sceCd_cd_read_intr(void *arg)
 {
     cd_rd_intr *p = (cd_rd_intr *)UNCACHED(arg);
-    u_char *d, *ud, c;
     int i;
 
     if (p->size1 > 0) {
-        d = p->dest1;
-        ud = (u_char *)UNCACHED(d);
-        for (i = 0; i < p->size1; i++) {
-            c = p->buf1[i];
-            ud[i] = c;
-            d[i] = c;
-        }
+        u_char *d = p->dest1;
+        u_char *ud = (u_char *)UNCACHED(d);
+
+        for (i = 0; i < p->size1; i++)
+            d[i] = ud[i] = p->buf1[i];
     }
     if (p->size2 > 0) {
-        d = p->dest2;
-        ud = (u_char *)UNCACHED(d);
-        for (i = 0; i < p->size2; i++) {
-            c = p->buf2[i];
-            ud[i] = c;
-            d[i] = c;
-        }
+        u_char *d = p->dest2;
+        u_char *ud = (u_char *)UNCACHED(d);
+
+        for (i = 0; i < p->size2; i++)
+            d[i] = ud[i] = p->buf2[i];
     }
     _sceCd_cd_callback((void *)&sceCdCbfunc_num);
 }
-#endif
 
-#ifdef NONMATCHING
 /* 37 of 46: retail sets the semaphore parameters inside each branch of the -1 tests. */
 void cmd_sem_init(void)
 {
     struct SemaParam sp;
 
     if (_sceCd_ncmd_semid == -1 || _sceCd_scmd_semid == -1 || _sceCd_rcmd_semid == -1) {
-        sp.maxCount = 1;
         sp.initCount = 1;
+        sp.maxCount = 1;
         sp.option = 0;
         _sceCd_ncmd_semid = CreateSema(&sp);
         _sceCd_scmd_semid = CreateSema(&sp);
@@ -229,9 +223,7 @@ void cmd_sem_init(void)
         _sceCd_c_cb_sem = 0;
     }
 }
-#endif
 
-#ifdef NONMATCHING
 /* 35 of 40: retail loads cb_semid's address before the branch. */
 void cdvd_exit(void)
 {
@@ -250,7 +242,6 @@ void cdvd_exit(void)
     if (intr)
         EIntr();
 }
-#endif
 
 int PowerOffCB(void)
 {
@@ -266,14 +257,13 @@ int PowerOffCB(void)
     return 1;
 }
 
-#ifdef NONMATCHING
 /* 130 of 189 aligned: first pass, the name copy and retry loops differ. */
 int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)
 {
     int i, ret;
 
     cmd_sem_init();
-    if (PollSema(_sceCd_ncmd_semid) != _sceCd_ncmd_semid)
+    if (_sceCd_ncmd_semid != PollSema(_sceCd_ncmd_semid))
         return 0;
     ncmd_sema_keep_cmd = 1;
     ReferThreadStatus(my_thid, &my_th_info);
@@ -290,11 +280,12 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)
                 DELAY();
                 continue;
             }
-            if (cdrdsf.serve != 0)
+            if (cdrdsf.serve != 0) {
+                _sf_bind = 0;
                 break;
+            }
             DELAY();
         }
-        _sf_bind = 0;
     }
     for (i = 0; i < 256; i++) {
         if ((_sf_data.name[i] = name[i]) == 0)
@@ -311,7 +302,7 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)
         SignalSema(_sceCd_ncmd_semid);
         return 0;
     }
-    memcpy(fp, UNCACHED(&_sf_data), sizeof(*fp));
+    memcpy(fp, (void *)((u_int)&_sf_data | 0x20000000), sizeof(*fp));
     if (SCE_CD_debug > 0)
         scePrintf(D_0047BAE0, fp->name);
     if (SCE_CD_debug > 0)
@@ -322,21 +313,19 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer)
     SignalSema(_sceCd_ncmd_semid);
     return ret;
 }
-#endif
 
 int sceCdSearchFile(sceCdlFILE *fp, const char *name)
 {
     return sceCdLayerSearchFile(fp, name, 0);
 }
 
-#ifdef NONMATCHING
 /* 79 of 84 aligned: first pass. */
 int _sceCd_ncmd_prechk(int cmd)
 {
     int i;
 
     cmd_sem_init();
-    if (PollSema(_sceCd_ncmd_semid) != _sceCd_ncmd_semid) {
+    if (_sceCd_ncmd_semid != PollSema(_sceCd_ncmd_semid)) {
         if (SCE_CD_debug > 0)
             scePrintf(D_0047BB18, cmd, ncmd_sema_keep_cmd);
         return 0;
@@ -364,7 +353,6 @@ int _sceCd_ncmd_prechk(int cmd)
     _ncmd_bind = 0;
     return 1;
 }
-#endif
 
 int sceCdNcmdDiskReady(void)
 {
@@ -407,14 +395,13 @@ int sceCdSyncS(int mode)
     return sceSifCheckStatRpc(&_sceCd_cd_scmd);
 }
 
-#ifdef NONMATCHING
 /* 79 of 84 aligned: first pass. */
 int _sceCd_scmd_prechk(int cmd)
 {
     int i;
 
     cmd_sem_init();
-    if (PollSema(_sceCd_scmd_semid) != _sceCd_scmd_semid) {
+    if (_sceCd_scmd_semid != PollSema(_sceCd_scmd_semid)) {
         if (SCE_CD_debug > 0)
             scePrintf(D_0047BB78, cmd, scmd_sema_keep_cmd);
         return 0;
@@ -442,33 +429,20 @@ int _sceCd_scmd_prechk(int cmd)
     _scmd_bind = 0;
     return 1;
 }
-#endif
 
-#ifdef NONMATCHING
-/* 17 of 50 aligned: retail stores once at a common exit; first pass. */
 int _sceCdSC(int code, int *param)
 {
-    if (code == 0x8001)
-        *param = _sceCd_ncmd_semid;
-    else if (code == 0x8003)
-        *param = (int)_sceCd_ncmdrdata;
-    else if (code == 0x8002)
-        *param = (int)&_sceCd_ncmdsdata;
-    else if (code == 0x8004)
-        *param = (int)&_sceCd_cd_ncmd;
-    else if (code == 0x8011)
-        *param = _sceCd_scmd_semid;
-    else if (code == 0x8013)
-        *param = (int)_sceCd_scmdrdata;
-    else if (code == 0x8012)
-        *param = (int)_sceCd_scmdsdata;
-    else if (code == 0x8014)
-        *param = (int)&_sceCd_cd_scmd;
-    else
-        *param = 0;
+    *param = code == 0x8001 ? _sceCd_ncmd_semid
+           : code == 0x8003 ? (int)_sceCd_ncmdrdata
+           : code == 0x8002 ? (int)&_sceCd_ncmdsdata
+           : code == 0x8004 ? (int)&_sceCd_cd_ncmd
+           : code == 0x8011 ? _sceCd_scmd_semid
+           : code == 0x8013 ? (int)_sceCd_scmdrdata
+           : code == 0x8012 ? (int)_sceCd_scmdsdata
+           : code == 0x8014 ? (int)&_sceCd_cd_scmd
+           : 0;
     return 1;
 }
-#endif
 
 #ifdef NONMATCHING
 /* 87 of 176 aligned: first pass; the version test and the mode switch differ. */
@@ -498,12 +472,13 @@ int sceCdInit(int init_mode)
             DELAY();
             continue;
         }
-        if (cdit.serve != 0)
+        if (cdit.serve != 0) {
+            _it_bind = 0;
             break;
+        }
         DELAY();
     }
     _i_mode = init_mode;
-    _it_bind = 0;
     sceSifWriteBackDCache(&_i_mode, 4);
     if (sceSifCallRpc(&cdit, 0, 0, &_i_mode, 4, _sceCd_scmdrdata, 16, 0, 0) < 0) {
         Init_seq = 0;
@@ -549,7 +524,7 @@ int sceCdDiskReady_old(int mode)
     if (SCE_CD_debug > 0)
         scePrintf(D_0047BBE8);
     cmd_sem_init();
-    if (PollSema(_sceCd_scmd_semid) != _sceCd_scmd_semid)
+    if (_sceCd_scmd_semid != PollSema(_sceCd_scmd_semid))
         return 6;
     if (sceCdSyncS(1))
         goto fail;
@@ -562,11 +537,12 @@ int sceCdDiskReady_old(int mode)
                 DELAY();
                 continue;
             }
-            if (cddr.serve != 0)
+            if (cddr.serve != 0) {
+                _scmd_dr_bind = 0;
                 break;
+            }
             DELAY();
         }
-        _scmd_dr_bind = 0;
     }
     _dr_mode = mode;
     sceSifWriteBackDCache(&_dr_mode, 4);
@@ -594,7 +570,7 @@ int sceCdDiskReady(int mode)
     if (SCE_CD_debug > 0)
         scePrintf(D_0047BC38);
     cmd_sem_init();
-    if (PollSema(_sceCd_rcmd_semid) != _sceCd_rcmd_semid)
+    if (_sceCd_rcmd_semid != PollSema(_sceCd_rcmd_semid))
         goto busy;
     sceSifInitRpc(0);
     if (_scmd_dr_bind < 0) {
@@ -606,8 +582,10 @@ int sceCdDiskReady(int mode)
                 DELAY();
                 continue;
             }
-            if (cddr.serve != 0)
+            if (cddr.serve != 0) {
+                _scmd_dr_bind = 0;
                 break;
+            }
             if (n > 16) {
                 SignalSema(_sceCd_rcmd_semid);
                 return sceCdDiskReady_old(mode);
@@ -615,7 +593,6 @@ int sceCdDiskReady(int mode)
             DELAY();
             n++;
         }
-        _scmd_dr_bind = 0;
     }
     _dr_mode = mode;
     sceSifWriteBackDCache(&_dr_mode, 4);
@@ -634,7 +611,6 @@ busy:
 }
 #endif
 
-#ifdef NONMATCHING
 /* 106 of 120: first pass; the sector-size switch is close. */
 int sceCdRead(u_int lbn, u_int sectors, void *buf, sceCdRMode *mode)
 {
@@ -687,9 +663,7 @@ int sceCdRead(u_int lbn, u_int sectors, void *buf, sceCdRMode *mode)
         scePrintf(D_0047BC68);
     return 1;
 }
-#endif
 
-#ifdef NONMATCHING
 /* 71 of 85: first pass. */
 int sceCdReadIOPm(u_int lbn, u_int sectors, void *buf, sceCdRMode *mode)
 {
@@ -722,4 +696,3 @@ int sceCdReadIOPm(u_int lbn, u_int sectors, void *buf, sceCdRMode *mode)
         scePrintf(D_0047BC78);
     return 1;
 }
-#endif
