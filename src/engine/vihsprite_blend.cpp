@@ -105,26 +105,22 @@ int VIHSprite::InterpTransAboutCenter(VIScene &scene, VIVect3 &at, VIHSpriteFram
     return 0;
 }
 
-#ifdef NONMATCHING
-// 35/39: retail reads the speed in each branch of its own.
 int VIHSprite::PrecalcPlayback(int index)
 {
-    VIHSpritePlay &play = plays[index];
-    if (play.factor != 0.0f) {
-        if (play.factor < 0.0f) {
-            play.rate = play.speed * -play.factor * 0.001f;
-            play.step = 1.0f / play.rate;
+    if (plays[index].factor != 0.0f) {
+        if (plays[index].factor > 0.0f) {
+            plays[index].rate = plays[index].speed * plays[index].factor * 0.001f;
+            plays[index].step = 1.0f / plays[index].rate;
         } else {
-            play.rate = play.speed * play.factor * 0.001f;
-            play.step = 1.0f / play.rate;
+            plays[index].rate = plays[index].speed * -plays[index].factor * 0.001f;
+            plays[index].step = 1.0f / plays[index].rate;
         }
     } else {
-        play.rate = 0.0f;
-        play.step = 0.0f;
+        plays[index].rate = 0.0f;
+        plays[index].step = 0.0f;
     }
     return 0;
 }
-#endif
 
 int VIHSprite::CalcLODLevelIndex(VIPickSegment &segment, VIRaster &raster)
 {

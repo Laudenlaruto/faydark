@@ -33,44 +33,42 @@ public:
     unsigned char *data;        // 0x138
 };
 
-#ifdef NONMATCHING
 // 12 instructions differ: retail keeps this in a0, ours moves it.
 // The hardware wants the second and the third row of eight of every 32 colors the other way round.
 int VISurface::ReorderPalette()
 {
-    if (format != PIXEL_32)
-        return 0;
-    switch (paletteFormat) {
-    case PIXEL_16S: {
-        for (int i = 0; i < colors; i += 32) {
-            unsigned short *a = (unsigned short *)(data + (paletteOffset + i * 2)) + 8;
-            unsigned short *b = (unsigned short *)(data + (paletteOffset + i * 2)) + 16;
-            for (int j = 0; j < 8; j++) {
-                unsigned short color = *a;
-                *a++ = *b;
-                *b++ = color;
+    if (format == PIXEL_32) {
+        switch (paletteFormat) {
+        case PIXEL_16S: {
+            for (int i = 0; i < colors; i += 32) {
+                unsigned short *a = (unsigned short *)(data + (paletteOffset + i * 2)) + 8;
+                unsigned short *b = (unsigned short *)(data + (paletteOffset + i * 2)) + 16;
+                for (int j = 0; j < 8; j++) {
+                    unsigned short color = *a;
+                    *a++ = *b;
+                    *b++ = color;
+                }
             }
+            break;
         }
-        break;
-    }
-    case PIXEL_16: {
-        for (int i = 0; i < colors; i += 32) {
-            int *a = (int *)(data + (paletteOffset + i * 4)) + 8;
-            int *b = (int *)(data + (paletteOffset + i * 4)) + 16;
-            for (int j = 0; j < 8; j++) {
-                int color = *a;
-                *a++ = *b;
-                *b++ = color;
+        case PIXEL_16: {
+            for (int i = 0; i < colors; i += 32) {
+                int *a = (int *)(data + (paletteOffset + i * 4)) + 8;
+                int *b = (int *)(data + (paletteOffset + i * 4)) + 16;
+                for (int j = 0; j < 8; j++) {
+                    int color = *a;
+                    *a++ = *b;
+                    *b++ = color;
+                }
             }
+            break;
         }
-        break;
-    }
-    default:
-        return -1;
+        default:
+            return -1;
+        }
     }
     return 0;
 }
-#endif
 
 int VISurface::Init(VIRaster &raster, int newWidth, int newHeight, VIBitDepth depth, int newLevels)
 {

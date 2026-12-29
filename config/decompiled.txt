@@ -13975,3 +13975,9 @@ ComputeTextRows__9VIWndEdit src/engine/viwndedit_move.cpp
 ParseHSpriteAttachments__10VIESFParseR9VIHSprite src/engine/viesfparse_lists.cpp
 VIUSocketRecv__FP9usocket_tPviPiP14sceInetAddressT3 src/engine/viusocket_ex.cpp
 hudRunSlider__FiiiiiUifPii src/main/hudmsgcallback.cpp
+PrecalcPlayback__9VIHSpritei src/engine/vihsprite_blend.cpp
+putBlock__FP8_textureP6PacketPPP9uncompMapPPii src/main/cacheclear.cpp
+ReorderPalette__9VISurface src/engine/visurface_init.cpp
+UploadPreTrans__8VIRasterPP10_sceDmaTag src/engine/viraster_scene.cpp
+BeginScene__8VIRaster src/engine/viraster_scene.cpp
+UploadMatrices__8VIRasterPP10_sceDmaTag src/engine/viraster_lights.cpp

@@ -10,6 +10,13 @@ struct _sceDmaTag {
     int p[2];                   // 0x08
 };
 
+// Sixteen bytes of what goes to the graphics chip.
+union VIPacketWord {
+    int i[4];
+    float f[4];
+    unsigned long l[2];
+};
+
 struct VIRasterDBuffer {
     long unknown0[60];
 };
@@ -152,25 +159,21 @@ int VIRaster::FlushDMABufferIfFull()
     return 0;
 }
 
-#ifdef NONMATCHING
-// 32/49: the address of the register is hoisted out of the loop in retail.
 int VIRaster::BeginScene()
 {
     if (*(unsigned char *)&reset) {
         *(unsigned char *)&reset = 0;
         sceGsResetGraph(0, 1, 2, 0);
-        long *mode = (long *)0x12000000;    // GS_PMODE
-        for (int i = 2; i >= 0; i--) {
+        for (int i = 0; i < 3; i++) {
             sceGsSyncV(0);
             sceGsSwapDBuffDc(&DBuffer, frame++);
-            *mode = 32544;
+            *(volatile unsigned long *)0x12000000 = 32544;  // GS_PMODE
         }
     }
-    SetGSScissoring();
     D_011EDA84 = 0;
+    SetGSScissoring();
     return 0;
 }
-#endif
 
 int VIRaster::ReleaseDeferred()
 {
@@ -196,32 +199,28 @@ int VIRaster::ReleaseDeferred()
     return 0;
 }
 
-#ifdef NONMATCHING
-// Retail steps through the translations with this.
 int VIRaster::UploadPreTrans(_sceDmaTag **tag)
 {
     (*tag)->id = 0x10;
     (*tag)->next = 0;
-    int *data = (int *)(*tag + 1);
-    _sceDmaTag *start = *tag;
+    VIPacketWord *word = (VIPacketWord *)(*tag + 1);
+    (*tag)->count = 33;
     *tag += 34;
-    start->count = 33;
-    data[0] = 0;
-    data[1] = 0;
-    data[2] = 0x10000000;
-    data[3] = PreTransBuffer | 0x6C200000;
-    data += 4;
+    word->i[0] = 0;
+    word->i[1] = 0;
+    word->i[2] = 0x10000000;
+    word->i[3] = PreTransBuffer | 0x6C200000;
+    word++;
     for (int i = 0; i < 32; i++) {
-        ((float *)data)[0] = translations[i].x;
-        ((float *)data)[1] = translations[i].y;
-        ((float *)data)[2] = translations[i].z;
-        ((float *)data)[3] = 0.0f;
-        data += 4;
+        word->f[0] = translations[i][0];
+        word->f[1] = translations[i][1];
+        word->f[2] = translations[i][2];
+        word->f[3] = 0.0f;
+        word++;
     }
     preTranslated = 0;
     return 0;
 }
-#endif
 
 int VIRaster::DrawPrimBuffer(int index, int strip, float blend, unsigned int flags)
 {

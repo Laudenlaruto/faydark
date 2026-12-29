@@ -104,7 +104,7 @@ void evaluateAnimation(AnimationState *a, bool all)
     animComponent *slot = &a->slots[i];
     char store[65 * 32];
     BonePlace *places = (BonePlace *)store;
-    int bones = ((AnimationHeader *)slot->anim)->pad00;
+    int bones = ((AnimationHeader *)slot->anim)->numBones;
     updateAnimation(slot);
     AnimFrame *frame = slot->frame;
     float time = slot->position;

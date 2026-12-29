@@ -832,8 +832,6 @@ void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, 
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern UncompEntry *uncompMapEnd[];     // &D_006E5E84: the page list heads, 8 bytes per page
 
-#ifdef NONMATCHING
-// 171/180, same length: only the registers around the DMA register writes differ. The two `sync` are retail's (0x16f780, 0x16f794).
 static inline void dmaSet(int reg, int value) { *(volatile int *)reg = value; }
 
 // Sends the scratchpad bytes up to p->cur (the DMA tag chain being collected at 0x70000000) to
@@ -859,6 +857,7 @@ void putBlock(_texture *t, Packet *p, struct uncompMap ***prevLinkArg, int **pre
         }
     }
     int slot = uncompSpin;
+    uncompMap[slot].owner = t;
     int page = (int)uncompCache + (slot << 12);
     int cur = (int)p->cur;
     int size = cur - 0x70000000;
@@ -868,7 +867,6 @@ void putBlock(_texture *t, Packet *p, struct uncompMap ***prevLinkArg, int **pre
     if (size > 0xFF0)
         size = 0xFF0;
     dmaSet(0x1000D020, (size + 15) >> 4);
-    uncompMap[slot].owner = t;
     asm volatile("sync");
     dmaSet(0x1000D000, 0x100);
     asm volatile("sync");
@@ -892,7 +890,6 @@ void putBlock(_texture *t, Packet *p, struct uncompMap ***prevLinkArg, int **pre
     if (uncompSpin >= 0x500)
         uncompSpin = 0;
 }
-#endif
 
 #ifdef NONMATCHING
 extern char clearing;

@@ -281,7 +281,7 @@ int vqDecompress(_texture *t, int page)
                     int slot = texturePageTable[page];
                     unsigned char *p;
                     if (slot < 9)
-                        p = (unsigned char *)world->f7C + (texturePageSegLoc[slot][at >> 17] << 17) + (at & 0x1FFFF);
+                        p = (unsigned char *)world->segmentCache + (texturePageSegLoc[slot][at >> 17] << 17) + (at & 0x1FFFF);
                     else
                         p = (unsigned char *)texturePageLoc[slot] + at;
                     far = BitReader(p);

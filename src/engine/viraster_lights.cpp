@@ -435,16 +435,15 @@ int VIRaster::UploadPerMaterial(_sceDmaTag **tag)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 125/199: only the register of the pointer and those of the numbers at the start differ.
 int VIRaster::UploadMatrices(_sceDmaTag **tag)
 {
-    (*tag)->id = 16;
+    VIPacketWord *word = (VIPacketWord *)*tag;
+    ((_sceDmaTag *)word)->id = 16;
     (*tag)->next = 0;
     (*tag)->count = 23;
     VIPacketWord *words = (VIPacketWord *)*tag;
     *tag += 24;
-    VIPacketWord *word = words + 1;
+    word = words + 1;
     word->i[0] = 0;
     word->i[1] = 0;
     word->i[2] = 0x13000000;
@@ -531,7 +530,6 @@ int VIRaster::UploadMatrices(_sceDmaTag **tag)
     SPR_MATERIAL_COLOR->a = 0;
     return 0;
 }
-#endif
 
 int VIRaster::BlitBegin(_sceDmaTag **tag)
 {

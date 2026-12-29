@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): UploadMatrices, putBlock, UploadPreTrans, BeginScene and others by their causes
+- Matched (6): PrecalcPlayback__9VIHSpritei, putBlock__FP8_textureP6PacketPPP9uncompMapPPii, ReorderPalette__9VISurface, UploadPreTrans__8VIRasterPP10_sceDmaTag, BeginScene__8VIRaster, UploadMatrices__8VIRasterPP10_sceDmaTag.
+- putBlock: one store earlier. UploadPreTrans, UploadMatrices: the data goes through a union (VIPacketWord), so its stores stay behind those of the tag; one pointer serves for the tag and for the words. BeginScene: GS_PMODE is hardware (volatile), the zero is stored before the call. ReorderPalette: nested, not returned early. PrecalcPlayback: plays[index] written out.
+
 ## 2026-12-29 (interactive): VIPad::Read, hudRunSlider, SetPersonalLight and others by a search after causes
 - Matched (7): SetPersonalLight__7VISceneifRC10VIColor32F, Read__5VIPadR12VIConsolePad, Scale__7VIBRectRC7VIVect2, ComputeTextRows__9VIWndEdit, ParseHSpriteAttachments__10VIESFParseR9VIHSprite, VIUSocketRecv__FP9usocket_tPviPiP14sceInetAddressT3, hudRunSlider__FiiiiiUifPii.
 - SetPersonalLight: a name for a part of an object (`const VIVect4 &up = transform.row[1]`). VIPad::Read: if and else instead of an early return. ParseHSpriteAttachments: two tests joined with ||. ComputeTextRows: a variable declared only where it is used. hudRunSlider: 4 is a variable, the right edge is worked out in steps (0x1c3aac to 0x1c3abc). VIUSocketRecv: the message goes back to the free list after its size is read. VIBRect::Scale: as VIBBox::Scale.
