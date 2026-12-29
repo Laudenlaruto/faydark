@@ -1,54 +1,85 @@
-// srs/VIScene.
-
-#include "vicontainers.h"
-
-struct VIShared {
-    int unknown0;
-    int refCount;
-};
-
-struct VIShareEntry {
-    VIShared *object;
-    int unknown4;
-    int unknown8;
-};
-
-class VIScene {
-public:
-    int ShareSprite(int index);
-    int ShareAnimation(int index);
-    int ShareRefMap(int index);
-    int ShareStaticLighting(int index);
-    char pad0[0x3E8 - 0x0];
-    VIArray<VIShareEntry> spriteEntries;
-    char pad3F0[0x400 - 0x3F0];
-    VIArray<VIShareEntry> animationEntries;
-    char pad408[0x418 - 0x408];
-    VIArray<VIShareEntry> refMapEntries;
-    char pad420[0x430 - 0x420];
-    VIArray<VIShareEntry> staticLightingEntries;
-};
+// VIScene: one more user for something.
+#include "viscene.h"
 
 int VIScene::ShareSprite(int index)
 {
-    spriteEntries[index].object->refCount++;
+    ++sprites[index]->users;
     return 0;
 }
 
 int VIScene::ShareAnimation(int index)
 {
-    animationEntries[index].object->refCount++;
+    ++animations[index]->users;
     return 0;
 }
 
 int VIScene::ShareRefMap(int index)
 {
-    refMapEntries[index].object->refCount++;
+    ++refMaps[index]->users;
     return 0;
 }
 
 int VIScene::ShareStaticLighting(int index)
 {
-    staticLightingEntries[index].object->refCount++;
+    ++staticLightings[index]->users;
+    return 0;
+}
+
+int VIScene::ShareResource(unsigned int id)
+{
+    VIResourceType type;
+    int index;
+    if (!dictionary->Find(id, type, index))
+        return -1;
+    switch (type) {
+    case VIRESOURCE_SURFACE:
+        raster->ShareSurface(index);
+        break;
+    case VIRESOURCE_MATERIAL:
+        raster->ShareMaterial(index);
+        break;
+    case VIRESOURCE_PALETTE:
+        raster->ShareMaterialPal(index);
+        break;
+    case VIRESOURCE_SPRITE:
+    case VIRESOURCE_HSPRITE:
+    case VIRESOURCE_CSPRITE:
+    case VIRESOURCE_9:
+    case VIRESOURCE_13:
+    case VIRESOURCE_15:
+    case VIRESOURCE_16:
+    case VIRESOURCE_17:
+    case VIRESOURCE_19:
+    case VIRESOURCE_20:
+    case VIRESOURCE_23:
+    case VIRESOURCE_24:
+    case VIRESOURCE_25:
+    case VIRESOURCE_26:
+        ShareSprite(index);
+        break;
+    case VIRESOURCE_ANIMATION:
+        ShareAnimation(index);
+        break;
+    case VIRESOURCE_REFMAP:
+        ShareRefMap(index);
+        break;
+    case VIRESOURCE_STATICLIGHTING:
+        ShareStaticLighting(index);
+        break;
+    case VIRESOURCE_COLLBUFFER:
+        collide->ShareCollBuffer(index);
+        break;
+    case VIRESOURCE_PRIMBUFFER:
+        raster->SharePrimBuffer(index);
+        break;
+    case VIRESOURCE_FONT:
+        raster->ShareFont(index);
+        break;
+    case VIRESOURCE_SOUND:
+        sound->ShareSound(index);
+        break;
+    default:
+        return -1;
+    }
     return 0;
 }

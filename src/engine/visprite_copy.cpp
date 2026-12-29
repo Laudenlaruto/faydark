@@ -41,6 +41,7 @@ public:
     int CreateSprite(VISpriteType type, int hold);
     VISprite *Sprite(int index);
     int ShareSprite(int index);
+    int CopySprite(int index, int hold);
 
     char pad0[1352];
     VIParticleSystem particles; // 0x548
@@ -61,7 +62,10 @@ public:
     VISphere sphere;            // 0x20
     float f30;                  // 0x30
     VISpriteType type;          // 0x34
-    int unknown38[2];
+    int shared;                 // 0x38
+
+    virtual ~VISprite();
+    virtual int NeedsCopy(VIScene &scene);
 };
 
 class VINameSprite : public VISprite {
@@ -97,6 +101,39 @@ public:
     int f40;
     int count;                  // 0x44
     Levels levels;              // 0x48
+};
+
+class VIGroupSprite : public VISprite {
+public:
+    struct Member {
+        int sprite;             // 0x00
+        float place[7];         // 0x04
+    };
+    struct Members {
+        Member member[5];
+    };
+
+    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
+
+    int count;                  // 0x40
+    Members members;            // 0x44
+};
+
+class VIStreamAudioSprite : public VISprite {
+public:
+    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
+
+    int f40;
+    int f44;
+    char name[128];             // 0x48
+};
+
+class VIFloraSprite : public VISprite {
+public:
+    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
+
+    int primBuffer;             // 0x40
+    int materialPal;            // 0x44
 };
 
 class VIParticleEmitter {
@@ -191,5 +228,57 @@ int VIParticleSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *soun
         if (system)
             system->ShareParticleDefinition(definition);
     }
+    return index;
+}
+
+#ifdef NONMATCHING
+// Close: retail loads the two numbers among the bounds, ours before or after them.
+int VIStreamAudioSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold)
+{
+    int index = scene.CreateSprite(type, hold);
+    if (index < 0)
+        return -1;
+    VIStreamAudioSprite *copy = (VIStreamAudioSprite *)scene.Sprite(index);
+    copy->CopyBounds(*this);
+    copy->f40 = f40;
+    copy->f44 = f44;
+    VIString::strcpy8(copy->name, sizeof(copy->name), name);
+    return index;
+}
+#endif
+
+int VIFloraSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold)
+{
+    int index = scene.CreateSprite(type, hold);
+    if (index < 0)
+        return -1;
+    VIFloraSprite *copy = (VIFloraSprite *)scene.Sprite(index);
+    copy->CopyBounds(*this);
+    copy->materialPal = materialPal;
+    copy->primBuffer = primBuffer;
+    if (raster && (raster->ShareMaterialPal(materialPal) < 0 || raster->SharePrimBuffer(primBuffer) < 0))
+        return -1;
+    return index;
+}
+
+int VIGroupSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold)
+{
+    int i;
+    int index = scene.CreateSprite(type, hold);
+    if (index < 0)
+        return -1;
+    VIGroupSprite *copy = (VIGroupSprite *)scene.Sprite(index);
+    copy->CopyBounds(*this);
+    copy->count = count;
+    copy->members = members;
+    for (i = 0; i < count; i++) {
+        if (scene.Sprite(members.member[i].sprite)->NeedsCopy(scene) == 1) {
+            copy->members.member[i].sprite = scene.CopySprite(members.member[i].sprite, hold);
+            if (copy->members.member[i].sprite == -1)
+                return -1;
+        }
+    }
+    for (i = 0; i < count; i++)
+        scene.ShareSprite(copy->members.member[i].sprite);
     return index;
 }

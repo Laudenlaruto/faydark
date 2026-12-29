@@ -1,149 +1,5 @@
 // srs/connection: state that belongs to a connection. The structures are partial.
-
-struct message_t;
-struct message_list_t;
-struct route_t;
-struct endpoint_t;
-struct drdp_t;
-
-struct vlist_t {
-    int f0[6];
-};
-
-struct channel_t {
-    message_t *last;                    // 0x00
-    unsigned short sent;                // 0x04: the next one to send
-    unsigned short acked;               // 0x06
-    unsigned short received;            // 0x08
-    unsigned char receive_state;        // 0x0A
-    unsigned char send_state;           // 0x0B
-    vlist_t waiting;                    // 0x0C
-    vlist_t early;                      // 0x24
-};
-
-struct connection_t {
-    char pad0[52];
-    endpoint_t *endpoint;               // 0x034
-    route_t *route;                     // 0x038
-    char pad3C[72 - 60];
-    unsigned long src;                  // 0x048
-    unsigned long dst;                  // 0x050
-    char pad58[152 - 88];
-    unsigned int src_instance;          // 0x098
-    unsigned int dst_instance;          // 0x09C
-    unsigned int instance_time;         // 0x0A0
-    int fA4;                            // 0x0A4
-    char padA8[184 - 168];
-    unsigned int ack_time;              // 0x0B8
-    vlist_t unreliable_queue;           // 0x0BC
-    vlist_t state_queue;                // 0x0D4
-    vlist_t reliable_queue;             // 0x0EC
-    vlist_t reliable_flight;            // 0x104
-    int pad11C;
-    unsigned int flush_times[1024];     // 0x120
-    unsigned short flags;               // 0x1120
-    unsigned char rtt_index;            // 0x1122
-    unsigned char f1123;                // 0x1123
-    unsigned short rtt_max;             // 0x1124
-    unsigned short rtt_samples[16];     // 0x1126
-    unsigned short next_flush;          // 0x1146
-    unsigned short f1148;               // 0x1148
-    unsigned short flush_time;          // 0x114A
-    unsigned long f1150;                // 0x1150
-    unsigned long f1158;                // 0x1158
-    unsigned short f1160;               // 0x1160
-    unsigned short reliable_acked;      // 0x1162
-    unsigned short f1164;               // 0x1164
-    unsigned long f1168;                // 0x1168
-    char pad1170[4480 - 4464];
-    channel_t *channels;                // 0x1180
-};
-
-struct state_ack_t {
-    unsigned char type;                 // 0x00: 248 after the last
-    unsigned short seqnum;              // 0x02
-};
-
-struct segment_body_t {
-    unsigned char flags;                // 0x000
-    unsigned short state;               // 0x002
-    unsigned char types[248];           // 0x004
-    int type_count;                     // 0x0FC
-    int f100;
-    int rerouted;                       // 0x104
-    int guaranteed;                     // 0x108
-    char pad10C[274 - 268];
-    unsigned short flush;               // 0x112
-    unsigned long flush_mask;           // 0x118
-    unsigned short reliable;            // 0x120
-    unsigned long reliable_mask;        // 0x128
-    state_ack_t acks[249];              // 0x130
-    vlist_t messages;                   // 0x514
-};
-
-struct segment_header_t {
-    unsigned int flags;                 // 0x00
-    unsigned int unknown4;              // 0x04
-    unsigned int dst_instance;          // 0x08
-    unsigned int src_instance;          // 0x0C
-    unsigned long f10;                  // 0x10
-    unsigned long f18;                  // 0x18
-};
-
-struct buffer_t;
-struct message_seqnum_t;
-
-extern "C" {
-void _uassert(const char *expression, const char *filename, int lineno);
-void *malloc(unsigned int size);
-void *memset(void *p, int c, unsigned int size);
-int memcmp(const void *a, const void *b, unsigned int size);
-}
-int connection_is_terminated(connection_t *connection);
-int connection_is_in_sync(connection_t *connection);
-int connection_terminate(connection_t *connection, int now, void *reason, int size);
-void connection_receive_list(connection_t *connection, message_list_t *messages);
-int connection_parse_segment_body(connection_t *connection, const segment_header_t *header, segment_body_t *body, buffer_t *buffer);
-void connection_record_segment(connection_t *connection, const segment_header_t *header, segment_body_t *body);
-void connection_record_message(connection_t *connection, message_t *message, message_list_t *messages);
-void connection_record_guaranteed_ack(connection_t *connection, unsigned short seqnum, unsigned long mask);
-void connection_record_flush_ack(connection_t *connection, unsigned short flush);
-void connection_record_state_acks(connection_t *connection, const state_ack_t *ack);
-int connection_append_message(connection_t *connection, buffer_t *buffer, message_t *message, message_list_t *messages, unsigned short flush);
-int connection_append_state(connection_t *connection, buffer_t *buffer, message_t *message, message_list_t *messages, unsigned short flush);
-drdp_t *endpoint_get_drdp(endpoint_t *endpoint);
-unsigned int endpoint_get_instance(endpoint_t *endpoint);
-unsigned int endpoint_get_time(endpoint_t *endpoint);
-int endpoint_has_connection(const endpoint_t *endpoint, const connection_t *connection);
-void endpoint_connection_free_arrivals(connection_t *connection);
-void _endpoint_connection_destroy(connection_t *connection, const char *filename, int lineno);
-void endpoint_arrival_enqueue(endpoint_t *endpoint, message_t *message);
-int drdp_is_client(drdp_t *drdp);
-int drdp_is_software_endpoint(unsigned long id);
-int drdp_is_local_hardware_endpoint(unsigned long id);
-int drdp_is_remote_hardware_endpoint(unsigned long id);
-void drdp_re_route_connections_to_endpoint(drdp_t *drdp, unsigned long from, unsigned long to);
-char *drdp_format_endpoint1(unsigned long id);
-char *drdp_format_endpoint2(unsigned long id);
-int message_create(message_t **message, endpoint_t *endpoint, connection_t *connection, unsigned long src, unsigned long dst, const void *data, unsigned int size, unsigned char type, unsigned short flush, unsigned int time);
-void message_destroy(message_t *message);
-int message_get_type(const message_t *message);
-int message_get_time(const message_t *message);
-int message_get_flush(const message_t *message);
-unsigned short message_get_seqnum(const message_t *message);
-int message_get_refnum_offset(const message_t *message);
-int message_get_vlink_offset(int index);
-int message_get_key_offset(int index);
-void message_seqnum_remove_thru(message_seqnum_t *messages, unsigned short seqnum);
-int uns16_cmp(const unsigned short *a, const unsigned short *b);
-void vlist_init(vlist_t *list, int link_offset, int (*compare)(const void *a, const void *b), int key_offset);
-void *vlist_peek_head(vlist_t *list);
-void *vlist_get_next(vlist_t *list, void *item);
-void *vlist_remove_head(vlist_t *list);
-void vlist_add_tail(vlist_t *list, void *item);
-void vlist_remove(vlist_t *list, void *item);
-void *vlist_lookup(const vlist_t *list, void *key);
-void route_send_reset_connection(route_t *route, unsigned long src, unsigned long dst, int type, unsigned int src_instance, unsigned int dst_instance);
+#include "connection.h"
 
 int connection_allocate_state_channels(connection_t *connection)
 {
@@ -281,8 +137,8 @@ void connection_record_acks(connection_t *connection, segment_body_t *body)
     if (body->flags & 1) {
         connection_record_flush_ack(connection, body->flush);
         if (body->flags & 4) {
-            unsigned short flush = body->flush;
             unsigned long mask = body->flush_mask;
+            unsigned short flush = body->flush;
             while (mask) {
                 int bit = mask & 1;
                 mask >>= 1;
@@ -291,7 +147,7 @@ void connection_record_acks(connection_t *connection, segment_body_t *body)
                     connection_record_flush_ack(connection, flush);
             }
         }
-        if ((short)(body->flush - connection->flush_time) > 0)
+        if (uns16_sub(body->flush, connection->flush_time) > 0)
             connection->flush_time = body->flush;
     }
     if (body->guaranteed)
@@ -309,7 +165,7 @@ void connection_record_state_acks(connection_t *connection, const state_ack_t *a
     unsigned short seqnum = ack->seqnum;
     while (type != 248) {
         channel_t *channel = &connection->channels[type];
-        if ((short)(seqnum - channel->acked) > 0) {
+        if (uns16_sub(seqnum, channel->acked) > 0) {
             if (channel->send_state == 2) {
                 if (message_get_seqnum(channel->last) == seqnum) {
                     vlist_remove(&connection->state_queue, channel->last);
@@ -333,12 +189,11 @@ void connection_record_state_acks(connection_t *connection, const state_ack_t *a
 void connection_record_flush_ack(connection_t *connection, unsigned short flush)
 {
     unsigned short oldest = connection->next_flush - 1024;
-    if ((short)(flush - oldest) < 0)
+    if (uns16_sub(flush, oldest) < 0)
         return;
-    unsigned int *time = flush % 1024 + connection->flush_times;
-    if (*time) {
-        unsigned int rtt = endpoint_get_time(connection->endpoint) - *time;
-        *time = 0;
+    if (connection->flush_times[flush % 1024]) {
+        unsigned int rtt = endpoint_get_time(connection->endpoint) - connection->flush_times[flush % 1024];
+        connection->flush_times[flush % 1024] = 0;
         connection_add_rtt_sample(connection, rtt > 0xFFFF ? 0xFFFF : rtt);
     }
 }
@@ -460,7 +315,7 @@ void connection_get_ack_mask(connection_t *connection, unsigned long *mask)
     unsigned long arrived = 0;
     message_t *message = (message_t *)vlist_peek_head(&connection->reliable_flight);
     for (; message; message = (message_t *)vlist_get_next(&connection->reliable_flight, message)) {
-        int bit = (short)(message_get_seqnum(message) - connection->reliable_acked) - 2;
+        int bit = uns16_sub(message_get_seqnum(message), connection->reliable_acked) - 2;
         if (bit < 64) {
             arrived |= 1UL << bit;
             continue;
@@ -519,6 +374,47 @@ void connection_record_segment_messages(connection_t *connection, segment_body_t
         connection_record_message(connection, message, (message_list_t *)&body->messages);
 }
 
+void connection_record_segment(connection_t *connection, const segment_header_t *header, segment_body_t *body)
+{
+    connection->arrival_time = endpoint_get_time(connection->endpoint);
+    if (header->flags & 0x2000) {
+        connection->instance_arrival_time = endpoint_get_time(connection->endpoint);
+        if (~connection->flags & 0x20) {
+            connection->flags |= 0x20;
+            connection->dst_instance = header->dst_instance;
+        }
+        if (header->flags & 0x80000) {
+            if ((connection->flags & 0xF) == 0)
+                connection->ack_time = endpoint_get_time(connection->endpoint) + 100;
+            connection->flags |= 9;
+        }
+    }
+    if (body->rerouted) {
+        if (connection->f1123 < 255)
+            connection->f1123++;
+        if (body->flags & 0x20)
+            connection->flags &= ~0x10;
+        else
+            connection->flags |= 0x10;
+    } else {
+        connection->f1123 = 0;
+    }
+    if (body->rerouted) {
+        connection->f1148++;
+        connection->f1158 = connection->f1158 << 1 | 1;
+        int missed = uns16_sub(body->f110, connection->f1148);
+        if (missed > 0)
+            connection->f1158 <<= missed;
+        connection->f1148 = body->f110;
+    } else {
+        connection->f1158 |= 1UL << (uns16_sub(connection->f1148, body->f110) - 1);
+    }
+    if (body->f10C)
+        connection_record_acks(connection, body);
+    connection_record_segment_messages(connection, body);
+    route_resort(connection);
+}
+
 // The last message of every channel, after the list was restored.
 void conection_state_channel_fixup(connection_t *connection, message_list_t *messages)
 {
@@ -538,7 +434,7 @@ void conection_state_channel_fixup(connection_t *connection, message_list_t *mes
 int connection_has_reliable(connection_t *connection, unsigned short seqnum)
 {
     int result = 0;
-    if ((short)(seqnum - connection->reliable_acked) <= 0 || vlist_lookup(&connection->reliable_queue, &seqnum) || vlist_lookup(&connection->reliable_flight, &seqnum))
+    if (uns16_sub(seqnum, connection->reliable_acked) <= 0 || vlist_lookup(&connection->reliable_queue, &seqnum) || vlist_lookup(&connection->reliable_flight, &seqnum))
         result = 1;
     return result;
 }
@@ -550,3 +446,54 @@ void connection_send_reset(connection_t *connection, void *data, int size)
         _uassert("connection_is_terminated( connection )", "../drdp/connection.cpp", 3721);
     route_send_reset_connection(connection->route, connection->src, connection->dst, (connection->flags & 0x20) == 0 ? 1 : 3, connection->src_instance, connection->dst_instance);
 }
+
+void connection_terminate(connection_t *connection, int now, void *reason, int size)
+{
+    if (~connection->flags & 0x100) {
+        drdp_connection_terminate(endpoint_get_drdp(connection->endpoint), connection->dst, reason, size);
+        if (!(drdp_is_hardware_endpoint(connection->dst) || drdp_is_hardware_endpoint(connection->src)))
+            _uassert("drdp_is_hardware_endpoint( connection->remote_id ) || drdp_is_hardware_endpoint( connection->local_id )", "../drdp/connection.cpp", 3750);
+        message_set_time(connection->reset_message, endpoint_get_time(connection->endpoint));
+        void *data = message_get_data(connection->reset_message);
+        memcpy(data, reason, size < message_get_size(connection->reset_message) ? size : message_get_size(connection->reset_message));
+        endpoint_arrival_enqueue(connection->endpoint, connection->reset_message);
+        connection->reset_message = 0;
+        connection_free_outstanding(connection);
+        connection->flags |= 0x100;
+        if (now & 1)
+            connection_send_reset(connection, reason, size);
+    }
+}
+
+#ifdef NONMATCHING
+// Close: the connection and the result are in each other's register.
+int connection_send_internal(connection_t *connection, const unsigned char *data, int size, int type)
+{
+    if (!(!connection_has_closed(connection)))
+        _uassert("!connection_is_closed( connection )", "../drdp/connection.cpp", 1230);
+    if (!(!endpoint_is_closed(connection->endpoint)))
+        _uassert("!endpoint_is_closed( connection->endpoint )", "../drdp/connection.cpp", 1231);
+    int result = 0;
+    if (!connection_is_terminated(connection)) {
+        switch (type) {
+        case 252:
+            result = connection_send_best_effort(connection, data, size);
+            break;
+        case 249:
+        case 251:
+            result = connection_send_guaranteed(connection, data, size, type);
+            break;
+        default:
+            result = connection_send_state(connection, data, size, type);
+            break;
+        }
+        if (result == 0) {
+            route_resort(connection);
+            result = 0;
+        }
+    }
+    if (result)
+        connection_terminate_reason(connection, 1, 7);
+    return result;
+}
+#endif

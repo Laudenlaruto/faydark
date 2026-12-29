@@ -547,7 +547,7 @@ int VIESFParse::ParseResourceDirObj(int skip, VIResourceDir &directory)
     }
     if (file->ReadEnd() < 0)
         return -1;
-    if (ParseResourceTable(directory) < 0)
+    if (ParseResourceTable(directory.elements) < 0)
         return -1;
     return file->ReadEnd() < 0 ? -1 : 0;
 }

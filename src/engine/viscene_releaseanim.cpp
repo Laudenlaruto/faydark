@@ -1,53 +1,75 @@
-// srs/VIScene: dropping a reference to an animation.
-
-class VIResource {
-public:
-    int id;                         // 0x00
-    int refCount;                   // 0x04
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
-};
-
-template <class T> class VIPool {
-public:
-    struct Slot { T item; int next, prev; };
-    T &operator[](int i) const { return slots[i].item; }
-    int Erase(int i);
-
-    int count;                      // 0x00
-    int capacity;                   // 0x04
-    Slot *slots;                    // 0x08
-    int freeHead, head, tail;
-};
-
-class VIHSpriteAnim : public VIResource {
-public:
-    ~VIHSpriteAnim();
-};
-
-class VIScene {
-public:
-    int ReleaseAnimation(int animation);
-
-    char pad0[0x3FC];
-    VIPool<VIHSpriteAnim *> animations; // 0x3FC
-    char pad414[0x4B98 - 0x414];
-    VIDictionary *dictionary;       // 0x4B98
-};
+// VIScene: dropping a reference to an animation, or to any resource.
+#include "viscene.h"
 
 int VIScene::ReleaseAnimation(int animation)
 {
     VIPool<VIHSpriteAnim *> &pool = animations;
     VIHSpriteAnim *a = pool[animation];
-    if (--a->refCount <= 0) {
+    if (--a->users <= 0) {
         if (a->id && dictionary->Remove(*a) < 0)
             return -1;
         delete a;
         if (pool.Erase(animation) < 0)
             return -1;
+    }
+    return 0;
+}
+
+int VIScene::ReleaseResource(unsigned int id)
+{
+    VIResourceType type;
+    int index;
+    if (!dictionary->Find(id, type, index))
+        return -1;
+    switch (type) {
+    case VIRESOURCE_SURFACE:
+        raster->ReleaseSurface(index, *dictionary);
+        break;
+    case VIRESOURCE_MATERIAL:
+        raster->ReleaseMaterial(index, *dictionary);
+        break;
+    case VIRESOURCE_PALETTE:
+        raster->ReleaseMaterialPal(index, *dictionary);
+        break;
+    case VIRESOURCE_SPRITE:
+    case VIRESOURCE_HSPRITE:
+    case VIRESOURCE_CSPRITE:
+    case VIRESOURCE_9:
+    case VIRESOURCE_13:
+    case VIRESOURCE_15:
+    case VIRESOURCE_16:
+    case VIRESOURCE_17:
+    case VIRESOURCE_19:
+    case VIRESOURCE_20:
+    case VIRESOURCE_23:
+    case VIRESOURCE_24:
+    case VIRESOURCE_25:
+    case VIRESOURCE_26:
+        ReleaseSprite(index);
+        break;
+    case VIRESOURCE_ANIMATION:
+        ReleaseAnimation(index);
+        break;
+    case VIRESOURCE_REFMAP:
+        ReleaseRefMap(index);
+        break;
+    case VIRESOURCE_STATICLIGHTING:
+        ReleaseStaticLighting(index);
+        break;
+    case VIRESOURCE_COLLBUFFER:
+        collide->ReleaseCollBuffer(index);
+        break;
+    case VIRESOURCE_PRIMBUFFER:
+        raster->ReleasePrimBuffer(index, *dictionary);
+        break;
+    case VIRESOURCE_FONT:
+        raster->ReleaseFont(index, *dictionary);
+        break;
+    case VIRESOURCE_SOUND:
+        sound->ReleaseSound(index, *dictionary);
+        break;
+    default:
+        return -1;
     }
     return 0;
 }

@@ -7,24 +7,44 @@
 #include "vimath.h"
 
 enum VIResourceType {
+    VIRESOURCE_SURFACE = 1,
+    VIRESOURCE_PALETTE = 3,
     VIRESOURCE_SPRITE = 4,
+    VIRESOURCE_HSPRITE = 5,
+    VIRESOURCE_ANIMATION = 6,
     VIRESOURCE_SKIN = 7,
     VIRESOURCE_REF_MAP = 8,
     VIRESOURCE_MATERIAL_PAL = 11,
     VIRESOURCE_SOUND = 14,
     VIRESOURCE_LOD_SPRITE = 15,
     VIRESOURCE_POINT_LIGHT = 16,
+    VIRESOURCE_SOUND_SPRITE = 17,
     VIRESOURCE_PARTICLE = 18,
+    VIRESOURCE_PARTICLE_SPRITE = 19,
     VIRESOURCE_GROUP_SPRITE = 20,
     VIRESOURCE_POINT_SPRITE = 23,
-    VIRESOURCE_STREAM_AUDIO = 24
+    VIRESOURCE_STREAM_AUDIO = 24,
+    VIRESOURCE_FLORA = 25,
+    VIRESOURCE_EFFECT_VOLUME = 26
 };
 enum VISpriteType {
+    VISPRITE_SIMPLE = 1,
     VISPRITE_POINT = 2,
+    VISPRITE_SKIN = 3,
+    VISPRITE_HSPRITE = 4,
     VISPRITE_LOD = 7,
     VISPRITE_POINT_LIGHT = 8,
+    VISPRITE_SOUND = 9,
+    VISPRITE_PARTICLE = 10,
     VISPRITE_GROUP = 11,
-    VISPRITE_STREAM_AUDIO = 12
+    VISPRITE_STREAM_AUDIO = 12,
+    VISPRITE_FLORA = 13,
+    VISPRITE_EFFECT_VOLUME = 14
+};
+
+// As in the file.
+struct VIColor32Raw {
+    unsigned char r, g, b, a;
 };
 
 class VIColor32 {
@@ -48,6 +68,7 @@ public:
     VIObjFile();
     ~VIObjFile();
     int ReadBegin(unsigned short &type, unsigned short &version);
+    int ReadBegin(unsigned long id, unsigned short &type, unsigned short &version);
     int ReadEnd();
     int NumSubObjects();
     unsigned int ObjectVersion();
@@ -79,8 +100,35 @@ public:
     int FindTyped(unsigned int id, VIResourceType type, int &index);
 };
 
+enum VIPixelStore { VIPIXELS_8 = 0 };
+enum VIBitDepth {};
+
 class VIMaterial;
 class VIRaster;
+
+class VISurface : public VIResource {
+public:
+    int Init(VIRaster &raster, int width, int height, VIBitDepth depth, int levels);
+    int LockPalette(int &count, VIPixelStore &store, unsigned char **data);
+    int UnlockPalette();
+    int LockMipLevel(int level, int &stride, VIPixelStore &store, unsigned char **data);
+    int UnlockMipLevel(int level);
+
+    int unknown8[8];
+    int paletteSize;            // 0x28
+    int unknown2C[5];
+    int levels;                 // 0x40
+};
+
+class VICollide {
+public:
+    int ShareCollBuffer(int index);
+};
+
+class VISoundDevice {
+public:
+    int ShareSound(int index);
+};
 
 class VIColorBuffer {
 public:
@@ -110,6 +158,13 @@ class VIRaster {
 public:
     int CreateMaterial(int hold);
     VIMaterial *Material(int index);
+    int CreateSurface(int hold);
+    VISurface *Surface(int index);
+    int CreateMaterialPal(int count, int hold);
+    VIResource *MaterialPal(int index);
+    VIMaterial *GetMaterialPalEntry(int palette, int index);
+    int ShareMaterialPal(int index);
+    int SharePrimBuffer(int index);
     int CreateColorBuffer(int hold);
     VIColorBuffer *ColorBuffer(int index);
 };
@@ -117,7 +172,6 @@ public:
 class VIZone;
 class VISprite;
 struct VIZoneActor;
-class VISoundDevice;
 struct VIResourceElem;
 
 struct VIRadialFloraModel {
@@ -134,6 +188,7 @@ public:
 class VIParticleSystem {
 public:
     int CreateParticleDefinition(int hold);
+    int ShareParticleDefinition(int index);
     VIParticleDefinition *ParticleDefinition(int index);
 };
 
@@ -159,7 +214,14 @@ struct VIHSpriteTrigger {
 };
 
 struct VIZoneRoom {
-    int unknown0[15];
+    int Init(int doors, int kind, unsigned int a, unsigned int b, VIBBox &bounds);
+    int DestRoom(int room);
+    int Begin();
+    int Vertex(VIVect3 &at);
+    int End();
+
+    unsigned int id;            // 0x00
+    int unknown4[14];
     VIArray<int> actors;        // 0x3C
     VIArray<int> staticLightings;   // 0x44
     int unknown4C[11];
@@ -267,6 +329,10 @@ public:
     VISprite *Sprite(int index);
     int ShareSprite(int index);
     int CreateRefMap(int hold);
+    int ShareRefMap(int index);
+    int ShareAnimation(int index);
+    int ReplaceProxyRooms(VIZone &zone);
+    int ReplaceStaticProxyActors(VIZone &zone);
     VIRefMap *RefMap(int index);
     int CreateStaticLighting(int hold);
     VIStaticLighting *StaticLighting(int index);
@@ -282,19 +348,43 @@ public:
     VIDictionary *dictionary;   // 0x4B98
     VIRaster *raster;           // 0x4B9C
     VISoundDevice *sound;       // 0x4BA0
-    void *f4BA4;
+    VICollide *collide;         // 0x4BA4
 };
 
-class VIResourceDir : public VIArray<VIResourceElem> {
+class VIResourceDir {
+public:
+    VIArray<VIResourceElem> elements;   // 0x00
+};
+
+struct VIHSpriteNode {
+    int unknown0[3];
+    int flags;                  // 0x0C
+    long unknown10[30];
 };
 
 class VIHSprite {
 public:
+    int Init();
+    int Add(int parent);
+    int AddRoot();
+    int SetNodeBindPose(int node, const VIQuat &rotation, float scale, const VIVect3 &at);
+    int SetNodeFixScale(int node, const VIVect3 &scale);
     int AttachSkin(int sprite, VIScene &scene);
     int Attach(int sprite, int node, VIScene &scene);
+    int AddPlay(int animation, VIScene &scene);
 
-    int unknown0[22];
+    int unknown0[2];
+    VIBBox bounds;              // 0x08
+    VISphere sphere;            // 0x20
+    int unknown30[4];
+    VIVector<VIHSpriteNode> nodes;  // 0x40
+    VIVector<VIMatrix44> matrices;  // 0x4C
     VIArray<VIHSpriteTrigger> triggers; // 0x58
+    int unknown60[18];
+    int lodCount;               // 0xA8
+    float lodDistances[53];     // 0xAC
+    int refMap;                 // 0x180
+    int animation;              // 0x184
 };
 
 struct VICSpritePartEmitter {
@@ -323,7 +413,21 @@ public:
         int unknown4[2];
     };
 
-    char pad60[3856 - 96];
+    // Two halves, each with its own.
+    struct Play {
+        int animation[2];       // 0x00: -1 for none
+        float speed;            // 0x08
+        int type;               // 0x0C
+        int unknown10[2];
+        int sound[2];           // 0x18: -1 for none
+        float volume[2];        // 0x20
+        float pitch[2];         // 0x28
+        int soundChannel;       // 0x30
+    };
+
+    int unknown188[8];
+    Play plays[64];             // 0x1A8
+    int unknownEA8[26];
     int skins[1];               // 0x0F10
     int nodes[8];               // 0x0F14: by VICSpriteNodeID
     TextSlot textSlots[19];     // 0x0F34
@@ -365,6 +469,116 @@ public:
     int unknown30[4];
     int count;                  // 0x40
     Member members[1];          // 0x44
+};
+
+class VISimpleSprite {
+public:
+    int unknown0[2];
+    VIBBox bounds;              // 0x08
+    VISphere sphere;            // 0x20
+    int unknown30[4];
+    int primBuffer;             // 0x40: -1 for none
+    int collBuffer;             // 0x44
+    int palette;                // 0x48
+};
+
+class VISkinSprite {
+public:
+    int unknown0[2];
+    VIBBox bounds;              // 0x08
+    VISphere sphere;            // 0x20
+    int unknown30[5];
+    int primBuffer;             // 0x44: -1 for none
+    int palette;                // 0x48
+};
+
+class VIFloraSprite {
+public:
+    int unknown0[2];
+    VIBBox bounds;              // 0x08
+    VISphere sphere;            // 0x20
+    int unknown30[4];
+    int primBuffer;             // 0x40: -1 for none
+    int palette;                // 0x44: -1 for none
+};
+
+enum VIEffectVolumeType {};
+
+class VIEffectVolume {
+public:
+    int SetType(VIEffectVolumeType type, float density);
+    int AttachSurface(int layer, int surface);
+    int SetFlags(unsigned int flags);
+
+    int unknown0[10];
+    float f28;
+    int f2C;
+    float f30;
+    float f34;
+    float f38;
+};
+
+class VIEffectVolumeSprite {
+public:
+    int Init(const VIBBox &box);
+
+    int unknown0[22];
+    VIEffectVolume volume;      // 0x58
+};
+
+// A sprite about its own place, as far away as its radius.
+class VICenteredSprite {
+public:
+    void SetRadius(float radius)
+    {
+        sphere.r = radius;
+        sphere.c.Set(0.0f, 0.0f, 0.0f);
+        const VISphere &s = sphere;
+        VIVect3 &min = bounds.min;
+        min = s.c;
+        {
+            float r = s.r;
+            min.x -= r;
+            min.y -= r;
+            min.z -= r;
+        }
+        VIVect3 &max = bounds.max;
+        max = s.c;
+        {
+            float r = s.r;
+            max.x += r;
+            max.y += r;
+            max.z += r;
+        }
+    }
+
+    int unknown0[2];
+    VIBBox bounds;              // 0x08
+    VISphere sphere;            // 0x20
+    int unknown30[4];
+};
+
+class VISoundSprite : public VICenteredSprite {
+public:
+    int sound;                  // 0x40
+    int unknown44[4];
+    float volume;               // 0x54
+};
+
+class VIParticleEmitter {
+public:
+    int Create(VIParticleSystem *system, VIParticleDefinition *definition);
+    VIBBox StaticBounds() const;
+
+    int unknown0[248];
+};
+
+class VIParticleSprite : public VICenteredSprite {
+public:
+    int definition;             // 0x040
+    int unknown44[3];
+    VIParticleEmitter emitter;  // 0x050
+    int flags;                  // 0x430
 };
 
 class VIPointLight {
@@ -455,7 +669,33 @@ public:
     int ParseSurfaceObj();
     int ParseParticleDefinition(VIObjFile &file, VIParticleDefinition &definition);
     int ParseStaticLightingObj(VIArray<int> &actors);
+    int ParseWorld(const char *name, int justBase, VIScene &scene);
+    int ParseWorld(int justBase);
     int ParseSurfaces(VIArray<int> &surfaces);
+    int ParseSurfaceArray();
+    int ParseSurfaceArrayObj();
+    int ParseMaterialPal();
+    int ParseMaterialPalObj();
+    int ParseHSpriteHierarchy(VIHSprite &sprite);
+    int ParseCSpritePlayList(VICSprite &sprite);
+    int ParseZoneBase(unsigned long id);
+    int ParseZoneResources();
+    int ParseZoneActors();
+    int ParseZoneRoomActors();
+    int ParseZoneStaticLightings();
+    int ParseZoneRoomStaticLightings();
+    int ParsePrimBuffer();
+    int ParseSkinPrimBuffer();
+    int ParseFloraPrimBuffer();
+    int ParseCollBuffer();
+    int ParseFontObj();
+    int ParseSpellEffectObj();
+    int Convert4(VIPixelStore &store, unsigned char *from, unsigned char *to, int count);
+    int Convert8(VIPixelStore &store, unsigned char *from, unsigned char *to, int count);
+    int Convert16(VIPixelStore &store, unsigned char *from, unsigned char *to, int count);
+    int Convert24(VIPixelStore &store, unsigned char *from, unsigned char *to, int count);
+    int AdpcmToPcm(void *from, int size, void *to);
+    int Convert32(VIPixelStore &store, unsigned char *from, unsigned char *to, int count);
     int ParseMaterial();
     int ParseMaterial(VIMaterial *material);
     int ParseHSpriteTriggers(VIHSprite &sprite);
@@ -519,11 +759,12 @@ public:
     void *progressData;         // 0x08
     VIRaster *raster;           // 0x0C
     VISoundDevice *sound;       // 0x10
-    void *f14;
+    VICollide *collide;         // 0x14
     VIScene *scene;             // 0x18
     VIZone *zone;               // 0x1C, or the world
     VIDictionary *dictionary;   // 0x20
     VIObjFile *file;            // 0x24
+    VIColor32Raw palette[256];  // 0x28
 };
 
 #endif

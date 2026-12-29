@@ -270,6 +270,7 @@ public:
     ~VIMatrix44();
     void Identity();
     void InvertAffine(const VIMatrix44 &m);
+    int Invert(const VIMatrix44 &m);
     void Zero();
     void Transpose();
     void Transpose(const VIMatrix44 &m);
@@ -294,6 +295,7 @@ public:
     void Mul(const VIMatrix44 &a, float f);
     void Mul(const VIMatrix44 &a, const VIMatrix44 &b);
     void Mul(const VIVect3 &v, VIVect3 &out) const;    // v transformed as a point
+    void SubMatrixMul(const VIVect3 &v, VIVect3 &out) const;    // v transformed as a direction
     void BlendAccum(const VIVect4 &v, float f, VIVect4 &out) const;
     void BlendAccum(const VIVect3 &v, float f, VIVect4 &out) const;
     void Rotate(const VIQuat &q);
@@ -428,6 +430,8 @@ public:
 
 #ifdef VISPHERE_CTOR
     VISphere() { c.Set(0.0f, 0.0f, 0.0f); r = 0.0f; }
+#else
+    VISphere() { r = 0.0f; }
 #endif
     int Init(const class VIBBox &box);
     int PointInSolid(const VIVect3 &p) const;
