@@ -13948,3 +13948,4 @@ matMakeYPRScale34_ReallySlow__FP8Matrix34G6Point3sssf src/main/evalhermite3d.cpp
 iatan2__Fff src/main/evalhermite3d.cpp
 lumpLoadGlob__FPc src/main/resource.cpp
 GetAsciiCode                                  src/lib/lgkbm/lgkbdread.c
+GetInput__9VIConsolePiPvi                     src/engine/viconsole_input.cpp

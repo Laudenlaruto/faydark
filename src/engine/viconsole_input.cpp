@@ -36,38 +36,39 @@ public:
     int readPad;                // 0x280
 };
 
-#ifdef NONMATCHING
-// 49/54: which store fills the slot of the second branch.
-int VIConsole::GetInput(int *type, void *data, int size)
-{
+// Matched by the permuter farm (4 changed lines from the draft).
+int VIConsole::GetInput(int * type, void * data, int size) {
     int found = 0;
     if (readKeys == 1) {
-        if (keyboard.Read(*(VIConsoleKey *)data) == 1) {
-            readKeys = 0;
-            *type = INPUT_KEY;
+        if (keyboard . Read(* ((VIConsoleKey *) data)) == 1) {
+            * type = INPUT_KEY;
             found = 1;
-        } else {
-            readKeys = 1;
         }
-    } else {
+        else {
+            readKeys = 1;
+            readKeys = 0;
+        }
+    }
+    else {
         readKeys = 1;
     }
     if (!found) {
         if (readPad == 1) {
-            VIConsolePad *state = (VIConsolePad *)data;
-            if (!pad.Read(*state)) {
+            VIConsolePad * state = (VIConsolePad *) data;
+            if (!pad . Read(* state)) {
                 memset(state->state, 0, sizeof(state->state));
                 padConnected = 0;
-            } else {
+            }
+            else {
                 padConnected = 1;
             }
-            *type = INPUT_PAD;
+            * type = INPUT_PAD;
             found = 1;
             readPad = 0;
-        } else {
+        }
+        else {
             readPad = 1;
         }
     }
     return !found;
 }
-#endif
