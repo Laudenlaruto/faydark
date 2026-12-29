@@ -1,5 +1,6 @@
 // Unit main/JumpGate.
 #define CAMERA_METHODS
+#define JUMPGATE_RUN
 #include "gameobject.h"
 #include "net.h"
 #include "vec.h"
@@ -55,6 +56,146 @@ JumpGate::JumpGate(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 
         }
         gotPlayerStartThisLevel = 3;
     }
+}
+
+#include "particle.h"
+#include "insphere.h"
+void modelGetAttachmentPos(_modelHeader *m, AnimationState *a, int n, Point3 *pos, Point3 *dir);
+void fxRunCreatureShock(_modelHeader *m, AnimationState *a, Point3 pos, short heading, FxCreatureState *state, float f, float g, float h, unsigned color);
+void jumpGateInit(int who, char *dest, char hidden);
+int engineTaskActive(char *name);
+int scriptStart(char *name);
+void *lumpFindResource(char *lump, char *name);
+extern int nmPlayersAlive;
+extern int playersAlive[4];
+extern Point3 jumpGatePos;
+extern ParticleDef jumpParticleOn, jumpParticle2;
+
+inline float distanceSq(const Point3 &a, const Point3 &b)
+{
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+    float dz = a.z - b.z;
+    return dx * dx + dy * dy + dz * dz;
+}
+
+inline void lightSetRadius(Light *l, float r)
+{
+    l->radius = r;
+    l->worldRadius = r;
+    float inv = 1.0f / (r * r);
+    l->intensity = inv;
+    l->worldDirZ = inv;
+}
+
+// Runs the gate while a player is near. One that hurts burns, and its light flickers, once its script lets it; the others open when somebody jumps. The
+// players go when all of them stand at it.
+void JumpGate::msg_run()
+{
+    char buf[0x100];
+    bool on = true;
+    int i;
+    float reach;
+    f4C = objectActiveProcessing(this, f4C, 480);
+    if (f4F) {
+        if (findTagString("script", 0))
+            on = scriptStart(findTagString("script", 0)) != 0;
+        if (!(frameNm & 0x1F)) {
+            if (on && fD0)
+                lightActivate(&light);
+            else
+                lightDeactivate(&light);
+        }
+    }
+    if (f4C) {
+        if (f4F) {
+            if (fD0) {
+                modelGetAttachmentPos((_modelHeader *)f15C, 0, 0, &jumpGatePos, 0);
+                jumpGatePos += pos;
+                animAdvanceAnimation(&anim, &pos, 0, 0);
+                modelGetAttachmentPos((_modelHeader *)f15C, &anim, 0, &jumpGatePos, 0);
+                jumpGatePos += pos;
+                if (on) {
+                    if (!jumping)
+                        fxRunCreatureShock((_modelHeader *)f15C, &anim, pos, heading + 0x4000, (FxCreatureState *)&f13C, 1.0f, 1.0f, 0.0f, 0x5E808080);
+                    fD4 = light.radius - 0.16666667f;
+                    if (fD4 < 60.0f)
+                        fD4 = 60.0f;
+                    if (eRand() % 20 == 0)
+                        fD4 += (int)eRand() * 0.0000152587890625f * 120.0f;
+                    if (fD4 > 300.0f)
+                        fD4 = 300.0f;
+                    lightSetRadius(&light, fD4);
+                }
+            }
+        } else {
+            modelGetAttachmentPos((_modelHeader *)f15C, f4D ? &anim : 0, 0, &jumpGatePos, 0);
+            jumpGatePos += pos;
+            if (f4E == 0) {
+                if (jumping && !anim.count) {
+                    lightActivate(&light);
+                    sprintf(buf, "%s_activate.anm", f50);
+                    animAdd(&anim, (AnimationHeader *)lumpFindResource((char *)f90, buf), 4);
+                    f4E = 1;
+                }
+            } else if (f4E == 1) {
+                if (anim.status & 0x80) {
+                    anim.count = 0;
+                    sprintf(buf, "%s_idle.anm", f50);
+                    animAdd(&anim, (AnimationHeader *)lumpFindResource((char *)f90, buf), 3);
+                    f4E = 2;
+                }
+            }
+            if (anim.count) {
+                if (jumping) {
+                    Point3 vel = randomPoint(this) * 9.693954f;
+                    Point3 at;
+                    at = jumpGatePos + randomPoint(this) * 16.0f;
+                    P_AddParticle(&jumpParticle2, &at, &vel, 0.0f);
+                }
+                *(Point3 *)&light.x = jumpGatePos + Point3(0.0f, 0.0f, 36.0f);
+                lightUpdatePosition(&light);
+            }
+        }
+        if (f4D) {
+            if (fD0) {
+                Point3 vel = randomPoint(this) * 10.0f;
+                P_AddParticle(&jumpParticleOn, &jumpGatePos, &vel, 0.0f);
+                animAdvanceAnimation(&anim, &pos, 0, 0);
+                if (f4F && on && !engineTaskActive("jumpgate")) {
+                    reach = 10000.0f;
+                    for (i = 0; i < nmPlayersAlive; i++) {
+                        if (distanceSq(player[playersAlive[i]].creature->pos, pos) > reach)
+                            break;
+                    }
+                    if (i == nmPlayersAlive)
+                        jumpGateInit(playersAlive[i], findTagString("destination", 0), fD0 == 0);
+                }
+            }
+        } else if (f4F) {
+            if (on) {
+                reach = 10000.0f;
+                for (i = 0; i < nmPlayersAlive; i++) {
+                    if (distanceSq(player[playersAlive[i]].creature->pos, pos) > reach)
+                        break;
+                }
+                if (i == nmPlayersAlive) {
+                    jumpGateInit(playersAlive[i], findTagString("destination", 0), fD0 == 0);
+                    f4D = 1;
+                }
+            }
+            if (!f4D && fD0) {
+                reach = 46225.0f;
+                for (i = 0; i < nmPlayersAlive; i++) {
+                    if (netPlayerIsLocal(playersAlive[i]) && distanceSq(player[playersAlive[i]].creature->pos, pos) < reach)
+                        break;
+                }
+                if (i != nmPlayersAlive)
+                    hudSetInfoMessage(textGetString("JumpGateHurtWarn"), 180, playersAlive[i], 0);
+            }
+        }
+    }
+    fD0 = 0;
 }
 
 // Writes the two state bytes; returns the number of bytes written.
@@ -117,14 +258,6 @@ int engineTaskActive(char *name);
 extern int nmPlayersAlive;
 extern int playersAlive[4];
 extern char D_00476B90[], D_00476BE8[], D_00476C00[], D_00476C10[], D_00476C28[], D_00486068[];
-
-inline float distanceSq(const Point3 &a, const Point3 &b)
-{
-    float dx = a.x - b.x;
-    float dy = a.y - b.y;
-    float dz = a.z - b.z;
-    return dx * dx + dy * dy + dz * dz;
-}
 
 // The poke prompt: what the gate says when it is poked, and whether it can be used now.
 int JumpGate::msg_getPokeName(unsigned short *out, int who)

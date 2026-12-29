@@ -853,7 +853,7 @@ struct LaunchInfo {
 };
 extern LaunchInfo netGameLaunchInfo;
 extern char adler32[];
-extern char _srsstart[];               // where the engine's module starts (config/extra.ld: retail's name for the address of adler32)
+#define _srsstart adler32        // where the lobby program begins, and with it its first function
 extern char _srsend[];
 extern char D_004866A0[];
 extern char D_004867B8[];

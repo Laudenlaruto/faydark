@@ -221,13 +221,21 @@ public:
 
 class JumpGate : public GameObject {
 public:
+#ifdef JUMPGATE_RUN              // jumpgate.cpp
+    signed char f4C;
+#else
     unsigned char f4C;
+#endif
     signed char f4D;
     signed char f4E;
     signed char f4F;
     unsigned char f50[64];
     unsigned char f90[64];
+#ifdef JUMPGATE_RUN
+    signed char fD0;
+#else
     unsigned char fD0;
+#endif
     float fD4;
     AnimationState anim;   // 0xD8
     Light light;           // 0x100
@@ -243,6 +251,9 @@ public:
     void msg_poke(int who);
     void msg_draw();
     int msg_getPokeName(unsigned short *out, int who);
+#ifdef JUMPGATE_RUN              // jumpgate.cpp
+    void msg_run();
+#endif
     ~JumpGate();
 };
 

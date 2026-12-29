@@ -70,7 +70,10 @@ void BlockAllocator::realloc()
         block->data = new char[size];
         block->size = size;
     }
-    if (head)
-        block->next = head;
+    if (!head) {
+        head = first;
+        return;
+    }
+    block->next = head;
     head = first;
 }

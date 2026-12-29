@@ -1408,6 +1408,99 @@ void drawTrails()
 }
 #endif
 
+extern "C" int abs(int);
+void matRot(Matrix34 *m, int axis, short angle);
+
+// A random number, 0..0xFFFF, and one between -0.5 and 0.5.
+static inline unsigned short rand16()
+{
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return eRandState >> 16;
+}
+static inline float randomHalf() { return rand16() * (1.0f / 65536.0f) - 0.5f; }
+
+static inline void setLength1(Point3 &v) { v *= 1.0f / sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); }
+
+// Runs one emitter placed in the world for a frame: switches it on or off when its time is up, then starts its particles, each at a random place in
+// the emitter's box (turned by the emitter's own angles and by `heading`, mirrored as the flags say) with a random part of its spread in the velocity.
+void drawParticleEmitter(Point3 at, ParticleDef *def, ParticleEmitterData *d, int frame, short heading, bool flipX, bool flipY, bool swapXY)
+{
+    int n = 1;
+    if (d->rate > 0)
+        n = d->rate;
+    else if (d->rate == 0)
+        n = 0;
+    else if (frame % abs(d->rate))
+        return;
+    if (d->f38 < frame) {
+        if (d->onTime == 0)
+            d->f3C = 1;
+        else {
+            if (d->f3C)
+                d->f38 = (int)((frame + d->offTime) + randomHalf() * d->offTime);
+            else
+                d->f38 = (int)((frame + d->onTime) + randomHalf() * d->onTime);
+            d->f3C = !d->f3C;
+        }
+    }
+    if (!d->f3C)
+        return;
+    for (int i = 0; i < n; i++) {
+        Point3 off(randomHalf() * d->sx, randomHalf() * d->sy, randomHalf() * d->sz);
+        Matrix34 rot;
+        matIdent(&rot);
+        matRot(&rot, 2, heading + d->yaw);
+        matRot(&rot, 1, d->pitch);
+        matTransform(&off, &rot, &off);
+        off.x += d->dx * icos(heading) + d->dy * isin(heading);
+        off.y += d->dx * -isin(heading) + d->dy * icos(heading);
+        off.z += d->dz;
+        if (flipX)
+            off.x = -off.x;
+        if (flipY)
+            off.y = -off.y;
+        if (swapXY) {
+            float t = off.x;
+            off.x = off.y;
+            off.y = t;
+        }
+        off += at;
+        Point3 vel(d->vx, d->vy, d->vz);
+        Point3 dir = vel;
+        setLength1(dir);
+        vel += dir * randomHalf() * d->speedSpread;
+        Matrix34 spread;
+        matIdent(&spread);
+        matRot(&spread, 2, (short)rand16());
+        matRot(&spread, 1, (short)(int)(rand16() * (1.0f / 65536.0f) * d->angleSpread));
+        matTransform(&vel, &spread, &vel);
+        if (d->mode & 1) {
+            Matrix34 m;
+            matIdent(&m);
+            matRot(&m, 1, 0x4000);
+            matTransform(&vel, &m, &vel);
+        } else if (d->mode & 2) {
+            Matrix34 m;
+            matIdent(&m);
+            matRot(&m, 2, d->yaw);
+            matRot(&m, 1, d->pitch);
+            matTransform(&vel, &m, &vel);
+        } else {
+            matTransform(&vel, &rot, &vel);
+            if (flipX)
+                vel.x = -vel.x;
+            if (flipY)
+                vel.y = -vel.y;
+            if (swapXY) {
+                float t = vel.x;
+                vel.x = vel.y;
+                vel.y = t;
+            }
+        }
+        P_AddParticle(def, &off, &vel, 0.0f);
+    }
+}
+
 // Queues the lines of lineBuffer as one GS packet: the GS state, then for each line whose two ends are in front of the camera and inside the view
 // a colour and a vertex (12.4) per end, both moved towards the camera by the line's width.
 void drawLines()
@@ -1466,13 +1559,15 @@ void drawLines()
     }
 }
 
+// XYZ3: a vertex without a drawing kick.
+static inline void putPoint3(Packet &pk, int x, int y, int z) { pk.setReg(0xD, x | ((long)y << 16) | ((long)z << 32)); }
+
 #ifdef NONMATCHING
 #include "texture.h"
 extern int GLISTSIZE;
 extern unsigned long long *gstart;
 
-// Draft, 70/494 aligned, 0x6ac vs retail's 0x7e0 (not tuned: GS packet builder, plain stores; retail keeps the packet in a
-// stack Packet and stores in source order).
+// 470/504, same length: only the order of some instructions around the two divisions and in the four vertices differs.
 // Draws the single sprites of singleBuffer: `mode` picks the sprites whose flag bit 2 matches; the
 // packet takes the sprites of one texture and one flag set (bit 0: rotated, drawn as a quad of four vertices; bit 1: the
 // other blend mode) at a time, taking each from the buffer (tex = 0) as it goes, and is added to draw list 3 (4 when mode).
@@ -1481,114 +1576,93 @@ void drawSingleParticles(int mode)
 {
     if (nmSingle == 0)
         return;
-    if (GLISTSIZE - (glistp - gstart) < 3000) {
+    if (GLISTSIZE - (glistp - gstart) < 6000) {
         nmSingle = 0;
         return;
-    }
-    while (nmSingle != 0) {
-        int i = 0;
+    } while (1) {
         _texture *tex = 0;
         int key = 0;
-        for (; i < nmSingle; i++) {
-            SingleParticle *s = &singleBuffer[i];
-            if (s->tex && ((s->f1E >> 2) & 1) == mode) {
-                tex = s->tex;
-                key = s->f1E;
+        int i;
+        for (i = 0; i < nmSingle; i++) {
+            if (singleBuffer[i].tex && ((singleBuffer[i].f1E & 4) != 0) == mode) {
+                tex = singleBuffer[i].tex;
+                key = (short)singleBuffer[i].f1E;
                 break;
             }
         }
         if (i == nmSingle)
             return;
-        unsigned *t = (unsigned *)glistp;
-        t[2] = 0x11000000;
-        unsigned char *p = (unsigned char *)(t + 3);
-        while (((int)p & 0xF) != 0xC)
-            *p++ = 0;
-        *(unsigned *)p = 0x50000000;
-        unsigned long long *g = (unsigned long long *)(p + 4);
-        g[0] = ((unsigned long long)(singleBuffer[i].f1E & 1 ? 0x10AE4000 : 0x10AF4000) << 32) | 0x8000;
-        g[1] = 0xE;
-        g[2] = 0;
-        g[3] = 0x3F;
-        g[4] = 0;
-        g[5] = 6;
-        g[6] = 0x61;
-        g[7] = 0x14;
-        g[8] = 0x71001;
-        g[9] = 0x47;
-        g[10] = 0x1212303012123030ull;
-        g[11] = 0x44;
-        g[12] = singleBuffer[i].f1E & 2 ? 0x48 : 0x44;
-        g[13] = 0x42;
-        unsigned long long *w = g + 14;
+        Packet pk(glistp);
+        pk.openTag();
+        pk.put(0x11000000);
+        pk.alignDirect();
+        pk.openDirect();
+        if (singleBuffer[i].f1E & 1)
+            openGifPrim(pk, 0, 1, 0x15C);
+        else
+            openGifPrim(pk, 0, 1, 0x15E);
+        pk.setReg(GS_TEXFLUSH, 0);
+        pk.setReg(GS_TEX0, 0);
+        pk.setReg(GS_TEX1, 0x61);
+        pk.setReg(GS_TEST, 0x71001);
+        pk.setReg(GS_DIMX, 0x1212303012123030L);
+        if (singleBuffer[i].f1E & 2)
+            pk.setReg(GS_ALPHA, 72);
+        else
+            pk.setReg(GS_ALPHA, 68);
         for (; i < nmSingle; i++) {
             SingleParticle *s = &singleBuffer[i];
-            if (s->tex != tex || s->f1E != (short)key)
+            if (s->tex != tex)
+                continue;
+            if ((short)s->f1E != key)
                 continue;
             s->tex = 0;
-            if (GLISTSIZE - (w - gstart) < 3000)
+            if (GLISTSIZE - ((unsigned long long *)pk.cur - gstart) < 6000)
                 continue;
-            Point3 a(s->pos.x - worldCameraMatrix.m[2] * s->f10, s->pos.y - worldCameraMatrix.m[5] * s->f10,
-                     s->pos.z - worldCameraMatrix.m[8] * s->f10);
+            Point3 a;
+            a = s->pos - Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * s->f10;
             float wa = matTransform(&a, &worldViewMatrix, &a) + s->f10;
-            if (wa < 20.0f || wa * 700.0f < fabsf(a.x) || wa * 300.0f < fabsf(a.y))
+            if (wa < 20.0f)
+                continue;
+            if (fabsf(a.x) > wa * 700.0f)
+                continue;
+            if (fabsf(a.y) > wa * 300.0f)
                 continue;
             float iz = 1.0f / (wa - s->f10);
             float ia = 1.0f / wa;
-            ((unsigned *)w)[0] = *(unsigned *)&s->r;
-            ((unsigned *)w)[1] = 0;
-            w[1] = 1;
             a.x *= ia;
             a.y *= ia;
             a.z *= iz;
+            pk.setColor(rgba(s->r, s->g, s->b, s->a));
             int x = (int)(a.x * 16.0f) + 0x8000;
             int y = (int)(a.y * 16.0f) + 0x8000;
             int z = (int)(a.z * 16.0f);
             int h = (int)(s->f0C * 16.0f * ia);
-            w += 2;
             if (s->f1E & 1) {
-                int c = (int)(icos(s->f1C) * (float)h);
-                int sn = (int)(isin(s->f1C) * (float)h);
-                w[1] = 3;
-                w[0] = 0x100010;
-                w[3] = 0xD;
-                w[2] = (unsigned long long)z << 32 | (y - sn) << 16 | (x - c * 2);
-                w[5] = 3;
-                w[4] = ((tex->height - 1) << 20) | 0x10;
-                w[7] = 0xD;
-                w[6] = (unsigned long long)z << 32 | (y - c) << 16 | (x + sn * 2);
-                w[9] = 3;
-                w[8] = ((tex->width - 1) << 4) | 0x100000;
-                w[11] = 5;
-                w[10] = (unsigned long long)z << 32 | (y + sn) << 16 | (x - sn * 2);
-                w[13] = 3;
-                w[12] = ((tex->width - 1) << 4) | ((tex->height - 1) << 20);
-                w[15] = 5;
-                w[14] = (unsigned long long)z << 32 | (y + c) << 16 | (x + c * 2);
-                w += 16;
+                int c = (int)(icos(s->f1C) * h);
+                int sn = (int)(isin(s->f1C) * h);
+                pk.setReg(GS_UV, 0x100010);
+                putPoint3(pk, x - c * 2, y - sn, z);
+                pk.setReg(GS_UV, ((tex->width - 1) << 4) | 0x100000);
+                putPoint3(pk, x + sn * 2, y - c, z);
+                pk.setReg(GS_UV, ((tex->height - 1) << 20) | 0x10);
+                putPoint(pk, x - sn * 2, y + c, z);
+                pk.setReg(GS_UV, ((tex->width - 1) << 4) | ((tex->height - 1) << 20));
+                putPoint(pk, x + c * 2, y + sn, z);
             } else {
-                w[1] = 3;
-                w[0] = 0x100010;
-                w[3] = 5;
-                w[2] = (unsigned long long)z << 32 | (y - h) << 16 | (x - h * 2);
-                w[5] = 3;
-                w[4] = ((tex->width - 1) << 4) | ((tex->height - 1) << 20);
-                w[7] = 5;
-                w[6] = (unsigned long long)z << 32 | (y + h) << 16 | (x + h * 2);
-                w += 8;
+                pk.setReg(GS_UV, 0x100010);
+                putPoint(pk, x - h * 2, y - h, z);
+                pk.setReg(GS_UV, ((tex->width - 1) << 4) | ((tex->height - 1) << 20));
+                putPoint(pk, x + h * 2, y + h, z);
             }
         }
-        w[0] = 0x3131757531317575ull;
-        w[1] = 0x44;
-        w += 2;
-        *g |= (((char *)w - (char *)g) >> 3) - 2 >> 1;
-        *(unsigned *)p |= ((char *)w - (char *)p - 4) >> 4;
-        unsigned char *e = (unsigned char *)w;
-        while ((int)e & 0xF)
-            *e++ = 0;
+        pk.setReg(GS_DIMX, 0x3131757531317575L);
+        pk.closeGif();
+        pk.closeDirect();
+        pk.align();
+        pk.closeDma();
         unsigned long long *list = glistp;
-        *list = (((char *)e - (char *)list) >> 3) - 2 >> 1 | 0x10000000;
-        glistp = (unsigned long long *)e;
+        glistp = (unsigned long long *)pk.end();
         drawAddToList(list, mode ? 4 : 3, tex, 0, 0);
     }
 }

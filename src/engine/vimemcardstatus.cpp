@@ -54,7 +54,7 @@ extern int sMemCardInitialized;
 extern int sAsyncFd;
 extern int sAsyncMode;
 
-VIIconDefinition sIconDefinition;
+static VIIconDefinition sIconDefinition;
 
 int VIMemCardIsPrepared();
 int VIMemCardPad(int room);

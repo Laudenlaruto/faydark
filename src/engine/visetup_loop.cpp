@@ -7,6 +7,8 @@ void VISplashFxFree();
 int McErrSyncIdle(class VIPad *pad);
 void McErrSyncSet(const VIVect2I &at, int screen);
 extern int net_status[4];
+extern long sLastTickTime;
+extern int last_tick __asm__("last_tick.2238");    // OnTick()'s own
 
 class VITimer {
 public:
@@ -100,6 +102,7 @@ public:
 
 class VIWndPatcher : public VIWnd {
 public:
+    void SetProgress(float progress);
     int Init();
     void Free();
 
@@ -126,7 +129,9 @@ class VIWndLegal : public VIWnd {
 public:
     void Free();
 
-    int unknown4[17];
+    int unknown4[15];
+    float progress;         // 0x40: of the files of the start
+    float moreProgress;     // 0x44
     int done;               // 0x48
     int unknown4C[5];
 };
@@ -138,6 +143,7 @@ public:
     int MainLoopEnd();
     void RestartConnect();
     int OnFile(const char *name);
+    int OnTick(int percent);
     int HandleMemCardAbnormal();
     void StopAmbientSoundtrack();
 
@@ -194,6 +200,30 @@ int VISetup::OnFile(const char *name)
             MainLoopBegin();
             MainLoopEnd();
         }
+    }
+    return 1;
+}
+
+// How far the start has come, on the screen of the patcher; at least every 60 milliseconds a frame.
+int VISetup::OnTick(int percent)
+{
+    float progress = legal.progress * 0.2f;
+    if (percent)
+        progress += percent * 0.01f * 0.6f;
+    if (percent == 100)
+        progress += legal.moreProgress * 0.2f;
+    progress = progress >? 0.0f;
+    progress = progress <? 1.0f;
+    percent = (int)(progress * 100.0f);
+    patcher.SetProgress(progress);
+    int passed = VITimer::GetTime() - sLastTickTime;
+    if (percent != last_tick || passed > 60) {
+        MainLoopBegin();
+        MainLoopEnd();
+        MainLoopBegin();
+        MainLoopEnd();
+        last_tick = percent;
+        sLastTickTime = VITimer::GetTime();
     }
     return 1;
 }

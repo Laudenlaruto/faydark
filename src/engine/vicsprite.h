@@ -49,6 +49,9 @@ class VICamera;
 class VICollide;
 class VISoundDevice;
 struct VITrailFx;
+#ifdef VICSPRITE_EVENTS          // for the files that play its sounds and animations
+enum VISOUNDCLASS { VISOUNDCLASS_0 };
+#endif
 
 void VITrailFxEnd(VITrailFx *trail);
 
@@ -69,6 +72,13 @@ public:
     int Stop(int handle);
     int ShareSound(int sound);
     int ReleaseSound(int sound, VIDictionary &dictionary);
+#ifdef VICSPRITE_EVENTS
+    int Play(int sound, int priority, VISOUNDCLASS soundClass);
+    int IsPlaying(int handle);
+    void SetPan(int handle, float pan);
+    void SetVolume(int handle, float volume);
+    void SetPitch(int handle, int pitch);
+#endif
 };
 
 class VIMaterial {
@@ -205,7 +215,12 @@ struct VIHSpriteNode {
 };
 
 struct VIHSpriteTrigger {
+#ifdef VICSPRITE_EVENTS
+    unsigned int id;            // 0x00
+    int unknown4[3];
+#else
     int unknown0[2];
+#endif
 };
 
 struct VIHSpriteFrame {
@@ -227,6 +242,18 @@ public:
     int SetPlayFrame(int play, float frame, VIScene &scene);
     int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
     int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
+#ifdef VICSPRITE_EVENTS
+    int HasTripped(int i);
+    int ResetTrigger(int i);
+    int FindTrigger(int id, int &index);
+    int IsBlendComplete(int i, VIScene &scene);
+    int ErasePlay(int index, VIScene &scene);
+    int FreezePlayback(int index, VIScene &scene);
+    int IsPlaybackStopped(int i);
+    int StopPlayback(int play, VIScene &scene);
+    int AddInterpolatedPlay(int animation, VIPlaybackType type, float speed, int time, VIScene &scene);
+    int AddInterpolatedPlayWithSync(int animation, int with, int time, VIScene &scene);
+#endif
 
     VIVector<VIHSpriteNode> nodes;      // 0x040
     VIVector<VIMatrix44> matrices;      // 0x04C
@@ -247,11 +274,26 @@ public:
     int unknown188[2];
 };
 
+#ifdef VICSPRITE_EVENTS
+struct VICSpritePartEmitter {
+    int definition;             // 0x000: -1 for none
+    int unknown4[3];
+    int emitter[248];           // 0x010: a VIParticleEmitter
+    int bound;                  // 0x3F0: 1 if an event of an animation starts it
+    int unknown3F4[3];
+    VICSpriteAnimID animation;  // 0x400
+    unsigned int trigger;       // 0x404
+    int unknown408[2];
+    long started;               // 0x410
+    int unknown418[2];
+};
+#else
 struct VICSpritePartEmitter {
     int definition;             // 0x00: -1 for none
     int unknown4[3];
     VIParticleEmitter emitter;  // 0x10
 };
+#endif
 
 class VICSprite : public VIHSprite {
 public:
@@ -282,7 +324,11 @@ public:
     struct Playing {
         VICSpriteAnimID animation;  // 0x00
         int play;               // 0x04: -1 for none
+#ifdef VICSPRITE_EVENTS
+        VIPlaybackType f8;
+#else
         int f8;
+#endif
         int sound;              // 0x0C: -1 for none
     };
     struct Sound {
@@ -317,6 +363,19 @@ public:
     int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
     int Share(VIScene &scene, VIRaster *raster);
 
+#ifdef VICSPRITE_EVENTS
+    int Process(VICamera &camera, const VIVect3 &at, VIScene &scene);
+    int SetAnimation(VICSpriteAnimID animation, int half, VIScene &scene);
+    int SetItemAction(int slot, VIScene &scene);
+    int CalcVolumeAndPan(VICamera &camera, const VIVect3 &at, float &volume, float &pan);
+
+    // BPU and BPL: of the upper and the lower half of the body
+    static const unsigned int PrimSoundRefID, PrimSoundBPURefID, PrimSoundBPLRefID;
+    static const unsigned int SecSoundRefID, SecSoundBPURefID, SecSoundBPLRefID;
+    static const unsigned int Particle1RefID, Particle1BPURefID, Particle1BPLRefID;
+    static const unsigned int Particle2RefID, Particle2BPURefID, Particle2BPLRefID;
+
+#endif
     VIArray<VICSpritePartEmitter> &Emitters() { return emitters; }
     const float &AnimSpeed(VICSpriteAnimID id) const { return animations[id].speed; }
     const VIPlaybackType &AnimType(VICSpriteAnimID id) const { return animations[id].type; }
