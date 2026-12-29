@@ -25,55 +25,47 @@ int MemcpyS(NetClient *client, void *dst, int *buf, int word, int size);
 int WaitGetAddressAutoUpIf(NetClient *client, int *buf, int *id, int count, void *address);
 int WaitGetAddressNoAutoUpIf(NetClient *client, int *buf, int *id, int count, void *address);
 
-#ifdef NONMATCHING
-/* Not matching: the three size registers are allocated in another order. */
 int CallRpc(NetClient *client, int fno, int *buf, int ssize, int rsize)
 {
-    int size;
+    int size = client->size;
+    int send = (ssize + 63) & ~63;
+    int recv = (rsize + 63) & ~63;
 
-    ssize = (ssize + 63) & ~63;
-    rsize = (rsize + 63) & ~63;
-    size = client->size;
-    if (size < ssize || size < rsize) {
+    if (size < send || size < recv) {
         scePrintf(D_0047BE90);
-        scePrintf(D_0047BEC8, fno, ssize, rsize, size);
+        scePrintf(D_0047BEC8, fno, send, recv, size);
         return -0x21F;
     }
-    return sceSifMCallRpc(client, fno, 0, buf, ssize, buf, rsize, 0, 0);
+    return sceSifMCallRpc(client, fno, 0, buf, send, buf, recv, 0, 0);
 }
-#endif
 
-#ifdef NONMATCHING
-/* Not matching: retail moves the arguments before loading the buffer size. */
 int MemcpyD(NetClient *client, int *buf, int word, const void *src, int size)
 {
-    int offset = word * 4;
-    int rest = client->size - offset;
+    int rest;
 
+    word *= 4;
+    rest = client->size - word;
     if (src != 0) {
         if (size < 0 || rest < size)
             return -0x21F;
-        memcpy(buf + word, src, size);
+        memcpy((char *)(word + (int)buf), src, size);
     }
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Not matching: retail moves the arguments before loading the buffer size. */
 int MemcpyS(NetClient *client, void *dst, int *buf, int word, int size)
 {
-    int offset = word * 4;
-    int rest = client->size - offset;
+    int rest;
 
+    word *= 4;
+    rest = client->size - word;
     if (dst != 0) {
         if (size < 0 || rest < size)
             return -0x21F;
-        memcpy(dst, buf + word, size);
+        memcpy(dst, (char *)(word + (int)buf), size);
     }
     return 0;
 }
-#endif
 
 int StrcpyD(NetClient *client, int *buf, int word, const char *src)
 {

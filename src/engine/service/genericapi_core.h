@@ -1,0 +1,221 @@
+// GenericAPI: the client's side of the request/response protocol under the online service. These files use the library's own containers and strings
+// (src/lib/libstdc++-2.95.3), as retail's code shows.
+#pragma once
+#include <string>
+#include <vector>
+#include <queue>
+#include <map>
+
+typedef basic_string<char> String;
+typedef basic_string<unsigned short> WString;
+
+extern "C" long time(long* result);
+
+namespace Base {
+
+class ByteStream {
+public:
+    class Data;
+
+    class ReadIterator {
+    public:
+        ReadIterator();
+        ReadIterator(const ReadIterator& other);
+        ~ReadIterator();
+        ReadIterator& operator=(const ReadIterator& other)
+        {
+            if (&other != this) {
+                pos = other.pos;
+                stream = other.stream;
+            }
+            return *this;
+        }
+
+        int pos;                // 0x00
+        const ByteStream* stream; // 0x04
+    };
+
+    ByteStream();
+    ByteStream(const unsigned char* data, unsigned int size);
+    virtual ~ByteStream();
+
+    const ReadIterator& begin() const { return first; }
+    void put(const void* src, unsigned int n);
+    void get(void* dst, ReadIterator& it, unsigned long n) const;
+
+    int f0;
+    ReadIterator first;         // 0x04
+    Data** data;                // 0x0C
+    unsigned int size;          // 0x10
+    int f14;
+};
+
+// The numbers go over the wire in this machine's own order.
+template <class T> inline T fromWire(T v) { return v; }
+template <class T>
+inline void get(ByteStream::ReadIterator& it, T& v)
+{
+    it.stream->get(&v, it, sizeof(v));
+    it.pos += sizeof(v);
+    v = fromWire(v);
+}
+
+}
+
+// A connection of the engine's TCP library, as far as it is used here.
+class TcpConnection;
+
+class TcpConnectionHandler {
+public:
+    virtual void OnRoutePacket(TcpConnection* connection, const unsigned char* data, int size) = 0;
+    virtual void OnTerminated(TcpConnection* connection) = 0;
+};
+
+class TcpConnection {
+public:
+    enum State { StateConnecting, StateConnected, StateDisconnected };
+
+    void Release();
+    void Disconnect(bool now);
+    void Send(const char* data, unsigned int size);
+
+    char pad0[0x10];
+    int state;                  // 0x10
+    TcpConnectionHandler* handler; // 0x14
+};
+
+class TcpManager {
+public:
+    struct TcpParams {
+        TcpParams();
+        TcpParams(const TcpParams& other);
+
+        unsigned short port;    // 0x00
+        char pad2[0x44 - 2];
+        int f44;                // 0x44
+        int f48;                // 0x48
+        int f4C;                // 0x4C
+        char pad50[0x58 - 0x50];
+        int f58;                // 0x58
+        int f5C;                // 0x5C
+        int f60;                // 0x60
+        char pad64[0x70 - 0x64];
+    };
+
+    TcpManager(const TcpParams& params);
+    TcpConnection* EstablishConnection(const char* host, unsigned short port, unsigned int timeout);
+    void GiveTime(unsigned int a, unsigned int b, unsigned int c);
+    void Release();
+
+    char pad0[0xCC];
+};
+
+namespace GenericAPI {
+
+class GenericAPICore;
+
+class GenericMessage {
+public:
+    GenericMessage(short type);
+    virtual ~GenericMessage();
+
+    short type;                 // 0x00
+};
+
+class GenericRequest : public GenericMessage {
+public:
+    GenericRequest(short type);
+    virtual ~GenericRequest();
+    virtual void pack(Base::ByteStream& stream) = 0;
+
+    void setTrack(unsigned int newTrack) { track = newTrack; }
+    unsigned int getTrack() const { return track; }
+    void setTimeout(long newTimeout) { timeout = newTimeout; }
+    long getTimeout() const { return timeout; }
+
+    unsigned int track;         // 0x08
+    int fC;                     // 0x0C
+    long timeout;               // 0x10
+};
+
+class GenericResponse : public GenericMessage {
+public:
+    GenericResponse(short type, unsigned int code, void* context);
+    virtual ~GenericResponse();
+    virtual void unpack(Base::ByteStream::ReadIterator& it) = 0;
+
+    void setTrack(unsigned int newTrack) { track = newTrack; }
+    unsigned int getTrack() const { return track; }
+    void setTimeout(long newTimeout) { timeout = newTimeout; }
+    long getTimeout() const { return timeout; }
+
+    unsigned int track;         // 0x08
+    unsigned int result;        // 0x0C
+    void* context;              // 0x10
+    long timeout;               // 0x18
+};
+
+class GenericConnection : public TcpConnectionHandler {
+public:
+    GenericConnection(const char* host, short port, GenericAPICore* core, unsigned int connectTimeout, unsigned int a5, unsigned int a6, unsigned int a7,
+                      unsigned int a8, unsigned int a9, unsigned int a10);
+    virtual void OnRoutePacket(TcpConnection* connection, const unsigned char* data, int size);
+    virtual void OnTerminated(TcpConnection* connection);
+    virtual ~GenericConnection();
+
+    void process();
+    void changeHostPort(const char* host, short port);
+    void disconnect();
+    void Send(Base::ByteStream& stream);
+    int isConnected() { return connected; }
+
+    int connected;              // 0x04
+    GenericAPICore* core;       // 0x08
+    TcpManager* manager;        // 0x0C
+    TcpConnection* connection;  // 0x10
+    String host;                // 0x14
+    String nextHost;            // 0x18
+    short port;                 // 0x1C
+    short nextPort;             // 0x1E
+    unsigned int lastTrack;     // 0x20
+    int state;                  // 0x24
+    long timeout;               // 0x28
+    unsigned int connectTimeout; // 0x30
+};
+
+class GenericAPICore {
+public:
+    GenericAPICore(const char* host, short port, unsigned int timeout, unsigned int a4, unsigned int a5, unsigned int a6, unsigned int a7, unsigned int a8,
+                   unsigned int a9, unsigned int a10);
+    GenericAPICore(const char** hosts, const short* ports, unsigned int count, unsigned int timeout, unsigned int a4, unsigned int a5, unsigned int a6,
+                   unsigned int a7, unsigned int a8, unsigned int a9, unsigned int a10);
+    virtual ~GenericAPICore();
+    virtual void responseCallback(short type, Base::ByteStream::ReadIterator& it) = 0;
+    virtual void responseCallback(GenericResponse* response) = 0;
+    virtual void OnDisconnect(const char* host, short port) = 0;
+    virtual void OnConnect(const char* host, short port) = 0;
+
+    int submitRequest(GenericRequest* request, GenericResponse* response);
+    void process();
+    void suspendProcessing() { suspended = 1; }
+    void resumeProcessing() { suspended = 0; }
+    GenericConnection* getNextActiveConnection();
+    void changeHostPort(unsigned int index, const char* host, short port);
+
+    typedef vector<GenericConnection*> Connections;
+    typedef map<unsigned int, GenericResponse*> Responses;
+    typedef pair<GenericRequest*, GenericResponse*> Exchange;
+
+    Connections connections;    // 0x00
+    Responses responses;        // 0x0C
+    queue<Exchange> requests;   // 0x18
+    unsigned int nextTrack;     // 0x40
+    long f48;                   // 0x48
+    unsigned int waiting;       // 0x50: requests that are not sent yet
+    unsigned int sent;          // 0x54: requests that wait for their response
+    unsigned int timeout;       // 0x58
+    int suspended;              // 0x5C
+    unsigned int current;       // 0x60
+};
+
+}

@@ -79,7 +79,7 @@ typedef struct _sif_serve_data {
 typedef struct _sif_queue_data {
     int key;                    /* 0x00: the serving thread */
     int active;                 /* 0x04 */
-    sceSifServeData *link;      /* 0x08 */
+    struct _sif_serve_data *link;      /* 0x08 */
     sceSifServeData *start;     /* 0x0C */
     sceSifServeData *end;       /* 0x10 */
     struct _sif_queue_data *next;       /* 0x14 */
@@ -469,8 +469,6 @@ void sceSifSetRpcQueue(sceSifQueueData *qd, int key)
     EIntr();
 }
 
-#ifdef NONMATCHING
-/* 42 of 50: store order. Retail clears next and link first, then loads qd->link between the stores. */
 void sceSifRegisterRpc(sceSifServeData *sd, u_int sid, sceSifRpcFunc func, void *buff, sceSifRpcFunc cfunc,
                        void *cbuff, sceSifQueueData *qd)
 {
@@ -495,7 +493,6 @@ void sceSifRegisterRpc(sceSifServeData *sd, u_int sid, sceSifRpcFunc func, void 
     }
     EIntr();
 }
-#endif
 
 sceSifServeData *sceSifRemoveRpc(sceSifServeData *sd, sceSifQueueData *qd)
 {

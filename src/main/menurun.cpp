@@ -17,12 +17,9 @@ static inline void menuSound(char *name)
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004844F0, name), 0, 1.0f);
 }
 
-static inline bool menuLineLocked(Menu *line) { return line->color == 5 || (line->flags & 1); }
-
-#ifdef NONMATCHING
-// Draft. Runs the menu for a frame: it fades in, then the pad (the given one, or all four ORed) moves the selection over the
-// lines that can be selected and changes the selected line's value (left/right on ints, floats, sliders and on/off lines, the
-// accept button on on/off lines). Returns the selected line, and tells in *changed whether it moved.
+// Runs the menu for a frame: it fades in, then the pad (the given one, or all four ORed) moves the selection over the lines that can be selected and
+// changes the selected line's value (left/right on ints, floats, sliders and on/off lines, the accept button on on/off lines). Returns the selected
+// line, and tells in *changed whether it moved.
 int menuRun(Menu *menu, struct pad *p, int *changed)
 {
     int n = 0;
@@ -30,21 +27,21 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
         n++;
     int pressed = 0;
     int held = 0;
-    int state = menu[n].color;
-    int selected = state & 0x7F;
+    int selected = menu[n].color & 0x7F;
+    int previous = menu[n].color >> 8;
     int old = selected;
     t_004844E8 += 0.202999f;
     if (t_004844E8 >= 1.0f)
         t_004844E8 = 1.0f;
     if (t_004844E8 >= 1.0f) {
-        if (p) {
-            held = p->buttons;
-            pressed = p->repeat;
-        } else {
+        if (!p) {
             for (int i = 0; i < 4; i++) {
                 pressed |= pad[i].repeat;
                 held |= pad[i].buttons;
             }
+        } else {
+            pressed = p->repeat;
+            held = p->buttons;
         }
         int dir = 0;
         if (pressed & 0x101000) {
@@ -55,102 +52,94 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
             selected++;
             dir = 1;
         }
-        int last = n - 1;
         if (selected < 0)
             selected = 0;
-        if (selected > last)
-            selected = last;
-        while (dir) {
-            if (!menuLineLocked(&menu[selected]))
-                break;
+        if (selected > n - 1)
+            selected = n - 1;
+        while (dir && (menu[selected].color == 5 || (menu[selected].flags & 1))) {
             selected += dir;
             if (selected < 0) {
                 selected = 0;
                 break;
             }
-            if (selected > last) {
-                selected = last;
+            if (selected > n - 1) {
+                selected = n - 1;
                 break;
             }
         }
-        if (menuLineLocked(&menu[selected])) {
+        if (menu[selected].color == 5 || (menu[selected].flags & 1)) {
             selected = old;
-            if (menuLineLocked(&menu[selected]))
+            if (menu[selected].color == 5 || (menu[selected].flags & 1))
                 selected = 0;
         }
         if (selected != old && gameBailFromGameLoop != 0x65)
             menuSound(D_00464450);
         if (pressed & 0x408000) {
-            Menu *line = &menu[selected];
-            switch (line->color) {
+            switch (menu[selected].color) {
+            case 0:
+                break;
             case 1:
-                (*line->value)--;
+                (*menu[selected].value)--;
                 menuSound(D_00464450);
                 break;
             case 2:
-                *(float *)line->value -= 0.1f;
+                *(float *)menu[selected].value -= 0.1f;
                 menuSound(D_00464450);
                 break;
             case 3:
-                *line->value = *line->value == 0;
+                *menu[selected].value = !*menu[selected].value;
                 menuSound(D_00464450);
                 break;
             }
         }
         if (held & 0x408000) {
-            Menu *line = &menu[selected];
-            if (line->color == 4) {
-                float *v = (float *)line->value;
-                *v -= 0.008333333f;
-                if (*v < 0.0f)
-                    *v = 0.0f;
+            if (menu[selected].color == 4) {
+                *(float *)menu[selected].value -= 0.008333333f;
+                if (*(float *)menu[selected].value < 0.0f)
+                    *(float *)menu[selected].value = 0.0f;
             }
         }
         if (held & 0x802000) {
-            Menu *line = &menu[selected];
-            if (line->color == 4) {
-                float *v = (float *)line->value;
-                *v += 0.008333333f;
-                if (*v > 1.0f)
-                    *v = 1.0f;
+            if (menu[selected].color == 4) {
+                *(float *)menu[selected].value += 0.008333333f;
+                if (*(float *)menu[selected].value > 1.0f)
+                    *(float *)menu[selected].value = 1.0f;
             }
         }
         if (pressed & padAcceptButton) {
-            Menu *line = &menu[selected];
-            if (line->color == 3) {
-                *line->value = *line->value == 0;
-                menuSound(D_00464468);
+            if (menu[selected].color == 3) {
+                *menu[selected].value = !*menu[selected].value;
+                soundPlaySequence((AnimationHeader *)lumpFindResource(D_004844F0, D_00464468), 0, 1.0f);
             }
         }
         if (pressed & 0x802000) {
-            Menu *line = &menu[selected];
-            switch (line->color) {
-            case 3:
-                *line->value = *line->value == 0;
-                menuSound(D_00464450);
+            switch (menu[selected].color) {
+            case 0:
                 break;
             case 1:
-                (*line->value)++;
+                (*menu[selected].value)++;
                 menuSound(D_00464450);
                 break;
             case 2:
-                *(float *)line->value += 0.1f;
+                *(float *)menu[selected].value += 0.1f;
+                menuSound(D_00464450);
+                break;
+            case 3:
+                *menu[selected].value = !*menu[selected].value;
                 menuSound(D_00464450);
                 break;
             }
         }
-        int previous = (state >> 8) << 8;
         if (selected != old) {
             t_004844E8 = 0.0f;
-            previous = old << 8;
+            previous = old;
         }
-        menu[n].color = selected | previous;
+        menu[n].color = selected | previous << 8;
     }
     if (changed)
         *changed = old != selected;
     return selected;
 }
-#endif
 
 // Matched by the permuter farm (6 changed lines from the draft).
 unsigned int lerpColor(unsigned int a, unsigned int b, float t) {

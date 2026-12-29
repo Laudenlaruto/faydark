@@ -1168,3 +1168,6 @@ inline of its own (`area(r)`).
 - The compiler orders some tables by the memory addresses of names: an unrelated declaration can change a function (viwndgenericrenderer_key.cpp: do not touch its declarations).
 - An address that is split oddly (this+8, then +0x1A0) means the layout of the struct is wrong.
 - A literal given to an inlined function is loaded late only if the parameter is const, in the class's declaration too.
+
+- **Containers and strings of the engine:** include the real <string>, <vector>, <map>, <queue> (src/lib/libstdc++-2.95.3) instead of extracts. Put the user of a container into the same file, in retail's order: which small
+  functions are expanded in the instances depends on it. The real type matters: GenericAPICore's list is a queue<>, not a deque<>.
