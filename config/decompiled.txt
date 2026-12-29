@@ -13949,3 +13949,4 @@ iatan2__Fff src/main/evalhermite3d.cpp
 lumpLoadGlob__FPc src/main/resource.cpp
 GetAsciiCode                                  src/lib/lgkbm/lgkbdread.c
 GetInput__9VIConsolePiPvi                     src/engine/viconsole_input.cpp
+sceGsResetGraph                               src/lib/sce/libgraph.c
