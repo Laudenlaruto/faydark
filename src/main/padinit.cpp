@@ -218,6 +218,7 @@ static inline float bitValue(int b, int m)
 {
     return (b & m) ? 1.0f : 0.0f;
 }
+
 void padProcessData(struct pad *p, padUnprocessedData *raw, padStateData *state)
 {
     int last = state->buttons;

@@ -129,8 +129,8 @@ inline void clearMenu(screenStruct *s)
     s->f40 = 0;
 }
 
-// Draft, all 1283 instructions: left is where `mode = 2` is scheduled after a stone was worked in. In retail it stays between the calls
-// of msgInvItemSetAttributes and msgInventoryGridDropItem, ours goes above both; the reload registers of the rest follow from it.
+// Draft, 1273 of 1280 with an empty debug macro between msgInvItemSetAttributes and msgInventoryGridDropItem (retail keeps the store of
+// `mode`, 0x128c, between those two calls; without the macro it goes above both). Left: retail reads s->f68 before that store.
 // Runs the item grid of a screen of player `p` for a frame. `mode`: 0 buying, 1 selling, 2 the inventory, 3 the inventory while a
 // stone is chosen that is to be worked into the item picked next; `side` is the half of the screen. The cell under the mouse is what
 // the buttons act on.
@@ -149,7 +149,7 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
     if (visible < 0)
         visible = 0;
     if (!shopDisableMouse[side] && !shopMouseDecay[side] && !hideAbilityAdjustMouse[side] && (pd->pressed & padBackButton)
-        && !multiHelpMessageOn[p] && !helpMessageOn && !sellMode[side]) {
+            && !multiHelpMessageOn[p] && !helpMessageOn && !sellMode[side]) {
         if (netPlayerIsLocal(p))
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_shop_back.anm"), 0, 1.0f);
         if (mode < 2) {
@@ -270,10 +270,10 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                             x = 160;
                         shopMouseDecay[side] = 100;
                         answer = hudRunYesNo(textGetString("AreYouSure"), -150, p, x, 0);
-                        if (answer != 2) {
+                        if (answer == 2) {
+                        } else if (answer == 1) {
                             shopMouseDecay[side] = 0;
-                            if (answer == 1)
-                                sellMode[side] = 0;
+                            sellMode[side] = 0;
                         }
                     }
                     if (answer >= 2) {
@@ -365,7 +365,7 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                     s->f60 = it;
                     if (pd->pressed & equipButton) {
                         if (it->suffix == 0xFF && it->entry->armorKind != 8 && (it->entry->category == 0 || it->entry->category == 1)
-                            && !(it->flags & 0x1000000)) {
+                                && !(it->flags & 0x1000000)) {
                             char text[208];
                             int k;
                             for (k = 0; combineTable[k].name; k++) {
@@ -393,17 +393,18 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                             if (!done)
                                 return;
                             msgInvItemSetAttributes(p, s->f50, combineTable[k].text[it->entry->category], &((PlayerPages *)&player[p])->pages[s->f50].items[it->pad22]);
-                            mode = 2;
+                            do {} while (0);        // a debug macro that is empty here
                             msgInventoryGridDropItem(p, s->f64->pad22, s->f64->entry->category, s->f68, s->f6C, side, 2);
+                            mode = 2;
                             playerRecomputeWeight(p);
                             s->f58 = 0;
                         } else {
                             if (it->suffix != 0xFF) {
-                            unsigned short *title = textGetString("CantCombineTitle");
-                            multiHudAddHelpMessage(p, title, textGetString("CantCombineMagic"), side);
+                                unsigned short *title = textGetString("CantCombineTitle");
+                                multiHudAddHelpMessage(p, title, textGetString("CantCombineMagic"), side);
                             } else {
-                            unsigned short *title = textGetString("CantCombineTitle");
-                            multiHudAddHelpMessage(p, title, textGetString("CantCombine"), side);
+                                unsigned short *title = textGetString("CantCombineTitle");
+                                multiHudAddHelpMessage(p, title, textGetString("CantCombine"), side);
                             }
                             if (netPlayerIsLocal(p))
                                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_shop_nobuy.anm"), 0, 1.0f);

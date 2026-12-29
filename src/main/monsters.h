@@ -287,7 +287,7 @@ public:
 #if defined(WRAITH_RUN) || defined(SKELETON_CTOR)  // skeletonctor.cpp
     Skeleton(Point3 at, short h, char **tags, char *name, int kind);
 #endif
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(SKELETON_CPP)      // skeleton.cpp, skeletonleader.cpp
     int bIsCircular(Skeleton *a, Skeleton *b);
     void findLeader();
     void followLeader();

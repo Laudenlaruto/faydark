@@ -224,7 +224,7 @@ void Skelight::initWeapon()
     }
 }
 
-#ifdef NONMATCHING
+// Sets up its kind (fD0, 0 to 4) with the arms that it has (f3C8): its size, which attributes its blows have and what glows about it.
 void Skeleton::initType(bool flag)
 {
     setParameters(1.3f, 1.2f, 1.0f, 1.0f, 1.0f, !flag);
@@ -275,7 +275,7 @@ void Skeleton::initType(bool flag)
         }
         break;
     case 3:
-        if (f3C8 == 3)
+        if (f3C8 == 4)
             glowType = 2;
         break;
     case 4:
@@ -284,7 +284,6 @@ void Skeleton::initType(bool flag)
         break;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 void *blockAlloc(int size);
@@ -491,117 +490,12 @@ void Skelight::setState(int newState)
     state = newState;
 }
 
-// Picks the nearest skeleton in front of it (within 120 units, not itself, without a leader, not circular) as its leader and
-// links the two lists (0x3C4 of the leader, 0x3C0 of itself).
-// Draft, not matching (0x240 against 0x244 bytes, gcc takes an extra float register for the hoisted 0.5f).
-#ifdef NONMATCHING
-void Skeleton::findLeader()
-{
-    GameObject *found[32];
-    Point3 hi, lo;
-    Skeleton *leader = 0;
-    float best = 120.0f;
-    int i = 0;
-    lo.x = pos.x - 200.0f;
-    lo.y = pos.y - 200.0f;
-    lo.z = pos.z - 200.0f;
-    hi.x = pos.x + 200.0f;
-    hi.y = pos.y + 200.0f;
-    hi.z = pos.z + 200.0f;
-    objectFindInBox(lo, hi, found, 32);
-    for (; found[i]; i++) {
-        if (!(typeid(*found[i]) == typeid(Skeleton)))
-            continue;
-        if (found[i] == this)
-            continue;
-        if (*(int *)((char *)found[i] + 0x3C4))
-            continue;
-        if (bIsCircular((Skeleton *)found[i], this))
-            continue;
-        Point3 d;
-        d.x = found[i]->pos.x - pos.x;
-        d.y = found[i]->pos.y - pos.y;
-        d.z = (found[i]->pos.z + *(float *)((char *)found[i] + 0x20) * 0.5f) - (pos.z + *(float *)((char *)this + 0x20) * 0.5f);
-        short a = 0x4000 - iatan2(d.x, d.y);
-        if ((unsigned)(a - 1) >= 0x1FFF) {
-            if (a >= 0)
-                continue;
-            if (a < -0x4E1F)
-                continue;
-        }
-        Point3 *p = &pos;
-        Point3 *q = &found[i]->pos;
-        float dx = p->x - q->x;
-        float dist = dx * dx + (p->y - q->y) * (p->y - q->y);
-        if (dist < best) {
-            leader = (Skeleton *)found[i];
-            best = dist;
-        }
-    }
-    if (leader) {
-        listOnewayLink((ListHead *)((char *)leader + 0x3C4), (ListHead *)this, this);
-        listOnewayLink((ListHead *)((char *)this + 0x3C0), (ListHead *)leader, leader);
-    }
-}
-#endif
-
 // Hurt by anything but another skeleton.
 void Skeleton::msg_hurt(float damage, GameObject *from, int kind)
 {
     if (from && typeid(*from) != typeid(Skeleton))
         Creature::msg_hurt(damage, from, kind);
 }
-
-#ifdef NONMATCHING
-#include "list.h"
-#include "vec.h"
-extern "C" float sqrtf(float);
-void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0, unsigned char r1,
-            unsigned char g1, unsigned char b1, unsigned char a1, float width);
-
-// Walks to a spot 48 units behind its leader (at its side when the leader is more than 0x1FFF off to one side), then
-// turns towards a point 10 units ahead of the leader and steps towards the spot (50 units) when it is more than 2 away and
-// nearer to it than to the leader; a blue debug line marks the spot behind.
-void Skeleton::followLeader()
-{
-    Point3 move(0.0f, 0.0f, 0.0f);
-    ListNode *node = *(ListNode **)((char *)this + 0x3C0);
-    if (node) {
-        Skeleton *leader = (Skeleton *)node->object;
-        Point3 *lp = &leader->pos;
-        Point3 spot = *lp;
-        Point3 d(lp->x - pos.x, lp->y - pos.y,
-                 (lp->z + leader->height * 0.5f) - (pos.z + height * 0.5f));
-        if ((short)(0x4000 - iatan2(d.x, d.y)) >= -0x1FFF) {
-            spot.x += icos(leader->heading + 0x8000) * 48.0f;
-            spot.y += isin(leader->heading + 0x8000) * 48.0f;
-            P_Line(pos, spot, 0, 0, 255, 255, 0, 0, 255, 255, 0.0f);
-        } else {
-            spot.x += icos(leader->heading + 0x4000) * 48.0f;
-            spot.y += isin(leader->heading + 0x4000) * 48.0f;
-        }
-        float toSpot = sqrtf((pos.x - spot.x) * (pos.x - spot.x) + (pos.y - spot.y) * (pos.y - spot.y));
-        float toLeader = sqrtf((pos.x - lp->x) * (pos.x - lp->x) + (pos.y - lp->y) * (pos.y - lp->y));
-        if (2.0f < toSpot) {
-            move = Point3(spot.x - pos.x, spot.y - pos.y, spot.z - pos.z);
-            Point3 *m = &move;
-            float inv = 1.0f / sqrtf(m->x * m->x + m->y * m->y + m->z * m->z);
-            m->x *= inv;
-            m->y *= inv;
-            m->z *= inv;
-            m->x *= 50.0f;
-            m->y *= 50.0f;
-            m->z *= 50.0f;
-        }
-        turnToFace(0, Point3(pos.x + icos(leader->heading) * 10.0f, pos.y + isin(leader->heading) * 10.0f, pos.z));
-        if (toSpot < toLeader)
-            move2(move);
-    } else {
-        move2(move);
-    }
-}
-
-#endif
 
 // Enters a state: the animation blend comes from the skeleton's kind (f3C8) in skeletonResMap, 13 entries per kind.
 void Skeleton::setState(int newState)

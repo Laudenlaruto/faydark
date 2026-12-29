@@ -4,7 +4,11 @@
 
 // The Snowblind keyboard driver.
 struct VIConsoleKey {
+#ifdef VIKEYBOARD_READ            // vikeyboardread.cpp
+    unsigned char key;
+#else
     signed char key;
+#endif
     unsigned char flags;
 };
 
@@ -14,6 +18,10 @@ struct _lgKbdEvent {
     char pad06[2];
     unsigned short state;       // 0x08: bit 1 is the shift key
     unsigned short modifiers;   // 0x0A
+#ifdef VIKEYBOARD_READ
+    unsigned short pressed;     // 0x0C: 1 when it went down
+    unsigned short pad0E;
+#endif
 };
 
 // What the keyboard table remembers of a key.

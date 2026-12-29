@@ -88,6 +88,7 @@ int station_main(int mode, const char *host, char *user, char *password, const c
 
 class VILauncher {
 public:
+    void Free();
     void UnpreparePowerOff();
     int Station(int mode, const char *host, const char *a, const char *b, int port);
 
@@ -106,4 +107,71 @@ int VILauncher::Station(int mode, const char *host, const char *a, const char *b
 void VILauncher::UnpreparePowerOff()
 {
     unpreparePowerOff();
+}
+
+extern "C" {
+int printf(const char *format, ...);
+int WaitSema(int semaphore);
+int sceSifSearchModuleByName(const char *name);
+int sceDevctl(const char *device, int command, const void *argument, int argumentSize, void *result, int resultSize);
+int sceCdPowerOff(int *result);
+int scePadEnd(void);
+int sceMcEnd(void);
+int exitEzNetCnf(void);
+int exitEzNetCtl(void);
+int sceSifStopModule(int module, int size, const char *arguments, int *result);
+int sceSifUnloadModule(int module);
+}
+extern int sModuleId_011E5D20[16];
+
+// Waits for the button, stops the hard disk and the network adapter, and switches off.
+void PowerOffThread(void *argument)
+{
+    int result = 0;
+    printf("wait!\n");
+    WaitSema((int)argument);
+    if (sceSifSearchModuleByName("hdd") >= 0) {
+        if (sceDevctl("hdd:", 0x4807, 0, 0, 0, 0) == 3) {
+            while (sceDevctl("dev9x:", 0x4402, 0, 0, 0, 0) < 0)
+                ;
+        } else {
+            sceDevctl("pfs:", 0x5003, 0, 0, 0, 0);
+            while (sceDevctl("hdd:", 0x4806, 0, 0, 0, 0) < 0)
+                ;
+        }
+    } else {
+        while (sceDevctl("dev9x:", 0x4402, 0, 0, 0, 0) < 0)
+            ;
+    }
+    if (gPowerOffTerminate) {
+        gPowerOffTerminate = 0;
+        return;
+    }
+    while (!sceCdPowerOff(&result) || result)
+        ;
+    for (;;)
+        ;
+}
+
+void VILauncher::Free()
+{
+    unpreparePowerOff();
+    scePadEnd();
+    sceMcEnd();
+    printf("UNLOADING MODULES\n");
+    exitEzNetCnf();
+    exitEzNetCtl();
+    for (int i = 15; i >= 0; i--) {
+        if (sModuleId_011E5D20[i] >= 0) {
+            int stopped;
+            printf("unload %x\n", sModuleId_011E5D20[i]);
+            int error = sceSifStopModule(sModuleId_011E5D20[i], 0, 0, &stopped);
+            if (error < 0)
+                printf("stop failed %d\n", error);
+            error = sceSifUnloadModule(sModuleId_011E5D20[i]);
+            if (error < 0)
+                printf("unload failed %d\n", error);
+            sModuleId_011E5D20[i] = -1;
+        }
+    }
 }

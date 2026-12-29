@@ -50,33 +50,38 @@ void drawNewestQuickSpellMenu(int p, int a, int b, char c, long d);
 inline bool cameraFollows() { return gameCam->f34 == 1; }
 
 // The part of a bar that a potion will still fill, no further than the window of the player reaches.
-inline void drawPool(int p, int left, int bar, int span, float now, float max, float pool, int y0, int y1, unsigned int color)
-{
-    if (pool > 0.0f) {
-        float total = (int)(now + pool);
-        int from = (int)(now / max * span);
-        if (total > max)
-            total = (int)max;
-        int width = (int)(total / max * span) - from;
-        int right = left + width + (from + 8);
-        if (p == 0) {
-            if (right > 180)
-                right = 180;
-        } else if (p == 1) {
-            if (right > 605)
-                right = 605;
-        } else if (p == 2) {
-            if (right > 333)
-                right = 333;
-        } else {
-            if (right > 447)
-                right = 447;
-        }
-        rectangleDraw(bar + from, y0, right, y1, 6, color);
+#define DRAW_POOL(bar, now, max, pool, y0, y1, color) \
+    if ((pool) > 0.0f) { \
+        float total = (int)((now) + (pool)); \
+        int from = (int)((now) / (max) * span); \
+        if (total > (max)) \
+            total = (int)(max); \
+        int to = (int)(total / (max) * span); \
+        int first = (bar); \
+        int start = first + from; \
+        int offset = from + 8; \
+        int right = left + (to - from) + offset; \
+        if (p == 0) { \
+            if (right > 180) \
+                right = 180; \
+        } else if (p == 1) { \
+            if (right > 605) \
+                right = 605; \
+        } else if (p == 2) { \
+            if (right > 333) \
+                right = 333; \
+        } else { \
+            if (right > 447) \
+                right = 447; \
+        } \
+        rectangleDraw(start, y0, right, y1, 6, color); \
     }
-}
 
-// Draft, about 620 of 924 instructions: the flow and the numbers are retail's; the registers and the sums in drawPool are not yet.
+#define COLOR(r, g, b, a) (((b) | (((r) << 16) | ((g) << 8))) | ((a) << 24))
+
+// Draft, the same length as retail and exact up to 0xA28 of 0xE6C (but for the place of three arguments there): left are the scratch registers of
+// the loop over the icons, which go round in the same order as in retail, two further on; it starts with the set-up before the loop, where
+// retail loads the address of iconAlpha (0xA7C) and of the icon places (0xA8C) earlier.
 // The status bar of player `p`: health, experience and mana as bars (what a potion will still give in a paler colour), the name, the
 // level and, while points are left to spend, its glow; then the icons that fade in and out above it, with the potions left.
 void runHUD(int p)
@@ -86,8 +91,8 @@ void runHUD(int p)
     if (!netPlayerIsConnected(p))
         return;
     void *hud = lumpLoad("hud.lmp");
-    int places[4] = {12, 478, 167, 323};
     PlayerGold *g = &player[p];
+    int places[4] = {12, 478, 167, 323};
     int x = places[p];
     int left = x + 7;
     if (!g->creature)
@@ -96,7 +101,6 @@ void runHUD(int p)
         return;
     if (GLISTSIZE - (glistp - gstart) < 3000)
         return;
-    int bar = x + 15;
     int span = 99;
     int bright = 128;
     if (gameFlags[p] & 1) {
@@ -107,18 +111,17 @@ void runHUD(int p)
         char name[80];
         sprintf(name, "bar_red%02d.tex", (frameNm >> 2) % 11);
         _texture *tex = (_texture *)lumpFind(hud, name)->offset;
-        textureDrawSuperColor(tex, bar, 46, 6, 0x80000000 | (bright << 16) | (bright << 8) | bright, bar, 24, (int)(bar + g->hp / g->hpv.maxHp * span), 124, 0, 0);
+        textureDrawSuperColor(tex, x + 15, 46, 6, COLOR(bright, bright, bright, 128), x + 15, 24, (int)(x + 15 + g->hp / g->hpv.maxHp * span), 124, 0, 0);
     }
-    drawPool(p, left, bar, span, g->hp, g->hpv.maxHp, g->hpv.healthPool, 47, 51, 0x80000060);
-    int bx = left + 8;
-    drawPool(p, left, bx, span, g->energy.current, g->energy.max, g->energy.pool, 66, 70, 0x805A4632);
+    DRAW_POOL(x + 15, g->hp, g->hpv.maxHp, g->hpv.healthPool, 47, 51, 0x80000060)
+    DRAW_POOL(left + 8, g->energy.current, g->energy.max, g->energy.pool, 66, 70, 0x805A4632)
     if (g->f058 > 0) {
         char name[80];
         sprintf(name, "bar_green%02d.tex", (frameNm >> 2) % 11);
-        int next = experienceTable[g->f058];
         int from = experienceTable[g->f058 - 1];
+        int next = experienceTable[g->f058];
         _texture *tex = (_texture *)lumpFind(hud, name)->offset;
-        textureDrawSuperColor(tex, bx, 56, 6, 0x80808080, bx, 24, (int)(bx + (float)(g->f05C - from) / (float)(next - from) * span), 124, 0, 0);
+        textureDrawSuperColor(tex, left + 8, 56, 6, 0x80808080, left + 8, 24, (int)(left + 8 + (float)(g->f05C - from) / (float)(next - from) * span), 124, 0, 0);
     }
     {
         char name[80];
@@ -127,12 +130,12 @@ void runHUD(int p)
         if (((Player *)g->creature)->f49E > 0)
             alpha = 42;
         _texture *tex = (_texture *)lumpFind(hud, name)->offset;
-        textureDrawSuperColor(tex, bx, 63, 6, (alpha << 24) | 0xACACAC, bx, 24, (int)(bx + g->energy.current / g->energy.max * span), 124, 0, 0);
+        textureDrawSuperColor(tex, left + 8, 63, 6, (alpha << 24) | 0xACACAC, left + 8, 24, (int)(left + 8 + g->energy.current / g->energy.max * span), 124, 0, 0);
     }
     int pulse = (int)(isin(frameNm << 10) * 25.0f);
     fontStart(smallFont, 5, 0x80323C3C, -1);
-    if (player[p].f058 < player[p].level)
-        fontColor(0x80000000 | ((pulse / 2 + 50) << 16) | ((pulse / 2 + 60) << 8) | (pulse / 2 + 60), -1, 0);
+    if (player[p].level > player[p].f058)
+        fontColor(COLOR(pulse / 2 + 50, pulse / 2 + 60, pulse / 2 + 60, 128), -1, 0);
     char label[64];
     sprintf(label, "%s", g->name);
     while (fontStringSize(smallFont, label, 100000) >= 120 && strlen(label) > 5)
@@ -144,7 +147,7 @@ void runHUD(int p)
         color = playerGetMarkerColor(p, 128);
     if ((commNameMask >> p) & 1) {
         if ((frameNm / 32) & 1)
-            color = ((color >> 24) << 24) | ((((color >> 16) & 0xFF) >> 1) << 16) | ((((color >> 8) & 0xFF) >> 1) << 8) | ((color & 0xFF) >> 1);
+            color = COLOR(((color >> 16) & 0xFF) >> 1, ((color >> 8) & 0xFF) >> 1, (color & 0xFF) >> 1, (int)(color >> 24));
     }
     fontColor(color, -1, 0);
     fontPrintCentered(left + 66, 8, label, 10000);
@@ -152,13 +155,13 @@ void runHUD(int p)
     char barName[80];
     sprintf(barName, "hud_statusbar00.tex", 0);
     fontStart(smallFont, 6, 0x80323C3C, -1);
-    if (player[p].f058 < player[p].level)
-        fontColor(0x80000000 | ((pulse / 2 + 50) << 16) | ((pulse / 2 + 60) << 8) | (pulse / 2 + 60), -1, 0);
+    if (player[p].level > player[p].f058)
+        fontColor(COLOR(pulse / 2 + 50, pulse / 2 + 60, pulse / 2 + 60, 128), -1, 0);
     sprintf(label, "%d", g->level);
     fontPrintCentered(left + 122, 43, label, 10000);
     fontEnd();
     _texture *status = (_texture *)lumpFind(hud, barName)->offset;
-    if (player[p].creature && (player[p].creature->flags & 8) && player[p].hp > 0.0f && player[p].f058 < player[p].level) {
+    if (player[p].creature && !(player[p].creature->flags & 8) && player[p].hp > 0.0f && player[p].level > player[p].f058) {
         levelUpFade[p] += 4;
         if (levelUpFade[p] >= 128)
             levelUpFade[p] = 128;
@@ -166,19 +169,20 @@ void runHUD(int p)
         int iconPlaces[4] = {0, 483, 159, 319};
         _texture *glow = (_texture *)lumpFindResource("hud.lmp", "hud_statusbar00glow.tex");
         int c = pulse + 103;
-        textureDrawSuperColor(glow, left - 3, 26, 6, (levelUpFade[p] << 24) | (c << 16) | (c << 8) | c, 0, 0, 1000, 1000, 0, 0);
+        textureDrawSuperColor(glow, left - 3, 26, 6, COLOR(c, c, c, levelUpFade[p]), 0, 0, 1000, 1000, 0, 0);
     }
     if (nmPlayers >= 2)
-        textureDrawColor(crystalTex[p], left + (short)status->width / 2 - (short)crystalTex[p]->width / 2 - 16, 29, 6, 0x80808080);
+        textureDrawColor(crystalTex[p], left + ((short)status->width >> 1) - ((short)crystalTex[p]->width >> 1) - 16, 29, 6, 0x80808080);
     textureDrawSuperColor(status, left - 3, 26, 6, 0x80808080, 0, 0, 1000, 1000, 0, 0);
-    int light = (int)(isin(frameNm << 10) * 25.0f) + 103;
+    int glare = (int)(isin(frameNm << 10) * 25.0f);
     for (int i = 0; i < 7; i++) {
         int iconPlaces[4] = {0, 477, 162, 321};
         int ix = iconPlaces[p] + 37;
+        int timer = fadeTimer[p][i];
         int row = fadeIconY[p][i];
         int dx = 0;
         int icon = 0;
-        if (fadeTimer[p][i] && netPlayerIsLocal(p)) {
+        if (timer && netPlayerIsLocal(p)) {
             if (i == 0) {
                 icon = 33;
                 row = 1;
@@ -210,7 +214,8 @@ void runHUD(int p)
             }
             if (i == 6 || i == 4 || i == 5) {
                 if (i >= 3) {
-                    if (fadeTimer[p][i] > 81)
+                    int late = 81;
+                    if (fadeTimer[p][i] > late)
                         iconAlpha[p][i - 3] += 4;
                     if (fadeTimer[p][i] < 38)
                         iconAlpha[p][i - 3] -= 4;
@@ -233,11 +238,13 @@ void runHUD(int p)
                         sprintf(text, "x %d", n);
                         fontPrint(ix + dx + 31, row * 27 + 81, text, 100000);
                         fontEnd();
-                        textureDrawColor(globalIcons[icon], ix + dx, row * 27 + 82, 4, (iconAlpha[p][i - 3] << 24) | (light << 16) | (light << 8) | light);
+                        int c = glare + 103;
+                        textureDrawColor(globalIcons[icon], ix + dx, row * 27 + 82, 4, COLOR(c, c, c, iconAlpha[p][i - 3]));
                     }
                 }
             } else {
-                textureDrawColor(globalIcons[icon], ix + dx, row * 27 + 82, 4, 0x80000000 | (light << 16) | (light << 8) | light);
+                int c = glare + 103;
+                textureDrawColor(globalIcons[icon], ix + dx, row * 27 + 82, 4, COLOR(c, c, c, 128));
             }
             fadeTimer[p][i]--;
             if (fadeTimer[p][i] <= 0)

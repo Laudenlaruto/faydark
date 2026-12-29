@@ -118,42 +118,41 @@ extern int nmPlayersAlive;
 extern int playersAlive[4];
 extern char D_00476B90[], D_00476BE8[], D_00476C00[], D_00476C10[], D_00476C28[], D_00486068[];
 
-#ifdef NONMATCHING
-// NONMATCHING: 107/118 aligned, same size 0x1d8: retail keeps the shared textGetString call in the single-destination
-// block (the loop's far case jumps back to it); ours cross-jumps into the later copy.
+inline float distanceSq(const Point3 &a, const Point3 &b)
+{
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+    float dz = a.z - b.z;
+    return dx * dx + dy * dy + dz * dz;
+}
+
 // The poke prompt: what the gate says when it is poked, and whether it can be used now.
 int JumpGate::msg_getPokeName(unsigned short *out, int who)
 {
-    if (f4F == 0) {
-        if (engineTaskActive(D_00476B90) == 0 &&
-            (findTagString(D_00486068, 0) == 0 || scriptStart(findTagString(D_00486068, 0)) != 0)) {
-            if (f4D == 0) {
-                f4D = 1;
-                jumpGateAddDestination();
-                hudSetInfoMessage(textGetString(D_00476BE8), 180, playersAlive[who], 0);
-            }
-            if (jumpGateDestCount == 1) {
-                ustrcpy(out, textGetString(D_00476C00));
+    if (f4F != 0 || engineTaskActive(D_00476B90) != 0)
+        return 0;
+    if (findTagString(D_00486068, 0) != 0 && scriptStart(findTagString(D_00486068, 0)) == 0)
+        return 0;
+    if (f4D == 0) {
+        f4D = 1;
+        jumpGateAddDestination();
+        hudSetInfoMessage(textGetString(D_00476BE8), 180, playersAlive[who], 0);
+    }
+    if (jumpGateDestCount == 1) {
+        ustrcpy(out, textGetString(D_00476C00));
+        return 0;
+    }
+    for (int i = 0; i < nmPlayersAlive; i++) {
+        if (i != who) {
+            if (distanceSq(pos, player[playersAlive[i]].creature->pos) > 9216.0f) {
+                ustrcpy(out, textGetString(D_00476C10));
                 return 0;
             }
-            for (int i = 0; i < nmPlayersAlive; i++) {
-                if (i != who) {
-                    Creature *c = player[playersAlive[i]].creature;
-                    Point3 *a = &pos, *b = &c->pos;
-                    float dx = a->x - b->x, dy = a->y - b->y, dz = a->z - b->z;
-                    if (dx * dx + dy * dy + dz * dz > 9216.0f) {
-                        ustrcpy(out, textGetString(D_00476C10));
-                        return 0;
-                    }
-                }
-            }
-            ustrcpy(out, textGetString(D_00476C28));
-            return 1;
         }
     }
-    return 0;
+    ustrcpy(out, textGetString(D_00476C28));
+    return 1;
 }
-#endif
 
 extern Point3 jumpGatePos;
 void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
@@ -205,9 +204,6 @@ extern Font *smallFont;
 
 void jumpGateTaskDraw(void);
 
-#ifdef NONMATCHING
-// NONMATCHING: 222/229 aligned, same size: retail loads 0x7D into a2 before the cursor math and sets up the loop registers in
-// another order (s6 first); the code is otherwise the same.
 // Draws the destination list of the jump menu with its cursor and the button hints; also runs the jump effect.
 void jumpGateTaskDraw(void)
 {
@@ -217,7 +213,6 @@ void jumpGateTaskDraw(void)
     if (flareAlpha_00486D90) {
         textureDrawBorder(0xBA, 0x7A, 0x10C, 0xC5, 6, (flareAlpha_00486D90 << 24) | 0x808080, 0, 1, 0);
         fontStart(smallFont, 6, (flareAlpha_00486D90 << 24) | 0x323C3C, -1);
-        int y = 0x7A;
         for (int i = 0; i < jumpGateDestCount; i++) {
             if (i == thisLevel)
                 fontColor((flareAlpha_00486D90 << 24) | 0x202020, -1, 0);
@@ -231,14 +226,14 @@ void jumpGateTaskDraw(void)
             }
             if (!s)
                 s = textGetString(jumpGateEntries[i].name);
-            fontPrintCenteredu(0x140, y, s, 1000000);
+            fontPrintCenteredu(0x140, 0x7A + i * 21, s, 1000000);
             if (i == thisLevel)
                 fontColor((flareAlpha_00486D90 << 24) | 0x323C3C, -1, 0);
-            y += 0x15;
         }
         fontEnd();
-        float from = (float)(lastDest * 21 + 0x7D);
-        float to = (float)(curDest * 21 + 0x7D);
+        int y = 0x7D;
+        float from = y + lastDest * 21;
+        float to = y + curDest * 21;
         float top = from + (to - from) * evalHermite(cursorTime, 0.0f, 1.0f, 0.5f, 0.5f);
         rectangleDraw(0xC2, (int)top, 0x1BE, (int)(top + 23.0f), 6, ((flareAlpha_00486D90 / 2) << 24) | 0x366876);
         if (curDest == thisLevel)
@@ -252,7 +247,6 @@ void jumpGateTaskDraw(void)
     if (jumping)
         doJumpEffect(1);
 }
-#endif
 
 // 6 wait, 7 close). 270/301 aligned, size 0x490 vs 0x4b4 (retail is larger; branch layout in case 2 differs).
 struct JgPad {

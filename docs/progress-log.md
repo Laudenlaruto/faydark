@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): start of the game, controller set-up, drawing the world, skeletons
+- Matched (31): findLeader__8Skeleton, followLeader__8Skeleton, msg_trigger__11VampireLordi, initType__8Skeletonb, frontendRunControllerConfig__Fv, initChars__FiPPc, main, Read__10VIKeyboardR12VIConsoleKey, jumpGateTaskDraw__Fv, msg_getPokeName__8JumpGatePUsi, launchSRS__Fv, rejectForeignModules__Fv, unet_startup_thread__FPv, Play__13VIBattleMusici, Process__13VIBattleMusic, CDSync__6VIFilei, Open__6VIFilePCci, ReadAsynch__6VIFilelPvi, OnKeyDown__11VIGUIDialogi, Free__10VILauncher, PowerOffThread__FPv_0106BA28, Load__8VILoaderiUiUlUii, Process__19VISpellEffectSystem, drawWorldObject__FP12_worldHeaderP13PolysetHeaderi, drawWorldPolyset__FP12_worldHeaderP13PolysetHeaderi, drawLines__Fv, drawPS__FR6PacketP14ParticleSystem, BlendMotifs__22VIParticleDefinitionExP20VIParticleAttributes, DuplicateEx__C22VIParticleDefinitionExP22VIParticleDefinitionEx, MakeBirthdayString__FPCcN20, Render__16VIParticleSystemlR8VIRaster.
+- frontendRunControllerConfig has an assignment without effect (`row = 0;`): retail loads the 14 twice (0x1ca12c, 0x1ca130) and makes the conditional move late, which
+  the compiler does only when the arm held a second statement; which one it was is a guess.
+
 ## 2026-12-29 (interactive): lights, messages, containers, MD5
 - Matched (21): msg_run__9Container, msg_run__13AutoContainer, DrawWebSplay__FG6Point3iT0iiifP10GameObjectP12_modelHeaderP14AnimationState, showNetPlayerStatus__Fv, textMessageDraw__Fv, textMessageProcess__Fv, PreparePowerOff__Fv, msg_draw__10StaticFire, lightCharacterShadow__FG6Point3P11LightResult, lightSetupForCharacter__FP6PacketG6Point3, drawObjectsTask__Fv, lightSetupForWorld__FP6PacketP13PolysetHeader, ComboXMLHandler__FG17VIXMLCallbackData, TickD__10VIUIWindowiib, TickR__10VIUIWindowiib, TickU__10VIUIWindowiib, asHex__Q24Base3MD5Gt6vector2ZcZt9allocator1Zc, Deallocate__13VIEESurfCacheR13VIEESurfAlloc, Final__Q24Base3MD5, Play__13VISoundDeviceii12VISOUNDCLASS, Transform__Q24Base3MD5RQ34Base3MD55StateGt6vector2ZcZt9allocator1Zci.
 

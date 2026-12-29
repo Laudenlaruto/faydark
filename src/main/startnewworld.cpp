@@ -155,7 +155,7 @@ int mcProcessKick()
 extern "C" int strcmp(const char *a, const char *b);
 
 // The argument that equals key, or (when wantNext) the one after it; 0 when absent.
-char *findArg(int argc, char **argv, char *key, bool wantNext)
+char *findArg(int argc, char **argv, char *const key, bool wantNext)
 {
     for (int i = 1; i < argc; i++) {
         if (strcmp(key, argv[i]) == 0) {
@@ -307,12 +307,41 @@ void prepareMemoryCard()
     simpleDrawLoop(mcProcess);
 }
 
-#ifdef NONMATCHING
-// FAKEMATCH: retail has a 0x10-byte frame; only an unused local (`char name[16];`) reproduces it.
+extern "C" void scePrintf(const char *fmt, ...);
+extern "C" int sceSifSearchModuleByName(const char *);
+extern "C" int sceSifStopModule(int, int, int, void *);
+extern "C" int sceSifUnloadModule(int);
+// Retail keeps nothing of this function but a frame of 16 bytes, calls it all the same instead of expanding it (so it was long), and still has its text
+// "Kill the module %x\n" in front of launchSRS's: a block that is switched off. What it looked like otherwise is a guess.
+static const int killModules = 0;
+
 void rejectForeignModules()
 {
+    if (killModules) {
+        int result;
+        for (int id = 0; id < 256; id++) {
+            if (id == sceSifSearchModuleByName("libsd"))
+                continue;
+            if (id == sceSifSearchModuleByName("sdrdrv"))
+                continue;
+            if (id == sceSifSearchModuleByName("usbd"))
+                continue;
+            if (id == sceSifSearchModuleByName("lgkbm"))
+                continue;
+            if (id == sceSifSearchModuleByName("lgaud"))
+                continue;
+            if (id == sceSifSearchModuleByName("inet"))
+                continue;
+            if (id == sceSifSearchModuleByName("netcnf"))
+                continue;
+            if (id == sceSifSearchModuleByName("visounddriver"))
+                continue;
+            scePrintf("Kill the module %x\n", id);
+            sceSifStopModule(id, 0, 0, &result);
+            sceSifUnloadModule(id);
+        }
+    }
 }
-#endif
 
 extern int loadThreadID;
 extern char coreLoadingScreenRunning;
@@ -371,35 +400,13 @@ void extraSrsLinkIncluder()
     __srget(0);
 }
 
-#ifdef NONMATCHING
-// NONMATCHING 155/204 aligned: the logic and frame (0x90) are retail's, with findArg inlined three times. Retail
-// rebuilds the address of "--char" ($hi/$lo) in each of the first two expansions after the loop guard; ours CSEs it into one
-// register hoisted above the first guard, which shifts every register after it.
 extern "C" void exit(int status);
-extern char D_0047AE68[];
 extern char D_0047AE78[];
 extern char D_0047AEA0[];
-extern char D_00486778[];
 extern char *raceNames[] asm("raceNames.1194");
 extern int playerRace[] asm("playerRace.1193");
 extern int gameDifficulty;
 void playerInit(int slot, int race, char *name, signed char a, signed char b, signed char c, signed char d, char *e);
-
-// findArg again, inlined in retail's initChars.
-static inline char *findArgInline(int argc, char **argv, char *key, bool wantNext)
-{
-    for (int i = 1; i < argc; i++) {
-        if (strcmp(key, argv[i]) == 0) {
-            if (wantNext) {
-                if (i < argc - 1)
-                    return argv[i + 1];
-                return 0;
-            }
-            return argv[i];
-        }
-    }
-    return 0;
-}
 
 struct CharClassTable {
     int v[10];
@@ -414,13 +421,13 @@ void initChars(int argc, char **argv)
     if (netNetworkMode == 0)
         nmPlayers = 2;
     gameDifficulty = 1;
-    if (findArgInline(argc, argv, D_00486778, true) != 0) {
-        char *want = findArgInline(argc, argv, D_00486778, true);
+    if (findArg(argc, argv, "--char", true) != 0) {
+        char *want = findArg(argc, argv, "--char", true);
         int i = 0;
         while (raceNames[i] != 0) {
             if (strcmp(want, raceNames[i]) == 0) {
                 playerRace[0] = i * 2;
-                if (findArgInline(argc, argv, D_0047AE68, false) != 0)
+                if (findArg(argc, argv, "--female", false) != 0)
                     playerRace[0]++;
                 break;
             }
@@ -437,7 +444,6 @@ void initChars(int argc, char **argv)
     for (int p = 0; p < nmPlayers; p++)
         playerInit(p, playerRace[p], names.name[p], (signed char)classes.v[playerRace[p]], 1, -1, 0, 0);
 }
-#endif
 
 // Body of the loading-screen thread: draws the title, the black bars and the two scrolling layers until asked to exit.
 void loadThreadMain(void *arg)
@@ -482,22 +488,20 @@ extern signed char playerRecalled;
 extern signed char gotPlayerStartThisLevel;
 extern Point3 playerStartPos[];
 extern Point3 recallPos[];
-extern short playerStartYaw[];
+extern short playerStartYaw[4];
 extern char recallEnter;
 extern int commEnable;
 extern int coreLevelCommentTimer;
 extern int coreHeadsetResetTimer;
 extern struct _worldHeader *world;
 extern char D_0047AAB0[];
-extern char D_0047AAC0[];
 extern char D_004866A0[];
 extern char D_004866A8[];
 extern char D_004866B0[];
-extern char D_004866B8[];
 extern "C" char *strcpy(char *a, const char *b);
 extern "C" unsigned int strlen(const char *s);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
-extern "C" int scePrintf(const char *fmt, ...);
+extern "C" void scePrintf(const char *fmt, ...);
 void _engineCheckStack(const char *file, int line);
 void *engineTaskActive(char *name);
 void gameGetFullLevelName(char *out);
@@ -515,12 +519,20 @@ int MC_GetAsyncMode();
 void removeAllQuestsFromLog();
 int MC_HasThisLevelBeenSaved();
 
-// NONMATCHING 212/311 aligned (same size): the playerRecalled copy loop keeps a redundant entry guard (retail has none and
-// jumps straight past the clear when nmPlayers <= 0), the levelName split loop addresses levelName+i+1 differently, and
-// the register assignment of the player loop's pointers differs.
+// NONMATCHING 302/311, same size, with -finline-functions. Left: where the name is split (0x002CD330 to 0x002CD358) retail works out &levelName[i + 1] first,
+// as levelName + 1 + i, stores the 0 relative to it (0x50 further) and copies it to $a1 for strcpy; some 80 forms tried.
 #ifdef NONMATCHING
 // FAKEMATCH: `player` is a LinkIncluded[] in this file, so the Player array is reached through a raw alias.
-extern char playerRaw[] asm("player");
+struct PlayerSlot {
+    char pad000[0x24];
+    char levelName[0xA0 - 0x24];
+    struct Stats {
+        char pad00[0xC];
+        float health;
+    } stats;
+    char pad0B0[0x5DB0 - 0xB0];
+};
+extern PlayerSlot players[] asm("player");
 void startNewWorld()
 {
     char buf[0x100];
@@ -548,12 +560,9 @@ void startNewWorld()
         sprintf(levelName + 0xF2, D_004866A8, levelName + 0x51, levelName + 0xA1);
     else
         strcpy(levelName + 0xF2, levelName + 0x51);
-    i = 0;
     int len = strlen(levelName);
-    while (i < len && levelName[i] != '_') {
-        levelName[0x51 + i] = levelName[i];
-        i++;
-    }
+    for (i = 0; i < len && levelName[i] != '_'; i++)
+        levelName[i + 0x51] = levelName[i];
     levelName[i + 0x51] = 0;
     if (levelName[i] == '_')
         strcpy(levelName + 0xA1, &levelName[i + 1]);
@@ -569,33 +578,30 @@ void startNewWorld()
     gameLoadWorld(levelName + 0x51);
     _engineCheckStack(D_004866A0, 0x15F);
     if (playerRecalled) {
-        int n = nmPlayers;
-        if (n > 0) {
-            for (i = 0; i < n; i++) {
-                playerStartPos[i].x = recallPos[i].x;
-                playerStartPos[i].y = recallPos[i].y;
-            }
+        for (i = 0; i < nmPlayers; i++) {
+            playerStartPos[i].x = recallPos[i].x;
+            playerStartPos[i].y = recallPos[i].y;
             playerRecalled = 0;
         }
     }
     for (i = 0; i < nmPlayers; i++)
         playerStartPos[i].z = worldFindHeight(world, playerStartPos[i], 12.0f);
-    scePrintf(D_0047AAC0, gamePlayersPresent);
-    if (gamePlayersPresent && nmPlayers > 0) {
+    scePrintf(">>  %d %d\n", gamePlayersPresent, nmPlayers);
+    if (gamePlayersPresent) {
         for (i = 0; i < nmPlayers; i++) {
             if (i != 0 && gotPlayerStartThisLevel != 3) {
                 playerStartPos[i] = objectFindEmptySpot(playerStartPos[i], 0x24, 0xE, 0);
                 playerStartYaw[i] += 0x1F40;
                 playerStartPos[i].z = worldFindHeight(world, playerStartPos[i], 12.0f);
             }
-            scePrintf(D_004866B0, *(float *)(playerRaw + i * 0x5DB0 + 0xAC));
-            if (*(float *)(playerRaw + i * 0x5DB0 + 0xAC) > 0.0f && netPlayerIsConnected(i)) {
+            scePrintf(D_004866B0, (*(PlayerSlot::Stats *)((char *)&players[i] + 0xA0)).health);
+            if ((*(PlayerSlot::Stats *)((char *)&players[i] + 0xA0)).health > 0.0f && netPlayerIsConnected(i)) {
                 void *m = blockAlloc(0x580);
                 if (m)
                     new (m) Player(playerStartPos[i], playerStartYaw[i], i, 0);
             }
             if (act && MC_GetAsyncMode() != 3 && !engineTaskActive(D_0047AAB0)) {
-                strcpy(playerRaw + i * 0x5DB0 + 0x24, D_004866B8);
+                strcpy(players[i].levelName, "None");
                 removeAllQuestsFromLog();
             }
         }
@@ -740,7 +746,6 @@ extern char fromSRS;
 extern char coreLaunchSRS;
 extern char fromSRSButEnteringGame;
 extern char D_0047B048[];
-extern char D_0047B058[];
 extern char D_0047B068[];
 extern char D_0047B078[];
 extern char D_0047B088[];
@@ -753,9 +758,7 @@ extern char D_0047B0F0[];
 extern char D_0047B100[];
 extern char D_0047B110[];
 extern char D_0047B120[];
-extern char D_0047B138[];
 extern char D_004867D0[];
-extern char D_004867D8[];
 extern char D_0047AFE8[];
 extern char D_0047AFF8[];
 extern char D_0047B008[];
@@ -797,9 +800,11 @@ struct Snw9 {
     char c[9];
 };
 
-#ifdef NONMATCHING
 extern "C" {
-int mallinfo(void *);
+struct mallinfo {
+    int arena, ordblks, smblks, hblks, hblkhd, usmblks, fsmblks, uordblks, fordblks, keepcost;
+};
+struct mallinfo mallinfo();
 int sscanf(const char *, const char *, ...);
 int sceSifSearchModuleByName(const char *);
 int sceSifStopModule(int, int, int, void *);
@@ -831,128 +836,148 @@ extern char coreBeenInSRS;
 extern signed char enableMallocWrapper;
 extern char MC_ProtectRamSlot;
 extern char netInterfaceIsUp;
-extern char netGameLaunchInfo[];
+struct LaunchInfo {
+    char flags;
+    char pad001[3];
+    signed char numPeers;
+    signed char hostIndex;
+    signed char peerIndex;
+    char name[0x80];
+    char password[0x40];
+    char title[0x40];
+    unsigned char addrA[4][4];
+    unsigned char addrB[4][4];
+    unsigned char f127;
+    int word128[4];
+    int word138[4];
+};
+extern LaunchInfo netGameLaunchInfo;
 extern char adler32[];
+extern char _srsstart[];               // where the engine's module starts (config/extra.ld: retail's name for the address of adler32)
 extern char _srsend[];
-extern char D_0047AEC8[];
-extern char D_0047AEE8[];
-extern char D_0047AF30[];
-extern char D_0047AF50[];
-extern char D_0047AF70[];
-extern char D_0047AF88[];
-extern char D_0047AFA0[];
-extern char D_0047AFB0[];
-extern char D_0047AFC0[];
-extern char D_0047AFD0[];
 extern char D_004866A0[];
-extern char D_004867B0[];
 extern char D_004867B8[];
 extern char D_004867C0[];
 extern char D_004867C8[];
 extern void (*D_008EAB1C[])();
 extern void (*D_008EAB58[])();
 
-// NONMATCHING draft: unloads the engine, loads srs.bin into a heap block above its link address and runs srs_main with
-// the launch info, then reads the peer addresses back and restores the engine. NONMATCHING 199/389 aligned (size 0x604
-// vs 0x634, frame 608 vs 704): retail lays the string tables out at 0x60..0x1C0 and spins a nop delay loop after the
-// peer count, which this draft omits.
+// The return address register, read in assembly as retail does (move a3,ra at 0x002D0260), as in sound.cpp.
+inline int getRa()
+{
+    int ra;
+    asm volatile("move %0,$31" : "=r"(ra));
+    return ra;
+}
+
+#define assert(e, line) if (!(e)) __assert(D_004866A0, line, #e, getRa())
+
+// Leaves for the lobby program: frees what it can, loads srs.bin where it wants to be (after a block of memory was found that covers the place), runs it,
+// takes over who plays with whom, and brings the engine back.
 void launchSRS()
 {
-    char b0[0x20], b1[0x20], b2[0x20], b3[0x20];
-    char c0[0x20], c1[0x20], c2[0x20], c3[0x20];
-    char *aList[4] = {b0, b1, b2, b3};
-    char *bList[4] = {c0, c1, c2, c3};
-    int cList[4];
-    int dList[4];
-    int mode, count, extra, ret, i, size;
-    char ustr[0x40];
-    char tmp[4][4];
-    char mi[0x30];
-    char *block;
-    int mem;
-
     coreBeenInSRS = 1;
     lumpClear(0x32);
     coreLaunchSRS = 0;
-    size = 0x400000;
+    char *temp;
+    int blanketSize = 0x400000;
     for (;;) {
-        block = (char *)memAlloc(size, D_0047AEC8);
-        if ((int)adler32 < (int)block)
-            __assert(D_004866A0, 0x916, D_0047AEE8, 0);
-        size += 0x40000;
-        if ((int)_srsend < (int)block + size - 0x40000)
+        temp = (char *)memAlloc(blanketSize, "srs's protective blanket");
+        assert((int)temp<=(int)&_srsstart, 0x916);
+        if ((int)temp + blanketSize > (int)&_srsend)
             break;
-        memFree(block);
+        memFree(temp);
+        blanketSize += 0x40000;
     }
-    cdLoad(D_004867B0, adler32, 0, 0);
+    assert(int(temp)+blanketSize>(int)&_srsend, 0x91D);
+    cdLoad("srs.bin", &_srsstart, 0, 0);
     engineClear();
-    scePrintf(D_0047AF30, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    scePrintf("preSoundSleep IOP %dk %dk\n", (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
     soundSleep();
-    scePrintf(D_0047AF50, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    scePrintf("postSoundSleep IOP %dk %dk\n", (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
     keyboardFree();
     textureFreeCacheBuffer();
-    scePrintf(D_0047AF70, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    scePrintf("presrs IOP %dk %dk\n", (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
     enableMallocWrapper = 1;
     memSetMark(0);
-    scePrintf(D_0047AF88);
-    for (void (**ctor)() = D_008EAB1C; ctor != D_008EAB58; ctor++)
-        (*ctor)();
-    mallinfo(mi);
-    count = 4;
-    extra = 0;
-    mode = (netGameLaunchInfo[0] & 1) ? 1 : 2;
-    ustrcpy(ustr, textGetString(netGameLaunchInfo + 0xC7));
-    scePrintf(D_0047AFA0);
-    ret = srs_main(netGameLaunchInfo + 7, &mode, &count, aList, dList, &extra, bList, cList, netInterfaceIsUp == 0,
-                   netGameLaunchInfo + 0x87, ustr, netGameLaunchInfo[0x127]);
+    scePrintf("run constructors\n");
+    void (**ctor)() = D_008EAB1C;
+    void (**end)() = D_008EAB58;
+    while (ctor != end)
+        (*ctor++)();
+    struct mallinfo before = mallinfo();
+    int mode = 1;
+    char peer0[0x20], peer1[0x20], peer2[0x20], peer3[0x20];
+    char *peers[4] = {peer0, peer1, peer2, peer3};
+    char local0[0x20], local1[0x20], local2[0x20], local3[0x20];
+    char *locals[4] = {local0, local1, local2, local3};
+    int peerPorts[4];
+    int localPorts[4];
+    int count = 4;
+    if (netGameLaunchInfo.flags & 1)
+        mode = 1;
+    else
+        mode = 2;
+    int me = 0;
+    char title[0x50];
+    ustrcpy(title, textGetString(netGameLaunchInfo.title));
+    scePrintf("go go srs!\n");
+    int ret = srs_main(netGameLaunchInfo.name, &mode, &count, peers, peerPorts, &me, locals, localPorts, netInterfaceIsUp == 0,
+                       netGameLaunchInfo.password, title, netGameLaunchInfo.f127);
     scePrintf(D_004867B8);
     engineDisplayDisable = 10000;
+    int i;
     if (ret == 100) {
-        netGameLaunchInfo[4] = count;
+        netGameLaunchInfo.numPeers = count;
+        for (int k = 0; k < count; k++) {
+        }
+        netGameLaunchInfo.peerIndex = me;
         for (i = 0; i < count; i++) {
-            unsigned char *a = (unsigned char *)netGameLaunchInfo + 0x107 + i * 4;
-            sscanf(aList[i], D_0047AFB0, &tmp[0][0], &tmp[1][0], &tmp[2][0], &tmp[3][0]);
-            a[0] = tmp[0][0];
-            a[1] = tmp[1][0];
-            a[2] = tmp[2][0];
-            a[3] = tmp[3][0];
-            *(int *)(netGameLaunchInfo + 0x128 + i * 4) = dList[i];
-            if (sscanf(bList[i], D_0047AFB0, &tmp[0][0], &tmp[1][0], &tmp[2][0], &tmp[3][0]) == 4)
-                *(int *)(netGameLaunchInfo + 0x138 + i * 4) = cList[i];
+            unsigned int a, b, c, d;
+            sscanf(peers[i], "%d.%d.%d.%d", &a, &b, &c, &d);
+            netGameLaunchInfo.addrA[i][0] = a;
+            netGameLaunchInfo.addrA[i][1] = b;
+            netGameLaunchInfo.addrA[i][2] = c;
+            netGameLaunchInfo.addrA[i][3] = d;
+            netGameLaunchInfo.word128[i] = peerPorts[i];
+            int n = sscanf(locals[i], "%d.%d.%d.%d", &a, &b, &c, &d);
+            netGameLaunchInfo.addrB[i][0] = a;
+            netGameLaunchInfo.addrB[i][1] = b;
+            netGameLaunchInfo.addrB[i][2] = c;
+            netGameLaunchInfo.addrB[i][3] = d;
+            if (n == 4)
+                netGameLaunchInfo.word138[i] = localPorts[i];
             else
-                *(int *)(netGameLaunchInfo + 0x138 + i * 4) = dList[i];
-            a[0x10] = tmp[0][0];
-            a[0x11] = tmp[1][0];
-            a[0x12] = tmp[2][0];
-            a[0x13] = tmp[3][0];
+                netGameLaunchInfo.word138[i] = peerPorts[i];
         }
     }
     scePrintf(D_004867C0);
-    mem = sceSifSearchModuleByName(D_0047AFC0);
-    if (mem >= 0) {
-        sceSifStopModule(mem, 0, 0, mi);
-        sceSifUnloadModule(mem);
+    int module = sceSifSearchModuleByName("visounddriver");
+    if (module >= 0) {
+        int result;
+        sceSifStopModule(module, 0, 0, &result);
+        sceSifUnloadModule(module);
     }
     scePrintf(D_004867C8);
-    scePrintf(D_0047AFD0, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    scePrintf("postsrs IOP %dk %dk\n", (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
     enableMallocWrapper = 0;
     memClearMark(0);
     memDeleteMarked(0);
-    memFree(block);
+    memFree(temp);
     memScrambleFree();
-    mallinfo(mi);
+    struct mallinfo after = mallinfo();
     textureAllocateCacheBuffer();
     keyboardRestart();
     engineRestore();
     soundRestore(true);
-    if (ret == 100) {
-        MC_ProtectRamSlot = 1;
-        netInterfaceIsUp = 1;
-        fromSRSButEnteringGame = 1;
-    } else {
+    if (ret != 100) {
         frontEndInit(0);
         rejectForeignModules();
         netInterfaceIsUp = 0;
+    } else {
+        netInterfaceIsUp = 1;
+        fromSRSButEnteringGame = 1;
+        MC_ProtectRamSlot = 1;
     }
     fromSRS = 1;
     sceMcInit();
@@ -965,25 +990,19 @@ void launchSRS()
     haloTexture7 = (_texture *)lumpFindResource(D_004867D0, D_0047B038);
     lumpLock(0x32);
     MC_Reset();
-    for (i = 3; i >= 0; i--)
-        *(int *)((char *)pad + i * 0x58 + 0x54) = 0x78;
+    for (int k = 0; k < 4; k++)
+        pad[k].timeout = 120;
 }
-#endif
 
-// NONMATCHING 230/285 aligned: retail's frame is 80 bytes (s0-s7, ours 64) and it keeps the string bases in s6/s7, so the
-// register allocation of the whole body differs from the first prologue instruction on.
-#ifdef NONMATCHING
 // Boots the engine and the game state, shows the logos, then loops: front end, game, and the occasional trip to SRS.
 int main(int argc, char **argv)
 {
-    int i;
-    char *arg;
-    engineInit(0.99999994f);
+    engineInit(0.99999999f);
     _engineCheckStack(D_004866A0, 0xA58);
     levelName[0] = 0;
     levelName[0x51] = 0;
-    cutInitNet();
     levelName[0xF2] = 0;
+    cutInitNet();
     commInitNet();
     DLG_InitNet();
     hudInitNet();
@@ -998,7 +1017,7 @@ int main(int argc, char **argv)
     gameobjInit();
     gameBoot();
     gameInit();
-    *(Snw9 *)levelName = *(Snw9 *)D_0047B058;
+    strcpy(levelName, "faydark2");
     levelName[0x50] = -1;
     engineAddTask(debugCheckForPauseMenuStart, 0x6E, D_0047B068, 0);
     enginePrintTasks();
@@ -1020,8 +1039,8 @@ int main(int argc, char **argv)
     haloTexture6 = (_texture *)lumpFindResource(D_004867D0, D_0047B028);
     haloTexture7 = (_texture *)lumpFindResource(D_004867D0, D_0047B038);
     haloTexture8 = (_texture *)lumpFindResource(D_004867D0, D_0047B110);
-    engineSetScreenColor(-0x80, -0x80, -0x80, 0);
     engineDisplayDisable = 4;
+    engineSetScreenColor(-0x80, -0x80, -0x80, 0);
     simpleDrawLoop(displaySOELogo);
     engineDisplayDisable = 4;
     if (!skipIntro) {
@@ -1033,14 +1052,7 @@ int main(int argc, char **argv)
     engineDisplayDisable = 5;
     if (pad[0].buttons == 0x400E)
         worldWaterBumpSpeed = 1;
-    arg = 0;
-    for (i = 1; i < argc; i++) {
-        if (strcmp(D_004867D8, argv[i]) == 0) {
-            arg = argv[i + 1];
-            break;
-        }
-    }
-    if (arg)
+    if (findArg(argc, argv, "--net", false))
         netNetworkMode = 1;
     scePrintf(D_0047B120, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
     _engineCheckStack(D_004866A0, 0xB86);
@@ -1048,14 +1060,7 @@ int main(int argc, char **argv)
     for (;;) {
         gameInit();
         lumpClear(5);
-        arg = 0;
-        for (i = 1; i < argc; i++) {
-            if (strcmp(D_0047B138, argv[i]) == 0) {
-                arg = argv[i + 1];
-                break;
-            }
-        }
-        if (arg)
+        if (findArg(argc, argv, "--mainmenu", false))
             frontEndInit(0);
         if (!netNetworkMode) {
             frontEndInit(0);
@@ -1073,4 +1078,3 @@ int main(int argc, char **argv)
             launchSRS();
     }
 }
-#endif

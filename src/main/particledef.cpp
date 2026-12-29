@@ -1046,49 +1046,57 @@ void frameNumWrappedPS(ParticleSystem * ps) {
     }
 }
 
-#ifdef NONMATCHING
 
 typedef unsigned long long u64;
 
-// Draft: the steps are retail's; it differs in which constants are moved out of the loops (retail keeps 0x50000002 and 0x14000022 on the stack, and
-// 31, 30 and 0x60000000 in registers through the list loop, ours others), so in the registers too. Queues the
-// particles of one system for drawing: for each of the 3 kinds a DIRECT packet that sets the GS state (alpha/test, the
-// kind decides), then one DMA `ref` tag per run of 0x20-particle slices of each of the 4 lists, then the closing
-// padding of the VIF unpack.
+// The VIF code that unpacks `num` vectors (vn, vl: their format) to `addr`.
+static inline unsigned unpackCode(int addr, int num, int vn, int vl)
+{
+    unsigned code = 0x60000000 | addr;
+    code |= (num << 16) | (vl << 24);
+    code |= vn << 26;
+    return code;
+}
+
+// Queues the particles of one system for drawing: for each of the 3 kinds a DIRECT packet that sets the blend mode (or a FLUSH), then one DMA REF
+// tag per block of each of the 4 lists (from the first live slice of 32 particles to the last), then for the last, half full slice zeros to fill it up,
+// and the call of the particle program.
 void drawPS(Packet &pk, ParticleSystem *ps)
 {
     for (int kind = 0; kind < 3; kind++) {
         switch (kind) {
         case 1:
-            pk.openDma();
+            pk.openTag();
+            pk.put(0x11000000);
             pk.alignDirect();
             pk.direct(2);
             pk.openGif(0, 1);
-            pk.setReg(GS_ALPHA, 0x48);
+            pk.setReg(GS_ALPHA, 72);
             pk.closeGif();
             pk.closeCnt();
             break;
         case 0:
-            pk.openDma();
+            pk.openTag();
+            pk.put(0x11000000);
             pk.alignDirect();
             pk.direct(2);
             pk.openGif(0, 1);
-            pk.setReg(GS_ALPHA, 0x44);
+            pk.setReg(GS_ALPHA, 68);
             pk.closeGif();
             pk.closeCnt();
             break;
         case 2:
-            pk.tag = pk.cur;
-            pk.cur[2] = 0x14000022;
-            pk.cur[3] = 0x11000000;
-            pk.cur += 4;
+            pk.openTag();
+            pk.put(0x14000022);
+            pk.put(0x11000000);
             pk.closeCnt();
             break;
         }
         for (int j = 0; j < 4; j++) {
             ParticleList *l = &ps->lists[kind][j];
+            if (!l->first)
+                continue;
             ParticleBlock *first = l->first;
-            if (first) {
             int to = l->f0C;
             ParticleBlock *last = l->last;
             int from = l->f08;
@@ -1098,29 +1106,33 @@ void drawPS(Packet &pk, ParticleSystem *ps)
                 if (b == first)
                     start = from;
                 start &= ~31;
-                int end = b == last ? ((to + 30) & ~31) - 1 : 256;
+                int end;
+                if (b == last) {
+                    end = (to + 30) & ~31;
+                    end--;
+                } else {
+                    end = 256;
+                }
                 pk.ref(&blocks[b - blockList][start], end - start);
                 if (b == last)
                     break;
                 b = b->next;
             }
-            pk.tag = pk.cur;
-            pk.cur += 2;
-            int left = 31 - to % 32;
+            pk.openTag();
+            int left = 31 - (to & 31);
             if (left < 30) {
                 int addr = (((to - 2) >> 5) & 1 ? 0x80 : 0x240) + (30 - left) * 2;
-                pk.put(vifUnpack(addr, left * 2, 3, 2));
+                pk.put(unpackCode(addr, left * 2, 3, 2));
                 for (int n = 0; n < left * 2; n++)
                     pk.put(0);
             }
-            pk.put(0x14000017); pk.put(0x11000000);
+            pk.put(0x14000017);
+            pk.put(0x11000000);
             pk.align();
             pk.closeCnt();
-            }
         }
     }
 }
-#endif
 
 // The spline drafts sit at the end of the file: text added before the other drafts changes how they compile (the symbol
 // hashing note in docs/decompiling.md), and setParticleDef/P_Clear/updatePS are close to matching.
@@ -1223,80 +1235,236 @@ void P_GetSplineTrailPos(Point3 *pts, int n, float t, Point3 *pos, Point3 *tange
                    scaled(m0, 3.0f * s2 - 4.0f * s + 1.0f) + scaled(m1, 3.0f * s2 - 2.0f * s);
 }
 
-#ifdef NONMATCHING
 extern unsigned long long *glistp;
 void drawAddToList(void *list, int slot, _texture *tex, struct _drawRecord *rec, int flags);
 
-// Draft, 55/372 aligned, 0x458 vs retail's 0x5f8 (not tuned: GS packet builder, written with plain stores; retail keeps the
-// packet cursor, the two tags and the DMA tag in a stack Packet like drawPS and stores strictly in source order). Queues the lines of lineBuffer as one GS
-// packet: a header (alpha/prim state), then for each line that is in front of the camera and inside the view a pair of
-// flat-shaded vertices (colour, then xyz packed in 12.4) at each end, widened by the line's width along the camera's z axis
-// as seen from the view matrix; then the sizes of the GIF and VIF tags and the DMA tag are patched and the packet is added
-// to draw list 3.
-void drawLines()
+// Opens a GIF tag for register writes that also sets the primitive (PRE, PRIM).
+static inline void openGifPrim(Packet &pk, int nloop, int eop, int prim)
 {
-    if (nmLines == 0)
-        return;
-    unsigned *tag = (unsigned *)glistp;
-    tag[2] = 0x11000000;
-    unsigned char *p = (unsigned char *)(tag + 3);
-    while (((int)p & 0xF) != 0xC)
-        *p++ = 0;
-    unsigned long long *gif = (unsigned long long *)(p + 4);
-    gif[0] = (unsigned long long)0x1064C000 << 32 | 0x8000;
-    gif[1] = 0xE;
-    ((unsigned long long *)(p + 0x14))[0] = 0;
-    ((unsigned long long *)(p + 0x14))[1] = 0x3F;
-    ((unsigned long long *)(p + 0x24))[0] = 0x71001;
-    ((unsigned long long *)(p + 0x24))[1] = 0x47;
-    ((unsigned long long *)(p + 0x34))[0] = 0x48;
-    ((unsigned long long *)(p + 0x34))[1] = 0x42;
-    *(unsigned long long *)p = 0x50000000;
-    unsigned long long *w = (unsigned long long *)(p + 0x44);
-    for (int n = 0; n < nmLines; n++) {
-        ParticleLine *l = &lineBuffer[n];
-        Point3 a(l->from.x - worldCameraMatrix.m[2] * l->width, l->from.y - worldCameraMatrix.m[5] * l->width,
-                 l->from.z - worldCameraMatrix.m[8] * l->width);
-        float wa = matTransform(&a, &worldViewMatrix, &a) + l->width;
-        if (wa < 20.0f || wa * 1400.0f < fabsf(a.x) || wa * 1000.0f < fabsf(a.y))
+    ((unsigned long *)pk.cur)[0] = (1UL << 60) | ((unsigned long)prim << 47) | (1UL << 46) | ((unsigned long)eop << 15) | nloop;
+    ((unsigned long *)pk.cur)[1] = 0xE;
+    pk.gif = pk.cur;
+    pk.cur += 4;
+}
+
+static inline unsigned rgba(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
+{
+    return (long)r | ((long)g << 8) | ((long)b << 16) | ((long)a << 24);
+}
+
+// XYZ2: a vertex in 12.4.
+static inline void putPoint(Packet &pk, int x, int y, int z) { pk.setReg(GS_XYZ2, x | ((long)y << 16) | ((long)z << 32)); }
+
+#ifdef NONMATCHING
+// 510/601: the steps are retail's; it differs in how the DIRECT and GIF tags are opened and closed (retail writes the DIRECT code once, with its
+// size, and sets pk.vif last), which gives other registers down to the loop.
+// Draws the lightning bolts (each frame its fractal line goes into the two trails of the bolt, with a random seed of its own) and then all trails: the
+// VU program and the GS state, then per trail its colours and texture strip and its points in pieces of up to 32, one MSCAL each.
+struct TextureResource { int frame; char *lump; char *name; void *data; void *get() asm("get__11ResourceMap"); };
+extern TextureResource trailTexture;
+extern int trueNetFrameNm;
+extern float trailUV[10] asm("uvtab.888");
+extern char vu1swooshstart[] asm("vu1mapend");
+extern char vu1swooshend[];
+void endLightning(Bolt *b);
+static inline void refCodes(Packet &pk, void *data, long size, unsigned a, unsigned b)
+{
+    pk.tag = pk.cur; ((unsigned long *)pk.cur)[0] = ((long)(int)data << 32) | size | 0x30000000; pk.cur[2] = a; pk.cur[3] = b; pk.cur += 4;
+}
+static inline void mscalInt(Packet &pk, int code) { pk.tag = pk.cur; ((unsigned long *)pk.cur)[0] = 0x10000000; ((unsigned long *)pk.cur)[1] = code; pk.cur += 4; }
+static inline unsigned *startDirect(Packet &pk) { unsigned *q = pk.cur; pk.cur = q + 1; return q; }
+static inline void endDirect(Packet &pk, unsigned *q) { *q = 0x50000000 | (((char *)pk.cur - (char *)q - 4) >> 4); pk.vif = q; }
+static inline int loadProgram(Packet &pk, char *start, char *end)
+{
+    int size = (end - start + 15) >> 4 << 4;
+    int at = (0x4000 - size) >> 3;
+    refCodes(pk, start, size >> 4, 0, 0x4A000000 | ((size >> 3) << 16) | at);
+    return at;
+}
+void drawTrails()
+{
+    for (int i = 0; i < 20; i++) {
+        Bolt *b = &bolt[i];
+        if (!b->live)
             continue;
-        float ia = 1.0f / wa;
-        a.x *= ia;
-        a.y *= ia;
-        a.z *= ia;
-        Point3 b(l->to.x - worldCameraMatrix.m[2] * l->width, l->to.y - worldCameraMatrix.m[5] * l->width,
-                 l->to.z - worldCameraMatrix.m[8] * l->width);
-        float wb = matTransform(&b, &worldViewMatrix, &b) + l->width;
-        if (wb < 20.0f || wb * 1400.0f < fabsf(b.x) || wb * 1000.0f < fabsf(b.y))
+        int now = b->netStep ? trueNetFrameNm : frameNm;
+        if (now > b->endFrame) {
+            endLightning(b);
             continue;
-        float ib = 1.0f / wb;
-        b.x *= ib;
-        b.y *= ib;
-        b.z *= ib;
-        w[1] = 1;
-        ((unsigned *)w)[0] = *(unsigned *)l->fromColor;
-        w[3] = 5;
-        w[2] = (unsigned long long)(int)(a.y * 16.0f) << 32 | ((int)(a.y * 16.0f) + 0x8000) << 16 |
-               ((int)(a.x * 16.0f) + 0x8000);
-        w[5] = 1;
-        ((unsigned *)(w + 4))[0] = *(unsigned *)l->toColor;
-        w[7] = 5;
-        w[6] = (unsigned long long)(int)(b.y * 16.0f) << 32 | ((int)(b.y * 16.0f) + 0x8000) << 16 |
-               ((int)(b.x * 16.0f) + 0x8000);
-        w += 8;
+        }
+        linePos = 0;
+        if (!gameIsPaused())
+            moveFractalLine(b, b->amp, b->depth);
+        linePos = 0;
+        b->trailA->tail = b->trailA->head = 0;
+        b->trailB->tail = b->trailB->head = 0;
+        b->trailB->age = b->trailA->age = 0;
+        unsigned saved = eRandState;
+        eRandState = frameNm * 553 + i * 1011;
+        drawFractalLine(b, b->from, b->to, 1.0f, b->depth);
+        eRandState = saved;
     }
-    *gif |= (((char *)w - (char *)gif) >> 3) - 2 >> 1;
-    *(unsigned *)p |= ((char *)w - (char *)p - 4) >> 4;
-    unsigned char *e = (unsigned char *)w;
-    while ((int)e & 0xF)
-        *e++ = 0;
+    Packet pk(glistp);
+    pk.openTag();
+    pk.put(0x11000000);
+    pk.alignDirect();
+    unsigned *direct = startDirect(pk);
+    pk.openGif(0, 1);
+    pk.setReg(GS_TEXFLUSH, 0);
+    pk.setReg(GS_TEX0, 0);
+    pk.setReg(GS_TEX1, 0x61);
+    pk.setReg(GS_CLAMP, 0x08000020000AL);
+    pk.setReg(GS_TEST, 0x71001);
+    pk.setReg(GS_DTHE, 0);
+    endDirect(pk, direct);
+    pk.closeGif();
+    pk.align();
+    pk.closeCnt();
+    int program = 0x14000000 | loadProgram(pk, vu1swooshstart, vu1swooshend);
+    int buffer = 0;
+    for (int i = 0; i < 64; i++) {
+        Trail *t = &trails[i];
+        if (!t->id)
+            continue;
+        if (t->tail == t->head)
+            continue;
+        pk.openTag();
+        pk.put(0);
+        pk.put(0);
+        pk.put(0);
+        pk.put(0x6C060000);
+        if (t->flags & 2) {
+            pk.put(0x801E);
+            pk.put(0x50AE4000);
+            pk.put(0x43431);
+            pk.put(0);
+        } else {
+            pk.put(0x801E);
+            pk.put(0x40AA4000);
+            pk.put(0x4343);
+            pk.put(0);
+        }
+        pk.put(1);
+        pk.put(0x20000000);
+        pk.put(0xE1);
+        pk.put(0);
+        pk.cur--;
+        pk.putFloat(trailUV[t->f406 + 1] - trailUV[t->f406] - 1.0f);
+        pk.put(t->r);
+        pk.put(t->g);
+        pk.put(t->b);
+        pk.put(t->a);
+        if (t->flags & 8)
+            pk.setReg(GS_ALPHA, 9);
+        else if (t->flags & 4)
+            pk.setReg(GS_ALPHA, 72);
+        else
+            pk.setReg(GS_ALPHA, 68);
+        pk.putFloat(524288.0f);
+        pk.putFloat(trailUV[t->f406] + 524288.5f);
+        pk.putFloat(128.0f / t->lifetime);
+        pk.putFloat(t->width * 40);
+        pk.put(0);
+        pk.put(0);
+        pk.put((t->tail & 1) + 1);
+        pk.putFloat(t->age);
+        pk.put(0x14000028);
+        pk.align();
+        pk.closeCnt();
+        int tail = t->tail & 0xFE;
+        int n = (t->head - tail) & 0x7F;
+        while (n > 0) {
+            int c = 32;
+            if (n < 33)
+                c = n;
+            if (128 - tail < c)
+                c = 128 - tail;
+            int num = (c + 1) & ~1;
+            int at = 128 - c + buffer;
+            refCodes(pk, &t->points[tail], num * 8 >> 4, 0x04000000 | at, unpackCode(at, num, 3, 1));
+            n -= c;
+            tail = (tail + c) & 0x7F;
+            buffer ^= 0x200;
+            if (t->flags & 2)
+                mscalInt(pk, program);
+            else
+                mscalInt(pk, 0x14000026);
+        }
+    }
+    pk.openTag();
+    pk.put(0x10000000);
+    pk.alignDirect();
+    direct = startDirect(pk);
+    pk.openGif(0, 1);
+    pk.setReg(GS_CLAMP, 0);
+    pk.setReg(GS_DTHE, 1);
+    endDirect(pk, direct);
+    pk.closeGif();
+    pk.align();
+    pk.closeDma();
     unsigned long long *list = glistp;
-    *list = (((char *)e - (char *)list) >> 3) - 2 >> 1 | 0x10000000;
-    glistp = (unsigned long long *)e;
-    drawAddToList(list, 3, 0, 0, 0);
-    nmLines = 0;
+    glistp = (unsigned long long *)pk.end();
+    drawAddToList(list, 4, (_texture *)trailTexture.get(), 0, 0);
 }
 #endif
+
+// Queues the lines of lineBuffer as one GS packet: the GS state, then for each line whose two ends are in front of the camera and inside the view
+// a colour and a vertex (12.4) per end, both moved towards the camera by the line's width.
+void drawLines()
+{
+    if (nmLines) {
+        Packet pk(glistp);
+        pk.openTag();
+        pk.put(0x11000000);
+        pk.alignDirect();
+        pk.openDirect();
+        openGifPrim(pk, 0, 1, 0xC9);
+        pk.setReg(GS_TEXFLUSH, 0);
+        pk.setReg(GS_TEST, 0x71001);
+        pk.setReg(GS_ALPHA, 0x48);
+        for (int n = 0; n < nmLines; n++) {
+            ParticleLine *l = &lineBuffer[n];
+            Point3 a;
+            a = l->from - Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * l->width;
+            float wa = matTransform(&a, &worldViewMatrix, &a) + l->width;
+            if (wa < 20.0f)
+                continue;
+            if (fabsf(a.x) > wa * 1400.0f)
+                continue;
+            if (fabsf(a.y) > wa * 1000.0f)
+                continue;
+            a *= 1.0f / wa;
+            Point3 b;
+            b = l->to - Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * l->width;
+            float wb = matTransform(&b, &worldViewMatrix, &b) + l->width;
+            if (wb < 20.0f)
+                continue;
+            if (fabsf(b.x) > wb * 1400.0f)
+                continue;
+            if (fabsf(b.y) > wb * 1000.0f)
+                continue;
+            b *= 1.0f / wb;
+            int ax = (int)(a.x * 16.0f) + 0x8000;
+            int ay = (int)(a.y * 16.0f) + 0x8000;
+            int az = (int)(a.z * 16.0f);
+            int bx = (int)(b.x * 16.0f) + 0x8000;
+            int by = (int)(b.y * 16.0f) + 0x8000;
+            int bz = (int)(b.z * 16.0f);
+            pk.setColor(rgba(l->fromColor[0], l->fromColor[1], l->fromColor[2], l->fromColor[3]));
+            putPoint(pk, ax, ay, az);
+            pk.setColor(rgba(l->toColor[0], l->toColor[1], l->toColor[2], l->toColor[3]));
+            putPoint(pk, bx, by, bz);
+        }
+        pk.closeGif();
+        pk.closeDirect();
+        pk.align();
+        pk.closeDma();
+        unsigned long long *list = glistp;
+        glistp = (unsigned long long *)pk.end();
+        drawAddToList(list, 3, 0, 0, 0);
+        nmLines = 0;
+    }
+}
 
 #ifdef NONMATCHING
 #include "texture.h"

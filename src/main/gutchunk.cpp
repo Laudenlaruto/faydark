@@ -1928,15 +1928,14 @@ void fxRunCreatureIce(_modelHeader *model, AnimationState *anim, Point3 at, shor
 }
 
 #ifdef NONMATCHING
-// Draft, 122/174 aligned, 0x2b4 vs 0x2b8 with LooseIceChunk's constructor `inline` (retail inlines it here, like IceChunk's in
-// fxRunCreatureIce; as a plain call it is 0x240 and the listed out-of-line constructor would vanish with `inline`). What is left:
-// retail adds `push` to p in the order z, x, y with p read before push is stored, and numbers the saved registers differently
-// (step s5, index s7, &p s6). The permuter can't parse syncRand().
+// NONMATCHING 150/174, same size and frame. Left: the look of a chunk (0x1DF148..0x1DF180): retail has the constant 4 in a register before it draws
+// the number and keeps the new seed in $a1, ours in $v1; the registers of the constructor behind it follow from that.
 // A creature turning to ice: the shatter sound, then `n` ice chunks (of random look) at the points of its model's shadow, stepping
 // through them evenly, pushed sideways by `drift` along its heading when that is not 0.
 void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float n,
                      float scale, float drift)
 {
+    int idx = 0;
     int count = (int)n;
     int step = modelGetNmShadowPoints(model) / count;
     char name[64];
@@ -1944,7 +1943,6 @@ void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), at, 1.0f);
     if (step == 0)
         return;
-    int idx = 0;
     for (; count > 0; count--) {
         Point3 p;
         float f;
@@ -1952,11 +1950,14 @@ void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short
         modelGetShadowPos(model, anim, at, heading, idx, &p, &f, 0, scale);
         int look = 2;
         int r = (unsigned short)((unsigned)syncRand() % 10);
-        if (r)
-            look = r < 3 ? 3 : 4;
+        if (r == 0)
+            look = 2;
+        else if (r < 3)
+            look = 3;
+        else
+            look = 4;
         if (drift != 0.0f) {
-            Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
-            p = p + push;
+            p += Point3(icos(heading) * drift, isin(heading) * drift, 0.0f);
         }
         new (blockAlloc(sizeof(LooseIceChunk))) LooseIceChunk(p, look);
     }

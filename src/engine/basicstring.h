@@ -118,6 +118,22 @@ public:
     basic_string substr(size_t pos, size_t n) const { return basic_string(*this, pos, n); }
     size_t length() const { return rep()->len; }
 #endif
+#ifdef BASICSTRING_CONVERT
+    // Only for units that use these, as above.
+    typedef const charT* const_iterator;
+
+    basic_string& replace(size_t pos1, size_t n1, size_t n2, charT c);
+    basic_string& append(size_t n, charT c) { return replace(length(), 0, n, c); }
+    size_t length() const { return rep()->len; }
+    void resize(size_t n, charT c);
+    void resize(size_t n) { resize(n, charT()); }
+    void alloc(size_t size, bool save);
+    void unique() { if (rep()->ref > 1) alloc(length(), true); }
+    void selfish() { unique(); rep()->selfish = true; }
+    charT& operator[](size_t pos) { selfish(); return rep()->data()[pos]; }
+    const_iterator begin() const { return rep()->data(); }
+    const_iterator end() const { return rep()->data() + length(); }
+#endif
     basic_string& replace(size_t pos1, size_t n1, const charT* s, size_t n2);
     basic_string& assign(const charT* s, size_t n) { return replace(0, npos, s, n); }
     basic_string& assign(const charT* s) { return assign(s, traits::length(s)); }
@@ -146,6 +162,16 @@ private:
     static Rep nilRep;
     charT* dat;
 };
+
+#ifdef BASICSTRING_CONVERT
+template <class charT, class traits, class Alloc>
+inline basic_string<charT, traits, Alloc> operator+(const basic_string<charT, traits, Alloc>& lhs, charT rhs)
+{
+    basic_string<charT, traits, Alloc> str(lhs);
+    str.append(1, rhs);
+    return str;
+}
+#endif
 
 typedef basic_string<char, string_char_traits<char>, __default_alloc_template<false, 0> > String;
 typedef basic_string<unsigned short, string_char_traits<unsigned short>, __default_alloc_template<false, 0> > WString;

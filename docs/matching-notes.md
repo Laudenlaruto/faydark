@@ -1141,3 +1141,7 @@ inline of its own (`area(r)`).
 
 - Plain arrays with an initialiser (`float cube[3][2] = { ... }`): the compiler fills a temporary and copies it. Try it where a copy with ldl/sdl is not explained.
 - Blends are a macro, LERP(a, b, t) ((a) + ((b) - (a)) * (t)): 56 + (10 - 56) * old is retail's old * -46 + 56; as an inline function it does not come out.
+
+- An exchanged pair of registers behind a call may be the declared result of the function called: scePrintf returns void.
+- A register that seems to live too long may be an argument the draft lacks.
+- Colours in the HUD come from one macro: `(b | (r << 16 | g << 8)) | a << 24`.

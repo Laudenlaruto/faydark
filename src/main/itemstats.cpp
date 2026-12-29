@@ -65,8 +65,8 @@ inline int larger(int a, int b) { return a < b ? b : a; }
 
 #define GREY(c) (((c) | (((c) << 16) | ((c) << 8))) | 0x80000000)
 
-// Draft, about 1845 of 1881: left are the first tests (retail stores the -19 and the 21 before it tests), the place where `center` is
-// set for a weapon of kind 8, `0 < lo` for the damage and the stack slot of `side`, which in retail is a temporary of the loop.
+// Draft, all but 8 of 1881 lines: left are the register of the constants 15 (0x12a8, 0x1400) and 18 (0x1540) in the chain of the
+// attributes' tests, v1 in retail and v0 here, and where `up` is copied near the end (0x1c4c).
 // The info box of the item `d` for player `p`, around (x, y): its slots for magic, damage or armour and weight, what it does set
 // into a weapon and into armour if it is a stone, then a line for each attribute, those the player does not live up to in red, and
 // last the box itself, as wide as the widest line. `a` is the brightness of the pictures, `b` that of the text.
@@ -76,15 +76,14 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
     int lo, hi;
     int widest = 0;
     int w;
-    int lift = -19;
-    if (d->entry->armorKind != 8)
-        lift = 0;
-    int drop = 21;
-    if (!(d->flags & 0x100))
-        drop = 0;
+    int lift = 0;
+    int drop = 0;
+    if (d->entry->armorKind == 8)
+        lift = -19;
+    if (d->flags & 0x100)
+        drop = 21;
     unsigned int width = 223;
     int left = -109;
-    int center;
     if (language == 4) {
         width = 299;
         left = -150;
@@ -134,7 +133,9 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
             fontStart(smallFont, 6, GREY(b), -1);
             fontScissor(0, 0, 639, 447);
             item::getDamageRangeAll(d, &lo, &hi, 0);
-            int low = 0 < lo ? lo : 1;
+            int low = lo;
+            if (!(low > 0))
+                low = 1;
             if (low != hi)
                 sprintf(buf, "%d-%d", low, hi);
             else
@@ -144,7 +145,6 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
             fontPrint(x - 10, y - 4, buf, 100000);
             fontEnd();
         }
-        center = x + left;
     } else if (d->entry->category == 1) {
         textureDrawSuperColor(tinyIcon[0], x - 31, y + 3, 6, GREY(a), 0, 0, 639, 447, 0, 0);
         textureDrawSuperColor(tinyIcon[6], x + 3, y + 23, 6, GREY(a), 0, 0, 639, 447, 0, 0);
@@ -156,7 +156,6 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
         itemInfoHeight[p]++;
         if (d->entry->armorKind == 8 && playerGetFeatRank(p, 0x10000))
             scale = 0.5f;
-        center = x + left;
         sprintf(buf, "%.1f", item::getWeight(d) * scale);
         int size = fontStringSize(smallFont, buf, 100000) + 12;
         fontPrint(x + size, y + 20, buf, 100000);
@@ -230,15 +229,12 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
                 ustrcat(weapon, textGetString("whetstoneweapdesc"));
                 ustrcat(armor, textGetString("whetstonearmordesc"));
             }
-            center = x + left;
-            fontPrintCenteredu(center + width / 2, row + 20, weapon, 1000000);
-            fontPrintCenteredu(center + width / 2, row + 40, armor, 1000000);
+            fontPrintCenteredu(x + left + width / 2, row + 20, weapon, 1000000);
+            fontPrintCenteredu(x + left + width / 2, row + 40, armor, 1000000);
             widest = fontStringSizeu(smallFont, weapon, 1000000);
             w = fontStringSizeu(smallFont, armor, 1000000);
             itemInfoHeight[p] += 2;
             widest = larger(widest, w);
-        } else {
-            center = x + left;
         }
         fontEnd();
     }
@@ -250,7 +246,7 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
         top = 60;
         int bonus = item::getAttackBonus(d);
         usprintf(text, textGetString("AttackBonus"), (float)bonus, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-        fontPrintCenteredu(center + width / 2, y + 40, text, 500);
+        fontPrintCenteredu(x + left + width / 2, y + 40, text, 500);
         w = fontStringSizeu(smallFont, text, 1000000);
         itemInfoHeight[p]++;
         widest = larger(widest, w);
@@ -276,7 +272,7 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
                     fontColor(0x80050A40, -1, 0);
                 char *classes[5] = {"WarriorOnly", "ClericOnly", "SKnightOnly", "RangerOnly", "WizardOnly"};
                 usprintf(text, textGetString(classes[attributeValue(d, i) - 1]), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                fontPrintCenteredu(center + width / 2, row, text, 1000000);
+                fontPrintCenteredu(x + left + width / 2, row, text, 1000000);
             } else if (i == 15) {
                 if (player[p].attr[0] < attributeValue(d, 15))
                     fontColor(0x80050A40, -1, 0);
@@ -296,25 +292,27 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
             if (i == 20) {
                 char *speeds[7] = {"Speed1", "Speed2", "Speed3", "Speed4", "Speed5", "Speed6", "Speed7"};
                 usprintf(text, textGetString(names[20]), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                side = x - 83;
                 fontPrintu(side, row, text, 1000000);
                 int size = fontStringSizeu(smallFont, text, 1000000);
                 usprintf(text, textGetString(speeds[attributeValue(d, 20) + 2]), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                fontPrintu(side + size + 10, row, text, 1000000);
+                side += size + 10;
+                fontPrintu(side, row, text, 1000000);
             } else if (i == 23 || i == 21 || i == 22 || i == 24 || i == 25 || i == 38) {
                 usprintf(text, textGetString(names[i]), (float)attributeData(d, i, 0), (float)attributeData(d, i, 1), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                fontPrintCenteredu(center + width / 2, row, text, 1000000);
+                fontPrintCenteredu(x + left + width / 2, row, text, 1000000);
             } else if (i == 31 || i == 32 || i == 34) {
                 usprintf(text, textGetString(names[i]), (float)attributeData(d, i, 0), (float)attributeData(d, i, 1), (float)attributeData(d, i, 2), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                fontPrintCenteredu(center + width / 2, row, text, 1000000);
+                fontPrintCenteredu(x + left + width / 2, row, text, 1000000);
             } else if (i == 33) {
                 char *clouds[4] = {"SmallPoisonCloud", "MediumPoisonCloud", "LargePoisonCloud", "HugePoisonCloud"};
                 usprintf(text, textGetString(clouds[attributeData(d, 33, 1)]), (float)attributeData(d, i, 0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                fontPrintCenteredu(center + width / 2, row, text, 1000000);
+                fontPrintCenteredu(x + left + width / 2, row, text, 1000000);
             } else if (d->entry->category == 1 && i == 13) {
                 bare = 1;
             } else if (i != 19) {
                 usprintf(text, textGetString(names[i]), (float)attributeValue(d, i), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                fontPrintCenteredu(center + width / 2, row, text, 1000000);
+                fontPrintCenteredu(x + left + width / 2, row, text, 1000000);
             }
             w = fontStringSizeu(smallFont, text, 1000000);
             widest = larger(widest, w);
@@ -333,9 +331,9 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
     }
     if ((int)width < widest) {
         int extra = widest - width + 14;
-        textureSmoothBorder(center - extra / 2, y - up - 22, width + extra, itemInfoHeight[p] * 20 + 17, 6, 0x80000000, 0, 0, 0);
+        textureSmoothBorder(x + left - extra / 2, y - up - 22, width + extra, itemInfoHeight[p] * 20 + 17, 6, 0x80000000, 0, 0, 0);
     } else {
-        textureSmoothBorder(center, y - up - 22, width, itemInfoHeight[p] * 20 + 17, 6, 0x80000000, 0, 0, 0);
+        textureSmoothBorder(x + left, y - up - 22, width, itemInfoHeight[p] * 20 + 17, 6, 0x80000000, 0, 0, 0);
     }
 }
 #endif

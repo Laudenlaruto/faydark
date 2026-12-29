@@ -16,6 +16,7 @@ src/main/shopdaemon.cpp  -finline-functions
 src/main/displayquestinfo.cpp  -finline-functions
 src/main/hudmsgcallback.cpp  -finline-functions
 src/main/player.cpp  -finline-functions
+src/main/startnewworld.cpp  -finline-functions
 src/main/worldinitworld.cpp  -finline-functions
 src/main/vblankhandler.cpp  -finline-functions
 src/main/model.cpp  -finline-functions

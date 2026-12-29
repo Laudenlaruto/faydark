@@ -665,7 +665,7 @@ public:
     void msg_draw();
     VampireLord(Point3 at, short h, char **tags);
     void setState(int newState);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(VAMPIRELORD_RUN)     // vampirelordtrigger.cpp
     void msg_trigger(int id);
 #endif
     void msg_hurt(float damage, GameObject *from, int kind);

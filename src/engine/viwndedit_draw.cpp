@@ -84,7 +84,6 @@ public:
     int spaces;                 // 0x1BC: whether they are allowed
 };
 
-// The pointers `shade` to the shadow's colour: retail has its address in a register of its own (addiu t3,sp,0x10; move a1,t3 at 0x10ab578), taken out of the loops.
 void VIWndEdit::OnDrawSelf()
 {
     VIUI *ui = UI();

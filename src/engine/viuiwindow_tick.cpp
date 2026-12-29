@@ -43,11 +43,6 @@ public:
     void DrawFrame(int column, int row, int newWidth, int rows, unsigned int flags);
     void DrawFrameVScroll(int column, int row, int newWidth, int rows, float amount);
     int DrawVScroll(VIVect2I at, int size, float amount, unsigned int flags);
-    int RowTop(int row) { return RowCenter(row).y - 4; }
-    int Left(int column) { return Corner().x + column; }
-    static int Grow(int a, int b) { return a + b; }
-    static VIVect2I OuterAt(const VIVect2I &a) { return VIVect2I(a.x - 4, a.y - 3); }
-    static VIVect2I OuterSize(const VIVect2I &a, int f) { return VIVect2I(a.x + 8, a.y + (f ? 0 : 4)); }
     int RowHeight() const { return ui->font.GetHeight(ui->raster, ui->dictionary) - 4; }
     VIVect2I Corner() const { return VIVect2I(x - (width >> 1), y - (height >> 1)); }
 
