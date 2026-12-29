@@ -10,6 +10,7 @@ public:
     int Init(const VIVect3 &from, const VIVect3 &to);
     int Skitter(VIVect3 &up);
     float GetHitTime();
+    float GetHitDistance();
     VIVect3 &GetHitNormal();
     VIVect3 GetHitPoint();
 

@@ -1,5 +1,5 @@
 // srs/VIQuatD: double-precision quaternions (doubles are soft-float here: dpmul, dpsub, sin, cos...).
-#define VIDOUBLE_FULL
+#define VIVECT3D_OPERATORS
 #include "vimath.h"
 
 // Retail's soft-float calls keep a `nop` in their delay slot: this unit was assembled without the assembler's delay-slot

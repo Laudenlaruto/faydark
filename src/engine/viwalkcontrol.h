@@ -30,6 +30,9 @@ public:
     static VIVect3 Gravity;
     static VIVect3 WGravity;
 
+    int InitParms();
+    int SetLocation(const VIVect3 &place, const VIVect3 &turn, VIScene &scene);
+    int Process(int check, VIScene &scene);
     int Walk(float x, float y);
     int UpdateSprite(VICSprite &sprite, VIScene &scene);
     int UpdatePhysics(float seconds);
@@ -94,7 +97,11 @@ public:
     int animation;              // 0x188
     float lastLift;             // 0x18C
     long unknown190;
+#ifdef VIWALKCONTROL_1A0            // its real size; the first classes made from it here count from 0x1A8
+    int unknown198[2];
+#else
     int unknown198[4];
+#endif
 };
 
 #endif

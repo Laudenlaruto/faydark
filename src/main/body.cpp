@@ -148,64 +148,38 @@ void bodyGetAcceleration(_body *b, Point3 *p, Point3 *lin, Point3 *ang, Point3 *
     out->z = oz;
 }
 
-// Matched by the permuter farm (8 changed lines from the draft).
-void bodyApplyImpulse(_body * b, Point3 p, Point3 n, float e) {
+static inline void sub(Point3 *dst, const Point3 &a, const Point3 &b)
+{
+    dst->x = a.x - b.x;
+    dst->y = a.y - b.y;
+    dst->z = a.z - b.z;
+}
+
+void bodyApplyImpulse(_body *b, Point3 p, Point3 n, float e)
+{
     Point3 r;
     Point3 v;
-    float new_var;
-    Point3 c1;
+    Point3 rn;
     Point3 l;
-    Point3 c2;
-    Point3 t1;
-    Point3 t2;
-    Point3 imp;
-    float new_var2;
-    Point3 c3;
-    Point3 t3;
-    Point3 * pv = & v;
-    bodyGetVelocity(b, & p, pv);
-    float vn = pv->x * n . x + v . y * n . y + v . z * n . z;
-    float scaled = vn * e;
-    float j = scaled - vn;
-    if (j <= 0.0f) return;
-    Point3 * pb = & b->pos;
-    Point3 * pr = & r;
+    Point3 dv;
+
+    bodyGetVelocity(b, &p, &v);
+    float vn = dot(v, n);
+    float j = vn * e - vn;
+    if (j <= 0.0f)
+        return;
     float invMass = b->invMass;
-    pr->x = p . x - pb->x;
-    r . y = p . y - pb->y;
-    r . z = p . z - pb->z;
-    t1 . x = r . y * n . z - r . z * n . y;
-    t1 . y = r . z * n . x - pr->x * n . z;
-    t1 . z = pr->x * n . y - r . y * n . x;
-    c1 = t1;
-    Point3 * pl = & l;
-    matUntransform(pl, & b->rot, & c1);
-    t2 . x = l . y * r . z - l . z * r . y;
-    t2 . y = l . z * pr->x - pl->x * r . z;
-    t2 . z = pl->x * r . y - l . y * pr->x;
-    Point3 * pc2 = & c2;
-    * pc2 = t2;
-    float k = j / (invMass + (pc2->x * n . x + c2 . y * n . y + c2 . z * n . z));
-    Point3 * pvel = & b->vel;
-    Point3 * pang = & b->angMom;
-    Point3 * pimp = & imp;
-    new_var = n . z * k;
-    new_var2 = n . y * k;
-    pimp->x = n . x * k;
-    imp . z = new_var;
-    imp . y = new_var2;
-    pvel->x += pimp->x;
-    pvel->y += imp . y;
-    pvel->z += imp . z;
-    t3 . x = r . y * imp . z - r . z * imp . y;
-    t3 . y = r . z * pimp->x - pr->x * imp . z;
-    t3 . z = pr->x * imp . y - r . y * pimp->x;
-    Point3 * pc3 = & c3;
-    * pc3 = t3;
-    pang->x += pc3->x;
-    pang->y += c3 . y;
-    pang->z += c3 . z;
-    matUntransform(& b->angVel, & b->rot, pang);
+    sub(&r, p, b->pos);
+    cross(&rn, r, n);
+    matUntransform(&l, &b->rot, &rn);
+    cross(&dv, l, r);
+    float k = j / (invMass + dot(dv, n));
+    Point3 imp = n * k;
+    b->vel += imp;
+    Point3 spin;
+    cross(&spin, r, imp);
+    b->angMom += spin;
+    matUntransform(&b->angVel, &b->rot, &b->angMom);
 }
 
 // Box inertia: invInertia[i] = 12 / (mass * k * (sum of the other two squared sides)); w starts random.

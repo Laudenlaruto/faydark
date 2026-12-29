@@ -792,17 +792,12 @@ unsigned char MGWorldmap::getEdgeSafe(int layer, int x, int y) const
     return 0;
 }
 
-// Matched by the permuter farm (6 changed lines from the draft).
-void MGWorldmap::init() {
-    int new_var;
+void MGWorldmap::init()
+{
     memset(cell, 0, sizeof(cell));
     memset(edge, 0, sizeof(edge));
-    y1 = 0;
-    new_var = 1;
-    dummy = new_var;
-    y0 = 0;
-    x1 = 0;
-    x0 = 0;
+    x0 = x1 = y0 = y1 = 0;
+    dummy = 1;
     edgeDummy = -1;
 }
 

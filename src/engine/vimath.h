@@ -44,6 +44,9 @@ public:
     VIVect3 &operator*=(const VIVect3 &v) { x *= v.x; y *= v.y; z *= v.z; return *this; }
     VIVect3 &operator*=(float s) { x *= s; y *= s; z *= s; return *this; }
     void AddScaled(const VIVect3 &v, float s) { x += v.x * s; y += v.y * s; z += v.z * s; }
+#ifdef VIVECT3_SUBSCALED
+    void SubScaled(const VIVect3 &v, float s) { x -= v.x * s; y -= v.y * s; z -= v.z * s; }
+#endif
 #ifdef VIVECT3_CROSS
     void Cross(const VIVect3 &a, const VIVect3 &b)
     {
@@ -87,6 +90,7 @@ public:
     VIVect2 &operator=(const VIVect2 &v) { x = v.x; y = v.y; return *this; }
     void Set(float ax, float ay) { x = ax; y = ay; }
     int Normalize();
+    float Magnitude() const;
     float NormalizeMagn();
     float Distance(const VIVect2 &v) const;
 
@@ -194,7 +198,7 @@ public:
 
     VIVect4D() { x = 0.0; y = 0.0; z = 0.0; w = 0.0; }
     VIVect4D(double vx, double vy, double vz, double vw) { x = vx; y = vy; z = vz; w = vw; }
-#ifdef VIDOUBLE_FULL
+#ifdef VIVECT3D_OPERATORS
     VIVect4D(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; }
 #endif
     VIVect4D &operator=(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
@@ -243,8 +247,13 @@ public:
     void Add(const VIMatrix44D &a, const VIMatrix44D &b);
     void Add(const VIMatrix44D &m, double s);
     void Mul(const VIMatrix44D &m, double s);
-#ifdef VIDOUBLE_FULL
+#ifdef VIVECT3D_OPERATORS
     void Mul(const VIMatrix44D &a, const VIMatrix44D &b);
+    void Mul(const VIVect4D &v, VIVect4D &out) const;
+    void Mul(const VIVect3D &v, VIVect4D &out) const;
+    void Transform(const VIVect3D &hpr, const VIVect3D &s, const VIVect3D &t);
+    void Transform(const VIQuatD &q, double s, const VIVect3D &t);
+    void Transform(const VIQuatD &q, const VIVect3D &s, const VIVect3D &t);
 #endif
 };
 
@@ -413,11 +422,22 @@ public:
 class VIVect3D {
 public:
     double x, y, z;
-#ifdef VIDOUBLE_FULL
+#ifdef VIVECT3D_OPERATORS       // as VIVect3 has them
     VIVect3D() { x = 0.0; y = 0.0; z = 0.0; }
+    VIVect3D(double ax, double ay, double az) { x = ax; y = ay; z = az; }
+    VIVect3D &operator=(const VIVect3D &v) { x = v.x; y = v.y; z = v.z; return *this; }
     void Set(double ax, double ay, double az) { x = ax; y = ay; z = az; }
     double &operator[](int i) { return (&x)[i]; }
     const double &operator[](int i) const { return (&x)[i]; }
+    VIVect3D operator+(const VIVect3D &v) const { return VIVect3D(x + v.x, y + v.y, z + v.z); }
+    VIVect3D operator-(const VIVect3D &v) const { return VIVect3D(x - v.x, y - v.y, z - v.z); }
+    VIVect3D operator*(double s) const { return VIVect3D(x * s, y * s, z * s); }
+    VIVect3D &operator+=(const VIVect3D &v) { x += v.x; y += v.y; z += v.z; return *this; }
+    VIVect3D &operator-=(const VIVect3D &v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
+    VIVect3D &operator*=(double s) { x *= s; y *= s; z *= s; return *this; }
+    // cross product
+    VIVect3D operator^(const VIVect3D &v) const { return VIVect3D(y * v.z - z * v.y, -x * v.z + z * v.x, x * v.y - y * v.x); }
+    int Normalize();
 #endif
 };
 
@@ -429,11 +449,9 @@ class VIQuatD {
 public:
     double x, y, z, w;
     VIQuatD() : x(0.0), y(0.0), z(0.0), w(0.0) {}
-#ifdef VIDOUBLE_FULL
+#ifdef VIVECT3D_OPERATORS
     double &operator[](int i) { return (&x)[i]; }
     const double &operator[](int i) const { return (&x)[i]; }
-#endif
-#ifdef VIDOUBLE_FULL
     void Set(double qx, double qy, double qz, double qw) { x = qx; y = qy; z = qz; w = qw; }
 #endif
     VIQuatD(double qx, double qy, double qz, double qw) : x(qx), y(qy), z(qz), w(qw) {}
@@ -456,6 +474,11 @@ class VIPlaneD {
 public:
     VIVect3D n;     // 0x00
     double d;       // 0x18
+#ifdef VIVECT3D_OPERATORS
+    VIVect3D Project(const VIVect3D &p) const;
+    int RayIntersection(const VIVect3D &org, const VIVect3D &dir, double &t, VIVect3D &out) const;
+    int operator()(const VIVect3D &a, const VIVect3D &b, const VIVect3D &c);
+#endif
 };
 
 // A plane: n.p + d = 0.

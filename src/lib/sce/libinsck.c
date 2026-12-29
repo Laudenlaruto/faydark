@@ -722,22 +722,18 @@ void thread_terminate(thread_info *t)
 }
 
 
-// Matched by the permuter farm (15 changed lines from the draft).
-int sceInsockTerminate(int tid) {
-    thread_info * t;
-    thread_info * new_var;
-    if (tid == 0) {
+int sceInsockTerminate(int tid)
+{
+    thread_info *t;
+
+    if (tid == 0)
         tid = GetThreadId();
-    }
-    if (block_0133BB00() < 0) {
+    if (block() < 0)
         return -1;
-    }
-    if (tid == (- 1)) {
-        while (new_var = thread_head) {
-            thread_terminate(new_var);
-        }
-    }
-    else {
+    if (tid == -1) {
+        while ((t = thread_head) != 0)
+            thread_terminate(t);
+    } else {
         for (t = thread_head; t; t = t->next) {
             if (tid == t->tid) {
                 thread_terminate(t);
@@ -1195,48 +1191,46 @@ ssize_t sceInsockRecvfrom(int s, void *buf, u_int len, int flags, struct sockadd
 }
 
 
-// Matched by the permuter farm (27 changed lines from the draft).
-int sceInsockShutdown(int s, int how) {
-    thread_info * t = thread_enter(0);
-    sock * so;
-    sock * p;
-    struct sock * new_var;
+int sceInsockShutdown(int s, int how)
+{
+    thread_info *t = thread_enter(0);
+    sock *so, *p, *prev;
     int r;
-    if (t == 0) return -1;
+
+    if (t == 0)
+        return -1;
     so = socket_info(s);
-    if (so == 0) return thread_leave(t, 9);
+    if (so == 0)
+        return thread_leave(t, 9);
     r = 0;
     if (so->cid) {
         unblock();
-        r = sceInetClose(& t->libnet, t->abuf, so->cid, so->shtimeo);
-        if (block_0133BB00() < 0) {
+        r = sceInetClose(&t->libnet, t->abuf, so->cid, so->shtimeo);
+        if (block() < 0)
             return thread_leave(t, -1);
-        }
     }
-    new_var = so->prev;
-    if (so->next) {
-        so->next->prev = new_var;
-    }
-    else {
-        socket_tail = so->prev;
-    }
-    if (so->prev) {
+    prev = so->prev;
+    if (so->next)
+        so->next->prev = prev;
+    else
+        socket_tail = prev;
+    if (so->prev)
         so->prev->next = so->next;
-    }
-    else {
+    else
         socket_head = so->next;
-    }
-    while (p = so->lhead) {
+    while ((p = so->lhead) != 0) {
         so->lhead = p->next;
         if (p->cid) {
             unblock();
-            sceInetClose(& t->libnet, t->abuf, p->cid, 0);
-            if (block() < 0) return thread_leave(t, -1);
+            sceInetClose(&t->libnet, t->abuf, p->cid, 0);
+            if (block() < 0)
+                return thread_leave(t, -1);
         }
         my_free(p);
     }
     my_free(so);
-    if (r < 0) return thread_leave(t, conv_errno(r));
+    if (r < 0)
+        return thread_leave(t, conv_errno(r));
     return thread_leave(t, 0);
 }
 

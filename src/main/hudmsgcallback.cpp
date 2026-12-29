@@ -601,75 +601,72 @@ int hudRunSlider(int x, int y, int w, int h, int layer, unsigned int color, floa
 }
 #endif
 
-// Matched by the permuter farm (42 changed lines from the draft).
 void HUDRunFrame(void)
 {
     int p;
     int q;
     int i;
-    int new_var;
+
     runGold();
     if (!hudNoDraw && !coreLoading && infoMessageTimer > 0) {
         infoMessageTimer--;
-        if (nmPlayers == 4 && !netNetworkMode) hudBustCovered = 1;
+        if (nmPlayers == 4 && !netNetworkMode)
+            hudBustCovered = 1;
     }
-    struct pad * pads = (struct pad *) & pad;
+    struct pad *pads = (struct pad *)&pad;
     for (p = 0; p < nmPlayers; p++) {
-        if (!(netLocalPad[p] . pressed & 0x100)) {
+        if (!(netLocalPad[p].pressed & 0x100))
             continue;
-        }
-        if (netLocalPad[p] . buttons & 0x80) {
+        if (netLocalPad[p].buttons & 0x80)
             continue;
-        }
-        if (interfaceOn) {
+        if (interfaceOn)
             continue;
-        }
-        if (gameIsPaused()) {
+        if (gameIsPaused())
             continue;
-        }
-        new_var = gameCam->f34 != 1;
-        if (new_var) {
+        if (!cameraFollows())
             continue;
-        }
-        if (cutMode) {
+        if (cutMode)
             continue;
-        }
-        if (hudNetWaiting) {
+        if (hudNetWaiting)
             continue;
-        }
-        Creature * c = player[p] . creature;
-        if (c && ((Player *) c)->f530) continue;
-        if (jumpGateJumping()) continue;
-        if (engineTaskActive((char *) D_0046A768)) continue;
-        if (recallOn) continue;
-        c = player[p] . creature;
-        if (!c) continue;
-        if (c->flags & 0x400000) continue;
-        if (!(c->flags & 8) && player[p] . hp > 0.0f) {
-            if (player[p] . level > player[p] . f058) {
+        Creature *c = player[p].creature;
+        if (c && ((Player *)c)->f530)
+            continue;
+        if (jumpGateJumping())
+            continue;
+        if (engineTaskActive((char *)D_0046A768))
+            continue;
+        if (recallOn)
+            continue;
+        c = player[p].creature;
+        if (!c)
+            continue;
+        if (c->flags & 0x400000)
+            continue;
+        if (!(c->flags & 8) && player[p].hp > 0.0f) {
+            if (player[p].level > player[p].f058) {
                 inventoryStart(p, 1);
                 levelUpFade[p] = 0;
+            } else {
+                inventoryStart(p, 0);
             }
-            else inventoryStart(p, 0);
         }
         for (q = 0; q < nmPlayers; q++) {
-            if (player[q] . pages[0] . used > 0) scriptStart((char *) D_0046A778);
+            if (player[q].pages[0].used > 0)
+                scriptStart((char *)D_0046A778);
         }
     }
-    if (MC_Debug && (pads[0] . pressed & 0x4000)) {
-        if (pads[0] . buttons & 8) {
-            player[0] . gold = 0x16E360;
-            for (i = 0; i < nmPlayers; i++) {
-                givePlayerExperience(i, 0x4E20);
-            }
+    if (MC_Debug && (pads[0].pressed & 0x4000)) {
+        if (pads[0].buttons & 8) {
+            player[0].gold = 1500000;
+            for (i = 0; i < nmPlayers; i++)
+                givePlayerExperience(i, 20000);
         }
     }
-    if (drawBustOn) {
+    if (drawBustOn)
         drawBustOn--;
-    }
-    if (drawCompassOn) {
+    if (drawCompassOn)
         drawCompassOn--;
-    }
 }
 
 // The HUD of the frame: gold, every player's HUD, the help windows, the bust and compass, the camera hint of dead
@@ -1218,18 +1215,15 @@ int hudFadeScreen(int delta)
     return fadeDownVal;
 }
 
-// Matched by the permuter farm (3 changed lines from the draft).
-void hudShowCompass(Point3 where, unsigned short * title)
+void hudShowCompass(Point3 where, unsigned short *title)
 {
-    int new_var;
-    if (((((!hudNoDraw) && (!interfaceOn)) && (new_var = gameCam->f34 == 1)) && (!coreLoadingScreenRunning)) && (!gameNoDraw)) {
+    if (!hudNoDraw && !interfaceOn && cameraFollows() && !coreLoadingScreenRunning && !gameNoDraw) {
         drawCompassOn = 5;
         ustrcpy(drawCompassTitle, title);
         drawCompassPoint = where;
     }
 }
 
-// The camera test is written `(f34 ^ 1) != 0` (the upstream form): retail has the xori there, `!= 1` gives a different branch.
 // Puts a character's bust on screen for a few frames: its picture, its name and a counter (`cur` of `max`).
 void hudShowBust(char *tex, unsigned short *name, int cur, int max)
 {
@@ -1237,7 +1231,7 @@ void hudShowBust(char *tex, unsigned short *name, int cur, int max)
         return;
     if (interfaceOn)
         return;
-    if ((gameCam->f34 ^ 1) != 0)
+    if (!cameraFollows())
         return;
     if (coreLoadingScreenRunning)
         return;

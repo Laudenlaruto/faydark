@@ -884,28 +884,21 @@ Point3 ef1Noisev(int x, int step)
 }
 
 
-// Matched by the permuter farm (17 changed lines from the draft).
-float rayHit(Point3 * p, Point3 * dir, Point3 * c, Point3 * n) {
-    float facing = ((dir->x * n->x) + (dir->y * n->y)) + (dir->z * n->z);
-    float new_var;
-    float t = ((n->x * (p->x - c->x)) + (n->y * (p->y - c->y))) + (n->z * (p->z - c->z));
-    if ((facing >= 0.0f) || (t < 0.0f)) {
+float rayHit(Point3 *p, Point3 *dir, Point3 *c, Point3 *n)
+{
+    float facing = dir->x * n->x + dir->y * n->y + dir->z * n->z;
+    float t = n->x * (p->x - c->x) + n->y * (p->y - c->y) + n->z * (p->z - c->z);
+    if (facing >= 0.0f || t < 0.0f)
         return -1.0f;
-    }
     Point3 w;
-    Point3 v;
-    Point3 * pv = & v;
-    pv->x = n->x * t;
-    v . y = n->y * t;
-    v . z = n->z * t;
-    w = v;
-    new_var = w . x;
-    new_var = new_var * dir->x;
-    float k = - ((new_var + (w . y * dir->y)) + (w . z * dir->z));
-    if (fabsf(k) > 0.001f) {
-        return t * (t / k);
-    }
-    return t * (t * 1000.0001f);
+    w = *n * t;
+    float k = -(w.x * dir->x + w.y * dir->y + w.z * dir->z);
+    float hit;
+    if (fabsf(k) > 0.001f)
+        hit = t * (t / k);
+    else
+        hit = t * (t * 1000.0001f);
+    return hit;
 }
 
 

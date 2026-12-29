@@ -45,6 +45,8 @@ CHECKS = [
     (re.compile(r"\bif\s*\(\s*[01]\s*\)"), "`if (0)` / `if (1)` block"),
     (re.compile(r"\bvolatile\b"), "`volatile` (steers code generation)"),
     (re.compile(r"\bregister\b"), "`register` (steers register allocation)"),
+    (re.compile(r"\bnew_var\d*\b"), "a variable of the permuter (write the function as a person would)"),
+    (re.compile(r"[+\-|^]=\s*0\s*;"), "an assignment that changes nothing"),
     # the target must start a statement, so `a.size = size;` is not `size = size;`
     (re.compile(r"(?:^|[;{}]|\belse\b|\)(?=\s))[ \t]*([A-Za-z_][\w.\[\]]*(?:->[\w.\[\]]+)*)\s*=\s*\1\s*;", re.M),
      "self-assignment"),

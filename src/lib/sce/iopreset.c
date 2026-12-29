@@ -96,27 +96,26 @@ int sceSifSyncIop(void)
 /* 60 of 65 aligned: retail measures the name as p - (img - 11) with img - 11 computed before the loop. */
 #endif
 
-// Matched by the permuter farm (8 changed lines from the draft).
-int sceSifRebootIop(const char * img) {
+int sceSifRebootIop(const char *img)
+{
     char buf[80];
-    const char * s = D_0047B8F0;
-    const char * p;
-    char * d;
-    u_int n;
-    const char * new_var;
-    for (p = img; (* p) != 0; p++) {
+    const char *s = D_0047B8F0;
+    const char *p;
+    char *d;
+    for (p = img; *p; p++)
         ;
-    }
-    new_var = img - 11;
-    if (((u_int) (p - new_var)) > 80) {
+    /* the prefix of 10 characters, the name and the 0 at its end */
+    if ((u_int)(p + 11 - img) > sizeof(buf)) {
         scePrintf(D_0047B900, img);
         return 0;
     }
     sceSifInitRpc(0);
     sceSifExitRpc();
     d = buf;
-    while (* s != 0) * d++ = * s++;
-    while (* img != 0) * d++ = * img++;
-    * d = 0;
+    while (*s)
+        *d++ = *s++;
+    while (*img)
+        *d++ = *img++;
+    *d = 0;
     return sceSifResetIop(buf, 0);
 }

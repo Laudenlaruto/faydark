@@ -796,26 +796,26 @@ void animSetToEndFullyBlended(AnimationState *a)
     }
 }
 
-// Matched by the permuter farm (11 changed lines from the draft).
-float animGetVolumeScale(int group, int variance) {
+float animGetVolumeScale(int group, int variance)
+{
     int range = variance * 2;
     int offset = 0;
-    float new_var;
+
     if (variance > 0) {
         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-        offset = (int) (eRandState >> 16) % (range + 1) - range;
+        offset = (int)(eRandState >> 16) % (range + 1) - range;
     }
     offset += 64;
-    if (offset < 0) offset = 0;
-    if (offset >= 128) offset = 127;
-    float scale = groupVolumeScale[group];
-    float v = (v = pitchTab[offset]) * scale;
-    if ((new_var = v) < 0.0f) {
+    if (offset < 0)
+        offset = 0;
+    if (offset >= 128)
+        offset = 127;
+    float v = pitchTab[offset];
+    v *= groupVolumeScale[group];
+    if (v < 0.0f)
         v = 0.0f;
-    }
-    if (v > 1.0f) {
+    if (v > 1.0f)
         v = 1.0f;
-    }
     return v;
 }
 

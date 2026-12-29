@@ -302,12 +302,12 @@ int changeSkin(int who, int delta)
     return changed;
 }
 
-// Matched by the permuter farm (4 changed lines from the draft).
-int changeBeard(int who, int delta) {
-    int new_var;
-    new_var = -1;
+int changeBeard(int who, int delta)
+{
+    int none = -1;                          // the shaven face
+
     if (delta == 0) {
-        beardSetting[who] = new_var;
+        beardSetting[who] = none;
         return 0;
     }
     if (delta > 0) {
@@ -316,7 +316,8 @@ int changeBeard(int who, int delta) {
             return 1;
         }
     }
-    if (delta >= 0) return 0;
+    if (delta >= 0)
+        return 0;
     if (beardSetting[who] >= 0) {
         beardSetting[who] += delta;
         return 1;

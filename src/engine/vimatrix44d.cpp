@@ -1,5 +1,5 @@
 // srs/VIMatrix44D: the double-precision 4x4 matrix (soft-float: dpmul, dpadd...).
-#define VIDOUBLE_FULL
+#define VIVECT3D_OPERATORS
 #include "vimath.h"
 
 // Retail's soft-float calls keep a `nop` in their delay slot (see viquatd.cpp): `.set nomove` reproduces it for the next function.
@@ -751,6 +751,26 @@ void VIMatrix44D::Mul(const VIMatrix44D &a, const VIMatrix44D &b)
     AddScaledRow(row[3], b.row[3], a.row[3].w);
 }
 
+// v times this matrix, in out.
+NOMOVE
+void VIMatrix44D::Mul(const VIVect4D &v, VIVect4D &out) const
+{
+    ScaleRow(out, row[0], v[0]);
+    AddScaledRow(out, row[1], v[1]);
+    AddScaledRow(out, row[2], v[2]);
+    AddScaledRow(out, row[3], v[3]);
+}
+
+// The point (v, 1) times this matrix, in out.
+NOMOVE
+void VIMatrix44D::Mul(const VIVect3D &v, VIVect4D &out) const
+{
+    ScaleRow(out, row[0], v[0]);
+    AddScaledRow(out, row[1], v[1]);
+    AddScaledRow(out, row[2], v[2]);
+    AddScaledRow(out, row[3], 1.0);
+}
+
 NOMOVE
 void VIMatrix44D::BlendAccum(const VIVect4D &v, double w, VIVect4D &out) const
 {
@@ -828,6 +848,56 @@ void VIMatrix44D::Transform(const VIVect3D &hpr, double s, const VIVect3D &t)
     row[1][0] = (-sr * ch + cr * sp * sh) * s; row[1][1] = cr * cp * s; row[1][2] = (sr * sh + cr * sp * ch) * s;  row[1][3] = 0.0;
     row[2][0] = cp * sh * s;                row[2][1] = -sp * s;     row[2][2] = cp * ch * s;                row[2][3] = 0.0;
     row[3][0] = t[0];                       row[3][1] = t[1];        row[3][2] = t[2];                       row[3][3] = 1.0;
+}
+
+// The same with a scale for each axis.
+NOMOVE
+void VIMatrix44D::Transform(const VIVect3D &hpr, const VIVect3D &s, const VIVect3D &t)
+{
+    double sh = sin(hpr[0]), ch = cos(hpr[0]);
+    double sp = sin(hpr[1]), cp = cos(hpr[1]);
+    double sr = sin(hpr[2]), cr = cos(hpr[2]);
+
+    row[0][0] = (cr * ch + sr * sp * sh) * s[0];  row[0][1] = sr * cp * s[0]; row[0][2] = (-cr * sh + sr * sp * ch) * s[0]; row[0][3] = 0.0;
+    row[1][0] = (-sr * ch + cr * sp * sh) * s[1]; row[1][1] = cr * cp * s[1]; row[1][2] = (sr * sh + cr * sp * ch) * s[1];  row[1][3] = 0.0;
+    row[2][0] = cp * sh * s[2];                row[2][1] = -sp * s[2];     row[2][2] = cp * ch * s[2];                row[2][3] = 0.0;
+    row[3][0] = t[0];                       row[3][1] = t[1];        row[3][2] = t[2];                       row[3][3] = 1.0;
+}
+
+// The rotation of a unit quaternion with a scale and a translation.
+NOMOVE
+void VIMatrix44D::Transform(const VIQuatD &q, double s, const VIVect3D &t)
+{
+    double w2 = q.w + q.w;
+    double wx = w2 * q.x, wy = w2 * q.y, wz = w2 * q.z;
+    double x2 = q.x + q.x;
+    double xx = x2 * q.x, xy = x2 * q.y, xz = x2 * q.z;
+    double y2 = q.y + q.y;
+    double yy = y2 * q.y, yz = y2 * q.z;
+    double zz = (q.z + q.z) * q.z;
+
+    row[0][0] = (1.0 - (yy + zz)) * s; row[0][1] = (xy + wz) * s;         row[0][2] = (xz - wy) * s;         row[0][3] = 0.0;
+    row[1][0] = (xy - wz) * s;         row[1][1] = (1.0 - (xx + zz)) * s; row[1][2] = (yz + wx) * s;         row[1][3] = 0.0;
+    row[2][0] = (xz + wy) * s;         row[2][1] = (yz - wx) * s;         row[2][2] = (1.0 - (xx + yy)) * s; row[2][3] = 0.0;
+    row[3][0] = t[0];                  row[3][1] = t[1];                  row[3][2] = t[2];                  row[3][3] = 1.0;
+}
+
+// The same with a scale for each axis.
+NOMOVE
+void VIMatrix44D::Transform(const VIQuatD &q, const VIVect3D &s, const VIVect3D &t)
+{
+    double w2 = q.w + q.w;
+    double wx = w2 * q.x, wy = w2 * q.y, wz = w2 * q.z;
+    double x2 = q.x + q.x;
+    double xx = x2 * q.x, xy = x2 * q.y, xz = x2 * q.z;
+    double y2 = q.y + q.y;
+    double yy = y2 * q.y, yz = y2 * q.z;
+    double zz = (q.z + q.z) * q.z;
+
+    row[0][0] = (1.0 - (yy + zz)) * s[0]; row[0][1] = (xy + wz) * s[0];         row[0][2] = (xz - wy) * s[0];         row[0][3] = 0.0;
+    row[1][0] = (xy - wz) * s[1];         row[1][1] = (1.0 - (xx + zz)) * s[1]; row[1][2] = (yz + wx) * s[1];         row[1][3] = 0.0;
+    row[2][0] = (xz + wy) * s[2];         row[2][1] = (yz - wx) * s[2];         row[2][2] = (1.0 - (xx + yy)) * s[2]; row[2][3] = 0.0;
+    row[3][0] = t[0];                  row[3][1] = t[1];                  row[3][2] = t[2];                  row[3][3] = 1.0;
 }
 
 NOMOVE

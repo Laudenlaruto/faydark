@@ -118,7 +118,7 @@ extern "C" void lgCodecInit();
 extern "C" Codec *lgCodecEnumerate(int i);
 int strcmp(const char *a, const char *b);
 extern "C" void lgCodecOpen(int id, int *out);
-extern "C" void lgCodecClose(int c);
+extern "C" int lgCodecClose(int c);
 extern "C" int lgAudClose(int h);
 extern "C" int lgAudDeInit(void);
 
@@ -142,18 +142,12 @@ void commSystemInit()
 }
 
 // Closes the codec and the voice connection.
-// Matched by the permuter farm (9 changed lines from the draft).
-void commSystemShutdown() {
-    int new_var2;
-    int new_var;
+void commSystemShutdown()
+{
     enableMallocWrapper = 1;
     lgCodecClose(codec);
-    new_var2 = 0;
-    codec += new_var2;
-    if (comm_handle != (- 1)) {
+    if (comm_handle != -1)
         lgAudClose(comm_handle);
-    }
-    new_var = 0;
     lgAudDeInit();
     enableMallocWrapper = 0;
     comm_handle = -1;
