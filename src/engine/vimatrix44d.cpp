@@ -1,4 +1,5 @@
 // srs/VIMatrix44D: the double-precision 4x4 matrix (soft-float: dpmul, dpadd...).
+#define VIDOUBLE_FULL
 #include "vimath.h"
 
 // Retail's soft-float calls keep a `nop` in their delay slot (see viquatd.cpp): `.set nomove` reproduces it for the next function.
@@ -76,6 +77,90 @@ void VIMatrix44D::Transpose(const VIMatrix44D &m)
             row[j][i] = m.row[i][j];
 }
 
+static inline double AbsD(double v)
+{
+    return v >= 0.0 ? v : 0.0 - v;
+}
+
+static inline void ScaleRow(VIVect4D &out, const VIVect4D &v, double f)
+{
+    out.x = v.x * f;
+    out.y = v.y * f;
+    out.z = v.z * f;
+    out.w = v.w * f;
+}
+
+static inline void AddScaledRow(VIVect4D &out, const VIVect4D &v, double f)
+{
+    out.x += v.x * f;
+    out.y += v.y * f;
+    out.z += v.z * f;
+    out.w += v.w * f;
+}
+
+static inline VIVect4D &operator*=(VIVect4D &v, double f)
+{
+    v.x *= f;
+    v.y *= f;
+    v.z *= f;
+    v.w *= f;
+    return v;
+}
+
+static inline void ClearRow(VIVect4D &v)
+{
+    v.x = 0.0;
+    v.y = 0.0;
+    v.z = 0.0;
+    v.w = 0.0;
+}
+
+// Gauss and Jordan with a choice of the row: a becomes the identity and this the inverse. -1 when there is none.
+// Before SwapRows(): retail does not expand it here.
+NOMOVE
+int VIMatrix44D::Invert(const VIMatrix44D &m)
+{
+    VIMatrix44D a(m);
+    int i, j;
+    ClearRow(row[0]);
+    ClearRow(row[1]);
+    ClearRow(row[2]);
+    ClearRow(row[3]);
+    row[0].x = 1.0;
+    row[1].y = 1.0;
+    row[2].z = 1.0;
+    row[3].w = 1.0;
+    for (i = 0; i < 4; i++) {
+        int best = i;
+        double pivot = a.row[i][i];
+        double largest = AbsD(pivot);
+        for (j = i + 1; j < 4; j++) {
+            double value = a.row[j][i];
+            double size = AbsD(value);
+            if (size > largest) {
+                largest = size;
+                pivot = value;
+                best = j;
+            }
+        }
+        if (pivot == 0.0)
+            return -1;
+        a.SwapRows(i, best);
+        SwapRows(i, best);
+        double share = 1.0 / pivot;
+        a.row[i] *= share;
+        row[i] *= share;
+        for (j = 0; j < 4; j++) {
+            if (j != i) {
+                share = 0.0 - a.row[j][i];
+                AddScaledRow(a.row[j], a.row[i], share);
+                AddScaledRow(row[j], row[i], share);
+            }
+        }
+    }
+    return 0;
+}
+
 void VIMatrix44D::SwapRows(int i, int j)
 {
     VIVect4D t;
@@ -105,24 +190,10 @@ void VIMatrix44D::Identity()
 
 void VIMatrix44D::Zero()
 {
-    double z = 0.0;
-    VIVect4D *r3 = &row[3], *r1 = &row[1], *r2 = &row[2];
-    row[0].y = z;
-    row[0].z = z;
-    row[0].w = z;
-    row[0].x = z;
-    r1->x = z;
-    r1->y = z;
-    r1->z = z;
-    r1->w = z;
-    r2->x = z;
-    r2->y = z;
-    r2->z = z;
-    r2->w = z;
-    r3->x = z;
-    r3->y = z;
-    r3->z = z;
-    r3->w = z;
+    ClearRow(row[0]);
+    ClearRow(row[1]);
+    ClearRow(row[2]);
+    ClearRow(row[3]);
 }
 
 int VIMatrix44D::Debug()
@@ -336,39 +407,26 @@ void VIMatrix44D::RotateZ(double a)
     *p1y = c;
 }
 
-static inline double AbsD(double v)
-{
-    return v >= 0.0 ? v : 0.0 - v;
-}
-
-#ifdef NONMATCHING
 // Inverse of an affine matrix: the 3x3 part by its adjugate and determinant (left alone when singular), then the translation
 // as minus the translation times the inverted 3x3.
 NOMOVE
 void VIMatrix44D::InvertAffine(const VIMatrix44D &m)
 {
-    const double *pd = &m.row[1].x, *pe = &m.row[1].y, *pi = &m.row[2].z, *pb = &m.row[0].y;
-    const double *pf = &m.row[1].z, *pc = &m.row[0].z, *ph = &m.row[2].y, *pg = &m.row[2].x;
-    double det = m.row[0].x * *pe * *pi + *pb * *pf * *pg + *pc * *pd * *ph - *pc * *pe * *pg - *pb * *pd * *pi - m.row[0].x * *pf * *ph;
+    double det = m.row[0][0] * m.row[1][1] * m.row[2][2] + m.row[0][1] * m.row[1][2] * m.row[2][0] + m.row[0][2] * m.row[1][0] * m.row[2][1] - m.row[0][2] * m.row[1][1] * m.row[2][0] - m.row[0][1] * m.row[1][0] * m.row[2][2] - m.row[0][0] * m.row[1][2] * m.row[2][1];
     if (det != 0.0) {
-        double inv = 1.0 / det;
-        double *o10 = &row[1].x, *o20 = &row[2].x, *o01 = &row[0].y, *o11 = &row[1].y;
-        double *o21 = &row[2].y, *o02 = &row[0].z, *o12 = &row[1].z, *o22 = &row[2].z;
-        double *o30 = &row[3].x;
-        const double *t0 = &m.row[3].x, *t1 = &m.row[3].y, *t2 = &m.row[3].z;
-        double *o31 = &row[3].y, *o32 = &row[3].z;
-        row[0].x = (*pe * *pi - *pf * *ph) * inv;
-        *o10 = (*pf * *pg - *pd * *pi) * inv;
-        *o20 = (*pd * *ph - *pe * *pg) * inv;
-        *o01 = (*pc * *ph - *pb * *pi) * inv;
-        *o11 = (m.row[0].x * *pi - *pc * *pg) * inv;
-        *o21 = (*pb * *pg - m.row[0].x * *ph) * inv;
-        *o02 = (*pb * *pf - *pc * *pe) * inv;
-        *o12 = (*pc * *pd - m.row[0].x * *pf) * inv;
-        *o22 = (m.row[0].x * *pe - *pb * *pd) * inv;
-        *o30 = 0.0 - (row[0].x * *t0 + *o10 * *t1 + *o20 * *t2);
-        *o31 = 0.0 - (*o01 * *t0 + *o11 * *t1 + *o21 * *t2);
-        *o32 = 0.0 - (*o02 * *t0 + *o12 * *t1 + *o22 * *t2);
+        det = 1.0 / det;
+        row[0][0] = (m.row[1][1] * m.row[2][2] - m.row[1][2] * m.row[2][1]) * det;
+        row[1][0] = (m.row[1][2] * m.row[2][0] - m.row[1][0] * m.row[2][2]) * det;
+        row[2][0] = (m.row[1][0] * m.row[2][1] - m.row[1][1] * m.row[2][0]) * det;
+        row[0][1] = (m.row[0][2] * m.row[2][1] - m.row[0][1] * m.row[2][2]) * det;
+        row[1][1] = (m.row[0][0] * m.row[2][2] - m.row[0][2] * m.row[2][0]) * det;
+        row[2][1] = (m.row[0][1] * m.row[2][0] - m.row[0][0] * m.row[2][1]) * det;
+        row[0][2] = (m.row[0][1] * m.row[1][2] - m.row[0][2] * m.row[1][1]) * det;
+        row[1][2] = (m.row[0][2] * m.row[1][0] - m.row[0][0] * m.row[1][2]) * det;
+        row[2][2] = (m.row[0][0] * m.row[1][1] - m.row[0][1] * m.row[1][0]) * det;
+        row[3][0] = -(row[0][0] * m.row[3][0] + row[1][0] * m.row[3][1] + row[2][0] * m.row[3][2]);
+        row[3][1] = -(row[0][1] * m.row[3][0] + row[1][1] * m.row[3][1] + row[2][1] * m.row[3][2]);
+        row[3][2] = -(row[0][2] * m.row[3][0] + row[1][2] * m.row[3][1] + row[2][2] * m.row[3][2]);
         row[2].w = 0.0;
         row[1].w = 0.0;
         row[0].w = 0.0;
@@ -376,205 +434,125 @@ void VIMatrix44D::InvertAffine(const VIMatrix44D &m)
     }
 }
 
-#endif
-
-#ifdef NONMATCHING
-// Gauss-Jordan with row pivoting (the 4x4 double version of VIMatrix33::Invert): `a` is the copy being reduced to the identity
-// while this becomes the inverse; -1 when a column has no pivot.
-// Rough draft, 97/269 aligned, 0x374 vs 0x434: retail inlines Identity, keeps `c` in memory (0x80(sp)) with `this` in s7, and
-// swaps rows unconditionally.
-int VIMatrix44D::Invert(const VIMatrix44D &m)
-{
-    VIMatrix44D a(m);
-    Identity();
-    for (int c = 0; c < 4; c++) {
-        int pivot = c;
-        double best = a.row[c][c];
-        double bestAbs = AbsD(best);
-        for (int r = c + 1; r < 4; r++) {
-            double v = a.row[r][c];
-            double av = AbsD(v);
-            if (av > bestAbs) {
-                bestAbs = av;
-                best = v;
-                pivot = r;
-            }
-        }
-        if (best == 0.0)
-            return -1;
-        a.SwapRows(c, pivot);
-        SwapRows(c, pivot);
-        double inv = 1.0 / best;
-        VIVect4D *ac = &a.row[c];
-        VIVect4D *tc = &row[c];
-        ac->x *= inv;
-        ac->y *= inv;
-        ac->z *= inv;
-        ac->w *= inv;
-        tc->x *= inv;
-        tc->y *= inv;
-        tc->z *= inv;
-        tc->w *= inv;
-        for (int r = 0; r < 4; r++) {
-            if (r == c)
-                continue;
-            double f = 0.0 - a.row[r][c];
-            VIVect4D *ar = &a.row[r];
-            VIVect4D *tr = &row[r];
-            ar->x += ac->x * f;
-            ar->y += ac->y * f;
-            ar->z += ac->z * f;
-            ar->w += ac->w * f;
-            tr->x += tc->x * f;
-            tr->y += tc->y * f;
-            tr->z += tc->z * f;
-            tr->w += tc->w * f;
-        }
-    }
-    return 0;
-}
-
-#endif
-
-#ifdef NONMATCHING
 // The rotation as a quaternion (double version of VIMatrix44::ConvertTo(VIQuat &)).
-// 190/210 aligned, same size: only the saved-register choice differs (retail keeps row[1].y in s2 and row[2].z in s1).
 NOMOVE
 void VIMatrix44D::ConvertTo(VIQuatD &q) const
 {
     int nxt[3] = { 1, 2, 0 };
-    double *qa = &q.x;
-    const double *p20 = &row[2].x, *p10 = &row[1].x;
-    double tr = row[0].x + row[1].y + row[2].z;
+    double tr = row[0][0] + row[1][1] + row[2][2];
     double s;
     if (tr > 0.0) {
         s = sqrt(tr + 1.0);
         q.w = s * 0.5;
         s = 0.5 / s;
-        q.x = (row[1].z - row[2].y) * s;
-        q.y = (*p20 - row[0].z) * s;
-        q.z = (row[0].y - *p10) * s;
+        q.x = (row[1][2] - row[2][1]) * s;
+        q.y = (row[2][0] - row[0][2]) * s;
+        q.z = (row[0][1] - row[1][0]) * s;
     } else {
         int i = 0;
-        if (row[1].y > row[0].x)
+        if (row[1][1] > row[0][0])
             i = 1;
-        if (row[2].z > row[i][i])
+        if (row[2][2] > row[i][i])
             i = 2;
         int j = nxt[i];
         int k = nxt[j];
         s = sqrt((row[i][i] - (row[j][j] + row[k][k])) + 1.0);
-        qa[i] = s * 0.5;
+        q[i] = s * 0.5;
         if (s != 0.0)
             s = 0.5 / s;
         q.w = (row[j][k] - row[k][j]) * s;
-        qa[j] = (row[i][j] + row[j][i]) * s;
-        qa[k] = (row[i][k] + row[k][i]) * s;
+        q[j] = (row[i][j] + row[j][i]) * s;
+        q[k] = (row[i][k] + row[k][i]) * s;
     }
 }
 
-#endif
-
-#ifdef NONMATCHING
-// The rotation as a quaternion with the scale of each axis (each row's length) and the translation (double version of the VIMatrix44 one).
-// Rough draft, 169/402 aligned, 0x574 vs 0x648: retail's per-axis loop and scaled products are scheduled differently (same as the float one).
+// The rotation as a quaternion with the scale of each axis (each row's length) and the translation.
+NOMOVE
 void VIMatrix44D::ConvertTo(VIQuatD &q, VIVect3D &scale, VIVect3D &t) const
 {
     int nxt[3] = { 1, 2, 0 };
     VIVect3D inv;
-    double *qa = &q.x;
-    double *sc = &scale.x;
-    double *iv = &inv.x;
     double s;
+    int i;
 
-    t.x = row[3].x;
-    t.y = row[3].y;
-    t.z = row[3].z;
-    inv.x = 1.0;
-    inv.y = 1.0;
-    inv.z = 1.0;
-    for (int n = 0; n < 3; n++) {
-        sc[n] = row[n].x * row[n].x + row[n].y * row[n].y + row[n].z * row[n].z;
-        if (sc[n] > 0.0) {
-            sc[n] = sc[n] * (1.0 / sqrt(sc[n]));
-            iv[n] = 1.0 / sc[n];
+    t[0] = row[3][0];
+    t[1] = row[3][1];
+    t[2] = row[3][2];
+    inv.Set(1.0, 1.0, 1.0);
+    for (i = 0; i < 3; i++) {
+        scale[i] = row[i][0] * row[i][0] + row[i][1] * row[i][1] + row[i][2] * row[i][2];
+        if (scale[i] > 0.0) {
+            scale[i] = scale[i] * (1.0 / sqrt(scale[i]));
+            inv[i] = 1.0 / scale[i];
         }
     }
-    double tr = row[0].x * iv[0] + row[1].y * iv[1] + row[2].z * iv[2];
+    double tr = row[0][0] * inv[0] + row[1][1] * inv[1] + row[2][2] * inv[2];
     if (tr > 0.0) {
         s = sqrt(tr + 1.0);
         q.w = s * 0.5;
         s = 0.5 / s;
-        q.x = (row[1].z * iv[1] - row[2].y * iv[2]) * s;
-        q.y = (row[2].x * iv[2] - row[0].z * iv[0]) * s;
-        q.z = (row[0].y * iv[0] - row[1].x * iv[1]) * s;
+        q.x = (row[1][2] * inv[1] - row[2][1] * inv[2]) * s;
+        q.y = (row[2][0] * inv[2] - row[0][2] * inv[0]) * s;
+        q.z = (row[0][1] * inv[0] - row[1][0] * inv[1]) * s;
     } else {
-        int i = 0;
-        if (row[1].y * iv[1] > row[0].x * iv[0])
+        i = 0;
+        if (row[1][1] > row[0][0])
             i = 1;
-        if (row[2].z * iv[2] > row[i][i] * iv[i])
+        if (row[2][2] > row[i][i])
             i = 2;
         int j = nxt[i];
         int k = nxt[j];
-        s = sqrt((row[i][i] * iv[i] - (row[j][j] * iv[j] + row[k][k] * iv[k])) + 1.0);
-        qa[i] = s * 0.5;
+        s = sqrt((row[i][i] * inv[i] - (row[j][j] * inv[j] + row[k][k] * inv[k])) + 1.0);
+        q[i] = s * 0.5;
         if (s != 0.0)
             s = 0.5 / s;
-        q.w = (row[j][k] * iv[j] - row[k][j] * iv[k]) * s;
-        qa[j] = (row[i][j] * iv[i] + row[j][i] * iv[j]) * s;
-        qa[k] = (row[i][k] * iv[i] + row[k][i] * iv[k]) * s;
+        q.w = (row[j][k] * inv[j] - row[k][j] * inv[k]) * s;
+        q[j] = (row[i][j] * inv[i] + row[j][i] * inv[j]) * s;
+        q[k] = (row[i][k] * inv[i] + row[k][i] * inv[k]) * s;
     }
 }
 
-#endif
-
-#ifdef NONMATCHING
-// The rotation as a quaternion with the uniform scale (row 0's length) and the translation (double version of the VIMatrix44 one).
-// 284/304 aligned, same size: retail keeps row[1].y in s2 and row[2].z in s1 (swapped here), and orders a few address adds differently.
+// The rotation as a quaternion with the uniform scale (row 0's length) and the translation.
 NOMOVE
 void VIMatrix44D::ConvertTo(VIQuatD &q, double &scale, VIVect3D &t) const
 {
     int nxt[3] = { 1, 2, 0 };
     double inv = 1.0;
-    double *qa = &q.x;
     double s;
-    const double *p01 = &row[0].y, *p02 = &row[0].z;
 
-    t.x = row[3].x;
-    t.y = row[3].y;
-    t.z = row[3].z;
-    scale = row[0].x * row[0].x + *p01 * *p01 + *p02 * *p02;
+    t[0] = row[3][0];
+    t[1] = row[3][1];
+    t[2] = row[3][2];
+    scale = row[0][0] * row[0][0] + row[0][1] * row[0][1] + row[0][2] * row[0][2];
     if (scale > 0.0) {
         scale = scale * (1.0 / sqrt(scale));
         inv = 1.0 / scale;
     }
-    const double *p10 = &row[1].x, *p20 = &row[2].x;
-    double tr = (row[0].x + row[1].y + row[2].z) * inv;
+    double tr = (row[0][0] + row[1][1] + row[2][2]) * inv;
     if (tr > 0.0) {
         s = sqrt(tr + 1.0);
         q.w = s * 0.5;
         s = 0.5 / s;
-        q.x = (row[1].z - row[2].y) * s * inv;
-        q.y = (*p20 - row[0].z) * s * inv;
-        q.z = (row[0].y - *p10) * s * inv;
+        q.x = (row[1][2] - row[2][1]) * s * inv;
+        q.y = (row[2][0] - row[0][2]) * s * inv;
+        q.z = (row[0][1] - row[1][0]) * s * inv;
     } else {
         int i = 0;
-        if (row[1].y > row[0].x)
+        if (row[1][1] > row[0][0])
             i = 1;
-        if (row[2].z > row[i][i])
+        if (row[2][2] > row[i][i])
             i = 2;
         int j = nxt[i];
         int k = nxt[j];
         s = sqrt((row[i][i] - (row[j][j] + row[k][k])) * inv + 1.0);
-        qa[i] = s * 0.5;
+        q[i] = s * 0.5;
         if (s != 0.0)
             s = 0.5 / s;
         q.w = (row[j][k] - row[k][j]) * s * inv;
-        qa[j] = (row[i][j] + row[j][i]) * s * inv;
-        qa[k] = (row[i][k] + row[k][i]) * s * inv;
+        q[j] = (row[i][j] + row[j][i]) * s * inv;
+        q[k] = (row[i][k] + row[k][i]) * s * inv;
     }
 }
-
-#endif
 
 // Euler angles, Z then X then Y (the same arrangement as VIMatrix44::ConvertToEulerZXY, in doubles). Hoisting &row[2].z/&row[2].x
 // reproduces retail's two saved pointer registers.
@@ -612,126 +590,73 @@ void VIMatrix44D::ConvertToEulerXYZ(VIVect3D &e) const
     }
 }
 
-#ifdef NONMATCHING
-// Draft, 27/99 aligned (0x148 vs 0x18c): the vector times the upper-left 3x3 (no translation), accumulated in the output one row at
-// a time. Retail reloads the output from memory before every accumulate and addresses the elements through offset registers
-// (8, 16); no spelling tried (fields, indexed pointers, loops) gets GCC to do the same, and it adds the usual nop after each call.
+// v transformed as a direction: without the translation.
 NOMOVE
 void VIMatrix44D::SubMatrixMul(const VIVect3D &v, VIVect3D &out) const
 {
-    const double *in = &v.x;
-    double *o = &out.x;
-    const VIVect4D *r1 = &row[1], *r2 = &row[2];
-    o[0] = row[0][0] * in[0];
-    o[1] = row[0][1] * in[0];
-    o[2] = row[0][2] * in[0];
-    o[0] = o[0] + r1->x * in[1];
-    o[1] = o[1] + r1->y * in[1];
-    o[2] = o[2] + r1->z * in[1];
-    o[0] = o[0] + r2->x * in[2];
-    o[1] = o[1] + r2->y * in[2];
-    o[2] = o[2] + r2->z * in[2];
+    out[0] = row[0][0] * v[0];
+    out[1] = row[0][1] * v[0];
+    out[2] = row[0][2] * v[0];
+    out[0] += row[1][0] * v[1];
+    out[1] += row[1][1] * v[1];
+    out[2] += row[1][2] * v[1];
+    out[0] += row[2][0] * v[2];
+    out[1] += row[2][1] * v[2];
+    out[2] += row[2][2] * v[2];
 }
 
-// Draft, 97/151 aligned (0x25c vs 0x258; hoisting &row[1]/&row[2] took it from 36): the same 3x3 product as SubMatrixMul, scaled by w and added to the output instead of
-// replacing it. Same retail difference as SubMatrixMul (offset registers 8/16, output reloaded before each accumulate, nop after calls).
+// The same, scaled by w and added to the output.
 NOMOVE
-void VIMatrix44D::SubMatrixBlendAccum(const VIVect3D &v, double w, VIVect3D &out) const
+void VIMatrix44D::SubMatrixBlendAccum(const VIVect3D &v, double f, VIVect3D &out) const
 {
-    const VIVect4D *r1 = &row[1], *r2 = &row[2];
-    out.x = out.x + row[0].x * v.x * w;
-    out.y = out.y + row[0].y * v.x * w;
-    out.z = out.z + row[0].z * v.x * w;
-    out.x = out.x + r1->x * v.y * w;
-    out.y = out.y + r1->y * v.y * w;
-    out.z = out.z + r1->z * v.y * w;
-    out.x = out.x + r2->x * v.z * w;
-    out.y = out.y + r2->y * v.z * w;
-    out.z = out.z + r2->z * v.z * w;
+    out[0] += row[0][0] * v[0] * f;
+    out[1] += row[0][1] * v[0] * f;
+    out[2] += row[0][2] * v[0] * f;
+    out[0] += row[1][0] * v[1] * f;
+    out[1] += row[1][1] * v[1] * f;
+    out[2] += row[1][2] * v[1] * f;
+    out[0] += row[2][0] * v[2] * f;
+    out[1] += row[2][1] * v[2] * f;
+    out[2] += row[2][2] * v[2] * f;
 }
 
-// Draft, 109/162 aligned, 107 identical (0x288 vs 0x274; hoisting &m.row[1..3] took it from 18; the `return r` named-return form is
-// worse, 102/168): the point (x, y, z, 1) times the matrix, as a new vector. Retail builds the result
-// straight in the return slot with three more spills; ours goes through a stack temporary (VIVect4D has a constructor) and has no
-// nop after the soft-float calls.
+// (x, y, z, 1) times matrix
 NOMOVE
 VIVect4D operator*(const VIVect3D &v, const VIMatrix44D &m)
 {
-    const VIVect4D *r1 = &m.row[1], *r2 = &m.row[2], *r3 = &m.row[3];
-    double x = m.row[0].x * v.x;
-    double y = m.row[0].y * v.x;
-    double z = m.row[0].z * v.x;
-    double w = m.row[0].w * v.x;
-    x = x + r1->x * v.y;
-    y = y + r1->y * v.y;
-    z = z + r1->z * v.y;
-    w = w + r1->w * v.y;
-    x = x + r2->x * v.z;
-    y = y + r2->y * v.z;
-    z = z + r2->z * v.z;
-    w = w + r2->w * v.z;
-    return VIVect4D(x + r3->x, y + r3->y, z + r3->z, w + r3->w);
+    VIVect4D result;
+    ScaleRow(result, m.row[0], v[0]);
+    AddScaledRow(result, m.row[1], v[1]);
+    AddScaledRow(result, m.row[2], v[2]);
+    AddScaledRow(result, m.row[3], 1.0);
+    return result;
 }
 
-// Draft, 108/177 aligned (0x2c0 vs 0x2c4; hoisting the v and row pointers before the first sin got it from 79), of the rotation from heading/pitch/roll (the angles are v.x, v.y, v.z): the sin/cos pairs
-// are taken x, y, z, then row by row. Rotation only, w stays 1. Retail leaves a nop after each soft-float call, addresses the
-// row elements through precomputed pointers (spilled) and reaches v.y/v.z and row[0].y/z through offset registers (li 8, li 16 then
-// addu) where we use addiu; interleaving the declarations py, p0y, pz, p0z made it worse (110/179, 0x2cc).
+// Heading round y, pitch round x, roll round z.
 NOMOVE
-void VIMatrix44D::RotateHPR(const VIVect3D &v)
+void VIMatrix44D::RotateHPR(const VIVect3D &hpr)
 {
-    const double *py = &v.y, *pz = &v.z;
-    double *p0y = &row[0].y, *p0z = &row[0].z;
-    double *p1x = &row[1].x, *p1y = &row[1].y, *p1z = &row[1].z;
-    double *p2x = &row[2].x, *p2z = &row[2].z;
-    double sx = sin(v.x);
-    double cx = cos(v.x);
-    double sy = sin(*py);
-    double cy = cos(*py);
-    double sz = sin(*pz);
-    double cz = cos(*pz);
-    row[0].x = cz * cx + sz * sy * sx;
-    *p0y = sz * cy;
-    *p0z = -cz * sx + sz * sy * cx;
-    row[0].w = 0.0;
-    *p1x = -sz * cx + cz * sy * sx;
-    *p1y = cz * cy;
-    *p1z = sz * sx + cz * sy * cx;
-    row[1].w = 0.0;
-    *p2x = cy * sx;
-    row[2].y = -sy;
-    *p2z = cy * cx;
-    row[2].w = 0.0;
-    row[3].x = 0.0;
-    row[3].y = 0.0;
-    row[3].z = 0.0;
-    row[3].w = 1.0;
+    double sh = sin(hpr[0]), ch = cos(hpr[0]);
+    double sp = sin(hpr[1]), cp = cos(hpr[1]);
+    double sr = sin(hpr[2]), cr = cos(hpr[2]);
+
+    row[0][0] = cr * ch + sr * sp * sh;  row[0][1] = sr * cp; row[0][2] = -cr * sh + sr * sp * ch; row[0][3] = 0.0;
+    row[1][0] = -sr * ch + cr * sp * sh; row[1][1] = cr * cp; row[1][2] = sr * sh + cr * sp * ch;  row[1][3] = 0.0;
+    row[2][0] = cp * sh;              row[2][1] = -sp;     row[2][2] = cp * ch;              row[2][3] = 0.0;
+    row[3][0] = 0.0;                 row[3][1] = 0.0;    row[3][2] = 0.0;                 row[3][3] = 1.0;
 }
 
-// Draft, 138/172 aligned, same size, with `return VIVect4D(x, y, z, w)` (4-argument constructor; same for the VIVect3D one above):
-// only the frame differs, retail has a dead 32-byte local below the spills (-128 vs -96) and ours doesn't. `VIVect4D r(...); return r;`
-// copies through the stack (0x2d0). Older note: (0x2b8 vs 0x2b0; hoisting &m.row[1..3] took it from 25): the row vector times the matrix, the same shape as the
-// VIVect3D version above. Retail spills v to the stack instead of keeping it in a saved register; hoisting &v.w made it worse.
+// row vector times matrix
 NOMOVE
 VIVect4D operator*(const VIVect4D &v, const VIMatrix44D &m)
 {
-    const VIVect4D *r1 = &m.row[1], *r2 = &m.row[2], *r3 = &m.row[3];
-    double x = m.row[0].x * v.x;
-    double y = m.row[0].y * v.x;
-    double z = m.row[0].z * v.x;
-    double w = m.row[0].w * v.x;
-    x = x + r1->x * v.y;
-    y = y + r1->y * v.y;
-    z = z + r1->z * v.y;
-    w = w + r1->w * v.y;
-    x = x + r2->x * v.z;
-    y = y + r2->y * v.z;
-    z = z + r2->z * v.z;
-    w = w + r2->w * v.z;
-    return VIVect4D(x + r3->x * v.w, y + r3->y * v.w, z + r3->z * v.w, w + r3->w * v.w);
+    VIVect4D result;
+    ScaleRow(result, m.row[0], v[0]);
+    AddScaledRow(result, m.row[1], v[1]);
+    AddScaledRow(result, m.row[2], v[2]);
+    AddScaledRow(result, m.row[3], v[3]);
+    return result;
 }
-
-#endif
 
 // Element-wise matrix op scalar: row pointers taken up front reproduce retail's saved-register bases.
 NOMOVE
@@ -806,6 +731,27 @@ void VIMatrix44D::Mul(const VIMatrix44D &m, double s)
 }
 
 NOMOVE
+void VIMatrix44D::Mul(const VIMatrix44D &a, const VIMatrix44D &b)
+{
+    ScaleRow(row[0], b.row[0], a.row[0].x);
+    AddScaledRow(row[0], b.row[1], a.row[0].y);
+    AddScaledRow(row[0], b.row[2], a.row[0].z);
+    AddScaledRow(row[0], b.row[3], a.row[0].w);
+    ScaleRow(row[1], b.row[0], a.row[1].x);
+    AddScaledRow(row[1], b.row[1], a.row[1].y);
+    AddScaledRow(row[1], b.row[2], a.row[1].z);
+    AddScaledRow(row[1], b.row[3], a.row[1].w);
+    ScaleRow(row[2], b.row[0], a.row[2].x);
+    AddScaledRow(row[2], b.row[1], a.row[2].y);
+    AddScaledRow(row[2], b.row[2], a.row[2].z);
+    AddScaledRow(row[2], b.row[3], a.row[2].w);
+    ScaleRow(row[3], b.row[0], a.row[3].x);
+    AddScaledRow(row[3], b.row[1], a.row[3].y);
+    AddScaledRow(row[3], b.row[2], a.row[3].z);
+    AddScaledRow(row[3], b.row[3], a.row[3].w);
+}
+
+NOMOVE
 void VIMatrix44D::BlendAccum(const VIVect4D &v, double w, VIVect4D &out) const
 {
     const VIVect4D *r1 = &row[1], *r2 = &row[2], *r3 = &row[3];
@@ -831,35 +777,15 @@ void VIMatrix44D::BlendAccum(const VIVect4D &v, double w, VIVect4D &out) const
     out.w = out.w + r3->w * a;
 }
 
-#ifdef NONMATCHING
-// Draft, 181/215 aligned (same size 0x35c): the Vect4D version with the translation row added scaled by w alone. Retail's frame is
-// 144 bytes (r2/r3 spilled to 32/48(sp) around doubles at 24/40) against our 128 (pointers at 20/24); declaration order tried.
+// The point (v, 1), scaled by w and added to the output.
 NOMOVE
 void VIMatrix44D::BlendAccum(const VIVect3D &v, double w, VIVect4D &out) const
 {
-    const VIVect4D *r1 = &row[1], *r2 = &row[2], *r3 = &row[3];
-    double a = v.x * w;
-    out.x = out.x + row[0].x * a;
-    out.y = out.y + row[0].y * a;
-    out.z = out.z + row[0].z * a;
-    out.w = out.w + row[0].w * a;
-    a = v.y * w;
-    out.x = out.x + r1->x * a;
-    out.y = out.y + r1->y * a;
-    out.z = out.z + r1->z * a;
-    out.w = out.w + r1->w * a;
-    a = v.z * w;
-    out.x = out.x + r2->x * a;
-    out.y = out.y + r2->y * a;
-    out.z = out.z + r2->z * a;
-    out.w = out.w + r2->w * a;
-    out.x = out.x + r3->x * w;
-    out.y = out.y + r3->y * w;
-    out.z = out.z + r3->z * w;
-    out.w = out.w + r3->w * w;
+    AddScaledRow(out, row[0], v[0] * w);
+    AddScaledRow(out, row[1], v[1] * w);
+    AddScaledRow(out, row[2], v[2] * w);
+    AddScaledRow(out, row[3], w);
 }
-
-#endif
 
 NOMOVE
 void VIMatrix44D::Rotate(const VIQuatD &q)
@@ -890,40 +816,19 @@ void VIMatrix44D::Rotate(const VIQuatD &q)
     row[3].w = 1.0;
 }
 
-#ifdef NONMATCHING
-// 165/223 aligned, 0x37c vs 0x378: retail interleaves the row-pointer addiu/sw spills between the sin/cos calls.
+// The same rotation with a scale and a translation.
 NOMOVE
 void VIMatrix44D::Transform(const VIVect3D &hpr, double s, const VIVect3D &t)
 {
-    const double *py = &hpr.y, *pz = &hpr.z;
-    double *r01 = &row[0].y, *r02 = &row[0].z, *r10 = &row[1].x, *r11 = &row[1].y;
-    double *r12 = &row[1].z, *r20 = &row[2].x, *r21 = &row[2].y, *r22 = &row[2].z;
-    double sx = sin(hpr.x);
-    double cx = cos(hpr.x);
-    double sy = sin(*py);
-    double cy = cos(*py);
-    double sz = sin(*pz);
-    double cz = cos(*pz);
+    double sh = sin(hpr[0]), ch = cos(hpr[0]);
+    double sp = sin(hpr[1]), cp = cos(hpr[1]);
+    double sr = sin(hpr[2]), cr = cos(hpr[2]);
 
-    row[0].x = (cz * cx + sz * sy * sx) * s;
-    *r01 = (sz * cy) * s;
-    *r02 = (-cz * sx + sz * sy * cx) * s;
-    row[0].w = 0.0;
-    *r10 = (-sz * cx + cz * sy * sx) * s;
-    *r11 = (cz * cy) * s;
-    *r12 = (sz * sx + cz * sy * cx) * s;
-    row[1].w = 0.0;
-    *r20 = (cy * sx) * s;
-    *r21 = -sy * s;
-    *r22 = (cy * cx) * s;
-    row[2].w = 0.0;
-    row[3].x = t.x;
-    row[3].y = t.y;
-    row[3].z = t.z;
-    row[3].w = 1.0;
+    row[0][0] = (cr * ch + sr * sp * sh) * s;  row[0][1] = sr * cp * s; row[0][2] = (-cr * sh + sr * sp * ch) * s; row[0][3] = 0.0;
+    row[1][0] = (-sr * ch + cr * sp * sh) * s; row[1][1] = cr * cp * s; row[1][2] = (sr * sh + cr * sp * ch) * s;  row[1][3] = 0.0;
+    row[2][0] = cp * sh * s;                row[2][1] = -sp * s;     row[2][2] = cp * ch * s;                row[2][3] = 0.0;
+    row[3][0] = t[0];                       row[3][1] = t[1];        row[3][2] = t[2];                       row[3][3] = 1.0;
 }
-
-#endif
 
 NOMOVE
 void VIMatrix44D::UnitRotate(const VIQuatD &q)

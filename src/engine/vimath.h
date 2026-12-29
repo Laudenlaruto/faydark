@@ -194,6 +194,9 @@ public:
 
     VIVect4D() { x = 0.0; y = 0.0; z = 0.0; w = 0.0; }
     VIVect4D(double vx, double vy, double vz, double vw) { x = vx; y = vy; z = vz; w = vw; }
+#ifdef VIDOUBLE_FULL
+    VIVect4D(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; }
+#endif
     VIVect4D &operator=(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
     double &operator[](int i) { return (&x)[i]; }
     const double &operator[](int i) const { return (&x)[i]; }
@@ -240,6 +243,9 @@ public:
     void Add(const VIMatrix44D &a, const VIMatrix44D &b);
     void Add(const VIMatrix44D &m, double s);
     void Mul(const VIMatrix44D &m, double s);
+#ifdef VIDOUBLE_FULL
+    void Mul(const VIMatrix44D &a, const VIMatrix44D &b);
+#endif
 };
 
 // 4-component float vector (a matrix row).
@@ -407,6 +413,12 @@ public:
 class VIVect3D {
 public:
     double x, y, z;
+#ifdef VIDOUBLE_FULL
+    VIVect3D() { x = 0.0; y = 0.0; z = 0.0; }
+    void Set(double ax, double ay, double az) { x = ax; y = ay; z = az; }
+    double &operator[](int i) { return (&x)[i]; }
+    const double &operator[](int i) const { return (&x)[i]; }
+#endif
 };
 
 VIVect4D operator*(const VIVect3D &v, const VIMatrix44D &m);   // (x, y, z, 1) times matrix
@@ -417,6 +429,13 @@ class VIQuatD {
 public:
     double x, y, z, w;
     VIQuatD() : x(0.0), y(0.0), z(0.0), w(0.0) {}
+#ifdef VIDOUBLE_FULL
+    double &operator[](int i) { return (&x)[i]; }
+    const double &operator[](int i) const { return (&x)[i]; }
+#endif
+#ifdef VIDOUBLE_FULL
+    void Set(double qx, double qy, double qz, double qw) { x = qx; y = qy; z = qz; w = qw; }
+#endif
     VIQuatD(double qx, double qy, double qz, double qw) : x(qx), y(qy), z(qz), w(qw) {}
     void Conjugate(const VIQuatD &q);
     void Mul(const VIQuatD &a, const VIQuatD &b);

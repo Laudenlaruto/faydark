@@ -1,4 +1,5 @@
 // srs/VIQuatD: double-precision quaternions (doubles are soft-float here: dpmul, dpsub, sin, cos...).
+#define VIDOUBLE_FULL
 #include "vimath.h"
 
 // Retail's soft-float calls keep a `nop` in their delay slot: this unit was assembled without the assembler's delay-slot
@@ -165,31 +166,19 @@ VIQuatD VIQuatD::operator*(const VIQuatD &q) const
                    q.w * w - q.x * x - q.y * y - q.z * z);
 }
 
-#ifdef NONMATCHING
-// Draft of the unit rotation (conj(q) * (v, 0) * q). NONMATCHING 59/79 identical (62 aligned), same size: retail zero-initialises all four
-// temporaries (the VIQuatD() constructor) and keeps the dead zero stores of p, which GCC removes here; retail's operator* has
-// no zero stores, so the constructor may not be the real source of them. Locals declared inv, p, r, t and the conjugate written
-// 0.0 - x (retail calls dpsub(0, x)) fix the frame layout; `p = VIQuatD(v.x, v.y, v.z, 0.0)` keeps the zero stores but adds a
-// stack copy (0x15c). The permuter crashes on member names here.
+// The vector rotated by this unit quaternion, conjugate(q) * (v, 0) * q.
 NOMOVE
 void VIQuatD::UnitRotate(const VIVect3D &v, VIVect3D &out) const
 {
-    VIQuatD inv;
-    VIQuatD p;
-    VIQuatD r;
+    VIQuatD conj;
     VIQuatD t;
-    inv.x = 0.0 - x;
-    inv.y = 0.0 - y;
-    inv.z = 0.0 - z;
-    inv.w = w;
-    p.x = v.x;
-    p.y = v.y;
-    p.z = v.z;
-    p.w = 0.0;
-    t.Mul(inv, p);
+    VIQuatD r;
+    VIQuatD p;
+    conj.Conjugate(*this);
+    p.Set(v.x, v.y, v.z, 0.0);
+    t.Mul(conj, p);
     r.Mul(t, *this);
-    out.x = r.x;
-    out.y = r.y;
-    out.z = r.z;
+    out[0] = r[0];
+    out[1] = r[1];
+    out[2] = r[2];
 }
-#endif

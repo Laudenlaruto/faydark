@@ -8,6 +8,7 @@ public:
     VIVect4D &operator-=(const VIVect4D &v) { x -= v.x; y -= v.y; z -= v.z; w -= v.w; return *this; }
 
     int Normalize();
+    double NormalizeMagn();
     double Distance(const VIVect4D &v) const;
     double DistanceSquared(const VIVect4D &v) const;
     double Magnitude() const;
@@ -46,4 +47,20 @@ double VIVect4D::DistanceSquared(const VIVect4D &v) const
 double VIVect4D::Magnitude() const
 {
     return sqrt(x * x + y * y + z * z + w * w);
+}
+
+// Scales the vector to length 1, but not the zero vector. The length it had.
+__asm__(".set nomove");
+double VIVect4D::NormalizeMagn()
+{
+    double length = x * x + y * y + z * z + w * w;
+    if (length != 0.0) {
+        length = sqrt(length);
+        double scale = 1.0 / length;
+        x *= scale;
+        y *= scale;
+        z *= scale;
+        w *= scale;
+    }
+    return length;
 }

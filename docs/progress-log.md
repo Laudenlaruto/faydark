@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Engine: double-precision matrices
+- Matched (15): BlendAccum__C11VIMatrix44DRC8VIVect3DdR8VIVect4D, ConvertTo__C11VIMatrix44DR7VIQuatDR8VIVect3DT2, ConvertTo__C11VIMatrix44DR7VIQuatDRdR8VIVect3D, ConvertTo__C11VIMatrix44DR7VIQuatD, Invert__11VIMatrix44DRC11VIMatrix44D, InvertAffine__11VIMatrix44DRC11VIMatrix44D, __ml__FRC8VIVect3DRC11VIMatrix44D, __ml__FRC8VIVect4DRC11VIMatrix44D, Mul__11VIMatrix44DRC11VIMatrix44DT1, NormalizeMagn__8VIVect4D, RotateHPR__11VIMatrix44DRC8VIVect3D, SubMatrixBlendAccum__C11VIMatrix44DRC8VIVect3DdR8VIVect3D, SubMatrixMul__C11VIMatrix44DRC8VIVect3DR8VIVect3D, Transform__11VIMatrix44DRC8VIVect3DdT1, UnitRotate__C7VIQuatDRC8VIVect3DR8VIVect3D.
+
 ## 2026-12-29 (interactive): Sony network library, splash effects, flora; shared guards of static objects
 - Matched (20): sceInsockInetAton, sceInsockInetNetwork, thread_enter, unused_socket_id, sceInsockSetSifMBindRpcValue, add_listen, sceInsockAccept, connect_check, sceInsockGetsockopt, sceInsockSetsockopt, _get_peer_or_sock_name, sceInsockGethostbyname, sceInsockGethostbyaddr, BufferedRead__6VIFilePvi, CreateFloraInsts__19VIRadialFloraSystemi, _GLOBAL_$I$VISplashFxProcess__Fi, Init__8VISphereRC7VIVect3N21, Intersects__C6VIBBoxRC7VIVect3T1, __static_initialization_and_destruction_0_01006BD0, VISplashFxProcess__Fi.
 - tools/eecc.py: a guard word that several functions of a file share is the one whose address their retail code builds, whatever number our compiler gives it (the ByteStream functions).
