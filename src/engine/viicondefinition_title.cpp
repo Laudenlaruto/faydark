@@ -26,20 +26,19 @@ public:
     unsigned short title[34];   // 0x0C0
 };
 
-#ifdef NONMATCHING
-// 61/79: registers, and where the loop's return stands.
 int VIIconDefinition::SetTitle(const char *text)
 {
     char line[48];
     int length = strlen(text);
     int breaks = 0;
     int at = -1;
-    for (int i = 0; i < length; i++) {
+    int i;
+    for (i = 0; i < length; i++) {
         if (text[i] == '\n') {
             breaks++;
+            at = i;
             if (breaks >= 2)
                 return -1;
-            at = i;
         }
     }
     if (at >= 17)
@@ -48,7 +47,7 @@ int VIIconDefinition::SetTitle(const char *text)
     if (breaks) {
         if (length >= 34)
             return -1;
-        for (int i = at; i < length; i++)
+        for (i = at; i < length; i++)
             line[i] = line[i + 1];
         line[length - 1] = 0;
     } else {
@@ -62,10 +61,9 @@ int VIIconDefinition::SetTitle(const char *text)
         secondLine = 32;
     return 0;
 }
-#endif
 
 #ifdef NONMATCHING
-// 41/63: two registers are the other way round.
+// 49/63: retail takes the first table by one address with the index, and copies the address of the second one.
 unsigned short VIIconDefinition::Ascii2Sjis(char c)
 {
     int set;
@@ -87,8 +85,8 @@ unsigned short VIIconDefinition::Ascii2Sjis(char c)
     else
         return 0;
     if (special)
-        return sAsciiSpecial[c - special - 31].code;
-    return sAsciiTable[set].code + c - sAsciiTable[set].character;
+        return (sAsciiSpecial - 31)[c - special].code;
+    return sAsciiTable[set].code + (c - sAsciiTable[set].character);
 }
 #endif
 

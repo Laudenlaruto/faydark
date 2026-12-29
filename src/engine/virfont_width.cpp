@@ -63,10 +63,9 @@ public:
     int size;                   // 0x50
 };
 
-#ifdef NONMATCHING
 // The index of a character of the font (they are in order), or -1: the one in virfont_findchar.cpp again,
 // which retail expands here.
-int VIRFont::FindChar(unsigned short code)
+int VIRFont::FindChar(const unsigned short code)
 {
     int low = 0;
     int high = charCount - 1;
@@ -85,13 +84,13 @@ int VIRFont::FindChar(unsigned short code)
     return low <= high ? mid : -1;
 }
 
-// 0x138 of 0x180 bytes: retail has the test of FindChar()'s expanded loop once more before the loop.
+#ifdef NONMATCHING
+// 76/94 and 60/96: retail turns the loop of the first FindChar() round as well, with the test for the character before it (0x011351D8, 0x01135350).
 int VIRFont::GetWidth(char c)
 {
     int index = FindChar(c);
     if (index < 0) {
-        unsigned short unknown = '?';
-        index = FindChar(unknown);
+        index = FindChar('?');
         if (index < 0)
             return -1;
     }
@@ -102,13 +101,13 @@ int VIRFont::GetWidth(unsigned short c)
 {
     int index = FindChar(c);
     if (index < 0) {
-        unsigned short unknown = '?';
-        index = FindChar(unknown);
+        index = FindChar('?');
         if (index < 0)
             return -1;
     }
     return chars[index].width;
 }
+#endif
 
 int VIRFont::GetStringWidth(const char *text, int spacing)
 {
@@ -116,8 +115,7 @@ int VIRFont::GetStringWidth(const char *text, int spacing)
     while (*text) {
         int index = FindChar((unsigned char)*text);
         if (index < 0) {
-            unsigned short unknown = '?';
-        index = FindChar(unknown);
+            index = FindChar('?');
             if (index < 0)
                 return -1;
         }
@@ -133,8 +131,7 @@ int VIRFont::GetStringWidth(const unsigned short *text, int spacing)
     while (*text) {
         int index = FindChar(*text);
         if (index < 0) {
-            unsigned short unknown = '?';
-        index = FindChar(unknown);
+            index = FindChar('?');
             if (index < 0)
                 return -1;
         }
@@ -143,7 +140,6 @@ int VIRFont::GetStringWidth(const unsigned short *text, int spacing)
     }
     return width;
 }
-#endif
 
 int VIRFont::ResetCache(VIRaster &raster)
 {

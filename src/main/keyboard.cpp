@@ -121,6 +121,7 @@ int keyboardGetNextTranslatedKey()
         if (inesc == 0)
             return c;
     }
+// (a goto, not a loop: retail has none of the nops that our compiler puts in front of a loop, 68 instructions against 72)
 again:
     c = keyboardGetNextKey();
     if (c == -1)

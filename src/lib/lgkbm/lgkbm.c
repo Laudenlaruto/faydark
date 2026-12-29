@@ -1,10 +1,10 @@
 // The Logitech USB keyboard/mouse library (unit main/setup_kbd_device), a C library linked into the game (-G0).
-// The unions stand for something retail shows: a store to the device's or key's code makes it load the numbers of the
-// library again (0x2E8A20 and 0x2E8A28), so the two may overlap for the compiler. What the original had there is unknown.
+// Built with -fno-strict-aliasing: retail loads the library's numbers again after every store to a device or a key (0x2E8A20, 0x2E8A28; the order of the
+// stores at 0x2E7F30, 0x2E7FD0, 0x2E81B0), whatever their types are.
 
 typedef struct LgDevHdr {
     int w0;
-    union { short id; char b[2]; } u;
+    short id;
     short p6;
     int w8;
     short wC;
@@ -12,7 +12,7 @@ typedef struct LgDevHdr {
 } LgDevHdr;
 typedef struct LgKbdEvent {
     int w;
-    union { short code; char b[2]; } u;
+    short code;
     short p6;
     short leds;
     short mods;
@@ -98,11 +98,11 @@ int setup_kbd_device(LgDevHdr *dev)
     int i;
     LgKbdSlot *e;
     for (i = 0; i < GLibData.count; i++) {
-        if (GLibData.ent[i].h.u.id == dev->u.id)
+        if (GLibData.ent[i].h.id == dev->id)
             return 1;
     }
     for (i = 0; i < GLibData.count; i++) {
-        if (GLibData.ent[i].h.u.id == -1)
+        if (GLibData.ent[i].h.id == -1)
             break;
     }
     if (i < GLibData.count) {
@@ -121,18 +121,16 @@ int setup_kbd_device(LgDevHdr *dev)
     return 1;
 }
 
-// NONMATCHING 64/66: only the store order of `sw 1, f68` / `sh 0, f3C` differs
-#ifdef NONMATCHING
 int setup_mouse_device(LgDevHdr *dev)
 {
     int i;
     LgMouseSlot *m;
     for (i = 0; i < GLibData.mcount; i++) {
-        if (GLibData.mouse[i].h.u.id == dev->u.id)
+        if (GLibData.mouse[i].h.id == dev->id)
             return 1;
     }
     for (i = 0; i < GLibData.mcount; i++) {
-        if (GLibData.mouse[i].h.u.id == -1)
+        if (GLibData.mouse[i].h.id == -1)
             break;
     }
     if (i < GLibData.mcount) {
@@ -141,14 +139,13 @@ int setup_mouse_device(LgDevHdr *dev)
         m->f1C = 1;
         m->f10 = 0;
         GLibData.f68 = 1;
-        m->cnt = 0;
-        m->head = 0;
         m->tail = 0;
+        m->head = 0;
+        m->cnt = 0;
         return 0;
     }
     return 1;
 }
-#endif
 
 extern unsigned char ModifierCodes[];
 
@@ -156,7 +153,7 @@ int IsEventModifier(LgDevHdr *ev)
 {
     unsigned int i;
     for (i = 0; i < 8; i++) {
-        if ((unsigned short)ev->u.id == ModifierCodes[i])
+        if ((unsigned short)ev->id == ModifierCodes[i])
             return 1;
     }
     return 0;
@@ -252,7 +249,7 @@ static inline int add_key_event(LgKbdSlot *slot, LgKbdMsg *msg, unsigned char co
     if (q->count >= 10U)
         return 0x8000000D;
     q->ev[n].w = msg->w;
-    q->ev[n].u.code = code;
+    q->ev[n].code = code;
     q->ev[n].leds = msg->leds;
     q->ev[n].mods = msg->mods;
     q->ev[n].type = type;
@@ -260,8 +257,6 @@ static inline int add_key_event(LgKbdSlot *slot, LgKbdMsg *msg, unsigned char co
     return 0;
 }
 
-#ifdef NONMATCHING
-// Not matching: 41 of 70; retail keeps the result in the register of the queue position.
 int generate_key_release_events(LgKbdSlot *slot, LgKbdMsg *msg)
 {
     int i;
@@ -277,10 +272,7 @@ int generate_key_release_events(LgKbdSlot *slot, LgKbdMsg *msg)
     }
     return ret;
 }
-#endif
 
-#ifdef NONMATCHING
-// Not matching: 64 of 68; the order of three instructions behind the test for a full queue.
 int generate_key_press_events(LgKbdSlot *slot, LgKbdMsg *msg)
 {
     int i;
@@ -296,7 +288,6 @@ int generate_key_press_events(LgKbdSlot *slot, LgKbdMsg *msg)
     }
     return ret;
 }
-#endif
 
 void CheckforModifierKeyEvents(LgKbdSlot *slot, LgKbdMsg *msg)
 {
@@ -325,18 +316,30 @@ int WaitSema(int);
 int SignalSema(int);
 extern const char D_0047C030[]; // "%x "
 
-// NONMATCHING 97/144: one extra saved register (address of tmp hoisted)
-#ifdef NONMATCHING
-int process_kbd_data(LgKbdMsg *msg)
+static inline void print_keys(LgKbdSlot *slot)
 {
-    int i, m, n, x, y;
-    unsigned int k;
-    LgKbdSlot *slot;
     char str[200];
     char tmp[100];
+    int x, y;
+
+    str[0] = 0;
+    for (y = 0; y < 32; y++) {
+        for (x = 0; x < 8; x++) {
+            if ((slot->bufE0[y] >> x) & 1) {
+                sprintf(tmp, D_0047C030, y * 8 + x);
+                strcat(str, tmp);
+            }
+        }
+    }
+}
+
+int process_kbd_data(LgKbdMsg *msg)
+{
+    int i, n;
+    LgKbdSlot *slot;
 
     for (i = 0; i < GLibData.count; i++) {
-        if (GLibData.ent[i].h.u.id == msg->id)
+        if (GLibData.ent[i].h.id == msg->id)
             break;
     }
     if (i >= GLibData.count)
@@ -356,30 +359,21 @@ int process_kbd_data(LgKbdMsg *msg)
     slot->leds = msg->leds;
     slot->mods = msg->mods;
     n = 0;
-    for (m = 0; m < 6; m++) {
-        if (msg->keys[m + 2])
-            msg->keys[n++] = msg->keys[m + 2];
+    for (i = 0; i < 6; i++) {
+        if (msg->keys[i + 2])
+            msg->keys[n++] = msg->keys[i + 2];
     }
     msg->count = n;
-    for (k = 0; k < msg->count; k++) {
+    for (i = 0; i < (unsigned)msg->count; i++) {
     }
     slot->f10 = generate_key_release_events(slot, msg);
     slot->f10 = generate_key_press_events(slot, msg);
     memcpy(slot->buf104, msg->keys, msg->count);
     slot->f100 = msg->count;
     SignalSema(GLibData.f2C);
-    str[0] = 0;
-    for (y = 0; y < 32; y++) {
-        for (x = 0; x < 8; x++) {
-            if ((slot->bufE0[y] >> x) & 1) {
-                sprintf(tmp, D_0047C030, y * 8 + x);
-                strcat(str, tmp);
-            }
-        }
-    }
+    print_keys(slot);
     return slot->f10;
 }
-#endif
 
 typedef struct LgMouseMsg {
     int w;
@@ -399,7 +393,7 @@ void process_mouse_data(LgMouseMsg *msg)
     LgMouseEvent *ev;
 
     for (i = 0; i < GLibData.mcount; i++) {
-        if (GLibData.mouse[i].h.u.id == msg->id)
+        if (GLibData.mouse[i].h.id == msg->id)
             break;
     }
     if (i < GLibData.mcount) {
@@ -460,8 +454,6 @@ extern char D_008E8F50[];
 extern char D_004879F0[];
 extern const char D_0047C058[]; // "lgkbmlib::CreateSema Error creating rpc_sema\n"
 
-// NONMATCHING 56/60: only the store order of the thread parameter fields differs
-#ifdef NONMATCHING
 void CreateReaderThread(int priority)
 {
     static LgThreadParam param;
@@ -471,9 +463,9 @@ void CreateReaderThread(int priority)
     int old;
 
     param.entry = KbmReaderThread;
-    param.stack = D_008E8F50;
-    param.stackSize = 0x1800;
     param.initPriority = priority;
+    param.stackSize = 0x1800;
+    param.stack = D_008E8F50;
     param.gpReg = D_004879F0;
     sema.maxCount = 1;
     sema.initCount = 0;
@@ -490,41 +482,48 @@ void CreateReaderThread(int priority)
     old = ChangeThreadPriority(current, 30);
     ChangeThreadPriority(current, old);
 }
-#endif
 
-// NONMATCHING 75/95: retail ends both branches with a sibling call to SignalSema (`j`), ours with jal
-#ifdef NONMATCHING
+static inline void unplug_kbd(LgKbdSlot *slot)
+{
+    if (slot->f1C == 6)
+        return;
+    WaitSema(GLibData.f2C);
+    slot->f10 = 0x80000006;
+    slot->f1C = 6;
+    slot->h.id = -1;
+    GLibData.f64 = 1;
+    SignalSema(GLibData.f2C);
+}
+
+static inline void unplug_mouse(LgMouseSlot *slot)
+{
+    if (slot->f1C == 6)
+        return;
+    WaitSema(GLibData.f2C);
+    slot->f10 = 0x80000006;
+    slot->f1C = 6;
+    slot->h.id = -1;
+    GLibData.f68 = 1;
+    SignalSema(GLibData.f2C);
+}
+
 void mark_device_unplugged(int id)
 {
     int i;
+
     for (i = 0; i < GLibData.count; i++) {
-        if (GLibData.ent[i].h.u.id == id) {
-            if (GLibData.ent[i].f1C == 6)
-                return;
-            WaitSema(GLibData.f2C);
-            GLibData.ent[i].f10 = 0x80000006;
-            GLibData.ent[i].h.u.id = -1;
-            GLibData.ent[i].f1C = 6;
-            GLibData.f64 = 1;
-            SignalSema(GLibData.f2C);
+        if (GLibData.ent[i].h.id == id) {
+            unplug_kbd(&GLibData.ent[i]);
             return;
         }
     }
     for (i = 0; i < GLibData.mcount; i++) {
-        if (GLibData.mouse[i].h.u.id == id) {
-            if (GLibData.mouse[i].f1C == 6)
-                return;
-            WaitSema(GLibData.f2C);
-            GLibData.mouse[i].f10 = 0x80000006;
-            GLibData.mouse[i].h.u.id = -1;
-            GLibData.mouse[i].f1C = 6;
-            GLibData.f68 = 1;
-            SignalSema(GLibData.f2C);
+        if (GLibData.mouse[i].h.id == id) {
+            unplug_mouse(&GLibData.mouse[i]);
             return;
         }
     }
 }
-#endif
 
 typedef struct LgChange {       /* the driver's change counters */
     unsigned char kbd;
@@ -577,9 +576,9 @@ static inline void clear_devices(void)
     int i;
 
     for (i = 0; i < GLibData.count; i++)
-        GLibData.ent[i].h.u.id = -1;
+        GLibData.ent[i].h.id = -1;
     for (i = 0; i < GLibData.mcount; i++)
-        GLibData.mouse[i].h.u.id = -1;
+        GLibData.mouse[i].h.id = -1;
 }
 
 /* asks the driver which devices came or went */

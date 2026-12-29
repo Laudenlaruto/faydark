@@ -163,3 +163,4 @@ PROVIDE(func_01300824 = 0x01300824);
 PROVIDE(func_012C6140 = 0x012C6140);
 PROVIDE(_srsstart = 0x01000000);
 PROVIDE(end = 0x008EC91C);  /* the first free byte behind the program: the start of the heap (sbrk) */
+PROVIDE(D_0122B46C = 0x0122B46C);

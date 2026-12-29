@@ -271,8 +271,6 @@ extern void _alalcFree(mpeg_alalc *a);
 extern u_char *_alalcAlloc(mpeg_sys *d, mpeg_alalc *a, u_int size, u_int align);
 
 /* the picture's size, and the memory for the reference pictures when it has changed */
-#ifdef NONMATCHING
-/* 150 of 170 aligned: retail computes the address of the last picture first. */
 void _initSeq(sceMpeg *mp)
 {
     mpeg_sys *d = mp->sys;
@@ -295,24 +293,23 @@ void _initSeq(sceMpeg *mp)
         u_int size;
 
 
-        mp->height = height;
         mp->width = width;
-        size = (u_int)(height * (width * 384)) >> 8;
+        mp->height = height;
+        size = (u_int)(384 * width * height) >> 8;
         _alalcFree(&d->heap);
         d->u114 = (int)_alalcAlloc(d, &d->heap, size, 64);
         d->u118 = (int)_alalcAlloc(d, &d->heap, size, 64);
         d->u11C = (int)_alalcAlloc(d, &d->heap, size, 64);
-        _initRefImages(&d->img[0], &d->img[1], &d->img[2], &d->img[3], &d->img[4], &d->img[5], &d->img[6], &d->img[7],
+        _initRefImages(d->img, &d->img[1], &d->img[2], &d->img[3], &d->img[4], &d->img[5], &d->img[6], &d->img[7],
                        &d->img[8], d->u114, d->u118, d->u11C, width, height);
-        _RefImageInit(&d->img[0], width, height);
+        _RefImageInit(d->img, width, height);
         _RefImageInit(&d->img[1], width, height);
         _RefImageInit(&d->img[2], width, height);
-        _RefImageInit(&d->img[3], width, height >> 1);
-        _RefImageInit(&d->img[4], width, height >> 1);
-        _RefImageInit(&d->img[5], width, height >> 1);
-        _RefImageInit(&d->img[6], width, height >> 1);
-        _RefImageInit(&d->img[7], width, height >> 1);
-        _RefImageInit(&d->img[8], width, height >> 1);
+        _RefImageInit(&d->img[3], width, height / 2);
+        _RefImageInit(&d->img[4], width, height / 2);
+        _RefImageInit(&d->img[5], width, height / 2);
+        _RefImageInit(&d->img[6], width, height / 2);
+        _RefImageInit(&d->img[7], width, height / 2);
+        _RefImageInit(&d->img[8], width, height / 2);
     }
 }
-#endif

@@ -536,6 +536,7 @@ void runDialog(void)
         int done;
         float t;
         if (swooping == 1) {
+            // (a goto, not a loop: retail has none of the nops that our compiler puts in front of a loop, 377 instructions against 381)
         again:
             done = gameCam->AdvanceDialogSwoop(0x2D, &t);
             if (t > 0.75f) {

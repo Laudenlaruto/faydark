@@ -445,12 +445,15 @@ thread_info *thread_enter(int keep)
     t->stacksize = 0x2000;
     t->prio = 0x20;
     t->buf = my_malloc(WORK_SIZE(t->bufsize) + 63);
-    if (t->buf == 0)
-        goto fail;
+    if (t->buf == 0) {
+        my_free(t);
+        thread_count--;
+        unblock();
+        return 0;
+    }
     t->abuf = (u_int *)(((int)t->buf + 63) & ~63);
     if (sceLibnetInitialize(&t->libnet, WORK_SIZE(t->bufsize), t->stacksize, t->prio) < 0) {
         my_free(t->buf);
-fail:
         my_free(t);
         thread_count--;
         unblock();

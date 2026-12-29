@@ -16682,6 +16682,7 @@ _sce_dnas2_symbol1 = 0x01229190; // type:func size:0x10
 _sce_dnas2_symbol17 = 0x012291A0; // type:func size:0x94
 _sce_dnas2_symbol21 = 0x01229238; // type:func size:0x81C
 sceDNAS2NetSifRebootIop = 0x01229B60; // type:func size:0x14
+func_01229B78 = 0x01229B78; // type:func size:0x810
 sceDNAS2InitNoHDD = 0x0122A388; // type:func size:0x20
 sceDNAS2AuthInstall = 0x0122A3A8; // type:func size:0x1A4
 sceDNAS2AuthDataDownload = 0x0122A550; // type:func size:0x1D4

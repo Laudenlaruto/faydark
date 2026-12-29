@@ -11,18 +11,14 @@ int VIGetFeatureFlags()
 
 extern const char UTF8_charSizeArray[16];
 
-#ifdef NONMATCHING
-// The two masks are computed in the other order.
 // How many bytes the character has that starts here.
 int UTF8_charSize(const char *text)
 {
     unsigned char c = *text;
-    int size = 1;
-    if (c & 0x80)
-        size = UTF8_charSizeArray[(c & 0x3C) >> 2];
-    return size;
+    if (!(c & 0x80))
+        return 1;
+    return UTF8_charSizeArray[(c & 0x3C) >> 2];
 }
-#endif
 
 class VITimer {
 public:

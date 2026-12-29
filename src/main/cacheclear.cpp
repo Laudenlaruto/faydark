@@ -544,7 +544,7 @@ void _textureDrawColor(_texture *t, int x, int y, int a, unsigned int color)
         p = start + 2;
         *p = 0x11000000;                                    // FLUSH
         p = start + 3;
-        pk.vif = p;
+        pk.vif = (int *)p;
         *p = 0x50000000;                                    // DIRECT
         p = start + 4;
         pk.gif = p;
@@ -1163,7 +1163,7 @@ void textureDrawColorSubtractive(_texture *t, int x, int y, int a, unsigned int 
         p = start + 2;
         *p = 0x11000000;                                    // FLUSH
         p = start + 3;
-        pk.vif = p;
+        pk.vif = (int *)p;
         *p = 0x50000000;                                    // DIRECT
         p = start + 4;
         pk.gif = p;

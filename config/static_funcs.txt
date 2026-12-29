@@ -370,3 +370,4 @@ unk_01347D88 0x01347D88 0x38   # empty: the table behind it (_defIQM) stands on 
 unk_002D4CA8 0x002D4CA8 0x18   # empty: the kernel calls behind it stand on 64 bytes
 unk_0133F4E0 0x0133F4E0 0x10   # the GIF tag of sceGifPkRefLoadImage
 unk_01345258 0x01345258 0x18   # a text behind _csc_storeRefImage
+func_01229B78 0x01229B78 0x810   # DNAS: code without a name behind sceDNAS2NetSifRebootIop (left alone)

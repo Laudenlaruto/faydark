@@ -52,25 +52,19 @@ struct VIUITexture {
 extern VIUISound UISounds[17];
 extern VIUITexture UITextures[251];
 
-#ifdef NONMATCHING
-// 3/11 aligned.
 VIUISound *GetUISound(VIUISoundId id)
 {
-    if ((unsigned int)id < 17)
-        return &UISounds[id];
-    return &UISounds[0];
+    if ((unsigned int)id >= 17)
+        return &UISounds[0];
+    return &UISounds[id];
 }
-#endif
 
-#ifdef NONMATCHING
-// 6/14 aligned.
 VIUITexture *GetUITexture(VIUITexId id)
 {
-    if ((unsigned int)id < 251)
-        return &UITextures[id];
-    return &UITextures[0];
+    if ((unsigned int)id >= 251)
+        return &UITextures[0];
+    return &UITextures[id];
 }
-#endif
 
 int VIUI::Init(VIRaster *raster, VISoundDevice *sound, VIDictionary *dictionary)
 {

@@ -830,7 +830,7 @@ int _motionComp0(mpeg_sys *d, int address, int increment, int mbType, int motion
 }
 
 #ifdef NONMATCHING
-/* 442 of 449: three loads and a constant have other registers. */
+/* 442 of 449: three loads and a constant have other registers (0x133F9D8 to 0x133FA00). All orders of the four assignments, `bottom` and `cur` were tried. */
 void _getAllRefs(mpeg_sys *d, int x, int y, int mbType, int motionType, mv_t pmv, int sel[2][2], int *dmv)
 {
     int average = 0;

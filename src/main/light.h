@@ -60,7 +60,7 @@ struct Packet {
     unsigned *cur;              // 0x00
     unsigned *tag;              // 0x04: the last DMA tag written (animLoadIdentityMatricies)
     unsigned *gif;              // 0x08: the GIF tag of the open GS packet (_textureDrawColor)
-    unsigned *vif;              // 0x0C: its DIRECT code
+    int *vif;                   // 0x0C: its DIRECT code
 
 #ifdef PACKET_BUILDER       // the texture and font units: how the original built its packets
     Packet() {}
@@ -142,7 +142,7 @@ struct Packet {
     void openDirect()
     {
         unsigned *q = cur;
-        vif = q;
+        vif = (int *)q;
         *q = 0x50000000;
         cur = q + 1;
     }
@@ -164,7 +164,7 @@ struct Packet {
         ((unsigned long *)cur)[1] = 0xE;
         gif = cur;
         unsigned *next = cur + 4;
-        vif = direct;
+        vif = (int *)direct;
         cur = next;
     }
     // The tag of a list of `nreg` registers per loop (the count is filled in later).
@@ -187,6 +187,21 @@ struct Packet {
         cur[0] = color;
         *(float *)&cur[1] = 0.0f;       // Q
         ((unsigned long *)cur)[1] = 1;
+        cur += 4;
+    }
+    // A texel and a colour of a textured vertex in perspective (q = 1 / depth).
+    void setST(float s, float t)
+    {
+        ((float *)cur)[0] = s;
+        ((float *)cur)[1] = t;
+        ((unsigned long *)cur)[1] = GS_ST;
+        cur += 4;
+    }
+    void setColorQ(unsigned color, float q)
+    {
+        cur[0] = color;
+        ((float *)cur)[1] = q;
+        ((unsigned long *)cur)[1] = GS_RGBAQ;
         cur += 4;
     }
     // DIMX: the dither matrix.

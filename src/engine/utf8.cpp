@@ -13,10 +13,9 @@ extern char UTF8_charSizeArray[16];
 inline int sequenceSize(const char* s)
 {
     unsigned char c = *s;
-    int size = 1;
-    if (c & 0x80)
-        size = UTF8_charSizeArray[(c & 0x3C) >> 2];
-    return size;
+    if (!(c & 0x80))
+        return 1;
+    return UTF8_charSizeArray[(c & 0x3C) >> 2];
 }
 
 int UTF8_chrcmp(char* a, char* b);
@@ -40,30 +39,54 @@ int UTF8_charValid(char* s)
     return size;
 }
 
-#ifdef NONMATCHING
 int UTF8_chrcmp(char* a, char* b)
 {
-    char c = *a;
-    if (!(*a & 0x80))
-        return *a != *b;
-    int size = sequenceSize(a);
-    int other = sequenceSize(b);
-    int diff = size != other;
-    diff |= c != *b++;
-    a++;
-    if (size > 1)
+    int diff;
+    if (!(*a & 0x80)) {
+        diff = *a != *b;
+    } else {
+        int size = sequenceSize(a);
+        int other = sequenceSize(b);
+        diff = size != other;
         diff |= *a++ != *b++;
-    if (size > 2)
-        diff |= *a++ != *b++;
-    if (size > 3)
-        diff |= *a++ != *b++;
-    if (size > 4)
-        diff |= *a++ != *b++;
-    if (size > 5)
-        diff |= *a != *b;
+        if (size > 1)
+            diff |= *a++ != *b++;
+        if (size > 2)
+            diff |= *a++ != *b++;
+        if (size > 3)
+            diff |= *a++ != *b++;
+        if (size > 4)
+            diff |= *a++ != *b++;
+        if (size > 5)
+            diff |= *a != *b;
+    }
     return diff;
 }
-#endif
+
+// Without the case of the letters of ASCII.
+int UTF8_chricmp(char* a, char* b)
+{
+    int diff;
+    if (!(*a & 0x80)) {
+        diff = (*a & 0xDF) != (*b & 0xDF);
+    } else {
+        int size = sequenceSize(a);
+        int other = sequenceSize(b);
+        diff = size != other;
+        diff |= *a++ != *b++;
+        if (size > 1)
+            diff |= *a++ != *b++;
+        if (size > 2)
+            diff |= *a++ != *b++;
+        if (size > 3)
+            diff |= *a++ != *b++;
+        if (size > 4)
+            diff |= *a++ != *b++;
+        if (size > 5)
+            diff |= *a != *b;
+    }
+    return diff;
+}
 
 #ifdef NONMATCHING
 int UTF8_convertToUTF16(const char* src, unsigned short* dst, int max)

@@ -1056,23 +1056,22 @@ void item::createUniqueRandom(list *l, int level, int unused, int c)
     int tries = 0;
     int unique, i, n;
 
-again:
-    tries++;
-    unique = 1;
-    if (tries < 3) {
+    do {
+        tries++;
+        unique = 1;
+        if (tries >= 3)
+            return;
         createRandom(&d, level, c, -1, 1);
         n = l->count;
         for (i = 0; i < n; i++) {
             if (l->items[i].entry && d.entry == l->items[i].entry && d.flags == l->items[i].flags)
                 unique = 0;
         }
-        if (!unique)
-            goto again;
-        l->items[n].entry = d.entry;
-        l->items[n].quantity = d.quantity;
-        l->count = n + 1;
-        l->items[n].flags = d.flags;
-    }
+    } while (!unique);
+    l->items[n].entry = d.entry;
+    l->items[n].quantity = d.quantity;
+    l->count = n + 1;
+    l->items[n].flags = d.flags;
 }
 
 #ifdef NONMATCHING

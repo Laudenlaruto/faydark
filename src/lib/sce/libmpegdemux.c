@@ -342,8 +342,10 @@ typedef struct {
     pes_info pes;               /* 0x18 */
 } pss_info;
 
+typedef enum { CB_STREAM = 6 } cb_type;
+
 typedef struct {
-    int type;                   /* 0x00 */
+    cb_type type;               /* 0x00 */
     u_char *header;             /* 0x04 */
     u_char *data;               /* 0x08 */
     int len;                    /* 0x0C */
@@ -353,7 +355,6 @@ typedef struct {
 
 int _PES_packet(mpeg_sys *d, sysbit *b, pes_info *p);
 
-#ifdef NONMATCHING
 /* Sets the global pointer; returns the one before. */
 static inline void *SetGp(void *gp)
 {
@@ -369,14 +370,15 @@ static inline void RestoreGp(void *gp)
     asm volatile("move $28,%0" : : "r"(gp) : "memory");
 }
 
-/* 183 of 195: order of a few instructions around the first loop and the two callbacks. */
+/* The kind of the data is an enum: retail loads p->pes.pos (0x13458BC, 0x13458E4) before it stores the kind (0x1345814, 0x13458F0); with an int the
+   compiler has to keep the order. */
 int sceMpegDemuxPssRing(sceMpeg *mp, u_char *pss, int size, u_char *top, int ringSize)
 {
     sysbit bits;
     pss_info info;
     str_cb_data data;
     int (*func)(sceMpeg *mp, str_cb_data *data, void *any) = 0;
-    void *any;
+    void *any = 0;
     str_cb *cb;
     int done;
     void *funcGp;
@@ -389,7 +391,6 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u_char *pss, int size, u_char *top, int rin
 
     cb = d->strCb;
     _sysbitInit(&bits, pss, top, ringSize);
-    any = 0;
     b = &bits;
     done = 0;
     for (i = 0; func == 0 && i < d->strCount; i++) {
@@ -440,7 +441,6 @@ int sceMpegDemuxPssRing(sceMpeg *mp, u_char *pss, int size, u_char *top, int rin
     } while (_sysbitNext(b, 32) == 0x1BA);
     return done;
 }
-#endif
 
 extern void _Error(mpeg_sys *d, const char *msg);
 

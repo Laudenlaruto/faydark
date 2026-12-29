@@ -1,4 +1,5 @@
 // VIESFParse: the sprites, surfaces and zones of a scene file.
+#define VIPLANE_CTOR
 #include "viesfparse_inline.h"
 
 int VIESFParse::ParseObject()
@@ -208,9 +209,7 @@ int VIESFParse::ParseSurfaceObj()
         width = (width >> 1) < 1 ? 1 : width >> 1;
         height = (height >> 1) < 1 ? 1 : height >> 1;
     }
-    if (file->ReadEnd() < 0)
-        return -1;
-    return index;
+    return file->ReadEnd() < 0 ? -1 : index;
 }
 #endif
 
@@ -408,7 +407,7 @@ int VIESFParse::ParseHSpriteHierarchy(VIHSprite &sprite)
 #endif
 
 #ifdef NONMATCHING
-// The order of the loads for the last ten stores.
+// 176/194: the order of the loads for the last ten stores (0x01174594 to 0x011745E4).
 int VIESFParse::ParseCSpritePlayList(VICSprite &sprite)
 {
     unsigned short type;
@@ -423,11 +422,15 @@ int VIESFParse::ParseCSpritePlayList(VICSprite &sprite)
     for (int i = 0; i < count; i++) {
         int animation[2];
         float speed;
-        unsigned int animationID[2] = { 0, 0 };
+        unsigned int animationID[2];
         int sounds[2];
-        unsigned int soundID[2] = { 0, 0 };
-        float volume[2] = { 1.0f, 1.0f };
-        float pitch[2] = { 0.0f, 0.0f };
+        unsigned int soundID[2];
+        float volume[2];
+        float pitch[2];
+        animationID[0] = animationID[1] = 0;
+        soundID[0] = soundID[1] = 0;
+        volume[0] = volume[1] = 1.0f;
+        pitch[0] = pitch[1] = 0.0f;
         file->Read(animationID[0]);
         if (version)
             file->Read(animationID[1]);
@@ -446,26 +449,24 @@ int VIESFParse::ParseCSpritePlayList(VICSprite &sprite)
             if (version >= 3)
                 file->Read(pitch[1]);
         }
-        animation[0] = -1;
-        animation[1] = -1;
+        animation[0] = animation[1] = -1;
         if (animationID[0] && !dictionary->FindTyped(animationID[0], VIRESOURCE_ANIMATION, animation[0]))
             return -1;
         if (animationID[1] && !dictionary->FindTyped(animationID[1], VIRESOURCE_ANIMATION, animation[1]))
             return -1;
-        sounds[0] = -1;
-        sounds[1] = -1;
+        sounds[0] = sounds[1] = -1;
         if (sound) {
             if (soundID[0] && !dictionary->FindTyped(soundID[0], VIRESOURCE_SOUND, sounds[0]))
                 return -1;
             if (soundID[1] && !dictionary->FindTyped(soundID[1], VIRESOURCE_SOUND, sounds[1]))
                 return -1;
         }
-        sprite.plays[slot].speed = speed;
-        sprite.plays[slot].type = kind;
         sprite.plays[slot].animation[0] = animation[0];
+        sprite.plays[slot].speed = speed;
         sprite.plays[slot].animation[1] = animation[1];
         sprite.plays[slot].sound[0] = sounds[0];
         sprite.plays[slot].sound[1] = sounds[1];
+        sprite.plays[slot].type = kind;
         sprite.plays[slot].volume[0] = volume[0];
         sprite.plays[slot].volume[1] = volume[1];
         sprite.plays[slot].pitch[0] = pitch[0];
@@ -840,8 +841,7 @@ int VIESFParse::ParseEffectVolumeSpriteObj()
     return index;
 }
 
-#ifdef NONMATCHING
-// Retail clears four numbers at 80(sp) through a pointer and does not use them.
+// `plane` is not used: retail only sets it to zero (0x01175624 the address, 0x01175670 to 0x0117567C the stores).
 int VIESFParse::ParseZoneRoom(VIZoneRoom &room)
 {
     unsigned short type;
@@ -854,7 +854,7 @@ int VIESFParse::ParseZoneRoom(VIZoneRoom &room)
     int vertices;
     int to;
     int flags;
-    VIVect4 unused;
+    VIPlane plane;
     VIVect3 at;
     if (progress)
         progress(progressData);
@@ -894,7 +894,6 @@ int VIESFParse::ParseZoneRoom(VIZoneRoom &room)
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }
-#endif
 
 int VIESFParse::ParseWorldZones(VIWorld &world)
 {

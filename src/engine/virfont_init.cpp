@@ -37,8 +37,6 @@ public:
     char *data;                 // 0x54
 };
 
-#ifdef NONMATCHING
-// 57/72: the registers of this and widths.
 int VIRFont::InitChars(unsigned char *widths)
 {
     int offset = pictures - (int)data;
@@ -61,7 +59,11 @@ int VIRFont::InitChars(unsigned char *widths)
             pitch = widths[i] * 2;
             break;
         case 2:
+            pitch = widths[i] * 4;
+            break;
         case 3:
+            pitch = widths[i] * 4;
+            break;
         case 6:
             pitch = widths[i] * 4;
             break;
@@ -76,7 +78,6 @@ int VIRFont::InitChars(unsigned char *widths)
     }
     return 0;
 }
-#endif
 
 int VIRFont::Init(VIRaster &raster, VIDictionary &dictionary, int newCount, unsigned char *widths, int newHeight, VIBitDepth depth, int levels)
 {

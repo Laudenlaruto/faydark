@@ -141,15 +141,12 @@ void Vehicle::doSteering()
         return;
     }
     float stick = pad[driver].stick;
-    if (c6C) {
-        if (--c6C)
-            goto skip;
-    }
-    if (lastStick * stick < 0.0f || (lastStick == 0.0f && stick != 0.0f)) {
+    if (c6C)
+        c6C--;
+    if (!c6C && (lastStick * stick < 0.0f || (lastStick == 0.0f && stick != 0.0f))) {
         vfnD8();
         c6C = 10;
     }
-skip:
     lastStick = stick;
     if (1.0f < stick)
         stick = 1.0f;

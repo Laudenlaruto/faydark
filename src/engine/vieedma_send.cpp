@@ -47,6 +47,7 @@ void VIEEDMASendN(int channel, void *data, int size)
 }
 
 // Until it is there.
+// (a goto, not a loop: retail has none of the nops that our compiler puts in front of a loop, 29 instructions against 31)
 void VIEELoadIrx(const char *name, int size, const char *arguments)
 {
     char path[256];

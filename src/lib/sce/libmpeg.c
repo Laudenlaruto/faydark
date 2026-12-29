@@ -568,12 +568,10 @@ int _decodeOrSkip(sceMpeg *mp, int cnt, int n)
     return _decodeOrSkipFrame(mp, cnt, n);
 }
 
-#ifdef NONMATCHING
-/* 90 of 93 aligned: retail builds the second reference test with movn from the constant 1 and tests dec again. */
 int _decodeOrSkipField(sceMpeg *mp, int cnt, int n)
 {
     mpeg_sys *d = SYS(mp);
-    int dec = 0, r, ps;
+    int dec = 0, r, ps, ok;
 
     d->field = 0;
     if (n == -1 || cnt < n)
@@ -595,8 +593,12 @@ int _decodeOrSkipField(sceMpeg *mp, int cnt, int n)
     ps = d->picStruct != 1 ? 1 : 2;
     if (d->picCode != ps)
         return -1;
-    r = _updateRefImage(d, 1) ? dec : 0;
-    r = r && _decPicture(d);
+    ok = 0;
+    if (_updateRefImage(d, 1))
+        ok = 1;
+    r = 0;
+    if (ok && dec && _decPicture(d))
+        r = 1;
     if (d->abort)
         return 0;
     _outputFrame(d, d->frameNo, d->refCount);
@@ -608,7 +610,6 @@ int _decodeOrSkipField(sceMpeg *mp, int cnt, int n)
         _dispatchMpegCbNodata(mp);
     return r;
 }
-#endif
 
 int _sceMpegFlush(sceMpeg *mp)
 {

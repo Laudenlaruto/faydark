@@ -1200,3 +1200,5 @@ inline of its own (`area(r)`).
 
 - The compiler empties its table of known addresses after 1000 of its own instructions: in long functions the number of small steps in front decides what is computed anew (count them in the .jump dump).
 - A constant loaded only where it is compared, in rotating registers, was a row number or a subscript earlier. Both arms of a choice hold all their stores, and the compiler joins the equal ends.
+
+- Before a union is put in to explain a load that stands behind a store: try -fno-strict-aliasing for the whole library (Logitech's keyboard). An enum instead of an int has the same effect for one field (sceMpegDemuxPssRing).

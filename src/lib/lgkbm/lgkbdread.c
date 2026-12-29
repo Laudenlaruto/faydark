@@ -85,7 +85,7 @@ typedef struct LgLib {
     int kbd_hint;               /* 0x64 */
     int mouse_hint;             /* 0x68 */
     int p6C;
-    union { unsigned long l; int i; } period;
+    unsigned long period;       /* 0x70 */
     int delay;                  /* 0x78 */
     LgTransEntry *table;        /* 0x7C */
     unsigned long (*time)(void);        /* 0x80 */
@@ -124,6 +124,7 @@ extern LgLib GLibData;
 extern LgTransEntry KbdMapTable[];
 extern int printf(const char *fmt, ...);
 extern void *memset(void *p, int c, unsigned int n);
+extern void *memcpy(void *to, const void *from, unsigned int n);
 extern int WaitSema(int id);
 extern int SignalSema(int id);
 extern int CreateSema(struct SemaParam *param);
@@ -158,9 +159,6 @@ static inline int check_state(int state)
     return 0x80000000;
 }
 
-#ifdef NONMATCHING
-/* Exact with the period in a union with an int, but nothing in the library uses those 8 bytes as anything but a 64-bit
-   value (0x2E66E8, 0x2E6F7C, 0x2E7738): the original's form is open. */
 int lgKbdRead(int handle, LgKbdData *out)
 {
     LgKbdSlot *kbd;
@@ -189,14 +187,13 @@ int lgKbdRead(int handle, LgKbdData *out)
         out->ev[0] = kbd->last;
         out->count = 1;
         out->ev[0].type = 3;
-        kbd->next = now + GLibData.period.l;
+        kbd->next = now + GLibData.period;
     }
     out->flags = 0;
     initialise_event_list(kbd);
     SignalSema(GLibData.device_sema);
     return 0;
 }
-#endif
 
 int lgKbdTranslate(int handle, LgKbdData *data, LgKeys *out)
 {
@@ -231,19 +228,16 @@ int lgKbdTranslate(int handle, LgKbdData *data, LgKeys *out)
     return 0;
 }
 
-#ifdef NONMATCHING
-/* Not matching: 52 of 71; retail reaches the library's data from the address of the first mouse. */
 int lgMouseOpen(int id, int *handle)
 {
     LgMouseSlot *mouse;
     int i;
-    LgLib *g = &GLibData;
 
     *handle = -1;
-    if (id > g->nmice || id < 0)
+    if (id > GLibData.nmice || id < 0 || !handle)
         return 0x80000004;
-    for (i = 0; i < g->nmice; i++) {
-        mouse = &g->mouse[i];
+    for (i = 0; i < GLibData.nmice; i++) {
+        mouse = &GLibData.mouse[i];
         if (mouse->id == id) {
             if (mouse->state == 4)
                 return 0x80000005;
@@ -262,10 +256,7 @@ int lgMouseOpen(int id, int *handle)
     }
     return 0x80000002;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Not matching: 106 of 127; the address of the event is made in another way. */
 int lgMouseRead(int handle, LgMouseData *out)
 {
     LgMouseSlot *mouse;
@@ -291,7 +282,7 @@ int lgMouseRead(int handle, LgMouseData *out)
     WaitSema(GLibData.device_sema);
     for (i = 0; i < q->count; i++) {
         n = (mouse->tail + i) % 5;
-        out->ev[i] = q->ev[n];
+        memcpy(&out->ev[i], &q->ev[n], sizeof(LgMouseEvent));
         out->x += q->ev[n].dx;
         out->y += q->ev[n].dy;
         out->z += q->ev[n].dz;
@@ -305,7 +296,6 @@ int lgMouseRead(int handle, LgMouseData *out)
     SignalSema(GLibData.device_sema);
     return 0;
 }
-#endif
 
 int lgKbMPrepareForRebootIOP(void)
 {
@@ -370,7 +360,7 @@ int lgKbMInit(int kbds, int mice, int priority, unsigned long (*time)(void))
         kbds = 4;
     GLibData.nkbds = kbds;
     GLibData.nmice = mice;
-    GLibData.period.l = 100;
+    GLibData.period = 100;
     GLibData.delay = 500;
     GLibData.repeat = 1;
     set_table(KbdMapTable, 75);
@@ -406,7 +396,8 @@ typedef struct LgMods {
 
 /* looks the key up in the sorted table; 0xC0000000 or 0x80000000 with the key itself when it has no character */
 #ifdef NONMATCHING
-/* Not matching: 88 of 90; retail sets 1 and clears it without shift, ours the other way round. */
+/* Not matching: 88 of 90; without AltGr retail sets 1 and puts 0 there when shift is up (0x2E7984: move, movz), as `shift ? 1 : 0` would do in the way the
+   line for AltGr does (3, 2); our compiler makes of it the test itself, or 0 and then 1. About 800 ways to write it were tried. */
 unsigned int GetAsciiCode(unsigned char key, LgMods mods, LgTransEntry *table, int size)
 {
     unsigned int flag = 0x80000000;
@@ -462,8 +453,6 @@ static inline void swap_entries(LgTransEntry *table, int a, int b)
     table[b] = t;
 }
 
-#ifdef NONMATCHING
-/* Not matching: 102 of 118; the frame has one temporary entry more than retail's. */
 void qsort_translate_table(LgTransEntry *table, int lo, int hi)
 {
     int last;
@@ -481,7 +470,6 @@ void qsort_translate_table(LgTransEntry *table, int lo, int hi)
     qsort_translate_table(table, lo, last - 1);
     qsort_translate_table(table, last + 1, hi);
 }
-#endif
 
 int TranslateEvent(LgKbdEvent *ev, LgTransEntry *table, int size)
 {

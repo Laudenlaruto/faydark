@@ -1,10 +1,12 @@
 // main/modelDrawHalo (model drawing and queries)
+#define POINT2_CTOR            // creature.h: Point2's constructor
 #define MODEL_DRAWING          // model.h
 #define PACKET_BUILDER         // Packet's member functions (light.h)
 #include "model.h"
 #include "item.h"
 #include "light.h"          // Packet
 #include "math3d.h"
+#include "vec.h"
 #include "animationstate.h"
 
 extern int modelOption;             // bits asked for the next model drawn: 1 no z write, 2 position dither, 4 scissor, ...
@@ -249,22 +251,6 @@ void modelProcessGlows(_modelHeader *m, AnimationState *anim, Matrix34 *world)
 void matPostRot(Matrix33 *m, int axis, short angle);
 float icos(int a);
 float isin(int a);
-
-inline Point3 &operator*=(Point3 &a, float s)
-{
-    a.x *= s;
-    a.y *= s;
-    a.z *= s;
-    return a;
-}
-
-inline Point3 &operator+=(Point3 &a, const Point3 &b)
-{
-    a.x += b.x;
-    a.y += b.y;
-    a.z += b.z;
-    return a;
-}
 
 // Turns a point by the angle of `c` and `s`, a model facing the other way than a character.
 static inline void turnAbout(Point3 *p, float c, float s)
@@ -523,6 +509,268 @@ void modelSetupAttachment(Packet *p, _modelHeader *m, _modelHeader *parent, int 
         lightSetupForCharacter(p, attachmentLightPos);
     p->align();
     p->closeCnt();
+}
+
+extern Matrix34 worldCameraMatrix;
+extern Matrix44 worldViewMatrix;
+extern Point3 worldCameraPos;
+extern char engineCurrentLevelName[];
+extern const char D_004634F0[];             // "kelethin"
+extern const char D_00463500[];             // "engine.lmp"
+extern const char D_00463510[];             // "bigblank.tex"
+extern int engineDrawBufferStartAddress;
+extern int engineEnvTexAddress;
+extern int engineShadowTexAddress;
+extern int engineYOffset;
+extern int engineScissory1;
+extern int engineScissory2;
+void matScale(Matrix44 *m, float s);
+
+// TEX0 of a texture that is drawn to (one of the engine's work textures).
+static inline void setTex(Packet &p, int reg, int tbp, int tbw, int psm, int tw, int th, int tcc, int tfx, int cbp, int cpsm, int csa, int cld)
+{
+    p.setReg(reg, (long)(tbp | (tbw << 14) | (psm << 20) | (tw << 26)) | ((long)th << 30) | ((long)tcc << 34) | ((long)tfx << 35) | ((long)cbp << 37) |
+                      ((long)cpsm << 51) | ((long)csa << 56) | ((long)cld << 61));
+}
+// FRAME_2, from an address in bytes.
+static inline void setFrame2(Packet &p, long address, int width, int psm) { p.setReg(0x4D, (address >> 13) | ((width << 16) | (psm << 24))); }
+static inline void setXYZ(Packet &p, int x, int y, int z) { p.setReg(GS_XYZ2, x | ((long)y << 16) | ((long)z << 32)); }
+static inline unsigned packColor(int r, int g, int b, int a) { return (long)r | ((long)g << 8) | ((long)b << 16) | ((long)a << 24); }
+static inline int toFixed(float v) { return (int)(v * 16.0f); }        // 12.4, as the GS takes coordinates
+
+// A light as lightCharacterShadow gives it: which way it falls and how much of it there is.
+struct ShadowLight {
+    signed char x, y;
+    signed char bright;
+};
+static inline int shadowLevel(int bright) { return (int)(bright * shadowBrightness); }
+
+// Draws the shadow of a model on the floor: for each of the (at most four) lights it stands in, the parts of the model that throw one are drawn flat, seen
+// from the light, into the shadow texture (128 x 128), which then goes on a square on the floor behind the model. The floor is the second lowest height
+// around the model, unless `fixed` is set (then only the brightest light counts and the floor is the model's own height); -1 = the same however far away.
+_drawRecord *modelDrawShadow(_modelHeader *m, int bucket, Matrix34 *mat, AnimationState *anim, char fixed)
+{
+    Packet other;           // retail keeps 16 bytes of stack that nothing touches (0x169848)
+    if (!m->shadowAt)
+        return 0;
+    float inv = 1.0f / modelShadowScale;
+    float half = modelShadowScale * 42.0f;
+    if (fixed != -1) {
+        Point3 at(mat->m[9], mat->m[10], mat->m[11]);
+        Point3 d = at - worldCameraPos;
+        Point3 dir(worldViewMatrix.m[2], worldViewMatrix.m[6], worldViewMatrix.m[10]);
+        if (dot(d, dir) > -3000.0f)
+            return 0;
+    }
+    float floor;
+    if (!fixed && world) {
+        Point3 at(mat->m[9], mat->m[10], mat->m[11]);
+        Point2 around[5] = { Point2(0.0f, 0.0f), Point2(-36.0f, -36.0f), Point2(-36.0f, 36.0f), Point2(36.0f, -36.0f), Point2(36.0f, 36.0f) };
+        float second = 100000.0f;
+        float lowest = 100000.0f;
+        for (int i = 0; i < 5; i++) {
+            float h = worldFindHeight(world, Point3(at.x + around[i].x, at.y + around[i].y, at.z), 5.0f);
+            if (h < lowest) {
+                second = lowest;
+                lowest = h;
+            } else if (h < second)
+                second = h;
+        }
+        floor = second;
+        if (mat->m[11] < floor)
+            floor = mat->m[11];
+    } else
+        floor = mat->m[11];
+    if (strcmp(engineCurrentLevelName, D_004634F0) == 0 && floor <= mat->m[11] - 190.0f)
+        floor = mat->m[11];
+    Packet pk(glistp);
+    pk.openTag();
+    pk.put(0x11000000);
+    pk.alignDirect();
+    pk.openDirect();
+    pk.openGif(0, 1);
+    pk.setReg(GS_TEXFLUSH, 0);
+    pk.setReg(GS_TEX0, 0);
+    pk.setReg(0x4D, 0x02020000);                    // FRAME_2: the shadow texture
+    pk.setTest2(1, 0, 0, 1, 0, 0, 1, 1);
+    pk.setReg(0x19, 0x7C00 | (0x7C00L << 32));      // XYOFFSET_2
+    pk.scissor2(0, 0, 127, 127);
+    pk.setDither(0, 3, 0, 3, 2, 1, 2, 1, 0, 3, 0, 3, 2, 1, 2, 1);
+    setTex(pk, 7, engineShadowTexAddress >> 8, 1, 0, 5, 5, 0, 0, 0, 0, 0, 1);
+    pk.setReg(0x15, 1);                             // TEX1_2
+    pk.setReg(GS_ALPHA_2, 0x68 | (0x80L << 32));
+    pk.setTest(1, 0, 0, 1, 0, 0, 1, 2);
+    pk.setReg(GS_ALPHA, 0xA1 | (0x80L << 32));
+    pk.closeGif();
+    pk.closeDirect();
+    pk.closeCnt();
+    if (!anim)
+        pk.mscal(0x1400001E);
+    else
+        animLoadBoneMatricies(&pk, anim);
+    ShadowLight lights[4];
+    Point3 place(mat->m[9], mat->m[10], mat->m[11]);
+    lightCharacterShadow(place, (LightResult *)lights);
+    int least = 1;
+    if (fixed) {
+        for (int i = 0; i < 4; i++)
+            least = lights[i].bright < least ? least : lights[i].bright;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (lights[i].bright < least)
+            continue;
+        float dx = -lights[i].x * (1.0f / 128.0f);
+        float dy = -lights[i].y * (1.0f / 128.0f);
+        Matrix44 flat;
+        flat.m[0] = mat->m[0];
+        flat.m[1] = mat->m[1];
+        flat.m[2] = mat->m[2];
+        flat.m[3] = 0.0f;
+        flat.m[4] = mat->m[3];
+        flat.m[5] = mat->m[4];
+        flat.m[6] = mat->m[5];
+        flat.m[7] = 0.0f;
+        flat.m[8] = mat->m[6];
+        flat.m[9] = mat->m[7];
+        flat.m[10] = mat->m[8];
+        flat.m[11] = 0.0f;
+        flat.m[15] = 1.0f;
+        flat.m[12] = 526336.0f;
+        flat.m[13] = 526336.0f;
+        flat.m[14] = 0.0f;
+        flat.m[8] += dx * 0.3333333f;
+        flat.m[9] += dy * 0.3333333f;
+        matScale(&flat, inv * 1.5f);
+        pk.openTag();
+        pk.put(0x13000000);
+        pk.put(0x04000300);
+        pk.put(0x6C054300);
+        pk.putMatrix(flat.m);
+        pk.put(0x8000);
+        pk.put(0x41AB4000);
+        pk.put(0x5353);
+        pk.put(0);
+        pk.put(0x60014305);
+        pk.putFloat(inv * 0.008f);
+        int program = anim ? 44 : 46;
+        pk.put(0x14000000 | program);
+        pk.put(0x13000000);
+        pk.align();
+        pk.closeCnt();
+        pk.openTag();
+        pk.alignDirect();
+        pk.openDirect();
+        pk.openGif(0, 1);
+        pk.setColor(0x80000000);
+        pk.setReg(GS_PRIM, 0x206);
+        setXYZ(pk, 0x7C00, 0x7C00, 0);
+        setXYZ(pk, 0x8000, 0x8400, 0);
+        setXYZ(pk, 0x8000, 0x7C00, 0);
+        setXYZ(pk, 0x8400, 0x8400, 0);
+        pk.setColor(0x80808080);
+        pk.closeGif();
+        pk.closeDirect();
+        int *parts = (int *)((char *)m + m->shadowAt * 16);
+        int size = *parts;
+        pk.closeCnt();
+        pk.ref(parts + 4, size);
+        pk.openTag();
+        pk.alignDirect();
+        pk.openDirect();
+        pk.openGif(0, 1);
+        pk.setReg(GS_TEXFLUSH, 0);
+        int bright = shadowLevel(lights[i].bright);
+        pk.setColor(packColor(bright, bright, bright, 0x80));
+        unsigned long *prim = (unsigned long *)pk.cur;
+        pk.setReg(GS_PRIM, 0x54);
+        float up = mat->m[11] - floor;
+        Matrix44 view = worldViewMatrix;
+        matTrans(&view, mat->m[9] + dx * up * 0.33333333f, mat->m[10] + dy * up * 0.33333333f, 0.0f);
+        int visible = 1;
+        Point3 out;
+        // The four corners of the square, pulled 12 units towards the camera.
+        {
+            Point3 at(-half, -half, floor);
+            at -= Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * 12.0f;
+            float depth = matTransform(&out, &view, &at);
+            float q = 1.0f / (depth + 12.0f);
+            pk.setST(q * 0.000001f, q * 0.000001f);
+            pk.setColorQ(packColor(bright, bright, bright, 0x80), q);
+            int sx = toFixed(out.x * q) + 0x8000;
+            int sy = toFixed(out.y * q) + 0x8000;
+            int sz = toFixed(out.z / depth);
+            if (sz < 0 || sx < 0 || sx > 0xFFFF || sy < 0 || sy > 0xFFFF)
+                visible = 0;
+            setXYZ(pk, sx, sy, sz);
+        }
+        {
+            Point3 at(-half, half, floor);
+            at -= Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * 12.0f;
+            float depth = matTransform(&out, &view, &at);
+            float q = 1.0f / (depth + 12.0f);
+            pk.setST(q * 0.000001f, q * 0.999999f);
+            pk.setColorQ(packColor(bright, bright, bright, 0x80), q);
+            int sx = toFixed(out.x * q) + 0x8000;
+            int sy = toFixed(out.y * q) + 0x8000;
+            int sz = toFixed(out.z / depth);
+            if (sz < 0 || sx < 0 || sx > 0xFFFF || sy < 0 || sy > 0xFFFF)
+                visible = 0;
+            setXYZ(pk, sx, sy, sz);
+        }
+        {
+            Point3 at(half, -half, floor);
+            at -= Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * 12.0f;
+            float depth = matTransform(&out, &view, &at);
+            float q = 1.0f / (depth + 12.0f);
+            pk.setST(q * 0.999999f, 0.000001f);          // sic: not times q
+            pk.setColorQ(packColor(bright, bright, bright, 0x80), q);
+            int sx = toFixed(out.x * q) + 0x8000;
+            int sy = toFixed(out.y * q) + 0x8000;
+            int sz = toFixed(out.z / depth);
+            if (sz < 0 || sx < 0 || sx > 0xFFFF || sy < 0 || sy > 0xFFFF)
+                visible = 0;
+            setXYZ(pk, sx, sy, sz);
+        }
+        {
+            Point3 at(half, half, floor);
+            at -= Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * 12.0f;
+            float depth = matTransform(&out, &view, &at);
+            float q = 1.0f / (depth + 12.0f);
+            pk.setST(q * 0.999999f, q * 0.999999f);
+            pk.setColorQ(packColor(bright, bright, bright, 0x80), q);
+            int sx = toFixed(out.x * q) + 0x8000;
+            int sy = toFixed(out.y * q) + 0x8000;
+            int sz = toFixed(out.z / depth);
+            if (sz < 0 || sx < 0 || sx > 0xFFFF || sy < 0 || sy > 0xFFFF)
+                visible = 0;
+            setXYZ(pk, sx, sy, sz);
+        }
+        if (!visible)
+            *prim = 0x50;
+        pk.closeGif();
+        pk.closeDirect();
+        pk.align();
+        pk.closeCnt();
+    }
+    pk.openTag();
+    pk.alignDirect();
+    pk.openDirect();
+    pk.openGif(0, 1);
+    setFrame2(pk, engineDrawBufferStartAddress, 20, 2);
+    pk.setTest2(1, 1, 1, 0, 0, 0, 1, 2);
+    setTex(pk, 7, engineEnvTexAddress >> 8, 2, 0, 7, 7, 0, 0, 0, 0, 0, 1);
+    pk.setDither(5, 7, 5, 7, 1, 3, 1, 3, 5, 7, 5, 7, 1, 3, 1, 3);
+    pk.setReg(0x15, 0x61);                          // TEX1_2
+    pk.setReg(0x19, 0x5800 | ((long)engineYOffset << 32));      // XYOFFSET_2
+    pk.scissor2(0, engineScissory1, 1279, engineScissory2);
+    pk.closeGif();
+    pk.closeDirect();
+    pk.align();
+    pk.closeDma();
+    static ResourceMap bigblank((char *)D_00463500, (char *)D_00463510);
+    void *list = glistp;
+    glistp = pk.end();
+    return drawAddToList(list, bucket, (_texture *)bigblank.get(), 0, 16);
 }
 
 // Adds the halo passes of a glowing model (flag 0x20) to the packet: a state packet (GS
