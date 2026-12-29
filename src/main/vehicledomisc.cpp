@@ -1,7 +1,4 @@
 // Vehicle::doMisc (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING: 24 of 322 rows differ, same size, all in the wheel loop: retail walks local[] and wheelVelocity[] with two pointers and a
-// counter, GCC makes one of them here.
-#ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
 #include "vecptr.h"
@@ -94,8 +91,10 @@ void Vehicle::doMisc()
     }
     if (!f860) {
         for (int i = 0; i < wheelCount; i++) {
-            float k = wheels[i]->f188 ? f370 : f36C;
-            scaled(&force, &wheelVelocity[i], k * (1.0f / 39.0f) * f29C);
+            if (wheels[i]->f188)
+                scaled(&force, &wheelVelocity[i], f370 * (1.0f / 39.0f) * f29C);
+            else
+                scaled(&force, &wheelVelocity[i], f36C * (1.0f / 39.0f) * f29C);
             accumForceAndTorque(&local[i], &force, 0);
         }
     }
@@ -138,4 +137,3 @@ void Vehicle::doMisc()
         P_AddParticle(&lavaSteamParticle, &at, &vel, 0.0f);
     }
 }
-#endif

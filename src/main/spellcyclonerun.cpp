@@ -123,8 +123,8 @@ void SpellCyclone::run(Point3 p, short heading)
         lightSetRadius(&light, light.radius * 0.916f);
     } else {
         if (left <= 0.071992f) {
-            player->animation.slots[player->animation.count - 1].f10 = 1.0f;
-            player->animation.slots[player->animation.count - 1].f14 = -0.8333333f;
+            player->animation.slots[player->animation.count - 1].weightOut = 1.0f;
+            player->animation.slots[player->animation.count - 1].weightOutStep = -0.8333333f;
             anim = (AnimClip *)lumpFindResource(*(char **)player->resources, "cyclone2.anm");
             anim->at24 = 0.166995f;
             anim->f28 = 4;

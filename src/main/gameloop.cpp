@@ -10,7 +10,8 @@ struct GamestateInit {
     int value;                  // 0x04
 };
 
-extern "C" { int strcmp(const char *a, const char *b);
+extern "C" {
+int strcmp(const char *a, const char *b);
 void scePrintf(const char *fmt, ...);
 unsigned int sceSifQueryMaxFreeMemSize();
 unsigned int sceSifQueryTotalFreeMemSize();

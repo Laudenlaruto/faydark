@@ -306,8 +306,8 @@ void bodyAddForce(_body *b, Point3 *p, Point3 *f, Point3 *forceSum, Point3 *torq
 
 void testFCF()
 {
-    F2 a = D_00483E78[0];
-    F4 b = D_00463168;
+    float a[2] = {-1.0f, -1.0f};
+    float b[4] = {1.0f, 1.0f, 0.1f, 1.0f};
     float c[4];
-    findContactForces(2, a.v, b.v, c);
+    findContactForces(2, a, b, c);
 }

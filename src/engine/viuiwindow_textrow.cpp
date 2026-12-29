@@ -53,25 +53,3 @@ public:
     int unknown2C[65];
     VIColor32F colors[1];       // 0x130
 };
-
-#ifdef NONMATCHING
-// Retail calculates the place and the colour, stores them and does not use them (0x103f344 to 0x103f404); this compiler leaves such stores out.
-void VIUIWindow::Text(const unsigned short *text, int column, int row, const VIColor32F &color, unsigned int flags)
-{
-    VIVect2I corner;
-    int step = ui->font.GetHeight(ui->raster, ui->dictionary) - 4;
-    corner.x = x - 8;
-    corner.y = y - (height >> 1) + scroll + step * row + 5;
-    VIVect2I at(corner);
-    at.x = x - (width >> 1) + column;
-    VIColor32F faded = color;
-    float out = 1.0f - fade;
-    faded.a *= 1.0f - out * out;
-    TextBox(text, column, row, 640, 1, color, flags);
-}
-
-void VIUIWindow::Text(const unsigned short *text, int column, int row, VIUICOLOR color, unsigned int flags)
-{
-    Text(text, column, row, colors[color], flags);
-}
-#endif

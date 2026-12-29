@@ -131,7 +131,6 @@ void updateCursor(int p, int columns, int rows, int columnWidth, int rowHeight, 
 void textureDrawBorder(int x, int y, int w, int h, int color, unsigned int flags, char *unused, int a, int b);
 void fontColor(unsigned int color, int a, int b);
 
-extern const char D_00466370[];         // "dhs_idlec.anm"
 extern int charAnimTest;                // frames since the idle test animation of the screen began (0 = not running)
 extern int worldWaterBumpSpeed;
 void matMakeYPRScale34_ReallySlow(Matrix34 *m, Point3 pos, short yaw, short pitch, short roll, float scale);
@@ -681,7 +680,7 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
             if (player[p].animSet == 1) {
                 int cls = player[p].charClass;
                 if ((cls == 0 || cls == 2) && animState_007CC5C8[0].count == 1 && roll < 0xE1)
-                    animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources[0].id, (char *)D_00466370), 0.3f, 0.3f, 0);
+                    animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)player[p].creature->resources[0].id, "dhs_idlec.anm"), 0.3f, 0.3f, 0);
             } else if (player[p].animSet == 5) {
                 if (player[p].charClass == 0) {
                     if (charAnimTest != 0)

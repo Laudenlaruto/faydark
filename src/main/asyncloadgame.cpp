@@ -40,7 +40,6 @@ extern DirEnt sortedDir[];
 extern DirEnt quickLoadStamp;
 extern SlotBuf ramSlot;
 extern char loadName[];
-extern char D_007F7FE0[];
 extern unsigned short hudFooterUni[];
 
 extern "C" int strcmp(const char *, const char *);

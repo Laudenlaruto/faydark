@@ -1520,9 +1520,9 @@ void worldRunWater(_worldHeader *w)
     }
 }
 
-#ifdef NONMATCHING
-// 158/159: only the place of y < 10 among the values computed before the inner loop (0x178954): GCC's loop pass takes it out in its second round
-// in retail and in its first here.
+// The height of a point of a water patch.
+static inline short heightAt(WaterPatch *p, int y, int x) { return p->tile[y].height[x]; }
+
 // Resets the water of a patch: every point takes the average of its own old height and of the neighbouring patches' edge
 // heights that are within 10 points of it (weighted by how close they are), and its speed is cleared.
 void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
@@ -1552,21 +1552,20 @@ void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
         for (int x = 0; x < 32; x++) {
             float sum = 0.0f;
             float weight = 0.0f;
-            int top = 10 - y;
             if (x < 10 && left) {
                 float k = (10 - x) * 0.1f;
-                sum = left->tile[y].height[31] * k;
+                sum = heightAt(left, y, 31) * k;
                 weight = k;
             }
             if (y < 10 && prev) {
-                float k = top * 0.1f;
+                float k = (10 - y) * 0.1f;
                 float v = prev->tile[31].height[x] * k;
                 weight += k;
                 sum += v;
             }
             if (x >= 22 && right) {
                 float k = (x - 21) * 0.1f;
-                float v = right->tile[y].height[0] * k;
+                float v = heightAt(right, y, 0) * k;
                 weight += k;
                 sum += v;
             }
@@ -1583,8 +1582,6 @@ void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
         }
     }
 }
-
-#endif
 
 // Draws the water patch of a water polyset: the patch is taken from
 // the back of the patch list when the polyset has none (and smoothed), or moved to the front when it has one; then a

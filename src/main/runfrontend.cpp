@@ -90,7 +90,6 @@ struct LumpHeader;
 LumpHeader *lumpLoad(char *name);
 extern char playerSelectNextName[0x40];
 extern char playerSelectPrevName[0x40];
-extern char D_00484BA8[];               // the default (empty) player name
 extern unsigned short *playerSelectExitMessage;
 extern char playerSelectCount;
 extern char playerSelectStartPlayer;
@@ -791,8 +790,8 @@ void launchPlayerSelect(void)
     engineRemoveTask(runFrontEnd);
     gameCam->SetMode(1);
     frontEndRunning = 0;
-    playerSelectNextName[0] = D_00484BA8[0];
-    playerSelectPrevName[0] = D_00484BA8[0];
+    strcpy(playerSelectNextName, "");
+    strcpy(playerSelectPrevName, "");
     frontEndSuspend = 1;
     hudNoDraw = 0;
     attemptLoadGame = 0;

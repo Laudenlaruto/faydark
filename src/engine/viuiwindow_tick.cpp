@@ -89,21 +89,3 @@ int VIUIWindow::TickD(int column, int row, bool pulse)
     at.y -= 5;
     return ui->BlitEx(UITEX_TICKD, at, (VIAlphaBlendMode)3, pulse ? TickPulse() : 1.0f, 0);
 }
-
-#ifdef NONMATCHING
-// 82/127 aligned: retail keeps the place of the frame in registers and adds to copies of them.
-void VIUIWindow::DrawFrameVScroll(int column, int row, int newWidth, int rows, float amount)
-{
-    int size = rows * RowHeight();
-    VIVect2I at(Corner().x + column, RowCenter(row).y - 4);
-    VIVect2I inner(newWidth, size);
-    VIVect2I outerAt(at.x - 4, at.y - 3);
-    VIVect2I outerSize(inner.x + 8, inner.y + 4);
-    DrawFrame(column, row, newWidth, rows, 0);
-    if (amount >= 0.0f && amount <= 1.0f) {
-        GetUITexture((VIUITexId)84);
-        VIVect2I bar(outerAt.x + outerSize.x - 4, outerAt.y);
-        DrawVScroll(bar, outerSize.y, amount, 0);
-    }
-}
-#endif

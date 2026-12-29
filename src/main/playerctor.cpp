@@ -119,8 +119,8 @@ Player::Player(Point3 at, short heading, int p, int cut)
     int base = player[slot].animSet * 13;
     animInitState(&animation);
     resetPlayerAnimations(slot);
-    animation.slots[0].f08 = 1.0f;
-    animation.slots[0].f10 = 1.0f;
+    animation.slots[0].weightIn = 1.0f;
+    animation.slots[0].weightOut = 1.0f;
     animation.slots[0].flags = 0x1205;
     if (levelFlags & 0x10000000) {
         base = 0;
@@ -139,16 +139,16 @@ Player::Player(Point3 at, short heading, int p, int cut)
         SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id, "ohw_idled.anm");
     animation.slots[1].flags = 0x1205;
     SLOT_ANIM(1) = SET_ANIM(base + 9);
-    animation.slots[1].f08 = 0.0f;
-    animation.slots[1].f10 = 0.0f;
+    animation.slots[1].weightIn = 0.0f;
+    animation.slots[1].weightOut = 0.0f;
     animation.slots[2].flags = 0x1205;
     SLOT_ANIM(2) = SET_ANIM(base + 10);
-    animation.slots[2].f08 = 0.0f;
-    animation.slots[2].f10 = 0.0f;
+    animation.slots[2].weightIn = 0.0f;
+    animation.slots[2].weightOut = 0.0f;
     animation.slots[3].flags = 0x1205;
     SLOT_ANIM(3) = SET_ANIM(base + 11);
-    animation.slots[3].f08 = 0.0f;
-    animation.slots[3].f10 = 0.0f;
+    animation.slots[3].weightIn = 0.0f;
+    animation.slots[3].weightOut = 0.0f;
     animation.count = 4;
     objectAddToRunList(this);
     for (int i = 0; i < 6; i++) {

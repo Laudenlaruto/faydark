@@ -42,10 +42,6 @@ struct PlayerSlot {
 };
 extern PlayerSlot player[];
 
-struct BoltTimes {
-    int frame[3];
-};
-extern const BoltTimes D_00478948;      // 23, 47, 47
 
 inline float distanceSq(const Point3 &a, const Point3 &b)
 {
@@ -72,11 +68,11 @@ void SpellAncestralCall::run(Point3 p, short heading)
             Point3 left, right;
             modelGetCharAttachmentPos(target->modelHeader, target->pos, target->heading, &target->animation, 0, &left, 0, 1.0f);
             modelGetCharAttachmentPos(target->modelHeader, target->pos, target->heading, &target->animation, 1, &right, 0, 1.0f);
-            BoltTimes times = D_00478948;
+            int times[3] = {23, 47, 47};
             Point3 to[3] = { p + Point3(0.0f, 0.0f, 0.0f), left, right };
             Point3 sky = p + Point3(0.0f, 0.0f, 360.0f);
             for (int i = 0; i < 3; i++) {
-                if (frameNm - startFrame == times.frame[i]) {
+                if (frameNm - startFrame == times[i]) {
                     if (target->spellSound == -1 && i == 0) {
                         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_lightstart.anm"), target, 1.0f);
                         target->spellSound = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_lightloop.anm"), target, 1.0f);

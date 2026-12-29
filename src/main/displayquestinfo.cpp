@@ -43,7 +43,6 @@ struct skillStruct {            // an entry of the skill tables: the name of its
 extern int experienceTable[];           // the experience each level starts at
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 
-extern const char D_00468C80[];         // "inventry.lmp"
 extern int statsDrawDelay;              // frames to wait before the stats screen is first drawn
 extern _texture *marble;
 extern _texture *stage;
@@ -223,7 +222,7 @@ void printStat(int which, unsigned short *text, int value, int row, int centered
 // first when they are not there.)
 void statsFrame(void)
 {
-    if (!lumpQuery((char *)D_00468C80)) {
+    if (!lumpQuery("inventry.lmp")) {
         inventoryLoad();
         return;
     }

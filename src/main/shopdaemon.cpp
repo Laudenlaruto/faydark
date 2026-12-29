@@ -135,17 +135,9 @@ void shopRestock(void);
 
 extern _texture *taskBar[];             // the task bar's tabs: the 6 pictures, then their 6 glowing ones
 extern _texture *invHeader;
-extern const int D_004678F0[3];         // 0x61, 0x8E, 0xBC: the x of the shop's three tabs
-extern const int D_00467900[6];         // 0x1B, 0x48, 0x76, 0xA5, 0xD3, 0x100: the x of the six tabs
 float isin(int a);
 struct TabNames {
     char *name[6];
-};
-struct Tab3 {
-    int x[3];
-};
-struct Tab6 {
-    int x[6];
 };
 
 int inventoryPadFindButton(int buttons);
@@ -1116,16 +1108,16 @@ void shopDrawTaskBar(screenStruct *s)
 {
     if (shopRunning) {
         TabNames names = *(TabNames *)"`xF";
-        Tab3 xs = *(Tab3 *)D_004678F0;
+        int xs[3] = {97, 142, 188};         // where the shop's three tabs stand
         _texture *glow = (_texture *)lumpFindResource("shop.lmp", names.name[s->tab + 3]);
         int alpha = (int)(isin(drawFrameNm << 10) * 32.0f + 132.0f);
-        textureDrawColor(glow, s->x + xs.x[s->tab], 0x3B, 0, (alpha << 24) | 0x808080);
+        textureDrawColor(glow, s->x + xs[s->tab], 0x3B, 0, (alpha << 24) | 0x808080);
         textureDrawColor((_texture *)lumpFindResource("shop.lmp", names.name[s->tab]), s->x, 0x30, 0, 0x80808080);
         textureDrawColor(invHeader, s->x, 0, 0, 0x80808080);
     } else {
-        Tab6 xs = *(Tab6 *)D_00467900;
+        int xs[6] = {27, 72, 118, 165, 211, 256};       // and the six of the inventory
         int alpha = (int)(isin(drawFrameNm << 10) * 32.0f + 132.0f);
-        textureDrawColor(taskBar[s->tab + 6], s->x + xs.x[s->tab], 0x3B, 0, (alpha << 24) | 0x808080);
+        textureDrawColor(taskBar[s->tab + 6], s->x + xs[s->tab], 0x3B, 0, (alpha << 24) | 0x808080);
         textureDrawColor(taskBar[s->tab], s->x, 0x30, 0, 0x80808080);
     }
 }

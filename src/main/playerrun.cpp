@@ -467,7 +467,7 @@ void Player::msg_run()
         }
         break;
     case 7:                     // a leap
-        if (animation.slots[animation.count - 1].f18 >= 4.0199996f || inAir) {
+        if (animation.slots[animation.count - 1].position >= 4.0199996f || inAir) {
             if (!tookOff) {
                 if (quiet)
                     worldPerturbWater(world, pos - Point3(0.0f, 0.0f, 32.0f), 3000.0f, 24.0f);
@@ -502,8 +502,8 @@ void Player::msg_run()
             canEvade = 0;
             action = PLAYER_IDLE;
             wantsBlock = 0;
-            animation.slots[animation.count - 1].f14 = -0.08333333f;
-            animation.slots[animation.count - 2].f14 = -0.08333333f;
+            animation.slots[animation.count - 1].weightOutStep = -0.08333333f;
+            animation.slots[animation.count - 2].weightOutStep = -0.08333333f;
         }
         if (playerGetSkillRank(slot, 59) > 0) {
             Point3 mid, left, right;
@@ -525,8 +525,8 @@ void Player::msg_run()
         if (!(animation.status & 8)) {
             if (!(p->buttons & blockButton[slot])) {
                 action = PLAYER_IDLE;
-                animation.slots[animation.count - 1].f14 = -0.08333333f;
-                animation.slots[animation.count - 2].f14 = -0.08333333f;
+                animation.slots[animation.count - 1].weightOutStep = -0.08333333f;
+                animation.slots[animation.count - 2].weightOutStep = -0.08333333f;
                 canEvade = 0;
             } else {
                 canEvade = 1;
@@ -543,8 +543,8 @@ void Player::msg_run()
         if (!(animation.status & 0x20)) {
             f0FC = frameNm;
             action = PLAYER_IDLE;
-            animation.slots[animation.count - 1].f10 = 1.0f;
-            animation.slots[animation.count - 1].f14 = -0.08333333f;
+            animation.slots[animation.count - 1].weightOut = 1.0f;
+            animation.slots[animation.count - 1].weightOutStep = -0.08333333f;
         }
         break;
     case PLAYER_GROUND_POUND: {
@@ -572,10 +572,10 @@ void Player::msg_run()
         if (events & 8)
             new (blockAlloc(sizeof(GroundPoundEffect))) GroundPoundEffect(pos, heading, (Skill *)skills[38], playerGetSkillRank(slot, 38), this);
         if (!(animation.status & 8)) {
-            animation.slots[animation.count - 1].f10 = 1.0f;
+            animation.slots[animation.count - 1].weightOut = 1.0f;
             actionFrame = frameNm;
             action = PLAYER_IDLE;
-            animation.slots[animation.count - 1].f14 = -0.08333333f;
+            animation.slots[animation.count - 1].weightOutStep = -0.08333333f;
         }
         break;
     }
@@ -600,9 +600,9 @@ void Player::msg_run()
         }
         break;
     case PLAYER_CHARGING:
-        animation.slots[3].f0C = 0.1f;
-        animation.slots[3].f10 = 1.0f;
-        animation.slots[3].f14 = 0.0f;
+        animation.slots[3].weightInStep = 0.1f;
+        animation.slots[3].weightOut = 1.0f;
+        animation.slots[3].weightOutStep = 0.0f;
         playerAdvanceAnimation(2.0f);
         playerMove(2, p, 0);
         break;
@@ -699,8 +699,8 @@ void Player::msg_run()
                             attackMode = 2;
                             me->energy.current -= cost;
                             for (int i = 1; i < animation.capacity; i++) {
-                                animation.slots[i].f08 = 0.0f;
-                                animation.slots[i].f10 = 0.0f;
+                                animation.slots[i].weightIn = 0.0f;
+                                animation.slots[i].weightOut = 0.0f;
                             }
                             animAddOneShot(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 12].anim, 0.1f, 0.1f, 0x812);
                             if (!(flags & 0x20000))
@@ -806,7 +806,7 @@ void Player::msg_run()
                         playerDrawTargettingLine(slot);
                         if (padGetAnalogButton(p, attackButton[slot]) < 0.13f && padGetAnalogButton(p, player[slot].spellButtons) < 0.13f) {
                             for (int i = 1; i < animation.capacity; i++)
-                                animation.slots[i].f14 = -0.11666666f;
+                                animation.slots[i].weightOutStep = -0.11666666f;
                             playerMove(1, p, 0);
                             playerAdvanceAnimation(1.0f);
                             break;
@@ -843,8 +843,8 @@ void Player::msg_run()
                 blowCount = 0;
                 walkBlend = 0.0f;
                 for (int i = 1; i < animation.capacity; i++) {
-                    animation.slots[i].f08 = 0.0f;
-                    animation.slots[i].f10 = 0.0f;
+                    animation.slots[i].weightIn = 0.0f;
+                    animation.slots[i].weightOut = 0.0f;
                 }
                 if (action == PLAYER_SHOOTING)
                     animAddOneShot(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 14].anim, 0.1f, 0.1f, 0x12);
@@ -1419,8 +1419,8 @@ void Player::msg_run()
             turnSpeed = 1.4f;
             attackMode = 0;
             for (int i = 4; i <= animation.count - 1; i++) {
-                animation.slots[i].f10 = 1.0f;
-                animation.slots[i].f14 = -0.08333333f;
+                animation.slots[i].weightOut = 1.0f;
+                animation.slots[i].weightOutStep = -0.08333333f;
             }
             action = PLAYER_IDLE;
             actionFrame = frameNm;
@@ -1436,10 +1436,10 @@ void Player::msg_run()
             }
             spellAlphaInc[slot] = -1;
             lightInc[slot] = -0.05f;
-            animation.slots[animation.count - 2].f14 = -0.05833333f;
+            animation.slots[animation.count - 2].weightOutStep = -0.05833333f;
             castStage = 0;
         } else if (canEvade) {
-            animation.slots[animation.count - 2].f14 = -0.05833333f;
+            animation.slots[animation.count - 2].weightOutStep = -0.05833333f;
             canEvade = 0;
         }
         playerAdvanceAnimation(1.0f);
@@ -1500,12 +1500,12 @@ void Player::msg_run()
                     animAddTransitionTo(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 13].anim, 0.1f, 0x8003);
                 castStage = 1;
             } else if (castStage == 1) {
-                if (k->f08 == 6 || animation.slots[which].f08 >= from) {
+                if (k->f08 == 6 || animation.slots[which].weightIn >= from) {
                     castStage = 2;
                     castNewStyle((spellStruct *)s);
                     if (k->f08 == 0) {
-                        animation.slots[which].f10 = minF(animation.slots[which].f10, 1.0f);
-                        animation.slots[which].f14 = -0.05833333f;
+                        animation.slots[which].weightOut = minF(animation.slots[which].weightOut, 1.0f);
+                        animation.slots[which].weightOutStep = -0.05833333f;
                     }
                 }
             }
@@ -1545,7 +1545,7 @@ void Player::msg_run()
                 spellAlphaInc[slot] = -1;
                 lightInc[slot] = -0.05f;
                 action = PLAYER_IDLE;
-                animation.slots[animation.count - 1].f14 = -0.05833333f;
+                animation.slots[animation.count - 1].weightOutStep = -0.05833333f;
                 castStage = 0;
             }
         } else if (s->kind == 2) {
@@ -1563,13 +1563,13 @@ void Player::msg_run()
                 animAddTransitionTo(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 13].anim, 0.1f, 0x8003);
                 castStage = 1;
             }
-            if (animation.slots[animation.count - 1].f08 >= 10.0f) {
+            if (animation.slots[animation.count - 1].weightIn >= 10.0f) {
                 soundStopSound(spellSound);
                 spellSound = -1;
                 spellAlphaInc[slot] = -1;
                 lightInc[slot] = -0.05f;
                 action = PLAYER_IDLE;
-                animation.slots[animation.count - 1].f14 = -0.05833333f;
+                animation.slots[animation.count - 1].weightOutStep = -0.05833333f;
                 castStage = 0;
             }
         } else if (s->kind == 0) {
@@ -1590,7 +1590,7 @@ void Player::msg_run()
                     castLightColor[slot][i] = s->lightColor[i];
                 castStage = 1;
                 animAddOneShot(&animation, (AnimationHeader *)resources[player[slot].animSet * 13 + 13].anim, 0.1f, 0.1f, 0x8022);
-            } else if (castStage != 2 && animation.slots[animation.count - 1].f08 >= 1.0f) {
+            } else if (castStage != 2 && animation.slots[animation.count - 1].weightIn >= 1.0f) {
                 castStage = 2;
                 switch (s->skill) {
                 case 25:

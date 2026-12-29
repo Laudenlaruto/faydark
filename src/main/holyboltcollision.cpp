@@ -5,7 +5,6 @@
 #include "vec.h"
 #include "insphere.h"
 
-extern char D_004797F0[];       // the hit sound
 extern ParticleDef skullHitParticleLong;
 
 class HolyBoltSkill {
@@ -42,7 +41,7 @@ void HolyBolt::msg_collision(GameObject *other)
             v *= speed;
             P_AddParticle(&skullHitParticleLong, &pos, &v, 0.0f);
         }
-        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", D_004797F0), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_hit_mm.anm"), this, 1.0f);
         int base, amount;
         if ((char)victim->fAC == 0x10) {
             base = ((HolyBoltSkill *)fB8)->getRankValue(0, fBC);

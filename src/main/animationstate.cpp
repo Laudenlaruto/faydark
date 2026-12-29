@@ -66,8 +66,8 @@ void animAdd(AnimationState *a, AnimationHeader *h, int mode)
         s->anim = (AnimData *)h;
         a->status |= mode;
         AnimFrame *f = s->frame;
-        s->f18 = 0;
-        s->f1E = 0;
+        s->position = 0;
+        s->nextEvent = 0;
         if (f) {
             f->owner = 0;
             s->frame = 0;
@@ -75,10 +75,10 @@ void animAdd(AnimationState *a, AnimationHeader *h, int mode)
         s->flags = mode;
         float one = 1.0f;
         float zero = 0.0f;
-        s->f10 = one;
-        s->f08 = one;
-        s->f14 = zero;
-        s->f0C = zero;
+        s->weightOut = one;
+        s->weightIn = one;
+        s->weightOutStep = zero;
+        s->weightInStep = zero;
     }
 }
 
@@ -99,8 +99,8 @@ void animInitAnimation(AnimationHeader * h) {
 }
 
 
-// animAdd with the four slot floats given (the first float parameter is not used).
-void animAddHairy(AnimationState *a, AnimationHeader *h, float unused, float f08, float f0C, float f10, float f14, int mode)
+// animAdd with the two weights and their steps given (the first float parameter is not used).
+void animAddHairy(AnimationState *a, AnimationHeader *h, float unused, float weightIn, float weightInStep, float weightOut, float weightOutStep, int mode)
 {
     if (!h)
         return;
@@ -110,16 +110,16 @@ void animAddHairy(AnimationState *a, AnimationHeader *h, float unused, float f08
         s->anim = (AnimData *)h;
         a->status |= mode;
         AnimFrame *f = s->frame;
-        s->f18 = 0;
-        s->f1E = 0;
+        s->position = 0;
+        s->nextEvent = 0;
         if (f) {
             f->owner = 0;
             s->frame = 0;
         }
-        s->f08 = f08;
-        s->f0C = f0C;
-        s->f10 = f10;
-        s->f14 = f14;
+        s->weightIn = weightIn;
+        s->weightInStep = weightInStep;
+        s->weightOut = weightOut;
+        s->weightOutStep = weightOutStep;
         s->flags = mode;
     }
 }
@@ -153,10 +153,10 @@ void animSetBlend(AnimationState *a, AnimationHeader *h, float blend)
 {
     animComponent *s = findComponent(a, h);
     if (s) {
-        s->f08 = blend;
-        s->f10 = 1.0f;
-        s->f0C = 0.0f;
-        s->f14 = 0.0f;
+        s->weightIn = blend;
+        s->weightOut = 1.0f;
+        s->weightInStep = 0.0f;
+        s->weightOutStep = 0.0f;
     }
 }
 
@@ -179,28 +179,28 @@ void animAddOneShot(AnimationState *a, AnimationHeader *h, float fadeIn, float f
         a->count = n + 1;
         a->status |= mode;
         s->anim = (AnimData *)h;
-        s->f18 = 0;
-        s->f1E = 0;
+        s->position = 0;
+        s->nextEvent = 0;
         if (s->frame) {
             s->frame->owner = 0;
             s->frame = 0;
         }
         s->flags = mode;
-        s->f08 = 0;
+        s->weightIn = 0;
         float in;
         if (fadeIn < 0.016666666f)
             in = 1.0f;
         else
             in = 1.0f / (fadeIn * 60.0f);
-        s->f0C = in;
+        s->weightInStep = in;
         float out;
         if (fadeOut < 0.016666666f)
             out = 1.0f;
         else
             out = 1.0f / (fadeOut * 60.0f);
-        s->f14 = -out;
+        s->weightOutStep = -out;
         float seconds = (float)h->length * 0.016666666f * 60.0f;
-        s->f10 = seconds * out;
+        s->weightOut = seconds * out;
     }
 }
 
@@ -223,22 +223,22 @@ void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float time, int 
         a->count = n + 1;
         a->status |= mode;
         s->anim = (AnimData *)h;
-        s->f18 = 0;
-        s->f1E = 0;
+        s->position = 0;
+        s->nextEvent = 0;
         if (s->frame) {
             s->frame->owner = 0;
             s->frame = 0;
         }
         s->flags = mode;
         float rate;
-        s->f08 = 0;
+        s->weightIn = 0;
         if (time < 0.016666666f)
             rate = 1.0f;
         else
             rate = 1.0f / (time * 60.0f);
-        s->f0C = rate;
-        s->f10 = 1.0f;
-        s->f14 = 0;
+        s->weightInStep = rate;
+        s->weightOut = 1.0f;
+        s->weightOutStep = 0;
     }
 }
 
@@ -252,23 +252,22 @@ static inline float minF(float a, float b)
     return r;
 }
 
-// Starts fading the slot playing h in over `time` seconds (60 frames each): f0C is the blend change
-// per frame (a whole unit per frame when the time is below the threshold), f10 the target.
+// Lets the slot that plays h come in over `time` seconds (at once below a sixtieth), from the weight it has now.
 void animInc(AnimationState *a, AnimationHeader *h, float time)
 {
     animComponent *s = findComponent(a, h);
     if (s) {
-        float v = minF(s->f08, s->f10);
-        s->f08 = v;
+        float v = minF(s->weightIn, s->weightOut);
+        s->weightIn = v;
         if (v < 0.0f)
-            s->f08 = 0.0f;
+            s->weightIn = 0.0f;
         float rate;
         if (time < 0.016666666f)
             rate = 1.0f;
         else
             rate = 1.0f / (time * 60.0f);
-        s->f0C = rate;
-        s->f10 = 1.0f;
+        s->weightInStep = rate;
+        s->weightOut = 1.0f;
     }
 }
 
@@ -277,16 +276,16 @@ void animDec(AnimationState *a, AnimationHeader *h, float time)
 {
     animComponent *s = findComponent(a, h);
     if (s) {
-        s->f08 = minF(s->f08, s->f10);
-        if (s->f08 > 1.0f)
-            s->f08 = 1.0f;
+        s->weightIn = minF(s->weightIn, s->weightOut);
+        if (s->weightIn > 1.0f)
+            s->weightIn = 1.0f;
         float rate;
         if (time < 0.016666666f)
             rate = 1.0f;
         else
             rate = 1.0f / (time * 60.0f);
-        s->f10 = 0;
-        s->f0C = -rate;
+        s->weightOut = 0;
+        s->weightInStep = -rate;
     }
 }
 
@@ -298,23 +297,23 @@ void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode)
     animComponent *s = &a->slots[a->count];
     animComponent *prev = s - 1;
     float fa = (float)((AnimationHeader *)prev->anim)->length;
-    float fb = prev->f18;
+    float fb = prev->position;
     if (a->count < a->capacity) {
         a->count = a->count + 1;
         s->anim = (AnimData *)h;
         a->status |= mode;
         AnimFrame *f = s->frame;
-        s->f18 = fb - fa;
+        s->position = fb - fa;
         if (f) {
             f->owner = 0;
             s->frame = 0;
         }
         s->flags = mode;
         float one = 1.0f;
-        s->f14 = 0.0f;
-        s->f0C = 0.0f;
-        s->f08 = one;
-        s->f10 = one;
+        s->weightOutStep = 0.0f;
+        s->weightInStep = 0.0f;
+        s->weightIn = one;
+        s->weightOut = one;
     }
 }
 
@@ -324,7 +323,7 @@ static inline void syncFrame(animComponent *s)
     if (s->flags & 0x800) {
         updateAnimation(s);
         AnimFrame *f = s->frame;
-        float d = s->f18 - (float)f->bones[0].time;
+        float d = s->position - (float)f->bones[0].time;
         f->bones[0].x = f->bones[0].x - (f->bones[0].x + f->bones[0].dx * d);
         f->bones[0].y = f->bones[0].y - (f->bones[0].y + f->bones[0].dy * d);
     }
@@ -341,7 +340,7 @@ void animSetToEnd(AnimationState *a)
     if (a->count) {
         int last = a->count - 1;
         animComponent *s = &a->slots[last];
-        s->f18 = (float)((AnimationHeader *)s->anim)->length;
+        s->position = (float)((AnimationHeader *)s->anim)->length;
         syncFrame(s);
     }
 }
@@ -355,7 +354,7 @@ void animGlobalSync(AnimationState *a)
 {
     for (int i = 0; i < a->count; i++) {
         animComponent *s = &a->slots[i];
-        s->f18 = fmodf((float)frameNm * 0.016666666f * 60.0f, (float)((AnimationHeader *)s->anim)->length);
+        s->position = fmodf((float)frameNm * 0.016666666f * 60.0f, (float)((AnimationHeader *)s->anim)->length);
         syncFrame(s);
     }
 }
@@ -758,7 +757,7 @@ void animRandomizeTime(AnimationState *a)
         int last = a->count - 1;
         animComponent *s = &a->slots[last];
         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-        s->f18 = (float)(int)(eRandState >> 16) *(1.0f / 65536.0f) * (float)((AnimationHeader *)s->anim)->length;
+        s->position = (float)(int)(eRandState >> 16) *(1.0f / 65536.0f) * (float)((AnimationHeader *)s->anim)->length;
         syncFrame(s);
     }
 }
@@ -769,9 +768,9 @@ void animMatchTime(AnimationState *a)
     if (a->count >= 2) {
         int last = a->count - 1;
         animComponent *s = &a->slots[last];
-        s->f18 = (s - 1)->f18;
-        if ((float)((AnimationHeader *)s->anim)->length <= s->f18)
-            s->f18 = 0.0f;
+        s->position = (s - 1)->position;
+        if ((float)((AnimationHeader *)s->anim)->length <= s->position)
+            s->position = 0.0f;
         syncFrame(s);
     }
 }
@@ -788,9 +787,9 @@ void animSetToEndFullyBlended(AnimationState *a)
         int last = a->count - 1;
         animComponent *s = &a->slots[last];
         float one = 1.0f;
-        s->f08 = one;
-        s->f10 = one;
-        s->f18 = (float)((AnimationHeader *)s->anim)->length;
+        s->weightIn = one;
+        s->weightOut = one;
+        s->position = (float)((AnimationHeader *)s->anim)->length;
     }
 }
 

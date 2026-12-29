@@ -70,8 +70,6 @@ extern int frontEndRunning;
 extern int netWeSentReady;
 extern int netNmReady;
 extern int gameControlPaused;
-extern const char D_00463FB0[];     // the name of the run task
-extern const char D_00463FC0[];     // the name of the draw task
 extern char cutSceneName[];
 void coreStartLoading(void);
 void gameNetKick(int a);

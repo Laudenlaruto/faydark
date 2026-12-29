@@ -48,16 +48,9 @@ public:
     virtual void vfn2();
     virtual void getRankDescription(unsigned short *buf, int rank);
 };
-struct Places18 {
-    SkillPlace e[18];
-};
-struct Places15 {
-    SkillPlace e[15];
-};
 struct TreeNames {
     char *name[5];
 };
-extern const char D_00469058[], D_00469328[], D_00469580[], D_004697D8[], D_00469A30[];     // the tables of the five classes
 extern const char D_00469D08[];         // the names of the trees' pictures, by class
 extern struct pad zeroPad asm("zeroPad_007D04E0");
 extern struct pad netLocalPad[4];
@@ -105,26 +98,110 @@ void statsRunSkillTree(int p)
         pd = &netLocalPad[who];
     int mx = (int)s->cursorX;
     int my = (int)s->cursorY + s->scroll;
-    Places18 wizard = *(Places18 *)D_00469058;
-    Places15 warrior = *(Places15 *)D_00469328;
-    Places15 shadowKnight = *(Places15 *)D_00469580;
-    Places15 cleric = *(Places15 *)D_004697D8;
-    Places15 ranger = *(Places15 *)D_00469A30;
+    // the tree of each class: skill or feat, the level it asks for, its number or bit, then the same of the one it needs, and its place
+    SkillPlace wizard[] = {
+        {1, 1, 60, 1, -1, 127, 22},
+        {1, 1, 23, 1, 0, 17, 118},
+        {0, 3, 0x200, 1, 0, 127, 118},
+        {1, 5, 37, 1, 0, 235, 118},
+        {1, 8, 58, 1, 23, 17, 206},
+        {0, 8, 64, 0, 0x200, 127, 206},
+        {1, 10, 1, 1, 37, 235, 206},
+        {0, 10, 16, 0, 64, 127, 294},
+        {1, 15, 14, 1, 58, 17, 387},
+        {1, 15, 57, 1, 58, 127, 387},
+        {1, 12, 12, 1, 1, 235, 387},
+        {1, 18, 8, 1, 57, 77, 484},
+        {1, 20, 7, 1, 57, 176, 484},
+        {1, 25, 56, 1, 14, 17, 571},
+        {1, 23, 52, 1, 12, 235, 571},
+        {1, 20, 13, 1, 8, 77, 658},
+        {1, 28, 18, 1, 7, 176, 658},
+        {-1, -1, -1, -1, -1, -1, 0},
+    };
+    SkillPlace warrior[] = {
+        {1, 1, 60, 1, -1, 17, 25},
+        {1, 1, 61, 1, -1, 235, 25},
+        {0, 3, 0x20000, 1, 60, 17, 121},
+        {0, 3, 16, 1, 0, 127, 121},
+        {1, 5, 2, 1, 61, 235, 121},
+        {0, 5, 64, 0, 0x20000, 17, 209},
+        {1, 5, 49, 0, 16, 127, 209},
+        {1, 8, 53, 1, 2, 235, 209},
+        {1, 15, 38, 0, 64, 68, 306},
+        {0, 10, 0x40000, 1, 53, 176, 306},
+        {1, 15, 35, 0, 64, 17, 394},
+        {1, 10, 41, 1, 53, 235, 394},
+        {1, 20, 51, 1, 49, 127, 482},
+        {1, 15, 9, 1, 41, 235, 482},
+        {-1, -1, -1, -1, -1, -1, 0},
+    };
+    SkillPlace shadowKnight[] = {
+        {1, 1, 60, 1, -1, 17, 24},
+        {1, 1, 61, 1, -1, 235, 24},
+        {1, 3, 4, 1, 60, 17, 122},
+        {0, 5, 16, 1, 0, 127, 122},
+        {1, 5, 59, 1, 61, 235, 122},
+        {1, 8, 6, 1, 4, 17, 219},
+        {1, 8, 36, 1, 16, 127, 219},
+        {0, 10, 64, 1, 59, 235, 219},
+        {1, 10, 5, 1, 6, 17, 307},
+        {1, 15, 9, 1, 36, 127, 307},
+        {1, 15, 11, 0, 64, 235, 307},
+        {1, 15, 49, 1, 5, 17, 404},
+        {1, 20, 40, 1, 9, 176, 404},
+        {1, 25, 42, 1, 49, 68, 501},
+        {-1, -1, -1, -1, -1, -1, 0},
+    };
+    SkillPlace cleric[] = {
+        {1, 1, 60, 1, -1, 127, 22},
+        {1, 1, 16, 1, 60, 17, 118},
+        {0, 5, 64, 1, 60, 235, 118},
+        {1, 5, 34, 1, 16, 17, 215},
+        {1, 8, 55, 1, 16, 127, 215},
+        {1, 8, 54, 0, 64, 235, 215},
+        {1, 8, 10, 1, 55, 127, 303},
+        {1, 10, 15, 1, 54, 235, 303},
+        {1, 10, 17, 1, 34, 17, 391},
+        {1, 10, 20, 1, 10, 127, 391},
+        {1, 15, 21, 1, 15, 235, 391},
+        {1, 20, 31, 1, 20, 17, 488},
+        {1, 15, 39, 1, 20, 127, 488},
+        {1, 25, 22, 1, 21, 235, 488},
+        {-1, -1, -1, -1, -1, -1, 0},
+    };
+    SkillPlace ranger[] = {
+        {1, 1, 60, 1, -1, 17, 24},
+        {1, 1, 48, 1, -1, 127, 24},
+        {1, 1, 61, 1, -1, 235, 24},
+        {1, 10, 33, 1, 60, 17, 121},
+        {1, 3, 46, 1, 48, 127, 121},
+        {0, 8, 64, 1, 61, 235, 121},
+        {1, 5, 44, 1, 46, 74, 218},
+        {1, 10, 43, 1, 46, 178, 218},
+        {1, 15, 19, 1, 33, 17, 305},
+        {1, 12, 32, 0, 64, 235, 305},
+        {1, 15, 45, 1, 44, 74, 394},
+        {1, 20, 47, 1, 43, 178, 394},
+        {1, 20, 50, 1, 33, 17, 481},
+        {0, 20, 0x40000, 1, 32, 235, 481},
+        {-1, -1, -1, -1, -1, -1, 0},
+    };
     TreeNames names = *(TreeNames *)D_00469D08;
     _texture *tree = (_texture *)lumpFindResource("inventry.lmp", names.name[g->charClass]);
     if (!tree)
         return;
     SkillPlace *table;
     if (g->charClass == 0)
-        table = warrior.e;
+        table = warrior;
     else if (g->charClass == 4)
-        table = wizard.e;
+        table = wizard;
     else if (g->charClass == 2)
-        table = shadowKnight.e;
+        table = shadowKnight;
     else if (g->charClass == 1)
-        table = cleric.e;
+        table = cleric;
     else
-        table = ranger.e;
+        table = ranger;
     char num[0x50];
     unsigned short buf[0x50];
     unsigned short title[0x80];

@@ -1,10 +1,6 @@
 // FireStormFlare (main/SkillFireStorm): the boulders a firestorm throws.
 #include "creature.h"
 
-struct AmbientOffset {
-    short v[4];
-};
-extern AmbientOffset D_00486240[];
 void lightSetAmbientOnly();
 
 class FireStormFlare : public GameObject {
@@ -20,8 +16,8 @@ void FireStormFlare::msg_draw()
 {
     Matrix34 m;
     if (!hidden) {
-        AmbientOffset off = D_00486240[0];
-        lightSetAmbientOffset(off.v);
+        short off[4] = {200, 0, -150, 50};
+        lightSetAmbientOffset(off);
         lightSetAmbientOnly();
         matMakeTransYawScale(&m, pos, 0, scale * 0.85f);
         _modelHeader *vif = (_modelHeader *)lumpFindResource("fx.lmp", "boulder.vif");

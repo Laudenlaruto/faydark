@@ -29,10 +29,6 @@ struct HairTarget {
     char pad013[0x27C - 0x13];
 };
 
-struct SoundQueue {
-    int nmQueued;
-    char pad004[0x1C4 - 4];
-};
 
 extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
 
@@ -42,7 +38,6 @@ extern char jumpGateEntries[];
 extern int drawFrameNm;
 extern signed char hairStyleSetting[];
 extern HairTarget targets[];
-extern SoundQueue D_007DD450[];
 
 void objectAddToRunList(GameObject *o);
 void objectRemoveFromRunList(GameObject *o);
@@ -161,5 +156,5 @@ int soundGetDialogSize(char *name)
     return (int)d;
 }
 
-int soundGetNmQueued(int i) { return D_007DD450[i].nmQueued; }
+int soundGetNmQueued(int i) { return stream[i].count; }
 

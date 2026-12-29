@@ -50,7 +50,6 @@ extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" int strcmp(const char *, const char *);
 void *objectFindAnimation(GameObject *o, char *name);
 void objectAddToRunList(GameObject *o);
-extern int D_004857F0[];    // "npc"
 
 // Placed from the level: the lump, model, texture and name come from the object's tags (a "npc.lmp" lump means none given).
 NPC::NPC(Point3 pos, short heading, char **tags) : Creature(pos, heading, 0, 8.0f, tags)
@@ -65,7 +64,7 @@ NPC::NPC(Point3 pos, short heading, char **tags) : Creature(pos, heading, 0, 8.0
     state = 0;
     *(int *)(self + 0x470) = 0;
     if (!findTagString("name", 0))
-        *(int *)(lumpName + 0x6C) = D_004857F0[0];
+        strcpy(lumpName + 0x6C, "npc");
     else
         strcpy(lumpName + 0x6C, findTagString("name", 0));
     if (findTagString("lumpname", 0))

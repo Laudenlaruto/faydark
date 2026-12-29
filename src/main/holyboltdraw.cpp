@@ -6,11 +6,6 @@
 #include "math3d.h"
 
 extern char D_00486500[];       // "fx.lmp", as a name: written out it lands behind the guards of the two maps, retail has it before them
-extern HaloDef D_004797E0;
-struct Ambient {
-    short v[4];
-};
-extern Ambient D_00486510[];    // ambient offset while the skull is drawn
 
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 void lightResetOptionalParams();
@@ -32,10 +27,10 @@ void HolyBolt::msg_draw()
     static ResourceMap skullTex(D_00486500, "skull.tex");
     _modelHeader *model = (_modelHeader *)skullVif.get();
     _texture *tex = (_texture *)skullTex.get();
-    HaloDef halo = D_004797E0;
-    modelSetHalo(&halo, 2);
-    Ambient ambient = D_00486510[0];
-    lightSetAmbientOffset(ambient.v);
+    HaloDef halo[2] = {{{0, 0, 168, 100}, 800.0f}, {{60, 60, 0, 100}, 400.0f}};
+    modelSetHalo(halo, 2);
+    short ambient[4] = {51, 59, 128, 48};       // while the skull is drawn
+    lightSetAmbientOffset(ambient);
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading + 0x4000);
     matRot(&mat, 0, (short)(frameNm << 10));

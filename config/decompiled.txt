@@ -13926,3 +13926,12 @@ __3OrcG6Point3sPPcPcc src/main/orcctor.cpp
 objectIsCrowded__8CreatureP10GameObjectffi src/main/creaturecrowded.cpp
 playerInit__FiiPcScScScScT2 src/main/player.cpp
 init__6MGInstP9MGGlobals src/main/megatileinst.cpp
+doMisc__7Vehicle src/main/vehicledomisc.cpp
+set__4Boat src/main/boatset.cpp
+set__8SkulBoat src/main/skulboatset.cpp
+__10TcpManagerRCQ210TcpManager9TcpParams src/engine/tcpmanager_list.cpp
+Align__8VILoaderR13VILoaderTrans src/engine/viloader_archives.cpp
+Find__8VILoaderiUiRUlRUi src/engine/viloader_find.cpp
+StretchBlitEx__4VIUI9VIUITexIdG8VIVect2IT216VIAlphaBlendModef src/engine/viui_blit_stretch.cpp
+smoothPatch__FP12_worldHeaderP16WaterPolysetData src/main/worldinitworld.cpp
+texProcessLoad__Fi src/main/texprocessload.cpp

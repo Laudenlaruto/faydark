@@ -17,14 +17,10 @@ struct Point3 {
 #endif
 };
 
-// Glow drawn around a model (16 bytes).
+// A glow drawn round a model; modelSetHalo takes an array of them.
 struct HaloDef {
-    char pad00[3];
-    unsigned char r;            // 0x03
+    unsigned char color[4];     // 0x00: red, green, blue and how strong it is (modelDrawHalo)
     float size;                 // 0x04
-    char pad08[3];
-    unsigned char g;            // 0x0B
-    float fade;                 // 0x0C
 };
 
 void modelSetHalo(HaloDef *h, int n);

@@ -37,10 +37,6 @@ public:
     void msg_draw();
 };
 
-struct Amb4 {
-    short s[4];
-};
-extern Amb4 D_004860D0[];
 void matIdent(Matrix34 *m);
 void matTrans(Matrix34 *m, float x, float y, float z);
 void matRot(Matrix34 *m, int axis, short angle);
@@ -54,8 +50,8 @@ _drawRecord *modelDraw(_modelHeader *m, _texture *t, int a, Point3 at, Matrix34 
 void FireBomblet::msg_draw()
 {
     Matrix34 mat;
-    Amb4 amb = D_004860D0[0];
-    lightSetAmbientOffset(amb.s);
+    short amb[4] = {16, 16, 16, 0};
+    lightSetAmbientOffset(amb);
     lightSetAmbientOnly();
     matIdent(&mat);
     matTrans(&mat, pos.x, pos.y, pos.z);

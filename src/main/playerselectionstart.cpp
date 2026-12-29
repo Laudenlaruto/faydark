@@ -40,7 +40,6 @@ extern int gameBailFromGameLoop;
 extern signed char playerSelectSuccessful;
 extern char playerSelectPrevName[];
 extern char playerSelectNextName[];
-extern const char D_00485FE8[];
 extern "C" char *strcpy(char *, const char *);
 void playerSelectionTask();
 void engineRemoveTask(void (*task)(void));
@@ -63,7 +62,7 @@ void allDone(int cancelled)
     engineSyncVBlank();
     if (cancelled) {
         needEnforce = 0;
-        if (strcmp(playerSelectPrevName, D_00485FE8) != 0) {
+        if (strcmp(playerSelectPrevName, "") != 0) {
             levelName[0x50] = -1;
             strcpy(levelName, playerSelectPrevName);
         } else {
@@ -72,7 +71,7 @@ void allDone(int cancelled)
     } else {
         scriptSetGameState("needPlayers", 0);
         playerSelectSuccessful = 1;
-        if (strcmp(playerSelectNextName, D_00485FE8) == 0) {
+        if (strcmp(playerSelectNextName, "") == 0) {
             gameBailFromGameLoop = 1;
         } else {
             levelName[0x50] = -1;

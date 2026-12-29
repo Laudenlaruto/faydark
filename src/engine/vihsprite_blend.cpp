@@ -111,11 +111,11 @@ int VIHSprite::PrecalcPlayback(int index)
 {
     VIHSpritePlay &play = plays[index];
     if (play.factor != 0.0f) {
-        if (play.factor > 0.0f) {
-            play.rate = play.speed * play.factor * 0.001f;
+        if (play.factor < 0.0f) {
+            play.rate = play.speed * -play.factor * 0.001f;
             play.step = 1.0f / play.rate;
         } else {
-            play.rate = play.speed * -play.factor * 0.001f;
+            play.rate = play.speed * play.factor * 0.001f;
             play.step = 1.0f / play.rate;
         }
     } else {

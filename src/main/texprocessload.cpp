@@ -52,9 +52,6 @@ static inline int pageAt(int n)
     return n;
 }
 
-#ifdef NONMATCHING
-// 650/659 aligned, size right: only the loop over the kill list (0x170e40..0x170ec8) differs: retail keeps the address of loadKillList in a
-// register through the loop and reads the one of texturePageSegLoc again, GCC does it the other way round here.
 void texProcessLoad(int page)
 {
     if (!world)
@@ -213,14 +210,13 @@ void texProcessLoad(int page)
         for (int i = 0; i < loadKillListSize; i++) {
             int slot = loadKillList[i];
             char *p = texturePageLoc[slot];
-            _texture *t = (_texture *)(p + 0x40);
             int n = *(int *)p;
+            p += 0x40;
+            _texture *t = (_texture *)p;
             for (int j = 0; j < n; j++)
                 textureFreeTexture(&t[j]);
-            for (int k = 0; texturePageSegLoc[slot][k] != 0xFF; k++) {
-                int seg = texturePageSegLoc[slot][k];
-                segmentUsed[seg] = 0;
-            }
+            for (int k = 0; texturePageSegLoc[slot][k] != 0xFF; k++)
+                segmentUsed[texturePageSegLoc[slot][k]] = 0;
             texturePageLoc[slot] = 0;
             texturePageBlock[slot] = -1;
         }
@@ -234,4 +230,3 @@ void texProcessLoad(int page)
         break;
     }
 }
-#endif

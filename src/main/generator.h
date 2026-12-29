@@ -24,10 +24,6 @@ public:
 };
 
 extern "C" int strcasecmp(const char *a, const char *b);
-extern const char D_0046DED0[];  // "generator"
-extern const char D_0046DEE0[];  // "triggerable"
-extern const char D_0046DEF0[];  // "radiustrigger"
-extern const char D_00485230[];  // "ant"
 
 GameObject *objectCreateByName(char *name, Point3 pos, short heading, char **tags);
 

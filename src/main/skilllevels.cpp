@@ -440,7 +440,6 @@ SkillWizardBeam::SkillWizardBeam() : Skill(30, 1)
 }
 
 // Skills with no extra fields set: both of the first two fields are zero.
-extern const char D_004793D8[];  // "hammerofwrath"
 
 SkillGroundPound::SkillGroundPound() : Skill(30)
 {
@@ -679,7 +678,7 @@ SkillFrostStorm::SkillFrostStorm() : Skill(30)
 
 SkillHammerOfWrath::SkillHammerOfWrath() : Skill(30)
 {
-    name = D_004793D8;
+    name = "hammerofwrath";
     f04 = 0;
     f08 = 0;
 }

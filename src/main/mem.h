@@ -36,7 +36,6 @@ extern int MEM_HeapCapacity;
 extern int rawMin;
 extern int MEM_DumpCount;
 extern MemNode *movingNode;
-extern const char D_00483B18[];  // "mem.cc"
 void memCheckHeapReal(const char *file, int line);
 
 void *memset(void *p, int c, unsigned n);
@@ -45,19 +44,9 @@ void *memRealloc(void *p, int newSize);
 void listSetCopyObject(void *p);
 
 extern signed char enableMallocWrapper;
-extern const char D_00461EA8[];  // "fake malloc"
 extern const char D_00483B10[];  // ""
 void *memAlloc(int size, char *tag);
 
-extern const char D_00461EE0[];  // "---------------------------------------\n"
-extern const char D_00461F10[];  // "     Start Heap Dump (%d)\n"
-extern const char D_00461F30[];  // "Free at %x, %d bytes.\n"
-extern const char D_00461F48[];  // "Used at %x '%s' (ra=%x), %d bytes.\n"
-extern const char D_00461F70[];  // "Total=%d, Used=%d, Free=%d\n"
-extern const char D_00461F90[];  // "      End Heap Dump (%d) \n"
-extern const char D_00461EB8[];  // "memAlloc failed!  (ra=%x, size=%d)\n"
-extern const char D_00461FB0[];  // "%s: \t%dk\n"
-extern const char D_00483B20[];  // ".lmp"
 
 extern "C" {
 char *strstr(const char *s, const char *sub);

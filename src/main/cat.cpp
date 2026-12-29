@@ -51,11 +51,11 @@ void Cat::addTurnAnimation()
     t = lean * 0.90909094f;
     leanInt = (int)(t * 2177.0f);
     if (t > 0.0f) {
-        animation.slots[2].f08 = t;
-        animation.slots[3].f08 = 0.0f;
+        animation.slots[2].weightIn = t;
+        animation.slots[3].weightIn = 0.0f;
     } else {
-        animation.slots[3].f08 = -t;
-        animation.slots[2].f08 = 0.0f;
+        animation.slots[3].weightIn = -t;
+        animation.slots[2].weightIn = 0.0f;
     }
 }
 
@@ -63,8 +63,8 @@ void Cat::addTurnAnimation()
 void Cat::subTurnAnimation()
 {
     float v = (-0.033333332f);
-    animation.slots[2].f0C = v;
-    animation.slots[3].f0C = v;
+    animation.slots[2].weightInStep = v;
+    animation.slots[3].weightInStep = v;
 }
 
 void Cat::msg_run()
@@ -168,9 +168,9 @@ void Cat::setState(int newState)
         getSmartRandomDestination(0x12C);
         f3C8 = stunStart + eRand() % 0x12C + 0xB4;
         moveSpeed = 20.0f;
-        if (animation.slots[1].f08 < 0.0f)
-            animation.slots[1].f08 = 0.0f;
-        animation.slots[1].f0C = 0.33333335f;
+        if (animation.slots[1].weightIn < 0.0f)
+            animation.slots[1].weightIn = 0.0f;
+        animation.slots[1].weightInStep = 0.33333335f;
         break;
     }
     case 3: {
@@ -178,9 +178,9 @@ void Cat::setState(int newState)
         getSmartRandomDestination(0x12C);
         f3C8 = stunStart + eRand() % 0x12C + 0xB4;
         moveSpeed = 40.0f;
-        if (animation.slots[1].f08 < 0.0f)
-            animation.slots[1].f08 = 0.0f;
-        animation.slots[1].f0C = 0.33333335f;
+        if (animation.slots[1].weightIn < 0.0f)
+            animation.slots[1].weightIn = 0.0f;
+        animation.slots[1].weightInStep = 0.33333335f;
         break;
     }
     case 6:
@@ -203,9 +203,9 @@ void Cat::switchToWalk()
     animAddHairy(&animation, (AnimationHeader *)resources[20].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
     animAddHairy(&animation, (AnimationHeader *)resources[21].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
     animation.slots[4] = kept;
-    animation.slots[4].f10 = 1.0f;
-    animation.slots[4].f08 = 1.0f;
-    animation.slots[4].f0C = (-0.033333332f);
+    animation.slots[4].weightOut = 1.0f;
+    animation.slots[4].weightIn = 1.0f;
+    animation.slots[4].weightInStep = (-0.033333332f);
     animation.count = 5;
 }
 
@@ -219,9 +219,9 @@ void Cat::switchToRun()
     animAddHairy(&animation, (AnimationHeader *)resources[12].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
     animAddHairy(&animation, (AnimationHeader *)resources[13].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
     animation.slots[4] = kept;
-    animation.slots[4].f10 = 1.0f;
-    animation.slots[4].f08 = 1.0f;
-    animation.slots[4].f0C = (-0.033333332f);
+    animation.slots[4].weightOut = 1.0f;
+    animation.slots[4].weightIn = 1.0f;
+    animation.slots[4].weightInStep = (-0.033333332f);
     animation.count = 5;
 }
 

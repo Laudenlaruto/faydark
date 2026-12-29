@@ -38,7 +38,7 @@ static inline void turnBy(animComponent *s, short *turn)
 {
     updateAnimation(s);
     AnimFrame *f = s->frame;
-    Quat q = f->bones[0].rot + f->bones[0].spin * (s->f18 - f->bones[0].rotTime);
+    Quat q = f->bones[0].rot + f->bones[0].spin * (s->position - f->bones[0].rotTime);
     int yaw = yawOf(&q);
     *turn += yaw - f->yaw;
     f->yaw = yaw;
@@ -65,27 +65,27 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
     for (int i = a->count - 1; i >= 0; i--) {
         animComponent *s = &a->slots[i];
         status |= s->flags;
-        float from = s->f18 * 0.016666666f;
+        float from = s->position * 0.016666666f;
         float to = from + step * 0.016666666f;
         for (int k = 0; k < 4; k++) {
             if (header(s)->markers[k].time >= from && header(s)->markers[k].time < to)
                 marks |= header(s)->markers[k].bits;
         }
-        float was = s->f18;
+        float was = s->position;
         if (!(s->flags & 0x2000)) {
             if (s->flags & 0x40)
-                s->f18 = was + 60.0f * 0.016666666f;
+                s->position = was + 60.0f * 0.016666666f;
             else
-                s->f18 = was + step;
+                s->position = was + step;
         }
-        if (s->f18 < 0.0f)
+        if (s->position < 0.0f)
             continue;
         AnimationHeader *h = header(s);
         if (h->f38 && pos && i == a->count - 1) {
-            if (s->f1E > 0 && was <= events(h)[s->f1E - 1].time)
-                s->f1E = 0;
-            while (events(h)[s->f1E].time < was)
-                s->f1E++;
+            if (s->nextEvent > 0 && was <= events(h)[s->nextEvent - 1].time)
+                s->nextEvent = 0;
+            while (events(h)[s->nextEvent].time < was)
+                s->nextEvent++;
             bool skip = false;
             int group = (unsigned char)h->f3C;
             if (group) {
@@ -96,30 +96,30 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
                 else
                     soundLimit[group].count++;
             }
-            while (((AnimSoundEvent *)h->f38)[s->f1E].time < s->f18) {
-                int first = s->f1E;
+            while (((AnimSoundEvent *)h->f38)[s->nextEvent].time < s->position) {
+                int first = s->nextEvent;
                 int end;
                 for (end = first + 1; ((AnimSoundEvent *)h->f38)[end].time == ((AnimSoundEvent *)h->f38)[first].time; end++)
                     ;
                 if (!skip)
                     playSoundGroup(h, first, end, pos);
-                s->f1E = end;
+                s->nextEvent = end;
             }
-            if (s->f18 >= header(s)->length && (s->flags & 1)) {
-                float t = s->f18 - header(s)->length;
-                s->f1E = 0;
-                while (((AnimSoundEvent *)h->f38)[s->f1E].time < t) {
-                    int first = s->f1E;
+            if (s->position >= header(s)->length && (s->flags & 1)) {
+                float t = s->position - header(s)->length;
+                s->nextEvent = 0;
+                while (((AnimSoundEvent *)h->f38)[s->nextEvent].time < t) {
+                    int first = s->nextEvent;
                     int end;
                     for (end = first + 1; ((AnimSoundEvent *)h->f38)[end].time == ((AnimSoundEvent *)h->f38)[first].time; end++)
                         ;
                     if (!skip)
                         playSoundGroup(h, first, end, pos);
-                    s->f1E = end;
+                    s->nextEvent = end;
                 }
             }
         }
-        float w = minF(s->f08, s->f10);
+        float w = minF(s->weightIn, s->weightOut);
         float weight = w;
         w = minF(w, left);
         if (w > 1.0f)
@@ -132,49 +132,49 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
             if (left < 0.0f)
                 left = 0.0f;
         }
-        if (s->f18 >= header(s)->length) {
+        if (s->position >= header(s)->length) {
             if (s->flags & 1) {
                 if (s->flags & 0x800) {
-                    float t = s->f18;
-                    s->f18 = header(s)->length;
+                    float t = s->position;
+                    s->position = header(s)->length;
                     updateAnimation(s);
                     AnimFrame *f = s->frame;
-                    float dt = s->f18 - f->bones[0].time;
+                    float dt = s->position - f->bones[0].time;
                     float x = f->bones[0].pos.x + f->bones[0].vel.x * dt;
                     float y = f->bones[0].pos.y + f->bones[0].vel.y * dt;
                     f->bones[0].pos.x = 0.0f;
                     f->bones[0].pos.y = 0.0f;
                     vel->x += x * w;
                     vel->y += y * w;
-                    s->f18 = t;
+                    s->position = t;
                 }
                 if (s->flags & 0x4000) {
-                    float t = s->f18;
-                    s->f18 = header(s)->length;
+                    float t = s->position;
+                    s->position = header(s)->length;
                     turnBy(s, turn);
-                    s->f18 = t;
+                    s->position = t;
                 }
                 do {
-                    s->f18 -= header(s)->length;
-                } while (s->f18 >= header(s)->length);
+                    s->position -= header(s)->length;
+                } while (s->position >= header(s)->length);
             } else if (s->flags & 4) {
-                s->f18 = header(s)->length;
+                s->position = header(s)->length;
                 status |= 0x80;
                 if (i == a->count - 1)
                     status |= 0x400;
             } else {
-                s->f10 = 0.0f;
-                s->f14 = 0.0f;
+                s->weightOut = 0.0f;
+                s->weightOutStep = 0.0f;
             }
         }
         if (s->flags & 0x40) {
-            s->f08 += s->f0C;
-            s->f10 += s->f14;
+            s->weightIn += s->weightInStep;
+            s->weightOut += s->weightOutStep;
         } else {
-            s->f08 += s->f0C * time;
-            s->f10 += s->f14 * time;
+            s->weightIn += s->weightInStep * time;
+            s->weightOut += s->weightOutStep * time;
         }
-        if (s->f10 <= 0.0f && !(s->flags & 0x200)) {
+        if (s->weightOut <= 0.0f && !(s->flags & 0x200)) {
             if (a->slots[i].frame) {
                 a->slots[i].frame->owner = 0;
                 a->slots[i].frame = 0;
@@ -186,7 +186,7 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
             }
             a->slots[a->count - 1].frame = 0;
             a->count--;
-        } else if ((s->flags & 2) && minF(s->f08, s->f10) >= 1.0f && i > 0) {
+        } else if ((s->flags & 2) && minF(s->weightIn, s->weightOut) >= 1.0f && i > 0) {
             int n = 0;
             for (int j = 0; j < a->count; j++) {
                 if (j < i && !(a->slots[j].flags & 0x1000)) {
@@ -214,7 +214,7 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
             animComponent *s = &a->slots[i];
             if (!s->anim)
                 continue;
-            float w = minF(s->f08, s->f10);
+            float w = minF(s->weightIn, s->weightOut);
             float weight = w;
             w = minF(w, left);
             if (w > 1.0f)
@@ -230,7 +230,7 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
             if (s->flags & 0x800) {
                 updateAnimation(s);
                 AnimFrame *f = s->frame;
-                float dt = s->f18 - f->bones[0].time;
+                float dt = s->position - f->bones[0].time;
                 float x = f->bones[0].pos.x + f->bones[0].vel.x * dt;
                 float y = f->bones[0].pos.y + f->bones[0].vel.y * dt;
                 f->bones[0].pos.x -= x;

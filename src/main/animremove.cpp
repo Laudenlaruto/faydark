@@ -23,16 +23,16 @@ void animRemove(AnimationState *a, AnimationHeader *h, float time)
         } else {
             animComponent *s = &a->slots[i];
             float rate;
-            if (s->f08 > 1.0f)
-                s->f08 = 1.0f;
+            if (s->weightIn > 1.0f)
+                s->weightIn = 1.0f;
             if (time < 0.016666666f)
                 rate = 1.0f;
             else
                 rate = 1.0f / (time * 60.0f);
-            s->f0C = -rate;
-            if (s->f10 > 1.0f)
-                s->f10 = 1.0f;
-            s->f14 = 0;
+            s->weightInStep = -rate;
+            if (s->weightOut > 1.0f)
+                s->weightOut = 1.0f;
+            s->weightOutStep = 0;
             s->flags &= 0xEFFB;
         }
     }

@@ -112,7 +112,6 @@ extern char levelName[];
 extern char interfaceOn;
 extern int gameControlPaused;
 extern int gameFlags[];
-extern char D_00465FB8[];       // "actintro"
 extern "C" int strcmp(const char *, const char *);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 int jumpGateJumping(void);
@@ -135,7 +134,7 @@ inline float dotXY(Point3 *a, Point3 *b) { return a->x * b->x + a->y * b->y; }
 void Player::msg_hurt(float damage, GameObject *from, int kind)
 {
     PlayerGold *g = &player[slot];
-    if (recallOn || riseTime || vehicle || !strcmp(levelName + 0x51, D_00465FB8) || jumpGateJumping() || gameControlPaused)
+    if (recallOn || riseTime || vehicle || !strcmp(levelName + 0x51, "actintro") || jumpGateJumping() || gameControlPaused)
         return;
     if (interfaceOn && netPlayerIsLocal(slot))
         engineSetScreenColor(0x40, 0, 0, 0);

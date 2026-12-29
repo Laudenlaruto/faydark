@@ -93,9 +93,7 @@ int VISpellEffectSystem::Play(int effect, unsigned int first, int caster, int ta
     int id = -1;
     if (!scene->Raster())
         return -1;
-    if (caster == -1)
-        return -1;
-    if (target == -1)
+    if (caster == -1 || target == -1)
         return -1;
     VISpellEffect *wanted = effects[effect];
     VISpellEffectPbi *playback;

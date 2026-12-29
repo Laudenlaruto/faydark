@@ -481,7 +481,7 @@ void initAnimation(void)
             if (dialogIdleAnimation) {
                 float t = (float)anim_007D0DC8[animUseBuffer].soundSize * 7.29167005e-05f * 60.0f;
                 animAddTransitionTo(&dialogCreature->animation, dialogIdleAnimation, 0.4f, 3);
-                dialogCreature->animation.slots[dialogCreature->animation.count - 1].f18 = -t;
+                dialogCreature->animation.slots[dialogCreature->animation.count - 1].position = -t;
             }
         }
     } else {
@@ -508,7 +508,7 @@ void runAnimation(void)
     int played = soundGetStreamAmountPlayed(2);
     if (played != lastAmountPlayed) {
         float sound = (played - 0x400) * 7.29167005e-05f;
-        float pos = anim->slots[c].f18 * 0.016666666f;
+        float pos = anim->slots[c].position * 0.016666666f;
         pos -= 0.07f;
         lastAmountPlayed = played;
         if (fabsf(sound - pos) < 0.02f)
@@ -520,7 +520,7 @@ void runAnimation(void)
     }
     if (correction != 0) {
         for (int i = 0; i < anim->count; i++)
-            anim->slots[i].f18 += correction;
+            anim->slots[i].position += correction;
     }
 }
 

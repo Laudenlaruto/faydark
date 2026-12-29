@@ -8,7 +8,6 @@
 extern unsigned int asyncRandState;
 extern ParticleDef hammerofwrathParticle1;
 extern Matrix34 D_00479398;             // the hammer's pose before its angles are applied
-extern HaloDef D_004793C8;
 
 void matMakeYPRScale34_ReallySlow(Matrix34 *m, Point3 at, short yaw, short pitch, short roll, float scale);
 void modelGetShadowPos(_modelHeader *m, Matrix34 *mat, int index, Point3 *out, float *outF);
@@ -66,8 +65,8 @@ void HammerOfWrath::msg_draw()
     matMakeYPRScale34_ReallySlow(&turn, pos, angle0, angle1, angle2, 1.0f);
     matMul(&mat, &mat, &turn);
     float speed = 0.0f;
-    HaloDef halo = D_004793C8;
-    modelSetHalo(&halo, 2);
+    HaloDef halo[2] = {{{0, 0, 168, 100}, 400.0f}, {{60, 60, 0, 100}, 100.0f}};
+    modelSetHalo(halo, 2);
     modelDraw(model, tex, 3, pos, &mat, 0, 0, 0, 0);
     int points = modelGetNmShadowPoints(model);
     float t = lifetime * 0.008333333f;

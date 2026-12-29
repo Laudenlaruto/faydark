@@ -254,46 +254,8 @@ int amxAutoPropSetState(__amx *amx, int *params)
 }
 
 // Deletes the dead monsters and props anywhere in the level.
-#ifdef NONMATCHING  // 98/106: retail reloads o->flags for each test; ours keeps the first load
-int amxReapEnemies(__amx *amx, int *params)
-{
-    GameObject *found[0x200];
-    Point3 lo(-6e4f, -6e4f, -6e4f);
-    Point3 hi(6e4f, 6e4f, 6e4f);
-    objectFindInBox(lo, hi, found, 0x200);
-    for (int i = 0; found[i]; i++) {
-        GameObject *o = found[i];
-        if ((o->flags & 0x28) == 0x28 || typeid(*o) == typeid(PhProp *) || typeid(*o) == typeid(Prop *)
-            || typeid(*o) == typeid(ItemProp *)) {
-            if (!(o->flags & 0x40))
-                delete o;
-        }
-    }
-    return 0;
-}
-#endif
 
 // Asks each player trigger whether the named object is inside it.
-#ifdef NONMATCHING  // 29/62 aligned: retail keeps a byte index beside the list base; ours strength-reduces to a pointer
-int amxObjectInPlayerTrigger(__amx *amx, int *params)
-{
-    char name[0xA0];
-    int *addr;
-    GameObject *found[0x32];
-    amx_GetAddr(amx, params[1], &addr);
-    amx_GetString(name, addr);
-    GameObject *obj = objectFindObject(name);
-    if (!obj)
-        return 0;
-    objectFindObjectByClass((char *)typeid(Trigger).name, found, 0x32);
-    for (int i = 0; found[i]; i++) {
-        Trigger *t = (Trigger *)found[i];
-        if (t->activator != -1 && t->objectInside(obj))
-            return 1;
-    }
-    return 0;
-}
-#endif
 
 // Starts an animation on every monster found under a name.
 int amxStartNPCAnim(__amx *amx, int *params)

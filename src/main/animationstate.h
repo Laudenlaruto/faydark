@@ -76,13 +76,13 @@ struct AnimFrame {
 struct animComponent {
     AnimData *anim;             // 0x00
     AnimFrame *frame;           // 0x04: frame state (getFreeFrameState), whose +0x14 points back at this slot
-    float f08;                  // 0x08: 1.0 when the slot is added
-    float f0C;                  // 0x0C: 0.0 when added
-    float f10;                  // 0x10: 1.0 when added
-    float f14;                  // 0x14: 0.0 when added
-    float f18;                  // 0x18: position in the animation, 0 when added
+    float weightIn;             // 0x08: rises to 1 while it comes in (animRemove lets it fall again). The smaller of weightIn and weightOut is what it counts, within 0 to 1
+    float weightInStep;         // 0x0C: added to it each frame
+    float weightOut;            // 0x10: falls while it goes out; at 0 the slot is freed (not with flag 0x200)
+    float weightOutStep;        // 0x14: added to it each frame
+    float position;             // 0x18: where it is, in frames of 1/60 s; below 0 it has not begun yet
     short flags;                // 0x1C: the copy gives the slot a frame state of its own only if 0x4800 is set
-    short f1E;                  // 0x1E: 0 when added
+    short nextEvent;            // 0x1E: the next entry of the header's table of sounds (f38) that is due
 };
 
 struct AnimationState {

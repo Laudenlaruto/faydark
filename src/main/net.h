@@ -668,7 +668,6 @@ extern int lastPingTime;
 extern char isModem;
 extern char netLocalPadState[0x20];
 extern char localPlayerPadState[8];
-extern const char D_00460A48[];     // "INET_SPEED_UART_driver"
 extern "C" void sceSifMInitRpc(int);
 extern "C" int sceSifSearchModuleByName(const char *);
 extern "C" int sceLibnetInitialize(char *, int, int, int);

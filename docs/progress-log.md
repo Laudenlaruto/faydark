@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): doMisc, boats, smoothPatch, texProcessLoad; engine
+- Matched (9): doMisc__7Vehicle, set__4Boat, set__8SkulBoat, __10TcpManagerRCQ210TcpManager9TcpParams, Align__8VILoaderR13VILoaderTrans, Find__8VILoaderiUiRUlRUi, StretchBlitEx__4VIUI9VIUITexIdG8VIVect2IT216VIAlphaBlendModef, smoothPatch__FP12_worldHeaderP16WaterPolysetData, texProcessLoad__Fi.
+
 ## 2026-12-29 (interactive): playerInit, MGInst::init, picProcess and others by their causes
 - Matched (27): xlinkIsLink, setGIFtag, setDMAscTag, __10StringConvi, FlushIopCommand__Fb, SetIopFunction__FUii, MainLoopBegin__7VISetup, Init__13VIPickSegmentRC13VIPickSegmentRC10VIMatrix44, CalcAxes__8VICameraRC7VIVect3R7VIVect3N22, Update__15VIWindowManager, Create__17VIParticleEmitterP16VIParticleSystemP20VIParticleDefinition, StaticBounds__C17VIParticleEmitter, Intersect__14VIQueryTriListiRC7VIVect3N22, setLoadImageTagsYX, station_main__FiPCcPcT2T1T1i, Precalc__17VIZoneRadialFloraR7VIScene, GetDayOfWeek__11VITimeOfDayiiiRi, SetAnimSoundChannels__9VICSprite, Init__7VISetupi, msg_getPokeName__8AutoPropPUsi, msg_run__4Root, buildCollisionBox__7Vehicle, picProcess__4itemv, __3OrcG6Point3sPPcPcc, objectIsCrowded__8CreatureP10GameObjectffi, playerInit__FiiPcScScScScT2, init__6MGInstP9MGGlobals.
 - Causes, not forms: how many returns a function has and where they stand (AutoProp::msg_getPokeName, objectIsCrowded, MGInst::init), wrong types of fields (picProcess, buildCollisionBox, playerInit), the same code in both arms (Orc's constructor), a constant kept in a local that is set before the loop (Root::msg_run).

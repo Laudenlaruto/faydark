@@ -1214,3 +1214,5 @@ inline of its own (`area(r)`).
 - Tools for names: build/t/search/ren.py (renames a field by asking the compiler), lits.py (writes out texts), cmpobj.py (compares whole objects before and after). Retail's own debug texts and attribute names are the best source for names.
 
 - When a draft is a few instructions off and forms do not help, read the compiler's dumps for the reason (build/t/search/rtd.py), and ask: how many returns, which type has the field, what stands the same in both arms, which constant has a local of its own?
+
+- A fifth cause: the place of ONE statement. In a straight run of stores two swapped registers can be a tie that one statement decides: move every statement to every place (a few minutes) before trying other forms (Boat::set, SkulBoat::set).

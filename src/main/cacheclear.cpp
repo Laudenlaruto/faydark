@@ -944,18 +944,21 @@ static inline void openImage(Packet &p, int size, int eop, int flg)
     p.cur += 4;
 }
 
-// Draft (complete, 691 of retail's 697 instructions): retail reads the packet's end from the stack once per GIF tag and keeps it in registers, here the
-// address of the packet is kept in one instead (from 0x16fb2c on).
+// Draft (complete, 692 of retail's 697 instructions). Retail's copies of the packet's end (0x16fb40, 0x16fb4c, 0x16fcf4) are second reads of `cur` and `gif`
+// that the last pass turned into moves, so the member functions are right; what differs is that here the packet's address (sp+16) gets a call-saved
+// register, in retail it gets none and every access is direct.
 // The decompression thread: takes textures from the ring decodeQ and unpacks them into the decompression ring as chains of GS packets, as long as the
 // frame leaves time for it; then it sleeps until texProcessDecompress wakes it, and goes on where it was. A texture that is packed the other way
 // (flag 1) is left to vqDecompress. This one's data: a pointer to the palette (256 colours), what each texel is often followed by (8 texels for each of the
 // 256), and the Huffman tables; then rectangles of blocks (four bytes: from x, y to x, y in blocks of 16 by 16), each with a pointer to the bits of
 // every block, up to a -1.
-#define OPEN_GIF(p) (((unsigned long *)p.cur)[0] = (1UL << 60) | (1UL << 15), ((unsigned long *)p.cur)[1] = 0xE, p.gif = p.cur, p.cur += 4)
-#define SET_REG(p, reg, data) (((unsigned long *)p.cur)[0] = (data), ((unsigned long *)p.cur)[1] = (reg), p.cur += 4)
-#define CLOSE_GIF(p) p.closeGif()
-#define OPEN_IMAGE(p, size, eop, flg) \
-    (((unsigned long *)p.cur)[0] = (size) | ((eop) << 15) | ((unsigned long)(flg) << 58), ((unsigned long *)p.cur)[1] = 0, p.cur += 4)
+// A GIF tag for `size` quadwords of image data.
+static inline void openImage(Packet &p, int size)
+{
+    ((unsigned long *)p.cur)[0] = size | (1UL << 15) | (2UL << 58);
+    ((unsigned long *)p.cur)[1] = 0;
+    p.cur += 4;
+}
 
 void texDecompressThread(void *)
 {
@@ -1020,13 +1023,13 @@ void texDecompressThread(void *)
             }
             texturesAreDecompressing = 1;
             src = (signed char *)t->tableAt;
-            OPEN_GIF(pk);
-            SET_REG(pk, 80, 0x1000000000000);
-            SET_REG(pk, 81, 0);
-            SET_REG(pk, 82, 0x1000000010);
-            SET_REG(pk, 83, 0);
-            CLOSE_GIF(pk);
-            OPEN_IMAGE(pk, 64, 1, 2);
+            pk.openGif(0, 1);
+            pk.setReg(80, 0x1000000000000);
+            pk.setReg(81, 0);
+            pk.setReg(82, 0x1000000010);
+            pk.setReg(83, 0);
+            pk.closeGif();
+            openImage(pk, 64);
             prevTag = &data;
             prevLink = 0;
             unsigned char *tables = *(unsigned char **)src;
@@ -1037,9 +1040,9 @@ void texDecompressThread(void *)
             symbols = (short *)(tables + 3076);
             offsets = (int *)(tables + 3076 + *(int *)(tables + 3072) * 2);
             limits = offsets + 18;
-            OPEN_GIF(pk);
-            SET_REG(pk, 80, (long)((t->width + 127) >> 7) << 48);
-            CLOSE_GIF(pk);
+            pk.openGif(0, 1);
+            pk.setReg(80, (long)((t->width + 127) >> 7) << 48);
+            pk.closeGif();
             texDecodeStarted = t;
         }
         for (int i = 0; i < 256; i++) {
@@ -1067,12 +1070,12 @@ void texDecompressThread(void *)
                 y2 = src[3];
                 src += 4;
                 open = 1;
-                OPEN_GIF(pk);
-                SET_REG(pk, 82, (long)((x2 - x1) * 8 + 8) | ((long)((y2 - y1) * 8 + 8) << 32));
-                SET_REG(pk, 81, ((long)(x1 * 8) << 32) | ((long)(y1 * 8) << 48));
-                SET_REG(pk, 83, 0);
-                CLOSE_GIF(pk);
-                OPEN_IMAGE(pk, (y2 - y1 + 1) * 2048 * (x2 - x1 + 1) / 128, 1, 2);
+                pk.openGif(0, 1);
+                pk.setReg(82, (long)((x2 - x1) * 8 + 8) | ((long)((y2 - y1) * 8 + 8) << 32));
+                pk.setReg(81, ((long)(x1 * 8) << 32) | ((long)(y1 * 8) << 48));
+                pk.setReg(83, 0);
+                pk.closeGif();
+                openImage(pk, (y2 - y1 + 1) * 2048 * (x2 - x1 + 1) / 128);
                 y = y1;
             }
             int stride = (x2 - x1) * 8 + 8;

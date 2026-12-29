@@ -33,7 +33,8 @@ extern Point3 gameFlatCollideNormals[];
 
 extern PlayerGold player[];
 
-extern "C" { char *strcpy(char *dst, const char *src);
+extern "C" {
+char *strcpy(char *dst, const char *src);
 char *strrchr(const char *s, int c);
 unsigned int strlen(const char *s);
 int strcmp(const char *a, const char *b);
@@ -262,10 +263,10 @@ void Player::msg_collision(GameObject *other)
 // Gets the player off a mount: the last animation slot is reset and the state returns to 2.
 void Player::dismount()
 {
-    animation.slots[animation.count - 1].f10 = 1.0f;
+    animation.slots[animation.count - 1].weightOut = 1.0f;
     action = PLAYER_IDLE;
     actionFrame = frameNm;
-    animation.slots[animation.count - 1].f14 = (-0.08333333f);
+    animation.slots[animation.count - 1].weightOutStep = (-0.08333333f);
 }
 
 // Whether the player may attack `other`: a creature that is not charmed, not an ally or a player-side object and not
@@ -630,8 +631,8 @@ void resetPlayerAnimations(int p)
     if (g->hp <= 0)
         return;
     int base = g->animSet * 13;
-    BODY->animation.slots[0].f08 = 1.0f;
-    BODY->animation.slots[0].f10 = 1.0f;
+    BODY->animation.slots[0].weightIn = 1.0f;
+    BODY->animation.slots[0].weightOut = 1.0f;
     BODY->animation.slots[0].flags = 0x1205;
     if (BODY->cutPlayer) {
         if (player[p].animSet == 1)
@@ -649,19 +650,19 @@ void resetPlayerAnimations(int p)
     } else
         SLOT_ANIM(0) = (AnimationHeader *)BODY->resources[base + 8].anim;
     SLOT_ANIM(1) = (AnimationHeader *)BODY->resources[base + 9].anim;
-    BODY->animation.slots[1].f08 = 0;
-    BODY->animation.slots[1].f10 = 0;
+    BODY->animation.slots[1].weightIn = 0;
+    BODY->animation.slots[1].weightOut = 0;
     BODY->animation.slots[1].flags = 0x1205;
     SLOT_ANIM(2) = (AnimationHeader *)BODY->resources[base + 10].anim;
-    BODY->animation.slots[2].f08 = 0;
-    BODY->animation.slots[2].f10 = 0;
+    BODY->animation.slots[2].weightIn = 0;
+    BODY->animation.slots[2].weightOut = 0;
     BODY->animation.slots[2].flags = 0x1205;
     SLOT_ANIM(3) = (AnimationHeader *)BODY->resources[base + 11].anim;
-    BODY->animation.slots[3].f08 = 0;
-    BODY->animation.slots[3].f10 = 0;
+    BODY->animation.slots[3].weightIn = 0;
+    BODY->animation.slots[3].weightOut = 0;
     BODY->animation.slots[3].flags = 0x1205;
-    BODY->animation.slots[4].f08 = 0;
-    BODY->animation.slots[4].f10 = 0;
+    BODY->animation.slots[4].weightIn = 0;
+    BODY->animation.slots[4].weightOut = 0;
     animResetFramestates(&BODY->animation);
 }
 
@@ -685,9 +686,9 @@ void enumerateAlivePlayers(void);
 static inline void easeLastAnimation(Player *p, float t)
 {
     if (p->animation.count >= 5) {
-        p->animation.slots[p->animation.count - 1].f14 = t;
-        if (p->animation.slots[p->animation.count - 1].f10 > 1.0f)
-            p->animation.slots[p->animation.count - 1].f10 = 1.0f;
+        p->animation.slots[p->animation.count - 1].weightOutStep = t;
+        if (p->animation.slots[p->animation.count - 1].weightOut > 1.0f)
+            p->animation.slots[p->animation.count - 1].weightOut = 1.0f;
     }
 }
 

@@ -85,7 +85,7 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
                 float turn = abs(dir - heading) * (1.0f / 5500.0f);
                 if (turn > 1.0f)
                     turn = 1.0f;
-                animation.slots[5].f18 += turn * 0.99999995f;
+                animation.slots[5].position += turn * 0.99999995f;
             }
             heading = lerpShortRot(heading, dir, 0.2f, -1.0f, -1.0f);
         } else if (mode != 3) {
@@ -155,7 +155,7 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
             walkBlend += 0.1f;
             if (walkBlend > 1.0f) {
                 walkBlend = 1.0f;
-                animation.slots[0].f18 = 0.0f;
+                animation.slots[0].position = 0.0f;
             }
         } else {
             walkBlend -= 0.1f;
@@ -175,9 +175,9 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
         }
         if (walkSpeed - speed < -0.05f)
             speed = walkSpeed + 0.05f;
-        animation.slots[1].f08 = animation.slots[1].f10 = walkBlend;
-        animation.slots[2].f08 = animation.slots[2].f10 = walkBlend * (speed - (0.3 + 0.15)) * 3.0;
-        animation.slots[3].f08 = animation.slots[3].f10 = walkBlend * (speed - 0.7) * 3.0;
+        animation.slots[1].weightIn = animation.slots[1].weightOut = walkBlend;
+        animation.slots[2].weightIn = animation.slots[2].weightOut = walkBlend * (speed - (0.3 + 0.15)) * 3.0;
+        animation.slots[3].weightIn = animation.slots[3].weightOut = walkBlend * (speed - 0.7) * 3.0;
         walkSpeed = speed;
         int yaw = -netGetCameraYaw(slot);
         Point3 push;
@@ -194,9 +194,9 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
         vel.x = 0.0f;
         vel.y = 0.0f;
         walkBlend = 0.0f;
-        animation.slots[1].f08 = animation.slots[1].f10 = 0.0f;
-        animation.slots[2].f08 = animation.slots[2].f10 = 0.0f;
-        animation.slots[3].f08 = animation.slots[3].f10 = 0.0f;
+        animation.slots[1].weightIn = animation.slots[1].weightOut = 0.0f;
+        animation.slots[2].weightIn = animation.slots[2].weightOut = 0.0f;
+        animation.slots[3].weightIn = animation.slots[3].weightOut = 0.0f;
     } else if (mode == 2) {
         vel.x = icos(heading) * 300.0f;
         vel.y = isin(heading) * 300.0f;
@@ -302,7 +302,7 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
         groundTime = 15;
         if (inAir) {
             footFallSound();
-            animation.slots[animation.count - 1].f14 = -0.0583333299f;
+            animation.slots[animation.count - 1].weightOutStep = -0.0583333299f;
             action = PLAYER_IDLE;
             f471 = 0;
             inAir = 0;

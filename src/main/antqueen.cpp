@@ -379,18 +379,18 @@ void AntQueen::addTurnAnimation()
             resourceMap *r = resources;
             AnimData *a = animation.slots[i].anim;
             if (a == r[22].anim || a == r[8].anim)
-                animation.slots[i].f08 = x;
+                animation.slots[i].weightIn = x;
             else if (a == r[23].anim || a == r[9].anim)
-                animation.slots[i].f08 = 0.0f;
+                animation.slots[i].weightIn = 0.0f;
         }
     } else {
         for (int i = 0; i < animation.count; i++) {
             resourceMap *r = resources;
             AnimData *a = animation.slots[i].anim;
             if (a == r[22].anim || a == r[8].anim)
-                animation.slots[i].f08 = 0.0f;
+                animation.slots[i].weightIn = 0.0f;
             else if (a == r[23].anim || a == r[9].anim)
-                animation.slots[i].f08 = -x;
+                animation.slots[i].weightIn = -x;
         }
     }
 }
@@ -402,7 +402,7 @@ void AntQueen::subTurnAnimation()
         resourceMap *r = resources;
         AnimData *a = animation.slots[i].anim;
         if (a == r[22].anim || a == r[8].anim || a == r[23].anim || a == r[9].anim)
-            animation.slots[i].f0C = -0.033333333f;
+            animation.slots[i].weightInStep = -0.033333333f;
     }
 }
 

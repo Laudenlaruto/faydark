@@ -170,8 +170,6 @@ extern char recallOn;
 extern char helpMessageOn;
 extern char multiHelpMessageOn[4];
 extern char particlesPaused;
-extern const char D_0046C570[];         // "gameclear\n"
-extern const char D_00484CE0[];         // "game.cc"
 void _listCheckAllIntegrity(const char *file, int line);
 void soundStartMusic(char *name, int flags);
 void soundFadeStream(int stream);
@@ -566,12 +564,12 @@ void gameSetObjectVis()
 // the integrity checks of the lists, the heap and the stack are run along the way.
 void gameClear(int full)
 {
-    scePrintf(D_0046C570);
-    _listCheckAllIntegrity(D_00484CE0, 0x1B4);
-    memCheckHeapReal(D_00484CE0, 0x1B5);
-    _engineCheckStack(D_00484CE0, 0x1B6);
-    memCheckHeapReal(D_00484CE0, 0x1B9);
-    _engineCheckStack(D_00484CE0, 0x1BA);
+    scePrintf("gameclear\n");
+    _listCheckAllIntegrity("game.cc", 0x1B4);
+    memCheckHeapReal("game.cc", 0x1B5);
+    _engineCheckStack("game.cc", 0x1B6);
+    memCheckHeapReal("game.cc", 0x1B9);
+    _engineCheckStack("game.cc", 0x1BA);
     hudFinishGold();
     hudClearInfoMessage();
     shopActiveFrame = -10000;
@@ -597,9 +595,9 @@ void gameClear(int full)
     floorClear();
     cdClear();
     P_Clear();
-    _listCheckAllIntegrity(D_00484CE0, 0x1DE);
+    _listCheckAllIntegrity("game.cc", 0x1DE);
     objectClear();
-    _listCheckAllIntegrity(D_00484CE0, 0x1E0);
+    _listCheckAllIntegrity("game.cc", 0x1E0);
     drawListClear();
     P_Clear();
     if (world)
@@ -622,8 +620,8 @@ void gameClear(int full)
     gamePause = 0;
     playerClearSpellEffect();
     world = 0;
-    _listCheckAllIntegrity(D_00484CE0, 0x247);
-    _engineCheckStack(D_00484CE0, 0x248);
+    _listCheckAllIntegrity("game.cc", 0x247);
+    _engineCheckStack("game.cc", 0x248);
     blockAllocInit();
 }
 

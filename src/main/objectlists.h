@@ -14,9 +14,6 @@ extern int mediumListCycle;
 extern int objectIgnoreFlags;
 extern int ra;                          // return address of the last objectCheck call, for __assert
 extern GameObject *(*userCreateByNameFunction)(char *, Point3, short, char **);
-extern const char D_00461E50[];         // "object.cc"
-extern const char D_00461E60[];         // "o->gridReference.next"
-extern const char D_00461E78[];         // "VALIDPTR(o->gridReference.next)"
 void __assert(const char *file, unsigned line, const char *expr, int ra);
 void objectIterateGrid(void (*f)(GameObject *));
 extern "C" int strncmp(const char *, const char *, unsigned int);
@@ -25,9 +22,6 @@ extern "C" int atoi(const char *);
 extern "C" double atof(const char *);
 extern const char _ctype_[];
 #define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
-extern char D_00483AE8[];               // "name" (writable, like "action")
-extern char D_00483AF0[];               // "action" (writable: the tag lookup lower-cases its key in place)
-extern const char D_00483AF8[];         // "not%s"
 extern GameObject *currentRunningObject;
 extern "C" int sprintf(char *, const char *, ...);
 int scriptStart(char *name);

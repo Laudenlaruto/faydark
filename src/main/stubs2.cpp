@@ -170,14 +170,8 @@ void npcLookAtCamera()
     }
 }
 
-struct SoundLumpName {
-    char c[11];
-};
-extern SoundLumpName D_00476198; // "interfac.lmp"
-extern SoundLumpName D_004761A8; // "sel_fr.lmp"
-extern SoundLumpName D_004761B8; // "sel_ge.lmp"
-extern SoundLumpName D_004761C8; // "sel_en.lmp"
-extern SoundLumpName playerSelectSoundLump;
+extern "C" char *strcpy(char *, const char *);
+extern char playerSelectSoundLump[];    // the lump of the voices, by language
 extern char firstTime_00486D88;
 extern char language;
 extern Camera *gameCam;
@@ -196,14 +190,14 @@ void playerSelectionStart()
     gameCam->SetMode(0);
     Point3 dir(0.0f, 0.0f, -1.0f);
     lightPushSceneLights(dir, 0x80, 0, 0, 0x80, 0, 0, 0, 0, 0x80);
-    lumpLoad((char *)&D_00476198);
+    lumpLoad("interfac.lmp");
     if (language == 3)
-        playerSelectSoundLump = D_004761A8;
+        strcpy(playerSelectSoundLump, "sel_fr.lmp");
     else if (language == 4)
-        playerSelectSoundLump = D_004761B8;
+        strcpy(playerSelectSoundLump, "sel_ge.lmp");
     else
-        playerSelectSoundLump = D_004761C8;
-    lumpLoad((char *)&playerSelectSoundLump);
+        strcpy(playerSelectSoundLump, "sel_en.lmp");
+    lumpLoad(playerSelectSoundLump);
     engineAddTask(playerSelectionTask, 9, "playerSelection", 1);
     playerSelRunning = 1;
 }
@@ -232,44 +226,49 @@ void initJumpEffect()
     *dst = r;
 }
 
-struct NamePadExtras {
-    unsigned char c[29];
-};
-extern NamePadExtras D_00476848; // punctuation offered after the letters and digits
 extern int nameGridCount;
 extern int nameGridW;
 extern unsigned char fontGrid[];
 
 void initNamePad()
 {
-    NamePadExtras extras = D_00476848;
+    // the letters with accents, offered after the plain ones and the digits (Latin-1: A, A, E, E, O, O, U, sharp s, then the small ones)
+    unsigned char extras[] = "\301\304\310\311\323\326\334\337\340\341\342\344\347\350\351\352\354\355\357\361\362\363\364\366\371\372\373\374";
     nameGridCount = 0;
     for (int i = 0; i < 26; i++)
         fontGrid[nameGridCount++] = 'a' + i;
     for (int j = 0; j < 10; j++)
         fontGrid[nameGridCount++] = '0' + j;
     int k = 0;
-    if (extras.c[0]) {
+    if (extras[0]) {
         do {
-            fontGrid[nameGridCount++] = extras.c[k];
+            fontGrid[nameGridCount++] = extras[k];
             k++;
-        } while (extras.c[k]);
+        } while (extras[k]);
     }
     nameGridW = 10;
 }
 
-struct LightInfoTable {
-    float f[96];
-};
-extern LightInfoTable D_00476618; // default light table
 extern float lightInfo[];
 
 void initLightInfo()
 {
-    LightInfoTable tmp = D_00476618;
+    // ten lights of eight numbers; retail's table has room for two more
+    float tmp[96] = {
+        345.0f, 320.0f, 61.0f, 71.0f, 44.0f, 20.0f, 20.0f, 33.0f,
+        -508.0f, 168.0f, 74.0f, 74.0f, 72.0f, 30.0f, 30.0f, 30.0f,
+        336.0f, 9.0f, 84.0f, 99.0f, 72.0f, 21.0f, 20.0f, 23.0f,
+        335.0f, 5.0f, 57.0f, 69.0f, 57.0f, 30.0f, 33.0f, 33.0f,
+        342.0f, 16.0f, 63.0f, 66.0f, 66.0f, 29.0f, 30.0f, 30.0f,
+        309.0f, 14.0f, 92.0f, 95.0f, 87.0f, 31.0f, 32.0f, 31.0f,
+        334.0f, 319.0f, 90.0f, 90.0f, 90.0f, 28.0f, 30.0f, 32.0f,
+        315.0f, -26.0f, 89.0f, 89.0f, 89.0f, 31.0f, 30.0f, 30.0f,
+        317.0f, -36.0f, 85.0f, 85.0f, 85.0f, 35.0f, 35.0f, 35.0f,
+        -27.0f, -37.0f, 91.0f, 90.0f, 90.0f, 30.0f, 31.0f, 23.0f,
+    };
     for (int i = 0; i < 10; i++)
         for (int j = 0; j < 8; j++)
-            lightInfo[i * 8 + j] = tmp.f[i * 8 + j];
+            lightInfo[i * 8 + j] = tmp[i * 8 + j];
 }
 
 extern char hairStyleSetting[];

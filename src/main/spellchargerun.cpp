@@ -48,7 +48,7 @@ void SpellCharge::run(Point3 p, short heading)
         if (c->flags & 0x40) {
             if (hit) {
                 c->action = PLAYER_STUNNED;
-                c->animation.slots[3].f14 = -0.05833333f;
+                c->animation.slots[3].weightOutStep = -0.05833333f;
                 playerPlaySound(c->slot, 12);
                 animAddOneShot(&c->animation, (AnimationHeader *)c->resources[player[c->slot].animSet * 13 + 15].anim, 0.1f, 0.1f, 10);
                 c->msg_hurt(2.0f, c, 0);

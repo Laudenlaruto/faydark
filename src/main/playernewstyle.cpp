@@ -35,12 +35,12 @@ void Player::runNewStyleSpells(struct pad *p)
     vfn16(at);
     if (!(p->buttons & player[slot].spellButtons) || action != PLAYER_SPECIAL_ATTACK || player[slot].energy.current <= 0.0f) {
         int comp = animFindComponentWithFlags(&animation, 0x8000);
-        if (comp < 0 || animation.slots[comp].f08 >= 1.0f) {
+        if (comp < 0 || animation.slots[comp].weightIn >= 1.0f) {
             spellAlphaInc[slot] = -1;
             lightInc[slot] = -0.05f;
             if (comp >= 0) {
-                animation.slots[comp].f10 = minF(animation.slots[comp].f10, 1.0f);
-                animation.slots[comp].f14 = -0.05833333f;
+                animation.slots[comp].weightOut = minF(animation.slots[comp].weightOut, 1.0f);
+                animation.slots[comp].weightOutStep = -0.05833333f;
             }
             castStage = 0;
             if (action == PLAYER_SPECIAL_ATTACK)

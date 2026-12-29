@@ -14,9 +14,6 @@ struct SaveTail {
     char data[4];
 };
 extern char ramSlot[];
-extern char D_0081E2B0[];
-extern PackRec D_00839850[];
-extern char D_00839AD8[];
 extern Camera *gameCam;
 int jumpGateSaveFootPrint(void);
 extern "C" unsigned int strlen(const char *s);

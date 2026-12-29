@@ -26,9 +26,6 @@ public:
     void set();
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 76/82 identical. Only $f14 and $f15 are swapped (45.0 and 0.4615, two stores each). The fields are set in ascending order
-// as in LavaTractor::set, which matches.
 // The boat's mass, drag and hull tuning.
 void SkulBoat::set()
 {
@@ -54,6 +51,7 @@ void SkulBoat::set()
     f2FC = 1.099999905f;
     f3B0 = 40.0f;
     f3B4 = 2.0f;
+    f384 = 0;
     f918 = 0.46153844f;
     f91C = 90000.0f;
     f920 = 5000.0f;
@@ -67,10 +65,8 @@ void SkulBoat::set()
     f810 = &f928;
     f814 = &f918;
     f38C = 1.0f;
-    f384 = 0;
     f388 = 0;
     f3E8 = 0;
     f390 = 1.0f;
     f394 = 0.04999999702f;
 }
-#endif

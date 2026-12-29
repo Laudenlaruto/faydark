@@ -138,8 +138,8 @@ void executeAction(Action *a)
                                 animRemove(anim, (AnimationHeader *)anim->slots[c].anim, 0.0f);
                                 if (anim->count > 0) {
                                     animComponent *last = &anim->slots[anim->count - 1];
-                                    last->f18 = maxF(0.0f, last->f18);
-                                    last->f08 = maxF(1.0f, last->f08);
+                                    last->position = maxF(0.0f, last->position);
+                                    last->weightIn = maxF(1.0f, last->weightIn);
                                 }
                             }
                         }
@@ -165,9 +165,9 @@ void executeAction(Action *a)
                                     AnimationState *anim = &dialogActor->animation;
                                     animAddToEnd(anim, idle, 3);
                                     animComponent *last = &anim->slots[anim->count - 1];
-                                    last->f08 = 0.0f;
-                                    last->f0C = 0.033333333f;
-                                    last->f18 += 30.0f;
+                                    last->weightIn = 0.0f;
+                                    last->weightInStep = 0.033333333f;
+                                    last->position += 30.0f;
                                 }
                             } else {
                                 AnimationHeader *talk = objectFindAnimation(dialogActor, "talk");
@@ -176,7 +176,7 @@ void executeAction(Action *a)
                                     if (idle) {
                                         float wait = size * 0.000072916701f * 60.0f + 30.0f;
                                         animAddTransitionTo(&dialogActor->animation, idle, 0.4f, 3);
-                                        dialogActor->animation.slots[dialogActor->animation.count - 1].f18 = -wait;
+                                        dialogActor->animation.slots[dialogActor->animation.count - 1].position = -wait;
                                     }
                                 }
                             }
@@ -396,7 +396,7 @@ float advanceFrame(float time)
             int played = soundGetStreamAmountPlayed(2);
             if (played != lastAmountPlayed) {
                 float sound = (played - 0x400) * 0.000072916701f;
-                float pos = anim->slots[c].f18 * 0.016666666f;
+                float pos = anim->slots[c].position * 0.016666666f;
                 pos -= 0.07f;
                 lastAmountPlayed = played;
                 if (fabsf(sound - pos) < 0.02f)
@@ -408,7 +408,7 @@ float advanceFrame(float time)
             }
             if (correction != 0.0f) {
                 for (int i = 0; i < anim->count; i++)
-                    anim->slots[i].f18 += correction;
+                    anim->slots[i].position += correction;
             }
         }
     }

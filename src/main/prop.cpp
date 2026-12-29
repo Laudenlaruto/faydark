@@ -553,14 +553,9 @@ void fxRunWeapon(item::description *d, _modelHeader *m, fxWeaponState *st, Point
 void matRot(Matrix34 *m, int axis, short angle);
 void matScale(Matrix34 *m, float x, float y, float z);
 extern char modelClippingOn;
-struct AmbientOffset {
-    short v[4];
-};
 struct SparkColor {
     int r, g, b, a;
 };
-extern AmbientOffset D_00483B78[];      // the ambient offset of a missile
-extern SparkColor D_00462180[];         // the color of its sparkles
 
 // A missile: its matrix (spun by fFA..fFE when set), the ambient light, then either the model of the object it
 // follows (its shadow position used as the origin) or the weapon effect; the model is drawn and, for kinds 2, 5 and 6
@@ -573,14 +568,14 @@ void MissileWeapon::msg_draw()
     if (fFA)
         matRot(&mat, fFE, fFC);
     modelSetHalo(0, 0);
-    AmbientOffset amb = D_00483B78[0];
+    short amb[4] = {32, 32, 32, 0};     // the ambient offset of a missile
     if (levelFlags & 0x100) {
-        amb.v[0] = 0x28;
-        amb.v[1] = 0x28;
-        amb.v[2] = 0x28;
-        amb.v[3] = 0x3C;
+        amb[0] = 0x28;
+        amb[1] = 0x28;
+        amb[2] = 0x28;
+        amb[3] = 0x3C;
     }
-    lightSetAmbientOffset(amb.v);
+    lightSetAmbientOffset(amb);
     if (f124.first) {
         Creature *c = (Creature *)f124.first->object;
         _modelHeader *model = c->getModel();
@@ -612,7 +607,7 @@ void MissileWeapon::msg_draw()
     if (!f124.first) {
         int kind = fD0;
         if (kind == 2 || kind == 5 || kind == 6) {
-            SparkColor color = D_00462180[0];
+            SparkColor color = {255, 100, 50, 128};
             if (kind != 2) {
                 color.r = 50;
                 color.g = 100;
@@ -856,15 +851,9 @@ void CosmeticPropAnim::msg_draw()
     modelDraw((_modelHeader *)f5C, (_texture *)f60, 1, pos, &mat, &anim, f90, 0, 0);
 }
 
-struct HaloEntry {              // the first half of a HaloDef
-    char pad00[3];
-    unsigned char r;            // 0x03
-    float size;                 // 0x04
-};
-
-// msg_draw's function-local `static HaloEntry halos` (a single 8-byte halo in small data, only `r` is ever set); a
+// msg_draw's function-local `static HaloDef halos` (a single 8-byte halo in small data, only its strength is ever set); a
 // local static here is placed 0x4000 off by tools/place_data.py (see the stepChange note in gameobject.cpp).
-extern HaloEntry pokeHalo asm("halos.1192");
+extern HaloDef pokeHalo asm("halos.1192");
 
 // Draws the model (f4C, texture f50) with its shadow; for a few frames after being poked it pulses a halo.
 void UserParamProp::msg_draw()
@@ -872,8 +861,8 @@ void UserParamProp::msg_draw()
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading + 0x4000);
     if (frameNm - 3 < f168) {
-        pokeHalo.r = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
-        modelSetHalo((HaloDef *)&pokeHalo, 1);
+        pokeHalo.color[3] = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
+        modelSetHalo(&pokeHalo, 1);
     }
     _drawRecord *rec = modelDrawShadow((_modelHeader *)f4C, 1, &mat, &anim, 0);
     modelDraw((_modelHeader *)f4C, (_texture *)f50, 1, pos, &mat, &anim, f160, rec, 0);
@@ -886,7 +875,6 @@ void UserParamProp::msg_run()
     f15C = objectActiveProcessing(this, f15C, 0x1E0);
 }
 
-extern const char D_00483BA0[];     // "action"
 void animRandomizeTime(AnimationState *a);
 void objectRemoveQuotations(char *s);
 // A prop the level designer sets up with tags: model and texture from "name" (or "rname", or "lump" +
@@ -894,7 +882,7 @@ void objectRemoveQuotations(char *s);
 UserParamProp::UserParamProp(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
 {
     heading = h;
-    if (findTagString((char *)D_00483BA0, 0))
+    if (findTagString("action", 0))
         flags |= 0x100000;
     if (findTagInt("noCollide", 0))
         flags |= 1;
@@ -1181,7 +1169,7 @@ int ItemProp::msg_load(char *buf)
     return buf - start;
 }
 
-extern HaloEntry itemHalo asm("halos.1292");
+extern HaloDef itemHalo asm("halos.1292");
 
 // Draws the item model; while it was just poked, or has a proxy glow, it pulses a halo, and a legendary-looking item
 // (flag 0x10000000) shows a flashing sprite for the first 30 frames of every 256.
@@ -1190,8 +1178,8 @@ void ItemProp::msg_draw()
     if (!(f140 & 1))
         matMakeTransYaw(&f110, pos, heading + 0x4000);
     if (frameNm - 3 < f104 || (contents.entry->flags2 & 0x8000000000LL)) {
-        itemHalo.r = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
-        modelSetHalo((HaloDef *)&itemHalo, 1);
+        itemHalo.color[3] = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
+        modelSetHalo(&itemHalo, 1);
     } else {
         item::setupHalo(&contents, 5.0f);
     }
@@ -1208,7 +1196,7 @@ void ItemProp::msg_draw()
     modelResetOptionalParams();
 }
 
-extern HaloEntry physHalo asm("halos.1170");
+extern HaloDef physHalo asm("halos.1170");
 void matScale(Matrix34 *m, float s);
 void matTrans(Matrix34 *m, float x, float y, float z);
 
@@ -1232,8 +1220,8 @@ void PhProp::msg_draw()
     matTrans(&f110, -fF0.x, -fF0.y, -fF0.z);
     if (glows) {
         if (frameNm - 3 < f104 || (contents.entry->flags2 & 0x8000000000LL)) {
-            physHalo.r = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
-            modelSetHalo((HaloDef *)&physHalo, 1);
+            physHalo.color[3] = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
+            modelSetHalo(&physHalo, 1);
         } else {
             item::setupHalo(&contents, 5.0f);
         }

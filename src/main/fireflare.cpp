@@ -1,10 +1,6 @@
 // FireFlare (main/FireFlare): the boulder a fire flare throws.
 #include "creature.h"
 
-struct AmbientOffset {
-    short v[4];
-};
-extern AmbientOffset D_004862C0[];
 void lightSetAmbientOnly();
 void objectAddToRunList(GameObject *o);
 class Skill;
@@ -40,8 +36,8 @@ void FireFlare::msg_draw()
 {
     Matrix34 m;
     if (!hidden) {
-        AmbientOffset off = D_004862C0[0];
-        lightSetAmbientOffset(off.v);
+        short off[4] = {200, 0, -150, 50};
+        lightSetAmbientOffset(off);
         lightSetAmbientOnly();
         matMakeTransYawScale(&m, pos, 0, 0.850001f);
         _modelHeader *vif = (_modelHeader *)lumpFindResource("fx.lmp", "boulder.vif");

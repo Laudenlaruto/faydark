@@ -205,6 +205,6 @@ void scriptTask()
 
 void scriptInit()
 {
-    engineAddTask(scriptTask, 0x7D, (char *)D_00485090, 0);
+    engineAddTask(scriptTask, 0x7D, "Script", 0);
     curScriptPtr = 0;
 }

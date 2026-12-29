@@ -347,15 +347,13 @@ int amxSaveEndConfig(__amx *amx, int *params)
     return 0;
 }
 
-extern const char D_00483A28[]; // "fx.lmp"
-extern const char D_004615A8[]; // "spel_cas_curelw.anm"
 struct AnimationHeader;
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 
 // Plays the cure sound on the first player and tops up every player whose health is above zero.
 int amxHealPlayer(__amx *amx, int *params)
 {
-    soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00483A28, (char *)D_004615A8), (GameObject *)player[0].flags, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_curelw.anm"), (GameObject *)player[0].flags, 1.0f);
     for (int i = 0; i < nmPlayers; i++) {
         PlayerVitals *v = &player[i].vitals;
         if (v->health > 0.0f)
@@ -530,8 +528,6 @@ struct _cutscene;
 void cutStartScene(_cutscene *c, char *name);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 extern char levelName[];
-extern const char D_00483A08[]; // "%s.lmp"
-extern const char D_00483A20[]; // "%s.cut"
 
 // Starts the cutscene named by the script, from the current level's lump.
 int amxCutscene(__amx *amx, int *params)
@@ -545,8 +541,8 @@ int amxCutscene(__amx *amx, int *params)
     } l;
     amx_GetAddr(amx, params[1], &l.addr);
     amx_GetString(l.name, l.addr);
-    sprintf(l.lump, D_00483A08, levelName + 0x51);
-    sprintf(l.cut, D_00483A20, l.name);
+    sprintf(l.lump, "%s.lmp", levelName + 0x51);
+    sprintf(l.cut, "%s.cut", l.name);
     cutStartScene((_cutscene *)lumpFindResource(l.lump, l.cut), l.cut);
     return 0;
 }
@@ -595,7 +591,6 @@ struct LumpEntry {
 void *lumpLoad(char *name);
 LumpEntry *lumpFind(void *lump, char *name);
 void DLG_StartDialog(char *name, DlgPacket *pkt, int extra1, int extra2);
-extern const char D_00483A00[]; // "%s.dbin"
 
 #include "animationstate.h"
 class UserParamProp : public GameObject {
@@ -608,7 +603,6 @@ void animAdd(AnimationState *a, AnimationHeader *h, int mode);
 void animSetToEnd(AnimationState *a);
 void animResetFramestates(AnimationState *a);
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
-extern const char D_00483A10[]; // "lump"
 
 // Starts the animation named by the script on a prop: replaces its state outright when the mode is -1, else blends to it.
 int amxStartPropAnim(__amx *amx, int *params)
@@ -626,11 +620,11 @@ int amxStartPropAnim(__amx *amx, int *params)
     if (params[3] == -1) {
         AnimationState *st = &((UserParamProp *)o)->anim;
         animInitState(st);
-        animAdd(st, (AnimationHeader *)lumpFindResource(o->findTagString((char *)D_00483A10, 0), l.name), 6);
+        animAdd(st, (AnimationHeader *)lumpFindResource(o->findTagString("lump", 0), l.name), 6);
         animSetToEnd(st);
         animResetFramestates(st);
     } else {
-        AnimationHeader *h = (AnimationHeader *)lumpFindResource(o->findTagString((char *)D_00483A10, 0), l.name);
+        AnimationHeader *h = (AnimationHeader *)lumpFindResource(o->findTagString("lump", 0), l.name);
         animAddTransitionTo(&((UserParamProp *)o)->anim, h, 0.3f, params[3]);
     }
     return 0;
@@ -799,15 +793,14 @@ int amxStartDialog(__amx *amx, int *params)
     } l;
     amx_GetAddr(amx, params[1], &l.addr);
     amx_GetString(l.name, l.addr);
-    sprintf(l.dbin, D_00483A00, l.name);
-    sprintf(l.lump, D_00483A08, levelName + 0x51);
+    sprintf(l.dbin, "%s.dbin", l.name);
+    sprintf(l.lump, "%s.lmp", levelName + 0x51);
     LumpEntry *e = lumpFind(lumpLoad(l.lump), l.dbin);
     DLG_StartDialog(l.name, e->data, params[2], params[3]);
     return 0;
 }
 
 extern char netNetworkMode;
-extern const char D_00483A18[]; // "noZone3"
 unsigned short *textGetString(char *key);
 int netGetLocalPlayerNm(int idx);
 void hudSetInfoMessage(unsigned short *msg, int time, int who, char flag);
@@ -818,7 +811,7 @@ static inline int zonePreventBody(void)
     if (netNetworkMode && activePlayer != -1) {
         if (player[activePlayer].tail.zonePrevent != 0) {
             if (netPlayerIsLocal(activePlayer))
-                hudSetInfoMessage(textGetString((char *)D_00483A18), 180, netGetLocalPlayerNm(0), 0);
+                hudSetInfoMessage(textGetString("noZone3"), 180, netGetLocalPlayerNm(0), 0);
             return 1;
         }
         player[activePlayer].tail.zonePrevent = 900;
@@ -917,14 +910,10 @@ struct ScriptArgs {         // the running script object, as far as its argument
 };
 extern ScriptArgs *currentRunningObject;
 extern "C" int strncmp(const char *a, const char *b, unsigned int n);
-extern const char D_00483A40[]; // "level="
 void gameNetKick(int keep);
 extern "C" unsigned int strlen(const char *s);
 extern "C" char *strcat(char *dst, const char *src);
 extern "C" int atoi(const char *s);
-extern const char D_004615C0[]; // "orientation="
-extern const char D_00483A48[]; // " - "
-extern const char D_004615D0[]; // "NO ORIENTATION"
 
 // Names the next world and picks its starting orientation from the script's "orientation=" argument (-1 when there is none).
 void doNewWorld(char *name)
@@ -936,7 +925,7 @@ void doNewWorld(char *name)
     if (currentRunningObject) {
         char **p = currentRunningObject->argv;
         while (*p) {
-            if (strncmp(*p, D_004615C0, 12) == 0) {
+            if (strncmp(*p, "orientation=", 12) == 0) {
                 found = 1;
                 levelName[0x50] = atoi(*p + 12);
             }
@@ -945,8 +934,8 @@ void doNewWorld(char *name)
     }
     if (!found) {
         if (strlen(text))
-            strcat(text, D_00483A48);
-        strcat(text, D_004615D0);
+            strcat(text, " - ");
+        strcat(text, "NO ORIENTATION");
         levelName[0x50] = -1;
     }
 }
@@ -958,7 +947,7 @@ int amxNewWorldParameter(__amx *amx, int *params)
 {
     char **p = currentRunningObject->argv;
     while (*p) {
-        if (strncmp(*p, D_00483A40, 6) == 0) {
+        if (strncmp(*p, "level=", 6) == 0) {
             gameNetKick(0);
             doNewWorld(*p + 6);
             return 0;

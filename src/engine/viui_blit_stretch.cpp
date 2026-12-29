@@ -12,9 +12,11 @@ enum VIUITexId {};
 enum VIAlphaBlendMode {};
 enum VIResourceType {};
 
+enum VIUIIcon {};
+
 struct VIUITexture {
     VIUITexId id;               // 0x00
-    int name;                   // 0x04
+    VIUIIcon name;              // 0x04
     int x;                      // 0x08
     int y;                      // 0x0C
     int width;                  // 0x10
@@ -65,8 +67,6 @@ public:
     VIDictionary *dictionary;   // 0x50
 };
 
-#ifdef NONMATCHING
-// 67/71: one load and one store in another place.
 int VIUI::StretchBlitEx(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBlendMode mode, float alpha)
 {
     char name[64];
@@ -83,7 +83,6 @@ int VIUI::StretchBlitEx(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBl
         return -1;
     return raster->StretchBlit(index, 0, at, size, from, fromSize, mode, alpha);
 }
-#endif
 
 int VIUI::Blit(int name, VIVect2I at, VIVect2I from, VIVect2I size, VIAlphaBlendMode mode, float alpha, unsigned int flags)
 {

@@ -116,8 +116,6 @@ int VILoader::OpenResourceFile(int archive, const char *name, VIScene &scene)
     return 0;
 }
 
-#ifdef NONMATCHING
-// Not retail's code yet.
 // Reads start and end at what the device can do.
 int VILoader::Align(VILoaderTrans &transfer)
 {
@@ -127,12 +125,11 @@ int VILoader::Align(VILoaderTrans &transfer)
     int unit = archive.file.AsynchAlignment();
     int extra = transfer.offset % unit;
     transfer.alignedTo += extra;
-    transfer.size += extra;
     transfer.offset -= (unsigned int)extra;
+    transfer.size += extra;
     unsigned int rest = transfer.alignedTo % unit;
     if (rest)
         rest = unit - rest;
     transfer.alignedTo += rest;
     return 0;
 }
-#endif

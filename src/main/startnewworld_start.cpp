@@ -17,10 +17,6 @@ extern int commEnable;
 extern int coreLevelCommentTimer;
 extern int coreHeadsetResetTimer;
 extern struct _worldHeader *world;
-extern char D_0047AAB0[];
-extern char D_004866A0[];
-extern char D_004866A8[];
-extern char D_004866B0[];
 extern "C" char *strcpy(char *a, const char *b);
 extern "C" unsigned int strlen(const char *s);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
@@ -65,9 +61,9 @@ void startNewWorld()
     char buf[0x100];
     int act;
     int i;
-    _engineCheckStack(D_004866A0, 0x11D);
+    _engineCheckStack("core.cc", 0x11D);
     if (levelName[0x51]) {
-        void *task = engineTaskActive(D_0047AAB0);
+        void *task = engineTaskActive("deathTask");
         if (!task) {
             gameGetFullLevelName(buf);
             if (MC_SaveLevelEntities(buf)) {
@@ -77,14 +73,14 @@ void startNewWorld()
             }
         }
     }
-    _engineCheckStack(D_004866A0, 0x12E);
+    _engineCheckStack("core.cc", 0x12E);
     act = 0;
     if (!frontEndRunning)
         act = MC_SetActByLevelName(levelName);
     MC_CheckPlayerImportOrChange();
     playerSelectionEnforce();
     if (levelName[0xA1])
-        sprintf(levelName + 0xF2, D_004866A8, levelName + 0x51, levelName + 0xA1);
+        sprintf(levelName + 0xF2, "%s_%s", levelName + 0x51, levelName + 0xA1);
     else
         strcpy(levelName + 0xF2, levelName + 0x51);
     int len = strlen(levelName);
@@ -104,9 +100,9 @@ void startNewWorld()
     levelName[0x50] = -2;
     levelName[0xF1] = c;
     soundDisable(0.05f);
-    _engineCheckStack(D_004866A0, 0x15D);
+    _engineCheckStack("core.cc", 0x15D);
     gameLoadWorld(levelName + 0x51);
-    _engineCheckStack(D_004866A0, 0x15F);
+    _engineCheckStack("core.cc", 0x15F);
     if (playerRecalled) {
         for (i = 0; i < nmPlayers; i++) {
             playerStartPos[i].x = recallPos[i].x;
@@ -124,13 +120,13 @@ void startNewWorld()
                 playerStartYaw[i] += 0x1F40;
                 playerStartPos[i].z = worldFindHeight(world, playerStartPos[i], 12.0f);
             }
-            scePrintf(D_004866B0, vitalsOf(player, i)->health);
+            scePrintf("    %f\n", vitalsOf(player, i)->health);
             if (vitalsOf(player, i)->health > 0.0f && netPlayerIsConnected(i)) {
                 void *m = blockAlloc(0x580);
                 if (m)
                     new (m) Player(playerStartPos[i], playerStartYaw[i], i, 0);
             }
-            if (act && MC_GetAsyncMode() != 3 && !engineTaskActive(D_0047AAB0)) {
+            if (act && MC_GetAsyncMode() != 3 && !engineTaskActive("deathTask")) {
                 strcpy(player[i].savedLevel, "None");
                 removeAllQuestsFromLog();
             }

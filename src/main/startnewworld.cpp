@@ -23,34 +23,27 @@ void textureDrawColor(_texture *tex, int x, int y, int z, unsigned int color);
 void *lumpFindResource(char *lump, char *name);
 extern int frameNm;
 extern char language;
-extern char D_0047AAD0[];
-extern char D_0047AAE0[];
-extern char D_0047AAF0[];
-extern char D_0047AB08[];
-extern char D_0047AB28[];
-extern char D_0047AB48[];
-extern char D_0047AB68[];
 
 // Shows the legal text picture for the current language over the legal screen; true once ten seconds have passed.
 int displayLegalScreen()
 {
-    textureDrawColor((_texture *)lumpFindResource(D_0047AAD0, D_0047AAE0), 0, 0, 3, 0x80808080);
+    textureDrawColor((_texture *)lumpFindResource("plegal.lmp", "legalline.tex"), 0, 0, 3, 0x80808080);
     switch (language) {
     case 0:
     case 5:
-        textureDrawColor((_texture *)lumpFindResource(D_0047AAD0, D_0047AAF0), 0, 0x100, 3, 0x80808080);
+        textureDrawColor((_texture *)lumpFindResource("plegal.lmp", "legallinebottom.tex"), 0, 0x100, 3, 0x80808080);
         break;
     case 1:
-        textureDrawColor((_texture *)lumpFindResource(D_0047AAD0, D_0047AB08), 0, 0x100, 3, 0x80808080);
+        textureDrawColor((_texture *)lumpFindResource("plegal.lmp", "legallinebottom_spanish.tex"), 0, 0x100, 3, 0x80808080);
         break;
     case 3:
-        textureDrawColor((_texture *)lumpFindResource(D_0047AAD0, D_0047AB28), 0, 0x100, 3, 0x80808080);
+        textureDrawColor((_texture *)lumpFindResource("plegal.lmp", "legallinebottom_french.tex"), 0, 0x100, 3, 0x80808080);
         break;
     case 4:
-        textureDrawColor((_texture *)lumpFindResource(D_0047AAD0, D_0047AB48), 0, 0x100, 3, 0x80808080);
+        textureDrawColor((_texture *)lumpFindResource("plegal.lmp", "legallinebottom_german.tex"), 0, 0x100, 3, 0x80808080);
         break;
     case 2:
-        textureDrawColor((_texture *)lumpFindResource(D_0047AAD0, D_0047AB68), 0, 0x100, 3, 0x80808080);
+        textureDrawColor((_texture *)lumpFindResource("plegal.lmp", "legallinebottom_italian.tex"), 0, 0x100, 3, 0x80808080);
         break;
     }
     if (frameNm > 600)
@@ -58,17 +51,14 @@ int displayLegalScreen()
     return 0;
 }
 
-extern char D_0047ABA8[];
-extern char D_0047ABB8[];
-extern char D_0047ABD0[];
 extern int skipIntro;
 extern struct pad pad[4];
 
 // Shows the studio logo; true once it has been up for five seconds or the first two pads pressed something.
 int displaySOELogo()
 {
-    textureDrawColor((_texture *)lumpFindResource(D_0047ABA8, D_0047ABB8), 0xC0, 0x14A, 3, 0x80808080);
-    textureDrawColor((_texture *)lumpFindResource(D_0047ABA8, D_0047ABD0), 0x40, 0x32, 3, 0x80808080);
+    textureDrawColor((_texture *)lumpFindResource("soelogo.lmp", "soe_splash_url.tex"), 0xC0, 0x14A, 3, 0x80808080);
+    textureDrawColor((_texture *)lumpFindResource("soelogo.lmp", "soe_splash.tex"), 0x40, 0x32, 3, 0x80808080);
     if (frameNm >= 0x12D)
         return 1;
     if (pad[0].pressed | pad[1].pressed) {
@@ -82,10 +72,6 @@ struct Menu;
 struct Font;
 extern Menu languageMenu;
 extern Font *defaultFont;
-extern char D_0047ADE0[];
-extern char D_0047ADF0[];
-extern char D_0047AE00[];
-extern char D_00486770[];
 extern char language;
 void menuDraw(int x, int y, Menu *menu, unsigned color, unsigned selColor, Font *font, _texture *tex, int sel);
 int menuRun(Menu *menu, struct pad *p, int *sel);
@@ -94,8 +80,8 @@ int menuRun(Menu *menu, struct pad *p, int *sel);
 int runLanguageMenu()
 {
     unsigned n;
-    textureDrawColor((_texture *)lumpFindResource(D_0047ADE0, D_0047ADF0), 0, 0, 0, 0x80808080);
-    menuDraw(0x140, 0x162, &languageMenu, 0x80464646, 0x80408080, defaultFont, (_texture *)lumpFindResource(D_00486770, D_0047AE00), 0);
+    textureDrawColor((_texture *)lumpFindResource("langmenu.lmp", "langmenu.tex"), 0, 0, 0, 0x80808080);
+    menuDraw(0x140, 0x162, &languageMenu, 0x80464646, 0x80408080, defaultFont, (_texture *)lumpFindResource("hud.lmp", "menulong.tex"), 0);
     n = menuRun(&languageMenu, 0, 0);
     if ((pad[0].pressed | pad[1].pressed) & 0x40) {
         switch (n) {
@@ -120,13 +106,11 @@ int runLanguageMenu()
     return 0;
 }
 
-extern char D_0047ABE0[];
-extern char D_0047ABF0[];
 
 // Shows the SB logo; true once it has been up for five seconds or one of the first two pads pressed something.
 int displaySBLogoScreen()
 {
-    textureDrawColor((_texture *)lumpFindResource(D_0047ABE0, D_0047ABF0), 0, 0, 3, 0x80808080);
+    textureDrawColor((_texture *)lumpFindResource("sblogo.lmp", "snowlogo.tex"), 0, 0, 3, 0x80808080);
     if (frameNm >= 0x12D)
         return 1;
     if (pad[0].pressed | pad[1].pressed) {
@@ -401,16 +385,12 @@ void extraSrsLinkIncluder()
 }
 
 extern "C" void exit(int status);
-extern char D_0047AE78[];
 extern char D_0047AEA0[];
 extern char *raceNames[] asm("raceNames.1194");
 extern int playerRace[] asm("playerRace.1193");
 extern int gameDifficulty;
 void playerInit(int slot, int race, char *name, signed char a, signed char b, signed char c, signed char d, char *e);
 
-struct CharClassTable {
-    int v[10];
-};
 struct CharNameTable {
     char *name[4];
 };
@@ -439,10 +419,10 @@ void initChars(int argc, char **argv)
             exit(-1);
         }
     }
-    CharClassTable classes = *(CharClassTable *)D_0047AE78;
+    int classes[10] = {0, 5, 0, 0, 0, 0, -1, -1, -1, 0};
     CharNameTable names = *(CharNameTable *)D_0047AEA0;
     for (int p = 0; p < nmPlayers; p++)
-        playerInit(p, playerRace[p], names.name[p], (signed char)classes.v[playerRace[p]], 1, -1, 0, 0);
+        playerInit(p, playerRace[p], names.name[p], (signed char)classes[playerRace[p]], 1, -1, 0, 0);
 }
 
 // Body of the loading-screen thread: draws the title, the black bars and the two scrolling layers until asked to exit.
@@ -475,7 +455,6 @@ void loadThreadMain(void *arg)
 }
 
 extern char levelName[];
-extern char D_004866A0[];
 extern "C" char *strcpy(char *a, const char *b);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" void scePrintf(const char *fmt, ...);
@@ -495,17 +474,6 @@ extern int loadFrames;
 extern int drawSizeOverEnable;
 extern LoadThreadParam loadThreadParam;
 extern char loadStack[];
-extern char D_0047AC00[];
-extern char D_0047AC10[];
-extern char D_0047AC20[];
-extern char D_0047AC30[];
-extern char D_0047AC40[];
-extern char D_0047AC50[];
-extern char D_0047AC60[];
-extern char D_0047AC70[];
-extern char D_0047AC80[];
-extern char D_0047AC90[];
-extern char D_0047ACA0[];
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" int CreateThread(LoadThreadParam *param);
 extern "C" int StartThread(int thread, void *arg);
@@ -531,31 +499,31 @@ void coreStartLoadingScreen()
         return;
     loadFrames = 0;
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-    sprintf(name, D_0047AC00, (eRandState >> 16) % 5);
+    sprintf(name, "load%d.lmp", (eRandState >> 16) % 5);
     lump = lumpLoad(name);
     _texture *title;
     switch (language) {
     case 4:
-        title = (_texture *)lumpFindResource(name, D_0047AC10);
+        title = (_texture *)lumpFindResource(name, "titleloadgr.tex");
         break;
     case 3:
-        title = (_texture *)lumpFindResource(name, D_0047AC20);
+        title = (_texture *)lumpFindResource(name, "titleloadfr.tex");
         break;
     case 2:
-        title = (_texture *)lumpFindResource(name, D_0047AC30);
+        title = (_texture *)lumpFindResource(name, "titleloadit.tex");
         break;
     case 1:
-        title = (_texture *)lumpFindResource(name, D_0047AC40);
+        title = (_texture *)lumpFindResource(name, "titleloadsp.tex");
         break;
     default:
-        title = (_texture *)lumpFindResource(name, D_0047AC50);
+        title = (_texture *)lumpFindResource(name, "titleload.tex");
         break;
     }
-    _texture *scrollmap = (_texture *)lumpFindResource(name, D_0047AC60);
-    _texture *scrollmapb = (_texture *)lumpFindResource(name, D_0047AC70);
-    _texture *blackout = (_texture *)lumpFindResource(name, D_0047AC80);
-    _texture *foregrnd = (_texture *)lumpFindResource(name, D_0047AC90);
-    _texture *foregrndb = (_texture *)lumpFindResource(name, D_0047ACA0);
+    _texture *scrollmap = (_texture *)lumpFindResource(name, "scrollmap.tex");
+    _texture *scrollmapb = (_texture *)lumpFindResource(name, "scrollmapb.tex");
+    _texture *blackout = (_texture *)lumpFindResource(name, "blackout.tex");
+    _texture *foregrnd = (_texture *)lumpFindResource(name, "foregrnd.tex");
+    _texture *foregrndb = (_texture *)lumpFindResource(name, "foregrndb.tex");
     drawSizeOverEnable = 0;
     engineDisplayDisable = 4;
     for (int n = 0; n < 3; n++) {
@@ -603,33 +571,12 @@ void coreEndLoadingScreen(void)
 
 extern Font *mediumFont;
 extern Font *smallFont;
-extern _texture *haloTexture1, *haloTexture2, *haloTexture3, *haloTexture4, *haloTexture5, *haloTexture6, *haloTexture7,
-    *haloTexture8;
+extern _texture *haloTexture1, *haloTexture2, *haloTexture3, *haloTexture4, *haloTexture5, *haloTexture6, *haloTexture7, *haloTexture8;
 extern int worldWaterBumpSpeed;
 extern char netInitState;
 extern char fromSRS;
 extern char coreLaunchSRS;
 extern char fromSRSButEnteringGame;
-extern char D_0047B048[];
-extern char D_0047B068[];
-extern char D_0047B078[];
-extern char D_0047B088[];
-extern char D_0047B098[];
-extern char D_0047B0A8[];
-extern char D_0047B0B8[];
-extern char D_0047B0D0[];
-extern char D_0047B0E0[];
-extern char D_0047B0F0[];
-extern char D_0047B100[];
-extern char D_0047B110[];
-extern char D_0047B120[];
-extern char D_004867D0[];
-extern char D_0047AFE8[];
-extern char D_0047AFF8[];
-extern char D_0047B008[];
-extern char D_0047B018[];
-extern char D_0047B028[];
-extern char D_0047B038[];
 extern "C" void __main();
 extern "C" int sceSifQueryMaxFreeMemSize();
 extern "C" int sceSifQueryTotalFreeMemSize();
@@ -720,10 +667,6 @@ extern LaunchInfo netGameLaunchInfo;
 extern char adler32[];
 extern char _srsstart[];               // where the engine's module starts (config/extra.ld: retail's name for the address of adler32)
 extern char _srsend[];
-extern char D_004866A0[];
-extern char D_004867B8[];
-extern char D_004867C0[];
-extern char D_004867C8[];
 extern void (*D_008EAB1C[])();
 extern void (*D_008EAB58[])();
 
@@ -735,7 +678,7 @@ inline int getRa()
     return ra;
 }
 
-#define assert(e, line) if (!(e)) __assert(D_004866A0, line, #e, getRa())
+#define assert(e, line) if (!(e)) __assert("core.cc", line, #e, getRa())
 
 // Leaves for the lobby program: frees what it can, loads srs.bin where it wants to be (after a block of memory was found that covers the place), runs it,
 // takes over who plays with whom, and brings the engine back.
@@ -789,7 +732,7 @@ void launchSRS()
     scePrintf("go go srs!\n");
     int ret = srs_main(netGameLaunchInfo.name, &mode, &count, peers, peerPorts, &me, locals, localPorts, netInterfaceIsUp == 0,
                        netGameLaunchInfo.password, title, netGameLaunchInfo.f127);
-    scePrintf(D_004867B8);
+    scePrintf("a!\n");
     engineDisplayDisable = 10000;
     int i;
     if (ret == 100) {
@@ -816,14 +759,14 @@ void launchSRS()
                 netGameLaunchInfo.word138[i] = peerPorts[i];
         }
     }
-    scePrintf(D_004867C0);
+    scePrintf("b!\n");
     int module = sceSifSearchModuleByName("visounddriver");
     if (module >= 0) {
         int result;
         sceSifStopModule(module, 0, 0, &result);
         sceSifUnloadModule(module);
     }
-    scePrintf(D_004867C8);
+    scePrintf("c!\n");
     scePrintf("postsrs IOP %dk %dk\n", (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
     enableMallocWrapper = 0;
     memClearMark(0);
@@ -846,13 +789,13 @@ void launchSRS()
     }
     fromSRS = 1;
     sceMcInit();
-    lumpLoad(D_004867D0);
-    haloTexture2 = (_texture *)lumpFindResource(D_004867D0, D_0047AFE8);
-    haloTexture3 = (_texture *)lumpFindResource(D_004867D0, D_0047AFF8);
-    haloTexture4 = (_texture *)lumpFindResource(D_004867D0, D_0047B008);
-    haloTexture5 = (_texture *)lumpFindResource(D_004867D0, D_0047B018);
-    haloTexture6 = (_texture *)lumpFindResource(D_004867D0, D_0047B028);
-    haloTexture7 = (_texture *)lumpFindResource(D_004867D0, D_0047B038);
+    lumpLoad("fx.lmp");
+    haloTexture2 = (_texture *)lumpFindResource("fx.lmp", "halo2.tex");
+    haloTexture3 = (_texture *)lumpFindResource("fx.lmp", "halo3.tex");
+    haloTexture4 = (_texture *)lumpFindResource("fx.lmp", "halo4.tex");
+    haloTexture5 = (_texture *)lumpFindResource("fx.lmp", "wisphalo.tex");
+    haloTexture6 = (_texture *)lumpFindResource("fx.lmp", "halo5.tex");
+    haloTexture7 = (_texture *)lumpFindResource("fx.lmp", "halo7.tex");
     lumpLock(0x32);
     MC_Reset();
     for (int k = 0; k < 4; k++)
@@ -863,7 +806,7 @@ void launchSRS()
 int main(int argc, char **argv)
 {
     engineInit(0.99999999f);
-    _engineCheckStack(D_004866A0, 0xA58);
+    _engineCheckStack("core.cc", 0xA58);
     levelName[0] = 0;
     levelName[0x51] = 0;
     levelName[0xF2] = 0;
@@ -877,33 +820,33 @@ int main(int argc, char **argv)
     item::picInit();
     MC_Init(0);
     MC_Configure();
-    scePrintf(D_0047B048, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    scePrintf("postMC %dk %dk\n", (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
     DLG_Init();
     gameobjInit();
     gameBoot();
     gameInit();
     strcpy(levelName, "faydark2");
     levelName[0x50] = -1;
-    engineAddTask(debugCheckForPauseMenuStart, 0x6E, D_0047B068, 0);
+    engineAddTask(debugCheckForPauseMenuStart, 0x6E, "warpMenu", 0);
     enginePrintTasks();
-    lumpLoad(D_0047B078);
-    lumpLoad(D_0047B088);
-    defaultFont = (Font *)lumpFindResource(D_0047B088, D_0047B098);
-    mediumFont = (Font *)lumpFindResource(D_0047B088, D_0047B0A8);
-    smallFont = (Font *)lumpFindResource(D_0047B088, D_0047B0B8);
-    lumpLoad(D_0047B0D0);
-    lumpLoad(D_0047B0E0);
+    lumpLoad("mouth.lmp");
+    lumpLoad("font.lmp");
+    defaultFont = (Font *)lumpFindResource("font.lmp", "gamefonta.fnt");
+    mediumFont = (Font *)lumpFindResource("font.lmp", "gamefontmed.fnt");
+    smallFont = (Font *)lumpFindResource("font.lmp", "gamefontsmall.fnt");
+    lumpLoad("gtext.lmp");
+    lumpLoad("interfac.lmp");
     lumpLock(0x64);
-    lumpLoad(D_004867D0);
+    lumpLoad("fx.lmp");
     lumpLock(0x32);
-    haloTexture1 = (_texture *)lumpFindResource(D_0047B0F0, D_0047B100);
-    haloTexture2 = (_texture *)lumpFindResource(D_004867D0, D_0047AFE8);
-    haloTexture3 = (_texture *)lumpFindResource(D_004867D0, D_0047AFF8);
-    haloTexture4 = (_texture *)lumpFindResource(D_004867D0, D_0047B008);
-    haloTexture5 = (_texture *)lumpFindResource(D_004867D0, D_0047B018);
-    haloTexture6 = (_texture *)lumpFindResource(D_004867D0, D_0047B028);
-    haloTexture7 = (_texture *)lumpFindResource(D_004867D0, D_0047B038);
-    haloTexture8 = (_texture *)lumpFindResource(D_004867D0, D_0047B110);
+    haloTexture1 = (_texture *)lumpFindResource("engine.lmp", "halo1.tex");
+    haloTexture2 = (_texture *)lumpFindResource("fx.lmp", "halo2.tex");
+    haloTexture3 = (_texture *)lumpFindResource("fx.lmp", "halo3.tex");
+    haloTexture4 = (_texture *)lumpFindResource("fx.lmp", "halo4.tex");
+    haloTexture5 = (_texture *)lumpFindResource("fx.lmp", "wisphalo.tex");
+    haloTexture6 = (_texture *)lumpFindResource("fx.lmp", "halo5.tex");
+    haloTexture7 = (_texture *)lumpFindResource("fx.lmp", "halo7.tex");
+    haloTexture8 = (_texture *)lumpFindResource("fx.lmp", "halo8.tex");
     engineDisplayDisable = 4;
     engineSetScreenColor(-0x80, -0x80, -0x80, 0);
     simpleDrawLoop(displaySOELogo);
@@ -919,8 +862,8 @@ int main(int argc, char **argv)
         worldWaterBumpSpeed = 1;
     if (findArg(argc, argv, "--net", false))
         netNetworkMode = 1;
-    scePrintf(D_0047B120, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
-    _engineCheckStack(D_004866A0, 0xB86);
+    scePrintf("preMainLoop %dk %dk\n", (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    _engineCheckStack("core.cc", 0xB86);
     initChars(argc, argv);
     for (;;) {
         gameInit();

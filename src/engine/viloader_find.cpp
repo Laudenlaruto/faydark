@@ -17,8 +17,7 @@ public:
     };
     struct Archive {
         char pad0[192];
-        int count;              // 0xC0
-        Entry *entries;         // 0xC4
+        VIArray<Entry> entries; // 0xC0
     };
 
     int Init(int newArchives, int newBuffer);
@@ -61,26 +60,27 @@ int VILoader::Init(int newBuffer, int newArchives)
     return 0;
 }
 
-#ifdef NONMATCHING
-// The search loop.
 // The entries are in the order of their ids.
 int VILoader::Find(int archive, unsigned int id, unsigned long &offset, unsigned int &size)
 {
-    Archive &a = archives[archive];
+    VIArray<Entry> &entries = archives[archive].entries;
     int low = 0;
-    int high = a.count - 1;
+    int high = entries.size - 1;
+    int middle;
     while (low <= high) {
-        int middle = (low + high) >> 1;
-        if (a.entries[middle].id == id) {
-            offset = a.entries[middle].offset;
-            size = a.entries[middle].size;
-            return 1;
-        }
-        if (id < a.entries[middle].id)
+        middle = (low + high) >> 1;
+        if (entries[middle].id == id)
+            break;
+        Entry &entry = entries[middle];
+        if (id < entry.id)
             high = middle - 1;
         else
             low = middle + 1;
     }
+    if (low <= high) {
+        offset = entries[middle].offset;
+        size = entries[middle].size;
+        return 1;
+    }
     return 0;
 }
-#endif

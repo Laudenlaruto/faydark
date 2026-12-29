@@ -93,18 +93,17 @@ void MC_ConvertTempPlayerToReal(int i)
     convertIndiciesToPointers(i);
 }
 
-struct SavedLevelName {         // D_00839850: the levels saved so far (26 at most)
+struct SavedLevelName {         // the levels saved so far (26 at most): SaveTail::rec, at ramSlot + 0x1B610
     char name[0x14];
     int size;                   // the bytes the level's save data takes
 };
-extern SavedLevelName D_00839850[];
 void gameGetFullLevelName(char *buf);
 
 // Whether the level being played is already in the table of saved levels.
 int MC_HasThisLevelBeenSaved(void)
 {
     char buf[0x100];
-    SavedLevelName *p = D_00839850;
+    SavedLevelName *p = (SavedLevelName *)&ramSlot[0x1B610];
     int i;
     gameGetFullLevelName(buf);
     for (i = 0; i < 26 && p[i].name[0] != 0; i++) {
@@ -791,7 +790,6 @@ done:
     return 0;
 }
 
-extern char D_00485B18[];
 extern int MCA_Port;
 extern int MCA_Slot;
 extern "C" int scePadGetSlotMax(int port);
@@ -820,7 +818,7 @@ char *getSlotName(int port, int slot, char *maxSlots)
         else
             sprintf(name, "%d", port + 1);
     } else {
-        name[0] = D_00485B18[0];
+        strcpy(name, "");
     }
     return name;
 }

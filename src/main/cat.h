@@ -30,7 +30,6 @@ public:
 void animAddHairy(AnimationState *a, AnimationHeader *h, float f0, float f1, float f2, float f3, float f4, int mode);
 
 extern GameObject::resourceMap catResourceMap[];
-extern const char D_00485150[];  // "type"
 void objectAddToSlowRunList(GameObject *o);
 
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);

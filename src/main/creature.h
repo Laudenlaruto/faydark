@@ -740,13 +740,6 @@ void objectAddToDeleteList(GameObject *o);
 long long modelGetActiveChunks(_modelHeader *m, int set);
 int DLG_SetMutex();
 
-extern const char D_004607B8[];  // "followLostScript"
-extern const char D_004607D0[];  // "followFoundScript"
-extern const char D_00460850[];  // "dialogScript"
-extern const char D_00460750[];  // "Pablo The Great"
-extern const char D_00460798[];  // "deathScript"
-extern const char D_004607A8[];  // "dropitem"
-extern const char D_004837E0[];  // "dead"
 extern int nmPlayers;
 extern char netNetworkMode;
 int netPlayerIsConnected(int i);
@@ -770,9 +763,6 @@ extern _texture *haloTexture1;
 extern _texture *haloTexture2;
 extern _texture *haloTexture7;
 extern _texture *haloTexture8;
-extern const char D_00460780[];  // "%d,%d,%d,%d,%d,%f"
-extern const char D_004837C8[];  // "light1"
-extern const char D_004837D0[];  // "light2"
 void P_FaceSprite(Point3 at, float size, float spin, int r, int g, int b, int a, _texture *tex, short blend,
                   int mode);
 void fxRunCreatureGlow(GameObject *o, _modelHeader *m, AnimationState *a, Point3 at, short heading,

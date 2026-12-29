@@ -49,35 +49,14 @@ public:
 unsigned short *textGetString(char *name);
 void ustrcpy(unsigned short *dst, unsigned short *src);
 
-extern const char D_00484FB0[];  // "key"
-extern const char D_00484FB8[];  // "message"
-extern const char D_0046CD80[];  // "lockMessage"
 
 void objectDoMyActions(GameObject *o, int on);
 void objectAddToMediumRunList(GameObject *o);
 
 int strcmp(const char *a, const char *b);
-extern const char D_0046CD20[];  // "hasPhysics"
-extern const char D_00484FA0[];  // "icon"
-extern const char D_00484FA8[];  // "laddup"
-extern const char D_0046CD30[];  // "ladddown"
-extern const char D_0046CD40[];  // "iconOffset"
-extern const char D_0046CD50[];  // "iconHalfSize"
-extern const char D_0046CD60[];  // "iconValue"
-extern const char D_0046CD70[];  // "iconScript"
-extern const char D_00484FD8[];  // "w"
-extern const char D_00484FE0[];  // "h"
-extern const char D_00484FE8[];  // "t"
 
-extern const char D_00484FF0[];  // "onOnly"
-extern const char D_00484FF8[];  // "not%s"
-extern const char D_00485000[];  // "timeout"
-extern const char D_0046CD90[];  // "needScriptHit"
 extern GameObject *currentRunningObject;
 extern int activePlayer;
 
-extern const char D_00484FC0[];  // "action"
-extern const char D_00484FC8[];  // "offOnly"
-extern const char D_00484FD0[];  // "once"
 
 #endif

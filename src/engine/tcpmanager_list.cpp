@@ -93,7 +93,7 @@ public:
     TcpConnection *connections;     // 0x6C
     int count;                      // 0x70
     int socket;                     // 0x74
-    int open;                       // 0x78
+    bool open;                      // 0x78
     BlockAllocator allocator;       // 0x7C
     char *buffer;                   // 0x8C
     char net[4];                    // 0x90
@@ -165,15 +165,12 @@ TcpConnection *TcpManager::EstablishConnection(const char *host, unsigned short 
     return connection;
 }
 
-#ifdef NONMATCHING
-// 43/46: retail stores open earlier.
-TcpManager::TcpManager(const TcpParams &newParams) : handler(0), params(newParams), references(1), connections(0), count(0), socket(-1), open(0), allocator(newParams.f50, newParams.f54)
+TcpManager::TcpManager(const TcpParams &newParams) : handler(0), params(newParams), references(1), connections(0), count(0), socket(-1), open(false), allocator(newParams.f50, newParams.f54)
 {
     buffer = (char *)__wrap_memalign(64, 2048);
     sceLibnetInitialize(net, 2048, 8192, 32);
     dnsFailed = 0;
 }
-#endif
 
 TcpManager::~TcpManager()
 {

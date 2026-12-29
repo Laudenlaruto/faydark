@@ -122,7 +122,7 @@ void Catapult::msg_run()
         delay--;
         return;
     }
-    float t = anim.slots[0].f18;
+    float t = anim.slots[0].position;
     if (!fired && !loaded) {
         if (t < 2.100179911f) {
             fired = 1;
