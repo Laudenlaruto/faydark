@@ -482,7 +482,6 @@ void playerDeallocateArmorCaches(void)
     }
 }
 
-#ifdef NONMATCHING
 struct ItemPage {               // PlayerGold::InventoryPage, with whole items
     item::description items[64];
     int count;
@@ -492,7 +491,6 @@ struct ItemPages {
     char pad[0x148];
     ItemPage page[3];
 };
-// Draft, 404 of 409: experience is cleared before hpv.healthPool (0x1a1980), and f5BF4 is a float in retail (net.h has an int; no other file uses it).
 // The state of a new character in slot p: everything cleared, the starting values of its class (hit points and energy by
 // class, 10 energy, 500 gold, 125 weight capacity), the attributes from `stats` or from the class table.
 void playerInit(int p, int race, char *name, signed char look0, signed char look1, signed char look2, signed char look3,
@@ -618,7 +616,6 @@ void playerInit(int p, int race, char *name, signed char look0, signed char look
     playerRecomputeAbilityModifiers();
     setupDefaultEquipment(p);
 }
-#endif
 
 // The player's body, and what slot `i` of its animation plays: an AnimationHeader (animationstate.h has the field as AnimData).
 #define BODY ((Player *)g->creature)

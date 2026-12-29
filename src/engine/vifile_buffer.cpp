@@ -29,6 +29,7 @@ public:
     enum SeekOrigin { SEEK_CURRENT, SEEK_BEGIN, SEEK_END };
 
     int BufferFlush();
+    int BufferedWrite(const void *from, int count);
     int BufferedSeek(long offset, SeekOrigin origin);
     void BufferClear();
     int BufferedRead(void *to, int count);
@@ -86,6 +87,51 @@ int VIFile::BufferFlush()
     }
     return 0;
 }
+
+#ifdef NONMATCHING
+// 158/192: retail has one call of memcpy for both branches at the end.
+int VIFile::BufferedWrite(const void *from, int count)
+{
+    f8 = 0;
+    if (count > 2048) {
+        BufferFlush();
+        BufferClear();
+        if (filePosition != position) {
+            filePosition = sceLseek(file, position, 0);
+            if (filePosition != position)
+                return -1;
+        }
+        int written = sceWrite(file, from, count);
+        filePosition += written;
+        position += written;
+        return written == count ? written : -1;
+    }
+    if (!bufferSize)
+        bufferPosition = position;
+    if (bufferOffset >= 0 && bufferOffset + count < 32768) {
+        memcpy(buffer + (int)bufferOffset, from, count);
+    } else {
+        if (bufferSize)
+            BufferFlush();
+        int kept = bufferSize > 0 ? 0 : bufferSize;
+        for (int i = (int)position - kept; i < position; i++)
+            buffer[0] = buffer[i];
+        bufferOffset = kept;
+        dirtyEnd = kept;
+        bufferSize = kept;
+        dirtyStart = kept;
+        bufferPosition = position - kept;
+        memcpy(buffer + (int)bufferOffset, from, count);
+    }
+    long end = bufferOffset + count;
+    bufferSize = bufferSize < end ? end : bufferSize;
+    dirtyStart = bufferOffset < dirtyStart ? bufferOffset : dirtyStart;
+    dirtyEnd = end < dirtyEnd ? dirtyEnd : end;
+    position += count;
+    bufferOffset = end;
+    return count;
+}
+#endif
 
 // What is in the buffer; then the sector in which the place is, whole sectors 16 at a time, and at last up to 16 into the buffer.
 int VIFile::BufferedRead(void *to, int count)

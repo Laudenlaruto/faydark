@@ -475,8 +475,6 @@ int VICSprite::SetAnimPriorities()
     return 0;
 }
 
-#ifdef NONMATCHING
-// 78/80: retail sets the return value last.
 int VICSprite::SetAnimSoundChannels()
 {
     if (skeleton != 1) {
@@ -499,6 +497,42 @@ int VICSprite::SetAnimSoundChannels()
         animations[16].soundChannel = 0;
         animations[17].soundChannel = 0;
         animations[18].soundChannel = 0;
+        animations[22].soundChannel = 0;
+        animations[23].soundChannel = 0;
+        animations[24].soundChannel = 0;
+        animations[25].soundChannel = 0;
+        animations[26].soundChannel = 0;
+        animations[27].soundChannel = 0;
+        animations[28].soundChannel = 0;
+        animations[29].soundChannel = 0;
+        animations[30].soundChannel = 0;
+        animations[31].soundChannel = 0;
+        animations[32].soundChannel = 0;
+        animations[33].soundChannel = 0;
+        animations[34].soundChannel = 0;
+        animations[35].soundChannel = 0;
+        animations[36].soundChannel = 0;
+        animations[37].soundChannel = 0;
+        animations[38].soundChannel = 0;
+        animations[39].soundChannel = 0;
+        animations[40].soundChannel = 0;
+        animations[41].soundChannel = 0;
+        animations[42].soundChannel = 0;
+        animations[43].soundChannel = 0;
+        animations[44].soundChannel = 0;
+        animations[45].soundChannel = 0;
+        animations[46].soundChannel = 0;
+        animations[50].soundChannel = 0;
+        animations[51].soundChannel = 0;
+        animations[52].soundChannel = 0;
+        animations[53].soundChannel = 0;
+        animations[56].soundChannel = 0;
+        animations[57].soundChannel = 0;
+        animations[59].soundChannel = 0;
+        animations[60].soundChannel = 0;
+        animations[61].soundChannel = 0;
+        animations[63].soundChannel = 0;
+        animations[64].soundChannel = 0;
     } else {
         animations[0].soundChannel = 1;
         animations[1].soundChannel = 1;
@@ -519,46 +553,45 @@ int VICSprite::SetAnimSoundChannels()
         animations[16].soundChannel = 1;
         animations[17].soundChannel = 1;
         animations[18].soundChannel = 1;
+        animations[22].soundChannel = 0;
+        animations[23].soundChannel = 0;
+        animations[24].soundChannel = 0;
+        animations[25].soundChannel = 0;
+        animations[26].soundChannel = 0;
+        animations[27].soundChannel = 0;
+        animations[28].soundChannel = 0;
+        animations[29].soundChannel = 0;
+        animations[30].soundChannel = 0;
+        animations[31].soundChannel = 0;
+        animations[32].soundChannel = 0;
+        animations[33].soundChannel = 0;
+        animations[34].soundChannel = 0;
+        animations[35].soundChannel = 0;
+        animations[36].soundChannel = 0;
+        animations[37].soundChannel = 0;
+        animations[38].soundChannel = 0;
+        animations[39].soundChannel = 0;
+        animations[40].soundChannel = 0;
+        animations[41].soundChannel = 0;
+        animations[42].soundChannel = 0;
+        animations[43].soundChannel = 0;
+        animations[44].soundChannel = 0;
+        animations[45].soundChannel = 0;
+        animations[46].soundChannel = 0;
+        animations[50].soundChannel = 0;
+        animations[51].soundChannel = 0;
+        animations[52].soundChannel = 0;
+        animations[53].soundChannel = 0;
+        animations[56].soundChannel = 0;
+        animations[57].soundChannel = 0;
+        animations[59].soundChannel = 0;
+        animations[60].soundChannel = 0;
+        animations[61].soundChannel = 0;
+        animations[63].soundChannel = 0;
+        animations[64].soundChannel = 0;
     }
-    animations[22].soundChannel = 0;
-    animations[23].soundChannel = 0;
-    animations[24].soundChannel = 0;
-    animations[25].soundChannel = 0;
-    animations[26].soundChannel = 0;
-    animations[27].soundChannel = 0;
-    animations[28].soundChannel = 0;
-    animations[29].soundChannel = 0;
-    animations[30].soundChannel = 0;
-    animations[31].soundChannel = 0;
-    animations[32].soundChannel = 0;
-    animations[33].soundChannel = 0;
-    animations[34].soundChannel = 0;
-    animations[35].soundChannel = 0;
-    animations[36].soundChannel = 0;
-    animations[64].soundChannel = 0;
-    animations[37].soundChannel = 0;
-    animations[38].soundChannel = 0;
-    animations[39].soundChannel = 0;
-    animations[40].soundChannel = 0;
-    animations[41].soundChannel = 0;
-    animations[42].soundChannel = 0;
-    animations[43].soundChannel = 0;
-    animations[44].soundChannel = 0;
-    animations[45].soundChannel = 0;
-    animations[46].soundChannel = 0;
-    animations[50].soundChannel = 0;
-    animations[51].soundChannel = 0;
-    animations[52].soundChannel = 0;
-    animations[53].soundChannel = 0;
-    animations[56].soundChannel = 0;
-    animations[57].soundChannel = 0;
-    animations[59].soundChannel = 0;
-    animations[60].soundChannel = 0;
-    animations[61].soundChannel = 0;
-    animations[63].soundChannel = 0;
     return 0;
 }
-#endif
 
 int VICSprite::Clear()
 {

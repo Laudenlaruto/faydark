@@ -526,6 +526,9 @@ public:
     VIVect3 max;    // 0x0C
 
     VIBBox() { min.Set(0.0f, 0.0f, 0.0f); max.Set(0.0f, 0.0f, 0.0f); }
+#ifdef VIBBOX_COPY              // viparticleemitter_create.cpp
+    VIBBox(const VIBBox &b) { min = b.min; max = b.max; }
+#endif
 #ifdef VIBBOX_CORNERS
     VIBBox(const VIVect3 &a, const VIVect3 &b) { min = a; max = b; }
 #endif

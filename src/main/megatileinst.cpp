@@ -216,10 +216,7 @@ void MGInst::cycle(MGGlobals *g)
     }
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 463 of 467 instructions in place, same size: retail keeps the 1 that `joined` is compared with in v0, the
-// register of the return value, ours in v1.
-// 126/467 aligned (0x664 vs 0x74c). The addPossible arguments after the position (z, the neighbour's exit, the entry) are guesses.
+// The goto: retail's test of `joined` (0x2632C0) goes to the same `return 1` as the one of `ok`; the other tests have returns of their own.
 // Works out, for every entry of the instance that is still free, which megatiles could be attached there (weighted by the
 // route's curviness and branchiness); 1 when the instance can't be completed.
 int MGInst::init(MGGlobals *g)
@@ -246,11 +243,13 @@ int MGInst::init(MGGlobals *g)
     if (owner == 0 && joined != 0)
         return 1;
     if (owner != 0 && joined != 1)
-        return 1;
+        goto fail;
     if (selected != -1 && entries[selected].state == 1)
         return 1;
-    if (!ok)
+    if (!ok) {
+    fail:
         return 1;
+    }
     int i, k;
     for (i = 0; i < mega->getExitCount(); i++) {
         if (entries[i].state == 0) {
@@ -305,7 +304,6 @@ int MGInst::init(MGGlobals *g)
     }
     return 0;
 }
-#endif
 
 // Tries the exits of entry `i` in a random order until one of the megatiles it offers fits and comes up; 0 when one did,
 // 1 when none was left.

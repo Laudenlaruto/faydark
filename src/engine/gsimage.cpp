@@ -2,16 +2,16 @@
 
 typedef unsigned long u_long;
 
-extern "C" void setLoadImageTagsYX(void *tags, void *image, int limit, int dbp, int dbw, int dpsm, int x);
+extern "C" void setLoadImageTagsYX(unsigned int tags, void *image, int step, int x, int y, int width, int height);
 
-extern "C" void setLoadImageTags(void *tags, void *image, int dbp, int dbw, int dpsm, int x)
+extern "C" void setLoadImageTags(unsigned int tags, void *image, int x, int y, int width, int height)
 {
-    return setLoadImageTagsYX(tags, image, 1024, dbp, dbw, dpsm, x);
+    return setLoadImageTagsYX(tags, image, 1024, x, y, width, height);
 }
 
-extern "C" void setLoadImageTagsTile(void *tags, void *image, int dbp, int dbw, int dpsm, int x)
+extern "C" void setLoadImageTagsTile(unsigned int tags, void *image, int x, int y, int width, int height)
 {
-    return setLoadImageTagsYX(tags, image, 0, dbp, dbw, dpsm, x);
+    return setLoadImageTagsYX(tags, image, 0, x, y, width, height);
 }
 
 #define D2_CHCR (volatile unsigned int *)0x1000A000
@@ -25,16 +25,56 @@ extern "C" void loadImage(unsigned int tags)
     *D2_CHCR = 0x105;
 }
 
-#ifdef NONMATCHING
-// 16/20 aligned: order of the or's.
+extern "C" void setGIFtag(unsigned int *tag, u_long regs, int nreg, int flg, int prim, int pre, int eop, int nloop);
+extern "C" void setBITBLTBUF(unsigned int *data, int dbp, int dbw, int dpsm);
+extern "C" void setTRXPOS(unsigned int *data, int dir, int dsax, int dsay);
+extern "C" void setTRXREG(unsigned int *data, unsigned int rrw, unsigned int rrh);
+extern "C" void setTRXDIR(unsigned int *data, unsigned int xdir);
+extern "C" void setDMAscTag(u_long *tag, unsigned int spr, unsigned int addr, unsigned int irq, unsigned int id, unsigned int pce, unsigned int qwc);
+
+// An image in pieces of 16 by 16 pixels, column by column; each piece is a transfer of its own. The last tag ends the list.
+extern "C" void setLoadImageTagsYX(unsigned int tags, void *image, int step, int x, int y, int width, int height)
+{
+    width >>= 4;
+    height >>= 4;
+    u_long *tag = (u_long *)((tags & 0x0FFFFFFF) | 0x20000000);
+    unsigned int from = (unsigned int)image;
+    setDMAscTag(tag, 0, 0, 0, 1, 0, 3);
+    tag += 2;
+    setGIFtag((unsigned int *)tag, 14, 1, 0, 0, 0, 0, 2);
+    tag += 2;
+    setBITBLTBUF((unsigned int *)tag, 0, 10, 0);
+    tag += 2;
+    setTRXREG((unsigned int *)tag, 16, 16);
+    tag += 2;
+    for (int i = 0; i < width; i++) {
+        for (int j = 0; j < height; j++) {
+            int last = j == height - 1 && i == width - 1;
+            setDMAscTag(tag, 0, 0, 0, 1, 0, 4);
+            tag += 2;
+            setGIFtag((unsigned int *)tag, 14, 1, 0, 0, 0, 0, 2);
+            tag += 2;
+            setTRXPOS((unsigned int *)tag, 0, x + i * 16, y + j * 16);
+            tag += 2;
+            setTRXDIR((unsigned int *)tag, 0);
+            tag += 2;
+            setGIFtag((unsigned int *)tag, 0, 0, 2, 0, 0, last, 64);
+            tag += 2;
+            setDMAscTag(tag, 0, from & 0x0FFFFFFF, 0, 3, 0, 64);
+            tag += 2;
+            from += step;
+        }
+    }
+    setDMAscTag(tag, 0, 0, 0, 7, 0, 0);
+}
+
 extern "C" void setGIFtag(unsigned int *tag, u_long regs, int nreg, int flg, int prim, int pre, int eop, int nloop)
 {
     tag[0] = (eop << 15) | nloop;
-    tag[1] = ((pre << 14) | (nreg << 28)) | ((flg << 26) | (prim << 15));
+    tag[1] = (pre << 14) | (prim << 15) | (flg << 26) | (nreg << 28);
     tag[2] = regs & 0xffffffff;
     tag[3] = regs >> 32;
 }
-#endif
 
 static void setGSreg(unsigned int *data, int address, u_long value)
 {
@@ -64,10 +104,7 @@ extern "C" void setTRXDIR(unsigned int *data, unsigned int xdir)
     setGSreg(data, 0x53, xdir);
 }
 
-#ifdef NONMATCHING
-// 7/19 aligned: order of the shifts.
 extern "C" void setDMAscTag(u_long *tag, unsigned int spr, unsigned int addr, unsigned int irq, unsigned int id, unsigned int pce, unsigned int qwc)
 {
-    *tag = ((((u_long)spr << 63) | qwc) | (((u_long)id << 28) | ((u_long)irq << 31))) | (((u_long)(addr & ~15) << 32) | ((u_long)pce << 26));
+    *tag = ((u_long)spr << 63) | ((u_long)(addr & ~15) << 32) | ((u_long)irq << 31) | ((u_long)id << 28) | ((u_long)pce << 26) | (u_long)qwc;
 }
-#endif

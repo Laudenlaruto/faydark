@@ -24,6 +24,7 @@ public:
 
 class VIRaster {
 public:
+    void BeginScene();
     void EndScene();
     void Close();
 
@@ -34,7 +35,15 @@ class VICollide {
 public:
     void Close();
 
-    int unknown0[264];
+    int unknown0[140];
+};
+
+class VICamera {
+public:
+    int Init(VIRaster &raster, const VIVect3 &from, const VIVect3 &to, float fov, float aspect, float nearClip, float farClip);
+    void operator()(VIVect3 &direction, VIVect3 &at);
+
+    int unknown0[124];
 };
 
 class VIDictionary {
@@ -46,6 +55,7 @@ public:
 
 class VISoundDevice {
 public:
+    void Process();
     void Close();
 
     int unknown0[1122];
@@ -53,6 +63,8 @@ public:
 
 class VIScene {
 public:
+    void SetTime(long time);
+    int Render(VICamera &camera);
     void Clear();
 
     int unknown0[4848];
@@ -73,16 +85,25 @@ public:
     int unknown0[8];
 };
 
+struct VIConsolePad {
+    int unknown0[21];
+};
+
 class VIPad {
 public:
     void Close();
+    int Read(VIConsolePad &pad);
 
-    int unknown0[67];
+    int unknown0[24];
+    VIConsolePad now;           // 0x60
+    VIConsolePad before;        // 0xB4
+    int unknown108;
 };
 
 class VIWindowManager : public VIWnd {
 public:
     void SetRoot(VIWnd *wnd);
+    void Update();
 
     int unknown4[32];
 };
@@ -149,6 +170,7 @@ public:
 
     VIRaster raster;            // 0x00000
     VICollide collide;          // 0x04C60
+    VICamera camera;            // 0x04E90
     VIDictionary dictionary;    // 0x05080
     VISoundDevice sound;        // 0x05098
     VIScene scene;              // 0x06220
@@ -247,6 +269,25 @@ int VISetup::HandleMemCardAbnormal()
 }
 
 // -1 when the cable was pulled out or put in.
+int VISetup::MainLoopBegin()
+{
+    VIVect3 from(0.0f, 0.0f, 10.0f);
+    VIVect3 to(0.0f, 0.0f, 0.0f);
+    from = to;
+    from *= -1.0f;
+    camera.Init(raster, to, from, 55.0f, 1.0f / 0.7f, 0.1f, 1000.0f);
+    raster.BeginScene();
+    scene.SetTime(VITimer::GetTime());
+    from = VIVect3(0.0f, 0.0f, 1.0f);
+    to = VIVect3(0.0f, 0.0f, -1.0f);
+    camera(from, to);
+    pad.before = pad.now;
+    pad.Read(pad.now);
+    sound.Process();
+    scene.Render(camera);
+    windows.Update();
+}
+
 int VISetup::MainLoopEnd()
 {
     fader.Update();

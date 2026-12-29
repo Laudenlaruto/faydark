@@ -1178,7 +1178,7 @@ public:
 #if defined(NONMATCHING) || defined(PROPS_RUN) || defined(PLAYER_RUN)
     Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd);
 #endif
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(ROOT_RUN)
     void msg_run();
 #endif
     GameObject *clone();

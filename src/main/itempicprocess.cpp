@@ -2,8 +2,6 @@
 #include "gameobject.h"
 #include "creature.h"
 
-#ifdef NONMATCHING
-// 229 instructions of 229; three stand in another order (the store of lastUsed comes one place later than retail's).
 int cdIsBusy();
 
 // Goes on with the pictures that are read from the disc: puts the one that has come into free blocks of the buffer and asks for the next.
@@ -17,7 +15,7 @@ void item::picProcess()
         int cur = picInProgress;
         picTexture *t = (picTexture *)picList[cur].texture;
         *t = *(picTexture *)picLoadBuffer;
-        char *from = picLoadBuffer + t->dataOffset;
+        char *from = picLoadBuffer + (int)t->data;
         picList[cur].lastUsed = drawFrameNm;
         int left = t->qwc;
         int *link = 0;
@@ -56,7 +54,7 @@ void item::picProcess()
             from += part * 16;
         }
         picList[cur].blocks[n] = -1;
-        t->dataOffset = 0;
+        t->data = 0;
         t->flags = -0x5805;
         picInProgress = -1000000;
         picLoadFinished = 0;
@@ -79,4 +77,3 @@ void item::picProcess()
         }
     }
 }
-#endif

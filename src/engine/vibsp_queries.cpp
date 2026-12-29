@@ -851,21 +851,22 @@ int VIZone::RenderByVolume(VISceneRendVars &vars, int zone)
 }
 
 #ifdef NONMATCHING
-// 40/48: retail forms the tree pointer (addiu a0,a0,0x44) before reading
-// root and orders the two returns differently.
+// 45/48: retail copies the address of the nodes later.
 int VIZone::FindLeaf(const VIVect3 &p) const
 {
-    if (!tree.root)
-        return 0;
-    int node = 0;
-    do {
-        float d = tree.Node(node).Dist(p);
-        node &= 0x0FFFFFFF;
-        if (d >= 0.0f)
-            node = tree.Node(node).front;
-        else
-            node = tree.Node(node).back;
-    } while (!(node & 0x40000000));
-    return node & 0x0FFFFFFF;
+    const VIBspTree &bsp = tree;
+    if (bsp.root) {
+        int node = 0;
+        do {
+            float d = bsp.Node(node).Dist(p);
+            node &= 0x0FFFFFFF;
+            if (d >= 0.0f)
+                node = bsp.Node(node).front;
+            else
+                node = bsp.Node(node).back;
+        } while (!(node & 0x40000000));
+        return node & 0x0FFFFFFF;
+    }
+    return 0;
 }
 #endif

@@ -26,6 +26,9 @@ public:
     float radius;               // 0x1C
 
     VICylinder() { base.Set(0.0f, 0.0f, 0.0f); axis.Set(0.0f, 0.0f, 0.0f); length = 0.0f; radius = 0.0f; }
+#ifdef VICOLLIDE_SET            // vicollide_capsule.cpp
+    void Set(const VIVect3 &b, const VIVect3 &a, float l, float r) { base = b; axis = a; length = l; radius = r; }
+#endif
 };
 
 // The same with a half sphere at both ends.
@@ -39,6 +42,10 @@ public:
     float radius;               // 0x1C
 
     VICapsule() { base.Set(0.0f, 0.0f, 0.0f); axis.Set(0.0f, 0.0f, 0.0f); length = 0.0f; radius = 0.0f; }
+#ifdef VICOLLIDE_SET            // vicollide_capsule.cpp
+    // the same one, thicker
+    VICapsule(const VICapsule &c, float by) { base = c.base; axis = c.axis; length = c.length; radius = c.radius + by; }
+#endif
 };
 
 class VIQueryTriList {

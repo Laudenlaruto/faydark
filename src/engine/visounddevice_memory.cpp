@@ -131,7 +131,7 @@ struct IopFunctions {
     int count;                  // 0x00
     int data[127];              // 0x04: for each its number, the size of its data, and the data
 };
-extern IopFunctions sSend __asm__("sSend_011EDB00");
+extern int sSend[128] __asm__("sSend_011EDB00");        // the number of calls; for each its number, the size of its data, and the data
 extern int sRecv[] __asm__("sRecv_011EDD00");
 extern char sSifClient[] __asm__("sSifClient_011EE108");
 extern int sIopFunctionData[];
@@ -406,36 +406,28 @@ void VISoundDevice::MergeFreeXmMem()
     }
 }
 
-#ifdef NONMATCHING
-// 40/41: a store and a lui are the other way round.
-// -1: the last call is still under way, -2: there is nothing to send.
 int FlushIopCommand(bool async)
 {
     if (sceSifCheckStatRpc(sSifClient))
         return -1;
-    if (sSend.count == 0)
+    if (sSend[0] == 0)
         return -2;
-    sceSifCallRpc(sSifClient, 0x80F0, async != 0, &sSend, 512, sRecv, 512, 0, 0);
-    sSend.count = 0;
+    sceSifCallRpc(sSifClient, 0x80F0, async != 0, sSend, 512, sRecv, 512, 0, 0);
     int size = sFunctionIndex;
+    sSend[0] = 0;
     sFunctionIndex = 0;
     return size;
 }
-#endif
 
-#ifdef NONMATCHING
-// Addresses and registers.
-// Adds a call; its data is in sIopFunctionData.
 void SetIopFunction(unsigned int function, int size)
 {
     if (sFunctionIndex + size + 3 < 128) {
-        int *p = (int *)&sSend + sFunctionIndex;
-        p[1] = function;
-        p[2] = size;
+        sSend[sFunctionIndex + 1] = function;
+        sSend[sFunctionIndex + 2] = size;
         for (int i = 0; i < size; i++)
-            p[3 + i] = sIopFunctionData[i];
-        sFunctionIndex += size + 2;
-        sSend.count++;
+            sSend[sFunctionIndex + 3 + i] = sIopFunctionData[i];
+        sFunctionIndex += 2;
+        sFunctionIndex += size;
+        sSend[0]++;
     }
 }
-#endif

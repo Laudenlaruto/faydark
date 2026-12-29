@@ -100,7 +100,7 @@ public:
     void msg_hurt(float damage, GameObject *from, int kind);
     int msg_save(char *buf);
     int msg_load(char *buf);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(AUTOPROP_POKENAME)
     int msg_getPokeName(unsigned short *buf, int n);
 #endif
 };

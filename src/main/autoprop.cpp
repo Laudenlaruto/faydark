@@ -1,4 +1,5 @@
 // Unit main/AutoProp.
+#define AUTOPROP_POKENAME       // autoprop.h: msg_getPokeName
 #include "autoprop.h"
 #include "objectlists.h"
 #include "particle.h"
@@ -215,11 +216,8 @@ void AutoProp::msg_poke(int who)
 
 void ustrcpy(unsigned short *dst, char *src);
 
-#ifdef NONMATCHING
 // A prop that is poked shows its lock message when one of its "key" scripts is not satisfied (and cannot
 // be poked), otherwise its "message" (or "message<state>"); true when there is something to show.
-// NONMATCHING 94/98, same size: only in the two inner findTagString calls the zero (a2) and `this` (a0) are set in the other order.
-// That the second answer is the pointer itself, read as a number, is what retail's code shows (0x220B78: beqz v0 leaves with it in v0).
 int AutoProp::msg_getPokeName(unsigned short *buf, int n)
 {
     if (!(f11C & 0x10))
@@ -240,18 +238,14 @@ int AutoProp::msg_getPokeName(unsigned short *buf, int n)
         }
         char name[16];
         sprintf(name, "message%d", state);
-        if (findTagString("message", 0)) {
+        if (findTagString("message", 0))
             ustrcpy(buf, textGetString(findTagString("message", 0)));
-            return 1;
-        }
-        int r = (int)findTagString(name, 0);
-        if (r) {
+        else if (findTagString(name, 0))
             ustrcpy(buf, textGetString(findTagString(name, 0)));
-            r = 1;
-        }
-        return r;
+        else
+            return 0;
+        return 1;
 }
-#endif
 
 // Advances the state; the gothic trap crumbles its wall, the actuator plays its hack animation.
 void AutoProp::msg_trigger(int id)

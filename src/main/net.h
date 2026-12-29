@@ -61,13 +61,13 @@ struct PlayerGold {
     char pad0A9[0xAC - 0xA9];
     float hp;                   // 0xAC
     struct HpPair {
-        float maxHp;            // 0xB0
+        union {
+            float maxHp;        // 0xB0
+            int maxHpBits;      // retail reads maxHp behind stores to int fields (0x1A1AA0 behind 0x1A1A90), as for a union
+        };
         float healthPool;       // 0xB4: health still to be given back (by a potion), at healthPoolStep per frame
     };
-    union {
-        long long align;        // makes the struct 8-byte aligned (copies use ld/sd)
-        HpPair hpv;
-    };
+    HpPair hpv __attribute__((aligned(8)));
     float healthPoolStep;       // 0xB8
     float energyPoolStep;       // 0xBC: energy.pool is paid out at this rate per frame
     struct Energy {             // 0xC0
@@ -120,7 +120,7 @@ struct PlayerGold {
     };
     InvEntry *invEntries(int page) { return (InvEntry *)((char *)this + 0x140 + page * 0x1208); }
     char pad3760[0x4560 - 0x3760];
-    int f4560;                  // 0x4560
+    float f4560;                // 0x4560: not an int: playerInit clears it before the pointer behind it (0x1A1990)
     char pad4564[0x4568 - 0x4564];
     questStruct quests[64];     // 0x4568: the quest log of the character
     int questCount;             // 0x5568: how many quests are in the log
@@ -157,7 +157,7 @@ struct PlayerGold {
 #ifdef PLAYER_RUN
     float blockTime;            // 0x5BF4: seconds, counted down while the player blocks
 #else
-    int f5BF4;                  // 0x5BF4
+    float f5BF4;                // 0x5BF4
 #endif
 #ifdef PLAYER_RUN                        // playerrun.cpp
     short spellHand;            // 0x5BF8: which of the two quick spells was asked for last

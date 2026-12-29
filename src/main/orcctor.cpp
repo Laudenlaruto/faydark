@@ -9,8 +9,6 @@ extern char D_00471948[], D_00471958[], D_00471968[], D_00471978[], D_00471988[]
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
-// 643 of 644 instructions: at 0x226BF8 the `li v1,3` of the test of f45C (both arms of which are the same) stands two places later in retail.
 // The orc's kind (f45C) is random or named, and each kind gets its armour flags (fF4 is chunkSet),
 // an optional variant in fD0 and a stance in f458; then its weapon, its type, its animation and its event flags.
 Orc::Orc(Point3 at, short h, char **tags, char *kind, char variant)
@@ -119,13 +117,14 @@ Orc::Orc(Point3 at, short h, char **tags, char *kind, char variant)
             chunkSet |= 0x1000;
         chunkSet |= 0xE04000;
         chunkSet |= 1 << ((eRand() & 1) + 0x13);
-        int n = eRand() & 1;
-        if (f45C == 3)
-            f458 = n + 0xB;
-        else
-            f458 = n + 0xB;
-        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
-            *(int *)&fD0 = (eRand() & 3) + 1;
+        f458 = (eRand() & 1) + 0xB;
+        if (f45C == 3) {
+            if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+                *(int *)&fD0 = (eRand() & 3) + 1;
+        } else {
+            if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+                *(int *)&fD0 = (eRand() & 3) + 1;
+        }
     } else if (type == 5) {
         chunkSet |= 0x20000000;
     }
@@ -151,4 +150,3 @@ Orc::Orc(Point3 at, short h, char **tags, char *kind, char variant)
     setAnimEventFlags(8, 1.0f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
-#endif

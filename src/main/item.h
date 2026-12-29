@@ -144,14 +144,14 @@ namespace item {
     };
 
     // Header (0x40 bytes) at the start of a loaded picture; the texture data
-    // follows at dataOffset and is moved into picBuffer blocks.
+    // follows at `data` and is moved into picBuffer blocks.
     struct picTexture {
         char pad00[6];
         unsigned short qwc;     // 0x06: texture data size in 16-byte units
         char pad08[2];
         short flags;            // 0x0A: set to -0x5805 once resident
         char pad0C[4];
-        int dataOffset;         // 0x10: byte offset of the data; 0 once copied
+        char *data;             // 0x10: the data: its offset from the header in the file; 0 once copied
         int *firstBlock;        // 0x14: first picBuffer block (chain through word 1)
         char pad18[0x28];
     };

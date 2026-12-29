@@ -1,5 +1,6 @@
 // Unit main/Container.
 #define PROPS_RUN               // gameobject.h: the run functions of these objects and their fields
+#define ROOT_RUN                // gameobject.h: Root::msg_run
 #include "gameobject.h"
 #include "trigger.h"
 #include "timer.h"
@@ -1588,9 +1589,6 @@ static inline Point3 spread(GameObject *o, float size)
 
 // The root turns and drags itself around its target (fB0): it follows the target at 20 units, sprinkles leaf particles from the
 // target's shadow points, and dies at its end frame.
-// NONMATCHING 316/320, same size: only the last argument of P_AddParticle, retail loads its 0.0f anew (mtc1 zero,$f12 at 0x21A310)
-// where ours copies the zero that the vector has.
-#ifdef NONMATCHING
 void Root::msg_run()
 {
     heading += 0x1FF;
@@ -1609,6 +1607,7 @@ void Root::msg_run()
     _modelHeader *model = t->getModel();
     int n = modelGetNmShadowPoints(model);
     if (n) {
+        float life = 0.0f;
         for (int i = 0; i < n; i++) {
             Point3 sp;
             float spin;
@@ -1621,11 +1620,10 @@ void Root::msg_run()
                 sp += spread(this, 8.166f);
                 sp.z += 11.269f;
                 Point3 still(0.0f, 0.0f, 0.0f);
-                P_AddParticle(&rootParticle, &sp, &still, 0.0f);
+                P_AddParticle(&rootParticle, &sp, &still, life);
             }
         }
     }
     if (frameNm >= f58)
         delete this;
 }
-#endif

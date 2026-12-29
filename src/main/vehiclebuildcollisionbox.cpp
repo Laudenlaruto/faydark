@@ -1,7 +1,4 @@
 // Vehicle::buildCollisionBox (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING: 3 of 135 rows differ, same size: `addiu a1,sp,48` (the walker over axis) stands two instructions later in retail, so there GCC made it itself
-// out of axis[i].
-#ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
 #include "vecptr.h"
@@ -36,19 +33,17 @@ public:
 void Vehicle::buildCollisionBox()
 {
     Point3 flat[4];
-    Point3 axis[4];
-    int i;
-    Point3 *a;
-    for (i = 0, a = axis; i < 3; i++, a++) {
+    Matrix33 axis;
+    for (int i = 0; i < 3; i++) {
         set(&flat[i], orient.m[i * 3], orient.m[i * 3 + 1], 0.0f);
         normalizeXY(&flat[i]);
-        a->x = flat[i].x;
-        a->y = flat[i].y;
-        a->z = 0.0f;
+        axis.m[i * 3] = flat[i].x;
+        axis.m[i * 3 + 1] = flat[i].y;
+        axis.m[i * 3 + 2] = 0.0f;
     }
     for (int i = 0; i < 4; i++) {
-        floorBox[i].x = axis[0].x * corner[i].x + axis[1].x * corner[i].y + axis[2].x * corner[i].z;
-        floorBox[i].y = axis[0].y * corner[i].x + axis[1].y * corner[i].y + axis[2].y * corner[i].z;
+        floorBox[i].x = axis.m[0] * corner[i].x + axis.m[3] * corner[i].y + axis.m[6] * corner[i].z;
+        floorBox[i].y = axis.m[1] * corner[i].x + axis.m[4] * corner[i].y + axis.m[7] * corner[i].z;
         floorBox[i].z = 0.0f;
         floorBox[i] += pos;
         matTransform(&topBox[i], &orient, &edgeDir[i]);
@@ -56,4 +51,3 @@ void Vehicle::buildCollisionBox()
         topBox[i] *= 1.0f / length(topBox[i]);
     }
 }
-#endif

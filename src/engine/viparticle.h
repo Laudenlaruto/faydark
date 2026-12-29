@@ -106,7 +106,7 @@ public:
     int nozzleHprVarSet;   // 0x2BC
     VIVect3 *pattern;   // 0x2C0
     int patternSize;   // 0x2C4
-    char pad2C8[0x2CC - 0x2C8];
+    float weight;   // 0x2C8
     int changed;   // 0x2CC
     float gravity;   // 0x2D0
 };
