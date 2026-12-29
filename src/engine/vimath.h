@@ -273,11 +273,22 @@ class VIMatrix44 {
 public:
     VIVect4 row[4];     // 0x00
 
+#ifdef VIMATRIX44_CTOR          // retail expands this constructor and Zero() in place
+    VIMatrix44() { Zero(); }
+#endif
     ~VIMatrix44();
     void Identity();
     void InvertAffine(const VIMatrix44 &m);
     int Invert(const VIMatrix44 &m);
+#ifdef VIMATRIX44_CTOR
+    void Zero()
+    {
+        // the same five instructions as VIMatrix44::Zero, 0x010D07F8: VU0 code, which C++ has no words for
+        asm volatile("vsub.xyzw $vf4, $vf0, $vf0\n\tsqc2 $vf4, 0x30(%0)\n\tsqc2 $vf4, 0x20(%0)\n\tsqc2 $vf4, 0x10(%0)\n\tsqc2 $vf4, 0x00(%0)" : : "r"(this));
+    }
+#else
     void Zero();
+#endif
     void Transpose();
     void Transpose(const VIMatrix44 &m);
     VIMatrix44 &operator=(const VIMatrix44D &m);

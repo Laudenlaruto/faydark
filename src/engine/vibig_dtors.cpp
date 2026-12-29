@@ -393,8 +393,8 @@ public:
     void InternalInit();
 };
 
-// NONMATCHING: retail keeps this in s3 and the list address in s4 (swapped here).
-#ifdef NONMATCHING
+// Retail keeps this in s3 and the list address in s4 (swapped here).
+// Not exact, and not listed: it stands here because the description of the type (__tf...) comes with it, and that is exact.
 VIGUIPage::~VIGUIPage()
 {
     printf("Page destructor for %s\n", this);
@@ -409,4 +409,3 @@ VIGUIPage::~VIGUIPage()
     }
     InternalInit();
 }
-#endif

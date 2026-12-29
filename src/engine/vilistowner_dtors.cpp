@@ -83,7 +83,7 @@ public:
     VIList<VIFlatFile *> files;                 // 0x18
 };
 
-// NONMATCHING: retail keeps this in s2 and the list address in s3 (swapped here).
+// Retail keeps this in s2 and the list address in s3 (swapped here).
 #ifdef NONMATCHING
 VIFlatFileDirectory::~VIFlatFileDirectory()
 {
@@ -215,12 +215,11 @@ public:
 };
 
 // NONMATCHING: the inner loop is laid out differently.
-#ifdef NONMATCHING
+// Not exact, and not listed: it stands here because the description of the type (__tf...) comes with it, and that is exact.
 VIGUISelectionGrid::~VIGUISelectionGrid()
 {
     Clear();
 }
-#endif
 
 VIGUIObject::~VIGUIObject()
 {

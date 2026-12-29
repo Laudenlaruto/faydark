@@ -18,7 +18,7 @@ typedef struct Counter {
 } Counter;
 
 typedef struct Timer {
-    u_long rollover;            /* 0x00: overflows of the hardware counter */
+    volatile u_long rollover;   /* 0x00: overflows of the hardware counter */
     int handlerId;              /* 0x08: of cbTimerHandler, negative while not initialised */
     volatile int serial;                 /* 0x0C: counters allocated so far */
     volatile int used;                   /* 0x10 */
@@ -51,7 +51,7 @@ extern void SetT2_COMP(u_int comp);
 extern float __floatdisf(long);
 extern u_long __fixunssfdi(float);
 
-int cbTimerHandler(int cause);
+int cbTimerHandler(int cause, void *arg, void *addr);
 u_long iGetTimerSystemTime(void);
 int iAllocTimerCounter(void);
 int iFreeTimerCounter(int id);
@@ -250,47 +250,48 @@ Counter *UnlinkAlarm(Counter *c)
     return next;
 }
 
-#ifdef NONMATCHING
-/* cbTimerHandler: draft. Retail loads each counter's $gp before calling its handler (GetGp/SetGp stand for
-   that) and ends with the SDK's ExitHandler macro (sync; ei), both assembly. */
-extern void SetGp(void *);
-extern void ExitHandler(void);
+/* The time on the bus clock; takes note of an overflow of the hardware counter. */
+static inline u_long read_time(void)
+{
+    u_int count = T2_COUNT;
+    u_int mode = T2_MODE;
 
-int cbTimerHandler(int cause)
+    if (mode & 0x800) {
+        g_Timer.rollover++;
+        SetT2_MODE(mode & ~0x400);
+        count = T2_COUNT;
+    }
+    return ((g_Timer.rollover << 16) | count) << ((mode & 3) * 4);
+}
+
+/* The interrupt handler of timer 2: calls the handlers that are due, each with its own global pointer. */
+int cbTimerHandler(int cause, void *arg, void *addr)
 {
     Counter *c;
     Counter *next;
-    u_int mode;
-    u_int count;
     u_long now;
+    u_long count;
     u_long deadline;
     u_long ret;
-    int prescale;
 
     if (T2_MODE & 0x400) {
         for (c = g_Timer.queue; c != 0; c = next) {
-            count = T2_COUNT;
-            mode = T2_MODE;
             deadline = c->compare + c->base - c->count;
-            if (mode & 0x800) {
-                g_Timer.rollover++;
-                SetT2_MODE(mode & ~0x400);
-                count = T2_COUNT;
-            }
-            now = ((g_Timer.rollover << 16) | count) << ((mode & 3) * 4);
+            now = read_time();
             if (now < deadline)
                 break;
             next = UnlinkAlarm(c);
+            count = now + c->count - c->base;
             g_Timer.current = COUNTER_ID(c);
-            SetGp(c->gp);
-            ret = c->handler(COUNTER_ID(c), c->compare, c->count + now - c->base, c->arg, 0);
+            asm volatile("lw $28,%0" : : "m"(c->gp) : "memory");
+            ret = c->handler(COUNTER_ID(c), c->compare, count, c->arg, addr);
             if (ret == 0) {
                 c->flags &= ~2;
             } else if (ret == (u_long)-1) {
                 c->next = g_Timer.free;
                 g_Timer.free = c;
-                c->id = 0;
                 c->flags = 0;
+                c->id = 0;
             } else {
                 if (ret < 0x3999)
                     ret = 0x3999;
@@ -300,24 +301,12 @@ int cbTimerHandler(int cause)
         }
     }
     g_Timer.current = -1;
-    count = T2_COUNT;
-    mode = T2_MODE;
-    if (mode & 0x800) {
-        g_Timer.rollover++;
-        SetT2_MODE(mode & ~0x400);
-        count = T2_COUNT;
-    }
-    SetNextComp(((g_Timer.rollover << 16) | count) << ((mode & 3) * 4));
-    if (T2_MODE & 0x800) {
-        g_Timer.rollover++;
-        SetT2_MODE(T2_MODE & ~0x400);
-        T2_COUNT;
-    }
-    g_Timer.rollover;
-    ExitHandler();
+    SetNextComp(read_time());
+    read_time();
+    asm volatile("sync");
+    asm volatile("ei");
     return 0;
 }
-#endif
 
 #ifdef NONMATCHING
 /* iGetTimerSystemTime and GetTimerSystemTime: retail reads T2_COUNT with lwu; volatile reads here give lw and a zero extension. */
@@ -573,10 +562,6 @@ u_long GetTimerCount(int id)
     return ret;
 }
 
-#ifdef NONMATCHING
-/* iSetTimerHandler: 54/61 aligned. Retail stores $gp, which plain C can't name (GetGp stands for it). */
-extern void *GetGp(void);
-
 int iSetTimerHandler(int id, u_long compare, void *handler, void *arg)
 {
     Counter *c = COUNTER_OF(id);
@@ -593,7 +578,7 @@ int iSetTimerHandler(int id, u_long compare, void *handler, void *arg)
     } else {
         c->compare = compare;
         c->flags |= 2;
-        c->gp = GetGp();
+        asm volatile("sw $28,%0" : "=m"(c->gp) : : "memory");
         c->arg = arg;
         if (c->flags & 1)
             InsertAlarm(c);
@@ -601,7 +586,6 @@ int iSetTimerHandler(int id, u_long compare, void *handler, void *arg)
     SetNextComp(iGetTimerSystemTime());
     return 0;
 }
-#endif
 
 int SetTimerHandler(int id, u_long compare, void *handler, void *arg)
 {

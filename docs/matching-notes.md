@@ -1184,3 +1184,6 @@ inline of its own (`area(r)`).
 - A state is an enum, not an int: `state != REALM_HOST` then gives retail's xori and beqz.
 - `x % 30` with a division check (`break 7` behind `li v0,30`): 30 came in as a parameter of an inline function.
 - memcpy of a known size into a member of an 8-aligned object uses ld/sd, the assignment of a struct ldl/sdl. Local ints of separate blocks share a stack slot, local arrays do not.
+
+- **VU0 code (engine): inline functions with asm statements** that hold only instructions C++ has no words for (v*, lqc2, sqc2, qmtc2, qmfc2, cfc2, ctc2); everything else stays C++. `#define VIMATRIX44_CTOR` before vimath.h where retail has
+  `vsub.xyzw vf4,vf0,vf0` and four sqc2 behind a clearing loop.

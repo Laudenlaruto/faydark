@@ -1,7 +1,7 @@
 // VIPad::Read: the state of the pad, and its buttons and sticks as numbers from 0 to 1. The class is partial.
 
 extern "C" {
-int printf(const char *format, ...);
+void printf(const char *format, ...);
 int scePadGetReqState(int port, int slot);
 int scePadGetState(int port, int slot);
 int scePadInfoMode(int port, int slot, int term, int offset);
@@ -48,7 +48,7 @@ public:
 };
 
 #ifdef NONMATCHING
-// 277/282: retail loads the address of the last text before it clears the counters.
+// 281/282: retail works out the address of the last text's pointer two instructions later. (As void, printf's callers here agree better.)
 int VIPad::Read(VIConsolePad &pad)
 {
     static char act_align[6] = { 0, 1, -1, -1, -1, -1 };
@@ -115,10 +115,10 @@ int VIPad::Read(VIConsolePad &pad)
     }
     power[0] = 0;
     power[1] = 0;
-    actuators = -1;
     vibrating = 0;
     stopTime = 0;
     stopTimeHf = 0;
+    actuators = -1;
     printf("pad not ready (%s)\n", names[now]);
     return 0;
 }

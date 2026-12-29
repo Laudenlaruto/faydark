@@ -219,6 +219,100 @@ int _sceFsWaitS(int code)
 /* void: ee-gcc 2.9 turns a final void call into a bare `j` (it keeps the frame when the value is returned) */
 void _sceFsSigSema(void) { SignalSema(_fs_semid[0]); }
 
+typedef struct { void (*func)(void *); void *arg; } PoffData;
+extern PoffData _sif_FsPoff_Data;
+extern void *sceCbPoff_Gp;
+extern int DIntr(void);
+extern int EIntr(void);
+
+/* The global pointer goes to and comes from memory directly: C has no word for the register. */
+#define StoreGp(var) asm volatile("sw $28,%0" : "=m"(var))
+#define SwapGp(old, var) asm volatile("move %0,$28\n\tlw $28,%1" : "=&r"(old) : "m"(var))
+#define RestoreGp(old) asm volatile("move $28,%0" : : "r"(old))
+
+void (*scePowerOffHandler(void (*func)(void *), void *arg))(void *)
+{
+    PoffData *poff = &_sif_FsPoff_Data;
+    void (*old)(void *);
+    int on;
+
+    _sceFsWaitS(0x1B);
+    if (!_fs_init)
+        sceFsInit();
+    on = DIntr();
+    old = poff->func;
+    poff->arg = arg;
+    poff->func = func;
+    StoreGp(sceCbPoff_Gp);
+    if (on)
+        EIntr();
+    _sceFsSigSema();
+    return old;
+}
+
+/* Interrupt handler of the power button. */
+void _sceFs_Poff_Intr(void *pkt, void *data)
+{
+    PoffData *poff = data;
+    void *gp;
+
+    if (poff->func) {
+        SwapGp(gp, sceCbPoff_Gp);
+        poff->func(poff->arg);
+        RestoreGp(gp);
+    }
+    asm volatile("sync");
+    asm volatile("ei");
+}
+
+typedef struct { int pad[9]; void *serve; } FsClient;
+extern int sceSifInitRpc(int mode);
+extern int sceSifBindRpc(void *cd, unsigned int id, int mode);
+extern void sceSifAddCmdHandler(unsigned int id, void *handler, void *data);
+extern int _sif_FsRcv_Data[];
+
+int sceFsInit(void)
+{
+    static void *rcv_adr[2];
+    int kind;
+    PoffData *poff = &_sif_FsPoff_Data;
+    int oi;
+    int i;
+    Iob *iob;
+
+    sceSifInitRpc(0);
+    poff->func = 0;
+    poff->arg = 0;
+    oi = DIntr();
+    sceSifAddCmdHandler(0x80000011, _sceFs_Rcv_Intr, _sif_FsRcv_Data);
+    sceSifAddCmdHandler(0x80000013, _sceFs_Poff_Intr, poff);
+    if (oi)
+        EIntr();
+    while (1) {
+        if (sceSifBindRpc(_cd, 0x80000001, 0) < 0)
+            return -1;
+        if (((FsClient *)_cd)->serve)
+            break;
+        i = 0x100000;
+        while (i--)
+            ;
+    }
+    _sceFsIobSemaMK();
+    WaitSema(_fs_iob_semid);
+    for (iob = _iob; iob < &_iob[32]; iob++)
+        iob->flags = 0;
+    SignalSema(_fs_iob_semid);
+    rcv_adr[0] = &_rcv_data_cmd[0];
+    rcv_adr[1] = &_rcv_data_cmd[1];
+    if (sceSifCallRpc(_cd, 0xFF, 0, rcv_adr, 8, _rcv_data_rpc, 8, 0, 0) < 0)
+        return -0x10001;
+    memcpy(_fsversion, (void *)((unsigned int)_rcv_data_rpc | 0x20000000), 4);
+    memcpy(&kind, (void *)((unsigned int)&_rcv_data_rpc[1] | 0x20000000), 4);
+    _fs_rcv_bufdbl = kind == 2;
+    _fs_init = 1;
+    return 0;
+}
+
 typedef struct { FsHeader h; int fd; int offset; int whence; int index; } LseekData;
 typedef struct { FsHeader h; int fd; void *buf; int size; int pad18; int index; } ReadData;
 typedef struct { FsHeader h; int fd; const void *buf; int size; int alignsize; unsigned char aligndata[16]; int index; } WriteData;

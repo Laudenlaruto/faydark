@@ -43,7 +43,7 @@ VIFlatFile::~VIFlatFile()
     type = (VIFlatFileType)0;
 }
 
-#ifdef NONMATCHING
+// Not exact, and not listed: it stands here because the description of the type (__tf...) comes with it, and that is exact.
 // 54/72: this and the list are in each other's register.
 VIFlatFileDirectory::~VIFlatFileDirectory()
 {
@@ -54,7 +54,6 @@ VIFlatFileDirectory::~VIFlatFileDirectory()
         delete file;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // 72 of 78: retail does not repeat the loop's test at its end.

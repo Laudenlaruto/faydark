@@ -1,5 +1,5 @@
 /* main/sceSifMInitRpc: Sony SDK libkernl, SIF remote procedure calls for multi-thread servers (sifmrpc.c).
- * _request_end and sceSifMCallRpc read and switch $gp (inline assembly in the original): they stay asm. */
+ * The end function runs with the caller's $gp: reading and setting that register is all the assembly there is. */
 
 typedef unsigned int u_int;
 
@@ -50,9 +50,32 @@ typedef struct {
     void *pkt_addr;             /* 0x14 */
     u_int rpc_id;               /* 0x18 */
     sceSifMClientData *cl;      /* 0x1C */
-    u_int sid;                  /* 0x20 */
-    int arg[3];                 /* 0x24: buffer size, stack size, priority; or the server on unbind */
-    int pad[4];
+    union {
+        struct {                /* 0x8000001A: request end */
+            u_int cid;          /* 0x20: the command that has ended */
+            void *sd;           /* 0x24: the server; on unbind the result */
+            void *buf;          /* 0x28 */
+        } end;
+        struct {                /* 0x80000019: bind */
+            u_int sid;          /* 0x20 */
+            int buffersize;     /* 0x24 */
+            int stacksize;      /* 0x28 */
+            int prio;           /* 0x2C */
+        } bind;
+        struct {                /* 0x8000001A: call */
+            u_int fno;          /* 0x20 */
+            int size;           /* 0x24 */
+            void *receive;      /* 0x28 */
+            int rsize;          /* 0x2C */
+            int rmode;          /* 0x30 */
+            void *sd;           /* 0x34 */
+        } call;
+        struct {                /* 0x8000001D: unbind */
+            u_int sid;          /* 0x20 */
+            void *serve;        /* 0x24 */
+        } unbind;
+        int pad[8];
+    } u;
 } sif_rpc_pkt;
 
 typedef struct {
@@ -76,7 +99,8 @@ extern int sceSifRemoveRebootNotifyHandler(u_int pos);
 extern u_int sceSifSendCmd(u_int fid, void *pp, int ps, void *src, void *dst, int size);
 extern u_int sceSifGetSreg(int no);
 extern u_int sceSifSetSreg(int no, u_int value);
-extern void _request_end_002E47C8(sif_rpc_pkt *p, sif_rpc_data *rd);
+extern int iSignalSema(int id);
+extern void sceSifWriteBackDCache(void *addr, int size);
 
 extern int _sceSifMInitCheck;
 extern sif_rpc_pkt _packet_buffer_008E8400[32];
@@ -84,9 +108,11 @@ extern sif_rpc_data _data_table_008E8C00;
 extern const char D_0047BDE8[];         /* the "only the wait mode is supported" message */
 #define _rpc _data_table_008E8C00
 #define _packet_buffer _packet_buffer_008E8400
+#define _request_end _request_end_002E47C8
 #define _sceRpcGetPacket _sceRpcGetPacket_002E4700
 #define _sceRpcFreePacket _sceRpcFreePacket_002E47A8
 
+void _request_end(sif_rpc_pkt *p, sif_rpc_data *rd);
 void _iopnotify(int mode, void *data);
 int sceSifMBindRpcParam(sceSifMClientData *cd, u_int sid, u_int mode, int buffersize, int stacksize, int prio);
 
@@ -103,7 +129,7 @@ void sceSifMInitRpc(u_int mode)
     _rpc.pid = 1;
     _rpc.unused1 = 0;
     _rpc.unused2 = 0;
-    sceSifAddCmdHandler(0x80000018, _request_end_002E47C8, &_rpc);
+    sceSifAddCmdHandler(0x80000018, _request_end, &_rpc);
     EIntr();
     sr = (sceSifCmdSRData *)&_packet_buffer[1];
     sr->rno = 1;
@@ -161,6 +187,61 @@ void _sceRpcFreePacket(sif_rpc_pkt *p)
     p->rec_id &= 0xfffffffe;
 }
 
+/* The caller's global pointer: C has no word for the register. */
+static inline void *GetGp(void)
+{
+    void *gp;
+
+    asm volatile("move %0,$28" : "=r"(gp) : : "memory");
+    return gp;
+}
+
+/* Sets the global pointer; returns the one before. */
+static inline void *SetGp(void *gp)
+{
+    void *old;
+
+    asm volatile("move %0,$28\n\tmove $28,%1" : "=&r"(old) : "r"(gp) : "memory");
+    return old;
+}
+
+void _request_end(sif_rpc_pkt *p, sif_rpc_data *rd)
+{
+    sceSifMClientData *cl;
+    sceSifMClientData *done;
+
+    switch (p->u.end.cid) {
+    case 0x8000001A:
+        cl = p->cl;
+        if (cl->func) {
+            void *gp = SetGp(cl->gp);
+
+            ((void (*)(void *))cl->func)(cl->para);
+            SetGp(gp);
+        }
+        iSignalSema(cl->sema);
+        break;
+    case 0x80000019:
+        cl = p->cl;
+        cl->serve = p->u.end.sd;
+        cl->buff = p->u.end.buf;
+        iSignalSema(cl->sema);
+        break;
+    case 0x8000001D:
+        cl = p->cl;
+        cl->unbind = (int)p->u.end.sd;
+        iSignalSema(cl->sema);
+        break;
+    case 0x8000001C:
+        break;
+    }
+    done = p->cl;
+    if (done->tid >= 0)
+        iSignalSema(done->tid);
+    _sceRpcFreePacket(done->paddr);
+    done->paddr = 0;
+}
+
 int sceSifMBindRpc(sceSifMClientData *cd, u_int sid, u_int mode)
 {
     return sceSifMBindRpcParam(cd, sid, mode, 0x800, 0x2000, 0x20);
@@ -195,10 +276,10 @@ int sceSifMBindRpcParam(sceSifMClientData *cd, u_int sid, u_int mode, int buffer
     }
     cd->paddr = p;
     cd->pid = p->rpc_id;
-    p->sid = sid;
-    p->arg[0] = buffersize;
-    p->arg[1] = stacksize;
-    p->arg[2] = prio;
+    p->u.bind.sid = sid;
+    p->u.bind.buffersize = buffersize;
+    p->u.bind.stacksize = stacksize;
+    p->u.bind.prio = prio;
     p->pkt_addr = p;
     p->cl = cd;
     sp.maxCount = 1;
@@ -224,10 +305,6 @@ int sceSifMBindRpcParam(sceSifMClientData *cd, u_int sid, u_int mode, int buffer
     return 0;
 }
 
-#ifdef NONMATCHING
-/* 61 of 71 aligned, same size: retail loads p->rpc_id, cd->command and 1 before the first store to cd;
- * ours stores cd->pid's neighbours first and picks another register for the 1. Reordering the
- * assignments does not help. */
 int sceSifMUnBindRpc(sceSifMClientData *cd, u_int mode)
 {
     struct SemaParam sp;
@@ -245,10 +322,10 @@ int sceSifMUnBindRpc(sceSifMClientData *cd, u_int mode)
     if (p) {
         cd->pid = p->rpc_id;
         cd->paddr = p;
-        p->sid = cd->command;
+        p->u.unbind.sid = cd->command;
         p->pkt_addr = p;
         p->cl = cd;
-        p->arg[0] = (int)cd->serve;
+        p->u.unbind.serve = cd->serve;
         sp.maxCount = 1;
         sp.initCount = 0;
         sp.option = 0;
@@ -270,4 +347,77 @@ int sceSifMUnBindRpc(sceSifMClientData *cd, u_int mode)
     }
     return ret;
 }
-#endif
+int sceSifMCallRpc(sceSifMClientData *cd, u_int fno, u_int mode, void *send, int ssize, void *recv, int rsize,
+                   void *func, void *para)
+{
+    struct SemaParam sp;
+    sif_rpc_pkt *p;
+    int sema;
+
+    if (mode) {
+        scePrintf("mode must be 0 in this version.\n");
+        return -1;
+    }
+    WaitSema(cd->sema);
+    if ((u_int)send & 0x3f) {
+        scePrintf("%s: send buffer addr is not 64 byte align. %08x=n", "sceSifMCallRpc", send);
+        return -1;
+    }
+    if ((u_int)recv & 0x3f) {
+        scePrintf("%s: receive buffer addr is not 64 byte align. %08x=n", "sceSifMCallRpc", recv);
+        return -1;
+    }
+    p = _sceRpcGetPacket(&_rpc);
+    if (!p)
+        return -1;
+    cd->para = para;
+    cd->pid = p->rpc_id;
+    cd->paddr = p;
+    cd->func = func;
+    cd->gp = GetGp();
+    p->u.call.fno = fno;
+    p->pkt_addr = p;
+    p->u.call.size = ssize;
+    p->u.call.receive = recv;
+    p->u.call.rsize = rsize;
+    p->cl = cd;
+    p->u.call.sd = cd->serve;
+    if (send == recv) {
+        sceSifWriteBackDCache(send, ssize < rsize ? rsize : ssize);
+    } else {
+        if (ssize > 0)
+            sceSifWriteBackDCache(send, ssize);
+        if (rsize > 0)
+            sceSifWriteBackDCache(recv, rsize);
+    }
+    if (mode & 1) {
+        if (!func)
+            p->u.call.rmode = 0;
+        else
+            p->u.call.rmode = 1;
+        cd->tid = -1;
+        if (sceSifSendCmd(0x8000001A, p, sizeof(*p), send, cd->buff, ssize))
+            return 0;
+        _sceRpcFreePacket(p);
+        return -2;
+    }
+    sp.maxCount = 1;
+    sp.initCount = 0;
+    sp.option = 0;
+    sema = CreateSema(&sp);
+    cd->tid = sema;
+    if (sema < 0) {
+        _sceRpcFreePacket(p);
+        return -3;
+    }
+    p->u.call.rmode = 1;
+    if (!sceSifSendCmd(0x8000001A, p, sizeof(*p), send, cd->buff, ssize)) {
+        _sceRpcFreePacket(p);
+        DeleteSema(sema);
+        return -2;
+    }
+    WaitSema(sema);
+    DeleteSema(sema);
+    return 0;
+}
+

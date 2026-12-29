@@ -1,6 +1,5 @@
 /* main/set_sreg .. main/sceSifInitCmd: Sony SDK libkernl, SIF commands (sifcmd.c).
- * sceSifAddCmdHandler reads $gp, _sceSifCmdIntrHdlr switches it and ends with sync/ei, sceSifWriteBackDCache is
- * cache instructions: they stay asm. */
+ * sceSifWriteBackDCache is cache instructions: it stays asm. */
 
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -73,6 +72,15 @@ extern u_char _send_buffer[];
 extern sceSifCmdCSData _csdata;
 extern sif_cmd_data _data_table_008DEA18;
 #define cd _data_table_008DEA18
+
+/* The caller's global pointer: C has no word for the register. */
+static inline void *GetGp(void)
+{
+    void *gp;
+
+    asm volatile("move %0,$28" : "=r"(gp) : : "memory");
+    return gp;
+}
 
 u_int sceSifSendCmd(u_int fid, void *pp, int ps, void *src, void *dst, int size);
 
@@ -226,3 +234,85 @@ u_int isceSifSendCmd(u_int fid, void *pp, int ps, void *src, void *dst, int size
 {
     return _sceSifSendCmd(fid, 1, pp, ps, src, dst, size);
 }
+
+void sceSifAddCmdHandler(u_int fid, void (*func)(void *pkt, void *data), void *data)
+{
+    if ((int)fid < 0) {
+        cd.sys[fid & 0x7fffffff].func = func;
+        cd.sys[fid & 0x7fffffff].data = data;
+        cd.sys[fid & 0x7fffffff].gp = GetGp();
+    } else {
+        cd.usr[fid].func = func;
+        cd.usr[fid].data = data;
+        cd.usr[fid].gp = GetGp();
+    }
+}
+
+#ifdef NONMATCHING
+/* Not matching: the registers of the packet copy (69 of 82 in place). */
+/* Sets the global pointer; returns the one before. */
+static inline void *SetGp(void *gp)
+{
+    void *old;
+
+    asm volatile("move %0,$28" : "=r"(old));
+    asm volatile("move $28,%0" : : "r"(gp) : "memory");
+    return old;
+}
+
+typedef int u_long128 __attribute__((mode(TI)));
+
+static inline void CopyQwords(u_long128 *dst, u_long128 *src, int n)
+{
+    int i;
+
+    for (i = 0; i < n; i++)
+        *dst++ = *src++;
+}
+
+extern int isceSifSetDChain(void);
+
+/* The interrupt handler: copies the packet, switches to the handler's global pointer and calls it. */
+int _sceSifCmdIntrHdlr(int channel)
+{
+    sif_cmd_data *data = &cd;
+    u_long128 buf[7];
+    volatile sceSifCmdHdr *in;
+    int size;
+    u_int fid;
+    void (*func)(void *pkt, void *data);
+
+    in = data->pktbuf;
+    size = in->psize;
+    if (size == 0)
+        return 0;
+    size = (size + 15) / 16;
+    in->psize = 0;
+    CopyQwords(buf, (u_long128 *)in, size);
+    isceSifSetDChain();
+    if ((int)((volatile sceSifCmdHdr *)buf)->fcode < 0) {
+        fid = ((volatile sceSifCmdHdr *)buf)->fcode & 0x7fffffff;
+        if ((int)fid < data->nsys) {
+            func = data->sys[fid].func;
+            if (func) {
+                void *gp = SetGp(data->sys[fid].gp);
+                func(buf, data->sys[fid].data);
+                SetGp(gp);
+            }
+        }
+    } else {
+        fid = ((volatile sceSifCmdHdr *)buf)->fcode;
+        if ((int)fid < data->nusr) {
+            func = data->usr[fid].func;
+            if (func) {
+                void *gp = SetGp(data->usr[fid].gp);
+                func(buf, data->usr[fid].data);
+                SetGp(gp);
+            }
+        }
+    }
+    asm volatile("sync");
+    asm volatile("ei");
+    return 0;
+}
+#endif

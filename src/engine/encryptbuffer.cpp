@@ -1,6 +1,4 @@
 // The encryption of buffers, block by block; and the variants that only copy.
-#include "basicstring.h"
-
 struct Symmetric_key;
 
 extern "C" {
@@ -8,13 +6,6 @@ void *memcpy(void *to, const void *from, unsigned int size);
 void rijndael_ecb_encrypt(const unsigned char *in, unsigned char *out, Symmetric_key *key);
 void rijndael_ecb_decrypt(const unsigned char *in, unsigned char *out, Symmetric_key *key);
 }
-
-class Encryptor {
-public:
-    String generateAsymmetricKey();
-
-    String key;
-};
 
 void DecryptBuffer(void *from, void *to, int size)
 {
@@ -38,9 +29,4 @@ void decryptBuffer(const char *in, int size, char *out, int out_size, Symmetric_
     int blocks = size / 16;
     for (int i = 0; i < blocks; i++)
         rijndael_ecb_decrypt((const unsigned char *)in + i * 16, (unsigned char *)out + i * 16, key);
-}
-
-String Encryptor::generateAsymmetricKey()
-{
-    return key;
 }

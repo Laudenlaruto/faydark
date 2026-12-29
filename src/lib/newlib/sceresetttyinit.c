@@ -56,6 +56,47 @@ int ioctl(int fd, int cmd, int arg) { return -1; }
 
 int lseek(int fd, int offset, int whence) { return -1; }
 
+static inline unsigned int get_status(void)
+{
+    unsigned int status;
+
+    asm volatile("mfc0 %0,$12" : "=r"(status));
+    return status;
+}
+
+extern char end[];              /* where the program's data ends */
+extern char *EndOfHeap(void);
+
+/* Moves the end of the heap, with interrupts off. */
+void *sbrk(int incr)
+{
+    static char *heap_ptr = end;
+    unsigned int on;
+    char *top;
+    char *old;
+
+    on = get_status();
+    on &= 0x10000;
+    if (on) {
+        do {
+            asm volatile("di");
+            asm volatile("sync.p");
+        } while (get_status() & 0x10000);
+    }
+    top = heap_ptr + incr;
+    if (EndOfHeap() < top) {
+        *__errno() = 12;            /* ENOMEM */
+        if (on)
+            asm volatile("ei");
+        return (void *)0xFFFFFFFF;
+    }
+    old = heap_ptr;
+    heap_ptr = top;
+    if (on)
+        asm volatile("ei");
+    return old;
+}
+
 int isatty(int fd) { return 1; }
 
 int fstat(int fd, struct stat *st)

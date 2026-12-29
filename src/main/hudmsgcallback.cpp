@@ -1024,16 +1024,7 @@ void msgHudAssignSpellBookSpell(int a, int b, int c, long d)
 }
 
 #ifdef NONMATCHING
-struct QuickSpellGold {         // PlayerGold, with the names of the quick spell fields
-    char pad0000[0x5C08];
-    int scroll;                 // 0x5C08
-    float shown;                // 0x5C0C: frames the menu stays up
-    int fade;                   // 0x5C10: 4 fading in, -1 fading out
-    char pad5C14[0x5C1C - 0x5C14];
-    signed char spell[2];       // 0x5C1C: the two quick spells
-};
-// Draft, about 250 of 459: the code is retail's (its static is an int[2] named `a`), but retail works out the address of the
-// spell of `row` (row + g + 0x5C1C) each time and keeps the row on the stack, ours keeps one address.
+// Draft, all of retail's code but for one register: retail keeps p * 4 in $fp and the counter of the rows on the stack, ours the other way round.
 // Draws player p's quick spell
 // menu: the three rows (the melee/ranged tag, then the two quick spells, with the buttons that cast them) under a highlight
 // whose alpha fades in while the menu is being used, scrolls the selected spell with the quick-spell step and draws a "?" while
@@ -1043,13 +1034,13 @@ void drawNewQuickSpellMenu(int p)
     static int menuAlpha[2];
     const int x1[4] = {0, 0x237, 0x8F, 0x135};
     const int x2[4] = {0, 0x13C, -1, 0xA2};
-    InventoryState *s = &quickSpellMenu[p];
-    PlayerGold *g = &player[p];
     struct pad *pd = &pad[p];
+    PlayerGold *g = &player[p];
+    InventoryState *s = &quickSpellMenu[p];
+    int moved = s->f14 == 0;
     int baseX = x1[p];
     int row = s->f18 - 1;
     row = row < 0 ? 0 : row;
-    int moved = s->f14 == 0;
     if (!gameControlPaused && !DLG_Active() && cameraFollows() && !gamePause && !engineTaskActive("jumpgate") &&
         !MC_Busy()) {
         if (s->f18 == 0)
@@ -1062,14 +1053,14 @@ void drawNewQuickSpellMenu(int p)
         moved++;
     if (moved == 2)
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "butn_spell_scroll.anm"), 0, 1.0f);
+    int dx = p == 1 ? -0x5E : 0;
     if (menuAlpha[p] > 0) {
-        int dx = p == 1 ? -0x5E : 0;
         rectangleDraw(baseX + dx + 0x13, s->f24 + 0x4A, baseX + dx + 0x8C, s->f24 + 0x5C, 1, ((menuAlpha[p] / 2) << 24) | 0x808080);
     }
     for (int i = 0; i < 3; i++) {
         char text[0x20];
         fontStart(smallFont, 3, (menuAlpha[p] << 24) | 0x323C3C, -1);
-        int slot = ((QuickSpellGold *)g)->spell[row];
+        int slot = g->quickSpell[row];
                 bool filled = g->skillSlots[slot].skill != -1;
         char *key;
         if (i > 0) {
@@ -1090,7 +1081,7 @@ void drawNewQuickSpellMenu(int p)
             int w = fontStringSizeu(smallFont, textGetString(text), 1000000);
             fontPrintu(0x32, i * 0x15 + 0x46, label, 1000000);
             if (i > 0 && filled) {
-                PlayerGold::SkillSlot *k = &g->skillSlots[((QuickSpellGold *)g)->spell[row]];
+                PlayerGold::SkillSlot *k = &g->skillSlots[g->quickSpell[row]];
                 if ((signed char)k->kind == 4)
                     sprintf(text, "%c%c%c%c", hudGetButtonIcon(k->f50[0]), hudGetButtonIcon(k->f50[1]),
                             hudGetButtonIcon(k->f50[2]), hudGetButtonIcon(k->f50[3]));
@@ -1103,29 +1094,31 @@ void drawNewQuickSpellMenu(int p)
     }
     if (!gameControlPaused && !DLG_Active() && cameraFollows() && !gamePause) {
         if ((pd->pressed & spellButtonUp[p]) || (pd->pressed & spellButtonDown[p]) || (pd->pressed & 0x5000)) {
-            if (((QuickSpellGold *)g)->shown == 0.0f)
+            if (g->quickSpellShown == 0.0f)
                 menuAlpha[p] = 0;
-            ((QuickSpellGold *)g)->fade = 4;
-            ((QuickSpellGold *)g)->shown = 300.0f;
+            g->quickSpellFade = 4;
+            g->quickSpellShown = 300.0f;
         }
     }
     if (g->quickSpellStep == -1 || g->quickSpellStep == 1) {
         if (menuAlpha[p] == 0x80) {
             if (g->quickSpellStep == -1) {
-                if (--((QuickSpellGold *)g)->spell[row] < 0)
-                    ((QuickSpellGold *)g)->spell[row] = 0xE;
-            } else if (++((QuickSpellGold *)g)->spell[row] >= 0xF)
-                ((QuickSpellGold *)g)->spell[row] = 0;
+                if (--(&g->f5C1C)[row] < 0)
+                    (&g->f5C1C)[row] = 0xE;
+            } else if (g->quickSpellStep == 1) {
+                if (++(&g->f5C1C)[row] >= 0xF)
+                    (&g->f5C1C)[row] = 0;
+            }
+            g->quickSpellScroll += g->quickSpellStep;
             g->quickSpellStep = 0;
-            ((QuickSpellGold *)g)->scroll += g->quickSpellStep;
         }
     } else
         g->quickSpellStep = 0;
-    if (((QuickSpellGold *)g)->shown == 0.0f)
-        ((QuickSpellGold *)g)->fade = -1;
-    float t = ((QuickSpellGold *)g)->shown;
-    menuAlpha[p] += ((QuickSpellGold *)g)->fade * 4;
-    ((QuickSpellGold *)g)->shown = t - 1.0f;
+    if (g->quickSpellShown == 0.0f)
+        g->quickSpellFade = -1;
+    float t = g->quickSpellShown;
+    menuAlpha[p] += g->quickSpellFade * 4;
+    g->quickSpellShown = t - 1.0f;
     if (menuAlpha[p] > 0x80)
         menuAlpha[p] = 0x80;
     else if (menuAlpha[p] < 0)

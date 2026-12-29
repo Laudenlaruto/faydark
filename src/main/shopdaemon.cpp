@@ -853,10 +853,6 @@ void doHelpfulMessage(int p, int who, screenStruct *s, int mode, int showHint, i
     }
 }
 
-#ifdef NONMATCHING
-// Draft, 30/207 aligned (0x324 vs 0x354): the flow is retail's (the clear loop, the search with its `col + cols < 10` and
-// `row + rows < 76` limits, the block copy), the register use and the frame (0x80, with p * 0x5DB0, screen * 0x23988 and the
-// shop flag spilled) are not.
 // Lays the items of a player's inventory pages (or of the shop's lists) out on the screen's grid: the grid is emptied,
 // then each item, in order, goes to the first place (rows from the top, then columns) where a block of its picture's size
 // (32 by 34 pixel cells, 9 columns by 75 rows) is free; every cell of the block gets a copy of the item and its index in the list.
@@ -878,18 +874,19 @@ void shopUnpackToGrid(int p, int screen, int fromShop)
                 grid->cell[col][row].entry = 0;
             }
         }
-        int cw = 32;
         for (int i = 0; i < count; i++) {
+            int cw = 32;
+            int ch = 34;
             int width, height;
 
             item::getPicSize(player[p].texIndex, &list->items[i], &width, &height);
             list->items[i].pad22 = i;
             int cols = width / cw + 1;
-            int rows = (height - 6) / 34 + 1;
-            int row, col;
+            int rows = (height - 6) / ch + 1;
+            int row, col, fits;
             for (row = 0; row < 75; row++) {
                 for (col = 0; col < 9; col++) {
-                    int fits = 1;
+                    fits = 1;
                     for (int r = 0; r < rows; r++) {
                         for (int c = 0; c < cols; c++) {
                             if (grid->cell[col + c][row + r].entry)
@@ -899,25 +896,24 @@ void shopUnpackToGrid(int p, int screen, int fromShop)
                     if (!(col + cols < 10 && row + rows < 76))
                         fits = 0;
                     if (fits)
-                        goto found;
+                        break;
                 }
+                if (fits)
+                    break;
             }
-            continue;
-        found:
-            for (int r = 0; r < rows; r++) {
-                for (int c = 0; c < cols; c++) {
-                    item::description *d = &list->items[i];
-                    if (d) {
-                        int x = col + c, y = row + r;
-                        grid->cell[x][y] = *d;
-                        grid->cell[x][y].pad22 = i;
+            if (fits) {
+                for (int r = 0; r < rows; r++) {
+                    for (int c = 0; c < cols; c++) {
+                        if (&list->items[i]) {      // retail does test the address (0x1b70f0)
+                            grid->cell[col + c][row + r] = list->items[i];
+                            grid->cell[col + c][row + r].pad22 = i;
+                        }
                     }
                 }
             }
         }
     }
 }
-#endif
 
 // Puts the items of a screen's grid (the shop's when `fromShop` is set, else the inventory's) back into the player's inventory
 // pages (or the shop's lists): every slot is emptied first, then each item of the grid that differs from the one before it is

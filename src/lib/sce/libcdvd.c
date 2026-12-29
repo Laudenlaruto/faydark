@@ -1,5 +1,5 @@
 /* main/sceCdCallback .. main/sceCdReadIOPm: Sony SDK libcdvd, initialisation, callbacks, "N" commands.
- * sceCdCallback and sceCdPOffCallback store $gp, _Cdvd_cbLoop and _sceCd_Poff_Intr switch it: they stay asm. */
+ * The callbacks run with the $gp of the code that set them. */
 
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -103,6 +103,11 @@ extern void sceSifAddCmdHandler(u_int fid, void *func, void *data);
 extern void sceSifRemoveCmdHandler(u_int fid);
 extern void scePrintf(const char *fmt, ...);
 extern void *memcpy(void *d, const void *s, size_t n);
+extern int WaitSema(int id);
+extern void ExitDeleteThread(void);
+extern void (*sceCdPoffCbfunc)(void *);
+extern void *sceCdPoffCbdata;
+extern void *sceCdCb_Gp, *sceCdCbPoff_Gp;
 extern void _Cdvd_cbLoop(void *arg);
 extern void _sceCd_Poff_Intr(void *pkt, void *data);
 
@@ -144,6 +149,85 @@ int sceCdDiskReady_old(int mode);
 int _sceCd_ncmd_prechk(int cmd);
 int sceCdNcmdDiskReady(void);
 int PowerOffCB(void);
+
+/* The global pointer goes to and comes from memory directly: C has no word for the register. */
+#define StoreGp(var) asm volatile("sw $28,%0" : "=m"(var))
+#define SwapGp(old, var) asm volatile("move %0,$28\n\tlw $28,%1" : "=&r"(old) : "m"(var))
+#define RestoreGp(old) asm volatile("move $28,%0" : : "r"(old))
+
+void (*sceCdCallback(void (*func)(int)))(int)
+{
+    void (*old)(int);
+    int on;
+
+    if (sceCdSync(1))
+        return 0;
+    on = DIntr();
+    old = sceCdCbfunc;
+    sceCdCbfunc = func;
+    StoreGp(sceCdCb_Gp);
+    if (on)
+        EIntr();
+    return old;
+}
+
+#ifdef NONMATCHING
+/* Not matching: the order of the four stores before ExitDeleteThread; it is retail's when sceCdPoffCbfunc_num is volatile,
+   but nothing else shows that it is. */
+extern int sceCdPoffCbfunc_num;
+/* The callback thread: waits for the end of a command and calls the callback with its global pointer. */
+void _Cdvd_cbLoop(void *arg)
+{
+    void *gp;
+
+    while (1) {
+        WaitSema(cb_semid);
+        if (sceCdCbfunc_num == -1) {
+            _sceCd_c_cb_sem = 0;
+            sceCdCbfunc_num = 0;
+            cb_thid = 0;
+            sceCdPoffCbfunc_num = 0;
+            ExitDeleteThread();
+        }
+        if (SCE_CD_debug > 0)
+            scePrintf("sceCdCbfunc= %d sceCdCbfunc_num= %d\n", sceCdCbfunc, sceCdCbfunc_number);
+        if (sceCdCbfunc && sceCdCbfunc_number) {
+            SwapGp(gp, sceCdCb_Gp);
+            sceCdCbfunc(sceCdCbfunc_number);
+            RestoreGp(gp);
+        }
+        _sceCd_c_cb_sem = 0;
+    }
+}
+#endif
+
+void (*sceCdPOffCallback(void (*func)(void *), void *data))(void *)
+{
+    void (*old)(void *);
+    int on;
+
+    if (_icmd_bind < 0)
+        PowerOffCB();
+    on = DIntr();
+    old = sceCdPoffCbfunc;
+    sceCdPoffCbdata = data;
+    sceCdPoffCbfunc = func;
+    StoreGp(sceCdCbPoff_Gp);
+    if (on)
+        EIntr();
+    return old;
+}
+
+void _sceCd_Poff_Intr(void *pkt, void *data)
+{
+    void *gp;
+
+    if (sceCdPoffCbfunc && !Init_seq) {
+        SwapGp(gp, sceCdCbPoff_Gp);
+        sceCdPoffCbfunc(sceCdPoffCbdata);
+        RestoreGp(gp);
+    }
+}
 
 /* 13 of 40: retail reloads sceCdCbfunc_num after each store (the volatile here reproduces part of it). */
 void _sceCd_cd_callback(void *arg)

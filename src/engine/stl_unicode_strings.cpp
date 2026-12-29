@@ -42,6 +42,7 @@ inline void get(ByteStream::ReadIterator &from, unsigned int &value)
     from.advance(sizeof(value));
 }
 
+// Not exact yet (35/41: the registers of the stream and of its position are the other way round); the instance that it uses is.
 void get(ByteStream::ReadIterator &from, ustring &to)
 {
     unsigned int length = 0;

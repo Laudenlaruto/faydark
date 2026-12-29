@@ -1,5 +1,5 @@
 /* main/sceSifInitRpc: Sony SDK libkernl, SIF remote procedure calls (sifrpc.c).
- * _request_end and sceSifCallRpc read and switch $gp (inline assembly in the original): they stay asm. */
+ * The end function runs with the caller's $gp: reading and setting that register is all the assembly there is. */
 
 typedef unsigned int u_int;
 typedef unsigned long u_long;
@@ -154,7 +154,7 @@ extern u_int sceSifSetReg(u_int reg, u_int value);
 extern u_int sceSifGetSreg(int no);
 extern u_int sceSifSetDma(sceSifDmaData *dma, int n);
 extern void sceSifWriteBackDCache(void *addr, int size);
-extern void _request_end_002D7C08(sif_rpc_pkt *p, sif_rpc_data *rd);
+extern int iSignalSema(int id);
 
 extern int _sceSifInitCheck;
 extern sif_rpc_pkt _packet_buffer_008DEC40[32];
@@ -164,8 +164,10 @@ extern sif_rpc_data _data_table_008E0440;
 #define _rpc _data_table_008E0440
 #define _packet_buffer _packet_buffer_008DEC40
 #define _sceRpcGetPacket _sceRpcGetPacket_002D7AD0
+#define _request_end _request_end_002D7C08
 #define _sceRpcFreePacket _sceRpcFreePacket_002D7B78
 
+void _request_end(sif_rpc_pkt *p, sif_rpc_data *rd);
 void _request_bind(sif_rpc_pkt *p, sif_rpc_data *rd);
 void _request_call(sif_rpc_pkt *p, sif_rpc_data *rd);
 void _request_rdata(sif_rpc_pkt *p, sif_rpc_data *rd);
@@ -193,7 +195,7 @@ void sceSifInitRpc(int mode)
     _rpc.nclient = 32;
     _rpc.pid = 1;
     _rpc.rdata_idx = 0;
-    sceSifAddCmdHandler(0x80000008, _request_end_002D7C08, &_rpc);
+    sceSifAddCmdHandler(0x80000008, _request_end, &_rpc);
     sceSifAddCmdHandler(0x80000009, _request_bind, &_rpc);
     sceSifAddCmdHandler(0x8000000A, _request_call, &_rpc);
     sceSifAddCmdHandler(0x8000000C, _request_rdata, &_rpc);
@@ -244,6 +246,115 @@ void _sceRpcFreePacket(sif_rpc_pkt *p)
 {
     p->rpc_id = 0;
     p->rec_id &= 0xfffffffe;
+}
+
+/* The caller's global pointer: C has no word for the register. */
+static inline void *GetGp(void)
+{
+    void *gp;
+
+    asm volatile("move %0,$28" : "=r"(gp) : : "memory");
+    return gp;
+}
+
+/* Sets the global pointer; returns the one before. */
+static inline void *SetGp(void *gp)
+{
+    void *old;
+
+    asm volatile("move %0,$28\n\tmove $28,%1" : "=&r"(old) : "r"(gp) : "memory");
+    return old;
+}
+
+void _request_end(sif_rpc_pkt *p, sif_rpc_data *rd)
+{
+    sceSifClientData *cl;
+
+    switch (p->u.end.cid) {
+    case 0x8000000A:
+        cl = p->u.end.cl;
+        if (cl->func) {
+            void *gp = SetGp(cl->gp);
+
+            cl->func(cl->para);
+            SetGp(gp);
+            cl = p->u.end.cl;
+        }
+        break;
+    case 0x80000009:
+        cl = p->u.end.cl;
+        cl->serve = p->u.end.sd;
+        cl->buff = p->u.end.buf;
+        break;
+    case 0x8000000C:
+    default:
+        cl = p->u.end.cl;
+        break;
+    }
+    if (cl->rpcd.tid >= 0)
+        iSignalSema(cl->rpcd.tid);
+    _sceRpcFreePacket(cl->rpcd.paddr);
+    cl->rpcd.paddr = 0;
+}
+
+int sceSifCallRpc(sceSifClientData *cd, u_int fno, u_int mode, void *send, int ssize, void *recv, int rsize,
+                  sceSifEndFunc func, void *para)
+{
+    struct SemaParam sp;
+    sif_rpc_pkt *p;
+
+    p = _sceRpcGetPacket(&_rpc);
+    if (!p)
+        return -1;
+    cd->para = para;
+    cd->rpcd.pid = p->rpc_id;
+    cd->rpcd.paddr = p;
+    cd->func = func;
+    cd->gp = GetGp();
+    p->u.call.fno = fno;
+    p->u.call.size = ssize;
+    p->u.call.receive = recv;
+    p->u.call.rsize = rsize;
+    p->pkt_addr = p;
+    p->u.call.sd = cd->serve;
+    p->u.call.cl = cd;
+    if (!(mode & 2)) {
+        if (send == recv) {
+            sceSifWriteBackDCache(send, ssize < rsize ? rsize : ssize);
+        } else {
+            if (ssize > 0)
+                sceSifWriteBackDCache(send, ssize);
+            if (rsize > 0)
+                sceSifWriteBackDCache(recv, rsize);
+        }
+    }
+    if (mode & 1) {
+        if (!func)
+            p->u.call.rmode = 0;
+        else
+            p->u.call.rmode = 1;
+        cd->rpcd.tid = -1;
+        if (sceSifSendCmd(0x8000000A, p, sizeof(*p), send, cd->buff, ssize))
+            return 0;
+        _sceRpcFreePacket(p);
+        return -2;
+    }
+    sp.maxCount = 1;
+    sp.initCount = 0;
+    cd->rpcd.tid = CreateSema(&sp);
+    if (cd->rpcd.tid < 0) {
+        _sceRpcFreePacket(p);
+        return -3;
+    }
+    p->u.call.rmode = 1;
+    if (!sceSifSendCmd(0x8000000A, p, sizeof(*p), send, cd->buff, ssize)) {
+        DeleteSema(cd->rpcd.tid);
+        _sceRpcFreePacket(p);
+        return -2;
+    }
+    WaitSema(cd->rpcd.tid);
+    DeleteSema(cd->rpcd.tid);
+    return 0;
 }
 
 sif_rpc_pkt *_sceRpcGetFPacket(sif_rpc_data *rd)
