@@ -214,44 +214,6 @@ int connection_handle_segment(connection_t *connection, const segment_header_t *
     return result;
 }
 
-void connection_rx_reset(connection_t *connection)
-{
-    message_t *message;
-    connection->dst_instance = 0;
-    connection->flags &= ~0x20;
-    connection->f1123 = 0;
-    connection->f1148 = 0;
-    connection->reliable_acked = 0;
-    drdp_format_endpoint1(connection->src);
-    drdp_format_endpoint2(connection->dst);
-    if (connection->channels) {
-        for (int i = 0; i < 248; i++) {
-            channel_t *channel = &connection->channels[i];
-            channel->received = 0;
-            channel->receive_state = 0;
-            while ((message = (message_t *)vlist_remove_head(&channel->early)) != 0)
-                message_destroy(message);
-        }
-    }
-}
-
-#ifdef NONMATCHING
-// 65/67: one delay slot is filled from the other side.
-// Both ends are here: the messages go straight from one to the other.
-void connection_short_circuit(connection_t *from, connection_t *to)
-{
-    if (to->flags & 0x20) {
-        if (to->dst_instance != from->src_instance)
-            connection_rx_reset(to);
-    }
-    to->flags |= 0x20;
-    to->dst_instance = from->src_instance;
-    from->flags |= 0x40;
-    connection_receive_list(to, (message_list_t *)&from->state_queue);
-    connection_receive_list(to, (message_list_t *)&from->unreliable_queue);
-}
-#endif
-
 int connection_is_sw_sw(connection_t *connection)
 {
     int result = 0;

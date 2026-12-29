@@ -16,7 +16,8 @@ enum VIResourceType {
     RESOURCE_PRIM_BUFFER = 0xB,
     RESOURCE_FONT = 0xC,
     RESOURCE_COLL_BUFFER = 0xD,
-    RESOURCE_SPELL_EFFECT = 0x15
+    RESOURCE_SPELL_EFFECT = 0x15,
+    RESOURCE_FLORA = 0x19
 };
 
 class VIResource;
@@ -188,6 +189,7 @@ public:
     int ParseFloraPrimBuffer();
     int ParseCollBuffer();
     int ParseSimpleSpriteObj();
+    int ParseFloraSpriteObj();
     int ParseSpellEffectObj();
     int ParseFontObj();
     int ParseHSpriteAnimObj();

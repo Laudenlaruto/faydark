@@ -1,7 +1,7 @@
 // VIESFParse: the buffers of vertices, as they are or packed (what the buffer keeps unpacked is unpacked here), and what is made of them.
 #include "esfparse.h"
 
-enum VISpriteType { SPRITE_SIMPLE = 1 };
+enum VISpriteType { SPRITE_SIMPLE = 1, SPRITE_FLORA = 13 };
 
 class VISprite {
 public:
@@ -17,6 +17,12 @@ public:
     int primBuffer;             // 0x40
     int collBuffer;             // 0x44
     int materialPal;            // 0x48
+};
+
+class VIFloraSprite : public VISprite {
+public:
+    int primBuffer;             // 0x40
+    int materialPal;            // 0x44
 };
 
 class VIScene {
@@ -933,6 +939,61 @@ int VIESFParse::ParseSimpleSpriteObj()
             return -1;
         if (collide->ShareCollBuffer(sprite->collBuffer) < 0)
             return -1;
+    }
+    return file->ReadEnd() < 0 ? -1 : index;
+}
+
+int VIESFParse::ParseFloraSpriteObj()
+{
+    unsigned short type;
+    unsigned short version;
+    int index;
+    VIBBox box;
+    unsigned int id;
+    VIResourceType resource;
+    if (file->ReadBegin(type, version) < 0)
+        return -1;
+    file->Read(id);
+    file->Read(box.min.x);
+    file->Read(box.min.y);
+    file->Read(box.min.z);
+    file->Read(box.max.x);
+    file->Read(box.max.y);
+    file->Read(box.max.z);
+    if (file->ReadEnd() < 0)
+        return -1;
+    if (id && dictionary->Find(id, resource, index)) {
+        if (resource != RESOURCE_FLORA)
+            return -1;
+        file->ReadEnd();
+        return index;
+    }
+    index = scene->CreateSprite(SPRITE_FLORA, permanent);
+    if (index < 0)
+        return -1;
+    VIFloraSprite *sprite = (VIFloraSprite *)scene->Sprite(index);
+    if (id && dictionary->Add(*(VIResource *)sprite, id, RESOURCE_FLORA, index) < 0)
+        return -1;
+    sprite->box = box;
+    sprite->sphere.Init(box);
+    if (raster) {
+        sprite->materialPal = ParseMaterialPal();
+        if (sprite->materialPal < 0)
+            return -1;
+        if (raster->ShareMaterialPal(sprite->materialPal) < 0)
+            return -1;
+        sprite->primBuffer = ParseFloraPrimBuffer();
+        if (sprite->primBuffer < 0)
+            return -1;
+        if (raster->SharePrimBuffer(sprite->primBuffer) < 0)
+            return -1;
+    } else {
+        file->ReadBegin(type, version);
+        file->ReadEnd();
+        sprite->materialPal = -1;
+        file->ReadBegin(type, version);
+        sprite->primBuffer = -1;
+        file->ReadEnd();
     }
     return file->ReadEnd() < 0 ? -1 : index;
 }

@@ -625,64 +625,6 @@ int VIESFParse::ParseParticleSpriteObj()
     return file->ReadEnd() < 0 ? -1 : index;
 }
 
-#ifdef NONMATCHING
-// 171/172: retail has bltz where ours has bltzl.
-int VIESFParse::ParseFloraSpriteObj()
-{
-    unsigned short type;
-    unsigned short version;
-    int index;
-    VIBBox box;
-    unsigned int id;
-    VIResourceType resource;
-    if (file->ReadBegin(type, version) < 0)
-        return -1;
-    file->Read(id);
-    file->Read(box.min.x);
-    file->Read(box.min.y);
-    file->Read(box.min.z);
-    file->Read(box.max.x);
-    file->Read(box.max.y);
-    file->Read(box.max.z);
-    if (file->ReadEnd() < 0)
-        return -1;
-    if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_FLORA)
-            return -1;
-        file->ReadEnd();
-        return index;
-    }
-    index = scene->CreateSprite(VISPRITE_FLORA, hold);
-    if (index < 0)
-        return -1;
-    VIFloraSprite *sprite = (VIFloraSprite *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_FLORA, index) < 0)
-        return -1;
-    sprite->bounds = box;
-    sprite->sphere.Init(box);
-    if (raster) {
-        sprite->palette = ParseMaterialPal();
-        if (sprite->palette < 0)
-            return -1;
-        if (raster->ShareMaterialPal(sprite->palette) < 0)
-            return -1;
-        sprite->primBuffer = ParseFloraPrimBuffer();
-        if (sprite->primBuffer < 0)
-            return -1;
-        if (raster->SharePrimBuffer(sprite->primBuffer) < 0)
-            return -1;
-    } else {
-        file->ReadBegin(type, version);
-        file->ReadEnd();
-        sprite->palette = -1;
-        file->ReadBegin(type, version);
-        sprite->primBuffer = -1;
-        file->ReadEnd();
-    }
-    return file->ReadEnd() < 0 ? -1 : index;
-}
-#endif
-
 int VIESFParse::ParseSkinSubSpriteObj()
 {
     unsigned short type;

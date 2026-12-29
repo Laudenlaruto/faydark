@@ -4,8 +4,6 @@
 #include "netlobby.h"
 #include "resource.h"
 
-#ifdef NONMATCHING
-// 1727 of 1977 (0x1EA4 bytes for 0x1F80). Left: ours keeps the high half of &netGameLaunchInfo in s1 over the first part (up to 0x0012E528), retail loads it anew at each use, which costs it the missing instructions and shifts registers; and in the loop that sends message 8 (0x0012EE20 to 0x0012EE90) retail keeps the 8 in fp and works out launchPeers[peerIndex] from a fresh address. All parts are in place.
 struct playerEntry {            // a character as the launch screen knows it
     char data[41];
 };
@@ -18,11 +16,8 @@ struct LaunchMessage {
     char data[0x514];
 };
 
-// The part of a LaunchPeer that each computer tells the others (from 0x68 on): name, looks, level and the buttons.
-struct AboutPeer {
-    int w[34];
-};
-#define ABOUT(peer) ((AboutPeer *)(peer).name)
+// The part of a LaunchPeer that each computer tells the others: name, looks, level and the buttons.
+typedef LaunchPeer::About AboutPeer;
 
 // A character as a whole.
 struct PlayerBlock {
@@ -50,13 +45,22 @@ void MC_SetRamNmPlayers(int n);
 void MC_ReplicateFirstPlayersImportantThings();
 int peerSendDataMsg(char *data, int len, int tag, sceInetAddress *addr, int port);
 
-inline void peerMsg(int kind, int value, sceInetAddress *addr, int port, AboutPeer *about)
+// The smaller one, with the limit as the first operand as in retail (0x0012EAE4 min.s $f0,$f1,$f0).
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+// Sends a message to another computer, with our own part when `about` is given.
+inline void peerMsg(const int kind, int value, sceInetAddress *addr, int port, AboutPeer *const about)
 {
     PeerPacket packet;
     int flags = 0;
+    packet.peer = launchPeers[netGameLaunchInfo.peerIndex].id;
     packet.word1 = kind;
     packet.word2 = value;
-    packet.peer = launchPeers[netGameLaunchInfo.peerIndex].id;
     if (about)
         *(AboutPeer *)packet.data = *about;
     sceInetSendTo(cd_004F3E90, lnet_buf, udpLaunchConnection, &packet, 512, &flags, addr, port, 100);
@@ -151,6 +155,7 @@ int netDoNewLaunch()
                         p->addr1.ip[3] = netGameLaunchInfo.addrB[i][0];
                         p->word38 = 3000;
                     } else if (port != 3000) {
+                        // (retail makes no difference for port 3000 either: 0x0012DB38 compares, 0x0012DB40 and 0x0012DB68 do the same)
                         memcpy(&p->addr1, &from, sizeof(from));
                         p->word38 = port;
                     } else {
@@ -163,39 +168,39 @@ int netDoNewLaunch()
                 case 0:
                 case 1:
                     if (p->state == 0) {
-                        *ABOUT(*p) = *(AboutPeer *)in.data;
+                        p->about = *(AboutPeer *)in.data;
                         if (p->flags & 1)
                             p->state = 1;
                         else
                             p->state = 5;
-                        p->flags &= ~8;
                         p->f64 = 1;
+                        p->flags &= ~8;
                         p->part = 0;
                         p->since = currentTime;
                         p->xferDone = 0;
-                        p->xferTotal = p->dataSize + launchPeers[netGameLaunchInfo.peerIndex].dataSize;
+                        p->xferTotal = p->about.dataSize + launchPeers[netGameLaunchInfo.peerIndex].about.dataSize;
                     }
                     if (in.kind == 0)
-                        peerMsg(1, in.value, &p->addr1, p->word38, ABOUT(launchPeers[netGameLaunchInfo.peerIndex]));
+                        peerMsg(1, in.value, &p->addr1, p->word38, &launchPeers[netGameLaunchInfo.peerIndex].about);
                     break;
                 case 2:
                     if (p->state == 6) {
                         peerMsg(3, in.value, &p->addr1, p->word38, 0);
                     } else if (p->state == 5) {
-                        p->flags &= ~6;
                         p->left = in.value;
-                        if (in.value == sizeof(playerEntry)) {
+                        p->flags &= ~6;
+                        if (p->left == sizeof(playerEntry)) {
                             p->flags |= 2;
                             p->data = (char *)&playerSpecStorage[i];
-                        } else if (in.value == sizeof(PlayerGold)) {
+                        } else if (p->left == sizeof(PlayerGold)) {
                             p->data = (char *)MC_GetTempPlayerStorage(i);
                             p->flags |= 4;
                         } else {
                             p->data = MC_GetRamSlot(0);
                         }
                         peerMsg(3, in.value, &p->addr1, p->word38, 0);
-                        p->state = 6;
                         p->since = currentTime;
+                        p->state = 6;
                     }
                     break;
                 case 3:
@@ -204,7 +209,7 @@ int netDoNewLaunch()
                     break;
                 case 4: {
                     int size = length - 12;
-                    if (p->state == 6 || p->state == 8 || !(p->flags & 1)) {
+                    if (p->state == 6 || p->state == 8 || (p->flags & 1) == 0) {
                         if (p->part != (in.value & 0xFFFF) || (p->state != 6 && !(p->flags & 1)) || p->state == 8) {
                             peerMsg(5, in.value, &p->addr1, p->word38, 0);
                         } else {
@@ -255,7 +260,7 @@ int netDoNewLaunch()
                         if (k != netGameLaunchInfo.peerIndex && launchPeers[k].state == 8)
                             n++;
                     }
-                    peerMsg(7, n, &p->addr1, p->word38, ABOUT(launchPeers[netGameLaunchInfo.peerIndex]));
+                    peerMsg(7, n, &p->addr1, p->word38, &launchPeers[netGameLaunchInfo.peerIndex].about);
                     break;
                 }
                 case 7:
@@ -299,19 +304,10 @@ int netDoNewLaunch()
             case 0:
                 if (currentTime - lastPingTime > 0.5f) {
                     p->unheard++;
-                    peerMsg(0, 0, &p->addr1, p->word38, ABOUT(launchPeers[netGameLaunchInfo.peerIndex]));
-                    LaunchPeer *me = &launchPeers[netGameLaunchInfo.peerIndex];
-                    char *his = (char *)&p->addr0;
-                    char *mine = (char *)&me->addr0;
-                    if (his[4] != mine[4])
-                        break;
-                    if (his[5] != mine[5])
-                        break;
-                    if (his[6] != mine[6])
-                        break;
-                    if (his[7] != mine[7])
-                        break;
-                    peerMsg(0, 1, &p->addr2, p->word34, ABOUT(*me));
+                    peerMsg(0, 0, &p->addr1, p->word38, &launchPeers[netGameLaunchInfo.peerIndex].about);
+                    if (p->addr0.b[4] == launchPeers[netGameLaunchInfo.peerIndex].addr0.b[4] && p->addr0.b[5] == launchPeers[netGameLaunchInfo.peerIndex].addr0.b[5] && p->addr0.b[6] == launchPeers[netGameLaunchInfo.peerIndex].addr0.b[6] &&
+                        p->addr0.b[7] == launchPeers[netGameLaunchInfo.peerIndex].addr0.b[7])
+                        peerMsg(0, 1, &p->addr2, p->word34, &launchPeers[netGameLaunchInfo.peerIndex].about);
                 }
                 break;
             case 1:
@@ -328,19 +324,19 @@ int netDoNewLaunch()
                 peerMsg(2, p->left, &p->addr1, p->word38, 0);
                 p->state = 2;
                 p->since = currentTime;
-                launchPeers[netGameLaunchInfo.peerIndex].devFail[i] = 0;
+                launchPeers[netGameLaunchInfo.peerIndex].about.devFail[i] = 0;
                 break;
             case 2:
                 if (currentTime - p->since > 1.0f) {
-                    peerMsg(1, 0, &p->addr1, p->word38, ABOUT(launchPeers[netGameLaunchInfo.peerIndex]));
+                    peerMsg(1, 0, &p->addr1, p->word38, &launchPeers[netGameLaunchInfo.peerIndex].about);
                     p->state = 1;
                     p->since = currentTime;
                 }
                 break;
             case 3: {
-                float most = (float)(unsigned)(p->packetSize - 12);
+                float most = (float)(unsigned)(p->about.packetSize - 12);
                 float rest = (float)p->left;
-                p->sentLength = (int)(rest < most ? rest : most);
+                p->sentLength = (int)minF(most, rest);
                 p->sentTag = peerSendDataMsg(p->data, p->sentLength, p->part, &p->addr1, p->word38);
                 p->state = 4;
                 p->since = currentTime;
@@ -348,7 +344,7 @@ int netDoNewLaunch()
             }
             case 4:
                 if (currentTime - p->since > 1.0f) {
-                    launchPeers[netGameLaunchInfo.peerIndex].devFail[i]++;
+                    launchPeers[netGameLaunchInfo.peerIndex].about.devFail[i]++;
                     p->state = 3;
                 }
                 break;
@@ -361,7 +357,7 @@ int netDoNewLaunch()
                         p->state = 0;
                     } else {
                         p->unheard++;
-                        peerMsg(6, 8, &p->addr1, p->word38, ABOUT(launchPeers[netGameLaunchInfo.peerIndex]));
+                        peerMsg(6, 8, &p->addr1, p->word38, &launchPeers[netGameLaunchInfo.peerIndex].about);
                     }
                 }
                 break;
@@ -434,7 +430,7 @@ done:
                     MC_ConvertTempPlayerToReal(i);
                 }
                 result = 2;
-                gameDifficulty = launchPeers[0].difficulty;
+                gameDifficulty = launchPeers[0].about.difficulty;
             } else {
                 MC_NetUnPack();
                 for (int i = 1; i < netGameLaunchInfo.numPeers; i++) {
@@ -463,15 +459,15 @@ done:
             for (int i = 0; i < 4; i++)
                 partners[i].peerFrame = 1;
             for (int i = 0; i < netGameLaunchInfo.numPeers; i++) {
-                attackButton[i] = launchPeers[i].buttons.w[0];
-                spellButton1[i] = launchPeers[i].buttons.w[1];
-                spellButton2[i] = launchPeers[i].buttons.w[2];
-                actionButton[i] = launchPeers[i].buttons.w[3];
-                automapButton[i] = launchPeers[i].buttons.w[7];
-                blockButton[i] = launchPeers[i].buttons.w[4];
-                healthPotionButton[i] = launchPeers[i].buttons.w[5];
-                energyPotionButton[i] = launchPeers[i].buttons.w[6];
-                weaponToggleButton[i] = launchPeers[i].buttons.w[8];
+                attackButton[i] = launchPeers[i].about.buttons.w[0];
+                spellButton1[i] = launchPeers[i].about.buttons.w[1];
+                spellButton2[i] = launchPeers[i].about.buttons.w[2];
+                actionButton[i] = launchPeers[i].about.buttons.w[3];
+                automapButton[i] = launchPeers[i].about.buttons.w[7];
+                blockButton[i] = launchPeers[i].about.buttons.w[4];
+                healthPotionButton[i] = launchPeers[i].about.buttons.w[5];
+                energyPotionButton[i] = launchPeers[i].about.buttons.w[6];
+                weaponToggleButton[i] = launchPeers[i].about.buttons.w[8];
             }
             int setup[16];
             memset(setup, 0, sizeof(setup));
@@ -487,4 +483,3 @@ done:
     }
     return result;
 }
-#endif

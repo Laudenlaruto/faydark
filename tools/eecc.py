@@ -315,7 +315,9 @@ def own_sections(body: list[str]) -> list[str]:
             pending = []
             out.append(line)
             continue
-        if kind and re.match(r"\.(p2)?align\b", s):
+        # `.align 2`, `.type x,@object`, `.size x,4`, `x:`: all of it belongs to x, not to the section of the variable before it (a char
+        # before an int was aligned to 4: reloadDMA's readBuffer)
+        if kind and (re.match(r"\.(p2)?align\b", s) or (pending and re.match(r"\.(type|size|globl)\b", s))):
             pending.append(line)
             continue
         # named objects too (fdlibm's `static const double bp[]` tables): in the file's own .rodata they would be

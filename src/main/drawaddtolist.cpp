@@ -146,7 +146,7 @@ struct DmaChain {
 int reloadDMA(int cause)
 {
     static char initialized = 0;
-    extern char readBuffer asm("readBuffer.745");  // static here; by retail's name, because tools/eecc.py would align it to 4
+    static char readBuffer = 0;
     static int channelBusy = 0;     // bit 1 = VIF1, bit 2 = GIF
     static int channelDone = 0;
     static _drawRecord *drTexLoad;

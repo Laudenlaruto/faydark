@@ -531,7 +531,11 @@ struct ButtonBlock {            // the controller configuration a peer announces
     int w[14];
 };
 struct LaunchPeer {
+#ifdef LAUNCHPEER_ALL
+    AddrBlob addr0;             // 0x00: the address bytes from 4 on
+#else
     sceInetAddress addr0;       // 0x00
+#endif
 #ifdef LAUNCHPEER_INFO                   // shownetplayerstatus.cpp: all the rest is a part of its own
     struct Info {
 #endif
@@ -556,7 +560,11 @@ struct LaunchPeer {
     char pad048[0x5C - 0x48];
 #endif
     signed char state;          // 0x5C: 0 = contacting, 1..6 = transfer, 7/8 = ready, 9 = error
+#ifdef LAUNCHPEER_ALL
+    signed char flags;          // 0x5D: bit 0 set for the peers that join before us
+#else
     unsigned char flags;        // 0x5D: bit 0 set for the peers that join before us
+#endif
 #ifdef LAUNCHPEER_ALL
     char pad05E[2];
     char *data;                 // 0x60: where the character comes to or from
@@ -565,6 +573,9 @@ struct LaunchPeer {
 #endif
     char f64;                   // 0x64
     char pad065[0x68 - 0x65];
+#ifdef LAUNCHPEER_ALL                    // the part that each computer tells the others
+    struct About {
+#endif
     char name[0x20];            // 0x68
     signed char texIndex;       // 0x88
     unsigned char look[4];      // 0x89
@@ -577,6 +588,9 @@ struct LaunchPeer {
     ButtonBlock buttons;        // 0xA4
     int packetSize;             // 0xDC
     int devFail[4];             // 0xE0
+#ifdef LAUNCHPEER_ALL
+    } about;
+#endif
 #ifdef LAUNCHPEER_ALL
     short part;                 // 0xF0: the number of the next part
     short padF2;

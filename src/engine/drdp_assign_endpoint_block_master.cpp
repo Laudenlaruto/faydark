@@ -274,8 +274,22 @@ void drdp_destroy(drdp_t *drdp)
     free(drdp);
 }
 
-#ifdef NONMATCHING
-// 69/71: the two lui of the assertion are the other way round.
+void drdp_leader_remove(drdp_t *drdp, unsigned long id)
+{
+    if (!vtree_lookup((vtree_t *)drdp->leaders, &id))
+        return;
+    leader_t *leader = (leader_t *)vtree_peek_first((vtree_t *)drdp->leaders);
+    while (leader) {
+        if (leader->id != id) {
+            if (leader->connection)
+                connection_send_uns8_uns64(leader->connection, 3, id);
+        }
+        leader = (leader_t *)vtree_get_next((vtree_t *)drdp->leaders, leader);
+    }
+    drdp_leader_remove_internal(drdp, id);
+    drdp_invalidate_all_endpoints_owned_by_leader(drdp, id);
+}
+
 // A leader is gone. A leader tells the master, the master removes it.
 void drdp_connection_terminate(drdp_t *drdp, unsigned long id, const void *reason, int size)
 {
@@ -294,20 +308,6 @@ void drdp_connection_terminate(drdp_t *drdp, unsigned long id, const void *reaso
         if (!(drdp->f1AC == 0))
             _uassert("drdp->role == DRDP_ROLE_MASTER", "../drdp/drdp.cpp", 2286);
         drdp_leader_remove(drdp, id);
-    }
-}
-#endif
-
-void drdp_leader_remove(drdp_t *drdp, unsigned long id)
-{
-    vtree_t *leaders = (vtree_t *)drdp->leaders;
-    if (vtree_lookup(leaders, &id)) {
-        for (leader_t *leader = (leader_t *)vtree_peek_first(leaders); leader; leader = (leader_t *)vtree_get_next(leaders, leader)) {
-            if (leader->id != id && leader->connection)
-                connection_send_uns8_uns64(leader->connection, 3, id);
-        }
-        drdp_leader_remove_internal(drdp, id);
-        drdp_invalidate_all_endpoints_owned_by_leader(drdp, id);
     }
 }
 

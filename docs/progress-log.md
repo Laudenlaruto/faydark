@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): netDoNewLaunch; statics keep their own alignment
+- Matched (6): netDoNewLaunch__Fv, connection_short_circuit__FP12connection_tT0, drdp_connection_terminate__FP6drdp_tUlPCvi, ParseFloraSpriteObj__10VIESFParse, SetSoundTrack__7VISceneR8VICameraR8VILoaderi, UpdateSoundEmitters__7VISceneR8VICamera.
+- tools/eecc.py: a static's `.align` stood in the section of the variable before it; fixed, and readBuffer in reloadDMA is an ordinary static again.
+
 ## 2026-12-29 (interactive): createRandom, genericMove, the realm service's requests
 - Matched (17): createRandom__4itemPQ24item11descriptioniiii, genericMove__10GameObjectG6Point3P10GameObject, drawInit__Fv, audioDecSendToIOP, sendToIOP2area, cancelGame__Q212RealmService15RealmGatewayAPIPCUsPv, changeEmail__Q212RealmService15RealmGatewayAPIPCUsN21Pv, changePassword__Q212RealmService15RealmGatewayAPIPCUsN21Pv, consumeKey__Q212RealmService15RealmGatewayAPIPCcPCUsT2Pv, createAccount__Q212RealmService15RealmGatewayAPIPCUsN31Pv, createAvatar__Q212RealmService15RealmGatewayAPIPCUsPv, destroyAvatar__Q212RealmService15RealmGatewayAPIPCUsPv, getPublicRooms__Q212RealmService15RealmGatewayAPIPCUsPv, login__Q212RealmService15RealmGatewayAPIPCUsT1Pv, logout__Q212RealmService15RealmGatewayAPIPCUsPv, OnKeyDown__13VIGUIComboBoxi, touchSession__Q212RealmService15RealmGatewayAPIPCUsPv.
 - createRandom and genericMove matched without a change to their code: each stands behind a function it calls, as in retail (getValue, objectMoveWithWorldCollision).
