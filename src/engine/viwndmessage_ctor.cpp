@@ -1,7 +1,5 @@
 // Constructors of windows that embed UI windows.
 
-extern "C" void scePrintf(const char *fmt, ...);
-
 class VIWnd {
 public:
     VIWnd();
@@ -124,16 +122,6 @@ public:
     VIWndReadMessage mReadMessage;              // 0x908
 };
 
-class VIWndMcErr : public VIWnd {
-public:
-    VIWndMcErr();
-    virtual void OnDrawSelf();
-
-    VIUIWindow mWindow;                         // 0x28
-    char pad198[0x1A4 - 0x198];
-    VIWndPair mPair;                            // 0x1A4
-};
-
 VIWndEula::VIWndEula()
 {
     f610 = 0;
@@ -149,11 +137,6 @@ VIWndDnas::VIWndDnas()
 
 VIWndPatcher::VIWndPatcher()
 {
-}
-
-VIWndMcErr::VIWndMcErr()
-{
-    scePrintf("VIWndMcErr::VIWndMcErr\n");
 }
 
 VIWndOptions::VIWndOptions()

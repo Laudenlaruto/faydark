@@ -518,70 +518,59 @@ int MegatileInst::getExitYpos(int i) const
     return 0;
 }
 
-#ifdef NONMATCHING
 extern "C" double sqrt(double);
 
-// 132/187 aligned (0x2ec vs 0x2b8): same blocker as calcCurvi, retail keeps (side + orient) % 4 as srl/sll/subu where this folds to andi.
+// The side one of the exits is on, with the megatile's own turn.
+static inline int turnedSide(const MegatileInst *inst, int i)
+{
+    return (((MegatileTile *)inst->tile)->exits[i].side + inst->orient) % 4;
+}
+
+// Whether the exit is two cells wide.
+static inline bool isWide(const MegatileInst *inst, int i)
+{
+    return ((MegatileTile *)inst->tile)->exits[i].wide;
+}
+
 // The distance from the megatile's exit `a` to its exit `b`, where a wide exit counts from the middle of its two cells and
 // exit a's own step out of the megatile is taken off.
 float MegatileInst::dist(int a, int b) const
 {
-#define S(i) ((unsigned)(((MegatileTile *)tile)->exits[i].side + orient))
-#define ODD(i) (S(i) / 4 * 4 == S(i) - 1 || S(i) / 4 * 4 == S(i) - 3)
-#define EVEN(i) (S(i) == S(i) / 4 * 4 || S(i) / 4 * 4 == S(i) - 2)
-#define WIDE(i) (((MegatileTile *)tile)->exits[i].wide)
     float xa = getExitXpos(a);
-    if (WIDE(a) && ODD(a))
+    if (isWide(this, a) && (turnedSide(this, a) == 1 || turnedSide(this, a) == 3))
         xa += 0.5;
     float ya = getExitYpos(a);
-    if (WIDE(a) && EVEN(a))
+    if (isWide(this, a) && (turnedSide(this, a) == 0 || turnedSide(this, a) == 2))
         ya += 0.5;
     float xb = getExitXpos(b);
-    if (WIDE(b) && ODD(b))
+    if (isWide(this, b) && (turnedSide(this, b) == 1 || turnedSide(this, b) == 3))
         xb += 0.5;
     float yb = getExitYpos(b);
-    if (WIDE(b) && EVEN(b))
+    if (isWide(this, b) && (turnedSide(this, b) == 0 || turnedSide(this, b) == 2))
         yb += 0.5;
-    int i = S(a) & 3;
-    float dx = xa - xb - mt_dx[i];
-    float dy = ya - yb - mt_dy[i];
+    float dx = xa - xb - mt_dx[turnedSide(this, a)];
+    float dy = ya - yb - mt_dy[turnedSide(this, a)];
     return sqrt(dx * dx + dy * dy);
-#undef S
-#undef WIDE
 }
-#endif
 
-#ifdef NONMATCHING
-extern "C" double sqrt(double);
-
-// 99/138 aligned (0x218 vs 0x228): the second `(side + orient) % 4` is x - (x >> 2 << 2) in retail with the index in one register;
-// every spelling tried (% 4, unsigned, s - s / 4 * 4) folds to andi. The rest is register numbering.
 // How well the megatile's exit `a` lines up with the direction towards its exit `b`: 1 - 2 |cos| of the angle between them.
-static inline int mod(int a, int b)
-{
-    return a - a / b * b;
-}
-
 float MegatileInst::calcCurvi(int a, int b) const
 {
     if (b == -1)
         return 0.0f;
-#define K ((((MegatileTile *)tile)->exits[a].side + orient) & 3)
-    int dx = getExitXpos(a) - mt_dx[K];
-    int dy = getExitYpos(a) - mt_dy[K];
-    int ex = getExitXpos(b);
-    int ey = getExitYpos(b);
-    dx = ex - dx;
-    dy = ey - dy;
+    int ax = getExitXpos(a) - mt_dx[turnedSide(this, a)];
+    int ay = getExitYpos(a) - mt_dy[turnedSide(this, a)];
+    int bx = getExitXpos(b);
+    int by = getExitYpos(b);
+    int dx = bx - ax;
+    int dy = by - ay;
     float nx = dx / sqrt(dx * dx + dy * dy);
     float ny = dy / sqrt(dx * dx + dy * dy);
-    double d = nx * mt_dx[mod((((MegatileTile *)tile)->exits[a].side + orient), 4)] + ny * mt_dy[mod((((MegatileTile *)tile)->exits[a].side + orient), 4)];
-#undef K
+    double d = nx * mt_dx[turnedSide(this, a)] + ny * mt_dy[turnedSide(this, a)];
     if (d < 0)
         d = 0 - d;
     return 1.0 - (d + d);
 }
-#endif
 
 // The centre of the megatile around `p` (in world units), `p` itself when there is none.
 Point2 getMegatileCenter(Point2 p)
@@ -985,13 +974,13 @@ int MegatileInst::getExitShift(int i) const
 }
 
 #ifdef NONMATCHING
-// NONMATCHING: exact with -finline-functions when the loop also calls getExitDir(i) and drops its result (the debug output that used it
-// is gone in retail); without such a call the empty loop becomes a countdown.
+// NONMATCHING: exact, but with a call whose result is dropped (what drew the exit is gone in retail); without it the empty loop counts down,
+// where retail counts i up and reads the number of exits again each time (0x266e20..0x266e40). Not accepted yet.
 // Debug display of the exits; the drawing is gone, only the walk is left.
 void MegatileInst::displayExits() const
 {
-    for (int i = 0; i < getExitCount(); i++) {
-    }
+    for (int i = 0; i < getExitCount(); i++)
+        getExitDir(i);
 }
 #endif
 

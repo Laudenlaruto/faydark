@@ -47,9 +47,9 @@ unsigned long endpoint_get_id(const endpoint_t *);
 
 void *vtree_peek_first(vtree_t *);
 void *vtree_get_next(vtree_t *, void *);
-int route_table_update_block(route_table_t *, unsigned long, unsigned long);
+void route_table_update_block(route_table_t *, unsigned long, unsigned long);
 void drdp_invalidate_all_endpoints_owned_by_leader(drdp_t *, unsigned long);
-int connection_send_uns8_uns64(connection_t *, unsigned char, unsigned long);
+void connection_send_uns8_uns64(connection_t *, unsigned char, unsigned long);
 void usocket_destroy(usocket_t *);
 unsigned int route_get_desired_flush_time(route_t *);
 void route_flush(route_t *);
@@ -258,8 +258,6 @@ void drdp_leader_set_connection(drdp_t *drdp, unsigned long id, connection_t *co
     }
 }
 
-#ifdef NONMATCHING
-// 45/47: only two strings are elsewhere; in retail functions that are missing here use strings before them.
 void drdp_destroy(drdp_t *drdp)
 {
     if (!(drdp_is_valid(drdp)))
@@ -275,7 +273,6 @@ void drdp_destroy(drdp_t *drdp)
         free(drdp->f208);
     free(drdp);
 }
-#endif
 
 #ifdef NONMATCHING
 // 69/71: the two lui of the assertion are the other way round.
@@ -390,8 +387,6 @@ void drdp_process_packet(drdp_t *drdp, const void *data, int size)
         drdp_process_udp(drdp, data, size);
 }
 
-#ifdef NONMATCHING
-// 39/41: two argument registers are set in the other order.
 // A new block of endpoint numbers: for now if there is none, for later otherwise.
 void drdp_handle_block_transfer(drdp_t *drdp, unsigned long first)
 {
@@ -400,8 +395,6 @@ void drdp_handle_block_transfer(drdp_t *drdp, unsigned long first)
     int block = drdp->endpoint_block[1].remaining < drdp->endpoint_block[0].remaining;
     drdp->endpoint_block[block].next = first;
     drdp->endpoint_block[block].remaining = 2048;
-    unsigned long self = endpoint_get_id(drdp->f1F0);
-    route_table_update_block((route_table_t *)drdp->routes, first, self);
+    route_table_update_block((route_table_t *)drdp->routes, first, endpoint_get_id(drdp->f1F0));
     connection_send_uns8_uns64(drdp->f204, 34, first);
 }
-#endif

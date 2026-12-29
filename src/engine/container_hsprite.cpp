@@ -51,7 +51,7 @@ struct VIHSpritePlay {
 };
 
 struct VIHSpritePlayNode {
-    int f0;
+    bool frozen;
     int f4;
     int f8;
     VIHSpriteFrame frame;       // 0x0C
@@ -80,21 +80,15 @@ struct VIHSpriteNode {
 
 // In the order that expands in each what retail has expanded there.
 template int VIPool<VIHSpritePlayNode>::Add();
-template int VIPool<VIHSpritePlayNode>::LinkFreeChain(int);
 template int VIPool<VIHSpriteAttachment>::Erase(int);
 template int VIPool<VIHSpriteAttachment>::Allocate();
 template int VIPool<VIHSpritePlay>::Allocate();
 template int VIPool<VIHSpritePlayNode>::Next(int) const;
 template int VIPool<VIHSpritePlayNode>::Clear();
-#ifdef NONMATCHING
-// 100/128: retail copies the first number of a node after all others.
 template int VIPool<VIHSpritePlayNode>::Init(const VIPool<VIHSpritePlayNode> &);
-#endif
 template int VIPool<VIHSpritePlayNode>::DestroyPool();
-#ifdef NONMATCHING
-// 78/114: the same.
 template int VIPool<VIHSpritePlayNode>::Allocate();
-#endif
+template int VIPool<VIHSpritePlayNode>::LinkFreeChain(int);
 template int VIPool<VIHSpritePlayNode>::End() const;
 template int VIPool<VIHSpritePlayNode>::Begin() const;
 template int VIArray<VIHSpriteTrigger>::Clear();

@@ -3,39 +3,6 @@
 
 extern "C" void sceVu0CopyMatrix(void *to, const void *from);
 
-int VIZone::Stream(int node, VISceneStreamRadialVars &vars)
-{
-    if (node & 0xF0000000) {
-        if (node & 0x40000000)
-            return StreamLeaf(node & 0x0FFFFFFF, vars);
-        node &= 0x0FFFFFFF;
-    }
-    const VIZoneNode &plane = tree.nodes[node];
-    const VIVect3 &at = vars.location;
-    bool inFront = false;
-    float distance = at.x * plane.normal.x + at.y * plane.normal.y + at.z * plane.normal.z + plane.distance;
-    int front = 1;
-    int back = 1;
-    if (distance < -vars.f34)
-        front = 0;
-    if (distance > vars.f34)
-        back = 0;
-    if (distance > 0.0f)
-        inFront = true;
-    if (inFront) {
-        if (front && Stream(tree.nodes[node].front, vars) < 0)
-            return -1;
-        if (back && Stream(tree.nodes[node].back, vars) < 0)
-            return -1;
-    } else {
-        if (back && Stream(tree.nodes[node].back, vars) < 0)
-            return -1;
-        if (front && Stream(tree.nodes[node].front, vars) < 0)
-            return -1;
-    }
-    return 0;
-}
-
 int VIZone::StreamLeaf(int leaf, VISceneStreamRadialVars &vars)
 {
     int room = tree.leaves[leaf].room;
@@ -67,30 +34,6 @@ int VIZone::StreamLeaf(int leaf, VISceneStreamRadialVars &vars)
             }
         }
     }
-    return 0;
-}
-
-int VIZone::Stream(int node, VISceneBBoxStreamVars &vars)
-{
-    if (node & 0xF0000000) {
-        if (node & 0x40000000)
-            return StreamLeaf(node & 0x0FFFFFFF, vars);
-        node &= 0x0FFFFFFF;
-    }
-    VIZoneNode &plane = tree.nodes[node];
-    int front = 0;
-    int back = 0;
-    for (int i = 0; i < 8; i++) {
-        const VIVect3 &corner = vars.corners[i];
-        if (corner.x * plane.normal.x + corner.y * plane.normal.y + corner.z * plane.normal.z + plane.distance > 0.0f)
-            front = 1;
-        else
-            back = 1;
-    }
-    if (front && Stream(tree.nodes[node].front, vars) < 0)
-        return -1;
-    if (back && Stream(tree.nodes[node].back, vars) < 0)
-        return -1;
     return 0;
 }
 

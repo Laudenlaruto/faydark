@@ -11,7 +11,7 @@ public:
 class VIObjFile {
 public:
     int OpenObject(const void *data, unsigned int size);
-    void FileType(unsigned int type);
+    int FileType(unsigned int type);
     int Close();
 
     char pad0[592];
@@ -79,8 +79,6 @@ int VILoader::Release(int index, VIScene &scene)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 74/79: retail has the -1 of the return value in the test of the zone.
 int VILoader::Complete(int index, VIScene &scene)
 {
     if (waiting[index].state != 2)
@@ -95,4 +93,3 @@ int VILoader::Complete(int index, VIScene &scene)
         return -1;
     return file.Close() < 0 ? -1 : 0;
 }
-#endif

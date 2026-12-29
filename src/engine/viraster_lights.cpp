@@ -8,6 +8,7 @@ class VIMaterialPal;
 
 extern "C" {
 void FlushCache(int operation);
+void *memcpy(void *to, const void *from, unsigned int size);
 void sceVu0CopyMatrix(void *to, const void *from);
 int sceGsSyncV(int mode);
 int sceGsSyncPath(int mode, unsigned short timeout);
@@ -31,10 +32,11 @@ union VIPacketWord {
     unsigned long l[2];
 };
 
-struct VIColor32;
-
 struct VIColor32F {
     float r, g, b, a;
+
+    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
+    float &operator[](int i) { return (&r)[i]; }
 };
 
 struct VIColor32 {
@@ -73,15 +75,16 @@ struct VIRasterPointLight {
 #define SPR_SUN ((VIRasterDirLight *)0x700001A0)
 #define SPR_DIR_LIGHTS ((VIRasterDirLight *)0x700001BC)
 #define SPR_POINT_LIGHTS ((VIRasterPointLight *)0x700001C0)
-#define SPR_AMBIENT ((VIColor32F *)0x700001E0)
-#define SPR_FOG ((float *)0x700001F0)
-#define SPR_STATIC_LIGHTING ((VIColor32F *)0x70000200)
-#define SPR_BIAS ((float *)0x70000210)
+#define SPR_FLOAT(offset) (*(float *)(0x70000000 + (offset)))
+#define SPR_AMBIENT(i) SPR_FLOAT(0x1E0 + 4 * (i))
+#define SPR_FOG(i) SPR_FLOAT(0x1F0 + 4 * (i))
+#define SPR_STATIC_LIGHTING(i) SPR_FLOAT(0x200 + 4 * (i))
+#define SPR_BIAS(i) SPR_FLOAT(0x210 + 4 * (i))
 #define SPR_AMBIENT_ON ((unsigned char *)0x70000220)
 #define SPR_SUN_ON ((unsigned char *)0x70000221)
 #define SPR_POINT_LIGHT_ON ((unsigned char *)0x70000222)
 #define SPR_MATERIAL_COLOR ((VIColor32 *)0x70000224)
-#define SPR_BLEND ((float *)0x70000228)
+#define SPR_BLEND(i) SPR_FLOAT(0x228 + 4 * (i))
 
 class VIPrimBuffer {
 public:
@@ -106,7 +109,9 @@ struct VIRasterDBuffer {
         long unknown8[45];
     };
 
-    long unknown0[48];
+    long unknown0[12];
+    long frame0;                // 0x060: FRAME_1, the place of the picture and more
+    long unknown68[35];
     Frame frames[2];            // 0x180
 };
 
@@ -117,6 +122,7 @@ public:
     int SetPointLight(int index, const VIMatrix44 &matrix, const VIRasterPointLight &light);
     int CalcMatrices();
     int SetClearColor(const VIColor32F &color);
+    int SetObjectBlends(int count, VIMatrix44 *blends);
     int SetFogRegisters();
     int EndBillboards();
     void FlushDMABufferIfFull();
@@ -143,6 +149,7 @@ public:
 
     static VIRasterDBuffer DBuffer;
     static int ColorMatrix;
+    static int ObjectBlendsBuffer;
     static int PrimBuffer1;
     static int PrimBuffer2;
     static int RInitOffset;
@@ -345,13 +352,20 @@ int VIRaster::SetGSDitherMatrix(int kind, _sceDmaTag **tag)
     return 0;
 }
 
-int VIRaster::UploadRasterMicro(_sceDmaTag **tag)
+// Room for some words, with their tag before them.
+inline VIPacketWord *BeginPacket(_sceDmaTag **tag, int count)
 {
     (*tag)->id = 16;
     (*tag)->next = 0;
-    (*tag)->count = 1;
-    VIPacketWord *code = (VIPacketWord *)*tag + 1;
-    *tag += 2;
+    (*tag)->count = count;
+    VIPacketWord *data = (VIPacketWord *)*tag + 1;
+    *tag += count + 1;
+    return data;
+}
+
+int VIRaster::UploadRasterMicro(_sceDmaTag **tag)
+{
+    VIPacketWord *code = BeginPacket(tag, 1);
     code->i[0] = 0;
     code->i[1] = 0;
     code->i[2] = 0;
@@ -360,28 +374,20 @@ int VIRaster::UploadRasterMicro(_sceDmaTag **tag)
     (*tag)->next = (_sceDmaTag *)VIDMARasterMicrocode;
     (*tag)->count = 0;
     *tag += 1;
-    (*tag)->id = 16;
-    (*tag)->next = 0;
-    (*tag)->count = 1;
-    VIPacketWord *buffers = (VIPacketWord *)*tag + 1;
-    *tag += 2;
-    buffers->i[0] = 0;
-    buffers->i[1] = 0;
-    buffers->i[2] = PrimBuffer1 | 0x03000000;
-    buffers->i[3] = (PrimBuffer2 - PrimBuffer1) | 0x02000000;
+    code = BeginPacket(tag, 1);
+    code->i[0] = 0;
+    code->i[1] = 0;
+    code->i[2] = PrimBuffer1 | 0x03000000;
+    code->i[3] = (PrimBuffer2 - PrimBuffer1) | 0x02000000;
+    microcode = 1;
     lightsDirty = 1;
     preTranslated = 1;
-    microcode = 1;
     return 0;
 }
 
 int VIRaster::UploadBillboardMicro(_sceDmaTag **tag)
 {
-    (*tag)->id = 16;
-    (*tag)->next = 0;
-    (*tag)->count = 1;
-    VIPacketWord *code = (VIPacketWord *)*tag + 1;
-    *tag += 2;
+    VIPacketWord *code = BeginPacket(tag, 1);
     code->i[0] = 0;
     code->i[1] = 0;
     code->i[2] = 0;
@@ -390,17 +396,13 @@ int VIRaster::UploadBillboardMicro(_sceDmaTag **tag)
     (*tag)->next = (_sceDmaTag *)VIDMABillboardMicrocode;
     (*tag)->count = 0;
     *tag += 1;
-    (*tag)->id = 16;
-    (*tag)->next = 0;
-    (*tag)->count = 1;
-    VIPacketWord *buffers = (VIPacketWord *)*tag + 1;
-    *tag += 2;
-    buffers->i[0] = 0;
-    buffers->i[1] = 0;
-    buffers->i[2] = 0x0300021A;
-    buffers->i[3] = 0x020000F0;
-    matrixDirty = 1;
+    code = BeginPacket(tag, 1);
+    code->i[0] = 0;
+    code->i[1] = 0;
+    code->i[2] = 0x0300021A;
+    code->i[3] = 0x020000F0;
     microcode = 2;
+    matrixDirty = 1;
     return 0;
 }
 
@@ -416,16 +418,16 @@ int VIRaster::UploadPerMaterial(_sceDmaTag **tag)
     (*tag)->count = 3;
     VIPacketWord *words = (VIPacketWord *)*tag;
     *tag += 4;
-    VIPacketWord *word = words + 1;
-    word->i[0] = 0;
-    word->i[1] = 0;
-    word->i[2] = 0;
-    word->i[3] = (ColorMatrix + 2) | 0x6C010000;
-    word = words + 2;
-    word->f[0] = color.r + SPR_AMBIENT->r;
-    word->f[1] = color.g + SPR_AMBIENT->g;
-    word->f[2] = color.b + SPR_AMBIENT->b;
-    word->f[3] = color.a + SPR_AMBIENT->a;
+    VIPacketWord *code = words + 1;
+    code->i[0] = 0;
+    code->i[1] = 0;
+    code->i[2] = 0;
+    code->i[3] = (ColorMatrix + 2) | 0x6C010000;
+    VIPacketWord *word = words + 2;
+    word->f[0] = color.r + SPR_AMBIENT(0);
+    word->f[1] = color.g + SPR_AMBIENT(1);
+    word->f[2] = color.b + SPR_AMBIENT(2);
+    word->f[3] = color.a + SPR_AMBIENT(3);
     word = words + 3;
     word->i[0] = 0;
     word->i[1] = 0;
@@ -434,6 +436,8 @@ int VIRaster::UploadPerMaterial(_sceDmaTag **tag)
     return 0;
 }
 
+#ifdef NONMATCHING
+// 125/199: only the register of the pointer and those of the numbers at the start differ.
 int VIRaster::UploadMatrices(_sceDmaTag **tag)
 {
     (*tag)->id = 16;
@@ -450,29 +454,26 @@ int VIRaster::UploadMatrices(_sceDmaTag **tag)
     sceVu0CopyMatrix(words + 6, SPR_MODELVIEW_PROJECTION);
     sceVu0CopyMatrix(words + 10, SPR_CLIP_TO_SCREEN);
     word = words + 14;
-    word->f[0] = SPR_MODEL_SUN->x;
-    word->f[1] = -SPR_MODEL_SUN->z;
-    word->f[2] = SPR_MODEL_SUN->y;
+    word->f[0] = SPR_FLOAT(0x180);
+    word->f[1] = -SPR_FLOAT(0x188);
+    word->f[2] = SPR_FLOAT(0x184);
     word->f[3] = 0.0f;
     word = words + 15;
-    word->f[0] = SPR_MODEL_POINT_LIGHT->x;
-    word->f[1] = SPR_MODEL_POINT_LIGHT->y;
-    word->f[2] = SPR_MODEL_POINT_LIGHT->z;
-    if (*SPR_POINT_LIGHT_ON)
-        word->f[3] = 1.0f / SPR_POINT_LIGHTS[0].range;
-    else
-        word->f[3] = 1.0f;
+    word->f[0] = SPR_FLOAT(0x190);
+    word->f[1] = SPR_FLOAT(0x194);
+    word->f[2] = SPR_FLOAT(0x198);
+    word->f[3] = *SPR_POINT_LIGHT_ON ? 1.0f / SPR_FLOAT(0x1CC) : 1.0f;
     word = words + 16;
     word->i[0] = f45C8;
-    word->f[1] = SPR_BLEND[1];
+    word->f[1] = SPR_BLEND(1);
     word->f[2] = 0.0f;
-    word->f[3] = SPR_BLEND[0];
+    word->f[3] = SPR_BLEND(0);
     word = words + 17;
     if (*SPR_SUN_ON) {
-        word->f[0] = SPR_SUN->color.r;
-        word->f[1] = SPR_SUN->color.g;
-        word->f[2] = SPR_SUN->color.b;
-        word->f[3] = SPR_SUN->color.a;
+        word->f[0] = SPR_FLOAT(0x1AC);
+        word->f[1] = SPR_FLOAT(0x1B0);
+        word->f[2] = SPR_FLOAT(0x1B4);
+        word->f[3] = SPR_FLOAT(0x1B8);
     } else {
         word->f[0] = 0.0f;
         word->f[1] = 0.0f;
@@ -494,10 +495,10 @@ int VIRaster::UploadMatrices(_sceDmaTag **tag)
     }
     word++;
     if (*SPR_AMBIENT_ON) {
-        word->f[0] = SPR_AMBIENT->r;
-        word->f[1] = SPR_AMBIENT->g;
-        word->f[2] = SPR_AMBIENT->b;
-        word->f[3] = SPR_AMBIENT->a;
+        word->f[0] = SPR_AMBIENT(0);
+        word->f[1] = SPR_AMBIENT(1);
+        word->f[2] = SPR_AMBIENT(2);
+        word->f[3] = SPR_AMBIENT(3);
     } else {
         word->f[0] = 0.0f;
         word->f[1] = 0.0f;
@@ -505,20 +506,20 @@ int VIRaster::UploadMatrices(_sceDmaTag **tag)
         word->f[3] = 0.0f;
     }
     word++;
-    word->f[0] = SPR_BIAS[0];
-    word->f[1] = SPR_BIAS[1];
-    word->f[2] = SPR_BIAS[2];
-    word->f[3] = SPR_BIAS[3];
+    word->f[0] = SPR_BIAS(0);
+    word->f[1] = SPR_BIAS(1);
+    word->f[2] = SPR_BIAS(2);
+    word->f[3] = SPR_BIAS(3);
     word++;
-    word->f[0] = SPR_FOG[0];
-    word->f[1] = SPR_FOG[1];
-    word->f[2] = SPR_FOG[2];
-    word->f[3] = SPR_FOG[3];
+    word->f[0] = SPR_FOG(0);
+    word->f[1] = SPR_FOG(1);
+    word->f[2] = SPR_FOG(2);
+    word->f[3] = SPR_FOG(3);
     word++;
-    word->f[0] = SPR_STATIC_LIGHTING->r;
-    word->f[1] = SPR_STATIC_LIGHTING->g;
-    word->f[2] = SPR_STATIC_LIGHTING->b;
-    word->f[3] = SPR_STATIC_LIGHTING->a;
+    word->f[0] = SPR_STATIC_LIGHTING(0);
+    word->f[1] = SPR_STATIC_LIGHTING(1);
+    word->f[2] = SPR_STATIC_LIGHTING(2);
+    word->f[3] = SPR_STATIC_LIGHTING(3);
     word++;
     word->i[0] = 0;
     word->i[1] = 0;
@@ -531,6 +532,7 @@ int VIRaster::UploadMatrices(_sceDmaTag **tag)
     SPR_MATERIAL_COLOR->a = 0;
     return 0;
 }
+#endif
 
 int VIRaster::BlitBegin(_sceDmaTag **tag)
 {
@@ -538,10 +540,10 @@ int VIRaster::BlitBegin(_sceDmaTag **tag)
         CalcMatrices();
         UploadMatrices(tag);
     }
-    blits = 0;
     blitStart = (VIPacketWord *)*tag + 1;
-    blit = (VIPacketWord *)*tag + 3;
+    blits = 0;
     building = 2;
+    blit = (VIPacketWord *)*tag + 3;
     return 0;
 }
 
@@ -585,28 +587,43 @@ int VIRaster::PickPrimBuffer(VIPickSegment &segment, int buffer, int pal)
         switch (PrimBuffer(buffer)->type) {
         case 0:
             hit = PickPrimBufferVUNC(inModel, *primitives, *materials);
+            if (hit) {
+                if (segment.Init(inModel, *SPR_MODELVIEW) < 0)
+                    return -1;
+                hit = 1;
+            }
             break;
         case 2:
             hit = PickPrimBufferPackVUNC(inModel, *primitives, *materials);
+            if (hit) {
+                if (segment.Init(inModel, *SPR_MODELVIEW) < 0)
+                    return -1;
+                hit = 1;
+            }
             break;
         case 4:
             hit = PickPrimBufferPackVUNCG(inModel, *primitives, *materials);
+            if (hit) {
+                if (segment.Init(inModel, *SPR_MODELVIEW) < 0)
+                    return -1;
+                hit = 1;
+            }
             break;
         case 5:
             hit = PickPrimBufferPackVUNBW(inModel, *primitives, *materials);
+            if (hit) {
+                if (segment.Init(inModel, *SPR_MODELVIEW) < 0)
+                    return -1;
+                hit = 1;
+            }
             break;
-        }
-        if (hit) {
-            if (segment.Init(inModel, *SPR_MODELVIEW) < 0)
-                return -1;
-            hit = 1;
         }
     }
     if (hit) {
-        segment.color.r += SPR_STATIC_LIGHTING->r;
-        segment.color.g += SPR_STATIC_LIGHTING->g;
-        segment.color.b += SPR_STATIC_LIGHTING->b;
-        segment.color.a *= SPR_STATIC_LIGHTING->a;
+        segment.color[0] += SPR_STATIC_LIGHTING(0);
+        segment.color[1] += SPR_STATIC_LIGHTING(1);
+        segment.color[2] += SPR_STATIC_LIGHTING(2);
+        segment.color[3] *= SPR_STATIC_LIGHTING(3);
     }
     return hit;
 }
@@ -632,10 +649,81 @@ int VIRaster::PickPrimBuffer(VIPickSegment &segment, int buffer, int colors, int
         }
     }
     if (hit) {
-        segment.color.r += SPR_STATIC_LIGHTING->r;
-        segment.color.g += SPR_STATIC_LIGHTING->g;
-        segment.color.b += SPR_STATIC_LIGHTING->b;
-        segment.color.a *= SPR_STATIC_LIGHTING->a;
+        segment.color[0] += SPR_STATIC_LIGHTING(0);
+        segment.color[1] += SPR_STATIC_LIGHTING(1);
+        segment.color[2] += SPR_STATIC_LIGHTING(2);
+        segment.color[3] *= SPR_STATIC_LIGHTING(3);
     }
     return hit;
 }
+
+// In parts of 32, because so much fits into one packet of the VIF.
+int VIRaster::SetObjectBlends(int count, VIMatrix44 *blends)
+{
+    int done = 0;
+    int parts = count / 32;
+    int size = count * 4 + parts + 1;
+    _sceDmaTag **tag = &dmaTag;
+    (*tag)->id = 16;
+    (*tag)->next = 0;
+    VIPacketWord *word = (VIPacketWord *)*tag + 1;
+    (*tag)->count = size;
+    *tag += size + 1;
+    int part;
+    while (parts) {
+        word->i[0] = 0;
+        word->i[1] = 0;
+        word->i[2] = 0x10000000;
+        word->i[3] = (ObjectBlendsBuffer + done * 4) | 0x6C800000;
+        part = 32;
+        word++;
+        memcpy(word, &blends[done], part * sizeof(VIMatrix44));
+        done += part;
+        word += part * 4;
+        parts--;
+    }
+    part = count - done;
+    if (part) {
+        word->i[0] = 0;
+        word->i[1] = 0;
+        word->i[2] = 0x10000000;
+        word->i[3] = (ObjectBlendsBuffer + done * 4) | part << 18 | 0x6C000000;
+        memcpy(word + 1, &blends[done], part * sizeof(VIMatrix44));
+    }
+    return 0;
+}
+
+#define GS_PMODE (*(volatile unsigned long *)0x12000000)
+#define GS_DISPFB1 (*(volatile unsigned long *)0x12000070)
+#define GS_DISPLAY1 (*(volatile unsigned long *)0x12000080)
+#define GS_DISPFB2 (*(volatile unsigned long *)0x12000090)
+#define GS_DISPLAY2 (*(volatile unsigned long *)0x120000A0)
+#define GS_EXTDATA (*(volatile unsigned long *)0x120000D0)
+
+#ifdef NONMATCHING
+// Not retail's code yet: it writes the registers through pointers it has made ready before, but not the two places of the picture.
+// The next picture is drawn. Both read circuits show the one that is ready.
+int VIRaster::Flip()
+{
+    sceGsSyncV(0);
+    sceGsSwapDBuffDc(&DBuffer, frame);
+    int first = DBuffer.frame0 & 511;
+    int second = *(long *)((char *)&DBuffer + 464) & 511;
+    int even = ~frame & 1;
+    GS_PMODE = 0x7F23;
+    long shown = (long)second | 0x51400;
+    if (!even)
+        shown = (long)first | 0x51400;
+    GS_DISPFB2 = shown;
+    GS_DISPLAY2 = 0x1BF9FF0183227CUL;
+    shown = (long)second | 0x51400;
+    if (!even)
+        shown = (long)first | 0x51400;
+    GS_DISPFB1 = shown;
+    GS_DISPLAY1 = 0x1BF9FF0183327DUL;
+    GS_EXTDATA = 0;
+    sceGsSyncPath(0, 0);
+    frame++;
+    return 0;
+}
+#endif

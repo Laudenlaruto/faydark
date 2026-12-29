@@ -532,44 +532,6 @@ void statsInit(int mode, int p)
     engineAddTask(statsFrame, 0x32, (char *)D_00484A80, 1);
 }
 
-#ifdef NONMATCHING
-// Draft, 70/109 aligned, 0x1b4 vs 0x1a4: retail checks the first level with a separate `lb` of the level and keeps the
-// experience table's base out of a register until the bottom of the loop (ours hoists it, one more saved register), and it
-// carries the level as a byte (`lbu` + `sll/sra`) from the bottom check into the next pass. A do-while inside an `if`, or a
-// `signed char` local, did not give that.
-// Gives player `p` experience; for every level it brings, the player gets skill points (1 up to level 5, then 2, 3, 4 and 5
-// from levels 6, 16, 26 and 36) and 3 ability points, the health and energy are restored, and the level-up sound and message
-// play.
-void givePlayerExperience(int p, int xp)
-{
-    PlayerGold *g = &player[p];
-    g->f05C += xp;
-    while (g->f05C >= experienceTable[g->level]) {
-        int level = g->level;
-        if (level < 6)
-            g->skillPoints += 1;
-        else if (level < 16)
-            g->skillPoints += 2;
-        else if (level < 26)
-            g->skillPoints += 3;
-        else if (level < 36)
-            g->skillPoints += 4;
-        else
-            g->skillPoints += 5;
-        g->level++;
-        g->abilityPoints += 3;
-        playerRecomputeAbilityModifiers();
-        if (g->hp > 0.0f) {
-            g->hp = g->hpv.maxHp;
-            g->energy.current = g->energy.max;
-        }
-        if (netPlayerIsLocal(p))
-            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484A48, (char *)D_00468EE0), 0, 1.0f);
-        hudSetInfoMessage(textGetString((char *)D_00468EF0), 180, p, 0);
-    }
-}
-#endif
-
 // Gives player `p` the feat `feat` (a bit of the feat flags): finds a free slot of the player's list unless `slot` names one,
 // copies the feat's row of the table into it, and gives the one-off bonus of the weight (0x40), health (0x80) and energy
 // (0x100) feats.

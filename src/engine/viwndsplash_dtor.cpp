@@ -1,7 +1,5 @@
 // Destructors of windows that embed UI windows.
 
-extern "C" void scePrintf(const char *fmt, ...);
-
 class __attribute__((aligned(8))) VIUIWindow {
 public:
     ~VIUIWindow();
@@ -91,14 +89,6 @@ public:
     VIWndMessage mMessage;                      // 0x198
 };
 
-class VIWndMcErr : public VIWnd {
-public:
-    virtual void Dummy();
-    virtual ~VIWndMcErr();
-
-    VIUIWindow mWindow;                         // 0x28
-};
-
 class VIWndSplash : public VIWnd {
 public:
     virtual void Dummy();
@@ -155,9 +145,4 @@ VIWndPatcher::~VIWndPatcher()
 VIWndEula::~VIWndEula()
 {
     Free();
-}
-
-VIWndMcErr::~VIWndMcErr()
-{
-    scePrintf("VIWndMcErr::~VIWndMcErr\n");
 }

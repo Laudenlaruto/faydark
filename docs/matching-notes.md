@@ -1125,3 +1125,11 @@ inline of its own (`area(r)`).
 - A named reference to a local (`const Point3 &dir = way *= k`) gives 4(sN) addressing instead of sp offsets.
 - min.s/max.s with the operands always in the order of the arguments point to the assembly helper, also without a constant.
 - Even an unused change of a type in a shared header can break matched functions elsewhere: compile every file that includes it.
+
+- `% 4` in a small inline function used twice in one expression stays `srl; sll; subu`; written directly it becomes `andi`.
+- GCC takes a global scalar and a struct field reached through a pointer for separate and reorders them: where retail keeps the order, the access was not through a struct.
+
+- An `extern T a[]` without its size keeps an indexed load out of the delay slot; with the size the load fills it.
+- One pointer variable reused for several arrays gives other load and store orders than one variable per array.
+- `memset(this, 0, sizeof(*this))` in a constructor stays a call; on a local array it is expanded.
+- A function can be exact itself and still shift its neighbours: try it live in its real file.

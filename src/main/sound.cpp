@@ -13,6 +13,8 @@ extern "C" int strncmp(const char *a, const char *b, unsigned int n);
 void pan(Point3 at, float near, float far, float *left, float *right);
 void soundChangeVolume(int id, float left, float right);
 
+extern int streamBufferSize[];      // the IOP memory each stream wants
+extern int streamAllocation[];
 extern float soundSfxVolume;
 extern int soundStereoEnable;
 extern float masterVolume;
@@ -398,10 +400,8 @@ static inline float soundMax(float a, float b)
     return r;
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: every instruction is right (tools/match.py -DNONMATCHING: 123 of 123), but it needs the inline min.s with the constant first
-// (0x24b998), which is accepted for runAmbient and soundSetStreamVolume only.
-// The sound system's work for one frame.
+// The sound system's work for one frame. The volume goes through the inline min.s with the constant first (0x24b998, see
+// tools/fakematch_exceptions.txt).
 void soundFrame(void)
 {
     runMusicDucking();
@@ -442,7 +442,6 @@ void soundFrame(void)
     if (!(soundFrameNm & 0xF))
         soundUpdateAdjustments();
 }
-#endif
 
 // The SPU pitch that plays the sound at its own rate: 0x1000 is 48 kHz.
 int getStockPitch(_vagHeader *vag)
@@ -1095,8 +1094,6 @@ void pauseProcess(void)
     }
 }
 
-extern int streamBufferSize[];      // the IOP memory each stream wants
-extern int streamAllocation[];
 extern "C" int sceSifQueryMaxFreeMemSize(void);
 
 // Tells the IOP driver which ring a stream has.

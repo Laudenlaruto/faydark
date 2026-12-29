@@ -145,8 +145,8 @@ extern "C" int strcmp(const char *, const char *);
 extern "C" float floorf(float);
 void objectProcessDeleteList();
 struct LightStart {             // the character lighting before any marker is placed
-    int a, b, c, d, e, f, g;
-    float h, i;
+    int a, b, c, d, e, f;
+    float g, h, i;
 };
 extern LightStart lightStart;
 
@@ -344,9 +344,6 @@ char **specialparse(char **tags, int rot, int n, Point3 pos, char *name)
     return addpmlistptrscap();
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 405 of 417 rows equal: the order of the stores at the start (retail clears the five counters first and writes
-// lightStart.g last).
 // Creates the objects of a megatile image: plain ones at once, those that sit inside a tile row through doEntityDispatch, the
 // delayed ones after the whole list has been seen, then the extra objects the route lays down.
 void megatileEntitize(char *data, int filter)
@@ -359,6 +356,8 @@ void megatileEntitize(char *data, int filter)
     pmlistptrsused = 0;
     pmlistcharsused = 0;
     dynlevelcount = 0;
+    count = 0;
+    unsigned flags = ((unsigned short *)data)[1];
     lightStart.a = 0x20;
     lightStart.b = 0x20;
     lightStart.c = 0x20;
@@ -370,11 +369,9 @@ void megatileEntitize(char *data, int filter)
     lightStart.i = 1.0f;
     int objects = image->nmObjects;
     MTObjDef *next = (MTObjDef *)image->objects;
-    unsigned flags = image->flags;
-    count = 0;
     int relocated = flags & 2;
+    ((unsigned short *)data)[1] = flags | 2;
     char *base = (char *)(image->pool + (int)data);
-    image->flags = flags | 2;
     int k;
     for (k = 0; k < objects; k++) {
         MTObjDef *o = next;
@@ -438,7 +435,6 @@ void megatileEntitize(char *data, int filter)
     }
     objectProcessDeleteList();
 }
-#endif
 
 // Places the object o of a megatile with rotation row tile at its spot, spawning it (or the monsters it stands for) now, or
 // queuing it in the delayed list when it needs more of the world around it first.
@@ -509,7 +505,8 @@ void doEntityDispatch(MTObjDef *o, int tile, delayedEntity *delayed, int *count,
 }
 
 #ifdef NONMATCHING
-// NONMATCHING: 222 of 272 rows equal: registers of the vector sum, and retail has a copy of r for the loop over the objects.
+// NONMATCHING: 233 of 272 rows equal, same size: the order and registers of the two vector sums (retail reads the first sum's x back from the
+// stack, 0x269da0), and with them which of s6 and s7 holds the list.
 // Tries up to 50 random spots around pos (spread by b along the heading, then by a in a random direction) until one is
 // allowed, close to the ground and clear of other objects; found says whether one was.
 Point3 objectFindEmptySpotMonsterspawn(Point3 pos, int a, int b, int heading, int radius, char *found)
@@ -542,7 +539,7 @@ Point3 objectFindEmptySpotMonsterspawn(Point3 pos, int a, int b, int heading, in
             for (i = 0; list[i]; i++) {
                 if (list[i]->flags & 1)
                     continue;
-                float reach = r + list[i]->radius;
+                float reach = radius + list[i]->radius;
                 if (distance2(&list[i]->pos, &spot) <= reach * reach)
                     break;
             }

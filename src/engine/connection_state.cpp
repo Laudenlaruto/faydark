@@ -128,8 +128,6 @@ void connection_add_rtt_sample(connection_t *connection, unsigned short rtt)
     connection->rtt_index %= 16;
 }
 
-#ifdef NONMATCHING
-// 64/67: retail has loaded the flush number before it tests the mask.
 void connection_record_acks(connection_t *connection, segment_body_t *body)
 {
     if (body->flags & 0x40)
@@ -155,7 +153,6 @@ void connection_record_acks(connection_t *connection, segment_body_t *body)
     if (body->flags & 0x10)
         connection_record_state_acks(connection, body->acks);
 }
-#endif
 
 #ifdef NONMATCHING
 // 49/56: retail converts the number once more for the last call.
@@ -184,8 +181,6 @@ void connection_record_state_acks(connection_t *connection, const state_ack_t *a
 }
 #endif
 
-#ifdef NONMATCHING
-// 55/57: retail adds the array's offset to the index first.
 void connection_record_flush_ack(connection_t *connection, unsigned short flush)
 {
     unsigned short oldest = connection->next_flush - 1024;
@@ -197,7 +192,6 @@ void connection_record_flush_ack(connection_t *connection, unsigned short flush)
         connection_add_rtt_sample(connection, rtt > 0xFFFF ? 0xFFFF : rtt);
     }
 }
-#endif
 
 int connection_handle_segment(connection_t *connection, const segment_header_t *header, buffer_t *buffer)
 {
@@ -429,8 +423,6 @@ void conection_state_channel_fixup(connection_t *connection, message_list_t *mes
     }
 }
 
-#ifdef NONMATCHING
-// 23/29 aligned: retail reads seqnum back from the stack for the comparison.
 int connection_has_reliable(connection_t *connection, unsigned short seqnum)
 {
     int result = 0;
@@ -438,7 +430,6 @@ int connection_has_reliable(connection_t *connection, unsigned short seqnum)
         result = 1;
     return result;
 }
-#endif
 
 void connection_send_reset(connection_t *connection, void *data, int size)
 {

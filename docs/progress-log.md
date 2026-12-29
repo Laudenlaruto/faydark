@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): VIRaster's lights and GS packets, connections
+- 28 more engine functions, 4 moved: Allocate, BlitBegin, BlitEnd, CalcMatrices, Complete, Init, InitGSRegisters, PickPrimBuffer, SetClearColor, SetDirLight, SetFogRegisters, SetGSDitherMatrix, SetGSScissoring, SetObjectBlends, SetPointLight, SetSunLight, UploadBillboardMicro, UploadPerMaterial, UploadRasterMicro, connection_has_reliable, connection_record_acks, connection_record_flush_ack, drdp_destroy, drdp_handle_block_transfer, drdp_send_reset_connection.
+- Removed: viwndmcerr.cpp, viwndmcerr_4.cpp, zl_viarray_allocate.cpp, zl_viatmosphere_weather.cpp, zl_vibbox.cpp, zl_vibig_dtors.cpp (empty now, or temporary copies that had landed by mistake).
+
+## 2026-12-29 (interactive): the player, second part
+- Matched (2): givePlayerExperience__Fii, runNewStyleSpells__6PlayerP3pad.
+
+## 2026-12-29 (interactive): soundFrame, map pieces
+- Matched (4): soundFrame__Fv, megatileEntitize__FPci, dist__C12MegatileInstii, calcCurvi__C12MegatileInstii. soundRestore stays exact beside soundFrame when streamBufferSize and streamAllocation are declared at the top.
+
 ## 2026-12-29 (interactive): large engine functions, windows
 - Matched (10): Append__9VIObjFilePCc, BringUpNetwork__12VIWndConnect, Compress__9VICSFFilePCcT1, DebugResources__7VIScene, DrawInterfaceOptions__12VIWndOptions, Init__9VIConsole, OnDrawSelf__12VIWndConnect, OnDrawSelf__12VIWndOptions, OnDrawSelf__12VIWndPatcher, OnDrawSelf__9VIWndDnas.
 

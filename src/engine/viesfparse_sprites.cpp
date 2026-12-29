@@ -742,6 +742,8 @@ int VIESFParse::ParseSkinSubSpriteObj()
     return file->ReadEnd() < 0 ? -1 : index;
 }
 
+#ifdef NONMATCHING
+// 169/176: retail sets the number 4 (the type of the resource) in a saved register at the start.
 int VIESFParse::ParseSimpleSubSpriteObj()
 {
     unsigned short type;
@@ -807,6 +809,7 @@ int VIESFParse::ParseSimpleSubSpriteObj()
     }
     return file->ReadEnd() < 0 ? -1 : index;
 }
+#endif
 
 int VIESFParse::ParseEffectVolumeSpriteObj()
 {

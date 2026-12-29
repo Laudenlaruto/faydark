@@ -113,15 +113,16 @@ done:
     return result;
 }
 
-#ifdef NONMATCHING
-// 50/51: movz with a register that holds 0 in retail, with zero here.
 void drdp_send_reset_connection(drdp_t *drdp, const segment_header_t *header)
 {
     route_t *route = 0;
-    if (!(header->flags & 0x30000) && drdp_get_route(drdp, header->route, &route) == 0)
-        route_send_reset_connection(route, header->dst, header->src, header->flags & 0x2000 ? 2 : 0, 0, header->instance);
+    if (!(header->flags & 0x30000) && drdp_get_route(drdp, header->route, &route) == 0) {
+        int type = 0;
+        if (header->flags & 0x2000)
+            type = 2;
+        route_send_reset_connection(route, header->dst, header->src, type, 0, header->instance);
+    }
 }
-#endif
 
 void drdp_send_reset_endpoint(drdp_t *drdp, const segment_header_t *header)
 {
@@ -163,8 +164,7 @@ void drdp_master_send_route_table(drdp_t *drdp, connection_t *connection)
     buffer_t buffer;
     buffer_init(&buffer, data, sizeof(data), 1);
     buffer_append_uns8(&buffer, 48);
-    unsigned long id = endpoint_get_id(drdp->system);
-    drdp_append_route_table((route_table_t *)drdp->route_table, &buffer, id);
+    drdp_append_route_table((route_table_t *)drdp->route_table, &buffer, endpoint_get_id(drdp->system));
     connection_send(connection, buffer.data, buffer.pos, 249);
 }
 #endif
