@@ -6,6 +6,7 @@ public:
     void Play(int music);
     void Stop(bool now);
     void StopNow();
+    int Track() const { return music; }
     void Process();
 
     int unknown0;
@@ -15,6 +16,10 @@ public:
 
 class VIGameOptions {
 public:
+    int CameraType() const { return cameraType; }
+    int CameraAxis() const { return cameraAxis; }
+    int CompactKeyboard() const { return compactKeyboard; }
+
     char unknown0[4];
     unsigned char music;        // 0x04
     char unknown5;
@@ -97,13 +102,15 @@ void VIWndOptions::OnDrawSelf()
         windows[0].ResetTickPulse();
     if (page == 2) {
         if (VIGetFeatureFlags() & 0x100) {
-            if (options->music < 9)
-                music.Play(options->music);
+            unsigned int track = options->music;
+            if (track < 9)
+                music.Play(track);
             else
                 music.Stop(false);
         } else {
-            if (options->music != music.music)
-                music.Play(options->music);
+            int track = options->music;
+            if (track != music.Track())
+                music.Play(track);
             else
                 music.Play(-1);
         }
@@ -176,11 +183,11 @@ void VIWndOptions::DrawInterfaceOptions()
     windows[1].DrawFrame(windows[1].Width() - 176, 1, 132, 1, item == 0 ? 0x60 : 0x40);
     windows[1].TextBox(sOnOffText[autoAttack], windows[1].Width() - 176, 1, 132, 1, VIUICOLOR_NORMAL, 8);
     windows[1].DrawFrame(windows[1].Width() - 176, 2, 132, 1, item == 1 ? 0x60 : 0x40);
-    windows[1].TextBox(sCameraTypeText[options->cameraType], windows[1].Width() - 176, 2, 132, 1, VIUICOLOR_NORMAL, 8);
+    windows[1].TextBox(sCameraTypeText[options->CameraType()], windows[1].Width() - 176, 2, 132, 1, VIUICOLOR_NORMAL, 8);
     windows[1].DrawFrame(windows[1].Width() - 176, 3, 132, 1, item == 2 ? 0x60 : 0x40);
-    windows[1].TextBox(sCameraAxisText[options->cameraAxis], windows[1].Width() - 176, 3, 132, 1, VIUICOLOR_NORMAL, 8);
+    windows[1].TextBox(sCameraAxisText[options->CameraAxis()], windows[1].Width() - 176, 3, 132, 1, VIUICOLOR_NORMAL, 8);
     windows[1].DrawFrame(windows[1].Width() - 176, 4, 132, 1, item == 3 ? 0x60 : 0x40);
-    windows[1].TextBox(sCompactKeyboardText[options->compactKeyboard], windows[1].Width() - 176, 4, 132, 1, VIUICOLOR_NORMAL, 8);
+    windows[1].TextBox(sCompactKeyboardText[options->CompactKeyboard()], windows[1].Width() - 176, 4, 132, 1, VIUICOLOR_NORMAL, 8);
     if (VIGetFeatureFlags() & 0x200) {
         windows[1].DrawFrame(windows[1].Width() - 176, 5, 132, 1, item == 4 ? 0x60 : 0x40);
         windows[1].TextBox(sOnOffText[unknown499], windows[1].Width() - 176, 5, 132, 1, VIUICOLOR_NORMAL, 8);

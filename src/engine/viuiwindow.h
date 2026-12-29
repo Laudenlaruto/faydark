@@ -31,15 +31,16 @@ public:
 
 class VIString {
 public:
-    static void str8to16(unsigned short *to, unsigned int size, const char *from);
+    static unsigned short *str8to16(unsigned short *to, unsigned int size, const char *from);
     static unsigned short *strcpy16(unsigned short *to, unsigned int size, const unsigned short *from);
     static unsigned short *strcat16(unsigned short *to, unsigned int size, const unsigned short *from);
     static unsigned short *strcat16(unsigned short *to, unsigned int size, const char *from);
-    static int snprintf16(unsigned short *to, int size, const char *format, ...);
+    static void snprintf16(unsigned short *to, int size, const char *format, ...);
+    static void snprintf16(unsigned short *to, int size, const unsigned short *format, ...);
 };
 
 enum VIUICOLOR { VIUICOLOR_NORMAL, VIUICOLOR_SELECTED, VIUICOLOR_2, VIUICOLOR_3 };
-enum VIUISoundId { VIUISOUND_ALERT = 15 };
+enum VIUISoundId { VIUISOUND_BACK = 8, VIUISOUND_NO = 9, VIUISOUND_KEY = 11, VIUISOUND_ALERT = 15 };
 enum VIMESSAGEPROMPT { VIMESSAGEPROMPT_NONE };
 enum VIAlphaBlendMode { VIALPHABLEND_NONE, VIALPHABLEND_3 = 3 };
 enum VIUITexId {};
@@ -47,6 +48,8 @@ enum VIUITexId {};
 class VIFont {
 public:
     void SetTextColor(const VIColor32 &color);
+    int GetStringWidth(VIRaster *raster, VIDictionary *dictionary, const char *text);
+    int GetStringWidth(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text);
     void SetTextColor(const VIColor32F &color);
     int DrawString(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text, int x, int y);
     int DrawString(VIRaster *raster, VIDictionary *dictionary, const char *text, int x, int y);
@@ -68,6 +71,8 @@ public:
     unsigned short *GetString(int id) { return strings.GetString(id, language); }
 
     // the font, with the raster and the dictionary filled in
+    int TextWidth(const char *text) { return font.GetStringWidth(raster, dictionary, text); }
+    int TextWidth(const unsigned short *text) { return font.GetStringWidth(raster, dictionary, text); }
     void Print(int x, int y, const unsigned short *text) { font.DrawString(raster, dictionary, text, x, y); }
     void PrintCentered(const char *text, int x, int y, unsigned int flags) { font.DrawCenteredString(raster, dictionary, text, x, y, flags); }
 
@@ -84,6 +89,9 @@ class VIUIWindow {
 public:
     int Init(VIUI *ui, const VIVect2I &at, const VIVect2I &middle, int width, int rowCount, int flags);
     void Open(bool now);
+    void Close(bool now);
+    void SetTitle(const char *text);
+    void SetTitle(const unsigned short *text);
     int Draw();
     void Text(const unsigned short *text, int column, int row, VIUICOLOR color, unsigned int flags);
     int TextBox(const unsigned short *text, int column, int row, int width, int rows, VIUICOLOR color, unsigned int flags);
@@ -107,7 +115,9 @@ public:
     int rows;                   // 0x020
     int state;                  // 0x024
     float openAmount;           // 0x028
-    int unknown2C[81];
+    int unknown2C[77];
+    long tickStart;             // 0x160
+    int unknown168[2];
 };
 
 class VIApp;
@@ -125,14 +135,16 @@ public:
     void Show() { visible = 1; }
     void Hide() { visible = 0; }
 
-    int unknown0[7];
+    int unknown0[5];
+    VIWnd *parent;              // 0x14
+    int unknown18;
     int visible;                // 0x1C
 
     virtual ~VIWnd();           // the table is at 0x20
     virtual void v2();
     virtual void v3();
     virtual void v4();
-    virtual void v5();
+    virtual void OnKeyDown(int key);
     virtual void OnMessage(VIWnd *from, int message, int value, int extra);
 };
 

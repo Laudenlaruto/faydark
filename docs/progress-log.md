@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): large engine functions, windows
+- Matched (10): Append__9VIObjFilePCc, BringUpNetwork__12VIWndConnect, Compress__9VICSFFilePCcT1, DebugResources__7VIScene, DrawInterfaceOptions__12VIWndOptions, Init__9VIConsole, OnDrawSelf__12VIWndConnect, OnDrawSelf__12VIWndOptions, OnDrawSelf__12VIWndPatcher, OnDrawSelf__9VIWndDnas.
+
 ## 2026-12-29 (interactive): net play's prediction, objects' task, module loading
 - Matched (8): advanceRealState__Fi, initSif__Fv, colorScale__FfUi, lightVU0StoppedProcessing__Fv, animMapAnimationSounds__FP15AnimationHeader, __9WaveMakerG6Point3sPPc, runPrediction__Fi, runObjectsTask__Fv.
 - runPrediction and runObjectsTask have a block that never runs (tools/fakematch_exceptions.txt). drawObjectsTask, lightCharacterShadow and lightSetupForCharacter show the

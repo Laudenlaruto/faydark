@@ -12263,3 +12263,13 @@ animMapAnimationSounds__FP15AnimationHeader src/main/animmapsounds.cpp
 __9WaveMakerG6Point3sPPc src/main/wavemakerctor.cpp
 runPrediction__Fi src/main/runprediction.cpp
 runObjectsTask__Fv src/main/runobjectstask.cpp
+Append__9VIObjFilePCc src/engine/viobjfile_append.cpp
+BringUpNetwork__12VIWndConnect src/engine/viwndconnect_draw.cpp
+Compress__9VICSFFilePCcT1 src/engine/vicsffile_compress.cpp
+DebugResources__7VIScene src/engine/viscene_debug.cpp
+DrawInterfaceOptions__12VIWndOptions src/engine/viwndoptions_draw.cpp
+Init__9VIConsole src/engine/viconsole_init.cpp
+OnDrawSelf__12VIWndConnect src/engine/viwndconnect_draw.cpp
+OnDrawSelf__12VIWndOptions src/engine/viwndoptions_draw.cpp
+OnDrawSelf__12VIWndPatcher src/engine/viwndpatcher_draw.cpp
+OnDrawSelf__9VIWndDnas src/engine/viwnddnas_draw.cpp
