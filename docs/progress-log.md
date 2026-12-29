@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): small round
+- Matched (9): msg_run__9AutoChest, CreateDefaultResources__8VIRaster, SetDefaultLights__8VIRasterRC10VIMatrix44, Clear__8VIRaster, DebugResources__8VIRaster, DrawString__8VIRasteriRC8VIVect2IRC10VIColor32FPCUs, DrawString__8VIRasteriRC8VIVect2IRC10VIColor32FPCc, modelDrawHalo__FP6PacketP12_modelHeadercP7HaloDefi, drawWorldParticleEmitter__FP13PolysetHeader.
+
+## 2026-12-29 (interactive): widgets, set-up, the engine's main
+- Matched (9): Init__9VIStationiPCcPcT3T2T2i, OnKeyDown__9VIWndEditi, Process__7VISetup, Render__13VIGUIComboBoxf, Render__8VIWidgetP4VIUIi, Render__9VIGUITextf, RenderOverlay__8VIWidgetP4VIUI, RunPatcher__7VISetup, srs_main__FPCcPiT1PPcT1T1T3T1bT0T0i.
+
 ## 2026-12-29 (interactive): the units' start-up code
 - 94 functions that the compiler makes itself (__static_initialization_and_destruction_0 and _GLOBAL_$I$...): their source is the particle definitions of 47 units, with the
   arguments read from retail's code. tools/eecc.py names the first of the two by its own _GLOBAL_$I$ function.

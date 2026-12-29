@@ -1118,7 +1118,6 @@ void AddParticle::draw(Point3 at, Point3 *offset, int flag)
 }
 #endif
 
-#ifdef NONMATCHING
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir, float scale);
 void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage, int ignoreFlags);
 void makeExplosion(Point3 at, float size);
@@ -1126,42 +1125,35 @@ void floorAdd(Point3 pos, short heading, float size, int a, int b);
 void objectDoMyActions(GameObject *o, int on);
 extern ParticleDef chestFuse asm("fuseParticle_007D7950");
 extern ParticleDef chestSmoke asm("smokeParticle_007D79A0");
-#define UNIT_SPHERE(v) do { v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f; v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f; v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f; } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f)
 
-// NONMATCHING: 260/332 aligned, size equal (0x530). Retail's frame is 224 (ours 208): a further 16-byte Point3 slot sits
-// between `at` (0x20) and the argument copy (0x40), so every later stack offset is 0x20 higher than ours. The random
-// vector is read through a pointer for x and by name for y/z, as retail does.
+#include "insphere.h"
+#include "vec.h"
+
 // Running chest: while open (bE4) it sparks and smokes; after 90 frames it blows up (bomb chest), damaging around it,
 // then deletes itself. Otherwise it spawns its items once the open animation is over and leaves the run list when done.
 void AutoChest::msg_run()
 {
-    Point3 *pp = &pos;
-    fC0 = animAdvanceAnimation(&anim, pp, 0, 0);
+    fC0 = animAdvanceAnimation(&anim, &pos, 0, 0);
     if (*(signed char *)&bE4) {
         if (fE8 < frameNm) {
-            Point3 at = *pp;
+            Point3 at = pos;
+            if (model)
+                modelGetCharAttachmentPos(model, pos, heading, 0, 0, &at, 0, 1.0f);
             Point3 v;
-            if (model) {
-                Point3 att = *pp;
-                modelGetCharAttachmentPos(model, att, heading, 0, 0, &at, 0, 1.0f);
-            }
-            Point3 *vp = &v;
-            UNIT_SPHERE((*vp));
+            inSphere(this, &v);
             if (v.z < 0.0f)
                 v.z = -v.z;
-            vp->x *= 5.0f;
-            v.y *= 5.0f;
-            v.z = v.z * 5.0f * 5.0f;
-            P_AddParticle(&chestFuse, &at, vp, 0.0f);
-            UNIT_SPHERE((*vp));
+            v *= 5.0f;
+            v.z *= 5.0f;
+            P_AddParticle(&chestFuse, &at, &v, 0.0f);
+            inSphere(this, &v);
             if (v.z < 0.0f)
                 v.z = -v.z;
-            vp->x *= 1.28f;
-            v.y *= 1.28f;
-            v.z = v.z * 1.28f * 24.72f;
-            P_AddParticle(&chestSmoke, &at, vp, 0.0f);
+            v *= 1.28f;
+            v.z *= 24.72f;
+            P_AddParticle(&chestSmoke, &at, &v, 0.0f);
             if ((float)(frameNm - *(int *)((char *)this + 0xE0)) > 90.0f) {
-                Point3 e(pp->x, pp->y, pp->z + 14.7f);
+                Point3 e(pos.x, pos.y, pos.z + 14.7f);
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_explarrow_hit.anm"), this, 1.0f);
                 makeExplosion(e, 2.0f);
                 int dmg = 15;
@@ -1173,12 +1165,10 @@ void AutoChest::msg_run()
                     dmg *= 3;
                 else if (gameDifficulty == 3)
                     dmg *= 6;
-                objectRadialDamage(this, *pp, dmg, 40.0f, 180.0f, 0x40800, 0, 0);
-                Point3 f(pp->x, pp->y, pp->z + 1.0f);
+                objectRadialDamage(this, pos, dmg, 40.0f, 180.0f, 0x40800, 0, 0);
+                Point3 f(pos.x, pos.y, pos.z + 1.0f);
                 floorAdd(f, eRand(), 48.0f, 9, 0);
-                void *mem = blockAlloc(0xBC);
-                if (mem)
-                    new (mem) LightEffect(*pp, 168.0f, 60.0f, 0.0f, 0.0f, 0.0f, 0.0f, 128.0f, 100.0f, 78.0f, -32.0f, 1.0f, 0.35f);
+                new (blockAlloc(0xBC)) LightEffect(pos, 128.0f, 100.0f, 78.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 168.0f, 60.0f, 1.0f, 0.35f);
                 objectAddToDeleteList(this);
             }
         }
@@ -1192,7 +1182,6 @@ void AutoChest::msg_run()
             objectRemoveFromRunList(this);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 extern char D_00470DF8[], D_00485530[], D_00470E08[], D_00470E18[], D_00470E28[], D_00470E38[], D_00470E48[], D_00485538[];

@@ -1,5 +1,7 @@
 // VIObjFile::Append: the objects of another file written behind the own ones. The classes are partial.
-// The small functions are expanded in retail too.
+// Retail expands the small functions before it, except Close in Open: that one is defined later, which is the order
+// of the original file. They are second copies (viobjfile.cpp, viobjfile_open.cpp, viobjfile_blocks.cpp, viobjfile_5.cpp,
+// viclear_dtors.cpp have the listed ones).
 
 class VIFile {
 public:
@@ -16,58 +18,12 @@ class VIObjFile {
 public:
     enum FileMode { READ, WRITE, APPEND };
 
-    VIObjFile() { ResetState(); }
-    ~VIObjFile() { if (open) Close(); }
-    int ResetState()
-    {
-        depth = -1;
-        open = 0;
-        f234 = 0;
-        f238 = 0;
-        writing = 0;
-        f240 = 0;
-        f244 = 0;
-        f248 = 0;
-        inDirectory = 0;
-        return 0;
-    }
-    int OpenRead(const char *name)
-    {
-        if (file.Open(name, 0x21) < 0)
-            return -1;
-        mode = READ;
-        open = 1;
-        return PostOpen();
-    }
-    int Flush()
-    {
-        if (!open || writing)
-            return -1;
-        if (inDirectory)
-            WriteFileHeader(0);
-        return file.Flush();
-    }
-    int Close()
-    {
-        if (!open)
-            return -1;
-        if (writing) {
-            while (depth != -1)
-                WriteEnd();
-        }
-        Flush();
-        file.Close();
-        open = 0;
-        f234 = 0;
-        f238 = 0;
-        writing = 0;
-        f240 = 0;
-        f244 = 0;
-        f248 = 0;
-        inDirectory = 0;
-        depth = -1;
-        return 0;
-    }
+    VIObjFile();
+    ~VIObjFile();
+    int ResetState();
+    int Open(const char *name, FileMode newMode);
+    int Close();
+    int Flush();
     int NumObjects() { return numObjects; }
     int PostOpen();
     int WriteEnd();
@@ -96,6 +52,84 @@ public:
     int inDirectory;            // 0x24C
 };
 
+VIObjFile::VIObjFile()
+{
+    ResetState();
+}
+
+VIObjFile::~VIObjFile()
+{
+    if (open)
+        Close();
+}
+
+int VIObjFile::ResetState()
+{
+    open = 0;
+    f234 = 0;
+    f238 = 0;
+    writing = 0;
+    f240 = 0;
+    f244 = 0;
+    f248 = 0;
+    inDirectory = 0;
+    depth = -1;
+    return 0;
+}
+
+int VIObjFile::Open(const char *name, FileMode newMode)
+{
+    if (open)
+        Close();
+    int flags;
+    if (newMode == READ)
+        flags = 0x21;
+    else if (newMode == WRITE)
+        flags = 0x32;
+    else
+        flags = 0x2A;
+    if (file.Open(name, flags) < 0)
+        return -1;
+    mode = newMode;
+    open = 1;
+    return PostOpen();
+}
+
+int VIObjFile::Close()
+{
+    if (!open)
+        return -1;
+    if (writing) {
+        while (depth != -1)
+            WriteEnd();
+    }
+    Flush();
+    file.Close();
+    open = 0;
+    f234 = 0;
+    f238 = 0;
+    writing = 0;
+    f240 = 0;
+    f244 = 0;
+    f248 = 0;
+    inDirectory = 0;
+    depth = -1;
+    return 0;
+}
+
+int VIObjFile::Flush()
+{
+    if (!open)
+        return -1;
+    if (!writing) {
+        if (inDirectory)
+            WriteFileHeader(0);
+        file.Flush();
+        return 0;
+    }
+    return -1;
+}
+
 int VIObjFile::Append(const char *name)
 {
     VIObjFile other;
@@ -104,7 +138,7 @@ int VIObjFile::Append(const char *name)
 
     if (!open || mode == READ)
         return -1;
-    if (other.OpenRead(name) < 0)
+    if (other.Open(name, READ) < 0)
         return -1;
     for (int i = 0; i < other.NumObjects(); i++) {
         if (Copy(other, at, size) < 0)

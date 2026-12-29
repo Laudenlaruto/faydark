@@ -19,7 +19,9 @@ struct VIColor32 {
 struct VIColor32F {
     float r, g, b, a;
 
+    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
     VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
+    void Set(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
 };
 
 class VIStringTable {
@@ -48,6 +50,7 @@ enum VIUITexId {};
 class VIFont {
 public:
     void SetTextColor(const VIColor32 &color);
+    int GetHeight(VIRaster *raster, VIDictionary *dictionary);
     int GetStringWidth(VIRaster *raster, VIDictionary *dictionary, const char *text);
     int GetStringWidth(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text);
     void SetTextColor(const VIColor32F &color);
@@ -59,20 +62,41 @@ public:
     int unknown0[4];
 };
 
+// the eight textures of a frame, each with its flags
+struct VIUIFrameParam {
+    struct Part {
+        VIUITexId texture;
+        unsigned int flags;
+    };
+
+    Part leftTop, top, rightTop, right, rightBottom, bottom, leftBottom, left;
+};
+
 class VIUI {
 public:
-    int Begin2D();
-    int End2D();
+    void Begin2D();
+    void End2D();
     int SoundPlay(VIUISoundId sound);
     int Blit(int texture, VIVect2I at, VIAlphaBlendMode mode, float alpha, unsigned int flags);
     int Blit(VIUITexId texture, VIVect2I at);
     int BlitEx(VIUITexId texture, VIVect2I at, VIAlphaBlendMode mode, float alpha, unsigned int flags);
     int BlitRect(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBlendMode mode, float alpha);
+    int BlitHorz(VIVect2I at, VIUITexId texture, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags);
+    int BlitVert(VIVect2I at, VIUITexId texture, int height, VIAlphaBlendMode mode, float alpha, unsigned int flags);
+    int BlitFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIAlphaBlendMode mode, float alpha, unsigned char left);
+    int BlitFillFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIUITexId fill, VIAlphaBlendMode mode, float alpha,
+                      unsigned char left);
+    int BlitBar(const char *text, VIColor32F color, VIVect2I at, VIUITexId texture, VIUITexId ends, int width,
+                VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow);
+    void FillRectangle(const VIVect2I *corners, const VIColor32F *color);
+    int DrawStringEx(const unsigned short *text, int x, int y, VIColor32F color, int shadow);
+    int DrawCenteredStringEx(const unsigned short *text, int x, int y, VIColor32F color, unsigned int flags, int shadow);
     unsigned short *GetString(int id) { return strings.GetString(id, language); }
 
     // the font, with the raster and the dictionary filled in
     int TextWidth(const char *text) { return font.GetStringWidth(raster, dictionary, text); }
     int TextWidth(const unsigned short *text) { return font.GetStringWidth(raster, dictionary, text); }
+    int TextHeight() { return font.GetHeight(raster, dictionary); }
     void Print(int x, int y, const unsigned short *text) { font.DrawString(raster, dictionary, text, x, y); }
     void PrintCentered(const char *text, int x, int y, unsigned int flags) { font.DrawCenteredString(raster, dictionary, text, x, y, flags); }
 
@@ -87,6 +111,10 @@ public:
 
 class VIUIWindow {
 public:
+#ifdef VIUIWINDOW_CTOR
+    VIUIWindow();
+    ~VIUIWindow();
+#endif
     int Init(VIUI *ui, const VIVect2I &at, const VIVect2I &middle, int width, int rowCount, int flags);
     void Open(bool now);
     void Close(bool now);
@@ -128,7 +156,7 @@ public:
     static VIWnd *mFocus;
 
     static VIUI *UI() { return mUI; }
-    static VIApp *GetAppPtr();
+    VIApp *GetAppPtr();
     void SetFocus(VIWnd *child, bool now);
     void AddChild(VIWnd *child);
     void RemoveChild(VIWnd *child);

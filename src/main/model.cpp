@@ -130,12 +130,11 @@ void modelGetBoundingBox(_modelHeader *m, long parts, int *minX, int *minY, int 
 // that follow each other are sent as one block.
 void modelDrawCharacter(Packet *p, _modelHeader *m, long hide, int lod)
 {
-    int last = m->nmLods - 1;
-    int n = m->nmParts;
     if (lod < 0)
         lod = 0;
-    if (lod > last)
-        lod = last;
+    if (lod > m->nmLods - 1)
+        lod = m->nmLods - 1;
+    int n = m->nmParts;
     hide &= ~(1L << n);
     int *ranges = m->tables; ranges += lod * (n + 1);
     int start = ranges[0];
@@ -508,9 +507,6 @@ void modelSetupAttachment(Packet *p, _modelHeader *m, _modelHeader *parent, int 
     p->closeCnt();
 }
 
-#ifdef NONMATCHING
-// Draft: the steps are retail's; retail leaves 0x10000000 and the constants of the expanded modelDrawCharacter (0, 1) inside the loop over the
-// halos, ours moves them out in the second loop pass (123 instructions, some five too few), which renumbers the registers.
 // Adds the halo passes of a glowing model (flag 0x20) to the packet: a state packet (GS
 // settings for the halo blend, `flag` choosing the alpha test), then for each of the `n` halos (8 bytes each: RGBA
 // colour, then the float size) a packet with its colour and size followed by the parts of the model at the first level
@@ -570,7 +566,6 @@ void modelDrawHalo(Packet *p, _modelHeader *m, char flag, HaloDef *halos, int n)
     p->align();
     p->closeCnt();
 }
-#endif
 
 // `other` is not used: retail's frame has its 16 bytes (sp+16..31, right behind the copy of `at`) and nothing touches them. modelDraw has the same hole, and animLoadBoneMatricies.
 // The model drawn with the 4x4 matrix `mat` (a scale of `scale` for the effect tables), showing the parts not in
@@ -677,9 +672,7 @@ extern long long zwritesOn;
 extern int engineScissory1;
 extern int engineScissory2;
 
-#ifdef NONMATCHING
-// Draft: close to retail but for (1) the 16 unused bytes in the frame at sp+16 (see modelDrawMatrix) and (2) the order in which the DIRECT and
-// GIF tags of the two option blocks are stored: retail stores p.vif last.
+// `other` is not used: retail's frame has its 16 bytes (sp+16..31), as in modelDrawMatrix.
 // The general model drawing: the model at `at` placed by `mat` (times
 // the character view matrix), its halos and glow points, then the parts not in `hide` at level of detail `lod`; the
 // per-model GS options in modelOption (1 no z writes, 2 position dither, 4 scissor rectangle, 8 and 0x20 alpha
@@ -687,6 +680,7 @@ extern int engineScissory2;
 _drawRecord *modelDraw(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix34 *mat, AnimationState *anim,
                        unsigned long hide, _drawRecord *rec, int lod)
 {
+    Packet other;
     Matrix44 view;
     Packet pk(glistp);
     matMul(&view, mat, (Matrix44 *)worldCharViewMatrix);
@@ -694,8 +688,7 @@ _drawRecord *modelDraw(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix3
     if (modelOption) {
         pk.openTag();
         pk.alignDirect();
-        pk.openDirect();
-        pk.openGif(0, 1);
+        pk.openDirectGif(0, 1);
         if (modelOption & 1) {
             pk.setReg(GS_ZBUF, zwritesOff);
             pk.setReg(GS_ZBUF_2, zwritesOff);
@@ -740,8 +733,7 @@ _drawRecord *modelDraw(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix3
         pk.openTag();
         pk.put(0x11000000);
         pk.alignDirect();
-        pk.openDirect();
-        pk.openGif(0, 1);
+        pk.openDirectGif(0, 1);
         if (modelOption & 1) {
             pk.setReg(GS_ZBUF, zwritesOn);
             pk.setReg(GS_ZBUF_2, zwritesOn);
@@ -765,4 +757,3 @@ _drawRecord *modelDraw(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix3
     glistp = pk.end();
     return drawAddToList(list, a, tex, rec, 0);
 }
-#endif

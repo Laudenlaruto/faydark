@@ -1133,3 +1133,8 @@ inline of its own (`area(r)`).
 - One pointer variable reused for several arrays gives other load and store orders than one variable per array.
 - `memset(this, 0, sizeof(*this))` in a constructor stays a call; on a local array it is expanded.
 - A function can be exact itself and still shift its neighbours: try it live in its real file.
+
+- Whether a small callee is defined before or after its caller decides if it is expanded: plain functions in retail's address order can match where inline functions in the class do not.
+- `*REG |= x` on a volatile register is read again inside an expanded inline function, but not when it stands directly in the function.
+- A wrong `long` as a return type can hide a missing tail call.
+- `/` in place of `/=` on a local decides whether a short is loaded again after a call.

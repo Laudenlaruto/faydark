@@ -406,12 +406,11 @@ inline void useResult(AnimResult *r)
     }
 }
 
-#ifdef NONMATCHING
-// 59/67: the instructions are retail's, but its frame has 16 more bytes, which nothing uses (a Packet that is declared and not used, as in
-// animInit? Here it leaves no store).
+// `other` is not used: retail's frame has its 16 bytes and nothing touches them (as in modelDraw and modelDrawMatrix).
 // Loads the pose of a state into the packet: a DMA ref tag to the pose, then an MSCAL.
 void animLoadBoneMatricies(Packet *p, AnimationState *a)
 {
+    Packet other;
     AnimResult *r = (AnimResult *)a->current;
     if (r == &emergencyResult) {
         a->current = 0;
@@ -433,7 +432,6 @@ void animLoadBoneMatricies(Packet *p, AnimationState *a)
     ((unsigned long *)p->cur)[1] = 0x1400003A;
     p->cur += 4;
 }
-#endif
 
 inline int minInt(int a, int b) { return a < b ? a : b; }
 

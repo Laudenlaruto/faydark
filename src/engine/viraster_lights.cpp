@@ -37,6 +37,7 @@ struct VIColor32F {
 
     VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
     float &operator[](int i) { return (&r)[i]; }
+    void Set(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
 };
 
 struct VIColor32 {
@@ -121,6 +122,7 @@ public:
     int SetDirLight(int index, const VIMatrix44 &matrix, const VIRasterDirLight &light);
     int SetPointLight(int index, const VIMatrix44 &matrix, const VIRasterPointLight &light);
     int CalcMatrices();
+    int SetDefaultLights(const VIMatrix44 &matrix);
     int SetClearColor(const VIColor32F &color);
     int SetObjectBlends(int count, VIMatrix44 *blends);
     int SetFogRegisters();
@@ -214,6 +216,23 @@ int VIRaster::SetPointLight(int index, const VIMatrix44 &matrix, const VIRasterP
     SPR_POINT_LIGHTS[index].range = light.range;
     SPR_POINT_LIGHTS[index].color = light.color;
     matrix.Mul(light.location, SPR_POINT_LIGHTS[index].location);
+    lightsDirty = 1;
+    return 0;
+}
+
+int VIRaster::SetDefaultLights(const VIMatrix44 &matrix)
+{
+    VIVect3 sun;
+    VIVect3 unused;
+    ((VIColor32F *)&SPR_AMBIENT(0))->Set(0.4f, 0.4f, 0.4f, 0.0f);
+    *SPR_AMBIENT_ON = 1;
+    sun.Set(-0.577f, -0.577f, -0.577f);
+    unused.Set(0.577f, 0.577f, 0.577f);
+    matrix.SubMatrixMul(sun, SPR_SUN->direction);
+    SPR_SUN->direction.Normalize();
+    SPR_SUN->color.Set(0.8f, 0.8f, 0.8f, 0.0f);
+    *SPR_SUN_ON = 1;
+    ((VIColor32F *)&SPR_STATIC_LIGHTING(0))->Set(0.0f, 0.0f, 0.0f, 1.0f);
     lightsDirty = 1;
     return 0;
 }

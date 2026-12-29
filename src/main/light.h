@@ -79,10 +79,11 @@ struct Packet {
     void openTag()
     {
         tag = cur;
-        skip(8);
+        unsigned char *c = (unsigned char *)cur;
+        c += 8;
+        cur = (unsigned *)c;
     }
     // Opens a DMA block that starts with a FLUSH.
-
     void openDma()
     {
         tag = cur;
@@ -110,8 +111,8 @@ struct Packet {
     void putByte(unsigned char b)
     {
         unsigned char *c = (unsigned char *)cur;
-        *c = b;
-        cur = (unsigned *)(c + 1);
+        *c++ = b;
+        cur = (unsigned *)c;
     }
     void putShort(short x)
     {
@@ -153,6 +154,18 @@ struct Packet {
         ((unsigned long *)cur)[1] = 0xE;
         gif = cur;
         cur += 4;
+    }
+    // Both at once, for a DIRECT block that is one GIF packet (modelDraw).
+    void openDirectGif(int nloop, int eop)
+    {
+        unsigned *direct = cur;
+        *cur++ = 0x50000000;
+        ((unsigned long *)cur)[0] = (1UL << 60) | ((unsigned long)eop << 15) | nloop;
+        ((unsigned long *)cur)[1] = 0xE;
+        gif = cur;
+        unsigned *next = cur + 4;
+        vif = direct;
+        cur = next;
     }
     // The tag of a list of `nreg` registers per loop (the count is filled in later).
     void openRegList(int nloop, int eop, int nreg, unsigned long regs)

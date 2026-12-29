@@ -213,7 +213,7 @@ struct EmitterDef : public ParticleDef {
     char pad50[0x98 - 0x50];
 };
 extern EmitterDef emitterDefs[] asm("D_006E9428");     // retail data without a name yet; one per emitter type
-bool drawParticleEmitter(Point3 at, ParticleDef *def, ParticleEmitterData *data, int frame, short zero, bool flipX,
+void drawParticleEmitter(Point3 at, ParticleDef *def, ParticleEmitterData *data, int frame, short zero, bool flipX,
                          bool flipY, bool flipZ);
 
 #endif

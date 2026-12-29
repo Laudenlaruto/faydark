@@ -1,0 +1,125 @@
+// VIPad::Read: the state of the pad, and its buttons and sticks as numbers from 0 to 1. The class is partial.
+
+extern "C" {
+int printf(const char *format, ...);
+int scePadGetReqState(int port, int slot);
+int scePadGetState(int port, int slot);
+int scePadInfoMode(int port, int slot, int term, int offset);
+int scePadInfoAct(int port, int slot, int actuator, int term);
+int scePadSetActAlign(int port, int slot, const char *data);
+int scePadSetActDirect(int port, int slot, const char *data);
+int scePadSetMainMode(int port, int slot, int offset, int lock);
+int scePadRead(int port, int slot, unsigned char *data);
+}
+
+enum { PAD_REQUEST_COMPLETE, PAD_REQUEST_FAILED, PAD_REQUEST_BUSY };
+enum { PAD_STATE_FIND = 2, PAD_STATE_STABLE = 6 };
+
+struct VIConsolePad {
+    int port;                   // 0x00
+    float rightX, rightY;       // 0x04
+    float leftX, leftY;         // 0x0C
+    float up, down, left, right;        // 0x14
+    float square, circle, triangle, cross;      // 0x24
+    float l3, start, select, r3;        // 0x34
+    float r1, l2, r2, l1;       // 0x44
+};
+
+
+
+class VIPad {
+public:
+    int Read(VIConsolePad &pad);
+    float ScaleStick(unsigned char v);
+    bool IsReady() const { return actuators == 2 && !request; }
+
+    int port;                   // 0x00
+    int slot;                   // 0x04
+    long time;                  // 0x08
+    long stopTime;              // 0x10
+    long stopTimeHf;            // 0x18
+    int actuators;              // 0x20: -1: not known yet
+    int request;                // 0x24: a request is on its way
+    char power[6];              // 0x28
+    int vibrating;              // 0x30
+    int open;                   // 0x34
+    unsigned char data[32];     // 0x38
+    int state;                  // 0x58
+};
+
+#ifdef NONMATCHING
+// 277/282: retail loads the address of the last text before it clears the counters.
+int VIPad::Read(VIConsolePad &pad)
+{
+    static char act_align[6] = { 0, 1, -1, -1, -1, -1 };
+    const char *names[8] = { "DISCONNECT", "FINDPAD", "FINDCTP1", "", "", "EXECCMD", "STABLE", "ERROR" };
+
+    if (request) {
+        int result = scePadGetReqState(port, slot);
+        if (result != PAD_REQUEST_COMPLETE) {
+            if (result == PAD_REQUEST_BUSY)
+                return 0;
+            actuators = 0;
+        }
+        request = 0;
+    }
+    int now = scePadGetState(port, slot);
+    state = now;
+    if (now == PAD_STATE_FIND || now == PAD_STATE_STABLE) {
+        int id = scePadInfoMode(port, slot, 1, 0);
+        if (id) {
+            int extended = scePadInfoMode(port, slot, 2, 0);
+            if (extended > 0)
+                id = extended;
+        }
+        if (actuators == -1) {
+            actuators = scePadInfoAct(port, slot, -1, 0);
+            if (actuators == 2 && id == 7 && scePadInfoAct(port, slot, 0, 3) == 0 && scePadInfoAct(port, slot, 1, 3) > 0
+                && scePadSetActAlign(port, slot, act_align) == 1)
+                request = 1;
+            else
+                actuators = 0;
+        }
+        if (id != 7) {
+            scePadSetMainMode(port, slot, 1, 3);
+            return 0;
+        }
+        if (scePadRead(port, slot, data) <= 0 || data[0])
+            return 0;
+        pad.rightX = ScaleStick(data[4]);
+        pad.rightY = ScaleStick(data[5]);
+        pad.leftX = ScaleStick(data[6]);
+        pad.leftY = ScaleStick(data[7]);
+        pad.up = (~data[3] >> 4) & 1;
+        pad.down = (~data[3] >> 7) & 1;
+        pad.left = (~data[3] >> 6) & 1;
+        pad.right = (~data[3] >> 5) & 1;
+        pad.square = (~data[2] >> 7) & 1;
+        pad.cross = (~data[2] >> 6) & 1;
+        pad.circle = (~data[2] >> 5) & 1;
+        pad.triangle = (~data[2] >> 4) & 1;
+        pad.l3 = (~data[3] >> 2) & 1;
+        pad.select = (~data[3] >> 3) & 1;
+        pad.start = ~data[3] & 1;
+        pad.r3 = (~data[3] >> 1) & 1;
+        pad.r1 = (~data[2] >> 3) & 1;
+        pad.l2 = ~data[2] & 1;
+        pad.r2 = (~data[2] >> 1) & 1;
+        pad.l1 = (~data[2] >> 2) & 1;
+        return 1;
+    }
+    if (IsReady()) {
+        power[0] = 0;
+        power[1] = 0;
+        scePadSetActDirect(port, slot, power);
+    }
+    power[0] = 0;
+    power[1] = 0;
+    actuators = -1;
+    vibrating = 0;
+    stopTime = 0;
+    stopTimeHf = 0;
+    printf("pad not ready (%s)\n", names[now]);
+    return 0;
+}
+#endif
