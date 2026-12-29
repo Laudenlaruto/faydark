@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): engineInit: the display functions return nothing
+- Matched (1): engineInit__Ff.
+- engineInit: sceGsSetDefDispEnv and sceGsPutDispEnv return nothing (as src/lib/sce/libgraph.c has them); with one of the two alone nothing changes.
+
 ## 2026-12-29 (interactive): CalcHitColor, BufferedWrite, Flip and Cull
 - Matched (4): CalcHitColor__8VIRasterR13VIPickSegmentR7VIVect3N22R9VIColor32N25, Cull__8VIRasterR13VIPickSegmentR8VISphere, Flip__8VIRaster, BufferedWrite__6VIFilePCvi.
 - VIRaster::CalcHitColor: the matrix is filled with d.x, d.y, d.z the second time, with d[0], d[1], d[2] the first; both arms set the segment's colour. Cull (segment, sphere): the draft's logic was wrong, a segment that starts inside the sphere is not culled (retail returns 0 at 0x10f9e0c); one variable holds the result. Flip: ?: for the picture that is shown. BufferedWrite: the end stands in both arms.

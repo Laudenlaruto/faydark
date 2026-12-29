@@ -588,11 +588,10 @@ void engineRestore(void)
     initVIF();
     padInit();
 }
-#ifdef NONMATCHING
 extern "C" int CreateSema(void *param);
 extern "C" int sceGsResetGraph(int mode, int inter, int omode, int ffmode);
-extern "C" int sceGsSetDefDispEnv(void *env, int psm, int w, int h, int dx, int dy);
-extern "C" int sceGsPutDispEnv(void *env);
+extern "C" void sceGsSetDefDispEnv(void *env, int psm, int w, int h, int dx, int dy);
+extern "C" void sceGsPutDispEnv(void *env);
 extern "C" int sceGsResetPath(void);
 extern "C" int sceDmaReset(int mode);
 extern "C" unsigned int sceSifQueryTotalFreeMemSize(void);
@@ -683,9 +682,6 @@ static inline void setHardware(int address, int value) { *(volatile int *)addres
 
 static inline void printIopMemory(const char *const text) { scePrintf(text, sceSifQueryMaxFreeMemSize() >> 10, sceSifQueryTotalFreeMemSize() >> 10); }
 
-// Draft, 485/486 aligned, right size: at 0x190580..0x19058C (DISPFB = 0x1400 after the legal notice) retail loads the value between the two halves of the
-// address, ours after them. The scheduler has a tie there and takes the source order; with sceGsSyncPath declared void the order is retail's, but
-// v0 and v1 change places.
 // Starts the engine: marks the unused part of the stack, sets the display up and shows the legal notice, takes the memory for the heap, starts the
 // IOP and every part of the game's engine, and loads the engine's own textures and font.
 void engineInit(float volume)
@@ -812,7 +808,6 @@ void engineInit(float volume)
     FlushCache(0);
     printIopMemory(D_00464308);
 }
-#endif
 
 extern int drawFrameNm;
 extern unsigned long long *gstart;      // start and fill pointer of the frame's display list

@@ -1237,3 +1237,5 @@ inline of its own (`area(r)`).
 - When no order of the lines changes anything, a type is wrong, often one the draft does not name: a member set by an inline constructor, the result of a called function. build/t/search/htypes.py tries other types for all members and results in front of a draft; contra.py lists declarations that contradict the definition in another file: run it first.
 
 - A draft that is far off although it looks right may be wrong: read retail's branches and what each returns before looking for forms (VIRaster::Cull). A return value that is set at the start of the function is a variable for the result. d.x and d[0] of a vector give different code (d[0] is read back from the stack): try both, line by line.
+
+- The result types of the called functions count together: build/t/search/rets.py tries them one by one, in pairs and all at once; contra2.py compares every declaration in front of a draft with the definition, in the libraries too (result and parameters).

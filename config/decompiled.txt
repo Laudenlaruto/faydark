@@ -13993,3 +13993,4 @@ CalcHitColor__8VIRasterR13VIPickSegmentR7VIVect3N22R9VIColor32N25 src/engine/vir
 Cull__8VIRasterR13VIPickSegmentR8VISphere src/engine/viraster_cull.cpp
 Flip__8VIRaster src/engine/viraster_lights.cpp
 BufferedWrite__6VIFilePCvi src/engine/vifile_buffer.cpp
+engineInit__Ff src/main/vblankhandler.cpp
