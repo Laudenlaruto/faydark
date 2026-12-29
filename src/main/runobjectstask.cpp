@@ -3,11 +3,9 @@
 #include "objectlists.h"
 #include "net.h"
 
-#ifdef NONMATCHING
-// Retail's frame has 16 bytes at sp+0 that nothing uses; with an unused Point3 at the start of the function this is retail's code to the byte (229 of 231
-// as it stands). The same mark: lightCharacterShadow, lightSetupForCharacter, iatan2, matMakeTransYaw, matMakeTransYawScale, matMakeYPRScale34_ReallySlow.
 extern ListHead ghostObjectGrid[120][120];
 int gameIsPaused();
+void fontPrint(int x, int y, char *text, int color);
 
 // The node at which the iterator stands, 0 at the end.
 inline ListNode *current(const ListSafeIterator &it) { return it.back; }
@@ -31,10 +29,20 @@ inline float distanceSq(const Point3 &a, const Point3 &b)
     return dx * dx + dy * dy + dz * dz;
 }
 
+// Retail has an object of 16 bytes at the bottom of its stack (sp to sp + 0x10), laid down before the first iterator (sp + 0x10, whose address it keeps in s0),
+// and nothing uses it. A block that never runs and has a text of that size leaves exactly this; what it was for is a guess. lightCharacterShadow,
+// lightSetupForCharacter, lightSetupForWorld and drawObjectsTask have the same mark.
+static const int debugBlocks = 0;
+
 // Each frame: deletes what is on the list for it; when memory runs out, also the dead far from the view, sixteen places of the ghosts' grid at a time;
 // then lets the objects run.
 void runObjectsTask()
 {
+    if (debugBlocks) {
+        char text[16];
+        sprintf(text, "%d", lastNmBlocksFree);
+        fontPrint(0, 0, text, 0);
+    }
     deleteListed();
     if (!(frameNm & 0x3F))
         lastNmBlocksFree = blockGetNmFree();
@@ -79,4 +87,3 @@ void runObjectsTask()
             o->msg_run();
     }
 }
-#endif

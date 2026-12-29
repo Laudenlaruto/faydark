@@ -4,8 +4,6 @@
 #include "math3d.h"
 #include "vec.h"
 
-#ifdef NONMATCHING
-// 359 of 369, same size: only the nine stores of a wave's matrix differ, which retail writes from the address of the last one backwards (-0x20(a0) to 0(a0)).
 void objectAddToRunList(GameObject *o);
 float worldFindHeight(_worldHeader *w, Point3 at, float radius);
 int worldCheckForWater(_worldHeader *w, Point3 at, float radius, float *height);
@@ -39,6 +37,8 @@ WaveMaker::WaveMaker(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     Point3 up(0.0f, 0.0f, 1.0f);
     int n = 0;
     Point3 front(0.0f, -1.0f, 0.0f);
+    Point3 q, way;
+    Matrix33 m;
     objectAddToRunList(this);
     flags |= 1;
     f764 = gameLineGetPtr(gameLineGet("wave"));
@@ -49,16 +49,15 @@ WaveMaker::WaveMaker(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     for (i = 0; i < f764->count; i++) {
         cross(&side, f764->points[i].normal, up);
         side *= 1.0f / sqrtf(dot(side, side));
-        float *m = (float *)&waves[i];
-        m[0] = side.x;
-        m[1] = side.y;
-        m[2] = side.z;
-        m[3] = -f764->points[i].normal.x;
-        m[4] = -f764->points[i].normal.y;
-        m[5] = -f764->points[i].normal.z;
-        m[6] = up.x;
-        m[7] = up.y;
-        m[8] = up.z;
+        waves[i].f00[0] = side.x;
+        waves[i].f00[1] = side.y;
+        waves[i].f00[2] = side.z;
+        waves[i].f00[3] = -f764->points[i].normal.x;
+        waves[i].f00[4] = -f764->points[i].normal.y;
+        waves[i].f00[5] = -f764->points[i].normal.z;
+        waves[i].f00[6] = up.x;
+        waves[i].f00[7] = up.y;
+        waves[i].f00[8] = up.z;
     }
     int pieces = f764->count - (f764->closed == 0);
     memset(splashInfoBits, 0, 504);
@@ -67,13 +66,11 @@ WaveMaker::WaveMaker(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
         from = p->pos;
         step = p->dir * 17.0f;
         for (float t = 0.0f; t <= p->length; t += 17.0f) {
-            Matrix33 m;
             getWaveletMat(i, t / p->length, &m);
-            Point3 way;
             matTransform(&way, &m, &front);
             way *= 24.0f;
             range[n] = 0;
-            Point3 q = from;
+            q = from;
             do {
                 float floor = worldFindHeight(world, q, 8.0f);
                 if (f760 - floor < 4.0f) {
@@ -94,4 +91,3 @@ WaveMaker::WaveMaker(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     f756 = 0x4A8;
     f758 = 0;
 }
-#endif

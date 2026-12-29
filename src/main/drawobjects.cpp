@@ -5,7 +5,10 @@
 #include "world.h"
 
 #ifdef NONMATCHING
-// 301 of 463. Retail has 16 bytes on its stack before stack[] that nothing uses (sp to sp + 0x10), as runObjectsTask, lightCharacterShadow and lightSetupForCharacter have; time[] stands for them here. Left: retail keeps the 1 for modelClippingOn in fp (0x0013FB60) and n on the stack (0x2F0), ours n in fp; all other differences are registers that follow from it.
+// 427 of 463, same size. An object of 16 bytes lies below stack[] and nothing uses it (sp to sp + 0x10, as in runObjectsTask: a block that never runs, with a
+// local of its own); time[] stands for it here. All loops and branches are retail's. Left: the floats of the two boxes. For a cell (0x0013F9C0 to 0x0013FA60)
+// retail subtracts the 840 behind the four conversions and keeps z in $f5 beyond it, ours subtracts before them; for an object three stores go through $f0,
+// ours $f1 (0x0013FBDC, 0x0013FD20, 0x0013FD7C).
 extern int glistp, gstart, GLISTSIZE;
 extern char objectDrawEnable;
 extern char modelClippingOn;
@@ -53,6 +56,10 @@ inline Cube cubeOf(GameObject *o)
 inline bool displayListFull() { return GLISTSIZE - ((glistp - gstart) >> 3) < 3000; }
 
 // Draws all objects that the camera may see. The grid is halved again and again, until a part lies outside, or is a single cell whose objects are drawn.
+// The node at which the iterator stands, 0 at the end.
+inline ListNode *current(const ListSafeIterator &it) { return it.back; }
+
+inline void modelSetClipping(int on) { modelClippingOn = on; }
 void drawObjectsTask()
 {
     if (!objectDrawEnable)
@@ -70,6 +77,7 @@ void drawObjectsTask()
     while (n > 0) {
         p--;
         n--;
+        ListNode *l;
         int sides = p->sides;
         int x0 = p->x0, y0 = p->y0, x1 = p->x1, y1 = p->y1;
         if (sides != 0x803F) {
@@ -80,7 +88,7 @@ void drawObjectsTask()
         }
         if (x0 < x1 || y0 < y1) {
             if (x1 - x0 > y1 - y0) {
-                int mid = (x0 + x1) >> 1;
+                int mid = (x1 + x0) >> 1;
                 p->x0 = x0;
                 p->y0 = y0;
                 p->x1 = mid;
@@ -95,9 +103,9 @@ void drawObjectsTask()
                 p->sides = sides;
                 p++;
             } else {
-                int mid = (y0 + y1) >> 1;
                 p->x0 = x0;
                 p->y0 = y0;
+                int mid = (y1 + y0) >> 1;
                 p->x1 = x1;
                 p->y1 = mid;
                 p->sides = sides;
@@ -111,8 +119,7 @@ void drawObjectsTask()
                 p++;
             }
         } else if (sides != 0x803F) {
-            for (ListSafeIterator it(&objectGrid[y0][x0], objectIgnoreFlags); it.back; it.next()) {
-                __listNode *l = it.back;
+            for (ListSafeIterator it(&objectGrid[y0][x0], objectIgnoreFlags); (l = current(it)) != 0; it.next()) {
                 GameObject *o = (GameObject *)l->object;
                 if (o->flags & 2)
                     continue;
@@ -122,14 +129,13 @@ void drawObjectsTask()
                     continue;
                 if (displayListFull())
                     return;
-                if (worldClipCubeToClipFrustum(cube.v, s) == 0x803F)
-                    modelClippingOn = 0;
+                if (worldClipCubeToClipFrustum(cube.v, s) != 0x803F)
+                    modelSetClipping(1);
                 else
-                    modelClippingOn = 1;
+                    modelSetClipping(0);
                 ((GameObject *)l->object)->msg_draw();
             }
-            for (ListSafeIterator it(&ghostObjectGrid[y0][x0], objectIgnoreFlags); it.back; it.next()) {
-                __listNode *l = it.back;
+            for (ListSafeIterator it(&ghostObjectGrid[y0][x0], objectIgnoreFlags); (l = current(it)) != 0; it.next()) {
                 GameObject *o = (GameObject *)l->object;
                 if (o->flags & 2)
                     continue;
@@ -142,29 +148,27 @@ void drawObjectsTask()
             }
         } else {
             modelClippingOn = 0;
-            for (ListSafeIterator it(&objectGrid[y0][x0], objectIgnoreFlags); it.back; it.next()) {
-                __listNode *l = it.back;
+            for (ListSafeIterator it(&objectGrid[y0][x0], objectIgnoreFlags); (l = current(it)) != 0; it.next()) {
                 GameObject *o = (GameObject *)l->object;
                 if (o->flags & 2)
                     continue;
                 if (displayListFull())
                     return;
-                o->msg_draw();
+                ((GameObject *)l->object)->msg_draw();
             }
-            for (ListSafeIterator it(&ghostObjectGrid[y0][x0], objectIgnoreFlags); it.back; it.next()) {
-                __listNode *l = it.back;
+            for (ListSafeIterator it(&ghostObjectGrid[y0][x0], objectIgnoreFlags); (l = current(it)) != 0; it.next()) {
                 GameObject *o = (GameObject *)l->object;
                 if (o->flags & 2)
                     continue;
                 if (displayListFull())
                     return;
-                o->msg_draw();
+                ((GameObject *)l->object)->msg_draw();
             }
         }
     }
     modelClippingOn = 1;
     for (ListSafeIterator it(&alwaysDrawList, objectIgnoreFlags); it.back; it.next()) {
-        __listNode *l = it.back;
+        ListNode *l = it.back;
         if (displayListFull())
             return;
         ((GameObject *)l->object)->msg_draw();

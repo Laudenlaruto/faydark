@@ -2,7 +2,10 @@
 #include "gameobject.h"
 
 #ifdef NONMATCHING
-// 1311 of 1352, same size: all that differs is where the inlined setAttribute sets its walking pointer to the types (addiu v1,s2,0x24), last of its loop's start in retail (0x00106178 and 40 more places), before the constant -1 in ours. With an index alone for both the loops come out longer.
+// 1311 of 1352, same size: all that differs is the start of the loop in the inlined setAttribute, 41 times (0x00106184): retail has -1, the pointer to the
+// values (+0x2A), then the pointer to the types (+0x24), ours the last one first. Tried: with a second index for the types and `k++, i++` the start is retail's,
+// but the end of the loop is turned round (1270); with one index for both, (d->attributes + i)->type gives the start, but the values get no pointer of
+// their own, because gcse shares i * 8 between the test and the stores (1368 instructions).
 extern "C" char *strchr(const char *, int);
 extern "C" char *strcpy(char *, const char *);
 extern "C" int strcmp(const char *, const char *);

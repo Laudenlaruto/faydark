@@ -70,8 +70,8 @@ struct Point3;
 
 // An animation as loaded from a lump: the offsets in these fields become pointers (animInitAnimation).
 struct AnimSoundEntry {
-    int offset;                 // 0x00: the sound's data (0 ends the table)
-    int arg;                    // 0x04
+    char *name;                 // 0x00: 0 ends the table
+    int arg;                    // 0x04: the sound it is (soundMapSound)
 };
 
 struct AnimationHeader {
@@ -88,7 +88,7 @@ struct AnimationHeader {
     char f3C;
     unsigned char soundMode;    // 0x3D
     short pad3E;
-    float f40;                  // 0x40
+    int f40;                    // 0x40: how long its sounds last, in frames
 };
 
 // Turns the offsets inside a freshly loaded animation into pointers.

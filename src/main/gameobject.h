@@ -441,7 +441,7 @@ public:
 };
 
 struct WaveEntry {
-    int f00[9];
+    float f00[9];               // how a wave is turned: its side, its front and up
 };
 
 // A point of a "game line" (a polyline placed in the level editor), 0x40 bytes.

@@ -140,8 +140,7 @@ void advanceRealState(int steps)
         delete localPredictedPlayer;
         compImmediateCompressor = compLocalCompressor;
         compImmediateDecompressor = compLocalDecompressor;
-        padStateData *kept = (padStateData *)&partners[local].padState;
-        *(padStateData *)localPlayerPadState = *kept;
+        *(padStateData *)localPlayerPadState = *(padStateData *)&partners[local].padState;
         int seed = syncRandState;
         localPredictedPlayer = (Creature *)player[me].creature->clone();
         syncRandState = seed;

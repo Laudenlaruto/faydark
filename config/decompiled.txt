@@ -12255,3 +12255,11 @@ runDialog__Fv src/main/playsoundfordlg.cpp
 playerItemScan__6PlayerP3padi src/main/playeritemscan.cpp
 __7TriggerG6Point3PPc src/main/trigger.cpp
 coneOfCold__FG6Point3iP8Creature src/main/gutchunk.cpp
+advanceRealState__Fi src/main/advancereal.cpp
+initSif__Fv src/main/vblankhandler.cpp
+colorScale__FfUi src/main/colorscaleby.cpp
+lightVU0StoppedProcessing__Fv src/main/lightvu0.cpp
+animMapAnimationSounds__FP15AnimationHeader src/main/animmapsounds.cpp
+__9WaveMakerG6Point3sPPc src/main/wavemakerctor.cpp
+runPrediction__Fi src/main/runprediction.cpp
+runObjectsTask__Fv src/main/runobjectstask.cpp

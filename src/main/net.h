@@ -243,7 +243,8 @@ public:
     // Append the low n bits of v (n <= 16).
     inline void put(unsigned v, int n)
     {
-        v = (v & ((1 << n) - 1)) << (16 - n);
+        v &= (1 << n) - 1;
+        v <<= 16 - n;
         int idx = pos >> 4;
         int sh = pos & 15;
         data[idx] |= v >> sh;

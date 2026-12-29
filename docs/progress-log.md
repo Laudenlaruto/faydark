@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): net play's prediction, objects' task, module loading
+- Matched (8): advanceRealState__Fi, initSif__Fv, colorScale__FfUi, lightVU0StoppedProcessing__Fv, animMapAnimationSounds__FP15AnimationHeader, __9WaveMakerG6Point3sPPc, runPrediction__Fi, runObjectsTask__Fv.
+- runPrediction and runObjectsTask have a block that never runs (tools/fakematch_exceptions.txt). drawObjectsTask, lightCharacterShadow and lightSetupForCharacter show the
+  same 16 unused bytes at sp+0 and are still drafts.
+- vblankhandler.cpp is compiled with -finline-functions (initSif has engineGetIOPModuleName expanded twenty times).
+
 ## 2026-12-29 (interactive): the player
 - Matched (4): runDialog__Fv, playerItemScan__6PlayerP3padi, __7TriggerG6Point3PPc, coneOfCold__FG6Point3iP8Creature; 0 moved. Superseded files are gone: hitsound.cpp, froststormspellctor.cpp, rainoffirespellctor.cpp.
 - Accepted (tools/fakematch_exceptions.txt): min.s/max.s in Trigger's constructor.

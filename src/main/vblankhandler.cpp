@@ -4,7 +4,7 @@
 // engineLoadEnvTex (`sync` between the register write and the DMA), initVIF (`ctc2` to a VU0 control register), engineInit
 // (`mfc0`, the same `sync`), the packet builders makeSamplePacket, initSupersample,
 // frameStartPacket, doSuperSample, and engineFrameEnd (large hardware setup over the `draw` block; see the
-// engineFrameStart draft), and initSif (needs -finline-functions for the file).
+// engineFrameStart draft). The file needs -finline-functions (initSif has engineGetIOPModuleName inlined).
 #include "resource.h"
 #include "texture.h"
 
@@ -159,8 +159,6 @@ void PreparePowerOff(void);
 void textSystemInit(void);
 void commSystemInit(void);
 
-#ifdef NONMATCHING
-// Exact (669/669) with -finline-functions: retail inlines engineGetIOPModuleName here, and this file's flags don't.
 // Reboots the IOP with the disc's image and loads the modules the game needs; gives up when one can't be loaded.
 void initSif(void)
 {
@@ -206,7 +204,6 @@ void initSif(void)
     commSystemInit();
     sceSifInitIopHeap();
 }
-#endif
 
 extern unsigned char D_1FC0000[];       // the stack area (0x1FC0000), filled with 0xA5 at start
 

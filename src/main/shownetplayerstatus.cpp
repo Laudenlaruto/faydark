@@ -4,7 +4,8 @@
 #include "netlobby.h"
 
 #ifdef NONMATCHING
-// 483 of 502, same size (match.py cannot place the table until the code is exact). Left: retail reads devFail[i] as launchPeers + 0x10 + 0xD0 + (peer * 63 + i) * 4 (0x00134994-0x001349A8), exact with an array at 0xD0 indexed [4 + i], but what stands before it there is not known; ready in v0/a1 instead of a0; the order of the arguments of hudShowMsg.
+// 499 of 502, same size (match.py cannot place the table until the code is exact). Left: the address launchPeers + 0x10 (0x00134994 to 0x001349A4): retail makes
+// launchPeers first and adds 0x10 to that, ours has it in one.
 // Draws who takes part in a net game that starts: a card for each with name, level, gold and how far he is, and the buttons below.
 void showNetPlayerStatus()
 {
@@ -60,7 +61,7 @@ void showNetPlayerStatus()
                 fontEnd();
             }
             fontStart(smallFont, 6, 0x80808080, -1);
-            if (netGameLaunchInfo.peerIndex == i) {
+            if (i == netGameLaunchInfo.peerIndex) {
                 ustrcpy(ubuf, textGetString("netLaunchReady"));
                 fontColor(0x80204020, -1, 0);
             } else {
@@ -95,9 +96,9 @@ void showNetPlayerStatus()
             }
             fontPrintCenteredu(x + 54, 0x14A, ubuf, 1000000);
             if (MC_Debug && i != netGameLaunchInfo.peerIndex &&
-                (launchPeers[netGameLaunchInfo.peerIndex].info.devFail[i] || launchPeers[i].info.devFail[netGameLaunchInfo.peerIndex])) {
+                (*((&launchPeers[netGameLaunchInfo.peerIndex].info)->devFail + i) || *((&launchPeers[i].info)->devFail + netGameLaunchInfo.peerIndex))) {
                 fontColor(0x80000060, -1, 0);
-                sprintf(buf, "dev fail=%d\n", launchPeers[netGameLaunchInfo.peerIndex].info.devFail[i]);
+                sprintf(buf, "dev fail=%d\n", *((&launchPeers[netGameLaunchInfo.peerIndex].info)->devFail + i));
                 fontPrintCentered(x + 54, 0x15B, buf, 10000);
             }
             fontEnd();
