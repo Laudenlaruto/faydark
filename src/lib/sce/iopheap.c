@@ -31,9 +31,6 @@ extern struct {
 
 int sceSifFreeSysMemory(void *addr);
 
-#ifdef NONMATCHING
-/* 27 of 30: retail takes _bind's address in v0 (in the loop branch's delay slot) and stores before `move v0,zero`;
- * nine loop shapes all give v1 and the other order. _lf_bind, the same loop, matches. */
 int sceSifInitIopHeap(void)
 {
     int i;
@@ -41,16 +38,16 @@ int sceSifInitIopHeap(void)
     while (1) {
         if (sceSifBindRpc(&cd, 0x80000003, 0) < 0)
             return -1;
-        if (cd.serve != 0)
+        if (cd.serve != 0) {
+            _bind = 0;
             break;
+        }
         i = 0x100000;
         while (--i != -1)
             ;
     }
-    _bind = 0;
     return 0;
 }
-#endif
 
 void *sceSifAllocIopHeap(u_int size)
 {

@@ -3,8 +3,36 @@
 
 void *operator new(unsigned int size) throw();
 
-class VIRaster;
 class VIDictionary;
+class VIRaster;
+
+class VIMaterial {
+public:
+    int SetLayerTexture(int layer, int surface, VIRaster &raster, VIDictionary &dictionary);
+};
+
+class VIRaster {
+public:
+    VIMaterial *Material(int index);
+    int ReleaseMaterial(int index, VIDictionary &dictionary);
+};
+
+class VIResource {
+public:
+    VIResource() { users = 0; id = 0; }
+    int AddUser() { return ++users; }
+    int Release() { return --users; }
+
+    unsigned int id;            // 0x00: in the dictionary, 0 for none
+    int users;                  // 0x04
+};
+
+class VIDictionary {
+public:
+    int Remove(VIResource &resource);
+};
+
+class VIParticleMotif;
 class VIParticleSystem;
 
 class VILNode {
@@ -24,18 +52,17 @@ class VIParticleDefinitionEx {
 public:
     VIParticleDefinitionEx();
     ~VIParticleDefinitionEx();
+    VIParticleMotif *FirstMotif() const;
+    void DestroyMotif(VIParticleMotif *motif);
 
     char pad0[748];
+    int blendMode;              // 0x2EC
+    int zWrite;                 // 0x2F0
+    int zTest;                  // 0x2F4
+    int f2F8;
 };
 
-struct VIUserCount {
-    VIUserCount() { count = 0; f0 = 0; }
-
-    int f0;
-    int count;                  // 0x04
-};
-
-class VIParticleDefinition : public VIParticleDefinitionEx {
+class VIParticleDefinition : public VIParticleDefinitionEx, public VIResource {
 public:
     VIParticleDefinition()
     {
@@ -44,16 +71,11 @@ public:
         f30C = -1;
         material = -1;
         f2F8 = 1;
-        raster = 0;
         blendMode = 0;
+        raster = 0;
     }
     int Create(VIRaster &newRaster);
 
-    int blendMode;              // 0x2EC
-    int zWrite;                 // 0x2F0
-    int zTest;                  // 0x2F4
-    int f2F8;
-    VIUserCount users;          // 0x2FC
     VIRaster *raster;           // 0x304
     int material;               // 0x308
     int f30C;
@@ -77,6 +99,7 @@ class VIParticleSystem {
 public:
     int Clear(VIDictionary &dictionary);
     int CreateParticleDefinition(int use);
+    int ReleaseParticleDefinition(int index, VIDictionary &dictionary);
     int ReleaseAllParticleDefinitions(VIDictionary &dictionary);
 
     VIRaster *raster;           // 0x00
@@ -123,9 +146,31 @@ int VIParticleSystem::CreateParticleDefinition(int use)
         return -1;
     }
     if (use) {
-        VIUserCount *users = &definition->users;
-        users->count++;
+        definition->AddUser();
     }
     return definitions.Add(definition);
+}
+#endif
+
+#ifdef NONMATCHING
+// 53/77: retail keeps the raster in the register of the system.
+int VIParticleSystem::ReleaseParticleDefinition(int index, VIDictionary &dictionary)
+{
+    VIParticleDefinition *definition = definitions[index];
+    if (definition->Release() <= 0) {
+        if (definition->id)
+            dictionary.Remove(*definition);
+        if (definition->material != -1) {
+            VIRaster &target = *raster;
+            target.Material(definition->material)->SetLayerTexture(0, -1, target, dictionary);
+            target.ReleaseMaterial(definition->material, dictionary);
+        }
+        while (VIParticleMotif *motif = definition->FirstMotif())
+            definition->DestroyMotif(motif);
+        delete definition;
+        if (definitions.Erase(index) < 0)
+            return -1;
+    }
+    return 0;
 }
 #endif

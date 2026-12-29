@@ -139,39 +139,6 @@ VIGUIObject::VIGUIObject(const char *newName, GUIType newType, VIWndGenericRende
     SetGUIDataStore(newStore);
 }
 
-#ifdef NONMATCHING
-// 52/52 instructions, in another order.
-void VIGUIObject::Initialize()
-{
-    memset(name, 0, 31);
-    type = (GUIType)0;
-    renderer = 0;
-    model = 0;
-    store = 0;
-    SetPosition(0, 0);
-    f34 = 0;
-    f38 = 0;
-    f40 = 0;
-    f4C = 0;
-    f64 = 0;
-    f50 = 0;
-    f54 = 0;
-    f58 = 0;
-    f5C = 0;
-    f60 = 0;
-    f44 = -1;
-    f48 = 0;
-    SetSize(-1, -1);
-    SetImageOffset(0, 0);
-    SetButtonPosition(-1, -1);
-    SetAlpha(1.0f);
-    f74 = 1.0f;
-    f7C = 1.0f;
-    f80 = 0.01f;
-    memset(&background, 0, sizeof(background));
-}
-#endif
-
 void VIGUIObject::SetName(const char *newName)
 {
     if (newName)

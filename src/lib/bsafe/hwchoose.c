@@ -39,20 +39,22 @@ int B_DestroyHardwareChooser(B_ALGORITHM_CHOOSER *chooser)
   HARDWARE_TYPE *hardware;
   int count;
 
+  count = 0;
   if ((list = *chooser) == NULL)
     return;
-  for (count = 0; list[count] != NULL; count++)
-    ;
+  if ((method = (HARDWARE_METHOD *)list[count]) != NULL)
+    while (list[++count] != NULL)
+      ;
   method = (HARDWARE_METHOD *)list[count - 1];
-  context = (HARDWARE_CTX *)method->hardware;
-  if (method->method.type != &AM_FAUX_AIT)
-    return;
-  hardware = context->hardware;
-  B_MemoryPoolDestructor(&context->pool);
-  hardware->Close(context->handle);
-  T_free((POINTER)method->hardware);
-  T_free((POINTER)method);
-  *chooser = NULL;
+  if (method->method.type == &AM_FAUX_AIT) {
+    context = (HARDWARE_CTX *)method->hardware;
+    hardware = context->hardware;
+    B_MemoryPoolDestructor(&context->pool);
+    hardware->Close(context->handle);
+    T_free((POINTER)method->hardware);
+    T_free((POINTER)method);
+    *chooser = NULL;
+  }
 }
 
 int SetDeviceName(B_ALGORITHM *algorithm, B_ALGORITHM_INFO_TYPE *infoType, int encryptFlag, void *alga, B_ALGORITHM_CHOOSER chooser)

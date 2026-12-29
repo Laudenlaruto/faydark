@@ -34,39 +34,37 @@ public:
     VITerrainProfile profiles[20];  // 0x5C
 };
 
-#ifdef NONMATCHING
-// Retail stores the zero of y as an integer and reads it back (0x113d2bc).
 int VIScene::GetWorldGridCenter(int column, int row, VIVect3 &center) const
 {
     if (world.columns == 1 && world.rows == 1) {
-        center.x = 0.0f;
-        center.y = 0.0f;
-        center.z = 0.0f;
+        center[0] = 0.0f;
+        center[1] = 0.0f;
+        center[2] = 0.0f;
     } else {
-        center.x = column * world.size;
-        center.y = 0.0f;
-        center.z = row * world.size;
+        center[0] = column * world.size;
+        center[1] = 0.0f;
+        center[2] = row * world.size;
         center += world.origin;
     }
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-// 34/39: retail stores the second zero of y as an integer (0x113d348).
 int VIScene::CalcWorldLocation(int column, int row, const VIVect3 &offset, VIVect3 &location) const
 {
     VIVect3 corner;
-    if (world.columns != 1 || world.rows != 1) {
-        corner.x = column * world.size;
-        corner.y = 0.0f;
-        corner.z = row * world.size;
+    if (world.columns == 1 && world.rows == 1) {
+        corner[0] = 0.0f;
+        corner[1] = 0.0f;
+        corner[2] = 0.0f;
+    } else {
+        corner[0] = column * world.size;
+        corner[1] = 0.0f;
+        corner[2] = row * world.size;
     }
     location = corner;
     location += offset;
     return 0;
 }
-#endif
 
 int VIScene::CalcWorldGridOffset(const VIVect3 &location, int &column, int &row, VIVect3 &offset) const
 {

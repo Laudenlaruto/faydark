@@ -20,14 +20,13 @@ public:
     int body;                   // 0xF10
 };
 
-#ifdef NONMATCHING
-// 24/32: retail sets a0 again before the second call, and has bne for our bnel.
 int VICSprite::CalcLODOffDist(VIScene &scene)
 {
     if (body != -1) {
-        if (scene.GetSpriteType(body) == 7 || scene.GetSpriteType(body) == 3)
+        if (scene.GetSpriteType(body) == 7)
+            lodOffDistance = scene.Sprite(body)->lodOffDistance;
+        else if (scene.GetSpriteType(body) == 3)
             lodOffDistance = scene.Sprite(body)->lodOffDistance;
     }
     return 0;
 }
-#endif

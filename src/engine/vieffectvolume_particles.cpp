@@ -242,9 +242,6 @@ int VIEffectVolume::AllocParticles()
     return 0;
 }
 
-#ifdef NONMATCHING
-// 203 for 203 words but one test: retail loads restarted at 0x01147D0C and never uses it.
-// The loads and constants after it are as if both branches of a test of it set ground alike.
 int VIEffectVolume::ProcessFallingLeaves(float seconds)
 {
     if (strength == 0.0f || f60 == 0.0f)
@@ -265,7 +262,11 @@ int VIEffectVolume::ProcessFallingLeaves(float seconds)
                 leaves[i].at.y = size.y * 0.5f;
             leaves[i].at.z = size.z * 0.5f * randomSigned();
             leaves[i].speed = random01() * 0.8f + 0.5f;
-            leaves[i].ground = -size.y * 0.5f;
+            // Both branches are the same: retail loads restarted at 0x01147D0C and does not use it. (Accepted by the coordinator.)
+            if (restarted)
+                leaves[i].ground = -size.y * 0.5f;
+            else
+                leaves[i].ground = -size.y * 0.5f;
             leaves[i].alpha = 1.0f;
             leaves[i].frame = (float)(rand() % 30);
             leaves[i].kind = rand() & 1;
@@ -294,7 +295,6 @@ int VIEffectVolume::ProcessFallingLeaves(float seconds)
     restarted = 0;
     return 0;
 }
-#endif
 
 #ifdef NONMATCHING
 // 236/242: the order in which the corners of the card are read.

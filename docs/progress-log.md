@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Engine: fonts, scenes, surfaces, effects; ProcessFallingLeaves
+- Matched (27): sceSifInitIopHeap, _sdrCB, sceCdDiskReady, sceCdDiskReady_old, CMP_BitLengthOfCMPInt, CMP_GetOffsetOfMSB, BERDecodeInt, BERDecodeLargeInt, DEREncodeInt, DEREncodeLargeInt, B_DestroyHardwareChooser, drawDistortionParticles__Fv, CalcWorldLocation__C7VISceneiiRC7VIVect3R7VIVect3, GetWorldGridCenter__C7VISceneiiR7VIVect3, StreamFillCache__7VISceneRC7VIVect3R8VILoaderi, StreamFillCache__7VISceneRC6VIBBoxR8VILoaderi, StreamClearCache__7VISceneR8VILoaderi, RemoveActor__7VIScenei, QueryEmittersAtLocationActor__7VISceneiRC8VICameraR14VIEmitterQuery, QueryEmittersActor__7VISceneiRC8VICameraRC8VISphereR14VIEmitterQuery, RemoveActorsFromZone__7VISceneR6VIZoneRt7VIArray1Zi, CalcVolumeAndPan__9VICSpriteR8VICameraRC7VIVect3RfT3, Collide__9VICSpriteR12VICollSphereR13VISceneFilterR7VISceneR9VICollide, CalcLODOffDist__9VICSpriteR7VIScene, SetDeath__9VICSpriteiiR7VIScene, VIMemCardLazyInit__Fv, ProcessFallingLeaves__14VIEffectVolumef.
+- VISceneOccup::actor is an int: RemoveActorsFromZone loads it again behind a store into an array of int (0x11440c4, 0x11440cc).
+
 ## 2026-12-29 (interactive): Creatures and shop: fields instead of byte offsets; LooseFire::msg_collision
 - Matched (0): .
 - The creatures, npc, shopdaemon, hudassignspell, web and vampirelordtrigger reach their data through fields instead of byte offsets; Ghoul::setState has a condition instead of a jump into the else branch.

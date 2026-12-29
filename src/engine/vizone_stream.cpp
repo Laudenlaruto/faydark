@@ -341,7 +341,7 @@ int VIZone::RenderRoom(int room, VISceneRendVars &vars)
     }
     if (rooms[room].bounds.DistanceSquared(vars.camera->location) < vars.actorDistance * vars.actorDistance) {
         for (int i = rooms[room].first; i != -1; i = ((VIScene::VISceneOccup *)i)->nextInRoom) {
-            if (vars.scene->RasterActor(*vars.camera, (int)((VIScene::VISceneOccup *)i)->actor, *vars.clip) < 0)
+            if (vars.scene->RasterActor(*vars.camera, ((VIScene::VISceneOccup *)i)->actor, *vars.clip) < 0)
                 return -1;
         }
     }

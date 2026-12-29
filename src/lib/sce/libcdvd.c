@@ -599,8 +599,6 @@ int sceCdInit(int init_mode)
 }
 #endif
 
-#ifdef NONMATCHING
-/* 87 of 118 aligned: first pass. */
 int sceCdDiskReady_old(int mode)
 {
     int i, ret;
@@ -610,28 +608,35 @@ int sceCdDiskReady_old(int mode)
     cmd_sem_init();
     if (_sceCd_scmd_semid != PollSema(_sceCd_scmd_semid))
         return 6;
-    if (sceCdSyncS(1))
-        goto fail;
+    if (sceCdSyncS(1)) {
+        SignalSema(_sceCd_scmd_semid);
+        if (mode == 8)
+            return -1;
+        return 6;
+    }
     sceSifInitRpc(0);
     if (_scmd_dr_bind < 0) {
         while (1) {
             if (sceSifBindRpc(&cddr, 0x8000059A, 0) < 0) {
                 if (SCE_CD_debug > 0)
                     scePrintf(D_0047BC00);
-                DELAY();
+                i = 0x100000;
+                while (--i != -1)
+                    ;
                 continue;
             }
             if (cddr.serve != 0) {
                 _scmd_dr_bind = 0;
                 break;
             }
-            DELAY();
+            i = 0x100000;
+            while (--i != -1)
+                ;
         }
     }
     _dr_mode = mode;
     sceSifWriteBackDCache(&_dr_mode, 4);
     if (sceSifCallRpc(&cddr, 0, 0, &_dr_mode, 4, _sceCd_scmdrdata, 4, 0, 0) < 0) {
-fail:
         SignalSema(_sceCd_scmd_semid);
         if (mode == 8)
             return -1;
@@ -643,10 +648,7 @@ fail:
     SignalSema(_sceCd_scmd_semid);
     return ret;
 }
-#endif
 
-#ifdef NONMATCHING
-/* 95 of 121 aligned: first pass. */
 int sceCdDiskReady(int mode)
 {
     int i, n, ret;
@@ -654,16 +656,21 @@ int sceCdDiskReady(int mode)
     if (SCE_CD_debug > 0)
         scePrintf(D_0047BC38);
     cmd_sem_init();
-    if (_sceCd_rcmd_semid != PollSema(_sceCd_rcmd_semid))
-        goto busy;
+    if (_sceCd_rcmd_semid != PollSema(_sceCd_rcmd_semid)) {
+        if (mode == 8)
+            return -1;
+        return 6;
+    }
     sceSifInitRpc(0);
+    n = 0;
     if (_scmd_dr_bind < 0) {
-        n = 0;
         while (1) {
             if (sceSifBindRpc(&cddr, 0x8000059C, 0) < 0) {
                 if (SCE_CD_debug > 0)
                     scePrintf(D_0047BC00);
-                DELAY();
+                i = 0x100000;
+                while (--i != -1)
+                    ;
                 continue;
             }
             if (cddr.serve != 0) {
@@ -674,7 +681,9 @@ int sceCdDiskReady(int mode)
                 SignalSema(_sceCd_rcmd_semid);
                 return sceCdDiskReady_old(mode);
             }
-            DELAY();
+            i = 0x100000;
+            while (--i != -1)
+                ;
             n++;
         }
     }
@@ -682,7 +691,6 @@ int sceCdDiskReady(int mode)
     sceSifWriteBackDCache(&_dr_mode, 4);
     if (sceSifCallRpc(&cddr, 0, 0, &_dr_mode, 4, _sceCd_rcmdrdata, 4, 0, 0) < 0) {
         SignalSema(_sceCd_rcmd_semid);
-busy:
         if (mode == 8)
             return -1;
         return 6;
@@ -693,7 +701,6 @@ busy:
     SignalSema(_sceCd_rcmd_semid);
     return ret;
 }
-#endif
 
 /* 106 of 120: first pass; the sector-size switch is close. */
 int sceCdRead(u_int lbn, u_int sectors, void *buf, sceCdRMode *mode)

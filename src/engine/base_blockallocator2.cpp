@@ -23,6 +23,8 @@ BlockAllocator::BlockAllocator()
         free[i] = 0;
 }
 
+#ifdef NONMATCHING
+// 51/52: a branch is a likely one in retail (0x010081D4).
 unsigned int *BlockAllocator::getBlock(unsigned int size)
 {
     unsigned int index = 16;
@@ -53,6 +55,7 @@ unsigned int *BlockAllocator::getBlock(unsigned int size)
     }
     return block + 2;
 }
+#endif
 
 BlockAllocator::~BlockAllocator()
 {

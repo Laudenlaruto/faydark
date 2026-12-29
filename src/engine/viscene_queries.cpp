@@ -31,12 +31,9 @@ int VIScene::Pick(VIPickSegment &segment, VISceneFilter &filter)
     return picked;
 }
 
-#ifdef NONMATCHING
-// 63/78: the order of the stores into the variables.
 int VIScene::StreamFillCache(const VIVect3 &location, VILoader &loader, int a)
 {
     VISceneStreamRadialVars vars;
-    f44C = 0;
     usedNear[1] = streamNear[1];
     usedNear[0] = streamNear[0];
     usedFar[1] = streamFar[1];
@@ -55,6 +52,7 @@ int VIScene::StreamFillCache(const VIVect3 &location, VILoader &loader, int a)
     vars.f30 = usedFar[0];
     vars.f34 = 1000000.0f;
     vars.location = location;
+    f44C = 0;
     do {
         if (loader.CompleteAll(*this) < 0)
             return -1;
@@ -68,10 +66,55 @@ int VIScene::StreamFillCache(const VIVect3 &location, VILoader &loader, int a)
     f44C = 0;
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-// 22/64: the order of the stores into the variables.
+static inline void enlarge(VIBBox &box, float by)
+{
+    VIVect3 &min = box.min;
+    min.x -= by;
+    min.y -= by;
+    min.z -= by;
+    VIVect3 &max = box.max;
+    max.x += by;
+    max.y += by;
+    max.z += by;
+}
+
+int VIScene::StreamFillCache(const VIBBox &box, VILoader &loader, int a)
+{
+    VISceneBBoxStreamVars vars;
+    VIBBox reach;
+    vars.f0 = 0;
+    vars.scene = this;
+    vars.dictionary = dictionary;
+    vars.raster = raster;
+    vars.collide = collide;
+    vars.loader = &loader;
+    vars.f1C = a;
+    vars.f20 = -1;
+    vars.in = box;
+    enlarge(vars.in, 100.0f);
+    vars.out = vars.in;
+    enlarge(vars.out, 100.0f);
+    reach = vars.out;
+    enlarge(reach, 1000000.0f);
+    reach.Store(vars.corners);
+    f44C = 0;
+    do {
+        if (loader.CompleteAll(*this) < 0)
+            return -1;
+        if (world.Stream(vars) < 0)
+            return -1;
+        reach = vars.out;
+        enlarge(reach, 100.0f);
+        stamp++;
+        reach.Store(vars.corners);
+    } while (!loader.AllComplete());
+    if (UpdateActors() < 0)
+        return -1;
+    f44C = 0;
+    return 0;
+}
+
 int VIScene::StreamClearCache(VILoader &loader, int a)
 {
     VISceneStreamRadialVars vars;
@@ -92,13 +135,13 @@ int VIScene::StreamClearCache(VILoader &loader, int a)
     vars.f2C = 0.0f;
     vars.f30 = usedFar[0];
     vars.f34 = 1000000.0f;
-    vars.location = world.bounds.min;
-    vars.location.x -= world.size;
-    vars.location.y -= world.size;
-    vars.location.z -= world.size;
+    VIVect3 &at = vars.location;
+    at = world.bounds.min;
+    at.x -= world.size;
+    at.y -= world.size;
+    at.z -= world.size;
     return world.Stream(vars) < 0 ? -1 : 0;
 }
-#endif
 
 int VIScene::ReleaseSprite(int index)
 {
@@ -167,22 +210,20 @@ int VIScene::InsertActor(int index, int zone, int room)
     actor->lastOccup = added;
     occup->zone = zone;
     occup->room = room;
-    occup->actor = actor;
     occup->next = -1;
+    occup->actor = index;
     return 0;
 }
 
-#ifdef NONMATCHING
-// 40/76: retail calculates the zone before it reads the room.
 int VIScene::RemoveActor(int index)
 {
     VIActor *actor = (VIActor *)index;
     int i = actor->firstOccup;
     while (i != -1) {
         VISceneOccup *occup = (VISceneOccup *)i;
+        int next = occup->next;
         int zone = occup->zone;
         int room = occup->room;
-        int next = occup->next;
         if (occup->nextInRoom != -1)
             ((VISceneOccup *)occup->nextInRoom)->previousInRoom = occup->previousInRoom;
         else
@@ -195,11 +236,10 @@ int VIScene::RemoveActor(int index)
             return -1;
         i = next;
     }
-    actor->lastOccup = -1;
     actor->firstOccup = -1;
+    actor->lastOccup = -1;
     return 0;
 }
-#endif
 
 int VIScene::CollideActor(VICollSphere &sphere, VISceneFilter &filter, int index)
 {
@@ -277,7 +317,7 @@ int VIScene::QueryEmittersAtLocation(const VICamera &camera, VIEmitterQuery &que
     int i = place.rooms[place.tree.leaves[leaf].room].first;
     while (i != -1) {
         VISceneOccup *occup = (VISceneOccup *)i;
-        if (QueryEmittersAtLocationActor((int)occup->actor, camera, query) < 0)
+        if (QueryEmittersAtLocationActor(occup->actor, camera, query) < 0)
             return -1;
         i = occup->nextInRoom;
     }
@@ -285,15 +325,13 @@ int VIScene::QueryEmittersAtLocation(const VICamera &camera, VIEmitterQuery &que
     return 0;
 }
 
-#ifdef NONMATCHING
-// 34/59: retail keeps the actor and then the matrix in s0, ours in two registers.
 int VIScene::QueryEmittersAtLocationActor(int index, const VICamera &camera, VIEmitterQuery &query)
 {
     VIActor *actor = (VIActor *)index;
     if (actor->stamp != stamp && !(actor->flags & 0x24)) {
         actor->stamp = stamp;
+        int sprite = actor->sprite;
         if (actor->bounds.PointInSolid(camera.location)) {
-            int sprite = actor->sprite;
             query.actor = (int)actor;
             query.sprite = sprite;
             VIMatrix44 &toView = view;
@@ -304,17 +342,14 @@ int VIScene::QueryEmittersAtLocationActor(int index, const VICamera &camera, VIE
     }
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-// As QueryEmittersAtLocationActor().
 int VIScene::QueryEmittersActor(int index, const VICamera &camera, const VISphere &sphere, VIEmitterQuery &query)
 {
     VIActor *actor = (VIActor *)index;
     if (actor->stamp != stamp && !(actor->flags & 0xD)) {
         actor->stamp = stamp;
+        int sprite = actor->sprite;
         if (sphere.PointInSolid(actor->bounds.c)) {
-            int sprite = actor->sprite;
             query.actor = (int)actor;
             query.sprite = sprite;
             VIMatrix44 &toView = view;
@@ -325,4 +360,3 @@ int VIScene::QueryEmittersActor(int index, const VICamera &camera, const VISpher
     }
     return 0;
 }
-#endif

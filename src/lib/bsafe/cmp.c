@@ -171,13 +171,14 @@ int CMP_BitLengthOfCMPInt(CMPInt *number)
   CMPWord word;
   int bits, i;
 
-  if (number->value == NULL)
-    return (0);
-  i = number->length - 1;
-  word = number->value[i];
-  for (bits = 1; (word >>= 1) != 0; bits++)
-    ;
-  return (i * CMP_WORD_SIZE + bits);
+  if (number->value != NULL) {
+    i = number->length - 1;
+    word = number->value[i] >> 1;
+    for (bits = 1; word != 0; bits++)
+      word >>= 1;
+    return (i * CMP_WORD_SIZE + bits);
+  }
+  return (0);
 }
 
 int CMP_GetBit(int position, CMPInt *number, int *bit)
@@ -421,13 +422,16 @@ int CMP_GetOffsetOfMSB(CMPInt *number, int *offset)
   CMPWord word;
 
   word = number->value[number->length - 1];
-  if (word == 0) {
-    *offset = CMP_WORD_SIZE;
+  i = 0;
+  if (word != 0) {
+    while (!(word & CMP_TOP_BIT)) {
+      word <<= 1;
+      i++;
+    }
+    *offset = i;
     return (0);
   }
-  for (i = 0; !(word & CMP_TOP_BIT); i++)
-    word <<= 1;
-  *offset = i;
+  *offset = CMP_WORD_SIZE;
   return (0);
 }
 

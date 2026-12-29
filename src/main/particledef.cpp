@@ -1275,7 +1275,7 @@ static inline void setCodes(Packet &pk, unsigned a, unsigned b)
 static inline int minI(int a, int b) { return a < b ? a : b; }
 static inline void putTag(Packet &pk, int nloop, int eop, unsigned hi, unsigned regs, unsigned last) { pk.put(nloop | (eop << 15)); pk.put(hi); pk.put(regs); pk.put(last); }
 static inline void mscalInt(Packet &pk, int code) { pk.tag = pk.cur; ((unsigned long *)pk.cur)[0] = 0x10000000; ((unsigned long *)pk.cur)[1] = code; pk.cur += 4; }
-static inline void closeState(Packet &pk, unsigned *q) { *(unsigned long *)pk.gif |= (((unsigned long *)pk.cur - (unsigned long *)pk.gif) - 2) >> 1; *q = 0x50000000 | (((char *)pk.cur - (char *)q - 4) >> 4); unsigned char *c = (unsigned char *)pk.cur; pk.vif = q; while ((int)c & 0xF) *c++ = 0; pk.cur = (unsigned *)c; }
+static inline void closeState(Packet &pk, unsigned *q) { *(unsigned long *)pk.gif |= (((unsigned long *)pk.cur - (unsigned long *)pk.gif) - 2) >> 1; *q = 0x50000000 | (((char *)pk.cur - (char *)q - 4) >> 4); unsigned char *c = (unsigned char *)pk.cur; pk.vif = (int *)q; while ((int)c & 0xF) *c++ = 0; pk.cur = (unsigned *)c; }
 static inline unsigned *startDirect(Packet &pk) { unsigned *q = pk.cur; pk.cur = q + 1; return q; }
 static inline int loadProgram(Packet &pk, char *end, char *start)
 {
@@ -1678,6 +1678,165 @@ extern int pushLevel;
 extern float worldScrz;
 void drawDistortionParticles(void);
 void drawTrails();
+
+// What a descriptor (0x40 bytes of a ParticleDef) holds of a distortion particle.
+struct ParticleShape {
+    int u0, v0;                 // 0x00
+    float f08;                  // 0x08
+    float sizeStep;             // 0x0C: per frame
+    int u1, v1;                 // 0x10
+    ParticleDef *self;          // 0x18
+    float size;                 // 0x1C
+    float colorStart[4];        // 0x20: [0] = how fast it wobbles
+    float colorStep[4];         // 0x30
+};
+extern ResourceMap blanktex;
+extern int engineDrawBufferStartAddress;
+
+// BITBLTBUF: from where to where a copy inside the GS memory goes.
+static inline void setCopy(Packet &pk, int sbp, int sbw, int spsm, int dbp, int dbw, int dpsm)
+{
+    pk.setReg(0x50, (long)(sbp | (sbw << 16) | (spsm << 24)) | ((long)dbp << 32) | ((long)dbw << 48) | ((long)dpsm << 56));
+}
+static inline unsigned packColor(int r, int g, int b, int a) { return (long)r | ((long)g << 8) | ((long)b << 16) | ((long)a << 24); }
+
+// Draws the particles that bend the picture behind them (the fourth kind, of the global system only; at most 100): each copies the piece of the frame it
+// covers, moved by a little that goes round with time, to the start of the texture memory and draws it as a fan of four triangles that fades to its edges.
+void drawDistortionParticles(void)
+{
+    _texture *tex = (_texture *)blanktex.get();
+    int i;
+    for (i = 0; i < 4; i++) {
+        ParticleList *l = &globalSystem.lists[3][i];
+        if (l->first)
+            break;
+    }
+    if (i == 4)
+        return;
+    if (GLISTSIZE - (glistp - gstart) < 3000)
+        return;
+    Packet pk(glistp);
+    pk.openTag();
+    pk.put(0x11000000);
+    pk.alignDirect();
+    pk.openDirect();
+    openGifPrim(pk, 0, 1, 0x11D);
+    pk.setReg(GS_TEXFLUSH, 0);
+    pk.setReg(GS_TEX0, 0);
+    setCopy(pk, engineDrawBufferStartAddress >> 13, 20, 2, 0, 2, 2);
+    pk.setReg(GS_TEX1, 0x61);
+    pk.setReg(GS_TEST, 0x71001);
+    pk.setReg(GS_DIMX, 0x1212303012123030L);
+    pk.setReg(GS_ALPHA, 68);
+    pk.closeGif();
+    int left = 100;
+    for (i = 0; i < 4; i++) {
+        ParticleList *l = &globalSystem.lists[3][i];
+        ParticleBlock *first = l->first;
+        if (!first)
+            continue;
+        ParticleBlock *last = l->last;
+        int from = l->f08;
+        int to = l->f0C;
+        ParticleBlock *b = first;
+        while (1) {
+            int start = 1;
+            if (b == first)
+                start = from;
+            int end = 256;
+            if (b == last)
+                end = to;
+            Particle *block = blocks[b - blockList];
+            for (int n = start; n < end;) {
+                if (left-- < 0)
+                    break;
+                Particle *p = &block[n];
+                n++;
+                if ((n & 31) == 31)
+                    n += 2;
+                float age = (short)P_FrameNum - p->time;
+                ParticleShape *d = (ParticleShape *)&descList[(short)p->ref >> 2];
+                float t = age * (1.0f / 4096.0f);
+                Point3 pos(p->x + p->vx * t, p->y + p->vy * t, p->z + p->vz * t);
+                float depth = matTransform(&pos, &worldViewMatrix, &pos);
+                if (depth < 20.0f)
+                    continue;
+                if (fabsf(pos.x) > depth * 700.0f)
+                    continue;
+                if (fabsf(pos.y) > depth * 300.0f)
+                    continue;
+                float k = 1.0f / depth;
+                int alpha = (int)(d->colorStart[3] + d->colorStep[3] * age);
+                pos *= k;
+                if (alpha <= 0)
+                    continue;
+                openGifPrim(pk, 0, 1, 0x15D);
+                int a = alpha < 129 ? alpha : 128;
+                int x = (int)(pos.x * 16.0f) + 0x8000;
+                float size = d->size + d->sizeStep * age;
+                int y = (int)(pos.y * 16.0f) + 0x8000;
+                int h = (int)(size * 16.0f * k);
+                int step = (int)(((short)P_FrameNum + n * 102) * d->colorStart[0]) & 63;
+                int z = (int)(pos.z * 16.0f);
+                h = h < 0 ? 0 : h;
+                h = h > 496 ? 496 : h;
+                int x0 = x - h * 2;
+                int x1 = x + h * 2;
+                int y0 = y - h;
+                int y1 = y + h;
+                int tw = ((h + 15) >> 4) * 4;
+                int th = ((h + 15) >> 4) * 2;
+                int sx = ((x0 - 0x8000) >> 4) + 640;
+                int sy = ((y0 - 0x8000) >> 4) + 224;
+                sx += *wigglyTab[step];
+                sy += *(wigglyTab[step] + 1);
+                if (sx < 0)
+                    sx = 0;
+                if (sx > 1278 - tw)
+                    sx = 1278 - tw;
+                if (sy < 0)
+                    sy = 0;
+                if (sy > 446 - th)
+                    sy = 446 - th;
+                // Copy the piece to the start of the texture memory (TRXPOS, TRXREG, TRXDIR: inside the GS memory).
+                pk.setReg(0x51, sx | ((long)sy << 16));
+                pk.setReg(0x52, tw | ((long)th << 32));
+                pk.setReg(0x53, 2);
+                pk.setReg(GS_TEXFLUSH, 0);
+                int u0 = 16, v0 = 16;
+                int u1 = (tw - 1) << 4;
+                int v1 = (th - 1) << 4;
+                pk.setUV((u0 + u1) >> 1, (v0 + v1) >> 1);
+                pk.setColor(packColor(0x80, 0x80, 0x80, a));
+                putPoint3(pk, (x0 + x1) >> 1, (y0 + y1) >> 1, z);
+                pk.setColor(0x808080);
+                pk.setUV(u0, v0);
+                putPoint3(pk, x0, y0, z);
+                pk.setUV(u1, v0);
+                putPoint(pk, x1, y0, z);
+                pk.setUV(u1, v1);
+                putPoint(pk, x1, y1, z);
+                pk.setUV(u0, v1);
+                putPoint(pk, x0, y1, z);
+                pk.setUV(u0, v0);
+                putPoint(pk, x0, y0, z);
+                pk.closeGif();
+            }
+            if (b == last)
+                break;
+            b = b->next;
+        }
+    }
+    openGifPrim(pk, 0, 1, 0x11D);
+    pk.setReg(GS_DIMX, 0x3131757531317575L);
+    pk.closeGif();
+    pk.closeDirect();
+    pk.align();
+    pk.closeDma();
+    unsigned long long *list = glistp;
+    glistp = (unsigned long long *)pk.end();
+    drawAddToList(list, 2, tex, 0, 68);
+}
 
 // The sprite cell of a descriptor (its first part).
 struct SpriteCell {

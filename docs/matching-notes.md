@@ -1205,3 +1205,5 @@ inline of its own (`area(r)`).
 
 - A helper that returns whether it succeeded compiles differently from a void one, even when nobody uses the result (setAttribute). If retail loads a value from the stack again although a register still holds it, a block ended in between.
 - `else if` with the last condition written out differs from a plain `else`. Old notes that naming a field breaks a function may be out of date since the memory layout is right.
+
+- If retail loads a member again behind a store into an int array, the member itself is an int. `v[1] = 0.0f` (operator[]) gives sw zero, `v.y = 0.0f` swc1. `if (f() >= 0) { ...; return 0; } return -1;` turns bltz into bltzl.

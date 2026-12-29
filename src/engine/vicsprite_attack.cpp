@@ -279,8 +279,6 @@ int VICSprite::SetAttackAltAction(VICSpriteAttachSlot slot, VIScene &scene)
     return StartAction((VICSpriteAnimID)action, scene);
 }
 
-#ifdef NONMATCHING
-// 114/115: retail has bltzl where ours has bltz.
 int VICSprite::SetDeath(int isDead, int now, VIScene &scene)
 {
     VISoundDevice *sound = scene.sound;
@@ -312,17 +310,17 @@ int VICSprite::SetDeath(int isDead, int now, VIScene &scene)
             }
         }
     }
-    if (SetLocomotion((VICSpriteAnimID)14, scene) < 0)
-        return -1;
+    if (SetLocomotion((VICSpriteAnimID)14, scene) >= 0) {
     if (now) {
         for (i = 0; i < 2; i++) {
             if (playing[i].play != -1)
                 SetPlayFrame(playing[i].play, scene.Animation(plays[playing[i].play].animation)->GetNumFramesPerNode() - 1, scene);
         }
     }
-    return 0;
+        return 0;
+    }
+    return -1;
 }
-#endif
 
 int VICSprite::SetRobe(int wears, int robe, VICSpriteTint tint, VIScene &scene)
 {

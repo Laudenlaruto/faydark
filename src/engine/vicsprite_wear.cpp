@@ -476,7 +476,7 @@ int VICSprite::SetAnimPriorities()
 }
 
 #ifdef NONMATCHING
-// 77/80: retail sets the last channel 21 stores earlier and the return value last.
+// 78/80: retail sets the return value last.
 int VICSprite::SetAnimSoundChannels()
 {
     if (skeleton != 1) {
@@ -535,6 +535,7 @@ int VICSprite::SetAnimSoundChannels()
     animations[34].soundChannel = 0;
     animations[35].soundChannel = 0;
     animations[36].soundChannel = 0;
+    animations[64].soundChannel = 0;
     animations[37].soundChannel = 0;
     animations[38].soundChannel = 0;
     animations[39].soundChannel = 0;
@@ -555,7 +556,6 @@ int VICSprite::SetAnimSoundChannels()
     animations[60].soundChannel = 0;
     animations[61].soundChannel = 0;
     animations[63].soundChannel = 0;
-    animations[64].soundChannel = 0;
     return 0;
 }
 #endif

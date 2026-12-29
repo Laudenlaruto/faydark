@@ -497,6 +497,7 @@ public:
     int QueryProximal(VISceneProxQueryVars &vars);
     int Pick(VIScenePickVars &vars);
     int Stream(VISceneStreamRadialVars &vars);
+    int Stream(VISceneBBoxStreamVars &vars);
     int QueryVolume(VISceneBBoxQueryVars &vars);
     int QueryIntersection(VISceneIntersectVars &vars);
     int InsertActor(VISceneInsertVars &vars);
@@ -643,7 +644,7 @@ public:
     struct VISceneOccup {
         short zone;                 // 0x00
         short room;                 // 0x02
-        VIActor *actor;             // 0x04
+        int actor;                  // 0x04
         int next;                   // 0x08: of the same actor
         int previous;               // 0x0C
         int nextInRoom;             // 0x10
@@ -653,6 +654,7 @@ public:
     int QueryProximalActors(const VISphere &sphere, VISceneQuery &query);
     int Pick(VIPickSegment &segment, VISceneFilter &filter);
     int StreamFillCache(const VIVect3 &location, VILoader &loader, int a);
+    int StreamFillCache(const VIBBox &box, VILoader &loader, int a);
     int StreamClearCache(VILoader &loader, int a);
     int ReleaseSprite(int index);
     int ReleaseRefMap(int index);

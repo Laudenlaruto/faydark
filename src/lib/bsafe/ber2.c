@@ -62,22 +62,23 @@ int DEREncodeBitString(ASN_ENCODE_CTX *context, unsigned int tag, unsigned int l
 }
 
 #define SIGN_BYTE(item) (((item).data[0] & 0x80) ? 0xff : 0)
-/* the first byte says nothing that the top bit of the second one does not say */
-#define IS_FIRST_BYTE_SPARE(item, sign) \
-  ((item).len >= 2 && (item).data[0] == (sign) && (((item).data[1] & 0x80) ? (sign) == 0xff : (sign) != 0xff))
-
 int BERDecodeInt(ASN_DECODE_CTX *context, int *value)
 {
   ITEM item;
-  unsigned int i, sign;
+  unsigned int i, sign, inverse, negative;
 
   item = context->contents;
   if (item.len == 0)
     return (ASN_ERR_ENCODING);
   sign = SIGN_BYTE(item);
-  while (IS_FIRST_BYTE_SPARE(item, sign)) {
-    item.data++;
+  while (item.len >= 2 && item.data[0] == sign) {
+    /* the first byte says nothing that the top bit of the second one does not say */
+    inverse = sign ^ 0xff;
+    negative = inverse == 0;
+    if ((item.data[1] & 0x80) ? inverse : negative)
+      break;
     item.len--;
+    item.data++;
   }
   if (item.len > 4)
     return (ASN_ERR_ENCODING);
@@ -93,7 +94,7 @@ int DEREncodeInt(ASN_ENCODE_CTX *context, unsigned int tag, unsigned int level, 
 {
   ITEM item;
   unsigned char bytes[4];
-  unsigned int i, sign;
+  unsigned int i, sign, inverse, negative;
   int number;
 
   if (value == NULL)
@@ -104,9 +105,14 @@ int DEREncodeInt(ASN_ENCODE_CTX *context, unsigned int tag, unsigned int level, 
   item.data = bytes;
   item.len = 4;
   sign = SIGN_BYTE(item);
-  while (IS_FIRST_BYTE_SPARE(item, sign)) {
-    item.data++;
+  while (item.len >= 2 && item.data[0] == sign) {
+    /* the first byte says nothing that the top bit of the second one does not say */
+    inverse = sign ^ 0xff;
+    negative = inverse == 0;
+    if ((item.data[1] & 0x80) ? inverse : negative)
+      break;
     item.len--;
+    item.data++;
   }
   return (ASN_AddElement(context, tag, level, item.data, item.len));
 }
@@ -114,16 +120,21 @@ int DEREncodeInt(ASN_ENCODE_CTX *context, unsigned int tag, unsigned int level, 
 int BERDecodeLargeInt(ASN_DECODE_CTX *context, ITEM *value)
 {
   ITEM item;
-  unsigned int sign;
+  unsigned int sign, inverse, negative;
 
   item.data = context->contents.data;
   item.len = context->contents.len;
   if (item.len == 0)
     return (ASN_ERR_ENCODING);
   sign = SIGN_BYTE(item);
-  while (IS_FIRST_BYTE_SPARE(item, sign)) {
-    item.data++;
+  while (item.len >= 2 && item.data[0] == sign) {
+    /* the first byte says nothing that the top bit of the second one does not say */
+    inverse = sign ^ 0xff;
+    negative = inverse == 0;
+    if ((item.data[1] & 0x80) ? inverse : negative)
+      break;
     item.len--;
+    item.data++;
   }
   *value = context->contents;
   return (0);
@@ -132,16 +143,21 @@ int BERDecodeLargeInt(ASN_DECODE_CTX *context, ITEM *value)
 int DEREncodeLargeInt(ASN_ENCODE_CTX *context, unsigned int tag, unsigned int level, ITEM *value)
 {
   ITEM item;
-  unsigned int sign;
+  unsigned int sign, inverse, negative;
 
   if (value == NULL || value->data == NULL)
     return (ASN_ERR_ARGUMENT);
   item.data = value->data;
   item.len = value->len;
   sign = SIGN_BYTE(item);
-  while (IS_FIRST_BYTE_SPARE(item, sign)) {
-    item.data++;
+  while (item.len >= 2 && item.data[0] == sign) {
+    /* the first byte says nothing that the top bit of the second one does not say */
+    inverse = sign ^ 0xff;
+    negative = inverse == 0;
+    if ((item.data[1] & 0x80) ? inverse : negative)
+      break;
     item.len--;
+    item.data++;
   }
   return (ASN_AddElement(context, tag, level, item.data, item.len));
 }

@@ -50,7 +50,7 @@ inline int VIZone::QueryVisibleRoom(int room, VISceneVisQueryVars &vars)
     if (QueryThroughPortals(room, vars) < 0)
         return -1;
     for (int i = rooms[room].first; i != -1; i = ((VIScene::VISceneOccup *)i)->nextInRoom) {
-        if (vars.scene->QueryVisibleActor((int)((VIScene::VISceneOccup *)i)->actor, *(VISphere *)&vars.center, *vars.query) < 0)
+        if (vars.scene->QueryVisibleActor(((VIScene::VISceneOccup *)i)->actor, *(VISphere *)&vars.center, *vars.query) < 0)
             return -1;
     }
     return 0;

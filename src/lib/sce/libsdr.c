@@ -37,10 +37,6 @@ struct ThreadParam {
     int initPriority;
     int currentPriority;
     u_int attr;
-    u_int option;
-    int waitType;
-    int waitId;
-    int wakeupCount;
 };
 
 extern void FlushCache(int mode);
@@ -66,9 +62,9 @@ extern void *_sdrCB(u_int fno, void *data, int size);
 extern sceSifClientData sceSd_gCd;
 extern void (*sceSdEndFunc)(void *);
 extern void *sceSdEndGp;
-extern void (*_sce_sdr_transIntr0Hdr)(int channel, void *arg);
-extern void (*_sce_sdr_transIntr1Hdr)(int channel, void *arg);
-extern void (*_sce_sdr_spu2IntrHdr)(int core, void *arg);
+extern int (*_sce_sdr_transIntr0Hdr)(int channel, void *arg);
+extern int (*_sce_sdr_transIntr1Hdr)(int channel, void *arg);
+extern int (*_sce_sdr_spu2IntrHdr)(int core, void *arg);
 extern void *_sce_sdr_transIntr0Arg, *_sce_sdr_transIntr1Arg, *_sce_sdr_spu2IntrArg;
 extern void *_sce_sdr_transIntr0Gp, *_sce_sdr_transIntr1Gp, *_sce_sdr_spu2IntrGp;
 extern int _sce_sdr_cb_thid;
@@ -153,13 +149,10 @@ int sceSdTransToIOP(void *buf, u_int iop, u_int size, int mode)
     return 0;
 }
 
-#ifdef NONMATCHING
-/* 53 of 60 aligned: retail keeps the thread id in a stack slot at sp+0x20, inside where a 48-byte
- * ThreadParam would be, and stores the priority after the stack fields; Sony's locals differ from these. */
 int sceSdRemoteCallbackInit(int prio)
 {
     struct ThreadParam tp;
-    int thid;
+    int ret[4];
 
     if (_sce_sdr_cb_thid >= 0)
         return -1;
@@ -178,16 +171,16 @@ int sceSdRemoteCallbackInit(int prio)
     tp.stackSize = sizeof(stack_008E5A80);
     tp.initPriority = prio;
     tp.gpReg = D_004879F0;
-    _sce_sdr_cb_thid = thid = CreateThread(&tp);
-    if (thid < 0)
+    _sce_sdr_cb_thid = CreateThread(&tp);
+    if (_sce_sdr_cb_thid < 0)
         return -1;
-    if (StartThread(thid, 0) < 0) {
+    ret[0] = _sce_sdr_cb_thid;
+    if (StartThread(ret[0], 0) < 0) {
         scePrintf(D_0047B9D0);
         return -1;
     }
-    return thid;
+    return ret[0];
 }
-#endif
 
 int sceSdRemoteCallbackQuit(void)
 {
@@ -229,8 +222,6 @@ static void _sdrCBThread(void *arg)
     sceSifRpcLoop(&_sce_sdr_qd);
 }
 
-#ifdef NONMATCHING
-/* Not matching: 43 of 62; retail keeps the handler's address in a1, ours in a0. */
 void *_sdrCB(u_int fno, void *buf, int size)
 {
     u_int *data = buf;
@@ -255,7 +246,6 @@ void *_sdrCB(u_int fno, void *buf, int size)
     }
     return 0;
 }
-#endif
 
 extern int sceSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *recv, int rsize, void *func, void *para);
 

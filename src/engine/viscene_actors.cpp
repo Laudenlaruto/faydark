@@ -195,8 +195,6 @@ int VIScene::UpdateActor(int index)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 104/107: retail reads the actor again after it is stored in the list.
 int VIScene::RemoveActorsFromZone(VIZone &zone, VIArray<int> &removed)
 {
     int count = 0;
@@ -205,7 +203,7 @@ int VIScene::RemoveActorsFromZone(VIZone &zone, VIArray<int> &removed)
     stamp++;
     for (i = 0; i < zone.Rooms().size; i++) {
         for (occup = zone.Rooms()[i].first; occup != -1; occup = ((VISceneOccup *)occup)->nextInRoom) {
-            VIActor *actor = ((VISceneOccup *)occup)->actor;
+            VIActor *actor = (VIActor *)((VISceneOccup *)occup)->actor;
             if (actor->stamp != stamp) {
                 actor->stamp = stamp;
                 count++;
@@ -217,16 +215,15 @@ int VIScene::RemoveActorsFromZone(VIZone &zone, VIArray<int> &removed)
     count = 0;
     for (i = 0; i < zone.Rooms().size; i++) {
         while ((occup = zone.Rooms()[i].first) != -1) {
-            if (((VISceneOccup *)occup)->actor->stamp == stamp) {
-                removed[count] = (int)((VISceneOccup *)occup)->actor;
+            if (((VIActor *)((VISceneOccup *)occup)->actor)->stamp == stamp) {
+                removed[count] = ((VISceneOccup *)occup)->actor;
                 count++;
-                RemoveActor((int)((VISceneOccup *)occup)->actor);
+                RemoveActor(((VISceneOccup *)occup)->actor);
             }
         }
     }
     return 0;
 }
-#endif
 
 int VIScene::ReleaseStatic(VIZone &zone, VILoader &loader)
 {

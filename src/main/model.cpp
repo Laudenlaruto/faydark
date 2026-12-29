@@ -100,7 +100,7 @@ void modelGetBoundingBox(_modelHeader *m, long parts, int *minX, int *minY, int 
     int x0 = 100000, y0 = 100000, z0 = 100000;
     int x1 = -100000, y1 = -100000, z1 = -100000;
     int n = m->nmParts;
-    ModelPart *part = (ModelPart *)&m->tables[m->nmLods * (n + 1)];
+    ModelPart *part = (ModelPart *)((char *)m + 0x28 + m->nmLods * (n * 4 + 4));
     for (int i = n - 1; i >= 0 && parts; i--) {
         int skip = !((int)parts & 1);
         if (!skip) {
@@ -312,7 +312,7 @@ int modelGetWeaponTrailPos(_modelHeader *m, Point3 *a, Point3 *b)
     }
     Point3 *trail = (Point3 *)((char *)m + m->trailAt * 16);
     *a = trail[0];
-    *b = trail[1];
+    *b = *(Point3 *)((char *)trail + 12);
     return 1;
 }
 
@@ -322,7 +322,7 @@ int modelGetNmTri(_modelHeader *m, long parts)
 {
     int total = 0;
     int n = m->nmParts;
-    ModelPart *part = (ModelPart *)&m->tables[m->nmLods * (n + 1)];
+    ModelPart *part = (ModelPart *)((char *)m + 0x28 + m->nmLods * (n * 4 + 4));
     for (int i = n - 1; i >= 0 && parts; i--) {
         int skip = !((int)parts & 1);
         parts >>= 1;
