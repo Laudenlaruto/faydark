@@ -1915,8 +1915,7 @@ segments:
       - [0x1E6A50, cpp, decomp/lgkbdread_1755]  # decompiled, see config/decompiled.txt
       - [0x1E7070, cpp, decomp/lgkbdopen_1756]  # decompiled, see config/decompiled.txt
       - [0x1E7810, cpp, decomp/get_time_1757]  # decompiled, see config/decompiled.txt
-      - [0x1E78D0, asm, main/GetAsciiCode]  # 1 funcs
-      - [0x1E7A38, cpp, decomp/lgkbdread_1758]  # decompiled, see config/decompiled.txt
+      - [0x1E78D0, cpp, decomp/lgkbdread_1758]  # decompiled, see config/decompiled.txt
       - [0x1E7CE8, cpp, decomp/lgkbm_1759]  # decompiled, see config/decompiled.txt
       - [0x1E8898, cpp, decomp/lginitialiseiopdriver_1760]  # decompiled, see config/decompiled.txt
       - [0x1E89A8, cpp, decomp/lgkbm_1761]  # decompiled, see config/decompiled.txt

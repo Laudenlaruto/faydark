@@ -398,52 +398,49 @@ typedef struct LgMods {
 #ifdef NONMATCHING
 /* Not matching: 88 of 90; without AltGr retail sets 1 and puts 0 there when shift is up (0x2E7984: move, movz), as `shift ? 1 : 0` would do in the way the
    line for AltGr does (3, 2); our compiler makes of it the test itself, or 0 and then 1. About 800 ways to write it were tried. */
-unsigned int GetAsciiCode(unsigned char key, LgMods mods, LgTransEntry *table, int size)
-{
+#endif
+
+// Matched by the permuter farm (1 changed lines from the draft).
+unsigned int GetAsciiCode(unsigned char key, LgMods mods, LgTransEntry * table, int size) {
     unsigned int flag = 0x80000000;
     int lo = 0;
     int hi = size - 1;
     int mid;
     long col;
-
     while (lo <= hi) {
         mid = (lo + hi) / 2;
-        if (table[mid].key > key) {
+        if (table[mid] . key > key) {
             hi = mid - 1;
-        } else if (table[mid].key < key) {
+        }
+        else if (table[mid] . key < key) {
             lo = mid + 1;
-        } else {
-            if (table[mid].num) {
-                if (!mods.num) {
+        }
+        else {
+            if (table[mid] . num) {
+                if (!mods . num) {
                     flag |= 0x40000000;
                     break;
                 }
             }
-            if (mods.altgr) {
-                col = mods.shift ? 3 : 2;
-            } else {
+            col = 0;
+            if (mods . altgr) {
+                col = mods . shift ? 3 : 2;
+            }
+            else {
                 col = 0;
-                if (mods.shift)
-                    col = 1;
-                if (mods.caps)
-                    col ^= table[mid].caps;
+                if (mods . shift) col = 1;
+                if (mods . caps) col ^= table[mid] . caps;
             }
             switch (col) {
-            case 1:
-                return table[mid].value[1];
-            case 2:
-                return table[mid].value[2];
-            case 3:
-                return table[mid].value[3];
-            case 0:
-            default:
-                return table[mid].value[0];
+                case 1 : return table[mid] . value[1];
+                case 2 : return table[mid] . value[2];
+                case 3 : return table[mid] . value[3];
+                case 0 : default : return table[mid] . value[0];
             }
         }
     }
     return key | flag;
 }
-#endif
 
 static inline void swap_entries(LgTransEntry *table, int a, int b)
 {
