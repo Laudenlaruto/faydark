@@ -7,7 +7,8 @@
 class VICollRay {
 public:
     VICollRay();
-    void Skitter(VIVect3 &up);
+    int Init(const VIVect3 &from, const VIVect3 &to);
+    int Skitter(VIVect3 &up);
     float GetHitTime();
     VIVect3 &GetHitNormal();
     VIVect3 GetHitPoint();
@@ -42,17 +43,19 @@ public:
 class VISceneFilter {
 public:
     VISceneFilter();
-    void Init(int mask);
+    int Init(int mask);
 
     int unknown0[4];
     virtual int Accept(int what);
 };
 
+#ifndef VIATMOSPHERE_H
 class VIScene {
 public:
     int Collide(VIEnvRay &ray);
     int Collide(VICollSphere &sphere, VISceneFilter &filter);
     int GetEnvFlags(const VIVect3 &place);
 };
+#endif
 
 #endif

@@ -35,5 +35,6 @@ int VIEnvRay::Init(const VIVect3 &from, const VIVect3 &to, unsigned int newFlags
 
 VIVect3 VIEnvRay::GetHitPoint() const
 {
-    return (end - start) * hit + start;
+    VIVect3 to = end - start;
+    return VIVect3(to.x * hit + start.x, to.y * hit + start.y, to.z * hit + start.z);
 }

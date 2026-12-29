@@ -61,16 +61,12 @@ const char *VITimeOfDay::GetDayOfWeek(int month, int day, int year)
     return "???";
 }
 
+#ifdef NONMATCHING
+// 99/108: the registers of leap, month and day.
 // 0 for Monday.
 void VITimeOfDay::GetDayOfWeek(int month, int day, int year, int &result)
 {
-    int leap = 0;
-    if (year % 4 == 0) {
-        if (year % 100 != 0)
-            leap = 1;
-        else if (year % 400 == 0)
-            leap = 1;
-    }
+    int leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
     int rest = year % 100;
     result = rest + rest / 4;
     switch (month) {
@@ -120,3 +116,4 @@ void VITimeOfDay::GetDayOfWeek(int month, int day, int year, int &result)
         result += 7;
     result -= 1;
 }
+#endif

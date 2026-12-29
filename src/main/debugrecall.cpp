@@ -1,4 +1,5 @@
 // Unit main/debugRecall: the debug and pause menu helpers.
+#define PLAYER_ITEMS           // net.h: the inventory pages hold item::description
 #include "net.h"
 #include "gameobject.h"
 #include "trigger.h"
@@ -216,35 +217,8 @@ void debugCheckForPauseMenuStart(void)
 }
 #endif
 
-#ifdef NONMATCHING
-// Draft, 137/237 aligned, 0x3d0 vs retail's 0x3c8: the logic and the item-class switch are retail's (the three copies of the
-// 0x48-byte item are the by-value `item::description d`); retail keeps the page base as strength-reduced offsets in four stack
-// slots (0xE4..0xF0: 0x1340 + page * 0x1208, the loop-entry test through $fp) and the page number in s2, ours takes other
-// registers/slots. A local `pg` pointer to the page was worse (128/235 and 76/235).
-extern const float D_004800CC;      // the share of an item's value that its sale brings
 void removeItemFromInventory(int player, int index, int page, int a);
 void playerRecomputeWeight(int player);
-
-// Which of a page's classes an item belongs to: weapons are bows (1) or other (0), armor goes by its slot, and the third
-// page's items by their slot too, except those of the last slot (-1: none).
-static inline int itemClass(int page, item::description *d)
-{
-    int c = 0;
-    switch (page) {
-    case 0:
-        c = d->entry->weaponKind == 4 ? 1 : 0;
-        break;
-    case 1:
-        c = d->entry->armorKind;
-        break;
-    case 2:
-        c = -1;
-        if (d->entry->armorKind != 0xF)
-            c = d->entry->armorKind;
-        break;
-    }
-    return c;
-}
 
 // Level cleanup: everything that is not a player is hurt and swept away, then of the items in the first player's three
 // pages only the most valuable of each class is kept; the others are sold off (their worth added to the gold).
@@ -259,7 +233,20 @@ void cleanUp(void)
             best[i] = 0;
         for (int i = 0; i < player[0].pages[page].used; i++) {
             item::description d = *(item::description *)&player[0].pages[page].slots[i];
-            int c = itemClass(page, &d);
+            int c = 0;                  // the class: weapons are bows (1) or other (0), armor and the third page's items go by their slot
+            switch (page) {
+            case 0:
+                c = 0;
+                if (d.entry->weaponKind == 4)
+                    c = 1;
+                break;
+            case 1:
+                c = d.entry->armorKind;
+                break;
+            case 2:
+                c = d.entry->armorKind == 0xF ? -1 : d.entry->armorKind;
+                break;
+            }
             if (c >= 0) {
                 int v = item::getValue(&d);
                 if (best[c] < v)
@@ -268,11 +255,24 @@ void cleanUp(void)
         }
         for (int i = 0; i < player[0].pages[page].used; i++) {
             item::description d = *(item::description *)&player[0].pages[page].slots[i];
-            int c = itemClass(page, &d);
+            int c = 0;
+            switch (page) {
+            case 0:
+                c = 0;
+                if (d.entry->weaponKind == 4)
+                    c = 1;
+                break;
+            case 1:
+                c = d.entry->armorKind;
+                break;
+            case 2:
+                c = d.entry->armorKind == 0xF ? -1 : d.entry->armorKind;
+                break;
+            }
             if (c >= 0) {
                 int v = item::getValue(&d);
                 if (v < best[c]) {
-                    gold += (int)((float)v * D_004800CC);
+                    gold += (int)((float)v * 0.4f);     // a sale brings 40% of the value
                     removeItemFromInventory(0, i, page, 0);
                     i--;
                 } else {
@@ -284,7 +284,6 @@ void cleanUp(void)
     playerRecomputeWeight(0);
     player[0].gold += gold;
 }
-#endif
 
 extern const char D_004636E0[];     // "ErrorCannotRecall"
 extern const char D_004636F8[];     // "ErrorCannotRecallDead"
@@ -308,11 +307,13 @@ int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 void *lumpFindResource(char *lump, char *name);
 
 #ifdef NONMATCHING
-// Draft, 167/204 aligned, 0x330 vs retail's 0x324: retail shares one `textGetString/hudSetInfoMessage(.., 180, -1, 0)` tail
-// between the three early errors (ours emits it once per error; a single `error` pointer with one tail was worse, 155/202).
+// 199/201: retail sets atHub to 1 a second time when the level is elfhub or elfhubn (0x17de98), which GCC drops here.
 // The recall spell of player `who`: refused in a no-save zone, when dead, or at a hub level when
 // the player has no recall target; away from a hub it uses up a recall potion of the third inventory page (and is refused
 // without one). Then every living player is wrapped in a recall effect and the game resumes.
+static inline int inner(char *level) { return strcmp(D_004841D8, level) == 0 || strcmp(D_004841E0, level) == 0 || strcmp(D_004841E8, level) == 0; }
+static inline int inner1(char *level) { return strcmp(D_00463710, level) == 0 || strcmp(D_00463720, level) == 0 || strcmp(D_00463730, level) == 0; }
+static inline int inner2(char *level) { if (strcmp(D_004841D8, level) == 0 || strcmp(D_004841E0, level) == 0) return 1; return strcmp(D_004841E8, level) == 0; }
 void debugRecall(int who)
 {
     debugClearStartMenu();
@@ -326,8 +327,10 @@ void debugRecall(int who)
     }
     char *level = levelName + 0x51;
     int atHub = 1;
-    if (strcmp(D_00463710, level) != 0 && strcmp(D_00463720, level) != 0 && strcmp(D_00463730, level) != 0) {
-        if (strcmp(D_004841D8, level) != 0 && strcmp(D_004841E0, level) != 0)
+    if (!(strcmp(D_00463710, level) == 0 || strcmp(D_00463720, level) == 0 || strcmp(D_00463730, level) == 0)) {
+        if (strcmp(D_004841D8, level) == 0 || strcmp(D_004841E0, level) == 0)
+            atHub = 1;
+        else
             atHub = strcmp(D_004841E8, level) == 0;
     }
     if (atHub && strcmp((char *)&player[0] + 0x24, D_004841F0) == 0) {
@@ -339,27 +342,27 @@ void debugRecall(int who)
         PlayerGold *p = &player[who];
         if (p->creature && p->hp > 0.0f) {
             for (int i = 0; i < p->pages[2].used; i++) {
-                if (strcmp(((item::description *)&p->pages[2].slots[i])->entry->name, D_00463758) == 0) {
+                if (strcmp(p->invEntries(2)[i].entry->name, D_00463758) == 0) {
                     found = 1;
-                    if (--((item::description *)&p->pages[2].slots[i])->quantity == 0)
+                    if (--p->invEntries(2)[i].quantity == 0)
                         removeItemFromInventory(who, i, 2, 0);
                     break;
                 }
             }
         }
     }
-    if (!atHub && !found) {
+    if (atHub || found) {
+        recallOn = 60;
+        for (int i = 0; i < nmPlayersAlive; i++)
+            new (blockAlloc(sizeof(RecallEffect))) RecallEffect(player[playersAlive[i]].creature->pos);
+        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_004841F8, (char *)D_00463768), 0, 1.0f);
+        if (soundGetStreamPlayStatus(0) & 0x40)
+            soundFadeStream(0);
+        gamePause = 0;
+        gameControlPaused = 0x3C;
+        particlesPaused = 0;
+    } else {
         hudSetInfoMessage(textGetString((char *)D_00463780), 180, who, 0);
-        return;
     }
-    recallOn = 60;
-    for (int i = 0; i < nmPlayersAlive; i++)
-        new (blockAlloc(sizeof(RecallEffect))) RecallEffect(player[playersAlive[i]].creature->pos);
-    soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_004841F8, (char *)D_00463768), 0, 1.0f);
-    if (soundGetStreamPlayStatus(0) & 0x40)
-        soundFadeStream(0);
-    gamePause = 0;
-    gameControlPaused = 0x3C;
-    particlesPaused = 0;
 }
 #endif

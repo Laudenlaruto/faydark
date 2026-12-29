@@ -26,11 +26,21 @@ struct InventoryState {
     float f48;                  // 0x48: y of the anchor (200)
     int f4C;                    // 0x4C: 2 at start
     int f50;                    // 0x50: 5 when the screen is left for the next one (inventoryExit)
+#ifdef INVENTORY_STONE          // shopgrid.cpp
+    int f54;                    // 0x54: the row the shop's menu goes back to (shopInventoryGridRun)
+#else
     char pad54[0x58 - 0x54];
+#endif
     int f58;                    // 0x58: 1 while the help text is shown (the back button closes it first)
     char pad5C[4];
     void *f60;                  // 0x60: the item the screen has picked up (item::description *)
+#ifdef INVENTORY_STONE
+    item::description *f64;     // 0x64: the stone that is to be worked into another item (shopInventoryGridRun)
+    int f68;                    // 0x68: the column of the stone in the grid
+    int f6C;                    // 0x6C: and its row
+#else
     char pad64[0x70 - 0x64];
+#endif
     int f70;                    // 0x70
 };
 

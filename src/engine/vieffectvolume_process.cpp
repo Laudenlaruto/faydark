@@ -68,7 +68,6 @@ VIEffectVolume::VIEffectVolume()
     lastTime = 0;
     min.Set(0.0f, 0.0f, 0.0f);
     max.Set(0.0f, 0.0f, 0.0f);
-    f20 = 1;
     type = EFFECT_NONE;
     f28 = 1.0f;
     f2C = 1.0f;
@@ -78,10 +77,11 @@ VIEffectVolume::VIEffectVolume()
     f3C = 0;
     surfaces[0] = -1;
     surfaces[1] = -1;
-    changed = 1;
     materials[0] = -1;
-    materials[1] = -1;
     f58 = 0;
+    f20 = 1;
+    changed = 1;
+    materials[1] = -1;
 }
 
 int VIEffectVolume::DetachSurface(int layer)
@@ -110,19 +110,19 @@ int VIEffectVolume::Process(float seconds)
             passed = 0.1f;
         switch (type) {
         case EFFECT_NONE:
-            break;
+            return 0;
         case EFFECT_1:
             ProcessFallingLeaves(passed);
-            break;
+            return 0;
         case EFFECT_2:
             ProcessLightShafts(passed);
-            break;
+            return 0;
         case EFFECT_3:
             ProcessGroundFog(passed);
-            break;
+            return 0;
         case EFFECT_4:
             ProcessDustStorm(passed);
-            break;
+            return 0;
         }
     }
     return 0;

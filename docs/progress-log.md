@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): windows, network device, weather, drawing the world
+- Engine below 0x400 bytes (31): Clear, Collide, DetachSurface, Free, GetDayOfWeek, GetHitPoint, GetMonth, GetRollColor, GetTextColor, HandleMemCardAbnormal, Init, MainLoopEnd, OnFile, OnKeyDown, OnMessage, Process, QueryIntersection, Read, RestartConnect, SetColor, UpdateActors, Write, drdp_crc, drdp_crc_table_get, ezNetCtlDownInterface, ezNetCtlSetAutoMode, ezNetCtlUpInterface, usystem_get_time_string.
+- Engine, large (6): MoveCamera__12VIWalkCameraR7VIScene, ProcessLavastorm__12VIAtmosphereR7VISceneR8VICamera, RenderStars__12VIAtmosphereR7VISceneR8VICamera, RenderWeather__12VIAtmosphereR7VISceneR8VICamera, SetResources__12VIAtmosphereR7VIScene, OnDrawSelf__9VIWndEdit.
+- Drawing, world, shop (7): cleanUp__Fv, worldAllocateSegments__FP12_worldHeader, modelDraw__FP12_modelHeaderP8_textureiG6Point3P8Matrix34P14AnimationStateUlP11_drawRecordi, animLoadBoneMatricies__FP6PacketP14AnimationState, worldHitscanWithObjects__FP12_worldHeaderG6Point3T1fP10GameObjectPP10GameObjectii, worldDrawWorld__FP12_worldHeader, shopItemSetAttributes__FiiPcPQ24item11description.
+- modelDraw, animLoadBoneMatricies and worldDrawWorld have a Packet of 16 bytes that nothing uses, as modelDrawMatrix: retail's frames have its place (sp+16..31; the
+  bottom of the frame; sp+0..15).
+- worldinitworld.cpp is compiled with -finline-functions (worldAllocateSegments has getSegmentBlocks expanded nine times).
+
 ## 2026-12-29 (interactive): the rest of the start-up code, and a round of everything
 - Start-up code: 117 functions, all the game's units but SpellBlessed's (it is named after a constructor that does not match yet). Units spread over several files have
   a file src/main/<first variable>init.cpp. Some global objects leave no code of their own and only change the tests around the next one: which of them belong to

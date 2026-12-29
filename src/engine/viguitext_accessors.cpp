@@ -11,6 +11,8 @@ class VIGUIText {
 public:
     void SetTextColor(VIColor32F a0);
     void SetRollColor(VIColor32F a0);
+    VIColor32F GetTextColor();
+    VIColor32F GetRollColor();
     void SetMaxChars(int a0);
     void SetEditLabel(const char *a0);
 
@@ -44,4 +46,14 @@ void VIGUIText::SetTextColor(VIColor32F a0)
 void VIGUIText::SetRollColor(VIColor32F a0)
 {
     rollColor = a0;
+}
+
+VIColor32F VIGUIText::GetTextColor()
+{
+    return textColor;
+}
+
+VIColor32F VIGUIText::GetRollColor()
+{
+    return rollColor;
 }

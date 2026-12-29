@@ -29,7 +29,7 @@ public:
     int unknown20[2];
     int count;                  // 0x28
     int unknown2C[5];
-    int letters;                // 0x40: these are offsets until the data is there
+    Letter *letters;            // 0x40: these are offsets until the data is there
     int f44;                    // 0x44
     int f48;                    // 0x48
     int pictures;               // 0x4C
@@ -37,6 +37,8 @@ public:
     char *data;                 // 0x54
 };
 
+#ifdef NONMATCHING
+// 57/72: the registers of this and widths.
 int VIRFont::InitChars(unsigned char *widths)
 {
     int offset = pictures - (int)data;
@@ -44,7 +46,10 @@ int VIRFont::InitChars(unsigned char *widths)
         int pitch;
         switch (format) {
         case 0:
-            pitch = widths[i] & 1 ? (widths[i] >> 1) + 1 : widths[i] >> 1;
+            if (widths[i] & 1)
+                pitch = (widths[i] >> 1) + 1;
+            else
+                pitch = widths[i] >> 1;
             break;
         case 1:
             pitch = widths[i];
@@ -63,14 +68,15 @@ int VIRFont::InitChars(unsigned char *widths)
         default:
             return -1;
         }
-        ((Letter *)letters)[i].pitch = pitch;
-        ((Letter *)letters)[i].width = widths[i];
-        ((Letter *)letters)[i].offset = offset;
-        ((Letter *)letters)[i].slot = -1;
+        letters[i].pitch = pitch;
+        letters[i].width = widths[i];
+        letters[i].offset = offset;
+        letters[i].slot = -1;
         offset += pitch * height;
     }
     return 0;
 }
+#endif
 
 int VIRFont::Init(VIRaster &raster, VIDictionary &dictionary, int newCount, unsigned char *widths, int newHeight, VIBitDepth depth, int levels)
 {
@@ -84,7 +90,7 @@ int VIRFont::Init(VIRaster &raster, VIDictionary &dictionary, int newCount, unsi
         return -1;
     if (Allocate() < 0)
         return -1;
-    letters = (int)data + letters;
+    letters = (Letter *)(data + (int)letters);
     f44 = (int)data + f44;
     pictures = (int)data + pictures;
     f48 = (int)data + f48;

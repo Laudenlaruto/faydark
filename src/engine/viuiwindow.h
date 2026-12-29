@@ -34,6 +34,7 @@ public:
 
 class VIString {
 public:
+    static char *str16to8(char *to, unsigned int size, const unsigned short *from);
     static unsigned short *str8to16(unsigned short *to, unsigned int size, const char *from);
     static unsigned short *strcpy16(unsigned short *to, unsigned int size, const unsigned short *from);
     static unsigned short *strcat16(unsigned short *to, unsigned int size, const unsigned short *from);
@@ -45,7 +46,7 @@ public:
 };
 
 enum VIUICOLOR { VIUICOLOR_NORMAL, VIUICOLOR_SELECTED, VIUICOLOR_2, VIUICOLOR_3 };
-enum VIUISoundId { VIUISOUND_BACK = 8, VIUISOUND_NO = 9, VIUISOUND_KEY = 11, VIUISOUND_ALERT = 15 };
+enum VIUISoundId { VIUISOUND_BACK = 8, VIUISOUND_NO = 9, VIUISOUND_KEY = 11, VIUISOUND_OK = 13, VIUISOUND_ALERT = 15 };
 enum VIMESSAGEPROMPT { VIMESSAGEPROMPT_NONE };
 enum VIAlphaBlendMode { VIALPHABLEND_NONE, VIALPHABLEND_3 = 3 };
 enum VIUITexId {};
@@ -201,8 +202,23 @@ public:
 class VIWndMessage : public VIWnd {
 public:
     void Setup(const unsigned short *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &at, int width);
+#ifdef VIWNDMESSAGE_WHOLE
+    virtual void OnKeyDown(int key);
+
+    int unknown24;
+    VIUIWindow window;          // 0x028
+    unsigned short title[32];   // 0x198
+    unsigned short text[256];   // 0x1D8
+    int selection;              // 0x3D8
+    VIVect2I at;                // 0x3DC
+    int width;                  // 0x3E4
+    int rows;                   // 0x3E8
+    int prompt;                 // 0x3EC
+    int unknown3F0[32];
+#else
 
     int unknown24[275];
+#endif
 };
 
 #endif

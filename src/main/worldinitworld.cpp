@@ -1,5 +1,6 @@
 // Unit main/worldInitWorld: world setup and queries.
 #define WORLD_DOOR_ANGLE_UNION
+#define POINT2_CTOR
 #define PACKET_BUILDER
 #include "prop.h"
 #include "texture.h"
@@ -125,6 +126,22 @@ int CopyDynamicLightValues() { return 1; }
 void worldRunWater(_worldHeader *w);
 
 // The horizontal part of a point.
+static inline Point2 operator*(const Point2 &a, float s) { return Point2(a.x * s, a.y * s); }
+static inline Point2 &operator+=(Point2 &a, const Point2 &b) { a.x += b.x; a.y += b.y; return a; }
+static inline bool mirroredPart(collisionPart *p) { return p->flags & 1; }
+static inline void mirror(Point2 &r, const Point2 &a, float c, float s) { r.x = a.x * c + a.y * s; r.y = a.x * s - a.y * c; }
+static inline void vecAdd(Point2 &r, const Point2 &a, const Point2 &b)
+{
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+}
+
+static inline void vecScale(Point2 &r, const Point2 &a, float s)
+{
+    r.x = a.x * s;
+    r.y = a.y * s;
+}
+
 static inline void setXY(Point3 &p, float x, float y)
 {
     p.x = x;
@@ -1849,10 +1866,10 @@ void worldDrawWorld(_worldHeader *w)
     int sp = 1;
     stack[0].node = w->tree;
     stack[0].mask = 0x8000;
-    stack[0].box[0][0] = -100000.0f;
-    stack[0].box[0][1] = 100000.0f;
-    stack[0].box[1][0] = -100000.0f;
-    stack[0].box[1][1] = 100000.0f;
+    stack[0].box[0][0] = -1000000.0f;
+    stack[0].box[0][1] = 1000000.0f;
+    stack[0].box[1][0] = -1000000.0f;
+    stack[0].box[1][1] = 1000000.0f;
     stack[0].box[2][0] = -60.0f;
     stack[0].box[2][1] = 780.0f;
     while (sp > 0) {
@@ -2099,12 +2116,6 @@ void worldSetViewCenter()
 // as a wall. Returns the distance along the ray to the nearest hit, -1 when there is none within maxDist.
 float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int mask)
 {
-    Point3 stop;
-    Point3 chunk;
-    collisionPart *list[256];
-    Point2 r;
-    Point2 rdir;
-    Point2 rel;
     dir.x *= 0.25f;
     dir.y *= 0.25f;
     float len = sqrtf(dir.x * dir.x + dir.y * dir.y);
@@ -2113,131 +2124,106 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
             return from.z - worldFindPointHeight(w, from);
         return -1.0f;
     }
-    float limit = maxDist * len;
+    maxDist *= len;
     int steps = 0;
+    int bits = mask << 16;
     float inv = 1.0f / len;
-    float walked = 0.0f;
-    collisionFrame++;
-    dir *= inv;
-    if (limit > 0.0f) {
-        while (steps++ < 1001) {
-            chunk = dir * 240.0f;
-            stop = from + chunk;
-            makeCollisionList(w, stop.x < from.x ? stop.x : from.x, stop.y < from.y ? stop.y : from.y,
-                              from.x < stop.x ? stop.x : from.x, from.y < stop.y ? stop.y : from.y, list, 256);
-            float floorZ = 1e+11f;
-            float lowest = dir.z < 0.0f ? (-1e+7f) : from.z;
-            for (int i = 0; list[i]; i++) {
-                collisionPart *part = list[i];
-                HeightMap *map = part->map;
-                if (!((mask << 16) && (part->flags & 4)) && (float)(map->maxH + part->height) < lowest)
-                    continue;
-                rel.x = from.x - part->posX;
-                rel.y = from.y - part->posY;
-                float dz = from.z - part->height;
-                float c = part->cosine * 0.00003051851f;
-                float s = part->sine * 0.00003051851f;
-                if (part->flags & 1) {
-                    r.x = rel.x * c + rel.y * s;
-                    r.y = rel.x * s - rel.y * c;
-                    rdir.x = dir.x * c + dir.y * s;
-                    rdir.y = dir.x * s - dir.y * c;
-                } else {
-                    r.x = rel.x * c + rel.y * s;
-                    r.y = -rel.x * s + rel.y * c;
-                    rdir.x = dir.x * c + dir.y * s;
-                    rdir.y = -dir.x * s + dir.y * c;
-                }
-                int x0 = map->x0;
-                int y0 = map->y0;
-                int width = map->width;
-                int height = map->height;
-                r.x *= 0.25f;
-                r.y *= 0.25f;
-                float t = 0.0f;
+    float walked = 0.0f; dir *= inv; collisionFrame++;
+    while (walked * 0.25f < maxDist) {
+        if (steps++ >= 1001) return -1.0f;
+        Point3 stop = from + dir * 240.0f;
+        collisionPart *list[256];
+        
+        makeCollisionList(w, minF(from.x, stop.x), minF(from.y, stop.y), maxF(from.x, stop.x), maxF(from.y, stop.y), list, 256);
+        float floorZ = 1e+11f;
+        float lowest;
+        if (dir.z < 0.0f)
+            lowest = -1e+7f;
+        else
+            lowest = from.z;
+        for (int i = 0; list[i]; i++) {
+            collisionPart *part = list[i];
+            HeightMap *map = part->map;
+            if ((!bits || !(part->flags & 4)) && (float)(map->maxH + part->height) < lowest)
+                continue;
+            Point2 r; Point2 rdir;
+            float dz = from.z - part->height; Point2 rel(from.x - part->posX, from.y - part->posY); float c = part->cosine * 0.00003051851f; float s = part->sine * 0.00003051851f; 
+            «f:if (part->flags & 1) {¦if (part->flags & 1u) {¦if ((int)part->flags & 1) {¦if (mirroredPart(part)) {¦switch (part->flags & 1) { case 1:¦if ((part->flags & 1) ? 1 : 0) {¦bool m = (part->flags & 1) != 0; if (m) {»
+                «A:r.x = rel.x * c + rel.y * s;
+                r.y = rel.x * s - rel.y * c;¦r.y = rel.x * s - rel.y * c; r.x = rel.x * c + rel.y * s;¦float x = rel.x; r.x = x * c + rel.y * s; r.y = x * s - rel.y * c;¦float x = rel.x; float y = rel.y; r.x = x * c + y * s; r.y = x * s - y * c;¦r = Point2(rel.x * c + rel.y * s, rel.x * s - rel.y * c);¦float x = rel.x * c + rel.y * s; r.y = rel.x * s - rel.y * c; r.x = x;¦mirror(r, rel, c, s);»
+                rdir.x = dir.x * c + dir.y * s;
+                rdir.y = dir.x * s - dir.y * c;
+            } else {
+                r.x = rel.x * c + rel.y * s;
+                r.y = -rel.x * s + rel.y * c;
+                rdir.x = dir.x * c + dir.y * s;
+                rdir.y = -dir.x * s + dir.y * c;
+            }
+            r.x *= 0.25f;
+            r.y *= 0.25f;
+            int x0 = map->x0;
+            int y0 = map->y0;
+            int width = map->width;
+            int height = map->height;
+            int x1 = x0 + width; int y1 = y0 + height;
+            float t = 0.0f;
                 if (r.x < x0) {
                     if (rdir.x <= 0.01f)
                         continue;
                     float k = (x0 - r.x) / rdir.x;
-                    Point2 off;
-                    t = k;
-                    off.x = rdir.x * k;
-                    off.y = rdir.y * k;
-                    r.x += off.x;
-                    r.y += off.y;
-                    dz += dir.z * k;
+                    r += rdir * k; dz += dir.z * k; t += k;
                 }
-                if ((float)(x0 + width) < r.x) {
+                if ((float)x1 < r.x) {
                     if ((-0.01f) <= rdir.x)
                         continue;
-                    float k = ((x0 + width) - r.x) / rdir.x;
-                    Point2 off;
-                    t += k;
-                    off.x = rdir.x * k;
-                    off.y = rdir.y * k;
-                    r.x += off.x;
-                    r.y += off.y;
-                    dz += dir.z * k;
+                    float k = (x1 - r.x) / rdir.x;
+                    r += rdir * k; dz += dir.z * k; t += k;
                 }
                 if (r.y < y0) {
                     if (rdir.y <= 0.01f)
                         continue;
                     float k = (y0 - r.y) / rdir.y;
-                    Point2 off;
-                    t += k;
-                    off.x = rdir.x * k;
-                    off.y = rdir.y * k;
-                    r.x += off.x;
-                    r.y += off.y;
-                    dz += dir.z * k;
+                    r += rdir * k; dz += dir.z * k; t += k;
                 }
-                if ((float)(y0 + height) < r.y) {
+                if ((float)y1 < r.y) {
                     if ((-0.01f) <= rdir.y)
                         continue;
-                    float k = ((y0 + height) - r.y) / rdir.y;
-                    Point2 off;
-                    t += k;
-                    off.x = rdir.x * k;
-                    off.y = rdir.y * k;
-                    r.x += off.x;
-                    r.y += off.y;
-                    dz += dir.z * k;
+                    float k = (y1 - r.y) / rdir.y;
+                    r += rdir * k; dz += dir.z * k; t += k;
                 }
-                int outside = 0;
-                int n = 1;
-                unsigned int ix = (int)r.x - x0;
-                int iy = (int)r.y - y0;
-                for (;;) {
-                    if (ix >= 0 && iy >= 0 && ix < width && iy < height) {
-                        if (dz < (float)((((short)map->samples[iy * width + ix] << 16) >> 20) + (((short)map->samples[iy * width + ix] << 16) & (mask << 16)))) {
-                            if (t < floorZ)
-                                floorZ = t;
-                            break;
-                        }
-                    } else if (outside++ >= 4) {
+
+            unsigned short *samples = (unsigned short *)map->samples;
+            int outside = 0;
+            int n = 1;
+            int ix = (int)r.x - x0;
+            int iy = (int)r.y - y0;
+            do {
+                if (ix < 0 || iy < 0 || ix >= width || iy >= height) {
+                    if (outside++ >= 4)
+                        break;
+                } else {
+                    int h = samples[iy * map->width + ix] << 16;
+                    if (dz < (float)((h >> 20) + (h & bits))) {
+                        if (t < floorZ)
+                            floorZ = t;
                         break;
                     }
-                    t += 1.0f;
-                    r.x += rdir.x;
-                    r.y += rdir.y;
-                    ix = (int)r.x - x0;
-                    iy = (int)r.y - y0;
-                    dz += dir.z;
-                    if (!(n++ < 1001))
-                        break;
                 }
-            }
-            if (floorZ < 1e+10f) {
-                float hit = floorZ + walked * 0.25f;
-                if (hit < limit)
-                    return hit * inv;
-                return -1.0f;
-            }
-            walked += 240.0f;
-            from = stop;
-            if (!(walked * 0.25f < limit))
-                break;
+                t += 1.0f;
+                r += rdir;
+                ix = (int)r.x - map->x0;
+                iy = (int)r.y - map->y0;
+                dz += dir.z;
+            } while (n++ < 1001);
         }
+        if (floorZ < 1e+10f) {
+            float hit = floorZ + walked * 0.25f;
+            if (hit < maxDist)
+                return hit * inv;
+            return -1.0f;
+        }
+        walked += 240.0f;
+        from = stop;
     }
     return -1.0f;
 }
