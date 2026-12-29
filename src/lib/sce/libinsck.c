@@ -157,9 +157,9 @@ extern void (*sceInsockFreeFunction)(void *p);
 extern cell *busy_head, *busy_tail, *free_head, *free_tail, *cell_lo, *cell_hi;
 
 #define block block_0133BB00    /* another unit has a static block() */
-#define NEXTCELL(c) ((cell *)((char *)(c) + (c)->size + sizeof(cell)))
+#define WORK_SIZE(n) (((n) + 99) & ~63)
+#define NEXTCELL(c) ((cell *)((char *)(c) + ((c)->size + sizeof(cell))))
 
-/* drafts below (#ifdef NONMATCHING) that matched functions call */
 struct thread_info;
 struct sock;
 struct thread_info *thread_enter(int keep);
@@ -195,11 +195,10 @@ static void my_free(void *p)
 }
 
 #ifdef NONMATCHING
-/* 40 of 86 aligned: first pass; the split/unlink branches and the busy-list insertion are laid out
- * differently. */
+/* 47 of 84 aligned. */
 static void *mem_alloc(size_t size)
 {
-    cell *c, *b;
+    cell *b, *c;
     u_int rest;
 
     size = (size + 3) & ~3;
@@ -212,17 +211,15 @@ static void *mem_alloc(size_t size)
     rest = c->size - sizeof(cell) - size;
     b = c;
     if (rest) {
-        c = (cell *)((char *)b + size + sizeof(cell));
+        c = (cell *)((char *)b + (size + sizeof(cell)));
         b->size = size;
         c->size = rest;
-        c->next = b->next;
-        if (b->next)
-            b->next->prev = c;
+        if ((c->next = b->next))
+            c->next->prev = c;
         else
             free_tail = c;
-        c->prev = b->prev;
-        if (b->prev)
-            b->prev->next = c;
+        if ((c->prev = b->prev))
+            c->prev->next = c;
         else
             free_head = c;
     } else {
@@ -244,84 +241,81 @@ static void *mem_alloc(size_t size)
     } else if (c >= cell_hi) {
         b->next = 0;
         b->prev = busy_tail;
-        busy_tail->next = b;
+        b->prev->next = b;
         busy_tail = b;
     } else {
-        b->prev = c->prev;
-        if (c->prev)
-            c->prev->next = b;
+        if ((b->prev = c->prev))
+            b->prev->next = b;
         else
             busy_head = b;
         b->next = c;
         c->prev = b;
     }
-    return (char *)b + sizeof(cell);
+    return b + 1;
 }
 #endif
 
 #ifdef NONMATCHING
-/* 35 of 107 aligned: first pass. */
+/* 74 of 102 aligned. */
+#define UNLINK_CELL(p, head, tail)          \
+    if ((p)->next)                          \
+        (p)->next->prev = (p)->prev;        \
+    else                                    \
+        tail = (p)->prev;                   \
+    if ((p)->prev)                          \
+        (p)->prev->next = (p)->next;        \
+    else                                    \
+        head = (p)->next
+
 static void mem_free(void *p)
 {
     cell *b, *x, *f;
 
-    if (p == 0)
-        return;
-    b = (cell *)p - 1;
-    if (b->next)
-        b->next->prev = b->prev;
-    else
-        busy_tail = b->prev;
-    if (b->prev)
-        b->prev->next = b->next;
-    else
-        busy_head = b->next;
-    x = b;
-    while (x->next == NEXTCELL(x))
-        x = x->next;
-    f = NEXTCELL(x);
-    if (f < cell_hi) {
-        b->prev = f->prev;
-        if (f->prev)
-            f->prev->next = b;
-        else
-            free_head = b;
-        b->next = f;
-        f->prev = b;
-    } else {
-        b->next = 0;
-        b->prev = free_tail;
-        if (free_tail)
-            free_tail->next = b;
-        else
-            free_head = b;
-        free_tail = b;
-    }
-    x = b->prev;
-    if (x && NEXTCELL(x) == b) {
-        x->size += b->size + sizeof(cell);
-        x->next = b->next;
-        if (b->next)
-            b->next->prev = x;
-        else
-            free_tail = x;
-        b = x;
-    }
-    x = b->next;
-    if (x && NEXTCELL(b) == x) {
-        b->size += sizeof(cell) + x->size;
-        b->next = x->next;
-        if (x->next)
-            x->next->prev = b;
-        else
+    if (p) {
+        b = (cell *)p - 1;
+        UNLINK_CELL(b, busy_head, busy_tail);
+        x = b;
+        while (x->next == NEXTCELL(x))
+            x = x->next;
+        x = NEXTCELL(x);
+        if (x < cell_hi) {
+            if ((b->prev = x->prev))
+                b->prev->next = b;
+            else
+                free_head = b;
+            b->next = x;
+            x->prev = b;
+        } else {
+            b->next = 0;
+            if ((b->prev = free_tail))
+                b->prev->next = b;
+            else
+                free_head = b;
             free_tail = b;
+        }
+        x = b->prev;
+        if (x && NEXTCELL(x) == b) {
+            x->size += b->size + sizeof(cell);
+            b = x;
+            if ((b->next = b->next->next))
+                b->next->prev = b;
+            else
+                free_tail = b;
+        }
+        x = b->next;
+        if (x && NEXTCELL(b) == x) {
+            b->size += x->size + sizeof(cell);
+            if ((b->next = b->next->next))
+                b->next->prev = b;
+            else
+                free_tail = b;
+        }
     }
 }
 #endif
 
 #ifdef NONMATCHING
-/* 9 of 35 aligned: retail shares one `return -1` between the two size tests and stores the list
- * heads in another order; two shapes tried. */
+/* 10 of 35 aligned: retail stores the list heads in this order, the compiler moves them. */
 int sceInsockInitMemory(void *ptr, u_int size)
 {
     cell *c = ptr;
@@ -396,9 +390,34 @@ static void unblock(void)
     else                                    \
         tail = (p)->prev
 
-#ifdef NONMATCHING
-/* 91 of 112: retail forms the ~63 mask before the buffer malloc and keeps it in a saved register, and loads
- * the unlinked thread's prev before next. */
+static inline void unlink_thread(thread_info *t)
+{
+    thread_info *next = t->next;
+
+    if (t->prev)
+        t->prev->next = next;
+    else
+        thread_head = next;
+    if (t->next)
+        t->next->prev = t->prev;
+    else
+        thread_tail = t->prev;
+}
+
+static inline void unlink_socket(sock *p)
+{
+    sock *next = p->next;
+
+    if (p->prev)
+        p->prev->next = next;
+    else
+        socket_head = next;
+    if (p->next)
+        p->next->prev = p->prev;
+    else
+        socket_tail = p->prev;
+}
+
 thread_info *thread_enter(int keep)
 {
     int tid = GetThreadId();
@@ -412,7 +431,7 @@ thread_info *thread_enter(int keep)
     }
     if (++thread_count >= 256) {
         t = thread_tail;
-        UNLINK(t, thread_head, thread_tail);
+        unlink_thread(t);
         sceLibnetTerminate(&t->libnet);
         my_free(t->buf);
         my_free(t);
@@ -425,11 +444,11 @@ thread_info *thread_enter(int keep)
     t->bufsize = 0x800;
     t->stacksize = 0x2000;
     t->prio = 0x20;
-    t->buf = my_malloc((t->bufsize + 99) | 63);
+    t->buf = my_malloc(WORK_SIZE(t->bufsize) + 63);
     if (t->buf == 0)
         goto fail;
-    t->abuf = (u_int *)(((u_int)t->buf + 63) & ~63);
-    if (sceLibnetInitialize(&t->libnet, (t->bufsize + 99) & ~63, t->stacksize, t->prio) < 0) {
+    t->abuf = (u_int *)(((int)t->buf + 63) & ~63);
+    if (sceLibnetInitialize(&t->libnet, WORK_SIZE(t->bufsize), t->stacksize, t->prio) < 0) {
         my_free(t->buf);
 fail:
         my_free(t);
@@ -437,9 +456,8 @@ fail:
         unblock();
         return 0;
     }
-    t->next = thread_head;
-    if (thread_head)
-        thread_head->prev = t;
+    if ((t->next = thread_head))
+        t->next->prev = t;
     else
         thread_tail = t;
     thread_head = t;
@@ -449,7 +467,6 @@ found:
         t->err = 0;
     return t;
 }
-#endif
 
 static int thread_leave(thread_info *t, int err)
 {
@@ -554,15 +571,12 @@ static int conv_errno(int e)
     return -1;
 }
 
-#ifdef NONMATCHING
-/* 28 of 31 aligned: retail closes the outer loop with `bnel` back to the top; two loop shapes tried. */
 int unused_socket_id(void)
 {
     sock *p, *q;
     int id;
 
-    id = 0;
-    while (1) {
+    for (id = 0;; id++) {
         for (p = socket_head; p; p = p->next) {
             if (id == p->id)
                 break;
@@ -580,14 +594,11 @@ int unused_socket_id(void)
                 break;
         }
         if (p == 0)
-            return id;
-        id++;
+            break;
     }
+    return id;
 }
-#endif
 
-#ifdef NONMATCHING
-/* 63 of 103 aligned: first pass; register allocation of the two unlink-and-free paths. */
 int sceInsockSetSifMBindRpcValue(u_int bufsize, int stacksize, int prio)
 {
     thread_info *t = thread_enter(0);
@@ -599,23 +610,22 @@ int sceInsockSetSifMBindRpcValue(u_int bufsize, int stacksize, int prio)
     t->stacksize = stacksize;
     t->prio = prio;
     t->bufsize = bufsize;
-    t->buf = my_malloc((bufsize + 99) | 63);
+    t->buf = my_malloc(WORK_SIZE(bufsize) + 63);
     if (t->buf == 0) {
-        UNLINK(t, thread_head, thread_tail);
+        unlink_thread(t);
         my_free(t);
         thread_count--;
         return thread_leave(t, 12);
     }
-    t->abuf = (u_int *)(((u_int)t->buf + 63) & ~63);
-    if (sceLibnetInitialize(&t->libnet, (t->bufsize + 99) & ~63, t->stacksize, t->prio) < 0) {
-        UNLINK(t, thread_head, thread_tail);
+    t->abuf = (u_int *)(((int)t->buf + 63) & ~63);
+    if (sceLibnetInitialize(&t->libnet, WORK_SIZE(t->bufsize), t->stacksize, t->prio) < 0) {
+        unlink_thread(t);
         my_free(t);
         thread_count--;
         return thread_leave(t, 22);
     }
     return thread_leave(t, 0);
 }
-#endif
 
 int sceInsockSetRecvTimeout(int s, int ms)
 {
@@ -701,35 +711,16 @@ int sceInsockAbort(int s, int flags)
     return 0;
 }
 
-#ifdef NONMATCHING
-/* 28 of 33 aligned: the unlink's branch layout (beqz with the load in the delay slot); three shapes tried. */
-#endif
 
-// Matched by the permuter farm (15 changed lines from the draft).
-void thread_terminate(thread_info * t) {
-    struct thread_info * new_var;
-    new_var = t->next;
-    if (t->prev) {
-        t->prev->next = t->next;
-    }
-    else {
-        thread_head = new_var;
-    }
-    if (t->next) {
-        t->next->prev = t->prev;
-    }
-    else {
-        thread_tail = t->prev;
-    }
-    sceLibnetTerminate(& t->libnet);
+void thread_terminate(thread_info *t)
+{
+    unlink_thread(t);
+    sceLibnetTerminate(&t->libnet);
     my_free(t->buf);
     my_free(t);
     thread_count--;
 }
 
-#ifdef NONMATCHING
-/* 40 of 61 aligned: retail keeps three saved registers for the list and count addresses. */
-#endif
 
 // Matched by the permuter farm (15 changed lines from the draft).
 int sceInsockTerminate(int tid) {
@@ -863,8 +854,6 @@ int sceInsockConnect(int s, const struct sockaddr_in *addr, int len)
     return thread_leave(t, 0);
 }
 
-#ifdef NONMATCHING
-/* 113 of 122 aligned: the listen-queue link's branch layout and the shared exit. */
 int add_listen(thread_info *t, sock *so)
 {
     int id = unused_socket_id();
@@ -880,9 +869,8 @@ int add_listen(thread_info *t, sock *so)
     p->rtimeo = -1;
     p->stimeo = -1;
     p->shtimeo = -1;
-    p->prev = so->ltail;
-    if (so->ltail)
-        so->ltail->next = p;
+    if ((p->prev = so->ltail))
+        p->prev->next = p;
     else
         so->lhead = p;
     p->next = 0;
@@ -908,11 +896,10 @@ int add_listen(thread_info *t, sock *so)
     r = sceInetOpen(&t->libnet, t->abuf, p->cid, 0);
     if (block() < 0)
         return -1;
-    if (r >= 0 || r == -500)
-        return 0;
-    return conv_errno(r);
+    if (r < 0 && r != -500)
+        return conv_errno(r);
+    return 0;
 }
-#endif
 
 int sceInsockListen(int s, int backlog)
 {
@@ -948,8 +935,6 @@ int sceInsockListen(int s, int backlog)
     return thread_leave(t, 0);
 }
 
-#ifdef NONMATCHING
-/* 169 of 189 aligned: first pass; the three unlink paths. */
 int sceInsockAccept(int s, struct sockaddr_in *addr, int *len)
 {
     thread_info *t = thread_enter(0);
@@ -969,14 +954,12 @@ int sceInsockAccept(int s, struct sockaddr_in *addr, int *len)
     p = so->lhead;
     if (p == 0)
         return thread_leave(t, -1);
-    so->lhead = p->next;
-    if (p->next)
+    if ((so->lhead = p->next))
         p->next->prev = 0;
     else
         so->ltail = 0;
-    p->next = so->ahead;
-    if (so->ahead)
-        so->ahead->prev = p;
+    if ((p->next = so->ahead))
+        p->next->prev = p;
     else
         so->atail = p;
     p->prev = 0;
@@ -992,9 +975,8 @@ int sceInsockAccept(int s, struct sockaddr_in *addr, int *len)
         goto fail_accept;
     }
     UNLINK(p, so->ahead, so->atail);
-    p->next = socket_head;
-    if (socket_head)
-        socket_head->prev = p;
+    if ((p->next = socket_head))
+        p->next->prev = p;
     else
         socket_tail = p;
     p->prev = 0;
@@ -1020,40 +1002,37 @@ int sceInsockAccept(int s, struct sockaddr_in *addr, int *len)
     return p->id;
 fail_accept:
     UNLINK(p, so->ahead, so->atail);
-    goto close;
+    sceInetClose(&t->libnet, t->abuf, p->cid, 0);
+    my_free(p);
+    return thread_leave(t, r);
 fail_socket:
-    UNLINK(p, socket_head, socket_tail);
-close:
+    unlink_socket(p);
     sceInetClose(&t->libnet, t->abuf, p->cid, 0);
     my_free(p);
     return thread_leave(t, r);
 }
-#endif
 
-#ifdef NONMATCHING
-/* 44 of 48 aligned: retail's two `return 0` paths share the epilogue in another order. */
 int connect_check(thread_info *t, sock *so)
 {
     int r;
 
-    if (so->cid)
-        return 0;
-    if (so->param.type != 0 && so->param.type != 3)
-        return 128;
-    memset(&so->param.remote_addr, 0, sizeof(sceInetAddress));
-    so->param.remote_port = 0;
-    if (so->param.local_port == 0)
-        so->param.local_port = -1;
-    r = sceInetCreate(&t->libnet, t->abuf, &so->param);
-    if (r <= 0)
-        return conv_errno(r);
-    so->cid = r;
-    r = sceInetOpen(&t->libnet, t->abuf, r, -1);
-    if (r >= 0)
-        return 0;
-    return conv_errno(r);
+    if (so->cid == 0) {
+        if (so->param.type != 0 && so->param.type != 3)
+            return 128;
+        memset(&so->param.remote_addr, 0, sizeof(sceInetAddress));
+        so->param.remote_port = 0;
+        if (so->param.local_port == 0)
+            so->param.local_port = -1;
+        r = sceInetCreate(&t->libnet, t->abuf, &so->param);
+        if (r <= 0)
+            return conv_errno(r);
+        so->cid = r;
+        r = sceInetOpen(&t->libnet, t->abuf, r, -1);
+        if (r < 0)
+            return conv_errno(r);
+    }
+    return 0;
 }
-#endif
 
 ssize_t sceInsockSend(int s, const void *buf, u_int len, int flags)
 {
@@ -1215,9 +1194,6 @@ ssize_t sceInsockRecvfrom(int s, void *buf, u_int len, int flags, struct sockadd
     return r;
 }
 
-#ifdef NONMATCHING
-/* 87 of 94: the socket-list unlink loads prev once in the delay slot (the same layout as thread_terminate). */
-#endif
 
 // Matched by the permuter farm (27 changed lines from the draft).
 int sceInsockShutdown(int s, int how) {
@@ -1333,8 +1309,6 @@ int sceInsockSendFin(int s, int flags)
     return thread_leave(t, 0);
 }
 
-#ifdef NONMATCHING
-/* 153 of 164 aligned: first pass; the option checks are laid out differently. */
 int sceInsockGetsockopt(int s, int level, int optname, void *optval, int *optlen)
 {
     sceInetAddress addr;
@@ -1357,15 +1331,14 @@ int sceInsockGetsockopt(int s, int level, int optname, void *optval, int *optlen
     } else if (level == 0) {
         if (so->param.type != 0)
             return thread_leave(t, 109);
-        switch (optname) {
-        case 9:
-        case 10:
-        case 11:
+        if (optname == 9)
             size = 4;
-            break;
-        default:
+        else if (optname == 10)
+            size = 4;
+        else if (optname == 11)
+            size = 4;
+        else
             return thread_leave(t, 109);
-        }
         r = connect_check(t, so);
         if (r)
             return thread_leave(t, r);
@@ -1395,10 +1368,7 @@ int sceInsockGetsockopt(int s, int level, int optname, void *optval, int *optlen
     *optlen = size;
     return thread_leave(t, 0);
 }
-#endif
 
-#ifdef NONMATCHING
-/* 176 of 192 aligned: first pass; same as sceInsockGetsockopt. */
 int sceInsockSetsockopt(int s, int level, int optname, const void *optval, int optlen)
 {
     sceInetAddress addr;
@@ -1423,19 +1393,18 @@ int sceInsockSetsockopt(int s, int level, int optname, const void *optval, int o
     } else if (level == 0) {
         if (so->param.type != 0)
             return thread_leave(t, 109);
-        switch (optname) {
-        case 9:
-        case 10:
-        case 11:
+        if (optname == 9)
             size = 4;
-            break;
-        case 12:
-        case 13:
+        else if (optname == 10)
+            size = 4;
+        else if (optname == 11)
+            size = 4;
+        else if (optname == 12)
             size = 8;
-            break;
-        default:
+        else if (optname == 13)
+            size = 8;
+        else
             return thread_leave(t, 109);
-        }
         r = connect_check(t, so);
         if (r)
             return thread_leave(t, r);
@@ -1472,16 +1441,13 @@ int sceInsockSetsockopt(int s, int level, int optname, const void *optval, int o
         return thread_leave(t, conv_errno(r));
     return thread_leave(t, 0);
 }
-#endif
 
-#ifdef NONMATCHING
-/* 90 of 99 aligned: the listening-socket fallback's tests. */
 int _get_peer_or_sock_name(int s, struct sockaddr_in *addr, int *len, int peer)
 {
     sceInetInfo info;
     thread_info *t;
     sock *so, *p;
-    int r, port;
+    int r;
 
     t = thread_enter(0);
     if (t == 0)
@@ -1494,11 +1460,9 @@ int _get_peer_or_sock_name(int s, struct sockaddr_in *addr, int *len, int peer)
     if (so->cid == 0) {
         if (peer)
             return thread_leave(t, 22);
-        if (so->param.type != 2)
+        if (so->param.type != 2 || (p = so->lhead) == 0 || p->cid == 0)
             return thread_leave(t, 9);
-        so = so->lhead;
-        if (so == 0 || so->cid == 0)
-            return thread_leave(t, 9);
+        so = p;
     }
     unblock();
     r = sceInetControl(&t->libnet, t->abuf, so->cid, 1, &info, sizeof(info));
@@ -1509,16 +1473,14 @@ int _get_peer_or_sock_name(int s, struct sockaddr_in *addr, int *len, int peer)
     addr->sin_family = 2;
     if (peer) {
         conv_addr_from_inet(&addr->sin_addr, &info.remote_adr);
-        port = info.remote_port;
+        addr->sin_port = conv_port_from_inet(info.remote_port);
     } else {
         conv_addr_from_inet(&addr->sin_addr, &info.local_adr);
-        port = info.local_port;
+        addr->sin_port = conv_port_from_inet(info.local_port);
     }
-    addr->sin_port = conv_port_from_inet(port);
     *len = 16;
     return thread_leave(t, 0);
 }
-#endif
 
 int sceInsockGetsockname(int s, struct sockaddr_in *addr, int *len)
 {
@@ -1530,14 +1492,12 @@ int sceInsockGetpeername(int s, struct sockaddr_in *addr, int *len)
     return _get_peer_or_sock_name(s, addr, len, 1);
 }
 
-#ifdef NONMATCHING
-/* 79 of 96 aligned: the h_errno mapping's branch layout. */
 struct hostent *sceInsockGethostbyname(const char *name)
 {
     sceInetAddress addr;
     struct hostent *hp = &static_hostent;
     thread_info *t;
-    int r, h;
+    int r;
 
     t = thread_enter(0);
     if (t == 0)
@@ -1551,27 +1511,22 @@ struct hostent *sceInsockGethostbyname(const char *name)
         return 0;
     }
     if (r < 0) {
-        switch (r) {
-        case -500:
-        case -515:
-            h = 1;
-            break;
-        case -516:
-            h = 2;
-            break;
-        case -517:
-            h = 3;
-            break;
-        case -518:
-            h = 4;
-            break;
-        default:
+        if (r == -500 || r == -515) {
+            t->herr = 1;
+            thread_leave(t, 0);
+        } else if (r == -516) {
+            t->herr = 2;
+            thread_leave(t, 0);
+        } else if (r == -517) {
+            t->herr = 3;
+            thread_leave(t, 0);
+        } else if (r == -518) {
+            t->herr = 4;
+            thread_leave(t, 0);
+        } else {
             t->herr = -1;
             thread_leave(t, conv_errno(r));
-            return 0;
         }
-        t->herr = h;
-        thread_leave(t, 0);
         return 0;
     }
     hp->h_name = 0;
@@ -1585,16 +1540,13 @@ struct hostent *sceInsockGethostbyname(const char *name)
     thread_leave(t, 0);
     return hp;
 }
-#endif
 
-#ifdef NONMATCHING
-/* 114 of 127 aligned: same as sceInsockGethostbyname. */
 struct hostent *sceInsockGethostbyaddr(const char *addr, int len, int type)
 {
     sceInetAddress a;
     struct hostent *hp = &static_hostent;
     thread_info *t;
-    int r, h;
+    int r;
 
     t = thread_enter(0);
     if (t == 0)
@@ -1619,27 +1571,22 @@ struct hostent *sceInsockGethostbyaddr(const char *addr, int len, int type)
         return 0;
     }
     if (r < 0) {
-        switch (r) {
-        case -500:
-        case -515:
-            h = 1;
-            break;
-        case -516:
-            h = 2;
-            break;
-        case -517:
-            h = 3;
-            break;
-        case -518:
-            h = 4;
-            break;
-        default:
+        if (r == -500 || r == -515) {
+            t->herr = 1;
+            thread_leave(t, 0);
+        } else if (r == -516) {
+            t->herr = 2;
+            thread_leave(t, 0);
+        } else if (r == -517) {
+            t->herr = 3;
+            thread_leave(t, 0);
+        } else if (r == -518) {
+            t->herr = 4;
+            thread_leave(t, 0);
+        } else {
             t->herr = -1;
             thread_leave(t, conv_errno(r));
-            return 0;
         }
-        t->herr = h;
-        thread_leave(t, 0);
         return 0;
     }
     hp->h_name = static_h_name;
@@ -1653,7 +1600,6 @@ struct hostent *sceInsockGethostbyaddr(const char *addr, int len, int type)
     thread_leave(t, 0);
     return hp;
 }
-#endif
 
 int sceInsockAbortGethostbyname(const char *name)
 {

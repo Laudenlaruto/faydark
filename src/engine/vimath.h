@@ -468,6 +468,9 @@ public:
     VISphere() { r = 0.0f; }
 #endif
     int Init(const class VIBBox &box);
+#ifdef VISPHERE_POINTS
+    int Init(const VIVect3 &a, const VIVect3 &b, const VIVect3 &c);
+#endif
     int PointInSolid(const VIVect3 &p) const;
 };
 

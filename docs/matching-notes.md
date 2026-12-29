@@ -1190,3 +1190,6 @@ inline of its own (`area(r)`).
 
 - A `const int` parameter of an inline function is inserted like a literal; a plain `int` parameter stays a variable in front of the loop (setCamera).
 - Fields inside an anonymous union are scheduled differently from plain shorts; `list[n]` in the condition and again in the body keeps both loads, a walking pointer merges them.
+
+- Check the content of a draft before calling the difference "only registers": displayItemStats and shopUnpackToGrid had such notes and real mistakes behind them.
+- One variable shared by several blocks gets another register priority than one per block. Declaration order gives the stack slots, assignment order the instructions.

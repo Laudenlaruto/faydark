@@ -250,6 +250,54 @@ def move_statics(chunks):
             target[k:k] = block
 
 
+def shared_guards(chunks, addrs: dict[str, int]):
+    """The guard word of a function's static object (`_$tmp_0.721`) that several functions use (an inline function with a static in
+    it: ByteStream's constructors): retail has it once, under a number of its own (it counts the names of the unit's headers) and
+    with its address behind it when several files have that number. It is the guard whose address the function's retail code builds."""
+    name = re.compile(r"(?<![\w$.])(_\$tmp_\d+\.\d+)(?![\w$.])")
+    users: dict[str, set[int]] = {}
+    for ci, (_, body) in enumerate(chunks):
+        for l in body:
+            for n in name.findall(l):
+                users.setdefault(n, set()).add(ci)
+    shared = {n for n, u in users.items() if len(u) > 1 and n not in addrs}
+    known = [s for s in addrs if re.fullmatch(r"_\$tmp_\d+\.\d+(_[0-9A-F]{8})?", s)]
+    elf = ROOT / "iso" / "SLUS_205.65"
+    if not shared or not elf.exists():
+        return
+    sys.path.insert(0, str(ROOT / "tools"))
+    from place_data import Retail
+    retail, order = Retail(elf), sorted(set(addrs.values()))
+    for ci, (func, body) in enumerate(chunks):
+        mine = [n for n in users if ci in users[n]]  # with two of them the code alone does not tell which is which
+        if len(mine) != 1 or mine[0] not in shared or func not in addrs:
+            continue
+        start = addrs[func]
+        end = next((a for a in order if a > start), start + 0x4000)
+        high, built = {}, set()
+        for a in range(start, end, 4):
+            w = retail.word(a)
+            op, rs, rt, imm = w >> 26, (w >> 21) & 31, (w >> 16) & 31, (w & 0xFFFF) - ((w & 0x8000) << 1)
+            if op == 15:
+                high[rt] = (w & 0xFFFF) << 16
+            elif op in (9, 35, 43) and rs in high:  # addiu, lw, sw
+                built.add((high[rs] + imm) & 0xFFFFFFFF)
+        for n in mine:
+            hit = [s for s in known if addrs[s] in built]
+            if len(hit) != 1:
+                continue
+            out, skip = [], False
+            for l in body:
+                if re.match(rf"\s*{re.escape(n)}:\s*$", l) or re.match(rf"\s*\.(type|size)\s+{re.escape(n)}\b", l):
+                    skip = l.strip().endswith(":")  # the definition goes: retail's own is used
+                    continue
+                if skip and re.match(r"\s*\.(word|space|half|byte)\b", l):
+                    continue
+                skip = False
+                out.append(name.sub(lambda m: hit[0] if m.group(1) == n else m.group(1), l))
+            body[:] = out
+
+
 def move_eh_entries(chunks, leftovers):
     """Each function gets a copy of the exception-table entries its code refers to (-fexceptions: a cleanup
     calls __rethrow with the address of its entry, `lui/addiu $LRTHn`: libio's constructors, operator new).
@@ -370,6 +418,7 @@ def split_functions(asm: str, stem: str):
     # retail versions in the disassembled data are used instead
     move_literals(chunks)
     move_statics(chunks)
+    shared_guards(chunks, retail_addresses())
     move_eh_entries(chunks, pending)
     chunks = [(name, own_sections(body)) for name, body in chunks]
     renames = retail_static_names(chunks, retail_addresses())

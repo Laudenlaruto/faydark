@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Sony network library, splash effects, flora; shared guards of static objects
+- Matched (20): sceInsockInetAton, sceInsockInetNetwork, thread_enter, unused_socket_id, sceInsockSetSifMBindRpcValue, add_listen, sceInsockAccept, connect_check, sceInsockGetsockopt, sceInsockSetsockopt, _get_peer_or_sock_name, sceInsockGethostbyname, sceInsockGethostbyaddr, BufferedRead__6VIFilePvi, CreateFloraInsts__19VIRadialFloraSystemi, _GLOBAL_$I$VISplashFxProcess__Fi, Init__8VISphereRC7VIVect3N21, Intersects__C6VIBBoxRC7VIVect3T1, __static_initialization_and_destruction_0_01006BD0, VISplashFxProcess__Fi.
+- tools/eecc.py: a guard word that several functions of a file share is the one whose address their retail code builds, whatever number our compiler gives it (the ByteStream functions).
+
 ## 2026-12-29 (interactive): Video decoder, vector library, frames and bars of the interface
 - Matched (30): _csc_storeRefImage, _id2type, _PES_packet, _motionComp0, _doMC, _waitBdecOut, _slice0, _decMB0, _ipuVdec, _updateRefImage, _cpr8, _type2id, _getPtsDtsFlags, sceGifPkRefLoadImage, sceVu0RotMatrix, sceVu0CameraMatrix, sceVu0NormalLightMatrix, sceVu0LightColorMatrix, sceVu0ViewScreenMatrix, sceVu0DropShadowMatrix, sceVu0CopyVectorXYZ, Clear__8VILoader, BlitFillFrame__4VIUIG8VIVect2IT1G14VIUIFrameParam9VIUITexId16VIAlphaBlendModefUc, BlitFillStuddedFrame__4VIUIG8VIVect2IT1G14VIUIFrameParamT39VIUITexIdii16VIAlphaBlendModefUc, BlitHorz__4VIUIG8VIVect2I9VIUITexIdi16VIAlphaBlendModefUi, BlitRect__4VIUI9VIUITexIdG8VIVect2IT216VIAlphaBlendModef, BlitVertBar__4VIUIG8VIVect2I9VIUITexIdN22i16VIAlphaBlendModef, BlitVert__4VIUIG8VIVect2I9VIUITexIdi16VIAlphaBlendModefUi, FrameFillRectangle__4VIUIPC8VIVect2I, FrameRectangle__4VIUIPC8VIVect2IPC10VIColor32Fi.
 

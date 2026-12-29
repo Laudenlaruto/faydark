@@ -80,15 +80,13 @@ u_int sceInsockInetAddr(const char *cp)
     return 0xffffffff;
 }
 
-#ifdef NONMATCHING
-/* 117 of 130 aligned: retail keeps n and the parts pointer in each other's registers, and loads the
- * character once for the switch and once for isspace. */
 int sceInsockInetAton(const char *cp, struct in_addr *addr)
 {
     int gotend, n, err;
     u_int parts[4], *pp;
     u_int val;
     char *c, *endptr;
+    u_char ch;
 
     c = (char *)cp;
     gotend = 0;
@@ -101,21 +99,22 @@ int sceInsockInetAton(const char *cp, struct in_addr *addr)
             return 0;
         if (endptr == c)
             return 0;
-        *pp = val;
         c = endptr;
+        *pp = val;
+        ch = *c;
         switch (*c) {
         case '.':
             if (n == 3)
                 return 0;
-            n++;
             c++;
             pp++;
+            n++;
             break;
         case '\0':
             gotend = 1;
             break;
         default:
-            if (ISSPACE((u_char)*c)) {
+            if (ISSPACE(ch)) {
                 gotend = 1;
                 break;
             }
@@ -145,7 +144,6 @@ int sceInsockInetAton(const char *cp, struct in_addr *addr)
         addr->s_addr = sceInsockHtonl(val);
     return 1;
 }
-#endif
 
 u_int sceInsockInetLnaof(struct in_addr in)
 {
@@ -186,9 +184,12 @@ u_int sceInsockInetNetof(struct in_addr in)
     return (i & 0xffffff00) >> 8;
 }
 
-#ifdef NONMATCHING
-/* 75 of 111 aligned: retail's hex-digit test reads a register that is never set in the function (a
- * loop-invariant isdigit of it is hoisted), so Sony's ctype macro here is not plain C; not reproduced. */
+/* ctype.h's macros, with a local each: isxdigit takes isdigit of its own _c, which so reads the new, unset one */
+#define isdigit(c) ({ u_char _c = (c); (u_char)(_c - '0') < 10; })
+#define islower(c) ({ u_char _c = (c); (u_char)(_c - 'a') < 26; })
+#define isxdigit(c) ({ u_char _c = (c); isdigit(_c) || (u_char)(_c - 'a') < 6 || (u_char)(_c - 'A') < 6; })
+#define isspace(c) ({ u_char _c = (c); (u_char)(_c - 9) < 5 || _c == ' '; })
+
 u_int sceInsockInetNetwork(const char *cp)
 {
     u_int val, base, n, i;
@@ -207,13 +208,13 @@ again:
         cp++;
     }
     while ((c = *cp) != 0) {
-        if (ISDIGIT((u_char)c)) {
+        if (isdigit(c)) {
             val = val * base + (c - '0');
             cp++;
             continue;
         }
-        if (base == 16 && (ISDIGIT((u_char)c) || (u_char)((u_char)c - 'a') < 6 || (u_char)((u_char)c - 'A') < 6)) {
-            val = (val << 4) + (c + 10 - (ISLOWER((u_char)c) ? 'a' : 'A'));
+        if (base == 16 && isxdigit(c)) {
+            val = (val << 4) + (c + 10 - (islower(c) ? 'a' : 'A'));
             cp++;
             continue;
         }
@@ -226,7 +227,7 @@ again:
         cp++;
         goto again;
     }
-    if (*cp && !ISSPACE((u_char)*cp))
+    if (*cp && !isspace(*cp))
         return 0xffffffff;
     *pp++ = val;
     n = pp - parts;
@@ -236,4 +237,3 @@ again:
     }
     return val;
 }
-#endif

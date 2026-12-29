@@ -4,7 +4,9 @@ struct sceCdlFILE {
     unsigned int lsn;           // 0x00
     unsigned int size;          // 0x04
 };
-struct sceCdRMode;
+struct sceCdRMode {
+    unsigned char trycount, spindlctrl, datapattern, pad;
+};
 
 extern "C" {
 int printf(const char *format, ...);
@@ -29,7 +31,9 @@ public:
     int BufferFlush();
     int BufferedSeek(long offset, SeekOrigin origin);
     void BufferClear();
+    int BufferedRead(void *to, int count);
     int BufferedReadCopy(void *to, int size);
+    int CDSync(int mode);
     int CDSearchFile(sceCdlFILE *file, const char *name);
     int CDRead(unsigned int sector, unsigned int count, void *buffer, sceCdRMode *mode);
 
@@ -37,12 +41,14 @@ public:
 
     int file;                   // 0x00
     int f4;
-    int f8;
+    int f8;                     // 0x08: a read went over the end
     long position;              // 0x10
     long filePosition;          // 0x18
-    int unknown20[11];
+    int unknown20[10];
+    unsigned int lsn;           // 0x48
     unsigned int size;          // 0x4C
-    int unknown50[8];
+    int unknown50[7];
+    sceCdRMode mode;            // 0x6C
     int reading;                // 0x70
     unsigned int sector;        // 0x74
     unsigned int sectorCount;   // 0x78
@@ -52,7 +58,8 @@ public:
     long dirtyStart;            // 0x90
     long dirtyEnd;              // 0x98
     long bufferOffset;          // 0xA0
-    int unknownA8[2];
+    int last;                   // 0xA8: the end of the file is in the buffer
+    int unknownAC;
     long bufferSize;            // 0xB0
     int fB8;
     char *buffer;               // 0xBC
@@ -78,6 +85,115 @@ int VIFile::BufferFlush()
         }
     }
     return 0;
+}
+
+// What is in the buffer; then the sector in which the place is, whole sectors 16 at a time, and at last up to 16 into the buffer.
+int VIFile::BufferedRead(void *to, int count)
+{
+    int sector, sectors, copied, done;
+
+    f8 = 0;
+    copied = BufferedReadCopy(to, count);
+    done = copied;
+    count -= copied;
+    if (count == 0)
+        return copied;
+    if (last) {
+        f8 = 1;
+        return copied;
+    }
+    if (position % 2048) {
+        BufferFlush();
+        BufferClear();
+        sector = position / 2048;
+        bufferPosition = sector * 2048;
+        bufferOffset = position - sector * 2048;
+        if (CDSync(0))
+            return -1;
+        if (!CDRead(sector + lsn, 1, buffer, &mode))
+            return -1;
+        if (CDSync(0))
+            return -1;
+        long left = size - bufferPosition;
+        if (left < 2048) {
+            bufferSize = left;
+            last = 1;
+        } else {
+            bufferSize = 2048;
+            last = 0;
+        }
+        copied = BufferedReadCopy((char *)to + done, count);
+        done += copied;
+        count -= copied;
+        if (count == 0)
+            return done;
+        if (last) {
+            f8 = 1;
+            return done;
+        }
+    }
+    if (count > 2048) {
+        BufferFlush();
+        BufferClear();
+        long left = size - position;
+        sector = position / 2048;
+        sectors = (left < count ? left : count) / 2048;
+        while (sectors > 0) {
+            int run = sectors > 16 ? 16 : sectors;
+            sectors -= run;
+            if (CDSync(0))
+                return -1;
+            if (!CDRead(sector + lsn, run, buffer, &mode))
+                return -1;
+            if (CDSync(0))
+                return -1;
+            bufferPosition = sector * 2048;
+            bufferOffset = position - sector * 2048;
+            bufferSize = run * 2048;
+            sector += run;
+            copied = BufferedReadCopy((char *)to + done, count);
+            done += copied;
+            count -= copied;
+        }
+        if (count == 0)
+            return done;
+    }
+    BufferFlush();
+    BufferClear();
+    if (position != size) {
+        long rest = (size - position) / 2048;
+        sector = position / 2048;
+        sectors = rest > 16 ? 16 : rest < 1 ? 1 : rest;
+        bufferPosition = sector * 2048;
+        bufferOffset = position - sector * 2048;
+        if (CDSync(0))
+            return -1;
+        if (!CDRead(sector + lsn, sectors, buffer, &mode))
+            return -1;
+        if (CDSync(0))
+            return -1;
+        long left = size - position;
+        if (left < sectors * 2048) {
+            bufferSize = left;
+            last = 1;
+        } else {
+            bufferSize = sectors * 2048;
+            last = 0;
+        }
+        copied = BufferedReadCopy((char *)to + done, count);
+        done += copied;
+        count -= copied;
+        if (count == 0)
+            return done;
+        if (last) {
+            f8 = 1;
+            return done;
+        }
+    } else {
+        f8 = 1;
+        return done;
+    }
+    return done;
 }
 
 int VIFile::BufferedSeek(long offset, SeekOrigin origin)

@@ -134,7 +134,7 @@ ordinary loads, moves or arithmetic, and nothing to hold a register.
 
 | File | Library | Functions |
 |---|---|---|
-| `libpkt_gif.c` | libpkt (GIF packets) | 12/12 |
+| `libpkt_gif.c` | libpkt (GIF packets) | 13/13 |
 | `waitdma.c` | libdma | 19/19 |
 | `supplement_crt0.c` | libkernl (startup, syscall table) | 6/10 (4 are syscall stubs) |
 | `timer.c` | libkernl (timers, alarms) | 21 matched, the rest drafts |
@@ -159,10 +159,18 @@ ordinary loads, moves or arithmetic, and nothing to hold a register.
 | `libcdvd.c` | libcdvd (init, callbacks, N commands, reads) | 6/23 (13 first-pass drafts; 4 are asm: $gp) |
 | `libipu.c`, `ipuinit.c` | libipu | 6/7 (sceIpuInit is a draft) |
 | `libmpeg.c` (+ `mpeg_struct.inc`) | libmpeg (decoder object, picture loop) | 35/36 (1 draft) |
+<<<<<<< ours
 | `libmpegdec.c` (+ `mpeg_local.inc`) | libmpeg (bit reader, picture headers, motion vectors, output) | 35/47 (2 drafts, 10 to do; 18 more are MMI blocks) |
 | `libmpegseq.c` | libmpeg (errors, sequence headers, feeding the IPU) | 19/21 (1 draft, `_initSeq` to do) |
 | `libmpegcsc.c` | libmpeg (colour conversion) | 4/5 (`_csc_storeRefImage` to do) |
 | `libmpegdemux.c` | libmpeg (program stream) | 11/15 (1 draft, 3 to do) |
+=======
+| `libmpegdec.c` (+ `mpeg_local.inc`) | libmpeg (bit reader, picture headers, motion vectors, output) | 44/47 (3 drafts; 18 more are MMI blocks) |
+| `libmpegseq.c` | libmpeg (errors, sequence headers, feeding the IPU) | 19/21 (2 drafts) |
+| `libmpegcsc.c` | libmpeg (colour conversion) | 5/5 |
+| `libmpegdemux.c` | libmpeg (program stream) | 14/15 (1 draft) |
+| `libvu0.c` | libvu0 (the functions that are ordinary C) | 7/42 (35 are asm) |
+>>>>>>> theirs
 | `netglue.c` | netglue (BSD names over libinsck) | 33/33 |
 | `inet_addr.c`, `inet_ntoa.c`, `inet_ntop.c` | libinsck (address helpers, BSD/ISC) | 9/11 (inet_aton and inet_network are drafts) |
 | `libinsck.c` | libinsck (socket layer over libnet) | 35/52 (17 drafts) |
