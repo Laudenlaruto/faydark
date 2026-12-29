@@ -1223,3 +1223,6 @@ inline of its own (`area(r)`).
 - The scheduler of this compiler counts the memory accesses in a straight run: the first store that finds more than 32 waiting becomes a barrier for every access around it. One access more or less in front moves the barrier and changes order and registers far behind. Suspect it when a long run of loads and stores goes wrong far from the real difference; build/t/search/memc.py prints the count (getNewRotAndPos lacks 4 in front, getTweeks 2).
 
 - A constant that is only compared, but loaded long before the comparison, comes from a variable that holds it (CalcRadialLoc).
+
+- Merging partial classes: compare the compiler's own offsets before and after (finds classes counted from a wrong base size); the argument of a destructor call tells a base (0) from a member (2); replace enumerators by value, not by name; a renamed field can meet a parameter of the same name (`length = length` compiles).
+- Still written out in three engine files or more: about 250 classes. Order for later: pads, sound, string table, material and surface; private container texts; GUI and windows; collision, particles, spell effects; sprites; VIESFParse; VIRaster, VIScene, VICamera, VIWorld and VIStation last.

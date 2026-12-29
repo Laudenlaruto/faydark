@@ -6,12 +6,12 @@
 #include "vimap.h"
 #include "vimath.h"
 #include "vicolor.h"
+#include "vidictionary.h"
 
 class VIScene;
 class VIWorld;
 class VIRaster;
 class VISoundDevice;
-class VIDictionary;
 class VILoader;
 class VICollSphere;
 class VICollRay;
@@ -22,13 +22,6 @@ enum VISpriteType {
     VISPRITE_SIMPLE = 1, VISPRITE_POINT, VISPRITE_SKIN, VISPRITE_HSPRITE, VISPRITE_CSPRITE, VISPRITE_NAME, VISPRITE_LOD, VISPRITE_LIGHT,
     VISPRITE_SOUND, VISPRITE_PARTICLE, VISPRITE_GROUP, VISPRITE_STREAMAUDIO, VISPRITE_FLORA, VISPRITE_EFFECTVOLUME
 };
-enum VIResourceType {
-    VIRESOURCE_SURFACE = 1, VIRESOURCE_MATERIAL, VIRESOURCE_PALETTE, VIRESOURCE_SPRITE, VIRESOURCE_HSPRITE, VIRESOURCE_ANIMATION,
-    VIRESOURCE_CSPRITE, VIRESOURCE_REFMAP, VIRESOURCE_9, VIRESOURCE_COLLBUFFER, VIRESOURCE_PRIMBUFFER, VIRESOURCE_FONT, VIRESOURCE_13,
-    VIRESOURCE_SOUND, VIRESOURCE_15, VIRESOURCE_16, VIRESOURCE_17, VIRESOURCE_19 = 19, VIRESOURCE_20, VIRESOURCE_STATICLIGHTING = 22,
-    VIRESOURCE_23, VIRESOURCE_24, VIRESOURCE_25, VIRESOURCE_26
-};
-
 class VICamera;
 
 // Which actors are left out.
@@ -521,14 +514,6 @@ public:
     int IsComplete(int transfer);
 };
 
-class VIResource {
-public:
-    VIResource() { users = 0; id = 0; }
-
-    int id;                     // 0x00
-    int users;                  // 0x04
-};
-
 class VIHSpriteAnim : public VIResource {
 public:
     ~VIHSpriteAnim();
@@ -612,13 +597,6 @@ public:
     int CreateMaterial(int hold);
     VIMaterial *Material(int index);
     int SetPreTranslations(int count, VIVect3 *translations, const VIVect3 &from);
-};
-
-class VIDictionary {
-public:
-    int Find(unsigned int id, VIResourceType &type, int &index);
-    int FindTyped(unsigned int id, VIResourceType type, int &index);
-    int Remove(VIResource &resource);
 };
 
 class VIScene {

@@ -433,7 +433,7 @@ int VIESFParse::ParseLODSpriteObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_LOD_SPRITE)
+        if (resource != VIRESOURCE_LODSPRITE)
             return -1;
         file->ReadEnd();
         return index;
@@ -442,7 +442,7 @@ int VIESFParse::ParseLODSpriteObj()
     if (index < 0)
         return -1;
     VILODSprite *sprite = (VILODSprite *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_LOD_SPRITE, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_LODSPRITE, index) < 0)
         return -1;
     sprite->bounds = box;
     sprite->sphere.Init(box);
@@ -484,7 +484,7 @@ int VIESFParse::ParseSoundSpriteObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_SOUND_SPRITE)
+        if (resource != VIRESOURCE_SOUNDSPRITE)
             return -1;
         file->ReadEnd();
         return index;
@@ -493,7 +493,7 @@ int VIESFParse::ParseSoundSpriteObj()
     if (index < 0)
         return -1;
     VISoundSprite *sprite = (VISoundSprite *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_SOUND_SPRITE, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_SOUNDSPRITE, index) < 0)
         return -1;
     sprite->SetRadius(radius);
     sprite->volume = volume;
@@ -529,7 +529,7 @@ int VIESFParse::ParseParticleSpriteObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_PARTICLE_SPRITE)
+        if (resource != VIRESOURCE_PARTICLESPRITE)
             return -1;
         file->ReadEnd();
         return index;
@@ -538,7 +538,7 @@ int VIESFParse::ParseParticleSpriteObj()
     if (index < 0)
         return -1;
     VIParticleSprite *sprite = (VIParticleSprite *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_PARTICLE_SPRITE, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_PARTICLESPRITE, index) < 0)
         return -1;
     sprite->SetRadius(1.0f);
     sprite->flags = flags;
@@ -709,7 +709,7 @@ int VIESFParse::ParseEffectVolumeSpriteObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_EFFECT_VOLUME)
+        if (resource != VIRESOURCE_EFFECTVOLUME)
             return -1;
         file->ReadEnd();
         return index;
@@ -718,7 +718,7 @@ int VIESFParse::ParseEffectVolumeSpriteObj()
     if (index < 0)
         return -1;
     VIEffectVolumeSprite *sprite = (VIEffectVolumeSprite *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_EFFECT_VOLUME, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_EFFECTVOLUME, index) < 0)
         return -1;
     sprite->Init(box);
     if (file->ReadBegin(type, version) < 0)

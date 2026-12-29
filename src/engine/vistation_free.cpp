@@ -1,11 +1,12 @@
 // VIStation: letting go, the end of the licence, and sounds that repeat. The classes are partial.
+#include "vifader.h"
+#include "vidictionary.h"
 
 extern "C" {
 void printf(const char *format, ...);
 unsigned int VIHashResourceID(const char *name);
 }
 
-enum VIResourceType {};
 enum VISOUNDCLASS {};
 
 class VIWnd {
@@ -25,13 +26,7 @@ public:
     int Play(int sound, int priority, VISOUNDCLASS type);
     int SetVolume(int handle, float volume);
 };
-class VIDictionary {
-public:
-    void Clear();
-    int Find(unsigned int id, VIResourceType &type, int &index);
-};
 class VICollide { public: void Close(); };
-class VIFader { public: void Free(); };
 class VIRaster { public: void Close(); };
 class VIGUIObject { public: static void CleanUp(); };
 class VIWindowManager { public: void Free(); };

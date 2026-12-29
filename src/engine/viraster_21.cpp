@@ -2,14 +2,7 @@
 #include "vicontainers.h"
 #include "vimath.h"
 #include "vicolor.h"
-
-class VIResource {
-public:
-    VIResource() { users = 0; id = 0; }
-
-    int id;                     // 0x00
-    int users;                  // 0x04
-};
+#include "vidictionary.h"
 
 struct VIQWord {
     long low, high;

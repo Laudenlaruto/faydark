@@ -5,47 +5,12 @@
 #define VIBBOX_CTOR
 #include "vimath.h"
 #include "vicolor.h"
+#include "vidictionary.h"
+#include "viobjfile.h"
 
 extern "C" float powf(float x, float y);
 
-enum VIResourceType {
-    RESOURCE_TEXTURE = 1,
-    RESOURCE_SPRITE = 4,
-    RESOURCE_ANIMATION = 6,
-    RESOURCE_REF_MAP = 8,
-    RESOURCE_CSPRITE = 9,
-    RESOURCE_PRIM_BUFFER = 0xB,
-    RESOURCE_FONT = 0xC,
-    RESOURCE_COLL_BUFFER = 0xD,
-    RESOURCE_SPELL_EFFECT = 0x15,
-    RESOURCE_FLORA = 0x19
-};
-
-class VIResource;
 class VIScene;
-
-class VIObjFile {
-public:
-    int ReadBegin(unsigned short &type, unsigned short &version);
-    int ReadEnd();
-    int NumSubObjects();
-    unsigned int ObjectVersion();
-    int Read(char &value);
-    int Read(signed char &value);
-    int Read(unsigned char &value);
-    int Read(short &value);
-    int Read(unsigned short &value);
-    int Read(int &value);
-    int Read(unsigned int &value);
-    int Read(float &value);
-    int Read(unsigned char *data, int size);
-};
-
-class VIDictionary {
-public:
-    int Find(unsigned int id, VIResourceType &type, int &index);
-    int Add(VIResource &resource, unsigned int id, VIResourceType type, int index);
-};
 
 struct VIVect2S16 {
     short x, y;
@@ -169,7 +134,6 @@ class VICSprite;
 class VIParticleDefinition;
 enum VIPixelStore {};
 
-template <class T> class VIArray;
 
 class VIESFParse {
 public:

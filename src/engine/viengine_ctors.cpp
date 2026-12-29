@@ -1,6 +1,7 @@
 // Constructors of engine classes.
 // The classes are partial: only what the constructors touch is declared.
 #include "vilist.h"
+#include "vifile.h"
 
 extern "C" void *memset(void *, int, unsigned int);
 
@@ -157,49 +158,24 @@ VIGUIDataModel::VIGUIDataModel(char const *name, ModelType type)
     SetModelType(type);
 }
 
-class VIFile {
-public:
-    VIFile();
-    void BufferClear();
-
-    int handle;                                 // 0x0
-    int f4;
-    int f8;
-    int fC;
-    long f10;                                   // 0x10
-    long f18;
-    long f20;
-    long f28;
-    int f30;
-    int f34;
-    int f38;
-    int f3C;
-    long f40;                                   // 0x40
-    char pad48[0x70 - 0x48];
-    int f70;
-    char pad74[0xB8 - 0x74];
-    int fB8;
-    int fBC;
-};
-
 VIFile::VIFile()
 {
     handle = -1;
-    f4 = 0;
-    f8 = 0;
-    f10 = 0;
-    f18 = 0;
-    f20 = 0;
-    f28 = 0;
-    f30 = 0;
-    f34 = 0;
-    f38 = 0;
-    f3C = 0;
-    f40 = 0;
-    f70 = 0;
+    mode = 0;
+    atEnd = 0;
+    position = 0;
+    filePosition = 0;
+    limit = 0;
+    length = 0;
+    memory = 0;
+    pieceCount = 0;
+    pieces = 0;
+    piece = 0;
+    offset = 0;
+    reading = 0;
     BufferClear();
-    fB8 = 0;
-    fBC = 0;
+    bufferMemory = 0;
+    buffer = 0;
 }
 
 struct VIVect3 {

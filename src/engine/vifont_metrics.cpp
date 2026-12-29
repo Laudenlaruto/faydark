@@ -1,13 +1,7 @@
 // srs/VIFont: measuring text in the engine's own font. The classes are partial.
+#include "vidictionary.h"
 
 extern "C" unsigned int VIHashResourceID(const char *name);
-
-enum VIResourceType { VIResourceType0, VIResourceFont = 12 };
-
-class VIDictionary {
-public:
-    int FindTyped(unsigned int id, VIResourceType type, int &index);
-};
 
 class VIRaster {
 public:
@@ -34,7 +28,7 @@ int VIFont::GetHeight(VIRaster *raster, VIDictionary *dictionary)
         static unsigned int ResourceID;
         int font;
         ResourceID = VIHashResourceID(sm_FontName);
-        if (dictionary->FindTyped(ResourceID, VIResourceFont, font))
+        if (dictionary->FindTyped(ResourceID, VIRESOURCE_FONT, font))
             height = raster->GetPointSize(font);
     }
     return height;
@@ -47,7 +41,7 @@ int VIFont::GetStringWidth(VIRaster *raster, VIDictionary *dictionary, const cha
         static unsigned int ResourceID;
         int font;
         ResourceID = VIHashResourceID(sm_FontName);
-        if (dictionary->FindTyped(ResourceID, VIResourceFont, font))
+        if (dictionary->FindTyped(ResourceID, VIRESOURCE_FONT, font))
             width = raster->GetStringWidth(font, text);
     }
     return width;
@@ -60,7 +54,7 @@ int VIFont::GetStringWidth(VIRaster *raster, VIDictionary *dictionary, const uns
         static unsigned int ResourceID;
         int font;
         ResourceID = VIHashResourceID(sm_FontName);
-        if (dictionary->FindTyped(ResourceID, VIResourceFont, font))
+        if (dictionary->FindTyped(ResourceID, VIRESOURCE_FONT, font))
             width = raster->GetStringWidth(font, text);
     }
     return width;
@@ -73,7 +67,7 @@ int VIFont::GetCharacterWidth(VIRaster *raster, VIDictionary *dictionary, unsign
         static unsigned int ResourceID;
         int font;
         ResourceID = VIHashResourceID(sm_FontName);
-        if (dictionary->FindTyped(ResourceID, VIResourceFont, font))
+        if (dictionary->FindTyped(ResourceID, VIRESOURCE_FONT, font))
             width = raster->GetWidth(font, character);
     }
     return width;

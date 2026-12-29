@@ -30,7 +30,7 @@ void enumerateAlivePlayers();
 #define SET_ANIM(i) ((AnimationHeader *)resources[i].anim)
 
 // Draft, 546 of 552: only two saved registers have changed places (the 2 of `state` and `animSet == 2` is in $s1 in retail, the index of
-// the first animation in $s2; the order of the statements and of the declarations does not change that).
+// the first animation in $s2). The allocator ranks the index a little higher (333 to 300) because it lives 90 instructions and the 2 lives 100.
 // A player's character: its light, the models and textures of its hair, beard and body by race and looks, the animations of its weapon
 // style, and its place on the ground. `cut` is for the one that only stands in a cut scene.
 Player::Player(Point3 at, short heading, int p, int cut)

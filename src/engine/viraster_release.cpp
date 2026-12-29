@@ -1,16 +1,6 @@
 // VIRaster: dropping references to what it hands out. The classes are partial.
 #include "vicontainers.h"
-
-class VIResource {
-public:
-    int id;                     // 0x00
-    int users;                  // 0x04
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
-};
+#include "vidictionary.h"
 
 class VIPrimBuffer : public VIResource {
 public:

@@ -1,14 +1,5 @@
 // srs/VIGroupSprite: releasing the group's sprites.
-
-class VIResource {
-public:
-    int id;                         // 0x00
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
-};
+#include "vidictionary.h"
 
 class VIScene {
 public:
@@ -28,7 +19,7 @@ class VIGroupSprite : public VIResource {
 public:
     int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
 
-    char pad4[0x40 - 4];
+    int unknown8[14];
     int count;                      // 0x40
     VIGroupSpriteEntry entries[1];  // 0x44
 };

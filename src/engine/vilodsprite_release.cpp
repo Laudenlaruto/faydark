@@ -1,19 +1,9 @@
 // VILODSprite: Release. The classes are partial.
+#include "vidictionary.h"
 
 class VIRaster;
 class VISoundDevice;
 class VICollide;
-
-class VIResource {
-public:
-    int users;                  // 0x00
-    unsigned int id;            // 0x04
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
-};
 
 class VIScene {
 public:
@@ -37,7 +27,7 @@ public:
 
 int VILODSprite::Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide)
 {
-    if (users) {
+    if (id) {
         if (dictionary.Remove(*this) < 0)
             return -1;
     }

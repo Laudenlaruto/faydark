@@ -1,6 +1,8 @@
 // VISetup: closing everything, the end of a frame, and the loops outside the game. The classes are partial.
 #include "vimath.h"
 #include "vitimer.h"
+#include "vifader.h"
+#include "vidictionary.h"
 
 extern "C" int printf(const char *format, ...);
 extern "C" int ezNetCtlGetStatus(int *status);
@@ -42,13 +44,6 @@ public:
     int unknown0[124];
 };
 
-class VIDictionary {
-public:
-    void Clear();
-
-    int unknown0[6];
-};
-
 class VISoundDevice {
 public:
     void Process();
@@ -71,14 +66,6 @@ public:
     void Close();
 
     int unknown0[22];
-};
-
-class VIFader {
-public:
-    void Free();
-    void Update();
-
-    int unknown0[8];
 };
 
 struct VIConsolePad {
@@ -168,6 +155,7 @@ public:
     VICollide collide;          // 0x04C60
     VICamera camera;            // 0x04E90
     VIDictionary dictionary;    // 0x05080
+    int unknown5094;            // VISoundDevice behind it starts at a multiple of 8
     VISoundDevice sound;        // 0x05098
     VIScene scene;              // 0x06220
     VIUI ui;                    // 0x0ADE0

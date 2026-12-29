@@ -1,12 +1,5 @@
 // VIFile: its buffer, and what it asks of the drive until it gets it. The class is partial.
-
-struct sceCdlFILE {
-    unsigned int lsn;           // 0x00
-    unsigned int size;          // 0x04
-};
-struct sceCdRMode {
-    unsigned char trycount, spindlctrl, datapattern, pad;
-};
+#include "vifile.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -24,48 +17,6 @@ int VICdStreamRead(unsigned int sector, unsigned int count, void *buffer, int mo
 int VICdStreamSync(int mode);
 void VIEEFileDelay(int lines);
 
-class VIFile {
-public:
-    enum SeekOrigin { SEEK_CURRENT, SEEK_BEGIN, SEEK_END };
-
-    int BufferFlush();
-    int BufferedWrite(const void *from, int count);
-    int BufferedSeek(long offset, SeekOrigin origin);
-    void BufferClear();
-    int BufferedRead(void *to, int count);
-    int BufferedReadCopy(void *to, int size);
-    int CDSync(int mode);
-    int CDSearchFile(sceCdlFILE *file, const char *name);
-    int CDRead(unsigned int sector, unsigned int count, void *buffer, sceCdRMode *mode);
-
-    static int sIopStream;
-
-    int file;                   // 0x00
-    int f4;
-    int f8;                     // 0x08: a read went over the end
-    long position;              // 0x10
-    long filePosition;          // 0x18
-    int unknown20[10];
-    unsigned int lsn;           // 0x48
-    unsigned int size;          // 0x4C
-    int unknown50[7];
-    sceCdRMode mode;            // 0x6C
-    int reading;                // 0x70
-    unsigned int sector;        // 0x74
-    unsigned int sectorCount;   // 0x78
-    void *readBuffer;           // 0x7C
-    sceCdRMode *readMode;       // 0x80
-    long bufferPosition;        // 0x88
-    long dirtyStart;            // 0x90
-    long dirtyEnd;              // 0x98
-    long bufferOffset;          // 0xA0
-    int last;                   // 0xA8: the end of the file is in the buffer
-    int unknownAC;
-    long bufferSize;            // 0xB0
-    int fB8;
-    char *buffer;               // 0xBC
-};
-
 int VIFile::BufferFlush()
 {
     if (bufferSize) {
@@ -73,11 +24,11 @@ int VIFile::BufferFlush()
             int count = dirtyEnd - dirtyStart;
             long at = bufferPosition + dirtyStart;
             if (at != filePosition) {
-                filePosition = sceLseek(file, at, 0);
+                filePosition = sceLseek(handle, at, 0);
                 if (at != filePosition)
                     return -1;
             }
-            int written = sceWrite(file, buffer + (int)dirtyStart, count);
+            int written = sceWrite(handle, buffer + (int)dirtyStart, count);
             filePosition += written;
             if (written != count)
                 return -1;
@@ -92,16 +43,16 @@ int VIFile::BufferFlush()
 // 158/192: retail has one call of memcpy for both branches at the end.
 int VIFile::BufferedWrite(const void *from, int count)
 {
-    f8 = 0;
+    atEnd = 0;
     if (count > 2048) {
         BufferFlush();
         BufferClear();
         if (filePosition != position) {
-            filePosition = sceLseek(file, position, 0);
+            filePosition = sceLseek(handle, position, 0);
             if (filePosition != position)
                 return -1;
         }
-        int written = sceWrite(file, from, count);
+        int written = sceWrite(handle, from, count);
         filePosition += written;
         position += written;
         return written == count ? written : -1;
@@ -138,14 +89,14 @@ int VIFile::BufferedRead(void *to, int count)
 {
     int sector, sectors, copied, done;
 
-    f8 = 0;
+    atEnd = 0;
     copied = BufferedReadCopy(to, count);
     done = copied;
     count -= copied;
     if (count == 0)
         return copied;
     if (last) {
-        f8 = 1;
+        atEnd = 1;
         return copied;
     }
     if (position % 2048) {
@@ -156,11 +107,11 @@ int VIFile::BufferedRead(void *to, int count)
         bufferOffset = position - sector * 2048;
         if (CDSync(0))
             return -1;
-        if (!CDRead(sector + lsn, 1, buffer, &mode))
+        if (!CDRead(sector + file.lsn, 1, buffer, &readMode))
             return -1;
         if (CDSync(0))
             return -1;
-        long left = size - bufferPosition;
+        long left = file.size - bufferPosition;
         if (left < 2048) {
             bufferSize = left;
             last = 1;
@@ -174,14 +125,14 @@ int VIFile::BufferedRead(void *to, int count)
         if (count == 0)
             return done;
         if (last) {
-            f8 = 1;
+            atEnd = 1;
             return done;
         }
     }
     if (count > 2048) {
         BufferFlush();
         BufferClear();
-        long left = size - position;
+        long left = file.size - position;
         sector = position / 2048;
         sectors = (left < count ? left : count) / 2048;
         while (sectors > 0) {
@@ -189,7 +140,7 @@ int VIFile::BufferedRead(void *to, int count)
             sectors -= run;
             if (CDSync(0))
                 return -1;
-            if (!CDRead(sector + lsn, run, buffer, &mode))
+            if (!CDRead(sector + file.lsn, run, buffer, &readMode))
                 return -1;
             if (CDSync(0))
                 return -1;
@@ -206,19 +157,19 @@ int VIFile::BufferedRead(void *to, int count)
     }
     BufferFlush();
     BufferClear();
-    if (position != size) {
-        long rest = (size - position) / 2048;
+    if (position != file.size) {
+        long rest = (file.size - position) / 2048;
         sector = position / 2048;
         sectors = rest > 16 ? 16 : rest < 1 ? 1 : rest;
         bufferPosition = sector * 2048;
         bufferOffset = position - sector * 2048;
         if (CDSync(0))
             return -1;
-        if (!CDRead(sector + lsn, sectors, buffer, &mode))
+        if (!CDRead(sector + file.lsn, sectors, buffer, &readMode))
             return -1;
         if (CDSync(0))
             return -1;
-        long left = size - position;
+        long left = file.size - position;
         if (left < sectors * 2048) {
             bufferSize = left;
             last = 1;
@@ -232,11 +183,11 @@ int VIFile::BufferedRead(void *to, int count)
         if (count == 0)
             return done;
         if (last) {
-            f8 = 1;
+            atEnd = 1;
             return done;
         }
     } else {
-        f8 = 1;
+        atEnd = 1;
         return done;
     }
     return done;
@@ -249,7 +200,7 @@ int VIFile::BufferedSeek(long offset, SeekOrigin origin)
     else if (origin == SEEK_CURRENT)
         position += offset;
     else if (origin == SEEK_END)
-        position = size + offset;
+        position = file.size + offset;
     else
         return -1;
     if (bufferSize) {
@@ -260,7 +211,7 @@ int VIFile::BufferedSeek(long offset, SeekOrigin origin)
             bufferOffset = position - bufferPosition;
         }
     }
-    f8 = 0;
+    atEnd = 0;
     return 0;
 }
 
@@ -307,8 +258,8 @@ int VIFile::CDRead(unsigned int newSector, unsigned int count, void *to, sceCdRM
 {
     sector = newSector;
     sectorCount = count;
-    readBuffer = to;
-    readMode = mode;
+    readTo = to;
+    lastMode = mode;
     reading = 1;
     if (!sIopStream) {
         while (!sceCdRead(newSector, count, to, mode)) {

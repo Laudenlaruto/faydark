@@ -6,6 +6,7 @@
 #include "viuiwindow.h"
 #include "vicontainers.h"
 #include "vitimer.h"
+#include "vifile.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -17,21 +18,6 @@ int VIHashResourceID(const char *name);
 }
 
 class VIWndGenericRenderer;
-
-class VIFile {
-public:
-    enum SeekOrigin { SEEK_START = 1, SEEK_END = 2 };
-
-    VIFile();
-    ~VIFile();
-    int Open(const char *name, int mode);
-    int Close();
-    int Seek(long offset, SeekOrigin origin);
-    long Tell();
-    int Read(void *to, int size);
-
-    long unknown0[24];
-};
 
 class VIFlatFileStructure {
 public:
@@ -234,7 +220,7 @@ void VIWndGenericRenderer::PostInit()
                     return;
                 buffer = (char *)__wrap_memalign(64, size + 1);
                 memset(buffer, 0, size + 1);
-                file.Seek(0, VIFile::SEEK_START);
+                file.Seek(0, VIFile::SEEK_BEGIN);
                 file.Read(buffer, size);
                 file.Close();
                 files.ParseFileStructureData(buffer, size);

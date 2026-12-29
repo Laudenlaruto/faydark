@@ -1,4 +1,5 @@
 // Small members of srs/VILoader. The classes are partial: only the members these functions touch.
+#include "vifile.h"
 
 struct VILoaderTrans;
 
@@ -12,16 +13,14 @@ struct VILoaderRequest {
     char pad4[0x38 - 0x4];
 };
 
-class VIFile {
-public:
-    int Open(const char *name, int mode);
-    int Close();
-
-    char pad0[0xC8];
-};
-
 class VILoader {
 public:
+    // an archive that is open: the file, and where each resource stands in it
+    struct Archive {
+        VIFile file;            // 0x00
+        int dir[2];             // 0xC0: VIArray<VIResourceElem>
+    };
+
     int Open(int a0, const char *a1);
     int Close(int a0);
     int AllComplete();
@@ -33,7 +32,7 @@ public:
     int IsComplete(int a0);
 
     int f0;
-    VIFile *files;
+    Archive *archives;
     char pad8[0x680 - 0x8];
     int f680;
     char f684[0x8];
@@ -70,10 +69,10 @@ int VILoader::IsComplete(int a0)
 
 int VILoader::Open(int a0, const char *a1)
 {
-    return files[a0].Open(a1, 0x61) < 0 ? -1 : 0;
+    return archives[a0].file.Open(a1, 0x61) < 0 ? -1 : 0;
 }
 
 int VILoader::Close(int a0)
 {
-    return files[a0].Close() < 0 ? -1 : 0;
+    return archives[a0].file.Close() < 0 ? -1 : 0;
 }

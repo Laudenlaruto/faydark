@@ -2,6 +2,7 @@
 #define VIVECT3_COPY
 #include "vimath.h"
 #include "vitimer.h"
+#include "vifader.h"
 
 extern "C" char *strcpy(char *to, const char *from);
 
@@ -34,16 +35,6 @@ public:
     int Render(VICamera &camera);
 
     char unknown0[0xB448 - 0x6830];
-};
-
-class VIFader {
-public:
-    int Update();
-    float Amount() const { return amount; }
-
-    int unknown0[2];
-    float amount;               // 0x08
-    int unknownC[5];
 };
 
 struct VIConsolePad {

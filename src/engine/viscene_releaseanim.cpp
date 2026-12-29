@@ -33,18 +33,18 @@ int VIScene::ReleaseResource(unsigned int id)
         break;
     case VIRESOURCE_SPRITE:
     case VIRESOURCE_HSPRITE:
+    case VIRESOURCE_SKIN:
     case VIRESOURCE_CSPRITE:
-    case VIRESOURCE_9:
     case VIRESOURCE_13:
-    case VIRESOURCE_15:
-    case VIRESOURCE_16:
-    case VIRESOURCE_17:
-    case VIRESOURCE_19:
-    case VIRESOURCE_20:
-    case VIRESOURCE_23:
-    case VIRESOURCE_24:
-    case VIRESOURCE_25:
-    case VIRESOURCE_26:
+    case VIRESOURCE_LODSPRITE:
+    case VIRESOURCE_POINTLIGHT:
+    case VIRESOURCE_SOUNDSPRITE:
+    case VIRESOURCE_PARTICLESPRITE:
+    case VIRESOURCE_GROUPSPRITE:
+    case VIRESOURCE_POINTSPRITE:
+    case VIRESOURCE_STREAMAUDIO:
+    case VIRESOURCE_FLORA:
+    case VIRESOURCE_EFFECTVOLUME:
         ReleaseSprite(index);
         break;
     case VIRESOURCE_ANIMATION:

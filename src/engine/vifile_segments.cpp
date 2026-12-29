@@ -1,38 +1,7 @@
 // VIFile: a file that lies in the memory in pieces. The class is partial.
+#include "vifile.h"
 
 extern "C" void *memcpy(void *to, const void *from, unsigned int size);
-
-class VIFile {
-public:
-    struct MemSegm {
-        long size;              // 0x00
-        long data;              // 0x08
-    };
-    struct Piece {
-        long start;             // 0x00
-        MemSegm segment;        // 0x08
-    };
-
-    int MemoryRead(void *to, int size);
-    int MemoryWrite(const void *from, int size);
-    int MemorySegmOpen(int count, MemSegm *segments, int newMode, long newLimit);
-    int MemorySegmRead(void *to, int size);
-    int MemorySegmWrite(const void *from, int size);
-
-    int handle;                 // 0x00
-    int mode;                   // 0x04
-    int atEnd;                  // 0x08
-    int fC;
-    long position;              // 0x10
-    long f18;
-    long limit;                 // 0x20
-    long length;                // 0x28
-    char *memory;               // 0x30
-    int pieceCount;             // 0x34
-    Piece *pieces;              // 0x38
-    int piece;                  // 0x3C
-    long offset;                // 0x40
-};
 
 int VIFile::MemorySegmRead(void *data, int size)
 {

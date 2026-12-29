@@ -1,11 +1,5 @@
 // VIESFParse chunk readers that loop over sub-objects.
-
-class VIObjFile {
-public:
-    int ReadBegin(unsigned short &type, unsigned short &version);
-    int NumSubObjects();
-    int ReadEnd();
-};
+#include "viobjfile.h"
 
 class VIESFParse {
 public:

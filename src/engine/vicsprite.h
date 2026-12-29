@@ -5,9 +5,9 @@
 #include "vimath.h"
 #include "vicontainers.h"
 #include "vicolor.h"
+#include "vidictionary.h"
 
 enum VISpriteType { VISPRITE_SIMPLE = 1, VISPRITE_HSPRITE = 4, VISPRITE_CSPRITE = 5, VISPRITE_NAME = 6 };
-enum VIResourceType { VIRESOURCE_FONT = 12 };
 enum VIPlaybackType { VIPLAYBACK_LOOP, VIPLAYBACK_ONCE };
 enum VICSpriteAnimID { VICSPRITE_IDLE };
 enum VICSpriteAttachSlot {};
@@ -24,7 +24,6 @@ enum VICSpriteSex {};
 
 class VIScene;
 class VISprite;
-class VIDictionary;
 class VIRaster;
 class VICamera;
 class VICollide;
@@ -35,18 +34,6 @@ enum VISOUNDCLASS { VISOUNDCLASS_0 };
 #endif
 
 void VITrailFxEnd(VITrailFx *trail);
-
-class VIResource {
-public:
-    int id;                     // 0x00
-    int users;                  // 0x04
-};
-
-class VIDictionary {
-public:
-    int FindTyped(unsigned int id, VIResourceType type, int &index);
-    int Remove(VIResource &resource);
-};
 
 class VISoundDevice {
 public:

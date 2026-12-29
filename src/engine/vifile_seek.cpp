@@ -1,28 +1,13 @@
 // VIFile::Seek.
-
-class VIFile {
-public:
-    enum SeekOrigin { SEEK_ORIGIN_SET };
-
-    int Seek(long offset, SeekOrigin origin);
-    int BufferedSeek(long offset, SeekOrigin origin);
-    int MemorySeek(long offset, SeekOrigin origin);
-    int MemorySegmSeek(long offset, SeekOrigin origin);
-
-    int mHandle;
-    char pad4[0x30 - 4];
-    void *mMemory;
-    int f34;
-    void *mSegments;
-};
+#include "vifile.h"
 
 int VIFile::Seek(long offset, SeekOrigin origin)
 {
-    if (mHandle >= 0)
+    if (handle >= 0)
         return BufferedSeek(offset, origin);
-    if (mMemory)
+    if (memory)
         return MemorySeek(offset, origin);
-    if (mSegments)
+    if (pieces)
         return MemorySegmSeek(offset, origin);
     return -1;
 }

@@ -1,19 +1,5 @@
 // The file of a film: opening it on the disc or on the host, and reading it. (The film player itself: pssplay.cpp.)
-
-struct sceCdlFILE {
-    unsigned int lsn;           // 0x00
-    unsigned int size;          // 0x04
-    char name[16];              // 0x08
-    unsigned char date[8];
-    unsigned int flag;
-};
-
-struct sceCdRMode {
-    unsigned char trycount;
-    unsigned char spindlctrl;
-    unsigned char datapattern;
-    unsigned char pad;
-};
+#include "vifile.h"
 
 struct StrFile {
     int isOnCD;                 // 0x00

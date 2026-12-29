@@ -1,4 +1,5 @@
 // VIUI::Blit.
+#include "vidictionary.h"
 
 class VIVect2I {
 public:
@@ -9,12 +10,6 @@ public:
 };
 
 enum VIAlphaBlendMode { VIALPHABLEND_NONE };
-enum VIResourceType { VIRESOURCE_NONE };
-
-class VIDictionary {
-public:
-    int Find(unsigned int id, VIResourceType &type, int &index);
-};
 
 class VIRaster {
 public:

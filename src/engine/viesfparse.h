@@ -6,28 +6,9 @@
 #include "vimap.h"
 #include "vimath.h"
 #include "vicolor.h"
+#include "vidictionary.h"
+#include "viobjfile.h"
 
-enum VIResourceType {
-    VIRESOURCE_SURFACE = 1,
-    VIRESOURCE_PALETTE = 3,
-    VIRESOURCE_SPRITE = 4,
-    VIRESOURCE_HSPRITE = 5,
-    VIRESOURCE_ANIMATION = 6,
-    VIRESOURCE_SKIN = 7,
-    VIRESOURCE_REF_MAP = 8,
-    VIRESOURCE_MATERIAL_PAL = 11,
-    VIRESOURCE_SOUND = 14,
-    VIRESOURCE_LOD_SPRITE = 15,
-    VIRESOURCE_POINT_LIGHT = 16,
-    VIRESOURCE_SOUND_SPRITE = 17,
-    VIRESOURCE_PARTICLE = 18,
-    VIRESOURCE_PARTICLE_SPRITE = 19,
-    VIRESOURCE_GROUP_SPRITE = 20,
-    VIRESOURCE_POINT_SPRITE = 23,
-    VIRESOURCE_STREAM_AUDIO = 24,
-    VIRESOURCE_FLORA = 25,
-    VIRESOURCE_EFFECT_VOLUME = 26
-};
 enum VISpriteType {
     VISPRITE_SIMPLE = 1,
     VISPRITE_POINT = 2,
@@ -49,45 +30,6 @@ struct VIColor32Raw {
 };
 
 enum VIPointType { VIPOINT_0 };
-
-class VIObjFile {
-public:
-    enum FileMode { READ, WRITE, APPEND };
-
-    VIObjFile();
-    ~VIObjFile();
-    int ReadBegin(unsigned short &type, unsigned short &version);
-    int ReadBegin(unsigned long id, unsigned short &type, unsigned short &version);
-    int ReadEnd();
-    int NumSubObjects();
-    unsigned int ObjectVersion();
-    int ObjectSize();
-    int NumObjects();
-    int FileType();
-    int Open(const char *name, FileMode mode);
-    int Close();
-    int Read(int &value);
-    int Read(unsigned int &value);
-    int Read(float &value);
-    int Read(unsigned long &value);
-    int Read(unsigned char &value);
-    int Read(unsigned char *bytes, int count);
-    int ReadString(char *text, unsigned short size);
-
-    char unknown0[592];
-};
-
-class VIResource {
-public:
-    int unknown0[2];
-};
-
-class VIDictionary {
-public:
-    int Add(VIResource &resource, unsigned int id, VIResourceType type, int index);
-    int Find(unsigned int id, VIResourceType &type, int &index);
-    int FindTyped(unsigned int id, VIResourceType type, int &index);
-};
 
 enum VIPixelStore { VIPIXELS_8 = 0 };
 enum VIBitDepth {};

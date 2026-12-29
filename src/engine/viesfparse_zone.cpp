@@ -1,10 +1,5 @@
 // VIESFParse zone chunk readers.
-
-class VIObjFile {
-public:
-    int ReadBegin(unsigned long tag, unsigned short &type, unsigned short &version);
-    int ReadBegin(unsigned short &type, unsigned short &version);
-};
+#include "viobjfile.h"
 
 class VIESFParse {
 public:

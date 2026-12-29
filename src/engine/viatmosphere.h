@@ -3,6 +3,7 @@
 #define VIATMOSPHERE_H
 
 #include "vimath.h"
+#include "vidictionary.h"
 
 extern "C" {
 int rand(void);
@@ -67,8 +68,6 @@ struct VIBillboard {
 };
 
 class VIRaster;
-class VIDictionary;
-enum VIResourceType {};
 #ifdef VIATMOSPHERE_INIT
 enum VIAlphaBlendMode { VIALPHABLEND_1 = 1, VIALPHABLEND_3 = 3 };
 enum VIMaterialFillType { VIMATERIALFILL_0 };
@@ -76,11 +75,6 @@ enum VIMaterialFillType { VIMATERIALFILL_0 };
 enum VIAlphaBlendMode { VIALPHABLEND_3 = 3 };
 #endif
 enum VISOUNDCLASS { VISOUNDCLASS_0 };
-
-class VIDictionary {
-public:
-    int Find(unsigned int id, VIResourceType &type, int &index);
-};
 
 class VIMaterial {
 public:

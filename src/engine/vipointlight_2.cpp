@@ -1,14 +1,5 @@
 // srs/VIPointLight.
-
-class VIResource {
-public:
-    int id;
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
-};
+#include "vidictionary.h"
 
 class VIScene;
 class VIRaster;

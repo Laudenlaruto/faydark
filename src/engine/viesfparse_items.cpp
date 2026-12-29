@@ -92,7 +92,7 @@ int VIESFParse::ParseColorBuffer()
         return -1;
     file->Read(id);
     file->Read(count);
-    if (!dictionary->FindTyped(id, VIRESOURCE_MATERIAL_PAL, palette))
+    if (!dictionary->FindTyped(id, VIRESOURCE_PRIMBUFFER, palette))
         return -1;
     int index = raster->CreateColorBuffer(hold);
     if (index < 0)
@@ -131,7 +131,7 @@ int VIESFParse::ParseRefMap()
     file->Read(id);
     file->Read(count);
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_REF_MAP)
+        if (resource != VIRESOURCE_REFMAP)
             return -1;
         file->ReadEnd();
         return index;
@@ -140,7 +140,7 @@ int VIESFParse::ParseRefMap()
     if (index < 0)
         return -1;
     VIRefMap *refs = scene->RefMap(index);
-    if (id && dictionary->Add(*refs, id, VIRESOURCE_REF_MAP, index) < 0)
+    if (id && dictionary->Add(*refs, id, VIRESOURCE_REFMAP, index) < 0)
         return -1;
     if (refs->map.Init(count) < 0)
         return -1;
@@ -472,7 +472,7 @@ int VIESFParse::ParseSkinLODSpriteObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_LOD_SPRITE)
+        if (resource != VIRESOURCE_LODSPRITE)
             return -1;
         file->ReadEnd();
         return index;
@@ -481,7 +481,7 @@ int VIESFParse::ParseSkinLODSpriteObj()
     if (index < 0)
         return -1;
     VILODSprite *sprite = (VILODSprite *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_LOD_SPRITE, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_LODSPRITE, index) < 0)
         return -1;
     sprite->bounds = box;
     sprite->sphere.Init(box);
@@ -514,7 +514,7 @@ int VIESFParse::ParseGroupSpriteObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_GROUP_SPRITE)
+        if (resource != VIRESOURCE_GROUPSPRITE)
             return -1;
         file->ReadEnd();
         return index;
@@ -523,7 +523,7 @@ int VIESFParse::ParseGroupSpriteObj()
     if (index < 0)
         return -1;
     VIGroupSprite *sprite = (VIGroupSprite *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_GROUP_SPRITE, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_GROUPSPRITE, index) < 0)
         return -1;
     sprite->bounds = box;
     sprite->sphere.Init(box);
@@ -548,7 +548,7 @@ int VIESFParse::ParsePointLightObj()
     file->Read(color.b);
     file->Read(color.a);
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_POINT_LIGHT)
+        if (resource != VIRESOURCE_POINTLIGHT)
             return -1;
         file->ReadEnd();
         return index;
@@ -557,7 +557,7 @@ int VIESFParse::ParsePointLightObj()
     if (index < 0)
         return -1;
     VIPointLight *sprite = (VIPointLight *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_POINT_LIGHT, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_POINTLIGHT, index) < 0)
         return -1;
     sprite->InitCentered(radius, color);
     return file->ReadEnd() < 0 ? -1 : index;
@@ -578,7 +578,7 @@ int VIESFParse::ParseStreamAudioSpriteObj()
     file->Read(box.max.y);
     file->Read(box.max.z);
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_STREAM_AUDIO)
+        if (resource != VIRESOURCE_STREAMAUDIO)
             return -1;
         file->ReadEnd();
         return index;
@@ -587,7 +587,7 @@ int VIESFParse::ParseStreamAudioSpriteObj()
     if (index < 0)
         return -1;
     VIStreamAudioSprite *sprite = (VIStreamAudioSprite *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_STREAM_AUDIO, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_STREAMAUDIO, index) < 0)
         return -1;
     sprite->Init(box);
     file->ReadString(sprite->name, 127);

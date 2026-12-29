@@ -1,13 +1,5 @@
 // srs/VIFader.
-
-class VIFader {
-public:
-    void Begin(float target, float time);
-    char unknown0[8];
-    float value;
-    float target;
-    float rate;
-};
+#include "vifader.h"
 
 void VIFader::Begin(float to, float time)
 {

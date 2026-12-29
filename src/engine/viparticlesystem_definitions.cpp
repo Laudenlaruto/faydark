@@ -1,10 +1,10 @@
 // VIParticleSystem: making a definition, and clearing. The classes are partial.
 #include "vicontainers.h"
 #include "vilist.h"
+#include "vidictionary.h"
 
 void *operator new(unsigned int size) throw();
 
-class VIDictionary;
 class VIRaster;
 
 class VIMaterial {
@@ -16,21 +16,6 @@ class VIRaster {
 public:
     VIMaterial *Material(int index);
     int ReleaseMaterial(int index, VIDictionary &dictionary);
-};
-
-class VIResource {
-public:
-    VIResource() { users = 0; id = 0; }
-    int AddUser() { return ++users; }
-    int Release() { return --users; }
-
-    unsigned int id;            // 0x00: in the dictionary, 0 for none
-    int users;                  // 0x04
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
 };
 
 class VIParticleMotif;

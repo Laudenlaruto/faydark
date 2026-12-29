@@ -1,6 +1,8 @@
 // VIStation: the constructor. The classes are partial.
 #define VIMATRIX44_CTOR
 #include "vimath.h"
+#include "vifader.h"
+#include "vidictionary.h"
 
 extern "C" int printf(const char *format, ...);
 
@@ -38,13 +40,6 @@ public:
     VIFrustum frustum;          // 0x130
 };
 
-class VIDictionary {
-public:
-    VIDictionary();
-
-    int unknown0[6];
-};
-
 class VISoundDevice {
 public:
     VISoundDevice();
@@ -71,13 +66,6 @@ public:
     VIUI();
 
     int unknown0[22];
-};
-
-class VIFader {
-public:
-    VIFader();
-
-    int unknown0[10];
 };
 
 class VIPad {
@@ -124,11 +112,13 @@ public:
     VICollide collide;          // 0x05270
     VICamera camera __attribute__((aligned(16)));   // 0x054A0
     VIDictionary dictionary;    // 0x05690
+    int unknown56A4;            // VISoundDevice behind it starts at a multiple of 8
     VISoundDevice sound;        // 0x056A8
     VIScene scene;              // 0x06830
     VIFont font;                // 0x0B3E0
     VIUI ui;                    // 0x0B3F0
     VIFader fader;              // 0x0B448
+    int unknownB468[2];
     VIPad pad;                  // 0x0B470
     VIKeyboard keyboard;        // 0x0B4D0
     VIWindowManager windows;    // 0x0B798

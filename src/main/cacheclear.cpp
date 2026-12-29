@@ -833,7 +833,7 @@ extern "C" void *memcpy(void *, const void *, unsigned);
 extern UncompEntry *uncompMapEnd[];     // &D_006E5E84: the page list heads, 8 bytes per page
 
 #ifdef NONMATCHING
-// 171/180, same length: only the registers around the DMA register writes differ. The two `sync` are retail's (0x16f770, 0x16f784).
+// 171/180, same length: only the registers around the DMA register writes differ. The two `sync` are retail's (0x16f780, 0x16f794).
 static inline void dmaSet(int reg, int value) { *(volatile int *)reg = value; }
 
 // Sends the scratchpad bytes up to p->cur (the DMA tag chain being collected at 0x70000000) to

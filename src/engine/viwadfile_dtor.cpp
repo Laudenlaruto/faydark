@@ -1,16 +1,6 @@
 // VIWadFile destructor.
-
-class VIFile {
-public:
-    ~VIFile();
-};
-
-class VIWadFile {
-public:
-    ~VIWadFile();
-
-    VIFile mMember;
-};
+#include "vifile.h"
+#include "viwadfile.h"
 
 VIWadFile::~VIWadFile()
 {

@@ -1,14 +1,5 @@
 // srs/VISkinSprite: releasing the sprite's resources.
-
-class VIResource {
-public:
-    int id;                         // 0x00
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
-};
+#include "vidictionary.h"
 
 class VIScene;
 class VISoundDevice;
@@ -24,7 +15,7 @@ class VISkinSprite : public VIResource {
 public:
     int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
 
-    char pad4[0x44 - 4];
+    int unknown8[15];
     int primBuffer;                 // 0x44
     int materialPal;                // 0x48
 };

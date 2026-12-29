@@ -1,9 +1,5 @@
 // VISound destructor.
-
-class VIResource {
-public:
-    char pad[0xC];
-};
+#include "vidictionary.h"
 
 class VISound : public VIResource {
 public:
@@ -13,6 +9,7 @@ public:
     virtual float Pan() const = 0;
     virtual void SetPan(float pan) = 0;
     virtual int IsCached() = 0;
+    int unknownC;
 };
 
 VISound::~VISound()

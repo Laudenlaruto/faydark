@@ -709,7 +709,7 @@ int VIESFParse::ParsePointSpriteObj()
     file->Read(kind);
     VIPointType point = (VIPointType)kind;
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != VIRESOURCE_POINT_SPRITE)
+        if (resource != VIRESOURCE_POINTSPRITE)
             return -1;
         file->ReadEnd();
         return index;
@@ -718,7 +718,7 @@ int VIESFParse::ParsePointSpriteObj()
     if (index < 0)
         return -1;
     VIPointSprite *sprite = (VIPointSprite *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_POINT_SPRITE, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_POINTSPRITE, index) < 0)
         return -1;
     sprite->Init(point);
     return file->ReadEnd() < 0 ? -1 : index;

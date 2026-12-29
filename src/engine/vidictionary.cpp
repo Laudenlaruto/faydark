@@ -1,22 +1,5 @@
 // srs/VIDictionary.
-
-template <class K, class V> class VIMap {
-public:
-    VIMap();
-    int Init(int size);
-    int Clear();
-    int Size() const;
-};
-
-class VIDictionary {
-public:
-    struct VIDictEntry;
-    VIDictionary();
-    int Init(int size);
-    int Clear();
-    int Size();
-    VIMap<unsigned int, VIDictEntry> map;
-};
+#include "vidictionary.h"
 
 VIDictionary::VIDictionary()
 {

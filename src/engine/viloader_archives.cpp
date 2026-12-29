@@ -1,6 +1,7 @@
 // srs/VILoader: the archives and the buffer it reads into. The classes are partial.
 #include "vicontainers.h"
 #include "vimap.h"
+#include "vifile.h"
 
 void *operator new[](unsigned int size) throw();
 
@@ -9,17 +10,6 @@ struct VIResourceElem {
     int f0, f4, f8, fC;
 };
 struct VIResourceDir;
-
-class VIFile {
-public:
-    VIFile();
-    ~VIFile();
-    int Open(const char *name, int mode);
-    int Close();
-    int AsynchAlignment();
-
-    long unknown[24];
-};
 
 struct VIResourceDir {
     VIArray<VIResourceElem> elements;

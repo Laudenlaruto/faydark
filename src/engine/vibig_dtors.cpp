@@ -2,40 +2,11 @@
 // The classes are partial: only what the destructors touch is declared.
 
 #include "basicstring.h"
+#include "vifader.h"
+#include "vidictionary.h"
 
 extern "C" void free(void *);
 extern "C" int printf(const char *, ...);
-
-template <class T> class VIArray {
-public:
-    ~VIArray();
-
-    char pad[8];
-};
-
-template <class T> class VIVector {
-public:
-    ~VIVector();
-
-    char pad[8];
-};
-
-template <class T> class VIPool {
-public:
-    ~VIPool();
-
-    char pad[8];
-};
-
-template <class T> class VIList {
-public:
-    ~VIList();
-    int Begin() const;
-    int End() const;
-    int Erase(int it);
-
-    char pad[8];
-};
 
 class VIMatrix44 {
 public:
@@ -93,13 +64,6 @@ public:
     char pad[4];
 };
 
-class VIDictionary {
-public:
-    ~VIDictionary();
-
-    char pad[4];
-};
-
 class VISoundDevice {
 public:
     ~VISoundDevice();
@@ -110,13 +74,6 @@ public:
 class VIUI {
 public:
     ~VIUI();
-
-    char pad[4];
-};
-
-class VIFader {
-public:
-    ~VIFader();
 
     char pad[4];
 };
@@ -219,20 +176,15 @@ public:
     VIWorld world;                            // 0x4
     char pad8[0x3CC - 0x8];
     VIList<VIActor> actors;                   // 0x3CC
-    char pad3D4[0x3D8 - 0x3D4];
     VIList<VISceneOccup> occups;              // 0x3D8
-    char pad3E0[0x3E4 - 0x3E0];
     VIPool<VISprite *> sprites;               // 0x3E4
-    char pad3EC[0x3FC - 0x3EC];
     VIPool<VIHSpriteAnim *> anims;            // 0x3FC
-    char pad404[0x414 - 0x404];
     VIPool<VIRefMap *> refMaps;               // 0x414
-    char pad41C[0x42C - 0x41C];
     VIPool<VIStaticLighting *> lightings;     // 0x42C
-    char pad434[0x450 - 0x434];
+    int unknown444[3];
     VIArray<int> array450;                    // 0x450
     VIVector<VISceneDisplayElem> display;     // 0x458
-    char pad460[0x490 - 0x460];
+    int unknown464[11];
     VIMatrix44 matrix490;                     // 0x490
     char pad494[0x4D0 - 0x494];
     VIMatrix44 matrix4D0;                     // 0x4D0
@@ -276,7 +228,7 @@ public:
     VIMatrix44 matrix4F80;                    // 0x4F80
     char pad4F84[0x5080 - 0x4F84];
     VIDictionary dictionary;                  // 0x5080
-    char pad5084[0x5098 - 0x5084];
+    int unknown5094;            // VISoundDevice behind it starts at a multiple of 8
     VISoundDevice sound;                      // 0x5098
     char pad509C[0x6220 - 0x509C];
     VIScene scene;                            // 0x6220
@@ -284,7 +236,6 @@ public:
     VIUI ui;                                  // 0xADE0
     char padADE4[0xAE38 - 0xADE4];
     VIFader fader;                            // 0xAE38
-    char padAE3C[0xAE58 - 0xAE3C];
     VIPad input;                              // 0xAE58
     char padAE5C[0xAF64 - 0xAE5C];
     VIWindowManager windows;                  // 0xAF64

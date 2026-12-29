@@ -1,14 +1,8 @@
 // srs/VIFont.
+#include "vidictionary.h"
 
 extern "C" unsigned int VIHashResourceID(const char *name);
 
-enum VIResourceType { VIResourceFont = 0xC };
-class VIResource;
-
-class VIDictionary {
-public:
-    VIResource *FindTyped(unsigned int id, VIResourceType type, int &index);
-};
 
 class VIFont {
 public:
@@ -19,5 +13,5 @@ public:
 int VIFont::FontLoaded(VIDictionary *dictionary)
 {
     int index;
-    return dictionary->FindTyped(VIHashResourceID(sm_FontName), VIResourceFont, index) != 0;
+    return dictionary->FindTyped(VIHashResourceID(sm_FontName), VIRESOURCE_FONT, index) != 0;
 }

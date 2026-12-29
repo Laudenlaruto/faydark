@@ -19,15 +19,6 @@ struct VIHSpriteNode {
     char pad10[256 - 16];
 };
 
-template <class T> class VIVector {
-public:
-    int Init(int count);
-    T &operator[](int index) { return data[index]; }
-
-    int f0, f4;
-    T *data;                    // 0x08
-};
-
 class VIHSprite : public VISprite {
 public:
     int Add(int parent);
@@ -156,12 +147,6 @@ public:
     int ShareParticleDefinition(int index);
 
     int pad0;
-};
-
-template <class K, class V> class VIMap {
-public:
-    int Init(int count);
-    int Insert(const K &key, const V &value);
 };
 
 class VIRefMap {
@@ -423,7 +408,7 @@ int VIESFParse::ParseHSpriteAnimObj()
         playback = 0;
     }
     if (resource && dictionary->Find(resource, found, index)) {
-        if (found != RESOURCE_ANIMATION)
+        if (found != VIRESOURCE_ANIMATION)
             return -1;
         file->ReadEnd();
         return index;
@@ -433,7 +418,7 @@ int VIESFParse::ParseHSpriteAnimObj()
     if (index < 0)
         return -1;
     VIHSpriteAnim *animation = scene->Animation(index);
-    if (resource && dictionary->Add(*(VIResource *)animation, resource, RESOURCE_ANIMATION, index) < 0)
+    if (resource && dictionary->Add(*(VIResource *)animation, resource, VIRESOURCE_ANIMATION, index) < 0)
         return -1;
     if (animation->Init(format, numNodes, numFrames, numKeys, rate, speed, (VIPlaybackType)playback) < 0)
         return -1;
@@ -544,7 +529,7 @@ int VIESFParse::ParseRefMap()
     file->Read(id);
     file->Read(count);
     if (id && dictionary->Find(id, found, index)) {
-        if (found != RESOURCE_REF_MAP)
+        if (found != VIRESOURCE_REFMAP)
             return -1;
         file->ReadEnd();
         return index;
@@ -553,7 +538,7 @@ int VIESFParse::ParseRefMap()
     if (index < 0)
         return -1;
     VIRefMap *references = scene->RefMap(index);
-    if (id && dictionary->Add(*(VIResource *)references, id, RESOURCE_REF_MAP, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)references, id, VIRESOURCE_REFMAP, index) < 0)
         return -1;
     if (references->map.Init(count) < 0)
         return -1;
@@ -617,7 +602,7 @@ int VIESFParse::ParseCSpriteObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, found, index)) {
-        if (found != RESOURCE_CSPRITE)
+        if (found != VIRESOURCE_CSPRITE)
             return -1;
         file->ReadEnd();
         return index;
@@ -629,7 +614,7 @@ int VIESFParse::ParseCSpriteObj()
     VICSprite *sprite = (VICSprite *)scene->Sprite(index);
     if (sprite->Init(skeleton, race, sex, scale, f44) < 0)
         return -1;
-    if (id && dictionary->Add(*(VIResource *)sprite, id, RESOURCE_CSPRITE, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_CSPRITE, index) < 0)
         return -1;
     sprite->box = box;
     sprite->sphere.Init(box);
@@ -761,7 +746,7 @@ int VIESFParse::ParseFontObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, found, index)) {
-        if (found != RESOURCE_FONT)
+        if (found != VIRESOURCE_FONT)
             return -1;
         file->ReadEnd();
         return index;
@@ -782,7 +767,7 @@ int VIESFParse::ParseFontObj()
         return -1;
     if (font->Init(*raster, *dictionary, numChars, widths, height, depth, f14) < 0)
         return -1;
-    if (id && dictionary->Add(*(VIResource *)font, id, RESOURCE_FONT, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)font, id, VIRESOURCE_FONT, index) < 0)
         return -1;
     if (font->Lock(*raster) < 0)
         return -1;
@@ -874,7 +859,7 @@ int VIESFParse::ParseParticleDefinition(VIObjFile &from, VIParticleDefinition &d
     definition.SetTextureConfiguration(number);
     from.Read(numMotifs);
     if (texture && dictionary && dictionary->Find(texture, found, index)) {
-        if (found != RESOURCE_TEXTURE)
+        if (found != VIRESOURCE_SURFACE)
             return -1;
         definition.SetTexture(index, *raster, *dictionary);
     }
@@ -964,7 +949,7 @@ int VIESFParse::ParseSpellEffectObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, found, index)) {
-        if (found != RESOURCE_SPELL_EFFECT)
+        if (found != VIRESOURCE_SPELLEFFECT)
             return -1;
         file->ReadEnd();
         return index;
@@ -996,7 +981,7 @@ int VIESFParse::ParseSpellEffectObj()
         return -1;
     if (effect->Create(scene) < 0)
         return -1;
-    if (id && dictionary->Add(*(VIResource *)effect, id, RESOURCE_SPELL_EFFECT, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)effect, id, VIRESOURCE_SPELLEFFECT, index) < 0)
         return -1;
     if (!begun) {
         if (file->ReadBegin(type, version) < 0)

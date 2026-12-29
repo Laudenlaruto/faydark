@@ -1,14 +1,9 @@
 // VIScene::SetSoundTrack: the music of the place, by day and by night: loading it, and fading from one to the next. The classes are partial.
 #include "vimath.h"
+#include "vidictionary.h"
 
 enum VISOUNDCLASS { VISOUNDCLASS_0 };
-enum VIResourceType { VIRESOURCE_SOUND = 14 };
 class VIScene;
-
-class VIDictionary {
-public:
-    int FindTyped(unsigned int id, VIResourceType type, int &index);
-};
 
 class VILoader {
 public:

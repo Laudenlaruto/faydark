@@ -1,15 +1,9 @@
 // VIFont and VIUI: strings on the screen. The classes are partial.
 #include "vimath.h"
 #include "vicolor.h"
+#include "vidictionary.h"
 
 extern "C" unsigned int VIHashResourceID(const char *name);
-
-enum VIResourceType { RESOURCE_FONT = 12 };
-
-class VIDictionary {
-public:
-    int FindTyped(unsigned int id, VIResourceType type, int &index);
-};
 
 class VIRaster {
 public:
@@ -42,7 +36,7 @@ int VIFont::DrawString(VIRaster *raster, VIDictionary *dictionary, const unsigne
     if (dictionary) {
         int font;
         sResourceID_1491 = VIHashResourceID(sm_FontName);
-        if (dictionary->FindTyped(sResourceID_1491, RESOURCE_FONT, font))
+        if (dictionary->FindTyped(sResourceID_1491, VIRESOURCE_FONT, font))
             raster->DrawString(font, VIVect2I(x, y), color, text);
     }
     return 0;
@@ -53,7 +47,7 @@ int VIFont::DrawString(VIRaster *raster, VIDictionary *dictionary, const char *t
     if (dictionary) {
         int font;
         sResourceID_1495 = VIHashResourceID(sm_FontName);
-        if (dictionary->FindTyped(sResourceID_1495, RESOURCE_FONT, font))
+        if (dictionary->FindTyped(sResourceID_1495, VIRESOURCE_FONT, font))
             raster->DrawString(font, VIVect2I(x, y), color, text);
     }
     return 0;
@@ -64,7 +58,7 @@ int VIFont::DrawCenteredString(VIRaster *raster, VIDictionary *dictionary, const
     if (dictionary) {
         int font;
         sResourceID_1499 = VIHashResourceID(sm_FontName);
-        if (dictionary->FindTyped(sResourceID_1499, RESOURCE_FONT, font))
+        if (dictionary->FindTyped(sResourceID_1499, VIRESOURCE_FONT, font))
             raster->DrawCenteredString(font, VIVect2I(x, y), color, text, width);
     }
     return 0;
@@ -75,7 +69,7 @@ int VIFont::DrawCenteredString(VIRaster *raster, VIDictionary *dictionary, const
     if (dictionary) {
         int font;
         sResourceID_1503 = VIHashResourceID(sm_FontName);
-        if (dictionary->FindTyped(sResourceID_1503, RESOURCE_FONT, font))
+        if (dictionary->FindTyped(sResourceID_1503, VIRESOURCE_FONT, font))
             raster->DrawCenteredString(font, VIVect2I(x, y), color, text, width);
     }
     return 0;

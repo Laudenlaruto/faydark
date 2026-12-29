@@ -1,15 +1,6 @@
 // srs/VIObjFile.
-
-class VIFile {
-public:
-    VIFile();
-};
-
-class VIObjFile : public VIFile {
-public:
-    VIObjFile();
-    void ResetState();
-};
+#include "vifile.h"
+#include "viobjfile.h"
 
 VIObjFile::VIObjFile()
 {

@@ -1,13 +1,7 @@
 // srs/VICSpriteCust.
+#include "vidictionary.h"
 
 enum VICSpriteRace { VICSpriteRaceNone };
-enum VIResourceType { VIResourceTexture = 1 };
-class VIResource;
-
-class VIDictionary {
-public:
-    VIResource *FindTyped(unsigned int id, VIResourceType type, int &index);
-};
 
 class VICSpriteCust {
 public:
@@ -18,7 +12,7 @@ public:
 int VICSpriteCust::GetFaceTexture(int a, int b, VICSpriteRace race, VIDictionary &dictionary)
 {
     int index;
-    if (dictionary.FindTyped(GetFaceResourceID(a, b, race), VIResourceTexture, index))
+    if (dictionary.FindTyped(GetFaceResourceID(a, b, race), VIRESOURCE_SURFACE, index))
         return index;
     return -1;
 }

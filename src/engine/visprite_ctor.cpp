@@ -1,13 +1,6 @@
 // VISprite: the constructor. The classes are partial.
 #include "vimath.h"
-
-class VIResource {
-public:
-    VIResource() { id = 0; users = 0; }
-
-    int users;                  // 0x00
-    unsigned int id;            // 0x04
-};
+#include "vidictionary.h"
 
 struct VIBox {
     VIBox() { low.Set(0, 0, 0); high.Set(0, 0, 0); }

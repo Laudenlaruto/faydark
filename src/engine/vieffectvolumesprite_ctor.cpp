@@ -1,21 +1,11 @@
 // VIEffectVolumeSprite: the constructor, Init and Release. The classes are partial.
 #include "vimath.h"
+#include "vidictionary.h"
 
 class VIScene;
 class VIRaster;
 class VISoundDevice;
 class VICollide;
-
-class VIResource {
-public:
-    int users;                  // 0x00
-    unsigned int id;            // 0x04
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
-};
 
 struct VIBox {
     VIBox() { min.Set(0, 0, 0); max.Set(0, 0, 0); }
@@ -74,7 +64,7 @@ int VIEffectVolumeSprite::Init(const VIBBox &newBox)
 int VIEffectVolumeSprite::Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide)
 {
     volume.Free();
-    if (users) {
+    if (id) {
         if (dictionary.Remove(*this) < 0)
             return -1;
     }

@@ -1,12 +1,6 @@
 // Constructors of the loader, two sprites and the camera effect. The classes
 // are partial: only what the constructors touch is declared.
-
-class VIObjFile {
-public:
-    VIObjFile();
-
-    char pad[0x250];
-};
+#include "viobjfile.h"
 
 class VIESFParse {
 public:

@@ -1,27 +1,5 @@
 // srs/VISpellEffectSystem: dropping a reference to a spell effect.
-
-class VIResource {
-public:
-    int id;                         // 0x00
-    int refCount;                   // 0x04
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
-};
-
-template <class T> class VIPool {
-public:
-    struct Slot { T item; int next, prev; };
-    T &operator[](int i) const { return slots[i].item; }
-    int Erase(int i);
-
-    int count;                      // 0x00
-    int capacity;                   // 0x04
-    Slot *slots;                    // 0x08
-    int freeHead, head, tail;
-};
+#include "vidictionary.h"
 
 class VISpellEffect : public VIResource {
 public:
@@ -41,7 +19,7 @@ int VISpellEffectSystem::ReleaseSpellEffect(int effect, VIDictionary &dictionary
 {
     VIPool<VISpellEffect *> &pool = effects;
     VISpellEffect *e = pool[effect];
-    if (--e->refCount <= 0) {
+    if (--e->users <= 0) {
         if (e->id)
             dictionary.Remove(*e);
         if (e->Destroy() < 0)

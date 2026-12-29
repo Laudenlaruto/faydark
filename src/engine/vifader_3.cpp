@@ -1,18 +1,10 @@
 // srs/VIFader.
+#include "vifader.h"
 
 class VIDictionary;
 class VIRaster {
 public:
     int ReleaseMaterial(int material, VIDictionary &dictionary);
-};
-
-class VIFader {
-public:
-    void Free();
-    VIRaster *raster;
-    VIDictionary *dictionary;
-    char unknown8[0x14 - 8];
-    int material;
 };
 
 void VIFader::Free()

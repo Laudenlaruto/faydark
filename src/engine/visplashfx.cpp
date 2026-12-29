@@ -1,6 +1,7 @@
 // srs/VISplashFx: the bolts, the glow and the birds of the splash screen. The classes are partial.
 #include "vimath.h"
 #include "vitimer.h"
+#include "vidictionary.h"
 
 extern "C" {
 int rand();
@@ -8,12 +9,6 @@ unsigned int VIHashResourceID(const char *name);
 }
 
 enum VIAlphaBlendMode { VIALPHABLEND_3 = 3 };
-enum VIResourceType { VIResourceType0 };
-
-class VIDictionary {
-public:
-    int Find(unsigned int id, VIResourceType &type, int &index);
-};
 
 class VIRaster {
 public:

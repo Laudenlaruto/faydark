@@ -1,19 +1,5 @@
 // The address of the realm server, when a file on the disc names another one.
-
-class VIFile {
-public:
-    enum SeekOrigin { SEEK_CURRENT, SEEK_BEGIN, SEEK_END };
-
-    VIFile();
-    ~VIFile();
-    int Open(const char *name, int mode);
-    int Close();
-    int Seek(long at, SeekOrigin origin);
-    long Tell();
-    int Read(void *to, int size);
-
-    long unknown[24];
-};
+#include "vifile.h"
 
 extern "C" {
 int printf(const char *format, ...);

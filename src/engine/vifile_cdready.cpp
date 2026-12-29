@@ -1,12 +1,7 @@
 // VIFile CD drive readiness.
+#include "vifile.h"
 
 extern "C" int sceCdDiskReady(int mode);
-
-class VIFile {
-public:
-    static int sIopStream;
-    int CDDiskReady(int mode);
-};
 
 int VIFile::CDDiskReady(int mode)
 {

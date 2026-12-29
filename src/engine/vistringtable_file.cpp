@@ -1,5 +1,6 @@
 // VIStringTable: reading a table of strings, in whatever letters it is written, and taking it apart. The class is partial.
 #include "vicontainers.h"
+#include "vifile.h"
 
 extern "C" {
 void *memcpy(void *to, const void *from, unsigned int size);
@@ -20,20 +21,6 @@ class VIString {
 public:
     static int strlen16(const unsigned short *text);
     static unsigned short *str8to16(unsigned short *to, unsigned int size, const char *from);
-};
-
-class VIFile {
-public:
-    enum SeekOrigin { SEEK_CURRENT, SEEK_BEGIN, SEEK_END };
-
-    VIFile();
-    ~VIFile();
-    int Open(const char *name, int mode);
-    int Seek(long at, SeekOrigin origin);
-    long Tell();
-    int Read(void *to, int size);
-
-    long unknown[24];
 };
 
 class VIStringTable {

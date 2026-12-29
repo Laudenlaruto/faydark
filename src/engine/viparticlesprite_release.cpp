@@ -1,14 +1,5 @@
 // srs/VIParticleSprite: releasing the sprite's resources.
-
-class VIResource {
-public:
-    int id;                         // 0x00
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
-};
+#include "vidictionary.h"
 
 class VISoundDevice;
 class VICollide;
@@ -31,7 +22,7 @@ class VIParticleSprite : public VIResource {
 public:
     int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
 
-    char pad4[0x40 - 4];
+    int unknown8[14];
     int definition;                 // 0x40
 };
 

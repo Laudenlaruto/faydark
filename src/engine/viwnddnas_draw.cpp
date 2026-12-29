@@ -1,14 +1,8 @@
 // VIWndDnas::OnDrawSelf: the state of the check in, or why it failed. The classes are partial.
 #include "viuiwindow.h"
-
-enum VIResourceType { VIRESOURCE_SURFACE = 1 };
+#include "vidictionary.h"
 
 int VIHashResourceID_Icon(const char *name);
-
-class VIDictionary {
-public:
-    int FindTyped(unsigned int id, VIResourceType type, int &index);
-};
 
 class VIRaster {
 public:

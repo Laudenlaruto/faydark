@@ -1,17 +1,5 @@
 // VIFader: destructor.
-class VIFader {
-public:
-    ~VIFader();
-    void Free();
-    VIFader();
-    void End();
-
-    char pad0[0x8 - 0x0];
-    float f8;
-    float fC;
-    int f10;
-    int f14;
-};
+#include "vifader.h"
 
 VIFader::~VIFader()
 {
@@ -20,11 +8,11 @@ VIFader::~VIFader()
 
 VIFader::VIFader()
 {
-    f14 = -1;
+    material = -1;
 }
 
 void VIFader::End()
 {
-    f8 = fC;
-    f10 = 0;
+    value = target;
+    rate = 0;
 }

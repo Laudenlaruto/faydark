@@ -1,4 +1,6 @@
 // VICSFFile: taking a packed file apart in the memory, and the objects in it. The classes are partial.
+#include "vifile.h"
+#include "viobjfile.h"
 
 extern "C" int uncompress(void *to, unsigned int *size, const void *from, unsigned int packedSize);
 void VIBufferSwap(int size, unsigned char *data);
@@ -6,34 +8,10 @@ extern const int VIEndian;
 void *operator new(unsigned int size) throw();
 
 class VIScene;
-class VIObjFile;
 
 class VIESFParse {
 public:
     int Parse(VIObjFile &file, VIScene &scene);
-};
-
-class VIFile {
-public:
-    enum SeekOrigin { SEEK_CURRENT, SEEK_BEGIN, SEEK_END };
-    struct MemSegm {
-        long size;              // 0x00
-        char *data;             // 0x08
-    };
-
-    int Seek(long at, SeekOrigin origin);
-    int Read(void *to, int size);
-};
-
-class VIObjFile {
-public:
-    enum FileMode { READ, WRITE, APPEND };
-
-    VIObjFile();
-    ~VIObjFile();
-    int Open(int count, VIFile::MemSegm *segments, long size, FileMode mode);
-
-    long unknown[74];
 };
 
 struct VICSFHeader {

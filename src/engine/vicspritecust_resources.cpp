@@ -1,15 +1,9 @@
 // VICSpriteCust::SetResources: the textures and models a character can wear, by the numbers of their names, and the tints. The class is partial.
 #include "vicolor.h"
+#include "vidictionary.h"
 
 enum VICSpriteRace {};
-enum VIResourceType { VIRESOURCE_SURFACE = 1, VIRESOURCE_SPRITE = 4 };
-
 class VIRaster;
-
-class VIDictionary {
-public:
-    int FindTyped(unsigned int id, VIResourceType type, int &index);
-};
 
 class VICSpriteCust {
 public:

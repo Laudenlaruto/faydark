@@ -1,20 +1,9 @@
 // srs/VIWadFile.
-
-class VIFile {
-public:
-    VIFile();
-    char unknown0[0xC0];
-};
-
-class VIWadFile : public VIFile {
-public:
-    VIWadFile();
-    int fC0;
-    int fC4;
-};
+#include "vifile.h"
+#include "viwadfile.h"
 
 VIWadFile::VIWadFile()
 {
-    fC0 = 0;
-    fC4 = 0;
+    count = 0;
+    entries = 0;
 }

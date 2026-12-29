@@ -1,18 +1,5 @@
 // srs/VIFile.
-
-class VIFile {
-public:
-    int Flush();
-    int BufferFlush();
-    int Eof();
-    int handle;
-    int unknown4;
-    int eof;
-    char unknownC[0x30 - 0xC];
-    int f30;
-    int f34;
-    int f38;
-};
+#include "vifile.h"
 
 int VIFile::Flush()
 {
@@ -23,7 +10,7 @@ int VIFile::Flush()
 
 int VIFile::Eof()
 {
-    if (handle >= 0 || f30 || f38)
-        return eof;
+    if (handle >= 0 || memory || pieces)
+        return atEnd;
     return -1;
 }

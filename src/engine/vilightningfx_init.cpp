@@ -1,21 +1,15 @@
 // srs/VILightning: the material of the bolts, and their shapes. The classes are partial.
 #include "vimath.h"
+#include "vidictionary.h"
 
 extern "C" {
 int rand(void);
 unsigned int VIHashResourceID(const char *name);
 }
 
-class VIDictionary;
 class VIRaster;
-enum VIResourceType {};
 enum VIMaterialFillType {};
 enum VIAlphaBlendMode {};
-
-class VIDictionary {
-public:
-    int Find(unsigned int name, VIResourceType &type, int &index);
-};
 
 class VIMaterial {
 public:

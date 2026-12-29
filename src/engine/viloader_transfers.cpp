@@ -1,20 +1,12 @@
 // srs/VILoader: the end of a transfer. The classes are partial.
 #include "vicontainers.h"
 #include "vimap.h"
+#include "viobjfile.h"
 
 class VIScene {
 public:
     int ShareResource(unsigned int id);
     int ReleaseResource(unsigned int id);
-};
-
-class VIObjFile {
-public:
-    int OpenObject(const void *data, unsigned int size);
-    int FileType(unsigned int type);
-    int Close();
-
-    char pad0[592];
 };
 
 class VIESFParse {

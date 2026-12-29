@@ -1,8 +1,8 @@
 // srs/VIUI: the tables of its sounds and textures, and loading what it needs. The classes are partial.
+#include "vidictionary.h"
 
 class VIRaster;
 enum VISOUNDCLASS { VISOUNDCLASS0 };
-enum VIResourceType { VIResourceType0 };
 enum VIUISoundId { VIUISound0 };
 enum VIUITexId { VIUITex0 };
 
@@ -12,11 +12,6 @@ class VISoundDevice {
 public:
     int Play(int sound, int priority, VISOUNDCLASS kind);
     int SetVolume(int handle, float volume);
-};
-
-class VIDictionary {
-public:
-    int Find(unsigned int id, VIResourceType &type, int &index);
 };
 
 class VIStringTable {

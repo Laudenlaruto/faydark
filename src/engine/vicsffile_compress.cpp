@@ -1,25 +1,10 @@
 // VICSFFile::Compress: a file cut into chunks of 256 KB that zlib packs one by one. The classes are partial.
+#include "vifile.h"
 
 extern "C" int compress2(unsigned char *to, unsigned int *toSize, const unsigned char *from, unsigned int size, int level);
 
 extern const int VIEndian;
 void VIBufferSwap(int size, unsigned char *data);
-
-class VIFile {
-public:
-    enum SeekOrigin { SEEK_CURRENT, SEEK_BEGIN, SEEK_END };
-
-    VIFile();
-    ~VIFile();
-    int Open(const char *name, int mode);
-    int Close();
-    int Seek(long at, SeekOrigin origin);
-    long Tell();
-    int Read(void *to, int size);
-    int Write(const void *from, int size);
-
-    long unknown[24];
-};
 
 struct VICSFHeader {
     unsigned int magic;         // 0x00: CESF

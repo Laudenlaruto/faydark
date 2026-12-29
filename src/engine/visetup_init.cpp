@@ -1,11 +1,12 @@
 // VISetup::Init: everything the setup needs, from the pad to the first window. The classes are partial.
 #include "vicolor.h"
 #include "vitimer.h"
+#include "vifader.h"
+#include "vidictionary.h"
 
 extern "C" int printf(const char *format, ...);
 
 class VIRaster;
-class VIDictionary;
 class VISoundDevice;
 class VICollide;
 class VIScene;
@@ -37,13 +38,6 @@ public:
     int unknown0[264];
 };
 
-class VIDictionary {
-public:
-    int Init(int size);
-
-    int unknown0[6];
-};
-
 class VISoundDevice {
 public:
     int Init();
@@ -68,14 +62,6 @@ public:
 };
 
 void VISetWindowUI(VIUI *ui);
-
-class VIFader {
-public:
-    int Init(VIRaster *raster, VIDictionary *dictionary, float value);
-    void Begin(float target, float time);
-
-    int unknown0[8];
-};
 
 class VIPad {
 public:
@@ -161,6 +147,7 @@ public:
     VIRaster raster;            // 0x00000
     VICollide collide;          // 0x04C60
     VIDictionary dictionary;    // 0x05080
+    int unknown5094;            // VISoundDevice behind it starts at a multiple of 8
     VISoundDevice sound;        // 0x05098
     VIScene scene;              // 0x06220
     VIUI ui;                    // 0x0ADE0

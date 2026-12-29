@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): One header each for VIFader, VIFile, VIDictionary, VIObjFile and VIWadFile; cdDirectoryLookup
+- Matched (1): cdDirectoryLookup__FPcPiT1i.
+- Engine: one complete header each for VIFader, VIFile (0xC0 bytes), VIDictionary with VIResource and VIResourceType, VIObjFile and VIWadFile in place of about 200 partial texts. VIObjFile and VIWadFile have a VIFile as a member, not as their base (their destructors call ~VIFile with 2: 0x10a6108, 0x1073a84). VIRESOURCE_CSPRITE is 9; 7 is VIRESOURCE_SKIN.
+- cdDirectoryLookup: was exact and not listed. Complete drafts of vqDecompress and evaluateAnimation.
+
 ## 2026-12-29 (interactive): GetInput and GetAsciiCode as plain code; stores without effect are found
 - Matched (0): .
 - Three finds of the permuter farm looked at: VIConsole::GetInput is exact as plain code (when no key is read, readKeys becomes 0; the old draft had that store in the other branch), GetAsciiCode with one `col = 0` in front; sceGsResetGraph is off the list again (exact only with a store written twice).

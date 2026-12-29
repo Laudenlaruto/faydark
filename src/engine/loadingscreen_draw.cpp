@@ -1,4 +1,5 @@
 // VIDisplayScreen16: a picture of 640 by 448 points straight from the disc to the screen.
+#include "vifile.h"
 
 extern "C" {
 void *__wrap_memalign(unsigned int alignment, unsigned int size);
@@ -7,18 +8,6 @@ void *memset(void *to, int value, unsigned int size);
 int printf(const char *format, ...);
 int sprintf(char *to, const char *format, ...);
 
-struct sceCdlFILE {
-    unsigned int lsn;           // 0x00
-    unsigned int size;
-    char name[16];
-    unsigned char date[8];
-};
-struct sceCdRMode {
-    unsigned char trycount;     // 0x00
-    unsigned char spindlctrl;
-    unsigned char datapattern;
-    unsigned char pad;
-};
 struct sceGifPacket {
     void *current;              // 0x00
     void *base;                 // 0x04

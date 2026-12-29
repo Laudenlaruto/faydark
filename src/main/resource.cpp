@@ -802,7 +802,7 @@ void lumpLoadAsync(char *name)
 }
 
 #ifdef NONMATCHING
-// 238/242: only the stores of `allocated` and `data` at the end have changed places (all orders of the six tried).
+// 240/242: only the stores of `allocated` and `data` at the end come earlier than in retail (0x165aec, 0x165af4).
 // Load a single member of a lump that is not resident: the lump's header is read, then only the member's data. Partial lumps are kept in
 // the lump table with flags bit 0 set and the member name at the start of the data.
 void *lumpPartialLoad(char *lumpName, char *name)
@@ -843,9 +843,8 @@ void *lumpPartialLoad(char *lumpName, char *name)
     memRealloc(h, size);
     strcpy(lumps[nmLumps].name, lumpName);
     lumps[nmLumps].data = h;
-    lumps[nmLumps].flags = 1;
+    lumps[nmLumps].flags = lumps[nmLumps].allocated = 1;
     lumps[nmLumps].size = size;
-    lumps[nmLumps].allocated = 1;
     lumps[nmLumps].lock = lumps[nmLumps].soundSize = 0;
     nmLumps++;
     return h;
@@ -853,7 +852,7 @@ void *lumpPartialLoad(char *lumpName, char *name)
 #endif
 
 #ifdef NONMATCHING
-// 160/163 aligned: in the branch for a missing file retail stores through $zero (0x165d08) and ours through the register that holds the
+// 160/163 aligned: in the branch for a missing file retail stores through $zero (0x165d04) and ours through the register that holds the
 // lookup's result, which GCC knows to be 0 there; lumpLoadAsync, with the same lines, does it as ours.
 // Load a whole lump from disc (if not already resident) and return it.
 LumpHeader *lumpLoad(char *name)

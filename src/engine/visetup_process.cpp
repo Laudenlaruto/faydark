@@ -1,6 +1,7 @@
 // VISetup: one frame of the setup, and checking the disc with DNAS before the patcher. The classes are partial.
 #include "vimath.h"
 #include "vitimer.h"
+#include "vifader.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -57,17 +58,6 @@ public:
     int Render(VICamera &camera);
 
     char unknown0[0xAE38 - 0x6220];
-};
-
-class VIFader {
-public:
-    void Begin(float target, float time);
-    int Update();
-    float Value() { return value; }
-
-    int unknown0[2];
-    float value;                // 0x08
-    int unknownC[5];
 };
 
 struct VIConsolePad {

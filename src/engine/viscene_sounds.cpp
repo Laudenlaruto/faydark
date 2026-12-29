@@ -2,6 +2,7 @@
 #include "vimath.h"
 #include "vicontainers.h"
 #include "vimap.h"
+#include "vifile.h"
 
 extern "C" {
 char *strcpy(char *to, const char *from);
@@ -11,11 +12,6 @@ char *strcat(char *to, const char *from);
 enum VISOUNDCLASS { VISOUNDCLASS_0 };
 enum VISpriteType { VISPRITE_SOUND = 9, VISPRITE_STREAMAUDIO = 12 };
 class VIScene;
-
-class VIFile {
-public:
-    static int IsIopStreamingEnabled();
-};
 
 class VISoundDevice {
 public:

@@ -1,10 +1,7 @@
 // Members of the trees in which retail has others expanded: these come first.
 #include "vimap.h"
+#include "vidictionary.h"
 
-class VIDictionary {
-public:
-    struct VIDictEntry { int unknown[2]; };
-};
 typedef VIDictionary::VIDictEntry VIDictEntry;
 
 #ifdef NONMATCHING

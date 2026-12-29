@@ -1,15 +1,9 @@
 // VIESFParse: the kinds of objects in a file. The classes are partial.
+#include "viobjfile.h"
 
 class VIResourceDir;
 class VIZoneRadialFlora;
 template <class T> class VIArray;
-
-class VIObjFile {
-public:
-    int ReadBegin(unsigned short &type, unsigned short &version);
-    int ReadEnd();
-    int NumSubObjects();
-};
 
 class VIESFParse {
 public:

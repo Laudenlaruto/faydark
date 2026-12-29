@@ -1,13 +1,9 @@
 // VISprite destructor.
-
-class VIResource {
-public:
-    char pad[0xC];
-};
+#include "vidictionary.h"
 
 class VISprite : public VIResource {
 public:
-    char padC[0x3C - 0xC];
+    int unknown8[13];
     virtual ~VISprite();
 };
 

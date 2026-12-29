@@ -1,20 +1,10 @@
 // VISkinSprite, VISoundSprite, VISimpleSprite: copying them and letting go of what they hold. The classes are partial.
 #include "vimath.h"
+#include "vidictionary.h"
 
 enum VISpriteType {};
 
 class VISprite;
-
-class VIResource {
-public:
-    int id;                     // 0x00
-    int users;                  // 0x04
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
-};
 
 class VIRaster {
 public:

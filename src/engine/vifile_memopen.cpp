@@ -1,37 +1,23 @@
 // VIFile::MemoryOpen.
+#include "vifile.h"
 
-class VIFile {
-public:
-    int MemoryOpen(const void *data, long size, int mode, long length);
-
-    int f0;
-    int mMode;
-    int f8;
-    int fC;
-    long mPos;
-    long f18;
-    long mSize;
-    long mLength;
-    const void *mData;
-};
-
-int VIFile::MemoryOpen(const void *data, long size, int mode, long length)
+int VIFile::MemoryOpen(const void *data, long size, int newMode, long newLength)
 {
-    mMode = mode;
-    if (!(mode & 7)) {
+    mode = newMode;
+    if (!(newMode & 7)) {
         return -1;
     }
-    mSize = size;
-    mData = data;
-    mLength = length;
-    if (mode & 8) {
-        mLength = 0;
-        mPos = 0;
-    } else if ((mode & 0x10) && (mode & 6)) {
-        mPos = length;
+    limit = size;
+    memory = (char *)data;
+    length = newLength;
+    if (newMode & 8) {
+        length = 0;
+        position = 0;
+    } else if ((newMode & 0x10) && (newMode & 6)) {
+        position = newLength;
     } else {
-        mPos = 0;
+        position = 0;
     }
-    f8 = 0;
+    atEnd = 0;
     return 0;
 }

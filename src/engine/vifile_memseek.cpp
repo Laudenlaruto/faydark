@@ -1,35 +1,20 @@
 // VIFile::MemorySegmSeek.
-
-class VIFile {
-public:
-    enum SeekOrigin { SeekSet, SeekCur, SeekEnd };
-
-    int MemorySegmSeek(long offset, SeekOrigin origin);
-    void MemorySegmCalcSegm();
-
-    int f0;
-    int f4;
-    int f8;
-    int fC;
-    long mPosition;
-    char pad18[0x28 - 0x18];
-    long mSize;
-};
+#include "vifile.h"
 
 int VIFile::MemorySegmSeek(long offset, SeekOrigin origin)
 {
-    if (origin == SeekCur) {
-        mPosition = offset;
-    } else if (origin == SeekSet) {
-        mPosition += offset;
-    } else if (origin == SeekEnd) {
-        mPosition = mSize + offset;
+    if (origin == SEEK_BEGIN) {
+        position = offset;
+    } else if (origin == SEEK_CURRENT) {
+        position += offset;
+    } else if (origin == SEEK_END) {
+        position = length + offset;
     } else {
         return -1;
     }
-    if (mPosition < 0 || mPosition >= mSize)
+    if (position < 0 || position >= length)
         return -1;
     MemorySegmCalcSegm();
-    f8 = 0;
+    atEnd = 0;
     return 0;
 }

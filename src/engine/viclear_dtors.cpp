@@ -1,6 +1,8 @@
 // Destructors of engine classes built on a base class or a list of members.
 // The classes are partial: only what the destructors touch is declared.
 #include "vilist.h"
+#include "vifile.h"
+#include "viobjfile.h"
 
 class VIWnd {
 public:
@@ -84,22 +86,6 @@ public:
 };
 
 VIGUIText::~VIGUIText() {}
-
-class VIFile {
-public:
-    ~VIFile();
-
-    char pad[0x230];
-};
-
-class VIObjFile {
-public:
-    ~VIObjFile();
-    void Close();
-
-    VIFile file;
-    int open;                                   // 0x230
-};
 
 template <class K, class V> class VIMap {
 public:

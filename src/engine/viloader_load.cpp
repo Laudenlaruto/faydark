@@ -1,17 +1,9 @@
 // VILoader: asking for something, and going on with what was asked for. The classes are partial.
 #include "vicontainers.h"
 #include "vimap.h"
+#include "vifile.h"
 
 class VIScene;
-
-class VIFile {
-public:
-    int AsynchAlignment();
-    int IsAsynchComplete();
-    int ReadAsynch(long offset, void *to, int size);
-
-    char pad0[200];
-};
 
 struct VILoaderTrans {
     int state;                  // 0x00: 1 while it is read, 2 when it is read, 3 when it is parsed
@@ -29,13 +21,19 @@ struct VILoaderTrans {
 
 class VILoader {
 public:
+    // an archive that is open: the file, and where each resource stands in it
+    struct Archive {
+        VIFile file;            // 0x00
+        int dir[2];             // 0xC0: VIArray<VIResourceElem>
+    };
+
     int Load(int archive, unsigned int resource, unsigned long offset, unsigned int size, int zone);
     int Process(VIScene &scene);
     int Complete(int index, VIScene &scene);
     int Align(VILoaderTrans &transfer);
 
     int archiveCount;           // 0x000
-    VIFile *archives;           // 0x004
+    Archive *archives;          // 0x004
     char pad8[1664 - 8];
     int current;                // 0x680
     VIPool<VILoaderTrans> waiting;  // 0x684
@@ -59,7 +57,7 @@ int VILoader::Load(int archive, unsigned int resource, unsigned long offset, uns
             return index;
         }
     }
-    if (bufferSize + archives[archive].AsynchAlignment() * 2 < size)
+    if (bufferSize + archives[archive].file.AsynchAlignment() * 2 < size)
         return -1;
     transfer.state = 0;
     transfer.users = 1;
@@ -89,7 +87,7 @@ int VILoader::Process(VIScene &scene)
     if (current == waiting.End())
         return 0;
     if (waiting[current].state == 1) {
-        if (archives[waiting[current].archive].IsAsynchComplete()) {
+        if (archives[waiting[current].archive].file.IsAsynchComplete()) {
             waiting[current].state = 2;
             if (Complete(current, scene) < 0)
                 return -1;
@@ -100,8 +98,8 @@ int VILoader::Process(VIScene &scene)
     }
     if (waiting[current].state == 0) {
         int archive = waiting[current].archive;
-        if (archives[archive].IsAsynchComplete()) {
-            if (archives[archive].ReadAsynch(waiting[current].offset, buffer + waiting[current].start, waiting[current].alignedSize) < 0)
+        if (archives[archive].file.IsAsynchComplete()) {
+            if (archives[archive].file.ReadAsynch(waiting[current].offset, buffer + waiting[current].start, waiting[current].alignedSize) < 0)
                 return -1;
             waiting[current].state = 1;
         }

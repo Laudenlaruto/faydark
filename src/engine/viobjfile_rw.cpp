@@ -1,66 +1,15 @@
 // Typed read and write members of srs/VIObjFile. The classes are partial: only the members
 // these functions touch.
+#include "vifile.h"
+#include "viobjfile.h"
 
 extern int VIEndian[];
 void VIBufferSwap(int, unsigned char *);
 
-class VIFile {
-public:
-    int Read(void *, int);
-    int Write(const void *, int);
-
-    char padFile[0xC8];
-};
-
-struct VIObjChunk {
-    unsigned short type;        // 0x00
-    unsigned short version;
-    int size;                   // 0x04
-    int objects;                // 0x08
-    long position;              // 0x10
-    int remaining;              // 0x18
-};
-
-class VIObjFile : public VIFile {
-public:
-    int Write(char);
-    int Write(signed char);
-    int Write(unsigned char);
-    int Write(short);
-    int Write(unsigned short);
-    int Write(int);
-    int Write(unsigned int);
-    int Write(long);
-    int Write(unsigned long);
-    int Write(float);
-    int Write(double);
-    int Write(const unsigned char *, int);
-    int Read(char &);
-    int Read(signed char &);
-    int Read(unsigned char &);
-    int Read(short &);
-    int Read(unsigned short &);
-    int Read(int &);
-    int Read(unsigned int &);
-    int Read(long &);
-    int Read(unsigned long &);
-    int Read(float &);
-    int Read(double &);
-    int Read(unsigned char *, int);
-
-    char pad0[0xE8 - 0xC8];
-    int current;
-    char padEC[0xF0 - 0xEC];
-    VIObjChunk chunk[10];
-    int f230[5];
-    int writing;
-    int reading;
-};
-
 int VIObjFile::Write(char value)
 {
     if (writing) {
-        VIFile::Write(&value, 1);
+        file.Write(&value, 1);
         chunk[current].size += 1;
         return 0;
     }
@@ -70,7 +19,7 @@ int VIObjFile::Write(char value)
 int VIObjFile::Write(signed char value)
 {
     if (writing) {
-        VIFile::Write(&value, 1);
+        file.Write(&value, 1);
         chunk[current].size += 1;
         return 0;
     }
@@ -80,7 +29,7 @@ int VIObjFile::Write(signed char value)
 int VIObjFile::Write(unsigned char value)
 {
     if (writing) {
-        VIFile::Write(&value, 1);
+        file.Write(&value, 1);
         chunk[current].size += 1;
         return 0;
     }
@@ -93,7 +42,7 @@ int VIObjFile::Write(short value)
         if (VIEndian[0] != 1) {
             VIBufferSwap(2, (unsigned char *)&value);
         }
-        VIFile::Write(&value, 2);
+        file.Write(&value, 2);
         chunk[current].size += 2;
         return 0;
     }
@@ -106,7 +55,7 @@ int VIObjFile::Write(unsigned short value)
         if (VIEndian[0] != 1) {
             VIBufferSwap(2, (unsigned char *)&value);
         }
-        VIFile::Write(&value, 2);
+        file.Write(&value, 2);
         chunk[current].size += 2;
         return 0;
     }
@@ -119,7 +68,7 @@ int VIObjFile::Write(int value)
         if (VIEndian[0] != 1) {
             VIBufferSwap(4, (unsigned char *)&value);
         }
-        VIFile::Write(&value, 4);
+        file.Write(&value, 4);
         chunk[current].size += 4;
         return 0;
     }
@@ -132,7 +81,7 @@ int VIObjFile::Write(unsigned int value)
         if (VIEndian[0] != 1) {
             VIBufferSwap(4, (unsigned char *)&value);
         }
-        VIFile::Write(&value, 4);
+        file.Write(&value, 4);
         chunk[current].size += 4;
         return 0;
     }
@@ -145,7 +94,7 @@ int VIObjFile::Write(long value)
         if (VIEndian[0] != 1) {
             VIBufferSwap(8, (unsigned char *)&value);
         }
-        VIFile::Write(&value, 8);
+        file.Write(&value, 8);
         chunk[current].size += 8;
         return 0;
     }
@@ -158,7 +107,7 @@ int VIObjFile::Write(unsigned long value)
         if (VIEndian[0] != 1) {
             VIBufferSwap(8, (unsigned char *)&value);
         }
-        VIFile::Write(&value, 8);
+        file.Write(&value, 8);
         chunk[current].size += 8;
         return 0;
     }
@@ -171,7 +120,7 @@ int VIObjFile::Write(float value)
         if (VIEndian[0] != 1) {
             VIBufferSwap(4, (unsigned char *)&value);
         }
-        VIFile::Write(&value, 4);
+        file.Write(&value, 4);
         chunk[current].size += 4;
         return 0;
     }
@@ -184,7 +133,7 @@ int VIObjFile::Write(double value)
         if (VIEndian[0] != 1) {
             VIBufferSwap(8, (unsigned char *)&value);
         }
-        VIFile::Write(&value, 8);
+        file.Write(&value, 8);
         chunk[current].size += 8;
         return 0;
     }
@@ -194,7 +143,7 @@ int VIObjFile::Write(double value)
 int VIObjFile::Write(const unsigned char *buffer, int size)
 {
     if (writing) {
-        VIFile::Write(buffer, size);
+        file.Write(buffer, size);
         chunk[current].size += size;
         return 0;
     }
@@ -204,7 +153,7 @@ int VIObjFile::Write(const unsigned char *buffer, int size)
 int VIObjFile::Read(char &value)
 {
     if (reading && chunk[current].remaining >= 1) {
-        VIFile::Read(&value, 1);
+        file.Read(&value, 1);
         chunk[current].remaining -= 1;
         return 0;
     }
@@ -214,7 +163,7 @@ int VIObjFile::Read(char &value)
 int VIObjFile::Read(signed char &value)
 {
     if (reading && chunk[current].remaining >= 1) {
-        VIFile::Read(&value, 1);
+        file.Read(&value, 1);
         chunk[current].remaining -= 1;
         return 0;
     }
@@ -224,7 +173,7 @@ int VIObjFile::Read(signed char &value)
 int VIObjFile::Read(unsigned char &value)
 {
     if (reading && chunk[current].remaining >= 1) {
-        VIFile::Read(&value, 1);
+        file.Read(&value, 1);
         chunk[current].remaining -= 1;
         return 0;
     }
@@ -234,7 +183,7 @@ int VIObjFile::Read(unsigned char &value)
 int VIObjFile::Read(short &value)
 {
     if (reading && chunk[current].remaining >= 2) {
-        VIFile::Read(&value, 2);
+        file.Read(&value, 2);
         if (VIEndian[0] != 1) {
             VIBufferSwap(2, (unsigned char *)&value);
         }
@@ -247,7 +196,7 @@ int VIObjFile::Read(short &value)
 int VIObjFile::Read(unsigned short &value)
 {
     if (reading && chunk[current].remaining >= 2) {
-        VIFile::Read(&value, 2);
+        file.Read(&value, 2);
         if (VIEndian[0] != 1) {
             VIBufferSwap(2, (unsigned char *)&value);
         }
@@ -260,7 +209,7 @@ int VIObjFile::Read(unsigned short &value)
 int VIObjFile::Read(int &value)
 {
     if (reading && chunk[current].remaining >= 4) {
-        VIFile::Read(&value, 4);
+        file.Read(&value, 4);
         if (VIEndian[0] != 1) {
             VIBufferSwap(4, (unsigned char *)&value);
         }
@@ -273,7 +222,7 @@ int VIObjFile::Read(int &value)
 int VIObjFile::Read(unsigned int &value)
 {
     if (reading && chunk[current].remaining >= 4) {
-        VIFile::Read(&value, 4);
+        file.Read(&value, 4);
         if (VIEndian[0] != 1) {
             VIBufferSwap(4, (unsigned char *)&value);
         }
@@ -286,7 +235,7 @@ int VIObjFile::Read(unsigned int &value)
 int VIObjFile::Read(long &value)
 {
     if (reading && chunk[current].remaining >= 8) {
-        VIFile::Read(&value, 8);
+        file.Read(&value, 8);
         if (VIEndian[0] != 1) {
             VIBufferSwap(8, (unsigned char *)&value);
         }
@@ -299,7 +248,7 @@ int VIObjFile::Read(long &value)
 int VIObjFile::Read(unsigned long &value)
 {
     if (reading && chunk[current].remaining >= 8) {
-        VIFile::Read(&value, 8);
+        file.Read(&value, 8);
         if (VIEndian[0] != 1) {
             VIBufferSwap(8, (unsigned char *)&value);
         }
@@ -312,7 +261,7 @@ int VIObjFile::Read(unsigned long &value)
 int VIObjFile::Read(float &value)
 {
     if (reading && chunk[current].remaining >= 4) {
-        VIFile::Read(&value, 4);
+        file.Read(&value, 4);
         if (VIEndian[0] != 1) {
             VIBufferSwap(4, (unsigned char *)&value);
         }
@@ -325,7 +274,7 @@ int VIObjFile::Read(float &value)
 int VIObjFile::Read(double &value)
 {
     if (reading && chunk[current].remaining >= 8) {
-        VIFile::Read(&value, 8);
+        file.Read(&value, 8);
         if (VIEndian[0] != 1) {
             VIBufferSwap(8, (unsigned char *)&value);
         }
@@ -338,7 +287,7 @@ int VIObjFile::Read(double &value)
 int VIObjFile::Read(unsigned char *buffer, int size)
 {
     if (reading && chunk[current].remaining >= size) {
-        VIFile::Read(buffer, size);
+        file.Read(buffer, size);
         chunk[current].remaining -= size;
         return 0;
     }

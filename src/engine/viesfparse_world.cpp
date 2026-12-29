@@ -1,9 +1,5 @@
 // VIESFParse::ParseWorld.
-
-class VIObjFile {
-public:
-    int ReadBegin(unsigned short &type, unsigned short &version);
-};
+#include "viobjfile.h"
 
 class VIESFParse {
 public:

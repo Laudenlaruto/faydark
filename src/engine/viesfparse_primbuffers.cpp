@@ -93,7 +93,7 @@ int VIESFParse::ParsePrimBuffer()
     file->Read(packUV);
     file->Read(packNormal);
     if (id && dictionary->Find(id, found, index)) {
-        if (found != RESOURCE_PRIM_BUFFER)
+        if (found != VIRESOURCE_PRIMBUFFER)
             return -1;
         file->ReadEnd();
         return index;
@@ -103,7 +103,7 @@ int VIESFParse::ParsePrimBuffer()
     if (index < 0)
         return -1;
     VIPrimBuffer *buffer = raster->PrimBuffer(index);
-    if (id && dictionary->Add(*(VIResource *)buffer, id, RESOURCE_PRIM_BUFFER, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)buffer, id, VIRESOURCE_PRIMBUFFER, index) < 0)
         return -1;
     if (buffer->Init(*raster, primType, numVertices, numStrips, numMaterials) < 0)
         return -1;
@@ -337,7 +337,7 @@ int VIESFParse::ParseSkinPrimBuffer()
     file->Read(packUV);
     file->Read(packNormal);
     if (id && dictionary->Find(id, found, index)) {
-        if (found != RESOURCE_PRIM_BUFFER)
+        if (found != VIRESOURCE_PRIMBUFFER)
             return -1;
         file->ReadEnd();
         return index;
@@ -347,7 +347,7 @@ int VIESFParse::ParseSkinPrimBuffer()
     if (index < 0)
         return -1;
     VIPrimBuffer *buffer = raster->PrimBuffer(index);
-    if (id && dictionary->Add(*(VIResource *)buffer, id, RESOURCE_PRIM_BUFFER, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)buffer, id, VIRESOURCE_PRIMBUFFER, index) < 0)
         return -1;
     if (buffer->Init(*raster, primType, numVertices, numStrips, numMaterials) < 0)
         return -1;
@@ -557,7 +557,7 @@ int VIESFParse::ParseFloraPrimBuffer()
     file->Read(packAt);
     file->Read(packUV);
     if (id && dictionary->Find(id, found, index)) {
-        if (found != RESOURCE_PRIM_BUFFER)
+        if (found != VIRESOURCE_PRIMBUFFER)
             return -1;
         file->ReadEnd();
         return index;
@@ -567,7 +567,7 @@ int VIESFParse::ParseFloraPrimBuffer()
     if (index < 0)
         return -1;
     VIPrimBuffer *buffer = raster->PrimBuffer(index);
-    if (id && dictionary->Add(*(VIResource *)buffer, id, RESOURCE_PRIM_BUFFER, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)buffer, id, VIRESOURCE_PRIMBUFFER, index) < 0)
         return -1;
     if (buffer->Init(*raster, primType, numVertices, numStrips, numMaterials) < 0)
         return -1;
@@ -892,7 +892,7 @@ int VIESFParse::ParseSimpleSpriteObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, found, index)) {
-        if (found != RESOURCE_SPRITE)
+        if (found != VIRESOURCE_SPRITE)
             return -1;
         file->ReadEnd();
         return index;
@@ -902,7 +902,7 @@ int VIESFParse::ParseSimpleSpriteObj()
     if (index < 0)
         return -1;
     VISimpleSprite *sprite = (VISimpleSprite *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, RESOURCE_SPRITE, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_SPRITE, index) < 0)
         return -1;
     sprite->box = box;
     sprite->sphere.Init(box);
@@ -963,7 +963,7 @@ int VIESFParse::ParseFloraSpriteObj()
     if (file->ReadEnd() < 0)
         return -1;
     if (id && dictionary->Find(id, resource, index)) {
-        if (resource != RESOURCE_FLORA)
+        if (resource != VIRESOURCE_FLORA)
             return -1;
         file->ReadEnd();
         return index;
@@ -972,7 +972,7 @@ int VIESFParse::ParseFloraSpriteObj()
     if (index < 0)
         return -1;
     VIFloraSprite *sprite = (VIFloraSprite *)scene->Sprite(index);
-    if (id && dictionary->Add(*(VIResource *)sprite, id, RESOURCE_FLORA, index) < 0)
+    if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_FLORA, index) < 0)
         return -1;
     sprite->box = box;
     sprite->sphere.Init(box);

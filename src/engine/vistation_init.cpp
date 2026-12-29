@@ -2,6 +2,8 @@
 #include "vicolor.h"
 #include "vitimer.h"
 #include "vistring.h"
+#include "vifader.h"
+#include "vidictionary.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -11,13 +13,6 @@ int sceGsSyncV(int mode);
 }
 
 void VIDisplayLoadingScreen(bool next);
-
-class VIDictionary {
-public:
-    int Init(int size);
-
-    char unknown0[0x56A8 - 0x5690];
-};
 
 class VIRaster {
 public:
@@ -58,14 +53,6 @@ public:
 };
 
 void VISetWindowUI(VIUI *ui);
-
-class VIFader {
-public:
-    int Init(VIRaster *raster, VIDictionary *dictionary, float value);
-    void Begin(float target, float time);
-
-    char unknown0[0x20];
-};
 
 class VIPad {
 public:
@@ -142,6 +129,7 @@ public:
     VIRaster raster;            // 0x00610
     VICollide collide;          // 0x05270
     VIDictionary dictionary;    // 0x05690
+    int unknown56A4;            // VISoundDevice behind it starts at a multiple of 8
     VISoundDevice sound;        // 0x056A8
     VIScene scene;              // 0x06830
     VIUI ui;                    // 0x0B3F0

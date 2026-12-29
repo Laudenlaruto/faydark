@@ -1,4 +1,5 @@
 // srs/VIStation: showing the licence, fading out, and the message box. The class is partial.
+#include "vifader.h"
 
 class VIWnd {
 public:
@@ -8,11 +9,6 @@ public:
     char pad0[0x1C];
     int shown;                  // 0x1C
     char pad20[0x38 - 0x20];
-};
-
-class VIFader {
-public:
-    void Begin(float from, float to);
 };
 
 class VIGUIDialog {
@@ -29,7 +25,6 @@ public:
 
     char pad0[0xB448];
     VIFader fader;              // 0xB448
-    char padB449[0xB468 - 0xB449];
     int running;                // 0xB468
     char padB46C[0xB798 - 0xB46C];
     VIWnd root;                 // 0xB798

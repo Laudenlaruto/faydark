@@ -112,13 +112,20 @@ void *lumpFindResource(char *lump, char *name);
 void killExpendableFunc(GameObject *o);
 void debugClearStartMenu(void);
 #ifdef NONMATCHING
-// 199/201: retail sets atHub to 1 (0x17de3c) and again when the level is elfhub or elfhubn (0x17de9c), which GCC drops here.
+// 182/201 aligned, right size: retail sets the result to 1 twice, before the first test (0x17de3c) and again for elfhub and elfhubn (0x17de9c); here the two are one.
+// Whether `level` is one of the hub levels.
+static inline int atHubLevel(char *level)
+{
+    if (strcmp("kelethin", level) == 0 || strcmp("gnomehub", level) == 0 || strcmp("beachhub", level) == 0)
+        return 1;
+    if (strcmp("elfhub", level) == 0 || strcmp("elfhubn", level) == 0)
+        return 1;
+    return strcmp("airhub", level) == 0;
+}
+
 // The recall spell of player `who`: refused in a no-save zone, when dead, or at a hub level when
 // the player has no recall target; away from a hub it uses up a recall potion of the third inventory page (and is refused
 // without one). Then every living player is wrapped in a recall effect and the game resumes.
-static inline int inner(char *level) { return strcmp("elfhub", level) == 0 || strcmp("elfhubn", level) == 0 || strcmp("airhub", level) == 0; }
-static inline int inner1(char *level) { return strcmp("kelethin", level) == 0 || strcmp("gnomehub", level) == 0 || strcmp("beachhub", level) == 0; }
-static inline int inner2(char *level) { if (strcmp("elfhub", level) == 0 || strcmp("elfhubn", level) == 0) return 1; return strcmp("airhub", level) == 0; }
 void debugRecall(int who)
 {
     debugClearStartMenu();
@@ -131,13 +138,7 @@ void debugRecall(int who)
         return;
     }
     char *level = levelName + 0x51;
-    int atHub = 1;
-    if (!(strcmp("kelethin", level) == 0 || strcmp("gnomehub", level) == 0 || strcmp("beachhub", level) == 0)) {
-        if (strcmp("elfhub", level) == 0 || strcmp("elfhubn", level) == 0)
-            atHub = 1;
-        else
-            atHub = strcmp("airhub", level) == 0;
-    }
+    int atHub = atHubLevel(level);
     if (atHub && strcmp((char *)&player[0] + 0x24, "None") == 0) {
         hudSetInfoMessage(textGetString("ErrorNoRecallTarget"), 180, -1, 0);
         return;
@@ -560,7 +561,7 @@ void pauseMenuFrameRun()
 }
 
 #ifdef NONMATCHING
-// Draft, 179/228 aligned, 0x37c vs retail's 0x390: the guard matches to 0x124 (camera test through an inline bool);
+// Draft, 182/228 aligned, 0x37c vs retail's 0x390: the guard matches to 0x124 (camera test through an inline bool);
 // the rest differs in the shape of the loop (retail keeps `mainMenu`, `pad` and
 // `levelName` bases in s-registers the other way round, and branches on `startMenuState` after the call to MC_Busy with
 // `sltiu a2` computed once in the delay slot, for the three stores of the toggled value).
@@ -595,14 +596,10 @@ void debugCheckForPauseMenuStart(void)
                     gamePause = 1;
                     particlesPaused = 1;
                 }
-                if (MC_Debug) {
-                    if (*(int *)((char *)&pad + 8) == 0x803)
-                        menu_004842D4 = superMainMenu;
-                    else
-                        menu_004842D4 = mainMenu;
-                } else {
+                if (MC_Debug && *(int *)((char *)&pad + 8) == 0x803)
+                    menu_004842D4 = superMainMenu;
+                else
                     menu_004842D4 = mainMenu;
-                }
                 if (strcmp(levelName + 0x51, "lava3") == 0)
                     useRaceMenu = 1;
                 else

@@ -1,19 +1,10 @@
 // VICSFFile: Parse. The classes are partial.
+#include "vifile.h"
 
 extern "C" int printf(const char *format, ...);
 
 class VIESFParse;
 class VIScene;
-
-class VIFile {
-public:
-    VIFile();
-    ~VIFile();
-    int Open(const char *name, int mode);
-    int Open(const void *data, long size, int mode, long limit);
-
-    long unknown[24];
-};
 
 class VICSFFile {
 public:

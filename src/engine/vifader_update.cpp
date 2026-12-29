@@ -3,6 +3,7 @@
 #include "vimath.h"
 #include "vicolor.h"
 #include "vitimer.h"
+#include "vifader.h"
 
 class VIDictionary;
 
@@ -19,19 +20,6 @@ public:
     int unknown0[4437];
     int width;                  // 0x4554
     int height;                 // 0x4558
-};
-
-class VIFader {
-public:
-    void Update();
-
-    VIRaster *raster;           // 0x00
-    VIDictionary *dictionary;   // 0x04
-    float value;                // 0x08: 0 nothing, 1 all black
-    float target;               // 0x0C
-    float rate;                 // 0x10: each second
-    int material;               // 0x14
-    unsigned long time;         // 0x18
 };
 
 #ifdef NONMATCHING

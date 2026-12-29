@@ -1,4 +1,5 @@
 // VIUI: pictures that are stretched, cut out or repeated. The classes are partial.
+#include "vidictionary.h"
 
 class VIVect2I {
 public:
@@ -10,8 +11,6 @@ public:
 
 enum VIUITexId {};
 enum VIAlphaBlendMode {};
-enum VIResourceType {};
-
 enum VIUIIcon {};
 
 struct VIUITexture {
@@ -36,11 +35,6 @@ public:
     const unsigned short *GetString(int row, int column);
 
     int unknown[4];
-};
-
-class VIDictionary {
-public:
-    int Find(unsigned int name, VIResourceType &type, int &index);
 };
 
 class VIRaster {

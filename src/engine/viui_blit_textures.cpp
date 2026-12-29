@@ -1,5 +1,6 @@
 // VIUI: pictures by their number in the table, at their own size or a given one. The classes are partial.
 #include "vistring.h"
+#include "vidictionary.h"
 
 class VIVect2I {
 public:
@@ -13,8 +14,6 @@ public:
 enum VIUITexId {};
 enum VIUIIconName {};
 enum VIAlphaBlendMode {};
-enum VIResourceType {};
-
 struct VIUITexture {
     VIUITexId id;               // 0x00
     VIUIIconName name;          // 0x04: the row of the icon's name in the table
@@ -35,11 +34,6 @@ public:
     const unsigned short *GetString(int row, int column);
 
     int unknown[4];
-};
-
-class VIDictionary {
-public:
-    int Find(unsigned int name, VIResourceType &type, int &index);
 };
 
 class VIRaster {

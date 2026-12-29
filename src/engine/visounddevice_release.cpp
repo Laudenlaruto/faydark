@@ -1,15 +1,5 @@
 // srs/VISoundDevice: dropping a reference to a sound.
-
-class VIResource {
-public:
-    int id;                         // 0x00
-    int refCount;                   // 0x04
-};
-
-class VIDictionary {
-public:
-    int Remove(VIResource &resource);
-};
+#include "vidictionary.h"
 
 class VISound : public VIResource {
 public:
@@ -38,7 +28,7 @@ public:
 int VISoundDevice::ReleaseSound(int sound, VIDictionary &dictionary)
 {
     VISound *s = sounds[sound];
-    if (--s->refCount <= 0) {
+    if (--s->users <= 0) {
         if (s->id && dictionary.Remove(*s) < 0)
             return -1;
         for (VIPlayback *p = FirstPlayback(); p;) {

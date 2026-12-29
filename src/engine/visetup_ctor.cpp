@@ -1,6 +1,8 @@
 // VISetup: the constructor. The classes are partial.
 #define VIMATRIX44_CTOR
 #include "vimath.h"
+#include "vifader.h"
+#include "vidictionary.h"
 
 class VIRaster {
 public:
@@ -36,13 +38,6 @@ public:
     VIFrustum frustum;          // 0x130
 };
 
-class VIDictionary {
-public:
-    VIDictionary();
-
-    int unknown0[6];
-};
-
 class VISoundDevice {
 public:
     VISoundDevice();
@@ -69,13 +64,6 @@ public:
     VIUI();
 
     int unknown0[22];
-};
-
-class VIFader {
-public:
-    VIFader();
-
-    int unknown0[8];
 };
 
 class VIPad {
@@ -134,6 +122,7 @@ public:
     VICollide collide;          // 0x04C60
     VICamera camera __attribute__((aligned(16)));   // 0x04E90
     VIDictionary dictionary;    // 0x05080
+    int unknown5094;            // VISoundDevice behind it starts at a multiple of 8
     VISoundDevice sound;        // 0x05098
     VIScene scene;              // 0x06220
     VIFont font;                // 0x0ADD0
