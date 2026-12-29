@@ -1,10 +1,9 @@
 // VIWndGenericRenderer: what a button of the online menus does, and their keys. The classes are partial.
 // ActionOccured has to stand in front of OnKeyDown, as in retail: the compiler uses what it knows of it.
-// The compiler orders its tables by the addresses of names: a change of the declarations here can change the code of ActionOccured (the frees of strings).
 #include "vicontainers.h"
-#define BASICSTRING_CONVERT
-#define BASICSTRING_C_STR
-#include "basicstring.h"
+#include <string>
+typedef basic_string<char> String;
+typedef basic_string<unsigned short> WString;
 
 extern "C" {
 int strcmp(const char *a, const char *b);
@@ -143,10 +142,6 @@ public:
     const unsigned short *GetSessionId();
     void clientLeaveGame();
     void onLogin(unsigned int id, int result, const unsigned short *session, void *context);
-    void onDisconnect();
-    void process();
-    void onConnect();
-    void UpdateNumPlayers(int count);
     void onUpdateGameData(unsigned int id, int result, void *context);
     void onTouchSession(unsigned int id, int result, void *context);
     void notifyGameDiscovered(const char *address, int port);
@@ -169,19 +164,14 @@ public:
     void ActionOccured(const char *action);
     void GoBack();
     void AddPage(const char *name);
-    void PostInit();
-    void ForceDisconnect();
     void DrawBackdrop(VIUI *ui, int a, const unsigned short *title, const unsigned short *text);
     void SetPassword(const char *password);
     int InitDone();
     int Init();
     void ParseConfigBuffer(const char *text);
-    void PopDialog();
     void OnKeyUp(int key);
-    void ResetTick();
     int BeginEdit(VIWnd *owner, const unsigned short *title, const unsigned short *text, int length, int secret);
     char *WndEdit();
-    int IsInEdit();
     const unsigned short *EndEdit();
     const char *GetValidMonth(const char *month);
     bool ValidateString(VIGUIPage *page, const char *text, const char *const label, VIColor32F color);

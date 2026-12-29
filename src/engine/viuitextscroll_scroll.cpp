@@ -7,12 +7,6 @@ public:
     int Viewport(int left, int top, int right, int bottom);
 };
 
-struct VIViewport {
-    int left, top, right, bottom;
-
-    VIViewport() { left = 0; top = 0; right = 0; bottom = 0; }
-};
-
 enum VIScrollStyle { SCROLL_ONE_WAY, SCROLL_BOTH_WAYS };
 
 class VIUITextScroll : public VIUIWindow {
@@ -28,16 +22,14 @@ public:
     int on;                     // 0x184
 };
 
-#ifdef NONMATCHING
-// 252/261: the order of a few instructions where the viewport is read and where it is set.
 int VIUITextScroll::TextScroll(const unsigned short *text, const VIColor32F &color, int flags)
 {
     VIVect2I at = Middle();
     int y = at.y - 2;
     if (ui) {
         int width = TextWidth(text);
-        VIViewport view;
-        ui->raster->GetViewport(view.left, view.top, view.right, view.bottom);
+        VIVect2I viewport[2];
+        ui->raster->GetViewport(viewport[0].x, viewport[0].y, viewport[1].x, viewport[1].y);
         if (width > visibleWidth) {
             switch (style) {
             case SCROLL_ONE_WAY:
@@ -76,7 +68,8 @@ int VIUITextScroll::TextScroll(const unsigned short *text, const VIColor32F &col
                 break;
             }
             }
-            ui->raster->Viewport(Corner().x, Corner().y, End().x, End().y);
+            VIRaster *raster = ui->raster;
+            raster->Viewport(Corner().x, Corner().y, End().x, End().y);
             int x = 0;
             int parts = VIString::strlen16(text) / 64 + 1;
             for (int i = 0; i < parts; i++) {
@@ -85,7 +78,7 @@ int VIUITextScroll::TextScroll(const unsigned short *text, const VIColor32F &col
                 DrawTextInternal(part, offset + x, 23, color, flags);
                 x += TextWidth(part);
             }
-            ui->raster->Viewport(view.left, view.top, view.right, view.bottom);
+            ui->raster->Viewport(viewport[0].x, viewport[0].y, viewport[1].x, viewport[1].y);
         } else {
             direction = 1;
             wait = 30;
@@ -104,4 +97,3 @@ int VIUITextScroll::TextScroll(const unsigned short *text, const VIColor32F &col
     }
     return -1;
 }
-#endif

@@ -6,6 +6,60 @@
 
 typedef basic_string<unsigned short> ustring;
 
+namespace Base {
+
+class ByteStream {
+public:
+    class ReadIterator {
+    public:
+        const unsigned char *getBuffer() const { return stream ? stream->data->buffer + position : 0; }
+        void advance(unsigned int size) { position += size; }
+        void get(void *to, unsigned long size) { stream->get(to, *this, size); }
+
+        unsigned int position;      // 0x00
+        const ByteStream *stream;   // 0x04
+    };
+    struct Data {
+        unsigned char *buffer;      // 0x00
+    };
+
+    void put(const void *from, unsigned int count);
+    void get(void *to, ReadIterator &at, unsigned long count) const;
+
+    unsigned int allocated;         // 0x00
+    ReadIterator beginning;         // 0x04
+    Data *data;                     // 0x0C
+};
+
+inline void put(ByteStream &to, unsigned int value)
+{
+    to.put(&value, sizeof(value));
+}
+
+inline void get(ByteStream::ReadIterator &from, unsigned int &value)
+{
+    from.get(&value, sizeof(value));
+    from.advance(sizeof(value));
+}
+
+void get(ByteStream::ReadIterator &from, ustring &to)
+{
+    unsigned int length = 0;
+    get(from, length);
+    const unsigned short *text = (const unsigned short *)from.getBuffer();
+    to.assign(text, text + length);
+    from.advance(length * sizeof(unsigned short));
+}
+
+void put(ByteStream &to, const ustring &from)
+{
+    unsigned int length = from.length();
+    put(to, length);
+    to.put(from.data(), length * sizeof(unsigned short));
+}
+
+}
+
 namespace Plat_Unicode {
 
 enum FieldAlignment { ALIGN_LEFT, ALIGN_RIGHT, ALIGN_CENTER };

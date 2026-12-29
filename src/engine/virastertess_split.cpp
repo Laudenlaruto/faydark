@@ -1,8 +1,6 @@
 // VIRasterTess::Split: one polygon to the part before a plane and the part behind it.
 #include "virastertess.h"
 
-#ifdef NONMATCHING
-// 412/421: the registers of `front` and `in` are the other way round, and three temporaries.
 static inline void Mix(VIVect2 &out, const VIVect2 &from, const VIVect2 &to, float t)
 {
     out.x = from.x + (to.x - from.x) * t;
@@ -32,17 +30,18 @@ inline void VITessVertex::Interpolate(const VITessVertex &from, const VITessVert
     Mix(color, from.color, to.color, t);
 }
 
-static inline float Distance(const VIPlane &plane, const VIVect3 &v) { float d = v.Dot(plane.n); d += plane.d; return d; }
+static inline float Distance(const VIPlane &plane, const VIVect3 &v) { float d = v.Dot(plane.n); return d + plane.d; }
 
 int VIRasterTess::Split(int count, VITessVertex *in, VIPlane &plane, int &frontCount, VITessVertex *front, int &backCount, VITessVertex *back)
 {
     VITessVertex *last = &in[count - 1];
+    VITessVertex *current = in;
     float lastDistance = Distance(plane, last->position);
-
     frontCount = 0;
     backCount = 0;
+    float t;
     while (count) {
-        float distance = Distance(plane, in->position);
+        float distance = Distance(plane, current->position);
         if (lastDistance > 0.0f) {
             *front = *last;
             front++;
@@ -60,27 +59,26 @@ int VIRasterTess::Split(int count, VITessVertex *in, VIPlane &plane, int &frontC
             backCount++;
         }
         if (lastDistance < 0.0f && distance > 0.0f) {
-            float t = lastDistance / (lastDistance - distance);
-            front->Interpolate(*last, *in, t);
+            t = lastDistance / (lastDistance - distance);
+            front->Interpolate(*last, *current, t);
             *back = *front;
             front++;
             back++;
             frontCount++;
             backCount++;
         } else if (distance < 0.0f && lastDistance > 0.0f) {
-            float t = distance / (distance - lastDistance);
-            front->Interpolate(*in, *last, t);
+            t = distance / (distance - lastDistance);
+            front->Interpolate(*current, *last, t);
             *back = *front;
             front++;
             back++;
             frontCount++;
             backCount++;
         }
-        last = in;
+        last = current;
         lastDistance = distance;
-        in++;
+        current++;
         count--;
     }
     return 0;
 }
-#endif

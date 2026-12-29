@@ -567,16 +567,14 @@ struct ItemPages {
     char pad[0x148];
     ItemPage page[3];
 };
-// Draft, 402 of 409: the order of the stores to f05C and spellButtons, and three copies of the address after memset.
+// Draft, 404 of 409: f05C is cleared before hpv.healthPool (0x1a1980), and f5BF4 is a float in retail (net.h has an int; no other file uses it).
 // The state of a new character in slot p: everything cleared, the starting values of its class (hit points and energy by
 // class, 10 energy, 500 gold, 125 weight capacity), the attributes from `stats` or from the class table.
 void playerInit(int p, int race, char *name, signed char look0, signed char look1, signed char look2, signed char look3,
                 char *stats)
 {
     memset(&player[p], 0, sizeof(PlayerGold));
-    player[p].f5DA1[0x5DAE - 0x5DA1] = 0xAA;
-    player[p].f0E7 = 0xAA;
-    player[p].f0A8 = 0xAA;
+    player[p].f0A8 = player[p].f0E7 = player[p].f5DA1[0x5DAE - 0x5DA1] = 0xAA;
     for (int i = 0; i < 64; i++) {
         player[p].skills[i].id = -1;
         player[p].skills[i].rank = -1;
@@ -2289,11 +2287,13 @@ void Player::doSlamEffect(Creature *other)
 {
     int nSrc = modelGetNmShadowPoints(modelHeader);
     int nDst = modelGetNmShadowPoints(other->getModel());
+    AnimationState *mine = &animation;
+    AnimationState *his = &other->animation;
     for (int i = 0; i < 100; i++) {
         Point3 dir, from, to;
         float f0, f1;
-        modelGetShadowPos(modelHeader, &animation, pos, heading, syncRand() % nSrc, &from, &f0, 0, 1.0f);
-        modelGetShadowPos(other->getModel(), &other->animation, other->pos, other->heading, syncRand() % nDst, &to, &f1, 0, 1.0f);
+        modelGetShadowPos(modelHeader, mine, pos, heading, syncRand() % nSrc, &from, &f0, 0, 1.0f);
+        modelGetShadowPos(other->getModel(), his, other->pos, other->heading, syncRand() % nDst, &to, &f1, 0, 1.0f);
         Point3 *pto = &to;
         dir.x = pto->x - from.x;
         dir.y = to.y - from.y;

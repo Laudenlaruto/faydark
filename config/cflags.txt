@@ -48,6 +48,7 @@ src/main/typeinfo5.cpp  -finline-functions -fkeep-inline-functions
 src/engine/*    -mcheck-zero-division -finline-functions -fcheck-new -G0 --assembler=ee-gcc2.9-991111 -Wa,-mips4 -Isrc/lib/newlib-1.9.0/gccinc -include src/lib/newlib-1.9.0/wrap/malloc.h
 # string, tree, vector, deque: retail has instances of the unmodified headers of libstdc++ 2.95.3
 src/engine/stl_*.cpp  -DNDEBUG -Isrc/lib/libstdc++-2.95.3 -Isrc/lib/libstdc++-2.95.3/std -Isrc/lib/libstdc++-2.95.3/stl -Isrc/lib/libio-2.95.3/gen -Isrc/lib/libio-2.95.3 -Isrc/lib/gcc-20001003/gcc/cp/inc -Isrc/lib/newlib-1.9.0/libc/include
+src/engine/viwndgenericrenderer_key.cpp  -DNDEBUG -Isrc/lib/libstdc++-2.95.3 -Isrc/lib/libstdc++-2.95.3/std -Isrc/lib/libstdc++-2.95.3/stl -Isrc/lib/libio-2.95.3/gen -Isrc/lib/libio-2.95.3 -Isrc/lib/gcc-20001003/gcc/cp/inc -Isrc/lib/newlib-1.9.0/libc/include
 src/engine/service/*  -DNDEBUG -Isrc/lib/libstdc++-2.95.3 -Isrc/lib/libstdc++-2.95.3/std -Isrc/lib/libstdc++-2.95.3/stl -Isrc/lib/libio-2.95.3/gen -Isrc/lib/libio-2.95.3 -Isrc/lib/gcc-20001003/gcc/cp/inc -Isrc/lib/newlib-1.9.0/libc/include
 # Retail addresses cerr and the malloc handler absolutely in the expanded allocator code.
 src/engine/sgivector_assign.cpp  -G0
@@ -65,6 +66,7 @@ src/lib/*       -mcheck-zero-division
 src/lib/sce/*   --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.96 -G0 -fno-fast-math
 # the SDK's stubs for newlib: Sony's code and compiler
 src/lib/newlib/sceresetttyinit.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.96 -G0 -fno-fast-math
+src/lib/sce/sceFsIobSemaMK.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0 -fno-fast-math
 src/lib/sce/iopreset.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0 -fno-fast-math
 src/lib/sce/kputchar.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0 -fno-fast-math
 

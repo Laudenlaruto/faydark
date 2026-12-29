@@ -747,9 +747,6 @@ void printHelpMessage(unsigned short *text)
     textureDrawColor((_texture *)lumpFindResource((char *)D_004849F0, (char *)D_00467820), 0, 0x19C, 7, 0x40808080);
 }
 
-#ifdef NONMATCHING
-// Draft, about 390 of 467: retail shares the ends of the usprintf calls (from the last pad character on) between all cases and still
-// keeps the two "Back" cases apart; ours joins those two and shares less of the others.
 // The help bar at the bottom of a player's shop screen: first the "press accept to enter the shop" hint when `showHint`,
 // then the line that tells the buttons of the screen being shown (`mode`: -2 the menu, -1 leaving, 0 buying, 1 selling,
 // 2 the player's items, 3 combining; the stats pages have their own), written with usprintf from the button characters, over
@@ -813,10 +810,10 @@ void doHelpfulMessage(int p, int who, screenStruct *s, int mode, int showHint, i
             } else if (mode == 2) {
                 ItemPage *page = &((PlayerPages *)&player[who])->pages[s->f50];
                 if (item) {
-                    item::description *d = &page->items[item->pad22];
-                    if (itemEquipped(who, d)) {
+                    item = &page->items[item->pad22];
+                    if (itemEquipped(who, item)) {
                         usprintf(text, textGetString((char *)D_004677E0), (float)equipButtonFontChar, (float)dropButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                    } else if (d->entry->flags2 & (1LL << 41)) {
+                    } else if (item->entry->flags2 & (1LL << 41)) {
                         usprintf(text, textGetString((char *)D_004677F0), (float)dropButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     } else {
                         usprintf(text, textGetString((char *)D_00467800), (float)equipButtonFontChar, (float)dropButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -825,10 +822,11 @@ void doHelpfulMessage(int p, int who, screenStruct *s, int mode, int showHint, i
                     usprintf(text, textGetString((char *)D_004849E0), (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 }
             } else if (mode == 3) {
-                if (!item) {
+                if (item) {
+                    if (s->f58)
+                        usprintf(text, textGetString((char *)D_00467810), (float)equipButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                } else {
                     draw = 0;
-                } else if (s->f58) {
-                    usprintf(text, textGetString((char *)D_00467810), (float)equipButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 }
             }
             if (draw) {
@@ -854,7 +852,6 @@ void doHelpfulMessage(int p, int who, screenStruct *s, int mode, int showHint, i
         shopPromptOK[p] = 1;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Draft, 30/207 aligned (0x324 vs 0x354): the flow is retail's (the clear loop, the search with its `col + cols < 10` and
@@ -877,8 +874,8 @@ void shopUnpackToGrid(int p, int screen, int fromShop)
         int count = list->count;
         for (int row = 0; row < 75; row++) {
             for (int col = 0; col < 9; col++) {
-                grid->cell[col][row].entry = 0;
                 grid->cell[col][row].pad22 = 0;
+                grid->cell[col][row].entry = 0;
             }
         }
         int cw = 32;

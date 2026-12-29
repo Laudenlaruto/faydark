@@ -200,15 +200,17 @@ void printStat(int which, unsigned short *text, int value, int row, int centered
     if (language == 4 || language == 1) {
         dx = 0x16;
         dy = 0xB;
+    } else if (language == 3) {
+        dx = 0;
+        dy = 0;
     }
     int labelX, valueX, y;
     if (row < -5) {
         labelX = base + dx - 10;
         valueX = base - 0x4B;
+        y = 0x9E;
         if (row == -6)
             y = 0xB3;
-        else
-            y = 0x9E;
     } else if ((unsigned)(row - 1) < 4) {
         valueX = base + 0x33;
         labelX = base + 4;

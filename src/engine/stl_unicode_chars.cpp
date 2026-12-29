@@ -126,21 +126,17 @@ static inline bool readCharacter(const string &text, size_t &at, unsigned int wa
                 character->category = category->second;
             } else if (character->isSmall()) {
                 if (field == 12) {
-                    size_t length = end - at;
-                    if (length >= 2) {
-                        character->other = strtoul(text.substr(at, length).c_str(), 0, 16);
-                        found = true;
-                        break;
-                    }
+                    if (end - at >= 2)
+                        character->other = strtoul(text.substr(at, end - at).c_str(), 0, 16);
+                    found = true;
+                    break;
                 }
             } else {
                 if (field == 13) {
-                    size_t length = end - at;
-                    if (length >= 2) {
-                        character->other = strtoul(text.substr(at, length).c_str(), 0, 16);
-                        found = true;
-                        break;
-                    }
+                    if (end - at >= 2)
+                        character->other = strtoul(text.substr(at, end - at).c_str(), 0, 16);
+                    found = true;
+                    break;
                 }
             }
             at = end + 1;
