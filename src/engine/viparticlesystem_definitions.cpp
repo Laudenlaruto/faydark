@@ -23,13 +23,15 @@ class VIParticleSystem;
 
 class VIParticleDefinitionEx {
 public:
+    enum BLENDMODE { BLEND0 };
+
     VIParticleDefinitionEx();
     ~VIParticleDefinitionEx();
     VIParticleMotif *FirstMotif() const;
     void DestroyMotif(VIParticleMotif *motif);
 
     char pad0[748];
-    int blendMode;              // 0x2EC
+    BLENDMODE blendMode;        // 0x2EC
     int zWrite;                 // 0x2F0
     int zTest;                  // 0x2F4
     int f2F8;
@@ -44,7 +46,7 @@ public:
         f30C = -1;
         material = -1;
         f2F8 = 1;
-        blendMode = 0;
+        blendMode = BLEND0;
         raster = 0;
     }
     int Create(VIRaster &newRaster);
@@ -107,8 +109,6 @@ int VIParticleSystem::Clear(VIDictionary &dictionary)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 57/59: two stores of the constructor are the other way round.
 int VIParticleSystem::CreateParticleDefinition(int use)
 {
     VIParticleDefinition *definition = new VIParticleDefinition;
@@ -123,7 +123,6 @@ int VIParticleSystem::CreateParticleDefinition(int use)
     }
     return definitions.Add(definition);
 }
-#endif
 
 #ifdef NONMATCHING
 // 53/77: retail keeps the raster in the register of the system.

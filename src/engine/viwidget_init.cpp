@@ -26,7 +26,7 @@ public:
     int f68;                    // 0x68
     int f6C;                    // 0x6C
     int f70;                    // 0x70
-    int items;                  // 0x74: the texts, or the first number
+    const unsigned short **items;   // 0x74: the texts, or the first number
     int count;                  // 0x78
 };
 
@@ -68,15 +68,13 @@ int VIWidget::InitEdit(const unsigned short *text, int width, VIVect2I at, int s
     return 0;
 }
 
-#ifdef NONMATCHING
-// 37/54: two saved registers are the other way round.
 int VIWidget::InitCombo(const unsigned short *text, int width, VIVect2I at, int style, const unsigned short **newItems, int newCount, int newSelected)
 {
     type = WIDGET_COMBO;
     VIString::strcpy16(label, 64, text);
     f60 = 0;
     location = at;
-    items = (int)newItems;
+    items = newItems;
     f50 = width;
     f4C = style;
     selected = newSelected;
@@ -87,17 +85,14 @@ int VIWidget::InitCombo(const unsigned short *text, int width, VIVect2I at, int 
     f6C = 0;
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-// 37/54: two saved registers are the other way round.
 int VIWidget::InitCombo(const unsigned short *text, int width, VIVect2I at, int style, int first, int last, int newSelected)
 {
     type = WIDGET_COMBO;
     VIString::strcpy16(label, 64, text);
     f60 = 2;
     location = at;
-    items = first;
+    items = (const unsigned short **)first;
     f50 = width;
     f4C = style;
     selected = newSelected;
@@ -108,7 +103,6 @@ int VIWidget::InitCombo(const unsigned short *text, int width, VIVect2I at, int 
     f6C = 0;
     return 0;
 }
-#endif
 
 void VIWidget::SetValue(const unsigned short *text)
 {

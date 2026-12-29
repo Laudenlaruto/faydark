@@ -1233,3 +1233,5 @@ inline of its own (`area(r)`).
 
 - More causes: stores through a union are never moved across other stores (packets for the graphics chip: use VIPacketWord; found when no order of the lines changes anything); one variable that serves for two things one after the other (the same register for both); an element written out each time instead of a reference to it; `a > b` with the arms turned.
 - lumpLoad: retail stores through $zero in the branch for a missing file. The compiler uses a register it knows to be 0 there unless the branch can be reached in two ways: something stood there that left no code.
+
+- When no order of the lines changes anything, a type is wrong, often one the draft does not name: a member set by an inline constructor, the result of a called function. build/t/search/htypes.py tries other types for all members and results in front of a draft; contra.py lists declarations that contradict the definition in another file: run it first.

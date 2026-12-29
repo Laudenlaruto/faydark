@@ -111,7 +111,7 @@ public:
 class VIEffectVolume {
 public:
     static int GlobalInit(VIScene *scene);
-    static int GlobalFree();
+    static void GlobalFree();
 };
 
 int VITrailFxInit(VIRaster &raster, VIDictionary &dictionary);
@@ -256,8 +256,6 @@ int VIScene::Init(long newTime, VIDictionary &newDictionary, VIRaster *newRaster
     return 0;
 }
 
-#ifdef NONMATCHING
-// One store of a long stands earlier than in retail.
 int VIScene::Clear()
 {
     int i;
@@ -325,4 +323,3 @@ int VIScene::Clear()
     collide = 0;
     return 0;
 }
-#endif

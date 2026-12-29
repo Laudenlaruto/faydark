@@ -10,20 +10,18 @@ class VIDictionary;
 class VIRaster {
 public:
     void SetMaterial(int material);
-    void Begin2D();
-    void End2D();
-    void BeginTriStrip();
-    void EndTriStrip();
-    void Color(const VIColor32F &color);
-    void Vertex(const VIVect2I &at);
+    int Begin2D();
+    int End2D();
+    int BeginTriStrip();
+    int EndTriStrip();
+    int Color(const VIColor32F &color);
+    int Vertex(const VIVect2I &at);
 
     int unknown0[4437];
     int width;                  // 0x4554
     int height;                 // 0x4558
 };
 
-#ifdef NONMATCHING
-// 90/93: retail has the address of the second corner in v1, ours in v0.
 void VIFader::Update()
 {
     unsigned long now = VITimer::GetTime();
@@ -48,4 +46,3 @@ void VIFader::Update()
         raster->End2D();
     }
 }
-#endif

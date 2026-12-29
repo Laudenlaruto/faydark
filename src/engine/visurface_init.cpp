@@ -17,7 +17,7 @@ public:
     int unknown0[2];
     int width;                  // 0x008
     int height;                 // 0x00C
-    int format;                 // 0x010
+    VIPixelStore format;        // 0x010
     int unknown14[2];
     int locked;                 // 0x01C: the level that is locked, -1 for none
     int changed;                // 0x020
@@ -25,7 +25,7 @@ public:
     int colors;                 // 0x028: of the palette, 0 for none
     int paletteOffset;          // 0x02C
     int paletteSize;            // 0x030
-    int paletteFormat;          // 0x034
+    VIPixelStore paletteFormat; // 0x034
     int unknown38[2];
     int levels;                 // 0x040
     int unknown44[60];
@@ -80,24 +80,24 @@ int VISurface::Init(VIRaster &raster, int newWidth, int newHeight, VIBitDepth de
     switch (depth) {
     case BITDEPTH_4:
     case BITDEPTH_3:
-        format = 2;
+        format = (VIPixelStore)2;
         colors = 0;
-        paletteFormat = 2;
+        paletteFormat = (VIPixelStore)2;
         break;
     case BITDEPTH_2:
         colors = 0;
-        format = 5;
-        paletteFormat = 2;
+        format = (VIPixelStore)5;
+        paletteFormat = (VIPixelStore)2;
         break;
     case BITDEPTH_1:
-        format = 1;
+        format = (VIPixelStore)1;
         colors = 256;
-        paletteFormat = 2;
+        paletteFormat = (VIPixelStore)2;
         break;
     case BITDEPTH_0:
-        format = 0;
+        format = (VIPixelStore)0;
         colors = 16;
-        paletteFormat = 2;
+        paletteFormat = (VIPixelStore)2;
         break;
     default:
         return -1;
@@ -109,8 +109,6 @@ int VISurface::Init(VIRaster &raster, int newWidth, int newHeight, VIBitDepth de
     return SetDMAHeaders() < 0 ? -1 : 0;
 }
 
-#ifdef NONMATCHING
-// The registers of store and pixels are the other way round.
 int VISurface::LockPalette(int &count, VIPixelStore &store, unsigned char **pixels)
 {
     if (locked != -1)
@@ -121,12 +119,11 @@ int VISurface::LockPalette(int &count, VIPixelStore &store, unsigned char **pixe
     if (!colors) {
         count = 0;
         *pixels = 0;
-        store = (VIPixelStore)format;
+        store = format;
     } else {
         count = colors;
         *pixels = data + paletteOffset;
-        store = (VIPixelStore)paletteFormat;
+        store = paletteFormat;
     }
     return 0;
 }
-#endif

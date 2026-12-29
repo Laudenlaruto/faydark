@@ -698,8 +698,6 @@ int VISpellEventDriver::NewPlayTargetInstant(VISpellEvent *event)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 93/95: two constants are set in the other order before the loop.
 int VISpellEventDriver::NewPlayTargetLightning(VISpellEvent *event)
 {
     VIVect3 from(0.0f, 0.0f, 0.0f);
@@ -712,14 +710,13 @@ int VISpellEventDriver::NewPlayTargetLightning(VISpellEvent *event)
         if (event->id & 2 && i != 0)
             driver = effect->AddSpellEventDriver(&effect->effect->otherEvents, effect->targets[i - 1]);
         if (target != -1 && driver && !driver->lightning) {
-            driver->lightning = new (operator new(sizeof(VISpellActiveEvent))) VISpellActiveEvent(event, scene);
+            driver->lightning = new VISpellActiveEvent(event, scene);
             driver->lightning->actor = target;
             driver->lightning->startTime = scene->GetTime();
         }
     }
     return 0;
 }
-#endif
 
 int VISpellEventDriver::ProcessSetEmitterMotif(VISpellActiveEvent *active)
 {

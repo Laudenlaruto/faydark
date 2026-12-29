@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): RenderFallingLeaves, VIScene::Clear, VIFader::Update, InitCombo and others: wrong types
+- Matched (8): NewPlayTargetLightning__18VISpellEventDriverP12VISpellEvent, CreateParticleDefinition__16VIParticleSystemi, Clear__7VIScene, Update__7VIFader, RenderFallingLeaves__14VIEffectVolumeR8VICameraR10VIMatrix44, LockPalette__9VISurfaceRiR12VIPixelStorePPUc, InitCombo__8VIWidgetPCUsiG8VIVect2IiPPCUsii, InitCombo__8VIWidgetPCUsiG8VIVect2Iiiii.
+- Wrong types in the partial classes in front of a draft: VIScene::Clear (GlobalFree returns nothing), VIFader::Update and RenderFallingLeaves (VIRaster's functions return an int), CreateParticleDefinition (blendMode is an enum, seen in the constructor only), LockPalette (the surface's formats are enums), InitCombo, both (items is a pointer, also when it holds a number). NewPlayTargetLightning: a plain new.
+
 ## 2026-12-29 (interactive): UploadMatrices, putBlock, UploadPreTrans, BeginScene and others by their causes
 - Matched (6): PrecalcPlayback__9VIHSpritei, putBlock__FP8_textureP6PacketPPP9uncompMapPPii, ReorderPalette__9VISurface, UploadPreTrans__8VIRasterPP10_sceDmaTag, BeginScene__8VIRaster, UploadMatrices__8VIRasterPP10_sceDmaTag.
 - putBlock: one store earlier. UploadPreTrans, UploadMatrices: the data goes through a union (VIPacketWord), so its stores stay behind those of the tag; one pointer serves for the tag and for the words. BeginScene: GS_PMODE is hardware (volatile), the zero is stored before the call. ReorderPalette: nested, not returned early. PrecalcPlayback: plays[index] written out.

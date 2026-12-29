@@ -20,12 +20,12 @@ public:
     int CreateMaterial(int permanent);
     class VIMaterial *Material(int index);
     void SetMaterial(int material);
-    void SetSolidFillUIAVGMaterial();
-    void BeginTriFan();
-    void EndTriFan();
-    void Color(const VIColor32F &color);
-    void UV(const VIVect2 &uv);
-    void Vertex(const VIVect3 &at);
+    int SetSolidFillUIAVGMaterial();
+    int BeginTriFan();
+    int EndTriFan();
+    int Color(const VIColor32F &color);
+    int UV(const VIVect2 &uv);
+    int Vertex(const VIVect3 &at);
 };
 
 class VICamera {
@@ -290,7 +290,6 @@ int VIEffectVolume::ProcessFallingLeaves(float seconds)
     return 0;
 }
 
-#ifdef NONMATCHING
 // 236/242: the order in which the corners of the card are read.
 int VIEffectVolume::RenderFallingLeaves(VICamera &camera, VIMatrix44 &matrix)
 {
@@ -336,7 +335,6 @@ int VIEffectVolume::RenderFallingLeaves(VICamera &camera, VIMatrix44 &matrix)
     }
     return 0;
 }
-#endif
 
 int VIEffectVolume::ProcessLightShafts(float seconds)
 {
