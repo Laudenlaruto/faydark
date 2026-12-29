@@ -1115,8 +1115,9 @@ void playerRecomputeWeight(int p)
 }
 
 #ifdef NONMATCHING
-// Draft, 316 of 336: only the choice of `base` differs: retail loads each class's number behind its own jump, ours has the
-// numbers loaded ahead of the tests. Works out from the attributes (the character's own
+// Exact, but held back: `health` in the choice of the class's energy is set and never used. Retail (0x1a5838-0x1a587c) keeps the 0 of `base` alive up to
+// the last test and compares with 4 from a register, so the last branch held one more statement when the compiler made the conditional moves.
+// Works out from the attributes (the character's own
 // plus what the worn items give) what the creature gets: the bonus of each attribute, the maximum health, energy and weight,
 // the armour (statE); the current health and energy are cut to the new maximum.
 void playerRecomputeAbilityModifiers(void)
@@ -1167,18 +1168,24 @@ void playerRecomputeAbilityModifiers(void)
         }
         g->hpv.maxHp = player[p].energy.perLevel * (player[p].level + 1);
         g->hpv.maxHp = g->hpv.maxHp + playerGetFeatRank(p, 0x80) * 3 + g->attr[3] / 2;
+        // The class's energy and health for a level, as in the table above; the health is not used here.
         int base = 0;
-        if (g->charClass == 0)
+        int health = 0;
+        if (g->charClass == 0) {
+            health = 18;
             base = 6;
-        else if (g->charClass == 2)
+        } else if (g->charClass == 2) {
+            health = 14;
             base = 8;
-        else if (g->charClass == 1)
+        } else if (g->charClass == 1) {
+            health = 16;
             base = 10;
-        else {
-            if (g->charClass == 3)
-                base = 9;
-            if (g->charClass == 4)
-                base = 14;
+        } else if (g->charClass == 4) {
+            health = 12;
+            base = 14;
+        } else if (g->charClass == 3) {
+            health = 14;
+            base = 9;
         }
         player[p].energy.max = base * player[p].level;
         player[p].energy.max = player[p].energy.max + playerGetFeatRank(((Player *)g->creature)->slot, 0x100) * 5 + g->attr[1] / 2;

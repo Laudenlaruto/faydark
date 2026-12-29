@@ -63,7 +63,7 @@ void VIAtmosphere::RenderStars(VIScene &scene, VICamera &camera)
             light = twinkles[(phase + starPhases[i]) & 31] * starLight;
             if (!billboard)
                 count = raster->BeginBillboards(&billboard, left);
-            STAR *star = &stars[i];
+            STAR *star = (STAR *)stars[i];
             billboard->position = star->position;
             billboard->flags = 0;
             billboard->width = star->size;

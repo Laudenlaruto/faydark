@@ -1,4 +1,5 @@
 // srs/VIMatrix33: the 3x3 matrix (2-D transform, the translation is row 2).
+#define VIVECT3_COPY
 #include "vimath.h"
 
 int VIMatrix33::Debug()
@@ -99,13 +100,6 @@ VIMatrix33::VIMatrix33()
     Zero();
 }
 
-void VIMatrix33::Zero()
-{
-    ZeroRow(row[0]);
-    ZeroRow(row[1]);
-    ZeroRow(row[2]);
-}
-
 VIMatrix33::VIMatrix33(const VIMatrix33 &m)
 {
     row[0] = m.row[0];
@@ -119,6 +113,55 @@ VIMatrix33 &VIMatrix33::operator=(const VIMatrix33 &m)
     row[1] = m.row[1];
     row[2] = m.row[2];
     return *this;
+}
+
+// Gauss and Jordan with a choice of the row: a becomes the identity and this the inverse. -1 when there is none.
+// Before SwapRows(): retail does not expand it here.
+int VIMatrix33::Invert(const VIMatrix33 &m)
+{
+    VIMatrix33 a(m);
+    int i, j;
+    float share;
+    ZeroRow(row[0]);
+    ZeroRow(row[1]);
+    ZeroRow(row[2]);
+    row[0].x = 1.0f;
+    row[1].y = 1.0f;
+    row[2].z = 1.0f;
+    for (i = 0; i < 3; i++) {
+        float pivot = a.row[i][i];
+        float largest = __builtin_fabsf(pivot);
+        int best = i;
+        for (j = i + 1; j < 3; j++) {
+            if (__builtin_fabsf(a.row[j][i]) > largest) {
+                largest = __builtin_fabsf(a.row[j][i]);
+                pivot = a.row[j][i];
+                best = j;
+            }
+        }
+        if (pivot == 0.0f)
+            return -1;
+        a.SwapRows(i, best);
+        SwapRows(i, best);
+        share = 1.0f / pivot;
+        a.row[i] *= share;
+        row[i] *= share;
+        for (j = 0; j < 3; j++) {
+            if (j != i) {
+                share = -a.row[j][i];
+                a.row[j].AddScaled(a.row[i], share);
+                row[j].AddScaled(row[i], share);
+            }
+        }
+    }
+    return 0;
+}
+
+void VIMatrix33::Zero()
+{
+    ZeroRow(row[0]);
+    ZeroRow(row[1]);
+    ZeroRow(row[2]);
 }
 
 // Swaps two rows through a VIVect3 temporary (the temporary is what reserves retail's 16 bytes of stack).
@@ -159,32 +202,23 @@ void VIMatrix33::Store(float *p) const
     }
 }
 
-#ifdef NONMATCHING
-// Both ~8/36 aligned: retail loads row pointers up front (hoisting &m.row[1]/&m.row[2] reproduces the two addiu, 0x88 vs 0x90, but
-// not the load/multiply schedule), keeps a dead 16-byte frame and stores straight into the result;
-// the order of its multiplies differs from this expression order (not found with inline VIVect3 operators either).
+// row vector times matrix
 VIVect3 operator*(const VIVect3 &v, const VIMatrix33 &m)
 {
-    const VIVect3 *r1 = &m.row[1], *r2 = &m.row[2];
-    return VIVect3(v.x * m.row[0].x + v.y * r1->x + v.z * r2->x,
-                   v.x * m.row[0].y + v.y * r1->y + v.z * r2->y,
-                   v.x * m.row[0].z + v.y * r1->z + v.z * r2->z);
-// A named local `VIVect3 r` (with row pointers up front) reproduces the 16-byte frame but copies r out through the stack
-// (ldl/ldr/sdl/sdr) instead of constructing it in the return slot: 4/36, 0xa8 vs 0x90.
+    VIVect3 result = m.row[0] * v.x;
+    result.AddScaled(m.row[1], v.y);
+    result.AddScaled(m.row[2], v.z);
+    return result;
 }
 
-#endif
-
-#ifdef NONMATCHING
-// Same shape as the VIVect3 one (retail loads the row pointers up front and keeps a dead 16-byte frame); 9/32 aligned.
+// (x, y, 1) times matrix
 VIVect3 operator*(const VIVect2 &v, const VIMatrix33 &m)
 {
-    return VIVect3(v.x * m.row[0].x + v.y * m.row[1].x + m.row[2].x,
-                   v.x * m.row[0].y + v.y * m.row[1].y + m.row[2].y,
-                   v.x * m.row[0].z + v.y * m.row[1].z + m.row[2].z);
+    VIVect3 result = m.row[0] * v.x;
+    result.AddScaled(m.row[1], v.y);
+    result += m.row[2];
+    return result;
 }
-
-#endif
 
 // The translation is stored after the three rows (floats 9 and 10 of the object), not in row 2.
 void VIMatrix33::Translate(const VIVect2 &v)
@@ -265,49 +299,3 @@ void VIMatrix33::Scale(const VIVect2 &v)
     row[0].x = v.x;
     *p = v.y;
 }
-
-// NONMATCHING: 43/191 aligned, size 0x2d0 vs 0x304 (retail frame is 112, ours 128; the row updates are scheduled differently). Gauss-Jordan with row pivoting: `a` is the copy being reduced to the
-// identity while this becomes the inverse; -1 when a column has no pivot.
-#ifdef NONMATCHING
-int VIMatrix33::Invert(const VIMatrix33 &m)
-{
-    VIMatrix33 a(m);
-    Identity();
-    for (int c = 0; c < 3; c++) {
-        int pivot = c;
-        float best = a.row[c][c];
-        for (int r = c + 1; r < 3; r++) {
-            if (__builtin_fabsf(a.row[r][c]) > __builtin_fabsf(best)) {
-                best = a.row[r][c];
-                pivot = r;
-            }
-        }
-        if (best == 0.0f)
-            return -1;
-        if (pivot != c) {
-            a.SwapRows(c, pivot);
-            SwapRows(c, pivot);
-        }
-        float inv = 1.0f / a.row[c][c];
-        a.row[c].x *= inv;
-        a.row[c].y *= inv;
-        a.row[c].z *= inv;
-        row[c].x *= inv;
-        row[c].y *= inv;
-        row[c].z *= inv;
-        for (int r = 0; r < 3; r++) {
-            if (r == c)
-                continue;
-            float f = -a.row[r][c];
-            a.row[r].x += a.row[c].x * f;
-            a.row[r].y += a.row[c].y * f;
-            a.row[r].z += a.row[c].z * f;
-            row[r].x += row[c].x * f;
-            row[r].y += row[c].y * f;
-            row[r].z += row[c].z * f;
-        }
-    }
-    return 0;
-}
-
-#endif

@@ -119,3 +119,4 @@ int _isOutSizeOK(mpeg_sys *d, mpeg_img *img);
 void _markOutput(mpeg_sys *d);
 void _cpr8(mpeg_sys *d, mpeg_img *img);
 void _csc_storeRefImage(mpeg_sys *d, mpeg_img *img);
+void _getPtsDtsFlags(mpeg_sys *d, mpeg_img *img, long *pts, long *dts, u_long *flags);

@@ -119,8 +119,13 @@ extern BatchCommand batchBuffer[];
 extern int nmBatchCommands;
 
 // The three kinds of command queued for the IOP; each is dropped when the buffer is full.
+#ifdef SOUND_CONST_VALUE
+#define COMMAND_VALUE const int
+#else
+#define COMMAND_VALUE int
+#endif
 // A voice or core parameter (sceSdSetParam).
-inline void soundSetParam(int id, int value)
+inline void soundSetParam(int id, COMMAND_VALUE value)
 {
     int n = nmBatchCommands;
     if (n < 0x200) {
@@ -132,7 +137,7 @@ inline void soundSetParam(int id, int value)
 }
 
 // Queues a voice switch such as key on or off (sceSdSetSwitch).
-inline void soundSetSwitch(int id, int value)
+inline void soundSetSwitch(int id, COMMAND_VALUE value)
 {
     int n = nmBatchCommands;
     if (n < 0x200) {
@@ -144,7 +149,7 @@ inline void soundSetSwitch(int id, int value)
 }
 
 // Queues an SPU address (sceSdSetAddr).
-inline void soundSetAddr(int id, int value)
+inline void soundSetAddr(int id, COMMAND_VALUE value)
 {
     int n = nmBatchCommands;
     if (n < 0x200) {

@@ -315,11 +315,7 @@ public:
     SKYTYPE wantedSky;           // 0x0614
     int unknown618;
     float starLight;            // 0x061C
-#ifdef VIATMOSPHERE_INIT
     float stars[128][4];        // 0x0620: x, y, z and the size
-#else
-    STAR stars[128];            // 0x0620
-#endif
     signed char starPhases[128];    // 0x0E20
     float twinkles[32];         // 0x0EA0
     int starTexture;            // 0x0F20

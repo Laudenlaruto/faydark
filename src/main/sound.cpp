@@ -1,5 +1,6 @@
 // Unit main/soundFlushCommandBuffer: streams, channels and the command queue of the IOP sound driver.
 #include "resource.h"
+#define SOUND_CONST_VALUE
 #include "sound.h"
 #include "soundsequence.h"
 #include "animationstate.h"
@@ -1180,13 +1181,10 @@ void soundRestore(bool all)
     sceSifCallRpc(gCd, 0x20, 0, &sbuffin, 0, sbuff_007DD840, 0x40, 0, 0);
 }
 
-#ifdef NONMATCHING
 extern float sequenceVolume;
 int findChannel(void);
 
 // Starts a sound on a free voice, or queues it when it has a delay (in seconds). Returns the channel, or -1.
-// NONMATCHING: 333 of 345 rows equal, same size: only the registers of the last command (the loop address 0x5000), where retail still
-// keeps the voice id alive.
 int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float delay)
 {
     if (disableSoundPlaying)
@@ -1262,4 +1260,3 @@ int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float
     koffs[core] &= ~(1 << voice);
     return channel;
 }
-#endif

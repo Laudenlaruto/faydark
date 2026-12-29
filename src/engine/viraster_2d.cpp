@@ -16,7 +16,7 @@ public:
     int Store2D();
 
     int unknown0[4472];
-    int in2D;                   // 0x45E0
+    int matricesChanged;        // 0x45E0
     int unknown45E4[400];
     _sceDmaTag *dmaTag;         // 0x4C24
     int unknown4C28[9];
@@ -33,6 +33,6 @@ int VIRaster::Begin2D()
     sceVu0CopyMatrix(SPR_MODELVIEW, &matrix);
     matrix.row[3].z = -0.999999f;
     sceVu0CopyMatrix(SPR_PROJECTION, &matrix);
-    in2D = 1;
+    matricesChanged = 1;
     return 0;
 }

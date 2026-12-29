@@ -12,15 +12,14 @@ void VIBBox::Scale(float s)
     max.ScaleAbout(c, s);
 }
 
-#ifdef NONMATCHING
-// 51/56, same size: only the order of the first loads differs (retail loads min.z before max.x).
 void VIBBox::Scale(const VIVect3 &s)
 {
-    VIVect3 c = min + max;
+    VIVect3 c;
+    c = min;
+    c += max;
     min.ScaleAbout(c, s);
     max.ScaleAbout(c, s);
 }
-#endif
 
 void VIBBox::Union(const VIBBox &b)
 {

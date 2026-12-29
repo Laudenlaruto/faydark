@@ -321,25 +321,23 @@ void VIMatrix44::ConvertTo(VIQuat &q, float &scale, VIVect3 &t) const
     }
 }
 
-#ifdef NONMATCHING
-// 86/189, 12 bytes over: the per-row scales and the conversion are retail's; the loop and the order of the
-// scaled products differ.
 // The rotation as a quaternion with the scale of each axis (each row's length) and the translation.
 void VIMatrix44::ConvertTo(VIQuat &q, VIVect3 &scale, VIVect3 &t) const
 {
     int nxt[3] = { 1, 2, 0 };
     VIVect3 inv;
     float s;
+    int i;
 
     t[0] = row[3][0];
     t[1] = row[3][1];
     t[2] = row[3][2];
     inv.Set(1.0f, 1.0f, 1.0f);
-    for (int n = 0; n < 3; n++) {
-        scale[n] = row[n][0] * row[n][0] + row[n][1] * row[n][1] + row[n][2] * row[n][2];
-        if (scale[n] > 0.0f) {
-            scale[n] = scale[n] * (1.0f / sqrtf(scale[n]));
-            inv[n] = 1.0f / scale[n];
+    for (i = 0; i < 3; i++) {
+        scale[i] = row[i][0] * row[i][0] + row[i][1] * row[i][1] + row[i][2] * row[i][2];
+        if (scale[i] > 0.0f) {
+            scale[i] = scale[i] * (1.0f / sqrtf(scale[i]));
+            inv[i] = 1.0f / scale[i];
         }
     }
     float tr = row[0][0] * inv[0] + row[1][1] * inv[1] + row[2][2] * inv[2];
@@ -351,10 +349,10 @@ void VIMatrix44::ConvertTo(VIQuat &q, VIVect3 &scale, VIVect3 &t) const
         q.y = (row[2][0] * inv[2] - row[0][2] * inv[0]) * s;
         q.z = (row[0][1] * inv[0] - row[1][0] * inv[1]) * s;
     } else {
-        int i = 0;
-        if (row[1][1] * inv[1] > row[0][0] * inv[0])
+        i = 0;
+        if (row[1][1] > row[0][0])
             i = 1;
-        if (row[2][2] * inv[2] > row[i][i] * inv[i])
+        if (row[2][2] > row[i][i])
             i = 2;
         int j = nxt[i];
         int k = nxt[j];
@@ -367,7 +365,6 @@ void VIMatrix44::ConvertTo(VIQuat &q, VIVect3 &scale, VIVect3 &t) const
         q[k] = (row[i][k] * inv[i] + row[k][i] * inv[k]) * s;
     }
 }
-#endif
 
 // Rotation by a unit quaternion, uniform scale s, then translation t.
 void VIMatrix44::Transform(const VIQuat &q, float s, const VIVect3 &t)
@@ -457,8 +454,7 @@ void VIMatrix44::Rotate(const VIQuat &q)
 }
 
 #ifdef NONMATCHING
-// VU0 macro code in retail (lqc2, vmulx, vadd, sqc2: a row times a scalar added into a quadword, through inline
-// asm in the original); this tree has no inline asm, so these stay assembly. What they compute:
+// VU0 code in retail, whose blocks also hold an ordinary instruction (mfc1 $8), so these stay assembly. What they compute:
 void VIMatrix44::Mul(const VIMatrix44 &a, float f)
 {
     for (int i = 0; i < 4; i++) {

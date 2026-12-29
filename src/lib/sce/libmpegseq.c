@@ -137,10 +137,7 @@ void _sequenceHeader(mpeg_sys *d)
 
 void _setDefaultQM(mpeg_sys *d, u_int cmd, void *qm)
 {
-    struct {
-        int type;
-        int pad[7];
-    } cb;
+    sceMpegCbData cb;
     int intr;
 
     cb.type = 2;

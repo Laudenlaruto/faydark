@@ -249,10 +249,16 @@ public:
 
     VIVect4() { x = 0.0f; y = 0.0f; z = 0.0f; w = 0.0f; }
     VIVect4(float ax, float ay, float az, float aw) { x = ax; y = ay; z = az; w = aw; }
+#ifdef VIVECT4_COPY
+    VIVect4(const VIVect4 &v) { x = v.x; y = v.y; z = v.z; w = v.w; }
+#endif
     VIVect4 operator-(const VIVect4 &v) const { return VIVect4(x - v.x, y - v.y, z - v.z, w - v.w); }
     VIVect4 &operator=(const VIVect4 &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
     VIVect4 &operator=(const VIVect4D &v);
     int Normalize();
+#ifdef VIVECT4_PROJECT
+    float NormalizeMagn();
+#endif
     float Magnitude() const;
     float Distance(const VIVect4 &v) const;
     float DistanceSquared(const VIVect4 &v) const;
@@ -287,7 +293,7 @@ public:
     void Zero()
     {
         // the same five instructions as VIMatrix44::Zero, 0x010D07F8: VU0 code, which C++ has no words for
-        asm volatile("vsub.xyzw $vf4, $vf0, $vf0\n\tsqc2 $vf4, 0x30(%0)\n\tsqc2 $vf4, 0x20(%0)\n\tsqc2 $vf4, 0x10(%0)\n\tsqc2 $vf4, 0x00(%0)" : : "r"(this));
+        asm volatile(".set noreorder\n\tvsub.xyzw $vf4, $vf0, $vf0\n\tsqc2 $vf4, 0x30(%0)\n\tsqc2 $vf4, 0x20(%0)\n\tsqc2 $vf4, 0x10(%0)\n\tsqc2 $vf4, 0x00(%0)\n\t.set reorder" : : "r"(this));
     }
 #else
     void Zero();
@@ -316,8 +322,9 @@ public:
     void Mul(const VIMatrix44 &a, const VIMatrix44 &b);
     void Mul(const VIVect3 &v, VIVect3 &out) const;    // v transformed as a point
 #ifdef VIVECT4_PROJECT
-    void Mul(const VIVect4 &v, VIVect3 &out) const;
     void Mul(const VIVect4 &v, VIVect4 &out) const;
+    void Mul(const VIVect4 &v, VIVect3 &out) const;
+    void Mul(const VIVect3 &v, VIVect4 &out) const;
 #endif
     void SubMatrixMul(const VIVect3 &v, VIVect3 &out) const;    // v transformed as a direction
     void BlendAccum(const VIVect4 &v, float f, VIVect4 &out) const;
@@ -376,6 +383,9 @@ public:
 
     VIQuat() { x = 0.0f; y = 0.0f; z = 0.0f; w = 0.0f; }
     VIQuat(float qx, float qy, float qz, float qw) { x = qx; y = qy; z = qz; w = qw; }
+#ifdef VIQUAT_SET
+    void Set(float qx, float qy, float qz, float qw) { x = qx; y = qy; z = qz; w = qw; }
+#endif
     float &operator[](int i) { return (&x)[i]; }
     const float &operator[](int i) const { return (&x)[i]; }
     void ConvertTo(VIVect3 &hpr) const;
