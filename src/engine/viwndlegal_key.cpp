@@ -1,10 +1,6 @@
 // Key handling of srs/VIWndLegal: after five seconds, a press of the accept button cuts the
 // remaining display time short. The classes are partial.
-
-class VITimer {
-public:
-    static long GetTime();
-};
+#include "vitimer.h"
 
 class VIWndLegal {
 public:

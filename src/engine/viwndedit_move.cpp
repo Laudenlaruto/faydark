@@ -1,16 +1,12 @@
 // VIWndEdit: breaking the text into lines, and moving the caret and the cursor on the keyboard for the pad. The class is partial.
 #define VIWND_CTOR
 #include "viuiwindow.h"
+#include "vitimer.h"
 
 extern "C" {
 void *memset(void *to, int value, unsigned int size);
 void *memcpy(void *to, const void *from, unsigned int size);
 }
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 extern int sCompactKeyboard;
 extern signed char sKeyMap[6][11];

@@ -1,4 +1,6 @@
 // VIUI: bars with a text in them, and filled rectangles. The classes are partial.
+#include "vicolor.h"
+#include "vistring.h"
 
 class VIVect2I {
 public:
@@ -8,14 +10,8 @@ public:
     int x, y;
 };
 
-struct VIColor32F { float r, g, b, a; };
 enum VIUITexId {};
 enum VIAlphaBlendMode {};
-
-class VIString {
-public:
-    static unsigned short *str8to16(unsigned short *to, unsigned int size, const char *from);
-};
 
 class VIStringTable {
 public:

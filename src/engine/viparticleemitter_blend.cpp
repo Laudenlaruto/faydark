@@ -1,4 +1,5 @@
 // VIParticleEmitter: Bounds and BlendMotifs. The classes are partial.
+#include "vilist.h"
 class VIVect3 {
 public:
     VIVect3() { x = 0.0f; y = 0.0f; z = 0.0f; }
@@ -18,12 +19,6 @@ public:
 };
 
 class VIParticleAttributes;
-
-class VILNode {
-public:
-    VILNode *next, *previous;
-    int unknown8[2];
-};
 
 struct VIParticleMotif {
     char pad0[712];

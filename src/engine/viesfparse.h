@@ -5,6 +5,7 @@
 #include "vicontainers.h"
 #include "vimap.h"
 #include "vimath.h"
+#include "vicolor.h"
 
 enum VIResourceType {
     VIRESOURCE_SURFACE = 1,
@@ -47,18 +48,6 @@ struct VIColor32Raw {
     unsigned char r, g, b, a;
 };
 
-class VIColor32 {
-public:
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
-
-    unsigned char r, g, b, a;
-};
-
-struct VIColor32F {
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-
-    float r, g, b, a;
-};
 enum VIPointType { VIPOINT_0 };
 
 class VIObjFile {

@@ -1,15 +1,12 @@
 // VIParticleDefinitionEx: copying a definition, and mixing its motifs into its attributes. The classes are partial.
 #include "vimath.h"
 #include "vicontainers.h"
+#include "vicolor.h"
 
 void *operator new(unsigned int size) throw();
 extern "C" unsigned int VIHashResourceID(const char *name);
 
 extern const char D_011D44B0[]; // ""
-
-struct VIColor32F {
-    float r, g, b, a;
-};
 
 class VIParticleAttributes {
 public:

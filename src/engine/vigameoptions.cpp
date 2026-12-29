@@ -1,13 +1,9 @@
 // Small accessors of srs/VIGameOptions. The classes are partial: only the members these functions touch.
+#include "vistring.h"
 
 extern "C" void *memset(void *, int, unsigned int);
 
 extern "C" char *strncpy(char *, const char *, unsigned int);
-
-class VIString {
-public:
-    static void strcpy16(unsigned short *, unsigned int, const unsigned short *);
-};
 
 int VIMemCardWriteFile(const char *name, const void *data, int size);
 

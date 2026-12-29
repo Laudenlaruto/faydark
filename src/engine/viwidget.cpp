@@ -1,11 +1,7 @@
 // Small accessors of srs/VIWidget. The classes are partial: only the members these functions touch.
 
 #include "vimath.h"
-
-class VIString {
-public:
-    static void strcpy16(unsigned short *, unsigned int, const unsigned short *);
-};
+#include "vistring.h"
 
 class VIWidget {
 public:

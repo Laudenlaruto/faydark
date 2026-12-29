@@ -1,14 +1,8 @@
 // srs/VILightning: the shape of a bolt, and drawing one.
 #include "vimath.h"
+#include "vicolor.h"
 
 extern "C" int rand(void);
-
-class VIColor32F {
-public:
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 class VIRaster {
 public:

@@ -1,9 +1,5 @@
 // srs/VIUIWindow.
-
-class VIString {
-public:
-    static void str16to8(char *dest, unsigned int size, const unsigned short *source);
-};
+#include "vistring.h"
 
 class VIUIWindow {
 public:

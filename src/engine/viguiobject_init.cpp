@@ -1,11 +1,8 @@
 // VIGUIObject::Initialize. The class is partial.
 #include "vimath.h"
+#include "vicolor.h"
 
 extern "C" void *memset(void *p, int c, unsigned int size);
-
-struct VIColor32F {
-    float r, g, b, a;
-};
 
 enum GUIType {};
 class VIGUIDataStore;

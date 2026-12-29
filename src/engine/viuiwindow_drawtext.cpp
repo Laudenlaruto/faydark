@@ -1,13 +1,9 @@
 // VIUIWindow::DrawTextInternal: a line of text with pictures of the pad's buttons in it, each written as | and a letter. The class is partial.
 #define VIVECT2I_COPY
 #include "viuiwindow.h"
+#include "vitimer.h"
 
 extern "C" float sinf(float x);
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 #ifdef NONMATCHING
 // DrawTextInternal: 888/902 aligned without registers. Retail has the three tests of the loop (the end, '|', the end behind it) twice, before the

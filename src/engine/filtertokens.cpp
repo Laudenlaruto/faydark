@@ -1,12 +1,7 @@
 // Text for a control of a page: "|12" stands for the string of that number.
+#include "vistring.h"
 
 extern "C" char *strcpy(char *to, const char *from);
-
-class VIString {
-public:
-    static int str16to8(char *to, unsigned int size, const unsigned short *from);
-    static int strlen16(const unsigned short *text);
-};
 
 class VIStringTable {
 public:

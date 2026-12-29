@@ -1,14 +1,10 @@
 // VIScene: how much light comes in from outdoors where the camera is, and the next buffer of colours of its lighting. The classes are partial.
 #include "vimath.h"
 #include "vicontainers.h"
+#include "vicolor.h"
 #define VISCENEFILTER_TABLE
 #define VISCENEFILTER_CTOR
 #include "viscenefilter.h"
-
-class VIColor32F {
-public:
-    float r, g, b, a;
-};
 
 class VIPickSegment {
 public:

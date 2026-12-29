@@ -1,5 +1,6 @@
 // VIRFont: the texture with the characters that are in use: making it, its slots, and bringing the characters of a text in. The classes are partial.
 #include "vimath.h"
+#include "vicolor.h"
 
 extern "C" void *memcpy(void *to, const void *from, unsigned int size);
 
@@ -12,12 +13,6 @@ enum VIAlphaBlendMode { VIALPHABLEND_NONE, VIALPHABLEND_3 = 3 };
 
 class VIDictionary;
 class VIRaster;
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-
-    VIColor32(unsigned char ar, unsigned char ag, unsigned char ab, unsigned char aa = 255) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 class VISurface {
 public:

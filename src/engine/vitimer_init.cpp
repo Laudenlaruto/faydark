@@ -1,4 +1,5 @@
 // VITimer: the clock, from the first timer's interrupt.
+#include "vitimer.h"
 
 #define T0_MODE ((volatile unsigned int *)0x10000010)
 #define T0_COMP ((volatile unsigned int *)0x10000020)
@@ -9,17 +10,6 @@ int DisableIntc(int cause);
 int EnableIntc(int cause);
 int AddIntcHandler(int cause, int (*handler)(int), int next);
 }
-
-class VITimer {
-public:
-    static void Init();
-    static int Handler(int cause);
-
-    static unsigned long SystemTime;
-    static int TimerMode;
-    static int HandlerID;
-    static int Ready;
-};
 
 void VITimer::Init()
 {

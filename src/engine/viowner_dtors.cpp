@@ -1,5 +1,6 @@
 // Destructors of engine classes that release their resources and then their members.
 // The classes are partial: only what the destructors touch is declared.
+#include "vilist.h"
 
 template <class T> class VIArray {
 public:
@@ -15,13 +16,6 @@ public:
     char pad[0x18];
 };
 
-class VILList {
-public:
-    ~VILList();
-
-    char pad[0xC];
-};
-
 class VIMatrix33 {
 public:
     ~VIMatrix33();
@@ -34,15 +28,6 @@ public:
     ~VIMatrix44();
 
     char pad[0x40];
-};
-
-class VILNode {
-public:
-    ~VILNode() { if (list) Remove(); }
-    void Remove();
-
-    char pad0[0x10];
-    void *list;                                 // 0x10
 };
 
 struct VIZoneNode;
@@ -178,6 +163,8 @@ public:
 class VIMotifBlender : public VILNode {
 public:
     ~VIMotifBlender();
+
+    void *linked;                               // 0x10
 };
 
 VIZoneRoom::~VIZoneRoom()
@@ -231,4 +218,6 @@ VISpellEffectDriver::~VISpellEffectDriver()
 
 VIMotifBlender::~VIMotifBlender()
 {
+    if (linked)
+        Remove();
 }

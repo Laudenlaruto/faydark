@@ -1,13 +1,8 @@
 // VIFont and VIUI: strings on the screen. The classes are partial.
 #include "vimath.h"
+#include "vicolor.h"
 
 extern "C" unsigned int VIHashResourceID(const char *name);
-
-struct VIColor32F {
-    float r, g, b, a;
-    VIColor32F() {}
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 enum VIResourceType { RESOURCE_FONT = 12 };
 

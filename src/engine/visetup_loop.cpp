@@ -1,5 +1,6 @@
 // VISetup: closing everything, the end of a frame, and the loops outside the game. The classes are partial.
 #include "vimath.h"
+#include "vitimer.h"
 
 extern "C" int printf(const char *format, ...);
 extern "C" int ezNetCtlGetStatus(int *status);
@@ -9,11 +10,6 @@ void McErrSyncSet(const VIVect2I &at, int screen);
 extern int net_status[4];
 extern long sLastTickTime;
 extern int last_tick __asm__("last_tick.2238");    // OnTick()'s own
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 class VIWnd {
 public:

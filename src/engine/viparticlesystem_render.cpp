@@ -1,27 +1,7 @@
 // VIParticleSystem::Render: moves the particles of every emitter and draws them. The classes are partial.
 #include "vimath.h"
-
-class VIColor32F {
-public:
-    float r, g, b, a;
-
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-};
-
-class VILNode {
-public:
-    void Remove();
-
-    VILNode *next, *previous;
-    int unknown8[2];
-};
-
-class VILList {
-public:
-    void AddTail(VILNode *node);
-
-    VILNode *head, *tail, *last;
-};
+#include "vicolor.h"
+#include "vilist.h"
 
 // A square that faces the camera.
 struct VIBillboard {

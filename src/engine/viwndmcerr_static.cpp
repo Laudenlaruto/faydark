@@ -1,5 +1,7 @@
 // VIWndMcErr: the one window for errors of the memory card, and the functions that show it.
 #include "vimath.h"
+#include "vitimer.h"
+#include "vistring.h"
 
 extern "C" {
 void scePrintf(const char *format, ...);
@@ -24,20 +26,6 @@ VIGameOptions *VIGetGameOptions();
 int VIMemCardWriteFile(const char *name, const void *data, int size);
 int VIIsMcSameSession();
 void VISetMcSessionId(unsigned long id);
-
-class VITimer {
-public:
-    static long GetTime();
-};
-
-class VIString {
-public:
-    static char *str8to16(unsigned short *to, unsigned int size, const char *from);
-    static unsigned short *strcat16(unsigned short *to, unsigned int size, const char *from);
-    static unsigned short *strcat16(unsigned short *to, unsigned int size, const unsigned short *from);
-    static unsigned short *strcpy16(unsigned short *to, unsigned int size, const unsigned short *from);
-    static void snprintf16(unsigned short *to, int size, const char *format, ...);
-};
 
 class VIStringTable {
 public:

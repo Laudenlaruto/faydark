@@ -1,12 +1,6 @@
 // srs/VIMaterial: what a new material looks like, and what moves on its layers. The class is partial.
 #include "vimath.h"
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
-    void Set(int ar, int ag, int ab, int aa) { r = ar; g = ag; b = ab; a = aa; }
-};
+#include "vicolor.h"
 
 class VIDictionary;
 

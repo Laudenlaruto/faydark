@@ -6,8 +6,6 @@
 
 extern "C" unsigned int VIHashRefID(const char *name);
 
-class VIList;
-
 class VILNode {
 public:
     VILNode *next;      // 0x00
@@ -45,6 +43,7 @@ public:
     VILNode *Find(unsigned int id) const;
 };
 
+#ifdef VILIST_INLINE            // vililist.cpp, and the files in which retail expands them
 inline VILNode::VILNode()
 {
     next = 0;
@@ -105,5 +104,6 @@ inline int VILList::Length() const
         n++;
     return n;
 }
+#endif
 
 #endif

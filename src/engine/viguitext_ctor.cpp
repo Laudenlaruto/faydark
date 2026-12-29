@@ -1,4 +1,5 @@
 // VIGUIText and what it is made of: the constructors, and the text itself. The classes are partial.
+#include "vicolor.h"
 
 void *operator new(unsigned int size) throw();
 
@@ -12,12 +13,6 @@ char *strncpy(char *to, const char *from, unsigned int size);
 
 class VIWndGenericRenderer;
 class VIGUIDataStore;
-
-struct VIColor32F {
-    float r, g, b, a;
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 enum GUIType { GUITYPE_TEXT = 1 };
 

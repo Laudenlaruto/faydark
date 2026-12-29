@@ -1,22 +1,8 @@
 // srs/VIAtmosphere: what the sky and the weather are to become, lightning, splashes and fireballs. The classes are partial.
 #include "vimath.h"
+#include "vilist.h"
 
 extern "C" int rand(void);
-
-class VILNode {
-public:
-    VILNode *next, *previous;
-    int unknown8[2];
-};
-
-class VILList {
-public:
-    void Init();
-    void AddTail(VILNode *node);
-    VILNode *RemHead();
-
-    VILNode *head, *tail, *last;
-};
 
 class VIParticleEmitter {
 public:

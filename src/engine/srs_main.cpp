@@ -1,4 +1,5 @@
 // srs_main: the online part of the game, started from the title. The classes are partial.
+#include "vitimer.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -22,12 +23,6 @@ class VILanguage {
 public:
     static void SetDefault(VILanguageID id);
     static VILanguageID GetDefault();
-};
-
-class VITimer {
-public:
-    static void Init();
-    static void Close();
 };
 
 class VINetworkStatus {

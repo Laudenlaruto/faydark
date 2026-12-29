@@ -1,13 +1,9 @@
 // srs/VIWndGenericRenderer.
+#include "vitimer.h"
 
 class VIGUIDialog {
 public:
     void Hide();
-};
-
-class VITimer {
-public:
-    static long GetTime();
 };
 
 class VIWndGenericRenderer {

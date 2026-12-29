@@ -1,9 +1,5 @@
 // VIGUIDialog::SetText.
-
-class VIString {
-public:
-    static void str8to16(unsigned short *out, unsigned int size, const char *in);
-};
+#include "vistring.h"
 
 class VIUIWindow {
 public:

@@ -3,9 +3,9 @@
 #define VIUIWINDOW_CTOR
 #define VIWND_SETAPPPTR
 #define VIUI_STRETCHBLIT
-#define VISTRING_COMPARE
 #include "viuiwindow.h"
 #include "vicontainers.h"
+#include "vitimer.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -17,11 +17,6 @@ int VIHashResourceID(const char *name);
 }
 
 class VIWndGenericRenderer;
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 class VIFile {
 public:

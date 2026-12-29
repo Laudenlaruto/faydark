@@ -1,6 +1,7 @@
 // VIEffectVolume: the particles of its kinds: room for them, a step of their lives, and drawing the falling leaves. The classes are partial.
 #define VIVECT3_COPY
 #include "vimath.h"
+#include "vicolor.h"
 
 extern "C" {
 int rand();
@@ -12,13 +13,6 @@ float atanf(float tangent);
 void sceVu0CopyMatrix(VIMatrix44 &to, const VIMatrix44 &from);
 }
 
-
-class VIColor32F {
-public:
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 class VIRaster {
 public:

@@ -1,9 +1,6 @@
 // VIRaster: vertices written one at a time, and the end of a strip or fan of them. The class is partial.
 #include "vimath.h"
-
-struct VIColor32F {
-    float r, g, b, a;
-};
+#include "vicolor.h"
 
 struct _sceDmaTag {
     unsigned short count;       // 0x00: quadwords

@@ -1,13 +1,7 @@
 // Small accessors of srs/VIWndEdit. The classes are partial: only the members these functions touch.
 
 #include "vimath.h"
-
-class VIString {
-public:
-    static int str8to16(unsigned short *out, unsigned int size, const char *in);
-    static unsigned short *strcpy16(unsigned short *out, unsigned int size, const unsigned short *in);
-    static int strlen16(const unsigned short *s);
-};
+#include "vistring.h"
 
 class VIWndEdit {
 public:

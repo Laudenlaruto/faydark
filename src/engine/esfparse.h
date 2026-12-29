@@ -4,6 +4,7 @@
 
 #define VIBBOX_CTOR
 #include "vimath.h"
+#include "vicolor.h"
 
 extern "C" float powf(float x, float y);
 
@@ -57,10 +58,6 @@ struct VIVect3S16 {
 struct VIVect3S8 {
     signed char x, y, z;
     VIVect3S8() { x = 0; y = 0; z = 0; }
-};
-struct VIColor32 {
-    unsigned char r, g, b, a;
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
 };
 struct VIVect4U8 {
     unsigned char x, y, z, w;

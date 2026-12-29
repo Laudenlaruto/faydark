@@ -1,4 +1,5 @@
 // VIPrimBuffer: an empty one, how much it needs, beginning a strip, and the vertices that are not packed. The class is partial.
+#include "vicolor.h"
 
 struct VIVect2 {
     float x, y;
@@ -35,21 +36,6 @@ struct VIVect4U8 {
     unsigned char x, y, z, w;
     VIVect4U8();
     void Set(unsigned char ax, unsigned char ay, unsigned char az, unsigned char aw) { x = ax; y = ay; z = az; w = aw; }
-};
-struct VIColor32 {
-    unsigned char r, g, b, a;
-    VIColor32();
-    void Set(unsigned char ar, unsigned char ag, unsigned char ab, unsigned char aa) { r = ar; g = ag; b = ab; a = aa; }
-};
-struct VIColor32F {
-    float r, g, b, a;
-    VIColor32F() { Set(0.0f, 0.0f, 0.0f, 0.0f); }
-    void Set(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-    VIColor32F &operator=(const VIColor32 &c)
-    {
-        Set(c.r * (1.0f / 255.0f), c.g * (1.0f / 255.0f), c.b * (1.0f / 255.0f), c.a * (1.0f / 255.0f));
-        return *this;
-    }
 };
 
 union VIQWord {

@@ -1,4 +1,5 @@
 // srs/VIUI: playing one of the interface sounds. Partial classes.
+#include "vistring.h"
 
 enum VIUISoundId {};
 
@@ -8,11 +9,6 @@ struct VIUISound {
 };
 
 VIUISound *GetUISound(VIUISoundId id);
-
-class VIString {
-public:
-    static int str16to8(char *out, unsigned int size, const unsigned short *in);
-};
 
 class VIStringTable {
 public:

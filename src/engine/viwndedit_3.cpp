@@ -1,9 +1,5 @@
 // srs/VIWndEdit.
-
-class VITimer {
-public:
-    static long GetTime();
-};
+#include "vitimer.h"
 
 class VIWndEdit {
 public:

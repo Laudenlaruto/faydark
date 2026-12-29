@@ -1,4 +1,5 @@
 // VIRealmInterface: the players of a game that is about to start. The class is partial.
+#include "vitimer.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -11,11 +12,6 @@ int strcmp(const char *a, const char *b);
 
 extern char g_localIp[];
 extern int g_localPort;
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 class VIStringTable {
 public:

@@ -1,11 +1,7 @@
 // VICSprite destructor.
+#include "vicolor.h"
 
 class VICSpritePartEmitter;
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-    VIColor32(int ar, int ag, int ab, int aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 extern "C" {
 unsigned int VIHashRefID(const char *name);

@@ -1,10 +1,5 @@
 // VIUI: a text in its own colour, with a shadow if it is wanted. The classes are partial.
-
-struct VIColor32F {
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-
-    float r, g, b, a;
-};
+#include "vicolor.h"
 
 class VIRaster;
 class VIDictionary;

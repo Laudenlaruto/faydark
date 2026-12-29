@@ -1,9 +1,5 @@
 // srs/VIString: substring search in 16-bit strings.
-
-class VIString {
-public:
-    static const unsigned short *strstr16(const unsigned short *s, const unsigned short *sub);
-};
+#include "vistring.h"
 
 const unsigned short *VIString::strstr16(const unsigned short *s, const unsigned short *sub)
 {

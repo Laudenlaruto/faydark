@@ -1,4 +1,6 @@
 // srs/VITrailFx: Init, and the pool of trails. The classes are partial.
+#include "vicolor.h"
+#include "vilist.h"
 
 void *operator new[](unsigned int size) throw();
 
@@ -12,32 +14,9 @@ public:
     float x, y, z;
 };
 
-struct VIColor32F {
-    float r, g, b, a;
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-};
-
 class VIRaster {
 public:
     int ReleaseMaterial(int index, VIDictionary &dictionary);
-};
-
-class VILNode {
-public:
-    VILNode();
-
-    VILNode *next;              // 0x00
-    VILNode *previous;          // 0x04
-    int unknown8[2];
-};
-
-class VILList {
-public:
-    VILList();
-    ~VILList();
-    void AddTail(VILNode *node);
-
-    VILNode *head, *tail, *last;
 };
 
 class VITrailFx : public VILNode {

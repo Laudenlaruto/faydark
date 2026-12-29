@@ -1,4 +1,5 @@
 // Small accessors of srs/VIGUIDialog. The classes are partial: only the members these functions touch.
+#include "vistring.h"
 class VIWnd;
 
 class VIUIWindow {
@@ -6,11 +7,6 @@ public:
     void Close(bool a0);
     int IsOpening() const;
     int IsOpen() const;
-};
-
-class VIString {
-public:
-    static int str16to8(char *out, unsigned int size, const unsigned short *in);
 };
 
 class VIGUIDialog {

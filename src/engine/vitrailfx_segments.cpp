@@ -1,4 +1,6 @@
 // srs/VITrailFx: the segments of a trail, and drawing them all. The classes are partial.
+#include "vicolor.h"
+#include "vilist.h"
 
 class VIRaster;
 class VICamera;
@@ -10,32 +12,10 @@ public:
     float x, y, z;
 };
 
-struct VIColor32F { float r, g, b, a; };
-
-class VILNode {
-public:
-    void Remove();
-
-    VILNode *next;              // 0x00
-    VILNode *previous;          // 0x04
-};
-
-class VILList {
-public:
-    void AddHead(VILNode *node);
-    void AddTail(VILNode *node);
-    VILNode *RemHead();
-
-    VILNode *head;              // 0x00
-    VILNode *tail;              // 0x04
-    VILNode *last;              // 0x08
-};
-
 class VITrailFx : public VILNode {
 public:
     struct SEGMENT : public VILNode {
-        int unknown8[2];
-        VIVect3 a, b;           // 0x10
+            VIVect3 a, b;           // 0x10
         VIColor32F colorA, colorB;  // 0x28
         float age;              // 0x48
     };
@@ -46,7 +26,6 @@ public:
     int Update(long now);
     void Render(VIRaster &raster, VICamera &camera);
 
-    int unknown8[2];
     long time;                  // 0x10
     float life;                 // 0x18
     VILList segments;           // 0x1C
@@ -57,7 +36,7 @@ int VITrailFx::AddSegment(const VIVect3 &a, const VIVect3 &b, const VIColor32F &
 {
     SEGMENT *segment;
     while ((segment = (SEGMENT *)unused.RemHead()) == 0)
-        ClearSegmentsForward((SEGMENT *)segments.last);
+        ClearSegmentsForward((SEGMENT *)segments.tailPred);
     segments.AddHead(segment);
     segment->a = a;
     segment->b = b;
@@ -71,7 +50,7 @@ int VITrailFx::AddSegment(const VIVect3 &a, const VIVect3 &b, const VIColor32F &
 {
     SEGMENT *segment;
     while ((segment = (SEGMENT *)unused.RemHead()) == 0)
-        ClearSegmentsForward((SEGMENT *)segments.last);
+        ClearSegmentsForward((SEGMENT *)segments.tailPred);
     segments.AddHead(segment);
     segment->a = a;
     segment->b = b;
@@ -112,8 +91,8 @@ int VITrailFx::Update(long now)
     for (SEGMENT *segment = (SEGMENT *)segments.head; segment->next; segment = (SEGMENT *)segment->next) {
         segment->age += passed;
         if (segment->age >= life) {
-            SEGMENT *before = (SEGMENT *)segment->previous;
-            if (before->previous) {
+            SEGMENT *before = (SEGMENT *)segment->prev;
+            if (before->prev) {
                 if (before->age >= life) {
                     ClearSegmentsForward(segment);
                     break;

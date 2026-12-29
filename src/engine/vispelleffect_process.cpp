@@ -1,12 +1,5 @@
 // VISpellEffectDriver::Process.
-
-class VILNode {
-public:
-    void Remove();
-
-    VILNode *mNext;
-    VILNode *mPrev;
-};
+#include "vilist.h"
 
 class VISpellEventDriver : public VILNode {
 public:
@@ -27,13 +20,13 @@ bool VISpellEffectDriver::Process()
     VISpellEventDriver *event;
 
     event = (VISpellEventDriver *)mEvents;
-    while (event->mNext) {
-        VILNode *next = event->mNext;
+    while (event->next) {
+        VILNode *following = event->next;
         if (!event->Process()) {
             event->Remove();
             delete event;
         }
-        event = (VISpellEventDriver *)next;
+        event = (VISpellEventDriver *)following;
     }
-    return mEvents->mNext != 0;
+    return mEvents->next != 0;
 }

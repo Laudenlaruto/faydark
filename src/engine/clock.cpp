@@ -1,9 +1,5 @@
 // Small accessors of srs/Clock. The classes are partial: only the members these functions touch.
-
-class VITimer {
-public:
-    static long GetTime();
-};
+#include "vitimer.h"
 
 class Clock {
 public:

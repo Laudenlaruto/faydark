@@ -1,4 +1,5 @@
 // VIUIWindow: the width of a text, cutting it, and the scroll bar. The classes are partial.
+#include "vistring.h"
 
 class VIRaster;
 class VIDictionary;
@@ -9,12 +10,6 @@ public:
     VIVect2I(const VIVect2I &v) { x = v.x; y = v.y; }
 
     int x, y;
-};
-
-class VIString {
-public:
-    static unsigned int strlen16(const unsigned short *text);
-    static unsigned short *strcat16(unsigned short *to, unsigned int size, const char *from);
 };
 
 class VIFont {

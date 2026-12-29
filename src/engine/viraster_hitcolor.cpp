@@ -1,25 +1,7 @@
 // VIRaster::CalcHitColor: the color where a line hits a triangle, from the colors of its corners. The classes are partial.
 #define VIPLANE_CTOR
 #include "vimath.h"
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-    VIColor32F &operator=(const VIColor32 &c)
-    {
-        r = c.r * (1.0f / 255.0f);
-        g = c.g * (1.0f / 255.0f);
-        b = c.b * (1.0f / 255.0f);
-        a = c.a * (1.0f / 255.0f);
-        return *this;
-    }
-    float &operator[](int i) { return (&r)[i]; }
-};
+#include "vicolor.h"
 
 static inline void Sub(VIVect3 &to, const VIVect3 &from, const VIVect3 &less)
 {

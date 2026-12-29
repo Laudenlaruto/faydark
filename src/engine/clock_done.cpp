@@ -1,9 +1,5 @@
 // srs/Clock: the time now, and whether enough of it has gone by. The class is partial.
-
-class VITimer {
-public:
-    static long GetTime();
-};
+#include "vitimer.h"
 
 class Clock {
 public:

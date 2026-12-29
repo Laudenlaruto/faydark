@@ -1,5 +1,6 @@
 // VIEffectVolume: leaves, light, fog or dust in a box, and its pictures. The classes are partial.
 #include "vimath.h"
+#include "vitimer.h"
 
 class VIRaster;
 class VIDictionary;
@@ -23,11 +24,6 @@ public:
     int unknown0[4838];
     VIDictionary *dictionary;   // 0x4B98
     VIRaster *raster;           // 0x4B9C
-};
-
-class VITimer {
-public:
-    static long GetTime();
 };
 
 class VIEffectVolume {

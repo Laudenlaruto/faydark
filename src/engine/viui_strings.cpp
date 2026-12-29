@@ -1,13 +1,8 @@
 // VIUI: strings with a shadow. The classes are partial.
+#include "vicolor.h"
 
 class VIRaster;
 class VIDictionary;
-
-struct VIColor32F {
-    float r, g, b, a;
-    VIColor32F() {}
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 class VIFont {
 public:

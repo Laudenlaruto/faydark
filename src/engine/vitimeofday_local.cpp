@@ -1,4 +1,5 @@
 // VITimeOfDay::GetLocalTime: the clock of the console as text. The classes are partial.
+#include "vistring.h"
 
 struct sceCdCLOCK {
     unsigned char stat;         // 0x00
@@ -16,11 +17,6 @@ int sceCdReadClock(sceCdCLOCK *clock);
 void sceScfGetLocalTimefromRTC(sceCdCLOCK *clock);
 }
 
-class VIString {
-public:
-    static int snprintf(char *to, int size, const char *format, ...);
-};
-
 class VITimeOfDay {
 public:
     static const char *GetMonth(int month);
@@ -30,8 +26,6 @@ public:
 
 #define FROM_BCD(value) (((value) >> 4) * 10 + ((value) & 15))
 
-#ifdef NONMATCHING
-// 85/91: one argument is moved into its register earlier in retail.
 int VITimeOfDay::GetLocalTime(char *text, int size)
 {
     sceCdCLOCK clock;
@@ -46,4 +40,3 @@ int VITimeOfDay::GetLocalTime(char *text, int size)
     VIString::snprintf(text, size, "%s %s %d %02d:%02d:%02d 20%02d", GetDayOfWeek(month, day, year), GetMonth(month), day, hour, minute, second, year);
     return 0;
 }
-#endif

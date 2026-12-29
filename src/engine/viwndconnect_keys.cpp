@@ -1,5 +1,4 @@
 // VIWndConnect: its keys and messages, and loading the drivers of the chosen network. The classes are partial.
-#define VISTRING_SNPRINTF
 #include "viuiwindow.h"
 
 extern "C" {

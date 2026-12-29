@@ -1,5 +1,6 @@
 // VIESFParse: animations, creatures, fonts, particles and spell effects. The classes are partial.
 #include "esfparse.h"
+#include "vicolor.h"
 
 enum VISpriteType { SPRITE_CREATURE = 5 };
 
@@ -201,13 +202,6 @@ public:
     VIPixelStore PixelStore();
     int BeginChar(unsigned short c, int &pitch, unsigned char **to);
     int EndChar();
-};
-
-class VIColor32F {
-public:
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-
-    float r, g, b, a;
 };
 
 class VIParticleAttributes {

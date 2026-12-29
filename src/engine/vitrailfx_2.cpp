@@ -1,18 +1,5 @@
 // srs/VITrailFx.
-
-class VILNode {
-public:
-    VILNode();
-    void Remove();
-    char unknown0[0x10];
-};
-
-class VILList {
-public:
-    VILList();
-    void AddTail(VILNode *node);
-    char unknown0[0xC];
-};
+#include "vilist.h"
 
 class VITrailFx : public VILNode {
 public:

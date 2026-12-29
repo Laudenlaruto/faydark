@@ -1,6 +1,7 @@
 // VIScene: an empty one, and emptying it. The classes are partial.
 #include "vicontainers.h"
 #include "vimap.h"
+#include "vicolor.h"
 #define VIBBOX_CORNERS
 #include "vimath.h"
 
@@ -11,12 +12,6 @@ class VISoundDevice;
 class VICollide;
 enum VISpriteType { VISPRITE_GROUP = 2 };
 enum VIPersonalLightMode { PERSONAL_LIGHT_OFF };
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 struct VIActor {
     int unknown[40];

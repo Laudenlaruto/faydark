@@ -1,12 +1,8 @@
 // VIFader: Init. The classes are partial.
+#include "vitimer.h"
 
 class VIDictionary;
 enum VIAlphaBlendMode {};
-
-class VITimer {
-public:
-    static unsigned long GetTime();
-};
 
 class VIMaterial {
 public:

@@ -1,6 +1,7 @@
 // VIRaster: lights, matrices and the colour of the empty screen. The class is partial.
 #include "vimath.h"
 #include "vicontainers.h"
+#include "vicolor.h"
 
 class VIPrimBuffer;
 class VIColorBuffer;
@@ -30,27 +31,6 @@ union VIPacketWord {
     int i[4];
     float f[4];
     unsigned long l[2];
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-    float &operator[](int i) { return (&r)[i]; }
-    void Set(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
-    void Set(const VIColor32F &color)
-    {
-        r = (unsigned int)(color.r * 255.0f + 0.5f);
-        g = (unsigned int)(color.g * 255.0f + 0.5f);
-        b = (unsigned int)(color.b * 255.0f + 0.5f);
-        a = (unsigned int)(color.a * 255.0f + 0.5f);
-    }
 };
 
 struct VIRasterDirLight {

@@ -1,5 +1,6 @@
 // VISetup: one frame of the setup, and checking the disc with DNAS before the patcher. The classes are partial.
 #include "vimath.h"
+#include "vitimer.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -25,11 +26,6 @@ int VIDnasGetStatus(sceDNAS2Status *status);
 int VIDnasShutdown();
 void sAlarmCallback(int id, unsigned short time, void *argument);
 extern long sLastTickTime;
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 class VIRaster {
 public:

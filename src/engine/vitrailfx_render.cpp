@@ -1,7 +1,7 @@
 // srs/VITrailFx: drawing a trail as two sided strips. The classes are partial.
 #include "vimath.h"
-
-struct VIColor32F { float r, g, b, a; };
+#include "vicolor.h"
+#include "vilist.h"
 
 class VIRaster {
 public:
@@ -21,21 +21,6 @@ public:
     VIMatrix44 view;            // 0x30
 };
 
-class VILNode {
-public:
-    VILNode *next;              // 0x00
-    VILNode *previous;          // 0x04
-};
-
-class VILList {
-public:
-    int Length() const;
-
-    VILNode *head;              // 0x00
-    VILNode *tail;              // 0x04
-    VILNode *last;              // 0x08
-};
-
 extern int sMaterialHandle_0118E7D8;
 
 class VITrailFx : public VILNode {
@@ -50,7 +35,6 @@ public:
             colorB.a = alpha;
         }
 
-        int unknown8[2];
         VIVect3 a, b;           // 0x10
         VIColor32F colorA, colorB;  // 0x28
         float age;              // 0x48
@@ -58,7 +42,6 @@ public:
 
     int Render(VIRaster &raster, VICamera &camera);
 
-    int unknown8[2];
     long time;                  // 0x10
     float life;                 // 0x18
     VILList segments;           // 0x1C

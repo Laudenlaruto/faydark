@@ -1,15 +1,11 @@
 // srs/VIGUIObject: the constructor, Initialize, FillRectangle and the small members. The classes are partial.
 #include "vimath.h"
+#include "vicolor.h"
 
 extern "C" {
 void *memset(void *p, int c, unsigned int size);
 char *strncpy(char *to, const char *from, unsigned int size);
 }
-
-struct VIColor32F {
-    float r, g, b, a;
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-};
 
 enum GUIType {};
 enum VIAlphaBlendMode {};

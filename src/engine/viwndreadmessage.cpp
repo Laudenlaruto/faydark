@@ -1,9 +1,5 @@
 // Small accessors of srs/VIWndReadMessage. The classes are partial: only the members these functions touch.
-
-class VIString {
-public:
-    static unsigned short *strcat16(unsigned short *out, unsigned int size, const unsigned short *in);
-};
+#include "vistring.h"
 
 class VIWndReadMessage {
 public:

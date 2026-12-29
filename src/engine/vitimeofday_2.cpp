@@ -1,9 +1,5 @@
 // srs/VITimeOfDay.
-
-class VIString {
-public:
-    static void str8to16(unsigned short *dest, unsigned int size, const char *source);
-};
+#include "vistring.h"
 
 class VITimeOfDay {
 public:

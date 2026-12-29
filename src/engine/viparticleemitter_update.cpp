@@ -2,6 +2,7 @@
 #define VIMATRIX44_CTOR
 #define VIVECT3_COPY
 #include "vimath.h"
+#include "vilist.h"
 
 extern "C" int rand();
 
@@ -11,25 +12,8 @@ static inline float RandomSigned()
     return ((float)rand() - (float)rand()) * (1.0f / 2147483648.0f);
 }
 
-class VILNode {
-public:
-    VILNode *next;              // 0x00
-    VILNode *previous;          // 0x04
-};
-
-class VILList {
-public:
-    void AddTail(VILNode *node);
-    VILNode *RemHead();
-
-    VILNode *head;              // 0x00
-    VILNode *tail;
-    VILNode *tailPrevious;
-};
-
 class VIParticle : public VILNode {
 public:
-    int unknown8[2];
     float age;                  // 0x10: 0 to 1
     float rate;                 // 0x14: 1 / the seconds that it lives
     float gravity;              // 0x18

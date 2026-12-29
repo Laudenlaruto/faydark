@@ -1,14 +1,10 @@
 // srs/VIGUIDialog: the message box's text. The classes are partial.
+#include "vistring.h"
 
 extern "C" {
 void *memset(void *to, int value, unsigned int size);
 char *strcpy(char *to, const char *from);
 }
-
-class VIString {
-public:
-    static unsigned short *strcpy16(unsigned short *to, unsigned int size, const unsigned short *from);
-};
 
 class VIUIWindow {
 public:

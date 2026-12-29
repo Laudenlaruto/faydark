@@ -1,9 +1,5 @@
 // srs/VIWndReadMessage.
-
-class VIString {
-public:
-    static unsigned short *strcpy16(unsigned short *out, unsigned int size, const unsigned short *in);
-};
+#include "vistring.h"
 
 class VIWndReadMessage {
 public:

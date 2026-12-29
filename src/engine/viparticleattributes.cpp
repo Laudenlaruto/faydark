@@ -1,6 +1,5 @@
 // Snowblind particle system: the attributes a particle definition and its motifs share (srs/VIParticleAttributes).
 #pragma implementation "viparticle.h"
-#define VIPARTICLE_COLOR_CTOR
 #include "viparticle.h"
 
 void *operator new[](unsigned int size) throw();

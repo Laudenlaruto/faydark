@@ -1,4 +1,5 @@
 // VIGUIPageBuilder: what the tags of a page's description make, one handler for every kind of object. The classes are partial.
+#include "vicolor.h"
 
 // The library's operator for everything that has an operator==.
 template <class T> inline bool operator!=(const T &a, const T &b)
@@ -53,12 +54,6 @@ enum VIGUISelectEffect { SELECTEFFECT_SCROLLLEFT = 1, SELECTEFFECT_FADEALPHA };
 enum VIGUITileType { TILETYPE_HORIZ = 1, TILETYPE_VERT, TILETYPE_BOTH };
 enum VIGUITileSet { TILESET_PARCHMENT };
 enum VIGUITextAlignment { ALIGNMENT_CENTER = 1 };
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 class VIGUIDataStore;
 

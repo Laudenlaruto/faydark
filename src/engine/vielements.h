@@ -4,6 +4,7 @@
 #define VIELEMENTS_H
 
 #include "vimath.h"
+#include "vicolor.h"
 
 struct VIActor {
     int unknown[40];
@@ -47,10 +48,6 @@ struct VIHSpriteTrigger {
     VIHSpriteTrigger() { first = 0; second = 0; third = 0; }
 };
 struct VILoaderTrans { int unknown; };
-// 0x90 bytes; only the matrix VIList<VIMaterial>'s element destructor destroys is placed.
-struct VIColor32 {
-    unsigned char r, g, b, a;
-};
 enum VIAlphaBlendMode {};
 struct VIMaterialLayer {
     int texture;                                        // 0x00

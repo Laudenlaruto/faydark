@@ -1,11 +1,6 @@
 // VIWidget: buttons, checkboxes, and the text of an input field. The class is partial.
 #include "vimath.h"
-
-class VIString {
-public:
-    static unsigned short *strcpy16(unsigned short *to, unsigned int size, const unsigned short *from);
-    static unsigned int strlen16(const unsigned short *s);
-};
+#include "vistring.h"
 
 enum VIWidgetType { WIDGET_BUTTON = 1, WIDGET_EDIT = 2, WIDGET_CHECKBOX = 3, WIDGET_COMBO = 4 };
 

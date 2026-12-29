@@ -1,9 +1,5 @@
 // VIWndLegal::OnDrawSelf.
-
-class VITimer {
-public:
-    static int GetTime();
-};
+#include "vitimer.h"
 
 class VIWnd {
 public:

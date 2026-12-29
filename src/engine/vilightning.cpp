@@ -1,8 +1,5 @@
 // Small accessors of srs/VILightning. The classes are partial: only the members these functions touch.
-
-struct VIColor32F {
-    float r, g, b, a;
-};
+#include "vicolor.h"
 
 class VILightning {
 public:

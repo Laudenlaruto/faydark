@@ -1,4 +1,5 @@
 // Small members of srs/VISoundDevice*. The class is partial: only the members these functions touch are placed.
+#define VILIST_INLINE
 #include "vilist.h"
 
 extern "C" char *strcpy(char *, const char *);

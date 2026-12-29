@@ -1,5 +1,6 @@
 // VIParticleSystem: making a definition, and clearing. The classes are partial.
 #include "vicontainers.h"
+#include "vilist.h"
 
 void *operator new(unsigned int size) throw();
 
@@ -35,19 +36,6 @@ public:
 class VIParticleMotif;
 class VIParticleSystem;
 
-class VILNode {
-public:
-    VILNode *next, *previous;
-};
-
-class VILList {
-public:
-    void Init();
-    void AddTail(VILNode *node);
-
-    VILNode *head, *tail, *last;
-};
-
 class VIParticleDefinitionEx {
 public:
     VIParticleDefinitionEx();
@@ -82,12 +70,12 @@ public:
 };
 
 struct VIParticle : public VILNode {
-    char pad8[104 - 8];
+    int unknown10[22];
 };
 
 class VIParticleEmitter : public VILNode {
 public:
-    char pad8[80 - 8];
+    int unknown10[16];
     VIParticleSystem *system;   // 0x50
     VIParticleDefinition *definition;   // 0x54
     char pad58[160 - 88];

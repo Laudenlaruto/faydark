@@ -1,13 +1,9 @@
 // VICSpriteCust armor texture table lookup.
+#include "vicolor.h"
 
 enum VICSpriteRace { RACE_0 };
 enum VICSpriteArmorSet { SET_NONE };
 enum VICSpriteTextSlot { SLOT_0 };
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
-};
 
 class VICSpriteCust {
 public:

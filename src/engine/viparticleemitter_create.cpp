@@ -2,21 +2,7 @@
 #define VIBBOX_COPY
 #include "vimath.h"
 #include "viparticle.h"
-
-class VILNode {
-public:
-    VILNode *next;
-    VILNode *previous;
-    int unknown8;
-    int unknownC;
-};
-
-class VILList {
-public:
-    void AddTail(VILNode *node);
-
-    VILNode *head, *tail, *last;
-};
+#include "vilist.h"
 
 class VIParticleDefinition;
 

@@ -1,16 +1,9 @@
 // VIScene::RasterActorBBox: the box round an actor in white lines, whole or only its corners. The classes are partial.
 #include "vimath.h"
 #include "vicontainers.h"
+#include "vicolor.h"
 
 class VICamera;
-
-class VIColor32F {
-public:
-    float r, g, b, a;
-
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-    void Set(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 class VIRaster {
 public:

@@ -1,9 +1,5 @@
 // Base::CStatisticTimer: a stopwatch that adds up microseconds.
-
-class VITimer {
-public:
-    static unsigned long GetTime();     // in milliseconds
-};
+#include "vitimer.h"
 
 namespace Base {
 

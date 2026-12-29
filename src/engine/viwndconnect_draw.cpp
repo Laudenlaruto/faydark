@@ -1,5 +1,6 @@
 // VIWndConnect: the window that brings the network up. The classes are partial.
 #include "viuiwindow.h"
+#include "vitimer.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -45,11 +46,6 @@ void McErr(VIWnd *wnd, const VIVect2I &at, int error);
 int unet_startup_async();
 int unet_startup_async_status();
 void unet_shutdown();
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 class VINetConfig {
 public:

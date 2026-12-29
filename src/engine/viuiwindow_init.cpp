@@ -1,15 +1,12 @@
 // VIUIWindow: Init, its colors and the pulse of the arrows. The classes are partial.
 #include "vimath.h"
+#include "vicolor.h"
+#include "vitimer.h"
 
 extern "C" float sinf(float x);
 
 class VIRaster;
 class VIDictionary;
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 class VIFont {
 public:
@@ -26,12 +23,6 @@ public:
     VIRaster *raster;           // 0x48
     int f4C;
     VIDictionary *dictionary;   // 0x50
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
 };
 
 class VIUIWindow {

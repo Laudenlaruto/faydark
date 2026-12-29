@@ -1,17 +1,8 @@
 // srs/VIWndEdit.
 
 #include "vimath.h"
-
-class VITimer {
-public:
-    static long GetTime();
-};
-
-class VIString {
-public:
-    static int str8to16(unsigned short *out, unsigned int size, const char *in);
-    static unsigned short *strcpy16(unsigned short *out, unsigned int size, const unsigned short *in);
-};
+#include "vitimer.h"
+#include "vistring.h"
 
 class VIWndEdit {
 public:

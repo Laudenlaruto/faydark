@@ -1,18 +1,5 @@
 // VITrailFxBegin.
-
-class VILNode {
-public:
-    VILNode *mNext;
-    VILNode *mPrev;
-};
-
-class VILList {
-public:
-    VILNode *RemHead();
-    void AddTail(VILNode *node);
-
-    char pad[0xC];
-};
+#include "vilist.h"
 
 class VITrailFx : public VILNode {
 public:

@@ -1,4 +1,5 @@
 // IOP module loading and movie playback helpers.
+#include "vistring.h"
 
 extern "C" {
 int printf(const char *, ...);
@@ -7,11 +8,6 @@ int sceSifLoadModule(const char *, int, const char *);
 void *sceDmaGetChan(int);
 void sceDmaSend(void *, void *);
 }
-
-class VIString {
-public:
-    static int snprintf(char *, int, const char *, ...);
-};
 
 void VIEEDMASend(int channel, void *data)
 {

@@ -1,4 +1,5 @@
 // VISoundDevice: what plays, and the samples and the music on their way to the sound memory. The classes are partial.
+#include "vilist.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -60,24 +61,6 @@ public:
     int size;                   // 0x28
     void *samples;              // 0x2C
     int samplesSize;            // 0x30
-};
-
-class VILNode {
-public:
-    VILNode();
-
-    VILNode *next;
-    VILNode *previous;
-    void *owner;
-};
-
-class VILList {
-public:
-    VILList();
-    void Init();
-    void AddTail(VILNode *node);
-
-    VILNode *nodes[3];
 };
 
 class VIPlayback : public VILNode {

@@ -1,15 +1,11 @@
 // VILauncher and the network: loading modules of the IOP.
+#include "vistring.h"
 
 extern "C" {
 int printf(const char *format, ...);
 int sprintf(char *text, const char *format, ...);
 int sceSifLoadModule(const char *name, int size, const char *arguments);
 }
-
-class VIString {
-public:
-    static int snprintf(char *text, int size, const char *format, ...);
-};
 
 class VILauncher {
 public:

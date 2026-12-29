@@ -1,4 +1,5 @@
 // VIFile: opening a file of the disc, and waiting for the drive. The class is partial.
+#include "vistring.h"
 
 struct sceCdlFILE {
     unsigned int lsn;           // 0x00
@@ -27,12 +28,6 @@ int VICdStreamSync(int mode);
 int VICdStreamStatus();
 int VICdStreamDiskReady();
 int VICdStreamRead(unsigned int sector, unsigned int sectors, void *to, int mode);
-
-class VIString {
-public:
-    static int snprintf(char *text, int size, const char *format, ...);
-    static char *strupr(char *text);
-};
 
 class VIFile {
 public:

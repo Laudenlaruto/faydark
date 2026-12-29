@@ -1,5 +1,7 @@
 // VIWndGenericRenderer: going back a page, the text field, and checking what the player wrote. The classes are partial.
 #include "vicontainers.h"
+#include "vicolor.h"
+#include "vitimer.h"
 
 extern "C" {
 char *__wrap_strdup(const char *s);
@@ -10,8 +12,6 @@ int atoi(const char *s);
 int printf(const char *format, ...);
 float sinf(float x);
 }
-
-struct VIColor32F { float r, g, b, a; };
 
 class VIVect2I {
 public:
@@ -24,11 +24,6 @@ public:
 enum VIUITexId {};
 enum VIAlphaBlendMode {};
 class VIStation;
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 class VIStringTable {
 public:

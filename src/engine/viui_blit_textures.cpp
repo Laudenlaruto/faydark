@@ -1,4 +1,5 @@
 // VIUI: pictures by their number in the table, at their own size or a given one. The classes are partial.
+#include "vistring.h"
 
 class VIVect2I {
 public:
@@ -28,11 +29,6 @@ struct VIUITexture {
 
 VIUITexture *GetUITexture(VIUITexId texture);
 unsigned int VIHashResourceID_Icon(const char *name);
-
-class VIString {
-public:
-    static char *str16to8(char *to, unsigned int size, const unsigned short *from);
-};
 
 class VIStringTable {
 public:

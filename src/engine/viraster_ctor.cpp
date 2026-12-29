@@ -2,13 +2,7 @@
 #define VIMATRIX44_CTOR
 #include "vimath.h"
 #include "vicontainers.h"
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
+#include "vicolor.h"
 
 class VIPrimBuffer;
 class VIColorBuffer;

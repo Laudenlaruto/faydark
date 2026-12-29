@@ -1,6 +1,7 @@
 // srs/VILList: the Snowblind engine's intrusive lists. The small methods are inline in vilist.h (retail
 // inlines them into the others) and emitted here by #pragma implementation.
 #pragma implementation "vilist.h"
+#define VILIST_INLINE
 #include "vilist.h"
 
 // Left: retail keeps a second copy of `next` (move v1,a2) for the inlined Remove, and a different loop tail.

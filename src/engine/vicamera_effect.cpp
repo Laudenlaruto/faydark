@@ -1,15 +1,10 @@
 // srs/VICameraEffect, srs/VINameSprite, srs/VICSpriteCust and others: small functions. The classes are partial.
+#include "vicolor.h"
 
 struct VIVect3 {
     float x, y, z;
 
     VIVect3 &operator=(const VIVect3 &v) { x = v.x; y = v.y; z = v.z; return *this; }
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    void Set(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
 };
 
 class VICameraEffect {
@@ -64,10 +59,6 @@ extern int D_01190BD0;
 
 enum VICSpriteTextSlot { VICSpriteTextSlot0, VICSpriteTextSlot3 = 3 };
 enum VICSpriteTint { VICSpriteTint0 };
-class VIColor32 {
-public:
-    unsigned char r, g, b, a;
-};
 
 class VICSpriteCust {
 public:

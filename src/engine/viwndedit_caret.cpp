@@ -1,10 +1,6 @@
 // VIWndEdit: where the caret is. The class is partial.
 #include "vimath.h"
-
-class VIString {
-public:
-    static int strlen16(const unsigned short *s);
-};
+#include "vistring.h"
 
 class VIWndEdit {
 public:

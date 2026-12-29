@@ -1,11 +1,7 @@
 // VIGUIDialog: SetText with a string of the string table. The classes are partial.
+#include "vistring.h"
 
 extern "C" void *memset(void *p, int c, unsigned int size);
-
-class VIString {
-public:
-    static unsigned short *strcpy16(unsigned short *to, unsigned int size, const unsigned short *from);
-};
 
 class VIStringTable {
 public:

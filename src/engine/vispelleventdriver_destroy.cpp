@@ -1,18 +1,5 @@
 // VISpellEventDriver::NewDestroyEmitter.
-
-class VILNode {
-public:
-    void Remove();
-
-    VILNode *next;
-};
-
-class VILList {
-public:
-    void AddTail(VILNode *node);
-
-    char pad[0xC];
-};
+#include "vilist.h"
 
 struct VISpellEvent {
     int type;
@@ -20,7 +7,7 @@ struct VISpellEvent {
 };
 
 struct VISpellEventNode : public VILNode {
-    char pad4[0x70];
+    int unknown10[25];
     VISpellEvent *event;
 };
 

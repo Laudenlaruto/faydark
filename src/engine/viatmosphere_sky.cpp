@@ -2,6 +2,7 @@
 #define VIMATRIX44_CTOR
 #define VIVECT4_PROJECT
 #include "vimath.h"
+#include "vilist.h"
 
 extern "C" void sceVu0CopyMatrix(VIMatrix44 *to, const VIMatrix44 *from);
 
@@ -42,13 +43,6 @@ class VICamera {
 public:
     int unknown0[12];
     VIMatrix44 worldToView;     // 0x30
-};
-
-class VILList {
-public:
-    VILList();
-
-    int unknown0[3];
 };
 
 class VIAtmosphere {

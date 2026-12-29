@@ -1,17 +1,11 @@
 // VITimer shutdown.
+#include "vitimer.h"
 
 extern "C" {
 int DisableIntc(int cause);
 int RemoveIntcHandler(int cause, int handler);
 int EnableIntc(int cause);
 }
-
-class VITimer {
-public:
-    static int Ready;
-    static int HandlerID;
-    static void Close();
-};
 
 void VITimer::Close()
 {

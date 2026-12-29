@@ -1,11 +1,7 @@
 // The IDs of pictures: a hash of the name that their source had.
+#include "vistring.h"
 
 extern "C" unsigned int VIHashResourceID(const char *name);
-
-class VIString {
-public:
-    static void snprintf(char *text, int size, const char *format, ...);
-};
 
 unsigned int VIHashResourceID_Icon(const char *name)
 {

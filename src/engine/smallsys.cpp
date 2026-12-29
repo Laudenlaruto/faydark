@@ -1,4 +1,5 @@
 // Small functions of the system layer.
+#include "vitimer.h"
 
 extern "C" int printf(const char *format, ...);
 
@@ -19,11 +20,6 @@ int UTF8_charSize(const char *text)
         return 1;
     return UTF8_charSizeArray[(c & 0x3C) >> 2];
 }
-
-class VITimer {
-public:
-    static unsigned long GetTime();
-};
 
 extern "C" long time(long *result)
 {

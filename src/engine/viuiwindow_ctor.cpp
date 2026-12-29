@@ -1,16 +1,11 @@
 // srs/VIUIWindow: the constructor. The class is partial.
+#include "vicolor.h"
 
 class VIVect2I {
 public:
     int x, y;
 
     VIVect2I() { x = 0; y = 0; }
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
 };
 
 class VIUIWindow {

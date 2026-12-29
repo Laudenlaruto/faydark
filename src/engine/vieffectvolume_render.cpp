@@ -2,6 +2,7 @@
 #define VIMATRIX44_CTOR
 #define VIVECT3_COPY
 #include "vimath.h"
+#include "vicolor.h"
 
 extern "C" {
 float sinf(float angle);
@@ -11,13 +12,6 @@ void sceVu0CopyMatrix(VIMatrix44 &to, const VIMatrix44 &from);
 }
 
 #define PI 3.14159265f
-
-class VIColor32F {
-public:
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 class VIRaster {
 public:

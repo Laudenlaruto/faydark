@@ -2,49 +2,14 @@
 #define VIMATRIX44_CTOR
 #define VIVECT4_PROJECT
 #include "vimath.h"
+#include "vicolor.h"
+#include "vilist.h"
 
 extern "C" int VIHashResourceID(const char *name);
 extern "C" double sin(double angle);
 extern "C" int rand();
 extern "C" float sinf(float angle);
 inline void *operator new(unsigned int, void *place) throw() { return place; }
-
-class VILNode {
-public:
-    VILNode();
-    void Remove();
-
-    VILNode *next;              // 0x00
-    VILNode *prev;              // 0x04
-    int pri;                    // 0x08
-    unsigned int id;            // 0x0C
-};
-
-class VILList {
-public:
-    VILList();
-    ~VILList();
-    void AddTail(VILNode *node);
-    VILNode *RemHead();
-    int Length() const;
-
-    VILNode *head;              // 0x00
-    VILNode *tail;              // 0x04
-    VILNode *tailPred;          // 0x08
-};
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
-    VIColor32(int ar, int ag, int ab, int aa) { r = ar; g = ag; b = ab; a = aa; }
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 enum VIPlaybackType { VIPLAYBACK_LOOP, VIPLAYBACK_ONCE };
 enum VICSpriteAnimID {};

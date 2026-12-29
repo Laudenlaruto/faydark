@@ -1,5 +1,6 @@
 // VIGUIText, VIGUIButton and VIGUIComboBox: what the player does with them. The classes are partial.
 #include "vicontainers.h"
+#include "vistring.h"
 
 extern "C" {
 char *__wrap_strdup(const char *s);
@@ -12,11 +13,6 @@ int sprintf(char *text, const char *format, ...);
 class VIRaster;
 class VIDictionary;
 enum VIUISoundId {};
-
-class VIString {
-public:
-    static char *str16to8(char *to, unsigned int size, const unsigned short *from);
-};
 
 class VIFont {
 public:

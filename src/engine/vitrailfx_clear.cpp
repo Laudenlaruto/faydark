@@ -1,5 +1,6 @@
 // Small members of srs/VITrailFx. The classes are partial: only the members these functions touch.
 
+#define VILIST_INLINE
 #include "vilist.h"
 
 class VITrailFx {

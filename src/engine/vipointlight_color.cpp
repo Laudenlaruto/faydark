@@ -1,7 +1,5 @@
 // VIPointLight colour accessors.
-struct VIColor32F {
-    float r, g, b, a;
-};
+#include "vicolor.h"
 
 class VIPointLight {
 public:

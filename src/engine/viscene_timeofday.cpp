@@ -3,53 +3,10 @@
 #include "vicontainers.h"
 #include "vimap.h"
 #include "vimath.h"
+#include "vicolor.h"
 
 inline double Abs(double x) { return x < 0.0 ? -x : x; }
 
-struct VIColor32F;
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
-    VIColor32(unsigned char ar, unsigned char ag, unsigned char ab, unsigned char aa = 255) { r = ar; g = ag; b = ab; a = aa; }
-    VIColor32 &operator=(const VIColor32F &c);
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-    void Set(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-    VIColor32F &operator=(const VIColor32 &c)
-    {
-        r = c.r * (1.0f / 255.0f);
-        g = c.g * (1.0f / 255.0f);
-        b = c.b * (1.0f / 255.0f);
-        a = c.a * (1.0f / 255.0f);
-        return *this;
-    }
-    VIColor32F &operator+=(const VIColor32F &c) { r += c.r; g += c.g; b += c.b; a += c.a; return *this; }
-    VIColor32F &operator-=(const VIColor32F &c) { r -= c.r; g -= c.g; b -= c.b; a -= c.a; return *this; }
-    VIColor32F &operator*=(const VIColor32F &c) { r *= c.r; g *= c.g; b *= c.b; a *= c.a; return *this; }
-    VIColor32F &operator*=(float s) { r *= s; g *= s; b *= s; a *= s; return *this; }
-    void Mul(const VIColor32F &c, float s) { r = c.r * s; g = c.g * s; b = c.b * s; a = c.a * s; }
-    void AddScaled(const VIColor32F &c, float s) { r += c.r * s; g += c.g * s; b += c.b * s; a += c.a * s; }
-    void Max(float s) { r = r > s ? r : s; g = g > s ? g : s; b = b > s ? b : s; a = a > s ? a : s; }
-
-    // (color - c) * s + c: scaled about c
-    void ScaleAbout(const VIColor32F &c, float s) { *this -= c; *this *= s; *this += c; }
-};
-
-inline VIColor32 &VIColor32::operator=(const VIColor32F &c)
-{
-    r = (unsigned int)(c.r * 255.0f + 0.5f);
-    g = (unsigned int)(c.g * 255.0f + 0.5f);
-    b = (unsigned int)(c.b * 255.0f + 0.5f);
-    a = (unsigned int)(c.a * 255.0f + 0.5f);
-    return *this;
-}
 
 struct VITerrainProfile {
     float nearClip;                 // 0x00

@@ -1,13 +1,9 @@
 // VIStation::Process: one picture of the game's menus. The classes are partial.
 #define VIVECT3_COPY
 #include "vimath.h"
+#include "vitimer.h"
 
 extern "C" char *strcpy(char *to, const char *from);
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 class VIRaster {
 public:

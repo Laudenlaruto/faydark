@@ -1,11 +1,7 @@
 // srs/VIAssert: what a failed assertion of the engine does.
 
 #include <stdarg.h>
-
-class VIString {
-public:
-    static int vsnprintf(char *text, int size, const char *format, va_list arguments);
-};
+#include "vistring.h"
 
 extern "C" {
 struct FILE;
@@ -38,8 +34,6 @@ void _VIAssertf(int right, const char *format, ...)
     _VIAssert(text, __VIAssertf_file, __VIAssertf_line);
 }
 
-#ifdef NONMATCHING
-// 31/37: retail stores the argument pointer earlier.
 void _VIAlert(const char *format, ...)
 {
     char text[4096];
@@ -48,6 +42,5 @@ void _VIAlert(const char *format, ...)
     VIString::vsnprintf(text, sizeof(text), format, arguments);
     _VIAssert(text, __VIAssertf_file, __VIAssertf_line);
 }
-#endif
 
 }

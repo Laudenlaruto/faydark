@@ -1,11 +1,5 @@
 // VIWndMessage::PromptText.
-
-class VIString {
-public:
-    static void str8to16(unsigned short *dst, unsigned int size, const char *src);
-    static void strcat16(unsigned short *dst, unsigned int size, const unsigned short *src);
-    static void strcat16(unsigned short *dst, unsigned int size, const char *src);
-};
+#include "vistring.h"
 
 class VIWndMessage {
 public:

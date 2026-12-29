@@ -1,4 +1,6 @@
 // VISetup::Init: everything the setup needs, from the pad to the first window. The classes are partial.
+#include "vicolor.h"
+#include "vitimer.h"
 
 extern "C" int printf(const char *format, ...);
 
@@ -8,18 +10,6 @@ class VISoundDevice;
 class VICollide;
 class VIScene;
 class VIPad;
-
-class VIColor32F {
-public:
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 class VIGameOptions {
 public:

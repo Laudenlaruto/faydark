@@ -1,11 +1,5 @@
 // VISoundDevice destructor.
-
-class VILList {
-public:
-    ~VILList();
-
-    char pad[0xC];
-};
+#include "vilist.h"
 
 class VISoundDevice {
 public:

@@ -1,4 +1,5 @@
 // VIParticleSystem and VISpellEffectSystem destructors.
+#include "vilist.h"
 
 class VIParticleDefinition;
 class VISpellEffect;
@@ -9,13 +10,6 @@ public:
     ~VIPool();
 
     char pad[4];
-};
-
-class VILList {
-public:
-    ~VILList();
-
-    char pad[0xC];
 };
 
 class VIParticleSystem {

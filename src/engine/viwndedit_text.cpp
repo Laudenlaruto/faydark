@@ -1,12 +1,8 @@
 // VIWndEdit: its text, getting the focus, and the keys. The class is partial.
 #include "viuiwindow.h"
+#include "vitimer.h"
 
 extern "C" void *memmove(void *to, const void *from, unsigned int size);
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 extern int sCompactKeyboard;
 extern signed char sKeyMap[6][11];

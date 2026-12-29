@@ -1,4 +1,5 @@
 // The EE: its DMA channels, the modules of the IOP, waiting, and what the file system does not have.
+#include "vistring.h"
 
 struct sceDmaChan;
 struct SemaParam {
@@ -21,11 +22,6 @@ int DeleteSema(int id);
 int WaitSema(int id);
 int SetAlarm(unsigned short time, void (*callback)(int, unsigned short, void *), void *data);
 }
-
-class VIString {
-public:
-    static int snprintf(char *text, int size, const char *format, ...);
-};
 
 #define D_STAT ((volatile unsigned int *)0x1000E010)
 #define D_PCR ((volatile unsigned int *)0x1000E020)

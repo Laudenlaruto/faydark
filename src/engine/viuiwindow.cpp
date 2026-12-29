@@ -1,10 +1,5 @@
 // Small accessors of srs/VIUIWindow. The classes are partial: only the members these functions touch.
 
-class VITimer {
-public:
-    static long GetTime();
-};
-
 class VIStringTable {
 public:
     unsigned short *GetString(int id, int language);
@@ -14,14 +9,11 @@ public:
     int language;               // 0x30
 };
 
-class VIString {
-public:
-    static int str8to16(unsigned short *out, unsigned int size, const char *in);
-};
-
 extern unsigned short sConvert16[];
 
 #include "viparticle.h"
+#include "vitimer.h"
+#include "vistring.h"
 
 enum VIUICOLOR {};
 

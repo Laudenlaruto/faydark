@@ -1,13 +1,6 @@
 // srs/VISpellEffectSystem.
+#include "vilist.h"
 
-class VILNode;
-
-class VILList {
-public:
-    VILNode *RemHead();
-    void AddTail(VILNode *node);
-    char unknown0[0xC];
-};
 
 class VISpellEffectSystem {
 public:

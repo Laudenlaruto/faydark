@@ -1,20 +1,7 @@
 // VIParticleEmitter: the constructor. The classes are partial.
 #define VIMATRIX44_CTOR
 #include "vimath.h"
-
-class VILNode {
-public:
-    VILNode();
-
-    int unknown0[4];
-};
-
-class VILList {
-public:
-    VILList();
-
-    int unknown0[3];
-};
+#include "vilist.h"
 
 class VIParticleAttributes {
 public:

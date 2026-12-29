@@ -1,18 +1,8 @@
 // VIFader::Update: one step of the fade, and the black over the screen. The classes are partial.
 #define VIVECT2I_CTOR
 #include "vimath.h"
-
-class VIColor32F {
-public:
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
-
-class VITimer {
-public:
-    static unsigned long GetTime();
-};
+#include "vicolor.h"
+#include "vitimer.h"
 
 class VIDictionary;
 

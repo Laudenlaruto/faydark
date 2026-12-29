@@ -1,18 +1,13 @@
 // srs/VIParticleEmitter.
 
 #include "vimath.h"
+#include "vilist.h"
 
 extern "C" void sceVu0CopyMatrix(VIMatrix44 &out, const VIMatrix44 &in);
 
-class VILLink {
+class VIMotifBlender : public VILNode {
 public:
-    char unknown0[0x10];
-    int linked;
-};
-
-class VILList {
-public:
-    VILLink *RemHead();
+    int linked;                 // 0x10
 };
 
 class VIParticleEmitter {
@@ -20,8 +15,8 @@ public:
     void SetAttractor(const VIVect3 &position, float strength);
     void UnlinkAllMotifBlenders();
     char unknown0[0xB0];
-    VILList blenders;
-    char unknownB1[0x3C4 - 0xB1];
+    VILList blenders;           // 0xB0
+    char unknownBC[0x3C4 - 0xBC];
     VIVect3 attractor;
     float attractorStrength;
     int unknown3D4;
@@ -37,7 +32,7 @@ void VIParticleEmitter::SetAttractor(const VIVect3 &position, float strength)
 
 void VIParticleEmitter::UnlinkAllMotifBlenders()
 {
-    VILLink *link;
-    while ((link = blenders.RemHead()) != 0)
+    VIMotifBlender *link;
+    while ((link = (VIMotifBlender *)blenders.RemHead()) != 0)
         link->linked = 0;
 }

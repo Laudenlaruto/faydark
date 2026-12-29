@@ -1,10 +1,7 @@
 // VINameSprite: Init. The classes are partial.
+#include "vicolor.h"
 
 extern "C" char *strncpy(char *to, const char *from, unsigned int size);
-
-struct VIColor32F {
-    float r, g, b, a;
-};
 
 class VIRaster {
 public:

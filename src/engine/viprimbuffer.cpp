@@ -1,5 +1,6 @@
 // VIPrimBuffer: destructor and the per-vertex attribute setters.
 #include "vimath.h"
+#include "vicolor.h"
 
 struct VIVect2S16 {
     unsigned short x, y;
@@ -10,10 +11,6 @@ struct VIVect3S8 {
     unsigned char x, y, z;
     VIVect3S8() { x = 0; y = 0; z = 0; }
     VIVect3S8 &operator=(const VIVect3S8 &v) { x = v.x; y = v.y; z = v.z; return *this; }
-};
-struct VIColor32 {
-    unsigned char r, g, b, a;
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
 };
 struct VIVect4U8 {
     unsigned char x, y, z, w;

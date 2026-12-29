@@ -1,9 +1,6 @@
 // VIPointLight and VIPointSprite: Copy. The classes are partial.
 #include "vimath.h"
-
-struct VIColor32F {
-    float r, g, b, a;
-};
+#include "vicolor.h"
 
 enum VISpriteType {};
 

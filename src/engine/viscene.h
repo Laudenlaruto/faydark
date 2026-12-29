@@ -5,6 +5,7 @@
 #include "vicontainers.h"
 #include "vimap.h"
 #include "vimath.h"
+#include "vicolor.h"
 
 class VIScene;
 class VIWorld;
@@ -26,25 +27,6 @@ enum VIResourceType {
     VIRESOURCE_CSPRITE, VIRESOURCE_REFMAP, VIRESOURCE_9, VIRESOURCE_COLLBUFFER, VIRESOURCE_PRIMBUFFER, VIRESOURCE_FONT, VIRESOURCE_13,
     VIRESOURCE_SOUND, VIRESOURCE_15, VIRESOURCE_16, VIRESOURCE_17, VIRESOURCE_19 = 19, VIRESOURCE_20, VIRESOURCE_STATICLIGHTING = 22,
     VIRESOURCE_23, VIRESOURCE_24, VIRESOURCE_25, VIRESOURCE_26
-};
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F() {}
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-    void Set(const VIColor32 &color)
-    {
-        r = color.r * (1.0f / 255.0f);
-        g = color.g * (1.0f / 255.0f);
-        b = color.b * (1.0f / 255.0f);
-        a = color.a * (1.0f / 255.0f);
-    }
-    void Set(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
 };
 
 class VICamera;

@@ -1,18 +1,5 @@
 // VIParticleEmitter: blending one of its definition's motifs. The classes are partial.
-
-class VILNode {
-public:
-    void Remove();
-
-    VILNode *next, *previous;   // 0x00
-};
-
-class VILList {
-public:
-    void AddTail(VILNode *node);
-
-    int unknown[3];
-};
+#include "vilist.h"
 
 struct VIMotif;
 
@@ -23,7 +10,6 @@ public:
 
 class VIMotifBlender : public VILNode {
 public:
-    int unknown8[2];
     VIMotif *motif;             // 0x10
     float weight;               // 0x14
     int active;                 // 0x18

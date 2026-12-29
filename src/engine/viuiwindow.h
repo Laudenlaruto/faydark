@@ -6,49 +6,17 @@
 
 #define VIVECT2I_COPY
 #include "vimath.h"
+#include "vicolor.h"
+#include "vistring.h"
 
 class VIRaster;
 class VIDictionary;
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-
-    VIColor32(unsigned char ar, unsigned char ag, unsigned char ab, unsigned char aa = 255) { r = ar; g = ag; b = ab; a = aa; }
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-    void Set(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-    void SetAlpha(float aa) { a = aa; }
-};
 
 class VIStringTable {
 public:
     unsigned short *GetString(int id, int language);
 
     int unknown0[12];
-};
-
-class VIString {
-public:
-    static char *str16to8(char *to, unsigned int size, const unsigned short *from);
-    static unsigned short *str8to16(unsigned short *to, unsigned int size, const char *from);
-    static unsigned short *strcpy16(unsigned short *to, unsigned int size, const unsigned short *from);
-    static unsigned short *strcat16(unsigned short *to, unsigned int size, const unsigned short *from);
-    static unsigned short *strcat16(unsigned short *to, unsigned int size, const char *from);
-#ifdef VISTRING_COMPARE
-    static int strcmp16(const unsigned short *a, const unsigned short *b);
-#endif
-    static int strlen16(const unsigned short *text);
-    static unsigned short *strncpy16(unsigned short *to, unsigned int size, const unsigned short *from, int count);
-#ifdef VISTRING_SNPRINTF
-    static void snprintf(char *to, int size, const char *format, ...);
-#endif
-    static void snprintf16(unsigned short *to, int size, const char *format, ...);
-    static void snprintf16(unsigned short *to, int size, const unsigned short *format, ...);
 };
 
 enum VIUICOLOR { VIUICOLOR_NORMAL, VIUICOLOR_SELECTED, VIUICOLOR_2, VIUICOLOR_3 };

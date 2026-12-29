@@ -1,10 +1,5 @@
 // srs/VIParticleEmitter.
-
-class VILNode {
-public:
-    VILNode();
-    char unknown0[0x10];
-};
+#include "vilist.h"
 
 class VIMotifBlender : public VILNode {
 public:

@@ -1,10 +1,7 @@
 // srs/VIScene.
 
 #include "vimath.h"
-
-struct VIColor32F {
-    float r, g, b, a;
-};
+#include "vicolor.h"
 
 class VIScene {
 public:

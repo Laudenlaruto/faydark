@@ -1,26 +1,7 @@
 // VIMaterial: what the graphics chip gets for a layer. Each step of `to` is written where it stands in retail: inside the arms of a
 // choice, whose equal ends the compiler joins. The classes are partial.
 #include "vimath.h"
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-    VIColor32F &operator=(const VIColor32 &c)
-    {
-        r = c.r * (1.0f / 255.0f);
-        g = c.g * (1.0f / 255.0f);
-        b = c.b * (1.0f / 255.0f);
-        a = c.a * (1.0f / 255.0f);
-        return *this;
-    }
-    VIColor32F &operator*=(float s) { r *= s; g *= s; b *= s; a *= s; return *this; }
-    float &operator[](int i) { return (&r)[i]; }
-};
+#include "vicolor.h"
 
 // Sixteen bytes of what goes to the graphics chip.
 union VIQWord {

@@ -1,29 +1,9 @@
 // VIRaster: which triangle of a primitive buffer a line hits first, and the color it has there. The classes are partial.
 #include "vimath.h"
+#include "vicolor.h"
 
 struct VIVect3S16 {
     short x, y, z;
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-};
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
-    void Set(unsigned char ar, unsigned char ag, unsigned char ab, unsigned char aa) { r = ar; g = ag; b = ab; a = aa; }
-    VIColor32 &operator=(const VIColor32F &c)
-    {
-        r = (unsigned int)(c.r * 255.0f + 0.5f);
-        g = (unsigned int)(c.g * 255.0f + 0.5f);
-        b = (unsigned int)(c.b * 255.0f + 0.5f);
-        a = (unsigned int)(c.a * 255.0f + 0.5f);
-        return *this;
-    }
-    // the colors of a packed buffer go up to 128
-    void Unpack(const VIColor32 &c) { r = c.r * 2; g = c.g * 2; b = c.b * 2; a = c.a * 2; }
 };
 
 union VIQWord {

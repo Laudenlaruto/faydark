@@ -1,9 +1,7 @@
 // Copy of some sprites. The classes are partial.
 #include "vimath.h"
-
-struct VIColor32F {
-    float r, g, b, a;
-};
+#include "vicolor.h"
+#include "vistring.h"
 
 enum VISpriteType {};
 
@@ -29,11 +27,6 @@ public:
     int ShareParticleDefinition(int index);
 
     int unknown0[24];
-};
-
-class VIString {
-public:
-    static char *strcpy8(char *to, unsigned int size, const char *from);
 };
 
 class VIScene {

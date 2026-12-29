@@ -2,10 +2,7 @@
 #define VIVECT4_PROJECT
 #include "vimath.h"
 #include "vicontainers.h"
-
-struct VIColor32F {
-    float r, g, b, a;
-};
+#include "vicolor.h"
 
 struct _sceDmaTag {
     unsigned short count;       // 0x00: quadwords

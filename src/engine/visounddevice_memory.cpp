@@ -1,4 +1,5 @@
 // srs/VISoundDevice: its sounds, the memory of the sound processors, and the calls that go there. The class is partial.
+#include "vilist.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -7,25 +8,6 @@ int sceSifCallRpc(void *client, int number, int mode, void *send, int sendSize, 
 }
 void *operator new(unsigned int size) throw();
 void *operator new[](unsigned int size) throw();
-
-class VILNode {
-public:
-    VILNode();
-    void Remove();
-    void InsertAfter(VILNode *node);
-
-    VILNode *next, *previous;
-    int unknown8[2];
-};
-
-class VILList {
-public:
-    void Init();
-    void AddTail(VILNode *node);
-    VILNode *RemHead();
-
-    VILNode *head, *tail, *last;
-};
 
 // A free piece of the memory of a sound processor.
 struct VIMemoryBlock : public VILNode {
@@ -328,7 +310,7 @@ void VISoundDevice::FreeSpuMem(unsigned int address, int size)
     int placed = 0;
     for (VIMemoryBlock *other = (VIMemoryBlock *)spuFree.head; other->next; other = (VIMemoryBlock *)other->next) {
         if (block->address < other->address) {
-            block->InsertAfter(other->previous);
+            block->InsertAfter(other->prev);
             placed = 1;
             break;
         }
@@ -381,7 +363,7 @@ void VISoundDevice::FreeXmMem(unsigned int address, int size)
     int placed = 0;
     for (VIMemoryBlock *other = (VIMemoryBlock *)xmFree.head; other->next; other = (VIMemoryBlock *)other->next) {
         if (block->address < other->address) {
-            block->InsertAfter(other->previous);
+            block->InsertAfter(other->prev);
             placed = 1;
             break;
         }

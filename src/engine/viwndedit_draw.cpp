@@ -1,15 +1,11 @@
 // VIWndEdit::OnDrawSelf: the field, its text, and the keyboard for the pad. The class is partial.
 #include "viuiwindow.h"
+#include "vitimer.h"
 
 extern "C" {
 void *memset(void *to, int value, unsigned int size);
 void *memcpy(void *to, const void *from, unsigned int size);
 }
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 class VIGameOptions {
 public:

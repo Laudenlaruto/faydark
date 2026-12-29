@@ -1,4 +1,5 @@
 // srs/VITrailFx: the material and the pool of the trails. The classes are partial.
+#include "vilist.h"
 
 class VIDictionary;
 enum VIMaterialFillType { VIFILL_SOLID };
@@ -21,30 +22,12 @@ public:
     VIMaterial &Material(int index);
 };
 
-class VILNode {
-public:
-    VILNode *next;              // 0x00
-    VILNode *previous;          // 0x04
-};
-
-class VILList {
-public:
-    VILList();
-    ~VILList();
-    void Init();
-    void AddTail(VILNode *node);
-
-    VILNode *head;              // 0x00
-    VILNode *tail;              // 0x04
-    VILNode *last;              // 0x08
-};
-
 class VITrailFx : public VILNode {
 public:
     VITrailFx();
     ~VITrailFx();
 
-    int unknown8[12];
+    int unknown10[10];
 };
 
 void *operator new[](unsigned int size) throw();

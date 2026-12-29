@@ -1,10 +1,7 @@
 // VIStation::Init: the objects of the online lobby set up one after the other. The classes are partial.
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
+#include "vicolor.h"
+#include "vitimer.h"
+#include "vistring.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -131,17 +128,6 @@ public:
     int Parse(const char *name, VIESFParse &parse, VIScene &scene);
 
     int unknown0[2];
-};
-
-class VIString {
-public:
-    static void snprintf16(unsigned short *to, int size, const char *format, ...);
-    static int strlen16(const unsigned short *text);
-};
-
-class VITimer {
-public:
-    static long GetTime();
 };
 
 class VIStation {

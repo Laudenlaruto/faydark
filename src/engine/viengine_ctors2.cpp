@@ -1,19 +1,6 @@
 // Constructors of engine classes holding arrays, lists and vectors.
 // The classes are partial: only what the constructors touch is declared.
-
-class VILList {
-public:
-    VILList();
-
-    char pad[0xC];
-};
-
-class VILNode {
-public:
-    VILNode();
-
-    char pad[0x28];
-};
+#include "vilist.h"
 
 template <class T> class VIArray {
 public:
@@ -93,6 +80,10 @@ VIZoneRoom::VIZoneRoom()
 
 struct VISpellEffect;
 
+struct VISpellEffectPbi : public VILNode {
+    int unknown10[6];
+};
+
 class VISpellEffectSystem {
 public:
     VISpellEffectSystem();
@@ -101,7 +92,7 @@ public:
     VILList list64;                             // 0x64
     VILList list70;                             // 0x70
     char pad7C[4];
-    VILNode nodes[24];                          // 0x80
+    VISpellEffectPbi nodes[24];                 // 0x80
     char pad440[4];
     int f444;
     char pad448[0x458 - 0x448];

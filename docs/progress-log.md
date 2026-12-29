@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): One header each for VIColor32, VIColor32F, VITimer, VIString, VILNode and VILList
+- Matched (2): _VIAlert, GetLocalTime__11VITimeOfDayPci.
+- Engine: one complete header each for VIColor32F, VIColor32 (vicolor.h), VITimer (vitimer.h), VIString, VILNode and VILList (vilist.h) in place of 230 partial texts; _VIAlert and VITimeOfDay::GetLocalTime are exact by that alone.
+
 ## 2026-12-29 (interactive): doMisc, boats, smoothPatch, texProcessLoad; engine
 - Matched (9): doMisc__7Vehicle, set__4Boat, set__8SkulBoat, __10TcpManagerRCQ210TcpManager9TcpParams, Align__8VILoaderR13VILoaderTrans, Find__8VILoaderiUiRUlRUi, StretchBlitEx__4VIUI9VIUITexIdG8VIVect2IT216VIAlphaBlendModef, smoothPatch__FP12_worldHeaderP16WaterPolysetData, texProcessLoad__Fi.
 

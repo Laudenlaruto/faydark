@@ -1,8 +1,5 @@
 // VIColorBuffer: adding a vertex colour to the packet that is being built beside a VIPrimBuffer. The classes are partial.
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-};
+#include "vicolor.h"
 
 struct _sceDmaTag {
     unsigned short qwc;

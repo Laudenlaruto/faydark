@@ -667,8 +667,8 @@ extern LaunchInfo netGameLaunchInfo;
 extern char adler32[];
 extern char _srsstart[];               // where the engine's module starts (config/extra.ld: retail's name for the address of adler32)
 extern char _srsend[];
-extern void (*D_008EAB1C[])();
-extern void (*D_008EAB58[])();
+extern void (*_srsctorsstart[])();
+extern void (*_srsctorsend[])();
 
 // The return address register, read in assembly as retail does (move a3,ra at 0x002D0260), as in sound.cpp.
 inline int getRa()
@@ -709,8 +709,8 @@ void launchSRS()
     enableMallocWrapper = 1;
     memSetMark(0);
     scePrintf("run constructors\n");
-    void (**ctor)() = D_008EAB1C;
-    void (**end)() = D_008EAB58;
+    void (**ctor)() = _srsctorsstart;
+    void (**end)() = _srsctorsend;
     while (ctor != end)
         (*ctor++)();
     struct mallinfo before = mallinfo();

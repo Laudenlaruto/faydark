@@ -1,16 +1,11 @@
 // VIGUIPage: its objects by name, and their values. The classes are partial.
 #include "vicontainers.h"
+#include "vicolor.h"
+#include "vistring.h"
 
 extern "C" int strcmp(const char *a, const char *b);
 
-struct VIColor32F { float r, g, b, a; };
-
 enum GUIType { GUITYPE_TEXT = 1, GUITYPE_TOGGLE = 2, GUITYPE_EDIT = 4, GUITYPE_COMBOBOX = 5 };
-
-class VIString {
-public:
-    static char *str16to8(char *to, unsigned int size, const unsigned short *from);
-};
 
 class VIGUIObject {
 public:

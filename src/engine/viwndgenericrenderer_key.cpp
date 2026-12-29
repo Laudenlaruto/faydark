@@ -2,6 +2,8 @@
 // ActionOccured has to stand in front of OnKeyDown, as in retail: the compiler uses what it knows of it.
 #include "vicontainers.h"
 #include <string>
+#include "vicolor.h"
+#include "vitimer.h"
 typedef basic_string<char> String;
 typedef basic_string<unsigned short> WString;
 
@@ -13,19 +15,8 @@ int atoi(const char *s);
 int printf(const char *format, ...);
 }
 
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
-
 const char *GetMonthCode(const char *month);
 int ValidateEmailAddress(const char *address);
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 enum VIGUIKey {
     VIGUIKEY_START = 132,

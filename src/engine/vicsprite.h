@@ -4,6 +4,7 @@
 
 #include "vimath.h"
 #include "vicontainers.h"
+#include "vicolor.h"
 
 enum VISpriteType { VISPRITE_SIMPLE = 1, VISPRITE_HSPRITE = 4, VISPRITE_CSPRITE = 5, VISPRITE_NAME = 6 };
 enum VIResourceType { VIRESOURCE_FONT = 12 };
@@ -20,26 +21,6 @@ enum VICSpriteNameColor {};
 enum VICSpriteSkelType {};
 enum VICSpriteRace {};
 enum VICSpriteSex {};
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
-};
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-    void Set(const VIColor32 &color)
-    {
-        r = color.r * (1.0f / 255.0f);
-        g = color.g * (1.0f / 255.0f);
-        b = color.b * (1.0f / 255.0f);
-        a = color.a * (1.0f / 255.0f);
-    }
-};
 
 class VIScene;
 class VISprite;

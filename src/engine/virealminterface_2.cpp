@@ -1,11 +1,7 @@
 // srs/VIRealmInterface.
+#include "vitimer.h"
 
 extern "C" char *strcpy(char *dest, const char *src);
-
-class VITimer {
-public:
-    static long GetTime();
-};
 
 class VIGUIPage {
 public:

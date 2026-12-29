@@ -1,17 +1,10 @@
 // VIRaster: pictures drawn flat on the screen, as they are, in part or stretched. The classes are partial.
 #include "vicontainers.h"
 #include "vimath.h"
+#include "vicolor.h"
 
 struct _sceDmaTag;
 enum VIAlphaBlendMode { VIALPHABLEND_NONE };
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
-    void Set(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-    const float &operator[](int i) const { return (&r)[i]; }
-};
 
 struct VIRasterSurface {
     int unknown0[2];

@@ -1,14 +1,9 @@
 // VIWidget: where its tick stands, and cutting a text to a width. The classes are partial.
 #include "vimath.h"
+#include "vistring.h"
 
 class VIRaster;
 class VIDictionary;
-
-class VIString {
-public:
-    static unsigned short *strcpy16(unsigned short *to, unsigned int size, const unsigned short *from);
-    static unsigned int strlen16(const unsigned short *s);
-};
 
 class VIFont {
 public:

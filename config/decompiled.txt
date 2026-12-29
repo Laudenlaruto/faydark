@@ -13935,3 +13935,5 @@ Find__8VILoaderiUiRUlRUi src/engine/viloader_find.cpp
 StretchBlitEx__4VIUI9VIUITexIdG8VIVect2IT216VIAlphaBlendModef src/engine/viui_blit_stretch.cpp
 smoothPatch__FP12_worldHeaderP16WaterPolysetData src/main/worldinitworld.cpp
 texProcessLoad__Fi src/main/texprocessload.cpp
+_VIAlert src/engine/viassert.cpp
+GetLocalTime__11VITimeOfDayPci src/engine/vitimeofday_local.cpp

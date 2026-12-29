@@ -1,12 +1,7 @@
 // VIScene::RenderShadow: the shadow below an actor. The classes are partial.
 #define VIMATRIX44_CTOR
 #include "vimath.h"
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
+#include "vicolor.h"
 
 class VIRaster {
 public:

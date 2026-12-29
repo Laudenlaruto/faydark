@@ -315,7 +315,7 @@ int VIString::strncasecmp(const char *a, const char *b, int n)
     return ::strncasecmp(a, b, n);
 }
 
-int VIString::strlen16(const unsigned short *s)
+unsigned int VIString::strlen16(const unsigned short *s)
 {
     int n = 0;
     while (*s) {

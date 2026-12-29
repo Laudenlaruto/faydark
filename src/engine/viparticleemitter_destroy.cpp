@@ -1,5 +1,6 @@
 // VIParticleEmitter and VIParticleSystem: emptying them. The classes are partial.
 #include "vicontainers.h"
+#include "vilist.h"
 
 class VIVect3 {
 public:
@@ -26,25 +27,6 @@ public:
 class VIDictionary;
 class VIParticleDefinition;
 
-class VILNode {
-public:
-    void Remove();
-
-    VILNode *next;              // 0x00
-    VILNode *previous;          // 0x04
-};
-
-class VILList {
-public:
-    void AddTail(VILNode *node);
-    VILNode *RemHead();
-
-    VILNode *head;              // 0x00
-    VILNode *tail;
-    VILNode *tailPrevious;
-};
-
-
 class VIParticleSystem {
 public:
     void Purge();
@@ -64,7 +46,7 @@ public:
     VIBBox DynamicBounds() const;
     void UnlinkAllMotifBlenders();
 
-    char pad8[80 - 8];
+    int unknown10[16];
     VIParticleSystem *system;   // 0x050
     int f54;                    // 0x054
     char pad58[96 - 88];

@@ -1,12 +1,7 @@
 // VIUI: rectangles, bars and frames, made of the pictures of the user interface. The classes are partial.
 #define VIVECT2I_COPY
 #include "vimath.h"
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
+#include "vicolor.h"
 
 enum VIUITexId {};
 enum VIUIIconName { VIUIICON_TILE = 1 };      // the name is a guess: pictures with this row are laid out again and again

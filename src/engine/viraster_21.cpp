@@ -1,13 +1,7 @@
 // VIRaster: new materials and lists of materials. The classes are partial.
 #include "vicontainers.h"
 #include "vimath.h"
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
-    void Set(int ar, int ag, int ab, int aa) { r = ar; g = ag; b = ab; a = aa; }
-};
+#include "vicolor.h"
 
 class VIResource {
 public:

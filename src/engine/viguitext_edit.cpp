@@ -1,11 +1,7 @@
 // VIGUIText: a text that opens the field to edit it, and takes what was typed there. The classes are partial.
+#include "vistring.h"
 
 extern "C" int sprintf(char *to, const char *format, ...);
-
-class VIString {
-public:
-    static char *str16to8(char *to, unsigned int size, const unsigned short *from);
-};
 
 class VIApp;
 

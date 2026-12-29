@@ -1,5 +1,6 @@
 // Destructors of engine classes built on a base class or a list of members.
 // The classes are partial: only what the destructors touch is declared.
+#include "vilist.h"
 
 class VIWnd {
 public:
@@ -146,13 +147,6 @@ public:
     ~VIMatrix44();
 
     char pad[0x40];
-};
-
-class VILList {
-public:
-    ~VILList();
-
-    char pad[0xC];
 };
 
 class VIBolt {

@@ -1,9 +1,6 @@
 // VIPointLight: Init. The class is partial.
 #include "vimath.h"
-
-struct VIColor32F {
-    float r, g, b, a;
-};
+#include "vicolor.h"
 
 class VIPointLight {
 public:

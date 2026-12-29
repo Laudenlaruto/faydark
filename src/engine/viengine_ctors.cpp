@@ -1,14 +1,8 @@
 // Constructors of engine classes.
 // The classes are partial: only what the constructors touch is declared.
+#include "vilist.h"
 
 extern "C" void *memset(void *, int, unsigned int);
-
-class VILList {
-public:
-    VILList();
-
-    char pad[0xC];
-};
 
 template <class K> class VISet {
 public:

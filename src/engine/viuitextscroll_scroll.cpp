@@ -71,7 +71,8 @@ int VIUITextScroll::TextScroll(const unsigned short *text, const VIColor32F &col
             VIRaster *raster = ui->raster;
             raster->Viewport(Corner().x, Corner().y, End().x, End().y);
             int x = 0;
-            int parts = VIString::strlen16(text) / 64 + 1;
+            int length = VIString::strlen16(text);
+            int parts = length / 64 + 1;
             for (int i = 0; i < parts; i++) {
                 unsigned short part[65];
                 VIString::strncpy16(part, sizeof(part), &text[i * 64], 64);

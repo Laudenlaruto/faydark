@@ -164,3 +164,6 @@ PROVIDE(func_012C6140 = 0x012C6140);
 PROVIDE(_srsstart = 0x01000000);
 PROVIDE(end = 0x008EC91C);  /* the first free byte behind the program: the start of the heap (sbrk) */
 PROVIDE(D_0122B46C = 0x0122B46C);
+/* The table of the main program's static constructors (.srsctors): retail's own link names for its two ends */
+PROVIDE(_srsctorsstart = 0x008EAB1C);
+PROVIDE(_srsctorsend = 0x008EAB58);

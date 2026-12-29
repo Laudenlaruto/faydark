@@ -1,11 +1,6 @@
 // VIMaterial: the colour of a layer. The classes are partial.
 #include "vimath.h"
-
-struct VIColor32 {
-    unsigned char r, g, b, a;
-
-    VIColor32() { r = 0; g = 0; b = 0; a = 255; }
-};
+#include "vicolor.h"
 
 struct VIMaterialLayer {
     int texture;                // 0x00

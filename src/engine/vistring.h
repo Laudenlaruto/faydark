@@ -48,7 +48,7 @@ public:
     static int strcasecmp(const char *a, const char *b);
     static int strcasecmp16(const unsigned short *a, const unsigned short *b);
     static int strncasecmp(const char *a, const char *b, int n);
-    static int strlen16(const unsigned short *s);
+    static unsigned int strlen16(const unsigned short *s);
     static char char16to8(unsigned short c);
     static unsigned short *strdup16(const unsigned short *s);
     static char *strcpy8(char *dst, unsigned int n, const char *src);

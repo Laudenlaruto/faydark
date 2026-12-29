@@ -1,10 +1,7 @@
 // VIRaster: text, a fan of four vertices for every letter. The class is partial.
 #include "vimath.h"
 #include "vicontainers.h"
-
-struct VIColor32F {
-    float r, g, b, a;
-};
+#include "vicolor.h"
 
 struct _sceDmaTag {
     unsigned short count;       // 0x00: quadwords

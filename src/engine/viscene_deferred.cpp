@@ -2,14 +2,9 @@
 #define VIMATRIX44_CTOR
 #include "vimath.h"
 #include "vicontainers.h"
+#include "vicolor.h"
 
 extern "C" void sceVu0CopyMatrix(VIMatrix44 *to, const VIMatrix44 *from);
-
-struct VIColor32F {
-    float r, g, b, a;
-
-    VIColor32F(float ar, float ag, float ab, float aa) { r = ar; g = ag; b = ab; a = aa; }
-};
 
 class VICamera;
 class VIScene;

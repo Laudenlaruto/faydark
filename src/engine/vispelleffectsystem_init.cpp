@@ -1,21 +1,8 @@
 // VISpellEffectSystem and VISpellEventList: setting up and letting go. The classes are partial.
+#include "vilist.h"
 
 class VIDictionary;
 class VIScene;
-
-class VILNode {
-public:
-    VILNode *next;              // 0x00
-    VILNode *previous;          // 0x04
-};
-
-class VILList {
-public:
-    void Init();
-    void AddTail(VILNode *node);
-
-    VILNode *head, *tail, *tailPrevious;
-};
 
 class VIParticleSystem {
 public:
@@ -46,7 +33,7 @@ public:
 class VISpellEffectSystem {
 public:
     struct VISpellEffectPbi : public VILNode {
-        int unknown8[5];
+        int unknown10[3];
         int id;                 // 0x1C
         VISpellEffectDriver *driver;    // 0x20
         int f24;
