@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Player::msg_run, the largest function of the game
+- Matched: msg_run__6Player (27,496 bytes, 6874 instructions).
+- castNewStyle moved from playercast.cpp to playerrun.cpp: it stands in front of its caller, as in retail.
+- Guesses in the source: the seconds in state 1's tables (retail shows only the frame numbers), f47C as a union, names of variables.
+
 ## 2026-12-29 (interactive): netDoNewLaunch; statics keep their own alignment
 - Matched (6): netDoNewLaunch__Fv, connection_short_circuit__FP12connection_tT0, drdp_connection_terminate__FP6drdp_tUlPCvi, ParseFloraSpriteObj__10VIESFParse, SetSoundTrack__7VISceneR8VICameraR8VILoaderi, UpdateSoundEmitters__7VISceneR8VICamera.
 - tools/eecc.py: a static's `.align` stood in the section of the variable before it; fixed, and readBuffer in reloadDMA is an ordinary static again.

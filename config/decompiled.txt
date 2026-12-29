@@ -1273,7 +1273,7 @@ shopBuy__FcPQ24item11description              src/main/shopdaemon.cpp
 shopMouseOnHotSpot__FP12screenStruct          src/main/shopdaemon.cpp
 shopDrawGradient__Fiiii                       src/main/shopdaemon.cpp
 getMoveDir__FiiiP12screenStruct               src/main/isolated.cpp
-castNewStyle__6PlayerP11spellStruct           src/main/playercast.cpp
+castNewStyle__6PlayerP11spellStruct           src/main/playerrun.cpp
 displayWeight__FP12playerStructP12screenStruct  src/main/isolated.cpp
 shopDrawItemBitmapGlow__FP8_textureii         src/main/shopdaemon.cpp
 gameMiscTaskSync__Fv                          src/main/drawcharactercallback.cpp
@@ -12844,3 +12844,4 @@ drdp_connection_terminate__FP6drdp_tUlPCvi src/engine/drdp_assign_endpoint_block
 ParseFloraSpriteObj__10VIESFParse src/engine/viesfparse_primbuffers.cpp
 SetSoundTrack__7VISceneR8VICameraR8VILoaderi src/engine/viscene_soundtrack.cpp
 UpdateSoundEmitters__7VISceneR8VICamera src/engine/viscene_sounds.cpp
+msg_run__6Player src/main/playerrun.cpp

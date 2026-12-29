@@ -262,7 +262,14 @@ public:
 #elif defined(PLAYER_MOVE)
     signed char f477;           // 0x477: frames since the player stood on the ground, counted down from 15
     int f478;                   // 0x478
+#ifdef PLAYER_RUN
+    union {                     // 0x47C; retail reads the weapon's entry again after it is set (0x1980D8), as for a field of a union
+        float f47C;             // 0.33 with a bow or nothing in the hand, else 0.15
+        int f47Cword;
+    };
+#else
     float f47C;                 // 0x47C: 0.33 with a bow or nothing in the hand, else 0.15
+#endif
     unsigned char lastHit;      // 0x480: what the last move ran into (1, 2 walls or objects, 4 the ground)
     char pad481[0x498 - 0x481];
     int spellSound;             // 0x498: the sound that lasts as long as the spell, -1 = none

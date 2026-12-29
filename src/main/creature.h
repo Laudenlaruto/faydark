@@ -91,7 +91,11 @@ class GameObject {
 public:
     // An array of these, indexed by animation.
     struct resourceMap {
+#ifdef PLAYER_RUN                        // playerrun.cpp: the name of an animation
+        char *id;
+#else
         int id;
+#endif
         AnimData *anim;
     };
 

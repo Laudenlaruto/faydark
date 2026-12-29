@@ -1156,3 +1156,7 @@ inline of its own (`area(r)`).
 - If one branch differs only in being likely or not: put the function that stands above it in retail above it.
 
 - The compiler fills delay slots and chooses likely branches differently when it has already seen the definition of a function called behind the branch. Where only such places differ, put the caller behind that callee in one file, as in retail.
+
+- **The compiler cuts decimals off instead of rounding:** retail's 0.0999999940 is `0.1f`; `0.099999994f` gives one step too little. A comparison of the instructions does not show it, livecheck.sh does.
+- A helper's parameter that is constant at the call can be `const`: its test is then decided at once and leaves no label.
+- If a store sinks below a load, check the type of the field.
