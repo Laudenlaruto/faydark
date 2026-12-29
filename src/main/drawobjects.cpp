@@ -4,11 +4,8 @@
 #include "objectlists.h"
 #include "world.h"
 
-#ifdef NONMATCHING
-// 427 of 463, same size. An object of 16 bytes lies below stack[] and nothing uses it (sp to sp + 0x10, as in runObjectsTask: a block that never runs, with a
-// local of its own); time[] stands for it here. All loops and branches are retail's. Left: the floats of the two boxes. For a cell (0x0013F9C0 to 0x0013FA60)
-// retail subtracts the 840 behind the four conversions and keeps z in $f5 beyond it, ours subtracts before them; for an object three stores go through $f0,
-// ours $f1 (0x0013FBDC, 0x0013FD20, 0x0013FD7C).
+extern "C" int sprintf(char *, const char *, ...);
+void fontPrint(int x, int y, char *text, int color);
 extern int glistp, gstart, GLISTSIZE;
 extern char objectDrawEnable;
 extern char modelClippingOn;
@@ -16,55 +13,32 @@ extern ListHead ghostObjectGrid[120][120];
 int worldClipCubeToFrustum(float (*cube)[2], int state);
 int worldClipCubeToClipFrustum(float (*cube)[2], int state);
 
-// A box: from and to for each axis.
-struct Cube {
-    float v[3][2];
-};
-
 // A part of the grid of the world (cells of 256 units) that is to be drawn, and which sides of what the camera sees it may still cross.
 struct Region {
     int sides;
     short x0, y0, x1, y1;
 };
 
-// The box of the cells `x0` to `x1`, `y0` to `y1`.
-inline Cube cubeOf(int x0, int y0, int x1, int y1)
-{
-    Cube c;
-    c.v[0][0] = (x0 << 8) - 0x3C60;
-    c.v[0][1] = (x1 << 8) - 0x3AA0;
-    c.v[1][0] = (y0 << 8) - 0x3C60;
-    c.v[1][1] = (y1 << 8) - 0x3AA0;
-    c.v[2][1] = worldCameraPos.z;
-    c.v[2][0] = worldCameraPos.z - 840.0f;
-    return c;
-}
-
-// The box round an object.
-inline Cube cubeOf(GameObject *o)
-{
-    Cube c;
-    c.v[0][0] = o->pos.x - (unsigned char)o->c28;
-    c.v[0][1] = o->pos.x + (unsigned char)o->c28;
-    c.v[1][0] = o->pos.y - (unsigned char)o->c28;
-    c.v[1][1] = o->pos.y + (unsigned char)o->c28;
-    c.v[2][0] = o->pos.z;
-    c.v[2][1] = o->pos.z + (unsigned char)o->c29;
-    return c;
-}
-
 inline bool displayListFull() { return GLISTSIZE - ((glistp - gstart) >> 3) < 3000; }
 
-// Draws all objects that the camera may see. The grid is halved again and again, until a part lies outside, or is a single cell whose objects are drawn.
 // The node at which the iterator stands, 0 at the end.
 inline ListNode *current(const ListSafeIterator &it) { return it.back; }
 
 inline void modelSetClipping(int on) { modelClippingOn = on; }
+
+// Retail has an object of 16 bytes below stack[] and nothing uses it, as in runObjectsTask: a block that never runs, with a text of that size.
+static const int debugRegions = 0;
+
+// Draws all objects that the camera may see. The grid is halved again and again, until a part lies outside, or is a single cell whose objects are drawn.
 void drawObjectsTask()
 {
     if (!objectDrawEnable)
         return;
-    int time[4];
+    if (debugRegions) {
+        char text[16];
+        sprintf(text, "%d", objectIgnoreFlags);
+        fontPrint(0, 0, text, 0);
+    }
     Region stack[32];
     Region *p = stack;
     p->sides = 0x8000;
@@ -81,8 +55,12 @@ void drawObjectsTask()
         int sides = p->sides;
         int x0 = p->x0, y0 = p->y0, x1 = p->x1, y1 = p->y1;
         if (sides != 0x803F) {
-            Cube cube = cubeOf(x0, y0, x1, y1);
-            sides = worldClipCubeToFrustum(cube.v, sides);
+            float cube[3][2] = {
+                { (x0 << 8) - 0x3C60, (x1 << 8) - 0x3AA0 },
+                { (y0 << 8) - 0x3C60, (y1 << 8) - 0x3AA0 },
+                { worldCameraPos.z - 840.0f, worldCameraPos.z },
+            };
+            sides = worldClipCubeToFrustum(cube, sides);
             if (!sides)
                 continue;
         }
@@ -123,13 +101,17 @@ void drawObjectsTask()
                 GameObject *o = (GameObject *)l->object;
                 if (o->flags & 2)
                     continue;
-                Cube cube = cubeOf(o);
-                int s = worldClipCubeToFrustum(cube.v, sides);
+                float cube[3][2] = {
+                    { o->pos.x - (unsigned char)o->c28, o->pos.x + (unsigned char)o->c28 },
+                    { o->pos.y - (unsigned char)o->c28, o->pos.y + (unsigned char)o->c28 },
+                    { o->pos.z, o->pos.z + (unsigned char)o->c29 },
+                };
+                int s = worldClipCubeToFrustum(cube, sides);
                 if (!s)
                     continue;
                 if (displayListFull())
                     return;
-                if (worldClipCubeToClipFrustum(cube.v, s) != 0x803F)
+                if (worldClipCubeToClipFrustum(cube, s) != 0x803F)
                     modelSetClipping(1);
                 else
                     modelSetClipping(0);
@@ -139,8 +121,12 @@ void drawObjectsTask()
                 GameObject *o = (GameObject *)l->object;
                 if (o->flags & 2)
                     continue;
-                Cube cube = cubeOf(o);
-                if (!worldClipCubeToFrustum(cube.v, sides))
+                float cube[3][2] = {
+                    { o->pos.x - (unsigned char)o->c28, o->pos.x + (unsigned char)o->c28 },
+                    { o->pos.y - (unsigned char)o->c28, o->pos.y + (unsigned char)o->c28 },
+                    { o->pos.z, o->pos.z + (unsigned char)o->c29 },
+                };
+                if (!worldClipCubeToFrustum(cube, sides))
                     continue;
                 if (displayListFull())
                     return;
@@ -175,4 +161,3 @@ void drawObjectsTask()
     }
     modelClippingOn = 0;
 }
-#endif

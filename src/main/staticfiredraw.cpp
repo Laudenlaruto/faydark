@@ -10,6 +10,8 @@ extern char levelName[];        // (the short name of the level at 0x51)
 extern _texture *haloTexture2, *haloTexture7, *haloTexture8;
 extern char D_00486138[];       // "kel"
 
+// From `a` to `b`, as far as `t` says.
+#define LERP(a, b, t) ((a) + ((b) - (a)) * (t))
 // One puff of its smoke; the numbers are sixteenths of a unit from the fire.
 struct Smokelet {
     short x, y;
@@ -17,7 +19,6 @@ struct Smokelet {
     short f06, f08;
 };
 
-#ifdef NONMATCHING
 // By the EE's own instructions, like minF in spellharmtouchrun.cpp: retail has the constant first.
 static inline float minF(float a, float b)
 {
@@ -33,8 +34,6 @@ static inline float maxF(float a, float b)
     return r;
 }
 
-// 273 of 293 instructions in place, with min.s and max.s through the helpers above. Retail does not keep 70 and 102 in registers across the loop
-// (ours does: two more saved registers, 0xE0 instead of 0xD0 bytes of stack) and loads 0.996985 earlier.
 // The glow of the fire, and its smoke: from its colour at the bottom to that of the fire's light, in the frost of Kelethin paler near the ground.
 void StaticFire::msg_draw()
 {
@@ -57,34 +56,28 @@ void StaticFire::msg_draw()
             }
             float r, g, b;
             if (f7C && f6E) {
-                float r0 = old * -46.0f;
-                float g0 = old * -43.0f;
-                float b0 = old * -42.0f;
                 float part = 1.0f - minF(1.0f, s->age * 0.0625f / (f60 * f64));
-                r0 += (188.0f - (r0 + 56.0f)) * part;
-                g0 += (83.0f - (g0 + 56.0f)) * part;
-                b0 += (69.0f - (b0 + 56.0f)) * part;
-                r = r0 + 56.0f;
-                g = g0 + 56.0f;
-                b = b0 + 56.0f;
+                r = LERP(LERP(56.0f, 10.0f, old), 188.0f, part);
+                g = LERP(LERP(56.0f, 13.0f, old), 83.0f, part);
+                b = LERP(LERP(56.0f, 14.0f, old), 69.0f, part);
             } else {
-                r = (old * -46.0f + 56.0f) * 0.5f;
-                g = (old * -43.0f + 56.0f) * 0.5f;
-                b = (old * -42.0f + 56.0f) * 0.5f;
+                r = LERP(56.0f, 10.0f, old) * 0.5f;
+                g = LERP(56.0f, 13.0f, old) * 0.5f;
+                b = LERP(56.0f, 14.0f, old) * 0.5f;
             }
             bool dim = false;
             if (kelethin) {
                 float part = maxF(0.0f, minF(1.0f, (at.z - -480.0f) * 0.0020876825f));
-                r = (r - 70.0f) * part + 70.0f;
-                g = (g - 102.0f) * part + 102.0f;
-                b = (b - 107.0f) * part + 107.0f;
+                r = LERP(70.0f, r, part);
+                g = LERP(102.0f, g, part);
+                b = LERP(107.0f, b, part);
                 if (part < 0.99698496f)
                     dim = true;
             }
             int turn = ((int)this + frameNm) * 179 % 65536;
             if (i & 1)
                 turn = -turn;
-            P_FaceSprite(at, 5.0f, (f68 - 4800.0f) * old + 4800.0f, (int)r, (int)g, (int)b, (int)(fade * -171.0f + 171.0f),
+            P_FaceSprite(at, 5.0f, LERP(4800.0f, f68, old), (int)r, (int)g, (int)b, (int)LERP(171.0f, 0.0f, fade),
                          dim ? haloTexture8 : haloTexture7, turn, 1);
         }
         i++;
@@ -92,4 +85,3 @@ void StaticFire::msg_draw()
             i = 0;
     }
 }
-#endif

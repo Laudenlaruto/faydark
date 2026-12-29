@@ -116,7 +116,9 @@ public:
 
     VIVect2I() { x = 0; y = 0; }
     VIVect2I(int ax, int ay) { x = ax; y = ay; }
-#ifdef VIVECT2I_COPY
+#ifdef VIVECT2I_COPY_SET             // viuiwindow_tick.cpp: through Set()
+    VIVect2I(const VIVect2I &v) { Set(v.x, v.y); }
+#elif defined(VIVECT2I_COPY)
     VIVect2I(const VIVect2I &v) { x = v.x; y = v.y; }
 #endif
     VIVect2I &operator=(const VIVect2I &v) { x = v.x; y = v.y; return *this; }

@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): lights, messages, containers, MD5
+- Matched (21): msg_run__9Container, msg_run__13AutoContainer, DrawWebSplay__FG6Point3iT0iiifP10GameObjectP12_modelHeaderP14AnimationState, showNetPlayerStatus__Fv, textMessageDraw__Fv, textMessageProcess__Fv, PreparePowerOff__Fv, msg_draw__10StaticFire, lightCharacterShadow__FG6Point3P11LightResult, lightSetupForCharacter__FP6PacketG6Point3, drawObjectsTask__Fv, lightSetupForWorld__FP6PacketP13PolysetHeader, ComboXMLHandler__FG17VIXMLCallbackData, TickD__10VIUIWindowiib, TickR__10VIUIWindowiib, TickU__10VIUIWindowiib, asHex__Q24Base3MD5Gt6vector2ZcZt9allocator1Zc, Deallocate__13VIEESurfCacheR13VIEESurfAlloc, Final__Q24Base3MD5, Play__13VISoundDeviceii12VISOUNDCLASS, Transform__Q24Base3MD5RQ34Base3MD55StateGt6vector2ZcZt9allocator1Zci.
+
 ## 2026-12-29 (interactive): props, skill tree, sockets, pages, weather
 - Objects (12): setState__8AutoPropi, draw__11AddParticleG6Point3P6Point3i, msg_run__8AutoProp, msg_draw__10AutoObject, __8AutoPropPcG6Point3sPPc, __10AutoObjectPcG6Point3sPPc, __13AutoContainerPcG6Point3sPPc, __10AutoPropLPPcG6Point3sPPc, msg_run__7OniBall, __4RootG6Point3iP8CreaturefP10_vagHeader, msg_poke__9DoorSwingi, spawnItems__9AutoChest.
 - Engine below 0x400 bytes (15): AddGUIObject, ButtonXMLHandler, FixupTextBuffer, GetTextureID, HandleEvent, LoadFromMemCard, LoadRawFile, OnKeyDown, Open, ToggleXMLHandler, TopLevelXMLHandler, usocket_create, usocket_create_internal, usocket_recvfrom_addr_internal, usocket_sendto_addr.

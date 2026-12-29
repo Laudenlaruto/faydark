@@ -40,6 +40,10 @@ static inline void lightSetRadius(Light *l, float radius)
 // A random number from 0 to 1.
 static inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
+#ifdef NONMATCHING
+// NONMATCHING: 599 of 606, same size and frame: only at gameDeathTimerSingle[dead] (0x215410..0x21544C), where retail adds the index to the
+// address in $a0 (addu a0,a0,v0), ours the address to the index in $a1. With `short *t = gameDeathTimerSingle; t += dead;` one word is left (the order
+// of the two operands of that addu).
 // The savepoint. While the game is saved at it (f84) the crystal rises and for four frames (fCC) a ring of sparks flies from it; lit
 // (f80) it turns and its light breathes, or it throws up particles once it has saved by itself. Every eighth frame it looks who stands
 // on it: a dead player is raised beside the others, and when all are there (and were away since the last time) the game is saved.
@@ -53,40 +57,42 @@ void Savepoint::msg_run()
         } else if (!MC_GetAsyncMode()) {
             f84 = 0;
         }
-        if (fCC && !f80) {
-            animAdd(&anim, (AnimationHeader *)lumpFindResource("savepnt.lmp", "rise.anm"), 4);
-            f78 = modelGetActiveChunks((_modelHeader *)resources[1].anim, 1);
-            f80 = 1;
-        }
-        if (fCC == 1)
-            soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_lvl_save.anm"), this, 1.0f);
         if (fCC) {
-            Matrix33 m;
-            Point3 at;
-            Point3 dir;
-            Point3 vel = randomPoint(this) * 5.0f;
-            Point3 axis(1.0f, 0.0f, 0.0f);
-            Point3 centre;
-            float spin;
-            modelGetShadowPos((_modelHeader *)resources[1].anim, &anim, pos, heading, modelGetNmShadowPoints((_modelHeader *)resources[1].anim) - 1, &centre, &spin, 0, 1.0f);
-            fCC++;
-            matIdent(&m);
-            matRot(&m, 2, fCC * 2000);
-            for (int a = 0; a <= 0xFFFF; a += 1000) {
-                matRot(&m, 2, 1000);
-                matTransform(&dir, &m, &axis);
-                vel.x = (int)(eRand() & 7) - 3;
-                vel.y = (int)(eRand() & 7) - 3;
-                vel.z = (int)(eRand() & 7) - 3;
-                for (int i = 0; i < 80; i++) {
-                    float r = randf(this) * (randf(this) * 650.0f + 50.0f) + 24.0f;
-                    at = centre + dir * r;
-                    P_AddParticle(&saveParticle, &at, &vel, randf(this));
-                }
+            if (!f80) {
+                animAdd(&anim, (AnimationHeader *)lumpFindResource("savepnt.lmp", "rise.anm"), 4);
+                f78 = modelGetActiveChunks((_modelHeader *)resources[1].anim, 1);
+                f80 = 1;
             }
-            if (fCC > 3) {
-                fCC = 0;
-                f84 = 0;
+            if (fCC == 1)
+                soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_lvl_save.anm"), this, 1.0f);
+            if (fCC) {
+                Matrix33 m;
+                Point3 at;
+                Point3 dir;
+                Point3 vel = randomPoint(this) * 5.0f;
+                Point3 axis(1.0f, 0.0f, 0.0f);
+                Point3 centre;
+                float spin;
+                modelGetShadowPos((_modelHeader *)resources[1].anim, &anim, pos, heading, modelGetNmShadowPoints((_modelHeader *)resources[1].anim) - 1, &centre, &spin, 0, 1.0f);
+                fCC++;
+                matIdent(&m);
+                matRot(&m, 2, fCC * 2000);
+                for (int a = 0; a <= 0xFFFF; a += 1000) {
+                    matRot(&m, 2, 1000);
+                    matTransform(&dir, &m, &axis);
+                    vel.x = (int)(eRand() & 7) - 3;
+                    vel.y = (int)(eRand() & 7) - 3;
+                    vel.z = (int)(eRand() & 7) - 3;
+                    for (int i = 0; i < 80; i++) {
+                        float r = randf(this) * (randf(this) * 650.0f + 50.0f) + 24.0f;
+                        at = centre + dir * r;
+                        P_AddParticle(&saveParticle, &at, &vel, randf(this));
+                    }
+                }
+                if (fCC > 3) {
+                    fCC = 0;
+                    f84 = 0;
+                }
             }
         }
     }
@@ -135,3 +141,4 @@ void Savepoint::msg_run()
         }
     }
 }
+#endif

@@ -1138,3 +1138,6 @@ inline of its own (`area(r)`).
 - `*REG |= x` on a volatile register is read again inside an expanded inline function, but not when it stands directly in the function.
 - A wrong `long` as a return type can hide a missing tail call.
 - `/` in place of `/=` on a local decides whether a short is loaded again after a call.
+
+- Plain arrays with an initialiser (`float cube[3][2] = { ... }`): the compiler fills a temporary and copies it. Try it where a copy with ldl/sdl is not explained.
+- Blends are a macro, LERP(a, b, t) ((a) + ((b) - (a)) * (t)): 56 + (10 - 56) * old is retail's old * -46 + 56; as an inline function it does not come out.

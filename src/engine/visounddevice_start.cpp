@@ -31,8 +31,6 @@ public:
     int unknown24[5];
     int size;                       // 0x38: of all channels
     int address;                    // 0x3C: in the memory of the sound processors
-
-    int SecondAddress(int channel) const { if (channel == -1) return 0; return address + (size >> 1); }
 };
 
 class VIXm : public VISound {
@@ -57,8 +55,6 @@ public:
     float pan;                      // 0x2C
     int started;                    // 0x30
     VISOUNDCLASS soundClass;        // 0x34
-
-    float Level(float scale) const { return volume * scale; }
 };
 
 class VISoundDevice {
@@ -68,22 +64,7 @@ public:
     int FirstChannel(unsigned long channels);
     int NextChannel(unsigned long channels, int channel);
     VIPlayback *NewPlayback();
-    unsigned int Loudness(float a, float volume, VISOUNDCLASS c, float scale) const { return (unsigned int)(a * scale * ClassVolume(c, volume)); }
     float ClassVolume(VISOUNDCLASS soundClass, float volume) const { return classVolumes[soundClass] * volume; }
-    unsigned int Level(VIPlayback *p, float volume, float scale) const { return (unsigned int)(p->volume * scale * ClassVolume(p->soundClass, volume)); }
-    unsigned int Level(float a, float volume, float scale) const { return (unsigned int)(a * scale * volume); }
-    int NewHandle(VIPlayback *&playback)
-    {
-        for (int i = 0; i < 46; i++) {
-            if (!byHandle[i]) {
-                int handle = i | (nextHandle++ << 8 & 0x7FFFFF00);
-                playback = NewPlayback();
-                byHandle[i] = playback;
-                return handle;
-            }
-        }
-        return -1;
-    }
 
     int unknown0[646];
     VISound *sounds[128];           // 0x0A18
@@ -130,7 +111,7 @@ int VISoundDevice::Play(int sound, int priority, VISOUNDCLASS soundClass)
             break;
         }
     }
-    if (handle < 0)
+    if (handle == -1)
         return -1;
     playback->priority = priority;
     playback->sound = sound;
@@ -155,6 +136,7 @@ int VISoundDevice::Play(int sound, int priority, VISOUNDCLASS soundClass)
         sIopFunctionData[5] = (unsigned int)(playback->volume * 16383.0f * ClassVolume(soundClass, level));
         sIopFunctionData[6] = stereo ? pan : 0;
         SetIopFunction(2, 7);
+        return handle;
     } else if (source->Type() == VISound::XM) {
         VIXm *xm = source->AsXm();
         playback->pitch = 4096;
@@ -170,8 +152,7 @@ int VISoundDevice::Play(int sound, int priority, VISOUNDCLASS soundClass)
         sIopFunctionData[5] = (unsigned int)(playback->volume * 255.0f * ClassVolume(soundClass, level));
         sIopFunctionData[6] = stereo ? pan : 0;
         SetIopFunction(8, 7);
-    } else {
-        return -1;
+        return handle;
     }
-    return handle;
+    return -1;
 }

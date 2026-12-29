@@ -103,6 +103,14 @@ template <class T, class Alloc>
 class _Vector_base {
 public:
     _Vector_base(const Alloc&) : _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
+#ifdef SGI_VECTOR_COPY              // only for units that copy vectors
+    _Vector_base(size_t n, const Alloc&) : _M_start(0), _M_finish(0), _M_end_of_storage(0)
+    {
+        _M_start = _M_allocate(n);
+        _M_finish = _M_start;
+        _M_end_of_storage = _M_start + n;
+    }
+#endif
     ~_Vector_base() { _M_deallocate(_M_start, _M_end_of_storage - _M_start); }
 
     T* _M_start;                // 0x00
@@ -129,6 +137,15 @@ public:
     size_type capacity() const { return size_type(this->_M_end_of_storage - begin()); }
 
     explicit vector(const Alloc& a = Alloc()) : _Vector_base<T, Alloc>(a) {}
+#ifdef SGI_VECTOR_COPY
+    vector(const vector& x) : _Vector_base<T, Alloc>(x.size(), Alloc())
+    {
+        this->_M_finish = uninitialized_copy(x.begin(), x.end(), this->_M_start);
+    }
+
+    T& operator[](size_type n) { return *(begin() + n); }
+    const T& operator[](size_type n) const { return *(begin() + n); }
+#endif
     ~vector() { destroy(begin(), end()); }
     vector& operator=(const vector& other);
     void push_back(const T& x)

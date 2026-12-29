@@ -3,9 +3,9 @@
 #include "net.h"
 #include "netlobby.h"
 
-#ifdef NONMATCHING
-// 499 of 502, same size (match.py cannot place the table until the code is exact). Left: the address launchPeers + 0x10 (0x00134994 to 0x001349A4): retail makes
-// launchPeers first and adds 0x10 to that, ours has it in one.
+// How many ints a peer takes: the counts of failures are looked up as one table, a row for each peer.
+enum { PEER_INTS = sizeof(LaunchPeer) / sizeof(int) };
+
 // Draws who takes part in a net game that starts: a card for each with name, level, gold and how far he is, and the buttons below.
 void showNetPlayerStatus()
 {
@@ -95,11 +95,14 @@ void showNetPlayerStatus()
                 }
             }
             fontPrintCenteredu(x + 54, 0x14A, ubuf, 1000000);
-            if (MC_Debug && i != netGameLaunchInfo.peerIndex &&
-                (*((&launchPeers[netGameLaunchInfo.peerIndex].info)->devFail + i) || *((&launchPeers[i].info)->devFail + netGameLaunchInfo.peerIndex))) {
-                fontColor(0x80000060, -1, 0);
-                sprintf(buf, "dev fail=%d\n", *((&launchPeers[netGameLaunchInfo.peerIndex].info)->devFail + i));
-                fontPrintCentered(x + 54, 0x15B, buf, 10000);
+            if (MC_Debug && i != netGameLaunchInfo.peerIndex) {
+                LaunchPeer *all = launchPeers;
+                LaunchPeer::Info *info = &all->info;
+                if (info->devFail[netGameLaunchInfo.peerIndex * PEER_INTS + i] || info->devFail[i * PEER_INTS + netGameLaunchInfo.peerIndex]) {
+                    fontColor(0x80000060, -1, 0);
+                    sprintf(buf, "dev fail=%d\n", info->devFail[netGameLaunchInfo.peerIndex * PEER_INTS + i]);
+                    fontPrintCentered(x + 54, 0x15B, buf, 10000);
+                }
             }
             fontEnd();
         }
@@ -114,4 +117,3 @@ void showNetPlayerStatus()
     }
     hudShowMsg(textGetString("netLaunchTitle"), 0, hudFooterUni, 128, 0x260 - (4 - netGameLaunchInfo.numPeers) * 74, 0x11C);
 }
-#endif

@@ -834,7 +834,11 @@ public:
     Point2 f6C;
     int f74;
     int f78;
+#ifdef CONTAINER_RUN            // containerrun.cpp
+    char f7C;                   // 0x7C: it stands in water
+#else
     unsigned char f7C;
+#endif
     int f80;
     Container(Point3 pos, short heading, char **tags);
     Container(Point3 pos, short heading, char *lump, char *name0, char *name1, char *name2, char *name3, int radius, int height,
@@ -846,6 +850,9 @@ public:
     void msg_poke(int who);
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_collision(GameObject *other);
+#ifdef CONTAINER_RUN
+    void msg_run();
+#endif
 };
 
 class Prop : public GameObject {

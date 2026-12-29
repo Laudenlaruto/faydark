@@ -38,7 +38,7 @@ extern "C" int printf(const char *, ...);
 extern int sid;
 extern int tid;
 extern char stack_008D8E50[];
-extern char D_004879F0[];
+extern int _gp;
 
 void PowerOffThread(void *)
 {
@@ -70,9 +70,6 @@ void PowerOffHandler(void *)
     powerOffMode = 1;
 }
 
-#ifdef NONMATCHING
-// 26/35: the ThreadParam stores are scheduled differently (the original loads func first and stores stack, stackSize, gpReg, func);
-// permuter found nothing better.
 void PreparePowerOff()
 {
     ThreadParam tp;
@@ -82,16 +79,15 @@ void PreparePowerOff()
     sp.initCount = 0;
     sp.option = 0;
     sid = CreateSema(&sp);
+    tp.stackSize = 0x2000;
+    tp.gpReg = &_gp;
     tp.func = PowerOffThread;
     tp.stack = stack_008D8E50;
-    tp.stackSize = 0x2000;
-    tp.gpReg = D_004879F0;
     tp.initPriority = 1;
     tid = CreateThread(&tp);
     StartThread(tid, 0);
     sceCdPOffCallback(PowerOffHandler, 0);
 }
-#endif
 
 void UnpreparePowerOff()
 {

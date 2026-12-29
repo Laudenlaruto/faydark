@@ -108,6 +108,16 @@ public:
     }
 
 #endif
+#ifdef BASICSTRING_SUBSTR
+    // Only for units that use these, as above.
+    basic_string(const basic_string& str, size_t pos, size_t n) : dat(nilRep.grab()) { assign(str, pos, n); }
+    basic_string& replace(size_t pos1, size_t n1, const basic_string& str, size_t pos2, size_t n2);
+    basic_string& assign(const basic_string& str, size_t pos, size_t n) { return replace(0, npos, str, pos, n); }
+    basic_string& append(const basic_string& str) { return replace(length(), 0, str, 0, npos); }
+    basic_string& operator+=(const basic_string& str) { return append(str); }
+    basic_string substr(size_t pos, size_t n) const { return basic_string(*this, pos, n); }
+    size_t length() const { return rep()->len; }
+#endif
     basic_string& replace(size_t pos1, size_t n1, const charT* s, size_t n2);
     basic_string& assign(const charT* s, size_t n) { return replace(0, npos, s, n); }
     basic_string& assign(const charT* s) { return assign(s, traits::length(s)); }

@@ -2,11 +2,6 @@
 #include "light.h"
 #include "vec.h"
 
-#ifdef NONMATCHING
-// 274 of 308, same size. An object of 16 bytes lies below best[] and nothing uses it (as in runObjectsTask: a block that never runs, with a local of its own).
-// Left: the order in the loop over the two lights (0x0013DB5C to 0x0013DC78): retail loads colR before the 1.0f and scales way.z and way.y only behind the
-// store of the first colour; with (colR * charScaleR) * near for the first colour 299 would match, but retail multiplies by near first. And pkt->cur is
-// worked out behind the store of the second ambient colour (0x0013DB04).
 extern "C" int sprintf(char *, const char *, ...);
 void fontPrint(int x, int y, char *text, int color);
 
@@ -35,6 +30,22 @@ struct CharacterLights {
     unsigned call;              // 0x60
 };
 
+// The larger and the smaller of two, by the EE's own instructions, as in lightFloorSprite of the same unit (0x0013DBF0 max.s f1,f1,f8; 0x0013DBF4 min.s f1,f1,f7).
+static inline float maxF(float a, float b)
+{
+    float r;
+    asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+// Retail has an object of 16 bytes below best[] and nothing uses it, as in runObjectsTask: a block that never runs, with a text of that size.
 static const int debugLights = 0;
 
 // Puts the lights for a character at `pos` into the packet: the two that matter most there (those of lightCharacterShadow, if it has just looked them up),
@@ -75,7 +86,6 @@ void lightSetupForCharacter(Packet *pkt, Point3 pos)
     p[12] = 0x14000010;
     int g = charAmbient[1];
     words[45] = g;
-    pkt->cur = p + 25;
     short *color = (short *)(p + 14);
     float *dir = (float *)p;
     int b = charAmbient[2];
@@ -84,6 +94,7 @@ void lightSetupForCharacter(Packet *pkt, Point3 pos)
     p[24] = 0x14000024;
     int a = charAmbient[3];
     words[47] = a;
+    pkt->cur = p + 25;
     int n = 0;
     for (; n < 2; n++) {
         Light *l = best[n];
@@ -94,8 +105,8 @@ void lightSetupForCharacter(Packet *pkt, Point3 pos)
         float far = way.x * way.x + way.y * way.y + way.z * way.z;
         float inv = 1.0f / sqrtf(far);
         float near = (l->radius * l->radius - far) * l->intensity;
-        near = near > 0.0f ? near : 0.0f;
-        near = near < 1.0f ? near : 1.0f;
+        near = maxF(near, 0.0f);
+        near = minF(near, 1.0f);
         way *= inv;
         color[n * 4 + 0] = (int)(l->colR * near * charScaleR);
         color[n * 4 + 1] = (int)(l->colG * near * charScaleG);
@@ -135,4 +146,3 @@ void lightSetupForCharacter(Packet *pkt, Point3 pos)
     color[14] = (int)(charDirect[2] * bright);
     color[15] = (int)(charDirect[3] * bright);
 }
-#endif
