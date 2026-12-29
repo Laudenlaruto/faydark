@@ -227,9 +227,9 @@ void VampireLord::msg_draw()
         modelSetShadowBrightness(0.0f);
         _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
         modelResetOptionalParams();
-        if (*(int *)((char *)this + 0x3C0)) {
+        if (f3C0) {
             modelSetRelightAttachment(pos);
-            lightSetAmbientOffset((short *)((char *)this + 0x460));
+            lightSetAmbientOffset(attack.pad18);
             modelDrawAttachment((_modelHeader *)resources[21].anim, (_texture *)resources[22].anim, 0, (_modelHeader *)resources[1].anim,
                                 rec, -1, -1, 0);
             lightResetOptionalParams();

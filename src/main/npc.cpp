@@ -125,11 +125,11 @@ int NPC::msg_save(char *buf)
     char *start = buf;
     *(int *)buf = objectSaveAddToStringPool(lumpName);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool((char *)this + 0x3E0);
+    *(int *)buf = objectSaveAddToStringPool(modelName);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool((char *)this + 0x400);
+    *(int *)buf = objectSaveAddToStringPool(textureName);
     buf += 4;
-    *(int *)buf = *(short *)((char *)this + 0x42A);
+    *(int *)buf = f42A;
     buf += 4;
     *(int *)buf = chunkSet;
     buf += 4;
@@ -221,8 +221,8 @@ void NPC::setState(int newState)
     switch (s) {
     case 0: {
         AnimationHeader *h = 0;
-        if (*(int *)((char *)this + 0x470) && !strcasecmp((char *)this + 0x42C, D_00485838))
-            h = (AnimationHeader *)lumpFindResource((char *)this + 0x3C0, D_00472128);
+        if (f470 && !strcasecmp(f42C, D_00485838))
+            h = (AnimationHeader *)lumpFindResource(lumpName, D_00472128);
         if (!h)
             h = (AnimationHeader *)objectFindAnimation(this, D_00485828);
         if (h)
@@ -232,7 +232,7 @@ void NPC::setState(int newState)
     case 1:
         wanderTarget = getSmartRandomDestination(200);
         if (state != s) {
-            animAddTransitionTo(&animation, (AnimationHeader *)lumpFindResource((char *)this + 0x3C0, D_00472138), 0.1f, 0x803);
+            animAddTransitionTo(&animation, (AnimationHeader *)lumpFindResource(lumpName, D_00472138), 0.1f, 0x803);
             animGlobalSync(&animation);
         }
         break;
@@ -457,7 +457,7 @@ void Rondo::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        *(int *)((char *)this + 0x100) = stunStart + eRand() % 120 + 120;
+        f100 = stunStart + eRand() % 120 + 120;
         if (f3C4)
             goto triggered;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 3);
@@ -465,7 +465,7 @@ void Rondo::setState(int newState)
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
-        *(int *)((char *)this + 0x100) = stunStart + eRand() % 120 + 300;
+        f100 = stunStart + eRand() % 120 + 300;
         if (flags64 & 0xC00000)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0x803);
         else
@@ -475,10 +475,10 @@ void Rondo::setState(int newState)
     case 7: {
         GameObject *e = alternateEnemyInZone(0.0f, 100.0f, heading, 0x7FFF);
         if (e) {
-            listDestroy((ListHead *)((char *)this + 0x3C0));
-            listOnewayLink((ListHead *)((char *)this + 0x3C0), (ListHead *)e, e);
+            listDestroy(&f3C0);
+            listOnewayLink(&f3C0, (ListHead *)e, e);
             animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0x803);
-            *(int *)((char *)this + 0x100) = stunStart + 120;
+            f100 = stunStart + 120;
         } else {
             newState = state;
         }
@@ -543,7 +543,7 @@ void Rondo::msg_run()
         break;
     case 7:
         if (f100 >= stunStart && f3C0.first)
-            flee2(*(GameObject **)((char *)f3C0.first + 0xC));
+            flee2((GameObject *)f3C0.first->object);
         else
             setState(0);
         break;

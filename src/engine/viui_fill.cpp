@@ -44,6 +44,9 @@ public:
     void FrameFillRectangle(const VIVect2I *corners);
     void FrameRectangle(const VIVect2I *corners, const VIColor32F *color, int width);
     void FillRectangle(const VIVect2I *corners, const VIColor32F *color);
+    int BlitBar(const unsigned short *text, VIColor32F color, VIVect2I at, VIUITexId ends, VIUITexId middle, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow);
+    int BlitBar(const unsigned short *text, VIColor32F color, VIVect2I at, VIUITexId left, VIUITexId right, VIUITexId middle, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow);
+    int DrawCenteredStringEx(const unsigned short *text, int x, int y, VIColor32F color, unsigned int flags, int shadow);
     int BlitVertBar(VIVect2I at, VIUITexId top, VIUITexId bottom, VIUITexId middle, int height, VIAlphaBlendMode mode, float alpha);
     int BlitRect(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBlendMode mode, float alpha);
     int BlitFillFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIUITexId fill, VIAlphaBlendMode mode, float alpha, unsigned char flags);
@@ -106,6 +109,63 @@ void VIUI::FrameRectangle(const VIVect2I *corners, const VIColor32F *color, int 
     r[1] = corners[1];
     r[0].y = r[1].y - width;
     FillRectangle(r, color);
+}
+
+int VIUI::BlitBar(const unsigned short *text, VIColor32F color, VIVect2I at, VIUITexId ends, VIUITexId middle, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow)
+{
+    VIVect2I inset;
+    VIVect2I textAt;
+    VIVect2I to(at);
+    VIUITexture *endPicture = GetUITexture(ends);
+    VIUITexture *middlePicture = GetUITexture(middle);
+    if (!endPicture || !middlePicture)
+        return -1;
+    BlitEx(ends, to, mode, alpha, 0);
+    to.x += endPicture->width;
+    if (middlePicture->name == VIUIICON_TILE) {
+        BlitHorz(to, middle, width - endPicture->width * 2, mode, alpha, 0);
+    } else {
+        VIVect2I size(width - endPicture->width * 2, middlePicture->height);
+        BlitEx(middle, to, size, mode, alpha, 0);
+    }
+    to.x = at.x + width - endPicture->width;
+    BlitEx(ends, to, mode, alpha, 1);
+    inset.Set(0, 3);
+    if (flags == 1)
+        textAt.Set(at.x + endPicture->width - inset.x, at.y + middlePicture->height / 2 - inset.y);
+    else
+        textAt.Set(at.x + width / 2 - inset.x, at.y + middlePicture->height / 2 - inset.y);
+    DrawCenteredStringEx(text, textAt.x, textAt.y, color, flags, shadow);
+    return 0;
+}
+
+int VIUI::BlitBar(const unsigned short *text, VIColor32F color, VIVect2I at, VIUITexId left, VIUITexId right, VIUITexId middle, int width, VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow)
+{
+    VIVect2I inset;
+    VIVect2I textAt;
+    VIVect2I to(at);
+    VIUITexture *leftPicture = GetUITexture(left);
+    VIUITexture *rightPicture = GetUITexture(right);
+    VIUITexture *middlePicture = GetUITexture(middle);
+    if (!leftPicture || !rightPicture || !middlePicture)
+        return -1;
+    BlitEx(left, to, mode, alpha, 0);
+    to.x += leftPicture->width;
+    if (middlePicture->name == VIUIICON_TILE) {
+        BlitHorz(to, middle, width - leftPicture->width - rightPicture->width, mode, alpha, 0);
+    } else {
+        VIVect2I size(width - leftPicture->width - rightPicture->width, middlePicture->height);
+        BlitEx(middle, to, size, mode, alpha, 0);
+    }
+    to.x = at.x + width - rightPicture->width;
+    BlitEx(right, to, mode, alpha, 0);
+    inset.Set(0, 3);
+    if (flags == 1)
+        textAt.Set(at.x + leftPicture->width - inset.x, at.y + middlePicture->height / 2 - inset.y);
+    else
+        textAt.Set(at.x + width / 2 - inset.x, at.y + middlePicture->height / 2 - inset.y);
+    DrawCenteredStringEx(text, textAt.x, textAt.y, color, flags, shadow);
+    return 0;
 }
 
 int VIUI::BlitVertBar(VIVect2I at, VIUITexId top, VIUITexId bottom, VIUITexId middle, int height, VIAlphaBlendMode mode, float alpha)

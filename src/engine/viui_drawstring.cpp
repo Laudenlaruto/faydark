@@ -28,6 +28,8 @@ public:
 class VIUI {
 public:
     const unsigned short *String(int id) { return strings.GetString(id, language); }
+    void Print(int x, int y, const unsigned short *text) { font.DrawString(raster, dictionary, text, x, y); }
+    void PrintCentered(int x, int y, const unsigned short *text, unsigned int flags) { font.DrawCenteredString(raster, dictionary, text, x, y, flags); }
     int DrawStringEx(unsigned short id, int x, int y, VIColor32F color, int shadow);
     int DrawCenteredStringEx(unsigned short id, int x, int y, VIColor32F color, unsigned int flags, int shadow);
 
@@ -40,40 +42,30 @@ public:
     VIDictionary *dictionary;   // 0x50
 };
 
-#ifdef NONMATCHING
-// 82/85: the first argument is set elsewhere.
 int VIUI::DrawStringEx(unsigned short id, int x, int y, VIColor32F color, int shadow)
 {
     VIColor32F old = font.color;
-    int shadowX = x + 2;
-    int shadowY = y + 2;
     if (shadow) {
         VIColor32F black(0.0f, 0.0f, 0.0f, color.a);
         font.SetTextColor(black);
-        font.DrawString(raster, dictionary, String(id), shadowX, shadowY);
+        Print(x + 2, y + 2, String(id));
     }
     font.SetTextColor(color);
-    font.DrawString(raster, dictionary, String(id), x, y);
+    Print(x, y, String(id));
     font.SetTextColor(old);
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-// 87/90: the same.
 int VIUI::DrawCenteredStringEx(unsigned short id, int x, int y, VIColor32F color, unsigned int flags, int shadow)
 {
     VIColor32F old = font.color;
-    int shadowX = x + 2;
-    int shadowY = y + 2;
     if (shadow) {
         VIColor32F black(0.0f, 0.0f, 0.0f, color.a);
         font.SetTextColor(black);
-        font.DrawCenteredString(raster, dictionary, String(id), shadowX, shadowY, flags);
+        PrintCentered(x + 2, y + 2, String(id), flags);
     }
     font.SetTextColor(color);
-    font.DrawCenteredString(raster, dictionary, String(id), x, y, flags);
+    PrintCentered(x, y, String(id), flags);
     font.SetTextColor(old);
     return 0;
 }
-#endif

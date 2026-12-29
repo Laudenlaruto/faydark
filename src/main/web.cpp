@@ -271,8 +271,8 @@ void SpiderQueen::msg_hurt(float damage, GameObject *from, int kind)
         return;
     Creature::msg_hurt(damage, from, kind);
     for (int i = 2; i < 8; i++) {
-        if (hitPoints <= (float)(180 - i * 20) && ((int *)((char *)this + 0x404))[i] == 0) {
-            ((int *)((char *)this + 0x404))[i] = stunStart + 20;
+        if (hitPoints <= (float)(180 - i * 20) && f404[i] == 0) {
+            f404[i] = stunStart + 20;
             Point3 pt;
             Point3 dir;
             _modelHeader *model = (_modelHeader *)resources[1].anim;

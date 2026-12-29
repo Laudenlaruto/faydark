@@ -69,12 +69,12 @@ public:
 // 67/71: one load and one store in another place.
 int VIUI::StretchBlitEx(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBlendMode mode, float alpha)
 {
+    char name[64];
     VIUITexture *t = GetUITexture(texture);
     if (!t)
         return -1;
     VIVect2I from(t->x, t->y);
     VIVect2I fromSize(t->width, t->height);
-    char name[64];
     name[0] = 0;
     VIString::str16to8(name, sizeof(name), icons.GetString(t->name, language));
     int index = -1;

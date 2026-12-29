@@ -93,7 +93,7 @@ void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, i
 void animGlobalSync(AnimationState *a);
 
 #define MINION_RES(n) ((AnimationHeader *)resources[n].anim)
-#define MINION_OWNER() (*(Creature **)((char *)f3C0.first + 0xC))
+#define MINION_OWNER() ((Creature *)f3C0.first->object)
 
 // Most states also pass the matching state on to the creature at f3C0 + 0xC (14h/15h/13h/12h/17h: idle, walk, ...).
 void Minion::setState(int newState)

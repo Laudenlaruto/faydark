@@ -270,8 +270,8 @@ void beetleProjectile::msg_run()
     P_AddParticle(&smokeParticle, &pos, &v, 0.0f);
     f1AC.z -= 8.9999991f;
     if (move(f1AC))
-        *(int *)((char *)this + 0xEC) = 0;
-    if (frameNm >= *(int *)((char *)this + 0xEC)) {
+        fEC = 0;
+    if (frameNm >= fEC) {
         soundPlaySequence((AnimationHeader *)f1C8, this, 1.0f);
         for (int n = 0; n < 5; n++) {
             Point3 pt;
@@ -335,7 +335,7 @@ void FireBeetle::setState(int newState)
     case 13:
         moveSpeed = 180.0f;
         flags64 |= 0x100000LL;
-        *(int *)((char *)this + 0x3C0) = stunStart + 0x78;
+        f3C0 = stunStart + 0x78;
         animAddTransitionTo(&animation,(AnimationHeader *)resources[8].anim, 2.0f, 3);
         animAddOneShot(&animation,(AnimationHeader *)resources[14].anim, 0.01f, 0.1f, 8);
         break;
@@ -348,7 +348,7 @@ void FireBeetle::setState(int newState)
         animAddTransitionTo(&animation,(AnimationHeader *)resources[12].anim, 0.1f, 3);
         animAddOneShot(&animation,(AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
         f100 = eRand() % 20 + 20;
-        *(int *)((char *)this + 0x3C4) = stunStart + 0x12C;
+        f3C4 = stunStart + 0x12C;
         break;
     case 9:
         animAddTransitionTo(&animation,(AnimationHeader *)resources[10].anim, 0.5f, 3);
@@ -422,7 +422,7 @@ FireBeetle::FireBeetle(Point3 at, short h, char **tags, int a)
     f58[0] = 1.0f;
     active = 0;
     state = 0;
-    *(int *)((char *)this + 0x3C4) = 0;
+    f3C4 = 0;
     speedScale = (float)(int)(eRand() % 6) * 0.05f + 0.8f;
     radius *= speedScale;
     animInitState(&animation);

@@ -17,7 +17,7 @@ void Mummy::msg_draw()
     _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     if (weapon) {
         modelSetRelightAttachment(pos);
-        lightSetAmbientOffset((short *)((char *)this + 0x420));
+        lightSetAmbientOffset(attack.pad18);
         modelDrawAttachment((_modelHeader *)resources[weapon].anim, (_texture *)resources[weapon + 1].anim, 0,
                             (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
         lightResetOptionalParams();

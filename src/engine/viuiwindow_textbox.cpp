@@ -1,19 +1,18 @@
 // VIUIWindow::TextBox: a text broken into lines at its spaces. The class is partial.
 #include "viuiwindow.h"
 
-#ifdef NONMATCHING
-VIVect2I VIUIWindow::RowCenter(int row)
+// The middle of a row of the window: the text of viuiwindow_tick.cpp, where its own function is; here it is expanded.
+inline VIVect2I VIUIWindow::RowCenter(int row)
 {
     VIVect2I at;
     int step = ui->TextHeight() - 4;
     at.x = middle.x;
-    at.y = middle.y - (size.y >> 1) + scroll + step * row;
+    at.y = middle.y - (size.y >> 1);
     at.x -= 8;
-    at.y += 5;
+    at.y += scroll + step * row + 5;
     return at;
 }
 
-// 747/752: one instruction, how the start of the line after a break inside a word is calculated.
 // Returns how many lines it drew. The high byte of flags is the first line to draw; flags -1: only count them.
 int VIUIWindow::TextBox(const unsigned short *text, int column, int row, int width, int rows, const VIColor32F &color, unsigned int flags)
 {
@@ -79,15 +78,15 @@ int VIUIWindow::TextBox(const unsigned short *text, int column, int row, int wid
                     i = space + 1;
                     start = &text[i];
                 } else {
-                    const unsigned short *end = &text[fits];
-                    int length = end - start;
+                    int length = &text[fits] - start;
                     if (flags != -1 && flags & 0x80)
                         CopyAsteriks(line, sizeof(line), length);
                     else
                         VIString::strncpy16(line, sizeof(line), start, length);
                     line[length] = 0;
-                    i = fits;
-                    start = end;
+                    int over = i - fits;    // how many characters do not fit
+                    i -= over;
+                    start = &text[fits];
                 }
                 if (flags != -1 && flags & 2 && drawn + 1 == rows && VIString::strlen16(start))
                     AppendEllipsis(line, box.x);
@@ -137,4 +136,3 @@ int VIUIWindow::TextBox(const unsigned short *text, int column, int row, int wid
     }
     return drawn;
 }
-#endif

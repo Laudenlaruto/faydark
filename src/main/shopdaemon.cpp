@@ -1,5 +1,6 @@
 // Unit main/ShopDaemon.
 extern int padBackButtonFontChar;
+#define INVENTORY_STONE         // f2C, f54 and f64 of the screen in inventory.h
 #include "resource.h"
 #include "net.h"
 #include "item.h"
@@ -482,7 +483,7 @@ void mainMenu(int p, int who)
     screenStruct *s = (screenStruct *)&shop[p];
     shopDrawTaskBar(s);
     updateCursor(who, 0, 2, 0, 0x27, s, 1);
-    *(int *)((char *)s + 0x54) = s->f18;       // the choice, for the screens that follow (InventoryState has it as padding)
+    s->f54 = s->f18;         // the choice, for the screens that follow
     if (s->f18 == 0)
         textureDrawColor((_texture *)lumpFindResource((char *)D_00466C10, (char *)D_00466C78), s->f00 + 0x42, 0xD2, 0, 0x80808080);
     else
@@ -960,7 +961,7 @@ void shopDrawInfoBox(int p, screenStruct *s, item::description *d, int sell, int
         top = 0x4E;
         x = s->f00 + 0xA3;
     }
-    if (*(int *)((char *)s + 0x2C))         // a field of the screen without a name yet (header padding: naming it breaks shopRunMouseLogic)
+    if (s->f2C)
         s->f40 += 0.09090909f;
     else
         s->f40 -= 0.09090909f;
@@ -1207,7 +1208,7 @@ void shopInventoryGridDraw(int p, int inv, int column, screenStruct *s)
             textureDrawFloat((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467928), s->f44, s->f48 + 3.0f, 7,
                     0x34000000, 1.0f, 1.0f);
             if (s->f58) {
-                _texture *pic = (_texture *)item::getPic(player[p].texIndex, *(item::description **)((char *)s + 0x64));
+                _texture *pic = (_texture *)item::getPic(player[p].texIndex, s->f64);
                 textureDrawColor(pic, (int)(s->f44 + 22.0f), (int)(s->f48 + 22.0f), 7, 0x80808080);
                 textureDrawColor(pic, (int)(s->f44 + 22.0f), (int)(s->f48 + 25.0f), 7, 0x34000000);
             }

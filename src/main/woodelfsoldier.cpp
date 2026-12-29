@@ -88,8 +88,8 @@ int WoodElfSoldier::joinCommander()
 {
     WoodElfSoldier *c = findCommander();
     if (c) {
-        listOnewayLink((ListHead *)((char *)this + 0x3C0), (ListHead *)c, c);
-        listOnewayLink((ListHead *)((char *)c + 0x3C0), (ListHead *)this, this);
+        listOnewayLink(&f3C0, (ListHead *)c, c);
+        listOnewayLink(&c->f3C0, (ListHead *)this, this);
         return 1;
     }
     return 0;
@@ -98,9 +98,9 @@ int WoodElfSoldier::joinCommander()
 // Cuts the mutual link to its commander: both lists (the commander's at 0x3C0 too) are destroyed and cleared.
 void WoodElfSoldier::leaveCommander()
 {
-    if (*(ListNode **)((char *)this + 0x3C0)) {
-        ListHead *mine = (ListHead *)((char *)this + 0x3C0);
-        ListHead *other = (ListHead *)((char *)mine->first->object + 0x3C0);
+    if (f3C0.first) {
+        ListHead *mine = &f3C0;
+        ListHead *other = &((WoodElfSoldier *)mine->first->object)->f3C0;
         listDestroy(other);
         other->first = 0;
         listDestroy(mine);
@@ -170,7 +170,7 @@ WoodElfSoldier *WoodElfSoldier::findCommander()
 {
     float best = 360000.0f;
     WoodElfSoldier *found = 0;
-    if (*(ListNode **)((char *)this + 0x3C0))
+    if (f3C0.first)
         leaveCommander();
     ListHead *l = m_commanderList;
     for (int i = 9; i >= 0; i--, l++) {
@@ -179,7 +179,7 @@ WoodElfSoldier *WoodElfSoldier::findCommander()
         WoodElfSoldier *o = (WoodElfSoldier *)l->first->object;
         if (o->flags & 8)
             continue;
-        if (*(ListNode **)((char *)o + 0x3C0))
+        if (o->f3C0.first)
             continue;
         Point3 *a = &pos;
         Point3 *b = &o->pos;

@@ -100,12 +100,12 @@ void modelSetRelightAttachment(Point3 pos);
 // Draws it with its weapon trail and, relit with its own ambient offset, its second model.
 void SuperOrc::msg_draw()
 {
-    fxRunWeapon((item::description *)((char *)this + 0x410), (_modelHeader *)resources[15].anim,
-                (fxWeaponState *)((char *)this + 0x3CC), pos, heading, (_modelHeader *)resources[1].anim,
+    fxRunWeapon(&attack, (_modelHeader *)resources[15].anim,
+                &fxState, pos, heading, (_modelHeader *)resources[1].anim,
                 (AnimationState *)&animation, 0.5f, state == 6, 0, speedScale, 0);
     _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     modelSetRelightAttachment(pos);
-    lightSetAmbientOffset((short *)((char *)this + 0x428));
+    lightSetAmbientOffset(attack.pad18);
     modelDrawAttachment((_modelHeader *)resources[15].anim, (_texture *)resources[16].anim, 0,
                         (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
     lightResetOptionalParams();
@@ -463,7 +463,7 @@ Orc *Orc::findCommander()
 {
     float best = 360000.0f;
     Orc *found = 0;
-    if (*(ListNode **)((char *)this + 0x468))
+    if (list468.first)
         leaveCommander();
     ListHead *l = m_commanderList;
     for (int i = 19; i >= 0; i--, l++) {
@@ -528,10 +528,10 @@ void Orc::deleteCommander()
 int Orc::joinCommander()
 {
     Orc *c = findCommander();
-    ListHead *mine = (ListHead *)((char *)this + 0x468);
+    ListHead *mine = &list468;
     if (c) {
         listOnewayLink(mine, (ListHead *)c, c);
-        ((unsigned char *)mine->first->object)[0x46C]++;
+        ((Orc *)mine->first->object)->f46C++;
         return 1;
     }
     return 0;
@@ -540,8 +540,8 @@ int Orc::joinCommander()
 // Leaves the commander of the list at 0x468: takes itself off the commander's count (byte at 0x46C) and clears the list.
 void Orc::leaveCommander()
 {
-    ListNode *n = *(ListNode **)((char *)this + 0x468);
-    ListHead *mine = (ListHead *)((char *)this + 0x468);
+    ListNode *n = list468.first;
+    ListHead *mine = &list468;
     if (n) {
         signed char *c = (signed char *)n->object;
         if (c[0x46C] > 0)

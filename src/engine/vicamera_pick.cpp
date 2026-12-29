@@ -73,9 +73,9 @@ int VICamera::CalcPick(const VIRaster &raster, const VIVect2I &at, float distanc
     return 0;
 }
 
-#ifdef NONMATCHING
-// 424/533, 508 with `depth = corner.z`: registers. The compiler drops what it knows after 1000 instructions; in retail that is inside the last corner,
-// after corner[1]. With area.min.x instead of area.min[0] it is there too, but retail has the addresses of area.min[1], max[0], max[1] in registers.
+// The space behind a rectangle on the screen, down to `distance`: its eight corners, from the screen back into the world, and its planes.
+// The compiler forgets what it knows after 1000 of its instructions; in retail that is inside the last corner, between corner[1] and
+// corner[2]. The mixture of subscripts and members below is what brings it there.
 int VICamera::CalcPickFrustum(const VIRaster &raster, const VIRect &area, float distance, VIFrustum &frustum) const
 {
     int left, top, right, bottom;
@@ -87,33 +87,32 @@ int VICamera::CalcPickFrustum(const VIRaster &raster, const VIRect &area, float 
         return -1;
     float halfWidth = (right - left) * 0.5f;
     float halfHeight = (bottom - top) * 0.5f;
-    corner[0] = location.x + direction.x * distance;
-    corner[1] = location.y + direction.y * distance;
-    corner[2] = location.z + direction.z * distance;
+    corner[0] = location[0] + direction[0] * distance;
+    corner[1] = location[1] + direction[1] * distance;
+    corner[2] = location[2] + direction[2] * distance;
     corner[3] = 1.0f;
     corner = corner * worldToScreen;
     corner *= 1.0f / corner[3];
     float depth = corner[2];
-
-    corner[0] = (area.min[0] - halfWidth) / halfWidth;
+    corner[0] = (area.min.x - halfWidth) / halfWidth;
     corner[1] = (area.min[1] - halfHeight) / -halfHeight;
     corner[2] = -1.0f;
     corner[3] = 1.0f;
     corner = corner * toWorld;
     corner *= 1.0f / corner[3];
-    frustum.vertices[0][0] = corner[0];
+    frustum.vertices[0].x = corner[0];
     frustum.vertices[0][1] = corner[1];
-    frustum.vertices[0][2] = corner[2];
+    frustum.vertices[0].z = corner[2];
 
-    corner[0] = (area.min[0] - halfWidth) / halfWidth;
+    corner[0] = (area.min.x - halfWidth) / halfWidth;
     corner[1] = (area.min[1] - halfHeight) / -halfHeight;
     corner[2] = depth;
     corner[3] = 1.0f;
     corner = corner * toWorld;
     corner *= 1.0f / corner[3];
-    frustum.vertices[4][0] = corner[0];
+    frustum.vertices[4].x = corner[0];
     frustum.vertices[4][1] = corner[1];
-    frustum.vertices[4][2] = corner[2];
+    frustum.vertices[4].z = corner[2];
 
     corner[0] = (area.max[0] - halfWidth) / halfWidth;
     corner[1] = (area.min[1] - halfHeight) / -halfHeight;
@@ -121,9 +120,9 @@ int VICamera::CalcPickFrustum(const VIRaster &raster, const VIRect &area, float 
     corner[3] = 1.0f;
     corner = corner * toWorld;
     corner *= 1.0f / corner[3];
-    frustum.vertices[1][0] = corner[0];
+    frustum.vertices[1].x = corner[0];
     frustum.vertices[1][1] = corner[1];
-    frustum.vertices[1][2] = corner[2];
+    frustum.vertices[1].z = corner[2];
 
     corner[0] = (area.max[0] - halfWidth) / halfWidth;
     corner[1] = (area.min[1] - halfHeight) / -halfHeight;
@@ -131,9 +130,9 @@ int VICamera::CalcPickFrustum(const VIRaster &raster, const VIRect &area, float 
     corner[3] = 1.0f;
     corner = corner * toWorld;
     corner *= 1.0f / corner[3];
-    frustum.vertices[5][0] = corner[0];
+    frustum.vertices[5].x = corner[0];
     frustum.vertices[5][1] = corner[1];
-    frustum.vertices[5][2] = corner[2];
+    frustum.vertices[5].z = corner[2];
 
     corner[0] = (area.max[0] - halfWidth) / halfWidth;
     corner[1] = (area.max[1] - halfHeight) / -halfHeight;
@@ -141,9 +140,9 @@ int VICamera::CalcPickFrustum(const VIRaster &raster, const VIRect &area, float 
     corner[3] = 1.0f;
     corner = corner * toWorld;
     corner *= 1.0f / corner[3];
-    frustum.vertices[2][0] = corner[0];
+    frustum.vertices[2].x = corner[0];
     frustum.vertices[2][1] = corner[1];
-    frustum.vertices[2][2] = corner[2];
+    frustum.vertices[2].z = corner[2];
 
     corner[0] = (area.max[0] - halfWidth) / halfWidth;
     corner[1] = (area.max[1] - halfHeight) / -halfHeight;
@@ -151,31 +150,29 @@ int VICamera::CalcPickFrustum(const VIRaster &raster, const VIRect &area, float 
     corner[3] = 1.0f;
     corner = corner * toWorld;
     corner *= 1.0f / corner[3];
-    frustum.vertices[6][0] = corner[0];
+    frustum.vertices[6].x = corner[0];
     frustum.vertices[6][1] = corner[1];
-    frustum.vertices[6][2] = corner[2];
+    frustum.vertices[6].z = corner[2];
 
-    corner[0] = (area.min[0] - halfWidth) / halfWidth;
+    corner[0] = (area.min.x - halfWidth) / halfWidth;
     corner[1] = (area.max[1] - halfHeight) / -halfHeight;
     corner[2] = -1.0f;
     corner[3] = 1.0f;
     corner = corner * toWorld;
     corner *= 1.0f / corner[3];
-    frustum.vertices[3][0] = corner[0];
+    frustum.vertices[3].x = corner[0];
     frustum.vertices[3][1] = corner[1];
-    frustum.vertices[3][2] = corner[2];
+    frustum.vertices[3].z = corner[2];
 
-    corner[0] = (area.min[0] - halfWidth) / halfWidth;
+    corner[0] = (area.min.x - halfWidth) / halfWidth;
     corner[1] = (area.max[1] - halfHeight) / -halfHeight;
     corner[2] = depth;
     corner[3] = 1.0f;
     corner = corner * toWorld;
     corner *= 1.0f / corner[3];
-    frustum.vertices[7][0] = corner[0];
+    frustum.vertices[7].x = corner[0];
     frustum.vertices[7][1] = corner[1];
-    frustum.vertices[7][2] = corner[2];
-
+    frustum.vertices[7].z = corner[2];
     frustum.CalcPlanes();
     return 0;
 }
-#endif

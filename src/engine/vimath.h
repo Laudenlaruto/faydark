@@ -509,6 +509,9 @@ public:
 #else
     VISphere() { r = 0.0f; }
 #endif
+#ifdef VISPHERE_CENTER
+    VISphere(const VIVect3 &center, float radius) { c = center; r = radius; }
+#endif
     int Init(const class VIBBox &box);
 #ifdef VISPHERE_POINTS
     int Init(const VIVect3 &a, const VIVect3 &b, const VIVect3 &c);

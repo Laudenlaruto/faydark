@@ -55,8 +55,6 @@ public:
     int flags;                  // 0x168
 };
 
-#ifdef NONMATCHING
-// 45/52: the constant after the last call is in another register.
 int VIUIWindow::Init(VIUI *newUI, const VIVect2I &newAt, const VIVect2I &newMiddle, int width, int rowCount, int newFlags)
 {
     ui = newUI;
@@ -67,15 +65,12 @@ int VIUIWindow::Init(VIUI *newUI, const VIVect2I &newAt, const VIVect2I &newMidd
     scroll = 18;
     size.y = rowCount * rowHeight + 36;
     rows = rowCount;
-    SetUiColors();
     flags = newFlags;
+    SetUiColors();
     state = 1;
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-// 39/48: as above.
 int VIUIWindow::Init(VIUI *newUI, const VIVect2I &newAt, const VIVect2I &newMiddle, const VIVect2I &newSize, int newFlags)
 {
     ui = newUI;
@@ -85,12 +80,11 @@ int VIUIWindow::Init(VIUI *newUI, const VIVect2I &newAt, const VIVect2I &newMidd
     size = newSize;
     scroll = 0;
     rows = 0;
-    SetUiColors();
     flags = newFlags;
+    SetUiColors();
     state = 1;
     return 0;
 }
-#endif
 
 // Between 0 and 1, slower while the window opens.
 float VIUIWindow::TickPulse() const

@@ -130,18 +130,14 @@ void Ghoul::setState(int newState)
         f3C4 = findClearPath(pos, heading, eRand() & 1, 3.0f);
         short d = f3C4 - heading;
         int dir;
-        if (d < -0x2000) {
+        if (d < -0x2000 && d > -0x6000)
             dir = 0x14;
-            if (d < -0x5FFF)
-                goto front;
-        } else {
-        front:
-            if (d < 0x2000) {
-                dir = 0x12;
-            } else {
-                dir = (unsigned)(d - 0x2000) < 0x4000 ? 0x13 : 0x11;
-            }
-        }
+        else if (d < 0x2000)
+            dir = 0x12;
+        else if (d >= 0x2000 && d < 0x6000)
+            dir = 0x13;
+        else
+            dir = 0x11;
         if (dir == 0x11)
             moveSpeed = 250.0f;
         animAddOneShot(&animation, (AnimationHeader *)resources[dir].anim, 0.01f, 0.1f, 8);

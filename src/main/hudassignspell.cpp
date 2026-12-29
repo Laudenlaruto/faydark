@@ -15,15 +15,9 @@ struct PlayerGold {
         long long feat;         // 0x48
         char pad50[0x68 - 0x50];
     };
-    struct Timer {              // 0x68 bytes each
-        char pad00[8];
-        short id;               // 0x08
-        char pad0A[0x68 - 0x0A];
-    };
     char pad0000[0x55D8];
     SkillSlot skillSlots[15];   // 0x55D8
     char pad5BF0[0x5DB0 - 0x5BF0];
-    Timer *timers() { return (Timer *)((char *)this + 0x55F0); }
 };
 extern PlayerGold player[];
 
@@ -77,8 +71,8 @@ void hudAssignSpellBookSpell(int p, int slot, int kind, long spell)
     if (kind == 1) {
         strcpy(dst->name, "newstyle");
         for (int i = 0; i < 8; i++) {
-            if (player[p].timers()[i].id == spell)
-                player[p].timers()[i].id = 0;
+            if (player[p].skillSlots[i].skill == spell)
+                player[p].skillSlots[i].skill = 0;
         }
         dst->skill = spell;
         dst->kind = skills[(int)spell]->f08;

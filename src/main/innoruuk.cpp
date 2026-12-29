@@ -446,7 +446,7 @@ void Innoruuk::setState(int newState)
         break;
     }
     case 14:
-        animAddTransitionTo(&animation, *(AnimationHeader **)((char *)resources + 0x34 + eRand() % 3 * 8), 0.1f, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6 + eRand() % 3].anim, 0.1f, 3);
         *(int *)&f100 = stunStart + 300;
         break;
     case 15: {

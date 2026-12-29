@@ -37,7 +37,8 @@ public:
 };
 
 #ifdef NONMATCHING
-// 328/334: two addresses that move out of the last loop are in the other order.
+// 328/334: only the registers in which spilled values are loaded, from 0x30C on: retail is one further in their rotation, so one more
+// value was loaded before that and not needed in the end. The order of the two addresses at 0x344 follows from it.
 static inline int Differ(const VIVect2I &a, const VIVect2I &b) { return a.x != b.x || a.y != b.y; }
 
 int VIRadialFloraSystem::Update(const VIVect3 &at)

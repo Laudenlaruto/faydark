@@ -90,7 +90,7 @@ public:
     int Blit(int texture, VIVect2I at, VIAlphaBlendMode mode, float alpha, unsigned int flags);
     int Blit(VIUITexId texture, VIVect2I at);
     int BlitEx(VIUITexId texture, VIVect2I at, VIAlphaBlendMode mode, float alpha, unsigned int flags);
-#ifdef VIUI_STRETCHBLIT
+#if defined(VIUI_STRETCHBLIT) || defined(VIUIWINDOW_FRAMES)
     int StretchBlitEx(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBlendMode mode, float alpha);
 #endif
     int BlitRect(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBlendMode mode, float alpha);
@@ -155,10 +155,15 @@ public:
     void ResetTickPulse();
     float TickPulse() const;
     void DrawFrame(int column, int row, int width, int rows, unsigned int flags);
-#ifdef VIUIWINDOW_HSCROLL
+#if defined(VIUIWINDOW_HSCROLL) || defined(VIUIWINDOW_FRAMES)
     void DrawHScroll(int column, int row, int width, float amount, unsigned int flags);
 #endif
-#ifdef VIUIWINDOW_VSCROLL
+#ifdef VIUIWINDOW_FRAMES
+    void DrawVScroll(VIVect2I at, int size, float amount, unsigned int flags);
+    void Text(const unsigned short *text, int column, int row, const VIColor32F &color, unsigned int flags);
+    int RowHeight() const { return ui->font.GetHeight(ui->raster, ui->dictionary) - 4; }
+#endif
+#if defined(VIUIWINDOW_VSCROLL) || defined(VIUIWINDOW_FRAMES)
     void DrawFrameVScroll(int column, int row, int width, int rows, float amount);
 #endif
     const unsigned short *T(const char *text);

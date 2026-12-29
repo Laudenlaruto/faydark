@@ -1197,3 +1197,6 @@ inline of its own (`area(r)`).
 - `if (a >= b) return a; return b;` in an inline function keeps the branch; `?:` becomes max.s or min.s. If the last case of a switch has no break, its last call stays a jal.
 - Never compare strings in a listing that collapses spaces (DrawMainMenu has three in a row).
 - An invented virtual function in front of the destructor suppresses the table and the type description: read retail's _vt$ first.
+
+- The compiler empties its table of known addresses after 1000 of its own instructions: in long functions the number of small steps in front decides what is computed anew (count them in the .jump dump).
+- A constant loaded only where it is compared, in rotating registers, was a row number or a subscript earlier. Both arms of a choice hold all their stores, and the compiler joins the equal ends.

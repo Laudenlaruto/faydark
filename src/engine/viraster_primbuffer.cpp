@@ -77,6 +77,7 @@ public:
 
 class VIRaster {
 public:
+    int GetMaterialPalEntry(int pal, int i);
     int FlushDMABufferIfFull();
     int MaterialHasDepthSort(int material) { return ((VIMaterial *)material)->depthSort == 0; }
     int UploadPreTrans(_sceDmaTag **tag);
@@ -111,6 +112,13 @@ public:
     char pad4C28[0x4C4C - 0x4C28];
     int microcode;              // 0x4C4C: which is loaded, 1 for this one
 };
+
+// The material behind a number of a palette.
+int VIRaster::GetMaterialPalEntry(int pal, int i)
+{
+    i = materialPals[pal]->materials[i];
+    return i;
+}
 
 static inline void AddTag(_sceDmaTag *&tag, int id, int count, void *data)
 {
@@ -150,8 +158,7 @@ int VIRaster::DrawPrimBufferVUNC(int index, int palette, unsigned int flags)
         UploadMatrices(&dmaTag);
     }
     for (int i = 0; i < buffer->partCount; i++) {
-        int material = buffer->parts[i].material;
-        material = materialPals[palette]->materials[material];
+        int material = GetMaterialPalEntry(palette, buffer->parts[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;
@@ -182,8 +189,7 @@ int VIRaster::DrawPrimBufferPackVUNC(int index, int palette, unsigned int flags)
     }
     UploadMatrices(&dmaTag);
     for (int i = 0; i < buffer->partCount; i++) {
-        int material = buffer->parts[i].material;
-        material = materialPals[palette]->materials[material];
+        int material = GetMaterialPalEntry(palette, buffer->parts[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;
@@ -208,8 +214,7 @@ int VIRaster::DrawPrimBufferPackVUNCG(int index, int palette, unsigned int flags
     if (preTranslated)
         UploadPreTrans(&dmaTag);
     for (int i = 0; i < buffer->partCount; i++) {
-        int material = buffer->parts[i].material;
-        material = materialPals[palette]->materials[material];
+        int material = GetMaterialPalEntry(palette, buffer->parts[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;
@@ -234,8 +239,7 @@ int VIRaster::DrawPrimBufferPackVUNBW(int index, int palette, unsigned int flags
         CalcMatrices();
     UploadMatrices(&dmaTag);
     for (int i = 0; i < buffer->partCount; i++) {
-        int material = buffer->parts[i].material;
-        material = materialPals[palette]->materials[material];
+        int material = GetMaterialPalEntry(palette, buffer->parts[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;
@@ -259,8 +263,7 @@ int VIRaster::DrawPrimBufferPackVU(int index, int palette, float blend, unsigned
         CalcMatrices();
     UploadMatrices(&dmaTag);
     for (int i = 0; i < buffer->partCount; i++) {
-        int material = buffer->parts[i].material;
-        material = materialPals[palette]->materials[material];
+        int material = GetMaterialPalEntry(palette, buffer->parts[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;
@@ -273,6 +276,9 @@ int VIRaster::DrawPrimBufferPackVU(int index, int palette, float blend, unsigned
     return sorted;
 }
 
+#ifdef NONMATCHING
+// 165 of 166: the branch behind `flags & 1` is bnezl here and bnez in retail; the rest is the same. Tried: other forms of the condition,
+// of the tag, of the loop and of the early return.
 int VIRaster::DrawPrimBufferPackVUNC(int index, int colors, int palette, unsigned int flags)
 {
     VIPrimBuffer *buffer = primBuffers[index];
@@ -294,8 +300,7 @@ int VIRaster::DrawPrimBufferPackVUNC(int index, int colors, int palette, unsigne
     }
     UploadMatrices(&dmaTag);
     for (int i = 0; i < tint->partCount; i++) {
-        int material = tint->parts[i].material;
-        material = materialPals[palette]->materials[material];
+        int material = GetMaterialPalEntry(palette, tint->parts[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;
@@ -307,6 +312,7 @@ int VIRaster::DrawPrimBufferPackVUNC(int index, int colors, int palette, unsigne
     FlushDMABufferIfFull();
     return sorted;
 }
+#endif
 
 int VIRaster::DrawPrimBuffer(int index, int colors, int palette, unsigned int flags)
 {

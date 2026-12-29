@@ -8,6 +8,7 @@ public:
 class VIStringTable {
 public:
     unsigned short *GetString(int id, int language);
+    unsigned short *Get(int id) { return GetString(id, language); }
 
     char pad0[0x30];
     int language;               // 0x30
@@ -72,13 +73,10 @@ const unsigned short *VIUIWindow::T(const unsigned short *text)
     return text;
 }
 
-#ifdef NONMATCHING
-// Retail does not make the GetString call a tail call.
 unsigned short *VIUIWindow::T(unsigned short id)
 {
-    return strings->GetString(id, strings->language);
+    return strings->Get(id);
 }
-#endif
 
 void VIUIWindow::ResetTickPulse()
 {

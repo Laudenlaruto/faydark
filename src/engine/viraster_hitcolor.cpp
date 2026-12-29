@@ -40,7 +40,9 @@ public:
 };
 
 #ifdef NONMATCHING
-// 317/382: retail keeps other addresses in registers (it needs one more use of segment before the addresses of v and inverse).
+// 317/382 without registers. In retail the address of v gets no register: segment (s6) is allocated before colorB (s7) and colorC (fp), which takes
+// 8 counted uses of segment where this has 7, and the address of plane is used three times (s1) where this has two. Tried: 300 forms of the
+// differences, of v and of the rows, 288 of the colour's stores.
 int VIRaster::CalcHitColor(VIPickSegment &segment, VIVect3 &a, VIVect3 &b, VIVect3 &c, VIColor32 &colorA, VIColor32 &colorB, VIColor32 &colorC)
 {
     VIVect3 d;

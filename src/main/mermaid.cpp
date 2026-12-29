@@ -63,11 +63,11 @@ void Mermaid::msg_run()
             setState(3);
         break;
     case 8:
-        if (!(*(unsigned short *)((char *)&animation + 6) & 0x10))
+        if (!(animation.status & 0x10))
             setState(0);
         break;
     case 10:
-        if (*(unsigned short *)((char *)&animation + 6) & 0x80)
+        if (animation.status & 0x80)
             objectRemoveFromRunList(this);
         break;
     }

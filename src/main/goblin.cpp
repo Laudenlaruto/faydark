@@ -38,9 +38,9 @@ Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
     flags64 |= 0x40000LL;
     active = 0;
     state = 0;
-    *(int *)((char *)this + 0x3D0) = 0;
-    *(int *)((char *)this + 0x470) = 0;
-    *(int *)((char *)this + 0x474) = 0;
+    f3D0 = 0;
+    f470 = 0;
+    f474 = 0;
     f3CC = (unsigned short)(eRand() % 5);
     if (f3CC == 3)
         f3CC = 0;
@@ -325,10 +325,10 @@ void Goblin::setState(int newState)
             animAddOneShot(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 0.1f, 8);
         } else {
             if (f3E0)
-                *((char *)this + 0x3D4) = 1;
+                f3D4 = 1;
             if ((eRand() & 3) == 0)
-                *((char *)this + 0x3D4) = 0;
-            if (*((char *)this + 0x3D4))
+                f3D4 = 0;
+            if (f3D4)
                 animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
             else
                 animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
@@ -350,7 +350,7 @@ void Goblin::setState(int newState)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
         break;
     case 8:
-        if (state == 9 || (state == 6 && (*(unsigned short *)((char *)this + 0x126) & 8))) {
+        if (state == 9 || (state == 6 && (animation.status & 8))) {
             newState = state;
         } else if (hurtFlags & 0x3C0000) {
             short d = hurtDir - heading;
@@ -375,7 +375,7 @@ void Goblin::setState(int newState)
                 if ((found[i]->flags & 0x68) == 0x28)
                     n++;
             if (n >= 3)
-                *(int *)((char *)this + 0x470) = 1;
+                f470 = 1;
         }
         if (!(flags & 2)) {
             flags &= ~1;

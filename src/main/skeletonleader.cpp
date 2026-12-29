@@ -24,14 +24,14 @@ void Skeleton::findLeader()
             continue;
         if (found[i] == this)
             continue;
-        if (*(int *)((char *)found[i] + 0x3C4))
+        if (((Skeleton *)found[i])->f3C4.first)
             continue;
         if (bIsCircular((Skeleton *)found[i], this))
             continue;
         Point3 d;
         d.x = found[i]->pos.x - pos.x;
         d.y = found[i]->pos.y - pos.y;
-        d.z = (found[i]->pos.z + *(float *)((char *)found[i] + 0x20) * 0.5f) - (pos.z + *(float *)((char *)this + 0x20) * 0.5f);
+        d.z = (found[i]->pos.z + found[i]->height * 0.5f) - (pos.z + height * 0.5f);
         short a = 0x4000 - iatan2(d.x, d.y);
         if ((unsigned)(a - 1) >= 0x1FFF) {
             if (a >= 0)
@@ -46,8 +46,8 @@ void Skeleton::findLeader()
         }
     }
     if (leader) {
-        listOnewayLink((ListHead *)((char *)leader + 0x3C4), (ListHead *)this, this);
-        listOnewayLink((ListHead *)((char *)this + 0x3C0), (ListHead *)leader, leader);
+        listOnewayLink(&leader->f3C4, (ListHead *)this, this);
+        listOnewayLink(&f3C0, (ListHead *)leader, leader);
     }
 }
 
@@ -57,7 +57,7 @@ void Skeleton::findLeader()
 void Skeleton::followLeader()
 {
     Point3 move(0.0f, 0.0f, 0.0f);
-    ListNode *node = *(ListNode **)((char *)this + 0x3C0);
+    ListNode *node = f3C0.first;
     if (node) {
         Skeleton *leader = (Skeleton *)node->object;
         Point3 spot = leader->pos;

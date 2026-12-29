@@ -246,10 +246,10 @@ void DustDevil::msg_run()
 // per-player ints at 0x470 is still 0.
 int MummyKing::bSpawnSnake()
 {
-    if (*(int *)((char *)this + 0x46C) >= stunStart)
+    if (f46C >= stunStart)
         return 0;
     for (int i = 0; i < nmPlayers; i++) {
-        if (*(int *)((char *)this + 0x470 + i * 4) == 0)
+        if (!f470[i].first)
             return 1;
     }
     return 0;
@@ -259,10 +259,10 @@ int MummyKing::bSpawnSnake()
 int MummyKing::bSpawnMummy()
 {
     for (int i = 0; i < nmPlayers; i++) {
-        if (*(int *)((char *)this + 0x454 + i * 4) == 0)
+        if (!f454[i].first)
             return 1;
     }
-    return *(int *)((char *)this + 0x464) == 0;
+    return !f464.first;
 }
 
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
@@ -272,7 +272,7 @@ void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *pa
 void MummyKing::msg_draw()
 {
     _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
-    int attachment = *(int *)((char *)this + 0x3C0);    // the resource index of the attachment, its texture follows
+    int attachment = weapon;    // the resource index of the attachment, its texture follows
     if (attachment)
         modelDrawAttachment((_modelHeader *)resources[attachment].anim, (_texture *)resources[attachment + 1].anim, 0,
                             (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
@@ -301,12 +301,12 @@ void MummyKing::msg_trigger(int id)
         soundResetStream(0);
         soundStartMusic("mx_boss_act3_mumking_l.vag", 0x103);
     } else if (id == 0) {
-        if (*(int *)((char *)this + 0x3C0)) {
+        if (weapon) {
             fxWeaponToDust((_modelHeader *)resources[1].anim, (_modelHeader *)resources[14].anim, &animation, pos, heading,
                            speedScale, 0.0f, 0);
-            *(int *)((char *)this + 0x3C0) = 0;
+            weapon = 0;
         } else {
-            *(int *)((char *)this + 0x3C0) = 0xE;
+            weapon = 0xE;
             fxWeaponToSparkles((_modelHeader *)resources[1].anim, (_modelHeader *)resources[14].anim, &animation, pos, heading,
                                speedScale, 0.0f, 0);
         }

@@ -288,6 +288,9 @@ public:
     int unknown0[2208];
 };
 
+// Every matrix of this file is read by the number of its row: retail compares with the 3 of Row(transform, 3) in a switch.
+static inline VIVect4 &Row(VIMatrix44 &m, int i) { return m.row[i]; }
+
 class VISpellEventDriver : public VILNode {
 public:
     VISpellEventDriver(VISpellEffectDriver *effect, VISpellEventList *list, int target, VIScene *scene);
@@ -411,7 +414,7 @@ int VISpellEventDriver::ProcessCreateSprite(VISpellActiveEvent *active, bool fir
                 else
                     sprite->CalcSlotWorldTransform((VICSpriteNodeID)(event->flags & 0xFFFF), actor, *scene, transform);
                 transform.ConvertToEulerZXY(hpr);
-                scene->SetActorLocation(active->actor, VIVect3(transform.row[3].x, transform.row[3].y, transform.row[3].z));
+                scene->SetActorLocation(active->actor, VIVect3(Row(transform, 3).x, Row(transform, 3).y, Row(transform, 3).z));
                 scene->SetActorHPR(active->actor, hpr);
             }
         }
@@ -440,7 +443,7 @@ int VISpellEventDriver::ProcessCreateSound(VISpellActiveEvent *active, bool firs
                 else
                     sprite->CalcSlotWorldTransform((VICSpriteNodeID)(event->flags & 0xFFFF), actor, *scene, transform);
                 CopyRotation(rotation, transform);
-                scene->SetActorLocation(active->actor, VIVect3(transform.row[3].x, transform.row[3].y, transform.row[3].z));
+                scene->SetActorLocation(active->actor, VIVect3(Row(transform, 3).x, Row(transform, 3).y, Row(transform, 3).z));
             }
         }
     }
@@ -509,7 +512,7 @@ int VISpellEventDriver::ProcessCreateEmitter(VISpellActiveEvent *active, bool fi
                             active->fA0 += VI_2PI;
                         transform.Mul(turned, position);
                     } else {
-                        position = VIVect3(transform.row[3].x, transform.row[3].y, transform.row[3].z);
+                        position = VIVect3(Row(transform, 3).x, Row(transform, 3).y, Row(transform, 3).z);
                     }
                     CopyRotation(rotation, transform);
                     active->emitter->SetLocation(position);
@@ -529,7 +532,7 @@ int VISpellEventDriver::ProcessCreateEmitter(VISpellActiveEvent *active, bool fi
                     scene->GetActorTransform(actor, transform);
                 else
                     sprite->CalcSlotWorldTransform((VICSpriteNodeID)(active->attractor & 0xFFFF), actor, *scene, transform);
-                active->emitter->SetAttractor(VIVect3(transform.row[3].x, transform.row[3].y, transform.row[3].z), active->attraction);
+                active->emitter->SetAttractor(VIVect3(Row(transform, 3).x, Row(transform, 3).y, Row(transform, 3).z), active->attraction);
             }
         } else {
             active->emitter->ClearAttractor();
@@ -563,32 +566,32 @@ int VISpellEventDriver::ProcessLightningEvent()
         switch ((unsigned char)event->value) {
         case 0:
             GetNodeTransform(source, (VICSpriteNodeID)0, transform);
-            from[0] = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+            from[0] = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
             break;
         case 1:
             GetNodeTransform(source, (VICSpriteNodeID)1, transform);
-            from[0] = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+            from[0] = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
             break;
         case 2:
             GetNodeTransform(source, (VICSpriteNodeID)0, transform);
-            first = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+            first = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
             GetNodeTransform(source, (VICSpriteNodeID)1, transform);
-            second = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+            second = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
             from[0] = first;
             from[0] += second;
             from[0] *= 0.5f;
             break;
         case 3:
             GetNodeTransform(source, (VICSpriteNodeID)0, transform);
-            from[0] = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+            from[0] = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
             GetNodeTransform(source, (VICSpriteNodeID)1, transform);
-            from[1] = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+            from[1] = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
             break;
         }
         GetNodeTransform(target, (VICSpriteNodeID)0, transform);
-        first = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+        first = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
         GetNodeTransform(target, (VICSpriteNodeID)1, transform);
-        second = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+        second = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
         to = first;
         to += second;
         to *= 0.5f;
@@ -632,8 +635,6 @@ int VISpellEventDriver::ProcessLightningEvent()
     return 0;
 }
 
-#ifdef NONMATCHING
-// 1334/1336: the constant of the switch's last case is in another register.
 // from -1 to 1, mostly near 0
 static inline float RandomSpread()
 {
@@ -642,6 +643,8 @@ static inline float RandomSpread()
     return ((float)a - (float)b) * (1.0f / 2147483648.0f);
 }
 
+
+// The spell that is on its way: where it is, how its particles, lights and models lie round it, and its end.
 int VISpellEventDriver::ProcessProjectileEvent()
 {
     VIMatrix44 transform;
@@ -667,7 +670,7 @@ int VISpellEventDriver::ProcessProjectileEvent()
         if (!scene->GetActorSpritePtr(target))
             return -1;
         GetNodeTransform(target, (VICSpriteNodeID)4, transform);
-        first = goal = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+        first = goal = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
         to = active->f14;
         to -= goal;
         float total = (goal - active->f20).Magnitude();
@@ -680,14 +683,14 @@ int VISpellEventDriver::ProcessProjectileEvent()
         side.Normalize();
         up.Normalize();
         ahead.Normalize();
-        transform.row[0].Set(side.x, side.y, side.z, 0.0f);
-        transform.row[1].Set(up.x, up.y, up.z, 0.0f);
-        transform.row[2].Set(ahead.x, ahead.y, ahead.z, 0.0f);
+        Row(transform, 0).Set(side.x, side.y, side.z, 0.0f);
+        Row(transform, 1).Set(up.x, up.y, up.z, 0.0f);
+        Row(transform, 2).Set(ahead.x, ahead.y, ahead.z, 0.0f);
         scale = left * 0.6f <? 1.0f;
-        transform.row[3][0] = active->f14.x;
-        transform.row[3][1] = active->f14.y;
-        transform.row[3][2] = active->f14.z;
-        transform.row[3].w = 1.0f;
+        Row(transform, 3)[0] = active->f14.x;
+        Row(transform, 3)[1] = active->f14.y;
+        Row(transform, 3)[2] = active->f14.z;
+        Row(transform, 3).w = 1.0f;
         switch ((active->event->flags >> 8) & 15) {
         case 0:
             if (!active->secondEmitter && active->secondActor < 0) {
@@ -828,15 +831,15 @@ int VISpellEventDriver::ProcessProjectileEvent()
                 up.Normalize();
                 ahead.Normalize();
                 look.Identity();
-                look.row[0][0] = side.x;
-                look.row[0][1] = side.y;
-                look.row[0][2] = side.z;
-                look.row[1][0] = up.x;
-                look.row[1][1] = up.y;
-                look.row[1][2] = up.z;
-                look.row[2][0] = ahead.x;
-                look.row[2][1] = ahead.y;
-                look.row[2][2] = ahead.z;
+                Row(look, 0)[0] = side.x;
+                Row(look, 0)[1] = side.y;
+                Row(look, 0)[2] = side.z;
+                Row(look, 1)[0] = up.x;
+                Row(look, 1)[1] = up.y;
+                Row(look, 1)[2] = up.z;
+                Row(look, 2)[0] = ahead.x;
+                Row(look, 2)[1] = ahead.y;
+                Row(look, 2)[2] = ahead.z;
                 look.ConvertToEulerZXY(hpr);
             }
             if (active->actor >= 0)
@@ -858,8 +861,6 @@ int VISpellEventDriver::ProcessProjectileEvent()
     }
     return 0;
 }
-
-#endif
 
 // for a matrix that only turns and moves
 static inline void Invert(VIMatrix44 &to, const VIMatrix44 &from)
@@ -931,19 +932,19 @@ int VISpellEventDriver::NewPlayTargetProjectile(VISpellEvent *event)
                 switch ((unsigned char)event->flags) {
                 case 0:
                     GetNodeTransform(target, (VICSpriteNodeID)0, transform);
-                    created->f14 = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+                    created->f14 = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
                     created->f5C[0].Set(0.0f, 0.0f, 0.0f);
                     break;
                 case 1:
                     GetNodeTransform(target, (VICSpriteNodeID)1, transform);
-                    created->f14 = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+                    created->f14 = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
                     created->f5C[0].Set(0.0f, 0.0f, 0.0f);
                     break;
                 case 2:
                     GetNodeTransform(target, (VICSpriteNodeID)0, transform);
-                    first = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+                    first = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
                     GetNodeTransform(target, (VICSpriteNodeID)1, transform);
-                    second = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+                    second = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
                     created->f14 = first;
                     created->f14 += second;
                     created->f14 *= 0.5f;
@@ -951,9 +952,9 @@ int VISpellEventDriver::NewPlayTargetProjectile(VISpellEvent *event)
                     break;
                 case 3:
                     GetNodeTransform(target, (VICSpriteNodeID)0, transform);
-                    first = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+                    first = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
                     GetNodeTransform(target, (VICSpriteNodeID)1, transform);
-                    second = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+                    second = VIVect3(Row(transform, 3)[0], Row(transform, 3)[1], Row(transform, 3)[2]);
                     created->f14 = first;
                     created->f14 += second;
                     created->f14 *= 0.5f;

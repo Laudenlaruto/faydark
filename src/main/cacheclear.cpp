@@ -752,7 +752,7 @@ if (x1 < 0) x1 = 0; if (y1 < 0) y1 = 0; if (x2 > 640) x2 = 640; if (y2 >= 448) y
 }
 
 // The texture of a lump entry (lumpInitNames has made `offset` a pointer).
-inline _texture *lumpTexture(void *lump, char *name) { return (_texture *)lumpFind(lump, name)->offset; }
+#define lumpTexture(lump, name) ((_texture *)lumpFind(lump, name)->offset)
 extern const char D_00463548[];     // "interfac.lmp"
 extern const char D_00463558[];     // "%stopleft.tex"
 extern const char D_00463568[];     // "%stopright.tex"
@@ -768,77 +768,66 @@ extern const char D_004840C0[];     // "btile"
 extern const char D_004840C8[];     // "ctile"
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 
-#ifdef NONMATCHING
-// Draft, 141/388 aligned, 0x4C bytes short (same FAKEMATCH caveat as above; read from the m2c output, whose last arguments of the
-// textureDrawSuperColor calls are partly lost, so the scissor values passed there are a guess). Draws a frame of
-// interface tiles ("tile", "btile" or "ctile" by `kind`) around the rectangle (x, y, w, h): the four corners, the edges
-// repeated along the sides and (unless `noCenter`) the centre tile repeated over the inside; `skipEdges` leaves out
-// the corners and edges.
+// Draws a frame of interface tiles ("tile", "btile" or "ctile" by `kind`) around the rectangle (x, y, w, h): the four corners, the edges repeated along
+// the sides and (unless `noCenter`) the centre tile repeated over the inside; `skipEdges` leaves out the corners and edges. Every tile is cut off at the
+// rectangle that it belongs to.
 void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, int kind, int noCenter, int skipEdges)
 {
     if (GLISTSIZE - (glistp - gstart) < 3000)
         return;
     void *lump = lumpLoad((char *)D_00463548);
     const char *style;
-    switch (kind) {
-    case 2:
+    if (kind == 2)
         style = D_004840B8;
-        break;
-    case 1:
+    else if (kind == 1)
         style = D_004840C0;
-        break;
-    default:
+    else
         style = D_004840C8;
-        break;
-    }
-    char topleft[64], topright[64], botleft[64], botright[64], bot[64], top[64], left[64], right[64], center[64];
+    char topleft[64], topright[64], botleft[64], botright[64], bot[64], top[64], left[64], rightName[64], center[64];
     sprintf(topleft, D_00463558, style);
     sprintf(topright, D_00463568, style);
     sprintf(botleft, D_00463578, style);
     sprintf(botright, D_00463588, style);
     sprintf(left, D_00463598, style);
-    sprintf(right, D_004635A8, style);
+    sprintf(rightName, D_004635A8, style);
     sprintf(bot, D_004635B8, style);
     sprintf(top, D_004635C8, style);
     sprintf(center, D_004635D8, style);
     int c = lumpTexture(lump, topleft)->width;
     int inner = c * 2;
+    int tw, th;
     if (!skipEdges) {
-        int bottom = y + h;
-        int xr = x + w - c;
-        int yb = bottom - c;
-        _textureDrawColor(lumpTexture(lump, botleft), x, yb - 1, a, color);
-        _textureDrawColor(lumpTexture(lump, botright), xr, yb - 1, a, color);
+        _textureDrawColor(lumpTexture(lump, botleft), x, y + h - c - 1, a, color);
+        _textureDrawColor(lumpTexture(lump, botright), x + w - c, y + h - c - 1, a, color);
         _textureDrawColor(lumpTexture(lump, topleft), x, y - 1, a, color);
-        _textureDrawColor(lumpTexture(lump, topright), xr, y - 1, a, color);
+        _textureDrawColor(lumpTexture(lump, topright), x + w - c, y - 1, a, color);
         for (int i = 0; i < w - inner; i += c) {
-            textureDrawSuperColor(lumpTexture(lump, top), x + c + i, y, a, color, 0, 0, 0x280, yb, 0, 0);
-            textureDrawSuperColor(lumpTexture(lump, bot), x + c + i, yb, a, color, 0, 0, 0x280, bottom, 0, 0);
+            textureDrawSuperColor(lumpTexture(lump, top), x + i + c, y, a, color, x, y, x + w - c, y + h - c, 0, 0);
+            textureDrawSuperColor(lumpTexture(lump, bot), x + i + c, y + h - c, a, color, x, y, kind == 2 ? x + w - c + 4 : x + w - c, y + h, 0, 0);
         }
         for (int i = 0; i < h - inner; i += c) {
-            textureDrawSuperColor(lumpTexture(lump, left), x, y + c + i, a, color, 0, 0, 0x280, bottom - c, 0, 0);
-            textureDrawSuperColor(lumpTexture(lump, right), x + w - c, y + c + i, a, color, 0, 0, 0x280, bottom - c,
-                                  0, 0);
+            textureDrawSuperColor(lumpTexture(lump, left), x, y + i + c, a, color, x, y, x + w, y + h - c, 0, 0);
+            textureDrawSuperColor(lumpTexture(lump, rightName), x + w - c, y + i + c, a, color, x, y, x + w, y + h - c, 0, 0);
         }
     }
     _texture *tile = lumpTexture(lump, center);
-    int tw = tile->width;
-    int th = tile->height;
+    tw = tile->width;
+    th = tile->height;
     if (!noCenter) {
         if (kind == 2) {
-            int inset = c - 0x19;
-            for (int j = 0; j <= h - inner + 0x32; j += th)
-                for (int i = 0; i < w - inner + 0x34; i += tw)
-                    textureDrawSuperColor(tile, x + inset + i, y + (c - 0x1A) + j, a, color, 0, 0, 0x280,
-                                          (y + h) - (c - 0x1A), 0, 0);
+            int dx = c - 25;
+            int dy = c - 26;
+            for (int j = 0; j <= h - inner + 50; j += th) {
+                for (int i = 0; i < w - inner + 52; i += tw)
+                    textureDrawSuperColor(tile, x + dx + i, y + dy + j, a, color, x, y, x + w - dx + 1, y + h - dy, 0, 0);
+            }
         } else {
             for (int j = 0; j < h - inner; j += th)
                 for (int i = 0; i < w - inner; i += tw)
-                    textureDrawSuperColor(tile, x + c + i, y + c + j, a, color, 0, 0, 0x280, (y + h) - c, 0, 0);
+                    textureDrawSuperColor(tile, x + c + i, y + c + j, a, color, x, y, x + w - c, y + h - c, 0, 0);
         }
     }
 }
-#endif
 
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern UncompEntry *uncompMapEnd[];     // &D_006E5E84: the page list heads, 8 bytes per page
@@ -902,6 +891,263 @@ void putBlock(_texture *t, Packet *p, struct uncompMap ***prevLinkArg, int **pre
     uncompSpin++;
     if (uncompSpin >= 0x500)
         uncompSpin = 0;
+}
+#endif
+
+#ifdef NONMATCHING
+extern char clearing;
+extern char texturesAreDecompressing;
+extern int engineFullFrameMode;
+int vqDecompress(_texture *t, int page);
+extern "C" int SleepThread(void);
+
+// An entry of the table for the short codes: the symbol and the length of the code that the next eight bits start with (0 = a longer one).
+struct ShortCode {
+    short symbol;
+    short length;
+};
+#define SHORT_CODES ((ShortCode *)0x70003800)       // in the scratchpad
+
+// The frame has used up its time (H-blank counter of the engine), unless somebody waits for the buffer.
+static inline int late()
+{
+    unsigned limit = engineFullFrameMode ? 17654 : 8264;
+    return *(volatile unsigned *)0x10000000 > limit;
+}
+static inline int outOfTime(unsigned full, unsigned half)
+{
+    if (textureUncompBufferLocked)
+        return 0;
+    if (clearing)
+        return 0;
+    unsigned limit = engineFullFrameMode ? full : half;
+    return *(volatile unsigned *)0x10000000 > limit;
+}
+
+static inline int idle() { return decodeQHead == decodeQTail || textureUncompBufferLocked || clearing; }
+static inline int mustWait()
+{
+    if (decodeQHead == decodeQTail)
+        return 1;
+    if (textureUncompBufferLocked)
+        return 1;
+    if (clearing)
+        return 1;
+    unsigned limit = !engineFullFrameMode ? 8264 : 17654;
+    return *(volatile unsigned *)0x10000000 > limit;
+}
+// A GIF tag for `size` quadwords of image data.
+static inline void openImage(Packet &p, int size, int eop, int flg)
+{
+    ((unsigned long *)p.cur)[0] = size | (eop << 15) | ((unsigned long)flg << 58);
+    ((unsigned long *)p.cur)[1] = 0;
+    p.cur += 4;
+}
+
+// Draft (complete, 691 of retail's 697 instructions): retail reads the packet's end from the stack once per GIF tag and keeps it in registers, here the
+// address of the packet is kept in one instead (from 0x16fb2c on).
+// The decompression thread: takes textures from the ring decodeQ and unpacks them into the decompression ring as chains of GS packets, as long as the
+// frame leaves time for it; then it sleeps until texProcessDecompress wakes it, and goes on where it was. A texture that is packed the other way
+// (flag 1) is left to vqDecompress. This one's data: a pointer to the palette (256 colours), what each texel is often followed by (8 texels for each of the
+// 256), and the Huffman tables; then rectangles of blocks (four bytes: from x, y to x, y in blocks of 16 by 16), each with a pointer to the bits of
+// every block, up to a -1.
+#define OPEN_GIF(p) (((unsigned long *)p.cur)[0] = (1UL << 60) | (1UL << 15), ((unsigned long *)p.cur)[1] = 0xE, p.gif = p.cur, p.cur += 4)
+#define SET_REG(p, reg, data) (((unsigned long *)p.cur)[0] = (data), ((unsigned long *)p.cur)[1] = (reg), p.cur += 4)
+#define CLOSE_GIF(p) p.closeGif()
+#define OPEN_IMAGE(p, size, eop, flg) \
+    (((unsigned long *)p.cur)[0] = (size) | ((eop) << 15) | ((unsigned long)(flg) << 58), ((unsigned long *)p.cur)[1] = 0, p.cur += 4)
+
+void texDecompressThread(void *)
+{
+    static int x1, y1, x2, y2, y;
+    static const signed char tab[5] = { -1, -16, -17, -15, -2 };    // from which of the texels before a texel is copied
+    int *prevTag;
+    struct uncompMap **prevLink;
+    int data;
+    Packet pk;
+    signed char *src = 0;
+    pk.cur = (unsigned *)0x70000000;
+    SleepThread();
+    unsigned char *next = 0;
+    short *symbols = 0;
+    int *offsets = 0;
+    int *limits = 0;
+    int open = 0;
+    while (1) {
+        while (mustWait()) {
+            if (decodeQHead == decodeQTail || textureUncompBufferLocked || clearing)
+                texturesAreDecompressing = 0;
+            SleepThread();
+        }
+        _texture *t = decodeQ[decodeQTail].tex;
+        int page = decodeQ[decodeQTail].arg;
+        if (!t || t->data) {
+            decodeQTail = (decodeQTail + 1) & 0x3F;
+            continue;
+        }
+        if (t->flags & 1) {
+            if (vqDecompress(t, page))
+                decodeQTail = (decodeQTail + 1) & 0x3F;
+            continue;
+        }
+        if (!texDecodeStarted) {
+            pk.cur = (unsigned *)0x70000000;
+            open = 0;
+            int tries = 0;
+            int spin = uncompSpin;
+            for (int i = (((unsigned short)t->size6 * 16 + 0xFFF) >> 12) + 4; i > 0; i--) {
+                while (uncompMap[spin].owner && uncompMap[spin].owner->drawFrame > drawFrameNm - 3) {
+                    spin++;
+                    if (spin >= 0x500)
+                        spin = 0;
+                    if (tries++ >= 0x4FF)
+                        goto next;
+                }
+                _texture *old = uncompMap[spin].owner;
+                if (old) {
+                    UncompEntry *e = &uncompMap[(old->data - uncompCache) >> 12];
+                    old->data = 0;
+                    while (e) {
+                        e->owner = 0;
+                        e = e->next;
+                    }
+                }
+                spin++;
+                if (spin >= 0x500)
+                    spin = 0;
+                if (tries++ >= 0x4FF)
+                    goto next;
+            }
+            texturesAreDecompressing = 1;
+            src = (signed char *)t->tableAt;
+            OPEN_GIF(pk);
+            SET_REG(pk, 80, 0x1000000000000);
+            SET_REG(pk, 81, 0);
+            SET_REG(pk, 82, 0x1000000010);
+            SET_REG(pk, 83, 0);
+            CLOSE_GIF(pk);
+            OPEN_IMAGE(pk, 64, 1, 2);
+            prevTag = &data;
+            prevLink = 0;
+            unsigned char *tables = *(unsigned char **)src;
+            src += 4;
+            memcpy(pk.cur, tables, 1024);
+            pk.cur += 256;
+            next = tables + 1024;
+            symbols = (short *)(tables + 3076);
+            offsets = (int *)(tables + 3076 + *(int *)(tables + 3072) * 2);
+            limits = offsets + 18;
+            OPEN_GIF(pk);
+            SET_REG(pk, 80, (long)((t->width + 127) >> 7) << 48);
+            CLOSE_GIF(pk);
+            texDecodeStarted = t;
+        }
+        for (int i = 0; i < 256; i++) {
+            int length, code;
+            for (length = 1; length <= 8; length++) {
+                code = i >> (8 - length);
+                if (code <= limits[length])
+                    break;
+            }
+            if (length <= 8) {
+                SHORT_CODES[i].length = length;
+                SHORT_CODES[i].symbol = symbols[code + offsets[length]];
+            } else {
+                SHORT_CODES[i].symbol = 0;
+                SHORT_CODES[i].length = 0;
+            }
+        }
+        while (!outOfTime(18780, 9390)) {
+            if (!open) {
+                if (*src == -1)
+                    break;
+                x1 = src[0];
+                y1 = src[1];
+                x2 = src[2];
+                y2 = src[3];
+                src += 4;
+                open = 1;
+                OPEN_GIF(pk);
+                SET_REG(pk, 82, (long)((x2 - x1) * 8 + 8) | ((long)((y2 - y1) * 8 + 8) << 32));
+                SET_REG(pk, 81, ((long)(x1 * 8) << 32) | ((long)(y1 * 8) << 48));
+                SET_REG(pk, 83, 0);
+                CLOSE_GIF(pk);
+                OPEN_IMAGE(pk, (y2 - y1 + 1) * 2048 * (x2 - x1 + 1) / 128, 1, 2);
+                y = y1;
+            }
+            int stride = (x2 - x1) * 8 + 8;
+            while (!outOfTime(17654, 8264)) {
+                unsigned *out = pk.cur;
+                pk.cur = (unsigned *)((char *)out + ((x2 - x1) * 256 + 256));
+                for (int x = 0; x <= x2 - x1; x++) {
+                    unsigned char block[256];
+                    unsigned short *bits = *(unsigned short **)src;
+                    src += 4;
+                    int at = 0;
+                    int last = 0;
+                    for (int n = 0; n < 256; n++) {
+                        unsigned short *w = &bits[at >> 4];
+                        unsigned v = (unsigned)(w[0] << 16 | w[1]) << (at & 15);
+                        v >>= 16;
+                        short *symbol;
+                        if (SHORT_CODES[v >> 8].length) {
+                            at += SHORT_CODES[v >> 8].length;
+                            symbol = &SHORT_CODES[v >> 8].symbol;
+                        } else {
+                            for (int length = 9; ; length++) {
+                                int code = v >> (16 - length);
+                                if (code <= limits[length]) {
+                                    at += length;
+                                    symbol = &symbols[code + offsets[length]];
+                                    break;
+                                }
+                            }
+                        }
+                        int texel = *symbol;
+                        if (texel >= 256) {
+                            if (texel >= 261)
+                                texel = next[last * 8 + texel - 261];
+                            else
+                                texel = block[n + tab[texel - 256]];
+                        }
+                        block[n] = texel;
+                        last = texel;
+                    }
+                    int k = 0;
+                    for (int r = 0; r < 8; r++) {
+                        unsigned char *d = (unsigned char *)out + (x * 8 + r * stride) * 4;
+                        for (int m = 0; m < 8; m++) {
+                            d[0] = block[unscrambleTable[k++]];
+                            d[1] = block[unscrambleTable[k++]];
+                            d[2] = block[unscrambleTable[k++]];
+                            d[3] = block[unscrambleTable[k++]];
+                            d += 4;
+                        }
+                    }
+                }
+                int end = 0;
+                if (y == y2 && *src == -1)
+                    end = 1;
+                while ((int)pk.cur - 0x70000000 > 0x1000)
+                    putBlock(t, &pk, &prevLink, &prevTag, end);
+                y++;
+                if (y > y2) {
+                    open = 0;
+                    break;
+                }
+            }
+        }
+        if (!open && *src == -1) {
+            while ((int)pk.cur - 0x70000000 > 0)
+                putBlock(t, &pk, &prevLink, &prevTag, 1);
+        }
+        if (!open && *src == -1) {
+            t->data = (char *)data;
+            *prevLink = 0;
+            texDecodeStarted = 0;
+        }
+next:;
+    }
 }
 #endif
 

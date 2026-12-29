@@ -16,7 +16,11 @@ struct InventoryState {
     int f20;                    // 0x20: likewise
     int f24;                    // 0x24: cleared by inventoryReset
     int f28;                    // 0x28: cleared when the screen is opened
+#ifdef INVENTORY_STONE
+    int f2C;                    // 0x2C: the cursor blends to its new place while set (shop updateCursor)
+#else
     char pad2C[0x30 - 0x2C];
+#endif
     int f30;                    // 0x30: a sub-menu is open (the back button closes it first)
     int f34;                   // 0x34: the player this screen belongs to (-1 at start)
     int f38;                    // 0x38: the player again (inventoryUnpack)
@@ -26,7 +30,7 @@ struct InventoryState {
     float f48;                  // 0x48: y of the anchor (200)
     int f4C;                    // 0x4C: 2 at start
     int f50;                    // 0x50: 5 when the screen is left for the next one (inventoryExit)
-#ifdef INVENTORY_STONE          // shopgrid.cpp
+#ifdef INVENTORY_STONE          // shopgrid.cpp, shopdaemon.cpp
     int f54;                    // 0x54: the row the shop's menu goes back to (shopInventoryGridRun)
 #else
     char pad54[0x58 - 0x54];

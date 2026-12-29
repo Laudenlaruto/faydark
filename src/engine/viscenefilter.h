@@ -6,6 +6,9 @@ class VIScene;
 
 class VISceneFilter {
 public:
+#ifdef VISCENEFILTER_CTOR
+    VISceneFilter();
+#endif
     int Init();
     int Init(int a);
 #ifdef VISCENEFILTER_TABLE       // set by the files that define a filter

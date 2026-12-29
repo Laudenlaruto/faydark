@@ -7,7 +7,7 @@ inline float lengthSq(const Point3 &a) { return a.x * a.x + a.y * a.y + a.z * a.
 // Links the knight to its horse (the list at 0x3C0, one way) and sets bit 0 of its flags.
 void UndeadKnight::setHorse(Nightmare *horse)
 {
-    ListHead *list = (ListHead *)((char *)this + 0x3C0);
+    ListHead *list = &this->horse;
     listDestroy(list);
     listOnewayLink(list, (ListHead *)horse, horse);
     flags |= 1;
@@ -253,7 +253,7 @@ void UndeadKnight::setState(int newState)
         UndeadKnightClone *c = new (blockAlloc(0xA90)) UndeadKnightClone(at, h, 0);
         if (c) {
             c->flags |= 2;
-            listOnewayLink((ListHead *)((char *)this + 0x3C4), (ListHead *)c, c);
+            listOnewayLink(&f3C4, (ListHead *)c, c);
         }
         animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 0.1f, 0x808);

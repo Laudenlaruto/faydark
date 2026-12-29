@@ -26,8 +26,8 @@ void VampireLord::msg_trigger(int id)
     } else if (id == 0) {
         if (processing & 8) {
             state = 0x16;
-            *(int *)((char *)this + 0x400) = stunStart;
-            *(int *)((char *)this + 0x3C8) = 0;
+            f400 = stunStart;
+            f3C8 = 0;
             for (int i = 0; i < 6; i++) {
                 unsigned short a = heading + i * 0x1555 - 0x3FFF;
                 a = a + (int)(eRand() % 12000) - 6000;
@@ -38,12 +38,12 @@ void VampireLord::msg_trigger(int id)
                 at += pos;
                 Critter *c = new (blockAlloc(sizeof(Critter))) Critter("bat", at, (short)(a + 0x801F), batParams);
                 if (c)
-                    listOnewayLink((ListHead *)((char *)this + 0x404), (ListHead *)c, c);
+                    listOnewayLink(&f404, (ListHead *)c, c);
             }
             animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
         } else {
-            *(int *)((char *)this + 0x3FC) = 1;
-            *(int *)((char *)this + 0x3F8) = stunStart + 0x78;
+            f3FC = 1;
+            f3F8 = stunStart + 0x78;
         }
     }
 }

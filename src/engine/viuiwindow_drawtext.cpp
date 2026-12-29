@@ -10,7 +10,9 @@ public:
 };
 
 #ifdef NONMATCHING
-// DrawTextInternal: 888/902 aligned without registers. Retail tests the first character before the loop, this has one jump to the test at its end.
+// DrawTextInternal: 888/902 aligned without registers. Retail has the three tests of the loop (the end, '|', the end behind it) twice, before the
+// loop and at its end. The compiler doubles a test only when no label stands in it; every form tried (60: while, for, do, the character in a
+// variable or declared in the condition, both ends in the condition) has one.
 // TickPulse is a second copy.
 float VIUIWindow::TickPulse() const
 {
