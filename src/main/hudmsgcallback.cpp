@@ -780,8 +780,9 @@ void hudFinishGold(void)
     }
 }
 
-#ifdef NONMATCHING
-// Draft, 285 of 287: retail loads the 0x80 of the fade before the loop's two other start values, ours after them.
+// An opacity is 0x80 at most.
+inline int capAlpha(int alpha) { return alpha > 0x80 ? 0x80 : alpha; }
+
 // Draws the gold of the screen: every gold number in flight (a flying number is pulled toward its
 // player's counter with a drag on its speed and fades after 43 frames), then each local player's gold, with commas, at its
 // counter (right-aligned for the right-hand players) while it is showing, and the coin icon under it.
@@ -800,7 +801,7 @@ void drawGold(void)
             goldNumber[i].vel += (goal - goldNumber[i].pos) * 0.006366f;
             goldNumber[i].vel -= goldNumber[i].vel * 0.0877659f;
             int v = 0x80 - (frameNm - goldNumber[i].frame) * 3;
-            int alpha = v > 0x80 ? 0x80 : v;
+            int alpha = capAlpha(v);
             alpha = alpha < 0 ? 0 : alpha;
             fontColor((alpha << 24) | 0x4080E4, -1, 0);
             fontPrint((int)goldNumber[i].pos.x, (int)goldNumber[i].pos.y, text, 100000);
@@ -834,7 +835,6 @@ void drawGold(void)
                 playerGoldy[p] - 10, 6, (goldAlpha[p] << 24) | 0x808080);
     }
 }
-#endif
 
 // Moves the gold: a number that has flown for 43 frames is added to its player's counter-up, and every counter-up pays an
 // eighth of what is left into the player's gold each frame.

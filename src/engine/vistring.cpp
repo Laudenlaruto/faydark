@@ -14,6 +14,12 @@ int strcasecmp(const char *, const char *);
 int strncasecmp(const char *, const char *, int);
 int strcmp(const char *, const char *);
 char *strcat(char *, const char *);
+int sprintf(char *to, const char *format, ...);
+
+extern const char *__VIAssertf_file;
+extern int __VIAssertf_line;
+void _VIAssert(const char *expression, const char *filename, int lineno);
+void _VIAssertf(int right, const char *format, ...);
 }
 
 template <class T> void VI_vsnprintf(T *dst, int n, const T *fmt, void *args);
@@ -405,13 +411,20 @@ int VIString::strcmp16(const unsigned short *a, const unsigned short *b)
     return r;
 }
 
-// The two conversions again, for the loops below: retail has them expanded in place there.
+// char8to16() again, for the loops below: retail has it expanded in place there.
+// Windows-1252 has letters and signs of its own at 0x80 to 0x9F.
+inline int InTable(unsigned char b)
+{
+    return b >= 0x80 && b < 0xA0;
+}
+
 inline unsigned short Widen(char c)
 {
-    unsigned char b = c;
-    if ((unsigned char)(b + 0x80) < 0x20)
-        return VIString::ConversionTable1252[b - 0x80];
-    return b;
+    int b = (unsigned char)c;
+    unsigned short wide = b;
+    if (InTable(b))
+        wide = VIString::ConversionTable1252[b - 0x80];
+    return wide;
 }
 
 unsigned short *VIString::str8to16(unsigned short *dst, unsigned int n, const char *src)
@@ -425,10 +438,7 @@ unsigned short *VIString::str8to16(unsigned short *dst, unsigned int n, const ch
 
 extern int ConversionTableSize __asm__("ConversionTableSize.180");  // char16to8()'s static, 32
 
-template <class T> char charTto8(T c)
-{
-    return (char)c;
-}
+template <class T> char charTto8(T c);
 
 template <> char charTto8(unsigned short c)
 {
@@ -485,7 +495,10 @@ unsigned short *VIString::strncpy16(unsigned short *dst, unsigned int n, const u
     return ret;
 }
 
-template char charTto8(char);
+template <> char charTto8(char c)
+{
+    return c;
+}
 
 int StringIncludes(const char *s, char c)
 {
@@ -498,3 +511,162 @@ int StringIncludes(const char *s, char c)
     }
     return found;
 }
+
+inline void Append(char *dst, int count, int &n, const char *text)
+{
+    if (!text)
+        text = "(null)";
+    for (int i = 0; text[i]; i++) {
+        if (n + 1 < count)
+            dst[n++] = text[i];
+    }
+}
+
+inline void Append(unsigned short *dst, int count, int &n, const char *text)
+{
+    if (!text)
+        text = "(null)";
+    for (int i = 0; text[i]; i++) {
+        if (n + 1 < count)
+            dst[n++] = Widen(text[i]);
+    }
+}
+
+inline void Append(char *dst, int count, int &n, const unsigned short *text)
+{
+    if (!text) {
+        unsigned short null[] = { '(', 'n', 'u', 'l', 'l', ')', 0 };
+        text = null;
+    }
+    for (int i = 0; text[i]; i++) {
+        if (n + 1 < count) {
+            dst[n] = charTto8(text[i]);
+            if (dst[n] != text[i])
+                dst[n] = '?';
+            n++;
+        }
+    }
+}
+
+inline void Append(unsigned short *dst, int count, int &n, const unsigned short *text)
+{
+    if (!text) {
+        unsigned short null[] = { '(', 'n', 'u', 'l', 'l', ')', 0 };
+        text = null;
+    }
+    for (int i = 0; text[i]; i++) {
+        if (n + 1 < count) {
+            unsigned short c = text[i];
+            dst[n] = c;
+            if (c != text[i])
+                dst[n] = '?';
+            n++;
+        }
+    }
+}
+
+// The engine's own formatting, for strings of bytes and of UTF-16.
+template <class T> void VI_vsnprintf(T *dst, int size, const T *format, void *arguments)
+{
+    va_list args = (va_list)arguments;
+    int DstCount = size / sizeof(T);
+    int n = 0;
+    int f = 0;
+
+    if (!(DstCount > 0))
+        _VIAssert("DstCount > 0", "../core/vistring.cpp", 662);
+    while (n + 1 < DstCount && format[f]) {
+        if (format[f] == '%') {
+            char types[] = "cCdiIouxXeEfgGnpsSh%";
+            char one[64];
+            char text[64];
+            unsigned int k = 0;
+            char c;
+            for (;;) {
+                c = charTto8(format[f++]);
+                one[k++] = c;
+                if (k > 1 && StringIncludes(types, c))
+                    break;
+                if (k == sizeof(one) - 1 || !c)
+                    goto done;
+            }
+            one[k] = 0;
+            switch (c) {
+            case 'S':
+                Append(dst, DstCount, n, va_arg(args, const unsigned short *));
+                break;
+            case 's':
+                Append(dst, DstCount, n, va_arg(args, const char *));
+                break;
+            case 'h': {
+                const unsigned char *data = va_arg(args, const unsigned char *);
+                int length = va_arg(args, int);
+                for (int i = 0; i < length; i++) {
+                    char digits[] = "0123456789ABCDEF";
+                    if (i && (i & 3) == 0) {
+                        dst[n++] = ' ';
+                        if (n + 1 == DstCount)
+                            break;
+                    }
+                    dst[n++] = digits[data[i] >> 4];
+                    if (n + 1 == DstCount)
+                        break;
+                    dst[n++] = digits[data[i] & 15];
+                    if (n + 1 == DstCount)
+                        break;
+                }
+                break;
+            }
+            case 'C':
+            case 'c':
+                if (n + 1 < DstCount)
+                    dst[n++] = va_arg(args, int);
+                break;
+            case '%':
+                if (n + 1 < DstCount)
+                    dst[n++] = '%';
+                break;
+            case 'X':
+            case 'd':
+            case 'i':
+            case 'o':
+            case 'u':
+            case 'x':
+                sprintf(text, one, va_arg(args, int));
+                Append(dst, DstCount, n, text);
+                break;
+            case 'I':
+                sprintf(text, "%lli", va_arg(args, long long));
+                Append(dst, DstCount, n, text);
+                break;
+            case 'E':
+            case 'G':
+            case 'e':
+            case 'f':
+            case 'g':
+                sprintf(text, one, va_arg(args, double));
+                Append(dst, DstCount, n, text);
+                break;
+            case 'n':
+                *va_arg(args, int *) = n;
+                // no break: retail falls through
+            case 'p':
+                sprintf(text, one, va_arg(args, void *));
+                Append(dst, DstCount, n, text);
+                break;
+            default:
+                __VIAssertf_file = "../core/vistring.cpp";
+                __VIAssertf_line = 791;
+                _VIAssertf(0, "VIString::vsnprintf16 unimplemented format '%s'", one);
+                break;
+            }
+        } else {
+            dst[n++] = format[f++];
+        }
+    }
+done:
+    dst[n] = 0;
+}
+
+template void VI_vsnprintf(char *dst, int size, const char *format, void *arguments);
+template void VI_vsnprintf(unsigned short *dst, int size, const unsigned short *format, void *arguments);

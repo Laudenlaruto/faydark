@@ -20,7 +20,7 @@ extern Menu superMainMenu[];
 extern Menu raceMainMenu[];
 extern Menu *menu_004842D4;             // the menu being shown
 extern int menuNm_004842D0;             // its selected line
-extern char menuPlayerNm;               // the player who opened it
+extern int menuPlayerNm;                // the player who opened it
 extern char useRaceMenu;                // the level is the race level
 extern char waitNetExitCount;
 extern char hudNetWaiting;

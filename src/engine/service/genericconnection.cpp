@@ -7,7 +7,7 @@ namespace GenericAPI {
 
 GenericConnection::GenericConnection(const char* aHost, short aPort, GenericAPICore* aCore, unsigned int aConnectTimeout, unsigned int a5, unsigned int a6,
                                      unsigned int a7, unsigned int a8, unsigned int a9, unsigned int a10)
-    : connected(0), core(aCore), connection(0), host(aHost), nextHost(aHost), port(aPort), nextPort(aPort), lastTrack(123455), state(0),
+    : connected(false), core(aCore), connection(0), host(aHost), nextHost(aHost), port(aPort), nextPort(aPort), lastTrack(123455), state(Disconnected),
       connectTimeout(aConnectTimeout)
 {
     TcpManager::TcpParams params;
@@ -63,33 +63,33 @@ void GenericConnection::OnRoutePacket(TcpConnection*, const unsigned char* data,
 void GenericConnection::process()
 {
     switch (state) {
-    case 0:
+    case Disconnected:
         host = nextHost;
         port = nextPort;
         connection = manager->EstablishConnection(host.c_str(), port, 0);
         if (connection) {
-            connection->handler = this;
-            state = 1;
+            connection->SetHandler(this);
+            state = Connecting;
             timeout = time(0) + connectTimeout;
         }
         break;
-    case 1:
-        if (connection->state == 1) {
-            state = 2;
+    case Connecting:
+        if (connection->GetStatus() == TcpConnection::StateConnected) {
+            state = Connected;
             core->OnConnect(host.c_str(), port);
-            connected = 1;
+            connected = true;
         } else if (time(0) > timeout) {
             connection->Disconnect(true);
             connection = 0;
-            state = 0;
-            connected = 0;
+            state = Disconnected;
+            connected = false;
         }
         break;
-    case 2:
+    case Connected:
         break;
     default:
-        state = 0;
-        connected = 0;
+        state = Disconnected;
+        connected = false;
         if (connection) {
             connection->Disconnect(true);
             connection = 0;

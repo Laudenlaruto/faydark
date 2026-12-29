@@ -1177,3 +1177,6 @@ inline of its own (`area(r)`).
 
 - **The compiler's output depends on the memory layout of the machine** (tables ordered by address). tools/ee-run selects the layout of old Linux; never start ee-gcc without it. Drafts from before 2026-12-29 whose rest seemed to change
   with unrelated declarations deserve another comparison.
+
+- Small member functions that only return a field decide the order in which arguments are evaluated; the type of a field (bool, enum, int) decides which stores may pass which loads.
+- Write the complete header of a unit: it gave the exact result where a partial one did not (realmgatewayapicore.cpp; check that file after any change of realmgateway_core.h).

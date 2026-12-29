@@ -1,5 +1,4 @@
 // main/shopDaemon's displayItemStats, in a file of its own.
-#ifdef NONMATCHING
 #include "net.h"
 #include "item.h"
 #include "inventory.h"
@@ -65,8 +64,6 @@ inline int larger(int a, int b) { return a < b ? b : a; }
 
 #define GREY(c) (((c) | (((c) << 16) | ((c) << 8))) | 0x80000000)
 
-// Draft, all but 8 of 1881 lines: left are the register of the constants 15 (0x12a8, 0x1400) and 18 (0x1540) in the chain of the
-// attributes' tests, v1 in retail and v0 here, and where `up` is copied near the end (0x1c4c).
 // The info box of the item `d` for player `p`, around (x, y): its slots for magic, damage or armour and weight, what it does set
 // into a weapon and into armour if it is a stone, then a line for each attribute, those the player does not live up to in red, and
 // last the box itself, as wide as the widest line. `a` is the brightness of the pictures, `b` that of the text.
@@ -282,7 +279,7 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
             } else if (i == 17) {
                 if (player[p].attr[2] < attributeValue(d, 17))
                     fontColor(0x80050A40, -1, 0);
-            } else if (i == 18) {
+            } else if (i == 15) {       // retail's slip: 18 is meant, but it asks for 15 again (0x1b5f08), so this is never reached
                 if (player[p].attr[3] < attributeValue(d, 18))
                     fontColor(0x80050A40, -1, 0);
             } else if (i == 14) {
@@ -324,10 +321,9 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
     }
     fontEnd();
     int up = lines * 22 - 22;
-    if (d->entry->category != 2) {
+    if (d->entry->category != 2 && (d->flags & 0x100)) {
         up = lines * 22;
-        if (d->flags & 0x100)
-            itemInfoHeight[p]++;
+        itemInfoHeight[p]++;
     }
     if ((int)width < widest) {
         int extra = widest - width + 14;
@@ -336,4 +332,3 @@ void displayItemStats(int p, int x, int y, item::description *d, int a, int b, i
         textureSmoothBorder(x + left, y - up - 22, width, itemInfoHeight[p] * 20 + 17, 6, 0x80000000, 0, 0, 0);
     }
 }
-#endif

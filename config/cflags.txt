@@ -62,9 +62,11 @@ src/lib/*       -mcheck-zero-division
 # Sony SDK 2.8 libraries (src/lib/sce/README.md): Sony built them with its egcs-based
 # ee-gcc 2.9-ee-991111 at -O2 -G0 (it turns a final void call into a bare `j`, which 2.96 never does)
 # (991111-01: the only one that puts retail's two nops in front of div.s, TimerBusClock2Freq)
-src/lib/sce/*   --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.96 -G0
-src/lib/sce/iopreset.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0
-src/lib/sce/kputchar.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0
+src/lib/sce/*   --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.96 -G0 -fno-fast-math
+# the SDK's stubs for newlib: Sony's code and compiler
+src/lib/newlib/sceresetttyinit.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.96 -G0 -fno-fast-math
+src/lib/sce/iopreset.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0 -fno-fast-math
+src/lib/sce/kputchar.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0 -fno-fast-math
 
 # GCC/libstdc++ runtime: the only code with exception data (.eh_frame FDEs,
 # __EXCEPTION_TABLE__); zero checks on (__divdi3 & co.).

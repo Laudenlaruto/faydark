@@ -400,7 +400,9 @@ def split_functions(asm: str, stem: str):
 
 def object_name(func: str) -> str:
     """File name (without .o) of a function's object; no `$` (ninja syntax)."""
-    return re.sub(r"[^\w.]", "_", func)[:120]
+    n = re.sub(r"[^\w.]", "_", func)
+    # overloads of a template's long name can agree in their first 120 characters: a checksum keeps their objects apart
+    return n if len(n) <= 120 else f"{n[:111]}_{hashlib.sha1(func.encode()).hexdigest()[:8]}"
 
 
 def outdir_for(src: str) -> str:

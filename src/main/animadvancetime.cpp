@@ -1,0 +1,251 @@
+// animAdvanceAnimationTime (unit main/AnimationState): advances an object's animations.
+#define POINT2_CTOR
+#include "animmotion.h"
+#include "creature.h"
+
+// One entry of an animation's event table (0x1C bytes, ended by a time of 0x7FFFFFFF); animationstate.cpp has all of it.
+struct AnimSoundEvent {
+    int time;                   // 0x00
+    char pad04[0x1C - 4];
+};
+// The event table of an animation.
+static inline AnimSoundEvent *events(AnimationHeader *h) { return (AnimSoundEvent *)h->f38; }
+// How many animations of a sound group have started their sounds in a frame.
+struct SoundLimit {
+    unsigned char frame;
+    unsigned char count;
+};
+extern SoundLimit soundLimit[];
+extern signed char soundGroupLimit[];
+extern int drawFrameNm;
+void playSoundGroup(AnimationHeader *h, int first, int end, Point3 *at);
+
+static inline AnimationHeader *header(animComponent *s) { return (AnimationHeader *)s->anim; }
+static inline float atLeast(float x, float lo)
+{
+    if (x < lo)
+        x = lo;
+    return x;
+}
+// The original's inline helper: retail has its operands in the arguments' order, where C++ (?:, if, <?) gives the other one.
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+static inline void turnBy(animComponent *s, short *turn)
+{
+    updateAnimation(s);
+    AnimFrame *f = s->frame;
+    Quat q = f->bones[0].rot + f->bones[0].spin * (s->f18 - f->bones[0].rotTime);
+    int yaw = yawOf(&q);
+    *turn += yaw - f->yaw;
+    f->yaw = yaw;
+}
+
+// Advances the animations of an object by `time` frames (1.0 = one) and returns the bits of the markers they pass. From the newest slot down: its time
+// goes on (0x2000: not, 0x40: always by a frame), the sounds of the newest one are played, and it takes its share of what the slots above it left (`left`).
+// At its end it starts over (1), what it moved and turned by then going to *vel and *turn, or stays there (4), or fades out. A slot that has faded out is
+// taken out, and one that covers the others fully (2) takes out those below it. At last the slots with 0x800 move *vel and those with 0x4000 turn *turn.
+int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 *vel, short *turn)
+{
+    float step = time * (60.0f * 0.016666666f);
+    float left = 1.0f;
+    char marks = 0;
+    int status = 0;
+    if (a->current) {
+        a->current[0x610 / 4] = 0;
+        a->current = 0;
+    }
+    if (vel)
+        *vel = Point2(0.0f, 0.0f);
+    if (turn)
+        *turn = 0;
+    for (int i = a->count - 1; i >= 0; i--) {
+        animComponent *s = &a->slots[i];
+        status |= s->flags;
+        float from = s->f18 * 0.016666666f;
+        float to = from + step * 0.016666666f;
+        for (int k = 0; k < 4; k++) {
+            if (header(s)->markers[k].time >= from && header(s)->markers[k].time < to)
+                marks |= header(s)->markers[k].bits;
+        }
+        float was = s->f18;
+        if (!(s->flags & 0x2000)) {
+            if (s->flags & 0x40)
+                s->f18 = was + 60.0f * 0.016666666f;
+            else
+                s->f18 = was + step;
+        }
+        if (s->f18 < 0.0f)
+            continue;
+        AnimationHeader *h = header(s);
+        if (h->f38 && pos && i == a->count - 1) {
+            if (s->f1E > 0 && was <= events(h)[s->f1E - 1].time)
+                s->f1E = 0;
+            while (events(h)[s->f1E].time < was)
+                s->f1E++;
+            bool skip = false;
+            int group = (unsigned char)h->f3C;
+            if (group) {
+                if (soundLimit[group].frame != (drawFrameNm & 0xFF)) {
+                    soundLimit[group].frame = drawFrameNm;
+                    soundLimit[group].count = 1;
+                } else if (soundLimit[group].count > soundGroupLimit[group] - 2) skip = true;
+                else
+                    soundLimit[group].count++;
+            }
+            while (((AnimSoundEvent *)h->f38)[s->f1E].time < s->f18) {
+                int first = s->f1E;
+                int end;
+                for (end = first + 1; ((AnimSoundEvent *)h->f38)[end].time == ((AnimSoundEvent *)h->f38)[first].time; end++)
+                    ;
+                if (!skip)
+                    playSoundGroup(h, first, end, pos);
+                s->f1E = end;
+            }
+            if (s->f18 >= header(s)->length && (s->flags & 1)) {
+                float t = s->f18 - header(s)->length;
+                s->f1E = 0;
+                while (((AnimSoundEvent *)h->f38)[s->f1E].time < t) {
+                    int first = s->f1E;
+                    int end;
+                    for (end = first + 1; ((AnimSoundEvent *)h->f38)[end].time == ((AnimSoundEvent *)h->f38)[first].time; end++)
+                        ;
+                    if (!skip)
+                        playSoundGroup(h, first, end, pos);
+                    s->f1E = end;
+                }
+            }
+        }
+        float w = minF(s->f08, s->f10);
+        float weight = w;
+        w = minF(w, left);
+        if (w > 1.0f)
+            w = 1.0f;
+        if (w < 0.0f)
+            w = 0.0f;
+        weight = atLeast(weight, 0.0f);
+        if (!header(s)->mask) {
+            left -= weight;
+            if (left < 0.0f)
+                left = 0.0f;
+        }
+        if (s->f18 >= header(s)->length) {
+            if (s->flags & 1) {
+                if (s->flags & 0x800) {
+                    float t = s->f18;
+                    s->f18 = header(s)->length;
+                    updateAnimation(s);
+                    AnimFrame *f = s->frame;
+                    float dt = s->f18 - f->bones[0].time;
+                    float x = f->bones[0].pos.x + f->bones[0].vel.x * dt;
+                    float y = f->bones[0].pos.y + f->bones[0].vel.y * dt;
+                    f->bones[0].pos.x = 0.0f;
+                    f->bones[0].pos.y = 0.0f;
+                    vel->x += x * w;
+                    vel->y += y * w;
+                    s->f18 = t;
+                }
+                if (s->flags & 0x4000) {
+                    float t = s->f18;
+                    s->f18 = header(s)->length;
+                    turnBy(s, turn);
+                    s->f18 = t;
+                }
+                do {
+                    s->f18 -= header(s)->length;
+                } while (s->f18 >= header(s)->length);
+            } else if (s->flags & 4) {
+                s->f18 = header(s)->length;
+                status |= 0x80;
+                if (i == a->count - 1)
+                    status |= 0x400;
+            } else {
+                s->f10 = 0.0f;
+                s->f14 = 0.0f;
+            }
+        }
+        if (s->flags & 0x40) {
+            s->f08 += s->f0C;
+            s->f10 += s->f14;
+        } else {
+            s->f08 += s->f0C * time;
+            s->f10 += s->f14 * time;
+        }
+        if (s->f10 <= 0.0f && !(s->flags & 0x200)) {
+            if (a->slots[i].frame) {
+                a->slots[i].frame->owner = 0;
+                a->slots[i].frame = 0;
+            }
+            for (int j = i; j < a->count - 1; j++) {
+                a->slots[j] = a->slots[j + 1];
+                if (a->slots[j].frame)
+                    a->slots[j].frame->owner = &a->slots[j];
+            }
+            a->slots[a->count - 1].frame = 0;
+            a->count--;
+        } else if ((s->flags & 2) && minF(s->f08, s->f10) >= 1.0f && i > 0) {
+            int n = 0;
+            for (int j = 0; j < a->count; j++) {
+                if (j < i && !(a->slots[j].flags & 0x1000)) {
+                    if (a->slots[j].frame) {
+                        a->slots[j].frame->owner = 0;
+                        a->slots[j].frame = 0;
+                    }
+                } else {
+                    a->slots[n] = a->slots[j];
+                    if (a->slots[j].frame && n != j) {
+                        a->slots[n].frame->owner = &a->slots[n];
+                        a->slots[j].frame = 0;
+                    }
+                    n++;
+                }
+            }
+            a->count = n;
+            break;
+        }
+    }
+    a->status = status;
+    if (status & 0x800) {
+        left = 1.0f;
+        for (int i = a->count - 1; i >= 0; i--) {
+            animComponent *s = &a->slots[i];
+            if (!s->anim)
+                continue;
+            float w = minF(s->f08, s->f10);
+            float weight = w;
+            w = minF(w, left);
+            if (w > 1.0f)
+                w = 1.0f;
+            if (w < 0.0f)
+                w = 0.0f;
+            weight = atLeast(weight, 0.0f);
+            if (!header(s)->mask) {
+                left -= weight;
+                if (left < 0.0f)
+                    left = 0.0f;
+            }
+            if (s->flags & 0x800) {
+                updateAnimation(s);
+                AnimFrame *f = s->frame;
+                float dt = s->f18 - f->bones[0].time;
+                float x = f->bones[0].pos.x + f->bones[0].vel.x * dt;
+                float y = f->bones[0].pos.y + f->bones[0].vel.y * dt;
+                f->bones[0].pos.x -= x;
+                f->bones[0].pos.y -= y;
+                vel->x += x * w;
+                vel->y += y * w;
+            }
+        }
+    }
+    if (a->status & 0x4000) {
+        for (int i = 0; i < a->count; i++) {
+            animComponent *s = &a->slots[i];
+            if (s->anim && (s->flags & 0x4000))
+                turnBy(s, turn);
+        }
+    }
+    return marks;
+}

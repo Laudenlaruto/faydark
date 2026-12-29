@@ -18,6 +18,10 @@ extern const F4 D_00463168;
 
 struct Quat {
     float x, y, z, w;
+#ifdef QUAT_CTOR                         // animupdate.cpp
+    Quat() {}
+    Quat(float aw, float ax, float ay, float az) { w = aw; x = ax; y = ay; z = az; }
+#endif
 };
 
 void quaternionToMatrix(float *m, Quat *q);

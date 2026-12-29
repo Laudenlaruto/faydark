@@ -9,6 +9,16 @@
 typedef basic_string<char> String;
 typedef basic_string<unsigned short> WString;
 
+// libstdc++'s own c_str() returns "" as it is, which is no string of 16-bit characters: the game's copy has a cast there (retail: "" in both).
+template <>
+inline const unsigned short* WString::c_str() const
+{
+    if (length() == 0)
+        return (const unsigned short*)"";
+    terminate();
+    return data();
+}
+
 extern "C" long time(long* result);
 
 namespace Base {
@@ -78,6 +88,8 @@ public:
     void Release();
     void Disconnect(bool now);
     void Send(const char* data, unsigned int size);
+    int GetStatus() const { return state; }
+    void SetHandler(TcpConnectionHandler* newHandler) { handler = newHandler; }
 
     char pad0[0x10];
     int state;                  // 0x10
@@ -146,6 +158,8 @@ public:
 
     void setTrack(unsigned int newTrack) { track = newTrack; }
     unsigned int getTrack() const { return track; }
+    int getResult() const { return result; }
+    void* getContext() const { return context; }
     void setTimeout(long newTimeout) { timeout = newTimeout; }
     long getTimeout() const { return timeout; }
 
@@ -157,6 +171,8 @@ public:
 
 class GenericConnection : public TcpConnectionHandler {
 public:
+    enum State { Disconnected, Connecting, Connected };
+
     GenericConnection(const char* host, short port, GenericAPICore* core, unsigned int connectTimeout, unsigned int a5, unsigned int a6, unsigned int a7,
                       unsigned int a8, unsigned int a9, unsigned int a10);
     virtual void OnRoutePacket(TcpConnection* connection, const unsigned char* data, int size);
@@ -167,9 +183,9 @@ public:
     void changeHostPort(const char* host, short port);
     void disconnect();
     void Send(Base::ByteStream& stream);
-    int isConnected() { return connected; }
+    bool isConnected() { return connected; }
 
-    int connected;              // 0x04
+    bool connected;             // 0x04
     GenericAPICore* core;       // 0x08
     TcpManager* manager;        // 0x0C
     TcpConnection* connection;  // 0x10
@@ -178,7 +194,7 @@ public:
     short port;                 // 0x1C
     short nextPort;             // 0x1E
     unsigned int lastTrack;     // 0x20
-    int state;                  // 0x24
+    State state;                // 0x24
     long timeout;               // 0x28
     unsigned int connectTimeout; // 0x30
 };

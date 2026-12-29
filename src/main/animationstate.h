@@ -10,7 +10,30 @@ struct AnimData;
 struct animComponent;
 
 // The evaluated state of a playing animation (getFreeFrameState).
-#ifdef ANIMFRAME_BONES           // animationstate.cpp
+#ifdef ANIMFRAME_MOTION          // the files that decode the motion (animupdate.cpp and the evaluator); it needs math3d.h and body.h
+// What the evaluator remembers of a bone: where it was and how it was turned at the frame each was last worked out for, and the change per frame.
+struct AnimFrameBone {
+    short time;                 // 0x00: of `pos`
+    short rotTime;              // 0x02: of `rot`
+    Point3 pos;                 // 0x04
+    Point3 vel;                 // 0x10
+    Quat rot;                   // 0x1C
+    Quat spin;                  // 0x2C
+    AnimFrameBone() {}
+};
+
+struct AnimFrame {
+    unsigned short *stream;     // 0x00: the motion's stream of bits
+    int bit;                    // 0x04: the next one to be read
+    int time;                   // 0x08: the last frame decoded; 1000000 when taken
+    AnimFrame *prev;            // 0x0C: list of frame states, most recently taken first
+    AnimFrame *next;            // 0x10
+    animComponent *owner;       // 0x14: the slot using it
+    short yaw;                  // 0x18: how far the whole animation is turned
+    short pad1A;
+    AnimFrameBone bones[64];    // 0x1C: the first is how the whole animation moves
+};
+#elif defined(ANIMFRAME_BONES)   // animationstate.cpp
 // What the evaluator remembers of a bone: the frame it was last worked out for, where it was then and how fast it moved.
 struct AnimFrameBone {
     short time;                 // 0x00
@@ -91,6 +114,14 @@ struct AnimationState8 : AnimationState {
 struct Point2;
 struct Point3;
 
+#ifdef ANIMFRAME_MOTION     // ANIMHEADER_MARKERS
+struct AnimMarker {
+    float time;                 // 0x00: in seconds
+    char bits;                  // 0x04: what animAdvanceAnimationTime returns when it is passed
+    char pad05[3];
+};
+#endif
+
 // An animation as loaded from a lump: the offsets in these fields become pointers (animInitAnimation).
 struct AnimSoundEntry {
     char *name;                 // 0x00: 0 ends the table
@@ -103,15 +134,23 @@ struct AnimationHeader {
     char *f08;                  // 0x08
     char *f0C;                  // 0x0C
     char *f10;                  // 0x10
+#ifdef ANIMFRAME_MOTION
+    AnimMarker markers[4];      // 0x14
+#else
     float f14;                  // 0x14
     char f18;                   // 0x18
     char pad19[0x34 - 0x19];
+#endif
     AnimSoundEntry *sounds;     // 0x34: table of AnimSoundEntry (an offset until animInitAnimation), 0 when there is none
     char *f38;                  // 0x38: table of AnimEvent (an offset until animInitAnimation)
     char f3C;
     unsigned char soundMode;    // 0x3D
     short pad3E;
     int f40;                    // 0x40: how long its sounds last, in frames
+#ifdef ANIMFRAME_MOTION
+    int pad44;
+    unsigned long mask;         // 0x48: bit i = bone i is left out; 0 = the animation moves all bones
+#endif
 };
 
 // Turns the offsets inside a freshly loaded animation into pointers.

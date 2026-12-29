@@ -1,5 +1,4 @@
 // main/Player's playerMove, in a file of its own: it names parts of the class that player.cpp does not use.
-#ifdef NONMATCHING
 #define PLAYER_MOVE
 #include "net.h"
 #include "item.h"
@@ -49,8 +48,11 @@ Point3 playerV;                 // the velocity of the last move, in units a sec
 
 inline float dotProduct(const Point3 &a, const Point3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 
-// Draft, about 1045 of 1072: retail loads the 0.0f of the three lunges (styles 2, 1 and 3) at the start of each branch into $f20 and
-// tests `hit & 3` twice; ours loads it before icos() and tests once. Everything else is exact.
+// Exact, but held back: in the branches of the styles 2, 1 and 3 the second swing (f444 == 2) sets `lunge` to the 0.0f it already has. Retail
+// loads that 0.0f at the start of each of the three branches into $f20 (0x1a40dc, 0x1a413c, 0x1a41e4) and stores the register, while the other four
+// branches store zero directly; the compiler does that only when the value is set twice.
+// FAKEMATCH: the two last branches after playerAdvanceAnimation(rate) are identical in retail: it compares the speed with 0.3 through dpcmp
+// (0x1a3de0) and never looks at the result.
 // Moves the player for one frame. `mode` is what he is doing: 0 walks by the stick (and mixes the walking animations by the speed),
 // 1, 4 and 6 stand but may still turn, 2 is the charge straight ahead, 3 stands and does not turn, 5 moves by `to`. Then the
 // water at the feet (drowning damage, waves, the splash), the lunge that goes with an attack, the frustum the players share, and
@@ -150,9 +152,10 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
             rate = (speed - 0.7f) * (1.0f / (1.0f - 0.7f)) * (1.5f - 1.35f) + 1.35f;
         if (rate > 0.01f) {
             walkBlend += 0.1f;
-            if (walkBlend > 1.0f)
+            if (walkBlend > 1.0f) {
                 walkBlend = 1.0f;
-            animation.slots[0].f18 = 0.0f;
+                animation.slots[0].f18 = 0.0f;
+            }
         } else {
             walkBlend -= 0.1f;
             if (walkBlend < 0.0f)
@@ -204,61 +207,66 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
     if (f578 == 1) {
         if (player[slot].animSet == 2) {
             float start = 0.15f;
-            if (f444 == 2)
+            float lunge = 0.0f;
+            if (f444 == 2) {
                 start = 0.1f;
+                lunge = 0.0f;
+            }
             float t = frameNm - f440;
             if (t >= start * 60.0f && t <= 22.5f) {
-                vel.x = icos(heading) * 0.0f;
-                vel.y = isin(heading) * 0.0f;
+                vel.x = icos(heading) * lunge;
+                vel.y = isin(heading) * lunge;
             }
         } else if (player[slot].animSet == 1) {
+            float lunge = 0.0f;
+            if (f444 == 2)
+                lunge = 0.0f;
             float t = frameNm - f440;
             if (t >= 0.667f * 60.0f && t <= 90.0f) {
-                vel.x = icos(heading) * 0.0f;
-                vel.y = isin(heading) * 0.0f;
+                vel.x = icos(heading) * lunge;
+                vel.y = isin(heading) * lunge;
             }
         } else if (player[slot].animSet == 0) {
             if (f444 == 2) {
+                float lunge = 0.0f;
                 float t = frameNm - f440;
                 if (t >= 0.15f * 60.0f && t <= 0.561f * 60.0f) {
-                    icos(heading);
-isin(heading);
-vel.x = 0.0f;
-                    vel.y = 0.0f;
+                    vel.x = icos(heading) * lunge;
+                    vel.y = isin(heading) * lunge;
                 }
             } else {
+                float lunge = 0.0f;
                 float t = frameNm - f440;
                 if (t >= 0.15f * 60.0f && t <= 22.5f) {
-                    icos(heading);
-isin(heading);
-vel.x = 0.0f;
-                    vel.y = 0.0f;
+                    vel.x = icos(heading) * lunge;
+                    vel.y = isin(heading) * lunge;
                 }
             }
         } else if (player[slot].animSet == 3) {
             float start = 0.433f;
-            if (f444 == 2)
+            float lunge = 0.0f;
+            if (f444 == 2) {
                 start = 0.1f;
+                lunge = 0.0f;
+            }
             float t = frameNm - f440;
             if (t >= start * 60.0f && t <= 1.633f * 60.0f) {
-                vel.x = icos(heading) * 0.0f;
-                vel.y = isin(heading) * 0.0f;
+                vel.x = icos(heading) * lunge;
+                vel.y = isin(heading) * lunge;
             }
         } else if (f444 == 2) {
+            float lunge = 0.0f;
             float t = frameNm - f440;
             if (t >= 0.184f * 60.0f && t <= 0.637f * 60.0f) {
-                icos(heading);
-isin(heading);
-vel.x = 0.0f;
-                vel.y = 0.0f;
+                vel.x = icos(heading) * lunge;
+                vel.y = isin(heading) * lunge;
             }
         } else {
+            float lunge = 0.0f;
             float t = frameNm - f440;
             if (t >= 0.103f * 60.0f && t <= 0.391f * 60.0f) {
-                icos(heading);
-isin(heading);
-vel.x = 0.0f;
-                vel.y = 0.0f;
+                vel.x = icos(heading) * lunge;
+                vel.y = isin(heading) * lunge;
             }
         }
         if (f444 == 2 && (lastHit & 3)) {
@@ -279,9 +287,9 @@ vel.x = 0.0f;
     this->vel = Point2(0.0f, 0.0f);
     if (hit & 3)
         lastHit = hit;
-    if (hit & 3) {
-        vel2.x = 0.0f;
-        vel2.y = 0.0f;
+    int wall = hit & 3;
+    if (wall) {
+        vel2.x = vel2.y = 0.0f;
     } else {
         vel2 = walkVel;
         if ((unsigned char)(slowPct - 1) < 60) {
@@ -322,4 +330,3 @@ vel.x = 0.0f;
     }
     return result;
 }
-#endif

@@ -1,4 +1,4 @@
-/* main/sceResetttyinit: Sony's newlib syscall stubs (console only, no files). */
+/* main/sceResetttyinit: Sony's newlib syscall stubs (console only, no files); Sony's compiler, see config/cflags.txt. */
 
 extern int ttyinit[];
 
@@ -12,6 +12,43 @@ struct stat {
 
 /* ttyinit is an array of unknown size, so it is not small data (lui/sw, not gp-relative) */
 void sceResetttyinit(void) { ttyinit[0] = 0; }
+
+extern int sceTtyInit(void);
+extern int sceTtyWrite(const char *buf, int len);
+extern int sceTtyRead(char *buf, int len);
+extern int *__errno(void);
+
+int write(int fd, const char *buf, int len)
+{
+    if (fd == 1 || fd == 2) {
+        if (ttyinit[0] == 0) {
+            if (sceTtyInit() == 0)
+                return -1;
+            ttyinit[0] = 1;
+        }
+        return sceTtyWrite(buf, len);
+    }
+    return -1;
+}
+
+int read(int fd, char *buf, int len)
+{
+    if (fd == 0) {
+        if (ttyinit[0] == 0) {
+            if (sceTtyInit() == 0)
+                return -1;
+            ttyinit[0] = 1;
+        }
+        return sceTtyRead(buf, len);
+    }
+    return -1;
+}
+
+int open(const char *name, int flags)
+{
+    *__errno() = 5;         /* EIO */
+    return -1;
+}
 
 int close(int fd) { return -1; }
 
@@ -37,4 +74,16 @@ int kill(int sig, int code)
     if (sig == 1)
         Exit(code);
     return 0;
+}
+
+int stat(const char *name, struct stat *st)
+{
+    *__errno() = 5;
+    return -1;
+}
+
+int unlink(const char *name)
+{
+    *__errno() = 5;
+    return -1;
 }
