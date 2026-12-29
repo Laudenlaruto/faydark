@@ -44,17 +44,6 @@ int usocket_is_valid(usocket_t *socket)
     return memcmp(socket->magic.text, "SOCKET", 4) == 0;
 }
 
-void usocket_destroy(usocket_t *socket)
-{
-    socket->magic = *(const usocket_magic *)"NULL";
-    VIFreeUSocketEx(socket);
-    if (socket->id != -1) {
-        sceInetClose(cd_0118E740, net_buf, socket->id, -1);
-        socket->id = -1;
-    }
-    free(socket);
-}
-
 // The address stands in front of the data.
 int usocket_sendto(usocket_t *socket, const void *data, int size, int a, int b, int c)
 {

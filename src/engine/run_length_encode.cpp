@@ -7,9 +7,9 @@ void buffer_append_uns8(buffer_t *buffer, unsigned char value);
 void buffer_appendm_uns8(buffer_t *buffer, const unsigned char *data, int count);
 
 #ifdef NONMATCHING
-// 35/100. Retail drops the result of the first buffer_get_position() (0x1133f94), and tests the end of the data once more after the zeros (0x1134000).
+// 69/104. Retail keeps the end in a register of its own in each of the two inner loops (0x01133FBC, 0x01134020). What the two positions are for is gone: nothing uses them.
 // Four bits each for the bytes and the zeros before them, or seven and a byte of its own.
-int run_length_encode(const unsigned char *in, unsigned int size, buffer_t *out)
+void run_length_encode(const unsigned char *in, unsigned int size, buffer_t *out)
 {
     buffer_get_position(out);
     const unsigned char *from = in;
@@ -22,20 +22,23 @@ int run_length_encode(const unsigned char *in, unsigned int size, buffer_t *out)
             zeros++;
             bytes = from + zeros;
         }
-        while (bytes + count < in + size && bytes[count] != 0 && count != 127)
+        const unsigned char *next = bytes;
+        while (next < end && *next != 0 && count != 127) {
             count++;
-        if (count < 8 && zeros < 16) {
+            next = bytes + count;
+        }
+        if (count >= 8 || zeros >= 16) {
+            buffer_append_uns8(out, count | 0x80);
+            buffer_append_uns8(out, zeros);
+        } else {
             unsigned char both = count << 4 | zeros;
             buffer_append_uns8(out, both);
             if (both == 0)
                 break;
-        } else {
-            buffer_append_uns8(out, count | 0x80);
-            buffer_append_uns8(out, zeros);
         }
         buffer_appendm_uns8(out, bytes, count);
         from = bytes + count;
     }
-    return buffer_get_position(out);
+    buffer_get_position(out);
 }
 #endif

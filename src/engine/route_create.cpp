@@ -13,7 +13,7 @@ int bandwidth_get_bps_limit(bandwidth_t *);
 int bandwidth_get_bps_recv(bandwidth_t *);
 int bandwidth_get_bps_sent(bandwidth_t *);
 void bandwidth_recv(bandwidth_t *, unsigned int, int);
-void vtree_remove(vtree_t *, void *);
+void *vtree_remove(vtree_t *, void *);
 route_t *connection_get_route(connection_t *);
 void connection_set_route(connection_t *, route_t *);
 void vtree_insert(vtree_t *, void *);

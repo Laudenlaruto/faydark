@@ -42,6 +42,7 @@ struct sceInetInfo {
 
 extern "C" {
 void *malloc(unsigned int size);
+void free(void *p);
 int rand(void);
 void *memset(void *to, int value, unsigned int size);
 void *memcpy(void *to, const void *from, unsigned int size);
@@ -67,9 +68,8 @@ extern void *net_buf;
 extern ipaddress_t forward;
 
 int VIInitUSocketEx(usocket_t *socket);
+void VIFreeUSocketEx(usocket_t *socket);
 
-#ifdef NONMATCHING
-// 107/123: ours shares the end of two cases, retail does not.
 int usocket_create_socket(int *out, int type, ipaddress_t *local, const ipaddress_t *remote)
 {
     sceInetParam parameters;
@@ -94,7 +94,9 @@ int usocket_create_socket(int *out, int type, ipaddress_t *local, const ipaddres
         break;
     case USOCKET_TYPE_TCP_CONNECT:
         parameters.type = 2;
-        parameters.localPort = local->port ? local->port : -1;
+        parameters.localPort = local->port;
+        if (parameters.localPort == 0)
+            parameters.localPort = -1;
         break;
     }
     result = sceInetCreate(cd_0118E740, net_buf, &parameters);
@@ -123,29 +125,31 @@ done:
         sceInetClose(cd_0118E740, net_buf, id, -1);
     return result;
 }
-#endif
 
-inline int usocket_make(usocket_t **out, int type, int id)
+int usocket_create_internal(usocket_t **out, int type, int id)
 {
+    int result;
     usocket_t *socket = 0;
-    int result = -1;
-    if ((unsigned int)type < 4) {
-        socket = (usocket_t *)malloc(sizeof(usocket_t));
-        if (!socket) {
-            result = -2;
-        } else {
-            socket->magic = *(const usocket_magic *)"SOCKET";
-            socket->type = type;
-            socket->id = id;
-            socket->f9 = 0;
-            socket->flags = 0;
-            result = VIInitUSocketEx(socket);
-            if (result == 0) {
-                *out = socket;
-                socket = 0;
-            }
-        }
+    if ((unsigned int)type >= 4) {
+        result = -1;
+        goto done;
     }
+    socket = (usocket_t *)malloc(sizeof(usocket_t));
+    if (!socket) {
+        result = -2;
+        goto done;
+    }
+    socket->magic = *(const usocket_magic *)"SOCKET";
+    socket->type = type;
+    socket->f9 = 0;
+    socket->flags = 0;
+    socket->id = id;
+    result = VIInitUSocketEx(socket);
+    if (result)
+        goto done;
+    *out = socket;
+    socket = 0;
+done:
     if (socket)
         usocket_destroy(socket);
     return result;
@@ -158,7 +162,7 @@ int usocket_create(usocket_t **out, int type, ipaddress_t *local, const ipaddres
     unet_startup();
     int result = usocket_create_socket(&id, type, local, remote);
     if (result == 0) {
-        result = usocket_make(&socket, type, id);
+        result = usocket_create_internal(&socket, type, id);
         if (result == 0) {
             id = -1;
             *out = socket;
@@ -169,6 +173,39 @@ int usocket_create(usocket_t **out, int type, ipaddress_t *local, const ipaddres
         sceInetClose(cd_0118E740, net_buf, id, -1);
     if (socket)
         usocket_destroy(socket);
+    return result;
+}
+
+void usocket_destroy(usocket_t *socket)
+{
+    socket->magic = *(const usocket_magic *)"NULL";
+    VIFreeUSocketEx(socket);
+    if (socket->id != -1) {
+        sceInetClose(cd_0118E740, net_buf, socket->id, -1);
+        socket->id = -1;
+    }
+    free(socket);
+}
+
+// Never finished: it stops here, and what follows has no socket to take.
+int usocket_accept(usocket_t *socket, usocket_t **out)
+{
+    int id = -1;
+    usocket_t *accepted = 0;
+    if (!(!"usocket_accept: not implemented"))
+        _uassert("!\"usocket_accept: not implemented\"", "../drdp/usocket.cpp", 1116);
+    int result = usocket_create_internal(&accepted, USOCKET_TYPE_TCP_LISTEN, id);
+    if (result == 0) {
+        id = -1;
+        *out = accepted;
+        accepted = 0;
+    }
+    if (id != -1)
+        sceInetClose(cd_0118E740, net_buf, id, -1);
+    if (accepted)
+        usocket_destroy(accepted);
+    if (result)
+        socket->flags &= ~1;
     return result;
 }
 

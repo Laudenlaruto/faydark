@@ -126,7 +126,8 @@ ordinary loads, moves or arithmetic, and nothing to hold a register.
 
 - `sceSifWriteBackDCache`, `_sceSDC`, `_sceIDC` (cache loops), `SetT2`, `iGetTimerSystemTime`, `GetTimerSystemTime` and
   `sceGsResetPath` (one block that holds ordinary instructions too), the exception handlers in SetTLBHandler.c, libkernl's
-  syscall stubs (`klib.s`), `_GetGsDxDyOffset`, libvu0 (`sceVu0*`) and DNAS (`_sce_dnas2_symbol*`).
+  syscall stubs (`klib.s`), `_GetGsDxDyOffset`, libvu0 (`sceVu0*` with VU0 or 128-bit instructions), libmpeg's block copies
+  (`_rix_*`, `_ri0_*`, `_copyRefImage`, `_copyAddRefImage`) and the protected part of DNAS (93 functions, left alone).
 - Still open, not decided: `DIntr`, `_sceSifCmdIntrHdlr`, `_sdrCB`, `_Cdvd_cbLoop`, `InitTLB32MB` (drafts, or none yet).
 
 ## Files
@@ -157,7 +158,11 @@ ordinary loads, moves or arithmetic, and nothing to hold a register.
 | `libcdvd_scmd.c` | libcdvd (S commands, streaming) | 16/16 |
 | `libcdvd.c` | libcdvd (init, callbacks, N commands, reads) | 6/23 (13 first-pass drafts; 4 are asm: $gp) |
 | `libipu.c`, `ipuinit.c` | libipu | 6/7 (sceIpuInit is a draft) |
-| `libmpeg.c` (+ `mpeg_struct.inc`) | libmpeg (decoder object, picture loop) | 31/36 (3 drafts; 2 are asm: $gp) |
+| `libmpeg.c` (+ `mpeg_struct.inc`) | libmpeg (decoder object, picture loop) | 35/36 (1 draft) |
+| `libmpegdec.c` (+ `mpeg_local.inc`) | libmpeg (bit reader, picture headers, motion vectors, output) | 35/47 (2 drafts, 10 to do; 18 more are MMI blocks) |
+| `libmpegseq.c` | libmpeg (errors, sequence headers, feeding the IPU) | 19/21 (1 draft, `_initSeq` to do) |
+| `libmpegcsc.c` | libmpeg (colour conversion) | 4/5 (`_csc_storeRefImage` to do) |
+| `libmpegdemux.c` | libmpeg (program stream) | 11/15 (1 draft, 3 to do) |
 | `netglue.c` | netglue (BSD names over libinsck) | 33/33 |
 | `inet_addr.c`, `inet_ntoa.c`, `inet_ntop.c` | libinsck (address helpers, BSD/ISC) | 9/11 (inet_aton and inet_network are drafts) |
 | `libinsck.c` | libinsck (socket layer over libnet) | 35/52 (17 drafts) |

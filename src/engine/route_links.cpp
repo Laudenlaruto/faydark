@@ -51,7 +51,7 @@ void vset_init(vset_t *set, compare_t compare, int size);
 void bandwidth_init(bandwidth_t *bandwidth, int limit, int size);
 int vtree_get_size(vtree_t *tree);
 void vtree_insert(vtree_t *tree, void *item);
-void vtree_remove(vtree_t *tree, void *item);
+void *vtree_remove(vtree_t *tree, void *item);
 void *vtree_peek_first(vtree_t *tree);
 void *vtree_get_next(vtree_t *tree, void *item);
 int vset_get_size(vset_t *set);

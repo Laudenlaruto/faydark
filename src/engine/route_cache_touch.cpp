@@ -41,7 +41,7 @@ char *drdp_format_addr1(const drdp_addr_t *address);
 char *drdp_format_addr2(const drdp_addr_t *address);
 void vtree_init(vtree_t *tree, int link, vcompare_t compare, int key);
 void vtree_insert(vtree_t *tree, void *item);
-void vtree_remove(vtree_t *tree, void *item);
+void *vtree_remove(vtree_t *tree, void *item);
 void *vtree_lookup(const vtree_t *tree, const void *key);
 void vlist_init(vlist_t *list, int link, vcompare_t compare, int key);
 void vlist_insert(vlist_t *list, void *item);

@@ -39,7 +39,7 @@ void buffer_append_offset_uns32(buffer_t *buffer, unsigned int value, unsigned i
 void vtree_init(vtree_t *tree, int link, int (*compare)(const void *, const void *), int key);
 void vlist_init(vlist_t *list, int link, int (*compare)(const void *, const void *), int key);
 void *vtree_lookup(const vtree_t *tree, const void *key);
-void vtree_remove(vtree_t *tree, void *item);
+void *vtree_remove(vtree_t *tree, void *item);
 void *vlist_remove_head(vlist_t *list);
 void *vlist_peek_head(vlist_t *list);
 char *drdp_format_endpoint1(unsigned long id);

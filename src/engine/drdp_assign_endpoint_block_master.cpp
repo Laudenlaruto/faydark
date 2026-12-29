@@ -39,7 +39,7 @@ int drdp_create_addr(drdp_t **, const drdp_addr_t *, int, unsigned int, bool, vo
 int unet_namelookup(const char *, ipaddress_t *);
 drdp_t *route_get_drdp(route_t *);
 void route_recalc_desired_flush_time(route_t *);
-void vtree_remove(vtree_t *, void *);
+void *vtree_remove(vtree_t *, void *);
 void vtree_insert(vtree_t *, void *);
 void *vtree_remove_by_key(vtree_t *, void *);
 void *vtree_lookup(const vtree_t *, const void *);

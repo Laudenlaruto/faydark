@@ -79,16 +79,8 @@ public:
 
 class VICSprite : public VIHSprite {
 public:
-    // what it holds, in one hand or the other: -1 for nothing
-    int HeldSprite() const
-    {
-        int held = -1;
-        if (right != -1)
-            held = right;
-        else
-            held = left;
-        return held;
-    }
+    int ItemHasProjectile(VICSpriteAttachSlot slot) { return items[slot].projectile != -1; }
+    int GetItemProjectile(VICSpriteAttachSlot slot) { return items[slot].projectile; }
 
     int SetAction(VICSpriteAnimID action, VIScene &scene);
     int SetAttackAction(VICSpriteAttachSlot slot, VIScene &scene);
@@ -96,10 +88,14 @@ public:
     int SetWeaponTrail(int definition, VIColor32F &color);
     int CalcSlotWorldTransform(VICSpriteNodeID node, int actor, VIScene &scene, VIMatrix44 &transform);
 
-    int unknown188[995];
-    int right;                  // 0x1114
-    int unknown1118[2];
-    int left;                   // 0x1120
+    struct Item {
+        int attackType;         // 0x00
+        int projectile;         // 0x04
+        int unknown8;
+    };
+
+    int unknown188[994];
+    Item items[2];              // 0x1110
 };
 
 class VIDictionary;
@@ -863,7 +859,9 @@ int VISpellEventDriver::ProcessProjectileEvent()
     return 0;
 }
 
-// 609/613: the choice between the two hands branches the other way.
+#endif
+
+// for a matrix that only turns and moves
 static inline void Invert(VIMatrix44 &to, const VIMatrix44 &from)
 {
     to.Transpose(from);
@@ -897,7 +895,11 @@ int VISpellEventDriver::NewPlayTargetProjectile(VISpellEvent *event)
                 VICSprite *holder = (VICSprite *)scene->GetActorSpritePtr(target);
                 if (!holder)
                     return -1;
-                int held = holder->HeldSprite();
+                int held = -1;
+                if (holder->ItemHasProjectile(VICSPRITE_SLOT_0))
+                    held = holder->GetItemProjectile(VICSPRITE_SLOT_0);
+                else if (holder->items[1].projectile != -1)
+                    held = holder->items[1].projectile;
                 if (held >= 0) {
                     created->actor = scene->CreateActor(VIVect3(0.0f, -8000.0f, 0.0f), VIVect3(0.0f, 0.0f, 0.0f), 1.0f, held);
                     scene->SetActorCollideable(created->actor, 0);
@@ -966,7 +968,11 @@ int VISpellEventDriver::NewPlayTargetProjectile(VISpellEvent *event)
                         VICSprite *holder = (VICSprite *)scene->GetActorSpritePtr(target);
                         if (!holder)
                             return -1;
-                        int held = holder->HeldSprite();
+                        int held = -1;
+                        if (holder->ItemHasProjectile(VICSPRITE_SLOT_0))
+                            held = holder->GetItemProjectile(VICSPRITE_SLOT_0);
+                        else if (holder->items[1].projectile != -1)
+                            held = holder->items[1].projectile;
                         if (held >= 0) {
                             created->secondActor = scene->CreateActor(VIVect3(0.0f, -8000.0f, 0.0f), VIVect3(0.0f, 0.0f, 0.0f), 1.0f, held);
                             scene->SetActorCollideable(created->secondActor, 0);
@@ -988,4 +994,3 @@ int VISpellEventDriver::NewPlayTargetProjectile(VISpellEvent *event)
     }
     return 0;
 }
-#endif

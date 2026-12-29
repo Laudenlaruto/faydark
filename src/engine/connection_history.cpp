@@ -1,6 +1,13 @@
 // srs/connection: saving and restoring when messages were sent, and the lists of messages.
 
-struct buffer_t;
+struct buffer_t {
+    char *data;                 // 0x00
+    int size;                   // 0x04
+    int pos;                    // 0x08
+    int error;                  // 0x0C
+    int readOnly;               // 0x10
+    int swap;                   // 0x14
+};
 struct message_t;
 struct message_seqnum_t;
 struct message_list_t;
@@ -8,6 +15,8 @@ struct vlist_t;
 class endpoint_t;
 class connection_t;
 
+void buffer_init(buffer_t *buffer, void *data, int size, int flags);
+void buffer_init_read(buffer_t *buffer, const void *data, int size, int flags);
 void buffer_append_uns32(buffer_t *buffer, unsigned int value);
 void buffer_append_packed_uns64(buffer_t *buffer, unsigned long value);
 void buffer_read_uns32(buffer_t *buffer, unsigned int *value);
@@ -36,30 +45,35 @@ void compress_flush_time_history(buffer_t *buffer, unsigned int *times)
     buffer_append_uns32(buffer, 0xBAADF00D);
 }
 
-#ifdef NONMATCHING
-// 50/58: another order at the start and before the last call.
 void decompress_flush_time_history(buffer_t *buffer, unsigned int *times)
 {
     unsigned int end;
-    unsigned int *to = times;
     int i = 0;
     while (i < 1024) {
         unsigned long zeros = 0;
         buffer_read_packed_uns64(buffer, &zeros);
-        while (zeros--) {
-            times[i] = 0;
-            to++;
-            i++;
-        }
+        while (zeros--)
+            times[i++] = 0;
         if (i == 1024)
             break;
-        buffer_read_uns32(buffer, to);
-        to++;
-        i++;
+        buffer_read_uns32(buffer, &times[i++]);
     }
     buffer_read_uns32(buffer, &end);
 }
-#endif
+
+// Written to a buffer of its own and read back first, to find out whether it works.
+void compress_flush_time_history_verified(buffer_t *buffer, unsigned int *times)
+{
+    unsigned int copy[1024];
+    buffer_t out;
+    buffer_t in;
+    char data[8192];
+    buffer_init(&out, data, sizeof(data), 1);
+    compress_flush_time_history(&out, times);
+    buffer_init_read(&in, out.data, out.pos, 1);
+    decompress_flush_time_history(&in, copy);
+    compress_flush_time_history(buffer, times);
+}
 
 int message_seqnum_load(message_seqnum_t *messages, endpoint_t *endpoint, buffer_t *buffer)
 {

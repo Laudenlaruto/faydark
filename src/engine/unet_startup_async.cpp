@@ -41,17 +41,17 @@ extern char cd_0118E740[];
 extern void *net_buf;
 
 #ifdef NONMATCHING
-// 40/41 aligned: retail copies the thread's number before it stores it.
+// 40/41 aligned: retail copies the thread's number to another register first (0x0101C8D4).
 void unet_startup_async()
 {
     if (!net_ready) {
         ThreadParam parameters;
         unsigned int stack = (unsigned int)unet_startup_thread_stack;
+        parameters.stackSize = 8192;
         parameters.gpReg = _gp;
         parameters.entry = unet_startup_thread;
         parameters.initPriority = 10;
         parameters.stack = (void *)(((stack + 15) >> 4) << 4);
-        parameters.stackSize = 8192;
         int thread = CreateThread(&parameters);
         unet_startup_thread_id = thread;
         if (thread != -1) {

@@ -18,7 +18,7 @@ struct uns64_range_t {
 };
 
 extern "C" int memcmp(const void *a, const void *b, unsigned int size);
-void vtree_remove(vtree_t *tree, void *item);
+void *vtree_remove(vtree_t *tree, void *item);
 void vtree_insert(vtree_t *tree, void *item);
 void connection_recalc_desired_flush_time(connection_t *connection);
 void *vlist_remove_head(vlist_t *list);

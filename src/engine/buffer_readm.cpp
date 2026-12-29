@@ -23,8 +23,9 @@ template <class T> inline void bufferRead(buffer_t *b, T *out)
 {
     if (b->pos + (int)sizeof(T) <= b->size && !b->error) {
         if (b->swap) {
+            char *to = (char *)out;
             for (int i = 0; i < (int)sizeof(T); i++)
-                (&((char *)out)[(int)sizeof(T) - i])[-1] = b->data[b->pos + i];
+                (&to[(int)sizeof(T) - i])[-1] = b->data[b->pos + i];
         } else {
             memcpy(out, b->data + b->pos, sizeof(T));
         }
@@ -558,18 +559,13 @@ void buffer_appendm(buffer_t *b, const void *in, int size, int n)
     }
 }
 
-#ifdef NONMATCHING
-// 33/104 identical, same size: registers.
 void buffer_append_string(buffer_t *b, const char *s)
 {
     for (int i = 0; s[i] && !b->error; i++)
-        bufferAppend(b, s[i]);
-    bufferAppend(b, '\0');
+        buffer_append_int8(b, s[i]);
+    buffer_append_int8(b, 0);
 }
-#endif
 
-#ifdef NONMATCHING
-// 54/58: as above.
 void buffer_read_string(buffer_t *b, char *out, int size)
 {
     int used = 0;
@@ -583,7 +579,6 @@ void buffer_read_string(buffer_t *b, char *out, int size)
     }
     out[used] = 0;
 }
-#endif
 
 // Seven bits at a time; the top bit says that more follow.
 void buffer_append_packed_uns64(buffer_t *b, unsigned long value)
@@ -598,8 +593,6 @@ void buffer_append_packed_uns64(buffer_t *b, unsigned long value)
     } while (value);
 }
 
-#ifdef NONMATCHING
-// 50/54: retail sets the address of byte twice.
 void buffer_read_packed_uns64(buffer_t *b, unsigned long *out)
 {
     unsigned char byte;
@@ -614,4 +607,3 @@ void buffer_read_packed_uns64(buffer_t *b, unsigned long *out)
     } while (shift < 64);
     *out = value;
 }
-#endif

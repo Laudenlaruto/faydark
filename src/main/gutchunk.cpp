@@ -1159,18 +1159,18 @@ FrostStormIceShard::FrostStormIceShard(Point3 at, Point3 vel, float scale) : Gam
     objectAddToRunList(this);
 }
 
-// Draft, 446 of 448: retail clears the counter of the fans after it loads the 1.0f (0x1d7f54), ours before.
 // Burning hands: three fans of fire particles that wobble around `angle`, a line of sparks straight ahead, and every 8th
 // frame an invisible damager.
-#ifdef NONMATCHING
 void burningHands(Point3 pos, int angle, Creature *owner)
 {
+    int spread = 1890;
+    int first = angle - spread;
     Point3 dir;
     Point3 at;
     Point3 vel;
     for (int i = 0; i < 3; i++) {
-        dir.x = icos((int)(angle + i * 1890 - 1890 + isin(i * 20244 + (frameNm << 11)) * 678.0f)) * 61.32f;
-        dir.y = isin((int)(angle + i * 1890 - 1890 + icos(i * 20244 + (frameNm << 11)) * 678.0f)) * 61.32f;
+        dir.x = icos((int)(first + i * spread + isin(i * 20244 + (frameNm << 11)) * 678.0f)) * 61.32f;
+        dir.y = isin((int)(first + i * spread + icos(i * 20244 + (frameNm << 11)) * 678.0f)) * 61.32f;
         for (int j = 0; j < 5; j++) {
             randomInSphere(at);
             at *= 1.12f;
@@ -1201,7 +1201,6 @@ void burningHands(Point3 pos, int angle, Creature *owner)
         new (blockAlloc(sizeof(DummyDamager))) DummyDamager(at, push, 30, 4, 10, 1.067f, 0x80C040, owner, s);
     }
 }
-#endif
 
 // Exact, but held back: the damager's last argument through a `short` of its own. In retail (0x1d8b5c, 0x1d8b9c) the 1 is loaded only
 // after the 30 is stored, into the same register; the constant in the call itself is loaded with the others, into a register of its own.

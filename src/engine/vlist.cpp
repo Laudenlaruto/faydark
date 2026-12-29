@@ -85,45 +85,8 @@ void vlist_replace(vlist_t *list, void *old, void *item)
         to->previous->next = to;
 }
 
-inline void *unlink_head(vlist_t *list)
-{
-    vlink_t *node = list->head;
-    if (node) {
-        list->head = node->next;
-        if (!list->head)
-            list->tail = 0;
-        if (node->previous)
-            node->previous->next = node->next;
-        if (node->next)
-            node->next->previous = node->previous;
-        list->size--;
-        return (char *)node - list->link;
-    }
-    return 0;
-}
-
-inline void *unlink_tail(vlist_t *list)
-{
-    vlink_t *node = list->tail;
-    if (node) {
-        list->tail = node->previous;
-        if (!list->tail)
-            list->head = 0;
-        if (node->previous)
-            node->previous->next = node->next;
-        if (node->next)
-            node->next->previous = node->previous;
-        list->size--;
-        return (char *)node - list->link;
-    }
-    return 0;
-}
-
-#ifdef NONMATCHING
-// 20/24, both: retail has the result in v1 and copies it.
 void *vlist_remove_head(vlist_t *list)
 {
-    void *item = 0;
     vlink_t *node = list->head;
     if (node) {
         list->head = node->next;
@@ -134,14 +97,12 @@ void *vlist_remove_head(vlist_t *list)
         if (node->next)
             node->next->previous = node->previous;
         list->size--;
-        item = (char *)node - list->link;
     }
-    return item;
+    return node ? (char *)node - list->link : 0;
 }
 
 void *vlist_remove_tail(vlist_t *list)
 {
-    void *item = 0;
     vlink_t *node = list->tail;
     if (node) {
         list->tail = node->previous;
@@ -152,11 +113,9 @@ void *vlist_remove_tail(vlist_t *list)
         if (node->next)
             node->next->previous = node->previous;
         list->size--;
-        item = (char *)node - list->link;
     }
-    return item;
+    return node ? (char *)node - list->link : 0;
 }
-#endif
 
 int vlist_contains(vlist_t *list, void *item)
 {
@@ -202,9 +161,9 @@ void *vlist_remove(vlist_t *list, void *item)
 {
     vlink_t *node = node_of(list, item);
     if (node == list->head)
-        return unlink_head(list);
+        return vlist_remove_head(list);
     if (node == list->tail)
-        return unlink_tail(list);
+        return vlist_remove_tail(list);
     if (node->previous)
         node->previous->next = node->next;
     if (node->next)

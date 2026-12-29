@@ -29,6 +29,9 @@ public:
 
 class VILNode {
 public:
+#ifdef VIATMOSPHERE_INIT
+    VILNode();
+#endif
     void Remove();
 
     VILNode *next, *previous;
@@ -60,7 +63,12 @@ struct VIBillboard {
 class VIRaster;
 class VIDictionary;
 enum VIResourceType {};
+#ifdef VIATMOSPHERE_INIT
+enum VIAlphaBlendMode { VIALPHABLEND_1 = 1, VIALPHABLEND_3 = 3 };
+enum VIMaterialFillType { VIMATERIALFILL_0 };
+#else
 enum VIAlphaBlendMode { VIALPHABLEND_3 = 3 };
+#endif
 enum VISOUNDCLASS { VISOUNDCLASS_0 };
 
 class VIDictionary {
@@ -70,6 +78,11 @@ public:
 
 class VIMaterial {
 public:
+#ifdef VIATMOSPHERE_INIT
+    int Init(int layers);
+    int SetLayerFillType(int layer, VIMaterialFillType type);
+    int SetLayerModulate(int layer, int modulate);
+#endif
     int SetDither(int on);
     int SetZTest(int on);
     int SetZWrite(int on);
@@ -102,6 +115,9 @@ public:
 
 class VIRaster {
 public:
+#ifdef VIATMOSPHERE_INIT
+    int CreateMaterial(int hold);
+#endif
     VIMaterial *Material(int index);
     int GetMaterialPalSize(int palette);
     VIMaterial *GetMaterialPalEntry(int palette, int index);
@@ -170,13 +186,23 @@ public:
 
 class VIParticleEmitter {
 public:
+#ifdef VIATMOSPHERE_INIT
+    VIParticleEmitter();
+    ~VIParticleEmitter();
+#endif
     int Create(VIParticleSystem *system, VIParticleDefinition *definition);
     void Destroy();
     void SetLocation(const VIVect3 &location);
     int ParticleCount() const;
     void Update();
 
+#ifdef VIATMOSPHERE_INIT
+    int unknown0[24];
+    VIMatrix44 space __attribute__((aligned(16)));  // 0x060
+    int unknownA0[208];
+#else
     int unknown0[248];
+#endif
 };
 
 class VIAtmosphere {
@@ -208,6 +234,11 @@ public:
     float ThunderVolume(float volume) const { float v = (1.0f - distance) * volume; v *= (1.0f - effectMix) * intensity; return v; }
     float RainVolume(float volume) const { return volume * ((1.0f - effectMix) * 0.5f); }
 
+#ifdef VIATMOSPHERE_INIT
+    int Init(long time, VIRaster &raster, int unused);
+    void SetEffectMix(float value);
+    void SetLavastormIntensity(float value);
+#endif
     int SetResources(VIScene &scene);
     int SetWeather(WXTYPE type, const bool now);
     int SetDefaultSky(SKYTYPE type, const bool now);
@@ -247,7 +278,11 @@ public:
     VIVect3 noise[64];          // 0x00A8
     float fallSpeeds[64];       // 0x03A8
     float time;                 // 0x04A8
+#ifdef VIATMOSPHERE_INIT
+    float frameSeconds[8];      // 0x04AC
+#else
     int unknown4AC[8];
+#endif
     int active;                 // 0x04CC
     int skyTextures[3];         // 0x04D0
     int starMaterial;           // 0x04DC
@@ -259,7 +294,14 @@ public:
     int unknown4F8[50];
     float sunLight;             // 0x05C0
     int sunShown;               // 0x05C4
+#ifdef VIATMOSPHERE_INIT
+    long lastTime;              // 0x05C8
+    long currentTime;           // 0x05D0
+    int unknown5D8[2];
+    int unknown5E0[3];
+#else
     int unknown5C8[9];
+#endif
     int stormy;                 // 0x05EC
     int nextStormy;             // 0x05F0
     int skyTexture;             // 0x05F4
@@ -273,7 +315,11 @@ public:
     SKYTYPE wantedSky;           // 0x0614
     int unknown618;
     float starLight;            // 0x061C
+#ifdef VIATMOSPHERE_INIT
+    float stars[128][4];        // 0x0620: x, y, z and the size
+#else
     STAR stars[128];            // 0x0620
+#endif
     signed char starPhases[128];    // 0x0E20
     float twinkles[32];         // 0x0EA0
     int starTexture;            // 0x0F20

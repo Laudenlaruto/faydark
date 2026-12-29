@@ -2,9 +2,9 @@
     int refCount;                            /* 0x004 */
     int started;                             /* 0x008 */
     mpeg_cb cb[7];                           /* 0x00C */
-    void *iobuf;                             /* 0x060 */
-    int u064;                                /* 0x064 */
-    char pad068[0x24];
+    void *strCb;                             /* 0x060: the wanted streams of a program stream */
+    int strCount;                            /* 0x064 */
+    u_int dmaEnv[9];                         /* 0x068: what sceIpuStopDMA saved */
     int ptsGapSet;                           /* 0x08C */
     long ptsGap;                             /* 0x090 */
     int u098;                                /* 0x098 */
@@ -36,21 +36,67 @@
     int u11C;                                /* 0x11C */
     mpeg_alalc heap;                         /* 0x120 */
     int frameNo;                             /* 0x130 */
-    char pad134[0x4];
+    int mbError;                             /* 0x134 */
     int field;                               /* 0x138 */
-    char pad13C[0x50];
+    int hsize;                               /* 0x13C */
+    int vsize;                               /* 0x140 */
+    int mbWidth;                             /* 0x144 */
+    int mbHeight;                            /* 0x148 */
+    int bitRate;                             /* 0x14C */
+    int vbvSize;                             /* 0x150 */
+    int progSeq;                             /* 0x154 */
+    int chromaFormat;                        /* 0x158 */
+    int matrixCoeff;                         /* 0x15C */
+    int dispHsize;                           /* 0x160 */
+    int dispVsize;                           /* 0x164 */
+    int picType;                             /* 0x168 */
+    int fullPelF;                            /* 0x16C */
+    int fcodeF;                              /* 0x170 */
+    int fullPelB;                            /* 0x174 */
+    int fcodeB;                              /* 0x178 */
+    int fcode[2][2];                         /* 0x17C */
     int picCode;                             /* 0x18C */
-    char pad190[0x40];
+    int topFirst;                            /* 0x190 */
+    int framePredDct;                        /* 0x194 */
+    int concealMv;                           /* 0x198 */
+    int repeatFirst;                         /* 0x19C */
+    int progFrame;                           /* 0x1A0 */
+    int centerH[3];                          /* 0x1A4 */
+    int centerV[3];                          /* 0x1B0 */
+    int closedGop;                           /* 0x1BC */
+    int brokenGop;                           /* 0x1C0 */
+    int tempRef;                             /* 0x1C4 */
+    int u1C8;                                /* 0x1C8 */
+    int quantScale;                          /* 0x1CC */
     mpeg_img *ref[3][4];                     /* 0x1D0 */
     mpeg_img img[9];                         /* 0x200 */
-    char pad5A8[0x28C];
+    struct {
+        u_int spr;                           /* where the reference pictures' blocks go */
+        u_int sprOut;
+        u_int src[4];
+        u_int dst[4];
+        int pad28[65];
+        int count;                           /* 0x12C */
+        int pad130[3];
+        int skipped;                         /* 0x13C */
+    } mc[2];                                 /* 0x5A8 */
+    int mcNo;                                /* 0x828 */
+    int u82C;                                /* 0x82C */
+    int dirty;                               /* 0x830 */
     u_int iqCmd;                             /* 0x834 */
     int gotPic;                              /* 0x838 */
-    char pad83C[0x24];
+    int pad83C;                              /* 0x83C */
+    long nextPts;                            /* 0x840 */
+    long nextDts;                            /* 0x848 */
+    u_int bitBuf;                            /* 0x850 */
+    int bitLeft;                             /* 0x854 */
+    int loadIntraQM;                         /* 0x858 */
+    int loadInterQM;                         /* 0x85C */
     int u860;                                /* 0x860 */
     int u864;                                /* 0x864 */
     int u868;                                /* 0x868 */
     int u86C;                                /* 0x86C */
     struct sceMpeg *mp;                      /* 0x870 */
-    char pad874[0x82C];
+    char pad874[0xC];
+    u_char sendTag[0x820];                   /* 0x880 */
     int abort;                               /* 0x10A0 */

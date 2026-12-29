@@ -317,6 +317,7 @@ public:
     void Mul(const VIVect3 &v, VIVect3 &out) const;    // v transformed as a point
 #ifdef VIVECT4_PROJECT
     void Mul(const VIVect4 &v, VIVect3 &out) const;
+    void Mul(const VIVect4 &v, VIVect4 &out) const;
 #endif
     void SubMatrixMul(const VIVect3 &v, VIVect3 &out) const;    // v transformed as a direction
     void BlendAccum(const VIVect4 &v, float f, VIVect4 &out) const;

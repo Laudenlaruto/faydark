@@ -1,5 +1,4 @@
-/* srs/sceMpegInit: Sony SDK libmpeg, the decoder object and picture loop.
- * sceMpegAddCallback and _dispatchMpegCallback read or switch $gp: they stay asm. */
+/* srs/sceMpegInit: Sony SDK libmpeg, the decoder object and picture loop. */
 
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -71,12 +70,35 @@ extern void _outputFrame(mpeg_sys *d, int frame, int count);
 extern void _lastFrame(mpeg_sys *d);
 extern int _defStopDMA(sceMpeg *mp, sceMpegCbData *cb, void *data);
 extern int _defRestartDMA(sceMpeg *mp, sceMpegCbData *cb, void *data);
-extern int _dispatchMpegCallback(sceMpeg *mp, sceMpegCbData *cb);
 extern const char D_01346FE0[], D_01347008[], D_01347028[], D_01347068[], D_013470A8[];
 
 #define REG(a) (*(volatile u_int *)(a))
 #define SYS(mp) ((mpeg_sys *)(mp)->sys)
 #define UNCACHED(p) ((void *)(((u_int)(p) & 0x0fffffff) | 0x20000000))
+
+/* The caller's global pointer: C has no word for the register. */
+static inline void *GetGp(void)
+{
+    void *gp;
+
+    asm volatile("move %0,$28" : "=r"(gp) : : "memory");
+    return gp;
+}
+
+/* Sets the global pointer; returns the one before. */
+static inline void *SetGp(void *gp)
+{
+    void *old;
+
+    asm volatile("move %0,$28\n\tmove $28,%1" : "=&r"(old) : "r"(gp) : "memory");
+    return old;
+}
+
+/* Puts back what SetGp returned. */
+static inline void RestoreGp(void *gp)
+{
+    asm volatile("move $28,%0" : : "r"(gp) : "memory");
+}
 
 int sceMpegReset(sceMpeg *mp);
 int sceMpegClearRefBuff(sceMpeg *mp);
@@ -88,6 +110,7 @@ int _decodeOrSkip(sceMpeg *mp, int cnt, int n);
 int _decodeOrSkipFrame(sceMpeg *mp, int cnt, int n);
 int _decodeOrSkipField(sceMpeg *mp, int cnt, int n);
 int _sceMpegFlush(sceMpeg *mp);
+int _dispatchMpegCallback(sceMpeg *mp, sceMpegCbData *cb);
 
 int sceMpegInit(void)
 {
@@ -153,7 +176,7 @@ int sceMpegCreate(sceMpeg *mp, u_char *work, int size)
     d->cb[2].func = _defStopDMA;
     d->cb[3].func = _defRestartDMA;
     x = _alalcAlloc(d, &d->heap, 0x800, 8);
-    d->u064 = 0;
+    d->strCount = 0;
     d->u114 = 0;
     d->u118 = 0;
     d->u11C = 0;
@@ -167,7 +190,7 @@ int sceMpegCreate(sceMpeg *mp, u_char *work, int size)
     d->modeP = -1;
     d->modeB = -1;
     d->mp = mp;
-    d->iobuf = x;
+    d->strCb = x;
     d->rgb = 1;
     _clearOnce(d);
     sceMpegReset(mp);
@@ -236,13 +259,10 @@ int sceMpegGetPictureRAW8xy(sceMpeg *mp, void *raw8, int mbx, int mby)
     return _getpic(mp);
 }
 
-#ifdef NONMATCHING
-/* retail stores and returns the same register (`li v0,1; sw v0`); every form tried loads the constant twice. */
-int sceMpegGetPictureAbort(sceMpeg *mp)
+void sceMpegGetPictureAbort(sceMpeg *mp)
 {
-    return SYS(mp)->abort = 1;
+    SYS(mp)->abort = 1;
 }
-#endif
 
 void sceMpegSetDecodeMode(sceMpeg *mp, int ni, int np, int nb)
 {
@@ -306,6 +326,32 @@ int sceMpegClearRefBuff(sceMpeg *mp)
     if (d->ref[2][1])
         d->ref[2][1]->used = 0;
     return 1;
+}
+
+sceMpegCallback sceMpegAddCallback(sceMpeg *mp, int type, sceMpegCallback func, void *data)
+{
+    mpeg_sys *d = SYS(mp);
+    sceMpegCallback old = d->cb[type].func;
+
+    d->cb[type].func = func;
+    d->cb[type].data = data;
+    d->cb[type].gp = GetGp();
+    return old;
+}
+
+int _dispatchMpegCallback(sceMpeg *mp, sceMpegCbData *cb)
+{
+    int r = 0;
+    mpeg_sys *d;
+    sceMpegCallback func;
+    void *gp;
+
+    if (mp && (d = SYS(mp)) && (func = d->cb[cb->type].func)) {
+        gp = SetGp(d->cb[cb->type].gp);
+        r = func(mp, cb, d->cb[cb->type].data);
+        RestoreGp(gp);
+    }
+    return r;
 }
 
 int _dispatchMpegCbNodata(sceMpeg *mp)

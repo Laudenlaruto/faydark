@@ -47,7 +47,7 @@ void *vtree_peek_first(vtree_t *tree);
 void *vtree_get_next(vtree_t *tree, void *item);
 void *vtree_peek_first_in_range(vtree_t *tree, void *from, void *to);
 void *vtree_get_next_in_range(vtree_t *tree, void *from, void *to, void *item);
-void vtree_remove(vtree_t *tree, void *item);
+void *vtree_remove(vtree_t *tree, void *item);
 void buffer_init(buffer_t *buffer, void *data, int size, int flags);
 void buffer_append_uns8(buffer_t *buffer, unsigned char value);
 void buffer_append_uns64(buffer_t *buffer, unsigned long value);

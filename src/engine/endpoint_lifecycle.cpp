@@ -66,7 +66,7 @@ void *malloc(unsigned int size);
 void vtree_init(vtree_t *tree, int node_offset, compare_t compare, int key_offset);
 void *vtree_lookup(const vtree_t *tree, const void *key);
 void vtree_insert(vtree_t *tree, void *item);
-void vtree_remove(vtree_t *tree, void *item);
+void *vtree_remove(vtree_t *tree, void *item);
 void *vtree_peek_first(vtree_t *tree);
 void *vtree_get_next(vtree_t *tree, void *item);
 void vlist_init(vlist_t *list, int link_offset, compare_t compare, int key_offset);

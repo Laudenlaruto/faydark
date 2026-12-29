@@ -11,7 +11,7 @@ int drdp_get_time(const drdp_t *);
 void drdp_arrival_remove(drdp_t *, message_t *);
 void vlist_remove(vlist_t *, void *);
 void vtree_insert(vtree_t *, void *);
-void vtree_remove(vtree_t *, void *);
+void *vtree_remove(vtree_t *, void *);
 void drdp_connection_insert(drdp_t *, connection_t *);
 void drdp_connection_remove(connection_t *);
 endpoint_t *connection_get_endpoint(connection_t *);

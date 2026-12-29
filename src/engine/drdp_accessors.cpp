@@ -20,7 +20,7 @@ drdp_t *endpoint_get_drdp(endpoint_t *);
 int route_table_find(route_table_t *, unsigned long, unsigned long *);
 void *vtree_lookup(const vtree_t *, const void *);
 void vtree_insert(vtree_t *, void *);
-void vtree_remove(vtree_t *, void *);
+void *vtree_remove(vtree_t *, void *);
 void vlist_add_tail(vlist_t *, void *);
 void vlist_remove(vlist_t *, void *);
 int unet_gethostname(char *, int);

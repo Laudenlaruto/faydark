@@ -104,7 +104,7 @@ int buffer_bytes_remaining(buffer_t *buffer);
 void buffer_copy(buffer_t *from, buffer_t *to, int size);
 void buffer_append_segment_header(buffer_t *buffer, segment_header_t *header);
 
-void vtree_remove(vtree_t *tree, void *item);
+void *vtree_remove(vtree_t *tree, void *item);
 void vtree_insert(vtree_t *tree, void *item);
 void *vlist_peek_head(vlist_t *list);
 void drdp_endpoint_to_address(unsigned long id, unsigned char *ip, unsigned short *port, unsigned short *number);

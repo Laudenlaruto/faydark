@@ -49,7 +49,7 @@ int memcmp(const void *a, const void *b, unsigned int size);
 }
 void *vtree_lookup(const vtree_t *tree, const void *key);
 void vtree_insert(vtree_t *tree, void *item);
-void vtree_remove(vtree_t *tree, void *item);
+void *vtree_remove(vtree_t *tree, void *item);
 void *vtree_peek_first(vtree_t *tree);
 void *vtree_get_next(vtree_t *tree, void *item);
 void *vtree_peek_first_in_range(vtree_t *tree, void *from, void *to);

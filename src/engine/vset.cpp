@@ -14,7 +14,7 @@ void vtree_init(vtree_t *, int, vset_cmp_t, int);
 int vtree_get_size(vtree_t *);
 void *vtree_lookup(const vtree_t *, const void *);
 void vtree_insert(vtree_t *, void *);
-void vtree_remove(vtree_t *, void *);
+void *vtree_remove(vtree_t *, void *);
 void *vtree_remove_first(vtree_t *);
 
 extern "C" void *malloc(unsigned int);

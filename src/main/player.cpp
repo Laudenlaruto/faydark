@@ -2237,21 +2237,22 @@ void Player::playerProcessEffectTimers()
     }
 }
 
-#ifdef NONMATCHING
-// Draft, 142 of 150: only the stack slots of the four addresses kept over the loop differ (retail: both animations, then both
-// positions; ours positions first).
 // The ground slam: sparks fly from points on the player's model towards points on the victim's.
 void Player::doSlamEffect(Creature *other)
 {
     int nSrc = modelGetNmShadowPoints(modelHeader);
     int nDst = modelGetNmShadowPoints(other->getModel());
-    AnimationState *mine = &animation;
-    AnimationState *his = &other->animation;
+    AnimationState *mine, *his;
+    Point3 *here, *there;
+    mine = &animation;
+    here = &pos;
+    his = &other->animation;
+    there = &other->pos;
     for (int i = 0; i < 100; i++) {
         Point3 dir, from, to;
         float f0, f1;
-        modelGetShadowPos(modelHeader, mine, pos, heading, syncRand() % nSrc, &from, &f0, 0, 1.0f);
-        modelGetShadowPos(other->getModel(), his, other->pos, other->heading, syncRand() % nDst, &to, &f1, 0, 1.0f);
+        modelGetShadowPos(modelHeader, mine, *here, heading, syncRand() % nSrc, &from, &f0, 0, 1.0f);
+        modelGetShadowPos(other->getModel(), his, *there, other->heading, syncRand() % nDst, &to, &f1, 0, 1.0f);
         Point3 *pto = &to;
         dir.x = pto->x - from.x;
         dir.y = to.y - from.y;
@@ -2266,7 +2267,6 @@ void Player::doSlamEffect(Creature *other)
         P_AddParticle(&playerSlamParticle, &to, &dir, 0.0f);
     }
 }
-#endif
 
 // Reads the recall key of every local player: pressing the action button together with button 0x100 calls the recall menu, as
 // long as nothing else (a pause, a dialog, a jump gate, a camera cut...) has the player's attention.

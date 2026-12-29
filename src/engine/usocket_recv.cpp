@@ -38,32 +38,6 @@ extern char cd_0118E740[];
 extern void *net_buf;
 extern ipaddress_t forward;
 
-int usocket_create_internal(usocket_t **out, int type, int id)
-{
-    int result = -1;
-    usocket_t *socket = 0;
-    if ((unsigned int)type < 4) {
-        socket = (usocket_t *)malloc(sizeof(usocket_t));
-        if (!socket) {
-            result = -2;
-        } else {
-            socket->magic = *(const usocket_magic *)"SOCKET";
-            socket->type = type;
-            socket->id = id;
-            socket->f9 = 0;
-            socket->flags = 0;
-            result = VIInitUSocketEx(socket);
-            if (result == 0) {
-                *out = socket;
-                socket = 0;
-            }
-        }
-    }
-    if (socket)
-        usocket_destroy(socket);
-    return result;
-}
-
 // What comes from the forwarder has the real sender behind the data.
 int usocket_recvfrom_addr(usocket_t *socket, ipaddress_t *address, void *data, int size, int *received)
 {
