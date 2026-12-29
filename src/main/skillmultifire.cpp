@@ -85,3 +85,8 @@ int SkillMultiFire::cast(int rank, Creature *c, Point3 at, short heading)
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486290, D_004783C8), c, 1.0f);
     return 0;
 }
+
+// The particles of the unit.
+#include "particle.h"
+extern ParticleDef trail asm("trail_008D7040");
+ParticleDef trail(114, 132, 215, 28, 80, 45, 170, 0, 9.8f, 3.6f, -3.0f, 1, 2, 4, 0);

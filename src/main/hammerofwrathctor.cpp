@@ -82,3 +82,9 @@ HammerOfWrath::HammerOfWrath(Point3 at, short h, GameObject *caster, int r, Skil
     lifetime = sk->getRankValue(1, rank) * 60;
     wrathHammerCount++;
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef hammerofwrathParticle1(114, 127, 139, 75, 31, 43, 66, 0, 6.1f, 8.0f, 10.3f, 1, 1, 6, 0);
+ParticleDef hammerofwrathParticle2(255, 200, 170, 128, 250, 225, 135, 0, 38.0f, 20.0f, 1.4f, 1, 2, 15, 0);
+ParticleDef hammerofwrathParticle3(86, 126, 250, 134, 4, 63, 105, 0, 20.0f, 0.0f, 1.4f, 2, 2, 15, 0);

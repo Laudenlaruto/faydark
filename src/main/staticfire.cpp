@@ -1,5 +1,36 @@
 // Unit main/StaticFire.
 #include "gameobject.h"
+#include "lightset.h"
+#include "vec.h"
+#include "creature.h"
+
+
+// The same with its life and size given; with four or more objects close by it burns half as long.
+StaticFire::StaticFire(Point3 at, float life, int n, float scale)
+    : GameObject(at, 0, 0), light(at + Point3(0.0f, 0.0f, 36.0f), 255, 128, 0, 0, 120.0f, 1.0f)
+{
+    f6F = 0;
+    f70 = 0;
+    init();
+    f7C = n;
+    f50 = life;
+    f68 *= scale;
+    f6E = 1;
+    GameObject *found[0x80];
+    Point3 lo(pos.x - 30.0f, pos.y - 30.0f, pos.z - 30.0f);
+    Point3 hi(pos.x + 30.0f, pos.y + 30.0f, pos.z + 30.0f);
+    objectFindInBox(lo, hi, found, 0x80);
+    int count = 0;
+    for (int i = 0; found[i]; i++) {
+        if (found[i] != this) {
+            if (typeid(*found[i]) == typeid(StaticFire))
+                lightDeactivate(&((StaticFire *)found[i])->light);
+            count++;
+        }
+    }
+    if (count >= 4)
+        f7C /= 2;
+}
 
 struct Smokelet {
     unsigned short x, y, age, dx, dy;
@@ -171,33 +202,6 @@ StaticFire::StaticFire(Point3 at, short h, char **tags) : GameObject(at, 0, tags
 
 #include "creature.h"
 
-// The same with its life and size given; with four or more objects close by it burns half as long.
-StaticFire::StaticFire(Point3 at, float life, int n, float scale)
-    : GameObject(at, 0, 0), light(at + Point3(0.0f, 0.0f, 36.0f), 255, 128, 0, 0, 120.0f, 1.0f)
-{
-    f6F = 0;
-    f70 = 0;
-    init();
-    f7C = n;
-    f50 = life;
-    f68 *= scale;
-    f6E = 1;
-    GameObject *found[0x80];
-    Point3 lo(pos.x - 30.0f, pos.y - 30.0f, pos.z - 30.0f);
-    Point3 hi(pos.x + 30.0f, pos.y + 30.0f, pos.z + 30.0f);
-    objectFindInBox(lo, hi, found, 0x80);
-    int count = 0;
-    for (int i = 0; found[i]; i++) {
-        if (found[i] != this) {
-            if (typeid(*found[i]) == typeid(StaticFire))
-                lightDeactivate(&((StaticFire *)found[i])->light);
-            count++;
-        }
-    }
-    if (count >= 4)
-        f7C /= 2;
-}
-
 #ifdef NONMATCHING
 extern const char D_00486138[]; // "kel"
 extern "C" char *strstr(const char *, const char *);
@@ -272,3 +276,11 @@ void StaticFire::msg_draw()
     }
 }
 #endif
+
+// The particles of the unit.
+#include "particle.h"
+extern ParticleDef fireParticle asm("fireParticle_008D63C0");
+ParticleDef fireParticle(300, 200, 48, 88, 244, 56, 4, 26, 26.0f, 11.0f, 2.3f, 1, 1, 0, 0);
+ParticleDef fireParticleCut(136, 131, 92, 136, 391, 46, 67, 0, 25.0f, 5.0f, 0.5f, 1, 1, 9, 0);
+extern ParticleDef sparkParticle asm("sparkParticle_008D6460");
+ParticleDef sparkParticle(375, 267, 92, 128, 55, 55, 4, 0, 5.0f, 8.0f, -0.37f, 2, 2, 0, 0);

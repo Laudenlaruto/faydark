@@ -85,11 +85,6 @@ public:
     void operator delete(void *p) { blockFree(p); }
 };
 
-SpellPlanarSteelEffect::~SpellPlanarSteelEffect()
-{
-    lightDeactivate(&light);
-}
-
 #include "lightset.h"
 
 SpellPlanarSteelEffect::SpellPlanarSteelEffect(int r, Creature *c, Skill *s) : Spell(r, c, s),
@@ -107,3 +102,15 @@ SpellPlanarSteelEffect::SpellPlanarSteelEffect(int r, Creature *c, Skill *s) : S
     AnimationHeader *h = (AnimationHeader *)lumpFindResource(D_004865B0, D_00479CA0);
     soundPlaySequence(h, c->pos, 1.0f);
 }
+
+SpellPlanarSteelEffect::~SpellPlanarSteelEffect()
+{
+    lightDeactivate(&light);
+}
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef planarsteeleffectParticle1(150, 150, 150, 150, 105, 105, 253, 0, 7.0f, 0.0f, 0.0f, 3, 0, 8, 0);
+ParticleDef planarsteeleffectParticle2(0, 0, 255, 190, 150, 150, 255, 0, 30.0f, 0.0f, -4.5f, 2, 1, 8, 0);
+ParticleDef planarsteeleffectParticle3(0, 0, 255, 190, 150, 150, 255, 0, 160.0f, 100.0f, -4.5f, 2, 1, 8, 0);
+ParticleDef planarsteeleffectParticle5(0, 0, 255, 190, 150, 150, 255, 0, 30.0f, 0.0f, -4.5f, 2, 2, 8, 0);

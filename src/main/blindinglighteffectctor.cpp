@@ -72,3 +72,9 @@ BlindingLightEffect::BlindingLightEffect(Point3 at, int rank, Creature *caster, 
         new (mem2) GlowingShaft(pos, 60, 86, 128, 250);
     objectAddToRunList(this);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef blindinglightParticle1(250, 200, 100, 255, 0, 0, 0, 0, 40.0f, 10.0f, -5.0f, 1, 1, 9, 0);
+ParticleDef blindinglightParticle2(255, 200, 170, 128, 250, 225, 135, 0, 38.0f, 20.0f, 1.4f, 1, 2, 15, 0);
+ParticleDef blindinglightParticle3(86, 126, 250, 134, 4, 63, 105, 0, 20.0f, 0.0f, 1.4f, 2, 2, 15, 0);

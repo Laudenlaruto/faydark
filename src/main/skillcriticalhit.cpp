@@ -71,3 +71,8 @@ float SkillCriticalHit::getCriticalChance(Player *p, int level)
         return 0.0f;
     return (float)getRankValue(0, rank) * 0.01f;
 }
+
+// The particles of the unit.
+#include "particle.h"
+extern ParticleDef aura asm("aura_008D76D0");
+ParticleDef aura(107, 210, 209, 140, 198, 199, 244, 147, 2.0f, 1.0f, -2.0f, 2, 1, 5, 0);

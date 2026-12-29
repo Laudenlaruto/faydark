@@ -44,11 +44,8 @@ public:
 };
 
 // To the nearest int.
-#define ROUND(x) ((x) >= 0.0f ? (int)((x) + 0.5f) : (int)((x) - 0.5f))
+#define ROUND(x) ((x) >= 0.0f ? (int)((x) + 0.5f) : (x) < 0.0f ? (int)((x) - 0.5f) : 0)
 
-#ifdef NONMATCHING
-// NONMATCHING: 295 of 298 instructions, same size: where the chance is halved and rounded, retail tests with bc1f and has the `+ 0.5f` arm first,
-// ours tests with bc1t and has the arms the other way round.
 // Four seconds long particles turn around the victims, then each of them is charmed or not; big ones resist better, and undead are immune.
 void SpellConvertEnemy::run(Point3 p, short heading)
 {
@@ -106,4 +103,3 @@ void SpellConvertEnemy::run(Point3 p, short heading)
     if (decide)
         delete this;
 }
-#endif

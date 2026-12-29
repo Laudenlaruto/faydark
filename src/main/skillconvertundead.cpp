@@ -41,3 +41,8 @@ int SkillConvertUndead::canCast(Creature *c)
     hudSetInfoMessage(textGetString((char *)D_00477E88), 0xB4, ((Player *)c)->slot, 0);
     return 0;
 }
+
+// The particles of the unit.
+#include "particle.h"
+extern ParticleDef convertP asm("convertP_008D6BE0");
+ParticleDef convertP(32, 90, 200, 125, 128, 19, 15, 63, 70.0f, 2.0f, 0.4f, 3, 1, 9, 0);

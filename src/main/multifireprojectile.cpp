@@ -109,16 +109,12 @@ struct MultiFireSkill {
     virtual int getDamage(int index, int rank, ListHead *owner);        // vtable slot 0x70
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 193 of 196 instructions, same size: in the second rounding retail tests with bc1f and has the `+ 0.5f` arm first, ours tests with
-// bc1t and has the arms the other way round, like in spellconvertenemyrun.cpp. The first jump pass does it: the end of the ?: is directly the
-// jump over the else part, so it moves the second arm away. With an insn in between that goes away later the order would be retail's.
-// (With NONMATCHING defined the headers give 143 of 196: count without the #ifdef.)
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
 // To the nearest int. The argument is evaluated twice.
 #define ROUND(x) ((int)((x) >= 0.0f ? (x) + 0.5f : (x) - 0.5f))
-
+// The same with the sign asked for on both sides: retail's order of the two arms for `most` (0x002A1870 to 0x002A18BC) needs the second question, which dissolves.
+#define ROUND_SIGNED(x) ((x) >= 0.0f ? (int)((x) + 0.5f) : (x) < 0.0f ? (int)((x) - 0.5f) : 0)
 // One arrow of the fan. A player's arrows share the damage of his bow among them and spare the players and their pets; those of the
 // other creatures hurt their enemies for the damage of the rank and up to a fifth more.
 void MultiFireProjectile::msg_collision(GameObject *other)
@@ -134,7 +130,7 @@ void MultiFireProjectile::msg_collision(GameObject *other)
         float scale = skill->getDamage(0, level, &owner) * 0.01f;
         scale /= skill->getRankValue(2, level);
         least = ROUND(player[((Player *)owner.first->object)->slot].damageMin * scale);
-        most = ROUND(player[((Player *)owner.first->object)->slot].damageMax * scale);
+        most = ROUND_SIGNED(player[((Player *)owner.first->object)->slot].damageMax * scale);
     } else {
         if (!((Creature *)owner.first->object)->isEnemy(other))
             return;
@@ -144,4 +140,3 @@ void MultiFireProjectile::msg_collision(GameObject *other)
     gameAttackResolver(other, (GameObject *)owner.first->object, least, most, 100000, 0, 0, 0x40000, 0, false);
     terminate(2);
 }
-#endif

@@ -134,3 +134,8 @@ Spell *SkillSummonSkeleton::cast(int rank, Creature *c, Point3 at, short heading
         return 0;
     return new (blockAlloc(sizeof(SpellSummonSkeleton))) SpellSummonSkeleton(rank, c, this, minion);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef summonskeletonParticle1(22, 21, 6, 200, 20, 19, 6, 0, 100.0f, -3.0f, 0.0f, 1, 0, 4, 0);
+ParticleDef summonskeletonParticle2(50, 50, 60, 255, 0, 0, 0, 255, 50.0f, 50.0f, 0.0f, 1, 2, 6, 0);

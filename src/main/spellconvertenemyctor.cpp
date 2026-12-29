@@ -100,6 +100,7 @@ SpellConvertEnemy::SpellConvertEnemy(int r, Creature *c, Skill *s) : Spell(r, c,
     }
 }
 
+#define MATRIX34_DEFINED        // as in math3d.h
 struct Matrix34 {
     float m[12];
 };
@@ -119,3 +120,8 @@ void *blockAlloc(int size);
 float icos(int a);
 float isin(int a);
 inline void *operator new(unsigned int size, void *place) throw() { return place; }
+
+// The particles of the unit.
+#include "particle.h"
+extern ParticleDef convertP asm("convertP_008D6B90");
+ParticleDef convertP(280, 186, 56, 125, 15, 19, 211, 63, 70.0f, 2.0f, 0.4f, 3, 1, 9, 0);

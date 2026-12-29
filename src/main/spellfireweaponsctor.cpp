@@ -167,3 +167,9 @@ SpellFireWeapons::SpellFireWeapons(int r, Creature *c, Skill *s) : Spell(r, c, s
         setAttribute(second, 0x15, power, roundInt((float)power + (float)power * 0.2f), length);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486388, D_00478BC0), caster->pos, 1.0f);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef fireweaponsParticle1(295, 195, 111, 413, 226, 11, 14, -11, 4.0f, 6.0f, 0.0f, 2, 1, 0, 0);
+ParticleDef fireweaponsParticle2(130, 116, 76, 87, 194, 120, 74, 0, 32.0f, 5.0f, 0.0f, 1, 1, 2, 0);
+ParticleDef fireweaponsParticle3(0, 0, 0, 64, 34, 30, 21, 0, 30.0f, 50.0f, 3.0f, 1, 0, 6, 0);

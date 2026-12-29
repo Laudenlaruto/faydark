@@ -57,3 +57,9 @@ ColdArrowProjectile::ColdArrowProjectile(Point3 p, short h, GameObject *caster, 
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486270, D_00478260), this, 1.0f);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef coldSmoke(65, 65, 144, 64, 28, 39, 49, 0, 23.0f, 72.2f, -5.5f, 1, 1, 6, 0);
+ParticleDef coldSpeck(77, 89, 115, 129, 88, 74, 115, 128, 6.0f, 2.2f, -5.1f, 3, 0, 5, 0);
+ParticleDef pack(111, 119, 215, 128, 76, 86, 210, 50, 5.0f, 0.05f, -0.1f, 3, 0, 4, 0);

@@ -85,3 +85,8 @@ void FireStormFlare::msg_run()
         delete this;
     }
 }
+
+// The particles of the unit.
+ParticleDef firestormParticle1(295, 195, 111, 413, 226, 11, 14, -11, 4.0f, 6.0f, 0.0f, 2, 1, 0, 0);
+ParticleDef firestormParticle2(130, 116, 76, 87, 194, 120, 74, 0, 32.0f, 5.0f, 0.0f, 1, 1, 2, 0);
+ParticleDef firestormParticle3(0, 0, 0, 64, 34, 30, 21, 0, 30.0f, 50.0f, 3.0f, 1, 0, 6, 0);

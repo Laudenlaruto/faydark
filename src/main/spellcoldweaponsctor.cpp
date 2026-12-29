@@ -161,3 +161,8 @@ SpellColdWeapons::SpellColdWeapons(int r, Creature *c, Skill *s) : Spell(r, c, s
     caster->glowPad = 0;
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004863A0, D_00478C70), caster->pos, 1.0f);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef coldweaponsParticle1(100, 210, 235, 140, 198, 199, 244, 140, 4.0f, 0.0f, -2.0f, 1, 1, 5, 0);
+ParticleDef coldweaponsParticle2(100, 139, 255, 255, 198, 199, 244, 255, 7.0f, 0.0f, -8.3f, 1, 0, 5, 0);

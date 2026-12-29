@@ -310,3 +310,8 @@ void FireBomblet::bounce()
         }
     }
 }
+
+// The particles of the unit.
+#include "particle.h"
+extern ParticleDef sparkParticle asm("sparkParticle_008D62D0");
+ParticleDef sparkParticle(295, 195, 111, 149, 226, 11, 14, 24, 4.0f, 6.0f, -3.3f, 2, 1, 0, 0);

@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): the units' start-up code
+- 94 functions that the compiler makes itself (__static_initialization_and_destruction_0 and _GLOBAL_$I$...): their source is the particle definitions of 47 units, with the
+  arguments read from retail's code. tools/eecc.py names the first of the two by its own _GLOBAL_$I$ function.
+- The start-up function carries the name of the file's first function: 11 getRankDescription functions moved from skilllevels.cpp into their units' files (skill*desc.cpp).
+- Matched besides (5): run__17SpellConvertEnemyG6Point3s, run__18SpellConvertUndeadG6Point3s, drawCharacterTest__Fv, drawUpFrom__FiiPCUcT2iUi, msg_collision__19MultiFireProjectileP10GameObject. Three of them round with a macro that asks for the sign on both sides (x >= 0, x < 0, else 0).
+
 ## 2026-12-29 (interactive): the player's large functions
 - Matched (7): setupDefaultEquipment__Fi, playerPlaySound__Fii, playerAllocateArmorCache__Fii, preCacheArmor__6Player, playerGlobalInit__Fv, drawAttachments__6PlayerP11_drawRecordf, msg_draw__6Player. They stand in files of their own: inside player.cpp they shift its other functions.
 - playerdraw.cpp declares gamePlayersPresent before net.h: drawAttachments depends on it.

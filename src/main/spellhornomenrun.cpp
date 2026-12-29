@@ -89,3 +89,7 @@ void SpellHornOmenEffect::run(Point3 p, short heading)
         delete this;
     }
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef hornomenParticle1(225, 20, 0, 255, 115, 10, 0, 255, 20.0f, 0.0f, 1.0f, 0, 2, 15, 0);

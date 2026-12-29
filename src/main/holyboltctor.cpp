@@ -91,3 +91,10 @@ HolyBolt::HolyBolt(Point3 at, int h, int rank, Creature *owner, Skill *sk) : Pro
     P_ExtendTrail(fB4, pos + Point3(icos(heading) * 10.0f, isin(heading) * 10.0f, 0.0f));
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486500, D_00479788), this, 1.0f);
 }
+
+// The particles of the unit.
+ParticleDef dismissundeadParticle1(250, 200, 100, 255, 0, 0, 0, 0, 40.0f, 10.0f, -5.0f, 1, 1, 9, 0);
+ParticleDef dismissundeadParticle2(255, 200, 170, 128, 250, 225, 135, 0, 38.0f, 20.0f, 1.4f, 1, 2, 15, 0);
+ParticleDef dismissundeadParticle3(86, 126, 250, 134, 4, 63, 105, 0, 20.0f, 0.0f, 1.4f, 2, 2, 15, 0);
+ParticleDef skullHitParticle(86, 126, 250, 255, 0, 0, 0, 0, 60.0f, 10.0f, -15.0f, 0, 1, 48, 0);
+ParticleDef skullHitParticleLong(86, 126, 250, 255, 0, 0, 0, 0, 60.0f, 10.0f, -15.0f, 1, 1, 48, 0);

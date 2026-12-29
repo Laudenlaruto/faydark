@@ -118,3 +118,8 @@ SpellUndeadShield::~SpellUndeadShield()
     P_DeleteParticleSystem(particles);
     lightDeactivate(&light);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef undeadshieldParticle1(86, 126, 250, 255, 4, 63, 105, 255, 20.0f, 0.0f, 1.0f, 0, 2, 15, 0);
+ParticleDef undeadshieldParticle2(200, 200, 200, 50, 255, 0, 0, 0, 36.0f, -1.0f, 0.0f, 1, 1, 6, 0);

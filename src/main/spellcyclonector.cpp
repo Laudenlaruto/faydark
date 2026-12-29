@@ -150,3 +150,8 @@ SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, c, s),
             listOnewayLink(&victims, (ListHead *)n->object, n->object);
     }
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef swirlParticle(35, 37, 20, 52, 129, 83, 55, 9, 47.0f, 30.0f, -3.4f, 0, 1, 6, 0);
+ParticleDef spark(306, 317, 75, 111, 99, 168, 82, 91, 62.0f, 1.0f, -6.6f, 2, 1, 8, 0);

@@ -87,3 +87,9 @@ SpellConeOfFire::SpellConeOfFire(int r, Creature *c, Skill *s) : Spell(r, c, s),
     sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_004864A0, D_00479468), caster->pos, 1.0f);
     soundMakePersistant(sound);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef coneoffireParticle1(295, 195, 111, 413, 226, 11, 14, -11, 4.0f, 6.0f, 0.0f, 2, 1, 0, 0);
+ParticleDef coneoffireParticle2(130, 116, 76, 87, 194, 120, 74, 0, 25.0f, 85.0f, 0.0f, 1, 1, 6, 0);
+ParticleDef coneoffireParticle3(0, 0, 0, 64, 34, 30, 21, 0, 0.0f, 80.0f, 0.0f, 2, 0, 6, 0);

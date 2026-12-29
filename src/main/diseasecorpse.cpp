@@ -69,3 +69,9 @@ DiseaseCorpse::DiseaseCorpse(Point3 at, int amount, GameObject *owner) : GameObj
     flags |= 0x480B;
     objectAddToRunList(this);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef diseasecorpseParticle1(98, 121, 66, 50, 63, 85, 30, 0, 15.0f, 20.0f, -2.0f, 2, 0, 2, 0);
+ParticleDef diseasecorpseParticle2(125, 179, 15, 50, 65, 116, 0, 0, 15.0f, 20.0f, -2.0f, 2, 0, 2, 0);
+ParticleDef diseasecorpseParticle3(0, 0, 0, 54, 25, 25, 25, 0, 10.0f, 10.0f, 0.0f, 2, 0, 9, 0);

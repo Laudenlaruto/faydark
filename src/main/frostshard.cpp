@@ -58,3 +58,9 @@ void ShockOfFrost::msg_draw()
     modelDraw(vif, tex, 3, pos, &m, 0, -1, 0, 0);
     lightResetOptionalParams();
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef shockoffrostParticle1(100, 210, 235, 140, 198, 199, 244, 140, 4.0f, 0.0f, -2.0f, 1, 1, 5, 0);
+ParticleDef shockoffrostParticle2(100, 139, 255, 255, 198, 199, 244, 0, 7.0f, 5.0f, -8.3f, 1, 0, 5, 0);
+ParticleDef shockoffrostParticle3(255, 255, 255, 255, 150, 150, 150, 0, 7.0f, 5.0f, -8.3f, 1, 1, 5, 0);

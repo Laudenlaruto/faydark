@@ -27,3 +27,8 @@ PoisonRain::PoisonRain(int r, GameObject *owner, Point3 at, Skill *sk, Animation
         sound = soundPlaySequence(anim, this, 1.0f);
     objectAddToRunList(this);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef poisonrainParticle1(20, 80, 20, 0, 20, 80, 20, 175, 4.838f, 0.0f, 0.0f, 1, 2, 4, 0);
+ParticleDef poisonrainParticle2(50, 200, 50, 100, 100, 250, 100, 0, 1.0f, 10.0f, 0.0f, 1, 1, 7, 0);

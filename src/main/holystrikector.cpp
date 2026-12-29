@@ -51,3 +51,9 @@ HolyStrike::HolyStrike(short h, int r, Point3 at, GameObject *caster, Skill *sk)
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486460, D_004790D0), this, 1.0f);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef holystrikeParticle1(250, 200, 100, 255, 0, 0, 0, 0, 40.0f, 10.0f, -5.0f, 1, 1, 9, 0);
+ParticleDef holystrikeParticle2(255, 200, 170, 128, 250, 225, 135, 0, 38.0f, 20.0f, 1.4f, 1, 2, 15, 0);
+ParticleDef holystrikeParticle3(86, 126, 250, 134, 4, 63, 105, 0, 20.0f, 0.0f, 1.4f, 2, 2, 15, 0);

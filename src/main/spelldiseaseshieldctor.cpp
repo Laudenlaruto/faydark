@@ -97,3 +97,8 @@ SpellDiseaseShield::SpellDiseaseShield(int r, Creature *c, Skill *s) : Spell(r, 
     at = caster->pos;
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486198, D_00477C60), caster->pos, 1.0f);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef diseaseshieldParticle1(110, 100, 23, 100, 78, 66, 30, 5, 50.0f, 60.0f, 0.0f, 2, 0, 2, 0);
+ParticleDef diseaseshieldParticle2(12, 12, 0, 78, 8, 40, 16, 5, 25.0f, 20.0f, 0.0f, 3, 0, 8, 0);

@@ -44,6 +44,36 @@ public:
 
 static inline float random01(GameObject *o) { return (int)o->eRand() * 0.0000152587890625f; }
 
+void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *vel, float life);
+extern ParticleDef trail_008D7090;
+
+// Flies one step along its velocity, ends on
+// a hit or after 600 frames, otherwise sprays 6 sparks from a random point inside the unit sphere scaled by 3, offset
+// by a random fraction of the arrow's velocity.
+void ExplodeArrowProjectile::msg_run()
+{
+    if (done)
+        return;
+    age++;
+    Point3 *v = (Point3 *)&vx;
+    int hit = move(*v) & 1;
+    if (hit) {
+        terminate(1);
+        return;
+    }
+    if (age >= 0x259) {
+        terminate(0);
+        return;
+    }
+    for (int i = 0; i < 6; i++) {
+        Point3 vel;
+        Point3 at;
+        vel = inSphere() * 3.0f;
+        at = pos + *(Point3 *)&vx * 0.016666666f * ((float)(int)eRand() * 0.0000152587890625f);
+        P_AddParticle(&trail_008D7090, &at, &vel, 0.0f);
+    }
+}
+
 // A hit on an enemy of the archer damages every enemy in a box around the arrow (its size is the skill's value 2), then ends the arrow; from level 6 and 12 on the blast carries an extra attack flag.
 void ExplodeArrowProjectile::msg_collision(GameObject *other)
 {
@@ -110,32 +140,7 @@ void ExplodeArrowProjectile::terminate(int hit)
         done = 1;
     }
 }
-void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *vel, float life);
-extern ParticleDef trail_008D7090;
-
-// Flies one step along its velocity, ends on
-// a hit or after 600 frames, otherwise sprays 6 sparks from a random point inside the unit sphere scaled by 3, offset
-// by a random fraction of the arrow's velocity.
-void ExplodeArrowProjectile::msg_run()
-{
-    if (done)
-        return;
-    age++;
-    Point3 *v = (Point3 *)&vx;
-    int hit = move(*v) & 1;
-    if (hit) {
-        terminate(1);
-        return;
-    }
-    if (age >= 0x259) {
-        terminate(0);
-        return;
-    }
-    for (int i = 0; i < 6; i++) {
-        Point3 vel;
-        Point3 at;
-        vel = inSphere() * 3.0f;
-        at = pos + *(Point3 *)&vx * 0.016666666f * ((float)(int)eRand() * 0.0000152587890625f);
-        P_AddParticle(&trail_008D7090, &at, &vel, 0.0f);
-    }
-}
+// The particles of the unit.
+#include "particle.h"
+extern ParticleDef trail asm("trail_008D7090");
+ParticleDef trail(193, 112, 39, 61, 54, 51, 33, 14, 16.0f, 0.3f, -0.4f, 1, 2, 2, 0);

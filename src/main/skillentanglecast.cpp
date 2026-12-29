@@ -56,3 +56,11 @@ Spell *SkillEntangle::cast(int rank, Creature *c, Point3 at, short heading)
     }
     return 0;
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef entangles(2, 85, 2, 114, 0, 80, 0, 99, 12.0f, 11.0f, -1.6f, 3, 2, 2, 0);
+extern ParticleDef magic asm("magic_008D83D0");
+ParticleDef magic(42, 52, 217, 50, 255, 285, 0, 43, 28.0f, 0.0f, 24.0f, 1, 1, 8, 0);
+extern ParticleDef miss asm("miss_008D8420");
+ParticleDef miss(105, 100, 2, 139, 121, 23, 0, 0, 12.0f, 12.0f, -1.6f, 1, 2, 8, 0);

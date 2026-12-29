@@ -131,16 +131,6 @@ void SkillSummonSkeleton::getRankDescription(unsigned short *buf, int level)
 extern const char D_00478E18[];
 extern const char D_00478E30[];
 
-void SkillHolyShield::getRankDescription(unsigned short *buf, int level)
-{
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    if (b >= 2)
-        usprintf(buf, textGetString((char *)D_00478E18), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
-    else
-        usprintf(buf, textGetString((char *)D_00478E30), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
-}
-
 void SkillRepulseUndead::getRankDescription(unsigned short *buf, int level)
 {
     int a = getRankValue(0, level);
@@ -166,17 +156,6 @@ void SkillCriticalHit::getRankDescription(unsigned short *buf, int level)
 
 extern const char D_00479B48[];  // "rangercriticalhit_rankdesc"
 extern const char D_00479B68[];  // "rangercriticalhit_rankdesc2"
-
-void SkillRangerCriticalHit::getRankDescription(unsigned short *buf, int level)
-{
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    if (b)
-        usprintf(buf, textGetString((char *)D_00479B48), (float)a, (float)c, (float)b, 0, 0, 0, 0, 0);
-    else
-        usprintf(buf, textGetString((char *)D_00479B68), (float)a, (float)c, (float)b, (float)b, (float)b, (float)b, (float)b, (float)b);
-}
 
 void SkillUndeadShield::getRankDescription(unsigned short *buf, int level)
 {
@@ -329,24 +308,6 @@ void SkillConeOfFire::getRankDescription(unsigned short *buf, int level)
     usprintf(buf, textGetString((char *)D_004794C0), (float)a, (float)scaleRound(a, 0.2f), (float)c, 0, 0, 0, 0, 0);
 }
 
-void SkillRiposte::getRankDescription(unsigned short *buf, int level)
-{
-    int a = getRankValue(0, level);
-    int c = getRankValue(1, level);
-    usprintf(buf, textGetString((char *)D_004786C0), (float)a, (float)scaleRound(a, 0.2f), (float)c, 0, 0, 0, 0, 0);
-}
-
-void SkillShock::getRankDescription(unsigned short *buf, int level)
-{
-    int n = getRankValue(1, level) + 1;
-    int lo, hi;
-    getRange(0.2f, 0, level, 0, &lo, &hi);
-    if (n >= 2)
-        usprintf(buf, textGetString((char *)D_00477848), (float)lo, (float)hi, (float)n, 0, 0, 0, 0, 0);
-    else
-        usprintf(buf, textGetString((char *)D_00477858), (float)lo, (float)hi, 0, 0, 0, 0, 0, 0);
-}
-
 void SkillShockOfFire::getRankDescription(unsigned short *buf, int level)
 {
     int a[4];
@@ -358,67 +319,6 @@ void SkillShockOfFire::getRankDescription(unsigned short *buf, int level)
                  0, 0, 0);
     else
         usprintf(buf, textGetString((char *)D_004791B0), (float)a[0], (float)a[1], 0, 0, 0, 0, 0, 0);
-}
-
-void SkillHealing::getRankDescription(unsigned short *buf, int level)
-{
-    if (level < 5)
-        usprintf(buf, textGetString((char *)D_00478EF8), getRankValue(0, level), 0, 0, 0, 0, 0, 0, 0);
-    else
-        usprintf(buf, textGetString((char *)D_00478F10), getRankValue(0, level), getRankValue(1, level),
-                 getRankValue(2, level), 0, 0, 0, 0, 0);
-}
-
-void SkillGroundPound::getRankDescription(unsigned short *buf, int level)
-{
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    int d = getRankValue(3, level);
-    int lo, hi;
-    getRange(0.2f, 0, level, 0, &lo, &hi);
-    if (c)
-        usprintf(buf, textGetString((char *)D_00477958), (float)lo, (float)hi, (float)b, (float)c, (float)d, 0, 0, 0);
-    else
-        usprintf(buf, textGetString((char *)D_00477970), (float)lo, (float)hi, (float)b, 0, 0, 0, 0, 0);
-}
-
-void SkillBash::getRankDescription(unsigned short *buf, int level)
-{
-    int lo, hi;
-    getRange(0.2f, 0, level, 0, &lo, &hi);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    int d = getRankValue(3, level);
-    if (d == 1)
-        usprintf(buf, textGetString((char *)D_00478730), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
-    else
-        usprintf(buf, textGetString((char *)D_00478740), (float)lo, (float)hi, (float)d, (float)b, (float)c, 0, 0, 0);
-}
-
-void SkillShieldBash::getRankDescription(unsigned short *buf, int level)
-{
-    int lo, hi;
-    getRange(0.2f, 0, level, 0, &lo, &hi);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    int d = getRankValue(3, level);
-    if (d == 1)
-        usprintf(buf, textGetString((char *)D_00479C10), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
-    else
-        usprintf(buf, textGetString((char *)D_00479C28), (float)lo, (float)hi, (float)d, (float)b, (float)c, 0, 0, 0);
-}
-
-void SkillAncestralCall::getRankDescription(unsigned short *buf, int level)
-{
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    int d = getRankValue(3, level);
-    if (d)
-        usprintf(buf, textGetString((char *)D_004788A0), (float)a, (float)b, (float)c, (float)d, 0, 0, 0, 0);
-    else    // d is 0 here; retail reuses (float)d for every unused argument
-        usprintf(buf, textGetString((char *)D_004788B8), (float)a, (float)b, (float)c, (float)d, (float)d, (float)d,
-                 (float)d, (float)d);
 }
 
 void SkillMultiFire::getRankDescription(unsigned short *buf, int level)
@@ -715,49 +615,6 @@ void SkillGroundPound::initRamps()
 extern const char D_004779E8[];
 extern const char D_00477A00[];
 extern const char D_00477A18[];
-// Charge's rank text: the first value (and its +20% rounded), then the further ranked values the skill has, picking the
-// longest of three texts.
-void SkillCharge::getRankDescription(unsigned short *buf, int level)
-{
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    int d = getRankValue(3, level);
-    float t;
-    if (d != 0 && c != 0 && b != 0) {
-        unsigned short *s = textGetString((char *)D_004779E8);
-        float fa = (float)a;
-        float r1;
-        float fb;
-        float r2;
-        t = fa + fa * 0.2f;
-        r1 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
-        fb = (float)b;
-        t = fb + fb * 0.2f;
-        r2 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
-        usprintf(buf, s, fa, r1, fb, r2, (float)c, (float)d, 0, 0);
-    } else if (c != 0 && b != 0) {
-        unsigned short *s = textGetString((char *)D_00477A00);
-        float fa = (float)a;
-        float r1;
-        float fb;
-        float r2;
-        t = fa + fa * 0.2f;
-        r1 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
-        fb = (float)b;
-        t = fb + fb * 0.2f;
-        r2 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
-        usprintf(buf, s, fa, r1, fb, r2, (float)c, 0, 0, 0);
-    } else {
-        unsigned short *s = textGetString((char *)D_00477A18);
-        float fa = (float)a;
-        float r1;
-        t = fa + fa * 0.2f;
-        r1 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
-        usprintf(buf, s, fa, r1, 0, 0, 0, 0, 0, 0);
-    }
-}
-
 SkillCharge::SkillCharge() : Skill(30)
 {
     name = D_00486150;
@@ -1271,17 +1128,6 @@ void SkillFireStorm::getRankDescription(unsigned short *buf, int level)
 
 extern const char D_004782F8[];
 extern const char D_00478310[];
-
-void SkillPoisonArrow::getRankDescription(unsigned short *buf, int level)
-{
-    int x = getRankValue(0, level);
-    int y = getRankValue(2, level);
-    int z = getRankValue(3, level);
-    if (y == 1)
-        usprintf(buf, textGetString((char *)D_004782F8), (float)x, (float)y, (float)z, 0, 0, 0, 0, 0);
-    else
-        usprintf(buf, textGetString((char *)D_00478310), (float)x, (float)y, (float)z, 0, 0, 0, 0, 0);
-}
 
 extern const char D_00478488[];
 

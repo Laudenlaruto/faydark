@@ -76,6 +76,14 @@ def retail_static_names(chunks, addrs: dict[str, int]) -> dict[str, str]:
     if not known:
         return {}
     renames = {}
+    # A file that runs constructors before main: its __static_initialization_and_destruction_0 is the last one before its own
+    # _GLOBAL_$I$<first global> (the range of the other functions is no help: a type_info function lies far away from its class).
+    init = "__static_initialization_and_destruction_0"
+    key = next((n for n, _ in chunks if n.startswith("_GLOBAL_$I$") and n in addrs), None)
+    if key and any(n == init for n, _ in chunks):
+        before = [(a, s) for s, a in addrs.items() if s.startswith(init + "_") and a < addrs[key]]
+        if before:
+            renames[init] = max(before)[1]
     while True:  # one that is found extends the range for the others (vfprintf.c: __sprint stands before __sbprintf)
         lo, hi = min(known), max(known)
         before = len(renames)

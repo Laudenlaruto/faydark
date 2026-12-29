@@ -108,3 +108,9 @@ SpellConeOfFrost::~SpellConeOfFrost()
 {
     soundStopSound(sound);
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef primary(36, 30, 150, 51, 103, 123, 143, 0, 33.0f, 25.0f, -1.03f, 1, 1, 5, 0);
+ParticleDef puff(110, 108, 105, 123, 63, 56, 141, 0, 54.0f, 70.0f, 0.07f, 1, 0, 6, 0);
+ParticleDef ice(100, 154, 238, 103, 120, 117, 114, 4, 8.0f, 8.0f, -6.03f, 2, 0, 8, 0);

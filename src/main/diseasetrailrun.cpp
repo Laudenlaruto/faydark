@@ -130,3 +130,9 @@ void DiseaseTrail::msg_run()
     } else
         delete this;
 }
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef diseaseTrailParticle1(110, 100, 23, 100, 78, 66, 30, 5, 35.0f, 45.0f, 0.0f, 2, 0, 2, 0);
+ParticleDef diseaseTrailParticle2(12, 12, 0, 78, 8, 40, 16, 5, 20.0f, 15.0f, 0.0f, 3, 0, 8, 0);
+ParticleDef diseaseTrailParticle3(0, 0, 0, 254, 25, 25, 25, 0, 5.0f, 5.0f, 0.0f, 2, 0, 9, 0);

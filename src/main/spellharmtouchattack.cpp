@@ -58,3 +58,7 @@ void SpellHarmTouch::attack(GameObject *target, int *least, int *most)
         delete this;
     }
 }
+
+// The particles of the unit.
+ParticleDef harm1(136, 198, 107, 98, 54, 118, 33, 34, 50.0f, 0.1f, 0.05f, 1, 1, 8, 0);
+ParticleDef harm2(163, 127, 92, 135, 59, 7, 3, 58, 10.0f, 2.0f, 5.0f, 2, 1, 6, 0);

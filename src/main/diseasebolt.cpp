@@ -66,23 +66,6 @@ public:
     void msg_run();
 };
 
-// A green-lit skull, turned a quarter and a bit from the bolt's heading.
-void DiseaseBolt::msg_draw()
-{
-    Matrix34 m;
-    matMakeTransYawScale(&m, pos, heading + 0x40E4, 1.0f);
-    short color[4];
-    color[0] = 7;
-    color[1] = 0x11;
-    color[2] = 7;
-    color[3] = 0;
-    lightSetAmbientColor(color);
-    _modelHeader *vif = (_modelHeader *)lumpFindResource(D_00486170, D_00477AB8);
-    _texture *tex = (_texture *)lumpFindResource(D_00486170, D_00477AC8);
-    modelDraw(vif, tex, 3, pos, &m, 0, -1, 0, 0);
-    lightResetOptionalParams();
-}
-
 // A skull that flies at 350 along its heading for 300 frames, homing in on the first enemy of its caster within range.
 DiseaseBolt::DiseaseBolt(short h, int rank, Point3 at, GameObject *owner, Skill *skill) : Projectile(at, owner, 0)
 {
@@ -219,3 +202,26 @@ void DiseaseBolt::msg_run()
     }
     delete this;
 }
+
+// A green-lit skull, turned a quarter and a bit from the bolt's heading.
+void DiseaseBolt::msg_draw()
+{
+    Matrix34 m;
+    matMakeTransYawScale(&m, pos, heading + 0x40E4, 1.0f);
+    short color[4];
+    color[0] = 7;
+    color[1] = 0x11;
+    color[2] = 7;
+    color[3] = 0;
+    lightSetAmbientColor(color);
+    _modelHeader *vif = (_modelHeader *)lumpFindResource(D_00486170, D_00477AB8);
+    _texture *tex = (_texture *)lumpFindResource(D_00486170, D_00477AC8);
+    modelDraw(vif, tex, 3, pos, &m, 0, -1, 0, 0);
+    lightResetOptionalParams();
+}
+
+// The particles of the unit.
+#include "particle.h"
+ParticleDef diseaseParticle1(110, 100, 23, 241, 8, 40, 16, 5, 35.0f, 16.0f, 0.0f, 0, 0, 6, 0);
+ParticleDef diseaseParticle2(78, 80, 30, 50, 78, 66, 30, 5, 28.0f, 50.0f, -2.0f, 2, 0, 9, 0);
+ParticleDef diseaseParticle3(0, 0, 0, 72, 36, 25, 20, 125, 12.0f, 1.0f, 0.0f, 2, 0, 9, 0);
