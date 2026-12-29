@@ -153,6 +153,7 @@ static inline bool readCharacter(const string &text, size_t &at, unsigned int wa
     return found;
 }
 
+// Not exact yet (805 of 831): retail keeps the place of fields 12 and 13 in a second register. The instances that it uses are.
 CharDataMap::Result CharDataMap::generateMapFromBuffer(const Blocks::Mapping &mapping, const string &text)
 {
     ready = false;

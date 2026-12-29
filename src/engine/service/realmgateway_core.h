@@ -1,4 +1,6 @@
 // RealmService: the client of the online service, its messages and the interface its answers go to.
+// After any change here, check realmgatewayapicore.cpp: a few places of its large functions depend on how much text the compiler has read before them.
+// The header is complete (all messages of the service), and with that they come out.
 #pragma once
 #include "genericapi_core.h"
 

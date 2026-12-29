@@ -1180,3 +1180,7 @@ inline of its own (`area(r)`).
 
 - Small member functions that only return a field decide the order in which arguments are evaluated; the type of a field (bool, enum, int) decides which stores may pass which loads.
 - Write the complete header of a unit: it gave the exact result where a partial one did not (realmgatewayapicore.cpp; check that file after any change of realmgateway_core.h).
+
+- A state is an enum, not an int: `state != REALM_HOST` then gives retail's xori and beqz.
+- `x % 30` with a division check (`break 7` behind `li v0,30`): 30 came in as a parameter of an inline function.
+- memcpy of a known size into a member of an 8-aligned object uses ld/sd, the assignment of a struct ldl/sdl. Local ints of separate blocks share a stack slot, local arrays do not.
