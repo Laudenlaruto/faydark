@@ -202,3 +202,4 @@ src/engine/stl_base_bytestream.cpp | identity inline | inline T fromWire(T v) { 
 src/lib/sce/libgraph.c | volatile | asm volatile("cfc2 %0,$vi29" : "=r"(stat)); | sceGsSyncPath: reads the VU0 status register (cfc2 at 0x2d201c, 0x2d203c, 0x2d2218); C has no word for it. Accepted 2026-12-29
 src/lib/sce/libgraph.c | volatile | asm volatile("cfc2 %0,$vi29" : "=r"(stat)); | sceGsSyncPath: reads the VU0 status register (cfc2 at 0x2d201c, 0x2d203c, 0x2d2218); C has no word for it. Accepted 2026-12-29
 src/lib/sce/libgraph.c | volatile | asm volatile("cfc2 %0,$vi29" : "=r"(stat)); | sceGsSyncPath: reads the VU0 status register (cfc2 at 0x2d201c, 0x2d203c, 0x2d2218); C has no word for it. Accepted 2026-12-29
+src/main/setcamera.cpp | asm min/max | asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b)); | setCamera (0x18bc40, 0x18bc58, 0x18be18, 0x18be30): the helper of Camera::DisableZooming, operands always in argument order. Accepted 2026-12-29

@@ -73,27 +73,6 @@ static inline int fix(float f) { return (int)(f * 4.0f); }
 
 // Puts a sprite (a stain of `kind`: 0 blood, otherwise scorch marks) at `at` into its grid cell (30 by 30 cells of 64 units),
 // taking a spare packet for the cell when it has none; with `expand` it also joins the list of sprites that keep growing.
-static inline void setLight(FloorSprite *s, int n, int col, Point3 &at)
-{
-    s->e[n].r = col & 0xFF;
-    s->e[n].g = (col >> 8) & 0xFF;
-    s->e[n].b = (col >> 16) & 0xFF;
-    s->e[n].a = 0x80;
-    s->e[n].x = fix(at.x);
-    s->e[n].y = fix(at.y);
-    s->e[n].z = fix(at.z + 3.0f);
-}
-static inline void setFacing(FloorSprite *s, int n, int heading, float size)
-{
-    s->e[n].cs = fix(icos(heading) * size);
-    s->e[n].sn = fix(isin(heading) * size);
-}
-static inline void setLook(FloorSprite *s, int n, short heading, float size, int kind)
-{
-    s->e[n].cs = fix(icos(heading) * size);
-    s->e[n].sn = fix(isin(heading) * size);
-    s->e[n].tex = 0x3D3 + kind * 2;
-}
 void floorAdd(Point3 at, short heading, float size, int kind, int expand)
 {
     if (g_BloodLevel == 0 && kind == 0)

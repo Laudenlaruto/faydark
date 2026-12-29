@@ -28,9 +28,21 @@ void cutClear(void);
 
 // A cutscene description, as far as the code decompiled so far reads it.
 struct _cutscene {
+#ifdef CUT_SCENE_FIELDS              // cutinitscene.cpp
+    int flags;                  // 0x00: bit 0 = placed, 1 = the camera's place is put in front, 2 = and behind, 3 = the monsters go away, 4 = the picture slides
+    int actionsAt;              // 0x04: offsets of the tables
+    int numActions;             // 0x08
+    int actorsAt;               // 0x0C
+    int numActors;              // 0x10
+    char pad14[0x70 - 0x14];
+#else
     unsigned int flags;         // 0x00: bit 1 = the scene brings no loading screen
     char pad04[0x6C];
+#endif
     int charLightScale;         // 0x70: the characters' light scale, in percent
+#ifdef CUT_SCENE_FIELDS
+    char music[1];              // 0x74: the name of the piece of music it starts with
+#endif
 };
 
 // An entry of the dialog animation directory (0x50 bytes): the entries are in the file's order, the last one has no name.
@@ -47,7 +59,11 @@ extern char hudNoDraw;
 extern float cutTime;
 extern Creature *dialogActor;       // the actor whose animation follows the dialog's sound
 extern int displayActionPos;
+#ifdef CUT_SCENE_FIELDS
+extern float displayCutPos;         // the time of the last cut
+#else
 extern int displayCutPos;
+#endif
 extern int displayFrame;
 extern int musicSize;
 extern int frontEndRunning;
@@ -65,6 +81,10 @@ void cutStartScene(_cutscene *scene, char *name);
 // One step of a scene's action list (0x14 bytes).
 struct Action {
     float time;                 // 0x00: when it runs
+#ifdef CUT_SCENE_FIELDS
+    short id;                   // 0x04
+    short sub;                  // 0x06
+#else
     union {
         int type;               // 0x04: 0x3FF9D = wait for the other players
         struct {
@@ -72,14 +92,23 @@ struct Action {
             short sub;          // 0x06
         };
     };
+#endif
     int args[3];                // 0x08
 };
 
 // A scene actor (0x2C bytes).
 struct CutActor {
     GameObject *object;         // 0x00
+#ifdef CUT_SCENE_FIELDS
+    char **tags;                // 0x04: the object's
+    char name[0x14];            // 0x08
+    Point3 pos;                 // 0x1C
+    short heading;              // 0x28
+    char state;                 // 0x2A: the frame slot a creature gets
+#else
     int pad04;
     char name[0x23];            // 0x08: "Player" for the actors standing in for the players
+#endif
     char created;               // 0x2B: the scene made the object (it is deleted at the end), else it is only released
 };
 

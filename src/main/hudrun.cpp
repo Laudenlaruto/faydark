@@ -181,8 +181,8 @@ void runHUD(int p)
         int timer = fadeTimer[p][i];
         int row = fadeIconY[p][i];
         int dx = 0;
-        int icon = 0;
         if (timer && netPlayerIsLocal(p)) {
+            int icon = 0;
             if (i == 0) {
                 icon = 33;
                 row = 1;

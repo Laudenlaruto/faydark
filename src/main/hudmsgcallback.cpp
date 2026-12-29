@@ -567,20 +567,26 @@ void hudRunNoControllers(int n)
 }
 
 #ifdef NONMATCHING
-// Draft, 38/112 aligned, 0x1c0 vs 0x19c: the corner arithmetic is retail's (`x + 10` and `knob + 10` as named sums, the
-// `x + 1 + k + 4` left unfolded), but retail has more values live across the four calls and spills h, the colour and the result
-// pointer to the stack, which ours keeps in registers. Draws a slider at (x, y) of width w and height h, its knob a fraction of
+// Draft, one instruction short of 112: retail forms the shadow's right edge in three steps, x + 1, + k, + 4, after the first call, ours as x + k + 5.
+// Draws a slider at (x, y) of width w and height h, its knob a fraction of
 // the way along, and reads the pad `p` (-1 for none): left (0x408000) sets *change to -1, right (0x802000) to 1 (right wins); returns *change.
 int hudRunSlider(int x, int y, int w, int h, int layer, unsigned int color, float frac, int *change, int p)
 {
+    int k = 10;
+    int left = x + k;
     int knob = (int)((w - 20) * frac);
     int half = h / 2;
     int mid = y + half;
-    int left = x + 10;
-    int k = knob + 10;
     int kx = left + knob;
-    rectangleDraw(kx - 4, mid - 12, x + 4 + k, mid + 12, layer, 0x80606060);
-    rectangleDraw(kx - 3, mid - 11, x + 1 + k + 4, y + (half + 12) + 1, layer, 0x40000000);
+    k += knob;
+    half += 12;
+    int right = x + 4;
+    right += k;
+    rectangleDraw(kx - 4, mid - 12, right, mid + 12, layer, 0x80606060);
+    right = x + 1;
+    right += k;
+    right += 4;
+    rectangleDraw(kx - 3, mid - 11, right, y + half + 1, layer, 0x40000000);
     rectangleDraw(left, mid - 1, x + w - 10, mid + 1, layer, (color >> 24) << 24);
     rectangleDraw(x, y, x + w, y + h, layer, color);
     *change = 0;

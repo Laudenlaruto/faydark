@@ -339,53 +339,6 @@ struct LgTransIn {
 };
 int TranslateEvent(LgTransEvent *e, int a, int b);
 
-#ifdef NONMATCHING
-// 117/120: the loop-count lhu is scheduled before the output store/pointer increment instead of after.
-int lgKbdTranslate(int index, LgTransIn *in, int *out)
-{
-    int code, i, n = 0;
-    LgKbdEntData *p;
-    index--;
-    if (((LgKbdTabData *)GLibData)->cnt < index || index < 0 || in == 0 || out == 0)
-        return 0x80000004;
-    *out = 0;
-    p = &((LgKbdTabData *)GLibData)->e[index];
-    switch (p->st) {
-    case 4:
-        code = 1;
-        break;
-    case 1:
-    case 2:
-        code = 0x8000000f;
-        break;
-    case 6:
-        code = 0x80000006;
-        break;
-    default:
-        code = 0x80000000;
-        break;
-    }
-    if (code != 1)
-        return code;
-    if (in->flags & 0x8000)
-        return 0x8000000E;
-    for (i = 0; i < in->count; i++) {
-        switch (in->ev[i].type) {
-        case 1:
-        case 3:
-            if (n >= 5)
-                return 0x8000000D;
-            out[1 + n++] = TranslateEvent(&in->ev[i], ((LgKbdTabData *)GLibData)->f7C, ((LgKbdTabData *)GLibData)->f84);
-            break;
-        case 2:
-            break;
-        }
-    }
-    *out = n;
-    return 0;
-}
-#endif
-
 struct LgRdEnt {
     char pad00[0x10];
     int f10;
@@ -415,57 +368,6 @@ struct LgRdTab {
 };
 int IsEventModifier(void *ev);
 void initialise_event_list(void *list);
-
-#ifdef NONMATCHING
-// 144/146: the repeat path schedules li 3 / the f70 load differently (retail hoists li 3 above the event copy).
-int lgKbdRead(int index, LgTransIn *out)
-{
-    int code, i;
-    unsigned long now;
-    LgRdEnt *p;
-    index--;
-    if (((LgRdTab *)GLibData)->cnt < index || index < 0 || out == 0)
-        return 0x80000004;
-    p = &((LgRdTab *)GLibData)->e[index];
-    switch (p->st) {
-    case 4:
-        code = 1;
-        break;
-    case 1:
-    case 2:
-        code = 0x8000000f;
-        break;
-    case 6:
-        code = 0x80000006;
-        break;
-    default:
-        code = 0x80000000;
-        break;
-    }
-    if (code != 1)
-        return code;
-    if (p->f10)
-        return p->f10;
-    now = ((LgRdTab *)GLibData)->timeFn();
-    WaitSema(((LgRdTab *)GLibData)->sem);
-    out->count = p->tail;
-    if (p->tail) {
-        for (i = 0; i < p->tail; i++)
-            out->ev[i] = p->ev[i];
-        p->last = p->ev[p->tail - 1];
-        p->next = now + ((LgRdTab *)GLibData)->f78;
-    } else if (((LgRdTab *)GLibData)->f60 && p->last.type == 1 && now >= p->next && !IsEventModifier(&p->last)) {
-        out->ev[0] = p->last;
-        out->count = 1;
-        out->ev[0].type = 3;
-        p->next = now + ((LgRdTab *)GLibData)->f70;
-    }
-    out->flags = 0;
-    initialise_event_list(p);
-    SignalSema(((LgRdTab *)GLibData)->sem);
-    return 0;
-}
-#endif
 
 struct LgDevInfo {
     short a, b, c, d;
@@ -613,41 +515,6 @@ struct LgMouseOpenMgr {
     LgMouseOpenEntry entries[1];
 };
 
-#ifdef NONMATCHING
-// 52/71 aligned, same size: retail keeps &GLibData in v1 and, once the entry is found, rebuilds the manager as
-// entries - 0x4C8 (s0); ours keeps the manager and the entries pointer in separate registers. The layout is as in
-// lgKbdOpen but without the `out == 0` test and with the entries at 0x4C8 (stride 0x68).
-int lgMouseOpen(int id, int *out)
-{
-    LgMouseOpenMgr *g = (LgMouseOpenMgr *)GLibData;
-    LgMouseOpenEntry *e;
-    int i;
-
-    *out = -1;
-    if (g->count < id || id < 0)
-        return 0x80000004;
-    for (i = 0; i < g->count; i++) {
-        e = &g->entries[i];
-        if (e->id == id) {
-            if (e->state == 4)
-                return 0x80000005;
-            if (e->state == 6)
-                return 0x80000006;
-            if (e->state == 2) {
-                WaitSema(((LgMouseOpenMgr *)GLibData)->sema);
-                e->handle = i + 1;
-                e->state = 4;
-                ((LgMouseOpenMgr *)GLibData)->openCount++;
-                SignalSema(((LgMouseOpenMgr *)GLibData)->sema);
-                *out = e->handle;
-                return 0;
-            }
-        }
-    }
-    return 0x80000002;
-}
-#endif
-
 int lgMouseEnumerate(int id, LgMouseOutInfo *out)
 {
     LgMouseEntry *e;
@@ -687,58 +554,6 @@ int DeleteThread(int tid);
 int DeleteSema(int sema);
 void *memset(void *, int, unsigned int);
 
-#ifdef NONMATCHING
-// 50/88 aligned, same size: retail keeps &GLibData in v1 for the count test and copies it to s2 for the loop, and the
-// closing sweep re-takes the address into s0; ours puts the address straight into s2 and shares the loop guards.
-int lgKbMPrepareForRebootIOP(void)
-{
-    char *g;
-    int i;
-
-    g = GLibData;
-    if (*(int *)(g + 0x40) > 0) {
-        char *h = g;
-        char *d = h + 0x88;
-        for (i = 0; i < *(int *)(h + 0x40); i++) {
-            if (*(int *)(d + 0x1C) == 4)
-                lgKbdClose(*(int *)(d + 0x14));
-            d += 0x110;
-        }
-    }
-    g = GLibData;
-    if (*(int *)(g + 0x44) > 0) {
-        char *h = g;
-        char *d = h + 0x4C8;
-        for (i = 0; i < *(int *)(h + 0x44); i++) {
-            if (*(int *)(d + 0x1C) == 4)
-                lgMouseClose(*(int *)(d + 0x14));
-            d += 0x68;
-        }
-    }
-    g = GLibData;
-    *(int *)(g + 0x38) = 1;
-    if (*(int *)(g + 0x30)) {
-        SuspendThread(*(int *)(g + 0x30));
-        SignalSema(*(int *)(g + 0x28));
-        TerminateThread(*(int *)(g + 0x30));
-        DeleteThread(*(int *)(g + 0x30));
-        *(int *)(g + 0x30) = 0;
-    }
-    if (*(int *)(g + 0x2C)) {
-        DeleteSema(*(int *)(g + 0x2C));
-        *(int *)(g + 0x2C) = 0;
-    }
-    if (*(int *)(g + 0x28)) {
-        DeleteSema(*(int *)(g + 0x28));
-        *(int *)(g + 0x28) = 0;
-    }
-    memset(g + 0x88, 0, 0x440);
-    memset(g + 0x4C8, 0, 0x1A0);
-    *(int *)(g + 0x34) = 0;
-    return 0;
-}
-#endif
-
 struct LgSemaParam {
     int count;
     int max;
@@ -753,62 +568,6 @@ int connect_to_iop_server(void);
 void init_ee_timer(void);
 void CreateReaderThread(int prio);
 unsigned long long get_time(void);
-
-#ifdef NONMATCHING
-// 60/98 aligned: retail keeps the high half of &GLibData in s4 and re-forms the address with an addiu before each of the
-// three later stores (0x80, 0x34, and the timeFn test lives in s5); ours folds the offset into the symbol (lui + sw sym+off).
-int lgKbMInit(int kbdCount, int mouseCount, int prio, void *timeFn)
-{
-    char *g = GLibData;
-    LgSemaParam sp;
-
-    if (*(int *)(g + 0x34)) {
-        printf("lgKbMInit:: Error!!! Init already done. Returning without any action\n");
-        return 0x80000000;
-    }
-    printf("LgKbM library version %d.%02d.%03d (%s)(built on Sep  3 2003 at 18:00:50)\n\t* reader thread priority %d\n",
-           1, 6, 1, "1.06.001", prio);
-    if (mouseCount > 4)
-        mouseCount = 4;
-    if (kbdCount > 4)
-        kbdCount = 4;
-    *(int *)(g + 0x40) = kbdCount;
-    *(int *)(g + 0x44) = mouseCount;
-    *(long long *)(g + 0x70) = 100;
-    *(int *)(g + 0x78) = 500;
-    *(int *)(g + 0x60) = 1;
-    if (KbdMapTable) {
-        *(int *)(g + 0x84) = 0x4B;
-        *(char **)(g + 0x7C) = KbdMapTable;
-        qsort_translate_table(KbdMapTable, 0, 0x4A);
-    }
-    sp.max = 1;
-    *(int *)(g + 0x38) = 0;
-    *(int *)(g + 0x3C) = 0;
-    sp.init = 1;
-    *(int *)(g + 0x2C) = CreateSema(&sp);
-    if (*(int *)(g + 0x2C) == -1) {
-        printf("lgkbmlib::CreateSema Error creating device_sema\n");
-        for (;;) {
-            asm("nop");
-            asm("nop");
-            asm("nop");
-            asm("nop");
-            asm("nop");
-        }
-    }
-    connect_to_iop_server();
-    if (!timeFn) {
-        init_ee_timer();
-        *(void **)(GLibData + 0x80) = (void *)get_time;
-    } else {
-        *(void **)(GLibData + 0x80) = timeFn;
-    }
-    CreateReaderThread(prio);
-    *(int *)(GLibData + 0x34) = 1;
-    return 0;
-}
-#endif
 
 struct LgMouseSlot {
     char pad[4];
@@ -845,54 +604,5 @@ struct LgMouseRdMgr {
     LgMouseRdEnt e[1];
 };
 void initialise_mouse(LgMouseRdEnt *e);
-
-#ifdef NONMATCHING
-// 81/127 aligned, 0x1f4 vs 0x1fc: retail keeps the slot pointer/offsets in more registers (frame 0x40 vs 0x30). Draft of the ring-buffer copy, in the shape of lgKbdRead.
-int lgMouseRead(int index, LgMouseRdOut *out)
-{
-    int code, i, prev = 0, changed = 0;
-    LgMouseRdEnt *p;
-    index--;
-    if (((LgMouseRdMgr *)GLibData)->count < index || index < 0 || out == 0)
-        return 0x80000004;
-    p = &((LgMouseRdMgr *)GLibData)->e[index];
-    switch (p->st) {
-    case 4:
-        code = 1;
-        break;
-    case 1:
-    case 2:
-        code = 0x8000000f;
-        break;
-    case 6:
-        code = 0x80000006;
-        break;
-    default:
-        code = 0x80000000;
-        break;
-    }
-    if (code != 1)
-        return code;
-    if (p->f10)
-        return p->f10;
-    memset(out, 0, 0x14);
-    WaitSema(((LgMouseRdMgr *)GLibData)->sema);
-    for (i = 0; i < p->n; i++) {
-        LgMouseSlot *s = &p->slot[(p->head + i) % 5];
-        out->slot[i] = *s;
-        out->x += s->dx;
-        out->y += s->dy;
-        out->z += s->dz;
-        if (prev && prev != s->buttons)
-            changed = 1;
-        prev = s->buttons;
-    }
-    out->changed = changed;
-    out->n = p->n;
-    initialise_mouse(p);
-    SignalSema(((LgMouseRdMgr *)GLibData)->sema);
-    return 0;
-}
-#endif
 
 }

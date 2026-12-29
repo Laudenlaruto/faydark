@@ -111,19 +111,23 @@ Do not use leaked SDK material.
 - **Drafts that matched functions call** keep a plain (non-static) prototype, so the matched callers link
   against the retail asm of thread_enter, connect_check, add_listen and the others.
 
+## Processor instructions in C
+
+Some functions need an instruction C has no word for. Each is a small `asm` statement at the place where retail has it,
+usually in a static inline named after what it does (`get_status`, `sync`, `GetGp`, `SetGp`): reading the status register
+(`mfc0 $12`), `di`, `ei`, `sync`, `sync.p`, taking, setting, storing or loading `$gp`, and a bare `cfc2`/`ctc2`. Never
+ordinary loads, moves or arithmetic, and nothing to hold a register.
+
+- The statements that take or set `$gp` declare `"memory"`: retail loads the globals again behind them.
+- `SetGp` is one statement (old value out, new value in); as two, sceSifExecNotifyHandler gets other registers.
+- A callback runs with the `$gp` of the code that set it, so the setters store it and the callers switch to it and back.
+
 ## Stays asm
 
-- Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
-  in the original, and this tree has none: libgraph's sceGsResetPath, sceGsSyncPath,
-  sceGsSetDefDrawEnv, sceGsSetDefDrawEnv2, sceGsSetDefClear (each ends with a `sync`) and
-  _GetGsDxDyOffset; libvu0 (`sceVu0*`); libkernl's syscall stubs (`klib.s`), its interrupt masking (main/QueryIntrContext: all nine functions
-  have `mfc0` or `sync`) and cache routines (`_sceSDC`, `SyncDCache`, `_sceIDC`, `InvalidDCache`); DNAS
-  (`_sce_dnas2_symbol*`, obfuscated).
-- Functions that read or switch `$gp` (the callers of user handlers): sceSifAddCmdHandler,
-  _sceSifCmdIntrHdlr (also `sync`/`ei`), both _request_end, sceSifCallRpc, sceSifMCallRpc,
-  sceSifAddRebootNotifyHandler, sceSifExecNotifyHandler. libcdvd's sceCdCallback and sceCdPOffCallback
-  (store `$gp`), _Cdvd_cbLoop and _sceCd_Poff_Intr (switch it). libsdr's sceSdCallBack (reads it), sceSdRemote and
-  _sdrCB (switch it). sceSifWriteBackDCache is cache instructions.
+- `sceSifWriteBackDCache`, `_sceSDC`, `_sceIDC` (cache loops), `SetT2`, `iGetTimerSystemTime`, `GetTimerSystemTime` and
+  `sceGsResetPath` (one block that holds ordinary instructions too), the exception handlers in SetTLBHandler.c, libkernl's
+  syscall stubs (`klib.s`), `_GetGsDxDyOffset`, libvu0 (`sceVu0*`) and DNAS (`_sce_dnas2_symbol*`).
+- Still open, not decided: `DIntr`, `_sceSifCmdIntrHdlr`, `_sdrCB`, `_Cdvd_cbLoop`, `InitTLB32MB` (drafts, or none yet).
 
 ## Files
 

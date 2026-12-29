@@ -1,8 +1,10 @@
-// The Logitech USB keyboard/mouse library (unit main/setup_kbd_device), a C library linked into the game.
+// The Logitech USB keyboard/mouse library (unit main/setup_kbd_device), a C library linked into the game (-G0).
+// The unions stand for something retail shows: a store to the device's or key's code makes it load the numbers of the
+// library again (0x2E8A20 and 0x2E8A28), so the two may overlap for the compiler. What the original had there is unknown.
 
 typedef struct LgDevHdr {
     int w0;
-    short id;
+    union { short id; char b[2]; } u;
     short p6;
     int w8;
     short wC;
@@ -10,7 +12,7 @@ typedef struct LgDevHdr {
 } LgDevHdr;
 typedef struct LgKbdEvent {
     int w;
-    short code;
+    union { short code; char b[2]; } u;
     short p6;
     short leds;
     short mods;
@@ -72,10 +74,15 @@ typedef struct LgKbdTable {
     int f30;
     char p34[0x38 - 0x34];
     int f38;
-    char p3C[4];
+    int f3C;
     int count;
     int mcount;
-    char p48[0x1C];
+    char p48[8];
+    union {
+        struct { int kbd, mouse; } n;
+        long both;
+    } seen;                     /* 0x50: the driver's change counters, as last seen */
+    char p58[0xC];
     int f64;
     int f68;
     char p6C[0x1C];
@@ -91,11 +98,11 @@ int setup_kbd_device(LgDevHdr *dev)
     int i;
     LgKbdSlot *e;
     for (i = 0; i < GLibData.count; i++) {
-        if (GLibData.ent[i].h.id == dev->id)
+        if (GLibData.ent[i].h.u.id == dev->u.id)
             return 1;
     }
     for (i = 0; i < GLibData.count; i++) {
-        if (GLibData.ent[i].h.id == -1)
+        if (GLibData.ent[i].h.u.id == -1)
             break;
     }
     if (i < GLibData.count) {
@@ -121,11 +128,11 @@ int setup_mouse_device(LgDevHdr *dev)
     int i;
     LgMouseSlot *m;
     for (i = 0; i < GLibData.mcount; i++) {
-        if (GLibData.mouse[i].h.id == dev->id)
+        if (GLibData.mouse[i].h.u.id == dev->u.id)
             return 1;
     }
     for (i = 0; i < GLibData.mcount; i++) {
-        if (GLibData.mouse[i].h.id == -1)
+        if (GLibData.mouse[i].h.u.id == -1)
             break;
     }
     if (i < GLibData.mcount) {
@@ -149,7 +156,7 @@ int IsEventModifier(LgDevHdr *ev)
 {
     unsigned int i;
     for (i = 0; i < 8; i++) {
-        if ((unsigned short)ev->id == ModifierCodes[i])
+        if ((unsigned short)ev->u.id == ModifierCodes[i])
             return 1;
     }
     return 0;
@@ -208,102 +215,108 @@ void *initialise_key_press_buffer(LgKbdSlot *slot)
     return memset(slot->buf104, 0, 8);
 }
 
-static inline int key_in_list(unsigned char *keys, int count, unsigned char key)
+static inline int key_in_list(unsigned char key, unsigned char *keys, int count)
 {
     int i;
     for (i = 0; i < count; i++) {
-        if (keys[i] == key)
+        if (key == keys[i])
             return 1;
     }
     return 0;
 }
 
-static inline int add_key_event(LgKbdQueue *q, LgKbdMsg *msg, unsigned char code, int type)
-{
-    int n = q->count;
-    if (q->count < 10U) {
-        q->ev[n].w = msg->w;
-        q->ev[n].code = code;
-        q->ev[n].leds = msg->leds;
-        q->ev[n].mods = msg->mods;
-        q->ev[n].type = type;
-        q->count++;
-        return 0;
-    }
-    return 0x8000000D;
-}
-
-// NONMATCHING 29/67: register allocation of the result/key and loop setup order
-#ifdef NONMATCHING
-int generate_key_release_events(LgKbdSlot *slot, LgKbdMsg *msg)
-{
-    unsigned char *keys = msg->keys;
-    int i;
-    int count = (short)msg->count;
-    int ret = 0;
-    for (i = 0; i < slot->f100; i++) {
-        unsigned char key = slot->buf104[i];
-        if (!key_in_list(keys, count, key)) {
-            slot->bufE0[key >> 3] &= ~(1 << (key & 7));
-            ret = add_key_event(&slot->q, msg, key, 2);
-        }
-    }
-    return ret;
-}
-#endif
-
-// NONMATCHING same size, 28/65: result lives in t3 instead of a3 (retail reuses it for the queue index)
-#ifdef NONMATCHING
-int generate_key_press_events(LgKbdSlot *slot, LgKbdMsg *msg)
-{
-    int count = (short)msg->count;
-    unsigned char *keys = msg->keys;
-    int i;
-    int ret = 0;
-    for (i = 0; i < count; i++) {
-        unsigned char key = keys[i];
-        if (!key_in_list(slot->buf104, slot->f100, key)) {
-            slot->bufE0[key >> 3] |= 1 << (key & 7);
-            ret = add_key_event(&slot->q, msg, key, 1);
-        }
-    }
-    return ret;
-}
-#endif
-
 static inline void set_key_bit(LgKbdSlot *slot, unsigned char code, int type)
 {
+    int n = code >> 3;
+    unsigned char bit = 1 << (code & 7);
+    unsigned char bits = slot->bufE0[n];
+
     switch (type) {
     case 1:
-        slot->bufE0[code >> 3] |= 1 << (code & 7);
+    case 3:
+        bits |= bit;
         break;
     case 2:
-        slot->bufE0[code >> 3] &= ~(1 << (code & 7));
-        break;
-    case 3:
-        slot->bufE0[code >> 3] |= 1 << (code & 7);
+        bits &= ~bit;
         break;
     }
+    slot->bufE0[n] = bits;
 }
 
-// NONMATCHING retail spills s0-s3 in a different arrangement; inlined add_key_event not reproduced
+static inline int add_key_event(LgKbdSlot *slot, LgKbdMsg *msg, unsigned char code, int type)
+{
+    LgKbdQueue *q = &slot->q;
+    int n = q->count;
+
+    set_key_bit(slot, code, type);
+    if (q->count >= 10U)
+        return 0x8000000D;
+    q->ev[n].w = msg->w;
+    q->ev[n].u.code = code;
+    q->ev[n].leds = msg->leds;
+    q->ev[n].mods = msg->mods;
+    q->ev[n].type = type;
+    q->count++;
+    return 0;
+}
+
 #ifdef NONMATCHING
+// Not matching: 41 of 70; retail keeps the result in the register of the queue position.
+int generate_key_release_events(LgKbdSlot *slot, LgKbdMsg *msg)
+{
+    int i;
+    int count = (short)msg->count;
+    int ret = 0;
+    unsigned char *keys = msg->keys;
+
+    for (i = 0; i < slot->f100; i++) {
+        unsigned char key = slot->buf104[i];
+
+        if (!key_in_list(key, keys, count))
+            ret = add_key_event(slot, msg, key, 2);
+    }
+    return ret;
+}
+#endif
+
+#ifdef NONMATCHING
+// Not matching: 64 of 68; the order of three instructions behind the test for a full queue.
+int generate_key_press_events(LgKbdSlot *slot, LgKbdMsg *msg)
+{
+    int i;
+    int count = (short)msg->count;
+    int ret = 0;
+    unsigned char *keys = msg->keys;
+
+    for (i = 0; i < count; i++) {
+        unsigned char key = keys[i];
+
+        if (!key_in_list(key, slot->buf104, slot->f100))
+            ret = add_key_event(slot, msg, key, 1);
+    }
+    return ret;
+}
+#endif
+
 void CheckforModifierKeyEvents(LgKbdSlot *slot, LgKbdMsg *msg)
 {
     int i;
-    unsigned char changed = slot->mods ^ msg->mods;
+    unsigned char old = slot->mods;
+    unsigned char mods = msg->mods;
+    unsigned char changed = old ^ mods;
+
     for (i = 0; i < 8; i++) {
         unsigned char bit = 1 << i;
+
         if (changed & bit) {
+            int type = (mods & bit) ? 1 : 2;
             unsigned char code = ModifierCodes[i];
-            int type = (msg->mods & bit) ? 1 : 2;
-            set_key_bit(slot, code, type);
-            add_key_event(&slot->q, msg, code, type);
+
+            add_key_event(slot, msg, code, type);
             set_key_bit(slot, code, type);
         }
     }
 }
-#endif
 
 int sprintf(char *, const char *, ...);
 char *strcat(char *, const char *);
@@ -323,7 +336,7 @@ int process_kbd_data(LgKbdMsg *msg)
     char tmp[100];
 
     for (i = 0; i < GLibData.count; i++) {
-        if (GLibData.ent[i].h.id == msg->id)
+        if (GLibData.ent[i].h.u.id == msg->id)
             break;
     }
     if (i >= GLibData.count)
@@ -386,7 +399,7 @@ void process_mouse_data(LgMouseMsg *msg)
     LgMouseEvent *ev;
 
     for (i = 0; i < GLibData.mcount; i++) {
-        if (GLibData.mouse[i].h.id == msg->id)
+        if (GLibData.mouse[i].h.u.id == msg->id)
             break;
     }
     if (i < GLibData.mcount) {
@@ -485,12 +498,12 @@ void mark_device_unplugged(int id)
 {
     int i;
     for (i = 0; i < GLibData.count; i++) {
-        if (GLibData.ent[i].h.id == id) {
+        if (GLibData.ent[i].h.u.id == id) {
             if (GLibData.ent[i].f1C == 6)
                 return;
             WaitSema(GLibData.f2C);
             GLibData.ent[i].f10 = 0x80000006;
-            GLibData.ent[i].h.id = -1;
+            GLibData.ent[i].h.u.id = -1;
             GLibData.ent[i].f1C = 6;
             GLibData.f64 = 1;
             SignalSema(GLibData.f2C);
@@ -498,12 +511,12 @@ void mark_device_unplugged(int id)
         }
     }
     for (i = 0; i < GLibData.mcount; i++) {
-        if (GLibData.mouse[i].h.id == id) {
+        if (GLibData.mouse[i].h.u.id == id) {
             if (GLibData.mouse[i].f1C == 6)
                 return;
             WaitSema(GLibData.f2C);
             GLibData.mouse[i].f10 = 0x80000006;
-            GLibData.mouse[i].h.id = -1;
+            GLibData.mouse[i].h.u.id = -1;
             GLibData.mouse[i].f1C = 6;
             GLibData.f68 = 1;
             SignalSema(GLibData.f2C);
@@ -512,3 +525,122 @@ void mark_device_unplugged(int id)
     }
 }
 #endif
+
+typedef struct LgChange {       /* the driver's change counters */
+    unsigned char kbd;
+    unsigned char mouse;
+    unsigned char count;
+    unsigned char max;
+} LgChange;
+
+typedef struct LgPlug {         /* 16 bytes: a device that came or went */
+    short w0;
+    short type;                 /* 0 gone, 1 keyboard, 2 mouse */
+    short id;
+    short p6[5];
+} LgPlug;
+typedef struct LgDevices {      /* 144 bytes */
+    LgChange change;
+    LgPlug plug[8];
+    char pad[12];
+} LgDevices;
+typedef struct LgInput {        /* 28 bytes */
+    int w;
+    short type;                 /* 1 keyboard, 2 mouse */
+    short id;
+    int p8[5];
+} LgInput;
+typedef struct LgDriverData {
+    LgChange change;            /* 0x00 */
+    LgInput input[16];          /* 0x04 */
+    char pad[512 - 4 - 16 * 28];
+    LgDevices dev;              /* 0x200 */
+} LgDriverData;
+extern LgDriverData LocalData;
+
+extern int sceSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *recv, int rsize, void *func, void *para);
+extern void InitialiseIopDriver(void);
+int setup_mouse_device(LgDevHdr *dev);
+int process_kbd_data(LgKbdMsg *msg);
+void mark_device_unplugged(int id);
+
+static inline void note_changes(LgChange *c)
+{
+    if (GLibData.seen.n.kbd != c->kbd)
+        GLibData.seen.n.kbd = c->kbd;
+    if (GLibData.seen.n.mouse != c->mouse)
+        GLibData.seen.n.mouse = c->mouse;
+}
+
+static inline void clear_devices(void)
+{
+    int i;
+
+    for (i = 0; i < GLibData.count; i++)
+        GLibData.ent[i].h.u.id = -1;
+    for (i = 0; i < GLibData.mcount; i++)
+        GLibData.mouse[i].h.u.id = -1;
+}
+
+/* asks the driver which devices came or went */
+static inline void get_devices(LgDevices *dev)
+{
+    int i;
+    int n;
+
+    sceSifCallRpc(&GLibData, 1, 1, dev, 144, dev, 144, kdm_rpccall_end, dev);
+    WaitSema(GLibData.f28);
+    note_changes(&dev->change);
+    n = GLibData.count + GLibData.mcount;
+    for (i = 0; i < n; i++) {
+        LgPlug *p = &dev->plug[i];
+
+        if (p->type == 0)
+            mark_device_unplugged(p->id);
+        else if (p->type == 1)
+            setup_kbd_device((LgDevHdr *)p);
+        else if (p->type == 2)
+            setup_mouse_device((LgDevHdr *)p);
+    }
+}
+
+static inline void get_input(LgDriverData *data)
+{
+    int i;
+
+    sceSifCallRpc(&GLibData, 2, 1, data, 464, data, 464, kdm_rpccall_end, data);
+    WaitSema(GLibData.f28);
+    if (GLibData.f3C) {
+        if (sceSifCallRpc(&GLibData, 4, 1, 0, 0, 0, 0, kdm_rpccall_end, 0) >= 0)
+            WaitSema(GLibData.f28);
+        GLibData.f3C = 0;
+        return;
+    }
+    note_changes(&data->change);
+    for (i = 0; i < data->change.count; i++) {
+        LgInput *in = &data->input[i];
+        if (in->type == 1)
+            process_kbd_data((LgKbdMsg *)in);
+        else if (in->type == 2)
+            process_mouse_data((LgMouseMsg *)in);
+    }
+}
+
+void KbmReaderThread(void *arg)
+{
+    int i;
+
+    LocalData.change.max = 16;
+    LocalData.dev.change.count = GLibData.count + GLibData.mcount;
+    LocalData.dev.change.mouse = 0;
+    LocalData.dev.change.kbd = 0;
+    clear_devices();
+    InitialiseIopDriver();
+    while (GLibData.seen.both == 0)
+        get_devices(&LocalData.dev);
+    while (1) {
+        if (LocalData.dev.change.kbd != GLibData.seen.n.kbd || LocalData.dev.change.mouse != GLibData.seen.n.mouse)
+            get_devices(&LocalData.dev);
+        get_input(&LocalData);
+    }
+}

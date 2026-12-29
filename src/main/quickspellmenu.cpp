@@ -66,8 +66,10 @@ inline bool cameraFollows(Camera *c) { return c->f34 == 1; }
 
 #define SHADE(p) ((quickSpellAlpha[p] << 24) | 0x808080)
 
-// Draft, all 857 instructions: retail takes the address of the two quick spells (g + 12) out of the loop over the eight slots, ours
-// takes the colour 0x808080 out instead; the stack slots and registers of the rest follow from it.
+inline unsigned int rgba(int r, int g, int b, int a) { return (a << 24) | (b << 16) | (g << 8) | r; }
+
+// Draft, 853 of 857 instructions: retail takes g + 12, a part of the address of the two quick spells, out of the loop over the eight slots, ours
+// does not; the stack slots and registers of the rest follow from it.
 // The ring of the eight learned spells of player `p` around the spell book, in column `column` of the screen: the pad's direction
 // chooses one of them, and the two spell buttons make it a quick spell. In the inventory (`inBook`) the ring stands lower and the
 // equip button puts the skill or feat `id` into the chosen slot, whose picture is drawn too.
@@ -176,7 +178,7 @@ void drawNewestQuickSpellMenu(int p, int column, int inBook, char isSkill, long 
         }
         if (angle / 8192 + 2 == box) {
             textureDrawColor((_texture *)lumpFindResource("hud.lmp", "smallspelliconcorona.tex"), sx - 6, sy - 6, 7,
-                    ((int)(isin(drawFrameNm << 10) * 16.0f + 128.0f) << 24) | 0x808080);
+                    rgba(0x80, 0x80, 0x80, (int)(isin(drawFrameNm << 10) * 16.0f + 128.0f)));
             int red = (int)(isin(drawFrameNm << 10) * 16.0f + 239.0f) | (quickSpellAlpha[p] << 24);
             int green = (int)(isin(drawFrameNm << 10) * 16.0f + 239.0f) << 16;
             textureDrawColor(icon, sx, sy, 6, red | (green | ((int)(isin(drawFrameNm << 10) * 16.0f + 239.0f) << 8)));

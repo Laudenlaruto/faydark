@@ -1,10 +1,12 @@
 // VISpellEventDriver: the events of a spell that are going on. The classes are partial.
 #define VIMATRIX44_CTOR
+#define VIVECT4_PROJECT
 #include "vimath.h"
 
 extern "C" int VIHashResourceID(const char *name);
 extern "C" double sin(double angle);
 extern "C" int rand();
+extern "C" float sinf(float angle);
 inline void *operator new(unsigned int, void *place) throw() { return place; }
 
 class VILNode {
@@ -160,6 +162,7 @@ public:
     int Update();
     int SetLocation(const VIVect3 &at);
     int SetDirection(const VIMatrix33 &direction);
+    int SetDirection(const VIVect3 &direction);
     int SetAttractor(const VIVect3 &at, float strength);
     int ClearAttractor();
     int ParticleCount() const;
@@ -178,6 +181,7 @@ public:
     int SetActorLocation(int actor, const VIVect3 &at);
     int SetActorHPR(int actor, const VIVect3 &hpr);
     int SetActorTransform(int actor, const VIMatrix44 &transform);
+    int SetActorTransform(int actor, const VIVect3 &hpr, float scale, const VIVect3 &at);
     const VIVect3 &GetActorLocation(int actor) const;
     int CreateActor(const VIVect3 &at, const VIVect3 &rotation, float scale, int sprite);
     int SetActorCollideable(int actor, int collideable);
@@ -633,6 +637,232 @@ int VISpellEventDriver::ProcessLightningEvent()
 }
 
 #ifdef NONMATCHING
+// 1334/1336: the constant of the switch's last case is in another register.
+// from -1 to 1, mostly near 0
+static inline float RandomSpread()
+{
+    int a = rand();
+    int b = rand();
+    return ((float)a - (float)b) * (1.0f / 2147483648.0f);
+}
+
+int VISpellEventDriver::ProcessProjectileEvent()
+{
+    VIMatrix44 transform;
+    VIMatrix44 spin;
+    VIVect3 to;
+    VIVect3 first;
+    VIVect3 second;
+    VIVect3 goal;
+    VIVect3 direction;
+    VIVect3 firstOffset;
+    VIVect3 secondOffset;
+    float scale = 0.0f;
+    VIVect3 side;
+    VIVect3 up(0.0f, 1.0f, 0.0f);
+    VIVect3 ahead;
+    int done = 0;
+    float left;
+    float now;
+    VISpellActiveEvent *active = projectile;
+    if (target == -1) {
+        done = 1;
+    } else {
+        if (!scene->GetActorSpritePtr(target))
+            return -1;
+        GetNodeTransform(target, (VICSpriteNodeID)4, transform);
+        first = goal = VIVect3(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
+        to = active->f14;
+        to -= goal;
+        float total = (goal - active->f20).Magnitude();
+        left = to.Magnitude();
+        direction = goal;
+        direction -= active->f14;
+        ahead = direction;
+        side = up ^ ahead;
+        up = ahead ^ side;
+        side.Normalize();
+        up.Normalize();
+        ahead.Normalize();
+        transform.row[0].Set(side.x, side.y, side.z, 0.0f);
+        transform.row[1].Set(up.x, up.y, up.z, 0.0f);
+        transform.row[2].Set(ahead.x, ahead.y, ahead.z, 0.0f);
+        scale = left * 0.6f <? 1.0f;
+        transform.row[3][0] = active->f14.x;
+        transform.row[3][1] = active->f14.y;
+        transform.row[3][2] = active->f14.z;
+        transform.row[3].w = 1.0f;
+        switch ((active->event->flags >> 8) & 15) {
+        case 0:
+            if (!active->secondEmitter && active->secondActor < 0) {
+                first = active->f14;
+            } else {
+                firstOffset = active->f2C[0];
+                secondOffset = active->f2C[1];
+                firstOffset *= scale;
+                secondOffset *= scale;
+                transform.Mul(firstOffset, first);
+                transform.Mul(secondOffset, second);
+            }
+            break;
+        case 1:
+            spin.RotateHPR(VIVect3(0.0f, 0.0f, active->fade));
+            active->fade += active->event->f1C * 5.0f * scene->particles.DeltaTime();
+            if (active->secondEmitter || active->secondActor >= 0) {
+                first = active->f2C[0];
+                second = active->f2C[1];
+                first *= scale;
+                second *= scale;
+                spin.Mul(first, firstOffset);
+                spin.Mul(second, secondOffset);
+                transform.Mul(firstOffset, first);
+                transform.Mul(secondOffset, second);
+            } else {
+                active->fA0 += scene->particles.DeltaTime() * 3.0f;
+                active->fA0 = active->event->f18 <? active->fA0;
+                first.Set(0.0f, 0.0f, 0.0f);
+                first[0] = active->fA0 * scale;
+                spin.Mul(first, second);
+                transform.Mul(second, first);
+            }
+            break;
+        case 2:
+            if (active->secondEmitter || active->secondActor >= 0) {
+                if (active->fade >= 1.0f) {
+                    active->f44[0] = active->f5C[0];
+                    active->f44[1] = active->f5C[1];
+                    active->f5C[0].x = active->f2C[0].x + RandomSpread() * 0.2f;
+                    active->f5C[0].y = active->f2C[0].y + RandomSpread() * 0.2f;
+                    active->f5C[0].z = active->f2C[0].z + RandomSpread() * 0.05f;
+                    active->f5C[1].x = active->f2C[1].x + RandomSpread() * 0.2f;
+                    active->f5C[1].y = active->f2C[1].y + RandomSpread() * 0.2f;
+                    active->f5C[1].z = active->f2C[1].z + RandomSpread() * 0.05f;
+                    active->f5C[0] *= active->event->f18;
+                    active->f5C[1] *= active->event->f18;
+                    active->fade = 0.0f;
+                }
+                firstOffset = active->f5C[0];
+                firstOffset -= active->f44[0];
+                firstOffset *= active->fade;
+                firstOffset += active->f44[0];
+                firstOffset *= scale;
+                secondOffset = active->f5C[1];
+                secondOffset -= active->f44[1];
+                secondOffset *= active->fade;
+                secondOffset += active->f44[1];
+                secondOffset *= scale;
+                active->fade += scene->particles.DeltaTime() * 15.0f;
+                transform.Mul(firstOffset, first);
+                transform.Mul(secondOffset, second);
+            } else {
+                if (active->fade >= 1.0f) {
+                    active->f44[0] = active->f5C[0];
+                    active->f5C[0].x = RandomSpread() * 0.2f;
+                    active->f5C[0].y = RandomSpread() * 0.2f;
+                    active->f5C[0].z = RandomSpread() * 0.05f;
+                    active->f5C[0] *= active->event->f18;
+                    active->fade = 0.0f;
+                }
+                second = active->f5C[0];
+                second -= active->f44[0];
+                second *= active->fade;
+                second += active->f44[0];
+                second *= scale;
+                active->fade += scene->particles.DeltaTime() * 15.0f;
+                transform.Mul(second, first);
+            }
+            break;
+        case 3: {
+            if (active->secondEmitter || active->secondActor >= 0) {
+                firstOffset = active->f2C[0];
+                secondOffset = active->f2C[1];
+                firstOffset *= scale;
+                secondOffset *= scale;
+                transform.Mul(firstOffset, first);
+                transform.Mul(secondOffset, second);
+            } else {
+                first = active->f14;
+            }
+            float height = sinf((active->f14 - active->f20).Magnitude() / total * 3.1415926f) * total;
+            float flat = 1.0f / active->event->scale;
+            height *= flat * flat;
+            height *= total;
+            first.y += height;
+            second.y += height;
+            break;
+        }
+        }
+        if (active->emitter) {
+            active->emitter->SetLocation(first);
+            active->emitter->SetDirection(direction);
+            active->emitter->Update();
+        }
+        if (active->secondEmitter) {
+            active->secondEmitter->SetLocation(second);
+            active->secondEmitter->SetDirection(direction);
+            active->secondEmitter->Update();
+        }
+        {
+            VIMatrix44 look;
+            VIVect3 hpr;
+            if (active->actor != -1 || active->secondActor != -1) {
+                VIVect3 side;
+                VIVect3 up(0.0f, 1.0f, 0.0f);
+                VIVect3 ahead;
+                if (((active->event->flags >> 8) & 15) == 3) {
+                    VIVect3 next;
+                    ahead = direction;
+                    ahead.Normalize();
+                    ahead *= active->event->scale;
+                    ahead *= scene->particles.DeltaTime();
+                    ahead *= 2.0f;
+                    next = active->f14 + ahead;
+                    float height = sinf((next - active->f20).Magnitude() / total * 3.1415926f) * total;
+                    float flat = 1.0f / active->event->scale;
+                    height *= flat * flat;
+                    height *= total;
+                    next.y += height;
+                    ahead = next - first;
+                } else {
+                    ahead = direction;
+                }
+                side = up ^ ahead;
+                up = ahead ^ side;
+                side.Normalize();
+                up.Normalize();
+                ahead.Normalize();
+                look.Identity();
+                look.row[0][0] = side.x;
+                look.row[0][1] = side.y;
+                look.row[0][2] = side.z;
+                look.row[1][0] = up.x;
+                look.row[1][1] = up.y;
+                look.row[1][2] = up.z;
+                look.row[2][0] = ahead.x;
+                look.row[2][1] = ahead.y;
+                look.row[2][2] = ahead.z;
+                look.ConvertToEulerZXY(hpr);
+            }
+            if (active->actor >= 0)
+                scene->SetActorTransform(active->actor, hpr, 1.0f, first);
+            if (active->secondActor >= 0)
+                scene->SetActorTransform(active->secondActor, hpr, 1.0f, second);
+        }
+        direction.Normalize();
+        direction *= active->event->scale;
+        direction *= scene->particles.DeltaTime();
+        active->f14 += direction;
+        to = active->f14;
+        to -= goal;
+        now = to.Magnitude();
+    }
+    if (done == 1 || (now >= left && now < 3.0f)) {
+        inactive.AddTail(active);
+        projectile = 0;
+    }
+    return 0;
+}
+
 // 609/613: the choice between the two hands branches the other way.
 static inline void Invert(VIMatrix44 &to, const VIMatrix44 &from)
 {

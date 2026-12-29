@@ -1027,20 +1027,18 @@ float worldTestForbidden(_worldHeader *w, Point3 pos, float radius)
     return 0.0f;
 }
 
-#ifdef NONMATCHING
-// 206/209 with -finline-functions: all as in retail but the place of `gx - 3` among the two spill stores before the loops (0x176bfc..0x176c04).
 static inline int toCell(float a, int b) { return (int)(a * (1.0f / 24.0f) - b + 0.5f); }
 
-// A debug view of the
-// route grid: around the point (3 cells each way) every cell shows, for each of its 8 neighbour directions whose bit is set
+// A debug view of the route grid: around the point (3 cells each way) every cell shows, for each of its 8 neighbour directions whose bit is set
 // in the cell, a 6-unit white line from the cell's corner (cells are 24 units, drawn 180 units up).
 void worldDrawRouteData(_worldHeader *w, Point3 pos)
 {
     int gy = toCell(pos.y, w->pathY);
     int gx = toCell(pos.x, w->pathX);
     for (int y = gy - 3; y <= gy + 3; y++) {
+        int x = gx - 3;
         int x1 = gx + 3;
-        for (int x = gx - 3; x <= x1; x++) {
+        for (; x <= x1; x++) {
             int bits = w->pathCells[y * w->pathWidth + x];
             float dirX[8] = {-1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, -1.0f, -1.0f};
             float dirY[8] = {-1.0f, -1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f};
@@ -1054,7 +1052,6 @@ void worldDrawRouteData(_worldHeader *w, Point3 pos)
         }
     }
 }
-#endif
 
 int worldCanPass(_worldHeader *w, Point3 from, Point3 to, float radius, int mask)
 {
@@ -1369,13 +1366,10 @@ int worldClipCubeToClipFrustum(float (*box)[2], int mask)
     return mask;
 }
 
-#ifdef NONMATCHING
-// 41/43 aligned, 0xa4 vs retail's 0xac: only retail's 16-byte stack frame (addiu sp,-16 / +16, nothing stored) is missing.
-// FAKEMATCH: an unused `float v[3];` local (as in the upstream C) gives exactly retail; the sign pointer is `base + 2`
-// addressed -2/-1/0, as written here. A dummy variable, so not listed.
 // 1 when the box is on the inner side of every plane of the frustum, else 0.
 int worldClipCubeToFrustumOnce(float (*box)[2])
 {
+    Packet other;           // retail keeps 16 bytes of stack for something it never touches (0x1780e8, 0x178180)
     signed char *base = &frustumNormalSign[0][0];
     signed char *s = base + 2;
     FrustumPlane *pl = worldFrustum;
@@ -1388,8 +1382,6 @@ int worldClipCubeToFrustumOnce(float (*box)[2])
     }
     return 1;
 }
-
-#endif
 
 // A VIF code that unpacks `num` rows of the given format to `address`.
 static inline void putUnpack(Packet &p, int address, int format, int num)
@@ -1532,7 +1524,8 @@ void worldRunWater(_worldHeader *w)
 }
 
 #ifdef NONMATCHING
-// 151/157: only the order of the values computed before the inner loop (retail has 10 - y before y < 10).
+// 158/159: only the place of y < 10 among the values computed before the inner loop (0x178954): GCC's loop pass takes it out in its second round
+// in retail and in its first here.
 // Resets the water of a patch: every point takes the average of its own old height and of the neighbouring patches' edge
 // heights that are within 10 points of it (weighted by how close they are), and its speed is cleared.
 void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
@@ -1562,13 +1555,14 @@ void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
         for (int x = 0; x < 32; x++) {
             float sum = 0.0f;
             float weight = 0.0f;
+            int top = 10 - y;
             if (x < 10 && left) {
                 float k = (10 - x) * 0.1f;
                 sum = left->tile[y].height[31] * k;
                 weight = k;
             }
             if (y < 10 && prev) {
-                float k = (10 - y) * 0.1f;
+                float k = top * 0.1f;
                 float v = prev->tile[31].height[x] * k;
                 weight += k;
                 sum += v;

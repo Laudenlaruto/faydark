@@ -193,7 +193,14 @@ public:
         char pad00[8];
         ListHead list;          // 0x08
         char pad0C[0x0C];
+#ifdef PLAYER_SLOTS              // player.cpp: the five are a class of their own: ~Player tests its address
+    };
+    struct Slots3C8 {
+        Slot3C8 slot[5];
+    } slots3C8;                 // 0x3C8: ~Player destroys the list of each
+#else
     } slots3C8[5];              // 0x3C8: ~Player destroys the list of each
+#endif
     int f440;                   // 0x440: frameNm of the last dismount
     int f444;                   // 0x444: 2 while the player is in the middle of a special attack
     int f448;

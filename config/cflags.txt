@@ -60,6 +60,9 @@ src/engine/mpi.cpp  -finline-functions -G0
 # C libraries (Sony SDK, newlib, zlib, libxml2, crypto, network): zero checks on.
 src/lib/*       -mcheck-zero-division
 
+# Logitech's libraries: retail reaches their small variables with lui, never through $gp
+src/lib/lgaud/*  -G0
+src/lib/lgkbm/*  -G0
 # Sony SDK 2.8 libraries (src/lib/sce/README.md): Sony built them with its egcs-based
 # ee-gcc 2.9-ee-991111 at -O2 -G0 (it turns a final void call into a bare `j`, which 2.96 never does)
 # (991111-01: the only one that puts retail's two nops in front of div.s, TimerBusClock2Freq)

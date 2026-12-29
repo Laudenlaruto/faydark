@@ -1,4 +1,5 @@
 // Unit main/Player: the player character and the per-player data (skills, feats, ammunition, armor caches).
+#define PLAYER_SLOTS
 #include "net.h"
 #include "item.h"
 #include "player.h"
@@ -324,11 +325,6 @@ int Player::isEnemy(GameObject *other)
     return 1;
 }
 
-#ifdef NONMATCHING
-// Draft, 63/89 aligned (0x164 vs 0x15c): the body matches; the member destructors are laid out as in retail (list574,
-// anim54C, light4F4, light4B8, list4A8, then slots3C8 backwards) but retail keeps `this` in s1 and computes the array pointer
-// (this + 0x3C8, s2) before the first member destructor, so its null check stays a compare against s2; ours holds `this` in s2
-// and folds the check into `this == -968`.
 // Takes the player's object out of the player table (unless the net prediction owns it) and refreshes the alive list.
 Player::~Player()
 {
@@ -342,7 +338,6 @@ Player::~Player()
     }
     enumerateAlivePlayers();
 }
-#endif
 
 // Finds an entry of the equipment (or weapon) tables from a name like "helmet12": the name without its extension and trailing
 // number picks the group, the number the entry of it. Returns 0 when there is none.
@@ -519,43 +514,6 @@ void playerDeallocateArmorCaches(void)
         wLumpHeader = 0;
     }
 }
-
-#ifdef NONMATCHING
-// Draft, 52/171 aligned (0x27c vs 0x2ac): the logic of the second half agrees instruction for instruction (animation component
-// test, min.s cap, spell delete); the difference is the frame: retail has 208 bytes (eight 16-byte Point3 slots: two
-// attachment points, two argument copies of `pos`, the sum, the middle and the argument copy for vfn16, with two slots
-// unused) where ours has 192; the sum/middle Point3 values come back from inline helpers here (without them 176).
-// While a special attack is held, the weapon's two attachment points (their middle is handed to vfn16) are followed;
-// when it is let go (or the energy ran out) the glow of the spell effect starts to fade, its animation component is capped
-// and the spell that was running is deleted.
-void Player::runNewStyleSpells(struct pad *p)
-{
-    Point3 a;
-    Point3 b;
-    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 0, &a, 0, 1.0f);
-    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 1, &b, 0, 1.0f);
-    Point3 sum = pointAdd(&a, &b);
-    vfn16(pointScale(&sum, 0.5f));
-    PlayerGold *g = &player[slot];
-    if ((p->buttons & g->spellButtons) && f578 == 5 && g->energy.current > 0.0f)
-        return;
-    int comp = animFindComponentWithFlags(&animation, 0x8000);
-    if (comp >= 0 && animation.slots[comp].f08 < 1.0f)
-        return;
-    spellAlphaInc[slot] = -1;
-    lightInc[slot] = (-0.05f);
-    if (comp >= 0) {
-        float f10 = animation.slots[comp].f10;
-        animation.slots[comp].f10 = f10 < 1.0f ? f10 : 1.0f;
-        animation.slots[comp].f14 = (-0.05833333f);
-    }
-    f470 = 0;
-    if (f578 == 5)
-        f578 = (PlayerState)2;
-    if (list574.first && list574.first->object)
-        delete (Spell *)list574.first->object;
-}
-#endif
 
 #ifdef NONMATCHING
 struct ItemPage {               // PlayerGold::InventoryPage, with whole items
@@ -2190,8 +2148,6 @@ void Player::maybeDrawMultiPlayerMarkers()
     }
 }
 
-#ifdef NONMATCHING
-// Draft, about 240 of 303: only the outer loop differs (retail counts it upwards, ours down) and with it two registers.
 struct AttributeSet {           // item::description from 0x04 on: retail reads the types through this address
     char pad00[0x20];
     item::attribute attributes[4];
@@ -2248,19 +2204,17 @@ inline void clearAttribute(item::description *d, int type)
     }
 }
 
-// One tick of a timed attribute: the remaining time drops by one, and the attribute goes away when it runs out.
-inline void tickAttribute(item::description *d, int type)
-{
-    int left = attributeV2(d, type);
-    if (left > 0) {
-        left--;
-        int value = attributeValue(d, type);
-        int v1 = attributeV1(d, type);
-        setAttribute(d, type, value, v1, left);
-        if (left <= 0)
-            clearAttribute(d, type);
+// One tick of a timed attribute: the remaining time drops by one, and the attribute goes away when it runs out. All three share `left`.
+#define TICK(type) \
+    left = attributeV2(d, type); \
+    if (left > 0) { \
+        left--; \
+        int value = attributeValue(d, type); \
+        int v1 = attributeV1(d, type); \
+        setAttribute(d, type, value, v1, left); \
+        if (left <= 0) \
+            clearAttribute(d, type); \
     }
-}
 
 // Counts down the timed effects on the items the player wears.
 void Player::playerProcessEffectTimers()
@@ -2268,16 +2222,20 @@ void Player::playerProcessEffectTimers()
     if (flags & 0x20000)
         return;
     PlayerGold *g = &player[slot];
-    for (int i = 0; i < 16; i++) {
+    int i = 0;
+    while (1) {
         item::description *d = g->equipped[i];
         if (d && d->entry) {
-            tickAttribute(d, 0x15);
-            tickAttribute(d, 0x16);
-            tickAttribute(d, 0x18);
+            int left;
+            TICK(0x15)
+            TICK(0x16)
+            TICK(0x18)
         }
+        i++;
+        if (i >= 16)
+            break;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Draft, 142 of 150: only the stack slots of the four addresses kept over the loop differ (retail: both animations, then both
