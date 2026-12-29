@@ -1659,8 +1659,9 @@ void Shooter::msg_run()
 // Draft of a burning creature's flames: two passes over random points of its model's shadow, first fire (budget 16.59 per unit of
 // `intensity`) then smoke (3.76 per unit); at each point it throws sparks for as long as the point's size (squared) lasts, each
 // started at a random spot around the point and flung in a random direction (10 for fire, 9 for smoke) with a random particle parameter.
-// NONMATCHING draft, 75/381 aligned, size 0x3f0 vs 0x5f4: written from the m2c output alone, so the first float and the last one
-// (unused here) are guesses; retail has the sparks loop twice (once per pass) where this has it once.
+// NONMATCHING, 309 of 381: only one thing is left. Retail loads 0.3 in each of the two arms (0x1DB034, 0x1DB17C), ours once before the loop, which costs a
+// saved register and renumbers the rest. With two different numbers there (0.9f / 3.0f in the second arm) everything else is exact. The compiler's loop
+// pass decides it by the size of the loop: ours has 239 instructions there, from about 245 on it leaves the constant where it is.
 #ifdef NONMATCHING
 static inline void set(Point3 *p, float x, float y, float z) { p->x = x; p->y = y; p->z = z; }
 static inline Point3 sphere()

@@ -1,4 +1,5 @@
 // Unit main/Torch.
+#define CANDLE_RUN
 #define PROPS_RUN               // gameobject.h: the run functions of these objects and their fields
 #include "gameobject.h"
 #include "creature.h"
@@ -253,7 +254,6 @@ static inline void setLightRadius(Light *l, float f)
     l->worldDirZ = inv;
 }
 
-#ifdef NONMATCHING
 extern ParticleDef candleParticle asm("candleParticle_007D7CE0");
 
 // Exact (198 of 198) with `w *= 1.0f`, a statement without effect on the numbers; that is why it waits here for a decision. Retail shows it was there:
@@ -297,7 +297,6 @@ void Candle::msg_run()
     }
     f8D++;
 }
-#endif
 
 // A flickering halo (two looks depending on the state in f8A); the first time it is drawn the torch also goes on the
 // run list.

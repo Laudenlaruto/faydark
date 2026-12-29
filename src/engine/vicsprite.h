@@ -324,11 +324,7 @@ public:
     struct Playing {
         VICSpriteAnimID animation;  // 0x00
         int play;               // 0x04: -1 for none
-#ifdef VICSPRITE_EVENTS
         VIPlaybackType f8;
-#else
-        int f8;
-#endif
         int sound;              // 0x0C: -1 for none
     };
     struct Sound {

@@ -21,6 +21,7 @@ public:
 
 class VIScene;
 class VISceneFilter;
+class VICollide;
 
 class VICollRay {
 public:
@@ -41,7 +42,7 @@ struct VISceneCollVars {
     VIScene *scene;             // 0x04
     VISceneFilter *filter;      // 0x08
     VICollSphere *sphere;       // 0x0C
-    int stamp;                  // 0x10
+    VICollide *collide;         // 0x10
     VIVect3 from;               // 0x14
     VIVect3 to;                 // 0x20
     float radius;               // 0x2C
@@ -52,7 +53,7 @@ struct VISceneCollRayVars {
     VIScene *scene;             // 0x04
     VISceneFilter *filter;      // 0x08
     VICollRay *ray;             // 0x0C
-    int stamp;                  // 0x10
+    VICollide *collide;         // 0x10
     VIVect3 from;               // 0x14
     VIVect3 to;                 // 0x20
 };
@@ -89,13 +90,12 @@ public:
     int UpdateActors(VIArray<int> &actors);
     int UpdateActor(int actor);
     int UpdateProxyActor(int actor);
-    int stamp() const { return queryStamp; }
 
     int unknown0;
     VIWorld world;              // 0x0004
     int collisions;             // 0x0544
     int unknown548[4503];
-    int queryStamp;             // 0x4BA4
+    VICollide *collide;         // 0x4BA4
 };
 
 int VIScene::Collide(VICollSphere &sphere, VISceneFilter &filter)
@@ -105,7 +105,7 @@ int VIScene::Collide(VICollSphere &sphere, VISceneFilter &filter)
     vars.scene = this;
     vars.sphere = &sphere;
     vars.filter = &filter;
-    vars.stamp = queryStamp;
+    vars.collide = collide;
     vars.from = sphere.from;
     vars.to = sphere.to;
     vars.radius = sphere.radius;
@@ -121,7 +121,7 @@ int VIScene::Collide(VICollRay &ray, VISceneFilter &filter)
     vars.scene = this;
     vars.ray = &ray;
     vars.filter = &filter;
-    vars.stamp = queryStamp;
+    vars.collide = collide;
     vars.from = ray.from;
     vars.to = ray.to;
     int result = world.Collide(vars);

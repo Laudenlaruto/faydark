@@ -11,7 +11,11 @@ struct _texture {
     short size6;                    // 0x06: size of the texture data in 128-byte units (textureInitTexture)
     short flags;                    // 0x08: 1 = one block, 0x100 = a table of blocks
     short f0A;                      // 0x0A
+#ifdef TEXTURE_WIDTH
+    unsigned int bufferWidth;       // 0x0C: the GS's buffer width and format (TEX0 from bit 14 on)
+#else
     char pad0C[4];
+#endif
     int tableAt;                    // 0x10: an offset from the texture until textureInitTexture, then the address of the table
     char *data;                     // 0x14
     short flag18;                   // 0x18

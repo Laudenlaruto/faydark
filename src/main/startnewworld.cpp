@@ -519,8 +519,8 @@ int MC_GetAsyncMode();
 void removeAllQuestsFromLog();
 int MC_HasThisLevelBeenSaved();
 
-// NONMATCHING 302/311, same size, with -finline-functions. Left: where the name is split (0x002CD330 to 0x002CD358) retail works out &levelName[i + 1] first,
-// as levelName + 1 + i, stores the 0 relative to it (0x50 further) and copies it to $a1 for strcpy; some 80 forms tried.
+// NONMATCHING 310/311, same size, with -finline-functions. Left: 0x002CD498 `addiu s3,v1,160`: retail loads &player and works out player + 160
+// (the health) and player + 36 (the level's name) from it, ours loads player + 160 and takes 124 off for the name.
 #ifdef NONMATCHING
 // FAKEMATCH: `player` is a LinkIncluded[] in this file, so the Player array is reached through a raw alias.
 struct PlayerSlot {
@@ -563,11 +563,14 @@ void startNewWorld()
     int len = strlen(levelName);
     for (i = 0; i < len && levelName[i] != '_'; i++)
         levelName[i + 0x51] = levelName[i];
-    levelName[i + 0x51] = 0;
-    if (levelName[i] == '_')
-        strcpy(levelName + 0xA1, &levelName[i + 1]);
+    char *name = levelName;
+    char *next = name + 1;
+    int end = i + 0x50;
+    next[end] = 0;
+    if (name[i] == '_')
+        strcpy(name + 0xA1, &next[i]);
     else
-        levelName[0xA1] = 0;
+        name[0xA1] = 0;
     levelName[0] = 0;
     strcpy(engineCurrentLevelName, levelName + 0x51);
     unsigned char c = levelName[0x50];
@@ -853,7 +856,7 @@ struct LaunchInfo {
 };
 extern LaunchInfo netGameLaunchInfo;
 extern char adler32[];
-#define _srsstart adler32        // where the lobby program begins, and with it its first function
+extern char _srsstart[];               // where the engine's module starts (config/extra.ld: retail's name for the address of adler32)
 extern char _srsend[];
 extern char D_004866A0[];
 extern char D_004867B8[];

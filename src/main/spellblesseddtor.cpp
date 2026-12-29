@@ -2,6 +2,7 @@
 // the shared headers in a form that fits (same arrangement as spellundeadshield.cpp).
 #include "list.h"
 #include "item.h"
+#include "particle.h"
 
 void blockFree(void *p);
 
@@ -110,17 +111,17 @@ public:
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
-// NONMATCHING: same size, 208/212. Only $s7 and $s8 are exchanged (the `ang` counter and the strength-reduced
-// `dirs` pointer); moving the increment or declaring `ang` outside the loop does not change that.
-SpellBlessed::SpellBlessed(int r, Creature *c, Skill *s) : Spell(r, c, s), light(c->pos, 75, 75, 200, 255, 0.0f, 0.65f)
+// Six orbs, a sixth of a turn apart, each with a random way to one side.
+SpellBlessed::SpellBlessed(int r, Creature *c, Skill *s) : Spell(r, c, s), light(c->pos, 75, 75, 200, 255, 0.0f, 0.650001f)
 {
     rank = r;
     caster = c;
     skill = s;
     expires = frameNm + skill->getRankValue(1, rank) * 60;
-    for (int i = 0, ang = 0; i < 6; i++, ang += 0x2AAA) {
-        orbs[i].angle = ang;
+    int step = 0x10000 / 6;
+    for (int i = 0; i < 6; i++) {
+        int angle = i * step;
+        orbs[i].angle = angle;
         orbs[i].dist = randFloat() * caster->radius * 2.0f;
         orbs[i].height = caster->height * 0.5f + randFloat() * (caster->height * 0.5f);
         inSphere(&dirs[i]);
@@ -131,7 +132,10 @@ SpellBlessed::SpellBlessed(int r, Creature *c, Skill *s) : Spell(r, c, s), light
     }
     casterPos = caster->pos;
 }
-#endif
+
+// The particles of the unit.
+ParticleDef blessedParticle1(150, 150, 150, 150, 105, 105, 253, 0, 7.0f, 0.0f, 0.0f, 3, 0, 8, 0);
+ParticleDef blessedParticle2(0, 0, 255, 190, 150, 150, 255, 0, 30.0f, 0.0f, -4.5f, 2, 2, 8, 0);
 
 SpellBlessed::~SpellBlessed()
 {

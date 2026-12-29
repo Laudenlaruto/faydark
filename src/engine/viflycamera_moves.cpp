@@ -4,6 +4,8 @@
 
 class VIScene;
 
+extern "C" float powf(float x, float y);
+
 class VICamera {
 public:
     int operator()(VIVect3 &position, VIVect3 &direction);
@@ -26,6 +28,8 @@ public:
     int TurnLeft(float amount);
     int PitchDown(float amount);
     int Forward(float forward, float left);
+    int Hover(float up, float left, float vertical);
+    int InitCameraIntermediate();
     int SetCamera(VICamera &camera, VIScene &scene);
 
     VIVect3 forward;            // 0x00
@@ -40,7 +44,12 @@ public:
     float moveSpeed;            // 0x78
     float turnSpeed;            // 0x7C
     float pitchSpeed;           // 0x80
-    char pad84[0xFC - 0x84];
+    char pad84[0xD8 - 0x84];
+    int interval;               // 0xD8: milliseconds
+    int unknownDC;
+    VIVect3 speeds;             // 0xE0: a second
+    VIVect3 drag;               // 0xEC: what is left of a speed after a second
+    int unknownF8;
     VICameraEffect effect;      // 0xFC
 };
 
@@ -93,6 +102,47 @@ int VIFlyCamera::Forward(float forwardAmount, float leftAmount)
     amounts.Normalize();
     force.AddScaled(forward, moveSpeed * amounts[0]);
     force.AddScaled(left, moveSpeed * amounts[1]);
+    return 0;
+}
+
+int VIFlyCamera::Hover(float upAmount, float leftAmount, float verticalAmount)
+{
+    upAmount = upAmount >? -1.0f;
+    upAmount = upAmount <? 1.0f;
+    leftAmount = leftAmount >? -1.0f;
+    leftAmount = leftAmount <? 1.0f;
+    verticalAmount = verticalAmount >? -1.0f;
+    verticalAmount = verticalAmount <? 1.0f;
+    VIVect3 amounts;
+    amounts[0] = upAmount;
+    amounts[1] = leftAmount;
+    amounts[2] = verticalAmount;
+    amounts.Magnitude();        // not used
+    amounts.Normalize();
+    force.AddScaled(up, moveSpeed * amounts[0]);
+    force.AddScaled(left, moveSpeed * amounts[1]);
+    VIVect3 vertical(0.0f, 1.0f, 0.0f);
+    force.AddScaled(vertical, moveSpeed * amounts[2]);
+    return 0;
+}
+
+int VIFlyCamera::InitCameraIntermediate()
+{
+    float seconds = interval * 0.001f;
+    float x = powf(drag.x, seconds);
+    float y = powf(drag.y, seconds);
+    float z = powf(drag.z, seconds);
+    moveSpeed = (speeds.x - speeds.x * x) / (x * seconds);
+    turnSpeed = (speeds.y - speeds.y * y) / (y * seconds);
+    pitchSpeed = (speeds.z - speeds.z * z) / (z * seconds);
+    forward.HPR(angles[0], angles[1], angles[2]);
+    up.HPR(angles[0], 0.0f, angles[2]);
+    VIVect3 &side = left;
+    VIVect3 vertical(0.0f, 1.0f, 0.0f);
+    side.x = -forward.z;
+    side.y = 0.0f;
+    side.z = forward.x;
+    left.Normalize();
     return 0;
 }
 

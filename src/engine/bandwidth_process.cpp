@@ -4,13 +4,15 @@ struct bandwidth_t {
     float bps_limit;          // 0x00
     float queue_size;         // 0x04
     float queue_size_max;     // 0x08
-    int fC;                   // 0x0C
+    unsigned int fC;          // 0x0C
     int bps_sent;             // 0x10
     int bps_recv;             // 0x14
-    int f18;                  // 0x18
+    unsigned int f18;         // 0x18
     long bytes_sent;          // 0x20
     long bytes_recv;          // 0x28
 };
+
+extern "C" void _uassert(const char *expression, const char *filename, int lineno);
 
 void bandwidth_process(bandwidth_t *bw, unsigned int now);
 
@@ -83,4 +85,30 @@ int bandwidth_get_bps_sent(bandwidth_t *bw)
 int bandwidth_get_bps_recv(bandwidth_t *bw)
 {
     return bw->bps_recv;
+}
+
+// The queue empties at the rate of the limit; once a second the rates are measured.
+void bandwidth_process(bandwidth_t *pBandwidth, unsigned int now)
+{
+    float seconds = (now - pBandwidth->fC) * 0.001f;
+    pBandwidth->queue_size -= pBandwidth->bps_limit * seconds;
+    if (pBandwidth->queue_size < 0.0f)
+        pBandwidth->queue_size = 0.0f;
+    pBandwidth->fC = now;
+    unsigned int elapsed = now - pBandwidth->f18;
+    if (elapsed > 1000) {
+        if (!(pBandwidth->bytes_sent < 0x7FFFFFFFFFFFFFFFL / 1000))
+            _uassert("pBandwidth->m_iBytesSentSinceLastSample < DRDP_INT64_MAX / 1000", "../drdp/bandwidth.cpp", 42);
+        if (!(pBandwidth->bytes_recv < 0x7FFFFFFFFFFFFFFFL / 1000))
+            _uassert("pBandwidth->m_iBytesRecvSinceLastSample < DRDP_INT64_MAX / 1000", "../drdp/bandwidth.cpp", 43);
+        if (!((1000 * pBandwidth->bytes_sent) / elapsed < 0x7FFFFFFF))
+            _uassert("( 1000 * pBandwidth->m_iBytesSentSinceLastSample ) / TimeSinceLastSample < INT_MAX", "../drdp/bandwidth.cpp", 44);
+        if (!((1000 * pBandwidth->bytes_recv) / elapsed < 0x7FFFFFFF))
+            _uassert("( 1000 * pBandwidth->m_iBytesRecvSinceLastSample ) / TimeSinceLastSample < INT_MAX", "../drdp/bandwidth.cpp", 45);
+        pBandwidth->bps_sent = (1000 * pBandwidth->bytes_sent) / elapsed;
+        pBandwidth->bps_recv = (1000 * pBandwidth->bytes_recv) / elapsed;
+        pBandwidth->f18 = now;
+        pBandwidth->bytes_recv = 0;
+        pBandwidth->bytes_sent = 0;
+    }
 }

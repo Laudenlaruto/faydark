@@ -2029,7 +2029,8 @@ inline float octagonDistance(const Point3 &a, const Point3 &b)
     return dx + dy - lesser * 0.333f;
 }
 
-// Draft, about 135 of 154: retail walks the found objects by an offset and keeps the list's address in a register, ours by a pointer.
+// Draft, 129 of 154: only the loop over the found objects is left. Retail walks them by an offset (i * 4) and puts the list's address into $a0 anew
+// before each test (0x1D07A4, 0x1D08B0); ours walks a pointer. `list = found, list[i]` as the loop's test gives 137 with retail's size.
 // Hurts everything within `radius` of `center` (a box search, then a cheap octagon distance
 // dx + dy - min(dx, dy) / 3 less the object's own radius): the damage is `damage` out to `inner` and falls off to nothing at
 // `radius` (never below `minDamage`, never above `damage`); `hurtKind` is passed on, bit 27 of it restricts the hurt to the
@@ -2053,7 +2054,8 @@ void gameRadialDamage(GameObject *src, Point3 center, int damage, float inner, f
         } else if (hurtKind & 0x8000000)
             continue;
         if (o != src && !(o->flags & ignoreMask)) {
-            float dist = octagonDistance(o->pos, center) - o->radius;
+            float dist = octagonDistance(o->pos, center);
+            dist -= o->radius;
             if (radius <= dist)
                 continue;
             float hurt = (radius - dist) * scale;

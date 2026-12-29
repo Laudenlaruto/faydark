@@ -1173,7 +1173,7 @@ public:
     int fB4;
     int fB8;
     int fBC;
-#if defined(NONMATCHING) || defined(PROPS_RUN)
+#if defined(NONMATCHING) || defined(PROPS_RUN) || defined(PLAYER_RUN)
     Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd);
 #endif
 #ifdef NONMATCHING
@@ -1266,7 +1266,7 @@ public:
     int f90;
     GameObject *clone();
     Candle(Point3 pos, int kind);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(CANDLE_RUN)
     void msg_run();
 #endif
 };

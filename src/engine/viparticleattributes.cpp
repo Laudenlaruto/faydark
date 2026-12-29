@@ -363,7 +363,7 @@ VIParticleDefinitionEx::VIParticleDefinitionEx()
     blendMode = BLEND0;
     zWrite = 0;
     zTest = 1;
-    textureConfiguration = 1;
+    textureConfiguration = TEXTURES1;
 }
 
 VIParticleDefinitionEx::BLENDMODE VIParticleDefinitionEx::BlendMode() const
@@ -403,7 +403,7 @@ int VIParticleDefinitionEx::TextureConfiguration() const
 
 void VIParticleDefinitionEx::SetTextureConfigurationEx(int v)
 {
-    textureConfiguration = v;
+    textureConfiguration = (TEXTURES)v;
 }
 
 VIParticleMotif *VIParticleDefinitionEx::FindMotif(const char *s) const

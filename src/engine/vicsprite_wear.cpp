@@ -574,7 +574,7 @@ int VICSprite::Clear()
     lastAction = -1;
     playing[0].animation = VICSPRITE_IDLE;
     playing[0].play = -1;
-    playing[0].f8 = 0;
+    playing[0].f8 = VIPLAYBACK_LOOP;
     playing[0].sound = -1;
     before[0] = playing[0];
     playing[1] = playing[0];

@@ -69,6 +69,7 @@ public:
     int PushFrustum(VICamera &camera);
     int PushBBox(VIBBox &box);
     int PushPortal(VICamera &camera, int count, VIVect3 *corners);
+    int PushPortal(VIVect3 &center, float radius, int count, VIVect3 *corners, VIPlane &plane);
     int ClipByTop(int count, VIVect3 *corners, int &outCount, VIVect3 **out);
     int GetTop(int &numCorners, VIVect3 **corners, int &numPlanes, VIPlane **planes);
     int Pop();
@@ -166,7 +167,18 @@ struct VIActor {
     int lastOccup;              // 0x9C
 };
 
+// A door: a polygon of the room's corners, and the room behind it.
+struct VIZonePortal {
+    VIPlane plane;              // 0x00
+    int first;                  // 0x10: of its corners
+    int count;                  // 0x14
+    int room;                   // 0x18: the one behind it
+    unsigned int flags;         // 0x1C: 1 while one looks through it
+};
+
 struct VIZoneRoom {
+    bool Exists() const { return !(flags & 1); }
+
     int Init(int doors, int vertices, unsigned int a, unsigned int b, VIBBox &bounds);
 
     unsigned int flags;         // 0x00: 1 none, 2 proxy, 4 holds its palette, 8 and 32 its tables are read, 16 its actors have sprites
@@ -181,7 +193,11 @@ struct VIZoneRoom {
     int tableTransfer;          // 0x38: -1 for none
     VIArray<int> actors;        // 0x3C
     VIArray<int> statics;       // 0x44
-    int unknown4C[7];
+    int portalCount;            // 0x4C
+    int unknown50[3];
+    VIZonePortal *portals;      // 0x5C
+    VIVect3 *vertices;          // 0x60: the corners of all doors, one after the other
+    int unknown64;
     int first;                  // 0x68: VISceneOccup
     int last;                   // 0x6C
     int unknown70[2];
@@ -385,6 +401,7 @@ struct VIZone {
     int SetPretranslations(VIRaster &raster, VICamera &camera);
     int RenderRoom(int room, VISceneRendVars &vars);
     int RenderThroughPortals(int room, VISceneRendVars &vars);
+    int QueryThroughPortals(int room, VISceneVisQueryVars &vars);
     int Stream(int node, VISceneStreamRadialVars &vars);
     int StreamLeaf(int leaf, VISceneStreamRadialVars &vars);
     int Stream(int node, VISceneBBoxStreamVars &vars);

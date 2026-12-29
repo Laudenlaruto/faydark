@@ -452,8 +452,10 @@ void creature::wakeMonsters()
 }
 
 #ifdef NONMATCHING
-// 271/340 aligned, same size: only the float register numbering differs (rasolve: partial, 325/340 with
-// `right` and `left` allocated first; retail has front=$f23, left=$f21, right=$f20, nearest=$f22).
+// NONMATCHING: 336 of 340, same size; only two scratch registers differ (0x108874 $f1, 0x108888 $f0; ours $f2 and $f1). The compiler keeps
+// $f0 for the first minimum one instruction longer, because it orders the second minimum directly before the load of from.z.
+inline float least(float a, float b) { return a > b ? b : a; }
+
 // Probes ahead and to both sides of the creature; when something is in the way it picks a side to slide
 // round (remembered in steerSide) and returns the velocity that does it, zero otherwise. `ignore` is
 // an object whose blocking does not count (the one being chased).
@@ -469,7 +471,7 @@ Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *i
     hits[2] = 0;
     hits[3] = 0;
     hits[4] = 0;
-    Point3 from, dir;
+    Point3 dir, from;
     dir.x = icos(c->heading) * reach;
     dir.y = isin(c->heading) * reach;
     dir.z = c->radius;
@@ -491,11 +493,9 @@ Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *i
     if (right < 0.0f)
         right = 1.0f;
     if (front < 1.0f || left < 1.0f || right < 1.0f) {
-        c->steerSide = c->steerSide;
         if (c->steerSide == 0) {
             from = c->pos;
-            float nearest = front < left ? front : left;
-            nearest = nearest < right ? nearest : right;
+            float nearest = least(least(front, left), right);
             from.z += 13.0f;
             dir.x = icos(c->heading + 0x4000) * (c->radius + 5.0f);
             dir.y = isin(c->heading + 0x4000) * (c->radius + 5.0f);
@@ -511,7 +511,6 @@ Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *i
                 sideR = 1.0f;
             if (ignore && ((hits[0] == ignore && front == nearest) || (hits[1] == ignore && left == nearest) ||
                            (hits[2] == ignore && right == nearest))) {
-                c->steerSide = c->steerSide;
             } else if (hits[3] == ignore && sideL < nearest) {
                 c->steerSide = 2;
             } else if (hits[4] == ignore && sideR < nearest) {

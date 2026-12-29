@@ -1150,3 +1150,7 @@ inline of its own (`area(r)`).
 - 0.0 in the register of a later variable: that variable was declared with the value 0.
 - Two enum members of the same type make the compiler read again after a store; int against enum does not.
 - A const static member lets a load leave a loop across calls.
+
+- Packet code: use the globals directly instead of copying them into locals; put a VIF code together in steps (`code = ..; code |= ..;`); `(w - 1) << 4`, not `* 16`.
+- `id == -99 && sub == 0` is merged into one comparison; two `continue` statements keep it apart.
+- If one branch differs only in being likely or not: put the function that stands above it in retail above it.

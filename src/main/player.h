@@ -19,6 +19,10 @@ enum PlayerState {
     PLAYER_STATE_8 = 8,
     PLAYER_STATE_9,
     PLAYER_STATE_11 = 11,
+#ifdef PLAYER_RUN
+    PLAYER_STATE_10 = 10,       // more values in this list change the code of player.cpp
+    PLAYER_STATE_15 = 15,
+#endif
     PLAYER_STATE_16 = 16
 };
 
@@ -93,7 +97,11 @@ struct SkillHead {            // the start every skill object has (the vptr sits
     virtual void vfn7();                                                        // 0x40
     virtual void vfn8();                                                        // 0x48
     virtual void initRamps();                                                   // 0x50: builds the skill's tables per rank
+#ifdef PLAYER_RUN
+    virtual int arrowsUsed(int a, int rank);                                    // 0x58
+#else
     virtual void vfn10();                                                       // 0x58
+#endif
     virtual int getPower(int rank, int difficulty);                             // 0x60
 };
 
@@ -224,7 +232,11 @@ public:
 #else
     char pad468[0x470 - 0x468];
 #endif
+#ifdef PLAYER_RUN
+    unsigned char f470;         // 0x470: how far the cast is: 0 not begun, 1 begun, 2 done
+#else
     char f470;                 // 0x470: cleared when an action fails for lack of energy
+#endif
 #ifdef PLAYER_MOVE
     unsigned char f471;                  // 0x471: jumping or falling (a big splash; the move is a quarter faster)
     unsigned char f472;                  // 0x472: a landing is still to be played
@@ -234,7 +246,11 @@ public:
 #endif
     unsigned char canEvade;     // 0x474
 #ifdef PLAYER_MOVE
+#ifdef PLAYER_RUN
+    unsigned char f475;         // 0x475: which of the archery skills the next shot uses (0 none)
+#else
     char f475;                  // 0x475
+#endif
 #else
     char pad475;
 #endif
@@ -246,7 +262,7 @@ public:
 #elif defined(PLAYER_MOVE)
     signed char f477;           // 0x477: frames since the player stood on the ground, counted down from 15
     int f478;                   // 0x478
-    char pad47C[4];
+    float f47C;                 // 0x47C: 0.33 with a bow or nothing in the hand, else 0.15
     unsigned char lastHit;      // 0x480: what the last move ran into (1, 2 walls or objects, 4 the ground)
     char pad481[0x498 - 0x481];
     int spellSound;             // 0x498: the sound that lasts as long as the spell, -1 = none
@@ -269,7 +285,7 @@ public:
     char pad4B4[4];
 #elif defined(PLAYER_MOVE)
     Point2 walkVel;             // 0x4AC: the velocity the stick asked for
-    char pad4B4[0x4B8 - 0x4B4];
+    float f4B4;                 // 0x4B4
 #else
     char pad4AC[0x4B8 - 0x4AC];
 #endif
@@ -328,6 +344,10 @@ public:
     void drawAttachments(struct _drawRecord *rec, float halo);
     void playerItemScan(struct pad *p, int draw);
     void msg_draw();
+#ifdef PLAYER_RUN
+    void msg_run();             // playerrun.cpp
+#endif
+    void playerDrawWeaponEffects(float f);
 #else
     void playerMove(int mode, struct pad *pd, Point3 *to);
 #endif

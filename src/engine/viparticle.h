@@ -122,6 +122,7 @@ public:
 class VIParticleDefinitionEx : public VIParticleAttributes {
 public:
     enum BLENDMODE { BLEND0 };
+    enum TEXTURES { TEXTURES0, TEXTURES1 };
 
     VIParticleDefinitionEx();
     BLENDMODE BlendMode() const;
@@ -141,7 +142,7 @@ public:
     BLENDMODE blendMode;        // 0x2EC
     int zWrite;                 // 0x2F0
     int zTest;                  // 0x2F4
-    int textureConfiguration;   // 0x2F8
+    TEXTURES textureConfiguration; // 0x2F8
 };
 
 #endif

@@ -1,18 +1,33 @@
-// VIGUIComboBox: ModifySelection. The classes are partial.
+// VIGUIComboBox: ModifySelection, UpdateSelectedIndex. The classes are partial.
 #include "vicontainers.h"
 
-extern "C" int sprintf(char *text, const char *format, ...);
+extern "C" {
+int sprintf(char *text, const char *format, ...);
+int strcmp(const char *a, const char *b);
+}
+
+class VIGUIStringDataModel {
+public:
+    char *GetString();
+};
+
+class VIGUIText {
+public:
+    VIGUIStringDataModel *GetStringDataModel();
+
+    char name[36];              // 0x000
+};
 
 class VIWndGenericRenderer {
 public:
     void ActionOccured(const char *action);
 };
 
-class VIGUIComboBox {
+class VIGUIComboBox : public VIGUIText {
 public:
+    void UpdateSelectedIndex();
     void ModifySelection(int by);
 
-    char name[36];              // 0x000
     VIWndGenericRenderer *renderer; // 0x024
     char pad28[260 - 40];
     VIList<char *> items;       // 0x104
@@ -37,4 +52,24 @@ void VIGUIComboBox::ModifySelection(int by)
     char text[256];
     sprintf(text, "ModifyComboSelection:%s", name);
     renderer->ActionOccured(text);
+}
+
+// Selects the option that the model names.
+void VIGUIComboBox::UpdateSelectedIndex()
+{
+    VIGUIStringDataModel *model = GetStringDataModel();
+    if (!model)
+        return;
+    char *text = model->GetString();
+    if (!text)
+        return;
+    int index = 0;
+    for (int i = items.Begin(); i != items.End(); i = items.Next(i), index++) {
+        char *item = ((VIList<char *>::Node *)i)->item;
+        if (item && strcmp(item, text) == 0) {
+            selection = index;
+            ModifySelection(0);
+            return;
+        }
+    }
 }

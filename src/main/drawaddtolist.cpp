@@ -1,4 +1,5 @@
 // Unit main/drawAddToList: the draw record lists (two buffers of 2048 records, eight list heads each).
+#define TEXTURE_WIDTH           // _texture::bufferWidth in texture.h
 #include "texture.h"
 
 struct _drawRecord {
@@ -66,7 +67,7 @@ _drawRecord *drawAddToList(void *tag, int slot, _texture *tex, _drawRecord *afte
 
 extern "C" int DIntr();
 extern "C" int EIntr();
-int reloadDMA(int arg);
+int reloadDMA(int cause);
 int gsIntHandler(int cause);
 
 struct sceDmaChan {
@@ -85,6 +86,290 @@ extern sceDmaChan *dmaGif_004868D4;
 extern int vif0HID;
 extern int vif1HID;
 extern int gifHID;
+
+extern "C" int SignalSema(int sema);
+extern "C" int iSignalSema(int sema);
+void textureLock(_texture *tex);
+void textureUnlock(_texture *tex);
+void textureCacheIn(_texture *tex);
+extern int endDrawSemaphore;
+extern int drawSizeOverEnable;
+extern char bucket;                 // the list that is being drawn (8 = all done)
+extern int texDmaListFlip;          // which half of the two lists is filled next
+extern int vifDmaListFlip;
+extern int texDmaListPos;
+extern int vifDmaListPos;
+extern unsigned long long endTagVU1[16];
+extern unsigned long long texDmaList[2 * 256];
+extern unsigned long long vifDmaList[2 * 256];
+
+// The registers of the DMA channels 1 (VIF1) and 2 (GIF), and the GS's status register.
+#define D1_CHCR ((volatile unsigned int *)0x10009000)
+#define D1_TADR ((volatile unsigned int *)0x10009030)
+#define D1_ASR0 ((volatile unsigned int *)0x10009040)
+#define D2_CHCR ((volatile unsigned int *)0x1000A000)
+#define D2_TADR ((volatile unsigned int *)0x1000A030)
+#define D2_ASR0 ((volatile unsigned int *)0x1000A040)
+#define GS_CSR ((volatile unsigned long long *)0x12001000)
+#define UNCACHED(p) ((unsigned int)(p) | 0x20000000)
+
+// A chain of DMA tags that is being written.
+struct DmaChain {
+    unsigned long long *cur;        // 0x00: where the next tag goes
+    unsigned long long *open;       // 0x04: the last tag that data can still be added to
+    void start(unsigned long long *p) { cur = (unsigned long long *)((unsigned int)p | 0x30000000); }
+    void call(int addr, int irq)
+    {
+        cur[0] = (irq << 16) | ((unsigned long long)addr << 32) | 0x50000000;
+        cur[1] = 0;
+        open = 0;
+        cur += 2;
+    }
+    void ref(int addr, unsigned short size, int irq)
+    {
+        cur[0] = (irq << 16) | (((unsigned long long)addr << 32) | size) | 0x30000000;
+        cur[1] = 0;
+        open = cur;
+        cur += 2;
+    }
+    void end()
+    {
+        cur[0] = 0x70000000;
+        cur[1] = 0;
+        open = 0;
+        cur += 2;
+    }
+};
+
+// Keeps the two DMA channels busy: channel 2 loads the textures of the records of a list, channel 1 draws the records whose textures are
+// there. Called with -1 to begin a frame, with -2 when the GS has finished, else with the channel that is done.
+int reloadDMA(int cause)
+{
+    static char initialized = 0;
+    extern char readBuffer asm("readBuffer.745");  // static here; by retail's name, because tools/eecc.py would align it to 4
+    static int channelBusy = 0;     // bit 1 = VIF1, bit 2 = GIF
+    static int channelDone = 0;
+    static _drawRecord *drTexLoad;
+    static _drawRecord *drTexLoaded;
+    static _drawRecord *drDraw;
+    static _drawRecord *drDone;
+    static char sentDone = 0;
+    static char donesGot = 0;
+    static char donesNeeded = 0;
+    static char flushing = 0;
+    static char preTex = 0;
+    static char preVif = 0;
+    static char texTypes;           // bit 0 = there were calls, bit 1 = there were references
+
+    if (!initialized && cause != -1) {
+        asm volatile("sync\n\tei");
+        return 1;
+    }
+    if (cause == -2) {
+        if (channelDone & 2)
+            donesGot++;
+        else
+            flushing = 0;
+        *GS_CSR = 2;
+    }
+    if (cause == -1) {
+        initialized = 1;
+        readBuffer ^= 1;
+        bucket = 0;
+        drTexLoaded = drTexLoad = drDraw = drDone = drawHead[readBuffer][bucket]->next;
+        donesNeeded = 0;
+        sentDone = 0;
+        channelBusy = 0;
+        if (!drTexLoad)
+            channelDone = 2;
+        else
+            channelDone = 0;
+        donesGot = 0;
+    }
+    while (channelDone == 2 && donesGot == donesNeeded) {
+        bucket++;
+        if (bucket >= 8)
+            break;
+        drTexLoaded = drTexLoad = drDraw = drDone = drawHead[readBuffer][bucket]->next;
+        donesNeeded = 0;
+        channelDone = 0;
+        if (!drTexLoad)
+            channelDone = 2;
+        donesGot = 0;
+        while (drTexLoad) {
+            if (drTexLoad->texture) {
+                if (!drTexLoad->texture->flag18)
+                    break;
+                textureLock(drTexLoad->texture);
+            }
+            drTexLoad = drTexLoad->next;
+        }
+        drTexLoaded = drTexLoad;
+    }
+    channelBusy &= ~(1 << cause);
+    if (channelBusy & 4) {
+        int pos = 0;
+        if (!(texTypes & 2)) {
+            pos = (int)(*D2_ASR0 - ((texDmaListFlip ^ 1) << 11) - (int)texDmaList) >> 4;
+            pos--;
+        }
+        if (!(texTypes & 1)) {
+            pos = (int)(*D2_TADR - ((texDmaListFlip ^ 1) << 11) - (int)texDmaList) >> 4;
+            pos--;
+        }
+        if (pos > 0 && pos < 16) {
+            for (int n = pos - preTex; n > 0; n--)
+                drTexLoaded = drTexLoaded->next;
+            preTex = pos;
+        }
+    }
+    if (channelBusy & 2) {
+        int pos = (int)(*D1_ASR0 - ((vifDmaListFlip ^ 1) << 11) - (int)vifDmaList) >> 4;
+        pos--;
+        if (pos > 0 && pos < 16) {
+            for (int n = pos - preVif; drDone != drDraw && n > 0; n--) {
+                if (drDone->texture)
+                    textureUnlock(drDone->texture);
+                drDone = drDone->next;
+            }
+            preVif = pos;
+        }
+    }
+    if (cause == 1) {
+        while (drDone != drDraw) {
+            if (drDone->texture)
+                textureUnlock(drDone->texture);
+            drDone = drDone->next;
+        }
+    }
+    if (cause == 2)
+        drTexLoaded = drTexLoad;
+    if (flushing) {
+        asm volatile("sync\n\tei");
+        return 1;
+    }
+    if (!(channelBusy & 4)) {
+        DmaChain dma;
+        dma.start(&texDmaList[(texDmaListFlip << 8) + texDmaListPos]);
+        unsigned long long *first = dma.cur;
+        int size = 0;
+        texTypes = 0;
+        for (int i = 0; drTexLoad; i++) {
+            _texture *tex = drTexLoad->texture;
+            if (!tex) {
+                if (first == dma.cur)
+                    drTexLoaded = drTexLoad->next;
+            } else if (tex->flag18) {
+                textureLock(tex);
+                if (first == dma.cur)
+                    drTexLoaded = drTexLoad->next;
+            } else {
+                textureCacheIn(tex);
+                if (!tex->flag18) {
+                    if (!i && !(channelBusy & 2) && drDraw == drTexLoaded) {
+                        flushing = 1;
+                        *D1_TADR = (unsigned int)endTagVU1;
+                        asm volatile("sync");
+                        *D1_CHCR = 0x145;
+                        channelBusy |= 2;
+                    }
+                    break;
+                }
+                textureLock(tex);
+                if (tex->data) {
+                    unsigned int data = UNCACHED(tex->data);
+                    *(short *)(data + 0x24) = tex->flag18;
+                    *(short *)(data + 0x484) = tex->flag18 + 4;
+                    dma.call((int)tex->data, i);
+                    texTypes |= 1;
+                } else {
+                    unsigned int data = UNCACHED(tex->tableAt);
+                    *(short *)(data + 0x14) = tex->flag18;
+                    if (tex->flags & 4)
+                        *(short *)(data + 0x474) = tex->flag18 + 4;
+                    else if (tex->flags & 0x2000)
+                        *(short *)(data + 0xB4) = tex->flag18 + 4;
+                    dma.ref(tex->tableAt, tex->size6, i);
+                    texTypes |= 2;
+                }
+                size += tex->blockSize;
+                if (drawSizeOverEnable && size > 1000) {
+                    drTexLoad = drTexLoad->next;
+                    break;
+                }
+            }
+            drTexLoad = drTexLoad->next;
+        }
+        if (first != dma.cur) {
+            dma.end();
+            *D2_TADR = (unsigned int)first & 0x0FFFFFFF;
+            asm volatile("sync");
+            *D2_CHCR = 0x105;
+            preTex = 0;
+            texDmaListFlip ^= 1;
+            channelBusy |= 4;
+        }
+    }
+    if (~(channelBusy | channelDone) & 2) {
+        if (!drDone) {
+            donesNeeded++;
+            *D1_TADR = (unsigned int)endTagVU1;
+            asm volatile("sync");
+            *D1_CHCR = 0x145;
+            channelDone |= 2;
+            channelBusy |= 2;
+        }
+        DmaChain dma;
+        dma.start(&vifDmaList[(vifDmaListFlip << 8) + vifDmaListPos]);
+        unsigned long long *first = dma.cur;
+        for (int i = 0; drDraw != drTexLoaded && i < 6; i++) {
+            _drawRecord *rec = drDraw;
+            _texture *tex = rec->texture;
+            if (tex) {
+                unsigned long long tex0;
+                if ((rec->flags & 4) || (rec->flags & 0x10)) {
+                    if (rec->flags & 4) {
+                        ((unsigned long long *)UNCACHED(rec->tag))[8] |= (unsigned long long)tex->flag18 << 32;
+                        tex0 = tex->flag18 | ((unsigned long long)tex->bufferWidth << 14);
+                    } else {
+                        int page = ((tex->flag18 + 31) & ~31) >> 5;
+                        *(short *)(UNCACHED(rec->tag) + 0x40) = page;
+                        tex0 = ((unsigned long long)page << 5) | ((unsigned long long)tex->bufferWidth << 14);
+                    }
+                } else {
+                    unsigned long long where =
+                        (tex->flag18 + 4) | ((unsigned long long)tex->bufferWidth << 14) | ((unsigned long long)tex->flag18 << 37);
+                    tex0 = where | ((unsigned long long)1 << 62);
+                }
+                ((unsigned long long *)UNCACHED(rec->tag))[6] = tex0;
+            }
+            dma.call(drDraw->tag, 0);
+            drDraw = drDraw->next;
+        }
+        if (first != dma.cur) {
+            dma.end();
+            *D1_TADR = (unsigned int)first & 0x0FFFFFFF;
+            asm volatile("sync");
+            *D1_CHCR = 0x145;
+            preVif = 0;
+            vifDmaListFlip ^= 1;
+            channelBusy |= 2;
+        }
+    }
+    if (bucket >= 8 && !channelBusy && !sentDone) {
+        sentDone = 1;
+        initialized = 0;
+        if (cause == -1) {
+            EIntr();
+            SignalSema(endDrawSemaphore);
+            DIntr();
+        } else {
+            iSignalSema(endDrawSemaphore);
+        }
+    }
+    asm volatile("sync\n\tei");
+    return 1;
+}
 
 // The GS interrupt handler: lets reloadDMA(-2) continue the transfer, then leaves the handler as the SDK's ExitHandler() does
 // (tools/fakematch_exceptions.txt).

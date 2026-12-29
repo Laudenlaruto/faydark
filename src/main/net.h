@@ -133,7 +133,11 @@ struct PlayerGold {
         short skill;            // 0x20: index into skills[], -1 = free
         short f22;              // 0x22
         char active;            // 0x24
+#ifdef PLAYER_RUN
+        signed char kind;       // 0x25: the low byte of the skill's f08
+#else
         unsigned char kind;     // 0x25: the low byte of the skill's f08
+#endif
         short f26;              // 0x26
         short f28;              // 0x28
         char pad2A[2];
@@ -156,8 +160,17 @@ struct PlayerGold {
     };
     Timer *timers() { return (Timer *)((char *)this + 0x55F0); }
     int f5BF0;                  // 0x5BF0: cleared when the inventory is opened
+#ifdef PLAYER_RUN
+    float blockTime;            // 0x5BF4: seconds, counted down while the player blocks
+#else
     int f5BF4;                  // 0x5BF4
+#endif
+#ifdef PLAYER_RUN                        // playerrun.cpp
+    short spellHand;            // 0x5BF8: which of the two quick spells was asked for last
+    char pad5BFA[2];
+#else
     char pad5BF8[0x5BFC - 0x5BF8];
+#endif
     int quickSpellStep;         // 0x5BFC: -1 / 1 when a quick-spell button asked for the previous / next spell
     int f5C00;                  // 0x5C00
     int f5C04;                  // 0x5C04
@@ -188,8 +201,17 @@ struct PlayerGold {
         short id;
         short rank;
     } skills[64];               // 0x5CA0
+#ifdef PLAYER_RUN
+    struct Blank {              // 0x5DA0: frames left
+        unsigned char f00;      // when it ends, the bit 0x400000 of the player's flags goes
+        unsigned char f01;
+        unsigned short f02;
+        char pad04[12];
+    } blank;
+#else
     unsigned char f5DA0;        // 0x5DA0: frames the controls stay blanked after the player left a menu (hudMsgCallback)
     char f5DA1[0x5DB0 - 0x5DA1];    // 0x5DA1: playerInit sets the byte at 0x5DAE to 0xAA
+#endif
 };
 
 extern "C" void *memset(void *dst, int c, unsigned int n);

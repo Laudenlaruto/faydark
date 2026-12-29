@@ -184,7 +184,7 @@ void drawNewestQuickSpellMenu(int p, int column, int inBook, char isSkill, long 
             textureDrawColor(icon, sx, sy, 6, SHADE(p));
         }
         if (inBook) {
-            fontStart(smallFont, 7, (quickSpellAlpha[p] << 24) | 0x3C3C3C, -1);
+            fontStart(smallFont, 7, (quickSpellAlpha[p] << 24) | 0x323C3C, -1);
             int tx = column * 320 + (x + (int)((float)inner * icos(angle)));
             int ty = y + (int)((float)inner * isin(angle));
             int which = (angle + 16384) / 8192;

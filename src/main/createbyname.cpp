@@ -26,10 +26,9 @@ void *blockAlloc(int size);
 #include "vec.h"
 
 #ifdef NONMATCHING
-// 3890 of 3900 (needs -finline-functions). Left: (1) PowderKeg and PowderKegSnow (0x0014EB80 to 0x0014EC4C): retail takes the new object to the end through a second
+// 3891 of 3900 (needs -finline-functions). Left: (1) PowderKeg and PowderKegSnow (0x0014EB80 to 0x0014EC4C): retail takes the new object to the end through a second
 // register (0x0014EBE8 b 0x14FB14 with move v0,s0; when there is no memory 0x0014FB10 move v0,zero), as it does for the kinds whose constructor is inlined; an
-// expression round the new gives that shape for the first (3895), but then the second does not share its end. (2) one store in the inlined constructor of the
-// flag: c29 (0x0014F650) stands before f54 and f58.
+// expression round the new gives that shape for the first but then the second does not share its end.
 void objectAddToRunList(GameObject *o);
 void objectAddToSlowRunList(GameObject *o);
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
@@ -177,19 +176,19 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
                                    char *res2, char *animName, int loopFlags, int unk90)
     : GameObject(at, 0, 0)
 {
-    f4C = lump;
     f90 = unk90;
-    f50 = res;
+    f4C = lump;
     f94 = loopFlags;
+    f50 = res;
     flags |= 8;
     heading = h;
     flags |= addFlags;
     height = (float)ht;
     radius = (float)r;
     c28 = r;
+    c29 = ht;
     f54 = res2;
     f58 = animName;
-    c29 = ht;
     f5C = lumpFindResource(f4C, f50);
     f60 = (int)lumpFindResource(f4C, f54);
     int mode = 1;

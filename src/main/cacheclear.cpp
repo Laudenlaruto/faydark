@@ -118,10 +118,6 @@ char *textureLockCacheBuffer(void)
     return uncompCacheBuffer;
 }
 
-#ifdef NONMATCHING
-// 38/71 aligned, same size (0x124): retail reloads *s after the store into the codes table (as if they aliased) and
-// keeps p in a copy of the argument register; ours holds the value across the store and allocates the loop differently.
-// Tried: pointer vs indexed forms, int/unsigned element types, `&gsubtracts[32] - len`; permuter 2 minutes without gain.
 extern unsigned int gsubtracts[32];
 extern int gbits[64];
 
@@ -132,29 +128,25 @@ void processHuffman(unsigned int *p)
 {
     int codes[32];
     gsubtracts[0] = 33 - *p;
-    int len = *p;
-    p++;
+    int len = *p++;
     int *c = codes;
-    unsigned int *s = &gsubtracts[32] - len;
     while (p[1] != -1) {
-        *s = *p >> (32 - len);
-        len++;
+        gsubtracts[32 - len] = *p >> (32 - len);
         *c++ = *p++ >> 2;
-        *s -= *p++;
-        s--;
+        gsubtracts[32 - len] -= *p++;
+        len++;
     }
     while (c - codes != 32)
         *c++ = 0x7FFFFFFF;
-    int *src = codes;
     int *dst = gbits;
+    c = codes;
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 4; j++)
-            *(dst + 3 - j) = src[j];
+            *(dst - j + 3) = c[j];
         dst += 4;
-        src += 4;
+        c += 4;
     }
 }
-#endif
 
 // Walks the page chains of the textures in the buffer (a consistency check) while nothing is being decoded.
 void checkDecompCache(void)
@@ -191,6 +183,17 @@ void boxDraw(int x1, int y1, int x2, int y2, int color, unsigned int flags, int 
     }
 }
 
+static inline unsigned char texelIndex(unsigned char x, int y) { return x + (y << 4); }
+// The place of texel `n` of a swizzled page in the image.
+static inline void place8(int n, int &x, int &y)
+{
+    int hi = n >> 2;
+    unsigned low = ((hi & 2) >> 1) | ((n & 1) << 1);
+    int top = n >> 6;
+    int a = (hi & 0xC) >> 1;
+    x = ((hi & 1) | a | ((n & 2) << 2)) ^ (((top & 1) ^ (low >> 1)) << 2);
+    y = ((top & 3) << 2) + low;
+}
 #ifdef NONMATCHING
 extern unsigned char unscrambleTable[256];
 
@@ -202,16 +205,11 @@ void makeUnscrambleTable(void)
         int rowBit = (i & 1) << 1;
         int rowBase = (i << 5) & 0xC0;
         for (int j = 0; j < 8; j++) {
-            int colBase = rowBase + (((j & 1) | rowBit | ((j & 6) << 1)) << 2);
             for (int k = 0; k < 4; k++) {
-                int n = colBase + k;
-                int v[2];
-                int hi = n >> 2;
-                int low = (hi & 2) >> 1 | (n & 1) << 1;
-                int top = n >> 6;
-                v[0] = ((hi & 1) | ((hi & 0xC) >> 1) | ((n & 2) << 2)) ^ (((top & 1) ^ (low >> 1)) << 2);
-                v[1] = ((top & 3) << 2) + low;
-                unscrambleTable[index++] = (unsigned char)v[0] + (v[1] << 4);
+                int n = rowBase + (((j & 1) | rowBit | ((j & 6) << 1)) << 2) + k;
+                int x, y;
+                place8(n, x, y);
+                unscrambleTable[index++] = texelIndex(x, y);
             }
         }
     }
@@ -483,10 +481,6 @@ void textureInternalInit(void)
     }
 }
 
-#ifdef NONMATCHING
-// 58/144 aligned, 0x230 vs 0x240: the logic is retail's (refs is a signed short: lh). Retail walks the ring with two
-// registers (the entry index `i`, and a1 = the new tail written to cacheTail, copied to i at the loop end) and keeps the
-// newest entry's address in a register across the loops; ours uses one variable and recomputes it.
 extern int textureBufferSize;
 extern unsigned short textureBufferStartAddress asm("textureBufferStartAddress_0048695C");
 
@@ -498,52 +492,39 @@ void textureCacheIn(_texture *t)
     int size = t->blockSize;
     if (!size)
         size = 1;
-    int head = cacheHead;
-    int tail = cacheTail;
     int start;
-    if (head != tail && textureBufferSize - cache_006E5D80[(head - 1) & 0xF].f06 >= size) {
-        start = cache_006E5D80[(head - 1) & 0xF].f06;
+    if (cacheHead != cacheTail && textureBufferSize - cache_006E5D80[(cacheHead - 1) & 0xF].f06 >= size) {
+        start = cache_006E5D80[(cacheHead - 1) & 0xF].f06;
     } else {
         start = 0;
-        TexCacheEntry *newest = &cache_006E5D80[(head - 1) & 0xF];
-        while (newest->f04 < cache_006E5D80[tail].f04) {
-            if (cache_006E5D80[tail].refs)
+        while (cache_006E5D80[cacheTail].f04 > cache_006E5D80[(cacheHead - 1) & 0xF].f04) {
+            if (cache_006E5D80[cacheTail].refs)
                 return;
-            cache_006E5D80[tail].tex->flag18 = 0;
-            tail = (tail + 1) & 0xF;
-            cacheTail = tail;
+            cache_006E5D80[cacheTail].tex->flag18 = 0;
+            cacheTail = (cacheTail + 1) & 0xF;
         }
-        head = cacheHead;
+    } while (cacheTail != cacheHead && cache_006E5D80[cacheTail].f04 >= start && cache_006E5D80[cacheTail].f04 < start + size) {
+        if (cache_006E5D80[cacheTail].refs)
+            return;
+        cache_006E5D80[cacheTail].tex->flag18 = 0;
+        cacheTail = (cacheTail + 1) & 0xF;
     }
-    if (tail != head && cache_006E5D80[tail].f04 >= start) {
-        while (cache_006E5D80[tail].f04 < start + size) {
-            if (cache_006E5D80[tail].refs)
-                return;
-            cache_006E5D80[tail].tex->flag18 = 0;
-            tail = (tail + 1) & 0xF;
-            cacheTail = tail;
-            if (tail == head || cache_006E5D80[tail].f04 < start)
-                break;
-        }
-        head = cacheHead;
-    }
-    int next = (head + 1) & 0xF;
-    if (next == tail) {
+    int next = (cacheHead + 1) & 0xF;
+    if (next == cacheTail) {
         if (cache_006E5D80[next].refs)
             return;
         cache_006E5D80[next].tex->flag18 = 0;
         cacheTail = (next + 1) & 0xF;
     }
-    TexCacheEntry *e = &cache_006E5D80[head];
+    TexCacheEntry *e = &cache_006E5D80[cacheHead];
     e->f06 = start + size;
     e->f04 = start;
     e->refs = 0;
     e->tex = t;
-    t->cacheIndex = cacheHead;
     t->flag18 = textureBufferStartAddress + start;
+    t->cacheIndex = cacheHead;
     cacheHead = next;
 }
-#endif
 
 extern int GLISTSIZE;
 extern unsigned long long *glistp;
@@ -863,60 +844,64 @@ extern "C" void *memcpy(void *, const void *, unsigned);
 extern UncompEntry *uncompMapEnd[];     // &D_006E5E84: the page list heads, 8 bytes per page
 
 #ifdef NONMATCHING
-// Draft, 89/173 aligned, 0x34 bytes short. Sends the scratchpad bytes up to p->cur (the DMA tag chain being collected at 0x70000000) to
+// 171/180, same length: only the registers around the DMA register writes differ. The two `sync` are retail's (0x16f770, 0x16f784).
+static inline void dmaSet(int reg, int value) { *(volatile int *)reg = value; }
+
+// Sends the scratchpad bytes up to p->cur (the DMA tag chain being collected at 0x70000000) to
 // one 4 KB page of the decompression ring (the oldest page not used in the last 3 frames is freed first), in at most
 // 0xFF0 bytes; the rest is moved down to the scratchpad start and p->cur follows. The page is chained after *prevLink,
 // its DMA tag goes into **prevTag (ending the chain when `last` is set and nothing is left over).
 void putBlock(_texture *t, Packet *p, struct uncompMap ***prevLinkArg, int **prevTag, int last)
 {
-    // retail's name for UncompEntry is `uncompMap` (it shows in the mangled name)
     UncompEntry ***prevLink = (UncompEntry ***)prevLinkArg;
     t->drawFrame = drawFrameNm;
-    int slot = uncompSpin;
-    if (uncompMap[slot].owner && drawFrameNm - 3 < uncompMap[slot].owner->drawFrame) {
-        do {
-            slot++;
-            if (slot >= 0x500)
-                slot = 0;
-            uncompSpin = slot;
-        } while (uncompMap[slot].owner && drawFrameNm - 3 < uncompMap[slot].owner->drawFrame);
+    while (uncompMap[uncompSpin].owner && uncompMap[uncompSpin].owner->drawFrame > drawFrameNm - 3) {
+        uncompSpin++;
+        if (uncompSpin >= 0x500)
+            uncompSpin = 0;
     }
-    _texture *old = uncompMap[slot].owner;
+    _texture *old = uncompMap[uncompSpin].owner;
     if (old) {
         UncompEntry *e = &uncompMap[(old->data - uncompCache) >> 12];
         old->data = 0;
-        for (; e; e = e->next)
+        while (e) {
             e->owner = 0;
-        slot = uncompSpin;
+            e = e->next;
+        }
     }
+    int slot = uncompSpin;
+    int page = (int)uncompCache + (slot << 12);
     int cur = (int)p->cur;
-    *(volatile int *)0x1000E010 = 0x100;
-    int used = cur - 0x70000000;
-    *(volatile int *)0x1000D010 = (int)uncompCache + (slot << 12) + 0x10;
-    int sent = used > 0xFF0 ? 0xFF0 : used;
-    *(volatile int *)0x1000D080 = 0x70000000;
-    *(volatile int *)0x1000D020 = (sent + 15) >> 4;
+    int size = cur - 0x70000000;
+    dmaSet(0x1000E010, 0x100);
+    dmaSet(0x1000D010, page + 0x10);
+    dmaSet(0x1000D080, 0x70000000);
+    if (size > 0xFF0)
+        size = 0xFF0;
+    dmaSet(0x1000D020, (size + 15) >> 4);
     uncompMap[slot].owner = t;
-    *(volatile int *)0x1000D000 = 0x100;
-    int left;
-    do {
-        left = cur - sent;
-    } while (!(*(volatile int *)0x1000E010 & 0x100));
+    asm volatile("sync");
+    dmaSet(0x1000D000, 0x100);
+    asm volatile("sync");
+    while (!(*(volatile int *)0x1000E010 & 0x100)) ;
+    int left = cur - size;
     int rest = left - 0x70000000;
     if (rest > 0)
-        memcpy((void *)0x70000000, (void *)(sent + 0x70000000), rest);
+        memcpy((void *)0x70000000, (void *)(size + 0x70000000), rest);
     p->cur = (unsigned *)left;
     if (*prevLink)
         **prevLink = &uncompMap[uncompSpin];
     **prevTag = (int)uncompCache + (uncompSpin << 12);
-    *prevLink = (UncompEntry **)((char *)uncompMapEnd + uncompSpin * 8);
-    unsigned *tag = (unsigned *)(((int)uncompCache + (uncompSpin << 12)) | 0x20000000);
-    unsigned id = 0x20000000;
+    *prevLink = &uncompMap[uncompSpin].next;
+    int *tag = (int *)(((int)uncompCache + (uncompSpin << 12)) | 0x20000000);
     if (last && rest == 0)
-        id = 0x60000000;
-    *tag = (sent >> 4) | id;
-    *prevTag = (int *)tag;
-    uncompSpin = uncompSpin + 1 >= 0x500 ? 0 : uncompSpin + 1;
+        *tag = (size >> 4) | 0x60000000;
+    else
+        *tag = (size >> 4) | 0x20000000;
+    *prevTag = tag + 1;
+    uncompSpin++;
+    if (uncompSpin >= 0x500)
+        uncompSpin = 0;
 }
 #endif
 
@@ -986,8 +971,6 @@ extern char supersampleMode;
 extern int engineFullFrameMode;
 int engineGetField();
 
-#ifdef NONMATCHING
-// Draft, 220/252 identical: only the order of a few independent instructions in the full-frame branch differs.
 // Appends to the packet the GS registers of a textured quad: the texture's w x h at (x, y) with the texel rectangle (u0, v0)-(u1, v1). Full-frame (interlaced) mode draws it as
 // two field-sized strips, supersampling moves it by a field's worth of lines, the plain mode is one sprite.
 void drawTexture(Packet &pk, _texture *t, int x, int y, int u0, int v0, int u1, int v1)
@@ -997,8 +980,24 @@ void drawTexture(Packet &pk, _texture *t, int x, int y, int u0, int v0, int u1, 
         y <<= 4;
         x += 0x5800;
         y += 0x7200;
-long p0 = x | ((long)y << 16) | (0xA000L << 20); int y1 = y + t->height * 16; int va = v0 * 8; int x1 = x + t->width * 32; int ua = u0 * 16 + 4; int vb = v1 * 8; int half = (t->height >> 1) * 16; int ub = u1 * 16 + 4; long p1 = (x1) | ((long)(y1) << 16) | (0xA000L << 20); int odd = (y & 0x10) ? 2 : 3; int even = 3; if (!(y & 0x10)) even = 2; pk.setReg(GS_SCANMSK, odd); pk.setUV(ua, va + 4); pk.setReg(GS_XYZ2, p0); pk.setUV(ub, vb + 4); pk.setReg(GS_XYZ2, p1);
- pk.setReg(GS_SCANMSK, even); pk.setUV(ua, half + va); pk.setReg(GS_XYZ2, p0); pk.setUV(ub, half + vb); pk.setReg(GS_XYZ2, p1); pk.setReg(GS_SCANMSK, 0);
+        int odd = (y & 0x10) ? 2 : 3;
+        int even = (y & 0x10) ? 3 : 2;
+        int y1 = y + t->height * 16;
+        int x1 = x + t->width * 32;
+        int va = v0 * 8;
+        int vb = v1 * 8;
+        int half = (t->height >> 1) * 16;
+        pk.setReg(GS_SCANMSK, odd);
+        pk.setUV(u0 * 16 + 4, va + 4);
+        pk.setXY(x, y);
+        pk.setUV(u1 * 16 + 4, vb + 4);
+        pk.setXY(x1, y1);
+        pk.setReg(GS_SCANMSK, even);
+        pk.setUV(u0 * 16 + 4, half + va);
+        pk.setXY(x, y);
+        pk.setUV(u1 * 16 + 4, half + vb);
+        pk.setXY(x1, y1);
+        pk.setReg(GS_SCANMSK, 0);
     } else if (supersampleMode) {
         x <<= 5;
         y <<= 4;
@@ -1011,7 +1010,6 @@ long p0 = x | ((long)y << 16) | (0xA000L << 20); int y1 = y + t->height * 16; in
         } else {
             dv = (engineGetField() & 1) ? 0 : (t->height >> 1) * 16 - 4;
         }
-        
         pk.setUV(u0 * 16 + 4, v0 * 8 + dv + 4);
         pk.setXY(x, y);
         pk.setUV(u1 * 16 + 4, v1 * 8 + dv + 4);
@@ -1027,7 +1025,6 @@ long p0 = x | ((long)y << 16) | (0xA000L << 20); int y1 = y + t->height * 16; in
         pk.setXY(x + t->width * 16, y + t->height * 16);
     }
 }
-#endif
 
 // Queues a filled rectangle from (x0, y0) to (x1, y1) in the
 // colour word `color` (positions in 1/16 pixels; doubled in x with supersampling) as a GS packet.
