@@ -1120,3 +1120,8 @@ inline of its own (`area(r)`).
 - `x + 1 < 2` (unsigned) in retail: `x != -1 && x != 0` as a condition of its own.
 - Sequence numbers that wrap are compared in inline functions with `unsigned short` parameters: only this keeps the widened values for later.
 - `memcpy` of 4 bytes between stack structs gives lw/sw, a struct assignment lwl/lwr.
+
+- If retail reads every pointer again after one store, the member that is stored is in a union.
+- A named reference to a local (`const Point3 &dir = way *= k`) gives 4(sN) addressing instead of sp offsets.
+- min.s/max.s with the operands always in the order of the arguments point to the assembly helper, also without a constant.
+- Even an unused change of a type in a shared header can break matched functions elsewhere: compile every file that includes it.

@@ -66,8 +66,7 @@ int netSendMessage(int handle, unsigned char *buf, int len);
 int netGetNmConnectedPartners(void);
 
 #ifdef NONMATCHING
-// 181/191, same size: left are a branch-likely after the partner count test (the count clamps through atLeast, which
-// gives retail's register compare) and the register order of the sound/animation position arithmetic.
+// 190/191: only the branch after the partner count test is branch-likely in retail (0x18c1d0).
 // Runs one frame of the scene: the actors' msg_run, the route plotter, then every action due by `time`. Waits for the other
 // players on a sync action (the time steps back one frame), and keeps the dialog actor's animation in step with the sound.
 // Returns the time to go on with.
@@ -110,10 +109,10 @@ float advanceFrame(float time)
             int played = soundGetStreamAmountPlayed(2);
             if (played != lastAmountPlayed) {
                 float sound = (played - 0x400) * 0.000072916701f;
-                float pos = anim->slots[c].f18 * 0.016666666f - 0.07f;
+                float pos = anim->slots[c].f18 * 0.016666666f;
+                pos -= 0.07f;
                 lastAmountPlayed = played;
-                correction = sound - pos;
-                if (fabsf(correction) < 0.02f)
+                if (fabsf(sound - pos) < 0.02f)
                     correction = 0.0f;
                 else if (pos < sound)
                     correction = 0.1f;

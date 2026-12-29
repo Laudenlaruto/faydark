@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): the world unit
+- Matched (6): worldSetFrustum__Fffff, worldTransformFrustum__FP8Matrix34, worldMoveDoor__FP12_worldHeaderiG6Point3s, worldReset__FP12_worldHeader, worldCanPass__FP12_worldHeaderG6Point3T1fi, worldClipMotion__FP12_worldHeaderG6Point3T1fiP6Point3.
+- The angles of a door are in a union (texture.h, #ifdef WORLD_DOOR_ANGLE_UNION: without the guard it breaks functions of other files that never use them).
+
 ## 2026-12-29 (interactive): the engine below 0x400 bytes
 - 98 more engine functions, 0 moved: AllocateChannels, AttachItem, CalcActorBBox, ClampScale, Clear, Convert16, Convert24, Convert32, Convert4, Convert8, Copy, CreateActor, CreateParticleEmitters, CreateRefMap, CreateSprite, CreateStaticProxyActor, Find, FindLeaf, Flush, IdleTransfer, Init, ParseEffectVolumeSpriteObj, ParseHSpriteObj, ParseLODSpriteObj, ParseMaterialPalObj, ParseObject, ParseParticleSpriteObj, ParseSkinSubSpriteObj, ParseSoundSpriteObj, ParseWorld, ParseWorldZones, PickActor, QueryActorsInVolume, QueryIntersection, QueryIntersectionActor, QueryVisibleActors, QueryVisibleWithPortals, QueryVolumeActor, RasterActor, Release, ReleaseResource, ReleaseStatic, RenderByPortals, RenderRoom, ReplaceProxyActor, ReplaceProxyRooms, ReplaceStaticProxyActors, Reset, ResetToProxy, SetActorSprite, SetAnimPriorities, SetArmorSlot, SetDefaults, SetHelm, SetName, SetPan, SetPitch, SetPretranslations, SetSky, SetVolume, Share, ShareResource, StopSoundTrack, Stream, StreamBgm, StreamInStaticActor, StreamLeaf, StreamOutStaticActor, StreamRoomHalt, StreamRoomIn, StreamRoomStaticsHalt, StreamRoomStaticsIn, StreamRoomStaticsOut, UpdateActor, connection_append_message, connection_create, connection_idle_check, connection_init, connection_is_in_sync, connection_move_delayed_to_arrivals, connection_recalc_desired_flush_time, connection_receive_list, connection_record_guaranteed_ack, connection_record_message, connection_record_segment, connection_terminate.
 

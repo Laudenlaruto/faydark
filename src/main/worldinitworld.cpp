@@ -1,4 +1,5 @@
 // Unit main/worldInitWorld: world setup and queries.
+#define WORLD_DOOR_ANGLE_UNION
 #include "prop.h"
 #include "texture.h"
 #include "world.h"
@@ -216,55 +217,60 @@ void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, floa
 extern "C" float floorf(float);
 extern "C" float ceilf(float);
 
-#ifdef NONMATCHING
-// First draft from the asm: 267/445 aligned, 0x704 vs retail's 0x714 (frame 0x550 vs 0x540). Same stack layout as retail
-// (list, dir, best at 0x430, hit, r, rdir, rel, p, stop, mv); retail keeps `best` in memory (0x430) and so needs only
-// $f20..$f26 where ours also uses $f27/$f28, which shifts the schedule. Moves a circle of `radius` from `from` by `delta` through the
-// height grids of the polysets near it and returns the fraction (0..1) of the motion that is free; with `normal` it also
-// gives the horizontal direction away from the sample that stopped it. The circle is tested against every grid sample that
-// is not lower than the start (minus 12 units): `mask` bits in a sample make it a wall (height 0x7D00).
+// Exact, but held back: the five minima and maxima are the min.s/max.s helper (inline assembly). Retail has the operands in the order of the
+// arguments each time (from first); in C++ (431/445) GCC orders them and the four box sides otherwise.
+// Moves a circle of `radius` from `from` by `delta` through the height grids of the polysets near it and returns the fraction (0..1) of
+// the motion that is free; with `normal` it also gives the horizontal direction away from the sample that stopped it. The circle is
+// tested against every grid sample that is not lower than the start (minus 12 units): `mask` bits in a sample make it a wall (0x7D00).
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+static inline float maxF(float a, float b)
+{
+    float r;
+    asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
 static inline void setXY(Point2 &p, float x, float y)
 {
     p.x = x;
     p.y = y;
 }
 
-static inline float minXY(float a, float b) { return b < a ? b : a; }
-static inline float maxXY(float a, float b) { return a < b ? b : a; }
-static inline float rootOf(float x)
-{
-    float r = 0.0f;
-    if (x > 0.0f)
-        r = sqrtf(x);
-    return r;
-}
-static inline float minRef(const float &a, const float &b) { return b < a ? b : a; }
-static inline float maxRef(const float &a, const float &b) { return a < b ? b : a; }
-static inline void setXYZ(Point3 &p, float x, float y, float z) { p.x = x; p.y = y; p.z = z; }
 float worldClipMotion(_worldHeader *w, Point3 from, Point3 delta, float radius, int mask, Point3 *normal)
 {
     collisionPart *list[256];
     Point3 dir;
     struct {
-        float t;
+        float t;                // how far it gets
         int pad04;
-        Point2 at;
+        Point2 at;              // the sample that stops it
     } hit;
     Point2 r;
     Point2 rdir;
     Point2 rel;
     Point3 p;
-    «c:collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (from.y < toY ? from.y : toY) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (toX < from.x ? from.x : toX) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);¦collisionFrame++; float toX = from.x + delta.x; float toY = from.y + delta.y; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦float toX = from.x + delta.x; float toY = from.y + delta.y; collisionFrame++; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);¦collisionFrame++; float toY = from.y + delta.y; float toX = from.x + delta.x; makeCollisionList(w, (toX < from.x ? toX : from.x) - radius, (toY < from.y ? toY : from.y) - radius, (from.x < toX ? toX : from.x) + radius, (from.y < toY ? toY : from.y) + radius, list, 256);»
+    collisionFrame++;
+    float toX = from.x + delta.x;
+    float toY = from.y + delta.y;
+    makeCollisionList(w, minF(from.x, toX) - radius, minF(from.y, toY) - radius, maxF(from.x, toX) + radius, maxF(from.y, toY) + radius,
+                      list, 256);
     delta.x *= 0.25f;
     radius *= 0.25f;
     float r2 = radius * radius;
     delta.y *= 0.25f;
     float len = sqrtf(delta.x * delta.x + delta.y * delta.y);
     float inv = 1.0f / len;
-    «d:dir.x = delta.x * inv; dir.y = delta.y * inv; dir.z = delta.z * inv; ¦setXYZ(dir, delta.x * inv, delta.y * inv, delta.z * inv);¦dir.x = delta.x; dir.y = delta.y; dir.z = delta.z; dir.x *= inv; dir.y *= inv; dir.z *= inv;¦dir = delta; dir *= inv;»
+    dir.x = delta.x * inv;
+    dir.y = delta.y * inv;
+    dir.z = delta.z * inv;
     int cells = (int)ceilf(radius);
-    float toZ = from.z + delta.z; float lowZ = from.z < toZ ? from.z : toZ;
-    int zlo = (int)floorf(lowZ);
+    int zlo = (int)floorf(minF(from.z, from.z + delta.z));
     hit.t = len;
     for (int i = 0; list[i]; i++) {
         collisionPart *part = list[i];
@@ -292,11 +298,11 @@ float worldClipMotion(_worldHeader *w, Point3 from, Point3 delta, float radius, 
         int hy = (int)floorf(r.y);
         int ex = (int)floorf(r.x + rdir.x * len);
         int ey = (int)floorf(r.y + rdir.y * len);
-                int xmin = (hx < ex ? hx : ex) - cells;
+        int xmin = (hx < ex ? hx : ex) - cells;
         int xmax = (ex < hx ? hx : ex) + cells + 1;
         int ymin = (hy < ey ? hy : ey) - cells;
         int ymax = (ey < hy ? hy : ey) + cells + 1;
-int x0 = map->x0;
+        int x0 = map->x0;
         int y0 = map->y0;
         int width = map->width;
         for (int y = ymin; y <= ymax; y++) {
@@ -307,7 +313,11 @@ int x0 = map->x0;
                 int col = x - x0;
                 if (col < 0 || col >= map->width)
                     continue;
-                int h = map->samples[row * width + col]; if (h & mask) h = 0x7D00; else h = (h >> 4) + part->height;
+                int h = map->samples[row * width + col];
+                if (h & mask)
+                    h = 0x7D00;
+                else
+                    h = (h >> 4) + part->height;
                 if (h < zlo + 12)
                     continue;
                 float dx = x - r.x;
@@ -315,8 +325,31 @@ int x0 = map->x0;
                 float cross = dx * rdir.y - dy * rdir.x;
                 if (radius + 0.01f < fabsf(cross))
                     continue;
-                float along = dx * rdir.x + dy * rdir.y;if (along < 0.0f) continue; if ((float)h < from.z + along * dir.z + 12.0f) continue; float chord = r2 - cross * cross; float back; if (chord > 0.0f) back = sqrtf(chord); else back = 0.0f; float t = along - back;
-                if (t < hit.t) { hit.t = t; int fl = part->flags; int tx = x * 4; int ty = y * 4; if (fl & 1) { hit.at.x = tx * c + ty * s + part->posX; hit.at.y = tx * s - ty * c + part->posY; } else { hit.at.x = tx * c - ty * s + part->posX; hit.at.y = tx * s + ty * c + part->posY; } }
+                float along = dx * rdir.x + dy * rdir.y;
+                if (along < 0.0f)
+                    continue;
+                if ((float)h < from.z + along * dir.z + 12.0f)
+                    continue;
+                float chord = r2 - cross * cross;
+                float back;
+                if (chord > 0.0f)
+                    back = sqrtf(chord);
+                else
+                    back = 0.0f;
+                float t = along - back;
+                if (t < hit.t) {
+                    hit.t = t;
+                    int mirrored = part->flags;
+                    int tx = x * 4;
+                    int ty = y * 4;
+                    if (mirrored & 1) {
+                        hit.at.x = tx * c + ty * s + part->posX;
+                        hit.at.y = tx * s - ty * c + part->posY;
+                    } else {
+                        hit.at.x = tx * c - ty * s + part->posX;
+                        hit.at.y = tx * s + ty * c + part->posY;
+                    }
+                }
             }
         }
     }
@@ -328,11 +361,11 @@ int x0 = map->x0;
         float nx = p.x - hit.at.x;
         float ny = p.y - hit.at.y;
         float il = 1.0f / sqrtf(nx * nx + ny * ny);
-        normal->x = nx * il; normal->y = ny * il;
+        normal->x = nx * il;
+        normal->y = ny * il;
     }
     return hit.t * inv;
 }
-#endif
 
 extern int collisionFrame;
 void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, float maxY, collisionPart **out, int max);
@@ -1031,10 +1064,6 @@ void worldFindDoorBoundingBox(_worldHeader *w, int door, Point3 *outMin, Point3 
     *outMax = max;
 }
 
-#ifdef NONMATCHING
-// 136 instructions, same size (0x238), 117/136 aligned: both normalising loops are retail's; the 18 plane stores come out
-// in another order (retail: 0x38, 0x18, 0x2C, 0x14, 0x1C, 0x20, 0x24, 0x28, 0x0, ...; ours moves 0xC and 0x14 up), so the
-// register assignment of the constants follows. src/perm/worldSetFrustum__Fffff.cpp steers the farm over the store order.
 // Sets the view volumes: fov (degrees) gives the screen distance and, with the aspect factors, the side planes of the view
 // frustum (extended by one degree) and of the clip frustum (clipFov).
 void worldSetFrustum(float fov, float aspectX, float clipFov, float aspectY)
@@ -1043,36 +1072,29 @@ void worldSetFrustum(float fov, float aspectX, float clipFov, float aspectY)
     worldScrz = 477.5f / tanf(fov * k * 0.5f);
     float t = tanf((fov + 1.0f) * k * 0.5f);
     viewFrustum[2].x = 0.0f;
-    float tx = t * aspectX;
-    viewFrustum[4].z = -1.0f;
-    float ty = t * aspectY;
-    viewFrustum[2].z = ty;
-    viewFrustum[1].z = tx;
     viewFrustum[2].y = 1.0f;
-    viewFrustum[3].z = ty;
+    viewFrustum[2].z = t * aspectY;
     viewFrustum[3].x = 0.0f;
-    viewFrustum[4].z = viewFrustum[3].y = -1.0f;
+    viewFrustum[3].y = -1.0f;
+    viewFrustum[3].z = t * aspectY;
     viewFrustum[0].x = 1.0f;
     viewFrustum[0].y = 0.0f;
-    viewFrustum[0].z = tx;
+    viewFrustum[0].z = t * aspectX;
     viewFrustum[1].x = -1.0f;
     viewFrustum[1].y = 0.0f;
+    viewFrustum[1].z = t * aspectX;
     viewFrustum[4].x = 0.0f;
     viewFrustum[4].y = 0.0f;
+    viewFrustum[4].z = -1.0f;
     viewFrustum[5].x = 0.0f;
     viewFrustum[5].y = 0.0f;
     viewFrustum[5].z = 1.0f;
-    Point3 *p = viewFrustum;
-    for (int n = 5; n >= 0; n--) {
-        float inv = 1.0f / sqrtf(p->x * p->x + p->y * p->y + p->z * p->z);
-        *p *= inv;
-        p++;
+    for (int n = 0; n < 6; n++) {
+        float inv = 1.0f / sqrtf(viewFrustum[n].x * viewFrustum[n].x + viewFrustum[n].y * viewFrustum[n].y + viewFrustum[n].z * viewFrustum[n].z);
+        viewFrustum[n] *= inv;
     }
     float t2 = tanf(clipFov * 0.017453291f * 0.5f);
-    float tx2 = t2 * aspectX;
     clipViewFrustum[2].x = 0.0f;
-    clipViewFrustum[4].z = -1.0f;
-    clipViewFrustum[1].z = tx2;
     clipViewFrustum[2].y = 1.0f;
     clipViewFrustum[2].z = t2;
     clipViewFrustum[3].x = 0.0f;
@@ -1080,28 +1102,28 @@ void worldSetFrustum(float fov, float aspectX, float clipFov, float aspectY)
     clipViewFrustum[3].z = t2;
     clipViewFrustum[0].x = 1.0f;
     clipViewFrustum[0].y = 0.0f;
-    clipViewFrustum[0].z = tx2;
+    clipViewFrustum[0].z = t2 * aspectX;
     clipViewFrustum[1].x = -1.0f;
     clipViewFrustum[1].y = 0.0f;
+    clipViewFrustum[1].z = t2 * aspectX;
     clipViewFrustum[4].x = 0.0f;
     clipViewFrustum[4].y = 0.0f;
+    clipViewFrustum[4].z = -1.0f;
     clipViewFrustum[5].x = 0.0f;
     clipViewFrustum[5].y = 0.0f;
     clipViewFrustum[5].z = 1.0f;
-    p = clipViewFrustum;
-    for (int n = 5; n >= 0; n--) {
-        float inv = 1.0f / sqrtf(p->x * p->x + p->y * p->y + p->z * p->z);
-        *p *= inv;
-        p++;
+    for (int n = 0; n < 6; n++) {
+        float inv = 1.0f / sqrtf(clipViewFrustum[n].x * clipViewFrustum[n].x + clipViewFrustum[n].y * clipViewFrustum[n].y + clipViewFrustum[n].z * clipViewFrustum[n].z);
+        clipViewFrustum[n] *= inv;
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// 182/289 aligned, same size (0x484): the structure is retail's (a local `vf` for the base of viewFrustum made the
-// difference, 164 -> 182, and `o` declared before `d` gives retail's frame). What is left is register numbering: retail
-// keeps -translation in $f0/$f7/$f1 where ours uses $f6/$f7/$f0, reads the half-frustum mode (lb) after the rotated offset
-// is computed, and numbers the three plane addresses of the first loop a0/a1/a2.
+// A plane's normal times a vector.
+static inline float planeDot(const FrustumPlane &p, const Point3 &v)
+{
+    return p.a * v.x + p.b * v.y + p.c * v.z;
+}
+
 // Turns the view and clip frustums (side planes in camera space) into world space planes for the camera matrix: each plane's
 // normal is rotated, its distance is taken from the camera's position, and the far planes are pushed out to farClip and the
 // near plane back by 18. frustumNormalSign (and the clip one) record which sign each normal component has. In the half
@@ -1114,6 +1136,7 @@ void worldTransformFrustum(Matrix34 *cam)
     o.x = d.x * cam->m[0] + d.y * cam->m[1] + d.z * cam->m[2];
     o.y = d.x * cam->m[3] + d.y * cam->m[4] + d.z * cam->m[5];
     o.z = d.x * cam->m[6] + d.y * cam->m[7] + d.z * cam->m[8];
+    int i;
     Point3 *vf = viewFrustum;
     Point3 saved0 = vf[0];
     Point3 saved1 = vf[1];
@@ -1129,39 +1152,36 @@ void worldTransformFrustum(Matrix34 *cam)
             vf[1].z = 0.0f;
         }
     }
-    for (int i = 0; i < 6; i++) {
+    for (i = 0; i < 6; i++) {
         worldFrustum[i].a = vf[i].x * cam->m[0] + vf[i].y * cam->m[1] + vf[i].z * cam->m[2];
         worldFrustum[i].b = vf[i].x * cam->m[3] + vf[i].y * cam->m[4] + vf[i].z * cam->m[5];
         worldFrustum[i].c = vf[i].x * cam->m[6] + vf[i].y * cam->m[7] + vf[i].z * cam->m[8];
-        worldFrustum[i].d = -(worldFrustum[i].a * o.x + worldFrustum[i].b * o.y + worldFrustum[i].c * o.z);
+        worldFrustum[i].d = -planeDot(worldFrustum[i], o);
     }
     vf[0] = saved0;
     vf[1] = saved1;
     worldFrustum[4].d += farClip;
     worldFrustum[5].d -= 18.0f;
-    for (int i = 0; i < 6; i++) {
+    for (i = 0; i < 6; i++) {
         frustumNormalSign[i][0] = worldFrustum[i].a > 0.0f;
         frustumNormalSign[i][1] = worldFrustum[i].b > 0.0f;
         frustumNormalSign[i][2] = worldFrustum[i].c > 0.0f;
     }
-    for (int i = 0; i < 6; i++) {
-        float a = clipViewFrustum[i].x * cam->m[0] + clipViewFrustum[i].y * cam->m[1] + clipViewFrustum[i].z * cam->m[2];
-        worldClipFrustum[i].a = a;
-        float b = clipViewFrustum[i].x * cam->m[3] + clipViewFrustum[i].y * cam->m[4] + clipViewFrustum[i].z * cam->m[5];
-        worldClipFrustum[i].b = b;
-        float c = clipViewFrustum[i].x * cam->m[6] + clipViewFrustum[i].y * cam->m[7] + clipViewFrustum[i].z * cam->m[8];
-        worldClipFrustum[i].c = c;
-        worldClipFrustum[i].d = -(a * o.x + b * o.y + c * o.z);
+    Point3 *cv = clipViewFrustum;
+    for (i = 0; i < 6; i++) {
+        worldClipFrustum[i].a = cv[i].x * cam->m[0] + cv[i].y * cam->m[1] + cv[i].z * cam->m[2];
+        worldClipFrustum[i].b = cv[i].x * cam->m[3] + cv[i].y * cam->m[4] + cv[i].z * cam->m[5];
+        worldClipFrustum[i].c = cv[i].x * cam->m[6] + cv[i].y * cam->m[7] + cv[i].z * cam->m[8];
+        worldClipFrustum[i].d = -planeDot(worldClipFrustum[i], o);
     }
     worldClipFrustum[4].d += farClip;
     worldClipFrustum[5].d -= 18.0f;
-    for (int i = 0; i < 6; i++) {
+    for (i = 0; i < 6; i++) {
         clipFrustumNormalSign[i][0] = worldClipFrustum[i].a > 0.0f;
         clipFrustumNormalSign[i][1] = worldClipFrustum[i].b > 0.0f;
         clipFrustumNormalSign[i][2] = worldClipFrustum[i].c > 0.0f;
     }
 }
-#endif
 
 // Tests the box (min and max per axis) against the planes whose bit is clear in mask: 0 when it is outside one of them,
 // else mask with the bits set of the planes the box is completely inside.
@@ -1234,10 +1254,6 @@ int worldFindClosestDoor(_worldHeader *w, Point3 pos)
 
 extern "C" float floorf(float);
 
-#ifdef NONMATCHING
-// 97/161 aligned, 0x280 vs retail's 0x284: the logic is retail's (entries' position/angle fields identified); retail
-// keeps the address of `pos` in a callee-saved register (move s3,sp; the loop reads pos through it) where ours
-// addresses pos directly off sp, so the prologue and the loop's register numbers shift.
 // Moves door `door` to `pos` turned by `heading`: each of its entries gets the rotated position (the other way round
 // for a mirrored one, bit 6) and the door's angle turned by heading, both clamped to 16 bits.
 void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading)
@@ -1263,23 +1279,22 @@ void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading)
     if (nsin < -0x8000)
         nsin = -0x8000;
     for (int i = 0; i < w->doors[door].count; i++) {
-        float z = w->doors[door].z + pos.z;
         WorldEntry *e = &w->entries[w->doors[door].first + i];
         float x = w->doors[door].x + pos.x;
         float y = w->doors[door].y + pos.y;
+        float z = w->doors[door].z + pos.z;
         if (e->flags & 0x40) {
             e->doorX = (int)(x * c - y * s);
             e->doorY = (int)(x * s + y * c);
         } else {
-            e->doorY = (int)(-s * x + y * c);
             e->doorX = (int)(x * c + y * s);
+            e->doorY = (int)(-x * s + y * c);
         }
         e->doorSin = nsin;
-        e->doorZ = (int)z;
         e->doorCos = ncos;
+        e->doorZ = (int)z;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // 41/43 aligned, 0xa4 vs retail's 0xac: only retail's 16-byte stack frame (addiu sp,-16 / +16, nothing stored) is missing.
@@ -1412,49 +1427,54 @@ void worldWorldToScreen(Point3 *out, Point3 *in)
     out->y = out->y * 2.0f / out->z * 240.0f + 240.0f;
 }
 
-#ifdef NONMATCHING
-// 59/152 aligned (it was 70 before the pointer idiom below, but the size went from 0x238 to 0x258 of retail's 0x270 and
-// the dir/move accesses now go through pointers like retail's $s1/$s4): the logic is retail's. Retail keeps the direction
-// (and a copy of it) in memory at sp+0x30/0x40 and the step vector at sp+0x50, and the mask in its own saved register; it
-// numbers the saved float registers radius $f21, stepLen $f22 (ours the other way), which shifts everything after.
+// Exact, but held back: the two minima are the min.s helper (inline assembly); retail has the constant first (0x176ed4). `unit` is never
+// read; retail makes the copy all the same (0x176fa0, sp+0x40).
 // Whether something of the given radius can walk from `from` to `to` (only x and y count): the way is tried in steps of up
 // to 24 units (twice the radius at most); a step that is blocked is retried once with a short step of 3, and a second block
 // ends it.
+static inline void setXYZ(Point3 &p, float x, float y, float z)
+{
+    p.x = x;
+    p.y = y;
+    p.z = z;
+}
+
+static inline float lengthXY(const Point3 &p)
+{
+    return sqrtf(p.x * p.x + p.y * p.y);
+}
+
 int worldCanPass(_worldHeader *w, Point3 from, Point3 to, float radius, int mask)
 {
     int retry = 0;
-    float stepLen = 24.0f < radius + radius ? 24.0f : radius + radius;
+    float stepLen = minF(24.0f, radius + radius);
     Point3 cur = from;
-    Point3 dir(to.x - from.x, to.y - from.y, 0.0f);
-    float len = sqrtf(dir.x * dir.x + dir.y * dir.y);
-    float inv = 1.0f / len;
-    dir *= inv;
+    Point3 way;
+    setXYZ(way, to.x - from.x, to.y - from.y, 0.0f);
+    float len = lengthXY(way);
+    const Point3 &dir = way *= 1.0f / len;
     Point3 unit = dir;
-    if (12.0f < len) {
-        do {
-            cur.z = worldFindStandHeight(w, cur, radius);
-            float s = retry ? 3.0f : stepLen;
-            s = len < s ? len : s;
-            Point3 move = dir * s;
-            float t = worldClipMotion(w, cur, move, radius, mask, 0);
-            if (t < 1.0f) {
-                if (retry)
-                    return 0;
-                retry = 1;
-            } else {
-                if (retry) {
-                    retry++;
-                    if (retry >= 21)
-                        retry = 0;
-                }
-                len -= stepLen;
-                cur += move;
+    while (12.0f < len) {
+        cur.z = worldFindStandHeight(w, cur, radius);
+        float s = retry ? 3.0f : stepLen;
+        Point3 move = dir * minF(len, s);
+        float t = worldClipMotion(w, cur, move, radius, mask, 0);
+        if (t < 1.0f) {
+            if (retry)
+                return 0;
+            retry = 1;
+        } else {
+            if (retry) {
+                retry++;
+                if (retry > 20)
+                    retry = 0;
             }
-        } while (12.0f < len);
+            len -= stepLen;
+            cur += move;
+        }
     }
     return 1;
 }
-#endif
 
 #ifdef NONMATCHING
 // 65/129 aligned, 0x1f8 vs 0x204: the logic is retail's. Retail keeps w, the two boxes and the stack in registers one
@@ -1578,11 +1598,11 @@ void worldClear()
     }
 }
 
-#ifdef NONMATCHING
-// 76/149 aligned (23 identical), 0x24c vs retail's 0x264: the logic is retail's. Retail keeps the route grid's outer loop
-// counting up (ours counts down), reloads the entries pointer only before the first and the fifth door-entry store, and
-// re-reads the door fields from memory at every store; spelling the door as `w->doors[i]` each time (no `d` local)
-// brought the size from 0x234 to 0x24c, but retail still keeps the door pointer in a register ($a3) and ours does not.
+static inline void clearPolysetFlags(_worldHeader *w, int polyset, int mask)
+{
+    w->polysets[polyset].flags &= ~mask;
+}
+
 // Puts the world back as the level file had it: route grid cells keep only their flag byte, the water data and the
 // bit-11 entries are released, every door is untaken and back at its own position and angle with its polyset's
 // collision on, the animated parts are cleared and the water look is the default.
@@ -1592,7 +1612,7 @@ void worldReset(_worldHeader *w)
     int width = w->pathWidth;
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
-            w->pathCells[y * width + x] = (unsigned char)w->pathCells[y * width + x];
+            w->pathCells[y * width + x] &= 0xFF;
         }
     }
     for (int i = 0; i < w->numEntries; i++) {
@@ -1608,14 +1628,15 @@ void worldReset(_worldHeader *w)
             e->f04 = 0;
     }
     for (int i = 0; i < w->numDoors; i++) {
-        w->doors[i].flags &= ~1;
-        for (int k = 0; k < w->doors[i].count; k++) {
-            w->entries[w->doors[i].first + k].doorX = w->doors[i].x;
-            w->entries[w->doors[i].first + k].doorY = w->doors[i].y;
-            w->entries[w->doors[i].first + k].doorZ = w->doors[i].z;
-            w->entries[w->doors[i].first + k].doorCos = w->doors[i].cosine;
-            w->entries[w->doors[i].first + k].doorSin = w->doors[i].sine;
-            w->polysets[w->doors[i].polyset].flags &= ~2;
+        WorldDoor *d = &w->doors[i];
+        d->flags &= ~1;
+        for (int k = 0; k < d->count; k++) {
+            w->entries[d->first + k].doorX = d->x;
+            w->entries[d->first + k].doorY = d->y;
+            w->entries[d->first + k].doorZ = d->z;
+            w->entries[d->first + k].doorCos = d->cosine;
+            w->entries[d->first + k].doorSin = d->sine;
+            clearPolysetFlags(w, d->polyset, 2);
         }
     }
     for (int i = 0; i < 64; i++) {
@@ -1632,14 +1653,11 @@ void worldReset(_worldHeader *w)
     worldWaterAlpha2 = 0;
     worldWaterColor2 = 0;
 }
-#endif
 
 extern int collisionFrame;          // bumped by each query: marks the parts already listed
 
 #ifdef NONMATCHING
-// 95/154 aligned, 0x268 vs retail's 0x254: the logic is retail's (the grid and the part boxes identified). Retail loads
-// the grid origin (0x08) before the row count and subtracts in the order y0, x1, y1, x0 with the clamps interleaved;
-// the list loop is rotated differently (retail reads each index with `lh` twice, ours extends a `lhu` copy).
+// 150 instructions for retail's 149, all else as retail: GCC steps a pointer into `out` here, retail computes &out[n] each time.
 // Lists (ended by a null) in `out` up to max - 1 parts of the world that touch the box and have collision on, each
 // once, going through the grid cells the box covers.
 void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, float maxY, collisionPart **out, int max)
@@ -1649,36 +1667,33 @@ void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, floa
     int y0 = (int)floorf(minY * k);
     int x1 = (int)floorf(maxX * k);
     int y1 = (int)floorf(maxY * k);
+    x0 -= w->gridX;
     y0 -= w->gridY;
     x1 -= w->gridX;
     y1 -= w->gridY;
-    x0 -= w->gridX;
-    int yEnd = w->gridH - 1;
-    int yStart = y0 >= 0 ? y0 : 0;
-    if (y1 > yEnd)
-        y1 = yEnd;
-    int xEnd = w->gridW - 1;
-    if (x1 > xEnd)
-        x1 = xEnd;
     if (x0 < 0)
         x0 = 0;
+    if (y0 < 0)
+        y0 = 0;
+    if (x1 > w->gridW - 1)
+        x1 = w->gridW - 1;
+    if (y1 > w->gridH - 1)
+        y1 = w->gridH - 1;
     int n = 0;
-    for (int y = yStart; y <= y1; y++) {
+    for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
             short *list = w->gridCells[y * w->gridW + x];
-            if (*list == -1)
-                continue;
-            do {
-                collisionPart *p = &w->polysets[*list];
-                list++;
-                if (p->frame == collisionFrame || (p->flags & 2) || maxX < p->minX || maxY < p->minY ||
-                    p->maxX < minX || p->maxY < minY)
+            for (int i = 0; list[i] != -1; i++) {
+                collisionPart *p = &w->polysets[list[i]];
+                if (p->frame == collisionFrame || (p->flags & 2))
+                    continue;
+                if (maxX < p->minX || maxY < p->minY || p->maxX < minX || p->maxY < minY)
                     continue;
                 p->frame = collisionFrame;
                 out[n++] = p;
                 if (n == max - 1)
                     goto done;
-            } while (*list != -1);
+            }
         }
     }
 done:
@@ -1941,25 +1956,31 @@ struct WaterPolysetData {
 };
 
 #ifdef NONMATCHING
-// 119/157 aligned, same size (0x27c): the whole body is retail's. Retail keeps a copy of `w` in $a3 for the four neighbour
-// lookups and reuses $a2/$a0 as the entry index (ours uses $v1 and leaves `w` in $a0), and hoists `10 - y` before `y < 10`
-// where we hoist the compare first. A local `entries` pointer or an inline lookup helper made it worse (85 and 119/161).
+// 151/157: only the order of the values computed before the inner loop (retail has 10 - y before y < 10).
 // Resets the water of a patch: every point takes the average of its own old height and of the neighbouring patches' edge
 // heights that are within 10 points of it (weighted by how close they are), and its speed is cleared.
 void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
 {
     WaterPatch *left = 0;
-    if (ps->neighbor[0] != -1)
-        left = w->entries[ps->neighbor[0]].data->patch;
+    if (ps->neighbor[0] != -1) {
+        WorldEntry *e = &w->entries[ps->neighbor[0]];
+        left = e->data->patch;
+    }
     WaterPatch *right = 0;
-    if (ps->neighbor[1] != -1)
-        right = w->entries[ps->neighbor[1]].data->patch;
+    if (ps->neighbor[1] != -1) {
+        WorldEntry *e = &w->entries[ps->neighbor[1]];
+        right = e->data->patch;
+    }
     WaterPatch *prev = 0;
-    if (ps->neighbor[2] != -1)
-        prev = w->entries[ps->neighbor[2]].data->patch;
+    if (ps->neighbor[2] != -1) {
+        WorldEntry *e = &w->entries[ps->neighbor[2]];
+        prev = e->data->patch;
+    }
     WaterPatch *next = 0;
-    if (ps->neighbor[3] != -1)
-        next = w->entries[ps->neighbor[3]].data->patch;
+    if (ps->neighbor[3] != -1) {
+        WorldEntry *e = &w->entries[ps->neighbor[3]];
+        next = e->data->patch;
+    }
     WaterPatch *p = ps->patch;
     for (int y = 0; y < 32; y++) {
         for (int x = 0; x < 32; x++) {

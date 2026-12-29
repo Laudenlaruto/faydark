@@ -80,7 +80,16 @@ struct WorldEntry {
     int flags;                      // 0x24: bit 7 = water, bit 8 = flash
     int doorX, doorY, doorZ;        // 0x28: where a door's entry sits once the door is moved
     short page;                     // 0x34: texture page, or 0
+#ifdef WORLD_DOOR_ANGLE_UNION          // set by worldinitworld.cpp: seen by the others, it changes four matched functions of the inventory and shop files
+    union {                         // 0x36: the door's angle, set by worldMoveDoor. A union: retail reads every pointer again after a
+        struct {                    // store to it (worldMoveDoor, worldReset), which GCC does not do for a plain short
+            short doorCos, doorSin;
+        };
+        short doorAngle[2];
+    };
+#else
     short doorCos, doorSin;         // 0x36: the door's angle, set by worldMoveDoor
+#endif
     char pad3A[2];
 };
 
