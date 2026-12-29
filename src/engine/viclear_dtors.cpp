@@ -13,24 +13,6 @@ public:
     virtual ~VIWindowManager();
 };
 
-class VIWndEdit : public VIWnd {
-public:
-    virtual ~VIWndEdit();
-
-    char pad24[0x1A8 - 0x24];
-    char *text;                                 // 0x1A8
-    int f1AC;
-    char *undo;                                 // 0x1B0
-};
-
-VIWndEdit::~VIWndEdit()
-{
-    if (text)
-        delete[] text;
-    if (undo)
-        delete[] undo;
-}
-
 class VISprite {
 public:
     char pad0[0x3C];

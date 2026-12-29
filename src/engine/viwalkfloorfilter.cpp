@@ -1,13 +1,15 @@
 // Small members of srs/VIWalkFloorFilter. The classes are partial: only the members these functions touch.
 
+#include "viscenefilter.h"
+
 class VIScene {
 public:
     int GetActorSpriteType(int a0) const;
 };
 
-class VIWalkFloorFilter {
+class VIWalkFloorFilter : public VISceneFilter {
 public:
-    int FilterActor(VIScene &a0, int a1);
+    virtual int FilterActor(VIScene &a0, int a1);
 };
 
 int VIWalkFloorFilter::FilterActor(VIScene &a0, int a1)

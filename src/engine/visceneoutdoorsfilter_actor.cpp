@@ -1,21 +1,19 @@
 // VISceneOutdoorsFilter: actors without the indoor flag pass.
-class VIScene;
+#include "viscenefilter.h"
 
 struct VISceneFilterActor {
     char pad0[0x40];
     int flags;      // 0x40
-    int Indoor() const { return (flags >> 3) & 1; }
 };
 
-class VISceneOutdoorsFilter {
+class VISceneOutdoorsFilter : public VISceneFilter {
 public:
-    int FilterActor(VIScene &scene, int actor);
+    virtual int FilterActor(VIScene &scene, int actor);
 };
 
-#ifdef NONMATCHING
-// 4/5: retail ends in sltiu, ours in xori.
 int VISceneOutdoorsFilter::FilterActor(VIScene &scene, int actor)
 {
-    return ((VISceneFilterActor *)actor)->Indoor() == 0;
+    if (((((VISceneFilterActor *)actor)->flags >> 3) & 1) == 0)
+        return 1;
+    return 0;
 }
-#endif

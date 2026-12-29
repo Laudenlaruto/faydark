@@ -14,7 +14,6 @@ public:
 
 class VIWnd : public VIWndLayout {
 public:
-    virtual void Dummy();
     virtual ~VIWnd();
     void RemoveChild(VIWnd *child);
 };
@@ -42,7 +41,6 @@ public:
 
 class VIWndConnect : public VIWnd {
 public:
-    virtual void Dummy();
     virtual ~VIWndConnect();
 
     VIWndMessage mMessage;                      // 0x28
@@ -54,7 +52,6 @@ public:
 
 class VIWndOptions : public VIWnd {
 public:
-    virtual void Dummy();
     virtual ~VIWndOptions();
 
     VIUIWindow mWindow;                         // 0x28
@@ -68,7 +65,6 @@ public:
 
 class VIWndPatcher : public VIWnd {
 public:
-    virtual void Dummy();
     virtual ~VIWndPatcher();
 
     VIUIWindow mWindow;                         // 0x28
@@ -81,7 +77,6 @@ public:
 
 class VIWndEula : public VIWnd {
 public:
-    virtual void Dummy();
     virtual ~VIWndEula();
     void Free();
 
@@ -91,7 +86,6 @@ public:
 
 class VIWndSplash : public VIWnd {
 public:
-    virtual void Dummy();
     virtual ~VIWndSplash();
 
     VIUIWindow mWindow;
@@ -103,7 +97,6 @@ public:
 
 class VIWndDnas : public VIWnd {
 public:
-    virtual void Dummy();
     virtual ~VIWndDnas();
 
     VIUIWindow mWindow0;

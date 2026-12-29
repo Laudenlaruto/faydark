@@ -3,7 +3,7 @@ class VIScene;
 
 class VISceneQuery {
 public:
-    int FilterActor(VIScene & a0, int a1);
+    virtual int FilterActor(VIScene & a0, int a1);
     int Init();
 
     int f0;

@@ -92,9 +92,9 @@ public:
 
 class VIWndMcErr : public VIWnd {
 public:
-    virtual void OnMessage(VIWnd *from, int message, int a, int b);
     VIWndMcErr();
     virtual ~VIWndMcErr();
+    virtual void OnMessage(VIWnd *from, int message, int a, int b);
     void GotoScreen(int next);
     void ExitMcErr(int newResult);
     void DrawPrompt(int line, const unsigned short *left, const unsigned short *right);

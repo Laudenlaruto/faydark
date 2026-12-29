@@ -14,14 +14,12 @@ public:
 
 class VIWnd : public VIWndLayout {
 public:
-    virtual void Dummy();
     virtual ~VIWnd();
 
 };
 
 class VIWndMessage : public VIWnd {
 public:
-    virtual void Dummy();
     virtual ~VIWndMessage();
 
     VIUIWindow mWindow;
@@ -29,7 +27,6 @@ public:
 
 class VIWndReadMessage : public VIWnd {
 public:
-    virtual void Dummy();
     virtual ~VIWndReadMessage();
     void Clear();
 
@@ -38,7 +35,6 @@ public:
 
 class VIWndStationLogin : public VIWnd {
 public:
-    virtual void Dummy();
     virtual ~VIWndStationLogin();
 
     char pad28[0x200];

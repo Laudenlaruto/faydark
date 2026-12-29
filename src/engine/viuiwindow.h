@@ -178,6 +178,9 @@ public:
     static VIUI *mUI;
     static VIWnd *mFocus;
 
+#ifdef VIWND_CTOR
+    VIWnd();
+#endif
     static VIUI *UI() { return mUI; }
     VIApp *GetAppPtr();
     void SetFocus(VIWnd *child, bool now);

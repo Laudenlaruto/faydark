@@ -6,7 +6,7 @@ class VIActorFilter {
 public:
     int Init(int a0);
     int Init();
-    int FilterActor(VIScene &a0, int a1);
+    virtual int FilterActor(VIScene &a0, int a1);
 
     int f0;
 };

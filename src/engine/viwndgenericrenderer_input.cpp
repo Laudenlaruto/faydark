@@ -220,8 +220,6 @@ static int IsDigit(char c)
     return c >= '0' && c <= '9';
 }
 
-#ifdef NONMATCHING
-// 54/55: the last branch is a likely one in retail.
 // At least a letter or a digit; the label takes the color otherwise.
 bool VIWndGenericRenderer::ValidateString(VIGUIPage *page, const char *text, const char *const label, VIColor32F color)
 {
@@ -242,7 +240,6 @@ bool VIWndGenericRenderer::ValidateString(VIGUIPage *page, const char *text, con
     }
     return true;
 }
-#endif
 
 void VIWndGenericRenderer::OnKeyUp(int key)
 {

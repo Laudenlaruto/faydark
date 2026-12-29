@@ -115,7 +115,6 @@ public:
     short h3C;
     char pad3E[0x94 - 0x3E];
 
-    virtual void Dummy();
     virtual ~VIGUIObject();
 };
 

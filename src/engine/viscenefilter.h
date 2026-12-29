@@ -8,7 +8,7 @@ class VISceneFilter {
 public:
     int Init();
     int Init(int a);
-    int FilterActor(VIScene &scene, int actor);
+    virtual int FilterActor(VIScene &scene, int actor);     // the table is at 0x10
     int GetActor();
     int GetSprite();
     int GetAttachment();

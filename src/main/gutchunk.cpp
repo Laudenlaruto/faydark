@@ -1705,12 +1705,15 @@ again:
                 float s = f * 1.00597f * 0.0001f;
                 Point3 start(((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s);
                 p += start;
+                float life;
                 if (pass == 0) {
                     vel = times(sphere(), 10.0f);
-                    P_AddParticle(&cFireParticle, &p, &vel, (int)eRandStep() * 0.0000152587890625f * 0.3f);
+                    life = 0.3f;
+                    P_AddParticle(&cFireParticle, &p, &vel, (int)eRandStep() * 0.0000152587890625f * life);
                 } else {
                     vel = times(sphere(), 9.0f);
-                    P_AddParticle(&cSmokeParticle, &p, &vel, (int)eRandStep() * 0.0000152587890625f * 0.3f);
+                    life = 0.3f;
+                    P_AddParticle(&cSmokeParticle, &p, &vel, (int)eRandStep() * 0.0000152587890625f * life);
                 }
             }
         }
@@ -1927,9 +1930,6 @@ void fxRunCreatureIce(_modelHeader *model, AnimationState *anim, Point3 at, shor
     }
 }
 
-#ifdef NONMATCHING
-// NONMATCHING 150/174, same size and frame. Left: the look of a chunk (0x1DF148..0x1DF180): retail has the constant 4 in a register before it draws
-// the number and keeps the new seed in $a1, ours in $v1; the registers of the constructor behind it follow from that.
 // A creature turning to ice: the shatter sound, then `n` ice chunks (of random look) at the points of its model's shadow, stepping
 // through them evenly, pushed sideways by `drift` along its heading when that is not 0.
 void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float n,
@@ -1954,7 +1954,7 @@ void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short
             look = 2;
         else if (r < 3)
             look = 3;
-        else
+        else if (r >= 3)
             look = 4;
         if (drift != 0.0f) {
             p += Point3(icos(heading) * drift, isin(heading) * drift, 0.0f);
@@ -1962,7 +1962,6 @@ void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short
         new (blockAlloc(sizeof(LooseIceChunk))) LooseIceChunk(p, look);
     }
 }
-#endif
 
 // Turns a weapon into dust: three dust particles at each point of its shadow, thrown out in random directions.
 void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,

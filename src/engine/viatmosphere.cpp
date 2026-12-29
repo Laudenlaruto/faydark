@@ -1,9 +1,9 @@
 // Small accessors of srs/VIAtmosphere. The classes are partial: only the members these functions touch.
-class VIScene;
+#include "viscenefilter.h"
 
-class WeatherFilter {
+class WeatherFilter : public VISceneFilter {
 public:
-    int FilterActor(VIScene & a0, int a1);
+    virtual int FilterActor(VIScene & a0, int a1);
 };
 
 class VIAtmosphere {

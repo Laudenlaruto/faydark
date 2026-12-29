@@ -9,9 +9,6 @@
 void soundFadeStream(int stream);
 extern ParticleDef udkParticle2;
 
-#ifdef NONMATCHING
-// NONMATCHING: 604 of 612 instructions; the code and the registers are retail's, only four spilled addresses (&animation, &pos and the
-// same two of the clone) lie in other of the four stack slots 0xA0 to 0xAC.
 // The knight strikes in five ways (states 13 to 17), by how near his enemy is. As long as he has no clone (f3C4) he makes one when he can reach
 // nobody (state 19): particles fly from him to it, then it is let go. When he is gone his clone may be hurt.
 void UndeadKnight::msg_run()
@@ -141,10 +138,18 @@ void UndeadKnight::msg_run()
             Creature *clone = (Creature *)f3C4.first->object;
             int points = modelGetNmShadowPoints(getModel());
             int clonePoints = modelGetNmShadowPoints(clone->getModel());
+            AnimationState *mine;
+            Point3 *there;
+            Point3 *here;
+            AnimationState *his;
+            here = &pos;
+            his = &clone->animation;
+            mine = &animation;
+            there = &clone->pos;
             for (int i = 0; i < 75; i++) {
                 Point3 from, to, vel;
-                modelGetShadowPos(getModel(), &animation, pos, heading, (int)eRand() % points, &from, 0, 0, speedScale);
-                modelGetShadowPos(clone->getModel(), &clone->animation, clone->pos, clone->heading, (int)eRand() % clonePoints, &to, 0, 0,
+                modelGetShadowPos(getModel(), mine, *here, heading, (int)eRand() % points, &from, 0, 0, speedScale);
+                modelGetShadowPos(clone->getModel(), his, *there, clone->heading, (int)eRand() % clonePoints, &to, 0, 0,
                                   clone->speedScale);
                 vel = to - from;
                 vel.x *= 0.298997f;
@@ -196,4 +201,3 @@ void UndeadKnight::msg_run()
         break;
     }
 }
-#endif

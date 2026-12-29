@@ -28,7 +28,6 @@ public:
 
 class VIGUIPage : public VIGUIPageLayout {
 public:
-    virtual void Dummy();
     virtual ~VIGUIPage();
     int Init(VIWndGenericRenderer *renderer, int width, int height);
 };
@@ -44,7 +43,6 @@ public:
 
 class VIGUIDialog : public VIGUIPage {
 public:
-    virtual void Dummy();
     virtual ~VIGUIDialog();
     void Init(VIWndGenericRenderer *renderer, int width, int height);
 
