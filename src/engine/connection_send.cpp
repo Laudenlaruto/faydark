@@ -42,7 +42,6 @@ void connection_init(connection_t *connection)
     vlist_init(reliable_queue, message_get_vlink_offset(0), (vlist_compare_t)uns16_cmp, message_get_key_offset(0));
     vlist_init(reliable_flight, message_get_vlink_offset(0), (vlist_compare_t)uns16_cmp, message_get_key_offset(0));
     connection->reset_message = 0;
-    connection->reset_message = 0;
     connection->instance_time = 0;
     connection->fA4 = 0;
     connection->dst_instance = 0;

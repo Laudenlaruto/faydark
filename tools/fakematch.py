@@ -178,6 +178,29 @@ def identical_branches(code: str) -> list[int]:
     return found
 
 
+STORE = re.compile(r"^\s*([A-Za-z_]\w*(?:(?:->|\.)\w+|\[\w+\])*) = ([^=;][^;]*);\s*$")
+
+
+def repeated_stores(code: str) -> list[int]:
+    """Lines (from 0) of a store without effect, a leftover of a search: `x = 1; x = 0;` in a row, or a store and the
+    same one again as the first statement of the `if` block behind it."""
+    lines = code.split("\n")
+    out = []
+    for i, line in enumerate(lines[:-2]):
+        m = STORE.match(line)
+        if not m or "(" in m[2] or m[1].isupper():
+            continue
+        before = next((x.strip() for x in reversed(lines[:i]) if x.strip()), "")
+        if before and before[-1] not in ";{}:":  # the only statement of an `if` or a loop
+            continue
+        n = STORE.match(lines[i + 1])
+        if n and n[1] == m[1] and "(" not in n[2] and not re.search(r"(?<![\w.>])" + re.escape(m[1]) + r"(?!\w)", n[2]):
+            out.append(i)
+        elif re.match(r"\s*if \(.*\{\s*$", lines[i + 1]) and lines[i + 2].strip() == line.strip():
+            out.append(i)
+    return out
+
+
 def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
     raw = text
     code = active_code(strip_comments(text))
@@ -217,6 +240,9 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
         if excepted("identical branches", line):
             continue
         found.append(f"{label}{line}: if/else with identical branches: {raw.splitlines()[line - 1].strip()[:100]}")
+    for at in repeated_stores(code):
+        if not excepted("repeated store", at + 1):
+            found.append(f"{label}{at + 1}: store without effect (the next one replaces or repeats it): {raw.splitlines()[at].strip()[:100]}")
     for pos in dead_blocks(code):
         line = code.count("\n", 0, pos) + 1
         if excepted("dead block", line):

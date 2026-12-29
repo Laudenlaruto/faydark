@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): GetInput and GetAsciiCode as plain code; stores without effect are found
+- Matched (0): .
+- Three finds of the permuter farm looked at: VIConsole::GetInput is exact as plain code (when no key is read, readKeys becomes 0; the old draft had that store in the other branch), GetAsciiCode with one `col = 0` in front; sceGsResetGraph is off the list again (exact only with a store written twice).
+- connection_init: a line that stood twice is gone. tools/fakematch.py finds stores without effect.
+
 ## 2026-12-29 (interactive): monsterSpawn, CalcRadialLoc; notes on the HUD and engine drafts
 - Matched (2): monsterSpawn__FPPcG6Point3sb, CalcRadialLoc__19VIRadialFloraSystemG7VIVect3R16VIRadialFloraLoc.
 - monsterSpawn: isTypeSeparator takes an int and is given an unsigned char (lbu at 0x26ade4 and 0x26af14), and the bracket loop is `while (depth)`. CalcRadialLoc: a variable holds the 1 both numbers are compared with (li at 0x10d5708, before the first call; compared at 0x10d57a8 and 0x10d57b8).
