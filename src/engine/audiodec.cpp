@@ -172,6 +172,45 @@ void audioDecEndPut(AudioDec *decoder, unsigned int size)
     decoder->totalBytes += size;
 }
 
+void iopGetArea(int *first, int *firstSize, int *second, int *secondSize, AudioDec *decoder, int position);
+int sendToIOP2area(int to1, int room1, int to2, int room2, unsigned char *from1, int size1, unsigned char *from2, int size2);
+
+// What the ring holds goes to the sound processor, in blocks of 1024.
+int audioDecSendToIOP(AudioDec *decoder)
+{
+    int to1, room1, to2, room2;
+    int sent = 0;
+    switch (decoder->state) {
+    case 0:
+        return 0;
+    case 1:
+        to1 = decoder->iopBuffer + decoder->iopBytes % decoder->iopBufferSize;
+        room1 = decoder->iopBufferSize - decoder->iopBytes;
+        to2 = 0;
+        room2 = 0;
+        break;
+    case 2: {
+        int position = (sceSdRemote(1, 0x8100, 0) & 0xFFFFFF) - decoder->iopBuffer;
+        iopGetArea(&to1, &room1, &to2, &room2, decoder, position);
+        break;
+    }
+    case 3:
+        return 0;
+    }
+    int start = (decoder->put - decoder->count + decoder->size) % decoder->size;
+    int ready = decoder->count / 1024 * 1024;
+    unsigned char *from1 = decoder->data + start;
+    int size1 = decoder->size - start < ready ? decoder->size - start : ready;
+    unsigned char *from2 = decoder->data;
+    int size2 = ready - size1;
+    if (room1 + room2 >= 1024 && size1 + size2 >= 1024)
+        sent = sendToIOP2area(to1, room1, to2, room2, from1, size1, from2, size2);
+    decoder->count -= sent;
+    decoder->iopBytes += sent;
+    decoder->iopLastPosition = (decoder->iopLastPosition + sent) % decoder->iopBufferSize;
+    return sent;
+}
+
 // The free part of the ring on the other side, in blocks of 1024 bytes.
 void iopGetArea(int *first, int *firstSize, int *second, int *secondSize, AudioDec *decoder, int position)
 {
@@ -196,6 +235,36 @@ void iopGetArea(int *first, int *firstSize, int *second, int *secondSize, AudioD
         *second = decoder->iopBuffer;
         *secondSize = size - (decoder->iopBufferSize - decoder->iopLastPosition);
     }
+}
+
+// Two pieces into two places, as far as they have room. Gives back how much was sent.
+int sendToIOP2area(int to1, int room1, int to2, int room2, unsigned char *from1, int size1, unsigned char *from2, int size2)
+{
+    if (size1 + size2 > room1 + room2) {
+        int over = size1 + size2 - (room1 + room2);
+        if (over >= size2) {
+            over -= size2;
+            size1 -= over;
+            size2 = 0;
+        } else {
+            size2 -= over;
+        }
+    }
+    if (size1 >= room1) {
+        sendToIOP((void *)to1, from1, room1);
+        sendToIOP((void *)to2, from1 + room1, size1 - room1);
+        sendToIOP((void *)(to2 + size1 - room1), from2, size2);
+    } else {
+        if (size2 >= room1 - size1) {
+            sendToIOP((void *)to1, from1, size1);
+            sendToIOP((void *)(to1 + size1), from2, room1 - size1);
+            sendToIOP((void *)to2, from2 + room1 - size1, size2 - (room1 - size1));
+        } else {
+            sendToIOP((void *)to1, from1, size1);
+            sendToIOP((void *)(to1 + size1), from2, size2);
+        }
+    }
+    return size1 + size2;
 }
 
 int sendToIOP(void *to, void *from, int size)

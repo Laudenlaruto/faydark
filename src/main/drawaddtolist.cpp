@@ -380,16 +380,29 @@ int gsIntHandler(int cause)
     return 1;
 }
 
-#ifdef NONMATCHING
-// 116/146 aligned, same size: what is left is register numbering and where the constants are loaded (retail loads the
-// a3/t0/a1/a2/t1 constants before the packet stores in a different order). The cursor struct is reached through a
-// pointer, which keeps retail's stores to it (`d->cur = start` first, `d->cur += 10`, then the byte-padded end).
 // Builds the end-of-frame packet in endTagVU1 (a DMA tag, a VIF DIRECT
 // with one GIF A+D FINISH write, padded to a quadword), hooks up the three DMA channels, resets the record lists to the
 // second buffer, creates the end-of-draw semaphore and installs reloadDMA/gsIntHandler like drawRestoreInterrupts.
 struct DmaCursor {
     unsigned int *cur;              // 0x00
     unsigned int *base;             // 0x04
+    // The VIF codes that wait (FLUSH) and send one register to the GS (DIRECT, a GIF tag, FINISH with `id`), behind room for a tag.
+    void addFinish(unsigned int wait, unsigned int id)
+    {
+        unsigned int *p = cur;
+        p += 2;
+        p[0] = wait;
+        p[1] = 0x50000002;
+        p[2] = 0x8001;
+        p[3] = 0x10000000;
+        p[4] = 0xE;
+        p[5] = 0;
+        p[6] = 0;
+        p[7] = id;
+        p[8] = 0x61;
+        p[9] = 0;
+        cur = p + 10;
+    }
 };
 
 struct SemaParam {
@@ -399,8 +412,6 @@ struct SemaParam {
     char pad[0x18 - 0x0C];
 };
 
-extern unsigned long long endTagVU1[16];
-extern int endDrawSemaphore;
 extern "C" void *memset(void *p, int c, unsigned int n);
 extern "C" int CreateSema(SemaParam *p);
 
@@ -411,23 +422,12 @@ void drawInit()
     DmaCursor *d = &dma;
     d->cur = (unsigned int *)endTagVU1;
     d->base = d->cur;
-    unsigned int *p = d->cur + 2;
-    p[0] = 0x11000000;
-    p[1] = 0x50000002;
-    p[7] = 2;
-    p[2] = 0x8001;
-    p[8] = 0x61;
-    p[3] = 0x10000000;
-    p[4] = 0xE;
-    p[5] = 0;
-    p[6] = 0;
-    char *q = (char *)p + 40;
-    d->cur = p + 10;
-    p[9] = 0;
+    d->addFinish(0x11000000, 2);
+    char *q = (char *)d->cur;
     while (((unsigned int)q & 0xF) != 0)
         *q++ = 0;
     d->cur = (unsigned int *)q;
-    *(unsigned long long *)d->base = (((unsigned long long *)d->cur - (unsigned long long *)d->base) - 2 >> 1) | 0x10000000;
+    *(unsigned long long *)dma.base = (((unsigned long long *)d->cur - (unsigned long long *)dma.base) - 2 >> 1) | 0x10000000;
     dmaVif0_004868D8 = sceDmaGetChan(0);
     dmaVif0_004868D8->chcr |= 0x40;
     FlushCache(0);
@@ -459,7 +459,6 @@ void drawInit()
     *(volatile unsigned long long *)0x12001010 = 0x7D00;
     *(volatile unsigned int *)0x10003010 = 4;
 }
-#endif
 
 // Hooks the VIF0/VIF1/GIF DMA channels to reloadDMA (VIF with tag transfer on, GIF off) and the GS interrupt to
 // gsIntHandler, then unmasks the GS and starts the GIF.

@@ -1,13 +1,17 @@
-// VIGUIComboBox::OnKeyDown. The classes are partial.
+// VIGUIComboBox: looking up the choice that is shown, and its keys. The classes are partial.
 #include "vicontainers.h"
 
-extern "C" int sprintf(char *text, const char *format, ...);
+extern "C" {
+int sprintf(char *text, const char *format, ...);
+int strcmp(const char *a, const char *b);
+}
 
 enum { KEY_SELECT = 134, KEY_CANCEL = 135, KEY_UP = 138, KEY_DOWN = 139 };
 
 class VIGUIStringDataModel {
 public:
     void SetString(const char *text);
+    char *GetString();
 };
 
 class VIWndGenericRenderer {
@@ -42,9 +46,8 @@ public:
     char *action;               // 0x12C
 };
 
-#ifdef NONMATCHING
-// OnKeyDown: 261/262: the branch over UpdateSelectedIndex is "bne" in retail and "bnel" here. The two functions before it are second copies.
-void VIGUIComboBox::ModifySelection(int by)
+// Retail has these two after the others, where the compiler puts inline functions.
+inline void VIGUIComboBox::ModifySelection(int by)
 {
     int wanted = selection + by;
     int first = top;
@@ -61,7 +64,7 @@ void VIGUIComboBox::ModifySelection(int by)
     renderer->ActionOccured(text);
 }
 
-void VIGUIComboBox::SetValue(int index)
+inline void VIGUIComboBox::SetValue(int index)
 {
     VIGUIStringDataModel *strings = GetStringDataModel();
     if (strings) {
@@ -79,6 +82,27 @@ void VIGUIComboBox::SetValue(int index)
         }
     }
 }
+
+void VIGUIComboBox::UpdateSelectedIndex()
+{
+    VIGUIStringDataModel *strings = GetStringDataModel();
+    if (strings) {
+        char *shown = strings->GetString();
+        if (shown) {
+            int n = 0;
+            for (int i = items.Begin(); i != items.End(); i = items.Next(i)) {
+                char *text = ((VIList<char *>::Node *)i)->item;
+                if (text && !strcmp(text, shown)) {
+                    selection = n;
+                    ModifySelection(0);
+                    return;
+                }
+                n++;
+            }
+        }
+    }
+}
+
 int VIGUIComboBox::OnKeyDown(int key)
 {
     if (!renderer)
@@ -117,4 +141,3 @@ int VIGUIComboBox::OnKeyDown(int key)
     }
     return open;
 }
-#endif

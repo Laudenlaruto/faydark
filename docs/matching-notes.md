@@ -1154,3 +1154,5 @@ inline of its own (`area(r)`).
 - Packet code: use the globals directly instead of copying them into locals; put a VIF code together in steps (`code = ..; code |= ..;`); `(w - 1) << 4`, not `* 16`.
 - `id == -99 && sub == 0` is merged into one comparison; two `continue` statements keep it apart.
 - If one branch differs only in being likely or not: put the function that stands above it in retail above it.
+
+- The compiler fills delay slots and chooses likely branches differently when it has already seen the definition of a function called behind the branch. Where only such places differ, put the caller behind that callee in one file, as in retail.
