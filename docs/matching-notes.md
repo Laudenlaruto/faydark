@@ -1309,3 +1309,4 @@ inline of its own (`area(r)`).
 - **A function that is declared void although it returns something** moves registers behind its call (sceGsResetGraph).
 - **Updates at the end of a loop body, behind an if/else**: the scheduler moves them up in front of the arms, so the listing shows them too early (drawTrails).
 - **A parameter that is changed and a local variable of its own** rank differently for registers through the whole function (map::draw: originX, originY).
+- **An assignment that does not cross a call although nothing holds it back**: a basic block ended there when the first scheduler ran. Look for a second test of a condition that is known by then (`if (done) a(); if (!done) return; b();`): its jump goes only after scheduling (shopInventoryGridRun). An empty macro or a loop note gives nearly, but not quite, the same code.

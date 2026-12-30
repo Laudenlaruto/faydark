@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-30 (interactive): shopInventoryGridRun
+- Matched (1): shopInventoryGridRun__FiiiP12screenStruct.
+- The two calls behind the search for matching items stand behind tests of their own (`if (done) ...; if (!done) return;`), not both behind one early return. The empty macro of the draft was wrong.
+
 ## 2026-12-30 (workflows): the large functions
 - Matched (1): drawTrails__Fv (exact against Europe and Return to Arms too).
 - map::draw: 1483 of 1484 instructions; the operand order of one `or` is left.
@@ -23,7 +27,6 @@ Newest first. One entry per working session / scheduled run.
 - Web::run: one repeated test (target.first and the bit 0x20) is inferred from the merged test for 0x28 in retail.
 - gameBuildCollisionPlanes: that the helpers write z back is inferred; it leaves no instruction.
 - Refused: wallAndObjectSteering (a float variable without a meaning), Vehicle::getNewRotAndPos (two factors of 1.0 that retail does not show).
-- shopInventoryGridRun: the empty macro is not the cause; see the comment in shopgrid.cpp.
 
 ## 2026-12-30 (interactive): seven functions the owner accepted
 - Matched (7): get__4BaseRQ34Base10ByteStream12ReadIteratorRt12basic_string3ZUsZt18string_char_traits1ZUsZt24__default_alloc_template2b0i0, sceCdInit, DIntr, SetT2, CMP_ComputeExtendedGCD, CMP_UpdateCoefficients, KIT_PKCS_RSAMultiPrimeAddInfo.

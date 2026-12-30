@@ -1,5 +1,4 @@
 // main/shopDaemon's shopInventoryGridRun, in a file of its own.
-#ifdef NONMATCHING
 #include "net.h"
 #include "item.h"
 #include "pad.h"
@@ -128,12 +127,6 @@ inline void clearMenu(screenStruct *s)
     s->slide = 0;
 }
 
-// Draft: only the few instructions around msgInventoryGridDropItem in the stone-combining branch differ. The empty macro there is a stand-in,
-// not the cause: the beta has the same order as retail. sched1 puts "mode = 2" (lowest priority) in the first free issue slot; ours has one
-// free just before msgInvItemSetAttributes (24 insns ahead of a0 = p), retail has none. So the original has one more insn in that block when
-// sched1 runs, one that leaves no code. With such an insn (tried with an asm, which is no source) the whole function is identical.
-// A copy into a variable that lives on (`helped = done;`, which is nonsense) gives everything but one store to the stack that retail has not.
-// Tried without the macro: 1868 single rewrites and 31043 pairs of them near this branch.
 // Runs the item grid of a screen of player `p` for a frame. `mode`: 0 buying, 1 selling, 2 the inventory, 3 the inventory while a
 // stone is chosen that is to be worked into the item picked next; `side` is the half of the screen. The cell under the mouse is what
 // the buttons act on.
@@ -393,10 +386,10 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                                         done = shopItemSetAttributes(p, s->tab, combineTable[k].text[it->entry->category], &(*page)[j][i]);
                                 }
                             }
+                            if (done)
+                                msgInvItemSetAttributes(p, s->tab, combineTable[k].text[it->entry->category], &((PlayerPages *)&player[p])->pages[s->tab].items[it->pad22]);
                             if (!done)
                                 return;
-                            msgInvItemSetAttributes(p, s->tab, combineTable[k].text[it->entry->category], &((PlayerPages *)&player[p])->pages[s->tab].items[it->pad22]);
-                            do {} while (0);        // stand-in, see above
                             msgInventoryGridDropItem(p, s->stone->pad22, s->stone->entry->category, s->stoneColumn, s->stoneRow, side, 2);
                             mode = 2;
                             playerRecomputeWeight(p);
@@ -420,4 +413,3 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
     if (!helped && (mode == 2 || mode == 3))
         doHelpfulMessage(side, p, (screenStruct *)&inventory[side], mode, 0, 0);
 }
-#endif
