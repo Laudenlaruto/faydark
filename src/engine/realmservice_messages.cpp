@@ -330,17 +330,6 @@ void ReqTouchSession::pack(Base::ByteStream& stream)
     Base::put(stream, str1C);
 }
 
-#ifdef NONMATCHING
-// Retail calls Base::put for these strings out of line; the other serializers inline the same helper.
-void ReqGetRules::pack(Base::ByteStream& stream)
-{
-    packHeader(stream);
-    Base::put(stream, f18);
-    Base::put(stream, str1C);
-    Base::put(stream, str20);
-}
-#endif
-
 void ResGetServerAddress::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);

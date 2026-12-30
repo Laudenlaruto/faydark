@@ -233,25 +233,3 @@ extern int playersAlive[4];
 int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, float jitter, unsigned int color);
 void objectAddToRunList(GameObject *o);
 
-// The bolt starts 24 units above `at`, with the thunder (when there is one); for `delay` frames it calls a lightning bolt to every
-// living player within 500 units.
-BoltGoRound::BoltGoRound(Point3 at, short heading, int delay, AnimationHeader *thunder) : GameObject(at, 0, 0)
-{
-    endFrame = frameNm + delay;
-    flags |= 0xB;
-    pos.z += 24.0f;
-    sound = -1;
-    f54 = 0;
-    if (thunder)
-        sound = soundPlaySequence(thunder, this, 1.0f);
-    objectAddToRunList(this);
-    nmBolts = 0;
-    for (int i = 0; i < nmPlayersAlive; i++) {
-        Creature *c = player[playersAlive[i]].creature;
-        if (distSq(&c->pos, &pos) < 250000.0f) {
-            targets[nmBolts] = c->pos;
-            bolts[nmBolts] = P_StartLightning(pos, targets[i], 200, 10, 8.0f, 16.5f, 0x5E808080);
-            nmBolts++;
-        }
-    }
-}

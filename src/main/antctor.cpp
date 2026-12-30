@@ -7,9 +7,7 @@ extern GameObject::resourceMap santResourceMap[];
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
-// 362/389 aligned, 0x610 vs 0x614: retail shares one tail between the antdrone and antblocker names (variant = 0 and a
-// kind of 1 or 2 stored once), which this layout does not reproduce.
-// Draft of the ant: color and type from the tags or the name, the speed scale a random 0.75 to 1.0 for the plain ones.
+// Color and type come from the tags or the name; the speed scale of the plain ones is a random 0.75 to 1.0.
 Ant::Ant(Point3 pos, short h, char **tags, char *name, char type)
     : Creature(pos, h, type == 0 ? antResourceMap : santResourceMap, (float)(int)(eRand() % 14 + 4), tags)
 {

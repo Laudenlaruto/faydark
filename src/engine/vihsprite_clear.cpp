@@ -71,22 +71,6 @@ int VIHSprite::Clear()
     return 0;
 }
 
-#ifdef NONMATCHING
-// Retail has the multiplication twice, before the constants join.
-int VIHSprite::PrecalcPlayback(int playback)
-{
-    VIHSpritePlay &play = plays[playback];
-    if (play.speed == 0.0f) {
-        play.duration = 0.0f;
-        play.step = 0.0f;
-    } else {
-        play.duration = play.rate * (play.speed > 0.0f ? play.speed : -play.speed) * 0.001f;
-        play.step = 1.0f / play.duration;
-    }
-    return 0;
-}
-#endif
-
 int VIHSprite::StopAllPlayback(VIScene &scene)
 {
     for (int i = plays.Begin(); i != plays.End();) {

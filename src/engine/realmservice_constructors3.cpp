@@ -48,13 +48,6 @@ public:
     vector<char *> a, b, c, d;  // 0x20
 };
 
-#ifdef NONMATCHING
-// 28/31: the order of the stores of the last two lists.
-ResCreateAvatar::ResCreateAvatar(void *context) : GenericAPI::GenericResponse(7, 1, context)
-{
-}
-#endif
-
 class ResGetUserStats : public GenericAPI::GenericResponse {
 public:
     ResGetUserStats(void *context);

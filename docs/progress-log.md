@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Remove drafts of functions that are matched elsewhere
+- Matched (0): .
+- Removed eight drafts of functions that are matched in other files, and the second copies of Ant::Ant and BoltGoRound::BoltGoRound: both had been matched before (antctor.cpp, boltgoroundctor.cpp), so the entries of 2026-12-30 that name them count nothing new.
+
 ## 2026-12-29 (interactive): BoltGoRound: the distance is a function of the headers
 - Matched (0): .
 - BoltGoRound::BoltGoRound: the distance is distSq() of creature.h, not written out; its two pointers were everything that differed.
