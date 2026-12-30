@@ -3,7 +3,7 @@
 The game links libxml2 2.3.6 (`xmlCheckVersion` compares with 20306) in the `.srs` code
 region: 865 functions from 20 of its source files (no nanoftp, nanohttp, xlink or trio).
 These are the original sources compiled the way the game's developers built them, not
-decompiled code. 861 functions match (`config/decompiled.txt`). The 21 `UTF8_*` C++
+decompiled code. 862 functions match (`config/decompiled.txt`). The 21 `UTF8_*` C++
 functions that the symbol map files under libxml2 (unit `srs/UTF8_charValid`) are a
 separate UTF-8 helper, not part of libxml2.
 
@@ -51,9 +51,8 @@ separate UTF-8 helper, not part of libxml2.
 - `xpath.c`: one marked `#line` directive. The game's copy had 34 lines fewer above
   `xmlXPathCompareNodeSetValue`: every `__LINE__` its error calls pass is 34 lower in retail.
 
-Not matching: 4 functions, all layout luck (tools/fragile.py): `xmlParseSystemLiteral`, `xmlParsePI`,
-`xmlParseCDSect` (parser.c: two loads scheduled the other way round, register choices) and
-`htmlParseTryOrFinish` (HTMLparser.c: register choices). Their code is right; what the compiler read
+Not matching: 3 functions, all layout luck (tools/fragile.py): `xmlParseSystemLiteral`, `xmlParsePI` and
+`xmlParseCDSect` (parser.c: two loads scheduled the other way round, register choices). Their code is right; what the compiler read
 before them was not quite the original's. What was checked:
 
 - **Every CVS revision of the two files from January to June 2001** (libxml2's git history), each

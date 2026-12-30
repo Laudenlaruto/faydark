@@ -3,9 +3,8 @@
 The game's C library is newlib built in Sony's EE toolchain tree (the binary keeps paths
 such as `../../../../../../src/newlib/libc/machine/r5900/strncpy.S`). These are the
 original newlib sources compiled the way that build compiled them; they are not
-decompiled code. 189 functions match (`config/decompiled.txt`), and 2 more from the 1.8.2
-text (`../newlib-1.8.2`): 139 of libc (stdio, stdlib (mprec, qsort, getenv, atoi, strtol...),
-string, signal, ctype, locale, errno and the `reent` system-call shims) and 34 of libm (`libm/math` and
+decompiled code. 184 functions match (`config/decompiled.txt`): 149 of libc (stdio, stdlib (mprec, qsort, getenv, atoi, strtol...),
+string, signal, ctype, locale, errno and the `reent` system-call shims) and 35 of libm (`libm/math` and
 `libm/common`: fdlibm's double-precision functions and the wrappers).
 
 - **Source:** `newlib-1.9.0.tar.gz` from https://sourceware.org/pub/newlib/ (3,366,421
@@ -27,11 +26,11 @@ string, signal, ctype, locale, errno and the `reent` system-call shims) and 34 o
   six levels up) and `--assembler=ee-gcc2.9-991111` (binutils 2.9-ee, as libxml2).
 
 The version: 1.9.0 (December 2000) is the closest release. Its `vfprintf` has the
-`CHECK_INIT`/`fp->_data` code retail has (1.8.2 does not), but two functions only match the
-1.8.2 text (`exponent` of vfprintf.c, with its `char expbuf[MAXEXP]`, and `strerror`): the
+`CHECK_INIT`/`fp->_data` code retail has (1.8.2 does not), but some code is still 1.8.2's: the
 game's copy is a development snapshot between the two releases (Sony's toolchain is dated
-2000-10-03; 1.9.0 is from December 2000). Still different from both releases: `_vfprintf_r`,
-`_strtod_r`, `__svfscanf` and `__sccl`.
+2000-10-03; 1.9.0 is from December 2000). The other folders have what differs: `../newlib-2000-10`
+(`vfprintf`, `vfscanf`: 12 functions), `../newlib-1.8.2` (`strerror`), `../newlib-1.10.0` (the float functions).
+
 **malloc** is `libc/stdlib/mallocr.c`, one object per function as the makefile builds it
 (`mallocr_o.c`, `freer.c`, `reallocr.c`... define `INTERNAL_NEWLIB` and `DEFINE_MALLOC`,
 `DEFINE_FREE`... and include it), with two R5900 settings that Sony's `sys/config.h` had and
@@ -50,7 +49,7 @@ each visible in retail code:
   `__ieee754_atan2` call `fabs` instead of inlining it.
 
 The single-precision functions with real code are not in 1.9.0's text (retail has the
-`FLT_UWORD_*` code): 16 of them match from 1.10.0, see `../newlib-1.10.0/README.md`.
+`FLT_UWORD_*` code): 18 of them match from 1.10.0, see `../newlib-1.10.0/README.md`.
 
 Not from newlib: the R5900 string functions (assembly, Cygnus's port) and the system-call
 layer (Sony's).
