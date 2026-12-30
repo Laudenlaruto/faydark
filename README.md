@@ -5,8 +5,8 @@ back into the retail executable, byte for byte. The long-term aim is a native PC
 
 This is an unofficial fan project, not affiliated with or endorsed by the game's publisher or developer.
 
-**Status:** the executable rebuilds **byte-for-byte**. 14202 functions are decompiled (or built from the original library source)
-out of 14606; that is 99.5 % of the main code. The rest is linked from disassembly: some large or stubborn functions, code that was
+**Status:** the executable rebuilds **byte-for-byte**. 14204 functions are decompiled (or built from the original library source)
+out of 14606; that is 99.6 % of the main code. The rest is linked from disassembly: some large or stubborn functions, code that was
 assembly in the original, and Sony's protected network login (DNAS), which stays untouched. What is left, by area:
 [docs/remaining.md](docs/remaining.md).
 

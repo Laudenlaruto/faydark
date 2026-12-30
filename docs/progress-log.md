@@ -4924,3 +4924,7 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-12-30 (interactive): second round on the three hard ones
 - wallAndObjectSteering, Player::Player, VIRadialFloraSystem::Update: not matched. For each the missing piece is measured, several kinds of source are exact, and no build of the
   two games separates them. The comments over the drafts say what is known. More rewriting will not decide them; a build compiled from a changed version of the function would.
+
+## 2026-12-31 (interactive): xmlParsePI and xmlParseSystemLiteral
+- Matched (2) with 808 declarations in src/lib/libxml2/pad/parser.h (1 before). 3300 counts were compiled with the build's own flags, path lengths and stack limit; nine leave only
+  xmlParseCDSect wrong, none leaves nothing wrong. Earlier scans without the lifted stack limit called good layouts bad.
