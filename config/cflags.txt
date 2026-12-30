@@ -14,6 +14,9 @@
 src/main/inventoryload.cpp  -finline-functions
 src/main/shopdaemon.cpp  -finline-functions
 src/main/displayquestinfo.cpp  -finline-functions
+# drawNewestQuickSpellMenu: the slot of the call behind the address of emptySpell is empty (0x1c5788), so the assembler did not know the size of it.
+# Of 16,956 functions only seven show where the sizes stand; the other six knew them (measured 2026-12-30).
+src/main/quickspellmenu.cpp  --externs-behind
 src/main/hudmsgcallback.cpp  -finline-functions
 src/main/player.cpp  -finline-functions
 src/main/startnewworld.cpp  -finline-functions

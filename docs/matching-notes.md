@@ -1251,3 +1251,5 @@ inline of its own (`area(r)`).
 - A tested field behind a small inline function (bool HasMark() const { return mark != 0; }) changes three things: the compiler does not know the field's value behind the test (no register shared with a constant), it loads the field again, and the jump counts as even, so that its delay slot is filled from the target (beqzl for beqz). VIGUIObject::Render, VIGUIToggleButton::Render.
 
 - Retail computes a member's address again in one arm only: the inline function takes the object (or is a member function), not a reference to the member (VIObjFile::WriteFileHeader).
+
+- A draft that is right but for one hoisted address (g + 12) and a swapped branch had a real mistake: read the direction of each branch in retail first (drawNewestQuickSpellMenu, `if (!inBook)`). An empty delay slot behind `la $4,symbol`: the assembler did not know the symbol's size (--externs-behind).

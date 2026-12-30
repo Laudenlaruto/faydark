@@ -45,7 +45,7 @@ def compile_setup(src: Path):
     flags = shlex.split(CFLAGS) + file_flags(src)
     compilers = [f.split("=", 1)[1] for f in flags if f.startswith("--compiler=")]
     assemblers = [f.split("=", 1)[1] for f in flags if f.startswith("--assembler=")] or compilers[-1:]
-    flags = [f for f in flags if not f.startswith(("--compiler=", "--assembler=", "--source-path="))]
+    flags = [f for f in flags if not f.startswith(("--compiler=", "--assembler=", "--source-path=", "--externs-behind"))]
     gcc = ROOT / "tools" / "compilers" / compilers[-1] / "bin" / "ee-gcc" if compilers else GCC
     assembler = ROOT / "tools" / "compilers" / assemblers[-1] / "ee" / "bin" / "as" if assemblers else AS
     out, absolute = [], False

@@ -381,7 +381,7 @@ def own_sections(body: list[str]) -> list[str]:
     return out + pending
 
 
-def split_functions(asm: str, stem: str):
+def split_functions(asm: str, stem: str, externs_behind: bool = False):
     """[(function name, assembly text)] for every function in GCC's output."""
     lines = asm.splitlines()
     preamble, i = [], 0
@@ -441,6 +441,10 @@ def split_functions(asm: str, stem: str):
         # changes in the code itself (register allocation, scheduling: src/lib/zlib) stays
         text = re.sub(r"(?m)^\s*\.stab[snd]\b.*\n", "", text)
         globls = {name}  # literals are local: every chunk has its own copies (move_literals)
+        if externs_behind:  # where the compiler writes them: the assembler does not know the sizes yet
+            head, text = "\n".join(preamble) + "\n" + "".join(f"\t.globl\t{g}\n" for g in sorted(globls)), text + "\n" + "\n".join(externs)
+            out.append((name, head + text + "\n"))
+            continue
         head = ("\n".join(preamble) + "\n" + "\n".join(externs) + "\n"
                 + "".join(f"\t.globl\t{g}\n" for g in sorted(globls)))
         out.append((name, head + text + "\n"))
@@ -541,7 +545,10 @@ def main():
     # --assembler= says otherwise (the Sony SDK libraries: ee-gcc 2.9-ee-991111, the egcs-based EE compiler)
     compilers = [f.split("=", 1)[1] for f in cflags if f.startswith("--compiler=")]
     assemblers = [f.split("=", 1)[1] for f in cflags if f.startswith("--assembler=")] or compilers[-1:]
-    cflags = [f for f in cflags if not f.startswith(("--assembler=", "--compiler="))]
+    # --externs-behind: the sizes of the externals stand behind each function, where the compiler writes them, not in
+    # front of it. An address of an unknown size is left to the linker and never put into the delay slot of a call.
+    behind = "--externs-behind" in cflags
+    cflags = [f for f in cflags if not f.startswith(("--assembler=", "--compiler=", "--externs-behind"))]
     gcc = ROOT / "tools" / "compilers" / compilers[-1] / "bin" / "ee-gcc" if compilers else GCC
     if not gcc.exists():
         sys.exit(f"{gcc}: missing (tools/get_compiler.sh {compilers[-1]})")
@@ -560,7 +567,7 @@ def main():
     # A template instantiation or an inline function emitted out of line is in a link-once section
     # (.gnu.linkonce.t.<name>) instead of -ffunction-sections' .text.<name>: the same thing for the split.
     asm = re.sub(r"(?m)^(\s*\.section\s+)\.gnu\.linkonce\.t\.", r"\1.text.", s_file.read_text(errors="replace"))
-    chunks = split_functions(asm, stem)
+    chunks = split_functions(asm, stem, behind)
     # gcc gives its -G to the assembler: at -G0 a float constant is built in a register (lui/ori/mtc1), not
     # loaded from .lit4 through gp (newlib's float fdlibm). The default (-G8) is the assembler's own.
     gs = [f for f in cflags if re.fullmatch(r"-G\d+", f)]

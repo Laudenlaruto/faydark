@@ -1,5 +1,4 @@
 // main/HudDaemon's drawNewestQuickSpellMenu, in a file of its own.
-#ifdef NONMATCHING
 #include "net.h"
 #include "item.h"
 #include "pad.h"
@@ -68,14 +67,15 @@ inline bool cameraFollows(Camera *c) { return c->f34 == 1; }
 
 inline unsigned int rgba(int r, int g, int b, int a) { return (a << 24) | (b << 16) | (g << 8) | r; }
 
-// Draft, 853 of 857 instructions: retail takes g + 12, a part of the address of the two quick spells, out of the loop over the eight slots, ours
-// does not; the stack slots and registers of the rest follow from it.
-// Seen in the loop pass: g + 12 stands directly in front of its use, behind the address of `button` and that of "%c" (life 1, about 4 are needed); in
-// retail it must have been worked out before those two. About 45 forms of the access change nothing (73 rows by exact comparison). The loop over the
-// two buttons as a function that gets p and works out &player[p] itself: 46 rows and retail's frame, but it takes the address from `player`, not from g.
+// The part of a player from 0xC on: retail works out this address (0x1c5624) before the loop over the slots.
+struct PlayerSpells {
+    char pad0[0x5C10];
+    signed char quickSpell[2];  // 0x5C10, 0x5C1C of the player: the two quick spells
+};
+
 // The ring of the eight learned spells of player `p` around the spell book, in column `column` of the screen: the pad's direction
 // chooses one of them, and the two spell buttons make it a quick spell. In the inventory (`inBook`) the ring stands lower and the
-// equip button puts the skill or feat `id` into the chosen slot, whose picture is drawn too.
+// equip button puts the skill or feat `id` into the chosen slot. Outside it the buttons are drawn at the slots of the two quick spells.
 void drawNewestQuickSpellMenu(int p, int column, int inBook, char isSkill, long id)
 {
     if (!netPlayerIsLocal(p))
@@ -151,7 +151,7 @@ void drawNewestQuickSpellMenu(int p, int column, int inBook, char isSkill, long 
         box = 6;
     else if (dx == -1 && dy == -1)
         box = 7;
-    if (box != curBoxOld[p]) {
+    if (curBoxOld[p] != box) {
         if (netPlayerIsLocal(p))
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_spell_high.anm"), 0, 1.0f);
     }
@@ -160,11 +160,13 @@ void drawNewestQuickSpellMenu(int p, int column, int inBook, char isSkill, long 
     sprintf(arrow, "spellbookarrow%d.tex", box);
     if (box != -1 && !inBook)
         textureDrawColor((_texture *)lumpFindResource("hud.lmp", arrow), column * 320 + x - 24, y - 24, 7, SHADE(p));
-    textureDrawColor((_texture *)spellBook.get(), column * 320 + (x - 68), y - 65, 6, SHADE(p));
+    int width = 136;
+    textureDrawColor((_texture *)spellBook.get(), column * 320 + (x - width / 2), y - 65, 6, SHADE(p));
     float open = evalHermite((float)quickSpellAlpha[p] * 0.0078125f, 0.0f, 1.0f, 0.0f, 0.0f);
     int radius = (int)(open * 60.0f);
     int inner = (int)(open * 33.0f);
     for (int angle = -16384; angle < 49152; angle += 8192) {
+        PlayerSpells *spells = (PlayerSpells *)((char *)g + 12);
         int sx = x + (int)((float)radius * icos(angle)) + column * 320;
         int sy = y + (int)((float)radius * isin(angle));
         int slot = (angle + 16384) / 8192;
@@ -188,9 +190,9 @@ void drawNewestQuickSpellMenu(int p, int column, int inBook, char isSkill, long 
         } else {
             textureDrawColor(icon, sx, sy, 6, SHADE(p));
         }
-        if (inBook) {
+        if (!inBook) {
             fontStart(smallFont, 7, (quickSpellAlpha[p] << 24) | 0x323C3C, -1);
-            int tx = column * 320 + (x + (int)((float)inner * icos(angle)));
+            int tx = x + (int)((float)inner * icos(angle));
             int ty = y + (int)((float)inner * isin(angle));
             int which = (angle + 16384) / 8192;
             for (int i = 0; i < 2; i++) {
@@ -199,8 +201,8 @@ void drawNewestQuickSpellMenu(int p, int column, int inBook, char isSkill, long 
                     sprintf(button, "%c", hudGetRemappedButtonIcon(p, 1));
                 else
                     sprintf(button, "%c", hudGetRemappedButtonIcon(p, 2));
-                if (g->quickSpell[i] == which)
-                    fontPrint(tx + 5, ty, button, 100000);
+                if (spells->quickSpell[i] == which)
+                    fontPrint(column * 320 + tx + 5, ty, button, 100000);
             }
             fontEnd();
         }
@@ -243,4 +245,3 @@ void drawNewestQuickSpellMenu(int p, int column, int inBook, char isSkill, long 
         textureDrawColor((_texture *)lumpFindResource("inventry.lmp", "spellbookparch.tex"), column * 320 + 57, 165, 6, SHADE(p));
     }
 }
-#endif

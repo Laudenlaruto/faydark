@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): drawNewestQuickSpellMenu; the sizes of externals behind the function
+- Matched (1): drawNewestQuickSpellMenu__Fiiicl.
+- drawNewestQuickSpellMenu (3,428 bytes): the buttons are drawn when the book is *not* open (the draft had the test the wrong way round), the quick spells are read through the part of the player from 0xC on, and the column's offset is added only when drawing. tools/eecc.py: --externs-behind (config/cflags.txt) leaves the sizes of the externals where the compiler writes them.
+
 ## 2026-12-29 (interactive): VIObjFile::WriteFileHeader: the swap works on the file object
 - Matched (1): WriteFileHeader__9VIObjFilei.
 - VIObjFile::WriteFileHeader: the swap of the header works on the file object, not on the header.
