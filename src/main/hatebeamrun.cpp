@@ -34,9 +34,11 @@ inline void lightSetRadius(Light *l, float radius)
     l->worldDirZ = falloff;
 }
 
-// With the `if (one != two) break;` below all 665 instructions are the same as retail's. That line does nothing (one is always two there), but retail
-// shows that the loop over the enemies had such a second way out: the step to the next one stands before the test (0x1FCE28) and the loop is entered with
-// a jump over it, the compiler's form for a loop that has a break in its body. What the break's condition was cannot be seen any more: the one here is a guess. Accepted by the owner on 2026-12-30.
+// `done` is never set, so the break is never taken, but the compiled code of three builds shows that the loop had it. Retail and the beta of
+// 2003-10-29 (0x1FCE28 in retail): the step to the next enemy stands before the test and the loop is entered with a jump over it, the compiler's
+// form for a loop with a break in its body. The final Return to Arms (Europe, -Os) is reproduced only with a test of a variable that is 0
+// from the start: with `if (one != two)` or `if (0)` four instructions behind the loop stand in another order. The variable's name, its
+// type and whether the test stands inside the `if` above it cannot be seen.
 // Lightning from both hands of the one who casts it, three from each: onto an enemy near him, or into the ground before him while there is none. Whom it
 // strikes gets the effect of hate.
 void HateBeam::msg_run()
@@ -47,13 +49,13 @@ void HateBeam::msg_run()
         GameObject *one = 0;
         GameObject *two = 0;
         objectGetSortedCreatureList(c->pos, c->heading, 200.0f, 120.0f, &found, 0);
+        bool done = false;
         for (ListNode *n = found.first; n; n = n->next) {
             GameObject *o = (GameObject *)n->object;
-            if (c->isEnemy(o)) {
+            if (c->isEnemy(o))
                 one = two = o;
-                if (one != two)
-                    break;
-            }
+            if (done)
+                break;
         }
         Point3 left;
         modelGetCharAttachmentPos(c->getModel(), c->pos, c->heading, &c->animation, 0, &left, 0, c->speedScale);

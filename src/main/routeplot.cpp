@@ -82,8 +82,11 @@ inline void routeFindLinks(const Point3 &p)
 }
 
 // Gives node `from` a way to node `to`; `to` remembers its nearest node of the cluster.
+// The unused reads of a node here and in routePlot's search are inferred: retail needs the one in routePlot, and the European build
+// (SLES_523.25, compiled with -G0) puts four spilled registers in other stack slots without the one here. Which field was read is not known.
 inline void routeAddLink(int from, int to, float dist, int cluster)
 {
+    int parent = nodes_00438F08[to].parent;     // not used
     routeAddNeighbour(from, to);
     if (dist < routeDistance(nodes_00438F08[nodes_00438F08[to].links[cluster]].pos, nodes_00438F08[to].pos))
         nodes_00438F08[to].links[cluster] = from;

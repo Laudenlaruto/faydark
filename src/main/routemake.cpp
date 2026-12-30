@@ -55,7 +55,9 @@ void routeMakeLattice()
                 break;
             if (nearest[i] == -1)
                 break;
-            if (worldCanPass(world, nodes_00438F08[n].pos, nodes_00438F08[nearest[i]].pos, 6.0f, 3)) {
+            Point3 from = nodes_00438F08[n].pos;
+            Point3 to = nodes_00438F08[nearest[i]].pos;
+            if (worldCanPass(world, from, to, 6.0f, 3)) {
                 int free = 1;
                 for (int k = 0; k < nodes_00438F08[n].count && free; k++) {
                     int other = nodes_00438F08[n].neighbours[k].node();

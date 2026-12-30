@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-30 (interactive): the guesses tested on other builds of the game
+- No new function; seven files corrected.
+- Builds: the USA beta of 2003-10-29 (SLUS_290.85, with all its symbols), Europe (SLES_523.25), Spain (SLES_523.73), the demo, and Champions: Return to Arms. They are not in git. Europe and Spain are compiled with -G0: the same source with other registers, so they show errors that retail does not show.
+- The test: a guess that is right must reproduce a second version of the function too. Where two builds have the same code, the test says nothing.
+- Replaced: BlackWidow::BlackWidow (the first radius is 48, not 18), SmallSpider::SmallSpider (10, not 18). The European build keeps both stores.
+- Replaced: HateBeam::msg_run leaves its loop with `if (done) break;`. soundFindGlobalDialog has no macro: an inline getter with a local variable, which the beta has as a function, gives the same code.
+- Corrected although retail matched before: routeMakeLattice (two Point3 locals), subfontPrintu (plainer lines), routePlot (one more unused read, in routeAddLink). All match Europe now too.
+- Supported by a second version: HateProjectile::msg_run, ShockProjectile::msg_run, helpfulMessagesDraw, sceIoctl (the flag), lumpLoad (Europe and Spain need the macro, the beta does not have it), subfontPrintu, fontPrintWrapu, fontPrintWrapCenteredu, routePlot (that a switched-off block and the unused reads stood there).
+- playerRecomputeAbilityModifiers: that a dead statement stood in the last branch is supported. The variable `health` is not: `base = 9;` written twice gives the same code in four builds.
+- No evidence: powderKegRadius in createByName, what the block in routePlot did, which exit function displayExits called, the empty macros in PostOpen, WriteBegin and QueryVisibleActor.
+
 ## 2026-12-30 (interactive): eleven functions the owner accepted: routePlot, createByName and others
 - Matched (11): routePlot__FR10RouteQueue, createByName__FPcG6Point3sPPc, msg_run__14HateProjectile, msg_run__15ShockProjectile, playPss, helpfulMessagesDraw__Fv, lumpLoad__FPc, soundFindGlobalDialog__Fi, evaluateAnimation__FP14AnimationStateb, asyncSaveGame__Fv, fontPrintWrapCenteredu__FiiPUsiiii.
 - evaluateAnimation, asyncSaveGame and fontPrintWrapCenteredu rest on instructions that retail has.

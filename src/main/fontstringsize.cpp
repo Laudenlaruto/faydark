@@ -327,6 +327,14 @@ void drawTexture(Packet &pk, int height, int x0, int y0, int x1, int y1, int u0,
     }
 }
 
+// The alpha of the text: the one given for the characters, or the color's own.
+static inline int textAlpha()
+{
+    if (fontCharAlpha != -1)
+        return fontCharAlpha;
+    return lastFontColor >> 24;
+}
+
 // Exact with an empty `do {} while (0);` as the function's first statement, and only with something like it. Without it the 15
 // instructions of the prologue differ: retail's tests of y and n stay behind all the saves and moves, as behind the end of a loop that left
 // no instruction (a macro). fontPrintWrapu and fontPrintWrapCenteredu show the same thing after `startY = y`.
@@ -360,28 +368,31 @@ void subfontPrintu(int x, int y, unsigned short *text, int n)
             unitShift = 4;
         }
         while (*text) {
-            Font *f = curFont;
             unsigned short c = *text;
-            int g = glyphIndex(f, c);
+            int g = glyphIndex(curFont, c);
             if (g != 0x7FF) {
                 if (g <= 0) {
-                    x += f->glyphs[0].advance << penShift;
+                    x += curFont->glyphs[0].advance << penShift;
                 } else {
-                    int u0 = f->glyphs[g].f02 << 4;
-                    int v0 = f->glyphs[g].f06 << unitShift;
-                    int u1 = f->glyphs[g].f04 << 4;
-                    int v1 = f->glyphs[g].f08 << unitShift;
-                    int dy = f->glyphs[g].f0A << unitShift;
-                    if (f->glyphs[g].kern >= 0) {
-                        FontKern *kerns = f->kerns; for (int i = f->glyphs[g].kern; kerns[i].cur == g; i++) { if (kerns[i].prev == prev) { if (supersampleMode) x += kerns[i].amount << 4; else x += kerns[i].amount << 3; break; } }
+                    int u0 = curFont->glyphs[g].f02 << 4;
+                    int v0 = curFont->glyphs[g].f06 << unitShift;
+                    int u1 = curFont->glyphs[g].f04 << 4;
+                    int v1 = curFont->glyphs[g].f08 << unitShift;
+                    int dy = curFont->glyphs[g].f0A << unitShift;
+                    if (curFont->glyphs[g].kern >= 0) {
+                        for (int i = curFont->glyphs[g].kern; curFont->kerns[i].cur == g; i++) {
+                            if (curFont->kerns[i].prev == prev) {
+                                if (supersampleMode)
+                                    x += curFont->kerns[i].amount << 4;
+                                else
+                                    x += curFont->kerns[i].amount << 3;
+                                break;
+                            }
+                        }
                     }
                     if (g >= 0x5B && g < 0x69) {
-                        int alpha = fontCharAlpha;
+                        fontColor((textAlpha() << 24) | 0x606060, -1, 1);
                         dimmed = 1;
-                        if (alpha == -1)
-                            alpha = lastFontColor >> 24;
-                        fontColor((alpha << 24) | 0x606060, -1, 1);
-
                     } else if (dimmed) {
                         dimmed = 0;
                         fontColor(lastFontColor, lastFontCharAlpha, 0);

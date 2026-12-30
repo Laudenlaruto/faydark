@@ -1280,3 +1280,5 @@ inline of its own (`area(r)`).
 
 - **An enum member has its own alias set** in GCC 2.96: its store can pass a store to an int member. If one store stands elsewhere, try an enum type for the field (Lump.allocated).
 - **The address of a Point3 temporary in or out of a loop**: `Point3 d(a.x - b.x, a.y - b.y, a.z - b.z);` gives the address a shorter life than `Point3 d = a - b;`, so the loop pass decides differently (routeDistance).
+
+- **A second build tells two exact forms apart.** Compile the retail source with -G0 and compare it with the European executable (SLES_523.25). A form that is exact in retail and not there is probably not the original one (routeMakeLattice, subfontPrintu, routePlot).

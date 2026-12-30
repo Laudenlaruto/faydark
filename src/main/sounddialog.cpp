@@ -40,10 +40,24 @@ DialogDirEntry *soundFindDialog(char *name)
     return &dir[cur];
 }
 
+// The global dialog table and its sound file. The beta (2003-10-29) has these two with a case for each language, and there the variable
+// is certain; it expands them where they are used. The copies that retail calls are in stubs7.cpp and stubs5.cpp.
+static inline DialogDirEntry *soundGetGlobalDialogDir()
+{
+    DialogDirEntry *dir = (DialogDirEntry *)globalDialogDir.get();
+    return dir;
+}
+
+static inline char *soundGetGlobalDialogFilename()
+{
+    char *file = "mouth.vat";
+    return file;
+}
+
 // The same search in the global dialog table.
 DialogDirEntry *soundFindGlobalDialog(char *name)
 {
-    DialogDirEntry *dir = (DialogDirEntry *)globalDialogDir.get();
+    DialogDirEntry *dir = soundGetGlobalDialogDir();
     if (!dir)
         return 0;
     int cur = -1;
@@ -243,19 +257,17 @@ void soundStartGlobalDialogStream(int stream, char *name, int volume)
 {
     DialogDirEntry *d = soundFindGlobalDialog(name);
     if (d && d[1].start != d->start)
-        soundStartStream(stream, "mouth.vat", volume, d->start,
+        soundStartStream(stream, soundGetGlobalDialogFilename(), volume, d->start,
                          d[1].start - d->start, d->sampleRate,
                          d->volume, d->loopStart);
 }
 
-// A check that leaves the function.
-#define RETURN_NULL_UNLESS(x) do { if (!(x)) return 0; } while (0)
-
 // The entry `index` of the global dialog table, or 0 when the table ends before it.
 DialogDirEntry *soundFindGlobalDialog(int index)
 {
-    DialogDirEntry *dir = (DialogDirEntry *)globalDialogDir.get();
-    RETURN_NULL_UNLESS(dir);
+    DialogDirEntry *dir = soundGetGlobalDialogDir();
+    if (!dir)
+        return 0;
     for (int i = 0; i <= index; i++) {
         if (dir[i].name[0] == 0)
             return 0;
@@ -272,9 +284,9 @@ void soundStartDialogStreamRandom(int stream, char *name, int volume)
 
 void soundStartGlobalDialogStreamRandom(int stream, char *name, int volume)
 {
-    dialogDir *dir = (dialogDir *)globalDialogDir.get();
+    dialogDir *dir = (dialogDir *)soundGetGlobalDialogDir();
     if (dir) {
-        char *file = "mouth.vat";
+        char *file = soundGetGlobalDialogFilename();
         if (file)
             startDlgRandom(dir, file, stream, name, volume);
     }

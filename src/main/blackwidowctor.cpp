@@ -11,9 +11,8 @@ void animRandomizeTime(AnimationState *a);
 void objectAddToSlowRunList(GameObject *o);
 extern GameObject::resourceMap blackWidowResourceMap[];
 
-// The same as retail with the radius set twice, as below: 18 like the other creatures and then its own. The compiler drops the first store; all that is
-// left of it in retail is that $f0 is not used in the whole block (the constants begin with $f1). Without that line the code is the same but for eight
-// register names. The value 18 is a guess. Accepted by the owner on 2026-12-30.
+// The radius is set twice: 48, then its own 15. Retail keeps no store of the first one; the European build (SLES_523.25, 0x213b54) and the sequel do,
+// because the read of frameNm stands between the two there. This order of the lines gives both retail and the European build.
 // The widow; the one of the pit waits (state 16) until it is called.
 BlackWidow::BlackWidow(Point3 pos, short h, char **tags, char *name)
     : Creature(pos, h, blackWidowResourceMap, (float)(int)((eRand() & 7) + (eRand() & 7) + 0x20), tags), web(0x23, 0xB4)
@@ -21,15 +20,15 @@ BlackWidow::BlackWidow(Point3 pos, short h, char **tags, char *name)
     heading = h;
     moveSpeed = 140.0f;
     turnSpeed = 0.7f;
-    radius = 18.0f;
+    radius = 48.0f;
+    active = 0;
+    state = 0;
     createdFrame = frameNm;
     radius = 15.0f;
     speedScale = 0.5f;
     species = 0x12;
     flags64 |= 0x8000001000LL;
     resist[2] = 0.9f;
-    active = 0;
-    state = 0;
     f3CC = 0;
     f3C0 = 0;
     setParameters(1.0f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
