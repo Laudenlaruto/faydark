@@ -1570,7 +1570,9 @@ inline float lesser(float a, float b)
     return r;
 }
 
-// Draft, 513 of 522, with min.s through the helper: retail has the 0.5 in a register while maxHp still lives, so the registers of the two steps differ.
+// Exact (522 of 522, and in the European build), but held back: the two minima are the min.s helper (retail 0x1a8400, 0x1a8408: the limit is the first operand).
+// FAKEMATCH: two things. min.s through inline assembly; and each step is first set to the most it can be (0.5) and then lowered: retail keeps no instruction of these two
+// stores, only the registers show them. The compiler drops them after it has given out the registers; without them 9 instructions have other registers, in both builds.
 // Drinks a health (kind 0 and 2-4) or mana (kind 1 and 5-7) potion from the third inventory page. Kinds 0 and 1 pick the
 // potion that fits what is missing, else the best one carried.
 void Player::drinkPotion(int kind, int b, int c, int d)
@@ -1580,17 +1582,14 @@ void Player::drinkPotion(int kind, int b, int c, int d)
     PlayerGold *g = &player[slot];
     if (g->hp <= 0.0f)
         return;
-    float emax = g->energy.max;
-    float maxHp = g->hpv.maxHp;
-    float step = maxHp * (1.0f / 480.0f);
-    float hpStep = lesser(0.49999999f, step);
-    step = emax * (1.0f / 480.0f);
-    g->healthPoolStep = hpStep;
-    float enStep = lesser(0.49999999f, step);
-    g->energyPoolStep = enStep;
-    float epool = g->energy.pool;
     float hpTotal = g->hp + g->hpv.healthPool;
-    float energyTotal = g->energy.current + epool;
+    float energyTotal = g->energy.current + g->energy.pool;
+    float step = g->hpv.maxHp * (1.0f / 480.0f);
+    g->healthPoolStep = 0.49999999f;
+    g->healthPoolStep = lesser(g->healthPoolStep, step);
+    step = g->energy.max * (1.0f / 480.0f);
+    g->energyPoolStep = 0.49999999f;
+    g->energyPoolStep = lesser(g->energyPoolStep, step);
     if (kind >= 2 && !scriptGetGameState("PLAY_firstDrink")) {
         scriptSetGameState("PLAY_firstDrink", 1);
         unsigned short *title = textGetString("HelpfulHint");

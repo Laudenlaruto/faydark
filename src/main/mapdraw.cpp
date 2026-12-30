@@ -110,11 +110,11 @@ static inline int mapAlpha(int seen)
         a = 128;
     return a;
 }
-// Complete draft (1322 of 1488 aligned; four instructions too long). One cause is left: `y` needs exactly one more reference than it has here (10 counted, 11 needed) to be
-// given a register (f28) before ax, ay and by; here it is on the stack and bx in the register. With the compiler's allocator made to count one more for `y`
-// (gdb, tools/regalloc) every instruction is retail's but the operand order of one `or` (0x0015D808: a2,v1). Retail shows no other use of y.
-// Tried for that reference: the rectangle through functions, macros, ifs and with the limits applied at once (the second (int)y is always merged), x and y
-// changed through references or pointers (both go to memory), += 0, *= 1, x and y after x0..y1 or after the returns.
+// 1483 of 1484: one instruction is left, the operand order of the first `or` of the REF tag in setRef (0x0015D808). Retail has the address first (a2,v1), this
+// has the size first (v1,a2); the beta, Europe and Return to Arms have the address first too. Here the compiler's combine pass folds the sign extension of
+// `size` into the `or`, which puts that operand first; probably the extended size stayed a register of its own in the original (an asm that hides the value
+// does give the address first, but moves other code). What kept it there is not known: some 100000 spellings of the tag and the size do not. floorDraw (matched)
+// and drawTrails have the size first in retail.
 // Draws the automap, turned with the camera (`yaw`) and centred on `at`, into the rectangle of half size (clipX, clipY) round (x, y): the characters
 // (`character` gives their places and colours one after the other, up to -1) as arrows with a shadow, the icons of the level, and the tiles that have been
 // seen in strips of 29 columns, each row of them unpacked into the VU's memory.
@@ -148,8 +148,8 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
     float tx = mapOffset[0] + at.x * 0.25f * 0.033333333f;
     float ty = mapOffset[1] + at.y * 0.25f * 0.033333333f;
     float radius = half * 1.333f / scale * 0.13333333f;
-    x -= tx * ax + ty * bx;
-    y -= tx * ay + ty * by;
+    float originX = x - (tx * ax + ty * bx);     // where the map's own (0, 0) lies on the screen
+    float originY = y - (tx * ay + ty * by);
     int x0 = (int)floor(maxF(tx - radius - 1.0f, 0.0f));
     int y0 = (int)floor(maxF(ty - radius - 1.0f, 0.0f));
     int x1 = (int)ceil(minF(tx + radius, mapwidth));
@@ -182,8 +182,8 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
             p.x = pos.x;
             p.y = pos.y;
             worldToMap(&p, &mx, &my);
-            px = x + mx * ax + my * bx;
-            py = y + mx * ay + my * by;
+            px = originX + mx * ax + my * bx;
+            py = originY + mx * ay + my * by;
             unsigned short angle = yaw + heading - 0x3FFF;
             Point2 u;
             u.x = icos(angle);
@@ -238,8 +238,8 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
         int column = ix < 216 ? ix : 215;
         row = row < 0 ? 0 : row;
         column = column < 0 ? 0 : column;
-        py = y + mx * ay + my * by;
-        px = x + mx * ax + my * bx;
+        py = originY + mx * ay + my * by;
+        px = originX + mx * ax + my * bx;
         pk.setColor(packColor(0x80, 0x80, 0x80, mapAlpha(maptiles[row][column].seen)));
         float size = iconSize * 0.75f;
         for (int j = 0; j < 4; j++) {
@@ -287,8 +287,8 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
         int program = loadProgram(pk, vu1mapend, vu1mapstart);
         pk.openTag();
         pk.put(0x6C0F0000);
-        pk.putFloat((x + column * ax + y0 * bx) * 2.0f + 2048.0f);
-        pk.putFloat(y + column * ay + y0 * by + 2048.0f);
+        pk.putFloat((originX + column * ax + y0 * bx) * 2.0f + 2048.0f);
+        pk.putFloat(originY + column * ay + y0 * by + 2048.0f);
         pk.putFloat(0.0f);
         pk.putFloat(0.0f);
         pk.putFloat(ax * 2.0f);

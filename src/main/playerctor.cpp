@@ -29,19 +29,23 @@ void enumerateAlivePlayers();
 #define SLOT_ANIM(i) (*(AnimationHeader **)&animation.slots[i].anim)
 #define SET_ANIM(i) ((AnimationHeader *)resources[i].anim)
 
-// Draft, 546 of 552: only two saved registers have changed places (the 2 of `state` and `animSet == 2` is in $s1 in retail, the index of
-// the first animation in $s2). The allocator ranks the index a little higher (333 to 300) because it lives 90 instructions and the 2 lives 100.
 // A player's character: its light, the models and textures of its hair, beard and body by race and looks, the animations of its weapon
 // style, and its place on the ground. `cut` is for the one that only stands in a cut scene.
+// Exact (552 of 552, and in the European build), but held back: `animSet == 0` has a branch of its own with the same animation as the default.
+// FAKEMATCH: identical branches; the compiler joins them and nothing is left of the test. Without it only two saved registers change places (the 2 of
+// `action` is in $s1 in retail, `base` in $s2): the arm makes `base` live 12 instructions longer, so that it ranks behind the 2.
 Player::Player(Point3 at, short heading, int p, int cut)
     : Creature(at, heading, typeToResource[player[p].texIndex], 13.0f, 0), light4B8(at, 188, 188, 188, -64, 300.0f, 0.0f)
 {
-    selectLumpName = (char *)(nmPlayers >= 2 || coreForceSmallCharacters ? "select2.lmp" : "select.lmp");
+    if (nmPlayers >= 2 || coreForceSmallCharacters)
+        selectLumpName = "select2.lmp";
+    else
+        selectLumpName = "select.lmp";
     if (cut)
         thereIsACutPlayer = 1;
-    c28 = 0x30;
-    cutPlayer = cut;
     spellSound = -1;
+    cutPlayer = cut;
+    c28 = 0x30;
     if (!(levelFlags & 0x24800000)) {
         lightDeactivate(&light4B8);
     } else {
@@ -135,6 +139,8 @@ Player::Player(Point3 at, short heading, int p, int cut)
         SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id, "b_idled.anm");
     else if (player[slot].animSet == 7)
         SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id, "dw_idled.anm");
+    else if (player[slot].animSet == 0)
+        SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id, "ohw_idled.anm");
     else
         SLOT_ANIM(0) = (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id, "ohw_idled.anm");
     animation.slots[1].flags = 0x1205;

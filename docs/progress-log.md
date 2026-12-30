@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-30 (workflows): the large functions
+- Matched (1): drawTrails__Fv (exact against Europe and Return to Arms too).
+- map::draw: 1483 of 1484 instructions; the operand order of one `or` is left.
+- Exact but held, each because of something that leaves no trace in any build: megatileGenerate (two unused values), item::createRandomByDropLevel (a flag that is always true), Player::Player (an arm equal to the default), Player::drinkPotion (each step set to its limit before it is lowered). The forms stand in the drafts.
+
 ## 2026-12-30 (workflows): Sony SDK, voice codec and crypto
 - Matched (15): _getAllRefs, _getRef0, dmaRefImage, _initRefImages, sceSifInitCmd, _sceSifCmdIntrHdlr, sceGsResetGraph, scePadPortOpen, lgFrameDecode, lgCodecOpen, s_mp_mul_2__FP6mp_int, s_mp_mul_2d__FP6mp_intUs, BN_bnme_set, BER_ITEMS_encode, put_header.
 - Checked as the game code below: a second worker tried to refute each one, then they were read again before landing.

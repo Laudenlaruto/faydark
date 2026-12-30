@@ -1250,17 +1250,12 @@ static inline unsigned rgba(unsigned char r, unsigned char g, unsigned char b, u
 // XYZ2: a vertex in 12.4.
 static inline void putPoint(Packet &pk, int x, int y, int z) { pk.setReg(GS_XYZ2, x | ((long)y << 16) | ((long)z << 32)); }
 
-#ifdef NONMATCHING
-// 591/601: exact but for the order of the last steps of the two VIF codes in the loop over the points (0x1859a8..0x1859e4). Retail stores the UNPACK
-// code, then the tag, then the other code, and has the new tail in $a1 and the new end of the packet in $a0. With `pk.cur[3] = b` in front of
-// `pk.cur[2] = a` in setCodes and `n -= c` in front of the tail that order is right, but then the address of the points and the UNPACK code change
-// registers ($v1 and $a0), 582/601. Tried without gain: other forms of setRef, unpackCode and the first code, other places for the tail and for `pk.cur += 4`.
 // Draws the lightning bolts (each frame its fractal line goes into the two trails of the bolt, with a random seed of its own) and then all trails: the
 // VU program and the GS state, then per trail its colours and texture strip and its points in pieces of up to 32, one MSCAL each.
 extern ResourceMap trailTexture;
 extern int trueNetFrameNm;
 extern float trailUV[10] asm("uvtab.888");
-extern char vu1swooshstart[] asm("vu1mapend");
+extern char vu1mapend[];        // the trails' VU program starts where the map's ends
 extern char vu1swooshend[];
 void endLightning(void *b);
 static inline void setRef(Packet &pk, void *data, int size)
@@ -1327,7 +1322,7 @@ void drawTrails()
     pk.setReg(GS_DTHE, 0);
     closeState(pk, direct);
     pk.closeCnt();
-    int program = loadProgram(pk, vu1swooshend, vu1swooshstart);
+    int program = loadProgram(pk, vu1swooshend, vu1mapend);
     int buffer = 0;
     for (int i = 0; i < 64; i++) {
         Trail *t = &trails[i];
@@ -1389,14 +1384,14 @@ void drawTrails()
             int at = 128 - c + buffer;
             setRef(pk, &t->points[tail], num * 8 >> 4);
             setCodes(pk, 0x04000000 | at, unpackCode(at, num, 3, 1));
-            tail = (tail + c) & 0x7F;
-            n -= c;
             buffer ^= 0x200;
             if (t->flags & 2) {
                 mscalInt(pk, program | 0x14000000);
             } else {
                 mscalInt(pk, 0x14000026);
             }
+            tail = (tail + c) & 0x7F;
+            n -= c;
         }
     }
     pk.openTag();
@@ -1412,7 +1407,6 @@ void drawTrails()
     glistp = (unsigned long long *)pk.end();
     drawAddToList(list, 4, (_texture *)trailTexture.get(), 0, 0);
 }
-#endif
 
 extern "C" int abs(int);
 void matRot(Matrix34 *m, int axis, short angle);
