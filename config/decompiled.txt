@@ -14136,3 +14136,10 @@ CMP_Subtract src/lib/bsafe/cmpadd.c
 CMP_PowerOfTwo src/lib/bsafe/cmp.c
 CMP_GetBitsAtIndex src/lib/bsafe/cmpconv.c
 KIT_PKCS_RSAPrivateAddInfo src/lib/bsafe/kit_rsa.c
+get__4BaseRQ34Base10ByteStream12ReadIteratorRt12basic_string3ZUsZt18string_char_traits1ZUsZt24__default_alloc_template2b0i0 src/engine/stl_unicode_strings.cpp
+sceCdInit src/lib/sce/libcdvd.c
+DIntr src/lib/sce/dintr.c
+SetT2 src/lib/sce/timer.c
+CMP_ComputeExtendedGCD src/lib/bsafe/cmpmod.c
+CMP_UpdateCoefficients src/lib/bsafe/cmpmod.c
+KIT_PKCS_RSAMultiPrimeAddInfo src/lib/bsafe/kit_rsa.c

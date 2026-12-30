@@ -113,7 +113,8 @@ extern void _sceCd_Poff_Intr(void *pkt, void *data);
 
 /* The callback _sceCd_cd_callback runs in the interrupt of the DMA; what it shares with the threads is volatile, as retail's
    repeated reads show (0x2E2414 to 0x2E2420). */
-extern int SCE_CD_debug, cb_thid, scmd_sema_keep_cmd, ncmd_sema_keep_cmd, Init_seq;
+extern int SCE_CD_debug, cb_thid, scmd_sema_keep_cmd, ncmd_sema_keep_cmd;
+extern volatile int Init_seq; /* read by _sceCd_Poff_Intr, a handler of the SIF's DMA interrupt */
 extern volatile int cb_semid, _sceCd_ncmd_semid, _sceCd_scmd_semid, _sceCd_rcmd_semid, _sceCd_c_cb_sem, _sceCd_ee_read_mode;
 extern int _ncmd_bind, _icmd_bind, _sf_bind, _scmd_dr_bind, _scmd_bind, _it_bind;
 extern volatile int sceCdCbfunc_num;
@@ -528,26 +529,25 @@ int _sceCdSC(int code, int *param)
     return 1;
 }
 
-#ifdef NONMATCHING
-/* 87 of 176 aligned: first pass; the version test and the mode switch differ. */
 int sceCdInit(int init_mode)
 {
     static int c_cnt;
-    int i, r, ret, v1, v2, v3;
+    int r, ret, v1, v2, v3;
+    u_int *p;
 
     if (sceCdSyncS(1))
         return 0;
     sceSifInitRpc(0);
     my_thid = GetThreadId();
     Init_seq = 1;
-    _icmd_bind = -1;
     _sf_bind = -1;
     _ncmd_bind = -1;
     _scmd_bind = -1;
     _scmd_dr_bind = -1;
+    _it_bind = -1;
+    _icmd_bind = -1;
     _sceCd_ee_read_mode = 0;
     c_cnt++;
-    _it_bind = -1;
     while (1) {
         r = sceSifBindRpc(&cdit, 0x80000592, 0);
         if (r < 0) {
@@ -557,20 +557,21 @@ int sceCdInit(int init_mode)
             continue;
         }
         if (cdit.serve != 0) {
+            _i_mode = init_mode;
             _it_bind = 0;
+            sceSifWriteBackDCache(&_i_mode, 4);
+            p = _sceCd_scmdrdata;
+            if (sceSifCallRpc(&cdit, 0, 0, &_i_mode, 4, p, 16, 0, 0) < 0) {
+                Init_seq = 0;
+                return 0;
+            }
             break;
         }
         DELAY();
     }
-    _i_mode = init_mode;
-    sceSifWriteBackDCache(&_i_mode, 4);
-    if (sceSifCallRpc(&cdit, 0, 0, &_i_mode, 4, _sceCd_scmdrdata, 16, 0, 0) < 0) {
-        Init_seq = 0;
-        return 0;
-    }
-    v3 = *UNCACHED(&_sceCd_scmdrdata[3]);
-    v1 = *UNCACHED(&_sceCd_scmdrdata[1]);
-    v2 = *UNCACHED(&_sceCd_scmdrdata[2]);
+    v1 = *UNCACHED(&p[1]);
+    v2 = *UNCACHED(&p[2]);
+    v3 = *UNCACHED(&p[3]);
     ret = 1;
     if (v3 != 0xff) {
         if (v3 == 0xfe)
@@ -597,7 +598,6 @@ int sceCdInit(int init_mode)
     }
     return ret;
 }
-#endif
 
 int sceCdDiskReady_old(int mode)
 {

@@ -91,6 +91,60 @@ int KIT_PKCS_RSAPrivateMakeInfo(A_PKCS_RSA_PRIVATE_KEY **info, B_KEY *key)
   return (0);
 }
 
+int KIT_PKCS_RSAMultiPrimeAddInfo(B_KEY *key, A_PKCS_RSA_MULTI_PRIME_PRIVATE_KEY *info)
+{
+  int status, itemCount, j;
+  unsigned int i;
+  A_PKCS_RSA_MULTI_PRIME_PRIVATE_KEY *result = NULL_PTR;
+  ITEM **source, **destination = NULL_PTR;
+
+  itemCount = 3 * info->primeCount + 2;
+  do {
+    status = BE_ALLOC;
+    if ((source = (ITEM **)T_malloc(itemCount * sizeof(ITEM *))) == NULL_PTR)
+      break;
+    if ((destination = (ITEM **)T_malloc(itemCount * sizeof(ITEM *))) == NULL_PTR)
+      break;
+    if ((status = B_MemoryPoolAlloc(&key->cache.pool, (POINTER *)&result, sizeof(*result))) != 0)
+      break;
+    if ((status = B_MemoryPoolAlloc(&key->cache.pool, (POINTER *)&result->prime, info->primeCount * sizeof(ITEM))) != 0)
+      break;
+    if ((status = B_MemoryPoolAlloc(&key->cache.pool, (POINTER *)&result->primeExponent, info->primeCount * sizeof(ITEM))) != 0)
+      break;
+    if ((status = B_MemoryPoolAlloc(&key->cache.pool, (POINTER *)&result->coefficient, (info->primeCount - 1) * sizeof(ITEM))) != 0)
+      break;
+
+    source[0] = &info->modulus;
+    source[1] = &info->publicExponent;
+    source[2] = &info->privateExponent;
+    destination[0] = &result->modulus;
+    destination[1] = &result->publicExponent;
+    destination[2] = &result->privateExponent;
+    j = 3;
+    for (i = 0; ; i++, j++) {
+      source[j] = &info->prime[i];
+      destination[j] = &result->prime[i];
+      source[j + info->primeCount] = &info->primeExponent[i];
+      destination[j + info->primeCount] = &result->primeExponent[i];
+      if (i == info->primeCount - 1)
+        break;
+      source[j + 2 * info->primeCount] = &info->coefficient[i];
+      destination[j + 2 * info->primeCount] = &result->coefficient[i];
+    }
+    result->primeCount = info->primeCount;
+
+    for (j = 0; j < itemCount; j++) {
+      if ((status = AllocAndCopyIntegerItems((POINTER)destination[j], (POINTER)source[j], (POINTER)source[0], source, 1, key)) != 0)
+        break;
+    }
+  } while (0);
+  T_free((POINTER)source);
+  T_free((POINTER)destination);
+  if (status != 0)
+    return (status);
+  return (B_InfoCacheAddInfo(&key->cache, &KIT_PKCS_RSAMultiPrimePrivate, (POINTER)result));
+}
+
 int KIT_PKCS_RSAMultiPrimeMakeInfo()
 {
   return (BE_KEY_INFO);

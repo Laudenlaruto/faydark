@@ -13,9 +13,9 @@ row. Update a row's text when its state changes, and keep it to one short line.
 | Snowblind engine | Snowblind engine | radial flora, spell timing | — | in progress |
 | C/C++ runtime | C/C++ runtime | string and memory functions and setjmp, which are assembly in the original | leave as assembly | in progress |
 | libxml2 | libxml2 | nothing more to get (3 functions match only with dummy declarations) | — | done |
-| Sony SDK | SCE SDK | DNAS (network login), vector library and system calls (assembly in the original), about 12 near misses | seven matches wait for the owner | in progress |
-| Encryption | Crypto | about 10 functions, three of them exact and waiting for the owner | — | in progress |
-| Online services | Online services | one Unicode reader, exact, waits for the owner | — | in progress |
+| Sony SDK | SCE SDK | DNAS (network login), vector library and system calls (assembly in the original), about 12 near misses | — | in progress |
+| Encryption | Crypto | about 7 stubborn functions | — | in progress |
+| Online services | Online services | done but for one small function | — | in progress |
 | Network | Network stack | done but for one small function | — | in progress |
 | Scripting | Pawn scripting | done | — | done |
 | Voice and sound | Sound | ambient sound | — | in progress |

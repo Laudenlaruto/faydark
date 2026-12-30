@@ -9,23 +9,28 @@ static inline unsigned int get_status(void)
     return status;
 }
 
-#ifdef NONMATCHING
-/* Not matching: retail loads the constant 0x10000 again in each round of the loop. */
+/* Switches interrupts off and reads the status register: one insert of three instructions. Retail pads the loop round it
+   to eight instructions with two nops, and the compiler counts an asm statement as one instruction. */
+static inline unsigned int disable_interrupts(void)
+{
+    unsigned int status;
+
+    asm volatile("di\n\tsync.p\n\tmfc0 %0,$12" : "=r"(status));
+    return status;
+}
+
 /* Switches interrupts off; returns whether they were on. */
 int DIntr(void)
 {
-    unsigned int on = get_status() & 0x10000;
-    int was_on = on != 0;
+    unsigned int on = get_status();
 
+    on &= 0x10000;
     if (on) {
-        do {
-            asm volatile("di");
-            asm volatile("sync.p");
-        } while (get_status() & 0x10000);
+        while (disable_interrupts() & 0x10000)
+            ;
     }
-    return was_on;
+    return on != 0;
 }
-#endif
 
 /* Switches interrupts on; returns whether they already were. */
 int EIntr(void)

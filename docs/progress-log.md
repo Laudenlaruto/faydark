@@ -2,13 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-30 (interactive): seven functions the owner accepted
+- Matched (7): get__4BaseRQ34Base10ByteStream12ReadIteratorRt12basic_string3ZUsZt18string_char_traits1ZUsZt24__default_alloc_template2b0i0, sceCdInit, DIntr, SetT2, CMP_ComputeExtendedGCD, CMP_UpdateCoefficients, KIT_PKCS_RSAMultiPrimeAddInfo.
+- DIntr: dintr.c is compiled with ee-gcc 2.9-991111-01, as timer.c is (config/cflags.txt).
+- sceCdInit: Init_seq is volatile, because a SIF command handler reads it (config/volatile_globals.txt).
+- The three functions of BSAFE have the loop left by `break`, as the others of that library. The other entries are in tools/fakematch_exceptions.txt.
+
 ## 2026-12-30 (interactive): texture unpacking, HUD, Sony SDK and crypto
 - Matched (25): doBigUnitPlacement__FPA215_iPA215_cPA3_A3_UcP13EdgingGeneraliiRiP13PolysetHeaderT6P16WaterPolysetDataT6P13collisionPartiiiiP12_worldHeader, MC_Init__Fi, runHUD__Fi, drawNewQuickSpellMenu__Fi, unet_startup_async__Fv, netBlankController__Fii, netBlankControllerButtons__Fiii, vqDecompress__FP8_texturei, texDecompressThread__FPv, sceGsSetDefDispEnv, sceSifExecRequest, mem_alloc, mem_free, sceInsockInitMemory, lgFrameEncode, sha1_block, BN_mod_exp_mont, ssl_set_pkey, pk_rsa_public_decrypt_sslc, ALG_ErrorCode, CMP_Add, CMP_Subtract, CMP_PowerOfTwo, CMP_GetBitsAtIndex, KIT_PKCS_RSAPrivateAddInfo.
 - vqDecompress moved into cacheclear.cpp. The register list of its assembly block is inferred.
 - runHUD, drawNewQuickSpellMenu: a constant in a local variable gives other code than the literal.
 - ssl_set_pkey: retail has the file's name as a string behind it (unk_012F0988 in config/static_funcs.txt).
 - Better drafts: Web::run (2 of 278 left), setDirLight, scePadPortOpen, _initRefImages.
-- Exact and reviewed, each needs an entry for a flagged line, open for the owner (saved in build/t/r2_*): Base::get for a wide string, sceCdInit, DIntr, SetT2, CMP_ComputeExtendedGCD, CMP_UpdateCoefficients, KIT_PKCS_RSAMultiPrimeAddInfo.
 - Exact but refused by the reviewers: megatileGenerate (two invented checks), wallAndObjectSteering, createRandomByDropLevel, _Cdvd_cbLoop, BN_bnme_set, time_mi_export, three type-info functions of the skills. MD5_Transform and SHA1_Update are exact only with another malloc in the compiler.
 
 ## 2026-12-30 (interactive): the guesses tested on other builds of the game

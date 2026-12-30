@@ -14,3 +14,4 @@ loadingScreenRequestExit shared with loadThreadMain (the loading-screen thread l
 vblankCount       incremented by vblankHandler (the vertical blank interrupt); engineSyncVBlank re-reads it while waiting
 vblankField       written by vblankHandler each blank; with vblankCount fixes engineSyncVBlank (lbu + sign extension)
 decodeQ           decode request ring, consumed by texDecompressThread; with decodeQHead fixes texCacheData (slot stored before the head)
+Init_seq shared with _sceCd_Poff_Intr (the SIF command handler of the power-off request reads it, sceCdInit writes it); fixes sceCdInit

@@ -435,6 +435,169 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *gcd)
   return (status);
 }
 
+/* gcd = the greatest common divisor of a and b, with inverse * a - coefficient * b = +-gcd */
+int CMP_ComputeExtendedGCD(CMPInt *a, CMPInt *b, CMPInt *inverse, CMPInt *coefficient, CMPInt *gcd)
+{
+  int status, last, previousSign, sign;
+  CMPInt x, y, previous, temp, product, *larger, *smaller;
+  int swapped;
+
+  sign = 1;
+  previousSign = 1;
+  swapped = 0;
+  CMP_Constructor(&x);
+  CMP_Constructor(&y);
+  CMP_Constructor(&previous);
+  CMP_Constructor(&temp);
+  CMP_Constructor(&product);
+  do {
+    if (CMP_Compare(a, b) >= 0) {
+      larger = a;
+      smaller = b;
+      if ((status = CMP_Move(a, &x)) != 0)
+        break;
+      if ((status = CMP_Move(b, &y)) != 0)
+        break;
+      swapped = 1;
+    }
+    else {
+      larger = b;
+      smaller = a;
+      if ((status = CMP_Move(b, &x)) != 0)
+        break;
+      if ((status = CMP_Move(a, &y)) != 0)
+        break;
+      swapped = 0;
+    }
+    if ((status = CMP_reallocNoCopy(1, &previous)) != 0)
+      break;
+    previous.length = 1;
+    previous.value[0] = 1;
+    if (inverse->space < 1) {
+      if ((status = CMP_reallocNoCopy(1, inverse)) != 0)
+        break;
+    }
+    inverse->length = 1;
+    inverse->value[0] = 0;
+    if (IS_ZERO(smaller)) {
+      if (IS_ZERO(larger)) {
+        status = 266;
+        break;
+      }
+      if ((status = CMP_Move(larger, gcd)) != 0)
+        break;
+      if (coefficient->space < 1) {
+        if ((status = CMP_reallocNoCopy(1, coefficient)) != 0)
+          break;
+      }
+      coefficient->length = 1;
+      coefficient->value[0] = 1;
+      break;
+    }
+    if ((status = CMP_Divide(&x, &y, coefficient, gcd)) != 0)
+      break;
+    if (IS_ZERO(gcd)) {
+      coefficient->length = 1;
+      coefficient->value[0] = 1;
+      status = CMP_Move(smaller, gcd);
+      break;
+    }
+    do {
+      if ((status = CMP_UpdateCoefficients(&temp, &product, coefficient, &previousSign, &sign, &previous, inverse)) != 0)
+        break;
+      if ((status = CMP_Divide(&y, gcd, coefficient, &x)) != 0)
+        break;
+      last = 1;
+      if (IS_ZERO(&x))
+        break;
+      if ((status = CMP_UpdateCoefficients(&temp, &product, coefficient, &previousSign, &sign, &previous, inverse)) != 0)
+        break;
+      if ((status = CMP_Divide(gcd, &x, coefficient, &y)) != 0)
+        break;
+      last = 2;
+      if (IS_ZERO(&y))
+        break;
+      if ((status = CMP_UpdateCoefficients(&temp, &product, coefficient, &previousSign, &sign, &previous, inverse)) != 0)
+        break;
+      if ((status = CMP_Divide(&x, &y, coefficient, gcd)) != 0)
+        break;
+      last = 0;
+    } while (!IS_ZERO(gcd));
+    if (status != 0)
+      break;
+    switch (last) {
+      case 0:
+        CMP_Move(&y, gcd);
+        break;
+      case 2:
+        CMP_Move(&x, gcd);
+        break;
+    }
+    if ((status = CMP_Multiply(inverse, larger, &temp)) != 0)
+      break;
+    if (sign > 0) {
+      if ((status = CMP_Subtract(&temp, gcd, &product)) != 0)
+        break;
+    }
+    else {
+      if ((status = CMP_Add(&temp, gcd, &product)) != 0)
+        break;
+    }
+    if ((status = CMP_Divide(&product, smaller, coefficient, &temp)) != 0)
+      break;
+    if (sign > 0) {
+      if ((status = CMP_Subtract(larger, coefficient, &product)) != 0)
+        break;
+      status = CMP_Move(&product, coefficient);
+    }
+    else {
+      if ((status = CMP_Subtract(smaller, inverse, &product)) != 0)
+        break;
+      status = CMP_Move(&product, inverse);
+    }
+  } while (0);
+  if (!swapped && status == 0) {
+    if ((status = CMP_Move(inverse, &temp)) == 0) {
+      if ((status = CMP_Move(coefficient, inverse)) == 0)
+        status = CMP_Move(&temp, coefficient);
+    }
+  }
+  CMP_Destructor(&x);
+  CMP_Destructor(&y);
+  CMP_Destructor(&previous);
+  CMP_Destructor(&temp);
+  CMP_Destructor(&product);
+  return (status);
+}
+
+/* one step for the coefficients: previous, current = current, previous + quotient * current; the signs are kept apart */
+int CMP_UpdateCoefficients(CMPInt *next, CMPInt *product, CMPInt *quotient, int *previousSign, int *sign, CMPInt *previous, CMPInt *current)
+{
+  int status, oldSign, differenceSign;
+
+  oldSign = *previousSign;
+  *previousSign = *sign;
+  do {
+    if ((status = CMP_Multiply(quotient, current, product)) != 0)
+      break;
+    if (*sign != oldSign) {
+      if ((status = CMP_Add(previous, product, next)) != 0)
+        break;
+      *sign = -*sign;
+    }
+    else {
+      /* retail compares, it does not set the status */
+      if (status != CMP_AbsDifference(previous, product, &differenceSign, next))
+        break;
+      *sign *= differenceSign;
+    }
+    if ((status = CMP_Move(current, previous)) != 0)
+      break;
+    status = CMP_Move(next, current);
+  } while (0);
+  return (status);
+}
+
 int CMP_ModExpPrecomp1(CMPInt *base, int *table, int tableLen, int windowSize, int maxWindow, CMPInt *modulus, CMPWord coefficient,
   CMPInt *result, A_SURRENDER_CTX *surrender)
 {

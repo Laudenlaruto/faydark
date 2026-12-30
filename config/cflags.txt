@@ -79,6 +79,7 @@ src/lib/sce/sceFsIobSemaMK.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2
 src/lib/sce/timer.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0 -fno-fast-math
 src/lib/sce/iopreset.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0 -fno-fast-math
 src/lib/sce/kputchar.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0 -fno-fast-math
+src/lib/sce/dintr.c  --compiler=ee-gcc2.9-991111-01 --assembler=ee-gcc2.9-991111-01 -G0 -fno-fast-math
 
 # GCC/libstdc++ runtime: the only code with exception data (.eh_frame FDEs,
 # __EXCEPTION_TABLE__); zero checks on (__divdi3 & co.).

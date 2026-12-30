@@ -625,9 +625,55 @@ u_long TimerFreq2BusClock(float freq)
     return 147456000.0f / freq;
 }
 
-#ifdef NONMATCHING
-/* NONMATCHING: hand-written kernel-mode store (mfc0/mtc0, di, sync.p, mtc0 $30); no C form. */
-void SetT2(unsigned int reg, unsigned int value)
+/* The processor's own instructions are asm statements: C has no word for them. */
+static inline u_int get_status(void)
 {
+    u_int status;
+
+    asm volatile("mfc0 %0,$12" : "=r"(status));
+    return status;
 }
-#endif
+
+static inline void set_status(u_int status)
+{
+    asm volatile("mtc0 %0,$12" : : "r"(status));
+}
+
+static inline void sync_p(void)
+{
+    asm volatile("sync.p");
+}
+
+/* Switches interrupts off and reads the status register: one insert of three instructions. Retail pads the loop round it
+   to eight instructions with three nops, and the compiler counts an asm statement as one instruction. */
+static inline u_int disable_interrupts(void)
+{
+    u_int status;
+
+    asm volatile("di\n\tsync.p\n\tmfc0 %0,$12" : "=r"(status));
+    return status;
+}
+
+/* Writes a register of timer 2 at its kernel address: interrupts off, then the error level (ERL) on and the exception level
+   (EXL) off for the store, and back to the caller by eret through ErrorEPC ($30). The eret must not go into the delay slot
+   of the jr behind it; retail's is empty. */
+void SetT2(u_int reg, u_int value)
+{
+    u_int on = get_status();
+    u_int status;
+
+    on &= 0x10000;
+    if (on) {
+        while (disable_interrupts() & 0x10000)
+            ;
+    }
+    status = get_status();
+    sync_p();
+    status = ((status | 6) ^ 2) | on;
+    set_status(status);
+    sync_p();
+    *(volatile u_int *)reg = value;
+    asm volatile("mtc0 $31,$30");
+    sync_p();
+    asm volatile(".set noreorder\n\teret\n\t.set reorder");
+}

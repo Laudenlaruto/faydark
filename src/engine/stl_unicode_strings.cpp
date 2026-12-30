@@ -36,13 +36,17 @@ inline void put(ByteStream &to, unsigned int value)
     to.put(&value, sizeof(value));
 }
 
+// Numbers travel in the console's own order of the bytes, there is nothing to convert (wirenumbers.h, stl_base_bytestream.cpp).
+template <class T>
+inline T fromWire(T v) { return v; }
+
 inline void get(ByteStream::ReadIterator &from, unsigned int &value)
 {
     from.get(&value, sizeof(value));
     from.advance(sizeof(value));
+    value = fromWire(value);
 }
 
-// Not exact yet (35/41: the registers of the stream and of its position are the other way round); the instance that it uses is.
 void get(ByteStream::ReadIterator &from, ustring &to)
 {
     unsigned int length = 0;
