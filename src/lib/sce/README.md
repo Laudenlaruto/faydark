@@ -7,7 +7,6 @@ There is no source release: the files here are written from retail's code, like 
 Do not use leaked SDK material.
 
 ## How Sony built them
-
 - **Compiler: ee-gcc 2.9-ee-991111, `-O2 -G0`**, the egcs-based EE compiler, not the game's 2.96.
   Probing small functions with every package (`tools/compiler_probe.py`): the 2.9-ee builds reproduce
   them, 2.96 gets 9 of sceGifPkCnt's 29 instructions. The tell-tale sign: 2.9 turns a final call of a
@@ -33,7 +32,6 @@ Do not use leaked SDK material.
   (sceDmaPutEnv) and re-reads registers in wait loops (WaitDma). Write them as casts,
   `*(volatile u_int *)0x1000E000` or `*(volatile u_int *)&d->chcr`: tools/fakematch.py allows a
   `(volatile T *)` cast in src/lib/sce (docs/decompiling.md, "When `volatile` is real").
-
 - **A function that keeps the callee's value in a local** does not tail-call: sceGsSwapDBuffDc is
   `r = sceGsPutDrawEnv(...)` in both branches and `return r;` (two `jal`s and a frame). Written as two
   plain calls the compiler merges them into one.
@@ -45,7 +43,6 @@ Do not use leaked SDK material.
   after the other (NLOOP, EOP, NREG, REGS0 of the first, then of the second), not field by field.
 - **A structure read as one word**: sceGszbufaddr tests `(*(u_long *)gp & 0x0000ffff0000ffff) == 1`
   (interlace mode 1 and field mode 0 of sceGsGParam in one compare).
-
 - **A value read into a local before the stores** keeps retail's load-load-store-store order: the SIF
   handlers copy a packet's address and client with `paddr = p->pkt_addr; cl = p->cl;` first
   (_request_call, _request_rdata, _request_bind). Written store by store, each load follows the
@@ -60,15 +57,10 @@ Do not use leaked SDK material.
   never gives. The reset packet type is `__attribute__((aligned(16)))`.
 - **Packet numbers**: _sceRpcGetPacket is `if (++rd->pid == 1) { rd->pid++; rid = 1; } else rid = rd->pid;`
   (retail reloads the constant 1).
-- tools for store order: when only the order of a run of stores differs, try moving the statements one
+- **Store order**: when only the order of a run of stores differs, try moving the statements one
   at a time; sceSifInitRpc and sceSifMInitRpc matched with `pid = 1` moved after the other fields.
-
-- **A C function at the end of a run loses retail's alignment padding.** sceMtapGetModVersion matches
-  (tools/match.py), but the kernel stubs after it start on a 64-byte boundary and the 24 bytes of padding
-  belong to its asm; listed in config/decompiled.txt, everything after it moves. It stays unlisted.
 - **Debug output compiled out**: libmtap's DPRINT is an empty variadic function (its prologue still
   spills the argument registers).
-
 - **A value kept in a local across a store**: libpad's _send_to_iop is `count = p->count + 1; addr = ... +
   (count & 1) * 32; p->count = count;` (retail loads the IOP address between the increment and the store).
 - **A local pointer to a global buffer** keeps its address in one saved register across a loop and a call
@@ -76,40 +68,31 @@ Do not use leaked SDK material.
 - **Cross-jumping merges identical blocks**: _send_to_iop prints its warning in two places in the source;
   retail has one copy, entered from the first test in the middle of the second.
 - **An unused array still takes stack**: _send_to_iop declares `sceSifDmaData sdd[16]` and uses one.
-
 - **Folding stops at a statement boundary.** sceMcWrite's count of leading unaligned bytes is two
   statements, `e = (u_int)b - 16; n = (((u_int)b - 1) & 0xfffffff0) - e;` (retail subtracts the two values).
   As one expression the compiler folds it to `(... + 16) - b`.
 - **A parameter updated in place stays in its register**: sceMcSetFileInfo is `valid &= 7;` then the store.
 - **A flag set by an `if`** gives `slti`: sceMcSync is `r = 0; if (PollSema(...) < 0) r = 1;` where
   `r = PollSema(...) < 0` gives a shift. Its tail is `if (r) { ... } return r;`, not an early return.
-
 - **Early returns as written**: sceCdStRead tests `stm_status` before clearing its counters, and its
   retry loop is `do { ... } while (cnt != size && (e == 0 || rsize != 0));`.
-
 - **A static of the same name in two units**: libipu's setD4_CHCR is in both; each file maps it to its
   retail name with `#define setD4_CHCR setD4_CHCR_<addr>` (tools/place_data.py looks the object up by it).
-
 - **tools/match.py does not check jump-table contents.** _getpic matched there with `case 4: break;`;
   the full build found one byte wrong in its table: in retail case 4 shares case 3's code.
 - **Error helpers take the bad value**: libmpeg's `_Error1(d, fmt, d->outbuf)` (the third argument is
   why retail loads the buffer address into a2).
-
 - **Two calls merged by cross-jumping**: sceNetGlueSetsockopt and sceNetGlueGetsockopt call libinsck in
   each branch (`return sceInsockSetsockopt(s, 0, optname, &val, 4);` and the plain call); retail has one
   `jal` with each branch setting up its arguments.
-
 - **tools/match.py does not compare literal data either.** sceInsockInetNtoa matched there with the wrong
   string; the full build showed retail's is BSD's `strcpy(ret, "[inet_ntoa error]")` (an inlined 18-byte copy).
 - **errno through a macro, not an inline function**: libinsck sets its own errno and copies it to the C
   library's when the errno mode says so. As a macro the constant is loaded after the call, as in retail;
   as an inline function's argument it is kept in a saved register.
-
 - **A 64-bit return type shows as a move after the call**: libinsck's send/receive functions return
   `ssize_t` (`long`, 64 bits on the EE) while thread_leave returns `int`, so `return thread_leave(t, e);`
   is followed by `daddu v0,v0,zero`. Declared `int`, the four functions miss that instruction.
-- **Drafts that matched functions call** keep a plain (non-static) prototype, so the matched callers link
-  against the retail asm of thread_enter, connect_check, add_listen and the others.
 
 ## Processor instructions in C
 
@@ -122,55 +105,33 @@ ordinary loads, moves or arithmetic, and nothing to hold a register.
 - `SetGp` is one statement (old value out, new value in); as two, sceSifExecNotifyHandler gets other registers.
 - A callback runs with the `$gp` of the code that set it, so the setters store it and the callers switch to it and back.
 
-## Stays asm
+## Stays asm, and what is open
 
-- `sceSifWriteBackDCache`, `_sceSDC`, `_sceIDC` (cache loops), `SetT2`, `iGetTimerSystemTime`, `GetTimerSystemTime` and
-  `sceGsResetPath` (one block that holds ordinary instructions too), the exception handlers in SetTLBHandler.c, libkernl's
-  syscall stubs (`klib.s`), `_GetGsDxDyOffset`, libvu0 (`sceVu0*` with VU0 or 128-bit instructions), libmpeg's block copies
-  (`_rix_*`, `_ri0_*`, `_copyRefImage`, `_copyAddRefImage`) and the protected part of DNAS (93 functions, left alone).
-- Still open, not decided: `DIntr`, `_sceSifCmdIntrHdlr`, `_sdrCB`, `_Cdvd_cbLoop`, `InitTLB32MB` (drafts, or none yet).
+- **Assembly in the original:** libkernl's syscall stubs (`klib.s`), the cache loops (`sceSifWriteBackDCache`, `_sceSDC`, `_sceIDC`),
+  the TLB and exception handlers (`_kTLBException`, `_kDebugException`...), `_GetGsDxDyOffset`, 35 functions of libvu0 (VU0 or 128-bit
+  instructions), libmpeg's block copies (`_rix_*`, `_ri0_*`, `_copyRefImage`, `_copyAddRefImage`), and `SetT2`, `iGetTimerSystemTime`,
+  `GetTimerSystemTime` and `sceGsResetPath` (one block that holds ordinary instructions too).
+- **DNAS**, the network login: the protected part is left alone. Its outer interface is in `../dnas`.
+- **Drafts:** `_sceSifCmdIntrHdlr`, `sceSifInitCmd`, `_Cdvd_cbLoop`, `sceGsResetGraph`,
+  `scePadPortOpen`, `dmaRefImage` and `_getAllRefs`. `InitTLB32MB` has none yet.
 
 ## Files
 
-| File | Library | Functions |
-|---|---|---|
-| `libpkt_gif.c` | libpkt (GIF packets) | 13/13 |
-| `waitdma.c` | libdma | 19/19 |
-| `supplement_crt0.c` | libkernl (startup, syscall table) | 6/10 (4 are syscall stubs) |
-| `timer.c` | libkernl (timers, alarms) | 21 matched, the rest drafts |
-| `libgraph.c` | libgraph | 8/16 (2 drafts; 6 are asm) |
-| `getromname.c` | libscf | 11/21 (10 drafts) |
-| `queueinit.c` | libkernl (tty queue) | 3/7 (sceTty* not written) |
-| `scesdc.c` | libkernl (cache) | 2/6 (the other 4 are asm: cache instructions, mfc0) |
-| `initalarm.c` | libkernl (timer alarms) | 1/6 (2 drafts, 3 not written) |
-| `sceFsIobSemaMK.c` | libfs | 1 |
-| `set_sreg.c` | libsif | 2 |
-| `sifcmd.c` | libkernl (SIF commands) | 10/14 (sceSifInitCmd is a draft; 3 are asm: $gp, sync/ei, cache) |
-| `sifrpc.c` | libkernl (SIF RPC) | 20/24 (2 drafts; _request_end and sceSifCallRpc are asm: $gp) |
-| `iopheap.c` | libkernl (IOP heap) | 10/11 (sceSifInitIopHeap is a draft) |
-| `loadfile.c` | libkernl (module loading) | 18/18 |
-| `iopreset.c` | libkernl (IOP reset) | 2/4 (2 drafts) |
-| `rebootnotify.c` | libkernl (reboot handlers) | 3/5 (2 are asm: $gp) |
-| `sifmrpc.c` | libkernl (multi-thread RPC) | 7/10 (sceSifMUnBindRpc is a draft; 2 are asm: $gp) |
-| `libmtap.c` | libmtap | 6/7 (sceMtapGetModVersion matches but stays asm: see below) |
-| `libpad.c` | libpad | 29/30 (scePadPortOpen is a draft, 103/121) |
-| `libmc.c` | libmc | 27/27 |
-| `libcdvd_scmd.c` | libcdvd (S commands, streaming) | 16/16 |
-| `libcdvd.c` | libcdvd (init, callbacks, N commands, reads) | 6/23 (13 first-pass drafts; 4 are asm: $gp) |
-| `libipu.c`, `ipuinit.c` | libipu | 6/7 (sceIpuInit is a draft) |
-| `libmpeg.c` (+ `mpeg_struct.inc`) | libmpeg (decoder object, picture loop) | 35/36 (1 draft) |
-| `libmpegdec.c` (+ `mpeg_local.inc`) | libmpeg (bit reader, picture headers, motion vectors, output) | 44/47 (3 drafts; 18 more are MMI blocks) |
-| `libmpegseq.c` | libmpeg (errors, sequence headers, feeding the IPU) | 19/21 (2 drafts) |
-| `libmpegcsc.c` | libmpeg (colour conversion) | 5/5 |
-| `libmpegdemux.c` | libmpeg (program stream) | 14/15 (1 draft) |
-| `libvu0.c` | libvu0 (the functions that are ordinary C) | 7/42 (35 are asm) |
-| `netglue.c` | netglue (BSD names over libinsck) | 33/33 |
-| `inet_addr.c`, `inet_ntoa.c`, `inet_ntop.c` | libinsck (address helpers, BSD/ISC) | 11/11 |
-| `libinsck.c` | libinsck (socket layer over libnet) | 49/52 (3 drafts: the allocator) |
-| `libsdr.c` | libsdr (sound remote calls) | 4/8 (1 draft; 3 are asm: $gp) |
-| `supplement_crt0.c` | crt0 support | 1 |
-| `setup_kbd_device.c` | keyboard/mouse support | 2 |
+Matched functions per file, from `config/decompiled.txt` (682 in all, December 2026).
 
-The rest of the SDK units (symbol map subsystem "SCE SDK": libgraph, libpad, libmtap, libmc,
-libcdvd, libvu0, libipu/libmpeg, the SIF/RPC layer, libinsck...) are still asm. Part of libkernl
-is assembly in the original (`klib.s`: the syscall stubs); those stay asm.
+| Library | Files |
+|---|---|
+| libkernl: threads, interrupts, start-up | `queryintrcontext.c` 9, `topthread.c` 7, `Copy.c` 7, `SetTLBHandler.c` 6, `supplement_crt0.c` 6, `scesdc.c` 4, `initexecps2.c` 3, `initalarmsetup.c` 2, `vsync.c` 2, `dintr.c` 1 |
+| libkernl: timers | `timer.c` 33, `initalarm.c` 6, `get_time.c` (a draft) |
+| libkernl: console, debugging | `sceDeci2Open.c` 12, `kputchar.c` 8, `queueinit.c` 7 |
+| libkernl: talking to the IOP | `sifrpc.c` 23, `loadfile.c` 18, `sifcmd.c` 11, `iopheap.c` 11, `sifmrpc.c` 10, `rebootnotify.c` 5, `iopreset.c` 4 |
+| libsif, libfs | `set_sreg.c` 2; `sceFsIobSemaMK.c` 38, `sceSync.c` 1 |
+| libdma, libpkt, libgraph | `waitdma.c` 19; `libpkt_gif.c` 13; `libgraph.c` 12 |
+| libpad, libmtap, libmc, keyboard/mouse | `libpad.c` 29; `libmtap.c` 7; `libmc.c` 27; `setup_kbd_device.c` 2 |
+| libcdvd, libscf | `libcdvd.c` 21, `libcdvd_scmd.c` 16; `getromname.c` 21 |
+| libmpeg, libipu | `libmpegdec.c` 44, `libmpeg.c` 36, `libmpegseq.c` 20, `libmpegdemux.c` 15, `libmpegcsc.c` 5; `libipu.c` 5, `ipuinit.c` 2 |
+| libvu0 (what is ordinary C) | `libvu0.c` 7 |
+| libinsck, netglue, libnet | `libinsck.c` 49, `inet_addr.c` 7, `inet_ntop.c` 3, `inet_ntoa.c` 1; `netglue.c` 33; `CallRpc.c` 44 |
+| libsdr | `libsdr.c` 8 |
+
+`mpeg_struct.inc` and `mpeg_local.inc` hold libmpeg's shared types.

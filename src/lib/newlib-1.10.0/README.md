@@ -3,8 +3,8 @@
 The game's C library is a newlib snapshot from Sony's EE toolchain tree (see
 `../newlib-1.9.0/README.md`, which has libc and the double-precision libm). Its float
 functions have code that public newlib only got after 1.9.0: the `FLT_UWORD_*` macros of
-`fdlibm.h`. These are the 1.10.0 files, unchanged; 16 functions match
-(`config/decompiled.txt`): `__ieee754_{acosf,atan2f,expf,powf,sqrtf}`,
+`fdlibm.h`. These are the 1.10.0 files, unchanged; 18 functions match
+(`config/decompiled.txt`): `__ieee754_{acosf,atan2f,expf,fmodf,powf,rem_pio2f,sqrtf}`,
 `__kernel_{cosf,sinf,tanf,rem_pio2f}`, `atanf`, `ceilf`, `cosf`, `floorf`, `sinf`, `tanf`,
 `scalbnf`.
 
@@ -21,7 +21,5 @@ functions have code that public newlib only got after 1.9.0: the `FLT_UWORD_*` m
     not the 2.9-ee one the rest of newlib needs (2.9 puts a `nop` after `mfc1`).
 - tools/eecc.py gives the file's `-G0` to the assembler, as gcc does: a float constant is then
   built in a register (`lui`/`ori`/`mtc1`) instead of loaded from `.lit4`.
-
-Not matching: `__ieee754_fmodf` (67/103 instructions; 85/103 with the 2.9-ee assembler).
 
 Do not edit these files to change the code they compile to.

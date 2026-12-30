@@ -2,15 +2,19 @@
 
 The engine Champions of Norrath is built on: 3,746 functions in the `.srs` code region (symbol map
 subsystem "Snowblind engine"), C++ classes named `VI*` (`VIRaster`, `VIScene`, `VIMatrix44`, `VIBBox`...).
-One source file per unit of the symbol map (`srs/VIBBox` -> `vibbox.cpp`); shared types in headers here
-(`vimath.h`: VIVect3, VIBBox).
+All but 50 are matched (`config/decompiled.txt`); functions that do not match yet stand in their file inside
+`#ifdef NONMATCHING`, with a note on what differs.
+
+Files are named after the unit of the symbol map (`srs/VIBBox` -> `vibbox.cpp`). A unit is often spread over several
+files (`viraster.cpp`, `viraster_primbuffer.cpp`...), for example because a function is inlined into a neighbour when both
+stand in one file. Shared types are in the headers (`vimath.h`: VIVect3, VIBBox). `service/` holds the online services
+(RealmService, GenericAPI).
 
 ## How it was built
 
-**ee-gcc 2.96 at the game's flags** (`-O2 -G8 -ffast-math -fno-exceptions`) **plus
-`-mcheck-zero-division`** (config/cflags.txt, `src/engine/*`). Checked on VIBBox: Size and Center match at
--O2 and nothing matches at -Os (the upstream project's engine drafts say `-Os`: that is its tool's search,
-not the original build).
+**ee-gcc 2.96 at the game's flags** (`-O2 -ffast-math -fno-exceptions`) **plus
+`-mcheck-zero-division -finline-functions -fcheck-new -G0`** (the engine never addresses data through `$gp`), assembled
+with binutils 2.9-ee. The full line, the evidence and the few files that differ are in `config/cflags.txt` (`src/engine/*`).
 
 ## What reproduces the engine's code
 
@@ -38,23 +42,6 @@ not the original build).
 - **Matrices index through `operator[]`** (`row[i][j]`, `hpr[i]`): retail keeps the unfolded element
   pointers in saved registers across calls (RotateHPR, ConvertToEuler*). Per-row work goes through inline
   VIVect4 methods (`row[i].Add(a.row[i], b.row[i])`).
-- **VU0 code** (lqc2/vmul/sqc2) was inline asm or assembly in the original: those functions stay asm.
-- Unsolved, for the permuter: the store order of the quaternion-to-matrix builders (Rotate, UnitRotate,
-  Transform(VIQuat...)), and the box classes' Intersect and DistanceSquared.
+- **VU0 code** (lqc2/vmul/sqc2) was inline asm or assembly in the original.
 
-## Units
-
-| Unit | File | Functions |
-|---|---|---|
-| `srs/VIVect3` | `vivect3.cpp` | 7/7 |
-| `srs/VIBBox` | `vibbox.cpp` | 12/20; Transform x2 (now possible: VIMatrix44 is in) and the segment test to do |
-| `srs/VIPlane` | `viplane.cpp` | 3/5 |
-| `srs/VIRect` | `virect.cpp` | 11/13 |
-| `srs/VIBRect` | `vibrect.cpp` | 9/13; Transform waits for VIMatrix33 |
-| `srs/VILList` | `vililist.cpp` | 17/20 (`#pragma interface`/`implementation`) |
-| `srs/VIFrustum` | `vifrustum.cpp` | 7/9 |
-| `srs/VIMatrix44` | `vimatrix44.cpp` | 26/34; Mul(float) and BlendAccum x2 are VU0 inline asm |
-| `srs/VIMatrix44_2` | — | VU0 assembly (Identity, Zero, Mul, Invert...): stays asm |
-
-The engine's core units are queued for the agent in config/decomp_queue.txt (vectors, boxes, planes,
-rects, lists, quaternions, matrices, strings) ahead of the classes that use them.
+More, for the whole project: [docs/matching-notes.md](../../docs/matching-notes.md).

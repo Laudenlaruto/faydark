@@ -2,11 +2,11 @@
 
 The C++ runtime's stream library (`_IO_*`), from the libstdc++-v2 of the game's toolchain. These
 are libio files of GCC 2.95.3, unchanged, compiled the way the game's copy was; they are
-not decompiled code. 293 functions match (`config/decompiled.txt`). C++ (202, with the
+not decompiled code. 294 functions match (`config/decompiled.txt`). C++ (202, with the
 inline functions of the headers that these files emit out of line): streambuf.cc,
 filebuf.cc, stdiostream.cc, isgetline.cc, isscan.cc, sbscan.cc, ioassign.cc,
-stdstreams.cc and the static initialisers of stdstrbufs.cc and streambuf.cc. C (91): all of genops.c (43),
-fileops.c (17) and floatconv.c but one (21), `_IO_vfscanf` and its `__sccl`, and
+stdstreams.cc and the static initialisers of stdstrbufs.cc and streambuf.cc. C (92): all of genops.c (43),
+fileops.c (17) and floatconv.c (22), `_IO_vfscanf` and its `__sccl`, and
 filedoalloc.c, iopadn.c, iogetline.c, ioseekoff.c, ioseekpos.c, outfloat.c, ioungetc.c,
 iogetc.c, ioputc.c.
 
@@ -28,11 +28,8 @@ iogetc.c, ioputc.c.
 - `gccinc/stddef.h` (newlib's stand-in) has GCC's C++ branches for these files: `NULL` is
   `__null`, no `wchar_t` typedef.
 
-Not matching:
-- `_IO_strtod` (317/978 instructions, the same kind of difference as newlib's `_strtod_r`);
-- `istream::gets` and `ostdiostream::buffered` match (tools/match.py) but are not listed: the exception-frame data
-  (`__FRAME_BEGIN__`) starts right after each at an address that is not 8-aligned, and the
-  function's object is padded over its first word.
+`istream::gets` matches (tools/match.py) but is not listed: the exception-frame data (`__FRAME_BEGIN__`) starts right
+after it at an address that is not 8-aligned, and the function's object is padded over its first word.
 
 The other C++ files (fstream, strstream, iomanip, ioextend...) have no function in the game.
 

@@ -4,7 +4,7 @@ The game's toolchain is Sony's ee-gcc `2.96-ee-001003`: a GCC development snapsh
 3 October 2000, not a release. Its runtime library is the text GCC's own history has on that
 date. These files are from commit `7e51098e709b1248a2334b7a19b6d27e6ce88cfc` (2000-10-03
 20:19 UTC) of https://github.com/gcc-mirror/gcc, unchanged, compiled the way that build compiled
-them; they are not decompiled code. 286 functions match (`config/decompiled.txt`).
+them; they are not decompiled code. 292 functions match (`config/decompiled.txt`).
 The downloaded set (50 files, 694,593 bytes) and its sha256 sums are in
 `build/gcc-20001003-dl/SHA256SUMS` on the build server. Licence: GPL with the runtime exceptions
 stated in the files (`COPYING`).
@@ -16,15 +16,15 @@ stated in the files (`COPYING`).
   dp-bit.c`...), under the "GOFAST" names of `gcc/config/mips/t-elf` (`dpadd`, `dptoli`...).
   `dp-bit.c`/`fp-bit.c` are the files t-elf generates (a few `#define`s, then fp-bit.c: ours
   include it); `_addsub_df.c`... define the macros and include those.
-- **`gcc/libgcc2.c`** (24 functions): the 64-bit arithmetic (`__muldi3`, `__divdi3`,
+- **`gcc/libgcc2.c`** (37 functions): the 64-bit arithmetic (`__muldi3`, `__divdi3`,
   `__moddi3`, `__udivdi3`, `__umoddi3`, `__floatdidf`, `__floatdisf`, `__fixdfdi`, `__fixsfdi`,
   `__fixunsdfdi`, `__fixunssfdi`), `__main`, and of the exception runtime (`_eh.c`)
   `__terminate`, `__throw_type_match`, `__get_eh_context`, `__get_eh_info`,
   `init_reg_size_table`, `eh_context_static`, `__eh_alloc`, `__eh_free`,
   `__get_dynamic_handler_chain`, `__sjpopnthrow`, `find_exception_handler`, `copy_reg`...
   One object per function (`_muldi3.c`: `#define L_muldi3`, `#include "libgcc2.c"`).
-- **`gcc/frame-dwarf2.c`** (16 functions): the unwinder's FDE tables.
-- **`gcc/cp`** (101 functions): `tinfo.cc` and `tinfo2.cc` (RTTI, `dynamic_cast`, the
+- **`gcc/frame-dwarf2.c`** (19 functions): the unwinder's FDE tables.
+- **`gcc/cp`** (103 functions): `tinfo.cc` and `tinfo2.cc` (RTTI, `dynamic_cast`, the
   `__tf*` functions), `exception.cc`, `new.cc`, and `new1.cc`/`new2.cc` through `opnew.cc`,
   `opvnew.cc`, `opdel.cc`, `opvdel.cc` (one operator per object, as `gcc/cp/Make-lang.in`).
 - **`libio/iostream.cc`** (119 functions): compiled like `../libio-2.95.3`, with its headers.
@@ -60,15 +60,13 @@ stated in the files (`COPYING`).
 - tools/eecc.py gives a function the exception-table entries its code refers to
   (`__builtin_new`), and splits link-once sections (the `__tf*` functions).
 
-## Not matching
+## Not GCC's text, and not listed
 
 - `__pack_d`, `__unpack_d`, `__pack_f`, `__unpack_f`, `dpmul`, `dpdiv`: Sony changed them for the
   R5900's FPU (no rounding, no denormals, single precision without NaN or infinity). They are
-  reconstructed by hand in `src/runtime/ee_fpbit.h`: the four pack/unpack functions match;
-  `dpmul` and `dpdiv` are drafts, three branch-likely bits away.
-- `__throw` (83 of 84 instructions) and `eh_context_specific` (33 of 34): one branch-likely bit
-  each; `__sjthrow` (72 of 88).
+  decompiled and match: the first four in `src/runtime` (`ee_fpbit.h`), the other two in `dpmul.c`
+  and `dpdiv.c` here.
 - `operator new[](size_t, void *)` matches but is not listed: it is the last function of
   `.text`, which tools/gen_config.py cannot cut out.
 
-Do not edit these files to change the code they compile to.
+Do not edit GCC's files to change the code they compile to.
