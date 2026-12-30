@@ -1285,3 +1285,12 @@ inline of its own (`area(r)`).
 
 - **A constant in a local variable is not the same as the literal** (`int rows = 3`): declared at the top, the first cse pass does not know it at a loop further down. A test at the loop's entry then lives longer, and addresses are not shared (drawNewQuickSpellMenu).
 - **Everything behind a new function sits too low in the build**: retail has data between two functions, often a file name. Name it in config/static_funcs.txt (`unk_<address>`, "after <function>"). tools/match.py cannot see this, only the full build does.
+
+- **The game's times come from a frame-rate constant.** Europe runs at 50 pictures a second, and its numbers show how the source was written: in `Player::drinkPotion` 240, 120 and 0.49999999 are 200, 100 and 0.59999996
+  there, so they are 4 s, 2 s and `30 * (1/60)`; 1/480 is `0.125 * (1/60)`. `Web::run` has 1/60 and 30 against 1/50 and 25. Put 50 for 60 before a draft is compared with Europe.
+
+- **What Europe says about open drafts** (all measured on 2026-12-30; none is solved by it yet):
+  - `shopInventoryGridRun`: `mode = 2` stands in the slot of the call *before* msgInventoryGridDropItem in Europe, and nothing separates the two calls there. The empty macro of the draft is a stand-in for something else.
+    Without it the code after the slot has Europe's order of loads (stoneColumn early), but the USA build then has `mode` too early.
+  - `Vehicle::getNewRotAndPos`: the pointer to `spin` is taken after the three additions, not before (retail adds through `this` and uses the pointer only for changeOrientation). Left: `up` is set too early.
+  - `Player::drinkPotion`, `Web::run`, `wallAndObjectSteering`, `gameBuildCollisionPlanes`, `spawn`, `drawTrails`: Europe differs from the draft in the same instructions as the USA build, so the source differs, not the registers' luck.
