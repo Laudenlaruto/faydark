@@ -663,12 +663,25 @@ sceSifServeData *sceSifGetNextRequest(sceSifQueueData *qd)
     return sd;
 }
 
-#ifdef NONMATCHING
-/* 103 of 109: retail keeps sd->client in a0 and the command number in v1 where this gives v0/v1. */
+/* the request-end packet as a type of its own: through the union every field may overlap every load, and retail reads
+   sd->client ahead of the store of cid */
+typedef struct {
+    sceSifCmdHdr chdr;
+    u_int rec_id;               /* 0x10 */
+    void *pkt_addr;             /* 0x14 */
+    u_int rpc_id;               /* 0x18 */
+    sceSifClientData *cl;       /* 0x1C */
+    u_int cid;                  /* 0x20 */
+    sceSifServeData *sd;        /* 0x24 */
+    void *buf;                  /* 0x28 */
+    void *cbuf;                 /* 0x2C */
+    int pad[4];
+} sif_end_pkt;
+
 void sceSifExecRequest(sceSifServeData *sd)
 {
     sceSifDmaData dma[2];
-    sif_rpc_pkt *e;
+    sif_end_pkt *e;
     void *rec;
     int size, n, i;
     u_int r;
@@ -683,12 +696,12 @@ void sceSifExecRequest(sceSifServeData *sd)
         sceSifWriteBackDCache(rec, size);
     DIntr();
     if (sd->rid & 4)
-        e = _sceRpcGetFPacket2(&_rpc, sd->rid >> 16);
+        e = (sif_end_pkt *)_sceRpcGetFPacket2(&_rpc, sd->rid >> 16);
     else
-        e = _sceRpcGetFPacket(&_rpc);
+        e = (sif_end_pkt *)_sceRpcGetFPacket(&_rpc);
     EIntr();
-    e->u.end.cid = 0x8000000A;
-    e->u.end.cl = sd->client;
+    e->cid = 0x8000000A;
+    e->cl = sd->client;
     if (sd->rmode) {
         while (!sceSifSendCmd(0x80000008, e, sizeof(*e), rec, sd->receive, size))
             ;
@@ -718,7 +731,6 @@ void sceSifExecRequest(sceSifServeData *sd)
             ;
     } while (r == 0);
 }
-#endif
 
 void sceSifRpcLoop(sceSifQueueData *qd)
 {

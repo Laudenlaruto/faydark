@@ -160,7 +160,9 @@ int ALG_ErrorCode(int error)
     case 258:
     case 259:
     case 260:
+      return (AE_INPUT_DATA);
     case 261:
+      return (AE_INPUT_DATA);
     case 266:
       return (AE_INPUT_DATA);
     case 1001:

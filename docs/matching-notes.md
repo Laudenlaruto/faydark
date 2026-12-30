@@ -1282,3 +1282,6 @@ inline of its own (`area(r)`).
 - **The address of a Point3 temporary in or out of a loop**: `Point3 d(a.x - b.x, a.y - b.y, a.z - b.z);` gives the address a shorter life than `Point3 d = a - b;`, so the loop pass decides differently (routeDistance).
 
 - **A second build tells two exact forms apart.** Compile the retail source with -G0 and compare it with the European executable (SLES_523.25). A form that is exact in retail and not there is probably not the original one (routeMakeLattice, subfontPrintu, routePlot).
+
+- **A constant in a local variable is not the same as the literal** (`int rows = 3`): declared at the top, the first cse pass does not know it at a loop further down. A test at the loop's entry then lives longer, and addresses are not shared (drawNewQuickSpellMenu).
+- **Everything behind a new function sits too low in the build**: retail has data between two functions, often a file name. Name it in config/static_funcs.txt (`unk_<address>`, "after <function>"). tools/match.py cannot see this, only the full build does.

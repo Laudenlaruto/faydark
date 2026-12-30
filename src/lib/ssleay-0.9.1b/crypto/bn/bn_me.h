@@ -63,6 +63,7 @@ int	BN_default_init(void);
 BN_BNME *BN_get_default_exp_table(void);
 int	BN_gen_exp_bits(BIGNUM *a, unsigned char **out, int mode, BN_CTX *ctx);
 int	BN_gen_exp_string(unsigned char *out, BIGNUM *a, int window);
+void bn_zexpand(BIGNUM *a, int words);
 void	bn_from_montgomery_words(BN_ULONG *r, BN_ULONG *nd, BN_ULONG *mod, int n, BN_ULONG n0);
 int	BN_MONT_CTX_set_word(BN_MONT_CTX *mont, BIGNUM *mod, BN_CTX *ctx);
 BN_ULONG BN_mod_inverse_word(BN_ULONG n);

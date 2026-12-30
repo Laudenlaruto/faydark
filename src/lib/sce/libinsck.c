@@ -15,11 +15,12 @@ struct SemaParam {
 };
 
 /* a heap cell: the busy and free lists are both kept in address order */
-typedef struct cell {
-    struct cell *next;          /* 0x00 */
-    struct cell *prev;          /* 0x04 */
+typedef struct cell cell;       /* first: `struct cell *` inside the structure would not alias the `cell *` list heads */
+struct cell {
+    cell *next;                 /* 0x00 */
+    cell *prev;                 /* 0x04 */
     u_int size;                 /* 0x08: bytes after the header */
-} cell;
+};
 
 typedef struct {
     int reserved;
@@ -194,12 +195,31 @@ static void my_free(void *p)
     sceInsockFreeFunction(p);
 }
 
-#ifdef NONMATCHING
-/* 47 of 84 aligned. */
+/* takes a cell out of its list */
+#define UNLINK_CELL(c, head, tail)          \
+    {                                       \
+        cell *next = (c)->next;             \
+        cell *prev = (c)->prev;             \
+                                            \
+        if (next)                           \
+            next->prev = prev;              \
+        else                                \
+            tail = prev;                    \
+    }                                       \
+    {                                       \
+        cell *next = (c)->next;             \
+        cell *prev = (c)->prev;             \
+                                            \
+        if (prev)                           \
+            prev->next = next;              \
+        else                                \
+            head = next;                    \
+    }
+
 static void *mem_alloc(size_t size)
 {
     cell *b, *c;
-    u_int rest;
+    u_int rest, avail;
 
     size = (size + 3) & ~3;
     for (c = free_head; c; c = c->next) {
@@ -208,7 +228,8 @@ static void *mem_alloc(size_t size)
     }
     if (c == 0)
         return 0;
-    rest = c->size - sizeof(cell) - size;
+    avail = c->size - sizeof(cell);
+    rest = avail - size;
     b = c;
     if (rest) {
         c = (cell *)((char *)b + (size + sizeof(cell)));
@@ -223,14 +244,7 @@ static void *mem_alloc(size_t size)
         else
             free_head = c;
     } else {
-        if (b->next)
-            b->next->prev = b->prev;
-        else
-            free_tail = b->prev;
-        if (c->prev)
-            c->prev->next = c->next;
-        else
-            free_head = c->next;
+        UNLINK_CELL(c, free_head, free_tail);
     }
     c = NEXTCELL(c);
     if (busy_head == 0) {
@@ -253,23 +267,10 @@ static void *mem_alloc(size_t size)
     }
     return b + 1;
 }
-#endif
-
-#ifdef NONMATCHING
-/* 74 of 102 aligned. */
-#define UNLINK_CELL(p, head, tail)          \
-    if ((p)->next)                          \
-        (p)->next->prev = (p)->prev;        \
-    else                                    \
-        tail = (p)->prev;                   \
-    if ((p)->prev)                          \
-        (p)->prev->next = (p)->next;        \
-    else                                    \
-        head = (p)->next
 
 static void mem_free(void *p)
 {
-    cell *b, *x, *f;
+    cell *b, *x;
 
     if (p) {
         b = (cell *)p - 1;
@@ -293,18 +294,16 @@ static void mem_free(void *p)
                 free_head = b;
             free_tail = b;
         }
-        x = b->prev;
-        if (x && NEXTCELL(x) == b) {
-            x->size += b->size + sizeof(cell);
-            b = x;
+        if (b->prev && NEXTCELL(b->prev) == b) {
+            b->prev->size += b->size + sizeof(cell);
+            b = b->prev;
             if ((b->next = b->next->next))
                 b->next->prev = b;
             else
                 free_tail = b;
         }
-        x = b->next;
-        if (x && NEXTCELL(b) == x) {
-            b->size += x->size + sizeof(cell);
+        if (b->next && NEXTCELL(b) == b->next) {
+            b->size += b->next->size + sizeof(cell);
             if ((b->next = b->next->next))
                 b->next->prev = b;
             else
@@ -312,10 +311,7 @@ static void mem_free(void *p)
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
-/* 10 of 35 aligned: retail stores the list heads in this order, the compiler moves them. */
 int sceInsockInitMemory(void *ptr, u_int size)
 {
     cell *c = ptr;
@@ -324,23 +320,20 @@ int sceInsockInitMemory(void *ptr, u_int size)
     if (mis) {
         if (size < mis)
             return -1;
-        size -= mis;
         c = (cell *)((char *)c + mis);
+        size -= mis;
     }
     if (size < sizeof(cell))
         return -1;
-    free_head = c;
-    free_tail = c;
+    free_tail = free_head = c;
     c->prev = 0;
     c->next = 0;
-    cell_hi = (cell *)((char *)c + size);
+    c->size = size - sizeof(cell);
+    cell_hi = (cell *)((char *)(cell_lo = c) + size);
     sceInsockMallocFunction = mem_alloc;
     sceInsockFreeFunction = mem_free;
-    c->size = size - sizeof(cell);
-    cell_lo = c;
     return 0;
 }
-#endif
 
 void *sceInsockSetMallocFunction(void *(*func)(size_t))
 {

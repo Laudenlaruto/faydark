@@ -436,7 +436,12 @@ int pk_rsa_public_decrypt_sslc(PK_CTX *ctx, int op, unsigned char *out, int *out
 	BN_init(&b);
 	rsa=RSA_DATA(ctx);
 	size=BN_num_bytes(&(rsa->n));
-	if ((max < size) || (size < inl))
+	if (max < size)
+		{
+		ret=1;
+		goto end;
+		}
+	if (size < inl)
 		{
 		ret=1;
 		goto end;
@@ -448,7 +453,8 @@ int pk_rsa_public_decrypt_sslc(PK_CTX *ctx, int op, unsigned char *out, int *out
 	if (ret != 0) goto end;
 	n=BN_bn2bin(&b,out);
 	if (size < n) goto end;
-	ret=PAD_CHECK_1(rsa)(out,outl,out,n,size,arg);
+	if ((ret=PAD_CHECK_1(rsa)(out,outl,out,n,size,arg)) != 0) goto end;
+	ret=0;
 end:
 	if (bn_ctx != NULL) BN_CTX_free(bn_ctx);
 	BN_free(&b);

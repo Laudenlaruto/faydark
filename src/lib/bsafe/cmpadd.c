@@ -28,9 +28,10 @@ int CMP_Add(CMPInt *a, CMPInt *b, CMPInt *sum)
   for (i = 0; i < shorterLen; i++) {
     word = *shorter + *longer++;
     *value = word + carry;
-    carry = 0;
     if (word < *shorter++ || *value < word)
       carry = 1;
+    else
+      carry = 0;
     value++;
   }
   for (; i < longerLen; i++) {
@@ -101,7 +102,7 @@ int CMP_AddInPlace(CMPInt *a, CMPInt *b)
 
 int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *difference)
 {
-  int status, i, aLen, bLen, borrow;
+  int status, i, j, aLen, bLen, borrow;
   CMPWord *aValue, *bValue, *value;
 
   bLen = b->length;
@@ -136,9 +137,9 @@ int CMP_Subtract(CMPInt *a, CMPInt *b, CMPInt *difference)
     difference->length = aLen;
   }
   else {
-    for (; i < aLen; i++) {
-      value[i] = aValue[i] - borrow;
-      borrow = aValue[i] < value[i];
+    for (j = i; j < aLen; j++) {
+      value[j] = aValue[j] - borrow;
+      borrow = aValue[j] < value[j];
     }
     if (borrow)
       return (CMP_ERR_NEGATIVE_RESULT);

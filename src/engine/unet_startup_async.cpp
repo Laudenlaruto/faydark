@@ -40,9 +40,8 @@ extern char hostname[];
 extern char cd_0118E740[];
 extern void *net_buf;
 
-#ifdef NONMATCHING
-// 40/41 aligned: retail copies the thread's number to another register first (0x0101C8D4).
-void unet_startup_async()
+// Gives -1 when there is no thread. Without a fault it returns nothing: retail leaves $v0 as it is (0x0101C904).
+int unet_startup_async()
 {
     if (!net_ready) {
         ThreadParam parameters;
@@ -52,12 +51,10 @@ void unet_startup_async()
         parameters.entry = unet_startup_thread;
         parameters.initPriority = 10;
         parameters.stack = (void *)(((stack + 15) >> 4) << 4);
-        int thread = CreateThread(&parameters);
-        unet_startup_thread_id = thread;
-        if (thread != -1) {
-            StartThread(thread, 0);
-            ChangeThreadPriority(unet_startup_thread_id, 1);
-        }
+        unet_startup_thread_id = CreateThread(&parameters);
+        if (unet_startup_thread_id == -1)
+            return -1;
+        StartThread(unet_startup_thread_id, 0);
+        ChangeThreadPriority(unet_startup_thread_id, 1);
     }
 }
-#endif

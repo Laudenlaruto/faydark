@@ -194,12 +194,13 @@ int scePadEnd(void)
 }
 
 #ifdef NONMATCHING
-/* 103 of 121: the code is right. Retail copies addr into the loop pointer before the "already open" test and
- * loads buffer[5] and the DMA record's address before the first of the last six stores; a greedy search over
- * their order did not reach it. */
+/* 116 of 121 aligned: only the place of the load of buffer[5] and of the store to iopaddr. Retail's order (the count's store
+ * between those of open and dmaid, dmaid before iopaddr) needs the scheduler to see a possible overlap between *dma and
+ * PadInfo; here it knows the two arrays apart. All 1,680 orders of the last statements tried. */
 int scePadPortOpen(int port, int slot, void *addr)
 {
     pad_data *p;
+    pad_dma *d;
     int i;
 
     if ((u_int)addr & 0x3f) {
@@ -207,19 +208,20 @@ int scePadPortOpen(int port, int slot, void *addr)
             scePrintf(D_0047B478, addr);
         return 0;
     }
-    p = addr;
     if (PadInfo[port][slot].open == 1) {
         if (isWarning)
             scePrintf(D_0047B4A8, port, slot);
         return 0;
     }
+    p = addr;
     for (i = 0; i < 2; i++) {
-        p[i].frame = 0;
-        p[i].state = 5;
-        p[i].reqState = 2;
-        p[i].pad67 = 0;
-        memset(p[i].data, 0xff, 32);
-        p[i].length = 0;
+        p->frame = 0;
+        p->state = 5;
+        p->reqState = 2;
+        p->pad67 = 0;
+        memset(p->data, 0xff, 32);
+        p->length = 0;
+        p++;
     }
     buffer[0] = 1;
     buffer[1] = port;
@@ -227,12 +229,13 @@ int scePadPortOpen(int port, int slot, void *addr)
     buffer[4] = (int)addr;
     if (CALL() < 0)
         return 0;
+    d = &dma_iop_data[port][slot];
     PadInfo[port][slot].open = 1;
     PadInfo[port][slot].pdata = addr;
-    PadInfo[port][slot].dma = &dma_iop_data[port][slot];
-    PadInfo[port][slot].dma->count = 0;
-    PadInfo[port][slot].dmaid = 0;
+    PadInfo[port][slot].dma = d;
+    d->count = 0;
     PadInfo[port][slot].iopaddr = buffer[5];
+    PadInfo[port][slot].dmaid = 0;
     return buffer[3];
 }
 #endif

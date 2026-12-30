@@ -322,10 +322,10 @@ BN_MONT_CTX *in_mont;
 	{
 	BN_ULONG *table[16];
 	unsigned char *exp=NULL;
-	int ret=0,i,c,zeros,n,start,num,window;
+	int ret=0,i,j,c,zeros,n,start,num;
 	BIGNUM *val,*tmp2,*xx,*tmp,*aa;
 	BN_MONT_CTX *mont;
-	BN_ULONG *t,*t2,*x,*np,n0;
+	BN_ULONG *t,*t2,*x,*np,*rp,n0;
 
 	if (!(m->d[0] & 1)) return(0);
 	start=ctx->tos;
@@ -357,7 +357,7 @@ BN_MONT_CTX *in_mont;
 	BN_gen_exp_bits(p,&exp,0,ctx);
 	ctx->tos++;
 	num=exp[3];
-	window=(2*BN_BITS2+exp[2]-1)/exp[2];	/* bytes for a word of p */
+	j=(2*BN_BITS2+exp[2]-1)/exp[2];	/* bytes for a word of p */
 	exp+=4;
 	n=mont->N.top;
 
@@ -378,7 +378,7 @@ BN_MONT_CTX *in_mont;
 		bn_zexpand(aa,n);
 		}
 
-	i=num*n+(p->top*window+5)/4;
+	i=num*n+(p->top*j+5)/4;
 	val= &(ctx->bn[ctx->tos++]);
 	tmp2= &(ctx->bn[ctx->tos++]);
 	xx= &(ctx->bn[ctx->tos++]);
@@ -389,24 +389,25 @@ BN_MONT_CTX *in_mont;
 	bn_wexpand(xx,n*2);
 	bn_wexpand(val,i);
 	bn_wexpand(tmp,n*2);
+	n0=mont->n0;
+	np=mont->N.d;
+	rp=mont->RR.d;
 	table[0]=val->d;
 	t=tmp->d;
 	t2=tmp2->d;
 	x=xx->d;
-	np=mont->N.d;
-	n0=mont->n0;
 
-	bn_mul_normal(t,aa->d,n,mont->RR.d,n);
+	bn_mul_normal(t,aa->d,n,rp,n);
 	bn_from_montgomery_words(table[0],t,np,n,n0);
 	if (num > 1)
 		{
 		bn_sqr_normal(t,table[0],n,t2);
 		bn_from_montgomery_words(t2,t,np,n,n0);
-		for (i=1; i<num; i++)
+		for (j=1; j<num; j++)
 			{
-			table[i]=table[i-1]+n;
-			bn_mul_normal(t,table[i-1],n,t2,n);
-			bn_from_montgomery_words(table[i],t,np,n,n0);
+			table[j]=table[j-1]+n;
+			bn_mul_normal(t,table[j-1],n,t2,n);
+			bn_from_montgomery_words(table[j],t,np,n,n0);
 			}
 		}
 
@@ -415,7 +416,7 @@ BN_MONT_CTX *in_mont;
 	memcpy(x,table[c>>1],n*sizeof(BN_ULONG));
 	while (zeros != 0)
 		{
-		for (i=0; i<zeros; i++)
+		for (j=0; j<zeros; j++)
 			{
 			bn_sqr_normal(t,x,n,t2);
 			bn_from_montgomery_words(x,t,np,n,n0);
@@ -439,8 +440,8 @@ BN_MONT_CTX *in_mont;
 			}
 		}
 zero:
-	for (i=n; i<n*2; i++)
-		x[i]=0;
+	for (j=n; j<n*2; j++)
+		x[j]=0;
 	bn_from_montgomery_words(rr->d,x,np,n,n0);
 end:
 	rr->top=n;

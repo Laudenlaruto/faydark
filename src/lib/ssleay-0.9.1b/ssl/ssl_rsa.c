@@ -219,7 +219,7 @@ CERT *c;
 EVP_PKEY *pkey;
 	{
 	EVP_PKEY *pktmp;
-	int i,ok=0,bad=0;
+	int i,bad=0;
 
 	i=ssl_cert_type(NULL,pkey);
 	if (i < 0)
@@ -240,7 +240,7 @@ EVP_PKEY *pkey;
 		if ((pkey->type == EVP_PKEY_RSA) &&
 			(RSA_flags(pkey->pkey.rsa) &
 			 RSA_METHOD_FLAG_NO_CHECK))
-			 ok=1;
+			 bad=0;
 		else
 #endif
 			if (!SSLCERT_check_private_key(c->pkeys[i].x509,pkey))
@@ -251,24 +251,24 @@ EVP_PKEY *pkey;
 					SSL_PKEY_DH_DSA:SSL_PKEY_DH_RSA;
 
 				if (c->pkeys[i].x509 == NULL)
-					ok=1;
+					bad=0;
 				else
 					{
 					if (!SSLCERT_check_private_key(
 						c->pkeys[i].x509,pkey))
 						bad=1;
 					else
-						ok=1;
+						bad=0;
 					}
 				}
 			else
 				bad=1;
 			}
 		else
-			ok=1;
+			bad=0;
 		}
 	else
-		ok=1;
+		bad=0;
 
 	if (bad)
 		{

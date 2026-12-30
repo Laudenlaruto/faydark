@@ -20,9 +20,10 @@ inline float distance2(const Point3 &a, const Point3 &b)
 }
 
 #ifdef NONMATCHING
-// NONMATCHING: 275 of 278, same size and frame. All registers are right as long as `now` dies early enough: with `f38 = now + 30` behind breakWeb() (as
-// retail has it, 0x20e3e0) `now` lives 177 instructions against 174 of `i`, both have 7 uses, and GCC gives `i` the better register ($s2). Here the sum
-// stands in front of the call, so only that addiu is in the wrong place. Wanted: what makes `now` live 4 instructions less, or used once more.
+// NONMATCHING: 277 of 278, same size, frame and registers. Left: retail takes the address of the argument's copy (sp+0x10, 0x20e0ac) before that of
+// `from`. The writes of f38 in both arms give `now` its eighth use, and with it $s2 (retail has them merged at 0x20e3e0). With plain `from`
+// for `*here` the order of the two addresses is retail's, but GCSE then keeps this+0x10 in two registers: one for the
+// block copies, one for the loads in distance2 (52 rows).
 // It flies on, three steps a frame; on the ground, or at something that is no creature, it becomes a trap. Whom it catches it pulls to p until it tears.
 void Web::run(Point3 p, int now)
 {
@@ -73,11 +74,12 @@ void Web::run(Point3 p, int now)
             from = ((GameObject *)target.first->object)->pos;
             from.z += ((GameObject *)target.first->object)->height * 0.5f;
             if (f38 < now && (((GameObject *)target.first->object)->flags & 0x40) && ((Player *)target.first->object)->action == PLAYER_ATTACKING) {
-                int next = now + 30;
-                active--;
-                if (!active)
+                if (--active) {
+                    f38 = now + 30;
+                } else {
                     breakWeb();
-                f38 = next;
+                    f38 = now + 30;
+                }
             }
         } else if (f0C) {
             breakWeb();

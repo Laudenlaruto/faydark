@@ -62,7 +62,7 @@ int lgCodecOpen(int id, int *out)
 
 #ifdef NONMATCHING
 /* NONMATCHING 102/116 aligned (112 instructions): retail has the block for "nothing to do" twice (0x2EB528, 0x2EB54C), ours merges them; and the
-   registers of `step` and `left` are changed over ($s2, $s3), as those of `out` and `left` in lgFrameEncode, the mirror image, below. */
+   registers of `step` and `left` are changed over ($s2, $s3). */
 /* Feeds `inlen` bytes of PCM into the frame buffer `buf`, calling `cb` for every completed frame of `frame` samples. */
 int lgFrameDecode(char *in, int inlen, char *out, int *outlen, char *buf, int bufsize, int *fill, int ch,
                   int frame, int (*cb)(char *, char *, int), int cbarg)
@@ -112,15 +112,14 @@ int lgFrameDecode(char *in, int inlen, char *out, int *outlen, char *buf, int bu
 }
 #endif
 
-#ifdef NONMATCHING
 extern int printf(const char *fmt, ...);
 
-/* NONMATCHING 109/121, same size: only the registers of `out` and `left` are changed over (retail $s2, $s3). */
 /* Splits `inlen` bytes of PCM into frames of `frame` samples, calling `cb` for every completed frame. */
 int lgFrameEncode(char *in, int inlen, char *out, int *outlen, char *buf, int bufsize, int *fill, int frame,
                   int ch, int (*cb)(char *, char *, int), int cbarg)
 {
     int n = 0;
+    char *dst = out;
     int cap, samples, frames, left, c;
 
     if (in == 0 || out == 0 || (inlen & 1)) {
@@ -152,8 +151,8 @@ int lgFrameEncode(char *in, int inlen, char *out, int *outlen, char *buf, int bu
             left -= c;
             *fill += c;
             if (*fill == frame) {
-                n += cb(buf, out, cbarg);
-                out += ch;
+                n += cb(buf, dst, cbarg);
+                dst += ch;
                 *fill = 0;
                 memset(buf, 0, bufsize);
             } else {
@@ -164,7 +163,6 @@ int lgFrameEncode(char *in, int inlen, char *out, int *outlen, char *buf, int bu
     }
     return 0;
 }
-#endif
 
 int lgCodecEncode(int *c, int a1, int a2, int a3, int *a4)
 {

@@ -44,6 +44,7 @@ int KI_PKCS_RSAMultiPrimePrivate(B_KEY_INFO_TYPE **infoType)
 int KIT_PKCS_RSAPrivateAddInfo(B_KEY *key, A_PKCS_RSA_PRIVATE_KEY *info)
 {
   A_PKCS_RSA_MULTI_PRIME_PRIVATE_KEY multiPrime;
+  ITEM *prime = info->prime, *primeExponent = info->primeExponent, *coefficient = &info->coefficient;
 
   multiPrime.modulus.data = info->modulus.data;
   multiPrime.modulus.len = info->modulus.len;
@@ -52,9 +53,9 @@ int KIT_PKCS_RSAPrivateAddInfo(B_KEY *key, A_PKCS_RSA_PRIVATE_KEY *info)
   multiPrime.privateExponent.data = info->privateExponent.data;
   multiPrime.privateExponent.len = info->privateExponent.len;
   multiPrime.primeCount = 2;
-  multiPrime.prime = info->prime;
-  multiPrime.primeExponent = info->primeExponent;
-  multiPrime.coefficient = &info->coefficient;
+  multiPrime.prime = prime;
+  multiPrime.primeExponent = primeExponent;
+  multiPrime.coefficient = coefficient;
   return (KIT_PKCS_RSAMultiPrimeAddInfo(key, &multiPrime));
 }
 

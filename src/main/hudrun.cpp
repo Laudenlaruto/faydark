@@ -1,5 +1,4 @@
 // main/hudMsgCallback's runHUD, in a file of its own (see playeritemscan.cpp).
-#ifdef NONMATCHING
 #include "pad.h"
 #include "net.h"
 #include "inventory.h"
@@ -49,6 +48,22 @@ void drawNewestQuickSpellMenu(int p, int a, int b, char c, long d);
 
 inline bool cameraFollows() { return gameCam->f34 == 1; }
 
+// A colour from its parts, red in the low byte.
+static inline unsigned int rgba(int r, int g, int b, int a) { return (a << 24) | (b << 16) | (g << 8) | r; }
+
+// Moves the opacity of icon `i`: up while its timer is above `in`, down once it is below `out`, between 0 and 128.
+static inline void fadeIcon(int p, int i, int in, int out)
+{
+    if (fadeTimer[p][i] > in)
+        iconAlpha[p][i - 3] += 4;
+    if (fadeTimer[p][i] < out)
+        iconAlpha[p][i - 3] -= 4;
+    if (iconAlpha[p][i - 3] < 0)
+        iconAlpha[p][i - 3] = 0;
+    else if (iconAlpha[p][i - 3] > 128)
+        iconAlpha[p][i - 3] = 128;
+}
+
 // The part of a bar that a potion will still fill, no further than the window of the player reaches.
 #define DRAW_POOL(bar, now, max, pool, y0, y1, color) \
     if ((pool) > 0.0f) { \
@@ -79,11 +94,6 @@ inline bool cameraFollows() { return gameCam->f34 == 1; }
 
 #define COLOR(r, g, b, a) (((b) | (((r) << 16) | ((g) << 8))) | ((a) << 24))
 
-// Draft, 913 of 923 aligned: only the choice of the number beside the icons is left (0x1c313c..0x1c318c). In the loop over the icons there is no variable for the
-// timer; the number is chosen with one variable that holds 4 and then 5 (retail loads both into v0 there and leaves them in the loop, while the same
-// constants of the other tests are moved in front of it). With `n = 0` straight in front of the test of 6 GCC puts it into the branch's slot and the
-// registers of the function change; retail has `li v0,4` in the slot, as if a test had stood between the two that was dropped late. Any test that stays in
-// the loop until then gives the rest of the function; here it is `i >= 3` once more, which leaves a branch that retail does not have.
 // The status bar of player `p`: health, experience and mana as bars (what a potion will still give in a paler colour), the name, the
 // level and, while points are left to spend, its glow; then the icons that fade in and out above it, with the potions left.
 void runHUD(int p)
@@ -215,29 +225,17 @@ void runHUD(int p)
             }
             if (i == 6 || i == 4 || i == 5) {
                 if (i >= 3) {
-                    int late = 81;
-                    if (fadeTimer[p][i] > late)
-                        iconAlpha[p][i - 3] += 4;
-                    if (fadeTimer[p][i] < 38)
-                        iconAlpha[p][i - 3] -= 4;
-                    if (iconAlpha[p][i - 3] < 0)
-                        iconAlpha[p][i - 3] = 0;
-                    else if (iconAlpha[p][i - 3] > 128)
-                        iconAlpha[p][i - 3] = 128;
-                    fontStart(smallFont, 4, (iconAlpha[p][i - 3] << 24) | 0x4080E4, -1);
+                    fadeIcon(p, i, 81, 38);
+                    int layer = 4;
+                    fontStart(smallFont, layer, rgba(0xE4, 0x80, 0x40, iconAlpha[p][i - 3]), -1);
                     int n = 0;
-                    if (i >= 3) {
-                        int kind = 4;
-                        if (i == 6) {
-                            if (player[p].equipped[8])
-                                n = player[p].equipped[8]->quantity;
-                        } else if (i == kind) {
-                            n = healthPotionsLeft[p];
-                        } else {
-                            kind = 5;
-                            if (i == kind)
-                                n = manaPotionsLeft[p];
-                        }
+                    if (i == 6) {
+                        if (player[p].equipped[8])
+                            n = player[p].equipped[8]->quantity;
+                    } else if (i == 4) {
+                        n = healthPotionsLeft[p];
+                    } else if (i == 5) {
+                        n = manaPotionsLeft[p];
                     }
                     if (n >= 0) {
                         char text[16];
@@ -245,7 +243,7 @@ void runHUD(int p)
                         fontPrint(ix + dx + 31, row * 27 + 81, text, 100000);
                         fontEnd();
                         int c = glare + 103;
-                        textureDrawColor(globalIcons[icon], ix + dx, row * 27 + 82, 4, COLOR(c, c, c, iconAlpha[p][i - 3]));
+                        textureDrawColor(globalIcons[icon], ix + dx, row * 27 + 82, layer, COLOR(c, c, c, iconAlpha[p][i - 3]));
                     }
                 }
             } else {
@@ -259,4 +257,3 @@ void runHUD(int p)
     }
     drawNewestQuickSpellMenu(p, 0, 0, 0, 0);
 }
-#endif

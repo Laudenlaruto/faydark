@@ -247,6 +247,7 @@ int CMP_CMPWordToCMPInt(CMPWord word, CMPInt *number)
 int CMP_PowerOfTwo(int exponent, CMPInt *number)
 {
   int status, word, shift;
+  CMPWord bit;
 
   if (exponent < 0)
     return (260);
@@ -258,7 +259,8 @@ int CMP_PowerOfTwo(int exponent, CMPInt *number)
   }
   number->length = word + 1;
   T_memset((POINTER)number->value, 0, word * sizeof(CMPWord));
-  number->value[word] = (CMPWord)1 << shift;
+  bit = (CMPWord)1 << shift;
+  number->value[word] = bit;
   return (0);
 }
 

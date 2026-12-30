@@ -181,6 +181,7 @@ func_012E72D0 0x012E72D0 0x90   # after OP_rsa_pkcs1_public_key_encode
 unk_012E7E74 0x012E7E74 0x64   # after ssl23_get_server_hello
 unk_012E8228 0x012E8228 0xA0   # after ssl23_write
 unk_012E9E60 0x012E9E60 0x68   # after ssl_rsa_public_encrypt
+unk_012F0988 0x012F0988 0x18   # after ssl_set_pkey
 unk_012EA610 0x012EA610 0x268   # after ssl2_shutdown
 unk_012EB4F0 0x012EB4F0 0xC8   # after ssl_verify_alarm_type
 unk_012EC608 0x012EC608 0x230   # after ssl3_alert_code

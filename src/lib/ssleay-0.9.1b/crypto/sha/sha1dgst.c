@@ -307,7 +307,8 @@ unsigned char *b;
 
 /* RSA's: the rounds are loops, and the variables move on after each step */
 #define SHA1_NEXT() \
-	E=D; D=C; C=ROTATE(B,30); B=A; A=T;
+	B=ROTATE(B,30); \
+	E=D; D=C; C=B; B=A; A=T;
 
 void sha1_block(c, W, num)
 SHA_CTX *c;
@@ -316,7 +317,7 @@ int num;
 	{
 	ULONG A,B,C,D,E,T;
 	ULONG X[16];
-	ULONG *next,*p,*xa,*xb,*xc,*xd;
+	ULONG *p,*xa,*xb,*xc;
 	int i;
 
 	A=c->h0;
@@ -327,7 +328,6 @@ int num;
 
 	for (;;)
 		{
-		next=W+16;
 		p=W;
 		for (i=0; i<16; i++)
 			{
@@ -335,22 +335,21 @@ int num;
 			SHA1_NEXT();
 			}
 		/* the words are read from W until they are in X */
-		xd=W;
+		xa=W;
 		for (i=16; i<20; i++)
 			{
-			if (i == 19) xd=X;
-			Xupdate(T,i,W,W,W,xd);
+			if (i == 19) xa=X;
+			Xupdate(T,i,W,W,W,xa);
 			T+=E+(ROTATE(A,5)+K_00_19)+F_00_19(B,C,D);
 			SHA1_NEXT();
 			}
-		xb=W;
-		xa=xb;
+		xa=xb=xc=W;
 		for (i=20; i<40; i++)
 			{
-			if (i == 24) W=X;
+			if (i == 24) xc=X;
 			if (i == 30) xb=X;
 			if (i == 32) xa=X;
-			Xupdate(T,i,xa,xb,W,X);
+			Xupdate(T,i,xa,xb,xc,X);
 			T+=E+(ROTATE(A,5)+K_20_39)+F_20_39(B,C,D);
 			SHA1_NEXT();
 			}
@@ -382,7 +381,7 @@ int num;
 		D=c->h3;
 		E=c->h4;
 
-		W=next;
+		W+=16;
 		}
 	}
 

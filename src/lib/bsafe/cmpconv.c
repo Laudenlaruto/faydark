@@ -139,14 +139,15 @@ int CMP_ConvertToMont(CMPInt *number, CMPInt *modulus, CMPInt *result)
 /* the next window of at most maxBits bits, from "position" down: how many bits it takes, zeros in front included, and its odd value */
 int CMP_GetBitsAtIndex(CMPInt *number, int position, int maxBits, int *bitCount, int *window)
 {
-  int word, shift, zeros;
+  int word, shift, zeros, available;
   CMPWord *value, bits;
 
   value = number->value;
   zeros = 0;
   word = position / CMP_WORD_SIZE;
   shift = position - word * CMP_WORD_SIZE;
-  bits = value[word] << (63 - shift);
+  bits = value[word];
+  bits <<= 63 - shift;
   word--;
   while (!(bits & CMP_TOP_BIT)) {
     position--;
@@ -165,12 +166,12 @@ int CMP_GetBitsAtIndex(CMPInt *number, int position, int maxBits, int *bitCount,
     else
       bits <<= 1;
   }
-  shift++;
-  if (shift < maxBits) {
+  available = shift + 1;
+  if (available < maxBits) {
     if (word >= 0)
-      bits |= value[word] >> shift;
+      bits |= value[word] >> available;
     else
-      maxBits = shift;
+      maxBits = available;
   }
   bits >>= CMP_WORD_SIZE - maxBits;
   while (!(bits & 1)) {

@@ -964,13 +964,7 @@ void msgHudAssignSpellBookSpell(int a, int b, int c, long d)
 
 extern const char D_0046A8E8[];         // "EmptySpellSlot": retail uses the text of drawNewestQuickSpellMenu, which was in the same file
 
-#ifdef NONMATCHING
-// Draft, 1 instruction left: the address of the quick spell in front of the loop (0x1c62ac) is `row + player` in retail, ours `player + row`.
-// g->quickSpell[row] there too gives that order, but then the address is shared with the step below, which retail works out again (0x1c6628,
-// 0x1c665c): 448 differ. Exact only with the address added up as integers in the step, *(char *)(row + (int)g + 0x5C1C). Tried as well: accessors
-// (by value, reference, pointer), helpers for the step, player[p], a nested struct, copies of g and row, casts of the element.
-// Draws player p's quick spell
-// menu: the three rows (the melee/ranged tag, then the two quick spells, with the buttons that cast them) under a highlight
+// Draws player p's quick spell menu: the three rows (the melee/ranged tag, then the two quick spells, with the buttons that cast them) under a highlight
 // whose alpha fades in while the menu is being used, scrolls the selected spell with the quick-spell step and draws a "?" while
 // the menu is not set up.
 void drawNewQuickSpellMenu(int p)
@@ -981,6 +975,7 @@ void drawNewQuickSpellMenu(int p)
     struct pad *pd = &pad[p];
     PlayerGold *g = &player[p];
     InventoryState *s = &quickSpellMenu[p];
+    int rows = 3;
     int moved = s->move == 0;
     int baseX = x1[p];
     int row = s->row - 1;
@@ -991,7 +986,7 @@ void drawNewQuickSpellMenu(int p)
             ((Player *)g->creature)->playerNewQuickToggle(pd);
         else
             ((Player *)g->creature)->playerNewQuickSpellToggle(pd);
-        updateCursor(p, 0, 3, 0, 0x14, (screenStruct *)s, 0);
+        updateCursor(p, 0, rows, 0, 0x14, (screenStruct *)s, 0);
     }
     if (s->move)
         moved++;
@@ -1003,10 +998,10 @@ void drawNewQuickSpellMenu(int p)
     if (menuAlpha[p] > 0) {
         rectangleDraw(baseX + dx + 0x13, s->rowY + 0x4A, baseX + dx + 0x8C, s->rowY + 0x5C, 1, ((menuAlpha[p] / 2) << 24) | 0x808080);
     }
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < rows; i++) {
         char text[0x20];
         fontStart(smallFont, 3, (menuAlpha[p] << 24) | 0x323C3C, -1);
-        int slot = (&g->f5C1C)[row];
+        int slot = g->quickSpell[row];
         bool filled = g->skillSlots[slot].skill != -1;
         unsigned short *label;
         if (i > 0) {
@@ -1029,7 +1024,7 @@ void drawNewQuickSpellMenu(int p)
             int w = fontStringSizeu(smallFont, textGetString(text), 1000000);
             fontPrintu(0x32, i * 0x15 + 0x46, label, 1000000);
             if (i > 0 && filled) {
-                PlayerGold::SkillSlot *k = &g->skillSlots[(&g->f5C1C)[row]];
+                PlayerGold::SkillSlot *k = &g->skillSlots[g->quickSpell[row]];
                 if ((signed char)k->kind == 4)
                     sprintf(text, "%c%c%c%c", hudGetButtonIcon(k->f50[0]), hudGetButtonIcon(k->f50[1]),
                             hudGetButtonIcon(k->f50[2]), hudGetButtonIcon(k->f50[3]));
@@ -1077,7 +1072,6 @@ void drawNewQuickSpellMenu(int p)
         fontEnd();
     }
 }
-#endif
 
 int hudGetButtonIcon(int button)
 {

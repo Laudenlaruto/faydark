@@ -74,9 +74,6 @@ void engineAddTask(void (*task)(), int priority, char *name, int flags);
 void mcHeartBeatRun(void);
 void mcHeartBeat(void);
 
-#ifdef NONMATCHING
-// NONMATCHING: 250 of 251 rows equal: only `addu v0,v1,v0` at 0x250430 has its two operands the other way round here (written as
-// size + bits, the result goes to another register).
 // Raises a size to n when it is smaller.
 static inline void growTo(int &most, int n)
 {
@@ -86,7 +83,7 @@ static inline void growTo(int &most, int n)
 void MC_Init(int disable)
 {
     char name[0x100];
-    int i, j, maxSize;
+    int i, j, n, maxSize;
 
     MCA_Init();
     disableMC = disable;
@@ -115,7 +112,8 @@ void MC_Init(int disable)
     for (i = 0; i < actCount; i++) {
         int sum = 0;
         for (j = 0; j < actLevelCount[i]; j++) {
-            allActs[i][j].size = (_3map$autoMapBitsSize + allActs[i][j].size + 1000) & ~0x7F;
+            n = allActs[i][j].size;
+            allActs[i][j].size = (n + _3map$autoMapBitsSize + 1000) & ~0x7F;
             if (maxSize < allActs[i][j].size) {
                 maxSize = allActs[i][j].size;
                 strcpy(name, allActs[i][j].name);
@@ -161,9 +159,9 @@ void MC_Init(int disable)
     if (MCA_Present && MCA_Formatted) {
         MCA_Cmd(6, (int)"debug.sht", 0, 0);
         MCA_Sync(&errorCondition);
-        if (MCA_LastDirCount != 0)
+        n = MCA_LastDirCount;
+        if (n != 0)
             MC_Debug = 1;
     }
     MCA_Slot = MCA_Port = -1;
 }
-#endif

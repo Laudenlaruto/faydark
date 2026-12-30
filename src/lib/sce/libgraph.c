@@ -61,8 +61,8 @@ typedef struct {
 #define SET_DISPFB(fbp, fbw, psm, dbx, dby) \
     ((u_long)(fbp) | ((u_long)(fbw) << 9) | ((u_long)(psm) << 15) | ((u_long)(dbx) << 32) | ((u_long)(dby) << 43))
 #define SET_DISPLAY(dx, dy, magh, magv, dw, dh) \
-    ((u_long)(dx) | ((u_long)(dy) << 12) | ((u_long)(magh) << 23) | ((u_long)(magv) << 27) | \
-     ((u_long)(dw) << 32) | ((u_long)(dh) << 44))
+    (((u_long)(magh) << 23) | ((u_long)(dh) << 44) | (u_long)(dx) | ((u_long)(dy) << 12) | ((u_long)(magv) << 27) | \
+     ((u_long)(dw) << 32))
 
 sceGsGParam *sceGsGetGParam(void);
 
@@ -166,15 +166,13 @@ static int checkModelVersion(void)
     return atoi(&buf[i - 9]) > 20010608;
 }
 
-#ifdef NONMATCHING
-/* Draft: the registers' values are right, the order the expressions are evaluated in is not yet retail's. */
+/* the horizontal magnification that fills the 2560 clocks of a line */
+#define MAGH(w) (((w) + 2559) / (w))
+
 void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short dx, short dy)
 {
     sceGsGParam *gp;
     int off[4];
-    int magh;
-    short omode, inter;
-    u_long smode2;
 
     gp = sceGsGetGParam();
     if (gp->sceGsOutMode != 2 && gp->sceGsOutMode != 3 && checkModelVersion()) {
@@ -185,47 +183,38 @@ void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short d
         off[1] = 0;
         off[0] = 0;
     }
-    omode = gp->sceGsOutMode;
-    inter = gp->sceGsInterMode;
     disp->pmode = 0x66;
-    if (gp->sceGsInterMode == 0)
-        smode2 = 2;
-    else if (gp->sceGsFFMode != 0)
-        smode2 = 3;
-    else
-        smode2 = 1;
-    disp->smode2 = smode2;
+    if (gp->sceGsInterMode != 0) {
+        if (gp->sceGsFFMode)
+            disp->smode2 = 3;
+        else
+            disp->smode2 = 1;
+    } else {
+        disp->smode2 = 2;
+    }
     *(u_long *)&disp->dispfb = ((u_long)(psm & 0xf) << 15) | ((u_long)(((w + 63) >> 6) & 0x3f) << 9);
-    if (omode == 2) {
-        if (inter == 1) {
-            magh = (w + 2559) / w;
-            disp->display = SET_DISPLAY((off[0] + 636L + dx * magh) & 0xfff, (dy + off[1] + 50) & 0xfff,
-                                        magh - 1, 0, magh * w - 1, gp->sceGsFFMode ? h * 2 - 1 : h - 1);
-        } else {
-            magh = (w + 2559) / w;
-            disp->display = SET_DISPLAY((off[0] + 636L + dx * magh) & 0xfff, (dy + off[1] + 25) & 0xfff,
-                                        magh - 1, 0, magh * w - 1, h - 1);
-        }
-    } else if (omode == 3) {
-        if (inter == 1) {
-            magh = (w + 2559) / w;
-            disp->display = SET_DISPLAY((off[0] + 656L + dx * magh) & 0xfff, (dy + off[1] + 72) & 0xfff,
-                                        magh - 1, 0, magh * w - 1, gp->sceGsFFMode ? h * 2 - 1 : h - 1);
-        } else {
-            magh = (w + 2559) / w;
-            disp->display = SET_DISPLAY((off[0] + 656L + dx * magh) & 0xfff, (dy + off[1] + 36) & 0xfff,
-                                        magh - 1, 0, magh * w - 1, h - 1);
-        }
-    } else if (omode == 0x50) {
-        disp->display = SET_DISPLAY(((720 - w) / 2 * 2 + (long)off[0] + ((long)(dx * 2) + 232)) & 0xfff, (dy + off[1] + 35) & 0xfff,
+    if (gp->sceGsOutMode == 2) {
+        if (gp->sceGsInterMode == 1)
+            disp->display = SET_DISPLAY((636L + dx * MAGH(w) + off[0]) & 0xfff, (dy + off[1] + 50) & 0xfff,
+                                        MAGH(w) - 1, 0, MAGH(w) * w - 1, gp->sceGsFFMode ? h * 2 - 1 : h - 1);
+        else
+            disp->display = SET_DISPLAY((636L + dx * MAGH(w) + off[0]) & 0xfff, (dy + off[1] + 25) & 0xfff,
+                                        MAGH(w) - 1, 0, MAGH(w) * w - 1, h - 1);
+    } else if (gp->sceGsOutMode == 3) {
+        if (gp->sceGsInterMode == 1)
+            disp->display = SET_DISPLAY((656L + dx * MAGH(w) + off[0]) & 0xfff, (dy + off[1] + 72) & 0xfff,
+                                        MAGH(w) - 1, 0, MAGH(w) * w - 1, gp->sceGsFFMode ? h * 2 - 1 : h - 1);
+        else
+            disp->display = SET_DISPLAY((656L + dx * MAGH(w) + off[0]) & 0xfff, (dy + off[1] + 36) & 0xfff,
+                                        MAGH(w) - 1, 0, MAGH(w) * w - 1, h - 1);
+    } else if (gp->sceGsOutMode == 0x50) {
+        disp->display = SET_DISPLAY((off[0] + 232L + dx * 2 + (720 - w) / 2 * 2) & 0xfff, (dy + off[1] + 35) & 0xfff,
                                     1, 0, w * 2 - 1, h - 1);
     } else {
-        scePrintf("sceGsDefDispEnv:Not support displaymode for 0x%x!!\n", omode);
+        scePrintf("sceGsDefDispEnv:Not support displaymode for 0x%x!!\n", gp->sceGsOutMode);
     }
     disp->bgcolor = 0;
 }
-
-#endif
 
 void sceGsPutDispEnv(sceGsDispEnv *disp)
 {

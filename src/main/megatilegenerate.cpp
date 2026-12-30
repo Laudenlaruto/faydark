@@ -174,10 +174,6 @@ void doWatertile(WaterPolysetData *src, WaterPolysetData *dst, int rot);
 static inline bool isFloor(int cell) { return (cell & 6) == 4; }
 static inline bool isEmpty(int cell) { return !(cell & 4); }
 
-#ifdef NONMATCHING
-// NONMATCHING: 796 of 801 rows equal, same size: only a0 and a1 are swapped where the count of the parts is read (0x25cfac).
-// The two values are equal for the register allocator but for their lifetimes (13 and 12 instructions). Retail seems to have a tie: one instruction more
-// between the two copies in front of the loop, gone in the end. In makeLayer dx and dy stand behind the copy of the part; here that is 202 rows.
 // Puts a big piece (4 by 4 cells) wherever its pattern fits in one of the four turns: 1 = must not be free floor, 2 = must be, 3 = must be empty and
 // is taken. There are two versions of the piece, of which one is picked at random.
 void doBigUnitPlacement(int (*big)[216], char (*edges)[216], unsigned char (*pattern)[4][4], EdgingGeneral *eg, int setA, int setB, int &nPolysets,
@@ -249,17 +245,17 @@ void doBigUnitPlacement(int (*big)[216], char (*edges)[216], unsigned char (*pat
                         nPolysets++;
                     }
                     for (int i = 0; i < eg->parts[set].count; i++) {
-                        int dx = xo * 120;
-                        int dy = yo * 120;
+                        int dx = xo * 30;
+                        int dy = yo * 30;
                         if (nParts == 0x2000)
                             longjmp(mgg->jmp, 0);
                         parts[nParts] = world->polysets[eg->parts[set].list[i]];
-                        parts[nParts].posX += dx;
-                        parts[nParts].posY += dy;
-                        parts[nParts].minX += dx;
-                        parts[nParts].minY += dy;
-                        parts[nParts].maxX += dx;
-                        parts[nParts].maxY += dy;
+                        parts[nParts].posX += dx * 4;
+                        parts[nParts].posY += dy * 4;
+                        parts[nParts].minX += dx * 4;
+                        parts[nParts].minY += dy * 4;
+                        parts[nParts].maxX += dx * 4;
+                        parts[nParts].maxY += dy * 4;
                         switch (rot) {
                         case 0:
                             break;
@@ -314,7 +310,6 @@ void doBigUnitPlacement(int (*big)[216], char (*edges)[216], unsigned char (*pat
         }
     }
 }
-#endif
 
 // The picture of an automap cell when the tile under it is turned.
 static inline int turnedShape(int rot, int shape)
@@ -526,6 +521,10 @@ static inline void dumpSeeds(void)
 }
 
 #ifdef NONMATCHING
+// FAKEMATCH: megatileGenerate is exact only with three calls of an empty inline function, check(); the conditions of the first two are a guess.
+// Does nothing in the release build.
+static inline void check(bool ok) {}
+
 // The column and the row of a 6 by 6 picture that is turned.
 static inline int turnedColumn(int rot, int row, int col)
 {
@@ -570,12 +569,9 @@ static inline int withBit(int mask, bool set, int bit)
     return set ? mask | bit : mask;
 }
 
-// Exact (4920 of 4920) as long as doBigUnitPlacement is defined above it in the file (any body, also an empty one). With a declaration only,
-// `bnel` at 0x260ab8 becomes `bne`: take both functions out of their guards together.
-// FAKEMATCH: `outside` is never read. Retail has something in front of rotate() that ends the block and reads fields of the polyset (0x25f968: the
-// address is finished, index first, before mgg is loaded), and a read of the polyset in front of the second translate() (0x25fa14: index first again).
-// Other tests fit too (`a || b` on x4 and y4 or on the box, not three terms), and other reads in the second place, so the original text is unknown. `closed` below is never read either: retail
-// tests the neighbours of a water square and does nothing with the result (0x261f58..0x261fd8).
+// Three conditions of this function have no effect in retail: two on the polyset (0x25f968 and 0x25fa14) and one on the neighbours of a water square
+// (0x261f58..0x261fd8). All three fit as the argument of an empty inline function, so they were probably assertions. Retail has no text for them.
+// The conditions on the polyset are a guess: the first one is `a || b` on two of its fields, the second one reads one field.
 // Builds a random level out of megatiles: grows the layout from a start tile, copies the polysets, collision parts and lights of every tile to its
 // place, closes the borders with edging and makes the world's grids and tree. Starts again with another seed when the layout fails.
 void megatileGenerate(_worldHeader *world)
@@ -892,10 +888,9 @@ void megatileGenerate(_worldHeader *world)
                 polysets[nPolysets] = ((PolysetHeader *)world->entries)[tile->polysets[j]];
                 deprerotate(&polysets[nPolysets]);
                 translate(&polysets[nPolysets], -(int)tile->x, -(int)tile->y, 0);
-                // Tests whose result nothing reads (left from a debug check): see the note above.
-                bool outside = polysets[nPolysets].x4 < 0 || polysets[nPolysets].y4 < 0;
+                check(polysets[nPolysets].x4 >= 0 || polysets[nPolysets].y4 >= 0);
                 rotate(&polysets[nPolysets], mgg->inst[i].mega->orient, tile->width * 6, tile->height * 6);
-                outside = polysets[nPolysets].x4 < 0;
+                check(polysets[nPolysets].x4 >= 0);
                 translate(&polysets[nPolysets], mgg->inst[i].x * 180, mgg->inst[i].y * 180, mgg->inst[i].a * 15);
                 fixboundbox(&polysets[nPolysets]);
                 int x0 = (int)(polysets[nPolysets].box.min.x + 40.0f);
@@ -1273,10 +1268,8 @@ void megatileGenerate(_worldHeader *world)
                     d->down = atLeastNone(big[i][j + 1]);
                 else
                     d->down = -1;
-                int closed = 0;
-                if ((d->left == -1 || polysets[d->left].lightFlags & 0x80) && (d->right == -1 || polysets[d->right].lightFlags & 0x80) &&
-                    (d->up == -1 || polysets[d->up].lightFlags & 0x80) && (d->down == -1 || polysets[d->down].lightFlags & 0x80))
-                    closed = 1;
+                check((d->left == -1 || polysets[d->left].lightFlags & 0x80) && (d->right == -1 || polysets[d->right].lightFlags & 0x80) &&
+                      (d->up == -1 || polysets[d->up].lightFlags & 0x80) && (d->down == -1 || polysets[d->down].lightFlags & 0x80));
             }
         }
     }

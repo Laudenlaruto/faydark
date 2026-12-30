@@ -406,10 +406,15 @@ struct KickState {
 #endif
 };
 
+enum PadBlankMode {
+    BLANK_BUTTONS,
+    BLANK_ALL                   // the sticks too
+};
+
 struct PadBlank {
     int maxValue;               // 0x0
     int buttons;                // 0x4
-    int blank;                  // 0x8
+    PadBlankMode blank;         // 0x8
 };
 
 // A Creature that is a player character (flags & 0x40); the subclass adds its slot number.

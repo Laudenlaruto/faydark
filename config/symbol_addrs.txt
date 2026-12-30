@@ -17861,6 +17861,7 @@ SSL_feature_test = 0x012F0710; // type:func size:0x18
 unk_012F0728 = 0x012F0728; // size:0x8
 SSL_use_certificate = 0x012F0730; // type:func size:0xB8
 ssl_set_pkey = 0x012F07E8; // type:func size:0x1A0
+unk_012F0988 = 0x012F0988; // size:0x18
 SSL_use_PrivateKey = 0x012F09A0; // type:func size:0xB8
 ssl_set_cert = 0x012F0A58; // type:func size:0x1A8
 ssl2_peek = 0x012F0C00; // type:func size:0x50
