@@ -233,6 +233,7 @@ X509_STORE *X509_STORE_new()
 	return(ret);
 	}
 
+/* Faydark: RSA's, without CRLs */
 static void cleanup(a)
 X509_OBJECT *a;
 	{
@@ -240,12 +241,6 @@ X509_OBJECT *a;
 		{
 		X509_free(a->data.x509);
 		}
-	else if (a->type == X509_LU_CRL)
-		{
-		X509_CRL_free(a->data.crl);
-		}
-	else
-		abort();
 
 	Free(a);
 	}

@@ -38,8 +38,8 @@ void VIEEDMASync(int channel)
     }
 }
 
-#ifdef NONMATCHING
-// Exact, but its block holds ordinary instructions too (li, addi, sw round `bc0f`): it stays assembly (0x010f9bb8).
+// 1 while the channel that D_PCR names is busy. Its li, addi and sw are the original's own assembly too: the compiler never writes
+// `addi`, it would not take $7 with $2 free, and retail's symbol table has the block's label (dmaBusy, 0x010f9bd4).
 static inline int channelIsBusy()
 {
     int busy;
@@ -51,7 +51,6 @@ int VIEEDMAIsBusy()
 {
     return channelIsBusy();
 }
-#endif
 
 void VIEEFileDelayTh(int id, unsigned short time, void *semaphore)
 {

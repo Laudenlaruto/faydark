@@ -1,6 +1,197 @@
-// Spells and skills (main/SkillDiseaseWeapons).
+// The skills: their table, the objects, and the six skills and three plain ones that have no file of their own.
+#define SKILL_UNIT
 #include "skill.h"
 #include "item.h"
+
+extern SkillWizardBeam skillWizardBeam;
+extern SkillDodge skillDodge;
+extern SkillResistPoison skillResistPoison;
+extern SkillDiseaseBolt skillDiseaseBolt;
+extern SkillDiseaseShield skillDiseaseShield;
+extern SkillDiseaseTrail skillDiseaseTrail;
+extern SkillFireStorm skillFireStorm;
+extern SkillFireFlares skillFireFlares;
+extern SkillRiposte skillRiposte;
+extern SkillBlessed skillBlessed;
+extern SkillSummonSkeleton skillSummonSkeleton;
+extern SkillLightningWeapons skillLightningWeapons;
+extern SkillFireWeapons skillFireWeapons;
+extern SkillColdWeapons skillColdWeapons;
+extern SkillUndeadShield skillUndeadShield;
+extern SkillHolyStrike skillHolyStrike;
+extern SkillHammerOfWrath skillHammerOfWrath;
+extern SkillConeOfFire skillConeOfFire;
+extern SkillRegeneration skillRegeneration;
+extern SkillBlindingLight skillBlindingLight;
+extern SkillRepulseUndead skillRepulseUndead;
+extern SkillDismissUndead skillDismissUndead;
+extern SkillShockOfFrost skillShockOfFrost;
+extern SkillPoisonRain skillPoisonRain;
+extern SkillDiseaseWeapons skillDiseaseWeapons;
+extern SkillPoisonWeapons skillPoisonWeapons;
+extern SkillHateBeam skillHateBeam;
+extern SkillBallOfHate skillBallOfHate;
+extern SkillDiseaseEffect skillDiseaseEffect;
+extern SkillHateEffect skillHateEffect;
+extern SkillClericRoot skillClericRoot;
+extern SkillEntangle skillEntangle;
+extern SkillRangerCriticalHit skillRangerCriticalHit;
+extern SkillShieldBash skillShieldBash;
+extern SkillCharge skillCharge;
+extern SkillDarkness skillDarkness;
+extern SkillShock skillShock;
+extern SkillGroundPound skillGroundPound;
+extern SkillConvertEnemy skillConvertEnemy;
+extern SkillConvertUndead skillConvertUndead;
+extern SkillCyclone skillCyclone;
+extern SkillHarmTouch skillHarmTouch;
+extern SkillFireArrow skillFireArrow;
+extern SkillColdArrow skillColdArrow;
+extern SkillPoisonArrow skillPoisonArrow;
+extern SkillMultiFire skillMultiFire;
+extern SkillExplodeArrow skillExplodeArrow;
+extern SkillArchery skillArchery;
+extern SkillBash skillBash;
+extern SkillMinorHealing skillMinorHealing;
+extern SkillAncestralCall skillAncestralCall;
+extern SkillRoot skillRoot;
+extern SkillCriticalHit skillCriticalHit;
+extern SkillHolyShield skillHolyShield;
+extern SkillHealing skillHealing;
+extern SkillConeOfFrost skillConeOfFrost;
+extern SkillShockOfFire skillShockOfFire;
+extern SkillFrostStorm skillFrostStorm;
+extern SkillLifeTap skillLifeTap;
+extern SkillBlunt skillBlunt;
+extern SkillSlashing skillSlashing;
+
+Skill *skills[] = {
+    0,
+    &skillWizardBeam,
+    &skillDodge,
+    &skillResistPoison,
+    &skillDiseaseBolt,
+    &skillDiseaseShield,
+    &skillDiseaseTrail,
+    &skillFireStorm,
+    &skillFireFlares,
+    &skillRiposte,
+    &skillBlessed,
+    &skillSummonSkeleton,
+    &skillLightningWeapons,
+    &skillFireWeapons,
+    &skillColdWeapons,
+    &skillUndeadShield,
+    &skillHolyStrike,
+    &skillHammerOfWrath,
+    &skillConeOfFire,
+    &skillRegeneration,
+    &skillBlindingLight,
+    &skillRepulseUndead,
+    &skillDismissUndead,
+    &skillShockOfFrost,
+    &skillPoisonRain,
+    &skillDiseaseWeapons,
+    &skillPoisonWeapons,
+    &skillHateBeam,
+    &skillBallOfHate,
+    &skillDiseaseEffect,
+    &skillHateEffect,
+    &skillClericRoot,
+    &skillEntangle,
+    &skillRangerCriticalHit,
+    &skillShieldBash,
+    &skillCharge,
+    &skillDarkness,
+    &skillShock,
+    &skillGroundPound,
+    &skillConvertEnemy,
+    &skillConvertUndead,
+    &skillCyclone,
+    &skillHarmTouch,
+    &skillFireArrow,
+    &skillColdArrow,
+    &skillPoisonArrow,
+    &skillMultiFire,
+    &skillExplodeArrow,
+    &skillArchery,
+    &skillBash,
+    &skillMinorHealing,
+    &skillAncestralCall,
+    &skillRoot,
+    &skillCriticalHit,
+    &skillHolyShield,
+    &skillHealing,
+    &skillConeOfFrost,
+    &skillShockOfFire,
+    &skillFrostStorm,
+    &skillLifeTap,
+    &skillBlunt,
+    &skillSlashing,
+    0,
+};
+
+SkillWizardBeam skillWizardBeam;
+SkillDodge skillDodge;
+SkillResistPoison skillResistPoison;
+SkillDiseaseBolt skillDiseaseBolt;
+SkillDiseaseShield skillDiseaseShield;
+SkillDiseaseTrail skillDiseaseTrail;
+SkillFireStorm skillFireStorm;
+SkillFireFlares skillFireFlares;
+SkillRiposte skillRiposte;
+SkillBlessed skillBlessed;
+SkillSummonSkeleton skillSummonSkeleton;
+SkillLightningWeapons skillLightningWeapons;
+SkillFireWeapons skillFireWeapons;
+SkillColdWeapons skillColdWeapons;
+SkillUndeadShield skillUndeadShield;
+SkillHolyStrike skillHolyStrike;
+SkillHammerOfWrath skillHammerOfWrath;
+SkillConeOfFire skillConeOfFire;
+SkillRegeneration skillRegeneration;
+SkillBlindingLight skillBlindingLight;
+SkillRepulseUndead skillRepulseUndead;
+SkillDismissUndead skillDismissUndead;
+SkillShockOfFrost skillShockOfFrost;
+SkillPoisonRain skillPoisonRain;
+SkillDiseaseWeapons skillDiseaseWeapons;
+SkillPoisonWeapons skillPoisonWeapons;
+SkillHateBeam skillHateBeam;
+SkillBallOfHate skillBallOfHate;
+SkillDiseaseEffect skillDiseaseEffect;
+SkillHateEffect skillHateEffect;
+SkillClericRoot skillClericRoot;
+SkillEntangle skillEntangle;
+SkillRangerCriticalHit skillRangerCriticalHit;
+SkillShieldBash skillShieldBash;
+SkillCharge skillCharge;
+SkillDarkness skillDarkness;
+SkillShock skillShock;
+SkillGroundPound skillGroundPound;
+SkillConvertEnemy skillConvertEnemy;
+SkillConvertUndead skillConvertUndead;
+SkillCyclone skillCyclone;
+SkillHarmTouch skillHarmTouch;
+SkillFireArrow skillFireArrow;
+SkillColdArrow skillColdArrow;
+SkillPoisonArrow skillPoisonArrow;
+SkillMultiFire skillMultiFire;
+SkillExplodeArrow skillExplodeArrow;
+SkillArchery skillArchery;
+SkillBash skillBash;
+SkillMinorHealing skillMinorHealing;
+SkillAncestralCall skillAncestralCall;
+SkillRoot skillRoot;
+SkillCriticalHit skillCriticalHit;
+SkillHolyShield skillHolyShield;
+SkillHealing skillHealing;
+SkillConeOfFrost skillConeOfFrost;
+SkillShockOfFire skillShockOfFire;
+SkillFrostStorm skillFrostStorm;
+SkillLifeTap skillLifeTap;
+SkillBlunt skillBlunt;
+SkillSlashing skillSlashing;
 
 
 unsigned short *getEnemyWord(int count)
@@ -24,57 +215,18 @@ unsigned Spell::eRand()
     return seed >> 16;
 }
 
-void SkillDiseaseWeapons::initRamps()
-{
-    f38 = 1;
-    f42 = 4;
-    f4C = 2.0f;
-}
-
-void SkillPoisonWeapons::initRamps()
-{
-    f38 = 1;
-    f42 = 2;
-    f4C = 2.0f;
-}
-
-void SkillHateBeam::initRamps()
-{
-    f38 = 1;
-    f42 = 2;
-    f4C = 2.0f;
-}
-
-void SkillBallOfHate::initRamps()
-{
-    f38 = 1;
-    f42 = 2;
-    f4C = 2.0f;
-}
-
-void SkillHateEffect::initRamps()
-{
-    f38 = 1;
-    f42 = 2;
-    f4C = 2.0f;
-}
-
-void SkillDiseaseEffect::initRamps()
-{
-    f0E = 1;
-    f24 = 1.0f;
-    f4C = 1.0f;
-    f38 = 1;
-    f18 = 3;
-    f42 = 1;
-}
-
-
 SkillDiseaseWeapons::SkillDiseaseWeapons() : Skill(30)
 {
     name = "diseaseweapons";
     flags = 0;
     kind = 0;
+}
+
+void SkillDiseaseWeapons::initRamps()
+{
+    rampLevel2[0] = 1;
+    rampBase2[0] = 4;
+    rampRate2[0] = 2.0f;
 }
 
 SkillPoisonWeapons::SkillPoisonWeapons() : Skill(30)
@@ -84,57 +236,68 @@ SkillPoisonWeapons::SkillPoisonWeapons() : Skill(30)
     kind = 0;
 }
 
-SkillHateBeam::SkillHateBeam() : Skill(30, 1)
+void SkillPoisonWeapons::initRamps()
+{
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.0f;
+}
+
+SkillHateBeam::SkillHateBeam() : Skill(30)
 {
     name = "hatebeam";
     flags = 0;
+    kind = 1;
 }
 
-SkillBallOfHate::SkillBallOfHate() : Skill(30, 1)
+void SkillHateBeam::initRamps()
+{
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.0f;
+}
+
+SkillBallOfHate::SkillBallOfHate() : Skill(30)
 {
     name = "hatebeam";
     flags = 0;
+    kind = 1;
 }
 
-SkillDiseaseEffect::SkillDiseaseEffect() : Skill(30, 1)
+void SkillBallOfHate::initRamps()
+{
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.0f;
+}
+
+SkillDiseaseEffect::SkillDiseaseEffect() : Skill(30)
 {
     name = "diseaseeffect";
     flags = 0;
+    kind = 1;
 }
 
-SkillHateEffect::SkillHateEffect() : Skill(30, 1)
+void SkillDiseaseEffect::initRamps()
+{
+    rampLevel[0] = 1;
+    rampRate[0] = 1.0f;
+    rampRate2[0] = 1.0f;
+    rampLevel2[0] = 1;
+    rampBase[0] = 3;
+    rampBase2[0] = 1;
+}
+
+SkillHateEffect::SkillHateEffect() : Skill(30)
 {
     name = "hateeffect";
     flags = 0;
+    kind = 1;
 }
 
-
-// The synchronised generator as a fraction in [0, 1).
-static inline float syncFrand()
+void SkillHateEffect::initRamps()
 {
-    return syncRand() * (1.0f / 65536.0f);
-}
-
-// Rounds half away from zero. The argument is evaluated twice.
-#define ROUND(x) ((x) >= 0.0f ? (x) + 0.5f : (x) - 0.5f)
-
-void Skill::getRampDamage(int index, int rank, float spread, int random, int *lo, int *hi)
-{
-    int value = getRankValue(index, rank);
-    if (random) {
-        *lo = (int)ROUND(value - value * syncFrand() * spread);
-    } else {
-        *lo = (int)ROUND(value - value * spread);
-    }
-    if (*lo <= 0) {
-        *lo = 1;
-    }
-    if (random) {
-        *hi = (int)ROUND(value + value * syncFrand() * spread);
-    } else {
-        *hi = (int)ROUND(value + value * spread);
-    }
-    if (*hi <= 0) {
-        *hi = 1;
-    }
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.0f;
 }

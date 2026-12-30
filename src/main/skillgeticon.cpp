@@ -9,16 +9,6 @@ void *lumpFindResource(char *lump, char *tex);
     class C { public: void *getIcon(); }; \
     void *C::getIcon() { return lumpFindResource(D_##A, D_##B); }
 
-class Skill {
-public:
-    void *getIcon();
-};
-
-void *Skill::getIcon()
-{
-    return lumpFindResource("icons.lmp", "icblank.tex");
-}
-
 ICON(SkillShock, 004778A8, 004778B8)
 ICON(SkillGroundPound, 004779C0, 004779D0)
 ICON(SkillCharge, 00477A80, 00477A90)

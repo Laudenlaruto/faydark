@@ -113,10 +113,12 @@ unsigned char *key;
 unsigned char *iv;
 int enc;
 	{
+	EVP_CIPHER_DATA *d=(EVP_CIPHER_DATA *)ctx->data;	/* RSA's: allocated */
+
 	if (key != NULL)
-		memcpy(&(((EVP_CIPHER_DATA *)ctx->data)->rc4.key[0]),key,EVP_CIPHER_CTX_key_length(ctx));
-	RC4_set_key(&(((EVP_CIPHER_DATA *)ctx->data)->rc4.ks),EVP_CIPHER_CTX_key_length(ctx),
-		((EVP_CIPHER_DATA *)ctx->data)->rc4.key);
+		memcpy(&(d->rc4.key[0]),key,EVP_CIPHER_CTX_key_length(ctx));
+	RC4_set_key(&(d->rc4.ks),EVP_CIPHER_CTX_key_length(ctx),
+		d->rc4.key);
 	}
 
 static void rc4_cipher(ctx,out,in,inl)

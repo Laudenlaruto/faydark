@@ -73,8 +73,8 @@ EncodeGeneralized 0x0130CF60 0x310
 DecodeGeneralized 0x0130D270 0x564
 ToGreenwich 0x0130D7D8 0x194
 DecodeFraction 0x0130D970 0x1D4
-func_01317598 0x01317598 0xC8   # helpers of B_CreateHardwareChooser, beside CountMethods
-func_01317660 0x01317660 0x178
+CopySoftwareIndex 0x01317598 0xC8   # helpers of B_CreateHardwareChooser, beside CountMethods
+NewChooser 0x01317660 0x178
 CountMethods 0x013177D8 0xD4
 StringCopy 0x0131A098 0x2C
 StringLength 0x0131A0C8 0x34
@@ -118,7 +118,8 @@ unk_012CEEEC 0x012CEEEC 0x54   # after DSA_free_internal
 unk_012CF2E0 0x012CF2E0 0x60   # after des_cbc_ede_cipher
 unk_012CF3B0 0x012CF3B0 0x30   # after des_cbc_cipher
 unk_012CF4F8 0x012CF4F8 0x90   # after rc2_cbc_cipher
-unk_012CF5C8 0x012CF5C8 0xA0   # after null_cipher
+unk_012CF5C8 0x012CF5C8 0x30   # after null_cipher: n_cipher
+rc4_init_key 0x012CF5F8 0x6C   # file-static, crypto/evp/e_rc4.c
 unk_012CF6A8 0x012CF6A8 0x60   # after EVP_rc4_40
 unk_012CFF08 0x012CFF08 0xC8   # after EVP_DecodeFinal
 unk_012D00D0 0x012D00D0 0x18   # after ERR_free_strings
@@ -139,7 +140,7 @@ unk_012D3A90 0x012D3A90 0x450   # after MD2_Final
 unk_012D4728 0x012D4728 0x168   # after MD5_Transform: the tables md5_T (0x012D4758) and md5_X (0x012D4858), md5_endian
 unk_012D4910 0x012D4910 0x10   # after MD5
 unk_012D4F70 0x012D4F70 0x18   # after OBJ_NAME_cleanup
-unk_012D51E0 0x012D51E0 0x40   # after cleanup2
+cleanup3 0x012D51E0 0x40   # file-static, crypto/objects/obj_dat.c
 unk_012D5C78 0x012D5C78 0x22C8   # after ln_cmp
 unk_012D87D0 0x012D87D0 0x40   # after OP_all_funcs
 unk_012D8820 0x012D8820 0x40   # after OP_read_funcs
@@ -180,7 +181,8 @@ unk_012E6F88 0x012E6F88 0x28   # after rsa_get_pk_ctx
 unk_012E704C 0x012E704C 0x14   # after RSA_verify_ASN1_OCTET_STRING
 unk_012E7070 0x012E7070 0x1F8   # after OP_rsa_pkcs1_private_key_decode
 unk_012E7278 0x012E7278 0x48   # after OP_rsa_pkcs1_public_key_decode
-func_012E72D0 0x012E72D0 0x90   # after OP_rsa_pkcs1_public_key_encode
+unk_012E72D0 0x012E72D0 0x30   # after OP_rsa_pkcs1_public_key_encode: its table rsa_public_key_ex
+ssl23_get_client_method 0x012E7300 0x60   # file-static, ssl/s23_clnt.c
 unk_012E7E74 0x012E7E74 0x64   # after ssl23_get_server_hello
 unk_012E8228 0x012E8228 0xA0   # after ssl23_write
 unk_012E9E60 0x012E9E60 0x68   # after ssl_rsa_public_encrypt
@@ -211,13 +213,13 @@ unk_012FAAC8 0x012FAAC8 0x880   # after SSL_CIPHER_get_bits
 unk_012FC208 0x012FC208 0x38   # after SSL_SESSION_get_session_id
 unk_012FC250 0x012FC250 0x68   # after get_sslc_global
 unk_012FCE80 0x012FCE80 0x68   # after TLSv1_client_method
-unk_012FE048 0x012FE048 0x88   # after tls1_alert_code
-func_012FE0D0 0x012FE0D0 0x1A0   # after tls1_alert_code
+unk_012FE048 0x012FE048 0x220   # after tls1_alert_code: the texts of t1_enc.c and the switch table of tls1_alert_code (0x012FE0D0)
+tls1_default_timeout 0x012FE268 0x8   # file-static, ssl/t1_lib.c
 unk_012FE300 0x012FE300 0xE8   # after tls1_clear
 unk_012FF630 0x012FF630 0x78   # after get_fields
 x509_object_hash 0x012FFEE8 0x3C   # file-static, crypto/x509/x509_lu.c
 x509_object_cmp 0x012FFF28 0x48   # file-static, crypto/x509/x509_lu.c
-unk_01300018 0x01300018 0x40   # after X509_STORE_new
+cleanup 0x01300018 0x3C   # file-static, crypto/x509/x509_lu.c
 unk_01300468 0x01300468 0x30   # after X509_STORE_add_cert
 unk_013005B0 0x013005B0 0x30   # after X509_STORE_add_crl
 unk_01300824 0x01300824 0xC   # after X509_STORE_CTX_cleanup
@@ -371,6 +373,7 @@ null_callback 0x013013F8 0x8   # file-static, crypto/x509/x509_vfy.c
 internal_verify 0x013018C8 0x260   # file-static, crypto/x509/x509_vfy.c
 X509_REVOKED_cmp 0x013041A8 0x28   # file-static, crypto/asn1/x_crl.c
 X509_REVOKED_seq_cmp 0x013041D0 0x18   # file-static, crypto/asn1/x_crl.c
+unk_0031B500 0x0031B500 0x10   # empty: the VU code (.vutext) behind the last function of .text stands on 16 bytes
 unk_01347BF0 0x01347BF0 0x148   # texts of libmpeg (error messages) between two functions
 unk_01347D88 0x01347D88 0x38   # empty: the table behind it (_defIQM) stands on 64 bytes
 unk_002D4CA8 0x002D4CA8 0x18   # empty: the kernel calls behind it stand on 64 bytes

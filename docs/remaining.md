@@ -9,12 +9,12 @@ row. Update a row's text when its state changes, and keep it to one short line.
 
 | Area | Subsystem | What's left | Next step | Status |
 |------|-----------|-------------|-----------|--------|
-| Game code | Game code | Player's constructor and creature steering (each a few registers off), three small type-info functions | worked on | in progress |
-| Snowblind engine | Snowblind engine | radial flora (6 instructions off), VIEEDMAIsBusy | worked on | in progress |
-| C/C++ runtime | C/C++ runtime | start code, setjmp, string and memory functions: assembly in the original; one tiny stream function | leave as assembly | in progress |
-| libxml2 | libxml2 | three parser functions: the source is right, the compiler's memory layout differs | worked on | in progress |
+| Game code | Game code | Player's constructor and creature steering (each a few registers off) | worked on | in progress |
+| Snowblind engine | Snowblind engine | radial flora (6 instructions off) | worked on | in progress |
+| C/C++ runtime | C/C++ runtime | start code, setjmp, string and memory functions: assembly in the original | leave as assembly | done |
+| libxml2 | libxml2 | three parser functions: the source is right; the compiler's garbage collector runs in the middle of them | worked on | in progress |
 | Sony SDK | SCE SDK | DNAS (network login, not touched); vector library and system calls (assembly in the original) | — | done |
-| Encryption | Crypto | B_CreateHardwareChooser, a few unnamed pieces | worked on | in progress |
+| Encryption | Crypto | done | — | done |
 | Online services | Online services | done | — | done |
 | Network | Network stack | done | — | done |
 | Scripting | Pawn scripting | done | — | done |

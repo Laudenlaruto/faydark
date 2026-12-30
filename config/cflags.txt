@@ -35,6 +35,9 @@ src/main/prop.cpp  -finline-functions
 src/main/kdtreeleaf.cpp  -finline-functions
 src/main/megatileinst.cpp  -finline-functions
 
+# retail has its large start-up function in front of its small functions, and __tf5Skill expanded in the type_info functions behind it
+src/main/skill.cpp  -finline-functions
+
 # type_info functions that inline their bases' (stand-in declarations only): retail's bytes need the bases' __tf inlined
 # and the inline ones emitted (match.py gives 46 exact functions in the two files with these flags, 6 and 3 without).
 src/main/typeinfo4.cpp  -finline-functions -fkeep-inline-functions

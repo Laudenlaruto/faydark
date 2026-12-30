@@ -281,17 +281,3 @@ void GameObject::msg_moveCollision(GameObject **o) {}
 int GameObject::msg_getPokeName(unsigned short *buf, int n) { return 0; }
 void GameObject::msg_poke(int who) {}
 void *GameObject::getModel() { return 0; }
-
-class Skill {
-public:
-    int canCast(Creature *c);
-    int getSkillPointCost(int level);
-    int getLevelRequirement(int level);
-    int tweekRank(int a, int b);
-    float getEnergyCost(int level);
-};
-float Skill::getEnergyCost(int level) { return 1.0f; }
-int Skill::canCast(Creature *c) { return 1; }
-int Skill::getSkillPointCost(int level) { return level; }
-int Skill::getLevelRequirement(int level) { return 0; }
-int Skill::tweekRank(int a, int b) { return a; }

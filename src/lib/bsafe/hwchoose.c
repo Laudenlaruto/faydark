@@ -31,65 +31,7 @@ typedef struct {
   POINTER handle;
 } HARDWARE_CTX;
 
-int B_DestroyHardwareChooser(B_ALGORITHM_CHOOSER *chooser)
-{
-  B_ALGORITHM_CHOOSER list;
-  HARDWARE_METHOD *method;
-  HARDWARE_CTX *context;
-  HARDWARE_TYPE *hardware;
-  int count;
-
-  count = 0;
-  if ((list = *chooser) == NULL)
-    return;
-  if ((method = (HARDWARE_METHOD *)list[count]) != NULL)
-    while (list[++count] != NULL)
-      ;
-  method = (HARDWARE_METHOD *)list[count - 1];
-  if (method->method.type == &AM_FAUX_AIT) {
-    context = (HARDWARE_CTX *)method->hardware;
-    hardware = context->hardware;
-    B_MemoryPoolDestructor(&context->pool);
-    hardware->Close(context->handle);
-    T_free((POINTER)method->hardware);
-    T_free((POINTER)method);
-    *chooser = NULL;
-  }
-}
-
-int SetDeviceName(B_ALGORITHM *algorithm, B_ALGORITHM_INFO_TYPE *infoType, int encryptFlag, void *alga, B_ALGORITHM_CHOOSER chooser)
-{
-  int i, found;
-
-  found = -1;
-  for (i = 0; ; i++) {
-    if (chooser[i] == NULL)
-      return (0);
-    if (found == -1 && chooser[i]->type == infoType && chooser[i]->encryptFlag == encryptFlag && chooser[i]->alga == alga)
-      found = i;
-    if (chooser[i]->type == &AM_FAUX_AIT)
-      break;
-  }
-  if (found == -1)
-    return (0);
-  if (((HARDWARE_CTX *)((HARDWARE_METHOD *)chooser[i])->hardware)->softwareIndex[found] == 0)
-    return (0);
-  return (B_InfoCacheAddInfo(&algorithm->cache, &DEVICE_NAME_FLAG,
-    (POINTER)&((HARDWARE_CTX *)((HARDWARE_METHOD *)((HARDWARE_METHOD *)chooser[found])->hardware)->hardware)->device));
-}
-
-int B_GetDevice(DEVICE_NAME *device, B_ALGORITHM *algorithm)
-{
-  DEVICE_NAME *found;
-
-  device->name = "software";
-  device->nameLen = 9;
-  if (B_InfoCacheFindInfo(&algorithm->cache, (POINTER *)&found, &DEVICE_NAME_FLAG) != 0)
-    return (0);
-  device->name = found->name;
-  device->nameLen = found->nameLen;
-  return (0);
-}
+int B_DestroyHardwareChooser(B_ALGORITHM_CHOOSER *);
 
 typedef struct {
   B_ALGORITHM_INFO_TYPE *type;
@@ -151,21 +93,25 @@ static int CopySoftwareIndex(HARDWARE_METHOD *last, int count, B_ALGORITHM_CHOOS
   int i, j, *index, *softwareIndex;
 
   index = ((HARDWARE_CTX *)last->hardware)->softwareIndex;
-  index[count - 1] = -1;
   index[count - 2] = -1;
-  for (i = 0; ; i++) {
+  index[count - 1] = -1;
+  i = 0;
+  do {
     if (software[i] == NULL)
       return (0);
     if (software[i]->type == &AM_FAUX_AIT)
       break;
-  }
+    i++;
+  } while (1);
   softwareIndex = ((HARDWARE_CTX *)((HARDWARE_METHOD *)software[i])->hardware)->softwareIndex;
+  i = 0;
   j = 0;
-  for (i = 0; softwareIndex[i] != -1; i++) {
+  while (softwareIndex[i] != -1) {
     if (softwareIndex[i] == 1)
       index[j] = softwareIndex[i];
+    i++;
     j++;
-    if (software[i + 1]->type == &type->infoType)
+    if (software[i]->type == &type->infoType)
       j++;
   }
   return (0);
@@ -177,27 +123,31 @@ static int NewChooser(B_ALGORITHM_CHOOSER *chooser, int count, HARDWARE_TYPE *ty
   HARDWARE_CTX *context;
   HARDWARE_METHOD *last;
   unsigned int size, lastSize;
-  POINTER table;
+  POINTER block;
 
-  size = count * sizeof(**chooser);
-  if ((context = (HARDWARE_CTX *)T_malloc(sizeof(*context))) == NULL)
+  context = (HARDWARE_CTX *)T_malloc(sizeof(*context));
+  if (context == NULL)
     return (BE_ALLOC);
   T_memset((POINTER)context, 0, sizeof(*context));
   B_MemoryPoolConstructor(&context->pool);
+  size = count * sizeof(**chooser);
   lastSize = size + sizeof(*last) + 8;
-  if ((last = (HARDWARE_METHOD *)T_malloc(lastSize)) == NULL) {
+  block = T_malloc(lastSize);
+  if (block == NULL) {
     T_free((POINTER)context);
     return (BE_ALLOC);
   }
-  T_memset((POINTER)last, 0, lastSize);
-  table = (POINTER)(last + 1);
-  table = table - ((unsigned int)table & 7) + 8;
+  T_memset(block, 0, lastSize);
+  last = (HARDWARE_METHOD *)block;
   last->method.type = &AM_FAUX_AIT;
   last->hardware = (POINTER)context;
   last->unknown14 = NULL;
+  /* the table softwareIndex stands behind the method, at a multiple of 8 */
+  block = (POINTER)(last + 1);
+  block = block - ((unsigned int)block & 7) + 8;
   context->handle = handle;
   context->hardware = type;
-  context->softwareIndex = (int *)table;
+  context->softwareIndex = (int *)block;
   if (device != NULL)
     context->device = *device;
   if (B_MemoryPoolAlloc(&context->pool, (POINTER *)chooser, size) != 0) {
@@ -237,4 +187,147 @@ static int CountMethods(B_ALGORITHM_CHOOSER software, B_ALGORITHM_CHOOSER extra,
   }
   *extraCount = count;
   return (taken);
+}
+
+/* A new chooser: the methods of the software chooser, behind each one of the hardware's type the hardware's own (InstallNewAM), then the
+ * "extra" ones. "GetType" gives the hardware's type and answers 2, "params" are for the hardware. If the hardware itself is missing
+ * (BE_HARDWARE) the chooser is made all the same. */
+int B_CreateHardwareChooser(B_ALGORITHM_CHOOSER software, B_ALGORITHM_CHOOSER *chooser, B_ALGORITHM_CHOOSER extra,
+  int (*GetType)(HARDWARE_TYPE **), POINTER params)
+{
+  HARDWARE_TYPE *type;
+  DEVICE_NAME *device;
+  int extraCount;
+  POINTER handle;
+  int count, deviceStatus, status, i, j, *index;
+  HARDWARE_METHOD *last;
+  B_ALGORITHM_METHOD *method;
+
+  extraCount = 0;
+  handle = NULL;
+  count = 0;
+  type = NULL;
+  deviceStatus = 0;
+  device = NULL;
+  if (chooser == NULL)
+    return (BE_INPUT_DATA);
+  if (*chooser != NULL)
+    return (BE_INPUT_DATA);
+  if (GetType(&type) != 2)
+    return (BE_ALG_OPERATION_UNKNOWN);
+  do {
+    if ((status = type->infoType.vTable->AddInfo(type, NULL, params)) != 0)
+      break;
+    if ((status = type->Open(&handle, params)) != 0)
+      break;
+    if ((deviceStatus = type->GetDevice(handle, &device)) != 0 && deviceStatus != BE_HARDWARE) {
+      status = deviceStatus;
+      break;
+    }
+    status = BE_METHOD_NOT_IN_CHOOSER;
+    if ((count = CountMethods(software, extra, type, &extraCount)) == 0)
+      break;
+    status = 0;
+  } while (0);
+  if (status != 0) {
+    type->Close(handle);
+    return (status);
+  }
+  do {
+    if ((status = NewChooser(chooser, count + extraCount, type, handle, device)) != 0)
+      break;
+    last = (HARDWARE_METHOD *)(*chooser)[count + extraCount - 2];
+    if ((status = CopySoftwareIndex(last, count + extraCount, software, type)) != 0)
+      break;
+    index = ((HARDWARE_CTX *)last->hardware)->softwareIndex;
+    i = 0;
+    j = 0;
+    method = software[j];
+    if (method != NULL && method->type != &AM_FAUX_AIT)
+      while (1) {
+        (*chooser)[i++] = software[j];
+        if (method->type == &type->infoType) {
+          if ((status = InstallNewAM(*chooser, count + extraCount, i, (HARDWARE_METHOD *)method, deviceStatus, extra, (POINTER)GetType,
+            params, (POINTER)method->type, &index[i])) != 0)
+            break;
+          i++;
+        }
+        j++;
+        if (software[j] == NULL)
+          break;
+        method = software[j];
+        if (method->type == &AM_FAUX_AIT)
+          break;
+      }
+    if (status != 0)
+      break;
+    for (j = 0; j < extraCount; j++)
+      (*chooser)[i++] = extra[j];
+  } while (0);
+  if (status != 0) {
+    B_DestroyHardwareChooser(chooser);
+    *chooser = NULL;
+    return (status);
+  }
+  return (0);
+}
+
+int B_DestroyHardwareChooser(B_ALGORITHM_CHOOSER *chooser)
+{
+  B_ALGORITHM_CHOOSER list;
+  HARDWARE_METHOD *method;
+  HARDWARE_CTX *context;
+  HARDWARE_TYPE *hardware;
+  int count;
+
+  count = 0;
+  if ((list = *chooser) == NULL)
+    return;
+  if ((method = (HARDWARE_METHOD *)list[count]) != NULL)
+    while (list[++count] != NULL)
+      ;
+  method = (HARDWARE_METHOD *)list[count - 1];
+  if (method->method.type == &AM_FAUX_AIT) {
+    context = (HARDWARE_CTX *)method->hardware;
+    hardware = context->hardware;
+    B_MemoryPoolDestructor(&context->pool);
+    hardware->Close(context->handle);
+    T_free((POINTER)method->hardware);
+    T_free((POINTER)method);
+    *chooser = NULL;
+  }
+}
+
+int SetDeviceName(B_ALGORITHM *algorithm, B_ALGORITHM_INFO_TYPE *infoType, int encryptFlag, void *alga, B_ALGORITHM_CHOOSER chooser)
+{
+  int i, found;
+
+  found = -1;
+  for (i = 0; ; i++) {
+    if (chooser[i] == NULL)
+      return (0);
+    if (found == -1 && chooser[i]->type == infoType && chooser[i]->encryptFlag == encryptFlag && chooser[i]->alga == alga)
+      found = i;
+    if (chooser[i]->type == &AM_FAUX_AIT)
+      break;
+  }
+  if (found == -1)
+    return (0);
+  if (((HARDWARE_CTX *)((HARDWARE_METHOD *)chooser[i])->hardware)->softwareIndex[found] == 0)
+    return (0);
+  return (B_InfoCacheAddInfo(&algorithm->cache, &DEVICE_NAME_FLAG,
+    (POINTER)&((HARDWARE_CTX *)((HARDWARE_METHOD *)((HARDWARE_METHOD *)chooser[found])->hardware)->hardware)->device));
+}
+
+int B_GetDevice(DEVICE_NAME *device, B_ALGORITHM *algorithm)
+{
+  DEVICE_NAME *found;
+
+  device->name = "software";
+  device->nameLen = 9;
+  if (B_InfoCacheFindInfo(&algorithm->cache, (POINTER *)&found, &DEVICE_NAME_FLAG) != 0)
+    return (0);
+  device->name = found->name;
+  device->nameLen = found->nameLen;
+  return (0);
 }

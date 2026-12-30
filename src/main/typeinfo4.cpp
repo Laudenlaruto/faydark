@@ -9,10 +9,6 @@ class GameObject {
 public:
     virtual void key();
 };
-class Skill {
-public:
-    virtual void key();
-};
 class Spell {
 public:
     virtual void key();
@@ -27,10 +23,6 @@ public:
     virtual void key();
 };
 class SpellSummonSkeleton : public Spell {
-public:
-    virtual void key();
-};
-class SkillBlunt : public Skill {
 public:
     virtual void key();
 };
@@ -51,10 +43,6 @@ public:
     virtual void key();
 };
 class SpellLightningWeapons : public Spell {
-public:
-    virtual void key();
-};
-class SkillResistPoison : public Skill {
 public:
     virtual void key();
 };
@@ -127,10 +115,6 @@ public:
 };
 class AutoObject : public GameObject {};
 class SpellCharge : public Spell {
-public:
-    virtual void key();
-};
-class SkillSlashing : public Skill {
 public:
     virtual void key();
 };
@@ -250,18 +234,15 @@ const type_info &typeOfProjectile() { return typeid(Projectile); }
 const type_info &typeOfWorldPart() { return typeid(WorldPart); }
 const type_info &typeOfAutoObject() { return typeid(AutoObject); }
 const type_info &typeOfFireBeetle() { return typeid(FireBeetle); }
-void Skill::key() {}
 void Spell::key() {}
 void SpellConeOfFrost::key() {}
 void SpellDiseaseShield::key() {}
 void SpellSummonSkeleton::key() {}
-void SkillBlunt::key() {}
 void SpellConvertEnemy::key() {}
 void SpellColdWeapons::key() {}
 void SpellConeOfFire::key() {}
 void SpellSecondaryUndeadShield::key() {}
 void SpellLightningWeapons::key() {}
-void SkillResistPoison::key() {}
 void SpellHolyShield::key() {}
 void SpellUndeadShield::key() {}
 void SpellHammerOfWrath::key() {}
@@ -278,7 +259,6 @@ void SpellAncestralCall::key() {}
 void SpellShieldBash::key() {}
 void SpellFireFlares::key() {}
 void SpellCharge::key() {}
-void SkillSlashing::key() {}
 void SpellMinorHealing::key() {}
 void SpellWizardBeam::key() {}
 void SpellDiseaseTrail::key() {}

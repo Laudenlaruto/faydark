@@ -98,6 +98,4 @@ bad_typeid::bad_typeid() {}
 const char *bad_alloc::what() const { return D_0047E1E0; }
 
 void *operator new(unsigned, void *p) { return p; }
-// matches, but is the last function before alignment padding (0x31B500..0x31B510): configure.py cannot split the
-// piece after it, so it is not listed in config/decompiled.txt yet
 void *operator new[](unsigned, void *p) { return p; }

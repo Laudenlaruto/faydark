@@ -347,12 +347,6 @@ int SkillFireWeapons::getLevelRequirement(int level) { return 20; }
 int SkillClericRoot::getLevelRequirement(int level) { return 20; }
 int SkillShockOfFrost::getSkillPointCost(int level) { return 1; }
 
-int SkillBlunt::getSkillPointCost(int level) { return level; }
-int SkillBlunt::getLevelRequirement(int level) { return level * 4; }
-int SkillSlashing::getSkillPointCost(int level) { return level; }
-int SkillSlashing::getLevelRequirement(int level) { return level * 4; }
-int SkillResistPoison::getSkillPointCost(int level) { return level; }
-int SkillResistPoison::getLevelRequirement(int level) { return level * 4; }
 
 int SkillDiseaseBolt::canCast(Creature *c) { return 1; }
 int SkillHolyStrike::canCast(Creature *c) { return 1; }
@@ -768,50 +762,6 @@ SkillShockOfFrost::SkillShockOfFrost() : Skill(30)
     kind = 0;
 }
 
-struct RampObject { char pad[0xC]; unsigned int flags; };
-struct RampNode { char pad[0xC]; RampObject *object; };
-
-// The value of a ramp for a player-flagged object, otherwise the creature's.
-int Skill::evaluateRampAtRank(int index, int rank, GameObject *who)
-{
-    if (who && (((RampObject *)who)->flags & 0x40))
-        return getRankValue(index, rank);
-    return vfn11(index, rank);
-}
-
-// The same, judged by the first object of a list.
-int Skill::evaluateRampAtRank(int index, int rank, ListHead *who)
-{
-    RampNode *n = *(RampNode **)who;
-    if (n && (n->object->flags & 0x40))
-        return getRankValue(index, rank);
-    return vfn11(index, rank);
-}
-
-
-void SkillBlunt::getRankDescription(unsigned short *buf, int level)
-{
-    int v = 0;
-    if (level > 0)
-        v = level * 5 + 10;
-    usprintf(buf, textGetString("BluntDesc"), (float)v, 0, 0, 0, 0, 0, 0, 0);
-}
-
-void SkillSlashing::getRankDescription(unsigned short *buf, int level)
-{
-    int v = 0;
-    if (level > 0)
-        v = level * 5 + 10;
-    usprintf(buf, textGetString("SlashingDesc"), (float)v, 0, 0, 0, 0, 0, 0, 0);
-}
-
-
-void SkillResistPoison::getRankDescription(unsigned short *buf, int level)
-{
-    usprintf(buf, textGetString("damagePerSecond"), (float)(level * 5), 0, 0, 0, 0, 0, 0, 0);
-}
-
-
 void SkillFireWeapons::getRankDescription(unsigned short *buf, int level)
 {
     int r0 = getRankValue(0, level);
@@ -934,12 +884,6 @@ void SkillLightningWeapons::getRankDescription(unsigned short *buf, int level)
 void ustrcpy(unsigned short *dst, unsigned short *src);
 
 // The base skill has no rank text of its own: it copies a fixed string.
-void Skill::getRankDescription(unsigned short *buf, int level)
-{
-    ustrcpy(buf, textGetString("no"));
-}
-
-
 // The shield's damage, its +20% variant rounded, and the third value that chooses between the two texts.
 void SkillDiseaseShield::getRankDescription(unsigned short *buf, int level)
 {

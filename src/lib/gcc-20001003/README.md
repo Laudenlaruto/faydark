@@ -66,7 +66,5 @@ stated in the files (`COPYING`).
   R5900's FPU (no rounding, no denormals, single precision without NaN or infinity). They are
   decompiled and match: the first four in `src/runtime` (`ee_fpbit.h`), the other two in `dpmul.c`
   and `dpdiv.c` here.
-- `operator new[](size_t, void *)` matches but is not listed: it is the last function of
-  `.text`, which tools/gen_config.py cannot cut out.
 
 Do not edit GCC's files to change the code they compile to.

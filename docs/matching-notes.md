@@ -1316,3 +1316,7 @@ inline of its own (`area(r)`).
 - **`row[0]` and `.x` are not the same** for a vector whose operator[] returns a reference: each index makes an address of its own, which may vanish later but orders the loads (GetLastImpactTime).
 - **Small test functions** show a cause faster than the real function: about 2,000 a second (build/toys.py in the workers' search tools). Compare their instructions with those of the plain form.
 - **Search with the helpers written out**: the rewrite searches only change the body of a function; an inline helper has to be written out in place first, with `Packet &q = pk;` for a parameter by reference.
+- **Code filed as data.** A function that ends in a jump to another one (`j R_free`) has no `jr ra`; look for it in the pieces of config/static_funcs.txt named unk_ (rc4_init_key, cleanup3).
+- **type_info functions that do not match alone.** They need their unit: with every class of the unit written with its functions inside and -finline-functions, retail's order and expansions come out by themselves (skill.cpp).
+- **A loop the loop pass skips** ("multiple entry points" or "phony" in the .loop dump) keeps its constants inside. The cause can lie in the loop in front of it: `do { ... break; ... } while (1)` lets the first jump pass move the code behind it (CopySoftwareIndex in bsafe/hwchoose.c).
+- **Two loads swapped near a point where the compiler collects garbage** (cc1 without -quiet: `{GC 5391k -> 985k}`): the amount of text in front of the function decides, not the function (libxml2/parser.c).

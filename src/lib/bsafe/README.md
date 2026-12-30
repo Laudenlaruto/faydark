@@ -41,4 +41,4 @@ Functions whose steps stand in another order in retail (the last one first, with
 accepted one by one by the project owner on 2026-12-28 (tools/fakematch_exceptions.txt has the list and the evidence). Do not use the form elsewhere
 without asking. `cmpmod.c` keeps the big-number ones together: the compiler gives other jumps when a called function stands above its caller.
 445 of the 457 functions match. The other 12 stand here in a form that differs, or are missing (config/decompiled.txt says which functions are taken from
-these files), among them `CMP_Subtract`, `CMP_ComputeExtendedGCD` and `B_CreateHardwareChooser`.
+these files), among them `CMP_Subtract` and `CMP_ComputeExtendedGCD`.
