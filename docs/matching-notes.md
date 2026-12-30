@@ -1241,3 +1241,5 @@ inline of its own (`area(r)`).
 - The result types of the called functions count together: build/t/search/rets.py tries them one by one, in pairs and all at once; contra2.py compares every declaration in front of a draft with the definition, in the libraries too (result and parameters).
 
 - One jump goes further in ours than in retail (retail makes a test again whose result is known): GCC threads such jumps before the second cse, if both tests read the same register by then. Retail read the value through a second variable set behind both, or through an inline accessor (raw.Size() for raw.size). If the jump goes TO a store instead of past it, the draft lacks an else arm (VIEnvRay::Init).
+
+- Two saved registers swapped: one of the variables is used once more in retail where no code remains of it, for instance a further case with the same code as the default (VIWndSplash::OnMessage). Retail goes past a later test after each call that settles it: the part is an inline function which returns there. Only the zero check remains of a remainder: the divisor stands in a variable.

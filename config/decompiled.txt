@@ -13997,3 +13997,6 @@ engineInit__Ff src/main/vblankhandler.cpp
 Init__8VIEnvRayRC7VIVect3T1Ui src/engine/vienvray_init.cpp
 route_cache_touch__FP13route_cache_tPC11drdp_addr_tT1Ui src/engine/route_cache_touch.cpp
 ProcessRawFile__13VIStringTableRCt7VIArray1Zc src/engine/vistringtable_file.cpp
+OnMessage__11VIWndSplashP5VIWndiii src/engine/viwndsplash_play.cpp
+ProcessScreen62__10VIWndMcErriii src/engine/viwndmcerr_static.cpp
+LoadSRSServer__Fv src/engine/srsserver.cpp

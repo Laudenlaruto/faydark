@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): ProcessScreen62, VIWndSplash::OnMessage, LoadSRSServer
+- Matched (3): OnMessage__11VIWndSplashP5VIWndiii, ProcessScreen62__10VIWndMcErriii, LoadSRSServer__Fv.
+- VIWndMcErr::ProcessScreen62: each GotoScreen() leaves at once (an inline function that returns), the divisor 20 and the text stand in variables, and the progress is an expression with ?:. VIWndSplash::OnMessage: one more case with the code of the default. LoadSRSServer: Open() == 0 around the whole.
+
 ## 2026-12-29 (interactive): VIEnvRay::Init, route_cache_touch and ProcessRawFile: tests made twice
 - Matched (3): Init__8VIEnvRayRC7VIVect3T1Ui, route_cache_touch__FP13route_cache_tPC11drdp_addr_tT1Ui, ProcessRawFile__13VIStringTableRCt7VIArray1Zc.
 - VIEnvRay::Init: a ray of length 0 gets invLength 0; the draft left the old value. route_cache_touch and VIStringTable::ProcessRawFile: retail makes the same test twice, because the value is read through a second variable (rce) or an accessor (VIArray::Size()).

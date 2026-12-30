@@ -731,8 +731,54 @@ int VIWndMcErr::ProcessScreen61(int action, int key, int c)
     return 0;
 }
 
-#ifdef NONMATCHING
-// Retail goes past the second test after every GotoScreen(), and has the five calls apart. Of the remainder by 20 it has the trap only (0x109ec78).
+// The card is made ready for the game options, which takes a few pictures; then they are written.
+static inline void prepareCard(VIWndMcErr &w)
+{
+    if (++w.f1A0 == 5) {
+        if (VIMemCardStatus(0) != 0) {
+            w.GotoScreen(64);
+            return;
+        }
+        int room;
+        VIMemCardStatus(&room);
+        if (room < 3000) {
+            w.GotoScreen(60);
+            return;
+        }
+        if (VIMemCardPrepare(-1) < 0) {
+            w.GotoScreen(64);
+            return;
+        }
+        if (VIMemCardPadAsync(2996) < 0) {
+            w.GotoScreen(64);
+            return;
+        }
+    }
+    if (w.f1A0 > 5) {
+        switch (VIMemCardAsyncIdle()) {
+        case -1:
+            w.GotoScreen(64);
+            break;
+        case 0: {
+            int turn = w.f1A0 % 20;
+            break;
+        }
+        case 1:
+            printf("FINISHED: %d\n", w.f1A0);
+            const char *text = "12345678";
+            if (VIMemCardWriteFile(VIMemCardProductId(), text, 8) < 0)
+                w.GotoScreen(64);
+            else
+                w.GotoScreen(63);
+            if (VIGetGameOptions()->Save() < 0)
+                w.GotoScreen(64);
+            else
+                w.GotoScreen(63);
+            break;
+        }
+    }
+}
+
 int VIWndMcErr::ProcessScreen62(int action, int key, int c)
 {
     scePrintf("VIWndMcErr::ProcessScreen62(Action = %d, Param1 = %d, Param2 = %d)\n", action, key, c);
@@ -743,55 +789,16 @@ int VIWndMcErr::ProcessScreen62(int action, int key, int c)
         window.Init(owner, VIVect2I(0, 0), position, 550, lines + 1, 0);
         ui->Begin2D();
         window.Draw();
-        if (++f1A0 == 5) {
-            int room;
-            if (VIMemCardStatus(0) != 0) {
-                GotoScreen(64);
-            } else {
-                VIMemCardStatus(&room);
-                if (room < 3000)
-                    GotoScreen(60);
-                else if (VIMemCardPrepare(-1) < 0)
-                    GotoScreen(64);
-                else if (VIMemCardPadAsync(2996) < 0)
-                    GotoScreen(64);
-            }
-        }
-        if (f1A0 > 5) {
-            switch (VIMemCardAsyncIdle()) {
-            case -1:
-                GotoScreen(64);
-                break;
-            case 0: {
-                int turn = f1A0 % 20;
-                break;
-            }
-            case 1:
-                printf("FINISHED: %d\n", f1A0);
-                if (VIMemCardWriteFile(VIMemCardProductId(), "12345678", 8) < 0)
-                    GotoScreen(64);
-                else
-                    GotoScreen(63);
-                if (VIGetGameOptions()->Save() < 0)
-                    GotoScreen(64);
-                else
-                    GotoScreen(63);
-                break;
-            }
-        }
+        prepareCard(*this);
         window.TextBox(VIWnd::mUI->strings.GetString(968, VIWnd::mUI->language), 20, 0, window.Width() - 40, lines, (VIUICOLOR)0, 8);
         float part = f1A0 * (1.0f / 640.0f);
         part = part >? 0.0f;
         part = part <? 1.0f;
-        float shown = 0.0f;
-        if (f1A0 > 5)
-            shown = part * 0.9f + 0.1f;
-        window.DrawProgress(40, lines, window.Width() - 80, shown);
+        window.DrawProgress(40, lines, window.Width() - 80, f1A0 > 5 ? part * 0.9f + 0.1f : 0.0f);
         ui->End2D();
     }
     return 0;
 }
-#endif
 
 int VIWndMcErr::ProcessScreen63(int action, int key, int c)
 {

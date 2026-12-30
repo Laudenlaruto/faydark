@@ -139,8 +139,6 @@ void VIWndSplash::OnKeyDown(int key)
     }
 }
 
-#ifdef NONMATCHING
-// 146/158: retail has value in s3 and from in s4 (0x010D66BC, 0x010D66C4), ours the other way round.
 void VIWndSplash::OnMessage(VIWnd *from, int message, int value, int extra)
 {
     scePrintf("VIWndSplash::OnMessage(From = %d, MEssageId = %d, Param1 = %d, Param2 = %d)\n", from, message, value, extra);
@@ -185,12 +183,16 @@ void VIWndSplash::OnMessage(VIWnd *from, int message, int value, int extra)
         SetFocus(this, true);
         if (play == 1) {
             switch (value) {
-            default:
+            case 2:
                 play = 0;
                 retries = 0;
                 break;
             case 1:
                 play = 2;
+                break;
+            default:
+                play = 0;
+                retries = 0;
                 break;
             }
         } else {
@@ -203,7 +205,6 @@ void VIWndSplash::OnMessage(VIWnd *from, int message, int value, int extra)
         break;
     }
 }
-#endif
 
 void VIWndSplash::SelectPlay()
 {

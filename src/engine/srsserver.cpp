@@ -7,17 +7,15 @@ void *memset(void *to, int value, unsigned int size);
 char *strchr(const char *text, int letter);
 }
 
-#ifdef NONMATCHING
-// 58/67: the two instructions before the last destructor are the other way round.
 char *LoadSRSServer()
 {
     static char filebuf[512];
     VIFile file;
-    if (file.Open("data/ui/srs.txt", 33) != 0)
-        return 0;
-    file.Seek(0, VIFile::SEEK_END);
-    int size = file.Tell();
-    if (size > 0) {
+    if (file.Open("data/ui/srs.txt", 33) == 0) {
+        file.Seek(0, VIFile::SEEK_END);
+        int size = file.Tell();
+        if (size <= 0)
+            return 0;
         memset(filebuf, 0, sizeof(filebuf));
         file.Seek(0, VIFile::SEEK_BEGIN);
         file.Read(filebuf, sizeof(filebuf));
@@ -33,4 +31,3 @@ char *LoadSRSServer()
     }
     return 0;
 }
-#endif
