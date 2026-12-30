@@ -4,7 +4,8 @@
     python3 tools/worker/interactive_status.py ~/faydark/build/interactive.json [--loop 20]
 
 Reads build/interactive-workers.json beside the output file, a list of
-    {"name": ..., "area": ..., "dir": working copy, "list": [files with "symbol file" lines], "state": optional text}
+    {"name": ..., "area": ..., "dir": working copy, "list": [files with "symbol file" lines], "state": optional text,
+     "watch": optional folders of the working copy (patterns) whose changes count as activity}
 and writes the file the dashboard shows: per worker the functions it has noted that are not on main yet, and when it last changed a file; and the
 landings that run or wait. Runs on the host (the dashboard's container sees neither the working copies nor the host's processes). With --loop it
 repeats every so many seconds until the workers file is removed.
@@ -19,10 +20,10 @@ import time
 from pathlib import Path
 
 
-def newest(top: Path) -> float:
-    """Time of the newest change in the working copy's sources and notes."""
+def newest(top: Path, watch=()) -> float:
+    """Time of the newest change in the working copy's sources and notes, or in the folders `watch` names."""
     t = 0.0
-    for d in (top / "src", top / "build" / "t" / "handover"):
+    for d in ([d for w in watch for d in top.glob(w)] or [top / "src", top / "build" / "t" / "handover"]):
         for root, _, files in os.walk(d):
             for f in files:
                 try:
@@ -60,7 +61,7 @@ def snapshot(out: Path) -> dict:
                 noted |= {l.split()[0] for l in (top / f).read_text().splitlines() if l.strip() and not l.startswith("#")}
             except OSError:
                 pass
-        rows.append({"name": w["name"], "area": w["area"], "state": w.get("state"), "noted": len(noted - listed), "last": newest(top)})
+        rows.append({"name": w["name"], "area": w["area"], "state": w.get("state"), "noted": len(noted - listed), "last": newest(top, w.get("watch", ()))})
     return {"updated": time.time(), "workers": rows, "landings": landings()}
 
 
