@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Ant::Ant and VIEESurfCache::Decache
+- Matched (1): Decache__13VIEESurfCacheR9VISurface.
+- Ant::Ant: the first animation is resource 10 (the draft had 21), the glow is a switch, and for antdroneblack the variant is set before the kind. VIEESurfCache::Decache: surface.cached is tested first and read into a variable then. updateAnimation (draft): `int time = f->time` between the two bit fields gives the second copy of the time; only registers are left.
+
 ## 2026-12-29 (interactive): VIEESurfCache::Set and VIFile::WriteAsynch
 - Matched (2): Set__13VIEESurfCacheR9VISurfaceR17VIEESurfCacheInfoR14VIMaterialPass, WriteAsynch__6VIFilelPvi.
 - VIEESurfCache::Set: written again from retail; each arm works out its whole register, the registers are written through a union, and the parts of TEX0 stand in the only one of 720 orders that fits. Without a palette MIPTBP2 gets the levels 1 to 3 again (a slip of the original). VIFile::WriteAsynch: the counterpart of ReadAsynch, with Write() inlined, so it moved next to it. evaluateAnimation (draft): the first bone stands at 0 when flag 0x800 is set (0x2ec and 0x6d8 of the function), not when it is clear.

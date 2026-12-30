@@ -42,8 +42,9 @@ static inline void useFrame(AnimFrame *f)
 }
 
 #ifdef NONMATCHING
-// 534/562 aligned (560 instructions of 562): retail keeps a second copy of the new time (0x161a3c: move s0,s5) that only the position branch uses
-// (0x161a84, 0x161ba8); around it the registers and the order of the two bit fields before the branch (0x1619ec..0x161a48) differ too.
+// NONMATCHING: only registers differ: retail has the bone in $a1, ours in $v0, and with it what stands around it (0x1619ec..0x161a48).
+// The second copy of the new time (0x161a3c) is `int time = f->time` between the two bit fields: GCC takes the copy in the first branch, because it is
+// used last, and the original in the second.
 // Decodes the motion up to the slot's position: from the start when the frame state is behind it (the first frame of every bone, the turn of the whole
 // animation), then one change after the other: a step in time, a bit that tells whether a bone's position or its rotation changes, and the bone.
 void updateAnimation(animComponent *c)
@@ -94,22 +95,23 @@ void updateAnimation(animComponent *c)
             break;
         f->time = next;
         int moves = getBits(stream, bit, 1);
+        int time = f->time;
         int bone = getBits(stream, bit, 6);
         if (moves) {
-            f->bones[bone].pos += f->bones[bone].vel * (next - f->bones[bone].time);
+            f->bones[bone].pos += f->bones[bone].vel * (time - f->bones[bone].time);
             int n = getBits(stream, bit, 4) + 1;
             f->bones[bone].vel.x = getSigned(stream, bit, n) * (1.0f / 256.0f);
             f->bones[bone].vel.y = getSigned(stream, bit, n) * (1.0f / 256.0f);
             f->bones[bone].vel.z = getSigned(stream, bit, n) * (1.0f / 256.0f);
-            f->bones[bone].time = next;
+            f->bones[bone].time = time;
         } else {
-            f->bones[bone].rot += f->bones[bone].spin * (next - f->bones[bone].rotTime);
+            f->bones[bone].rot += f->bones[bone].spin * (time - f->bones[bone].rotTime);
             int n = getBits(stream, bit, 4) + 1;
             f->bones[bone].spin.w = getSigned(stream, bit, n) * (1.0f / 131072.0f);
             f->bones[bone].spin.x = getSigned(stream, bit, n) * (1.0f / 131072.0f);
             f->bones[bone].spin.y = getSigned(stream, bit, n) * (1.0f / 131072.0f);
             f->bones[bone].spin.z = getSigned(stream, bit, n) * (1.0f / 131072.0f);
-            f->bones[bone].rotTime = next;
+            f->bones[bone].rotTime = time;
         }
         f->bit = bit;
     }

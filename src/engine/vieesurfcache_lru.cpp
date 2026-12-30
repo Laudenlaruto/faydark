@@ -141,12 +141,10 @@ int VIEESurfCache::FindLRU(VIEESurfAlloc &wanted, VIRaster &raster)
     return found;
 }
 
-#ifdef NONMATCHING
-// 29/60: retail calculates twice the entry anew after each call, ours keeps it.
 int VIEESurfCache::Decache(VISurface &surface)
 {
-    int entry = surface.cached;
-    if (entry != -1) {
+    if (surface.cached != -1) {
+        int entry = surface.cached;
         if (entries[entry].palette.size) {
             if (Deallocate(entries[entry].palette) < 0)
                 return -1;
@@ -161,4 +159,3 @@ int VIEESurfCache::Decache(VISurface &surface)
     }
     return 0;
 }
-#endif

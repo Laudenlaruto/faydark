@@ -77,10 +77,7 @@ extern GameObject::resourceMap santResourceMap[];
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
-// 362/389 aligned, 0x610 vs 0x614: retail shares one tail between the antdrone and antblocker names (variant = 0 and a
-// kind of 1 or 2 stored once), which this layout does not reproduce.
-// Draft of the ant: color and type from the tags or the name, the speed scale a random 0.75 to 1.0 for the plain ones.
+// Color and type come from the tags or the name; the speed scale of the plain ones is a random 0.75 to 1.0.
 Ant::Ant(Point3 pos, short h, char **tags, char *name, char type)
     : Creature(pos, h, type == 0 ? antResourceMap : santResourceMap, (float)(int)(eRand() % 14 + 4), tags)
 {
@@ -102,8 +99,8 @@ Ant::Ant(Point3 pos, short h, char **tags, char *name, char type)
     if (!strticmp(name, "antblack")) {
         variant = 1;
     } else if (!strticmp(name, "antdroneblack")) {
-        kind = 1;
         variant = 1;
+        kind = 1;
     } else if (!strticmp(name, "antdrone")) {
         variant = 0;
         kind = 1;
@@ -150,14 +147,18 @@ Ant::Ant(Point3 pos, short h, char **tags, char *name, char type)
     glowType = 0;
     if (kind == 0 && (int)eRand() * 0.0000152587890625f < 0.15f)
         fD0 = (GameObject *)((eRand() & 1) + 1);
-    if ((int)fD0 == 1)
+    switch ((int)fD0) {
+    case 1:
         glowType = 2;
-    else if ((int)fD0 == 2)
+        break;
+    case 2:
         glowType = 4;
+        break;
+    }
     radius = radius * speedScale;
     activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
     animInitState(&animation);
-    animAdd(&animation, (AnimationHeader *)resources[0x15].anim, 1);
+    animAdd(&animation, (AnimationHeader *)resources[10].anim, 1);
     objectAddToSlowRunList(this);
     setAnimEventFlags(4, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(5, 0.7f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
@@ -167,7 +168,6 @@ Ant::Ant(Point3 pos, short h, char **tags, char *name, char type)
     setAnimEventFlags(8, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
-#endif
 
 // The ant's states: 0 idle, 1 wander, 3 walk, 5 and 9 transitions, 6 and 13 attacks, 8 hurt, 10 dying (may throw a body part).
 void Ant::setState(int newState)
