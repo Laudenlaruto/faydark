@@ -233,10 +233,6 @@ extern int playersAlive[4];
 int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, float jitter, unsigned int color);
 void objectAddToRunList(GameObject *o);
 
-#ifdef NONMATCHING
-// Draft, 13/145 identical, 0x234 vs 0x244 (the logic and the data are right; retail keeps &player in fp and the stride in s7,
-// iterates `playersAlive`, `&pos` and `targets` through pointers, and has four more instructions around the copies of the two
-// by-value Point3 arguments of P_StartLightning). Not tried yet: the permuter.
 // The bolt starts 24 units above `at`, with the thunder (when there is one); for `delay` frames it calls a lightning bolt to every
 // living player within 500 units.
 BoltGoRound::BoltGoRound(Point3 at, short heading, int delay, AnimationHeader *thunder) : GameObject(at, 0, 0)
@@ -252,14 +248,10 @@ BoltGoRound::BoltGoRound(Point3 at, short heading, int delay, AnimationHeader *t
     nmBolts = 0;
     for (int i = 0; i < nmPlayersAlive; i++) {
         Creature *c = player[playersAlive[i]].creature;
-        float dx = c->pos.x - pos.x;
-        float dy = c->pos.y - pos.y;
-        float dz = c->pos.z - pos.z;
-        if (dx * dx + dy * dy + dz * dz < 250000.0f) {
+        if (distSq(&c->pos, &pos) < 250000.0f) {
             targets[nmBolts] = c->pos;
             bolts[nmBolts] = P_StartLightning(pos, targets[i], 200, 10, 8.0f, 16.5f, 0x5E808080);
             nmBolts++;
         }
     }
 }
-#endif

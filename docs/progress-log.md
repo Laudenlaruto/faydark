@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): BoltGoRound: the distance is a function of the headers
+- Matched (0): .
+- BoltGoRound::BoltGoRound: the distance is distSq() of creature.h, not written out; its two pointers were everything that differed.
+
 ## 2026-12-29 (interactive): Ant::Ant and VIEESurfCache::Decache
 - Matched (1): Decache__13VIEESurfCacheR9VISurface.
 - Ant::Ant: the first animation is resource 10 (the draft had 21), the glow is a switch, and for antdroneblack the variant is set before the kind. VIEESurfCache::Decache: surface.cached is tested first and read into a variable then. updateAnimation (draft): `int time = f->time` between the two bit fields gives the second copy of the time; only registers are left.

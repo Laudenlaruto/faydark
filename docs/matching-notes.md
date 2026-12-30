@@ -1257,3 +1257,5 @@ inline of its own (`area(r)`).
 - GCC groups a long chain of ORs of 64-bit values anew: the pairs in retail's code are not the pairs of the source. With up to six parts all orders can be tried (VIEESurfCache::Set: one of 720 fits). A draft that is nearly VIFile::Write in its second half calls VIFile::Write, which was inlined because it stood in the same file. build/opposite.py: jumps that go the other way than retail's at the same place show mistakes in a draft's logic.
 
 - A copy of a variable that lives on in retail (move s0,s5) although both have the same value: GCC replaces the older of two equal variables by the newer one where that is used last, within one stretch of code, and the newer by the older elsewhere (updateAnimation). build/numbers.py lists the instructions of all drafts that differ from retail's in a number only.
+
+- Loads of the same fields through another pointer than in the draft (0(s0) for 16(s1)) come from an inline function that gets the addresses: look for one in the headers first (distSq, dist2D).
