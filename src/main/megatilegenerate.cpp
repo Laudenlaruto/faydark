@@ -520,8 +520,6 @@ static inline void dumpSeeds(void)
     scePrintf("END SEED LIST\n");
 }
 
-#ifdef NONMATCHING
-// FAKEMATCH: megatileGenerate is exact only with values that are not used: `waterOnly` (retail shows most of it), `inTile` and the first `col`/`row` (guesses).
 // The column and the row of a 6 by 6 picture that is turned.
 static inline int turnedColumn(int rot, int row, int col)
 {
@@ -566,12 +564,10 @@ static inline int withBit(int mask, bool set, int bit)
     return set ? mask | bit : mask;
 }
 
-// Three values are worked out and not used; they look like what a debug build checked. The European build and the beta have the same three places.
-// - `waterOnly`: retail keeps the first three neighbours' tests (0x261f58..0x261fd4). The test of the one below left nothing; it must have looked at
-//   that polyset too, but which field is a guess.
-// - `inTile`, in front of rotate(): a guess. All retail shows is that a condition with a branch stood there and that it read the polyset first
-//   (0x25f968..0x25f9b4). Other conditions give the same code, e.g. `x4 >= 0 || y4 >= 0` or `box.min.x > box.max.x || box.min.y > box.max.y`.
-// - `col` and `row`, first set behind rotate(): a guess. A field of the polyset was read there (operand order of the addu at 0x25fa14).
+// Some values are worked out and not used, left over from checks. The beta, Europe and the demo of Return to Arms (other code) have traces of them too.
+// - `waterOnly`: retail still works out the first three neighbours' tests (0x261f58..0x261fd4); which field of the one below was tested is a guess.
+// - `inTile`, in front of rotate(): retail and the demo show a condition of two parts or more that reads the polyset first (0x25f968..0x25f9b4); what it
+//   compared is a guess. `turnedX`, `turnedY` behind rotate(): a field of the polyset was read there (operand order of the addu at 0x25fa14).
 // Builds a random level out of megatiles: grows the layout from a start tile, copies the polysets, collision parts and lights of every tile to its
 // place, closes the borders with edging and makes the world's grids and tree. Starts again with another seed when the layout fails.
 void megatileGenerate(_worldHeader *world)
@@ -891,16 +887,16 @@ void megatileGenerate(_worldHeader *world)
                 bool inTile = polysets[nPolysets].x4 >= 0 && polysets[nPolysets].x4 < tile->width * 2880 &&
                               polysets[nPolysets].y4 >= 0 && polysets[nPolysets].y4 < tile->height * 2880;     // not used
                 rotate(&polysets[nPolysets], mgg->inst[i].mega->orient, tile->width * 6, tile->height * 6);
-                int col = polysets[nPolysets].x4;       // set again below
-                int row = polysets[nPolysets].y4;
+                int turnedX = polysets[nPolysets].x4;   // not used
+                int turnedY = polysets[nPolysets].y4;
                 translate(&polysets[nPolysets], mgg->inst[i].x * 180, mgg->inst[i].y * 180, mgg->inst[i].a * 15);
                 fixboundbox(&polysets[nPolysets]);
                 int x0 = (int)(polysets[nPolysets].box.min.x + 40.0f);
                 int y0 = (int)(polysets[nPolysets].box.min.y + 40.0f);
                 int x1 = (int)(polysets[nPolysets].box.max.x - 40.0f);
                 int y1 = (int)(polysets[nPolysets].box.max.y - 40.0f);
-                col = polysets[nPolysets].x4;
-                row = polysets[nPolysets].y4;
+                int col = polysets[nPolysets].x4;
+                int row = polysets[nPolysets].y4;
                 x0 = x0 - mgg->x0 * 720 + 720;
                 y0 = y0 - mgg->y0 * 720 + 720;
                 x1 = x1 - mgg->x0 * 720 + 720;
@@ -1492,4 +1488,3 @@ void megatileGenerate(_worldHeader *world)
     textureReleaseCacheBuffer();
     mgg = 0;
 }
-#endif

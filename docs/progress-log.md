@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-30 (interactive): megatileGenerate, drinkPotion, _Cdvd_cbLoop
+- Matched (3): megatileGenerate__FP12_worldHeader, drinkPotion__6Playeriiii, _Cdvd_cbLoop.
+- megatileGenerate: scored against the demo of Return to Arms (BG_CORE.ELF 0x2375B0, compiled with -O2 -G0; build/anyb.py), whose code differs: it shows both places where a value was read and not used (1545 with them, 1619 without). What was compared there stays a guess; `waterOnly`, the third, is still in retail.
+- Player::drinkPotion: the demo, Return to Arms and Europe have the same block, so no build tells more than retail. The first store of the limit is inferred from the registers.
+- Left: Player::Player (needs an arm that its sibling functions did not have), wallAndObjectSteering (needs a variable without a purpose), VIRadialFloraSystem::Update, time_mi_export.
+
 ## 2026-12-30 (interactive): four of the held functions
 - Matched (4): SHA1_Update, MD5_Transform, createRandomByDropLevel__4itemPQ24item11descriptionsi, x509_do_verify_cb.
 - SHA1_Update, MD5_Transform: SSLeay's text as published. ee-gcc 2.9-991111 reads behind the end of one of its own arrays there, so its output depends on the allocator; these two files are compiled with one that aligns to 8 bytes, as glibc's did then (`--old-malloc` in config/cflags.txt; tools/oldmalloc, built into build/ when it is needed). In 15 compiles each with other text in front, both are exact every time with it and never without it. Not for all files: 15 others crash the compiler with it.

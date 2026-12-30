@@ -9,7 +9,7 @@ row. Update a row's text when its state changes, and keep it to one short line.
 
 | Area | Subsystem | What's left | Next step | Status |
 |------|-----------|-------------|-----------|--------|
-| Game code | Game code | level generator, player constructor, potions and creature steering: exact, but only with a guess | — | in progress |
+| Game code | Game code | player constructor and creature steering: exact, but only with something nothing shows | — | in progress |
 | Snowblind engine | Snowblind engine | radial flora | — | in progress |
 | C/C++ runtime | C/C++ runtime | string and memory functions and setjmp, which are assembly in the original | leave as assembly | in progress |
 | libxml2 | libxml2 | nothing more to get (3 functions match only with dummy declarations) | — | done |

@@ -172,10 +172,7 @@ void (*sceCdCallback(void (*func)(int)))(int)
     return old;
 }
 
-#ifdef NONMATCHING
-/* Not matching: the order of the four stores before ExitDeleteThread; it is retail's when sceCdPoffCbfunc_num is volatile,
-   but nothing else shows that it is. */
-extern int sceCdPoffCbfunc_num;
+extern volatile int sceCdPoffCbfunc_num;
 /* The callback thread: waits for the end of a command and calls the callback with its global pointer. */
 void _Cdvd_cbLoop(void *arg)
 {
@@ -200,7 +197,6 @@ void _Cdvd_cbLoop(void *arg)
         _sceCd_c_cb_sem = 0;
     }
 }
-#endif
 
 void (*sceCdPOffCallback(void (*func)(void *), void *data))(void *)
 {

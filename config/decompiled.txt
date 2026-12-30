@@ -14184,3 +14184,6 @@ createRandomByDropLevel__4itemPQ24item11descriptionsi src/main/itemcreatedroplev
 x509_do_verify_cb src/lib/ssleay-0.9.1b/crypto/sslcert/sslcert_n.c
 SHA1_Update src/lib/ssleay-0.9.1b/crypto/sha/sha1dgst.c
 MD5_Transform src/lib/ssleay-0.9.1b/crypto/md5/md5_dgst.c
+megatileGenerate__FP12_worldHeader src/main/megatilegenerate.cpp
+drinkPotion__6Playeriiii src/main/player.cpp
+_Cdvd_cbLoop src/lib/sce/libcdvd.c

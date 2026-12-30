@@ -1548,7 +1548,6 @@ void Player::playerBlockSparks(int kind)
 }
 
 
-#ifdef NONMATCHING
 struct GridPg {                 // one page of a screen's item grid
     item::description cell[9][75];
 };
@@ -1570,9 +1569,8 @@ inline float lesser(float a, float b)
     return r;
 }
 
-// Exact (522 of 522, and in the European build), but held back: the two minima are the min.s helper (retail 0x1a8400, 0x1a8408: the limit is the first operand).
-// FAKEMATCH: two things. min.s through inline assembly; and each step is first set to the most it can be (0.5) and then lowered: retail keeps no instruction of these two
-// stores, only the registers show them. The compiler drops them after it has given out the registers; without them 9 instructions have other registers, in both builds.
+// Each step is set to the most it can be and then lowered to 1/480 of the whole (retail has min.s with the limit as first operand, 0x1a8400, 0x1a8408). The first
+// store leaves no instruction, but the registers show that 0.5 was stored: without it nine instructions have others, in the USA and in Europe.
 // Drinks a health (kind 0 and 2-4) or mana (kind 1 and 5-7) potion from the third inventory page. Kinds 0 and 1 pick the
 // potion that fits what is missing, else the best one carried.
 void Player::drinkPotion(int kind, int b, int c, int d)
@@ -1706,7 +1704,6 @@ void Player::drinkPotion(int kind, int b, int c, int d)
         }
     }
 }
-#endif
 
 // How many potions of the nine kinds of mana (`mana` = 1) or health potions player `p` carries on the third inventory page.
 int playerGetPotionsLeft(int p, int mana)
