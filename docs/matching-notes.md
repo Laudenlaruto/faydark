@@ -1269,3 +1269,5 @@ inline of its own (`area(r)`).
 - GCC steps a pointer through an array (`out[n]`) only when the loop counts n in one place; a second `n++` (at an early exit) keeps the address worked out each time.
 - The sign of a character extended again for every comparison: the source reads `*p` each time, a variable is extended once.
 - A part that is left out as a whole when its first test fails, with a pointer kept in the register it was read through: an inlined member function that begins with that test.
+
+- A minimum as `a < b ? a : b`, as if/else, and as a preset with `if` give different registers far from the place (fontPrintWrapu: 102 instructions down to 35 by that alone).

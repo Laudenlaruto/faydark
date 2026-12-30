@@ -143,7 +143,6 @@ void fontPrintu(int x, int y, unsigned short *text, int color)
     _fontPrintu(x, y, text, color);
 }
 
-#ifdef NONMATCHING
 // The character after `p`: the word of a Japanese text (nothing at the end of the text).
 static inline unsigned short *nextChar(unsigned short *p)
 {
@@ -159,6 +158,7 @@ static inline char *nextChar(char *p)
     return p;
 }
 
+#ifdef NONMATCHING
 // Draft, 120/154 aligned, right size: see fontPrintWrapCenteredu below.
 // Prints the text word-wrapped to maxWidth, every line centered on cx, lineHeight apart; a line is only drawn when its y
 // is between clipTop and clipBottom. Returns the height used.
@@ -437,20 +437,22 @@ void _fontPrintu(int x, int y, unsigned short *text, int n)
     }
 }
 
-#ifdef NONMATCHING
-// Draft: a few instructions off, see fontPrintWrapCenteredu. Prints `text` left-aligned at x, word-wrapped to `maxWidth` pixels (a word longer than the
+// Exact with the empty `do {} while (0);` behind `startY = y`, as at the head of subfontPrintu: without it the loads of the first word are mixed
+// into the prologue. Prints `text` left-aligned at x, word-wrapped to `maxWidth` pixels (a word longer than the
 // line is cut where it no longer fits), lines `lineHeight` apart; only the lines between clipTop and clipBottom are
 // drawn and no more than restrictChars characters in all (fontLastPrintedPosition is how many were drawn). Returns the
 // height used.
 int fontPrintWrapu(int x, int y, unsigned short *text, int maxWidth, int clipTop, int clipBottom, int lineHeight)
 {
     int startY = y;
-    fontLastPrintedPosition = 0;
+    do {} while (0);            // a debug macro that is empty here
     unsigned short *lineStart = text;
     unsigned short *p = text;
     int lineWidth = 0;
     int full = 0;
     int done = 0;
+    int cnt;
+    fontLastPrintedPosition = 0;
     while (*p) {
         unsigned short *e;
         if (language == 5) {
@@ -472,7 +474,10 @@ int fontPrintWrapu(int x, int y, unsigned short *text, int maxWidth, int clipTop
         if (total >= maxWidth) {
             int n = p - lineStart;
             int room = restrictChars - done;
-            int cnt = room < n ? room : n;
+            if (room < n)
+                cnt = room;
+            else
+                cnt = n;
             if (clipTop < y && y < clipBottom && !full) {
                 _fontPrintu(x, y, lineStart, cnt);
                 fontLastPrintedPosition = done + cnt;
@@ -495,7 +500,10 @@ int fontPrintWrapu(int x, int y, unsigned short *text, int maxWidth, int clipTop
         if (clipTop < y && y < clipBottom && !full) {
             int n = p - lineStart;
             int room = restrictChars - done;
-            int cnt = room < n ? room : n;
+            if (room < n)
+                cnt = room;
+            else
+                cnt = n;
             _fontPrintu(x, y, lineStart, cnt);
             fontLastPrintedPosition = done + cnt;
         }
@@ -504,6 +512,7 @@ int fontPrintWrapu(int x, int y, unsigned short *text, int maxWidth, int clipTop
     return y - startY;
 }
 
+#ifdef NONMATCHING
 // Draft, 130/144 aligned, two instructions short. In retail the prologue is not mixed with what follows `startY = y` (see subfontPrintu; the empty
 // macro there brings 136 here), and the first character of a word is kept in two registers, one for the Japanese branch and one for the search of
 // the word's end (0x173ecc, 0x173ed4, 0x173eec, 0x173ef0).

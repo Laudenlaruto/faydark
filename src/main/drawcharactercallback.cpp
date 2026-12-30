@@ -2002,18 +2002,16 @@ int gameButtonToIcon(int button)
     return button == 2 ? 0x86 : -1;
 }
 
-#ifdef NONMATCHING
 // About the distance of two points on the ground, without a square root.
 inline float octagonDistance(const Point3 &a, const Point3 &b)
 {
     float dx = fabsf(a.x - b.x);
     float dy = fabsf(a.y - b.y);
-    float lesser = dy < dx ? dy : dx;
-    return dx + dy - lesser * 0.333f;
+    return dx + dy - minF(dx, dy) * 0.333f;
 }
 
-// Draft, 129 of 154: only the loop over the found objects is left. Retail walks them by an offset (i * 4) and puts the list's address into $a0 anew
-// before each test (0x1D07A4, 0x1D08B0); ours walks a pointer. `list = found, list[i]` as the loop's test gives 137 with retail's size.
+// Exact with the minimum as `min.s` through the helper: retail (0x1D083C) multiplies the smaller one before it adds the two (0x1D0840, 0x1D0844);
+// with a minimum in C++ GCC adds first, in all 63 forms tried.
 // Hurts everything within `radius` of `center` (a box search, then a cheap octagon distance
 // dx + dy - min(dx, dy) / 3 less the object's own radius): the damage is `damage` out to `inner` and falls off to nothing at
 // `radius` (never below `minDamage`, never above `damage`); `hurtKind` is passed on, bit 27 of it restricts the hurt to the
@@ -2026,9 +2024,11 @@ void gameRadialDamage(GameObject *src, Point3 center, int damage, float inner, f
     Point3 hi(center.x + radius, center.y + radius, center.z + radius);
     objectFindInBox(lo, hi, found, 0x80);
     float most = damage;
-    float scale = 100.0f;
+    float scale;
     if (radius - inner > 1.0f)
         scale = most / (radius - inner);
+    else
+        scale = 100.0f;
     for (int i = 0; found[i]; i++) {
         GameObject *o = found[i];
         if (o->flags & 0x20) {
@@ -2037,8 +2037,7 @@ void gameRadialDamage(GameObject *src, Point3 center, int damage, float inner, f
         } else if (hurtKind & 0x8000000)
             continue;
         if (o != src && !(o->flags & ignoreMask)) {
-            float dist = octagonDistance(o->pos, center);
-            dist -= o->radius;
+            float dist = octagonDistance(o->pos, center) - o->radius;
             if (radius <= dist)
                 continue;
             float hurt = (radius - dist) * scale;
@@ -2049,7 +2048,6 @@ void gameRadialDamage(GameObject *src, Point3 center, int damage, float inner, f
         }
     }
 }
-#endif
 
 // Closes everything the local players could have open (menus, inventory, shop, memory card screens) in a network game; with
 // `keep` 0 it also kicks the vehicle of every living player.

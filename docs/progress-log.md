@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): fontPrintWrapu and gameRadialDamage
+- Matched (2): fontPrintWrapu__FiiPUsiiii, gameRadialDamage__FP10GameObjectG6Point3iffiii.
+- fontPrintWrapu: the smaller number with if/else, one count variable for the whole function, the empty macro behind `startY = y` (exceptions list).
+- gameRadialDamage: if/else for the scale, the distance in one expression, min.s through the helper (exceptions list).
+
 ## 2026-12-29 (interactive): Six more: makeCollisionList, ReleaseParticleDefinition, VILoader::Process and three small ones
 - Matched (6): makeCollisionList__FP12_worldHeaderffffPP13collisionParti, VIMemCardReadFile__FPCcPvi, ValidateEmailAddress__FPCc, InitXmMem__13VISoundDeviceUii, Process__8VILoaderR7VIScene, ReleaseParticleDefinition__16VIParticleSystemiR12VIDictionary.
 - makeCollisionList: the list's end is stored as `out[n++] = 0` at both exits; two places that count n keep GCC from stepping a pointer through `out`.
