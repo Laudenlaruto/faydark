@@ -238,9 +238,6 @@ int VIESFParse::Convert8(VIPixelStore &store, unsigned char *from, unsigned char
     return 0;
 }
 
-#ifdef NONMATCHING
-// Close: retail masks the second sample after the call for the first (0x117a8e8).
-// Sony's four-bit samples to sixteen bits. Returns the size of what it wrote.
 int VIESFParse::AdpcmToPcm(void *from, int size, void *to)
 {
     unsigned char *in = (unsigned char *)from;
@@ -261,13 +258,14 @@ int VIESFParse::AdpcmToPcm(void *from, int size, void *to)
         filter >>= 4;
         in++;
         int i;
+        int value;                  // a byte with two packed samples, then a finished one
         for (i = 0; i < 28; i += 2) {
-            int byte = *in++;
-            int sample = (byte & 15) << 12;
+            value = *in++;
+            int sample = (value & 15) << 12;
             if (sample & 0x8000)
                 sample |= 0xFFFF0000;
             samples[i] = (double)(sample >> shift);
-            sample = (byte & 0xF0) << 8;
+            sample = (value & 0xF0) << 8;
             if (sample & 0x8000)
                 sample |= 0xFFFF0000;
             samples[i + 1] = (double)(sample >> shift);
@@ -276,11 +274,10 @@ int VIESFParse::AdpcmToPcm(void *from, int size, void *to)
             samples[i] = samples[i] + last * filters[filter][0] + beforeLast * filters[filter][1];
             beforeLast = last;
             last = samples[i];
-            int value = (int)(samples[i] + 0.5);
-            *out++ = value;
+            value = (int)(samples[i] + 0.5);
+            *out++ = value & 0xFF;
             *out++ = value >> 8;
         }
     } while (in - (unsigned char *)from < size);
     return out - (unsigned char *)to;
 }
-#endif

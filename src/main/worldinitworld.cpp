@@ -1747,68 +1747,62 @@ done:
     *found = 0;
 }
 
-#ifdef NONMATCHING
-// 138/199 with the flag: all as in retail but the order of the three loads of the door's position (y, z, x there; y, x, z here), which renumbers the $f registers.
 // Pushes the water near pos down by `amount` with a falloff to radius (a splash): every water patch in reach has its speed
 // grid raised by amount - amount * dist^2 / radius^2 at the points inside the circle (kept below 0x7FFF). Returns the
 // number of patches found, or 0 during a cutscene skip.
 int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
 {
     PolysetHeader *found[16];
-    if (cutSkipMode) return 0;
-            {
-        Point3 min(pos.x - radius, pos.y - radius, pos.z - 1.0f);
-            Point3 max(pos.x + radius, pos.y + radius, pos.z + 60.0f);
-            worldFindWaterPatches(w, min, max, found, 16);
-            int count = 0;
-            for (;
-            found[count];
-            count++) { WorldEntry *e = (WorldEntry *)found[count];
-            WaterPatch *patch = e->data->patch;
-            if (!patch) continue;
-            float r = radius * 32.0f;
-            float scale = 1.0f / ((int)((e->maxX - e->minX) * 0.08333333f + 0.5f) * 12.0f);
-            Point3 g;
-            setXYZ(g, pos.y - e->doorY * 0.25f, pos.x - e->doorX * 0.25f, pos.z - e->doorZ * 0.25f);
-            g.y = g.y * 32.0f * scale + 16.0f;
-            g.x = g.x * 32.0f * scale + 16.0f;
-            r *= scale; 
-            int x0 = (int)(g.y - radius - 1.0f);
-            int x1 = (int)(g.y + radius + 1.0f);
-            int y0 = (int)(g.x - radius - 1.0f);
-            int y1 = (int)(g.x + radius + 1.0f);
-            if (x0 < 0)
-                x0 = 0;
-            if (x1 > 31)
-                x1 = 31;
-            if (y0 < 0)
-                y0 = 0;
-            if (y1 > 31)
-                y1 = 31;
-            float r2 = r * r;
-            float falloff = amount / r2;
-            for (int i = x0;
-            i <= x1;
-            i++) {
-                for (int j = y0;
-            j <= y1;
-            j++) {
-                    float dx = i - g.y;
-                    float dy = j - g.x;
-                    float d = dx * dx + dy * dy;
-                    if (r2 < d)
-                        continue;
-                    int v = (int)(amount - d * falloff) + patch->velocity[i][j];
-                    if (v > 0x7FFF) v = 0x7FFF;
-                    patch->velocity[i][j] = v;
-                }
+    if (cutSkipMode)
+        return 0;
+    Point3 min(pos.x - radius, pos.y - radius, pos.z - 1.0f);
+    Point3 max(pos.x + radius, pos.y + radius, pos.z + 60.0f);
+    worldFindWaterPatches(w, min, max, found, 16);
+    int count = 0;
+    for (; found[count]; count++) {
+        WorldEntry *e = (WorldEntry *)found[count];
+        WaterPatch *patch = e->data->patch;
+        if (!patch)
+            continue;
+        float r = radius * 32.0f;
+        float width = e->maxX - e->minX;        // in whole steps of 12
+        width = (int)(width * 0.08333333f + 0.5f) * 12.0f;
+        float scale = 1.0f / width;
+        Point3 g;                               // where pos lies in the grid of 32 by 32
+        setXYZ(g, pos.y - e->doorY * 0.25f, pos.x - e->doorX * 0.25f, pos.z - e->doorZ * 0.25f);
+        g.y = g.y * 32.0f * scale + 16.0f;
+        g.x = g.x * 32.0f * scale + 16.0f;
+        float gridRadius = r * scale;
+        int x0 = (int)(g.y - radius - 1.0f);
+        int x1 = (int)(g.y + radius + 1.0f);
+        int y0 = (int)(g.x - radius - 1.0f);
+        int y1 = (int)(g.x + radius + 1.0f);
+        if (x0 < 0)
+            x0 = 0;
+        if (x1 > 31)
+            x1 = 31;
+        if (y0 < 0)
+            y0 = 0;
+        if (y1 > 31)
+            y1 = 31;
+        float r2 = gridRadius * gridRadius;
+        float falloff = amount / r2;
+        for (int i = x0; i <= x1; i++) {
+            for (int j = y0; j <= y1; j++) {
+                float dx = i - g.y;
+                float dy = j - g.x;
+                float d = dy * dy + dx * dx;
+                if (r2 < d)
+                    continue;
+                int v = (int)(amount - d * falloff) + patch->velocity[i][j];
+                if (v > 0x7FFF)
+                    v = 0x7FFF;
+                patch->velocity[i][j] = v;
             }
         }
-        return count;
-            }
+    }
+    return count;
 }
-
-#endif
 
 // Same walk as worldPrecacheWorld, but a visible entry is drawn (drawWorldPolyset, with a flag
 // when it still crosses the clip frustum) while the display list has room; with drawing off it only asks for its texture.

@@ -17,9 +17,6 @@ public:
     int opened;                 // 0x41A4
 };
 
-#ifdef NONMATCHING
-// 74/90: retail keeps only the upper half of mUI's address for the second use (0x010D11F8, 0x010D12F4), ours the whole. `while (opened)` instead of
-// `if (opened)` makes it exact, but nothing in retail's code shows a loop.
 void VIWndReadMessage::OnDrawSelf()
 {
     VIUI *ui = UI();
@@ -31,8 +28,10 @@ void VIWndReadMessage::OnDrawSelf()
         topRow = 0;
         opened = 0;
     }
-    float amount = -1.0f;
-    if (rows > 7)
+    float amount;
+    if (rows <= 7)
+        amount = -1.0f;
+    else
         amount = (float)topRow / (float)(rows - 7);
     window.DrawFrameVScroll(40, 1, window.Width() - 80, 7, amount);
     window.TextBox(text, 40, 1, window.Width() - 80, 7, VIUICOLOR_NORMAL, topRow << 24);
@@ -41,4 +40,3 @@ void VIWndReadMessage::OnDrawSelf()
     window.Text(prompt, 40, 9, VIUICOLOR_NORMAL, 0);
     ui->End2D();
 }
-#endif

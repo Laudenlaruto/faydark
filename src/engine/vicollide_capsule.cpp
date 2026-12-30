@@ -1,5 +1,6 @@
 // VICollide: a moving sphere against a capsule, and a ray against the side of a cylinder.
 #define VIVECT3_CROSS
+#define VIVECT3_SUBSCALED
 #define VICOLLIDE_SET
 #include "vicollide.h"
 
@@ -47,20 +48,21 @@ int VICollide::Collide(VICollSphere &sphere, VICapsule &capsule)
 }
 #endif
 
-#ifdef NONMATCHING
-// 142/241: the order of the products of the first cross product, and with it the registers.
+// Where the ray enters the cylinder's side (its ends are left out). 1: hit, and the ray holds when and the normal.
 int VICollide::CollideNoCaps(VICollRay &ray, const VICylinder &cylinder)
 {
     VIVect3 at;
     VIVect3 side;
     VIPlane plane;
+    int hit = 0;
+    float along;                // along the ray, then along the axis
     plane.n.Cross(ray.dir, cylinder.axis);
-    float square = plane.n.x * plane.n.x + plane.n.y * plane.n.y + plane.n.z * plane.n.z;
+    float square = plane.n.Dot(plane.n);
     if (square > 0.0f) {
         float inverse = 1.0f / sqrtf(square);
         plane.n *= inverse;
         plane.d = -plane.n.Dot(cylinder.base);
-        float distance = plane.n.Dot(ray.p0) + plane.d;
+        float distance = ray.p0.Dot(plane.n) + plane.d;
         if (distance > -cylinder.radius && distance < cylinder.radius) {
             at = ray.p0;
             at -= cylinder.base;
@@ -68,7 +70,8 @@ int VICollide::CollideNoCaps(VICollRay &ray, const VICylinder &cylinder)
             float t = -side.Dot(plane.n) * inverse;
             if (t > 0.0f) {
                 at.Cross(plane.n, cylinder.axis);
-                t += sqrtf(cylinder.radius * cylinder.radius - distance * distance) / ray.dir.Dot(at);
+                along = sqrtf(cylinder.radius * cylinder.radius - distance * distance);
+                t += along / ray.dir.Dot(at);
                 if (t < 0.0f)
                     t = 0.0f;
                 t *= ray.invLength;
@@ -76,22 +79,19 @@ int VICollide::CollideNoCaps(VICollRay &ray, const VICylinder &cylinder)
                     at = ray.delta;
                     at *= t;
                     at += ray.p0;
-                    float height = at.Dot(cylinder.axis) - cylinder.base.Dot(cylinder.axis);
-                    if (height >= 0.0f && height <= cylinder.length) {
+                    along = at.Dot(cylinder.axis) - cylinder.base.Dot(cylinder.axis);
+                    if (along >= 0.0f && along <= cylinder.length) {
                         ray.hitNormal = at;
                         ray.hitNormal -= cylinder.base;
-                        height = ray.hitNormal.Dot(cylinder.axis);
-                        ray.hitNormal.x -= cylinder.axis.x * height;
-                        ray.hitNormal.y -= cylinder.axis.y * height;
-                        ray.hitNormal.z -= cylinder.axis.z * height;
+                        float height = ray.hitNormal.Dot(cylinder.axis);
+                        ray.hitNormal.SubScaled(cylinder.axis, height);
                         ray.hitNormal.Normalize();
                         ray.hitTime = t;
-                        return 1;
+                        hit = 1;
                     }
                 }
             }
         }
     }
-    return 0;
+    return hit;
 }
-#endif

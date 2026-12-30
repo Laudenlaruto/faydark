@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): CollideNoCaps, VIWndReadMessage::OnDrawSelf, AdpcmToPcm and worldPerturbWater
+- Matched (4): CollideNoCaps__9VICollideR9VICollRayRC10VICylinder, OnDrawSelf__16VIWndReadMessage, AdpcmToPcm__10VIESFParsePviT1, worldPerturbWater__FP12_worldHeaderG6Point3ff.
+- VICollide::CollideNoCaps: Cross, Dot and SubScaled, one result variable, and one variable for the root and for the height along the axis.
+- VIWndReadMessage::OnDrawSelf: `if (rows <= 7) amount = -1.0f; else ...` instead of a preset value (the loop `while (opened)` is not needed).
+- VIESFParse::AdpcmToPcm: one int for the packed byte and for the finished sample.
+- worldPerturbWater: the width in a variable that is then rounded; dy * dy + dx * dx; the radius in the grid in a variable of its own.
+- debugCheckForPauseMenuStart: 224 of 228 aligned (preset menu, order of the exits, waitNetExitCount before the task).
+
 ## 2026-12-29 (interactive): VICollRay::Skitter: the vector functions, in a file of its own
 - Matched (1): Skitter__9VICollRayR7VIVect3.
 - VICollRay::Skitter: written with the vector functions (Dot, AddScaled, Set), in a file of its own, because GetHitPoint() is called and not inlined.

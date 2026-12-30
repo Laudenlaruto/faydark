@@ -561,10 +561,8 @@ void pauseMenuFrameRun()
 }
 
 #ifdef NONMATCHING
-// Draft, 182/228 aligned, 0x37c vs retail's 0x390: the guard matches to 0x124 (camera test through an inline bool);
-// the rest differs in the shape of the loop (retail keeps `mainMenu`, `pad` and
-// `levelName` bases in s-registers the other way round, and branches on `startMenuState` after the call to MC_Busy with
-// `sltiu a2` computed once in the delay slot, for the three stores of the toggled value).
+// 4 of 240: retail jumps past the block that stores `toggled` at the end of the loop (0x17fb54), as if code had stood behind the loop; and the pads are an
+// array there (0x17f964: `extern PlayerPad pad[]`, against pad.h).
 // Opens the pause menu of a player who presses start (and closes it again when it is the main menu), unless the game is
 // in a state that does not allow it (paused, cutscene, loading, jump gate, dialog...).
 void debugCheckForPauseMenuStart(void)
@@ -576,66 +574,65 @@ void debugCheckForPauseMenuStart(void)
              (netNetworkMode || (cameraFollows() && !DLG_Active())) &&
              !(player[netGetLocalPlayerNm(0)].creature && (player[netGetLocalPlayerNm(0)].creature->flags & 0x400000))) ||
             startMenuState_004841C8) {
-        for (int i = 0; i < nmPlayers; i++) {
-            if (!netPlayerIsLocal(i))
-                continue;
-            if (!(((PlayerPad *)&pad)[i].buttons & 0x800))
-                continue;
-            if (!netNetworkMode && player[i].hp <= 0.0f)
-                continue;
-            if (MC_Busy())
-                continue;
-            if (startMenuState_004841C8 && menu_004842D4 != mainMenu)
-                continue;
-            menuPlayerNm = i;
-            char toggled = !startMenuState_004841C8;
-            if (!startMenuState_004841C8) {
-                startMenuState_004841C8 = toggled;
-                msgHudSetPlayerBusy(menuPlayerNm, 1);
-                if (!netNetworkMode) {
-                    gamePause = 1;
-                    particlesPaused = 1;
-                }
-                if (MC_Debug && *(int *)((char *)&pad + 8) == 0x803)
-                    menu_004842D4 = superMainMenu;
-                else
+            for (int i = 0; i < nmPlayers; i++) {
+                if (!netPlayerIsLocal(i))
+                    continue;
+                if (!(((PlayerPad *)&pad)[i].buttons & 0x800))
+                    continue;
+                if (!netNetworkMode && player[i].hp <= 0.0f)
+                    continue;
+                if (MC_Busy())
+                    continue;
+                if (startMenuState_004841C8 && menu_004842D4 != mainMenu)
+                    continue;
+                menuPlayerNm = i;
+                char toggled = !startMenuState_004841C8;
+                if (!startMenuState_004841C8) {
+                    startMenuState_004841C8 = toggled;
+                    msgHudSetPlayerBusy(menuPlayerNm, 1);
+                    if (!netNetworkMode) {
+                        gamePause = 1;
+                        particlesPaused = 1;
+                    }
                     menu_004842D4 = mainMenu;
-                if (strcmp(levelName + 0x51, "lava3") == 0)
-                    useRaceMenu = 1;
-                else
-                    useRaceMenu = 0;
-                if (useRaceMenu)
-                    menu_004842D4 = raceMainMenu;
-                menuSetPos(menu_004842D4, 0);
-                menuNm_004842D0 = 0;
-                coreInterfaceFlare(0);
-                debugPauseMenuOn = 1;
-                engineAddTask(pauseMenuFrameRun, 0x34, "pauseMenu", 1);
-                waitNetExitCount = 0;
-                return;
-            }
-            if (menu_004842D4 != mainMenu) {
-                startMenuState_004841C8 = toggled;
-                return;
-            }
-            if (debugPauseMenuOn) {
-                startMenuState_004841C8 = 0;
-                exitToMenuMode = 0;
-                if (!netNetworkMode) {
-                    gamePause = 0;
-                    particlesPaused = 0;
+                    if (MC_Debug && *(int *)((char *)&pad + 8) == 0x803)
+                        menu_004842D4 = superMainMenu;
+                    if (strcmp(levelName + 0x51, "lava3") == 0)
+                        useRaceMenu = 1;
+                    else
+                        useRaceMenu = 0;
+                    if (useRaceMenu)
+                        menu_004842D4 = raceMainMenu;
+                    menuSetPos(menu_004842D4, 0);
+                    menuNm_004842D0 = 0;
+                    coreInterfaceFlare(0);
+                    debugPauseMenuOn = 1;
+                    waitNetExitCount = 0;
+                    engineAddTask(pauseMenuFrameRun, 0x34, "pauseMenu", 1);
+                    return;
+                } else if (menu_004842D4 == mainMenu) {
+                    if (debugPauseMenuOn) {
+                        startMenuState_004841C8 = 0;
+                        exitToMenuMode = 0;
+                        if (!netNetworkMode) {
+                            gamePause = 0;
+                            particlesPaused = 0;
+                        }
+                        debugPauseMenuOn = 0;
+                        msgHudSetPlayerBusy(netGetLocalPlayerNm(0), 0);
+                        engineRemoveTask(pauseMenuFrameRun);
+                    } else {
+                        startMenuState_004841C8 = toggled;
+                    }
+                    if (soundGetStreamPlayStatus(0) & 0x40)
+                        soundFadeStream(0);
+                    gameMaybeSaveConfig(0, 0);
+                    return;
+                } else {
+                    startMenuState_004841C8 = toggled;
+                    return;
                 }
-                debugPauseMenuOn = 0;
-                msgHudSetPlayerBusy(netGetLocalPlayerNm(0), 0);
-                engineRemoveTask(pauseMenuFrameRun);
-            } else {
-                startMenuState_004841C8 = toggled;
             }
-            if (soundGetStreamPlayStatus(0) & 0x40)
-                soundFadeStream(0);
-            gameMaybeSaveConfig(0, 0);
-            return;
-        }
         }
     }
 }
