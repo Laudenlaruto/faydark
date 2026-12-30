@@ -73,8 +73,6 @@ int VIEESurfCache::Cache(VISurface &surface, VIMaterial &material, VIMaterialPas
     return 1;
 }
 
-#ifdef NONMATCHING
-// 171/189: retail has the size of a level in v0 and its rest in v1 (0x01132778), ours the other way round.
 int VIEESurfCache::CalcCacheInfo(VISurface &surface, VIEESurfCacheInfo &info)
 {
     if (surface.paletteSize) {
@@ -123,9 +121,9 @@ int VIEESurfCache::CalcCacheInfo(VISurface &surface, VIEESurfCacheInfo &info)
         return -1;
     }
     info.pixels.size = 0;
-    info.key = -1;
     info.next = -1;
     info.previous = -1;
+    info.key = -1;
     info.numLevels = 0;
     int width = surface.width;
     int height = surface.height;
@@ -160,6 +158,13 @@ int VIEESurfCache::CalcCacheInfo(VISurface &surface, VIEESurfCacheInfo &info)
             size = pageWidth * pageHeight * 2;
             break;
         case 0:
+            pageWidth = width < 64 ? 64 : width;
+            if (width > 64)
+                pageHeight = height < 32 ? 32 : height;
+            else
+                pageHeight = height;
+            size = pageWidth * pageHeight * 4;
+            break;
         case 1:
             pageWidth = width < 64 ? 64 : width;
             if (width > 64)
@@ -180,7 +185,6 @@ int VIEESurfCache::CalcCacheInfo(VISurface &surface, VIEESurfCacheInfo &info)
     info.pixels.size = RoundUp(info.pixels.size, VISURFACE_PAGE);
     return 0;
 }
-#endif
 
 #ifdef NONMATCHING
 // 57/200: the order in which the values of the registers are put together.

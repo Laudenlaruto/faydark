@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): OnDrawSelf of VIWndGenericRenderer, VIEESurfCache::CalcCacheInfo
+- Matched (2): OnDrawSelf__20VIWndGenericRenderer, CalcCacheInfo__13VIEESurfCacheR9VISurfaceR17VIEESurfCacheInfo.
+- VIWndGenericRenderer::OnDrawSelf reads ready through an accessor. VIEESurfCache::CalcCacheInfo: the two 32-bit formats have a case each with the same code, and the key is set last.
+
 ## 2026-12-29 (interactive): ProcessScreen62, VIWndSplash::OnMessage, LoadSRSServer
 - Matched (3): OnMessage__11VIWndSplashP5VIWndiii, ProcessScreen62__10VIWndMcErriii, LoadSRSServer__Fv.
 - VIWndMcErr::ProcessScreen62: each GotoScreen() leaves at once (an inline function that returns), the divisor 20 and the text stand in variables, and the progress is an expression with ?:. VIWndSplash::OnMessage: one more case with the code of the default. LoadSRSServer: Open() == 0 around the whole.

@@ -119,6 +119,7 @@ public:
     virtual ~VIWndGenericRenderer();
     virtual void OnDraw();
     virtual void OnDrawSelf();
+    int IsReady() const { return ready; }
     virtual void OnKeyUp(int key);
     virtual void OnKeyDown(int key);
     virtual void OnMessage(VIWnd *from, int message, int value, int extra);
@@ -304,8 +305,8 @@ const char *VIWndGenericRenderer::GetValidMonth(const char *month)
     return "Jan";
 }
 
-#ifdef NONMATCHING
-// 155/157: retail jumps to the second test of ready (0x010BD3D8), ours past it with the next instruction in the slot.
+extern const char D_011D45C8[]; // "DisconnectConfirmed"
+
 void VIWndGenericRenderer::OnDrawSelf()
 {
     VIStation *app = (VIStation *)GetAppPtr();
@@ -321,9 +322,9 @@ void VIWndGenericRenderer::OnDrawSelf()
             dialog->Render();
         return;
     }
-    if (!ready)
+    if (!IsReady())
         PostInit();
-    if (!ready)
+    if (!IsReady())
         return;
     if (mcerror == 1) {
         if (dialog && dialog->IsOpen())
@@ -354,13 +355,12 @@ void VIWndGenericRenderer::OnDrawSelf()
             app->windows.SetFocus(this, true);
             printf("Network disconnected\n");
             dialog->SetText(UI()->GetString(1395), false);
-            dialog->Show(UI()->GetString(1306), "DisconnectConfirmed");
+            dialog->Show(UI()->GetString(1306), D_011D45C8);
         } else {
             realm.process();
         }
     }
 }
-#endif
 
 void VIWndGenericRenderer::OnMessage(VIWnd *from, int message, int value, int extra)
 {

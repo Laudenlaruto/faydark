@@ -14000,3 +14000,5 @@ ProcessRawFile__13VIStringTableRCt7VIArray1Zc src/engine/vistringtable_file.cpp
 OnMessage__11VIWndSplashP5VIWndiii src/engine/viwndsplash_play.cpp
 ProcessScreen62__10VIWndMcErriii src/engine/viwndmcerr_static.cpp
 LoadSRSServer__Fv src/engine/srsserver.cpp
+OnDrawSelf__20VIWndGenericRenderer src/engine/viwndgenericrenderer_pages.cpp
+CalcCacheInfo__13VIEESurfCacheR9VISurfaceR17VIEESurfCacheInfo src/engine/vieesurfcache_cache.cpp

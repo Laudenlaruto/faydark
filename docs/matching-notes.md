@@ -1243,3 +1243,5 @@ inline of its own (`area(r)`).
 - One jump goes further in ours than in retail (retail makes a test again whose result is known): GCC threads such jumps before the second cse, if both tests read the same register by then. Retail read the value through a second variable set behind both, or through an inline accessor (raw.Size() for raw.size). If the jump goes TO a store instead of past it, the draft lacks an else arm (VIEnvRay::Init).
 
 - Two saved registers swapped: one of the variables is used once more in retail where no code remains of it, for instance a further case with the same code as the default (VIWndSplash::OnMessage). Retail goes past a later test after each call that settles it: the part is an inline function which returns there. Only the zero check remains of a remainder: the divisor stands in a variable.
+
+- Two labels on one case (case 0: case 1:) and two cases with the same code are not the same for the compiler: the registers of the rest of the function change (VIEESurfCache::CalcCacheInfo).
