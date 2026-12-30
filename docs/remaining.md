@@ -9,8 +9,8 @@ row. Update a row's text when its state changes, and keep it to one short line.
 
 | Area | Subsystem | What's left | Next step | Status |
 |------|-----------|-------------|-----------|--------|
-| Game code | Game code | Player's constructor and creature steering (each a few registers off) | worked on | in progress |
-| Snowblind engine | Snowblind engine | radial flora (6 instructions off) | worked on | in progress |
+| Game code | Game code | Player's constructor (6 instructions off), creature steering (4 off): several sources are exact, retail does not show which | — | in progress |
+| Snowblind engine | Snowblind engine | radial flora (6 off): the same | — | in progress |
 | C/C++ runtime | C/C++ runtime | start code, setjmp, string and memory functions: assembly in the original | leave as assembly | done |
 | libxml2 | libxml2 | three parser functions: the source is right; the compiler's garbage collector runs in the middle of them | worked on | in progress |
 | Sony SDK | SCE SDK | DNAS (network login, not touched); vector library and system calls (assembly in the original) | — | done |

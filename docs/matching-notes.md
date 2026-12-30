@@ -1320,3 +1320,10 @@ inline of its own (`area(r)`).
 - **type_info functions that do not match alone.** They need their unit: with every class of the unit written with its functions inside and -finline-functions, retail's order and expansions come out by themselves (skill.cpp).
 - **A loop the loop pass skips** ("multiple entry points" or "phony" in the .loop dump) keeps its constants inside. The cause can lie in the loop in front of it: `do { ... break; ... } while (1)` lets the first jump pass move the code behind it (CopySoftwareIndex in bsafe/hwchoose.c).
 - **Two loads swapped near a point where the compiler collects garbage** (cc1 without -quiet: `{GC 5391k -> 985k}`): the amount of text in front of the function decides, not the function (libxml2/parser.c).
+- **Tests that leave no code** can be told from their traces in the register allocation: a block border for local-alloc (creaturesteering.cpp), one step in reload's
+  rotation (viradialflora_update.cpp), instructions that lengthen a life (playerctor.cpp). They come from a condition whose arm is dead (gone in life, the jump only in flow2),
+  from a condition with two or three parts that nobody uses (`static inline void Check(bool) {}`; a simple one goes too early), and from variables set once to a constant
+  in the arm (reload puts the constant into the uses). To test a candidate, score its neighbours too: opposite condition, other constants. If they are exact as well, it says nothing.
+- **match.py compares no data.** The compiler leaves the text of a deleted call or assert in the object. A form that brings a new text has to be held against retail's
+  .rodata and .sdata between the neighbouring texts.
+- **A redundant store** (`v = m; if (..) { m = v; ...`) stands until reload_cse removes it, and moves the first scheduler's order until then.

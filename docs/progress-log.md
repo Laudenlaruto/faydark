@@ -4920,3 +4920,7 @@ Newest first. One entry per working session / scheduled run.
 - Matched: __tf10SkillBlunt, __tf13SkillSlashing, __tf17SkillResistPoison (all of the skills' unit in skill.cpp now, 51 functions in retail's order, -finline-functions), buffered__12ostdiostreami (was exact, never listed), VIEEDMAIsBusy, B_CreateHardwareChooser with CopySoftwareIndex and NewChooser, ssl23_get_client_method, tls1_default_timeout, rc4_init_key, cleanup3, cleanup (x509_lu.c), operator new[](size_t, void *).
 - Five of them were filed as data: they end in `j other_function`, not `jr ra`, or stand behind a table.
 - libxml2's xmlParsePI, xmlParseCDSect and xmlParseSystemLiteral: the cause is the compiler's garbage collector (cc1 without -quiet prints where it runs). A MEM's alias set is written only in its low half on one path; in a recycled block the high half is rubbish and the scheduler then swaps two loads.
+
+## 2026-12-30 (interactive): second round on the three hard ones
+- wallAndObjectSteering, Player::Player, VIRadialFloraSystem::Update: not matched. For each the missing piece is measured, several kinds of source are exact, and no build of the
+  two games separates them. The comments over the drafts say what is known. More rewriting will not decide them; a build compiled from a changed version of the function would.

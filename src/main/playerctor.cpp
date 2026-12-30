@@ -38,6 +38,9 @@ void enumerateAlivePlayers();
 // retail shows it (0x2a76f8: style 5, and 0x2a7798: every other, both "nw_warcry.anm"); it names style 0 for "ohw_" (0x2a76d4), as Player::msg_run does.
 // Against it: the chain over the same names in Player::playerPlayRandomIdle (isolated.cpp) and the one over "_idleb" in inventoryload.cpp had no such arm:
 // with it they would have 6 and 7 other instructions. resetPlayerAnimations comes out the same with and without it.
+// As exact in USA, Europe and Spain, and possible in the beta and the demo: a test of the looked-up animation in every branch before it is stored, whose body
+// is found dead late (two instructions in each of six branches: 12), or the animation stored twice. `base` has to live 100 to 102 instructions; it lives 90.
+// No message with a text of its own stood in the branches: the compiler keeps such texts, and retail's six names follow one another without a gap.
 Player::Player(Point3 at, short heading, int p, int cut)
     : Creature(at, heading, typeToResource[player[p].texIndex], 13.0f, 0), light4B8(at, 188, 188, 188, -64, 300.0f, 0.0f)
 {

@@ -37,13 +37,12 @@ public:
 };
 
 #ifdef NONMATCHING
-// 331/337: only the registers in which spilled values are loaded, from 0x30C on: retail is one further in their rotation, so one more
-// spilled value was loaded between 0x2C8 and 0x30C and not needed in the end. The order of the two addresses at 0x344 follows from it.
-// A test there does it (of `single`, of `row`, or of current.cell or current.grid) whose arm sets two variables that are set again before
-// they are used: the first life analysis drops the arm, the jump and the load of its operand stay until after reload. With
-// if (single) { row = 7; column = 8; } behind the loop over kept[] all 337 are right. That is a means to find the cause, not the source:
-// what was tested there is open. An arm with a single assignment shows nothing, GCC makes a conditional move of it.
-// 61 forms of `single` (int, bool, a member function with one to three returns, the other sense, a switch that is always 1): none better.
+// 331/337: only the registers in which spilled values are loaded, from 0x30C on: retail is one further in their rotation. Measured by turning it by hand
+// under gdb: exactly one step, between `row++` (0x2C8) and the test of `single` (0x30C). One more spilled value was loaded there and not needed in the end.
+// Exact are, among others: a check of two or three parts that nobody uses (`single && ...`), two constants set once under a condition (low = -CELLS / 2,
+// high = CELLS / 2) and used in the four tests, a start column worked out before the loop, a member stored over itself. Each is as exact with the opposite
+// condition or other constants, so retail does not show what stood there. A check with a text of its own did not: the compiler leaves the text
+// in the data, and retail has none (0x011D5C80). The beta has the same code, no other build has the function. About 130000 forms tried.
 static inline int Differ(const VIVect2I &a, const VIVect2I &b) { return a.x != b.x || a.y != b.y; }
 
 int VIRadialFloraSystem::Update(const VIVect3 &at)
