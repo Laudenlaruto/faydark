@@ -14012,3 +14012,4 @@ drawNewestQuickSpellMenu__Fiiicl src/main/quickspellmenu.cpp
 Set__13VIEESurfCacheR9VISurfaceR17VIEESurfCacheInfoR14VIMaterialPass src/engine/vieesurfcache_cache.cpp
 WriteAsynch__6VIFilelPvi src/engine/vifile_read.cpp
 Decache__13VIEESurfCacheR9VISurface src/engine/vieesurfcache_lru.cpp
+Skitter__9VICollRayR7VIVect3 src/engine/vicollray_skitter.cpp

@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): VICollRay::Skitter: the vector functions, in a file of its own
+- Matched (1): Skitter__9VICollRayR7VIVect3.
+- VICollRay::Skitter: written with the vector functions (Dot, AddScaled, Set), in a file of its own, because GetHitPoint() is called and not inlined.
+
 ## 2026-12-29 (interactive): Remove drafts of functions that are matched elsewhere
 - Matched (0): .
 - Removed eight drafts of functions that are matched in other files, and the second copies of Ant::Ant and BoltGoRound::BoltGoRound: both had been matched before (antctor.cpp, boltgoroundctor.cpp), so the entries of 2026-12-30 that name them count nothing new.

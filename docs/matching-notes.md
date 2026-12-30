@@ -1259,3 +1259,5 @@ inline of its own (`area(r)`).
 - A copy of a variable that lives on in retail (move s0,s5) although both have the same value: GCC replaces the older of two equal variables by the newer one where that is used last, within one stretch of code, and the newer by the older elsewhere (updateAnimation). build/numbers.py lists the instructions of all drafts that differ from retail's in a number only.
 
 - Loads of the same fields through another pointer than in the draft (0(s0) for 16(s1)) come from an inline function that gets the addresses: look for one in the headers first (distSq, dist2D).
+
+- build/calls.py compares the functions a draft calls with those retail calls; build/handmade.py lists distances and lengths written out by hand. A file of its own for a function that calls a neighbour which is inlined otherwise (VICollRay::Skitter).
