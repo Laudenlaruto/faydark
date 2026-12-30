@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): Six more: makeCollisionList, ReleaseParticleDefinition, VILoader::Process and three small ones
+- Matched (6): makeCollisionList__FP12_worldHeaderffffPP13collisionParti, VIMemCardReadFile__FPCcPvi, ValidateEmailAddress__FPCc, InitXmMem__13VISoundDeviceUii, Process__8VILoaderR7VIScene, ReleaseParticleDefinition__16VIParticleSystemiR12VIDictionary.
+- makeCollisionList: the list's end is stored as `out[n++] = 0` at both exits; two places that count n keep GCC from stepping a pointer through `out`.
+- VIMemCardReadFile: an unused 256-byte buffer (frame of 0x140 bytes). ValidateEmailAddress: `*address` read again for every comparison. VISoundDevice::InitXmMem: the address is rounded before the size.
+- VILoader::Process: one variable for the archive in both halves. VIParticleSystem::ReleaseParticleDefinition: HasId() and VIParticleDefinition::Destroy, inlined (Destroy itself still differs by three instructions).
+
 ## 2026-12-29 (interactive): CollideNoCaps, VIWndReadMessage::OnDrawSelf, AdpcmToPcm and worldPerturbWater
 - Matched (4): CollideNoCaps__9VICollideR9VICollRayRC10VICylinder, OnDrawSelf__16VIWndReadMessage, AdpcmToPcm__10VIESFParsePviT1, worldPerturbWater__FP12_worldHeaderG6Point3ff.
 - VICollide::CollideNoCaps: Cross, Dot and SubScaled, one result variable, and one variable for the root and for the height along the axis.

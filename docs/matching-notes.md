@@ -1265,3 +1265,7 @@ inline of its own (`area(r)`).
 - `x = A; if (c) x = B;`, `if (c) x = B; else x = A;` and `if (!c) x = A; else x = B;` give different code, also far from the place (which part of an address is kept in a register): build/defaults.py tries all three, two steps deep.
 - A part of an expression that is stored in a variable which also serves something else (build/reuse.py): the forms it finds may be nonsense or change behaviour, but they show where the cause lies.
 - A value worked out in steps in one variable (`width = maxX - minX; width = (int)(width * k + 0.5f) * 12.0f;`) keeps one register through the steps and changes the order of the loads.
+
+- GCC steps a pointer through an array (`out[n]`) only when the loop counts n in one place; a second `n++` (at an early exit) keeps the address worked out each time.
+- The sign of a character extended again for every comparison: the source reads `*p` each time, a variable is extended once.
+- A part that is left out as a whole when its first test fails, with a pointer kept in the register it was read through: an inlined member function that begins with that test.

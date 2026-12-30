@@ -335,12 +335,10 @@ void VISoundDevice::MergeFreeSpuMem()
     }
 }
 
-#ifdef NONMATCHING
-// 44/63: the two rounded numbers are in other registers.
 int VISoundDevice::InitXmMem(unsigned int address, int size)
 {
-    size = RoundUp64(size - 128);
     address = (address + 63) / 64 * 64;
+    size = (size - 128 + 63) / 64 * 64;
     xmBlocks = new VIMemoryBlock[128];
     for (int i = 0; i < 128; i++)
         xmUnused.AddTail(&xmBlocks[i]);
@@ -350,7 +348,6 @@ int VISoundDevice::InitXmMem(unsigned int address, int size)
     xmFree.AddTail(block);
     return 0;
 }
-#endif
 
 void VISoundDevice::FreeXmMem(unsigned int address, int size)
 {

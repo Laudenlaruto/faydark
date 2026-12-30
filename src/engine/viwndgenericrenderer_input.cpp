@@ -141,8 +141,6 @@ static int IsAddressCharacter(char c)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 41/62: retail extends the character's sign again for every comparison.
 // 0: good, 1: a bad character, 2: no @, 3: no dot, 4: a dot at the end.
 int ValidateEmailAddress(const char *address)
 {
@@ -150,12 +148,12 @@ int ValidateEmailAddress(const char *address)
         return 0;
     int at = 0;
     int dot = 0;
-    for (char c = *address; c; c = *++address) {
-        if (!IsAddressCharacter(c) && c != '.' && c != '-' && c != '+' && c != '@')
+    for (; *address; address++) {
+        if (!IsAddressCharacter(*address) && *address != '.' && *address != '-' && *address != '+' && *address != '@')
             return 1;
-        if (c == '@')
+        if (*address == '@')
             at = 1;
-        if (c == '.') {
+        if (*address == '.') {
             if (address[1] == 0)
                 return 4;
             dot = 1;
@@ -167,7 +165,6 @@ int ValidateEmailAddress(const char *address)
         return 3;
     return 0;
 }
-#endif
 
 void VIWndGenericRenderer::ForceDisconnect()
 {

@@ -69,19 +69,6 @@ int VIParticleDefinition::Create(VIRaster &newRaster)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 39/40: retail copies the motif once more.
-void VIParticleDefinition::Destroy(VIRaster &fromRaster, VIDictionary &dictionary)
-{
-    if (material != -1) {
-        fromRaster.Material(material)->SetLayerTexture(0, -1, fromRaster, dictionary);
-        fromRaster.ReleaseMaterial(material, dictionary);
-    }
-    while (VIParticleMotif *motif = FirstMotif())
-        DestroyMotif(motif);
-}
-#endif
-
 void VIParticleDefinition::SetBlendMode(BLENDMODE mode)
 {
     blendMode = mode;

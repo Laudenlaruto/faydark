@@ -787,8 +787,6 @@ float worldFindPointHeight(_worldHeader *w, Point3 p)
     return best >= -100000 ? (float)best : 0.0f;
 }
 
-#ifdef NONMATCHING
-// 150 instructions for retail's 149, all else as retail: GCC steps a pointer into `out` here, retail computes &out[n] each time.
 // Lists (ended by a null) in `out` up to max - 1 parts of the world that touch the box and have collision on, each
 // once, going through the grid cells the box covers.
 void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, float maxY, collisionPart **out, int max)
@@ -814,23 +812,24 @@ void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, floa
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
             short *list = w->gridCells[y * w->gridW + x];
-            for (int i = 0; list[i] != -1; i++) {
-                collisionPart *p = &w->polysets[list[i]];
+            int i = 0;
+            while (list[i] != -1) {
+                collisionPart *p = &w->polysets[list[i++]];
                 if (p->frame == collisionFrame || (p->flags & 2))
                     continue;
                 if (maxX < p->minX || maxY < p->minY || p->maxX < minX || p->maxY < minY)
                     continue;
                 p->frame = collisionFrame;
                 out[n++] = p;
-                if (n == max - 1)
-                    goto done;
+                if (n == max - 1) {
+                    out[n++] = 0;
+                    return;
+                }
             }
         }
     }
-done:
-    out[n] = 0;
+    out[n++] = 0;
 }
-#endif
 
 // The height of the highest floor within radius of pos that is at most 12 units above it (looked up in the height grids of the polysets near
 // it), -1000000 when there is none.

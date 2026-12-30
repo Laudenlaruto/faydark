@@ -381,8 +381,6 @@ int VIMemCardReadFileAsync(const char *name, void *data, int size)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 55/69: retail's frame is 256 bytes larger, as if a path stood in it that is not used.
 int VIMemCardReadFile(const char *name, void *data, int size)
 {
     int command;
@@ -392,6 +390,7 @@ int VIMemCardReadFile(const char *name, void *data, int size)
     if (result < 0)
         return result;
     sceMcSync(0, &command, &result);
+    char path[256];             // not used: retail's frame (0x140 bytes) has room for it behind command and result
     int read = result;
     if (read == -3)
         return -2;
@@ -401,7 +400,6 @@ int VIMemCardReadFile(const char *name, void *data, int size)
     sceMcSync(0, &command, &result);
     return result < 0 ? -1 : read;
 }
-#endif
 
 int VIMemCardWriteFileAsync(const char *name, const void *data, int size)
 {

@@ -50,6 +50,8 @@ public:
         raster = 0;
     }
     int Create(VIRaster &newRaster);
+    void Destroy(VIRaster &fromRaster, VIDictionary &dictionary);
+    bool HasId() const { return id != 0; }
 
     VIRaster *raster;           // 0x304
     int material;               // 0x308
@@ -124,25 +126,27 @@ int VIParticleSystem::CreateParticleDefinition(int use)
     return definitions.Add(definition);
 }
 
-#ifdef NONMATCHING
-// 53/77: retail keeps the raster in the register of the system.
+// Exact where ReleaseParticleDefinition has it inlined; on its own retail (0x010B87D0) copies the motif once more: not in config/decompiled.txt.
+void VIParticleDefinition::Destroy(VIRaster &fromRaster, VIDictionary &dictionary)
+{
+    if (material != -1) {
+        fromRaster.Material(material)->SetLayerTexture(0, -1, fromRaster, dictionary);
+        fromRaster.ReleaseMaterial(material, dictionary);
+    }
+    while (VIParticleMotif *motif = FirstMotif())
+        DestroyMotif(motif);
+}
+
 int VIParticleSystem::ReleaseParticleDefinition(int index, VIDictionary &dictionary)
 {
     VIParticleDefinition *definition = definitions[index];
     if (definition->Release() <= 0) {
-        if (definition->id)
+        if (definition->HasId())
             dictionary.Remove(*definition);
-        if (definition->material != -1) {
-            VIRaster &target = *raster;
-            target.Material(definition->material)->SetLayerTexture(0, -1, target, dictionary);
-            target.ReleaseMaterial(definition->material, dictionary);
-        }
-        while (VIParticleMotif *motif = definition->FirstMotif())
-            definition->DestroyMotif(motif);
+        definition->Destroy(*raster, dictionary);
         delete definition;
         if (definitions.Erase(index) < 0)
             return -1;
     }
     return 0;
 }
-#endif

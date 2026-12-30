@@ -80,14 +80,14 @@ int VILoader::Load(int archive, unsigned int resource, unsigned long offset, uns
     return index;
 }
 
-#ifdef NONMATCHING
-// 93/108: v0 and v1 are the other way round where the archive is found.
 int VILoader::Process(VIScene &scene)
 {
+    int archive;
     if (current == waiting.End())
         return 0;
     if (waiting[current].state == 1) {
-        if (archives[waiting[current].archive].file.IsAsynchComplete()) {
+        archive = waiting[current].archive;
+        if (archives[archive].file.IsAsynchComplete()) {
             waiting[current].state = 2;
             if (Complete(current, scene) < 0)
                 return -1;
@@ -97,7 +97,7 @@ int VILoader::Process(VIScene &scene)
         }
     }
     if (waiting[current].state == 0) {
-        int archive = waiting[current].archive;
+        archive = waiting[current].archive;
         if (archives[archive].file.IsAsynchComplete()) {
             if (archives[archive].file.ReadAsynch(waiting[current].offset, buffer + waiting[current].start, waiting[current].alignedSize) < 0)
                 return -1;
@@ -106,4 +106,3 @@ int VILoader::Process(VIScene &scene)
     }
     return 0;
 }
-#endif
