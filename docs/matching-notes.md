@@ -1277,3 +1277,6 @@ inline of its own (`area(r)`).
 - **C or C++**: when only a likely branch differs and the function has a plain name, compile the file as C (strFileOpen, ezNetCnfGetCombination).
 - **A flag** as `int f = 0; if (x) f = 1;` gives other code than `x ? 1 : 0` and `x != 0` (VIEESurfCache::ConstructDMAPacket).
 - **The type of a member decides which stores the scheduler may swap**: a pointer in place of an int gave retail's order (VISurface::CalcSurfaceOffsets).
+
+- **An enum member has its own alias set** in GCC 2.96: its store can pass a store to an int member. If one store stands elsewhere, try an enum type for the field (Lump.allocated).
+- **The address of a Point3 temporary in or out of a loop**: `Point3 d(a.x - b.x, a.y - b.y, a.z - b.z);` gives the address a shorter life than `Point3 d = a - b;`, so the loop pass decides differently (routeDistance).

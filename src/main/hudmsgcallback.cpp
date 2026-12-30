@@ -306,10 +306,8 @@ int hudGetFadeIconPos(int p, int which)
 }
 
 static inline bool cameraFollows() { return gameCam->f34 == 1; }
-#ifdef NONMATCHING
-// Draft, 236 of 240: only the branch of `bossMeterMax > 0` differs. Retail jumps over an empty `b` (0x001C213C): something stood behind the two tests of a
-// living boss that kept the branch from being turned round early and vanished later. Exact with any third test that is certainly true there (!interfaceOn,
-// !hudNoDraw, cameraFollows(): all in the `if` around it), so the code does not say what it was; about 90 forms without such a test are not exact.
+// Exact with a third test of a living boss that is certainly true there (0x1c213c: a `b` over nothing); which one it was is not known, here the
+// interface is asked for once more.
 // Draws the HUD's information message (fading in and out with its timer) and, while a boss is fighting, its name and health meter: a bar whose
 // width is the health's share (fading out after the death), under the meter texture (the Japanese one has its own, wider texture).
 void helpfulMessagesDraw(void)
@@ -335,7 +333,7 @@ void helpfulMessagesDraw(void)
     if (!hudNoDraw && !interfaceOn && cameraFollows()) {
         if (bossMeterCurrent > bossMeterMax)
             bossMeterMax = bossMeterCurrent;
-        if ((bossMeterCurrent > 0 && bossMeterMax > 0) || bossMeterAlpha > 0) {
+        if ((bossMeterCurrent > 0 && bossMeterMax > 0 && !interfaceOn) || bossMeterAlpha > 0) {
             if (bossMeterCurrent <= 0) {
                 bossMeterAlpha -= 3;
                 bossMeterCurrent = 0;
@@ -372,7 +370,6 @@ void helpfulMessagesDraw(void)
         }
     }
 }
-#endif
 
 // Opens the help window with a title and a body text for player `p` (everyone when -1): in a network game only when a local
 // player is alive to answer, and that player is told to stay busy. A sound plays.
@@ -965,8 +962,13 @@ void msgHudAssignSpellBookSpell(int a, int b, int c, long d)
     netSendMessage(hudMsgHandle, buf, 16);
 }
 
+extern const char D_0046A8E8[];         // "EmptySpellSlot": retail uses the text of drawNewestQuickSpellMenu, which was in the same file
+
 #ifdef NONMATCHING
-// Draft, all of retail's code but for one register: retail keeps p * 4 in $fp and the counter of the rows on the stack, ours the other way round.
+// Draft, 1 instruction left: the address of the quick spell in front of the loop (0x1c62ac) is `row + player` in retail, ours `player + row`.
+// g->quickSpell[row] there too gives that order, but then the address is shared with the step below, which retail works out again (0x1c6628,
+// 0x1c665c): 448 differ. Exact only with the address added up as integers in the step, *(char *)(row + (int)g + 0x5C1C). Tried as well: accessors
+// (by value, reference, pointer), helpers for the step, player[p], a nested struct, copies of g and row, casts of the element.
 // Draws player p's quick spell
 // menu: the three rows (the melee/ranged tag, then the two quick spells, with the buttons that cast them) under a highlight
 // whose alpha fades in while the menu is being used, scrolls the selected spell with the quick-spell step and draws a "?" while
@@ -995,27 +997,31 @@ void drawNewQuickSpellMenu(int p)
         moved++;
     if (moved == 2)
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "butn_spell_scroll.anm"), 0, 1.0f);
-    int dx = p == 1 ? -0x5E : 0;
+    int dx = 0;
+    if (p == 1)
+        dx = -0x5E;
     if (menuAlpha[p] > 0) {
         rectangleDraw(baseX + dx + 0x13, s->rowY + 0x4A, baseX + dx + 0x8C, s->rowY + 0x5C, 1, ((menuAlpha[p] / 2) << 24) | 0x808080);
     }
     for (int i = 0; i < 3; i++) {
         char text[0x20];
         fontStart(smallFont, 3, (menuAlpha[p] << 24) | 0x323C3C, -1);
-        int slot = g->quickSpell[row];
-                bool filled = g->skillSlots[slot].skill != -1;
-        char *key;
+        int slot = (&g->f5C1C)[row];
+        bool filled = g->skillSlots[slot].skill != -1;
+        unsigned short *label;
         if (i > 0) {
             if (!filled) {
-                key = "EmptySpellSlot";
+                label = textGetString((char *)D_0046A8E8);
             } else {
                 sprintf(text, "%s", g->skillSlots[slot].name);
                 strcat(text, "_name");
-                key = text;
+                label = textGetString(text);
             }
-        } else
-            key = (char *)(g->weaponSet ? "RangedTag" : "MeleeTag");
-        unsigned short *label = textGetString(key);
+        } else if (g->weaponSet) {
+            label = textGetString("RangedTag");
+        } else {
+            label = textGetString("MeleeTag");
+        }
         if (p) {
             int w = fontStringSizeu(defaultFont, textGetString(text), 1000000);
             fontPrintu(x2[p] - w + 0xFC, i * 0x15 + 0x46, label, 1000000);
@@ -1023,7 +1029,7 @@ void drawNewQuickSpellMenu(int p)
             int w = fontStringSizeu(smallFont, textGetString(text), 1000000);
             fontPrintu(0x32, i * 0x15 + 0x46, label, 1000000);
             if (i > 0 && filled) {
-                PlayerGold::SkillSlot *k = &g->skillSlots[g->quickSpell[row]];
+                PlayerGold::SkillSlot *k = &g->skillSlots[(&g->f5C1C)[row]];
                 if ((signed char)k->kind == 4)
                     sprintf(text, "%c%c%c%c", hudGetButtonIcon(k->f50[0]), hudGetButtonIcon(k->f50[1]),
                             hudGetButtonIcon(k->f50[2]), hudGetButtonIcon(k->f50[3]));
@@ -1045,11 +1051,11 @@ void drawNewQuickSpellMenu(int p)
     if (g->quickSpellStep == -1 || g->quickSpellStep == 1) {
         if (menuAlpha[p] == 0x80) {
             if (g->quickSpellStep == -1) {
-                if (--(&g->f5C1C)[row] < 0)
-                    (&g->f5C1C)[row] = 0xE;
+                if (--g->quickSpell[row] < 0)
+                    g->quickSpell[row] = 0xE;
             } else if (g->quickSpellStep == 1) {
-                if (++(&g->f5C1C)[row] >= 0xF)
-                    (&g->f5C1C)[row] = 0;
+                if (++g->quickSpell[row] >= 0xF)
+                    g->quickSpell[row] = 0;
             }
             g->quickSpellScroll += g->quickSpellStep;
             g->quickSpellStep = 0;

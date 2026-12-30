@@ -12,7 +12,10 @@ static inline unsigned peek(unsigned short *base, int pos)
 }
 static inline unsigned getBits(unsigned short *base, int &pos, int n)
 {
-    unsigned bits = peek(base, pos) >> (32 - n);
+    int i = pos >> 4;
+    unsigned bits = (base[i] << 16) | base[i + 1];
+    bits <<= pos & 15;
+    bits >>= 32 - n;
     pos += n;
     return bits;
 }
@@ -41,10 +44,6 @@ static inline void useFrame(AnimFrame *f)
     }
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: only registers differ: retail has the bone in $a1, ours in $v0, and with it what stands around it (0x1619ec..0x161a48).
-// The second copy of the new time (0x161a3c) is `int time = f->time` between the two bit fields: GCC takes the copy in the first branch, because it is
-// used last, and the original in the second.
 // Decodes the motion up to the slot's position: from the start when the frame state is behind it (the first frame of every bone, the turn of the whole
 // animation), then one change after the other: a step in time, a bit that tells whether a bone's position or its rotation changes, and the bone.
 void updateAnimation(animComponent *c)
@@ -116,4 +115,3 @@ void updateAnimation(animComponent *c)
         f->bit = bit;
     }
 }
-#endif

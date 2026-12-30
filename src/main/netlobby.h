@@ -25,7 +25,9 @@ extern char netBroadCastStart;
 extern int drawFrameNm;
 extern char levelName[];
 extern Font *defaultFont;
+#ifndef PAD_H                   // files with pad.h declare the array: extern struct pad pad[4];
 extern PadInfo pad;
+#endif
 
 void playerInit(int index, int cls, char *name, signed char a, signed char b, signed char c, signed char d, char *e);
 void fontStart(Font *font, int a, unsigned int color, int b);

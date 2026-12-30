@@ -31,13 +31,8 @@ extern unsigned long long *gstart;
 extern "C" int strcmp(const char *, const char *);
 extern int jumping;
 
-// A per-player block of the controller state (0x58 bytes each, starting at `pad`).
-struct PlayerPad {
-    char pad00[0xC];
-    unsigned int buttons;       // 0xC: bit 11 = start
-    char pad10[0x58 - 0x10];
-};
 extern struct pad netLocalPad[];
+extern struct pad pad[4];
 extern int gameBailFromGameLoop;
 extern char useRaceMenu;
 extern char waitNetExitCount;
@@ -111,12 +106,14 @@ int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 void *lumpFindResource(char *lump, char *name);
 void killExpendableFunc(GameObject *o);
 void debugClearStartMenu(void);
-#ifdef NONMATCHING
-// 182/201 aligned, right size: retail sets the result to 1 twice, before the first test (0x17de3c) and again for elfhub and elfhubn (0x17de9c); here the two are one.
 // Whether `level` is one of the hub levels.
 static inline int atHubLevel(char *level)
 {
-    if (strcmp("kelethin", level) == 0 || strcmp("gnomehub", level) == 0 || strcmp("beachhub", level) == 0)
+    if (strcmp("kelethin", level) == 0)
+        return 1;
+    if (strcmp("gnomehub", level) == 0)
+        return 1;
+    if (strcmp("beachhub", level) == 0)
         return 1;
     if (strcmp("elfhub", level) == 0 || strcmp("elfhubn", level) == 0)
         return 1;
@@ -171,7 +168,6 @@ void debugRecall(int who)
         hudSetInfoMessage(textGetString("ErrorNoRecallCharges"), 180, who, 0);
     }
 }
-#endif
 
 // Level cleanup pass 1: everything but push triggers, save points and NPCs that is deletable is poked (it wants to
 // vanish) and the grid is swept for objects flagged to be killed.
@@ -560,9 +556,6 @@ void pauseMenuFrameRun()
     }
 }
 
-#ifdef NONMATCHING
-// 4 of 240: retail jumps past the block that stores `toggled` at the end of the loop (0x17fb54), as if code had stood behind the loop; and the pads are an
-// array there (0x17f964: `extern PlayerPad pad[]`, against pad.h).
 // Opens the pause menu of a player who presses start (and closes it again when it is the main menu), unless the game is
 // in a state that does not allow it (paused, cutscene, loading, jump gate, dialog...).
 void debugCheckForPauseMenuStart(void)
@@ -574,10 +567,11 @@ void debugCheckForPauseMenuStart(void)
              (netNetworkMode || (cameraFollows() && !DLG_Active())) &&
              !(player[netGetLocalPlayerNm(0)].creature && (player[netGetLocalPlayerNm(0)].creature->flags & 0x400000))) ||
             startMenuState_004841C8) {
+            char toggled;
             for (int i = 0; i < nmPlayers; i++) {
                 if (!netPlayerIsLocal(i))
                     continue;
-                if (!(((PlayerPad *)&pad)[i].buttons & 0x800))
+                if (!(pad[i].pressed & 0x800))
                     continue;
                 if (!netNetworkMode && player[i].hp <= 0.0f)
                     continue;
@@ -586,7 +580,7 @@ void debugCheckForPauseMenuStart(void)
                 if (startMenuState_004841C8 && menu_004842D4 != mainMenu)
                     continue;
                 menuPlayerNm = i;
-                char toggled = !startMenuState_004841C8;
+                toggled = !startMenuState_004841C8;
                 if (!startMenuState_004841C8) {
                     startMenuState_004841C8 = toggled;
                     msgHudSetPlayerBusy(menuPlayerNm, 1);
@@ -595,7 +589,7 @@ void debugCheckForPauseMenuStart(void)
                         particlesPaused = 1;
                     }
                     menu_004842D4 = mainMenu;
-                    if (MC_Debug && *(int *)((char *)&pad + 8) == 0x803)
+                    if (MC_Debug && pad[0].buttons == 0x803)
                         menu_004842D4 = superMainMenu;
                     if (strcmp(levelName + 0x51, "lava3") == 0)
                         useRaceMenu = 1;
@@ -629,14 +623,15 @@ void debugCheckForPauseMenuStart(void)
                     gameMaybeSaveConfig(0, 0);
                     return;
                 } else {
-                    startMenuState_004841C8 = toggled;
-                    return;
+                    goto store;
                 }
             }
+            return;
+store:
+            startMenuState_004841C8 = toggled;
         }
     }
 }
-#endif
 
 // An object with flag 0x1000 set and 0x100000 clear is removed.
 void killExpendableFunc(GameObject *o)

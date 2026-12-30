@@ -19,7 +19,11 @@ struct Icon {
 };
 extern Icon iconList[];
 // Two bytes a tile, 216 tiles a row: the second byte's high nibble is how much of the tile has been seen.
-struct Tile { unsigned char kind, seen; };
+struct Tile {
+    unsigned char kind;
+    unsigned char low : 4;
+    unsigned char seen : 4;             // how much of the tile has been seen
+};
 extern Tile maptiles[216][216];
 extern float cursor[3][2] asm("vu1swooshend");  // the arrow of a character
 extern float iconGeo[4][2];                     // the corners of an icon and their texels (0 or 1)
@@ -63,11 +67,11 @@ static inline int least(int a, int b) { return a < b ? a : b; }
 static inline int most(int a, int b) { return a < b ? b : a; }
 
 static inline unsigned packColor(int r, int g, int b, int a) { return (long)r | ((long)g << 8) | ((long)b << 16) | ((long)a << 24); }
-static inline unsigned unpackCode(int addr, int num, int vn, int vl)
+static inline unsigned unpackCode(int addr, int num, int vn, int vl, int usn)
 {
     unsigned code = 0x60000000 | addr;
     code |= (num << 16) | (vl << 24);
-    code |= vn << 26;
+    code |= (vn << 26) | (usn << 14);
     return code;
 }
 static inline void setRef(Packet &pk, void *data, int size)
@@ -84,17 +88,33 @@ static inline void setCodes(Packet &pk, unsigned a, unsigned b)
 // Uploads a VU program so that it ends at the top of the micro memory; returns where it starts.
 static inline int loadProgram(Packet &pk, char *end, char *start)
 {
-    int size = (end - start + 15) >> 4 << 4;
-    int at = (0x4000 - size) >> 3;
+    int size = end - start;
+    int top = 0x4000;
+    size += 15;
+    size >>= 4;
+    size <<= 4;
+    int at = (top - size) >> 3;
     setRef(pk, start, size >> 4);
     setCodes(pk, 0, at | 0x4A000000 | ((size >> 3) << 16));
     return at;
 }
 // A place on the screen, in pixels of 640 by 448 from its middle.
-static inline void mapVertex(Packet &pk, float x, float y) { pk.setXY((int)(x * 32.0f + 32768.0f), (int)(y * 16.0f + 32768.0f)); }
+static inline int mapX(float x) { return (int)(x * 32.0f + 32768.0f); }
+static inline int mapY(float y) { return (int)(y * 16.0f + 32768.0f); }
 
-// Complete draft (1488 instructions for 1484). Known gap: in retail `y` has a call-saved float register (f28) and bx is on the stack, here the other way
-// round: `y` needs one more reference than it has here. The rest of the first half follows from that.
+// The alpha of an icon: how much of its tile has been seen, at most 128.
+static inline int mapAlpha(int seen)
+{
+    int a = seen << 4;
+    if (a >= 128)
+        a = 128;
+    return a;
+}
+// Complete draft (1322 of 1488 aligned; four instructions too long). One cause is left: `y` needs exactly one more reference than it has here (10 counted, 11 needed) to be
+// given a register (f28) before ax, ay and by; here it is on the stack and bx in the register. With the compiler's allocator made to count one more for `y`
+// (gdb, tools/regalloc) every instruction is retail's but the operand order of one `or` (0x0015D808: a2,v1). Retail shows no other use of y.
+// Tried for that reference: the rectangle through functions, macros, ifs and with the limits applied at once (the second (int)y is always merged), x and y
+// changed through references or pointers (both go to memory), += 0, *= 1, x and y after x0..y1 or after the returns.
 // Draws the automap, turned with the camera (`yaw`) and centred on `at`, into the rectangle of half size (clipX, clipY) round (x, y): the characters
 // (`character` gives their places and colours one after the other, up to -1) as arrows with a shadow, the icons of the level, and the tiles that have been
 // seen in strips of 29 columns, each row of them unpacked into the VU's memory.
@@ -121,13 +141,13 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
     Point2 down;
     down.x = -isin(-yaw);
     down.y = icos(-yaw);
-    float tx = at.x * 0.25f * 0.033333333f + mapOffset[0];
-    float ty = at.y * 0.25f * 0.033333333f + mapOffset[1];
-    float radius = half * 1.333f / scale * 0.13333333f;
     float ax = across.x * 7.5f * scale;
     float ay = across.y * 7.5f * scale;
     float bx = -down.x * 7.5f * scale;
     float by = -down.y * 7.5f * scale;
+    float tx = mapOffset[0] + at.x * 0.25f * 0.033333333f;
+    float ty = mapOffset[1] + at.y * 0.25f * 0.033333333f;
+    float radius = half * 1.333f / scale * 0.13333333f;
     x -= tx * ax + ty * bx;
     y -= tx * ay + ty * by;
     int x0 = (int)floor(maxF(tx - radius - 1.0f, 0.0f));
@@ -162,8 +182,8 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
             p.x = pos.x;
             p.y = pos.y;
             worldToMap(&p, &mx, &my);
-            py = y + mx * ay + my * by;
             px = x + mx * ax + my * bx;
+            py = y + mx * ay + my * by;
             unsigned short angle = yaw + heading - 0x3FFF;
             Point2 u;
             u.x = icos(angle);
@@ -176,14 +196,14 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
             for (i = 0; i < 3; i++) {
                 float gx = scale == 0.0f ? 0.0f : cursor[i][0] * cursorSize;
                 float gy = scale == 0.0f ? 0.0f : cursor[i][1] * cursorSize;
-                mapVertex(pk, px + (gx * u.x + gy * u.y) + 2.0f, py + (gx * v.x + gy * v.y) + 2.0f);
+                pk.setXY(mapX(px + (gx * u.x + gy * u.y) + 2.0f), mapY(py + (gx * v.x + gy * v.y) + 2.0f));
             }
             pk.setReg(GS_PRIM, 3);
             pk.setColor(packColor(r, g, b, 0x80));
             for (i = 0; i < 3; i++) {
                 float gx = scale == 0.0f ? 0.0f : cursor[i][0] * cursorSize;
                 float gy = scale == 0.0f ? 0.0f : cursor[i][1] * cursorSize;
-                mapVertex(pk, px + (gx * u.x + gy * u.y), py + (gx * v.x + gy * v.y));
+                pk.setXY(mapX(px + (gx * u.x + gy * u.y)), mapY(py + (gx * v.x + gy * v.y)));
             }
         }
         pk.scissor(0, engineScissory1, 1279, engineScissory2);
@@ -213,16 +233,14 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
         pk.scissor(left * 2, top, right * 2, bottom);
         pk.setReg(GS_PRIM, 0x154);
         worldToMap(&iconList[i].pos, &mx, &my);
-        int row = (int)my < 215 ? (int)my : 215;
+        int iy = (int)my, ix = (int)mx;
+        int row = iy < 216 ? iy : 215;
+        int column = ix < 216 ? ix : 215;
         row = row < 0 ? 0 : row;
-        int column = (int)mx < 215 ? (int)mx : 215;
         column = column < 0 ? 0 : column;
-        int seen = maptiles[row][column].seen & 0xF0;
-        if (seen >= 128)
-            seen = 128;
         py = y + mx * ay + my * by;
         px = x + mx * ax + my * bx;
-        pk.setColor(packColor(0x80, 0x80, 0x80, seen));
+        pk.setColor(packColor(0x80, 0x80, 0x80, mapAlpha(maptiles[row][column].seen)));
         float size = iconSize * 0.75f;
         for (int j = 0; j < 4; j++) {
             float gx = iconGeo[j][0] * size;
@@ -233,9 +251,9 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
             else
                 pk.setUV(0, 0);
             if (iconList[i].turns)
-                mapVertex(pk, px + (gx * across.x + gy * across.y), py - (gx * down.x + gy * down.y));
+                pk.setXY(mapX(px + (gx * across.x + gy * across.y)), mapY(py - (gx * down.x + gy * down.y)));
             else
-                mapVertex(pk, px + gx, py + gy);
+                pk.setXY(mapX(px + gx), mapY(py + gy));
         }
         pk.scissor(0, engineScissory1, 1279, engineScissory2);
         pk.closeGif();
@@ -324,9 +342,9 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
         pk.put(program | 0x14000000);
         int buffer = 0x200;
         for (int row = y0; row < y1; row++) {
-            pk.put(unpackCode(buffer, width, 1, 2) | 0x4000);
+            pk.put(unpackCode(buffer, width, 1, 2, 1));
             memcpy(pk.cur, &maptiles[row][column], width * 2);
-            pk.skip(width * 2);
+            pk.cur = (unsigned *)((char *)pk.cur + width * 2);
             pk.align();
             pk.put((program + 2) | 0x14000000);
             buffer ^= 0x200;
@@ -343,7 +361,7 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
         pk.closeDma();
         void *list = glistp;
         glistp = (unsigned long long *)pk.end();
-        drawAddToList(list, 5, *(_texture **)((char *)world + 0x6C), 0, 0);
+        drawAddToList(list, 5, world->mapTexture, 0, 0);
     }
     mapaccu += *(volatile int *)0x10000000 - start;
     mapaccucount++;

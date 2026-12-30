@@ -19,6 +19,12 @@ struct LumpHeader {
 
 // --- runtime lump table -----------------------------------------------------------
 
+// Who frees the data of a lump.
+enum LumpOwner {
+    LUMP_BORROWED,      // the caller of lumpAdd
+    LUMP_ALLOCATED      // the lump system (memFree on unload)
+};
+
 struct Lump {
     char name[16];
     void *data;      // the lump; for a partial lump: resource name, data at +0x100
@@ -26,7 +32,7 @@ struct Lump {
     int size;
     int soundSize;
     int lock;        // lumpClear(level) unloads lumps whose lock is <= level
-    int allocated;   // data was allocated by the lump system (memFree on unload)
+    LumpOwner allocated;
 };
 
 // Disc directory of a DVD layer, read from the ISO9660 records of \\BG\\DATA.

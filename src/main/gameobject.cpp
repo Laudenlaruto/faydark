@@ -447,16 +447,17 @@ int netCheckActivation(Point3 p, float radius)
 }
 
 #ifdef NONMATCHING
-// netBlankController / netBlankControllerButtons: right operations, register/schedule differs (retail uses two
-// address registers for the read and the writes); 6/17 and 8/15 identical
+// 9 of 17 and 4 of 15 rows equal, same size, only registers differ: retail forms the address of padBlank[i] for `blank` first and copies it for `buttons`;
+// here the scheduler takes the last store's address first. Tried on 2026-12-30: all orders of the three stores, pointers and references for any of
+// them, the greater of the two as ?:, if, >? and through functions, other types of the fields, arrays for the struct, doubled stores, empty
+// loops at each boundary.
 void netBlankController(int i, int v)
 {
+    int buttons = -1;
     int cur = padBlank[i].maxValue;
     padBlank[i].blank = 1;
-    if (v < cur)
-        v = cur;
-    padBlank[i].maxValue = v;
-    padBlank[i].buttons = -1;
+    padBlank[i].maxValue = v < cur ? cur : v;
+    padBlank[i].buttons = buttons;
 }
 
 void netBlankControllerButtons(int i, int v, int buttons)

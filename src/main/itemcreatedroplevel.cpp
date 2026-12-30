@@ -3,7 +3,9 @@
 #include "creature.h"
 
 #ifdef NONMATCHING
-// 357 of 372: retail counts prefix * 4 anew after create(), ours keeps it in a register, which costs one more and shifts the rest.
+// 350 of 379 aligned, size 0x5ec for retail's 0x5e4. Retail counts prefix * 4 anew after create() (0x105968), so the code behind the call reads the
+// index through another variable. A short does that but costs its sign extension (sll, sra), two instructions; with an int, or in functions
+// of its own, GCC sees through the copy and keeps prefix * 4 in a register over the call.
 // Makes what can drop at `level`: a base item, a prefix and, for some, a suffix by chance, out of those the level allows.
 int item::createRandomByDropLevel(description *out, short level, int unused)
 {
@@ -83,13 +85,14 @@ int item::createRandomByDropLevel(description *out, short level, int unused)
                 strcat(name, suffixTable[suffix].fileSuffix[itemTable[i].category]);
         }
         create(name, &d, -1, 0);
-        if ((itemTable[i].flags2 & prefixTable[prefix].itemMask) || !prefixTable[prefix].itemMask) {
-            if (prefixTable[prefix].fileSuffix[itemTable[i].category])
-                d.prefix = prefix;
+        short p = prefix;
+        if ((itemTable[i].flags2 & prefixTable[p].itemMask) || !prefixTable[p].itemMask) {
+            if (prefixTable[p].fileSuffix[itemTable[i].category])
+                d.prefix = p;
         }
-        if (prefixTable[prefix].flagMask) {
-            if (itemTable[i].flags & prefixTable[prefix].flagMask)
-                d.prefix = prefix;
+        if (prefixTable[p].flagMask) {
+            if (itemTable[i].flags & prefixTable[p].flagMask)
+                d.prefix = p;
             else
                 d.prefix = -1;
         }

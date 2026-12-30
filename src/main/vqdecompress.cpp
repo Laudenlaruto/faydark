@@ -47,8 +47,8 @@ struct BitReader {
             count += 8;
         }
         int v = (int)(bits >> (64 - n));
-        bits <<= n;
         count -= n;
+        bits <<= n;
         return v;
     }
     void unget(unsigned v, int n)
@@ -90,20 +90,11 @@ static inline int codeLength(unsigned v)
 // The next symbol of a stream packed with the tables processHuffman has made.
 static inline int getSymbol(BitReader &b)
 {
-    while (b.count < 32) {
-        b.bits |= (unsigned long)*b.p++ << (56 - b.count);
-        b.count += 8;
-    }
-    int top = (int)(b.bits >> 32);
-    b.count -= 32;
-    b.bits <<= 32;
+    int top = b.get(32);
     int left = gsubtracts[0] - codeLength((unsigned)top >> 2);
     unsigned low = top & ~(-1 << left);
     int symbol = ((unsigned)top >> left) - gsubtracts[left];
-    if (left) {
-        b.bits = (b.bits >> left) | ((unsigned long)low << (64 - left));
-        b.count += left;
-    }
+    b.unget(low, left);
     return symbol;
 }
 
@@ -125,32 +116,20 @@ static inline void waitForTime()
         SleepThread();
 }
 
-// The word after a table of processHuffman.
-static inline unsigned *skipHuffman(unsigned *p)
-{
-    p++;
-    while (p[1] != -1)
-        p += 2;
-    return p + 2;
-}
+static inline int minInt(int a, int b) { return a < b ? a : b; }
 
 // A GIF tag for `size` quadwords of image data.
-static inline void put2x2(unsigned char *block, int &a, int &c, unsigned char *four)
-{
-    block[a++] = four[0];
-    block[a++] = four[1];
-    block[c++] = four[2];
-    block[c++] = four[3];
-}
 static inline void openImage(Packet &p, int size)
 {
-    ((unsigned long *)p.cur)[0] = (2UL << 58) | (1UL << 15) | size;
+    ((unsigned long *)p.cur)[0] = size | (1UL << 15) | (2UL << 58);
     ((unsigned long *)p.cur)[1] = 0;
     p.cur += 4;
 }
 
-// Draft, complete: 1145 instructions for 1169, about half in the same place. Open: the loops that use getSymbol (retail keeps their constants
-// inside), and the order in the first GS packet. Retail has the MMI code of codeLength at 0x1717e0..0x171834 and 0x172254..0x1722a4 (pcgtw, ppach, ppacb, plzcw): inline assembly.
+// Draft, complete: 630 of 1169 aligned (581 before), 18 instructions short. Open: the loops that use getSymbol, and the order in the first GS packet. Retail
+// counts the loop over j up (slti v0,s1,4 at 0x171890), and has -1 and 64 inside both loops but the high half of &gsubtracts outside: GCC's loop pass does that
+// when the loop has more than about 114 instructions, so getSymbol was longer before the later passes shortened it (or held a call that went away);
+// ours has 84 in the loop over px. `li t5,0` (0x1717e8) next to a compiler that writes `move` for a zero may be a line of assembly of its own. Retail has the MMI code of codeLength at 0x1717e0..0x171834 and 0x172254..0x1722a4 (pcgtw, ppach, ppacb, plzcw): inline assembly.
 // Unpacks a texture into the decompression ring as a chain of GS packets (putBlock sends each part): its palette, then every rectangle of 16x16
 // blocks its block table lists. A block is either stored in the texture itself or in the texture page (24 bits: byte and bit offset); the picture
 // is built from 2x2 blocks, whose numbers are Huffman packed. Returns 0 when no room was found in the ring.
@@ -216,8 +195,16 @@ int vqDecompress(_texture *t, int page)
     src += colors;
     waitForTime();
     unsigned *tables = src;
-    unsigned *symbols = skipHuffman(src);
-    src = skipHuffman(symbols);
+    unsigned *symbols = src;                // the second table: behind the first one's end, a pair with -1
+    symbols++;
+    while (symbols[1] != -1)
+        symbols += 2;
+    symbols += 2;
+    src = symbols;
+    src++;
+    while (src[1] != -1)
+        src += 2;
+    src += 2;
     processHuffman(tables);
     BitReader codes((unsigned char *)src);
     if (*tables == 0) {
@@ -252,6 +239,7 @@ int vqDecompress(_texture *t, int page)
             break;
         int w = x1 - x0;
         int h = y1 - y0;
+        int stride = w * 8;
         pk.openGif(0, 1);
         pk.setReg(82, (long)(w * 8) | ((long)(h * 8) << 32));
         pk.setReg(81, ((long)(x0 * 8) << 32) | ((long)(y0 * 8) << 48));
@@ -264,12 +252,8 @@ int vqDecompress(_texture *t, int page)
             pk.cur = (unsigned *)(out + w * 256);
             int i = 0;
             for (int x = x0; x < x1; x++) {
-                int endX = x * 16 + 16;
-                if (endX >= t->width)
-                    endX = t->width;
-                int endY = y * 16 + 16;
-                if (endY >= t->height)
-                    endY = t->height;
+                int endX = minInt(x * 16 + 16, t->width);
+                int endY = minInt(y * 16 + 16, t->height);
                 int row = 0;
                 BitReader *b;
                 BitReader far;
@@ -318,13 +302,14 @@ int vqDecompress(_texture *t, int page)
                 }
                 int k = 0;
                 for (int r = 0; r < 8; r++) {
-                    unsigned char *d = out + (i * 8 + r * (w * 8)) * 4;
+                    int o = i * 8 + r * stride;
                     for (int m = 0; m < 8; m++) {
+                        unsigned char *d = (unsigned char *)&((unsigned *)out)[o];
                         d[0] = block[unscrambleTable[k++]];
                         d[1] = block[unscrambleTable[k++]];
                         d[2] = block[unscrambleTable[k++]];
                         d[3] = block[unscrambleTable[k++]];
-                        d += 4;
+                        o++;
                     }
                 }
                 i++;

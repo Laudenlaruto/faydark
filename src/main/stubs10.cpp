@@ -51,7 +51,7 @@ struct _worldHeader {
 
 struct AlwaysPage {
     int page;
-    int loaded;
+    void *data;     // memory it was loaded into, 0 until then
 };
 
 extern int invMsgHandle;
@@ -174,17 +174,13 @@ void textureUnlock(_texture *t)
     e->refs = v - 1;
 }
 
-#ifdef NONMATCHING
-// store order: GCC emits the nmAlwaysPages store before `loaded`, retail after (9/11 identical)
-// FAKEMATCH: the farm's match stores nmAlwaysPages twice with an empty `do {} while (new_var)` in between
+// A page of the texture cache that cacheclear.cpp loads at the start of a level and keeps.
 void texAddAlwaysLoadedPage(int page)
 {
-    int n = nmAlwaysPages;
-    nmAlwaysPages = n + 1;
-    alwaysLoadedPage[n].page = page;
-    alwaysLoadedPage[n].loaded = 0;
+    alwaysLoadedPage[nmAlwaysPages].page = page;
+    alwaysLoadedPage[nmAlwaysPages].data = 0;
+    nmAlwaysPages++;
 }
-#endif
 
 void engineClear()
 {

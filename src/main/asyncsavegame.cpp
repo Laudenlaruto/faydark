@@ -65,7 +65,6 @@ void hudShowMsg(unsigned short *title, unsigned short *a, unsigned short *b, int
 void msgHudSetPlayerBusy(char pad, char busy);
 int DLG_Active(void);
 
-#ifdef NONMATCHING
 static inline int readCount()
 {
     int count;
@@ -73,9 +72,18 @@ static inline int readCount()
     return count;
 }
 
-// NONMATCHING: everything but one branch, 8 bytes short: retail has `beqz v0` over a jump of its own, `b` with `li v1,1` in its slot (0x2514BC..0x2514C8), to the last
-// case; ours turns the branch round and needs neither. About 25 forms tried (switch, if, goto, helper function, the case's body twice).
-// Also needs a yes for `mfc0 v0,$9` at 0x2515f0 (into cycleStart, as in gameLoop).
+// The slot is known: shows the progress screen and starts the writing.
+static inline void startSaving()
+{
+    MC_SavingOrLoading = ranBrowser = 1;
+    flareDelta_00486CB4 = 8;
+    syncState = 0;
+    startProgress();
+}
+
+#ifdef NONMATCHING
+// FAKEMATCH: exact with the cycle counter read with inline assembly (mfc0); waits for its entry in tools/fakematch_exceptions.txt.
+// Exact with `mfc0 v0,$9` at 0x2515f0, stored into cycleStart (as in gameLoop).
 void asyncSaveGame(void)
 {
     unsigned short title[0x100];
@@ -93,25 +101,21 @@ again:
         ranConfig = r;
     }
     if (ranBrowser == 0) {
-        int r;
-        if (configFormatted)
-            r = 1;
-        else
-            r = runBrowser(textGetString("MemcardSave"));
-        switch (r) {
-        case -1:
-            goto cancel;
-        case -2:
-            ranConfig = 0;
-            goto again;
-        case 0:
-            return;
-        case 1:
-            flareDelta_00486CB4 = 8;
-            ranBrowser = r;
-            MC_SavingOrLoading = r;
-            syncState = 0;
-            startProgress();
+        if (configFormatted) {
+            startSaving();
+        } else {
+            switch (runBrowser(textGetString("MemcardSave"))) {
+            case 1:
+                startSaving();
+                break;
+            case 0:
+                return;
+            case -1:
+                goto cancel;
+            case -2:
+                ranConfig = 0;
+                goto again;
+            }
         }
     }
     flareAlpha_00486CB0 += flareDelta_00486CB4;

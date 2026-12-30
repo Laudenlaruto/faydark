@@ -115,22 +115,17 @@ void scriptClear()
     scriptFrame = 0;
 }
 
-#ifdef NONMATCHING
-// 1/16: retail copies the argument through v0 first (move v0,a0; move s0,v0) and tests/stores v0; ours uses a0
-// directly. Everything else is identical.
-// FAKEMATCH: the permuter matches it only with `script++; script--;` (pointer arithmetic on void *, needs
-// -fpermissive) inside the if; block-local copies, re-deriving the pointer, chained assignments and casts
-// (2026-10-24) don't produce the extra copy.
+// The file starts with the machine's state; the program stands behind it.
 void scriptSetScript(void *script)
 {
-    AMX *amx = (AMX *)script;
-    curScriptPtr = amx;
-    if (amx) {
-        amx_Init((AMX *)script, (char *)amx + 0x60);
+    curScriptPtr = (AMX *)script;
+    if (script) {
+        AMX *amx = (AMX *)script;
+        script = (char *)script + 0x60;
+        amx_Init(amx, script);
         amxRegisterNatives(amx);
     }
 }
-#endif
 
 void scriptAddDeferedCall(char *name)
 {

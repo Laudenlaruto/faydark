@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-30 (interactive): animation, texture and menu functions
+- Matched (15): updateAnimation__FP13animComponent, scriptSetScript__FPv, vtree_validate_bh__FP7vtree_t, extract__FPCcic, run_length_encode__FPCUcUiP8buffer_t, makeUnscrambleTable__Fv, initSupersample__Fv, texAddAlwaysLoadedPage__Fi, modelGetChangePresence__FP12_modelHeaderi, blockAllocInit__Fv, lumpPartialLoad__FPcT0, printStat__FiPUsiiii, debugCheckForPauseMenuStart__Fv, debugRecall__Fi, getTweeks__FiPsT1P6Point3.
+- updateAnimation: getBits works on one accumulator. run_length_encode: every test writes `in + size`, there is no variable for the end.
+- lumpPartialLoad: Lump.allocated is an enum. An enum has its own alias set, so the scheduler may move its store. The names of the enum are guesses.
+- megatileGenerate (draft): the height in the second translate() is `a * 15`, the draft had `a * 60`.
+- Better drafts: map::draw (166 of 1488 left), runHUD (10 of 923), Web::run (3 of 278), vqDecompress, texDecompressThread, createRandomByDropLevel.
+- Exact drafts that need an entry in tools/fakematch_exceptions.txt, open for the owner: evaluateAnimation, asyncSaveGame, fontPrintWrapCenteredu.
+- Exact with a guess, open for the owner, not in the tree: routePlot, createByName, HateProjectile::msg_run, ShockProjectile::msg_run, playPss, lumpLoad, soundFindGlobalDialog. helpfulMessagesDraw is in the tree, but not listed.
+
 ## 2026-12-30 (interactive): twelve functions the owner accepted
 - Matched (12): Invert__10VIMatrix44RC10VIMatrix44, __10VIMatrix44RC10VIMatrix44, Mul__10VIMatrix44RC10VIMatrix44f, BlendAccum__C10VIMatrix44RC7VIVect4fR7VIVect4, BlendAccum__C10VIMatrix44RC7VIVect3fR7VIVect4, Normalize__7VIVect4, msg_run__8HateBeam, playerRecomputeAbilityModifiers__Fv, __10BlackWidowG6Point3sPPcPc, __11SmallSpiderG6Point3sPPc, displayExits__C12MegatileInst, sceIoctl.
 - The first six use the VU0 blocks of libvu0 (vivect4_vu0.h). The blocks hold mfc1 or lq/sq too.

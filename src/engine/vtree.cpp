@@ -66,9 +66,11 @@ int vtree_validate_node(vtree_t *tree, vnode_t *node)
 // The number of black nodes down to the leaves (both sides are counted, for the check of the tree).
 int vtree_get_bh(vtree_t *tree, vnode_t *node)
 {
-    int heights[2];
-    int result = 0;
-    if (node != &tree->nil) {
+    int result;
+    if (node == &tree->nil) {
+        result = 0;
+    } else {
+        int heights[2];
         heights[0] = vtree_get_bh(tree, node->child[0]);
         heights[1] = vtree_get_bh(tree, node->child[1]);
         result = heights[0] + (node->child[0]->color == 0);
@@ -86,16 +88,15 @@ int vtree_validate(vtree_t *tree)
     return 1;
 }
 
-#ifdef NONMATCHING
-// 43/53: retail returns at once when the root has a parent, and computes the address of `nil` again after the check.
 int vtree_validate_bh(vtree_t *tree)
 {
-    if (!vtree_validate(tree))
+    if (tree->root->parent != &tree->nil)
+        return 0;
+    if (!vtree_validate_node(tree, tree->root))
         return 0;
     vtree_get_bh(tree, tree->root);
     return 1;
 }
-#endif
 
 // At the end of a branch, red.
 void vtree_insert_raw(vtree_t *tree, void *element)

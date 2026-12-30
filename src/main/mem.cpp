@@ -13,35 +13,26 @@ int blockGetNmFree()
     return total;
 }
 
-#ifdef NONMATCHING
-// 12/53: right shape (count-down outer loop, hoisted inner loads), but retail keeps a separate pointer to
-// region[i].start (offsets -8/-4/0/4) next to the index used for the second part; ours folds them into one.
+// Divides dataBlock into the blocks of the three pools and links the blocks of each into its free list.
 void blockAllocInit()
 {
     char *p = dataBlock;
     memset(p, 0, 0xE7700);
-    BlockRegion *r = region;
-    for (int i = 0; i < 3; i++, r++) {
-        char *q = p;
-        r->start = p;
-        r->freeList = q;
-        p += r->blockSize * r->count;
-        if (r->count - 1 > 0) {
-            int step = region[i].blockSize;
-            int n = region[i].count - 1;
-            do {
-                char *next = q + step;
-                n--;
-                *(void **)q = next;
-                q = next;
-            } while (n);
+    for (int i = 0; i < 3; i++) {
+        region[i].start = p;
+        p += region[i].blockSize * region[i].count;
+        char *block = region[i].start;
+        region[i].freeList = block;
+        for (int j = 0; j < region[i].count - 1; j++) {
+            char *next = block + region[i].blockSize;
+            *(void **)block = next;
+            block = next;
         }
-        *(void **)q = 0;
+        *(void **)block = 0;
     }
     region[3].start = p;
     region[3].freeList = dataBlock;
 }
-#endif
 
 void *blockAlloc(int size)
 {

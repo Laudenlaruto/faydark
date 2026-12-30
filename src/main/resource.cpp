@@ -60,7 +60,7 @@ int lumpAdd(void *data, const char *name)
     l->size = 0;
     l->soundSize = 0;
     l->lock = 0;
-    l->allocated = 0;
+    l->allocated = LUMP_BORROWED;
     return r;
 }
 
@@ -754,7 +754,7 @@ void cdProcess(void)
         strcpy(lumps[nmLumps].name, name);
         lumpLoadLump = 0;
         lumps[nmLumps].data = lump;
-        lumps[nmLumps].allocated = 1;
+        lumps[nmLumps].allocated = LUMP_ALLOCATED;
         nmLumps++;
         lumpLoadCompletionFlag = 0;
     }
@@ -801,8 +801,6 @@ void lumpLoadAsync(char *name)
     }
 }
 
-#ifdef NONMATCHING
-// 240/242: only the stores of `allocated` and `data` at the end come earlier than in retail (0x165aec, 0x165af4).
 // Load a single member of a lump that is not resident: the lump's header is read, then only the member's data. Partial lumps are kept in
 // the lump table with flags bit 0 set and the member name at the start of the data.
 void *lumpPartialLoad(char *lumpName, char *name)
@@ -843,13 +841,13 @@ void *lumpPartialLoad(char *lumpName, char *name)
     memRealloc(h, size);
     strcpy(lumps[nmLumps].name, lumpName);
     lumps[nmLumps].data = h;
-    lumps[nmLumps].flags = lumps[nmLumps].allocated = 1;
+    lumps[nmLumps].flags = 1;
+    lumps[nmLumps].allocated = LUMP_ALLOCATED;
     lumps[nmLumps].size = size;
     lumps[nmLumps].lock = lumps[nmLumps].soundSize = 0;
     nmLumps++;
     return h;
 }
-#endif
 
 #ifdef NONMATCHING
 // 160/163 aligned: in the branch for a missing file retail stores through $zero (0x165d04) and ours through the register that holds the
@@ -954,7 +952,7 @@ void lumpLoadGlob(char *name)
         else
             strcpy(lumps[nmLumps].name, lumpName);
         lumps[nmLumps].data = data;
-        lumps[nmLumps].allocated = 1;
+        lumps[nmLumps].allocated = LUMP_ALLOCATED;
         nmLumps++;
         i++;
     }

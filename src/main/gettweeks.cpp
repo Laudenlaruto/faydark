@@ -9,19 +9,11 @@ struct Tweek {
     float x, y, z;
     void set(short a_, short b_, float x_, float y_, float z_)
     {
-        Tweek v;
-        v.a = a_;
-        v.b = b_;
-        v.x = x_;
-        v.y = y_;
-        v.z = z_;
+        Tweek v = {a_, b_, x_, y_, z_};
         *this = v;
     }
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: right size and the same instructions; the registers of the first entries differ (retail loads -935 before 991
-// and forms the address of t[i] 80 bytes later), 107 of 200 rows equal.
 void getTweeks(int i, short *a, short *b, Point3 *out)
 {
     Tweek t[10];
@@ -39,4 +31,3 @@ void getTweeks(int i, short *a, short *b, Point3 *out)
     *b = t[i].a;
     matUntransform34Vec(out, &worldCameraMatrix, (Point3 *)&t[i].x);
 }
-#endif

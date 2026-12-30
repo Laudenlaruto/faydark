@@ -79,9 +79,11 @@ inline bool cameraFollows() { return gameCam->f34 == 1; }
 
 #define COLOR(r, g, b, a) (((b) | (((r) << 16) | ((g) << 8))) | ((a) << 24))
 
-// Draft, the same length as retail and exact up to 0xA28 of 0xE6C (but for the place of three arguments there): left are the scratch registers of
-// the loop over the icons, which go round in the same order as in retail, two further on; it starts with the set-up before the loop, where
-// retail loads the address of iconAlpha (0xA7C) and of the icon places (0xA8C) earlier.
+// Draft, 913 of 923 aligned: only the choice of the number beside the icons is left (0x1c313c..0x1c318c). In the loop over the icons there is no variable for the
+// timer; the number is chosen with one variable that holds 4 and then 5 (retail loads both into v0 there and leaves them in the loop, while the same
+// constants of the other tests are moved in front of it). With `n = 0` straight in front of the test of 6 GCC puts it into the branch's slot and the
+// registers of the function change; retail has `li v0,4` in the slot, as if a test had stood between the two that was dropped late. Any test that stays in
+// the loop until then gives the rest of the function; here it is `i >= 3` once more, which leaves a branch that retail does not have.
 // The status bar of player `p`: health, experience and mana as bars (what a potion will still give in a paler colour), the name, the
 // level and, while points are left to spend, its glow; then the icons that fade in and out above it, with the potions left.
 void runHUD(int p)
@@ -178,10 +180,9 @@ void runHUD(int p)
     for (int i = 0; i < 7; i++) {
         int iconPlaces[4] = {0, 477, 162, 321};
         int ix = iconPlaces[p] + 37;
-        int timer = fadeTimer[p][i];
         int row = fadeIconY[p][i];
         int dx = 0;
-        if (timer && netPlayerIsLocal(p)) {
+        if (fadeTimer[p][i] && netPlayerIsLocal(p)) {
             int icon = 0;
             if (i == 0) {
                 icon = 33;
@@ -225,13 +226,18 @@ void runHUD(int p)
                         iconAlpha[p][i - 3] = 128;
                     fontStart(smallFont, 4, (iconAlpha[p][i - 3] << 24) | 0x4080E4, -1);
                     int n = 0;
-                    if (i == 6) {
-                        if (player[p].equipped[8])
-                            n = player[p].equipped[8]->quantity;
-                    } else if (i == 4) {
-                        n = healthPotionsLeft[p];
-                    } else if (i == 5) {
-                        n = manaPotionsLeft[p];
+                    if (i >= 3) {
+                        int kind = 4;
+                        if (i == 6) {
+                            if (player[p].equipped[8])
+                                n = player[p].equipped[8]->quantity;
+                        } else if (i == kind) {
+                            n = healthPotionsLeft[p];
+                        } else {
+                            kind = 5;
+                            if (i == kind)
+                                n = manaPotionsLeft[p];
+                        }
                     }
                     if (n >= 0) {
                         char text[16];

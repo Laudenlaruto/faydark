@@ -570,13 +570,12 @@ static inline int withBit(int mask, bool set, int bit)
     return set ? mask | bit : mask;
 }
 
-// NONMATCHING: same size, 4851 of 4914 instructions aligned. Left are the order of the argument loads of rotate() and of the second
-// translate() of a tile's polysets (0x25f968 and 0x25f9c0: retail finishes the address of the polyset before it loads mgg), and the registers of
-// what follows up to 0x25fb30: the same code is 62 rows apart when every instruction is compared exactly. Tests only, not in the code: a condition on the polyset in front of rotate() whose result is
-// not used later (it ends the block there) makes rotate() exact, and an unused read of the polyset in front of the second translate() gives that one's
-// address the order of retail (index, then base); then 17 rows are left, in 0x25f9c4..0x25fa20, where retail deals
-// with x before y. `closed` below is never read: retail tests the neighbours of a water square and does nothing with the result (0x261f58..0x261fd8).
-// A test of the polyset's address round both calls (`if (&polysets[nPolysets])`) gives 26 rows, but stays in the code as two instructions.
+// Exact (4920 of 4920) as long as doBigUnitPlacement is defined above it in the file (any body, also an empty one). With a declaration only,
+// `bnel` at 0x260ab8 becomes `bne`: take both functions out of their guards together.
+// FAKEMATCH: `outside` is never read. Retail has something in front of rotate() that ends the block and reads fields of the polyset (0x25f968: the
+// address is finished, index first, before mgg is loaded), and a read of the polyset in front of the second translate() (0x25fa14: index first again).
+// Other tests fit too (`a || b` on x4 and y4 or on the box, not three terms), and other reads in the second place, so the original text is unknown. `closed` below is never read either: retail
+// tests the neighbours of a water square and does nothing with the result (0x261f58..0x261fd8).
 // Builds a random level out of megatiles: grows the layout from a start tile, copies the polysets, collision parts and lights of every tile to its
 // place, closes the borders with edging and makes the world's grids and tree. Starts again with another seed when the layout fails.
 void megatileGenerate(_worldHeader *world)
@@ -893,8 +892,11 @@ void megatileGenerate(_worldHeader *world)
                 polysets[nPolysets] = ((PolysetHeader *)world->entries)[tile->polysets[j]];
                 deprerotate(&polysets[nPolysets]);
                 translate(&polysets[nPolysets], -(int)tile->x, -(int)tile->y, 0);
+                // Tests whose result nothing reads (left from a debug check): see the note above.
+                bool outside = polysets[nPolysets].x4 < 0 || polysets[nPolysets].y4 < 0;
                 rotate(&polysets[nPolysets], mgg->inst[i].mega->orient, tile->width * 6, tile->height * 6);
-                translate(&polysets[nPolysets], mgg->inst[i].x * 180, mgg->inst[i].y * 180, mgg->inst[i].a * 60);
+                outside = polysets[nPolysets].x4 < 0;
+                translate(&polysets[nPolysets], mgg->inst[i].x * 180, mgg->inst[i].y * 180, mgg->inst[i].a * 15);
                 fixboundbox(&polysets[nPolysets]);
                 int x0 = (int)(polysets[nPolysets].box.min.x + 40.0f);
                 int y0 = (int)(polysets[nPolysets].box.min.y + 40.0f);

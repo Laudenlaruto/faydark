@@ -187,17 +187,18 @@ static inline unsigned char texelIndex(unsigned char x, int y) { return x + (y <
 // The place of texel `n` of a swizzled page in the image.
 static inline void place8(int n, int &x, int &y)
 {
+    int page = n >> 6;
+    int odd = page & 1;
     int hi = n >> 2;
+    x = (hi & 1) | ((hi & 0xC) >> 1) | ((n & 2) << 2);
     unsigned low = ((hi & 2) >> 1) | ((n & 1) << 1);
-    int top = n >> 6;
-    int a = (hi & 0xC) >> 1;
-    x = ((hi & 1) | a | ((n & 2) << 2)) ^ (((top & 1) ^ (low >> 1)) << 2);
-    y = ((top & 3) << 2) + low;
+    x ^= (odd ^ (low >> 1)) << 2;
+    y = ((page & 3) << 2) + low;
 }
-#ifdef NONMATCHING
+
 extern unsigned char unscrambleTable[256];
 
-// Draft. Builds the table that maps the position of a texel in the swizzled texture memory to its place in the image.
+// Builds the table that maps the position of a texel in the swizzled texture memory to its place in the image.
 void makeUnscrambleTable(void)
 {
     int index = 0;
@@ -214,7 +215,6 @@ void makeUnscrambleTable(void)
         }
     }
 }
-#endif
 
 // An address inside a page: the offset's top bits (above bit 17) number the page in `map`, which is where that one went.
 #define PAGE_ADDRESS(page, map, offset) \
@@ -905,23 +905,26 @@ struct ShortCode {
 };
 #define SHORT_CODES ((ShortCode *)0x70003800)       // in the scratchpad
 
-// The frame has used up its time (H-blank counter of the engine), unless somebody waits for the buffer.
-static inline int late()
-{
-    unsigned limit = engineFullFrameMode ? 17654 : 8264;
-    return *(volatile unsigned *)0x10000000 > limit;
-}
-static inline int outOfTime(unsigned full, unsigned half)
+// The frame has used up its time (H-blank counter of the engine), unless somebody waits for the buffer: for a rectangle, for a row of its blocks.
+static inline int outOfTime()
 {
     if (textureUncompBufferLocked)
         return 0;
     if (clearing)
         return 0;
-    unsigned limit = engineFullFrameMode ? full : half;
+    unsigned limit = engineFullFrameMode ? 18780 : 9390;
+    return *(volatile unsigned *)0x10000000 > limit;
+}
+static inline int outOfRowTime()
+{
+    if (textureUncompBufferLocked)
+        return 0;
+    if (clearing)
+        return 0;
+    unsigned limit = engineFullFrameMode ? 17654 : 8264;
     return *(volatile unsigned *)0x10000000 > limit;
 }
 
-static inline int idle() { return decodeQHead == decodeQTail || textureUncompBufferLocked || clearing; }
 static inline int mustWait()
 {
     if (decodeQHead == decodeQTail)
@@ -930,18 +933,16 @@ static inline int mustWait()
         return 1;
     if (clearing)
         return 1;
-    unsigned limit = !engineFullFrameMode ? 8264 : 17654;
+    unsigned limit = engineFullFrameMode ? 17654 : 8264;
     return *(volatile unsigned *)0x10000000 > limit;
 }
-// A GIF tag for `size` quadwords of image data.
-static inline void openImage(Packet &p, int size, int eop, int flg)
-{
-    ((unsigned long *)p.cur)[0] = size | (eop << 15) | ((unsigned long)flg << 58);
-    ((unsigned long *)p.cur)[1] = 0;
-    p.cur += 4;
-}
 
-// Draft (complete, 692 of retail's 697 instructions). Retail's copies of the packet's end (0x16fb40, 0x16fb4c, 0x16fcf4) are second reads of `cur` and `gif`
+// Draft (complete, 2 instructions short; 409 of 697 aligned, 367 before). Found by compiling several thousand variants: the time limits are
+// written out in two functions (as arguments their constants leave the loops), `limit` is full ? : half, the short codes are cleared first, and `end` is if/else.
+// Open: retail has the addresses 0x70003800 (lui at / ori at at 0x170048) and sp+16 in no register: the loop pass takes both out of the loop and they get
+// none, because x (t9), x * 8 (t8, copied at 0x17014c) and `tab` (fp) have them. The pixel's place is x * 8 + r * stride first, then * 4 + out (0x170158);
+// an index of its own that is counted up gives that, but the function as a whole comes out further away with it.
+// Retail's copies of the packet's end (0x16fb40, 0x16fb4c, 0x16fcf4) are second reads of `cur` and `gif`
 // that the last pass turned into moves, so the member functions are right; what differs is that here the packet's address (sp+16) gets a call-saved
 // register, in retail it gets none and every access is direct.
 // The decompression thread: takes textures from the ring decodeQ and unpacks them into the decompression ring as chains of GS packets, as long as the
@@ -1027,12 +1028,12 @@ void texDecompressThread(void *)
             pk.setReg(83, 0);
             pk.closeGif();
             openImage(pk, 64);
-            prevTag = &data;
             prevLink = 0;
+            prevTag = &data;
             unsigned char *tables = *(unsigned char **)src;
             src += 4;
             memcpy(pk.cur, tables, 1024);
-            pk.cur += 256;
+            pk.skip(1024);
             next = tables + 1024;
             symbols = (short *)(tables + 3076);
             offsets = (int *)(tables + 3076 + *(int *)(tables + 3072) * 2);
@@ -1049,15 +1050,15 @@ void texDecompressThread(void *)
                 if (code <= limits[length])
                     break;
             }
-            if (length <= 8) {
-                SHORT_CODES[i].length = length;
-                SHORT_CODES[i].symbol = symbols[code + offsets[length]];
-            } else {
+            if (length > 8) {
                 SHORT_CODES[i].symbol = 0;
                 SHORT_CODES[i].length = 0;
+            } else {
+                SHORT_CODES[i].symbol = symbols[code + offsets[length]];
+                SHORT_CODES[i].length = length;
             }
         }
-        while (!outOfTime(18780, 9390)) {
+        while (!outOfTime()) {
             if (!open) {
                 if (*src == -1)
                     break;
@@ -1076,7 +1077,7 @@ void texDecompressThread(void *)
                 y = y1;
             }
             int stride = (x2 - x1) * 8 + 8;
-            while (!outOfTime(17654, 8264)) {
+            while (!outOfRowTime()) {
                 unsigned *out = pk.cur;
                 pk.cur = (unsigned *)((char *)out + ((x2 - x1) * 256 + 256));
                 for (int x = 0; x <= x2 - x1; x++) {
@@ -1087,7 +1088,8 @@ void texDecompressThread(void *)
                     int last = 0;
                     for (int n = 0; n < 256; n++) {
                         unsigned short *w = &bits[at >> 4];
-                        unsigned v = (unsigned)(w[0] << 16 | w[1]) << (at & 15);
+                        unsigned v = w[0] << 16 | w[1];
+                        v <<= at & 15;
                         v >>= 16;
                         short *symbol;
                         if (SHORT_CODES[v >> 8].length) {
@@ -1098,7 +1100,7 @@ void texDecompressThread(void *)
                                 int code = v >> (16 - length);
                                 if (code <= limits[length]) {
                                     at += length;
-                                    symbol = &symbols[code + offsets[length]];
+                                    symbol = symbols + code + offsets[length];
                                     break;
                                 }
                             }
@@ -1115,7 +1117,7 @@ void texDecompressThread(void *)
                     }
                     int k = 0;
                     for (int r = 0; r < 8; r++) {
-                        unsigned char *d = (unsigned char *)out + (x * 8 + r * stride) * 4;
+                        unsigned char *d = (unsigned char *)&out[r * stride + x * 8];
                         for (int m = 0; m < 8; m++) {
                             d[0] = block[unscrambleTable[k++]];
                             d[1] = block[unscrambleTable[k++]];
@@ -1125,9 +1127,11 @@ void texDecompressThread(void *)
                         }
                     }
                 }
-                int end = 0;
+                int end;
                 if (y == y2 && *src == -1)
                     end = 1;
+                else
+                    end = 0;
                 while ((int)pk.cur - 0x70000000 > 0x1000)
                     putBlock(t, &pk, &prevLink, &prevTag, end);
                 y++;

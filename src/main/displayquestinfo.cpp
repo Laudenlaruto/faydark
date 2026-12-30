@@ -163,12 +163,6 @@ void displayQuestInfo(questStruct *quest, int p)
     fontEnd();
 }
 
-#ifdef NONMATCHING
-// Draft, 121/144 aligned, 0x220 vs 0x240: retail has a separate `language == 3` case that zeroes the two offsets (already zero:
-// written out, ours turns the whole thing into conditional moves), builds the heading's y with a branch where ours uses a
-// movn, and keeps the usprintf calls in the same order.
-// Tests only, not in the code: if the arm of `shift` holds one thing more that dies late (or its condition has a second part that is only seen to be
-// true late, as `dx >= 0`), everything from 0x1bc808 on is exact (xori s4,0 at 0x1bc848). The arms of the language seem to lack such a value too.
 // Prints a line of the character sheet: the label `text`, right-aligned at a column of the screen of player `which`, and
 // the number `value` beside it (right-aligned, or centred when `centered` is set); `row` picks the place (-6/-5 the headings
 // at the top, 1-4 the four ability rows, -2 the points line, any other the main block) and `shift` moves the label up.
@@ -178,6 +172,8 @@ void printStat(int which, unsigned short *text, int value, int row, int centered
     int base = which * 320 + 0x80;
     int dx = 0;
     int dy = 0;
+    int labelX, valueX;
+    int y = 0;
     if (language == 4 || language == 1) {
         dx = 0x16;
         dy = 0xB;
@@ -185,7 +181,6 @@ void printStat(int which, unsigned short *text, int value, int row, int centered
         dx = 0;
         dy = 0;
     }
-    int labelX, valueX, y;
     if (row < -5) {
         labelX = base + dx - 10;
         valueX = base - 0x4B;
@@ -193,21 +188,23 @@ void printStat(int which, unsigned short *text, int value, int row, int centered
         if (row == -6)
             y = 0xB3;
     } else if ((unsigned)(row - 1) < 4) {
-        valueX = base + 0x33;
         labelX = base + 4;
+        valueX = base + 0x33;
         y = row * 20 + 0x13D;
     } else if (row == -2) {
-        valueX = base - 0x2F;
         labelX = base - 0x2B;
+        valueX = base - 0x2F;
         y = 0x11E;
     } else {
-        valueX = base - 0x59;
         labelX = base + dy - 0x30;
+        valueX = base - 0x59;
         y = 0x101;
     }
     usprintf(buf, text, 0, 0, 0, 0, 0, 0, 0, 0);
-    if (shift)
-        y -= 0x38;
+    if (shift) {
+        dy = 0x38;
+        y -= dy;
+    }
     fontPrintu(labelX - fontStringSizeu(smallFont, buf, 1000000), y, buf, 1000000);
     usprintf(buf, "%d", (float)value, 0, 0, 0, 0, 0, 0, 0);
     if (!centered) {
@@ -218,7 +215,6 @@ void printStat(int which, unsigned short *text, int value, int row, int centered
         fontPrintCenteredu(labelX + valueX, y, buf, 1000000);
     }
 }
-#endif
 
 // Draws the stats screen: the character in front of the stage, over three marble panels. (Loads the inventory resources
 // first when they are not there.)

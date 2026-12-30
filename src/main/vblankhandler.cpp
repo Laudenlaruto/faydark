@@ -379,24 +379,25 @@ extern unsigned long zwritesOff;
 extern int engineEnvTexAddress;
 extern char packetBuffer[];             // two display lists of 0x445C0 bytes, drawn alternately
 
-#ifdef NONMATCHING
-static inline unsigned long zbufValue(int zbp, int psm, int mask) { return (long)zbp | ((long)psm << 24) | ((long)mask << 32); }
+// FRAME and ZBUF: a buffer in the GS memory (`fbp`, `zbp` count in pages of 8 KB), its width in 64 pixels, its format and the bits not written.
+static inline void setFrame(Packet &p, int reg, int fbp, int fbw, int psm, int mask)
+{
+    p.setReg(reg, (long)fbp | ((long)fbw << 16) | ((long)psm << 24) | ((long)mask << 32));
+}
+static inline void setZbuf(Packet &p, int reg, int zbp, int psm, int mask) { p.setReg(reg, (long)zbp | ((long)psm << 24) | ((long)mask << 32)); }
 
-// Draft, 155/188 aligned, right size: the same instructions; retail loads its large constants next to where they are used, here they get registers of their own.
 // Sets the GS up for the second drawing context (the environment map) and builds the sample packet.
 void initSupersample(void)
 {
+    int zpage = (engineDrawBufferStartAddress >> 13) + 140;
+    zwritesOff = zpage | 0x02000000 | (1UL << 32);
     char *buffer = packetBuffer;
     Packet pk(buffer);
+    dispEnv[4] &= ~0x1FF;
     openCnt(pk);
     pk.openGif(0, 1);
-    dispEnv[4] &= ~0x1FF;
-    int page = engineDrawBufferStartAddress >> 13;
-    int zpage = page + 140;
-    pk.setReg(0x4D, page | 0x02140000);
-    pk.setReg(0x4F, zpage | 0x02000000);
-    zwritesOn = zbufValue(zpage, 2, 0);
-    zwritesOff = zbufValue(zpage, 2, 1);
+    setFrame(pk, 0x4D, engineDrawBufferStartAddress >> 13, 20, 2, 0);
+    setZbuf(pk, 0x4F, zpage, 2, 0);
     setScissors(pk, 0, 0, 1279, 447);
     pk.setReg(0x19, 0x5800 | (0x7200UL << 32));
     pk.setReg(0x43, 0x2A);
@@ -404,6 +405,7 @@ void initSupersample(void)
     setTex(pk, 7, engineEnvTexAddress >> 8, 2, 0, 7, 7, 0, 0, 0, 0, 0, 1);
     pk.setReg(0x15, 0x61);
     pk.setReg(9, 0);
+    zwritesOn = zpage | 0x02000000;
     pk.closeGif();
     pk.closeDma();
     FlushCache(0);
@@ -411,7 +413,6 @@ void initSupersample(void)
     sceGsSyncPath(0, 0);
     makeSamplePacket(fullFrameMode);
 }
-#endif
 
 extern char frameStatePacket[];
 extern int engineYOffset;

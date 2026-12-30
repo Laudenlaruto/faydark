@@ -1,5 +1,6 @@
 // evaluateAnimation (unit main/AnimationState): works out the pose of an animation state.
 #ifdef NONMATCHING
+// FAKEMATCH: exact with VU0 and min.s/max.s inline assembly; waits for its entry in tools/fakematch_exceptions.txt.
 #include "animmotion.h"
 #include "light.h"          // Packet
 
@@ -47,7 +48,6 @@ static inline float maxF(float a, float b)
 }
 
 static inline Quat operator-(const Quat &a) { return Quat(-a.w, -a.x, -a.y, -a.z); }
-static inline float lengthSq(float w, float x, float y, float z) { return w * w + x * x + y * y + z * z; }
 
 // Takes the pose out of the list and puts it back in front.
 static inline void moveToFront(PoseResult *r)
@@ -65,9 +65,28 @@ static inline void moveToFront(PoseResult *r)
     }
 }
 
-// Draft, complete: 615 instructions for 619, more than half in the same place, most of the rest differ in registers only (retail has the state in s5, the
-// slot number in s4, the bone in s6). Retail's VU0 part is inline assembly: vcallms 0x10 at 0x162610, and in the loop from 0x162640 lqc2, pextlh, psraw, qmtc2, ctc2,
-// vcallms 0x20, qmfc2.i and ppach.
+// The VIF code that unpacks `num` vectors (vn, vl: their format) to `addr`; with `flg` the address counts from TOPS.
+static inline unsigned unpackCode(int addr, int num, int vn, int vl, int flg)
+{
+    unsigned code = 0x60000000 | addr;
+    code |= (num << 16) | (vl << 24);
+    code |= (vn << 26) | (flg << 15);
+    return code;
+}
+
+// Starts the VU program that puts a bone into the space of its parent: %0 is the bone's four shorts of offset, taken as one long.
+static inline void startBone(BonePlace *place, long *offset, int parent)
+{
+    asm volatile("ld %0,0(%0)\n\tlqc2 $vf5,0(%1)\n\tpextlh %0,%0,$0\n\tlqc2 $vf12,16(%1)\n\tpsraw %0,%0,10\n\tqmtc2 %0,$vf10\n\tctc2 %2,$vi1\n\tvcallms 0x20" : "+r" (offset) : "r" (place), "r" (parent));
+}
+
+// Reads the three rows of the bone's matrix from the VU, each packed to four shorts.
+static inline void readBone(short (*rows)[4])
+{
+    long row = 0;
+    asm volatile("qmfc2.i %0,$vf25\n\tppach %0,$0,%0\n\tsd %0,0(%1)\n\tqmfc2.i %0,$vf26\n\tppach %0,$0,%0\n\tsd %0,8(%1)\n\tqmfc2.i %0,$vf27\n\tppach %0,$0,%0\n\tsd %0,16(%1)" : "+r" (row) : "r" (rows));
+}
+
 // Works out the pose of `a`: the topmost slot that covers all bones gives the start, the slots above it are blended in by their weights, and the
 // VU turns the places of the bones into the matrices of the model. With `all` nothing happens (current = 0) when every pose was used in the last
 // three frames; else the emergency pose is taken.
@@ -125,7 +144,7 @@ void evaluateAnimation(AnimationState *a, bool all)
     }
     for (i++; i < a->count; i++) {
         slot = &a->slots[i];
-        time = slot->position;
+        float time = slot->position;
         if (time < 0.0f)
             continue;
         float weight = minF(slot->weightIn, slot->weightOut);
@@ -135,7 +154,7 @@ void evaluateAnimation(AnimationState *a, bool all)
         if (weight < 0.001f)
             continue;
         updateAnimation(slot);
-        frame = slot->frame;
+        AnimFrame *frame = slot->frame;
         for (b = 0; b < bones; b++) {
             if ((int)(((long)((AnimationHeader *)slot->anim)->mask >> b) & 1))
                 continue;
@@ -144,18 +163,20 @@ void evaluateAnimation(AnimationState *a, bool all)
             if (b == 0 && (slot->flags & 0x4000))
                 extractRotation(&rot);
             Quat was = places[b].rot;
-            float apart = lengthSq(was.w - rot.w, was.x - rot.x, was.y - rot.y, was.z - rot.z);
-            float together = lengthSq(was.w + rot.w, was.x + rot.x, was.y + rot.y, was.z + rot.z);
+            float apart = (was.w - rot.w) * (was.w - rot.w) + (was.x - rot.x) * (was.x - rot.x) +
+                        (was.y - rot.y) * (was.y - rot.y) + (was.z - rot.z) * (was.z - rot.z);
+            float together = (was.w + rot.w) * (was.w + rot.w) + (was.x + rot.x) * (was.x + rot.x) +
+                           (was.y + rot.y) * (was.y + rot.y) + (was.z + rot.z) * (was.z + rot.z);
             if (together < apart) {
                 rot.x = -rot.x;
                 rot.y = -rot.y;
                 rot.z = -rot.z;
                 rot.w = -rot.w;
             }
-            while (rot.w - was.w > 3.1415925f)
-                rot.w -= 6.283185f;
-            while (was.w - rot.w < -3.1415925f)
-                rot.w += 6.283185f;
+            while (rot.w - was.w > 3.1415926f)
+                rot.w -= 6.2831852f;
+            while (was.w - rot.w < -3.1415926f)
+                rot.w += 6.2831852f;
             float keep = 1.0f - weight;
             places[b].rot.w = was.w * keep + rot.w * weight;
             places[b].rot.x = was.x * keep + rot.x * weight;
@@ -172,47 +193,40 @@ void evaluateAnimation(AnimationState *a, bool all)
             places[b].pos.z = places[b].pos.z * (1.0f - weight) + (frame->bones[b].pos.z + frame->bones[b].vel.z * d) * weight;
         }
     }
-    AnimationHeader *h = (AnimationHeader *)slot->anim;
     PoseResult *pose = (PoseResult *)a->current;
-    long *offsets = (long *)h->f0C;
-    signed char *parents = (signed char *)h->f10;
+    signed char *parents = (signed char *)((AnimationHeader *)slot->anim)->f10;
+    long *offsets = (long *)((AnimationHeader *)slot->anim)->f0C;
     Packet pk;
     pk.cur = (unsigned *)glistp;
-    pose->unpack = 0x60000000 | 0x1000000 | ((bones * 3 + 1) << 16) | 0xC008000;
+    pose->unpack = unpackCode(0, bones * 3 + 1, 3, 1, 1);
     pose->bones = bones;
     asm volatile("vcallms 0x10");
+    int n = 0;
     quatNormalize(&places[0].rot);
-    int n;
-    for (n = 0; n < bones; n++) {
-        long offset = offsets[n];
-        int parent = parents[n] * 3;
-        asm volatile("lqc2 $vf5,0(%0)
-	pextlh %1,%1,$0
-	lqc2 $vf12,16(%0)
-	psraw %1,%1,10
-	qmtc2 %1,$vf10
-	ctc2 %2,$vi1
-	vcallms 0x20" : : "r" (&places[n]), "r" (offset), "r" (parent));
-        Quat *q = &places[n + 1].rot;
-        float s = 1.0f / sqrtf(q->w * q->w + q->x * q->x + q->y * q->y + q->z * q->z);
-        q->z *= s;
-        q->w *= s;
-        q->x *= s;
-        q->y *= s;
-        long row;
-        asm volatile("qmfc2.i %0,$vf25
-	ppach %0,$0,%0" : "=r" (row));
-        ((long *)pose->rows[n])[0] = row;
-        asm volatile("qmfc2.i %0,$vf26
-	ppach %0,$0,%0" : "=r" (row));
-        ((long *)pose->rows[n])[1] = row;
-        asm volatile("qmfc2.i %0,$vf27
-	ppach %0,$0,%0" : "=r" (row));
-        ((long *)pose->rows[n])[2] = row;
+    short (*rows)[3][4] = pose->rows;
+    for (; n < bones; n++) {
+        startBone(&places[n], &offsets[n], parents[n] * 3);
+        BonePlace *p = &places[n];
+        float s = 1.0f / sqrtf(p[1].rot.w * p[1].rot.w + p[1].rot.x * p[1].rot.x + p[1].rot.y * p[1].rot.y + p[1].rot.z * p[1].rot.z);
+        p[1].rot.w *= s;
+        p[1].rot.x *= s;
+        p[1].rot.y *= s;
+        p[1].rot.z *= s;
+        readBone(rows[n]);
     }
     if (n < 64) {
-        for (int k = 0; k < 12; k++)
-            pose->rows[n][0][k] = 0;
+        rows[n][0][0] = 0;
+        rows[n][0][1] = 0;
+        rows[n][0][2] = 0;
+        rows[n][0][3] = 0;
+        rows[n][1][0] = 0;
+        rows[n][1][1] = 0;
+        rows[n][1][2] = 0;
+        rows[n][1][3] = 0;
+        rows[n][2][0] = 0;
+        rows[n][2][1] = 0;
+        rows[n][2][2] = 0;
+        rows[n][2][3] = 0;
     }
 }
 #endif

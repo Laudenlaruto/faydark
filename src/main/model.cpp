@@ -81,18 +81,20 @@ long long modelGetActiveChunks(_modelHeader *m, int sets)
     return chunks;
 }
 
-#ifdef NONMATCHING
-// 13/20 aligned, same size: retail reads show through a copy of the set pointer (move v0,a2) and hide through the
-// original (ld 8(a2)); ours uses one register and numbers the temporaries differently.
+// The chunk sets of a model, as they stand behind its header (at setsAt).
+struct ModelChunkSets {
+    ModelChunkSet set[1];
+};
+
 // Whether chunk set `n` changes anything at all.
 int modelGetChangePresence(_modelHeader *m, int n)
 {
     if (m->flags & 2) {
-        char *sets = (char *)m + m->setsAt * 16; int present = 0; if (((ModelChunkSet *)(sets + n * 16))->show || ((ModelChunkSet *)(sets + n * 16))->hide) present = 1; return present;
+        ModelChunkSets *sets = (ModelChunkSets *)((char *)m + m->setsAt * 16);
+        return sets->set[n].show || sets->set[n].hide;
     }
     return 0;
 }
-#endif
 
 // The box around the parts selected by the bits of `parts`, in model units (an empty selection gives +-100000).
 void modelGetBoundingBox(_modelHeader *m, long parts, int *minX, int *minY, int *minZ, int *maxX, int *maxY, int *maxZ)
