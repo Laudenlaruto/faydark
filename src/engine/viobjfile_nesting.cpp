@@ -13,8 +13,6 @@ struct Head {
     unsigned int children;      // 0x08
 };
 
-#ifdef NONMATCHING
-// Only registers and one constant that retail loads again.
 int VIObjFile::WriteBegin(unsigned short type, unsigned short version, unsigned long &at)
 {
     if (canWrite && !readingObject) {
@@ -25,8 +23,8 @@ int VIObjFile::WriteBegin(unsigned short type, unsigned short version, unsigned 
         if (!(mode == WRITE || mode == APPEND))
             file.Seek(0, VIFile::SEEK_END);
         current++;
-        chunk[current].version = version;
         chunk[current].type = type;
+        chunk[current].version = version;
         chunk[current].size = 0;
         chunk[current].numObjects = 0;
         chunk[current].position = file.Tell();
@@ -37,6 +35,7 @@ int VIObjFile::WriteBegin(unsigned short type, unsigned short version, unsigned 
             VIBufferSwap(4, (unsigned char *)&chunk[current].size);
             VIBufferSwap(4, (unsigned char *)&chunk[current].numObjects);
         }
+        do {} while (0);            // a debug macro that is empty here
         file.Write(&chunk[current], 12);
         if (VIEndian != 1) {
             VIBufferSwap(2, (unsigned char *)&chunk[current].type);
@@ -52,7 +51,6 @@ int VIObjFile::WriteBegin(unsigned short type, unsigned short version, unsigned 
     }
     return -1;
 }
-#endif
 
 int VIObjFile::WriteEnd(unsigned int &size)
 {

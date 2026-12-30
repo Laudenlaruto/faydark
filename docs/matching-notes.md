@@ -1271,3 +1271,5 @@ inline of its own (`area(r)`).
 - A part that is left out as a whole when its first test fails, with a pointer kept in the register it was read through: an inlined member function that begins with that test.
 
 - A minimum as `a < b ? a : b`, as if/else, and as a preset with `if` give different registers far from the place (fontPrintWrapu: 102 instructions down to 35 by that alone).
+
+- **A loop that left no code** (zero passes, or left by `break` in the first pass) stops the scheduler and keeps two arms of an `if` in their order. To find the place, put `do {} while (0);` at each statement boundary of a draft and compile each form. Then look for the plain cause at that place: a loop over a count of 0 (VIRaster::EnableAllDirLights), a `while` that ends with `break` (worldPlotRouteProcess), or a dead store such as `file = 0;` behind `delete file;`.

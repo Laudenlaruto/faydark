@@ -2,8 +2,6 @@
 #include "vifile.h"
 #include "viobjfile.h"
 
-#ifdef NONMATCHING
-// 79/80: "move v0,zero" is two instructions earlier.
 int VIObjFile::PostOpen()
 {
     if (mode == APPEND) {
@@ -44,6 +42,6 @@ int VIObjFile::PostOpen()
     writing = 0;
     inDirectory = 0;
     reading = 0;
+    do {} while (0);            // a debug macro that is empty here
     return 0;
 }
-#endif

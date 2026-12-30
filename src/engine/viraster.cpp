@@ -14,6 +14,7 @@ void VIEEDMASync(int n);
 #define SPR_AMBIENT ((VIColor32F *)0x700001E0)
 #define SPR_STATIC_LIGHTING ((VIColor32F *)0x70000200)
 #define SPR_LIGHT_ON ((char *)0x70000222)
+#define NUM_DIR_LIGHTS 0
 
 int VIRaster::Close()
 {
@@ -248,8 +249,11 @@ int VIRaster::EnableDirLight(int i, int enable)
     return 0;
 }
 
+// There are no directional lights: the loop runs zero times, but it separates the calls in EnableAllLights().
 int VIRaster::EnableAllDirLights(int enable)
 {
+    for (int i = 0; i < NUM_DIR_LIGHTS; i++)
+        SPR_LIGHT_ON[i] = enable;
     lightsDirty = 1;
     return 0;
 }
@@ -261,15 +265,13 @@ int VIRaster::EnablePointLight(int i, int enable)
     return 0;
 }
 
-#ifdef NONMATCHING
-// The result's `move v0,zero` is scheduled two stores later in retail.
 int VIRaster::EnableAllLights(int enable)
 {
     EnableAmbient(enable);
     EnableSunLight(enable);
+    EnableAllDirLights(enable);
     return EnableAllPointLights(enable);
 }
-#endif
 
 int VIRaster::SetStaticLighting(const VIColor32F &c)
 {

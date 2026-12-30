@@ -83,18 +83,6 @@ public:
     VIList<VIFlatFile *> files;                 // 0x18
 };
 
-// Retail keeps this in s2 and the list address in s3 (swapped here).
-#ifdef NONMATCHING
-VIFlatFileDirectory::~VIFlatFileDirectory()
-{
-    for (int it = files.Begin(); it != files.End();) {
-        VIFlatFile *file = *(VIFlatFile **)it;
-        it = files.Erase(it);
-        delete file;
-    }
-}
-#endif
-
 class VIGUIDataModel {
 public:
     char pad0[0x24];

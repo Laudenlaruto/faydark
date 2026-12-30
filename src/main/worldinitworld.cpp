@@ -48,8 +48,6 @@ extern short texmap[0xC80];         // texture page of each grid cell (100 cells
 
 void texLoadAlwaysLoadedPages();
 
-#ifdef NONMATCHING
-// 45/46: at the end of the queue retail stores i, this stores the equal value of head (0x17D5A8).
 void worldPlotRouteProcess(int)
 {
     if (frameNm & 1)
@@ -68,11 +66,11 @@ void worldPlotRouteProcess(int)
         } while (routeQueue[i].list.first == 0);
         tail = i;
     }
-    if (head == tail)
-        return;
-    routePlot(routeQueue[tail]);
+    while (head != tail) {          // one route a frame
+        routePlot(routeQueue[tail]);
+        break;
+    }
 }
-#endif
 
 extern "C" float tanf(float x);
 extern float worldScrz;             // distance of the screen plane

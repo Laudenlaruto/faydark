@@ -14025,3 +14025,8 @@ Process__8VILoaderR7VIScene src/engine/viloader_load.cpp
 ReleaseParticleDefinition__16VIParticleSystemiR12VIDictionary src/engine/viparticlesystem_definitions.cpp
 fontPrintWrapu__FiiPUsiiii src/main/fontstringsize.cpp
 gameRadialDamage__FP10GameObjectG6Point3iffiii src/main/drawcharactercallback.cpp
+EnableAllLights__8VIRasteri src/engine/viraster.cpp
+PostOpen__9VIObjFile src/engine/viobjfile_postopen.cpp
+WriteBegin__9VIObjFileUsUsRUl src/engine/viobjfile_nesting.cpp
+worldPlotRouteProcess__Fi src/main/worldinitworld.cpp
+QueryVisibleActor__7VISceneiR8VISphereR12VISceneQuery src/engine/viscene_actors.cpp

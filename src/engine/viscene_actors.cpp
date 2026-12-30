@@ -110,8 +110,6 @@ int VIScene::PickActor(VIPickSegment &segment, VISceneFilter &filter, int index)
     return hit;
 }
 
-#ifdef NONMATCHING
-// Retail has the else of the distance after the rest, ours before it.
 int VIScene::QueryVisibleActor(int index, VISphere &sphere, VISceneQuery &query)
 {
     VIActor *actor = (VIActor *)index;
@@ -131,6 +129,7 @@ int VIScene::QueryVisibleActor(int index, VISphere &sphere, VISceneQuery &query)
                         query.actors.Erase(query.actors.Prev(query.actors.End()));
                 }
             } else {
+                do {} while (0);            // a debug macro that is empty here
                 seen->stamp = stamp;
             }
         } else {
@@ -139,7 +138,6 @@ int VIScene::QueryVisibleActor(int index, VISphere &sphere, VISceneQuery &query)
     }
     return 0;
 }
-#endif
 
 int VIScene::QueryActorsInVolume(const VIBBox &box, VISceneQuery &query)
 {

@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-30 (interactive): five functions with a loop that left no code
+- Matched (5): EnableAllLights__8VIRasteri, PostOpen__9VIObjFile, WriteBegin__9VIObjFileUsUsRUl, QueryVisibleActor__7VISceneiR8VISphereR12VISceneQuery, worldPlotRouteProcess__Fi.
+- VIRaster::EnableAllLights: it calls EnableAllDirLights() too. That function loops over zero lights. The loop leaves no code, but it keeps the scheduler from mixing the calls.
+- worldPlotRouteProcess: `while (head != tail) { routePlot(...); break; }` at the end.
+- VIObjFile::PostOpen, VIObjFile::WriteBegin, VIScene::QueryVisibleActor: an empty macro (exceptions list). In WriteBegin the type is stored before the version.
+- Removed the draft of VIFlatFileDirectory's destructor in vilistowner_dtors.cpp. The function is matched in viflatfile_dtor.cpp.
+
 ## 2026-12-29 (interactive): fontPrintWrapu and gameRadialDamage
 - Matched (2): fontPrintWrapu__FiiPUsiiii, gameRadialDamage__FP10GameObjectG6Point3iffiii.
 - fontPrintWrapu: the smaller number with if/else, one count variable for the whole function, the empty macro behind `startY = y` (exceptions list).
