@@ -44,7 +44,7 @@ static int x509_do_verify_cb(SSL *s, STACK *chain, X509_STORE *store, int (*app_
 	if (app_cb != NULL)
 		ret=app_cb(&ctx,app_arg);
 	else
-		ret=X509_verify_cert(&ctx);
+		ret=X509_verify_cert(&ctx,app_arg);
 	if (error != NULL)
 		*error=ctx.error;
 	X509_STORE_CTX_cleanup(&ctx);

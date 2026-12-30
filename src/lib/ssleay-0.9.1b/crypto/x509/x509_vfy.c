@@ -104,9 +104,10 @@ X509 **a,**b;
 	}
 #endif
 
-#line 62
-int X509_verify_cert(ctx)
+#line 61
+int X509_verify_cert(ctx,arg)
 X509_STORE_CTX *ctx;
+char *arg; /* Faydark: RSA's; the application's callback has it too (x509_do_verify_cb), not used here */
 	{
 	X509 *x,*xtmp,*chain_ss=NULL;
 	X509_NAME *xn;

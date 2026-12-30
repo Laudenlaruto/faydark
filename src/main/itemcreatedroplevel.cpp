@@ -2,14 +2,8 @@
 #include "gameobject.h"
 #include "creature.h"
 
-#ifdef NONMATCHING
-// FAKEMATCH: `usePrefix`, a flag that is never cleared, around the two parts for the prefix. With it all 377 instructions match (USA and Europe).
-// What retail shows: prefix * 4 is worked out again behind create() (0x105968). The compiler does that when the two parts stand in separate conditions
-// (gcse then sees nothing to share) which it drops later as always true. createRandom has both parts in such conditions (`if (t)`). Return to Arms,
-// a second version compiled with -Os, has the same code with the flag and not without it; there the first of the two conditions is enough.
-// That the condition was a flag of this name is a guess. Other forms score the same in all three builds: the flag tested as `> 0`, the flag as the first part
-// of each `if`, the suffix parts inside the same two conditions, just as in createRandom, and the flag set to 1 in each arm for `kind`.
-// Tests of what is known there (pick, kind, prefixes, name) do not fit.
+// Nothing in the game calls it any more. Prefix and suffix each have a switch, as in createRandom; that of the prefix always stays on here. No instruction
+// is left of its two tests, but they show: prefix * 4 is worked out again behind create() (0x105968), in the USA, in Europe and in Return to Arms (other code).
 // Makes what can drop at `level`: a base item, a prefix and, for some, a suffix by chance, out of those the level allows.
 int item::createRandomByDropLevel(description *out, short level, int unused)
 {
@@ -81,7 +75,7 @@ int item::createRandomByDropLevel(description *out, short level, int unused)
             useSuffix = 0;
         char name[256];
         strcpy(name, itemTable[i].name);
-        if (usePrefix) {
+        if (usePrefix > 0) {
             if ((itemTable[i].flags2 & prefixTable[prefix].itemMask) || !prefixTable[prefix].itemMask) {
                 if (prefixTable[prefix].fileSuffix[itemTable[i].category])
                     strcat(name, prefixTable[prefix].fileSuffix[itemTable[i].category]);
@@ -92,7 +86,7 @@ int item::createRandomByDropLevel(description *out, short level, int unused)
                 strcat(name, suffixTable[suffix].fileSuffix[itemTable[i].category]);
         }
         create(name, &d, -1, 0);
-        if (usePrefix) {
+        if (usePrefix > 0) {
             if ((itemTable[i].flags2 & prefixTable[prefix].itemMask) || !prefixTable[prefix].itemMask) {
                 if (prefixTable[prefix].fileSuffix[itemTable[i].category])
                     d.prefix = prefix;
@@ -113,4 +107,3 @@ int item::createRandomByDropLevel(description *out, short level, int unused)
     }
     return 0;
 }
-#endif

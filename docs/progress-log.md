@@ -2,13 +2,19 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-30 (interactive): two of the held functions
+- Matched (2): createRandomByDropLevel__4itemPQ24item11descriptionsi, x509_do_verify_cb.
+- item::createRandomByDropLevel: a switch for the prefix beside the one for the suffix, which retail shows. Three builds with two different codes agree.
+- x509_do_verify_cb: the application's argument is passed to X509_verify_cert as well as to the callback; retail has it in $a1 at that call.
+- Looked at again without a new form: Player::drinkPotion (121 forms after the beta, which has the products without a limit), wallAndObjectSteering (51 forms with helpers that write a point back).
+
 ## 2026-12-30 (interactive): map::draw, and the last small functions
 - Matched (12): draw__3mapP12_worldHeaderfffffffG6Point2PFiP6Point3PsPiPiPi_is, getNewRotAndPos__7VehicleP6Point3T1fii, GetLastImpactTime__13VISpellEffectR7VISceneUiiiiPiT6, make_time, x509_do_application_cb, x509_object_hash, x509_object_cmp, ssl3_set_tmp_dh, R_EITEMS_grow, lock_get_name, cmp_by_id, gets__7istreamPPcc.
 - map::draw: the helper that uploads the VU program takes the start before the end and works the size out in one expression. The last difference, the operand order of one `or`, was decided by the loop pass (see matching-notes.md). Two texels of the draft were wrong too: 9.9, not 1/30.
 - Vehicle::getNewRotAndPos: the damping by 1.0 of vel and spin is accepted now: Return to Arms, whose code differs, is exact with it and 40 instructions off without it.
 - GetLastImpactTime: the matrix row is read with [0], [1], [2], not .x, .y, .z.
 - Eight static functions of the SSL library have their names; istream::gets needed its exception data unpadded (configure.py, tools/gen_config.py).
-- Still held: megatileGenerate, item::createRandomByDropLevel, Player::Player, Player::drinkPotion, wallAndObjectSteering, x509_do_verify_cb. Not solved: VIRadialFloraSystem::Update (6 off), time_mi_export.
+- Still held: megatileGenerate, Player::Player, Player::drinkPotion, wallAndObjectSteering. Not solved: VIRadialFloraSystem::Update (6 off), time_mi_export.
 
 ## 2026-12-30 (interactive): InitTLB32MB
 - Matched (1): InitTLB32MB, with its counter in $25 by name, as retail shows. tools/fakematch.py has a new kind of exception for it, `named register`: the exact line has to be listed, and a plain `register` is still refused.

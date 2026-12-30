@@ -14180,3 +14180,5 @@ InitTLB32MB src/lib/sce/SetTLBHandler.c
 draw__3mapP12_worldHeaderfffffffG6Point2PFiP6Point3PsPiPiPi_is src/main/mapdraw.cpp
 getNewRotAndPos__7VehicleP6Point3T1fii src/main/vehiclegetnewrotandpos.cpp
 GetLastImpactTime__13VISpellEffectR7VISceneUiiiiPiT6 src/engine/vispelleffect_impact.cpp
+createRandomByDropLevel__4itemPQ24item11descriptionsi src/main/itemcreatedroplevel.cpp
+x509_do_verify_cb src/lib/ssleay-0.9.1b/crypto/sslcert/sslcert_n.c

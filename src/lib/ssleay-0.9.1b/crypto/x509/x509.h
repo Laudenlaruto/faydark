@@ -817,7 +817,7 @@ ASN1_OCTET_STRING *X509v3_pack_string(ASN1_OCTET_STRING **ex,int type,
 ASN1_STRING *	X509v3_unpack_string(ASN1_STRING **ex,int type,
 			ASN1_OCTET_STRING *os);
 
-int		X509_verify_cert(X509_STORE_CTX *ctx);
+int		X509_verify_cert(X509_STORE_CTX *ctx, char *arg);
 
 /* lookup a cert from a X509 STACK */
 X509 *X509_find_by_issuer_and_serial(STACK *sk,X509_NAME *name,
