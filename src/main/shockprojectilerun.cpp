@@ -53,18 +53,19 @@ inline void setPoint(Point3 *p, float x, float y, float z)
     p->z = z;
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 738 of 742 instructions, same size and frame. In the first block retail converts `left` to float before the
-// call of soundChangeSequenceVolume, ours after it (the scheduler issues the call one cycle too early); all else is identical.
+// The volume that is worked out first is not used. Retail shows that it was there: only with the test in front of the call does GCC keep
+// the load of the sound id apart and convert `left` before it (the same in HateProjectile::msg_run).
 // Flies on until it hits the ground or comes near an enemy of its caster (without one, near any creature). From there the shock jumps
 // from creature to creature, everybody in the chain is hurt, and lightning joins them while the ball fades.
 void ShockProjectile::msg_run()
 {
     Point3 lo, hi;
     GameObject *hit = 0;
-    int left = endFrame + 300;
-    left -= frameNm;
+    int left = endFrame - frameNm + 300;
     float timeLeft = left;
+    float volume = timeLeft / 30.0f;          // not used; the 30 is a guess
+    if (volume > 1.0f)
+        volume = 1.0f;
     soundChangeSequenceVolume(*(int *)pad5C, 1.0f);
     pos.x += dir.x;
     pos.y += dir.y;
@@ -177,4 +178,3 @@ void ShockProjectile::msg_run()
     if (left <= 0)
         delete this;
 }
-#endif

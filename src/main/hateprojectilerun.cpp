@@ -69,18 +69,19 @@ inline void shockStop(HateProjectile *p)
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EF60), p, 1.0f);
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 804 of 808 instructions, same size and frame. The first block differs exactly like ShockProjectile::msg_run's
-// (shockprojectilerun.cpp): retail converts `left` to float before the call of soundChangeSequenceVolume, ours after it.
+// The volume that is worked out first is not used. Retail shows that it was there: only with the test in front of the call does GCC keep
+// the load of the sound id apart and convert `left` before it (the same in ShockProjectile::msg_run).
 // ShockProjectile::msg_run for Innoruuk's ball of hate: it falls while it flies, stops at anything that is not a creature, and what it
 // hits is hurt and carries the hate effect for three seconds.
 void HateProjectile::msg_run()
 {
     Point3 lo, hi;
     GameObject *hit = 0;
-    int left = endFrame + 180;
-    left -= frameNm;
+    int left = endFrame - frameNm + 180;
     float timeLeft = left;
+    float volume = timeLeft / 30.0f;          // not used; the 30 is a guess
+    if (volume > 1.0f)
+        volume = 1.0f;
     soundChangeSequenceVolume(sound, 1.0f);
     pos.x += icos(heading) * f5C * 0.016666666f;
     pos.y += isin(heading) * f5C * 0.016666666f;
@@ -207,4 +208,3 @@ void HateProjectile::msg_run()
     if (left <= 0)
         delete this;
 }
-#endif

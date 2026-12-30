@@ -1,4 +1,4 @@
-// The end of the film's file. (The film player itself: pssplay.cpp.)
+// The end of the film's file. (The film player itself: pssplay.c.)
 
 struct StrFile {
     int isOnCD;                 // 0x00

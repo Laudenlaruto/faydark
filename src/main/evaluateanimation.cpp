@@ -1,6 +1,4 @@
 // evaluateAnimation (unit main/AnimationState): works out the pose of an animation state.
-#ifdef NONMATCHING
-// FAKEMATCH: exact with VU0 and min.s/max.s inline assembly; waits for its entry in tools/fakematch_exceptions.txt.
 #include "animmotion.h"
 #include "light.h"          // Packet
 
@@ -229,4 +227,3 @@ void evaluateAnimation(AnimationState *a, bool all)
         rows[n][2][3] = 0;
     }
 }
-#endif

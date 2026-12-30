@@ -45,13 +45,13 @@ struct sceGsDispEnv {
     u_long pmode;
     u_long smode2;
     struct {
-        u_long base : 9;
-        u_long width : 6;
-        u_long format : 5;
-        u_long pad20 : 12;
-        u_long x : 11;
-        u_long y : 11;
-        u_long pad54 : 10;
+        unsigned int base : 9;
+        unsigned int width : 6;
+        unsigned int format : 5;
+        unsigned int pad20 : 12;
+        unsigned int x : 11;
+        unsigned int y : 11;
+        unsigned int pad54 : 10;
     } dispfb;                   // 0x10
     u_long display;
     u_long bgcolor;
@@ -72,9 +72,8 @@ struct sceGsDispEnv {
 #define MUX_SIZE 0x4000
 #define TAGS_SIZE 0x1A500
 
-extern "C" {
 extern int isStarted;
-extern AudioDec audioDec;
+extern struct AudioDec audioDec;
 extern int (*fileRead)(void *, int);
 extern int bgDuration;
 extern unsigned char muxBuff[MUX_SIZE];
@@ -85,7 +84,7 @@ extern int demuxBuffSize;
 extern unsigned char *demuxBuffPast;
 extern unsigned char *demuxBuffPresent;
 extern unsigned char *demuxBuffFuture;
-extern sceMpeg sMp;
+extern struct sceMpeg sMp;
 
 int printf(const char *format, ...);
 void *memcpy(void *to, const void *from, unsigned int size);
@@ -93,39 +92,39 @@ int sceGsSyncV(int mode);
 int sceGsSyncPath(int mode, unsigned short timeout);
 void sceGsResetGraph(short mode, short interlaced, short system, short field);
 void sceGsResetPath();
-void sceGsSetDefDispEnv(sceGsDispEnv *env, short format, short width, short height, short x, short y);
-void sceGsPutDispEnv(sceGsDispEnv *env);
+void sceGsSetDefDispEnv(struct sceGsDispEnv *env, short format, short width, short height, short x, short y);
+void sceGsPutDispEnv(struct sceGsDispEnv *env);
 int sceMpegInit();
-int sceMpegCreate(sceMpeg *mpeg, unsigned char *work, int size);
-int sceMpegReset(sceMpeg *mpeg);
-int sceMpegDelete(sceMpeg *mpeg);
-int sceMpegIsEnd(sceMpeg *mpeg);
-int sceMpegGetPicture(sceMpeg *mpeg, void *picture, int size);
-int sceMpegDemuxPss(sceMpeg *mpeg, unsigned char *from, int size);
-void *sceMpegAddCallback(sceMpeg *mpeg, int type, int (*callback)(sceMpeg *, sceMpegCbData *, void *), void *data);
-void *sceMpegAddStrCallback(sceMpeg *mpeg, int type, int channel, int (*callback)(sceMpeg *, sceMpegCbDataStr *, void *), void *data);
+int sceMpegCreate(struct sceMpeg *mpeg, unsigned char *work, int size);
+int sceMpegReset(struct sceMpeg *mpeg);
+int sceMpegDelete(struct sceMpeg *mpeg);
+int sceMpegIsEnd(struct sceMpeg *mpeg);
+int sceMpegGetPicture(struct sceMpeg *mpeg, void *picture, int size);
+int sceMpegDemuxPss(struct sceMpeg *mpeg, unsigned char *from, int size);
+void *sceMpegAddCallback(struct sceMpeg *mpeg, int type, int (*callback)(struct sceMpeg *, struct sceMpegCbData *, void *), void *data);
+void *sceMpegAddStrCallback(struct sceMpeg *mpeg, int type, int channel, int (*callback)(struct sceMpeg *, struct sceMpegCbDataStr *, void *), void *data);
 int sceSdRemoteInit();
 int sceSdRemote(int wait, int command, ...);
 void setLoadImageTags(unsigned int tags, void *image, int x, int y, int width, int height);
 void setLoadImageTagsTile(unsigned int tags, void *image, int x, int y, int width, int height);
 void loadImage(unsigned int tags);
-int audioDecCreate(AudioDec *decoder, unsigned char *data, int size, int iopBuffer, int iopBufferSize, unsigned char *zeros, int iopZeros, int zerosSize);
-void audioDecBeginPut(AudioDec *decoder, unsigned char **first, int *firstSize, unsigned char **second, int *secondSize);
-void audioDecEndPut(AudioDec *decoder, int size);
-int audioDecIsPreset(AudioDec *decoder);
-void audioDecStart(AudioDec *decoder);
-void audioDecReset(AudioDec *decoder);
-int audioDecSendToIOP(AudioDec *decoder);
+int audioDecCreate(struct AudioDec *decoder, unsigned char *data, int size, int iopBuffer, int iopBufferSize, unsigned char *zeros, int iopZeros, int zerosSize);
+void audioDecBeginPut(struct AudioDec *decoder, unsigned char **first, int *firstSize, unsigned char **second, int *secondSize);
+void audioDecEndPut(struct AudioDec *decoder, int size);
+int audioDecIsPreset(struct AudioDec *decoder);
+void audioDecStart(struct AudioDec *decoder);
+void audioDecReset(struct AudioDec *decoder);
+int audioDecSendToIOP(struct AudioDec *decoder);
 
-int videoCallback(sceMpeg *mpeg, sceMpegCbDataStr *string, void *data);
-int nodataCallback(sceMpeg *mpeg, sceMpegCbData *what, void *data);
-int audioCallback(sceMpeg *mpeg, sceMpegCbDataStr *string, void *data);
-int backgroundCallback(sceMpeg *mpeg, sceMpegCbData *what, void *data);
-int errorCallback(sceMpeg *mpeg, sceMpegCbData *what, void *data);
-int fillBuff(sceMpeg *mpeg, int wait);
+int videoCallback(struct sceMpeg *mpeg, struct sceMpegCbDataStr *string, void *data);
+int nodataCallback(struct sceMpeg *mpeg, struct sceMpegCbData *what, void *data);
+int audioCallback(struct sceMpeg *mpeg, struct sceMpegCbDataStr *string, void *data);
+int backgroundCallback(struct sceMpeg *mpeg, struct sceMpegCbData *what, void *data);
+int errorCallback(struct sceMpeg *mpeg, struct sceMpegCbData *what, void *data);
+int fillBuff(struct sceMpeg *mpeg, int wait);
 int clearBackground(unsigned int color);
 
-void playPssInit(int (*read)(void *, int), PssWork *work)
+void playPssInit(int (*read)(void *, int), struct PssWork *work)
 {
     path3tag = work->tags;
     sceSdRemoteInit();
@@ -151,8 +150,9 @@ void playPssInit(int (*read)(void *, int), PssWork *work)
 }
 
 // The picture data of the film goes into a ring.
-int videoCallback(sceMpeg *mpeg, sceMpegCbDataStr *string, void *data)
+int videoCallback(struct sceMpeg *mpeg, struct sceMpegCbDataStr *string, void *data)
 {
+    int rest;
     int room = demuxBuffPresent - demuxBuffPast;
     if (room < 0)
         room += demuxBuffSize;
@@ -160,7 +160,7 @@ int videoCallback(sceMpeg *mpeg, sceMpegCbDataStr *string, void *data)
         room = demuxBuffSize;
     if (room < string->len)
         return 0;
-    int rest = demuxBuffPast - demuxBuff + string->len - demuxBuffSize;
+    rest = demuxBuffPast - demuxBuff + string->len - demuxBuffSize;
     if (rest > 0) {
         memcpy((void *)(((unsigned int)demuxBuffPast & 0x0FFFFFFF) | 0x20000000), string->data, string->len - rest);
         memcpy((void *)(((unsigned int)demuxBuff & 0x0FFFFFFF) | 0x20000000), string->data + (string->len - rest), rest);
@@ -173,10 +173,13 @@ int videoCallback(sceMpeg *mpeg, sceMpegCbDataStr *string, void *data)
 }
 
 // The decoder wants more: the next piece of the ring.
-int nodataCallback(sceMpeg *mpeg, sceMpegCbData *what, void *data)
+int nodataCallback(struct sceMpeg *mpeg, struct sceMpegCbData *what, void *data)
 {
+    int size;
+    int length;
+    unsigned char *next;
     demuxBuffPresent = demuxBuffFuture;
-    int size = demuxBuffPast - demuxBuffFuture;
+    size = demuxBuffPast - demuxBuffFuture;
     if (size < 0)
         size += demuxBuffSize;
     while (size < 0x1000) {
@@ -189,10 +192,10 @@ int nodataCallback(sceMpeg *mpeg, sceMpegCbData *what, void *data)
         if (size < 0)
             size += demuxBuffSize;
     }
-    int length = size & ~15;
+    length = size & ~15;
     if (length > 0x1000)
         length = 0x1000;
-    unsigned char *next = demuxBuffPresent + length;
+    next = demuxBuffPresent + length;
     if (next > demuxBuff + demuxBuffSize) {
         length = demuxBuff + demuxBuffSize - demuxBuffPresent;
         next = demuxBuffPresent + length;
@@ -207,16 +210,17 @@ int nodataCallback(sceMpeg *mpeg, sceMpegCbData *what, void *data)
 }
 
 // The sound of the film goes into the ring of the decoder, in one or two pieces.
-int audioCallback(sceMpeg *mpeg, sceMpegCbDataStr *string, void *data)
+int audioCallback(struct sceMpeg *mpeg, struct sceMpegCbDataStr *string, void *data)
 {
     unsigned char *first;
     int firstSize;
     unsigned char *second;
     int secondSize;
+    int rest;
     audioDecBeginPut(&audioDec, &first, &firstSize, &second, &secondSize);
     string->len -= 4;
     string->data += 4;
-    int rest = string->len - firstSize;
+    rest = string->len - firstSize;
     if (firstSize + secondSize < string->len)
         return 0;
     if (rest > 0) {
@@ -230,7 +234,7 @@ int audioCallback(sceMpeg *mpeg, sceMpegCbDataStr *string, void *data)
 }
 
 // Something to do while the picture unit works.
-int backgroundCallback(sceMpeg *mpeg, sceMpegCbData *what, void *data)
+int backgroundCallback(struct sceMpeg *mpeg, struct sceMpegCbData *what, void *data)
 {
     unsigned int end = *T1_COUNT + bgDuration;
     while (*T1_COUNT < end)
@@ -238,7 +242,7 @@ int backgroundCallback(sceMpeg *mpeg, sceMpegCbData *what, void *data)
     return 1;
 }
 
-int errorCallback(sceMpeg *mpeg, sceMpegCbData *what, void *data)
+int errorCallback(struct sceMpeg *mpeg, struct sceMpegCbData *what, void *data)
 {
     printf("MPEG decoding error: '%s'\n", what->errMessage);
     while (1)
@@ -246,9 +250,10 @@ int errorCallback(sceMpeg *mpeg, sceMpegCbData *what, void *data)
 }
 
 // Hands the next piece of the file to the library; reads on when the buffer is empty. What the library took, or 0.
-inline int fillBuff(sceMpeg *mpeg, int wait)
+inline int fillBuff(struct sceMpeg *mpeg, int wait)
 {
     unsigned char *from;
+    int taken;
     if (muxBuffFullness) {
         from = muxBuff + MUX_SIZE - muxBuffFullness;
     } else {
@@ -259,7 +264,7 @@ inline int fillBuff(sceMpeg *mpeg, int wait)
         } while (!muxBuffFullness);
         from = muxBuff;
     }
-    int taken = sceMpegDemuxPss(mpeg, from, muxBuffFullness);
+    taken = sceMpegDemuxPss(mpeg, from, muxBuffFullness);
     muxBuffFullness -= taken;
     return taken;
 }
@@ -268,24 +273,34 @@ inline int fillBuff(sceMpeg *mpeg, int wait)
 inline int clearBackground(unsigned int color)
 {
     static unsigned int backTile[256];
+    int i;
     unsigned int *tile = (unsigned int *)(((unsigned int)backTile & 0x0FFFFFFF) | 0x20000000);
-    for (int i = 0; i < 256; i++)
+    for (i = 0; i < 256; i++)
         tile[i] = 0xFF000000;
     setLoadImageTagsTile(path3tag, backTile, 0, 0, 640, 896);
     loadImage(path3tag);
     return sceGsSyncPath(0, 0);
 }
 
-#ifdef NONMATCHING
-// 304 of 414. Retail has the block of the failure in front of the loop, takes the addresses of DISPFB2, DISPLAY2 and DISPLAY1 out of the
-// loop (kept on the stack), and differs in registers for it. Tried for the block: while, for, do, goto, return and break behind it,
-// functions expanded in place; none moves it.
-// 111 rows by exact comparison. The picture as the condition of a loop (`while (startPicture() < 0) { failure }`), which has the shape of retail's branch
-// back to the block: 105, but the block still does not move. The three addresses follow from the loop's length, so they wait for the block as well.
-void playPss(int (*read)(void *, int), PssWork *work, int (*stop)())
+// The registers of the picture's place: in the memory, and on the screen.
+static inline void setDispfb(volatile u_long *reg, int base, int width, int format, int x, int y)
 {
-    sceMpeg mpeg;
-    sceGsDispEnv env;
+    *reg = base | width << 9 | format << 15 | (u_long)x << 32 | (u_long)y << 43;
+}
+
+static inline void setDisplay(volatile u_long *reg, int x, int y, int magh, int magv, int width, int height)
+{
+    u_long value = (u_long)x | (u_long)y << 12 | (u_long)magh << 23 | (u_long)magv << 27;
+    value |= (u_long)width << 32 | (u_long)height << 44;
+    *reg = value;
+}
+
+void playPss(int (*read)(void *, int), struct PssWork *work, int (*stop)())
+{
+    struct sceMpeg mpeg;
+    struct sceGsDispEnv env;
+    int field;
+    int count;
     sceGsSyncV(0);
     *GS_PMODE = 0x7F20;
     sceGsResetGraph(0, 1, 2, 0);
@@ -294,8 +309,8 @@ void playPss(int (*read)(void *, int), PssWork *work, int (*stop)())
     sceMpegInit();
     sceSdRemoteInit();
     sceSdRemote(1, 0x8000, 0);
-    int field = 1;
-    int count = 0;
+    field = 1;
+    count = 0;
     audioDecCreate(&audioDec, work->sound, work->soundSize, work->iopBuffer, work->iopBufferSize, work->zeros, work->iopZeros, 0x800);
     isStarted = 0;
     clearBackground(0x80404040);
@@ -319,10 +334,12 @@ void playPss(int (*read)(void *, int), PssWork *work, int (*stop)())
     sceGsPutDispEnv(&env);
     while (sceGsSyncV(0) == 1)
         ;
-    while (!sceMpegIsEnd(&mpeg)) {
+    for (;;) {
+        if (sceMpegIsEnd(&mpeg))
+            break;
         *T1_MODE = 0x83;
         *T1_COUNT = 0;
-        if (sceMpegGetPicture(&mpeg, work->picture, 0x460) < 0) {
+        while (sceMpegGetPicture(&mpeg, work->picture, 0x460) < 0) {
             printf("sceMpegGetPicture failed\n");
             while (1)
                 ;
@@ -342,10 +359,11 @@ void playPss(int (*read)(void *, int), PssWork *work, int (*stop)())
             isStarted = 1;
         }
         while (*T1_COUNT < 500)
-            fillBuff(&mpeg, 1);
+            fillBuff(&mpeg, 0);
         while (sceGsSyncV(0) == 1)
             ;
         if (count > 6) {
+            int base;
             if (field) {
                 field = 0;
                 env.dispfb.base = 140;
@@ -358,11 +376,11 @@ void playPss(int (*read)(void *, int), PssWork *work, int (*stop)())
                 *GS_PMODE = 0x7F20;
             else
                 *GS_PMODE = 0x7F23;
-            int buffer = (int)env.dispfb.base | 10 << 9;
-            *GS_DISPFB2 = buffer;
-            *GS_DISPLAY2 = 0x1BF9FF0183227C;
-            *GS_DISPFB1 = buffer;
-            *GS_DISPLAY1 = 0x1BF9FF0183327D;
+            base = env.dispfb.base;
+            setDispfb(GS_DISPFB2, base, 10, 0, 0, 0);
+            setDisplay(GS_DISPLAY2, 636, 50, 3, 0, 2559, 447);
+            setDispfb(GS_DISPFB1, base, 10, 0, 0, 0);
+            setDisplay(GS_DISPLAY1, 637, 51, 3, 0, 2559, 447);
             *GS_EXTBUF = 0;
         }
         count++;
@@ -375,12 +393,10 @@ void playPss(int (*read)(void *, int), PssWork *work, int (*stop)())
     sceMpegReset(&mpeg);
     sceMpegDelete(&mpeg);
 }
-#endif
 
 int playPssFree()
 {
     audioDecReset(&audioDec);
     sceMpegReset(&sMp);
     return sceMpegDelete(&sMp);
-}
 }

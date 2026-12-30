@@ -849,9 +849,6 @@ void *lumpPartialLoad(char *lumpName, char *name)
     return h;
 }
 
-#ifdef NONMATCHING
-// 160/163 aligned: in the branch for a missing file retail stores through $zero (0x165d04) and ours through the register that holds the
-// lookup's result, which GCC knows to be 0 there; lumpLoadAsync, with the same lines, does it as ours.
 // Load a whole lump from disc (if not already resident) and return it.
 LumpHeader *lumpLoad(char *name)
 {
@@ -874,13 +871,13 @@ LumpHeader *lumpLoad(char *name)
         strcpy(lumpLoadName, name);
         cdProcess();
         noNewVags = 0;
+        do {} while (0);            // a debug macro that is empty here
     } else {
         scePrintf("!!!!!!lump not found\n");
         ASSERT(0);
     }
     return (LumpHeader *)lumpQuery(name);
 }
-#endif
 
 void *lumpFindResource(char *lumpName, char *name)
 {

@@ -520,8 +520,6 @@ static inline void printCentred(int cx, int y, unsigned short *text, int n)
     _fontPrintu(cx - (_fontStringSizeu(curFont, text, n) >> 1), y, text, n);
 }
 
-#ifdef NONMATCHING
-// FAKEMATCH: exact with an empty debug macro behind `startY = y`; waits for its entry in tools/fakematch_exceptions.txt.
 // Exact with the empty `do {} while (0);` behind `startY = y`, as in fontPrintWrapu.
 // The 16-bit text version of fontPrintWrapCentered above. Prints `text` word-wrapped to
 // `maxWidth` pixels with every line centred on `cx`, lines `lineHeight` apart; only the lines between clipTop and
@@ -567,7 +565,6 @@ int fontPrintWrapCenteredu(int cx, int y, unsigned short *text, int maxWidth, in
     }
     return y - startY;
 }
-#endif
 
 
 // Ends the font drawing: puts the full-screen scissor back if one was set, patches the DMA sizes

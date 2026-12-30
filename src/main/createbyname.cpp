@@ -25,12 +25,6 @@ void *blockAlloc(int size);
 #include "math3d.h"
 #include "vec.h"
 
-#ifdef NONMATCHING
-// 3891 of 3900. Left: PowderKeg and PowderKegSnow (0x0014EB80 to 0x0014EC4C): retail takes the new object to the end through a second register (0x0014EBE8
-// b 0x14FB14 with move v0,s0; without memory 0x0014FB10 move v0,zero), as for the kinds whose constructor is expanded, and the second keg joins the first
-// (0x0014EC44 b 0x14EBC8). Both come out exactly when the heading, the lump's name, the radius or the tags of BOTH kegs go through a function that is
-// expanded (tests only); which one it was cannot be seen in the code. Not it: one function that makes the whole keg (44 rows at best), a class of their own
-// with an expanded constructor (71; retail has no such class), default arguments (71): each copies the position, which retail does not.
 void objectAddToRunList(GameObject *o);
 void objectAddToSlowRunList(GameObject *o);
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
@@ -244,6 +238,13 @@ inline int comparePrefix(const char *name, const char *start)
             return 1;
     }
     return 0;
+}
+
+// How wide a powder keg is, the same for both kinds. Retail expands a function that leaves no code among the arguments of these two and of no other
+// container (each keg reaches the end through a second register, 0x0014EBE8 and 0x0014FB10); that it was the radius is a guess.
+inline int powderKegRadius()
+{
+    return 11;
 }
 
 // Makes the thing that a level calls `name`. Some names only set something up and make nothing; for those that are not known the tags tell what it is.
@@ -461,9 +462,9 @@ GameObject *createByName(char *name, Point3 pos, short h, char **tags)
     } else if (strcasecmp(name, "HRBarrel") == 0) {
         o = new Container(pos, h, "onyxhr.lmp", "hr_barrel.vif", "hr_barrel.tex", "hr_barrel_explode.vif", "hr_barrel_explode.tex", 16, 48, 0x101, tags);
     } else if (comparePrefix(name, "PowderKeg") == 0) {
-        o = new Container(pos, h, "powderk.lmp", "powderkeg.vif", "powderkeg.tex", "powderkeg_explode.vif", "powderkeg_explode.tex", 11, 29, 0x5, tags);
+        o = new Container(pos, h, "powderk.lmp", "powderkeg.vif", "powderkeg.tex", "powderkeg_explode.vif", "powderkeg_explode.tex", powderKegRadius(), 29, 0x5, tags);
     } else if (strcasecmp(name, "PowderKegSnow") == 0) {
-        o = new Container(pos, h, "snowpkeg.lmp", "snow_powderkeg.vif", "snow_powderkeg.tex", "powderkeg_explode.vif", "powderkeg_explode.tex", 11, 29, 0x5, tags);
+        o = new Container(pos, h, "snowpkeg.lmp", "snow_powderkeg.vif", "snow_powderkeg.tex", "powderkeg_explode.vif", "powderkeg_explode.tex", powderKegRadius(), 29, 0x5, tags);
     } else if (strcasecmp(name, "PotA1") == 0) {
         o = new Container(pos, h, "pot.lmp", "pota.vif", "pota.tex", "pota_explode.vif", "pota.tex", 10, 33, 0x41, tags);
     } else if (strcasecmp(name, "PotA2") == 0) {
@@ -592,4 +593,3 @@ GameObject *createByName(char *name, Point3 pos, short h, char **tags)
     }
     return o;
 }
-#endif

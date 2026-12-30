@@ -174,15 +174,15 @@ CosmeticProp::CosmeticProp(Point3 at, short h) : GameObject(at, 0, 0)
 CosmeticProp::CosmeticProp(Point3 at, short h, int addFlags, int ht, int r, char *lump, char *res, char *res2)
     : GameObject(at, 0, 0)
 {
+    heading = h;
     flags |= addFlags;
     height = (float)ht;
     radius = (float)r;
-    textureName = res2;
-    heading = h;
     c28 = r;
     c29 = ht;
     lumpName = lump;
     modelName = res;
+    textureName = res2;
     model = (int)lumpFindResource(lumpName, modelName);
     texture = lumpFindResource(lumpName, textureName);
 }
@@ -215,18 +215,18 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
     : GameObject(at, 0, 0)
 {
     parts = unk90;
+    lumpName = lump;
     animFlags = loopFlags;
+    modelName = res;
     flags |= 8;
-    textureName = res2;
-    height = (float)ht;
-    this->animName = animName;
-    radius = (float)r;
     heading = h;
     flags |= addFlags;
+    height = (float)ht;
+    radius = (float)r;
     c28 = r;
     c29 = ht;
-    lumpName = lump;
-    modelName = res;
+    textureName = res2;
+    this->animName = animName;
     model = lumpFindResource(lumpName, modelName);
     texture = (int)lumpFindResource(lumpName, textureName);
     int mode = 1;
@@ -698,7 +698,7 @@ Prop::Prop(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     heading = h;
     propFlags |= 1;
     radius = 4.0f;
-    matMakeTransYaw(&matrix, pos, h + 0x4000);
+    matMakeTransYaw(&matrix, pos, heading + 0x4000);
 }
 
 // A prop with its model and texture, placed with a matrix; bit 1 of `props` puts it in the run list, bit 2 makes it

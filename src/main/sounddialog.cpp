@@ -248,21 +248,20 @@ void soundStartGlobalDialogStream(int stream, char *name, int volume)
                          d->volume, d->loopStart);
 }
 
-#ifdef NONMATCHING
-// 28/29 aligned, same size: for a missing table retail branches past the address calculation (returning the null
-// table), ours computes it in the delay slot. Returning inside the `if` gives the branch but a different loop.
+// A check that leaves the function.
+#define RETURN_NULL_UNLESS(x) do { if (!(x)) return 0; } while (0)
+
 // The entry `index` of the global dialog table, or 0 when the table ends before it.
 DialogDirEntry *soundFindGlobalDialog(int index)
 {
     DialogDirEntry *dir = (DialogDirEntry *)globalDialogDir.get();
-    if (dir) {
-        for (int i = 0; i <= index; i++)
-            if (dir[i].name[0] == 0)
-                return 0;
+    RETURN_NULL_UNLESS(dir);
+    for (int i = 0; i <= index; i++) {
+        if (dir[i].name[0] == 0)
+            return 0;
     }
     return &dir[index];
 }
-#endif
 
 void soundStartDialogStreamRandom(int stream, char *name, int volume)
 {

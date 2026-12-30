@@ -15,7 +15,7 @@ inline float routeDistanceSq(const Point3 &a, const Point3 &b)
 
 inline float routeDistance(const Point3 &a, const Point3 &b)
 {
-    Point3 d = a - b;
+    Point3 d(a.x - b.x, a.y - b.y, a.z - b.z);
     return sqrtf(dot(d, d));
 }
 

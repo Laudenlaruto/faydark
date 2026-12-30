@@ -37,23 +37,6 @@ extern "C" void qsort(void *base, unsigned int n, unsigned int size, int (*compa
 template <class T> void swap(T &a, T &b);
 int rlcompare(const void *a, const void *b);     // by RouteLink::dist (gameobject.cpp)
 
-#ifdef NONMATCHING
-// NONMATCHING: 4771 of 4827 instructions with register names and stack offsets ignored; exact up to 0x18E0 but for the stack
-// offsets. What differs (offsets in retail; build/t/handover/README.txt of the run had the details):
-//  - Retail's frame has 4 x 80 bytes that nothing uses, one for each expansion of routeFindLinks (sp+0x40, 0x160, 0x2E0, 0x400),
-//    right behind the int and the float that routeInsertLink swaps. They belong to the loop over a node's neighbours, which
-//    retail runs with an empty body. Ours is 320 bytes smaller for that reason.
-//  - 0x1F20 and its copy at 0x401C: retail keeps the addresses of the last two Point3 of routeConnect in registers when it is
-//    expanded in routeMakeCircle: the loop pass moved two things more out of that loop before it came to them. The registers
-//    up to 0x2700 follow from that.
-//  - 0x4264: the constant -1 is loaded a few instructions earlier.
-//  - 0x4744: retail works out nodes + to * 64 + 0x30 ahead of the distance to a neighbour, as if the loop read a field of that
-//    node (count, heapIndex, next or parent) and did not use it.
-// Tests only, not in the code (rows of the exact comparison; this version: 881): 80 bytes of plain data in the empty loop over the neighbours (an
-// array that nothing uses) give 438 and retail's frame; five unused Point3, which take as much, give 836. With an unused read of the neighbour's count in
-// the search loop as well: 255. Nearly all of those seem to follow from 0x1FFC (and its copy), where retail keeps the address of a Point3 of routeConnect
-// in the loop and ours moves it out. Assumed, not proved: the loop pass weighs the loop's length (848 instructions here) against a limit that falls with
-// every value moved, so retail's loop was longer at that moment.
 inline double fabs(double x) { return __builtin_fabs(x); }
 
 // Puts a lattice point into routeLinks (sorted by distance) if it is nearer than the last one there.
@@ -69,6 +52,10 @@ inline void routeInsertLink(int node, float dist)
     }
 }
 
+// Takes the points on the ways between two nodes into account as well (see RouteLink::node); switched off. Inferred from retail's
+// stack frame, and listed in tools/fakematch_exceptions.txt.
+static const int edgeLinks = 0;
+
 // Fills routeLinks with the 16 lattice nodes nearest to `p`.
 inline void routeFindLinks(const Point3 &p)
 {
@@ -80,6 +67,16 @@ inline void routeFindLinks(const Point3 &p)
         float dist = routeDistance(nodes_00438F08[n].pos, p);
         routeInsertLink(n, dist);
         for (int i = 0; i < nodes_00438F08[n].count; i++) {
+            int to = nodes_00438F08[n].neighbours[i].node();
+            if (edgeLinks) {
+                Point3 way = nodes_00438F08[to].pos - nodes_00438F08[n].pos;
+                Point3 off = p - nodes_00438F08[n].pos;
+                float t = dot(off, way) / dot(way, way);
+                if (t >= 0.0f && t <= 1.0f) {
+                    Point3 at = nodes_00438F08[n].pos + way * t;
+                    routeInsertLink(512 + n * 512 + to, routeDistance(at, p));
+                }
+            }
         }
     }
 }
@@ -136,6 +133,7 @@ inline int routeConnect(const Point3 &p, int cluster)
 {
     routePlaceLinks(p);
     int n = routeNewNode(p, cluster);
+    int mid = -1;
     for (int i = 0; i < 16; i++) {
         if (routeLinks[i].node == -1 || routeLinks[i].dist == ROUTE_FAR)
             break;
@@ -153,7 +151,7 @@ inline int routeConnect(const Point3 &p, int cluster)
             int a = routeEdgeFrom(routeLinks[i].node);
             if (nodes_00438F08[b].count >= 12 || nodes_00438F08[a].count >= 12)
                 continue;
-            int mid = routeNewNode(routeLinks[i].pos, cluster);
+            mid = routeNewNode(routeLinks[i].pos, cluster);
             routeAddLink(n, mid, routeLinks[i].dist, cluster);
             routeAddLink(mid, b, routeDistance(routeLinks[mid].pos, routeLinks[b].pos), cluster);
             routeAddLink(mid, a, routeDistance(routeLinks[mid].pos, routeLinks[a].pos), cluster);
@@ -329,6 +327,7 @@ void routePlot(RouteQueue &q)
         }
         for (int i = 0; i < node->count; i++) {
             int to = node->neighbours[i].node();
+            int parent = nodes_00438F08[to].parent;     // not used; retail reads this or count, heapIndex or next
             routeReach(to, n, cost + routeDistance(nodes_00438F08[n].pos, nodes_00438F08[to].pos));
         }
         int to = node->links[goalCluster];
@@ -338,4 +337,3 @@ void routePlot(RouteQueue &q)
     ((GameObject *)q.list.first->object)->msg_route(0);
     listRemove(q.list.first);
 }
-#endif

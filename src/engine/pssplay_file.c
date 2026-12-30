@@ -1,4 +1,4 @@
-// The file of a film: opening it on the disc or on the host, and reading it. (The film player itself: pssplay.cpp.)
+// The file of a film: opening it on the disc or on the host, and reading it. (The film player itself: pssplay.c.)
 
 // libcdvd
 struct sceCdlFILE {

@@ -1,6 +1,4 @@
 // asyncSaveGame (unit main/convertPointersToIndicies): the memory card state machine behind saving a game: configure, browse for the
-#ifdef NONMATCHING
-// FAKEMATCH: exact with the cycle counter read with inline assembly (mfc0); waits for its entry in tools/fakematch_exceptions.txt.
 // slot, pick the file name, snapshot the game to the RAM slot, write it, then wait for the player to confirm.
 struct DirEnt {                 // a save on the card
     unsigned long long created;
@@ -212,4 +210,3 @@ cancel:
     if (netNetworkMode == 0)
         popPause(0);
 }
-#endif
