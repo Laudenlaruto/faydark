@@ -2,8 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-12-30 (interactive): two of the held functions
-- Matched (2): createRandomByDropLevel__4itemPQ24item11descriptionsi, x509_do_verify_cb.
+## 2026-12-30 (interactive): four of the held functions
+- Matched (4): SHA1_Update, MD5_Transform, createRandomByDropLevel__4itemPQ24item11descriptionsi, x509_do_verify_cb.
+- SHA1_Update, MD5_Transform: SSLeay's text as published. ee-gcc 2.9-991111 reads behind the end of one of its own arrays there, so its output depends on the allocator; these two files are compiled with one that aligns to 8 bytes, as glibc's did then (`--old-malloc` in config/cflags.txt; tools/oldmalloc, built into build/ when it is needed). In 15 compiles each with other text in front, both are exact every time with it and never without it. Not for all files: 15 others crash the compiler with it.
 - item::createRandomByDropLevel: a switch for the prefix beside the one for the suffix, which retail shows. Three builds with two different codes agree.
 - x509_do_verify_cb: the application's argument is passed to X509_verify_cert as well as to the callback; retail has it in $a1 at that call.
 - Looked at again without a new form: Player::drinkPotion (121 forms after the beta, which has the products without a limit), wallAndObjectSteering (51 forms with helpers that write a point back).

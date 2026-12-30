@@ -481,6 +481,18 @@ def file_flags(src: Path) -> list[str]:
     return flags
 
 
+def old_malloc() -> Path:
+    """The preload library of tools/oldmalloc, built once into build/ (nothing binary is in git)."""
+    so = ROOT / "build" / "oldmalloc.so"
+    source = [ROOT / "src/lib/newlib-1.9.0/libc/stdlib/mallocr.c", ROOT / "tools/oldmalloc/oldmalloc.c", ROOT / "tools/oldmalloc/build.sh"]
+    if not so.exists() or so.stat().st_mtime < max(p.stat().st_mtime for p in source):
+        so.parent.mkdir(exist_ok=True)
+        new = so.with_name(f"oldmalloc.{os.getpid()}.so")    # several compilers may start at once
+        subprocess.run(["sh", str(source[2]), str(source[0]), str(new)], check=True)
+        new.replace(so)
+    return so
+
+
 def ee_run(cmd: list[str], cwd: Path = ROOT):
     env = dict(os.environ, PWD=str(cwd))  # tools/ee-run gives docker -w "$PWD"
     return subprocess.run([str(ROOT / "tools" / "ee-run"), *cmd], capture_output=True, text=True, cwd=cwd, env=env)
@@ -548,7 +560,9 @@ def main():
     # --externs-behind: the sizes of the externals stand behind each function, where the compiler writes them, not in
     # front of it. An address of an unknown size is left to the linker and never put into the delay slot of a call.
     behind = "--externs-behind" in cflags
-    cflags = [f for f in cflags if not f.startswith(("--assembler=", "--compiler=", "--externs-behind"))]
+    # --old-malloc: run the compiler with an allocator that aligns to 8 bytes, as glibc's did then (tools/oldmalloc)
+    preload = ["env", f"LD_PRELOAD={old_malloc()}"] if "--old-malloc" in cflags else []
+    cflags = [f for f in cflags if not f.startswith(("--assembler=", "--compiler=", "--externs-behind", "--old-malloc"))]
     gcc = ROOT / "tools" / "compilers" / compilers[-1] / "bin" / "ee-gcc" if compilers else GCC
     if not gcc.exists():
         sys.exit(f"{gcc}: missing (tools/get_compiler.sh {compilers[-1]})")
@@ -559,7 +573,7 @@ def main():
     asflags = "".join(f" {o}" for f in cflags if f.startswith("-Wa,") for o in f[4:].split(","))
     cflags = [f for f in cflags if not f.startswith("-Wa,")]
     cflags, cwd, name = source_path(src, cflags)
-    r = ee_run([str(gcc), *cflags, "-ffunction-sections", "-S", name, "-o", str(s_file.resolve())], cwd)
+    r = ee_run([*preload, str(gcc), *cflags, "-ffunction-sections", "-S", name, "-o", str(s_file.resolve())], cwd)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
         sys.exit(r.returncode)

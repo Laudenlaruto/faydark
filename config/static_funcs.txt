@@ -136,6 +136,7 @@ unk_012D3520 0x012D3520 0x48   # after EVP_md5_digest
 unk_012D3578 0x012D3578 0x48   # after EVP_sha1_digest
 unk_012D35D0 0x012D35D0 0x48   # after EVP_sha1
 unk_012D3A90 0x012D3A90 0x450   # after MD2_Final
+unk_012D4728 0x012D4728 0x168   # after MD5_Transform: the tables md5_T (0x012D4758) and md5_X (0x012D4858), md5_endian
 unk_012D4910 0x012D4910 0x10   # after MD5
 unk_012D4F70 0x012D4F70 0x18   # after OBJ_NAME_cleanup
 unk_012D51E0 0x012D51E0 0x40   # after cleanup2

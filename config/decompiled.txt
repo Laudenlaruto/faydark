@@ -14182,3 +14182,5 @@ getNewRotAndPos__7VehicleP6Point3T1fii src/main/vehiclegetnewrotandpos.cpp
 GetLastImpactTime__13VISpellEffectR7VISceneUiiiiPiT6 src/engine/vispelleffect_impact.cpp
 createRandomByDropLevel__4itemPQ24item11descriptionsi src/main/itemcreatedroplevel.cpp
 x509_do_verify_cb src/lib/ssleay-0.9.1b/crypto/sslcert/sslcert_n.c
+SHA1_Update src/lib/ssleay-0.9.1b/crypto/sha/sha1dgst.c
+MD5_Transform src/lib/ssleay-0.9.1b/crypto/md5/md5_dgst.c

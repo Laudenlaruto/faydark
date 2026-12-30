@@ -133,6 +133,9 @@ SHA_CTX *c;
 	c->block=sha1_block;
 	}
 
+/* Faydark: SSLeay's text, and retail's code when the compiler runs with a malloc that aligns to 8 bytes, as glibc's did
+ * on i386 up to 2.25. ee-gcc 2.9-991111 reads behind the end of reg_single_usage (loop.c, combine_givs), so the choice of
+ * the pointer registers in the loop of four words depends on where the next heap block starts; 16 bytes give another. */
 void SHA1_Update(c, data, len)
 SHA_CTX *c;
 register unsigned char *data;
