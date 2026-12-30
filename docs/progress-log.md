@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): VIEnvRay::Init, route_cache_touch and ProcessRawFile: tests made twice
+- Matched (3): Init__8VIEnvRayRC7VIVect3T1Ui, route_cache_touch__FP13route_cache_tPC11drdp_addr_tT1Ui, ProcessRawFile__13VIStringTableRCt7VIArray1Zc.
+- VIEnvRay::Init: a ray of length 0 gets invLength 0; the draft left the old value. route_cache_touch and VIStringTable::ProcessRawFile: retail makes the same test twice, because the value is read through a second variable (rce) or an accessor (VIArray::Size()).
+
 ## 2026-12-29 (interactive): engineInit: the display functions return nothing
 - Matched (1): engineInit__Ff.
 - engineInit: sceGsSetDefDispEnv and sceGsPutDispEnv return nothing (as src/lib/sce/libgraph.c has them); with one of the two alone nothing changes.

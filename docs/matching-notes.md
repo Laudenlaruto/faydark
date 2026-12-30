@@ -1239,3 +1239,5 @@ inline of its own (`area(r)`).
 - A draft that is far off although it looks right may be wrong: read retail's branches and what each returns before looking for forms (VIRaster::Cull). A return value that is set at the start of the function is a variable for the result. d.x and d[0] of a vector give different code (d[0] is read back from the stack): try both, line by line.
 
 - The result types of the called functions count together: build/t/search/rets.py tries them one by one, in pairs and all at once; contra2.py compares every declaration in front of a draft with the definition, in the libraries too (result and parameters).
+
+- One jump goes further in ours than in retail (retail makes a test again whose result is known): GCC threads such jumps before the second cse, if both tests read the same register by then. Retail read the value through a second variable set behind both, or through an inline accessor (raw.Size() for raw.size). If the jump goes TO a store instead of past it, the draft lacks an else arm (VIEnvRay::Init).

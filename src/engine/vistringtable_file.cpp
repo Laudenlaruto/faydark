@@ -1,4 +1,5 @@
 // VIStringTable: reading a table of strings, in whatever letters it is written, and taking it apart. The class is partial.
+#define VIARRAY_SIZE
 #include "vicontainers.h"
 #include "vifile.h"
 
@@ -104,34 +105,32 @@ inline unsigned short VISwap16(unsigned short value)
     return value << 8 | value >> 8;
 }
 
-#ifdef NONMATCHING
-// 148/150: retail tests the size once more before the last way, ours jumps over that.
 int VIStringTable::ProcessRawFile(const VIArray<char> &raw)
 {
     static const unsigned char utf8header[3] = { 0xEF, 0xBB, 0xBF };
     static const unsigned short ucs2header = 0xFEFF;
     static const unsigned short ucs2header_reverse_endian = VISwap16(ucs2header);
     int length;
-    if (raw.size >= sizeof(utf8header) && memcmp(utf8header, raw.data, sizeof(utf8header)) == 0) {
+    if (raw.Size() >= sizeof(utf8header) && memcmp(utf8header, raw.data, sizeof(utf8header)) == 0) {
         const char *from = raw.data + sizeof(utf8header);
-        length = UTF8_strlen(from, raw.size - sizeof(utf8header));
+        length = UTF8_strlen(from, raw.Size() - sizeof(utf8header));
         text = new unsigned short[length + 1];
         if (!text)
             return -1;
         int wrong = length != UTF8_convertToUTF16(from, text, length);
         if (wrong)
             return wrong;
-    } else if (raw.size >= sizeof(ucs2header) && memcmp(&ucs2header, raw.data, sizeof(ucs2header)) == 0) {
+    } else if (raw.Size() >= sizeof(ucs2header) && memcmp(&ucs2header, raw.data, sizeof(ucs2header)) == 0) {
         const unsigned short *from = (const unsigned short *)raw.data + 1;
-        length = raw.size / 2 - 1;
+        length = raw.Size() / 2 - 1;
         text = new unsigned short[length + 1];
         if (!text)
             return -1;
         memcpy(text, from, length * sizeof(unsigned short));
         text[length] = 0;
-    } else if (raw.size >= sizeof(ucs2header_reverse_endian) && memcmp(&ucs2header_reverse_endian, raw.data, sizeof(ucs2header_reverse_endian)) == 0) {
+    } else if (raw.Size() >= sizeof(ucs2header_reverse_endian) && memcmp(&ucs2header_reverse_endian, raw.data, sizeof(ucs2header_reverse_endian)) == 0) {
         const unsigned short *from = (const unsigned short *)raw.data + 1;
-        length = raw.size / 2 - 1;
+        length = raw.Size() / 2 - 1;
         text = new unsigned short[length + 1];
         if (!text)
             return -1;
@@ -140,7 +139,7 @@ int VIStringTable::ProcessRawFile(const VIArray<char> &raw)
         text[length] = 0;
     } else {
         const char *from = raw.data;
-        int size = (raw.size + 1) * sizeof(unsigned short);
+        int size = (raw.Size() + 1) * sizeof(unsigned short);
         text = (unsigned short *)new char[size];
         if (!text)
             return -1;
@@ -148,7 +147,6 @@ int VIStringTable::ProcessRawFile(const VIArray<char> &raw)
     }
     return 0;
 }
-#endif
 
 // A tab ends a cell, the end of the line ends a row.
 int VIStringTable::FixupTextBuffer()

@@ -59,26 +59,24 @@ static void rce_destroy(route_cache_t *cache, rce_t *entry)
     drdp_format_addr2(&entry->route);
 }
 
-#ifdef NONMATCHING
-// 163/164: retail's first jump (0x011379F4) goes to the test of the entry again, ours past it.
 // Notes that the address is reached over the route. One entry for each address and each route.
 void route_cache_touch(route_cache_t *cache, const drdp_addr_t *address, const drdp_addr_t *route, unsigned int now)
 {
     route_cache_release_expired(cache, now);
     rce_t *entry = (rce_t *)vtree_lookup(&cache->by_address, address);
     rce_t *other = (rce_t *)vtree_lookup(&cache->by_route, route);
+    rce_t *rce = entry;
     if (!entry && !other) {
-        entry = (rce_t *)malloc(sizeof(rce_t));
-        if (!entry)
+        rce = (rce_t *)malloc(sizeof(rce_t));
+        if (!rce)
             return;
-        entry->address = *address;
-        entry->route = *route;
-        entry->expires = now + 300000;
-        vlist_insert(&cache->by_time, entry);
-        vtree_insert(&cache->by_address, entry);
-        vtree_insert(&cache->by_route, entry);
+        rce->address = *address;
+        rce->route = *route;
+        rce->expires = now + 300000;
+        vlist_insert(&cache->by_time, rce);
+        vtree_insert(&cache->by_address, rce);
+        vtree_insert(&cache->by_route, rce);
     } else {
-        rce_t *rce = entry;
         if (rce && other && rce != other) {
             rce_destroy(cache, other);
             drdp_format_addr1(address);
@@ -86,32 +84,31 @@ void route_cache_touch(route_cache_t *cache, const drdp_addr_t *address, const d
             free(other);
             other = 0;
         }
-        if (!entry)
-            entry = other;
-        if (drdp_addr_t_cmp(&entry->address, address) != 0) {
-            vtree_remove(&cache->by_address, entry);
-            entry->address = *address;
-            vtree_insert(&cache->by_address, entry);
-        } else if (drdp_addr_t_cmp(&entry->route, route) != 0) {
-            vtree_remove(&cache->by_route, entry);
-            entry->route = *route;
-            vtree_insert(&cache->by_route, entry);
+        if (!rce)
+            rce = other;
+        if (drdp_addr_t_cmp(&rce->address, address) != 0) {
+            vtree_remove(&cache->by_address, rce);
+            rce->address = *address;
+            vtree_insert(&cache->by_address, rce);
+        } else if (drdp_addr_t_cmp(&rce->route, route) != 0) {
+            vtree_remove(&cache->by_route, rce);
+            rce->route = *route;
+            vtree_insert(&cache->by_route, rce);
         }
         unsigned int expires = now + 300000;
-        drdp_format_addr1(&entry->address);
-        drdp_format_addr2(&entry->route);
+        drdp_format_addr1(&rce->address);
+        drdp_format_addr2(&rce->route);
         drdp_format_addr1(address);
         drdp_format_addr2(route);
-        if (entry->expires != expires) {
-            vlist_remove(&cache->by_time, entry);
-            entry->expires = expires;
-            vlist_insert(&cache->by_time, entry);
+        if (rce->expires != expires) {
+            vlist_remove(&cache->by_time, rce);
+            rce->expires = expires;
+            vlist_insert(&cache->by_time, rce);
         }
     }
-    drdp_format_addr1(&entry->address);
-    drdp_format_addr2(&entry->route);
+    drdp_format_addr1(&rce->address);
+    drdp_format_addr2(&rce->route);
 }
-#endif
 
 int rce_get_vnode_offset(int index)
 {
