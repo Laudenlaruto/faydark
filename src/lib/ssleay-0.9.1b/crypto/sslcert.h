@@ -116,7 +116,7 @@ int SSLCERT_STORE_CTX_get_error(X509_STORE_CTX *ctx);
 void SSLCERT_STORE_CTX_set_error(X509_STORE_CTX *ctx, int error);
 int SSLCERT_STORE_CTX_get_error_depth(X509_STORE_CTX *ctx);
 X509 *SSLCERT_STORE_CTX_get_current_cert(X509_STORE_CTX *ctx);
-int SSLCERT_do_application_cb(int (*cb)(), X509 **chain, char *arg);
+int SSLCERT_do_application_cb(char *s, X509 **chain, int (*cb)(), char *arg, long *error);
 int SSLCERT_do_verify_cb(char *s, X509 **chain, X509_STORE *store, int (*app_cb)(), char *app_arg, long *error);
 int SSLCERT_check_private_key(X509 *x, EVP_PKEY *key);
 X509 *SSLCERT_PEM_read_bio_SSLCERT(BIO *bp, X509 **x, int (*cb)());

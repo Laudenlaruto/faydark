@@ -110,6 +110,9 @@ def fix_ld_script():
     text = re.sub(r"^(\s*)build/src/(decomp/[^\s(]+)\.o\((\.[a-z0-9_]+)\*\);$", repl, text, flags=re.M)
     text = re.sub(r"^(\s*)build/src/(decomp/[^\s(]+)\.o\((\.sbss COMMON \.scommon|\.bss COMMON \.scommon)\);$",
                   lambda m: "" if m.group(2) in runs else m.group(0), text, flags=re.M)
+    # data that begins right behind a function, at an address that is not 8-aligned (istream::gets: its exception data)
+    text = re.sub(r"\n\s*\. = ALIGN\(8\);(\n\s*build/asm/data/[^\s(]+_([0-9A-F]{8})\.data\.o\()",
+                  lambda m: m.group(1) if int(m.group(2), 16) % 8 else m.group(0), text)
     LD_SCRIPT.write_text(text)
 
 

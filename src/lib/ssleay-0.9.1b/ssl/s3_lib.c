@@ -656,7 +656,7 @@ DH *dh;
 	{
 	DH *new;
 
-	if (	((new=DHparams_dup(dh)) == NULL) ||
+	if (	((new=DH_params_dup(dh)) == NULL) ||
 		(!DH_generate_key(new)))
 		{
 		SSLerr(SSL_F_SSL3_SET_TMP_DH,ERR_R_DH_LIB);

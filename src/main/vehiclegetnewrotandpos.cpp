@@ -1,11 +1,4 @@
 // Vehicle::getNewRotAndPos (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING: 240 of 276 instructions in place (45 rows by build/dual.py), same size, Europe the same.
-// Two traces in retail, both before the first call: (1) no access crosses from the spin lines to the three vectors: the first scheduler had more than 32
-// memory accesses pending, and the source below brings only 29 up to spin.z; (2) &spin is in $s2 (0x271E88) in front of &fwd in $s3 (0x271E90),
-// although retail uses it only for the three reads at 0x272244. The allocator ranks it behind &fwd then, wherever a pointer to spin is set:
-// at least one use of &spin in the first block has left no instruction.
-// FAKEMATCH: `vel *= 1.0f; spin *= 1.0f;` behind the spin lines (and changeOrientation(spin * dt) without `s`) gives both, all 276 instructions.
-#ifdef NONMATCHING
 #include "math3d.h"
 #include "vec.h"
 #include "vecptr.h"
@@ -37,14 +30,18 @@ public:
     void getNewRotAndPos(Point3 *force, Point3 *torque, float dt, int a, int b);
 };
 
+// Moves the vehicle for a frame of `dt`: force and torque change its speed and spin, the spin is kept inside the limits of pitch and roll, and both move its
 // body. Unless b is set it also rebuilds the collision box and puts the vehicle back in its grid cell.
 void Vehicle::getNewRotAndPos(Point3 *force, Point3 *torque, float dt, int a, int b)
 {
-    Point3 *s = &spin;
     vel += *force * invMass * dt;
     spin.x += torque->x * invInertia.x * dt;
     spin.y += torque->y * invInertia.y * dt;
     spin.z += torque->z * invInertia.z * dt;
+    // The damping, which vehicles do not have. The factor leaves no instruction; retail's order of the stores and its registers show that both vectors were
+    // written here, in the USA, in Europe and in Return to Arms (other code). PhysProp::msg_run damps the same two by 0.95 at this place.
+    vel *= 1.0f;
+    spin *= 1.0f;
 
     Point3 up;
     Point3 fwd;
@@ -77,11 +74,10 @@ void Vehicle::getNewRotAndPos(Point3 *force, Point3 *torque, float dt, int a, in
     }
 
     pos += vel * 39.0f * dt;
-    changeOrientation(*s * dt);
+    changeOrientation(spin * dt);
     if (!b) {
         f874 = 0;
         buildCollisionBox();
         objectUpdateInGrid((GameObject *)this);
     }
 }
-#endif

@@ -7,6 +7,8 @@
 // 336 of 340: at the second `from.z += 13.0f` (0x00108874..0x001088A8) retail has f1 and f0, ours f2 and f1; the European build differs in the same way.
 // Cause: local-alloc keeps from.z out of f0, the register of the first step of the minimum, because the two stand next to each other. Retail's code comes
 // out when one of the two is a variable that is set in more than one place of the function, so that global-alloc places it. Which one is not known.
+// The first scheduler puts the load of from.z directly behind the second minimum. A second test of steerSide between the two changes
+// nothing (4 as before); one of front / left / right leaves instructions of its own (48 and more).
 // FAKEMATCH: `float z;` with `z = from.z; z += 13.0f; from.z = z;` for both `from.z += 13.0f` is exact in both builds; so is sharing the variable with
 // dir.x, dir.y, steer.x or steer.y.
 float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who, GameObject **hit, int a, int b);
@@ -29,11 +31,14 @@ Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *i
     hits[3] = 0;
     hits[4] = 0;
     Point3 dir, from;
+    float z;
     dir.x = icos(c->heading) * reach;
     dir.y = isin(c->heading) * reach;
     dir.z = c->radius;
     from = c->pos;
-    from.z += 13.0f;
+    z = from.z;
+    z += 13.0f;
+    from.z = z;
     float front = worldHitscanWithObjects(world, from, dir, 1.0f, c, &hits[0], 3, 1);
     if (front < 0.0f)
         front = 1.0f;
@@ -53,7 +58,9 @@ Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *i
         if (c->steerSide == 0) {
             from = c->pos;
             float nearest = nearer(nearer(front, left), right);
-            from.z += 13.0f;
+            z = from.z;
+            z += 13.0f;
+            from.z = z;
             dir.x = icos(c->heading + 0x4000) * (c->radius + 5.0f);
             dir.y = isin(c->heading + 0x4000) * (c->radius + 5.0f);
             dir.z = c->radius;

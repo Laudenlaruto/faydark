@@ -339,8 +339,8 @@ def decompiled_runs(syms, section=".text", end_of_text=0x31B510, first=0):
     return [tuple(r) for r in runs]
 
 
-def apply_decompiled(pieces, runs):
-    """Cut decompiled runs out of the surrounding asm pieces."""
+def apply_decompiled(pieces, runs, zeros=lambda a, b: True):
+    """Cut decompiled runs out of the surrounding asm pieces. zeros(a, b): is retail zero from a to b?"""
     pts = dict(pieces)
     for start, end, _name, _src, _syms, last in runs:
         for addr in list(pts):
@@ -348,8 +348,9 @@ def apply_decompiled(pieces, runs):
             # without a symbol; the function's own copy is placed on top of it by tools/place_data.py)
             if start < addr < end and not (addr > last and pts[addr] == "data"):
                 del pts[addr]
-            elif start < addr < end and addr % 8:
-                # the function's object is padded to 8 bytes: the data piece starts after the padding
+            elif start < addr < end and addr % 8 and zeros(addr, (addr + 7) & ~7):
+                # the function's object is padded to 8 bytes: the data piece starts after the padding (not istream::gets:
+                # its exception data, aligned to 4, begins right behind it; configure.py leaves the ALIGN(8) out there)
                 del pts[addr]
                 pts[(addr + 7) & ~7] = "data"
         pts[start] = "cpp"
@@ -424,7 +425,7 @@ def main():
                                   data_after=0x0118E53C)  # end of the contiguous .srs code block
     # decompiled .srs functions (zlib...): same as .text, numbered after its runs
     srs_runs = decompiled_runs(syms, ".srs", 0x0118E53C, first=len(runs))
-    s_pieces = apply_decompiled(s_pieces, srs_runs)
+    s_pieces = apply_decompiled(s_pieces, srs_runs, lambda a, b: not any(srs.data()[a - srs["sh_addr"]:b - srs["sh_addr"]]))
     srs_tus = name_pieces([s for s in syms if s["sec"] == ".srs"], s_pieces, 0x013590B0, used)
     run_name.update({r[0]: r[2] for r in srs_runs})
     srs_tus = [(a, k, run_name[a] if a in run_name else n, c) for a, k, n, c in srs_tus]

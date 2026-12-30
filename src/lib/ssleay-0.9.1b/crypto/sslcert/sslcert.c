@@ -786,14 +786,14 @@ X509 *SSLCERT_STORE_CTX_get_current_cert(X509_STORE_CTX *ctx)
 	return((X509 *)sslcert.ctx_get_current_cert(ctx));
 	}
 
-int SSLCERT_do_application_cb(int (*cb)(), X509 **chain, char *arg)
+int SSLCERT_do_application_cb(char *s, X509 **chain, int (*cb)(), char *arg, long *error)
 	{
 	if (sslcert.do_application_cb == NULL)
 		{
 		SSLCERTerr(111,SSLCERT_R_NOT_SET);
 		return(0);
 		}
-	return(sslcert.do_application_cb(cb,chain,arg));
+	return(sslcert.do_application_cb(s,chain,cb,arg,error));
 	}
 
 int SSLCERT_do_verify_cb(char *s, X509 **chain, X509_STORE *store, int (*app_cb)(), char *app_arg, long *error)

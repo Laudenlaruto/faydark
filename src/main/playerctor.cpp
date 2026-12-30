@@ -33,7 +33,11 @@ void enumerateAlivePlayers();
 // style, and its place on the ground. `cut` is for the one that only stands in a cut scene.
 // Exact (552 of 552, and in the European build), but held back: `animSet == 0` has a branch of its own with the same animation as the default.
 // FAKEMATCH: identical branches; the compiler joins them and nothing is left of the test. Without it only two saved registers change places (the 2 of
-// `action` is in $s1 in retail, `base` in $s2): the arm makes `base` live 12 instructions longer, so that it ranks behind the 2.
+// `action` is in $s1 in retail, `base` in $s2): the arm makes `base` live 11 instructions longer, so that it ranks behind the 2. Of the tests tried only one
+// against 0 leaves nothing. For it: the same programmers' SpellAncestralCall has such a chain over animSet whose default repeats the text of an arm, and there
+// retail shows it (0x2a76f8: style 5, and 0x2a7798: every other, both "nw_warcry.anm"); it names style 0 for "ohw_" (0x2a76d4), as Player::msg_run does.
+// Against it: the chain over the same names in Player::playerPlayRandomIdle (isolated.cpp) and the one over "_idleb" in inventoryload.cpp had no such arm:
+// with it they would have 6 and 7 other instructions. resetPlayerAnimations comes out the same with and without it.
 Player::Player(Point3 at, short heading, int p, int cut)
     : Creature(at, heading, typeToResource[player[p].texIndex], 13.0f, 0), light4B8(at, 188, 188, 188, -64, 300.0f, 0.0f)
 {

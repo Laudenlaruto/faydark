@@ -277,7 +277,7 @@ static int R_EITEMS_grow(R_EITEMS *items, int max)
 		p=(R_EITEM **)Realloc((char *)items->items,max*sizeof(R_EITEM *),
 			items->max*sizeof(R_EITEM *));
 	if (p == NULL) return(1);
-	items->max=max;
 	items->items=p;
+	items->max=max;
 	return(0);
 	}

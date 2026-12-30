@@ -164,9 +164,9 @@ STACK *sk;
 
 	/* RSA's */
 	if (s->ctx->app_verify_callback != NULL)
-		/* sslcert.h's prototype has three of the five arguments */
-		i=((int (*)())SSLCERT_do_application_cb)(s,sk,s->ctx->app_verify_callback,
-			s->ctx->app_verify_arg,&s->verify_result);
+		i=SSLCERT_do_application_cb((char *)s,(X509 **)sk,
+			s->ctx->app_verify_callback,s->ctx->app_verify_arg,
+			&s->verify_result);
 	else
 		i=SSLCERT_do_verify_cb((char *)s,(X509 **)sk,s->ctx->cert_store,
 			s->ctx->verify_cert_callback,s->ctx->verify_cert_arg,

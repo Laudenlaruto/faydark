@@ -7,7 +7,9 @@
 // What retail shows: prefix * 4 is worked out again behind create() (0x105968). The compiler does that when the two parts stand in separate conditions
 // (gcse then sees nothing to share) which it drops later as always true. createRandom has both parts in such conditions (`if (t)`). Return to Arms,
 // a second version compiled with -Os, has the same code with the flag and not without it; there the first of the two conditions is enough.
-// That the condition was a flag of this name is a guess.
+// That the condition was a flag of this name is a guess. Other forms score the same in all three builds: the flag tested as `> 0`, the flag as the first part
+// of each `if`, the suffix parts inside the same two conditions, just as in createRandom, and the flag set to 1 in each arm for `kind`.
+// Tests of what is known there (pick, kind, prefixes, name) do not fit.
 // Makes what can drop at `level`: a base item, a prefix and, for some, a suffix by chance, out of those the level allows.
 int item::createRandomByDropLevel(description *out, short level, int unused)
 {

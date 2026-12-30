@@ -2931,6 +2931,7 @@ skip__7istreami                               src/lib/gcc-20001003/libio/iostrea
 getline__7istreamPcic                         src/lib/libio-2.95.3/isgetline.cc
 get__7istreamPcic                             src/lib/libio-2.95.3/isgetline.cc
 _sb_readline__FP9streambufRlc                 src/lib/libio-2.95.3/isgetline.cc
+gets__7istreamPPcc src/lib/libio-2.95.3/isgetline.cc
 scan__7istreamPCce                            src/lib/libio-2.95.3/isscan.cc
 vscan__7istreamPCcPv                          src/lib/libio-2.95.3/isscan.cc
 vscan__9streambufPCcPvP3ios                   src/lib/libio-2.95.3/sbscan.cc
@@ -10005,6 +10006,7 @@ R_EITEM_free src/lib/ssleay-0.9.1b/crypto/os/r_eitem.c
 R_EITEM_init src/lib/ssleay-0.9.1b/crypto/os/r_eitem.c
 R_EITEM_new src/lib/ssleay-0.9.1b/crypto/os/r_eitem.c
 R_EITEM_set src/lib/ssleay-0.9.1b/crypto/os/r_eitem.c
+R_EITEMS_grow src/lib/ssleay-0.9.1b/crypto/os/r_eitem.c
 R_time src/lib/ssleay-0.9.1b/crypto/os/r_gtime.c
 R_time_get_func src/lib/ssleay-0.9.1b/crypto/os/r_gtime.c
 R_time_set_func src/lib/ssleay-0.9.1b/crypto/os/r_gtime.c
@@ -10022,6 +10024,7 @@ R_lockids_free src/lib/ssleay-0.9.1b/crypto/os/r_lock.c
 R_thread_get_id_cb src/lib/ssleay-0.9.1b/crypto/os/r_lock.c
 R_thread_id src/lib/ssleay-0.9.1b/crypto/os/r_lock.c
 R_thread_id_set_cb src/lib/ssleay-0.9.1b/crypto/os/r_lock.c
+lock_get_name src/lib/ssleay-0.9.1b/crypto/os/r_lock.c
 R_free src/lib/ssleay-0.9.1b/crypto/os/r_mem.c
 R_free_locked src/lib/ssleay-0.9.1b/crypto/os/r_mem.c
 R_get_locked_mem_functions src/lib/ssleay-0.9.1b/crypto/os/r_mem.c
@@ -10358,6 +10361,8 @@ X509_STORE_add_lookup src/lib/ssleay-0.9.1b/crypto/x509/x509_lu.c
 X509_STORE_free src/lib/ssleay-0.9.1b/crypto/x509/x509_lu.c
 X509_STORE_get_by_subject src/lib/ssleay-0.9.1b/crypto/x509/x509_lu.c
 X509_STORE_new src/lib/ssleay-0.9.1b/crypto/x509/x509_lu.c
+x509_object_hash src/lib/ssleay-0.9.1b/crypto/x509/x509_lu.c
+x509_object_cmp src/lib/ssleay-0.9.1b/crypto/x509/x509_lu.c
 X509_NAME_oneline src/lib/ssleay-0.9.1b/crypto/x509/x509_obj.c
 X509_STORE_CTX_get_current_cert src/lib/ssleay-0.9.1b/crypto/x509/x509_vfy.c
 X509_STORE_CTX_get_error src/lib/ssleay-0.9.1b/crypto/x509/x509_vfy.c
@@ -10662,6 +10667,7 @@ x509_name_get_item src/lib/ssleay-0.9.1b/crypto/sslcert/sslcert_n.c
 x509_name_entry_get_items src/lib/ssleay-0.9.1b/crypto/sslcert/sslcert_n.c
 x509_store_set_verify_cb src/lib/ssleay-0.9.1b/crypto/sslcert/sslcert_n.c
 x509_pkey_from_pubkey_binary src/lib/ssleay-0.9.1b/crypto/sslcert/sslcert_n.c
+x509_do_application_cb src/lib/ssleay-0.9.1b/crypto/sslcert/sslcert_n.c
 des_cbc_ede_init_key src/lib/ssleay-0.9.1b/crypto/evp/e_cbc_3d.c
 des_cbc_ede3_init_key src/lib/ssleay-0.9.1b/crypto/evp/e_cbc_3d.c
 des_cbc_ede_cipher src/lib/ssleay-0.9.1b/crypto/evp/e_cbc_3d.c
@@ -10721,6 +10727,7 @@ ssl3_handshake_mac src/lib/ssleay-0.9.1b/ssl/s3_enc.c
 ssl3_default_timeout src/lib/ssleay-0.9.1b/ssl/s3_lib.c
 ssl3_clear_tmp src/lib/ssleay-0.9.1b/ssl/s3_lib.c
 ssl3_set_tmp_rsa src/lib/ssleay-0.9.1b/ssl/s3_lib.c
+ssl3_set_tmp_dh src/lib/ssleay-0.9.1b/ssl/s3_lib.c
 read_n src/lib/ssleay-0.9.1b/ssl/s2_pkt.c
 write_pending src/lib/ssleay-0.9.1b/ssl/s2_pkt.c
 do_ssl_write src/lib/ssleay-0.9.1b/ssl/s2_pkt.c
@@ -10743,9 +10750,11 @@ do_change_cipher_spec src/lib/ssleay-0.9.1b/ssl/s3_pkt.c
 from_bcd src/lib/ssleay-0.9.1b/crypto/os/r_ps2tm.c
 year_day src/lib/ssleay-0.9.1b/crypto/os/r_ps2tm.c
 tm_diff src/lib/ssleay-0.9.1b/crypto/os/r_ps2tm.c
+make_time src/lib/ssleay-0.9.1b/crypto/os/r_ps2tm.c
 cmp_by_name src/lib/ssleay-0.9.1b/ssl/ssl_ciph.c
 load_ciphers src/lib/ssleay-0.9.1b/ssl/ssl_ciph.c
 ll_append_tail src/lib/ssleay-0.9.1b/ssl/ssl_ciph.c
+cmp_by_id src/lib/ssleay-0.9.1b/ssl/ssl_ciph.c
 remove_session src/lib/ssleay-0.9.1b/ssl/ssl_sess.c
 session_timeout src/lib/ssleay-0.9.1b/ssl/ssl_sess.c
 SSL_SESSION_list_remove src/lib/ssleay-0.9.1b/ssl/ssl_sess.c
@@ -14168,3 +14177,6 @@ put_header src/lib/ssleay-0.9.1b/crypto/asn1/ber.c
 drawTrails__Fv src/main/particledef.cpp
 shopInventoryGridRun__FiiiP12screenStruct src/main/shopgrid.cpp
 InitTLB32MB src/lib/sce/SetTLBHandler.c
+draw__3mapP12_worldHeaderfffffffG6Point2PFiP6Point3PsPiPiPi_is src/main/mapdraw.cpp
+getNewRotAndPos__7VehicleP6Point3T1fii src/main/vehiclegetnewrotandpos.cpp
+GetLastImpactTime__13VISpellEffectR7VISceneUiiiiPiT6 src/engine/vispelleffect_impact.cpp

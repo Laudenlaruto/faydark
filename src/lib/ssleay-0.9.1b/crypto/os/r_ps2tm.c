@@ -63,7 +63,7 @@ static int from_bcd(unsigned char *p)
 	}
 
 /* days before each month, second row for leap years */
-unsigned short __mon_yday[2][13]={
+const unsigned short __mon_yday[2][13]={
 	{0,31,59,90,120,151,181,212,243,273,304,334,365},
 	{0,31,60,91,121,152,182,213,244,274,305,335,366},
 	};
@@ -94,10 +94,7 @@ static long make_time(CLOCK_TM *tm)
 	if (sec > 59) sec=59;
 
 	epoch.year=70;
-	epoch.yday=0;
-	epoch.hour=0;
-	epoch.min=0;
-	epoch.sec=0;
+	epoch.yday=epoch.hour=epoch.min=epoch.sec=0;
 	return(tm_diff(year,yday,hour,min,sec,&epoch));
 	}
 

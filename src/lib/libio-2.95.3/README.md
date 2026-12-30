@@ -28,8 +28,8 @@ iogetc.c, ioputc.c.
 - `gccinc/stddef.h` (newlib's stand-in) has GCC's C++ branches for these files: `NULL` is
   `__null`, no `wchar_t` typedef.
 
-`istream::gets` matches (tools/match.py) but is not listed: the exception-frame data (`__FRAME_BEGIN__`) starts right
-after it at an address that is not 8-aligned, and the function's object is padded over its first word.
+The exception-frame data (`__FRAME_BEGIN__`) starts right after `istream::gets` at an address that is not 8-aligned: tools/gen_config.py
+and configure.py leave the padding behind that function out.
 
 The other C++ files (fstream, strstream, iomanip, ioextend...) have no function in the game.
 

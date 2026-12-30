@@ -172,8 +172,10 @@ SSL_CIPHER **a,**b;
 	{
 	unsigned long l,m;
 
-	l=(*a)->id&0x00ffffffL;
-	m=(*b)->id&0x00ffffffL;
+	l=(*a)->id;
+	m=(*b)->id;
+	l&=0x00ffffffL;
+	m&=0x00ffffffL;
 	if (l == m) return(0);
 	return((l > m)?1:-1);
 	}

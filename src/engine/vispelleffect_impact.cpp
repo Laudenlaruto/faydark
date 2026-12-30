@@ -43,9 +43,6 @@ public:
     VISpellEventList lists[3];  // 0x0C
 };
 
-#ifdef NONMATCHING
-// 246/249: of the three loads of the caster's place (0x01000390), retail does the first one first. With from.x = .., from.y = .., from.z = ..
-// all three stand in retail's order, but $f1 and $f2 are changed over (y must live longer than z in the first scheduling pass).
 int VISpellEffect::GetLastImpactTime(VIScene &scene, unsigned int castTime, int caster, int target, int targetCount, int *targets, int *result)
 {
     VISpellEventList &list = lists[0];
@@ -57,7 +54,7 @@ int VISpellEffect::GetLastImpactTime(VIScene &scene, unsigned int castTime, int 
     int animates = 0;
     if (scene.GetActorTransform(caster, transform) < 0)
         return -1;
-    from.Set(transform.row[3].x, transform.row[3].y, transform.row[3].z);
+    from.Set(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
     for (int i = 0; i < list.count; i++) {
         VISpellEvent &event = list.events[i];
         switch (event.type) {
@@ -97,7 +94,7 @@ int VISpellEffect::GetLastImpactTime(VIScene &scene, unsigned int castTime, int 
         case SPELLEVENT_PROJECTILE:
             if (event.kind & AT_TARGET) {
                 if (scene.GetActorTransform(target, transform) >= 0) {
-                    to.Set(transform.row[3].x, transform.row[3].y, transform.row[3].z);
+                    to.Set(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
                     VIVect3 way = to - from;
                     int arrival = (int)(way.Magnitude() * (1.0f / event.speed) * 1000.0f) + time;
                     if (last < arrival)
@@ -107,7 +104,7 @@ int VISpellEffect::GetLastImpactTime(VIScene &scene, unsigned int castTime, int 
             if (event.kind & AT_TARGETS) {
                 for (int j = 0; j < targetCount; j++) {
                     if (scene.GetActorTransform(targets[j], transform) >= 0) {
-                        to.Set(transform.row[3].x, transform.row[3].y, transform.row[3].z);
+                        to.Set(transform.row[3][0], transform.row[3][1], transform.row[3][2]);
                         VIVect3 way = to - from;
                         int arrival = (int)(way.Magnitude() * (1.0f / event.speed) * 1000.0f) + time;
                         if (last < arrival)
@@ -123,4 +120,3 @@ int VISpellEffect::GetLastImpactTime(VIScene &scene, unsigned int castTime, int 
     *result = last;
     return 0;
 }
-#endif

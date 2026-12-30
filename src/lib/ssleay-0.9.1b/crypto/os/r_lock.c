@@ -47,14 +47,17 @@ static STACK *app_locks=NULL;
 static char *lock_get_name(type)
 int type;
 	{
+	char *ret;
+
 	if (type < 0)
-		return("ERROR");
+		ret="";
 	else if (type < CRYPTO_NUM_LOCKS)
-		return(lock_names[type]);
+		ret=lock_names[type];
 	else if ((app_locks == NULL) || (type-CRYPTO_NUM_LOCKS >= sk_num(app_locks)))
-		return("ERROR");
+		ret="";
 	else
-		return(sk_value(app_locks,type-CRYPTO_NUM_LOCKS));
+		ret=sk_value(app_locks,type-CRYPTO_NUM_LOCKS);
+	return(ret);
 	}
 
 int R_lockid_new(name)

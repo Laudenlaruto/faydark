@@ -179,6 +179,7 @@ X509_OBJECT *ret;
 	return(ctx->method->get_by_alias(ctx,str,len,ret));
 	}
 
+/* Faydark: RSA's, without CRLs, and X509_get_subject_name() */
 static unsigned long x509_object_hash(a)
 X509_OBJECT *a;
 	{
@@ -187,17 +188,16 @@ X509_OBJECT *a;
 	switch (a->type)
 		{
 	case X509_LU_X509:
-		h=X509_NAME_hash(a->data.x509->cert_info->subject);
-		break;
-	case X509_LU_CRL:
-		h=X509_NAME_hash(a->data.crl->crl->issuer);
+		h=X509_NAME_hash(X509_get_subject_name(a->data.x509));
 		break;
 	default:
-		abort();
+		h=0;
+		break;
 		}
 	return(h);
 	}
 
+/* Faydark: RSA's, without CRLs */
 static int x509_object_cmp(a,b)
 X509_OBJECT *a,*b;
 	{
@@ -210,11 +210,8 @@ X509_OBJECT *a,*b;
 	case X509_LU_X509:
 		ret=X509_subject_name_cmp(a->data.x509,b->data.x509);
 		break;
-	case X509_LU_CRL:
-		ret=X509_CRL_cmp(a->data.crl,b->data.crl);
-		break;
 	default:
-		abort();
+		break;
 		}
 	return(ret);
 	}

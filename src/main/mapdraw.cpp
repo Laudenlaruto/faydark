@@ -1,5 +1,4 @@
 // map::draw (main/map), on its own.
-#ifdef NONMATCHING
 #define PACKET_BUILDER          // Packet's member functions (light.h)
 #define POINT2_DTOR             // creature.h: Point2 goes by reference
 #include "map.h"
@@ -25,7 +24,7 @@ struct Tile {
     unsigned char seen : 4;             // how much of the tile has been seen
 };
 extern Tile maptiles[216][216];
-extern float cursor[3][2] asm("vu1swooshend");  // the arrow of a character
+extern float cursor[3][2];                     // the arrow of a character
 extern float iconGeo[4][2];                     // the corners of an icon and their texels (0 or 1)
 extern int iconUV[4][2];
 extern int mapaccu;                             // time spent in draw, and how often
@@ -41,7 +40,7 @@ extern unsigned long long *glistp;
 extern unsigned long zwritesOff;
 extern int engineScissory1;
 extern int engineScissory2;
-extern char vu1mapstart[] asm("vu1floorend");
+extern char vu1floorend[];      // the map program starts where the floor program ends
 extern char vu1mapend[];
 float icos(int a);
 float isin(int a);
@@ -86,15 +85,11 @@ static inline void setCodes(Packet &pk, unsigned a, unsigned b)
     pk.cur += 4;
 }
 // Uploads a VU program so that it ends at the top of the micro memory; returns where it starts.
-static inline int loadProgram(Packet &pk, char *end, char *start)
+static inline int loadProgram(Packet &pk, char *start, char *end)
 {
-    int size = end - start;
-    int top = 0x4000;
-    size += 15;
-    size >>= 4;
-    size <<= 4;
-    int at = (top - size) >> 3;
+    int size = (end - start + 15) >> 4 << 4;
     setRef(pk, start, size >> 4);
+    int at = (0x4000 - size) >> 3;
     setCodes(pk, 0, at | 0x4A000000 | ((size >> 3) << 16));
     return at;
 }
@@ -110,11 +105,6 @@ static inline int mapAlpha(int seen)
         a = 128;
     return a;
 }
-// 1483 of 1484: one instruction is left, the operand order of the first `or` of the REF tag in setRef (0x0015D808). Retail has the address first (a2,v1), this
-// has the size first (v1,a2); the beta, Europe and Return to Arms have the address first too. Here the compiler's combine pass folds the sign extension of
-// `size` into the `or`, which puts that operand first; probably the extended size stayed a register of its own in the original (an asm that hides the value
-// does give the address first, but moves other code). What kept it there is not known: some 100000 spellings of the tag and the size do not. floorDraw (matched)
-// and drawTrails have the size first in retail.
 // Draws the automap, turned with the camera (`yaw`) and centred on `at`, into the rectangle of half size (clipX, clipY) round (x, y): the characters
 // (`character` gives their places and colours one after the other, up to -1) as arrows with a shadow, the icons of the level, and the tiles that have been
 // seen in strips of 29 columns, each row of them unpacked into the VU's memory.
@@ -284,7 +274,7 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
         pk.closeDirect();
         pk.align();
         pk.closeCnt();
-        int program = loadProgram(pk, vu1mapend, vu1mapstart);
+        int program = loadProgram(pk, vu1floorend, vu1mapend);
         pk.openTag();
         pk.put(0x6C0F0000);
         pk.putFloat((originX + column * ax + y0 * bx) * 2.0f + 2048.0f);
@@ -299,12 +289,12 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
         pk.putFloat(by);
         pk.putFloat(0.0f);
         pk.putFloat(0.0f);
-        pk.putFloat(0.033333333f);
+        pk.putFloat(9.9f);
         pk.putFloat(0.0f);
         pk.putFloat(0.0f);
         pk.putFloat(0.0f);
         pk.putFloat(0.0f);
-        pk.putFloat(0.033333333f);
+        pk.putFloat(9.9f);
         pk.putFloat(0.0f);
         pk.putFloat(0.0f);
         pk.put((width - 1) | 0x8000);
@@ -366,4 +356,3 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
     mapaccu += *(volatile int *)0x10000000 - start;
     mapaccucount++;
 }
-#endif

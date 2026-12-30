@@ -22,10 +22,14 @@ static int x509_get_serial_item(X509 *x, SSLCERT_ITEM *item)
 	return(ret);
 	}
 
-static int x509_do_application_cb(char *s, X509 **chain, int (*cb)())
+/* the application checks the certificates itself: it gets the list and its length, its own argument and the place of the result */
+static int x509_do_application_cb(SSL *s, STACK *chain, int (*cb)(), char *arg, long *error)
 	{
-	if (cb == NULL) return(0);
-	return(cb(chain[0],chain[1],s));
+	int ret=0;
+
+	if (cb != NULL)
+		ret=cb(s,(X509 **)chain->data,sk_num(chain),arg,error);
+	return(ret);
 	}
 
 static int x509_do_verify_cb(SSL *s, STACK *chain, X509_STORE *store, int (*app_cb)(), char *app_arg, long *error)

@@ -106,7 +106,8 @@ unk_012C4D70 0x012C4D70 0x558   # after fd_gets
 unk_012C5698 0x012C5698 0x30   # after sock_puts
 unk_012C6098 0x012C6098 0x98   # after get_cert_by_subject
 unk_012C65B0 0x012C65B0 0x40   # after X509_load_crl_file
-func_012C6658 0x012C6658 0x108   # after x509_get_serial_item
+x509_do_application_cb 0x012C6658 0x2C   # file-static, crypto/sslcert/sslcert_n.c
+x509_do_verify_cb 0x012C6688 0xD8   # file-static, crypto/sslcert/sslcert_n.c
 unk_012C8240 0x012C8240 0x1E0   # after SSLCERT_get_version
 unk_012C85F0 0x012C85F0 0x200   # after SSLCERT_OID_to_string
 unk_012C8800 0x012C8800 0x1388   # after get_common_global
@@ -160,8 +161,8 @@ unk_012DD950 0x012DD950 0x30   # after PK_METH_rsa_pkcs1_SSLv23
 unk_012DDFD0 0x012DDFD0 0x30   # after pk_rsa_sslc_init
 unk_012DE098 0x012DE098 0x30   # after pk_rsa_sslc
 unk_012DF148 0x012DF148 0x8   # after pk_rsa_get
-func_012DF7B8 0x012DF7B8 0x88   # after R_EITEMS_add
-func_012DFCD4 0x012DFCD4 0x6C   # after R_time_set_func
+R_EITEMS_grow 0x012DF7B8 0x88   # file-static, crypto/os/r_eitem.c
+lock_get_name 0x012DFCD8 0x68   # file-static, crypto/os/r_lock.c
 unk_012E01B0 0x012E01B0 0x238   # after R_thread_id
 unk_012E0644 0x012E0644 0x44   # after R_remalloc
 unk_012E0CA0 0x012E0CA0 0x18   # after R_rand_get_default
@@ -186,7 +187,7 @@ unk_012F0988 0x012F0988 0x18   # after ssl_set_pkey
 unk_012EA610 0x012EA610 0x268   # after ssl2_shutdown
 unk_012EB4F0 0x012EB4F0 0xC8   # after ssl_verify_alarm_type
 unk_012EC608 0x012EC608 0x230   # after ssl3_alert_code
-func_012ECD88 0x012ECD88 0x88   # after ssl3_ctrl
+ssl3_set_tmp_dh 0x012ECD88 0x84   # file-static, ssl/s3_lib.c
 unk_012ED828 0x012ED828 0xA08   # after ssl3_peek
 unk_012EE488 0x012EE488 0x40   # after SSL_library_evp_setup
 unk_012EE574 0x012EE574 0x1C   # after SSL_get_ex_data_X509_STORE_CTX_idx
@@ -201,10 +202,10 @@ unk_012F03E0 0x012F03E0 0x20   # after SSL_get_version
 unk_012F0728 0x012F0728 0x8   # after SSL_feature_test
 unk_012F45B0 0x012F45B0 0x68   # after ssl3_check_cert_and_algorithm
 unk_012F5C00 0x012F5C00 0x20   # after ssl3_do_write
-func_012F5D88 0x012F5D88 0x118   # after year_day
+make_time 0x012F5D88 0x114   # file-static, crypto/os/r_ps2tm.c
 unk_012F64F0 0x012F64F0 0x11C0   # after des_key_sched
 unk_012F8C00 0x012F8C00 0x38   # after SHA1_Final
-func_012F9610 0x012F9610 0x40   # after cmp_by_name
+cmp_by_id 0x012F9610 0x40   # file-static, ssl/ssl_ciph.c
 unk_012FAAC8 0x012FAAC8 0x880   # after SSL_CIPHER_get_bits
 unk_012FC208 0x012FC208 0x38   # after SSL_SESSION_get_session_id
 unk_012FC250 0x012FC250 0x68   # after get_sslc_global
@@ -213,7 +214,8 @@ unk_012FE048 0x012FE048 0x88   # after tls1_alert_code
 func_012FE0D0 0x012FE0D0 0x1A0   # after tls1_alert_code
 unk_012FE300 0x012FE300 0xE8   # after tls1_clear
 unk_012FF630 0x012FF630 0x78   # after get_fields
-func_012FFEE8 0x012FFEE8 0x88   # after X509_LOOKUP_by_subject
+x509_object_hash 0x012FFEE8 0x3C   # file-static, crypto/x509/x509_lu.c
+x509_object_cmp 0x012FFF28 0x48   # file-static, crypto/x509/x509_lu.c
 unk_01300018 0x01300018 0x40   # after X509_STORE_new
 unk_01300468 0x01300468 0x30   # after X509_STORE_add_cert
 unk_013005B0 0x013005B0 0x30   # after X509_STORE_add_crl
