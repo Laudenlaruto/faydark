@@ -4117,7 +4117,6 @@ segments:
       - [0x493BD8, cpp, decomp/viraster_vertex_3854]  # decompiled, see config/decompiled.txt
       - [0x493F10, cpp, decomp/viraster_primbuffer_3855]  # decompiled, see config/decompiled.txt
       - [0x4940B0, cpp, decomp/viraster_release_3856]  # decompiled, see config/decompiled.txt
-      - [0x4941D0, asm, srs/VIRaster_3]  # 1 funcs
       - [0x4942B0, cpp, decomp/viraster_21_3857]  # decompiled, see config/decompiled.txt
       - [0x494460, cpp, decomp/viraster_release_3858]  # decompiled, see config/decompiled.txt
       - [0x494548, cpp, decomp/viraster_addmaterial_3859]  # decompiled, see config/decompiled.txt
@@ -4135,7 +4134,7 @@ segments:
       - [0x497028, cpp, decomp/viraster_tesspack_3871]  # decompiled, see config/decompiled.txt
       - [0x497A00, cpp, decomp/viraster_tesstriangle_3872]  # decompiled, see config/decompiled.txt
       - [0x497E60, cpp, decomp/viraster_primbuffer_3873]  # decompiled, see config/decompiled.txt
-      - [0x498208, asm, srs/VIRaster_4]  # 1 funcs
+      - [0x498208, asm, srs/VIRaster_3]  # 1 funcs
       - [0x4984A8, cpp, decomp/viraster_clip_3874]  # decompiled, see config/decompiled.txt
       - [0x4985A8, cpp, decomp/viraster_lights_3875]  # decompiled, see config/decompiled.txt
       - [0x498AB8, cpp, decomp/viraster_scene_3876]  # decompiled, see config/decompiled.txt
@@ -4186,7 +4185,7 @@ segments:
       - [0x49A8C0, cpp, decomp/viraster_lights_3920]  # decompiled, see config/decompiled.txt
       - [0x49A970, cpp, decomp/viraster_3921]  # decompiled, see config/decompiled.txt
       - [0x49A9A8, cpp, decomp/viraster_2_3922]  # decompiled, see config/decompiled.txt
-      - [0x49A9B0, asm, srs/VIRaster_5]  # 1 funcs
+      - [0x49A9B0, asm, srs/VIRaster_4]  # 1 funcs
       - [0x49A9E0, cpp, decomp/viraster_3923]  # decompiled, see config/decompiled.txt
       - [0x49AA20, cpp, decomp/viraster_2_3924]  # decompiled, see config/decompiled.txt
       - [0x49AA28, cpp, decomp/viraster_projection_3925]  # decompiled, see config/decompiled.txt
@@ -4205,13 +4204,13 @@ segments:
       - [0x49AFF8, cpp, decomp/viraster_lights_3938]  # decompiled, see config/decompiled.txt
       - [0x49B0E8, cpp, decomp/viraster_debugee_3939]  # decompiled, see config/decompiled.txt
       - [0x49B170, cpp, decomp/viraster_3940]  # decompiled, see config/decompiled.txt
-      - [0x49B180, asm, srs/VIRaster_6]  # 1 funcs
+      - [0x49B180, asm, srs/VIRaster_5]  # 1 funcs
       - [0x49B200, cpp, decomp/viraster_lights_3941]  # decompiled, see config/decompiled.txt
       - [0x49B2D8, cpp, decomp/viraster_2_3942]  # decompiled, see config/decompiled.txt
       - [0x49B2E0, cpp, decomp/viraster_dmac_3943]  # decompiled, see config/decompiled.txt
       - [0x49B340, cpp, decomp/viraster_small2_3944]  # decompiled, see config/decompiled.txt
       - [0x49B398, cpp, decomp/viee_interrupts_3945]  # decompiled, see config/decompiled.txt
-      - [0x49B3E8, asm, srs/VIRaster_7]  # 2 funcs
+      - [0x49B3E8, asm, srs/VIRaster_6]  # 2 funcs
       - [0x49B428, cpp, decomp/virect_3946]  # decompiled, see config/decompiled.txt
       - [0x49B960, cpp, decomp/vizone_ctor_3947]  # decompiled, see config/decompiled.txt
       - [0x49BA90, asm, srs/VIZone]  # 1 funcs

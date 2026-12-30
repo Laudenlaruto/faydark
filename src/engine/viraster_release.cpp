@@ -18,6 +18,8 @@ public:
 
 class VISurface : public VIResource {
 public:
+    bool HasId() const { return id != 0; }
+
     int unknown8[7];
     int frame;                  // 0x24
 };
@@ -110,8 +112,6 @@ int VIRaster::ReleaseMaterial(int index, VIDictionary &dictionary)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 54/56: retail loads the frame in the delay slot of the test of the name, and again after Remove().
 int VIRaster::ReleaseSurface(int index, VIDictionary &dictionary)
 {
     VIPool<VISurface *> &pool = surfaces;
@@ -119,7 +119,7 @@ int VIRaster::ReleaseSurface(int index, VIDictionary &dictionary)
     if (--surface->users <= 0) {
         if (SurfCache.Decache(*surface) < 0)
             return -1;
-        if (surface->id && dictionary.Remove(*surface) < 0)
+        if (surface->HasId() && dictionary.Remove(*surface) < 0)
             return -1;
         surface->frame = frame;
         if (releasedSurfaces.Add(surface) < 0)
@@ -129,7 +129,6 @@ int VIRaster::ReleaseSurface(int index, VIDictionary &dictionary)
     }
     return 0;
 }
-#endif
 
 static inline int ReleasePrimBufferOf(VIRaster &raster, int index, VIDictionary &dictionary)
 {

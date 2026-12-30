@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): VIRaster::ReleaseSurface: the name is asked by an inline function
+- Matched (1): ReleaseSurface__8VIRasteriR12VIDictionary.
+- VIRaster::ReleaseSurface: whether the surface has a name is asked by a small inline function (HasId).
+
 ## 2026-12-29 (interactive): VIGUIObject::Render, VIGUIToggleButton::Render, QueryVisibleBySphere: small inline functions
 - Matched (3): Render__11VIGUIObjectf, Render__17VIGUIToggleButtonf, QueryVisibleBySphere__7VIWorldR19VISceneVisQueryVars.
 - VIGUIObject::Render, VIGUIToggleButton::Render: what is tested stands in small inline functions (HasTexture, HasTiles, HasMark). VIWorld::QueryVisibleBySphere: one `return -1` for both failures, with an inline function for the planes on top of the stack.
