@@ -14073,3 +14073,15 @@ GiveTime__10TcpManagerUiUiUi src/engine/tcpmanager_list.cpp
 strFileOpen src/engine/pssplay_file.c
 ezNetCnfGetCombination src/engine/eznet.c
 s_mp_outlen__Fii src/lib/libtomcrypt-0.75/mpi.c
+Invert__10VIMatrix44RC10VIMatrix44 src/engine/vimatrix44_vu0.cpp
+__10VIMatrix44RC10VIMatrix44 src/engine/vimatrix44_vu0.cpp
+Mul__10VIMatrix44RC10VIMatrix44f src/engine/vimatrix44.cpp
+BlendAccum__C10VIMatrix44RC7VIVect4fR7VIVect4 src/engine/vimatrix44.cpp
+BlendAccum__C10VIMatrix44RC7VIVect3fR7VIVect4 src/engine/vimatrix44.cpp
+Normalize__7VIVect4 src/engine/vivect4.cpp
+msg_run__8HateBeam src/main/hatebeamrun.cpp
+playerRecomputeAbilityModifiers__Fv src/main/player.cpp
+__10BlackWidowG6Point3sPPcPc src/main/blackwidowctor.cpp
+__11SmallSpiderG6Point3sPPc src/main/smallspiderctor.cpp
+displayExits__C12MegatileInst src/main/megatileinst.cpp
+sceIoctl src/lib/sce/sceFsIobSemaMK.c

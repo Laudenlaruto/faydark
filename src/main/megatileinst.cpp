@@ -954,16 +954,14 @@ int MegatileInst::getExitShift(int i) const
     return ((MegatileTile *)tile)->exits[i].wide != 0;
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: exact, but with a call whose result is dropped (what drew the exit is gone in retail); without it the empty loop counts down,
-// where retail counts i up and reads the number of exits again each time (0x266e20..0x266e40). Not accepted yet.
+// Exact with a call whose result is dropped (what drew the exit is gone in retail); without it the empty loop counts down,
+// where retail counts i up and reads the number of exits again each time (0x266e20..0x266e40). Which call it was is a guess. Accepted by the owner on 2026-12-30.
 // Debug display of the exits; the drawing is gone, only the walk is left.
 void MegatileInst::displayExits() const
 {
     for (int i = 0; i < getExitCount(); i++)
         getExitDir(i);
 }
-#endif
 
 // Debug display of the solidity grid; the drawing is gone, only the walk is left.
 void MegatileInst::displaySolidity() const

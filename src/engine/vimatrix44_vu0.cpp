@@ -1,10 +1,31 @@
 // VIMatrix44: the functions that use the vector unit VU0. Each block holds only its instructions, which C++ has no words for.
 #define VIVECT4_PROJECT
 #define VIVECT4_COPY
+#define VIMATRIX44_COPY
 #include "vimath.h"
+#include "vivect4_vu0.h"
+
+extern "C" float fabsf(float);
 
 typedef float sceVu0FVECTOR[4] __attribute__((aligned(16)));
 extern "C" void sceVu0ApplyMatrix(sceVu0FVECTOR out, const VIMatrix44 &m, sceVu0FVECTOR v);
+
+// 0x010D07A0
+VIMatrix44::VIMatrix44(const VIMatrix44 &m)
+{
+    asm volatile(
+        ".set noreorder\n\t"
+        "lq $6, 0x0(%1)\n\t"
+        "lq $7, 0x10(%1)\n\t"
+        "lq $8, 0x20(%1)\n\t"
+        "lq $9, 0x30(%1)\n\t"
+        "sq $6, 0x0(%0)\n\t"
+        "sq $7, 0x10(%0)\n\t"
+        "sq $8, 0x20(%0)\n\t"
+        "sq $9, 0x30(%0)\n\t"
+        ".set reorder"
+        : : "r"(this), "r"(&m) : "$6", "$7", "$8", "$9", "memory");
+}
 
 // 0x010D07F8
 void VIMatrix44::Zero()
@@ -36,6 +57,44 @@ void VIMatrix44::Identity()
         "sqc2 $vf7, 0x00(%0)\n\t"
         ".set reorder"
         : : "r"(this) : "memory");
+}
+
+// Gauss-Jordan elimination with partial pivoting; -1 for a singular matrix. 0x010D0558
+int VIMatrix44::Invert(const VIMatrix44 &m)
+{
+    VIMatrix44 a(m);
+    Identity();
+    for (int i = 0; i < 4; i++) {
+        float pivot = a.row[i][i];
+        float largest = fabsf(pivot);
+        int best = i;
+        int j;
+        for (j = i + 1; j < 4; j++) {
+            float size = fabsf(a.row[j][i]);
+            if (largest < size) {
+                largest = size;
+                pivot = a.row[j][i];
+                best = j;
+            }
+        }
+        if (pivot == 0.0f)
+            return -1;
+        a.SwapRows(i, best);
+        SwapRows(i, best);
+        float scale = 1.0f / pivot;
+        ScaleVector(a.row[i], a.row[i], scale);
+        ScaleVector(row[i], row[i], scale);
+        j = 0;
+        do {
+            if (j != i) {
+                float f = -a.row[j][i];
+                AddScaledVector(a.row[j], a.row[i], f);
+                AddScaledVector(row[j], row[i], f);
+            }
+            j++;
+        } while (j < 4);
+    }
+    return 0;
 }
 
 // a, then b. 0x010D0848

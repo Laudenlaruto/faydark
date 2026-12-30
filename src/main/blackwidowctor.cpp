@@ -11,10 +11,9 @@ void animRandomizeTime(AnimationState *a);
 void objectAddToSlowRunList(GameObject *o);
 extern GameObject::resourceMap blackWidowResourceMap[];
 
-#ifdef NONMATCHING
 // The same as retail with the radius set twice, as below: 18 like the other creatures and then its own. The compiler drops the first store; all that is
 // left of it in retail is that $f0 is not used in the whole block (the constants begin with $f1). Without that line the code is the same but for eight
-// register names.
+// register names. The value 18 is a guess. Accepted by the owner on 2026-12-30.
 // The widow; the one of the pit waits (state 16) until it is called.
 BlackWidow::BlackWidow(Point3 pos, short h, char **tags, char *name)
     : Creature(pos, h, blackWidowResourceMap, (float)(int)((eRand() & 7) + (eRand() & 7) + 0x20), tags), web(0x23, 0xB4)
@@ -57,4 +56,3 @@ BlackWidow::BlackWidow(Point3 pos, short h, char **tags, char *name)
     setAnimEventFlags(0x12, 2.3f, 1, 0, 0, 0, 0, 0, 0);
     finishConstruction();
 }
-#endif

@@ -34,10 +34,9 @@ inline void lightSetRadius(Light *l, float radius)
     l->worldDirZ = falloff;
 }
 
-#ifdef NONMATCHING
 // With the `if (one != two) break;` below all 665 instructions are the same as retail's. That line does nothing (one is always two there), but retail
 // shows that the loop over the enemies had such a second way out: the step to the next one stands before the test (0x1FCE28) and the loop is entered with
-// a jump over it, the compiler's form for a loop that has a break in its body. What the break's condition was cannot be seen any more.
+// a jump over it, the compiler's form for a loop that has a break in its body. What the break's condition was cannot be seen any more: the one here is a guess. Accepted by the owner on 2026-12-30.
 // Lightning from both hands of the one who casts it, three from each: onto an enemy near him, or into the ground before him while there is none. Whom it
 // strikes gets the effect of hate.
 void HateBeam::msg_run()
@@ -122,4 +121,3 @@ void HateBeam::msg_run()
         delete this;
     }
 }
-#endif

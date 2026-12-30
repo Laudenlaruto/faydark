@@ -527,9 +527,9 @@ int sceWrite(int fd, const void *buf, int size)
     return result;
 }
 
-#ifdef NONMATCHING
-/* Not matching: retail sets a saved register to 1 before the first call and compares cmd with it; a flag that is
-   1 and tested around the switch gives exactly that, but nothing in the code shows the test. */
+/* Retail sets a saved register to 1 before the first call and compares cmd with it; a flag that is
+   1 and tested around the switch gives exactly that, but nothing in the code shows the test: it is a guess.
+   Accepted by the owner on 2026-12-30. */
 int sceIoctl(int fd, int cmd, void *arg)
 {
     static int *ip0;
@@ -607,7 +607,6 @@ int sceIoctl(int fd, int cmd, void *arg)
     DeleteSema(sid);
     return result;
 }
-#endif
 
 int sceClose(int fd)
 {

@@ -10,10 +10,9 @@ void animRandomizeTime(AnimationState *a);
 void objectAddToSlowRunList(GameObject *o);
 extern GameObject::resourceMap smallSpiderResourceMap[];
 
-#ifdef NONMATCHING
 // The same as retail with the radius and the speed set twice, as below: first the radius of the other creatures, 18, then its own. The compiler drops the first stores; all that is
 // left of it in retail is that $f0 is not used in the whole block (the constants begin with $f1). Without them the code is the same but for eight
-// register names.
+// register names. The values set first are a guess. Accepted by the owner on 2026-12-30.
 SmallSpider::SmallSpider(Point3 pos, short h, char **tags) : Creature(pos, h, smallSpiderResourceMap, 1.0f, tags)
 {
     moveSpeed = 50.0f;
@@ -36,4 +35,3 @@ SmallSpider::SmallSpider(Point3 pos, short h, char **tags) : Creature(pos, h, sm
     objectAddToSlowRunList(this);
     finishConstruction();
 }
-#endif

@@ -1,6 +1,7 @@
 // srs/VIMatrix44: the 4x4 matrix's FPU code (the VU0 code is srs/VIMatrix44_2 and a few methods here,
 // all assembly in the original).
 #include "vimath.h"
+#include "vivect4_vu0.h"
 
 void VIMatrix44::Transpose()
 {
@@ -452,39 +453,28 @@ void VIMatrix44::Rotate(const VIQuat &q)
     row[3][0] = 0.0f;             row[3][1] = 0.0f;             row[3][2] = 0.0f;             row[3][3] = 1.0f;
 }
 
-#ifdef NONMATCHING
-// VU0 code in retail, whose blocks also hold an ordinary instruction (mfc1 $8), so these stay assembly. What they compute:
 void VIMatrix44::Mul(const VIMatrix44 &a, float f)
 {
-    for (int i = 0; i < 4; i++) {
-        row[i].x = a.row[i].x * f;
-        row[i].y = a.row[i].y * f;
-        row[i].z = a.row[i].z * f;
-        row[i].w = a.row[i].w * f;
-    }
+    ScaleVector(row[0], a.row[0], f);
+    ScaleVector(row[1], a.row[1], f);
+    ScaleVector(row[2], a.row[2], f);
+    ScaleVector(row[3], a.row[3], f);
 }
 
 // out += v * this, scaled by f
 void VIMatrix44::BlendAccum(const VIVect4 &v, float f, VIVect4 &out) const
 {
-    for (int i = 0; i < 4; i++) {
-        float s = v[i] * f;
-        out.x += row[i].x * s;
-        out.y += row[i].y * s;
-        out.z += row[i].z * s;
-        out.w += row[i].w * s;
-    }
+    AddScaledVector(out, row[0], v.x * f);
+    AddScaledVector(out, row[1], v.y * f);
+    AddScaledVector(out, row[2], v.z * f);
+    AddScaledVector(out, row[3], v.w * f);
 }
 
 // out += (v, 1) * this, scaled by f
 void VIMatrix44::BlendAccum(const VIVect3 &v, float f, VIVect4 &out) const
 {
-    for (int i = 0; i < 4; i++) {
-        float s = (i < 3 ? v[i] : 1.0f) * f;
-        out.x += row[i].x * s;
-        out.y += row[i].y * s;
-        out.z += row[i].z * s;
-        out.w += row[i].w * s;
-    }
+    AddScaledVector(out, row[0], v.x * f);
+    AddScaledVector(out, row[1], v.y * f);
+    AddScaledVector(out, row[2], v.z * f);
+    AddScaledVector(out, row[3], f);
 }
-#endif

@@ -1074,10 +1074,9 @@ void playerRecomputeWeight(int p)
     }
 }
 
-#ifdef NONMATCHING
-// Draft: it comes out exact, but only with a guess: `health` in the choice of the class's energy is set and never used. Retail (0x1a5838-0x1a587c) keeps the 0 of `base` alive up to
+// Exact with a guess: `health` in the choice of the class's energy is set and never used. Retail (0x1a5838-0x1a587c) keeps the 0 of `base` alive up to
 // the last test and compares with 4 from a register, so the last branch held one more statement when the compiler made the conditional moves;
-// which one, retail does not show.
+// which one, retail does not show. Accepted by the owner on 2026-12-30.
 // Works out from the attributes (the character's own
 // plus what the worn items give) what the creature gets: the bonus of each attribute, the maximum health, energy and weight,
 // the armour (statE); the current health and energy are cut to the new maximum.
@@ -1164,7 +1163,6 @@ void playerRecomputeAbilityModifiers(void)
             g->hp = g->hpv.maxHp;
     }
 }
-#endif
 
 // The rank player `p` has in the feat `featId` of its class's skill tree, 0 when it is unlearned or not in the tree.
 int playerGetFeatRank(int p, long long featId)

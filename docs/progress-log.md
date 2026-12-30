@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-30 (interactive): twelve functions the owner accepted
+- Matched (12): Invert__10VIMatrix44RC10VIMatrix44, __10VIMatrix44RC10VIMatrix44, Mul__10VIMatrix44RC10VIMatrix44f, BlendAccum__C10VIMatrix44RC7VIVect4fR7VIVect4, BlendAccum__C10VIMatrix44RC7VIVect3fR7VIVect4, Normalize__7VIVect4, msg_run__8HateBeam, playerRecomputeAbilityModifiers__Fv, __10BlackWidowG6Point3sPPcPc, __11SmallSpiderG6Point3sPPc, displayExits__C12MegatileInst, sceIoctl.
+- The first six use the VU0 blocks of libvu0 (vivect4_vu0.h). The blocks hold mfc1 or lq/sq too.
+- In the other six one statement is a guess. The comment above each function names it.
+
 ## 2026-12-30 (interactive): 43 engine functions with the EQOA decompilation as the model
 - Matched (43): SetDefOrbitPitchAngle__12VIWalkCameraf, Init__12VIWalkCameraRC7VIVect3T1R8VICameraR7VIScene, FindLeaf__C6VIZoneRC7VIVect3, _$_6VIZone, Collide__9VICollideR12VICollSphereR9VICapsule, NewFadeSprite__18VISpellEventDriverP12VISpellEvent, Init__16VIParticleSystemlP8VIRasteri, Destroy__20VIParticleDefinitionR8VIRasterR12VIDictionary, DestroyPool__t5VIMap2ZUiZi, DestroyPool__t10VIMultiMap2ZfZi, DestroyPool__t10VIMultiMap2ZfZ14VIEmitterEntry, Allocate__t6VIPool1Z19VIHSpriteAttachment, __9VICSprite, SetHair__9VICSpriteiiiR7VIScene, InitTextSlots__9VICSpriteR8VIRaster, ParseCSpritePlayList__10VIESFParseR9VICSprite, ParseRefMap__10VIESFParse, SetLevelSprite__11VILODSpriteiiR7VIScene, QueryEmitters__19VIStreamAudioSpriteR7VISceneRC10VIMatrix44R14VIEmitterQuery, Init__8VIRasterPviii, EndBillboards__8VIRaster, SetGSDithering__8VIRasteri, DrawPrimBufferPackVUNC__8VIRasteriiiUi, CalcSurfaceOffsets__9VISurface, ConstructDMAPacket__13VIEESurfCacheR9VISurfaceR17VIEESurfCacheInfoPP10_sceDmaTag, __static_initialization_and_destruction_0_01112B00, _GLOBAL_$I$_8VIRaster$ColorMatrix, _GLOBAL_$D$_8VIRaster$ColorMatrix, DrawTextInternal__10VIUIWindowPCUsiiRC10VIColor32FUi, BlitFrame__4VIUIG8VIVect2IT1G14VIUIFrameParam16VIAlphaBlendModefUc, Setup__12VIWndMessagePCUsT115VIMESSAGEPROMPTRC8VIVect2Ii, Ascii2Sjis__16VIIconDefinitionc, MoveCaretDown__9VIWndEdit, MoveCursor__9VIWndEditii, SetStringValue__9VIGUIPagePCcT1b, SetStringValue__9VIGUIPagePCcPCUsb, PostInit__20VIWndGenericRenderer, FilterTokens__FP4VIUIPCc, getBlock__Q24Base14BlockAllocatorUi, GiveTime__10TcpManagerUiUiUi, strFileOpen, ezNetCnfGetCombination, s_mp_outlen__Fii.
 - The model is https://github.com/DabDavis/eqoa-decomp at commit e803a6a, the last MIT revision. EverQuest Online Adventures has the same engine, built with ee-gcc 2.95.3. Later commits are AGPL: do not copy from them.
@@ -10,7 +15,6 @@ Newest first. One entry per working session / scheduled run.
 - Flush() and FlushDMABufferIfFull() moved to viraster_primbuffer.cpp: retail has them in front of the functions that call them.
 - config/extra.ld has the entry points of the VU1 microprograms. libtomcrypt-0.75 is assembled with the 2.9-ee assembler (config/cflags.txt).
 - Not taken: xmlParsePI, xmlParseCDSect, xmlParseSystemLiteral match only with about 180 dummy declarations in front of them. playPss matches only with a loop that never repeats and other forced forms.
-- Open for the owner: Invert, the copy constructor, Mul and two BlendAccum of VIMatrix44, and VIVect4::Normalize match, but their assembly blocks hold ordinary instructions too.
 
 ## 2026-12-30 (interactive): five functions with a loop that left no code
 - Matched (5): EnableAllLights__8VIRasteri, PostOpen__9VIObjFile, WriteBegin__9VIObjFileUsUsRUl, QueryVisibleActor__7VISceneiR8VISphereR12VISceneQuery, worldPlotRouteProcess__Fi.
