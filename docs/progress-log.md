@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): VIGUIObject::Render, VIGUIToggleButton::Render, QueryVisibleBySphere: small inline functions
+- Matched (3): Render__11VIGUIObjectf, Render__17VIGUIToggleButtonf, QueryVisibleBySphere__7VIWorldR19VISceneVisQueryVars.
+- VIGUIObject::Render, VIGUIToggleButton::Render: what is tested stands in small inline functions (HasTexture, HasTiles, HasMark). VIWorld::QueryVisibleBySphere: one `return -1` for both failures, with an inline function for the planes on top of the stack.
+
 ## 2026-12-29 (interactive): VICollide::Collide for a triangle; rewrites.py counts all nops
 - Matched (1): Collide__9VICollideR12VICollSphereiR7VIVect3N23.
 - VICollide::Collide (sphere, triangle): the radius is taken off the start distance before the end distance is tested. tools/rewrites.py counts runs of nops (objdump -z), without which it could not see that a form is exact.

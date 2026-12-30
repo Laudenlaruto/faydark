@@ -24,6 +24,7 @@ public:
 
     void Render(float time);
     void FillRectangle(const VIVect2I *corners, const VIColor32F *color, VIAlphaBlendMode mode);
+    bool HasTiles() const { return tileSet != -1; }
 
     char name[32];              // 0x00
     GUIType type;               // 0x20
@@ -59,11 +60,8 @@ public:
     VIColor32F background;      // 0x84
 };
 
-#ifdef NONMATCHING
-// 77/317, 309 aligned without registers: retail loads the texture from the stack again before each call.
-// 50 rows by exact comparison. It is not a question of types: the texture has no register in retail (the load before BlitRect stands without a store in front
-// of it). One more register is taken there: the station (t0) and its ui (t5) do not share one, as they do here. The 3 of `tileType == TILE_BOTH` is loaded
-// at the start of the block (0x01031568); with a variable for the blend mode, set before it, that load comes out, but nothing else changes.
+static inline bool HasTexture(const VIUIFrameParam::Part &part) { return part.texture != 0; }
+
 void VIGUIObject::Render(float time)
 {
     VIStation *station = (VIStation *)renderer->GetAppPtr();
@@ -114,34 +112,34 @@ void VIGUIObject::Render(float time)
     int atX = x + imageX;
     int atY = y + imageY;
     float opacity = alpha;
+    VIAlphaBlendMode mode = VIALPHABLEND_3;
     VIUI *ui = &station->ui;
-    if (tile.texture) {
+    if (HasTexture(tile)) {
         if (tileType == TILE_NONE) {
-            ui->BlitEx(tile.texture, VIVect2I(atX, atY), VIALPHABLEND_3, opacity, 0);
+            ui->BlitEx(tile.texture, VIVect2I(atX, atY), mode, opacity, 0);
         } else if (tileType == TILE_HORIZONTAL) {
             if (!barTexture)
-                ui->BlitHorz(VIVect2I(atX, atY), tile.texture, width, VIALPHABLEND_3, opacity, 0);
+                ui->BlitHorz(VIVect2I(atX, atY), tile.texture, width, mode, opacity, 0);
             else
-                ui->BlitBar("", VIColor32F(), VIVect2I(atX, atY), barTexture, tile.texture, width, VIALPHABLEND_3, opacity, 0, 1);
+                ui->BlitBar("", VIColor32F(), VIVect2I(atX, atY), barTexture, tile.texture, width, mode, opacity, 0, 1);
         } else if (tileType == TILE_VERTICAL) {
-            ui->BlitVert(VIVect2I(atX, atY), tile.texture, height, VIALPHABLEND_3, opacity, 0);
+            ui->BlitVert(VIVect2I(atX, atY), tile.texture, height, mode, opacity, 0);
         } else if (tileType == TILE_BOTH) {
-            ui->BlitRect(tile.texture, VIVect2I(atX, atY), VIVect2I(width, height), VIALPHABLEND_3, opacity);
+            ui->BlitRect(tile.texture, VIVect2I(atX, atY), VIVect2I(width, height), mode, opacity);
         }
-    } else if (tileSet != -1) {
+    } else if (HasTiles()) {
         if (width != -1 && height != -1)
             ui->BlitFillFrame(VIVect2I(atX, atY), VIVect2I(width, height), g_frameTiles[tileSet], g_tileTexIds[tileSet],
-                              VIALPHABLEND_3, 1.0f, 1);
+                              mode, 1.0f, 1);
     } else if (background.a > 0.001f) {
         VIVect2I corners[2];
         corners[0] = VIVect2I(atX, atY);
         corners[1] = VIVect2I(atX + width, atY + height);
-        FillRectangle(corners, &background, VIALPHABLEND_3);
+        FillRectangle(corners, &background, mode);
     } else {
         int picture = image;
         if (selected && selectedImage != -1)
             picture = selectedImage;
-        ui->Blit(picture, VIVect2I(atX, atY), VIALPHABLEND_3, 1.0f, 0);
+        ui->Blit(picture, VIVect2I(atX, atY), mode, 1.0f, 0);
     }
 }
-#endif

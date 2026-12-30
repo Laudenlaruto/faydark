@@ -1247,3 +1247,5 @@ inline of its own (`area(r)`).
 - Two labels on one case (case 0: case 1:) and two cases with the same code are not the same for the compiler: the registers of the rest of the function change (VIEESurfCache::CalcCacheInfo).
 
 - An instruction in the delay slot of a jump may come from in front of the test: a statement that the draft has inside the if stands before it (VICollide::Collide).
+
+- A tested field behind a small inline function (bool HasMark() const { return mark != 0; }) changes three things: the compiler does not know the field's value behind the test (no register shared with a constant), it loads the field again, and the jump counts as even, so that its delay slot is filled from the target (beqzl for beqz). VIGUIObject::Render, VIGUIToggleButton::Render.

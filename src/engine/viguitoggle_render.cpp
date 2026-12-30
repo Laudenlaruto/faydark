@@ -43,12 +43,11 @@ public:
 class VIGUIToggleButton : public VIGUIObject {
 public:
     void Render(float alpha);
+    bool HasMark() const { return mark != 0; }
 
     VIUITexId mark;             // 0x98
 };
 
-#ifdef NONMATCHING
-// 46/48: retail's last test has the end's first instruction in its delay slot.
 void VIGUIToggleButton::Render(float alpha)
 {
     if (renderer) {
@@ -60,10 +59,9 @@ void VIGUIToggleButton::Render(float alpha)
                 VIGUIObject::Render(1.0f);
                 int markX = x + offsetX;
                 int markY = y + offsetY;
-                if (toggle->GetToggleState() && mark)
+                if (toggle->GetToggleState() && HasMark())
                     ui->Blit(mark, VIVect2I(markX, markY));
             }
         }
     }
 }
-#endif

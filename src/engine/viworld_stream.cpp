@@ -116,23 +116,25 @@ int VIWorld::RenderByPortals(VISceneRendVars &vars)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 74/81: the centre's address and the answer of IsEmpty are in each other's register.
+// What the planes on top of the stack leave visible.
+static inline int QueryTop(VIWorld &world, VISceneVisQueryVars &vars)
+{
+    vars.clip->GetTop(vars.numCorners, &vars.corners, vars.numPlanes, &vars.planes);
+    return world.QueryVisible(vars);
+}
+
 int VIWorld::QueryVisibleBySphere(VISceneVisQueryVars &vars)
 {
     vars.world = this;
     VIBBox box;
-    if (IsEmpty())
-        return 0;
-    Enclose(box, vars.center, vars.radius);
-    if (vars.clip->PushBBox(box) < 0)
-        return -1;
-    vars.clip->GetTop(vars.numCorners, &vars.corners, vars.numPlanes, &vars.planes);
-    if (QueryVisible(vars) < 0)
-        return -1;
-    return vars.clip->Pop() < 0 ? -1 : 0;
+    if (!IsEmpty()) {
+        Enclose(box, vars.center, vars.radius);
+        if (vars.clip->PushBBox(box) < 0 || QueryTop(*this, vars) < 0)
+            return -1;
+        return vars.clip->Pop() < 0 ? -1 : 0;
+    }
+    return 0;
 }
-#endif
 
 int VIWorld::QueryVisibleWithPortals(VISceneVisQueryVars &vars)
 {
