@@ -1294,3 +1294,10 @@ inline of its own (`area(r)`).
     Without it the code after the slot has Europe's order of loads (stoneColumn early), but the USA build then has `mode` too early.
   - `Vehicle::getNewRotAndPos`: the pointer to `spin` is taken after the three additions, not before (retail adds through `this` and uses the pointer only for changeOrientation). Left: `up` is set too early.
   - `Player::drinkPotion`, `Web::run`, `wallAndObjectSteering`, `gameBuildCollisionPlanes`, `spawn`, `drawTrails`: Europe differs from the draft in the same instructions as the USA build, so the source differs, not the registers' luck.
+
+- **A function that was compiled just before counts**: behind a very short function the combine pass drops a sign extension that it keeps behind a long one. If only that differs, put the function where retail has it (fontPrintWrapCentered).
+- **The size of a loop decides whether a constant is moved out of it**: code that stands in an arm which leaves the loop counts as part of it. Put it behind the loop, reached by `break` (soundSetAmbientData: 258 instructions against 247).
+- **An array with an initialiser list and compound assignments** (`short colour[4] = { r, g, b, 0 }; colour[0] *= scale;`) give other registers than single stores and loads into locals (setDirLight).
+- **A row of calls whose results are not used** is a small function inlined with its result ignored (spawn: getVariableradius); the file then needs -finline-functions.
+- **The parameter itself may be the pointer that walks**, with a copy of its first value kept for later (spawn).
+- **A low-priority assignment goes to the first free issue slot of the first scheduler.** If it stands a call too early or too late, count the instructions of the block at that pass (build/ready.py prints the cycles): one more or one less, also one that leaves no code, moves it.

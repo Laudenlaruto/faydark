@@ -44,7 +44,8 @@ public:
 };
 
 #ifdef NONMATCHING
-// 243/245: of the three loads of the caster's place (0x01000390), retail does the first one first.
+// 246/249: of the three loads of the caster's place (0x01000390), retail does the first one first. With from.x = .., from.y = .., from.z = ..
+// all three stand in retail's order, but $f1 and $f2 are changed over (y must live longer than z in the first scheduling pass).
 int VISpellEffect::GetLastImpactTime(VIScene &scene, unsigned int castTime, int caster, int target, int targetCount, int *targets, int *result)
 {
     VISpellEventList &list = lists[0];

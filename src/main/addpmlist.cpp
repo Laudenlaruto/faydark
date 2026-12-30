@@ -41,6 +41,7 @@ float worldTestForbidden(_worldHeader *w, Point3 at, float radius);
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 inline Point3 operator-(const Point3 &a, const Point3 &b) { return Point3(a.x - b.x, a.y - b.y, a.z - b.z); }
 inline Point3 operator+(const Point3 &a, const Point3 &b) { return Point3(a.x + b.x, a.y + b.y, a.z + b.z); }
+inline Point3 operator*(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
 
 static inline float randomFraction()
 {
@@ -504,43 +505,33 @@ void doEntityDispatch(MTObjDef *o, int tile, delayedEntity *delayed, int *count,
     }
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 233 of 272 rows equal, same size: the order and registers of the two vector sums (retail reads the first sum's x back from the
-// stack, 0x269da0), and with them which of s6 and s7 holds the list.
 // Tries up to 50 random spots around pos (spread by b along the heading, then by a in a random direction) until one is
 // allowed, close to the ground and clear of other objects; found says whether one was.
 Point3 objectFindEmptySpotMonsterspawn(Point3 pos, int a, int b, int heading, int radius, char *found)
 {
-    float along = b;
-    float across = a;
-    float r = radius;
     Point3 spot;
-    Point3 off;
-    Point3 stray;
     int tries;
     for (tries = 0; tries < 50; tries++) {
         float s = isin(heading);
         float c = icos(heading);
-        float d = randomFraction() * along * 2.0f - along;
+        float d = randomFraction() * b * 2.0f - b;
+        Point3 off;
         off.x = s * d;
         off.y = c * d;
         off.z = 0.0f;
-        Point3 v = randomInSphere();
-        stray.x = v.x * across;
-        stray.y = v.y * across;
+        Point3 stray = randomInSphere() * a;
         stray.z = 0.0f;
         spot = pos + off + stray;
-        if (worldTestForbidden(world, spot, r) != 0.0f)
+        if (worldTestForbidden(world, spot, radius) != 0.0f)
             continue;
-        if (worldFindHeight(world, spot, r) - pos.z < 6.0f) {
+        if (worldFindHeight(world, spot, radius) - pos.z < 6.0f) {
             GameObject *list[128];
-            objectFindInBox(spot - Point3(r, r, 100000.0f), spot + Point3(r, r, 100000.0f), list, 128);
+            objectFindInBox(spot - Point3(radius, radius, 100000.0f), spot + Point3(radius, radius, 100000.0f), list, 128);
             int i;
             for (i = 0; list[i]; i++) {
                 if (list[i]->flags & 1)
                     continue;
-                float reach = radius + list[i]->radius;
-                if (distance2(&list[i]->pos, &spot) <= reach * reach)
+                if (distance2(&list[i]->pos, &spot) <= (radius + list[i]->radius) * (radius + list[i]->radius))
                     break;
             }
             if (!list[i])
@@ -551,7 +542,6 @@ Point3 objectFindEmptySpotMonsterspawn(Point3 pos, int a, int b, int heading, in
         *found = tries != 50;
     return spot;
 }
-#endif
 
 // How much room a monster of this name needs cleared around its spawn spot.
 int getClearradius(const char *name)
@@ -665,13 +655,21 @@ int getClearradius(const char *name)
 }
 #undef IS
 
-#ifdef NONMATCHING
-// NONMATCHING: 196 of 210 rows equal: retail copies `pos` before it reads name[0], and fills the delay slot of the test
-// before the tag loop.
+// Whether a monster of this name spawns with a variable radius: the scorpion, the beetles and the ant.
+int getVariableradius(const char *name)
+{
+    int variable = 0;
+    if (!strcasecmp(name, "scorpion") || !strcasecmp(name, "firebeetle") || !strcasecmp(name, "bbeetle")
+        || !strcasecmp(name, "ant") || !strcasecmp(name, "lbeetle"))
+        variable = 1;
+    return variable;
+}
+
 // Reads the monster name (and a parenthesised ';' separated list of tags) out of name, finds a free spot near pos and creates
 // the object there. A radius of -1 asks for the monster's own radius.
 void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, char **tags, int radius)
 {
+    char *full = name;      // the text as it was passed: name moves on through the list of tags
     char buf[256];
     char list[256];
     char out[16];
@@ -679,14 +677,15 @@ void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, cha
     if (name[0] != '(') {
         sscanf(name, "%[^,-]", buf);
     } else {
-        char *s = name + 1;
-        sscanf(s, "%[^,;-]", buf);
-        while (*s != ';' && *s != ')')
-            s++;
-        if (*s != ')') {
-        next:
-            s++;
-            char *e = s;
+        name++;
+        sscanf(name, "%[^,;-]", buf);
+        while (*name != ';' && *name != ')')
+            name++;
+        for (;;) {
+            if (*name == ')')
+                break;
+            name++;
+            char *e = name;
             int depth = 0;
             while (depth >= 0 && *e != ';') {
                 if (*e == '(')
@@ -697,13 +696,11 @@ void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, cha
             }
             if (depth == -1)
                 e--;
-            int n = e - s;
-            strncpy(list, s, n);
+            int n = e - name;
+            strncpy(list, name, n);
             list[n] = 0;
             pmlistptrs[pmlistptrsused++] = (char *)addpmlist(list);
-            s = e;
-            if (*s != ')')
-                goto next;
+            name = e;
         }
         tags = addpmlistptrscap();
     }
@@ -714,17 +711,14 @@ void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, cha
     }
     Point3 spot = objectFindEmptySpotMonsterspawn(pos, a, b, heading, radius, out);
     if (out[0] && (!filter || (userFilterFunction && userFilterFunction(buf)))) {
-        char *real = strstr(name, buf);
+        char *real = strstr(full, buf);
         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
         void *o = objectCreateByName(real, spot, (short)(eRandState >> 16), tags);
         if (o && *(float *)((char *)o + 0x1C) != (float)radius && variable) {
-            if (strcasecmp(buf, "scorpion") && strcasecmp(buf, "firebeetle") && strcasecmp(buf, "bbeetle")
-                && strcasecmp(buf, "ant"))
-                strcasecmp(buf, "lbeetle");
+            getVariableradius(buf);
         }
     }
 }
-#endif
 
 // Spawns the monsters a spawn point's tags describe: with probability "chance", between "countmin" and "countmax" of the types
 // listed by "type=" (a count of types, then each with an optional ';' list in parentheses and, after '-', the letters 'o'
@@ -883,16 +877,6 @@ void monsterSpawn(char **tags, Point3 pos, short heading, bool filter)
         }
         spawn(pos, radius, line, heading, found, filter, tags, clearRadius);
     }
-}
-
-// Whether a monster of this name spawns with a variable radius: the scorpion, the beetles and the ant.
-int getVariableradius(const char *name)
-{
-    int variable = 0;
-    if (!strcasecmp(name, "scorpion") || !strcasecmp(name, "firebeetle") || !strcasecmp(name, "bbeetle")
-        || !strcasecmp(name, "ant") || !strcasecmp(name, "lbeetle"))
-        variable = 1;
-    return variable;
 }
 
 DynLevel dynlevels[16];

@@ -1133,13 +1133,13 @@ void gameInitPostFrontend()
     HUDInit();
 }
 
-#ifdef NONMATCHING
-// The sideways parts of vectors: the height stays as it is.
+// The sideways parts of vectors: the height stays as it is. The ones with `out` may write over what they read.
 inline Point3 scaleFlat(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z); }
 inline Point3 addFlat(const Point3 &a, const Point3 &b) { return Point3(a.x + b.x, a.y + b.y, a.z); }
-inline void moveFlat(Point3 &a, const Point3 &b) { a.x += b.x; a.y += b.y; }
-inline void normalizeFlat(Point3 &a) { float s = 1.0f / sqrtf(a.x * a.x + a.y * a.y); a.x *= s; a.y *= s; }
-// Draft, 63 of 81: only the numbers of six float registers differ.
+inline void scaleFlat(Point3 &out, const Point3 &a, float s) { out.x = a.x * s; out.y = a.y * s; out.z = a.z; }
+inline void addFlat(Point3 &out, const Point3 &a, const Point3 &b) { out.x = a.x + b.x; out.y = a.y + b.y; out.z = a.z; }
+inline void normalizeFlat(Point3 &a) { scaleFlat(a, a, 1.0f / sqrtf(a.x * a.x + a.y * a.y)); }
+
 // Builds the flat collision planes of the view for the camera at worldCameraPos looking at a point at the
 // height of `eye`: each of the four side planes of the frustum becomes its horizontal normal and the point where it meets the
 // eye's height, pushed 60 units out.
@@ -1151,10 +1151,9 @@ void gameBuildCollisionPlanes(Point3 *eye)
         gameFlatCollideNormals[i].z = 0.0f;
         normalizeFlat(gameFlatCollideNormals[i]);
         gameFlatCollidePoints[i] = addFlat(worldCameraPos, scaleFlat(gameFlatCollideNormals[i], (worldCameraPos.z - eye->z) * (worldFrustum[i].c / sqrtf(1.0f - worldFrustum[i].c * worldFrustum[i].c))));
-        moveFlat(gameFlatCollidePoints[i], scaleFlat(gameFlatCollideNormals[i], 60.0f));
+        addFlat(gameFlatCollidePoints[i], gameFlatCollidePoints[i], scaleFlat(gameFlatCollideNormals[i], 60.0f));
     }
 }
-#endif
 
 // Lists the living players (and, among them, the ones on this machine) in playersAlive / localPlayersAlive.
 void enumerateAlivePlayers()

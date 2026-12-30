@@ -812,9 +812,6 @@ void runAmbient(void)
     }
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 29 lines differ in an aligned comparison (worker 3 counts retail's size and 263 of 330 in place). Left: $s5 and $s7 are changed over
-// (the flag `anims` and the base of the table), and what stands in $v1 at the first test of line[0].
 extern "C" int sscanf(const char *s, const char *format, ...);
 extern "C" char *strchr(const char *s, int c);
 extern "C" char *strstr(const char *s, const char *find);
@@ -848,10 +845,9 @@ void soundSetAmbientData(char *data)
     for (int i = 0; data[i]; i++)
         data[i] = TOLOWER(data[i]);
     while (*data) {
-        if (pending)
-            pending = 0;
-        else
+        if (!pending)
             data = soundReadLine(data, line);
+        pending = 0;
         if (line[0] == ';')
             continue;
         if (strchr(line, '-')) {
@@ -868,8 +864,8 @@ void soundSetAmbientData(char *data)
         ambientGroup[nmAmbientGroups].timer = (int)((ambientGroup[nmAmbientGroups].minTime
             + (int)(eRandState >> 16) * (1.0f / 65536.0f)
               * (ambientGroup[nmAmbientGroups].maxTime - ambientGroup[nmAmbientGroups].minTime)) * 60.0f);
-        int anims = 0;
         int sounds = 0;
+        int anims = 0;
         int named = 0;
         for (;;) {
             data = soundReadLine(data, line);
@@ -888,15 +884,14 @@ void soundSetAmbientData(char *data)
                 ambientGroup[nmAmbientGroups].sounds[sounds].played = 0;
                 sounds++;
             } else {
-                pending = 1;
-                ambientGroup[nmAmbientGroups].nmSounds = sounds;
-                nmAmbientGroups++;
                 break;
             }
         }
+        pending = 1;                // this line starts the next group
+        ambientGroup[nmAmbientGroups].nmSounds = sounds;
+        nmAmbientGroups++;
     }
 }
-#endif
 
 // Starts the next part of every stream that is done with the one before.
 bool runStreamQueing(void)

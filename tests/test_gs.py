@@ -59,7 +59,7 @@ def test_piece_names_are_case_insensitively_unique():
 
 def test_decompiled_run_removes_intervening_segment_boundaries():
     pieces = [(0, "code"), (12, "code"), (16, "code"), (24, "code")]
-    runs = [(8, 16, "decomp/example", "src/example.cpp", ["example"])]
+    runs = [(8, 16, "decomp/example", "src/example.cpp", ["example"], 8)]
 
     assert apply_decompiled(pieces, runs) == [
         (0, "code"),

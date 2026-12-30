@@ -1,5 +1,6 @@
 // Web::run (main/Web), on its own.
 #define WEB_USER                // Web in full
+#define WEBTRAP_CTOR            // WebTrap's constructors
 #include "webstrand.h"
 #include "gameobject.h"
 #include "creature.h"
@@ -19,35 +20,33 @@ inline float distance2(const Point3 &a, const Point3 &b)
     return sqrtf(dx * dx + dy * dy);
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 277 of 278, same size, frame and registers. Left: retail takes the address of the argument's copy (sp+0x10, 0x20e0ac) before that of
-// `from`. The writes of f38 in both arms give `now` its eighth use, and with it $s2 (retail has them merged at 0x20e3e0). With plain `from`
-// for `*here` the order of the two addresses is retail's, but GCSE then keeps this+0x10 in two registers: one for the
-// block copies, one for the loads in distance2 (52 rows).
+// The test for a dead creature is written in full, with target.first and the bit 0x20 that are known to be true there: retail tests both bits
+// again in one step (0x28), and the guard leaves its trace in the block behind it, where this+0x10 stays in one register (0x20e0b0). The same
+// three-part condition stands in blackwidowrun.cpp and spiderqueenrun.cpp.
 // It flies on, three steps a frame; on the ground, or at something that is no creature, it becomes a trap. Whom it catches it pulls to p until it tears.
 void Web::run(Point3 p, int now)
 {
     if (now < f2C) {
         if (!f0C) {
-            int i = 0;
-            Point3 *here = &from;
-            for (; i < 3; i++) {
+            for (int i = 0; i < 3; i++) {
                 from.x += to.x * (1.0f / 60.0f);
                 from.y += to.y * (1.0f / 60.0f);
                 from.z += to.z * (1.0f / 60.0f);
                 if (from.z <= worldFindHeight(world, from, 5.0f)) {
-                    new (blockAlloc(sizeof(WebTrap))) WebTrap(p, *here);
+                    new (blockAlloc(sizeof(WebTrap))) WebTrap(p, from);
                     breakWeb();
                     break;
                 }
                 if (target.first) {
                     if (((GameObject *)target.first->object)->flags & 0x20) {
-                        if (((Creature *)target.first->object)->slideSpeed > 0.0f || (((GameObject *)target.first->object)->flags & 0x28) == 0x28) {
+                        if (((Creature *)target.first->object)->slideSpeed > 0.0f) {
+                            breakWeb();
+                        } else if (target.first && (((GameObject *)target.first->object)->flags & 0x20) && (((GameObject *)target.first->object)->flags & 8)) {
                             breakWeb();
                         } else {
                             Point3 at = ((GameObject *)target.first->object)->pos;
                             at.z += ((GameObject *)target.first->object)->height * 0.5f;
-                            if (distance2(at, *here) < ((GameObject *)target.first->object)->radius) {
+                            if (distance2(at, from) < ((GameObject *)target.first->object)->radius) {
                                 f0C = true;
                                 f2C = pad34 + now;
                                 active = 5;
@@ -55,7 +54,7 @@ void Web::run(Point3 p, int now)
                             }
                         }
                     } else {
-                        new (blockAlloc(sizeof(WebTrap))) WebTrap(p, *here);
+                        new (blockAlloc(sizeof(WebTrap))) WebTrap(p, from);
                         breakWeb();
                         break;
                     }
@@ -74,12 +73,9 @@ void Web::run(Point3 p, int now)
             from = ((GameObject *)target.first->object)->pos;
             from.z += ((GameObject *)target.first->object)->height * 0.5f;
             if (f38 < now && (((GameObject *)target.first->object)->flags & 0x40) && ((Player *)target.first->object)->action == PLAYER_ATTACKING) {
-                if (--active) {
-                    f38 = now + 30;
-                } else {
+                if (!--active)
                     breakWeb();
-                    f38 = now + 30;
-                }
+                f38 = now + 30;
             }
         } else if (f0C) {
             breakWeb();
@@ -100,4 +96,3 @@ void Web::run(Point3 p, int now)
         }
     }
 }
-#endif

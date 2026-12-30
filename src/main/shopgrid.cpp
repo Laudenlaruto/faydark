@@ -128,10 +128,12 @@ inline void clearMenu(screenStruct *s)
     s->slide = 0;
 }
 
-// Draft, 1273 of 1280 with an empty debug macro between msgInvItemSetAttributes and msgInventoryGridDropItem (retail keeps the store of
-// `mode`, 0x128c, between those two calls; without the macro it goes above both). Left: retail reads s->stoneColumn before that store.
-// In retail's order after the first scheduling pass the column and the setting of `mode` have changed places: the column must have been worth more
-// there (a step more behind it), or `mode` waited for something in the block. 28 more forms of the call and of the place of `mode = 2` change nothing.
+// Draft: only the few instructions around msgInventoryGridDropItem in the stone-combining branch differ. The empty macro there is a stand-in,
+// not the cause: the beta has the same order as retail. sched1 puts "mode = 2" (lowest priority) in the first free issue slot; ours has one
+// free just before msgInvItemSetAttributes (24 insns ahead of a0 = p), retail has none. So the original has one more insn in that block when
+// sched1 runs, one that leaves no code. With such an insn (tried with an asm, which is no source) the whole function is identical.
+// A copy into a variable that lives on (`helped = done;`, which is nonsense) gives everything but one store to the stack that retail has not.
+// Tried without the macro: 1868 single rewrites and 31043 pairs of them near this branch.
 // Runs the item grid of a screen of player `p` for a frame. `mode`: 0 buying, 1 selling, 2 the inventory, 3 the inventory while a
 // stone is chosen that is to be worked into the item picked next; `side` is the half of the screen. The cell under the mouse is what
 // the buttons act on.
@@ -394,7 +396,7 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                             if (!done)
                                 return;
                             msgInvItemSetAttributes(p, s->tab, combineTable[k].text[it->entry->category], &((PlayerPages *)&player[p])->pages[s->tab].items[it->pad22]);
-                            do {} while (0);        // a debug macro that is empty here
+                            do {} while (0);        // stand-in, see above
                             msgInventoryGridDropItem(p, s->stone->pad22, s->stone->entry->category, s->stoneColumn, s->stoneRow, side, 2);
                             mode = 2;
                             playerRecomputeWeight(p);

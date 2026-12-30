@@ -14143,3 +14143,10 @@ SetT2 src/lib/sce/timer.c
 CMP_ComputeExtendedGCD src/lib/bsafe/cmpmod.c
 CMP_UpdateCoefficients src/lib/bsafe/cmpmod.c
 KIT_PKCS_RSAMultiPrimeAddInfo src/lib/bsafe/kit_rsa.c
+setDirLight__Fsssssfb src/main/setdirlight.cpp
+spawn__FG6Point3iisPcbPPci src/main/addpmlist.cpp
+objectFindEmptySpotMonsterspawn__FG6Point3iiiiPc src/main/addpmlist.cpp
+fontPrintWrapCentered__FiiPciiii src/main/fontstringsize.cpp
+soundSetAmbientData__FPc src/main/sound.cpp
+gameBuildCollisionPlanes__FP6Point3 src/main/drawcharactercallback.cpp
+run__3WebG6Point3i src/main/webrun.cpp

@@ -39,6 +39,8 @@ public:
 #ifdef NONMATCHING
 // 328/334: only the registers in which spilled values are loaded, from 0x30C on: retail is one further in their rotation, so one more
 // value was loaded before that and not needed in the end. The order of the two addresses at 0x344 follows from it.
+// Found: that value is current.cell[0] or current.grid[0], used once more behind the loop over kept[] (0x2F4 to 0x30C) and written back
+// unchanged, which the reload pass takes out. `current.cell = current.cell;` there gives all 337, but nobody writes that: not used.
 // 61 forms of `single` (int, bool, a member function with one to three returns, the other sense, a switch that is always 1): none better.
 static inline int Differ(const VIVect2I &a, const VIVect2I &b) { return a.x != b.x || a.y != b.y; }
 

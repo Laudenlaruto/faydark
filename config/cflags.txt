@@ -12,6 +12,7 @@
 # Game code (src/main/): the global flags. The original was built with -finline-functions: in retail every unit has its small functions after its
 # static initialiser, and those defined above a caller are expanded in it. It is set for the files that hold a whole unit in the original's order.
 src/main/inventoryload.cpp  -finline-functions
+src/main/addpmlist.cpp  -finline-functions
 src/main/shopdaemon.cpp  -finline-functions
 src/main/displayquestinfo.cpp  -finline-functions
 # drawNewestQuickSpellMenu: the slot of the call behind the address of emptySpell is empty (0x1c5788), so the assembler did not know the size of it.

@@ -4,7 +4,11 @@
 #include "vec.h"
 
 #ifdef NONMATCHING
-// 336 of 340: the height that is added to from.z the second time stands in f1 and f0, ours in f2 and f1.
+// 336 of 340: at the second `from.z += 13.0f` (0x00108874..0x001088A8) retail has f1 and f0, ours f2 and f1; the European build differs in the same way.
+// Cause: local-alloc keeps from.z out of f0, the register of the first step of the minimum, because the two stand next to each other. Retail's code comes
+// out when one of the two is a variable that is set in more than one place of the function, so that global-alloc places it. Which one is not known.
+// FAKEMATCH: `float z;` with `z = from.z; z += 13.0f; from.z = z;` for both `from.z += 13.0f` is exact in both builds; so is sharing the variable with
+// dir.x, dir.y, steer.x or steer.y.
 float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who, GameObject **hit, int a, int b);
 
 inline float nearer(float a, float b) { return b < a ? b : a; }

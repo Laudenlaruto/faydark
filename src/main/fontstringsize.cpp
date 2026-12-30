@@ -158,63 +158,6 @@ static inline char *nextChar(char *p)
     return p;
 }
 
-#ifdef NONMATCHING
-// Prints `n` characters of text centred on cx.
-static inline void printCentred(int cx, int y, char *text, int n)
-{
-    unsigned short buf[0x400];
-    int x = cx - (_fontStringSize(curFont, text, n) >> 1);
-    ustrcpy(buf, text);
-    _fontPrintu(x, y, buf, n);
-}
-
-// Draft, 151/154 aligned: only the test in the Japanese branch is left. Retail extends the character for it (`sll v1,a0,24` at 0x174130, then
-// `movn s2,v0,v1`), ours tests the loaded byte itself (combine drops the extension; it keeps the `andi` of the 16-bit version, fontPrintWrapCenteredu).
-// About 100 forms of nextChar and of the branch tried.
-// Prints the text word-wrapped to maxWidth, every line centered on cx, lineHeight apart; a line is only drawn when its y
-// is between clipTop and clipBottom. Returns the height used.
-int fontPrintWrapCentered(int cx, int y, char *text, int maxWidth, int clipTop, int clipBottom, int lineHeight)
-{
-    int startY = y;
-    char *p = text;
-    char *lineStart = text;
-    int lineWidth = 0;
-    while (*p) {
-        char *e;
-        if (language == 5) {
-            e = nextChar(p);
-        } else {
-            e = p;
-            while (*e && *e != ' ' && *e != '\n')
-                e++;
-            if (*e == ' ')
-                e++;
-        }
-        int w = _fontStringSize(curFont, p, e - p);
-        int total = lineWidth + w;
-        if (total >= maxWidth) {
-            if (clipTop < y && y < clipBottom)
-                printCentred(cx, y, lineStart, p - lineStart);
-            lineStart = p;
-            y += lineHeight;
-            total = w;
-        }
-        lineWidth = total;
-        if (*e == '\n') {
-            lineWidth += 1000000;
-            e++;
-        }
-        p = e;
-    }
-    if (lineStart < p) {
-        if (clipTop < y && y < clipBottom)
-            printCentred(cx, y, lineStart, p - lineStart);
-        y += lineHeight;
-    }
-    return y - startY;
-}
-#endif
-
 extern unsigned short *vifDirectQWordCount;     // the DIRECT size word of the open VIF packet
 extern int engineScissory1;
 extern int engineScissory2;
@@ -532,7 +475,7 @@ static inline void printCentred(int cx, int y, unsigned short *text, int n)
 }
 
 // Exact with the empty `do {} while (0);` behind `startY = y`, as in fontPrintWrapu.
-// The 16-bit text version of fontPrintWrapCentered above. Prints `text` word-wrapped to
+// The 16-bit text version of fontPrintWrapCentered below. Prints `text` word-wrapped to
 // `maxWidth` pixels with every line centred on `cx`, lines `lineHeight` apart; only the lines between clipTop and
 // clipBottom are drawn. Returns the height used.
 int fontPrintWrapCenteredu(int cx, int y, unsigned short *text, int maxWidth, int clipTop, int clipBottom, int lineHeight)
@@ -577,6 +520,59 @@ int fontPrintWrapCenteredu(int cx, int y, unsigned short *text, int maxWidth, in
     return y - startY;
 }
 
+// fontPrintWrapCentered stands here as in retail (0x1740C0 behind 0x173E80). Behind a very short function (fontPrintu) GCC drops the sign extension
+// of the character in the Japanese branch: what it knows about a loaded value depends on the length of the function compiled just before.
+// Prints `n` characters of text centred on cx.
+static inline void printCentred(int cx, int y, char *text, int n)
+{
+    unsigned short buf[0x400];
+    int x = cx - (_fontStringSize(curFont, text, n) >> 1);
+    ustrcpy(buf, text);
+    _fontPrintu(x, y, buf, n);
+}
+
+// Prints the text word-wrapped to maxWidth, every line centered on cx, lineHeight apart; a line is only drawn when its y
+// is between clipTop and clipBottom. Returns the height used.
+int fontPrintWrapCentered(int cx, int y, char *text, int maxWidth, int clipTop, int clipBottom, int lineHeight)
+{
+    int startY = y;
+    char *p = text;
+    char *lineStart = text;
+    int lineWidth = 0;
+    while (*p) {
+        char *e;
+        if (language == 5) {
+            e = nextChar(p);
+        } else {
+            e = p;
+            while (*e && *e != ' ' && *e != '\n')
+                e++;
+            if (*e == ' ')
+                e++;
+        }
+        int w = _fontStringSize(curFont, p, e - p);
+        int total = lineWidth + w;
+        if (total >= maxWidth) {
+            if (clipTop < y && y < clipBottom)
+                printCentred(cx, y, lineStart, p - lineStart);
+            lineStart = p;
+            y += lineHeight;
+            total = w;
+        }
+        lineWidth = total;
+        if (*e == '\n') {
+            lineWidth += 1000000;
+            e++;
+        }
+        p = e;
+    }
+    if (lineStart < p) {
+        if (clipTop < y && y < clipBottom)
+            printCentred(cx, y, lineStart, p - lineStart);
+        y += lineHeight;
+    }
+    return y - startY;
+}
 
 // Ends the font drawing: puts the full-screen scissor back if one was set, patches the DMA sizes
 // of the open packet (the DIRECT size, the REGLIST loop count and the tag word, closed as in modelEndPacket) and queues
