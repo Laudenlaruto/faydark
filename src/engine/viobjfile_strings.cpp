@@ -7,33 +7,30 @@ extern "C" unsigned int strlen(const char *s);
 extern int VIEndian[];
 void VIBufferSwap(int size, unsigned char *data);
 
-static void SwapHeader(VIObjHeader &header, int endian)
+static inline void SwapHeader(VIObjFile &file, int endian)
 {
     if (endian != 1) {
-        VIBufferSwap(4, (unsigned char *)&header.magic);
-        VIBufferSwap(4, (unsigned char *)&header.numObjects);
-        VIBufferSwap(4, (unsigned char *)&header.fileType);
-        VIBufferSwap(8, (unsigned char *)&header.first);
-        VIBufferSwap(8, (unsigned char *)&header.directory);
+        VIBufferSwap(4, (unsigned char *)&file.header.magic);
+        VIBufferSwap(4, (unsigned char *)&file.header.numObjects);
+        VIBufferSwap(4, (unsigned char *)&file.header.fileType);
+        VIBufferSwap(8, (unsigned char *)&file.header.first);
+        VIBufferSwap(8, (unsigned char *)&file.header.directory);
     }
 }
 
-#ifdef NONMATCHING
-// 74/77: retail sets the header's address again when it does not swap.
 int VIObjFile::WriteFileHeader(int restore)
 {
     long position = file.Tell();
     if (position)
         file.Seek(0, VIFile::SEEK_BEGIN);
     int endian = VIEndian[0];
-    SwapHeader(header, endian);
+    SwapHeader(*this, endian);
     file.Write(&header, sizeof(header));
-    SwapHeader(header, endian);
+    SwapHeader(*this, endian);
     if (restore)
         file.Seek(position, VIFile::SEEK_BEGIN);
     return 0;
 }
-#endif
 
 int VIObjFile::ReadFileHeader(int restore)
 {
@@ -41,7 +38,7 @@ int VIObjFile::ReadFileHeader(int restore)
     if (position)
         file.Seek(0, VIFile::SEEK_BEGIN);
     file.Read(&header, sizeof(header));
-    SwapHeader(header, VIEndian[0]);
+    SwapHeader(*this, VIEndian[0]);
     if (restore)
         file.Seek(position, VIFile::SEEK_BEGIN);
     return 0;

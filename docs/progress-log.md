@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): VIObjFile::WriteFileHeader: the swap works on the file object
+- Matched (1): WriteFileHeader__9VIObjFilei.
+- VIObjFile::WriteFileHeader: the swap of the header works on the file object, not on the header.
+
 ## 2026-12-29 (interactive): VIRaster::ReleaseSurface: the name is asked by an inline function
 - Matched (1): ReleaseSurface__8VIRasteriR12VIDictionary.
 - VIRaster::ReleaseSurface: whether the surface has a name is asked by a small inline function (HasId).

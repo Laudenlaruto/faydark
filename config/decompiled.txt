@@ -14007,3 +14007,4 @@ Render__11VIGUIObjectf src/engine/viguiobject_render.cpp
 Render__17VIGUIToggleButtonf src/engine/viguitoggle_render.cpp
 QueryVisibleBySphere__7VIWorldR19VISceneVisQueryVars src/engine/viworld_stream.cpp
 ReleaseSurface__8VIRasteriR12VIDictionary src/engine/viraster_release.cpp
+WriteFileHeader__9VIObjFilei src/engine/viobjfile_strings.cpp

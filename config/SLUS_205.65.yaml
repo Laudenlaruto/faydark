@@ -3543,9 +3543,8 @@ segments:
       - [0x42B5C8, cpp, decomp/vicsffile_3306]  # decompiled, see config/decompiled.txt
       - [0x42B5D8, asm, srs/VIObjFile]  # 1 funcs
       - [0x42B718, cpp, decomp/viobjfile_append_3307]  # decompiled, see config/decompiled.txt
-      - [0x42BB20, asm, srs/VIObjFile_2]  # 1 funcs
-      - [0x42BC58, cpp, decomp/viobjfile_strings_3308]  # decompiled, see config/decompiled.txt
-      - [0x42BD30, asm, srs/VIObjFile_3]  # 1 funcs
+      - [0x42BB20, cpp, decomp/viobjfile_strings_3308]  # decompiled, see config/decompiled.txt
+      - [0x42BD30, asm, srs/VIObjFile_2]  # 1 funcs
       - [0x42BF50, cpp, decomp/viobjfile_nesting_3309]  # decompiled, see config/decompiled.txt
       - [0x42C2F0, cpp, decomp/viobjfile_strings_3310]  # decompiled, see config/decompiled.txt
       - [0x42C3B8, cpp, decomp/viobjfile_nesting_3311]  # decompiled, see config/decompiled.txt

@@ -1249,3 +1249,5 @@ inline of its own (`area(r)`).
 - An instruction in the delay slot of a jump may come from in front of the test: a statement that the draft has inside the if stands before it (VICollide::Collide).
 
 - A tested field behind a small inline function (bool HasMark() const { return mark != 0; }) changes three things: the compiler does not know the field's value behind the test (no register shared with a constant), it loads the field again, and the jump counts as even, so that its delay slot is filled from the target (beqzl for beqz). VIGUIObject::Render, VIGUIToggleButton::Render.
+
+- Retail computes a member's address again in one arm only: the inline function takes the object (or is a member function), not a reference to the member (VIObjFile::WriteFileHeader).
