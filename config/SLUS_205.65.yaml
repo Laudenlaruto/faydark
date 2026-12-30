@@ -3446,11 +3446,10 @@ segments:
       - [0x419AE8, cpp, decomp/vicollide_collidebuffer_3211]  # decompiled, see config/decompiled.txt
       - [0x419F60, cpp, decomp/vicollide_buffers_3212]  # decompiled, see config/decompiled.txt
       - [0x41A680, cpp, decomp/vicollide_collidebuffer_3213]  # decompiled, see config/decompiled.txt
-      - [0x41AAF8, asm, srs/VICollide]  # 1 funcs
-      - [0x41AE68, cpp, decomp/vicollide_shapes_3214]  # decompiled, see config/decompiled.txt
-      - [0x41B9B0, asm, srs/VICollide_2]  # 1 funcs
+      - [0x41AAF8, cpp, decomp/vicollide_shapes_3214]  # decompiled, see config/decompiled.txt
+      - [0x41B9B0, asm, srs/VICollide]  # 1 funcs
       - [0x41BD90, cpp, decomp/vicollide_shapes_3215]  # decompiled, see config/decompiled.txt
-      - [0x41C660, asm, srs/VICollide_3]  # 1 funcs
+      - [0x41C660, asm, srs/VICollide_2]  # 1 funcs
       - [0x41CA28, cpp, decomp/vicollide_queries_3216]  # decompiled, see config/decompiled.txt
       - [0x41D0A0, cpp, decomp/vicollide_querybuffer_3217]  # decompiled, see config/decompiled.txt
       - [0x41D4E8, cpp, decomp/vicollide_debug_3218]  # decompiled, see config/decompiled.txt

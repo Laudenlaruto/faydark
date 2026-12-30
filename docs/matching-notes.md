@@ -1245,3 +1245,5 @@ inline of its own (`area(r)`).
 - Two saved registers swapped: one of the variables is used once more in retail where no code remains of it, for instance a further case with the same code as the default (VIWndSplash::OnMessage). Retail goes past a later test after each call that settles it: the part is an inline function which returns there. Only the zero check remains of a remainder: the divisor stands in a variable.
 
 - Two labels on one case (case 0: case 1:) and two cases with the same code are not the same for the compiler: the registers of the rest of the function change (VIEESurfCache::CalcCacheInfo).
+
+- An instruction in the delay slot of a jump may come from in front of the test: a statement that the draft has inside the if stands before it (VICollide::Collide).

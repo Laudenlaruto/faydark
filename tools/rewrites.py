@@ -71,7 +71,7 @@ def addresses():
 addresses.table = {}
 def our_code(obj):
     """an unlinked object's instructions, the same way: whatever has a relocation loses its immediate"""
-    r = subprocess.run([f"{match.BIN}objdump", "-dr", "-m", "mips:5900", "--no-show-raw-insn", str(obj)], capture_output=True, text=True); out = []; raw = ""; his = {}; A = addresses()
+    r = subprocess.run([f"{match.BIN}objdump", "-dr", "-z", "-m", "mips:5900", "--no-show-raw-insn", str(obj)], capture_output=True, text=True); out = []; raw = ""; his = {}; A = addresses()
     for l in r.stdout.splitlines():
         m = re.search(r"R_MIPS_(\w+)\s+(\S+)", l)
         if m:

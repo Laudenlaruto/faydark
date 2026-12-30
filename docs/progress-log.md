@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): VICollide::Collide for a triangle; rewrites.py counts all nops
+- Matched (1): Collide__9VICollideR12VICollSphereiR7VIVect3N23.
+- VICollide::Collide (sphere, triangle): the radius is taken off the start distance before the end distance is tested. tools/rewrites.py counts runs of nops (objdump -z), without which it could not see that a form is exact.
+
 ## 2026-12-29 (interactive): OnDrawSelf of VIWndGenericRenderer, VIEESurfCache::CalcCacheInfo
 - Matched (2): OnDrawSelf__20VIWndGenericRenderer, CalcCacheInfo__13VIEESurfCacheR9VISurfaceR17VIEESurfCacheInfo.
 - VIWndGenericRenderer::OnDrawSelf reads ready through an accessor. VIEESurfCache::CalcCacheInfo: the two 32-bit formats have a case each with the same code, and the key is set last.

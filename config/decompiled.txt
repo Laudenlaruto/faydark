@@ -14002,3 +14002,4 @@ ProcessScreen62__10VIWndMcErriii src/engine/viwndmcerr_static.cpp
 LoadSRSServer__Fv src/engine/srsserver.cpp
 OnDrawSelf__20VIWndGenericRenderer src/engine/viwndgenericrenderer_pages.cpp
 CalcCacheInfo__13VIEESurfCacheR9VISurfaceR17VIEESurfCacheInfo src/engine/vieesurfcache_cache.cpp
+Collide__9VICollideR12VICollSphereiR7VIVect3N23 src/engine/vicollide_shapes.cpp

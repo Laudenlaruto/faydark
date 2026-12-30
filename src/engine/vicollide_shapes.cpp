@@ -4,8 +4,6 @@
 #define VIPLANE_CTOR
 #include "vicollide.h"
 
-#ifdef NONMATCHING
-// 218/220: where `to` is not negative, retail has bc1f with the next subtraction in the slot (0x010943E4), ours bc1fl to the return.
 int VICollide::Collide(VICollSphere &sphere, int material, VIVect3 &a, VIVect3 &b, VIVect3 &c)
 {
     VIPlane plane;
@@ -16,8 +14,8 @@ int VICollide::Collide(VICollSphere &sphere, int material, VIVect3 &a, VIVect3 &
             float from = sphere.p0.Dot(plane.n) + plane.d;
             if (from > 0.0f) {
                 float to = sphere.p1.Dot(plane.n) + plane.d - sphere.radius;
+                from -= sphere.radius;
                 if (to < 0.0f) {
-                    from -= sphere.radius;
                     if (from != to) {
                         float t = from / (from - to);
                         if (t < sphere.hitTime) {
@@ -59,7 +57,6 @@ int VICollide::Collide(VICollSphere &sphere, int material, VIVect3 &a, VIVect3 &
     }
     return hit;
 }
-#endif
 
 // The edge between two points: a line against a cylinder, then the first point.
 int VICollide::Collide(VICollSphere &sphere, VIVect3 &a, VIVect3 &b)
