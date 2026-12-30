@@ -5812,8 +5812,7 @@ segments:
       - [0x684AB0, cpp, decomp/t1_lib_5439]  # decompiled, see config/decompiled.txt
       - { start: 0x684B40, type: data, name: srs/data_unk_012FE300, linker_section_order: .text }  # 1 objects
       - [0x684C28, cpp, decomp/time_mi_5440]  # decompiled, see config/decompiled.txt
-      - [0x684D48, asm, srs/time_mi_export]  # 1 funcs
-      - { start: 0x685520, type: data, name: srs/data_012FECE0, linker_section_order: .text }  # 0 objects
+      - { start: 0x685520, type: data, name: srs/data_unk_012FECE0, linker_section_order: .text }  # 1 objects
       - [0x685590, cpp, decomp/time_mi_5441]  # decompiled, see config/decompiled.txt
       - { start: 0x685E70, type: data, name: srs/data_unk_012FF630, linker_section_order: .text }  # 1 objects
       - [0x685EE8, cpp, decomp/time_mi_5442]  # decompiled, see config/decompiled.txt

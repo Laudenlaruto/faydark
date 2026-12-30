@@ -10077,6 +10077,7 @@ R_time_set_offset_func src/lib/ssleay-0.9.1b/crypto/os/r_time.c
 R_time_to_int src/lib/ssleay-0.9.1b/crypto/os/r_time.c
 SSL_enable_time src/lib/ssleay-0.9.1b/crypto/os/time_mi.c
 time_mi_cmp src/lib/ssleay-0.9.1b/crypto/os/time_mi.c
+time_mi_export src/lib/ssleay-0.9.1b/crypto/os/time_mi.c
 time_mi_import src/lib/ssleay-0.9.1b/crypto/os/time_mi.c
 time_mi_loffset src/lib/ssleay-0.9.1b/crypto/os/time_mi.c
 time_mi_offset src/lib/ssleay-0.9.1b/crypto/os/time_mi.c

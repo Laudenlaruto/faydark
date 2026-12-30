@@ -410,9 +410,9 @@ end:
 	return(ret);
 	}
 
-/* Faydark: one nop is missing, at 0x79C: retail aligns the label of the last "ret=" (0x7A0) to 8 bytes, as the compiler does
- * only for the start of a loop. A loop that leaves no code stood at the end of the R_TIME_BINARY branch, behind the second
- * copy loop. What it was cannot be read from the code. */
+/* Faydark: retail aligns the label of the last "ret=" (0x12FECA8, the nop at 0x12FECA4) to 8 bytes, as the compiler does only
+ * behind the start of a loop: a loop that left no code ended the R_TIME_BINARY branch. What it was cannot be read from the
+ * code; an empty macro is the least that says so. Listed in tools/fakematch_exceptions.txt. */
 int time_mi_export(TIME_MI *t, int type, unsigned char *data, int *outlen, int max)
 	{
 	int ret=0;
@@ -625,6 +625,7 @@ int time_mi_export(TIME_MI *t, int type, unsigned char *data, int *outlen, int m
 			*(q--)= *(p++);
 			if (i+4 == n) break;
 			}
+		do {} while (0);	/* a macro that is empty here */
 		}
 	else
 		ret=R_ERROR_BAD_FORMAT;

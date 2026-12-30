@@ -18035,6 +18035,7 @@ unk_012FE300 = 0x012FE300; // size:0xE8
 SSL_enable_time = 0x012FE3E8; // type:func size:0x54
 time_mi_cmp = 0x012FE440; // type:func size:0xC4
 time_mi_export = 0x012FE508; // type:func size:0x7D8
+unk_012FECE0 = 0x012FECE0; // size:0x70
 time_mi_import = 0x012FED50; // type:func size:0x7B4
 get_fields = 0x012FF508; // type:func size:0x124
 unk_012FF630 = 0x012FF630; // size:0x78

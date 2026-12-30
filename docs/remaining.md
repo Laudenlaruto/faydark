@@ -14,7 +14,7 @@ row. Update a row's text when its state changes, and keep it to one short line.
 | C/C++ runtime | C/C++ runtime | start code, setjmp, string and memory functions: assembly in the original; one tiny stream function | leave as assembly | in progress |
 | libxml2 | libxml2 | three parser functions: the source is right, the compiler's memory layout differs | worked on | in progress |
 | Sony SDK | SCE SDK | DNAS (network login, not touched); vector library and system calls (assembly in the original) | — | done |
-| Encryption | Crypto | time_mi_export (one instruction), B_CreateHardwareChooser, a few unnamed pieces | worked on | in progress |
+| Encryption | Crypto | B_CreateHardwareChooser, a few unnamed pieces | worked on | in progress |
 | Online services | Online services | done | — | done |
 | Network | Network stack | done | — | done |
 | Scripting | Pawn scripting | done | — | done |
