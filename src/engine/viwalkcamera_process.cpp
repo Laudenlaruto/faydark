@@ -259,9 +259,16 @@ int VIWalkCamera::InitCameraIntermediate(VIScene &scene)
 int VIWalkCamera::Init(const VIVect3 &place, const VIVect3 &turn, VICamera &camera, VIScene &scene)
 {
     InitParms();
+    height0 = 1.68f;
+    collides = 1;
+    nearestDistance = 1.5f;
+    orbitDrag = 0.01f;
+    mode = VIWALKCAMERA_0;
     orbitRate = DEGREES(90.0f);
     farthestDistance = 25.0f;
     nearest = 3.0f;
+    zoomRate = 23.5f;
+    cameraRadius = 0.5f;
     distanceRate = 11.75f;
     distanceDrag = 0.01f;
     orbitPitch = DEGREES(30.0f);
@@ -272,12 +279,7 @@ int VIWalkCamera::Init(const VIVect3 &place, const VIVect3 &turn, VICamera &came
     turnRate = DEGREES(180.0f);
     zoomRate = 23.5f;
     last.distance = 1.5f;
-    height0 = 1.68f;
-    nearestDistance = 1.5f;
-    orbitDrag = 0.01f;
-    collides = 1;
     SetLocation(place, turn, camera, scene);
-    mode = VIWALKCAMERA_0;
     effect.Reset();
     return 0;
 }

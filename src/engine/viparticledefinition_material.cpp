@@ -36,7 +36,7 @@ public:
 class VIParticleDefinition : public VIParticleDefinitionEx {
 public:
     int Create(VIRaster &newRaster);
-    void Destroy(VIRaster &fromRaster, VIDictionary &dictionary);
+    int Destroy(VIRaster &fromRaster, VIDictionary &dictionary);
     void SetBlendMode(BLENDMODE mode);
     void SetZWrite(bool on);
     void SetZTest(bool on);

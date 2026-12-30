@@ -1273,3 +1273,7 @@ inline of its own (`area(r)`).
 - A minimum as `a < b ? a : b`, as if/else, and as a preset with `if` give different registers far from the place (fontPrintWrapu: 102 instructions down to 35 by that alone).
 
 - **A loop that left no code** (zero passes, or left by `break` in the first pass) stops the scheduler and keeps two arms of an `if` in their order. To find the place, put `do {} while (0);` at each statement boundary of a draft and compile each form. Then look for the plain cause at that place: a loop over a count of 0 (VIRaster::EnableAllDirLights), a `while` that ends with `break` (worldPlotRouteProcess), or a dead store such as `file = 0;` behind `delete file;`.
+
+- **C or C++**: when only a likely branch differs and the function has a plain name, compile the file as C (strFileOpen, ezNetCnfGetCombination).
+- **A flag** as `int f = 0; if (x) f = 1;` gives other code than `x ? 1 : 0` and `x != 0` (VIEESurfCache::ConstructDMAPacket).
+- **The type of a member decides which stores the scheduler may swap**: a pointer in place of an int gave retail's order (VISurface::CalcSurfaceOffsets).

@@ -1,7 +1,6 @@
 // Base::BlockAllocator: free lists of memory blocks by size; the list's number stands in front of the block.
 
 extern "C" {
-void *__wrap_calloc(unsigned int count, unsigned int size);
 void __wrap_free(void *block);
 }
 
@@ -23,8 +22,6 @@ BlockAllocator::BlockAllocator()
         free[i] = 0;
 }
 
-#ifdef NONMATCHING
-// 51/52: a branch is a likely one in retail (0x010081D4).
 unsigned int *BlockAllocator::getBlock(unsigned int size)
 {
     unsigned int index = 16;
@@ -45,7 +42,7 @@ unsigned int *BlockAllocator::getBlock(unsigned int size)
         index = 2;
     unsigned int *block;
     if (!free[index]) {
-        block = (unsigned int *)__wrap_calloc((1 << index) / 4 + 2, 4);
+        block = (unsigned int *)calloc((1 << index) / 4 + 2, 4);
         block[1] = index;
         block[0] = 0;
     } else {
@@ -55,7 +52,6 @@ unsigned int *BlockAllocator::getBlock(unsigned int size)
     }
     return block + 2;
 }
-#endif
 
 BlockAllocator::~BlockAllocator()
 {

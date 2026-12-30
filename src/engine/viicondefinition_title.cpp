@@ -5,13 +5,9 @@ unsigned int strlen(const char *s);
 char *strcpy(char *to, const char *from);
 }
 
-struct SjisSpecial {
-    unsigned short code;
-    unsigned short character;
-};
-
-extern SjisSpecial sAsciiSpecial[33];
-extern SjisSpecial sAsciiTable[3];      // digits, capital and small letters
+// the code, and the character it stands for
+extern unsigned short sAsciiSpecial[33][2];
+extern unsigned short sAsciiTable[3][2];    // digits, capital and small letters
 
 class VIIconDefinition {
 public:
@@ -62,12 +58,10 @@ int VIIconDefinition::SetTitle(const char *text)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 49/63: retail takes the first table by one address with the index, and copies the address of the second one.
 unsigned short VIIconDefinition::Ascii2Sjis(char c)
 {
-    int set;
     int special = 0;
+    int set;
     if (c >= 32 && c < 48)
         special = 1;
     else if (c >= 48 && c < 58)
@@ -84,11 +78,13 @@ unsigned short VIIconDefinition::Ascii2Sjis(char c)
         special = 63;
     else
         return 0;
+    unsigned short code;
     if (special)
-        return (sAsciiSpecial - 31)[c - special].code;
-    return sAsciiTable[set].code + (c - sAsciiTable[set].character);
+        code = sAsciiSpecial[c - special - 31][0];
+    else
+        code = sAsciiTable[set][0] + c - sAsciiTable[set][1];
+    return code;
 }
-#endif
 
 void VIIconDefinition::AsciiString2Sjis(char *text, unsigned short *to)
 {

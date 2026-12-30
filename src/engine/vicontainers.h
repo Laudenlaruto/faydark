@@ -307,9 +307,8 @@ template <class T> VIPOOL_END_INLINE int VIPool<T>::End() const
 
 template <class T> VIPOOL_NEXT_INLINE int VIPool<T>::Next(int it) const
 {
-    int next = slots[it].next;
-    if (next != -1)
-        return next;
+    if (slots[it].next != -1)
+        return slots[it].next;
     return End();
 }
 
@@ -325,7 +324,7 @@ template <class T> int VIPool<T>::DestroyPool()
     for (int i = Begin(); i != End();) {
         int j = i;
         i = Next(i);
-        slots[j].item.~T();
+        (*this)[j].~T();
     }
     return 0;
 }

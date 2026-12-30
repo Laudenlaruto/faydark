@@ -64,11 +64,11 @@ public:
     int InitTextSlots(VIRaster &raster);
 
     struct TextSlot {
-        int unknown0[2];
-        int material;           // 0x08: -1 for none
-        int layer;              // 0x0C
-        int texture;            // 0x10
-        int unknown14;
+        int unknown0;
+        int material;           // 0x04: -1 for none
+        int layer;              // 0x08
+        int texture;            // 0x0C
+        int unknown10[2];
     };
 
     struct Item {
@@ -82,9 +82,9 @@ public:
     VICSpriteRace race;         // 0x0198
     int sex;                    // 0x019C
     int palette;                // 0x01A0
-    char pad1A4[3892 - 420];
-    TextSlot textSlots[19];     // 0x0F34: the face is number 7
-    char pad10FC[4364 - 4348];
+    char pad1A4[3896 - 420];
+    TextSlot textSlots[19];     // 0x0F38: the face is number 7
+    char pad1100[4364 - 4352];
     Item items[3];              // 0x110C
     int attached[4];            // 0x1130
     char pad1140[4584 - 4416];
@@ -178,8 +178,6 @@ int VICSprite::SetSkinsVisible(int visible, VIScene &scene)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 21/42: retail counts an offset up beside the pointer.
 int VICSprite::InitTextSlots(VIRaster &raster)
 {
     for (int i = 0; i < 19; i++) {
@@ -190,4 +188,3 @@ int VICSprite::InitTextSlots(VIRaster &raster)
     }
     return 0;
 }
-#endif

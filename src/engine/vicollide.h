@@ -43,8 +43,7 @@ public:
 
     VICapsule() { base.Set(0.0f, 0.0f, 0.0f); axis.Set(0.0f, 0.0f, 0.0f); length = 0.0f; radius = 0.0f; }
 #ifdef VICOLLIDE_SET            // vicollide_capsule.cpp
-    // the same one, thicker
-    VICapsule(const VICapsule &c, float by) { base = c.base; axis = c.axis; length = c.length; radius = c.radius + by; }
+    VICapsule(const VICapsule &c) { base = c.base; axis = c.axis; length = c.length; radius = c.radius; }
 #endif
 };
 

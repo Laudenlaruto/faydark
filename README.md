@@ -76,6 +76,10 @@ each level's music/ambience/dialogue bank into named WAVs.
 
 ## Acknowledgements
 
+The [EQOA matching decompilation](https://github.com/DabDavis/eqoa-decomp) (EverQuest Online Adventures, the same Snowblind
+engine) is the model for parts of `src/engine`. The code comes from commit `e803a6a`, the last one under the MIT licence
+(© 2026 DabDavis; [LICENSES/eqoa-decomp-MIT.txt](LICENSES/eqoa-decomp-MIT.txt)). Later commits are AGPL: do not copy from them.
+
 The [Champions of Norrath decompdecomp project](https://github.com/ensapra/champions-of-norrath)
 (MIT licence, © its contributors) publishes C for many functions of the same
 executable. The unattended agent reads it as a reference (see

@@ -108,8 +108,6 @@ int VICSprite::SetArmorSlot(VICSpriteArmorSlot slot, VICSpriteArmorSet set, VICS
     return 0;
 }
 
-#ifdef NONMATCHING
-// Close: retail keeps the number -1 in a saved register in the first two loops, ours the address of the slots.
 int VICSprite::SetHair(int newHair, int length, int tail, VIScene &scene)
 {
     VIRaster *raster = scene.raster;
@@ -159,14 +157,14 @@ int VICSprite::SetHair(int newHair, int length, int tail, VIScene &scene)
         else
             raster->GetMaterialPalEntry(palette, textSlots[i].material)->SetLayerTexture(textSlots[i].layer, texture, *raster, *dictionary);
     }
+    i = 14;
     if (length >= 2 && tail >= 2 && attached[5] == -1)
-        raster->GetMaterialPalEntry(palette, textSlots[14].material)->SetLayerTexture(textSlots[14].layer, texture, *raster, *dictionary);
+        raster->GetMaterialPalEntry(palette, textSlots[i].material)->SetLayerTexture(textSlots[i].layer, texture, *raster, *dictionary);
     else
-        raster->GetMaterialPalEntry(palette, textSlots[14].material)->SetLayerTexture(textSlots[14].layer, none, *raster, *dictionary);
+        raster->GetMaterialPalEntry(palette, textSlots[i].material)->SetLayerTexture(textSlots[i].layer, none, *raster, *dictionary);
     raster->GetMaterialPalEntry(palette, textSlots[15].material)->SetLayerTexture(textSlots[15].layer, texture, *raster, *dictionary);
     return 0;
 }
-#endif
 
 int VICSprite::SetHelm(VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene)
 {
@@ -614,8 +612,8 @@ int VICSprite::Clear()
     before[1] = before[0];
     blink = 0;
     f11B8 = 0;
-    f11C0 = 0;
-    f11C4 = VIColor32F(0.05f, 0.05f, 0.3f, 1.0f);
+    trailLook.slot = 0;
+    trailLook.color = VIColor32F(0.05f, 0.05f, 0.3f, 1.0f);
     f11D8 = 0;
     trail = 0;
     f11E4 = -1;

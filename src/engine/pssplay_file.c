@@ -1,10 +1,25 @@
 // The file of a film: opening it on the disc or on the host, and reading it. (The film player itself: pssplay.cpp.)
-#include "vifile.h"
+
+// libcdvd
+struct sceCdlFILE {
+    unsigned int lsn;           // 0x00
+    unsigned int size;          // 0x04
+    char name[16];              // 0x08
+    unsigned char date[8];      // 0x18
+    unsigned int flag;          // 0x20
+};
+
+struct sceCdRMode {
+    unsigned char trycount;     // 0x00
+    unsigned char spindlctrl;   // 0x01
+    unsigned char datapattern;  // 0x02
+    unsigned char pad;          // 0x03
+};
 
 struct StrFile {
     int isOnCD;                 // 0x00
     int size;                   // 0x04
-    sceCdlFILE file;            // 0x08
+    struct sceCdlFILE file;            // 0x08
     void *iopBuf;               // 0x2C
     int fd;                     // 0x30
 };
@@ -12,8 +27,7 @@ struct StrFile {
 #define STMNBLK 0
 #define IOP_BUFFER_SIZE (80 * 2048 + 16)
 
-extern "C" {
-extern StrFile infile;
+extern struct StrFile infile;
 extern const char _ctype_[];
 
 int printf(const char *format, ...);
@@ -27,8 +41,8 @@ int sceCdInit(int mode);
 int sceCdMmode(int media);
 int sceCdDiskReady(int mode);
 int sceCdStInit(unsigned int sectors, unsigned int banks, unsigned int buffer);
-int sceCdStStart(unsigned int sector, sceCdRMode *mode);
-int sceCdSearchFile(sceCdlFILE *file, const char *name);
+int sceCdStStart(unsigned int sector, struct sceCdRMode *mode);
+int sceCdSearchFile(struct sceCdlFILE *file, const char *name);
 void *sceSifAllocIopHeap(unsigned int size);
 int sceOpen(const char *name, int flags);
 int sceClose(int fd);
@@ -44,9 +58,7 @@ static inline int isBusy(int fd)
 {
     int busy;
     sceIoctl(fd, 1, &busy);
-    if (busy == 1)
-        return 1;
-    return 0;
+    return busy;
 }
 
 static inline int upper(int c)
@@ -54,8 +66,6 @@ static inline int upper(int c)
     return (_ctype_ + 1)[c] & 2 ? c - 'a' + 'A' : c;
 }
 
-#ifdef NONMATCHING
-// 189/207: which constant the waiting loop keeps in a register.
 int strFileOpen(const char *name)
 {
     char path[256];
@@ -67,9 +77,10 @@ int strFileOpen(const char *name)
         device[length] = 0;
         file++;
         if (!strcmp(device, "cdrom0")) {
+            int i;
             int size = strlen(file);
             infile.isOnCD = 1;
-            for (int i = 0; i < size; i++) {
+            for (i = 0; i < size; i++) {
                 if (file[i] == '/')
                     file[i] = '\\';
                 file[i] = upper(file[i]);
@@ -86,7 +97,7 @@ int strFileOpen(const char *name)
     }
     printf("file: %s\n", path);
     if (infile.isOnCD) {
-        sceCdRMode mode;
+        struct sceCdRMode mode;
         if (!isStrFileInit) {
             sceCdInit(0);
             sceCdMmode(2);
@@ -106,7 +117,7 @@ int strFileOpen(const char *name)
         sceCdStStart(infile.file.lsn, &mode);
     } else {
         infile.fd = sceOpen(path, 0x8001);
-        while (isBusy(infile.fd))
+        while (isBusy(infile.fd) == 1)
             ;
         if (infile.fd < 0) {
             printf("Cannot open '%s'(sceOpen)\n", path);
@@ -127,7 +138,6 @@ int strFileOpen(const char *name)
     }
     return 1;
 }
-#endif
 
 int strFileRead(void *buffer, int size)
 {
@@ -149,5 +159,4 @@ int strFileRead(void *buffer, int size)
         }
     }
     return done;
-}
 }

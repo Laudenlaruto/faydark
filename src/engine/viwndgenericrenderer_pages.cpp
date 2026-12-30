@@ -200,8 +200,6 @@ VIWndGenericRenderer::~VIWndGenericRenderer()
     }
 }
 
-#ifdef NONMATCHING
-// 169/177: retail has the address of the temporary place before that of leftTop (0x010B95A0, 0x010B95CC).
 void VIWndGenericRenderer::PostInit()
 {
     VIStation *app = (VIStation *)GetAppPtr();
@@ -238,6 +236,7 @@ void VIWndGenericRenderer::PostInit()
     if (mcerror) {
         dialog->Show(UI()->GetString(767), "DisconnectConfirmed");
         dialog->SetText(UI()->GetString(1341), false);
+        ready = 1;
     } else {
         if (!child)
             child = new VIWndEdit;
@@ -246,10 +245,9 @@ void VIWndGenericRenderer::PostInit()
         child->SetAppPtr(GetAppPtr());
         child->ClearText();
         AddChild(child);
+        ready = 1;
     }
-    ready = 1;
 }
-#endif
 
 void VIWndGenericRenderer::AddPage(VIGUIPage *added)
 {

@@ -85,6 +85,13 @@ struct VIResourceElem;
 struct VIZoneRoom;
 struct VIVect3;
 
+class VIZoneRadialFlora {
+public:
+    VIArray<VIRadialFloraModel> models;         // 0x00
+    VIArray<VIRadialFloraDist> dists;           // 0x08
+    VIArray<VIRadialFloraSet> sets;             // 0x10
+};
+
 class VIZone {
 public:
     ~VIZone();
@@ -95,17 +102,12 @@ public:
     VIArray<VIZoneRoom> rooms;                  // 0x5C
     VIArray<VIResourceElem> resources;          // 0x64
     VIArray<VIZoneStaticTableElem> statics;     // 0x6C
-    VIArray<VIRadialFloraModel> floraModels;    // 0x74
-    VIArray<VIRadialFloraDist> floraDists;      // 0x7C
-    VIArray<VIRadialFloraSet> floraSets;        // 0x84
+    VIZoneRadialFlora flora;                    // 0x74
     char pad8C[4];
     VIMatrix44 matrix;                          // 0x90
 };
 
-// NONMATCHING: retail keeps the address of floraModels in a saved register.
-#ifdef NONMATCHING
 VIZone::~VIZone() {}
-#endif
 
 class VIScene {
 public:

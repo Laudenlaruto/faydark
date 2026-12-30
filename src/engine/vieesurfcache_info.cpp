@@ -198,9 +198,9 @@ union VIPacketWord {
     unsigned long l[2];
 };
 
-static inline void AddTag(_sceDmaTag *&tag, int id, int count, void *data)
+static inline void AddRef(_sceDmaTag *&tag, int count, void *data)
 {
-    tag->id = id;
+    tag->id = 48;
     tag->next = (_sceDmaTag *)data;
     tag->count = count;
     tag++;
@@ -223,24 +223,27 @@ int VIEESurfCache::ConstructDMAPacket(VISurface &surface, VIEESurfCacheInfo &inf
         word = words + 2;
         word->l[0] = 1UL << 60 | 0x8003;
         word->l[1] = 14;
-        long area;
         word = words + 3;
         if (info.pixels.bank == GS_PSMT4) {
             word->l[0] = (long)(info.paletteAddress >> 8) << 32 | (long)info.palette.bank << 56 | 1L << 48;
             word->l[1] = 80;
-            area = 8 | 2L << 32;
+            word = words + 4;
+            word->l[0] = 0;
+            word->l[1] = 81;
+            word = words + 5;
+            word->l[0] = 8 | 2L << 32;
+            word->l[1] = 82;
         } else {
             word->l[0] = (long)(info.paletteAddress >> 8) << 32 | (long)info.palette.bank << 56 | 1L << 48;
             word->l[1] = 80;
-            area = 16 | 16L << 32;
+            word = words + 4;
+            word->l[0] = 0;
+            word->l[1] = 81;
+            word = words + 5;
+            word->l[0] = 16 | 16L << 32;
+            word->l[1] = 82;
         }
-        word = words + 4;
-        word->l[0] = 0;
-        word->l[1] = 81;
-        word = words + 5;
-        word->l[0] = area;
-        word->l[1] = 82;
-        AddTag(*tag, 48, surface.paletteTransfer, surface.paletteData);
+        AddRef(*tag, surface.paletteTransfer, surface.paletteData);
     }
     int width = surface.width;
     int height = surface.height;
@@ -253,24 +256,33 @@ int VIEESurfCache::ConstructDMAPacket(VISurface &surface, VIEESurfCacheInfo &inf
         word = words + 1;
         word->i[0] = 0;
         word->i[1] = 0;
-        word->i[2] = surface.paletteSize ? 0 : 0x11000000;
+        int hasPalette = 0;
+        if (surface.paletteSize)
+            hasPalette = 1;
+        if (!hasPalette)
+            word->i[2] = 0x11000000;
+        else
+            word->i[2] = 0;
         word->i[3] = 0x50000000 | 4;
         word = words + 2;
         word->l[0] = 1UL << 60 | 0x8003;
         word->l[1] = 14;
         word = words + 3;
-        if (info.pixels.bank != GS_PSMT8 && info.pixels.bank != GS_PSMT4)
+        if (info.pixels.bank != GS_PSMT8 && info.pixels.bank != GS_PSMT4) {
             word->l[0] = (long)(info.levels[i] >> 8) << 32 | (long)VIMAX(width >> 6, 1) << 48 | (long)info.pixels.bank << 56;
-        else
+            word->l[1] = 80;
+            word = words + 4;
+        } else {
             word->l[0] = (long)(info.levels[i] >> 8) << 32 | (long)VIMAX(width >> 6, 2) << 48 | (long)info.pixels.bank << 56;
-        word->l[1] = 80;
-        word = words + 4;
+            word->l[1] = 80;
+            word = words + 4;
+        }
         word->l[0] = 0;
         word->l[1] = 81;
         word++;
         word->l[0] = (long)width | (long)height << 32;
         word->l[1] = 82;
-        AddTag(*tag, 48, surface.mipmaps[i].transfer, surface.mipmaps[i].data);
+        AddRef(*tag, surface.mipmaps[i].transfer, surface.mipmaps[i].data);
         width >>= 1;
         height >>= 1;
     }

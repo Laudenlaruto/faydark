@@ -3,8 +3,6 @@
 #define VIWNDMESSAGE_DRAW
 #include "viuiwindow.h"
 
-#ifdef NONMATCHING
-// 46/58: the copy of the place is scheduled later than in retail.
 void VIWndMessage::Setup(const unsigned short *newTitle, const unsigned short *newText, VIMESSAGEPROMPT newPrompt, const VIVect2I &newAt, int newWidth)
 {
     VIString::strcpy16(title, sizeof(title), newTitle);
@@ -16,7 +14,6 @@ void VIWndMessage::Setup(const unsigned short *newTitle, const unsigned short *n
     rows = window.CountLines(text, newWidth - 80) + 3;
     selection = 0;
 }
-#endif
 
 void VIWndMessage::OnKeyDown(int key)
 {

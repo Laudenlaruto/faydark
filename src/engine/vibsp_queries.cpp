@@ -9,6 +9,8 @@ struct VIBspNode {
     int back;  // 0x14
 
     float Dist(const VIVect3 &p) const { return p.Dot(plane.n) + plane.d; }
+    int Front() const { return front; }
+    int Back() const { return back; }
 };
 
 struct VIBspTree {
@@ -850,23 +852,21 @@ int VIZone::RenderByVolume(VISceneRendVars &vars, int zone)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 45/48: retail copies the address of the nodes later.
 int VIZone::FindLeaf(const VIVect3 &p) const
 {
     const VIBspTree &bsp = tree;
     if (bsp.root) {
         int node = 0;
+        const VIBspNode *nodes = bsp.nodes;
         do {
-            float d = bsp.Node(node).Dist(p);
+            float d = nodes[node].Dist(p);
             node &= 0x0FFFFFFF;
             if (d >= 0.0f)
-                node = bsp.Node(node).front;
+                node = nodes[node].Front();
             else
-                node = bsp.Node(node).back;
+                node = nodes[node].Back();
         } while (!(node & 0x40000000));
         return node & 0x0FFFFFFF;
     }
     return 0;
 }
-#endif

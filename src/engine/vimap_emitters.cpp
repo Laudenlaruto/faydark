@@ -23,9 +23,6 @@ template int VIMultiMap<float, VIEmitterEntry>::RightRotate(int);
 template int VIMultiMap<float, VIEmitterEntry>::Allocate();
 template int VIMultiMap<float, VIEmitterEntry>::LinkFreeChain(int);
 template int VIMultiMap<float, VIEmitterEntry>::FreeNode(int);
-#ifdef NONMATCHING
-// 92/100: retail copies the pool's address for the loops of the expanded Next().
 template int VIMultiMap<float, VIEmitterEntry>::Begin() const;
 template int VIMultiMap<float, VIEmitterEntry>::Next(int) const;
 template int VIMultiMap<float, VIEmitterEntry>::DestroyPool();
-#endif

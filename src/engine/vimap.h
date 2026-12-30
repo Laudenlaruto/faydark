@@ -413,13 +413,16 @@ template <class K, class V> VIMAP_END_INLINE int VIMap<K, V>::End() const
 
 template <class K, class V> VIMAP_ITERATOR_INLINE int VIMap<K, V>::Next(int i) const
 {
-    if (nodes[i].right) {
-        for (i = nodes[i].right; nodes[i].left; i = nodes[i].left)
-            ;
+    if (nodes[i].right != 0) {
+        i = nodes[i].right;
+        while (nodes[i].left != 0)
+            i = nodes[i].left;
     } else {
-        int p;
-        while ((p = nodes[i].parent) != 0 && nodes[p].right == i)
+        int p = nodes[i].parent;
+        while (p != 0 && nodes[p].right == i) {
             i = p;
+            p = nodes[p].parent;
+        }
         i = p;
     }
     return i;
@@ -559,13 +562,16 @@ template <class K, class V> VIMAP_END_INLINE int VIMultiMap<K, V>::End() const
 
 template <class K, class V> VIMAP_ITERATOR_INLINE int VIMultiMap<K, V>::Next(int i) const
 {
-    if (nodes[i].right) {
-        for (i = nodes[i].right; nodes[i].left; i = nodes[i].left)
-            ;
+    if (nodes[i].right != 0) {
+        i = nodes[i].right;
+        while (nodes[i].left != 0)
+            i = nodes[i].left;
     } else {
-        int p;
-        while ((p = nodes[i].parent) != 0 && nodes[p].right == i)
+        int p = nodes[i].parent;
+        while (p != 0 && nodes[p].right == i) {
             i = p;
+            p = nodes[p].parent;
+        }
         i = p;
     }
     return i;
@@ -1030,13 +1036,16 @@ template <class K> int VISet<K>::End() const
 
 template <class K> int VISet<K>::Next(int i) const
 {
-    if (nodes[i].right) {
-        for (i = nodes[i].right; nodes[i].left; i = nodes[i].left)
-            ;
+    if (nodes[i].right != 0) {
+        i = nodes[i].right;
+        while (nodes[i].left != 0)
+            i = nodes[i].left;
     } else {
-        int p;
-        while ((p = nodes[i].parent) != 0 && nodes[p].right == i)
+        int p = nodes[i].parent;
+        while (p != 0 && nodes[p].right == i) {
             i = p;
+            p = nodes[p].parent;
+        }
         i = p;
     }
     return i;

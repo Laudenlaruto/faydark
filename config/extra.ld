@@ -167,3 +167,15 @@ PROVIDE(D_0122B46C = 0x0122B46C);
 /* The table of the main program's static constructors (.srsctors): retail's own link names for its two ends */
 PROVIDE(_srsctorsstart = 0x008EAB1C);
 PROVIDE(_srsctorsend = 0x008EAB58);
+/* Entry points of the VU1 microprograms, as offsets in the microcode (retail's symbol table) */
+PROVIDE(VIBbInit = 0x8);
+PROVIDE(VIBbRender = 0xA8);
+PROVIDE(VIRInit = 0x0);
+PROVIDE(VIRMaterial = 0xB0);
+PROVIDE(VIRFan = 0xD0);
+PROVIDE(VIRStrip = 0x9E8);
+PROVIDE(VIRStrip2 = 0xD68);
+PROVIDE(VIRStrip3 = 0x1128);
+PROVIDE(VIRStrip4 = 0x14E0);
+PROVIDE(VIRStrip5 = 0x1938);
+PROVIDE(VIRStrip6 = 0x1CE0);

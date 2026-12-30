@@ -11,6 +11,13 @@ struct _sceDmaTag {
     unsigned int pad[2];
 };
 
+// Sixteen bytes of what goes to the graphics chip.
+union VIPacketWord {
+    int i[4];
+    float f[4];
+    unsigned long l[2];
+};
+
 class VIColorBuffer {
 public:
     VIColorBuffer();
@@ -175,35 +182,27 @@ int VIRaster::Restore2D()
     return 0;
 }
 
-#ifdef NONMATCHING
-// 12/32: the order of the stores.
-// One register of the GS, through path 2.
-static void AddGSRegister(_sceDmaTag **dma, unsigned long address, unsigned long value)
-{
-    (*dma)->id = 0x10;
-    (*dma)->next = 0;
-    (*dma)->qwc = 3;
-    _sceDmaTag *tag = *dma;
-    *dma = tag + 4;
-    unsigned int *vif = (unsigned int *)(tag + 1);
-    vif[0] = 0;
-    vif[1] = 0;
-    vif[2] = 0x10000000;
-    vif[3] = 0x50000002;
-    unsigned long *gif = (unsigned long *)(tag + 2);
-    gif[0] = 0x1000000000008001L;
-    gif[1] = 14;
-    gif = (unsigned long *)(tag + 3);
-    gif[0] = value;
-    gif[1] = address;
-}
-
 int VIRaster::SetGSDithering(int on)
 {
-    AddGSRegister(&dma, 69, on);
+    _sceDmaTag **tag = &dma;
+    (*tag)->id = 0x10;
+    (*tag)->next = 0;
+    (*tag)->qwc = 3;
+    VIPacketWord *words = (VIPacketWord *)*tag;
+    *tag += 4;
+    VIPacketWord *code = words + 1;
+    code->i[0] = 0;
+    code->i[1] = 0;
+    code->i[2] = 0x10000000;
+    code->i[3] = 0x50000000 | 2;
+    VIPacketWord *word = words + 2;
+    word->l[0] = 1UL << 60 | 0x8001;
+    word->l[1] = 14;
+    word = words + 3;
+    word->l[0] = on;
+    word->l[1] = 69;
     return 0;
 }
-#endif
 
 int VIRaster::RemoveDMACHandler()
 {

@@ -9,10 +9,8 @@ struct VIUITexture {
 
 VIUITexture *GetUITexture(VIUITexId id);
 
-#ifdef NONMATCHING
-// 270/272: in the place of the left edge retail takes the address of the sum before it stores the offset.
-// Not it: the class VIVect2I (32 forms of its constructors, copy and operator+), the form of the call (39), a function for the sum (16).
-int VIUI::BlitFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIAlphaBlendMode mode, float alpha, unsigned char left)
+// size is const: retail schedules its loads across the stores to the stack.
+int VIUI::BlitFrame(VIVect2I at, const VIVect2I size, VIUIFrameParam frame, VIAlphaBlendMode mode, float alpha, unsigned char left)
 {
     VIVect2I begin;
     VIVect2I end;
@@ -48,7 +46,6 @@ int VIUI::BlitFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIAlphaBle
            frame.rightBottom.flags);
     return 0;
 }
-#endif
 
 int VIUI::BlitStuddedFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIUIFrameParam studs, int columns, int rows,
                            VIAlphaBlendMode mode, float alpha, unsigned char left)

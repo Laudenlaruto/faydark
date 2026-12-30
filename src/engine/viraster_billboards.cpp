@@ -33,11 +33,14 @@ public:
 
 struct VIBillboard;
 
+extern "C" long VIBbInit[], VIBbRender[];
+
 class VIRaster {
 public:
     int BeginBillboards(VIBillboard **billboards, int count);
     VIMaterial *Material(int index);
     int UploadBillboardMicro(_sceDmaTag **tag);
+    int EndBillboards();
     int CalcMatrices();
     void FlushDMABufferIfFull();
 
@@ -180,4 +183,22 @@ int VIRaster::BeginBillboards(VIBillboard **out, int count)
     }
     billboards = count;
     return count;
+}
+
+int VIRaster::EndBillboards()
+{
+    if (billboards <= 0)
+        return -1;
+    VIPacketWord *start = (VIPacketWord *)dmaTag + 1;
+    start[billboards * 3 - 1].i[3] |= 0x100;
+    VIPacketWord *word = start + billboards * 3 + 2;
+    word->i[0] = 0;
+    word->i[1] = 0;
+    word->i[2] = 0;
+    word->i[3] = (VIBbRender - VIBbInit) | 0x15000000;
+    word++;
+    EndPacket(&dmaTag, word - start);
+    FlushDMABufferIfFull();
+    billboards = 0;
+    return 0;
 }

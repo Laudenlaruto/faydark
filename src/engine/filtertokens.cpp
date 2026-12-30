@@ -17,13 +17,6 @@ public:
     VIStringTable strings;      // 0x00
 };
 
-#ifdef NONMATCHING
-// 55/94 aligned: retail does not treat the loop over the text as one (constants inside it), and has the first digit apart.
-inline bool IsDigit(unsigned char c)
-{
-    return c >= '0' && c <= '9';
-}
-
 char *FilterTokens(VIUI *ui, const char *text)
 {
     static char work_buf[512];
@@ -35,14 +28,20 @@ char *FilterTokens(VIUI *ui, const char *text)
         return work_buf;
     }
     strcpy(copy, text);
-    while (*from) {
+    for (;;) {
+        if (!*from)
+            break;
         char c = *from++;
         if (c == '|') {
             int id = 0;
-            while ((c = *from) != 0 && IsDigit(c)) {
-                id = id * 10 + c - '0';
+            while (*from) {
+                if (*from >= '0' && *from <= '9')
+                    id = id * 10 + *from - '0';
+                else
+                    break;
                 from++;
             }
+            c = *from;
             if (id) {
                 unsigned short *string = ui->strings.Get(id);
                 if (string) {
@@ -58,4 +57,3 @@ char *FilterTokens(VIUI *ui, const char *text)
     *to = 0;
     return work_buf;
 }
-#endif

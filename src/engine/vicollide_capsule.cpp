@@ -2,15 +2,15 @@
 #define VIVECT3_CROSS
 #define VIVECT3_SUBSCALED
 #define VICOLLIDE_SET
+#define VISPHERE_CTOR
 #include "vicollide.h"
 
-#ifdef NONMATCHING
-// 225/247: the order in which the thicker capsule is put together (0x010951C8 to 0x01095264).
 int VICollide::Collide(VICollSphere &sphere, VICapsule &capsule)
 {
     VICylinder cylinder;
     VISphere ball;
-    VICapsule grown(capsule, sphere.radius);
+    VICapsule grown(capsule);
+    grown.radius += sphere.radius;
     int hit = 0;
     if (grown.PointInSolid(sphere.p0)) {
         cylinder.Set(capsule.base, capsule.axis, capsule.length, capsule.radius);
@@ -46,7 +46,6 @@ int VICollide::Collide(VICollSphere &sphere, VICapsule &capsule)
     }
     return hit;
 }
-#endif
 
 // Where the ray enters the cylinder's side (its ends are left out). 1: hit, and the ray holds when and the normal.
 int VICollide::CollideNoCaps(VICollRay &ray, const VICylinder &cylinder)

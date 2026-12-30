@@ -1,23 +1,28 @@
 // VIWalkCamera default orbit pitch.
+#include "vimath.h"
+
 class VIWalkCamera {
 public:
     int SetDefOrbitPitchAngle(float a);
-    int SetOrbitPitchAngle(float a) { pitch = a; targetPitch = a; return 0; }
 
-    char pad0[0x1B0];
-    float pitch;        // 0x1B0
-    char pad1B4[0x208 - 0x1B4];
-    float targetPitch;  // 0x208
-    char pad20C[0x268 - 0x20C];
-    float defPitch;     // 0x268
+    struct State {
+        char pad0[0xC];
+        VIVect3 orbit;      // 0x0C: the angles round the one it follows
+        char pad18[0x50 - 0x18];
+    };
+
+    char pad0[0x1A0];
+    State next;             // 0x1A0
+    char pad1F0[0x1F8 - 0x1F0];
+    State last;             // 0x1F8
+    char pad248[0x268 - 0x248];
+    float defPitch;         // 0x268
 };
 
-#ifdef NONMATCHING
-// store order of the three pitch fields differs.
 int VIWalkCamera::SetDefOrbitPitchAngle(float a)
 {
     defPitch = a;
-    SetOrbitPitchAngle(a);
+    last.orbit[1] = defPitch;
+    next.orbit[1] = defPitch;
     return 0;
 }
-#endif

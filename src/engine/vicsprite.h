@@ -19,7 +19,7 @@ enum VICSpriteArmorSet { VICSPRITE_ARMOR_NONE };
 enum VICSpriteTint { VICSPRITE_TINT_NONE };
 enum VICSpriteNameColor {};
 enum VICSpriteSkelType {};
-enum VICSpriteRace {};
+enum VICSpriteRace { VICSPRITE_RACE_NONE = 9 };
 enum VICSpriteSex {};
 
 class VIScene;
@@ -278,6 +278,18 @@ public:
         float f20[2];
         float f28[2];
         int soundChannel;       // 0x30
+
+        AnimInfo()
+        {
+            animation[0] = animation[1] = -1;
+            speed = 1.0f;
+            type = VIPLAYBACK_LOOP;
+            priority[0] = priority[1] = 0;
+            sound[0] = sound[1] = -1;
+            soundChannel = 0;
+            f20[0] = f20[1] = 1.0f;
+            f28[0] = f28[1] = 0.0f;
+        }
     };
     struct TextSlot {
         unsigned int flags;     // 0x00: 1 while a robe covers it
@@ -286,6 +298,8 @@ public:
         int texture;            // 0x0C
         VICSpriteArmorSet set;  // 0x10
         VICSpriteTint tint;     // 0x14
+
+        TextSlot() { texture = -1; flags = 0; material = -1; layer = -1; set = VICSPRITE_ARMOR_NONE; tint = VICSPRITE_TINT_NONE; }
     };
     struct Item {
         int node;               // 0x00: -1 for none
@@ -302,10 +316,17 @@ public:
         int sound;              // 0x00: -1 for none
         float volume;           // 0x04
         int handle;             // 0x08: -1 for none
+
+        Sound() { sound = -1; volume = 0.0f; handle = -1; }
+    };
+
+    struct TrailLook {
+        int slot;               // 0x00
+        VIColor32F color;       // 0x04
     };
 
     struct Look {
-        Look() { f18 = 0.0f; f1C = 0.0f; at.Set(0.0f, 0.0f, 0.0f); up.Set(0.0f, 0.0f, 0.0f); }
+        Look() { at.Set(0.0f, 0.0f, 0.0f); up.Set(0.0f, 0.0f, 0.0f); f18 = 0.0f; f1C = 0.0f; }
         void Set(const VIVect3 &newAt, const VIVect3 &newUp, float a, float b) { at = newAt; up = newUp; f18 = a; f1C = b; }
 
         VIVect3 at;             // 0x00
@@ -314,6 +335,7 @@ public:
         float f1C;
     };
 
+    VICSprite();
     int Init(VICSpriteSkelType newSkeleton, VICSpriteRace newRace, VICSpriteSex newSex, float newScale, int holds);
     int Clear();
     int SetDefaults(VIScene &scene);
@@ -362,7 +384,11 @@ public:
     int nodeIDs[9];             // 0x0F14: 3 for the name, 8 for the helm
     TextSlot textSlots[19];     // 0x0F38
 #ifdef VICSPRITE_HAIR           // for the file that copies the three at once
-    struct Hair { int hair, length, tail; } hair;   // 0x1100
+    struct Hair {
+        int hair, length, tail;
+
+        Hair() { hair = 0; length = 2; tail = 1; }
+    } hair;                     // 0x1100
 #else
     int hair;                   // 0x1100
     int hairLength;             // 0x1104
@@ -377,8 +403,7 @@ public:
     int unknown11AC;
     long blink;                 // 0x11B0
     long f11B8;
-    int f11C0;
-    VIColor32F f11C4;
+    TrailLook trailLook;        // 0x11C0
     int unknown11D4;
     long f11D8;
     VITrailFx *trail;           // 0x11E0

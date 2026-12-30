@@ -19,11 +19,15 @@ struct GSClear {
 
 struct GSShown { unsigned int base : 9, rest : 23; };
 
+struct GSDisplayEnv {
+    unsigned int unknown0[4];
+    GSShown shown;              // 0x10
+    unsigned int unknown14[5];
+};
+
 struct sceGsDBuffDc {
-    long unknown0[2];
-    GSShown shown;              // 0x010
-    unsigned int unknown14;
-    long unknown18[9];
+    GSDisplayEnv display[2];
+    long tag0[2];
     GSDrawEnv draw0[2];         // 0x060
     GSClear clear0;             // 0x160
     long tag1[2];
@@ -70,8 +74,15 @@ int VIRaster::Init(void *memory, int newWidth, int newHeight, int newKeepsPictur
     if (!keepsPicture)
         sceGsResetGraph(0, 1, 2, 0);
     sceGsSetDefDBuffDc(&DBuffer, 10, 640, 448, 3, 49, 1);
-    GSShown &shown = DBuffer.shown;
-    shown.base = 70;
+    unsigned long clear = (unsigned long)color.r | (unsigned long)color.g << 8 | (unsigned long)color.b << 16 | (unsigned long)color.a << 24 | (unsigned long)0x3F800000 << 32;
+    DBuffer.clear0.color = clear;
+    DBuffer.clear1.color = clear;
+    DBuffer.draw0[0].dither = 1;
+    DBuffer.draw0[1].dither = 1;
+    DBuffer.draw1[0].dither = 1;
+    DBuffer.draw1[1].dither = 1;
+    GSDisplayEnv *display = DBuffer.display;
+    display->shown.base = 70;
     DBuffer.draw0[0].frame.base = 0;
     DBuffer.draw0[1].frame.base = 0;
     DBuffer.draw1[0].frame.base = 70;
@@ -80,13 +91,6 @@ int VIRaster::Init(void *memory, int newWidth, int newHeight, int newKeepsPictur
     DBuffer.draw0[1].zbuffer.base = 140;
     DBuffer.draw1[0].zbuffer.base = 140;
     DBuffer.draw1[1].zbuffer.base = 140;
-    DBuffer.draw0[0].dither = 1;
-    DBuffer.draw0[1].dither = 1;
-    DBuffer.draw1[0].dither = 1;
-    DBuffer.draw1[1].dither = 1;
-    unsigned long clear = (unsigned long)color.r | (unsigned long)color.g << 8 | (unsigned long)color.b << 16 | (unsigned long)color.a << 24 | (unsigned long)0x3F800000 << 32;
-    DBuffer.clear0.color = clear;
-    DBuffer.clear1.color = clear;
     FlushCache(0);
     nearZ = 16.0f;
     farZ = 8388608.0f;

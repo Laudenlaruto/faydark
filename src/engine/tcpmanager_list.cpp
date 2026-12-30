@@ -223,8 +223,6 @@ TcpConnection *TcpManager::getConnection(int fd)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 203/215: only the registers in the loop that fills the poll list differ.
 // Sends what waits, then receives what is there. 1: something was received.
 int TcpManager::GiveTime(unsigned int acceptTime, unsigned int sendTime, unsigned int receiveTime)
 {
@@ -275,7 +273,9 @@ int TcpManager::GiveTime(unsigned int acceptTime, unsigned int sendTime, unsigne
             polls[0].id = socket;
             polls[0].events |= 1;
         }
-        for (TcpConnection *connection = connections; connection; connection = connection->next) {
+        TcpConnection *next;
+        for (TcpConnection *connection = connections; connection; connection = next) {
+            next = connection->next;
             polls[i].events |= 0x11;
             polls[i].id = connection->socket->fd;
             i++;
@@ -316,7 +316,6 @@ int TcpManager::GiveTime(unsigned int acceptTime, unsigned int sendTime, unsigne
     Release();
     return result;
 }
-#endif
 
 void TcpManager::addNewConnection(TcpConnection *connection)
 {

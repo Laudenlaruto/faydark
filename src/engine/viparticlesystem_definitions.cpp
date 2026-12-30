@@ -50,7 +50,7 @@ public:
         raster = 0;
     }
     int Create(VIRaster &newRaster);
-    void Destroy(VIRaster &fromRaster, VIDictionary &dictionary);
+    int Destroy(VIRaster &fromRaster, VIDictionary &dictionary);
     bool HasId() const { return id != 0; }
 
     VIRaster *raster;           // 0x304
@@ -126,8 +126,7 @@ int VIParticleSystem::CreateParticleDefinition(int use)
     return definitions.Add(definition);
 }
 
-// Exact where ReleaseParticleDefinition has it inlined; on its own retail (0x010B87D0) copies the motif once more: not in config/decompiled.txt.
-void VIParticleDefinition::Destroy(VIRaster &fromRaster, VIDictionary &dictionary)
+int VIParticleDefinition::Destroy(VIRaster &fromRaster, VIDictionary &dictionary)
 {
     if (material != -1) {
         fromRaster.Material(material)->SetLayerTexture(0, -1, fromRaster, dictionary);
@@ -135,6 +134,7 @@ void VIParticleDefinition::Destroy(VIRaster &fromRaster, VIDictionary &dictionar
     }
     while (VIParticleMotif *motif = FirstMotif())
         DestroyMotif(motif);
+    return 0;
 }
 
 int VIParticleSystem::ReleaseParticleDefinition(int index, VIDictionary &dictionary)

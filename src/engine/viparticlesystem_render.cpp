@@ -27,7 +27,8 @@ struct VIParticle : public VILNode {
     float colorRate;            // 0x1C
     VIVect3 position;           // 0x20
     VIVect3 velocity;           // 0x2C
-    int unknown38[8];
+    VIColor32F color;           // 0x38
+    VIColor32F f48;             // 0x48
     float size;                 // 0x58
     float growth;               // 0x5C
     float gravity;              // 0x60
@@ -60,15 +61,35 @@ public:
 
 class VIParticleSystem {
 public:
+    int Init(long now, VIRaster *newRaster, int count);
     int Render(long now, VIRaster &raster);
 
-    int unknown0[2];
+    VIRaster *raster;           // 0x00
     long time;                  // 0x08
     float delta;                // 0x10: the average of the last times in seconds
     float deltas[8];            // 0x14
     VILList emitters;           // 0x34
     VILList unused;             // 0x40
+    int particleCount;          // 0x4C
+    VIParticle *particles;      // 0x50
 };
+
+int VIParticleSystem::Init(long now, VIRaster *newRaster, int count)
+{
+    int i;
+
+    particleCount = count;
+    time = now;
+    raster = newRaster;
+    particles = new VIParticle[count];
+    unused.Init();
+    for (i = 0; i < particleCount; i++)
+        unused.AddTail(&particles[i]);
+    for (i = 0; i < 8; i++)
+        deltas[i] = 1.0f / 30.0f;
+    delta = 0.0f;
+    return 0;
+}
 
 int VIParticleSystem::Render(long now, VIRaster &raster)
 {

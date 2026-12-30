@@ -33,6 +33,7 @@ enum VIPointType { VIPOINT_0 };
 
 enum VIPixelStore { VIPIXELS_8 = 0 };
 enum VIBitDepth {};
+enum VIPlaybackType { VIPLAYBACK_LOOP, VIPLAYBACK_ONCE };
 
 class VIMaterial;
 class VIRaster;
@@ -80,7 +81,7 @@ public:
 
 class VIRefMap : public VIResource {
 public:
-    int Add(int from, int to) { return map.Insert(from, to); }
+    int Add(int from, unsigned int to) { return map.Insert(from, to); }
 
     VIMap<int, int> map;        // 0x08
 };
@@ -348,7 +349,7 @@ public:
     struct Play {
         int animation[2];       // 0x00: -1 for none
         float speed;            // 0x08
-        int type;               // 0x0C
+        VIPlaybackType type;    // 0x0C
         int unknown10[2];
         int sound[2];           // 0x18: -1 for none
         float volume[2];        // 0x20

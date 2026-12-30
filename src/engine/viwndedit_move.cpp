@@ -30,29 +30,28 @@ public:
     void EnableCr(int enable);
     void OnKeyUp(int key);
     void ComputeTextRows();
+    int CaretOffset() { return caret; }
     int GetCaretPos(VIVect2I *position)
     {
         int start = 0;
         for (int i = 0; i < lineCount; i++) {
-            int length = lines[i].length;
-            if (caret <= start + length) {
-                if (lines[i].newline && caret - start == length) {
+            if (CaretOffset() <= start + lines[i].length) {
+                if (lines[i].newline && CaretOffset() - start == lines[i].length) {
                     position->x = 0;
                     position->y = i + 1;
                 } else {
-                    position->x = caret - start;
+                    position->x = CaretOffset() - start;
                     position->y = i;
                 }
                 return 0;
             }
-            start += length;
+            start += lines[i].length;
         }
         return -1;
     }
     void SetMaxTextLen(int length);
     int Backspace();
     int Insert(unsigned short c);
-    int CaretOffset();
     bool SetCaretOffset(int offset);
     void ResetBlink() { blinkTime = VITimer::GetTime(); }
     bool MoveCaretUp();
@@ -222,8 +221,6 @@ bool VIWndEdit::MoveCaretUp()
     return true;
 }
 
-#ifdef NONMATCHING
-// 159/163: retail loads caret before lines in the search for the caret's line (0x010AD0C8), as in MoveCaretUp.
 bool VIWndEdit::MoveCaretDown()
 {
     VIUI *ui = UI();
@@ -258,15 +255,13 @@ bool VIWndEdit::MoveCaretDown()
     caret = caret + (lines[position.y].length - position.x) + line->length - 1;
     return true;
 }
-#endif
 
-#ifdef NONMATCHING
-// 110/114: the upper half of sKeyMap's address in v0 (0x010AD33C), ours v1.
 // One key further; past the edge it goes on at the other side, and places without a key are left out.
 void VIWndEdit::MoveCursor(int x, int y)
 {
-    VIVect2I step(x, y);
-    UI()->SoundPlay(VIUISOUND_KEY);
+    VIUI *ui = UI();
+    int step[2] = { x, y };
+    ui->SoundPlay(VIUISOUND_KEY);
     for (int axis = 0; axis < 2; axis++) {
         if (step[axis]) {
             int end, first;
@@ -297,7 +292,6 @@ void VIWndEdit::MoveCursor(int x, int y)
         }
     }
 }
-#endif
 
 void VIWndEdit::OnKeyUp(int key)
 {

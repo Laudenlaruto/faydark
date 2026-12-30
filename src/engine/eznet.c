@@ -2,11 +2,10 @@
 
 struct sceSifClientData { int unknown[10]; };
 
-extern "C" {
 extern int m_rpcRunning_01192C68;
 extern int m_rpcRunning_01192C6C;
-int printf(const char *format, ...) throw();
-int sceSifCallRpc(sceSifClientData *client, unsigned int function, unsigned int mode, void *send, int send_size, void *receive, int receive_size, void (*end)(void *), void *end_parameter);
+int printf(const char *format, ...);
+int sceSifCallRpc(struct sceSifClientData *client, unsigned int function, unsigned int mode, void *send, int send_size, void *receive, int receive_size, void (*end)(void *), void *end_parameter);
 
 struct ezNetCnfCombination { char data[104]; };
 
@@ -14,7 +13,7 @@ struct ezNetCnfCombinationList {
     int listLength;             // 0x00
     int defaultNumber;          // 0x04
     char pad8[40];
-    ezNetCnfCombination list[1];    // 0x30
+    struct ezNetCnfCombination list[1];    // 0x30
 };
 
 int exitEzNetCnf()
@@ -23,9 +22,7 @@ int exitEzNetCnf()
     return 0;
 }
 
-#ifdef NONMATCHING
-// 30/31 aligned: one beqz for our beqzl.
-ezNetCnfCombination *ezNetCnfGetCombination(ezNetCnfCombinationList *pList, int number)
+struct ezNetCnfCombination *ezNetCnfGetCombination(struct ezNetCnfCombinationList *pList, int number)
 {
     if (!pList || pList->listLength == 0) {
         printf("ezNetCnfGetCombination: pList is empty\n");
@@ -37,9 +34,8 @@ ezNetCnfCombination *ezNetCnfGetCombination(ezNetCnfCombinationList *pList, int 
     }
     return &pList->list[number - 1];
 }
-#endif
 
-ezNetCnfCombination *ezNetCnfGetDefault(ezNetCnfCombinationList *pList)
+struct ezNetCnfCombination *ezNetCnfGetDefault(struct ezNetCnfCombinationList *pList)
 {
     if (!pList || pList->listLength == 0) {
         printf("ezNetCnfGetDefault: pList is empty\n");
@@ -56,5 +52,4 @@ int exitEzNetCtl()
 {
     m_rpcRunning_01192C6C = 0;
     return 0;
-}
 }

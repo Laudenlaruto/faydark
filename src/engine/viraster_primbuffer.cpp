@@ -75,9 +75,15 @@ public:
     unsigned char *data;        // 0x28
 };
 
+extern "C" void FlushCache(int operation);
+int VIEEDMASync(int channel);
+void VIEEDMASend(int channel, void *tag);
+
 class VIRaster {
 public:
     int GetMaterialPalEntry(int pal, int i);
+    int Flush();
+    int Flip();
     int FlushDMABufferIfFull();
     int MaterialHasDepthSort(int material) { return ((VIMaterial *)material)->depthSort == 0; }
     int UploadPreTrans(_sceDmaTag **tag);
@@ -97,7 +103,9 @@ public:
 
     char pad0[0x45C8];
     int pointLit;               // 0x45C8
-    char pad45CC[0x45E0 - 0x45CC];
+    char pad45CC[0x45D8 - 0x45CC];
+    int frame;                  // 0x45D8
+    int unknown45DC;
     int lightsDirty;            // 0x45E0
     int matrixDirty;            // 0x45E4
     int preTranslated;          // 0x45E8
@@ -107,9 +115,14 @@ public:
     VIPool<VIColorBuffer *> colorBuffers;   // 0x4B9C
     char pad4BB4[0x4BE4 - 0x4BB4];
     VIPool<VIMaterialPal *> materialPals;   // 0x4BE4
-    char pad4BFC[0x4C24 - 0x4BFC];
+    char pad4BFC[0x4C18 - 0x4BFC];
+    int f4C18;                  // 0x4C18
+    _sceDmaTag *dmaBuffers[2];  // 0x4C1C
     _sceDmaTag *dmaTag;         // 0x4C24
-    char pad4C28[0x4C4C - 0x4C28];
+    _sceDmaTag *dmaStart;       // 0x4C28
+    int flushes;                // 0x4C2C
+    int flushState;             // 0x4C30
+    char pad4C34[0x4C4C - 0x4C34];
     int microcode;              // 0x4C4C: which is loaded, 1 for this one
 };
 
@@ -146,6 +159,41 @@ int VIRaster::DrawPrimBuffer(int index, int palette, unsigned int flags)
         return DrawPrimBufferPackVU(index, palette, 1.0f, flags);
     }
     return -1;
+}
+
+int VIRaster::Flush()
+{
+    if (dmaTag != dmaStart) {
+        _sceDmaTag **tag = &dmaTag;
+        (*tag)->id = 0x70;
+        (*tag)->next = 0;
+        (*tag)->count = 0;
+        (*tag)++;
+        FlushCache(0);
+        VIEEDMASync(1);
+        VIEEDMASend(1, dmaStart);
+        if (dmaStart == dmaBuffers[0])
+            dmaStart = dmaTag = dmaBuffers[1];
+        else
+            dmaStart = dmaTag = dmaBuffers[0];
+        f4C18 = 0;
+        flushes++;
+    }
+    return 0;
+}
+
+int VIRaster::FlushDMABufferIfFull()
+{
+    if (dmaTag != dmaStart && (dmaTag - dmaStart > 0x9200 || f4C18 > 820)) {
+        if (!flushState) {
+            VIEEDMASync(1);
+            Flip();
+            frame--;
+        }
+        flushState = 1;
+        Flush();
+    }
+    return 0;
 }
 
 int VIRaster::DrawPrimBufferVUNC(int index, int palette, unsigned int flags)
@@ -276,9 +324,6 @@ int VIRaster::DrawPrimBufferPackVU(int index, int palette, float blend, unsigned
     return sorted;
 }
 
-#ifdef NONMATCHING
-// 165 of 166: the branch behind `flags & 1` is bnezl here and bnez in retail; the rest is the same. Tried: other forms of the condition,
-// of the tag, of the loop and of the early return.
 int VIRaster::DrawPrimBufferPackVUNC(int index, int colors, int palette, unsigned int flags)
 {
     VIPrimBuffer *buffer = primBuffers[index];
@@ -312,8 +357,6 @@ int VIRaster::DrawPrimBufferPackVUNC(int index, int colors, int palette, unsigne
     FlushDMABufferIfFull();
     return sorted;
 }
-#endif
-
 int VIRaster::DrawPrimBuffer(int index, int colors, int palette, unsigned int flags)
 {
     VIPrimBuffer *buffer = primBuffers[index];

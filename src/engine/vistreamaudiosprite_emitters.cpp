@@ -35,8 +35,6 @@ public:
     int priority;               // 0x44
 };
 
-#ifdef NONMATCHING
-// 132/182: retail has the 1 and the 2 of the switch and the address of the box in saved registers before the test of the box (0x01018B00, 0x01018B28), as gcc does for a loop.
 int VIStreamAudioSprite::QueryEmitters(VIScene &scene, const VIMatrix44 &world, VIEmitterQuery &query)
 {
     if (query.type == type) {
@@ -45,7 +43,9 @@ int VIStreamAudioSprite::QueryEmitters(VIScene &scene, const VIMatrix44 &world, 
         float key;
         VIMatrix44 inverse;
         inverse.InvertAffine(world);
-        at.Set(inverse.row[3].x, inverse.row[3].y, inverse.row[3].z);
+        at[0] = inverse.row[3][0];
+        at[1] = inverse.row[3][1];
+        at[2] = inverse.row[3][2];
         if (box.Contains(at)) {
             switch (priority) {
             case 0:
@@ -60,9 +60,9 @@ int VIStreamAudioSprite::QueryEmitters(VIScene &scene, const VIMatrix44 &world, 
             default:
                 return -1;
             }
-            at[0] -= (box.min.x + box.max.x) * 0.5f;
-            at[1] -= (box.min.y + box.max.y) * 0.5f;
-            at[2] -= (box.min.z + box.max.z) * 0.5f;
+            at[0] -= (box.min[0] + box.max[0]) * 0.5f;
+            at[1] -= (box.min[1] + box.max[1]) * 0.5f;
+            at[2] -= (box.min[2] + box.max[2]) * 0.5f;
             key -= at.Magnitude() * 0.0001f;
             entry.unknown0 = query.unknown8;
             entry.sprite = query.sprite;
@@ -74,4 +74,3 @@ int VIStreamAudioSprite::QueryEmitters(VIScene &scene, const VIMatrix44 &world, 
     }
     return 0;
 }
-#endif

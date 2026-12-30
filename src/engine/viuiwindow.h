@@ -188,13 +188,13 @@ public:
     void SetFocus(VIWnd *child, bool now);
     void AddChild(VIWnd *child);
     void RemoveChild(VIWnd *child);
-    void Show() { visible = 1; }
-    void Hide() { visible = 0; }
+    void Show() { visible = true; }
+    void Hide() { visible = false; }
 
     int unknown0[5];
     VIWnd *parent;              // 0x14
     int unknown18;
-    int visible;                // 0x1C
+    bool visible;               // 0x1C
 
     virtual ~VIWnd();           // the table is at 0x20
     virtual void v2();
@@ -224,7 +224,7 @@ public:
     VIVect2I at;                // 0x3DC
     int width;                  // 0x3E4
     int rows;                   // 0x3E8
-    int prompt;                 // 0x3EC
+    VIMESSAGEPROMPT prompt;     // 0x3EC
     int unknown3F0[32];
 #else
 

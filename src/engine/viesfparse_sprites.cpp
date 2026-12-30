@@ -342,8 +342,6 @@ int VIESFParse::ParseHSpriteObj()
     return file->ReadEnd() < 0 ? -1 : index;
 }
 
-#ifdef NONMATCHING
-// 176/194: the order of the loads for the last ten stores (0x01174594 to 0x011745E4).
 int VIESFParse::ParseCSpritePlayList(VICSprite &sprite)
 {
     unsigned short type;
@@ -398,11 +396,11 @@ int VIESFParse::ParseCSpritePlayList(VICSprite &sprite)
                 return -1;
         }
         sprite.plays[slot].animation[0] = animation[0];
-        sprite.plays[slot].speed = speed;
         sprite.plays[slot].animation[1] = animation[1];
+        sprite.plays[slot].speed = speed;
+        sprite.plays[slot].type = (VIPlaybackType)kind;
         sprite.plays[slot].sound[0] = sounds[0];
         sprite.plays[slot].sound[1] = sounds[1];
-        sprite.plays[slot].type = kind;
         sprite.plays[slot].volume[0] = volume[0];
         sprite.plays[slot].volume[1] = volume[1];
         sprite.plays[slot].pitch[0] = pitch[0];
@@ -410,7 +408,6 @@ int VIESFParse::ParseCSpritePlayList(VICSprite &sprite)
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }
-#endif
 
 int VIESFParse::ParseLODSpriteObj()
 {

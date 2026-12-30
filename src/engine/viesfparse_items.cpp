@@ -114,8 +114,6 @@ int VIESFParse::ParseColorBuffer()
     return file->ReadEnd() < 0 ? -1 : index;
 }
 
-#ifdef NONMATCHING
-// 94/105: ours keeps the address of the second argument of Insert() in a saved register, retail does not.
 int VIESFParse::ParseRefMap()
 {
     unsigned short type;
@@ -156,7 +154,6 @@ int VIESFParse::ParseRefMap()
         return -1;
     return index;
 }
-#endif
 
 int VIESFParse::ParseCSpritePartEmitters(VICSprite &sprite)
 {

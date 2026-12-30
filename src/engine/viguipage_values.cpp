@@ -119,14 +119,17 @@ bool VIGUIPage::GetBoolValue(const char *name)
     return false;
 }
 
-#ifdef NONMATCHING
-// 53/64: two saved registers are the other way round; not the type of the object, a switch, or an early return.
 void VIGUIPage::SetStringValue(const char *name, const char *value, bool wide)
 {
     VIGUIObject *object = GetObjectByName(name);
     if (object) {
         GUIType type = object->GetGUIType();
-        if (type == GUITYPE_TEXT || type == GUITYPE_COMBOBOX || type == GUITYPE_EDIT) {
+        if (type == GUITYPE_TEXT || type == GUITYPE_COMBOBOX) {
+            VIGUIStringDataModel *model = ((VIGUIText *)object)->GetStringDataModel();
+            if (model)
+                model->SetString(value);
+            ((VIGUIText *)object)->wide = wide;
+        } else if (type == GUITYPE_EDIT) {
             VIGUIStringDataModel *model = ((VIGUIText *)object)->GetStringDataModel();
             if (model)
                 model->SetString(value);
@@ -134,10 +137,7 @@ void VIGUIPage::SetStringValue(const char *name, const char *value, bool wide)
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// As above.
 void VIGUIPage::SetStringValue(const char *name, const unsigned short *value, bool wide)
 {
     char narrow[1024];
@@ -145,7 +145,12 @@ void VIGUIPage::SetStringValue(const char *name, const unsigned short *value, bo
     VIGUIObject *object = GetObjectByName(name);
     if (object) {
         GUIType type = object->GetGUIType();
-        if (type == GUITYPE_TEXT || type == GUITYPE_COMBOBOX || type == GUITYPE_EDIT) {
+        if (type == GUITYPE_TEXT || type == GUITYPE_COMBOBOX) {
+            VIGUIStringDataModel *model = ((VIGUIText *)object)->GetStringDataModel();
+            if (model)
+                model->SetString(narrow);
+            ((VIGUIText *)object)->wide = wide;
+        } else if (type == GUITYPE_EDIT) {
             VIGUIStringDataModel *model = ((VIGUIText *)object)->GetStringDataModel();
             if (model)
                 model->SetString(narrow);
@@ -153,7 +158,6 @@ void VIGUIPage::SetStringValue(const char *name, const unsigned short *value, bo
         }
     }
 }
-#endif
 
 void VIGUIPage::SetBoolValue(const char *name, bool value)
 {

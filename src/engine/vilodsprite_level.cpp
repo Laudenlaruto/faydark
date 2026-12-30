@@ -9,7 +9,6 @@ public:
 struct VILODLevel {
     int sprite;
     float distance;
-    int &Sprite() { return sprite; }
 };
 
 class VILODSprite {
@@ -22,12 +21,11 @@ public:
 
 int VILODSprite::SetLevelSprite(int level, int sprite, VIScene &scene)
 {
-    int &current = (level + levels)->sprite;
-    if (current != -1) {
-        scene.ReleaseSprite(current);
-        current = -1;
+    if (levels[level].sprite != -1) {
+        scene.ReleaseSprite(levels[level].sprite);
+        levels[level].sprite = -1;
     }
-    current = sprite;
+    levels[level].sprite = sprite;
     scene.ShareSprite(sprite);
     return 0;
 }

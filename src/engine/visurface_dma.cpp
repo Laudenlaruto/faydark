@@ -16,7 +16,7 @@ public:
         int height;             // 0x04
         int pixels;             // 0x08
         int stride;             // 0x0C
-        int tags;               // 0x10
+        unsigned char *tags;    // 0x10: an offset until SetDMAHeaders
         int quads;              // 0x14: with the tags
     };
 
@@ -40,8 +40,6 @@ public:
     unsigned char *data;        // 0x138
 };
 
-#ifdef NONMATCHING
-// 121/148: which addresses of a level the compiler shares.
 int VISurface::CalcSurfaceOffsets()
 {
     int offset = 0;
@@ -78,23 +76,23 @@ int VISurface::CalcSurfaceOffsets()
         int stride = CalcMipLevelStride(levelWidth);
         if (stride < 0)
             return -1;
-        int bytes = stride * levelHeight + TAGS;
-        levels[i].tags = offset;
-        levels[i].height = levelHeight;
+        int bytes = stride * levelHeight;
+        bytes += TAGS;
+        levels[i].tags = (unsigned char *)offset;
         levels[i].pixels = offset + TAGS;
         levels[i].stride = stride;
         levels[i].width = levelWidth;
+        levels[i].height = levelHeight;
         bytes = ROUND_UP(bytes, 16);
         levels[i].quads = bytes >> 4;
-        offset += bytes;
         levelWidth = MAX(levelWidth >> 1, 1);
         levelHeight = MAX(levelHeight >> 1, 1);
+        offset += bytes;
     }
     numLevels = i;
     size = offset;
     return 0;
 }
-#endif
 
 union Quad {
     int i[4];
@@ -122,7 +120,7 @@ int VISurface::SetDMAHeaders()
         tag->l[1] = 0;
     }
     for (int i = 0; i < numLevels; i++) {
-        levels[i].tags = (int)(data + levels[i].tags);
+        levels[i].tags = data + (int)levels[i].tags;
         tag = (Quad *)levels[i].tags;
         tag->i[0] = 0;
         tag->i[1] = 0;

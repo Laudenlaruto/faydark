@@ -490,17 +490,14 @@ VISpellActiveEvent *VISpellEventDriver::FindCreateSprite(int id)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 134/173: retail tests the material in v0 before it copies it, and goes to the first return -1.
 int VISpellEventDriver::NewFadeSprite(VISpellEvent *event)
 {
     int index;
     int palette;
     VIRaster *raster = scene->raster;
     VISpellActiveEvent *found = FindCreateSprite(event->id);
-    if (!found) {
+    if (!found)
         return -1;
-    }
     VISpellActiveEvent *created = new (operator new(sizeof(VISpellActiveEvent))) VISpellActiveEvent(event, scene);
     created->startTime = scene->GetTime();
     index = scene->GetActorSprite(found->actor);
@@ -526,15 +523,16 @@ int VISpellEventDriver::NewFadeSprite(VISpellEvent *event)
         ((VISimpleSprite *)sprite)->SetMaterialPal(palette, *scene->dictionary, *raster);
     }
     VIMaterial *material = scene->raster->GetMaterialPalEntry(palette, 0);
-    if (!material)
+    if (material) {
+        VIColor32 color;
+        color = material->GetLayerColor(0);
+        created->fade = color.a * (1.0f / 255.0f);
+    } else {
         return -1;
-    VIColor32 color;
-    color = material->GetLayerColor(0);
-    created->fade = color.a * (1.0f / 255.0f);
+    }
     active.AddTail(created);
     return 0;
 }
-#endif
 
 int VISpellEventDriver::ProcessFadeSprite(VISpellActiveEvent *active)
 {

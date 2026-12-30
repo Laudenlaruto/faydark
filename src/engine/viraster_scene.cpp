@@ -101,7 +101,6 @@ public:
     bool reset;                 // 0x4C50
 };
 
-// Before Flush(): retail does not expand it here.
 int VIRaster::EndScene()
 {
     if (flushState & 1)
@@ -122,41 +121,6 @@ int VIRaster::EndScene()
     f45C0 = 0;
     f45BC = -1;
     return ReleaseDeferred() < 0 ? -1 : 0;
-}
-
-int VIRaster::Flush()
-{
-    if (dmaTag != dmaStart) {
-        _sceDmaTag **tag = &dmaTag;
-        (*tag)->id = 0x70;
-        (*tag)->next = 0;
-        (*tag)->count = 0;
-        (*tag)++;
-        FlushCache(0);
-        VIEEDMASync(1);
-        VIEEDMASend(1, dmaStart);
-        if (dmaStart == dmaBuffers[0])
-            dmaStart = dmaTag = dmaBuffers[1];
-        else
-            dmaStart = dmaTag = dmaBuffers[0];
-        f4C18 = 0;
-        flushes++;
-    }
-    return 0;
-}
-
-int VIRaster::FlushDMABufferIfFull()
-{
-    if (dmaTag != dmaStart && (dmaTag - dmaStart > 0x9200 || f4C18 > 820)) {
-        if (!flushState) {
-            VIEEDMASync(1);
-            Flip();
-            frame--;
-        }
-        flushState = 1;
-        Flush();
-    }
-    return 0;
 }
 
 int VIRaster::BeginScene()
