@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-30 (interactive): InitTLB32MB
+- Matched (1): InitTLB32MB, with its counter in $25 by name, as retail shows. tools/fakematch.py has a new kind of exception for it, `named register`: the exact line has to be listed, and a plain `register` is still refused.
+
 ## 2026-12-30 (interactive): shopInventoryGridRun
 - Matched (1): shopInventoryGridRun__FiiiP12screenStruct.
 - The two calls behind the search for matching items stand behind tests of their own (`if (done) ...; if (!done) return;`), not both behind one early return. The empty macro of the draft was wrong.
@@ -18,7 +21,7 @@ Newest first. One entry per working session / scheduled run.
 - dmaRefImage: the test `n > 0` in front of the loop is inferred from the register priorities; Return to Arms has a changed version with a plain `for`.
 - sceGsResetGraph: GsPutIMR returns a value that is ignored; the type was found by its effect.
 - put_header (static, ber.c) writes 80 where the standard has 0x80: retail's own mistake.
-- Held: InitTLB32MB (the counter in $25 by name; retail shows it, the rules have no entry for it), _Cdvd_cbLoop (one more volatile, not shown to be shared), GetTimerSystemTime and sceGsResetPath (inline assembly with ordinary instructions), SHA1_Update and MD5_Transform (exact when the compiler runs with an 8-byte aligned malloc), time_mi_export (a loop that left no code).
+- Held: _Cdvd_cbLoop (one more volatile, not shown to be shared), GetTimerSystemTime and sceGsResetPath (inline assembly with ordinary instructions), SHA1_Update and MD5_Transform (exact when the compiler runs with an 8-byte aligned malloc), time_mi_export (a loop that left no code).
 
 ## 2026-12-30 (workflows): near misses of the game code
 - Matched (7): setDirLight__Fsssssfb, spawn__FG6Point3iisPcbPPci, objectFindEmptySpotMonsterspawn__FG6Point3iiiiPc, fontPrintWrapCentered__FiiPciiii, soundSetAmbientData__FPc, gameBuildCollisionPlanes__FP6Point3, run__3WebG6Point3i.

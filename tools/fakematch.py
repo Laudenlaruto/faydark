@@ -62,6 +62,8 @@ ASM_LABEL = re.compile(r'\b(?:__)?asm(?:__)?\s*\(\s*"([^"]+)"\s*\)')
 # (`*(volatile u_int *)&d->chcr`). There a `volatile` inside a pointer cast is allowed; a volatile variable or
 # global is still rejected.
 ASM_MINMAX = re.compile(r'\b(?:__)?asm(?:__)?\s*(?:volatile\s*)?\(\s*"\s*(?:min|max)\.s\b')
+# a local variable tied to a processor register by name: `register int i asm("$25");`
+NAMED_REGISTER = re.compile(r'^\s*register\s+[\w\s*]+?\b\w+\s+(?:__)?asm(?:__)?\s*\(\s*"\$\d+"\s*\)\s*;')
 HARDWARE_DIRS = ["src/lib/sce"]
 VOLATILE_CAST = re.compile(r"\(\s*volatile\s+[\w\s]+\*\s*\)")
 # a volatile cast to a fixed hardware address: EE I/O (0x1000xxxx), VU memory (0x11xxxxxx), GS privileged (0x12xxxxxx)
@@ -214,6 +216,7 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
         allowed.remove(entry)
         return True
 
+    named = set()       # lines whose named register is listed: one entry covers the word `register` and the asm("$n") behind it
     found = []
     casts = [m.span() for m in VOLATILE_CAST.finditer(code)] if hardware else []
     casts += [m.span() for m in HARDWARE_CAST.finditer(code)]
@@ -228,6 +231,9 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
             if why.startswith("`while (0)`") and excepted("while (0)", line):
                 continue
             if why.startswith("identity inline") and excepted("identity inline", line):
+                continue
+            if why.startswith("`register`") and NAMED_REGISTER.match(raw.splitlines()[line - 1]) and excepted("named register", line):
+                named.add(line)
                 continue
             found.append(f"{label}{line}: {why}: {raw.splitlines()[line - 1].strip()[:100]}")
     for m in LIT_EXTERN.finditer(code):
@@ -257,6 +263,8 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
     for m in ASM_LABEL.finditer(no_comments):  # (the label is a string, so it's searched before strings are blanked)
         if not ALLOWED_LABEL.search(m.group(1)) and not m.group(1).startswith("."):  # .set: an assembler directive
             line = no_comments.count("\n", 0, m.start()) + 1
+            if line in named:
+                continue
             found.append(f"{label}{line}: asm(\"{m.group(1)}\") label for a symbol that has a C++ spelling "
                          "(class static member, method...): declare it properly")
     return found

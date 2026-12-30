@@ -112,7 +112,7 @@ ordinary loads, moves or arithmetic, and nothing to hold a register.
   instructions), libmpeg's block copies (`_rix_*`, `_ri0_*`, `_copyRefImage`, `_copyAddRefImage`), and `SetT2`, `iGetTimerSystemTime`,
   `GetTimerSystemTime` and `sceGsResetPath` (one block that holds ordinary instructions too).
 - **DNAS**, the network login: the protected part is left alone. Its outer interface is in `../dnas`.
-- **Drafts:** `_Cdvd_cbLoop` (exact if one more variable were volatile) and `InitTLB32MB` (exact with its counter in $25 by name).
+- **Drafts:** `_Cdvd_cbLoop` (exact if one more variable were volatile).
 
 ## Files
 

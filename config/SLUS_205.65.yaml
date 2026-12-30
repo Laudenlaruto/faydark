@@ -1835,7 +1835,7 @@ segments:
       - [0x1DFCD8, cpp, decomp/SetTLBHandler_1735]  # decompiled, see config/decompiled.txt
       - [0x1DFD08, asm, main/iSetTLBEntry]  # 6 funcs
       - [0x1DFD68, cpp, decomp/SetTLBHandler_1736]  # decompiled, see config/decompiled.txt
-      - [0x1DFDA8, asm, main/InitTLB32MB]  # 4 funcs
+      - [0x1DFFA0, asm, main/kTLBException]  # 3 funcs
       - [0x1E0320, cpp, decomp/libsdr_1737]  # decompiled, see config/decompiled.txt
       - [0x1E0B90, cpp, decomp/libmc_1738]  # decompiled, see config/decompiled.txt
       - [0x1E2390, cpp, decomp/libcdvd_1739]  # decompiled, see config/decompiled.txt

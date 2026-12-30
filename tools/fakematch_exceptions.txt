@@ -1,5 +1,5 @@
 # Constructs tools/fakematch.py would refuse, but which retail's own code shows were in the original.
-# Format: <file> | <volatile, identical branches, dead block, while (0), asm min/max or identity inline> | <the exact source line> | <function>: <evidence>
+# Format: <file> | <volatile, identical branches, dead block, while (0), asm min/max, named register or identity inline> | <the exact source line> | <function>: <evidence>
 # One entry allows one occurrence of that line in that file; anything else is still rejected.
 # An entry needs evidence in retail's instructions that no plain source gives (not just "it matches with it"). Until 2026-12-28 the project's owner
 # agreed to each one; since then the session that reviews and lands the work decides on that evidence (the owner's wish). The unattended agent and
@@ -270,3 +270,6 @@ src/lib/sce/libmpegdec.c | volatile | asm volatile("sync"); | dmaRefImage: the E
 src/lib/sce/sifcmd.c | volatile | asm volatile("move %0,$28\n\tmove $28,%1" : "=&r"(old) : "r"(gp) : "memory"); | _sceSifCmdIntrHdlr: the handler's own $gp is set for the call and the old one put back (0x2d77d4, 0x2d7814, 0x2d7830); C cannot name $gp. Accepted 2026-12-30
 src/lib/sce/sifcmd.c | volatile | asm volatile("sync"); | _sceSifCmdIntrHdlr: the handler's end, ExitHandler() of the SDK (0x2d7838), as in gsIntHandler. Accepted 2026-12-30
 src/lib/sce/sifcmd.c | volatile | asm volatile("ei"); | _sceSifCmdIntrHdlr: the same ExitHandler() (0x2d783c). Accepted 2026-12-30
+src/lib/sce/SetTLBHandler.c | named register | register int i asm("$25"); | InitTLB32MB: the counter lives in $t9 across the calls of _SetTLBEntry (0x2dfe38 to 0x2dfe5c, 0x2dfea0, 0x2dff18) and is not saved; the compiler gives no such register to a value that lives across calls. Agreed by the owner 2026-12-30
+src/lib/sce/SetTLBHandler.c | volatile | asm volatile("mtc0 $0,$6\n\tsync.p");      /* the register `wired`: the entries below it are never replaced */ | InitTLB32MB: the register `wired` is cleared (0x2dfdf8, 0x2dfdfc); C has no word for mtc0 and sync.p. Accepted 2026-12-30
+src/lib/sce/SetTLBHandler.c | volatile | asm volatile("mtc0 %0,$6\n\tsync.p" : : "r"(i)); | InitTLB32MB: the register `wired` is set (0x2dfed0, 0x2dfed4). Accepted 2026-12-30

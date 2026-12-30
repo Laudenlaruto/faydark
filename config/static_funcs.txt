@@ -79,6 +79,7 @@ CountMethods 0x013177D8 0xD4
 StringCopy 0x0131A098 0x2C
 StringLength 0x0131A0C8 0x34
 StringCompare 0x0131A100 0x3C
+unk_002DFFA0 0x002DFFA0 0x20   # after InitTLB32MB: zeros; the handler _kTLBException behind them is aligned to 64 bytes
 unk_0130DC10 0x0130DC10 0x140   # DAYS_IN_MONTH and the switch table of DecodeGeneralized
 unk_013092A8 0x013092A8 0x8   # ALGORITHM_WRAP_TYPE_TAG, before CBCQuery
 unk_0130F6A8 0x0130F6A8 0x8   # END_OF_CONTENTS, after EndConstructed

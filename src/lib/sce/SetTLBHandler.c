@@ -87,11 +87,10 @@ int InitTLB(void)
     return _InitTLB();
 }
 
-#ifdef NONMATCHING
-/* FAKEMATCH: exact, with the counter in $25 by name. It was so in the original: the counter lives in $t9 across the calls of
-   _SetTLBEntry (0x2DFE38 to 0x2DFE5C), a system call that keeps it, and is not saved in the prologue; the compiler never
-   gives a value that lives across calls such a register by itself. The return value shows it too: the function returns
-   $t9 after `sll t9,t9,13` (0x2DFF4C) has overwritten the counter, a compiler's mistake that only a named register allows. */
+/* Sets up the 48 entries of the TLB: the kernel's (which stay), the default ones, the extended ones, and the rest as unused.
+   The counter stands in $25 by name, as in the original: it lives in $t9 across the calls of _SetTLBEntry (0x2DFE38 to 0x2DFE5C), a system
+   call that keeps it, and the prologue does not save it; the compiler never chooses such a register for a value that lives across calls.
+   The function returns $t9 after `sll t9,t9,13` (0x2DFF4C) has overwritten the counter, a mistake that only a named register allows. */
 typedef struct {
     unsigned int mask, hi, lo0, lo1;
 } TLBEntry;
@@ -151,4 +150,3 @@ int InitTLB32MB(void)
         _SetTLBEntry(j, 0, 0xE0000000 + (j << 13), 0, 0);
     return i;
 }
-#endif

@@ -4112,6 +4112,7 @@ iProbeTLBEntry = 0x002DFD48; // type:func size:0x10
 ExpandScratchPad = 0x002DFD58; // type:func size:0x10
 InitTLB = 0x002DFD68; // type:func size:0x40
 InitTLB32MB = 0x002DFDA8; // type:func size:0x1F4
+unk_002DFFA0 = 0x002DFFA0; // size:0x20
 _kTLBException = 0x002DFFC0; // type:func size:0x11C
 _xlaunch = 0x002E00C0;
 _kExitTLBHandler = 0x002E0100; // type:func size:0xF4
