@@ -14009,3 +14009,5 @@ QueryVisibleBySphere__7VIWorldR19VISceneVisQueryVars src/engine/viworld_stream.c
 ReleaseSurface__8VIRasteriR12VIDictionary src/engine/viraster_release.cpp
 WriteFileHeader__9VIObjFilei src/engine/viobjfile_strings.cpp
 drawNewestQuickSpellMenu__Fiiicl src/main/quickspellmenu.cpp
+Set__13VIEESurfCacheR9VISurfaceR17VIEESurfCacheInfoR14VIMaterialPass src/engine/vieesurfcache_cache.cpp
+WriteAsynch__6VIFilelPvi src/engine/vifile_read.cpp

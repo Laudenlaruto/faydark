@@ -3856,7 +3856,6 @@ segments:
       - [0x450808, cpp, decomp/vifile_close_3607]  # decompiled, see config/decompiled.txt
       - [0x4508C8, cpp, decomp/vifile_buffer_3608]  # decompiled, see config/decompiled.txt
       - [0x451238, cpp, decomp/vifile_read_3609]  # decompiled, see config/decompiled.txt
-      - [0x4513A0, asm, srs/VIFile]  # 1 funcs
       - [0x451478, cpp, decomp/vifile_open_3610]  # decompiled, see config/decompiled.txt
       - [0x451618, cpp, decomp/vifile_2_3611]  # decompiled, see config/decompiled.txt
       - [0x451638, cpp, decomp/viengine_ctors_3612]  # decompiled, see config/decompiled.txt
@@ -4432,12 +4431,11 @@ segments:
       - [0x4B8930, cpp, decomp/vieesurfcache_cache_4162]  # decompiled, see config/decompiled.txt
       - [0x4B8C58, asm, srs/VIEESurfCache]  # 1 funcs
       - [0x4B8D48, cpp, decomp/vieesurfcache_cache_4163]  # decompiled, see config/decompiled.txt
-      - [0x4B9040, asm, srs/VIEESurfCache_2]  # 1 funcs
       - [0x4B9360, cpp, decomp/vieesurfcache_lru_4164]  # decompiled, see config/decompiled.txt
       - [0x4B9638, cpp, decomp/vieesurfcache_cache_4165]  # decompiled, see config/decompiled.txt
       - [0x4B9890, cpp, decomp/vieesurfcache_deallocate_4166]  # decompiled, see config/decompiled.txt
       - [0x4B9E30, cpp, decomp/vieesurfcache_lru_4167]  # decompiled, see config/decompiled.txt
-      - [0x4BA0D0, asm, srs/VIEESurfCache_3]  # 1 funcs
+      - [0x4BA0D0, asm, srs/VIEESurfCache_2]  # 1 funcs
       - [0x4BA460, cpp, decomp/vieesurfcache_3_4168]  # decompiled, see config/decompiled.txt
       - [0x4BA498, cpp, decomp/vieesurfcache_4169]  # decompiled, see config/decompiled.txt
       - [0x4BA4A8, cpp, decomp/vieesurfcache_2_4170]  # decompiled, see config/decompiled.txt

@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-29 (interactive): VIEESurfCache::Set and VIFile::WriteAsynch
+- Matched (2): Set__13VIEESurfCacheR9VISurfaceR17VIEESurfCacheInfoR14VIMaterialPass, WriteAsynch__6VIFilelPvi.
+- VIEESurfCache::Set: written again from retail; each arm works out its whole register, the registers are written through a union, and the parts of TEX0 stand in the only one of 720 orders that fits. Without a palette MIPTBP2 gets the levels 1 to 3 again (a slip of the original). VIFile::WriteAsynch: the counterpart of ReadAsynch, with Write() inlined, so it moved next to it. evaluateAnimation (draft): the first bone stands at 0 when flag 0x800 is set (0x2ec and 0x6d8 of the function), not when it is clear.
+
 ## 2026-12-29 (interactive): drawNewestQuickSpellMenu; the sizes of externals behind the function
 - Matched (1): drawNewestQuickSpellMenu__Fiiicl.
 - drawNewestQuickSpellMenu (3,428 bytes): the buttons are drawn when the book is *not* open (the draft had the test the wrong way round), the quick spells are read through the part of the player from 0xC on, and the column's offset is added only when drawing. tools/eecc.py: --externs-behind (config/cflags.txt) leaves the sizes of the externals where the compiler writes them.

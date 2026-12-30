@@ -114,7 +114,7 @@ void evaluateAnimation(AnimationState *a, bool all)
         if (b == 0 && (slot->flags & 0x4000))
             extractRotation(&places[b].rot);
         float d = time - frame->bones[b].time;
-        if (b != 0 || (slot->flags & 0x800)) {
+        if (b != 0 || !(slot->flags & 0x800)) {
             places[b].pos.x = frame->bones[b].pos.x + frame->bones[b].vel.x * d;
             places[b].pos.y = frame->bones[b].pos.y + frame->bones[b].vel.y * d;
         } else {
@@ -162,7 +162,7 @@ void evaluateAnimation(AnimationState *a, bool all)
             places[b].rot.y = was.y * keep + rot.y * weight;
             places[b].rot.z = was.z * keep + rot.z * weight;
             float d = time - frame->bones[b].time;
-            if (b != 0 || (slot->flags & 0x800)) {
+            if (b != 0 || !(slot->flags & 0x800)) {
                 places[b].pos.x = places[b].pos.x * keep + (frame->bones[b].pos.x + frame->bones[b].vel.x * d) * weight;
                 places[b].pos.y = places[b].pos.y * keep + (frame->bones[b].pos.y + frame->bones[b].vel.y * d) * weight;
             } else {

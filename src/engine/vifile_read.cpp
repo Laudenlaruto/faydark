@@ -44,3 +44,15 @@ int VIFile::ReadAsynch(long at, void *to, int count)
     }
     return -1;
 }
+
+int VIFile::WriteAsynch(long at, void *from, int count)
+{
+    if (handle >= 0)
+        return -1;
+    if (memory) {
+        if (MemorySeek(at, SEEK_BEGIN) < 0)
+            return -1;
+        return Write(from, count) < 0 ? -1 : 0;
+    }
+    return -1;
+}

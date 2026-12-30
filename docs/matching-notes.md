@@ -1253,3 +1253,5 @@ inline of its own (`area(r)`).
 - Retail computes a member's address again in one arm only: the inline function takes the object (or is a member function), not a reference to the member (VIObjFile::WriteFileHeader).
 
 - A draft that is right but for one hoisted address (g + 12) and a swapped branch had a real mistake: read the direction of each branch in retail first (drawNewestQuickSpellMenu, `if (!inBook)`). An empty delay slot behind `la $4,symbol`: the assembler did not know the symbol's size (--externs-behind).
+
+- GCC groups a long chain of ORs of 64-bit values anew: the pairs in retail's code are not the pairs of the source. With up to six parts all orders can be tried (VIEESurfCache::Set: one of 720 fits). A draft that is nearly VIFile::Write in its second half calls VIFile::Write, which was inlined because it stood in the same file. build/opposite.py: jumps that go the other way than retail's at the same place show mistakes in a draft's logic.
