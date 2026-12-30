@@ -245,28 +245,29 @@ void _sendDataToIPU(mpeg_sys *d, u_char *p, int size)
         EIntr();
 }
 
-#define UNCACHED(p) (((p) & 0x0fffffff) | 0x20000000)
-
-#ifdef NONMATCHING
-/* 18 of 56 aligned: retail multiplies the block count by 384 three times, here cse does it once. Plain, inline-function,
-   structure-pointer (sizeof 384), long and do-while forms all give one multiplication. */
-/* gives the frame, top and bottom pictures their memory: three areas, the bottom field in the second half */
-void _initRefImages(u_int *f0, u_int *f1, u_int *f2, u_int *t0, u_int *t1, u_int *t2, u_int *b0, u_int *b1, u_int *b2,
-                    u_int buf0, u_int buf1, u_int buf2, int width, int height)
+/* the address the processor reads and writes a buffer at without its cache */
+static inline void *uncached(u_int p)
 {
-    int n = width * height / 512;
-
-    *f0 = UNCACHED(buf0);
-    *f1 = UNCACHED(buf1);
-    *f2 = UNCACHED(buf2);
-    *t0 = UNCACHED(buf0);
-    *t1 = UNCACHED(buf1);
-    *t2 = UNCACHED(buf2);
-    *b0 = UNCACHED(n * 384 + buf0);
-    *b1 = UNCACHED(n * 384 + buf1);
-    *b2 = UNCACHED(n * 384 + buf2);
+    return (void *)((p & 0x0fffffff) | 0x20000000);
 }
-#endif
+
+/* gives the frame, top and bottom pictures their memory: three areas, the bottom field in the second half */
+void _initRefImages(mpeg_img *f0, mpeg_img *f1, mpeg_img *f2, mpeg_img *t0, mpeg_img *t1, mpeg_img *t2, mpeg_img *b0,
+                    mpeg_img *b1, mpeg_img *b2, u_int buf0, u_int buf1, u_int buf2, int width, int height)
+{
+    int n;
+
+    f0->data = uncached(buf0);
+    f1->data = uncached(buf1);
+    f2->data = uncached(buf2);
+    t0->data = uncached(buf0);
+    t1->data = uncached(buf1);
+    t2->data = uncached(buf2);
+    n = width * height / 512;
+    b0->data = uncached(buf0 + n * 384);
+    b1->data = uncached(buf1 + n * 384);
+    b2->data = uncached(buf2 + n * 384);
+}
 
 extern void _alalcFree(mpeg_alalc *a);
 extern u_char *_alalcAlloc(mpeg_sys *d, mpeg_alalc *a, u_int size, u_int align);

@@ -1301,3 +1301,9 @@ inline of its own (`area(r)`).
 - **A row of calls whose results are not used** is a small function inlined with its result ignored (spawn: getVariableradius); the file then needs -finline-functions.
 - **The parameter itself may be the pointer that walks**, with a copy of its first value kept for later (spawn).
 - **A low-priority assignment goes to the first free issue slot of the first scheduler.** If it stands a call too early or too late, count the instructions of the block at that pass (build/ready.py prints the cycles): one more or one less, also one that leaves no code, moves it.
+
+- **malloc and calloc by their C names**: GCC then knows that the block overlaps nothing and that the call does not throw. `__wrap_malloc` written out loses both (lgCodecOpen, s_mp_mul_2).
+- **A pointer or an integer for the same field** decides whether the scheduler may swap its store with others (scePadPortOpen, sceSifInitCmd).
+- **An inline function where the draft has a macro**: a parameter changed inside keeps cse from sharing a product between the calls (_initRefImages).
+- **`if (a && b) x = 1; else x = 0;`** puts the 0 behind the constants of the test; `x = 0;` in front of it does not (_getAllRefs).
+- **A function that is declared void although it returns something** moves registers behind its call (sceGsResetGraph).

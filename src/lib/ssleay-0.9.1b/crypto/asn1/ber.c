@@ -8,8 +8,9 @@
 static int put_header(unsigned char *out, BER_ITEM *it);
 static int header_length(BER_ITEM *it);
 
-int BER_ITEMS_encode(BER_ITEM *it, unsigned char *out, long *outl, unsigned long max)
+int BER_ITEMS_encode(BER_ITEM *items, unsigned char *out, long *outl, unsigned long max)
 	{
+	BER_ITEM *it=items;
 	unsigned char *start=out,*end=out+max;
 	int up=0;
 	long len;
@@ -63,13 +64,15 @@ static int put_header(unsigned char *out, BER_ITEM *it)
 	unsigned char *p=out,*l;
 	unsigned int tag=it->tag;
 	unsigned long len;
-	int n;
+	int n,type;
 
+	type=it->type & 0xe0;
 	if (tag < 0x1f)
-		*(p++)=(it->type & 0xe0)|tag;
+		*(p++)=type|tag;
 	else
 		{
-		*(p++)=(it->type & 0xe0)|0x1f;
+		type|=0x1f;
+		*(p++)=type;
 		if (tag >= 0x4000)
 			*(p++)=(tag>>14)&0x7f;
 		if (tag >= 0x80)
@@ -78,7 +81,7 @@ static int put_header(unsigned char *out, BER_ITEM *it)
 		}
 	len=it->len;
 	if (it->type & BER_TYPE_INDEFINITE)
-		*(p++)=0x80;
+		*(p++)=80;	/* decimal: retail has 0x50 */
 	else if (len < 0x80)
 		*(p++)=len;
 	else

@@ -724,42 +724,43 @@ void _dispRefImageField(mpeg_sys *d, mpeg_img *top, mpeg_img *bottom, int count)
     }
 }
 
-#ifdef NONMATCHING
 /* Waits until the tags are written: C has no word for the instruction. */
 static inline void sync(void)
 {
     asm volatile("sync");
 }
 
-/* 82 of 91: sends the picture blocks a macroblock refers to into the scratchpad; i and tag have each other's registers. */
+/* sends the picture blocks a macroblock refers to into the scratchpad */
 void dmaRefImage(mpeg_sys *d)
 {
-    static u_long sprtagdata[64] __attribute__((aligned(64)));
-    u_long *tag = (u_long *)(((u_int)sprtagdata & 0x0fffffff) | 0x20000000);
+    static u_long _sprtagdata[64] __attribute__((aligned(64)));
+    u_long *tag = (u_long *)(((u_int)_sprtagdata & 0x0fffffff) | 0x20000000);
     int n = d->mc[d->mcNo].count;
-    int i;
+    int i = 0;
     int intr;
 
-    for (i = 0; i < n; i++) {
-        u_int dst;
-        u_long id;
+    if (n > 0) {
+        do {
+            u_int dst;
+            u_long id;
 
-        tag[0] = ((u_long)((u_int)d->mc[d->mcNo].src[i] & 0x0fffffff) << 32) | 0x30000030;
-        dst = (u_int)d->mc[d->mcNo].src2[i];
-        id = i == n - 1 ? 0 : 3;
-        tag[2] = ((u_long)(dst & 0x0fffffff) << 32) | (id << 28) | 0x30;
-        tag += 4;
+            tag[0] = ((u_long)((u_int)d->mc[d->mcNo].src[i] & 0x0fffffff) << 32) | 0x30000030;
+            dst = (u_int)d->mc[d->mcNo].src2[i];
+            id = i == n - 1 ? 0 : 3;
+            tag[2] = ((u_long)(dst & 0x0fffffff) << 32) | (id << 28) | 0x30;
+            tag += 4;
+            i++;
+        } while (i < n);
     }
     intr = DIntr();
     sync();
     REG(D9_SADR) = (u_int)d->mc[d->mcNo].spr;
-    REG(D9_TADR) = (u_int)sprtagdata;
+    REG(D9_TADR) = (u_int)_sprtagdata;
     REG(D9_QWC) = 0;
     REG(D9_CHCR) = 0x105;
     if (intr)
         EIntr();
 }
-#endif
 
 void receiveDataFromIPU(void *p, int size)
 {
@@ -829,8 +830,7 @@ int _motionComp0(mpeg_sys *d, int address, int increment, int mbType, int motion
     return 1;
 }
 
-#ifdef NONMATCHING
-/* 442 of 449: three loads and a constant have other registers (0x133F9D8 to 0x133FA00). All orders of the four assignments, `bottom` and `cur` were tried. */
+/* finds the blocks a macroblock is predicted from: forward and dual prime first, then backward, which is averaged with them */
 void _getAllRefs(mpeg_sys *d, int x, int y, int mbType, int motionType, mv_t pmv, int sel[2][2], int *dmv)
 {
     int average = 0;
@@ -863,19 +863,24 @@ void _getAllRefs(mpeg_sys *d, int x, int y, int mbType, int motionType, mv_t pmv
             ref[0][1] = d->ref[2][0];
             ref[1][0] = d->ref[1][1];
             ref[1][1] = d->ref[2][1];
-            cur = 0;
-            if (d->picType == 2 && d->field)
-                cur = bottom != sel[0][0];
+            if (d->picType == 2 && d->field && bottom != sel[0][0])
+                cur = 1;
+            else
+                cur = 0;
             if (motionType == 1 || !(mbType & 8)) {
                 _getRef0(d, ref[cur][sel[0][0]], 0, 0, 0, 16, x, y, pmv[0][0][0], pmv[0][0][1], 0, 0);
             } else if (motionType == 2) {
                 _getRef0(d, ref[cur][sel[0][0]], 0, 0, 0, 8, x, y, pmv[0][0][0], pmv[0][0][1], 0, 0);
-                cur = d->picType == 2 && d->field && bottom != sel[1][0];
+                if (d->picType == 2 && d->field && bottom != sel[1][0])
+                    cur = 1;
+                else
+                    cur = 0;
                 _getRef0(d, ref[cur][sel[1][0]], 0, 0, 8, 8, x, y, pmv[1][0][0], pmv[1][0][1], 0, 0);
             } else if (motionType == 3) {
-                cur = 0;
                 if (d->field)
                     cur = 1;
+                else
+                    cur = 0;
                 _dualPrimeVector(d, v, dmv, pmv[0][0][0], pmv[0][0][1]);
                 _getRef0(d, ref[0][bottom], 0, 0, 0, 16, x, y, pmv[0][0][0], pmv[0][0][1], 0, 0);
                 _getRef0(d, ref[cur][!bottom], 0, 0, 0, 16, x, y, v[0][0], v[0][1], 0, 1);
@@ -906,10 +911,8 @@ void _getAllRefs(mpeg_sys *d, int x, int y, int mbType, int motionType, mv_t pmv
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
-/* 89 of 263, same size: the registers are given out differently. */
+/* describes one prediction for the block functions: where it lies in the reference picture and in the output, luma then chroma */
 void _getRef0(mpeg_sys *d, mpeg_img *img, int srcField, int dstField, int yoff, int height, int x, int y, int mvx, int mvy,
               int field, int average)
 {
@@ -925,11 +928,13 @@ void _getRef0(mpeg_sys *d, mpeg_img *img, int srcField, int dstField, int yoff, 
     int by;
     int cbx;
     int cby;
+    int cmx;
     int cmy;
     int fx;
     int fy;
     int h;
     u_char *in;
+    u_char *cin;
     int yoff2;
     int height2;
     int chroma;
@@ -938,6 +943,7 @@ void _getRef0(mpeg_sys *d, mpeg_img *img, int srcField, int dstField, int yoff, 
     l = &d->mc[d->mcNo].luma[n];
     c = &d->mc[d->mcNo].chroma[n];
     out = d->sprPred;
+
     px = (mvx >> 1) + x;
     if (field)
         py = ((mvy >> 1) << 1) + srcField + yoff + y;
@@ -945,12 +951,12 @@ void _getRef0(mpeg_sys *d, mpeg_img *img, int srcField, int dstField, int yoff, 
         py = (mvy >> 1) + srcField + yoff + y;
     bx = px >> 4;
     by = py >> 4;
-    l->x = px - (bx << 4);
-    l->out = out + ((dstField + yoff) << 5);
     block = bx * img->mbHeight + by;
     py -= by << 4;
     fx = mvx & 1;
     fy = mvy & 1;
+    l->x = px - (bx << 4);
+    l->out = &out[(dstField + yoff) << 5];
     if (fy) {
         if (py + (height << field) >= 16) {
             h = (16 >> field) - (py >> field) - 1;
@@ -971,27 +977,27 @@ void _getRef0(mpeg_sys *d, mpeg_img *img, int srcField, int dstField, int yoff, 
         }
     }
     in = d->mc[d->mcNo].spr + n * 1536;
+    l->in = &in[py << 4];
+    l->in2 = &in[(py << 4) + 768];
     l->step = 16 << field;
-    l->in = in + (py << 4);
-    l->in2 = in + ((py << 4) + 768);
     luma = (average << 2) | (fx << 1) | fy;
 
-    fx = mvx / 2;
+    cmx = mvx / 2;
     cmy = mvy / 2;
     yoff2 = yoff >> 1;
     height2 = height >> 1;
-    px = (fx >> 1) + (x >> 1);
+    px = (cmx >> 1) + (x >> 1);
     if (field)
         py = ((cmy >> 1) << 1) + srcField + yoff2 + (y >> 1);
     else
         py = (cmy >> 1) + srcField + yoff2 + (y >> 1);
     cbx = px >> 3;
     cby = py >> 3;
-    c->x = px - (cbx << 3);
     py -= cby << 3;
-    c->out = out + (((dstField + yoff2) << 4) + 512);
-    fx &= 1;
+    fx = cmx & 1;
     fy = cmy & 1;
+    c->x = px - (cbx << 3);
+    c->out = &out[((dstField + yoff2) << 4) + 512];
     if (fy) {
         if (py + (height2 << field) >= 8) {
             h = (8 >> field) - (py >> field) - 1;
@@ -1011,19 +1017,18 @@ void _getRef0(mpeg_sys *d, mpeg_img *img, int srcField, int dstField, int yoff, 
             c->rows2 = 0;
         }
     }
-    in += ((cbx - bx) * 2 + (cby - by)) * 384;
+    cin = in + ((cbx - bx) * 2 + (cby - by)) * 384;
+    c->in = &cin[(py << 3) + 256];
+    c->in2 = &cin[(py << 3) + 1024];
     c->step = 8 << field;
-    c->in = in + ((py << 3) + 256);
-    c->in2 = in + ((py << 3) + 1024);
     chroma = (average << 2) | (fx << 1) | fy;
 
-    d->mc[d->mcNo].lumaFunc[n] = _rix[luma];
-    d->mc[d->mcNo].chromaFunc[n] = _ri0[chroma];
     d->mc[d->mcNo].src[n] = (u_char *)img->data + block * 384;
     d->mc[d->mcNo].src2[n] = (u_char *)img->data + (block + img->mbHeight) * 384;
+    d->mc[d->mcNo].lumaFunc[n] = _rix[luma];
+    d->mc[d->mcNo].chromaFunc[n] = _ri0[chroma];
     d->mc[d->mcNo].count++;
 }
-#endif
 
 void _doMC(mpeg_sys *d, int no)
 {

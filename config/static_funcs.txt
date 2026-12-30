@@ -228,6 +228,7 @@ asn1_get_length 0x012B9D68 0xBC   # file-static, crypto/asn1/asn1_lib.c
 asn1_put_length 0x012B9F30 0xA0   # file-static, crypto/asn1/asn1_lib.c
 i2d_X509_NAME_entries 0x012BA780 0x1BC   # file-static, crypto/asn1/x_name.c
 ASN1_TYPE_component_free 0x012BB818 0xA8   # file-static, crypto/asn1/a_type.c
+put_header 0x012BBCE8 0x12C   # file-static, crypto/asn1/ber.c
 header_length 0x012BC688 0xA0   # file-static, crypto/asn1/ber.c
 buffer_new 0x012BCB78 0xA4   # file-static, crypto/bio/bf_buff.c
 buffer_free 0x012BCC20 0x78   # file-static, crypto/bio/bf_buff.c

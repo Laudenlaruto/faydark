@@ -16809,6 +16809,7 @@ ASN1_verify = 0x012BB938; // type:func size:0x184
 BIO_printf = 0x012BBAC0; // type:func size:0x94
 unk_012BBB54 = 0x012BBB54; // size:0x1C
 BER_ITEMS_encode = 0x012BBB70; // type:func size:0x178
+put_header = 0x012BBCE8; // type:func size:0x12C
 BER_ITEM_get_long = 0x012BBE18; // type:func size:0xC4
 BER_ITEMS_SK_init = 0x012BBEE0; // type:func size:0x24
 BER_ITEMS_SK_get = 0x012BBF08; // type:func size:0x88

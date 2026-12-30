@@ -1,6 +1,5 @@
 /* main/lgCodecInit: LG codec library. */
 
-extern void __wrap_free(void *p);
 extern void gsm_destroy(void *p);
 
 typedef struct {
@@ -13,7 +12,6 @@ extern void *memcpy(void *dst, const void *src, unsigned int n);
 extern int lgCodecGSMEncode(int, int, int, int, int);
 extern int lgCodecGSMDecode(int, int, int, int, int);
 
-extern void *__wrap_malloc(unsigned int size);
 extern void *memset(void *p, int c, unsigned int n);
 extern void *gsm_create(void);
 extern int gsm_option(void *s, int opt, int *val);
@@ -27,10 +25,9 @@ typedef struct {
 
 int lgCodecInit(void) { return 0; }
 
-#ifdef NONMATCHING
-/* NONMATCHING 75/77 (same size): retail keeps the c->dec store in the delay slot of the gsm_option call, ours stores
-   it before the call. `int *out` gets the *out store after the struct copy. */
-/* Finds the codec table entry for `id`; GSM (0x12C) gets an encoder/decoder state pair. */
+/* Finds the codec table entry for `id`; GSM (0x12C) gets an encoder/decoder state pair.
+   malloc by its own name: the compiler then knows that c and the local `opt` do not overlap (the c->dec store goes
+   into the delay slot of the gsm_option call). */
 int lgCodecOpen(int id, int *out)
 {
     int idx = -1;
@@ -47,7 +44,7 @@ int lgCodecOpen(int id, int *out)
     if (idx == -1)
         return 0x80000004;
     if (id == 0x12C) {
-        c = __wrap_malloc(0x188);
+        c = malloc(0x188);
         opt = 1;
         memset(c, 0, 0x188);
         c->enc = gsm_create();
@@ -58,59 +55,59 @@ int lgCodecOpen(int id, int *out)
     }
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-/* NONMATCHING 102/116 aligned (112 instructions): retail has the block for "nothing to do" twice (0x2EB528, 0x2EB54C), ours merges them; and the
-   registers of `step` and `left` are changed over ($s2, $s3). */
-/* Feeds `inlen` bytes of PCM into the frame buffer `buf`, calling `cb` for every completed frame of `frame` samples. */
+/* Collects `inlen` coded bytes in the frame buffer `buf` and calls `cb` for every completed frame of `frame` bytes; each
+   gives `ch` samples of 16 bits in `out`. `*outlen` is the size of `out` in bytes, then the bytes written. */
 int lgFrameDecode(char *in, int inlen, char *out, int *outlen, char *buf, int bufsize, int *fill, int ch,
                   int frame, int (*cb)(char *, char *, int), int cbarg)
 {
     int n = 0;
-    int left, frames, step, c, samples;
+    int frames = 0;
+    int left, step, c, samples;
 
-    if (in == 0 || out == 0 || (*outlen & 1)) {
+    if (in == 0 || out == 0) {
         *outlen = 0;
         return 0x80000004;
     }
-    if (inlen == 0) {
+    if (*outlen & 1) {
         *outlen = 0;
-    } else if (*outlen == 0) {
+        return 0x80000004;
+    }
+    if (inlen == 0 || *outlen == 0) {
         *outlen = 0;
-    } else {
-        samples = inlen;
-        left = *outlen;
-        frames = samples / frame;
-        if (frames <= 0) {
-            *outlen = 0;
-            return 0;
+        return 0;
+    }
+    samples = inlen;
+    left = *outlen;
+    frames = samples / frame;
+    if (frames <= 0) {
+        *outlen = 0;
+        return 0;
+    }
+    step = ch * 2;
+    frames = min(left / step, frames);
+    samples = min(frames * ch * 2, samples);
+    memset(out, 0, *outlen);
+    *outlen = 0;
+    for (;;) {
+        c = min(frame - *fill, samples);
+        memcpy(buf + *fill, in, c);
+        in += c;
+        *fill += c;
+        if (*fill == frame && (unsigned)left >= step) {
+            n += ch;
+            cb(buf, out, cbarg);
+            samples -= frame;
+            *fill = 0;
+            left -= n * 2;
+            out += step;
+        } else {
+            *outlen = n * 2;
+            break;
         }
-        step = ch * 2;
-        samples = min(min(left / step, frames) * ch * 2, samples);
-        memset(out, 0, *outlen);
-        *outlen = 0;
-        for (;;) {
-            c = min(frame - *fill, samples);
-            memcpy(buf + *fill, in, c);
-            in += c;
-            *fill += c;
-            if (*fill == frame && (unsigned)left >= step) {
-                n += ch;
-                cb(buf, out, cbarg);
-                samples -= frame;
-                *fill = 0;
-                left -= n * 2;
-                out += step;
-            } else {
-                break;
-            }
-        }
-        *outlen = n * 2;
     }
     return 0;
 }
-#endif
 
 extern int printf(const char *fmt, ...);
 
@@ -211,7 +208,7 @@ int lgCodecClose(CodecInst *c)
     if (c->info.w[0] == 0x12C) {
         gsm_destroy(c->enc);
         gsm_destroy(c->dec);
-        __wrap_free(c);
+        free(c);
     }
     return 0;
 }

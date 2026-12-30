@@ -39,7 +39,7 @@ typedef struct {
 typedef struct {
     void *pktbuf;               /* 0x00 */
     void *sendbuf;              /* 0x04 */
-    u_int iopbuf;               /* 0x08: the IOP's receive buffer */
+    void *iopbuf;               /* 0x08: the IOP's receive buffer */
     sceSifCmdData *sys;         /* 0x0C */
     int nsys;                   /* 0x10 */
     sceSifCmdData *usr;         /* 0x14 */
@@ -100,9 +100,6 @@ u_int sceSifSetSreg(int no, u_int value)
     return value;
 }
 
-#ifdef NONMATCHING
-/* 150 of 158: the code is right; retail schedules `li a3,32` and the first loop's setup two instructions
- * later among the table stores. Store order, reached by neither a random nor a greedy search of the nine statements. */
 void sceSifInitCmd(void)
 {
     int i;
@@ -113,11 +110,11 @@ void sceSifInitCmd(void)
         return;
     }
     _cmd_init_check = 1;
-    cd.nsys = 32;
     cd.pktbuf = (void *)((u_int)_pckt_buffer | 0x20000000);
     cd.sendbuf = (void *)((u_int)_send_buffer | 0x20000000);
     cd.iopbuf = 0;
     cd.sys = _sys_buffer;
+    cd.nsys = 32;
     cd.usr = 0;
     cd.nusr = 0;
     cd.sreg = soft_reg;
@@ -134,12 +131,12 @@ void sceSifInitCmd(void)
     EIntr();
     FlushCache(0);
     if (*(volatile u_int *)0x1000E010 & 0x20)
-        *(volatile u_int *)0x1000E010 = i;
+        *(volatile u_int *)0x1000E010 = 0x20;
     if (!(*(volatile u_int *)0x1000C000 & 0x100))
         sceSifSetDChain();
     sif0_handleid = AddDmacHandler(5, _sceSifCmdIntrHdlr, 0);
     EnableDmac(5);
-    cd.iopbuf = sceSifGetReg(0x80000000);
+    cd.iopbuf = (void *)sceSifGetReg(0x80000000);
     if (cd.iopbuf) {
         _csdata.newaddr = _pckt_buffer;
         sceSifSendCmd(0x80000000, &_csdata, sizeof(_csdata), 0, 0, 0);
@@ -147,14 +144,13 @@ void sceSifInitCmd(void)
     }
     while (!(sceSifGetReg(4) & 0x20000))
         ;
-    cd.iopbuf = sceSifGetReg(2);
-    sceSifSetReg(0x80000000, cd.iopbuf);
+    cd.iopbuf = (void *)sceSifGetReg(2);
+    sceSifSetReg(0x80000000, (u_int)cd.iopbuf);
     sceSifSetReg(0x80000001, (u_int)&cd);
     _csdata.chdr.opt = 0;
     _csdata.newaddr = _pckt_buffer;
     sceSifSendCmd(0x80000002, &_csdata, sizeof(_csdata), 0, 0, 0);
 }
-#endif
 
 void sceSifExitCmd(void)
 {
@@ -213,7 +209,7 @@ u_int _sceSifSendCmd(u_int fid, int mode, void *pp, int ps, void *src, void *dst
         p->daddr = 0;
     }
     dma[n].data = (u_int)p;
-    dma[n].addr = cd.iopbuf;
+    dma[n].addr = (u_int)cd.iopbuf;
     dma[n].size = ps;
     p->fcode = fid;
     p->psize = ps;
@@ -248,27 +244,16 @@ void sceSifAddCmdHandler(u_int fid, void (*func)(void *pkt, void *data), void *d
     }
 }
 
-#ifdef NONMATCHING
-/* Not matching: the registers of the packet copy (69 of 82 in place). */
 /* Sets the global pointer; returns the one before. */
 static inline void *SetGp(void *gp)
 {
     void *old;
 
-    asm volatile("move %0,$28" : "=r"(old));
-    asm volatile("move $28,%0" : : "r"(gp) : "memory");
+    asm volatile("move %0,$28\n\tmove $28,%1" : "=&r"(old) : "r"(gp) : "memory");
     return old;
 }
 
 typedef int u_long128 __attribute__((mode(TI)));
-
-static inline void CopyQwords(u_long128 *dst, u_long128 *src, int n)
-{
-    int i;
-
-    for (i = 0; i < n; i++)
-        *dst++ = *src++;
-}
 
 extern int isceSifSetDChain(void);
 
@@ -277,36 +262,39 @@ int _sceSifCmdIntrHdlr(int channel)
 {
     sif_cmd_data *data = &cd;
     u_long128 buf[7];
-    volatile sceSifCmdHdr *in;
-    int size;
-    u_int fid;
+    u_long128 *src;
+    sceSifCmdHdr *in;           /* the IOP writes it: its size is read and cleared in memory */
+    int i;
+    int n;                      /* the size of the packet, then the number of its command: one register ($a1) in retail */
     void (*func)(void *pkt, void *data);
 
     in = data->pktbuf;
-    size = in->psize;
-    if (size == 0)
+    n = ((volatile sceSifCmdHdr *)in)->psize;
+    if (n == 0)
         return 0;
-    size = (size + 15) / 16;
-    in->psize = 0;
-    CopyQwords(buf, (u_long128 *)in, size);
+    n = (n + 15) / 16;
+    ((volatile sceSifCmdHdr *)in)->psize = 0;
+    src = (u_long128 *)in;
+    for (i = 0; i < n; i++)
+        buf[i] = *src++;
     isceSifSetDChain();
     if ((int)((volatile sceSifCmdHdr *)buf)->fcode < 0) {
-        fid = ((volatile sceSifCmdHdr *)buf)->fcode & 0x7fffffff;
-        if ((int)fid < data->nsys) {
-            func = data->sys[fid].func;
+        n = ((volatile sceSifCmdHdr *)buf)->fcode & 0x7fffffff;
+        if (n < data->nsys) {
+            func = data->sys[n].func;
             if (func) {
-                void *gp = SetGp(data->sys[fid].gp);
-                func(buf, data->sys[fid].data);
+                void *gp = SetGp(data->sys[n].gp);
+                func(buf, data->sys[n].data);
                 SetGp(gp);
             }
         }
     } else {
-        fid = ((volatile sceSifCmdHdr *)buf)->fcode;
-        if ((int)fid < data->nusr) {
-            func = data->usr[fid].func;
+        n = ((volatile sceSifCmdHdr *)buf)->fcode;
+        if (n < data->nusr) {
+            func = data->usr[n].func;
             if (func) {
-                void *gp = SetGp(data->usr[fid].gp);
-                func(buf, data->usr[fid].data);
+                void *gp = SetGp(data->usr[n].gp);
+                func(buf, data->usr[n].data);
                 SetGp(gp);
             }
         }
@@ -315,4 +303,3 @@ int _sceSifCmdIntrHdlr(int channel)
     asm volatile("ei");
     return 0;
 }
-#endif

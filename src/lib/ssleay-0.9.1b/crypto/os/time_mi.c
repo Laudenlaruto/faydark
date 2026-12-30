@@ -410,6 +410,9 @@ end:
 	return(ret);
 	}
 
+/* Faydark: one nop is missing, at 0x79C: retail aligns the label of the last "ret=" (0x7A0) to 8 bytes, as the compiler does
+ * only for the start of a loop. A loop that leaves no code stood at the end of the R_TIME_BINARY branch, behind the second
+ * copy loop. What it was cannot be read from the code. */
 int time_mi_export(TIME_MI *t, int type, unsigned char *data, int *outlen, int max)
 	{
 	int ret=0;

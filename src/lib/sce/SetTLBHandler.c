@@ -86,3 +86,69 @@ int InitTLB(void)
         return InitTLB32MB();
     return _InitTLB();
 }
+
+#ifdef NONMATCHING
+/* FAKEMATCH: exact, with the counter in $25 by name. It was so in the original: the counter lives in $t9 across the calls of
+   _SetTLBEntry (0x2DFE38 to 0x2DFE5C), a system call that keeps it, and is not saved in the prologue; the compiler never
+   gives a value that lives across calls such a register by itself. The return value shows it too: the function returns
+   $t9 after `sll t9,t9,13` (0x2DFF4C) has overwritten the counter, a compiler's mistake that only a named register allows. */
+typedef struct {
+    unsigned int mask, hi, lo0, lo1;
+} TLBEntry;
+
+typedef struct {
+    int kernel;                 /* 0x00: entries of each table */
+    int def;                    /* 0x04 */
+    int extended;               /* 0x08 */
+    int wired;                  /* 0x0C: entries that stay */
+    TLBEntry *kernelTable;      /* 0x10 */
+    TLBEntry *defTable;         /* 0x14 */
+    TLBEntry *extendedTable;    /* 0x18 */
+} TLBInfoData;
+
+extern TLBInfoData TLBInfo;
+extern const char D_0047B928[], D_0047B960[], D_0047B978[], D_0047B990[];
+extern int kprintf(const char *fmt, ...);
+extern void Exit(int status);
+
+int InitTLB32MB(void)
+{
+    register int i asm("$25");
+    TLBEntry *e;
+    int j;
+    int n;
+
+    kprintf(D_0047B928, TLBInfo.kernel - 1, TLBInfo.kernel, TLBInfo.kernel + TLBInfo.def - 1, TLBInfo.kernel + TLBInfo.def,
+            TLBInfo.kernel + TLBInfo.def + TLBInfo.extended - 1);
+    asm volatile("mtc0 $0,$6\n\tsync.p");      /* the register `wired`: the entries below it are never replaced */
+    n = TLBInfo.kernel;
+    i = 0;
+    if (n > 48) {
+        kprintf(D_0047B960);
+        Exit(1);
+    }
+    for (e = TLBInfo.kernelTable; i < n; i++, e++)
+        _SetTLBEntry(i, e->mask, e->hi, e->lo0, e->lo1);
+    n = i + TLBInfo.def;
+    if (n > 48) {
+        kprintf(D_0047B978);
+        Exit(1);
+    }
+    for (e = TLBInfo.defTable; i < n; i++, e++)
+        _SetTLBEntry(i, e->mask, e->hi, e->lo0, e->lo1);
+    TLBInfo.wired = i;
+    asm volatile("mtc0 %0,$6\n\tsync.p" : : "r"(i));
+    if (TLBInfo.extended > 0) {
+        n = i + TLBInfo.extended;
+        if (n > 48) {
+            kprintf(D_0047B990);
+            Exit(1);
+        }
+        for (e = TLBInfo.extendedTable; i < n; i++, e++)
+            _SetTLBEntry(i, e->mask, e->hi, e->lo0, e->lo1);
+    }
+    for (j = i; j < 48; j++)
+        _SetTLBEntry(j, 0, 0xE0000000 + (j << 13), 0, 0);
+    return i;
+}
+#endif

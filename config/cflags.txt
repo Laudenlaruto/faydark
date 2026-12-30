@@ -148,7 +148,7 @@ src/runtime/ee_fpbit.c  -mcheck-zero-division -G0 -g -fno-fast-math -DIN_GCC -DI
 src/lib/gcc-20001003/ee/*  -Isrc/lib/gcc-20001003/ee -mcheck-zero-division -G0 -g -fno-fast-math -DIN_GCC -DIN_LIBGCC2 -D__GCC_FLOAT_NOT_NEEDED -DHAVE_GTHR_DEFAULT -Dinhibit_libc -Isrc/lib/gcc-20001003/gen -Isrc/lib/gcc-20001003/gcc -Isrc/lib/gcc-20001003/gcc/config -Isrc/lib/gcc-20001003/include -Isrc/lib/newlib-1.9.0/libc/include -Isrc/lib/newlib-1.9.0/gccinc --source-path=../../gcc/ --assembler=ee-gcc2.9-991111 -include src/lib/newlib-1.9.0/wrap/malloc.h
 src/lib/gcc-20001003/ee/_eh.c  -fexceptions
 # LibTomCrypt 0.75's mpi.c, compiled as C++ (src/lib/libtomcrypt-0.75/README.md)
-src/lib/libtomcrypt-0.75/*  -x c++ -finline-functions -G0 -w -DMPI -DRIJNDAEL -DSHA1 -DSHA256 -DCTR -DYARROW -DMRSA -DXCALLOC=__wrap_calloc -DXFREE=__wrap_free -Isrc/lib/libtomcrypt-0.75/sys -Isrc/lib/libtomcrypt-0.75 --assembler=ee-gcc2.9-991111
+src/lib/libtomcrypt-0.75/*  -x c++ -finline-functions -G0 -w -DMPI -DRIJNDAEL -DSHA1 -DSHA256 -DCTR -DYARROW -DMRSA -DXCALLOC=calloc -DXFREE=free -Isrc/lib/libtomcrypt-0.75/sys -Isrc/lib/libtomcrypt-0.75 --assembler=ee-gcc2.9-991111
 # LibTomCrypt before 0.75: aes.c, as C++ (src/lib/libtomcrypt-old/README.md)
 src/lib/libtomcrypt-old/*  -x c++ -G0 -w -DMPI -DRIJNDAEL -DBLOWFISH -DSHA1 -DSHA256 -DCTR -DYARROW -DMRSA -Isrc/lib/libtomcrypt-0.75/sys -Isrc/lib/libtomcrypt-old
 
@@ -167,6 +167,8 @@ src/lib/ssleay-0.9.1b/crypto/evp/*  --source-path=./evp/../evp/
 src/lib/ssleay-0.9.1b/crypto/asn1/*  --source-path=./crypto/asn1/../../crypto/asn1/
 src/lib/ssleay-0.9.1b/crypto/x509/*  --source-path=./crypto/x509/../../crypto/x509/
 src/lib/ssleay-0.9.1b/ssl/*  --source-path=./ssl/../ssl/
+# Logitech's part of the voice codec: malloc and free by their C names, as in the GSM library (lgCodecOpen)
+src/lib/lgcodec/*  -include src/lib/newlib-1.9.0/wrap/malloc.h -Isrc/lib/newlib-1.9.0/libc/include -Isrc/lib/newlib-1.9.0/gccinc
 # GSM 06.10 (src/lib/gsm-1.0/README.md), the library in the voice codec
 src/lib/gsm-1.0/*  -include src/lib/newlib-1.9.0/wrap/malloc.h -Isrc/lib/gsm-1.0 -Isrc/lib/newlib-1.9.0/libc/include -Isrc/lib/newlib-1.9.0/gccinc -DHAS_STDLIB_H -DHAS_STRING_H -w -DSASR -DNDEBUG -DLTP_CUT -O3
 # Logitech's timer: retail reaches its two variables with lui, not through $gp (0x2e7814, 0x2e7864)

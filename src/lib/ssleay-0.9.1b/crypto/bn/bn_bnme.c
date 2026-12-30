@@ -57,7 +57,7 @@ BN_ME_METHOD *(*meth)();
 int min,max,flags;
 	{
 	BN_ME_METHOD *m;
-	int i,j= -1,ret,exact;
+	int i,j= -1,ret,exact,e;
 
 	m=meth();
 	if ((ret=m->useit(m)) != 0) return(ret);
@@ -88,9 +88,9 @@ int min,max,flags;
 	j= -1;
 	for (i=0; i<bnme_num; i++)
 		{
-		if (!(bnme_table[i].flags & BN_BNME_EXACT) && (j == -1)) j=i;
-		if ((exact && (bnme_table[i].flags & BN_BNME_EXACT)) == exact)
-			if (bnme_table[i].min >= min) break;
+		e=bnme_table[i].flags & BN_BNME_EXACT;
+		if (!e && (j == -1)) j=i;
+		if (((exact && e) == exact) && (bnme_table[i].min >= min)) break;
 		}
 	if (i == bnme_num)
 		{
@@ -105,7 +105,7 @@ int min,max,flags;
 	/* cut or drop what the new one covers */
 	if (exact)
 		{
-		while ((bnme_table[i].flags & BN_BNME_EXACT) == exact)
+		while ((e=(bnme_table[i].flags & BN_BNME_EXACT)) == exact)
 			{
 			if (bnme_table[i].max > max)
 				{
@@ -128,16 +128,14 @@ int min,max,flags;
 		for (;;)
 			{
 			if (bnme_table[i].max <= max)
-				{
 				BN_bnme_delete(i);
-				if (i >= bnme_num) return(0);
-				}
 			else
 				{
 				if (bnme_table[i].min <= max)
 					bnme_table[i].min=max+1;
-				return(0);
+				break;
 				}
+			if (i >= bnme_num) break;
 			}
 		}
 	return(0);

@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-30 (workflows): Sony SDK, voice codec and crypto
+- Matched (15): _getAllRefs, _getRef0, dmaRefImage, _initRefImages, sceSifInitCmd, _sceSifCmdIntrHdlr, sceGsResetGraph, scePadPortOpen, lgFrameDecode, lgCodecOpen, s_mp_mul_2__FP6mp_int, s_mp_mul_2d__FP6mp_intUs, BN_bnme_set, BER_ITEMS_encode, put_header.
+- Checked as the game code below: a second worker tried to refute each one, then they were read again before landing.
+- lgcodec and libtomcrypt call malloc, calloc and free by their C names (config/cflags.txt); the linker's --wrap gives them their other names.
+- dmaRefImage: the test `n > 0` in front of the loop is inferred from the register priorities; Return to Arms has a changed version with a plain `for`.
+- sceGsResetGraph: GsPutIMR returns a value that is ignored; the type was found by its effect.
+- put_header (static, ber.c) writes 80 where the standard has 0x80: retail's own mistake.
+- Held: InitTLB32MB (the counter in $25 by name; retail shows it, the rules have no entry for it), _Cdvd_cbLoop (one more volatile, not shown to be shared), GetTimerSystemTime and sceGsResetPath (inline assembly with ordinary instructions), SHA1_Update and MD5_Transform (exact when the compiler runs with an 8-byte aligned malloc), time_mi_export (a loop that left no code).
+
 ## 2026-12-30 (workflows): near misses of the game code
 - Matched (7): setDirLight__Fsssssfb, spawn__FG6Point3iisPcbPPci, objectFindEmptySpotMonsterspawn__FG6Point3iiiiPc, fontPrintWrapCentered__FiiPciiii, soundSetAmbientData__FPc, gameBuildCollisionPlanes__FP6Point3, run__3WebG6Point3i.
 - Each one was found by one worker, checked by a second one who tried to refute it, and read again before landing; six are exact against the European build too, or against Return to Arms where Europe differs.

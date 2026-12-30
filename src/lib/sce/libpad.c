@@ -60,12 +60,22 @@ typedef struct {
 typedef struct {
     pad_data *pdata;            /* 0x00 */
     pad_dma *dma;               /* 0x04 */
-    u_int iopaddr;              /* 0x08 */
+    pad_dma *iopaddr;           /* 0x08: the two copies on the IOP */
     u_int dmaid;                /* 0x0C */
     int open;                   /* 0x10 */
     int unk14;
     int unk18;
 } pad_info;
+
+/* the RPC buffer as scePadPortOpen uses it */
+typedef struct {
+    int command;                /* 0x00: 1 */
+    int port;                   /* 0x04 */
+    int slot;                   /* 0x08 */
+    int result;                 /* 0x0C */
+    void *addr;                 /* 0x10: the pad_data pair of the EE */
+    pad_dma *iopaddr;           /* 0x14: handed back by the IOP */
+} pad_open;
 
 extern int DIntr(void);
 extern int EIntr(void);
@@ -112,7 +122,7 @@ int _send_to_iop(int port, int slot)
         return 0;
     }
     count = p->count + 1;
-    addr = PadInfo[port][slot].iopaddr + (count & 1) * 32;
+    addr = (u_int)(PadInfo[port][slot].iopaddr + (count & 1));
     p->count = count;
     SyncDCache(p, (u_char *)p + 31);
     sdd[0].addr = addr;
@@ -193,10 +203,8 @@ int scePadEnd(void)
     return r;
 }
 
-#ifdef NONMATCHING
-/* 116 of 121 aligned: only the place of the load of buffer[5] and of the store to iopaddr. Retail's order (the count's store
- * between those of open and dmaid, dmaid before iopaddr) needs the scheduler to see a possible overlap between *dma and
- * PadInfo; here it knows the two arrays apart. All 1,680 orders of the last statements tried. */
+#define OPEN_BUF ((pad_open *)buffer)
+
 int scePadPortOpen(int port, int slot, void *addr)
 {
     pad_data *p;
@@ -223,22 +231,21 @@ int scePadPortOpen(int port, int slot, void *addr)
         p->length = 0;
         p++;
     }
-    buffer[0] = 1;
-    buffer[1] = port;
-    buffer[2] = slot;
-    buffer[4] = (int)addr;
+    OPEN_BUF->command = 1;
+    OPEN_BUF->port = port;
+    OPEN_BUF->slot = slot;
+    OPEN_BUF->addr = addr;
     if (CALL() < 0)
         return 0;
     d = &dma_iop_data[port][slot];
     PadInfo[port][slot].open = 1;
     PadInfo[port][slot].pdata = addr;
+    PadInfo[port][slot].iopaddr = OPEN_BUF->iopaddr;
     PadInfo[port][slot].dma = d;
     d->count = 0;
-    PadInfo[port][slot].iopaddr = buffer[5];
     PadInfo[port][slot].dmaid = 0;
-    return buffer[3];
+    return OPEN_BUF->result;
 }
-#endif
 
 int scePadPortClose(int port, int slot)
 {

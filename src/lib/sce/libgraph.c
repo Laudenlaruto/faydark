@@ -17,7 +17,7 @@ typedef struct {
     int sceGsVSCid;             /* 0x0C */
 } sceGsGParam;
 
-extern void GsPutIMR(u_long imr);
+extern u_long GsPutIMR(u_long imr);
 extern int DisableIntc(int cause);
 extern int RemoveIntcHandler(int cause, int id);
 extern void SetGsCrt(short interlace, short pal_ntsc, short field);
@@ -66,9 +66,6 @@ typedef struct {
 
 sceGsGParam *sceGsGetGParam(void);
 
-#ifdef NONMATCHING
-/* 96/100: in case 0 retail has the registers of the sceGsFFMode value and of the sceGsVSCfunc test the other way
-   round. */
 void sceGsResetGraph(short mode, short inter, short omode, short ffmode)
 {
     sceGsGParam *gp;
@@ -103,7 +100,6 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode)
         break;
     }
 }
-#endif
 
 sceGsGParam *sceGsGetGParam(void)
 {
