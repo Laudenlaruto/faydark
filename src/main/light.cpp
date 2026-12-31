@@ -339,20 +339,10 @@ void lightSetAmbientColor(short *color)
     charAmbient[3] = color[3];
 }
 
-// Matches with the upstream spelling: each vector is cleared with the element 0 store written twice (a clearing
-// macro that starts and ends on element 0); the compiler folds the first one away.
 void lightSetAmbientOnly()
 {
-    charDirect[0] = 0;
-    charDirect[3] = 0;
-    charDirect[2] = 0;
-    charDirect[1] = 0;
-    charDirect[0] = 0;
-    charDirect2[0] = 0;
-    charDirect2[3] = 0;
-    charDirect2[2] = 0;
-    charDirect2[1] = 0;
-    charDirect2[0] = 0;
+    charDirect[0] = charDirect[1] = charDirect[2] = charDirect[3] = 0;
+    charDirect2[0] = charDirect2[1] = charDirect2[2] = charDirect2[3] = 0;
     ambientOnly = 1;
 }
 

@@ -18,7 +18,10 @@ matches"); it catches the mechanical ones:
     the declaration of a global listed in config/volatile_globals.txt (shared with an interrupt handler or a
     thread, with the evidence there). A volatile local, or volatile on anything else, is still rejected.
   - self-assignments (`x = x;`)
-  - `if (c) { X } else { X }` with identical branches
+  - `if (c) { X } else { X }` with identical branches, also when they are equal only after the file's own macros are
+    written out
+  - a store without effect: replaced or repeated by the next one, or written again further down the same straight
+    line of code (no call, no jump, nothing it depends on written between)
   - `extern [const] float/double D_xxxxxxxx` for a literal-pool constant (.lit4/.lit8, 0x47FA00..0x48319C):
     it was a literal in the source (docs/decompiling.md, "Float constants are literals")
   - asm("...") / __asm__("...") symbol labels, except for retail names with no C++ spelling yet:
@@ -180,7 +183,80 @@ def identical_branches(code: str) -> list[int]:
     return found
 
 
+def file_macros(code: str) -> dict[str, tuple[list[str] | None, str]]:
+    """The macros a file defines: name -> (parameters or None, body on one line)."""
+    out = {}
+    for m in re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)(\(([^)]*)\))?[ \t]*((?:[^\n\\]|\\\n|\\.)*)$", code):
+        params = [a.strip() for a in m[3].split(",") if a.strip()] if m[2] else None
+        out[m[1]] = (params, re.sub(r"\\\n|\n", " ", m[4]).strip())
+    return out
+
+
+def macro_arguments(code: str, at: int) -> tuple[list[str], int] | None:
+    """The arguments of a macro call whose `(` is at `at`, and the offset behind its `)`."""
+    args, depth, start = [], 0, at + 1
+    for j in range(at, len(code)):
+        c = code[j]
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+            if depth == 0:
+                return args + [code[start:j]], j + 1
+        elif c == "," and depth == 1:
+            args.append(code[start:j])
+            start = j + 1
+    return None
+
+
+def expand_macros(code: str) -> str:
+    """`code` with the file's own macros written out. Line numbers are kept (arguments over several lines aside)."""
+    macros = file_macros(code)
+    if not macros:
+        return code
+    code = re.sub(r"(?m)^[ \t]*#[ \t]*define(?:[^\n\\]|\\\n|\\.)*$", lambda m: re.sub(r"[^\n]", " ", m[0]), code)
+    for _ in range(6):  # macros in macros
+        out, i, changed = [], 0, False
+        while m := re.compile(r"\b[A-Za-z_]\w*\b").search(code, i):
+            out.append(code[i:m.start()])
+            i = m.end()
+            params, body = macros.get(m[0], (None, m[0]))
+            if m[0] in macros and params is not None:
+                at = i + len(code[i:]) - len(code[i:].lstrip(" \t"))
+                call = macro_arguments(code, at) if code.startswith("(", at) else None
+                if call is None:
+                    out.append(m[0])
+                    continue
+                values = dict(zip(params, (a.strip() for a in call[0])))
+                body = re.sub(r"\b\w+\b", lambda w: values.get(w[0], w[0]), body)
+                i = call[1]
+            changed |= m[0] in macros
+            out.append(body)
+        code = "".join(out) + code[i:]
+        if not changed:
+            break
+    return code
+
+
 STORE = re.compile(r"^\s*([A-Za-z_]\w*(?:(?:->|\.)\w+|\[\w+\])*) = ([^=;][^;]*);\s*$")
+
+
+def stored_again(lines: list[str], i: int, target: str, value: str) -> bool:
+    """Whether the store of line i is written again below it, with only plain stores to other places between."""
+    names = set(re.findall(r"[A-Za-z_]\w*", f"{target} {value}"))
+    if re.search(r"(?<![\w.>])" + re.escape(target) + r"(?!\w)", value):  # `p = p * x;` does something each time
+        return False
+    for line in lines[i + 1:]:
+        if not line.strip():
+            continue
+        if line.strip() == lines[i].strip():
+            return True
+        n = STORE.match(line)
+        if not n or "(" in n[2] or n[1] in names:
+            return False
+        if re.search(r"(?<![\w.>])" + re.escape(target) + r"(?!\w)", n[2]):  # read between
+            return False
+    return False
 
 
 def repeated_stores(code: str) -> list[int]:
@@ -199,6 +275,8 @@ def repeated_stores(code: str) -> list[int]:
         if n and n[1] == m[1] and "(" not in n[2] and not re.search(r"(?<![\w.>])" + re.escape(m[1]) + r"(?!\w)", n[2]):
             out.append(i)
         elif re.match(r"\s*if \(.*\{\s*$", lines[i + 1]) and lines[i + 2].strip() == line.strip():
+            out.append(i)
+        elif stored_again(lines, i, m[1], m[2]):
             out.append(i)
     return out
 
@@ -241,8 +319,9 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
             line = code.count("\n", 0, m.start()) + 1
             found.append(f"{label}{line}: literal-pool constant declared as a variable (write the literal): "
                          f"{raw.splitlines()[line - 1].strip()[:100]}")
-    for pos in identical_branches(code):
-        line = code.count("\n", 0, pos) + 1
+    expanded = expand_macros(code)
+    branch_lines = {c.count("\n", 0, pos) + 1 for c in (code, expanded) for pos in identical_branches(c)}
+    for line in sorted(branch_lines):
         if excepted("identical branches", line):
             continue
         found.append(f"{label}{line}: if/else with identical branches: {raw.splitlines()[line - 1].strip()[:100]}")

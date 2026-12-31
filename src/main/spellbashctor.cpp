@@ -86,7 +86,6 @@ SpellBash::SpellBash(int r, Creature *c, Skill *s) : Spell(r, c, s)
     animAddOneShot(&c->animation, h, 0.1f, 0.1f, 0x812);
     h->f1C = 0.592001f;
     h->f20 = 2;
-    f18 = 0;
     f1C = 0;
     f18 = 0;
     f20 = 0;

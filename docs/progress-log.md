@@ -4932,3 +4932,9 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-12-31 (interactive): xmlParseCDSect, libxml2 finished
 - Matched (1), with another layout pad for parser.c: 70 functions, one declaration repeated 979 times and one name of 34 more letters. Repeated declarations are thrown away again,
   kept ones are not, so the two move the collector's runs separately. 17,606 layouts were tried; two give all 117 functions. The pad stands in for unknown header text and proves nothing about it.
+
+## 2026-12-31 (interactive): two gaps of tools/fakematch.py closed, accepted code checked again
+- The checker now writes out a file's own macros before it compares the two branches of an if, and sees a store written again further down a straight line. It found five places. Three functions
+  are plain code now, still exact: SpellBash and SpellShieldBash (four stores in another order), lightSetAmbientOnly (`a[0] = a[1] = a[2] = a[3] = 0`). SmallSpider's second store stays, listed: the European build has both.
+- The vendored libraries, which the checker skips, were searched by hand for equal branches, repeated stores and dead blocks: 3 hits, all in the public sources as imported.
+- 55 neighbouring switch cases with equal bodies: with the bodies joined, 31 no longer match (retail had them apart); for the others both spellings give the same code. Left as they are.
