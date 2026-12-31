@@ -167,7 +167,10 @@ def fix_file(lines: list[str], wanted: dict[int, str], memory: Memory, read_file
 
 def main() -> None:
     memory = Memory(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "iso" / "SLUS_205.65")
-    files = {p: p.read_text(errors="surrogateescape").split("\n") for p in sorted((ROOT / "asm").rglob("*.s"))}
+    # the files of this split only: those of older ones may still lie in asm/
+    linked = set(re.findall(r"build/(asm/[^\s()]+)\.o\(", (ROOT / "linker_scripts" / "SLUS_205.65.ld").read_text()))
+    paths = [ROOT / f"{x}.s" for x in sorted(linked)]
+    files = {p: p.read_text(errors="surrogateescape").split("\n") for p in paths if p.exists()}
     names = Names(files, ROOT / "config" / "symbol_addrs.txt", memory)
     wanted = {}
     for first, last, kind in read_list(LIST):
