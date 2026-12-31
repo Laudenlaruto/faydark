@@ -4972,3 +4972,12 @@ emit type tables; and different classes that share a name. All functions still m
 Compile check with GCC 13 in 64-bit, 1,973 files: 1,715 as they are, 1,837 with simple fixes (1,729 and 1,851 before: an error in a
 header now shows in every file that includes it). The causes that are left: `<?` and `>?`, `malloc` declared with an `unsigned int`, and
 the online service's use of the old C++ library.
+
+## 2026-12-31: the game's data for the port
+
+pc/data describes the variables that the C code uses and no C file defines: 1,603 with their addresses and layouts, 510 of them with contents (256,928 bytes, 11,852 pointers, 3,824 texts). The port
+reads them from the player's executable; no contents are in the repository. Read on a Mac and turned back into the PS2's form, every byte is the same, and the Mac's compiler lays out the classes as
+described.
+
+Comparing the C types with the disassembly showed 16 mistakes in config/data_words.txt: the values the two communication menus edit and four texts of the suffix table are addresses, a bit in
+RangerSkillTree is a number. The shifted build of this morning had these wrong. nativeList, languageMenu, D_00469D08 and D_0047AEA0 have their real types now.

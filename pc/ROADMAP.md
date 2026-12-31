@@ -24,6 +24,8 @@ The goal: *Champions of Norrath* as a native game on most devices, with better g
 
 ## Decisions
 
+- **The game's data comes from the player's executable.** Tables such as the items are not written out as code: the project holds their places and layouts, the port reads the contents
+  when it starts (`pc/data`).
 - **64-bit from the start:** macOS on Apple silicon runs nothing else.
 - **SDL3** for windows, input and sound output, **WebGPU** (Dawn) for graphics: one renderer for Metal, Vulkan and Direct3D. The same choice as Dusklight's. Its platform layer,
   Aurora, is made for the GameCube's graphics chip, so the drawing part has to be our own.

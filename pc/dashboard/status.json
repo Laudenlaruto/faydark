@@ -33,12 +33,12 @@
     },
     {
       "title": "Data tables",
-      "state": "next",
-      "text": "525 tables that exist only in the original's data"
+      "state": "done",
+      "text": "510 tables read from the player's own game file; turned back into the PS2's form, every byte is the same"
     },
     {
       "title": "64-bit cleanup",
-      "state": "later",
+      "state": "next",
       "text": "lines that keep an address in 32 bits, and the last files that do not compile: old min/max operators, malloc with a 32-bit size, the online service's C++ library"
     }
   ],

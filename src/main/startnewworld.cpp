@@ -71,7 +71,7 @@ int displaySOELogo()
 
 struct Menu;
 struct Font;
-extern Menu languageMenu;
+extern Menu languageMenu[];
 extern Font *defaultFont;
 extern char language;
 void menuDraw(int x, int y, Menu *menu, unsigned color, unsigned selColor, Font *font, _texture *tex, int sel);
@@ -82,8 +82,8 @@ int runLanguageMenu()
 {
     unsigned n;
     textureDrawColor((_texture *)lumpFindResource("langmenu.lmp", "langmenu.tex"), 0, 0, 0, 0x80808080);
-    menuDraw(0x140, 0x162, &languageMenu, 0x80464646, 0x80408080, defaultFont, (_texture *)lumpFindResource("hud.lmp", "menulong.tex"), 0);
-    n = menuRun(&languageMenu, 0, 0);
+    menuDraw(0x140, 0x162, languageMenu, 0x80464646, 0x80408080, defaultFont, (_texture *)lumpFindResource("hud.lmp", "menulong.tex"), 0);
+    n = menuRun(languageMenu, 0, 0);
     if ((pad[0].pressed | pad[1].pressed) & 0x40) {
         switch (n) {
         case 0:
@@ -385,7 +385,8 @@ void extraSrsLinkIncluder()
 }
 
 extern "C" void exit(int status);
-extern char D_0047AEA0[];
+struct CharNameTable;
+extern const CharNameTable D_0047AEA0;
 extern char *raceNames[] asm("raceNames.1194");
 extern int playerRace[] asm("playerRace.1193");
 extern int gameDifficulty;
@@ -420,7 +421,7 @@ void initChars(int argc, char **argv)
         }
     }
     int classes[10] = {0, 5, 0, 0, 0, 0, -1, -1, -1, 0};
-    CharNameTable names = *(CharNameTable *)D_0047AEA0;
+    CharNameTable names = D_0047AEA0;
     for (int p = 0; p < nmPlayers; p++)
         playerInit(p, playerRace[p], names.name[p], (signed char)classes[playerRace[p]], 1, -1, 0, 0);
 }

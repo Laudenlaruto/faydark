@@ -51,7 +51,7 @@ public:
 struct TreeNames {
     char *name[5];
 };
-extern const char D_00469D08[];         // the names of the trees' pictures, by class
+extern const TreeNames D_00469D08;         // the names of the trees' pictures, by class
 extern struct pad zeroPad asm("zeroPad_007D04E0");
 extern struct pad netLocalPad[4];
 extern int gameControlPaused;
@@ -187,7 +187,7 @@ void statsRunSkillTree(int p)
         {0, 20, 0x40000, 1, 32, 235, 481},
         {-1, -1, -1, -1, -1, -1, 0},
     };
-    TreeNames names = *(TreeNames *)D_00469D08;
+    TreeNames names = D_00469D08;
     _texture *tree = (_texture *)lumpFindResource("inventry.lmp", names.name[g->charClass]);
     if (!tree)
         return;

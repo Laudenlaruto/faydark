@@ -1,0 +1,302 @@
+// Reads the game's data from the PS2 executable: numbers as they are, 4-byte pointers and bools as this machine has them.
+#include "data.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
+#include <map>
+#include <memory>
+
+// The variables themselves. Their types are the game's business; here they are room, under the name the compiler looks for.
+#ifdef __APPLE__
+#define PREFIX "_"
+#else
+#define PREFIX ""
+#endif
+#define TABLE(address, type, count, here, full, name) \
+    extern char table_##address[here] __asm__(PREFIX name); \
+    alignas(16) char table_##address[here];
+#define PLACE(address, type, count, here, full) alignas(16) static char table_##address[here];
+#include "tables.inc"
+#undef TABLE
+#undef PLACE
+#define ALIAS(second, first) __asm__(".globl " PREFIX second "\n.set " PREFIX second ", " PREFIX first);
+#include "tables.inc"
+#undef ALIAS
+
+namespace data {
+
+void *(*function)(uint32_t, const char *, const char *);
+std::vector<std::string> problems;
+int functionsWithoutCode;
+
+namespace {
+
+enum Kind : char { N, P, B, V };
+struct Run {
+    Kind kind;
+    uint32_t ps2, here, bytes;
+};
+struct Type {
+    uint32_t ps2, here;
+    std::vector<Run> runs;
+};
+struct Table {
+    uint32_t address, type, count, here;
+    bool full;
+    char *at;
+    const char *name;
+};
+struct Function {
+    uint32_t address;
+    const char *old, *name;
+};
+
+#define RUN(kind, ps2, here, bytes) Run{kind, ps2, here, bytes},
+#define TYPE(number, ps2, here, runs) {ps2, here, {runs}},
+const std::vector<Type> types = {
+#include "tables.inc"
+};
+#undef TYPE
+#undef RUN
+#define TABLE(address, type, count, here, full, name) {address, type, count, here, full, table_##address, name},
+#define PLACE(address, type, count, here, full) {address, type, count, here, full, table_##address, ""},
+const std::vector<Table> tables = {             // by address
+#include "tables.inc"
+};
+#undef TABLE
+#undef PLACE
+#define FUNCTION(address, old, name) {address, old, name},
+const std::vector<Function> functions = {
+#include "tables.inc"
+};
+#undef FUNCTION
+
+struct Part {
+    uint32_t address, size;
+    std::vector<unsigned char> bytes;           // with the zeros behind the file's part
+};
+std::vector<Part> parts;
+std::map<uint32_t, std::unique_ptr<char[]>> strings;
+std::map<const void *, uint32_t> origin;        // of strings and functions, for check()
+
+const unsigned char *original(uint32_t address, uint32_t size)
+{
+    for (const Part &p : parts)
+        if (address >= p.address && address - p.address + (uint64_t)size <= p.size)
+            return p.bytes.data() + (address - p.address);
+    return nullptr;
+}
+
+uint32_t word(const unsigned char *p) { uint32_t w; memcpy(&w, p, 4); return w; }
+
+const Table *tableAt(uint32_t address)
+{
+    auto i = std::upper_bound(tables.begin(), tables.end(), address, [](uint32_t a, const Table &t) { return a < t.address; });
+    if (i == tables.begin())
+        return nullptr;
+    --i;
+    return address - i->address < i->count * types[i->type].ps2 ? &*i : nullptr;
+}
+
+void problem(const char *format, const Table &t, uint32_t element, uint32_t place, uint32_t value)
+{
+    char line[300];
+    snprintf(line, sizeof line, format, t.name[0] ? t.name : "(no name)", t.address, element, place, value);
+    problems.push_back(line);
+}
+
+char *string(uint32_t address)
+{
+    auto &s = strings[address];
+    if (!s) {
+        uint32_t n = 0;
+        while (const unsigned char *c = original(address + n, 1)) {
+            n++;
+            if (!*c)
+                break;
+        }
+        if (!n)
+            return nullptr;
+        s.reset(new char[n]);
+        memcpy(s.get(), original(address, n), n);
+        origin[s.get()] = address;
+    }
+    return s.get();
+}
+
+void *pointer(uint32_t w, const Table &t, uint32_t element, uint32_t place)
+{
+    for (const Function &f : functions)
+        if (f.address == w) {
+            void *code = function ? function(w, f.old, f.name) : nullptr;
+            if (code)
+                origin[code] = w;
+            else
+                functionsWithoutCode++;
+            return code;
+        }
+    if (void *p = find(w))
+        return p;
+    if (char *s = string(w))
+        return s;
+    problem("%s (%#x)[%u]+%#x: %#x is nowhere in the executable", t, element, place, w);
+    return nullptr;
+}
+
+bool read(const char *path)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f) {
+        problems.push_back(std::string("cannot open ") + path);
+        return false;
+    }
+    std::vector<unsigned char> file;
+    unsigned char block[65536];
+    for (size_t n; (n = fread(block, 1, sizeof block, f)) > 0;)
+        file.insert(file.end(), block, block + n);
+    fclose(f);
+    if (file.size() < 0x34 || memcmp(file.data(), "\177ELF\1\1", 6)) {
+        problems.push_back(std::string(path) + " is not a PS2 executable");
+        return false;
+    }
+    uint32_t at = word(&file[0x1C]), count = file[0x2C] | file[0x2D] << 8;
+    parts.clear();
+    for (uint32_t i = 0; i < count && at + (i + 1) * 32 <= file.size(); i++) {
+        const unsigned char *h = &file[at + i * 32];
+        uint32_t offset = word(h + 4), size = word(h + 16);
+        if (word(h) != 1)
+            continue;
+        if (offset > file.size() || size > file.size() - offset || word(h + 20) < size || word(h + 20) > 0x2000000) {
+            problems.push_back(std::string(path) + " is damaged");
+            return false;
+        }
+        Part p{word(h + 8), word(h + 20), {file.begin() + offset, file.begin() + offset + size}};
+        p.bytes.resize(p.size);
+        parts.push_back(std::move(p));
+    }
+    return !parts.empty();
+}
+
+}  // namespace
+
+void *find(uint32_t address)
+{
+    const Table *t = tableAt(address);
+    if (!t)
+        return nullptr;
+    const Type &type = types[t->type];
+    uint32_t element = (address - t->address) / type.ps2, place = (address - t->address) % type.ps2;
+    if (!place)
+        return t->at + element * type.here;
+    for (const Run &r : type.runs)
+        if (place >= r.ps2 && place - r.ps2 < (r.kind == N ? r.bytes : 4))
+            return t->at + element * type.here + r.here + (place - r.ps2);
+    return nullptr;
+}
+
+bool load(const char *executable)
+{
+    problems.clear();
+    strings.clear();
+    origin.clear();
+    functionsWithoutCode = 0;
+    if (!read(executable))
+        return false;
+    for (const Table &t : tables) {
+        const Type &type = types[t.type];
+        memset(t.at, 0, t.here);
+        if (!t.full)
+            continue;
+        const unsigned char *from = original(t.address, t.count * type.ps2);
+        if (!from) {
+            problem("%s (%#x)[%u]+%#x: not in this executable (%#x)", t, 0, 0, t.address);
+            continue;
+        }
+        for (uint32_t i = 0; i < t.count; i++)
+            for (const Run &r : type.runs) {
+                const unsigned char *a = from + i * type.ps2 + r.ps2;
+                char *b = t.at + i * type.here + r.here;
+                if (r.kind == N)
+                    memcpy(b, a, r.bytes);
+                else if (r.kind == B)
+                    *b = word(a) != 0;
+                else if (r.kind == P && word(a)) {
+                    void *p = pointer(word(a), t, i, r.ps2);
+                    memcpy(b, &p, sizeof p);
+                }
+            }
+    }
+    return problems.empty();
+}
+
+Result check()
+{
+    Result result{};
+    std::map<const char *, const Table *> here;
+    for (const Table &t : tables)
+        here[t.at] = &t;
+    auto back = [&](const char *p) -> uint32_t {
+        if (!p)
+            return 0;
+        if (auto s = origin.find(p); s != origin.end())
+            return s->second;
+        auto i = here.upper_bound(p);
+        if (i == here.begin())
+            return 1;
+        const Table &t = *(--i)->second;
+        const Type &type = types[t.type];
+        uint32_t element = uint32_t((p - t.at) / type.here), place = uint32_t((p - t.at) % type.here);
+        if (element >= t.count)
+            return 1;
+        for (const Run &r : type.runs)
+            if (place >= r.here && place - r.here < (r.kind == N ? r.bytes : r.kind == B ? 1 : 8))
+                return t.address + element * type.ps2 + r.ps2 + (place - r.here);
+        return place ? 1 : t.address + element * type.ps2;
+    };
+    for (const Table &t : tables) {
+        if (!t.full)
+            continue;
+        const Type &type = types[t.type];
+        std::vector<unsigned char> again(t.count * type.ps2);
+        for (uint32_t i = 0; i < t.count; i++)
+            for (const Run &r : type.runs) {
+                const char *b = t.at + i * type.here + r.here;
+                unsigned char *a = &again[i * type.ps2 + r.ps2];
+                uint32_t w = 0;
+                if (r.kind == N) {
+                    memcpy(a, b, r.bytes);
+                    continue;
+                }
+                if (r.kind == B)
+                    w = *b;
+                else if (r.kind == P) {
+                    const char *p;
+                    memcpy(&p, b, sizeof p);
+                    w = back(p);
+                    result.pointers++;
+                    uint32_t want = word(original(t.address, t.count * type.ps2) + i * type.ps2 + r.ps2);
+                    if (!p && want)
+                        for (const Function &f : functions)
+                            if (f.address == want)
+                                w = want;           // counted in functionsWithoutCode
+                }
+                memcpy(a, &w, 4);
+            }
+        const unsigned char *want = original(t.address, uint32_t(again.size()));
+        result.tables++;
+        result.elements += t.count;
+        result.bytes += long(again.size());
+        if (memcmp(want, again.data(), again.size())) {
+            uint32_t i = 0;
+            while (want[i] == again[i])
+                i++;
+            result.different++;
+            problem("%s (%#x)[%u]+%#x: the way back gives another value, %#x", t, i / type.ps2, i % type.ps2, again[i]);
+        }
+    }
+    result.strings = int(strings.size());
+    return result;
+}
+
+}  // namespace data

@@ -5,6 +5,10 @@ The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start
 - `ee/`: a small interpreter of the PS2's processor. It runs single functions of the retail executable, as the reference for our own build of them.
 - `mathtest/`: the engine's math (`src/engine/vi{matrix,quat,vect,bbox,plane}*.cpp`, 199 functions) built for this machine and compared with the reference on random input.
 - `engine/`: what replaces the PS2's assembly.
+- `data/`: the game's own data (item tables, resource lists, texts...), read from the player's copy of the executable when the port starts. The project holds only
+  the description: `gen.py` (runs where the PS2 build runs) compiles every source file with debug information, takes the type of each variable that no C file defines, and writes its
+  name, address and layout into `tables.inc`. `data.cpp` defines those variables, fills them, and turns the 4-byte addresses in them into pointers. `gen.py` also lists what does
+  not fit together (`build/pcdata/report.txt`): variables declared with several types, addresses hidden in numbers, words the splitter misreads.
 - `dashboard/`: the port's page on the dashboard (`/port`).
 
 ```bash
@@ -12,6 +16,11 @@ pc/build.sh                                                    # needs iso/SLUS_
 build/pc/mathtest iso/SLUS_205.65 1000                         # with this machine's rounding and C library
 build/pc/mathtest-newlib iso/SLUS_205.65 1000 ps2              # with the PS2's rounding and the game's own C library
 build/pc/mathtest-newlib iso/SLUS_205.65 1000 ps2 cut          # the reference cuts its divisions off too
+```
+
+```bash
+pc/data/build.sh && build/pc/datatest iso/SLUS_205.65          # reads all data, turns it back into the PS2's form and compares every byte; makes mistakes on purpose too
+pc/data/layout.py                                              # does this machine's compiler lay out the classes as tables.inc says?
 ```
 
 Rules:
