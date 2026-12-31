@@ -1,7 +1,7 @@
 # Faydark
 
 A matching decompilation of *Champions of Norrath* (PS2, USA, `SLUS_205.65`): C and C++ source that the original compilers turn
-back into the retail executable, byte for byte. The long-term aim is a native PC port in the spirit of Dusklight.
+back into the retail executable, byte for byte. The long-term aim is a native port in the spirit of Dusklight ([roadmap](pc/ROADMAP.md)).
 
 This is an unofficial fan project, not affiliated with or endorsed by the game's publisher or developer.
 
@@ -70,7 +70,7 @@ A function counts only when the full build is still identical. Code that exists 
 | `configure.py` | generates `build.ninja`; runs the splitter on first use |
 | `tools/` | the build and matching tools; each says at its top what it does |
 | `tools/assets/norrath.py` | unpacks the game's archives |
-| `pc/` | first pieces of the native build ([README](pc/README.md)): the engine's math on a Mac, compared with the game |
+| `pc/` | first pieces of the native build ([README](pc/README.md), [roadmap](pc/ROADMAP.md)): the engine's math on a Mac, compared with the game |
 | `tools/worker/` | the server jobs: dashboard and helpers ([README](tools/worker/README.md)) |
 
 ## Docs

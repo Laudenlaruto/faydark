@@ -1,16 +1,87 @@
 {
-  "goal": "Champions of Norrath running natively on a Mac",
-  "compile": {"files": 1973, "as_is": 1729, "with_fixes": 1851, "measured": "31 December 2026"},
-  "running": {"functions": 199, "text": "engine math, same answers as the PS2"},
+  "goal": "Champions of Norrath as a native game, on most devices",
+  "compile": {
+    "files": 1973,
+    "as_is": 1729,
+    "with_fixes": 1851,
+    "measured": "31 December 2026"
+  },
+  "running": {
+    "functions": 199,
+    "text": "engine math, same answers as the PS2"
+  },
   "steps": [
-    {"title": "Shift test", "state": "done", "text": "the game plays normally with everything at other addresses"},
-    {"title": "PC compile check", "state": "done", "text": "94 % of the files compile in 64-bit with simple fixes"},
-    {"title": "Engine math", "state": "done", "text": "199 functions run on the Mac and give the PS2's answers"},
-    {"title": "Shared classes", "state": "now", "text": "one definition of each class instead of many copies"},
-    {"title": "Data tables", "state": "next", "text": "525 tables that exist only in the original's data"},
-    {"title": "Item creation", "state": "later", "text": "first real game logic on the Mac, compared with the PS2"},
-    {"title": "World, characters, scripts", "state": "later", "text": "the rest of the game logic"},
-    {"title": "Files, controller, sound", "state": "later", "text": "replacements for the PS2's hardware"},
-    {"title": "Graphics", "state": "later", "text": "the largest part: drawing rewritten for Metal"}
+    {
+      "title": "Shift test",
+      "state": "done",
+      "text": "the game plays normally with everything at other addresses"
+    },
+    {
+      "title": "PC compile check",
+      "state": "done",
+      "text": "94 % of the files compile in 64-bit with simple fixes"
+    },
+    {
+      "title": "Engine math",
+      "state": "done",
+      "text": "199 functions run on the Mac and give the PS2's answers"
+    },
+    {
+      "title": "Shared classes",
+      "state": "now",
+      "text": "one definition of each class instead of many copies"
+    },
+    {
+      "title": "Data tables",
+      "state": "next",
+      "text": "525 tables that exist only in the original's data"
+    },
+    {
+      "title": "64-bit cleanup",
+      "state": "later",
+      "text": "about 890 lines that keep an address in 32 bits, and the last files that do not compile"
+    }
+  ],
+  "stages": [
+    {
+      "title": "Foundation",
+      "state": "now",
+      "text": "one definition per class, 64-bit cleanup, data tables"
+    },
+    {
+      "title": "Game without a picture",
+      "state": "next",
+      "text": "levels, scripts, items, monsters and combat, compared with the PS2"
+    },
+    {
+      "title": "First picture",
+      "state": "later",
+      "text": "window, controller, models, textures: walk around the first level"
+    },
+    {
+      "title": "Playable",
+      "state": "later",
+      "text": "effects, menus, sound, saves, local co-op: from start to end on the Mac"
+    },
+    {
+      "title": "Most devices",
+      "state": "later",
+      "text": "Windows, Linux, Steam Deck, then Android and iOS"
+    },
+    {
+      "title": "Better than the original",
+      "state": "later",
+      "text": "high resolution, widescreen, more than 60 fps, texture packs"
+    },
+    {
+      "title": "Mods",
+      "state": "later",
+      "text": "textures, models, sounds, items, monsters, then scripts"
+    },
+    {
+      "title": "Online",
+      "state": "later",
+      "text": "a new system for playing with friends"
+    }
   ]
 }

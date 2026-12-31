@@ -1,10 +1,11 @@
 # Towards a native build
 
-The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start). What is here:
+The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start). The way there is in [ROADMAP.md](ROADMAP.md). What is here:
 
 - `ee/`: a small interpreter of the PS2's processor. It runs single functions of the retail executable, as the reference for our own build of them.
 - `mathtest/`: the engine's math (`src/engine/vi{matrix,quat,vect,bbox,plane}*.cpp`, 199 functions) built for this machine and compared with the reference on random input.
 - `engine/`: what replaces the PS2's assembly.
+- `dashboard/`: the port's page on the dashboard (`/port`).
 
 ```bash
 pc/build.sh                                                    # needs iso/SLUS_205.65 and build/symbol_map.json (tools/symbol_map.py)

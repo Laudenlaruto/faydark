@@ -1,0 +1,43 @@
+# Roadmap
+
+The goal: *Champions of Norrath* as a native game on most devices, with better graphics and mods, in the way
+[Dusklight](https://github.com/TwilitRealm/dusklight) does it for Twilight Princess. The live state is on the dashboard (`/port`), which reads
+[dashboard/status.json](dashboard/status.json): change both together.
+
+| Stage | What gets done | Finished when |
+|---|---|---|
+| 1. Foundation | one definition per class, 64-bit cleanup, data tables | all game code compiles for the Mac and the PS2 build is still identical |
+| 2. Game without a picture | read the disc image, load levels, run scripts, items, monsters and combat | a level runs on the Mac and gives the PS2's results |
+| 3. First picture | window, controller, models, textures, text | you can walk around the first level |
+| 4. Playable | effects, lighting, water, menus, sound, music, video, saves; local co-op | the game can be finished from start to end on the Mac |
+| 5. Most devices | Windows, Linux and Steam Deck first, then Android and iOS with touch controls | ready-made downloads for each |
+| 6. Better than the original | high resolution, widescreen, more than 60 fps, better shadows, texture packs, camera and comfort options | each can be switched off for the original look |
+| 7. Mods | replace textures, models and sounds; change items, monsters and skills; then scripts | mods install without rebuilding the game |
+| 8. Online | a new system for playing online: the original login (DNAS) cannot be reused | friends can play together online |
+
+## Rules
+
+1. **No game data in the project.** Players bring their own disc.
+2. **Playable before better.** Extras too early hide real bugs.
+3. **Prepare for mods from stage 3 on:** files are loaded through one layer that something else can replace.
+4. **The PS2 build stays byte-identical** as long as the port lives in this repository. Code for the PC stands behind `FAYDARK_PC` (see [README.md](README.md)).
+
+## Decisions
+
+- **64-bit from the start:** macOS on Apple silicon runs nothing else.
+- **SDL3** for windows, input and sound output, **WebGPU** (Dawn) for graphics: one renderer for Metal, Vulkan and Direct3D. The same choice as Dusklight's. Its platform layer,
+  Aurora, is made for the GameCube's graphics chip, so the drawing part has to be our own.
+- **A repository of its own from stage 3 on,** started from this one's history. It leaves out what the port does not need (the PS2 libraries, SSL and encryption, the online login). It needs a
+  licence first; this repository has none yet and holds libraries under several, some of them GPL.
+
+## What is hard
+
+- **Graphics.** The PS2 draws through small programs on its second vector unit (VU1), and the 1,617 model files (`.vif`) are packets for them. They are identified, not decoded
+  ([docs/asset-formats.md](../docs/asset-formats.md)). About 55 source files talk to the graphics hardware or its DMA directly.
+- **Sound.** Part of it ran on the PS2's second processor (`SNDDRV.IRX`) and has to be replaced.
+- **Pointers in 32 bits.** About 890 lines keep an address in an `int`, and some data files probably hold such addresses too.
+
+## What helps
+
+- All of the game's own code is readable, and single functions can be checked against the original (`pc/ee`).
+- The level scripts are Pawn, a language with public documentation: a natural start for script mods.
