@@ -219,22 +219,6 @@ static inline void inSphere(Point3 *p)
     } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
 }
 
-#ifdef NONMATCHING
-// Draft, 135/208 aligned, 0x318 vs 0x340: retail's frame has one more Point3 slot (0x20, unused) between the two direction
-// variables (0 and 0x10) and the position copy (0x30), and reads the count signed (`lh`) at the start but unsigned (`lhu`) at the
-// end, where it tests `(short)(framesLeft - 1) <= 0`; the two random loops write straight into `vel` and `at`.
-// Draft of the flame: its glow sprite (fading over the first 20 and the last 20 frames of its 100), then two sparks per frame
-// thrown from random points around it, and it deletes itself when the count runs out.
-static inline void inSphere(GameObject *o, Point3 *p)
-{
-    do {
-        p->x = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        p->y = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        p->z = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
-}
-#endif
-
 // A random point of the unit ball, from the global generator.
 static inline Point3 randomBallPoint()
 {

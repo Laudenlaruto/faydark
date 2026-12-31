@@ -285,21 +285,6 @@ void Skeleton::initType(bool flag)
     }
 }
 
-#ifdef NONMATCHING
-void *blockAlloc(int size);
-
-static inline void dropWeaponProp(Skeleton *s, int slot)
-{
-    Point3 at = s->pos;
-    at.z += 36.0f;
-    PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
-    if (prop)
-        new (prop) PhProp(at, (char *)skeletonResMap[0].id, (char *)skeletonResMap[slot].id, (char *)skeletonResMap[slot + 1].id, 1,
-                          0x4103, 0, 1.0f);
-}
-#endif
-
-
 // Item 1-5 and 8 break chunks of the model off (the masks per item in a static list, each chunk still
 // in activeChunks becomes a physical prop); 6 and 7 drop its weapon (f3D0) and shield (f460).
 void Skeleton::dropItem(int which)

@@ -198,20 +198,6 @@ void Lamp::msg_run()
     f89++;
 }
 
-#ifdef NONMATCHING
-
-// Random point in the unit sphere, by rejection.
-static inline void randSphere(GameObject *o, Point3 *p)
-{
-    do {
-        p->x = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
-        p->y = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
-        p->z = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
-    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
-}
-#endif
-
-
 extern ParticleDef candle2Particle;
 // Draft (133/159 aligned, size 0x27c vs retail 0x270): same shape as Candle::msg_run, using the randSphere helper; retail
 // hoists the float constants and keeps a pointer into the stack temporaries live, so the prologue differs.

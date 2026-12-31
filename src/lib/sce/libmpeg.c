@@ -526,11 +526,6 @@ int _getpic(sceMpeg *mp)
     return 1;
 }
 
-#ifdef NONMATCHING
-/* 63 of 72: retail computes the decode result in a temporary and copies it to a saved register after the
- * branch; a static inline helper gives that but swaps the registers of mp and the result. */
-#endif
-
 int _decodeOrSkipFrame(sceMpeg *mp, int cnt, int n)
 {
     mpeg_sys *d = SYS(mp);

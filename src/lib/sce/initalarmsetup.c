@@ -33,24 +33,3 @@ int kCopy_002DDD80(unsigned int *dst, unsigned int *src, unsigned int size)
         *dst++ = *src++;
     return 0;
 }
-
-#ifdef NONMATCHING
-/* NONMATCHING: hand-written syscall stub (syscall 0x74); no C form. */
-void setup(int a, int b)
-{
-}
-#endif
-
-#ifdef NONMATCHING
-/* NONMATCHING: hand-written syscall stub (syscall 0x5A); no C form. */
-void Copy(int dst, void *src, int size)
-{
-}
-#endif
-
-#ifdef NONMATCHING
-/* NONMATCHING: hand-written syscall stub (syscall 0x5B); no C form. */
-int GetEntryAddress(int n) {
-    return 0;
-}
-#endif

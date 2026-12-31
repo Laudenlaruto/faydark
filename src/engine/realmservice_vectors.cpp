@@ -11,8 +11,3 @@ template void vector<GameStats>::_M_insert_aux(GameStats*, const GameStats&);
 template vector<Player>& vector<Player>::operator=(const vector<Player>&);
 template vector<GameStats>& vector<GameStats>::operator=(const vector<GameStats>&);
 template vector<GameAttrs>& vector<GameAttrs>::operator=(const vector<GameAttrs>&);
-
-#ifdef NONMATCHING
-// Retail has MatchGameNode's copy constructor and the allocator's out-of-memory loop expanded in it.
-template void vector<MatchGameNode>::_M_insert_aux(MatchGameNode*, const MatchGameNode&);
-#endif

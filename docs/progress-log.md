@@ -4947,3 +4947,7 @@ Newest first. One entry per working session / scheduled run.
 - The dashboard counts the functions of an area by address (file statics that share a name showed as missing), hides finished units and an empty "Working now", and gives the share
   of the main code next to that of everything. Sony's kernel library units with names like `Copy` and `setup` are no longer filed under the game (tools/symbol_map.py).
 - Readmes: counts from config/decompiled.txt, and no more lists of what is open in libraries that are finished.
+
+## 2026-12-31 (interactive): old drafts removed
+- 21 `#ifdef NONMATCHING` blocks whose functions are built elsewhere (or that held only a note, or an empty stand-in for a system call), src/lib/sce/get_time.c with one of them, and the
+  36 permuter hints. Two blocks stay: sceGsResetPath and the timer functions of libkernl (timer.c), the only C for functions that are linked from assembly.

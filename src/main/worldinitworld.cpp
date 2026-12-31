@@ -1688,9 +1688,6 @@ void drawWaterPatch(_worldHeader *w, PolysetHeader *ps, int priority)
     }
 }
 
-#ifdef NONMATCHING
-#endif
-
 // Walks the world's tree of boxes and collects (up to maxFound - 1, then a 0) the water entries whose box touches the
 // box min..max. A tree node is a halfword header: bit 15 set = split node (bit 14 = it has children, the low 12 bits the
 // axis), otherwise a leaf with that many entry numbers after it.
@@ -1925,9 +1922,6 @@ void worldDrawWorld(_worldHeader *w)
     }
     modelClippingOn = 0;
 }
-
-#ifdef NONMATCHING
-#endif
 
 // Walks the tree of boxes of the world against the frustum of cam and asks the texture cache for
 // the page of every visible entry that is not loaded yet; a page that is not even on the level's list marks the last draw

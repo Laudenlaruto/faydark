@@ -5,13 +5,6 @@ class VISpellEffect;
 
 #include "vicontainers.h"
 
-#ifdef NONMATCHING
-// Drafts, see the FAKEMATCH note on VIPool<T>::Slot.
-template int VIPool<VISpellEffect *>::LinkFreeChain(int);
-template int VIPool<VISpellEffect *>::Add(VISpellEffect *const &);
-template int VIPool<VISpellEffect *>::Erase(int);
-#endif
-
 template VIPool<VISpellEffect *>::VIPool();
 template VIPool<VISpellEffect *>::~VIPool();
 template int VIPool<VISpellEffect *>::Clear();

@@ -288,10 +288,6 @@ void UndeadKnight::setState(int newState)
     state = newState;
 }
 
-#ifdef NONMATCHING
-extern "C" int strcmp(const char *a, const char *b);
-#endif
-
 extern char levelName[];
 
 UndeadKnightClone::UndeadKnightClone(Point3 at, short h, char **tags) : Creature(at, h, udkResourceMap, 10.0f, tags), light(at, 255, 128, 128, -16, 120.0f, 0.0f)

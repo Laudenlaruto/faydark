@@ -92,10 +92,6 @@ int sceSifSyncIop(void)
     return 0;
 }
 
-#ifdef NONMATCHING
-/* 60 of 65 aligned: retail measures the name as p - (img - 11) with img - 11 computed before the loop. */
-#endif
-
 int sceSifRebootIop(const char *img)
 {
     char buf[80];

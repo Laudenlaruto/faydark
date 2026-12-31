@@ -78,24 +78,3 @@ void InitSystemCallTableAddress(void)
     }
     _SyscallEntry[0] = find - 0x20C;
 }
-
-#ifdef NONMATCHING
-/* NONMATCHING: hand-written syscall stub (syscall 0x5A); no C form. */
-void Copy(void *dst, void *src, int size)
-{
-}
-#endif
-
-#ifdef NONMATCHING
-/* NONMATCHING: hand-written syscall stub (syscall 0x83); no C form. */
-u_int FindAddress(u_int start, u_int end, int (*what)()) {
-    return 0;
-}
-#endif
-
-#ifdef NONMATCHING
-/* NONMATCHING: hand-written syscall stub (syscall 0x74); no C form. */
-void setup(int number, int handler)
-{
-}
-#endif
