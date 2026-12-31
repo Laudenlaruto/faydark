@@ -1,104 +1,16 @@
-// Vehicle::doDriveline (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-#include "math3d.h"
+// Vehicle::doDriveline (unit main/Vehicle), on its own.
+#include "vehicle.h"
 #include "vec.h"
 #include "vecptr.h"
 
 extern "C" double sqrt(double);
 extern "C" double acos(double);
-extern "C" float sqrtf(float);
 
-class GameObject {
-public:
-    unsigned short eRand();
-};
-struct ParticleDef;
 extern ParticleDef slideDustParticle;
 extern ParticleDef slideDustParticleDark;
 extern ParticleDef slideDustParticleBig;
 extern ParticleDef slideDustParticleBigDark;
 extern ParticleDef lavaGoopParticle;
-void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *angle, float f);
-
-class Wheel {
-public:
-    char pad000[0x168];
-    float rpm;                  // 0x168
-    float spin;                 // 0x16C
-    char pad170[0x178 - 0x170];
-    float radius;               // 0x178
-    float f17C;                 // 0x17C
-    char pad180[0x184 - 0x180];
-    int driven;                 // 0x184
-    int sliding;                // 0x188
-    char pad18C[0x190 - 0x18C];
-    Point3 axle;                // 0x190
-    Point3 heading;             // 0x19C
-};
-
-struct Engine {
-    float ratio;                // 0x00
-    float maxRpm;               // 0x04
-    char pad08[0x38 - 0x08];
-    float grip;                 // 0x38
-};
-struct Tyre {
-    float f00;
-    float friction;             // 0x04
-};
-
-class Vehicle {
-public:
-    char pad000[0x2A4];
-    float wheelLoad[4];         // 0x2A4: per wheel, nonzero while it carries weight
-    char pad2B4[0x2E4 - 0x2B4];
-    float f2E4;                 // 0x2E4
-    char pad2E8[0x2EC - 0x2E8];
-    float throttle;             // 0x2EC: the engine's speed
-    char pad2F0[0x2F4 - 0x2F0];
-    float inertia;              // 0x2F4
-    char pad2F8[0x300 - 0x2F8];
-    float patchLimit[4];        // 0x300: per wheel, the largest force it can pass to the ground
-    char pad310[0x334 - 0x310];
-    float f334;                 // 0x334
-    float lastRpm;              // 0x338
-    char pad33C[0x364 - 0x33C];
-    float f364;                 // 0x364
-    float slideFactor;          // 0x368
-    char pad36C[0x38C - 0x36C];
-    float torqueFactor;         // 0x38C
-    float gearRatio;            // 0x390
-    char pad394[0x3B0 - 0x394];
-    float f3B0;                 // 0x3B0
-    float f3B4;                 // 0x3B4
-    char pad3B8[0x3E8 - 0x3B8];
-    int wheelCount;             // 0x3E8
-    char pad3EC[0x41C - 0x3EC];
-    Wheel *wheels[8];           // 0x41C
-    char pad43C[0x45C - 0x43C];
-    Point3 axisX;               // 0x45C: the rows of the orientation
-    Point3 axisY;               // 0x468
-    Point3 axisZ;               // 0x474
-    char pad480[0x5A0 - 0x480];
-    Point3 contact[4];          // 0x5A0: per wheel, where it touches the ground
-    char pad5D0[0x600 - 0x5D0];
-    Point3 local[4];            // 0x600
-    char pad630[0x66C - 0x630];
-    Point3 wheelAxis[4];        // 0x66C: per wheel, the way it rolls
-    char pad69C[0x6CC - 0x69C];
-    Point3 normal[4];           // 0x6CC: per wheel, the ground's normal
-    char pad6FC[0x72C - 0x6FC];
-    Point3 wheelVelocity[4];    // 0x72C
-    char pad75C[0x804 - 0x75C];
-    Engine *engine;             // 0x804
-    Tyre *tyres[4];             // 0x808
-    char pad818[0x868 - 0x818];
-    int reverse;                // 0x868
-    void doDifferential();
-    float getEngineTorque();
-    float scalePatchLimit(int wheel, Point3 *dir);
-    void accumForceAndTorque(Point3 *at, Point3 *force, int a);
-    void doDriveline();
-};
 
 static inline double dabs(double d)
 {
@@ -117,7 +29,7 @@ static inline void normalize(Point3 *v)
     v->z *= inv;
 }
 
-#define RAND ((GameObject *)this)->eRand()
+#define RAND ((int)eRand())
 
 // The wheels' grip and the way each rolls, the engine's speed from the driven wheels, then the friction and drive force of each wheel with
 // its dust and lava particles, and what is left for the engine to speed up.
@@ -128,57 +40,57 @@ void Vehicle::doDriveline()
     Point3 slip;
     int i;
     float f;
-    float grip = engine->grip * (3.0f / 26.0f) * f364;
+    float grip = spec->grip * (3.0f / 26.0f) * this->grip;
     for (i = 0; i < wheelCount; i++) {
         if (wheelLoad[i] != 0.0f) {
-            patchLimit[i] = wheelLoad[i] * tyres[i]->friction * grip;
-            Point3 w(wheels[i]->axle.x, wheels[i]->axle.y, wheels[i]->axle.z);
-            float lean = 90.0f - (float)(acos(dabs(dot(normal[i], w))) * 57.2948f);
-            f = 0.4f / engine->grip;
-            if (lean < f3B4 * f)
+            patchLimit[i] = wheelLoad[i] * springs[i]->stiffness * grip;
+            Point3 w(wheels[i]->orient.m[0], wheels[i]->orient.m[1], wheels[i]->orient.m[2]);
+            float lean = 90.0f - (float)(acos(dabs(dot(groundNormal[i], w))) * 57.2948f);
+            f = 0.4f / spec->grip;
+            if (lean < leanMin * f)
                 lean = 0.0f;
-            if (f3B0 * f < lean)
-                lean = f3B0 * f;
-            float left = 1.0f - (float)sqrt(lean / (f3B0 * f));
+            if (leanMax * f < lean)
+                lean = leanMax * f;
+            float left = 1.0f - (float)sqrt(lean / (leanMax * f));
             if (left > 1.0f)
                 left = 1.0f;
             patchLimit[i] *= left;
-            Point3 back(-wheels[i]->heading.x, -wheels[i]->heading.y, -wheels[i]->heading.z);
-            cross(&w, &normal[i], &back);
+            Point3 back(-wheels[i]->orient.m[3], -wheels[i]->orient.m[4], -wheels[i]->orient.m[5]);
+            cross(&w, &groundNormal[i], &back);
             normalize(&w);
-            cross(&wheelAxis[i], &w, &normal[i]);
+            cross(&wheelAxis[i], &w, &groundNormal[i]);
             normalize(&wheelAxis[i]);
         } else {
             patchLimit[i] = 0.0f;
-            set(&wheelAxis[i], 0.0f, 0.0f, 0.0f);
+            ::set(&wheelAxis[i], 0.0f, 0.0f, 0.0f);
         }
     }
 
-    float rpm = 0.0f;
+    float wheelRpm = 0.0f;
     float driven = 0.0f;
     for (i = 0; i < wheelCount; i++) {
         if (wheels[i]->driven && wheelLoad[i] != 0.0f) {
             driven += 1.0f;
-            rpm += wheels[i]->rpm * (engine->ratio / gearRatio);
+            wheelRpm += wheels[i]->groundRpm * (spec->ratio / gearRatio);
         }
     }
     if (reverse)
-        rpm = -rpm;
+        wheelRpm = -wheelRpm;
     if (driven != 0.0f)
-        rpm /= driven;
+        wheelRpm /= driven;
     else
-        rpm = lastRpm;
+        wheelRpm = lastRpm;
+    if (wheelRpm < 0.0f)
+        wheelRpm = 0.0f;
+    if (wheelRpm > spec->maxRpm)
+        wheelRpm = spec->maxRpm;
+    f = wheelRpm - lastRpm;
+    rpm += f;
     if (rpm < 0.0f)
         rpm = 0.0f;
-    if (rpm > engine->maxRpm)
-        rpm = engine->maxRpm;
-    f = rpm - lastRpm;
-    throttle += f;
-    if (throttle < 0.0f)
-        throttle = 0.0f;
-    if (throttle > engine->maxRpm)
-        throttle = engine->maxRpm;
-    lastRpm = rpm;
+    if (rpm > spec->maxRpm)
+        rpm = spec->maxRpm;
+    lastRpm = wheelRpm;
 
     doDifferential();
     float torque = torqueFactor * getEngineTorque();
@@ -187,20 +99,20 @@ void Vehicle::doDriveline()
     for (i = 0; i < wheelCount; i++) {
         if (wheelLoad[i] == 0.0f)
             continue;
-        Point3 along(normal[i].x, normal[i].y, normal[i].z);
-        along *= dot(normal[i], wheelVelocity[i]);
+        Point3 along(groundNormal[i].x, groundNormal[i].y, groundNormal[i].z);
+        along *= dot(groundNormal[i], wheelVelocity[i]);
         slip = wheelVelocity[i] - along;
-        roll = wheelAxis[i] * (-(wheels[i]->spin * wheels[i]->f17C) * (1.0f / 60.0f));
+        roll = wheelAxis[i] * (-(wheels[i]->rpm * wheels[i]->circumference) * (1.0f / 60.0f));
         force = -(slip + roll) * patchLimit[i];
         if (wheels[i]->driven) {
-            f = torque / f334;
+            f = torque / drivenWheels;
             if (reverse)
                 f = -f;
             given += f;
-            force += wheelAxis[i] * (f * (engine->ratio / gearRatio) * (1.0f / wheels[i]->radius));
+            force += wheelAxis[i] * (f * (spec->ratio / gearRatio) * (1.0f / wheels[i]->wheelRadius));
         }
         patchLimit[i] *= scalePatchLimit(i, &force);
-        if (wheels[i]->sliding)
+        if (wheels[i]->inWater)
             patchLimit[i] *= slideFactor;
         float length = sqrtf(dot(force, force));
         if (length > patchLimit[i]) {
@@ -208,31 +120,31 @@ void Vehicle::doDriveline()
             Point3 at = contact[i];
             normalize(&force);
             force *= patchLimit[i];
-            if (!wheels[i]->sliding) {
+            if (!wheels[i]->inWater) {
                 dir *= -0.25f;
                 at.x += (int)(RAND % 12u) - 6;
                 at.y += (int)(RAND % 12u) - 6;
                 at.z += (int)(RAND % 12u) - 6;
                 if (length > patchLimit[i] * 8.0f) {
-                    if (RAND & 1)
+                    if ((unsigned short)(eRand() & 1))
                         P_AddParticle(&slideDustParticleBigDark, &at, &dir, 0.0f);
                     else
                         P_AddParticle(&slideDustParticleBig, &at, &dir, 0.0f);
                 } else {
-                    if (RAND & 1)
+                    if ((unsigned short)(eRand() & 1))
                         P_AddParticle(&slideDustParticleDark, &at, &dir, 0.0f);
                     else
                         P_AddParticle(&slideDustParticle, &at, &dir, 0.0f);
                 }
             }
         }
-        if (wheels[i]->sliding && f2E4 > 0.25f && (i == 1 || i == 2)) {
-            f = throttle * 0.005f;
+        if (wheels[i]->inWater && throttle > 0.25f && (i == 1 || i == 2)) {
+            f = rpm * 0.005f;
             if (reverse)
                 f = -f;
             for (int n = 0; n < 3; n++) {
                 Point3 vel;
-                set(&vel, wheels[i]->heading.x * f, wheels[i]->heading.y * f, wheels[i]->heading.z * f);
+                ::set(&vel, wheels[i]->orient.m[3] * f, wheels[i]->orient.m[4] * f, wheels[i]->orient.m[5] * f);
                 vel.x += (RAND * (1.0f / 65536.0f) * 2.0f - 1.0f) * 10.0f;
                 vel.y += (RAND * (1.0f / 65536.0f) * 2.0f - 1.0f) * 10.0f;
                 vel.z = RAND * (1.0f / 65536.0f) * 20.0f + 10.0f;
@@ -240,33 +152,33 @@ void Vehicle::doDriveline()
                 float up = RAND * (1.0f / 65536.0f) * 12.0f;
                 Point3 at = contact[i];
                 Point3 step;
-                set(&step, axisY.x * side, axisY.y * side, axisY.z * side);
+                ::set(&step, orient.m[3] * side, orient.m[4] * side, orient.m[5] * side);
                 at += step;
                 Point3 rise;
-                set(&rise, axisZ.x * up, axisZ.y * up, axisZ.z * up);
+                ::set(&rise, orient.m[6] * up, orient.m[7] * up, orient.m[8] * up);
                 at += rise;
                 P_AddParticle(&lavaGoopParticle, &at, &vel, 0.0f);
             }
         }
         if (wheels[i]->driven)
-            used += dot(force, wheelAxis[i]) / (engine->ratio / gearRatio) / (1.0f / wheels[i]->radius);
+            used += dot(force, wheelAxis[i]) / (spec->ratio / gearRatio) / (1.0f / wheels[i]->wheelRadius);
         accumForceAndTorque(&local[i], &force, 0);
     }
 
-    float before = throttle;
-    float change = (given - used) / (inertia * f334) * 150.0f * (1.0f / 60.0f);
+    float before = rpm;
+    float change = (given - used) / (engineInertia * drivenWheels) * 150.0f * (1.0f / 60.0f);
     if (reverse)
-        throttle -= change;
+        rpm -= change;
     else
-        throttle += change;
+        rpm += change;
     if (used != 0.0f) {
-        if (change > 1.0f && before < rpm && throttle > rpm)
-            throttle = rpm;
-        if (change < -1.0f && throttle < rpm)
-            throttle = rpm;
+        if (change > 1.0f && before < wheelRpm && rpm > wheelRpm)
+            rpm = wheelRpm;
+        if (change < -1.0f && rpm < wheelRpm)
+            rpm = wheelRpm;
     }
-    if (throttle < 0.0f)
-        throttle = 0.0f;
-    if (throttle > engine->maxRpm)
-        throttle = engine->maxRpm;
+    if (rpm < 0.0f)
+        rpm = 0.0f;
+    if (rpm > spec->maxRpm)
+        rpm = spec->maxRpm;
 }

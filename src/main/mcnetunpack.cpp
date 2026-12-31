@@ -1,7 +1,4 @@
-// MC_NetUnPack (unit main/convertPointersToIndicies): unpacks the network game buffer back into the RAM slot's level entities.
-struct Camera {
-    int GetSaveFootPrint(void);
-};
+#include "net.h"
 
 // From the end, for copies whose areas may overlap.
 inline void MC_ByteCopyBack(void *d, void *s, int n)

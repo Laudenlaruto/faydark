@@ -1,14 +1,6 @@
 // srs/VICollSphere.
 
-class VICollRay {
-public:
-    VICollRay();
-};
-
-class VICollSphere : public VICollRay {
-public:
-    VICollSphere();
-};
+#include "vicollide.h"
 
 VICollSphere::VICollSphere()
 {

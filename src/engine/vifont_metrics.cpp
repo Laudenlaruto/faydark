@@ -1,25 +1,9 @@
-// srs/VIFont: measuring text in the engine's own font. The classes are partial.
+// srs/VIFont: measuring text in the engine's own font.
 #include "vidictionary.h"
+#include "viraster_class.h"
+#include "vifont.h"
 
 extern "C" unsigned int VIHashResourceID(const char *name);
-
-class VIRaster {
-public:
-    int GetPointSize(int font);
-    int GetStringWidth(int font, const char *text);
-    int GetStringWidth(int font, const unsigned short *text);
-    int GetWidth(int font, unsigned short character);
-};
-
-class VIFont {
-public:
-    int GetHeight(VIRaster *raster, VIDictionary *dictionary);
-    int GetStringWidth(VIRaster *raster, VIDictionary *dictionary, const char *text);
-    int GetStringWidth(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text);
-    int GetCharacterWidth(VIRaster *raster, VIDictionary *dictionary, unsigned short character);
-
-    static char sm_FontName[];
-};
 
 int VIFont::GetHeight(VIRaster *raster, VIDictionary *dictionary)
 {

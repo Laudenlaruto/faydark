@@ -20,10 +20,7 @@ extern int g_BloodLevel;
 extern unsigned int asyncRandState;
 extern ParticleDef trailParticleSpark asm("trailParticleSpark_004E2080");
 
-class SkillLifeTap {
-public:
-    float getChance(int level);
-};
+#include "skill.h"
 extern SkillLifeTap *skills[];          // skills[59]: life tap
 
 // The next random number that the players do not share, 0 to 65535.

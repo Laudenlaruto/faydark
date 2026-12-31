@@ -1,27 +1,20 @@
 // type_info functions for classes whose bases retail saw without a key function: stand-in declarations only.
 
-class GameObject {
-    virtual void key();
-};
+#include "monsters.h"
+
 class AutoObject : public GameObject {};
 class AutoProp : public AutoObject {};
 class AutoPropLP : public AutoProp {
     virtual void key();
 };
-class WorldPart : public GameObject {};
-class DoorSecret : public WorldPart {
-    virtual void key();
-};
+
 class Skill {
     virtual void v() {}
 };
 class SkillBlunt : public Skill {
     virtual void key();
 };
-class DustDevil : public GameObject {};
-class SpawnMummy : public DustDevil {
-    virtual void key();
-};
+
 class VIFlatFile {
     virtual void key();
 };
@@ -44,18 +37,14 @@ class AutoChest : public AutoObject {};
 class AutoChestLP : public AutoChest {
     virtual void key();
 };
-class FloorSwitch : public WorldPart {
-    virtual void key();
-};
+
 class Vehicle : public GameObject {
     virtual void key();
 };
 class LavaVehicle : public Vehicle {
     virtual void key();
 };
-class Spell {
-    virtual void v() {}
-};
+
 class SpellCharge : public Spell {
     virtual void key();
 };
@@ -83,17 +72,7 @@ class VILODSprite : public VISprite {
 class VIWndSplash : public VIWnd {
     virtual void key();
 };
-class Projectile : public GameObject {};
-class DummyDamager : public Projectile {
-    virtual void key();
-};
-class FallPlatform : public WorldPart {
-    virtual void key();
-};
-class Prop : public GameObject {};
-class ParticleProp : public Prop {
-    virtual void key();
-};
+
 class SpellBlessed : public Spell {
     virtual void key();
 };
@@ -130,13 +109,7 @@ class VIWndPatcher : public VIWnd {
 class AutoContainer : public AutoObject {
     virtual void key();
 };
-class PhProp : public Prop {};
-class LooseIceChunk : public PhProp {
-    virtual void key();
-};
-class MissileWeapon : public Projectile {
-    virtual void key();
-};
+
 class SkillSlashing : public Skill {
     virtual void key();
 };
@@ -176,9 +149,7 @@ class VIGUIDataModel {
 class VISimpleSprite : public VISprite {
     virtual void key();
 };
-class AnimatedMissile : public Projectile {
-    virtual void key();
-};
+
 class SpellConeOfFire : public Spell {
     virtual void key();
 };
@@ -239,9 +210,7 @@ class VIWalkFloorFilter : public VISceneFilter {
 class VIWndStationLogin : public VIWnd {
     virtual void key();
 };
-class FrostStormIceChunk : public PhProp {
-    virtual void key();
-};
+
 class SpellAncestralCall : public Spell {
     virtual void key();
 };
@@ -302,58 +271,18 @@ class SpellRangerCriticalHit : public Spell {
 class SpellSecondaryUndeadShield : public Spell {
     virtual void key();
 };
-class Root : public Projectile {
-    virtual void key();
-};
+
 class VISound : public VIResource {
     virtual void key();
 };
 class VIXm : public VISound {
     virtual void key();
 };
-class PhIce : public PhProp {
-    virtual void key();
-};
-class Sparks : public Projectile {
-    virtual void key();
-};
-class Switch : public WorldPart {
-    virtual void key();
-};
+
 class VIWave : public VISound {
     virtual void key();
 };
-class Creature : public GameObject {
-    virtual void key();
-};
-class FireBeetle : public Creature {};
-class FireFly : public FireBeetle {
-    virtual void key();
-};
-class IceBall : public Projectile {
-    virtual void key();
-};
-class OniBall : public Projectile {
-    virtual void key();
-};
-class GutChunk : public PhProp {
-    virtual void key();
-};
-class HolyBolt : public Projectile {
-    virtual void key();
-};
-class ItemProp : public Prop {
-    virtual void key();
-};
-class LostSoul : public Projectile {
-    virtual void key();
-};
-class RollDoor : public WorldPart {
-    virtual void key();
-};
-class DoorSwing : public WorldPart {
-    virtual void key();
-};
+
 class Encryptor {
     virtual void key();
 };

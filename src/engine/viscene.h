@@ -112,6 +112,7 @@ public:
     virtual int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
 };
 
+#ifndef VICAMERA_H              // the renderer's own headers, if they are included before this one, have the whole class
 class VICamera {
 public:
     const VIVect3 &Location() const { return location; }
@@ -121,8 +122,10 @@ public:
     int unknown28[2];
     int view[16];               // 0x30: a VIMatrix44
 };
+#endif
 
 struct VIActor {
+    ~VIActor();
     void CalcObjectToWorld();
 
     VIMatrix44 matrix;          // 0x00
@@ -536,10 +539,13 @@ public:
     VIMap<int, int> map;        // 0x08
 };
 
+#ifndef VIRASTER_TYPES_H
 enum VIMaterialFillType { VIFILL_TEXTURE };
 enum VIAlphaBlendMode { VIBLEND_SUBTRACT = 3 };
 enum VIMaterialWrapMode { VIWRAP_CLAMP = 3 };
+#endif
 
+#ifndef VIMATERIAL_H
 class VIMaterial {
 public:
     int Init(int layers);
@@ -553,6 +559,7 @@ public:
     int SetZTest(int test);
     int SetDither(int dither);
 };
+#endif
 
 class VISoundDevice {
 public:
@@ -586,6 +593,7 @@ public:
     VISceneSoundTrackState states[2];   // 0x38
 };
 
+#ifndef VIRASTER_CLASS_H
 class VIRaster {
 public:
     int Cull(VIPickSegment &segment, VISphere &sphere);
@@ -605,6 +613,7 @@ public:
     VIMaterial *Material(int index);
     int SetPreTranslations(int count, VIVect3 *translations, const VIVect3 &from);
 };
+#endif
 
 class VIScene {
 public:
@@ -637,6 +646,7 @@ public:
     int ShareSprite(int index);
     int CreateRefMap(int hold);
     int GetActorSprite(int actor) const;
+    int GetActorTransform(int actor, VIMatrix44 &m);
     int ReleaseStaticLighting(int index);
     int CreateSprite(VISpriteType type, int hold);
     int ShareResource(unsigned int id);
@@ -648,6 +658,8 @@ public:
     int StopSoundTrack(VILoader &loader, int unused);
     int SetSky(VICamera &camera, int now);
     int SetSky();
+    int SetFarPlane(VICamera &camera);
+    float CalcFarPlane(const VIVect3 &position);
     int QueryVisibleActors(const VISphere &sphere, VISceneQuery &query);
     int Stream(const VIVect3 &location, VILoader &loader, int priority);
     int RasterSprite(VICamera &camera, int sprite, unsigned int flags);
@@ -717,7 +729,9 @@ public:
     int numShadowed;            // 0x1A88
     int unknown1A8C;
     VISceneSoundTrack soundTrack;   // 0x1A90
-    char unknown1B18[0x2A48 - 0x1B18];
+    char unknown1B18[0x1FE0 - 0x1B18];
+    float hour;                 // 0x1FE0: of the day
+    char unknown1FE4[0x2A48 - 0x1FE4];
     float streamNear[2];        // 0x2A48
     float streamFar[2];         // 0x2A50
     float f2A58;

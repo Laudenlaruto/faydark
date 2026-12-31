@@ -1,8 +1,6 @@
 // srs/VITrailFx.
 #include "vilist.h"
-
-struct VITrailFx : public VILNode {
-};
+#include "vitrailfx.h"
 
 extern VILList sInactiveTrailFx;
 

@@ -7,10 +7,10 @@ void Wheel::ModifyRPM(float v) { rpm = v; }
 
 void Wheel::Reset()
 {
-    f170 = 0;
-    f168 = 0;
+    angle = 0;
+    groundRpm = 0;
     rpm = 0;
-    f188 = 0;
+    inWater = 0;
 }
 
 // Spins every wheel up to the speed the ground gives it (scaled by the change of the engine's speed) and, on the driven ones, adds the
@@ -34,7 +34,7 @@ void Vehicle::doDifferential()
                 v = -v;
             else if (v < 0.0f)
                 v = 0.0f;
-            wheels[i]->ModifyRPM(v * (1.0f - differential));
+            wheels[i]->ModifyRPM(v * (1.0f - brake));
         }
     }
 }
@@ -54,7 +54,7 @@ void Vehicle::GetPlayerPosition(int key, Point3 *pos, short *heading)
     Rider *r = riders[i];
     if (r) {
         Matrix33 m = orient;
-        matRot(&m, 2, (short)(int)(r->angle * 0.0055555553f * 32767.0f));
+        matRot(&m, 2, (short)(int)(r->yaw * 0.0055555553f * 32767.0f));
         *heading = iatan2(-m.m[4], -m.m[3]);
     } else {
         *heading = iatan2(-orient.m[4], -orient.m[3]);
@@ -66,24 +66,24 @@ void Wheel::msg_draw()
 {
     Matrix34 m;
     if (vehicle->wheelOffset[index].x > 0.0f) {
-        m.m[0] = axis.x;
-        m.m[1] = axis.y;
-        m.m[2] = axis.z;
+        m.m[0] = orient.m[0];
+        m.m[1] = orient.m[1];
+        m.m[2] = orient.m[2];
     } else {
-        m.m[0] = -axis.x;
-        m.m[1] = -axis.y;
-        m.m[2] = -axis.z;
+        m.m[0] = -orient.m[0];
+        m.m[1] = -orient.m[1];
+        m.m[2] = -orient.m[2];
     }
-    m.m[3] = up.x;
-    m.m[4] = up.y;
-    m.m[5] = up.z;
-    m.m[6] = side.x;
-    m.m[7] = side.y;
-    m.m[8] = side.z;
+    m.m[3] = orient.m[3];
+    m.m[4] = orient.m[4];
+    m.m[5] = orient.m[5];
+    m.m[6] = orient.m[6];
+    m.m[7] = orient.m[7];
+    m.m[8] = orient.m[8];
     m.m[9] = pos.x;
     m.m[10] = pos.y;
     m.m[11] = pos.z;
-    matRot(&m, 0, (short)(int)(f170 * 0.0055555553f * 32767.0f));
+    matRot(&m, 0, (short)(int)(angle * 0.0055555553f * 32767.0f));
     modelDraw(model, texture, 1, pos, &m, 0, drawFlags, 0, 0);
     modelResetOptionalParams();
 }
@@ -95,10 +95,10 @@ void Wheel::SetNaturalRPM()
     int i = index;
     Vehicle *v = vehicle;
     if (v->wheelLoad[i] != 0.0f) {
-        float *a = v->wheelAxis[i];
-        float *b = v->wheelVelocity[i];
-        float r = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / radius * 60.0f;
-        f168 = r;
+        Point3 *a = &v->wheelAxis[i];
+        Point3 *b = &v->wheelVelocity[i];
+        float r = (a->x * b->x + a->y * b->y + a->z * b->z) / circumference * 60.0f;
+        groundRpm = r;
         rpm = r;
     }
 }

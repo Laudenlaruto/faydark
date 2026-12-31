@@ -1,25 +1,14 @@
-// VIRaster::CalcHitColor: the color where a line hits a triangle, from the colors of its corners. The classes are partial.
+// VIRaster::CalcHitColor: the color where a line hits a triangle, from the colors of its corners.
 #define VIPLANE_CTOR
 #include "vimath.h"
 #include "vicolor.h"
+#include "viraster_class.h"
+#include "vipicksegment.h"
 
 static inline void Sub(VIVect3 &to, const VIVect3 &from, const VIVect3 &less)
 {
         to.Set(from.x - less.x, from.y - less.y, from.z - less.z);
 }
-
-class VIPickSegment {
-public:
-    VIVect3 GetHitPoint();
-
-    char pad0[0x4C];
-    VIColor32F color;           // 0x4C
-};
-
-class VIRaster {
-public:
-    int CalcHitColor(VIPickSegment &segment, VIVect3 &a, VIVect3 &b, VIVect3 &c, VIColor32 &colorA, VIColor32 &colorB, VIColor32 &colorC);
-};
 
 int VIRaster::CalcHitColor(VIPickSegment &segment, VIVect3 &a, VIVect3 &b, VIVect3 &c, VIColor32 &colorA, VIColor32 &colorB, VIColor32 &colorC)
 {
@@ -58,15 +47,15 @@ int VIRaster::CalcHitColor(VIPickSegment &segment, VIVect3 &a, VIVect3 &b, VIVec
             v.Set(cb[3] - ca[3], cc[3] - ca[3], 0.0f);
             alpha = v * inverse;
             Sub(d, hit, a);
-            segment.color[0] = ca[0] + d.Dot(red);
-            segment.color[1] = ca[1] + d.Dot(green);
-            segment.color[2] = ca[2] + d.Dot(blue);
-            segment.color[3] = ca[3] + d.Dot(alpha);
+            segment.hitColor[0] = ca[0] + d.Dot(red);
+            segment.hitColor[1] = ca[1] + d.Dot(green);
+            segment.hitColor[2] = ca[2] + d.Dot(blue);
+            segment.hitColor[3] = ca[3] + d.Dot(alpha);
             return 1;
         }
-        segment.color = colorA;
+        segment.hitColor = colorA;
     } else {
-        segment.color = colorA;
+        segment.hitColor = colorA;
     }
     return 0;
 }

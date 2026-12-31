@@ -1,38 +1,12 @@
 // VIEESurfCache::Deallocate: gives a block back, and joins it with the free ones beside it.
 #include "vicontainers.h"
 #include "vimap.h"
+#include "vieesurfcache.h"
 
 #define PAGE 0x2000             // the size of a page of the surface memory
 #define NOBODY 0xFF             // owner of the pages that are free for any size
 
-struct VIEEBucket {
-    int address;                // 0x00
-    int size;                   // 0x04
-    int owner;                  // 0x08
-    int freeEntry;              // 0x0C: in the map of free blocks, or -1
-};
-
-struct VIEESurfAlloc {
-    int block;                  // 0x00
-    int bank;                   // 0x04
-    int size;                   // 0x08
-};
-
 struct VIEESurfCacheInfo;
-
-class VIEESurfCache {
-public:
-    int Deallocate(VIEESurfAlloc &allocation);
-    int AddToFreeMap(int block);
-    int RemoveFromFreeMap(int block);
-
-    int unknown0[5];
-    int used;                   // 0x14
-    int unknown18[2];
-    VIPool<VIEEBucket> blocks;  // 0x20
-    VIMap<int, VIEESurfCacheInfo> entries;  // 0x38
-    VIMultiMap<unsigned int, int> freeMap;  // 0x4C: by bank and size
-};
 
 #define RoundUp(value, unit) (((value) & ((unit) - 1)) ? (value) - ((value) & ((unit) - 1)) + (unit) : (value))
 inline int VIEESurfCache::RemoveFromFreeMap(int block)

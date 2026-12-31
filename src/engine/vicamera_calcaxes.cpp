@@ -1,13 +1,6 @@
-// VICamera::CalcAxes: three axes at right angles, the third along the direction. The class is partial.
+// VICamera::CalcAxes: three axes at right angles, the third along the direction.
 #include "vimath.h"
-
-class VICamera {
-public:
-    int CalcAxes(const VIVect3 &along, VIVect3 &right, VIVect3 &up, VIVect3 &ahead);
-
-    int unknown0[2];
-    VIVect3 direction;          // 0x08
-};
+#include "vicamera.h"
 
 int VICamera::CalcAxes(const VIVect3 &along, VIVect3 &right, VIVect3 &up, VIVect3 &ahead)
 {

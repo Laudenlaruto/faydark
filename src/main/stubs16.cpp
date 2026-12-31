@@ -107,10 +107,7 @@ int scriptGetGameState(char *name);
 unsigned short *textGetString(char *key);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
 
-class Vehicle {
-public:
-    void SetHold(int hold);
-};
+#include "vehicle.h"
 
 struct HpObject {
     char pad000[0xC];

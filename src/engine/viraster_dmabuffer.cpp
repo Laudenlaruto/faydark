@@ -1,28 +1,18 @@
 // VIRaster::InitDMADoubleBuffer.
 
-class VIRaster {
-public:
-    int InitDMADoubleBuffer();
-    int ClearDMADoubleBuffer();
-
-    char pad0[0x4C1C];
-    char *mBuffer0;
-    char *mBuffer1;
-    char *mCurrent;
-    char *mStart;
-};
+#include "viraster_class.h"
 
 int VIRaster::InitDMADoubleBuffer()
 {
     if (ClearDMADoubleBuffer() < 0)
         return -1;
-    mBuffer0 = new char[0x96000];
-    if (!mBuffer0)
+    dmaBuffers[0] = (_sceDmaTag *)new char[0x96000];
+    if (!dmaBuffers[0])
         return -1;
-    mBuffer1 = new char[0x96000];
-    if (!mBuffer1)
+    dmaBuffers[1] = (_sceDmaTag *)new char[0x96000];
+    if (!dmaBuffers[1])
         return -1;
-    mCurrent = mBuffer0;
-    mStart = mBuffer0;
+    dmaTag = dmaBuffers[0];
+    dmaStart = dmaBuffers[0];
     return 0;
 }

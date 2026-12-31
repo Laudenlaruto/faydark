@@ -1,20 +1,15 @@
-// VIColorBuffer: adding a vertex colour to the packet that is being built beside a VIPrimBuffer. The classes are partial.
+// VIColorBuffer: adding a vertex colour to the packet that is being built beside a VIPrimBuffer.
 #include "vicolor.h"
-
-struct _sceDmaTag {
-    unsigned short qwc;
-    unsigned char mark;
-    unsigned char id;
-    _sceDmaTag *next;
-    unsigned int p[2];
-};
+#include "viraster_types.h"
+#include "viraster_class.h"
+#include "viprimbuffer.h"
 
 // libdma.h: a tag that sends the data at an address, and one that ends a called list.
 static inline void sceDmaAddRef(_sceDmaTag **tag, int count, void *addr)
 {
     (*tag)->id = 0x30;
     (*tag)->next = (_sceDmaTag *)addr;
-    (*tag)->qwc = count;
+    (*tag)->count = count;
     (*tag)++;
 }
 
@@ -22,73 +17,9 @@ static inline void sceDmaAddRet(_sceDmaTag **tag, int count)
 {
     (*tag)->id = 0x60;
     (*tag)->next = 0;
-    (*tag)->qwc = count;
+    (*tag)->count = count;
     (*tag)++;
 }
-
-union VIQWord {
-    unsigned int w[4];
-    float f[4];
-};
-
-class VIRaster {
-public:
-    static int RStrip2Offset;
-};
-
-class VIPrimBuffer {
-public:
-    struct Material {
-        int material;           // 0x00
-        int count;              // 0x04
-        int start;
-        int unknownC;
-    };
-
-    struct Strip {
-        int count;              // 0x00
-        int unknown4[6];
-    };
-
-    char pad0[8];
-    int type;                   // 0x08
-    char padC[0x40 - 0xC];
-    int numMaterials;           // 0x40
-    char pad44[0x58 - 0x44];
-    Material *materials;        // 0x58
-    Strip *strips;              // 0x5C
-    _sceDmaTag *vertices;       // 0x60
-};
-
-class VIColorBuffer {
-public:
-    struct Material {
-        int material;           // 0x00
-        int start;              // 0x04: its first tag
-    };
-
-    int Color(VIColor32 &c);
-    void Put(unsigned int word);
-
-    static VIPrimBuffer *pBuildSource;
-    static _sceDmaTag *pBuildDMATag;
-    static int BuildVQSource;
-    static int BuildI;
-    static int BuildM;
-    static int BuildMLeft;
-    static int BuildPLeft;
-    static int BuildP;
-
-    char pad0[0x10];
-    int numMaterials;           // 0x10
-    int numTags;                // 0x14
-    int pad18;
-    int numQWords;              // 0x1C
-    int pad20;
-    Material *materials;        // 0x24
-    int pad28;
-    VIQWord *data;                  // 0x2C
-};
 
 #define PUT(word)                               \
     data[numQWords].w[BuildI] = (word);         \
@@ -104,7 +35,7 @@ int VIColorBuffer::Color(VIColor32 &c)
         if (numMaterials == pBuildSource->numMaterials)
             return -1;
         BuildM++;
-        BuildMLeft = pBuildSource->materials[BuildM].count;
+        BuildMLeft = pBuildSource->materials[BuildM].strips;
         materials[numMaterials].material = pBuildSource->materials[BuildM].material;
         materials[numMaterials].start = numTags;
     }
@@ -113,7 +44,7 @@ int VIColorBuffer::Color(VIColor32 &c)
         BuildPLeft = pBuildSource->strips[BuildP].count;
         switch (pBuildSource->type) {
         case 2:
-            sceDmaAddRef(&pBuildDMATag, BuildPLeft * 2 + 2, &pBuildSource->vertices[BuildVQSource]);
+            sceDmaAddRef(&pBuildDMATag, BuildPLeft * 2 + 2, &pBuildSource->data[BuildVQSource]);
             BuildVQSource += 2;
             numTags++;
             if ((BuildPLeft + 4) % 4 == 0)

@@ -6,25 +6,7 @@
 #include "monsters.h"
 #include "vec.h"
 
-// The dodge skill as far as the missile's collision needs it (skill.h cannot be included next to creature.h: both
-// declare Spell). Its vptr is at 0x60; vfn11 is the virtual at vtable slot 0x60.
-class SkillDodge {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int vfn11(int a, int b);
-    float getDeflectionChance(int level);
-};
+#include "skill.h"
 
 // A player character, as far as the missile's collision needs it.
 class Player : public Creature {

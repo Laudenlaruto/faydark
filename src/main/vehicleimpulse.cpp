@@ -1,22 +1,7 @@
-// Vehicle::impulse (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-#include "math3d.h"
+// Vehicle::impulse (unit main/Vehicle), on its own.
+#include "vehicle.h"
 #include "vec.h"
 #include "vecptr.h"
-
-class Vehicle {
-public:
-    char pad000[0x10];
-    Point3 pos;                 // 0x10
-    char pad01C[0x2A0 - 0x1C];
-    float mass;                 // 0x2A0
-    char pad2A4[0x45C - 0x2A4];
-    Matrix33 orient;            // 0x45C
-    char pad480[0x4C8 - 0x480];
-    Point3 invInertia;          // 0x4C8
-    void backup();
-    void addImpulse(Point3 *f, Point3 *at, int apply);
-    int impulse(Point3 *at, Point3 *vel, Point3 *normal, float bounce, int keepBackup, int flat);
-};
 
 // Applies the impulse of a hit at `at` with the given normal, bouncing by `bounce`. Returns 0 if the bodies were separating.
 int Vehicle::impulse(Point3 *at, Point3 *vel, Point3 *normal, float bounce, int keepBackup, int flat)
@@ -46,7 +31,7 @@ int Vehicle::impulse(Point3 *at, Point3 *vel, Point3 *normal, float bounce, int 
     scale(&a, &invInertia);
     matTransform(&n, &orient, &a);
     cross(&a, &n, &r);
-    float s = d / (mass + dot(a, *vel));
+    float s = d / (invMass + dot(a, *vel));
     scaled(&out, vel, s);
     if (!keepBackup)
         backup();

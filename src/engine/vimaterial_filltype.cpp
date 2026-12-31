@@ -1,29 +1,11 @@
-// srs/VIMaterial: switches of a layer. The class is partial.
+// srs/VIMaterial: switches of a layer.
 
-enum VIMaterialFillType { VI_FILL_0, VI_FILL_1 };
-
-struct VIMaterialLayer {
-    int texture;                // 0x00
-    unsigned int flags;         // 0x04
-    long f8[17];                // 0x08: 64-bit, as the addresses of a layer's fields show
-};
-
-class VIMaterial {
-public:
-    int SetLayerFillType(int layer, VIMaterialFillType type);
-    int SetLayerMagFilter(int layer, int linear);
-    int SetLayerUVSet(int layer, int set);
-    int GetLayerWrapMode(int layer);
-
-    char pad0[0x20];
-    int dirty;                  // 0x20
-    char pad24[0x30 - 0x24];
-    VIMaterialLayer layers[3];  // 0x30
-};
+#include "vimaterial.h"
+#include "viraster_types.h"
 
 int VIMaterial::SetLayerFillType(int layer, VIMaterialFillType type)
 {
-    if (type == VI_FILL_1)
+    if (type == VIMATERIALFILL_WIRE)
         layers[layer].flags |= 0x20;
     else
         layers[layer].flags &= ~0x20;

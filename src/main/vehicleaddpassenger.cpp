@@ -1,41 +1,10 @@
-// Vehicle::addPassenger (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
+// Vehicle::addPassenger (unit main/Vehicle), on its own.
+#include "vehicle.h"
+#include "net.h"
 #include "player.h"
-#include "math3d.h"
 
-extern "C" float sqrtf(float);
 extern "C" void *memset(void *, int, unsigned);
 extern int frameNm;
-
-struct PlayerSlot {
-    char pad0000[0x5570];
-    Player *creature;           // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern PlayerSlot player[];
-
-class Vehicle : public GameObject {
-public:
-    virtual void vfn88();       // 0x88
-    virtual void vfn90();       // 0x90
-    virtual void vfn98();       // 0x98
-    virtual void vfnA0();       // 0xA0: hands the driver the controls
-    char pad_vehicle[0x3BC - sizeof(GameObject)];
-    int driver;                 // 0x3BC: who sits at the wheel, -1 for nobody
-    int seatKey[4];             // 0x3C0: who sits in each seat
-    int seatCount;              // 0x3D0
-    int passengers;             // 0x3D4
-    int seatKey2[4];            // 0x3D8
-    char pad3E8[0x3EC - 0x3E8];
-    int boardedFrame[4];        // 0x3EC: frame each player got in
-    int f3FC;
-    char pad400[0x408 - 0x400];
-    int f408;                   // 0x408
-    char pad40C[0x864 - 0x40C];
-    int locked;                 // 0x864
-    void getSeatPosition(int seat, Point3 *out);
-    int getClosestSeat(Point3 *from);
-    void addPassenger(int who);
-};
 
 inline int Vehicle::getClosestSeat(Point3 *from)
 {
@@ -61,11 +30,11 @@ inline int Vehicle::getClosestSeat(Point3 *from)
 void Vehicle::addPassenger(int who)
 {
     if (who == -1) {
-        passengers = 0;
+        seatsTaken = 0;
         int none = -1;
         for (int i = 3; i >= 0; i--)
             seatKey[i] = none;
-        memset(boardedFrame, 0, 0x10);
+        memset(boardedFrame, 0, sizeof(boardedFrame));
         return;
     }
     int seat;
@@ -74,15 +43,15 @@ void Vehicle::addPassenger(int who)
     else
         seat = getClosestSeat(&player[who].creature->pos);
     seatKey[seat] = who;
-    passengers++;
-    seatKey2[seat] = 1;
+    seatsTaken++;
+    seatLoad[seat] = 1;
     if (driver == -1 && locked == 0) {
-        f408 = 1;
+        helpPending = 1;
         driver = who;
-        vfnA0();
+        eventActivate();
     }
     boardedFrame[who] = frameNm;
-    Player *p = player[who].creature;
+    Player *p = (Player *)player[who].creature;
     p->vehicle = (int)this;
     p->action = PLAYER_SITTING;
 }

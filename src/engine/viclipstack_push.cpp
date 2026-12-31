@@ -114,7 +114,7 @@ int VIClipStack::PushPortal(VICamera &camera, int count, VIVect3 *corners)
         direction -= camera.Location();
         float depth = direction.Dot(camera.direction);
         vertices[numVertices] = direction;
-        vertices[numVertices] *= camera.nearDistance / depth;
+        vertices[numVertices] *= camera.farClip / depth;
         vertices[numVertices] += camera.Location();
         numVertices++;
     }

@@ -31,8 +31,10 @@ struct VIColor32Raw {
 
 enum VIPointType { VIPOINT_0 };
 
+#ifndef VIRASTER_TYPES_H         // for the files that include vimaterial.h first
 enum VIPixelStore { VIPIXELS_8 = 0 };
 enum VIBitDepth {};
+#endif
 enum VIPlaybackType { VIPLAYBACK_LOOP, VIPLAYBACK_ONCE };
 
 class VIMaterial;

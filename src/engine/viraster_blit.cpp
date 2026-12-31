@@ -1,96 +1,41 @@
-// VIRaster: pictures drawn flat on the screen, as they are, in part or stretched. The classes are partial.
+// VIRaster: pictures drawn flat on the screen, as they are, in part or stretched.
 #include "vicontainers.h"
 #include "vimath.h"
 #include "vicolor.h"
+#include "visurface.h"
+#include "vimaterial.h"
+#include "viraster_types.h"
+#include "viraster_class.h"
 
-struct _sceDmaTag;
-enum VIAlphaBlendMode { VIALPHABLEND_NONE };
-
-struct VIRasterSurface {
-    int unknown0[2];
-    int width;                  // 0x08
-    int height;                 // 0x0C
-};
-
-class VIMaterial {
-public:
-    int SetDither(int on);
-
-    int unknown0[8];
-    int dirty;                  // 0x20
-    int unknown24[3];
-    int surface;                // 0x30
-    int unknown34[2];
-    int blendMode;              // 0x3C
-};
-
-union VIVertexWord {
-    float f[4];
-    int i[4];
-};
-
-enum VIMicroProgram { MICRO_NONE, MICRO_RASTER };
-
-class VIRaster {
-public:
-    int Blit(int surface, unsigned int flags, const VIVect2I &at, VIAlphaBlendMode mode, float alpha);
-    int Blit(int surface, unsigned int flags, const VIVect2I &at, const VIVect2I &from, const VIVect2I &size, VIAlphaBlendMode mode, float alpha);
-    int StretchBlit(int surface, unsigned int flags, const VIVect2I &at, const VIVect2I &toSize, const VIVect2I &from, const VIVect2I &size, VIAlphaBlendMode mode, float alpha);
-    int AddMaterial(int material, _sceDmaTag **tag);
-    int UploadRasterMicro(_sceDmaTag **tag);
-    int BlitBegin(_sceDmaTag **tag);
-    int BlitEnd(_sceDmaTag **tag);
-    void FlushDMABufferIfFull();
-
-    // corner i of the picture: four quadwords, all but the second, the place in the texture
-    void BlitVertex(int i, const VIVect2I &at, const VIVect3 &normal, const VIColor32F &color)
-    {
-        vertex[i * 4].f[0] = (at[0] - middleX + 0.5f) * scaleX;
-        vertex[i * 4].f[1] = (at[1] - middleY + 0.5f) * -scaleY;
-        vertex[i * 4].f[2] = 0.0f;
-        vertex[i * 4].f[3] = 1.0f;
-        vertex[i * 4 + 2].f[0] = normal[0];
-        vertex[i * 4 + 2].f[1] = normal[1];
-        vertex[i * 4 + 2].f[2] = normal[2];
-        vertex[i * 4 + 2].f[3] = 0.0f;
-        vertex[i * 4 + 3].f[0] = color[0];
-        vertex[i * 4 + 3].f[1] = color[1];
-        vertex[i * 4 + 3].f[2] = color[2];
-        vertex[i * 4 + 3].f[3] = color[3];
-        ++vertexCount;
-    }
-
-    int unknown0[12];
-    int vertexCount;            // 0x0030
-    VIVertexWord *vertex;       // 0x0034
-    char pad38[0x4544 - 0x38];
-    float middleX;              // 0x4544
-    float middleY;              // 0x4548
-    float scaleX;               // 0x454C
-    float scaleY;               // 0x4550
-    char pad4554[0x45B8 - 0x4554];
-    int blitMaterial;           // 0x45B8
-    int blitSurface;            // 0x45BC
-    int blitMode;               // 0x45C0
-    char pad45C4[0x4BB4 - 0x45C4];
-    VIPool<VIRasterSurface *> surfaces; // 0x4BB4
-    char pad4BCC[0x4C24 - 0x4BCC];
-    _sceDmaTag *dmaTag;         // 0x4C24
-    char pad4C28[0x4C4C - 0x4C28];
-    VIMicroProgram micro;       // 0x4C4C: the program in VU1
-};
+// corner i of the picture: four quadwords, all but the second, the place in the texture
+inline void VIRaster::BlitVertex(int i, const VIVect2I &at, const VIVect3 &normal, const VIColor32F &color)
+{
+    vertex[i * 4].f[0] = (at[0] - middleX + 0.5f) * scaleX;
+    vertex[i * 4].f[1] = (at[1] - middleY + 0.5f) * -scaleY;
+    vertex[i * 4].f[2] = 0.0f;
+    vertex[i * 4].f[3] = 1.0f;
+    vertex[i * 4 + 2].f[0] = normal[0];
+    vertex[i * 4 + 2].f[1] = normal[1];
+    vertex[i * 4 + 2].f[2] = normal[2];
+    vertex[i * 4 + 2].f[3] = 0.0f;
+    vertex[i * 4 + 3].f[0] = color[0];
+    vertex[i * 4 + 3].f[1] = color[1];
+    vertex[i * 4 + 3].f[2] = color[2];
+    vertex[i * 4 + 3].f[3] = color[3];
+    ++vertexCount;
+}
 
 int VIRaster::Blit(int surface, unsigned int flags, const VIVect2I &at, VIAlphaBlendMode mode, float alpha)
 {
     VIVect2I p;
     VIColor32F color;
     VIVect3 normal;
-    VIRasterSurface *picture = surfaces[surface];
+    VISurface *picture = surfaces[surface];
     VIMaterial *material = (VIMaterial *)blitMaterial;
-    if (micro != MICRO_RASTER)
+    if (microcode != MICRO_RASTER)
         UploadRasterMicro(&dmaTag);
-    material->surface = surface;
-    material->blendMode = mode;
+    material->layers[0].texture = surface;
+    material->layers[0].blendMode = mode;
     if (flags & 4)
         material->SetDither(0);
     else
@@ -191,7 +136,7 @@ int VIRaster::Blit(int surface, unsigned int flags, const VIVect2I &at, VIAlphaB
     vertex += 16;
     if (BlitEnd(&dmaTag) < 0)
         return -1;
-    material->surface = -1;
+    material->layers[0].texture = -1;
     FlushDMABufferIfFull();
     return 0;
 }
@@ -202,12 +147,12 @@ int VIRaster::Blit(int surface, unsigned int flags, const VIVect2I &at, const VI
     VIColor32F color;
     VIVect3 normal;
     VIVect2 scale;
-    VIRasterSurface *picture = surfaces[surface];
+    VISurface *picture = surfaces[surface];
     VIMaterial *material = (VIMaterial *)blitMaterial;
-    if (micro != MICRO_RASTER)
+    if (microcode != MICRO_RASTER)
         UploadRasterMicro(&dmaTag);
-    material->surface = surface;
-    material->blendMode = mode;
+    material->layers[0].texture = surface;
+    material->layers[0].blendMode = mode;
     if (flags & 4)
         material->SetDither(0);
     else
@@ -310,7 +255,7 @@ int VIRaster::Blit(int surface, unsigned int flags, const VIVect2I &at, const VI
     vertex += 16;
     if (BlitEnd(&dmaTag) < 0)
         return -1;
-    material->surface = -1;
+    material->layers[0].texture = -1;
     FlushDMABufferIfFull();
     return 0;
 }
@@ -321,12 +266,12 @@ int VIRaster::StretchBlit(int surface, unsigned int flags, const VIVect2I &at, c
     VIColor32F color;
     VIVect3 normal;
     VIVect2 scale;
-    VIRasterSurface *picture = surfaces[surface];
+    VISurface *picture = surfaces[surface];
     VIMaterial *material = (VIMaterial *)blitMaterial;
-    if (micro != MICRO_RASTER)
+    if (microcode != MICRO_RASTER)
         UploadRasterMicro(&dmaTag);
-    material->surface = surface;
-    material->blendMode = mode;
+    material->layers[0].texture = surface;
+    material->layers[0].blendMode = mode;
     if (flags & 4)
         material->SetDither(0);
     else
@@ -429,7 +374,7 @@ int VIRaster::StretchBlit(int surface, unsigned int flags, const VIVect2I &at, c
     vertex += 16;
     if (BlitEnd(&dmaTag) < 0)
         return -1;
-    material->surface = -1;
+    material->layers[0].texture = -1;
     FlushDMABufferIfFull();
     return 0;
 }

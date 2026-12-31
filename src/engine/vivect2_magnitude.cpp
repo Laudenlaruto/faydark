@@ -1,11 +1,7 @@
 // VIVect2 length.
-extern "C" float sqrtf(float x);
+#include "vimath.h"
 
-class VIVect2 {
-public:
-    float x, y;
-    float Magnitude() const;
-};
+extern "C" float sqrtf(float x);
 
 float VIVect2::Magnitude() const
 {

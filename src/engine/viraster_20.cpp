@@ -1,17 +1,11 @@
 // srs/VIRaster: material creation and palette queries.
 #include "viraster.h"
 
-struct VIRasterPalList {
-    int count;
-    VIRasterMaterial **items;
-    VIRasterMaterial *&operator[](int i) const { return items[i]; }
-};
-
-int VIRaster::MaterialPalHasDepthSort(int i)
+int VIRaster::MaterialPalHasDepthSort(int palette)
 {
-    const VIRasterPalList &list = *(VIRasterPalList *)&materialPals[i]->size;
-    for (int k = 0; k < list.count; k++) {
-        if (!list[k]->depthSort)
+    const VIArray<int> &list = materialPals[palette]->materials;
+    for (int k = 0; k < list.size; k++) {
+        if (!((VIMaterial *)list[k])->layers[0].blendMode)
             return 1;
     }
     return 0;

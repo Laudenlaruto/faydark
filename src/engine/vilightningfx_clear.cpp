@@ -1,11 +1,8 @@
 // srs/VILightningFx: giving its material back.
 
-class VIDictionary;
+#include "viraster_class.h"
 
-class VIRaster {
-public:
-    int ReleaseMaterial(int material, VIDictionary &dictionary);
-};
+class VIDictionary;
 
 extern int sMaterialHandle_0118F2B4;
 

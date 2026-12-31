@@ -96,6 +96,7 @@ public:
     float Magnitude() const;
     float NormalizeMagn();
     float Distance(const VIVect2 &v) const;
+    float DistanceSquared(const VIVect2 &v) const;
 
     float &operator[](int i) { return (&x)[i]; }
     const float &operator[](int i) const { return (&x)[i]; }
@@ -205,6 +206,12 @@ public:
     VIVect4D(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; }
 #endif
     VIVect4D &operator=(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
+    VIVect4D &operator-=(const VIVect4D &v) { x -= v.x; y -= v.y; z -= v.z; w -= v.w; return *this; }
+    int Normalize();
+    double NormalizeMagn();
+    double Magnitude() const;
+    double Distance(const VIVect4D &v) const;
+    double DistanceSquared(const VIVect4D &v) const;
     double &operator[](int i) { return (&x)[i]; }
     const double &operator[](int i) const { return (&x)[i]; }
 };
@@ -439,6 +446,9 @@ public:
 #ifdef VIVECT3D_OPERATORS       // as VIVect3 has them
     VIVect3D() { x = 0.0; y = 0.0; z = 0.0; }
     VIVect3D(double ax, double ay, double az) { x = ax; y = ay; z = az; }
+#if defined(VIVECT3D_COPY) && !defined(FAYDARK_PC)
+    VIVect3D(const VIVect3D &v) { x = v.x; y = v.y; z = v.z; }
+#endif
     VIVect3D &operator=(const VIVect3D &v) { x = v.x; y = v.y; z = v.z; return *this; }
     void Set(double ax, double ay, double az) { x = ax; y = ay; z = az; }
     double &operator[](int i) { return (&x)[i]; }
@@ -451,8 +461,14 @@ public:
     VIVect3D &operator*=(double s) { x *= s; y *= s; z *= s; return *this; }
     // cross product
     VIVect3D operator^(const VIVect3D &v) const { return VIVect3D(y * v.z - z * v.y, -x * v.z + z * v.x, x * v.y - y * v.x); }
-    int Normalize();
 #endif
+    int Normalize();
+    double NormalizeMagn();
+    double Magnitude() const;
+    double Distance(const VIVect3D &v) const;
+    double DistanceSquared(const VIVect3D &v) const;
+    void HPR(double h, double p, double r);
+    void HPR(double *h, double *p, double *r) const;
 };
 
 VIVect4D operator*(const VIVect3D &v, const VIMatrix44D &m);   // (x, y, z, 1) times matrix

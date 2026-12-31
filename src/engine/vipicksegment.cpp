@@ -1,37 +1,23 @@
-// Small accessors of srs/VIPickSegment. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VIPickSegment.
 
-class VIPickSegment {
-public:
-    float GetHitDistance();
-    float GetHitTime();
-    int GetHitMaterial();
-    char *GetHitColor();
-
-    char pad0[0x30];
-    float f30;
-    int f34;
-    float f38;
-    int f3C;
-    char pad40[0x4C - 0x40];
-    char f4C;
-};
+#include "vipicksegment.h"
 
 float VIPickSegment::GetHitTime()
 {
-    return f38;
+    return hitTime;
 }
 
 int VIPickSegment::GetHitMaterial()
 {
-    return f3C;
+    return hitMaterial;
 }
 
-char *VIPickSegment::GetHitColor()
+VIColor32F &VIPickSegment::GetHitColor()
 {
-    return &f4C;
+    return hitColor;
 }
 
 float VIPickSegment::GetHitDistance()
 {
-    return f38 * f30;
+    return hitTime * length;
 }

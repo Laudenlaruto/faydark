@@ -1,18 +1,7 @@
 // srs/VIRaster: dropping a reference to a font.
 #include "vidictionary.h"
-
-class VIRFont : public VIResource {
-public:
-    ~VIRFont();
-};
-
-class VIRaster {
-public:
-    int ReleaseFont(int font, VIDictionary &dictionary);
-
-    char pad0[0x4C34];
-    VIPool<VIRFont *> fonts;        // 0x4C34
-};
+#include "virfont.h"
+#include "viraster_class.h"
 
 int VIRaster::ReleaseFont(int font, VIDictionary &dictionary)
 {

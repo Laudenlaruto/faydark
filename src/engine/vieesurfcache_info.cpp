@@ -1,5 +1,4 @@
 // VIEESurfCache: how much of the graphics chip's memory a texture needs, and the registers that select it.
-#define VIEESURFCACHE_MIPS
 #include "vieesurfcache.h"
 
 #define VIMAX(a, b) ((a) < (b) ? (b) : (a))
@@ -9,22 +8,22 @@ enum { GS_PSMCT32 = 0, GS_PSMCT24 = 1, GS_PSMCT16 = 2, GS_PSMT8 = 19, GS_PSMT4 =
 
 int VIEESurfCache::CalcCacheInfo(VISurface &surface, VIEESurfCacheInfo &info)
 {
-    if (surface.paletteSize) {
+    if (surface.numColors) {
         switch (surface.paletteStore) {
         case 5:
             info.paletteAddress = 0;
             info.palette.bank = GS_PSMCT16;
-            info.palette.size = surface.paletteSize * 2;
+            info.palette.size = surface.numColors * 2;
             break;
         case 3:
             info.paletteAddress = 0;
             info.palette.bank = GS_PSMCT24;
-            info.palette.size = surface.paletteSize * 4;
+            info.palette.size = surface.numColors * 4;
             break;
         case 2:
             info.paletteAddress = 0;
             info.palette.bank = GS_PSMCT32;
-            info.palette.size = surface.paletteSize * 4;
+            info.palette.size = surface.numColors * 4;
             break;
         default:
             return -1;
@@ -134,7 +133,7 @@ int VIEESurfCache::Set(VISurface &surface, VIEESurfCacheInfo &info, VIMaterialPa
     int width = surface.width;
     int height = surface.height;
     int stride = VIMAX(width >> 6, 2);
-    bool palette = surface.paletteSize != 0;
+    bool palette = surface.numColors != 0;
     if (info.pixels.bank != GS_PSMT8 && info.pixels.bank != GS_PSMT4)
         stride = (width >> 6) > 0 ? width >> 6 : 1;
     unsigned long value = ((long)(info.levels[0] >> 8) | (long)stride << 14) | ((long)(Log2(width) - 1) << 26 | (long)(Log2(height) - 1) << 30) | (long)info.pixels.bank << 20 | 1L << 34;
@@ -144,15 +143,15 @@ int VIEESurfCache::Set(VISurface &surface, VIEESurfCacheInfo &info, VIMaterialPa
         value = value | (long)(info.paletteAddress >> 8) << 37 | (long)info.palette.bank << 51;
     if (palette)
         value |= 1L << 61;
-    pass.tex0[0] = value;
-    pass.tex0[1] = 6;
+    pass.registers[VIMaterialPass::TEX0].l[0] = value;
+    pass.registers[VIMaterialPass::TEX0].l[1] = 6;
     int filter;
     if ((pass.flags & 8) == 0)
         filter = 352;
     else
         filter = 320;
-    pass.tex1[0] = (long)(info.numLevels - 1) << 2 | (long)(signed char)(int)(pass.levelBias * -127.0f) << 32 | filter;
-    pass.tex1[1] = 20;
+    pass.registers[VIMaterialPass::TEX1].l[0] = (long)(info.numLevels - 1) << 2 | (long)(signed char)(int)(pass.lodBias * -127.0f) << 32 | filter;
+    pass.registers[VIMaterialPass::TEX1].l[1] = 20;
     int stride1, stride2, stride3;
     if (info.pixels.bank != GS_PSMT8 && info.pixels.bank != GS_PSMT4) {
         stride1 = VIMAX(width >> 7, 1);
@@ -165,8 +164,8 @@ int VIEESurfCache::Set(VISurface &surface, VIEESurfCacheInfo &info, VIMaterialPa
         stride3 = VIMAX(width >> 9, 2);
         value = ((long)(info.levels[1] >> 8) | (long)stride3 << 54) | ((long)stride2 << 34 | (long)(info.levels[2] >> 8) << 20) | ((long)stride1 << 14 | (long)(info.levels[3] >> 8) << 40);
     }
-    pass.miptbp1[0] = value;
-    pass.miptbp1[1] = 52;
+    pass.registers[VIMaterialPass::MIPTBP1].l[0] = value;
+    pass.registers[VIMaterialPass::MIPTBP1].l[1] = 52;
     if (info.pixels.bank != GS_PSMT8 && info.pixels.bank != GS_PSMT4) {
         stride1 = VIMAX(width >> 10, 1);
         stride2 = VIMAX(width >> 11, 1);
@@ -178,25 +177,10 @@ int VIEESurfCache::Set(VISurface &surface, VIEESurfCacheInfo &info, VIMaterialPa
         stride3 = VIMAX(width >> 12, 2);
         value = ((long)(info.levels[4] >> 8) | (long)stride3 << 54) | ((long)stride2 << 34 | (long)(info.levels[5] >> 8) << 20) | ((long)stride1 << 14 | (long)(info.levels[6] >> 8) << 40);
     }
-    pass.miptbp2[0] = value;
-    pass.miptbp2[1] = 54;
+    pass.registers[VIMaterialPass::MIPTBP2].l[0] = value;
+    pass.registers[VIMaterialPass::MIPTBP2].l[1] = 54;
     return 0;
 }
-
-struct _sceDmaTag {
-    unsigned short count;       // 0x00: quadwords
-    unsigned char mark;
-    unsigned char id;           // 0x03
-    _sceDmaTag *next;           // 0x04
-    int p[2];                   // 0x08
-};
-
-// Sixteen bytes of what goes to the graphics chip.
-union VIPacketWord {
-    int i[4];
-    float f[4];
-    unsigned long l[2];
-};
 
 static inline void AddRef(_sceDmaTag *&tag, int count, void *data)
 {
@@ -208,12 +192,12 @@ static inline void AddRef(_sceDmaTag *&tag, int count, void *data)
 
 int VIEESurfCache::ConstructDMAPacket(VISurface &surface, VIEESurfCacheInfo &info, _sceDmaTag **tag)
 {
-    VIPacketWord *word;
-    if (surface.paletteSize) {
+    VIQWord *word;
+    if (surface.numColors) {
         (*tag)->id = 16;
         (*tag)->next = 0;
         (*tag)->count = 5;
-        VIPacketWord *words = (VIPacketWord *)*tag;
+        VIQWord *words = (VIQWord *)*tag;
         *tag += 6;
         word = words + 1;
         word->i[0] = 0;
@@ -243,7 +227,7 @@ int VIEESurfCache::ConstructDMAPacket(VISurface &surface, VIEESurfCacheInfo &inf
             word->l[0] = 16 | 16L << 32;
             word->l[1] = 82;
         }
-        AddRef(*tag, surface.paletteTransfer, surface.paletteData);
+        AddRef(*tag, surface.paletteQuads, surface.paletteTags);
     }
     int width = surface.width;
     int height = surface.height;
@@ -251,13 +235,13 @@ int VIEESurfCache::ConstructDMAPacket(VISurface &surface, VIEESurfCacheInfo &inf
         (*tag)->id = 16;
         (*tag)->next = 0;
         (*tag)->count = 5;
-        VIPacketWord *words = (VIPacketWord *)*tag;
+        VIQWord *words = (VIQWord *)*tag;
         *tag += 6;
         word = words + 1;
         word->i[0] = 0;
         word->i[1] = 0;
         int hasPalette = 0;
-        if (surface.paletteSize)
+        if (surface.numColors)
             hasPalette = 1;
         if (!hasPalette)
             word->i[2] = 0x11000000;
@@ -282,14 +266,14 @@ int VIEESurfCache::ConstructDMAPacket(VISurface &surface, VIEESurfCacheInfo &inf
         word++;
         word->l[0] = (long)width | (long)height << 32;
         word->l[1] = 82;
-        AddRef(*tag, surface.mipmaps[i].transfer, surface.mipmaps[i].data);
+        AddRef(*tag, surface.levels[i].quads, surface.levels[i].tags);
         width >>= 1;
         height >>= 1;
     }
     (*tag)->id = 16;
     (*tag)->next = 0;
     (*tag)->count = 3;
-    VIPacketWord *words = (VIPacketWord *)*tag;
+    VIQWord *words = (VIQWord *)*tag;
     *tag += 4;
     word = words + 1;
     word->i[0] = 0;

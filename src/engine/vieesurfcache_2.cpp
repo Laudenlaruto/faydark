@@ -1,9 +1,6 @@
 // srs/VIEESurfCache.
 
-class VIEESurfCache {
-public:
-    int Log2(int value);
-};
+#include "vieesurfcache.h"
 
 int VIEESurfCache::Log2(int value)
 {

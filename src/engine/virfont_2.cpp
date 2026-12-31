@@ -1,14 +1,8 @@
 // srs/VIRFont.
 
-class VIRaster;
+#include "virfont.h"
 
-class VIRFont {
-public:
-    int Unlock(VIRaster &raster);
-    int ResetCache(VIRaster &raster);
-    char unknown0[8];
-    int locked;
-};
+class VIRaster;
 
 int VIRFont::Unlock(VIRaster &raster)
 {

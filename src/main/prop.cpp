@@ -258,7 +258,6 @@ void WaveMaker::getWaveletMat(int index, float t, Matrix33 *out)
     out->m[8] = one;
 }
 
-
 // The animation `name` of an object, looked up in its lump: "<name>name" in its tags gives the file name, else the
 // object's own "name" tag gives "<tag>_<name>.anm", else plain "<name>.anm".
 void *objectFindAnimation(GameObject *o, char *name)
@@ -398,7 +397,6 @@ int soundPlaySound(_vagHeader *snd, Point3 *at, float rate, float volume, float 
 short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
 void P_ExtendTrail(int id, Point3 at);
 
-
 // MissileWeapon::MissileWeapon: draft in missileweaponctor.cpp (it has Projectile's constructor inlined; 303/330 there).
 
 // AnimatedMissile::AnimatedMissile is in animatedmissilector.cpp (it has Projectile's constructor inlined).
@@ -432,7 +430,6 @@ void AnimatedMissile::msg_run()
     if (frameNm >= endFrame && this)
         delete this;
 }
-
 
 #include "vec.h"
 
@@ -546,7 +543,6 @@ int playerMaybeGetItem(int who, item::description *d)
     return 0;
 }
 
-
 struct fxWeaponState;
 void fxRunWeapon(item::description *d, _modelHeader *m, fxWeaponState *st, Point3 at, short heading, _modelHeader *m2,
                  AnimationState *a, float f0, int i0, int i1, float f1, Matrix34 *mat);
@@ -635,25 +631,7 @@ void MissileWeapon::msg_draw()
 
 #include "monsters.h"
 
-// The dodge skill as far as the missile's collision needs it (skill.h cannot be included next to creature.h: both
-// declare Spell). Its vptr is at 0x60; vfn11 is the virtual at vtable slot 0x60.
-class SkillDodge {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int vfn11(int a, int b);
-    float getDeflectionChance(int level);
-};
+#include "skill.h"
 
 // A player character, as far as the missile's collision needs it.
 class Player : public Creature {
@@ -1298,7 +1276,6 @@ int PushPhysicsProp::msg_save(char *buf)
     return buf - start;
 }
 
-
 // A pushable block of the level: `strength` (halfSize) sizes it (twice that high, 1.2 times that wide); the model and its
 // two animations come from the lump `lump`. The body's centre (at 0x60) is the position lifted by that height.
 PushPhysicsProp::PushPhysicsProp(Point3 at, short h, char *lump, char *model, char *tex, float strength)
@@ -1373,7 +1350,6 @@ int PushPhysicsProp::msg_load(char *buf)
     bodyUpdateMatrix((_body *)&f50);
     return buf - start;
 }
-
 
 // (-0.1f and -0.4f are literals: retail reads them from the constant pool next to D_0047FD5C, which place_data
 // puts at the retail addresses.)

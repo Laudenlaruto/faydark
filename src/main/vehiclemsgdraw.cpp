@@ -1,46 +1,10 @@
-// Vehicle::msg_draw (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-#include "math3d.h"
+// Vehicle::msg_draw (unit main/Vehicle), on its own.
+#include "vehicle.h"
 #include "vec.h"
 #include "vecptr.h"
 
-struct _modelHeader;
-struct _texture;
-struct _drawRecord;
-struct AnimationState;
 
-void matRot(Matrix34 *m, int axis, short ang);
-_drawRecord *modelDraw(_modelHeader *m, _texture *t, int a, Point3 at, Matrix34 *mat, AnimationState *st,
-                       unsigned long flags, _drawRecord *rec, int b);
-void modelResetOptionalParams();
 extern char modelClippingOn;
-
-// What sits in a seat: its model, and the two angles (degrees) it is turned by.
-struct Rider {
-    _modelHeader *model;        // 0x000
-    _texture *texture;          // 0x004
-    char pad008[0x110 - 0x8];
-    unsigned long chunks;       // 0x110
-    float yaw;                  // 0x118
-    float pitch;                // 0x11C
-};
-
-class Vehicle {
-public:
-    char pad000[0x10];
-    Point3 pos;                 // 0x10
-    char pad01C[0x70 - 0x1C];
-    _modelHeader *model;        // 0x70
-    _texture *texture;          // 0x74
-    char pad078[0x188 - 0x78];
-    unsigned long drawFlags;    // 0x188
-    char pad190[0x45C - 0x190];
-    Matrix33 orient;            // 0x45C
-    char pad480[0x78C - 0x480];
-    Point3 seatOffset[4];       // 0x78C
-    char pad7BC[0x828 - 0x7BC];
-    Rider *riders[4];           // 0x828
-    void msg_draw();
-};
 
 // Draws the body, then whoever sits in each seat, turned by their angles and placed at the seat.
 void Vehicle::msg_draw()

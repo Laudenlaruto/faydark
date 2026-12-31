@@ -1,29 +1,10 @@
 // VICSprite: running into it, and how loud and from which side it is heard. The classes are partial.
 #include "vimath.h"
+#include "vicollide.h"
+#include "vicamera.h"
 
 class VIScene;
 class VISceneFilter;
-class VICollSphere;
-
-class VICapsule {
-public:
-    VIVect3 from;               // 0x00
-    VIVect3 to;                 // 0x0C
-    float r;                    // 0x18
-};
-
-class VICollide {
-public:
-    int CollideObj(VICollSphere &sphere, VICapsule &capsule);
-};
-
-class VICamera {
-public:
-    int unknown0[2];
-    VIVect3 direction;          // 0x08
-    int unknown14[2];
-    VIVect3 location;           // 0x1C
-};
 
 class VICSprite {
 public:
@@ -32,7 +13,6 @@ public:
 
     int unknown0[1106];
     VICapsule capsule;          // 0x1148
-    int unknown1164;
     int dead;                   // 0x1168
 };
 

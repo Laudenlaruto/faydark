@@ -13,21 +13,7 @@ void P_CloseParticleSystem(int id);
 void P_SetParticleSystemMatrix(int id, Matrix34 *m);
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 
-class Skill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-};
+#include "skill.h"
 
 class SpellClericRoot : public Spell {
 public:

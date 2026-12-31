@@ -1,29 +1,16 @@
 // Boat::Boat (unit main/Boat), on its own.
-#include "gameobject.h"
-#include "creature.h"
+#pragma implementation "vehicle.h"    // its type info comes out here
+#pragma implementation "boat.h"       // the destructor and type info of the boats come out here
+#include "boat.h"
 
 extern _worldHeader *world;
-
-// The vehicle base as the boat constructor sees it.
-class Vehicle : public GameObject {
-public:
-    Vehicle(Point3 at, short heading, char **tags, int n);
-    void Reset(int n);
-};
-
-class Boat : public Vehicle {
-public:
-    char pad4C[0x660 - 0x4C];
-    Point3 start;               // 0x660
-    Boat(Point3 at, short heading, char **tags);
-};
 
 // Puts the boat on the water at its start.
 // A vehicle that remembers where it was put and resets afloat.
 Boat::Boat(Point3 at, short heading, char **tags) : Vehicle(at, heading, tags, 1)
 {
     worldCheckForWater(world, pos, 32.0f, &pos.z);
-    start = pos;
+    startPos = pos;
     flags &= 0xFFEFFFFF;
     Reset(0);
 }

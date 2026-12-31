@@ -1,34 +1,11 @@
-// srs/VITrailFx: the material and the pool of the trails. The classes are partial.
+// srs/VITrailFx: the material and the pool of the trails.
 #include "vilist.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "viraster_types.h"
+#include "vitrailfx.h"
 
 class VIDictionary;
-enum VIMaterialFillType { VIFILL_SOLID };
-enum VIAlphaBlendMode { VIBLEND_NONE, VIBLEND_ADD };
-
-class VIMaterial {
-public:
-    int Init(int layers);
-    int SetLayerFillType(int layer, VIMaterialFillType type);
-    int SetLayerModulate(int layer, int on);
-    int SetLayerBlendMode(int layer, VIAlphaBlendMode mode);
-    int SetDither(int on);
-    int SetZWrite(int on);
-    int SetZTest(int on);
-};
-
-class VIRaster {
-public:
-    int CreateMaterial(int hold);
-    VIMaterial &Material(int index);
-};
-
-class VITrailFx : public VILNode {
-public:
-    VITrailFx();
-    ~VITrailFx();
-
-    int unknown10[10];
-};
 
 void *operator new[](unsigned int size) throw();
 
@@ -43,12 +20,12 @@ int VITrailFxInit(VIRaster &raster, VIDictionary &dictionary)
     sMaterialHandle_0118E7D8 = raster.CreateMaterial(0);
     if (sMaterialHandle_0118E7D8 == -1)
         return -1;
-    VIMaterial &material = raster.Material(sMaterialHandle_0118E7D8);
+    VIMaterial &material = *raster.Material(sMaterialHandle_0118E7D8);
     material.Init(1);
-    material.SetLayerFillType(0, VIFILL_SOLID);
+    material.SetLayerFillType(0, VIMATERIALFILL_SOLID);
     material.SetLayerModulate(0, 1);
     material.SetDither(0);
-    material.SetLayerBlendMode(0, VIBLEND_ADD);
+    material.SetLayerBlendMode(0, VIALPHABLEND_1);
     material.SetZWrite(0);
     material.SetZTest(1);
     sFreeTrailFx.Init();

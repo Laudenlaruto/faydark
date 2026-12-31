@@ -1,12 +1,9 @@
-// Small accessors of srs/VIRaster_3. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VIRaster_3.
+#include "viraster_class.h"
+
 class VIMaterialPal;
 class VIPickSegment;
 class VIPrimBuffer;
-
-class VIRaster {
-public:
-    int PickPrimBufferPackVUNBW(VIPickSegment & a0, VIPrimBuffer & a1, VIMaterialPal & a2);
-};
 
 int VIRaster::PickPrimBufferPackVUNBW(VIPickSegment & a0, VIPrimBuffer & a1, VIMaterialPal & a2)
 {

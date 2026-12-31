@@ -1,58 +1,15 @@
-// VIEESurfCache: which surface was used longest ago, and what is free. The classes are partial.
+// VIEESurfCache: which surface was used longest ago, and what is free.
 #include "vicontainers.h"
 #include "vimap.h"
-
-struct VIEESurfAlloc {
-    int block;                  // 0x00
-    int bank;                   // 0x04
-    int size;                   // 0x08
-    int freeEntry;              // 0x0C: in the map of free blocks, or -1
-};
-
-struct VIEESurfCacheInfo {
-    VIEESurfAlloc palette;      // 0x00
-    VIEESurfAlloc pixels;       // 0x10
-    int unknown20[10];
-    int next;                   // 0x48: in the order of use
-    int previous;               // 0x4C
-    int unknown50;
-};
-
-class VISurface {
-public:
-    int unknown0[6];
-    int cached;                 // 0x18: -1 while it is not in the cache
-};
-
-class VIRaster {
-public:
-    VISurface *Surface(int index);
-};
-
-class VIEESurfCache {
-public:
-    int AddToFreeMap(int block);
-    int FindFree(VIEESurfAlloc &wanted);
-    int FindLRU(VIEESurfAlloc &wanted, VIRaster &raster);
-    int MoveToLRUEnd(int entry);
-    int RemoveFromLRU(int entry);
-    int Deallocate(VIEESurfAlloc &allocation);
-    int Decache(VISurface &surface);
-
-    int unknown0[2];
-    int first;                  // 0x08: used longest ago
-    int last;                   // 0x0C
-    int unknown10[4];
-    VIPool<VIEESurfAlloc> blocks;   // 0x20
-    VIMap<int, VIEESurfCacheInfo> entries;  // 0x38
-    VIMultiMap<unsigned int, int> freeMap;  // 0x4C: by bank and size
-};
+#include "vieesurfcache.h"
+#include "visurface.h"
+#include "viraster_class.h"
 
 int VIEESurfCache::AddToFreeMap(int block)
 {
     if (blocks[block].freeEntry >= 0)
         return -1;
-    unsigned int key = blocks[block].size << 24 | blocks[block].bank;
+    unsigned int key = blocks[block].owner << 24 | blocks[block].size;
     int entry = freeMap.Insert(key, block);
     if (entry < 0)
         return -1;

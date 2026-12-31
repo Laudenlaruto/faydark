@@ -1,16 +1,8 @@
 // VICollSphere::Init: another sphere on its way, moved into the space of a matrix.
 #include "vicollray.h"
+#include "vicollide.h"
 
 extern "C" float sqrtf(float x);
-
-class VICollSphere : public VICollRay {
-public:
-    int Init(const VICollSphere &sphere, const VIMatrix44 &m);
-    int Precalc();
-
-    float radius;               // 0x58
-    float invRadius;            // 0x5C
-};
 
 int VICollSphere::Init(const VICollSphere &sphere, const VIMatrix44 &m)
 {

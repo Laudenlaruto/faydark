@@ -1,26 +1,9 @@
-// VIRaster: whether a line to pick things with hits a triangle. The classes are partial.
+// VIRaster: whether a line to pick things with hits a triangle.
 #define VIPLANE_CTOR
 #define VIVECT3_CROSS
 #include "vimath.h"
-
-class VIPickSegment {
-public:
-    VIVect3 start;              // 0x00
-    VIVect3 end;                // 0x0C
-    VIVect3 delta;              // 0x18
-    VIVect3 direction;          // 0x24
-    float length;               // 0x30
-    float inverseLength;        // 0x34
-    float hit;                  // 0x38: how far along, 0 to 1
-    int hitMaterial;            // 0x3C
-    VIVect3 hitNormal;          // 0x40
-};
-
-class VIRaster {
-public:
-    int Pick(VIPickSegment &segment, int material, VIVect3 &a, VIVect3 &b, VIVect3 &c);
-    int PointInTriangle(VIVect3 &point, VIPlane &plane, VIVect3 &a, VIVect3 &b, VIVect3 &c);
-};
+#include "viraster_class.h"
+#include "vipicksegment.h"
 
 int VIRaster::Pick(VIPickSegment &segment, int material, VIVect3 &a, VIVect3 &b, VIVect3 &c)
 {
@@ -33,13 +16,13 @@ int VIRaster::Pick(VIPickSegment &segment, int material, VIVect3 &a, VIVect3 &b,
             float to = segment.end.Dot(plane.n) + plane.d;
             if (to < 0.0f) {
                 float hit = from / (from - to);
-                if (hit < segment.hit) {
+                if (hit < segment.hitTime) {
                     point = segment.delta;
                     point *= hit;
                     point += segment.start;
                     if (PointInTriangle(point, plane, a, b, c)) {
                         segment.hitMaterial = material;
-                        segment.hit = hit;
+                        segment.hitTime = hit;
                         segment.hitNormal = plane.n;
                         result = 1;
                     }

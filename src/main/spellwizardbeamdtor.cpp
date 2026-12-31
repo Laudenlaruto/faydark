@@ -9,17 +9,8 @@ void blockFree(void *p);
 class Creature;
 class Skill;
 
-class Spell {
-public:
-    char rank;                  // 0x00
-    ListHead list04;
-    Skill *skill;               // 0x08
-    Creature *caster;           // 0x0C
-    int rand;                   // 0x10
-    virtual ~Spell();
-    virtual void run(Point3 p, short heading);
-    virtual void draw();
-};
+#include "creature.h"
+
 inline Spell::~Spell() {}
 
 class SpellWizardBeam : public Spell {

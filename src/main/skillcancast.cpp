@@ -11,11 +11,7 @@ class SpellDiseaseShield : public Spell {
 class SpellFireFlares : public Spell {
 };
 
-class SpellBlessed : public Spell {
-};
-
-class SpellAncestralCall : public Spell {
-};
+#include "player.h"
 
 class SpellLightningWeapons : public Spell {
 };
@@ -29,8 +25,7 @@ class SpellColdWeapons : public Spell {
 class SpellCriticalHit : public Spell {
 };
 
-class SpellUndeadShield : public Spell {
-};
+#include "spellundeadshield.h"
 
 class SpellHammerOfWrath : public Spell {
 };

@@ -1,32 +1,14 @@
-// srs/VILightning: the material of the bolts, and their shapes. The classes are partial.
-#include "vimath.h"
+// srs/VILightning: the material of the bolts, and their shapes.
+#include "vilightning.h"
 #include "vidictionary.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "viraster_types.h"
 
 extern "C" {
 int rand(void);
 unsigned int VIHashResourceID(const char *name);
 }
-
-class VIRaster;
-enum VIMaterialFillType {};
-enum VIAlphaBlendMode {};
-
-class VIMaterial {
-public:
-    int Init(int layers);
-    int SetLayerFillType(int layer, VIMaterialFillType type);
-    int SetLayerModulate(int layer, int modulate);
-    int SetLayerBlendMode(int layer, VIAlphaBlendMode mode);
-    int SetLayerTexture(int layer, int texture, VIRaster &raster, VIDictionary &dictionary);
-    int SetZWrite(int on);
-    int SetZTest(int on);
-};
-
-class VIRaster {
-public:
-    int CreateMaterial(int count);
-    VIMaterial *Material(int index);
-};
 
 extern int sMaterialHandle_0118F2B4;
 
@@ -49,20 +31,6 @@ int VILightningFxInit(VIRaster &raster, VIDictionary &dictionary)
     material->SetLayerTexture(0, texture, raster, dictionary);
     return 0;
 }
-
-class VIBoltHarmonic {
-public:
-    void GenerateSamples(int set);
-    VIVect3 Sample(int index);
-    void Update(int time);
-
-    int f0;
-    VIVect3 samples[2][17];     // 0x004
-    int f19C;
-    float phase;                // 0x1A0: between the two sets
-    float speed;                // 0x1A4
-    float size;                 // 0x1A8
-};
 
 VIVect3 VIBoltHarmonic::Sample(int index)
 {

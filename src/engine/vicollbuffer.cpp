@@ -1,46 +1,16 @@
-// Small accessors of srs/VICollBuffer. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VICollBuffer.
 
-struct VICollPrimGroup {
-    int f0;
-    int f4;
-    char pad8[0x20 - 8];
-};
-
-class VICollBuffer {
-public:
-    ~VICollBuffer();
-    void Clear();
-    int Allocate();
-    int VertexGroup(signed char a0);
-    int FloraType(signed char a0);
-    int EndPrimGroup();
-    int Lock();
-    int Unlock();
-    int BeginPrimGroup();
-
-    char pad0[0xC - 0x0];
-    int fC;
-    char pad10[0x2C - 0x10];
-    int f2C;
-    char pad30[0x44 - 0x30];
-    VICollPrimGroup *f44;
-    char pad48[0x50 - 0x48];
-    signed char f50;
-    signed char f51;
-    char pad52[0x54 - 0x52];
-    int dataSize;
-    char *data;
-};
+#include "vicollide.h"
 
 int VICollBuffer::VertexGroup(signed char a0)
 {
-    f50 = a0;
+    currentGroup = a0;
     return 0;
 }
 
 int VICollBuffer::FloraType(signed char a0)
 {
-    f51 = a0;
+    currentFlora = a0;
     return 0;
 }
 
@@ -51,32 +21,32 @@ VICollBuffer::~VICollBuffer()
 
 int VICollBuffer::EndPrimGroup()
 {
-    f2C++;
+    numFaces++;
     return 0;
 }
 
 int VICollBuffer::Lock()
 {
-    if (fC) {
+    if (locked) {
     return -1;
     }
-    fC = 1;
+    locked = 1;
     return 0;
 }
 
 int VICollBuffer::Unlock()
 {
-    if (!fC) {
+    if (!locked) {
     return -1;
     }
-    fC = 0;
+    locked = 0;
     return 0;
 }
 
 int VICollBuffer::BeginPrimGroup()
 {
-    f44[f2C].f0 = 0;
-    f44[f2C].f4 = 0;
+    faces[numFaces].strips = 0;
+    faces[numFaces].vertices = 0;
     return 0;
 }
 

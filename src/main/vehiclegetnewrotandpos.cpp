@@ -1,34 +1,9 @@
-// Vehicle::getNewRotAndPos (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-#include "math3d.h"
+// Vehicle::getNewRotAndPos (unit main/Vehicle), on its own.
+#include "vehicle.h"
 #include "vec.h"
 #include "vecptr.h"
 
 extern "C" float acosf(float);
-class GameObject;
-void objectUpdateInGrid(GameObject *o);
-
-class Vehicle {
-public:
-    char pad000[0x10];
-    Point3 pos;                 // 0x10
-    char pad01C[0x2A0 - 0x1C];
-    float invMass;              // 0x2A0
-    char pad2A4[0x398 - 0x2A4];
-    float pitchLimit;           // 0x398
-    float rollLimit;            // 0x39C
-    char pad3A0[0x45C - 0x3A0];
-    Matrix33 orient;            // 0x45C
-    char pad480[0x4A4 - 0x480];
-    Point3 vel;                 // 0x4A4
-    Point3 spin;                // 0x4B0
-    char pad4BC[0x4C8 - 0x4BC];
-    Point3 invInertia;          // 0x4C8
-    char pad4D4[0x874 - 0x4D4];
-    int f874;                   // 0x874
-    void changeOrientation(Point3 w);
-    void buildCollisionBox();
-    void getNewRotAndPos(Point3 *force, Point3 *torque, float dt, int a, int b);
-};
 
 // Moves the vehicle for a frame of `dt`: force and torque change its speed and spin, the spin is kept inside the limits of pitch and roll, and both move its
 // body. Unless b is set it also rebuilds the collision box and puts the vehicle back in its grid cell.
@@ -48,9 +23,9 @@ void Vehicle::getNewRotAndPos(Point3 *force, Point3 *torque, float dt, int a, in
     Point3 row;
     Point3 right;
     Point3 top;
-    set(&up, 0.0f, 0.0f, 1.0f);
-    set(&fwd, -orient.m[3], -orient.m[4], -orient.m[5]);
-    set(&row, orient.m[0], orient.m[1], orient.m[2]);
+    ::set(&up, 0.0f, 0.0f, 1.0f);
+    ::set(&fwd, -orient.m[3], -orient.m[4], -orient.m[5]);
+    ::set(&row, orient.m[0], orient.m[1], orient.m[2]);
     cross(&right, &fwd, &up);
     cross(&top, &right, &fwd);
     float ang = acosf(dot(top, row)) * 57.2948f - 90.0f;
@@ -76,8 +51,8 @@ void Vehicle::getNewRotAndPos(Point3 *force, Point3 *torque, float dt, int a, in
     pos += vel * 39.0f * dt;
     changeOrientation(spin * dt);
     if (!b) {
-        f874 = 0;
+        backedUp = 0;
         buildCollisionBox();
-        objectUpdateInGrid((GameObject *)this);
+        objectUpdateInGrid(this);
     }
 }

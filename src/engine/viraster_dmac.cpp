@@ -1,16 +1,13 @@
 // VIRaster::InitDMACHandler.
 
+#include "viraster_class.h"
+
 extern "C" int AddDmacHandler(int cause, int (*handler)(int), int next);
 extern "C" int EnableDmac(int cause);
 
 int VIEERasterDMACHandler(int cause);
 
 extern int VIEERasterDMACHandlerID[];
-
-class VIRaster {
-public:
-    static int InitDMACHandler();
-};
 
 int VIRaster::InitDMACHandler()
 {

@@ -1,16 +1,6 @@
 // VIActor destructor.
 
-class VIMatrix44 {
-public:
-    ~VIMatrix44();
-};
-
-class VIActor {
-public:
-    ~VIActor();
-
-    VIMatrix44 mMember;
-};
+#include "viscene.h"
 
 VIActor::~VIActor()
 {

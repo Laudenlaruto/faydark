@@ -1,13 +1,7 @@
 // WaterSpout::msg_run (unit main/WaterSpout).
 #include "gameobject.h"
 
-// particle.h's ParticleDef is padded to 0x98 bytes; the three static definitions here are 0x50 apart in
-// retail, so this file declares the 0x50-byte descriptor itself.
-struct ParticleDef {
-    char pad00[0x50];
-    ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z, int i, int j, int k,
-                void (*fn)(void *) = 0);
-};
+#include "particle.h"
 void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float t);
 
 struct _worldHeader;

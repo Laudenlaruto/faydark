@@ -1,5 +1,6 @@
 // VISurface: where its levels and its palette lie in memory, and the tags in front of them for the graphics chip.
-// The classes are partial.
+
+#include "visurface.h"
 
 #define ROUND_UP(value, unit) (((value) & ((unit) - 1)) ? (value) - ((value) & ((unit) - 1)) + (unit) : (value))
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
@@ -9,48 +10,17 @@
 #define GIF_IMAGE (0x8000L << 44)
 #define GIF_EOP 0x8000
 
-class VISurface {
-public:
-    struct Level {
-        int width;              // 0x00
-        int height;             // 0x04
-        int pixels;             // 0x08
-        int stride;             // 0x0C
-        unsigned char *tags;    // 0x10: an offset until SetDMAHeaders
-        int quads;              // 0x14: with the tags
-    };
-
-    int CalcSurfaceOffsets();
-    int SetDMAHeaders();
-    int CalcMipLevelStride(int width);
-
-    int unknown0[2];
-    int width;                  // 0x008
-    int height;                 // 0x00C
-    int unknown10[6];
-    int colors;                 // 0x028: of the palette, 0 for none
-    int paletteOffset;          // 0x02C
-    int paletteSize;            // 0x030
-    int paletteFormat;          // 0x034
-    int paletteTags;            // 0x038
-    int paletteQuads;           // 0x03C
-    int numLevels;              // 0x040
-    Level levels[10];           // 0x044
-    int size;                   // 0x134
-    unsigned char *data;        // 0x138
-};
-
 int VISurface::CalcSurfaceOffsets()
 {
     int offset = 0;
-    switch (paletteFormat) {
+    switch (paletteStore) {
     case 2:
         paletteTags = 0;
         paletteSize = TAGS;
         offset = TAGS;
         paletteOffset = offset;
-        paletteSize += ROUND_UP(colors * 4, 16);
-        offset += ROUND_UP(colors * 4, 16);
+        paletteSize += ROUND_UP(numColors * 4, 16);
+        offset += ROUND_UP(numColors * 4, 16);
         paletteQuads = paletteSize >> 4;
         break;
     case 5:
@@ -58,8 +28,8 @@ int VISurface::CalcSurfaceOffsets()
         paletteSize = TAGS;
         offset = TAGS;
         paletteOffset = offset;
-        paletteSize += ROUND_UP(colors * 2, 16);
-        offset += ROUND_UP(colors * 2, 16);
+        paletteSize += ROUND_UP(numColors * 2, 16);
+        offset += ROUND_UP(numColors * 2, 16);
         paletteQuads = paletteSize >> 4;
         break;
     default:
@@ -102,8 +72,8 @@ union Quad {
 int VISurface::SetDMAHeaders()
 {
     Quad *tag;
-    if (colors) {
-        paletteTags = (int)(data + paletteTags);
+    if (numColors) {
+        paletteTags = data + (int)paletteTags;
         tag = (Quad *)paletteTags;
         tag->i[0] = 0;
         tag->i[1] = 0;

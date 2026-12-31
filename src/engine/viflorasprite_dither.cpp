@@ -1,27 +1,12 @@
-// srs/VIFloraSprite: dithering of all its materials. The classes are partial.
+// srs/VIFloraSprite: dithering of all its materials.
 
-class VIMaterial {
-public:
-    void SetDither(int on);
-};
-
-class VIRaster {
-public:
-    int GetMaterialPalSize(int palette);
-    VIMaterial *GetMaterialPalEntry(int palette, int entry);
-};
-
-class VIFloraSprite {
-public:
-    int SetMaterialPalDither(int on, VIRaster &raster);
-
-    char pad0[0x44];
-    int palette;                // 0x44
-};
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "viflorasprite.h"
 
 int VIFloraSprite::SetMaterialPalDither(int on, VIRaster &raster)
 {
-    for (int i = 0; i < raster.GetMaterialPalSize(palette); i++)
-        raster.GetMaterialPalEntry(palette, i)->SetDither(on);
+    for (int i = 0; i < raster.GetMaterialPalSize(materialPal); i++)
+        raster.GetMaterialPalEntry(materialPal, i)->SetDither(on);
     return 0;
 }

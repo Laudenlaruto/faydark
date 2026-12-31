@@ -1,8 +1,11 @@
-// VIAtmosphere: the sky with its sun, moon and stars, and the patches that a flash of lightning lights up. The classes are partial.
+// VIAtmosphere: the sky with its sun, moon and stars, and the patches that a flash of lightning lights up. VIScene and VIAtmosphere are partial.
 #define VIMATRIX44_CTOR
 #define VIVECT4_PROJECT
 #include "vimath.h"
 #include "vilist.h"
+#include "viraster_class.h"
+#include "vicamera.h"
+#include "visprite.h"
 
 extern "C" void sceVu0CopyMatrix(VIMatrix44 *to, const VIMatrix44 *from);
 
@@ -14,35 +17,12 @@ int rand();
 
 #define PI 3.1415926f
 
-class VICamera;
-class VIScene;
-
-class VIRaster {
-public:
-    int SetModelView(const VIMatrix44 &matrix);
-};
-
-class VISprite {
-public:
-    int unknown0[15];
-
-    virtual ~VISprite();        // the table is at 0x3C
-    virtual int NeedsCopy(VIScene &scene);
-    virtual int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
-};
-
 class VIScene {
 public:
     VISprite *Sprite(int index);
 
     int unknown0[4839];
     VIRaster *raster;           // 0x4B9C
-};
-
-class VICamera {
-public:
-    int unknown0[12];
-    VIMatrix44 worldToView;     // 0x30
 };
 
 class VIAtmosphere {

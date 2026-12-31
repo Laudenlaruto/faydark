@@ -1,18 +1,6 @@
-// VICameraEffect: Update. The class is partial.
+// VICameraEffect: Update.
 
-class VICameraEffect {
-public:
-    void Update(float seconds);
-
-    int on;                     // 0x00
-    int f4;
-    float fade;                 // 0x08
-    float fadeTo;               // 0x0C
-    float fadeSpeed;            // 0x10: 0 when it is there
-    int unknown14[6];
-    float progress;             // 0x2C
-    float speed;                // 0x30
-};
+#include "vicameraeffect.h"
 
 void VICameraEffect::Update(float seconds)
 {
@@ -28,17 +16,17 @@ void VICameraEffect::Update(float seconds)
             speed = 0.0f;
         }
     }
-    if (on && fadeSpeed != 0.0f) {
-        fade += fadeSpeed * seconds;
-        if (fadeSpeed > 0.0f) {
-            if (fade >= fadeTo) {
-                fade = fadeTo;
-                fadeSpeed = 0.0f;
+    if (shake && strengthSpeed != 0.0f) {
+        strength += strengthSpeed * seconds;
+        if (strengthSpeed > 0.0f) {
+            if (strength >= strengthTo) {
+                strength = strengthTo;
+                strengthSpeed = 0.0f;
             }
         } else {
-            if (fade <= fadeTo) {
-                fade = fadeTo;
-                fadeSpeed = 0.0f;
+            if (strength <= strengthTo) {
+                strength = strengthTo;
+                strengthSpeed = 0.0f;
             }
         }
     }

@@ -1,10 +1,9 @@
-// Vehicle::dualImpulse (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
+// Vehicle::dualImpulse (unit main/Vehicle), on its own.
 // The maximum is the helper of Camera::DisableZooming, called with the 0.0 second (0x2729b0, 0x272ab0): the reload of rb.x stays behind
 // the first one, as after inline assembly. See tools/fakematch_exceptions.txt.
-#include "math3d.h"
+#include "vehicle.h"
 #include "vec.h"
 #include "vecptr.h"
-
 
 static inline float maxF(float a, float b)
 {
@@ -12,25 +11,6 @@ static inline float maxF(float a, float b)
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
 }
-
-class Vehicle {
-public:
-    char pad000[0x10];
-    Point3 pos;                 // 0x10
-    char pad01C[0x2A0 - 0x1C];
-    float invMass;              // 0x2A0
-    char pad2A4[0x45C - 0x2A4];
-    Matrix33 orient;            // 0x45C
-    char pad480[0x4C8 - 0x480];
-    Point3 invInertia;          // 0x4C8
-    char pad4D4[0x860 - 0x4D4];
-    int f860;                   // 0x860
-    int f864;                   // 0x864
-    Point3 getParticleVelocity(Point3 *at);
-    void backupJustForces();
-    void addImpulse(Point3 *imp, Point3 *at, int a);
-    int dualImpulse(Vehicle *a, Vehicle *b, Point3 *at, Point3 *normal);
-};
 
 // Applies equal and opposite impulses along the normal to two colliding vehicles. Returns 0 if they are already separating.
 int Vehicle::dualImpulse(Vehicle *a, Vehicle *b, Point3 *at, Point3 *normal)
@@ -47,7 +27,7 @@ int Vehicle::dualImpulse(Vehicle *a, Vehicle *b, Point3 *at, Point3 *normal)
     vb = b->getParticleVelocity(at);
     va.z = vb.z = 0.0f;
     sub(&rel, &va, &vb);
-    float k = (a->f860 || b->f860) ? -2.0f : -1.5f;
+    float k = (a->forced || b->forced) ? -2.0f : -1.5f;
     scaled(&t, &rel, k);
     float d = dot(t, *normal);
     if (d < 0.0f)
@@ -77,9 +57,9 @@ int Vehicle::dualImpulse(Vehicle *a, Vehicle *b, Point3 *at, Point3 *normal)
     a->backupJustForces();
     b->backupJustForces();
     float push;                 // three factors that were all tuned to 1: retail loads each
-    if (a->f864 && !b->f864)
+    if (a->locked && !b->locked)
         push = 1.0f;
-    else if (!a->f864 && b->f864)
+    else if (!a->locked && b->locked)
         push = 1.0f;
     else
         push = 1.0f;

@@ -1,23 +1,9 @@
-// Vehicle::checkWallCollision (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-#include "math3d.h"
+// Vehicle::checkWallCollision (unit main/Vehicle), on its own.
+#include "vehicle.h"
 #include "vec.h"
 #include "vecptr.h"
-#include "vehicleobject.h"
+#include "line.h"
 
-struct LinePoint {              // line.cpp
-    Point3 pos;
-    Point3 dir;                 // 0x0C
-    Point3 normal;              // 0x18
-    char pad24[0x3C - 0x24];
-    int index;                  // 0x3C
-};
-struct Line {
-    char *name;
-    int count;                  // 0x04
-    int closed;                 // 0x08
-    char pad0C[0x14 - 0xC];
-    LinePoint *points;          // 0x14
-};
 struct gameLineCollisionPacket {
     Line *line;                 // 0x00
     LinePoint *point;           // 0x04
@@ -27,21 +13,6 @@ struct gameLineCollisionPacket {
 int gameLineRayCollision(Point3 *a, Point3 *b, gameLineCollisionPacket *out, int max);
 
 static inline Point3 operator-(const Point3 &a) { return Point3(-a.x, -a.y, -a.z); }
-
-class Vehicle : public VehicleObject {
-public:
-    char pad4C[0x6E - 0x4C];
-    signed char hitTimer;       // 0x6E
-    char pad6F[0x1C4 - 0x6F];
-    Point3 floorBox[4];         // 0x1C4: the corners of the collision box
-    char pad1F4[0x224 - 0x1F4];
-    Point3 topBox[4];           // 0x224: the directions of its sides
-    char pad254[0x4A4 - 0x254];
-    Point3 lastPos;             // 0x4A4
-    Point3 getParticleVelocity(Point3 *at);
-    int impulse(Point3 *at, Point3 *vel, Point3 *normal, float bounce, int keepBackup, int flat);
-    int checkWallCollision();
-};
 
 int Vehicle::checkWallCollision()
 {
@@ -56,7 +27,7 @@ int Vehicle::checkWallCollision()
     int i;
     int k;
 
-    before = lastPos;
+    before = this->vel;
     for (i = 0; i < 4; i++) {
         if (gameLineRayCollision(&floorBox[i], &pos, hits, 8)) {
             vel = getParticleVelocity(&floorBox[i]);
@@ -98,7 +69,7 @@ int Vehicle::checkWallCollision()
 
 bounced:
     if (hitTimer == 0) {
-        hitWall(&before, &normal);
+        eventCollisionWall(&before, &normal);
         hitTimer = 60;
     }
     return 1;

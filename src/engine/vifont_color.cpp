@@ -1,14 +1,8 @@
-// VIFont: the color of its text. The classes are partial.
+// VIFont: the color of its text.
 #include "vicolor.h"
+#include "vifont.h"
 
-class VIFont {
-public:
-    void SetTextColor(const VIColor32 &color);
-
-    VIColor32F textColor;       // 0x00
-};
-
-void VIFont::SetTextColor(const VIColor32 &color)
+void VIFont::SetTextColor(const VIColor32 &newColor)
 {
-    textColor = color;
+    color = newColor;
 }

@@ -1,18 +1,9 @@
 // srs/VIColorBuffer.
 
-class VIDictionary;
-class VIRaster {
-public:
-    int ReleasePrimBuffer(int buffer, VIDictionary &dictionary);
-};
+#include "viraster_class.h"
+#include "viprimbuffer.h"
 
-class VIColorBuffer {
-public:
-    int Clear(VIRaster &raster, VIDictionary &dictionary);
-    int Clear();
-    char unknown0[0xC];
-    int primBuffer;
-};
+class VIDictionary;
 
 int VIColorBuffer::Clear(VIRaster &raster, VIDictionary &dictionary)
 {

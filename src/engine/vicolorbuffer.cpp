@@ -1,14 +1,4 @@
-// VIColorBuffer: destructor.
-class VIColorBuffer {
-public:
-    ~VIColorBuffer();
-    void Clear();
-    int Allocate();
-
-    char pad0[0x30];
-    int dataSize;
-    char *data;
-};
+#include "viprimbuffer.h"
 
 VIColorBuffer::~VIColorBuffer()
 {
@@ -17,9 +7,9 @@ VIColorBuffer::~VIColorBuffer()
 
 int VIColorBuffer::Allocate()
 {
-    if (dataSize) {
-        data = new char[dataSize];
-        if (!data)
+    if (size) {
+        memory = new char[size];
+        if (!memory)
             return -1;
     }
     return 0;

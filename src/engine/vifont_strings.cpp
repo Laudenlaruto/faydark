@@ -1,29 +1,11 @@
-// VIFont and VIUI: strings on the screen. The classes are partial.
+// VIFont and VIUI: strings on the screen.
 #include "vimath.h"
 #include "vicolor.h"
 #include "vidictionary.h"
+#include "viraster_class.h"
+#include "vifont.h"
 
 extern "C" unsigned int VIHashResourceID(const char *name);
-
-class VIRaster {
-public:
-    int DrawString(int font, const VIVect2I &at, const VIColor32F &color, const unsigned short *text);
-    int DrawString(int font, const VIVect2I &at, const VIColor32F &color, const char *text);
-    int DrawCenteredString(int font, const VIVect2I &at, const VIColor32F &color, const unsigned short *text, unsigned int width);
-    int DrawCenteredString(int font, const VIVect2I &at, const VIColor32F &color, const char *text, unsigned int width);
-};
-
-class VIFont {
-public:
-    int DrawString(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text, int x, int y);
-    int DrawString(VIRaster *raster, VIDictionary *dictionary, const char *text, int x, int y);
-    int DrawCenteredString(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text, int x, int y, unsigned int width);
-    int DrawCenteredString(VIRaster *raster, VIDictionary *dictionary, const char *text, int x, int y, unsigned int width);
-
-    static char sm_FontName[];
-
-    VIColor32F color;           // 0x00
-};
 
 // Each function has its own static.
 extern unsigned int sResourceID_1491 __asm__("ResourceID.1491");

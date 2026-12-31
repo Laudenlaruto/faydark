@@ -1,72 +1,47 @@
 // Boat::set (unit main/Boat), on its own.
-#include "gameobject.h"
-#include "creature.h"
-
-class Vehicle : public GameObject {
-public:
-    char pad4C[0x2FC - 0x4C];
-    float f2FC;
-    char pad300[0x358 - 0x300];
-    float f358, f35C, f360, f364, f368, f36C, f370, f374, f378, f37C, f380;
-    int f384, f388;
-    float f38C, f390, f394, f398, f39C, f3A0, f3A4, f3A8, f3AC, f3B0, f3B4;
-    char pad3B8[0x3E8 - 0x3B8];
-    int f3E8;
-    char pad3EC[0x414 - 0x3EC];
-    int f414;
-    char pad418[0x808 - 0x418];
-    float *f808, *f80C, *f810, *f814;
-    char pad818[0x918 - 0x818];
-    float f918, f91C, f920, f924, f928, f92C, f930, f934;
-    void setMassAndIBody();
-};
-
-class Boat : public Vehicle {
-public:
-    void set();
-};
+#include "boat.h"
 
 // The boat's mass, drag and hull tuning.
 void Boat::set()
 {
-    f374 = 10000.0f;
-    f380 = 250.0f;
-    f378 = 120.0f;
-    f37C = 120.0f;
+    baseMass = 10000.0f;
+    sizeZ = 250.0f;
+    sizeX = 120.0f;
+    sizeY = 120.0f;
     setMassAndIBody();
-    f3A0 = 50.0f;
-    f3A4 = 50.0f;
-    f3A8 = 50.0f;
-    f3AC = 50.0f;
-    f39C = 15.0f;
-    f398 = 25.0f;
-    f414 = 1;
-    f358 = 150.0f;
-    f35C = 45.0f;
-    f360 = 30.0f;
-    f364 = 45.0f;
-    f368 = 0.8999999762f;
-    f36C = -0.04999999702f;
-    f370 = -0.09999999404f;
-    f2FC = 1.099999905f;
-    f3B0 = 40.0f;
-    f3B4 = 2.0f;
-    f384 = 0;
-    f918 = 0.46153844f;
-    f91C = 90000.0f;
-    f920 = 5000.0f;
-    f924 = 1.0f;
-    f928 = 0.46153844f;
-    f92C = 90000.0f;
-    f930 = 5000.0f;
-    f934 = 1.0f;
-    f808 = &f918;
-    f80C = &f928;
-    f810 = &f928;
-    f814 = &f918;
-    f38C = 1.0f;
-    f388 = 0;
-    f3E8 = 0;
-    f390 = 1.0f;
-    f394 = 0.04999999702f;
+    frontWidth = 50.0f;
+    frontLength = 50.0f;
+    backWidth = 50.0f;
+    backLength = 50.0f;
+    rollLimit = 15.0f;
+    pitchLimit = 25.0f;
+    floats = 1;
+    steerRate = 150.0f;
+    steerSlow = 45.0f;
+    steerFast = 30.0f;
+    grip = 45.0f;
+    slideFactor = 0.8999999762f;
+    drag = -0.04999999702f;
+    slideDrag = -0.09999999404f;
+    patchBase = 1.099999905f;
+    leanMax = 40.0f;
+    leanMin = 2.0f;
+    centreY = 0;
+    springKinds[0].travel = 0.46153844f;
+    springKinds[0].stiffness = 90000.0f;
+    springKinds[0].damping = 5000.0f;
+    springKinds[0].rebound = 1.0f;
+    springKinds[1].travel = 0.46153844f;
+    springKinds[1].stiffness = 90000.0f;
+    springKinds[1].damping = 5000.0f;
+    springKinds[1].rebound = 1.0f;
+    springs[0] = &springKinds[0];
+    springs[1] = &springKinds[1];
+    springs[2] = &springKinds[1];
+    springs[3] = &springKinds[0];
+    torqueFactor = 1.0f;
+    centreZ = 0;
+    wheelCount = 0;
+    gearRatio = 1.0f;
+    engineBrake = 0.04999999702f;
 }

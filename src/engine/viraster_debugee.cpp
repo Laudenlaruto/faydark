@@ -1,11 +1,8 @@
 // VIRaster::DebugEEMicro.
 
-void VIEEDebugVU1Memory(int start, int end);
+#include "viraster_class.h"
 
-class VIRaster {
-public:
-    int DebugEEMicro();
-};
+void VIEEDebugVU1Memory(int start, int end);
 
 int VIRaster::DebugEEMicro()
 {

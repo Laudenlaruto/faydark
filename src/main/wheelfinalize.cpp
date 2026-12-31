@@ -1,38 +1,6 @@
-// Wheel::FinalizePosition (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-#include "gameobject.h"
-#include "math3d.h"
+// Wheel::FinalizePosition (unit main/Vehicle), on its own.
+#include "vehicle.h"
 #include "vec.h"
-
-void matRot(Matrix33 *m, int axis, short ang);
-
-class Vehicle {
-public:
-    char pad000[0x2A4];
-    float suspension[4];        // 0x2A4: per wheel
-    char pad2B4[0x320 - 0x2B4];
-    float f320;                 // 0x320
-    char pad324[0x45C - 0x324];
-    Matrix33 orient;            // 0x45C
-    char pad480[0x534 - 0x480];
-    Point3 anchor[4];           // 0x534: per wheel
-    char pad564[0x808 - 0x564];
-    float *rest[4];             // 0x808: per wheel
-};
-
-class Wheel : public GameObject {
-public:
-    char pad_wheel[0x16C - sizeof(GameObject)];
-    float spin;                 // 0x16C
-    float angle;                // 0x170
-    float steer;                // 0x174
-    float f178;                 // 0x178
-    char pad17C[0x180 - 0x17C];
-    int index;                  // 0x180
-    char pad184[0x18C - 0x184];
-    Vehicle *vehicle;           // 0x18C
-    Matrix33 orient;            // 0x190
-    void FinalizePosition();
-};
 
 // Settles the wheel on its suspension and turns it: copies the vehicle's orientation, hangs the wheel off its anchor along its up
 // axis, then advances the spin angle.
@@ -41,14 +9,14 @@ void Wheel::FinalizePosition()
     orient = vehicle->orient;
     Point3 up(orient.m[6], orient.m[7], orient.m[8]);
     int i = index;
-    float d = -*vehicle->rest[i] * 39.0f * (1.0f - vehicle->suspension[i]) + f178 * 39.0f;
+    float d = -vehicle->springs[i]->travel * 39.0f * (1.0f - vehicle->wheelLoad[i]) + wheelRadius * 39.0f;
     Point3 scaled(up.x * d, up.y * d, up.z * d);
-    Point3 p = vehicle->anchor[i] + scaled;
+    Point3 p = vehicle->wheelPos[i] + scaled;
     pos = p;
     objectUpdateInGrid(this);
     if (steer != 0.0f)
-        matRot(&orient, 2, (short)(int)(vehicle->f320 * (steer / 180.0f) * 32767.0f));
-    angle = angle + spin * 0.0166666667f * 5.9999996f;
+        matRot(&orient, 2, (short)(int)(vehicle->steer * (steer / 180.0f) * 32767.0f));
+    angle = angle + rpm * 0.0166666667f * 5.9999996f;
     if (angle >= 360.0f)
         angle = angle - 360.0f;
 }

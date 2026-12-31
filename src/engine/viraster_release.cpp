@@ -1,80 +1,11 @@
-// VIRaster: dropping references to what it hands out. The classes are partial.
+// VIRaster: dropping references to what it hands out.
 #include "vicontainers.h"
 #include "vidictionary.h"
-
-class VIPrimBuffer : public VIResource {
-public:
-    int unknown8[2];
-    int frame;                  // 0x10
-};
-
-class VIColorBuffer : public VIResource {
-public:
-    ~VIColorBuffer();
-
-    int unknown8;
-    int primBuffer;             // 0x0C: -1 for none
-};
-
-class VISurface : public VIResource {
-public:
-    bool HasId() const { return id != 0; }
-
-    int unknown8[7];
-    int frame;                  // 0x24
-};
-
-struct VIMaterialLayer {
-    int texture;                // 0x00: -1 for none
-    int unknown4[35];
-};
-
-class VIMaterial : public VIResource {
-public:
-    int layerCount;             // 0x08
-    int unknownC[6];
-    int recent;                 // 0x24: its place among those used last, or -1
-    int unknown28[2];
-    VIMaterialLayer layers[3];  // 0x30
-};
-
-class VIMaterialPal : public VIResource {
-public:
-    VIArray<int> materials;     // 0x08
-};
-
-struct VIRasterMaterialLRU {
-    int unknown0[2];
-    int material;               // 0x08
-    int unknownC;
-};
-
-class VIEESurfCache {
-public:
-    int Decache(VISurface &surface);
-};
-extern VIEESurfCache SurfCache;
-
-class VIRaster {
-public:
-    int ReleasePrimBuffer(int index, VIDictionary &dictionary);
-    int ReleaseColorBuffer(int index, VIDictionary &dictionary);
-    int ReleaseSurface(int index, VIDictionary &dictionary);
-    int ReleaseMaterial(int index, VIDictionary &dictionary);
-    int ReleaseMaterialPal(int index, VIDictionary &dictionary);
-
-    char pad0[0x45D8];
-    int frame;                                  // 0x45D8
-    char pad45DC[0x4B78 - 0x45DC];
-    VIPool<VIPrimBuffer *> primBuffers;         // 0x4B78
-    VIList<VIPrimBuffer *> releasedPrimBuffers; // 0x4B90
-    VIPool<VIColorBuffer *> colorBuffers;       // 0x4B9C
-    VIPool<VISurface *> surfaces;               // 0x4BB4
-    VIList<VISurface *> releasedSurfaces;       // 0x4BCC
-    VIList<VIMaterial> materials;               // 0x4BD8
-    VIPool<VIMaterialPal *> materialPals;       // 0x4BE4
-    VIPool<VIRasterMaterialLRU> recentMaterials;    // 0x4BFC
-};
+#include "viprimbuffer.h"
+#include "visurface.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "vieesurfcache.h"
 
 // The one that uses another comes first: retail does not expand it.
 int VIRaster::ReleaseMaterialPal(int index, VIDictionary &dictionary)

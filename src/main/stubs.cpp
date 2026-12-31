@@ -6,10 +6,7 @@ struct Point3;
 struct P_Particle;
 class GameObject;
 
-struct _texture {
-    short width;                // 0x00
-    short height;               // 0x02
-};
+#include "texture.h"
 
 // --- Pawn natives (amx*) ---
 extern char netNetworkMode;

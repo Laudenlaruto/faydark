@@ -6,6 +6,10 @@
 #include "vimath.h"
 #include "vicolor.h"
 #include "vidictionary.h"
+#include "viclipstack.h"
+#include "vieesurfcache.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
 
 struct VIActor {
     int unknown[40];
@@ -28,8 +32,6 @@ struct VICSpritePartEmitter {
     long h;                                             // 0x410
     VICSpritePartEmitter() { first = -1; b = 0; c = -1; f = 0; g = 0; a = 0; d = 0; e = 0; h = 0; }
 } __attribute__((aligned(16)));
-struct VIClipEntry { int unknown[4]; };
-struct VIEEBucket { int unknown; };
 struct VIHSpriteAttachment {
     int sprite;
     int node;
@@ -49,42 +51,6 @@ struct VIHSpriteTrigger {
     VIHSpriteTrigger() { first = 0; second = 0; third = 0; }
 };
 struct VILoaderTrans { int unknown; };
-enum VIAlphaBlendMode {};
-struct VIMaterialLayer {
-    int texture;                                        // 0x00
-    int flags;                                          // 0x04: 1 modulate, 6 wrap mode
-    VIColor32 color;                                    // 0x08
-    int blendMode;                                      // 0x0C
-    VIMatrix33 matrix;                                  // 0x10
-    float lodBias;                                      // 0x34
-    VIVect2 uvRate;                                     // 0x38
-    long unknown40[10];                                 // 0x40: 64-bit, as the addresses of a layer's fields show
-};
-struct VIMaterial {
-    int unknown0[3];
-    int flags;                                          // 0x0C: 1 ztest, 2 zwrite, 4 uv animated, 0x10, 0x20
-    VIColor32 emissive;                                 // 0x10
-    int unknown14[3];
-    int dirty;                                          // 0x20
-    int unknown24[3];
-    VIMaterialLayer layers[3];                          // 0x30
-    VIMaterial();
-
-    int SetZWrite(int on);
-    int SetLayerTextureLODBias(int layer, float bias);
-    int SetZTest(int on);
-    int SetDither(int on);
-    int SetTessellate(int on);
-    int SetEmissiveColor(const VIColor32 &c);
-    int GetLayerTexture(int layer);
-    int SetLayerColor(int layer, const VIColor32 &c);
-    VIColor32 GetLayerColor(int layer) const;
-    int SetLayerModulate(int layer, int on);
-    int SetLayerBlendMode(int layer, VIAlphaBlendMode mode);
-    int GetLayerBlendMode(int layer);
-    int SetLayerUVTransform(int layer, const VIMatrix33 &m);
-    int SetLayerUVRate(int layer, const VIVect2 &rate);
-} __attribute__((aligned(16)));
 struct VIRadialFloraDist { int unknown[7]; };
 struct VIRadialFloraInst {
     VIMatrix44 matrix;
@@ -96,7 +62,6 @@ struct VIRadialFloraModel {
     VIRadialFloraModel() { x = 0.0f; y = 0.0f; z = 0.0f; w = 0.0f; }
 };
 struct VIRadialFloraSet { int unknown[3]; };
-struct VIRasterMaterialLRU { int unknown; };
 struct VIResourceElem { int unknown[4]; };
 struct VIWorldLeaf { int unknown[1]; };
 struct VIWorldNode {
@@ -120,8 +85,7 @@ struct VIZoneNode {
 struct VIZoneStaticTableElem { int unknown[8]; };
 
 
-struct VIEESurfCacheInfo { int unknown[21]; };
-struct VIEmitterEntry { int unknown[23]; };
+struct VIEmitterEntry { int unknown[23]; };    // a stand-in: the class is in viemitterquery.h, which visprite_2.cpp cannot include yet
 class VIWnd;
 
 // VIVector elements; sizes, and the members VIVector<T>::DestroyPool destroys.

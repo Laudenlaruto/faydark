@@ -1,15 +1,17 @@
-// VIEESurfCache: the textures that are in the memory of the graphics chip. The other classes are partial.
+// VIEESurfCache: the textures that are in the memory of the graphics chip.
 #ifndef VIEESURFCACHE_H
 #define VIEESURFCACHE_H
 
 #include "vicontainers.h"
 #include "vimap.h"
+#include "vimaterial.h"
+#include "visurface.h"
+#include "viraster_types.h"
 
 #define VISURFACE_PAGE 0x2000   // the size of a page of the surface memory
 #define VISURFACE_NOBODY 0xFF   // owner of the pages that are free for any size
 #define RoundUp(value, unit) (((value) & ((unit) - 1)) ? (value) - ((value) & ((unit) - 1)) + (unit) : (value))
 
-struct _sceDmaTag;
 class VIRaster;
 
 struct VIEEBucket {
@@ -36,59 +38,12 @@ struct VIEESurfCacheInfo {
     int key;                    // 0x50
 };
 
-class VISurface {
-public:
-    int ID() const { return id; }
-
-    int unknown0[2];
-    int width;                  // 0x08
-    int height;                 // 0x0C
-    int store;                  // 0x10
-    int id;                     // 0x14
-    int cached;                 // 0x18: -1 while it is not in the cache
-    int unknown1C;
-    int changed;                // 0x20
-    int unknown24;
-    int paletteSize;            // 0x28
-    int unknown2C[2];
-    int paletteStore;           // 0x34
-    void *paletteData;          // 0x38
-    int paletteTransfer;        // 0x3C
-    int numLevels;              // 0x40
-#ifdef VIEESURFCACHE_MIPS
-
-    struct Mip {
-        int unknown0[4];
-        void *data;             // 0x10
-        int transfer;           // 0x14: quadwords
-    };
-    Mip mipmaps[1];             // 0x44
-#endif
-};
-
-class VIMaterial {
-public:
-    int unknown0[8];
-    int changed;                // 0x20
-};
-
-class VIMaterialPass {
-public:
-    int unknown0;
-    unsigned int flags;         // 0x04: 1 the texture's colour as it is, 8 no interpolation
-    int unknown8[11];
-    float levelBias;            // 0x34
-    int unknown38[4];
-    int key;                    // 0x48
-    int unknown4C;
-    long tex0[2];               // 0x50: values and numbers of the registers
-    long tex1[2];               // 0x60
-    long miptbp1[2];            // 0x70
-    long miptbp2[2];            // 0x80
-};
-
 class VIEESurfCache {
 public:
+    int Init(int newStart, int newEnd);
+    int Clear();
+    int EnableDownloads(int enable);
+    int DebugVerify();
     int Cache(VISurface &surface, VIMaterial &material, VIMaterialPass &pass, VIRaster &raster, _sceDmaTag **tag, int locked);
     int CalcCacheInfo(VISurface &surface, VIEESurfCacheInfo &info);
     int Set(VISurface &surface, VIEESurfCacheInfo &info, VIMaterialPass &pass);
@@ -98,6 +53,7 @@ public:
     int ConstructDMAPacket(VISurface &surface, VIEESurfCacheInfo &info, _sceDmaTag **tag);
     int AddToFreeMap(int block);
     int RemoveFromFreeMap(int block);
+    int FindFree(VIEESurfAlloc &wanted);
     int FindLRU(VIEESurfAlloc &wanted, VIRaster &raster);
     int MoveToLRUEnd(int entry);
     int RemoveFromLRU(int entry);
@@ -105,15 +61,20 @@ public:
     int Log2(int value);
     void Use(int entry, int locked);
 
-    int unknown0[2];
+    static int Key[];           // [0]: for the next texture that is sent
+
+    int start;                  // 0x00: the memory it may use
+    int end;                    // 0x04
     int first;                  // 0x08: used longest ago
     int last;                   // 0x0C
-    int hold;                   // 0x10
+    int hold;                   // 0x10: nothing is sent
     int used;                   // 0x14
-    int unknown18[2];
+    int size;                   // 0x18: whole pages between start and end
+    int downloads;              // 0x1C: how many
     VIPool<VIEEBucket> blocks;  // 0x20
     VIMap<int, VIEESurfCacheInfo> entries;  // 0x38
     VIMultiMap<unsigned int, int> freeMap;  // 0x4C: by bank and size
 };
+extern VIEESurfCache SurfCache;
 
 #endif

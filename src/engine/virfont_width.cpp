@@ -1,67 +1,11 @@
-// VIRFont: how wide a character is, the slots of its cache, and the size of its data. The class is partial.
+// VIRFont: how wide a character is, the slots of its cache, and the size of its data.
+
+#include "visurface.h"
+#include "viraster_class.h"
+#include "virfont.h"
+#include "viraster_types.h"
 
 extern "C" void *memcpy(void *to, const void *from, unsigned int size);
-
-enum VIPixelStore { VIPIXELS_32 = 2 };
-
-class VISurface {
-public:
-    int LockPalette(int &size, VIPixelStore &store, unsigned char **data);
-    int UnlockPalette();
-};
-
-class VIRaster {
-public:
-    VISurface *Surface(int index);
-};
-
-class VIRFont {
-public:
-    struct Char {
-        int offset;             // 0x00
-        unsigned short size;    // 0x04
-        unsigned short code;    // 0x06
-        short slot;             // 0x08: -1 while it is not in the cache
-        unsigned char width;    // 0x0A
-        unsigned char unknownB;
-    };
-    struct Slot {
-        int unknown0;
-        int next;               // 0x04
-        int previous;           // 0x08
-        short character;        // 0x0C
-        short unknownE;
-        int unknown10[10];
-    };
-
-    int FindChar(unsigned short code);
-    int GetWidth(char c);
-    int GetWidth(unsigned short c);
-    int GetStringWidth(const char *text, int spacing);
-    int GetStringWidth(const unsigned short *text, int spacing);
-    int ResetCache(VIRaster &raster);
-    int CalcDataSize(unsigned char *widths);
-
-    int unknown0[3];
-    int surface;                // 0x0C
-    int unknown10;
-    int height;                 // 0x14
-    int unknown18;
-    int store;                  // 0x1C
-    int paletteStore;           // 0x20
-    int charCount;              // 0x24
-    int maxChars;               // 0x28
-    int slotCount;              // 0x2C
-    int maxSlots;               // 0x30
-    int paletteSize;            // 0x34
-    int firstSlot;              // 0x38
-    int lastSlot;               // 0x3C
-    Char *chars;                // 0x40
-    Slot *slots;                // 0x44
-    unsigned char *palette;     // 0x48
-    unsigned char *bits;        // 0x4C
-    int size;                   // 0x50
-};
 
 // The index of a character of the font (they are in order), or -1: the one in virfont_findchar.cpp again,
 // which retail expands here.

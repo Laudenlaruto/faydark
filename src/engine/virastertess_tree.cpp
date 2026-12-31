@@ -1,5 +1,4 @@
 // VIRasterTess: a polygon through the tree of planes, and its parts as strips.
-#define VIRASTERTESS_TREE
 #include "virastertess.h"
 
 int VIRasterTess::InitTree()
@@ -55,12 +54,12 @@ int VIRasterTess::Tessellate(int node, int count, VITessVertex *vertices)
 {
     int frontCount;
     VITessVertex *front;
-    if (vertices == work[0]) {
+    if (vertices == workA) {
         frontCount = 0;
-        front = work[1];
+        front = workB;
     } else {
         frontCount = 0;
-        front = work[0];
+        front = workA;
     }
     if (top != -1) {
         top++;

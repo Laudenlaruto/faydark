@@ -1,14 +1,7 @@
 // srs/VIPrimBuffer.
 
-struct VIVect4 {
-    float x, y, z, w;
-};
-
-class VIPrimBuffer {
-public:
-    int Weights(VIVect4 &weights);
-    static VIVect4 PrimWeights;
-};
+#include "vimath.h"
+#include "viprimbuffer.h"
 
 int VIPrimBuffer::Weights(VIVect4 &weights)
 {

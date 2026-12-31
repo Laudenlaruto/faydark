@@ -1,7 +1,13 @@
-// VIEffectVolume: the particles of its kinds: room for them, a step of their lives, and drawing the falling leaves. The classes are partial.
+// VIEffectVolume: the particles of its kinds: room for them, a step of their lives, and drawing the falling leaves.
 #define VIVECT3_COPY
 #include "vimath.h"
 #include "vicolor.h"
+#include "viraster_class.h"
+#include "vicamera.h"
+#include "vimaterial.h"
+#include "vieffectvolume.h"
+#include "viscene.h"
+#include "viraster_types.h"
 
 extern "C" {
 int rand();
@@ -12,57 +18,6 @@ float cosf(float angle);
 float atanf(float tangent);
 void sceVu0CopyMatrix(VIMatrix44 &to, const VIMatrix44 &from);
 }
-
-
-class VIRaster {
-public:
-    const VIMatrix44 &GetModelView() const;
-    int CreateMaterial(int permanent);
-    class VIMaterial *Material(int index);
-    void SetMaterial(int material);
-    int SetSolidFillUIAVGMaterial();
-    int BeginTriFan();
-    int EndTriFan();
-    int Color(const VIColor32F &color);
-    int UV(const VIVect2 &uv);
-    int Vertex(const VIVect3 &at);
-};
-
-class VICamera {
-public:
-    int unknown0[2];
-    VIVect3 direction;          // 0x08
-    int unknown14[2];
-    VIVect3 location;           // 0x1C
-    int unknown28[2];
-    VIMatrix44 toCamera;        // 0x30
-    int unknown70[16];
-    VIMatrix44 view;            // 0xB0
-};
-
-class VIScene {
-public:
-    int unknown0[2040];
-    float hour;                 // 0x1FE0: of the day
-    int unknown1FE4[2797];
-    class VIDictionary *dictionary; // 0x4B98
-    VIRaster *raster;           // 0x4B9C
-};
-
-enum VIMaterialFillType { VIMATERIALFILL_NONE };
-enum VIAlphaBlendMode { VIALPHABLEND_NONE, VIALPHABLEND_1, VIALPHABLEND_3 = 3 };
-
-class VIMaterial {
-public:
-    int Init(int layers);
-    int SetZWrite(int on);
-    int SetZTest(int on);
-    int SetDither(int on);
-    int SetLayerFillType(int layer, VIMaterialFillType type);
-    int SetLayerModulate(int layer, int on);
-    int SetLayerBlendMode(int layer, VIAlphaBlendMode mode);
-    int SetLayerTexture(int layer, int surface, VIRaster &raster, VIDictionary &dictionary);
-};
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define randomSigned() (((float)rand() - (float)rand()) / 2147483648.0f)    // -1 ... 1
@@ -75,82 +30,6 @@ public:
         moved.y += by.y; \
         moved.z += by.z; \
     }
-
-class VIEffectVolume {
-public:
-    struct Leaf {
-        int alive;              // 0x00: 2 on the ground
-        int kind;               // 0x04
-        float frame;            // 0x08
-        VIVect3 at;             // 0x0C
-        float ground;           // 0x18
-        float speed;            // 0x1C
-        float alpha;            // 0x20
-    };
-
-    struct Shaft {
-        int alive;              // 0x00
-        VIVect3 at;             // 0x04
-        float width;            // 0x10: half of it
-        float height;           // 0x14
-        float age;              // 0x18
-        float life;             // 0x1C
-    };
-
-    struct Fog {
-        int alive;              // 0x00
-        VIVect3 at;             // 0x04
-        int card;               // 0x10
-        float width;            // 0x14
-        float height;           // 0x18
-        float age;              // 0x1C
-        float life;             // 0x20
-    };
-
-    struct Dust {
-        int alive;              // 0x00
-        VIVect3 at;             // 0x04
-        int card;               // 0x10
-        int firstCard;          // 0x14
-        float width;            // 0x18
-        float height;           // 0x1C
-        float age;              // 0x20
-        float turns;            // 0x24
-        float life;             // 0x28
-        float rate;             // 0x2C: 1 / its life
-        VIVect3 to;             // 0x30
-    };
-
-    int AttachSurface(int layer, int surface);
-    int DetachSurface(int layer);
-    int AllocParticles();
-    int FreeParticles();
-    int ProcessFallingLeaves(float seconds);
-    int ProcessLightShafts(float seconds);
-    int ProcessGroundFog(float seconds);
-    int ProcessDustStorm(float seconds);
-    int RenderFallingLeaves(VICamera &camera, VIMatrix44 &world);
-
-    static VIScene *mScene;
-
-    int unknown0[2];
-    VIBBox box;                 // 0x08
-    int restarted;              // 0x20: the particles are new: spread their ages
-    int type;                   // 0x24
-    float f28;                  // 0x28
-    float density;              // 0x2C
-    float range;                // 0x30: how far it is seen
-    float from;                 // 0x34: hour of the day
-    float until;                // 0x38
-    unsigned int flags;         // 0x3C
-    int surfaces[2];            // 0x40
-    int changed;                // 0x48
-    int materials[2];           // 0x4C
-    int count;                  // 0x54
-    void *particles;            // 0x58
-    float strength;             // 0x5C
-    float f60;                  // 0x60
-};
 
 extern VIVect3 sFallEffect[2][30][4];
 
@@ -170,7 +49,7 @@ int VIEffectVolume::AttachSurface(int layer, int surface)
     }
     VIMaterial *material = raster->Material(index);
     material->Init(1);
-    material->SetLayerFillType(0, VIMATERIALFILL_NONE);
+    material->SetLayerFillType(0, VIMATERIALFILL_SOLID);
     material->SetLayerModulate(0, 1);
     switch (type) {
     case 0:

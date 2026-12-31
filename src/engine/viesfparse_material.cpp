@@ -1,25 +1,6 @@
-// VIESFParse: a material with its layers. VIMaterial is partial.
+// VIESFParse: a material with its layers.
+#include "vimaterial.h"
 #include "viesfparse.h"
-
-enum VIMaterialFillType { VIMATERIALFILL_NONE, VIMATERIALFILL_TEXTURE };
-enum VIMaterialWrapMode {};
-enum VIAlphaBlendMode {};
-
-class VIMaterial {
-public:
-    int Init(int layers);
-    int SetTessellate(int on);
-    int SetEmissiveColor(const VIColor32 &color);
-    int SetLayerFillType(int layer, VIMaterialFillType type);
-    int SetLayerUVSet(int layer, int set);
-    int SetLayerTexture(int layer, int surface, VIRaster &raster, VIDictionary &dictionary);
-    int SetLayerWrapMode(int layer, VIMaterialWrapMode mode);
-    int SetLayerBlendMode(int layer, VIAlphaBlendMode mode);
-    int SetLayerColor(int layer, const VIColor32 &color);
-    int SetLayerUVTransform(int layer, const VIMatrix33 &transform);
-    int SetLayerTextureLODBias(int layer, float bias);
-    int SetLayerUVRate(int layer, const VIVect2 &rate);
-};
 
 int VIESFParse::ParseMaterial(VIMaterial *material)
 {
@@ -53,9 +34,9 @@ int VIESFParse::ParseMaterial(VIMaterial *material)
     for (int i = 0; i < layers; i++) {
         file->Read(flags);
         if (!(flags & 1))
-            material->SetLayerFillType(i, VIMATERIALFILL_NONE);
+            material->SetLayerFillType(i, VIMATERIALFILL_SOLID);
         else
-            material->SetLayerFillType(i, VIMATERIALFILL_TEXTURE);
+            material->SetLayerFillType(i, VIMATERIALFILL_WIRE);
         if (!(flags & 2))
             material->SetLayerUVSet(i, 0);
         else

@@ -1,13 +1,6 @@
 // srs/VIRaster.
 
-class VIRaster {
-public:
-    int InitSPRDoubleBuffer();
-    int SwapSPRBuffer();
-    int spr;
-    int spr0;
-    int spr1;
-};
+#include "viraster_class.h"
 
 int VIRaster::InitSPRDoubleBuffer()
 {

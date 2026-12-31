@@ -4,21 +4,7 @@
 struct AnimationHeader;
 class GameObject;
 
-struct PlayerGold {
-    struct SkillSlot {          // 0x68 bytes each
-        char name[0x20];        // 0x00: "newstyle"
-        short skill;            // 0x20: index into skills[], -1 = free
-        short f22;
-        char active;            // 0x24
-        unsigned char kind;     // 0x25
-        char pad26[0x48 - 0x26];
-        long long feat;         // 0x48
-        char pad50[0x68 - 0x50];
-    };
-    char pad0000[0x55D8];
-    SkillSlot skillSlots[15];   // 0x55D8
-    char pad5BF0[0x5DB0 - 0x5BF0];
-};
+#include "net.h"
 extern PlayerGold player[];
 
 struct SkillHead {

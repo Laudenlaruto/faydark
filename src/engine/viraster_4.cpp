@@ -1,46 +1,27 @@
 // srs/VIRaster.
-
-template <class T> class VIPool {
-public:
-    int Clear();
-    char unknown0[0x18];
-};
-
-struct VIRasterMaterialLRU;
-
-class VIRaster {
-public:
-    int ClearDMADoubleBuffer();
-    int ClearMaterialLRU();
-    char unknown0[0x4BFC];
-    VIPool<VIRasterMaterialLRU> pool;
-    char *lru;
-    int lruCount;
-    char *first;
-    char *second;
-};
+#include "viraster_class.h"
 
 int VIRaster::ClearDMADoubleBuffer()
 {
-    if (first) {
-        delete[] first;
-        first = 0;
+    if (dmaBuffers[0]) {
+        delete[] (char *)dmaBuffers[0];
+        dmaBuffers[0] = 0;
     }
-    if (second) {
-        delete[] second;
-        second = 0;
+    if (dmaBuffers[1]) {
+        delete[] (char *)dmaBuffers[1];
+        dmaBuffers[1] = 0;
     }
     return 0;
 }
 
 int VIRaster::ClearMaterialLRU()
 {
-    if (lru) {
-        delete[] lru;
-        lru = 0;
+    if (packets) {
+        delete[] packets;
+        packets = 0;
     }
-    if (pool.Clear() < 0)
+    if (recentMaterials.Clear() < 0)
         return -1;
-    lruCount = 0;
+    materialCount = 0;
     return 0;
 }

@@ -3,8 +3,7 @@
 #ifndef VICONTAINERS_H
 #define VICONTAINERS_H
 
-// Placement new; throw() keeps the compiler's null check, which retail has.
-inline void *operator new(unsigned int, void *p) throw() { return p; }
+#include "placementnew.h"
 
 template <class T> class VIPool {
 public:

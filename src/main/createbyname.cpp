@@ -79,36 +79,8 @@ public:
     char pad4C[0x1b8 - 0x4C];
     HateInto(char *name, Point3 at, short h, char **tags);
 };
-class AutoContainerLP : public GameObject {
-public:
-    char pad4C[0x150 - 0x4C];
-    AutoContainerLP(char *name, Point3 at, short h, char **tags);
-};
-class AutoContainer : public GameObject {
-public:
-    char pad4C[0x148 - 0x4C];
-    AutoContainer(char *name, Point3 at, short h, char **tags);
-};
-class AutoChestLP : public GameObject {
-public:
-    char pad4C[0x100 - 0x4C];
-    AutoChestLP(char *name, Point3 at, short h, char **tags);
-};
-class AutoChest : public GameObject {
-public:
-    char pad4C[0xf8 - 0x4C];
-    AutoChest(char *name, Point3 at, short h, char **tags);
-};
-class AutoPropLP : public GameObject {
-public:
-    char pad4C[0x448 - 0x4C];
-    AutoPropLP(char *name, Point3 at, short h, char **tags);
-};
-class AutoProp : public GameObject {
-public:
-    char pad4C[0x198 - 0x4C];
-    AutoProp(char *name, Point3 at, short h, char **tags);
-};
+#include "autoprop.h"
+
 class Soul : public GameObject {
 public:
     char pad4C[0x3d8 - 0x4C];

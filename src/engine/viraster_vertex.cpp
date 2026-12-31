@@ -1,49 +1,8 @@
-// VIRaster: vertices written one at a time, and the end of a strip or fan of them. The class is partial.
+// VIRaster: vertices written one at a time, and the end of a strip or fan of them.
 #include "vimath.h"
 #include "vicolor.h"
-
-struct _sceDmaTag {
-    unsigned short count;       // 0x00: quadwords
-    unsigned char mark;
-    unsigned char id;           // 0x03
-    _sceDmaTag *next;           // 0x04
-    int p[2];
-};
-
-union VIVertexWord {
-    float f[4];
-    int i[4];
-};
-
-class VIRaster {
-public:
-    int Vertex(const VIVect2I &at);
-    int Vertex(const VIVect2 &at);
-    int Vertex(const VIVect3 &at);
-    int EndTriStrip();
-    int EndTriFan();
-    void FlushDMABufferIfFull();
-
-    static int RStripOffset;
-    static int RFanOffset;
-
-    int unknown0[3];
-    VIVect2 uv;                 // 0x000C
-    VIVect3 normal;             // 0x0014
-    VIColor32F color;           // 0x0020
-    int vertexCount;            // 0x0030
-    VIVertexWord *vertex;       // 0x0034
-    VIVertexWord *first;        // 0x0038
-    char pad3C[0x4544 - 0x3C];
-    float middleX;              // 0x4544
-    float middleY;              // 0x4548
-    float scaleX;               // 0x454C
-    float scaleY;               // 0x4550
-    char pad4554[0x45DC - 0x4554];
-    int building;               // 0x45DC
-    char pad45E0[0x4C24 - 0x45E0];
-    _sceDmaTag *dmaTag;         // 0x4C24
-};
+#include "viraster_types.h"
+#include "viraster_class.h"
 
 int VIRaster::Vertex(const VIVect2I &at)
 {

@@ -6,23 +6,7 @@ extern int frameNm;
 void fxRunCreatureShock(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float f0,
                         float scale, float drift, unsigned int color);
 
-// Only the vtable slot of the rank value is used here.
-class Skill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-    virtual int vfn11(int index, int rank);             // vtable slot 0x60: the value for a creature
-};
+#include "skill.h"
 
 // The hate spell on a creature: remembers its victim and the object that cast it, and ends after `seconds`.
 class SpellHateEffect : public Spell {

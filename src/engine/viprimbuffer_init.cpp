@@ -1,44 +1,20 @@
-// VIPrimBuffer: Init and GetNumVertices. The class is partial.
+// VIPrimBuffer: Init and GetNumVertices.
+
+#include "viprimbuffer.h"
+#include "viraster_types.h"
 
 class VIRaster;
-enum VIPrimBufferType {};
 
-class VIPrimBuffer {
-public:
-    struct Strip {
-        int count;              // 0x00
-        int unknown4[6];
-    };
-
-    int Init(VIRaster &raster, VIPrimBufferType newType, int newVertices, int newStrips, int newMaterials);
-    int GetNumVertices() const;
-    int CalcDataSize(int vertices, int strips, int materials);
-    int Allocate();
-
-    char pad0[8];
-    int type;                   // 0x08
-    char padC[68 - 12];
-    int verticesMax;            // 0x44
-    int strips;                 // 0x48
-    int stripsMax;              // 0x4C
-    char pad50[88 - 80];
-    char *vertexData;           // 0x58
-    Strip *stripData;           // 0x5C
-    char *materialData;         // 0x60
-    int f64;
-    int data;                   // 0x68
-};
-
-int VIPrimBuffer::Init(VIRaster &raster, VIPrimBufferType newType, int newVertices, int newStrips, int newMaterials)
+int VIPrimBuffer::Init(VIRaster &raster, VIPrimBufferType newType, int newMaterials, int newStrips, int newVertices)
 {
     type = newType;
-    verticesMax = newVertices;
+    materialsMax = newMaterials;
     stripsMax = newStrips;
-    if (CalcDataSize(newVertices, newStrips, newMaterials) < 0 || Allocate() < 0)
+    if (CalcDataSize(newMaterials, newStrips, newVertices) < 0 || Allocate() < 0)
         return -1;
-    vertexData = (char *)(data + (int)vertexData);
-    stripData = (Strip *)(data + (int)stripData);
-    materialData = (char *)(data + (int)materialData);
+    materials = (Material *)(memory + (int)materials);
+    strips = (Strip *)(memory + (int)strips);
+    data = (VIQWord *)(memory + (int)data);
     return 0;
 }
 
@@ -51,8 +27,8 @@ int VIPrimBuffer::GetNumVertices() const
     case 4:
     case 5:
     case 8:
-        for (int i = 0; i < strips; i++)
-            count += stripData[i].count;
+        for (int i = 0; i < numStrips; i++)
+            count += strips[i].count;
         break;
     default:
         return -1;

@@ -1,9 +1,7 @@
 // Small helpers: unicode string copies, amx natives with a call or two, math helpers.
 #include "amx.h"
 
-struct Matrix33 {
-    float m[9];
-};
+#include "math3d.h"
 
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" int strcmp(const char *left, const char *right);
@@ -19,7 +17,6 @@ extern "C" int amx_Flags(__amx *amx, unsigned short *flags) { *flags = 0;
     *flags = hdr->flags;
     return 0;
 }
-
 
 extern "C" int amx_Callback(__amx *amx, int index, int *result, int *params) { AmxHeader *hdr = amx->base;
     AmxEntry *entry = (AmxEntry *)((char *)hdr + hdr->natives) + index;

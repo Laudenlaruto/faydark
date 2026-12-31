@@ -1,9 +1,6 @@
 // VIFont: from Shift-JIS to JIS.
 
-class VIFont {
-public:
-    static unsigned long SjisToJis(unsigned long code);
-};
+#include "vifont.h"
 
 unsigned long VIFont::SjisToJis(unsigned long code)
 {

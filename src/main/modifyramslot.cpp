@@ -3,13 +3,8 @@
 struct Point3U {
     float x, y, z;
 } __attribute__((packed));
-struct Point3 {
-    float x, y, z;
-};
-class Camera {
-public:
-    int GetSaveFootPrint();
-};
+#include "net.h"
+
 struct Hdr2 {
     signed char a, b;
 };

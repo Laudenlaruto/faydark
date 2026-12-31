@@ -1,102 +1,18 @@
-// VIRFont: the texture with the characters that are in use: making it, its slots, and bringing the characters of a text in. The classes are partial.
+// VIRFont: the texture with the characters that are in use: making it, its slots, and bringing the characters of a text in.
 #include "vimath.h"
 #include "vicolor.h"
+#include "visurface.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "virfont.h"
+#include "viraster_types.h"
 
 extern "C" void *memcpy(void *to, const void *from, unsigned int size);
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-enum VIPixelStore { VIPIXELSTORE_0 };
-enum VIBitDepth {};
-enum VIMaterialWrapMode { VIWRAPMODE_3 = 3 };
-enum VIAlphaBlendMode { VIALPHABLEND_NONE, VIALPHABLEND_3 = 3 };
-
 class VIDictionary;
 class VIRaster;
-
-class VISurface {
-public:
-    int Init(VIRaster &raster, int width, int height, VIBitDepth depth, int levels);
-    int LockMipLevel(int level, int &pitch, VIPixelStore &store, unsigned char **pixels);
-    int UnlockMipLevel(int level);
-
-    int unknown0[2];
-    int width;                  // 0x08
-    int height;                 // 0x0C
-    int store;                  // 0x10
-    int unknown14[5];
-    int palettized;             // 0x28
-    int unknown2C[2];
-    int paletteStore;           // 0x34
-};
-
-class VIMaterial {
-public:
-    int Init(int layers);
-    int SetLayerTexture(int layer, int surface, VIRaster &raster, VIDictionary &dictionary);
-    int SetLayerWrapMode(int layer, VIMaterialWrapMode mode);
-    int SetLayerBlendMode(int layer, VIAlphaBlendMode mode);
-    int SetLayerColor(int layer, const VIColor32 &color);
-    int SetDither(int on);
-};
-
-class VIRaster {
-public:
-    int CreateSurface(int permanent);
-    int ShareSurface(int index);
-    VISurface *Surface(int index);
-    int CreateMaterial(int permanent);
-    int ShareMaterial(int index);
-    VIMaterial *Material(int index);
-};
-
-class VIRFont {
-public:
-    struct Char {
-        int offset;             // 0x00
-        unsigned short size;    // 0x04: of a row
-        unsigned short code;    // 0x06
-        unsigned short slot;    // 0x08: 0xFFFF while it is not in the texture
-        unsigned char width;    // 0x0A
-        unsigned char unknownB;
-    };
-    struct Slot {
-        int offset;             // 0x00
-        int next;               // 0x04
-        int previous;           // 0x08
-        unsigned short character;   // 0x0C
-        unsigned short unknownE;
-        VIVect2I at;            // 0x10
-        VIVect2 corners[4];     // 0x18
-    };
-
-    int CreateResources(VIRaster &raster, VIDictionary &dictionary, int count, int newHeight, VIBitDepth depth, int opaque);
-    int InitSlots(VIRaster &raster);
-    int FindChar(unsigned short code);
-    int Cache(VIRaster &raster, const char *text, int limit, int *out);
-    int Cache(VIRaster &raster, const unsigned short *text, int limit, int *out);
-
-    int unknown0[3];
-    int surface;                // 0x0C
-    int material;               // 0x10
-    int height;                 // 0x14
-    int maxWidth;               // 0x18
-    int store;                  // 0x1C
-    int paletteStore;           // 0x20
-    int charCount;              // 0x24
-    int maxChars;               // 0x28
-    int slotCount;              // 0x2C
-    int maxSlots;               // 0x30
-    int paletteSize;            // 0x34
-    int firstSlot;              // 0x38: the one that was not used for the longest time
-    int lastSlot;               // 0x3C
-    Char *chars;                // 0x40
-    Slot *slots;                // 0x44
-    unsigned char *palette;     // 0x48
-    unsigned char *bits;        // 0x4C
-    int size;                   // 0x50
-    unsigned char *data;        // 0x54
-};
 
 int VIRFont::CreateResources(VIRaster &raster, VIDictionary &dictionary, int count, int newHeight, VIBitDepth depth, int opaque)
 {
@@ -111,8 +27,8 @@ int VIRFont::CreateResources(VIRaster &raster, VIDictionary &dictionary, int cou
     VISurface *target = raster.Surface(surface);
     if (target->Init(raster, 256, 256, depth, 1) < 0)
         return -1;
-    int bits = target->store;
-    int palettized = target->palettized;
+    VIPixelStore bits = target->store;
+    int palettized = target->numColors;
     store = bits;
     if (palettized) {
         paletteStore = target->paletteStore;
@@ -133,7 +49,7 @@ int VIRFont::CreateResources(VIRaster &raster, VIDictionary &dictionary, int cou
     VIMaterial *mat = raster.Material(material);
     mat->Init(1);
     mat->SetLayerTexture(0, surface, raster, dictionary);
-    mat->SetLayerWrapMode(0, VIWRAPMODE_3);
+    mat->SetLayerWrapMode(0, VIWRAP_3);
     if (!opaque)
         mat->SetLayerBlendMode(0, VIALPHABLEND_3);
     else

@@ -1,30 +1,10 @@
-// VICamera::Update. The classes are partial.
+// VICamera::Update.
 #define VIMATRIX44_CTOR
 #include "vimath.h"
+#include "vifrustum.h"
+#include "vicamera.h"
 
 extern "C" void sceVu0CopyMatrix(VIMatrix44 *to, const VIMatrix44 *from);
-
-class VIFrustum {
-public:
-    int Init();
-
-    int unknown0[48];
-};
-
-class VICamera {
-public:
-    int Update(const VIVect3 &at, VIVect3 &x, VIVect3 &y, VIVect3 &z, VIMatrix44 &projection);
-    int CalcFrustum(const VIMatrix44 &clipToView, const VIMatrix44 &viewToWorld);
-
-    int unknown0[7];
-    VIVect3 location;           // 0x01C
-    int unknown28[2];
-    VIMatrix44 worldToView;     // 0x030
-    VIMatrix44 viewToClip;      // 0x070
-    VIMatrix44 viewToWorld;     // 0x0B0
-    VIMatrix44 worldToClip;     // 0x0F0
-    VIFrustum frustum;          // 0x130
-};
 
 int VICamera::Update(const VIVect3 &at, VIVect3 &x, VIVect3 &y, VIVect3 &z, VIMatrix44 &projection)
 {

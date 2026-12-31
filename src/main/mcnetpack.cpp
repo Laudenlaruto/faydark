@@ -1,7 +1,4 @@
-// MC_NetPack (unit main/convertPointersToIndicies): packs the RAM slot's level entities into the network game buffer.
-struct Camera {
-    int GetSaveFootPrint(void);
-};
+#include "net.h"
 
 inline void MC_ByteCopy(void *d, void *s, int n)
 {

@@ -1,109 +1,36 @@
-// VIRaster: strips and fans, buffers and fonts, and the state of the GS. The classes are partial.
+// VIRaster: strips and fans, buffers and fonts, and the state of the GS.
 #include "vicontainers.h"
+#include "viraster_types.h"
+#include "viprimbuffer.h"
+#include "virfont.h"
+#include "viraster_class.h"
 
 void *operator new(unsigned int size) throw();
 
-struct _sceDmaTag {
-    unsigned short qwc;
-    char mark;
-    char id;                    // 0x03
-    _sceDmaTag *next;           // 0x04
-    unsigned int pad[2];
-};
-
 // Sixteen bytes of what goes to the graphics chip.
-union VIPacketWord {
-    int i[4];
-    float f[4];
-    unsigned long l[2];
-};
-
-class VIColorBuffer {
-public:
-    VIColorBuffer();
-
-    int unknown0;
-    int users;                  // 0x04
-    int unknown8[12];
-};
-
-class VIRFont {
-public:
-    VIRFont();
-
-    int unknown0;
-    int users;                  // 0x04
-    int unknown8[20];
-};
 
 extern "C" {
-void sceVu0CopyMatrix(float (*to)[4], const float (*from)[4]);
+void sceVu0CopyMatrix(void *to, const void *from);
 int DisableDmac(int channel);
 int RemoveDmacHandler(int channel, int id);
 }
 int VIEEDMASend(int channel, void *data);
 extern int VIEERasterDMACHandlerID;
 
-class VIRaster {
-public:
-    int Init(void *window);
-    int Init(void *window, int width, int height, int mode);
-    int SetOverrideMaterial();
-    int AddMaterial(int material, _sceDmaTag **tag);
-    int FlushDMABufferIfFull();
-    int BeginTriStrip();
-    int BeginTriFan();
-    int UploadRasterMicro(_sceDmaTag **tag);
-    void CalcMatrices();
-    int UploadMatrices(_sceDmaTag **tag);
-    int CreateColorBuffer(int share);
-    int CreateFont(int share);
-    int Restore2D();
-    int SetGSDithering(int on);
-    int RemoveDMACHandler();
-
-    char pad0[48];
-    int f30;                    // 0x0030
-    _sceDmaTag *f34;            // 0x0034
-    _sceDmaTag *f38;            // 0x0038
-    char pad3C[17584 - 60];
-    float view2D[4][4];         // 0x44B0
-    float projection2D[4][4];   // 0x44F0
-    char f4530, f4531;          // 0x4530
-    char pad4532[17804 - 17714];
-    int materialReady;          // 0x458C
-    int overrideFill;           // 0x4590
-    int overrideWire;           // 0x4594
-    char pad4598[17828 - 17816];
-    int wireMaterial;           // 0x45A4
-    char pad45A8[17840 - 17832];
-    int fillMaterial;           // 0x45B0
-    char pad45B4[17884 - 17844];
-    int primitive;              // 0x45DC
-    int matricesChanged;        // 0x45E0
-    char pad45E4[19356 - 17892];
-    VIPool<VIColorBuffer *> colorBuffers;   // 0x4B9C
-    char pad4BB4[19492 - 19380];
-    _sceDmaTag *dma;            // 0x4C24
-    char pad4C28[19508 - 19496];
-    VIPool<VIRFont *> fonts;    // 0x4C34
-    int micro;                  // 0x4C4C
-};
-
 int VIRaster::SetOverrideMaterial()
 {
-    if (overrideFill) {
-        materialReady = 0;
-        if (AddMaterial(fillMaterial, &dma) >= 0)
+    if (wireframe) {
+        overridden = 0;
+        if (AddMaterial(wireframeMaterial, &dmaTag) >= 0)
             FlushDMABufferIfFull();
-        materialReady = 1;
-    } else if (overrideWire) {
-        materialReady = 0;
-        if (AddMaterial(wireMaterial, &dma) >= 0)
+        overridden = 1;
+    } else if (solidFill) {
+        overridden = 0;
+        if (AddMaterial(solidFillMaterial, &dmaTag) >= 0)
             FlushDMABufferIfFull();
-        materialReady = 1;
+        overridden = 1;
     } else {
-        materialReady = 0;
+        overridden = 0;
     }
     return 0;
 }
@@ -115,31 +42,31 @@ int VIRaster::Init(void *window)
 
 int VIRaster::BeginTriStrip()
 {
-    if (micro != 1)
-        UploadRasterMicro(&dma);
-    if (matricesChanged) {
+    if (microcode != MICRO_RASTER)
+        UploadRasterMicro(&dmaTag);
+    if (lightsDirty) {
         CalcMatrices();
-        UploadMatrices(&dma);
+        UploadMatrices(&dmaTag);
     }
-    primitive = 1;
-    f30 = 0;
-    f38 = dma + 1;
-    f34 = dma + 3;
+    building = 1;
+    vertexCount = 0;
+    first = (VIQWord *)(dmaTag + 1);
+    vertex = (VIQWord *)(dmaTag + 3);
     return 0;
 }
 
 int VIRaster::BeginTriFan()
 {
-    if (micro != 1)
-        UploadRasterMicro(&dma);
-    if (matricesChanged) {
+    if (microcode != MICRO_RASTER)
+        UploadRasterMicro(&dmaTag);
+    if (lightsDirty) {
         CalcMatrices();
-        UploadMatrices(&dma);
+        UploadMatrices(&dmaTag);
     }
-    f30 = 0;
-    f38 = dma + 1;
-    primitive = 2;
-    f34 = dma + 3;
+    vertexCount = 0;
+    first = (VIQWord *)(dmaTag + 1);
+    building = 2;
+    vertex = (VIQWord *)(dmaTag + 3);
     return 0;
 }
 
@@ -169,33 +96,30 @@ int VIRaster::CreateFont(int share)
     return index;
 }
 
-#define SPR_VIEW ((float (*)[4])0x70000000)
-#define SPR_PROJECTION ((float (*)[4])0x70000040)
-
 int VIRaster::Restore2D()
 {
-    sceVu0CopyMatrix(SPR_VIEW, view2D);
-    sceVu0CopyMatrix(SPR_PROJECTION, projection2D);
-    *(char *)0x70000220 = f4530;
-    *(char *)0x70000221 = f4531;
-    matricesChanged = 1;
+    sceVu0CopyMatrix((void *)0x70000000, &storedModelView);
+    sceVu0CopyMatrix((void *)0x70000040, &storedProjection);
+    *(char *)0x70000220 = storedAmbientOn;
+    *(char *)0x70000221 = storedSunOn;
+    lightsDirty = 1;
     return 0;
 }
 
 int VIRaster::SetGSDithering(int on)
 {
-    _sceDmaTag **tag = &dma;
+    _sceDmaTag **tag = &dmaTag;
     (*tag)->id = 0x10;
     (*tag)->next = 0;
-    (*tag)->qwc = 3;
-    VIPacketWord *words = (VIPacketWord *)*tag;
+    (*tag)->count = 3;
+    VIQWord *words = (VIQWord *)*tag;
     *tag += 4;
-    VIPacketWord *code = words + 1;
+    VIQWord *code = words + 1;
     code->i[0] = 0;
     code->i[1] = 0;
     code->i[2] = 0x10000000;
     code->i[3] = 0x50000000 | 2;
-    VIPacketWord *word = words + 2;
+    VIQWord *word = words + 2;
     word->l[0] = 1UL << 60 | 0x8001;
     word->l[1] = 14;
     word = words + 3;

@@ -1,21 +1,11 @@
-// VIFader: Init. The classes are partial.
+// VIFader: Init.
 #include "vitimer.h"
 #include "vifader.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "viraster_types.h"
 
 class VIDictionary;
-enum VIAlphaBlendMode {};
-
-class VIMaterial {
-public:
-    int InitSolidFill();
-    int SetLayerBlendMode(int layer, VIAlphaBlendMode mode);
-};
-
-class VIRaster {
-public:
-    int CreateMaterial(int share);
-    VIMaterial *Material(int index);
-};
 
 int VIFader::Init(VIRaster *newRaster, VIDictionary *dictionary, float newTime)
 {

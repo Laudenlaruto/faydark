@@ -1,33 +1,6 @@
-// VIUI: strings with a shadow. The classes are partial.
-#include "vicolor.h"
-
-class VIRaster;
-class VIDictionary;
-
-class VIFont {
-public:
-    void SetTextColor(const VIColor32F &newColor);
-    int DrawString(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text, int x, int y);
-    int DrawString(VIRaster *raster, VIDictionary *dictionary, const char *text, int x, int y);
-    int DrawCenteredString(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text, int x, int y, unsigned int width);
-    int DrawCenteredString(VIRaster *raster, VIDictionary *dictionary, const char *text, int x, int y, unsigned int width);
-
-    VIColor32F color;           // 0x00
-};
-
-class VIUI {
-public:
-    int DrawStringEx(const char *text, int x, int y, VIColor32F color, int shadow);
-    int DrawStringEx(const unsigned short *text, int x, int y, VIColor32F color, int shadow);
-    int DrawCenteredStringEx(const char *text, int x, int y, VIColor32F color, unsigned int width, int shadow);
-    int DrawCenteredStringEx(const unsigned short *text, int x, int y, VIColor32F color, unsigned int width, int shadow);
-
-    char pad0[56];
-    VIFont font;                // 0x38
-    VIRaster *raster;           // 0x48
-    int f4C;
-    VIDictionary *dictionary;   // 0x50
-};
+// VIUI: strings with a shadow.
+#include "vifont.h"
+#include "viuiwindow.h"
 
 int VIUI::DrawStringEx(const char *text, int x, int y, VIColor32F color, int shadow)
 {

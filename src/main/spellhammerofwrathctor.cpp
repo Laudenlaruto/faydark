@@ -6,10 +6,7 @@ extern unsigned int syncRandState;
 class GameObject;
 class Creature;
 
-class Skill {
-public:
-    char pad00[0x60];
-};
+#include "skillunit.h"
 
 class Spell {
 public:

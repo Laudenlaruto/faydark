@@ -1,12 +1,6 @@
 // srs/VIAtmosphere.
 
-class VIAtmosphere {
-public:
-    void SetIntensity(float value);
-    void ClearAllSplashes();
-    char unknown0[0x48];
-    float intensity;
-};
+#include "viatmosphere.h"
 
 void VIAtmosphere::SetIntensity(float value)
 {

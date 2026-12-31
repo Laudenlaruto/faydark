@@ -1,20 +1,9 @@
 // VIVect4D: length in double precision.
 
+#define VIVECT3D_OPERATORS
+#include "vimath.h"
+
 extern "C" double sqrt(double x);
-
-class VIVect4D {
-public:
-    VIVect4D(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; }
-    VIVect4D &operator-=(const VIVect4D &v) { x -= v.x; y -= v.y; z -= v.z; w -= v.w; return *this; }
-
-    int Normalize();
-    double NormalizeMagn();
-    double Distance(const VIVect4D &v) const;
-    double DistanceSquared(const VIVect4D &v) const;
-    double Magnitude() const;
-
-    double x, y, z, w;
-};
 
 int VIVect4D::Normalize()
 {

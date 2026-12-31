@@ -1,6 +1,8 @@
 // Small members of srs/VIRaster_2 to VIRaster_5.
-#pragma implementation "viraster.h"
+#pragma implementation "viraster_class.h"
+#define VIRASTER_INLINE_SET
 #include "viraster.h"
+#include "gsdbuffer.h"
 
 extern "C" {
 void sceVu0CopyMatrix(void *dst, const void *src);
@@ -37,9 +39,9 @@ int VIRaster::SetScreenResolution(int width, int height)
     return 0;
 }
 
-VIMatrix44 *VIRaster::GetModelView() const
+const VIMatrix44 &VIRaster::GetModelView() const
 {
-    return SPR_MODELVIEW;
+    return *SPR_MODELVIEW;
 }
 
 int VIRaster::SetModelView(const VIMatrix44 &m)
@@ -50,9 +52,9 @@ int VIRaster::SetModelView(const VIMatrix44 &m)
     return 0;
 }
 
-VIMatrix44 *VIRaster::GetProjection() const
+const VIMatrix44 &VIRaster::GetProjection() const
 {
-    return SPR_PROJECTION;
+    return *SPR_PROJECTION;
 }
 
 int VIRaster::SetProjection(const VIMatrix44 &m)
@@ -82,7 +84,7 @@ int VIRaster::GetViewport(int &left, int &top, int &right, int &bottom) const
 
 int VIRaster::End2D()
 {
-    in2D = 0;
+    building = 0;
     Restore2D();
     return 0;
 }
@@ -105,53 +107,53 @@ int VIRaster::Color(const VIColor32F &c)
     return 0;
 }
 
-VIRasterPrimBuffer *VIRaster::PrimBuffer(int i)
+VIPrimBuffer *VIRaster::PrimBuffer(int i)
 {
     return primBuffers[i];
 }
 
 int VIRaster::SharePrimBuffer(int i)
 {
-    primBuffers[i]->refCount++;
+    primBuffers[i]->users++;
     return 0;
 }
 
-VIRasterColorBuffer *VIRaster::ColorBuffer(int i)
+VIColorBuffer *VIRaster::ColorBuffer(int i)
 {
     return colorBuffers[i];
 }
 
 int VIRaster::ShareColorBuffer(int i)
 {
-    colorBuffers[i]->refCount++;
+    colorBuffers[i]->users++;
     return 0;
 }
 
-VIRasterSurface *VIRaster::Surface(int i)
+VISurface *VIRaster::Surface(int i)
 {
     return surfaces[i];
 }
 
 int VIRaster::ShareSurface(int i)
 {
-    surfaces[i]->refCount++;
+    surfaces[i]->users++;
     return 0;
 }
 
-int VIRaster::Material(int material)
+VIMaterial *VIRaster::Material(int index)
 {
-    return material;
+    return (VIMaterial *)index;
 }
 
 int VIRaster::ShareMaterial(int material)
 {
-    ((VIRasterMaterial *)material)->refCount++;
+    ((VIMaterial *)material)->users++;
     return 0;
 }
 
 int VIRaster::MaterialHasDepthSort(int material)
 {
-    return ((VIRasterMaterial *)material)->depthSort == 0;
+    return ((VIMaterial *)material)->layers[0].blendMode == 0;
 }
 
 int VIRaster::SetSolidFillMaterial()
@@ -195,7 +197,7 @@ int VIRaster::SetSolidFill(int enable)
 
 int VIRaster::GetMaterialPalSize(int pal)
 {
-    return materialPals[pal]->size;
+    return materialPals[pal]->materials.size;
 }
 
 int VIRaster::GetWidth(int font, char c)
@@ -220,7 +222,7 @@ int VIRaster::GetStringWidth(int font, const unsigned short *s)
 
 int VIRaster::GetPointSize(int font)
 {
-    return fonts[font]->pointSize;
+    return fonts[font]->height;
 }
 
 int VIRaster::SetMultiTexture(int enable)
@@ -279,9 +281,9 @@ int VIRaster::SetStaticLighting(const VIColor32F &c)
     return 0;
 }
 
-VIColor32F *VIRaster::GetStaticLighting() const
+const VIColor32F &VIRaster::GetStaticLighting() const
 {
-    return SPR_STATIC_LIGHTING;
+    return *SPR_STATIC_LIGHTING;
 }
 
 void VIRaster::SetZBias(int bias)
@@ -296,5 +298,5 @@ void VIRaster::SetZBias(int bias)
 
 long VIRaster::GetZBufferReg() const
 {
-    return DBuffer.zbuffer;
+    return DBuffer.draw1[0].zbuffer.value;
 }

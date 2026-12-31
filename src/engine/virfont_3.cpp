@@ -1,11 +1,6 @@
 // srs/VIRFont.
 
-class VIRFont {
-public:
-    int CalcMaxWidth(int count, unsigned char *widths);
-    char unknown0[0x18];
-    int maxWidth;
-};
+#include "virfont.h"
 
 int VIRFont::CalcMaxWidth(int count, unsigned char *widths)
 {

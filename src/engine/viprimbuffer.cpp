@@ -1,60 +1,8 @@
 // VIPrimBuffer: destructor and the per-vertex attribute setters.
 #include "vimath.h"
 #include "vicolor.h"
-
-struct VIVect2S16 {
-    unsigned short x, y;
-    VIVect2S16() { x = 0; y = 0; }
-    VIVect2S16 &operator=(const VIVect2S16 &v) { x = v.x; y = v.y; return *this; }
-};
-struct VIVect3S8 {
-    unsigned char x, y, z;
-    VIVect3S8() { x = 0; y = 0; z = 0; }
-    VIVect3S8 &operator=(const VIVect3S8 &v) { x = v.x; y = v.y; z = v.z; return *this; }
-};
-struct VIVect4U8 {
-    unsigned char x, y, z, w;
-    VIVect4U8() { x = 0; y = 0; z = 0; w = 0; }
-    VIVect4U8 &operator=(const VIVect4U8 &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
-};
-struct VIVect4S8 {
-    unsigned char x, y, z, w;
-    VIVect4S8() { x = 0; y = 0; z = 0; w = 0; }
-    VIVect4S8 &operator=(const VIVect4S8 &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
-};
-
-class VIPrimBuffer {
-public:
-    // The pending vertex.
-    static VIVect2 PrimUV0;
-    static VIVect2S16 PrimUV0S16;
-    static VIVect2 PrimUV1;
-    static VIVect2S16 PrimUV1S16;
-    static VIVect3 PrimNormal;
-    static VIVect3S8 PrimNormalS8;
-    static VIColor32 PrimColor;
-    static VIVect4U8 PrimBones;
-    static VIVect4 PrimWeights;
-    static VIVect4S8 PrimWeightsS8;
-    static short PrimVertexGroup;
-
-    ~VIPrimBuffer();
-    void Clear();
-    int Lock();
-    int UV0(VIVect2 &uv);
-    int UV0(VIVect2S16 &uv);
-    int UV1(VIVect2 &uv);
-    int UV1(VIVect2S16 &uv);
-    int Normal(VIVect3 &n);
-    int Normal(VIVect3S8 &n);
-    int Color(VIColor32 &c);
-    int Bones(VIVect4U8 &bones);
-    int Weights(VIVect4S8 &weights);
-    int VertexGroup(short group);
-
-    int unknown0[3];
-    int locked;                 // 0x0C
-};
+#include "vipackedvect.h"
+#include "viprimbuffer.h"
 
 VIVect2 VIPrimBuffer::PrimUV0;
 VIVect2S16 VIPrimBuffer::PrimUV0S16;

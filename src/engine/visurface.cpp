@@ -1,9 +1,4 @@
-// VISurface: destructor.
-class VISurface {
-public:
-    ~VISurface();
-    void Deallocate();
-};
+#include "visurface.h"
 
 VISurface::~VISurface()
 {

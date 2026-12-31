@@ -1,14 +1,5 @@
-// loadPlayerInfo (unit main/convertPointersToIndicies), on its own: reads the header and each player slot (or just their
-// leading word) from the memory card file.
-struct playerStruct {
-    char pad000[0x54];
-    int texIndex;               // 0x54
-    char pad058[0x5DB0 - 0x58];
-};
-class Camera {
-public:
-    int GetSaveFootPrint();
-};
+#include "net.h"
+
 extern Camera *gameCam;
 extern char importInfoHeader[];
 int jumpGateSaveFootPrint(void);

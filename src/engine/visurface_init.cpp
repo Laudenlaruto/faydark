@@ -1,46 +1,18 @@
-// VISurface: its size and format, the header of its transfer, and its palette. The class is partial.
+// VISurface: its size and format, the header of its transfer, and its palette.
+
+#include "visurface.h"
+#include "viraster_types.h"
 
 class VIRaster;
-enum VIPixelStore { PIXEL_32 = 1, PIXEL_16, PIXEL_16S = 5 };
-enum VIBitDepth { BITDEPTH_0, BITDEPTH_1, BITDEPTH_2, BITDEPTH_3, BITDEPTH_4 };
-
-class VISurface {
-public:
-    int Init(VIRaster &raster, int newWidth, int newHeight, VIBitDepth depth, int newLevels);
-    int LockPalette(int &count, VIPixelStore &store, unsigned char **colors);
-    int ReorderPalette();
-    int CalcSurfaceOffsets();
-    int Allocate();
-    int Deallocate();
-    int SetDMAHeaders();
-
-    int unknown0[2];
-    int width;                  // 0x008
-    int height;                 // 0x00C
-    VIPixelStore format;        // 0x010
-    int unknown14[2];
-    int locked;                 // 0x01C: the level that is locked, -1 for none
-    int changed;                // 0x020
-    int unknown24;
-    int colors;                 // 0x028: of the palette, 0 for none
-    int paletteOffset;          // 0x02C
-    int paletteSize;            // 0x030
-    VIPixelStore paletteFormat; // 0x034
-    int unknown38[2];
-    int levels;                 // 0x040
-    int unknown44[60];
-    int size;                   // 0x134
-    unsigned char *data;        // 0x138
-};
 
 // 12 instructions differ: retail keeps this in a0, ours moves it.
 // The hardware wants the second and the third row of eight of every 32 colors the other way round.
 int VISurface::ReorderPalette()
 {
-    if (format == PIXEL_32) {
-        switch (paletteFormat) {
-        case PIXEL_16S: {
-            for (int i = 0; i < colors; i += 32) {
+    if (store == VIPIXELS_8) {
+        switch (paletteStore) {
+        case VIPIXELS_16: {
+            for (int i = 0; i < numColors; i += 32) {
                 unsigned short *a = (unsigned short *)(data + (paletteOffset + i * 2)) + 8;
                 unsigned short *b = (unsigned short *)(data + (paletteOffset + i * 2)) + 16;
                 for (int j = 0; j < 8; j++) {
@@ -51,8 +23,8 @@ int VISurface::ReorderPalette()
             }
             break;
         }
-        case PIXEL_16: {
-            for (int i = 0; i < colors; i += 32) {
+        case VIPIXELS_32: {
+            for (int i = 0; i < numColors; i += 32) {
                 int *a = (int *)(data + (paletteOffset + i * 4)) + 8;
                 int *b = (int *)(data + (paletteOffset + i * 4)) + 16;
                 for (int j = 0; j < 8; j++) {
@@ -76,28 +48,28 @@ int VISurface::Init(VIRaster &raster, int newWidth, int newHeight, VIBitDepth de
         return -1;
     width = newWidth;
     height = newHeight;
-    levels = newLevels;
+    numLevels = newLevels;
     switch (depth) {
-    case BITDEPTH_4:
-    case BITDEPTH_3:
-        format = (VIPixelStore)2;
-        colors = 0;
-        paletteFormat = (VIPixelStore)2;
+    case VIBITDEPTH_32:
+    case VIBITDEPTH_24:
+        store = VIPIXELS_32;
+        numColors = 0;
+        paletteStore = VIPIXELS_32;
         break;
-    case BITDEPTH_2:
-        colors = 0;
-        format = (VIPixelStore)5;
-        paletteFormat = (VIPixelStore)2;
+    case VIBITDEPTH_16:
+        numColors = 0;
+        store = VIPIXELS_16;
+        paletteStore = VIPIXELS_32;
         break;
-    case BITDEPTH_1:
-        format = (VIPixelStore)1;
-        colors = 256;
-        paletteFormat = (VIPixelStore)2;
+    case VIBITDEPTH_8:
+        store = VIPIXELS_8;
+        numColors = 256;
+        paletteStore = VIPIXELS_32;
         break;
-    case BITDEPTH_0:
-        format = (VIPixelStore)0;
-        colors = 16;
-        paletteFormat = (VIPixelStore)2;
+    case VIBITDEPTH_4:
+        store = VIPIXELS_4;
+        numColors = 16;
+        paletteStore = VIPIXELS_32;
         break;
     default:
         return -1;
@@ -109,21 +81,21 @@ int VISurface::Init(VIRaster &raster, int newWidth, int newHeight, VIBitDepth de
     return SetDMAHeaders() < 0 ? -1 : 0;
 }
 
-int VISurface::LockPalette(int &count, VIPixelStore &store, unsigned char **pixels)
+int VISurface::LockPalette(int &count, VIPixelStore &pixelStore, unsigned char **pixels)
 {
     if (locked != -1)
         return -1;
     ReorderPalette();
-    locked = levels;
+    locked = numLevels;
     changed = 1;
-    if (!colors) {
+    if (!numColors) {
         count = 0;
         *pixels = 0;
-        store = format;
+        pixelStore = store;
     } else {
-        count = colors;
+        count = numColors;
         *pixels = data + paletteOffset;
-        store = paletteFormat;
+        pixelStore = paletteStore;
     }
     return 0;
 }

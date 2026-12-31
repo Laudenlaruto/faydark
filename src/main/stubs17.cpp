@@ -51,15 +51,7 @@ void unremoveMonster(GameObject *o)
     }
 }
 
-struct UncompEntry {
-    int owner;
-    UncompEntry *next;
-};
-
-struct _texture {
-    char pad000[0x14];
-    char *data;                 // 0x14
-};
+#include "texture.h"
 
 extern char *uncompCache;
 extern UncompEntry uncompMap[];

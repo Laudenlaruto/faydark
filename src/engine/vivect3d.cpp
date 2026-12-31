@@ -1,26 +1,15 @@
 // VIVect3D: length and angles in double precision.
 
+#define VIVECT3D_OPERATORS
+#define VIVECT3D_COPY
+#include "vimath.h"
+
 extern "C" {
 double sqrt(double x);
 double sin(double x);
 double cos(double x);
 double atan2(double y, double x);
 }
-
-class VIVect3D {
-public:
-    VIVect3D(double ax, double ay, double az) { x = ax; y = ay; z = az; }
-    VIVect3D(const VIVect3D &v) { x = v.x; y = v.y; z = v.z; }
-    VIVect3D &operator-=(const VIVect3D &v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
-    int Normalize();
-    double NormalizeMagn();
-    double Distance(const VIVect3D &v) const;
-    double DistanceSquared(const VIVect3D &v) const;
-    void HPR(double h, double p, double r);
-    void HPR(double *h, double *p, double *r) const;
-
-    double x, y, z;
-};
 
 int VIVect3D::Normalize()
 {

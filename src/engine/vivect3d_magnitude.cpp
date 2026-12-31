@@ -1,13 +1,8 @@
 // VIVect3D: its length.
 
+#include "vimath.h"
+
 extern "C" double sqrt(double x);
-
-class VIVect3D {
-public:
-    double Magnitude() const;
-
-    double x, y, z;
-};
 
 double VIVect3D::Magnitude() const
 {

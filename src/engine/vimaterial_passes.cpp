@@ -2,13 +2,11 @@
 // choice, whose equal ends the compiler joins. The classes are partial.
 #include "vimath.h"
 #include "vicolor.h"
+#include "viraster_types.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
 
 // Sixteen bytes of what goes to the graphics chip.
-union VIQWord {
-    int i[4];
-    float f[4];
-    unsigned long l[2];
-};
 
 struct VIZBuffer {              // the register ZBUF
     unsigned long base : 9;
@@ -17,48 +15,6 @@ struct VIZBuffer {              // the register ZBUF
     unsigned long pad28 : 4;
     unsigned long mask : 1;
     unsigned long pad33 : 31;
-};
-
-struct VIMaterialLayer {
-    int texture;                // 0x00: -1 for none
-    int flags;                  // 0x04
-    VIColor32 color;            // 0x08
-    int blendMode;              // 0x0C
-    VIMatrix33 matrix;          // 0x10
-    float lodBias;              // 0x34
-    VIVect2 uvRate;             // 0x38
-    VIVect2 uvOffset;           // 0x40
-    int f48;
-    int f4C;
-    unsigned long texturePacket[8]; // 0x50
-};
-
-class VIRaster {
-public:
-    long GetZBufferReg() const;
-    long GetTime();
-
-    char pad0[0x448C];
-    int fog;                    // 0x448C
-    char pad4490[0x4598 - 0x4490];
-    int multiPass;              // 0x4598: whether a material may have more than one layer
-};
-
-class VIMaterial {
-public:
-    int Process(long time);
-    int ConstructDMAPacket(VIRaster &raster, VIQWord *to);
-    int ConstructTextPass(int pass, VIRaster &raster, VIQWord *to);
-    int ConstructSolidFillPass(int pass, VIRaster &raster, VIQWord *to);
-    int ConstructWirePass(int pass, VIRaster &raster, VIQWord *to);
-
-    int unknown0[2];
-    int layerCount;             // 0x08
-    int flags;                  // 0x0C: 1 for the test of the depth, 2 for writing it
-    int unknown10[4];
-    int dirty;                  // 0x20
-    int unknown24[3];
-    VIMaterialLayer layers[3];  // 0x30
 };
 
 // a value for a register, and the register's number
@@ -80,7 +36,7 @@ int VIMaterial::ConstructDMAPacket(VIRaster &raster, VIQWord *to)
 {
     VIColor32F color;
     int passes = 1;
-    if (raster.multiPass)
+    if (raster.multiTexture)
         passes = layerCount;
     if (flags & 4)
         Process(raster.GetTime());
@@ -157,22 +113,22 @@ int VIMaterial::ConstructTextPass(int pass, VIRaster &raster, VIQWord *to)
     else
         clamp = CLAMP(clampU, 0);
     PUT(clamp, 8);
-    to->l[0] = layers[pass].texturePacket[0];
-    to->l[1] = layers[pass].texturePacket[1];
+    to->l[0] = layers[pass].registers[VIMaterialPass::TEX0].l[0];
+    to->l[1] = layers[pass].registers[VIMaterialPass::TEX0].l[1];
     to++;
-    to->l[0] = layers[pass].texturePacket[2];
-    to->l[1] = layers[pass].texturePacket[3];
+    to->l[0] = layers[pass].registers[VIMaterialPass::TEX1].l[0];
+    to->l[1] = layers[pass].registers[VIMaterialPass::TEX1].l[1];
     to++;
-    to->l[0] = layers[pass].texturePacket[4];
-    to->l[1] = layers[pass].texturePacket[5];
+    to->l[0] = layers[pass].registers[VIMaterialPass::MIPTBP1].l[0];
+    to->l[1] = layers[pass].registers[VIMaterialPass::MIPTBP1].l[1];
     to++;
-    to->l[0] = layers[pass].texturePacket[6];
-    to->l[1] = layers[pass].texturePacket[7];
+    to->l[0] = layers[pass].registers[VIMaterialPass::MIPTBP2].l[0];
+    to->l[1] = layers[pass].registers[VIMaterialPass::MIPTBP2].l[1];
     to++;
     VIZBuffer z;
     *(long *)&z = raster.GetZBufferReg();
     PUT(ZBUF(z.base, z.format, flags & 2 ? 0 : 1), 0x4E);
-    long fogged = raster.fog && layers[pass].blendMode != 4 ? 1 : 0;
+    long fogged = raster.fogMode && layers[pass].blendMode != 4 ? 1 : 0;
     long blended = layers[pass].blendMode ? 1 : 0;
     PUT(TAG(3, 1, 1, (28 | fogged << 5 | blended << 6), 0, 3), 0x412);
     PUT(TAG(3, 1, 1, (29 | fogged << 5 | blended << 6), 0, 3), 0x412);

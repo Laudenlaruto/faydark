@@ -157,10 +157,11 @@ class Vehicle;
 
 class VehicleBodySphere : public GameObject {
 public:
-    void *vehicle;
-    float along;                // its place along the vehicle
+    Vehicle *vehicle;           // 0x4C
+    float along;                // 0x50: its place along the vehicle
     VehicleBodySphere(Vehicle *vehicle, float f, float r);
     GameObject *clone();
+    void msg_collision(GameObject *o);
 };
 
 class WaterSpout : public GameObject {
@@ -924,7 +925,7 @@ public:
     short f428;
     short f42A;
     char f42C[0x40];
-    int f46C;
+    Vehicle *vehicle;           // 0x46C: the one it drives (Vehicle::AddNPCDriver)
     bool f470;                  // 0x470
     NPC(Point3 pos, short heading, char *name, char *model, char *tex, char *idle, int v, float speed, char **tags);
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)

@@ -1,24 +1,7 @@
 // srs/VISkinSprite: releasing the sprite's resources.
 #include "vidictionary.h"
-
-class VIScene;
-class VISoundDevice;
-class VICollide;
-
-class VIRaster {
-public:
-    int ReleasePrimBuffer(int index, VIDictionary &dictionary);
-    int ReleaseMaterialPal(int index, VIDictionary &dictionary);
-};
-
-class VISkinSprite : public VIResource {
-public:
-    int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
-
-    int unknown8[15];
-    int primBuffer;                 // 0x44
-    int materialPal;                // 0x48
-};
+#include "viraster_class.h"
+#include "viskinsprite.h"
 
 int VISkinSprite::Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide)
 {

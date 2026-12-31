@@ -1,48 +1,7 @@
 // Creature::msg_getPokeName (main/Creature), on its own with the few declarations it needs: in creature.cpp its code
 // changed with new names in creature.h and monsters.h, which kept members out of those headers.
 
-class type_info {
-public:
-    const char *name;                                   // 0x00: the vptr sits behind it in this ABI
-    virtual ~type_info();
-    bool operator==(const type_info &) const;
-    bool operator!=(const type_info &other) const { return !(*this == other); }
-};
-
-struct Point3 {
-    float x, y, z;
-};
-
-class GameObject {
-public:
-    char pad00[0xC];
-    int flags;                  // 0xC
-    Point3 pos;                 // 0x10
-    char pad1C[0x38 - 0x1C];
-    short heading;              // 0x38
-    char pad3A[0x48 - 0x3A];
-    virtual GameObject *clone();    // the vtable pointer is at 0x48
-    char *findTagString(char *key, int index);
-    int findTagInt(char *key, int def);
-    float findTagFloat(char *key, int def);
-};
-
-class Creature : public GameObject {
-public:
-    char pad4C[0xA0 - 0x4C];
-    long long flags64;          // 0xA0
-    char padA8[0x318 - 0xA8];
-    short charmTimer;           // 0x318
-    char pad31A[0x37C - 0x31A];
-    int hasDialog;              // 0x37C
-    GameObject *clone();
-    int msg_getPokeName(unsigned short *buf, int who);
-};
-
-class MummyKing : public Creature {
-public:
-    GameObject *clone();
-};
+#include "creature.h"
 
 struct PlayerSlot {             // one entry of player[] (0x5DB0 bytes)
     char pad0000[0x5570];
@@ -51,11 +10,9 @@ struct PlayerSlot {             // one entry of player[] (0x5DB0 bytes)
 };
 extern PlayerSlot player[];
 
-
 int gameSomeoneInShop();
 float icos(int a);
 float isin(int a);
-inline float sqrtf(float x) { return __builtin_sqrtf(x); }
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 unsigned short *textGetString(char *name);
 void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f,

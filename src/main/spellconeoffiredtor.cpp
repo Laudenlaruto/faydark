@@ -3,34 +3,15 @@
 #include "list.h"
 #include "item.h"
 
-struct Light {
-    char pad00[0x3C];
-    ~Light();
-};
-void lightDeactivate(Light *l);
+#include "creature.h"
 
-class Creature {
-public:
-    char pad00[0x10];
-    Point3 pos;                 // 0x10
-};
+void lightDeactivate(Light *l);
 
 class Skill {
 public:
     char pad00[0x60];
 };
 
-class Spell {
-public:
-    char rank;                  // 0x00
-    ListHead list04;
-    Skill *skill;               // 0x08
-    Creature *caster;           // 0x0C
-    int rand;                   // 0x10
-    virtual ~Spell();
-    virtual void run(Point3 p, short heading);
-    virtual void draw();
-};
 inline Spell::~Spell() {}
 
 void *lumpFindResource(char *lump, char *name);

@@ -2,36 +2,12 @@
 
 #include "math3d.h"
 #include "vec.h"
+#include "line.h"
 
 void *blockAlloc(int size);
-void blockFree(void *p);
 inline void *operator new(unsigned int size, void *place) throw() { return place; }
 
 extern "C" int strcasecmp(const char *, const char *);
-struct LinePoint {
-    Point3 pos;
-    Point3 dir;                         // 0x0C: the plane the point is crossed on
-    Point3 normal;                      // 0x18: faces the side the line is walked on
-    Point3 bisect;                      // 0x24: normal shared with the previous segment
-    float seg;                         // 0x30: length of the segment starting here
-    float cum;                          // 0x34: length of the line before this point
-    float bend;                         // 0x38: 1 - cos of the angle to the previous segment
-    int index;                          // 0x3C: the position of the point in the line
-};
-
-struct Line {
-    Line(Point3 at, short heading, char **tags);
-    Line(Line *a, Line *b, int skip);
-    void initializeMe();
-    ~Line();
-    void operator delete(void *p) { blockFree(p); }
-    char *name;                        // 0x00
-    int count;                         // 0x04: number of points
-    int closed;                         // 0x08
-    int flags;                          // 0x0C: bit 0 is set for lines that can be collided with
-    float length;                      // 0x10: total length
-    LinePoint *points;                  // 0x14
-};
 
 extern Line *gameLines[];
 extern int gameLineCount;
@@ -161,7 +137,6 @@ void gameLineGetNextPoint(gameLinePathState *s, int n, Point3 *out)
     *out = *p;
 }
 
-
 void memFree(void *);
 
 // Puts the path state on the point of its line nearest to where it starts.
@@ -185,10 +160,8 @@ short iatan2(float y, float x);
 
 void *memAlloc(int size, char *tag);
 
-struct _worldHeader {
-    char pad00[0x70];
-    int megatiles;              // 0x70: set in levels that are put together from megatiles
-};
+#include "texture.h"
+
 extern _worldHeader *world;
 extern "C" char *strstr(const char *, const char *);
 extern "C" char *strchr(const char *, int);
@@ -244,7 +217,7 @@ Line::Line(Point3 at, short heading, char **tags)
             i--;
         }
     }
-    if (world->megatiles && !norotate) {
+    if (world->megatiled && !norotate) {
         Point2 origin = getMegatileOriginalCenter(Point2(at.x, at.y));
         for (int j = 0; j < count; j++) {
             points[j].pos.x -= origin.x;

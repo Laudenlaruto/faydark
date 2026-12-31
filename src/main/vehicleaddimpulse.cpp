@@ -1,21 +1,5 @@
-// Vehicle::addImpulse (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-#include "math3d.h"
-
-class Vehicle {
-public:
-    char pad000[0x2A0];
-    float invMass;              // 0x2A0
-    char pad2A4[0x45C - 0x2A4];
-    Matrix33 orient;            // 0x45C
-    char pad480[0x4A4 - 0x480];
-    Point3 vel;                 // 0x4A4
-    Point3 spin;                // 0x4B0
-    char pad4BC[0x4C8 - 0x4BC];
-    Point3 invInertia;          // 0x4C8
-    char pad4D4[0x860 - 0x4D4];
-    int forced;                 // 0x860
-    void addImpulse(Point3 *f, Point3 *at, int apply);
-};
+// Vehicle::addImpulse (unit main/Vehicle), on its own.
+#include "vehicle.h"
 
 // Adds the impulse f applied at `at` (relative to the centre) to the velocity and the spin.
 void Vehicle::addImpulse(Point3 *f, Point3 *at, int apply)

@@ -168,9 +168,7 @@ void Player::drawAttachments(_drawRecord *rec, float halo)
 }
 
 #include "vec.h"
-struct Matrix44 {
-    float m[4][4];
-};
+#include "math3d.h"
 extern Point3 worldCameraPos;
 extern char cutMode;
 extern char thereIsACutPlayer;

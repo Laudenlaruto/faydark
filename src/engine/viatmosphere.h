@@ -260,6 +260,7 @@ public:
     int SetWeather(WXTYPE type, const bool now);
     int SetDefaultSky(SKYTYPE type, const bool now);
     void SetIntensity(float value);
+    float GetOvercastInterp();
     void ClearAllSplashes();
     void ResetLightning();
     void ProcessTransitions(VIScene &scene, float hour, float volume);

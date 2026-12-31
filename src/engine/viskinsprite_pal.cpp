@@ -1,20 +1,7 @@
 // srs/VISkinSprite: changing the material palette.
 
-class VIDictionary;
-
-class VIRaster {
-public:
-    int ReleaseMaterialPal(int index, VIDictionary &dictionary);
-    int ShareMaterialPal(int index);
-};
-
-class VISkinSprite {
-public:
-    int SetMaterialPal(int pal, VIRaster &raster, VIDictionary &dictionary);
-
-    char pad0[0x48];
-    int materialPal;                // 0x48
-};
+#include "viskinsprite.h"
+#include "viraster_class.h"
 
 int VISkinSprite::SetMaterialPal(int pal, VIRaster &raster, VIDictionary &dictionary)
 {

@@ -5,27 +5,13 @@
 
 void blockFree(void *p);
 
-struct Light {
-    char pad00[0x40];
-    ~Light();
-    Light() {}
-};
+#include "creature.h"
+
 void lightDeactivate(Light *l);
 
 class Creature;
 class Skill;
 
-class Spell {
-public:
-    char rank;                  // 0x00
-    ListHead list04;
-    Skill *skill;               // 0x08
-    Creature *caster;           // 0x0C
-    int rand;                   // 0x10
-    virtual ~Spell();
-    virtual void run(Point3 p, short heading);
-    virtual void draw();
-};
 inline Spell::~Spell() {}
 
 class SpellFireWeapons : public Spell {

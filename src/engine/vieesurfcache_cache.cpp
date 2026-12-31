@@ -31,10 +31,10 @@ int VIEESurfCache::Cache(VISurface &surface, VIMaterial &material, VIMaterialPas
     if (cached != -1) {
         entry = cached;
         Use(entry, locked);
-        if (material.changed || entries[entry].key != pass.key) {
+        if (material.dirty || entries[entry].key != pass.key) {
             if (Set(surface, entries[entry], pass) < 0)
                 return -1;
-            material.changed = 1;
+            material.dirty = 1;
             pass.key = entries[entry].key;
         }
         return 0;
@@ -42,7 +42,7 @@ int VIEESurfCache::Cache(VISurface &surface, VIMaterial &material, VIMaterialPas
     VIEESurfCacheInfo info;
     if (CalcCacheInfo(surface, info) < 0)
         return -1;
-    if (surface.paletteSize) {
+    if (surface.numColors) {
         if (FindLRU(info.palette, raster) < 0)
             return -1;
         info.paletteAddress += blocks[info.palette.block].address;
@@ -55,7 +55,7 @@ int VIEESurfCache::Cache(VISurface &surface, VIMaterial &material, VIMaterialPas
         info.levels[i] += blocks[info.pixels.block].address;
     if (Allocate(info.pixels) < 0)
         return -1;
-    entry = entries.Insert(surface.ID(), info);
+    entry = entries.Insert(surface.Index(), info);
     if (entry < 0)
         return -1;
     surface.cached = entry;
@@ -65,7 +65,7 @@ int VIEESurfCache::Cache(VISurface &surface, VIMaterial &material, VIMaterialPas
         if (Download(surface, entries[entry], tag) < 0)
             return -1;
     }
-    material.changed = 1;
+    material.dirty = 1;
     pass.key = entries[entry].key;
     if (Set(surface, entries[entry], pass) < 0)
         return -1;
@@ -75,22 +75,22 @@ int VIEESurfCache::Cache(VISurface &surface, VIMaterial &material, VIMaterialPas
 
 int VIEESurfCache::CalcCacheInfo(VISurface &surface, VIEESurfCacheInfo &info)
 {
-    if (surface.paletteSize) {
+    if (surface.numColors) {
         switch (surface.paletteStore) {
         case 5:
             info.paletteAddress = 0;
             info.palette.bank = 2;
-            info.palette.size = surface.paletteSize * 2;
+            info.palette.size = surface.numColors * 2;
             break;
         case 3:
             info.paletteAddress = 0;
             info.palette.bank = 1;
-            info.palette.size = surface.paletteSize * 4;
+            info.palette.size = surface.numColors * 4;
             break;
         case 2:
             info.paletteAddress = 0;
             info.palette.bank = 0;
-            info.palette.size = surface.paletteSize * 4;
+            info.palette.size = surface.numColors * 4;
             break;
         default:
             return -1;
@@ -190,12 +190,7 @@ int VIEESurfCache::CalcCacheInfo(VISurface &surface, VIEESurfCacheInfo &info)
 #define ISINDEXED(bank) ((bank) == 19 || (bank) == 20)
 #define MIPTBP(p1, w1, p2, w2, p3, w3) ((long)(p1) >> 8 | (long)(w1) << 14 | ((long)(p2) >> 8) << 20 | (long)(w2) << 34 | ((long)(p3) >> 8) << 40 | (long)(w3) << 54)
 
-// A register for the GS. It is written as a union: retail reads the values of `info` again after each one (0x1132994, 0x11329ac, 0x1132a5c).
-union GsRegister {
-    long value;
-    int word[2];
-};
-#define REGISTER(name, i) (((GsRegister *)pass.name)[i].value)
+#define REGISTER(name, i) (pass.registers[VIMaterialPass::name].l[i])
 
 // The four texture registers of a pass (TEX0, TEX1, MIPTBP1, MIPTBP2), each with its number behind it. When the surface has no palette, MIPTBP2 gets
 // the addresses of the levels 1 to 3 again, not those of 4 to 6 (0x1132a5c; a slip of the original).
@@ -203,7 +198,7 @@ int VIEESurfCache::Set(VISurface &surface, VIEESurfCacheInfo &info, VIMaterialPa
 {
     int width = surface.width;
     int height = surface.height;
-    int palettized = surface.paletteSize != 0;
+    int palettized = surface.numColors != 0;
     int bufferWidth;
     if (!ISINDEXED(info.pixels.bank))
         bufferWidth = MAX(width >> 6, 1);
@@ -218,23 +213,23 @@ int VIEESurfCache::Set(VISurface &surface, VIEESurfCacheInfo &info, VIMaterialPa
     value = tex0;
     if (palettized)
         value |= 1L << 61;
-    REGISTER(tex0, 0) = value;
-    REGISTER(tex0, 1) = 6;
+    REGISTER(TEX0, 0) = value;
+    REGISTER(TEX0, 1) = 6;
     if (!(pass.flags & 8))
-        REGISTER(tex1, 0) = (long)(info.numLevels - 1) << 2 | ((long)(int)(pass.levelBias * -127.0f) << 56) >> 24 | 352;
+        REGISTER(TEX1, 0) = (long)(info.numLevels - 1) << 2 | ((long)(int)(pass.lodBias * -127.0f) << 56) >> 24 | 352;
     else
-        REGISTER(tex1, 0) = (long)(info.numLevels - 1) << 2 | ((long)(int)(pass.levelBias * -127.0f) << 56) >> 24 | 320;
-    REGISTER(tex1, 1) = 20;
+        REGISTER(TEX1, 0) = (long)(info.numLevels - 1) << 2 | ((long)(int)(pass.lodBias * -127.0f) << 56) >> 24 | 320;
+    REGISTER(TEX1, 1) = 20;
     if (!ISINDEXED(info.pixels.bank))
-        REGISTER(miptbp1, 0) = MIPTBP(info.levels[1], MAX(width >> 7, 1), info.levels[2], MAX(width >> 8, 1), info.levels[3], MAX(width >> 9, 1));
+        REGISTER(MIPTBP1, 0) = MIPTBP(info.levels[1], MAX(width >> 7, 1), info.levels[2], MAX(width >> 8, 1), info.levels[3], MAX(width >> 9, 1));
     else
-        REGISTER(miptbp1, 0) = MIPTBP(info.levels[1], MAX(width >> 7, 2), info.levels[2], MAX(width >> 8, 2), info.levels[3], MAX(width >> 9, 2));
-    REGISTER(miptbp1, 1) = 52;
+        REGISTER(MIPTBP1, 0) = MIPTBP(info.levels[1], MAX(width >> 7, 2), info.levels[2], MAX(width >> 8, 2), info.levels[3], MAX(width >> 9, 2));
+    REGISTER(MIPTBP1, 1) = 52;
     if (!ISINDEXED(info.pixels.bank))
-        REGISTER(miptbp2, 0) = MIPTBP(info.levels[1], MAX(width >> 10, 1), info.levels[2], MAX(width >> 11, 1), info.levels[3], MAX(width >> 12, 1));
+        REGISTER(MIPTBP2, 0) = MIPTBP(info.levels[1], MAX(width >> 10, 1), info.levels[2], MAX(width >> 11, 1), info.levels[3], MAX(width >> 12, 1));
     else
-        REGISTER(miptbp2, 0) = MIPTBP(info.levels[4], MAX(width >> 10, 2), info.levels[5], MAX(width >> 11, 2), info.levels[6], MAX(width >> 12, 2));
-    REGISTER(miptbp2, 1) = 54;
+        REGISTER(MIPTBP2, 0) = MIPTBP(info.levels[4], MAX(width >> 10, 2), info.levels[5], MAX(width >> 11, 2), info.levels[6], MAX(width >> 12, 2));
+    REGISTER(MIPTBP2, 1) = 54;
     return 0;
 }
 

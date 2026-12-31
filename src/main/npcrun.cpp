@@ -4,6 +4,7 @@
 #include "creature.h"
 #include "insphere.h"
 #include "vec.h"
+#include "vehicle.h"
 
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 pos, short heading, AnimationState *a, int which, Point3 *at, Point3 *dir, float speed);
 extern "C" int strcmp(const char *a, const char *b);
@@ -12,19 +13,13 @@ void objectUpdateInGrid(GameObject *o);
 extern char levelName[];        // (the short name of the level at 0x51)
 extern ParticleDef kingParticle;
 
-// What he rides on: Vehicle, as far as he knows it.
-class Carriage : public GameObject {
-public:
-    virtual void vfn88();
-    virtual void GetNPCPosition(Point3 *at, short *yaw);        // vtable slot 0x90
-};
 
 inline double magnitude(double d) { return d < 0.0 ? -d : d; }
 
 // Byte-identical with the `* 1.0f` in the king's sparkle below, and not without it (296 instead of 303 instructions). Retail copies the random point once
 // more, float by float (0x232528 to 0x23254C: sp+0x80 to sp+0x70), before it adds it: the multiplication by a size of 1, beside the one by 12 above, which the
 // compiler has dropped. The point `v` is not used in retail either (sp+0x40 is written and never read).
-// Someone of the towns: he rides (f46C) or walks about when he may, and stands still where he is pushed. The king sparkles.
+// Someone of the towns: he rides (vehicle) or walks about when he may, and stands still where he is pushed. The king sparkles.
 // Accepted by the project's owner, 2026-12-28.
 void NPC::msg_run()
 {
@@ -34,11 +29,11 @@ void NPC::msg_run()
         glow.b = 154;
         glow.a = 83;
     }
-    if (!f46C && !objectActivationCheck(600))
+    if (!vehicle && !objectActivationCheck(600))
         return;
     creatureAdvanceAnimation(1.0f);
-    if (f46C) {
-        ((Carriage *)f46C)->GetNPCPosition(&pos, &heading);
+    if (vehicle) {
+        vehicle->GetNPCPosition(&pos, &heading);
         objectUpdateInGrid(this);
     } else {
         switch (state) {

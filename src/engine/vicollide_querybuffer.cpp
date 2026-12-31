@@ -1,61 +1,8 @@
-// VICollide: the triangles of a packed collision buffer (positions with a group each) that a query's box meets. The classes are partial.
+// VICollide: the triangles of a packed collision buffer (positions with a group each) that a query's box meets.
 #define VIBBOX_CTOR
 #include "vimath.h"
-
-struct VIVect3S16 {
-    short x, y, z;
-};
-
-class VIQueryTriList {
-public:
-    int Intersect(int material, const VIVect3 &a, const VIVect3 &b, const VIVect3 &c);
-};
-
-class VICollBuffer {
-public:
-    struct Face {
-        int strips;             // 0x00
-        int vertices;           // 0x04
-        VIBBox box;             // 0x08
-    };
-
-    struct Strip {
-        short material;         // 0x00
-        short count;            // 0x02
-        VIBBox box;             // 0x04
-    };
-
-    struct VertexPackVGF {
-        VIVect3S16 at;          // 0x00
-        signed char group;      // 0x06
-        signed char material;     // 0x07
-    };
-
-    char pad0[8];
-    int type;                   // 0x08
-    int fC;
-    float scale;                // 0x10
-    VIBBox box;                 // 0x14
-    int numFaces;               // 0x2C
-    int stripsMax;              // 0x30
-    int numStrips;              // 0x34
-    int verticesMax;            // 0x38
-    int numVertices;            // 0x3C
-    int facesMax;               // 0x40
-    Face *faces;                // 0x44
-    Strip *strips;              // 0x48
-    void *vertices;             // 0x4C
-};
-
-class VICollide {
-public:
-    int QueryBufferPackVGF(const VIBBox &world, const VIBBox &local, VIQueryTriList &list, VICollBuffer &buffer);
-
-    char pad0[0x10];
-    VIMatrix44 matrix;          // 0x10
-    char pad50[0x90 - 0x50];
-    VIVect3 groups[32];         // 0x90
-};
+#include "vipackedvect.h"
+#include "vicollide.h"
 
 int VICollide::QueryBufferPackVGF(const VIBBox &world, const VIBBox &local, VIQueryTriList &list, VICollBuffer &buffer)
 {
@@ -91,7 +38,7 @@ int VICollide::QueryBufferPackVGF(const VIBBox &world, const VIBBox &local, VIQu
                         at += groups[from->group];
                         matrix.Mul(at, c);
                         vertex++;
-                        int material = from->material;
+                        int material = from->flora;
                         if (!flip) {
                             if (list.Intersect(material, a, b, c) < 0)
                                 return -1;

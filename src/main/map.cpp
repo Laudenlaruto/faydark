@@ -10,10 +10,7 @@ void map::init(int level)
 
 int map::isRevealed() { return revealed; }
 
-struct Point2 {
-    float x, y;
-};
-
+#include "creature.h"
 
 namespace map {
 extern unsigned char maptiles[];   // the map tiles, 0x360 bytes a row

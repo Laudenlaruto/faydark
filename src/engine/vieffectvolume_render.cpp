@@ -1,8 +1,13 @@
-// VIEffectVolume: drawing shafts of light, fog on the ground and dust, and the shapes they are made of. The classes are partial.
+// VIEffectVolume: drawing shafts of light, fog on the ground and dust, and the shapes they are made of.
 #define VIMATRIX44_CTOR
 #define VIVECT3_COPY
 #include "vimath.h"
 #include "vicolor.h"
+#include "viraster_class.h"
+#include "vicamera.h"
+#include "vimaterial.h"
+#include "vieffectvolume.h"
+#include "viscene.h"
 
 extern "C" {
 float sinf(float angle);
@@ -12,103 +17,6 @@ void sceVu0CopyMatrix(VIMatrix44 &to, const VIMatrix44 &from);
 }
 
 #define PI 3.14159265f
-
-class VIRaster {
-public:
-    const VIMatrix44 &GetModelView() const;
-    void SetMaterial(int material);
-    void SetSolidFillUIAVGMaterial();
-    void BeginTriFan();
-    void EndTriFan();
-    void Color(const VIColor32F &color);
-    void UV(const VIVect2 &uv);
-    void Vertex(const VIVect3 &at);
-};
-
-class VICamera {
-public:
-    int unknown0[2];
-    VIVect3 direction;          // 0x08
-    int unknown14[2];
-    VIVect3 location;           // 0x1C
-    int unknown28[2];
-    VIMatrix44 toCamera;        // 0x30
-    int unknown70[16];
-    VIMatrix44 view;            // 0xB0
-};
-
-class VIScene {
-public:
-    int unknown0[2040];
-    float hour;                 // 0x1FE0: of the day
-    int unknown1FE4[2797];
-    int dictionary;             // 0x4B98
-    VIRaster *raster;           // 0x4B9C
-};
-
-class VIEffectVolume {
-public:
-    enum { FOLLOWS_SUN = 2 };
-
-    struct Shaft {
-        int alive;              // 0x00
-        VIVect3 at;             // 0x04
-        float width;            // 0x10: half of it
-        float height;           // 0x14
-        float age;              // 0x18
-        float life;             // 0x1C
-    };
-
-    struct Fog {
-        int alive;              // 0x00
-        VIVect3 at;             // 0x04
-        int card;               // 0x10
-        float width;            // 0x14
-        float height;           // 0x18
-        float age;              // 0x1C
-        float life;             // 0x20
-    };
-
-    struct Dust {
-        int alive;              // 0x00
-        VIVect3 at;             // 0x04
-        int card;               // 0x10
-        int unknown14;
-        float width;            // 0x18
-        float height;           // 0x1C
-        float age;              // 0x20
-        int unknown24[2];
-        float speed;            // 0x2C: 1 / its life
-        VIVect3 to;             // 0x30
-    };
-
-    static int GlobalInit(VIScene *scene);
-    int AllocParticles();
-    int Render(VICamera &camera, VIMatrix44 &world);
-    int RenderFallingLeaves(VICamera &camera, VIMatrix44 &world);
-    int RenderLightShafts(VICamera &camera, VIMatrix44 &world);
-    int RenderGroundFog(VICamera &camera, VIMatrix44 &world);
-    int RenderDustStorm(VICamera &camera, VIMatrix44 &world);
-    VIMatrix44 PrepareBillboardTransform(const VIMatrix44 &view, const VIMatrix44 &world, VIMatrix44 *transform);
-
-    static VIScene *mScene;
-
-    int unknown0[9];
-    int type;                   // 0x24
-    float f28;                  // 0x28
-    float density;              // 0x2C
-    float range;                // 0x30: how far it is seen
-    float from;                 // 0x34: hour of the day
-    float until;                // 0x38
-    unsigned int flags;         // 0x3C
-    int surfaces[2];            // 0x40
-    int changed;                // 0x48
-    int materials[2];           // 0x4C
-    int count;                  // 0x54
-    void *particles;            // 0x58
-    float strength;             // 0x5C
-    float f60;                  // 0x60
-};
 
 // each corner by the place of its shaft
 #define MOVE(corner, by) \
@@ -249,7 +157,7 @@ int VIEffectVolume::Render(VICamera &camera, VIMatrix44 &matrix)
     VIMatrix44 view;
     VIMatrix44 inverse;
     VIMatrix44 place;
-    sceVu0CopyMatrix(view, camera.toCamera);
+    sceVu0CopyMatrix(view, camera.worldToView);
     Invert(inverse, view);
     sceVu0CopyMatrix(view, mScene->raster->GetModelView());
     place.Mul(view, inverse);
@@ -421,7 +329,7 @@ int VIEffectVolume::RenderGroundFog(VICamera &camera, VIMatrix44 &matrix)
     else
         raster->SetSolidFillUIAVGMaterial();
     VIMatrix44 transform;
-    PrepareBillboardTransform(camera.view, matrix, &transform);
+    PrepareBillboardTransform(camera.viewToWorld, matrix, &transform);
     VIVect3 world[4];
     VIVect3 local[4];
     float thickness = (1.0f - density) * 0.5f + 0.5f;
@@ -483,7 +391,7 @@ int VIEffectVolume::RenderDustStorm(VICamera &camera, VIMatrix44 &matrix)
     else
         raster->SetSolidFillUIAVGMaterial();
     VIMatrix44 transform;
-    PrepareBillboardTransform(camera.view, matrix, &transform);
+    PrepareBillboardTransform(camera.viewToWorld, matrix, &transform);
     VIVect3 world[4];
     VIVect3 local[4];
     VIVect3 at;
@@ -492,10 +400,10 @@ int VIEffectVolume::RenderDustStorm(VICamera &camera, VIMatrix44 &matrix)
         Dust &dust = dusts[i];
         if (dust.alive) {
             const VIVect3 *card = sDustCard[dust.card];
-            float shade = sinf(dust.age * dust.speed * PI) * thickness;
+            float shade = sinf(dust.age * dust.rate * PI) * thickness;
             at = dust.to;
             at -= dust.at;
-            at *= dust.age * dust.speed;
+            at *= dust.age * dust.rate;
             at += dust.at;
             local[0] = card[0];
             local[1] = card[1];

@@ -1,20 +1,8 @@
 // srs/VICollide: sweeping a sphere against a collision buffer, by buffer type.
 
+#include "vicollide.h"
+
 class VICollSphere;
-
-class VICollBuffer {
-public:
-    int unknown0[2];
-    int type;                       // 0x08
-};
-
-class VICollide {
-public:
-    int Collide(VICollSphere &sphere, VICollBuffer &buffer);
-    int CollideBufferV(VICollSphere &sphere, VICollBuffer &buffer);
-    int CollideBufferPackV(VICollSphere &sphere, VICollBuffer &buffer);
-    int CollideBufferPackVGF(VICollSphere &sphere, VICollBuffer &buffer);
-};
 
 int VICollide::Collide(VICollSphere &sphere, VICollBuffer &buffer)
 {

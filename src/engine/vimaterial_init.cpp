@@ -1,59 +1,17 @@
 // srs/VIMaterial: what a new material looks like, and what moves on its layers. The class is partial.
 #include "vimath.h"
 #include "vicolor.h"
+#include "viraster_class.h"
+#include "vimaterial.h"
+#include "viraster_types.h"
 
 class VIDictionary;
-
-class VIRaster {
-public:
-    int ShareSurface(int surface);
-    int ReleaseSurface(int surface, VIDictionary &dictionary);
-};
-
-enum VIMaterialWrapMode { VIWRAP_0, VIWRAP_1, VIWRAP_2, VIWRAP_3 };
-
-struct VIMaterialLayer {
-    int texture;                // 0x00: -1 for none
-    int flags;                  // 0x04: 6 for the wrap mode
-    VIColor32 color;            // 0x08
-    int blendMode;              // 0x0C
-    VIMatrix33 matrix;          // 0x10
-    float lodBias;              // 0x34
-    VIVect2 uvRate;             // 0x38: per second
-    VIVect2 uvOffset;           // 0x40
-    int f48;
-    int unknown4C;
-    long unknown50[8];          // 64-bit, as the addresses of a layer's fields show
-};
 
 struct VILink {
     VILink() { previous = 0; next = 0; }
 
     void *next;
     void *previous;
-};
-
-class VIMaterial {
-public:
-    VIMaterial();
-    int Init(int count);
-    int InitWireframe();
-    int InitSolidFill();
-    int SetLayerWrapMode(int layer, VIMaterialWrapMode mode);
-    int SetLayerTexture(int layer, int texture, VIRaster &raster, VIDictionary &dictionary);
-    int Process(long time);
-    int SetNumLayers(int count, VIRaster &raster, VIDictionary &dictionary);
-    int CopyLayer(int from, int to, VIRaster &raster, VIDictionary &dictionary);
-
-    VILink link;                // 0x00
-    int layerCount;             // 0x08
-    int flags;                  // 0x0C
-    VIColor32 emissive;         // 0x10
-    long lastTime;              // 0x18
-    int dirty;                  // 0x20
-    int f24;
-    int unknown28[2];
-    VIMaterialLayer layers[3];  // 0x30
 };
 
 VIMaterial::VIMaterial()
@@ -63,7 +21,7 @@ VIMaterial::VIMaterial()
     emissive.Set(0, 0, 0, 0);
     dirty = 1;
     lastTime = 0;
-    f24 = -1;
+    recent = -1;
 }
 
 int VIMaterial::Init(int count)
@@ -83,7 +41,7 @@ int VIMaterial::Init(int count)
         layers[i].matrix.Identity();
         layers[i].uvOffset.Set(0.0f, 0.0f);
         layers[i].uvRate.Set(0.0f, 0.0f);
-        layers[i].f48 = -1;
+        layers[i].key = -1;
         layers[i].lodBias = 0.8f;
     }
     return 0;
@@ -105,7 +63,7 @@ int VIMaterial::InitWireframe()
     layers[0].matrix.Identity();
     layers[0].uvOffset.Set(0.0f, 0.0f);
     layers[0].uvRate.Set(0.0f, 0.0f);
-    layers[0].f48 = -1;
+    layers[0].key = -1;
     layers[0].lodBias = 0.8f;
     return 0;
 }
@@ -126,7 +84,7 @@ int VIMaterial::InitSolidFill()
     layers[0].matrix.Identity();
     layers[0].uvOffset.Set(0.0f, 0.0f);
     layers[0].uvRate.Set(0.0f, 0.0f);
-    layers[0].f48 = -1;
+    layers[0].key = -1;
     layers[0].lodBias = 0.8f;
     return 0;
 }

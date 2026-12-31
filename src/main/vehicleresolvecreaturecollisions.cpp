@@ -1,39 +1,16 @@
-// Vehicle::resolveCreatureCollisions (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
+// Vehicle::resolveCreatureCollisions (unit main/Vehicle), on its own.
+#include "vehicle.h"
 #include "player.h"
-#include "list.h"
-#include "math3d.h"
 #include "vec.h"
 #include "vecptr.h"
 
 int iatan2(float y, float x);
-void objectUpdateInGrid(GameObject *o);
 int objectMoveWithWorldCollision(Point3 *pos, Point3 delta, float radius, int mode, Point3 *hit);
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 extern int objectIgnoreFlags;
 extern int frameNm;
 
-class VehicleBodySphere : public GameObject {
-public:
-    char pad4C[4];
-    float offset;               // 0x50: how far in front of the middle of the vehicle it sits
-};
-
-class Vehicle {
-public:
-    ListHead list00;
-    ListHead list04;
-    ListHead list08;
-    int flags;                  // 0x0C
-    Point3 pos;                 // 0x10
-    char pad01C[0x468 - 0x1C];
-    Point3 fwd;                 // 0x468
-    char pad474[0x838 - 0x474];
-    VehicleBodySphere *spheres[8];  // 0x838
-    ListHead hitList;           // 0x858
-    int sphereCount;            // 0x85C
-    Point3 getParticleVelocity(Point3 *at);
-    void resolveCreatureCollisions();
-};
+#include "container.h"
 
 static inline void findTouching(GameObject *o, GameObject **out, int max)
 {
@@ -71,9 +48,9 @@ void Vehicle::resolveCreatureCollisions()
     for (i = 0; i < sphereCount; i++) {
         VehicleBodySphere *s = spheres[i];
         if (s) {
-            s->pos.x = pos.x + fwd.x * s->offset;
-            s->pos.y = pos.y + fwd.y * s->offset;
-            s->pos.z = pos.z + fwd.z * s->offset;
+            s->pos.x = pos.x + orient.m[3] * s->along;
+            s->pos.y = pos.y + orient.m[4] * s->along;
+            s->pos.z = pos.z + orient.m[5] * s->along;
             objectUpdateInGrid(s);
         }
     }

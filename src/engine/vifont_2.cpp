@@ -1,14 +1,8 @@
 // srs/VIFont.
 #include "vidictionary.h"
+#include "vifont.h"
 
 extern "C" unsigned int VIHashResourceID(const char *name);
-
-
-class VIFont {
-public:
-    int FontLoaded(VIDictionary *dictionary);
-    static char sm_FontName[];
-};
 
 int VIFont::FontLoaded(VIDictionary *dictionary)
 {

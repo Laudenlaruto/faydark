@@ -1,17 +1,5 @@
 // The emitters of VIParticleSystem, by priority: VIMultiMap<float, VIEmitterEntry>.
-#include "vimap.h"
-
-class VIMatrix44 {
-public:
-    VIMatrix44(const VIMatrix44 &other);
-    ~VIMatrix44();
-    float m[4][4];
-} __attribute__((aligned(16)));
-
-struct VIEmitterEntry {
-    int unknown0, unknown4;
-    VIMatrix44 transform;
-};
+#include "viemitterquery.h"
 
 template int VIMultiMap<float, VIEmitterEntry>::Insert(const float &, const VIEmitterEntry &);
 template int VIMultiMap<float, VIEmitterEntry>::EraseFixup(int);

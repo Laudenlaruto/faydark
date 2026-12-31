@@ -5,7 +5,8 @@
 #include "player.h"
 #include "pad.h"
 
-class AutoProp : public GameObject {};      // only declared so that typeid() can name it
+#include "autoprop.h"
+      // only declared so that typeid() can name it
 
 extern int weaponToggleButton[4];
 extern int blockButton[4];
@@ -42,7 +43,6 @@ int atoi(const char *s);
 }
 
 void gameNetKick(int a);
-
 
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
@@ -87,7 +87,6 @@ extern int fadeIconY[][7];
 extern int abilityTable[5][4];          // per class: the starting attributes
 void playerRecomputeWeight(int p);
 void setupDefaultEquipment(int p);
-
 
 extern int spellButton1[4];
 extern int spellButtonUp[4];
@@ -151,7 +150,6 @@ void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, Animat
 
 inline Point3 pointAdd(Point3 *a, Point3 *b) { return Point3(a->x + b->x, a->y + b->y, a->z + b->z); }
 inline Point3 pointScale(Point3 *a, float s) { return Point3(a->x * s, a->y * s, a->z * s); }
-
 
 // Player::castNewStyle is in playercast.cpp: here its code changed with the text before it and with new names in the
 // shared headers.
@@ -1546,7 +1544,6 @@ void Player::playerBlockSparks(int kind)
         }
     }
 }
-
 
 struct GridPg {                 // one page of a screen's item grid
     item::description cell[9][75];

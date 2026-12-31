@@ -1,50 +1,8 @@
-// VICollBuffer: the bounding boxes of the strips, the groups and the whole buffer. The class is partial.
+// VICollBuffer: the bounding boxes of the strips, the groups and the whole buffer.
 #define VIBBOX_CTOR
 #include "vimath.h"
-
-enum VICollBufferType { COLLBUFFER_V, COLLBUFFER_PACKV, COLLBUFFER_VGF, COLLBUFFER_PACKVGF };
-
-struct VIVect3S16 {
-    short x, y, z;
-};
-
-class VICollBuffer {
-public:
-    struct Face {
-        int strips;             // 0x00
-        int vertices;           // 0x04
-        VIBBox box;             // 0x08
-    };
-
-    struct Strip {
-        short material;         // 0x00
-        short count;            // 0x02
-        VIBBox box;             // 0x04
-    };
-
-    struct VertexPackVGF {
-        VIVect3S16 at;          // 0x00
-        signed char group;      // 0x06
-        char flags;             // 0x07
-    };
-
-    int CalcBVolumes(int numGroups, VIVect3 *groups);
-
-    char pad0[8];
-    int type;                   // 0x08
-    int fC;
-    float scale;                // 0x10
-    VIBBox box;                 // 0x14
-    int numFaces;               // 0x2C
-    int stripsMax;              // 0x30
-    int numStrips;              // 0x34
-    int verticesMax;            // 0x38
-    int numVertices;            // 0x3C
-    int facesMax;               // 0x40
-    Face *faces;                // 0x44
-    Strip *strips;              // 0x48
-    void *vertices;             // 0x4C
-};
+#include "vipackedvect.h"
+#include "vicollide.h"
 
 int VICollBuffer::CalcBVolumes(int numGroups, VIVect3 *groups)
 {

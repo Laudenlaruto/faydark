@@ -1,17 +1,11 @@
 // srs/VISurface.
 
-class VISurface {
-public:
-    int Allocate();
-    char unknown0[0x134];
-    int size;
-    char *data;
-};
+#include "visurface.h"
 
 int VISurface::Allocate()
 {
     if (size) {
-        data = new char[size];
+        data = new unsigned char[size];
         if (!data)
             return -1;
     }

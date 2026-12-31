@@ -8,6 +8,7 @@
 #include "vimath.h"
 #include "vicolor.h"
 #include "vistring.h"
+#include "viraster_types.h"
 
 class VIRaster;
 class VIDictionary;
@@ -22,9 +23,9 @@ public:
 enum VIUICOLOR { VIUICOLOR_NORMAL, VIUICOLOR_SELECTED, VIUICOLOR_2, VIUICOLOR_3 };
 enum VIUISoundId { VIUISOUND_BACK = 8, VIUISOUND_NO = 9, VIUISOUND_KEY = 11, VIUISOUND_OK = 13, VIUISOUND_ALERT = 15 };
 enum VIMESSAGEPROMPT { VIMESSAGEPROMPT_NONE };
-enum VIAlphaBlendMode { VIALPHABLEND_NONE, VIALPHABLEND_3 = 3 };
 enum VIUITexId {};
 
+#ifndef VIFONT_H                // for the files that include vifont.h first
 class VIFont {
 public:
     void SetTextColor(const VIColor32 &color);
@@ -37,8 +38,9 @@ public:
     int DrawCenteredString(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text, int x, int y, unsigned int flags);
     int DrawCenteredString(VIRaster *raster, VIDictionary *dictionary, const char *text, int x, int y, unsigned int flags);
 
-    int unknown0[4];
+    VIColor32F color;           // 0x00
 };
+#endif
 
 // the eight textures of a frame, each with its flags
 struct VIUIFrameParam {
@@ -74,7 +76,9 @@ public:
     int BlitBar(const unsigned short *text, VIColor32F color, VIVect2I at, VIUITexId texture, VIUITexId ends, int width,
                 VIAlphaBlendMode mode, float alpha, unsigned int flags, int shadow);
     void FillRectangle(const VIVect2I *corners, const VIColor32F *color);
+    int DrawStringEx(const char *text, int x, int y, VIColor32F color, int shadow);
     int DrawStringEx(const unsigned short *text, int x, int y, VIColor32F color, int shadow);
+    int DrawCenteredStringEx(const char *text, int x, int y, VIColor32F color, unsigned int flags, int shadow);
     int DrawCenteredStringEx(const unsigned short *text, int x, int y, VIColor32F color, unsigned int flags, int shadow);
     unsigned short *GetString(int id) { return strings.GetString(id, language); }
 
@@ -164,7 +168,11 @@ public:
     float openAmount;           // 0x028
     float openDirection;        // 0x02C: 1 opening, -1 closing
     char title[256];            // 0x030
+#ifdef VIUIWINDOW_CTOR           // without the constructor every file would make one, and clear the colours in it
+    VIColor32F colors[3];       // 0x130
+#else
     VIPlainColor colors[3];     // 0x130
+#endif
     long tickStart;             // 0x160
     int frame;                  // 0x168: 0 to 2
     int unknown16C;

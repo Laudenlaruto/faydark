@@ -1,21 +1,12 @@
 // VIRaster: what is sent to the drawing hardware, and when. The class is partial.
 #include "vicontainers.h"
 #include "vimath.h"
-
-struct _sceDmaTag {
-    unsigned short count;       // 0x00: quadwords
-    unsigned char mark;
-    unsigned char id;           // 0x03
-    _sceDmaTag *next;           // 0x04
-    int p[2];                   // 0x08
-};
+#include "viraster_types.h"
+#include "viprimbuffer.h"
+#include "visurface.h"
+#include "viraster_class.h"
 
 // Sixteen bytes of what goes to the graphics chip.
-union VIPacketWord {
-    int i[4];
-    float f[4];
-    unsigned long l[2];
-};
 
 struct VIRasterDBuffer {
     long unknown0[60];
@@ -25,7 +16,7 @@ extern "C" {
 void FlushCache(int operation);
 int sceGsSyncV(int mode);
 void sceGsResetGraph(int mode, int interlace, int output, int field);
-void sceGsSwapDBuffDc(VIRasterDBuffer *buffers, int frame);
+void sceGsSwapDBuffDc(sceGsDBuffDc *buffers, int frame);
 }
 int VIEEDMASync(int channel);
 void VIEEDMASend(int channel, void *tag);
@@ -33,73 +24,6 @@ void VIEEDMASend(int channel, void *tag);
 extern char VIDMARasterMicrocode[];
 extern char VIDMABillboardMicrocode[];
 extern int D_011EDA84;
-
-class VIPrimBuffer {
-public:
-    ~VIPrimBuffer();
-
-    int unknown0[2];
-    int type;                   // 0x08
-    int unknownC;
-    int frame;                  // 0x10: when it was given back
-};
-
-class VISurface {
-public:
-    ~VISurface();
-
-    int unknown0[9];
-    int frame;                  // 0x24: when it was given back
-};
-
-class VIRaster {
-public:
-    int Flush();
-    int Flip();
-    int FlushDMABufferIfFull();
-    int UploadPreTrans(_sceDmaTag **tag);
-    int UploadRasterMicro(_sceDmaTag **tag);
-    int UploadBillboardMicro(_sceDmaTag **tag);
-    int ReleaseDeferred();
-    int BeginScene();
-    int EndScene();
-    int SetGSScissoring();
-    int DrawPrimBuffer(int index, int strip, float blend, unsigned int flags);
-    int DrawPrimBuffer(int index, int colors, int strip, unsigned int flags);
-    int DrawPrimBufferPackVU(int index, int strip, float blend, unsigned int flags);
-    int DrawPrimBufferPackVUNC(int index, int colors, int strip, unsigned int flags);
-
-    static VIRasterDBuffer DBuffer;
-    static int PreTransBuffer;
-    static int PrimBuffer1;
-    static int PrimBuffer2;
-
-    char pad0[0x45BC];
-    int f45BC;                  // 0x45BC
-    int f45C0;                  // 0x45C0
-    char pad45C4[0x45D8 - 0x45C4];
-    int frame;                  // 0x45D8
-    int building;               // 0x45DC
-    int lightsDirty;            // 0x45E0
-    int matrixDirty;            // 0x45E4
-    int preTranslated;          // 0x45E8
-    char pad45EC[0x49F8 - 0x45EC];
-    VIVect3 translations[32];   // 0x49F8
-    VIPool<VIPrimBuffer *> primBuffers;         // 0x4B78
-    VIList<VIPrimBuffer *> releasedPrimBuffers; // 0x4B90
-    char pad4B9C[0x4BCC - 0x4B9C];
-    VIList<VISurface *> releasedSurfaces;       // 0x4BCC
-    char pad4BD8[0x4C18 - 0x4BD8];
-    int f4C18;                  // 0x4C18
-    _sceDmaTag *dmaBuffers[2];  // 0x4C1C
-    _sceDmaTag *dmaTag;         // 0x4C24
-    _sceDmaTag *dmaStart;       // 0x4C28
-    int flushes;                // 0x4C2C
-    int flushState;             // 0x4C30
-    char pad4C34[0x4C4C - 0x4C34];
-    int microcode;              // 0x4C4C: 1 for the one that draws triangles, 2 for billboards
-    bool reset;                 // 0x4C50
-};
 
 int VIRaster::EndScene()
 {
@@ -118,15 +42,15 @@ int VIRaster::EndScene()
         flushState = 2;
     else
         flushState = 0;
-    f45C0 = 0;
-    f45BC = -1;
+    blitMode = 0;
+    blitSurface = -1;
     return ReleaseDeferred() < 0 ? -1 : 0;
 }
 
 int VIRaster::BeginScene()
 {
-    if (*(unsigned char *)&reset) {
-        *(unsigned char *)&reset = 0;
+    if (keepsPicture) {
+        keepsPicture = 0;
         sceGsResetGraph(0, 1, 2, 0);
         for (int i = 0; i < 3; i++) {
             sceGsSyncV(0);
@@ -167,7 +91,7 @@ int VIRaster::UploadPreTrans(_sceDmaTag **tag)
 {
     (*tag)->id = 0x10;
     (*tag)->next = 0;
-    VIPacketWord *word = (VIPacketWord *)(*tag + 1);
+    VIQWord *word = (VIQWord *)(*tag + 1);
     (*tag)->count = 33;
     *tag += 34;
     word->i[0] = 0;
@@ -189,7 +113,7 @@ int VIRaster::UploadPreTrans(_sceDmaTag **tag)
 int VIRaster::DrawPrimBuffer(int index, int strip, float blend, unsigned int flags)
 {
     VIPrimBuffer *buffer = primBuffers[index];
-    if (microcode != 1)
+    if (microcode != MICRO_RASTER)
         UploadRasterMicro(&dmaTag);
     if (buffer->type == 8)
         return DrawPrimBufferPackVU(index, strip, blend, flags);

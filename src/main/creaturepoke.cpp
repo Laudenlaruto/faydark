@@ -1,27 +1,7 @@
 // Creature::msg_poke (main/Creature), on its own with the few declarations it needs: in creature.cpp its code
 // changed with almost every new name in creature.h (8 bytes longer), which kept members out of that header.
 
-struct Point3 {
-    float x, y, z;
-};
-
-class GameObject {
-public:
-    char pad00[0x10];
-    Point3 pos;                 // 0x10
-    char pad1C[0x38 - 0x1C];
-    short heading;              // 0x38
-    char pad3A[0x3C - 0x3A];
-    char *findTagString(char *key, int index);
-    int findTagInt(char *key, int def);
-};
-
-class Creature : public GameObject {
-public:
-    char pad3C[0x37C - 0x3C];
-    int hasDialog;              // 0x37C
-    void msg_poke(int who);
-};
+#include "creature.h"
 
 struct PlayerSlot {             // one entry of player[] (0x5DB0 bytes)
     char pad0000[0x5570];

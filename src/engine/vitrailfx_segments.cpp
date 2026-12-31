@@ -1,36 +1,11 @@
-// srs/VITrailFx: the segments of a trail, and drawing them all. The classes are partial.
+// srs/VITrailFx: the segments of a trail, and drawing them all.
 #include "vicolor.h"
 #include "vilist.h"
+#include "vimath.h"
+#include "vitrailfx.h"
 
 class VIRaster;
 class VICamera;
-
-class VIVect3 {
-public:
-    VIVect3 &operator=(const VIVect3 &v) { x = v.x; y = v.y; z = v.z; return *this; }
-
-    float x, y, z;
-};
-
-class VITrailFx : public VILNode {
-public:
-    struct SEGMENT : public VILNode {
-            VIVect3 a, b;           // 0x10
-        VIColor32F colorA, colorB;  // 0x28
-        float age;              // 0x48
-    };
-
-    void ClearSegmentsForward(SEGMENT *first);
-    int AddSegment(const VIVect3 &a, const VIVect3 &b, const VIColor32F &color);
-    int AddSegment(const VIVect3 &a, const VIVect3 &b, const VIColor32F &colorA, const VIColor32F &colorB);
-    int Update(long now);
-    void Render(VIRaster &raster, VICamera &camera);
-
-    long time;                  // 0x10
-    float life;                 // 0x18
-    VILList segments;           // 0x1C
-    VILList unused;             // 0x28
-};
 
 int VITrailFx::AddSegment(const VIVect3 &a, const VIVect3 &b, const VIColor32F &color)
 {
@@ -38,10 +13,10 @@ int VITrailFx::AddSegment(const VIVect3 &a, const VIVect3 &b, const VIColor32F &
     while ((segment = (SEGMENT *)unused.RemHead()) == 0)
         ClearSegmentsForward((SEGMENT *)segments.tailPred);
     segments.AddHead(segment);
-    segment->a = a;
-    segment->b = b;
-    segment->colorA = color;
-    segment->colorB = color;
+    segment->edges[0] = a;
+    segment->edges[1] = b;
+    segment->colors[0] = color;
+    segment->colors[1] = color;
     segment->age = 0.0f;
     return 0;
 }
@@ -52,10 +27,10 @@ int VITrailFx::AddSegment(const VIVect3 &a, const VIVect3 &b, const VIColor32F &
     while ((segment = (SEGMENT *)unused.RemHead()) == 0)
         ClearSegmentsForward((SEGMENT *)segments.tailPred);
     segments.AddHead(segment);
-    segment->a = a;
-    segment->b = b;
-    segment->colorA = colorA;
-    segment->colorB = colorB;
+    segment->edges[0] = a;
+    segment->edges[1] = b;
+    segment->colors[0] = colorA;
+    segment->colors[1] = colorB;
     segment->age = 0.0f;
     return 0;
 }

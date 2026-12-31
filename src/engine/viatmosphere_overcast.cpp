@@ -1,25 +1,16 @@
-// srs/VIAtmosphere: how far the sky has clouded over. The class is partial.
+// srs/VIAtmosphere: how far the sky has clouded over.
 
-class VIAtmosphere {
-public:
-    float GetOvercastInterp();
-
-    char pad0[0x5EC];
-    int from;                   // 0x5EC
-    int to;                     // 0x5F0
-    char pad5F4[0x608 - 0x5F4];
-    float progress;             // 0x608
-};
+#include "viatmosphere.h"
 
 float VIAtmosphere::GetOvercastInterp()
 {
-    if (from == 0) {
-        if (to == 0)
+    if (stormy == 0) {
+        if (nextStormy == 0)
             return 0.0f;
-        if (to == 1)
-            return progress;
+        if (nextStormy == 1)
+            return blend;
     }
-    if (from == 1 && to == 0)
-        return 1.0f - progress;
+    if (stormy == 1 && nextStormy == 0)
+        return 1.0f - blend;
     return 1.0f;
 }

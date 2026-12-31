@@ -1,8 +1,4 @@
-// getPackChecksum (unit main/convertPointersToIndicies): checksum of the RAM slot's saved game, its entity records and the level
-// entity data.
-struct Camera {
-    int GetSaveFootPrint(void);
-};
+#include "net.h"
 
 struct PackRec {
     char name[0x14];

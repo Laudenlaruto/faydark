@@ -1,41 +1,7 @@
-// VIRaster: projections, the viewport and the fog. The class is partial.
+// VIRaster: projections, the viewport and the fog.
 #include "vimath.h"
 #include "vicolor.h"
-
-class VIRaster {
-public:
-    void Frustum(VIMatrix44 &m, float left, float right, float top, float bottom, float near, float far);
-    void Orthographic(VIMatrix44 &m, float left, float right, float top, float bottom, float near, float far);
-    int Viewport(int left, int top, int right, int bottom);
-    int SetFog(int mode, float start, float end, const VIColor32F &color);
-    int CalcClipToScreen();
-    int SetGSScissoring();
-    int SetFogRegisters();
-
-    char pad0[0x448C];
-    int fogMode;                // 0x448C
-    float fogStart;             // 0x4490
-    float fogEnd;               // 0x4494
-    VIColor32F fogColor;        // 0x4498
-    char pad44A8[0x4534 - 0x44A8];
-    int viewX;                  // 0x4534
-    int viewY;                  // 0x4538
-    int viewWidth;              // 0x453C
-    int viewHeight;             // 0x4540
-    float middleX;              // 0x4544
-    float middleY;              // 0x4548
-    float scaleX;               // 0x454C
-    float scaleY;               // 0x4550
-    int unknown4554[2];
-    float f455C;                // 0x455C
-    float f4560;                // 0x4560
-    int unknown4564[4];
-    float f4574;                // 0x4574
-    float f4578;                // 0x4578
-    char pad457C[0x45E0 - 0x457C];
-    int lightsDirty;            // 0x45E0
-    int matrixDirty;            // 0x45E4
-};
+#include "viraster_class.h"
 
 void VIRaster::Frustum(VIMatrix44 &m, float left, float right, float top, float bottom, float near, float far)
 {
@@ -87,8 +53,8 @@ int VIRaster::Viewport(int left, int top, int right, int bottom)
     middleY = viewHeight * 0.5f;
     scaleX = 1.0f / middleX;
     scaleY = 1.0f / middleY;
-    f4574 = 2048.0f - (f455C - (left + middleX));
-    f4578 = 2048.0f - (f4560 - (top + middleY));
+    offsetX = 2048.0f - (halfWidth - (left + middleX));
+    offsetY = 2048.0f - (halfHeight - (top + middleY));
     CalcClipToScreen();
     SetGSScissoring();
     lightsDirty = 1;

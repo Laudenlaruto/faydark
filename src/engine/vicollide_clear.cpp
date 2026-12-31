@@ -1,28 +1,9 @@
 // srs/VICollide: releasing every collision buffer.
 
-template <class T> class VIPool {
-public:
-    struct Slot { T item; int next, prev; };
-    int Add(const T &item);
-    int Begin() const;
-    int End() const;
-    int Clear();
-
-    int count, capacity;
-    Slot *slots;
-    int freeHead, head, tail;
-};
+#include "vicontainers.h"
+#include "vicollide.h"
 
 class VICollBuffer;
-
-class VICollide {
-public:
-    int Clear();
-    int ReleaseCollBuffer(int buffer);
-
-    char pad0[0x210];
-    VIPool<VICollBuffer *> buffers; // 0x210
-};
 
 int VICollide::Clear()
 {

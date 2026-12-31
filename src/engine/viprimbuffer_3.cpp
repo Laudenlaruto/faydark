@@ -1,18 +1,12 @@
 // srs/VIPrimBuffer.
 
-class VIPrimBuffer {
-public:
-    int Allocate();
-    char unknown0[0x64];
-    int size;
-    char *data;
-};
+#include "viprimbuffer.h"
 
 int VIPrimBuffer::Allocate()
 {
     if (size) {
-        data = new char[size];
-        if (!data)
+        memory = new char[size];
+        if (!memory)
             return -1;
     }
     return 0;

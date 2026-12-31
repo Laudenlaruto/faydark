@@ -1,27 +1,9 @@
-// VISimpleSprite: drawing, and queries. The classes are partial.
+// VISimpleSprite: drawing, and queries. VIScene is partial.
 #include "vimath.h"
-
-class VICamera;
-class VIQueryTriList;
-
-class VIMaterial {
-public:
-    int SetDither(int dither);
-};
-
-class VIRaster {
-public:
-    int DrawPrimBuffer(int buffer, int palette, unsigned int flags);
-    int DrawPrimBuffer(int buffer, int colors, int palette, unsigned int flags);
-    int GetMaterialPalSize(int palette);
-    VIMaterial *GetMaterialPalEntry(int palette, int index);
-};
-
-class VICollide {
-public:
-    void SetWorld(const VIMatrix44 &transform);
-    int QueryObj(const VIBBox &box, VIQueryTriList &list, int buffer);
-};
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "vicollide.h"
+#include "visimplesprite.h"
 
 class VIScene {
 public:
@@ -29,18 +11,6 @@ public:
 
     char pad0[19364];
     VICollide *collide;         // 0x4BA4
-};
-
-class VISimpleSprite {
-public:
-    int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
-    int QueryIntersection(const VIBBox &box, VIQueryTriList &list, const VIMatrix44 &transform, VIScene &scene);
-    int SetMaterialPalDither(int dither, VIRaster &raster);
-
-    char pad0[64];
-    int primBuffer;             // 0x40
-    int collBuffer;             // 0x44
-    int materialPal;            // 0x48
 };
 
 int VISimpleSprite::Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags)

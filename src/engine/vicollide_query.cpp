@@ -1,21 +1,9 @@
-// VICollide: Query, by the kind of buffer. The classes are partial.
+// VICollide: Query, by the kind of buffer.
+
+#include "vicollide.h"
 
 class VIBBox;
 class VIQueryTriList;
-
-class VICollBuffer {
-public:
-    int pad0[2];
-    int type;                   // 0x08
-};
-
-class VICollide {
-public:
-    int Query(const VIBBox &a, const VIBBox &b, VIQueryTriList &list, VICollBuffer &buffer);
-    int QueryBufferV(const VIBBox &a, const VIBBox &b, VIQueryTriList &list, VICollBuffer &buffer);
-    int QueryBufferPackV(const VIBBox &a, const VIBBox &b, VIQueryTriList &list, VICollBuffer &buffer);
-    int QueryBufferPackVGF(const VIBBox &a, const VIBBox &b, VIQueryTriList &list, VICollBuffer &buffer);
-};
 
 int VICollide::Query(const VIBBox &a, const VIBBox &b, VIQueryTriList &list, VICollBuffer &buffer)
 {

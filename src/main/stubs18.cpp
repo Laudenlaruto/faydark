@@ -17,23 +17,9 @@ extern "C" int DisableDmac(int ch);
 extern "C" int RemoveIntcHandler(int cause, int id);
 extern "C" int DisableIntc(int cause);
 
-struct Matrix34 {
-    float m[12];
-};
+#include "body.h"
 
-struct Matrix44 {
-    float m[16];
-};
-
-struct Point3 {
-    float x, y, z;
-};
-
-struct Box {
-    Point3 min;
-    Point3 max;
-};
-
+#include "light.h"
 
 void boxSetEmpty(Box *b)
 {
@@ -78,12 +64,6 @@ void boxAdd(Box *a, Point3 *p)
     if (p->z > a->max.z)
         a->max.z = p->z;
 }
-
-struct Quat {
-    float x, y, z, w;
-};
-
-inline float sqrtf(float v) { return __builtin_sqrtf(v); }
 
 int boxIntersects(Box *b, Point3 *p)
 {

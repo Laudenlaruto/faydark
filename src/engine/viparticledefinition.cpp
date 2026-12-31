@@ -1,27 +1,8 @@
 // srs/VIParticleDefinition.
 
-class VIMaterial {
-public:
-    int SetZTest(int test);
-    int SetZWrite(int write);
-};
-
-class VIRaster {
-public:
-    VIMaterial *Material(int index);
-};
-
-class VIParticleDefinition {
-public:
-    void SetZTest(bool test);
-    void SetZWrite(bool write);
-    char unknown0[0x2F0];
-    int zWrite;
-    int zTest;
-    char unknown2F8[0x304 - 0x2F8];
-    VIRaster *raster;
-    int material;
-};
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "viparticledefinition.h"
 
 void VIParticleDefinition::SetZTest(bool test)
 {

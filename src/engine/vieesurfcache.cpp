@@ -1,13 +1,6 @@
-// Small accessors of srs/VIEESurfCache. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VIEESurfCache.
 
-class VIEESurfCache {
-public:
-    int EnableDownloads(int a0);
-    int DebugVerify();
-
-    char pad0[0x10];
-    int f10;
-};
+#include "vieesurfcache.h"
 
 int VIEESurfCache::DebugVerify()
 {
@@ -16,6 +9,6 @@ int VIEESurfCache::DebugVerify()
 
 int VIEESurfCache::EnableDownloads(int a0)
 {
-    f10 = !a0;
+    hold = !a0;
     return 0;
 }

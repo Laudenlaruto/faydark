@@ -1,11 +1,6 @@
 // srs/VISurface.
 
-class VISurface {
-public:
-    int UnlockMipLevel(int level);
-    char unknown0[0x1C];
-    int locked;
-};
+#include "visurface.h"
 
 int VISurface::UnlockMipLevel(int level)
 {

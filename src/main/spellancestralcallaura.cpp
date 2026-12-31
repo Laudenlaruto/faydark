@@ -4,11 +4,7 @@
 #include "item.h"
 #include "vec.h"
 
-class Creature {
-public:
-    char pad00[0x10];
-    Point3 pos;                 // 0x10
-};
+#include "player.h"
 
 // The player skill, as far as a spell reads it: the vptr sits at 0x60.
 class Skill {
@@ -25,23 +21,6 @@ public:
     virtual void vfn8();
     virtual void vfn9();
     virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-};
-
-class Spell {
-public:
-    char rank;                  // 0x00
-    ListHead list04;
-    Skill *skill;               // 0x08
-    Creature *caster;           // 0x0C
-    int rand;                   // 0x10
-    virtual ~Spell();
-    virtual void run(Point3 p, short heading);
-    virtual void draw();
-};
-
-class SpellAncestralCall : public Spell {
-public:
-    int posInAura(Point3 *p, float *boost, float *unused);
 };
 
 float sqrtf(float x);

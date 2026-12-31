@@ -1,24 +1,4 @@
-// Vehicle::backupJustForces (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-struct Point3 {
-    float x, y, z;
-};
-
-class Vehicle {
-public:
-    char pad000[0x2A0];
-    float step;                 // 0x2A0
-    char pad2A4[0x4A4 - 0x2A4];
-    Point3 pos;                 // 0x4A4: stepped back by the force added since the last backup
-    Point3 spin;                // 0x4B0
-    char pad4BC[0x4C8 - 0x4BC];
-    Point3 inertia;             // 0x4C8
-    char pad4D4[0x7C8 - 0x4D4];
-    Point3 torqueAcc;           // 0x7C8
-    Point3 forceAcc;            // 0x7D4
-    char pad7E0[0x874 - 0x7E0];
-    int backedUp;               // 0x874
-    void backupJustForces();
-};
+#include "vehicle.h"
 
 static inline void scale(Point3 *out, Point3 *v, float k)
 {
@@ -40,12 +20,12 @@ void Vehicle::backupJustForces()
 {
     if (!backedUp) {
         Point3 d, f;
-        scale(&f, &forceAcc, step);
+        scale(&f, &forceAcc, invMass);
         scale(&d, &f, 0.016666666f);
-        sub(&pos, &d);
-        float tx = torqueAcc.x * inertia.x * 0.016666666f;
-        float ty = torqueAcc.y * inertia.y * 0.016666666f;
-        float tz = torqueAcc.z * inertia.z * 0.016666666f;
+        sub(&vel, &d);
+        float tx = torqueAcc.x * invInertia.x * 0.016666666f;
+        float ty = torqueAcc.y * invInertia.y * 0.016666666f;
+        float tz = torqueAcc.z * invInertia.z * 0.016666666f;
         forceAcc.z = torqueAcc.z = 0;
         torqueAcc.y = 0;
         torqueAcc.x = 0;

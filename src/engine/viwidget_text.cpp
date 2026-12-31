@@ -1,39 +1,7 @@
-// VIWidget: where its tick stands, and cutting a text to a width. The classes are partial.
-#include "vimath.h"
-#include "vistring.h"
-
-class VIRaster;
-class VIDictionary;
-
-class VIFont {
-public:
-    int GetStringWidth(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text);
-
-    int unknown0[4];
-};
-
-class VIUI {
-public:
-    char pad0[56];
-    VIFont font;                // 0x38
-    VIRaster *raster;           // 0x48
-    int f4C;
-    VIDictionary *dictionary;   // 0x50
-};
-
-enum VIWidgetType { WIDGET_NONE, WIDGET_BUTTON, WIDGET_EDIT, WIDGET_CHECKBOX, WIDGET_COMBO };
-
-class VIWidget {
-public:
-    VIVect2I TickPos(VIUI *ui) const;
-    unsigned short *FitString(VIUI *ui, const unsigned short *text, int width, int hidden);
-
-    VIWidgetType type;          // 0x00
-    unsigned short label[32];   // 0x04
-    VIVect2I location;          // 0x44
-    int f4C;
-    int f50;                    // 0x50: the end of the label if it is negative
-};
+// VIWidget: where its tick stands, and cutting a text to a width.
+#include "vifont.h"
+#include "viuiwindow.h"
+#include "viwidget.h"
 
 VIVect2I VIWidget::TickPos(VIUI *ui) const
 {
@@ -44,11 +12,11 @@ VIVect2I VIWidget::TickPos(VIUI *ui) const
     case WIDGET_EDIT:
     case WIDGET_CHECKBOX:
     case WIDGET_COMBO:
-        if (f50 < 0) {
+        if (labelEnd < 0) {
             int width = ui->font.GetStringWidth(ui->raster, ui->dictionary, label);
-            return VIVect2I(location.x + f50 - width, location.y) + offset;
+            return VIVect2I(location.x + labelEnd - width, location.y) + offset;
         }
-        return VIVect2I(f50, location.y) + offset;
+        return VIVect2I(labelEnd, location.y) + offset;
     default:
         return VIVect2I(0, 0);
     }

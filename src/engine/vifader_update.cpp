@@ -1,26 +1,12 @@
-// VIFader::Update: one step of the fade, and the black over the screen. The classes are partial.
+// VIFader::Update: one step of the fade, and the black over the screen.
 #define VIVECT2I_CTOR
 #include "vimath.h"
 #include "vicolor.h"
 #include "vitimer.h"
 #include "vifader.h"
+#include "viraster_class.h"
 
 class VIDictionary;
-
-class VIRaster {
-public:
-    void SetMaterial(int material);
-    int Begin2D();
-    int End2D();
-    int BeginTriStrip();
-    int EndTriStrip();
-    int Color(const VIColor32F &color);
-    int Vertex(const VIVect2I &at);
-
-    int unknown0[4437];
-    int width;                  // 0x4554
-    int height;                 // 0x4558
-};
 
 void VIFader::Update()
 {

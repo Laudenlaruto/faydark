@@ -1,6 +1,7 @@
-// VICameraEffect::Apply: where the camera is and looks while an effect has it. The class is partial.
+// VICameraEffect::Apply: where the camera is and looks while an effect has it.
 #define VIMATRIX44_CTOR
 #include "vimath.h"
+#include "vicameraeffect.h"
 
 extern "C" {
 float sinf(float angle);
@@ -8,20 +9,6 @@ float cosf(float angle);
 }
 
 #define PI 3.14159265f
-
-class VICameraEffect {
-public:
-    void Apply(VIVect3 &at, VIVect3 &direction);
-
-    int shake;                  // 0x00
-    int step;                   // 0x04
-    float strength;             // 0x08
-    int unknownC[2];
-    VIVect3 manualXyz;          // 0x14
-    VIVect3 manualHpr;          // 0x20
-    float progress;             // 0x2C
-    float speed;                // 0x30
-};
 
 extern int sShakeOffsetCount[];
 extern float sShakeOffset[][6];

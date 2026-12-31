@@ -1,13 +1,8 @@
 // srs/VICollBuffer.
 
-extern "C" float powf(float x, float y);
+#include "vicollide.h"
 
-class VICollBuffer {
-public:
-    int SetPacking(int packing);
-    char unknown0[0x10];
-    float scale;
-};
+extern "C" float powf(float x, float y);
 
 int VICollBuffer::SetPacking(int packing)
 {

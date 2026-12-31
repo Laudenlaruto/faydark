@@ -4,6 +4,7 @@
 #include "body.h"
 #include "player.h"
 #include "vehicle.h"
+#include "lavatractor.h"
 #include "vec.h"
 
 extern int frameNm;
@@ -14,6 +15,7 @@ struct Commander {
     GameObject *obj;            // 0xC
 };
 
+// (gameobject.h has the whole class; here this function is the one that brings out the destructor and type info.)
 class VehicleBodySphere : public GameObject {
 public:
     GameObject *owner;          // 0x4C
@@ -127,7 +129,6 @@ float Vehicle::rayHit(Point3 *pos, Point3 *unused, float scale, Point3 *out)
     return r;
 }
 
-
 int Vehicle::getClosestSeat(Point3 *p)
 {
     // NONMATCHING (54/56 aligned): retail loads D_00482270 before the loop test and fills the branch delay slot with `best = -1`.
@@ -168,7 +169,6 @@ void Vehicle::startGuessForce()
     clear(&guessTorque);
 }
 
-
 float Vehicle::getEngineTorque()
 {
     if (hold)
@@ -206,7 +206,6 @@ void Vehicle::RemoveNPCDriver(NPC *npc)
     npc->setState(0);
     npc->vehicle = 0;
 }
-
 
 void Vehicle::setMassAndIBody()
 {
@@ -272,7 +271,7 @@ int Vehicle::haveRoom()
 {
     if (seatsTaken >= seatCount)
         return 0;
-    if (f328 != 0.0f)
+    if (boardDelay != 0.0f)
         return 0;
     return 1;
 }
@@ -299,32 +298,14 @@ void *lumpFindResource(char *lump, char *name);
 void soundChangeSequenceVolume(int id, float v);
 void soundMakePersistant(int id);
 
-class LavaTractor {
-public:
-    char pad000[0x2E4];
-    float rpm;                  // 0x2E4
-    char pad2E8[0x3BC - 0x2E8];
-    int f3BC;                   // 0x3BC
-    char pad3C0[0x938 - 0x3C0];
-    int sound1;                 // 0x938
-    int sound2;                 // 0x93C
-    void eventActivate();
-    void eventGasOn();
-    void eventGasOff();
-    void eventCollisionWall(Point3 *vel, Point3 *normal);
-    void eventCurRPM();
-    void eventSteeringChange();
-    void eventDeActivate();
-};
-
 // Starts the idle and move loops; the move loop begins silent and both stay alive.
 void LavaTractor::eventActivate()
 {
-    sound1 = soundPlaySequence((AnimationHeader *)lumpFindResource("tractor.lmp", "lavatractor_idle.anm"), (GameObject *)this, 1.0f);
-    sound2 = soundPlaySequence((AnimationHeader *)lumpFindResource("tractor.lmp", "lavatractor_move.anm"), (GameObject *)this, 1.0f);
-    soundChangeSequenceVolume(sound2, 0.0f);
-    soundMakePersistant(sound1);
-    soundMakePersistant(sound2);
+    idleSound = soundPlaySequence((AnimationHeader *)lumpFindResource("tractor.lmp", "lavatractor_idle.anm"), (GameObject *)this, 1.0f);
+    moveSound = soundPlaySequence((AnimationHeader *)lumpFindResource("tractor.lmp", "lavatractor_move.anm"), (GameObject *)this, 1.0f);
+    soundChangeSequenceVolume(moveSound, 0.0f);
+    soundMakePersistant(idleSound);
+    soundMakePersistant(moveSound);
 }
 
 // Plays one of the three accelerate sounds.
@@ -364,10 +345,10 @@ void LavaTractor::eventCollisionWall(Point3 *vel, Point3 *normal)
 // Cross-fades the idle and move loops by the engine speed.
 void LavaTractor::eventCurRPM()
 {
-    if (f3BC == -1)
+    if (driver == -1)
         return;
-    soundChangeSequenceVolume(sound1, 1.0f - rpm);
-    soundChangeSequenceVolume(sound2, rpm);
+    soundChangeSequenceVolume(idleSound, 1.0f - throttle);
+    soundChangeSequenceVolume(moveSound, throttle);
 }
 
 // Plays one of the three wheel-turn sounds.
@@ -382,8 +363,8 @@ void LavaTractor::eventSteeringChange()
 }
 void LavaTractor::eventDeActivate()
 {
-    soundStopSound(sound1);
-    soundStopSound(sound2);
+    soundStopSound(idleSound);
+    soundStopSound(moveSound);
 }
 
 #include "webstrand.h"

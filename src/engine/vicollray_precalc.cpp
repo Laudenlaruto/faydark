@@ -1,51 +1,24 @@
-// What is computed once for a line: its direction and length. The classes are partial.
+// What is computed once for a line: its direction and length.
 #include "vimath.h"
-
-class VICollSphere {
-public:
-    int Precalc();
-
-    VIVect3 start;              // 0x00
-    VIVect3 end;                // 0x0C
-    VIVect3 delta;              // 0x18
-    VIVect3 direction;          // 0x24
-    float length;               // 0x30
-    float inverseLength;        // 0x34
-    int unknown38[8];
-    float radius;               // 0x58
-    float inverseRadius;        // 0x5C
-};
-
-class VIPickSegment {
-public:
-    int Precalc();
-
-    VIVect3 start;              // 0x00
-    VIVect3 end;                // 0x0C
-    VIVect3 delta;              // 0x18
-    VIVect3 direction;          // 0x24
-    float length;               // 0x30
-    float inverseLength;        // 0x34
-    float hit;                  // 0x38
-    int f3C;
-};
+#include "vicollide.h"
+#include "vipicksegment.h"
 
 int VICollSphere::Precalc()
 {
-    delta = end;
-    delta -= start;
-    direction = delta;
-    length = direction.Magnitude();
+    delta = p1;
+    delta -= p0;
+    dir = delta;
+    length = dir.Magnitude();
     if (length != 0.0f) {
-        inverseLength = 1.0f / length;
-        direction *= inverseLength;
+        invLength = 1.0f / length;
+        dir *= invLength;
     } else {
-        inverseLength = 0.0f;
+        invLength = 0.0f;
     }
     if (radius != 0.0f)
-        inverseRadius = 1.0f / radius;
+        invRadius = 1.0f / radius;
     else
-        inverseRadius = 0.0f;
+        invRadius = 0.0f;
     return 0;
 }
 
@@ -61,7 +34,7 @@ int VIPickSegment::Precalc()
     } else {
         inverseLength = 0.0f;
     }
-    f3C = -1;
-    hit = 1.0f;
+    hitMaterial = -1;
+    hitTime = 1.0f;
     return 0;
 }

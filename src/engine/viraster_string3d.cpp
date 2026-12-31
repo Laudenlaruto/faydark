@@ -1,118 +1,23 @@
-// VIRaster::DrawCenteredString for a place in the world: text around the point of the screen where it appears. The class is partial.
+// VIRaster::DrawCenteredString for a place in the world: text around the point of the screen where it appears.
 #define VIVECT4_PROJECT
 #include "vimath.h"
 #include "vicontainers.h"
 #include "vicolor.h"
-
-struct _sceDmaTag {
-    unsigned short count;       // 0x00: quadwords
-    unsigned char mark;
-    unsigned char id;           // 0x03
-    _sceDmaTag *next;           // 0x04
-    int p[2];
-};
-
-union VIVertexWord {
-    float f[4];
-    int i[4];
-};
+#include "viraster_types.h"
+#include "virfont.h"
+#define VIRASTER_INLINE_VERTICES
+#include "viraster.h"
 
 class VIRaster;
 
-class VIRFont {
-public:
-    int Cache(VIRaster &raster, const char *text, int size, int *letters);
-    int Cache(VIRaster &raster, const unsigned short *text, int size, int *letters);
-    int GetStringWidth(const char *text, int size);
-
-    struct Letter {
-        int unknown0[2];
-        unsigned short image;   // 0x08
-        unsigned char width;    // 0x0A
-    };
-    struct Image {
-        int unknown0[6];
-        VIVect2 uv[4];          // 0x18: the corners
-    };
-
-    int unknown0[4];
-    int material;               // 0x10
-    int height;                 // 0x14
-    int unknown18[10];
-    Letter *letters;            // 0x40
-    Image *images;              // 0x44
-};
-
-class VIRaster {
-public:
-    int DrawCenteredString(int font, const VIVect3 &at, const VIColor32F &newColor, const char *text);
-    int Store2D();
-    int Restore2D();
-    int AddMaterial(int material, _sceDmaTag **tag);
-    int UploadRasterMicro(_sceDmaTag **tag);
-    int UploadMatrices(_sceDmaTag **tag);
-    int CalcMatrices();
-    int Vertex(const VIVect3 &at);
-    int EndTriFan();
-    int BeginTriFan()
-    {
-        if (microcode != 1)
-            UploadRasterMicro(&dmaTag);
-        if (lightsDirty) {
-            CalcMatrices();
-            UploadMatrices(&dmaTag);
-        }
-        vertexCount = 0;
-        first = (VIVertexWord *)dmaTag;
-        building = 2;
-        first++;
-        vertex = first + 2;
-        return 0;
-    }
-    int Color(const VIColor32F &newColor)
-    {
-        color = newColor;
-        return 0;
-    }
-    int UV(const VIVect2 &newUV)
-    {
-        uv = newUV;
-        return 0;
-    }
-    // a point of the screen, z as the matrices left it
-    int Vertex(int x, int y, float z)
-    {
-        return Vertex(VIVect3((x - middleX + 0.5f) * scaleX, (y - middleY + 0.5f) * -scaleY, z));
-    }
-
-    int unknown0[3];
-    VIVect2 uv;                 // 0x000C
-    VIVect3 normal;             // 0x0014
-    VIColor32F color;           // 0x0020
-    int vertexCount;            // 0x0030
-    VIVertexWord *vertex;       // 0x0034
-    VIVertexWord *first;        // 0x0038
-    char pad3C[0x4544 - 0x3C];
-    float middleX;              // 0x4544
-    float middleY;              // 0x4548
-    float scaleX;               // 0x454C
-    float scaleY;               // 0x4550
-    int width;                  // 0x4554
-    int height;                 // 0x4558
-    char pad455C[0x45DC - 0x455C];
-    int building;               // 0x45DC
-    int lightsDirty;            // 0x45E0
-    int unknown45E4[2];
-    int letters[256];           // 0x45EC: of the text that is drawn
-    char pad49EC[0x4C24 - 0x49EC];
-    _sceDmaTag *dmaTag;         // 0x4C24
-    char pad4C28[0x4C34 - 0x4C28];
-    VIPool<VIRFont *> fonts;    // 0x4C34
-    int microcode;              // 0x4C4C
-};
-
 #define VIEW (*(VIMatrix44 *)0x70000000)
 #define SCREEN (*(VIMatrix44 *)0x70000040)
+
+// a point of the screen, z as the matrices left it
+inline int VIRaster::Vertex(int x, int y, float z)
+{
+    return Vertex(VIVect3((x - middleX + 0.5f) * scaleX, (y - middleY + 0.5f) * -scaleY, z));
+}
 
 int VIRaster::DrawCenteredString(int index, const VIVect3 &at, const VIColor32F &newColor, const char *text)
 {
@@ -143,7 +48,7 @@ int VIRaster::DrawCenteredString(int index, const VIVect3 &at, const VIColor32F 
     int length = 0;
     for (i = 0; i < count; i++) {
         letter = letters[i];
-        length += font->letters[letter].width + 1;
+        length += font->chars[letter].width + 1;
     }
     min = place;
     min[0] -= length >> 1;
@@ -153,16 +58,16 @@ int VIRaster::DrawCenteredString(int index, const VIVect3 &at, const VIColor32F 
     for (i = 0; i < count; i++) {
         BeginTriFan();
         letter = letters[i];
-        int image = font->letters[letter].image;
+        int image = font->chars[letter].slot;
         Color(newColor);
-        max[0] = min[0] + font->letters[letters[i]].width;
-        UV(font->images[image].uv[0]);
+        max[0] = min[0] + font->chars[letters[i]].width;
+        UV(font->slots[image].corners[0]);
         Vertex(min[0], min[1], point[2]);
-        UV(font->images[image].uv[1]);
+        UV(font->slots[image].corners[1]);
         Vertex(max[0], min[1], point[2]);
-        UV(font->images[image].uv[2]);
+        UV(font->slots[image].corners[2]);
         Vertex(max[0], max[1], point[2]);
-        UV(font->images[image].uv[3]);
+        UV(font->slots[image].corners[3]);
         Vertex(min[0], max[1], point[2]);
         EndTriFan();
         min[0] = max[0] + 1;

@@ -1,12 +1,9 @@
 // More one-line accessors (Camera, Vehicle, ...); they move into their units as those are decompiled.
 
+#define CATAPULT_CPP            // FireBomblet::detach in gameobject.h
 #include "select.h"
-
-struct Point3 {
-    float x, y, z;
-    Point3() {}
-    Point3(float a, float b, float c) : x(a), y(b), z(c) {}
-};
+#include "gameobject.h"
+#include "lavatractor.h"
 
 class Camera {
 public:
@@ -80,24 +77,8 @@ int Camera::GetToggle() { return toggle; }
 int Camera::GetMode() { return mode; }
 int Camera::GetTargetNum() { return targetNum; }
 
-class FireBomblet {
-public:
-    char pad000[0x9C];
-    char hold;                  // 0x9C
-    char pad9D[0xAC - 0x9D];
-    int owner;                  // 0xAC
-
-    void detach();
-    void setHold(int v);
-};
-
-void FireBomblet::detach() { owner = 0; }
+void FireBomblet::detach() { scorchCount = 0; }
 void FireBomblet::setHold(int v) { hold = v; }
-
-class LavaTractor {
-public:
-    void eventCollisionGround();
-};
 
 void LavaTractor::eventCollisionGround() {}
 
@@ -177,7 +158,6 @@ extern char language;
 extern Camera *gameCam;
 void hudResetFadeScreen(int a);
 int hudFadeScreen(int a);
-void *lumpLoad(char *name);
 void lightPushSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level);
 void engineAddTask(void (*task)(), int priority, char *name, int flags);
 void playerSelectionTask();

@@ -16,11 +16,7 @@ public:
     char pad00[0x7C];
     DiseaseBolt(short heading, int rank, Point3 at, GameObject *owner, Skill *skill);
 };
-class PoisonRain {
-public:
-    char pad00[0x6C];
-    PoisonRain(int rank, GameObject *owner, Point3 at, Skill *skill, AnimationHeader *anim);
-};
+#include "poisonrain.h"
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 

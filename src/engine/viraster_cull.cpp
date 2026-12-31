@@ -1,22 +1,7 @@
-// VIRaster: whether a line to pick things with misses a sphere or a box. The classes are partial.
+// VIRaster: whether a line to pick things with misses a sphere or a box.
 #include "vimath.h"
-
-class VIPickSegment {
-public:
-    VIVect3 start;              // 0x00
-    VIVect3 end;                // 0x0C
-    VIVect3 delta;              // 0x18
-    VIVect3 direction;          // 0x24
-    float length;               // 0x30
-    float inverseLength;        // 0x34
-    float hit;                  // 0x38
-};
-
-class VIRaster {
-public:
-    int Cull(VIPickSegment &segment, VISphere &sphere);
-    int Cull(VIPickSegment &segment, VIBBox &box);
-};
+#include "viraster_class.h"
+#include "vipicksegment.h"
 
 int VIRaster::Cull(VIPickSegment &segment, VISphere &sphere)
 {
@@ -31,7 +16,7 @@ int VIRaster::Cull(VIPickSegment &segment, VISphere &sphere)
             float d = b * b - c;
             if (d > 0.0f) {
                 float t = -(b + sqrtf(d)) * segment.inverseLength;
-                if (t < segment.hit)
+                if (t < segment.hitTime)
                     culled = 0;
             }
         }

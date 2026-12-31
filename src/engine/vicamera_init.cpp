@@ -1,28 +1,12 @@
-// VICamera::Init. The classes are partial.
+// VICamera::Init.
 #define VIMATRIX44_CTOR
 #include "vimath.h"
+#include "viraster_class.h"
+#include "vicamera.h"
 
 extern "C" float tanf(float angle);
 
 #define PI 3.14159265f
-
-class VIRaster {
-public:
-    void Frustum(VIMatrix44 &matrix, float left, float right, float bottom, float top, float nearClip, float farClip);
-};
-
-class VICamera {
-public:
-    int Init(VIRaster &raster, const VIVect3 &at, const VIVect3 &direction, float fov, float aspect, float nearClip, float farClip);
-    int CalcAxes(const VIVect3 &direction, VIVect3 &x, VIVect3 &y, VIVect3 &z);
-    int Update(const VIVect3 &at, VIVect3 &x, VIVect3 &y, VIVect3 &z, VIMatrix44 &matrix);
-
-    float nearClip;             // 0x00
-    float farClip;              // 0x04
-    VIVect3 direction;          // 0x08
-    float fov;                  // 0x14: from the top to the bottom, in degrees
-    float aspect;               // 0x18
-};
 
 int VICamera::Init(VIRaster &raster, const VIVect3 &at, const VIVect3 &direction, float newFov, float newAspect, float newNear, float newFar)
 {

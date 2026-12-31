@@ -2,19 +2,13 @@
 #include "vimath.h"
 #include "vitimer.h"
 #include "vidictionary.h"
+#include "viraster_class.h"
+#include "viraster_types.h"
 
 extern "C" {
 int rand();
 unsigned int VIHashResourceID(const char *name);
 }
-
-enum VIAlphaBlendMode { VIALPHABLEND_3 = 3 };
-
-class VIRaster {
-public:
-    int ReleaseSurface(int surface, VIDictionary &dictionary);
-    int Blit(int surface, unsigned int flags, const VIVect2I &at, const VIVect2I &from, const VIVect2I &size, VIAlphaBlendMode mode, float alpha);
-};
 
 struct VIFlockPath {
     float x, y, toX, toY;

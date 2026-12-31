@@ -1,26 +1,6 @@
-// VIUITextScroll::TextScroll: a line that moves when it is wider than the window. The classes are partial.
-#include "viuiwindow.h"
-
-class VIRaster {
-public:
-    int GetViewport(int &left, int &top, int &right, int &bottom) const;
-    int Viewport(int left, int top, int right, int bottom);
-};
-
-enum VIScrollStyle { SCROLL_ONE_WAY, SCROLL_BOTH_WAYS };
-
-class VIUITextScroll : public VIUIWindow {
-public:
-    void Turn(int frames, int to) { direction = to; wait = frames; }
-    int TextScroll(const unsigned short *text, const VIColor32F &color, int flags);
-
-    VIScrollStyle style;        // 0x170
-    int offset;                 // 0x174
-    int direction;              // 0x178
-    int wait;                   // 0x17C: frames until it turns
-    int visibleWidth;           // 0x180
-    int on;                     // 0x184
-};
+// VIUITextScroll::TextScroll: a line that moves when it is wider than the window.
+#include "viuitextscroll.h"
+#include "viraster_class.h"
 
 int VIUITextScroll::TextScroll(const unsigned short *text, const VIColor32F &color, int flags)
 {

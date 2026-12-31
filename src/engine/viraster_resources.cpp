@@ -1,100 +1,25 @@
-// VIRaster: its surfaces, materials, buffers and fonts, all together. The class is partial.
+// VIRaster: its surfaces, materials, buffers and fonts, all together.
 #include "vicontainers.h"
+#include "visurface.h"
+#include "vimaterial.h"
+#include "viprimbuffer.h"
+#include "virfont.h"
+#include "viraster_class.h"
+#include "vieesurfcache.h"
 
 extern "C" int printf(const char *format, ...);
-
-class VISurface {
-public:
-    ~VISurface();
-
-    int unknown0[77];
-    int size;                   // 0x134
-    int unknown138;
-};
-
-class VIMaterial {
-public:
-    int unknown0[120];
-};
-
-class VIPrimBuffer {
-public:
-    ~VIPrimBuffer();
-
-    int unknown0[25];
-    int size;                   // 0x64
-    int unknown68[2];
-};
-
-class VIColorBuffer {
-public:
-    ~VIColorBuffer();
-
-    int unknown0[12];
-    int size;                   // 0x30
-    int unknown34;
-};
-
-class VIMaterialPal {
-public:
-    int unknown0[2];
-    VIArray<int> entries;       // 0x08
-};
-
-class VIRFont {
-public:
-    ~VIRFont();
-
-    int unknown0[20];
-    int size;                   // 0x50
-    int unknown54;
-};
-
-struct VIRasterMaterialLRU {
-    int unknown0[4];
-};
-
-class VIEESurfCache {
-public:
-    int Clear();
-};
-extern VIEESurfCache SurfCache;
-
-class VIRaster {
-public:
-    int Clear();
-    int DebugResources();
-    int ClearDMADoubleBuffer();
-    int ClearMaterialLRU();
-
-    char pad0[0x45A4];
-    int defaultMaterials[6];    // 0x45A4
-    int f45BC;                  // 0x45BC
-    int f45C0;                  // 0x45C0
-    char pad45C4[0x4B78 - 0x45C4];
-    VIPool<VIPrimBuffer *> primBuffers;     // 0x4B78
-    VIList<VIPrimBuffer *> releasedPrimBuffers; // 0x4B90
-    VIPool<VIColorBuffer *> colorBuffers;   // 0x4B9C
-    VIPool<VISurface *> surfaces;           // 0x4BB4
-    VIList<VISurface *> releasedSurfaces;   // 0x4BCC
-    VIList<VIMaterial> materials;           // 0x4BD8
-    VIPool<VIMaterialPal *> materialPals;   // 0x4BE4
-    VIPool<VIRasterMaterialLRU> usedMaterials;  // 0x4BFC
-    char pad4C14[0x4C34 - 0x4C14];
-    VIPool<VIRFont *> fonts;                // 0x4C34
-};
 
 int VIRaster::Clear()
 {
     int i;
-    defaultMaterials[0] = -1;
-    defaultMaterials[1] = -1;
-    defaultMaterials[2] = -1;
-    defaultMaterials[3] = -1;
-    defaultMaterials[4] = -1;
-    defaultMaterials[5] = -1;
-    f45BC = -1;
-    f45C0 = 0;
+    solidFillMaterial = -1;
+    solidFillUIMaterial = -1;
+    solidFillUIAVGMaterial = -1;
+    wireframeMaterial = -1;
+    portalMaterial = -1;
+    blitMaterial = -1;
+    blitSurface = -1;
+    blitMode = 0;
     if (ClearDMADoubleBuffer() < 0)
         return -1;
     if (ClearMaterialLRU() < 0)
@@ -165,7 +90,7 @@ int VIRaster::DebugResources()
     printf("Material Palettes: %d\n", materialPals.Size());
     size = 0;
     for (i = materialPals.Begin(); i != materialPals.End(); i = materialPals.Next(i))
-        size += materialPals[i]->entries.size * sizeof(int);
+        size += materialPals[i]->materials.size * sizeof(int);
     size += materialPals.Size() * sizeof(VIMaterialPal);
     printf("Material Palette Allocations: %d\n", size);
     total += size;
@@ -176,9 +101,9 @@ int VIRaster::DebugResources()
         size += fonts[i]->size;
     printf("Font Allocations: %d\n", size);
     total += size;
-    printf("Material LRU Entries: %d\n", usedMaterials.Size());
-    size = usedMaterials.Size() * sizeof(VIPool<VIRasterMaterialLRU>::Slot);
-    size += usedMaterials.Size() * 848;
+    printf("Material LRU Entries: %d\n", recentMaterials.Size());
+    size = recentMaterials.Size() * sizeof(VIPool<VIRasterMaterialLRU>::Slot);
+    size += recentMaterials.Size() * 848;
     printf("Material LRU Allocations: %d\n", size);
     total += size;
     total += 0x12C000;

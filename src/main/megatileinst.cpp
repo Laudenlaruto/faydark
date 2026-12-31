@@ -1,7 +1,9 @@
 // Unit main/MegatileInst.
 #include "megatileinst.h"
 #include "swap.h"
-#include "vehicle.h"
+#include "math3d.h"
+#include "body.h"
+#include "list.h"
 #include "vec.h"
 
 // The megatiles that can follow under one name.
@@ -53,6 +55,7 @@ extern "C" unsigned int strlen(const char *);
 extern "C" void scePrintf(const char *, ...);
 
 extern unsigned int eRandState;
+void matRot(Matrix33 *m, int axis, short ang);
 
 struct Point2 {
     float x, y;

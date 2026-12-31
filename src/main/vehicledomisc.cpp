@@ -1,71 +1,16 @@
-// Vehicle::doMisc (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-#include "math3d.h"
+// Vehicle::doMisc (unit main/Vehicle), on its own.
+#include "vehicle.h"
 #include "vec.h"
 #include "vecptr.h"
 
-class GameObject {
-public:
-    int eRand();
-};
-struct ParticleDef;
 extern ParticleDef lavaSteamParticle;
 extern Point3 nullp;
 extern int frameNm;
-void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *angle, float f);
 
-class Wheel {
-public:
-    char pad000[0x188];
-    int f188;                   // 0x188
-};
-
-class Vehicle {
-public:
-    char pad000[0x10];
-    Point3 pos;                 // 0x10
-    char pad01C[0x29C - 0x1C];
-    float f29C;                 // 0x29C
-    char pad2A0[0x2E4 - 0x2A0];
-    float f2E4;                 // 0x2E4
-    char pad2E8[0x36C - 0x2E8];
-    float f36C;                 // 0x36C
-    float f370;                 // 0x370
-    char pad374[0x3BC - 0x374];
-    int driver;                 // 0x3BC
-    char pad3C0[0x3D0 - 0x3C0];
-    int seatCount;              // 0x3D0
-    char pad3D4[0x3D8 - 0x3D4];
-    int seatLoad[4];            // 0x3D8
-    int wheelCount;             // 0x3E8
-    char pad3EC[0x414 - 0x3EC];
-    int f414;                   // 0x414
-    char pad418[0x41C - 0x418];
-    Wheel *wheels[4];           // 0x41C
-    char pad42C[0x45C - 0x42C];
-    Matrix33 orient;            // 0x45C
-    char pad480[0x600 - 0x480];
-    Point3 local[4];            // 0x600
-    char pad630[0x72C - 0x630];
-    Point3 wheelVelocity[4];    // 0x72C
-    char pad75C[0x860 - 0x75C];
-    int f860;                   // 0x860
-    int f864;                   // 0x864
-    char pad868[0x878 - 0x868];
-    int smokeCount;             // 0x878
-    struct Smoke {
-        Point3 a;               // 0x87C
-        Point3 b;               // 0x888
-    } smoke[1];
-    void accumForceAndTorque(Point3 *at, Point3 *force, int a);
-    void getSeatPosition(int seat, Point3 *out);
-    Point3 getParticleVelocity(Point3 *at);
-    void doMisc();
-};
-
-static inline float randf(void *o) { return ((GameObject *)o)->eRand() * (1.0f / 65536.0f); }
+static inline float randf(GameObject *o) { return (int)o->eRand() * (1.0f / 65536.0f); }
 
 // A random point not further than 1 from the origin.
-static inline void randomInSphere(void *o, Point3 *r)
+static inline void randomInSphere(GameObject *o, Point3 *r)
 {
     do {
         r->x = randf(o) * 2.0f - 1.0f;
@@ -83,18 +28,18 @@ void Vehicle::doMisc()
     Point3 vel;
     Point3 rnd;
     Point3 pv;
-    if (!(f414 & 1)) {
+    if (!(floats & 1)) {
         force.x = 0.0f;
         force.y = 0.0f;
-        force.z = f29C * -10.0f;
+        force.z = mass * -10.0f;
         accumForceAndTorque(&nullp, &force, 0);
     }
-    if (!f860) {
+    if (!forced) {
         for (int i = 0; i < wheelCount; i++) {
-            if (wheels[i]->f188)
-                scaled(&force, &wheelVelocity[i], f370 * (1.0f / 39.0f) * f29C);
+            if (wheels[i]->inWater)
+                scaled(&force, &wheelVelocity[i], slideDrag * (1.0f / 39.0f) * mass);
             else
-                scaled(&force, &wheelVelocity[i], f36C * (1.0f / 39.0f) * f29C);
+                scaled(&force, &wheelVelocity[i], drag * (1.0f / 39.0f) * mass);
             accumForceAndTorque(&local[i], &force, 0);
         }
     }
@@ -109,25 +54,25 @@ void Vehicle::doMisc()
             seatLoad[i] = 0;
         }
     }
-    if (!smokeCount)
+    if (!stackCount)
         return;
-    if (driver == -1 && !f864)
+    if (driver == -1 && !locked)
         return;
     int on = 0;
     float rate = 0.0f;
-    if (f2E4 == 1.0f) {
+    if (throttle == 1.0f) {
         on = 1;
         rate = randf(this) * 50.0f + 10.0f;
-    } else if (f2E4 == 0.0f && frameNm % 7 == 0) {
+    } else if (throttle == 0.0f && frameNm % 7 == 0) {
         on = 1;
         rate = randf(this) * 25.0f + 5.0f;
     }
-    for (int i = 0; i < smokeCount; i++) {
-        if (!on || frameNm % smokeCount != i)
+    for (int i = 0; i < stackCount; i++) {
+        if (!on || frameNm % stackCount != i)
             continue;
-        matTransform(&at, &orient, &smoke[i].a);
+        matTransform(&at, &orient, &stacks[i].at);
         at += pos;
-        matTransform(&vel, &orient, &smoke[i].b);
+        matTransform(&vel, &orient, &stacks[i].dir);
         vel *= rate;
         randomInSphere(this, &rnd);
         rnd *= 4.0f;

@@ -1,39 +1,17 @@
 // VIUI::Blit.
 #include "vidictionary.h"
-
-class VIVect2I {
-public:
-    VIVect2I(const VIVect2I &v) : x(v.x), y(v.y) {}
-
-    int x;
-    int y;
-};
-
-enum VIAlphaBlendMode { VIALPHABLEND_NONE };
-
-class VIRaster {
-public:
-    void Blit(int index, unsigned int color, const VIVect2I &pos, VIAlphaBlendMode mode, float depth);
-};
-
-class VIUI {
-public:
-    int Blit(int id, VIVect2I pos, VIAlphaBlendMode mode, float depth, unsigned int color);
-
-    char pad0[0x48];
-    VIRaster *mRaster;
-    int f4C;
-    VIDictionary *mDictionary;
-};
+#include "viuiwindow.h"
+#include "viraster_class.h"
+#include "viraster_types.h"
 
 int VIUI::Blit(int id, VIVect2I pos, VIAlphaBlendMode mode, float depth, unsigned int color)
 {
     int index = -1;
     VIResourceType type;
 
-    if (!mDictionary->Find(id, type, index)) {
+    if (!dictionary->Find(id, type, index)) {
         return -1;
     }
-    mRaster->Blit(index, color, pos, mode, depth);
+    raster->Blit(index, color, pos, mode, depth);
     return 0;
 }
