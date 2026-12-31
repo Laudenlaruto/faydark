@@ -33,8 +33,8 @@ template <class T> struct FilePointer {
 template <class T> inline void FILE_RELOCATE(FilePointer<T> &p, const void *base) { p.at += (unsigned int)((const char *)base - gameMemory); }
 template <class T> inline int FILE_OFFSET(const FilePointer<T> &p) { return p.at; }
 
-template <class A, class B> inline __typeof__(A() + B()) LESSER(A a, B b) { return a < b ? a : b; }
-template <class A, class B> inline __typeof__(A() + B()) GREATER(A a, B b) { return a > b ? a : b; }
+#define LESSER(a, b) __extension__({ __typeof__((a) + (b)) x_ = (a), y_ = (b); x_ < y_ ? x_ : y_; })
+#define GREATER(a, b) __extension__({ __typeof__((a) + (b)) x_ = (a), y_ = (b); x_ > y_ ? x_ : y_; })
 template <class A, class B> inline A &TO_LESSER(A &a, B b) { if (b < a) a = b; return a; }
 template <class A, class B> inline A &TO_GREATER(A &a, B b) { if (b > a) a = b; return a; }
 

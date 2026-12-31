@@ -4981,3 +4981,5 @@ described.
 
 Comparing the C types with the disassembly showed 16 mistakes in config/data_words.txt: the values the two communication menus edit and four texts of the suffix table are addresses, a bit in
 RangerSkillTree is a number. The shifted build of this morning had these wrong. nativeList, languageMenu, D_00469D08 and D_0047AEA0 have their real types now.
+
+Later the same day gen.py could read more files: 1,649 variables, 527 of them with contents.

@@ -174,7 +174,7 @@ function render(d) {
   $("tiles").innerHTML = [
     tile("Stage", `${at + 1} <small>of ${s.stages.length}</small>`, `${esc(s.stages[at].title)}: ${done} of ${s.steps.length} steps done`),
     tile("Runs on the Mac", `${nf.format(s.running.functions)} <small>functions</small>`, esc(s.running.text)),
-    tile("Files that compile in 64-bit", pct(c.with_fixes / c.files), `${nf.format(c.with_fixes)} of ${nf.format(c.files)} with simple fixes, ${nf.format(c.as_is)} as they are`, c.with_fixes / c.files),
+    tile("Files that compile in 64-bit", pct(c.as_is / c.files), `${nf.format(c.as_is)} of ${nf.format(c.files)}, with the Mac's own compiler`, c.as_is / c.files),
     start ? tile("Class copies merged", nf.format(start - left), `of ${nf.format(start)}`, (start - left) / start) : "",
   ].join("");
   const list = (rows, numbers) => rows.map((x, i) => {
