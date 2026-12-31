@@ -36,6 +36,8 @@ int lifeTimes[4] = {11, 30, 60, 90};
 // The programs of the vector units, as they lie in the executable: everything between the two addresses of a part, and the names that the game has for places in it.
 extern "C" {
 alignas(16) char programsA[0x31F430 - 0x31B510], programsB[0x334760 - 0x333DF0 + 16];
+// The two pictures of the legal notice: a part of the executable of their own.
+alignas(128) char notices[0x118200];
 }
 #define PLACE_IN(name, part, offset) __asm__(".globl " PREFIX name "\n.set " PREFIX name ", " PREFIX part "+" offset);
 PLACE_IN("loadVU0Program", "programsA", "0")
@@ -44,6 +46,8 @@ PLACE_IN("vu1floorstart", "programsB", "0")
 PLACE_IN("vu1floorend", "programsB", "0x330")
 PLACE_IN("vu1mapend", "programsB", "0x660")
 PLACE_IN("vu1swooshend", "programsB", "0x970")
+PLACE_IN("ntsc_legallineTex", "notices", "0")
+PLACE_IN("ntsc_legallinebottomTex", "notices", "0x8C100")
 // Two names for places inside the saved game: the table of its levels, and their data.
 PLACE_IN("D_00839850", "ramSlot", "0x1B610")
 PLACE_IN("D_00839AD8", "ramSlot", "0x1B898")
@@ -257,7 +261,7 @@ bool load(const std::vector<unsigned char> &executable)
     functionsWithoutCode = 0;
     if (!read(executable))
         return false;
-    for (auto [to, from, size] : {std::tuple<char *, uint32_t, uint32_t>{programsA, 0x31B510, sizeof programsA}, {programsB, 0x333DF0, 0x970}}) {
+    for (auto [to, from, size] : {std::tuple<char *, uint32_t, uint32_t>{programsA, 0x31B510, sizeof programsA}, {programsB, 0x333DF0, 0x970}, {notices, 0x1E00000, sizeof notices}}) {
         const unsigned char *p = original(from, size);
         if (!p) {
             problems.push_back("the programs of the vector units are not in this executable");

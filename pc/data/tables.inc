@@ -1856,8 +1856,6 @@ TABLE(0x01228a40, 14, 1, 0x4, 0, "_ZN7VITimer9HandlerIDE")
 TABLE(0x01228a48, 12, 1, 0x8, 0, "_ZN7VITimer10SystemTimeE")
 TABLE(0x01228a50, 14, 1, 0x4, 0, "_ZN7VITimer9TimerModeE")
 TABLE(0x01228a54, 14, 1, 0x4, 0, "_ZN7VITimer5ReadyE")
-TABLE(0x01e00000, 18, 1, 0x40, 1, "ntsc_legallineTex")
-TABLE(0x01e8c100, 18, 1, 0x40, 1, "ntsc_legallinebottomTex")
 #endif
 
 // a second name for the same address

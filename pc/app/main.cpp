@@ -6,6 +6,7 @@
 //   --level NAME     goes into a level at once, without the menus
 //   --players N, --race N    with --level: how many play, and as what (0 to 9)
 //   For tests: --random N has somebody press everything (N: another one each time);
+//   --tour N goes through all levels of the story with the same players, N pictures each, from fight to fight, and nobody dies;
 //   --beside "60 Savepoint" puts the player beside the first object of that kind at picture 60; --frames N ends after N pictures, --shot FILE.png saves the last one, --also 100,200 others (FILE-100.png), --press "60 cross, 90 start, 120 up 30" presses buttons (picture, button, for how many pictures), --fast does not wait, --hidden shows no window,
 //   --sound FILE writes the sound (16 bits, two channels, 48 kHz, no header)
 #include "../data/data.h"
@@ -35,6 +36,12 @@
 extern char *gameMemory;
 extern char coreLoadingScreenRunning;
 int gameMain(int argc, char **argv);
+struct ActLevel { char *name; int size; };
+extern ActLevel *allActs[];
+extern int actLevelCount[], actCount, cheatInvulnerability;
+extern char levelName[];
+void newLevel(char *name);
+int memBiggestFreeBlock(), memTotalAllocations();
 
 namespace {
 SDL_Window *window;
@@ -47,6 +54,7 @@ std::vector<long> also;
 bool fast = false;
 FILE *recording = nullptr;
 struct Press { long from, to; unsigned buttons; };
+long tour = 0;                              // --tour
 long besidePicture = -1;                    // --beside
 char beside[64];
 unsigned randomSeed = 0;                    // --random: somebody who tries everything
@@ -252,6 +260,28 @@ void show(int fresh, int red, int green, int blue, bool black)
             printf("%d %s, ", k.second, k.first.c_str());
         printf("\n");
     }
+    if (tour && pictures > 200 && !levelName[0] && !coreLoadingScreenRunning) {
+        static long since = 200;
+        static int act = 0, number = -1;
+        static unsigned fight = 0;
+        cheatInvulnerability = 1;
+        if ((pictures - since) % 90 == 60) {
+            Spot s;
+            if (nextFight(&s, fight++))
+                movePlayer(&s);
+        }
+        if (pictures - since >= tour) {
+            since = pictures;
+            if (++number >= actLevelCount[act])
+                number = 0, act++;
+            printf("tour: %ld pictures, %d bytes used, largest free piece %d\n", pictures, memTotalAllocations(), memBiggestFreeBlock());
+            if (act >= actCount)
+                lastPicture = pictures;
+            else
+                printf("tour: act %d, %s\n", act + 1, allActs[act][number].name), newLevel(allActs[act][number].name);
+            fflush(stdout);
+        }
+    }
     if (pictures == besidePicture) {
         static Spot spot;
         static bool found;
@@ -332,6 +362,7 @@ int main(int argc, char **argv)
         else if (a == "--players") host_players = std::clamp(atoi(next), 1, 4), i++;
         else if (a == "--race") host_race = atoi(next), i++;
         else if (a == "--beside") sscanf(next, "%ld %63s", &besidePicture, beside), i++;
+        else if (a == "--tour") tour = atol(next), i++;
         else if (a == "--random") randomSeed = unsigned(atoi(next)), i++;
         else if (a == "--frames") lastPicture = atol(next), i++;
         else if (a == "--shot") shot = next, i++;
