@@ -6,6 +6,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <initializer_list>
+#include <utility>
 
 static const uint32_t HEAP = 0x900000, HEAP_SIZE = 0x1500000, TEXT = 0x1E20000;       // free memory of the PS2
 
@@ -34,6 +36,9 @@ int sceCdStRead(unsigned count, unsigned *to, unsigned, unsigned *error);
 uint32_t Original::need(const char *name) const
 {
     uint32_t at = ee.find(name);
+    // "x_00486A34": there are several called x, and the project's name says which
+    if (const size_t n = strlen(name); !at && n > 9 && name[n - 9] == '_' && strspn(name + n - 8, "0123456789ABCDEF") == 8)
+        at = uint32_t(strtoul(name + n - 8, nullptr, 16));
     if (!at)
         printf("%s is not in the executable\n", name), exit(1);
     return at;
@@ -65,9 +70,9 @@ void Original::lump(const char *name)
 Original::Original(const char *elf) : ee(elf)
 {
     ee.limit = 6000000000;
-    for (const char *n : {"sceSdRemote", "sceSdRemoteInit", "sceSifCallRpc", "sceSifCheckStatRpc", "sceSifInitRpc", "sceDmaReset", "sceDmaSend", "sceDmaSendN", "sceDmaSync", "sceGsResetPath", "sceGsSyncPath",
+    for (const char *n : {"sceSdRemote", "sceSdRemoteInit", "sceSifCallRpc", "sceSifCheckStatRpc", "sceSifInitRpc", "sceDmaReset", "sceDmaSync", "sceGsResetPath", "sceGsSyncPath",
                           "sceGsSyncV", "scePadGetState", "scePadRead", "scePadSetActDirect", "scePadSetActAlign", "scePadSetMainMode", "scePadInfoAct", "scePadInfoMode", "scePadInfoPressMode",
-                          "scePadEnterPressMode", "sceMcInit", "StartThread", "WakeupThread", "TerminateThread", "SignalSema", "AddIntcHandler", "AddDmacHandler", "EnableIntc", "EnableDmac",
+                          "scePadEnterPressMode", "sceMcInit", "SignalSema", "AddIntcHandler", "AddDmacHandler", "EnableIntc", "EnableDmac",
                           "FlushCache", "__malloc_lock", "__malloc_unlock", "PollSema", "_engineCheckStack__FPCci"})
         ee.instead(n, [](EE &e) { e.r[2].lo = 0; });
     for (const char *n : {"sceSdTransToIOP", "sceSifLoadModule", "sceSifSetDma", "scePadGetReqState", "scePadGetSlotMax", "DIntr", "EIntr"})
@@ -76,7 +81,47 @@ Original::Original(const char *elf) : ee(elf)
     ee.instead("sceSifBindRpc", [](EE &e) { e.at<int>(uint32_t(e.r[4].lo) + 0x24) = 1, e.r[2].lo = 0; });
     ee.instead("sceDmaGetChan", [](EE &e) { e.r[2].lo = 0x1E10000 + 0x100 * (e.r[4].lo & 15); });
         ee.instead("CreateSema", [this](EE &e) { e.r[2].lo = uint64_t(++semas); });
-    ee.instead("CreateThread", [this](EE &e) { e.r[2].lo = uint64_t(++threads); });
+    ee.instead("CreateThread", [this](EE &e) {
+        const uint32_t p = uint32_t(e.r[4].lo);                 // status, entry, stack, its size, ...
+        e.r[2].lo = uint64_t(++threads);
+        entries[threads] = e.at<uint32_t>(p + 4);
+        stacks[threads] = e.at<uint32_t>(p + 8) + e.at<uint32_t>(p + 12);
+    });
+    // Threads take turns: a thread runs when it is woken, until it sleeps. Only the one that unpacks textures is ever started, and only when somebody wants to see the picture.
+    ee.instead("StartThread", [this](EE &e) {
+        const int id = int(e.r[4].lo);
+        e.r[2].lo = uint64_t(id);
+        if (!draws || entries[id] != need("texDecompressThread__FPv"))
+            return;
+        EE::Thread &t = running[id];
+        memset(&t, 0, sizeof t);
+        t.vf[0][3] = 1;
+        t.r[4].lo = uint32_t(e.r[5].lo), t.r[28].lo = 0x4879F0, t.r[29].lo = stacks[id] - 0x40, t.r[31].lo = 0x10;
+        t.pc = entries[id], t.next = t.pc + 4;
+        e.wake(t);
+    });
+    ee.instead("WakeupThread", [this](EE &e) {
+        if (auto t = running.find(int(e.r[4].lo)); t != running.end())
+            e.wake(t->second);
+        e.r[2].lo = 0;
+    });
+    ee.instead("SleepThread", [](EE &e) { e.sleep(), e.r[2].lo = 0; });
+    ee.instead("TerminateThread", [this](EE &e) { running.erase(int(e.r[4].lo)), e.r[2].lo = 0; });
+    ee.instead("reloadDMA__Fi", [this](EE &e) {                             // sends the list to the graphics chip, in turns with its interrupts; -1 begins
+        if (draws && list && int(e.r[4].lo) == -1)
+            list();
+        e.r[2].lo = 1;
+    });
+    ee.instead("sceDmaSend", [this](EE &e) {
+        if (draws && send)
+            send(int(uint32_t(e.r[4].lo) >> 8 & 15), uint32_t(e.r[5].lo), 0);
+        e.r[2].lo = 0;
+    });
+    ee.instead("sceDmaSendN", [this](EE &e) {
+        if (draws && send)
+            send(int(uint32_t(e.r[4].lo) >> 8 & 15), uint32_t(e.r[5].lo), int(e.r[6].lo & 0xFFFF));
+        e.r[2].lo = 0;
+    });
     ee.instead("sceMcGetInfo", [this](EE &e) {
         for (int k = 6; k < 9; k++)
             if (uint32_t p = uint32_t(e.r[k].lo))
@@ -136,7 +181,22 @@ void Original::start()
     call("cdInit__Fv", {});
     call("emathInit__Fv", {});
     call("textureAllocateCacheBuffer__Fv", {});
-    call("textureInit__Fii", {0x200000, 0x200000});
+    // the graphics memory as engineInit() shares it out: the frame, twice what is shown, the reflections, the shadows, then textures (elsewhere the textures get half of it)
+    uint32_t place = 0;
+    if (draws)
+        for (auto [name, size] : std::initializer_list<std::pair<const char *, uint32_t>>{{"engineDrawBufferStartAddress", 1280 * 448 * 4}, {"displayBuffer1StartAddress", 640 * 224 * 4},
+                                 {"displayBuffer2StartAddress", 640 * 224 * 4}, {"engineEnvTexAddress", 0x10000}, {"engineShadowTexAddress", 0x1000}, {"textureBufferStartAddress_00486A34", 0}})
+            word(name) = place, place += size;
+    if (!draws)
+        place = 0x200000;
+    call("textureInit__Fii", {place, draws ? 0x400000 - place : 0x200000});
+    if (draws) {
+        // engineInit() asks for the channels itself
+        for (auto [name, channel] : {std::pair<const char *, uint32_t>{"dmaVif0_00486A40", 0}, {"dmaVif1_00486A44", 1}, {"dmaGif_00486A3C", 2}})
+            word(name) = 0x1E10000 + 0x100 * channel;
+        for (const char *n : {"drawInit__Fv", "initVIF__Fv", "initSupersample__Fv"})
+            call(n, {});
+    }
     for (const char *n : {"blockAllocInit__Fv", "listInit__Fv"})
         call(n, {});
     call("soundInit__Ff", {}, {1.0f});
@@ -190,4 +250,64 @@ std::string Original::line(uint32_t o)
     for (uint32_t tags = ee.at<uint32_t>(o + 0x2C); tags && ee.at<uint32_t>(tags); tags += 4)
         s += " |" + ee.text(ee.at<uint32_t>(tags));
     return s;
+}
+
+void Original::newGame(const std::string &level, int race, unsigned random)
+{
+    word("eRandState") = word("syncRandState") = random;
+    word("nmPlayers") = word("gameDifficulty") = 1;
+    call("playerInit__FiiPcScScScScT2", {0, uint64_t(race), text("Tester"), 0, 0, 0, 0, 0});
+    word("gamePlayersPresent") = 1;
+    auto task = [&](const char *function, int priority, const char *name, int flags) {
+        // the names of the tasks are kept: they lie behind one another
+        static uint32_t at = 0x1E21100;
+        strcpy(&ee.at<char>(at), name);
+        call("engineAddTask__FPFv_viPci", {need(function), uint64_t(priority), at, uint64_t(flags)});
+        at += 32;
+    };
+    task("worldRunWaterTask__Fv", 0, "runwater", 2);
+    call("inventoryInit__Fv", {});
+    task("gameSetObjectVis__Fv", 0, "gameSetObjectVis", 0);
+    task("plotRouteTask__Fv", 1000, "plotroute", 0);
+    task("gameMiscTaskSync__Fv", 1, "gameMiscSync", 0);
+    task("textMessageProcess__Fv", 123, "textMessageProcess", 0);
+    task("commProcess__Fv", 124, "commProcess", 0);
+    const uint32_t name = need("levelName");
+    ee.at<char>(need("coreLoadingScreenRunning")) = 1;
+    if (!draws)
+        word("gstart") = word("glistp") = LIST;
+    ee.at<char>(name + 0x51) = ee.at<char>(name + 0xF2) = 0;
+    strcpy(&ee.at<char>(name), level.c_str());
+    ee.at<signed char>(name + 0x50) = -1;
+    word("frameNm") = 0;
+    for (const char *n : {"startNewWorld__Fv", "scriptRun__Fv", "enumerateAlivePlayers__Fv", "P_Clear__Fv"})
+        call(n, {});
+    word("coreLoading") = 0;
+    ee.at<char>(need("coreLoadingScreenRunning")) = 0;
+    word("frameNm") = 0;
+    if (draws)
+        ee.at<char>(need("worldDrawEnable")) = 1;
+}
+
+void Original::play(const void *padBytes)
+{
+    const uint32_t PAD = 0x1E21300;
+    memcpy(&ee.at<char>(PAD), padBytes, 8);
+    if (!draws)
+        word("gstart") = word("glistp") = LIST;
+    call("padProcessData__FP3padP18padUnprocessedDataP12padStateData", {need("pad"), PAD, need("stateData")});
+    if (draws)
+        for (uint32_t i = 0; i < 4; i++)
+            ee.at<int>(need("pad") + i * 0x58 + 4) = 30;         // the controller answers, or a message covers the picture
+    call("coreGameStep__Fii", {1, 0});
+}
+
+// What gameLoop() does around the step, but for sending the list
+void Original::draw()
+{
+    call("engineRunTasks__Fii", {0, 1});
+    call("cdProcess__Fv", {});
+    call("texProcessLoad__Fi", {uint64_t(-1)});
+    call("picProcess__4itemv", {});
+    call("texProcessDecompress__Fv", {});
 }

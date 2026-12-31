@@ -88,36 +88,8 @@ int main(int argc, char **argv)
         return ee.error != nullptr;
     };
     ps2.start();
-    word("eRandState") = word("syncRandState") = random;
-    word("nmPlayers") = word("gameDifficulty") = 1;
-    ps2.call("playerInit__FiiPcScScScScT2", {0, uint64_t(race), ps2.text("Tester"), 0, 0, 0, 0, 0});
-    word("gamePlayersPresent") = 1;
-    auto task = [&](const char *function, int priority, const char *name, int flags) {
-        // the names of the tasks are kept: they lie behind one another
-        static uint32_t at = 0x1E21100;
-        strcpy(&ee.at<char>(at), name);
-        ps2.call("engineAddTask__FPFv_viPci", {ps2.need(function), uint64_t(priority), at, uint64_t(flags)});
-        at += 32;
-    };
-    task("worldRunWaterTask__Fv", 0, "runwater", 2);
-    ps2.call("inventoryInit__Fv", {});
-    task("gameSetObjectVis__Fv", 0, "gameSetObjectVis", 0);
-    task("plotRouteTask__Fv", 1000, "plotroute", 0);
-    task("gameMiscTaskSync__Fv", 1, "gameMiscSync", 0);
-    task("textMessageProcess__Fv", 123, "textMessageProcess", 0);
-    task("commProcess__Fv", 124, "commProcess", 0);
-    const uint32_t name = ps2.need("levelName"), PAD = 0x1E21300, LIST = 0x1E40000 + 0x80000;
-    ee.at<char>(ps2.need("coreLoadingScreenRunning")) = 1;
-    word("gstart") = word("glistp") = LIST;
-    ee.at<char>(name + 0x51) = ee.at<char>(name + 0xF2) = 0;
-    strcpy(&ee.at<char>(name), level.c_str());
-    ee.at<signed char>(name + 0x50) = -1;
-    word("frameNm") = 0;
-    for (const char *n : {"startNewWorld__Fv", "scriptRun__Fv", "enumerateAlivePlayers__Fv", "P_Clear__Fv"})
-        ps2.call(n, {});
-    word("coreLoading") = 0;
-    ee.at<char>(ps2.need("coreLoadingScreenRunning")) = 0;
-    word("frameNm") = 0;
+    ps2.newGame(level, race, random);
+    const uint32_t PAD = 0x1E21300, LIST = Original::LIST;
     if (failed("at the start"))
         return 1;
 

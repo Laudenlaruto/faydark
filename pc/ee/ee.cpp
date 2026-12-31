@@ -34,6 +34,7 @@ static std::unordered_map<std::string, uint32_t> names;      // of functions and
 EE::EE(const char *elf)
 {
     mem = (uint8_t *)calloc(1, 0x2000000);
+    memset(special, 0, sizeof special);
     FILE *fp = fopen(elf, "rb");
     if (!fp) { perror(elf); exit(1); }
     uint8_t h[52]; uint32_t ph, w[8]; uint16_t n;
@@ -88,7 +89,7 @@ uint32_t EE::find(const char *name) const
 
 void EE::call(uint32_t start, const uint64_t *ints, int nints, const float *floats, int nfloats)
 {
-    uint64_t saved = mode();
+    uint64_t saved = outside = mode();
     mode(FZ | RZ);
     memset(r, 0, sizeof r); memset(f, 0, sizeof f); memset(vf, 0, sizeof vf); memset(acc, 0, sizeof acc); memset(vuData, 0, sizeof vuData); memset(vi, 0, sizeof vi); vuI = 0;
     hi = lo = hi1 = lo1 = 0; cond = false; q = 0; error = 0; vf[0][3] = 1.0f;
@@ -97,7 +98,15 @@ void EE::call(uint32_t start, const uint64_t *ints, int nints, const float *floa
     r[28].lo = 0x4879F0; r[29].lo = 0x1F00000; r[31].lo = 0x10;     // 0x10: back out of the call
     pc = start;
     uint32_t next = pc + 4;
-    for (steps = 0; pc != 0x10 && !error; steps++) {
+    steps = 0;
+    go(next);
+    mode(saved);
+}
+
+void EE::go(uint32_t &next)
+{
+    const uint64_t saved = outside;
+    for (; pc != 0x10 && !error && !asleep; steps++) {
         if (steps > limit) { stop("too many steps"); break; }
         if (pc < 0x100000 && pc != 0x10) { stop("jump to nowhere"); break; }
         if (pc == 0x2DD640) { r[2].lo = 0; pc = (uint32_t)r[31].lo; next = pc + 4; continue; }     // DIntr: interrupts were off
@@ -129,7 +138,59 @@ void EE::call(uint32_t start, const uint64_t *ints, int nints, const float *floa
                 way += " < " + name(a), n++;
         fprintf(stderr, "  %s at %08x: %08x  %s\n", error, last, at<uint32_t>(last), way.c_str());
     }
+}
+
+// The memory that is not main memory. Nobody is behind the registers but what stored() does; a register reads as what was written last.
+uint8_t *EE::device(uint32_t a)
+{
+    if (a >> 28 == 7)
+        return special + (a & 0x3FFF);                                      // the scratchpad
+    if (a >> 24 == 0x11)
+        return special + 0x4000 + 0x10000 + (a & 0xFFFF);
+    if (a >> 24 == 0x12)
+        return special + 0x4000 + 0x20000 + (a & 0x1FFF);
+    return special + 0x4000 + (a & 0xFFFF);
+}
+
+void EE::stored(uint32_t a)
+{
+    if (a == 0x1000D000 && at<uint32_t>(a) & 0x100) {                       // from the scratchpad to memory, which is over at once
+        const uint32_t to = at<uint32_t>(0x1000D010), from = at<uint32_t>(0x1000D080), n = at<uint32_t>(0x1000D020) & 0xFFFF;
+        for (uint32_t i = 0; i < n * 16; i++)
+            at<uint8_t>(to + i) = at<uint8_t>(0x70000000 | ((from + i) & 0x3FFF));
+        at<uint32_t>(0x1000D010) = to + n * 16;
+        at<uint32_t>(0x1000D080) = from + n * 16;
+        at<uint32_t>(0x1000D020) = 0;
+        at<uint32_t>(a) &= ~0x100u;
+        status |= 1 << 8;
+    }
+    if (a == 0x1000E010)                                                    // a one written there clears the bit
+        status &= ~(at<uint32_t>(a) & 0x3FF);
+    at<uint32_t>(0x1000E010) = status;
+}
+
+void EE::wake(Thread &t)
+{
+    Thread me;
+    auto keep = [&](Thread &x) {
+        memcpy(x.r, r, sizeof r), memcpy(x.f, f, sizeof f), memcpy(x.vf, vf, sizeof vf), memcpy(x.acc, acc, sizeof acc), memcpy(x.vi, vi, sizeof vi);
+        x.hi = hi, x.lo = lo, x.hi1 = hi1, x.lo1 = lo1, x.q = q, x.cond = cond, x.pc = pc;
+    };
+    auto take = [&](const Thread &x) {
+        memcpy(r, x.r, sizeof r), memcpy(f, x.f, sizeof f), memcpy(vf, x.vf, sizeof vf), memcpy(acc, x.acc, sizeof acc), memcpy(vi, x.vi, sizeof vi);
+        hi = x.hi, lo = x.lo, hi1 = x.hi1, lo1 = x.lo1, q = x.q, cond = x.cond, pc = x.pc;
+    };
+    keep(me);
+    take(t);
+    uint32_t next = t.next;
+    const uint64_t saved = mode();
+    mode(FZ | RZ);
+    go(next);
     mode(saved);
+    t.next = next;
+    keep(t);
+    asleep = false;
+    take(me);
 }
 
 void EE::step(uint32_t op, uint32_t &next, bool &skip)
@@ -192,6 +253,8 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
         case 1: BR((int64_t)S >= 0, false);
         case 2: BR((int64_t)S < 0, true);
         case 3: BR((int64_t)S >= 0, true);
+        case 0x18: shift = ((uint32_t)S ^ op) & 15; return;         // mtsab
+        case 0x19: shift = (((uint32_t)S ^ op) & 7) * 2; return;    // mtsah
         }
         break;
     case 2: next = (pc & 0xF0000000) | (op & 0x3FFFFFF) << 2; return;
@@ -221,7 +284,7 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
     case 0x37: I(at<uint64_t>(ea));
     case 0x28: at<uint8_t>(ea) = (uint8_t)T; return;
     case 0x29: at<uint16_t>(ea) = (uint16_t)T; return;
-    case 0x2B: at<uint32_t>(ea) = (uint32_t)T; return;
+    case 0x2B: at<uint32_t>(ea) = (uint32_t)T; if (ea >> 28 == 1) stored(ea); return;
     case 0x3F: at<uint64_t>(ea) = T; return;
     case 0x1A: { int s = (ea & 7) * 8; uint64_t m = at<uint64_t>(ea & ~7u); I((T & ((1ull << (56 - s)) - 1)) | m << (56 - s)); }       // ldl
     case 0x1B: { int s = (ea & 7) * 8; uint64_t m = at<uint64_t>(ea & ~7u); I(s ? (T & ~(~0ull >> s)) | m >> s : m); }                  // ldr
@@ -235,8 +298,8 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
     case 0x1F: at<Reg>(ea & ~15u) = r[rt]; return;
     case 0x31: f[rt] = at<float>(ea); return;
     case 0x39: at<float>(ea) = f[rt]; return;
-    case 0x36: memcpy(vf[rt], mem + (ea & 0x1FFFFF0), 16); vf[0][0] = vf[0][1] = vf[0][2] = 0; vf[0][3] = 1; return;
-    case 0x3E: memcpy(mem + (ea & 0x1FFFFF0), vf[rt], 16); return;
+    case 0x36: memcpy(vf[rt], &at<uint8_t>(ea & ~15u), 16); vf[0][0] = vf[0][1] = vf[0][2] = 0; vf[0][3] = 1; return;
+    case 0x3E: memcpy(&at<uint8_t>(ea & ~15u), vf[rt], 16); return;
     case 0x1C:                                                      // the second multiplier, and multiply-add
         switch (op & 63) {
         case 0x00: { int64_t p = (int64_t)(int32_t)S * (int32_t)T + (int64_t)((hi << 32) | (uint32_t)lo); lo = SX(p); hi = SX(p >> 32); D(lo); }
@@ -260,13 +323,23 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
             if (rd) for (int i = 0; i < 4; i++) ((int32_t *)&r[rd])[i] = ((const int32_t *)&B)[i] >> sa;
             return;
         }
-        case 0x08: case 0x09: case 0x29: {                          // 128 bits at once: what the C library's string functions use
+        case 0x34: { const Reg B = r[rt]; if (rd) for (int i = 0; i < 8; i++) ((int16_t *)&r[rd])[i] = int16_t(((const uint16_t *)&B)[i] << (sa & 15)); return; }     // psllh
+        case 0x37: { const Reg B = r[rt]; if (rd) for (int i = 0; i < 8; i++) ((int16_t *)&r[rd])[i] = int16_t(((const int16_t *)&B)[i] >> (sa & 15)); return; }      // psrah
+        case 0x08: case 0x09: case 0x28: case 0x29: {                          // 128 bits at once: what the C library's string functions use
             const Reg A = r[rs], B = r[rt];
             Reg v = r[rd];
             uint8_t *o = (uint8_t *)&v;
             switch ((op & 63) << 8 | sa) {
             case 0x0801: for (int i = 0; i < 4; i++) ((uint32_t *)o)[i] = ((const uint32_t *)&A)[i] - ((const uint32_t *)&B)[i]; break;     // psubw
             case 0x0809: for (int i = 0; i < 16; i++) o[i] = ((const uint8_t *)&A)[i] - ((const uint8_t *)&B)[i]; break;                    // psubb
+            case 0x0802: for (int i = 0; i < 4; i++) ((uint32_t *)o)[i] = ((const int32_t *)&A)[i] > ((const int32_t *)&B)[i] ? ~0u : 0; break;             // pcgtw
+            case 0x0812: for (int i = 0; i < 2; i++) ((uint32_t *)o)[2 * i] = ((const uint32_t *)&B)[i], ((uint32_t *)o)[2 * i + 1] = ((const uint32_t *)&A)[i]; break;     // pextlw
+            case 0x081B: for (int i = 0; i < 8; i++) o[i] = ((const uint8_t *)&B)[2 * i], o[i + 8] = ((const uint8_t *)&A)[2 * i]; break;                   // ppacb
+            case 0x0814: case 0x0815: for (int i = 0; i < 8; i++) {                                                                                         // paddsh, psubsh
+                const int x = ((const int16_t *)&A)[i], y = ((const int16_t *)&B)[i], s = sa == 0x14 ? x + y : x - y;
+                ((int16_t *)o)[i] = int16_t(s > 32767 ? 32767 : s < -32768 ? -32768 : s);
+            } break;
+            case 0x281B: { uint8_t both[32]; memcpy(both, &B, 16), memcpy(both + 16, &A, 16); memcpy(o, both + (shift & 15), 16); } break;                    // qfsrv
             case 0x0816: for (int i = 0; i < 4; i++) ((uint32_t *)o)[i] = ((const uint16_t *)&B)[i] | uint32_t(((const uint16_t *)&A)[i]) << 16; break;     // pextlh
             case 0x0817: for (int i = 0; i < 4; i++) ((uint16_t *)o)[i] = ((const uint16_t *)&B)[2 * i], ((uint16_t *)o)[i + 4] = ((const uint16_t *)&A)[2 * i]; break;     // ppach
             case 0x090E: v = { B.lo, A.lo }; break;                                                                                         // pcpyld

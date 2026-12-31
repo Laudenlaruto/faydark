@@ -36,9 +36,27 @@ struct EE {
     void instead(const char *function, std::function<void(EE &)> what);
     std::string text(uint32_t a);               // the text at an address
     uint64_t limit = 2000000;   // instructions in one call
-    template <class T> T &at(uint32_t a) { return *(T *)(mem + (a & 0x1FFFFFF)); }
+    template <class T> T &at(uint32_t a) { return *(T *)(a >> 28 == 7 || a >> 28 == 1 ? device(a) : mem + (a & 0x1FFFFFF)); }
+    // A second thread: it runs from `start` when it is woken, until it sleeps (the functions of the system for that have to be hooked, see reference/original.cpp)
+    struct Thread {
+        Reg r[32];
+        uint64_t hi, lo, hi1, lo1;
+        float f[32], vf[32][4], acc[4], q;
+        uint32_t vi[16], pc, next;
+        bool cond, started;
+    };
+    void wake(Thread &t);
+    void sleep() { asleep = true; }             // from a hook: back to the one that woke it
 private:
     char *path;
+    bool asleep = false;
+    uint8_t special[0x4000 + 0x10000 + 0x10000 + 0x2000];        // the scratchpad, the registers of the devices, the memory of the vector units, the registers of the graphics chip
+    uint8_t *device(uint32_t a);
+    void stored(uint32_t a);                    // after a write to a device
+    void go(uint32_t &next);
+    uint32_t shift = 0;                         // the shift amount register, in bytes
+    uint32_t status = 0;                        // D_STAT
+    uint64_t outside = 0;                       // how the caller rounds
     std::unordered_map<uint32_t, std::function<void(EE &)>> hooks;
     void step(uint32_t op, uint32_t &next, bool &skip);
     void vu(uint32_t op);

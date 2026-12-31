@@ -5039,3 +5039,13 @@ HateProjectile and LavaBomb had no msg_run (the headers show it to one file only
 A long run: 3,000 frames of fighting in each level, 174,000 in all, 1,166 hits, 78 deaths, 2,461 hits on the player: no difference.
 
 Not the same on purpose: lights that flicker with the address of their object. waterStep() is assembly without C; it only moves water that is drawn.
+
+## 2026-12-31: the first pictures
+
+pc/graphics carries out the game's drawing lists: DMA chains, VIF1, all VU1 programs, the GIF and the GS with its memory. Fed with the lists of the original, which plays and draws in pc/ee (now with the scratchpad,
+the devices' registers and a second thread for unpacking textures), it shows the levels as the PS2 does: 99,360 triangles for kelethin, no unknown code or register in ten levels.
+
+What was easy to miss: the texture coordinates of a mesh come behind the code that starts its program, so a program may run only when the next one starts; the constant I counts from the next instruction on; the light
+that all colours start from is written into the VU1's memory by the processor, not by a list.
+
+waterStep(), the one routine that existed only in the PS2's assembly, is C++ now for the port (pc/platform/water.cpp): 1,200 steps on random water, none different.
