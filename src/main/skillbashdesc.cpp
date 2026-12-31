@@ -7,10 +7,10 @@
 void SkillBash::getRankDescription(unsigned short *buf, int level)
 {
     int lo, hi;
-    getRange(0.2f, 0, level, 0, &lo, &hi);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    int d = getRankValue(3, level);
+    getRampDamage(0, level, 0.2f, 0, &lo, &hi);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
+    int d = evaluateRampAtRank(3, level);
     if (d == 1)
         usprintf(buf, textGetString("bash_rankdesc1"), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
     else

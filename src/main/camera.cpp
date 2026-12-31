@@ -13,106 +13,10 @@ static inline float minF(float a, float b)
     return r;
 }
 
-class GameObject;
-class Camera {
-public:
-    Point3 swoopFrom;                   // 0x00
-    Point3 swoopTo;                     // 0x0C
-    Point3 target;                      // 0x18: what the camera looks at
-    Point3 pos;                         // 0x24: the target as eased
-    char pad30[4];
-    int mode;                           // 0x34
-    int f38;                            // 0x38
-    int f3C;                            // 0x3C
-    int f40;                            // 0x40
-    int f44;                            // 0x44
-    int f48;                            // 0x48
-    int f4C;                            // 0x4C
-    int f50;                            // 0x50
-    int zoomLevel;                      // 0x54
-    int prevZoomLevel;                  // 0x58
-    int f5C;                            // 0x5C
-    int f60;                            // 0x60
-    int f64;                            // 0x64
-    short yaw;                          // 0x68
-    short curPitch;                     // 0x6A
-    short levelPitch[3];                // 0x6C: the pitch of each zoom level
-    short clearPitch;                   // 0x72: the pitch at which nothing hides the players
-    short pitch;                        // 0x74
-    short swoopFromYaw;                 // 0x76
-    short swoopToYaw;                   // 0x78
-    short swoopToPitch;                 // 0x7A
-    short swoopFromPitch;               // 0x7C
-    short zoomSteps[6];                 // 0x7E
-    short targetYaw;                    // 0x8A
-    float zoomDist;                     // 0x8C
-    float zoomMag;                      // 0x90: how far the camera is zoomed, 0..1
-    char pad94[4];
-    float f98;                          // 0x98
-    float f9C;                          // 0x9C
-    float fA0;                          // 0xA0
-    float fA4;                          // 0xA4
-    float swoopTime;                    // 0xA8: how far the dialog swoop is, 0..1
-    float swoopEase;                    // 0xAC: how much it slows down on the way
-    float levelDist[3];                 // 0xB0
-    float levelOther[3];                // 0xBC
-    float fC8;                          // 0xC8
-    float fCC;                          // 0xCC
-    float fD0;                          // 0xD0
-    float fD4;                          // 0xD4
-    float fD8;                          // 0xD8
-    float maxRise[3];                   // 0xDC: the fastest the pitch may rise at each zoom level
-    float maxFall[3];                   // 0xE8
-    char padF4[0xFC - 0xF4];
-    float fFC;                          // 0xFC
-    char hidden[4][4][6];               // 0x100: per player, direction and pitch step, whether something is in the way
-    signed char f160;                   // 0x160
-    signed char netCamPlayer;           // 0x161: the player the network camera follows
-    short savedYaw;                     // 0x162
-    short savedPitch;                   // 0x164
-    char pad166[2];
-    float savedZoom;                    // 0x168
-    char f16C;                          // 0x16C
-    char f16D;                          // 0x16D
-    signed char f16E;                   // 0x16E: local players alive when the view was last set up
-    char pad16F[1];
-    float savedPos[3];                  // 0x170
-
-    Camera();
-    int AdvanceDialogSwoop(int n, float *out);
-    short GetYaw();
-    short GetPitch();
-    float GetZoomDistance();
-    void Reset(int a, int b);
-    void Push();
-    int Save(char *p);
-    int Load(char *p);
-    void Update();
-    void doDebugCam();
-    int obtainTarget(Point3 *out);
-    void doUserYaw();
-    void doAutoPitch();
-    void StartDialogSwoop(GameObject *obj, int flip);
-    void playerCountChanged();
-    void doNormalCam();
-    void checkYawReset();
-    int determineBestController();
-    void doUserZoom();
-    void SetMaxHeight(float h);
-    void SetPitchAtLevel(int level, int p);
-    void doInnorukCam();
-    void Pop();
-    void SetMode(int mode);
-    void SetYaw(int v);
-    void SetPitch(int v);
-    void SetZoomDistance(float d);
-    void DisableZooming();
-    void ChangeNetCam(int dir);
-    void SetDistanceAtLevel(int level, float d);
-    void BuildMatrix(float x, float y, float z, Point3 *out);
-    int clampZoomMag();
-    void enforceMaxSpeed(Point3 *v);
-};
+#include "camera.h"
+#include "playergold.h"
+#include "playerclass.h"
+#include "pad.h"
 
 #include "map.h"
 
@@ -132,8 +36,6 @@ void Camera::SetMode(int newMode)
     mode = newMode;
 }
 
-extern float worldCameraPos[];
-extern float worldCameraMatrix[];
 class GameObject;
 void objectFindObject(char *name, GameObject **out, int n);
 float icos(int a);
@@ -143,28 +45,25 @@ extern int frameNm;
 // Cutscene camera on the "InnoruukB" object: sways the angles and aims at it, then backs off along the view axis.
 void Camera::doInnorukCam()
 {
-    struct {
-        float *p;
-        char pad[0x2c];
-    } buf;
+    GameObject *found[10];
     float v[3];
     float t;
     int x;
-    objectFindObject("InnoruukB", (GameObject **)&buf, 10);
-    if (buf.p != 0) {
+    objectFindObject("InnoruukB", found, 10);
+    if (found[0] != 0) {
         t = icos((frameNm * 0x50) % 0x10000);
         curPitch = (int)(t * 1447.0f + 8725.0f);
         x = yaw;
         x += 0x21;
         yaw = x;
-        v[0] = worldCameraPos[0] + (buf.p[4] - worldCameraPos[0]);
-        v[1] = worldCameraPos[1] + (buf.p[5] - worldCameraPos[1]);
-        v[2] = worldCameraPos[2] + ((buf.p[6] + 131.0f) - worldCameraPos[2]);
+        v[0] = worldCameraPos.x + (found[0]->pos.x - worldCameraPos.x);
+        v[1] = worldCameraPos.y + (found[0]->pos.y - worldCameraPos.y);
+        v[2] = worldCameraPos.z + ((found[0]->pos.z + 131.0f) - worldCameraPos.z);
         BuildMatrix(v[0], v[1], v[2], 0);
         t = isin((frameNm * 0x51) % 0x10000) * 94.0f + 279.0f;
-        v[0] = v[0] - t * worldCameraMatrix[2];
-        v[1] = v[1] - t * worldCameraMatrix[5];
-        v[2] = v[2] - t * worldCameraMatrix[8];
+        v[0] = v[0] - t * worldCameraMatrix.m[2];
+        v[1] = v[1] - t * worldCameraMatrix.m[5];
+        v[2] = v[2] - t * worldCameraMatrix.m[8];
         BuildMatrix(v[0], v[1], v[2], 0);
     }
 }
@@ -176,22 +75,21 @@ short lerpShortRot(short, short, float, float, float);
 // eased progress in *out.
 int Camera::AdvanceDialogSwoop(int n, float *out)
 {
-    float *f = (float *)this;
     float t, s;
-    if (n > 0 && f[42] == 1.0f)
+    if (n > 0 && swoopTime == 1.0f)
         return 1;
-    if (n < 0 && f[42] == 0.0f)
+    if (n < 0 && swoopTime == 0.0f)
         return 1;
     s = 1.0f / (float)n;
-    f[42] = f[42] + (s - s * f[43] * 0.75f);
-    if (f[42] > 1.0f)
-        f[42] = 1.0f;
-    if (f[42] < 0.0f)
-        f[42] = 0.0f;
-    t = evalHermite(f[42], 0.0f, 1.0f, 0.0f, 0.0f);
-    curPitch = lerpShortRot(((short *)this)[0x7C / 2], ((short *)this)[0x7A / 2], t * t * t, -1.0f, -1.0f);
-    yaw = lerpShortRot(((short *)this)[0x76 / 2], ((short *)this)[0x78 / 2], t, -1.0f, -1.0f);
-    BuildMatrix(f[0] + (f[3] - f[0]) * t, f[1] + (f[4] - f[1]) * t, f[2] + (f[5] - f[2]) * t, 0);
+    swoopTime = swoopTime + (s - s * swoopEase * 0.75f);
+    if (swoopTime > 1.0f)
+        swoopTime = 1.0f;
+    if (swoopTime < 0.0f)
+        swoopTime = 0.0f;
+    t = evalHermite(swoopTime, 0.0f, 1.0f, 0.0f, 0.0f);
+    curPitch = lerpShortRot(swoopFromPitch, swoopToPitch, t * t * t, -1.0f, -1.0f);
+    yaw = lerpShortRot(swoopFromYaw, swoopToYaw, t, -1.0f, -1.0f);
+    BuildMatrix(swoopFrom.x + (swoopTo.x - swoopFrom.x) * t, swoopFrom.y + (swoopTo.y - swoopFrom.y) * t, swoopFrom.z + (swoopTo.z - swoopFrom.z) * t, 0);
     if (out)
         *out = t;
     return 0;
@@ -215,16 +113,15 @@ void Camera::Push()
 {
     savedYaw = GetYaw();
     savedPitch = GetPitch();
-    savedPos[0] = worldCameraPos[0];
-    savedPos[1] = worldCameraPos[1];
-    savedPos[2] = worldCameraPos[2];
+    savedPos[0] = worldCameraPos.x;
+    savedPos[1] = worldCameraPos.y;
+    savedPos[2] = worldCameraPos.z;
     savedZoom = GetZoomDistance();
     SetMode(0);
 }
 
 extern int gameNoDraw;
 extern int gameControlPaused;
-extern int world;
 extern int coreLoading;
 extern signed char hudNetWaiting;
 extern signed char hudDisplayNetCamToggle;
@@ -267,11 +164,11 @@ int Camera::Save(char *p)
     unsigned char *src = (unsigned char *)hidden;
     int i, j, k;
     short h;
-    *(float *)p = worldCameraPos[0], p += 4;
-    *(float *)p = worldCameraPos[1], p += 4;
-    *(float *)p = worldCameraPos[2], p += 4;
+    *(float *)p = worldCameraPos.x, p += 4;
+    *(float *)p = worldCameraPos.y, p += 4;
+    *(float *)p = worldCameraPos.z, p += 4;
     for (i = 0, k = 0; i < 4; i++, k += 2) {
-        float *q = worldCameraMatrix + (k + i);
+        float *q = worldCameraMatrix.m + (k + i);
         for (j = 3; j >= 0; j--) {
             *(float *)p = *q++, p += 4;
         }
@@ -298,14 +195,14 @@ int Camera::Load(char *p)
     char *dst = (char *)hidden;
     Reset(1, 0);
     p += 4;
-    worldCameraPos[0] = *(float *)(p - 4);
+    worldCameraPos.x = *(float *)(p - 4);
     p += 4;
-    worldCameraPos[1] = *(float *)(p - 4);
+    worldCameraPos.y = *(float *)(p - 4);
     p += 4;
-    worldCameraPos[2] = *(float *)(p - 4);
+    worldCameraPos.z = *(float *)(p - 4);
     int i, k;
     for (i = 0, k = 0; i < 4; i++, k += 2) {
-        float *q = worldCameraMatrix + (k + i);
+        float *q = worldCameraMatrix.m + (k + i);
         for (int j = 3; j >= 0; j--) {
             p += 4;
             *q++ = *(float *)(p - 4);
@@ -411,7 +308,7 @@ void Camera::Reset(int a, int b)
         maxFall[0] = -20.0f;
         maxFall[1] = -25.0f;
         maxFall[2] = -25.0f;
-        fA4 = -1.0f;
+        maxHeight = -1.0f;
         f50 = 0;
     }
     float zoom = 1.0f;
@@ -425,12 +322,12 @@ void Camera::Reset(int a, int b)
     fA0 = 0;
     f5C = 1;
     pitch = levelPitch[zoomLevel];
-    f16C = 0;
-    f16D = 0;
+    noTargetUpdates = 0;
+    cutWasActive = 0;
     zoomMag = zoom;
     f38 = 0;
     f4C = 0;
-    f9C = fCC = fD4 = fD0 = fC8 = f98 = fA0;
+    f9C = fCC = fD4 = fD0 = playerScale = f98 = fA0;
     if (nmPlayersAlive <= 0)
         f16E = nmPlayers;
     else
@@ -520,43 +417,14 @@ static inline double dabs(double d)
     return d;
 }
 
-struct YawCreature {
-    char pad[0x10];
-    Point3 pos;                         // 0x10
-    char pad1C[0x38 - 0x1C];
-    short heading;
-    char pad3A[0x530 - 0x3A];
-    struct TgtObject *obj;              // 0x530
-};
-struct YawPlayer {
-    char pad[0xAC];
-    float health;                       // 0xAC
-    char padB0[0x140 - 0xB0];
-    long long learnedFeats;             // 0x140
-    char pad148[0x5570 - 0x148];
-    YawCreature *creature;
-    char pad2[0x5DB0 - 0x5574];
-};
-struct YawStick {
-    float pad0, x, y;
-};
-struct YawPad {
-    char pad[8];
-    int buttons;
-    int flags;
-    YawStick stick;
-    float ax, ay;                       // 0x1C: second stick
-    char pad2[0x58 - 0x24];
-};
-extern YawPlayer player[];
-extern YawPad pad[];
+extern struct pad pad[];
 extern int levelFlags;
 int fastestRotDirection(short a, short b, int *c);
 
 void Camera::checkYawReset()
 {
     if (!(levelFlags & 0x02000000) && f160 == 0 && f64 == 0 && f38 == 0) {
-        if ((pad[f40].flags & 0x200) && pad[f40].stick.x * pad[f40].stick.x + pad[f40].stick.y * pad[f40].stick.y < 0.032f) {
+        if ((pad[f40].pressed & 0x200) && pad[f40].leftX * pad[f40].leftX + pad[f40].leftY * pad[f40].leftY < 0.032f) {
             if (player[f40].creature)
                 targetYaw = 0x4000 - player[f40].creature->heading;
             else if (netCamPlayer >= 0 && player[netCamPlayer].creature)
@@ -645,7 +513,7 @@ int Camera::determineBestController()
     int i;
     for (i = 0; i < n; i++) {
         if (localPlayersAlive[i] == f44) {
-            if (dabs(pad[f44].ax) >= 0.5 || dabs(pad[f44].ay) >= 0.9f || (pad[f44].flags & 0x400))
+            if (dabs(pad[f44].rightX) >= 0.5 || dabs(pad[f44].rightY) >= 0.9f || (pad[f44].pressed & 0x400))
                 return f44;
         }
     }
@@ -653,8 +521,8 @@ int Camera::determineBestController()
     int ret = localPlayersAlive[0];
     for (i = 0; i < n; i++) {
         int id = localPlayersAlive[i];
-        float score = dabs(pad[id].ax) + dabs(pad[id].ay);
-        if (pad[id].flags & 0x400)
+        float score = dabs(pad[id].rightX) + dabs(pad[id].rightY);
+        if (pad[id].pressed & 0x400)
             score += 0.5f;
         if (best < score) {
             ret = id;
@@ -686,23 +554,23 @@ void Camera::doUserZoom()
 {
     int p = f40;
     float d;
-    int stick = dabs(pad[p].ay) > 0.9f;
+    int stick = dabs(pad[p].rightY) > 0.9f;
     if (f50) {
         if (stick) {
             fadeTimer[p][0] = 0x78;
             fadeIconY[f40][0] = hudGetFadeIconPos(f40, 0);
         }
     } else if (f160) {
-        if (gameControlPaused && !f16D && !f48)
+        if (gameControlPaused && !cutWasActive && !f48)
             return;
         zoomLevel = 1;
         prevZoomLevel = 2;
         float v = 1.0f - minF(1.0f, maxF(0.0f, fD4 - 0.1f) * 2.0f);
-        if (f48 || f16D)
+        if (f48 || cutWasActive)
             zoomMag = v;
         else
             zoomMag = zoomMag + (v - zoomMag) * 0.05f;
-        ((float *)this)[0x94 / 4] = zoomMag;
+        settledMag = zoomMag;
         d = levelDist[prevZoomLevel] + (levelDist[zoomLevel] - levelDist[prevZoomLevel]) * zoomMag;
         float m = minF(1.0f, zoomMag);
         zoomDist = d;
@@ -718,7 +586,7 @@ void Camera::doUserZoom()
         fA0 += f9C;
         float h = evalHermite(fA0, 0.0f, 1.0f, 0.5f, 0.5f);
         zoomMag = h;
-        ((float *)this)[0x94 / 4] = h;
+        settledMag = h;
         if (clampZoomMag())
             f9C = 0.0f;
         d = levelDist[prevZoomLevel] + (levelDist[zoomLevel] - levelDist[prevZoomLevel]) * zoomMag;
@@ -728,9 +596,9 @@ void Camera::doUserZoom()
         fFC = levelOther[prevZoomLevel] + (levelOther[zoomLevel] - levelOther[prevZoomLevel]) * m;
     } else if (f60) {
         if (!(pad[p].buttons & automapButton[p])) {
-            if (fC8 != 0.0f) {
-                float a = ((float *)this)[0x94 / 4];
-                zoomMag = a + (1.0f - a) * (1.0f - fC8);
+            if (playerScale != 0.0f) {
+                float a = settledMag;
+                zoomMag = a + (1.0f - a) * (1.0f - playerScale);
                 d = levelDist[prevZoomLevel] + (levelDist[zoomLevel] - levelDist[prevZoomLevel]) * zoomMag;
                 float m = minF(1.0f, zoomMag);
                 zoomDist = d;
@@ -738,13 +606,13 @@ void Camera::doUserZoom()
                 fFC = levelOther[prevZoomLevel] + (levelOther[zoomLevel] - levelOther[prevZoomLevel]) * m;
             }
             if (stick && f5C) {
-                if (zoomLevel < 2 && pad[p].ay > 0.9f) {
+                if (zoomLevel < 2 && pad[p].rightY > 0.9f) {
                     f9C = 0.04f;
                     zoomMag = 0.0f;
                     prevZoomLevel = zoomLevel;
                     fA0 = 0.0f;
                     zoomLevel++;
-                } else if (zoomLevel != 0 && pad[f40].ay < -0.9f) {
+                } else if (zoomLevel != 0 && pad[f40].rightY < -0.9f) {
                     f9C = 0.04f;
                     zoomMag = 0.0f;
                     fA0 = 0.0f;
@@ -823,7 +691,7 @@ void cvProcess(char **lines)
 void Camera::doDebugCam()
 {
     Point3 move;
-    if ((pad[0].flags & 0x200) && (pad[0].buttons & 0x400)) {
+    if ((pad[0].pressed & 0x200) && (pad[0].buttons & 0x400)) {
         f38 = 0;
         f3C = 0;
         f98 = 0.0f;
@@ -831,44 +699,40 @@ void Camera::doDebugCam()
         return;
     }
     if (mode == 3) {
-        yaw = round(yaw + pad[0].ax * 400.0f);
-        curPitch = round(curPitch + pad[0].ay * 400.0f);
+        yaw = round(yaw + pad[0].rightX * 400.0f);
+        curPitch = round(curPitch + pad[0].rightY * 400.0f);
         if (!(pad[0].buttons & 0x400)) {
             Point3 ahead;
             Point3 right;
-            set(&ahead, worldCameraMatrix[2], worldCameraMatrix[5], 0.0f);
+            set(&ahead, worldCameraMatrix.m[2], worldCameraMatrix.m[5], 0.0f);
             normalize(&ahead);
-            set(&right, worldCameraMatrix[0], worldCameraMatrix[3], 0.0f);
+            set(&right, worldCameraMatrix.m[0], worldCameraMatrix.m[3], 0.0f);
             normalize(&right);
-            float dx = pad[0].stick.x;
-            float dy = -pad[0].stick.y;
+            float dx = pad[0].leftX;
+            float dy = -pad[0].leftY;
             move = right * dx * 10.0f + ahead * dy * 10.0f;
         } else {
-            move = Point3(0.0f, 0.0f, pad[0].stick.y * -10.0f);
+            move = Point3(0.0f, 0.0f, pad[0].leftY * -10.0f);
         }
     } else {
         if (mode == 4) {
-            curPitch = round(curPitch + -pad[0].ay * 180.0f * 0.75f);
-            yaw = round(yaw + pad[0].ax * 180.0f);
+            curPitch = round(curPitch + -pad[0].rightY * 180.0f * 0.75f);
+            yaw = round(yaw + pad[0].rightX * 180.0f);
         } else {
-            curPitch = round(curPitch + pad[0].ay * 180.0f);
-            yaw = round(yaw + pad[0].ax * 180.0f * 1.25f);
+            curPitch = round(curPitch + pad[0].rightY * 180.0f);
+            yaw = round(yaw + pad[0].rightX * 180.0f * 1.25f);
         }
-        float dy = -pad[0].stick.y;
-        float dx = pad[0].stick.x * 12.0f;
-        move.x = worldCameraMatrix[2] * dy * 12.0f + worldCameraMatrix[0] * 0.5f * dx;
-        move.y = worldCameraMatrix[5] * dy * 12.0f + worldCameraMatrix[3] * 0.5f * dx;
-        move.z = worldCameraMatrix[8] * dy * 12.0f + worldCameraMatrix[6] * 0.5f * dx;
+        float dy = -pad[0].leftY;
+        float dx = pad[0].leftX * 12.0f;
+        move.x = worldCameraMatrix.m[2] * dy * 12.0f + worldCameraMatrix.m[0] * 0.5f * dx;
+        move.y = worldCameraMatrix.m[5] * dy * 12.0f + worldCameraMatrix.m[3] * 0.5f * dx;
+        move.z = worldCameraMatrix.m[8] * dy * 12.0f + worldCameraMatrix.m[6] * 0.5f * dx;
     }
-    BuildMatrix(worldCameraPos[0] + move.x, worldCameraPos[1] + move.y, worldCameraPos[2] + move.z, 0);
+    BuildMatrix(worldCameraPos.x + move.x, worldCameraPos.y + move.y, worldCameraPos.z + move.z, 0);
 }
 
 // Exact with inline `min.s`: retail has the constant first (0x26f358, 0x26f3a0, 0x26f3d0), where C++ (?:, if,
 // <?) puts it second. The same helper as in the matched functions of this file. See tools/fakematch_exceptions.txt.
-struct TgtObject {
-    char pad[0x10];
-    Point3 pos;
-};
 extern char netNetworkMode;
 extern char MC_SavingOrLoading;
 struct DeathTimer {
@@ -887,7 +751,7 @@ int Camera::obtainTarget(Point3 *out)
     Point3 p[6];
     int i;
     for (i = 0; i < nmPlayers; i++) {
-        if (netPlayerIsLocal(i) && player[i].health != 0.0f && player[i].creature)
+        if (netPlayerIsLocal(i) && player[i].hp != 0.0f && player[i].creature)
             break;
     }
     if (localNmPlayersAlive == 0) {
@@ -903,13 +767,13 @@ int Camera::obtainTarget(Point3 *out)
     }
     netCamPlayer = i;
     if (f64) {
-        TgtObject *obj = player[playersAlive[0]].creature->obj;
+        GameObject *obj = (GameObject *)((Player *)player[playersAlive[0]].creature)->vehicle;
         out->x = obj->pos.x;
         out->y = obj->pos.y;
         out->z = obj->pos.z;
-        back.x = -worldCameraMatrix[1];
-        back.y = -worldCameraMatrix[4];
-        back.z = -worldCameraMatrix[7];
+        back.x = -worldCameraMatrix.m[1];
+        back.y = -worldCameraMatrix.m[4];
+        back.z = -worldCameraMatrix.m[7];
         back *= zoomDist * 0.125f;
         *out += back;
         return 1;
@@ -918,7 +782,7 @@ int Camera::obtainTarget(Point3 *out)
         float farthest = -100000.0f;
         float nearest = 100000.0f;
         for (i = 0; i < localNmPlayersAlive; i++) {
-            matTransform(&p[i], (Matrix34 *)worldCameraMatrix, &player[localPlayersAlive[i]].creature->pos);
+            matTransform(&p[i], &worldCameraMatrix, &player[localPlayersAlive[i]].creature->pos);
             p[i].x /= p[i].z;
             p[i].y /= p[i].z;
             if (p[i].z < nearest)
@@ -945,8 +809,8 @@ int Camera::obtainTarget(Point3 *out)
         fCC = minF(1.0f, dabs(p[minX].x - p[maxX].x));
         fD0 = minF(1.0f, dabs(p[minY].y - p[maxY].y));
         fD4 = minF(1.0f, sqrtf(fCC * fCC + fD0 * fD0));
-        matUntransform34Vec(out, (Matrix34 *)worldCameraMatrix, &middle);
-        *out += *(Point3 *)worldCameraPos;
+        matUntransform34Vec(out, &worldCameraMatrix, &middle);
+        *out += worldCameraPos;
         out->z += fFC;
     } else {
         out->x = out->y = out->z = 0.0f;
@@ -974,11 +838,11 @@ void Camera::doNormalCam()
     Point3 eye;
     f160 = localNmPlayersAlive >= 2;
     f64 = 0;
-    if (localNmPlayersAlive && player[localPlayersAlive[0]].creature->obj) {
+    if (localNmPlayersAlive && ((Player *)player[localPlayersAlive[0]].creature)->vehicle) {
         int i;
         i = 1;
         while (i < nmPlayersAlive) {
-            if (player[playersAlive[i]].creature->obj != player[playersAlive[0]].creature->obj)
+            if (((Player *)player[playersAlive[i]].creature)->vehicle != ((Player *)player[playersAlive[0]].creature)->vehicle)
                 break;
             i++;
         }
@@ -989,20 +853,20 @@ void Camera::doNormalCam()
         f48 = 0;
         return;
     }
-    if (f16C == 0 && !obtainTarget(&target))
+    if (noTargetUpdates == 0 && !obtainTarget(&target))
         return;
-    if (f16C > 0)
-        f16C--;
+    if (noTargetUpdates > 0)
+        noTargetUpdates--;
     if (f60 && localNmPlayersAlive != f16E && !netNetworkMode) {
         playerCountChanged();
         f16E = localNmPlayersAlive;
     }
-    if (!f48 && fC8 != 0.0f) {
-        fC8 -= fC8 * 0.05f * (60.0f * (1.0f / 60.0f));
-        if (fC8 < 0.02f)
-            fC8 = 0.0f;
+    if (!f48 && playerScale != 0.0f) {
+        playerScale -= playerScale * 0.05f * (60.0f * (1.0f / 60.0f));
+        if (playerScale < 0.02f)
+            playerScale = 0.0f;
     }
-    if (f48 || f16D) {
+    if (f48 || cutWasActive) {
         pos = target;
         doUserZoom();
     } else {
@@ -1010,22 +874,22 @@ void Camera::doNormalCam()
         float kz = 0.0599879995f;
         if (f9C != 0.0f)
             kz = 0.29994f;
-        d.x = (target.x - pos.x) * k * (1.0f - fC8);
-        d.y = (target.y - pos.y) * k * (1.0f - fC8);
-        d.z = (target.z - pos.z) * kz * (1.0f - fC8);
-        if (f160 && !f64 && fC8 == 0.0f) {
+        d.x = (target.x - pos.x) * k * (1.0f - playerScale);
+        d.y = (target.y - pos.y) * k * (1.0f - playerScale);
+        d.z = (target.z - pos.z) * kz * (1.0f - playerScale);
+        if (f160 && !f64 && playerScale == 0.0f) {
             Point3 right;
             Point3 up;
             Point3 front;
-            right.x = worldCameraMatrix[0];
-            right.y = worldCameraMatrix[3];
-            right.z = worldCameraMatrix[6];
-            up.x = -worldCameraMatrix[1];
-            up.y = -worldCameraMatrix[4];
-            up.z = -worldCameraMatrix[7];
-            front.x = -worldCameraMatrix[2];
-            front.y = -worldCameraMatrix[5];
-            front.z = -worldCameraMatrix[8];
+            right.x = worldCameraMatrix.m[0];
+            right.y = worldCameraMatrix.m[3];
+            right.z = worldCameraMatrix.m[6];
+            up.x = -worldCameraMatrix.m[1];
+            up.y = -worldCameraMatrix.m[4];
+            up.z = -worldCameraMatrix.m[7];
+            front.x = -worldCameraMatrix.m[2];
+            front.y = -worldCameraMatrix.m[5];
+            front.z = -worldCameraMatrix.m[8];
             float kr = maxF(0.0f, 0.9f - fCC) * maxF(0.0f, 0.7f - fD0);
             float ku = kr;
             Point3 a;
@@ -1051,39 +915,32 @@ void Camera::doNormalCam()
             doAutoPitch();
         }
     }
-    BuildMatrix(worldCameraPos[0], worldCameraPos[1], worldCameraPos[2], 0);
+    BuildMatrix(worldCameraPos.x, worldCameraPos.y, worldCameraPos.z, 0);
     float dist;
-    if (fA4 != -1.0f) {
+    if (maxHeight != -1.0f) {
         Point3 up;
         Point3 down;
         Point3 dir;
-        set(&up, 0.0f, 0.0f, fA4);
+        set(&up, 0.0f, 0.0f, maxHeight);
         set(&down, 0.0f, 0.0f, -1.0f);
-        set(&dir, -worldCameraMatrix[2], -worldCameraMatrix[5], -worldCameraMatrix[8]);
+        set(&dir, -worldCameraMatrix.m[2], -worldCameraMatrix.m[5], -worldCameraMatrix.m[8]);
         dist = minF(rayHit(&pos, &dir, &up, &down), zoomDist);
     } else {
         dist = zoomDist;
     }
-    eye.x = pos.x - dist * worldCameraMatrix[2];
-    eye.y = pos.y - dist * worldCameraMatrix[5];
-    eye.z = pos.z - dist * worldCameraMatrix[8];
+    eye.x = pos.x - dist * worldCameraMatrix.m[2];
+    eye.y = pos.y - dist * worldCameraMatrix.m[5];
+    eye.z = pos.z - dist * worldCameraMatrix.m[8];
     BuildMatrix(eye.x, eye.y, eye.z, 0);
     if (f48)
         doAutoPitch();
     f48 = 0;
-    if (f16D)
-        f16D--;
+    if (cutWasActive)
+        cutWasActive--;
 }
 
 // NONMATCHING: draft; the choice of side when several players stand around the speaker only handles the generic case (first
 // free slot of the three), not the special cases that use distanceToPlane.
-struct SwoopObj {
-    char pad[0x10];
-    Point3 pos;
-    char pad2[0x38 - 0x1C];
-    short heading;
-};
-extern "C" char *findTagString__10GameObjectPci(GameObject *, char *, int);
 float distanceToPlane(Point3 *, Point3 *, Point3 *);
 
 static inline float distance(const Point3 *a, const Point3 *b)
@@ -1098,7 +955,7 @@ static inline float distance(const Point3 *a, const Point3 *b)
 // flip is set), using the optional "dialogOffset" tag, and records where the swoop starts from.
 void Camera::StartDialogSwoop(GameObject *obj, int flip)
 {
-    SwoopObj *o = (SwoopObj *)obj;
+    GameObject *o = obj;
     Point3 dir;
     Point3 d;
     Point3 from;
@@ -1107,7 +964,7 @@ void Camera::StartDialogSwoop(GameObject *obj, int flip)
     Point3 side;
     int ahead, height, pitchOffset, sideways;
     int turn;
-    char *tag = findTagString__10GameObjectPci(obj, "dialogOffset", 0);
+    char *tag = obj->findTagString("dialogOffset", 0);
     if (tag) {
         sscanf(tag, "%d,%d,%d,%d", &ahead, &height, &sideways, &pitchOffset);
     } else {
@@ -1123,7 +980,7 @@ void Camera::StartDialogSwoop(GameObject *obj, int flip)
         dir.z = 0.0f;
         blocked[0] = blocked[1] = blocked[2] = 0;
         for (i = 0; i < nmPlayersAlive; i++) {
-            YawCreature *c = player[playersAlive[i]].creature;
+            Creature *c = player[playersAlive[i]].creature;
             if (distance(&c->pos, &o->pos) < 80.0f) {
                 d.x = c->pos.x - o->pos.x;
                 d.y = c->pos.y - o->pos.y;
@@ -1141,7 +998,7 @@ void Camera::StartDialogSwoop(GameObject *obj, int flip)
         if (!blocked[0] && !blocked[1] && !blocked[2]) {
             i = 1;
         } else if (blocked[1] && !blocked[0] && !blocked[2]) {
-            if (distanceToPlane(&o->pos, &dir, (Point3 *)worldCameraPos) < 0.0f)
+            if (distanceToPlane(&o->pos, &dir, &worldCameraPos) < 0.0f)
                 i = 2;
             else
                 i = 0;
@@ -1174,7 +1031,7 @@ void Camera::StartDialogSwoop(GameObject *obj, int flip)
     swoopTo.z += side.z * sideways;
     swoopToYaw = -(o->heading + turn + 0x4000);
     swoopToPitch = pitchOffset + 4000;
-    swoopFrom = *(Point3 *)worldCameraPos;
+    swoopFrom = worldCameraPos;
     int fromPitch = curPitch;
     int fromYaw = yaw;
     swoopFromPitch = fromPitch;
@@ -1195,7 +1052,6 @@ void Camera::StartDialogSwoop(GameObject *obj, int flip)
 // Exact with inline `min.s`/`max.s` (0x26E118, 0x26E11C, 0x26E168, 0x26E174, 0x26E1E8, 0x26E1F4, 0x26E224), as the function of the zoom above.
 // The goto: with any kind of loop the compiler takes the 0.0 out of it; retail loads it inside from d.z (0x26DCA8) and copies it for the test behind (0x26DCD0).
 struct _worldHeader;
-short iatan2(float y, float x);
 void matIdent(Matrix33 *m);
 void matRot(Matrix33 *m, int axis, short ang);
 float worldHitscan(_worldHeader *w, Point3 from, Point3 to, float dist, int flags);
@@ -1248,7 +1104,7 @@ void Camera::doAutoPitch()
 again:
     {
         int k = f4C % span / 4;
-        YawPlayer *pl = &player[ids[k]];
+        PlayerGold *pl = &player[ids[k]];
         if (!pl->creature)
             return;
         Point3 c = pl->creature->pos;
@@ -1258,11 +1114,11 @@ again:
         Point3 from;
         Matrix33 m;
         if (f160) {
-            d.x = worldCameraPos[0] - c.x;
-            d.y = worldCameraPos[1] - c.y;
+            d.x = worldCameraPos.x - c.x;
+            d.y = worldCameraPos.y - c.y;
         } else {
-            d.x = worldCameraPos[0] - target.x;
-            d.y = worldCameraPos[1] - target.y;
+            d.x = worldCameraPos.x - target.x;
+            d.y = worldCameraPos.y - target.y;
         }
         d.z = 0.0f;
         normalize(&d);
@@ -1279,7 +1135,7 @@ again:
         }
         f4C++;
     }
-    if ((f48 || f16D) && f4C < span)
+    if ((f48 || cutWasActive) && f4C < span)
         goto again;
 
     int first = 6;
@@ -1354,7 +1210,7 @@ void Camera::doUserYaw()
         return;
     int p = f40;
     int dir;
-    amount = dabs(pad[p].ax);
+    amount = dabs(pad[p].rightX);
     if (f38) {
         fastestRotDirection(yaw, targetYaw, &dir);
         if (dir < 1000) {
@@ -1377,8 +1233,8 @@ void Camera::doUserYaw()
             fade = 1;
             f3C = (short)(f3C * 0.95f);
         } else {
-            float s = powf(__builtin_fabsf(pad[f40].ax), 0.95f) * 70.0f * 8.0f;
-            if (pad[f40].ax < 0.0f)
+            float s = powf(__builtin_fabsf(pad[f40].rightX), 0.95f) * 70.0f * 8.0f;
+            if (pad[f40].rightX < 0.0f)
                 s = -s;
             if (gameReverseCameraYaw)
                 s = -s;
@@ -1390,7 +1246,7 @@ void Camera::doUserYaw()
         clampIt = 0;
         int r = fastestRotDirection(yaw, 0x3FFF - player[localPlayersAlive[0]].creature->heading, &dir);
         short v = (short)(r * 124.0f * powf(minF(1.0f, dir * (1.0f / 16000.0f)), 2.0f));
-        float want = (short)(v * sqrtf(pad[f40].stick.x * pad[f40].stick.x + pad[f40].stick.y * pad[f40].stick.y));
+        float want = (short)(v * sqrtf(pad[f40].leftX * pad[f40].leftX + pad[f40].leftY * pad[f40].leftY));
         f3C = (short)(f3C + (want - f3C) * 0.1f);
     } else {
         steady = 1;

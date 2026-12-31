@@ -355,7 +355,7 @@ short netGetCameraYaw(int player)
 int netGetCameraCustomControl(int player)
 {
     if (netNetworkMode == 0)
-        return gameCam->f34 != 1;
+        return gameCam->mode != 1;
     return netCameraYaw[player] & 1;
 }
 
@@ -1219,7 +1219,7 @@ int netStartNetworkGameFrame()
 }
 
 
-// Lessons: the PlayerGold locals run an inline InvSlot constructor (the clear loops), `char flags` (not unsigned
+// Lessons: the PlayerGold locals run the inline constructor of item::description (the clear loops), `char flags` (not unsigned
 // char) avoids a redundant `andi 0xff` on the `flags & 1` tests, and the buttons copy needs a local `int *cfg`.
 // Opens the sockets for the launch screen and fills in our own entry of launchPeers (and the other peers' addresses)
 // from the launch info.

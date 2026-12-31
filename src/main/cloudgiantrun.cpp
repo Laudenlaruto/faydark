@@ -1,5 +1,6 @@
 // CloudGiant::msg_run (main/CloudGiant), on its own.
 #define CLOUDGIANT_RUN          // its declaration and fields in creature.h
+#include "skillbase.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "cloudgiant.h"
@@ -38,27 +39,11 @@ inline float distance(const Point3 &a, const Point3 &b)
     return sqrtf(dx * dx + dy * dy + dz * dz);
 }
 
-struct ArrowSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int index, int difficulty);    // vtable slot 0x60
-};
-
 // Gives what an attack does besides: the power of a skill at this difficulty and up to a fifth more, in the slot that holds `type` or a free one; false when there
 // is none.
 inline bool addHarm(item::description *d, int type, Skill *skill, GameObject *who)
 {
-    int least = ((ArrowSkill *)skill)->getPower(0, (int)worldDifficulty);
+    int least = skill->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
     int most = least + (int)(least * 0.2f * randf(who));
     int seconds = 0;
     for (int i = 0; i < 4; i++) {
@@ -234,7 +219,7 @@ void CloudGiant::msg_run()
                     if (isEnemy(found[i]) && pointInZone(found[i]->pos, 0.0f, 250.0f, heading, 3000)) {
                         any = true;
                         item::description d;
-                        int cold = ((ArrowSkill *)skills[14])->getPower(0, (int)worldDifficulty);
+                        int cold = skills[14]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
                         setAttribute(&d, 22, cold / 5, cold / 5, 0);
                         gameAttackResolver(found[i], this, statA / 10, statB / 10, 100000, 0, 0, 0x40440, &d, false);
                     }

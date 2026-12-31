@@ -20,7 +20,7 @@ void SkillRiposte::initRamps()
     rampRate2[1] = 0.0f;
 }
 
-int SkillRiposte::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillRiposte::cast(int rank, Creature *c, Point3 at, short heading)
 {
     return 0;
 }

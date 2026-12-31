@@ -4,33 +4,33 @@
 
 
 // getEnergyCost is either a base value looked up through the vtable, or a linear ramp (level - 1) * a + b.
-float SkillShockOfFire::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillFrostStorm::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillBlessed::getEnergyCost(int level) { return getBaseValue(level, 1); }
-float SkillRoot::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillCriticalHit::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillRangerCriticalHit::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillHealing::getEnergyCost(int level) { return getBaseValue(level, 14); }
-float SkillBash::getEnergyCost(int level) { return getBaseValue(level, 19); }
-float SkillClericRoot::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillCyclone::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillConvertEnemy::getEnergyCost(int level) { return getBaseValue(level, 4); }
-float SkillConvertUndead::getEnergyCost(int level) { return getBaseValue(level, 10); }
-float SkillPoisonArrow::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillAncestralCall::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillGroundPound::getEnergyCost(int level) { return getBaseValue(level, 4); }
-float SkillMultiFire::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillShock::getEnergyCost(int level) { return getBaseValue(level, 10); }
-float SkillHarmTouch::getEnergyCost(int level) { return getBaseValue(level, 18); }
-float SkillCharge::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillHolyShield::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillFireArrow::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillExplodeArrow::getEnergyCost(int level) { return getBaseValue(level, 9); }
-float SkillColdArrow::getEnergyCost(int level) { return getBaseValue(level, 20); }
-float SkillDarkness::getEnergyCost(int level) { return getBaseValue(level, 1); }
-float SkillEntangle::getEnergyCost(int level) { return getBaseValue(level, 1); }
-float SkillConeOfFrost::getEnergyCost(int level) { return getBaseValue(level, 1); }
-float SkillShieldBash::getEnergyCost(int level) { return getBaseValue(level, 0); }
+float SkillShockOfFire::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillFrostStorm::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillBlessed::getEnergyCost(int level) { return energyCostRamp4(level, 1); }
+float SkillRoot::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillCriticalHit::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillRangerCriticalHit::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillHealing::getEnergyCost(int level) { return energyCostRamp4(level, 14); }
+float SkillBash::getEnergyCost(int level) { return energyCostRamp4(level, 19); }
+float SkillClericRoot::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillCyclone::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillConvertEnemy::getEnergyCost(int level) { return energyCostRamp4(level, 4); }
+float SkillConvertUndead::getEnergyCost(int level) { return energyCostRamp4(level, 10); }
+float SkillPoisonArrow::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillAncestralCall::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillGroundPound::getEnergyCost(int level) { return energyCostRamp4(level, 4); }
+float SkillMultiFire::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillShock::getEnergyCost(int level) { return energyCostRamp4(level, 10); }
+float SkillHarmTouch::getEnergyCost(int level) { return energyCostRamp4(level, 18); }
+float SkillCharge::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillHolyShield::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillFireArrow::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillExplodeArrow::getEnergyCost(int level) { return energyCostRamp4(level, 9); }
+float SkillColdArrow::getEnergyCost(int level) { return energyCostRamp4(level, 20); }
+float SkillDarkness::getEnergyCost(int level) { return energyCostRamp4(level, 1); }
+float SkillEntangle::getEnergyCost(int level) { return energyCostRamp4(level, 1); }
+float SkillConeOfFrost::getEnergyCost(int level) { return energyCostRamp4(level, 1); }
+float SkillShieldBash::getEnergyCost(int level) { return energyCostRamp4(level, 0); }
 
 int SkillBlessed::getSkillPointCost(int level) { return 1; }
 int SkillBlindingLight::getSkillPointCost(int level) { return 1; }
@@ -57,75 +57,75 @@ int SkillWizardBeam::getSkillPointCost(int level) { return 1; }
 
 float SkillLifeTap::getEnergyCost(int level)
 {
-    getRank(level, 1);
+    tweekRank(level, 1);
     return 0.0f;
 }
 
 void SkillBlessed::getRankDescription(unsigned short *buf, int level)
 {
-    int v = getRankValue(0, level);
+    int v = evaluateRampAtRank(0, level);
     usprintf(buf, textGetString("blessed_rankdesc"), (float)v, 0, 0, 0, 0, 0, 0, 0);
 }
 
 void SkillRegeneration::getRankDescription(unsigned short *buf, int level)
 {
-    int v = getRankValue(0, level);
+    int v = evaluateRampAtRank(0, level);
     usprintf(buf, textGetString("regeneration_rankdesc"), (float)v, 0, 0, 0, 0, 0, 0, 0);
 }
 
 void SkillLifeTap::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
     usprintf(buf, textGetString("lifetap_rankdesc"), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
 }
 
 void SkillSummonSkeleton::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
     usprintf(buf, textGetString("summonskeleton_rankdesc"), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
 }
 
 
 void SkillRepulseUndead::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
     usprintf(buf, textGetString("repulseundead_rankdesc"), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
 }
 
 void SkillCyclone::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
     usprintf(buf, textGetString("cyclone_rankdesc"), (float)a, (float)b, (float)c, 0, 0, 0, 0, 0);
 }
 
 void SkillCriticalHit::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
     usprintf(buf, textGetString("criticalhit_rankdesc"), (float)a, (float)c, (float)b, 0, 0, 0, 0, 0);
 }
 
 
 void SkillUndeadShield::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
     usprintf(buf, textGetString("undeadshield_rankdesc"), (float)a, (float)b, (float)c, 0, 0, 0, 0, 0);
 }
 
 // The word "enemy"/"enemies" is passed as a float argument too (its pointer value), as in retail.
 void SkillRoot::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
     unsigned short *fmt = textGetString("root_rankdesc");
     unsigned short *word = getEnemyWord(a);
     usprintf(buf, fmt, (float)a, (float)(int)word, (float)b, (float)c, 0, 0, 0, 0);
@@ -133,9 +133,9 @@ void SkillRoot::getRankDescription(unsigned short *buf, int level)
 
 void SkillConvertEnemy::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
     unsigned short *fmt = textGetString("convertenemy_rankdesc");
     unsigned short *word = getEnemyWord(a);
     usprintf(buf, fmt, (float)a, (float)(int)word, (float)b, (float)c, 0, 0, 0, 0);
@@ -143,9 +143,9 @@ void SkillConvertEnemy::getRankDescription(unsigned short *buf, int level)
 
 void SkillConvertUndead::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
     unsigned short *fmt = textGetString("convertundead_rankdesc");
     unsigned short *word = getEnemyWord(a);
     usprintf(buf, fmt, (float)a, (float)(int)word, (float)b, (float)c, 0, 0, 0, 0);
@@ -153,9 +153,9 @@ void SkillConvertUndead::getRankDescription(unsigned short *buf, int level)
 
 void SkillClericRoot::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
     unsigned short *fmt = textGetString("clericroot_rankdesc");
     unsigned short *word = getEnemyWord(a);
     usprintf(buf, fmt, (float)a, (float)(int)word, (float)b, (float)c, 0, 0, 0, 0);
@@ -163,9 +163,9 @@ void SkillClericRoot::getRankDescription(unsigned short *buf, int level)
 
 void SkillEntangle::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
     unsigned short *fmt = textGetString("entangle_rankdesc");
     unsigned short *word = getEnemyWord(a);
     usprintf(buf, fmt, (float)a, (float)(int)word, (float)b, (float)c, 0, 0, 0, 0);
@@ -173,52 +173,52 @@ void SkillEntangle::getRankDescription(unsigned short *buf, int level)
 
 void SkillFireArrow::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level) / 12;
-    int c = getRankValue(2, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level) / 12;
+    int c = evaluateRampAtRank(2, level);
     usprintf(buf, textGetString("firearrow_rankdesc"), (float)a, (float)b, (float)c, 0, 0, 0, 0, 0);
 }
 
 void SkillColdArrow::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(2, level);
-    int b = getRankValue(1, level) / 12;
-    int c = getRankValue(3, level);
+    int a = evaluateRampAtRank(2, level);
+    int b = evaluateRampAtRank(1, level) / 12;
+    int c = evaluateRampAtRank(3, level);
     usprintf(buf, textGetString("coldarrow_rankdesc"), (float)a, (float)b, (float)c, 0, 0, 0, 0, 0);
 }
 
 void SkillHarmTouch::getRankDescription(unsigned short *buf, int level)
 {
     int lo, hi;
-    getRange(0.2f, 0, level, 0, &lo, &hi);
-    int c = getRankValue(1, level);
+    getRampDamage(0, level, 0.2f, 0, &lo, &hi);
+    int c = evaluateRampAtRank(1, level);
     usprintf(buf, textGetString("harmtouch_rankdesc"), (float)lo, (float)hi, (float)c, 0, 0, 0, 0, 0);
 }
 
 void SkillDarkness::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int d = getRankValue(3, level);
+    int a = evaluateRampAtRank(0, level);
+    int d = evaluateRampAtRank(3, level);
     int lo, hi;
-    getRange(0.2f, 1, level, 0, &lo, &hi);
+    getRampDamage(1, level, 0.2f, 0, &lo, &hi);
     usprintf(buf, textGetString("darkness_rankdesc"), (float)lo, (float)hi, (float)a, (float)d, 0, 0, 0, 0);
 }
 
 void SkillConeOfFrost::getRankDescription(unsigned short *buf, int level)
 {
     int lo, hi;
-    getRange(0.2f, 0, level, 0, &lo, &hi);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
+    getRampDamage(0, level, 0.2f, 0, &lo, &hi);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
     usprintf(buf, textGetString("coneoffrost_rankdesc"), (float)lo, (float)hi, (float)c, (float)b, 0, 0, 0, 0);
 }
 
 void SkillFrostStorm::getRankDescription(unsigned short *buf, int level)
 {
     int lo, hi;
-    getRange(0.2f, 0, level, 0, &lo, &hi);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
+    getRampDamage(0, level, 0.2f, 0, &lo, &hi);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
     usprintf(buf, textGetString("froststorm_rankdesc"), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
 }
 
@@ -232,8 +232,8 @@ static inline int scaleRound(int a, float k)
 
 void SkillDiseaseBolt::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
     if (a && b)
         usprintf(buf, textGetString("diseasebolt_rankdesc2"), (float)a, (float)scaleRound(a, 0.2f), (float)b, 0, 0, 0, 0, 0);
     else
@@ -242,8 +242,8 @@ void SkillDiseaseBolt::getRankDescription(unsigned short *buf, int level)
 
 void SkillDiseaseTrail::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int c = getRankValue(1, level);
+    int a = evaluateRampAtRank(0, level);
+    int c = evaluateRampAtRank(1, level);
     if (c == 1)
         usprintf(buf, textGetString("diseasetrail_rankdesc1"), (float)a, (float)scaleRound(a, 0.2f), (float)c, 0, 0, 0, 0, 0);
     else
@@ -252,17 +252,17 @@ void SkillDiseaseTrail::getRankDescription(unsigned short *buf, int level)
 
 void SkillConeOfFire::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int c = getRankValue(1, level);
+    int a = evaluateRampAtRank(0, level);
+    int c = evaluateRampAtRank(1, level);
     usprintf(buf, textGetString("coneoffire_rankdesc"), (float)a, (float)scaleRound(a, 0.2f), (float)c, 0, 0, 0, 0, 0);
 }
 
 void SkillShockOfFire::getRankDescription(unsigned short *buf, int level)
 {
     int a[4];
-    getRange(0.2f, 0, level, 0, &a[0], &a[1]);
-    getRange(0.2f, 1, level, 0, &a[2], &a[3]);
-    int n = getRankValue(2, level);
+    getRampDamage(0, level, 0.2f, 0, &a[0], &a[1]);
+    getRampDamage(1, level, 0.2f, 0, &a[2], &a[3]);
+    int n = evaluateRampAtRank(2, level);
     if (n)
         usprintf(buf, textGetString("shockoffire_rankdesc2"), (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)n,
                  0, 0, 0);
@@ -272,25 +272,25 @@ void SkillShockOfFire::getRankDescription(unsigned short *buf, int level)
 
 void SkillMultiFire::getRankDescription(unsigned short *buf, int level)
 {
-    int rank = getRank(level, 20);
-    int a = getRankValue(0, rank);
-    int b = getRankValue(2, rank);
+    int rank = tweekRank(level, 20);
+    int a = evaluateRampAtRank(0, rank);
+    int b = evaluateRampAtRank(2, rank);
     usprintf(buf, textGetString("multifire_rankdesc"), (float)b, (float)a, 0, 0, 0, 0, 0, 0);
 }
 
 float SkillLifeTap::getChance(int level)
 {
-    int rank = getRank(level, 1);
-    return getRankValue(0, rank) * 0.01f;
+    int rank = tweekRank(level, 1);
+    return evaluateRampAtRank(0, rank) * 0.01f;
 }
 
 int SkillLifeTap::getAmount(int level)
 {
-    int rank = getRank(level, 1);
-    return getRankValue(1, rank);
+    int rank = tweekRank(level, 1);
+    return evaluateRampAtRank(1, rank);
 }
 
-int SkillRegeneration::getRegenAmount(int level) { return getRankValue(0, level); }
+int SkillRegeneration::getRegenAmount(int level) { return evaluateRampAtRank(0, level); }
 
 float SkillSummonSkeleton::getEnergyCost(int level) { return (level - 1) * 5.0f + 81.0f; }
 float SkillHammerOfWrath::getEnergyCost(int level) { return (level - 1) * 4.0f + 48.0f; }
@@ -764,10 +764,10 @@ SkillShockOfFrost::SkillShockOfFrost() : Skill(30)
 
 void SkillFireWeapons::getRankDescription(unsigned short *buf, int level)
 {
-    int r0 = getRankValue(0, level);
-    int r1 = getRankValue(1, level);
-    int r2 = getRankValue(2, level);
-    int r3 = getRankValue(3, level);
+    int r0 = evaluateRampAtRank(0, level);
+    int r1 = evaluateRampAtRank(1, level);
+    int r2 = evaluateRampAtRank(2, level);
+    int r3 = evaluateRampAtRank(3, level);
     float t;
     float y;
     if (!r2) {
@@ -804,10 +804,10 @@ void SkillFireWeapons::getRankDescription(unsigned short *buf, int level)
 
 void SkillColdWeapons::getRankDescription(unsigned short *buf, int level)
 {
-    int r0 = getRankValue(0, level);
-    int r1 = getRankValue(1, level);
-    int r2 = getRankValue(2, level);
-    int r3 = getRankValue(3, level);
+    int r0 = evaluateRampAtRank(0, level);
+    int r1 = evaluateRampAtRank(1, level);
+    int r2 = evaluateRampAtRank(2, level);
+    int r3 = evaluateRampAtRank(3, level);
     float t;
     float y;
     if (!r2) {
@@ -844,10 +844,10 @@ void SkillColdWeapons::getRankDescription(unsigned short *buf, int level)
 
 void SkillLightningWeapons::getRankDescription(unsigned short *buf, int level)
 {
-    int r0 = getRankValue(0, level);
-    int r1 = getRankValue(1, level);
-    int r2 = getRankValue(2, level);
-    int r3 = getRankValue(3, level);
+    int r0 = evaluateRampAtRank(0, level);
+    int r1 = evaluateRampAtRank(1, level);
+    int r2 = evaluateRampAtRank(2, level);
+    int r3 = evaluateRampAtRank(3, level);
     float t;
     float y;
     if (!r2) {
@@ -887,9 +887,9 @@ void ustrcpy(unsigned short *dst, unsigned short *src);
 // The shield's damage, its +20% variant rounded, and the third value that chooses between the two texts.
 void SkillDiseaseShield::getRankDescription(unsigned short *buf, int level)
 {
-    int x = getRankValue(0, level);
-    int y = getRankValue(1, level);
-    int z = getRankValue(2, level);
+    int x = evaluateRampAtRank(0, level);
+    int y = evaluateRampAtRank(1, level);
+    int z = evaluateRampAtRank(2, level);
     float t;
     if (z == 1) {
         unsigned short *s = textGetString("diseaseshield_rankdesc1");
@@ -918,9 +918,9 @@ SkillCyclone::SkillCyclone() : Skill(30, 0)
 
 void SkillFireStorm::getRankDescription(unsigned short *buf, int level)
 {
-    int x = getRankValue(0, level);
-    int y = getRankValue(1, level);
-    int z = getRankValue(2, level);
+    int x = evaluateRampAtRank(0, level);
+    int y = evaluateRampAtRank(1, level);
+    int z = evaluateRampAtRank(2, level);
     float t;
     if (z == 1) {
         unsigned short *s = textGetString("firestorm_rankdesc1");
@@ -943,10 +943,10 @@ void SkillFireStorm::getRankDescription(unsigned short *buf, int level)
 
 void SkillExplodeArrow::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(2, level) / 12;
-    int b = getRankValue(1, level) / 12;
+    int a = evaluateRampAtRank(2, level) / 12;
+    int b = evaluateRampAtRank(1, level) / 12;
     int lo;
     int hi;
-    getRange(0.2f, 0, level, 0, &lo, &hi);
+    getRampDamage(0, level, 0.2f, 0, &lo, &hi);
     usprintf(buf, textGetString("explodearrow_rankdesc"), (float)lo, (float)hi, (float)a, (float)b, 0, 0, 0, 0);
 }

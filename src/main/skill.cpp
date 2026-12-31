@@ -2,6 +2,7 @@
 #define SKILL_UNIT
 #include "skill.h"
 #include "item.h"
+#include "spell.h"
 
 extern SkillWizardBeam skillWizardBeam;
 extern SkillDodge skillDodge;
@@ -200,14 +201,6 @@ unsigned short *getEnemyWord(int count)
         return textGetString("enemy");
     return textGetString("enemies");
 }
-
-// The running spell (creature.h), declared here by what eRand reads.
-class Spell {
-public:
-    char pad00[0x10];
-    unsigned seed;          // 0x10: LCG state
-    unsigned eRand();
-};
 
 unsigned Spell::eRand()
 {

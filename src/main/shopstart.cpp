@@ -34,23 +34,7 @@ int engineTaskActive(char *name);
 void engineSetBlur(int amount);
 void shopFrame(void);
 
-struct ItemPage {               // a list of the shop: the items and how many there are
-    item::description items[64];
-    int count;                  // 0x1200
-    int pad;
-};
-struct ShopState {              // InventoryState with the shop's own fields
-    int x, y, width, height;
-    char f10;
-    int move, row, column, columnX, rowY, scroll, slideIn, spellMenu, player, owner;
-    float moveTime, slide, cursorX, cursorY;
-    int mode, tab, choice, combining;
-    float f5C;                  // 0x5C: 0.2 at start
-    void *chosen;
-    int stone, stoneColumn, stoneRow, menuRow;
-};
-
-inline void clearMenu(ShopState *s)
+inline void clearMenu(InventoryState *s)
 {
     s->rowY = 0;
     s->scroll = 0;
@@ -62,11 +46,11 @@ inline void clearMenu(ShopState *s)
 }
 
 struct Screens {                // both halves of the screen
-    ShopState side[2];
+    InventoryState side[2];
 };
 // Clears what the loop sets anew right after it; the compiler drops such stores. Retail shows their traces: the 0.0f is the first constant that is
 // moved out of the last loop (0x1b452c) and the 447 the last but one. With any of the six left out they stand elsewhere (5 to 9 words differ).
-inline void clearPlace(ShopState *s)
+inline void clearPlace(InventoryState *s)
 {
     s->width = 0;
     s->height = 0;
@@ -90,24 +74,24 @@ void shopStart(int p, int stock, int level)
         base = (float)(gameDifficulty - 1) * 7.0f;
         int n, tries;
         {
-            ItemPage *list = (ItemPage *)&shopList[0];
-            list->count = 0;
+            ItemPage *list = &shopList[0];
+            list->used = 0;
             tries = 0;
             n = 0;
-            item::create("arrows", &list->items[list->count++], -1, 0);
-            item::create("firepotion", &list->items[list->count++], -1, 0);
-            item::create("explodingpotion", &list->items[list->count++], -1, 0);
-            item::create("gaspotion", &list->items[list->count++], -1, 0);
+            item::create("arrows", &list->slots[list->used++], -1, 0);
+            item::create("firepotion", &list->slots[list->used++], -1, 0);
+            item::create("explodingpotion", &list->slots[list->used++], -1, 0);
+            item::create("gaspotion", &list->slots[list->used++], -1, 0);
             for (tries = 0, n = 0; n < 22;) {
-                if (item::createRandom(&list->items[list->count], (int)((float)((int)((unsigned)syncRand() % 150) + n * ((int)((unsigned)syncRand() % 200) + 50) + 25) * scale + base * 8000.0f), 0, -1, (gameDifficulty * 6 + level) * 4 - 24)) {
+                if (item::createRandom(&list->slots[list->used], (int)((float)((int)((unsigned)syncRand() % 150) + n * ((int)((unsigned)syncRand() % 200) + 50) + 25) * scale + base * 8000.0f), 0, -1, (gameDifficulty * 6 + level) * 4 - 24)) {
                     int same = 0;
-                    for (int i = 0; i < list->count; i++) {
-                        if (list[0].items[i].compareToItem(&list->items[list->count]))
+                    for (int i = 0; i < list->used; i++) {
+                        if (list[0].slots[i].compareToItem(&list->slots[list->used]))
                             same = 1;
                     }
                     if (!same || tries >= 6) {
-                        if (!(list->items[list->count].flags & (1LL << 40))) {
-                            list->count++;
+                        if (!(list->slots[list->used].flags & (1LL << 40))) {
+                            list->used++;
                             n++;
                             tries = 0;
                         }
@@ -118,19 +102,19 @@ void shopStart(int p, int stock, int level)
             }
         }
         {
-            ItemPage *list = (ItemPage *)&shopList[1];
-            list->count = 0;
+            ItemPage *list = &shopList[1];
+            list->used = 0;
             n = 0;
             tries = 0;
             while (n < 17) {
-                if (item::createRandom(&list->items[list->count], (int)((float)((int)((unsigned)syncRand() % 100) + n * ((int)((unsigned)syncRand() % 300) + 214) + 50) * scale + base * 8000.0f), 1, -1, (gameDifficulty * 6 + level) * 4 - 24)) {
+                if (item::createRandom(&list->slots[list->used], (int)((float)((int)((unsigned)syncRand() % 100) + n * ((int)((unsigned)syncRand() % 300) + 214) + 50) * scale + base * 8000.0f), 1, -1, (gameDifficulty * 6 + level) * 4 - 24)) {
                     int same = 0;
-                    for (int i = 0; i < list->count; i++) {
-                        if (list[1].items[i].compareToItem(&list->items[list->count]))
+                    for (int i = 0; i < list->used; i++) {
+                        if (list[1].slots[i].compareToItem(&list->slots[list->used]))
                             same = 1;
                     }
                     if (!same || tries >= 6) {
-                        list->count++;
+                        list->used++;
                         n++;
                         tries = 0;
                     } else {
@@ -140,30 +124,30 @@ void shopStart(int p, int stock, int level)
             }
         }
         {
-            ItemPage *list = (ItemPage *)&shopList[2];
-            list->count = 0;
+            ItemPage *list = &shopList[2];
+            list->used = 0;
             if (level == 1) {
-                item::create(healthPotion[11 - gameDifficulty * 3], &list->items[list->count++], -1, 0);
-                item::create(manaPotion[11 - gameDifficulty * 3], &list->items[list->count++], -1, 0);
+                item::create(healthPotion[11 - gameDifficulty * 3], &list->slots[list->used++], -1, 0);
+                item::create(manaPotion[11 - gameDifficulty * 3], &list->slots[list->used++], -1, 0);
             } else if (level == 2 || level == 3) {
-                item::create(healthPotion[10 - gameDifficulty * 3], &list->items[list->count++], -1, 0);
-                item::create(manaPotion[10 - gameDifficulty * 3], &list->items[list->count++], -1, 0);
+                item::create(healthPotion[10 - gameDifficulty * 3], &list->slots[list->used++], -1, 0);
+                item::create(manaPotion[10 - gameDifficulty * 3], &list->slots[list->used++], -1, 0);
             } else if (level == 4 || level == 5) {
-                item::create(healthPotion[9 - gameDifficulty * 3], &list->items[list->count++], -1, 0);
-                item::create(manaPotion[9 - gameDifficulty * 3], &list->items[list->count++], -1, 0);
+                item::create(healthPotion[9 - gameDifficulty * 3], &list->slots[list->used++], -1, 0);
+                item::create(manaPotion[9 - gameDifficulty * 3], &list->slots[list->used++], -1, 0);
             }
-            item::create("recallpotion", &list->items[list->count++], -1, 0);
+            item::create("recallpotion", &list->slots[list->used++], -1, 0);
             for (n = 0, tries = 0; n < 10; n++) {
-                if (item::createRandom(&list->items[list->count], (int)((float)((int)((unsigned)syncRand() % 200) + n * ((int)((unsigned)syncRand() % 500) + 700) + 250) * scale + base * 8000.0f), 2, 1, (gameDifficulty * 6 + level) * 4 - 18)) {
+                if (item::createRandom(&list->slots[list->used], (int)((float)((int)((unsigned)syncRand() % 200) + n * ((int)((unsigned)syncRand() % 500) + 700) + 250) * scale + base * 8000.0f), 2, 1, (gameDifficulty * 6 + level) * 4 - 18)) {
                     int same = 0;
-                    for (int i = 0; i < list->count; i++) {
-                        if (list[2].items[i].compareToItem(&list->items[list->count]))
+                    for (int i = 0; i < list->used; i++) {
+                        if (list[2].slots[i].compareToItem(&list->slots[list->used]))
                             same = 1;
                     }
                     if (!same || tries >= 6) {
-                        if (list->items[list->count].suffix != 0xFF) {
+                        if (list->slots[list->used].suffix != 0xFF) {
                             tries = 0;
-                            list->count++;
+                            list->used++;
                         }
                     } else {
                         tries++;
@@ -172,13 +156,13 @@ void shopStart(int p, int stock, int level)
             }
         }
         {
-            ItemPage *list = (ItemPage *)&shopList[0];
-            for (int i = 1; i < list->count; i++) {
+            ItemPage *list = &shopList[0];
+            for (int i = 1; i < list->used; i++) {
                 for (int j = i; j > 0; j--) {
-                    if (item::getValue(&list->items[j]) < item::getValue(&list->items[j - 1])) {
-                        item::description tmp = list->items[j - 1];
-                        list->items[j - 1] = list->items[j];
-                        list->items[j] = tmp;
+                    if (item::getValue(&list->slots[j]) < item::getValue(&list->slots[j - 1])) {
+                        item::description tmp = list->slots[j - 1];
+                        list->slots[j - 1] = list->slots[j];
+                        list->slots[j] = tmp;
                     }
                 }
             }
@@ -220,9 +204,9 @@ void shopStart(int p, int stock, int level)
             ((Screens *)shop)->side[i].cursorX = (float)(i * 0x140) + 100.0f;
             ((Screens *)shop)->side[i].cursorY = 200.0f;
             if (i == 0)
-                ((ShopState *)shop)[0].x = 0;
+                shop->x = 0;
             else if (i == 1)
-                ((ShopState *)shop)[1].x = 0x140;
+                (shop + 1)->x = 0x140;
             ((Screens *)shop)->side[i].y = 0;
             ((Screens *)shop)->side[i].chosen = 0;
             player[i].figureYaw = 0;

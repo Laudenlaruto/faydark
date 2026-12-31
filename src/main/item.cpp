@@ -256,16 +256,16 @@ void item::createUniqueRandom(list *l, int level, int unused, int c)
         if (tries >= 3)
             return;
         createRandom(&d, level, c, -1, 1);
-        n = l->count;
+        n = l->used;
         for (i = 0; i < n; i++) {
-            if (l->items[i].entry && d.entry == l->items[i].entry && d.flags == l->items[i].flags)
+            if (l->slots[i].entry && d.entry == l->slots[i].entry && d.flags == l->slots[i].flags)
                 unique = 0;
         }
     } while (!unique);
-    l->items[n].entry = d.entry;
-    l->items[n].quantity = d.quantity;
-    l->count = n + 1;
-    l->items[n].flags = d.flags;
+    l->slots[n].entry = d.entry;
+    l->slots[n].quantity = d.quantity;
+    l->used = n + 1;
+    l->slots[n].flags = d.flags;
 }
 
 // Cuts a gender suffix ("_m", "_f", "_n", "_p"; German "_ms", "_fs", "_mp",

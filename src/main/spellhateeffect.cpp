@@ -1,4 +1,5 @@
 // SpellHateEffect::run (main/Innoruuk). The constructor is in spellhateeffectctor.cpp.
+#include "spells.h"
 #include "creature.h"
 #include "item.h"
 
@@ -7,19 +8,6 @@ void fxRunCreatureShock(_modelHeader *model, AnimationState *anim, Point3 at, sh
                         float scale, float drift, unsigned int color);
 
 #include "skill.h"
-
-// The hate spell on a creature: remembers its victim and the object that cast it, and ends after `seconds`.
-class SpellHateEffect : public Spell {
-public:
-    ListHead target;            // 0x18
-    ListHead source;            // 0x1C
-    int endFrame;               // 0x20
-    int seconds;                // 0x24
-    int power;                  // 0x28
-    Skill *hateSkill;           // 0x2C
-
-    virtual void run(Point3 p, short heading);
-};
 
 // Shocks the victim in dark red every frame and hurts it twice a second for half the skill's value (plus a random bit).
 void SpellHateEffect::run(Point3 p, short heading)
@@ -34,7 +22,7 @@ void SpellHateEffect::run(Point3 p, short heading)
                            0xFF000FDC);
         if (frameNm % 30 == 0) {
             item::description desc;
-            float v = (float)hateSkill->vfn11(0, power);
+            float v = (float)hateSkill->evaluateCreatureRampAtRank(0, power);
             float r = (float)(int)eRand() * 1.52587890625e-05f;
             gameAttackResolver(c, 0, v * 0.5f, (v + v * r * 0.1999999881f) * 0.5f, 100000,
                                0, 0, 0x40, &desc, false);

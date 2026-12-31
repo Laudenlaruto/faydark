@@ -1,4 +1,5 @@
 // SkillFrostStorm (main/SkillFrostStorm).
+#include "gameobject.h"
 #include "skill.h"
 
 
@@ -37,33 +38,24 @@ void SkillFrostStorm::initRamps()
 #include "vec.h"
 
 void *blockAlloc(int size);
-inline void *operator new(unsigned int size, void *place) throw() { return place; }
 
 float icos(int a);
 float isin(int a);
-class AnimationHeader;
-class GameObject;
-void soundPlaySequence(AnimationHeader *anim, GameObject *obj, float vol);
-
-class FrostStormSpell {
-public:
-    FrostStormSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir);
-};
 
 // Calls down a frost storm a few strides ahead of the caster, drifting in the direction it faces.
-int SkillFrostStorm::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillFrostStorm::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    rank = getRank(rank, 20);
+    rank = tweekRank(rank, 20);
     Point3 dir;
     Point3 pos = at + Point3(icos(heading) * 3.0f * 12.0f, isin(heading) * 3.0f * 12.0f, 0.0f);
-    int count = getRankValue(0, rank);
-    int scale = getRankValue(1, rank) * 12;
-    int delay = getRankValue(2, rank) * 60;
-    int speed = getRankValue(3, rank);
+    int count = evaluateRampAtRank(0, rank);
+    int scale = evaluateRampAtRank(1, rank) * 12;
+    int delay = evaluateRampAtRank(2, rank) * 60;
+    int speed = evaluateRampAtRank(3, rank);
     dir.x = icos(heading) * speed;
     dir.y = isin(heading) * speed;
     dir.z = 0.0f;
-    new (blockAlloc(0xAC)) FrostStormSpell(pos, delay, (float)scale, count, (GameObject *)c, dir);
+    new (blockAlloc(sizeof(FrostStormSpell))) FrostStormSpell(pos, delay, (float)scale, count, (GameObject *)c, dir);
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_froststorm.anm"), (GameObject *)c, 1.0f);
     return 0;
 }

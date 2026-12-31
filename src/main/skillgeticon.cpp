@@ -1,12 +1,13 @@
-// The Skill getIcon overrides (main/GameObject_3): each looks up its texture in icons.lmp. Local stand-in classes keep the headers
-// untouched; the lump and texture names are the retail rodata strings.
+// The Skill getIcon overrides (main/GameObject_3): each looks up its texture in icons.lmp.
+// The lump and texture names are the retail rodata strings.
+#include "skill.h"
+
 void *lumpFindResource(char *lump, char *tex);
 
 
 #define ICON(C, A, B) \
     extern char D_##A[]; \
     extern char D_##B[]; \
-    class C { public: void *getIcon(); }; \
     void *C::getIcon() { return lumpFindResource(D_##A, D_##B); }
 
 ICON(SkillShock, 004778A8, 004778B8)

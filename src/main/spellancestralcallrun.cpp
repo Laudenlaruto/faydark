@@ -1,6 +1,9 @@
 // SpellAncestralCall::run (unit main/SkillAncestralCall), on its own.
-#define SPELLANCESTRALCALL_RUN  // its fields in player.h
+#define SPELLANCESTRALCALL_RUN  // a member of Player
+#include "skillbase.h"
+#include "net.h"
 #include "player.h"
+#include "playergold.h"
 #include "insphere.h"
 #include "particle.h"
 #include "vec.h"
@@ -19,28 +22,6 @@ extern int playersAlive[];
 extern int nmPlayersAlive;
 extern ParticleDef callParticle;
 
-// The skill, as far as run reads it: the vptr sits at 0x60.
-struct CallSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-};
-
-struct PlayerSlot {
-    char pad0000[0x5570];
-    Player *object;             // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern PlayerSlot player[];
 
 
 inline float distanceSq(const Point3 &a, const Point3 &b)
@@ -91,7 +72,7 @@ void SpellAncestralCall::run(Point3 p, short heading)
     runEffect(target);
     int dust = 36;
     int more = rank * 9;
-    int reach = ((CallSkill *)skill)->getRankValue(3, rank) * 12;
+    int reach = skill->evaluateRampAtRank(3, rank) * 12;
     P_OpenParticleSystem(particles);
     Point3 v, at;
     Matrix34 m;
@@ -107,7 +88,7 @@ void SpellAncestralCall::run(Point3 p, short heading)
         P_AddParticle(&callParticle, &at, &v, 0.0f);
     }
     for (int i = 0; i < nmPlayersAlive; i++) {
-        Player *q = player[playersAlive[i]].object;
+        Player *q = (Player *)player[playersAlive[i]].creature;
         if (q != target && sqrtf(distanceSq(target->pos, q->pos)) < reach)
             runEffect(q);
     }

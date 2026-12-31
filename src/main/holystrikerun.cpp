@@ -1,4 +1,5 @@
 // HolyStrike::msg_run (unit main/SkillHolyStrike), on its own: the HolyStrike object as holystrikector.cpp has it.
+#include "skillobjects.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "insphere.h"
@@ -10,36 +11,6 @@ float isin(int a);
 void P_ExtendTrail(int id, Point3 p);
 extern int frameNm;
 extern ParticleDef holystrikeParticle1, holystrikeParticle2, holystrikeParticle3;
-
-class HolyStrikeSkill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-};
-
-class HolyStrike : public Projectile {
-public:
-    ListHead f54;               // 0x54: the owner's link
-    ListHead targets;           // 0x58: the creatures it may hit, the best first
-    short rank;                 // 0x5C
-    int stop;                   // 0x60: frame it expires
-    int hitFrom;                // 0x64: frame it starts to turn to its target
-    HolyStrikeSkill *skill;     // 0x68
-    Point3 dir;                 // 0x6C: how it flies, 450 units a second
-    int hit;                    // 0x78: it has hurt something
-    int trail;                  // 0x7C
-    void msg_run();
-};
 
 // *r = *a + *b.
 inline void vecAdd(Point3 *r, const Point3 *a, const Point3 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
@@ -83,7 +54,7 @@ void HolyStrike::msg_run()
     P_ExtendTrail(trail, pos);
 
     if (targets.first && hitFrom < frameNm) {
-        int most = skill->getRankValue(2, rank) * 0xB6;
+        int most = skill->evaluateRampAtRank(2, rank) * 0xB6;
         GameObject *target = (GameObject *)targets.first->object;
         int turn = iatan2(target->pos.y - pos.y, target->pos.x - pos.x) - heading;
         if ((turn < 0 ? -turn : turn) < most)
@@ -105,7 +76,7 @@ void HolyStrike::msg_run()
         return;
 
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hstrike_hit.anm"), this, 1.0f);
-    new (blockAlloc(0xBC)) LightEffect(pos, 255.0f, 200.0f, 135.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.5f, 1.0f);
+    new (blockAlloc(sizeof(LightEffect))) LightEffect(pos, 255.0f, 200.0f, 135.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.5f, 1.0f);
     for (int i = 0; i < 25; i++) {
         inSphere(this, &at);
         at *= 7.499983f;

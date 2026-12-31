@@ -1,5 +1,5 @@
 // HolyBolt::HolyBolt (unit main/SkillDismissUndead), on its own.
-#define HOLYBOLT_CTOR           // the constructor in gameobject.h
+#include "skillbase.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "list.h"
@@ -11,22 +11,6 @@ float icos(int a);
 float isin(int a);
 void objectAddToRunList(GameObject *o);
 extern int frameNm;
-
-class BoltSkill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-};
 
 #include "lightset.h"
 
@@ -42,11 +26,11 @@ HolyBolt::HolyBolt(Point3 at, int h, int rank, Creature *owner, Skill *sk) : Pro
 {
     radius = 18.0f;
     heading = h;
-    f58 = Point3(icos(heading) * 350.0f, isin(heading) * 350.0f, 0.0f);
-    fB8 = (GameObject *)sk;
-    fBC = rank;
+    vel = Point3(icos(heading) * 350.0f, isin(heading) * 350.0f, 0.0f);
+    skill = sk;
+    this->rank = rank;
     flags |= 0x4001;
-    f54 = frameNm + ((BoltSkill *)sk)->getRankValue(2, rank) * 60;
+    endFrame = frameNm + sk->evaluateRampAtRank(2, rank) * 60;
     objectAddToRunList(this);
 
     Point3 lo(pos.x - 360.0f, pos.y - 360.0f, pos.z - 360.0f);
@@ -75,18 +59,18 @@ HolyBolt::HolyBolt(Point3 at, int h, int rank, Creature *owner, Skill *sk) : Pro
         }
     }
     if (front != -1)
-        f64 = (int)found[front];
+        target = found[front];
     else if (back != -1)
-        f64 = (int)found[back];
+        target = found[back];
     else
-        f64 = 0;
-    if (f64 == 0) {
-        f68.x = pos.x + icos(owner->heading) * 12.0f * 4000.0f;
-        f68.y = pos.y + isin(owner->heading) * 12.0f * 4000.0f;
-        f68.z = pos.z + 36.0f;
+        target = 0;
+    if (target == 0) {
+        goal.x = pos.x + icos(owner->heading) * 12.0f * 4000.0f;
+        goal.y = pos.y + isin(owner->heading) * 12.0f * 4000.0f;
+        goal.z = pos.z + 36.0f;
     }
-    fB4 = P_StartTrail(4, 0x2EE, 0.322f, 4, 0x6B, 0x64, 0xEA, 0xAB);
-    P_ExtendTrail(fB4, pos + Point3(icos(heading) * 10.0f, isin(heading) * 10.0f, 0.0f));
+    trail = P_StartTrail(4, 0x2EE, 0.322f, 4, 0x6B, 0x64, 0xEA, 0xAB);
+    P_ExtendTrail(trail, pos + Point3(icos(heading) * 10.0f, isin(heading) * 10.0f, 0.0f));
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_dismiss.anm"), this, 1.0f);
 }
 

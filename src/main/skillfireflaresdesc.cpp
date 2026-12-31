@@ -11,10 +11,10 @@ static inline float scaled(int v)
 
 void SkillFireFlares::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    int d = getRankValue(3, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
+    int d = evaluateRampAtRank(3, level);
     if (b != 0)
         usprintf(buf, textGetString("fireflares_rankdesc3"), (float)a, scaled(a), (float)b, scaled(b), (float)d, (float)c, 0, 0);
     else if (d == 1)

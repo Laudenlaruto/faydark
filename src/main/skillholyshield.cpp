@@ -4,12 +4,12 @@
 
 void SkillHolyShield::initRamps()
 {
-    f10 = (f0E = 1);
-    f18 = 5;
-    f24 = 2.999979f;
-    f1A = 10;
-    f28 = 0.250002f;
-    f16 = 1;
-    f20 = 24;
-    f34 = 2.99999f;
+    rampLevel[1] = (rampLevel[0] = 1);
+    rampBase[0] = 5;
+    rampRate[0] = 2.999979f;
+    rampBase[1] = 10;
+    rampRate[1] = 0.250002f;
+    rampLevel[4] = 1;
+    rampBase[4] = 24;
+    rampRate[4] = 2.99999f;
 }

@@ -1,4 +1,5 @@
 // SkillBlessed (main/SkillBlessed).
+#include "spells.h"
 #include "skill.h"
 
 
@@ -19,17 +20,7 @@ void SkillBlessed::initRamps()
     rampRate[4] = 1.0f;
 }
 
-// The running spell, as far as its skill lookups go: the slot it was cast from and the skill that scales it. (skill.h's
-// Spell is the skill base, so the running spell is declared here by what it reads.)
-class SpellBlessed {
-public:
-    signed char slot;           // 0x00
-    char pad01[7];
-    Skill *skill;               // 0x08
-    int getRegenAmount();
-};
-
 int SpellBlessed::getRegenAmount()
 {
-    return skill->getRankValue(0, slot);
+    return skill->evaluateRampAtRank(0, rank);
 }

@@ -93,7 +93,7 @@ void FemaleDarkElf::initType(bool flag)
     switch (*(int *)&fD0) {
     case 1:
         {
-            int base = ((SkillHead *)skills[26])->getPower(0, (int)worldDifficulty);
+            int base = skills[26]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(d, 0x17, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
         }
@@ -101,7 +101,7 @@ void FemaleDarkElf::initType(bool flag)
         break;
     case 2:
         {
-            int base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+            int base = skills[14]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(d, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
         }
@@ -109,7 +109,7 @@ void FemaleDarkElf::initType(bool flag)
         break;
     case 3:
         {
-            int base = ((SkillHead *)skills[25])->getPower(0, (int)worldDifficulty);
+            int base = skills[25]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(d, 0x26, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
         }

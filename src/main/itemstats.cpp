@@ -4,6 +4,7 @@
 #include "inventory.h"
 #include "font.h"
 #include "texture.h"
+#include "attributeset.h"
 
 extern Font *smallFont;
 extern int itemInfoHeight[];            // per player: how many lines the info box of the picked item takes
@@ -27,38 +28,6 @@ void fontPrintu(int x, int y, unsigned short *text, int n);
 void fontPrintCenteredu(int x, int y, unsigned short *text, int n);
 void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color, int x1, int y1, int x2, int y2, char flipU, char flipV);
 void textureSmoothBorder(int x, int y, int w, int h, int z, unsigned int color, int a, int b, int c);
-
-struct Attribute {              // item::attribute with its three numbers as an array
-    short type;
-    short data[3];
-};
-struct AttributeSet {           // item::description from 0x04 on: retail reads the attributes through this address
-    char pad00[0x20];
-    Attribute attributes[4];
-    short type(int i) { return attributes[i].type; }
-    short value(int i) { return attributes[i].data[0]; }
-};
-inline AttributeSet *attributesOf(item::description *d) { return (AttributeSet *)((char *)d + 4); }
-
-// An attribute of an item by its type: its value, 0 when the item does not have it.
-inline int attributeValue(item::description *d, int type)
-{
-    for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) == type)
-            return attributesOf(d)->value(i);
-    }
-    return 0;
-}
-
-// The same for one of its three numbers.
-inline int attributeData(item::description *d, int type, int which)
-{
-    for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) == type)
-            return attributesOf(d)->attributes[i].data[which];
-    }
-    return 0;
-}
 
 inline int larger(int a, int b) { return a < b ? b : a; }
 

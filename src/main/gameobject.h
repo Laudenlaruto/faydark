@@ -579,7 +579,7 @@ public:
     int f58;
     Point3 velocity;
     Point3 target;              // where it flies to
-    unsigned char givesMana;    // else hit points
+    signed char givesMana;     // else hit points
     Light light;           // 0x78
     int fB4;
     OniBall(Point3 pos, int, GameObject *owner, _vagHeader *);
@@ -587,6 +587,7 @@ public:
 #if defined(NONMATCHING) || defined(PROPS_RUN)
     void msg_run();
 #endif
+    void msg_collision(GameObject *other);
 };
 
 class LostSoul : public Projectile {
@@ -647,22 +648,20 @@ public:
 class Skill;
 class GroundPoundEffect : public GameObject {
 public:
-    signed char f4C;
-    signed char f4D;
+    signed char frame;          // 0x4C: how many it has lived
+    signed char rank;           // 0x4D: of the skill
     signed char f4E;
-    signed char f4F;
-    signed char f50;
-    float f54;
-    void *f58;
+    signed char inWater;        // 0x4F
+    signed char small;          // 0x50: it was made in the air, away from the ground: no dust, debris or shake
+    float glowRadius;           // 0x54: of the light, shrinking
+    Skill *skill;               // 0x58
     Light light;           // 0x5C
-    ListHead f98;
+    ListHead source;            // 0x98: the caster
     GameObject *clone();
 #ifdef GROUNDPOUNDEFFECT_RUN    // groundpoundeffectrun.cpp
     void msg_run();
 #endif
-#if defined(NONMATCHING) || defined(GROUNDPOUNDEFFECT_CTOR)     // skillgroundpound.cpp
     GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Creature *caster);
-#endif
 };
 
 class DoorSwing : public WorldPart {
@@ -1187,21 +1186,20 @@ public:
 
 class HolyBolt : public Projectile {
 public:
-    int f54;
-    Point3 f58;
-    int f64;
-    Point3 f68;
+    int endFrame;               // 0x54: when its time is up; 0 once it has hit
+    Point3 vel;                 // 0x58
+    GameObject *target;         // 0x64: the undead it homes on
+    Point3 goal;                // 0x68: where it flies to
     Light light;           // 0x74
-    int fB0;
-    int fB4;
-    GameObject *fB8;
-    int fBC;
+    int sound;                  // 0xB0 (msg_run pans it; nothing sets it)
+    int trail;                  // 0xB4
+    Skill *skill;               // 0xB8
+    int rank;                   // 0xBC
     GameObject *clone();
     void msg_collision(GameObject *other);
     void msg_run();
-#if defined(NONMATCHING) || defined(HOLYBOLT_CTOR)     // holyboltctor.cpp
+    void msg_draw();
     HolyBolt(Point3 at, int heading, int rank, Creature *owner, Skill *skill);
-#endif
 };
 
 class Lantern : public GameObject {
@@ -1305,9 +1303,7 @@ public:
     void msg_draw();
     int alreadyChained(GameObject *obj);
     ~ShockProjectile();
-#if defined(NONMATCHING) || defined(SHOCKPROJECTILE_CTOR)   // shockprojectile.cpp
     ShockProjectile(Point3 at, short heading, GameObject *caster, Skill *skill, int rank);
-#endif
     void buildShockChainList(Point3 *from);
 #ifdef SHOCKPROJECTILE_RUN               // shockprojectilerun.cpp
     void msg_run();
@@ -1344,6 +1340,7 @@ public:
     void msg_draw();
     void saveActivate();    // defined in stubs5.cpp
     void updatePlayersReady();
+    int msg_getPokeName(unsigned short *out, int who);
 #ifdef SAVEPOINT_RUN
     void msg_run();
 #endif

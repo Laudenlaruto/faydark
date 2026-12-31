@@ -6,11 +6,11 @@
 // The text about the skill at a rank.
 void SkillGroundPound::getRankDescription(unsigned short *buf, int level)
 {
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    int d = getRankValue(3, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
+    int d = evaluateRampAtRank(3, level);
     int lo, hi;
-    getRange(0.2f, 0, level, 0, &lo, &hi);
+    getRampDamage(0, level, 0.2f, 0, &lo, &hi);
     if (c)
         usprintf(buf, textGetString("groundpound_rankdesc2"), (float)lo, (float)hi, (float)b, (float)c, (float)d, 0, 0, 0);
     else

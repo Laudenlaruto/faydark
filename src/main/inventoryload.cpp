@@ -131,31 +131,16 @@ extern int charAnimTest;                // frames since the idle test animation 
 extern int worldWaterBumpSpeed;
 void matMakeYPRScale34_ReallySlow(Matrix34 *m, Point3 pos, short yaw, short pitch, short roll, float scale);
 void matRot(Matrix34 *m, int axis, short angle);
-// Player::drawAttachments and Player::playerDrawWeaponEffects, called through their symbols: declaring either in Player
-// moves playerNewQuickSpellToggle (layout dependent, see fragile.py).
-extern "C" void drawAttachments__6PlayerP11_drawRecordf(Creature *self, _drawRecord *rec, float scale);
-extern "C" void playerDrawWeaponEffects__6Playerf(Creature *self, float scale);
 
-struct GridPage {               // one page of a screen's item grid: 9 columns of 75 cells
-    item::description cell[9][75];
-};
-typedef item::description ItemGrid[3][9][75];      // a screen's item grid: a page for each category, 9 columns of 75 cells
 struct CharInfo {
     int charClass;              // 0x50 in PlayerGold
     int texIndex;               // 0x54
     char takenLevel;            // 0x58
     signed char level;          // 0x59
 };
-struct ItemPage {               // a page of the inventory: the items and how many there are
-    item::description items[64];
-    int count;                  // 0x1200
-    int pad;
-};
-struct PlayerView {             // PlayerGold with its character and its inventory pages as the records they are
+struct PlayerView {             // PlayerGold with its character as the record it is
     char pad000[0x50];
     CharInfo info;              // 0x50
-    char pad05C[0x148 - 0x5C];
-    ItemPage pages[3];          // 0x148
 };
 
 // The functions of this unit, in the original's order below.
@@ -280,7 +265,7 @@ int inventoryLoad(void)
                 for (int x = 0; x < 75; x++)
                     for (int y = 0; y < 9; y++)
                         for (int k = 0; k < 3; k++)
-                            ((ItemGrid *)invGrid)[t][k][y][x].entry = 0;
+                            ((ItemGrid *)invGrid)[t][k].cell[y][x].entry = 0;
             shopUnpackToGrid(inventory[0].player, 0, 0);
             shopGrid = mem + 0x400000;
         }
@@ -669,8 +654,8 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
                     matMakeYPRScale34_ReallySlow(&m, at, player[p].figureYaw - 0x399E, -0x57, -0x37, 0.47f);
                 }
             }
-            drawAttachments__6PlayerP11_drawRecordf(
-                ((Player *)player[p].creature), modelDraw(((Player *)player[p].creature)->modelHeader, ((Player *)player[p].creature)->bodyTexture, 4, pos, &m, anim, chunks, 0, 0), 1.5f);
+            ((Player *)player[p].creature)->drawAttachments(
+                modelDraw(((Player *)player[p].creature)->modelHeader, ((Player *)player[p].creature)->bodyTexture, 4, pos, &m, anim, chunks, 0, 0), 1.5f);
                         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
             int roll = (int)(eRandState >> 16) % 0x10000;
             if (player[p].animSet == 1) {
@@ -716,7 +701,7 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
             matMakeYPRScale34_ReallySlow(&m, at, 0, 0, standRoll, 14.616776f);
             matRot(&m, 2, (short)player[p].figureYaw);
             modelDraw(stand, standTex, 4, pos, &m, 0, -1, 0, 0);
-            playerDrawWeaponEffects__6Playerf(player[p].creature, 1.0f);
+            ((Player *)player[p].creature)->playerDrawWeaponEffects(1.0f);
         }
     }
 }
@@ -836,12 +821,12 @@ void inventoryStart(int p, int announce)
 int addItemToInventory(int p, item::description *item, int hint)
 {
     item::itemTableEntry *entry = item->entry;
-    ItemPage *page = &((PlayerView *)&player[p])->pages[(int)entry->category];
+    ItemPage *page = &player[p].pages[(int)entry->category];
     if (item->flags & 0x100) {
         item::description *d;
         int i;
-        for (i = 0, d = page->items; i < 64; d++, i++) {
-            if (d->entry != entry || page->items[i].flags != item->flags)
+        for (i = 0, d = page->slots; i < 64; d++, i++) {
+            if (d->entry != entry || page->slots[i].flags != item->flags)
                 continue;
             if (d->prefix != item->prefix)
                 continue;
@@ -860,22 +845,22 @@ int addItemToInventory(int p, item::description *item, int hint)
         }
     }
     if (!strcmp(entry->name, "heart") || !strcmp(item->entry->name, "shell")) {
-        for (int i = 0; i < page->count; i++) {
-            item::description *d = &page->items[i];
+        for (int i = 0; i < page->used; i++) {
+            item::description *d = &page->slots[i];
             if (d->entry && !strcmp(d->entry->name, item->entry->name))
                 return -1;
         }
     }
-    if (!page->items[page->count].entry) {
-    page->items[page->count] = *item;
+    if (!page->slots[page->used].entry) {
+    page->slots[page->used] = *item;
     if (hint && !strcmp(item->entry->name, "recallpotion") && !scriptGetGameState("PLAY_firstRecall")) {
         scriptSetGameState("PLAY_firstRecall", 1);
         hudAddHelpMessage(p, textGetString("HelpfulHint"), textGetString("TutRecallUseBody"));
     }
     playerGetPotionsLeft(p, 0);
     playerGetPotionsLeft(p, 1);
-    page->items[page->count].pad22 = page->count;
-    return page->count++;
+    page->slots[page->used].pad22 = page->used;
+    return page->used++;
     }
     return -1;
 }
@@ -887,58 +872,58 @@ void removeItemFromInventory(int p, int index, int page, int which)
 {
     int i;
     PlayerGold *g = &player[p];
-    ItemPage *pg = &((PlayerView *)g)->pages[page];
-    int kind = pg->items[index].entry->armorKind;
+    ItemPage *pg = &g->pages[page];
+    int kind = pg->slots[index].entry->armorKind;
     if (kind == 5 || kind == 6) {
-        if (&pg->items[index] == g->equipped[5])
+        if (&pg->slots[index] == g->equipped[5])
             g->equipped[5] = 0;
-        else if (&pg->items[index] == g->equipped[6])
+        else if (&pg->slots[index] == g->equipped[6])
             g->equipped[6] = 0;
-    } else if (&pg->items[index] == g->equipped[kind]) {
+    } else if (&pg->slots[index] == g->equipped[kind]) {
         g->equipped[kind] = 0;
     }
-    if (g->weaponSets[g->weaponSet] == &pg->items[index]) {
+    if (g->weaponSets[g->weaponSet] == &pg->slots[index]) {
         g->animSet = 5;
         resetPlayerAnimations(p);
     }
     for (int i = 0; i < 2; i++) {
-        if (g->weaponSets[i] == &pg->items[index]) {
+        if (g->weaponSets[i] == &pg->slots[index]) {
             g->weaponSets[i] = 0;
             break;
         }
     }
-    for (i = index; i < pg->count - 1; i++) {
-        pg->items[i] = pg->items[i + 1];
+    for (i = index; i < pg->used - 1; i++) {
+        pg->slots[i] = pg->slots[i + 1];
         for (int j = 0; j < 16; j++) {
-            if (g->equipped[j] == &pg->items[i + 1])
-                g->equipped[j] = &pg->items[i];
+            if (g->equipped[j] == &pg->slots[i + 1])
+                g->equipped[j] = &pg->slots[i];
         }
         for (int j = 0; j < 2; j++) {
-            if (g->weaponSets[j] == &pg->items[i + 1])
-                g->weaponSets[j] = &pg->items[i];
-            if (g->weaponSets[2] == &pg->items[i + 1])
-                g->weaponSets[2] = &pg->items[i];
+            if (g->weaponSets[j] == &pg->slots[i + 1])
+                g->weaponSets[j] = &pg->slots[i];
+            if (g->weaponSets[2] == &pg->slots[i + 1])
+                g->weaponSets[2] = &pg->slots[i];
         }
-        pg->items[i + 1].entry = 0;
+        pg->slots[i + 1].entry = 0;
     }
     if (netPlayerIsLocal(p) && interfaceOn && invGrid) {
-        GridPage *grid = &((GridPage (*)[3])invGrid)[which][page];
+        GridPage *grid = &((ItemGrid *)invGrid)[which][page];
         for (int i = 0; i < 75; i++) {
             for (int j = 0; j < 9; j++) {
                 if (grid->cell[j][i].entry) {
                     for (int k = 0; k < 64; k++) {
-                        if (grid->cell[j][i].compareToItem(&pg->items[k]))
+                        if (grid->cell[j][i].compareToItem(&pg->slots[k]))
                             grid->cell[j][i].pad22 = k;
                     }
                 }
             }
         }
     }
-    for (i = index; i < pg->count - 1; i++)
-        pg->items[i].pad22--;
+    for (i = index; i < pg->used - 1; i++)
+        pg->slots[i].pad22--;
     for (; i < 64; i++)
-        pg->items[i].entry = 0;
-    pg->count--;
+        pg->slots[i].entry = 0;
+    pg->used--;
     playerRecomputeAbilityModifiers();
 }
 
@@ -1638,11 +1623,11 @@ void inventoryGridDropItem(int p, int index, char page, int col, int row, int sc
 {
     char name[0x40];
     PlayerGold *g = &player[p];
-    ItemPage *list = &((PlayerView *)&player[p])->pages[page];
-    item::description *d = &list->items[index];
+    ItemPage *list = &player[p].pages[page];
+    item::description *d = &list->slots[index];
     if (!d->entry)
         return;
-    ((Player *)g->creature)->f46A = 0;
+    ((Player *)g->creature)->dropping = 0;
     if (mode < 2) {
         long long flags = d->flags;
         if (flags & 0x800000) {
@@ -1694,7 +1679,7 @@ void inventoryGridDropItem(int p, int index, char page, int col, int row, int sc
         n = 1;
     d->quantity -= n;
     if (netPlayerIsLocal(p) && invGrid) {
-        item::description (*grid)[75] = ((ItemGrid *)invGrid)[screen][(int)d->entry->category];
+        item::description (*grid)[75] = ((ItemGrid *)invGrid)[screen][(int)d->entry->category].cell;
         for (int r = 0; r < 75; r++) {
             for (int c = 0; c < 9; c++) {
                 if (grid[c][r].compareToItem(d))
@@ -1712,7 +1697,7 @@ void inventoryGridDropItem(int p, int index, char page, int col, int row, int sc
     if (d->quantity <= 0) {
         int category = d->entry->category;
         if (netPlayerIsLocal(p) && invGrid) {
-            GridPage *grid = &((GridPage (*)[3])invGrid)[screen][(int)d->entry->category];
+            GridPage *grid = &((ItemGrid *)invGrid)[screen][(int)d->entry->category];
             for (int r = 0; r < 75; r++) {
                 for (int c = 0; c < 9; c++) {
                     if ((c != col || r != row) && grid->cell[c][r].compareToItem(d))
@@ -1818,18 +1803,18 @@ void inventorySyncQuestItems(int p)
 {
     for (int i = 0; i < nmPlayers; i++) {
         if (i != p) {
-            PlayerView *other = (PlayerView *)&player[i];
+            PlayerGold *other = &player[i];
             ItemPage *l = &other->pages[2];
-            ItemPage *m = &((PlayerView *)&player[p])->pages[2];
-            for (int j = 0; j < l->count; j++) {
-                if (l->items[j].flags & (1LL << 39)) {
+            ItemPage *m = &player[p].pages[2];
+            for (int j = 0; j < l->used; j++) {
+                if (l->slots[j].flags & (1LL << 39)) {
                     removeItemFromInventory(i, j, 2, 0);
                     j--;
                 }
             }
-            for (int j = 0; j < m->count; j++) {
-                if (m->items[j].flags & (1LL << 39))
-                    addItemToInventory(i, &m->items[j], 1);
+            for (int j = 0; j < m->used; j++) {
+                if (m->slots[j].flags & (1LL << 39))
+                    addItemToInventory(i, &m->slots[j], 1);
             }
         }
     }

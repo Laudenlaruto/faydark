@@ -1,5 +1,8 @@
 // Unit main/drawCharacterCallBack.
 #define POINT2_DTOR
+#include "skill.h"
+#include "gameobject.h"
+#include "spells.h"
 #include "player.h"
 #include "pad.h"
 #include "netlobby.h"
@@ -8,6 +11,8 @@
 #include "resource.h"
 #include "mcconfig.h"
 #include "debugrecall.h"
+#include "vehicle.h"
+#include "levelseed.h"
 
 void playerRecallSpell();
 void playerCheckRecallHotKey();
@@ -148,10 +153,6 @@ extern "C" void *memset(void *dst, int c, unsigned int n);
 extern float gameCameraShake;
 void padBigRumble(int pad, float strength, float power);
 
-class Vehicle {
-public:
-    void Kick();
-};
 int netGetLocalPlayerNm(int i);
 void msgHudSetPlayerBusy(char p, char busy);
 void debugClearStartMenu(void);
@@ -176,12 +177,6 @@ void soundFadeStream(int stream);
 void boxSetEmpty(Box *b);
 void boxAdd(Box *a, Box *b);
 void gameLineFuse(void);
-class Weather : public GameObject {     // 0x5C bytes
-public:
-    char pad4C[0x5C - sizeof(GameObject)];
-    Weather(int kind);
-    static void *operator new(unsigned int n) throw() { return blockAlloc(n); }
-};
 void memCheckHeapReal(const char *file, int line);
 void _engineCheckStack(const char *file, int line);
 void hudFinishGold(void);
@@ -436,12 +431,7 @@ int drawCharacterCallBack(int index, Point3 *pos, short *heading, int *a, int *b
             value = value + (target - value) * 0.25f;       \
     }
 
-struct CameraPlace {            // Camera, with the point it looks at
-    char pad00[0x18];
-    Point3 target;
-};
-
-static inline bool cameraFollows() { return gameCam->f34 == 1; }
+static inline bool cameraFollows() { return gameCam->mode == 1; }
 
 // Runs the map buttons of the players (a press changes the map's mode, the stick scales it while the button is held), moves
 // the map's place, scale and clip corner towards those of the mode, and draws the automap around the camera's player.
@@ -503,8 +493,8 @@ void drawAutoMap(void)
     if (!player[gameCam->GetTargetNum()].creature)
         return;
     Point2 at;
-    at.x = ((CameraPlace *)gameCam)->target.x;
-    at.y = ((CameraPlace *)gameCam)->target.y;
+    at.x = gameCam->target.x;
+    at.y = gameCam->target.y;
     if (map::willDraw(world, mapScissorX)) {
         GameObject *list[200];
         GameObject *kept[208];
@@ -544,7 +534,7 @@ void gameSetObjectVis()
         objectVisPoints[0] = speaker->pos;
         return;
     }
-    int free = gameCam->f34 != 1;
+    int free = gameCam->mode != 1;
     if (netNetworkMode) {
         if (cutMode)
             objectVisUseCamCenter = free;
@@ -696,14 +686,6 @@ int loadPlayerLumps(void)
     return 1;
 }
 
-struct LevelSeed {              // a level part that has been built before, and how
-    char area[0x10];            // 0x00: "" ends the table
-    char from[8];               // 0x10: the level it was entered from
-    signed char rot;            // 0x18
-    char pad19[3];
-    int seed;                   // 0x1C
-};
-extern LevelSeed levelSeeds[128];
 struct LevelInfo {              // 0x3C bytes
     char *name;                 // 0x00: 0 ends the table
     float difficulty;           // 0x04
@@ -920,7 +902,7 @@ void gameLoadWorld(char *name)
     gameMaxCamHeight = levelInfo[i].maxCamHeight;
     gameMinCamHeight = levelInfo[i].minCamHeight;
     if (levelInfo[i].weather)
-        new Weather(levelInfo[i].weather);
+        new (blockAlloc(sizeof(Weather))) Weather(levelInfo[i].weather);
     soundSetAudioEffect(levelInfo[i].echoMode, levelInfo[i].echoDepth, levelInfo[i].echoDepth, levelInfo[i].echoDelay, levelInfo[i].echoFeedback);
     numEnvironments = levelInfo[i].environments;
     for (int j = 0; j < 32; j++)
@@ -1546,7 +1528,7 @@ void playHitSound(int type, Creature *c, int p, int kinds, float damage, int hit
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", buf), player[p].creature, 1.0f);
 }
 
-#include "spellundeadshield.h"
+#include "spells.h"
 inline unsigned int randomNumber()
 {
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
@@ -1605,34 +1587,6 @@ inline int attributeOf(item::description *d, int type, int which)
 // `d` and another `p` percent of it.
 inline float addPercent(float d, int p) { return p * 0.01f * d + d; }
 
-class SkillCaster {            // a skill, with its cast
-public:
-    char pad00[0x60];
-    virtual int canUse(Creature *by);
-    virtual int cast(int rank, Creature *c, Point3 at, short heading);
-};
-class SkillRangerCriticalHit : public SkillHead { public: float getCriticalChance(Player *p, int level); };
-class SkillCriticalHit : public SkillHead { public: float getCriticalChance(Player *p, int level); };
-class SkillRiposte : public SkillHead { public: void handleCounter(Creature *attacker, Creature *victim, int rank); };
-class SpellDiseaseEffect : public Spell {
-public:
-    char pad14[0x1B0 - 0x18];
-    static void *operator new(unsigned int n) throw() { return blockAlloc(n); }
-    SpellDiseaseEffect(int seconds, int rank, Creature *c, GameObject *target, Skill *skill);
-    virtual void run(Point3 p, short heading);
-};
-class FlyingText : public GameObject {
-public:
-    char pad4C[0x98 - 0x4C];
-    static void *operator new(unsigned int n) throw() { return blockAlloc(n); }
-    FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsigned short *wstr);
-};
-class poisonGasSpell : public GameObject {
-public:
-    char pad4C[0x70 - 0x4C];
-    static void *operator new(unsigned int n) throw() { return blockAlloc(n); }
-    poisonGasSpell(Point3 pos, int delay, int a, int b, GameObject *owner, int c);
-};
 struct ParticleDef;
 extern ParticleDef hitSpark asm("trailParticleSpark_007D0B20");
 void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float size);
@@ -1747,7 +1701,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
             if (percent && syncRand() < percent * 655) {
                 int which = attributeOf(weapon, 41, 0);
                 int rank = attributeOf(weapon, 41, 2);
-                ((SkillCaster *)skills[which])->cast(rank, (Creature *)attacker, attacker->pos, attacker->heading);
+                skills[which]->cast(rank, (Creature *)attacker, attacker->pos, attacker->heading);
             }
         }
         odds = attributeOf(weapon, 31) * 0.01f;
@@ -1782,7 +1736,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
         if ((float)syncRand() < odds * 65536.0f) {
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_poisarrow_hit.anm"), target, 1.0f);
             int time = attributeOf(weapon, 33, 1) * 30 + 30;
-            new poisonGasSpell(target->pos, 300, time, 0, attacker, attributeOf(weapon, 33, 1) * 25 + 25);
+            new (blockAlloc(sizeof(poisonGasSpell))) poisonGasSpell(target->pos, 300, time, 0, attacker, attributeOf(weapon, 33, 1) * 25 + 25);
         }
         odds = attributeOf(weapon, 34) * 0.01f;
         if ((float)syncRand() < odds * 65536.0f) {
@@ -1833,7 +1787,7 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
     if (attributeOf(weapon, 38)) {
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_disbolt_hit.anm"), target, 1.0f);
         if (!target->checkIfSpellIsRunning(typeid(SpellDiseaseEffect)))
-            target->addSpell(new SpellDiseaseEffect((int)(5.0f - target->resist[3] * 5.0f), 0, target, attacker, (Skill *)skills[29]));
+            target->addSpell(new (blockAlloc(sizeof(SpellDiseaseEffect))) SpellDiseaseEffect((int)(5.0f - target->resist[3] * 5.0f), 0, target, attacker, (Skill *)skills[29]));
     }
     if (attributeOf(weapon, 24)) {
         int lo = attributeOf(weapon, 24, 0);
@@ -1955,9 +1909,9 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
         if (!isPlayer && (damageDisplayOn || netNetworkMode) && !(target->flags & 8) && (!(kinds & 0x200) || !(target->flags64 & 0x100)) && !cutMode) {
             if (kinds & 0x800000) {
                 if (!(frameNm & 0x1F) || (target->hitPoints > 0.0f && target->hitPoints - damage <= 0.0f))
-                    new FlyingText(target->pos, text, critical, 0, color, 0, 0);
+                    new (blockAlloc(sizeof(FlyingText))) FlyingText(target->pos, text, critical, 0, color, 0, 0);
             } else if (!(kinds & 0x1000000))
-                new FlyingText(target->pos, text, critical, 0, color, 0, 0);
+                new (blockAlloc(sizeof(FlyingText))) FlyingText(target->pos, text, critical, 0, color, 0, 0);
         }
         if (!(kinds & 0x4000))
             playHitSound(isPlayer, target, who, kinds, damage, 1);
@@ -2063,7 +2017,7 @@ void gameNetKick(int keep)
             for (int i = 0; i < nmPlayersAlive; i++) {
                 Player *p = (Player *)player[playersAlive[i]].creature;
                 if (p->vehicle)
-                    ((Vehicle *)p->vehicle)->Kick();
+                    p->vehicle->Kick();
             }
         }
     }

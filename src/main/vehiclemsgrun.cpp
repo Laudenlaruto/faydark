@@ -120,7 +120,7 @@ void Vehicle::msg_run()
                     removePassenger(who);
                 } else if ((pad[who].pressed & 0x10) && boardedFrame[who] != frameNm && !gameControlPaused
                            && (!player[who].creature || !(player[who].creature->flags & 0x400000))) {
-                    player[who].f5DA1[0] = 20;
+                    player[who].blank.leaveVehicle = 20;
                     removePassenger(who);
                 }
             }

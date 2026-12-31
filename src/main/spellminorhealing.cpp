@@ -1,6 +1,6 @@
 // The Minor Healing spell (main/SkillMinorHealing); the skill is in skillminorhealing.cpp, whose skill.h declares a
 // different Spell base than creature.h.
-#include "spellminorhealing.h"
+#include "spells.h"
 #include "net.h"
 #include "player.h"
 

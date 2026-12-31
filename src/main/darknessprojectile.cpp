@@ -1,5 +1,6 @@
 // DarknessProjectile's constructor (unit main/SkillDarkness), on its own: SkillDarkness::cast in skilldarkness.cpp only needs the
 // declaration. msg_run is in darknessprojectilerun.cpp.
+#include "skillobjects.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "light.h"
@@ -8,20 +9,6 @@
 #include "vec.h"
 
 void objectAddToRunList(GameObject *o);
-
-class DarknessProjectile : public GameObject {
-public:
-    Point3 vel;                 // 0x4C
-    Light light;                // 0x58
-    int life;                   // 0x94: frames left
-    int rank;                   // 0x98
-    int flying;                 // 0x9C
-    char settled;               // 0xA0: it has found somebody and stays over him
-    ListHead fA4;
-    ListHead caster;            // 0xA8
-    Skill *skill;               // 0xAC
-    DarknessProjectile(Point3 at, Point3 dir, Skill *skill, int rank, GameObject *caster);
-};
 
 // It carries a light that takes light away: as dark as the place is bright.
 DarknessProjectile::DarknessProjectile(Point3 at, Point3 dir, Skill *s, int r, GameObject *c)

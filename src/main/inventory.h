@@ -2,6 +2,8 @@
 #ifndef INVENTORY_H
 #define INVENTORY_H
 
+#include "item.h"
+
 // The state of one player's inventory screen (0x74 bytes), indexed by player.
 struct InventoryState {
     int x;                      // 0x00: the left edge of the screen: 0, or 0x140 for the right half
@@ -28,13 +30,18 @@ struct InventoryState {
     int tab;                    // 0x50: the tab of the task bar: 0 to 2 the pages of items, 3 the stats, 4 the skill tree, 5 the quests
     int choice;                 // 0x54: what the menu Buy/Sell chose last, for the screens that follow
     int combining;              // 0x58: 1 while the stone is to be worked into another item; back ends it
-    char pad5C[4];
+    float f5C;                  // 0x5C: 0.2 at the start of the shop
     item::description *chosen;  // 0x60: the item the cursor was on last: the one its menu acts on
     item::description *stone;   // 0x64: the stone that is to be worked into another item (shopInventoryGridRun)
     int stoneColumn;            // 0x68: where it lies in the grid
     int stoneRow;               // 0x6C
     int menuRow;                // 0x70: the row the cursor goes to when a menu closes
 };
+
+struct GridPage {               // one page of a screen's item grid: 9 columns of 75 cells
+    item::description cell[9][75];
+};
+typedef GridPage ItemGrid[3];   // a screen's item grid: a page for each category
 
 struct playerStruct;            // PlayerGold (net.h defines it)
 struct screenStruct : InventoryState {};    // InventoryState under the name retail's mangled functions give it (the shop and stats

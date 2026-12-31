@@ -1,10 +1,8 @@
-// SkillSummonSkeleton::cast (unit main/SkillSummonSkeleton), on its own. creature.h's Spell has no constructor: retail has it inlined
-// here, so the spell is declared under the real name after the headers.
-#define Spell CreatureSpell
+// SkillSummonSkeleton::cast (unit main/SkillSummonSkeleton), on its own.
+#include "skill.h"
 #include "creature.h"
 #include "monsters.h"
 #include "player.h"
-#undef Spell
 #include "vec.h"
 
 extern ParticleDef summonskeletonParticle1;
@@ -14,57 +12,12 @@ extern unsigned int eRandState;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 void *blockAlloc(int size);
 
-class Spell {
-public:
-    char spRank;                // 0x00
-    ListHead spList;            // 0x04
-    Skill *spSkill;             // 0x08
-    Creature *spCaster;         // 0x0C
-    int spRand;                 // 0x10
-    Spell(int r, Creature *c, Skill *s)
-    {
-        spRank = r;
-        spCaster = c;
-        spSkill = s;
-        spRand = syncRand();
-    }
-    virtual ~Spell();
-    virtual void run(Point3 p, short heading);
-    virtual void draw();
-};
-
-class Skill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-};
-
-class SpellSummonSkeleton : public Spell {
-public:
-    ListHead minion;            // 0x18: the skeleton
-    SpellSummonSkeleton(int rank, Creature *c, Skill *skill, Creature *m) : Spell(rank, c, skill)
-    {
-        if (m)
-            listOnewayLink(&minion, (ListHead *)m, m);
-    }
-    virtual ~SpellSummonSkeleton();
-    virtual void run(Point3 p, short heading);
-};
-
-class SkillSummonSkeleton : public Skill {
-public:
-    Spell *cast(int rank, Creature *c, Point3 at, short heading);
-};
+// Inlined here; its out-of-line copy is in spellsummonskeletonctor.cpp.
+inline SpellSummonSkeleton::SpellSummonSkeleton(int rank, Creature *c, Skill *skill, Creature *minion) : Spell(rank, c, skill)
+{
+    if (minion)
+        listOnewayLink(&skeleton, (ListHead *)minion, minion);
+}
 
 inline int randomNumber()
 {
@@ -112,12 +65,12 @@ Spell *SkillSummonSkeleton::cast(int rank, Creature *c, Point3 at, short heading
     where.y += isin(heading) * 36.0f;
     where.z = worldFindHeight(world, where, 12.0f);
     float roll = syncRand() * 0.0000152587890625f;
-    int power = getRankValue(0, rank);
+    int power = evaluateRampAtRank(0, rank);
     char **params = 0;
     if ((c->flags & 0x40) && (unsigned)((Player *)c)->slot < 4)
         params = skelightParams[((Player *)c)->slot];
     Skelight *minion;
-    if (roll < getRankValue(1, rank) * 0.01f)
+    if (roll < evaluateRampAtRank(1, rank) * 0.01f)
         minion = new (blockAlloc(sizeof(Skelight))) Skelight(where, heading, params, 1, power);
     else
         minion = new (blockAlloc(sizeof(Skelight))) Skelight(where, heading, params, 0, power);

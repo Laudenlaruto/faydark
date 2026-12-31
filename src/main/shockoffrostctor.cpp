@@ -9,7 +9,7 @@ float isin(int a);
 void objectAddToRunList(GameObject *o);
 extern int frameNm;
 
-#include "shockoffrost.h"
+#include "skillobjects.h"
 
 #include "lightset.h"
 
@@ -18,14 +18,14 @@ ShockOfFrost::ShockOfFrost(Point3 at, short h, int r, GameObject *caster, Skill 
       light(at, 0, 128, 255, 150, 105.0f, 0.800999f)
 {
     if (caster)
-        listOnewayLink(&f54, (ListHead *)caster, caster);
+        listOnewayLink(&source, (ListHead *)caster, caster);
     rank = r;
     heading = h;
     vel = Point3(icos(heading) * 350.0f, isin(heading) * 350.0f, 0.0f);
     stop = frameNm + 120;
     skill = sk;
-    fC4 = 0;
-    fCC = 0;
+    hit = 0;
+    last = 0;
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_shockfrost.anm"), this, 1.0f);
 }

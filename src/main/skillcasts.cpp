@@ -1,180 +1,115 @@
 // Skill::cast bodies that only allocate and start their spell (units main/SkillColdWeapons, SkillFireWeapons,
 // SkillConeOfFrost).
+#include "spells.h"
 #include "skill.h"
 #include "vec.h"
 
 void *blockAlloc(int size);
-inline void *operator new(unsigned int size, void *place) throw() { return place; }
 
-class SpellColdWeapons {
-public:
-    SpellColdWeapons(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellFireWeapons {
-public:
-    SpellFireWeapons(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellConeOfFrost {
-public:
-    SpellConeOfFrost(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellCriticalHit {
-public:
-    SpellCriticalHit(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellConeOfFire {
-public:
-    SpellConeOfFire(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellRangerCriticalHit {
-public:
-    SpellRangerCriticalHit(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellWizardBeam {
-public:
-    SpellWizardBeam(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellHolyShield {
-public:
-    SpellHolyShield(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellHealing {
-public:
-    SpellHealing(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellShieldBash {
-public:
-    SpellShieldBash(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellCyclone {
-public:
-    SpellCyclone(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellHarmTouch {
-public:
-    SpellHarmTouch(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellFireFlares {
-public:
-    SpellFireFlares(int rank, Creature *caster, Point3 at, Skill *skill);
-};
-
-int SkillCyclone::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillCyclone::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    SpellCyclone *s = (SpellCyclone *)blockAlloc(0x7C);
+    SpellCyclone *s = (SpellCyclone *)blockAlloc(sizeof(SpellCyclone));
     if (s != 0)
         new (s) SpellCyclone(rank, c, this);
-    return (int)s;
+    return s;
 }
 
-int SkillHarmTouch::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillHarmTouch::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    SpellHarmTouch *s = (SpellHarmTouch *)blockAlloc(0x1C);
+    SpellHarmTouch *s = (SpellHarmTouch *)blockAlloc(sizeof(SpellHarmTouch));
     if (s != 0)
         new (s) SpellHarmTouch(rank, c, this);
-    return (int)s;
+    return s;
 }
 
-int SkillFireFlares::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillFireFlares::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    SpellFireFlares *s = (SpellFireFlares *)blockAlloc(0x78);
+    SpellFireFlares *s = (SpellFireFlares *)blockAlloc(sizeof(SpellFireFlares));
     if (s != 0)
         new (s) SpellFireFlares(rank, c, at, this);
-    return (int)s;
+    return s;
 }
 
-int SkillCriticalHit::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillCriticalHit::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    SpellCriticalHit *s = (SpellCriticalHit *)blockAlloc(0x5C);
+    SpellCriticalHit *s = (SpellCriticalHit *)blockAlloc(sizeof(SpellCriticalHit));
     if (s != 0)
         new (s) SpellCriticalHit(rank, c, this);
-    return (int)s;
+    return s;
 }
 
-int SkillConeOfFire::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillConeOfFire::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    SpellConeOfFire *s = (SpellConeOfFire *)blockAlloc(0x58);
+    SpellConeOfFire *s = (SpellConeOfFire *)blockAlloc(sizeof(SpellConeOfFire));
     if (s != 0)
         new (s) SpellConeOfFire(rank, c, this);
-    return (int)s;
+    return s;
 }
 
-int SkillRangerCriticalHit::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillRangerCriticalHit::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    SpellRangerCriticalHit *s = (SpellRangerCriticalHit *)blockAlloc(0x5C);
+    SpellRangerCriticalHit *s = (SpellRangerCriticalHit *)blockAlloc(sizeof(SpellRangerCriticalHit));
     if (s != 0)
         new (s) SpellRangerCriticalHit(rank, c, this);
-    return (int)s;
+    return s;
 }
 
-int SkillWizardBeam::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillWizardBeam::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    SpellWizardBeam *s = (SpellWizardBeam *)blockAlloc(0x380);
+    SpellWizardBeam *s = (SpellWizardBeam *)blockAlloc(sizeof(SpellWizardBeam));
     if (s != 0)
         new (s) SpellWizardBeam(rank, c, this);
-    return (int)s;
+    return s;
 }
 
-int SkillHolyShield::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillHolyShield::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    int level = getRank(rank, 0x14);
-    SpellHolyShield *s = (SpellHolyShield *)blockAlloc(0x28);
+    int level = tweekRank(rank, 0x14);
+    SpellHolyShield *s = (SpellHolyShield *)blockAlloc(sizeof(SpellHolyShield));
     if (s != 0)
         new (s) SpellHolyShield(level, c, this);
-    return (int)s;
+    return s;
 }
 
-int SkillHealing::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillHealing::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    int level = getRank(rank, 14);
-    SpellHealing *s = (SpellHealing *)blockAlloc(0x28);
+    int level = tweekRank(rank, 14);
+    SpellHealing *s = (SpellHealing *)blockAlloc(sizeof(SpellHealing));
     if (s != 0)
         new (s) SpellHealing(level, c, this);
-    return (int)s;
+    return s;
 }
 
-int SkillShieldBash::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillShieldBash::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    int level = getRank(rank, 0);
-    SpellShieldBash *s = (SpellShieldBash *)blockAlloc(0x28);
+    int level = tweekRank(rank, 0);
+    SpellShieldBash *s = (SpellShieldBash *)blockAlloc(sizeof(SpellShieldBash));
     if (s != 0)
         new (s) SpellShieldBash(level, c, this);
-    return (int)s;
+    return s;
 }
 
-int SkillColdWeapons::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillColdWeapons::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    SpellColdWeapons *s = (SpellColdWeapons *)blockAlloc(0x24);
+    SpellColdWeapons *s = (SpellColdWeapons *)blockAlloc(sizeof(SpellColdWeapons));
     if (s != 0)
         new (s) SpellColdWeapons(rank, c, this);
-    return (int)s;
+    return s;
 }
 
-int SkillFireWeapons::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillFireWeapons::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    SpellFireWeapons *s = (SpellFireWeapons *)blockAlloc(0x60);
+    SpellFireWeapons *s = (SpellFireWeapons *)blockAlloc(sizeof(SpellFireWeapons));
     if (s != 0)
         new (s) SpellFireWeapons(rank, c, this);
-    return (int)s;
+    return s;
 }
 
-int SkillConeOfFrost::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillConeOfFrost::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    int level = getRank(rank, 1);
-    SpellConeOfFrost *s = (SpellConeOfFrost *)blockAlloc(0x58);
+    int level = tweekRank(rank, 1);
+    SpellConeOfFrost *s = (SpellConeOfFrost *)blockAlloc(sizeof(SpellConeOfFrost));
     if (s != 0)
         new (s) SpellConeOfFrost(level, c, this);
-    return (int)s;
+    return s;
 }

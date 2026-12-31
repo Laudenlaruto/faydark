@@ -4,7 +4,9 @@
 #include "gameobject.h"
 #include "trigger.h"
 #include "timer.h"
+#include "trap.h"
 #include "container.h"
+#include "playergold.h"
 #include "monsters.h"
 #include "player.h"
 #include "vec.h"
@@ -250,14 +252,6 @@ void Lever::msg_draw()
     modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
 }
 
-struct PlayerSlot {
-    char pad0000[0xAC];
-    float hp;                   // 0xAC
-    char pad00B0[0x5570 - 0xB0];
-    GameObject *creature;       // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern PlayerSlot player[];
 float icos(int a);
 float isin(int a);
 
@@ -762,13 +756,6 @@ WorldPart::WorldPart(Point3 pos, resourceMap *res, char **tags) : GameObject(pos
 
 // Switch::Switch is in switchctor.cpp (it has this constructor inlined).
 
-class Trap : public GameObject {
-public:
-    char wasInside[4];          // per player: he was in the box a frame ago
-    Trap(Point3 pos, short heading, char **tags);
-    void msg_run();
-};
-
 Trap::Trap(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 0)
 {
     radius = 24.0f;
@@ -970,7 +957,6 @@ void Chest::msg_run()
 }
 
 extern ParticleDef trailParticle asm("trailParticle_007D7540");
-int move__10ProjectileG6Point3(Projectile *, Point3);
 void lightUpdatePosition(Light *l);
 
 void P_FaceSprite(Point3 at, float size, float spin, int r, int g, int b, int a, _texture *tex, short blend, int mode);
@@ -1054,10 +1040,6 @@ FireTrail::FireTrail(Point3 pos, Point3 dir, int kind, GameObject *owner, float 
 // Lasts `seconds`, and flags the creature its owner is hurting (the first one on its list).
 UnholyAura::UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader *sound) : GameObject(pos, 0, 0)
 {
-    struct Target {
-        char pad00[0x3B0];
-        int f3B0;
-    };
     flags |= 0x4001;
     if (owner)
         listOnewayLink(&this->owner, (ListHead *)owner, owner);
@@ -1068,7 +1050,7 @@ UnholyAura::UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader 
     seconds *= 60.0f;
     endFrame = (int)(frameNm + seconds);
     if (this->owner.first)
-        ((Target *)this->owner.first->object)->f3B0 = 1;
+        ((Creature *)this->owner.first->object)->timers[12] = 1;
 }
 
 extern GameObject::resourceMap crystalResourceMap[];
@@ -1587,7 +1569,7 @@ void Root::msg_run()
         for (int i = 0; i < n; i++) {
             Point3 sp;
             float spin;
-            modelGetShadowPos(model, (AnimationState *)((char *)t + 0x120), t->pos, t->heading, i, &sp, &spin, 0, 1.0f);
+            modelGetShadowPos(model, &((Creature *)t)->animation, t->pos, t->heading, i, &sp, &spin, 0, 1.0f);
             if ((int)eRand() % 0x10000 < 0x17A && sp.z < (float)(frameNm - startFrame) * 1.5f) {
                 Point3 at = t->pos + Point3(0.0f, 0.0f, 36.0f);
                 sp.x += (sp.x - at.x) * 0.239f;

@@ -1,29 +1,26 @@
 // SkillShockOfFrost (main/SkillShockOfFrost).
+#include "skillobjects.h"
 #include "skill.h"
 #include "vec.h"
 
 void *blockAlloc(int size);
-inline void *operator new(unsigned int size, void *place) throw() { return place; }
 
 class GameObject;
-class ShockOfFrost {
-public:
-    ShockOfFrost(Point3 at, short heading, int rank, GameObject *caster, Skill *skill);
-};
+
 
 // Starts a shock of frost at `at`, facing `heading`.
-int SkillShockOfFrost::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillShockOfFrost::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    new (blockAlloc(0xD0)) ShockOfFrost(at, heading, rank, (GameObject *)c, this);
+    new (blockAlloc(sizeof(ShockOfFrost))) ShockOfFrost(at, heading, rank, (GameObject *)c, this);
     return 0;
 }
 
 
 void SkillShockOfFrost::getRankDescription(unsigned short *buf, int level)
 {
-    int x = getRankValue(0, level);
-    int y = getRankValue(1, level);
-    int z = getRankValue(2, level);
+    int x = evaluateRampAtRank(0, level);
+    int y = evaluateRampAtRank(1, level);
+    int z = evaluateRampAtRank(2, level);
     float t;
     if (y != 0) {
         unsigned short *s = textGetString("shockoffrost_rankdesc2");

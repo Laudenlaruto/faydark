@@ -1,6 +1,5 @@
 // Savepoint::msg_run (main/Container), on its own.
 #define SAVEPOINT_RUN           // its fields in gameobject.h
-#define CAMERA_RESET            // Camera::Reset in net.h
 #include "gameobject.h"
 #include "attribute.h"          // as in container.cpp; without it seven instructions take other registers (0x215410..0x21544C)
 #include "math3d.h"

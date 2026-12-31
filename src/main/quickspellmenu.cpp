@@ -61,7 +61,7 @@ void msgHudAssignQuickSpell(int p, int slot, int box);
 void msgHudAssignSpellBookSpell(int p, int box, int isSkill, long id);
 
 inline bool isFree(short skill) { return skill == -1; }
-inline bool cameraFollows(Camera *c) { return c->f34 == 1; }
+inline bool cameraFollows(Camera *c) { return c->mode == 1; }
 
 #define SHADE(p) ((quickSpellAlpha[p] << 24) | 0x808080)
 

@@ -46,7 +46,7 @@ void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color,
 unsigned int playerGetMarkerColor(int p, int alpha);
 void drawNewestQuickSpellMenu(int p, int a, int b, char c, long d);
 
-inline bool cameraFollows() { return gameCam->f34 == 1; }
+inline bool cameraFollows() { return gameCam->mode == 1; }
 
 // A colour from its parts, red in the low byte.
 static inline unsigned int rgba(int r, int g, int b, int a) { return (a << 24) | (b << 16) | (g << 8) | r; }

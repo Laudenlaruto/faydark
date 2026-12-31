@@ -1,5 +1,6 @@
 // Minion::msg_run (main/Minion), on its own.
 #define MINION_RUN              // its declaration in monsters.h
+#include "skillobjects.h"
 #include "monsters.h"
 #include "light.h"
 #include "soul.h"
@@ -12,37 +13,6 @@ void objectAlwaysDraw(GameObject *o);
 extern char cutMode;
 extern float worldDifficulty;
 extern Skill *skills[];
-
-class RainOfFireSpell : public GameObject {
-public:
-    int f4C;                    // 0x4C: the frame it begins to go out
-    int f50;                    // 0x50: the frame it begins
-    float f54;                  // 0x54: its radius
-    float f58;                  // 0x58: what the radius is multiplied by every frame
-    int f5C;                    // 0x5C: damage
-    Point3 f60;                 // 0x60: its way in a frame
-    ListHead f6C;               // 0x6C: who cast it
-    Light light;                // 0x70
-    int sound;                  // 0xAC
-    RainOfFireSpell(Point3 pos, int delay, float scale, int damage, GameObject *owner, Point3 dir, AnimationHeader *snd);
-};
-
-struct ArrowSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int index, int difficulty);    // vtable slot 0x60
-    virtual int getCasterPower(int index, int difficulty, Creature *c);    // 0x68
-};
 
 inline void clearList(ListHead *l)
 {
@@ -63,7 +33,7 @@ void Minion::msg_run()
     if (cutMode && (adv & 0x10)) {
         Point3 at, dir;
         modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, &animation, 0, &at, &dir, speedScale);
-        Soul *s = new (blockAlloc(0x3D8)) Soul(at, heading, 0, this);
+        Soul *s = new (blockAlloc(sizeof(Soul))) Soul(at, heading, 0, this);
         if (s) {
             listOnewayLink(&f3C0, (ListHead *)s, s);
             signed char mode = s->processing;
@@ -239,7 +209,7 @@ void Minion::msg_run()
         if (adv & 1) {
             Point3 at, dir;
             modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, &animation, 0, &at, &dir, speedScale);
-            Soul *s = new (blockAlloc(0x3D8)) Soul(at, heading, 0, this);
+            Soul *s = new (blockAlloc(sizeof(Soul))) Soul(at, heading, 0, this);
             if (s) {
                 listOnewayLink(&f3C0, (ListHead *)s, s);
                 s->setState(16);
@@ -300,10 +270,10 @@ void Minion::msg_run()
         break;
     case 16:
         if (adv & 1) {
-            int damage = ((ArrowSkill *)skills[58])->getCasterPower(0, (int)worldDifficulty, this);
-            int radius = ((ArrowSkill *)skills[58])->getCasterPower(1, (int)worldDifficulty, this) * 12;
-            int frames = ((ArrowSkill *)skills[58])->getCasterPower(2, (int)worldDifficulty, this) * 60;
-            float speed = ((ArrowSkill *)skills[58])->getCasterPower(3, (int)worldDifficulty, this);
+            int damage = skills[58]->evaluateRampAtRank(0, (int)worldDifficulty, this);
+            int radius = skills[58]->evaluateRampAtRank(1, (int)worldDifficulty, this) * 12;
+            int frames = skills[58]->evaluateRampAtRank(2, (int)worldDifficulty, this) * 60;
+            float speed = skills[58]->evaluateRampAtRank(3, (int)worldDifficulty, this);
             radius = (int)(radius * 1.5f);
             Point3 way;
             way.x = icos(heading) * speed * 2.0f;

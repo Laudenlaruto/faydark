@@ -5193,14 +5193,14 @@ GetSystemCallEntry src/lib/sce/supplement_crt0.c
 InitSystemCallTableAddress src/lib/sce/supplement_crt0.c
 kCopy_002DD960 src/lib/sce/initexecps2.c
 kCopy_002DDD80 src/lib/sce/initalarmsetup.c
-_$_19BlindingLightEffect                     src/main/blindinglighteffectctor.cpp
-__tf19BlindingLightEffect                    src/main/blindinglighteffectctor.cpp
+_$_19BlindingLightEffect                     src/main/blindinglighteffectrun.cpp
+__tf19BlindingLightEffect                    src/main/blindinglighteffectrun.cpp
 __tf4Boat                                    src/main/boatctor.cpp
 __tf7Vehicle                                 src/main/boatctor.cpp
 _$_10FrostShard                              src/main/frostshardctor.cpp
 __tf13HammerOfWrath                          src/main/hammerofwrathdtor.cpp
-_$_19MultiFireProjectile                     src/main/multifirector.cpp
-__tf19MultiFireProjectile                    src/main/multifirector.cpp
+_$_19MultiFireProjectile                     src/main/multifireprojectile.cpp
+__tf19MultiFireProjectile                    src/main/multifireprojectile.cpp
 __tf8SkulBoat                                src/main/skulboatctor.cpp
 __tf15SpellClericRoot                        src/main/spellclericrootctor.cpp
 __tf13SpellEntangle                          src/main/spellentanglector.cpp
@@ -5249,7 +5249,7 @@ __tf16SkillShockOfFire                       src/main/skilllevels.cpp
 __tf17SkillConvertEnemy                      src/main/skilllevels.cpp
 __tf17SkillDiseaseTrail                      src/main/skilllevels.cpp
 __tf17SkillExplodeArrow                      src/main/skilllevels.cpp
-__tf17SkillMinorHealing                      src/main/skilllevels.cpp
+__tf17SkillMinorHealing                      src/main/skillminorhealing.cpp
 __tf17SkillRegeneration                      src/main/skilllevels.cpp
 __tf17SkillShockOfFrost                      src/main/skilllevels.cpp
 __tf17SkillUndeadShield                      src/main/skilllevels.cpp
@@ -5313,7 +5313,7 @@ __tf11LavaTractor                               src/main/typeinfo1.cpp
 __tf12DiseaseTrail                              src/main/typeinfo1.cpp
 __tf12DiseaseCloud                              src/main/typeinfo1.cpp
 __tf18DarknessProjectile                        src/main/typeinfo1.cpp
-__tf14SpellHarmTouch src/main/player.cpp
+__tf14SpellHarmTouch src/main/spellharmtouchrun.cpp
 __tf18SpellBlindingLight                        src/main/typeinfo1.cpp
 __tf10PoisonRain                                src/main/typeinfo1.cpp
 __tfP4Prop                                      src/main/typeinfo2.cpp

@@ -2,11 +2,15 @@
 #include "creature.h"
 #include "gameobject.h"
 #include "attribute.h"
+#include "attributeset.h"
+#include "camera.h"
+#include "playergold.h"
 
 #include "particle.h"
 #include "model.h"
 #include "math3d.h"
 #include "fx.h"
+#include "rainoffirespell.h"
 
 void fxUpdateDust(int, int, int, int, int, int, int, int);
 
@@ -153,12 +157,6 @@ int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, fl
 extern ParticleDef ballParticle_007D6010;
 extern ParticleDef trailParticle_007D6060;
 
-struct ShooterPlayerSlot {
-    char pad0000[0x5570];
-    GameObject *creature;       // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern ShooterPlayerSlot player[];
 
 // The functions of this unit, in the original's order below.
 
@@ -2060,12 +2058,6 @@ void fxWaterSplash(Point3 at, float unused)
     }
 }
 
-class Camera {
-public:
-    char pad00[0x54];
-    int zoomLevel;              // 0x54
-};
-extern Camera *gameCam;
 extern Point3 worldCameraPos;
 extern ParticleDef flameParticle;
 extern ParticleDef sparkParticle_007D6830;
@@ -2111,33 +2103,6 @@ void fxFlyingFire(Point3 *pos, Point3 *vel, float spread, float amount, bool beh
         at = *pos + pointInSphere() * (spread + 2.0f);
         P_AddParticle(&sparkParticle_007D6830, &at, &v, 0.0f);
     }
-}
-
-struct Attribute {              // item::attribute with its three numbers as an array
-    short type;
-    short data[3];
-};
-struct AttributeSet {           // item::description from 0x04 on: retail reads the attributes through this address
-    char pad00[0x20];
-    Attribute attributes[4];
-    short type(int i) { return attributes[i].type; }
-    short value(int i) { return attributes[i].data[0]; }
-};
-inline AttributeSet *attributesOf(item::description *d) { return (AttributeSet *)((char *)d + 4); }
-
-// Stores the attribute in the slot that already holds `type`, else in the first free one. Returns whether there was one.
-inline bool giveAttribute(item::description *d, int type, int value, int v1, int v2)
-{
-    for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) == -1 || attributesOf(d)->type(i) == type) {
-            attributesOf(d)->attributes[i].type = type;
-            attributesOf(d)->attributes[i].data[0] = value;
-            attributesOf(d)->attributes[i].data[1] = v1;
-            attributesOf(d)->attributes[i].data[2] = v2;
-            return true;
-        }
-    }
-    return false;
 }
 
 // Every 20 frames the fire burns what it touches: a player (attribute 0x15 worth 2 or 3 on the two harder difficulties, 1 otherwise)
@@ -2384,21 +2349,6 @@ FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, 
     objectAddToRunList(this);
 }
 
-class RainOfFireSpell : public GameObject {
-public:
-    int f4C;
-    int f50;
-    float f54;
-    float f58;
-    int f5C;
-    Point3 f60;
-    ListHead f6C;
-    Light light;           // 0x70
-    int sound;             // 0xAC
-    RainOfFireSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir, AnimationHeader *snd);
-    GameObject *clone();
-    void msg_run();
-};
 int soundPlaySequence(AnimationHeader *a, GameObject *o, float vol);
 // The cloud darkens what is below it. A player's begins later than a monster's, with a light that flares up and sinks.
 RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int damage, GameObject *owner, Point3 dir, AnimationHeader *snd)
@@ -2406,23 +2356,23 @@ RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int damage,
       light(pos, -0x60, -0x60, -0x60, 0, maxF(79.0f, minF(300.0f, scale * 1.715958f)), 0.0f)
 {
     flags |= 3;
-    f54 = scale;
+    cloudRadius = scale;
     if ((owner->flags & 0x20) && !(owner->flags & 0x40)) {
-        f50 = (int)(frameNm + 40.499997f);
-        f4C = f50 + delay;
-        new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 12.0f), 255.0f, 128.0f, 0.0f, 100.0f, 255.0f, 128.0f, 0.0f, 100.0f, f54 + f54, 0.0f, 0.65f,
+        startFrame = (int)(frameNm + 40.499997f);
+        endFrame = startFrame + delay;
+        new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 12.0f), 255.0f, 128.0f, 0.0f, 100.0f, 255.0f, 128.0f, 0.0f, 100.0f, cloudRadius + cloudRadius, 0.0f, 0.65f,
                                                           1.34f, 0, 1);
     } else {
-        f50 = 0;
-        f4C = frameNm + delay;
+        startFrame = 0;
+        endFrame = frameNm + delay;
     }
     radius = 0.0f;
-    f58 = 1.0f;
-    f5C = damage;
-    f60 = dir * 0.016666666f;
+    radiusFactor = 1.0f;
+    this->damage = damage;
+    vel = dir * 0.016666666f;
     sound = -1;
     if (snd)
         sound = soundPlaySequence(snd, this, 1.0f);
-    listOnewayLink(&f6C, (ListHead *)owner, owner);
+    listOnewayLink(&this->owner, (ListHead *)owner, owner);
     objectAddToRunList(this);
 }

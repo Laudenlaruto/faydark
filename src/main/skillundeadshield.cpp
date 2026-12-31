@@ -1,5 +1,6 @@
 // Undead Shield spells and skill (main/SkillUndeadShield).
-#include "spellundeadshield.h"
+#include "skillbase.h"
+#include "spells.h"
 #include "player.h"
 #include "vec.h"
 #include "insphere.h"
@@ -25,24 +26,6 @@ void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 void P_SetParticleSystemMatrix(int id, Matrix34 *m);
 void P_OpenParticleSystem(int id);
 void P_CloseParticleSystem(int id);
-
-// The skill as far as these methods read it: the vptr sits at 0x60, getRankValue is slot 0x58.
-class RankSkill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);
-};
-
 
 // A copy of a, scaled.
 static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
@@ -157,7 +140,7 @@ void SpellUndeadShield::run(Point3 p, short heading)
                     Spell *a = c->checkIfSpellIsRunning(typeid(SpellUndeadShield));
                     Spell *b = c->checkIfSpellIsRunning(typeid(SpellSecondaryUndeadShield));
                     if (!a && !b)
-                        c->addSpell(new (blockAlloc(sizeof(SpellSecondaryUndeadShield))) SpellSecondaryUndeadShield(((RankSkill *)skill)->getRankValue(2, rank), 0.5f, c));
+                        c->addSpell(new (blockAlloc(sizeof(SpellSecondaryUndeadShield))) SpellSecondaryUndeadShield(skill->evaluateRampAtRank(2, rank), 0.5f, c));
                 }
             }
         }
@@ -170,12 +153,12 @@ void SpellUndeadShield::run(Point3 p, short heading)
 void SpellUndeadShield::handleShieldHit(Player *p, Creature *victim, int scale)
 {
     if (rank != 0) {
-        RankSkill *skill = (RankSkill *)this->skill;
+        Skill *skill = this->skill;
         p->glow.r2 = p->glow.r = 200;
         p->glow.g2 = p->glow.g = 160;
         p->glow.b2 = p->glow.b = 80;
         p->glow.pad = p->glow.a = 40;
-        int base = (int)(scale * (skill->getRankValue(0, rank) * 0.01f));
+        int base = (int)(scale * (skill->evaluateRampAtRank(0, rank) * 0.01f));
         item::description weapon;
         float damage = base;
         float roll = (int)eRand() * (1.0f / 65536.0f);

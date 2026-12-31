@@ -7,10 +7,10 @@
 // longest of three texts.
 void SkillCharge::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    int d = getRankValue(3, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
+    int d = evaluateRampAtRank(3, level);
     float t;
     if (d != 0 && c != 0 && b != 0) {
         unsigned short *s = textGetString("charge_rankdesc3");

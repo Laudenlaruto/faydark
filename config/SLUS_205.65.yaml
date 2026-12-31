@@ -2287,7 +2287,7 @@ segments:
       - [0x2177C8, cpp, decomp/typeinfo2_2185]  # decompiled, see config/decompiled.txt
       - [0x217818, cpp, decomp/skillgeticon_2186]  # decompiled, see config/decompiled.txt
       - [0x217840, cpp, decomp/dtorstub2_2187]  # decompiled, see config/decompiled.txt
-      - [0x2178A8, cpp, decomp/player_2188]  # decompiled, see config/decompiled.txt
+      - [0x2178A8, cpp, decomp/spellharmtouchrun_2188]  # decompiled, see config/decompiled.txt
       - [0x2178F8, cpp, decomp/skilllevels_2189]  # decompiled, see config/decompiled.txt
       - [0x217948, cpp, decomp/skillgeticon_2190]  # decompiled, see config/decompiled.txt
       - [0x217970, cpp, decomp/firestorm_2191]  # decompiled, see config/decompiled.txt
@@ -2308,7 +2308,7 @@ segments:
       - [0x217F00, cpp, decomp/typeinfo2_2206]  # decompiled, see config/decompiled.txt
       - [0x217F50, cpp, decomp/skilllevels_2207]  # decompiled, see config/decompiled.txt
       - [0x217FA0, cpp, decomp/skillgeticon_2208]  # decompiled, see config/decompiled.txt
-      - [0x217FC8, cpp, decomp/multifirector_2209]  # decompiled, see config/decompiled.txt
+      - [0x217FC8, cpp, decomp/multifireprojectile_2209]  # decompiled, see config/decompiled.txt
       - [0x218088, cpp, decomp/skilllevels_2210]  # decompiled, see config/decompiled.txt
       - [0x2180D8, cpp, decomp/skillgeticon_2211]  # decompiled, see config/decompiled.txt
       - [0x218100, cpp, decomp/dtorstub3_2212]  # decompiled, see config/decompiled.txt
@@ -2324,7 +2324,7 @@ segments:
       - [0x2184E0, cpp, decomp/typeinfo4_2222]  # decompiled, see config/decompiled.txt
       - [0x2185C0, cpp, decomp/skilllevels_2223]  # decompiled, see config/decompiled.txt
       - [0x218610, cpp, decomp/skillgeticon_2224]  # decompiled, see config/decompiled.txt
-      - [0x218638, cpp, decomp/skilllevels_2225]  # decompiled, see config/decompiled.txt
+      - [0x218638, cpp, decomp/skillminorhealing_2225]  # decompiled, see config/decompiled.txt
       - [0x218688, cpp, decomp/skillgeticon_2226]  # decompiled, see config/decompiled.txt
       - [0x2186B0, cpp, decomp/dtorstub2_2227]  # decompiled, see config/decompiled.txt
       - [0x218718, cpp, decomp/typeinfo4_2228]  # decompiled, see config/decompiled.txt
@@ -2392,7 +2392,7 @@ segments:
       - [0x219BA0, cpp, decomp/typeinfo1_2290]  # decompiled, see config/decompiled.txt
       - [0x219BF0, cpp, decomp/skilllevels_2291]  # decompiled, see config/decompiled.txt
       - [0x219C40, cpp, decomp/skillgeticon_2292]  # decompiled, see config/decompiled.txt
-      - [0x219C68, cpp, decomp/blindinglighteffectctor_2293]  # decompiled, see config/decompiled.txt
+      - [0x219C68, cpp, decomp/blindinglighteffectrun_2293]  # decompiled, see config/decompiled.txt
       - [0x219D20, cpp, decomp/skilllevels_2294]  # decompiled, see config/decompiled.txt
       - [0x219D70, cpp, decomp/skillgeticon_2295]  # decompiled, see config/decompiled.txt
       - [0x219D98, cpp, decomp/skilllevels_2296]  # decompiled, see config/decompiled.txt

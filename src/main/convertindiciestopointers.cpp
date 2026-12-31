@@ -1,16 +1,10 @@
 // convertIndiciesToPointers (unit main/convertPointersToIndicies): turns the inventory indices a saved player holds back into
 // pointers to the items (page * 1000 + slot), unpacking the items on the way.
-#define PLAYER_ITEMS
 #include "net.h"
 
 void playerPrintPaperDoll(int p);
 
 // The item an index stands for (-1 = none).
-struct ItemPage {
-    item::description items[64];
-    int count;
-};
-
 static inline item::description *itemOfIndex(PlayerGold *pl, int idx)
 {
     if (idx == -1)

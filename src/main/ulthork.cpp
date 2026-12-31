@@ -3,7 +3,7 @@
 #include "fx.h"
 #include "gameobject.h"
 #include "skill.h"
-#include "shockoffrost.h"
+#include "skillobjects.h"
 #include "item.h"
 #include "vec.h"
 
@@ -230,10 +230,10 @@ void Ulthork::msg_run()
                 }
                 case 1: {
                     setCastGlow();
-                    int count = skills[58]->getCasterValue(0, (int)worldDifficulty, this);
-                    int range = skills[58]->getCasterValue(1, (int)worldDifficulty, this) * 12;
-                    int time = skills[58]->getCasterValue(2, (int)worldDifficulty, this) * 60;
-                    float speed = skills[58]->getCasterValue(3, (int)worldDifficulty, this);
+                    int count = skills[58]->evaluateRampAtRank(0, (int)worldDifficulty, this);
+                    int range = skills[58]->evaluateRampAtRank(1, (int)worldDifficulty, this) * 12;
+                    int time = skills[58]->evaluateRampAtRank(2, (int)worldDifficulty, this) * 60;
+                    float speed = skills[58]->evaluateRampAtRank(3, (int)worldDifficulty, this);
                     Point3 way;
                     way.x = icos(heading) * speed;
                     way.y = isin(heading) * speed;

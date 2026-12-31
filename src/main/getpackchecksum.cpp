@@ -1,14 +1,6 @@
 #include "net.h"
+#include "savegame.h"
 
-struct PackRec {
-    char name[0x14];
-    int size;
-};
-
-struct SaveTail {
-    PackRec rec[26];
-    char data[4];
-};
 extern char ramSlot[];
 extern Camera *gameCam;
 int jumpGateSaveFootPrint(void);

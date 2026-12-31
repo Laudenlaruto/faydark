@@ -1,6 +1,12 @@
 // Unit main/amxAutoPropSetState: amx natives that take an object or script name.
 #include "script.h"
 #include "mcconfig.h"
+#include "gameobject.h"
+#include "net.h"
+#include "player.h"
+#include "playervitals.h"
+#include "spells.h"
+#include "vehicle.h"
 
 extern "C" int amx_GetAddr(__amx *amx, int addr, int **out);
 extern "C" int amx_GetString(char *dst, int *src);
@@ -27,13 +33,9 @@ int amxGetVPosition(__amx *amx, int *params)
 }
 
 struct _vagHeader;
-struct Point3 {
-    float x, y, z;
-};
 unsigned short *textGetString(char *name);
 void addQuestToLog(char *a, char *b);
 void hudAddHelpMessage(int a, unsigned short *b, unsigned short *c);
-_vagHeader *lumpFindResource(char *a, char *b);
 void soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float delay);
 
 void hudShowBust(char *name, unsigned short *text, int a, int b);
@@ -51,10 +53,6 @@ int amxShowBust(__amx *amx, int *params)
     return 0;
 }
 
-struct FloorObject {
-    char pad000[0x10];
-    Point3 pos;                 // 0x10
-};
 void floorAdd(Point3 pos, short a, float b, int c, int d);
 
 int amxAddExpandingPoolUnder(__amx *amx, int *params)
@@ -63,7 +61,7 @@ int amxAddExpandingPoolUnder(__amx *amx, int *params)
     int *addr;
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    FloorObject *obj = (FloorObject *)objectFindObject(buf);
+    GameObject *obj = (GameObject *)objectFindObject(buf);
     floorAdd(obj->pos, 0, (float)params[3], 10, 2);
     return 0;
 }
@@ -79,29 +77,13 @@ int amxShowCompass(__amx *amx, int *params)
     amx_GetString(a, addr);
     amx_GetAddr(amx, params[2], &addr);
     amx_GetString(b, addr);
-    FloorObject *obj = (FloorObject *)objectFindObject(a);
+    GameObject *obj = (GameObject *)objectFindObject(a);
     unsigned short *text = textGetString(b);
     hudShowCompass(obj->pos, text);
     return 0;
 }
 
-class Creature;
-class GameObject {
-public:
-    char pad000[0xC];
-    unsigned int flags;         // 0x0C: 0x20 marks a creature
-    char *findTagString(char *key, int index);
-};
 void objectFindObject(char *name, GameObject **out, int mask);
-void *blockAlloc(int size);
-inline void *operator new(unsigned int size, void *place) throw() { return place; }
-
-// The effect that turns one creature into another; only its constructor is called here.
-class ParticleMorphEffect {
-public:
-    char pad000[0x5C];
-    ParticleMorphEffect(Creature *from, Creature *to);
-};
 
 int amxParticleMorph(__amx *amx, int *params)
 {
@@ -133,15 +115,13 @@ int amxParticleMorph(__amx *amx, int *params)
     }
     if (from != 0) {
         if (to != 0) {
-            new (blockAlloc(0x5C)) ParticleMorphEffect(from, to);
+            new (blockAlloc(sizeof(ParticleMorphEffect))) ParticleMorphEffect(from, to);
         }
     }
     return 0;
 }
 
-struct ParticleDef;
 extern ParticleDef *scriptParticles[3];
-void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *angle, float f);
 
 // Starts script particle `id` (-1: the first) at an offset from a named object.
 int amxAddParticleOnObject(__amx *amx, int *params)
@@ -160,7 +140,7 @@ int amxAddParticleOnObject(__amx *amx, int *params)
     ang->z = (float)params[8];
     amx_GetAddr(amx, params[2], &addr);
     amx_GetString(buf, addr);
-    Point3 *at = (Point3 *)((char *)objectFindObject(buf) + 0x10);
+    Point3 *at = &((GameObject *)objectFindObject(buf))->pos;
     pos->x += at->x;
     pos->y += at->y;
     pos->z += at->z;
@@ -183,7 +163,6 @@ int amxSetParticle(__amx *amx, int *params)
     return 0;
 }
 
-extern int nmPlayers;
 void inventoryGetItemIndex(int player, char *name, int *index, int *count);
 void removeItemFromInventory(int player, int index, int count, int flags);
 
@@ -216,54 +195,6 @@ int amxRemovePlayerItem(__amx *amx, int *params)
     return 0;
 }
 
-// A vehicle object seen through its vtable; none of the virtuals is defined here, so no vtable is emitted.
-class VehicleObject {
-public:
-    char pad004[0x48];
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void Notify(int player);
-};
-struct PlayerFlags {
-    int a, b, c, d;
-};
-struct PlayerVitals {
-    int pad0, pad4, pad8;
-    float health;               // 0xC
-    float maxHealth;            // 0x10
-};
-struct PlayerSlot {
-    char pad0000[0x24];
-    char savedLevel[0x20];      // 0x24: the level the character was saved in
-    char pad0044[0xA0 - 0x44];
-    PlayerVitals vitals;       // 0xA0
-    char pad00B4[0xE0 - 0xB4];
-    struct {
-        int pad0;
-        int pad4;
-        int gold;               // 0xE8
-    } purse;                    // 0xE0
-    char pad00EC[0x5570 - 0xEC];
-    PlayerFlags *flags;         // 0x5570
-    char pad5574[0x5DA0 - 0x5574];
-    struct {
-        unsigned short pad0;
-        unsigned short zonePrevent;  // 0x5DA2: counts down after a "zone prevented" message
-        char pad4[0x10 - 4];
-    } tail;                     // 0x5DA0
-};
-extern PlayerSlot player[];
 extern int activePlayer;
 
 int amxPutPlayersInVehicle(__amx *amx, int *params)
@@ -272,14 +203,14 @@ int amxPutPlayersInVehicle(__amx *amx, int *params)
     int *addr;
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    VehicleObject *o = (VehicleObject *)objectFindObject(buf);
+    GameObject *o = (GameObject *)objectFindObject(buf);
     if (o != 0) {
         if (activePlayer != -1) {
-            o->Notify(activePlayer);
+            o->msg_poke(activePlayer);
         }
         for (int i = 0; i < nmPlayers; i++) {
-            if (i != activePlayer && !(player[i].flags->d & 8)) {
-                o->Notify(i);
+            if (i != activePlayer && !(player[i].creature->flags & 8)) {
+                o->msg_poke(i);
             }
         }
     }
@@ -347,43 +278,25 @@ int amxSaveEndConfig(__amx *amx, int *params)
     return 0;
 }
 
-struct AnimationHeader;
-int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
-
 // Plays the cure sound on the first player and tops up every player whose health is above zero.
 int amxHealPlayer(__amx *amx, int *params)
 {
-    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_curelw.anm"), (GameObject *)player[0].flags, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_curelw.anm"), player[0].creature, 1.0f);
     for (int i = 0; i < nmPlayers; i++) {
-        PlayerVitals *v = &player[i].vitals;
+        PlayerVitals *v = vitalsOf(player, i);
         if (v->health > 0.0f)
             v->health = v->maxHealth;
     }
     return 0;
 }
 
-class Spell {
-public:
-    char pad000[0x20];
-};
-class Skill;
-class Creature {
-public:
-    void addSpell(Spell *spell);
-};
-class SpellHornOmenEffect : public Spell {
-public:
-    SpellHornOmenEffect(int a, Creature *owner, Skill *skill);
-};
-extern Skill *skills[];
-
 // Puts the horn-omen effect on every player's creature.
 int amxHornOmen(__amx *amx, int *params)
 {
     for (int i = 0; i < nmPlayers; i++) {
-        if (player[i].flags) {
-            SpellHornOmenEffect *s = new (blockAlloc(sizeof(SpellHornOmenEffect))) SpellHornOmenEffect(1, (Creature *)player[i].flags, skills[29]);
-            ((Creature *)player[i].flags)->addSpell(s);
+        if (player[i].creature) {
+            SpellHornOmenEffect *s = new (blockAlloc(sizeof(SpellHornOmenEffect))) SpellHornOmenEffect(1, player[i].creature, skills[29]);
+            player[i].creature->addSpell(s);
         }
     }
     return 0;
@@ -402,7 +315,7 @@ int amxClearRecall(__amx *amx, int *params)
 // Player 1 stays the active player while they live; otherwise the second one takes over in a two-player game.
 int amxSetBestActivePlayer(__amx *amx, int *params)
 {
-    if (!player[0].flags || (player[0].flags->d & 8)) {
+    if (!player[0].creature || (player[0].creature->flags & 8)) {
         if (nmPlayers == 2)
             activePlayer = 1;
         else
@@ -419,22 +332,16 @@ struct VPosSub {
     char pad350[0x90C - 0x350];
     float v90C;
 };
-struct VPosObj {
-    char pad000[0xC];
-    unsigned flags;
-    char pad010[0x530 - 0x10];
-    VPosSub *sub;
-};
 
 // The vertical position (scaled by 128) of the first living player whose body reports one above zero.
 int amxGetPlayerVPosition(__amx *amx, int *params)
 {
     float best = 0.0f;
     for (int i = 0; i < nmPlayers; i++) {
-        VPosObj *p = (VPosObj *)player[i].flags;
-        if (p && !(p->flags & 8) && p->sub) {
-            if (best < p->sub->v90C)
-                best = p->sub->v34C;
+        Player *p = (Player *)player[i].creature;
+        if (p && !(p->flags & 8) && p->vehicle) {
+            if (best < ((VPosSub *)p->vehicle)->v90C)
+                best = ((VPosSub *)p->vehicle)->v34C;
         }
     }
     return (int)(best * 128.0f);
@@ -444,16 +351,12 @@ struct VDirRef {
     char pad000[0xC];
     Point3 dir;
 };
-struct VDirObj {            // the player's body and its sub-object share one view
-    char pad000[0xC];
-    unsigned flags;
-    char pad010[0x348 - 0x10];
+struct VDirObj {            // the vehicle he sits in
+    char pad000[0x348];
     float v348;
     char pad34C[0x468 - 0x34C];
     Point3 v468;
-    char pad474[0x530 - 0x474];
-    VDirObj *sub;
-    char pad534[0x910 - 0x534];
+    char pad474[0x910 - 0x474];
     VDirRef *ref;
 };
 
@@ -462,7 +365,7 @@ int amxGetPlayerVDir(__amx *amx, int *params)
 {
     int i;
     for (i = 0; i < nmPlayersAlive; i++) {
-        VDirObj *obj = (VDirObj *)player[playersAlive[i]].flags;
+        Player *obj = (Player *)player[playersAlive[i]].creature;
         VDirObj *par;
         Point3 v;
         float x, y, z;
@@ -471,7 +374,7 @@ int amxGetPlayerVDir(__amx *amx, int *params)
             continue;
         if (obj->flags & 8)
             continue;
-        par = obj->sub;
+        par = (VDirObj *)obj->vehicle;
         if (par == 0)
             continue;
         if (2.0f < par->v348) {
@@ -492,12 +395,6 @@ int amxGetPlayerVDir(__amx *amx, int *params)
     return 0;
 }
 
-struct DistObj {
-    char pad000[0x10];
-    Point3 pos;
-};
-
-extern "C" float sqrtf(float);
 
 // Distance from the named object to the nearest living player, capped at 100000.
 int amxClosestPlayerDist(__amx *amx, int *params)
@@ -506,10 +403,10 @@ int amxClosestPlayerDist(__amx *amx, int *params)
     int *addr;
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    DistObj *o = (DistObj *)objectFindObject(buf);
+    GameObject *o = (GameObject *)objectFindObject(buf);
     float best = 100000.0f;
     for (int i = 0; i < nmPlayersAlive; i++) {
-        DistObj *p = (DistObj *)player[playersAlive[i]].flags;
+        Creature *p = player[playersAlive[i]].creature;
         if (p) {
             Point3 *q = &p->pos;
             Point3 *r = &o->pos;
@@ -526,7 +423,6 @@ int amxClosestPlayerDist(__amx *amx, int *params)
 
 struct _cutscene;
 void cutStartScene(_cutscene *c, char *name);
-extern "C" int sprintf(char *dst, const char *fmt, ...);
 extern char levelName[];
 
 // Starts the cutscene named by the script, from the current level's lump.
@@ -584,20 +480,8 @@ int amxSoundSequence(__amx *amx, int *params)
 }
 
 struct DlgPacket;
-struct LumpEntry {
-    int pad0;
-    DlgPacket *data;
-};
-void *lumpLoad(char *name);
-LumpEntry *lumpFind(void *lump, char *name);
 void DLG_StartDialog(char *name, DlgPacket *pkt, int extra1, int extra2);
 
-#include "animationstate.h"
-class UserParamProp : public GameObject {
-public:
-    char pad010[0x54 - 0x10];
-    AnimationState anim;        // 0x54
-};
 void animInitState(AnimationState *a);
 void animAdd(AnimationState *a, AnimationHeader *h, int mode);
 void animSetToEnd(AnimationState *a);
@@ -631,52 +515,6 @@ int amxStartPropAnim(__amx *amx, int *params)
 }
 
 
-class type_info {
-public:
-    const char *name;
-    virtual ~type_info();
-    bool operator==(const type_info &) const;
-};
-class AutoProp {
-public:
-    char pad0[0x48];
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void SetState(int state);
-};
-
-// What amxHitPlayers needs of a creature: GameObject ends with the vtable pointer, Creature's fields follow.
-class HitObject {
-public:
-    char pad0[0x10];
-    Point3 pos;                                     // 0x10
-    char pad1C[0x48 - 0x1C];
-    virtual ~HitObject();                           // vtable slot 0x08
-    virtual void msg_damage(float amount, int a, int b);    // vtable slot 0x10
-};
-class HitBody : public HitObject {
-public:
-    char pad4C[0x2EC - 0x4C];
-    unsigned short angle;                           // 0x2EC
-    char pad2EE[0x2F4 - 0x2EE];
-    float knock;                                    // 0x2F4
-};
-short iatan2(float y, float x);
 
 static inline float distance(const Point3 &a, const Point3 &b)
 {
@@ -702,29 +540,21 @@ int amxHitPlayers(__amx *amx, int *params)
 
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    DistObj *target = (DistObj *)objectFindObject(buf);
+    GameObject *target = (GameObject *)objectFindObject(buf);
     for (i = 0; i < nmPlayersAlive; i++) {
-        HitBody *b = (HitBody *)player[playersAlive[i]].flags;
+        Creature *b = player[playersAlive[i]].creature;
         if (distance(b->pos, target->pos) < (float)params[2]) {
             Point3 v;
             sub(&v, b->pos, target->pos);
-            b->msg_damage((float)params[3], 0, 0);
-            ((HitBody *)player[playersAlive[i]].flags)->knock = (float)params[4];
-            ((HitBody *)player[playersAlive[i]].flags)->angle = iatan2(v.y, v.x);
+            b->msg_hurt((float)params[3], 0, 0);
+            player[playersAlive[i]].creature->slideSpeed = (float)params[4];
+            player[playersAlive[i]].creature->hurtDir = iatan2(v.y, v.x);
         }
     }
     return 0;
 }
 
-int objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 
-void objectUpdateInGrid(GameObject *obj);
-struct RideObject {
-    char pad0[0x10];
-    Point3 pos;                 // 0x10
-    char pad1c[0x38 - 0x1C];
-    unsigned short facing;      // 0x38
-};
 class RideSource {              // Vehicle, as far as its virtual functions go
 public:
     char pad0[0x48];
@@ -768,7 +598,7 @@ int amxEntityRideVehicle(__amx *amx, int *params)
     amx_GetAddr(amx, params[2], &l.addr);
     amx_GetString(l.b, l.addr);
     RideSource *src = (RideSource *)objectFindObject(l.b);
-    RideObject *dst = (RideObject *)objectFindObject(l.a);
+    GameObject *dst = (GameObject *)objectFindObject(l.a);
     Point3 *in = &l.in;
     Point3 *out = &l.out;
     in->x = (float)params[3];
@@ -776,8 +606,8 @@ int amxEntityRideVehicle(__amx *amx, int *params)
     in->z = (float)params[5];
     src->getRidePosition(in, out, &l.angle);
     dst->pos = *out;
-    dst->facing = l.angle + params[6];
-    objectUpdateInGrid((GameObject *)dst);
+    dst->heading = l.angle + params[6];
+    objectUpdateInGrid(dst);
     return 0;
 }
 
@@ -796,25 +626,22 @@ int amxStartDialog(__amx *amx, int *params)
     sprintf(l.dbin, "%s.dbin", l.name);
     sprintf(l.lump, "%s.lmp", levelName + 0x51);
     LumpEntry *e = lumpFind(lumpLoad(l.lump), l.dbin);
-    DLG_StartDialog(l.name, e->data, params[2], params[3]);
+    DLG_StartDialog(l.name, (DlgPacket *)e->offset, params[2], params[3]);
     return 0;
 }
 
-extern char netNetworkMode;
-unsigned short *textGetString(char *key);
 int netGetLocalPlayerNm(int idx);
-void hudSetInfoMessage(unsigned short *msg, int time, int who, char flag);
 
 // In a network game: 1 (with a message for the local player) while the active player's zone-prevent timer is running, else arms the timer.
 static inline int zonePreventBody(void)
 {
     if (netNetworkMode && activePlayer != -1) {
-        if (player[activePlayer].tail.zonePrevent != 0) {
+        if (player[activePlayer].blank.zonePrevent != 0) {
             if (netPlayerIsLocal(activePlayer))
                 hudSetInfoMessage(textGetString("noZone3"), 180, netGetLocalPlayerNm(0), 0);
             return 1;
         }
-        player[activePlayer].tail.zonePrevent = 900;
+        player[activePlayer].blank.zonePrevent = 900;
     }
     return 0;
 }
@@ -867,12 +694,6 @@ int amxSimpleNewWorld(__amx *amx, int *params)
 }
 
 
-class LightEffect : public GameObject {
-public:
-    LightEffect(Point3 pos, float a, float b, float c, float d, float e, float f, float g, float h, float i,
-                float j, float k, float l, GameObject *owner = 0, int flag = 0);
-};
-
 // Spawns a light effect at a position given by the script (colours, radii and duration are script cells).
 int amxLightEffect(__amx *amx, int *params)
 {
@@ -883,7 +704,7 @@ int amxLightEffect(__amx *amx, int *params)
     pp->x = addr[0];
     pp->y = addr[1];
     pp->z = addr[2];
-    new (blockAlloc(0xBC)) LightEffect(pos, params[3], params[4], params[5], params[6], params[7], params[8], params[9],
+    new (blockAlloc(sizeof(LightEffect))) LightEffect(pos, params[3], params[4], params[5], params[6], params[7], params[8], params[9],
                                        params[10], params[11], params[12], 1.0f, params[2] * 0.01f);
     return 0;
 }
@@ -898,17 +719,13 @@ int amxPlayGotItemSound(__amx *amx, int *params)
         activePlayer = 0;
     else if (who >= 2)
         activePlayer = 1;
-    if (nmPlayers >= 2 && player[who].vitals.health <= 0)
+    if (nmPlayers >= 2 && vitalsOf(player, who)->health <= 0)
         who = (activePlayer ^ 1) != 0;
     playerPlaySound(who, 9);
     return 0;
 }
 
-struct ScriptArgs {         // the running script object, as far as its argument list goes
-    char pad000[0x2C];
-    char **argv;                // 0x2C: null-terminated "name=value" strings
-};
-extern ScriptArgs *currentRunningObject;
+extern GameObject *currentRunningObject;
 extern "C" int strncmp(const char *a, const char *b, unsigned int n);
 void gameNetKick(int keep);
 extern "C" unsigned int strlen(const char *s);
@@ -923,7 +740,7 @@ void doNewWorld(char *name)
     strcpy(text, name);
     strcpy(levelName, name);
     if (currentRunningObject) {
-        char **p = currentRunningObject->argv;
+        char **p = currentRunningObject->tags;
         while (*p) {
             if (strncmp(*p, "orientation=", 12) == 0) {
                 found = 1;
@@ -945,7 +762,7 @@ void doNewWorld(char *name);
 // Loads the world named by the script's "level=" argument.
 int amxNewWorldParameter(__amx *amx, int *params)
 {
-    char **p = currentRunningObject->argv;
+    char **p = currentRunningObject->tags;
     while (*p) {
         if (strncmp(*p, "level=", 6) == 0) {
             gameNetKick(0);
@@ -991,14 +808,11 @@ int amxGivePlayerExp(__amx *amx, int *params)
     return 0;
 }
 
-static inline PlayerSlot *PlayerPurse(int i) { return &player[i]; }
-
 // Splits gold evenly between the players.
 int amxGivePlayerGold(__amx *amx, int *params)
 {
     for (int i = 0; i < nmPlayers; i++) {
-        int *p = &PlayerPurse(i)->purse.pad0;
-        p[2] += params[1] / nmPlayers;
+        player[i].gold += params[1] / nmPlayers;
     }
     return 0;
 }
@@ -1006,10 +820,9 @@ int amxGivePlayerGold(__amx *amx, int *params)
 int amxTakePlayerGold(__amx *amx, int *params)
 {
     for (int i = 0; i < nmPlayers; i++) {
-        int *p = &PlayerPurse(i)->purse.pad0;
-        p[2] -= params[1] / nmPlayers;
-        if (p[2] < 0) {
-            p[2] = 0;
+        player[i].gold -= params[1] / nmPlayers;
+        if (player[i].gold < 0) {
+            player[i].gold = 0;
         }
     }
     return 0;
@@ -1030,12 +843,6 @@ int amxSetNoCollide(__amx *amx, int *params)
     }
     return 0;
 }
-
-class NPC;
-class Vehicle {
-public:
-    void AddNPCDriver(NPC *npc);
-};
 
 int amxPutNPCInVehicle(__amx *amx, int *params)
 {
@@ -1111,7 +918,7 @@ int amxSound(__amx *amx, int *params)
     amx_GetString(a, addr);
     amx_GetAddr(amx, params[2], &addr);
     amx_GetString(b, addr);
-    _vagHeader *p = lumpFindResource(a, b);
+    _vagHeader *p = (_vagHeader *)lumpFindResource(a, b);
     if (p != 0) {
         soundPlaySound(p, 0, 1.0f, 1.0f, 0.0f);
     }

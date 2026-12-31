@@ -1,5 +1,6 @@
 // Skeleton::msg_run (main/Skeleton), on its own.
 #define SKELETON_RUN            // its declaration in monsters.h
+#include "skillobjects.h"
 #include "monsters.h"
 #include "insphere.h"
 #include "vec.h"
@@ -8,50 +9,6 @@ void *blockAlloc(int size);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern float worldDifficulty;
 extern Skill *skills[];
-
-// The arrows of the ranger skills, by what is used.
-class ColdArrowProjectile {
-public:
-    char pad00[0xB0];
-    ColdArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class ExplodeArrowProjectile {
-public:
-    char pad00[0x74];
-    ExplodeArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class FireArrowProjectile {
-public:
-    char pad00[0xB0];
-    FireArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class PoisonArrowProjectile {
-public:
-    char pad00[0xB0];
-    PoisonArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class MultiFireProjectile {
-public:
-    char pad00[0x78];
-    MultiFireProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-
-// The skill, as far as msg_run reads it: the vptr sits at 0x60.
-struct ArrowSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int index, int difficulty);    // vtable slot 0x60
-};
 
 // f3C8 is the kind of skeleton: 4 = archer. fD0 is the kind of arrow.
 void Skeleton::msg_run()
@@ -167,7 +124,7 @@ void Skeleton::msg_run()
                     new (blockAlloc(sizeof(FireArrowProjectile))) FireArrowProjectile(from, yaw, this, (int)worldDifficulty, skills[43]);
                     break;
                 case 4: {
-                    int count = ((ArrowSkill *)skills[46])->getPower(2, (int)worldDifficulty);
+                    int count = skills[46]->evaluateCreatureRampAtRank(2, (int)worldDifficulty);
                     short a = yaw - (int)(count * 0.5f * 500.0f);
                     for (int i = 0; i < count; i++) {
                         new (blockAlloc(sizeof(MultiFireProjectile))) MultiFireProjectile(from, a, this, (int)worldDifficulty, skills[46]);

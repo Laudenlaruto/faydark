@@ -6,8 +6,8 @@
 // The text about the skill at a rank.
 void SkillHolyShield::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
     if (b >= 2)
         usprintf(buf, textGetString("holyshield_rankdesc2"), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
     else

@@ -1,5 +1,4 @@
 // The start-up code of the unit that begins with mcDisableStartupScript: the copy of the players that saving works on, and their places.
-#define PLAYER_ITEMS
 #include "item.h"
 #include "net.h"
 

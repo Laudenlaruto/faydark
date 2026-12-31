@@ -1,8 +1,7 @@
 // main/Player's msg_run, in a file of its own: it names parts of the classes that player.cpp does not use.
 #define PLAYER_MOVE
 #define PLAYER_RUN
-#define PLAYER_ITEMS
-#define GROUNDPOUNDEFFECT_CTOR
+#include "spells.h"
 #include "net.h"
 #include "item.h"
 #include "gameobject.h"
@@ -87,14 +86,6 @@ void floorAdd(Point3 pos, short heading, float size, int a, int b);
 void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life);
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 
-class SpellBash : public Spell {
-public:
-    virtual int hasHit();                               // 0x20
-};
-class SpellShieldBash : public Spell {
-public:
-    virtual int hasHit();                               // 0x20
-};
 class Seat : public GameObject {                        // what a player sits on (Player::vehicle)
 public:
     virtual void getSeat(int slot, Point3 *at, short *heading);     // 0x88
@@ -233,10 +224,10 @@ void Player::castNewStyle(spellStruct *spell)
 {
     if (castDelay > 0 || !spell || strcmp(spell->name, "newstyle"))
         return;
-    SkillHead *skill = skills[spell->skill];
+    Skill *skill = skills[spell->skill];
     if (!(skill->flags & 1) && (flags & 0x20000))
         return;
-    if (!skill->canUse(this))
+    if (!skill->canCast(this))
         return;
     Point3 mid;
     Point3 a;
@@ -258,7 +249,7 @@ void Player::castNewStyle(spellStruct *spell)
         }
     }
     short ang = target ? 0x41C2 - iatan2(target->pos.x - pos.x, target->pos.y - pos.y) : heading;
-    Spell *s = skill->makeSpell(getSkillRank(spell->skill), this, &mid, ang);
+    Spell *s = skill->cast(getSkillRank(spell->skill), this, mid, ang);
     if (s) {
         if (flags & 0x20000) {
             delete s;
@@ -268,7 +259,7 @@ void Player::castNewStyle(spellStruct *spell)
                 listOnewayLink(&castSpell, &s->list04, s);
         }
     }
-    castDelay = skill->cooldown;
+    castDelay = skill->maxRank;
     player[slot].energy.current -= skill->getEnergyCost(getSkillRank(spell->skill));
 }
 
@@ -436,7 +427,7 @@ void Player::msg_run()
                 if (s && s->kind == 7) {
                     if (strcmp(s->name, "newstyle"))
                         break;
-                    SkillHead *k = skills[s->skill];
+                    Skill *k = skills[s->skill];
                     float cost = k->getEnergyCost(getSkillRank(s->skill));
                     if (player[slot].energy.current >= cost)
                         held = i == 0 ? spellButton1[slot] : spellButton2[slot];
@@ -589,12 +580,12 @@ void Player::msg_run()
             PlayerGold::SkillSlot *s = chosenRealSpell(slot);
             if (s && s->skill == 49) {
                 SpellBash *bash = (SpellBash *)checkIfSpellIsRunning(typeid(SpellBash));
-                if (bash && bash->hasHit())
+                if (bash && bash->canQueue())
                     cutShort = 1;
             }
             if (s && s->skill == 34) {
                 SpellShieldBash *bash = (SpellShieldBash *)checkIfSpellIsRunning(typeid(SpellShieldBash));
-                if (bash && bash->hasHit())
+                if (bash && bash->canQueue())
                     cutShort = 1;
             }
         }
@@ -636,7 +627,7 @@ void Player::msg_run()
                 cast = 0;
             if (s->skill == -1)
                 cast = 0;
-            if (player[slot].blank.f01)
+            if (player[slot].blank.leaveVehicle)
                 cast = 0;
             if (cast) {
                 if (s->skill == 37) {
@@ -652,7 +643,7 @@ void Player::msg_run()
             if (cast && s->active) {
                 float cost;
                 if (!strcmp(s->name, "newstyle")) {
-                    SkillHead *k = skills[s->skill];
+                    Skill *k = skills[s->skill];
                     cost = k->getEnergyCost(getSkillRank(s->skill));
                 } else if (s->skill == 37)
                     cost = (float)(playerGetFeatRank(slot, 0x20000LL) - 1) * 3.999981f + 13.0f;
@@ -664,7 +655,7 @@ void Player::msg_run()
                         if (s->kind == 7)
                             castNewStyle((spellStruct *)s);
                         else if (s->kind == 8)
-                            shotSpell = (int)s;
+                            shotSpell = (spellStruct *)s;
                         else
                             other = 1;
                     } else if (s->skill == 14) {
@@ -1000,8 +991,8 @@ void Player::msg_run()
                     shotSpell = 0;
                 int left = player[slot].equipped[8]->quantity;
                 if (shotSpell && skill == 46) {
-                    SkillHead *k = skills[46];
-                    int used = k->arrowsUsed(2, playerGetSkillRank(slot, 46));
+                    Skill *k = skills[46];
+                    int used = k->evaluateRampAtRank(2, playerGetSkillRank(slot, 46));
                     if (!(flags & 0x20000))
                         left -= used;
                 } else if (!(flags & 0x20000)) {
@@ -1019,7 +1010,7 @@ void Player::msg_run()
                     sprintf(name, "swsh_arrow%d.anm", syncRandBelow(5) + 1);
                     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
                     if (shotSpell) {
-                        castNewStyle((spellStruct *)shotSpell);
+                        castNewStyle(shotSpell);
                         castDelay = 0;
                     } else {
                         int least = me->damageMin;
@@ -1477,8 +1468,8 @@ void Player::msg_run()
         else
             playerMove(1, p, 0);
         if (s && !strcmp(s->name, "newstyle")) {
-            SkillHead *k = skills[s->skill];
-            if (!k->canUse(this))
+            Skill *k = skills[s->skill];
+            if (!k->canCast(this))
                 break;
             if (castStage >= 2) {
                 if (s->kind == 1) {
@@ -1673,14 +1664,14 @@ void Player::msg_run()
     if (player[slot].hp > 0.0f)
         runNewStyleSpells(p);
     if (!(flags & 0x20000)) {
-        if (player[slot].blank.f02)
-            player[slot].blank.f02--;
-        if (player[slot].blank.f00) {
-            player[slot].blank.f00--;
-            if (!player[slot].blank.f00)
+        if (player[slot].blank.zonePrevent)
+            player[slot].blank.zonePrevent--;
+        if (player[slot].blank.busy) {
+            player[slot].blank.busy--;
+            if (!player[slot].blank.busy)
                 flags &= ~0x400000;
         }
-        if (player[slot].blank.f01)
-            player[slot].blank.f01--;
+        if (player[slot].blank.leaveVehicle)
+            player[slot].blank.leaveVehicle--;
     }
 }

@@ -1,5 +1,6 @@
 // ShockProjectile::msg_run (main/ShockProjectile), on its own.
 #define SHOCKPROJECTILE_RUN     // its declaration in gameobject.h
+#include "skillbase.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "attribute.h"
@@ -16,24 +17,6 @@ extern char D_00486108[];       // "fx.lmp"
 extern char D_00477880[];       // the sound when it hits the ground
 extern ParticleDef ballParticle asm("ballParticle_008D6320");              // static in the unit
 extern ParticleDef ballSmokeParticle asm("ballSmokeParticle_008D6370");    // static in the unit
-
-struct ShockSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual void vfn11();
-    virtual void vfn12();
-    virtual int getDamage(int index, int rank, ListHead *owner);    // vtable slot 0x70
-};
 
 inline float syncRandf() { return syncRand() * 0.0000152587890625f; }
 
@@ -124,7 +107,7 @@ void ShockProjectile::msg_run()
                 depth = 0;
                 buildShockChainList(&hit->pos);
                 item::description d;
-                int damage = ((ShockSkill *)skill)->getDamage(0, rank, &list194);
+                int damage = skill->evaluateRampAtRank(0, rank, &list194);
                 int most = damage + (int)(damage * 0.2f * syncRandf());
                 setAttribute(&d, 0x18, damage, most, 0);
                 for (ListNode *n = list54.first; n; n = n->next) {

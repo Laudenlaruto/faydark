@@ -1,18 +1,9 @@
 // runConfigure (unit main/convertPointersToIndicies): finds the memory card to use: probes the ports, lets the player choose between several cards,
 // checks and formats the card, repairs or creates the game's directory with its icon and configuration files, and reads the configuration.
 #include "mcconfig.h"
+#include "pad.h"
+#include "savegame.h"
 
-struct sceMcTblGetDir {         // MCA_DirContents: the memory card's directory, 0x40 bytes per file
-    char pad00[0x10];
-    int size;                   // 0x10
-    char pad14[0x20 - 0x14];
-    unsigned char name[0x20];   // 0x20
-};
-struct PadRec {                 // 0x58 bytes
-    char pad00[0x0C];
-    int pressed;                // 0x0C
-    char pad10[0x58 - 0x10];
-};
 struct Font;
 
 extern sceMcTblGetDir MCA_DirContents[];
@@ -23,7 +14,7 @@ extern int MCA_Port;
 extern int MCA_Slot;
 extern int MCA_Result;
 extern int errorCondition;
-extern PadRec netLocalPad[];
+extern struct pad netLocalPad[];
 extern signed char whichPad;
 extern signed char netNetworkMode;
 extern signed char configFormatted;
@@ -437,7 +428,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         }
         int saves = 0;
         for (i = 0; i < MCA_Result; i++) {
-            if (MCA_DirContents[i].name[0] != '.' && strstr((char *)MCA_DirContents[i].name, "slot"))
+            if ((unsigned char)MCA_DirContents[i].name[0] != '.' && strstr(MCA_DirContents[i].name, "slot"))
                 saves++;
         }
         if (MCA_Result - saves < 6) {
@@ -456,15 +447,15 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         int badSaves = 0;
         int badFiles = 0;
         for (i = 0; i < MCA_Result; i++) {
-            if (strcmp(configFileName, (char *)MCA_DirContents[i].name) == 0 && MCA_DirContents[i].size != 0xFC) {
+            if (strcmp(configFileName, MCA_DirContents[i].name) == 0 && MCA_DirContents[i].size != 0xFC) {
                 badFiles = 1;
-            } else if (strcmp("icon.sys", (char *)MCA_DirContents[i].name) == 0 && MCA_DirContents[i].size != 964) {
+            } else if (strcmp("icon.sys", MCA_DirContents[i].name) == 0 && MCA_DirContents[i].size != 964) {
                 badFiles = 1;
                 break;
-            } else if (strcmp("icon.ico", (char *)MCA_DirContents[i].name) == 0 && MCA_DirContents[i].size != 0x1F6E0) {
+            } else if (strcmp("icon.ico", MCA_DirContents[i].name) == 0 && MCA_DirContents[i].size != 0x1F6E0) {
                 if (!MC_Debug)
                     badFiles = 1;
-            } else if (strstr((char *)MCA_DirContents[i].name, "slot") && MCA_DirContents[i].size != 0xB29C8) {
+            } else if (strstr(MCA_DirContents[i].name, "slot") && MCA_DirContents[i].size != 0xB29C8) {
                 slotsCorrupted[i] = 1;
                 badSaves = 1;
             }
@@ -485,7 +476,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         hudShowMsg(hudHeaderUni, textGetString("ConfigBadSlotSize1"), hudFooterUni, flareAlpha_00486CB0, 0, 0);
         if (PRESSED(padAcceptButton)) {
             for (i = 0; i < MCA_LastDirCount; i++) {
-                if (strstr((char *)MCA_DirContents[i].name, "slot") && slotsCorrupted[i]) {
+                if (strstr(MCA_DirContents[i].name, "slot") && slotsCorrupted[i]) {
                     MCA_Cmd(7, (int)MCA_DirContents[i].name, 0, 0);
                     if (dirEntryIsQuickLoad(&MCA_DirContents[i]))
                         resetQuickLoad();
@@ -537,7 +528,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
     case 21:
         waiting = 1;
         for (i = 0; i < MCA_LastDirCount; i++) {
-            if (strstr((char *)MCA_DirContents[i].name, "BASLUS-20565")) {
+            if (strstr(MCA_DirContents[i].name, "BASLUS-20565")) {
                 MCA_Cmd(7, (int)MCA_DirContents[i].name, 0, 0);
                 if (dirEntryIsQuickLoad(&MCA_DirContents[i]))
                     resetQuickLoad();

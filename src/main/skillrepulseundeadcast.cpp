@@ -1,4 +1,5 @@
 // SkillRepulseUndead::cast (unit main/SkillRepulseUndead), on its own.
+#include "skill.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "vec.h"
@@ -10,25 +11,8 @@ void gameRadialDamage(GameObject *src, Point3 center, int damage, float inner, f
                       int ignoreMask);
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 
-class SkillRepulseUndead {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-    int cast(int rank, Creature *c, Point3 at, short heading);
-};
-
 // Sends a ring of lost souls outward from the caster, flashes a light and hurts the undead around.
-int SkillRepulseUndead::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillRepulseUndead::cast(int rank, Creature *c, Point3 at, short heading)
 {
     Point3 vel;
     for (int angle = 0; angle < 0x10000; angle += 0x10000 / (rank + 4)) {
@@ -36,11 +20,11 @@ int SkillRepulseUndead::cast(int rank, Creature *c, Point3 at, short heading)
         vel.y = isin(angle) * 450.0f;
         vel.z = 50.0f;
         Point3 start = at + Point3(0.0f, 0.0f, 36.0f);
-        new (blockAlloc(0xB0)) LostSoul(start, vel, angle, 0, 1, 0);
+        new (blockAlloc(sizeof(LostSoul))) LostSoul(start, vel, angle, 0, 1, 0);
     }
-    new (blockAlloc(0xBC)) LightEffect(at + Point3(0.0f, 0.0f, 36.0f), 100.0f, 100.0f, 255.0f, -96.0f, 0, 0, 0, 0, 120.0f, 360.0f, 0.0f, 1.0f);
-    int damage = getRankValue(0, rank);
-    int range = getRankValue(1, rank);
+    new (blockAlloc(sizeof(LightEffect))) LightEffect(at + Point3(0.0f, 0.0f, 36.0f), 100.0f, 100.0f, 255.0f, -96.0f, 0, 0, 0, 0, 120.0f, 360.0f, 0.0f, 1.0f);
+    int damage = evaluateRampAtRank(0, rank);
+    int range = evaluateRampAtRank(1, rank);
     gameRadialDamage(c, at, damage, (float)(range * 12), (float)(range * 24), 0x0A100900, 0x40, 0);
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_repulse.anm"), at, 1.0f);
     return 0;

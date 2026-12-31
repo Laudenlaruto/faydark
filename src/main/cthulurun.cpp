@@ -1,5 +1,6 @@
 // Cthulu::msg_run (main/Cthulu), on its own.
 #define CTHULU_RUN              // its declaration in monsters.h
+#include "skillbase.h"
 #include "monsters.h"
 #include "web.h"
 #include "vec.h"
@@ -20,24 +21,8 @@ inline float distanceSq(const Point3 &a, const Point3 &b)
     return dx * dx + dy * dy + dz * dz;
 }
 
-struct ArrowSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int index, int difficulty);    // vtable slot 0x60
-};
-
 // How strong a skill is at this difficulty.
-inline int powerOf(Skill *skill) { return ((ArrowSkill *)skill)->getPower(0, (int)worldDifficulty); }
+inline int powerOf(Skill *skill) { return skill->evaluateCreatureRampAtRank(0, (int)worldDifficulty); }
 
 // It strikes in three ways (6, 13, 14), the last two only while f3C4 is not set, lunges (15), and spits at where its enemy will be (16).
 void Cthulu::msg_run()

@@ -7,11 +7,8 @@ class GameObject;
 #include "net.h"
 extern PlayerGold player[];
 
-struct SkillHead {
-    char pad00[8];
-    int f08;                    // 0x08
-};
-extern SkillHead *skills[];
+#include "skillbase.h"
+extern Skill *skills[];
 
 extern "C" char *strstr(const char *, const char *);
 extern "C" char *strcpy(char *, const char *);
@@ -46,7 +43,7 @@ void hudAssignSpellBookSpell(int p, int slot, int kind, long spell)
         if ((short)old != -1) {
             if (strstr(dst->name, "newstyle")) {
                 strcpy(other->name, "newstyle");
-                other->kind = skills[dst->skill]->f08;
+                other->kind = skills[dst->skill]->kind;
                 other->active = playerGetSkillRank(p, dst->skill);
             } else
                 givePlayerFeat(0x20000, p, found);
@@ -59,7 +56,7 @@ void hudAssignSpellBookSpell(int p, int slot, int kind, long spell)
                 player[p].skillSlots[i].skill = 0;
         }
         dst->skill = spell;
-        dst->kind = skills[(int)spell]->f08;
+        dst->kind = skills[(int)spell]->kind;
         dst->active = playerGetSkillRank(p, spell);
     } else
         givePlayerFeat(spell, p, slot);

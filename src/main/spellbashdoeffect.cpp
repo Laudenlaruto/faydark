@@ -1,13 +1,7 @@
 // SpellBash::doEffect (unit main/SkillBash), on its own: SpellBash is declared here from what the function reads.
+#include "spells.h"
 #include "player.h"
 #include "insphere.h"
-
-class SpellBash : public Spell {
-public:
-    int f18, f1C, f20;
-    Creature *target;           // 0x24
-    void doEffect();
-};
 
 extern ParticleDef effectParticle_008D7270;
 Player *netGetLocalObject(Creature *c);

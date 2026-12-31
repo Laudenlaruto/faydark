@@ -1,33 +1,22 @@
 // FireFlare (main/FireFlare): the boulder a fire flare throws.
+#include "skillobjects.h"
 #include "creature.h"
 
 void lightSetAmbientOnly();
 void objectAddToRunList(GameObject *o);
 class Skill;
 
-class FireFlare : public GameObject {
-public:
-    Creature *caster;           // 0x4C
-    int f50;
-    Skill *skill;               // 0x54
-    int hidden;                 // 0x58
-    short f5C;
-    short f5E;
-    FireFlare(Point3 at, int a, Creature *c, Skill *s, short b);
-    void msg_draw();
-};
-
 FireFlare::FireFlare(Point3 at, int a, Creature *c, Skill *s, short b) : GameObject(at, 0, 0)
 {
     flags |= 0x421D;
     caster = c;
     skill = s;
-    f50 = a;
+    rank = a;
     pos = at;
     radius = 24.0f;
-    f5C = b;
+    angle = b;
     hidden = 0;
-    f5E = 0;
+    ring = 0;
     objectUpdateInGrid(this);
     objectAddToRunList(this);
 }

@@ -1,4 +1,6 @@
 // SpellDiseaseShield::run (unit main/SkillDiseaseShield), on its own: the spell is declared here by what it defines.
+#include "skillbase.h"
+#include "spells.h"
 #include "creature.h"
 #include "attribute.h"
 #include "vec.h"
@@ -9,35 +11,6 @@ extern int frameNm;
 extern ParticleDef diseaseshieldParticle1;
 extern ParticleDef diseaseshieldParticle2;
 extern _texture *haloTexture5;
-
-class Skill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);              // vtable slot 0x58
-    virtual void vfn11();
-    virtual int getValue(int index, int rank, GameObject *who);  // vtable slot 0x68
-};
-
-class SpellDiseaseShield : public Spell {
-public:
-    Point3 dirs[16];            // 0x18: where the sparks sit, relative to the caster
-    Point3 vels[16];            // 0xD8
-    Point3 at;                  // 0x198: where the caster was a frame ago
-    int frames;                 // 0x1A4: the frame the shield ends on
-    int radius;                 // 0x1A8
-    float grown;                // 0x1AC: the radius it has reached, half a unit more each frame
-    void run(Point3 p, short heading);
-};
 
 void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0, unsigned char r1,
             unsigned char g1, unsigned char b1, unsigned char a1, float w);
@@ -123,7 +96,7 @@ void SpellDiseaseShield::run(Point3 p, short heading)
             for (int i = 0; found[i]; i++) {
                 GameObject *o = found[i];
                 if (((Creature *)caster)->isEnemy(o)) {
-                    int value = skill->getValue(0, rank, caster);
+                    int value = skill->evaluateRampAtRank(0, rank, caster);
                     item::description weapon;
                     setAttribute(&weapon, 38, value, value, 0);
                     float damage = value;

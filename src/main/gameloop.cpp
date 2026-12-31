@@ -1,5 +1,4 @@
 // gameLoop (unit main/startNewWorld), on its own.
-#define CAMERA_RESET            // Camera::Reset in net.h
 #include "player.h"
 #include "net.h"
 #include "resource.h"

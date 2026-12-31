@@ -1,9 +1,8 @@
 // Mummy::msg_run (main/Mummy), on its own.
 #define MUMMY_RUN               // its declaration and its last field in monsters.h
-#define SHOCKPROJECTILE_CTOR
+#include "spells.h"
 #include "monsters.h"
-#include "shockoffrost.h"
-#include "poisonrain.h"
+#include "skillobjects.h"
 #include "vec.h"
 
 void *blockAlloc(int size);
@@ -11,46 +10,7 @@ void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist);
 extern float worldDifficulty;
 extern Skill *skills[];
 
-class FireStorm {
-public:
-    FireStorm(int rank, GameObject *caster, Point3 at, Skill *skill);
-};
-
-class DiseaseBolt {
-public:
-    DiseaseBolt(short heading, int rank, Point3 at, GameObject *caster, Skill *skill);
-};
-
-class SpellDiseaseShield : public Spell {
-public:
-    SpellDiseaseShield(int rank, Creature *caster, Skill *skill);
-};
-
-class SpellConeOfFire : public Spell {
-public:
-    SpellConeOfFire(int rank, Creature *caster, Skill *skill);
-    virtual void run(Point3 p, short heading);
-    virtual ~SpellConeOfFire();
-};
-
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
-
-struct ArrowSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int index, int difficulty);    // vtable slot 0x60
-    virtual int getCasterPower(int index, int difficulty, Creature *c);    // 0x68
-};
 
 inline float distanceSquared(const Point3 &a, const Point3 &b)
 {
@@ -255,11 +215,11 @@ void Mummy::msg_run()
                             attack.pad18[1] = 0x80;
                             attack.pad18[2] = 0;
                             attack.pad18[3] = 0x64;
-                            int least = ((ArrowSkill *)skills[57])->getCasterPower(0, (int)worldDifficulty, this);
+                            int least = skills[57]->evaluateRampAtRank(0, (int)worldDifficulty, this);
                             int most = least + (int)(least * 0.2f * randf(this));
-                            int count = ((ArrowSkill *)skills[57])->getCasterPower(1, (int)worldDifficulty, this);
-                            int reach = ((ArrowSkill *)skills[57])->getCasterPower(2, (int)worldDifficulty, this) * 12;
-                            float speed = ((ArrowSkill *)skills[57])->getCasterPower(3, (int)worldDifficulty, this);
+                            int count = skills[57]->evaluateRampAtRank(1, (int)worldDifficulty, this);
+                            int reach = skills[57]->evaluateRampAtRank(2, (int)worldDifficulty, this) * 12;
+                            float speed = skills[57]->evaluateRampAtRank(3, (int)worldDifficulty, this);
                             short yaw = creatureFindLeadYaw(((GameObject *)enemies.first->object), speed);
                             Point3 way;
                             way.x = icos(yaw) * speed;
@@ -278,10 +238,10 @@ void Mummy::msg_run()
                             attack.pad18[1] = 0x80;
                             attack.pad18[2] = 0;
                             attack.pad18[3] = 0x64;
-                            new (blockAlloc(0xA8)) FireStorm((int)worldDifficulty, this, target + Point3(0.0f, 0.0f, 6.0f), skills[7]);
+                            new (blockAlloc(sizeof(FireStorm))) FireStorm((int)worldDifficulty, this, target + Point3(0.0f, 0.0f, 6.0f), skills[7]);
                             break;
                         case 2:
-                            addSpell(new (blockAlloc(0x58)) SpellConeOfFire((int)worldDifficulty, this, skills[18]));
+                            addSpell(new (blockAlloc(sizeof(SpellConeOfFire))) SpellConeOfFire((int)worldDifficulty, this, skills[18]));
                             f454 = stunStart + 120;
                             f450 = 1;
                             break;
@@ -290,7 +250,7 @@ void Mummy::msg_run()
                     }
                     case 3: {
                         int spell;
-                        if (enemyInZone(((ArrowSkill *)skills[5])->getCasterPower(1, (int)worldDifficulty, this) * 12, 0x7FFF))
+                        if (enemyInZone(skills[5]->evaluateRampAtRank(1, (int)worldDifficulty, this) * 12, 0x7FFF))
                             spell = eRand() % 3;
                         else
                             spell = eRand() & 1;
@@ -305,7 +265,7 @@ void Mummy::msg_run()
                             attack.pad18[2] = 0;
                             attack.pad18[3] = 0x64;
                             short yaw = creatureFindLeadYaw(((GameObject *)enemies.first->object), 350.0f);
-                            new (blockAlloc(0x7C)) DiseaseBolt(yaw, (int)worldDifficulty, pos + Point3(0.0f, 0.0f, height * 0.5f), this, skills[4]);
+                            new (blockAlloc(sizeof(DiseaseBolt))) DiseaseBolt(yaw, (int)worldDifficulty, pos + Point3(0.0f, 0.0f, height * 0.5f), this, skills[4]);
                             break;
                         }
                         case 1:
@@ -329,7 +289,7 @@ void Mummy::msg_run()
                             attack.pad18[1] = 0xFF;
                             attack.pad18[2] = 0;
                             attack.pad18[3] = 0x64;
-                            addSpell(new (blockAlloc(0x1B0)) SpellDiseaseShield((int)worldDifficulty, this, skills[5]));
+                            addSpell(new (blockAlloc(sizeof(SpellDiseaseShield))) SpellDiseaseShield((int)worldDifficulty, this, skills[5]));
                             break;
                         }
                         break;
@@ -359,10 +319,10 @@ void Mummy::msg_run()
                             attack.pad18[1] = 0x80;
                             attack.pad18[2] = 0xFF;
                             attack.pad18[3] = 0x96;
-                            int damage = ((ArrowSkill *)skills[58])->getCasterPower(0, (int)worldDifficulty, this);
-                            int radius = ((ArrowSkill *)skills[58])->getCasterPower(1, (int)worldDifficulty, this) * 12;
-                            int frames = ((ArrowSkill *)skills[58])->getCasterPower(2, (int)worldDifficulty, this) * 60;
-                            float speed = ((ArrowSkill *)skills[58])->getCasterPower(3, (int)worldDifficulty, this);
+                            int damage = skills[58]->evaluateRampAtRank(0, (int)worldDifficulty, this);
+                            int radius = skills[58]->evaluateRampAtRank(1, (int)worldDifficulty, this) * 12;
+                            int frames = skills[58]->evaluateRampAtRank(2, (int)worldDifficulty, this) * 60;
+                            float speed = skills[58]->evaluateRampAtRank(3, (int)worldDifficulty, this);
                             Point3 way;
                             way.x = icos(heading) * speed;
                             way.y = isin(heading) * speed;
@@ -379,11 +339,11 @@ void Mummy::msg_run()
                             attack.pad18[1] = 0x80;
                             attack.pad18[2] = 0;
                             attack.pad18[3] = 0x64;
-                            int least = ((ArrowSkill *)skills[57])->getCasterPower(0, (int)worldDifficulty, this);
+                            int least = skills[57]->evaluateRampAtRank(0, (int)worldDifficulty, this);
                             int most = least + (int)(least * 0.2f * randf(this));
-                            int count = ((ArrowSkill *)skills[57])->getCasterPower(1, (int)worldDifficulty, this);
-                            int reach = ((ArrowSkill *)skills[57])->getCasterPower(2, (int)worldDifficulty, this) * 12;
-                            float speed = ((ArrowSkill *)skills[57])->getCasterPower(3, (int)worldDifficulty, this);
+                            int count = skills[57]->evaluateRampAtRank(1, (int)worldDifficulty, this);
+                            int reach = skills[57]->evaluateRampAtRank(2, (int)worldDifficulty, this) * 12;
+                            float speed = skills[57]->evaluateRampAtRank(3, (int)worldDifficulty, this);
                             short yaw = creatureFindLeadYaw(((GameObject *)enemies.first->object), speed);
                             Point3 way;
                             way.x = icos(yaw) * speed;
@@ -402,7 +362,7 @@ void Mummy::msg_run()
                             attack.pad18[1] = 0x80;
                             attack.pad18[2] = 0;
                             attack.pad18[3] = 0x64;
-                            new (blockAlloc(0xA8)) FireStorm((int)worldDifficulty, this, target + Point3(0.0f, 0.0f, 6.0f), skills[7]);
+                            new (blockAlloc(sizeof(FireStorm))) FireStorm((int)worldDifficulty, this, target + Point3(0.0f, 0.0f, 6.0f), skills[7]);
                             break;
                         }
                         break;

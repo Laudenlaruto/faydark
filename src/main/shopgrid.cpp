@@ -3,6 +3,7 @@
 #include "item.h"
 #include "pad.h"
 #include "inventory.h"
+#include "playerclass.h"
 #include "texture.h"
 #include "gameobject.h"
 #include "creature.h"
@@ -60,22 +61,9 @@ void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 void objectIterateGrid(void (*f)(GameObject *));
 void countItems(GameObject *o);
 
-struct ItemPage {               // a page of the inventory: the items and how many there are
-    item::description items[64];
-    int count;                  // 0x1200
-    int pad;
-};
-struct PlayerPages {            // the start of a PlayerGold, its inventory pages as the item lists they are
-    char pad000[0x148];
-    ItemPage pages[3];          // 0x148
-};
-typedef item::description GridPage[9][75];      // 9 columns of 75 cells
-typedef GridPage ItemGrid[3];                   // a screen's item grid: a page for each category
-struct Dropper {                // the player's object: one item at a time is on its way out of the inventory
-    char pad000[0x46A];
-    char dropping;              // 0x46A
-    void setDropping(int on) { dropping = on; }
-};
+
+// One item at a time is on its way out of the inventory.
+inline void setDropping(Player *p, int on) { p->dropping = on; }
 
 #define MSG_WRITE(T, v) (*(T *)m = (v), m += sizeof(T))
 
@@ -87,9 +75,9 @@ inline void msgShopBuy(char who, item::description *item)
     item::description *found = 0;
     item::list *list = shopList;
     for (int l = 0; l < 3; l++, list++) {
-        for (int i = 0; i < list->count; i++) {
-            if (((item::description *)list->items)[i].compareToItem(item))
-                found = &((item::description *)list->items)[i];
+        for (int i = 0; i < list->used; i++) {
+            if (list->slots[i].compareToItem(item))
+                found = &list->slots[i];
         }
     }
     if (found) {
@@ -182,9 +170,9 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
         for (int c = 0; c < 9; c++) {
             item::description *it;
             if (mode == 0)
-                it = &((ItemGrid *)shopGrid)[side][s->tab][c][r];
+                it = &((ItemGrid *)shopGrid)[side][s->tab].cell[c][r];
             else
-                it = &((ItemGrid *)invGrid)[side][s->tab][c][r];
+                it = &((ItemGrid *)invGrid)[side][s->tab].cell[c][r];
             if (player[p].abilityPoints && s->tab == 5)
                 continue;
             if (s->tab >= 3)
@@ -260,7 +248,7 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                         multiHudAddHelpMessage(p, title, textGetString("CantSell"), side);
                         return;
                     }
-                    if (itemEquipped(p, &((PlayerPages *)g)->pages[s->tab].items[(*page)[c][r].pad22])) {
+                    if (itemEquipped(p, &g->pages[s->tab].slots[page->cell[c][r].pad22])) {
                         int x = -160;
                         if (side == 1)
                             x = 160;
@@ -277,8 +265,8 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                         if (netPlayerIsLocal(p))
                             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_shop_buy.anm"), 0, 1.0f);
                         if (it->entry) {
-                            if (!((Dropper *)player[p].creature)->dropping) {
-                                ((Dropper *)player[p].creature)->setDropping(1);
+                            if (!((Player *)player[p].creature)->dropping) {
+                                setDropping((Player *)player[p].creature, 1);
                                 msgShopSell(p, it->pad22, it->entry->category, c, r, side, 1);
                             }
                         }
@@ -306,9 +294,9 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                             s->stoneColumn = c;
                             s->stoneRow = r;
                         } else {
-                            ItemPage *pack = &((PlayerPages *)g)->pages[s->tab];
+                            ItemPage *pack = &g->pages[s->tab];
                             GridPage *page = &((ItemGrid *)invGrid)[side][s->tab];
-                            item::description *own = &pack->items[(*page)[c][r].pad22];
+                            item::description *own = &pack->slots[page->cell[c][r].pad22];
                             if (itemEquipped(p, own))
                                 msgUnequipItem(p, own);
                             else
@@ -343,8 +331,8 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                             unsigned short *title = textGetString("CantDropTitle");
                             multiHudAddHelpMessage(p, title, textGetString("CantDrop"), side);
                         } else if (it->entry) {
-                            if (!((Dropper *)player[p].creature)->dropping) {
-                                ((Dropper *)player[p].creature)->setDropping(1);
+                            if (!((Player *)player[p].creature)->dropping) {
+                                setDropping((Player *)player[p].creature, 1);
                                 msgInventoryGridDropItem(p, it->pad22, it->entry->category, c, r, side, 0);
                             }
                         }
@@ -382,12 +370,12 @@ void shopInventoryGridRun(int p, int mode, int side, screenStruct *s)
                             int done = 0;
                             for (int i = 0; i < 75; i++) {
                                 for (int j = 0; j < 9; j++) {
-                                    if ((*page)[j][i].compareToItem(it))
-                                        done = shopItemSetAttributes(p, s->tab, combineTable[k].text[it->entry->category], &(*page)[j][i]);
+                                    if (page->cell[j][i].compareToItem(it))
+                                        done = shopItemSetAttributes(p, s->tab, combineTable[k].text[it->entry->category], &page->cell[j][i]);
                                 }
                             }
                             if (done)
-                                msgInvItemSetAttributes(p, s->tab, combineTable[k].text[it->entry->category], &((PlayerPages *)&player[p])->pages[s->tab].items[it->pad22]);
+                                msgInvItemSetAttributes(p, s->tab, combineTable[k].text[it->entry->category], &player[p].pages[s->tab].slots[it->pad22]);
                             if (!done)
                                 return;
                             msgInventoryGridDropItem(p, s->stone->pad22, s->stone->entry->category, s->stoneColumn, s->stoneRow, side, 2);

@@ -1,4 +1,6 @@
 // SpellConeOfFire::run (unit main/SkillConeOfFire), on its own: the spell's layout as spellconeoffirector.cpp has it.
+#include "skillbase.h"
+#include "spells.h"
 #include "player.h"
 #include "gameobject.h"
 #include "attribute.h"
@@ -19,31 +21,6 @@ extern int frameNm;
 extern ParticleDef coneoffireParticle1;
 extern ParticleDef coneoffireParticle2;
 extern ParticleDef coneoffireParticle3;
-
-class FireSkill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual void vfn11();
-    virtual int getValue(int index, int rank, GameObject *caster);  // vtable slot 0x68: 0 = damage, 1 = the cone's angle in degrees
-};
-
-class SpellConeOfFire : public Spell {
-public:
-    Light light;                // 0x18
-    int sound;                  // 0x54: the cast sound
-    void run(Point3 p, short heading);
-};
 
 template <class T> inline float randf(T *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
@@ -71,7 +48,7 @@ inline void lightSetRadius(Light *l, float radius)
 void SpellConeOfFire::run(Point3 p, short heading)
 {
     lightSetRadius(&light, (int)((isin(frameNm * 3500) + isin(frameNm * 1750)) * 10.0f) + 80);
-    int degrees = ((FireSkill *)skill)->getValue(1, rank, caster);
+    int degrees = ((Skill *)skill)->evaluateRampAtRank(1, rank, caster);
     Point3 at, vel;
     int i;
     for (i = 0; i < 20; i++) {
@@ -105,12 +82,12 @@ void SpellConeOfFire::run(Point3 p, short heading)
         ListHead found;
         int burnt = 0;
         Point3 from = p - Point3(icos(heading) * 12.0f, isin(heading) * 12.0f, 0.0f);
-        objectGetSortedCreatureList(from, heading, 96.0f, ((FireSkill *)skill)->getValue(1, rank, caster) + 10, &found, 0);
+        objectGetSortedCreatureList(from, heading, 96.0f, ((Skill *)skill)->evaluateRampAtRank(1, rank, caster) + 10, &found, 0);
         for (ListNode *n = found.first; n; n = n->next) {
             Creature *o = (Creature *)n->object;
             if (!((Creature *)caster)->isEnemy(o))
                 continue;
-            int least = (int)(((FireSkill *)skill)->getValue(0, rank, caster) * 0.25f);
+            int least = (int)(((Skill *)skill)->evaluateRampAtRank(0, rank, caster) * 0.25f);
             item::description d;
             int most = (int)((least + least * randf(this) * 0.2f) * 0.25f);
             setAttribute(&d, 0x15, least, most, 0);

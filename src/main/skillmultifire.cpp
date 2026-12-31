@@ -1,4 +1,5 @@
 // SkillMultiFire::cast (main/SkillMultiFire), on its own: the missile weapon and item headers stay out of skill.h's way.
+#include "skill.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "net.h"
@@ -9,27 +10,6 @@ void *blockAlloc(int size);
 float icos(int a);
 float isin(int a);
 extern unsigned int eRandState;
-
-class SkillMultiFire {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual void vfn11();
-    virtual int getCasterValue(int index, int rank, GameObject *caster);    // vtable slot 0x68
-    virtual void vfn13();
-    virtual int limitRank(int rank, int most);                              // vtable slot 0x78
-    int cast(int rank, Creature *c, Point3 at, short heading);
-};
 
 inline int randomNumber()
 {
@@ -42,23 +22,23 @@ inline int randomNumber()
 
 // A flash, and a fan of arrows, all from about the same place. A player's arrows share the damage of his bow, those of the other creatures
 // do the damage of the rank.
-int SkillMultiFire::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillMultiFire::cast(int rank, Creature *c, Point3 at, short heading)
 {
     int bonus = 0;
     int weaponFlags = 0;
     int flags = 0;
     Point3 vel, start;
     start = at;
-    int r = limitRank(rank, 20);
-    new (blockAlloc(0xBC)) LightEffect(at + Point3(0.0f, 0.0f, 20.0f), 124.0f, 115.0f, 204.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 130.09157f, 60.0f, 0.5f, 1.0f);
-    int count = getCasterValue(2, r, c);
+    int r = tweekRank(rank, 20);
+    new (blockAlloc(sizeof(LightEffect))) LightEffect(at + Point3(0.0f, 0.0f, 20.0f), 124.0f, 115.0f, 204.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 130.09157f, 60.0f, 0.5f, 1.0f);
+    int count = evaluateRampAtRank(2, r, c);
     short a = heading - (int)(count * 0.5f * 534.5f);
-    float speed = getCasterValue(1, r, c);
+    float speed = evaluateRampAtRank(1, r, c);
     int least, most;
     if (c->flags & 0x40) {
         PlayerGold *p = &player[((Player *)c)->slot];
         item::description *weapon = p->weaponSets[p->weaponSet];
-        float scale = getCasterValue(0, rank, c) * 0.01f;
+        float scale = evaluateRampAtRank(0, rank, c) * 0.01f;
         scale /= count;
         least = ROUND(player[((Player *)c)->slot].damageMin * scale);
         most = ROUND(player[((Player *)c)->slot].damageMax * scale);
@@ -66,7 +46,7 @@ int SkillMultiFire::cast(int rank, Creature *c, Point3 at, short heading)
         bonus = item::getAttackBonus(weapon);
         weaponFlags = (int)weapon->flags;
     } else {
-        least = getCasterValue(0, rank, c);
+        least = evaluateRampAtRank(0, rank, c);
         float spread = least * 0.2f;
         most = least + ROUND(spread * (randomNumber() * 0.0000152587890625f));
     }

@@ -1,5 +1,7 @@
 // HateProjectile::msg_run (main/Innoruuk), on its own.
 #define HATEPROJECTILE_RUN      // declarations in innoruuk.h
+#include "skillbase.h"
+#include "spells.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "attribute.h"
@@ -18,29 +20,6 @@ extern char D_0046EF60[];       // the sound when it hits the ground
 extern ParticleDef hateballParticle, hateballSmokeParticle;
 extern float worldDifficulty;
 extern Skill *skills[];
-
-class SpellHateEffect : public Spell {
-public:
-    SpellHateEffect(int seconds, int power, Creature *c, GameObject *target, Skill *skill);
-};
-
-struct HateSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual void vfn11();
-    virtual void vfn12();
-    virtual int getDamage(int index, int rank, ListHead *owner);    // vtable slot 0x70
-};
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
@@ -150,7 +129,7 @@ void HateProjectile::msg_run()
                 buildShockChainList(&hit->pos);
                 int kind = randf(this) < 0.5f ? 0x80040 : 0x40040;
                 item::description d;
-                int damage = ((HateSkill *)skill)->getDamage(0, f180, &hits);
+                int damage = skill->evaluateRampAtRank(0, f180, &hits);
                 int most = damage + (int)(damage * 0.2f * randf(this));
                 for (ListNode *n = chain.first; n; n = n->next) {
                     if (n->object) {
@@ -158,7 +137,7 @@ void HateProjectile::msg_run()
                             soundPlaySequence(anim, this, 1.0f);
                         gameAttackResolver((GameObject *)n->object, 0, damage, most, 100000, 0, 0, kind, &d, false);
                         if (!((Creature *)n->object)->checkIfSpellIsRunning(typeid(SpellHateEffect))) {
-                            SpellHateEffect *s = new (blockAlloc(0x30)) SpellHateEffect(3, (int)worldDifficulty, (Creature *)n->object, 0, skills[30]);
+                            SpellHateEffect *s = new (blockAlloc(sizeof(SpellHateEffect))) SpellHateEffect(3, (int)worldDifficulty, (Creature *)n->object, 0, skills[30]);
                             ((Creature *)n->object)->addSpell(s);
                         }
                     }

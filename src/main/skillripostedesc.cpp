@@ -13,8 +13,8 @@ static inline int scaleRound(int a, float k)
 // The text about the skill at a rank.
 void SkillRiposte::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int c = getRankValue(1, level);
+    int a = evaluateRampAtRank(0, level);
+    int c = evaluateRampAtRank(1, level);
     usprintf(buf, textGetString("riposte_rankdesc"), (float)a, (float)scaleRound(a, 0.2f), (float)c, 0, 0, 0, 0, 0);
 }
 

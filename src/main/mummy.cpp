@@ -1,4 +1,5 @@
 // Unit main/Mummy.
+#include "spells.h"
 #include "monsters.h"
 #include "gameobject.h"
 #include "fx.h"
@@ -160,7 +161,7 @@ void Mummy::initType(bool flag)
     switch ((int)fD0) {
     case 1:
         {
-            int base = ((SkillHead *)skills[25])->getPower(0, (int)worldDifficulty);
+            int base = skills[25]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(d, 0x26, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
         }
@@ -169,14 +170,14 @@ void Mummy::initType(bool flag)
     case 2:
         if (type == 2) {
             {
-                int base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+                int base = skills[14]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
                 float range = (float)base * 0.2f;
                 setAttribute(d, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             }
             glowType = 3;
         } else {
             {
-                int base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+                int base = skills[13]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
                 float range = (float)base * 0.2f;
                 setAttribute(d, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             }
@@ -193,12 +194,6 @@ void Mummy::initType(bool flag)
     }
 }
 
-
-class SpellConeOfFire : public Spell {
-public:
-    virtual void run(Point3 p, short heading);
-    virtual ~SpellConeOfFire();
-};
 
 void fxCreatureToDust(_modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale, float unused);
 void objectAddToRunList(GameObject *o);

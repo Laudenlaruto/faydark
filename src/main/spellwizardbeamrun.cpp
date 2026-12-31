@@ -1,5 +1,6 @@
 // SpellWizardBeam::run (unit main/SkillWizardBeam), on its own: the spell is declared here on creature.h's Spell.
 #define POINT3_MEMBER_OPERATORS     // item.h: for every file, they change other functions (OniBall::msg_run)
+#include "spells.h"
 #include "creature.h"
 #include "vec.h"
 
@@ -15,31 +16,6 @@ void modelGetShadowPos(_modelHeader *m, AnimationState *anim, Point3 at, short h
                        Matrix33 *outM, float scale);
 
 #include "skill.h"
-
-class SpellWizardBeam : public Spell {
-public:
-    char f18;                   // 0x18
-    char started;               // 0x19
-    char armsStarted;           // 0x1A
-    int trailA;                 // 0x1C: the beam, and the two strands around it
-    int trailB;                 // 0x20
-    int trailC;                 // 0x24
-    Point3 body[6];             // 0x28: the points of the beam, from the caster
-    Point3 bodyVel[6];          // 0x70
-    int nm;                     // 0xB8: how many arms
-    int trailD[6];              // 0xBC
-    int trailE[6];              // 0xD4
-    Point3 arm[6][4];           // 0xEC: the points of each arm, from the target
-    Point3 armVel[6][4];        // 0x20C
-    float ramp[6];              // 0x32C: how long a step of each arm is
-    float armStep;              // 0x344
-    float step;                 // 0x348: how long a step of the beam is
-    float restStep;             // 0x34C
-    struct { int trail; int v; } bolt[5];       // 0x350: the rings running along the beam, and the frame each began
-    unsigned int color;         // 0x378
-    int trailF;                 // 0x37C
-    void run(Point3 p, short heading);
-};
 
 void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0, unsigned char r1,
             unsigned char g1, unsigned char b1, unsigned char a1, float w);
@@ -85,8 +61,8 @@ void SpellWizardBeam::run(Point3 p, short heading)
     int range, armRange;
     Creature *target = 0;
     float dist = 0.0f;
-    range = skill->getRankValue(1, rank) * 12;
-    armRange = skill->getRankValue(3, rank) * 12;
+    range = skill->evaluateRampAtRank(1, rank) * 12;
+    armRange = skill->evaluateRampAtRank(3, rank) * 12;
     GameObject *found[64];
     Point3 center = p + body[5];
     if (debugAreas) {
@@ -226,12 +202,12 @@ void SpellWizardBeam::run(Point3 p, short heading)
             P_SplineTrail(trailE[i], wave, 4, 0.0f, 1.0f, 120);
         }
         if (frameNm % 20 == 0) {
-            int damage = skill->getRankValue(0, rank) * 0.33333334f;
+            int damage = skill->evaluateRampAtRank(0, rank) * 0.33333334f;
             gameAttackResolver(target, caster, (float)damage, (float)damage + (float)damage * random01(this) * 0.2f, 100000, 0, 0, 256, 0, false);
         }
         for (int i = 0; i < count; i++) {
             if (frameNm % 20 == 0) {
-                int damage = skill->getRankValue(0, rank) * 0.25f * 0.33333334f;
+                int damage = skill->evaluateRampAtRank(0, rank) * 0.25f * 0.33333334f;
                 gameAttackResolver(near[i], caster, (float)damage, (float)damage + (float)damage * random01(this) * 0.2f, 100000, 0, 0, 256, 0, false);
             }
         }

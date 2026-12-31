@@ -1,31 +1,13 @@
 // asyncChangePlayers (unit main/convertPointersToIndicies): the menu that adds, imports and removes players: a box per controller, a memory card
 // browser to import from, and the hand-over to the character selection.
-#define CAMERA_RESET
 #include "net.h"
 #include "select.h"
+#include "pad.h"
+#include "savegame.h"
 
 struct Font;
 struct _texture;
 
-struct DirEnt {                 // a save on the card
-    unsigned long long created;
-    unsigned long long changed;
-    char pad10[0x10];
-    char name[0x20];            // 0x20
-};
-struct SlotInfoHeader {         // 0x70 bytes
-    char pad00[0x6A];
-    unsigned short nmPlayers;   // 0x6A
-    char pad6C[4];
-};
-struct PadRec {                 // 0x58 bytes
-    int f00;
-    int connected;              // 0x04
-    int held;                   // 0x08
-    int pressed;                // 0x0C
-    int repeated;               // 0x10
-    char pad14[0x58 - 0x14];
-};
 struct AnimationHeader;
 struct playerStruct;
 
@@ -35,9 +17,9 @@ extern Point3 playerChangeOldPos[];
 extern short playerChangeOldYaw[4];
 extern int playerStatus[];              // per controller: 0 free, 1 plays, 2 new, 3 imported
 extern int playerRace[];
-extern PadRec pad[];
-extern PadRec netLocalPad[];
-extern DirEnt sortedDir[];
+extern struct pad pad[];
+extern struct pad netLocalPad[];
+extern sceMcTblGetDir sortedDir[];
 extern SlotInfoHeader slotInfoHeaders[];
 extern signed char MC_FrontEndImport;
 extern signed char pcNmPlayers;
@@ -193,7 +175,7 @@ void asyncChangePlayers(void)
             flareAlpha_00486CB0 = 0;
     }
     int pressed = pad[whichPad].pressed;
-    int repeated = pad[whichPad].repeated;
+    int repeated = pad[whichPad].repeat;
     hudFooterUni[0] = 0;
     ustrcpy(hudHeaderUni, pcTitle);
     switch (syncState) {
@@ -250,7 +232,7 @@ void asyncChangePlayers(void)
                 while (p != 0) {
                     PLAY("menu_main_toggle.anm");
                     p--;
-                    if (netLocalPad[p].connected)
+                    if (netLocalPad[p].timeout)
                         break;
                 }
             }
@@ -258,11 +240,11 @@ void asyncChangePlayers(void)
                 while (p < pcNmPlayers - 1) {
                     PLAY("menu_main_toggle.anm");
                     p++;
-                    if (netLocalPad[p].connected)
+                    if (netLocalPad[p].timeout)
                         break;
                 }
             }
-            if (netLocalPad[p].connected)
+            if (netLocalPad[p].timeout)
                 curPlayer = p;
             if ((pressed & padAcceptButton) && (!MC_FrontEndImport || count == pcNmPlayers)) {
                 PLAY("menu_main_accept.anm");
@@ -488,7 +470,7 @@ void asyncChangePlayers(void)
                 textureDrawBorder(x, 135, 112, 108, 6, COLOR(r, g, b, flareAlpha_00486CB0), 0, 0, 1);
             }
             fontStart(smallFont, 6, (flareAlpha_00486CB0 << 24) | 0x323C3C, -1);
-            if (!netLocalPad[i].connected) {
+            if (!netLocalPad[i].timeout) {
                 fontPrintWrapCenteredu(x + 55, 250, textGetString("MemcardImportNoControllerPost"), 117, -100, 580, 21);
             } else if (playerStatus[i]) {
                 if (frontEndRunning)

@@ -2,13 +2,8 @@
 // changed with new names in creature.h and monsters.h, which kept members out of those headers.
 
 #include "creature.h"
+#include "playergold.h"
 
-struct PlayerSlot {             // one entry of player[] (0x5DB0 bytes)
-    char pad0000[0x5570];
-    GameObject *object;         // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern PlayerSlot player[];
 
 int gameSomeoneInShop();
 float icos(int a);
@@ -26,7 +21,7 @@ int Creature::msg_getPokeName(unsigned short *buf, int who)
 {
     if (!hasDialog)
         return 0;
-    if (!player[who].object)
+    if (!player[who].creature)
         return 0;
     if (flags64 & 0xC00000)
         return 0;
@@ -36,7 +31,7 @@ int Creature::msg_getPokeName(unsigned short *buf, int who)
     }
     Point3 d;
     Point3 *me = &pos;
-    Point3 *pp = &player[who].object->pos;
+    Point3 *pp = &player[who].creature->pos;
     float dx = pp->x - me->x;
     float dy = pp->y - me->y;
     float dz = pp->z - me->z;

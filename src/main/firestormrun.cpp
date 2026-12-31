@@ -1,5 +1,6 @@
 // FireStorm::msg_run (unit main/SkillFireStorm), on its own: retail builds the flares inline here, while firestorm.cpp has the
 // constructor's out-of-line copy.
+#include "skillobjects.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "light.h"
@@ -10,73 +11,23 @@
 struct _worldHeader;
 extern _worldHeader *world;
 extern int frameNm;
-void *blockAlloc(int size);
 void *lumpFindResource(char *lump, char *name);
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
-void objectAddToRunList(GameObject *o);
 void objectUpdateInGrid(GameObject *o);
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
-
-class FireStormSkill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual void vfn11();
-    virtual void vfn12();
-    virtual int getValue(int index, int rank, ListHead *owner);   // vtable slot 0x70
-};
-
-class FireStorm : public GameObject {
-public:
-    ListHead f4C;
-    Light light;                // 0x50
-    int f8C;                    // rank
-    FireStormSkill *f90;
-    int f94;                    // frame the storm ends
-    int f98;                    // frames before the first strike
-    int f9C;
-    float fA0;                  // 0xA0: how far it has grown
-    int sound;                  // 0xA4
-    FireStorm(int rank, GameObject *owner, Point3 at, Skill *skill);
-    ~FireStorm();
-    void msg_run();
-};
-
-class FireStormFlare : public GameObject {
-public:
-    int f4C;
-    float f50;
-    Skill *skill;               // 0x54
-    int f58;
-    short f5C;
-    short f5E;
-    Point3 f60;
-    int f6C;                    // frame the flare dies
-    FireStormFlare(Point3 at, Point3 vel, int owner, Skill *skill, float scale);
-};
 
 inline FireStormFlare::FireStormFlare(Point3 at, Point3 vel, int owner, Skill *s, float scale) : GameObject(at, 0, 0)
 {
     skill = s;
     flags |= 0x421D;
-    f4C = owner;
+    power = owner;
     pos = at;
-    f58 = 0;
-    f5C = 0;
-    f6C = frameNm + 0x78;
-    f60 = vel;
+    landed = 0;
+    ring = 0;
+    endFrame = frameNm + 0x78;
+    motion = vel;
     radius = scale * 12.0f;
-    f50 = scale;
+    size = scale;
     objectUpdateInGrid(this);
     objectAddToRunList(this);
 }
@@ -104,17 +55,17 @@ static inline void setRadius(Light *l, float r)
 // point of the ground, and twice a second the enemies in reach are burnt.
 void FireStorm::msg_run()
 {
-    if (f98 < frameNm) {
-        if (frameNm < f94 && f4C.first) {
-            int left = f94 - frameNm;
-            if (fA0 < f9C && frameNm - (f94 - f90->getValue(2, f8C, &f4C) * 60) > 30)
-                fA0 += 1.0f;
-            float r = fA0;
+    if (wait < frameNm) {
+        if (frameNm < endFrame && source.first) {
+            int left = endFrame - frameNm;
+            if (grown < f9C && frameNm - (endFrame - skill->evaluateRampAtRank(2, rank, &source) * 60) > 30)
+                grown += 1.0f;
+            float r = grown;
             if (left > 60) {
                 Light *l = &light;
                 float wide = r * 2.0f;
                 float wobble = (isin(frameNm * 3000) + isin(frameNm * 1500));
-                wobble *= fA0 / f9C * 12.0f;
+                wobble *= grown / f9C * 12.0f;
                 wide += (int)wobble;
                 setRadius(l, wide);
             } else
@@ -132,8 +83,8 @@ void FireStorm::msg_run()
                 dir = to - from;
                 dir *= 1.0f / sqrtf(dot(dir, dir));
                 dir *= 15.000689f;
-                float scale = (f4C.first && (((GameObject *)f4C.first->object)->flags & 0x40) ? f8C * 0.05f : f8C * 0.02f) * 0.5f + 0.3f;
-                new (blockAlloc(sizeof(FireStormFlare))) FireStormFlare(from, dir, f8C, (Skill *)f90, scale);
+                float scale = (source.first && (((GameObject *)source.first->object)->flags & 0x40) ? rank * 0.05f : rank * 0.02f) * 0.5f + 0.3f;
+                new (blockAlloc(sizeof(FireStormFlare))) FireStormFlare(from, dir, rank, skill, scale);
             }
             if (frameNm % 30 == 0) {
                 float r = f9C;
@@ -147,12 +98,12 @@ void FireStorm::msg_run()
                 Point3 lo(pos.x - r, pos.y - r, pos.z - r);
                 Point3 hi(pos.x + r, pos.y + r, pos.z + r);
                 objectFindInBox(lo, hi, found, 64);
-                Creature *owner = (Creature *)f4C.first->object;
+                Creature *owner = (Creature *)source.first->object;
                 int any = 0;
                 for (int i = 0; found[i]; i++) {
                     GameObject *o = found[i];
                     if (owner->isEnemy(o)) {
-                        int value = f90->getValue(0, f8C, &f4C) / 2;
+                        int value = skill->evaluateRampAtRank(0, rank, &source) / 2;
                         item::description weapon;
                         int most = value + (int)((float)value * random01(this) * 0.2f);
                         setAttribute(&weapon, 21, value, most, 0);

@@ -112,14 +112,14 @@ void Froglock::initAttackVariant()
     int base;
         switch ((int)fD0) {
         case 1: {
-            base = ((SkillHead *)skills[26])->getPower(0, (int)worldDifficulty);
+            base = skills[26]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(&attack, 0x17, base, (int)((float)base + range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             glowType = 4;
             break;
         }
         case 2: {
-            base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+            base = skills[14]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(&attack, 0x16, base, (int)((float)base + range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             glowType = 3;

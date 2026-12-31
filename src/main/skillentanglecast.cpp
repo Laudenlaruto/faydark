@@ -1,47 +1,18 @@
 // SkillEntangle::cast (unit main/SkillEntangle), laid out like skillrootcast.cpp.
+#include "skill.h"
+#include "spells.h"
 #include "creature.h"
 #include "list.h"
 #include "vec.h"
 
 void objectGetSortedCreatureList(Point3 at, short heading, float range, float cone, ListHead *out, Creature *except);
 
-class Skill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-    virtual void vfn11();
-    virtual void vfn12();
-    virtual void vfn13();
-    virtual int getRankStat(int index, int rank);       // vtable slot 0x78
-};
-
-class SpellEntangle : public Spell {
-public:
-    int f18, f1C, length, particles;
-    SpellEntangle(int rank, Creature *c, Skill *skill);
-};
-
-class SkillEntangle : public Skill {
-public:
-    Spell *cast(int rank, Creature *c, Point3 at, short heading);
-};
-
 // Entangles the enemies in front of the caster.
 Spell *SkillEntangle::cast(int rank, Creature *c, Point3 at, short heading)
 {
     int count = 0;
-    int r = getRankStat(rank, 1);
-    int most = getRankValue(0, r);
+    int r = tweekRank(rank, 1);
+    int most = evaluateRampAtRank(0, r);
     ListHead unused;
     unused.first = 0;
     ListHead found;
@@ -50,7 +21,7 @@ Spell *SkillEntangle::cast(int rank, Creature *c, Point3 at, short heading)
     for (ListNode *n = found.first; n && count < most; n = n->next) {
         Creature *o = (Creature *)n->object;
         if ((!c || c->isEnemy(o)) && !(o->flags & 0x01000000) && !isBoss(o) && o->stateTimer <= 0) {
-            o->addSpell(new (blockAlloc(0x28)) SpellEntangle(r, o, this));
+            o->addSpell(new (blockAlloc(sizeof(SpellEntangle))) SpellEntangle(r, o, this));
             count++;
         }
     }

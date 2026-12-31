@@ -1,4 +1,5 @@
 // FireBeetle's constructor (main/FireBeetle), on its own.
+#include "skillbase.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "monsters.h"
@@ -12,27 +13,11 @@ extern Skill *skills[];
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
-struct ArrowSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int index, int difficulty);    // vtable slot 0x60
-};
-
 // Gives what an attack does besides: the power of a skill at this difficulty and up to a fifth more, in the slot that holds `type` or a free one; false when there
 // is none.
 inline bool addHarm(item::description *d, int type, Skill *skill, GameObject *who)
 {
-    int least = ((ArrowSkill *)skill)->getPower(0, (int)worldDifficulty);
+    int least = skill->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
     int most = least + (int)(least * 0.2f * randf(who));
     int seconds = 0;
     for (int i = 0; i < 4; i++) {

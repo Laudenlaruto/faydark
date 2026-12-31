@@ -552,7 +552,7 @@ void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, Animat
 // The chunk of the model that the lost part (drawFlags) leaves behind.
 static inline GutChunk *makeChunk(Creature *s, long drawFlags)
 {
-    GutChunk *chunk = (GutChunk *)blockAlloc(0x268);
+    GutChunk *chunk = (GutChunk *)blockAlloc(sizeof(GutChunk));
     if (chunk)
         new (chunk) GutChunk(s->pos, s->heading, (_modelHeader *)s->resources[1].anim, &s->animation, (char *)s->resources[0].id,
                              (char *)s->resources[1].id, (char *)s->resources[2].id, drawFlags, 7, 0, 1.0f);
@@ -707,7 +707,7 @@ void Orc::initType(bool flag)
         if (f45C == 4) {
             glowType = 3;
         } else {
-            base = ((SkillHead *)skills[12])->getPower(0, (int)worldDifficulty);
+            base = skills[12]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(d, 0x18, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             glowType = 1;
@@ -717,7 +717,7 @@ void Orc::initType(bool flag)
         if (f45C == 4) {
             glowType = 2;
         } else {
-            base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+            base = skills[14]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(d, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             glowType = 3;
@@ -727,14 +727,14 @@ void Orc::initType(bool flag)
         if (f45C == 4) {
             glowType = 2;
         } else {
-            base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+            base = skills[13]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(d, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             glowType = 2;
         }
         break;
     case 4: {
-            base = ((SkillHead *)skills[26])->getPower(0, (int)worldDifficulty);
+            base = skills[26]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(d, 0x17, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             glowType = 4;

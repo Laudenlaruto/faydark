@@ -305,7 +305,7 @@ int hudGetFadeIconPos(int p, int which)
     return count;
 }
 
-static inline bool cameraFollows() { return gameCam->f34 == 1; }
+static inline bool cameraFollows() { return gameCam->mode == 1; }
 // Exact with a third test of a living boss that is certainly true there (0x1c213c: a `b` over nothing); which one it was is not known, here the
 // interface is asked for once more.
 // Draws the HUD's information message (fading in and out with its timer) and, while a boss is fighting, its name and health meter: a bar whose

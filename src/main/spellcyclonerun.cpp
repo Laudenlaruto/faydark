@@ -1,53 +1,11 @@
 // SpellCyclone::run and runEffect (unit main/SkillCyclone), on their own: the constructor's file declares the player by hand.
+#include "skillbase.h"
+#include "spells.h"
 #include "player.h"
 #include "light.h"
 #include "pad.h"
 #include "particle.h"
 #include "vec.h"
-
-struct AnimClip {
-    char pad00[4];
-    int frames;                 // 0x04: its length in frames
-    char pad08[0x14 - 0x08];
-    float at14;                 // 0x14: key frames, in seconds, with what happens there
-    char f18;                   // 0x18
-    char pad19[0x24 - 0x19];
-    float at24;                 // 0x24
-    char f28;                   // 0x28
-};
-
-// The skill, as far as run reads it: the vptr sits at 0x60.
-struct CycloneSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-};
-
-class SpellCyclone : public Spell {
-public:
-    ListHead victims;           // 0x18
-    Light light;                // 0x1C
-    int lightFrame;             // 0x58: when the light was lit
-    int ending;                 // 0x5C: the last swing of the animation has begun
-    int over;                   // 0x60: nothing more to do
-    short angle;                // 0x64: where the curve starts
-    short topAngle;             // 0x66: where it ends
-    float left;                 // 0x68: seconds left
-    Point3 base;                // 0x6C: the foot of the cyclone
-    AnimClip *anim;             // 0x78
-    virtual ~SpellCyclone();
-    virtual void run(Point3 p, short heading);
-    void runEffect(Point3 at);
-};
 
 float icos(int a);
 float isin(int a);
@@ -103,10 +61,10 @@ void SpellCyclone::run(Point3 p, short heading)
     int adv = player->playerAdvanceAnimation(1.0f);
     if (adv & 1) {
         left -= 0.05f;
-        float length = anim->frames * 0.016666666f;
-        anim->at14 += 0.05f;
-        if (anim->at14 > length)
-            anim->at14 -= length;
+        float length = anim->length * 0.016666666f;
+        anim->markers[0].time += 0.05f;
+        if (anim->markers[0].time > length)
+            anim->markers[0].time -= length;
     }
     if (adv & 4)
         over = 1;
@@ -125,15 +83,15 @@ void SpellCyclone::run(Point3 p, short heading)
         if (left <= 0.071992f) {
             player->animation.slots[player->animation.count - 1].weightOut = 1.0f;
             player->animation.slots[player->animation.count - 1].weightOutStep = -0.8333333f;
-            anim = (AnimClip *)lumpFindResource(*(char **)player->resources, "cyclone2.anm");
-            anim->at24 = 0.166995f;
-            anim->f28 = 4;
-            animAddOneShot(&player->animation, (AnimationHeader *)anim, 0.0f, 0.225999f, 0x32);
+            anim = (AnimationHeader *)lumpFindResource(*(char **)player->resources, "cyclone2.anm");
+            anim->markers[2].time = 0.166995f;
+            anim->markers[2].bits = 4;
+            animAddOneShot(&player->animation, anim, 0.0f, 0.225999f, 0x32);
             if (remote)
-                animAddOneShot(&remote->animation, (AnimationHeader *)anim, 0.0f, 0.225999f, 0x32);
+                animAddOneShot(&remote->animation, anim, 0.0f, 0.225999f, 0x32);
             ending = 1;
         }
-        float speed = ((CycloneSkill *)skill)->getRankValue(2, rank) * 143.12282f;
+        float speed = ((Skill *)skill)->evaluateRampAtRank(2, rank) * 143.12282f;
         speed *= 0.01f;
         int yaw = -netGetCameraYaw(player->slot);
         Point3 along, move, facing;
@@ -162,7 +120,7 @@ void SpellCyclone::run(Point3 p, short heading)
         dir *= 28.584467f;
         tip = p + dir;
         if (hits) {
-            float damage = ((CycloneSkill *)skill)->getRankValue(0, rank) * 0.01f;
+            float damage = ((Skill *)skill)->evaluateRampAtRank(0, rank) * 0.01f;
             for (ListNode *n = victims.first; n; n = n->next) {
                 GameObject *o = (GameObject *)n->object;
                 if (o && !(o->flags & 0x1000008) && dist2D(&o->pos, &tip) < o->radius + 23.0f)

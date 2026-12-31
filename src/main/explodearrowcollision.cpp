@@ -1,46 +1,9 @@
 // ExplodeArrowProjectile::msg_collision (main/ExplodeArrowProjectile), on its own like explodearrowctor.cpp.
+#include "skillobjects.h"
 #include "gameobject.h"
 #include "vec.h"
 #include "creature.h"
-
-struct ExplodeArrowSkillVt {
-    char pad00[0x60];
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
-    virtual void v10(); virtual void v11();
-    virtual int getValue(int index, int rank, void *at);    // vtable slot 0x68
-};
-struct ExplodeArrowOwnerVt {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
-    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
-    virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-    virtual int canAttack(GameObject *self);    // vtable slot 0xA0
-};
-
-class ExplodeArrowProjectile : public Projectile {
-public:
-    float vx, vy, f5C;          // 0x54: velocity
-    int done;                   // 0x60
-    int f64;
-    int level;                  // 0x68
-    int age;                    // 0x6C: frames in flight
-    ExplodeArrowSkillVt *skill; // 0x70
-    void msg_collision(GameObject *other);
-    void msg_run();
-    void terminate(int hit);
-    // A random point in the unit ball.
-    Point3 inSphere()
-    {
-        Point3 v;
-        do {
-            v.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            v.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            v.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-        return v;
-    }
-};
+#include "insphere.h"
 
 static inline float random01(GameObject *o) { return (int)o->eRand() * 0.0000152587890625f; }
 
@@ -55,8 +18,7 @@ void ExplodeArrowProjectile::msg_run()
     if (done)
         return;
     age++;
-    Point3 *v = (Point3 *)&vx;
-    int hit = move(*v) & 1;
+    int hit = move(vel) & 1;
     if (hit) {
         terminate(1);
         return;
@@ -68,8 +30,8 @@ void ExplodeArrowProjectile::msg_run()
     for (int i = 0; i < 6; i++) {
         Point3 vel;
         Point3 at;
-        vel = inSphere() * 3.0f;
-        at = pos + *(Point3 *)&vx * 0.016666666f * ((float)(int)eRand() * 0.0000152587890625f);
+        vel = randomPoint(this) * 3.0f;
+        at = pos + this->vel * 0.016666666f * ((float)(int)eRand() * 0.0000152587890625f);
         P_AddParticle(&trail_008D7090, &at, &vel, 0.0f);
     }
 }
@@ -80,7 +42,7 @@ void ExplodeArrowProjectile::msg_collision(GameObject *other)
     if (!owner.first || !(((Creature *)owner.first->object)->flags & 0x20) || !((Creature *)owner.first->object)->isEnemy(other))
         return;
     int attack = 0;
-    int range = skill->getValue(2, level, ((Creature *)owner.first->object));
+    int range = skill->evaluateRampAtRank(2, level, ((Creature *)owner.first->object));
     if (level >= 6)
         attack = level < 12 ? 0x40000 : 0x80000;
     float r = range;
@@ -91,7 +53,7 @@ void ExplodeArrowProjectile::msg_collision(GameObject *other)
     for (int i = 0; found[i]; i++) {
         GameObject *o = found[i];
         if (((Creature *)owner.first->object)->isEnemy(o)) {
-            float damage = skill->getValue(0, level, ((Creature *)owner.first->object));
+            float damage = skill->evaluateRampAtRank(0, level, ((Creature *)owner.first->object));
             int most = (int)(damage + damage * 0.2f * random01(this));
             gameAttackResolver(o, ((Creature *)owner.first->object), damage, most, 100000, 0, 0, attack, 0, false);
         }
@@ -129,7 +91,7 @@ void ExplodeArrowProjectile::terminate(int hit)
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_explarrow_hit.anm"), this, 1.0f);
             makeExplosion(pos, maxF(1.0f, level * 0.1f));
-            new (blockAlloc(0xBC)) LightEffect(pos, 255.0f, 10.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f, 0.25f);
+            new (blockAlloc(sizeof(LightEffect))) LightEffect(pos, 255.0f, 10.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f, 0.25f);
             gameSetCameraShake((float)(level / 2), false);
         }
         objectAddToDeleteList(this);

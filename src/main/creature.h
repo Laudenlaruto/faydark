@@ -38,22 +38,7 @@ public:
     bool operator!=(const type_info &other) const { return !(*this == other); }
 };
 
-struct Point3;
-class Skill;
-
-class Spell {
-public:
-    signed char rank;           // 0x00: the rank of the skill that cast it
-    ListHead list04;            // 0x04: ~Spell empties it
-    Skill *skill;               // 0x08
-    GameObject *caster;                                 // 0x0C
-    char pad10[4];
-    unsigned eRand();
-    void operator delete(void *p) { blockFree(p); }
-    virtual ~Spell();                                // vtable slot 0x08
-    virtual void run(Point3 p, short heading);          // vtable slot 0x10: Creature::runSpells calls it
-    virtual void draw();                                // vtable slot 0x18: Creature::draw calls it
-};
+#include "spell.h"
 
 struct AnimEvent {
     float time;                 // 0x00
@@ -77,9 +62,7 @@ void worldPlotRouteCanShoot(_worldHeader *w, Point3 from, Point3 to, float radiu
 void worldPlotRouteCloseTo(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who,
                            RouteBuffer *out, int max);
 
-void *blockAlloc(int size);     // mem.h
-// Placement new, as <new> declares it: objects are built in blocks from blockAlloc.
-inline void *operator new(unsigned int size, void *place) throw() { return place; }
+#include "placenew.h"
 
 // The base of every object in the world. 0x4C bytes: the fields below, then the
 // vtable pointer at 0x48 (GCC 2 puts it after the members of the first class
@@ -91,11 +74,7 @@ class GameObject {
 public:
     // An array of these, indexed by animation.
     struct resourceMap {
-#ifdef PLAYER_RUN                        // playerrun.cpp: the name of an animation
-        char *id;
-#else
-        int id;
-#endif
+        char *id;               // the name of an animation; the first is the lump they are in
         AnimData *anim;
     };
 

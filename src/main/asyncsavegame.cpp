@@ -1,14 +1,8 @@
 // asyncSaveGame (unit main/convertPointersToIndicies): the memory card state machine behind saving a game: configure, browse for the
 // slot, pick the file name, snapshot the game to the RAM slot, write it, then wait for the player to confirm.
-struct DirEnt {                 // a save on the card
-    unsigned long long created;
-    unsigned long long changed;
-    char pad10[0x10];
-    char name[0x20];            // 0x20
-};
-struct PadRec {
-    int pad[22];
-};
+#include "pad.h"
+#include "savegame.h"
+
 
 extern int ranConfig;
 extern int ranBrowser;
@@ -33,10 +27,10 @@ extern int padBackButtonFontChar;
 extern int padAcceptButtonFontChar;
 extern int cycleStart_1165 asm("cycleStart.1165");
 extern char localSlotFileName_1166[] asm("localSlotFileName.1166");
-extern PadRec netLocalPad[];
-extern DirEnt sortedDir[];
-extern DirEnt quickLoadStamp;
-extern DirEnt MCA_DirContents[];
+extern struct pad netLocalPad[];
+extern sceMcTblGetDir sortedDir[];
+extern sceMcTblGetDir quickLoadStamp;
+extern sceMcTblGetDir MCA_DirContents[];
 extern char ramSlot[];
 extern char levelName[];
 extern unsigned short hudFooterUni[];
@@ -175,7 +169,7 @@ again:
         hudShowMsg(textGetString("MemcardSaveComplete"), textGetString("MemcardSaveGood"), hudFooterUni, flareAlpha_00486CB0, 0, 0);
         if ((netNetworkMode == 0 || levelName[0] == 0) && cutMode == 0 && DLG_Active() == 0) {
             if (flareDelta_00486CB4 > 0) {
-                if (netLocalPad[whichPad].pad[3] & padAcceptButton)
+                if (netLocalPad[whichPad].pressed & padAcceptButton)
                     flareDelta_00486CB4 = -0x10;
                 break;
             }
@@ -194,7 +188,7 @@ again:
         usprintf(hudFooterUni, textGetString("MemcardBack"), (float)padBackButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
         memcardTitle(title);
         hudShowMsg(title, textGetString("MemcardCantSave"), hudFooterUni, 0x80, 0, 0);
-        if ((netLocalPad[whichPad].pad[3] & padBackButton) || (netNetworkMode != 0 && levelName[0] != 0)) {
+        if ((netLocalPad[whichPad].pressed & padBackButton) || (netNetworkMode != 0 && levelName[0] != 0)) {
             msgHudSetPlayerBusy(whichPad, 0);
             actionCoolOff = 0xF;
             MC_KickProtect = 0;

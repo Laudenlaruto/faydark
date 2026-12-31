@@ -1,5 +1,4 @@
 // Unit main/debugRecall: the debug and pause menu helpers.
-#define PLAYER_ITEMS           // net.h: the inventory pages hold item::description
 #include "pad.h"
 #include "net.h"
 #include "gameobject.h"
@@ -269,7 +268,7 @@ void cleanUp(void)
 }
 
 // Whether the game camera is following the players.
-static inline bool cameraFollows() { return gameCam->f34 == 1; }
+static inline bool cameraFollows() { return gameCam->mode == 1; }
 // The names of the menu lines, which the menu tables have too.
 static inline void fadeMusic()
 {

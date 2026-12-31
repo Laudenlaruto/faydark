@@ -22,23 +22,6 @@ inline float distance(const Point3 &a, const Point3 &b)
     return sqrtf(dx * dx + dy * dy + dz * dz);
 }
 
-struct ArrowSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int index, int difficulty);    // vtable slot 0x60
-};
-
-
 // The snake winds its way after the nearest player and bites him once; then, or when its time or its master is gone, it falls to dust.
 void MummySnake::msg_run()
 {
@@ -76,7 +59,7 @@ void MummySnake::msg_run()
         to.z += ((GameObject *)targets[1].first->object)->height * 0.5f;
         if (distance(to, pos) < ((GameObject *)targets[1].first->object)->radius + 5.0f) {
             item::description d;
-            int harm = ((ArrowSkill *)skills[26])->getPower(0, (int)worldDifficulty);
+            int harm = skills[26]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             setAttribute(&d, 23, harm, harm, 0);
             gameAttackResolver(((GameObject *)targets[1].first->object), (GameObject *)targets[0].first->object, 50.0f, 50.0f, 10000, 0, 0, 0x10000, &d, false);
             done = true;

@@ -5,12 +5,12 @@
 
 void SkillRegeneration::initRamps()
 {
-    f0E = 1;
-    f18 = 10;
-    f24 = 5.000018f;
+    rampLevel[0] = 1;
+    rampBase[0] = 10;
+    rampRate[0] = 5.000018f;
 }
 
-int SkillRegeneration::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillRegeneration::cast(int rank, Creature *c, Point3 at, short heading)
 {
     return 0;
 }

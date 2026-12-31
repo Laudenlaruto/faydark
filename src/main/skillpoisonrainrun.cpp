@@ -1,5 +1,5 @@
 // PoisonRain::msg_run (unit main/SkillPoisonRain), on its own.
-#include "poisonrain.h"
+#include "skillobjects.h"
 #include "vec.h"
 #include "attribute.h"
 
@@ -27,12 +27,12 @@ static inline float disc(float r, float density) { return density * r * area(r);
 void PoisonRain::msg_run()
 {
     if (start < frameNm) {
-        if (frameNm < stop && f64.first) {
+        if (frameNm < stop && source.first) {
             Point3 here = pos;
-            for (int i = 0; i < disc(radius, 4.000432f) * 0.0069444441f; i++) {
+            for (int i = 0; i < disc(reach, 4.000432f) * 0.0069444441f; i++) {
                 short a = eRand();
                 float r = random01(this);
-                Point3 p(icos(a) * (r * radius), isin(a) * (r * radius), 0.0f);
+                Point3 p(icos(a) * (r * reach), isin(a) * (r * reach), 0.0f);
                 p.z = 200.0f;
                 p.z = p.z + (int)(eRand() % 200) + -100.0f;
                 Point3 vel;
@@ -43,10 +43,10 @@ void PoisonRain::msg_run()
                 p.z += here.z;
                 P_AddParticle(&poisonrainParticle1, &p, &vel, 0.0f);
             }
-            for (int i = 0; i < disc(radius, 1.999662f) * 0.0069444441f; i++) {
+            for (int i = 0; i < disc(reach, 1.999662f) * 0.0069444441f; i++) {
                 short a = eRand();
                 float r = random01(this);
-                Point3 p(icos(a) * (r * radius), isin(a) * (r * radius), 0.0f);
+                Point3 p(icos(a) * (r * reach), isin(a) * (r * reach), 0.0f);
                 Point3 vel(0.0f, 0.0f, 0.0f);
                 vel.x = (int)(eRand() & 1) + -1.0f;
                 vel.y = (int)(eRand() & 1) + -1.0f;
@@ -58,7 +58,7 @@ void PoisonRain::msg_run()
                 P_AddParticle(&poisonrainParticle2, &p, &vel, 0.0f);
             }
             if (frameNm % 30 == 0) {
-                float r = (int)radius;
+                float r = (int)reach;
                 if (debugAreas) {
                     P_Line(Point3(pos.x - r, pos.y - r, pos.z), Point3(pos.x + r, pos.y - r, pos.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
                     P_Line(Point3(pos.x + r, pos.y - r, pos.z), Point3(pos.x + r, pos.y + r, pos.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
@@ -69,11 +69,11 @@ void PoisonRain::msg_run()
                 Point3 lo(pos.x - r, pos.y - r, pos.z - r);
                 Point3 hi(pos.x + r, pos.y + r, pos.z + r);
                 objectFindInBox(lo, hi, found, 64);
-                Creature *owner = (Creature *)f64.first->object;
+                Creature *owner = (Creature *)source.first->object;
                 for (int i = 0; found[i]; i++) {
                     GameObject *o = found[i];
                     if (owner->isEnemy(o)) {
-                        int value = skill->getValue(0, rank, &f64);
+                        int value = skill->evaluateRampAtRank(0, rank, &source);
                         item::description weapon;
                         int most = value + (int)((float)value * random01(this) * 0.2f);
                         setAttribute(&weapon, 23, value, most, 0);
@@ -83,7 +83,7 @@ void PoisonRain::msg_run()
             }
         } else {
             soundStopSound(sound);
-            new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 12.0f), 0.0f, 255.0f, 0.0f, 100.0f, 0.0f, 255.0f, 0.0f, 100.0f, radius * 2.0f, 0.0f, 0.65f, 0.5f, 0, 1);
+            new (blockAlloc(sizeof(LightEffect))) LightEffect(pos + Point3(0.0f, 0.0f, 12.0f), 0.0f, 255.0f, 0.0f, 100.0f, 0.0f, 255.0f, 0.0f, 100.0f, reach * 2.0f, 0.0f, 0.65f, 0.5f, 0, 1);
             delete this;
         }
     }

@@ -67,18 +67,6 @@ void LavaBomb::msg_collision(GameObject *other)
     }
 }
 
-// Draft, same size (0x15C vs 0x160 with the frame), registers and constants line up (0x15 in s3, &attack in s4) but the retail
-// attribute search walks two pointers (&type and &v2, strength-reduced) with the counter bumped in the delay slot; ours walks one.
-// Indexed or pointer forms of setAttribute (the copy in item.cpp) did not change it.
-// The skill objects as this file uses them: the power of a skill at a rank is the virtual at 0x60 of the vtable.
-struct SkillPower : SkillHead {
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int rank, int difficulty);
-};
-
 // Reads the flag that gives its attacks attribute 0x15, with a power scaled by the difficulty and some random spread.
 int LavaMonster::msg_load(char *buf)
 {
@@ -89,7 +77,7 @@ int LavaMonster::msg_load(char *buf)
     int flag = *(int *)(buf - 4);
     clearAttributes(d);
     if (flag) {
-        int base = ((SkillPower *)skills[13])->getPower(0, (int)worldDifficulty);
+        int base = skills[13]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
         float range = (float)base * 0.2f;
         setAttribute(d, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
     }
@@ -199,7 +187,7 @@ LavaMonster::LavaMonster(Point3 pos, short heading, char **tags, char *name)
         animAdd(&animation, (AnimationHeader *)resources[25].anim, 1);
     }
     if ((float)(int)eRand() * 0.0000152587890625f < 1.1f) {
-        int base = ((SkillPower *)skills[13])->getPower(0, (int)worldDifficulty);
+        int base = skills[13]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
         float range = (float)base * 0.2f;
         setAttribute(d, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
     }

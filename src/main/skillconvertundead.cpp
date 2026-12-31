@@ -1,15 +1,11 @@
 // SkillConvertUndead (main/SkillConvertUndead).
+#include "skill.h"
 #include "player.h"
 
 
 unsigned short *textGetString(char *name);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
-
-class SkillConvertUndead {
-public:
-    int canCast(Creature *c);
-};
 
 // Needs an undead (kind 0x10) enemy in reach; else the warning shows.
 int SkillConvertUndead::canCast(Creature *c)

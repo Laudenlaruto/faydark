@@ -1,5 +1,6 @@
 // AntQueen::msg_run (main/AntQueen), on its own.
 #define ANTQUEEN_RUN            // its declaration in monsters.h
+#include "skillbase.h"
 #include "monsters.h"
 #include "attribute.h"
 #include "vec.h"
@@ -9,22 +10,6 @@ void floorAdd(Point3 pos, short heading, float size, int a, int b);
 void soundFadeStream(int stream);
 extern float worldDifficulty;
 extern Skill *skills[];
-
-struct ArrowSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int index, int difficulty);    // vtable slot 0x60
-};
 
 // The queen bites (state 6), strikes behind her (19) and stings (15 and 16), which freezes. When f3CC is over she looks for another place (13)
 // and sends a wave of ants from there (18).
@@ -138,7 +123,7 @@ void AntQueen::msg_run()
         subTurnAnimation();
         if (adv & 1) {
             item::description d;
-            int power = ((ArrowSkill *)skills[26])->getPower(0, (int)worldDifficulty);
+            int power = skills[26]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             setAttribute(&d, 23, power, power, 0);
             produceGeneralDamage(0.0f, 40.0f, heading + 0x7FFF, 3000, statA, statB, statC, 0x40008, &d);
         }
@@ -160,7 +145,7 @@ void AntQueen::msg_run()
         if (enemies.first) {
             if (adv & 1) {
                 item::description d;
-                int power = ((ArrowSkill *)skills[26])->getPower(0, (int)worldDifficulty);
+                int power = skills[26]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
                 setAttribute(&d, 23, power, power, 0);
                 produceMeleeDamage(40.0f, statA, statB, statC, 0x10004, &d);
             }

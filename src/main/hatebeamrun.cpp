@@ -1,5 +1,6 @@
 // HateBeam::msg_run (main/Innoruuk), on its own.
 #define HATEBEAM_RUN            // its fields in innoruuk.h
+#include "spells.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "innoruuk.h"
@@ -16,12 +17,6 @@ extern _worldHeader *world;
 void *blockAlloc(int size);
 extern float worldDifficulty;
 extern Skill *skills[];
-
-class SpellHateEffect : public Spell {
-public:
-    char pad18[0x30 - 0x18];
-    SpellHateEffect(int seconds, int power, Creature *c, GameObject *target, Skill *skill);
-};
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 

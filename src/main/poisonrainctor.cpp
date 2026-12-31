@@ -1,5 +1,7 @@
 // PoisonRain::PoisonRain (unit main/SkillPoisonRain), on its own.
-#include "poisonrain.h"
+#include "skillobjects.h"
+
+void objectAddToRunList(GameObject *o);
 #include "vec.h"
 
 void *blockAlloc(int size);
@@ -11,17 +13,17 @@ PoisonRain::PoisonRain(int r, GameObject *owner, Point3 at, Skill *sk, Animation
 {
     flags |= 0x421B;
     rank = r;
-    skill = (PoisonRainSkill *)sk;
-    listOnewayLink(&f64, (ListHead *)owner, owner);
-    radius = skill->getValue(1, rank, &f64) * 12;
+    skill = sk;
+    listOnewayLink(&source, (ListHead *)owner, owner);
+    reach = skill->evaluateRampAtRank(1, rank, &source) * 12;
     if ((owner->flags & 0x20) && !(owner->flags & 0x40))
         start = (int)(frameNm + 40.499997f);
     else
         start = 0;
-    stop = start + skill->getValue(2, rank, &f64) * 60;
-    new (blockAlloc(0xBC)) LightEffect(at + Point3(0.0f, 0.0f, 12.0f), 0.0f, 255.0f, 0.0f, 100.0f, 0.0f, 255.0f, 0.0f, 100.0f, radius, radius * 2.0f,
-                                       0.65f, skill->getValue(2, rank, &f64) + 0.675f, 0, 1);
-    f58 = skill->getValue(0, rank, &f64);
+    stop = start + skill->evaluateRampAtRank(2, rank, &source) * 60;
+    new (blockAlloc(sizeof(LightEffect))) LightEffect(at + Point3(0.0f, 0.0f, 12.0f), 0.0f, 255.0f, 0.0f, 100.0f, 0.0f, 255.0f, 0.0f, 100.0f, reach, reach * 2.0f,
+                                       0.65f, skill->evaluateRampAtRank(2, rank, &source) + 0.675f, 0, 1);
+    damage = skill->evaluateRampAtRank(0, rank, &source);
     sound = -1;
     if (anim)
         sound = soundPlaySequence(anim, this, 1.0f);

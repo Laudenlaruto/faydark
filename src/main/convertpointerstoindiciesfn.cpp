@@ -1,7 +1,5 @@
 // convertPointersToIndicies (unit main/convertPointersToIndicies): copies the player into the temporary save structure, turns
 // the equipped item pointers into inventory indices (page * 1000 + slot) and packs the items.
-#define CAMERA_RESET
-#define PLAYER_ITEMS
 #include "net.h"
 #include "select.h"
 

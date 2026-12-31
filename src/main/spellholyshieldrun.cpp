@@ -1,5 +1,6 @@
-// SpellHolyShield::run (unit main/SkillHolyShield), on its own: skill.h declares a different Spell base than creature.h.
-#include "spellholyshield.h"
+// SpellHolyShield::run (unit main/SkillHolyShield), on its own.
+#include "creature.h"
+#include "spells.h"
 
 void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
 void P_SetParticleSystemMatrix(int id, Matrix34 *m);
@@ -8,7 +9,7 @@ void SpellHolyShield::run(Point3 p, short heading)
 {
     Matrix34 mat;
     age += 0.016666666f;
-    f1C -= 0.016666666f;
+    flashWait -= 0.016666666f;
     if (age > duration) {
         delete this;
         return;

@@ -111,7 +111,7 @@ void Demon::initAttackVariant()
     glowType = 0;
     switch ((int)fD0) {
     case 1: {
-            int base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+            int base = skills[13]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(&attack, 0x15, base, (base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f))), 0);
             glowType = 2;

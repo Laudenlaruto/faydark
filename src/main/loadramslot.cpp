@@ -1,6 +1,5 @@
 // loadRamSlot (unit main/convertPointersToIndicies): restores the game from the RAM slot: the info header, the camera, the jump
 // gates, the level seeds, every player and the script game state.
-#define CAMERA_METHODS
 #include "net.h"
 
 struct InfoHeader {

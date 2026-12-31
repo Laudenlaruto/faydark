@@ -1,5 +1,7 @@
 // Demon::msg_run (main/Demon), on its own.
 #define DEMON_RUN               // its declaration in monsters.h
+#include "skillobjects.h"
+#include "spells.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "monsters.h"
@@ -15,37 +17,7 @@ void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, i
 extern float worldDifficulty;
 extern Skill *skills[];
 
-class FireStorm {
-public:
-    FireStorm(int rank, GameObject *caster, Point3 at, Skill *skill);
-};
-
-class SpellHarmTouch : public Spell {
-public:
-    float left;                 // 0x18: seconds the glow lasts
-    SpellHarmTouch(int rank, Creature *caster, Skill *skill);
-    virtual ~SpellHarmTouch();
-    void attack(GameObject *target, int *least, int *most);
-};
-
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
-
-struct ArrowSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int index, int difficulty);    // vtable slot 0x60
-    virtual int getCasterPower(int index, int difficulty, Creature *c);    // 0x68
-};
 
 // The demon goes for souls first and drains them (state 13). fD0 says what comes with its blows: 2 the harming touch, now and then (f3C4), 3 a slam, 4 it
 // casts from afar (15). A blow may go on to a second (16) and a third (17).
@@ -134,8 +106,8 @@ void Demon::msg_run()
                 switch (fD0) {
                 case 2:
                     if (frameNm > f3C4) {
-                        f3C4 = frameNm + ((ArrowSkill *)skills[42])->getPower(1, (int)worldDifficulty) * 60;
-                        addSpell(new (blockAlloc(0x1C)) SpellHarmTouch((int)worldDifficulty, this, skills[42]));
+                        f3C4 = frameNm + skills[42]->evaluateCreatureRampAtRank(1, (int)worldDifficulty) * 60;
+                        addSpell(new (blockAlloc(sizeof(SpellHarmTouch))) SpellHarmTouch((int)worldDifficulty, this, skills[42]));
                         SpellHarmTouch *touch = (SpellHarmTouch *)checkIfSpellIsRunning(typeid(SpellHarmTouch));
                         if (touch) {
                             more = 0x40000;
@@ -185,11 +157,11 @@ void Demon::msg_run()
                     attack.pad18[1] = 0x80;
                     attack.pad18[2] = 0;
                     attack.pad18[3] = 0x64;
-                    int least = ((ArrowSkill *)skills[57])->getCasterPower(0, (int)worldDifficulty, this);
+                    int least = skills[57]->evaluateRampAtRank(0, (int)worldDifficulty, this);
                     int most = least + (int)(least * 0.2f * randf(this));
-                    int count = ((ArrowSkill *)skills[57])->getCasterPower(1, (int)worldDifficulty, this);
-                    int reach = ((ArrowSkill *)skills[57])->getCasterPower(2, (int)worldDifficulty, this) * 12;
-                    float speed = ((ArrowSkill *)skills[57])->getCasterPower(3, (int)worldDifficulty, this);
+                    int count = skills[57]->evaluateRampAtRank(1, (int)worldDifficulty, this);
+                    int reach = skills[57]->evaluateRampAtRank(2, (int)worldDifficulty, this) * 12;
+                    float speed = skills[57]->evaluateRampAtRank(3, (int)worldDifficulty, this);
                     short yaw = creatureFindLeadYaw(((GameObject *)enemies.first->object), speed);
                     Point3 way;
                     way.x = icos(yaw) * speed;
@@ -207,7 +179,7 @@ void Demon::msg_run()
                     attack.pad18[1] = 0x80;
                     attack.pad18[2] = 0;
                     attack.pad18[3] = 0x64;
-                    new (blockAlloc(0xA8)) FireStorm((int)worldDifficulty, this, target + Point3(0.0f, 0.0f, 6.0f), skills[7]);
+                    new (blockAlloc(sizeof(FireStorm))) FireStorm((int)worldDifficulty, this, target + Point3(0.0f, 0.0f, 6.0f), skills[7]);
                     break;
                 }
             }

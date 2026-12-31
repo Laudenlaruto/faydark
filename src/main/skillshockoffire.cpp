@@ -1,33 +1,29 @@
 // SkillShockOfFire (main/SkillShockOfFire).
+#include "gameobject.h"
 #include "skill.h"
 #include "vec.h"
 
 float icos(int a);
 float isin(int a);
 void *blockAlloc(int size);
-inline void *operator new(unsigned int size, void *place) throw() { return place; }
 
 struct _vagHeader;
-class Sparks {
-public:
-    Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int a, int b, int c, int d);
-};
 
 // Throws a burst of sparks along the heading, scaled by the rank.
-int SkillShockOfFire::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillShockOfFire::cast(int rank, Creature *c, Point3 at, short heading)
 {
     int lo, hi;
-    int r = getRank(rank, 20);
-    getRange(0.2f, 0, r, 0, &lo, &hi);
-    int a = getRankValue(1, r);
-    int b = getRankValue(2, r);
+    int r = tweekRank(rank, 20);
+    getRampDamage(0, r, 0.2f, 0, &lo, &hi);
+    int a = evaluateRampAtRank(1, r);
+    int b = evaluateRampAtRank(2, r);
     int z = b * 12;
-    float s = getRankValue(3, r);
+    float s = evaluateRampAtRank(3, r);
     Point3 v;
     v.x = icos(heading) * s;
     v.y = isin(heading) * s;
     v.z = 0.0f;
-    new (blockAlloc(0xB8)) Sparks(at, v, c, 0, 0, lo, hi, a, z);
+    new (blockAlloc(sizeof(Sparks))) Sparks(at, v, c, 0, 0, lo, hi, a, z);
     return 0;
 }
 

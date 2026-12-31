@@ -1,14 +1,9 @@
 // doNamePad (unit main/playerSelectionStart): one frame of the name entry grid: moves the cursor over the letter grid and the two
 // special cells (-2 space, -1 done), switches case, deletes and accepts. Returns -1 to go back, 1 when the name is done.
-struct PadRec {
-    char pad00[8];
-    int held;                   // 0x08
-    int pressed;                // 0x0C
-    int repeated;               // 0x10: pressed, and again while held
-    char pad14[0x58 - 0x14];
-};
 
-extern PadRec pad[];
+#include "pad.h"
+
+extern struct pad pad[];
 extern int curPlayer;
 extern int nameGridCount;
 extern int nameGridPos;
@@ -46,7 +41,7 @@ int doNamePad(void)
             return 0;
         }
         int pos = nameGridPos != -3 ? nameGridPos : 0;
-        if (pad[curPlayer].repeated & 0x101000) {             // up
+        if (pad[curPlayer].repeat & 0x101000) {             // up
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_toggle.anm"), 0, 1.0f);
             if (pos < 0) {
                 if (pos == -2)
@@ -65,7 +60,7 @@ int doNamePad(void)
                 else
                     pos += nameGridW * 6;
             }
-        } else if (pad[curPlayer].repeated & 0x408000) {      // left
+        } else if (pad[curPlayer].repeat & 0x408000) {      // left
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_toggle.anm"), 0, 1.0f);
             if (pos != -2) {
                 if (pos % nameGridW == 0) {
@@ -81,7 +76,7 @@ int doNamePad(void)
                 snap = 1;
                 pos = nameGridCount - 1;
             }
-        } else if (pad[curPlayer].repeated & 0x802000) {      // right
+        } else if (pad[curPlayer].repeat & 0x802000) {      // right
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_toggle.anm"), 0, 1.0f);
             if (pos != -1) {
                 if (pos % nameGridW == nameGridW - 1) {
@@ -99,7 +94,7 @@ int doNamePad(void)
                 snap = 1;
                 pos = nameGridCount - nameGridCount % nameGridW;
             }
-        } else if (pad[curPlayer].repeated & 0x204000) {      // down
+        } else if (pad[curPlayer].repeat & 0x204000) {      // down
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_toggle.anm"), 0, 1.0f);
             if (pos >= 0) {
                 if (pos + nameGridW < nameGridCount) {
@@ -124,7 +119,7 @@ int doNamePad(void)
             }
         }
         setNewGridPosition(pos, snap);
-        if (pad[curPlayer].held & 8) {
+        if (pad[curPlayer].buttons & 8) {
             if (fontGrid[0] != 'A') {
                 for (int i = 0; i < 26; i++)
                     fontGrid[i] -= 0x20;
@@ -133,7 +128,7 @@ int doNamePad(void)
             for (int i = 0; i < 26; i++)
                 fontGrid[i] += 0x20;
         }
-        if ((pad[curPlayer].repeated & 0x80) && namePos) {
+        if ((pad[curPlayer].repeat & 0x80) && namePos) {
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_back.anm"), 0, 1.0f);
             namePos--;
             playerSelectInfo[namePos + curPlayer * 0x29] = 0;

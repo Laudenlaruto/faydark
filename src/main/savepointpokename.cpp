@@ -1,32 +1,13 @@
-// Savepoint::msg_getPokeName (unit main/Container), on its own: the shared Savepoint declaration is not usable standalone.
-extern int nmPlayers;
+// Savepoint::msg_getPokeName (unit main/Container), on its own.
+#include "net.h"
+#include "player.h"
+#include "gameobject.h"
 extern int nmPlayersAlive;
 extern int MC_CheckPointAge;
-extern char netNetworkMode;
 int MC_Busy(void);
 int gameCheckNoSaveZone(void);
 void hudSetInfoMessage(unsigned short *text, int frames, int slot, char flag);
-char *textGetString(char *key);
 void ustrcpy(unsigned short *dst, unsigned short *src);
-
-struct PlayerObject {
-    char pad000[0x530];
-    int dead;                   // 0x530
-};
-
-struct PlayerSlot {
-    char pad000[0x5570];
-    PlayerObject *obj;          // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern PlayerSlot player[];
-
-class Savepoint {
-public:
-    char pad000[0xC7];
-    signed char fC7;            // 0xC7
-    int msg_getPokeName(unsigned short *out, int who);
-};
 
 int Savepoint::msg_getPokeName(unsigned short *out, int who)
 {
@@ -35,24 +16,24 @@ int Savepoint::msg_getPokeName(unsigned short *out, int who)
         return 0;
     if (gameCheckNoSaveZone()) {
         for (i = 0; i < nmPlayers; i++) {
-            if (player[i].obj && player[i].obj->dead)
+            if (player[i].creature && ((Player *)player[i].creature)->vehicle)
                 break;
         }
         if (i == nmPlayersAlive)
-            hudSetInfoMessage((unsigned short *)textGetString("SaveInactive"), 180, -1, 0);
+            hudSetInfoMessage(textGetString("SaveInactive"), 180, -1, 0);
         else
-            hudSetInfoMessage((unsigned short *)textGetString("SaveVehicle"), 180, -1, 0);
+            hudSetInfoMessage(textGetString("SaveVehicle"), 180, -1, 0);
         return 0;
     }
     if (netNetworkMode) {
-        if (MC_CheckPointAge >= 0x709 && fC7 == -1) {
-            ustrcpy(out, (unsigned short *)textGetString("SaveGameNetPlayersBusy"));
+        if (MC_CheckPointAge >= 0x709 && nmReady == -1) {
+            ustrcpy(out, textGetString("SaveGameNetPlayersBusy"));
         } else {
-            unsigned short *t = (unsigned short *)textGetString("SaveGameNet");
+            unsigned short *t = textGetString("SaveGameNet");
             ustrcpy(out, t);
         }
         return 1;
     }
-    ustrcpy(out, (unsigned short *)textGetString("SaveGame"));
+    ustrcpy(out, textGetString("SaveGame"));
     return 1;
 }

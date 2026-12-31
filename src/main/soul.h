@@ -17,6 +17,7 @@ public:
 #else
     int f3C4;                   // 0x3C4
 #endif
+    char f3C8[0x10];            // 0x3C8: nothing uses it (createByName makes room for it)
     Soul(Point3 pos, short h, char **tags, Minion *minion);
     void setState(int newState);
     void msg_draw();

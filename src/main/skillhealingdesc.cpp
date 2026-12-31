@@ -7,10 +7,10 @@
 void SkillHealing::getRankDescription(unsigned short *buf, int level)
 {
     if (level < 5)
-        usprintf(buf, textGetString("healing_rankdesc1"), getRankValue(0, level), 0, 0, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString("healing_rankdesc1"), evaluateRampAtRank(0, level), 0, 0, 0, 0, 0, 0, 0);
     else
-        usprintf(buf, textGetString("healing_rankdesc2"), getRankValue(0, level), getRankValue(1, level),
-                 getRankValue(2, level), 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString("healing_rankdesc2"), evaluateRampAtRank(0, level), evaluateRampAtRank(1, level),
+                 evaluateRampAtRank(2, level), 0, 0, 0, 0, 0);
 }
 
 // The particles of the unit.

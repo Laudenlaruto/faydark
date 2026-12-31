@@ -42,7 +42,7 @@ void commSetRecordVolume(int v) { commRVInternal = (v * 25) / 0x10000; }
 void commSetRecordThreshold(int v) { commRVThresh = (v * 0x7FFF) / 0x20000; }
 
 // A voice packet waiting to be played: the audio itself, then whether the slot is taken.
-struct Packet {
+struct VoicePacket {
     char data[0x84];
     char used;
 };
@@ -50,7 +50,7 @@ struct PacketAudio {
     char data[0x84];
 };
 
-extern Packet packetbuffer[][16];  // 0x442668: per player, a ring of 16
+extern VoicePacket packetbuffer[][16];  // 0x442668: per player, a ring of 16
 extern int packetshift;            // 0x486624: where the ring starts
 
 // Queues a packet for the player behind the last one already waiting (or past the first four slots when none is).
@@ -61,7 +61,7 @@ void recievePacket(int player, unsigned char *audio)
     int next;
     for (int i = 0; i < 16; i++) {
         int j = i + packetshift;
-        Packet *q;
+        VoicePacket *q;
         j %= 16;
         q = &packetbuffer[player][j];
         if (q->used != 0)
@@ -69,7 +69,7 @@ void recievePacket(int player, unsigned char *audio)
     }
     next = (last != -1) ? last + 1 : 4;
     if (next != 16) {
-        Packet *s = &packetbuffer[player][(next + packetshift) % 16];
+        VoicePacket *s = &packetbuffer[player][(next + packetshift) % 16];
         *(PacketAudio *)s = *(PacketAudio *)audio;
         s->used = 1;
     }
@@ -215,7 +215,7 @@ void commInitNet()
 // A voice packet arrived: the player number sits in the byte after the audio.
 void commHandler(unsigned char *data, int len) { recievePacket(data[0x84], data); }
 
-Packet *getBuffer(int player, int slot) { return &packetbuffer[player][(slot + packetshift) % 16]; }
+VoicePacket *getBuffer(int player, int slot) { return &packetbuffer[player][(slot + packetshift) % 16]; }
 
 // One audio format the device offers (or is opened with).
 struct AudFormat {
@@ -418,7 +418,7 @@ void commProcessReal()
             commNameMask = 0;
             int mixed = 0;
             for (int b = 0; b < 4; b++) {
-                Packet *q = &packetbuffer[b][packetshift % 16];
+                VoicePacket *q = &packetbuffer[b][packetshift % 16];
                 if (q->used) {
                     commNameMask |= 1 << b;
                     len = 0x500;

@@ -1,27 +1,28 @@
 // SkillMinorHealing (main/SkillMinorHealing).
+#include "spells.h"
 #include "skill.h"
 #include "vec.h"
 
 
 void SkillMinorHealing::initRamps()
 {
-    f18 = 15;
-    f24 = 2.999935f;
-    f0E = 1;
-    f16 = 1;
-    f20 = 0xAD;
-    f34 = 7.999808f;
+    rampBase[0] = 15;
+    rampRate[0] = 2.999935f;
+    rampLevel[0] = 1;
+    rampLevel[4] = 1;
+    rampBase[4] = 0xAD;
+    rampRate[4] = 7.999808f;
 }
 
 void SkillMinorHealing::getRankDescription(unsigned short *buf, int level)
 {
-    float v = getRankValue(0, level);
+    float v = evaluateRampAtRank(0, level);
     usprintf(buf, textGetString("minorhealing_rankdesc"), v, 0, 0, 0, 0, 0, 0, 0);
 }
 
 float SkillMinorHealing::getEnergyCost(int level)
 {
-    return getBaseValue(level, 20);
+    return energyCostRamp4(level, 20);
 }
 
 int SkillMinorHealing::getLevelRequirement(int level)
@@ -30,16 +31,10 @@ int SkillMinorHealing::getLevelRequirement(int level)
 }
 
 void *blockAlloc(int size);
-inline void *operator new(unsigned int size, void *place) throw() { return place; }
 
-class SpellMinorHealing {
-public:
-    SpellMinorHealing(int rank, Creature *c, Skill *skill);
-};
-
-int SkillMinorHealing::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillMinorHealing::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    int r = getRank(rank, 20);
-    SpellMinorHealing *s = new (blockAlloc(0x24)) SpellMinorHealing(r, c, this);
-    return (int)s;
+    int r = tweekRank(rank, 20);
+    SpellMinorHealing *s = new (blockAlloc(sizeof(SpellMinorHealing))) SpellMinorHealing(r, c, this);
+    return s;
 }

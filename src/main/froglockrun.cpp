@@ -1,5 +1,6 @@
 // Froglock::msg_run (main/Froglock), on its own.
 #define FROGLOCK_RUN            // its declaration in monsters.h
+#include "skillobjects.h"
 #include "monsters.h"
 #include "vec.h"
 
@@ -10,33 +11,6 @@ int worldCheckForWater(_worldHeader *w, Point3 at, float depth, float *height);
 extern _worldHeader *world;
 extern float worldDifficulty;
 extern Skill *skills[];
-
-// The arrows of the ranger skills, by what is used.
-class ColdArrowProjectile {
-public:
-    char pad00[0xB0];
-    ColdArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class ExplodeArrowProjectile {
-public:
-    char pad00[0x74];
-    ExplodeArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class FireArrowProjectile {
-public:
-    char pad00[0xB0];
-    FireArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class PoisonArrowProjectile {
-public:
-    char pad00[0xB0];
-    PoisonArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class MultiFireProjectile {
-public:
-    char pad00[0x78];
-    MultiFireProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
 
 // The skill, as far as msg_run reads it: the vptr sits at 0x60.
 

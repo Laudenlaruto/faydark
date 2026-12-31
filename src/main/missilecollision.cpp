@@ -7,13 +7,8 @@
 #include "vec.h"
 
 #include "skill.h"
+#include "playerclass.h"
 
-// A player character, as far as the missile's collision needs it.
-class Player : public Creature {
-public:
-    int slot;                   // 0x3C0
-    void playerBlockSparks(int hit);
-};
 int playerGetSkillRank(int player, int skill);
 void matIdent(Matrix33 *m);
 extern SkillDodge *skills[];    // skills[2] is the dodge skill
@@ -85,7 +80,7 @@ void MissileWeapon::msg_collision(GameObject *other)
         player = (Player *)other;
         chance = (int)(((SkillDodge *)skills[2])->getDeflectionChance(playerGetSkillRank(player->slot, 2)) * 100.0f);
     } else if ((other->flags & 0x20) && ((Creature *)other)->fD8) {
-        chance = skills[2]->vfn11(0, (int)worldDifficulty);
+        chance = skills[2]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
     }
     if ((int)((unsigned)syncRand() % 100 + 1) < chance) {
         if (other->flags & 0x40)

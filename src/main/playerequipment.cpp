@@ -17,15 +17,6 @@ extern SkillTree::Node ShadowKnightSkillTree[];
 extern SkillTree::Node WizardSkillTree[];
 void playerRecomputeWeight(int p);
 void equipItem(int slot, item::description *d, int a);
-struct ItemPage {               // PlayerGold::InventoryPage, with whole items
-    item::description items[64];
-    int count;
-    int pad;
-};
-struct ItemPages {
-    char pad[0x148];
-    ItemPage page[3];
-};
 extern char armorDebug[4];
 void givePlayerFeat(long long id, int p, int rank);
 void givePlayerSkill(int skill, int p);
@@ -187,7 +178,7 @@ void setupDefaultEquipment(int slot)
         item::create("broadsword+stunresistance50", &d, 1, 0);
         index = addItemToInventory(slot, &d, 1);
         if (player[slot].texIndex != 5)
-            equipItem(slot, &((ItemPages *)&player[slot])->page[0].items[index], 1);
+            equipItem(slot, &player[slot].pages[0].slots[index], 1);
         item::create("broadsword+rusty+fireburst50,20-40", &d, -1, 0);
         addItemToInventory(slot, &d, 1);
         item::create("broadsword+castiron+frostburst25,40-80", &d, 1, 0);
@@ -240,7 +231,7 @@ void setupDefaultEquipment(int slot)
         item::create("mace", &d, 0, 0);
         index = addItemToInventory(slot, &d, 1);
         if (player[slot].texIndex == 5)
-            equipItem(slot, &((ItemPages *)&player[slot])->page[0].items[index], 1);
+            equipItem(slot, &player[slot].pages[0].slots[index], 1);
         item::create("pick", &d, 0, 0);
         addItemToInventory(slot, &d, 1);
         item::create("staff", &d, 0, 0);
@@ -304,31 +295,31 @@ void setupDefaultEquipment(int slot)
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "leatherleggings%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "leatherhelmet%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "leathergloves%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "leatherboots%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                         }
                         if (armorDebug[1]) {
                             sprintf(name, "chainmail%d", level);
@@ -336,31 +327,31 @@ void setupDefaultEquipment(int slot)
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "chainleggings%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "chainhelmet%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "chaingloves%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "chainboots%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                         }
                         if (armorDebug[2]) {
                             sprintf(name, "platemail%d", level);
@@ -368,31 +359,31 @@ void setupDefaultEquipment(int slot)
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "plateleggings%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "platehelmet%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "plategloves%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "plateboots%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                         }
                     } else {
                         if (armorDebug[0]) {
@@ -401,31 +392,31 @@ void setupDefaultEquipment(int slot)
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth1leggings%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth1helmet%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth1gloves%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth1boots%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                         }
                         if (armorDebug[1]) {
                             sprintf(name, "cloth2armor%d", level);
@@ -433,31 +424,31 @@ void setupDefaultEquipment(int slot)
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth2leggings%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth2helmet%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth2gloves%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth2boots%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                         }
                         if (armorDebug[2]) {
                             sprintf(name, "cloth3armor%d", level);
@@ -465,31 +456,31 @@ void setupDefaultEquipment(int slot)
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth3leggings%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth3helmet%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth3gloves%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                             sprintf(name, "cloth3boots%d", level);
                             item::create(name, &d, -1, 0);
                             d.prefix = look;
                             index = addItemToInventory(slot, &d, 1);
                             if (level == 1 && kind == 0)
-                                equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+                                equipItem(slot, &player[slot].pages[1].slots[index], 1);
                         }
                     }
                 }
@@ -598,51 +589,51 @@ void setupDefaultEquipment(int slot)
             item::create("leatherarmor1+armorbonus-55+requiredlevel1", &d, 0, 0);
             d.prefix = 2;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+            equipItem(slot, &player[slot].pages[1].slots[index], 1);
             item::create("leatherboots1+armorbonus-55+requiredlevel1", &d, 0, 0);
             d.prefix = 2;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+            equipItem(slot, &player[slot].pages[1].slots[index], 1);
             item::create("leatherleggings1+armorbonus-55+requiredlevel1", &d, 0, 0);
             d.prefix = 2;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+            equipItem(slot, &player[slot].pages[1].slots[index], 1);
             item::create("leathergloves1+armorbonus-55+requiredlevel1", &d, 0, 0);
             d.prefix = 2;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+            equipItem(slot, &player[slot].pages[1].slots[index], 1);
         } else {
             item::create("cloth1armor1+armorbonus-25+requiredlevel1", &d, 0, 0);
             d.prefix = 7;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+            equipItem(slot, &player[slot].pages[1].slots[index], 1);
             item::create("cloth1boots1+armorbonus-25+requiredlevel1", &d, 0, 0);
             d.prefix = 7;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+            equipItem(slot, &player[slot].pages[1].slots[index], 1);
             item::create("cloth1leggings1+armorbonus-25+requiredlevel1", &d, 0, 0);
             d.prefix = 7;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+            equipItem(slot, &player[slot].pages[1].slots[index], 1);
             item::create("cloth1gloves1+armorbonus-25+requiredlevel1", &d, 0, 0);
             d.prefix = 7;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[1].items[index], 1);
+            equipItem(slot, &player[slot].pages[1].slots[index], 1);
         }
         if (player[slot].charClass == 0) {
             item::create("axe+damageincrease-25+requiredlevel1", &d, 0, 0);
             d.prefix = 7;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[0].items[index], 1);
+            equipItem(slot, &player[slot].pages[0].slots[index], 1);
         } else if (player[slot].charClass == 3) {
             item::create("shortsword+damageincrease-45+requiredlevel1", &d, 1, 0);
             d.prefix = 4;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[0].items[index], 1);
+            equipItem(slot, &player[slot].pages[0].slots[index], 1);
             item::create("shortbow+damageincrease-10+requiredlevel1", &d, 0, 0);
             d.prefix = 9;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[0].items[index], 1);
+            equipItem(slot, &player[slot].pages[0].slots[index], 1);
             item::create("arrows", &d, 0, 0);
             addItemToInventory(slot, &d, 1);
             item::create("arrows", &d, 0, 0);
@@ -651,17 +642,17 @@ void setupDefaultEquipment(int slot)
             item::create("mace+damageincrease-25+requiredlevel1", &d, 0, 0);
             d.prefix = 7;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[0].items[index], 1);
+            equipItem(slot, &player[slot].pages[0].slots[index], 1);
         } else if (player[slot].charClass == 2) {
             item::create("shortsword+damageincrease-35+requiredlevel1", &d, 0, 0);
             d.prefix = 5;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[0].items[index], 1);
+            equipItem(slot, &player[slot].pages[0].slots[index], 1);
         } else if (player[slot].charClass == 4) {
             item::create("quarterstaff+damageincrease-35+requiredlevel1", &d, 0, 0);
             d.prefix = 5;
             index = addItemToInventory(slot, &d, 1);
-            equipItem(slot, &((ItemPages *)&player[slot])->page[0].items[index], 1);
+            equipItem(slot, &player[slot].pages[0].slots[index], 1);
         }
         item::create("recallpotion", &d, -1, 0);
         for (int i = 0; i < 2; i++)

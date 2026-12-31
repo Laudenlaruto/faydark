@@ -99,8 +99,8 @@ AntTrap::AntTrap(char *name, Point3 pos, short heading, char **res) : AutoProp(n
         animAdd(&anim, trapAnim, 4);
         animSetToEnd(&anim);
         anim.status |= 0x80;
-        trapAnim->f14 = 1.0f;
-        trapAnim->f18 = 1;
+        trapAnim->markers[0].time = 1.0f;
+        trapAnim->markers[0].bits = 1;
     }
 }
 

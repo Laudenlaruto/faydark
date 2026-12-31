@@ -1,5 +1,6 @@
 // Wraith::msg_run (main/Wraith), on its own.
 #define WRAITH_RUN              // its declaration in monsters.h
+#include "skillbase.h"
 #include "monsters.h"
 #include "particle.h"
 #include "attribute.h"
@@ -15,23 +16,6 @@ extern Skill *skills[];
 
 inline double fabs(double x) { return __builtin_fabs(x); }
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
-
-struct ArrowSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int index, int difficulty);    // vtable slot 0x60
-};
-
 
 // The wraith fades away while it has nobody to fight (fade: 100 = gone) and comes back to strike. It floats after its enemy, up and down too;
 // where a step ahead is no deep fall it first raises a skeleton (state 15). State 13 is the blow that drinks life.
@@ -141,7 +125,7 @@ void Wraith::msg_run()
         if (enemies.first) {
             if (adv & 1) {
                 item::description d;
-                int drain = ((ArrowSkill *)skills[14])->getPower(0, (int)worldDifficulty);
+                int drain = skills[14]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
                 setAttribute(&d, 22, drain, drain, 0);
                 if (produceMeleeDamage(36.0f, statA, statB, statC, 0x404, &d))
                     hitPoints += maxHitPoints * 0.06666667f;

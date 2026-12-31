@@ -8,7 +8,7 @@ SkillHarmTouch::SkillHarmTouch()
     flags = 0;
     name = "harmtouch";
     kind = 7;
-    f0C = 300;
+    maxRank = 300;
 }
 
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.

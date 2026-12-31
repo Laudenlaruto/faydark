@@ -1,4 +1,5 @@
 // ColdArrowProjectile::terminate (main/ColdArrowProjectile), on its own like coldarrowcollision.cpp.
+#include "skillobjects.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "insphere.h"
@@ -11,20 +12,6 @@ float icos(int a);
 float isin(int a);
 void objectAddToDeleteList(GameObject *o);
 extern ParticleDef pack, coldSpeck, coldSmoke;
-
-class ColdArrowProjectile : public Projectile {
-public:
-    float vx;                   // 0x54
-    float vy;                   // 0x58
-    float f5C;
-    int done;                   // 0x60
-    short heading;              // 0x64
-    int level;                  // 0x68
-    int age;                    // 0x6C: frames in flight
-    Light light;                // 0x70
-    class ColdArrowSkill *skill;    // 0xAC
-    void terminate(int hit);
-};
 
 // The arrow is gone. If it hit something (1 = a creature, which is packed in ice) ice flies back the way it came.
 void ColdArrowProjectile::terminate(int hit)
@@ -40,7 +27,7 @@ void ColdArrowProjectile::terminate(int hit)
             front.z = pos.z;
             for (int i = 0; i < level * 10 + 27; i++) {
                 v = randomPoint(this);
-                if (v.x * vx + v.y * vy > 0.707f) {
+                if (v.x * vel.x + v.y * vel.y > 0.707f) {
                     v.x = -v.x;
                     v.y = -v.y;
                 }
@@ -51,7 +38,7 @@ void ColdArrowProjectile::terminate(int hit)
         }
         for (int i = 0; i < level * 20 * 0.5f; i++) {
             v = randomPoint(this) * 31.0f;
-            if (v.x * vx + v.y * vy > 0.707f) {
+            if (v.x * vel.x + v.y * vel.y > 0.707f) {
                 v.x = -v.x;
                 v.y = -v.y;
             }

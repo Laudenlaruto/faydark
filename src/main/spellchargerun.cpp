@@ -1,7 +1,9 @@
 // SpellCharge::run and hitSomething (unit main/SkillCharge), on their own: the constructor's file declares the creatures by hand.
-#define SPELLCHARGE_RUN         // its fields in player.h
+#include "skillbase.h"
+#include "net.h"
 #include "light.h"
 #include "player.h"
+#include "playergold.h"
 #include "insphere.h"
 #include "particle.h"
 #include "vec.h"
@@ -14,28 +16,6 @@ void gameSetCameraShake(float amount, bool quiet);
 void addEffect(int kind, Point3 at);
 extern ParticleDef chargeHeat, chargeParticle, chargeHit;
 
-struct PlayerSlot {
-    char pad0000[0x5C1E];
-    signed char animSet;        // 0x5C1E: which set of animations goes with what the player holds
-    char pad5C1F[0x5DB0 - 0x5C1F];
-};
-extern PlayerSlot player[];
-
-// The skill, as far as the spell reads it: the vptr sits at 0x60.
-struct ChargeSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-};
 
 inline float randf(Spell *s) { return (float)(int)s->eRand() * 0.0000152587890625f; }
 
@@ -102,8 +82,8 @@ void SpellCharge::hitSomething(GameObject *other)
         } else {
             Point3 at, v;
             int r = rank;
-            int damage = ((ChargeSkill *)skill)->getRankValue(0, r);
-            int reach = ((ChargeSkill *)skill)->getRankValue(2, r) * 12;
+            int damage = skill->evaluateRampAtRank(0, r);
+            int reach = skill->evaluateRampAtRank(2, r) * 12;
             if (other->flags & 0x40) {
                 other->msg_hurt(0.0f, caster, 0x40000);
             } else {
@@ -115,7 +95,7 @@ void SpellCharge::hitSomething(GameObject *other)
                 Point3 hi(caster->pos.x + reach, caster->pos.y + reach, caster->pos.z + reach);
                 GameObject *found[128];
                 objectFindInBox(lo, hi, found, 128);
-                damage = ((ChargeSkill *)skill)->getRankValue(1, r);
+                damage = skill->evaluateRampAtRank(1, r);
                 for (int i = 0; found[i]; i++) {
                     if (found[i] != caster && found[i] != other && !(found[i]->flags & 8)) {
                         if (found[i]->flags & 0x40) {

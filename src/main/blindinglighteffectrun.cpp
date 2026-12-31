@@ -1,29 +1,8 @@
-// BlindingLightEffect::msg_run (unit main/SkillBlindingLight), on its own: the object is declared only as far as it uses it.
+// BlindingLightEffect::msg_run (unit main/SkillBlindingLight).
+#include "skillobjects.h"
 #include "vec.h"
 
-extern int frameNm;
-struct ParticleDef;
 extern ParticleDef blindinglightParticle1;
-void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life);
-float icos(int a);
-float isin(int a);
-
-class GameObject {
-public:
-    char pad00[0x10];
-    Point3 pos;                 // 0x10
-    char pad1C[0x2C];
-    int eRand();
-    virtual ~GameObject();
-    virtual void msg_run();
-};
-
-class BlindingLightEffect : public GameObject {
-public:
-    int endFrame;               // 0x4C: the frame the light goes out
-    int radius;                 // 0x50
-    void msg_run();
-};
 
 // Sprays twelve sparks inside the light's radius each frame, then deletes itself once the light is out.
 void BlindingLightEffect::msg_run()
@@ -34,14 +13,14 @@ void BlindingLightEffect::msg_run()
             Point3 *at = &pos;
             Point3 p;
             float c = icos(a);
-            float rx = (float)eRand() * 0.0000152587890625f;
-            rx *= (float)radius;
+            float rx = (float)(int)eRand() * 0.0000152587890625f;
+            rx *= (float)reach;
             p.x = c * rx;
             float s = isin(a);
-            float ry = (float)eRand() * 0.0000152587890625f;
-            ry *= (float)radius;
+            float ry = (float)(int)eRand() * 0.0000152587890625f;
+            ry *= (float)reach;
             p.y = s * ry;
-            p.z = (float)eRand() * 0.0000152587890625f * 11.99984074f;
+            p.z = (float)(int)eRand() * 0.0000152587890625f * 11.99984074f;
             p.x += at->x;
             p.y += at->y;
             p.z += at->z;

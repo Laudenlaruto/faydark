@@ -1,8 +1,7 @@
 // Goblin::msg_run (main/Goblin), on its own.
 #define GOBLIN_RUN              // its declaration in monsters.h
-#define SHOCKPROJECTILE_CTOR    // the constructor in gameobject.h
 #include "monsters.h"
-#include "shockoffrost.h"
+#include "skillobjects.h"
 #include "vec.h"
 
 void *blockAlloc(int size);
@@ -22,51 +21,6 @@ inline float distance2(const Point3 &a, const Point3 &b)
     float dy = a.y - b.y;
     return sqrtf(dx * dx + dy * dy);
 }
-
-// The arrows of the ranger skills, by what is used.
-class ColdArrowProjectile {
-public:
-    char pad00[0xB0];
-    ColdArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class ExplodeArrowProjectile {
-public:
-    char pad00[0x74];
-    ExplodeArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class FireArrowProjectile {
-public:
-    char pad00[0xB0];
-    FireArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class PoisonArrowProjectile {
-public:
-    char pad00[0xB0];
-    PoisonArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class MultiFireProjectile {
-public:
-    char pad00[0x78];
-    MultiFireProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-
-// The skill, as far as msg_run reads it: the vptr sits at 0x60.
-struct ArrowSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual int getPower(int index, int difficulty);    // vtable slot 0x60
-    virtual int getCasterPower(int index, int difficulty, Creature *c);    // 0x68
-};
 
 // f3CC is the kind of goblin: 4 has a bow, 5 casts (frost, or calls back somebody dead that it sees), the others strike. f3C0 is where its enemy was
 // last: now and then it walks round him (state 4). f470 says that it melts away when it is dead.
@@ -250,10 +204,10 @@ void Goblin::msg_run()
                         spell = 3;
                     switch (spell) {
                     case 0: {
-                        int damage = ((ArrowSkill *)skills[58])->getCasterPower(0, (int)worldDifficulty, this);
-                        int radius = ((ArrowSkill *)skills[58])->getCasterPower(1, (int)worldDifficulty, this) * 12;
-                        int frames = ((ArrowSkill *)skills[58])->getCasterPower(2, (int)worldDifficulty, this) * 60;
-                        float speed = ((ArrowSkill *)skills[58])->getCasterPower(3, (int)worldDifficulty, this);
+                        int damage = skills[58]->evaluateRampAtRank(0, (int)worldDifficulty, this);
+                        int radius = skills[58]->evaluateRampAtRank(1, (int)worldDifficulty, this) * 12;
+                        int frames = skills[58]->evaluateRampAtRank(2, (int)worldDifficulty, this) * 60;
+                        float speed = skills[58]->evaluateRampAtRank(3, (int)worldDifficulty, this);
                         Point3 way;
                         way.x = icos(heading) * speed;
                         way.y = isin(heading) * speed;

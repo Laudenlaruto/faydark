@@ -1,6 +1,8 @@
 // SpellHornOmenEffect::run (unit main/SpellHornOmenEffect), on its own: the effect is declared here by what it uses.
+#include "spells.h"
 #include "creature.h"
 #include "vec.h"
+#include "insphere.h"
 
 struct Matrix33;
 extern int frameNm;
@@ -11,23 +13,6 @@ void P_SetParticleSystemMatrix(int id, Matrix34 *m);
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 void modelGetShadowPos(_modelHeader *m, AnimationState *anim, Point3 at, short heading, int index, Point3 *out, float *outF,
                        Matrix33 *outM, float scale);
-
-class SpellHornOmenEffect : public Spell {
-public:
-    int endFrame;               // 0x18
-    int particles;              // 0x1C: the particle system id
-    void run(Point3 p, short heading);
-    Point3 inSphere()
-    {
-        Point3 v;
-        do {
-            v.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            v.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            v.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-        return v;
-    }
-};
 
 // Marks the caster with the omen for ten seconds: its glow comes up over the first 140 frames while sparks, thinning out
 // towards the start, gather on the points of its model; after that it glows steadily with 150 sparks a frame.
@@ -56,8 +41,8 @@ void SpellHornOmenEffect::run(Point3 p, short heading)
                 for (int i = 0; i < t * 150.0f; i++) {
                     modelGetShadowPos(((Creature *)caster)->getModel(), &((Creature *)caster)->animation, zero, 0,
                                       (int)eRand() % n, &at, 0, 0, 1.0f);
-                    at += inSphere() * 3.000787f;
-                    vel = inSphere() * 30.000292f;
+                    at += randomPoint(this) * 3.000787f;
+                    vel = randomPoint(this) * 30.000292f;
                     P_AddParticle(&hornomenParticle1, &at, &vel, 0.0f);
                 }
             }
@@ -78,8 +63,8 @@ void SpellHornOmenEffect::run(Point3 p, short heading)
                 for (int i = 0; i < 150; i++) {
                     modelGetShadowPos(((Creature *)caster)->getModel(), &((Creature *)caster)->animation, zero, 0,
                                       (int)eRand() % n, &at, 0, 0, 1.0f);
-                    at += inSphere() * 3.000787f;
-                    vel = inSphere() * 30.000292f;
+                    at += randomPoint(this) * 3.000787f;
+                    vel = randomPoint(this) * 30.000292f;
                     P_AddParticle(&hornomenParticle1, &at, &vel, 0.0f);
                 }
             }

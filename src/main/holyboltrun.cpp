@@ -20,12 +20,12 @@ static inline void vecAdd(Point3 *r, const Point3 *a, const Point3 *b) { r->x = 
 void HolyBolt::msg_run()
 {
     short d;
-    if (f64) {
-        GameObject *t = (GameObject *)f64;
-        f68.x = t->pos.x;
-        f68.y = t->pos.y;
-        f68.z = t->pos.z + 36.0f;
-        d = iatan2(f68.y - pos.y, f68.x - pos.x) - heading;
+    if (target) {
+        GameObject *t = target;
+        goal.x = t->pos.x;
+        goal.y = t->pos.y;
+        goal.z = t->pos.z + 36.0f;
+        d = iatan2(goal.y - pos.y, goal.x - pos.x) - heading;
         int n = d;
         n = n < 0 ? -n : n;
         if (n < 0x444)
@@ -34,28 +34,28 @@ void HolyBolt::msg_run()
             heading = heading + 0x444;
         else
             heading = heading - 0x444;
-        if (((GameObject *)f64)->flags & 8)
-            f64 = 0;
+        if (target->flags & 8)
+            target = 0;
     }
-    f58.x = icos(heading) * 240.0f;
-    f58.y = isin(heading) * 240.0f;
-    d = f68.z - pos.z;
+    vel.x = icos(heading) * 240.0f;
+    vel.y = isin(heading) * 240.0f;
+    d = goal.z - pos.z;
     if (d > -10 && d < 10)
-        f58.z = 0.0f;
+        vel.z = 0.0f;
     else if (d > 0)
-        f58.z = 50.0f;
+        vel.z = 50.0f;
     else
-        f58.z = -50.0f;
-    int hit = move(f58);
+        vel.z = -50.0f;
+    int hit = move(vel);
     Point3 at;
-    Point3 side(f58.y, -f58.x, 0.0f);
+    Point3 side(vel.y, -vel.x, 0.0f);
     Point3 up(0.0f, 0.0f, 1.0f);
     side *= 1.0f / sqrtf(dot(side, side));
     side *= icos(frameNm * 0x1AE0) * 0.754f;
     up *= isin(frameNm * 0x1AE0) * 0.754f;
     vecAdd(&at, &side, &up);
     at += pos;
-    P_ExtendTrail(fB4, at + Point3(icos(heading) * 10.0f, isin(heading) * 10.0f, 0.0f));
+    P_ExtendTrail(trail, at + Point3(icos(heading) * 10.0f, isin(heading) * 10.0f, 0.0f));
     if (hit) {
         if (hit == 1) {
             heading = heading + (int)(eRand() % 32767) - 0x4000;
@@ -76,9 +76,9 @@ void HolyBolt::msg_run()
             }
         }
     }
-    soundPan2D(fB0, &pos, 1.0f);
+    soundPan2D(sound, &pos, 1.0f);
     *(Point3 *)&light.x = pos;
     lightUpdatePosition(&light);
-    if (frameNm >= f54)
+    if (frameNm >= endFrame)
         delete this;
 }

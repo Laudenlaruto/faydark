@@ -1,5 +1,5 @@
-// SkillRiposte::handleCounter (unit main/SkillRiposte), on its own: skill.h clashes with creature.h, so the skill is
-// declared here by what the function reads (its vtable slot 0x68).
+// SkillRiposte::handleCounter (unit main/SkillRiposte), on its own.
+#include "skill.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "particle.h"
@@ -9,25 +9,6 @@ extern unsigned int syncRandState;
 extern unsigned int eRandState;
 extern ParticleDef riposteParticle1;
 extern ParticleDef riposteParticle2;
-
-struct RiposteSkillPad { char pad[0x60]; };
-class SkillRiposte : public RiposteSkillPad {
-public:
-    virtual void s08();
-    virtual void s10();
-    virtual void s18();
-    virtual void s20();
-    virtual void s28();
-    virtual void s30();
-    virtual void s38();
-    virtual void s40();
-    virtual void s48();
-    virtual void s50();
-    virtual void s58();
-    virtual void s60();
-    virtual int getValue(int index, int rank, Creature *c);   // vtable slot 0x68
-    void handleCounter(Creature *attacker, Creature *victim, int rank);
-};
 
 inline int randomNumber()
 {
@@ -53,8 +34,8 @@ void SkillRiposte::handleCounter(Creature *c, Creature *attacker, int rank)
 {
     if (!rank)
         return;
-    int damage = getValue(0, rank, c);
-    int chance = getValue(1, rank, c);
+    int damage = evaluateRampAtRank(0, rank, c);
+    int chance = evaluateRampAtRank(1, rank, c);
     if ((int)(syncRandf() * 100.0f) < chance) {
         c->glow.r2 = c->glow.r = 0x82;
         c->glow.g2 = c->glow.g = 0x82;

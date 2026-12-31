@@ -1,6 +1,5 @@
 // updateRamSlot (unit main/convertPointersToIndicies): snapshots the running game into the RAM slot: the info header, the camera, the
 // jump gates, the level seeds, every player and the script game state, then the level entities.
-#define CAMERA_METHODS
 #include "net.h"
 
 struct ActLevel {

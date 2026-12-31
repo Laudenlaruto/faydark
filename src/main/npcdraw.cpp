@@ -26,7 +26,7 @@ extern Camera *gameCam;
 extern char cutMode;
 extern _texture *haloTexture2;
 
-static inline bool cameraFollows() { return gameCam->f34 == 1; }
+static inline bool cameraFollows() { return gameCam->mode == 1; }
 
 inline float distance(const Point3 &a, const Point3 &b)
 {

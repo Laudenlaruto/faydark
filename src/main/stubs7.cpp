@@ -1,15 +1,11 @@
 // Small functions of 6-9 instructions: amx native wrappers, one-call thunks, gp-relative setters.
 #include "resource.h"
+#include "playergold.h"
+#include "inventory.h"
 
 struct __amx;
 class Creature;
 
-struct PlayerSlot {
-    char pad000[0x54];
-    int race;                   // 0x54
-    char pad058[0x5DB0 - 0x58];
-};
-extern PlayerSlot player[];
 extern int activePlayer;
 
 extern int gameControlPaused;
@@ -62,17 +58,6 @@ void cutRunFrame(bool b);
 void resetQuickLoad();
 void loadRamSlot();
 void newMode(int mode, int keep);
-struct screenStruct {
-    int f[17];
-};
-class item {
-public:
-    struct description;
-    struct list {
-        char pad000[0x1200];
-        int count;              // 0x1200
-    };
-};
 
 int amxPauseGameControl(__amx *amx, int *params)
 {
@@ -142,7 +127,7 @@ int amxSetFarClip(__amx *amx, int *params)
     return 0;
 }
 
-int amxActivePlayerIsDwarf(__amx *amx, int *params) { return player[activePlayer].race == 0; }
+int amxActivePlayerIsDwarf(__amx *amx, int *params) { return player[activePlayer].texIndex == 0; }
 
 int texIsLoading() { return texturesAreDecompressing || texturesAreLoading; }
 
@@ -175,7 +160,7 @@ void MC_LoadRamSlot() { loadRamSlot(); }
 int shopItemInList(int id, item::description *d, item::list *l)
 {
     int r = 0;
-    if (!(l->count > 0))
+    if (!(l->used > 0))
         r = -1;
     return r;
 }
@@ -239,11 +224,11 @@ void *MC_GetTempPlayerStorage(int i) { return tempPlayerStruct + i * 0x5DB0; }
 
 void resetMenu(screenStruct *s)
 {
-    s->f[9] = 0;
-    s->f[10] = 0;
-    s->f[6] = 0;
-    s->f[7] = 0;
-    s->f[15] = 0;
-    s->f[16] = 0;
-    s->f[5] = 0;
+    s->rowY = 0;
+    s->scroll = 0;
+    s->row = 0;
+    s->column = 0;
+    s->moveTime = 0.0f;
+    s->slide = 0.0f;
+    s->move = 0;
 }

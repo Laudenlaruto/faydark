@@ -114,13 +114,11 @@ struct AnimationState8 : AnimationState {
 struct Point2;
 struct Point3;
 
-#ifdef ANIMFRAME_MOTION     // ANIMHEADER_MARKERS
 struct AnimMarker {
     float time;                 // 0x00: in seconds
     char bits;                  // 0x04: what animAdvanceAnimationTime returns when it is passed
     char pad05[3];
 };
-#endif
 
 // An animation as loaded from a lump: the offsets in these fields become pointers (animInitAnimation).
 struct AnimSoundEntry {
@@ -134,13 +132,7 @@ struct AnimationHeader {
     char *motion;               // 0x08: a stream of bits in halfwords, the first bit on top (updateAnimation)
     char *f0C;                  // 0x0C
     char *f10;                  // 0x10
-#ifdef ANIMFRAME_MOTION
     AnimMarker markers[4];      // 0x14
-#else
-    float f14;                  // 0x14
-    char f18;                   // 0x18
-    char pad19[0x34 - 0x19];
-#endif
     AnimSoundEntry *sounds;     // 0x34: table of AnimSoundEntry (an offset until animInitAnimation), 0 when there is none
     char *events;               // 0x38: table of AnimEvent (an offset until animInitAnimation)
     char soundGroup;            // of its sounds: so many at once at most (soundGroupLimit)

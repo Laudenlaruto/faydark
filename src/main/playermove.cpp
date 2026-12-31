@@ -6,6 +6,7 @@
 #include "pad.h"
 #include "gameobject.h"
 #include "vec.h"
+#include "attributeset.h"
 
 extern "C" char *strstr(const char *s, const char *sub);
 extern "C" int strcmp(const char *a, const char *b);
@@ -14,27 +15,6 @@ extern int nmPlayersAlive;
 extern Point3 gameFlatCollideNormals[];
 int DLG_Active(void);
 int netGetCameraCustomControl(int player);
-
-struct AttributeSet {           // item::description from 0x04 on: retail reads the types through this address
-    char pad00[0x20];
-    item::attribute attributes[4];
-    short &type(int i) { return attributes[i].type; }
-};
-inline AttributeSet *attributesOf(item::description *d) { return (AttributeSet *)((char *)d + 4); }
-
-// Stores the attribute in the slot that already holds `type`, else in the first free one.
-inline void setAttribute(item::description *d, int type, int value, int v1, int v2)
-{
-    for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) == -1 || attributesOf(d)->type(i) == type) {
-            attributesOf(d)->type(i) = type;
-            d->attributes[i].value = value;
-            d->attributes[i].v1 = v1;
-            d->attributes[i].v2 = v2;
-            return;
-        }
-    }
-}
 
 extern struct _worldHeader *world;
 extern "C" int abs(int);
@@ -115,7 +95,7 @@ int Player::playerMove(int mode, struct pad *p, Point3 *to)
         if ((levelFlags & 0x1000) && !(frameNm & 15)) {
             item::description d;
             int hurt = (int)(gameDifficultyScale() * 10.0f);
-            setAttribute(&d, 0x15, hurt, hurt, 0);
+            giveAttribute(&d, 0x15, hurt, hurt, 0);
             gameAttackResolver(this, 0, (float)hurt, (float)hurt, 100000000, 0, 0, 0x30, &d, 0);
         }
         if (speed < 0.01f) {

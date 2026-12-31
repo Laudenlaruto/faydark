@@ -144,7 +144,7 @@ void netGameStep(bool waiting, bool stalled)
         pad[0].timeout = timeout;
     }
     raw.yaw = (short)(gameCam->GetYaw() & ~1);
-    int own = gameCam->f34 != 1;
+    int own = gameCam->mode != 1;
     if (own)
         raw.yaw |= 1;
     padProcessData(&netLocalPad[local], (padUnprocessedData *)&raw, (padStateData *)netLocalPadState + local);

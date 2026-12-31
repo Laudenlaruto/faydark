@@ -1,5 +1,6 @@
 // GroundPoundEffect::msg_run (main/SkillGroundPound), on its own.
 #define GROUNDPOUNDEFFECT_RUN   // its declaration in gameobject.h
+#include "skillbase.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "item.h"
@@ -19,22 +20,6 @@ extern ParticleDef dustParticle, groundpoundParticle0, groundpoundParticle1, gro
 extern ParticleDef splashParticle asm("splashParticle_008D65A0");   // static in the unit, like the two below
 extern ParticleDef sparkParticle asm("sparkParticle_008D6500");
 extern ParticleDef smokeParticle asm("smokeParticle_008D6550");
-
-// The skill as far as msg_run reads it: getRampDamage is slot 0x48, getRankValue slot 0x58.
-struct PoundSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void getRampDamage(int index, int rank, float scale, int flag, int *lo, int *hi);
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);
-};
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
@@ -66,15 +51,15 @@ inline void lightSetRadius(Light *l, float radius)
     l->worldDirZ = falloff;
 }
 
-// f4C counts the frames, f4F tells whether the pound hit water and f50 whether it only is a small one. The first frame throws up a ring
+// frame counts the frames, inWater tells whether the pound hit water and small whether it only is a small one. The first frame throws up a ring
 // of dust, a flash and debris, shakes the camera and hurts the enemies in reach, some of which are stunned and glow; the light fades
 // until the effect is deleted after 30 frames.
 void GroundPoundEffect::msg_run()
 {
     Point3 at, v;
-    if (f4C == 0) {
-        float reach = ((PoundSkill *)f58)->getRankValue(1, f4D) * 12;
-        if (f50)
+    if (frame == 0) {
+        float reach = skill->evaluateRampAtRank(1, rank) * 12;
+        if (small)
             reach = 24.0f;
         for (int a = 0; a < 0x10000; a += 400) {
             at.x = pos.x + icos(a) * reach;
@@ -99,39 +84,39 @@ void GroundPoundEffect::msg_run()
                 P_AddParticle(&groundpoundParticle2, &front, &dir, 0.1f);
             a += 0x444;
         }
-        if (!f50) {
+        if (!small) {
             int count = 23;
-            if (f4F)
+            if (inWater)
                 count = 46;
             for (int i = 0; i < count; i++) {
                 v.x = (asyncRandf() - 0.5f) * 12.0f * 1.2333333f;
                 v.y = (asyncRandf() - 0.5f) * 12.0f * 1.2333333f;
                 v.z = asyncRandf() * 12.0f * 3.7999998f;
-                if (f4F)
+                if (inWater)
                     P_AddParticle(&splashParticle, &pos, &v, 0.0f);
                 else
                     P_AddParticle(&sparkParticle, &pos, &v, 0.0f);
             }
         }
-        if (f4F)
+        if (inWater)
             worldPerturbWater(world, pos, 3573.0f, 36.0f);
-        else if (!f50)
+        else if (!small)
             floorAdd(pos, asyncRand(), 12.0f, 9, 0);
-        if (!f50)
-            gameSetCameraShake(f4D * 0.714993f + 5.0f, false);
+        if (!small)
+            gameSetCameraShake(rank * 0.714993f + 5.0f, false);
         GameObject *found[512];
         Point3 lo(pos.x - reach, pos.y - reach, pos.z - reach);
         Point3 hi(pos.x + reach, pos.y + reach, pos.z + reach);
         objectFindInBox(lo, hi, found, 512);
         for (int i = 0; found[i]; i++) {
-            if (f98.first && ((Creature *)f98.first->object)->isEnemy(found[i]) && dist2D(&pos, &found[i]->pos) < reach + found[i]->radius) {
+            if (source.first && ((Creature *)source.first->object)->isEnemy(found[i]) && dist2D(&pos, &found[i]->pos) < reach + found[i]->radius) {
                 int least, most;
-                ((PoundSkill *)f58)->getRampDamage(0, f4D, 0.2f, 0, &least, &most);
-                gameAttackResolver(found[i], (GameObject *)f98.first->object, least, most, 100000, 0, 0, 0x80100, 0, false);
+                skill->getRampDamage(0, rank, 0.2f, 0, &least, &most);
+                gameAttackResolver(found[i], (GameObject *)source.first->object, least, most, 100000, 0, 0, 0x80100, 0, false);
                 Creature *c = (Creature *)found[i];
                 if ((c->flags & 0x20) && c->hitPoints >= 0.0f) {
-                    if ((int)(eRand() % 100 + 1) > 100 - ((PoundSkill *)f58)->getRankValue(2, f4D)) {
-                        c->stun(((PoundSkill *)f58)->getRankValue(3, f4D) * 60);
+                    if ((int)(eRand() % 100 + 1) > 100 - skill->evaluateRampAtRank(2, rank)) {
+                        c->stun(skill->evaluateRampAtRank(3, rank) * 60);
                         c->glow.r = c->glow.r2 = 90;
                         c->glow.g = c->glow.g2 = 150;
                         c->glow.b = c->glow.b2 = 150;
@@ -140,22 +125,22 @@ void GroundPoundEffect::msg_run()
                 }
             }
         }
-    } else if (f4C == 30) {
+    } else if (frame == 30) {
         objectAddToDeleteList(this);
     }
-    if (!f4F && !f50 && f4C < 4) {
+    if (!inWater && !small && frame < 4) {
         v = asyncRandomPoint() * 3.0f;
         P_AddParticle(&smokeParticle, &pos, &v, 0.0f);
     }
-    if (f4F) {
+    if (inWater) {
         at.x = pos.x + (asyncRandf() - 0.5f) * 50.0f;
         at.y = pos.y + (asyncRandf() - 0.5f) * 50.0f;
         at.z = pos.z - 36.0f;
         worldPerturbWater(world, at, 3516.0f, 5.0f);
     }
-    lightSetRadius(&light, f54);
-    f54 -= 3.8957685f;
-    if (f54 < 0.0f)
-        f54 = 0.0f;
-    f4C++;
+    lightSetRadius(&light, glowRadius);
+    glowRadius -= 3.8957685f;
+    if (glowRadius < 0.0f)
+        glowRadius = 0.0f;
+    frame++;
 }

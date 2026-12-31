@@ -1,25 +1,10 @@
 // BlindingLightEffect::BlindingLightEffect (unit main/SkillBlindingLight), on its own.
-#include "gameobject.h"
+#include "skillobjects.h"
+#include "spells.h"
 #include "creature.h"
 #include "list.h"
 
 extern int frameNm;
-void *blockAlloc(int size);
-void objectAddToRunList(GameObject *o);
-
-#include "skill.h"
-
-class SpellBlindingLight : public Spell {
-public:
-    SpellBlindingLight(int rank, Creature *caster, Creature *target, Skill *skill);
-};
-
-class BlindingLightEffect : public GameObject {
-public:
-    int endFrame;               // 0x4C
-    int radius;                 // 0x50
-    BlindingLightEffect(Point3 at, int rank, Creature *caster, Skill *skill);
-};
 
 // Blinds the enemies in the radius by chance, then spawns the light and the shaft.
 BlindingLightEffect::BlindingLightEffect(Point3 at, int rank, Creature *caster, Skill *skill) : GameObject(at, 0, 0)
@@ -27,8 +12,8 @@ BlindingLightEffect::BlindingLightEffect(Point3 at, int rank, Creature *caster, 
     GameObject *list[64];
     flags |= 0x421B;
     endFrame = frameNm + 60;
-    radius = skill->getRankValue(3, rank) * 12;
-    float r = radius;
+    reach = skill->evaluateRampAtRank(3, rank) * 12;
+    float r = reach;
     Point3 lo(pos.x - r, pos.y - r, pos.z - r);
     Point3 hi(pos.x + r, pos.y + r, pos.z + r);
     objectFindInBox(lo, hi, list, 64);
@@ -37,23 +22,23 @@ BlindingLightEffect::BlindingLightEffect(Point3 at, int rank, Creature *caster, 
         Creature *c = (Creature *)list[i];
         i++;
         if (caster->isEnemy(c)) {
-            int chance = skill->getRankValue(0, rank);
+            int chance = skill->evaluateRampAtRank(0, rank);
             if (isBoss(c))
                 chance = chance / 2 + 1;
             if ((float)(int)eRand() * 0.0000152587890625f * 100.0f < (float)chance) {
-                SpellBlindingLight *s = (SpellBlindingLight *)blockAlloc(0x20);
+                SpellBlindingLight *s = (SpellBlindingLight *)blockAlloc(sizeof(SpellBlindingLight));
                 if (s)
                     new (s) SpellBlindingLight(rank, caster, c, skill);
                 c->addSpell(s);
-                c->confuse(skill->getRankValue(2, rank) * 60);
+                c->confuse(skill->evaluateRampAtRank(2, rank) * 60);
             }
         }
     }
-    void *mem = blockAlloc(0xBC);
+    void *mem = blockAlloc(sizeof(LightEffect));
     if (mem)
-        new (mem) LightEffect(pos, 86.0f, 128.0f, 250.0f, -32.0f, 0, 0, 0, 0, (float)(radius + 0x18),
-                              (float)(radius / 2 + 0x18), 0.5999999762f, 1.0f);
-    void *mem2 = blockAlloc(0x5C);
+        new (mem) LightEffect(pos, 86.0f, 128.0f, 250.0f, -32.0f, 0, 0, 0, 0, (float)(reach + 0x18),
+                              (float)(reach / 2 + 0x18), 0.5999999762f, 1.0f);
+    void *mem2 = blockAlloc(sizeof(GlowingShaft));
     if (mem2)
         new (mem2) GlowingShaft(pos, 60, 86, 128, 250);
     objectAddToRunList(this);

@@ -1,6 +1,7 @@
 // startNewWorld (unit main/startNewWorld), on its own.
 #include "creature.h"
 #include "player.h"
+#include "playervitals.h"
 
 extern int gamePlayersPresent;
 extern int frontEndRunning;
@@ -37,22 +38,6 @@ void *blockAlloc(int n);
 int MC_GetAsyncMode();
 void removeAllQuestsFromLog();
 int MC_HasThisLevelBeenSaved();
-
-struct PlayerVitals {
-    int pad0, pad4, pad8;
-    float health;                   // 0x0C
-};
-struct PlayerSlot {                 // 0x5DB0 bytes: what a player has beside the creature in the world
-    char pad000[0x24];
-    char savedLevel[0x20];          // 0x24: the level the character was saved in
-    char pad044[0xA0 - 0x44];
-    PlayerVitals vitals;            // 0xA0
-    char pad0B0[0x5DB0 - 0xB0];
-};
-extern PlayerSlot player[];
-
-// The vitals of the player in slot i of the list. Retail works out the list (0x002CD490), then + 160 (0x002CD498) and + 36 (0x002CD4A8) from it.
-static inline PlayerVitals *vitalsOf(PlayerSlot *list, int i) { return &list[i].vitals; }
 
 // Loads the world whose name is in levelName and puts the players in it. levelName holds four names: 0x00 the level asked for, 0x51 the level now (up to a
 // '_' in the name asked for), 0xA1 what stood behind the '_', and from 0xF2 on the level before.

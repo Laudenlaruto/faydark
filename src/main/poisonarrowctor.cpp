@@ -1,4 +1,5 @@
 // PoisonArrowProjectile::PoisonArrowProjectile (main/SkillPoisonArrow), on its own like firearrowctor.cpp.
+#include "skillobjects.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "light.h"
@@ -6,52 +7,22 @@
 void objectAddToRunList(GameObject *o);
 void *lumpFindResource(char *, char *);
 
-class PoisonArrowSkill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);     // vtable slot 0x58
-};
-
 #include "lightset.h"
-
-class PoisonArrowProjectile : public Projectile {
-public:
-    float vx;                   // 0x54
-    float vy;                   // 0x58
-    float f5C;
-    int f60;
-    short heading;              // 0x64
-    int rank;                   // 0x68
-    int f6C;
-    Light light;                // 0x70
-    PoisonArrowSkill *skill;    // 0xAC
-    PoisonArrowProjectile(Point3 at, short h, GameObject *caster, int lvl, Skill *sk);
-};
 
 PoisonArrowProjectile::PoisonArrowProjectile(Point3 p, short h, GameObject *caster, int lvl, Skill *sk)
     : Projectile(p, caster, 0),
       light(p, 60, 132, 68, 0, 120.0f, 0.0f)
 {
-    skill = (PoisonArrowSkill *)sk;
+    skill = (Skill *)sk;
     heading = h;
     radius = 5.0f;
-    rank = lvl;
-    float factor = (float)skill->getRankValue(1, lvl);
-    vx = icos(heading) * factor;
-    vy = isin(heading) * factor;
-    f5C = 0.0f;
-    f6C = 0;
-    f60 = 0;
+    level = lvl;
+    float factor = (float)skill->evaluateRampAtRank(1, lvl);
+    vel.x = icos(heading) * factor;
+    vel.y = isin(heading) * factor;
+    vel.z = 0.0f;
+    age = 0;
+    done = 0;
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_we_poisarrow.anm"), this, 1.0f);
 }

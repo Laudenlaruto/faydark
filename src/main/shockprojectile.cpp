@@ -1,5 +1,5 @@
 // ShockProjectile (main/ShockProjectile).
-#define SHOCKPROJECTILE_CTOR    // the constructor in gameobject.h
+#include "skillbase.h"
 #include "creature.h"
 #include "innoruuk.h"
 
@@ -41,23 +41,7 @@ ShockProjectile::~ShockProjectile() {}
 #include "lightset.h"
 
 float sqrtf(float x);
-struct ShockSkillPad { char pad[0x60]; };
-struct ShockSkill : ShockSkillPad {   // the Skill, seen from here: only its vtable slot 0x70 is called
-    virtual void s08();
-    virtual void s10();
-    virtual void s18();
-    virtual void s20();
-    virtual void s28();
-    virtual void s30();
-    virtual void s38();
-    virtual void s40();
-    virtual void s48();
-    virtual void s50();
-    virtual void s58();
-    virtual void s60();
-    virtual void s68();
-    virtual int chainCount(int index, int rank, ListHead *list);
-};
+
 void objectAddToRunList(GameObject *o);
 
 // Lights up in blue-green, hums, and works out how many targets the skill lets it chain through.
@@ -84,7 +68,7 @@ ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, S
     d->z = 0.0f;
     dir.x *= range * 0.016666666f;
     dir.y *= range * 0.016666666f;
-    maxDepth = ((ShockSkill *)this->skill)->chainCount(1, this->rank, &list194) + 1;
+    maxDepth = this->skill->evaluateRampAtRank(1, this->rank, &list194) + 1;
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_shock.anm"), this, 1.0f);
 }

@@ -269,7 +269,7 @@ section, one bullet each, subject in bold first.
   `char` field (it loads with `lbu` in this compiler too) does not. `if (c) x = A; else x = B;` keeps retail's branches
   where the ternary gives `movz`. A copy loop from a global with an unfolded `addiu reg,reg,0x34` comes from a local
   pointer to the global indexed with `[13 + i]`.
-- A local struct that has an inline constructor (`PlayerGold me;` with `InvSlot()` members) emits the constructor's
+- A local struct that has an inline constructor (`PlayerGold me;` with `item::description` members) emits the constructor's
   clearing loops at the declaration point: retail's three nested 64-slot loops in `netStartNetworkGameInit` are exactly
   that, and the struct copy afterwards uses `ld/sd` only when the struct has an 8-byte member.
 
@@ -368,7 +368,7 @@ section, one bullet each, subject in bold first.
   calling a `void` one (`inventoryAdjustSkill`, `inventoryDraw`); a bare `f(...);` at the end is not turned into a sibling call.
   Put the branch that ends in an ordinary call last and test its opposite first (`if (rank <= 0) { return a(); } b();`).
 - **Inventory slots**: retail reads the three inventory pages through a view that starts 8 bytes before the item
-  (`PlayerGold::invEntries(page)`, entry at +8, quantity at +0xC); the loops of `playerGetPotionsLeft` and `playerAmmoRemaining`
+  (`PlayerGold::invEntry(page, i)`, the item at +8); the loops of `playerGetPotionsLeft` and `playerAmmoRemaining`
   match only that way (GCC then keeps the +8 in the load offsets). The page walks with `used` at +0x1200 of the page
   (`queryInventoryItem`, `inventoryGetItemIndex`) use the plain `pages[k].slots[i]` and a pointer stepped by 0x1208.
 - **Positions as `pos + off`** (vec.h `operator+`): the temporary `off` then lives in memory like retail's (`maybeDrawMultiPlayerMarkers`).
@@ -1102,7 +1102,7 @@ inline of its own (`area(r)`).
 - One function-level `int i` for a loop and for a later result gives both the same register; a block-local `int t` per case changes them.
 
 - A callee defined above its caller in the same file changes the caller's delay slots (`beqz` or `beqzl`). Try it on a draft whose only difference is a likely branch.
-- The items in `PlayerGold::InventoryPage` are `item::description`, 8-byte aligned (net.h, `#ifdef PLAYER_ITEMS`).
+- The items in `PlayerGold::InventoryPage` are `item::description`, 8-byte aligned (playergold.h).
 - Index array members directly (`p->equipped[i] = ...`), not through a cast address: this gives retail's split address.
 - `rand() % 2 != 0` keeps the `sltu` that `rand() & 1` loses.
 - A temporary computed at the top of a loop body is moved out of the loop; lower down it stays.

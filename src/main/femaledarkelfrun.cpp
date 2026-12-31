@@ -10,13 +10,7 @@ extern float worldDifficulty;
 extern Skill *skills[];
 extern char levelName[];
 
-// What she casts, by what is used.
-class DiseaseBolt {
-public:
-    char pad00[0x7C];
-    DiseaseBolt(short heading, int rank, Point3 at, GameObject *owner, Skill *skill);
-};
-#include "poisonrain.h"
+#include "skillobjects.h"
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 

@@ -1,15 +1,8 @@
 #include "creature.h"
+#include "playergold.h"
 #include "insphere.h"
 #include "monsters.h"
 
-// One slot of the global player[] array (see net.h). Declared first: msg_poke and msg_getPokeName compile the
-// retail way only for some positions of the name `player` in the compiler's memory (tools/fragile.py).
-struct PlayerSlot {
-    char pad00[0x5570];
-    GameObject *object;         // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern PlayerSlot player[];
 
 int creature::numInRegion(Point3 p, float r)
 {
@@ -439,7 +432,7 @@ char getClosestLivingPlayer(Point3 p, float best)
 {
     int found = -1;
     for (int i = 0; i < nmPlayers; i++) {
-        GameObject *o = player[i].object;
+        GameObject *o = player[i].creature;
         if (o && !(o->flags & 8)) {
             Point3 *q = &o->pos;
             float dx = p.x - q->x;

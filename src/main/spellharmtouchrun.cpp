@@ -1,12 +1,7 @@
 // SpellHarmTouch::run (main/SpellHarmTouch).
+#include "spells.h"
 #include "creature.h"
 #include "vec.h"
-
-class SpellHarmTouch : public Spell {
-public:
-    float left;                 // 0x18: seconds the glow lasts
-    void run(Point3 p, short heading);
-};
 
 // The smaller of two, by the EE's own instruction: retail runs it even where both values are known to be 1.0 (Camera::DisableZooming),
 // which a minimum written in C++ would not survive.

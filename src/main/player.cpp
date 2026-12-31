@@ -1,9 +1,11 @@
 // Unit main/Player: the player character and the per-player data (skills, feats, ammunition, armor caches).
-#define PLAYER_SLOTS
 #include "net.h"
 #include "item.h"
 #include "player.h"
+#include "skill.h"
 #include "pad.h"
+#include "inventory.h"
+#include "attributeset.h"
 
 #include "autoprop.h"
       // only declared so that typeid() can name it
@@ -481,23 +483,14 @@ void playerDeallocateArmorCaches(void)
     }
 }
 
-struct ItemPage {               // PlayerGold::InventoryPage, with whole items
-    item::description items[64];
-    int count;
-    int pad;
-};
-struct ItemPages {
-    char pad[0x148];
-    ItemPage page[3];
-};
-// Draft, 404 of 409: experience is cleared before hpv.healthPool (0x1a1980), and f5BF4 is a float in retail (net.h has an int; no other file uses it).
+// Draft, 404 of 409: experience is cleared before hpv.healthPool (0x1a1980).
 // The state of a new character in slot p: everything cleared, the starting values of its class (hit points and energy by
 // class, 10 energy, 500 gold, 125 weight capacity), the attributes from `stats` or from the class table.
 void playerInit(int p, int race, char *name, signed char look0, signed char look1, signed char look2, signed char look3,
                 char *stats)
 {
     memset(&player[p], 0, sizeof(PlayerGold));
-    player[p].f0A8 = player[p].f0E7 = player[p].f5DA1[0x5DAE - 0x5DA1] = 0xAA;
+    player[p].f0A8 = player[p].f0E7 = player[p].blank.f5DAE = 0xAA;
     for (int i = 0; i < 64; i++) {
         player[p].skills[i].id = -1;
         player[p].skills[i].rank = -1;
@@ -521,7 +514,7 @@ void playerInit(int p, int race, char *name, signed char look0, signed char look
     }
     for (int i = 0; i < 64; i++)
         for (int page = 2; page >= 0; page--)
-            ((ItemPages *)&player[p])->page[page].items[i].entry = 0;
+            player[p].pages[page].slots[i].entry = 0;
     player[p].pages[0].used = 0;
     player[p].pages[1].used = 0;
     player[p].pages[2].used = 0;
@@ -560,7 +553,7 @@ void playerInit(int p, int race, char *name, signed char look0, signed char look
         player[p].equipped[i] = 0;
     player[p].figureYaw = 0;
     player[p].f5C16 = 0;
-    player[p].f5BF4 = 0;
+    player[p].blockTime = 0;
     player[p].spellButtons = 0;
     player[p].weaponSet = 0;
     player[p].quickSpell[0] = 0;
@@ -765,7 +758,7 @@ void Player::playerDamageHandler()
                 if (g_BloodLevel > 0)
                     addEffect(0, at);
                 if (!(syncRand() & 7)) {
-                    void *mem = blockAlloc(0x268);
+                    void *mem = blockAlloc(sizeof(GutChunk));
                     if (mem)
                         new (mem) GutChunk(at, 2, 1, 1.0f);
                 }
@@ -834,7 +827,7 @@ void Player::playerRegenerateEnergy()
         float rank = playerGetFeatRank(slot, 0x200);
         if (rank > 0)
             rate *= rank * 0.15f + 1.2f;
-        rate += energyRegenBonus * 0.0001f;
+        rate += abilityBonus[1] * 0.0001f;
         if (g->charClass == 0)
             rate = 0;
         for (int i = 0; i < 16; i++) {
@@ -848,7 +841,7 @@ void Player::playerRegenerateEnergy()
             rate += rate * (blessed->getRegenAmount() * 0.01f);
         int regen = playerGetSkillRank(slot, 0x13);
         if (regen)
-            rate += rate * (skills[19]->getRegenAmount(regen) * 0.01f);
+            rate += rate * (((SkillRegeneration *)skills[19])->getRegenAmount(regen) * 0.01f);
         g->energy.current += rate;
         if (g->energy.current > g->energy.max)
             g->energy.current = g->energy.max;
@@ -879,7 +872,7 @@ void Player::playerRegenerateHealth()
         float rank = playerGetFeatRank(slot, 0x10);
         if (rank > 0)
             rate *= rank * 0.1f + 1.2f;
-        rate += healthRegenBonus * 0.0001f;
+        rate += abilityBonus[3] * 0.0001f;
         for (int i = 0; i < 16; i++) {
             item::description *d = g->equipped[i];
             if (!d || !d->entry)
@@ -1433,7 +1426,7 @@ void Player::resurectEffect()
     if (recallOn)
         riseTime = 1;
     flags |= 2;
-    void *mem = blockAlloc(0xBC);
+    void *mem = blockAlloc(sizeof(LightEffect));
     if (mem)
         new (mem) LightEffect(pos + Point3(0.0f, 0.0f, 36.0f), 128.0f, 128.0f, 256.0f, -50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.0f,
             riseTime * 0.016666666f);
@@ -1545,9 +1538,6 @@ void Player::playerBlockSparks(int kind)
     }
 }
 
-struct GridPg {                 // one page of a screen's item grid
-    item::description cell[9][75];
-};
 extern char interfaceOn;
 extern void *invGrid;
 char scriptGetGameState(char *name);
@@ -1629,10 +1619,10 @@ void Player::drinkPotion(int kind, int b, int c, int d)
                 g->hpv.healthPool = g->hpv.maxHp - g->hp;
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_curelw.anm"), player[slot].creature, 1.0f);
             if (interfaceOn && netPlayerIsLocal(slot) && invGrid) {
-                msgInventoryGridDropItem(slot, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].pad22, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].entry->category, b, c, d, 2);
+                msgInventoryGridDropItem(slot, ((ItemGrid *)invGrid)[slot][2].cell[b][c].pad22, ((ItemGrid *)invGrid)[slot][2].cell[b][c].entry->category, b, c, d, 2);
             } else {
                 int j = found[k];
-                if (--((ItemPages *)g)->page[2].items[j].quantity == 0)
+                if (--g->pages[2].slots[j].quantity == 0)
                     removeItemFromInventory(slot, j, 2, 0);
             }
             int left = playerGetPotionsLeft(slot, 0);
@@ -1683,10 +1673,10 @@ void Player::drinkPotion(int kind, int b, int c, int d)
                 g->energy.pool = g->energy.max - g->energy.current;
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_cas_curelw.anm"), player[slot].creature, 1.0f);
             if (interfaceOn && netPlayerIsLocal(slot) && invGrid) {
-                msgInventoryGridDropItem(slot, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].pad22, ((GridPg *)((char *)invGrid + slot * 0x23988))[2].cell[b][c].entry->category, b, c, d, 2);
+                msgInventoryGridDropItem(slot, ((ItemGrid *)invGrid)[slot][2].cell[b][c].pad22, ((ItemGrid *)invGrid)[slot][2].cell[b][c].entry->category, b, c, d, 2);
             } else {
                 int j = found[k];
-                if (--((ItemPages *)g)->page[2].items[j].quantity == 0)
+                if (--g->pages[2].slots[j].quantity == 0)
                     removeItemFromInventory(slot, j, 2, 0);
             }
             int left = playerGetPotionsLeft(slot, 1);
@@ -1715,9 +1705,9 @@ int playerGetPotionsLeft(int p, int mana)
     PlayerGold *g = &player[p];
     for (int i = first; i < first + 9; i++) {
         for (int j = 0; j < g->pages[2].used; j++) {
-            PlayerGold::InvEntry *d = &g->invEntries(2)[j];
-            if (!strcmp(d->entry->name, potionType[i]))
-                left += d->quantity;
+            PlayerGold::InvEntry *d = g->invEntry(2, j);
+            if (!strcmp(d->item.entry->name, potionType[i]))
+                left += d->item.quantity;
         }
     }
     if (mana == 1)
@@ -2117,47 +2107,40 @@ void Player::maybeDrawMultiPlayerMarkers()
     }
 }
 
-struct AttributeSet {           // item::description from 0x04 on: retail reads the types through this address
-    char pad00[0x20];
-    item::attribute attributes[4];
-    short &type(int i) { return attributes[i].type; }
-};
-inline AttributeSet *attributesOf(item::description *d) { return (AttributeSet *)((char *)d + 4); }
-
 // The timed attributes of worn items (types 0x15, 0x16 and 0x18) count down in their last halfword.
-inline int attributeValue(item::description *d, int type)
+inline int timedValue(item::description *d, int type)
 {
     for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) == type)
+        if (attributesOf(d)->typeRef(i) == type)
             return d->attributes[i].value;
     }
     return 0;
 }
 
-inline int attributeV1(item::description *d, int type)
+inline int timedV1(item::description *d, int type)
 {
     for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) == type)
+        if (attributesOf(d)->typeRef(i) == type)
             return d->attributes[i].v1;
     }
     return 0;
 }
 
-inline int attributeV2(item::description *d, int type)
+inline int timedV2(item::description *d, int type)
 {
     for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) == type)
+        if (attributesOf(d)->typeRef(i) == type)
             return d->attributes[i].v2;
     }
     return 0;
 }
 
 // Stores the attribute in the slot that already holds `type`, else in the first free one.
-inline void setAttribute(item::description *d, int type, int value, int v1, int v2)
+inline void setTimedAttribute(item::description *d, int type, int value, int v1, int v2)
 {
     for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) == -1 || attributesOf(d)->type(i) == type) {
-            attributesOf(d)->type(i) = type;
+        if (attributesOf(d)->typeRef(i) == -1 || attributesOf(d)->typeRef(i) == type) {
+            attributesOf(d)->typeRef(i) = type;
             d->attributes[i].value = value;
             d->attributes[i].v1 = v1;
             d->attributes[i].v2 = v2;
@@ -2169,19 +2152,19 @@ inline void setAttribute(item::description *d, int type, int value, int v1, int 
 inline void clearAttribute(item::description *d, int type)
 {
     for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) == type)
-            attributesOf(d)->type(i) = -1;
+        if (attributesOf(d)->typeRef(i) == type)
+            attributesOf(d)->typeRef(i) = -1;
     }
 }
 
 // One tick of a timed attribute: the remaining time drops by one, and the attribute goes away when it runs out. All three share `left`.
 #define TICK(type) \
-    left = attributeV2(d, type); \
+    left = timedV2(d, type); \
     if (left > 0) { \
         left--; \
-        int value = attributeValue(d, type); \
-        int v1 = attributeV1(d, type); \
-        setAttribute(d, type, value, v1, left); \
+        int value = timedValue(d, type); \
+        int v1 = timedV1(d, type); \
+        setTimedAttribute(d, type, value, v1, left); \
         if (left <= 0) \
             clearAttribute(d, type); \
     }

@@ -1,6 +1,5 @@
 // main/Player's playerItemScan, in a file of its own: with its declarations in player.cpp the address of player[] is made another way
 // in one or another of the functions there (the compiler orders equal addresses by their names' places in memory).
-#define PLAYER_ITEMSCAN
 #include "net.h"
 #include "item.h"
 #include "player.h"

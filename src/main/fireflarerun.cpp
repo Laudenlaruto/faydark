@@ -1,4 +1,5 @@
 // FireFlare::msg_run (unit main/SkillFireFlares), on its own: the flare is declared here as far as it reads it.
+#include "skillobjects.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "vec.h"
@@ -11,18 +12,6 @@ extern ParticleDef fireflaresParticle2;
 extern ParticleDef fireflaresParticle3;
 
 #include "skill.h"
-
-class FireFlare : public GameObject {
-public:
-    Creature *caster;           // 0x4C
-    int rank;                   // 0x50
-    Skill *skill;               // 0x54
-    int hidden;                 // 0x58: it has hit something, and only its ring of fire is left
-    short f5C;
-    short ring;                 // 0x5E: how far the ring has got
-    Point3 hitPos;              // 0x60: where it hit
-    void msg_run();
-};
 
 void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0, unsigned char r1,
             unsigned char g1, unsigned char b1, unsigned char a1, float w);
@@ -85,7 +74,7 @@ void FireFlare::msg_run()
             for (int i = 0; found[i]; i++) {
                 GameObject *o = found[i];
                 if (caster->isEnemy(o)) {
-                    int value = skill->getRankValue(0, rank);
+                    int value = skill->evaluateRampAtRank(0, rank);
                     item::description weapon;
                     setAttribute(&weapon, 21, value, value + (int)((float)value * random01(this) * 0.2f), 0);
                     gameAttackResolver(o, caster, 0.0f, 0.0f, 100000, 0, 0, 0x40, &weapon, false);
@@ -96,7 +85,7 @@ void FireFlare::msg_run()
             }
             if (hidden)
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_flares_hit.anm"), this, 1.0f);
-            if (hidden && skill->getRankValue(1, rank)) {
+            if (hidden && skill->evaluateRampAtRank(1, rank)) {
                 float r = (int)radius * 2;
                 GameObject *found[64];
                 Point3 lo(pos.x - r, pos.y - r, pos.z - r);
@@ -105,7 +94,7 @@ void FireFlare::msg_run()
                 for (int i = 0; found[i]; i++) {
                     GameObject *o = found[i];
                     if (caster->isEnemy(o)) {
-                        int value = skill->getRankValue(1, rank);
+                        int value = skill->evaluateRampAtRank(1, rank);
                         item::description weapon;
                         float damage = value;
                         int most = (int)(damage + damage * random01(this) * 0.2f);
@@ -115,7 +104,7 @@ void FireFlare::msg_run()
                 }
             }
         }
-    } else if (ring < radius * 3.0f && skill->getRankValue(1, rank)) {
+    } else if (ring < radius * 3.0f && skill->evaluateRampAtRank(1, rank)) {
         ring += 7;
         for (int i = 0; i < 110; i++) {
             int angle = eRand();

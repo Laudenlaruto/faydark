@@ -386,7 +386,7 @@ void Rondo::msg_run()
 }
 
 // Whether the game camera is following the players.
-static inline bool cameraFollows() { return gameCam->f34 == 1; }
+static inline bool cameraFollows() { return gameCam->mode == 1; }
 
 // Draws Rondo, then a bobbing exclamation mark over his head while his script says so (as in Gnome::msg_draw).
 void Rondo::msg_draw()

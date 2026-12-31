@@ -3,6 +3,7 @@
 #include "item.h"
 #include "inventory.h"
 #include "resource.h"
+#include "attributeset.h"
 
 extern "C" char *strstr(const char *s, const char *sub);
 extern "C" char *strchr(const char *s, int c);
@@ -12,65 +13,6 @@ int netPlayerIsLocal(int p);
 unsigned short *textGetString(char *name);
 void multiHudAddHelpMessage(int p, unsigned short *title, unsigned short *text, int second);
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
-
-struct ItemPage {               // PlayerGold::InventoryPage, with whole items
-    item::description items[64];
-    int count;
-    int pad;
-};
-struct ItemPages {
-    char pad[0x148];
-    ItemPage page[3];
-};
-
-struct Attribute {              // item::attribute with its three numbers as an array
-    short type;
-    short data[3];
-};
-struct AttributeSet {           // item::description from 0x04 on: retail reads the attributes through this address
-    char pad00[0x20];
-    Attribute attributes[4];
-    short type(int i) { return attributes[i].type; }
-    short value(int i) { return attributes[i].data[0]; }
-};
-inline AttributeSet *attributesOf(item::description *d) { return (AttributeSet *)((char *)d + 4); }
-
-// How many attributes the item has.
-inline int attributeCount(item::description *d)
-{
-    int n = 0;
-    for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) != -1)
-            n++;
-    }
-    return n;
-}
-
-inline int attributeValue(item::description *d, int type)
-{
-    for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) == type)
-            return attributesOf(d)->value(i);
-    }
-    return 0;
-}
-
-// Stores the attribute in the slot that already holds `type`, else in the first free one. Returns whether there was one.
-inline bool setAttribute(item::description *d, int type, int value, int v1, int v2)
-{
-    for (int i = 0; i < 4; i++) {
-        if (attributesOf(d)->type(i) == -1 || attributesOf(d)->type(i) == type) {
-            attributesOf(d)->attributes[i].type = type;
-            attributesOf(d)->attributes[i].data[0] = value;
-            attributesOf(d)->attributes[i].data[1] = v1;
-            attributesOf(d)->attributes[i].data[2] = v2;
-            return true;
-        }
-    }
-    return false;
-}
-
-inline ItemPage *itemPage(int p, int page) { return &((ItemPages *)&player[p])->page[page]; }
 
 // Which of the two inventory screens the player has.
 inline int inventorySide(int p)
@@ -89,7 +31,7 @@ int shopItemSetAttributes(int p, int page, char *text, item::description *d)
     strcpy(name, text);
     int full = 0;
     if (strstr(text, "firedamage") || strstr(text, "colddamage")) {
-        if (attributeCount(&itemPage(p, page)->items[d->pad22]) >= 3)
+        if (attributeCount(&player[p].pages[page].slots[d->pad22]) >= 3)
             full = 1;
     }
     char *next = strchr(name, '+');
@@ -102,7 +44,7 @@ int shopItemSetAttributes(int p, int page, char *text, item::description *d)
             *next++ = 0;
         int v[3];
         memset(v, 0, sizeof(v));
-        item::description *into = &((ItemPages *)&player[p])->page[page].items[d->pad22];
+        item::description *into = &player[p].pages[page].slots[d->pad22];
         if (attributeCount(into) >= 4 || full) {
             if (netPlayerIsLocal(p))
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_butn_cantdo.anm"), 0, 1.0f);
@@ -194,7 +136,7 @@ int shopItemSetAttributes(int p, int page, char *text, item::description *d)
             type = 39;
         else if (sscanf(word, "requiredslashing%d", &v[0]))
             type = 40;
-        if (attributeValue(&((ItemPages *)&player[p])->page[page].items[d->pad22], type)) {
+        if (attributeValue(&player[p].pages[page].slots[d->pad22], type)) {
             if (netPlayerIsLocal(p))
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_butn_cantdo.anm"), 0, 1.0f);
             int side = inventorySide(p);
@@ -203,87 +145,87 @@ int shopItemSetAttributes(int p, int page, char *text, item::description *d)
             return 0;
         }
         if (sscanf(word, "damageincrease%d", &v[0]))
-            setAttribute(d, 35, v[0], 0, 0);
+            giveAttribute(d, 35, v[0], 0, 0);
         else if (sscanf(word, "stunresistance%d", &v[0]))
-            setAttribute(d, 30, v[0], 0, 0);
+            giveAttribute(d, 30, v[0], 0, 0);
         else if (sscanf(word, "critical%d", &v[0]))
-            setAttribute(d, 29, v[0], 0, 0);
+            giveAttribute(d, 29, v[0], 0, 0);
         else if (sscanf(word, "undeaddestroy%d", &v[0]))
-            setAttribute(d, 28, v[0], 0, 0);
+            giveAttribute(d, 28, v[0], 0, 0);
         else if (sscanf(word, "undeadbonus%d", &v[0]))
-            setAttribute(d, 27, v[0], 0, 0);
+            giveAttribute(d, 27, v[0], 0, 0);
         else if (sscanf(word, "bugexploder%d", &v[0]))
-            setAttribute(d, 26, v[0], 0, 0);
+            giveAttribute(d, 26, v[0], 0, 0);
         else if (sscanf(word, "bugzapper%d-%d", &v[0], &v[1]))
-            setAttribute(d, 25, v[0], v[1], 0);
+            giveAttribute(d, 25, v[0], v[1], 0);
         else if (sscanf(word, "firedamage%d-%d", &v[0], &v[1]))
-            setAttribute(d, 21, v[0], v[1], 0);
+            giveAttribute(d, 21, v[0], v[1], 0);
         else if (sscanf(word, "colddamage%d-%d", &v[0], &v[1]))
-            setAttribute(d, 22, v[0], v[1], 0);
+            giveAttribute(d, 22, v[0], v[1], 0);
         else if (sscanf(word, "shockdamage%d-%d", &v[0], &v[1]))
-            setAttribute(d, 24, v[0], v[1], 0);
+            giveAttribute(d, 24, v[0], v[1], 0);
         else if (sscanf(word, "poisondamage%d-%d", &v[0], &v[1]))
-            setAttribute(d, 23, v[0], v[1], 0);
+            giveAttribute(d, 23, v[0], v[1], 0);
         else if (sscanf(word, "attackspeed%d", &v[0]))
-            setAttribute(d, 20, v[0], 0, 0);
+            giveAttribute(d, 20, v[0], 0, 0);
         else if (sscanf(word, "requiredlevel%d", &v[0]))
-            setAttribute(d, 14, v[0], 0, 0);
+            giveAttribute(d, 14, v[0], 0, 0);
         else if (sscanf(word, "requiredstrength%d", &v[0]))
-            setAttribute(d, 15, v[0], 0, 0);
+            giveAttribute(d, 15, v[0], 0, 0);
         else if (sscanf(word, "requiredintelligence%d", &v[0]))
-            setAttribute(d, 16, v[0], 0, 0);
+            giveAttribute(d, 16, v[0], 0, 0);
         else if (sscanf(word, "requireddexterity%d", &v[0]))
-            setAttribute(d, 17, v[0], 0, 0);
+            giveAttribute(d, 17, v[0], 0, 0);
         else if (sscanf(word, "requiredstamina%d", &v[0]))
-            setAttribute(d, 18, v[0], 0, 0);
+            giveAttribute(d, 18, v[0], 0, 0);
         else if (sscanf(word, "requiredclass%d", &v[0]))
-            setAttribute(d, 19, v[0], 0, 0);
+            giveAttribute(d, 19, v[0], 0, 0);
         else if (sscanf(word, "armorbonus%d", &v[0]))
-            setAttribute(d, 13, v[0], 0, 0);
+            giveAttribute(d, 13, v[0], 0, 0);
         else if (sscanf(word, "healthregeneration%d", &v[0]))
-            setAttribute(d, 11, v[0], 0, 0);
+            giveAttribute(d, 11, v[0], 0, 0);
         else if (sscanf(word, "manaregeneration%d", &v[0]))
-            setAttribute(d, 12, v[0], 0, 0);
+            giveAttribute(d, 12, v[0], 0, 0);
         else if (sscanf(word, "healthbonus%d", &v[0]))
-            setAttribute(d, 5, v[0], 0, 0);
+            giveAttribute(d, 5, v[0], 0, 0);
         else if (sscanf(word, "manabonus%d", &v[0]))
-            setAttribute(d, 6, v[0], 0, 0);
+            giveAttribute(d, 6, v[0], 0, 0);
         else if (sscanf(word, "strengthbonus%d", &v[0]))
-            setAttribute(d, 7, v[0], 0, 0);
+            giveAttribute(d, 7, v[0], 0, 0);
         else if (sscanf(word, "intelligencebonus%d", &v[0]))
-            setAttribute(d, 8, v[0], 0, 0);
+            giveAttribute(d, 8, v[0], 0, 0);
         else if (sscanf(word, "dexteritybonus%d", &v[0]))
-            setAttribute(d, 9, v[0], 0, 0);
+            giveAttribute(d, 9, v[0], 0, 0);
         else if (sscanf(word, "staminabonus%d", &v[0]))
-            setAttribute(d, 10, v[0], 0, 0);
+            giveAttribute(d, 10, v[0], 0, 0);
         else if (sscanf(word, "resistfire%d", &v[0]))
-            setAttribute(d, 0, v[0], 0, 0);
+            giveAttribute(d, 0, v[0], 0, 0);
         else if (sscanf(word, "resistcold%d", &v[0]))
-            setAttribute(d, 1, v[0], 0, 0);
+            giveAttribute(d, 1, v[0], 0, 0);
         else if (sscanf(word, "resistpoison%d", &v[0]))
-            setAttribute(d, 2, v[0], 0, 0);
+            giveAttribute(d, 2, v[0], 0, 0);
         else if (sscanf(word, "resistdisease%d", &v[0]))
-            setAttribute(d, 3, v[0], 0, 0);
+            giveAttribute(d, 3, v[0], 0, 0);
         else if (sscanf(word, "resistmagic%d", &v[0]))
-            setAttribute(d, 4, v[0], 0, 0);
+            giveAttribute(d, 4, v[0], 0, 0);
         else if (sscanf(word, "poisonburst%d,%d", &v[0], &v[1]))
-            setAttribute(d, 33, v[0], v[1], 0);
+            giveAttribute(d, 33, v[0], v[1], 0);
         else if (sscanf(word, "fireburst%d,%d-%d", &v[0], &v[1], &v[2]))
-            setAttribute(d, 31, v[0], v[1], v[2]);
+            giveAttribute(d, 31, v[0], v[1], v[2]);
         else if (sscanf(word, "frostburst%d,%d-%d", &v[0], &v[1], &v[2]))
-            setAttribute(d, 32, v[0], v[1], v[2]);
+            giveAttribute(d, 32, v[0], v[1], v[2]);
         else if (sscanf(word, "lightningburst%d,%d-%d", &v[0], &v[1], &v[2]))
-            setAttribute(d, 34, v[0], v[1], v[2]);
+            giveAttribute(d, 34, v[0], v[1], v[2]);
         else if (sscanf(word, "weightmodifier%d", &v[0]))
-            setAttribute(d, 36, v[0], 0, 0);
+            giveAttribute(d, 36, v[0], 0, 0);
         else if (sscanf(word, "costmodifier%d", &v[0]))
-            setAttribute(d, 37, v[0], 0, 0);
+            giveAttribute(d, 37, v[0], 0, 0);
         else if (sscanf(word, "requiredblunt%d", &v[0]))
-            setAttribute(d, 39, v[0], 0, 0);
+            giveAttribute(d, 39, v[0], 0, 0);
         else if (sscanf(word, "requiredslashing%d", &v[0]))
-            setAttribute(d, 40, v[0], 0, 0);
+            giveAttribute(d, 40, v[0], 0, 0);
         else if (sscanf(word, "diseasedamage%d-%d", &v[0], &v[1]))
-            setAttribute(d, 38, v[0], v[1], 0);
+            giveAttribute(d, 38, v[0], v[1], 0);
     }
     return 1;
 }

@@ -1,64 +1,22 @@
 // SkillGroundPound (main/SkillGroundPound).
-#define GROUNDPOUNDEFFECT_CTOR  // the constructor in gameobject.h
+#include "skill.h"
 #include "player.h"
+#include "net.h"
 #include "vec.h"
 
 
 unsigned short *textGetString(char *name);
-void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
 
-struct PoundTarget {
-    char pad00[0x20];
-    int f20;                    // 0x20
-};
-
-struct PoundHolder {
-    PoundTarget *target;
-};
-
-struct PlayerSlot {
-    char pad0000[0x55C8];
-    PoundHolder *held[1];       // 0x55C8: indexed by the byte at 0x5C14
-    char pad55CC[0x5C14 - 0x55CC];
-    char heldIndex;             // 0x5C14
-    char padA[0x5C1E - 0x5C15];
-    char mode;                  // 0x5C1E
-    char pad5C1F[0x5DB0 - 0x5C1F];
-};
-extern PlayerSlot player[];
-
-
-// The quake animation's camera-shake keys.
-struct QuakeAnim {
-    char pad00[0x14];
-    float f14;                  // 0x14
-    char f18;                   // 0x18
-    char pad19[3];
-    float f1C;                  // 0x1C
-    char f20;                   // 0x20
-    char pad21[3];
-    float f24;                  // 0x24
-    char f28;                   // 0x28
-    char pad29[3];
-    float f2C;                  // 0x2C
-    char f30;                   // 0x30
-};
-
-class SkillGroundPound {
-public:
-    int canCast(Creature *c);
-    int cast(int rank, Creature *c, Point3 at, short heading);
-};
 
 int SkillGroundPound::canCast(Creature *c)
 {
     int ok = 1;
     if (c->flags & 0x40) {
-        PlayerSlot *p = &player[((Player *)c)->slot];
-        PoundHolder *h = p->held[p->heldIndex];
-        ok = p->mode == 2;
+        PlayerGold *p = &player[((Player *)c)->slot];
+        item::description *h = p->weaponSets[p->weaponSet];
+        ok = p->animSet == 2;
         if (h) {
-            if (h->target->f20 != 1)
+            if (h->entry->flags != 1)
                 ok = 0;
         }
         if (!ok)
@@ -68,19 +26,19 @@ int SkillGroundPound::canCast(Creature *c)
 }
 
 // Shakes the camera of a player caster and plays the pound sound on the caster.
-int SkillGroundPound::cast(int rank, Creature *c, Point3 at, short heading)
+Spell *SkillGroundPound::cast(int rank, Creature *c, Point3 at, short heading)
 {
     if (c->flags & 0x40) {
         ((Player *)c)->action = (PlayerState)10;
-        QuakeAnim *q = (QuakeAnim *)lumpFindResource((char *)c->resources->id, "dha_quake.anm");
-        q->f14 = 0.25f;
-        q->f18 = 1;
-        q->f1C = 0.5f;
-        q->f20 = 2;
-        q->f24 = 0.75f;
-        q->f28 = 4;
-        q->f2C = 1.4779720f;
-        q->f30 = 8;
+        AnimationHeader *q = (AnimationHeader *)lumpFindResource((char *)c->resources->id, "dha_quake.anm");
+        q->markers[0].time = 0.25f;
+        q->markers[0].bits = 1;
+        q->markers[1].time = 0.5f;
+        q->markers[1].bits = 2;
+        q->markers[2].time = 0.75f;
+        q->markers[2].bits = 4;
+        q->markers[3].time = 1.4779720f;
+        q->markers[3].bits = 8;
         animAddOneShot(&c->animation, (AnimationHeader *)q, 0.1f, 0.1f, 10);
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_bw_pound.anm"), (GameObject *)c, 1.0f);
     }
@@ -101,24 +59,24 @@ GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Cr
 {
     radius = 0.0f;
     heading = h;
-    f58 = skill;
-    f4D = n;
+    this->skill = skill;
+    rank = n;
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "hit_chnmail_bludg_hvy.anm"), (GameObject *)caster, 1.0f);
     if (caster)
-        listOnewayLink(&f98, (ListHead *)caster, caster);
-    f54 = 108.0f;
-    f4C = 0;
+        listOnewayLink(&source, (ListHead *)caster, caster);
+    glowRadius = 108.0f;
+    frame = 0;
     float depth;
     objectAddToRunList(this);
     pos.x = at.x + icos(heading) * 30.0f;
     pos.y = at.y + isin(heading) * 30.0f;
     float ground = worldFindHeight(world, pos, 6.0f);
-    f50 = fabs(ground - pos.z) >= 18.0;
+    small = fabs(ground - pos.z) >= 18.0;
     pos.z = ground;
-    f4F = worldCheckForWater(world, pos, 8.0f, &depth);
-    if (f4F)
-        f50 = 0;
-    if (f4F || f50)
+    inWater = worldCheckForWater(world, pos, 8.0f, &depth);
+    if (inWater)
+        small = 0;
+    if (inWater || small)
         lightDeactivate(&light);
     *(Point3 *)&light.x = pos + Point3(0.0f, 0.0f, 36.0f);
     lightUpdatePosition(&light);

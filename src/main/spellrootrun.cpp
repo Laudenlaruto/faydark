@@ -1,4 +1,5 @@
 // SpellRoot::run (unit main/SkillRoot), on its own: the spell is declared here by what it defines.
+#include "spells.h"
 #include "creature.h"
 #include "vec.h"
 #include "insphere.h"
@@ -14,15 +15,6 @@ void P_SetParticleSystemMatrix(int id, Matrix34 *m);
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 
 #include "skill.h"
-
-class SpellRoot : public Spell {
-public:
-    float age;                  // 0x18: seconds since the cast
-    int phase;                  // 0x1C: 0 casting, 1 holding
-    int length;                 // 0x20: seconds the root holds
-    int particles;              // 0x24: the particle system id
-    void run(Point3 p, short heading);
-};
 
 // A random number between -0.5 and 0.5.
 static inline float randomCentered(Spell *o) { return (int)o->eRand() * 0.0000152587890625f + -0.5f; }
@@ -52,7 +44,7 @@ void SpellRoot::run(Point3 p, short heading)
         }
         P_CloseParticleSystem(particles);
         if (age > 0.518994f) {
-            if ((int)(syncRand() % 100U) + 1 < skill->getRankValue(2, rank)) {
+            if ((int)(syncRand() % 100U) + 1 < skill->evaluateRampAtRank(2, rank)) {
                 Creature *c = ((Creature *)caster);
                 c->glow.r = c->glow.r2 = 4;
                 c->glow.g = c->glow.g2 = 0x5C;

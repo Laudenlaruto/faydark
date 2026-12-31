@@ -2,6 +2,8 @@
 #ifndef LIGHTSTRUCT_H
 #define LIGHTSTRUCT_H
 
+struct Point3;
+
 // A light; lights are kept in a 90x90 grid of intrusive lists (cells of 256 units, origin -0x2D00).
 struct Light {
     Light *next;                // 0x00

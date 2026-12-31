@@ -4,48 +4,7 @@
 #include "select.h"
 #include "gameobject.h"
 #include "lavatractor.h"
-
-class Camera {
-public:
-    char pad00[0x18];
-    Point3 lastTarget;          // 0x18
-    char pad24[0x34 - 0x24];
-    int mode;                   // 0x34
-    char pad38[0x54 - 0x38];
-    int toggle;                 // 0x54
-    char pad58[0x68 - 0x58];
-    short yaw;                  // 0x68
-    short pitch;                // 0x6A
-    short pitchAtLevel[16];     // 0x6C
-    float zoomDistance;         // 0x8C
-    char pad90[0xA4 - 0x90];
-    float maxHeight;            // 0xA4
-    char padA8[0xC8 - 0xA8];
-    float playerScale;          // 0xC8
-    char padCC[0x161 - 0xCC];
-    char targetNum;             // 0x161
-    char pad162[0x16C - 0x162];
-    char noTargetUpdates;       // 0x16C
-    char cutWasActive;          // 0x16D
-
-    void SetMode(int mode);
-    void SetCutWasActive();
-    void SetPitchAtLevel(int level, int p);
-    Point3 GetLastTarget();
-    void GetSaveFootPrint();
-    void Save(char *buf);
-    void SetYaw(int v);
-    void SetPitch(int v);
-    void SetMaxHeight(float v);
-    void SetNoTargetUpdates(int v);
-    int GetYaw();
-    int GetPitch();
-    float GetZoomDistance();
-    int GetToggle();
-    int GetMode();
-    int GetTargetNum();
-    void playerCountChanged();
-};
+#include "camera.h"
 
 void Camera::playerCountChanged() { playerScale = 1.0f; }
 
@@ -53,29 +12,29 @@ void Camera::SetCutWasActive() { cutWasActive = 5; }
 
 void Camera::SetPitchAtLevel(int level, int p)
 {
-    pitchAtLevel[level] = p;
-    if (level == toggle)
-        pitch = p;
+    levelPitch[level] = p;
+    if (level == zoomLevel)
+        curPitch = p;
 }
 
-Point3 Camera::GetLastTarget() { return lastTarget; }
+Point3 Camera::GetLastTarget() { return target; }
 
-void Camera::GetSaveFootPrint()
+int Camera::GetSaveFootPrint()
 {
     char buf[0x4000];
-    Save(buf);
+    return Save(buf);
 }
 
 void Camera::SetYaw(int v) { yaw = v; }
-void Camera::SetPitch(int v) { pitch = v; }
+void Camera::SetPitch(int v) { curPitch = v; }
 void Camera::SetMaxHeight(float v) { maxHeight = v; }
 void Camera::SetNoTargetUpdates(int v) { noTargetUpdates = v; }
-int Camera::GetYaw() { return yaw; }
-int Camera::GetPitch() { return pitch; }
-float Camera::GetZoomDistance() { return zoomDistance; }
-int Camera::GetToggle() { return toggle; }
+short Camera::GetYaw() { return yaw; }
+short Camera::GetPitch() { return curPitch; }
+float Camera::GetZoomDistance() { return zoomDist; }
+int Camera::GetToggle() { return zoomLevel; }
 int Camera::GetMode() { return mode; }
-int Camera::GetTargetNum() { return targetNum; }
+int Camera::GetTargetNum() { return netCamPlayer; }
 
 void FireBomblet::detach() { scorchCount = 0; }
 void FireBomblet::setHold(int v) { hold = v; }
@@ -155,7 +114,6 @@ extern "C" char *strcpy(char *, const char *);
 extern char playerSelectSoundLump[];    // the lump of the voices, by language
 extern char firstTime_00486D88;
 extern char language;
-extern Camera *gameCam;
 void hudResetFadeScreen(int a);
 int hudFadeScreen(int a);
 void lightPushSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level);

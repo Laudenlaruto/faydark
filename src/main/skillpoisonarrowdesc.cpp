@@ -6,9 +6,9 @@
 // The text about the skill at a rank.
 void SkillPoisonArrow::getRankDescription(unsigned short *buf, int level)
 {
-    int x = getRankValue(0, level);
-    int y = getRankValue(2, level);
-    int z = getRankValue(3, level);
+    int x = evaluateRampAtRank(0, level);
+    int y = evaluateRampAtRank(2, level);
+    int z = evaluateRampAtRank(3, level);
     if (y == 1)
         usprintf(buf, textGetString("poisonarrow_rankdesc1"), (float)x, (float)y, (float)z, 0, 0, 0, 0, 0);
     else

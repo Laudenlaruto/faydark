@@ -633,13 +633,6 @@ void MissileWeapon::msg_draw()
 
 #include "skill.h"
 
-// A player character, as far as the missile's collision needs it.
-class Player : public Creature {
-public:
-    int slot;                   // 0x3C0
-    void playerBlockSparks(int hit);
-};
-
 void P_DeleteTrail(int id);
 
 MissileWeapon::~MissileWeapon()

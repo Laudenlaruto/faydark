@@ -17,56 +17,22 @@ extern ParticleDef shockoffrostParticle1;
 extern ParticleDef shockoffrostParticle2;
 extern ParticleDef shockoffrostParticle3;
 
-#include "shockoffrost.h"
+#include "skillobjects.h"
 
-class FrostShard : public Projectile {
-public:
-    ListHead f54;               // 0x54: the owner's link
-    short f58;
-    char pad5A[0x60 - 0x5A];
-    Point3 vel;                 // 0x60
-    int stop;                   // 0x6C: frame it expires
-    int f70;
-    Skill *skill;               // 0x74
-    GameObject *target;         // 0x78
-
-    // A shard that flies along its heading at 350 a second for a second.
-    FrostShard(Point3 at, short h, int rank, GameObject *caster, Skill *sk, GameObject *tg) : Projectile(at, caster, 0)
-    {
-        if (caster)
-            listOnewayLink(&f54, (ListHead *)caster, caster);
-        f58 = rank;
-        heading = h;
-        vel = Point3(icos(heading) * 350.0f, isin(heading) * 350.0f, 0.0f);
-        stop = frameNm + 60;
-        skill = sk;
-        target = tg;
-        f70 = 0;
-        objectAddToRunList(this);
-    }
-    void msg_run();
-    void msg_collision(GameObject *other);
-    void msg_draw();
-};
-
-class FrostBoltSkill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual void vfn11();
-    virtual void vfn12();
-    virtual int getEffectValue(int index, int rank, void *caster);    // vtable slot 0x70
-};
+// A shard that flies along its heading at 350 a second for a second. Inlined here; its out-of-line copy is in frostshardctor.cpp.
+inline FrostShard::FrostShard(Point3 at, short h, int rank, GameObject *caster, Skill *sk, GameObject *tg) : Projectile(at, caster, 0)
+{
+    if (caster)
+        listOnewayLink(&source, (ListHead *)caster, caster);
+    this->rank = rank;
+    heading = h;
+    vel = Point3(icos(heading) * 350.0f, isin(heading) * 350.0f, 0.0f);
+    stop = frameNm + 60;
+    skill = sk;
+    target = tg;
+    hit = 0;
+    objectAddToRunList(this);
+}
 
 // Flies on with ice sparks around it. When it hits the ground, has hurt something and flies into something else, or its time is
 // over, it breaks into chunks of ice and as many shards as the skill's rank gives, which fly off where there is room.
@@ -122,7 +88,7 @@ void ShockOfFrost::msg_run()
     tilt -= 2000;
     int r = move(vel);
     if (r & 2) {
-        if (fC4)
+        if (hit)
             stop = 0;
     }
     if (r & 1)
@@ -139,7 +105,7 @@ void ShockOfFrost::msg_run()
                 c->initStuff(0x112);
             }
         }
-        int shards = ((FrostBoltSkill *)skill)->getEffectValue(1, rank, &f54);
+        int shards = skill->evaluateRampAtRank(1, rank, &source);
         for (int i = 0; i < shards; i++) {
             short way = heading + (int)(eRand() % 32767) - 0x4000;
             for (int k = 0; k < 10; k++) {
@@ -149,7 +115,7 @@ void ShockOfFrost::msg_run()
                     continue;
                 way = a;
             }
-            new (blockAlloc(0x7C)) FrostShard(pos, way, rank, (GameObject *)f54.first->object, skill, (GameObject *)fCC);
+            new (blockAlloc(sizeof(FrostShard))) FrostShard(pos, way, rank, (GameObject *)source.first->object, skill, last);
         }
         delete this;
     }

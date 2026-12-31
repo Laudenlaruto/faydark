@@ -121,7 +121,7 @@ Player::Player(Point3 at, short heading, int p, int cut)
     castDelay = 0;
     idling = 0;
     idleFrames = 0;
-    f46A = 0;
+    dropping = 0;
     shotKind = 0;
     shotSpell = 0;
     action = PLAYER_IDLE;
@@ -177,6 +177,6 @@ Player::Player(Point3 at, short heading, int p, int cut)
     playerRecomputeAbilityModifiers();
     for (int i = 0; i < 2; i++)
         memset(&player[slot].weaponEffect[i], 0, sizeof(player[slot].weaponEffect[i]));
-    player[slot].busyCountdown = 0;
+    player[slot].blank.busy = 0;
     enumerateAlivePlayers();
 }

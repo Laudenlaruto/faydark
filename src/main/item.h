@@ -102,18 +102,10 @@ namespace item {
         bool compareToItem(description *other);
     };
 
-    // An entry of a generated item list (0x48 bytes: the start of a description).
-    struct listEntry {
-        itemTableEntry *entry;  // 0x00
-        short quantity;         // 0x04
-        short pad06;
-        long long flags;        // 0x08
-        char pad10[0x38];
-    };
-
-    struct list {
-        listEntry items[64];
-        int count;              // 0x1200
+    // Items and how many there are: a page of the inventory, a list of the shop.
+    struct list {               // 0x1208 bytes
+        description slots[64];
+        int used;               // 0x1200
     };
 
     struct pic {

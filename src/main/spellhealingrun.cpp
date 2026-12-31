@@ -1,5 +1,5 @@
-// SpellHealing::run (unit main/SkillHealing), on its own: the spell is declared here by what it defines.
-#include "creature.h"
+// SpellHealing::run (unit main/SkillHealing).
+#include "player.h"
 #include "net.h"
 #include "vec.h"
 #include "insphere.h"
@@ -27,22 +27,14 @@ void P_SetParticleSystemMatrix(int id, Matrix34 *m);
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 Creature *netGetLocalObject(Creature *c);
 
-#include "skill.h"
-
-class SpellHealing : public Spell {
-public:
-    Creature *target;           // 0x18
-    float age;                  // 0x1C
-    float healPerFrame;         // 0x20
-    int particles;              // 0x24
-    void run(Point3 p, short heading);
-};
+#include "skillbase.h"
+#include "spells.h"
 
 // Heals every living player within the skill's range (the target by the per-frame amount, the others by a share of their
 // own maximum), tints them green for the first second, and rains particles from a sphere around the local player.
 void SpellHealing::run(Point3 p, short heading)
 {
-    int range = skill->getRankValue(1, rank) * 12;
+    int range = skill->evaluateRampAtRank(1, rank) * 12;
     int hit[4];
     int n = 0;
     Point3 v, pos;
@@ -55,7 +47,7 @@ void SpellHealing::run(Point3 p, short heading)
             if (player[hit[j]].creature == target)
                 player[hit[j]].hp += healPerFrame;
             else {
-                int pct = skill->getRankValue(2, rank);
+                int pct = skill->evaluateRampAtRank(2, rank);
                 player[hit[j]].hp += player[hit[j]].hpv.maxHp * 0.0166502f * percent(pct);
             }
         }
@@ -69,7 +61,7 @@ void SpellHealing::run(Point3 p, short heading)
     }
     int count = rank * 25;
     int base = 45;
-    Creature *local = netGetLocalObject((Creature *)caster);
+    Creature *local = netGetLocalObject(caster);
     P_OpenParticleSystem(particles);
     Matrix34 m;
     matMakeTransYaw(&m, local->pos + Point3(0.0f, 0.0f, 19.0f), frameNm * 0x5F);

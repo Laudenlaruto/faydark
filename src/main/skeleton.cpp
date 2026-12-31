@@ -199,7 +199,7 @@ void Skelight::initWeapon()
     switch ((int)fD0) {
     case 1:
         {
-            int base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+            int base = skills[13]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(&attack, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
         }
@@ -207,7 +207,7 @@ void Skelight::initWeapon()
         break;
     case 2:
         {
-            int base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+            int base = skills[14]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(&attack, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
         }
@@ -215,7 +215,7 @@ void Skelight::initWeapon()
         break;
     case 3:
         {
-            int base = ((SkillHead *)skills[12])->getPower(0, (int)worldDifficulty);
+            int base = skills[12]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
             setAttribute(&attack, 0x18, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
         }
@@ -248,14 +248,14 @@ void Skeleton::initType(bool flag)
             glowType = 3;
         } else if (f3C8 == 2 || f3C8 == 3) {
             {
-                int base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+                int base = skills[13]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
                 float range = (float)base * 0.2f;
                 setAttribute(d, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             }
             glowType = 2;
         } else {
             {
-                int base = ((SkillHead *)skills[12])->getPower(0, (int)worldDifficulty);
+                int base = skills[12]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
                 float range = (float)base * 0.2f;
                 setAttribute(d, 0x18, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             }
@@ -267,7 +267,7 @@ void Skeleton::initType(bool flag)
             glowType = 2;
         } else {
             {
-                int base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+                int base = skills[14]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
                 float range = (float)base * 0.2f;
                 setAttribute(d, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             }

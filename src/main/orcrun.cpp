@@ -1,7 +1,7 @@
 // Orc::msg_run (main/Orc), on its own.
 #define ORC_RUN                 // its declaration in monsters.h
 #include "monsters.h"
-#include "poisonrain.h"
+#include "skillobjects.h"
 #include "vec.h"
 
 void *blockAlloc(int size);
@@ -18,33 +18,6 @@ inline float distance2(const Point3 &a, const Point3 &b)
     float dy = a.y - b.y;
     return sqrtf(dx * dx + dy * dy);
 }
-
-// The arrows of the ranger skills, by what is used.
-class ColdArrowProjectile {
-public:
-    char pad00[0xB0];
-    ColdArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class ExplodeArrowProjectile {
-public:
-    char pad00[0x74];
-    ExplodeArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class FireArrowProjectile {
-public:
-    char pad00[0xB0];
-    FireArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class PoisonArrowProjectile {
-public:
-    char pad00[0xB0];
-    PoisonArrowProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
-class MultiFireProjectile {
-public:
-    char pad00[0x78];
-    MultiFireProjectile(Point3 at, short heading, GameObject *caster, int power, Skill *skill);
-};
 
 // The skill, as far as msg_run reads it: the vptr sits at 0x60.
 // f45C is the kind of orc: 0 and 1 follow a commander, 2 and 3 (f46C) command, 4 has a bow, 5 casts (calls back somebody dead that he sees, else

@@ -1,6 +1,4 @@
 // Unit main/playSoundForDlg: dialog state accessors.
-#define CAMERA_METHODS
-#define CAMERA_SWOOP
 #include "gameobject.h"
 #include "pad.h"
 

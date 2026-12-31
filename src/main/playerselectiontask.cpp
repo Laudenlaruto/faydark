@@ -1,21 +1,14 @@
 // playerSelectionTask (unit main/playerSelectionStart): one frame of the character selection screen: the camera's walk along the ten characters,
 // their looks, the ability points, the name, the change to the next player, and the panel with the texts of each step.
-#define CAMERA_MODE
 #include "gameobject.h"
 #include "net.h"
 #include "math3d.h"
 #include "select.h"
+#include "pad.h"
 
-struct PadRec {                 // 0x58 bytes
-    char pad00[8];
-    int held;                   // 0x08
-    int pressed;                // 0x0C
-    int repeated;               // 0x10: pressed, and again while held
-    char pad14[0x58 - 0x14];
-};
 struct Font;
 
-extern PadRec pad[];
+extern struct pad pad[];
 extern Camera *gameCam;
 extern Creature *targetObjs[];
 extern char *npcLumpName;
@@ -260,12 +253,12 @@ void playerSelectionTask(void)
         } else if (flareDelta_00486D44 == 0.0f) {
             if (hermiteTime == 0.0f) {
                 hermDeltaScale = 1.0f;
-                if (playerSelectInfo[curPlayer].target < 9 && (pad[curPlayer].held & 0x802000)) {
+                if (playerSelectInfo[curPlayer].target < 9 && (pad[curPlayer].buttons & 0x802000)) {
                     delta = 0.054f;
                     charDelta = 1;
                     initPosition(playerSelectInfo[curPlayer].target, playerSelectInfo[curPlayer].target + 1);
                     engineSetBlur(73);
-                } else if (playerSelectInfo[curPlayer].target && (pad[curPlayer].held & 0x408000)) {
+                } else if (playerSelectInfo[curPlayer].target && (pad[curPlayer].buttons & 0x408000)) {
                     delta = 0.054f;
                     charDelta = -1;
                     engineSetBlur(73);
@@ -362,11 +355,11 @@ void playerSelectionTask(void)
                 flareDelta_00486D44 = -0.077f;
                 START_ANIM(who, "%s_intro4.anm", 0.3f, 6);
                 PLAY("menu_main_back.anm");
-            } else if ((pad[curPlayer].repeated & 0x101000) && curSlider) {
+            } else if ((pad[curPlayer].repeat & 0x101000) && curSlider) {
                 otherHermiteTime = 0.0f;
                 curSlider--;
                 PLAY("menu_main_accept.anm");
-            } else if ((pad[curPlayer].repeated & 0x204000) && curSlider < maxSlider - 1) {
+            } else if ((pad[curPlayer].repeat & 0x204000) && curSlider < maxSlider - 1) {
                 otherHermiteTime = 0.0f;
                 curSlider++;
                 PLAY("menu_main_accept.anm");
@@ -440,17 +433,17 @@ void playerSelectionTask(void)
                 newMode = 2;
                 flareDelta_00486D44 = -0.077f;
                 PLAY("menu_main_back.anm");
-            } else if ((pad[curPlayer].repeated & 0x101000) && curStat) {
+            } else if ((pad[curPlayer].repeat & 0x101000) && curStat) {
                 curStat--;
                 PLAY("menu_main_accept.anm");
-            } else if ((pad[curPlayer].repeated & 0x204000) && curStat < 3) {
+            } else if ((pad[curPlayer].repeat & 0x204000) && curStat < 3) {
                 curStat++;
                 PLAY("menu_main_accept.anm");
-            } else if ((pad[curPlayer].repeated & 0x802000) && statAllocation && playerSelectInfo[curPlayer].extra[curStat] < 100) {
+            } else if ((pad[curPlayer].repeat & 0x802000) && statAllocation && playerSelectInfo[curPlayer].extra[curStat] < 100) {
                 playerSelectInfo[curPlayer].extra[curStat]++;
                 statAllocation--;
                 PLAY("menu_main_toggle.anm");
-            } else if ((pad[curPlayer].repeated & 0x408000) && playerSelectInfo[curPlayer].extra[curStat] > abilityTable[TARGET.armor][curStat]) {
+            } else if ((pad[curPlayer].repeat & 0x408000) && playerSelectInfo[curPlayer].extra[curStat] > abilityTable[TARGET.armor][curStat]) {
                 playerSelectInfo[curPlayer].extra[curStat]--;
                 statAllocation++;
                 PLAY("menu_main_toggle.anm");

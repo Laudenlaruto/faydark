@@ -10,9 +10,4 @@ ParticleDef candleParticle(128, 96, 26, 152, 119, 55, 1, 47, 2.6f, 0.47f, 0.14f,
 
 extern AnimationState8 animState asm("animState_007CCAD8");
 AnimationState8 animState;
-struct ShopList {               // as item::list, whose places have no constructor in item.h
-    item::description items[64];
-    int used;
-    int pad;
-};
-ShopList shopList[3];
+item::list shopList[3];

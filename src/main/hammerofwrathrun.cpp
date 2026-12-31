@@ -1,5 +1,5 @@
-// HammerOfWrath::msg_run (unit main/SkillHammerOfWrath), on its own: the HammerOfWrath object is declared only as far as this
-// uses it.
+// HammerOfWrath::msg_run (unit main/SkillHammerOfWrath), on its own.
+#include "skillobjects.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "player.h"
@@ -11,43 +11,6 @@ float isin(int a);
 int iatan2(float y, float x);
 extern int frameNm;
 extern signed char cutMode;
-
-class HammerSkill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-};
-
-class HammerOfWrath : public GameObject {
-public:
-    ListHead owner;             // 0x4C: who called it
-    ListHead target;            // 0x50: whom it fights
-    item::description weapon;   // 0x58
-    int timer;                  // 0xA0: frames in the state
-    int rank;                   // 0xA4
-    int lifetime;               // 0xA8
-    float yaw;                  // 0xAC
-    float pitch;                // 0xB0
-    float roll;                 // 0xB4
-    float yawSpeed;             // 0xB8
-    float pitchSpeed;           // 0xBC
-    float rollSpeed;            // 0xC0
-    HammerSkill *skill;         // 0xC4
-    int state;                  // 0xC8: 0 hovers by its owner, 1 aims, 2 charges, 3 strikes, 4 whirls
-    Point3 vel;                 // 0xCC
-    Point3 spot;                // 0xD8: where it is drawn to
-    void msg_run();
-};
 
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
@@ -114,7 +77,7 @@ void HammerOfWrath::msg_run()
             timer = 0;
         } else if (best) {
             listOnewayLink(&target, (ListHead *)best, best);
-            if (!cutMode && randf(this) * 100.0f < skill->getRankValue(2, rank)) {
+            if (!cutMode && randf(this) * 100.0f < skill->evaluateRampAtRank(2, rank)) {
                 state = 4;
                 timer = 0;
             } else {
@@ -164,7 +127,7 @@ void HammerOfWrath::msg_run()
         way *= 1.0f / sqrtf(dot(way, way));
         vel = way * dot(way, vel);
         if (distanceSq(spot, pos) < 576.0f) {
-            gameAttackResolver(enemy, this, skill->getRankValue(0, rank), 40000.0f, 0, 0, 0, 0x104, &weapon, false);
+            gameAttackResolver(enemy, this, skill->evaluateRampAtRank(0, rank), 40000.0f, 0, 0, 0, 0x104, &weapon, false);
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hammer_hit.anm"), this, 1.0f);
             state = 3;
             timer = 0;
@@ -196,7 +159,7 @@ void HammerOfWrath::msg_run()
         if (timer > 41)
             pitchGoal = 0.0f;
         if (timer == 47) {
-            float damage = skill->getRankValue(0, rank);
+            float damage = skill->evaluateRampAtRank(0, rank);
             gameAttackResolver(enemy, this, damage, damage + damage * randf(this) * 0.2f, 300000, 0, 0, 0x101, &weapon, false);
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hammer_hit.anm"), this, 1.0f);
         }
@@ -232,7 +195,7 @@ void HammerOfWrath::msg_run()
                 }
             }
             if (best) {
-                float damage = skill->getRankValue(0, rank);
+                float damage = skill->evaluateRampAtRank(0, rank);
                 gameAttackResolver(best, this, damage, damage + damage * randf(this) * 0.2f, 3000, 0, 0, 0x101, &weapon, false);
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hammer_hit.anm"), this, 1.0f);
             }

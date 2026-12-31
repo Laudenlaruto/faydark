@@ -1,5 +1,4 @@
 // Unit main/JumpGate.
-#define CAMERA_METHODS
 #define JUMPGATE_RUN
 #include "gameobject.h"
 #include "net.h"

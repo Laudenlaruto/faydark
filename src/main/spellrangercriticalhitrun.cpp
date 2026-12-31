@@ -1,7 +1,9 @@
-// SpellRangerCriticalHit::run (unit main/SkillRangerCriticalHit), on its own: the spell is declared here by what it defines.
+// SpellRangerCriticalHit::run (unit main/SkillRangerCriticalHit).
+#include "spells.h"
 #include "creature.h"
 #include "vec.h"
 #include "light.h"
+#include "net.h"
 #include "insphere.h"
 
 // A copy of a, scaled.
@@ -16,14 +18,6 @@ static inline float distance(const Point3 &a, const Point3 &b)
 }
 
 extern int frameNm;
-struct PlayerGold;
-// One slot of the global player[] array, as far as the spell reads it.
-struct PlayerSlot {
-    char pad00[0x5570];
-    Creature *creature;         // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern PlayerSlot player[];
 extern int nmPlayersAlive;
 extern int playersAlive[];
 extern ParticleDef aura_008D8470;
@@ -35,15 +29,6 @@ void lightUpdatePosition(Light *l);
 Creature *netGetLocalObject(Creature *c);
 
 #include "skill.h"
-
-class SpellRangerCriticalHit : public Spell {
-public:
-    float age;                  // 0x18
-    Light light;                // 0x1C
-    int particles;              // 0x58
-    void run(Point3 p, short heading);
-    void runEffect(Creature *c);
-};
 
 // The aura's pulse: the caster's light follows it, a ring of particles of the skill's range spins around the local player,
 // and every other living player inside that range gets the effect too.
@@ -59,7 +44,7 @@ void SpellRangerCriticalHit::run(Point3 p, short heading)
     lightUpdatePosition(&light);
     Point3 v, pos;
     int r = rank;
-    int range = skill->getRankValue(1, rank) * 12;
+    int range = skill->evaluateRampAtRank(1, rank) * 12;
     Creature *local = netGetLocalObject((Creature *)caster);
     P_OpenParticleSystem(particles);
     Matrix34 m;

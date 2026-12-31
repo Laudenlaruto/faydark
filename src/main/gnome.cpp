@@ -333,7 +333,7 @@ void Gnome::msg_run()
 }
 
 // Whether the game camera is following the players.
-static inline bool cameraFollows() { return gameCam->f34 == 1; }
+static inline bool cameraFollows() { return gameCam->mode == 1; }
 
 // Draws the gnome, then a bobbing exclamation mark over its head while its script says so.
 void Gnome::msg_draw()

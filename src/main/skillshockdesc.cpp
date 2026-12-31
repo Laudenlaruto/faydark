@@ -6,9 +6,9 @@
 // The text about the skill at a rank.
 void SkillShock::getRankDescription(unsigned short *buf, int level)
 {
-    int n = getRankValue(1, level) + 1;
+    int n = evaluateRampAtRank(1, level) + 1;
     int lo, hi;
-    getRange(0.2f, 0, level, 0, &lo, &hi);
+    getRampDamage(0, level, 0.2f, 0, &lo, &hi);
     if (n >= 2)
         usprintf(buf, textGetString("shock_rankdesc2"), (float)lo, (float)hi, (float)n, 0, 0, 0, 0, 0);
     else

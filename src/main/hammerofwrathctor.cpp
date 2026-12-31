@@ -1,5 +1,5 @@
-// HammerOfWrath::HammerOfWrath (unit main/SkillHammerOfWrath), on its own: the HammerOfWrath object is declared only as
-// far as its constructor uses it (the frost hammer's item description at 0x58, its rank at 0xA4, how long it lasts at 0xA8).
+// HammerOfWrath::HammerOfWrath (unit main/SkillHammerOfWrath), on its own.
+#include "skillobjects.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "list.h"
@@ -9,30 +9,12 @@ extern unsigned char wrathHammerCount;
 
 #include "skill.h"
 
-class HammerOfWrath : public GameObject {
-public:
-    ListHead f4C;               // 0x4C
-    ListHead f50;               // 0x50
-    item::description weapon;   // 0x58
-    int padA0;
-    int rank;                   // 0xA4
-    int lifetime;               // 0xA8
-    char padAC[0xB4 - 0xAC];
-    float fB4;
-    char padB8[0xC4 - 0xB8];
-    Skill *skill;         // 0xC4
-    char padC8[0xD8 - 0xC8];
-    Point3 start;               // 0xD8
-    virtual ~HammerOfWrath();
-    HammerOfWrath(Point3 at, short heading, GameObject *caster, int rank, Skill *skill);
-};
-
 // A warhammer of frost that falls where it was cast; the rank picks how hard it hits and the skill how long it lasts.
 HammerOfWrath::HammerOfWrath(Point3 at, short h, GameObject *caster, int r, Skill *sk) : GameObject(at, 0, 0)
 {
     heading = h;
     if (caster)
-        listOnewayLink(&f4C, (ListHead *)caster, caster);
+        listOnewayLink(&owner, (ListHead *)caster, caster);
     rank = r;
     switch (r) {
     case 0:
@@ -55,10 +37,10 @@ HammerOfWrath::HammerOfWrath(Point3 at, short h, GameObject *caster, int r, Skil
     flags |= 1;
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hammer.anm"), this, 1.0f);
-    fB4 = 16384.0f;
-    start = pos;
+    roll = 16384.0f;
+    spot = pos;
     skill = sk;
-    lifetime = sk->getRankValue(1, rank) * 60;
+    lifetime = sk->evaluateRampAtRank(1, rank) * 60;
     wrathHammerCount++;
 }
 

@@ -1,4 +1,5 @@
 #include "net.h"
+#include "savegame.h"
 
 // From the end, for copies whose areas may overlap.
 inline void MC_ByteCopyBack(void *d, void *s, int n)
@@ -12,19 +13,6 @@ inline void MC_ByteCopy(void *d, void *s, int n)
     for (int i = 0; i < n; i++)
         ((char *)d)[i] = ((char *)s)[i];
 }
-
-struct PackRec {
-    char name[0x14];
-    int size;
-};
-struct SaveTail {               // the end of a save: which levels it holds, then their data
-    PackRec rec[26];
-    char data[4];
-};
-struct GameState {              // a script variable
-    char name[0x20];
-    char value[4];
-};
 
 extern char ramSlot[];
 extern char D_00839850[];

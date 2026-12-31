@@ -1,16 +1,10 @@
 // asyncLoadGame (unit main/convertPointersToIndicies): the memory card state machine behind loading a saved game: configure, browse,
 // fade out, read the slot into the texture cache buffer, copy it to the RAM slot, load it and fade back in.
-struct DirEnt {                 // a save on the card
-    unsigned long long created;
-    unsigned long long changed;
-    char pad10[0x10];
-    char name[0x20];            // 0x20
-};
+#include "pad.h"
+#include "savegame.h"
+
 struct SlotBuf {
     char b[0xB29C8];
-};
-struct PadRec {
-    int pad[22];
 };
 
 extern int ranConfig;
@@ -35,9 +29,9 @@ extern int padBackButton;
 extern int padBackButtonFontChar;
 extern SlotBuf *localBuffer_1170 asm("localBuffer.1170");
 extern int oldClearColor_1171 asm("oldClearColor.1171");
-extern PadRec netLocalPad[];
-extern DirEnt sortedDir[];
-extern DirEnt quickLoadStamp;
+extern struct pad netLocalPad[];
+extern sceMcTblGetDir sortedDir[];
+extern sceMcTblGetDir quickLoadStamp;
 extern SlotBuf ramSlot;
 extern char loadName[];
 extern unsigned short hudFooterUni[];
@@ -192,7 +186,7 @@ again:
         usprintf(hudFooterUni, textGetString("MemcardBack"), (float)padBackButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
         memcardTitle(title);
         hudShowMsg(title, textGetString("MemcardCantLoad"), hudFooterUni, 0x80, 0, 0);
-        if (netLocalPad[whichPad].pad[3] & padBackButton) {
+        if (netLocalPad[whichPad].pressed & padBackButton) {
             if (frontEndWasRunning != 0)
                 gameBailFromGameLoop = 1;
             actionCoolOff = 0xF;

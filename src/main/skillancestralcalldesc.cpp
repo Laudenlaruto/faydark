@@ -6,10 +6,10 @@
 // The text about the skill at a rank.
 void SkillAncestralCall::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
-    int b = getRankValue(1, level);
-    int c = getRankValue(2, level);
-    int d = getRankValue(3, level);
+    int a = evaluateRampAtRank(0, level);
+    int b = evaluateRampAtRank(1, level);
+    int c = evaluateRampAtRank(2, level);
+    int d = evaluateRampAtRank(3, level);
     if (d)
         usprintf(buf, textGetString("ancestralcall_rankdesc2"), (float)a, (float)b, (float)c, (float)d, 0, 0, 0, 0);
     else    // d is 0 here; retail reuses (float)d for every unused argument

@@ -1,4 +1,5 @@
 // SpellHarmTouch::attack (unit main/SkillHarmTouch), on its own.
+#include "spells.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "particle.h"
@@ -7,12 +8,6 @@
 
 void *blockAlloc(int size);
 extern ParticleDef harm1, harm2;
-
-class SpellHarmTouch : public Spell {
-public:
-    float left;                 // 0x18: seconds the glow lasts
-    void attack(GameObject *target, int *least, int *most);
-};
 
 inline float randf(Spell *s) { return (float)(int)s->eRand() * 0.0000152587890625f; }
 
@@ -51,9 +46,9 @@ void SpellHarmTouch::attack(GameObject *target, int *least, int *most)
             away *= 0.137f;
             P_AddParticle(&harm2, &at, &away, 0.0f);
         }
-        new (blockAlloc(0xBC)) LightEffect(c->pos + Point3(0.0f, 0.0f, 73.0f), 83.0f, 218.0f, 73.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 216.0f, 60.0f, 0.5f,
+        new (blockAlloc(sizeof(LightEffect))) LightEffect(c->pos + Point3(0.0f, 0.0f, 73.0f), 83.0f, 218.0f, 73.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 216.0f, 60.0f, 0.5f,
                                            0.365995f);
-        *least = skill->getCasterValue(0, rank, caster);
+        *least = skill->evaluateRampAtRank(0, rank, caster);
         *most = *least + (int)(*least * 0.2f * randf(this));
         delete this;
     }

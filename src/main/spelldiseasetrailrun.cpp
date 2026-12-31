@@ -1,70 +1,27 @@
 // SpellDiseaseTrail::run (unit main/SkillDiseaseTrail), on its own: retail has DiseaseTrail's constructor inlined in it (see
 // spelldiseasetrailctor.cpp).
-#define Spell CreatureSpell
+#include "skillobjects.h"
+#include "spells.h"
 #include "gameobject.h"
-#undef Spell
 #include "insphere.h"
 #include "particle.h"
 #include "vec.h"
 
-class Spell {
-public:
-    char spRank;                // 0x00
-    ListHead spList;            // 0x04
-    void *spSkill;              // 0x08
-    GameObject *caster;         // 0x0C
-    int spRand;                 // 0x10
-    unsigned int eRand();
-    Spell(int r, GameObject *c, void *s);
-    virtual ~Spell();
-    virtual void run(Point3 p, short heading);
-    virtual void draw();
-};
-
-void objectAddToRunList(GameObject *o);
 extern ParticleDef diseaseTrailParticle1, diseaseTrailParticle2, diseaseTrailParticle3;
-
-// A stand-in with the one virtual used.
-class Skill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);
-};
-
-class DiseaseTrail : public GameObject {
-public:
-    Point3 f4C;
-    int f58;
-    ListHead f5C;
-    int rank;                   // 0x60
-    Skill *skill;               // 0x64
-    DiseaseTrail(int rank, Point3 pos, Point3 dir, GameObject *owner, Skill *skill);
-    void msg_run();
-};
 
 inline DiseaseTrail::DiseaseTrail(int r, Point3 p, Point3 dir, GameObject *owner, Skill *s) : GameObject(p, 0, 0)
 {
     flags |= 0x4421F;
     if (owner)
-        listOnewayLink(&f5C, (ListHead *)owner, owner);
+        listOnewayLink(&source, (ListHead *)owner, owner);
     skill = s;
     rank = r;
     pos = p;
     radius = 33.0f;
     height = 36.0f;
     objectUpdateInGrid(this);
-    f4C = dir;
-    f58 = frameNm + skill->getRankValue(1, rank) * 60;
+    end = dir;
+    endFrame = frameNm + skill->evaluateRampAtRank(1, rank) * 60;
     objectAddToRunList(this);
 }
 
@@ -73,17 +30,6 @@ void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned
 
 // Marks the end of the trail; switched off. Inferred from the stack frame like the one in firestormrun.cpp.
 static const int debugAreas = 0;
-
-class SpellDiseaseTrail : public Spell {
-public:
-    ListHead trail;            // 0x18
-    Point3 at;                  // 0x1C
-    int pad28;
-    float end;                  // 0x2C: frameNm + 180 when it was made
-    SpellDiseaseTrail(Point3 at, int rank, Creature *caster, Skill *skill);
-    virtual ~SpellDiseaseTrail();
-    void run(Point3 p, short heading);
-};
 
 inline float distanceSq(const Point3 &a, const Point3 &b)
 {
@@ -138,7 +84,7 @@ void SpellDiseaseTrail::run(Point3 p, short heading)
         }
         if (sqrtf(distanceSq(at, p)) > 36.0f && (p.x - at.x) * (p.x - at.x) + (p.y - at.y) * (p.y - at.y) > 1024.189f) {
             listDestroy(&trail);
-            DiseaseTrail *t = new (blockAlloc(sizeof(DiseaseTrail))) DiseaseTrail(spRank, at, p, caster, (Skill *)spSkill);
+            DiseaseTrail *t = new (blockAlloc(sizeof(DiseaseTrail))) DiseaseTrail(rank, at, p, caster, skill);
             if (t)
                 listOnewayLink(&trail, (ListHead *)t, t);
             at = p;

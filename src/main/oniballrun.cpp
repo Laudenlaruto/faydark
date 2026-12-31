@@ -3,24 +3,13 @@
 #define PROPS_RUN               // the props' declarations in gameobject.h
 #include "gameobject.h"
 #include "light.h"
+#include "playergold.h"
+#include "pad.h"
 
-struct PlayerSlot {
-    char pad0000[0xAC];
-    float hp;                   // 0xAC
-    char pad00B0[0x5570 - 0xB0];
-    GameObject *creature;       // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern PlayerSlot player[];
 extern int nmPlayersAlive;
 extern int playersAlive[4];
 extern int blockButton[];
-struct PadState {
-    int pad00[2];
-    int buttons;                     // 0x08
-    int pad0C[0x58 / 4 - 3];
-};
-extern PadState pad[];
+extern struct pad pad[];
 extern ParticleDef oniRedParticle;
 extern ParticleDef oniBlueParticle;
 int playerGetSkillRank(int who, int skill);
@@ -86,7 +75,7 @@ void OniBall::msg_run()
     if (!homing)
         velocity = Point3(icos(heading) * 60.0f, isin(heading) * 60.0f, 50.0f);
     Point3 zero(0.0f, 0.0f, 0.0f);
-    if ((signed char)givesMana == 0)
+    if (givesMana == 0)
         P_AddParticle(&oniRedParticle, &pos, &zero, 0.0f);
     else
         P_AddParticle(&oniBlueParticle, &pos, &zero, 0.0f);

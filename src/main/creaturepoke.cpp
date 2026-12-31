@@ -2,13 +2,8 @@
 // changed with almost every new name in creature.h (8 bytes longer), which kept members out of that header.
 
 #include "creature.h"
+#include "playergold.h"
 
-struct PlayerSlot {             // one entry of player[] (0x5DB0 bytes)
-    char pad0000[0x5570];
-    GameObject *object;         // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern PlayerSlot player[];
 
 extern int activePlayer;
 int gameSomeoneInShop();
@@ -25,7 +20,7 @@ void Creature::msg_poke(int who)
 {
     if (!hasDialog)
         return;
-    if (!player[who].object)
+    if (!player[who].creature)
         return;
     if (findTagInt("shop", 0) && gameSomeoneInShop()) {
         if (netPlayerIsLocal(who))
@@ -35,7 +30,7 @@ void Creature::msg_poke(int who)
     Point3 d;
     Point3 face;
     Point3 *pf = &face;
-    Point3 &pp = player[who].object->pos;
+    Point3 &pp = player[who].creature->pos;
     Point3 *me = &pos;
     float dx = pp.x - me->x;
     float dy = pp.y - me->y;

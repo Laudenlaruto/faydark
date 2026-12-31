@@ -1,17 +1,8 @@
 // runEffect of SpellCriticalHit and SpellRangerCriticalHit (units main/SkillCriticalHit, main/SkillRangerCriticalHit).
 // Like skillcancast.cpp it includes creature.h, which owns Spell, so the spells are declared here by the one method
 // they define.
+#include "spells.h"
 #include "creature.h"
-
-class SpellCriticalHit : public Spell {
-public:
-    void runEffect(Creature *c);
-};
-
-class SpellRangerCriticalHit : public Spell {
-public:
-    void runEffect(Creature *c);
-};
 
 // Tints the caster's glow dark blue.
 void SpellCriticalHit::runEffect(Creature *c)

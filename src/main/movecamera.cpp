@@ -1,6 +1,5 @@
 // moveCamera (unit main/playerSelectionStart): one frame of the camera move between two selection positions: the hermite blend of the
 // camera position, the interpolated scene light and the yaw and pitch of the game camera.
-#define CAMERA_METHODS
 #include "net.h"
 #include "math3d.h"
 #include "vec.h"

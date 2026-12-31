@@ -1,5 +1,6 @@
 // SpellPlanarSteelEffect::run (unit main/SpellPlanarSteelEffect), on its own: the spell's layout as
 // spellplanarsteeleffectctor.cpp has it.
+#include "spells.h"
 #include "player.h"
 #include "gameobject.h"
 #include "insphere.h"
@@ -16,17 +17,6 @@ extern ParticleDef planarsteeleffectParticle1;
 extern ParticleDef planarsteeleffectParticle2;
 extern ParticleDef planarsteeleffectParticle3;
 extern ParticleDef planarsteeleffectParticle5;
-
-class SpellPlanarSteelEffect : public Spell {
-public:
-    short angle[2];             // 0x18: where the two orbs are
-    short height;               // 0x1C: of the orbs; they sink
-    int burst;                  // 0x20: they have reached the ground
-    int endFrame;               // 0x24
-    char pad28[8];
-    Light light;                // 0x30
-    void run(Point3 p, short heading);
-};
 
 template <class T> inline float randf(T *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 

@@ -1,4 +1,5 @@
 // DiseaseTrail::msg_run (unit main/SkillDiseaseTrail), on its own: the trail and its skill are declared here as far as it reads them.
+#include "skillobjects.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "vec.h"
@@ -11,17 +12,6 @@ extern ParticleDef diseaseTrailParticle2;
 extern ParticleDef diseaseTrailParticle3;
 
 #include "skill.h"
-
-class DiseaseTrail : public GameObject {
-public:
-    Point3 f4C;
-    int f58;
-    ListHead f5C;
-    int rank;                   // 0x60
-    Skill *skill;               // 0x64
-    DiseaseTrail(int rank, Point3 pos, Point3 dir, GameObject *owner, Skill *skill);
-    void msg_run();
-};
 
 void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0, unsigned char r1,
             unsigned char g1, unsigned char b1, unsigned char a1, float w);
@@ -39,10 +29,10 @@ static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.
 // gone once it has hurt something.
 void DiseaseTrail::msg_run()
 {
-    if (frameNm < f58) {
+    if (frameNm < endFrame) {
         for (int i = 0; i < 1; i++) {
             float t = random01(this);
-            Point3 at(pos.x * t + f4C.x * (1.0f - t), pos.y * t + f4C.y * (1.0f - t), pos.z * t + f4C.z * (1.0f - t));
+            Point3 at(pos.x * t + end.x * (1.0f - t), pos.y * t + end.y * (1.0f - t), pos.z * t + end.z * (1.0f - t));
             Point3 off;
             inSphere(this, &off);
             at += times(off, 10.0f);
@@ -53,7 +43,7 @@ void DiseaseTrail::msg_run()
         }
         for (int i = 0; i < 1; i++) {
             float t = random01(this);
-            Point3 at(pos.x * t + f4C.x * (1.0f - t), pos.y * t + f4C.y * (1.0f - t), pos.z * t + f4C.z * (1.0f - t));
+            Point3 at(pos.x * t + end.x * (1.0f - t), pos.y * t + end.y * (1.0f - t), pos.z * t + end.z * (1.0f - t));
             Point3 off;
             inSphere(this, &off);
             at += times(off, 10.0f);
@@ -64,7 +54,7 @@ void DiseaseTrail::msg_run()
         }
         for (int i = 0; i < 2; i++) {
             float t = random01(this);
-            Point3 at(pos.x * t + f4C.x * (1.0f - t), pos.y * t + f4C.y * (1.0f - t), pos.z * t + f4C.z * (1.0f - t));
+            Point3 at(pos.x * t + end.x * (1.0f - t), pos.y * t + end.y * (1.0f - t), pos.z * t + end.z * (1.0f - t));
             Point3 off;
             inSphere(this, &off);
             at += times(off, 10.0f);
@@ -94,12 +84,12 @@ void DiseaseTrail::msg_run()
                 GameObject *o = found[i];
                 if ((o->flags & 0x28) == 0x20) {
                     GameObject *owner = 0;
-                    if (f5C.first) {
-                        owner = (GameObject *)f5C.first->object;
+                    if (source.first) {
+                        owner = (GameObject *)source.first->object;
                         if (!((Creature *)owner)->isEnemy(o))
                             continue;
                     }
-                    int value = skill->getRankValue(0, rank);
+                    int value = skill->evaluateRampAtRank(0, rank);
                     item::description weapon;
                     setAttribute(&weapon, 38, value, value, 0);
                     gameAttackResolver(o, owner, (float)value, (float)value + (float)value * random01(this) * 0.2f, 100000, 0, 0, 0x40, &weapon, false);

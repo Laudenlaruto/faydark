@@ -210,7 +210,7 @@ extern "C" char *strstr(const char *, const char *);
 void MC_SaveCheckPoint(int a, int b, int c);
 
 // Whether the game camera is following the players.
-static inline bool cameraFollows() { return gameCam->f34 == 1; }
+static inline bool cameraFollows() { return gameCam->mode == 1; }
 
 // Once a frame: advances the save progress timer and the play clock, and counts the auto check point countdown down.
 void mcHeartBeatRun(void)

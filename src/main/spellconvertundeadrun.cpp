@@ -1,4 +1,6 @@
 // SpellConvertUndead::run (unit main/SkillConvertUndead), on its own: the constructor's file declares the creatures by hand.
+#include "skillbase.h"
+#include "spells.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "particle.h"
@@ -14,33 +16,6 @@ void P_CloseParticleSystem(int id);
 unsigned short *textGetString(char *name);
 extern ParticleDef convertP asm("convertP_008D6BE0");    // static in the unit
 
-// The skill, as far as run reads it: the vptr sits at 0x60.
-struct ConvertSkill {
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-};
-
-class SpellConvertUndead : public Spell {
-public:
-    ListHead victims;           // 0x18
-    int particles[20];          // 0x1C: a particle system for each of them
-    int startFrame;             // 0x6C
-    unsigned short angle;       // 0x70
-    float time;                 // 0x74: how long it lasts already
-    virtual ~SpellConvertUndead();
-    virtual void run(Point3 p, short heading);
-};
-
 // To the nearest int.
 #define ROUND(x) ((x) >= 0.0f ? (int)((x) + 0.5f) : (x) < 0.0f ? (int)((x) - 0.5f) : 0)
 
@@ -50,7 +25,7 @@ void SpellConvertUndead::run(Point3 p, short heading)
     int decide;
     int chance = 0;
     Point3 at, vel, dir;
-    float frames = ((ConvertSkill *)skill)->getRankValue(1, rank) * 60;
+    float frames = skill->evaluateRampAtRank(1, rank) * 60;
     time += 0.12998167f;
     angle += 0x10BB;
     dir.x = icos((short)angle);
@@ -59,7 +34,7 @@ void SpellConvertUndead::run(Point3 p, short heading)
     dir *= 0.5f;
     decide = time > 4.0f;
     if (decide)
-        chance = ((ConvertSkill *)skill)->getRankValue(2, rank);
+        chance = skill->evaluateRampAtRank(2, rank);
     int i = 0;
     for (ListNode *n = victims.first; n; n = n->next) {
         Creature *c = (Creature *)n->object;
@@ -79,7 +54,7 @@ void SpellConvertUndead::run(Point3 p, short heading)
                 c->flags64 |= 0x400000;
                 c->charm((int)frames);
             } else if (big) {
-                new (blockAlloc(0x98)) FlyingText(c->pos, 0, 0, 0, 0, 0, textGetString("resist"));
+                new (blockAlloc(sizeof(FlyingText))) FlyingText(c->pos, 0, 0, 0, 0, 0, textGetString("resist"));
             }
         } else {
             Matrix34 m;

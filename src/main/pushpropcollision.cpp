@@ -13,11 +13,11 @@ void PushPhysicsProp::msg_collision(GameObject *other)
 {
     if (other->flags & 0x40) {
         Player *player = (Player *)other;
-        float len = 1.0f / sqrtf(player->walkX * player->walkX + player->walkY * player->walkY);
-        Point3 dir(player->walkX * len, player->walkY * len, 0.0f);
+        float len = 1.0f / sqrtf(player->walkVel.x * player->walkVel.x + player->walkVel.y * player->walkVel.y);
+        Point3 dir(player->walkVel.x * len, player->walkVel.y * len, 0.0f);
         if (body.vel.x * dir.x + body.vel.y * dir.y < 1.0f) {
-            body.vel.x += player->walkX * 0.01f;
-            body.vel.y += player->walkY * 0.01f;
+            body.vel.x += player->walkVel.x * 0.01f;
+            body.vel.y += player->walkVel.y * 0.01f;
         }
         Point3 lo(pos.x - radius, pos.y - radius, -10000.0f);
         Point3 hi(pos.x + radius, pos.y + radius, 10000.0f);

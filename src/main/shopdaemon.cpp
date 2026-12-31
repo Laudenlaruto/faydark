@@ -41,19 +41,6 @@ void shopDrawItemBitmapGlow(_texture *tex, int x, int y);
 extern int shopRunning;
 
 extern int shopMouseDecay[2];
-struct ItemPage {               // a page of the inventory or a list of the shop: the items and how many there are
-    item::description items[64];
-    int count;                  // 0x1200
-    int pad;
-};
-struct GridPage {               // one page of a screen's item grid: 9 columns of 75 cells
-    item::description cell[9][75];
-};
-struct PlayerPages {             // the start of a PlayerGold, its inventory pages as the item lists they are
-    char pad000[0x148];
-    ItemPage pages[3];          // 0x148
-};
-typedef item::description ItemGrid[3][9][75];      // a screen's item grid: a page for each category, 9 columns of 75 cells
 extern int sellMode[4];
 extern int gameNoDraw;
 extern int gameControlPaused;
@@ -221,9 +208,9 @@ void msgShopBuy(char who, item::description *item)
     item::description *found = 0;
     item::list *list = shopList;
     for (int l = 0; l < 3; l++, list++) {
-        for (int i = 0; i < list->count; i++) {
-            if (((item::description *)list->items)[i].compareToItem(item))
-                found = &((item::description *)list->items)[i];
+        for (int i = 0; i < list->used; i++) {
+            if (list->slots[i].compareToItem(item))
+                found = &list->slots[i];
         }
     }
     if (found) {
@@ -593,11 +580,11 @@ ShopDaemon::ShopDaemon(Point3 pos) : GameObject(pos, 0, 0)
     lastRestock = frameNm;
     objectAddToRunList(this);
     item::list *list = shopList;
-    item::create("arrows", (item::description *)list->items, -1, 0);
-    list->count = 1;
+    item::create("arrows", list->slots, -1, 0);
+    list->used = 1;
     list += 2;
-    item::create("healingpotion", (item::description *)list->items, -1, 0);
-    list->count = 1;
+    item::create("healingpotion", list->slots, -1, 0);
+    list->used = 1;
     shopRestock();
 }
 
@@ -618,7 +605,7 @@ void shopRestock(void)
 {
     int gold = player[0].gold;
     item::list *list = &shopList[0];
-    list->count = 1;
+    list->used = 1;
     for (int i = 0; i < 5; i++)
         item::createUniqueRandom(list, gold / 2, i, 0);
     for (int i = 0; i < 5; i++)
@@ -626,7 +613,7 @@ void shopRestock(void)
     for (int i = 0; i < 5; i++)
         item::createUniqueRandom(list, gold * 2, i, 0);
     list = &shopList[1];
-    list->count = 0;
+    list->used = 0;
     for (int i = 0; i < 5; i++)
         item::createUniqueRandom(list, gold / 2, i, 1);
     for (int i = 0; i < 5; i++)
@@ -634,7 +621,7 @@ void shopRestock(void)
     for (int i = 0; i < 5; i++)
         item::createUniqueRandom(list, gold * 2, i, 1);
     list = &shopList[2];
-    list->count = 1;
+    list->used = 1;
     for (int i = 0; i < 5; i++)
         item::createUniqueRandom(list, gold / 2, i, 2);
     for (int i = 0; i < 5; i++)
@@ -750,9 +737,9 @@ void doHelpfulMessage(int p, int who, screenStruct *s, int mode, int showHint, i
             } else if (mode == 1) {
                 usprintf(text, textGetString("SellBack"), (float)infoButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
             } else if (mode == 2) {
-                ItemPage *page = &((PlayerPages *)&player[who])->pages[s->tab];
+                ItemPage *page = &player[who].pages[s->tab];
                 if (item) {
-                    item = &page->items[item->pad22];
+                    item = &page->slots[item->pad22];
                     if (itemEquipped(who, item)) {
                         usprintf(text, textGetString("UnequipDropBack"), (float)equipButtonFontChar, (float)dropButtonFontChar, (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     } else if (item->entry->flags2 & (1LL << 41)) {
@@ -803,13 +790,13 @@ void shopUnpackToGrid(int p, int screen, int fromShop)
     if (p < 0)
         return;
     for (int pg = 0; pg < 3; pg++) {
-        ItemPage *list = &((PlayerPages *)&player[p])->pages[pg];
-        GridPage *grid = &((GridPage (*)[3])invGrid)[screen][pg];
+        ItemPage *list = &player[p].pages[pg];
+        GridPage *grid = &((ItemGrid *)invGrid)[screen][pg];
         if (fromShop) {
-            grid = &((GridPage (*)[3])shopGrid)[screen][pg];
-            list = (ItemPage *)&shopList[pg];
+            grid = &((ItemGrid *)shopGrid)[screen][pg];
+            list = &shopList[pg];
         }
-        int count = list->count;
+        int count = list->used;
         for (int row = 0; row < 75; row++) {
             for (int col = 0; col < 9; col++) {
                 grid->cell[col][row].pad22 = 0;
@@ -821,8 +808,8 @@ void shopUnpackToGrid(int p, int screen, int fromShop)
             int ch = 34;
             int width, height;
 
-            item::getPicSize(player[p].texIndex, &list->items[i], &width, &height);
-            list->items[i].pad22 = i;
+            item::getPicSize(player[p].texIndex, &list->slots[i], &width, &height);
+            list->slots[i].pad22 = i;
             int cols = width / cw + 1;
             int rows = (height - 6) / ch + 1;
             int row, col, fits;
@@ -846,8 +833,8 @@ void shopUnpackToGrid(int p, int screen, int fromShop)
             if (fits) {
                 for (int r = 0; r < rows; r++) {
                     for (int c = 0; c < cols; c++) {
-                        if (&list->items[i]) {      // retail does test the address (0x1b70f0)
-                            grid->cell[col + c][row + r] = list->items[i];
+                        if (&list->slots[i]) {      // retail does test the address (0x1b70f0)
+                            grid->cell[col + c][row + r] = list->slots[i];
                             grid->cell[col + c][row + r].pad22 = i;
                         }
                     }
@@ -865,16 +852,16 @@ void shopPackToList(int screen, int fromShop)
     int p = shop[screen].player;
     for (int i = 0; i < 64; i++) {
         for (int pg = 0; pg < 3; pg++)
-            ((PlayerPages *)&player[p])->pages[pg].items[i].entry = 0;
+            player[p].pages[pg].slots[i].entry = 0;
     }
     for (int pg = 0; pg < 3; pg++) {
-        ItemPage *list = &((PlayerPages *)&player[p])->pages[pg];
-        item::description (*grid)[75] = ((ItemGrid *)invGrid)[screen][pg];
+        ItemPage *list = &player[p].pages[pg];
+        item::description (*grid)[75] = ((ItemGrid *)invGrid)[screen][pg].cell;
         if (fromShop) {
-            grid = ((ItemGrid *)shopGrid)[screen][pg];
-            list = (ItemPage *)&shopList[pg];
+            grid = ((ItemGrid *)shopGrid)[screen][pg].cell;
+            list = &shopList[pg];
         }
-        list->count = 0;
+        list->used = 0;
         for (int row = 0; row < 75; row++) {
             for (int col = 0; col < 9; col++) {
                 item::description *d = &grid[col][row];
@@ -972,11 +959,11 @@ void shopDrawItemBitmap(int column, screenStruct *s, float y, item::description 
 {
     int x0, y0, x1, y1;
     int owner = s->player;
-    ItemPage *list = &((PlayerPages *)&player[owner])->pages[s->tab];
-    GridPage *grid = &((GridPage (*)[3])invGrid)[column][s->tab];
+    ItemPage *list = &player[owner].pages[s->tab];
+    GridPage *grid = &((ItemGrid *)invGrid)[column][s->tab];
     if (inv) {
-        list = (ItemPage *)&shopList[s->tab];
-        grid = &((GridPage (*)[3])shopGrid)[column][s->tab];
+        list = &shopList[s->tab];
+        grid = &((ItemGrid *)shopGrid)[column][s->tab];
     }
     int w = 0x20;
     int h = 0x22;
@@ -1046,7 +1033,7 @@ void shopDrawItemBitmap(int column, screenStruct *s, float y, item::description 
         }
         int px = s->x + (dx + off) + 0xF;
         int py = dy + (int)(y - 30.0f);
-        if (!itemEquipped(owner, &list->items[grid->cell[col][row].pad22])) {
+        if (!itemEquipped(owner, &list->slots[grid->cell[col][row].pad22])) {
             int status = inventoryCheckWieldingStatus(owner, d);
             if (first) {
                 if (status)
@@ -1185,9 +1172,9 @@ void shopInventoryGridDraw(int p, int inv, int column, screenStruct *s)
             for (int c = 0; c < 9; c++) {
                 item::description *d;
                 if (inv == 0)
-                    d = &((GridPage (*)[3])shopGrid)[column][s->tab].cell[c][row];
+                    d = &((ItemGrid *)shopGrid)[column][s->tab].cell[c][row];
                 else
-                    d = &((GridPage (*)[3])invGrid)[column][s->tab].cell[c][row];
+                    d = &((ItemGrid *)invGrid)[column][s->tab].cell[c][row];
                 y = (float)(-(rcursor->height >> 1) - visible + buySellVertSpacing * row + 0x8C);
                 y -= (float)s->scroll;
                 if (y < 475.0f && y > -50.0f) {

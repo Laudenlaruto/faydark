@@ -1,4 +1,5 @@
-// HolyBolt::msg_draw (unit main/SkillDismissUndead), on its own: the bolt is declared only as far as its draw uses it.
+// HolyBolt::msg_draw (unit main/SkillDismissUndead), on its own.
+#include "gameobject.h"
 #include "creature.h"
 #include "item.h"
 #include "resource.h"
@@ -10,15 +11,6 @@ extern char D_00486500[];       // "fx.lmp", as a name: written out it lands beh
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 void lightResetOptionalParams();
 void matRot(Matrix34 *m, int axis, short ang);
-
-class HolyBolt {
-public:
-    char pad00[0x10];
-    Point3 pos;                 // 0x10
-    char pad1C[0x38 - 0x1C];
-    short heading;              // 0x38
-    void msg_draw();
-};
 
 // Draws the spinning skull with its halo and a bluish ambient light.
 void HolyBolt::msg_draw()
