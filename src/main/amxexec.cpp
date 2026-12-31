@@ -1,10 +1,11 @@
 // amx_Exec (unit main/amx_BrowseRelocate), on its own.
+#include "../ptrint.h"
 #include "amx.h"
 #include "../stdarg.h"
 
 extern int amx_LittleEndian;
-extern "C" void *memcpy(void *to, const void *from, unsigned int size);
-extern "C" int memcmp(const void *a, const void *b, unsigned int size);
+extern "C" void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
+extern "C" int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 
 // A cell of the data, by its offset.
 #define CELL(at) *(int *)(data + (at))
@@ -55,7 +56,7 @@ extern "C" int amx_Exec(__amx *amx, int *result, int index, int count, va_list p
     int i;
 
     if (!amx) {
-        *result = (int)labels;
+        *result = (ptrint)labels;
         return 0;
     }
     if (!amx->callback)
@@ -269,7 +270,7 @@ op_lctrl:
         pri = frm;
         break;
     case 6:
-        pri = (int)cip - (int)code;
+        pri = (ptrint)cip - (ptrint)code;
         break;
     }
     NEXT();

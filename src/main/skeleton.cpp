@@ -1,4 +1,5 @@
 // Unit main/Skeleton.
+#include "../ptrint.h"
 #include "monsters.h"
 extern GameObject::resourceMap skeletonResMap[];    // the weapon, shield and helmet models of the skeletons (up here: Skeleton::setState's
                                                     // code depends on how much text comes before this name)
@@ -194,7 +195,7 @@ void Skelight::initWeapon()
 {
     glowType = 0;
     clearAttributes(&attack);
-    switch ((int)fD0) {
+    switch ((ptrint)fD0) {
     case 1:
         {
             int base = skills[13]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
@@ -240,7 +241,7 @@ void Skeleton::initType(bool flag)
         homeRadius = 1000.0f;
     item::description *d = &attack;
     clearAttributes(d);
-    switch ((int)fD0) {
+    switch ((ptrint)fD0) {
     case 1:
         if (f3C8 == 4) {
             glowType = 3;

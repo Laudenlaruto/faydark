@@ -1,7 +1,7 @@
 // What the user types into the registration pages: checks of names, addresses and dates.
 
 extern "C" {
-unsigned int strlen(const char *s);
+__SIZE_TYPE__ strlen(const char *s);
 int sprintf(char *text, const char *format, ...);
 }
 

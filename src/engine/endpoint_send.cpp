@@ -7,7 +7,7 @@ extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
 void _uassert_set_location(const char *filename, int lineno);
 void _uassertf(int right, const char *format, ...);
-void *malloc(unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
 }
 void vtree_init(vtree_t *tree, int node_offset, compare_t compare, int key_offset);

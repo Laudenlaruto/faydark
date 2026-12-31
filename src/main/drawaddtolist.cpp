@@ -1,5 +1,6 @@
 // Unit main/drawAddToList: the draw record lists (two buffers of 2048 records, eight list heads each).
 #define TEXTURE_WIDTH           // _texture::bufferWidth in texture.h
+#include "../ptrint.h"
 #include "texture.h"
 
 struct _drawRecord {
@@ -28,7 +29,7 @@ _drawRecord *drawAddToList(void *tag, int slot, _texture *tex, _drawRecord *afte
         tex = 0;
     rec->flags = flags;
     rec->texture = tex;
-    rec->tag = (unsigned int)tag & 0x0FFFFFFF;
+    rec->tag = (uptrint)tag & 0x0FFFFFFF;
     _drawRecord *prev;
     if (tex) {
         if (tex->drawFrame == drawFrameNm) {
@@ -115,7 +116,7 @@ extern unsigned long long vifDmaList[2 * 256];
 struct DmaChain {
     unsigned long long *cur;        // 0x00: where the next tag goes
     unsigned long long *open;       // 0x04: the last tag that data can still be added to
-    void start(unsigned long long *p) { cur = (unsigned long long *)((unsigned int)p | 0x30000000); }
+    void start(unsigned long long *p) { cur = (unsigned long long *)((uptrint)p | 0x30000000); }
     void call(int addr, int irq)
     {
         cur[0] = (irq << 16) | ((unsigned long long)addr << 32) | 0x50000000;
@@ -208,11 +209,11 @@ int reloadDMA(int cause)
     if (channelBusy & 4) {
         int pos = 0;
         if (!(texTypes & 2)) {
-            pos = (int)(*D2_ASR0 - ((texDmaListFlip ^ 1) << 11) - (int)texDmaList) >> 4;
+            pos = (int)(*D2_ASR0 - ((texDmaListFlip ^ 1) << 11) - (ptrint)texDmaList) >> 4;
             pos--;
         }
         if (!(texTypes & 1)) {
-            pos = (int)(*D2_TADR - ((texDmaListFlip ^ 1) << 11) - (int)texDmaList) >> 4;
+            pos = (int)(*D2_TADR - ((texDmaListFlip ^ 1) << 11) - (ptrint)texDmaList) >> 4;
             pos--;
         }
         if (pos > 0 && pos < 16) {
@@ -222,7 +223,7 @@ int reloadDMA(int cause)
         }
     }
     if (channelBusy & 2) {
-        int pos = (int)(*D1_ASR0 - ((vifDmaListFlip ^ 1) << 11) - (int)vifDmaList) >> 4;
+        int pos = (int)(*D1_ASR0 - ((vifDmaListFlip ^ 1) << 11) - (ptrint)vifDmaList) >> 4;
         pos--;
         if (pos > 0 && pos < 16) {
             for (int n = pos - preVif; drDone != drDraw && n > 0; n--) {
@@ -266,7 +267,7 @@ int reloadDMA(int cause)
                 if (!tex->flag18) {
                     if (!i && !(channelBusy & 2) && drDraw == drTexLoaded) {
                         flushing = 1;
-                        *D1_TADR = (unsigned int)endTagVU1;
+                        *D1_TADR = (uptrint)endTagVU1;
                         asm volatile("sync");
                         *D1_CHCR = 0x145;
                         channelBusy |= 2;
@@ -278,7 +279,7 @@ int reloadDMA(int cause)
                     unsigned int data = UNCACHED(tex->data);
                     *(short *)(data + 0x24) = tex->flag18;
                     *(short *)(data + 0x484) = tex->flag18 + 4;
-                    dma.call((int)tex->data, i);
+                    dma.call((ptrint)tex->data, i);
                     texTypes |= 1;
                 } else {
                     unsigned int data = UNCACHED(tex->tableAt);
@@ -300,7 +301,7 @@ int reloadDMA(int cause)
         }
         if (first != dma.cur) {
             dma.end();
-            *D2_TADR = (unsigned int)first & 0x0FFFFFFF;
+            *D2_TADR = (uptrint)first & 0x0FFFFFFF;
             asm volatile("sync");
             *D2_CHCR = 0x105;
             preTex = 0;
@@ -311,7 +312,7 @@ int reloadDMA(int cause)
     if (~(channelBusy | channelDone) & 2) {
         if (!drDone) {
             donesNeeded++;
-            *D1_TADR = (unsigned int)endTagVU1;
+            *D1_TADR = (uptrint)endTagVU1;
             asm volatile("sync");
             *D1_CHCR = 0x145;
             channelDone |= 2;
@@ -346,7 +347,7 @@ int reloadDMA(int cause)
         }
         if (first != dma.cur) {
             dma.end();
-            *D1_TADR = (unsigned int)first & 0x0FFFFFFF;
+            *D1_TADR = (uptrint)first & 0x0FFFFFFF;
             asm volatile("sync");
             *D1_CHCR = 0x145;
             preVif = 0;
@@ -403,7 +404,7 @@ struct DmaCursor {
     }
 };
 
-extern "C" void *memset(void *p, int c, unsigned int n);
+extern "C" void *memset(void *p, int c, __SIZE_TYPE__ n);
 extern "C" int CreateSema(SemaParam *p);
 
 void drawInit()
@@ -415,7 +416,7 @@ void drawInit()
     d->base = d->cur;
     d->addFinish(0x11000000, 2);
     char *q = (char *)d->cur;
-    while (((unsigned int)q & 0xF) != 0)
+    while (((uptrint)q & 0xF) != 0)
         *q++ = 0;
     d->cur = (unsigned int *)q;
     *(unsigned long long *)dma.base = (((unsigned long long *)d->cur - (unsigned long long *)dma.base) - 2 >> 1) | 0x10000000;

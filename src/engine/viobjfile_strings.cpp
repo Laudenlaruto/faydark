@@ -2,7 +2,7 @@
 #include "vifile.h"
 #include "viobjfile.h"
 
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 
 extern int VIEndian[];
 void VIBufferSwap(int size, unsigned char *data);

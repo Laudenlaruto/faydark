@@ -6,7 +6,7 @@ enum { MESSAGE_TYPE_SYSTEM = 249, MESSAGE_TYPE_DISCONNECT = 253, MESSAGE_TYPE_CO
 
 extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
-int memcmp(const void *a, const void *b, unsigned int size);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 void free(void *p);
 void *__wrap_malloc(unsigned int size);
 }

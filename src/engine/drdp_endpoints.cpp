@@ -2,8 +2,8 @@
 #include "drdptypes.h"
 
 extern "C" {
-void *malloc(unsigned int size);
-int memcmp(const void *a, const void *b, unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 }
 void *vtree_lookup(const vtree_t *tree, const void *key);
 void vtree_insert(vtree_t *tree, void *item);

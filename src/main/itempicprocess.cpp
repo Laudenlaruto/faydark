@@ -1,4 +1,5 @@
 // item::picProcess (main/item), on its own.
+#include "../ptrint.h"
 #include "gameobject.h"
 #include "creature.h"
 
@@ -15,7 +16,7 @@ void item::picProcess()
         int cur = picInProgress;
         picTexture *t = (picTexture *)picList[cur].texture;
         *t = *(picTexture *)picLoadBuffer;
-        char *from = picLoadBuffer + (int)t->data;
+        char *from = picLoadBuffer + (ptrint)t->data;
         picList[cur].lastUsed = drawFrameNm;
         int left = t->qwc;
         int *link = 0;
@@ -42,7 +43,7 @@ void item::picProcess()
             n++;
             int *block = (int *)picBuffer[i];
             if (link)
-                *link = (int)block;
+                *link = (ptrint)block;
             else
                 t->firstBlock = block;
             if (!left)

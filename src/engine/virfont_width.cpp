@@ -1,11 +1,12 @@
 // VIRFont: how wide a character is, the slots of its cache, and the size of its data.
 
+#include "../ptrint.h"
 #include "visurface.h"
 #include "viraster_class.h"
 #include "virfont.h"
 #include "viraster_types.h"
 
-extern "C" void *memcpy(void *to, const void *from, unsigned int size);
+extern "C" void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 
 // The index of a character of the font (they are in order), or -1: the one in virfont_findchar.cpp again,
 // which retail expands here.
@@ -125,7 +126,7 @@ int VIRFont::CalcDataSize(unsigned char *widths)
 {
     chars = 0;
     slots = (Slot *)(maxChars * sizeof(Char));
-    size = (int)slots + maxSlots * sizeof(Slot);
+    size = (ptrint)slots + maxSlots * sizeof(Slot);
     bits = (unsigned char *)size;
     for (int i = 0; i < maxChars; i++) {
         int bytes;

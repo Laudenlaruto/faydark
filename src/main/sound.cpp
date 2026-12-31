@@ -1,4 +1,5 @@
 // Unit main/soundFlushCommandBuffer: streams, channels and the command queue of the IOP sound driver.
+#include "../ptrint.h"
 #include "resource.h"
 #define SOUND_CONST_VALUE
 #include "sound.h"
@@ -6,10 +7,10 @@
 #include "animationstate.h"
 #include "math3d.h"
 
-extern "C" void *memset(void *p, int c, unsigned int n);
+extern "C" void *memset(void *p, int c, __SIZE_TYPE__ n);
 extern "C" char *strcpy(char *dest, const char *src);
-extern "C" unsigned int strlen(const char *s);
-extern "C" int strncmp(const char *a, const char *b, unsigned int n);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
+extern "C" int strncmp(const char *a, const char *b, __SIZE_TYPE__ n);
 
 void pan(Point3 at, float near, float far, float *left, float *right);
 void soundChangeVolume(int id, float left, float right);
@@ -57,10 +58,10 @@ void soundChangeVolume(int id, float left, float right)
         left = right = (left + right) * 0.5f;
     int rightRaw = (int)(right * 16383.0f);
     int leftRaw = (int)(left * 16383.0f);
-    int r = rightRaw <? 0x3FFF;
-    int l = leftRaw <? 0x3FFF;
-    l = l >? 0;
-    r = r >? 0;
+    int r = LESSER(rightRaw, 0x3FFF);
+    int l = LESSER(leftRaw, 0x3FFF);
+    l = GREATER(l, 0);
+    r = GREATER(r, 0);
     soundSetParam(channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1), l);
     soundSetParam(channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1) | 0x100, r);
 }
@@ -356,11 +357,11 @@ void soundInit(float volume)
     }
     if (batchIopBuffer)
         __assert("sound.cc", 0x517, "!batchIopBuffer", getRa());
-    batchIopBuffer = (int)sceSifAllocIopHeap(0x1000);
+    batchIopBuffer = (ptrint)sceSifAllocIopHeap(0x1000);
     scePrintf("c\n");
     if (IOPbuffer)
         __assert("sound.cc", 0x51D, "!IOPbuffer", getRa());
-    IOPbuffer = (int)sceSifAllocIopHeap(0x1000);
+    IOPbuffer = (ptrint)sceSifAllocIopHeap(0x1000);
     scePrintf("d\n");
     sceSifInitRpc(0);
     scePrintf("e\n");
@@ -597,11 +598,11 @@ void soundSetAudioEffect(int mode, int depthL, int depthR, int delay, int feedba
             vag->spuAddr = 0x5000;
     }
     EffectAttr *attr = (EffectAttr *)memAlloc(sizeof(EffectAttr), (char *)D_004859B0);
-    mode = (mode >? 0) <? 9;
-    depthL = (depthL >? -0x8000) <? 0x7FFF;
-    depthR = (depthR >? -0x8000) <? 0x7FFF;
-    delay = (delay >? 0) <? 0x7F;
-    feedback = (feedback >? 0) <? 0x7F;
+    mode = LESSER(GREATER(mode, 0), 9);
+    depthL = LESSER(GREATER(depthL, -0x8000), 0x7FFF);
+    depthR = LESSER(GREATER(depthR, -0x8000), 0x7FFF);
+    delay = LESSER(GREATER(delay, 0), 0x7F);
+    feedback = LESSER(GREATER(feedback, 0), 0x7F);
     attr->mode = mode;
     attr->depthL = depthL;
     attr->depthR = depthR;
@@ -663,7 +664,7 @@ void soundSetAudioEffect(int mode, int depthL, int depthR, int delay, int feedba
     sceSifCallRpc(gCd, 0xC0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
 }
 
-extern "C" void *memcpy(void *dest, const void *src, unsigned int n);
+extern "C" void *memcpy(void *dest, const void *src, __SIZE_TYPE__ n);
 void soundError(char *msg);
 extern const char D_004859B8[];     // "0"
 
@@ -683,7 +684,7 @@ void transferVAG(_vagHeader *vag, int addr)
     FlushCache(0);
     int left = (vag->soundBytes + 0x3F) & ~0x3F;
     while (left > 0) {
-        int n = left <? 0x1000;
+        int n = LESSER(left, 0x1000);
         if (sceSdTransToIOP(p, IOPbuffer, n, 1) == -1)
             soundError("Failed to transfer to IOP.");
         p += n;
@@ -1029,12 +1030,12 @@ void runScreaming(void)
         room -= 0x800;
         if (room < size >> 1)
             continue;
-        room = room <? size - write;
+        room = LESSER(room, size - write);
         room &= ~0x7FF;
         if (room <= 0)
             continue;
         if (s->used && s->active > 0 && cdCheckForFileInCurrentLayer((char *)s)) {
-            room = room <? s->active;
+            room = LESSER(room, s->active);
             cdLoadAsyncIOP((char *)s, s->iopBuffer + write, &loadDone, (room + 0x7FF) & ~0x7FF,
                            s->filePos);
             loadInProgress = 1;
@@ -1047,7 +1048,7 @@ void runScreaming(void)
         }
         if (!(s->mask & 1) && s->count > 0 && s->part[0].name[0]
             && s->part[0].left > 0 && cdCheckForFileInCurrentLayer(s->part[0].name)) {
-            room = room <? s->part[0].left;
+            room = LESSER(room, s->part[0].left);
             cdLoadAsyncIOP(s->part[0].name, s->iopBuffer + write, &loadDone, (room + 0x7FF) & ~0x7FF,
                            s->part[0].filePos);
             s->part[0].filePos += room;
@@ -1132,7 +1133,7 @@ void soundRestore(bool all)
         }
         int bytes = total < maxSize ? total : maxSize;
         scePrintf("tot=%d maxSize=%d\n", total, maxSize);
-        int buffer = (int)sceSifAllocIopHeap(bytes);
+        int buffer = (ptrint)sceSifAllocIopHeap(bytes);
         if (!buffer)
             __assert("sound.cc", 0x4CE, "buffer", getRa());
         if (streamAllocation[allocations])
@@ -1216,7 +1217,7 @@ int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float
     int channel = findChannel();
     if (channel == -1)
         return -1;
-    int pitch = ((int)(vag->pitch * rate) >? 0) <? 0x3FFF;
+    int pitch = LESSER(GREATER((int)(vag->pitch * rate), 0), 0x3FFF);
     channelInfo[channel].flags = 4;
     int core = channelVoiceInfo[channel].core;
     int voice = channelVoiceInfo[channel].voice;

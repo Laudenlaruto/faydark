@@ -2,9 +2,9 @@
 #include "viflatfile.h"
 
 extern "C" {
-void *malloc(unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 char *__wrap_strdup(const char *s);
 int printf(const char *format, ...);
 }

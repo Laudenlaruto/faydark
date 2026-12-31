@@ -2,7 +2,7 @@
 #define VIGUIOBJECT_INLINE
 #include "viguiobject.h"
 
-extern "C" void *memset(void *p, int c, unsigned int size);
+extern "C" void *memset(void *p, int c, __SIZE_TYPE__ size);
 
 void VIGUIObject::Initialize()
 {

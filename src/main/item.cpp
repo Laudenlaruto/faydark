@@ -1,3 +1,4 @@
+#include "../ptrint.h"
 #include "item.h"
 #include "prop.h"
 #include "gameobject.h"     // Gold
@@ -47,8 +48,8 @@ void item::picInit()
     nmPicGroups = *picLumpHeader;
     picGroup = (picGroupInfo *)(picLumpHeader + 1);
     for (i = 0; i < nmPicGroups; i++) {
-        picGroup[i].name += (int)picLumpHeader;
-        picGroup[i].pics = (pic *)((char *)picGroup[i].pics + (int)picLumpHeader);
+        picGroup[i].name += (ptrint)picLumpHeader;
+        picGroup[i].pics = (pic *)((char *)picGroup[i].pics + (ptrint)picLumpHeader);
     }
 }
 
@@ -209,7 +210,7 @@ void item::pack(description *d)
 
 void item::unpack(description *d)
 {
-    d->entry = &itemTable[(int)d->entry];
+    d->entry = &itemTable[(ptrint)d->entry];
 }
 
 void item::getPicSize(int size, description *d, int *width, int *height)

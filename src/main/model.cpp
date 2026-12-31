@@ -1,6 +1,7 @@
 // main/modelDrawHalo (model drawing and queries)
 #define MODEL_DRAWING          // model.h
 #define PACKET_BUILDER         // Packet's member functions (light.h)
+#include "../ptrint.h"
 #include "model.h"
 #include "item.h"
 #include "light.h"          // Packet
@@ -300,7 +301,7 @@ void modelInitModel(void *p)
         m->nmLods = 1;
     n++;
     for (int i = 0; i < m->nmLods * n; i++)
-        table[i] += (int)m;
+        table[i] += (ptrint)m;
 }
 
 // The two ends of the weapon's trail; a model without them gets a default pair. Returns whether the model had its own.

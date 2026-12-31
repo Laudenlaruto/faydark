@@ -9,9 +9,9 @@ struct message_t;
 
 extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
-void *malloc(unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
-int memcmp(const void *a, const void *b, unsigned int size);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 }
 void *vtree_lookup(const vtree_t *tree, const void *key);
 void vtree_insert(vtree_t *tree, void *item);

@@ -1,4 +1,5 @@
 // amx natives that take a string, plus a few net helpers.
+#include "../ptrint.h"
 #include "net.h"
 
 struct __amx;
@@ -157,7 +158,7 @@ int amxGetHitPoints(__amx *amx, int *params)
     amx_GetString(buf, addr);
     HpObject *o = (HpObject *)objectFindObject(buf);
     if (!o)
-        return (int)o;
+        return (ptrint)o;
     if (o->flags & 0x20)
         return (int)o->hp;
     return 0;

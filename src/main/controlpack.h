@@ -2,6 +2,7 @@
 #ifndef CONTROLPACK_H
 #define CONTROLPACK_H
 
+#include "../ptrint.h"
 #include "net.h"
 
 // The number of the `n`th player on this computer, -1 for none (as netGetLocalPlayerNm).
@@ -24,7 +25,7 @@ inline void sendTo(unsigned char *ip, int port, void *data, int length)
     memset(&to, 0, sizeof(to));
     for (int i = 0; i < 4; i++)
         to.ip[i] = ip[i];
-    sceInetSendTo(cd_004F3E90, (int)g_net_buf, broadcastConnection, data, length, 0, &to, port, 1000);
+    sceInetSendTo(cd_004F3E90, (ptrint)g_net_buf, broadcastConnection, data, length, 0, &to, port, 1000);
 }
 
 inline int magnitude(int v) { return v < 0 ? -v : v; }

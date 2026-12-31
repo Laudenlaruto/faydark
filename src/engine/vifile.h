@@ -20,7 +20,7 @@ struct sceCdRMode {
 
 class VIFile {
 public:
-    enum SeekOrigin { SEEK_CURRENT, SEEK_BEGIN, SEEK_END };
+    enum SeekOrigin { SEEK_CURRENT, SEEK_BEGIN, SEEK_FROM_END };
 
     // a piece of a file that lies in memory in several places
     struct MemSegm {

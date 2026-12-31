@@ -1,6 +1,7 @@
 // The EE's own instructions, which C++ has no words for: waiting for a DMA channel, and leaving an interrupt.
 // Retail has them at 0x010F9B64 to 0x010F9B84 (VIEEDMASync), 0x010F9BBC to 0x010F9BD4 (VIEEDMAIsBusy), and `sync; ei` at
 // 0x010CB570 (VIEEFileDelayTh), 0x011345E0 (VITimer::Handler), 0x01114B8C (VIEERasterDMACHandler) and 0x01150BA0 (sAlarmCallback).
+#include "../ptrint.h"
 #include "vitimer.h"
 
 struct sceDmaChan;
@@ -54,7 +55,7 @@ int VIEEDMAIsBusy()
 
 void VIEEFileDelayTh(int id, unsigned short time, void *semaphore)
 {
-    iSignalSema((int)semaphore);
+    iSignalSema((ptrint)semaphore);
     exitHandler();
 }
 
@@ -82,6 +83,6 @@ int VITimer::Handler(int cause)
 
 void sAlarmCallback(int id, unsigned short time, void *thread)
 {
-    iWakeupThread((int)thread);
+    iWakeupThread((ptrint)thread);
     exitHandler();
 }

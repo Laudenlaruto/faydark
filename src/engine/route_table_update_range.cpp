@@ -2,7 +2,7 @@
 #include "drdptypes.h"
 extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
-void *malloc(unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
 }
 void vtree_free(vtree_t *tree);

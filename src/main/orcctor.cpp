@@ -1,4 +1,5 @@
 // Orc's constructor (main/Orc), on its own.
+#include "../ptrint.h"
 #include "monsters.h"
 #include "list.h"
 
@@ -15,7 +16,7 @@ Orc::Orc(Point3 at, short h, char **tags, char *kind, char variant)
 {
     *(int *)((char *)this + 0x468) = 0;
     if (variant == 0) {
-        if ((int)orc1WeaponResourceMap[0].anim != resourceFrame) {
+        if ((ptrint)orc1WeaponResourceMap[0].anim != resourceFrame) {
             for (int i = 1; orc1WeaponResourceMap[i].id; i++)
                 orc1WeaponResourceMap[i].anim = (AnimData *)lumpFindResource((char *)orc1WeaponResourceMap[0].id, (char *)orc1WeaponResourceMap[i].id);
             orc1WeaponResourceMap[0].anim = (AnimData *)resourceFrame;
@@ -23,7 +24,7 @@ Orc::Orc(Point3 at, short h, char **tags, char *kind, char variant)
         gear = orc1WeaponResourceMap;
     }
     if (variant == 1) {
-        if ((int)orc2WeaponResourceMap[0].anim != resourceFrame) {
+        if ((ptrint)orc2WeaponResourceMap[0].anim != resourceFrame) {
             for (int i = 1; orc2WeaponResourceMap[i].id; i++)
                 orc2WeaponResourceMap[i].anim = (AnimData *)lumpFindResource((char *)orc2WeaponResourceMap[0].id, (char *)orc2WeaponResourceMap[i].id);
             orc2WeaponResourceMap[0].anim = (AnimData *)resourceFrame;

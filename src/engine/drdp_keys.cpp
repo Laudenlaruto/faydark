@@ -5,7 +5,7 @@ struct connections_by_desired_flush_time_t;
 
 struct message_seqnum_t;
 
-extern "C" int memcmp(const void *a, const void *b, unsigned int size);
+extern "C" int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 void *vtree_remove(vtree_t *tree, void *item);
 void vtree_insert(vtree_t *tree, void *item);
 void connection_recalc_desired_flush_time(connection_t *connection);

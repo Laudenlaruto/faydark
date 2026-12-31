@@ -1,4 +1,5 @@
 // Unit main/Orc.
+#include "../ptrint.h"
 #include "monsters.h"
 #include "list.h"
 #include "fx.h"
@@ -700,7 +701,7 @@ void Orc::initType(bool flag)
     item::description *d = &attack;
     clearAttributes(d);
     int base;
-    switch ((int)fD0) {
+    switch ((ptrint)fD0) {
     case 1:
         if (f45C == 4) {
             glowType = 3;

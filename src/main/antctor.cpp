@@ -1,4 +1,5 @@
 // Ant's constructor (main/Ant), on its own.
+#include "../ptrint.h"
 #include "monsters.h"
 #include "gameobject.h"
 
@@ -77,7 +78,7 @@ Ant::Ant(Point3 pos, short h, char **tags, char *name, char type)
     glowType = 0;
     if (kind == 0 && (int)eRand() * 0.0000152587890625f < 0.15f)
         fD0 = (GameObject *)((eRand() & 1) + 1);
-    switch ((int)fD0) {
+    switch ((ptrint)fD0) {
     case 1:
         glowType = 2;
         break;

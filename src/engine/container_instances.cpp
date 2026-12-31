@@ -1,5 +1,6 @@
 // Container template members whose code does not depend on the element's layout; the element types
 // are placeholders.
+#include "../ptrint.h"
 #include "vicontainers.h"
 #include "vimath.h"
 #include "vielements.h"
@@ -32,12 +33,12 @@ template int VIArray<VICSpritePartEmitter>::Clear();
 template int VIArray<VIZone>::Clear();
 template int VIArray<VIPlane>::Clear();
 template int VIArray<VIVect3>::Clear();
-template int VIList<VIActor>::Begin() const;
-template int VIList<VIFlatFile *>::Begin() const;
-template int VIList<VIGUIObject *>::Begin() const;
-template int VIList<VIPrimBuffer *>::Begin() const;
-template int VIList<VIGUIPage *>::Begin() const;
-template int VIList<VISurface *>::Begin() const;
+template ptrint VIList<VIActor>::Begin() const;
+template ptrint VIList<VIFlatFile *>::Begin() const;
+template ptrint VIList<VIGUIObject *>::Begin() const;
+template ptrint VIList<VIPrimBuffer *>::Begin() const;
+template ptrint VIList<VIGUIPage *>::Begin() const;
+template ptrint VIList<VISurface *>::Begin() const;
 template int VIPool<VIHSpritePlay>::Begin() const;
 template int VIPool<VILoaderTrans>::Begin() const;
 template int VIPool<VIHSpriteAttachment>::Begin() const;

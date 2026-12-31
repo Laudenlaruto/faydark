@@ -1,5 +1,6 @@
 // The generator that turns the megatile map into a level (unit main/megatileGenerate, 0x25C8E8...): collects the polysets, water squares and
 // collision parts of every megatile and of the edging between them.
+#include "../ptrint.h"
 #include "light.h"
 #include "texture.h"
 #include "megatileinst.h"
@@ -362,12 +363,12 @@ extern int mapheight;
 
 extern "C" int setjmp(int *);
 extern "C" int strcmp(const char *, const char *);
-extern "C" int strncmp(const char *, const char *, unsigned int);
+extern "C" int strncmp(const char *, const char *, __SIZE_TYPE__);
 extern "C" char *strcpy(char *, const char *);
-extern "C" unsigned int strlen(const char *);
+extern "C" __SIZE_TYPE__ strlen(const char *);
 extern "C" int sprintf(char *, const char *, ...);
-extern "C" void *memset(void *, int, unsigned int);
-extern "C" void *memcpy(void *, const void *, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
 extern "C" double floor(double);
 extern "C" double ceil(double);
 void memCheckHeapReal(const char *, int);
@@ -518,7 +519,7 @@ void megatileGenerate(_worldHeader *world)
 
     mgg = (MGGlobals *)textureLockCacheBufferImmediate();
     Work *w = (Work *)(mgg + 1);
-    while ((int)w & 0xF)
+    while ((ptrint)w & 0xF)
         w = (Work *)((char *)w + 1);
     CHECK_STACK(997);
     PolysetHeader *polysets = w->polysets;
@@ -1145,7 +1146,7 @@ void megatileGenerate(_worldHeader *world)
     for (i = 0; i < cellsX; i++) {
         for (j = 0; j < cellsY; j++) {
             if (edges[i][j] & 8) {
-                WaterPolysetData *d = &water[(int)polysets[big[i][j]].emitter];
+                WaterPolysetData *d = &water[(ptrint)polysets[big[i][j]].emitter];
                 if (i != 0)
                     d->up = atLeastNone(big[i - 1][j]);
                 else
@@ -1277,11 +1278,11 @@ void megatileGenerate(_worldHeader *world)
         CHECK_STACK(2327);
         for (int k = 0; k < w->nPolysets; k++) {
             if (world->entries[k].flags & 0x80)
-                world->entries[k].data = (WorldEntryData *)&((WaterPolysetData *)(mt_dyndat + waterAt))[(int)world->entries[k].data];
+                world->entries[k].data = (WorldEntryData *)&((WaterPolysetData *)(mt_dyndat + waterAt))[(ptrint)world->entries[k].data];
         }
         for (int x = 0; x < gridW; x++) {
             for (int y = 0; y < gridH; y++)
-                world->gridCells[y * gridW + x] = (short *)world->gridCells + (int)world->gridCells[y * gridW + x];
+                world->gridCells[y * gridW + x] = (short *)world->gridCells + (ptrint)world->gridCells[y * gridW + x];
         }
         CHECK_HEAP(2345);
         CHECK_STACK(2346);

@@ -1,7 +1,7 @@
 // VIGUIDialog::Render: the window with its text.
 #include "vistation.h"
 
-extern "C" void *memset(void *to, int value, unsigned int size);
+extern "C" void *memset(void *to, int value, __SIZE_TYPE__ size);
 
 void VIGUIDialog::Render()
 {

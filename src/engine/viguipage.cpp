@@ -1,7 +1,7 @@
 // Small members of srs/VIGUIPage.
 #include "viguipage.h"
 
-extern "C" char *strncpy(char *, const char *, unsigned int);
+extern "C" char *strncpy(char *, const char *, __SIZE_TYPE__);
 
 void VIGUIPage::SetName(const char *a0)
 {

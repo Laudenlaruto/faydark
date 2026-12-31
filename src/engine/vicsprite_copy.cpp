@@ -5,7 +5,7 @@
 #include "visounddevice.h"
 #include "vicsprite.h"
 
-extern "C" void *memcpy(void *to, const void *from, unsigned int size);
+extern "C" void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 
 #define VISPRITE_SKIN ((VISpriteType)3)
 #define VISPRITE_LOD ((VISpriteType)7)

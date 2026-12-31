@@ -12,7 +12,7 @@ extern char D_00839AD8[];
 extern Camera *gameCam;
 int jumpGateSaveFootPrint(void);
 short getPackChecksum(void);
-extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
+extern "C" void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
 
 int MC_NetPack(void)
 {

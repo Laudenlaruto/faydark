@@ -1,4 +1,5 @@
 // Unit main/Torch.
+#include "../ptrint.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "attribute.h"
@@ -102,7 +103,7 @@ void objectRemoveFromRunList(GameObject *o);
 // run list once its counter passes 30.
 void Lantern::msg_run()
 {
-    float n = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
+    float n = ef1Noise((ptrint)this * 0x19660D + frameNm * 16 + 0x7EFE41);
     float r = (float)((int)(n * 22.0f) + 0xA0);
     Light *l = &light;
     l->radius = r;
@@ -122,7 +123,7 @@ void Lantern::msg_run()
 // An orange halo that flickers; the first time it is drawn the lantern also goes on the run list.
 void Lantern::msg_draw()
 {
-    float n = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
+    float n = ef1Noise((ptrint)this * 0x19660D + frameNm * 16 + 0x7EFE41);
     P_FaceSprite(f88, 10.0f, (float)(((int)(n * 22.0f) << 5) + 0x65E4), 0xFA, 0x96, 0, 0x28, haloTexture4, 0, 2);
     f95 = 0;
     if (!f94) {
@@ -166,7 +167,7 @@ extern ParticleDef lampParticle;
 // Leaves the run list once its counter passes 30.
 void Lamp::msg_run()
 {
-    float n = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
+    float n = ef1Noise((ptrint)this * 0x19660D + frameNm * 16 + 0x7EFE41);
     Light *l = &light;
     float r = (float)((int)(n * 22.0f) + 0xD8);
     l->radius = r;
@@ -289,7 +290,7 @@ void Torch::msg_draw()
     p.x = pos.x;
     p.y = pos.y;
     p.z = pos.z - 6.0f;
-    float n = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
+    float n = ef1Noise((ptrint)this * 0x19660D + frameNm * 16 + 0x7EFE41);
     int v = (int)(n * 22.0f);
     if (f8A == 3 || f8A == 4)
         p.z += 12.0f;
@@ -380,7 +381,7 @@ void Torch::msg_run()
             P_AddParticle(&heatParticle, &w, &v, 0.0f);
         }
     }
-    int seed = (int)this * 0x19660D;
+    int seed = (ptrint)this * 0x19660D;
     float size = (float)((int)(ef1Noise(seed + frameNm * 16 + 0x7EFE41) * 22.0f) + 160);
     setLightRadius(&light, size);
     light.x = pos.x + ef1Noise(frameNm * 2 + seed) * 8.0f;

@@ -7,7 +7,9 @@
 
 class VIDictionary;
 
-void *operator new[](unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new[](__SIZE_TYPE__ size) throw();
+#endif
 
 extern int sMaterialHandle_0118E7D8;
 extern VITrailFx *sTrailFxPool;

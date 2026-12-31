@@ -20,8 +20,8 @@ extern int msgTimeout[8];   // 0x8D8D28: per received message
 extern int waiting;         // 0x486DAC
 extern int dataHandle;      // 0x486DB0: the handle netRegisterMessageHandler gave textHandler
 
-void *memcpy(void *dst, const void *src, unsigned int n);
-int memcmp(const void *a, const void *b, unsigned int n);
+void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ n);
 
 void textHandler(unsigned char *data, int size);
 int netRegisterMessageHandler(void (*handler)(unsigned char *, int));

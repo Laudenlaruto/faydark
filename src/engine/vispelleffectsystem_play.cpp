@@ -2,7 +2,9 @@
 #define VISPELLEFFECTSYSTEM_STOP
 #include "vispelleffect.h"
 
-void *operator new(unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new(__SIZE_TYPE__ size) throw();
+#endif
 
 int VISpellEffectSystem::Play(int effect, unsigned int first, int caster, int target, int *targets)
 {

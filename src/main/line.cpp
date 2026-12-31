@@ -111,7 +111,7 @@ char *gameLineGetVert(int i, int n)
     return (char *)&l->points[n % l->count];
 }
 
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 
 // Where a critter has got to along a line: 0x38 bytes.
 #include "linepath.h"

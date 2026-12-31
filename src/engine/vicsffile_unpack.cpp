@@ -3,7 +3,9 @@
 
 extern "C" int uncompress(void *to, unsigned int *size, const void *from, unsigned int packedSize);
 extern const int VIEndian;
-void *operator new(unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new(__SIZE_TYPE__ size) throw();
+#endif
 
 int VICSFFile::Parse(VIFile &file, VIESFParse &parse, VIScene &scene)
 {

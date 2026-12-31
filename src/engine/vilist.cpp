@@ -1,4 +1,5 @@
 // VIList<T> instances.
+#include "../ptrint.h"
 #include "vicontainers.h"
 
 class VIFlatFile;
@@ -18,11 +19,11 @@ template int VIList<VIGUIPage *>::Clear();
 template int VIList<VISurface *>::Clear();
 template int VIList<VIXMLCallback>::Clear();
 template int VIList<char *>::Clear();
-template int VIList<VIFlatFile *>::Add(VIFlatFile * const &);
-template int VIList<VIGUIObject *>::Add(VIGUIObject * const &);
-template int VIList<VIPrimBuffer *>::Add(VIPrimBuffer * const &);
-template int VIList<VIGUIPage *>::Add(VIGUIPage * const &);
-template int VIList<VISurface *>::Add(VISurface * const &);
-template int VIList<VIXMLCallback>::Add(VIXMLCallback const &);
-template int VIList<char *>::Add(char * const &);
-template int VIList<VIXMLCallback>::Erase(int);
+template ptrint VIList<VIFlatFile *>::Add(VIFlatFile * const &);
+template ptrint VIList<VIGUIObject *>::Add(VIGUIObject * const &);
+template ptrint VIList<VIPrimBuffer *>::Add(VIPrimBuffer * const &);
+template ptrint VIList<VIGUIPage *>::Add(VIGUIPage * const &);
+template ptrint VIList<VISurface *>::Add(VISurface * const &);
+template ptrint VIList<VIXMLCallback>::Add(VIXMLCallback const &);
+template ptrint VIList<char *>::Add(char * const &);
+template ptrint VIList<VIXMLCallback>::Erase(ptrint);

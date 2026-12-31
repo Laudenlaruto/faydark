@@ -1,4 +1,5 @@
 // VIWnd: drawing itself and its children, and the focus.
+#include "../ptrint.h"
 #include "viwndmcerr.h"
 
 extern "C" int scePrintf(const char *format, ...);
@@ -25,15 +26,15 @@ void VIWnd::SetFocus(VIWnd *wnd, bool now)
     if (now) {
         if (mFocus) {
             scePrintf("Calling OnMessage for mFocus = %d, Window = %d\n", mFocus, wnd);
-            mFocus->OnMessage(mFocus, 295, (int)mFocus, (int)wnd);
+            mFocus->OnMessage(mFocus, 295, (ptrint)mFocus, (ptrint)wnd);
         }
         if (wnd) {
             scePrintf("Calling OnMessage for Window = %d\n", wnd);
             if (!mcErrOn) {
-                wnd->OnMessage(mFocus, 295, (int)mFocus, (int)wnd);
+                wnd->OnMessage(mFocus, 295, (ptrint)mFocus, (ptrint)wnd);
             } else {
                 scePrintf("\tWindow = %d, sWndMcErr = %d\n", wnd, &sWndMcErr);
-                sWndMcErr.VIWndMcErr::OnMessage(mFocus, 295, (int)mFocus, (int)wnd);
+                sWndMcErr.VIWndMcErr::OnMessage(mFocus, 295, (ptrint)mFocus, (ptrint)wnd);
                 wnd = &sWndMcErr;
             }
         }

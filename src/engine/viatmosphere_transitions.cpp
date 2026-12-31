@@ -1,4 +1,5 @@
 // VIAtmosphere::ProcessTransitions: from one sky and weather to the next.
+#include "../ptrint.h"
 #include "vimaterial.h"
 #include "viraster_class.h"
 #include "viscene.h"
@@ -99,7 +100,7 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
             starLight = (hour - 18.0f) * (1.0f / 6.0f);
         else
             starLight = 0.0f;
-        blend = blend + time * (1.0f / 30.0f) <? 1.0f;
+        blend = LESSER(blend + time * (1.0f / 30.0f), 1.0f);
         if (stormy == 0 && nextStormy == 1) {
             alpha = 255 - (int)(blend * 255.0f);
             starLight *= 1.0f - blend;

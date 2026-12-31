@@ -42,7 +42,9 @@ VISpellEffectDriver::VISpellEffectDriver()
         targets[i] = -1;
 }
 
-void *operator new(unsigned int) throw();
+#ifndef FAYDARK_PC
+void *operator new(__SIZE_TYPE__) throw();
+#endif
 
 VIGUIToggleButton::VIGUIToggleButton(char const *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store)
     : VIGUIObject(name, GUITYPE_TOGGLE, renderer, store), mark(VIUITexId(0))

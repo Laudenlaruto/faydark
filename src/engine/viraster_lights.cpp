@@ -14,7 +14,7 @@ class VIMaterialPal;
 
 extern "C" {
 void FlushCache(int operation);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 void sceVu0CopyMatrix(void *to, const void *from);
 int sceGsSyncV(int mode);
 int sceGsSyncPath(int mode, unsigned short timeout);

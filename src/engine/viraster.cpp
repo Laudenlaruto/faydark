@@ -6,7 +6,7 @@
 
 extern "C" {
 void sceVu0CopyMatrix(void *dst, const void *src);
-void *memcpy(void *, const void *, unsigned int);
+void *memcpy(void *, const void *, __SIZE_TYPE__);
 }
 void VIEEDMASync(int n);
 

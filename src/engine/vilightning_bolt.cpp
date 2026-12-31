@@ -1,4 +1,5 @@
 // srs/VILightning: the shape of a bolt, and drawing one.
+#include "../ptrint.h"
 #include "vilightning.h"
 #include "viraster_class.h"
 
@@ -34,7 +35,7 @@ void VIBoltHarmonic::Update(int time)
         GenerateSamples(1);
     } else {
         phase += seconds * speed;
-        phase = phase <? 1.0f;
+        phase = LESSER(phase, 1.0f);
     }
 }
 

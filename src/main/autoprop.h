@@ -36,7 +36,7 @@ public:
     int haloFlicker;            // 0x178: how much the size changes, as a shift
     int f17C;                   // 0x17C
     int frame;                  // 0x180: of the emitter
-    static void *operator new(unsigned int n) throw() { return blockAlloc(n); }
+    static void *operator new(__SIZE_TYPE__ n) throw() { return blockAlloc(n); }
     AddParticle(Point3 at, char **res);
     AddParticle(Point3 at, char **res, int n);
     virtual void draw(Point3 at, Point3 *offset, int flag);     // 0x88

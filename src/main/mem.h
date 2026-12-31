@@ -38,8 +38,8 @@ extern int MEM_DumpCount;
 extern MemNode *movingNode;
 void memCheckHeapReal(const char *file, int line);
 
-void *memset(void *p, int c, unsigned n);
-void *memcpy(void *d, const void *s, unsigned n);
+void *memset(void *p, int c, __SIZE_TYPE__ n);
+void *memcpy(void *d, const void *s, __SIZE_TYPE__ n);
 void *memRealloc(void *p, int newSize);
 void listSetCopyObject(void *p);
 
@@ -51,10 +51,10 @@ void *memAlloc(int size, char *tag);
 extern "C" {
 char *strstr(const char *s, const char *sub);
 int scePrintf(const char *fmt, ...);
-void *malloc(unsigned size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
 void *calloc(int n, int size);
-unsigned strlen(const char *s);
+__SIZE_TYPE__ strlen(const char *s);
 char *strcpy(char *d, const char *s);
 char *strdup(const char *s);
 void *memalign(int align, int size);

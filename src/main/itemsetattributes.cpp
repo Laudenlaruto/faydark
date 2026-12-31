@@ -8,7 +8,7 @@
 extern "C" char *strstr(const char *s, const char *sub);
 extern "C" char *strchr(const char *s, int c);
 extern "C" int sscanf(const char *s, const char *fmt, ...);
-extern "C" void *memset(void *p, int c, unsigned int n);
+extern "C" void *memset(void *p, int c, __SIZE_TYPE__ n);
 int netPlayerIsLocal(int p);
 unsigned short *textGetString(char *name);
 void multiHudAddHelpMessage(int p, unsigned short *title, unsigned short *text, int second);

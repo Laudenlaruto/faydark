@@ -8,7 +8,9 @@
 
 #ifndef REALMATTRS_PLAIN_NEW     // realmservice_handles.cpp allocates and constructs in two steps
 // The engine declares operator new as not throwing, so new-expressions check for null.
+#ifndef FAYDARK_PC
 void* operator new(__SIZE_TYPE__) throw();
+#endif
 #endif
 
 #ifndef SGI_VECTOR_H

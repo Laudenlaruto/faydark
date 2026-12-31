@@ -1,7 +1,7 @@
 // VIConsole::GetInput: keys and the pad take turns.
 #include "viconsole.h"
 
-extern "C" void *memset(void *to, int value, unsigned int size);
+extern "C" void *memset(void *to, int value, __SIZE_TYPE__ size);
 
 int VIConsole::GetInput(int *type, void *data, int size)
 {

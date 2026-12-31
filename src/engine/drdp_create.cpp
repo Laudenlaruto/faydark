@@ -7,7 +7,7 @@ enum { DRDP_ROLE_MASTER, DRDP_ROLE_LEADER };
 
 extern "C" {
 void *__wrap_malloc(unsigned int size);
-void *memset(void *to, int value, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
 }
 void bandwidth_init(bandwidth_t *bandwidth, int a, int b);
 void route_table_init(route_table_t *table, unsigned long first, unsigned long last);

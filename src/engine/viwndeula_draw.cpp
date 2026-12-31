@@ -3,7 +3,7 @@
 #include "vistation.h"
 #include "viwndeula.h"
 
-extern "C" void *memcpy(void *to, const void *from, unsigned int size);
+extern "C" void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 
 class VIApp {
 };

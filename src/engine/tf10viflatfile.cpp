@@ -1,11 +1,12 @@
 // Container instantiations of srs/tf10VIFlatFile.
+#include "../ptrint.h"
 #include "vicontainers.h"
 
 class VIFlatFile;
 
 template VIList<VIFlatFile *>::VIList();
-template int VIList<VIFlatFile *>::End() const;
-template int VIList<VIFlatFile *>::Next(int) const;
+template ptrint VIList<VIFlatFile *>::End() const;
+template ptrint VIList<VIFlatFile *>::Next(ptrint) const;
 
 
 template VIList<VIFlatFile *>::~VIList();

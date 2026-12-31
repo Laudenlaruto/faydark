@@ -1,0 +1,43 @@
+// Addresses that the game keeps in numbers, for machines with 8-byte pointers. On the PS2 all of this is what the original has: int, a pointer, <? and >?.
+#ifndef PTRINT_H
+#define PTRINT_H
+
+#ifndef FAYDARK_PC
+
+typedef int ptrint;                         // a number that can hold an address
+typedef unsigned int uptrint;
+
+#define FILE_POINTER(T) T *                 // a pointer in a structure that is read from a file, or written to one
+#define FILE_RELOCATE(p, base) ((p) += (int)(base))
+#define FILE_OFFSET(p) ((int)(p))           // what it holds before that
+
+#define LESSER(a, b) ((a) <? (b))
+#define GREATER(a, b) ((a) >? (b))
+#define TO_LESSER(a, b) ((a) <?= (b))       // a = LESSER(a, b)
+#define TO_GREATER(a, b) ((a) >?= (b))
+
+#else
+
+typedef __INTPTR_TYPE__ ptrint;
+typedef __UINTPTR_TYPE__ uptrint;
+
+// Four bytes, as in the file: the distance from the start of the game's memory, which is one block of less than 4 GB (0: no pointer).
+extern char *gameMemory;
+template <class T> struct FilePointer {
+    unsigned int at;
+    operator T *() const { return at ? (T *)(gameMemory + at) : 0; }
+    T *operator->() const { return *this; }
+    FilePointer &operator=(T *p) { at = p ? (unsigned int)((char *)p - gameMemory) : 0; return *this; }
+};
+#define FILE_POINTER(T) FilePointer<T>
+template <class T> inline void FILE_RELOCATE(FilePointer<T> &p, const void *base) { p.at += (unsigned int)((const char *)base - gameMemory); }
+template <class T> inline int FILE_OFFSET(const FilePointer<T> &p) { return p.at; }
+
+template <class A, class B> inline __typeof__(A() + B()) LESSER(A a, B b) { return a < b ? a : b; }
+template <class A, class B> inline __typeof__(A() + B()) GREATER(A a, B b) { return a > b ? a : b; }
+template <class A, class B> inline A &TO_LESSER(A &a, B b) { if (b < a) a = b; return a; }
+template <class A, class B> inline A &TO_GREATER(A &a, B b) { if (b > a) a = b; return a; }
+
+#endif
+
+#endif

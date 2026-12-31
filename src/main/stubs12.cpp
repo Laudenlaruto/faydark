@@ -1,11 +1,12 @@
 // Small helpers: byte swap, door triggers, jump gate and dialog queries.
+#include "../ptrint.h"
 #include "sound.h"
 #include "creature.h"
 
 #include "gameobject.h"
 #include "select.h"
 
-extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
+extern "C" void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
 
 extern int jumping;
 extern char jumpGateDestCount;
@@ -99,7 +100,7 @@ int soundGetDialogSize(char *name)
     DialogDirEntry *d = soundFindDialog(name);
     if (d)
         return d[1].start - d->start;
-    return (int)d;
+    return (ptrint)d;
 }
 
 int soundGetNmQueued(int i) { return stream[i].count; }

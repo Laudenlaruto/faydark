@@ -1,5 +1,6 @@
 // Demon::msg_run (main/Demon), on its own.
 #define DEMON_RUN               // its declaration in monsters.h
+#include "../ptrint.h"
 #include "skillobjects.h"
 #include "spells.h"
 #include "gameobject.h"
@@ -69,7 +70,7 @@ void Demon::msg_run()
                     setState(6);
             } else if (enemyInZone(radius + 40.0f, 0x7FFF)) {
                 turnToFaceEnemy();
-            } else if ((int)fD0 == 4 && enemyInZone2(0.0f, 400.0f, heading, 5000, 0.0f, 1)) {
+            } else if ((ptrint)fD0 == 4 && enemyInZone2(0.0f, 400.0f, heading, 5000, 0.0f, 1)) {
                 setState(15);
             } else if (objectIsCrowded(((GameObject *)enemies.first->object), 400.0f, radius * 3.0f, 0)) {
                 f100 = stunStart + eRand() % 240 + 240;
@@ -80,7 +81,7 @@ void Demon::msg_run()
         }
         break;
     case 5:
-        if ((int)fD0 == 4 && enemyInZone2(0.0f, 400.0f, heading, 5000, 0.0f, 1)) {
+        if ((ptrint)fD0 == 4 && enemyInZone2(0.0f, 400.0f, heading, 5000, 0.0f, 1)) {
             setState(15);
         } else if (enemyInZone(radius + 50.0f, 5000)) {
             if (eRand() % 5 == 0)
@@ -103,7 +104,7 @@ void Demon::msg_run()
                 int more = 0;
                 int least = statA;
                 int most = statB;
-                switch ((int)fD0) {
+                switch ((ptrint)fD0) {
                 case 2:
                     if (frameNm > f3C4) {
                         f3C4 = frameNm + skills[42]->evaluateCreatureRampAtRank(1, (int)worldDifficulty) * 60;

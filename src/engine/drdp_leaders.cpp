@@ -13,9 +13,9 @@ typedef void (*endpoint_callback_t)(drdp_t *drdp, unsigned long id);
 
 extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
-void *malloc(unsigned int size);
-void *memcpy(void *to, const void *from, unsigned int size);
-void *memset(void *p, int c, unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
 }
 int vtree_get_size(vtree_t *tree);
 void *vtree_peek_first(vtree_t *tree);

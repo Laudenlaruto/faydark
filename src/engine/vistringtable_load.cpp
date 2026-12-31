@@ -2,7 +2,7 @@
 #include "vistringtable.h"
 #include "vicontainers.h"
 
-extern "C" void *memcpy(void *to, const void *from, unsigned int size);
+extern "C" void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 
 int VIStringTable::LoadFromMemory(const void *data, int size)
 {

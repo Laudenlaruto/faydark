@@ -1,4 +1,5 @@
 // VIFile: opening a file of the disc, and waiting for the drive.
+#include "../ptrint.h"
 #include "vistring.h"
 #include "vifile.h"
 
@@ -48,7 +49,7 @@ int VIFile::Open(const char *name, int newMode)
         bufferMemory = new char[0x8010];
         if (!bufferMemory)
             return -1;
-        buffer = (char *)((int)(bufferMemory + 16) & -16);
+        buffer = (char *)((ptrint)(bufferMemory + 16) & -16);
     }
     atEnd = 0;
     return 0;

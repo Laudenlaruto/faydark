@@ -1,4 +1,5 @@
 // Unit main/Player: the player character and the per-player data (skills, feats, ammunition, armor caches).
+#include "../ptrint.h"
 #include "net.h"
 #include "item.h"
 #include "player.h"
@@ -39,14 +40,14 @@ extern PlayerGold player[];
 extern "C" {
 char *strcpy(char *dst, const char *src);
 char *strrchr(const char *s, int c);
-unsigned int strlen(const char *s);
+__SIZE_TYPE__ strlen(const char *s);
 int strcmp(const char *a, const char *b);
 int atoi(const char *s);
 }
 
 void gameNetKick(int a);
 
-extern "C" void *memset(void *dst, int c, unsigned int n);
+extern "C" void *memset(void *dst, int c, __SIZE_TYPE__ n);
 
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 extern int drawFrameNm;
@@ -358,8 +359,8 @@ void playerInitArmorCache(void)
     nmEqGroups = *(int *)eqLumpHeader;
     eqGroup = (EqGroup *)(eqLumpHeader + 4);
     for (int i = 0; i < nmEqGroups; i++) {
-        eqGroup[i].name += (int)eqLumpHeader;
-        eqGroup[i].entries = (EqEntry *)((char *)eqGroup[i].entries + (int)eqLumpHeader);
+        eqGroup[i].name += (ptrint)eqLumpHeader;
+        eqGroup[i].entries = (EqEntry *)((char *)eqGroup[i].entries + (ptrint)eqLumpHeader);
     }
     char *wname = "wcache.hdr";
     cdDirectoryLookup(wname, 0, &size, 0);
@@ -369,8 +370,8 @@ void playerInitArmorCache(void)
     nmWGroups = *(int *)wLumpHeader;
     wGroup = (EqGroup *)(wLumpHeader + 4);
     for (int i = 0; i < nmWGroups; i++) {
-        wGroup[i].name += (int)wLumpHeader;
-        wGroup[i].entries = (EqEntry *)((char *)wGroup[i].entries + (int)wLumpHeader);
+        wGroup[i].name += (ptrint)wLumpHeader;
+        wGroup[i].entries = (EqEntry *)((char *)wGroup[i].entries + (ptrint)wLumpHeader);
     }
     for (int p = 0; p < 4; p++) {
         cache_007CB770[6][p].isWeapon = 1;

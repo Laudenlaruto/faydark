@@ -11,8 +11,8 @@
 
 extern "C" {
 int rand();
-void *memset(void *to, int value, unsigned int size);
-void *malloc(unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
+void *malloc(__SIZE_TYPE__ size);
 float sinf(float angle);
 float cosf(float angle);
 float atanf(float tangent);

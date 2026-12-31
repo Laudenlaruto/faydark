@@ -15,7 +15,7 @@ extern char *selectLumpName;
 extern char *racePrefix[10];
 extern GameObject::resourceMap *typeToResource[10];
 extern "C" int sprintf(char *dst, const char *fmt, ...);
-extern "C" void *memset(void *p, int c, unsigned int n);
+extern "C" void *memset(void *p, int c, __SIZE_TYPE__ n);
 void *lumpFindResource(char *lump, char *name);
 void lightDeactivate(Light *l);
 void animInitState(AnimationState *a);

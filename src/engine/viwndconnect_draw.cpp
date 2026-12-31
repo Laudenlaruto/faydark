@@ -9,7 +9,7 @@ int sprintf(char *to, const char *format, ...);
 char *strcpy(char *to, const char *from);
 char *strcat(char *to, const char *from);
 int strcmp(const char *a, const char *b);
-int strncmp(const char *a, const char *b, unsigned int n);
+int strncmp(const char *a, const char *b, __SIZE_TYPE__ n);
 int strcasecmp(const char *a, const char *b);
 char *strstr(const char *text, const char *what);
 void *__wrap_memalign(unsigned int alignment, unsigned int size);

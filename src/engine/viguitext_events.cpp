@@ -6,7 +6,7 @@
 extern "C" {
 char *__wrap_strdup(const char *s);
 void *malloc(__SIZE_TYPE__ size);
-unsigned int strlen(const char *s);
+__SIZE_TYPE__ strlen(const char *s);
 char *strcpy(char *to, const char *from);
 int sprintf(char *text, const char *format, ...);
 }

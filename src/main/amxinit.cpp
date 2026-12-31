@@ -1,4 +1,5 @@
 // amx_Init (unit main/amx_BrowseRelocate).
+#include "../ptrint.h"
 #include "amx.h"
 
 extern int amx_LittleEndian;
@@ -18,7 +19,7 @@ extern "C" int amx_Init(__amx *amx, AmxHeader *hdr)
     if (flags & 1)
         return 0x11;
     if (flags & 4) {
-        int base = (int)hdr + hdr->cod;
+        int base = (ptrint)hdr + hdr->cod;
         int n = hdr->size - hdr->cod;
         int off = hdr->hea - hdr->cod;
         unsigned char *p;

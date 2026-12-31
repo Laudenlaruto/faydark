@@ -3,10 +3,10 @@
 
 extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
-void *malloc(unsigned int size);
-void *memset(void *p, int c, unsigned int size);
-int memcmp(const void *a, const void *b, unsigned int size);
-unsigned int strlen(const char *s);
+void *malloc(__SIZE_TYPE__ size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
+__SIZE_TYPE__ strlen(const char *s);
 void free(void *p);
 }
 int connection_is_terminated(connection_t *connection);

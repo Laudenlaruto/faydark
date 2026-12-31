@@ -15,7 +15,7 @@ extern int displayTextDisable;
 extern int subtitlesOn;
 float icos(int a);
 float isin(int a);
-extern "C" void *memmove(void *, const void *, unsigned int);
+extern "C" void *memmove(void *, const void *, __SIZE_TYPE__);
 void *memAlloc(int size, char *what);
 GameObject *objectFindObject(char *name);
 GameObject *objectCreateByName(char *name, Point3 pos, short heading, char **tags);

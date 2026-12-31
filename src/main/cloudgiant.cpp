@@ -1,4 +1,5 @@
 // Unit main/CloudGiant.
+#include "../ptrint.h"
 #include "creature.h"
 #include "cloudgiant.h"
 #include "net.h"
@@ -98,7 +99,7 @@ int CloudGiant::msg_save(char *buf)
 {
     char *start = buf;
     buf += Creature::msg_save(buf);
-    *(int *)buf = (int)fD0;
+    *(int *)buf = (ptrint)fD0;
     buf += 4;
     return buf - start;
 }

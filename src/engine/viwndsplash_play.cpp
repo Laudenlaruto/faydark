@@ -4,7 +4,7 @@
 extern "C" {
 int printf(const char *format, ...);
 void scePrintf(const char *format, ...);
-unsigned int strlen(const char *text);
+__SIZE_TYPE__ strlen(const char *text);
 char *strcpy(char *to, const char *from);
 int ezNetCnfGetCombinationList(const char *device, ezNetCnfCombinationList *list);
 ezNetCnfCombination *ezNetCnfGetDefault(ezNetCnfCombinationList *list);

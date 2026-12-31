@@ -1,3 +1,4 @@
+#include "../ptrint.h"
 #include "net.h"
 
 extern Camera *gameCam;
@@ -16,16 +17,16 @@ void loadPlayerInfo(int n, int *words, playerStruct *players)
 {
     if (words == 0) {
         MCA_Cmd(2, 0, 0, 0);
-        MCA_Cmd(3, (int)importInfoHeader, 0x70, 0);
+        MCA_Cmd(3, (ptrint)importInfoHeader, 0x70, 0);
     }
     MCA_Cmd(2, gameCam->GetSaveFootPrint() + jumpGateSaveFootPrint() + 0x1078, 0, 0);
     for (int i = 0; i < n; i++) {
         if (words == 0) {
             MCA_Cmd(2, 0xE, 1, 0);
-            MCA_Cmd(3, (int)&players[i], sizeof(playerStruct), 0);
+            MCA_Cmd(3, (ptrint)&players[i], sizeof(playerStruct), 0);
         } else {
             MCA_Cmd(2, 0xE + 0x54 + i * (bytesBetween(&players->texIndex, &players[1]) - 4), 1, 0);
-            MCA_Cmd(3, (int)&words[i], 4, 0);
+            MCA_Cmd(3, (ptrint)&words[i], 4, 0);
         }
     }
 }

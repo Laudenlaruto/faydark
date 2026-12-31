@@ -6,7 +6,9 @@ extern "C" char *strcpy(char *, const char *);
 extern "C" char *strstr(const char *, const char *);
 extern "C" int sscanf(const char *, const char *, ...);
 
-void *operator new(unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new(__SIZE_TYPE__ size) throw();
+#endif
 
 // Reads the vehicle's parameters ("seatoffset1=x,y,z", "turret0=model.vif,x,y,z", "disable", "stack0=...").
 void Vehicle::processParams(char **params)

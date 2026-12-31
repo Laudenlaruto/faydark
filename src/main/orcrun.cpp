@@ -1,4 +1,5 @@
 // Orc::msg_run (main/Orc), on its own.
+#include "../ptrint.h"
 #include "monsters.h"
 #include "skillobjects.h"
 #include "vec.h"
@@ -186,7 +187,7 @@ void Orc::msg_run()
                     char name[0x40];
                     sprintf(name, "swsh_arrow%d.anm", (eRand() & 3) + 1);
                     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
-                    switch ((int)fD0) {
+                    switch ((ptrint)fD0) {
                     case 1:
                         new (blockAlloc(sizeof(ColdArrowProjectile)))
                             ColdArrowProjectile(pos + Point3(0.0f, 0.0f, height * 0.5f + 12.0f), yaw, this, (int)worldDifficulty, skills[44]);

@@ -1,6 +1,7 @@
 // VIWalkControl: how something with legs moves through a scene.
 #define VIVECT3_CROSS
 #define VIHSPRITE_DEFAULTSCALE
+#include "../ptrint.h"
 #include "vicsprite.h"
 #include "viscene.h"
 #include "viwalkcontrol.h"
@@ -75,7 +76,7 @@ int VIWalkControl::Run(float x, float y)
     VIVect3 step;
     VIVect3 unused;
     if ((now.state & WALK_ONFLOOR) || (now.state & WALK_BLOCKED) || (now.state & WALK_UNDER) || (now.state & WALK_SURFACE)) {
-        step.Set((x >? -1.0f) <? 1.0f, (y >? -1.0f) <? 1.0f, 0.0f);
+        step.Set(LESSER(GREATER(x, -1.0f), 1.0f), LESSER(GREATER(y, -1.0f), 1.0f), 0.0f);
         if (step.Magnitude() > 1.0f)
             step.Normalize();
         if (x > runFrom) {

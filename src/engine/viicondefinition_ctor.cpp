@@ -1,7 +1,7 @@
 // VIIconDefinition: what a file on the memory card looks like in the browser of the console.
 #include "viicondefinition.h"
 
-extern "C" void *memset(void *to, int value, unsigned int size);
+extern "C" void *memset(void *to, int value, __SIZE_TYPE__ size);
 
 VIIconDefinition::VIIconDefinition()
 {

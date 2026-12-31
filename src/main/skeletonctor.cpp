@@ -1,4 +1,5 @@
 // Skeleton's constructor (main/Skeleton), on its own.
+#include "../ptrint.h"
 #include "monsters.h"
 #include "gameobject.h"
 
@@ -14,7 +15,7 @@ inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587
 // weapon it holds (f3D0) and what is left of its armour (chunkSet).
 Skeleton::Skeleton(Point3 at, short h, char **tags, char *name, int look) : Creature(at, h, skeletonResourceMap[look], 10.0f, tags)
 {
-    if ((int)skeletonResMap[0].anim != resourceFrame) {
+    if ((ptrint)skeletonResMap[0].anim != resourceFrame) {
         for (int i = 1; skeletonResMap[i].id; i++)
             skeletonResMap[i].anim = (AnimData *)lumpFindResource((char *)skeletonResMap[0].id, (char *)skeletonResMap[i].id);
         skeletonResMap[0].anim = (AnimData *)resourceFrame;

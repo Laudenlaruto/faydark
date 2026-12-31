@@ -62,7 +62,7 @@ void soundStartDialogStream(int stream, char *name, int volume);
 void soundStartMusic(int n, int volume);
 void soundContinueStream(int stream);
 extern "C" char *strstr(const char *, const char *);
-extern "C" unsigned int strlen(const char *);
+extern "C" __SIZE_TYPE__ strlen(const char *);
 extern int displayMusicPos;             // the next entry of dlgDir (80 bytes each) to play
 extern int displayTextDisable;
 

@@ -1,5 +1,6 @@
 // netSendPacket (main/GameObject), on its own.
 #define NETPARTNER_LINK
+#include "../ptrint.h"
 #include "net.h"
 
 struct NetPacket {
@@ -15,7 +16,7 @@ inline void sendTo(unsigned char *ip, int port, void *data, int length)
     memset(&to, 0, sizeof(to));
     for (int i = 0; i < 4; i++)
         to.ip[i] = ip[i];
-    sceInetSendTo(cd_004F3E90, (int)g_net_buf, broadcastConnection, data, length, 0, &to, port, 1000);
+    sceInetSendTo(cd_004F3E90, (ptrint)g_net_buf, broadcastConnection, data, length, 0, &to, port, 1000);
 }
 
 // Sends a packet to the partners whose bits are set in `mask`; for one on this computer its handler is called.

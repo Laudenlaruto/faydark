@@ -1,4 +1,5 @@
 // VICollBuffer: its vertices of 16 bits, and how much memory the tables need.
+#include "../ptrint.h"
 #include "vimath.h"
 #include "vipackedvect.h"
 #include "vicollide.h"
@@ -35,20 +36,20 @@ int VICollBuffer::CalcDataSize()
     case COLLBUFFER_V:
         faces = 0;
         strips = (Strip *)(facesMax * sizeof(Face));
-        vertices = (void *)((int)strips + stripsMax * sizeof(Strip));
-        dataSize = (int)vertices + verticesMax * sizeof(VIVect3);
+        vertices = (void *)((ptrint)strips + stripsMax * sizeof(Strip));
+        dataSize = (ptrint)vertices + verticesMax * sizeof(VIVect3);
         break;
     case COLLBUFFER_PACKV:
         faces = 0;
         strips = (Strip *)(facesMax * sizeof(Face));
-        vertices = (void *)((int)strips + stripsMax * sizeof(Strip));
-        dataSize = (int)vertices + verticesMax * sizeof(VIVect3S16);
+        vertices = (void *)((ptrint)strips + stripsMax * sizeof(Strip));
+        dataSize = (ptrint)vertices + verticesMax * sizeof(VIVect3S16);
         break;
     case COLLBUFFER_PACKVGF:
         faces = 0;
         strips = (Strip *)(facesMax * sizeof(Face));
-        vertices = (void *)((int)strips + stripsMax * sizeof(Strip));
-        dataSize = (int)vertices + verticesMax * sizeof(VertexPackVGF);
+        vertices = (void *)((ptrint)strips + stripsMax * sizeof(Strip));
+        dataSize = (ptrint)vertices + verticesMax * sizeof(VertexPackVGF);
         break;
     default:
         return -1;

@@ -2,7 +2,7 @@
 #include "vimovieresources.h"
 
 extern "C" {
-void *memset(void *to, int value, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
 void *__wrap_memalign(unsigned int alignment, unsigned int size);
 void *sceSifAllocIopHeap(int size);
 int sceMpegInit(void);

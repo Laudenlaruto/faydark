@@ -6,7 +6,7 @@ extern int chatOn;
 extern int frontEndRunning;
 signed char netGetLocalPlayerNmSafe(int n);
 void textSend();
-extern "C" void *memmove(void *dst, const void *src, unsigned int n);
+extern "C" void *memmove(void *dst, const void *src, __SIZE_TYPE__ n);
 
 // In a message `type` counts its characters with the cursor, and b01 is where the cursor stands.
 

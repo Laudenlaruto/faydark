@@ -1,4 +1,5 @@
 // Ant::msg_run (main/Ant), on its own.
+#include "../ptrint.h"
 #include "skillbase.h"
 #include "monsters.h"
 #include "insphere.h"
@@ -88,7 +89,7 @@ void Ant::msg_run()
     case 6:
         if (enemies.first) {
             if (adv & 1) {
-                switch ((int)fD0) {
+                switch ((ptrint)fD0) {
                 case 1: {
                     item::description d;
                     addHarm(&d, 21, skills[13], this);

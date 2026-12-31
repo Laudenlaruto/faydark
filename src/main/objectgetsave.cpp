@@ -2,7 +2,7 @@
 #include "gameobject.h"
 #include "objectlists.h"
 
-extern "C" void *memcpy(void *, const void *, unsigned int);
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
 
 // What stands before the objects' records.
 struct ObjectsHeader {

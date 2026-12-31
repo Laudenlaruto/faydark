@@ -1,4 +1,5 @@
 // srs/VISplashFx: the bolts, the glow and the birds of the splash screen. The classes are partial.
+#include "../ptrint.h"
 #include "vimath.h"
 #include "vitimer.h"
 #include "vidictionary.h"
@@ -125,7 +126,7 @@ int VISplashFxProcess(int draw)
         VIVect2 at;
         at.x = path.x + (path.toX - path.x) * sFlockTerp;
         at.y = path.y + (path.toY - path.y) * sFlockTerp;
-        sFlockTrans = sFlockTrans + 0.04f <? 0.7f;
+        sFlockTrans = LESSER(sFlockTrans + 0.04f, 0.7f);
         for (i = 0; i < sFlockSize; i++) {
             int step = ((anim_frame >> 8) + i * 5) % 12;
             if (step >= 7)

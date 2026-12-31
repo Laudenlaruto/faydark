@@ -12,7 +12,7 @@ struct bandwidth_t;
 
 extern "C" {
 void _uassert(const char *, const char *, int);
-int memcmp(const void *, const void *, unsigned int);
+int memcmp(const void *, const void *, __SIZE_TYPE__);
 int sprintf(char *, const char *, ...);
 void free(void *);
 char *strcpy(char *, const char *);

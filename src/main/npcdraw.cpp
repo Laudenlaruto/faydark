@@ -1,4 +1,5 @@
 // NPC::msg_draw (main/NPC), on its own.
+#include "../ptrint.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "math3d.h"
@@ -86,7 +87,7 @@ void NPC::msg_draw()
         activeChunks = playerSelectionGetNPCActiveChunks(this);
     _drawRecord *record = draw(body, skin, 0);
     if (!strcmp(lumpName, "we_king.lmp")) {
-        int size = (int)(ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41) * 500.0f);
+        int size = (int)(ef1Noise((ptrint)this * 0x19660D + frameNm * 16 + 0x7EFE41) * 500.0f);
         Point3 at, dir;
         modelGetCharAttachmentPos(body, pos, heading, &animation, 0, &at, &dir, speedScale);
         P_FaceSprite(at, 5.0f, size + 4000, 84, 101, 46, 94, haloTexture2, 0, 2);

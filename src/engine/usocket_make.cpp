@@ -5,11 +5,11 @@
 enum { USOCKET_TYPE_UDP, USOCKET_TYPE_ICMP, USOCKET_TYPE_TCP_CONNECT, USOCKET_TYPE_TCP_LISTEN };
 
 extern "C" {
-void *malloc(unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
 int rand(void);
-void *memset(void *to, int value, unsigned int size);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 int sceLibnetHtons(int port);
 int sceInetCreate(void *net, void *buffer, sceInetParam *parameters);
 int sceInetOpen(void *net, void *buffer, int id, int timeout);

@@ -11,7 +11,7 @@
 
 extern "C" void free(void *);
 extern "C" int printf(const char *, ...);
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 extern "C" int sceLibnetTerminate(void *);
 extern "C" int close(int);
 

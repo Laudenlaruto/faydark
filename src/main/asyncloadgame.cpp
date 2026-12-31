@@ -1,5 +1,6 @@
 // asyncLoadGame (unit main/convertPointersToIndicies): the memory card state machine behind loading a saved game: configure, browse,
 // fade out, read the slot into the texture cache buffer, copy it to the RAM slot, load it and fade back in.
+#include "../ptrint.h"
 #include "pad.h"
 #include "savegame.h"
 
@@ -141,8 +142,8 @@ again:
     case 2:
         localBuffer_1170 = textureLockCacheBuffer();
         if (localBuffer_1170 != 0) {
-            MCA_Cmd(0, (int)quickLoadStamp.name, 1, 0);
-            MCA_Cmd(3, (int)localBuffer_1170, 0xB29C8, 0);
+            MCA_Cmd(0, (ptrint)quickLoadStamp.name, 1, 0);
+            MCA_Cmd(3, (ptrint)localBuffer_1170, 0xB29C8, 0);
             MCA_Cmd(1, 0, 0, 0);
             syncState++;
         }

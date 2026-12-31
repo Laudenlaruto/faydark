@@ -11,7 +11,7 @@
 extern "C" {
 int printf(const char *format, ...);
 char *strcpy(char *to, const char *from);
-void *memset(void *to, int value, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
 int sceGsSyncV(int mode);
 }
 

@@ -1,5 +1,6 @@
 // VISurface: where its levels and its palette lie in memory, and the tags in front of them for the graphics chip.
 
+#include "../ptrint.h"
 #include "visurface.h"
 
 #define ROUND_UP(value, unit) (((value) & ((unit) - 1)) ? (value) - ((value) & ((unit) - 1)) + (unit) : (value))
@@ -73,7 +74,7 @@ int VISurface::SetDMAHeaders()
 {
     Quad *tag;
     if (numColors) {
-        paletteTags = data + (int)paletteTags;
+        paletteTags = data + (ptrint)paletteTags;
         tag = (Quad *)paletteTags;
         tag->i[0] = 0;
         tag->i[1] = 0;
@@ -90,7 +91,7 @@ int VISurface::SetDMAHeaders()
         tag->l[1] = 0;
     }
     for (int i = 0; i < numLevels; i++) {
-        levels[i].tags = data + (int)levels[i].tags;
+        levels[i].tags = data + (ptrint)levels[i].tags;
         tag = (Quad *)levels[i].tags;
         tag->i[0] = 0;
         tag->i[1] = 0;

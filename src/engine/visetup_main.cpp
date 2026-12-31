@@ -12,7 +12,9 @@ int sceSifUnloadModule(int module);
 }
 
 void unet_shutdown();
-void *operator new(unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new(__SIZE_TYPE__ size) throw();
+#endif
 extern int sModuleId_011EE228[16];
 #define sModuleId sModuleId_011EE228
 

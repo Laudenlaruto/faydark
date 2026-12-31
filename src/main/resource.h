@@ -3,10 +3,12 @@
 #ifndef RESOURCE_H
 #define RESOURCE_H
 
+#include "../ptrint.h"
+
 // --- .lmp file layout -------------------------------------------------------------
 
 struct LumpEntry {
-    char *name;   // offset of the name on disk; turned into a pointer by lumpInitNames
+    FILE_POINTER(char) name;    // offset of the name on disk; turned into a pointer by lumpInitNames
     int offset;   // member data, relative to the lump
     int size;
 };
@@ -77,7 +79,7 @@ struct CdCommand {
     int type;     // 1: read to EE memory, 2: read to IOP memory
     int lsn;      // first sector
     int sectors;
-    int dest;     // EE pointer or IOP address
+    ptrint dest;  // EE pointer or IOP address
 };
 extern CdCommand command;
 
@@ -132,10 +134,10 @@ int sceCdSync(int mode);
 int sceCdGetError(void);
 int sceCdStRead(unsigned int sectors, unsigned int *buf, unsigned int mode, unsigned int *err);
 void *sceSifAllocIopHeap(int size);
-int strncmp(const char *, const char *, unsigned int);
-unsigned int strlen(const char *);
-void *memcpy(void *, const void *, unsigned int);
-void *memmove(void *, const void *, unsigned int);
+int strncmp(const char *, const char *, __SIZE_TYPE__);
+__SIZE_TYPE__ strlen(const char *);
+void *memcpy(void *, const void *, __SIZE_TYPE__);
+void *memmove(void *, const void *, __SIZE_TYPE__);
 void FlushCache(int);
 extern const char _ctype_[];
 }
@@ -232,14 +234,14 @@ inline void lumpInitNamesInline(void *lump)
     int i;
     LumpEntry *e = h->entries;
     for (i = 0; i < h->count; i++)
-        e[i].name += (int)lump;
+        FILE_RELOCATE(e[i].name, lump);
 }
 
 inline int lumpHeaderSizeInline(void *lump)
 {
     LumpHeader *h = (LumpHeader *)lump;
     LumpEntry *last = &h->entries[h->count - 1];
-    return (int)last->name + 0x80;
+    return FILE_OFFSET(last->name) + 0x80;
 }
 
 // Binary search over a lump's sorted entries (also inlined into lumpFindResource).
@@ -312,7 +314,7 @@ inline void cdLoadAsyncInline(char *name, void *dest, char *result, int size, in
     command.type = 1;
     command.lsn = lsn + (offset >> 11);
     command.sectors = (size + 0x7FF) >> 11;
-    command.dest = (int)dest;
+    command.dest = (ptrint)dest;
     issueCommand();
     cdBusy = 1;
 }

@@ -1,4 +1,5 @@
 // Unit main/Goblin.
+#include "../ptrint.h"
 #include "monsters.h"
 #include "insphere.h"
 #include "gameobject.h"    // Container
@@ -17,14 +18,14 @@ void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *pa
 extern GameObject::resourceMap goblinResourceMap[];
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
-void *memset(void *p, int c, unsigned n);
+void *memset(void *p, int c, __SIZE_TYPE__ n);
 
 // The kind is picked at random (0 to 4, not 3) and then by name; each kind gets its armour flags (fF4 is chunkSet),
 // its shield (f3E0), and an optional variant in fD0. Then its weapon, its type, its animation and its event flags.
 Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
     : Creature(at, h, goblinResourceMap, (float)(int)(eRand() % 14 + 4), tags), f3D8(0)
 {
-    if ((int)goblinWeaponResourceMap[0].anim != resourceFrame) {
+    if ((ptrint)goblinWeaponResourceMap[0].anim != resourceFrame) {
         for (int i = 1; goblinWeaponResourceMap[i].id; i++)
             goblinWeaponResourceMap[i].anim = (AnimData *)lumpFindResource((char *)goblinWeaponResourceMap[0].id, (char *)goblinWeaponResourceMap[i].id);
         goblinWeaponResourceMap[0].anim = (AnimData *)resourceFrame;
@@ -496,7 +497,7 @@ void Goblin::initType(bool flag)
     } else if (state == 4) {
         setParameters(0.8f, 0.8f, 0.7f, 0.8f, 0.8f, !flag);
         flags64 |= 0x8000LL << 18;
-        int v = (int)fD0;
+        int v = (ptrint)fD0;
         if (v != 1) {
             if (v > 0) {
                 if (v < 4)
@@ -514,7 +515,7 @@ void Goblin::initType(bool flag)
     item::description *d = &attack;
     clearAttributes(d);
     if (f3CC != 4) {
-        switch ((int)fD0) {
+        switch ((ptrint)fD0) {
         case 1:
             {
                 int base = skills[12]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);

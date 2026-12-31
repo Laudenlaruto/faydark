@@ -1,4 +1,5 @@
 // objGet (main/GameObject), on its own.
+#include "../ptrint.h"
 #include "gameobject.h"
 #include "objectlists.h"
 
@@ -63,9 +64,9 @@ int objGet(GameObject *o, char *buf)
             r->tags[n] = (char *)poolAdd(o->tags[n]);
     }
     r->tags[n] = 0;
-    buf = (char *)(((int)&r->tags[n + 1] + 7) & ~7);
+    buf = (char *)(((ptrint)&r->tags[n + 1] + 7) & ~7);
     buf += o->msg_save(buf);
-    buf = (char *)(((int)buf + 3) & ~3);
+    buf = (char *)(((ptrint)buf + 3) & ~3);
     r->size = buf - start;
     return buf - start;
 }

@@ -1,11 +1,12 @@
 // Small helpers: unicode string copies, amx natives with a call or two, math helpers.
+#include "../ptrint.h"
 #include "amx.h"
 
 #include "math3d.h"
 
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" int strcmp(const char *left, const char *right);
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 extern int amx_LittleEndian;
 
 extern "C" int amx_Flags(__amx *amx, unsigned short *flags) { *flags = 0;
@@ -133,7 +134,7 @@ static inline int amxLookupNative(AmxNativeInfo *list, int count, char *name)
     int i;
     for (i = 0; list[i].name != 0 && (i < count || count == -1); i++) {
         if (strcmp(name, list[i].name) == 0)
-            return (int)list[i].func;
+            return (ptrint)list[i].func;
     }
     return 0;
 }
@@ -177,7 +178,7 @@ extern "C" int amx_StrLen(int *source, unsigned int *length) { unsigned char *cu
         if (amx_LittleEndian != 0) {
             offset = (count >> 2) * 4;
             count -= count & 3;
-            value = *(int *)(offset + (int)source);
+            value = *(int *)(offset + (ptrint)source);
             if (value & ((unsigned long long)(-1LL << 32) >> 8)) {
                 do {
                     value <<= 8;

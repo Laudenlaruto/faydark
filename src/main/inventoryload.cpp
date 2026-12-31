@@ -1,4 +1,5 @@
 // Unit main/inventoryLoad: the inventory screen (loading, running, equipping and dropping items).
+#include "../ptrint.h"
 #include "resource.h"
 #include "net.h"
 #include "item.h"
@@ -523,7 +524,7 @@ void msgEquipItem(int slot, item::description *d, int hand)
     buf[0] = 1;
     buf[1] = hand;
     *(short *)(buf + 2) = slot;
-    *(int *)(buf + 4) = (int)d;
+    *(int *)(buf + 4) = (ptrint)d;
     netSendMessage(invMsgHandle, buf, 8);
 }
 

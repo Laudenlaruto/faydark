@@ -1,4 +1,5 @@
 // Unit main/playSoundForDlg: dialog state accessors.
+#include "../ptrint.h"
 #include "gameobject.h"
 #include "pad.h"
 
@@ -66,7 +67,7 @@ void cdLoadAsync(char *name, void *dest, char *result, int size, int offset);
 extern int DLG_StartWithSwoopDone;
 extern int dialogMsgHandle;
 extern Point3 worldCameraPos;
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 int netPlayerIsLocal(int p);
 int netSendMessage(int handle, unsigned char *buf, int len);
 
@@ -444,7 +445,7 @@ void DLG_StartDialog(char *name, DlgPacket *pkt, int extra1, int extra2)
         *w++ = len;
         for (int i = 0; name[i]; i++)
             *w++ = name[i];
-        while ((int)w & 3)
+        while ((ptrint)w & 3)
             *w++ = 0xFF;
         *(DlgPacket **)w = pkt;
         w += 4;

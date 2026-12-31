@@ -2,9 +2,9 @@
 #include "drdptypes.h"
 
 extern "C" {
-void *malloc(unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 }
 void *vlist_peek_head(vlist_t *list);
 void *vlist_get_next(vlist_t *list, void *item);

@@ -1,4 +1,5 @@
 // main/MaleDarkElf
+#include "../ptrint.h"
 #include "monsters.h"
 #include "fx.h"
 #include "attribute.h"
@@ -103,7 +104,7 @@ void MaleDarkElf::initType(bool flag)
     }
     item::description *d = &attack;
     clearAttributes(d);
-    switch ((int)fD0) {
+    switch ((ptrint)fD0) {
     case 1:
         if (f3C0 == 0) {
             glowType = 3;

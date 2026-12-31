@@ -4,8 +4,8 @@
 #include "viraster_class.h"
 
 extern "C" {
-void *memset(void *p, int c, unsigned int size);
-char *strncpy(char *to, const char *from, unsigned int size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
+char *strncpy(char *to, const char *from, __SIZE_TYPE__ size);
 }
 
 void VIGUIObject::FillRectangle(const VIVect2I *corners, const VIColor32F *color, VIAlphaBlendMode mode)

@@ -1,7 +1,7 @@
 // VIFile: files in memory, whole or in pieces.
 #include "vifile.h"
 
-extern "C" void *memcpy(void *to, const void *from, unsigned int size);
+extern "C" void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 
 int VIFile::MemoryRead(void *to, int size)
 {

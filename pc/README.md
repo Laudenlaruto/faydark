@@ -23,6 +23,15 @@ pc/data/build.sh && build/pc/datatest iso/SLUS_205.65          # reads all data,
 pc/data/layout.py                                              # does this machine's compiler lay out the classes as tables.inc says?
 ```
 
+`pc/check.py` compiles all of the game's code for this machine (syntax only, ten seconds) and groups what stops it. `pc/tops2.sh` sends the changes to a copy on the build server and
+checks that every function still matches the PS2's.
+
+Addresses in 64 bits (`src/ptrint.h`; on the PS2 all of it is `int`, a plain pointer, `<?` and `>?`):
+
+- `ptrint`, `uptrint`: a number that can hold an address. A position in a `VIList` is one, and so are the values of messages and calls that carry a pointer.
+- `FILE_POINTER(T)`: a pointer inside a structure that comes from a file or goes into one. It stays four bytes, counted from the start of the game's memory, so the structure keeps its layout.
+- `// PC64:` marks a place that compiles but does not work here yet, with the reason. `grep -rn "PC64:" src` is the list.
+
 Rules:
 
 - Code for the PC stands behind `#ifdef FAYDARK_PC` next to the original's. The matching build never defines it and stays byte-identical.

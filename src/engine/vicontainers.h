@@ -3,6 +3,7 @@
 #ifndef VICONTAINERS_H
 #define VICONTAINERS_H
 
+#include "../ptrint.h"
 #include "placementnew.h"
 
 template <class T> class VIPool {
@@ -328,6 +329,7 @@ template <class T> int VIPool<T>::DestroyPool()
     return 0;
 }
 
+// A position in the list (what Begin and Next give) is the node's address, 0x7FFFFFFF behind the last one.
 template <class T> class VIList {
 public:
     struct Node {
@@ -339,17 +341,17 @@ public:
 
     VIList();
     ~VIList();
-    int Add(const T &item);
-    int Add(); // default-constructed item
-    int Erase(int it);
+    ptrint Add(const T &item);
+    ptrint Add(); // default-constructed item
+    ptrint Erase(ptrint it);
     int Init();
-    int Insert(const T &item, int before);
+    int Insert(const T &item, ptrint before);
     int Clear();
-    int Begin() const;
+    ptrint Begin() const;
     int Size() const;
-    int Next(int it) const;
-    int End() const;
-    T &operator[](int it) const { return ((Node *)it)->item; }
+    ptrint Next(ptrint it) const;
+    ptrint End() const;
+    T &operator[](ptrint it) const { return ((Node *)it)->item; }
 
     int count;       // 0x00
     Node *head;      // 0x04
@@ -365,7 +367,7 @@ public:
 #define VILIST_END_INLINE
 #endif
 
-template <class T> VILIST_END_INLINE int VIList<T>::End() const
+template <class T> VILIST_END_INLINE ptrint VIList<T>::End() const
 {
     return 0x7FFFFFFF;
 }
@@ -382,7 +384,7 @@ template <class T> VIList<T>::~VIList()
     Clear();
 }
 
-template <class T> int VIList<T>::Add(const T &item)
+template <class T> ptrint VIList<T>::Add(const T &item)
 {
     // Raw storage and a placement new, as in VIArray.
     Node *n = new (operator new(sizeof(Node))) Node(item);
@@ -396,10 +398,10 @@ template <class T> int VIList<T>::Add(const T &item)
     if (!head)
         head = n;
     count++;
-    return (int)tail;
+    return (ptrint)tail;
 }
 
-template <class T> int VIList<T>::Add()
+template <class T> ptrint VIList<T>::Add()
 {
     Node *n = new (operator new(sizeof(Node))) Node;
     if (!n)
@@ -412,7 +414,7 @@ template <class T> int VIList<T>::Add()
     if (!head)
         head = n;
     count++;
-    return (int)tail;
+    return (ptrint)tail;
 }
 
 template <class T> int VIList<T>::Init()
@@ -422,7 +424,7 @@ template <class T> int VIList<T>::Init()
     return 0;
 }
 
-template <class T> int VIList<T>::Insert(const T &item, int before)
+template <class T> int VIList<T>::Insert(const T &item, ptrint before)
 {
     if (before == End())
         return Add(item);
@@ -442,7 +444,7 @@ template <class T> int VIList<T>::Insert(const T &item, int before)
 }
 
 // Retail inlined End() into Erase().
-template <class T> int VIList<T>::Erase(int it)
+template <class T> ptrint VIList<T>::Erase(ptrint it)
 {
     Node *n = (Node *)it;
     Node *next = n->next;
@@ -456,7 +458,7 @@ template <class T> int VIList<T>::Erase(int it)
         head = n->next;
     delete n;
     count--;
-    return next ? (int)next : End();
+    return next ? (ptrint)next : End();
 }
 
 template <class T> int VIList<T>::Clear()
@@ -472,11 +474,11 @@ template <class T> int VIList<T>::Clear()
     return 0;
 }
 
-template <class T> int VIList<T>::Begin() const
+template <class T> ptrint VIList<T>::Begin() const
 {
     if (!head)
         return End();
-    return (int)head;
+    return (ptrint)head;
 }
 
 template <class T> int VIList<T>::Size() const
@@ -484,10 +486,10 @@ template <class T> int VIList<T>::Size() const
     return count;
 }
 
-template <class T> int VIList<T>::Next(int it) const
+template <class T> ptrint VIList<T>::Next(ptrint it) const
 {
     Node *next = ((Node *)it)->next;
-    return next ? (int)next : 0x7FFFFFFF;
+    return next ? (ptrint)next : 0x7FFFFFFF;
 }
 #endif // VILIST_EXTERN
 

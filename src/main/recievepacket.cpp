@@ -264,7 +264,7 @@ extern "C" int lgAudARead(int handle, int a, void *buf, int *size);
 extern "C" int lgAudAWrite(int handle, int a, void *buf, int *size);
 extern "C" int lgCodecEncode(int c, void *in, int inSize, void *out, int *outSize);
 extern "C" int lgCodecDecode(int c, void *in, int inSize, void *out, int *outSize);
-extern "C" void *memset(void *, int, unsigned);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 int netSendPacket(int handle, int mask, unsigned char *buf, int len);
 
 // advancePacketshift, which retail expands in commProcessReal.

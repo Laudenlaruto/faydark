@@ -1,5 +1,6 @@
 // asyncSaveConfigSilent (unit main/loadPlayerInfo): the memory card state machine that writes the game configuration without
 // the save browser (asyncMode 5, started by MC_SaveConfigSilent).
+#include "../ptrint.h"
 extern int ranConfig;
 extern int syncState;
 extern int errorCondition;
@@ -79,8 +80,8 @@ void asyncSaveConfigSilent(void)
     switch (syncState) {
     case 0:
         MC_KickProtect = 1;
-        MCA_Cmd(0, (int)configFileName, 2, 0);
-        MCA_Cmd(5, (int)MC_GameConfig, 0xFC, 0);
+        MCA_Cmd(0, (ptrint)configFileName, 2, 0);
+        MCA_Cmd(5, (ptrint)MC_GameConfig, 0xFC, 0);
         MCA_Cmd(1, 0, 0, 0);
         syncState++;
         break;

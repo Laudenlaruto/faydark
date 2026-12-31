@@ -1,3 +1,4 @@
+#include "../ptrint.h"
 #include "resource.h"
 
 void lumpRename(char *from, char *to)
@@ -70,7 +71,7 @@ void lumpInitNames(void *lump)
     int i;
     LumpEntry *e = h->entries;
     for (i = 0; i < h->count; i++)
-        e[i].name += (int)lump;
+        e[i].name += (ptrint)lump;
 }
 
 LumpEntry *lumpFind(void *lump, char *name)
@@ -272,7 +273,7 @@ void cdLoadAsync(char *name, void *dest, char *result, int size, int offset)
     command.type = 1;
     command.lsn = lsn + (offset >> 11);
     command.sectors = (size + 0x7FF) >> 11;
-    command.dest = (int)dest;
+    command.dest = (ptrint)dest;
     issueCommand();
     cdBusy = 1;
 }
@@ -356,8 +357,8 @@ int initLump(void *lump)
     last = 0;
     freed = 0;
     for (; i < n; i++) {
-        entries[i].offset += (int)lump;
-        entries[i].name += (int)lump;
+        entries[i].offset += (ptrint)lump;
+        entries[i].name += (ptrint)lump;
         if (last < (unsigned int)entries[i].offset) {
             int refs;
             int size = entries[i].size;
@@ -369,7 +370,7 @@ int initLump(void *lump)
             last = entries[i].offset;
             if (freed > 0) {
                 for (int j = i + 1; j < n; j++) {
-                    if (entries[j].offset + (int)lump == entries[i].offset)
+                    if (entries[j].offset + (ptrint)lump == entries[i].offset)
                         entries[j].offset -= freed;
                 }
                 entries[i].offset -= freed;
@@ -385,7 +386,7 @@ int initLump(void *lump)
                     refs++;
             }
             for (int j = i + 1; j < n; j++) {
-                if (entries[i].offset == entries[j].offset + (int)lump)
+                if (entries[i].offset == entries[j].offset + (ptrint)lump)
                     refs++;
             }
             if (refs > 0)
@@ -495,7 +496,7 @@ LumpEntry *lumpFindByPrefix(void *lump, char *prefix)
         else
             cmp = strcmp(prefix, base[mid].name);
         if (lo >= hi) {
-            if (strncmp(prefix, (e = (LumpEntry *)(lo * 12 + (int)base))->name, strlen(prefix)) == 0)
+            if (strncmp(prefix, (e = (LumpEntry *)(lo * 12 + (ptrint)base))->name, strlen(prefix)) == 0)
                 return e;
             if (lo + 1 < count) {
                 if (strncmp(prefix, (++e)->name, strlen(prefix)) == 0)
@@ -542,7 +543,7 @@ void loadDirectory(directory *dir, int lsn, int sectors)
 {
     unsigned char raw[0x900];
     char name[64];
-    unsigned char *buf = (unsigned char *)(((int)raw + 0xFF) & ~0xFF);
+    unsigned char *buf = (unsigned char *)(((ptrint)raw + 0xFF) & ~0xFF);
     int s;
 
     dir->count = 0;
@@ -583,7 +584,7 @@ void cdInit(void)
         CDmode.spindlctrl = 0;
     if (sceCdSearchFile(&file, "\\BG\\DATA"))
         loadDirectory(&layer0Dir, file.lsn, (file.size + 0x7FF) >> 11);
-    sceCdStInit(0x28, 3, ((unsigned int)sceSifAllocIopHeap(0x14800) + 0x7FF) & ~0x7FF);
+    sceCdStInit(0x28, 3, ((uptrint)sceSifAllocIopHeap(0x14800) + 0x7FF) & ~0x7FF);
 }
 
 // Finds a file of \\BG\\DATA: in the directory of the layer in use, then on a dual layer disc in the other one's, which becomes the one in use when it

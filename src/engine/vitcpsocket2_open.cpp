@@ -3,7 +3,7 @@
 
 extern "C" {
 int printf(const char *format, ...);
-void *memset(void *to, int value, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
 int sceInetName2Address(void *net, void *buffer, int flags, sceInetAddress *address, const char *name, int timeout, int retry);
 int sceInetCreate(void *net, void *buffer, sceInetParam *parameters);
 int sceInetOpen(void *net, void *buffer, int id, int timeout);

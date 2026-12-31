@@ -1,7 +1,7 @@
 // amx_SetString (main/amx_BrowseRelocate), on its own.
 extern int amx_LittleEndian;
-extern "C" unsigned int strlen(const char *);
-extern "C" void *memcpy(void *, const void *, unsigned int);
+extern "C" __SIZE_TYPE__ strlen(const char *);
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
 
 inline void swapBytes(int *v)
 {

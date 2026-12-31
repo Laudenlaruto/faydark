@@ -9,7 +9,7 @@ struct vtree_t;
 struct bandwidth_t;
 
 extern "C" {
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 int fprintf(FILE *file, const char *format, ...);
 int fflush(FILE *file);
 }

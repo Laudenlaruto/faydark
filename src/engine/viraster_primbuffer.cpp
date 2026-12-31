@@ -1,4 +1,5 @@
 // VIRaster: drawing a buffer of triangles: one packet for each of its materials, and the vertices by reference.
+#include "../ptrint.h"
 #include "vicontainers.h"
 #include "vimath.h"
 #include "viraster_types.h"
@@ -102,7 +103,7 @@ int VIRaster::DrawPrimBufferVUNC(int index, int palette, unsigned int flags)
         UploadMatrices(&dmaTag);
     }
     for (int i = 0; i < buffer->numMaterials; i++) {
-        int material = (int)GetMaterialPalEntry(palette, buffer->materials[i].material);
+        int material = (ptrint)GetMaterialPalEntry(palette, buffer->materials[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;
@@ -133,7 +134,7 @@ int VIRaster::DrawPrimBufferPackVUNC(int index, int palette, unsigned int flags)
     }
     UploadMatrices(&dmaTag);
     for (int i = 0; i < buffer->numMaterials; i++) {
-        int material = (int)GetMaterialPalEntry(palette, buffer->materials[i].material);
+        int material = (ptrint)GetMaterialPalEntry(palette, buffer->materials[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;
@@ -158,7 +159,7 @@ int VIRaster::DrawPrimBufferPackVUNCG(int index, int palette, unsigned int flags
     if (preTranslated)
         UploadPreTrans(&dmaTag);
     for (int i = 0; i < buffer->numMaterials; i++) {
-        int material = (int)GetMaterialPalEntry(palette, buffer->materials[i].material);
+        int material = (ptrint)GetMaterialPalEntry(palette, buffer->materials[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;
@@ -183,7 +184,7 @@ int VIRaster::DrawPrimBufferPackVUNBW(int index, int palette, unsigned int flags
         CalcMatrices();
     UploadMatrices(&dmaTag);
     for (int i = 0; i < buffer->numMaterials; i++) {
-        int material = (int)GetMaterialPalEntry(palette, buffer->materials[i].material);
+        int material = (ptrint)GetMaterialPalEntry(palette, buffer->materials[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;
@@ -207,7 +208,7 @@ int VIRaster::DrawPrimBufferPackVU(int index, int palette, float blend, unsigned
         CalcMatrices();
     UploadMatrices(&dmaTag);
     for (int i = 0; i < buffer->numMaterials; i++) {
-        int material = (int)GetMaterialPalEntry(palette, buffer->materials[i].material);
+        int material = (ptrint)GetMaterialPalEntry(palette, buffer->materials[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;
@@ -241,7 +242,7 @@ int VIRaster::DrawPrimBufferPackVUNC(int index, int colors, int palette, unsigne
     }
     UploadMatrices(&dmaTag);
     for (int i = 0; i < tint->numMaterials; i++) {
-        int material = (int)GetMaterialPalEntry(palette, tint->materials[i].material);
+        int material = (ptrint)GetMaterialPalEntry(palette, tint->materials[i].material);
         int opaque = MaterialHasDepthSort(material);
         if (!opaque)
             sorted = 1;

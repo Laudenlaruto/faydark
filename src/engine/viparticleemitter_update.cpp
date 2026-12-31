@@ -1,6 +1,7 @@
 // VIParticleEmitter::Update: the particles that are new in this frame.
 #define VIMATRIX44_CTOR
 #define VIVECT3_COPY
+#include "../ptrint.h"
 #include "viparticlesystem.h"
 
 extern "C" int rand();
@@ -72,7 +73,7 @@ int VIParticleEmitter::Update()
         float lives = attributes.lifespan + RandomSigned() * attributes.lifespanVar;
         particle->ageRate = lives;
         if (lives >= 0.0f)
-            lives = lives <? 1000.0f;
+            lives = LESSER(lives, 1000.0f);
         else
             lives = 0.0f;
         particle->ageRate = 1.0f / lives;

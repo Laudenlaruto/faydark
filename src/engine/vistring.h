@@ -64,7 +64,7 @@ public:
 extern "C" {
 char *strcpy(char *, const char *);
 char *strcat(char *, const char *);
-unsigned int strlen(const char *);
+__SIZE_TYPE__ strlen(const char *);
 }
 
 inline int VIString::Init(const VIString &s)

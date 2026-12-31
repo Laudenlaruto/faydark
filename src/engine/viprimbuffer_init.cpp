@@ -1,5 +1,6 @@
 // VIPrimBuffer: Init and GetNumVertices.
 
+#include "../ptrint.h"
 #include "viprimbuffer.h"
 #include "viraster_types.h"
 
@@ -12,9 +13,9 @@ int VIPrimBuffer::Init(VIRaster &raster, VIPrimBufferType newType, int newMateri
     stripsMax = newStrips;
     if (CalcDataSize(newMaterials, newStrips, newVertices) < 0 || Allocate() < 0)
         return -1;
-    materials = (Material *)(memory + (int)materials);
-    strips = (Strip *)(memory + (int)strips);
-    data = (VIQWord *)(memory + (int)data);
+    materials = (Material *)(memory + (ptrint)materials);
+    strips = (Strip *)(memory + (ptrint)strips);
+    data = (VIQWord *)(memory + (ptrint)data);
     return 0;
 }
 

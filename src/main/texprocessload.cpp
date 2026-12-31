@@ -26,7 +26,7 @@ extern _texture *volatile texDecodeStarted;
 extern UncompEntry uncompMap[0x500];
 extern const char D_00484100[];         // "%s.tex"
 extern "C" float floorf(float);
-extern "C" void *memset(void *, int, unsigned);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" int TerminateThread(int thread);
 extern "C" int StartThread(int thread, void *arg);

@@ -1,5 +1,6 @@
 // convertIndiciesToPointers (unit main/convertPointersToIndicies): turns the inventory indices a saved player holds back into
 // pointers to the items (page * 1000 + slot), unpacking the items on the way.
+#include "../ptrint.h"
 #include "net.h"
 
 void playerPrintPaperDoll(int p);
@@ -26,9 +27,9 @@ void convertIndiciesToPointers(int p)
             item::unpack(&pl->pages[i].slots[k]);
     }
     for (int i = 0; i < 16; i++)
-        pl->equipped[i] = itemOfIndex(pl, (int)pl->equipped[i]);
+        pl->equipped[i] = itemOfIndex(pl, (ptrint)pl->equipped[i]);
     for (int i = 0; i < 2; i++)
-        pl->weaponSets[i] = itemOfIndex(pl, (int)pl->weaponSets[i]);
-    pl->weaponSets[2] = itemOfIndex(pl, (int)pl->weaponSets[2]);
+        pl->weaponSets[i] = itemOfIndex(pl, (ptrint)pl->weaponSets[i]);
+    pl->weaponSets[2] = itemOfIndex(pl, (ptrint)pl->weaponSets[2]);
     playerPrintPaperDoll(p);
 }

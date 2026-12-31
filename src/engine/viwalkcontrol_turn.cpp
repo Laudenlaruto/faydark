@@ -1,5 +1,6 @@
 // srs/VIWalkControl: turning and pitching.
 #define VIVECT3_CROSS
+#include "../ptrint.h"
 #include "viwalkcontrol.h"
 
 #define VIMIN(a, b) ((b) < (a) ? (b) : (a))
@@ -7,8 +8,8 @@
 
 int VIWalkControl::SetPitchRange(float low, float high)
 {
-    pitchLow = (low >? -1.56079618f) <? 1.56079618f;
-    pitchHigh = (high >? -1.56079618f) <? 1.56079618f;
+    pitchLow = LESSER(GREATER(low, -1.56079618f), 1.56079618f);
+    pitchHigh = LESSER(GREATER(high, -1.56079618f), 1.56079618f);
     now.angles[1] = VIMIN(VIMAX(now.angles[1], pitchLow), pitchHigh);
     before.angles[1] = VIMIN(VIMAX(before.angles[1], pitchLow), pitchHigh);
     return 0;
@@ -59,8 +60,8 @@ int VIWalkControl::TurnLeft(float amount)
 {
     VIVect3 delta;
     VIVect3 axis;
-    amount = amount >? -1.0f;
-    amount = amount <? 1.0f;
+    amount = GREATER(amount, -1.0f);
+    amount = LESSER(amount, 1.0f);
     axis.Set(1.0f, 0.0f, 0.0f);
     delta.AddScaled(axis, turnPower);
     now.turnForce.AddScaled(delta, amount);
@@ -73,14 +74,14 @@ int VIWalkControl::PitchDown(float amount)
     VIVect3 delta;
     VIVect3 axis;
     if (!(before.state & 0x10A8)) {
-        amount = amount >? -1.0f;
-        amount = amount <? 1.0f;
+        amount = GREATER(amount, -1.0f);
+        amount = LESSER(amount, 1.0f);
         axis.Set(0.0f, 1.0f, 0.0f);
         delta.AddScaled(axis, pitchPower);
         now.turnForce.AddScaled(delta, amount);
     } else {
-        amount = amount >? 0.0f;
-        amount = amount <? 1.0f;
+        amount = GREATER(amount, 0.0f);
+        amount = LESSER(amount, 1.0f);
         axis.Set(0.0f, -1.0f, 0.0f);
         delta.AddScaled(axis, swimForce);
         now.force.AddScaled(delta, amount);
@@ -91,8 +92,8 @@ int VIWalkControl::PitchDown(float amount)
 int VIWalkControl::SwimUp(float amount)
 {
     if ((now.state & 0x10A8) || (now.state & 0x854)) {
-        amount = amount >? -1.0f;
-        amount = amount <? 1.0f;
+        amount = GREATER(amount, -1.0f);
+        amount = LESSER(amount, 1.0f);
         now.force.AddScaled(VIVect3(0.0f, 1.0f, 0.0f), swimForce * amount);
     }
     return 0;

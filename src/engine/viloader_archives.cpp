@@ -1,7 +1,10 @@
 // srs/VILoader: the archives and the buffer it reads into.
+#include "../ptrint.h"
 #include "viloader.h"
 
-void *operator new[](unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new[](__SIZE_TYPE__ size) throw();
+#endif
 
 int VILoader::Clear()
 {
@@ -34,7 +37,7 @@ int VILoader::Allocate()
     allocated = new char[bufferSize + 64];
     if (!allocated)
         return -1;
-    buffer = (char *)((int)(allocated + 64) & ~63);
+    buffer = (char *)((ptrint)(allocated + 64) & ~63);
     archives = new Archive[archiveCount];
     return archives ? 0 : -1;
 }

@@ -2,6 +2,7 @@
 
 extern int nextChannel;
 
+#include "../ptrint.h"
 #include "sound.h"
 
 // Asks the IOP sound driver to switch off (0xB0).
@@ -113,10 +114,10 @@ void soundStopAllSounds(void)
     t0 = (signed char *)channelVoiceInfo;
     for (int i = 0; i < 0x2B; i++) {
         int o = i << 1;
-        int a = *(signed char *)(o + (int)t0);
+        int a = *(signed char *)(o + (ptrint)t0);
         int *p = &koffs[a];
         t1 = t0 + 1;
-        int b = *(signed char *)(o + (int)t1);
+        int b = *(signed char *)(o + (ptrint)t1);
         channelInfo[i].flags = 0;
         *p |= 1 << b;
         kons[a] &= ~(1 << b);
@@ -130,7 +131,7 @@ int soundMapSound(char *name, int unused)
 {
     for (int i = 0; i < nmSounds; i++) {
         if (strcasecmp(soundList[i].name, name) == 0)
-            return (int)soundList[i].vag;
+            return (ptrint)soundList[i].vag;
     }
     return 0;
 }
@@ -161,8 +162,8 @@ extern char D_004859B0[];
 void soundGetAudioEffect(void)
 {
     void *buf = memAlloc(0x14, D_004859B0);
-    sceSdRemote(1, 0x8140, 0, (int)buf);
-    sceSdRemote(1, 0x8140, 1, (int)buf);
+    sceSdRemote(1, 0x8140, 0, (ptrint)buf);
+    sceSdRemote(1, 0x8140, 1, (ptrint)buf);
     memFree(buf);
 }
 

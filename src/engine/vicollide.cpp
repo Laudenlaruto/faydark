@@ -5,7 +5,7 @@
 
 extern "C" void sceVu0CopyMatrix(void *, const void *);
 
-extern "C" void *memcpy(void *, const void *, unsigned int);
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
 
 const VIMatrix44 &VICollide::GetWorld() const
 {

@@ -14,7 +14,7 @@ extern _worldHeader *world;
 
 extern "C" int strcmp(const char *a, const char *b);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
-extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
+extern "C" void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
 LumpHeader *lumpLoad(char *name);
 LumpEntry *lumpFind(void *lump, char *name);
 void scriptSetScript(void *script);

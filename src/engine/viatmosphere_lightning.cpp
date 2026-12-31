@@ -1,4 +1,5 @@
 // VIAtmosphere: the end of it, the color of the sky, the flashes of a thunderstorm and the splashes of the rain.
+#include "../ptrint.h"
 #include "vicamera.h"
 #include "vimaterial.h"
 #include "viraster_class.h"
@@ -89,8 +90,8 @@ int VIAtmosphere::GetLightning(float *light)
                 flash = 0.0f;
             if (before <= unknown11A4 * 0.5f && flash > unknown11A4 * 0.5f && (rand() & 15) < 6)
                 RecomputeLightningPatches();
-            value = value >? 0.0f;
-            value = value <? 1.0f;
+            value = GREATER(value, 0.0f);
+            value = LESSER(value, 1.0f);
             value *= 1.0f - distance;
             value *= 0.8f;
             brightStarLight = value;

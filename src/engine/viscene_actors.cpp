@@ -1,4 +1,5 @@
 // VIScene: making, changing and finding actors.
+#include "../ptrint.h"
 #include "vihsprite.h"
 #include "vicollide.h"
 #include "visounddevice.h"
@@ -241,7 +242,7 @@ int VIScene::ReleaseStatic(VIZone &zone, VILoader &loader)
                     return -1;
                 actor->transfer = -1;
             }
-            if (ReleaseActor((int)actor) < 0)
+            if (ReleaseActor((ptrint)actor) < 0)
                 return -1;
         }
         if (zone.Rooms()[i].statics.Clear() < 0)
@@ -363,7 +364,7 @@ int VIScene::ReplaceStaticProxyActors(VIZone &zone)
                 int sprite;
                 if (!dictionary->Find(actor->resource, type, sprite))
                     return -1;
-                if (ReplaceProxyActor((int)actor, sprite) < 0)
+                if (ReplaceProxyActor((ptrint)actor, sprite) < 0)
                     return -1;
             }
         }

@@ -66,6 +66,9 @@ inline int routeNewCluster()
     for (int i = 0; i < 8; i++)
         if (clustercache[i].state == -2)
             return i;
+#ifdef FAYDARK_PC
+    return 0;                   // the original returns nothing here
+#endif
 }
 
 // A node at `p` that belongs to a cluster.

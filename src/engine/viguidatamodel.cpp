@@ -1,9 +1,9 @@
 // Small members of srs/VIGUIDataModel.
 #include "viguidatamodel.h"
 
-extern "C" char *strncpy(char *, const char *, unsigned int);
+extern "C" char *strncpy(char *, const char *, __SIZE_TYPE__);
 
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 
 const char *VIGUIDataModel::GetName()
 {

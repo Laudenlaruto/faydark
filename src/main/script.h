@@ -5,7 +5,7 @@
 extern "C" {
 int strcmp(const char *, const char *);
 char *strcpy(char *, const char *);
-unsigned int strlen(const char *);
+__SIZE_TYPE__ strlen(const char *);
 extern const char _ctype_[];
 }
 

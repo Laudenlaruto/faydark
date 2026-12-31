@@ -8,7 +8,7 @@ class VIRaster;
 class VIScene;
 class VISceneFilter;
 
-extern "C" char *strncpy(char *, const char *, unsigned int);
+extern "C" char *strncpy(char *, const char *, __SIZE_TYPE__);
 
 #include "viparticle.h"
 

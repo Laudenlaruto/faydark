@@ -18,7 +18,7 @@ long ftell(FILE *file);
 void rewind(FILE *file);
 int fgetc(FILE *file);
 int fprintf(FILE *file, const char *format, ...);
-void *memset(void *to, int value, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
 char *strcpy(char *to, const char *from);
 char *strcat(char *to, const char *from);
 char *strstr(const char *s, const char *wanted);

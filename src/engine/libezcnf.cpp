@@ -1,5 +1,6 @@
 // The calls to the IOP modules eznetcnf and eznetctl (retail names the sources ../eznetcnf/libezcnf.c and libezctl.c).
 
+#include "../ptrint.h"
 struct SifRpcClient {
     int f0[9];
     void *server;               // 0x24: 0 until the module answers
@@ -88,7 +89,7 @@ int ezNetCnfGetCombinationList(const char *name, void *list)
         return -1;
     }
     strcpy(call->name, name);
-    call->value = (int)list;
+    call->value = (ptrint)list;
     sceSifCallRpc(&m_rpcCd, 1, 0, call, sizeof(EzNetCall), call, sizeof(EzNetCall), 0, 0);
     printf("%s> ", "../eznetcnf/libezcnf.c");
     printf("ezNetCnfGetCombinationList returned %d\n", call->value);
@@ -119,7 +120,7 @@ int ezNetCnfGetProperties(const char *name, const char *combination, void *prope
     }
     strcpy(call->name, name);
     strcpy(call->combination, combination);
-    call->value = (int)properties;
+    call->value = (ptrint)properties;
     sceSifCallRpc(&m_rpcCd, 2, 0, call, sizeof(EzNetCall), call, sizeof(EzNetCall), 0, 0);
     printf("%s> ", "../eznetcnf/libezcnf.c");
     printf("ezNetCnfGetNetcnfifData returned %d\n", call->value);

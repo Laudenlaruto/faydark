@@ -4,14 +4,15 @@ extern "C" int strcasecmp(const char *a, const char *b);
 extern char pmlistchars[];
 extern int pmlistcharsused;
 extern "C" char *strcpy(char *d, const char *s);
-extern "C" unsigned strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 
 extern char *pmlistptrs[256];
 extern int pmlistptrsused;
 
+#include "../ptrint.h"
 #include "point.h"
 extern "C" int sscanf(const char *, const char *, ...);
-extern "C" char *strncpy(char *, const char *, unsigned);
+extern "C" char *strncpy(char *, const char *, __SIZE_TYPE__);
 extern "C" char *strstr(const char *, const char *);
 extern int (*userFilterFunction)(char *);
 extern unsigned int eRandState;
@@ -66,7 +67,7 @@ static inline float distance2(const Point3 *a, const Point3 *b)
     return x * x + y * y;
 }
 
-extern "C" int strncmp(const char *, const char *, unsigned);
+extern "C" int strncmp(const char *, const char *, __SIZE_TYPE__);
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char _ctype_[];
 extern int kittencount;
@@ -149,7 +150,7 @@ extern Point2i instmap_bounds[2];
 #define IS(s) (!strcasecmp(name, s))
 
 extern "C" double atof(const char *s);
-extern "C" void *memset(void *p, int c, unsigned n);
+extern "C" void *memset(void *p, int c, __SIZE_TYPE__ n);
 
 void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, char **tags, int radius);
 
@@ -352,17 +353,17 @@ void megatileEntitize(char *data, int filter)
     MTObjDef *next = (MTObjDef *)image->objects;
     int relocated = flags & 2;
     ((unsigned short *)data)[1] = flags | 2;
-    char *base = (char *)(image->pool + (int)data);
+    char *base = (char *)(image->pool + (ptrint)data);
     int k;
     for (k = 0; k < objects; k++) {
         MTObjDef *o = next;
         next = (MTObjDef *)((char *)next + o->size);
         if (!relocated)
-            o->name = base + (int)o->name;
+            o->name = base + (ptrint)o->name;
         char **tags = o->tags;
         for (int i = 0; tags[i]; i++) {
             if (!relocated)
-                o->tags[i] = base + (int)o->tags[i];
+                o->tags[i] = base + (ptrint)o->tags[i];
         }
         if (strstr(o->name, "zzTileType") || strstr(o->name, "EdgeMarker"))
             continue;

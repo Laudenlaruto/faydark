@@ -101,10 +101,10 @@ struct message_seqnum_t;
 
 extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
-void *memcpy(void *to, const void *from, unsigned int size);
-void *malloc(unsigned int size);
-void *memset(void *p, int c, unsigned int size);
-int memcmp(const void *a, const void *b, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
+void *malloc(__SIZE_TYPE__ size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 }
 int connection_is_terminated(connection_t *connection);
 int connection_is_in_sync(connection_t *connection);

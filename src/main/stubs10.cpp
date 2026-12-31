@@ -1,4 +1,5 @@
 // Small engine/model/texture/net helpers (4-12 instructions).
+#include "../ptrint.h"
 #include "point.h"
 #include "model.h"
 #include "texture.h"
@@ -120,9 +121,9 @@ void engineClear()
 
 void fontInitFont(Font *f)
 {
-    f->glyphs = (FontGlyph *)((char *)f->glyphs + (int)f);
-    f->kerns = (FontKern *)((char *)f->kerns + (int)f);
-    f->texture = (_texture *)((char *)f->texture + (int)f);
+    f->glyphs = (FontGlyph *)((char *)f->glyphs + (ptrint)f);
+    f->kerns = (FontKern *)((char *)f->kerns + (ptrint)f);
+    f->texture = (_texture *)((char *)f->texture + (ptrint)f);
     textureInitTexture(f->texture);
 }
 

@@ -1,4 +1,5 @@
 // Container instantiations of srs/tf16VIRealmInterface.
+#include "../ptrint.h"
 #include "vimap.h"
 
 class VIColorBuffer;
@@ -72,8 +73,8 @@ template int VIPool<VIColorBuffer *>::DestroyPool();
 template int VIPool<VISurface *>::DestroyPool();
 template int VIPool<VIRasterMaterialLRU>::DestroyPool();
 template int VIPool<VIRFont *>::DestroyPool();
-template int VIList<VIPrimBuffer *>::Next(int) const;
-template int VIList<VISurface *>::Next(int) const;
+template ptrint VIList<VIPrimBuffer *>::Next(ptrint) const;
+template ptrint VIList<VISurface *>::Next(ptrint) const;
 template int VIPool<VIColorBuffer *>::Begin() const;
 template int VIPool<VIPrimBuffer *>::Begin() const;
 template int VIPool<VISurface *>::Begin() const;
@@ -81,15 +82,15 @@ template int VIPool<VIMaterialPal *>::Begin() const;
 template int VIPool<VIRFont *>::Begin() const;
 template int VIPool<VIRasterMaterialLRU>::Begin() const;
 template int VIPool<VIEEBucket>::Begin() const;
-template int VIList<void (*)(VIXMLCallbackData)>::End() const;
+template ptrint VIList<void (*)(VIXMLCallbackData)>::End() const;
 template int VIPool<VIColorBuffer *>::End() const;
 template int VIPool<VIPrimBuffer *>::End() const;
-template int VIList<VIPrimBuffer *>::End() const;
+template ptrint VIList<VIPrimBuffer *>::End() const;
 template int VIPool<VISurface *>::End() const;
-template int VIList<VISurface *>::End() const;
+template ptrint VIList<VISurface *>::End() const;
 template int VIPool<VIMaterialPal *>::End() const;
 template int VIPool<VIRFont *>::End() const;
-template int VIList<VIMaterial>::End() const;
+template ptrint VIList<VIMaterial>::End() const;
 template int VIPool<VIRasterMaterialLRU>::End() const;
 template int VIPool<VIEEBucket>::End() const;
 template int VIMultiMap<unsigned int, int>::End() const;

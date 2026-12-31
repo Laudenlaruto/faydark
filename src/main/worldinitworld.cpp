@@ -1,6 +1,7 @@
 // Unit main/worldInitWorld: world setup and queries.
 #define WORLD_DOOR_ANGLE_UNION
 #define PACKET_BUILDER
+#include "../ptrint.h"
 #include "prop.h"
 #include "texture.h"
 #include "world.h"
@@ -417,28 +418,28 @@ int worldInitWorld(_worldHeader *w)
     char texBuf[0x5040];
     char texName[112];
     if (w->tree)
-        w->tree = (short *)((char *)w->tree + (int)w);
-    w->entries = (WorldEntry *)((char *)w->entries + (int)w);
+        w->tree = (short *)((char *)w->tree + (ptrint)w);
+    w->entries = (WorldEntry *)((char *)w->entries + (ptrint)w);
     if (w->gridCells) {
-        short **p = (short **)((char *)w->gridCells + (int)w);
+        short **p = (short **)((char *)w->gridCells + (ptrint)w);
         int n = w->gridH * w->gridW;
         w->gridCells = p;
         for (int i = 0; i < n; i++) {
-            *p = (short *)((int)*p + (int)w + w->cellListBase);
+            *p = (short *)((ptrint)*p + (ptrint)w + w->cellListBase);
             p++;
         }
     }
     if (w->polysets) {
-        w->polysets = (WorldPolyset *)((char *)w->polysets + (int)w);
+        w->polysets = (WorldPolyset *)((char *)w->polysets + (ptrint)w);
         for (int i = 0; i < w->numPolysets; i++)
-            w->polysets[i].map = (HeightMap *)((int)w->polysets[i].map + (int)w);
+            w->polysets[i].map = (HeightMap *)((ptrint)w->polysets[i].map + (ptrint)w);
     }
     if (w->pathCells)
-        w->pathCells = (int *)((char *)w->pathCells + (int)w);
+        w->pathCells = (int *)((char *)w->pathCells + (ptrint)w);
     if (w->f4C)
-        w->f4C = (char *)w->f4C + (int)w;
+        w->f4C = (char *)w->f4C + (ptrint)w;
     if (w->doors) {
-        w->doors = (WorldDoor *)((char *)w->doors + (int)w);
+        w->doors = (WorldDoor *)((char *)w->doors + (ptrint)w);
         for (int i = 0; i < w->numDoors; i++) {
             WorldPolyset *ps = w->polysets + w->doors[i].polyset;
             HeightMap *m = ps->map;
@@ -452,9 +453,9 @@ int worldInitWorld(_worldHeader *w)
             m->maxH = 2000;
         }
     }
-    w->pages = (TexPageInfo *)((char *)w->pages + (int)w);
+    w->pages = (TexPageInfo *)((char *)w->pages + (ptrint)w);
     int *t = (int *)texBuf;
-    while ((int)t & 0x3F)
+    while ((ptrint)t & 0x3F)
         t++;
     sprintf(texName, "%s.tex", engineCurrentLevelName);
     cdLoad(texName, t, 0x5000, 0);
@@ -479,9 +480,9 @@ int worldInitWorld(_worldHeader *w)
         DynamicLightArray[i].lastUsed = 0;
     }
     if (w->mapTiles)
-        w->mapTiles = (char *)w->mapTiles + (int)w;
+        w->mapTiles = (char *)w->mapTiles + (ptrint)w;
     for (int i = 0; i < w->numEntries; i++) {
-        w->entries[i].data = (WorldEntryData *)((char *)w->entries[i].data + (int)w);
+        w->entries[i].data = (WorldEntryData *)((char *)w->entries[i].data + (ptrint)w);
         WorldEntry *e = &w->entries[i];
         ParticleEmitterData *em = (ParticleEmitterData *)e->data;
         if (e->flags & 0x80)
@@ -509,13 +510,13 @@ int worldInitWorld(_worldHeader *w)
     if (w->segmentSize == 0.0f)
         w->segmentSize = 960.0f;
     if (w->mapTexture) {
-        w->mapTexture = (_texture *)((char *)w->mapTexture + (int)w);
+        w->mapTexture = (_texture *)((char *)w->mapTexture + (ptrint)w);
         textureInitTexture(w->mapTexture);
     }
     if (w->megatiled) {
         w->numDoors = 0;
         w->doors = 0;
-        w->megatiled = (MegatileRoot *)((char *)w->megatiled + (int)w);
+        w->megatiled = (MegatileRoot *)((char *)w->megatiled + (ptrint)w);
         megatileInit(w->megatiled, w);
         _engineCheckStack("world.cc", 0x147);
         scePrintf("qmt1\n");
@@ -2493,7 +2494,7 @@ void drawWorldDynamicLight(PolysetHeader *ps)
         lightAdd(l);
     }
     if (d->halo && lightHaloTexture) {
-        int n = (int)(ef1Noise((int)l * 0x19660D + frameNm * 16 + 0x7EFE41) * 22.0f);
+        int n = (int)(ef1Noise((ptrint)l * 0x19660D + frameNm * 16 + 0x7EFE41) * 22.0f);
         P_FaceSprite(at, d->haloSize, d->haloSpin + (n << d->haloSpinShift), d->haloR, d->haloG, d->haloB,
                      d->haloA, lightHaloTexture, 0, 2);
     }

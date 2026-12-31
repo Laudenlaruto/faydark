@@ -1,5 +1,6 @@
 // VIZoneRoom: clearing it, what it holds, and the planes of its doors.
 #define VIPLANE_CTOR
+#include "../ptrint.h"
 #include "viworld.h"
 
 int VIZoneRoom::Clear()
@@ -46,8 +47,8 @@ int VIZoneRoom::Init(int newPortals, int newVertices, unsigned int newSprite, un
     vertexMax = newVertices;
     if (CalcDataSize() < 0 || Allocate() < 0)
         return -1;
-    portals = (VIZonePortal *)(data + (int)portals);
-    vertices = (VIVect3 *)(data + (int)vertices);
+    portals = (VIZonePortal *)(data + (ptrint)portals);
+    vertices = (VIVect3 *)(data + (ptrint)vertices);
     return 0;
 }
 

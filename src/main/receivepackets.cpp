@@ -1,5 +1,6 @@
 // receivePackets (main/GameObject), on its own.
 #define NETPARTNER_LINK
+#include "../ptrint.h"
 #include "net.h"
 
 inline int larger(int a, int b) { return a > b ? a : b; }
@@ -23,7 +24,7 @@ void receivePackets()
     unsigned char buf[2000];
     char from[16], to[16];
     for (;;) {
-        int *packet = (int *)(((int)buf + 15) & ~15);
+        int *packet = (int *)(((ptrint)buf + 15) & ~15);
         broadcastConnectionFlags = 0;
         int length = sceInetRecvFrom(cd_004F3E90, g_net_buf, broadcastConnection, packet, 1984, &broadcastConnectionFlags, from, to, 0);
         if (length < 0)

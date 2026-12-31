@@ -7,7 +7,7 @@
 extern "C" {
 int printf(const char *format, ...);
 int sprintf(char *to, const char *format, ...);
-void *memset(void *to, int value, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
 char *strcpy(char *to, const char *from);
 void exit(int code) __attribute__((noreturn));
 void sceGsResetPath(void);

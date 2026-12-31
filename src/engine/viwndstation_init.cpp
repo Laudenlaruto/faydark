@@ -1,7 +1,9 @@
 // VIWndStationLogin::Init.
 #include "viwndstationlogin.h"
 
+#ifndef FAYDARK_PC
 void *operator new(__SIZE_TYPE__) throw();
+#endif
 
 // Adds the edit field at (32, 190).
 int VIWndStationLogin::Init()

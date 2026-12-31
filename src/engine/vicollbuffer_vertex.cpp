@@ -1,4 +1,5 @@
 // VICollBuffer: setting one up, and its vertices.
+#include "../ptrint.h"
 #include "vimath.h"
 #include "vicollide.h"
 
@@ -12,9 +13,9 @@ int VICollBuffer::Init(VICollBufferType newType, int newFaces, int newStrips, in
         type = COLLBUFFER_PACKVGF;
     if (CalcDataSize() < 0 || Allocate() < 0)
         return -1;
-    faces = (Face *)(data + (int)faces);
-    strips = (Strip *)(data + (int)strips);
-    vertices = (VIVect3 *)(data + (int)vertices);
+    faces = (Face *)(data + (ptrint)faces);
+    strips = (Strip *)(data + (ptrint)strips);
+    vertices = (VIVect3 *)(data + (ptrint)vertices);
     return 0;
 }
 

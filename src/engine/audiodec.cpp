@@ -40,7 +40,7 @@ int changeInputVolume(unsigned int volume);
 
 int sendToIOP(void *to, void *from, int size);
 int printf(const char *format, ...);
-void *memset(void *p, int c, unsigned int size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
 
 int audioDecDelete(AudioDec *decoder)
 {

@@ -2,7 +2,7 @@
 struct Symmetric_key;
 
 extern "C" {
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 void rijndael_ecb_encrypt(const unsigned char *in, unsigned char *out, Symmetric_key *key);
 void rijndael_ecb_decrypt(const unsigned char *in, unsigned char *out, Symmetric_key *key);
 }

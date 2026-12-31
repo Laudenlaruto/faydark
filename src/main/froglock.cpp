@@ -1,4 +1,5 @@
 // Unit main/Froglock.
+#include "../ptrint.h"
 #include "monsters.h"
 #include "fx.h"
 #include "player.h"
@@ -110,7 +111,7 @@ void Froglock::initAttackVariant()
     glowType = 0;
     if (f3C0 == 0x11) {
     int base;
-        switch ((int)fD0) {
+        switch ((ptrint)fD0) {
         case 1: {
             base = skills[26]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;
@@ -127,7 +128,7 @@ void Froglock::initAttackVariant()
         }
         }
     } else {
-        switch ((int)fD0) {
+        switch ((ptrint)fD0) {
         case 1:
             glowType = 4;
             break;

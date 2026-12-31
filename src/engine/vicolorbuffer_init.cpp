@@ -1,5 +1,6 @@
 // VIColorBuffer: its size, and the buffer it takes its colours to.
 
+#include "../ptrint.h"
 #include "viraster_types.h"
 #include "viprimbuffer.h"
 #include "viraster_class.h"
@@ -46,9 +47,9 @@ int VIColorBuffer::Init(int newBuffer, VIRaster &raster)
         return -1;
     if (Allocate() < 0)
         return -1;
-    materials = (Material *)(memory + (int)materials);
-    tags = (_sceDmaTag *)(memory + (int)tags);
-    data = (VIQWord *)(memory + (int)data);
+    materials = (Material *)(memory + (ptrint)materials);
+    tags = (_sceDmaTag *)(memory + (ptrint)tags);
+    data = (VIQWord *)(memory + (ptrint)data);
     return 0;
 }
 

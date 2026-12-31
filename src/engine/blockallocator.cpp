@@ -1,7 +1,7 @@
 // BlockAllocator: the pool of data blocks the connections share.
 #include "tcpmanager.h"
 
-extern "C" void *memset(void *to, int value, unsigned int size);
+extern "C" void *memset(void *to, int value, __SIZE_TYPE__ size);
 
 data_block *BlockAllocator::getBlock()
 {

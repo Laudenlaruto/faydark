@@ -3,11 +3,11 @@
 #include "../stdarg.h"
 
 extern "C" {
-unsigned int strlen(const char *);
+__SIZE_TYPE__ strlen(const char *);
 char *strcpy(char *, const char *);
-char *strncpy(char *, const char *, unsigned int);
-void *malloc(unsigned int);
-void *memcpy(void *, const void *, unsigned int);
+char *strncpy(char *, const char *, __SIZE_TYPE__);
+void *malloc(__SIZE_TYPE__);
+void *memcpy(void *, const void *, __SIZE_TYPE__);
 char *strlwr(char *);
 char *strupr(char *);
 int strcasecmp(const char *, const char *);

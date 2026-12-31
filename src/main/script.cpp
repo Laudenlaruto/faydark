@@ -1,4 +1,5 @@
 // Script engine (main/scriptGetGameState).
+#include "../ptrint.h"
 #include "script.h"
 
 void scriptClearAllGameState()
@@ -95,7 +96,7 @@ void scriptRun()
         int off = 0;
         char (*base)[0x50] = deferedCall[0];
         do {
-            char *buf = (char *)(((scriptFrame & 1) * 0x1400 + off) + (int)base);
+            char *buf = (char *)(((scriptFrame & 1) * 0x1400 + off) + (ptrint)base);
             off += 0x50;
             if (buf)
                 startInline(buf);

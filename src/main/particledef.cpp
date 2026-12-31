@@ -1,6 +1,7 @@
 // Unit main/ParticleDef: particle systems, particles, trails and lightning.
 #define PACKET_BUILDER         // Packet's member functions (light.h)
 #define PARTICLE_BLOCKS        // particle.h
+#include "../ptrint.h"
 #include "world.h"
 #include "particle.h"
 #include "vec.h"
@@ -778,7 +779,7 @@ void P_DeleteTrail(int id)
     }
 }
 
-extern "C" int memcmp(const void *a, const void *b, unsigned int n);
+extern "C" int memcmp(const void *a, const void *b, __SIZE_TYPE__ n);
 extern int lifeTimes[4];            // the age at which the particles of each list die
 extern const char D_00463E80[];     // "particle.cc"
 extern const char D_00463E90[];     // "!terminateCallBackIn"
@@ -1261,7 +1262,7 @@ void endLightning(void *b);
 static inline void setRef(Packet &pk, void *data, int size)
 {
     pk.tag = pk.cur;
-    *(unsigned long *)pk.tag = ((long)(int)data << 32) | size | 0x30000000;
+    *(unsigned long *)pk.tag = ((long)(ptrint)data << 32) | size | 0x30000000;
 }
 static inline void setCodes(Packet &pk, unsigned a, unsigned b)
 {
@@ -1272,7 +1273,7 @@ static inline void setCodes(Packet &pk, unsigned a, unsigned b)
 static inline int minI(int a, int b) { return a < b ? a : b; }
 static inline void putTag(Packet &pk, int nloop, int eop, unsigned hi, unsigned regs, unsigned last) { pk.put(nloop | (eop << 15)); pk.put(hi); pk.put(regs); pk.put(last); }
 static inline void mscalInt(Packet &pk, int code) { pk.tag = pk.cur; ((unsigned long *)pk.cur)[0] = 0x10000000; ((unsigned long *)pk.cur)[1] = code; pk.cur += 4; }
-static inline void closeState(Packet &pk, unsigned *q) { *(unsigned long *)pk.gif |= (((unsigned long *)pk.cur - (unsigned long *)pk.gif) - 2) >> 1; *q = 0x50000000 | (((char *)pk.cur - (char *)q - 4) >> 4); unsigned char *c = (unsigned char *)pk.cur; pk.vif = (int *)q; while ((int)c & 0xF) *c++ = 0; pk.cur = (unsigned *)c; }
+static inline void closeState(Packet &pk, unsigned *q) { *(unsigned long *)pk.gif |= (((unsigned long *)pk.cur - (unsigned long *)pk.gif) - 2) >> 1; *q = 0x50000000 | (((char *)pk.cur - (char *)q - 4) >> 4); unsigned char *c = (unsigned char *)pk.cur; pk.vif = (int *)q; while ((ptrint)c & 0xF) *c++ = 0; pk.cur = (unsigned *)c; }
 static inline unsigned *startDirect(Packet &pk) { unsigned *q = pk.cur; pk.cur = q + 1; return q; }
 static inline int loadProgram(Packet &pk, char *end, char *start)
 {

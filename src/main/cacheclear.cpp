@@ -16,6 +16,7 @@ unsigned int *skipHuffman(unsigned int *p)
 }
 
 #define PACKET_BUILDER         // Packet's member functions (light.h)
+#include "../ptrint.h"
 #include "texture.h"
 #include "resource.h"       // memAlloc, memFree
 #include "swap.h"
@@ -33,7 +34,7 @@ void textureAllocateCacheBuffer(void)
         memFree(uncompCacheAlloc);
     char *p = (char *)memAlloc(0x500100, (char *)D_00463530);
     uncompCacheAlloc = p;
-    uncompCacheBuffer = (char *)(((int)p + 0x7F) & -0x80);
+    uncompCacheBuffer = (char *)(((ptrint)p + 0x7F) & -0x80);
     uncompCache = uncompCacheBuffer + 0x70;
 }
 
@@ -89,7 +90,7 @@ void textureDrawColor(_texture *t, int x, int y, int a, unsigned int color)
     _textureDrawColor(t, x, y, a, color);
 }
 
-extern "C" void *memset(void *, int, unsigned);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 extern char textureUncompBufferLocked;      // 0 free, 1 and 2 on the way to locked, 3 locked
 extern UncompEntry uncompMap[0x500];
 extern int uncompSpin;
@@ -231,11 +232,11 @@ void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *
     addr = (map[addr >> 17] << 17) + (addr & 0x1FFFF);
     int *table = (int *)(page + addr);
     int flags = (unsigned short)t->flags;
-    t->tableAt = (int)table;
+    t->tableAt = (ptrint)table;
     if (flags & 1) {
         int off = *table;
         off = (map[*table >> 17] << 17) + (off & 0x1FFFF);
-        *table = (int)(page + off);
+        *table = (ptrint)(page + off);
         return;
     }
     if (!(flags & 0x100))
@@ -244,7 +245,7 @@ void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *
     signed char *q = (signed char *)table;
     int first = *(int *)q;
     first = (map[*(int *)q >> 17] << 17) + (first & 0x1FFFF);
-    *(int *)q = (int)(page + first);
+    *(int *)q = (ptrint)(page + first);
     q += 4;
     while (q[0] != -1) {
         int a = q[0], b = q[1], c = q[2], d = q[3];
@@ -252,7 +253,7 @@ void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *
         total += 6 + (((d - b) << 11) + 0x800) * (c - a + 1) / 128;
         for (int i = b; i <= d; i++) {
             for (int j = a; j <= c; j++) {
-                *(int *)q = (int)PAGE_ADDRESS(page, map, *(int *)q);
+                *(int *)q = (ptrint)PAGE_ADDRESS(page, map, *(int *)q);
                 q += 4;
             }
         }
@@ -266,18 +267,18 @@ void textureInitTexture(_texture *t)
 {
     if (t->drawFrame)
         return;
-    int *table = (int *)(t->tableAt + (int)t);
+    int *table = (int *)(t->tableAt + (ptrint)t);
     t->drawFrame = -1;
     t->f0A = -0x5805;
     int flags = (unsigned short)t->flags;
-    t->tableAt = (int)table;
+    t->tableAt = (ptrint)table;
     if (flags & 1)
         return;
     if (!(flags & 0x100))
         return;
     int total = 0x48;
     signed char *q = (signed char *)table;
-    *(int *)q += (int)t;
+    *(int *)q += (ptrint)t;
     q += 4;
     while (q[0] != -1) {
         int a = q[0], b = q[1], c = q[2], d = q[3];
@@ -285,7 +286,7 @@ void textureInitTexture(_texture *t)
         total += 6 + (((d - b) << 11) + 0x800) * (c - a + 1) / 128;
         for (int i = b; i <= d; i++) {
             for (int j = a; j <= c; j++) {
-                *(int *)q += (int)t;
+                *(int *)q += (ptrint)t;
                 q += 4;
             }
         }
@@ -821,7 +822,7 @@ void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, 
     }
 }
 
-extern "C" void *memcpy(void *, const void *, unsigned);
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
 extern UncompEntry *uncompMapEnd[];     // &D_006E5E84: the page list heads, 8 bytes per page
 
 static inline void dmaSet(int reg, int value) { *(volatile int *)reg = value; }
@@ -850,8 +851,8 @@ void putBlock(_texture *t, Packet *p, struct uncompMap ***prevLinkArg, int **pre
     }
     int slot = uncompSpin;
     uncompMap[slot].owner = t;
-    int page = (int)uncompCache + (slot << 12);
-    int cur = (int)p->cur;
+    int page = (ptrint)uncompCache + (slot << 12);
+    int cur = (ptrint)p->cur;
     int size = cur - 0x70000000;
     dmaSet(0x1000E010, 0x100);
     dmaSet(0x1000D010, page + 0x10);
@@ -870,9 +871,9 @@ void putBlock(_texture *t, Packet *p, struct uncompMap ***prevLinkArg, int **pre
     p->cur = (unsigned *)left;
     if (*prevLink)
         **prevLink = &uncompMap[uncompSpin];
-    **prevTag = (int)uncompCache + (uncompSpin << 12);
+    **prevTag = (ptrint)uncompCache + (uncompSpin << 12);
     *prevLink = &uncompMap[uncompSpin].next;
-    int *tag = (int *)(((int)uncompCache + (uncompSpin << 12)) | 0x20000000);
+    int *tag = (int *)(((ptrint)uncompCache + (uncompSpin << 12)) | 0x20000000);
     if (last && rest == 0)
         *tag = (size >> 4) | 0x60000000;
     else
@@ -1124,7 +1125,7 @@ void texDecompressThread(void *)
                     end = 1;
                 else
                     end = 0;
-                while ((int)pk.cur - 0x70000000 > 0x1000)
+                while ((ptrint)pk.cur - 0x70000000 > 0x1000)
                     putBlock(t, &pk, &prevLink, &prevTag, end);
                 y++;
                 if (y > y2) {
@@ -1136,7 +1137,7 @@ void texDecompressThread(void *)
         if (open)
             continue;
         if (*src == -1) {
-            while ((int)pk.cur - 0x70000000 > 0)
+            while ((ptrint)pk.cur - 0x70000000 > 0)
                 putBlock(t, &pk, &prevLink, &prevTag, 1);
         }
         if (!open && *src == -1) {
@@ -1409,12 +1410,12 @@ int vqDecompress(_texture *t, int page)
                     }
                 }
             }
-            while ((int)pk.cur - 0x70000000 > 0x1000)
+            while ((ptrint)pk.cur - 0x70000000 > 0x1000)
                 putBlock(t, &pk, &prevLink, &prevTag, 0);
         }
     }
     putBlock(t, &pk, &prevLink, &prevTag, 1);
-    while ((int)pk.cur - 0x70000000 > 0)
+    while ((ptrint)pk.cur - 0x70000000 > 0)
         putBlock(t, &pk, &prevLink, &prevTag, 1);
     t->data = (char *)data;
     *prevLink = 0;

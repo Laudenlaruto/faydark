@@ -1,5 +1,6 @@
 // VIRaster: the triangles of a buffer that the point light reaches, cut up and drawn once more.
 #define VISPHERE_CENTER
+#include "../ptrint.h"
 #include "vicontainers.h"
 #include "virastertess.h"
 #include "viraster_types.h"
@@ -60,7 +61,7 @@ int VIRaster::DrawPrimBufferTessPackVUNCG(int index, int palette, unsigned int f
             unsigned char *from = (unsigned char *)buffer->data;
             for (i = 0; i < buffer->numMaterials; i++) {
                 int material = buffer->materials[i].material;
-                material = (int)GetMaterialPalEntry(palette, material);
+                material = (ptrint)GetMaterialPalEntry(palette, material);
                 int opaque = MaterialHasDepthSort(material);
                 if (((VIMaterial *)material)->flags & 0x20 && (opaque ? flags & 1 : flags & 2)) {
                     AddMaterial(material, &dmaTag);

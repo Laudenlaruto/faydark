@@ -1,4 +1,5 @@
 // srs/VILauncher: the thread that waits for the power button, and starting the online game.
+#include "../ptrint.h"
 #include "vilauncher.h"
 #include "eekernel.h"
 #include "vigameoptions.h"
@@ -94,7 +95,7 @@ void PowerOffThread(void *argument)
 {
     int result = 0;
     printf("wait!\n");
-    WaitSema((int)argument);
+    WaitSema((ptrint)argument);
     if (sceSifSearchModuleByName("hdd") >= 0) {
         if (sceDevctl("hdd:", 0x4807, 0, 0, 0, 0) == 3) {
             while (sceDevctl("dev9x:", 0x4402, 0, 0, 0, 0) < 0)

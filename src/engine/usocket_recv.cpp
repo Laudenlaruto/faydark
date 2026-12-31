@@ -4,9 +4,9 @@
 enum { USOCKET_TYPE_UDP, USOCKET_TYPE_ICMP, USOCKET_TYPE_TCP_CONNECT, USOCKET_TYPE_TCP_LISTEN };
 
 extern "C" {
-void *malloc(unsigned int size);
-int memcmp(const void *a, const void *b, unsigned int size);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 int sceLibnetHtons(int port);
 int sceInetRecv(void *net, void *buffer, int id, void *data, int size, int *flags, int timeout);
 void _uassert(const char *expression, const char *file, int line);

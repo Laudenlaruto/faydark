@@ -18,7 +18,7 @@ extern signed char playerSelectInfo[];
 extern unsigned char showNoNamePrompt;
 extern unsigned short hudFooterUni[];
 
-extern "C" unsigned int strlen(const char *);
+extern "C" __SIZE_TYPE__ strlen(const char *);
 struct AnimationHeader;
 class GameObject;
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float v);

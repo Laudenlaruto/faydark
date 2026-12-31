@@ -1,4 +1,5 @@
 // VISetup: closing everything, the end of a frame, and the loops outside the game.
+#include "../ptrint.h"
 #include "visetup.h"
 #include "vitimer.h"
 #include "viraster_class.h"
@@ -64,8 +65,8 @@ int VISetup::OnTick(int percent)
         shown += percent * 0.01f * 0.6f;
     if (percent == 100)
         shown += moreProgress * 0.2f;
-    shown = shown >? 0.0f;
-    shown = shown <? 1.0f;
+    shown = GREATER(shown, 0.0f);
+    shown = LESSER(shown, 1.0f);
     percent = (int)(shown * 100.0f);
     patcher.SetProgress(shown);
     int passed = VITimer::GetTime() - sLastTickTime;

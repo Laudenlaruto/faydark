@@ -5,7 +5,7 @@
 #include "vistring.h"
 #include "viraster_class.h"
 
-extern "C" void *memcpy(void *to, const void *from, unsigned int size);
+extern "C" void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 
 class VISoundDevice;
 class VISprite;

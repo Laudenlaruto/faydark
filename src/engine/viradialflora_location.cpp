@@ -6,7 +6,9 @@
 #include "vicamera.h"
 
 extern "C" float sqrtf(float x);
-void *operator new(unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new(__SIZE_TYPE__ size) throw();
+#endif
 
 #define CELL 40.0f
 

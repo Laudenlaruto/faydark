@@ -1,6 +1,6 @@
 // Ordering of two DRDP addresses: by the four address bytes, then by port.
 
-extern "C" int memcmp(const void *, const void *, unsigned int);
+extern "C" int memcmp(const void *, const void *, __SIZE_TYPE__);
 
 #include "drdp.h"
 

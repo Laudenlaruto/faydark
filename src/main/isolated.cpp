@@ -17,7 +17,7 @@
 extern GameObject *objectHash[512];
 extern int objectStrings;
 extern const char _ctype_[];
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 
 void objectRemoveString(char *name, GameObject *obj)
 {
@@ -141,7 +141,7 @@ void objectAddToSlowRunList(GameObject *obj)
 }
 
 // --- objectFindTagString, objectFindTagInt (main/GameObject_2: "key=value" tag lists)
-extern "C" int strncmp(const char *, const char *, unsigned int);
+extern "C" int strncmp(const char *, const char *, __SIZE_TYPE__);
 extern "C" int atoi(const char *);
 #define LOWER_KEY(key) \
     for (char *p_ = (key); *p_; p_++) { \
@@ -340,7 +340,7 @@ void objectDoMyActions(GameObject *obj, int immediate)
 // --- peerSendDataMsg (main/GameObject: net): a data message to the launch peers, header (peer id, 4, checksum << 16 | tag)
 // and the data itself
 extern "C" int sceInetSendTo(char *, int, int, void *, int, int *, sceInetAddress *, int, int);
-extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
+extern "C" void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
 
 struct PeerDataPacket {
     int peer;
@@ -437,7 +437,7 @@ int netPlayerIsConnected(int i)
 
 // --- P_UpdateParticleType (main/ParticleDef). The 0x40-byte descriptor block copy makes cc1plus ICE
 // (reload_cse_simplify_operands / final_scan_insn) depending on the text before it in particledef.cpp.
-extern "C" int memcmp(const void *a, const void *b, unsigned int n);
+extern "C" int memcmp(const void *a, const void *b, __SIZE_TYPE__ n);
 
 // Redefines a particle type and, when the definition changed, refreshes its descriptor.
 void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y,

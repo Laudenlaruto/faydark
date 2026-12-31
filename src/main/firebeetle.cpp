@@ -1,4 +1,5 @@
 // FireBeetle, FireFly and beetleProjectile (main/FireBeetle).
+#include "../ptrint.h"
 #include "gameobject.h"
 #include "monsters.h"
 #include "lightset.h"
@@ -106,7 +107,7 @@ beetleProjectile::beetleProjectile(Point3 at, Point3 dir, int h, Creature *owner
 {
     if (owner)
         listOnewayLink(&f1C4, (ListHead *)owner, owner);
-    f1C8 = (int)hdr;
+    f1C8 = (ptrint)hdr;
 }
 
 // While it is in state 13 everything it touches that is not another beetle of its kind is hurt by 4 to 11; once it has

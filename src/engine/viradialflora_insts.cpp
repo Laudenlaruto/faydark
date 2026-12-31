@@ -1,6 +1,7 @@
 // VIRadialFloraSystem::CreateFloraInsts: the plants of a swatch, on the triangles of the ground, by chance but always the same.
 #define VIVECT3_CROSS
 #define VIMATRIX44_ASSIGN
+#include "../ptrint.h"
 #include "viscenefilter.h"
 #include "viscene.h"
 
@@ -85,7 +86,7 @@ int VIRadialFloraSystem::CreateFloraInsts(int index)
             made[count].buffer = flora.models[model].buffer;
             made[count].texture = flora.models[model].texture;
             float size = flora.dists[kind].size * (1.0f + flora.dists[kind].spread - flora.dists[kind].spread * (rand() & CHANCE) / (float)CHANCE * 2.0f);
-            size = size >? 0.0f;
+            size = GREATER(size, 0.0f);
             hpr[0] = (rand() & CHANCE) * (2.0f * PI) / (float)CHANCE;
             if (flora.dists[kind].flags & 1) {
                 a.HPR(hpr[0], 0.0f, 0.0f);

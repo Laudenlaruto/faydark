@@ -1,7 +1,7 @@
 // VIESFParse: rows of pixels as a surface stores them.
 #include "viesfparse.h"
 
-extern "C" void *memcpy(void *to, const void *from, unsigned int size);
+extern "C" void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 
 struct VIPixel16 {
     unsigned short r : 5;

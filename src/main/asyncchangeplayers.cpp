@@ -1,5 +1,6 @@
 // asyncChangePlayers (unit main/convertPointersToIndicies): the menu that adds, imports and removes players: a box per controller, a memory card
 // browser to import from, and the hand-over to the character selection.
+#include "../ptrint.h"
 #include "net.h"
 #include "select.h"
 #include "pad.h"
@@ -304,7 +305,7 @@ void asyncChangePlayers(void)
             syncState = 1;
         } else if (r == 1) {
             importPlayerCount = slotInfoHeaders[browserSlot].players;
-            MCA_Cmd(0, (int)sortedDir[browserSlot].name, 1, 0);
+            MCA_Cmd(0, (ptrint)sortedDir[browserSlot].name, 1, 0);
             loadPlayerInfo(importPlayerCount, 0, (playerStruct *)tempBuffer);
             MCA_Cmd(1, 0, 0, 0);
             syncState = 4;

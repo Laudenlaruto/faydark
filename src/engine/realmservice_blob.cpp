@@ -1,4 +1,4 @@
-extern "C" void* memcpy(void*, const void*, unsigned int);
+extern "C" void* memcpy(void*, const void*, __SIZE_TYPE__);
 #include "realmattrs.h"
 
 namespace Base {

@@ -1,14 +1,16 @@
 // VIGUIText and what it is made of: the constructors, and the text itself.
 #include "viguitext.h"
 
+#ifndef FAYDARK_PC
 void *operator new(__SIZE_TYPE__ size) throw();
+#endif
 
 extern "C" {
 void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
-void *memset(void *p, int c, unsigned int size);
-unsigned int strlen(const char *s);
-char *strncpy(char *to, const char *from, unsigned int size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
+__SIZE_TYPE__ strlen(const char *s);
+char *strncpy(char *to, const char *from, __SIZE_TYPE__ size);
 }
 
 class VIWndGenericRenderer;

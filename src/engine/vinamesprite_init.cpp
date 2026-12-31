@@ -2,7 +2,7 @@
 #include "visprite.h"
 #include "viraster_class.h"
 
-extern "C" char *strncpy(char *to, const char *from, unsigned int size);
+extern "C" char *strncpy(char *to, const char *from, __SIZE_TYPE__ size);
 
 int VINameSprite::Init(const char *newName, int newFont, const VIColor32F &newColor, VIRaster *raster)
 {

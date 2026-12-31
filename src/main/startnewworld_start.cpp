@@ -19,7 +19,7 @@ extern int coreLevelCommentTimer;
 extern int coreHeadsetResetTimer;
 extern struct _worldHeader *world;
 extern "C" char *strcpy(char *a, const char *b);
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" void scePrintf(const char *fmt, ...);
 void _engineCheckStack(const char *file, int line);

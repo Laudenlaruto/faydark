@@ -1,4 +1,5 @@
 // VIAtmosphere::ProcessWeather: moves the drops, which stay in a cube round the camera.
+#include "../ptrint.h"
 #include "vicamera.h"
 #include "viscene.h"
 #include "visounddevice.h"
@@ -130,7 +131,7 @@ void VIAtmosphere::ProcessWeather(VIScene &scene, VICamera &camera)
                 drops[i].position.x = RANDOM() * boxSize - boxSize * 0.5f;
                 drops[i].position.z = RANDOM() * boxSize - boxSize * 0.5f;
             }
-            drops[i].position.y = half >? drops[i].floor - dropOffset.y;
+            drops[i].position.y = GREATER(half, drops[i].floor - dropOffset.y);
         }
         phases += 29;
     }

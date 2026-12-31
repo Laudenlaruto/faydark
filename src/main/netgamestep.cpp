@@ -1,6 +1,7 @@
 // netGameStep (main/GameObject), on its own.
 #define NETPARTNER_LINK
 #define NETPARTNER_HISTORY
+#include "../ptrint.h"
 #include "net.h"
 #include "creature.h"
 #include "pad.h"
@@ -69,7 +70,7 @@ void netGameStep(bool waiting, bool stalled)
                 if (kickState.confirmed[i])
                     continue;
                 unsigned char buf[5008];
-                int *packet = (int *)(((int)buf + 15) & ~15);
+                int *packet = (int *)(((ptrint)buf + 15) & ~15);
                 int *p = packet;
                 *p++ = 0xBD41;
                 int mask = 0;

@@ -1,4 +1,5 @@
 // main/GameObject (clone functions first, then the net code)
+#include "../ptrint.h"
 #include "net.h"
 #include "gameobject.h"
 #include "trigger.h"
@@ -623,7 +624,7 @@ void GameObject::setResource(resourceMap *map)
     resources = map;
     if (!map)
         return;
-    if ((int)map->anim != resourceFrame) {
+    if ((ptrint)map->anim != resourceFrame) {
         int i = 1;
         if (map[1].id) {
             do {
@@ -895,7 +896,7 @@ int objectPutSaveData(char *buf, int filter)
     int resolved = flags & 2;
     h->flags = flags | 2;
     lightStart.g = 0;
-    poolOffset = (char *)(h->pool + (int)buf);
+    poolOffset = (char *)(h->pool + (ptrint)buf);
     int count = h->count;
     lightStart.i = 1.0f;
     if (count > 0) {
@@ -916,11 +917,11 @@ int objectPutSaveData(char *buf, int filter)
             pos.z = rec->z;
             for (; rec->tags[i]; i++) {
                 if (!resolved)
-                    tags[i] = (int)nameOf(tags[i]);
+                    tags[i] = (ptrint)nameOf(tags[i]);
             }
             GameObject *obj = createNamed(name, pos, rec->heading, (char **)tags);
             if (hasData && obj)
-                obj->msg_load((char *)((int)(rec->tags + i) + 0x1F - 0x14 & ~7));
+                obj->msg_load((char *)((ptrint)(rec->tags + i) + 0x1F - 0x14 & ~7));
         } while (--left);
     }
     deleteQueued();
@@ -1158,7 +1159,7 @@ int netStartNetworkGameFrame()
             addr.ip[2] = 0xA8;
             addr.ip[1] = 1;
             addr.ip[0] = 0xFF;
-            sceInetSendTo(cd_004F3E90, (int)g_net_buf, broadcastConnection, &port, 4, 0, &addr, 0xBB8, 1000);
+            sceInetSendTo(cd_004F3E90, (ptrint)g_net_buf, broadcastConnection, &port, 4, 0, &addr, 0xBB8, 1000);
         }
         if (nmPartners >= 2 || (pad.buttons & 0x40)) {
             port = 0xBD3E;
@@ -1169,7 +1170,7 @@ int netStartNetworkGameFrame()
             addr2.ip[1] = 1;
             addr2.ip[0] = 0xFF;
             for (int k = 0; k < 8; k++)
-                sceInetSendTo(cd_004F3E90, (int)g_net_buf, broadcastConnection, &port, 4, 0, &addr2, 0xBB8, 1000);
+                sceInetSendTo(cd_004F3E90, (ptrint)g_net_buf, broadcastConnection, &port, 4, 0, &addr2, 0xBB8, 1000);
         }
         broadcastConnectionFlags = 0;
         if (sceInetRecvFrom(cd_004F3E90, g_net_buf, broadcastConnection, &pkt, 0x200, &broadcastConnectionFlags, &from, &port, 0) >= 0) {
@@ -1253,7 +1254,7 @@ void netStartNetworkGameInit()
         tmp = *storage;
         storage[netGameLaunchInfo.peerIndex] = tmp;
     }
-    lnet_buf = (int)memAlloc(0x8000, "Net Launch buff");
+    lnet_buf = (ptrint)memAlloc(0x8000, "Net Launch buff");
     int cfg2[16];
     memset(cfg2, 0, 0x40);
     cfg2[1] = 0xBB8;

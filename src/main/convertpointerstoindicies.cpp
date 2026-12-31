@@ -1,4 +1,5 @@
 // main/convertPointersToIndicies (the memory card code)
+#include "../ptrint.h"
 #include "net.h"
 #include "netlobby.h"
 #include "mcconfig.h"
@@ -115,7 +116,7 @@ extern char particlesPaused;
 extern char netNetworkMode;
 int MCA_Cmd(int a, int b, int c, int d);
 extern "C" char *strcpy(char *, const char *);
-extern "C" unsigned int strlen(const char *);
+extern "C" __SIZE_TYPE__ strlen(const char *);
 unsigned short *textGetString(char *name);
 
 extern int MCA_FileOpen;
@@ -141,7 +142,7 @@ extern int actLevelCount[];     // the number of levels in each act
 extern ActLevel *allActs[];
 extern int actCount;
 extern int curAct;
-extern "C" int strncmp(const char *, const char *, unsigned int);
+extern "C" int strncmp(const char *, const char *, __SIZE_TYPE__);
 
 // The act whose level list holds the level name, or -1.
 int MC_NameToAct(char *name)
@@ -261,7 +262,7 @@ void MC_ReplicateFirstPlayersImportantThings(void)
         unsigned long long a;
         unsigned int b;
     } b12;
-    p = (signed char *)gameCam->GetSaveFootPrint() + (int)p;
+    p = (signed char *)gameCam->GetSaveFootPrint() + (ptrint)p;
     p += jumpGateSaveFootPrint();
     p += 0x1008;
     for (int i = 0; i < 4; i++) {
@@ -398,7 +399,7 @@ void MC_GetNetGameInfo(int *a1, int *a2, char *name)
     *a1 = p[0x58];
 }
 
-extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
+extern "C" void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
 extern char undoQuickLoadStamp[0x40];
 
 // Keeps the quick load stamp so the browser can undo a change of it.
@@ -416,7 +417,7 @@ void undoBrowser(void)
 // Sends the card the command sequence that resets the named file.
 void resetFile(char *name)
 {
-    MCA_Cmd(0, (int)name, 2, 0);
+    MCA_Cmd(0, (ptrint)name, 2, 0);
     MCA_Cmd(2, 0x1B610, 0, 0);
     MCA_Cmd(5, 0, 0x288, 0);
     MCA_Cmd(1, 0, 0, 0);
@@ -460,7 +461,7 @@ unsigned short *getLongLevelName(char *path)
 // Starts player p from its packed entry (41 bytes each: name, class, look bytes) and converts the pointers of the save.
 void MC_BuildPackedPlayer(playerEntry *e, int p)
 {
-    char *q = (char *)(p * 0x29 + (int)e);
+    char *q = (char *)(p * 0x29 + (ptrint)e);
     playerInit(p, q[0x20], q, q[0x21], q[0x22], q[0x24], q[0x23], q + 0x25);
     convertPointersToIndicies(p);
 }
@@ -658,7 +659,7 @@ int findHeaderEntryAsync(char *name, int *offset)
     SavedLevel table[27];
     int i, pos = 0;
     MCA_Cmd(2, 0x1B610, 0, 0);
-    MCA_Cmd(3, (int)table, 0x288, 0);
+    MCA_Cmd(3, (ptrint)table, 0x288, 0);
     if (MCA_Sync(&errorCondition))
         return -1;
     for (i = 0; i < 0x1A && table[i].name[0]; i++) {
@@ -762,7 +763,7 @@ char *getSlotName(int port, int slot, char *maxSlots);
 unsigned short *memcardTitle(unsigned short *buf)
 {
     unsigned short *fmt = textGetString("MemcardPS2");
-    usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    usprintf(buf, fmt, 137.0f, (float)(ptrint)getSlotName(-1, -1, 0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     return buf;
 }
 
@@ -797,13 +798,13 @@ void drawProgress(void)
     rectangleDraw(0x77, 0x103, 0x209, 0x111, 6, ((int)((float)flareAlpha_00486CB0 * 0.0078125f * 64.0f) << 24) | 0x141414);
     if (asyncMode == 3) {
         unsigned short *fmt = textGetString("memcardLoadGame");
-        usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        usprintf(buf, fmt, 137.0f, (float)(ptrint)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     } else if (browserOverwrite != 0) {
         unsigned short *fmt = textGetString("Memcard2OverwriteMsg");
-        usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        usprintf(buf, fmt, 137.0f, (float)(ptrint)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     } else {
         unsigned short *fmt = textGetString("Memcard3SaveMsg");
-        usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        usprintf(buf, fmt, 137.0f, (float)(ptrint)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     }
     hudShowMsg(0, buf, 0, flareAlpha_00486CB0, 0, 0);
 }

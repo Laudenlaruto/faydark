@@ -1,4 +1,5 @@
 // GameObject's constructor (main/GameObject), on its own.
+#include "../ptrint.h"
 #include "gameobject.h"
 #include "resource.h"
 #include "objectlists.h"
@@ -37,7 +38,7 @@ inline void loadResources(GameObject *o, GameObject::resourceMap *map)
     o->resources = map;
     if (!map)
         return;
-    if ((int)map->anim != resourceFrame) {
+    if ((ptrint)map->anim != resourceFrame) {
         for (int i = 1; o->resources[i].id; i++)
             o->resources[i].anim = (AnimData *)lumpFindResource((char *)o->resources[0].id, (char *)o->resources[i].id);
         o->resources->anim = (AnimData *)resourceFrame;

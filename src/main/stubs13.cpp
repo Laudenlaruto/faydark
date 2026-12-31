@@ -1,4 +1,5 @@
 // Small member functions of monsters, props and vehicles (stand-in classes; layouts only as far as used).
+#include "../ptrint.h"
 #include "creature.h"
 #include "math3d.h"
 #include "body.h"
@@ -272,7 +273,7 @@ void LavaTractor::eventGasOn()
     unsigned int rnd = ((GameObject *)this)->eRand();
     int index = (rnd % 3u) + 1;
     sprintf(buf, "lavatractor_accelerate%d.anm", index);
-    int res = (int)lumpFindResource("tractor.lmp", buf);
+    int res = (ptrint)lumpFindResource("tractor.lmp", buf);
     soundPlaySequence((AnimationHeader *)res, (GameObject *)this, 1.0f);
 }
 
@@ -283,7 +284,7 @@ void LavaTractor::eventGasOff()
     unsigned int rnd = ((GameObject *)this)->eRand();
     int index = (rnd % 3u) + 1;
     sprintf(buf, "lavatractor_decelerate%d.anm", index);
-    int res = (int)lumpFindResource("tractor.lmp", buf);
+    int res = (ptrint)lumpFindResource("tractor.lmp", buf);
     soundPlaySequence((AnimationHeader *)res, (GameObject *)this, 1.0f);
 }
 
@@ -315,7 +316,7 @@ void LavaTractor::eventSteeringChange()
     unsigned int rnd = ((GameObject *)this)->eRand();
     int index = (rnd % 3u) + 1;
     sprintf(buf, "lavatractor_wheel_turn%d.anm", index);
-    int res = (int)lumpFindResource("tractor.lmp", buf);
+    int res = (ptrint)lumpFindResource("tractor.lmp", buf);
     soundPlaySequence((AnimationHeader *)res, (GameObject *)this, 1.0f);
 }
 void LavaTractor::eventDeActivate()

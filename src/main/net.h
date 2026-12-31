@@ -2,12 +2,13 @@
 #ifndef NET_H
 #define NET_H
 
+#include "../ptrint.h"
 #include "creature.h"
 #include "playergold.h"
 #include "camera.h"
 #include "launchinfo.h"
 
-extern "C" void *memset(void *dst, int c, unsigned int n);
+extern "C" void *memset(void *dst, int c, __SIZE_TYPE__ n);
 
 // Compression state of a control packet (0x4C bytes): four channels with a scale of 128, then three words.
 // (the constructor clears 16 bytes at 0x40, as retail does)
@@ -425,10 +426,10 @@ extern "C" int sceInetClose(char *, char *, int, int);
 extern "C" int sceInetCtlDownInterface(char *, char *, int);
 extern "C" int sceLibnetTerminate(char *);
 
-extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
-extern "C" unsigned int strlen(const char *s);
+extern "C" void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
-extern "C" int sceInetSendTo(char *, int, int, void *, int, int *, sceInetAddress *, int, int);
+extern "C" int sceInetSendTo(char *, ptrint, int, void *, int, int *, sceInetAddress *, int, int);
 
 void worldPlotRouteSetEnable(int on);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);

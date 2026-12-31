@@ -10,7 +10,7 @@ float worldFindHeight(_worldHeader *w, Point3 at, float radius);
 int worldCheckForWater(_worldHeader *w, Point3 at, float radius, float *height);
 int gameLineGet(char *name);
 Line *gameLineGetPtr(int line);
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 extern int splashInfoBits[];            // one bit for each wavelet: it hits a wall
 extern unsigned char range[];           // how many steps of 24 each wavelet runs before it meets the land, 0 when it never does
 

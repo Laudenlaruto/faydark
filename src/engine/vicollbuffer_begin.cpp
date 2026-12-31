@@ -47,7 +47,9 @@ int VICollBuffer::Begin(int material)
     return 0;
 }
 
-void *operator new(unsigned int) throw();
+#ifndef FAYDARK_PC
+void *operator new(__SIZE_TYPE__) throw();
+#endif
 
 int VICollide::CreateCollBuffer(int share)
 {

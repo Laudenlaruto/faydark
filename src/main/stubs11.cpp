@@ -1,7 +1,8 @@
 // Small hud/memory-card/camera helpers (6-14 instructions).
-extern "C" void *memset(void *p, int c, unsigned int n);
+extern "C" void *memset(void *p, int c, __SIZE_TYPE__ n);
 
 
+#include "../ptrint.h"
 #include "megatile.h"
 
 extern int netWaitMsgHandler;
@@ -83,7 +84,7 @@ void MC_SetNewAct(int act)
 }
 
 extern "C" char *strcpy(char *dst, const char *src);
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 
 void MC_ByteCopy(void *dst, void *src, int n)
 {
@@ -102,9 +103,9 @@ int MC_Busy()
 
 void megatileItemInit(Megatile *m, void *off)
 {
-    m->polysets = (unsigned short *)((char *)m->polysets + (int)off);
-    m->parts = (unsigned short *)((char *)m->parts + (int)off);
-    m->lights = (TileLight *)((char *)m->lights + (int)off);
+    m->polysets = (unsigned short *)((char *)m->polysets + (ptrint)off);
+    m->parts = (unsigned short *)((char *)m->parts + (ptrint)off);
+    m->lights = (TileLight *)((char *)m->lights + (ptrint)off);
 }
 
 void MC_Reset()

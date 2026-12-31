@@ -1,4 +1,5 @@
 // srs/VIAtmosphere: what the sky and the weather are to become, lightning, splashes and fireballs.
+#include "../ptrint.h"
 #include "viatmosphere.h"
 
 // 0 to 1
@@ -77,8 +78,8 @@ void VIAtmosphere::ResetLightning()
 {
     float strength = VIRandom();
     thunderDelay = 8.0f;
-    strength = strength >? 0.1f;
-    strength = strength <? 0.8f;
+    strength = GREATER(strength, 0.1f);
+    strength = LESSER(strength, 0.8f);
     distance = strength;
     flashDelay = strength * 6.0f;
     unknown11A4 = VIRandom() * 0.6f + 0.6f;

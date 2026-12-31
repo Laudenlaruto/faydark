@@ -1,5 +1,6 @@
 // Unit main/hudMsgCallback: the HUD (messages, gold, quick-spell menus, compass, bust, fades).
 extern float coreInterfaceBrightness[4];
+#include "../ptrint.h"
 #include "pad.h"
 #include "net.h"
 #include "inventory.h"
@@ -206,7 +207,7 @@ int fontStringSize(Font *f, char *text, int arg);
 extern "C" float sqrtf(float);
 
 class Savepoint;
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 // The functions of this unit, in the original's order below.
 void hudNetWaitMsgReady(void);
 void multiHudAddHelpMessage(int p, unsigned short *title, unsigned short *body, int side);
@@ -493,7 +494,7 @@ void hudRunNoControllers(int n)
     }
     if (out >= 0) {
         unsigned short text[0x190];
-        usprintf(text, textGetString("controllerOutMsg"), (float)(int)pad[out].name, 0, 0, 0, 0, 0, 0, 0);
+        usprintf(text, textGetString("controllerOutMsg"), (float)(ptrint)pad[out].name, 0, 0, 0, 0, 0, 0, 0);
         Font *font = frontEndRunning ? (Font *)lumpFindResource("frontend.lmp", "gamefontsmall.fnt") : mediumFont;
         fontStart(font, 7, 0x801E6464, -1);
         int lines = fontPrintWrapCenteredu(0x140, 0xC8, text, 0x190, -0x64, 0x244, 0x15);

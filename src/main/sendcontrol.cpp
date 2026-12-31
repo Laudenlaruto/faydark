@@ -1,6 +1,7 @@
 // sendControlPacket (main/GameObject), on its own.
 #define NETPARTNER_LINK
 #define NETPARTNER_HISTORY
+#include "../ptrint.h"
 #include "net.h"
 #include "controlpack.h"
 
@@ -11,7 +12,7 @@
 void sendControlPacket(int who, int from, int to, int kind, int me, CCompress &compressor, bool direct)
 {
     unsigned char buf[5008];
-    int *packet = (int *)(((int)buf + 15) & ~15);
+    int *packet = (int *)(((ptrint)buf + 15) & ~15);
     NetPartner *partner = &partners[who];
     packet[0] = kind;
     packet[1] = to;
@@ -53,7 +54,7 @@ void sendControlPacket(int who, int from, int to, int kind, int me, CCompress &c
             p += (w.pos + 7) >> 3;
         }
     }
-    p = (unsigned char *)(((int)p + 3) & ~3);
+    p = (unsigned char *)(((ptrint)p + 3) & ~3);
     if (sentStatePacketFrameNm != trueNetFrameNm) {
         sentStatePacketFrameNm = trueNetFrameNm;
         *(int *)p = 0xBD40;

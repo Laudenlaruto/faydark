@@ -14,7 +14,7 @@ int VICSFFile::Compress(const char *fromName, const char *toName)
 
     if (from.Open(fromName, 0x21) < 0)
         return -1;
-    if (from.Seek(0, VIFile::SEEK_END) < 0)
+    if (from.Seek(0, VIFile::SEEK_FROM_END) < 0)
         return -1;
     unsigned int size = from.Tell();
     unsigned char *data = new unsigned char[size];

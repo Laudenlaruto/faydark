@@ -70,7 +70,7 @@ struct sceDNAS2InitData {
 };
 
 extern "C" {
-void *memset(void *p, int c, unsigned int size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
 int sceDNAS2InitNoHDD(sceDNAS2InitData *data, int priority, int a, int b, int c);
 }
 extern const char pass_phrase[];

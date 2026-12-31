@@ -1,7 +1,7 @@
 // srs/route_table: which leader is responsible for which range of endpoints.
 #include "drdptypes.h"
 
-extern "C" void *malloc(unsigned int size);
+extern "C" void *malloc(__SIZE_TYPE__ size);
 int uns64_range_t_cmp(const uns64_range_t *a, const uns64_range_t *b);
 void vtree_init(vtree_t *tree, int link, int (*compare)(const void *, const void *), int key);
 void vtree_insert(vtree_t *tree, void *item);

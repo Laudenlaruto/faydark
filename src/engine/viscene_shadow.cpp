@@ -1,5 +1,6 @@
 // VIScene::RenderShadow: the shadow below an actor.
 #define VIMATRIX44_CTOR
+#include "../ptrint.h"
 #include "vicsprite.h"
 #include "viscenefilter.h"
 #include "viscene.h"
@@ -70,13 +71,13 @@ int VIScene::RenderShadow(int actor)
         corner2.y += 0.04f;
         uv[0].x = (LocalX(toActor, corner0.x, corner0.y, corner0.z) - box.min.x) * width;
         uv[0].y = (LocalZ(toActor, corner0.x, corner0.y, corner0.z) - box.min.z) * depth;
-        depths[0] = at.y - corner0.y >? 0.0f <? 1.0f;
+        depths[0] = LESSER(GREATER(at.y - corner0.y, 0.0f), 1.0f);
         uv[1].x = (LocalX(toActor, corner1.x, corner1.y, corner1.z) - box.min.x) * width;
         uv[1].y = (LocalZ(toActor, corner1.x, corner1.y, corner1.z) - box.min.z) * depth;
-        depths[1] = at.y - corner1.y >? 0.0f <? 1.0f;
+        depths[1] = LESSER(GREATER(at.y - corner1.y, 0.0f), 1.0f);
         uv[2].x = (LocalX(toActor, corner2.x, corner2.y, corner2.z) - box.min.x) * width;
         uv[2].y = (LocalZ(toActor, corner2.x, corner2.y, corner2.z) - box.min.z) * depth;
-        depths[2] = at.y - corner2.y >? 0.0f <? 1.0f;
+        depths[2] = LESSER(GREATER(at.y - corner2.y, 0.0f), 1.0f);
         raster->BeginTriFan();
         raster->Color(VIColor32F(1.0f, 1.0f, 1.0f, (1.0f - depths[0]) * 0.65f));
         raster->UV(uv[0]);

@@ -2,7 +2,7 @@
 #include "viguidialog.h"
 
 extern "C" {
-void *memset(void *to, int value, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
 char *strcpy(char *to, const char *from);
 }
 

@@ -1,4 +1,5 @@
 // Lists (main/ListSafeIterator) and the param stub (main/paramRunning).
+#include "../ptrint.h"
 #include "list.h"
 
 int paramRunning()
@@ -24,9 +25,9 @@ void _listCheckAllIntegrity(const char *file, int line)
     for (int i = 0; i < 0x17D0; i++) {
         __listNode *n = &nodes_007AD000[i];
         CHECK_NODE(n->next);
-        CHECK_DATA((unsigned)n->prev);
+        CHECK_DATA((uptrint)n->prev);
         CHECK_NODE(nodes_007AD000[i].partner);
-        CHECK_DATA((unsigned)n->object);
+        CHECK_DATA((uptrint)n->object);
     }
 }
 

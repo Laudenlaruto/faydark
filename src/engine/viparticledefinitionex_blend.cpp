@@ -1,7 +1,9 @@
 // VIParticleDefinitionEx: copying a definition, and mixing its motifs into its attributes.
 #include "viparticle.h"
 
-void *operator new(unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new(__SIZE_TYPE__ size) throw();
+#endif
 extern "C" unsigned int VIHashResourceID(const char *name);
 
 extern const char D_011D44B0[]; // ""

@@ -7,7 +7,7 @@ int VIFile::MemorySegmSeek(long offset, SeekOrigin origin)
         position = offset;
     } else if (origin == SEEK_CURRENT) {
         position += offset;
-    } else if (origin == SEEK_END) {
+    } else if (origin == SEEK_FROM_END) {
         position = length + offset;
     } else {
         return -1;

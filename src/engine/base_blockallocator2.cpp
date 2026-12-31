@@ -1,5 +1,6 @@
 // Base::BlockAllocator: free lists of memory blocks by size; the list's number stands in front of the block.
 
+#include "../ptrint.h"
 extern "C" {
 void __wrap_free(void *block);
 }
@@ -69,7 +70,7 @@ void BlockAllocator::returnBlock(unsigned int *block)
     if (block) {
         unsigned int *start = block - 2;
         unsigned int *index = block - 1;
-        *start = (unsigned int)free[*index];
+        *start = (uptrint)free[*index];
         free[*index] = start;
     }
 }

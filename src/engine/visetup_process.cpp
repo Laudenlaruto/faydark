@@ -4,9 +4,9 @@
 
 extern "C" {
 int printf(const char *format, ...);
-void *memset(void *to, int value, unsigned int size);
-void *memcpy(void *to, const void *from, unsigned int size);
-int memcmp(const void *a, const void *b, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 int GetThreadId(void);
 int SetAlarm(unsigned short time, void (*callback)(int, unsigned short, void *), void *argument);
 int ReleaseAlarm(int id);

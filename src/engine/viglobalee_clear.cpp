@@ -1,4 +1,5 @@
 // ClearVRAM: one sprite of a colour over the whole of the memory of the picture.
+#include "../ptrint.h"
 #include "scegifpk.h"
 
 extern "C" {
@@ -72,7 +73,7 @@ void ClearVRAM(unsigned char red, unsigned char green, unsigned char blue, unsig
     sceGifPkTerminate(&packet);
     FlushCache(0);
     int size = sceGifPkSize(&packet);
-    sceDmaSendN(dmaGIF, (void *)((unsigned int)packet.base & 0x0FFFFFFF), size);
+    sceDmaSendN(dmaGIF, (void *)((uptrint)packet.base & 0x0FFFFFFF), size);
     sceGsSyncPath(0, 0);
     __wrap_free(data);
     GS_PMODE = 0xA1;

@@ -6,8 +6,10 @@ int printf(const char *format, ...);
 int sceSifCheckStatRpc(void *client);
 int sceSifCallRpc(void *client, int number, int mode, void *send, int sendSize, void *receive, int receiveSize, void (*end)(void *), void *endParam);
 }
-void *operator new(unsigned int size) throw();
-void *operator new[](unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new(__SIZE_TYPE__ size) throw();
+void *operator new[](__SIZE_TYPE__ size) throw();
+#endif
 
 extern int sSend[128] __asm__("sSend_011EDB00");        // the number of calls; for each its number, the size of its data, and the data
 extern int sRecv[] __asm__("sRecv_011EDD00");

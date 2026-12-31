@@ -2,6 +2,7 @@
 #ifndef VITRAILFX_H
 #define VITRAILFX_H
 
+#include "../ptrint.h"
 #include "vimath.h"
 #include "vicolor.h"
 #include "vilist.h"
@@ -16,8 +17,8 @@ public:
         void Fade(float life)
         {
             float alpha = 1.0f - age / life;
-            alpha = alpha >? 0.0f;
-            alpha = alpha <? 1.0f;
+            alpha = GREATER(alpha, 0.0f);
+            alpha = LESSER(alpha, 1.0f);
             colors[0].a = alpha;
             colors[1].a = alpha;
         }

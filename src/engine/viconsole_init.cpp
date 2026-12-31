@@ -6,7 +6,7 @@
 extern "C" {
 int GetThreadId();
 int ChangeThreadPriority(int thread, int priority);
-int strncmp(const char *a, const char *b, unsigned int n);
+int strncmp(const char *a, const char *b, __SIZE_TYPE__ n);
 
 void sceGsResetPath();
 int sceGsSyncV(int mode);

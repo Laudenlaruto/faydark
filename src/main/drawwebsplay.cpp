@@ -1,4 +1,5 @@
 // DrawWebSplay (main/Web), on its own.
+#include "../ptrint.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "vec.h"
@@ -29,7 +30,7 @@ void DrawWebSplay(Point3 from, int alpha0, Point3 to, int alpha1, int n, int rin
         side *= width / (float)(n - 1);
     }
     int points = 0;
-    unsigned seed = (int)at;
+    unsigned seed = (ptrint)at;
     if (at && model)
         points = modelGetNmShadowPoints(model);
     Point3 now, last, before;

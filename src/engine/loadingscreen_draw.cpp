@@ -5,7 +5,7 @@
 extern "C" {
 void *__wrap_memalign(unsigned int alignment, unsigned int size);
 void __wrap_free(void *p);
-void *memset(void *to, int value, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
 int printf(const char *format, ...);
 int sprintf(char *to, const char *format, ...);
 

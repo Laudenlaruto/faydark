@@ -1,4 +1,5 @@
 // amx_BrowseRelocate (main/amx_BrowseRelocate), on its own.
+#include "../ptrint.h"
 #include "amx.h"
 
 extern "C" int amx_Exec(__amx *amx, int *result, int index, int count, void *params);

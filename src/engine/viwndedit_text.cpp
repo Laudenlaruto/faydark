@@ -3,7 +3,7 @@
 #include "viwndedit.h"
 #include "viuiwindow.h"
 
-extern "C" void *memmove(void *to, const void *from, unsigned int size);
+extern "C" void *memmove(void *to, const void *from, __SIZE_TYPE__ size);
 
 extern int sCompactKeyboard;
 extern signed char sKeyMap[6][11];

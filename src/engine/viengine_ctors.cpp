@@ -9,7 +9,7 @@
 #include "viparticlesystem.h"
 #include "vifile.h"
 
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 
 VIParticleSystem::VIParticleSystem()
 {

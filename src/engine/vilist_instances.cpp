@@ -1,26 +1,27 @@
+#include "../ptrint.h"
 #include "vielements.h"
 #include "vicontainers.h"
 
 typedef void (*VIXMLCallback)(VIXMLCallbackData);
 typedef VIScene::VISceneOccup VISceneOccup;
 
-template int VIList<char *>::Begin() const;
+template ptrint VIList<char *>::Begin() const;
 template VIList<VIXMLCallback>::~VIList();
-template int VIList<VIXMLCallback>::Begin() const;
+template ptrint VIList<VIXMLCallback>::Begin() const;
 template VIList<VISceneOccup>::VIList();
 template VIList<VISceneOccup>::~VIList();
 template int VIList<VISceneOccup>::Init();
 template int VIList<VISceneOccup>::Clear();
 template int VIList<VISceneOccup>::Size() const;
-template int VIList<VISceneOccup>::Add();
-template int VIList<VISceneOccup>::Erase(int);
-template int VIList<VISceneOccup>::End() const;
+template ptrint VIList<VISceneOccup>::Add();
+template ptrint VIList<VISceneOccup>::Erase(ptrint);
+template ptrint VIList<VISceneOccup>::End() const;
 template int VIList<VIMaterial>::Init();
 template int VIList<VIMaterial>::Clear();
-template int VIList<VIMaterial>::Add();
-template int VIList<VIMaterial>::Erase(int);
+template ptrint VIList<VIMaterial>::Add();
+template ptrint VIList<VIMaterial>::Erase(ptrint);
 template int VIList<VIActor>::Init();
 template int VIList<VIActor>::Clear();
-template int VIList<VIActor>::Add();
-template int VIList<VIActor>::Erase(int);
-template int VIList<VIActor>::Next(int) const;
+template ptrint VIList<VIActor>::Add();
+template ptrint VIList<VIActor>::Erase(ptrint);
+template ptrint VIList<VIActor>::Next(ptrint) const;

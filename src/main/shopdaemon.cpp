@@ -66,7 +66,7 @@ extern _texture *scaleTex[];            // the weight scale's bar, one per 14 pe
 void fontPrint(int x, int y, char *text, int color);
 void displayWeight(playerStruct *p, screenStruct *s);       // in isolated.cpp
 
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 
 extern _texture *moneyTex[];            // the gold pile's picture, one per 100 gold (the 7th for everything above)
 extern "C" int sprintf(char *dst, const char *fmt, ...);

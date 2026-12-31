@@ -7,7 +7,7 @@
 #include "viraster_class.h"
 
 extern "C" void free(void *);
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 
 class VISurface;
 class VIPrimBuffer;

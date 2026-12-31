@@ -1,5 +1,6 @@
 // Loading an image into the GS: the tags and registers of the transfer.
 
+#include "../ptrint.h"
 typedef unsigned long u_long;
 
 extern "C" void setLoadImageTagsYX(unsigned int tags, void *image, int step, int x, int y, int width, int height);
@@ -38,7 +39,7 @@ extern "C" void setLoadImageTagsYX(unsigned int tags, void *image, int step, int
     width >>= 4;
     height >>= 4;
     u_long *tag = (u_long *)((tags & 0x0FFFFFFF) | 0x20000000);
-    unsigned int from = (unsigned int)image;
+    unsigned int from = (uptrint)image;
     setDMAscTag(tag, 0, 0, 0, 1, 0, 3);
     tag += 2;
     setGIFtag((unsigned int *)tag, 14, 1, 0, 0, 0, 0, 2);

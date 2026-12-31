@@ -17,7 +17,7 @@ struct close_t {
 struct buffer_t;
 
 extern "C" {
-void *malloc(unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
 }
 void vtree_insert(vtree_t *tree, void *item);

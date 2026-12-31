@@ -1,7 +1,7 @@
 // Unit main/Ascii2Sjis.
 #include "ascii2sjis.h"
 
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 
 // Converts an ASCII character to its double-byte (full-width) Shift-JIS code: punctuation through a lookup table (`first` is what is left
 // out of it before the character's group, plus one), digits and letters by offset from the first code of their range.

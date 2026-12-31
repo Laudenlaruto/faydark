@@ -3,7 +3,7 @@
 #define ARMORPIECE_H
 
 extern int gamePlayersPresent;
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 
 // Asks for the piece `d` of the armour in `cache` (its picture name, without the extension, names it).
 inline void cachePiece(ArmorCache *cache, int race, item::description *d, _modelHeader **model, _texture **tex)

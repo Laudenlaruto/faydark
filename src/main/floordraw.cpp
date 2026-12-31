@@ -1,5 +1,6 @@
 // floorDraw (unit main/floorGetSaveInfo): draws the floor sprites (blood and other stains), in one packet for VU1.
 #define PACKET_BUILDER
+#include "../ptrint.h"
 #include "prop.h"
 #include "texture.h"
 #include "world.h"
@@ -40,7 +41,7 @@ static inline unsigned unpackCode(int addr, int num, int vn, int vl)
 static inline void openRef(Packet &pk, void *data, int size, unsigned code)
 {
     pk.openTag();
-    *(unsigned long *)pk.tag = ((long)(int)data << 32) | size | 0x30000000;
+    *(unsigned long *)pk.tag = ((long)(ptrint)data << 32) | size | 0x30000000;
     pk.put(code);
 }
 // Uploads a VU program so that it ends at the top of the micro memory; returns where it starts.

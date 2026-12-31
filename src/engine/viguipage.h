@@ -76,7 +76,7 @@ inline VIGUISelectionGrid::VIGUISelectionGrid()
 #endif
 
 #ifdef VIGUIPAGE_INLINE         // viguipage_add.cpp, _init.cpp, _input.cpp, _render.cpp: retail expands them there
-extern "C" void *memset(void *to, int value, unsigned int size);
+extern "C" void *memset(void *to, int value, __SIZE_TYPE__ size);
 
 inline VIGUISelectionGrid::~VIGUISelectionGrid()
 {

@@ -4,8 +4,8 @@
 extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
 void free(void *p);
-int memcmp(const void *a, const void *b, unsigned int size);
-void *memset(void *p, int c, unsigned int size);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
 }
 void *vtree_peek_first(vtree_t *tree);
 void *vtree_get_next(vtree_t *tree, void *item);

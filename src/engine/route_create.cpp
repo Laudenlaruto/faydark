@@ -14,7 +14,7 @@ route_t *connection_get_route(connection_t *);
 void connection_set_route(connection_t *, route_t *);
 void vtree_insert(vtree_t *, void *);
 void connection_recalc_desired_flush_time(connection_t *);
-extern "C" int memcmp(const void *, const void *, unsigned int);
+extern "C" int memcmp(const void *, const void *, __SIZE_TYPE__);
 extern "C" void _uassert(const char *, const char *, int);
 
 unsigned int route_get_desired_flush_time(route_t * a0)

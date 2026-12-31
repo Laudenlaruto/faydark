@@ -1,4 +1,5 @@
 // VIFile: reading and writing, from the disc or the memory.
+#include "../ptrint.h"
 #include "vifile.h"
 
 int VIFile::Read(void *to, int count)
@@ -31,7 +32,7 @@ int VIFile::ReadAsynch(long at, void *to, int count)
             return -1;
         if (count & 2047)
             return -1;
-        if ((int)to & 15)
+        if ((ptrint)to & 15)
             return -1;
         if (CDSync(0))
             return -1;

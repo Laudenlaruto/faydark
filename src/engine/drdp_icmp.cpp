@@ -2,7 +2,7 @@
 #include "drdptypes.h"
 #include "icmp.h"
 
-extern "C" int memcmp(const void *a, const void *b, unsigned int size);
+extern "C" int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 
 struct drdp_t;
 

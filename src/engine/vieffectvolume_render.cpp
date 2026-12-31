@@ -1,6 +1,7 @@
 // VIEffectVolume: drawing shafts of light, fog on the ground and dust, and the shapes they are made of.
 #define VIMATRIX44_CTOR
 #define VIVECT3_COPY
+#include "../ptrint.h"
 #include "vimath.h"
 #include "vicolor.h"
 #include "viraster_class.h"
@@ -171,7 +172,7 @@ int VIEffectVolume::Render(VICamera &camera, VIMatrix44 &matrix)
         shown = 0.0f;
         return 0;
     } else {
-        shown = 1.0f - (distance - near) / (range * 0.25f) >? 0.0f <? 1.0f;
+        shown = LESSER(GREATER(1.0f - (distance - near) / (range * 0.25f), 0.0f), 1.0f);
     }
 
     float start = from;
@@ -208,7 +209,7 @@ int VIEffectVolume::Render(VICamera &camera, VIMatrix44 &matrix)
                 strength = (last + 1.0f / 12.0f - hour) * 12.0f;
             else
                 strength = 0.0f;
-            strength = strength >? 0.0f <? 1.0f;
+            strength = LESSER(GREATER(strength, 0.0f), 1.0f);
         }
     }
 

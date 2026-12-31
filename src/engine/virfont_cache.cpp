@@ -7,7 +7,7 @@
 #include "virfont.h"
 #include "viraster_types.h"
 
-extern "C" void *memcpy(void *to, const void *from, unsigned int size);
+extern "C" void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 

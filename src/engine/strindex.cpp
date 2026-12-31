@@ -1,7 +1,7 @@
 // Searching and copying strings.
 
 extern "C" {
-unsigned int strlen(const char *s);
+__SIZE_TYPE__ strlen(const char *s);
 char *strstr(const char *s, const char *wanted);
 }
 int strIndexOf(const char *s, char c, unsigned int from, unsigned int size);

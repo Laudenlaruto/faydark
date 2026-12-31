@@ -1,5 +1,6 @@
 // asyncSaveGame (unit main/convertPointersToIndicies): the memory card state machine behind saving a game: configure, browse for the
 // slot, pick the file name, snapshot the game to the RAM slot, write it, then wait for the player to confirm.
+#include "../ptrint.h"
 #include "pad.h"
 #include "savegame.h"
 
@@ -143,10 +144,10 @@ again:
         syncState++;
         break;
     case 2:
-        MCA_Cmd(0, (int)localSlotFileName_1166, 0x202, 0);
-        MCA_Cmd(5, (int)ramSlot, 0xB29C8, 0);
+        MCA_Cmd(0, (ptrint)localSlotFileName_1166, 0x202, 0);
+        MCA_Cmd(5, (ptrint)ramSlot, 0xB29C8, 0);
         MCA_Cmd(1, 0, 0, 0);
-        MCA_Cmd(6, (int)localSlotFileName_1166, 0, 0);
+        MCA_Cmd(6, (ptrint)localSlotFileName_1166, 0, 0);
         syncState++;
         break;
     case 3:

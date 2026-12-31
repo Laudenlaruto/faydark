@@ -1,4 +1,5 @@
 // srs/VIWalkCamera: Halt and OrbitRight.
+#include "../ptrint.h"
 #include "viwalkcamera.h"
 
 int VIWalkCamera::Halt()
@@ -25,8 +26,8 @@ int VIWalkCamera::OrbitRight(float amount)
     VIVect3 delta;
     VIVect3 axis;
     if (mode == 1 || mode == 3) {
-        amount = amount >? -1.0f;
-        amount = amount <? 1.0f;
+        amount = GREATER(amount, -1.0f);
+        amount = LESSER(amount, 1.0f);
         axis.Set(1.0f, 0.0f, 0.0f);
         delta.AddScaled(axis, orbitPower);
         next.orbitForce.AddScaled(delta, amount);

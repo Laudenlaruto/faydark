@@ -1,7 +1,7 @@
 // Unit main/floorGetSaveInfo: the floor sprites (blood, scorch marks) drawn under everything else.
 #include "math3d.h"
 
-void *memset(void *, int, unsigned int);
+void *memset(void *, int, __SIZE_TYPE__);
 void engineAddTask(void (*task)(), int priority, char *name, int flags);
 void floorDraw(void);
 

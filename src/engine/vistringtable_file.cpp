@@ -7,9 +7,9 @@
 #include "vifile.h"
 
 extern "C" {
-void *memcpy(void *to, const void *from, unsigned int size);
-void *memset(void *to, int value, unsigned int size);
-int memcmp(const void *a, const void *b, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 extern const char *__VIAssertf_file;
 extern int __VIAssertf_line;
 void _VIAssertf(int right, const char *format, ...);
@@ -53,7 +53,7 @@ int VIStringTable::LoadRawFile(const char *name, VIArray<char> &raw)
     __VIAssertf_file = "../game/vistringtable.cpp";
     __VIAssertf_line = 245;
     _VIAssertf(File.Open(name, 33) == 0, "file open failed: %s", name);
-    int result = File.Seek(0, VIFile::SEEK_END);
+    int result = File.Seek(0, VIFile::SEEK_FROM_END);
     if (result != 0)
         return result;
     if (File.Tell() > 0xFFFFFFFFL)

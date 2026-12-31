@@ -1,11 +1,12 @@
 // VILightning: where it goes, how it changes, and drawing it.
+#include "../ptrint.h"
 #include "vilightning.h"
 #include "vimaterial.h"
 #include "viraster_class.h"
 
 extern "C" {
 int rand(void);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 }
 
 extern int sMaterialHandle_0118F2B4;
@@ -46,12 +47,12 @@ void VILightning::Update(int ms)
 {
     int i;
     time -= ms;
-    traceTime = traceTime - ms >? 0;
+    traceTime = GREATER(traceTime - ms, 0);
     if (time <= 0) {
         for (i = 1; i < 4; i++)
             if (i < boltCount)
                 bolts[i].Reset();
-        time = rand() % 351 >? 70;
+        time = GREATER(rand() % 351, 70);
         boltCount = rand() % (maxBranchCount + 1) + 1;
         if (boltCount == 1)
             time >>= 2;
@@ -63,7 +64,7 @@ void VILightning::Update(int ms)
             bolts[i].Update(ms, bolts[0].points[i * 3], end, matrix);
     }
     brightness = charge;
-    charge = charge - ms * 5 * 0.001f >? 0.0f;
+    charge = GREATER(charge - ms * 5 * 0.001f, 0.0f);
 }
 
 void VILightning::Render(VIRaster &raster)
@@ -73,7 +74,7 @@ void VILightning::Render(VIRaster &raster)
     if (traceTime == 0) {
         trace = (trace + 1) % 3;
         traceTime = 30;
-        traceCount = traceCount + 1 <? 3;
+        traceCount = LESSER(traceCount + 1, 3);
     }
     Trace &newest = traces[trace];
     newest.count = boltCount;

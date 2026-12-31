@@ -2,8 +2,8 @@
 #include "viflatfile.h"
 
 extern "C" {
-void *memset(void *to, int value, unsigned int size);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 void *__wrap_malloc(unsigned int size);
 void __wrap_free(void *p);
 unsigned int sceLibnetHtonl(unsigned int value);

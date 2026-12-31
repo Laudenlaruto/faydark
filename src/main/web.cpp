@@ -1,4 +1,5 @@
 // Unit main/Web.
+#include "../ptrint.h"
 #include "monsters.h"
 #include "web.h"
 #include "math3d.h"
@@ -414,8 +415,8 @@ void WebTrap::msg_draw()
         DrawWebSplay(pos, (signed char)f84, f6C, 0, f98, 10, f9C, 0, 0, 0);
         DrawWebSplay(f54, (signed char)f84, f78, 0, f98, 10, f9C, 0, 0, 0);
     }
-    P_FaceSprite(pos, 0.0f, 9000.0f, 255, 255, 255, f90, f8C, (short)(int)this, 1);
-    P_FaceSprite(f54, 0.0f, 9000.0f, 255, 255, 255, f90, f8C, (short)((int)this + 0x4000), 1);
+    P_FaceSprite(pos, 0.0f, 9000.0f, 255, 255, 255, f90, f8C, (short)(ptrint)this, 1);
+    P_FaceSprite(f54, 0.0f, 9000.0f, 255, 255, 255, f90, f8C, (short)((ptrint)this + 0x4000), 1);
 }
 
 void floorAdd(Point3 pos, short heading, float size, int a, int b);

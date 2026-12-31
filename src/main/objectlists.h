@@ -16,8 +16,8 @@ extern int ra;                          // return address of the last objectChec
 extern GameObject *(*userCreateByNameFunction)(char *, Point3, short, char **);
 void __assert(const char *file, unsigned line, const char *expr, int ra);
 void objectIterateGrid(void (*f)(GameObject *));
-extern "C" int strncmp(const char *, const char *, unsigned int);
-extern "C" unsigned int strlen(const char *);
+extern "C" int strncmp(const char *, const char *, __SIZE_TYPE__);
+extern "C" __SIZE_TYPE__ strlen(const char *);
 extern "C" int atoi(const char *);
 extern "C" double atof(const char *);
 extern const char _ctype_[];

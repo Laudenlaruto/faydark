@@ -5,7 +5,7 @@
 extern "C" {
 void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
-void *memset(void *p, int c, unsigned int size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
 }
 
 VIGUIPage *VIGUIPageBuilder::BuildPageFromFile(const char *name)
@@ -15,7 +15,7 @@ VIGUIPage *VIGUIPageBuilder::BuildPageFromFile(const char *name)
         return 0;
     if (file.Open(name, 33) != 0)
         return 0;
-    file.Seek(0, VIFile::SEEK_END);
+    file.Seek(0, VIFile::SEEK_FROM_END);
     int size = file.Tell();
     if (size <= 0)
         return 0;

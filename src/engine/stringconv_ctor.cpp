@@ -3,7 +3,7 @@
 
 extern "C" {
 double log10(double x);
-int snprintf(char *to, unsigned int size, const char *format, ...);
+int snprintf(char *to, __SIZE_TYPE__ size, const char *format, ...);
 }
 
 StringConv::StringConv(int number)

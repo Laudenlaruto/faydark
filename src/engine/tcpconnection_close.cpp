@@ -2,12 +2,14 @@
 #include "tcpmanager.h"
 #include "vitcpsocket2.h"
 
-void *operator new[](unsigned int size) throw();
-void *operator new(unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new[](__SIZE_TYPE__ size) throw();
+void *operator new(__SIZE_TYPE__ size) throw();
+#endif
 
 extern "C" {
 int *__errno(void);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 unsigned int sceLibnetHtonl(unsigned int value);
 }
 

@@ -1,4 +1,5 @@
 // Memory manager (main/blockAllocInit).
+#include "../ptrint.h"
 #include "mem.h"
 
 int blockGetNmFree()
@@ -111,10 +112,10 @@ void *memAlloc(int size, char *tag)
         if (!n->used) {
             data = n->data;
             int need;
-            int misaligned = (int)n->data & 0xFF;
+            int misaligned = (ptrint)n->data & 0xFF;
             if (misaligned) {
                 pad = rawMin + 0x1C;
-                pad = pad - ((int)n + pad) % 256 + 0x100;
+                pad = pad - ((ptrint)n + pad) % 256 + 0x100;
                 need = size + pad;
             } else {
                 need = size;
@@ -221,7 +222,7 @@ void memDumpHeap()
 
 void dumpMem(void *p, int len)
 {
-    char *a = (char *)((unsigned)p & ~0xF);
+    char *a = (char *)((uptrint)p & ~0xF);
     char *end = (char *)p + len;
     for (; a < end; a++) {
     }
@@ -243,7 +244,7 @@ void memListNonLumpAllocations()
 
 void memScrunchHeap()
 {
-    __wrap_realloc(startNode, 0x1B00000 - (int)startNode);
+    __wrap_realloc(startNode, 0x1B00000 - (ptrint)startNode);
 }
 
 void memUnscrunchHeap()

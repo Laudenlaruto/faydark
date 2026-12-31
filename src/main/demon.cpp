@@ -1,4 +1,5 @@
 // Unit main/Demon.
+#include "../ptrint.h"
 #include "creature.h"
 #include "gameobject.h"
 #include "demon.h"
@@ -23,7 +24,7 @@ int Demon::msg_save(char *buf)
 {
     char *start = buf;
     buf += Creature::msg_save(buf);
-    *(int *)buf = (int)fD0;
+    *(int *)buf = (ptrint)fD0;
     buf += 4;
     return buf - start;
 }
@@ -109,7 +110,7 @@ void Demon::initAttackVariant()
 {
     clearAttributes(&attack);
     glowType = 0;
-    switch ((int)fD0) {
+    switch ((ptrint)fD0) {
     case 1: {
             int base = skills[13]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);
             float range = (float)base * 0.2f;

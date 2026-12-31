@@ -186,7 +186,7 @@ extern int spellAlpha[];
 extern int haloColor[4][4];
 extern _texture *haloTexture1;
 extern "C" int strcmp(const char *a, const char *b);
-extern "C" void *memset(void *p, int c, unsigned int n);
+extern "C" void *memset(void *p, int c, __SIZE_TYPE__ n);
 int DLG_Active();
 int netGetCameraCustomControl(int p);
 int netPlayerIsLocal(int p);

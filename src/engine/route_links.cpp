@@ -6,8 +6,8 @@ struct reset_connection_t;
 struct reset_endpoint_t;
 
 extern "C" {
-void *malloc(unsigned int size);
-void *memset(void *p, int c, unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
 }
 int uns32_cmp(const unsigned int *a, const unsigned int *b);
 int reset_connection_cmp(const reset_connection_t *a, const reset_connection_t *b);

@@ -1,4 +1,5 @@
 // Container template instantiations of this unit.
+#include "../ptrint.h"
 #include "vicontainers.h"
 #include "vimath.h"
 #include "vielements.h"
@@ -44,7 +45,7 @@ template int VIPool<VISprite *>::End() const;
 template int VIPool<VIStaticLighting *>::End() const;
 template int VIPool<VIRefMap *>::End() const;
 template int VIPool<VIHSpriteAnim *>::End() const;
-template int VIList<VIActor>::End() const;
+template ptrint VIList<VIActor>::End() const;
 template int VIPool<VISprite *>::Size() const;
 template int VIList<VIActor>::Size() const;
 template int VIPool<VIHSpriteAnim *>::Size() const;

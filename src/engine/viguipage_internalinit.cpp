@@ -1,7 +1,7 @@
 // VIGUIPage::InternalInit.
 #include "viguipage.h"
 
-extern "C" void *memset(void *s, int c, unsigned int n);
+extern "C" void *memset(void *s, int c, __SIZE_TYPE__ n);
 
 void VIGUIPage::InternalInit()
 {

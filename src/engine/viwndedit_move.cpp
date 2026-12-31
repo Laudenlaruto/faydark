@@ -6,8 +6,8 @@
 #include "viuiwindow.h"
 
 extern "C" {
-void *memset(void *to, int value, unsigned int size);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 }
 
 extern int sCompactKeyboard;

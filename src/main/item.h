@@ -294,7 +294,7 @@ inline int enchantLevel(item::description *d)
 // Float literals that cannot be built from a lui (still in the disassembled .lit4).
 // getValue's weights, one per damage / price attribute (consecutive .sdata floats).
 // item::create: the attribute tokens of an item name ("sword+firedamage3-9+mesh2")
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 extern "C" float powf(float, float);
 // createRandom: rolls (multiples of 1/65536 scaled to 0..1) choosing the weapon / armor class
 // dropTreasure: probabilities, as multiples of 1/65536 for comparing with a 16-bit roll

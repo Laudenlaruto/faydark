@@ -28,7 +28,7 @@ void gameLineAdd(Point3 at, short h, char **tags);
 bool hasLightOrParticle(char **tags);
 int objectFindTagInt(char **tags, char *key, int def);
 char *objectFindTagString(char **tags, char *key, int index);
-extern "C" int strncmp(const char *, const char *, unsigned int);
+extern "C" int strncmp(const char *, const char *, __SIZE_TYPE__);
 extern int coreClearColor;
 
 #include "gothtrap.h"

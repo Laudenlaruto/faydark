@@ -1,5 +1,6 @@
 // VISpellEventDriver and VISpellEffectDriver: what a spell's events start and stop.
 #define VISPELLACTIVEEVENT_INLINE
+#include "../ptrint.h"
 #include "vispelleffect.h"
 #include "vicameraeffect.h"
 #include "vilightning.h"
@@ -260,8 +261,8 @@ int VISpellEventDriver::ProcessFadeSprite(VISpellActiveEvent *active)
         alpha = (float)(scene->GetTime() - active->startTime) / event->value;
         float from = active->fade;
         alpha = from + (event->scale - from) * alpha;
-        alpha = alpha >? 0.0f;
-        alpha = alpha <? 1.0f;
+        alpha = GREATER(alpha, 0.0f);
+        alpha = LESSER(alpha, 1.0f);
     }
     VISpellActiveEvent *found = FindCreateSprite(event->id);
     if (found) {
@@ -441,8 +442,8 @@ int VISpellEventDriver::ProcessSetEmitterMotif(VISpellActiveEvent *active)
         float factor = (float)(scene->GetTime() - active->startTime) / event->flags;
         float from = active->fade;
         factor = from + (event->scale - from) * factor;
-        factor = factor >? 0.0f;
-        factor = factor <? 1.0f;
+        factor = GREATER(factor, 0.0f);
+        factor = LESSER(factor, 1.0f);
         active->blender->SetFactor(factor);
     }
     if (!active->blender->Motif()) {

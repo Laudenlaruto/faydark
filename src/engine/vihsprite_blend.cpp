@@ -1,4 +1,5 @@
 // VIHSprite: the center that it turns about, on its way from one to another.
+#include "../ptrint.h"
 #include "vihsprite.h"
 #include "viscene.h"
 #include "vipicksegment.h"
@@ -32,8 +33,8 @@ int VIHSprite::InterpTransAboutCenter(VIScene &scene, VIVect3 &at, VIHSpriteFram
         part = 1.0f;
     } else {
         part = (float)(int)(scene.GetTime() - blendStart) / blendTime;
-        part = part >? 0.0f;
-        part = part <? 1.0f;
+        part = GREATER(part, 0.0f);
+        part = LESSER(part, 1.0f);
     }
     if (blendTime == 0) {
         at = centers[1];

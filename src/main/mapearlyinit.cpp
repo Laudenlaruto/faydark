@@ -2,7 +2,7 @@
 #include "map.h"
 #include "world.h"
 
-extern "C" void *memcpy(void *, const void *, unsigned int);
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
 
 // The map as it lies in the level: where it is, how large, and its tiles row by row.
 struct MapHeader {

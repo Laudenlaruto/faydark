@@ -2,7 +2,7 @@
 #include "viuiwindow.h"
 #include "viwidget.h"
 
-extern "C" void *memset(void *to, int value, unsigned int size);
+extern "C" void *memset(void *to, int value, __SIZE_TYPE__ size);
 
 void VIWidget::Render(VIUI *ui, int focus)
 {

@@ -1,3 +1,4 @@
+#include "../ptrint.h"
 #include "viworld.h"
 #include "viclipstack.h"
 
@@ -33,8 +34,8 @@ int VIWorld::CalcTerrainCell(const VIVect3 &pos, int &row, int &col) const
     rel[2] += half;
     row = (int)(rel[2] * scale);
     col = (int)(rel[0] * scale);
-    row = (row >? 0) <? (rows * cells - 1);
-    col = (col >? 0) <? (columns * cells - 1);
+    row = LESSER(GREATER(row, 0), (rows * cells - 1));
+    col = LESSER(GREATER(col, 0), (columns * cells - 1));
     return 0;
 }
 

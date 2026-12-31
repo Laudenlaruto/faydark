@@ -30,7 +30,7 @@ extern playerEntry playerSelectInfo[];
 void MC_ByteCopy(void *, void *, int);
 void netStartNetworkGameInit();
 
-extern "C" void *memset(void *dst, int c, unsigned int n);
+extern "C" void *memset(void *dst, int c, __SIZE_TYPE__ n);
 
 extern char netAttemptLaunch;
 extern int gameNoDraw;
@@ -101,7 +101,7 @@ extern "C" char *strcpy(char *dst, const char *src);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" char *strcat(char *dst, const char *src);
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 void MC_GetNetGameInfo(int *a, int *b, char *name);
 
 extern char gameHidePlayers;

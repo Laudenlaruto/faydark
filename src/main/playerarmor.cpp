@@ -9,7 +9,7 @@
 extern "C" char *strstr(const char *s, const char *sub);
 extern "C" int strcmp(const char *a, const char *b);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
-extern "C" void *memset(void *dst, int c, unsigned int n);
+extern "C" void *memset(void *dst, int c, __SIZE_TYPE__ n);
 extern "C" char *strcpy(char *dst, const char *src);
 extern char interfaceOn;
 extern char *racePrefix[10];

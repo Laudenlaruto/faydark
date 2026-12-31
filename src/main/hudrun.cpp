@@ -30,7 +30,7 @@ extern int healthPotionsLeft[4];
 extern int manaPotionsLeft[4];
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 extern "C" char *strcpy(char *, const char *);
-extern "C" unsigned int strlen(const char *);
+extern "C" __SIZE_TYPE__ strlen(const char *);
 int netPlayerIsConnected(int p);
 int netPlayerIsLocal(int p);
 void *lumpFindResource(char *lump, char *name);

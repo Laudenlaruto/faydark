@@ -4,7 +4,7 @@
 typedef int (*vcompare_t)(const void *, const void *);
 
 extern "C" {
-void *malloc(unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
 }
 int rce_get_vlink_offset(int index);

@@ -1,7 +1,7 @@
 // VIUIWindow::Draw: the frame, the background and the title.
 #include "viuiwindow.h"
 
-extern "C" void *memset(void *to, int value, unsigned int size);
+extern "C" void *memset(void *to, int value, __SIZE_TYPE__ size);
 
 int VIUIWindow::Draw()
 {

@@ -1,4 +1,5 @@
 // Unit main/Mummy.
+#include "../ptrint.h"
 #include "spells.h"
 #include "monsters.h"
 #include "gameobject.h"
@@ -158,7 +159,7 @@ void Mummy::initType(bool flag)
     }
     item::description *d = &attack;
     clearAttributes(d);
-    switch ((int)fD0) {
+    switch ((ptrint)fD0) {
     case 1:
         {
             int base = skills[25]->evaluateCreatureRampAtRank(0, (int)worldDifficulty);

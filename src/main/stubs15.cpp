@@ -1,5 +1,5 @@
 // Sound / memory card / pause helpers (8-20 instructions).
-extern "C" void *memset(void *p, int c, unsigned int n);
+extern "C" void *memset(void *p, int c, __SIZE_TYPE__ n);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" int sceMcSync(int mode, int *cmd, int *result);
 

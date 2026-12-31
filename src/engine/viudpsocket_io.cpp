@@ -2,13 +2,13 @@
 #include "viudpsocket.h"
 
 extern "C" {
-void *memset(void *p, int c, unsigned int size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
 int printf(const char *format, ...);
 int sceInetCreate(void *client, void *context, sceInetParam *parameters);
 int sceInetOpen(void *client, void *context, int id, int timeout);
 int sceInetSendTo(void *client, void *context, int id, const char *data, int size, int *flags, sceInetAddress *address, int port, int timeout);
 int sceInetName2Address(void *client, void *context, int id, sceInetAddress *address, const char *name, int timeout, int retries);
-int memcmp(const void *a, const void *b, unsigned int size);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 int sceInetRecvFrom(void *client, void *context, int id, char *data, int size, int *flags, sceInetAddress *address, int *port, int timeout);
 }
 

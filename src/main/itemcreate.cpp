@@ -6,7 +6,7 @@ extern "C" char *strchr(const char *, int);
 extern "C" char *strcpy(char *, const char *);
 extern "C" int strcmp(const char *, const char *);
 extern "C" int sscanf(const char *, const char *, ...);
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 
 // Makes an item from its name with what makes it special behind it ("sword+firedamage3-9+mesh2"). `named` looks among the items with a name of their own.
 // `mesh` is which of its looks it has, -1 for one by chance.

@@ -1,4 +1,5 @@
 // Skeleton::msg_run (main/Skeleton), on its own.
+#include "../ptrint.h"
 #include "skillobjects.h"
 #include "monsters.h"
 #include "insphere.h"
@@ -112,7 +113,7 @@ void Skeleton::msg_run()
                 char name[0x40];
                 sprintf(name, "swsh_arrow%d.anm", (eRand() & 3) + 1);
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
-                switch ((int)fD0) {
+                switch ((ptrint)fD0) {
                 case 1:
                     new (blockAlloc(sizeof(ColdArrowProjectile))) ColdArrowProjectile(from, yaw, this, (int)worldDifficulty, skills[44]);
                     break;

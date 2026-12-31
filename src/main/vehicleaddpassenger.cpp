@@ -3,7 +3,7 @@
 #include "net.h"
 #include "player.h"
 
-extern "C" void *memset(void *, int, unsigned);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 extern int frameNm;
 
 inline int Vehicle::getClosestSeat(Point3 *from)

@@ -286,7 +286,7 @@ extern int nmPlayersAlive;
 extern int playersAlive[4];
 extern int nmPlayers;
 void coreStartSwitchScene(int scene);
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 
 // Puts the camera back to its defaults: a = 1 also resets the distances and pitches of the zoom levels, b = 1 the
 // network camera and zoom level.

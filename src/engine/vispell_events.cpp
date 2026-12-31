@@ -1,7 +1,9 @@
 // The events of a spell's effects: what is active, and the driver.
 #include "vispelleffect.h"
 
-void *operator new(unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new(__SIZE_TYPE__ size) throw();
+#endif
 
 int VISpellActiveEvent::ParticleCount() const
 {

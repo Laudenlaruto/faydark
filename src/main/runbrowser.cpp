@@ -1,4 +1,5 @@
 // runBrowser (unit main/convertPointersToIndicies): the list of saved games on the memory card: moves over the slots, asks before it overwrites or
+#include "../ptrint.h"
 #include "sdk.h"
 #include "saveslot.h"
 #include "pad.h"
@@ -144,8 +145,8 @@ int runBrowser(unsigned short *title)
         newStartSlot = 0;
         t = 0.0f;
         newSlot = 0;
-        MCA_Cmd(10, (int)"/BASLUS-20565", 0, 0);
-        MCA_Cmd(6, (int)"*", 0, 0);
+        MCA_Cmd(10, (ptrint)"/BASLUS-20565", 0, 0);
+        MCA_Cmd(6, (ptrint)"*", 0, 0);
         browserState++;
         break;
     case 2:
@@ -269,7 +270,7 @@ int runBrowser(unsigned short *title)
             }
         } else if (flareAlpha_00486CB0 == 0) {
             if (newBrowserState == 7) {
-                MCA_Cmd(8, MCA_Port, MCA_Slot, (int)&blocksFree);
+                MCA_Cmd(8, MCA_Port, MCA_Slot, (ptrint)&blocksFree);
                 delayCount = 60;
                 flareDelta_00486CB4 = 8;
             }
@@ -288,7 +289,7 @@ int runBrowser(unsigned short *title)
                 flareAlpha_00486CB0 = 0x80;
                 waiting = 0;
                 unsigned short *fmt = textGetString("MemcardNeedFreeSpaceBrowser");
-                usprintf(buf, fmt, 137.0f, (int)getSlotName(-1, -1, 0), slotClusters, 0, 0, 0, 0, 0);
+                usprintf(buf, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), slotClusters, 0, 0, 0, 0, 0);
                 fontPrintWrapCenteredu(320, 248, buf, 469, -100, 600, 16);
                 fontColor(0x8A3C4646, -1, 0);
                 usprintf(buf, textGetString("ConfigTryAgainDecline"), ACCEPT_BACK);
@@ -362,7 +363,7 @@ int runBrowser(unsigned short *title)
             delayCount = 240;
             flareDelta_00486CB4 = 8;
             browserDelete = 1;
-            MCA_Cmd(7, (int)sortedDir[browserSlot].name, 0, 0);
+            MCA_Cmd(7, (ptrint)sortedDir[browserSlot].name, 0, 0);
             if (dirEntryIsQuickLoad(&sortedDir[browserSlot]))
                 resetQuickLoad();
             browserState = 1;
@@ -371,7 +372,7 @@ int runBrowser(unsigned short *title)
     case 10:
         break;
     case 11:
-        MCA_Cmd(10, (int)"/BASLUS-20565", 0, 0);
+        MCA_Cmd(10, (ptrint)"/BASLUS-20565", 0, 0);
         browserState = 12;
         break;
     case 12:
@@ -410,7 +411,7 @@ int runBrowser(unsigned short *title)
         failed = 1;
         if (ACCEPT) {
             failed = 0;
-            MCA_Cmd(8, MCA_Port, MCA_Slot, (int)&blocksFree);
+            MCA_Cmd(8, MCA_Port, MCA_Slot, (ptrint)&blocksFree);
             resetQuickLoad();
             browserState = 13;
         } else if (BACK) {
@@ -427,7 +428,7 @@ int runBrowser(unsigned short *title)
         fontPrintCenteredu(320, 196, buf, 1000000);
         fontColor(0x80323C3C, -1, 0);
         unsigned short *fmt = textGetString("MemcardMissingError2");
-        usprintf(buf, fmt, 137.0f, (int)getSlotName(-1, -1, 0), 0, 0, 0, 0, 0, 0);
+        usprintf(buf, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), 0, 0, 0, 0, 0, 0);
         fontPrintWrapCenteredu(320, 230, buf, 450, -100, 500, 15);
         fontEnd();
     }
@@ -438,7 +439,7 @@ int runBrowser(unsigned short *title)
         memcardTitle(hudHeaderUni);
         if (browserDelete && delayCount > 90.0f) {
             unsigned short *fmt = textGetString("memcardDeleteGame");
-            usprintf(buf, fmt, 137.0f, (int)getSlotName(-1, -1, 0), 137.0f, 0, 0, 0, 0, 0);
+            usprintf(buf, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), 137.0f, 0, 0, 0, 0, 0);
             hudShowMsg(hudHeaderUni, buf, 0, flareAlpha_00486CB0, 0, 0);
         } else {
             hudShowMsg(hudHeaderUni, textGetString("ConfigAccessPost"), 0, flareAlpha_00486CB0, 0, 0);
@@ -450,7 +451,7 @@ int runBrowser(unsigned short *title)
         if (asyncMode != 2 && sortedDirCount == 0) {
             fontColor(ALPHA(0x1E6464), -1, 0);
             unsigned short *fmt = textGetString("MemcardNoLevels");
-            usprintf(buf, fmt, 137.0f, (int)getSlotName(-1, -1, 0), 0, 0, 0, 0, 0, 0);
+            usprintf(buf, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), 0, 0, 0, 0, 0, 0);
             fontPrintWrapCenteredu(320, 264, buf, 500, -100, 580, 21);
         } else {
             for (int i = 0; i < 5; i++) {
@@ -502,26 +503,26 @@ int runBrowser(unsigned short *title)
                     minutes = 1;
                 if (hours) {
                     if (language == 0 || language == 1 || language == 3)
-                        usprintf(buf, textGetString("MemcardBrowseHours"), hours, (int)(hours == 1 ? "" : "s"), minutes, (int)(minutes == 1 ? "" : "s"),
+                        usprintf(buf, textGetString("MemcardBrowseHours"), hours, (ptrint)(hours == 1 ? "" : "s"), minutes, (ptrint)(minutes == 1 ? "" : "s"),
                                  0, 0, 0, 0);
                     else if (language == 4)
-                        usprintf(buf, textGetString("MemcardBrowseHours"), hours, (int)(hours == 1 ? "" : "n"), minutes, (int)(minutes == 1 ? "" : "n"),
+                        usprintf(buf, textGetString("MemcardBrowseHours"), hours, (ptrint)(hours == 1 ? "" : "n"), minutes, (ptrint)(minutes == 1 ? "" : "n"),
                                  0, 0, 0, 0);
                     else if (language == 2)
-                        usprintf(buf, textGetString("MemcardBrowseHours"), hours, (int)(hours == 1 ? "a" : "e"), minutes,
-                                 (int)(minutes == 1 ? "o" : "i"), 0, 0, 0, 0);
+                        usprintf(buf, textGetString("MemcardBrowseHours"), hours, (ptrint)(hours == 1 ? "a" : "e"), minutes,
+                                 (ptrint)(minutes == 1 ? "o" : "i"), 0, 0, 0, 0);
                     else
-                        usprintf(buf, textGetString("MemcardBrowseHours"), hours, (int)"", minutes, (int)"", 0, 0, 0, 0);
+                        usprintf(buf, textGetString("MemcardBrowseHours"), hours, (ptrint)"", minutes, (ptrint)"", 0, 0, 0, 0);
                     fontPrintu(320 + indent, 281, buf, 1000000);
                 } else if (minutes || seconds) {
                     if (language == 0 || language == 1 || language == 3)
-                        usprintf(buf, textGetString("MemcardBrowseMinutes"), minutes, (int)(minutes < 2 ? "" : "s"), 0, 0, 0, 0, 0, 0);
+                        usprintf(buf, textGetString("MemcardBrowseMinutes"), minutes, (ptrint)(minutes < 2 ? "" : "s"), 0, 0, 0, 0, 0, 0);
                     else if (language == 4)
-                        usprintf(buf, textGetString("MemcardBrowseMinutes"), minutes, (int)(minutes < 2 ? "" : "n"), 0, 0, 0, 0, 0, 0);
+                        usprintf(buf, textGetString("MemcardBrowseMinutes"), minutes, (ptrint)(minutes < 2 ? "" : "n"), 0, 0, 0, 0, 0, 0);
                     else if (language == 2)
-                        usprintf(buf, textGetString("MemcardBrowseMinutes"), minutes, (int)(minutes < 2 ? "o" : "i"), 0, 0, 0, 0, 0, 0);
+                        usprintf(buf, textGetString("MemcardBrowseMinutes"), minutes, (ptrint)(minutes < 2 ? "o" : "i"), 0, 0, 0, 0, 0, 0);
                     else
-                        usprintf(buf, textGetString("MemcardBrowseMinutes"), minutes, (int)"", 0, 0, 0, 0, 0, 0);
+                        usprintf(buf, textGetString("MemcardBrowseMinutes"), minutes, (ptrint)"", 0, 0, 0, 0, 0, 0);
                     fontPrintu(320 + indent, 281, buf, 1000000);
                 } else {
                     fontPrintu(320 + indent, 281, textGetString("MemcardBrowseNone"), 1000000);

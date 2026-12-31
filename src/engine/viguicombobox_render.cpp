@@ -3,8 +3,8 @@
 #include "viguicombobox.h"
 
 extern "C" {
-void *memset(void *to, int value, unsigned int size);
-unsigned int strlen(const char *text);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
+__SIZE_TYPE__ strlen(const char *text);
 void free(void *memory);
 }
 

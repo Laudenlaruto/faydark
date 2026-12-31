@@ -1,5 +1,6 @@
 // VIZone and VIWorld: the query walks down the BSP tree. A query by sphere follows the side or sides the sphere
 // reaches; a query by box follows the side or sides its eight corners are on.
+#include "../ptrint.h"
 #include "viscene.h"
 #include "vicamera.h"
 #include "viraster_class.h"
@@ -122,7 +123,7 @@ int VIZone::InsertActor(int node, VISceneInsertVars &vars)
             VIZoneRoom &r = rooms[room];
             if (r.stamp != vars.pass) {
                 r.stamp = vars.pass;
-                if (vars.scene->InsertActor((int)vars.actor, vars.zone, room) < 0)
+                if (vars.scene->InsertActor((ptrint)vars.actor, vars.zone, room) < 0)
                     return -1;
             }
             return 0;

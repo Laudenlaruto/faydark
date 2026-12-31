@@ -1,4 +1,5 @@
 // srs/unet: starting the network library in a thread; and this machine's address.
+#include "../ptrint.h"
 #include "eekernel.h"
 #include "sceinet.h"
 #include "drdptypes.h"
@@ -7,7 +8,7 @@ extern "C" {
 int CreateThread(ThreadParam *parameters);
 int StartThread(int thread, void *argument);
 int ChangeThreadPriority(int thread, int priority);
-unsigned int strlen(const char *s);
+__SIZE_TYPE__ strlen(const char *s);
 char *strcpy(char *to, const char *from);
 int sceInetName2Address(void *client, void *buffer, int flags, sceInetAddress *address, const char *name, int retries, int timeout);
 }
@@ -26,7 +27,7 @@ int unet_startup_async()
 {
     if (!net_ready) {
         ThreadParam parameters;
-        unsigned int stack = (unsigned int)unet_startup_thread_stack;
+        unsigned int stack = (uptrint)unet_startup_thread_stack;
         parameters.stackSize = 8192;
         parameters.gpReg = _gp;
         parameters.entry = unet_startup_thread;

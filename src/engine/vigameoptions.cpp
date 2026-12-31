@@ -2,9 +2,9 @@
 #include "vigameoptions.h"
 #include "vistring.h"
 
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 
-extern "C" char *strncpy(char *, const char *, unsigned int);
+extern "C" char *strncpy(char *, const char *, __SIZE_TYPE__);
 
 int VIMemCardWriteFile(const char *name, const void *data, int size);
 

@@ -2,7 +2,7 @@
 #include "viudpsocket.h"
 #include "sceinet.h"
 
-extern "C" void *memset(void *s, int c, unsigned int n);
+extern "C" void *memset(void *s, int c, __SIZE_TYPE__ n);
 extern "C" int sceInetName2Address(void *client, void *context, int flags, sceInetAddress *address, const char *name, int timeout, int retries);
 
 int VIUDPSocket::GetInetAddress(VIInetAddress *address, const char *name, int timeout)

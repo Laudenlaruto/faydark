@@ -29,8 +29,8 @@ struct udp {
 };
 
 extern "C" {
-void *memset(void *to, int value, unsigned int size);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 }
 void buffer_init_read(buffer_t *buffer, const void *data, int size, int flags);
 int buffer_get_position(buffer_t *buffer);

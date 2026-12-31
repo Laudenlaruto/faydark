@@ -3,6 +3,7 @@
 // The functions stand in the original's order. The file needs -finline-functions: the small ones come out behind the large ones, and those defined
 // above a caller are expanded in it (engineGetIOPModuleName in initSif, _engineCheckStack in engineFrameEnd but not in engineInit).
 #define PACKET_BUILDER          // Packet's member functions (light.h)
+#include "../ptrint.h"
 #include "resource.h"
 #include "texture.h"
 #include "light.h"          // Packet
@@ -420,7 +421,7 @@ extern int engineScissory2;
 // Opens a frame: the draw buffer, its scissor and offsets; with a colour the screen is cleared in strips of 64 pixels.
 void frameStartPacket(unsigned int color, bool noSlide, int field)
 {
-    Packet pk((void *)((unsigned)frameStatePacket | 0x30000000));
+    Packet pk((void *)((uptrint)frameStatePacket | 0x30000000));
     openCnt(pk);
     pk.openGif(0, 1);
     int page = engineDrawBufferStartAddress >> 13;
@@ -477,7 +478,7 @@ void doSuperSample(int second, int full, bool plain)
     int g = plain ? 128 : compositeG;
     int b = plain ? 128 : compositeB;
     if (trippleBufferMode && alpha < 128) {
-        Packet pk((void *)((unsigned)frameStatePacket | 0x30000000));
+        Packet pk((void *)((uptrint)frameStatePacket | 0x30000000));
         openCnt(pk);
         pk.openGif(0, 1);
         setCopy(pk, (second ? displayBuffer1StartAddress : displayBuffer2StartAddress) >> 8, 10, 0,
@@ -544,7 +545,7 @@ void engineLoadEnvTex(_texture *tex)
 {
     sceDmaChan *chan = sceDmaGetChan(2);
     char *data = (char *)tex->tableAt;
-    *(short *)(((unsigned)data | 0x20000000) + 0x14) = engineEnvTexAddress >> 8;
+    *(short *)(((uptrint)data | 0x20000000) + 0x14) = engineEnvTexAddress >> 8;
     asm volatile("sync");
     sceDmaSendN(chan, data, tex->size6);
     sceGsSyncPath(0, 0);
@@ -579,7 +580,7 @@ void engineRestore(void)
     *(volatile int *)0x10000810 = 0x9F;
     _texture *tex = (_texture *)lumpFindResource(D_00464238, D_00464248);
     char *data = (char *)tex->tableAt;
-    *(short *)(((unsigned)data | 0x20000000) + 0x14) = engineShadowTexAddress >> 8;
+    *(short *)(((uptrint)data | 0x20000000) + 0x14) = engineShadowTexAddress >> 8;
     asm volatile("sync");
     sceDmaSendN(dmaGif_00486A3C, data, tex->size6);
     initSupersample();
@@ -596,7 +597,7 @@ extern "C" unsigned int sceSifQueryTotalFreeMemSize(void);
 extern "C" void *__wrap_malloc(unsigned int size);
 extern "C" int sscanf(const char *s, const char *fmt, ...);
 extern "C" double strtod(const char *s, char **end);
-extern "C" void *memset(void *dst, int c, unsigned int n);
+extern "C" void *memset(void *dst, int c, __SIZE_TYPE__ n);
 extern char D_00464258[];
 struct Font;
 extern Font *defaultFont;
@@ -662,7 +663,7 @@ static inline void showNotice(_texture *tex, int offset)
     sceDmaChan *chan = sceDmaGetChan(2);
     textureInitTexture(tex);
     char *data = (char *)tex->tableAt;
-    *(short *)(((unsigned)data | 0x20000000) + 0x14) = (displayBuffer1StartAddress + offset) / 256;
+    *(short *)(((uptrint)data | 0x20000000) + 0x14) = (displayBuffer1StartAddress + offset) / 256;
     asm volatile("sync");
     sceDmaSendN(chan, data, tex->size6);
     sceGsSyncPath(0, 0);
@@ -677,7 +678,7 @@ void engineInit(float volume)
 {
     GS_PRIV(0) = 0;
     eRandState = cycleCount();
-    unsigned stack = (unsigned)D_1FC0000;
+    unsigned stack = (uptrint)D_1FC0000;
     bool small = false;
     if (stack < 0x2000000)
         small = true;
@@ -733,12 +734,12 @@ void engineInit(float volume)
     sprintf(text, D_00484448, 1, 0.1f);
     sscanf(D_00484450, D_00484458, &number);
     strtod(D_00484460, 0);
-    int heap = (small ? 0x2000000 : 0x5A00000) - (int)D_8EC91C;
+    int heap = (small ? 0x2000000 : 0x5A00000) - (ptrint)D_8EC91C;
     heap -= 0x4F000;
     char *start = (char *)__wrap_malloc(heap - 0x1000);
     int size = heap - 0x1400;
     memAllocSize = size;
-    memAllocPtr = (int)start;
+    memAllocPtr = (ptrint)start;
     memset(start + size, 0xA5, 0x400);
     memInit((void *)memAllocPtr, memAllocSize);
     _engineCheckStack(D_00464268, 0x433);
@@ -785,7 +786,7 @@ void engineInit(float volume)
     lumpLock(100000);
     _texture *blob = (_texture *)lumpFindResource(D_00464238, D_00464248);
     char *data = (char *)blob->tableAt;
-    *(short *)(((unsigned)data | 0x20000000) + 0x14) = engineShadowTexAddress >> 8;
+    *(short *)(((uptrint)data | 0x20000000) + 0x14) = engineShadowTexAddress >> 8;
     asm volatile("sync");
     sceDmaSendN(dmaGif_00486A3C, data, blob->size6);
     haloTexture1 = (_texture *)lumpFindResource(D_00464238, D_004642F8);
@@ -822,7 +823,7 @@ void engineFrameStart(unsigned int a, bool b)
         draw.lastFull = 0;
     }
     draw.drawing = 0;
-    gstart = glistp = (unsigned long long *)((unsigned)(packetBuffer + (drawFrameNm & 1) * 0x445C0) | 0x30000000);
+    gstart = glistp = (unsigned long long *)((uptrint)(packetBuffer + (drawFrameNm & 1) * 0x445C0) | 0x30000000);
     draw.drawing = 1;
     draw.field = fullFrameMode ? 0 : (char)vblankField;
     draw.full = fullFrameMode;

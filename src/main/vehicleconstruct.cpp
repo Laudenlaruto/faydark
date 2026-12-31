@@ -4,7 +4,7 @@
 
 extern "C" char *strcpy(char *, const char *);
 extern "C" int sprintf(char *, const char *, ...);
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 
 void objectAddToRunList(GameObject *o);
 

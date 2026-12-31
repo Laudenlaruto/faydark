@@ -4,8 +4,8 @@
 #include "drdptypes.h"
 
 extern "C" {
-void *malloc(unsigned int size);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 void _uassert(const char *expression, const char *filename, int lineno);
 }
 

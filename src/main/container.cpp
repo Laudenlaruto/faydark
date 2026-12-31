@@ -1,4 +1,5 @@
 // Unit main/Container.
+#include "../ptrint.h"
 #include "gameobject.h"
 #include "trigger.h"
 #include "timer.h"
@@ -1311,7 +1312,7 @@ void worldSetDoorFlash(_worldHeader *w, int door, int on);
 // speed, 3 waits 4 frames, 4 rises back in 60 frames on a hermite curve.
 void FallPlatform::msg_run()
 {
-    switch ((int)state) {
+    switch ((ptrint)state) {
     case 0: {
         GameObject *found[0x40];
         Point3 lo, hi;

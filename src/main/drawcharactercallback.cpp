@@ -85,7 +85,7 @@ LumpEntry *lumpFindByType(void *lump, char *type, int index);
 
 struct Font;
 int fontStringSize(Font *f, char *text, int arg);
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 
 struct AnimationHeader;
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
@@ -148,7 +148,7 @@ void playerGlobalInit(void);
 void scriptSuperClear(void);
 void scriptClearAllGameState(void);
 void scriptSetGameState(char *name, int value);
-extern "C" void *memset(void *dst, int c, unsigned int n);
+extern "C" void *memset(void *dst, int c, __SIZE_TYPE__ n);
 
 extern float gameCameraShake;
 void padBigRumble(int pad, float strength, float power);

@@ -1,4 +1,5 @@
 // CloudGiant::msg_run (main/CloudGiant), on its own.
+#include "../ptrint.h"
 #include "skillbase.h"
 #include "gameobject.h"
 #include "creature.h"
@@ -154,7 +155,7 @@ void CloudGiant::msg_run()
         if (enemies.first) {
             if (adv & 1) {
                 item::description d;
-                if ((int)fD0 == 1)
+                if ((ptrint)fD0 == 1)
                     addHarm(&d, 24, skills[12], this);
                 produceMeleeDamage(36.0f, statA, statB, statC, 8, &d);
             }

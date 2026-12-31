@@ -1,11 +1,12 @@
 // Container instantiations of srs/tf18VIGUISelectionGrid.
+#include "../ptrint.h"
 #include "vicontainers.h"
 
 class VIGUIObject;
 
-template int VIList<VIGUIObject *>::End() const;
+template ptrint VIList<VIGUIObject *>::End() const;
 template int VIList<VIGUIObject *>::Size() const;
-template int VIList<VIGUIObject *>::Next(int) const;
+template ptrint VIList<VIGUIObject *>::Next(ptrint) const;
 template VIList<VIGUIObject *>::VIList();
 
 

@@ -1,3 +1,4 @@
+#include "../ptrint.h"
 #include "net.h"
 #include "savegame.h"
 
@@ -19,7 +20,7 @@ extern char D_00839850[];
 extern char D_00839AD8[];
 extern Camera *gameCam;
 int jumpGateSaveFootPrint(void);
-extern "C" void *memset(void *dst, int c, unsigned int n);
+extern "C" void *memset(void *dst, int c, __SIZE_TYPE__ n);
 
 void MC_NetUnPack(void)
 {
@@ -49,7 +50,7 @@ void MC_NetUnPack(void)
         in++;
         s++;
     }
-    while ((int)src & 3)
+    while ((ptrint)src & 3)
         src++;
     src += 4;
     int n = *(int *)(src - 4);
@@ -59,7 +60,7 @@ void MC_NetUnPack(void)
         total += recs[i].size;
     }
     src += n * sizeof(SavedLevel);
-    while ((int)src & 3)
+    while ((ptrint)src & 3)
         src++;
     MC_ByteCopyBack(D_00839AD8, src, total);
     SavedLevel *rec = (SavedLevel *)D_00839850;

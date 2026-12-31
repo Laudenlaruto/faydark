@@ -3,9 +3,9 @@
 #include "viusocketmessage.h"
 
 extern "C" {
-void *malloc(unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
-int memcmp(const void *a, const void *b, unsigned int size);
+int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 int sceInetClose(void *net, void *buffer, int id, int flags);
 }
 void ipaddress_read(ipaddress_t *address, const void *data);

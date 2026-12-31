@@ -1,5 +1,6 @@
 // srs/VIFlyCamera: turning, moving, and handing the position over to the camera.
 #define VIVECT3_COPY
+#include "../ptrint.h"
 #include "vicamera.h"
 #include "viflycamera.h"
 
@@ -20,8 +21,8 @@ int VIFlyCamera::TurnLeft(float amount)
 {
     VIVect3 delta;
     VIVect3 axis;
-    amount = amount >? -1.0f;
-    amount = amount <? 1.0f;
+    amount = GREATER(amount, -1.0f);
+    amount = LESSER(amount, 1.0f);
     axis.Set(1.0f, 0.0f, 0.0f);
     delta.AddScaled(axis, yawSpeed);
     next.turnForce.AddScaled(delta, amount);
@@ -32,8 +33,8 @@ int VIFlyCamera::PitchDown(float amount)
 {
     VIVect3 delta;
     VIVect3 axis;
-    amount = amount >? -1.0f;
-    amount = amount <? 1.0f;
+    amount = GREATER(amount, -1.0f);
+    amount = LESSER(amount, 1.0f);
     axis.Set(0.0f, 1.0f, 0.0f);
     delta.AddScaled(axis, pitchSpeed);
     next.turnForce.AddScaled(delta, amount);
@@ -42,10 +43,10 @@ int VIFlyCamera::PitchDown(float amount)
 
 int VIFlyCamera::Forward(float forwardAmount, float leftAmount)
 {
-    forwardAmount = forwardAmount >? -1.0f;
-    forwardAmount = forwardAmount <? 1.0f;
-    leftAmount = leftAmount >? -1.0f;
-    leftAmount = leftAmount <? 1.0f;
+    forwardAmount = GREATER(forwardAmount, -1.0f);
+    forwardAmount = LESSER(forwardAmount, 1.0f);
+    leftAmount = GREATER(leftAmount, -1.0f);
+    leftAmount = LESSER(leftAmount, 1.0f);
     VIVect3 amounts;
     amounts[0] = forwardAmount;
     amounts[1] = leftAmount;
@@ -59,12 +60,12 @@ int VIFlyCamera::Forward(float forwardAmount, float leftAmount)
 
 int VIFlyCamera::Hover(float upAmount, float leftAmount, float verticalAmount)
 {
-    upAmount = upAmount >? -1.0f;
-    upAmount = upAmount <? 1.0f;
-    leftAmount = leftAmount >? -1.0f;
-    leftAmount = leftAmount <? 1.0f;
-    verticalAmount = verticalAmount >? -1.0f;
-    verticalAmount = verticalAmount <? 1.0f;
+    upAmount = GREATER(upAmount, -1.0f);
+    upAmount = LESSER(upAmount, 1.0f);
+    leftAmount = GREATER(leftAmount, -1.0f);
+    leftAmount = LESSER(leftAmount, 1.0f);
+    verticalAmount = GREATER(verticalAmount, -1.0f);
+    verticalAmount = LESSER(verticalAmount, 1.0f);
     VIVect3 amounts;
     amounts[0] = upAmount;
     amounts[1] = leftAmount;

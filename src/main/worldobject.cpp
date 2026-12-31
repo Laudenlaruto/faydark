@@ -2,6 +2,7 @@
 // defined above it (0x179b84).
 #define PACKET_BUILDER
 #define MODEL_DRAWING
+#include "../ptrint.h"
 #include "prop.h"
 #include "texture.h"
 #include "world.h"
@@ -72,7 +73,7 @@ void drawWorldObject(_worldHeader *w, PolysetHeader *ps, int priority)
                     animRandomizeTime(&a->state);
                 }
                 if ((AnimationHeader *)a->state.slots[0].anim == obj->anim) {
-                    ps->dynLight = (unsigned)a;
+                    ps->dynLight = (uptrint)a;
                     break;
                 }
             }

@@ -1,4 +1,5 @@
 // The controller configuration screen (unit main/runFrontend), in a file of its own.
+#include "../ptrint.h"
 #include "net.h"
 #include "pad.h"
 #include "mcconfig.h"
@@ -67,7 +68,7 @@ void frontendRunControllerConfig(void)
     if (!initializedLump) {
         engineDisplayDisable = 10;
         if (!myLumpBuffer) {
-            myLumpBuffer = ((int)textureLockCacheBuffer() + 0xFF) & ~0xFF;
+            myLumpBuffer = ((ptrint)textureLockCacheBuffer() + 0xFF) & ~0xFF;
         } else if (!askedForConfigLoad) {
             askedForConfigLoad = 1;
             cdLoadAsync("config.lmp", (void *)myLumpBuffer, &configLumpLoaded, 0, 0);

@@ -2,9 +2,10 @@
 #define VIMATRIX44_CTOR
 
 #define PI 3.14159265f
+#include "../ptrint.h"
 #include "viparticlesystem.h"
 
-static inline float Least(float a, float b) { return a <? b; }
+static inline float Least(float a, float b) { return LESSER(a, b); }
 
 static inline void Raise(VIVect3 &v, float by) { v.x += by; v.y += by; v.z += by; }
 static inline void Lower(VIVect3 &v, float by) { v.x -= by; v.y -= by; v.z -= by; }
@@ -15,7 +16,7 @@ void VIParticleEmitter::RecomputeStaticBBox()
     staticBounds.max.Set(0.0f, 0.0f, 0.0f);
     float longest = attributes.lifespan + __builtin_fabsf(attributes.lifespanVar);
     float fastest = attributes.velocity + __builtin_fabsf(attributes.velocityVar);
-    float size = (attributes.endSize + __builtin_fabsf(attributes.endSizeVar) >? attributes.startSize + __builtin_fabsf(attributes.startSizeVar)) * 0.5f;
+    float size = GREATER(attributes.endSize + __builtin_fabsf(attributes.endSizeVar), attributes.startSize + __builtin_fabsf(attributes.startSizeVar)) * 0.5f;
     VIMatrix44 rotation;
     VIVect3 from;
     VIVect3 way;
@@ -81,18 +82,18 @@ void VIParticleEmitter::RecomputeStaticBBox()
             rotation.Mul(oldWay, way);
         }
         VIVect3 end = from + way;
-        staticBounds.min.x = staticBounds.min.x <? end.x;
-        staticBounds.min.y = staticBounds.min.y <? end.y;
-        staticBounds.min.z = staticBounds.min.z <? end.z;
-        staticBounds.max.x = end.x >? staticBounds.max.x;
-        staticBounds.max.y = end.y >? staticBounds.max.y;
-        staticBounds.max.z = end.z >? staticBounds.max.z;
-        staticBounds.min.x = staticBounds.min.x <? from.x;
-        staticBounds.min.y = staticBounds.min.y <? from.y;
-        staticBounds.min.z = staticBounds.min.z <? from.z;
-        staticBounds.max.x = from.x >? staticBounds.max.x;
-        staticBounds.max.y = from.y >? staticBounds.max.y;
-        staticBounds.max.z = from.z >? staticBounds.max.z;
+        staticBounds.min.x = LESSER(staticBounds.min.x, end.x);
+        staticBounds.min.y = LESSER(staticBounds.min.y, end.y);
+        staticBounds.min.z = LESSER(staticBounds.min.z, end.z);
+        staticBounds.max.x = GREATER(end.x, staticBounds.max.x);
+        staticBounds.max.y = GREATER(end.y, staticBounds.max.y);
+        staticBounds.max.z = GREATER(end.z, staticBounds.max.z);
+        staticBounds.min.x = LESSER(staticBounds.min.x, from.x);
+        staticBounds.min.y = LESSER(staticBounds.min.y, from.y);
+        staticBounds.min.z = LESSER(staticBounds.min.z, from.z);
+        staticBounds.max.x = GREATER(from.x, staticBounds.max.x);
+        staticBounds.max.y = GREATER(from.y, staticBounds.max.y);
+        staticBounds.max.z = GREATER(from.z, staticBounds.max.z);
     }
     Lower(staticBounds.min, size);
     Raise(staticBounds.max, size);

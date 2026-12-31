@@ -1,14 +1,15 @@
 // Small accessors of srs/VIWndGenericRenderer_2.
 #pragma implementation "viwndgenericrenderer.h"
+#include "../ptrint.h"
 #include "viwndgenericrenderer.h"
 
-extern "C" char *strncpy(char *, const char *, unsigned int);
+extern "C" char *strncpy(char *, const char *, __SIZE_TYPE__);
 
 class VIGUIPage;
 
 template VIList<VIGUIPage *>::VIList();
-template int VIList<VIGUIPage *>::End() const;
-template int VIList<VIGUIPage *>::Next(int) const;
+template ptrint VIList<VIGUIPage *>::End() const;
+template ptrint VIList<VIGUIPage *>::Next(ptrint) const;
 template int VIList<VIGUIPage *>::Size() const;
 
 template VIList<VIGUIPage *>::~VIList();

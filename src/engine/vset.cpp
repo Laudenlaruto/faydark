@@ -11,9 +11,9 @@ void vtree_insert(vtree_t *, void *);
 void *vtree_remove(vtree_t *, void *);
 void *vtree_remove_first(vtree_t *);
 
-extern "C" void *malloc(unsigned int);
+extern "C" void *malloc(__SIZE_TYPE__);
 extern "C" void free(void *);
-extern "C" void *memcpy(void *, const void *, unsigned int);
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
 
 void vset_init(vset_t *a0, vset_cmp_t a1, int a2)
 {

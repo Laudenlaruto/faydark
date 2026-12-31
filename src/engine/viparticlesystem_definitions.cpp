@@ -4,7 +4,9 @@
 #include "vimaterial.h"
 #include "viraster_class.h"
 
-void *operator new(unsigned int size) throw();
+#ifndef FAYDARK_PC
+void *operator new(__SIZE_TYPE__ size) throw();
+#endif
 
 class VIRaster;
 

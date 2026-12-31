@@ -1,5 +1,6 @@
 // VIRFont: a font of so many letters, and where each letter's picture stands.
 
+#include "../ptrint.h"
 #include "virfont.h"
 #include "viraster_types.h"
 
@@ -8,7 +9,7 @@ class VIDictionary;
 
 int VIRFont::InitChars(unsigned char *widths)
 {
-    int offset = (int)bits - (int)data;
+    int offset = (ptrint)bits - (ptrint)data;
     for (int i = 0; i < maxChars; i++) {
         int pitch;
         switch (store) {
@@ -60,10 +61,10 @@ int VIRFont::Init(VIRaster &raster, VIDictionary &dictionary, int newCount, unsi
         return -1;
     if (Allocate() < 0)
         return -1;
-    chars = (Char *)(data + (int)chars);
-    slots = (Slot *)(data + (int)slots);
-    bits = data + (int)bits;
-    palette = data + (int)palette;
+    chars = (Char *)(data + (ptrint)chars);
+    slots = (Slot *)(data + (ptrint)slots);
+    bits = data + (ptrint)bits;
+    palette = data + (ptrint)palette;
     if (InitSlots(raster) < 0)
         return -1;
     return InitChars(widths) < 0 ? -1 : 0;

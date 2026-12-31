@@ -7,7 +7,7 @@
 
 extern "C" {
 int printf(const char *format, ...);
-void *memset(void *to, int value, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
 void *__wrap_malloc(unsigned int size);
 void *__wrap_memalign(unsigned int alignment, unsigned int size);
 void __wrap_free(void *p);
@@ -74,7 +74,7 @@ void VIWndGenericRenderer::PostInit()
             printf("!!Not Using mem card\n");
             __wrap_free(buffer);
             if (file.Open("/station.pak", 33) == 0) {
-                file.Seek(0, VIFile::SEEK_END);
+                file.Seek(0, VIFile::SEEK_FROM_END);
                 int size = file.Tell();
                 if (size <= 0)
                     return;

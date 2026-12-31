@@ -3,7 +3,7 @@
 
 extern "C" {
 int printf(const char *format, ...);
-int strncmp(const char *a, const char *b, unsigned int n);
+int strncmp(const char *a, const char *b, __SIZE_TYPE__ n);
 int ezNetCtlDownInterface(int interface);
 int sceGsSyncV(int mode);
 int sceSifLoadModule(const char *path, int size, const char *arguments);

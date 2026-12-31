@@ -726,9 +726,9 @@ int amxPlayGotItemSound(__amx *amx, int *params)
 }
 
 extern GameObject *currentRunningObject;
-extern "C" int strncmp(const char *a, const char *b, unsigned int n);
+extern "C" int strncmp(const char *a, const char *b, __SIZE_TYPE__ n);
 void gameNetKick(int keep);
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 extern "C" char *strcat(char *dst, const char *src);
 extern "C" int atoi(const char *s);
 

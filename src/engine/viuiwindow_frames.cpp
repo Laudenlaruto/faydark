@@ -2,7 +2,7 @@
 #include "viui.h"
 #include "viuiwindow.h"
 
-extern "C" void *memset(void *to, int value, unsigned int size);
+extern "C" void *memset(void *to, int value, __SIZE_TYPE__ size);
 
 VIUITexture *GetUITexture(VIUITexId texture);
 

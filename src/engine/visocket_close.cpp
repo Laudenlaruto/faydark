@@ -3,7 +3,7 @@
 #include "viudpsocket.h"
 
 extern "C" {
-void *memset(void *to, int value, unsigned int size);
+void *memset(void *to, int value, __SIZE_TYPE__ size);
 int printf(const char *format, ...);
 void *__wrap_memalign(int align, int size);
 int sceLibnetInitialize(void *net, int size, int heap, int priority);

@@ -4,7 +4,7 @@
 extern char ramSlot[];
 extern Camera *gameCam;
 int jumpGateSaveFootPrint(void);
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 
 short getPackChecksum(void)
 {

@@ -1,4 +1,5 @@
 // VIWalkControl::UpdatePhysics: one step of moving and turning.
+#include "../ptrint.h"
 #include "viwalkcontrol.h"
 
 #define VIMIN(a, b) ((a) <= (b) ? (a) : (b))
@@ -16,9 +17,9 @@ int VIWalkControl::UpdatePhysics(float seconds)
 
     now.lift = before.lift;
     if (now.lift > 0.0f)
-        now.lift = (now.lift - seconds * 6.0f >? 0.0f) <? stepDown;
+        now.lift = LESSER(GREATER(now.lift - seconds * 6.0f, 0.0f), stepDown);
     else if (now.lift < 0.0f)
-        now.lift = (now.lift + seconds * 6.0f >? -stepDown) <? 0.0f;
+        now.lift = LESSER(GREATER(now.lift + seconds * 6.0f, -stepDown), 0.0f);
     float drag;
     if (!((now.state & WALK_UNDER) || (now.state & WALK_SURFACE)))
         drag = powf(now.state & WALK_ONFLOOR ? floorDrag : airDrag, seconds);

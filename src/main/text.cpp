@@ -1,4 +1,5 @@
 // Text table lookup (main/textRemoveText).
+#include "../ptrint.h"
 #include "text.h"
 
 // Looks a key up; a missing key gets a "NF:<key>" placeholder from a ring of 16 buffers.
@@ -32,7 +33,7 @@ unsigned short *textGetString(char *name)
             break;
         idx = (idx + 1) & 0x1FFF;
     }
-    return (unsigned short *)(((int)*slot + len + 2) & ~1);
+    return (unsigned short *)(((ptrint)*slot + len + 2) & ~1);
 }
 
 // Puts every record of a text block into the table: the key, then the text at the next even address.
@@ -45,7 +46,7 @@ void textAddText(void *buf)
         while (table[idx])
             idx = (idx + 1) & 0x1FFF;
         table[idx] = rec;
-        rec = (char *)(((int)rec + len + 2) & ~1);
+        rec = (char *)(((ptrint)rec + len + 2) & ~1);
         short *t = (short *)rec;
         while (*t)
             t++;
@@ -62,7 +63,7 @@ void textRemoveText(void *buf)
         short idx = hashKey(rec, len);
         while (rec != table[idx])
             idx = (idx + 1) & 0x1FFF;
-        rec = (char *)(((int)rec + len + 2) & ~1);
+        rec = (char *)(((ptrint)rec + len + 2) & ~1);
         table[idx] = 0;
         short *t = (short *)rec;
         while (*t)
@@ -93,7 +94,7 @@ unsigned short *textGetStringNoNotFound(char *name)
             break;
         idx = (idx + 1) & 0x1FFF;
     }
-    return (unsigned short *)(((int)*slot + len + 2) & ~1);
+    return (unsigned short *)(((ptrint)*slot + len + 2) & ~1);
 }
 
 int one_at_a_time(char *key, int len)

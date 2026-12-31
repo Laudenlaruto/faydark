@@ -252,7 +252,7 @@ extern _texture *lcursor, *rcursor;
 extern int padAcceptButton, padBackButton;
 extern int shopDisableMouse[2];
 extern "C" double sin(double x);
-extern "C" unsigned int strlen(const char *s);
+extern "C" __SIZE_TYPE__ strlen(const char *s);
 void ustrcpy(unsigned short *dst, char *src);
 int fontStringSizeu(Font *f, unsigned short *text, int arg);
 void fontPrintu(int x, int y, unsigned short *text, int color);

@@ -1,7 +1,7 @@
 // The network buffer (srs/buffer_readm): a byte stream with an optional byte swap. The layout is partial: only
 // the members these functions touch.
 #include "drdptypes.h"
-extern "C" void *memcpy(void *, const void *, unsigned int);
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
 
 void buffer_readm(buffer_t *b, void *out, int size, int n);
 void buffer_appendm(buffer_t *b, const void *in, int size, int n);

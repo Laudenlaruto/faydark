@@ -1,6 +1,7 @@
 // Unit main/AnimationState.
 
 #define ANIMFRAME_BONES
+#include "../ptrint.h"
 #include "animationstate.h"
 #include "math3d.h"
 #define PACKET_BUILDER         // Packet's member functions (light.h)
@@ -85,7 +86,7 @@ void animAdd(AnimationState *a, AnimationHeader *h, int mode)
 // Turns the offsets in a freshly loaded animation into pointers: the header's tables, then every entry of the sound list
 // (it ends with a zero).
 void animInitAnimation(AnimationHeader * h) {
-    int base = (int) h;
+    int base = (ptrint) h;
     h->motion = h->motion + base;
     h->f10 = h->f10 + base;
     h->f0C = h->f0C + base;
@@ -566,7 +567,7 @@ AnimationState8::AnimationState8(const AnimationState8 &other)
 // kept in lists with the most recently used first.
 extern AnimFrame frameStates[150];
 extern AnimResult animResults[100];
-extern "C" void *memset(void *, int, unsigned);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 extern "C" float powf(float, float);
 extern unsigned long long *glistp;
 

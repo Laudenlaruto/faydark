@@ -1,4 +1,5 @@
 // Mummy::msg_run (main/Mummy), on its own.
+#include "../ptrint.h"
 #include "spells.h"
 #include "monsters.h"
 #include "skillobjects.h"
@@ -156,7 +157,7 @@ void Mummy::msg_run()
             if (adv & 1) {
                 int least = statA;
                 int most = statB;
-                if (type == 4 && (int)fD0 == 3 && randf(this) < 0.5f) {
+                if (type == 4 && (ptrint)fD0 == 3 && randf(this) < 0.5f) {
                     least *= 2;
                     most *= 2;
                     creatureSlamEffect((Creature *)enemies.first->object, 1);

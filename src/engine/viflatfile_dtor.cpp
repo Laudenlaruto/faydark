@@ -3,13 +3,13 @@
 
 extern "C" {
 void free(void *p);
-unsigned int strlen(const char *s);
+__SIZE_TYPE__ strlen(const char *s);
 char *strtok(char *s, const char *separators);
 int strcasecmp(const char *a, const char *b);
 char *__wrap_strdup(const char *s);
 char *strstr(const char *s, const char *wanted);
 void *__wrap_malloc(unsigned int size);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 int printf(const char *format, ...);
 }
 

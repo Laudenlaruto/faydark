@@ -1,4 +1,5 @@
 // VIAtmosphere::RenderStars.
+#include "../ptrint.h"
 #include "vicamera.h"
 #include "vimaterial.h"
 #include "viraster_class.h"
@@ -43,7 +44,7 @@ void VIAtmosphere::RenderStars(VIScene &scene, VICamera &camera)
                 billboard->position -= shootingFrom;
                 billboard->position *= shooting;
                 billboard->position += shootingFrom;
-                light = (light >? 0.0f) <? 1.0f;
+                light = LESSER(GREATER(light, 0.0f), 1.0f);
                 billboard->flags = 0;
                 billboard->width = 0.5f;
                 billboard->height = 0.5f;
@@ -103,7 +104,7 @@ void VIAtmosphere::RenderStars(VIScene &scene, VICamera &camera)
             billboard->flags = 0;
             billboard->width = star->w;
             billboard->height = star->w;
-            float light = brightStarLight * 0.45f <? 0.15f;
+            float light = LESSER(brightStarLight * 0.45f, 0.15f);
             billboard->color = VIColor32F(light, light, light, 1.0f);
             billboard++;
             left--;

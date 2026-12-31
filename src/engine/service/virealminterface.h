@@ -11,15 +11,15 @@ typedef RealmService::MatchGameAttrs MatchGameAttrs;
 extern "C" {
 int printf(const char* format, ...);
 int sprintf(char* text, const char* format, ...);
-int snprintf(char* text, unsigned int size, const char* format, ...);
+int snprintf(char* text, __SIZE_TYPE__ size, const char* format, ...);
 int atoi(const char* text);
 char* strcpy(char* to, const char* from);
-int memcmp(const void* a, const void* b, unsigned int size);
-void* memcpy(void* to, const void* from, unsigned int size);
+int memcmp(const void* a, const void* b, __SIZE_TYPE__ size);
+void* memcpy(void* to, const void* from, __SIZE_TYPE__ size);
 char* strstr(const char* text, const char* part);
 int strcmp(const char* a, const char* b);
 char* __wrap_strdup(const char* text);
-void* memset(void* p, int c, unsigned int size);
+void* memset(void* p, int c, __SIZE_TYPE__ size);
 void free(void* p);
 }
 

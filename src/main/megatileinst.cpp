@@ -1,5 +1,6 @@
 // Unit main/MegatileInst.
 #define POINT2_DTOR             // point.h: Point2 goes by reference
+#include "../ptrint.h"
 #include "megatileinst.h"
 #include "swap.h"
 #include "math3d.h"
@@ -9,7 +10,7 @@
 
 #include "megatileroot.h"
 // (test is defined before the lookups it calls, as in the original: below them its delay slots come out filled.)
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 void megatileBankInit(MegatileInstBank *bank, void *base);
 
 // get and getEdge as test has them inlined: only the retry goes through the real function.
@@ -37,7 +38,7 @@ extern int mt_dy[4];
 extern MGGlobals *mgg;
 
 extern "C" int sprintf(char *, const char *, ...);
-extern "C" unsigned int strlen(const char *);
+extern "C" __SIZE_TYPE__ strlen(const char *);
 extern "C" void scePrintf(const char *, ...);
 
 extern unsigned int eRandState;
@@ -80,7 +81,7 @@ float mtcGetweight(int b, float w, const char *name, const char *bank);
 // Relocates the megatile data after it is loaded: every offset in it becomes a pointer, then picks the route.
 void megatileInit(MegatileRoot *root, void *world)
 {
-    int off = (int)world;
+    int off = (ptrint)world;
     int i;
     mgrg = root;
     root->banks = (MegatileInstBank *)((char *)root->banks + off);
@@ -301,7 +302,7 @@ void MGWorldmap::place(MegatileInst *m, int x, int y, MGInst *inst)
     for (i = 0; i < m->getWidth(); i++)
         for (j = 0; j < m->getHeight(); j++)
             if (m->getSolidity(i, j))
-                *cellAt(this, x + i, y + j) = (int)inst;
+                *cellAt(this, x + i, y + j) = (ptrint)inst;
     for (i = 0; i < m->getWidth() + 1; i++)
         for (j = 0; j < m->getHeight(); j++) {
             int f = i != 0 && m->getSolidity(i - 1, j);
@@ -617,15 +618,15 @@ float getQuality(MegatileInst *m, int x, int y, double a, double b)
 
 void megatileInstInit(MegatileInst *inst, void *base)
 {
-    inst->tile = (Megatile *)((char *)inst->tile + (int)base);
-    inst->name = inst->name + (int)base;
+    inst->tile = (Megatile *)((char *)inst->tile + (ptrint)base);
+    inst->name = inst->name + (ptrint)base;
 }
 
 void megatileBankInit(MegatileInstBank *bank, void *base)
 {
     int count = bank->count;
-    bank->name = bank->name + (int)base;
-    bank->insts = (MegatileInst *)((char *)bank->insts + (int)base);
+    bank->name = bank->name + (ptrint)base;
+    bank->insts = (MegatileInst *)((char *)bank->insts + (ptrint)base);
     MegatileInst *inst = bank->insts;
     for (int i = 0; i < count; i++)
         megatileInstInit(&inst[i], base);

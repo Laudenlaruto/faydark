@@ -1,4 +1,5 @@
 // MaleDarkElf::msg_run (main/MaleDarkElf), on its own.
+#include "../ptrint.h"
 #include "skillobjects.h"
 #include "monsters.h"
 #include "vec.h"
@@ -117,7 +118,7 @@ void MaleDarkElf::msg_run()
             if (adv & 1) {
                 int least = statA;
                 int most = statB;
-                if ((int)fD0 == 2 && randf(this) < 0.5f) {
+                if ((ptrint)fD0 == 2 && randf(this) < 0.5f) {
                     least *= 2;
                     most *= 2;
                     creatureSlamEffect((Creature *)enemies.first->object, 1);
@@ -170,7 +171,7 @@ void MaleDarkElf::msg_run()
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), this, 1.0f);
                 if (f3C0 == 0) {
                     f3C8 = 0;
-                    switch ((int)fD0) {
+                    switch ((ptrint)fD0) {
                     case 1:
                         new (blockAlloc(sizeof(ColdArrowProjectile))) ColdArrowProjectile(pos + Point3(0.0f, 0.0f, height * 0.5f + 12.0f), yaw, this, (int)worldDifficulty, skills[44]);
                         break;

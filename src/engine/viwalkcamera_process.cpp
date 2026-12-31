@@ -1,5 +1,6 @@
 // VIWalkCamera: the camera that goes round the one it follows.
 #define VIVECT3_COPY
+#include "../ptrint.h"
 #include "viscene.h"
 #include "vicamera.h"
 #include "viraster_class.h"
@@ -136,8 +137,8 @@ int VIWalkCamera::UpdateCameraPhysics(float seconds)
             next.flags &= ~4;
         }
     }
-    next.distance = next.distance >? nearestDistance;
-    next.distance = next.distance <? farthestDistance;
+    next.distance = GREATER(next.distance, nearestDistance);
+    next.distance = LESSER(next.distance, farthestDistance);
     return 0;
 }
 

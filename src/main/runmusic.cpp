@@ -3,7 +3,7 @@
 
 extern "C" int strcmp(const char *a, const char *b);
 extern "C" char *strstr(const char *s, const char *what);
-extern "C" void *memset(void *p, int value, unsigned int size);
+extern "C" void *memset(void *p, int value, __SIZE_TYPE__ size);
 
 DialogDirEntry *soundGetDialogDir();
 void *soundGetGlobalDialogDir();

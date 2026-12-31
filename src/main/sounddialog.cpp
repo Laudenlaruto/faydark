@@ -86,7 +86,7 @@ DialogDirEntry *soundFindGlobalDialog(char *name)
 char *soundGetDialogFilename();
 void soundStartStream(int stream, char *file, int flags, int start, int size, int sampleRate, int volume, int loopStart);
 
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 
 // Starts the voice of the dialog at an index.
 void soundStartDialogStream(int stream, int index, int volume)

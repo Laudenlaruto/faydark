@@ -21,7 +21,7 @@ int VIObjFile::WriteBegin(unsigned short type, unsigned short version, unsigned 
         if (current != -1 && chunk[current].size && !chunk[current].numObjects)
             return -1;
         if (!(mode == WRITE || mode == APPEND))
-            file.Seek(0, VIFile::SEEK_END);
+            file.Seek(0, VIFile::SEEK_FROM_END);
         current++;
         chunk[current].type = type;
         chunk[current].version = version;
@@ -128,7 +128,7 @@ int VIObjFile::Copy(VIObjFile &from, unsigned long &at, unsigned int &size)
     if (!buffer)
         return -1;
     if (!(mode == WRITE || mode == APPEND))
-        file.Seek(0, VIFile::SEEK_END);
+        file.Seek(0, VIFile::SEEK_FROM_END);
     at = file.Tell();
     Head head;
     if (from.file.Read(&head, sizeof(head)) < 0)
@@ -183,7 +183,7 @@ int VIObjFile::Copy(VIObjFile &from, unsigned long position, unsigned long &at, 
     if (from.file.Seek(position, VIFile::SEEK_BEGIN) < 0)
         return -1;
     if (!(mode == WRITE || mode == APPEND))
-        file.Seek(0, VIFile::SEEK_END);
+        file.Seek(0, VIFile::SEEK_FROM_END);
     at = file.Tell();
     Head head;
     if (from.file.Read(&head, sizeof(head)) < 0)

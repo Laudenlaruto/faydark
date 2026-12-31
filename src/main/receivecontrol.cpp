@@ -1,6 +1,7 @@
 // receiveControlPacket (main/GameObject), on its own.
 #define NETPARTNER_LINK
 #define NETPARTNER_HISTORY
+#include "../ptrint.h"
 #include "net.h"
 #include "controlpack.h"
 
@@ -73,7 +74,7 @@ void receiveControlPacket(int *packet, int length, bool direct)
     }
     if (direct && local)
         partners[who].link.kickFrame = partners[who].lastFrame + 1;
-    p = (unsigned char *)(((int)p + 3) & ~3);
+    p = (unsigned char *)(((ptrint)p + 3) & ~3);
     if (NEXT(int, p) == 0xBD40) {
         statePacket *s = (statePacket *)p;
         p += sizeof(statePacket);

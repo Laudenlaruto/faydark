@@ -16,6 +16,7 @@ struct IconSys {                // icon.sys of a save (libmc's sceMcIconSys)
     char fnameDel[0x40];        // 0x184
     unsigned char reserved3[0x200];
 };
+#include "../ptrint.h"
 #include "saveslot.h"
 extern int actLevelCount[];
 extern ActLevel *allActs[];
@@ -59,7 +60,7 @@ extern char MCA_Formatted[];
 extern "C" int sceMcInit(void);
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 void MCA_Init(void);
 int MCA_Sync(int *p);
 void MCA_Cmd(int a, int b, int c, int d);
@@ -153,7 +154,7 @@ void MC_Init(int disable)
     MCA_Cmd(8, 0, 0, 0);
     MCA_Sync(&errorCondition);
     if (MCA_Present && MCA_Formatted) {
-        MCA_Cmd(6, (int)"debug.sht", 0, 0);
+        MCA_Cmd(6, (ptrint)"debug.sht", 0, 0);
         MCA_Sync(&errorCondition);
         n = MCA_LastDirCount;
         if (n != 0)

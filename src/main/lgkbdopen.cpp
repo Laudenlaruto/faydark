@@ -443,7 +443,7 @@ int SuspendThread(int tid);
 int TerminateThread(int tid);
 int DeleteThread(int tid);
 int DeleteSema(int sema);
-void *memset(void *, int, unsigned int);
+void *memset(void *, int, __SIZE_TYPE__);
 
 struct LgSemaParam {
     int count;

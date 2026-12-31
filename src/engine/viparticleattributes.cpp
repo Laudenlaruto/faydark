@@ -2,8 +2,10 @@
 #pragma implementation "viparticle.h"
 #include "viparticle.h"
 
-void *operator new[](unsigned int size) throw();
-extern "C" void *memset(void *to, int value, unsigned int size);
+#ifndef FAYDARK_PC
+void *operator new[](__SIZE_TYPE__ size) throw();
+#endif
+extern "C" void *memset(void *to, int value, __SIZE_TYPE__ size);
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" unsigned int VIHashResourceID(const char *name);
 

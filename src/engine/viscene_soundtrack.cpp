@@ -1,4 +1,5 @@
 // VIScene::SetSoundTrack: the music of the place, by day and by night: loading it, and fading from one to the next.
+#include "../ptrint.h"
 #include "vipicksegment.h"
 #include "viloader.h"
 
@@ -78,7 +79,7 @@ int VIScene::SetSoundTrack(VICamera &camera, VILoader &loader, int priority)
                     now = time;
                     float part = (float)(now - soundTrack.states[i].time);
                     part /= (float)soundTrack.fadeTime;
-                    part = (part >? 0.0f) <? 1.0f;
+                    part = LESSER(GREATER(part, 0.0f), 1.0f);
                     volume = current == VISceneSoundTrackState::FADE_OUT ? 0.0f : soundTrack.volume;
                     volume -= soundTrack.states[i].from;
                     volume *= part;

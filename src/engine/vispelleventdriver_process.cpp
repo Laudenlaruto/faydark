@@ -3,6 +3,7 @@
 #define VIVECT4_PROJECT
 #define VISPELLACTIVEEVENT_INLINE
 #define VICSPRITE_PROJECTILE
+#include "../ptrint.h"
 #include "vispelleffect.h"
 #include "vicameraeffect.h"
 #include "vilightning.h"
@@ -336,7 +337,7 @@ int VISpellEventDriver::ProcessProjectileEvent()
         Row(transform, 0).Set(side.x, side.y, side.z, 0.0f);
         Row(transform, 1).Set(up.x, up.y, up.z, 0.0f);
         Row(transform, 2).Set(ahead.x, ahead.y, ahead.z, 0.0f);
-        scale = left * 0.6f <? 1.0f;
+        scale = LESSER(left * 0.6f, 1.0f);
         Row(transform, 3)[0] = active->f14.x;
         Row(transform, 3)[1] = active->f14.y;
         Row(transform, 3)[2] = active->f14.z;
@@ -368,7 +369,7 @@ int VISpellEventDriver::ProcessProjectileEvent()
                 transform.Mul(secondOffset, second);
             } else {
                 active->fA0 += scene->particles.DeltaTime() * 3.0f;
-                active->fA0 = active->event->f18 <? active->fA0;
+                active->fA0 = LESSER(active->event->f18, active->fA0);
                 first.Set(0.0f, 0.0f, 0.0f);
                 first[0] = active->fA0 * scale;
                 spin.Mul(first, second);

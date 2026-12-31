@@ -2,7 +2,7 @@
 #pragma implementation "viguidialog.h"
 #include "vistation.h"
 
-extern "C" void *memset(void *s, int c, unsigned int n);
+extern "C" void *memset(void *s, int c, __SIZE_TYPE__ n);
 
 VIGUIDialog::~VIGUIDialog()
 {

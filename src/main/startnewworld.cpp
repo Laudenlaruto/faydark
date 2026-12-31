@@ -1,4 +1,5 @@
 // Unit main/startNewWorld: game startup and core loop helpers.
+#include "../ptrint.h"
 #include "pad.h"
 #include "texture.h"
 #include "launchinfo.h"
@@ -666,13 +667,17 @@ void launchSRS()
     int blanketSize = 0x400000;
     for (;;) {
         temp = (char *)memAlloc(blanketSize, "srs's protective blanket");
+#ifndef FAYDARK_PC               // the messages hold this very text; and there is no engine to load
         assert((int)temp<=(int)&_srsstart, 0x916);
-        if ((int)temp + blanketSize > (int)&_srsend)
+#endif
+        if ((ptrint)temp + blanketSize > (ptrint)&_srsend)
             break;
         memFree(temp);
         blanketSize += 0x40000;
     }
+#ifndef FAYDARK_PC
     assert(int(temp)+blanketSize>(int)&_srsend, 0x91D);
+#endif
     cdLoad("srs.bin", &_srsstart, 0, 0);
     engineClear();
     scePrintf("preSoundSleep IOP %dk %dk\n", (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);

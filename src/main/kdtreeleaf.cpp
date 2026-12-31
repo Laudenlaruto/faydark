@@ -1,6 +1,7 @@
 // Unit main/kdtreeGo: the k-d tree that collisions are looked up in. A node of the tree holds the axis it splits, the two split
 // bounds, the lowest and highest z of its triangles and the size of its left subtree, then the two subtrees; a leaf holds its
 // number of triangles and their indices. The unit was compiled with -finline-functions.
+#include "../ptrint.h"
 #include "light.h"
 #include "swap.h"
 
@@ -72,8 +73,8 @@ static inline void everything(mgkdbbox *b)
 static inline void overlap(mgkdbbox *a, const mgkdbbox *b)
 {
     for (int i = 0; i < 3; i++) {
-        a->axis[i].lo = a->axis[i].lo >? b->axis[i].lo;
-        a->axis[i].hi = a->axis[i].hi <? b->axis[i].hi;
+        a->axis[i].lo = GREATER(a->axis[i].lo, b->axis[i].lo);
+        a->axis[i].hi = LESSER(a->axis[i].hi, b->axis[i].hi);
     }
 }
 

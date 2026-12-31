@@ -2,7 +2,7 @@
 
 #include "viwindowmanager.h"
 
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 
 void VIWindowManager::Free()
 {

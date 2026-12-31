@@ -1,4 +1,5 @@
 // generateSortedListAndInfoHeaders (unit main/generateSortedListAndInfoHeaders): orders the card's slot saves by date (newest
+#include "../ptrint.h"
 #include "sdk.h"
 struct playerStruct;
 extern sceMcTblGetDir MCA_DirContents[];
@@ -34,8 +35,8 @@ void generateSortedListAndInfoHeaders(void)
         count = 10;
     for (i = 0; i < count; i++) {
         sortedDir[i] = MCA_DirContents[order[i]];
-        MCA_Cmd(0, (int)sortedDir[i].name, 1, 0);
-        MCA_Cmd(3, (int)slotInfoHeaders[i], 0x70, 0);
+        MCA_Cmd(0, (ptrint)sortedDir[i].name, 1, 0);
+        MCA_Cmd(3, (ptrint)slotInfoHeaders[i], 0x70, 0);
         loadPlayerInfo(2, sortedPlayerRace[i], 0);
         MCA_Cmd(1, 0, 0, 0);
     }

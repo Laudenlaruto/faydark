@@ -48,6 +48,7 @@ int amxDialogRunning(__amx *amx, int *params) { return DLG_Active(); }
 int amxPlayerSelRunning(__amx *amx, int *params) { return playerSelectionRunning(); }
 int amxCheckPlayerAlive(__amx *amx, int *params) { return gameCheckPlayerAlive(); }
 
+#include "../ptrint.h"
 #include "gameobject.h"
 #include "monsters.h"
 #include "model.h"
@@ -72,7 +73,7 @@ int modelGetNmShadowPoints(_modelHeader *h)
 struct HaloDef;
 void modelSetHalo(HaloDef *h, int n)
 {
-    halos = (int)h;
+    halos = (ptrint)h;
     nmHalos = n;
 }
 
@@ -90,7 +91,7 @@ float mtcGetweight(int i, float f, const char *a, const char *b) { return mtcGet
 float mtcGetCurvi(int i, float f, const char *name) { return mgrg->main.curvi; }
 float mtcGetBranchi(int i, float f, const char *name) { return mgrg->main.branch; }
 
-void *GameObject::operator new(unsigned int n) { return blockAlloc(n); }
+void *GameObject::operator new(__SIZE_TYPE__ n) { return blockAlloc(n); }
 
 typedef void (*pfv)();
 extern pfv __new_handler[];

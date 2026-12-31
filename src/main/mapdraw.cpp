@@ -1,6 +1,7 @@
 // map::draw (main/map), on its own.
 #define PACKET_BUILDER          // Packet's member functions (light.h)
 #define POINT2_DTOR             // creature.h: Point2 goes by reference
+#include "../ptrint.h"
 #include "map.h"
 #include "gameobject.h"
 #include "texture.h"
@@ -17,7 +18,7 @@ void draw(_worldHeader *world, float x, float y, float scale, float clipX, float
           int (*character)(int, Point3 *, short *, int *, int *, int *), short yaw);
 }
 
-extern "C" void *memcpy(void *, const void *, unsigned);
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
 extern "C" double floor(double);
 extern "C" double ceil(double);
 extern unsigned long long *glistp;
@@ -60,7 +61,7 @@ static inline unsigned unpackCode(int addr, int num, int vn, int vl, int usn)
 static inline void setRef(Packet &pk, void *data, int size)
 {
     pk.tag = pk.cur;
-    *(unsigned long *)pk.tag = ((long)(int)data << 32) | size | 0x30000000;
+    *(unsigned long *)pk.tag = ((long)(ptrint)data << 32) | size | 0x30000000;
 }
 static inline void setCodes(Packet &pk, unsigned a, unsigned b)
 {

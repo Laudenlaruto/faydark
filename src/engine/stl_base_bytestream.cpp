@@ -2,7 +2,7 @@
 // next stream. With the instances of the library that this unit uses first.
 #include "service/autobytestream_core.h"
 
-extern "C" void *memcpy(void *to, const void *from, unsigned int size);
+extern "C" void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 
 namespace Base {
 

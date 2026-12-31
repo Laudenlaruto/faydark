@@ -1,5 +1,5 @@
 // Monster visibility toggles and font helpers.
-extern "C" void *memset(void *p, int c, unsigned int n);
+extern "C" void *memset(void *p, int c, __SIZE_TYPE__ n);
 
 #include "creaturebase.h"
 void objectUpdateInGrid(GameObject *o);

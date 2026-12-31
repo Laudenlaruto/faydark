@@ -10,7 +10,7 @@ extern "C" int lgKbdClose(int handle);
 extern "C" int lgKbdRead(int handle, void *events);
 extern "C" int lgKbdSetRepeatRate(int delay, int rate);
 extern "C" int printf(const char *fmt, ...);
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 
 // What lgKbdRead gives: how many keys went down or up, and which.
 struct KeyboardEvents {

@@ -39,7 +39,7 @@ void textHandler(unsigned char *src, int n)
 }
 
 extern int frontEndRunning;
-void *memset(void *dst, int c, unsigned int n);
+void *memset(void *dst, int c, __SIZE_TYPE__ n);
 
 // Clears the received messages, restarts the outgoing one and marks every received one as unsent (-2).
 void textInit()
@@ -270,7 +270,7 @@ void textSystemInit()
     vik.Init();
 }
 
-extern "C" void *memmove(void *dst, const void *src, unsigned int n);
+extern "C" void *memmove(void *dst, const void *src, __SIZE_TYPE__ n);
 extern "C" const char _ctype_[];
 void netSendMessage(int handle, unsigned char *buf, int len);
 

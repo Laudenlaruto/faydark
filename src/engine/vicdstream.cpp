@@ -1,5 +1,6 @@
 // The CD stream requests that go to the sound processor (srs/VICdStream): cancelling, asking whether the disk is ready, waiting.
 
+#include "../ptrint.h"
 extern "C" {
 int sceSifCheckStatRpc(void *client);
 int sceSifCallRpc(void *client, int number, int mode, void *send, int sendSize, void *receive, int receiveSize, void (*end)(void *), void *endParam);
@@ -70,7 +71,7 @@ int VICdStreamRead(unsigned int sector, unsigned int sectors, void *buffer, int 
     sSend_011E25C0.arguments[0] = sector;
     sSend_011E25C0.arguments[1] = sectors;
     sSend_011E25C0.arguments[2] = mode;
-    sSend_011E25C0.arguments[3] = (unsigned int)buffer;
+    sSend_011E25C0.arguments[3] = (uptrint)buffer;
     last_buffer = buffer;
     if (FlushIop(0) < 0) {
         sStatus_011E2644 = 1;

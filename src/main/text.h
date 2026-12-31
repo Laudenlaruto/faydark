@@ -8,9 +8,9 @@ extern unsigned short unknownBuffer[];  // 16 slots of 20 UTF-16 units ("NF:" + 
 extern char unknownSpinner;
 
 extern "C" {
-unsigned strlen(const char *s);
+__SIZE_TYPE__ strlen(const char *s);
 int strcmp(const char *a, const char *b);
-void *memset(void *p, int c, unsigned n);
+void *memset(void *p, int c, __SIZE_TYPE__ n);
 }
 
 // Jenkins one-at-a-time hash of the key, folded to the table size. The callers inline it; retail also keeps one

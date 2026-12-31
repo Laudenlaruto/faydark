@@ -1,5 +1,6 @@
 // Unit main/fontStringSize: the public font entry points.
 #define PACKET_BUILDER         // Packet's member functions (light.h)
+#include "../ptrint.h"
 #include "font.h"
 #include "../stdarg.h"
 
@@ -183,7 +184,7 @@ void fontStart(Font *font, int bucket, unsigned int color, int alpha)
     p.openDma();
     
     char *c = (char *)p.cur;
-    while (((int)c & 0xF) != 0xC)
+    while (((ptrint)c & 0xF) != 0xC)
         *c++ = 0;
     p.cur = (unsigned *)c;
     vifDirectQWordCount = (unsigned short *)c;

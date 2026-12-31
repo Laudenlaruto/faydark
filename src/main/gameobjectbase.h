@@ -59,10 +59,10 @@ public:
     // _vt$10GameObject, in order (8-byte entries; 0x00 is the type info)
     virtual ~GameObject();                                              // 0x08
 #ifdef GAMEOBJECT_NEW                    // createbyname.cpp
-    void *operator new(unsigned int size) throw() { return blockAlloc(size); }
+    void *operator new(__SIZE_TYPE__ size) throw() { return blockAlloc(size); }
 #endif
 #ifdef GAMEOBJECT_MEMORY                 // stubs5.cpp, gameobjectnewdelete.cpp: the functions themselves
-    void *operator new(unsigned int size);
+    void *operator new(__SIZE_TYPE__ size);
     void operator delete(void *p);
 #else
     void operator delete(void *p) { blockFree(p); }                     // deleting destructors call blockFree

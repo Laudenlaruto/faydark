@@ -15,7 +15,7 @@ int drdp_has_endpoint(const drdp_t *, const endpoint_t *);
 int drdp_is_software_endpoint(unsigned long);
 unsigned long connection_get_dst(const connection_t *);
 void *vtree_lookup(const vtree_t *, const void *);
-extern "C" int memcmp(const void *, const void *, unsigned int);
+extern "C" int memcmp(const void *, const void *, __SIZE_TYPE__);
 
 unsigned long endpoint_get_id(endpoint_t const * a0)
 {

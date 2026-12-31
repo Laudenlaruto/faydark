@@ -1,5 +1,6 @@
 // runConfigure (unit main/convertPointersToIndicies): finds the memory card to use: probes the ports, lets the player choose between several cards,
 // checks and formats the card, repairs or creates the game's directory with its icon and configuration files, and reads the configuration.
+#include "../ptrint.h"
 #include "mcconfig.h"
 #include "pad.h"
 #include "savegame.h"
@@ -56,7 +57,7 @@ extern char originalSlotCount[2] asm("originalSlotCount.1185");
 
 extern "C" int strcmp(const char *, const char *);
 extern "C" char *strstr(const char *, const char *);
-extern "C" void *memset(void *, int, unsigned int);
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
 extern "C" int sceMtapPortOpen(int port);
 extern "C" int scePadGetSlotMax(int port);
 unsigned short *textGetString(char *name);
@@ -115,7 +116,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         usprintf(hudHeaderUni, textGetString("memcardPS2Search"), 137.0f, 0, 0, 0, 0, 0, 0, 0);
     } else {
         unsigned short *fmt = textGetString("MemcardPS2");
-        usprintf(hudHeaderUni, fmt, 137.0f, (int)getSlotName(MCA_Port, MCA_Slot, originalSlotCount), 0, 0, 0, 0, 0, 0);
+        usprintf(hudHeaderUni, fmt, 137.0f, (ptrint)getSlotName(MCA_Port, MCA_Slot, originalSlotCount), 0, 0, 0, 0, 0, 0);
     }
 
     switch (configState) {
@@ -310,8 +311,8 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         break;
     case 7:
         waiting = 1;
-        MCA_Cmd(8, MCA_Port, MCA_Slot, (int)&blocksFree);
-        MCA_Cmd(10, (int)"/BASLUS-20565", 0, 0);
+        MCA_Cmd(8, MCA_Port, MCA_Slot, (ptrint)&blocksFree);
+        MCA_Cmd(10, (ptrint)"/BASLUS-20565", 0, 0);
         configState = 8;
         break;
     case 8:
@@ -360,13 +361,13 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
                 configState = 3;
         }
         unsigned short *fmt = textGetString("Memcard2NotFormatted");
-        usprintf(text, fmt, 137.0f, (int)getSlotName(-1, -1, 0), 0, 0, 0, 0, 0, 0);
+        usprintf(text, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), 0, 0, 0, 0, 0, 0);
         hudShowMsg(hudHeaderUni, text, hudFooterUni, flareAlpha_00486CB0, 0, 0);
         break;
     }
     case 10: {
         unsigned short *fmt = textGetString("MemcardFormat");
-        usprintf(text, fmt, 137.0f, (int)getSlotName(-1, -1, 0), 137.0f, 0, 0, 0, 0, 0);
+        usprintf(text, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), 137.0f, 0, 0, 0, 0, 0);
         int answer = hudRunYesNo(text, 60, -1, 0, 0);
         if (answer == 1) {
             configState = 3;
@@ -392,7 +393,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         configFormatted = 1;
         break;
     case 12:
-        MCA_Cmd(8, MCA_Port, MCA_Slot, (int)&blocksFree);
+        MCA_Cmd(8, MCA_Port, MCA_Slot, (ptrint)&blocksFree);
         configState = 13;
         break;
     case 13:
@@ -407,10 +408,10 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         break;
     case 14:
         waiting = 1;
-        MCA_Cmd(8, MCA_Port, MCA_Slot, (int)&blocksFree);
-        MCA_Cmd(11, (int)"/BASLUS-20565", 0, 0);
-        MCA_Cmd(10, (int)"/BASLUS-20565", 0, 0);
-        MCA_Cmd(6, (int)"*", 0, 0);
+        MCA_Cmd(8, MCA_Port, MCA_Slot, (ptrint)&blocksFree);
+        MCA_Cmd(11, (ptrint)"/BASLUS-20565", 0, 0);
+        MCA_Cmd(10, (ptrint)"/BASLUS-20565", 0, 0);
+        MCA_Cmd(6, (ptrint)"*", 0, 0);
         configState++;
         break;
     case 15: {
@@ -477,7 +478,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         if (PRESSED(padAcceptButton)) {
             for (i = 0; i < MCA_LastDirCount; i++) {
                 if (strstr(MCA_DirContents[i].name, "slot") && slotsCorrupted[i]) {
-                    MCA_Cmd(7, (int)MCA_DirContents[i].name, 0, 0);
+                    MCA_Cmd(7, (ptrint)MCA_DirContents[i].name, 0, 0);
                     if (dirEntryIsQuickLoad(&MCA_DirContents[i]))
                         resetQuickLoad();
                 }
@@ -513,7 +514,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         waiting = 0;
         usprintf(hudFooterUni, textGetString("ConfigTryAgainDecline"), padAcceptButtonFontChar, padBackButtonFontChar, 0, 0, 0, 0, 0, 0);
         unsigned short *fmt = textGetString("Memcard2NeedSpace");
-        usprintf(text, fmt, 137.0f, (int)getSlotName(-1, -1, 0), totalClusters, 0, 0, 0, 0, 0);
+        usprintf(text, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), totalClusters, 0, 0, 0, 0, 0);
         hudShowMsg(hudHeaderUni, text, hudFooterUni, flareAlpha_00486CB0, 0, 0);
         if (PRESSED(padBackButton)) {
             configState = 30;
@@ -529,20 +530,20 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         waiting = 1;
         for (i = 0; i < MCA_LastDirCount; i++) {
             if (strstr(MCA_DirContents[i].name, "BASLUS-20565")) {
-                MCA_Cmd(7, (int)MCA_DirContents[i].name, 0, 0);
+                MCA_Cmd(7, (ptrint)MCA_DirContents[i].name, 0, 0);
                 if (dirEntryIsQuickLoad(&MCA_DirContents[i]))
                     resetQuickLoad();
             }
         }
-        MCA_Cmd(0, (int)"icon.sys", 0x202, 0);
-        MCA_Cmd(5, (int)iconHeader, 964, 0);
+        MCA_Cmd(0, (ptrint)"icon.sys", 0x202, 0);
+        MCA_Cmd(5, (ptrint)iconHeader, 964, 0);
         MCA_Cmd(1, 0, 0, 0);
         sessionMark = -1;
-        MCA_Cmd(0, (int)markFileName, 0x202, 0);
-        MCA_Cmd(5, (int)&sessionMark, 4, 0);
+        MCA_Cmd(0, (ptrint)markFileName, 0x202, 0);
+        MCA_Cmd(5, (ptrint)&sessionMark, 4, 0);
         MCA_Cmd(1, 0, 0, 0);
-        MCA_Cmd(0, (int)configFileName, 0x202, 0);
-        MCA_Cmd(5, (int)&MC_GameConfig, 0xFC, 0);
+        MCA_Cmd(0, (ptrint)configFileName, 0x202, 0);
+        MCA_Cmd(5, (ptrint)&MC_GameConfig, 0xFC, 0);
         MCA_Cmd(1, 0, 0, 0);
         cdPos = 0;
         iconBytes = 0;
@@ -560,10 +561,10 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         waiting = 1;
         if (!cdDone)
             break;
-        MCA_Cmd(0, (int)"icon.ico", 0x203, 0);
+        MCA_Cmd(0, (ptrint)"icon.ico", 0x203, 0);
         MCA_Cmd(2, cdPos, 0, 0);
         int n = cdPos + 0x8000 > 0x1F6E0 ? 0x76E0 : 0x8000;
-        MCA_Cmd(5, (int)tempBuffer, n, 0);
+        MCA_Cmd(5, (ptrint)tempBuffer, n, 0);
         MCA_Cmd(1, 0, 0, 0);
         iconBytes += n;
         configState = 24;
@@ -605,9 +606,9 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         break;
     case 26:
         delayCount = 120;
-        MCA_Cmd(0, (int)configFileName, 1, 0);
+        MCA_Cmd(0, (ptrint)configFileName, 1, 0);
         waiting = 1;
-        MCA_Cmd(3, (int)&MC_GameConfig, 0xFC, 0);
+        MCA_Cmd(3, (ptrint)&MC_GameConfig, 0xFC, 0);
         MCA_Cmd(1, 0, 0, 0);
         configState++;
         break;
@@ -675,7 +676,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
             break;
         if (MCA_Port != -1 && MCA_Slot != -1) {
             unsigned short *fmt = textGetString("MemcardPS2");
-            usprintf(hudHeaderUni, fmt, 137.0f, (int)getSlotName(MCA_Port, MCA_Slot, originalSlotCount), 0, 0, 0, 0, 0, 0);
+            usprintf(hudHeaderUni, fmt, 137.0f, (ptrint)getSlotName(MCA_Port, MCA_Slot, originalSlotCount), 0, 0, 0, 0, 0, 0);
         }
         usprintf(hudFooterUni, textGetString("MemcardBack"), padBackButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
         if (wasFormatting) {
@@ -686,7 +687,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
             case 0:
             default: {
                 unsigned short *fmt = textGetString("MemcardMissingError2");
-                usprintf(text, fmt, 137.0f, (int)getSlotName(MCA_Port, MCA_Slot, originalSlotCount), 0, 0, 0, 0, 0, 0);
+                usprintf(text, fmt, 137.0f, (ptrint)getSlotName(MCA_Port, MCA_Slot, originalSlotCount), 0, 0, 0, 0, 0, 0);
                 hudShowMsg(hudHeaderUni, text, hudFooterUni, flareAlpha_00486CB0, 0, 0);
                 break;
             }
@@ -714,7 +715,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
             usprintf(hudHeaderUni, textGetString("memcardPS2Search"), 137.0f, 0, 0, 0, 0, 0, 0, 0);
         if (configState == 11) {
             unsigned short *fmt = textGetString("Memcard2FormatWait");
-            usprintf(text, fmt, 137.0f, (int)getSlotName(-1, -1, 0), 137.0f, 0, 0, 0, 0, 0);
+            usprintf(text, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), 137.0f, 0, 0, 0, 0, 0);
             hudShowMsg(hudHeaderUni, text, 0, flareAlpha_00486CB0, 0, 0);
         } else {
             hudShowMsg(hudHeaderUni, textGetString("ConfigAccessPost"), 0, flareAlpha_00486CB0, 0, 0);

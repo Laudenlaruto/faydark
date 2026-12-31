@@ -1,4 +1,5 @@
 // srs/VIMemCardStatus: the memory card, its directory of the game, and the files in it.
+#include "../ptrint.h"
 #include "viicondefinition.h"
 
 extern "C" {
@@ -328,8 +329,8 @@ int VIMemCardGetDir(VIMemCardDirEntry *entries, int max)
         free(files);
         return -1;
     }
-    int count = result <? max;
-    count = count <? 18;
+    int count = LESSER(result, max);
+    count = LESSER(count, 18);
     int found = count;
     for (int i = 0; i < count; i++) {
         const char *name = files[i].name;

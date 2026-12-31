@@ -1,11 +1,12 @@
 // VIWndMcErr: the one window for errors of the memory card, and the functions that show it.
+#include "../ptrint.h"
 #include "vigameoptions.h"
 #include "viwndmcerr.h"
 #include "vitimer.h"
 
 extern "C" {
 void scePrintf(const char *format, ...);
-void *memset(void *p, int c, unsigned int size);
+void *memset(void *p, int c, __SIZE_TYPE__ size);
 int printf(const char *format, ...);
 }
 
@@ -77,9 +78,9 @@ int McErr(VIWnd *parent, const VIVect2I &position, int screen)
     sWndMcErr.position = position;
     sWndMcErr.caller = parent;
     sWndMcErr.mode = 0;
-    parent->OnMessage(&sWndMcErr, 4352, (int)&sWndMcErr, 0);
+    parent->OnMessage(&sWndMcErr, 4352, (ptrint)&sWndMcErr, 0);
     mcErrOn = 1;
-    parent->OnMessage(&sWndMcErr, 4356, (int)&sWndMcErr, 0);
+    parent->OnMessage(&sWndMcErr, 4356, (ptrint)&sWndMcErr, 0);
     mcErrOn = 0;
     sWndMcErr.GotoScreen(screen);
     return 0;
@@ -685,8 +686,8 @@ int VIWndMcErr::ProcessScreen62(int action, int key, int c)
         prepareCard(*this);
         window.TextBox(VIWnd::mUI->strings.GetString(968, VIWnd::mUI->language), 20, 0, window.Width() - 40, lines, (VIUICOLOR)0, 8);
         float part = drawn * (1.0f / 640.0f);
-        part = part >? 0.0f;
-        part = part <? 1.0f;
+        part = GREATER(part, 0.0f);
+        part = LESSER(part, 1.0f);
         window.DrawProgress(40, lines, window.Width() - 80, drawn > 5 ? part * 0.9f + 0.1f : 0.0f);
         ui->End2D();
     }

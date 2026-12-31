@@ -3,6 +3,7 @@
 unsigned short *textGetString(char *key);
 void ustrcpy(unsigned short *dst, unsigned short *src);
 
+#include "../ptrint.h"
 #include "gameobject.h"
 #include "monsters.h"
 int Switch::msg_getPokeName(unsigned short *buf, int n)
@@ -60,7 +61,7 @@ int Ant::msg_save(char *buf)
 {
     char *start = buf;
     buf += Creature::msg_save(buf);
-    *(int *)buf = (int)fD0;
+    *(int *)buf = (ptrint)fD0;
     buf += 4;
     return buf - start;
 }

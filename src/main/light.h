@@ -2,6 +2,7 @@
 #ifndef LIGHT_H
 #define LIGHT_H
 
+#include "../ptrint.h"
 #include "item.h"
 #include "creature.h"   // sqrtf
 #include "lightstruct.h"
@@ -93,7 +94,7 @@ struct Packet {
     // A REF tag: the DMA reads `size` quadwords from `data`, then goes on here.
     void ref(void *data, long size)
     {
-        ((unsigned long *)cur)[0] = ((long)(int)data << 32) | size | 0x30000000;
+        ((unsigned long *)cur)[0] = ((long)(ptrint)data << 32) | size | 0x30000000;
         ((unsigned long *)cur)[1] = 0;
         tag = cur;
         cur += 4;
@@ -251,14 +252,14 @@ struct Packet {
     void align()
     {
         unsigned char *c = (unsigned char *)cur;
-        while ((int)c & 0xF)
+        while ((ptrint)c & 0xF)
             *c++ = 0;
         cur = (unsigned *)c;
     }
     void alignDirect()
     {
         unsigned char *c = (unsigned char *)cur;
-        while (((int)c & 0xF) != 0xC)
+        while (((ptrint)c & 0xF) != 0xC)
             *c++ = 0;
         cur = (unsigned *)c;
     }

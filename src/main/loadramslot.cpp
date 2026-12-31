@@ -26,7 +26,7 @@ extern char keepPlayerPositions;
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
 extern "C" char *strcat(char *, const char *);
-extern "C" unsigned int strlen(const char *);
+extern "C" __SIZE_TYPE__ strlen(const char *);
 int jumpGateLoad(char *p);
 void convertIndiciesToPointers(int p);
 void scriptClearAllGameState(void);

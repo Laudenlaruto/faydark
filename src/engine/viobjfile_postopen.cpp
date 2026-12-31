@@ -13,7 +13,7 @@ int VIObjFile::PostOpen()
         header.unknownC = 0;
         WriteFileHeader(0);
     } else {
-        file.Seek(0, VIFile::SEEK_END);
+        file.Seek(0, VIFile::SEEK_FROM_END);
         if (file.Tell() >= 32) {
             ReadFileHeader(0);
             if (header.magic == 0x4F424A46) {
@@ -21,7 +21,7 @@ int VIObjFile::PostOpen()
                     if (file.Tell() != header.first)
                         file.Seek(header.first, VIFile::SEEK_BEGIN);
                 } else {
-                    file.Seek(0, VIFile::SEEK_END);
+                    file.Seek(0, VIFile::SEEK_FROM_END);
                 }
             } else {
                 AbortOpen();

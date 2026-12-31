@@ -1,9 +1,10 @@
 // VIFile: its buffer, and what it asks of the drive until it gets it.
+#include "../ptrint.h"
 #include "vifile.h"
 
 extern "C" {
 int printf(const char *format, ...);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 int sceLseek(int file, int offset, int whence);
 int sceWrite(int file, const void *data, int size);
 int sceCdSearchFile(sceCdlFILE *file, const char *name);
@@ -203,7 +204,7 @@ int VIFile::BufferedSeek(long offset, SeekOrigin origin)
         position = offset;
     else if (origin == SEEK_CURRENT)
         position += offset;
-    else if (origin == SEEK_END)
+    else if (origin == SEEK_FROM_END)
         position = file.size + offset;
     else
         return -1;
@@ -226,7 +227,7 @@ int VIFile::BufferedReadCopy(void *to, int count)
         copied = count < bufferSize - bufferOffset ? count : bufferSize - bufferOffset;
         if (copied) {
             if (sIopStream)
-                memcpy(to, (void *)((unsigned int)(buffer + (int)bufferOffset) | 0x20000000), copied);
+                memcpy(to, (void *)((uptrint)(buffer + (int)bufferOffset) | 0x20000000), copied);
             else
                 memcpy(to, buffer + (int)bufferOffset, copied);
             bufferOffset += copied;

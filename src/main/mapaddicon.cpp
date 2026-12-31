@@ -5,7 +5,7 @@
 extern "C" int sscanf(const char *, const char *, ...);
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" int strcmp(const char *, const char *);
-extern "C" int strncmp(const char *, const char *, unsigned int);
+extern "C" int strncmp(const char *, const char *, __SIZE_TYPE__);
 extern "C" char *strcpy(char *, const char *);
 
 // Puts an icon on the map. The flat arrows are turned with the thing they stand for.
