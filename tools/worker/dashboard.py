@@ -227,26 +227,49 @@ def nonmatching():
     return out
 
 
+# the area of a function whose source is in one of these folders
+FOLDERS = [("src/lib/libxml2/", "libxml2"), ("src/lib/zlib/", "zlib"), ("src/lib/dnas/", "DNAS"), ("src/lib/sce/", "SCE SDK"),
+           (("src/lib/bsafe/", "src/lib/ssleay", "src/lib/libtomcrypt"), "Crypto"), (("src/lib/gsm", "src/lib/lg"), "Sound"),
+           (("src/lib/newlib", "src/lib/libio", "src/lib/libstdc++", "src/lib/gcc", "src/runtime/"), "C/C++ runtime")]
+
+
+def area_of(name: str, address: int, source: str | None, label: str) -> str:
+    """The area of a function: where its source is; for what has none, or for the game's and the engine's folders, the symbol map's guess helps."""
+    if source is None:
+        dnas = 0x1229AD8 <= address < 0x1258000 or 0x131A2C8 <= address < 0x1340000
+        return "DNAS" if (dnas and not label.startswith("C/C++")) or "dnas" in name.lower() else label      # (strncat stands among it)
+    for folder, area in FOLDERS:
+        if source.startswith(folder):
+            return label if area == "SCE SDK" and label.startswith("Video") else area
+    if source.startswith("src/main/"):
+        return label if label.startswith(("Pawn", "Sound")) else "Game code"
+    return label if label.startswith(("Network", "Online", "C/C++", "Sound", "Video")) else "Snowblind engine"
+
+
 def subsystems():
-    """Per subsystem of build/symbol_map.json: {label: {"funcs": {mangled: size},
-    "names": {base name}}}, the base name being the pretty name before "(" so
-    NONMATCHING drafts (named without their arguments) can be placed."""
-    p = ROOT / "build" / "symbol_map.json"
+    """{area: {"funcs": {name: size}, "names": {base name}}} of every function of config/symbol_addrs.txt. The base name is the pretty name before "("
+    so that NONMATCHING drafts (named without their arguments) can be placed."""
+    symbols, smap, listed = ROOT / "config" / "symbol_addrs.txt", ROOT / "build" / "symbol_map.json", ROOT / "config" / "decompiled.txt"
     def load():
-        out, seen = {}, set()
-        if not p.exists():
-            return out
-        for f in json.loads(p.read_text())["files"]:
-            if f["subsystem"] == "Data":
-                continue
-            s = out.setdefault(f["subsystem"], {"funcs": {}, "names": set()})
-            for fn in f["functions"]:
-                if fn["size"] and fn["name"] not in seen:
-                    seen.add(fn["name"])
-                    s["funcs"][fn["name"]] = fn["size"]
-                    s["names"].add(fn["pretty"].split("(")[0])
-        return out
-    return cached("subsystems", mtime(p), load)
+        labels, pretty = {}, {}
+        if smap.exists():
+            for f in json.loads(smap.read_text())["files"]:
+                for fn in f["functions"]:
+                    a = fn["addr"] if isinstance(fn["addr"], int) else int(fn["addr"], 16)
+                    labels[a], pretty[a] = f["subsystem"], fn["pretty"].split("(")[0]
+        source = {p[0]: p[1] for p in (l.split() for l in listed.read_text(errors="replace").splitlines()) if len(p) > 1 and not p[0].startswith("#")}
+        out = {}
+        for m in re.finditer(r"(?m)^(\S+) = 0x(\w+); // type:func size:0x(\w+)", symbols.read_text(errors="replace")):
+            name, a = m[1], int(m[2], 16)
+            s = out.setdefault(area_of(name, a, source.get(name), labels.get(a, "Game code")), {"funcs": {}, "names": set()})
+            s["funcs"][name] = int(m[3], 16)
+            s["names"].add(pretty.get(a, name))
+        merged = {}         # one key per area: "Sound", not "Sound" and "Sound (...)"
+        for k, s in out.items():
+            t = merged.setdefault(k.split(" (")[0], {"funcs": {}, "names": set()})
+            t["funcs"].update(s["funcs"]); t["names"] |= s["names"]
+        return merged
+    return cached("subsystems", (mtime(symbols), mtime(smap), mtime(listed)), load)
 
 
 def remaining(done: set, drafts):
@@ -540,7 +563,7 @@ def build_status():
         "queue": queue(by_address),
         "runs": runs,
         "nonmatching": drafts,
-        "remaining": remaining(by_address, drafts),
+        "remaining": remaining(done, drafts),
         "permuter": permuter(),
         "farm": farm(),
         "model_candidates": model_candidates(),
