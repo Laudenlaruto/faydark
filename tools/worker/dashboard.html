@@ -288,7 +288,7 @@ function render(d) {
   const share = (p.functions + p.other_functions) / (p.total_functions + p.total_other_functions);
   const done = p.bytes + p.other_bytes, all = p.total_bytes + p.total_other_bytes;
   $("tiles").innerHTML = [
-    tile("Functions matched", nf.format(p.listed), `${fmtPct(share, 0)} of all · +${nf.format(dayGain)} in the last 24 h`, share),
+    tile("Functions matched", nf.format(p.listed), `${fmtPct(share, 0)} of all · +${nf.format(dayGain)} in the last 24 h${p.inferred ? ` · ${p.inferred} more inferred` : ""}`, share),
     tile("Code done", fmtPct(done / all, 1), `${(done / 1e6).toFixed(2)} of ${(all / 1e6).toFixed(2)} MB`, done / all),
   ].join("");
 

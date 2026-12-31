@@ -4938,3 +4938,7 @@ Newest first. One entry per working session / scheduled run.
   are plain code now, still exact: SpellBash and SpellShieldBash (four stores in another order), lightSetAmbientOnly (`a[0] = a[1] = a[2] = a[3] = 0`). SmallSpider's second store stays, listed: the European build has both.
 - The vendored libraries, which the checker skips, were searched by hand for equal branches, repeated stores and dead blocks: 3 hits, all in the public sources as imported.
 - 55 neighbouring switch cases with equal bodies: with the bodies joined, 31 no longer match (retail had them apart); for the others both spellings give the same code. Left as they are.
+
+## 2026-12-31 (interactive): three functions with an inferred detail
+- Player::Player, wallAndObjectSteering and VIRadialFloraSystem::Update are built from source now. Each is exact, but several sources are, and nothing tells which was the original.
+  The owner agreed to one source of each, listed apart in config/inferred.txt. tools/progress.py and the dashboard do not count them as matched.

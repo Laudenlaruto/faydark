@@ -119,6 +119,12 @@ def parse_decompiled(text: str) -> list[str]:
     return [l.split()[0] for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
 
 
+def inferred_functions() -> set[str]:
+    """config/inferred.txt: exact, but a detail of the source is a guess. Shown apart, not as matched."""
+    p = ROOT / "config" / "inferred.txt"
+    return set(parse_decompiled(p.read_text())) if p.exists() else set()
+
+
 # ---------------------------------------------------------------- progress
 
 def progress_history(head: str):
@@ -132,7 +138,7 @@ def progress_history(head: str):
             h, t, subject = line.split("\t", 2)
             names = cached(("decomp-at", h), h, lambda: parse_decompiled(git("show", f"{h}:config/decompiled.txt")))
             pts.append({"t": int(t), "commit": h[:7], "subject": subject,
-                        **tally(names)})
+                        **tally(set(names) - inferred_functions())})
         return pts
     return cached("history", head, load)
 
@@ -495,7 +501,8 @@ def status():
 
 def build_status():
     head = git("rev-parse", "HEAD").strip()
-    done = set(parse_decompiled((ROOT / "config" / "decompiled.txt").read_text()))
+    inferred = inferred_functions()
+    done = set(parse_decompiled((ROOT / "config" / "decompiled.txt").read_text())) - inferred
     logs = sorted(LOGDIR.glob("*.log"), reverse=True) if LOGDIR.is_dir() else []
     runs = [parse_run(l) for l in logs if LOG_NAME.match(l.name[:-4])][:60]
     quota = next(({"info": r["quota"], "observed": r["quota_t"]} for r in runs if r["quota"]), None)
@@ -511,7 +518,7 @@ def build_status():
         "now": time.time(), "head": head[:7],
         "agent": agent_state(runs),
         "quota": quota,
-        "progress": {**tally(done), "total_functions": len(code_index()[1]), "total_bytes": sum(code_index()[1].values()),
+        "progress": {**tally(done), "inferred": len(inferred), "total_functions": len(code_index()[1]), "total_bytes": sum(code_index()[1].values()),
                      "total_other_functions": len(code_index()[2]), "total_other_bytes": sum(code_index()[2].values())},
         "history": hist,
         "interactive": interactive(),

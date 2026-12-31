@@ -14205,3 +14205,6 @@ __tf10SkillBlunt                              src/main/skill.cpp
 __tf13SkillSlashing                           src/main/skill.cpp
 __tf17SkillResistPoison                       src/main/skill.cpp
 VIEEDMAIsBusy__Fv src/engine/viee_interrupts.cpp
+__6PlayerG6Point3sii src/main/playerctor.cpp
+wallAndObjectSteering__FP8CreatureffP10GameObject src/main/creaturesteering.cpp
+Update__19VIRadialFloraSystemRC7VIVect3 src/engine/viradialflora_update.cpp

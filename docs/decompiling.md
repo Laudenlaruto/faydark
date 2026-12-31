@@ -218,6 +218,11 @@ listed one by one, with the evidence, in `tools/fakematch_exceptions.txt`. "It m
 an entry is decided on that evidence by the session that reviews and lands the work (the project owner's wish, 2026-12-28),
 never by the unattended agent or a worker; until then the function stays in `#ifdef NONMATCHING`.
 
+**Inferred functions.** For three functions several sources are exact and nothing in retail or the other builds tells which was the original:
+`Player::Player`, `wallAndObjectSteering` and `VIRadialFloraSystem::Update`. The owner agreed on 2026-12-31 to take one source of each, marked INFERRED over the
+function and listed in `config/inferred.txt`. They are built from `src/` but not counted as matched. This is not a way around the rule above: a new
+one needs the owner's own agreement.
+
 `tools/fakematch.py [files]` flags the mechanical cases. A function that only
 matches with a trick stays in `#ifdef NONMATCHING` with a
 `// FAKEMATCH: <the trick>` note, so it can be revisited.

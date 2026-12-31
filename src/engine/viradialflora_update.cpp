@@ -36,8 +36,8 @@ public:
     VIRadialFloraSwatch *swatches[SWATCHES * SWATCHES]; // 0x20
 };
 
-#ifdef NONMATCHING
-// 331/337: only the registers in which spilled values are loaded, from 0x30C on: retail is one further in their rotation. Measured by turning it by hand
+// INFERRED (config/inferred.txt): `low` and `high`, set under `if (!single)`. All 337 instructions are right with them, but also with other sources (below).
+// With the limits written out 331: only the registers in which spilled values are loaded differ, from 0x30C on: retail is one further in their rotation. Measured by turning it by hand
 // under gdb: exactly one step, between `row++` (0x2C8) and the test of `single` (0x30C). One more spilled value was loaded there and not needed in the end.
 // Exact are, among others: a check of two or three parts that nobody uses (`single && ...`), two constants set once under a condition (low = -CELLS / 2,
 // high = CELLS / 2) and used in the four tests, a start column worked out before the loop, a member stored over itself. Each is as exact with the opposite
@@ -56,6 +56,8 @@ int VIRadialFloraSystem::Update(const VIVect3 &at)
     int column;
 
     int single;
+    int low;
+    int high;
     if (scene->GetWorldGridNumRows() == 1 OR scene->GetWorldGridNumCols() == 1)
         single = 1;
     else
@@ -87,17 +89,21 @@ int VIRadialFloraSystem::Update(const VIVect3 &at)
             swatches[i] = kept[i];
     }
 
+    if (!single) {
+        low = -CELLS / 2;
+        high = CELLS / 2;
+    }
     i = 0;
     place.cell[0] = centre.cell[0] - 1;
     place.grid[0] = centre.grid[0];
-    if (!single && place.cell[0] < -CELLS / 2) {
+    if (!single && place.cell[0] < low) {
         place.grid[0]--;
         place.cell[0] += CELLS;
     }
     for (row = 0; row < SWATCHES; row++) {
         place.cell[1] = centre.cell[1] - 1;
         place.grid[1] = centre.grid[1];
-        if (!single && place.cell[1] < -CELLS / 2) {
+        if (!single && place.cell[1] < low) {
             place.grid[1]--;
             place.cell[1] += CELLS;
         }
@@ -109,14 +115,14 @@ int VIRadialFloraSystem::Update(const VIVect3 &at)
                     return -1;
             }
             place.cell[1]++;
-            if (!single && place.cell[1] >= CELLS / 2) {
+            if (!single && place.cell[1] >= high) {
                 place.grid[1]++;
                 place.cell[1] = -CELLS / 2;
             }
             i++;
         }
         place.cell[0]++;
-        if (!single && place.cell[0] >= CELLS / 2) {
+        if (!single && place.cell[0] >= high) {
             place.grid[0]++;
             place.cell[0] = -CELLS / 2;
         }
@@ -124,4 +130,3 @@ int VIRadialFloraSystem::Update(const VIVect3 &at)
     current = centre;
     return 0;
 }
-#endif

@@ -3,14 +3,13 @@
 #include "creature.h"
 #include "vec.h"
 
-#ifdef NONMATCHING
-// 336 of 340 in the plain form: at the second `from.z += 13.0f` (0x00108874..0x001088A8) retail has f1 and f0, ours f2 and f1. Every build of both
-// games has retail's registers there (two demos, beta, Europe, Spain, Return to Arms), so the cause is in the source and no build tells which it was.
-// Cause: local-alloc keeps from.z out of f0, where the first step of the minimum has just died. Three kinds of source are exact in USA, Europe and
-// Return to Arms, each with many neighbours that make no sense but are exact too:
-// - FAKEMATCH: one scratch float with two uses, as `z` here (or shared with dir.x, dir.y, steer.x, steer.y);
+// INFERRED (config/inferred.txt): the one scratch float `z` for both raises of from.z. Exact in the USA, Europe and Return to Arms builds, but so are other
+// sources, and no build tells which it was. With a plain `from.z += 13.0f` 336 of 340 are right: at the second one (0x00108874..0x001088A8) retail has f1 and
+// f0, ours f2 and f1, because local-alloc keeps from.z out of f0, where the first step of the minimum has just died. Also exact:
+// - the variable shared with dir.x, dir.y, steer.x or steer.y instead;
 // - a condition behind the minimum whose arm is dead (`if (nearest < 1.0f) reach *= nearest;`), or a check of two parts that nobody uses;
 // - a value read before the test of steerSide and stored back unchanged in front of `from = c->pos`.
+// `z` is taken because it adds no statement whose effect retail does not have.
 float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who, GameObject **hit, int a, int b);
 
 inline float nearer(float a, float b) { return b < a ? b : a; }
@@ -103,4 +102,3 @@ Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *i
     }
     return steer;
 }
-#endif
