@@ -153,13 +153,6 @@ configuration files are restored. Drafts that do not yet exist in Faydark still
 need to be translated into its C++ units; the tool does not blindly copy code
 whose types or global declarations may differ.
 
-The worker can also keep upstream candidates flowing to the existing unattended
-decompilation agent. Its ten-minute runner refreshes the upstream checkout,
-generates `build/upstream-candidates.md`, and runs the safe importer before and
-after each agent run. The agent adapts listed upstream C into Faydark's units;
-it still must pass Faydark's matcher and the full retail-image check. See
-`tools/worker/README.md` for the worker's quota gates and pause controls.
-
 String literals stay in the disassembled data for now and are referenced as
 `extern const char D_xxxxxxxx[];` with the text in a comment; they move into
 the source once a whole unit is done and its data is split out.
@@ -170,7 +163,7 @@ the source once a whole unit is done and its data is split out.
 gdb (its cc1plus keeps symbols and stabs) and changes the order in which its local and
 global allocators hand out registers, looking for the allocation that reproduces retail.
 The knobs never go into the build: they tell you *what* the original allocation was.
-Verdicts (the permuter farm records them too, `regalloc` in build/permute-farm/results.json):
+Verdicts:
 
 - **exact**: an allocation order alone gives retail's bytes. The report names the
   variables and the registers they must end up in: change the source so GCC ranks them
@@ -216,7 +209,7 @@ A handful of such constructs really were in the original: retail's instructions 
 those instructions (a flag tested with the same call on both sides, `add a2,zero,gp`, a direct copy of `$ra`). They are
 listed one by one, with the evidence, in `tools/fakematch_exceptions.txt`. "It matches with it" is not evidence. Adding
 an entry is decided on that evidence by the session that reviews and lands the work (the project owner's wish, 2026-12-28),
-never by the unattended agent or a worker; until then the function stays in `#ifdef NONMATCHING`.
+never by a worker; until then the function stays in `#ifdef NONMATCHING`.
 
 **Inferred functions.** For three functions several sources are exact and nothing in retail or the other builds tells which was the original:
 `Player::Player`, `wallAndObjectSteering` and `VIRadialFloraSystem::Update`. The owner agreed on 2026-12-31 to take one source of each, marked INFERRED over the
@@ -277,7 +270,7 @@ Never: volatile locals (an unused `volatile int pad[2]` for a frame size), or `v
 The layout luck of GCC 2.96 (tools/fragile.py) reaches the checkout's absolute path: a clone at
 `~/faydark-lib` built everything identically except xmlParseComment, htmlParseComment and
 xmlParseAttributeListDecl (libxml2), which came out different; the same clone renamed to `~/faylibs`
-(as long as `~/faydark`) matches. To work beside the unattended agent without sharing its tree, clone to a
+(as long as `~/faydark`) matches. To work in a second tree, clone to a
 path of the same length, symlink `iso`, `.venv`, `tools/compilers`, `tools/binutils`, `tools/ext` and
 `tools/src` from the main checkout, and build inside the faydark-worker image with both directories mounted.
 

@@ -71,7 +71,7 @@ A function counts only when the full build is still identical. Code that exists 
 | `tools/` | the build and matching tools; each says at its top what it does |
 | `tools/assets/norrath.py` | unpacks the game's archives |
 | `pc/` | first pieces of the native build ([README](pc/README.md)): the engine's math on a Mac, compared with the game |
-| `tools/worker/` | the server jobs: unattended agent, permuter farm, dashboard ([README](tools/worker/README.md)) |
+| `tools/worker/` | the server jobs: dashboard and helpers ([README](tools/worker/README.md)) |
 
 ## Docs
 
@@ -97,6 +97,5 @@ UI scenes; `--vat` also splits each level's music, ambience and dialogue bank in
   the model for parts of `src/engine`. The code comes from commit `e803a6a`, the last one under the MIT licence (© 2026 DabDavis,
   [LICENSES/eqoa-decomp-MIT.txt](LICENSES/eqoa-decomp-MIT.txt)). Later commits are AGPL: do not copy from them.
 - The [Champions of Norrath decomp project](https://github.com/ensapra/champions-of-norrath) (MIT licence, © its contributors)
-  publishes C for many functions of the same executable. The unattended agent used it as a reference (see
-  [tools/worker/README.md](tools/worker/README.md)); Faydark's C++ is written and matched here.
+  publishes C for many functions of the same executable. It was used as a reference; Faydark's C++ is written and matched here.
 - The original sources of the libraries the game links are in `src/lib/`, each under its own licence.

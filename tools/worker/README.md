@@ -1,26 +1,14 @@
 # Server jobs
 
-The CPU-heavy and unattended jobs run on an x86-64 Linux server ("Nyx"), inside containers, without installing anything on the
-host. The retail game is the judge of all of them: a function must pass the matcher and the full build before it is accepted.
-
-**The matching work is finished** (December 2026), so the agent and the farm are paused. The dashboard still runs.
+The jobs that need the PS2 compilers or run all day are on an x86-64 Linux server ("Nyx"), inside containers, without installing anything on the host.
 
 | Job | Started by | What it does |
 |---|---|---|
-| [Unattended agent](#unattended-agent) | cron, `agent-run.sh` | Claude Code works through the queue and commits matches |
-| [Permuter farm](#permuter-farm) | cron, `permute-farm.sh` | searches the drafts while the agent is idle |
-| [Dashboard](#dashboard) | `dashboard.sh` | a read-only page on port 8765 |
-| [Other models](#other-models) | `candidates.sh` | optional: lets other AI models try functions |
+| [Dashboard](#dashboard) | `dashboard.sh` | two read-only pages on port 8765 |
+| [Other models](#other-models) | `candidates.sh` | optional: let other AI models try functions |
 
-[Workflow diagram](../../docs/decompilation-workflow.png) (source: [decompilation-workflow.dot](../../docs/decompilation-workflow.dot)).
-
-To stop them (from the repo root on the server):
-
-| | |
-|---|---|
-| `touch build/.agent.pause` | no new agent runs; `rm` it to resume |
-| `date -d '+30 min' +%s > build/.agent.pause` | the same, until then |
-| `touch build/.farm.pause` | no new farm rounds |
+The unattended agent and the permuter farm, which did much of the matching, were removed on 2026-12-31 when nothing was left for them; they are in the git
+history (up to commit f24cf62e).
 
 ## Setup
 
@@ -35,60 +23,11 @@ tools/worker/run.sh .venv/bin/ninja                        # must print OK
 `tools/worker/run.sh <cmd>` runs a command in the container with the repo mounted at the same path. It is capped at 16 CPUs and
 6 GB (`WORKER_CPUS`, `WORKER_MEM`) so that the host's other services keep running.
 
-## Unattended agent
-
-Build the image with `docker build -t faydark-agent -f tools/worker/Dockerfile.agent tools/worker` (`--no-cache` updates Claude
-Code), log in once (`claude auth login` inside it, with `$HOME` = `~/faydark-agent`), then add to the crontab:
-
-```
-*/10 * * * * /home/lauden/faydark/tools/worker/agent-run.sh
-```
-
-**A run** works for up to ~80 minutes on [agent-prompt.md](agent-prompt.md) and commits after every matched function; the host
-pushes. The model is the current Sonnet (`AGENT_MODEL` changes it). Before each run the host
-
-- checks out the upstream revision pinned in `config/upstream-rev.txt` into `build/upstream/`. The agent reads these files, so
-  review a newer revision before you pin it;
-- writes `build/upstream-candidates.md`, the queue of functions that upstream has matched;
-- promotes drafts that upstream confirms and that match here too.
-
-**What it may do** is in [agent-settings.json](agent-settings.json): any command and file edit except a deny list (pushing and
-rewriting history, the network, `rm -r`, `docker`, `tools/`, `.claude/`, `.git/`, `iso/`). The host undoes changes outside the
-agent's paths and pushes nothing that touches `tools/` or adds fake matches.
-
-**Quota.** The plan is shared with interactive use. Set these on the crontab line to change them:
-
-| | Default | |
-|---|---|---|
-| `SESSION_CAP` | 80 % | a run stops when the 5-hour window reaches it; the next waits for the reset |
-| `WEEKLY_CAP` | 90 % | no run starts above it |
-| `WEEKLY_MARGIN` | 25 % | no run starts while the 7-day window is this far ahead of an even pace |
-
-**When something looks stuck:** `build/.agent.limited-until` and `.agent.limited-reason` say when and why the runner waits, logs are
-in `build/agent-logs/`, and unverified work of an interrupted run is in `build/agent-leftovers/` (the next run is told to look at it).
-
-## Permuter farm
-
-```
-5-59/10 * * * * /home/lauden/faydark/tools/worker/permute-farm.sh
-```
-
-A round runs only while the agent is idle, and stops as soon as the agent could start. It
-
-1. ranks the `NONMATCHING` drafts, those with hints first ([src/perm/README.md](../../src/perm/README.md)), then the closest;
-2. runs decomp-permuter on them (10 minutes each, 50 minutes per round; drafts at least 60 % aligned get 20 minutes once every near miss
-   was tried in the last week);
-3. reduces an exact match to its smallest change (`tools/minimize_perm.py`) and labels it `clean`, or `fake`/`permissive` when only
-   a trick matches;
-4. applies `clean` ones itself, checks them with the full build, and commits and pushes them.
-
-Results: `build/permute-farm/results.json`, clean bodies in `build/permute-farm/clean/`.
-
 ## Dashboard
 
-`tools/worker/dashboard.sh` starts `faydark-dashboard` on port 8765 (`FAYDARK_DASH_PORT`); it restarts on its own. It shows progress,
-the queue, runs and their reports, quota, drafts, permuter results and recent commits. Run the script again after changing
-`dashboard.py` or `dashboard.html`. The port to the Mac has a page of its own at `/port` (`pc/dashboard/`; its steps are in `status.json`).
+`tools/worker/dashboard.sh` starts `faydark-dashboard` on port 8765 (`FAYDARK_DASH_PORT`); it restarts on its own. `/` shows the decompilation, `/port` the port to
+the Mac (`pc/dashboard/`; its steps are in `status.json`). Run the script again after changing `dashboard.py`. What is being worked on comes from two small scripts on
+the host, `tools/worker/interactive_status.py` and `pc/dashboard/port_status.py`.
 
 ## Other models
 
@@ -98,8 +37,8 @@ answering with the differences for a retry) and keeps statistics (`/stats`, `bui
 
 No model output is committed directly:
 
-- exact matches go to `build/candidates/matched/`, where the agent reviews and integrates them (`tools/unit.py` lists them);
-- after the last retry, the best version that compiles goes to the farm (`build/candidates/permuter-queue/`).
+- exact matches go to `build/candidates/matched/`, to be reviewed (`tools/unit.py` lists them);
+- after the last retry, the best version that compiles goes to `build/candidates/permuter-queue/`.
 
 **n8n:** import `n8n-candidates.json`, choose a chat model, set `model_label` and run.
 
