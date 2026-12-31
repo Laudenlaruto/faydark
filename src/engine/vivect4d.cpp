@@ -50,7 +50,9 @@ double VIVect4D::Magnitude() const
 }
 
 // Scales the vector to length 1, but not the zero vector. The length it had.
+#ifndef FAYDARK_PC
 __asm__(".set nomove");
+#endif
 double VIVect4D::NormalizeMagn()
 {
     double length = x * x + y * y + z * z + w * w;

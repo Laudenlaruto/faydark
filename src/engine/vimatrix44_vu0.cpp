@@ -13,6 +13,10 @@ extern "C" void sceVu0ApplyMatrix(sceVu0FVECTOR out, const VIMatrix44 &m, sceVu0
 // 0x010D07A0
 VIMatrix44::VIMatrix44(const VIMatrix44 &m)
 {
+#ifdef FAYDARK_PC
+    for (int i = 0; i < 4; i++)
+        row[i] = m.row[i];
+#else
     asm volatile(
         ".set noreorder\n\t"
         "lq $6, 0x0(%1)\n\t"
@@ -25,11 +29,16 @@ VIMatrix44::VIMatrix44(const VIMatrix44 &m)
         "sq $9, 0x30(%0)\n\t"
         ".set reorder"
         : : "r"(this), "r"(&m) : "$6", "$7", "$8", "$9", "memory");
+#endif
 }
 
 // 0x010D07F8
 void VIMatrix44::Zero()
 {
+#ifdef FAYDARK_PC
+    for (int i = 0; i < 4; i++)
+        row[i].Set(0.0f, 0.0f, 0.0f, 0.0f);
+#else
     asm volatile(
         ".set noreorder\n\t"
         "vsub.xyzw $vf4, $vf0, $vf0\n\t"
@@ -39,11 +48,17 @@ void VIMatrix44::Zero()
         "sqc2 $vf4, 0x0(%0)\n\t"
         ".set reorder"
         : : "r"(this) : "memory");
+#endif
 }
 
 // 0x010D0818
 void VIMatrix44::Identity()
 {
+#ifdef FAYDARK_PC
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            row[i][j] = i == j ? 1.0f : 0.0f;
+#else
     asm volatile(
         ".set noreorder\n\t"
         "vsub.xyzw $vf4, $vf0, $vf0\n\t"
@@ -57,6 +72,7 @@ void VIMatrix44::Identity()
         "sqc2 $vf7, 0x00(%0)\n\t"
         ".set reorder"
         : : "r"(this) : "memory");
+#endif
 }
 
 // Gauss-Jordan elimination with partial pivoting; -1 for a singular matrix. 0x010D0558
@@ -100,6 +116,13 @@ int VIMatrix44::Invert(const VIMatrix44 &m)
 // a, then b. 0x010D0848
 void VIMatrix44::Mul(const VIMatrix44 &a, const VIMatrix44 &b)
 {
+#ifdef FAYDARK_PC
+    VIVect4 result[4];                      // this may be a or b
+    for (int i = 0; i < 4; i++)
+        TransformVector(result[i], b, a.row[i]);
+    for (int i = 0; i < 4; i++)
+        row[i] = result[i];
+#else
     asm volatile(
         ".set noreorder\n\t"
         "lqc2 $vf8, 0x0(%1)\n\t"
@@ -132,11 +155,15 @@ void VIMatrix44::Mul(const VIMatrix44 &a, const VIMatrix44 &b)
         "sqc2 $vf15, 0x30(%0)\n\t"
         ".set reorder"
         : : "r"(this), "r"(&a), "r"(&b) : "memory");
+#endif
 }
 
 // 0x010D08C0; in place in the four below and in operator*
 void VIMatrix44::Mul(const VIVect4 &v, VIVect4 &out) const
 {
+#ifdef FAYDARK_PC
+    TransformVector(out, *this, v);
+#else
     asm volatile(
         ".set noreorder\n\t"
         "lqc2 $vf4, 0x0(%0)\n\t"
@@ -151,6 +178,7 @@ void VIMatrix44::Mul(const VIVect4 &v, VIVect4 &out) const
         "sqc2 $vf9, 0x0(%2)\n\t"
         ".set reorder"
         : : "r"(this), "r"(&v), "r"(&out) : "memory");
+#endif
 }
 
 void VIMatrix44::Mul(const VIVect4 &v, VIVect3 &out) const
@@ -185,6 +213,19 @@ void VIMatrix44::SubMatrixMul(const VIVect3 &v, VIVect3 &out) const
 // m has no projection. 0x010D0AB0
 void VIMatrix44::InvertAffine(const VIMatrix44 &m)
 {
+#ifdef FAYDARK_PC
+    const VIVect3 a(m.row[0].x, m.row[0].y, m.row[0].z), b(m.row[1].x, m.row[1].y, m.row[1].z), c(m.row[2].x, m.row[2].y, m.row[2].z);
+    const VIVect3 t(m.row[3].x, m.row[3].y, m.row[3].z);
+    const VIVect3 bc(b.y * c.z - c.y * b.z, b.z * c.x - c.z * b.x, b.x * c.y - c.x * b.y);
+    const VIVect3 ac(a.y * c.z - c.y * a.z, a.z * c.x - c.z * a.x, a.x * c.y - c.x * a.y);
+    const VIVect3 ab(a.y * b.z - b.y * a.z, a.z * b.x - b.z * a.x, a.x * b.y - b.x * a.y);
+    const float scale = 1.0f / (a.x * bc.x + a.y * bc.y + a.z * bc.z);
+    for (int i = 0; i < 3; i++)
+        row[i].Set(bc[i] * scale, -ac[i] * scale, ab[i] * scale, 0.0f);
+    for (int j = 0; j < 3; j++)
+        row[3][j] = 0.0f - row[0][j] * t.x - row[1][j] * t.y - row[2][j] * t.z;
+    row[3].w = 1.0f;
+#else
     asm volatile(
         ".set noreorder\n\t"
         "lqc2 $vf4, 0x0(%1)\n\t"
@@ -228,6 +269,7 @@ void VIMatrix44::InvertAffine(const VIMatrix44 &m)
         "sqc2 $vf17, 0x30(%0)\n\t"
         ".set reorder"
         : : "r"(this), "r"(&m) : "memory");
+#endif
 }
 
 VIVect4 operator*(const VIVect4 &v, const VIMatrix44 &m)

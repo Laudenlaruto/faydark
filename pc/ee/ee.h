@@ -1,0 +1,33 @@
+// A small interpreter of the PS2's main processor (EE): integer, FPU and the VU0 instructions the engine's math uses. It runs functions of the retail
+// executable, as the reference for the code built for a PC. Not a console emulator: no devices, no interrupts, one function at a time.
+// Floats follow what PCSX2 does by default: results are cut off (round towards zero), but div, sqrt and rsqrt round to nearest; no denormals, and what
+// overflows becomes the largest number. The real FPU can differ from that in the last bit.
+#ifndef EE_H
+#define EE_H
+#include <cstdint>
+#include <cstddef>
+
+struct EE {
+    struct Reg { uint64_t lo, hi; };
+    uint8_t *mem;               // 32 MB
+    Reg r[32];
+    uint64_t hi, lo, hi1, lo1;
+    float f[32];
+    bool cond;
+    float vf[32][4], acc[4], q;
+    uint32_t pc, last;
+    uint64_t steps;
+    const char *error;          // why the last call stopped, or 0
+
+    static bool cutDivision;    // for a test: cut div.s off like everything else
+
+    explicit EE(const char *elf);
+    // Calls the function at `at`: integers and addresses in $a0.., floats in $f12.., as the game's compiler passes them.
+    void call(uint32_t at, const uint64_t *ints, int nints, const float *floats, int nfloats);
+    template <class T> T &at(uint32_t a) { return *(T *)(mem + (a & 0x1FFFFFF)); }
+private:
+    void step(uint32_t op, uint32_t &next, bool &skip);
+    void vu(uint32_t op);
+    void stop(const char *why) { if (!error) error = why; }
+};
+#endif

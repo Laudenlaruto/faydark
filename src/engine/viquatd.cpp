@@ -4,7 +4,11 @@
 
 // Retail's soft-float calls keep a `nop` in their delay slot: this unit was assembled without the assembler's delay-slot
 // filling, which `.set nomove` reproduces. The directive applies to the function that follows it.
+#ifdef FAYDARK_PC
+#define NOMOVE
+#else
 #define NOMOVE __asm__(".set nomove");
+#endif
 
 // The Euler angles (z, x, y order) of this rotation.
 void VIQuatD::ConvertTo(VIVect3D &v) const

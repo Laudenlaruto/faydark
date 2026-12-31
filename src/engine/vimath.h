@@ -3,6 +3,9 @@
 #ifndef VIMATH_H
 #define VIMATH_H
 
+// On a PC the classes have no copy constructors of their own: they copy member by member anyway, and a class that has one is returned in another way
+// (arm64, x86-64), so files that see it and files that do not could not call each other. The PS2's compiler makes no such difference.
+
 class VIMatrix44;
 class VIVect3D;
 
@@ -25,7 +28,7 @@ public:
 
     VIVect3() { x = 0.0f; y = 0.0f; z = 0.0f; }
     VIVect3(float ax, float ay, float az) { x = ax; y = ay; z = az; }
-#ifdef VIVECT3_COPY
+#if defined(VIVECT3_COPY) && !defined(FAYDARK_PC)
     VIVect3(const VIVect3 &v) { x = v.x; y = v.y; z = v.z; }
 #endif
 
@@ -120,9 +123,9 @@ public:
 
     VIVect2I() { x = 0; y = 0; }
     VIVect2I(int ax, int ay) { x = ax; y = ay; }
-#ifdef VIVECT2I_COPY_SET             // viuiwindow_tick.cpp: through Set()
+#if defined(VIVECT2I_COPY_SET) && !defined(FAYDARK_PC)             // viuiwindow_tick.cpp: through Set()
     VIVect2I(const VIVect2I &v) { Set(v.x, v.y); }
-#elif defined(VIVECT2I_COPY)
+#elif defined(VIVECT2I_COPY) && !defined(FAYDARK_PC)
     VIVect2I(const VIVect2I &v) { x = v.x; y = v.y; }
 #endif
     VIVect2I &operator=(const VIVect2I &v) { x = v.x; y = v.y; return *this; }
@@ -198,7 +201,7 @@ public:
 
     VIVect4D() { x = 0.0; y = 0.0; z = 0.0; w = 0.0; }
     VIVect4D(double vx, double vy, double vz, double vw) { x = vx; y = vy; z = vz; w = vw; }
-#ifdef VIVECT3D_OPERATORS
+#if defined(VIVECT3D_OPERATORS) && !defined(FAYDARK_PC)
     VIVect4D(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; }
 #endif
     VIVect4D &operator=(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
@@ -264,7 +267,7 @@ public:
 
     VIVect4() { x = 0.0f; y = 0.0f; z = 0.0f; w = 0.0f; }
     VIVect4(float ax, float ay, float az, float aw) { x = ax; y = ay; z = az; w = aw; }
-#ifdef VIVECT4_COPY
+#if defined(VIVECT4_COPY) && !defined(FAYDARK_PC)
     VIVect4(const VIVect4 &v) { x = v.x; y = v.y; z = v.z; w = v.w; }
 #endif
     VIVect4 operator-(const VIVect4 &v) const { return VIVect4(x - v.x, y - v.y, z - v.z, w - v.w); }
@@ -313,8 +316,13 @@ public:
 #ifdef VIMATRIX44_CTOR
     void Zero()
     {
+#ifdef FAYDARK_PC
+        for (int i = 0; i < 4; i++)
+            row[i] = VIVect4();
+#else
         // the same five instructions as VIMatrix44::Zero, 0x010D07F8: VU0 code, which C++ has no words for
         asm volatile(".set noreorder\n\tvsub.xyzw $vf4, $vf0, $vf0\n\tsqc2 $vf4, 0x30(%0)\n\tsqc2 $vf4, 0x20(%0)\n\tsqc2 $vf4, 0x10(%0)\n\tsqc2 $vf4, 0x00(%0)\n\t.set reorder" : : "r"(this));
+#endif
     }
 #else
     void Zero();
@@ -532,7 +540,7 @@ public:
     VIVect3 max;    // 0x0C
 
     VIBBox() { min.Set(0.0f, 0.0f, 0.0f); max.Set(0.0f, 0.0f, 0.0f); }
-#ifdef VIBBOX_COPY              // viparticleemitter_create.cpp
+#if defined(VIBBOX_COPY) && !defined(FAYDARK_PC)              // viparticleemitter_create.cpp
     VIBBox(const VIBBox &b) { min = b.min; max = b.max; }
 #endif
 #ifdef VIBBOX_CORNERS

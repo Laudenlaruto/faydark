@@ -3,7 +3,11 @@
 #include "vimath.h"
 
 // Retail's soft-float calls keep a `nop` in their delay slot (see viquatd.cpp): `.set nomove` reproduces it for the next function.
+#ifdef FAYDARK_PC
+#define NOMOVE
+#else
 #define NOMOVE __asm__(".set nomove");
+#endif
 
 VIMatrix44D::VIMatrix44D()
 {

@@ -1,0 +1,260 @@
+#include "ee.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <cmath>
+
+// ---- floats: every operation is a function, so that the rounding mode in force is the one it needs
+namespace {
+const uint64_t FZ = 1ull << 24, RZ = 3ull << 22;
+inline uint64_t mode() { uint64_t m; asm volatile("mrs %0, fpcr" : "=r"(m)); return m; }
+inline void mode(uint64_t m) { asm volatile("msr fpcr, %0\n\tisb" : : "r"(m)); }
+inline float clamp(float v)
+{
+    uint32_t b; memcpy(&b, &v, 4);
+    if ((b & 0x7F800000) == 0x7F800000) { b = (b & 0x80000000) | 0x7F7FFFFF; memcpy(&v, &b, 4); }
+    return v;
+}
+#define OP2(name, ins) inline float name(float a, float b) { float r; asm volatile(ins " %s0, %s1, %s2" : "=w"(r) : "w"(a), "w"(b)); return clamp(r); }
+OP2(add, "fadd") OP2(sub, "fsub") OP2(mul, "fmul") OP2(div0, "fdiv")
+inline float sqrt0(float a) { float r; asm volatile("fsqrt %s0, %s1" : "=w"(r) : "w"(a)); return r; }
+inline float divn(float a, float b) { uint64_t m = mode(); mode(EE::cutDivision ? FZ | RZ : FZ); float r = div0(a, b); mode(m); return r; }
+inline float sqrtn(float a) { uint64_t m = mode(); mode(FZ); float r = sqrt0(fabsf(a)); mode(m); return r; }
+inline uint32_t bits(float v) { uint32_t b; memcpy(&b, &v, 4); return b; }
+inline float real(uint32_t b) { float v; memcpy(&v, &b, 4); return v; }
+}
+
+bool EE::cutDivision = false;
+
+EE::EE(const char *elf)
+{
+    mem = (uint8_t *)calloc(1, 0x2000000);
+    FILE *fp = fopen(elf, "rb");
+    if (!fp) { perror(elf); exit(1); }
+    uint8_t h[52]; uint32_t ph, w[8]; uint16_t n;
+    if (fread(h, 52, 1, fp) != 1) exit(1);
+    memcpy(&ph, h + 28, 4); memcpy(&n, h + 44, 2);
+    for (int i = 0; i < n; i++) {
+        fseek(fp, ph + 32 * i, SEEK_SET);
+        if (fread(w, 32, 1, fp) != 1) exit(1);
+        if (w[0] != 1 || !w[4]) continue;
+        fseek(fp, w[1], SEEK_SET);
+        if (fread(mem + w[2], w[4], 1, fp) != 1) exit(1);
+    }
+    fclose(fp);
+    error = 0;
+}
+
+void EE::call(uint32_t start, const uint64_t *ints, int nints, const float *floats, int nfloats)
+{
+    uint64_t saved = mode();
+    mode(FZ | RZ);
+    memset(r, 0, sizeof r); memset(f, 0, sizeof f); memset(vf, 0, sizeof vf); memset(acc, 0, sizeof acc);
+    hi = lo = hi1 = lo1 = 0; cond = false; q = 0; error = 0; vf[0][3] = 1.0f;
+    for (int i = 0; i < nints; i++) r[4 + i].lo = ints[i];
+    for (int i = 0; i < nfloats; i++) f[12 + i] = floats[i];
+    r[28].lo = 0x4879F0; r[29].lo = 0x1F00000; r[31].lo = 0x10;     // 0x10: back out of the call
+    pc = start;
+    uint32_t next = pc + 4;
+    for (steps = 0; pc != 0x10 && !error; steps++) {
+        if (steps > 2000000) { stop("too many steps"); break; }
+        if (pc == 0x2DD640) { r[2].lo = 0; pc = (uint32_t)r[31].lo; next = pc + 4; continue; }     // DIntr: interrupts were off
+        uint32_t here = last = pc, after = next + 4;
+        bool skip = false;
+        step(at<uint32_t>(here), after, skip);
+        r[0].lo = r[0].hi = 0;
+        pc = next; next = after;
+        if (skip) { pc = next; next = pc + 4; }                    // a likely branch not taken: its delay slot does not run
+    }
+    if (error) fprintf(stderr, "  %s at %08x: %08x\n", error, last, at<uint32_t>(last));
+    mode(saved);
+}
+
+void EE::step(uint32_t op, uint32_t &next, bool &skip)
+{
+    const int rs = op >> 21 & 31, rt = op >> 16 & 31, rd = op >> 11 & 31, sa = op >> 6 & 31;
+    const int64_t imm = (int16_t)op;
+    const uint64_t S = r[rs].lo, T = r[rt].lo;
+    const uint32_t ea = (uint32_t)(S + imm);
+    #define SX(v) ((uint64_t)(int64_t)(int32_t)(v))
+    #define D(v) do { r[rd].lo = (v); return; } while (0)
+    #define I(v) do { r[rt].lo = (v); return; } while (0)
+    #define BR(c, likely) do { if (c) next = pc + 4 + (int32_t)(imm * 4); else if (likely) skip = true; return; } while (0)
+    switch (op >> 26) {
+    case 0:
+        switch (op & 63) {
+        case 0x00: D(SX((uint32_t)T << sa));
+        case 0x02: D(SX((uint32_t)T >> sa));
+        case 0x03: D(SX((int32_t)T >> sa));
+        case 0x04: D(SX((uint32_t)T << (S & 31)));
+        case 0x06: D(SX((uint32_t)T >> (S & 31)));
+        case 0x07: D(SX((int32_t)T >> (S & 31)));
+        case 0x08: next = (uint32_t)S; return;
+        case 0x09: next = (uint32_t)S; D(SX(pc + 8));
+        case 0x0A: if (!T) D(S); return;
+        case 0x0B: if (T) D(S); return;
+        case 0x0F: return;                                          // sync
+        case 0x10: D(hi);
+        case 0x12: D(lo);
+        case 0x14: D(T << (S & 63));
+        case 0x16: D(T >> (S & 63));
+        case 0x17: D((uint64_t)((int64_t)T >> (S & 63)));
+        case 0x18: { int64_t p = (int64_t)(int32_t)S * (int32_t)T; lo = SX(p); hi = SX(p >> 32); D(lo); }
+        case 0x19: { uint64_t p = (uint64_t)(uint32_t)S * (uint32_t)T; lo = SX(p); hi = SX(p >> 32); D(lo); }
+        case 0x1A: if ((int32_t)T) { lo = SX((int64_t)(int32_t)S / (int32_t)T); hi = SX((int64_t)(int32_t)S % (int32_t)T); } return;
+        case 0x1B: if ((uint32_t)T) { lo = SX((uint32_t)S / (uint32_t)T); hi = SX((uint32_t)S % (uint32_t)T); } return;
+        case 0x20: case 0x21: D(SX(S + T));
+        case 0x22: case 0x23: D(SX(S - T));
+        case 0x24: D(S & T);
+        case 0x25: D(S | T);
+        case 0x26: D(S ^ T);
+        case 0x27: D(~(S | T));
+        case 0x2A: D((int64_t)S < (int64_t)T);
+        case 0x2B: D(S < T);
+        case 0x2C: case 0x2D: D(S + T);
+        case 0x2E: case 0x2F: D(S - T);
+        case 0x38: D(T << sa);
+        case 0x3A: D(T >> sa);
+        case 0x3B: D((uint64_t)((int64_t)T >> sa));
+        case 0x3C: D(T << (sa + 32));
+        case 0x3E: D(T >> (sa + 32));
+        case 0x3F: D((uint64_t)((int64_t)T >> (sa + 32)));
+        case 0x0D: stop("break"); return;
+        }
+        break;
+    case 1:
+        switch (rt) {
+        case 0: BR((int64_t)S < 0, false);
+        case 1: BR((int64_t)S >= 0, false);
+        case 2: BR((int64_t)S < 0, true);
+        case 3: BR((int64_t)S >= 0, true);
+        }
+        break;
+    case 2: next = (pc & 0xF0000000) | (op & 0x3FFFFFF) << 2; return;
+    case 3: r[31].lo = pc + 8; next = (pc & 0xF0000000) | (op & 0x3FFFFFF) << 2; return;
+    case 4: BR(S == T, false);
+    case 5: BR(S != T, false);
+    case 6: BR((int64_t)S <= 0, false);
+    case 7: BR((int64_t)S > 0, false);
+    case 0x14: BR(S == T, true);
+    case 0x15: BR(S != T, true);
+    case 0x16: BR((int64_t)S <= 0, true);
+    case 0x17: BR((int64_t)S > 0, true);
+    case 8: case 9: I(SX(S + imm));
+    case 0x0A: I((int64_t)S < imm);
+    case 0x0B: I(S < (uint64_t)imm);
+    case 0x0C: I(S & (uint16_t)op);
+    case 0x0D: I(S | (uint16_t)op);
+    case 0x0E: I(S ^ (uint16_t)op);
+    case 0x0F: I(SX((uint32_t)op << 16));
+    case 0x18: case 0x19: I(S + imm);
+    case 0x20: I((uint64_t)(int64_t)at<int8_t>(ea));
+    case 0x21: I((uint64_t)(int64_t)at<int16_t>(ea));
+    case 0x23: I((uint64_t)(int64_t)at<int32_t>(ea));
+    case 0x24: I(at<uint8_t>(ea));
+    case 0x25: I(at<uint16_t>(ea));
+    case 0x27: I(at<uint32_t>(ea));
+    case 0x37: I(at<uint64_t>(ea));
+    case 0x28: at<uint8_t>(ea) = (uint8_t)T; return;
+    case 0x29: at<uint16_t>(ea) = (uint16_t)T; return;
+    case 0x2B: at<uint32_t>(ea) = (uint32_t)T; return;
+    case 0x3F: at<uint64_t>(ea) = T; return;
+    case 0x1A: { int s = (ea & 7) * 8; uint64_t m = at<uint64_t>(ea & ~7u); I((T & ((1ull << (56 - s)) - 1)) | m << (56 - s)); }       // ldl
+    case 0x1B: { int s = (ea & 7) * 8; uint64_t m = at<uint64_t>(ea & ~7u); I(s ? (T & ~(~0ull >> s)) | m >> s : m); }                  // ldr
+    case 0x2C: { int n = (ea & 7) + 1; for (int i = 0; i < n; i++) at<uint8_t>((ea & ~7u) + i) = (uint8_t)(T >> 8 * (8 - n + i)); return; }    // sdl
+    case 0x2D: { int n = 8 - (ea & 7); for (int i = 0; i < n; i++) at<uint8_t>(ea + i) = (uint8_t)(T >> 8 * i); return; }                      // sdr
+    case 0x1E: r[rt] = at<Reg>(ea & ~15u); return;
+    case 0x1F: at<Reg>(ea & ~15u) = r[rt]; return;
+    case 0x31: f[rt] = at<float>(ea); return;
+    case 0x39: at<float>(ea) = f[rt]; return;
+    case 0x36: memcpy(vf[rt], mem + (ea & 0x1FFFFF0), 16); vf[0][0] = vf[0][1] = vf[0][2] = 0; vf[0][3] = 1; return;
+    case 0x3E: memcpy(mem + (ea & 0x1FFFFF0), vf[rt], 16); return;
+    case 0x1C:                                                      // the second multiplier, and multiply-add
+        switch (op & 63) {
+        case 0x00: { int64_t p = (int64_t)(int32_t)S * (int32_t)T + (int64_t)((hi << 32) | (uint32_t)lo); lo = SX(p); hi = SX(p >> 32); D(lo); }
+        case 0x01: { uint64_t p = (uint64_t)(uint32_t)S * (uint32_t)T + ((hi << 32) | (uint32_t)lo); lo = SX(p); hi = SX(p >> 32); D(lo); }
+        case 0x18: { int64_t p = (int64_t)(int32_t)S * (int32_t)T; lo1 = SX(p); hi1 = SX(p >> 32); D(lo1); }
+        case 0x19: { uint64_t p = (uint64_t)(uint32_t)S * (uint32_t)T; lo1 = SX(p); hi1 = SX(p >> 32); D(lo1); }
+        case 0x10: D(hi1);
+        case 0x12: D(lo1);
+        }
+        break;
+    case 0x10: if ((op & 63) == 0x38 || (op & 63) == 0x39 || rs == 0) { if (rs == 0) I(0); return; } break;                              // ei, di, mfc0
+    case 0x12: vu(op); return;
+    case 0x11: {
+        const int ft = rt, fs = rd, fd = sa;
+        switch (rs) {
+        case 0: I(SX(bits(f[fs])));
+        case 4: f[fs] = real((uint32_t)T); return;
+        case 8: { bool on = rt & 1; BR(cond == on, (rt & 2) != 0); }
+        case 0x14:
+            if ((op & 63) == 0x20) { float v; asm volatile("scvtf %s0, %w1" : "=w"(v) : "r"((int32_t)bits(f[fs]))); f[fd] = v; return; }
+            break;
+        case 0x10:
+            switch (op & 63) {
+            case 0x00: f[fd] = add(f[fs], f[ft]); return;
+            case 0x01: f[fd] = sub(f[fs], f[ft]); return;
+            case 0x02: f[fd] = mul(f[fs], f[ft]); return;
+            case 0x03: f[fd] = divn(f[fs], f[ft]); return;
+            case 0x04: f[fd] = sqrtn(f[ft]); return;
+            case 0x05: f[fd] = real(bits(f[fs]) & 0x7FFFFFFF); return;
+            case 0x06: f[fd] = f[fs]; return;
+            case 0x07: f[fd] = real(bits(f[fs]) ^ 0x80000000); return;
+            case 0x16: f[fd] = divn(f[fs], sqrtn(f[ft])); return;
+            case 0x28: f[fd] = f[fs] > f[ft] ? f[fs] : f[ft]; return;
+            case 0x29: f[fd] = f[fs] < f[ft] ? f[fs] : f[ft]; return;
+            case 0x30: cond = false; return;
+            case 0x32: cond = f[fs] == f[ft]; return;
+            case 0x34: cond = f[fs] < f[ft]; return;
+            case 0x36: cond = f[fs] <= f[ft]; return;
+            case 0x0D: case 0x24: {
+                float v = f[fs]; int32_t i = v >= 2147483648.0f ? 0x7FFFFFFF : v <= -2147483648.0f ? (int32_t)0x80000000 : (int32_t)v;
+                f[fd] = real((uint32_t)i); return;
+            }
+            }
+        }
+        break;
+    }
+    }
+    stop("instruction not known");
+}
+
+void EE::vu(uint32_t op)
+{
+    const int rs = op >> 21 & 31, ft = op >> 16 & 31, fs = op >> 11 & 31, fd = op >> 6 & 31;
+    if (rs == 5) { if (fs) memcpy(vf[fs], &r[ft], 16); return; }    // qmtc2
+    if (rs == 1) { memcpy(&r[ft], vf[fs], 16); return; }            // qmfc2
+    if (!(op >> 25 & 1)) { stop("VU0 instruction not known"); return; }
+    const bool to[4] = { bool(op >> 24 & 1), bool(op >> 23 & 1), bool(op >> 22 & 1), bool(op >> 21 & 1) };
+    float a[4], b[4], res[4];
+    memcpy(a, vf[fs], 16); memcpy(b, vf[ft], 16);
+    int k = op & 63;
+    const bool special2 = k >= 0x3C;
+    if (special2) k = (op & 3) | (op >> 4 & 0x7C);
+    const float bc = b[k & 3];
+    float *out = special2 ? acc : vf[fd];
+    #define EACH(e) for (int i = 0; i < 4; i++) res[i] = (e)
+    if (special2 && k >= 0x30) {
+        if (k == 0x31) { for (int i = 0; i < 4; i++) if (to[i] && ft) vf[ft][i] = a[(i + 1) & 3]; return; }                              // vmr32
+        if (k == 0x30) { for (int i = 0; i < 4; i++) if (to[i] && ft) vf[ft][i] = a[i]; return; }
+        if (k == 0x38) { q = div0(a[op >> 21 & 3], b[op >> 23 & 3]); return; }
+        if (k == 0x3B) return;
+        stop("VU0 instruction not known"); return;
+    }
+    static const int cyc[4] = { 1, 2, 0, 3 }, cyc2[4] = { 2, 0, 1, 3 };
+    if (k < 0x04) EACH(add(a[i], bc));
+    else if (k < 0x08) EACH(sub(a[i], bc));
+    else if (k < 0x0C) EACH(add(acc[i], mul(a[i], bc)));
+    else if (k < 0x10) EACH(sub(acc[i], mul(a[i], bc)));
+    else if (k >= 0x18 && k < 0x1C) EACH(mul(a[i], bc));
+    else if (k == 0x1C) EACH(mul(a[i], q));
+    else if (k == 0x28) EACH(add(a[i], b[i]));
+    else if (k == 0x29) EACH(add(acc[i], mul(a[i], b[i])));
+    else if (k == 0x2A) EACH(mul(a[i], b[i]));
+    else if (k == 0x2C) EACH(sub(a[i], b[i]));
+    else if (k == 0x2D) EACH(sub(acc[i], mul(a[i], b[i])));
+    else if (k == 0x2E) EACH(special2 ? mul(a[cyc[i]], b[cyc2[i]]) : sub(acc[i], mul(a[cyc[i]], b[cyc2[i]])));                            // vopmula, vopmsub
+    else { stop("VU0 instruction not known"); return; }
+    if (!special2 && !fd) return;
+    for (int i = 0; i < 4; i++) if (to[i]) out[i] = res[i];
+}
