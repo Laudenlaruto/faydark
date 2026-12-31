@@ -46,6 +46,9 @@ struct Gpu::Inside {
     ps2::Gs gs;
     ps2::Vu1 vu;
     ps2::Chain chain{gs, vu};
+    ps2::Gs reader;                                             // the game's textures are packets for the chip, too: this one only reads them
+    ps2::Vu1 noVu;
+    ps2::Chain reading{reader, noVu};
     uint16_t place = 0;
     uint32_t texture = 0;                                       // of the record that is drawn now: the game's _texture
     int textureNumber = NONE;
@@ -234,7 +237,8 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
         i.steps.push_back(s), i.lastStep = -1;
     };
     i.chain.native = program;
-    i.chain.memory = [g = gpu.get()](uint32_t a) { return g->memory(a); };
+    i.chain.memory = i.reading.memory = [g = gpu.get()](uint32_t a) { return g->memory(a); };
+    i.reader.draws = false;
     i.vu.kick = [&i](uint32_t address) {
         if (address <= 1024 - 260) {
             i.gs.gif(i.vu.data + address * 16, 1024 - address);
@@ -363,9 +367,7 @@ int Gpu::Inside::pictureFor(uint64_t tex0, uint64_t texa)
         if (data) {                                             // through the chip's memory, which knows how to read it
             uint8_t *p = const_cast<uint8_t *>(chain.memory(data));
             put<uint16_t>(p + 0x24, place), put<uint16_t>(p + 0x484, uint16_t(place + 4));
-            const uint64_t clamp = gs.reg[0x50], pos = gs.reg[0x51], size = gs.reg[0x52], dir = gs.reg[0x53];
-            chain.gifChain(data);
-            gs.reg[0x50] = clamp, gs.reg[0x51] = pos, gs.reg[0x52] = size, gs.reg[0x53] = dir;
+            reading.gifChain(data);
         } else {
             uint8_t *p = const_cast<uint8_t *>(chain.memory(table));
             put<uint16_t>(p + 0x14, place);
@@ -373,11 +375,11 @@ int Gpu::Inside::pictureFor(uint64_t tex0, uint64_t texa)
                 put<uint16_t>(p + 0x474, uint16_t(place + 4));
             else if (kind & 0x2000)
                 put<uint16_t>(p + 0xB4, uint16_t(place + 4));
-            chain.gifData(p, get<uint16_t>(t + 6));
+            reading.gifData(p, get<uint16_t>(t + 6));
         }
-        gs.write(0x06, tex0);                                   // loads the palette
+        reader.write(0x06, tex0);                               // loads the palette
         int width = 0, height = 0;
-        const std::vector<uint8_t> all = gs.texture(tex0, texa, width, height);
+        const std::vector<uint8_t> all = reader.texture(tex0, texa, width, height);
         const int sw = std::min<int>(w, width), sh = std::min<int>(h, height);
         std::vector<uint8_t> pixels(size_t(sw) * size_t(sh) * 4);
         for (int y = 0; y < sh; y++)
@@ -698,7 +700,8 @@ bool Gpu::present(const Look &look)
     bool shown = false;
     SDL_GPUTexture *screen = nullptr;
     Uint32 w = 0, h = 0;
-    if (i.window && SDL_WaitAndAcquireGPUSwapchainTexture(c, i.window, &screen, &w, &h) && screen) {
+    const bool seen = i.window && !(SDL_GetWindowFlags(i.window) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED));
+    if (seen && SDL_WaitAndAcquireGPUSwapchainTexture(c, i.window, &screen, &w, &h) && screen) {
         const float wide = float(w) / float(h), picture = 4.0f / 3;
         u = {{1, 1, 1, 1}, {wide > picture ? picture / wide : 1, wide > picture ? 1 : wide / picture, 0, 0}};
         over(screen, i.last, i.show, SDL_GPU_LOADOP_CLEAR);

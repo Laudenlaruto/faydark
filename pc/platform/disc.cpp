@@ -1,4 +1,5 @@
 #include "disc.h"
+#include "host.h"
 
 #include <cstdio>
 #include <cstring>
@@ -190,6 +191,8 @@ uint32_t streamAt;
 
 }  // namespace
 
+char *iopMemory(uintptr_t address, size_t size);        // system.cpp
+
 extern "C" {
 
 int sceCdReadDvdDualInfo(int *dual, unsigned *second)
@@ -204,7 +207,15 @@ int sceCdLayerSearchFile(FoundFile *file, const char *name, int layer) { return 
 
 int sceCdRead(unsigned sector, unsigned count, void *to, void *)
 {
+    hostLoads();
     failed = !disc::read(sector, count, to);
+    return 1;
+}
+int sceCdReadIOPm(unsigned sector, unsigned count, void *to, void *)
+{
+    hostLoads();
+    char *p = iopMemory(uintptr_t(to), size_t(count) * 2048);
+    failed = !p || !disc::read(sector, count, p);
     return 1;
 }
 int sceCdSync(int) { return 0; }
@@ -218,6 +229,7 @@ int sceCdStStart(unsigned sector, void *)
 }
 int sceCdStRead(unsigned count, unsigned *to, unsigned, unsigned *error)
 {
+    hostLoads();
     *error = !disc::read(streamAt, count, to);
     streamAt += count;
     return int(count);

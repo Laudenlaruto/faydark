@@ -11,6 +11,7 @@
 
 void (*drawingSent)(int channel, const void *data, int quadwords);
 void (*drawingLists)();
+void (*drawingShown)(int fresh, int red, int green, int blue, bool black);
 
 extern "C" {
 
@@ -56,12 +57,8 @@ int sceDmaSendN(Channel *channel, void *data, int quadwords)
 NOTHING(sceDmaSync)
 NOTHING(sceGsResetPath)
 NOTHING(sceGsSyncPath)
-NOTHING(sceGsSyncV)
 
-// the controllers: none is connected
-NOTHING(scePadGetState)
-NOTHING(scePadRead)
-NOTHING(scePadSetActDirect)
+// the controllers: host.cpp has the rest
 NOTHING(scePadSetActAlign)
 NOTHING(scePadSetMainMode)
 NOTHING(scePadInfoAct)
@@ -69,46 +66,8 @@ NOTHING(scePadInfoMode)
 NOTHING(scePadInfoPressMode)
 NOTHING(scePadEnterPressMode)
 DONE(scePadGetReqState)
-DONE(scePadGetSlotMax)
 
-// the memory cards: no card is in the slots. A command only starts something; sceMcSync gives its result, once.
-static bool cardCommand;
-static int cardError()
-{
-    cardCommand = true;
-    return 0;
-}
-NOTHING(sceMcInit)
-int sceMcGetInfo(int, int, int *type, int *free, int *format)
-{
-    if (type)
-        *type = 0;                              // 2 would be a card of the PS2
-    if (free)
-        *free = 0;
-    if (format)
-        *format = 0;
-    return cardError();
-}
-int sceMcGetDir(int, int, const char *, unsigned, int, void *) { return cardError(); }
-int sceMcSync(int, int *, int *result)
-{
-    if (!cardCommand)
-        return -1;                              // no command is under way
-    cardCommand = false;
-    if (result)
-        *result = -10;                          // no card
-    return 1;
-}
-
-// threads and interrupts: there is one thread, and nothing interrupts it. The one thread the game starts unpacks textures; it never runs.
-int CreateSema(void *)
-{
-    static int number = 0;
-    return ++number;
-}
-NOTHING(SignalSema)
-int PollSema(int) { return -1; }                  // nothing has been signalled
-NOTHING(AddIntcHandler)
+// interrupts: nothing interrupts the game here; host.cpp has what waits
 NOTHING(AddDmacHandler)
 NOTHING(EnableIntc)
 NOTHING(EnableDmac)

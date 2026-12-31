@@ -430,10 +430,17 @@ void initChars(int argc, char **argv)
 }
 
 // Body of the loading-screen thread: draws the title, the black bars and the two scrolling layers until asked to exit.
+#ifdef FAYDARK_PC               // pc/platform/host.cpp draws a frame of it now and then while the level is read
+void loadThreadMain(void *arg);
+void loadingScreenFrame()
+{
+    {
+#else
 void loadThreadMain(void *arg)
 {
     engineDisplayDisable = 4;
     while (!loadingScreenRequestExit) {
+#endif
         engineFrameStart(0x80000000, true);
         textureDrawColor(&titleloadTexCopy, 0x140 - texNormalizedWidth(&titleloadTexCopy) / 2,
                          0xC2 - texNormalizedHeight(&titleloadTexCopy) / 2, 6, 0x80808080);
@@ -455,7 +462,9 @@ void loadThreadMain(void *arg)
         }
         engineFrameEnd(true);
     }
+#ifndef FAYDARK_PC
     engineSetDisplayDisable(1);
+#endif
 }
 
 extern char levelName[];
@@ -793,6 +802,9 @@ void launchSRS()
 }
 
 // Boots the engine and the game state, shows the logos, then loops: front end, game, and the occasional trip to SRS.
+#ifdef FAYDARK_PC
+#define main gameMain          // pc/app has the program's own
+#endif
 int main(int argc, char **argv)
 {
     engineInit(0.99999999f);

@@ -18,6 +18,8 @@ struct ThreadParam {            // src/main/sdk.h
     int priority;
 };
 void texDecompressThread(void *);
+void loadThreadMain(void *);
+void loadingScreenStarts();     // host.cpp
 
 namespace {
 std::map<int, void (*)(void *)> entries;        // by the thread's number
@@ -67,6 +69,8 @@ int CreateThread(ThreadParam *p)
 
 int StartThread(int id, void *argument)
 {
+    if (entries[id] == loadThreadMain)
+        loadingScreenStarts();
     if (entries[id] != texDecompressThread || runs.count(id))
         return id;
     const int run = ++runsSoFar, me = active;
@@ -112,5 +116,7 @@ int TerminateThread(int id)
     changed.notify_all();
     return 0;
 }
+
+int ReferThreadStatus(int, void *) { return 0x10; }     // asked only of the loading screen's thread: it has ended
 
 }  // extern "C"

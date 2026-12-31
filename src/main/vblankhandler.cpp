@@ -481,6 +481,9 @@ extern float engineBrightnessCorrection;
 
 // Copies the finished frame to a display buffer, blended with the frame before by compositeAlpha and tinted by the composite colour, both of which move
 // back to 0x80.
+#ifdef FAYDARK_PC
+extern void (*drawingShown)(int fresh, int red, int green, int blue, bool black);
+#endif
 void doSuperSample(int second, int full, bool plain)
 {
     static int madePacket = -1;
@@ -492,7 +495,11 @@ void doSuperSample(int second, int full, bool plain)
     int r = plain ? 128 : compositeR;
     int g = plain ? 128 : compositeG;
     int b = plain ? 128 : compositeB;
+#ifdef FAYDARK_PC
+    if (trippleBufferMode && alpha < 128 && !drawingShown) {
+#else
     if (trippleBufferMode && alpha < 128) {
+#endif
         Packet pk((void *)UNCACHED(frameStatePacket));
         openCnt(pk);
         pk.openGif(0, 1);
@@ -542,6 +549,12 @@ void doSuperSample(int second, int full, bool plain)
     else
         *copyScreenFrame = (displayBuffer1StartAddress >> 13) | 0xA0000;
     FlushCache(0);
+#ifdef FAYDARK_PC
+    if (drawingShown) {         // a renderer that shows the picture itself (pc/platform/drawing.h)
+        drawingShown(*copyScreenAlpha, ir, ig, ib, engineDisplayDisable != 0);
+        return;
+    }
+#endif
     sceDmaSend(dmaGif_00486A3C, copyScreen);
     sceGsSyncPath(0, 0);
 }

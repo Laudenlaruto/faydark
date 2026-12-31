@@ -32,9 +32,69 @@ extern "C" void missingFunction(const char *name)
     exit(70);
 }
 
+// The PS2 has memory at address 0, and nothing but zeros there. The original reads from it now and then, through a pointer that is 0 because something was not found, and goes on. Here such a
+// read is an error; this finishes it as the PS2 does, with zeros, and says once where it was, so that the place can be put right. Writes there are lost.
+#if defined(__APPLE__) && defined(__arm64__)
+static bool readZero(siginfo_t *info, ucontext_t *context)
+{
+    if ((uintptr_t)info->si_addr >= 0x10000 || ((uintptr_t)context->uc_mcontext->__ss.__pc & 3))
+        return false;
+    auto &s = context->uc_mcontext->__ss;
+    const uint32_t op = *(const uint32_t *)s.__pc;
+    auto whole = [&](uint32_t n, uint64_t v) {
+        if (n < 29) s.__x[n] = v;
+        else if (n == 29) s.__fp = v;
+        else if (n == 30) s.__lr = v;
+    };
+    auto base = [&](int64_t by) {
+        const uint32_t n = op >> 5 & 31;
+        if (n < 29) s.__x[n] += uint64_t(by);
+        else if (n == 31) s.__sp += uint64_t(by);
+    };
+    auto vector = [&](uint32_t n) { memset(&context->uc_mcontext->__ns.__v[n], 0, 16); };
+    const bool floats = op >> 26 & 1;
+    if ((op >> 27 & 7) == 7) {                          // one register
+        const uint32_t kind = op >> 22 & 3;
+        if (kind) {
+            if (floats) {
+                if (kind & 1) vector(op & 31);
+            } else
+                whole(op & 31, 0);
+        }
+        if (!(op >> 24 & 1) && !(op >> 21 & 1) && (op >> 10 & 1))       // the address moves on
+            base(int64_t(int32_t(op << 11) >> 23));
+    } else if ((op >> 27 & 7) == 5) {                   // two
+        if (op >> 22 & 1) {
+            if (floats) vector(op & 31), vector(op >> 10 & 31);
+            else whole(op & 31, 0), whole(op >> 10 & 31, 0);
+        }
+        if (op >> 23 & 1)
+            base(int64_t(int32_t(op << 10) >> 25) * (floats ? 4 << (op >> 30) : op >> 31 ? 8 : 4));
+    } else
+        return false;
+    static uint64_t told[64];
+    static int n = 0;
+    bool known = n == 64;
+    for (int i = 0; i < n; i++)
+        known |= told[i] == s.__pc;
+    if (!known) {
+        told[n++] = s.__pc;
+        void *place[2] = {(void *)s.__pc, (void *)s.__lr};
+        dprintf(2, "through a null pointer (address %p):\n", info->si_addr);
+        backtrace_symbols_fd(place, 2, 2);
+    }
+    s.__pc += 4;
+    return true;
+}
+#endif
+
 // When the program crashes it says where: signal, address, and the functions on the way there.
 static void crashed(int signal, siginfo_t *info, void *context)
 {
+#if defined(__APPLE__) && defined(__arm64__)
+    if ((signal == SIGSEGV || signal == SIGBUS) && readZero(info, (ucontext_t *)context))
+        return;
+#endif
     void *frames[41];
     int n = 1 + backtrace(frames + 1, 40);
     frames[0] = nullptr;

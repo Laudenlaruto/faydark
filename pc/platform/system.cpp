@@ -49,12 +49,4 @@ extern "C" int sceSifQueryMaxFreeMemSize()
 }
 char *iopMemory(uintptr_t address, size_t size) { return address < sizeof iop && size <= sizeof iop - address ? iop + address : nullptr; }
 
-// ---------------------------------------------------------------- time. Nothing interrupts the game here: whoever waits for the next picture gets it at once.
-extern volatile int vblankCount;
-
-extern "C" int WaitSema(int semaphore)
-{
-    vblankCount++;
-    return semaphore;
-}
 extern "C" void FlushCache(int) {}
