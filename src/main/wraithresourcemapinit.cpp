@@ -18,3 +18,6 @@ GameObject::resourceMap wraithResourceMap[] = {
 };
 
 ListHead Wraith::s_rWraithList[60];
+#ifdef FAYDARK_PC
+int Wraith::s_wraithCount;      // the PS2 build has it from config/symbol_addrs.txt
+#endif

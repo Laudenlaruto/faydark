@@ -47,3 +47,12 @@ extern "C" int ps2_vsprintf(char *to, const char *format, va_list arguments)
     Rounded r;
     return vsprintf(to, format, arguments);
 }
+
+// The old C library's state (src/engine/impure.h): the engine takes the standard files from it.
+struct Reent {
+    int error;
+    FILE *in, *out, *err;
+};
+static Reent state = {0, stdin, stdout, stderr};
+extern "C" Reent *_impure_ptr;
+Reent *_impure_ptr = &state;

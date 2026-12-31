@@ -84,8 +84,8 @@ int WoodElfSoldier::joinCommander()
 {
     WoodElfSoldier *c = findCommander();
     if (c) {
-        listOnewayLink(&f3C0, (ListHead *)c, c);
-        listOnewayLink(&c->f3C0, (ListHead *)this, this);
+        listOnewayLink(&f3C0, LINKS(c), c);
+        listOnewayLink(&c->f3C0, LINKS(this), this);
         return 1;
     }
     return 0;
@@ -463,7 +463,7 @@ void WoodElfSoldier::addCommander()
 {
     for (int i = 0; i < 10; i++) {
         if (!m_commanderList[i].first) {
-            listOnewayLink(&m_commanderList[i], (ListHead *)this, this);
+            listOnewayLink(&m_commanderList[i], LINKS(this), this);
             break;
         }
     }

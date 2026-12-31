@@ -600,7 +600,7 @@ int objectIsOffGrid(GameObject *obj)
 
 void objectAlwaysDraw(GameObject *obj)
 {
-    listOnewayLink(&alwaysDrawList, (ListHead *)obj, obj);
+    listOnewayLink(&alwaysDrawList, LINKS(obj), obj);
     obj->flags |= 2;
 }
 
@@ -1043,7 +1043,7 @@ void objectAddToDeleteList(GameObject *obj)
 {
     if (obj->list04.first)
         listRemove(obj->list04.first);
-    listOnewayLink(&deleteList, (ListHead *)obj, obj);
+    listOnewayLink(&deleteList, LINKS(obj), obj);
 }
 
 void objectAddToRunList(GameObject *obj)

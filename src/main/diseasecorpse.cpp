@@ -59,7 +59,7 @@ DiseaseCorpse::DiseaseCorpse(Point3 at, int amount, GameObject *owner) : GameObj
     ListHead *list = (ListHead *)&f4C;
     list->first = 0;
     if (owner)
-        listOnewayLink(list, (ListHead *)owner, owner);
+        listOnewayLink(list, LINKS(owner), owner);
     f50 = amount;
     f54 = 120;
     flags |= 0x480B;

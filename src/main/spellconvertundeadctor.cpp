@@ -26,7 +26,7 @@ SpellConvertUndead::SpellConvertUndead(int r, Creature *c, Skill *s) : Spell(r, 
     for (ListNode *node = found.first; node && n < max; node = node->next) {
         Creature *v = (Creature *)node->object;
         if (!(v->flags & 0x01000000) && !isBoss((GameObject *)v) && v->species == 0x10 && v->flash.charmTime <= 0.0f) {
-            listOnewayLink(&victims, (ListHead *)v, v);
+            listOnewayLink(&victims, LINKS(v), v);
             particles[n++] = P_CreateParticleSystem();
         }
     }

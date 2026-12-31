@@ -292,7 +292,7 @@ void Rondo::setState(int newState)
         GameObject *e = alternateEnemyInZone(0.0f, 100.0f, heading, 0x7FFF);
         if (e) {
             listDestroy(&f3C0);
-            listOnewayLink(&f3C0, (ListHead *)e, e);
+            listOnewayLink(&f3C0, LINKS(e), e);
             animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0x803);
             f100 = stunStart + 120;
         } else {

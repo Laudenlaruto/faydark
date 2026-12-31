@@ -182,7 +182,11 @@ void P_ExtendTrail(int id, Point3 p);
 void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width);
 extern int descListMark[32];                // -1 marks a free descriptor
 struct ParticleDefHead {        // the first 0x50 bytes of a ParticleDef: what the descriptor list is built from
+#ifdef FAYDARK_PC
+    char b[sizeof(ParticleDef)];
+#else
     char b[0x50];
+#endif
 };
 struct ParticleDesc {           // 0x40 bytes of a definition (from 0x10), as kept in descList
     char b[0x18];

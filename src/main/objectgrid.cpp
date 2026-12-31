@@ -17,7 +17,11 @@ struct GridHead {
     GridNode *first;
 };
 struct GridObject {
+#ifdef FAYDARK_PC
+    char pad00[0x18];           // the table of virtual functions comes first
+#else
     char pad00[8];
+#endif
     GridNode *gridNode;         // 0x08
     int flags;                  // 0x0C
     float x;                    // 0x10

@@ -9,7 +9,7 @@ inline DiseaseTrail::DiseaseTrail(int r, Point3 p, Point3 dir, GameObject *owner
 {
     flags |= 0x4421F;
     if (owner)
-        listOnewayLink(&source, (ListHead *)owner, owner);
+        listOnewayLink(&source, LINKS(owner), owner);
     skill = s;
     rank = r;
     pos = p;
@@ -30,7 +30,7 @@ SpellDiseaseTrail::SpellDiseaseTrail(Point3 a, int r, Creature *c, Skill *s) : S
     end = (int)(frameNm + 180.0f);
     DiseaseTrail *t = new (blockAlloc(sizeof(DiseaseTrail))) DiseaseTrail(rank, at, at, caster, skill);
     if (t) {
-        listOnewayLink(&trail, (ListHead *)t, t);
+        listOnewayLink(&trail, LINKS(t), t);
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_de_distrail.anm"), caster->pos, 1.0f);
     }
 }

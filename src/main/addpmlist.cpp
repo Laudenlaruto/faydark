@@ -75,7 +75,7 @@ extern int kittencount;
 // One 10-byte row of the megatile table: the tile's extent in cells, its rotation and the offsets applied to its objects.
 
 // An object placed in a megatile: its name, heading, position and the tags that follow it.
-struct MTObjDef {               // PC64: it lies so in the file, with four-byte pointers; the tags go on to the objects as a table of char *
+struct MTObjDef {               // as in objects.ob; with 8-byte pointers a copy of it (see placedObject)
     const char *name;           // 0x00
     short size;                 // 0x04: bytes to the next object
     unsigned short heading;     // 0x06
@@ -326,6 +326,38 @@ char **specialparse(char **tags, int rot, int n, Point3 pos, char *name)
     return addpmlistptrscap();
 }
 
+#ifdef FAYDARK_PC
+void *memAlloc(int size, char *name);
+
+// An object as it lies in the file: the texts by their places in the pool behind the objects.
+struct FileObjDef {
+    int name;
+    short size;
+    unsigned short heading;
+    float x, y, z;
+    int tags[1];
+};
+
+// The object with pointers. It keeps its table of tags as long as it lives. PC64: nothing frees these.
+static MTObjDef *placedObject(FileObjDef *f, char *texts)
+{
+    int n = 0;
+    while (f->tags[n])
+        n++;
+    MTObjDef *o = (MTObjDef *)memAlloc(sizeof(MTObjDef) + n * sizeof(char *), (char *)"Tags");
+    o->name = texts + f->name;
+    o->size = f->size;
+    o->heading = f->heading;
+    o->x = f->x;
+    o->y = f->y;
+    o->z = f->z;
+    for (int i = 0; i < n; i++)
+        o->tags[i] = texts + f->tags[i];
+    o->tags[n] = 0;
+    return o;
+}
+#endif
+
 // Creates the objects of a megatile image: plain ones at once, those that sit inside a tile row through doEntityDispatch, the
 // delayed ones after the whole list has been seen, then the extra objects the route lays down.
 void megatileEntitize(char *data, int filter)
@@ -356,6 +388,11 @@ void megatileEntitize(char *data, int filter)
     char *base = (char *)(image->pool + (ptrint)data);
     int k;
     for (k = 0; k < objects; k++) {
+#ifdef FAYDARK_PC
+        MTObjDef *o = placedObject((FileObjDef *)next, base);
+        next = (MTObjDef *)((char *)next + ((FileObjDef *)next)->size);
+        char **tags = o->tags;
+#else
         MTObjDef *o = next;
         next = (MTObjDef *)((char *)next + o->size);
         if (!relocated)
@@ -365,6 +402,7 @@ void megatileEntitize(char *data, int filter)
             if (!relocated)
                 o->tags[i] = base + (ptrint)o->tags[i];
         }
+#endif
         if (strstr(o->name, "zzTileType") || strstr(o->name, "EdgeMarker"))
             continue;
         if (strstr(o->name, "Directional_Light") || strstr(o->name, "Ambient_Light") || strstr(o->name, "clearColor") ||

@@ -8,7 +8,7 @@ original cut off and none rounded. So the preprocessed text gets every decimal c
 
 Then the calculations. The PS2 cuts results off, in single precision (the processor) and in double precision (the C library, which does it without the processor's help;
 tried with pc/ee: of 40,000 results where it matters none is rounded). PS2Numbers in platform/platform.h switches this machine to that. Only divisions and square roots of
-single precision are rounded, as PCSX2 has it: the divisions become calls of ps2_fdiv in platform/numbers.cpp, in the compiler's own intermediate code."""
+single precision are rounded, as PCSX2 has it: they become calls of ps2_fdiv and ps2_sqrtf in platform/numbers.cpp, in the compiler's own intermediate code."""
 import re
 import struct
 import subprocess
@@ -20,16 +20,23 @@ from functools import lru_cache
 TOKEN = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|(?<![\w.])((?:\d+\.\d*|\.\d+)(?:[eE][-+]?\d+)?|\d+[eE][-+]?\d+)([fF]?)(?![\w.])')
 
 
+# The library's functions of single precision write "float L1 = 6.0000002384e-01;". The original has these cut off as well; cut off as a double, today's compiler would round it up again.
+SINGLE = re.compile(r"/libm/\w+/[eskw]f_\w+\.c$")
+
 DIVISION = re.compile(r"(?m)^(\s*%\S+ = )fdiv float ([^,\s]+), ([^,\s]+)(?=,|$)")
 VECTOR = re.compile(r"(?m)^\s*%\S+ = fdiv <\d+ x float>.*")
 
 
 def divisions(ir: str) -> str:
-    """divisions of single precision as calls, in LLVM's text"""
+    """divisions and square roots of single precision as calls, in LLVM's text"""
     if m := VECTOR.search(ir):
         raise ValueError("several at once: " + m[0].strip())
     ir, n = DIVISION.subn(r"\1call float @ps2_fdiv(float \2, float \3)", ir)
-    return ir + "\ndeclare float @ps2_fdiv(float, float)\n" if n else ir
+    if n:
+        ir += "\ndeclare float @ps2_fdiv(float, float)\n"
+    if "@llvm.sqrt.v" in ir:
+        raise ValueError("several square roots at once")
+    return ir.replace("@llvm.sqrt.f32(", "@ps2_sqrtf(")       # this machine's instruction would cut it off with the rest
 
 
 @lru_cache(None)
@@ -52,8 +59,9 @@ def cut(number: str, single: bool) -> str:
     return text if re.search(r"[.e]", text) else text + ".0"
 
 
-def constants(text: str) -> str:
-    return TOKEN.sub(lambda m: m[0] if not m[1] else cut(m[1], bool(m[2])) + m[2], text)
+def constants(text: str, single=False) -> str:
+    """`single`: a constant without an f is one of single precision, too"""
+    return TOKEN.sub(lambda m: m[0] if not m[1] else cut(m[1], single or bool(m[2])) + m[2], text)
 
 
 def compile(command: list, cwd=None):
@@ -72,7 +80,7 @@ def compile(command: list, cwd=None):
             flags.append(x)
     language = "cpp-output" if source.endswith(".c") else "c++-cpp-output"
     run = lambda *c, text: subprocess.run([flags[0], *c], cwd=cwd, input=text, capture_output=True, text=True, errors="surrogateescape")  # noqa: E731
-    p = run(*flags[1:], "-fno-vectorize", "-fno-slp-vectorize", "-x", language, "-S", "-emit-llvm", "-", "-o", "-", text=constants(r.stdout))
+    p = run(*flags[1:], "-fno-vectorize", "-fno-slp-vectorize", "-x", language, "-S", "-emit-llvm", "-", "-o", "-", text=constants(r.stdout, SINGLE.search(source)))
     if p.returncode:
         return p.returncode, p.stderr
     try:

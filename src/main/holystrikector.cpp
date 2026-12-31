@@ -18,7 +18,7 @@ HolyStrike::HolyStrike(short h, int r, Point3 at, GameObject *caster, Skill *sk)
 {
     heading = h;
     if (caster)
-        listOnewayLink(&source, (ListHead *)caster, caster);
+        listOnewayLink(&source, LINKS(caster), caster);
     rank = r;
     stop = frameNm + 0xB4;
     hitFrom = frameNm + 0xF;

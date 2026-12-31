@@ -30,7 +30,7 @@ int VINameSprite::Pick(VIPickSegment & a0, VISceneFilter & a1, VIScene & a2, VIR
 int VINameSprite::SetName(const char *a0)
 {
     strncpy(&name[0], a0, 0x1F);
-    ((char *)this)[0x63] = 0;
+    name[31] = 0;
     return 0;
 }
 

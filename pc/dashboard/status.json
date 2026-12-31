@@ -7,7 +7,7 @@
   },
   "running": {
     "functions": 199,
-    "text": "engine math; and items are made like on the PS2: 24,000 compared, none different"
+    "text": "all 58 levels load with their objects, and items are made like on the PS2: none different"
   },
   "steps": [
     {
@@ -32,13 +32,13 @@
     },
     {
       "title": "Objects",
-      "state": "now",
-      "text": "what stands in a level: props, doors, chests, monsters"
+      "state": "done",
+      "text": "all 58 levels load with everything in them, exactly like on the PS2: 9,752 objects and the bones of every creature compared"
     },
     {
       "title": "Scripts",
-      "state": "later",
-      "text": "the level's scripts run and call the game"
+      "state": "now",
+      "text": "the scripts that start a level already run; next, those that run while playing"
     },
     {
       "title": "Monsters and combat",

@@ -194,7 +194,7 @@ void MummyKing::msg_run()
                     MummySnake *s = new (blockAlloc(sizeof(MummySnake)))
                         MummySnake(at, heading, this, player[i].creature, (AnimationHeader *)resources[17].anim);
                     if (s)
-                        listOnewayLink(&f470[i], (ListHead *)s, s);
+                        listOnewayLink(&f470[i], LINKS(s), s);
                     soundPlaySequence((AnimationHeader *)resources[16].anim, this, 1.0f);
                 }
             }
@@ -220,7 +220,7 @@ void MummyKing::msg_run()
                     spot = Point3(pos.x + icos(heading) * 50.0f, pos.y + isin(heading) * 50.0f, pos.z);
                 SpawnMummy *m = new (blockAlloc(sizeof(SpawnMummy))) SpawnMummy(spot, kind, this);
                 if (m)
-                    listOnewayLink(&f454[f468], (ListHead *)m, m);
+                    listOnewayLink(&f454[f468], LINKS(m), m);
                 soundPlaySequence((AnimationHeader *)resources[18].anim, this, 1.0f);
             }
             f468++;
@@ -241,7 +241,7 @@ void MummyKing::msg_run()
                     spot = Point3(pos.x + icos(heading) * 50.0f, pos.y + isin(heading) * 50.0f, pos.z);
                 SpawnMummy *m = new (blockAlloc(sizeof(SpawnMummy))) SpawnMummy(spot, kind, this);
                 if (m)
-                    listOnewayLink(&f464, (ListHead *)m, m);
+                    listOnewayLink(&f464, LINKS(m), m);
                 soundPlaySequence((AnimationHeader *)resources[18].anim, this, 1.0f);
             }
             f468++;

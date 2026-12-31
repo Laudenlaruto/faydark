@@ -240,11 +240,19 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
 
 #include "math3d.h"
 
+#ifdef FAYDARK_PC
+#include "line.h"
+#endif
+
 // The matrix between wavelet `index` and the next one of the cycle, `t` of the way (only the 2x2 part moves).
 void WaveMaker::getWaveletMat(int index, float t, Matrix33 *out)
 {
     float *a = (float *)&waves[index];
+#ifdef FAYDARK_PC
+    float *b = (float *)&waves[(index + 1) % line->count];
+#else
     float *b = (float *)&waves[(index + 1) % ((int *)line)[1]];
+#endif
     out->m[0] = a[0] + (b[0] - a[0]) * t;
     out->m[1] = a[1] + (b[1] - a[1]) * t;
     out->m[3] = a[3] + (b[3] - a[3]) * t;
@@ -1208,6 +1216,16 @@ _drawRecord *modelDrawShadow(_modelHeader *m, int a, Matrix34 *mat, AnimationSta
 // rotation at 0x94): the matrix is the transposed rotation plus the position.
 void PushPhysicsProp::msg_draw()
 {
+#ifdef FAYDARK_PC
+    Matrix34 mat;
+    for (int i = 0; i < 9; i++)
+        mat.m[i] = body.orient.m[i / 3 + i % 3 * 3];
+    mat.m[9] = body.pos.x;
+    mat.m[10] = body.pos.y;
+    mat.m[11] = body.pos.z;
+    _drawRecord *rec = modelDrawShadow(model, 1, &mat, 0, 0);
+    modelDraw(model, texture, 1, body.pos, &mat, 0, -1, rec, 0);
+#else
     float *b = (float *)this;
     Matrix34 mat;
     mat.m[0] = b[37];
@@ -1224,6 +1242,7 @@ void PushPhysicsProp::msg_draw()
     mat.m[11] = b[26];
     _drawRecord *rec = modelDrawShadow(model, 1, &mat, 0, 0);
     modelDraw(model, texture, 1, *(Point3 *)&b[24], &mat, 0, -1, rec, 0);
+#endif
 }
 
 // Saves the push strength (halfSize), three string-pool ids (lumpName..textureName, strings despite their type) and the 13 floats of

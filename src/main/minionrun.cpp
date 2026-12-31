@@ -34,7 +34,7 @@ void Minion::msg_run()
         modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, &animation, 0, &at, &dir, speedScale);
         Soul *s = new (blockAlloc(sizeof(Soul))) Soul(at, heading, 0, this);
         if (s) {
-            listOnewayLink(&f3C0, (ListHead *)s, s);
+            listOnewayLink(&f3C0, LINKS(s), s);
             signed char mode = s->processing;
             s->processing = 0;
             s->setState(22);
@@ -96,11 +96,11 @@ void Minion::msg_run()
             clearList(&f3C8);
             if (!f3C0.first) {
                 if (enemyInZone2(0.0f, 120.0f, heading, 0x7FFF, 0.3f, 0)) {
-                    listOnewayLink(&f3C8, (ListHead *)enemies.first->object, enemies.first->object);
+                    listOnewayLink(&f3C8, LINKS((GameObject *)enemies.first->object), enemies.first->object);
                 } else {
                     GameObject *o = alternateEnemyInZone(0.0f, 120.0f, heading, 0x7FFF);
                     if (o)
-                        listOnewayLink(&f3C8, (ListHead *)o, o);
+                        listOnewayLink(&f3C8, LINKS(o), o);
                 }
                 if (f3C8.first) {
                     if (enemyInZone2(0.0f, 120.0f, heading, 4000, 0.3f, 0))
@@ -120,21 +120,21 @@ void Minion::msg_run()
                 }
             } else {
                 if (enemyInZone2(0.0f, 170.0f, heading, 0x4650, 0.3f, 0)) {
-                    listOnewayLink(&f3C8, (ListHead *)enemies.first->object, enemies.first->object);
+                    listOnewayLink(&f3C8, LINKS((GameObject *)enemies.first->object), enemies.first->object);
                 } else {
                     GameObject *o = alternateEnemyInZone(0.0f, 170.0f, heading, 0x4650);
                     if (o)
-                        listOnewayLink(&f3C8, (ListHead *)o, o);
+                        listOnewayLink(&f3C8, LINKS(o), o);
                 }
                 if (f3C8.first) {
                     setState(13);
                 } else if (f3D8 < stunStart) {
                     if (enemyInZone2(275.0f, 500.0f, heading, 2000, 0.3f, 0)) {
-                        listOnewayLink(&f3C8, (ListHead *)enemies.first->object, enemies.first->object);
+                        listOnewayLink(&f3C8, LINKS((GameObject *)enemies.first->object), enemies.first->object);
                     } else {
                         GameObject *o = alternateEnemyInZone(275.0f, 500.0f, heading, 2000);
                         if (o)
-                            listOnewayLink(&f3C8, (ListHead *)o, o);
+                            listOnewayLink(&f3C8, LINKS(o), o);
                     }
                     if (f3C8.first)
                         setState(15);
@@ -150,11 +150,11 @@ void Minion::msg_run()
             clearList(&f3C8);
             if (!f3C0.first) {
                 if (enemyInZone2(0.0f, 120.0f, heading, 0x7FFF, 0.3f, 0)) {
-                    listOnewayLink(&f3C8, (ListHead *)enemies.first->object, enemies.first->object);
+                    listOnewayLink(&f3C8, LINKS((GameObject *)enemies.first->object), enemies.first->object);
                 } else {
                     GameObject *o = alternateEnemyInZone(0.0f, 120.0f, heading, 0x7FFF);
                     if (o)
-                        listOnewayLink(&f3C8, (ListHead *)o, o);
+                        listOnewayLink(&f3C8, LINKS(o), o);
                 }
                 if (f3C8.first) {
                     if (enemyInZone2(0.0f, 120.0f, heading, 4000, 0.3f, 0))
@@ -174,21 +174,21 @@ void Minion::msg_run()
                 }
             } else {
                 if (enemyInZone2(0.0f, 170.0f, heading, 0x4650, 0.3f, 0)) {
-                    listOnewayLink(&f3C8, (ListHead *)enemies.first->object, enemies.first->object);
+                    listOnewayLink(&f3C8, LINKS((GameObject *)enemies.first->object), enemies.first->object);
                 } else {
                     GameObject *o = alternateEnemyInZone(0.0f, 170.0f, heading, 0x4650);
                     if (o)
-                        listOnewayLink(&f3C8, (ListHead *)o, o);
+                        listOnewayLink(&f3C8, LINKS(o), o);
                 }
                 if (f3C8.first) {
                     setState(13);
                 } else if (f3D8 < stunStart) {
                     if (enemyInZone2(275.0f, 500.0f, heading, 2000, 0.3f, 0)) {
-                        listOnewayLink(&f3C8, (ListHead *)enemies.first->object, enemies.first->object);
+                        listOnewayLink(&f3C8, LINKS((GameObject *)enemies.first->object), enemies.first->object);
                     } else {
                         GameObject *o = alternateEnemyInZone(275.0f, 500.0f, heading, 2000);
                         if (o)
-                            listOnewayLink(&f3C8, (ListHead *)o, o);
+                            listOnewayLink(&f3C8, LINKS(o), o);
                     }
                     if (f3C8.first)
                         setState(15);
@@ -210,7 +210,7 @@ void Minion::msg_run()
             modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, &animation, 0, &at, &dir, speedScale);
             Soul *s = new (blockAlloc(sizeof(Soul))) Soul(at, heading, 0, this);
             if (s) {
-                listOnewayLink(&f3C0, (ListHead *)s, s);
+                listOnewayLink(&f3C0, LINKS(s), s);
                 s->setState(16);
             }
         }
@@ -257,7 +257,7 @@ void Minion::msg_run()
             if (f3C0.first) {
                 GameObject *o = alternateEnemyInZone(275.0f, 500.0f, heading, 2000);
                 if (o)
-                    listOnewayLink(&((Soul *)f3C0.first->object)->prey, (ListHead *)o, o);
+                    listOnewayLink(&((Soul *)f3C0.first->object)->prey, LINKS(o), o);
                 ((Creature *)f3C0.first->object)->setState(17);
             }
             clearList(&f3C0);

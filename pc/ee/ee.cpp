@@ -90,7 +90,7 @@ void EE::call(uint32_t start, const uint64_t *ints, int nints, const float *floa
 {
     uint64_t saved = mode();
     mode(FZ | RZ);
-    memset(r, 0, sizeof r); memset(f, 0, sizeof f); memset(vf, 0, sizeof vf); memset(acc, 0, sizeof acc);
+    memset(r, 0, sizeof r); memset(f, 0, sizeof f); memset(vf, 0, sizeof vf); memset(acc, 0, sizeof acc); memset(vuData, 0, sizeof vuData); memset(vi, 0, sizeof vi); vuI = 0;
     hi = lo = hi1 = lo1 = 0; cond = false; q = 0; error = 0; vf[0][3] = 1.0f;
     for (int i = 0; i < nints; i++) r[4 + i].lo = ints[i];
     for (int i = 0; i < nfloats; i++) f[12 + i] = floats[i];
@@ -253,6 +253,11 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
         case 0x13: lo1 = S; return;
         case 0x10: D(hi1);
         case 0x12: D(lo1);
+        case 0x3F: {                                                // psraw
+            const Reg B = r[rt];
+            if (rd) for (int i = 0; i < 4; i++) ((int32_t *)&r[rd])[i] = ((const int32_t *)&B)[i] >> sa;
+            return;
+        }
         case 0x08: case 0x09: case 0x29: {                          // 128 bits at once: what the C library's string functions use
             const Reg A = r[rs], B = r[rt];
             Reg v = r[rd];
@@ -260,6 +265,8 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
             switch ((op & 63) << 8 | sa) {
             case 0x0801: for (int i = 0; i < 4; i++) ((uint32_t *)o)[i] = ((const uint32_t *)&A)[i] - ((const uint32_t *)&B)[i]; break;     // psubw
             case 0x0809: for (int i = 0; i < 16; i++) o[i] = ((const uint8_t *)&A)[i] - ((const uint8_t *)&B)[i]; break;                    // psubb
+            case 0x0816: for (int i = 0; i < 4; i++) ((uint32_t *)o)[i] = ((const uint16_t *)&B)[i] | uint32_t(((const uint16_t *)&A)[i]) << 16; break;     // pextlh
+            case 0x0817: for (int i = 0; i < 4; i++) ((uint16_t *)o)[i] = ((const uint16_t *)&B)[2 * i], ((uint16_t *)o)[i + 4] = ((const uint16_t *)&A)[2 * i]; break;     // ppach
             case 0x090E: v = { B.lo, A.lo }; break;                                                                                         // pcpyld
             case 0x0912: v = { A.lo & B.lo, A.hi & B.hi }; break;                                                                           // pand
             case 0x0913: v = { A.lo ^ B.lo, A.hi ^ B.hi }; break;                                                                           // pxor
@@ -314,12 +321,54 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
     stop("instruction not known");
 }
 
+void EE::micro(uint32_t start)
+{
+    // loadVU0Program is a transfer to the VU0: a word that says "program" (MPG, number of instructions, where to), then the instructions
+    uint32_t code = find("loadVU0Program");
+    for (int k = 0; code && k < 64 && (at<uint32_t>(code) >> 24 & 0x7F) != 0x4A; k++) code += 4;
+    uint32_t count = at<uint32_t>(code) >> 16 & 0xFF;
+    if (!code || (at<uint32_t>(code) & 0xFFFF) || !count) { stop("no program for the VU0"); return; }
+    code += 4;
+    int left = -1;
+    for (uint32_t pc0 = start / 8, n = 0; left && !error; n++) {
+        if (pc0 >= count || n > 10000) { stop("the VU0 left its program"); return; }
+        const uint32_t low = at<uint32_t>(code + 8 * pc0), up = at<uint32_t>(code + 8 * pc0 + 4);
+        uint32_t next0 = pc0 + 1;
+        const int ft = low >> 16 & 31, fs = low >> 11 & 31, offset = int((low & 0x7FF) ^ 0x400) - 0x400;
+        // both halves see the registers as they were before
+        float value[4], target[4];
+        int to = -1;
+        const uint32_t kind = low >> 25;
+        if (up >> 31) memcpy(&vuI, &low, 4);
+        else if (kind == 0) memcpy(value, vuData[(vi[fs & 15] + uint32_t(offset)) & 255], 16), to = ft;                // lq
+        else if (kind == 1) { if ((low >> 21 & 15) != 15) stop("VU0 instruction not known"); memcpy(vuData[(vi[ft & 15] + uint32_t(offset)) & 255], vf[fs], 16); }    // sq
+        else if (kind == 0x20) next0 = 0x10000 | (pc0 + 1 + uint32_t(offset));                                              // b
+        else if ((low & 0xFFFFFFC0) >> 25 == 0x40 && (low & 0x7FF) == 0x33D) { for (int i = 0; i < 4; i++) value[i] = vf[fs][(i + 1) & 3]; to = ft; }          // mr32
+        else if (low != 0x8000033C) stop("VU0 instruction not known");
+        if ((low >> 21 & 15) != 15 && to >= 0) stop("VU0 instruction not known");
+        memcpy(target, value, 16);
+        if ((up & 0x7FF) != 0x2FF) {
+            const uint32_t op = 0x4A000000 | (up & 0x1FFFFFF);
+            vu(op);
+        }
+        if (to > 0) memcpy(vf[to], target, 16);
+        if (left > 0) left--;
+        if (up >> 30 & 1) left = 1;                                                                                         // the end, after one more
+        static uint32_t jump = 0;
+        if (jump) { pc0 = jump - 1; jump = 0; }
+        else pc0 = next0 & 0x10000 ? pc0 + 1 : next0;
+        if (next0 & 0x10000) jump = (next0 & 0xFFFF) + 1;
+    }
+}
+
 void EE::vu(uint32_t op)
 {
     const int rs = op >> 21 & 31, ft = op >> 16 & 31, fs = op >> 11 & 31, fd = op >> 6 & 31;
     if (rs == 5) { if (fs) memcpy(vf[fs], &r[ft], 16); return; }    // qmtc2
     if (rs == 1) { memcpy(&r[ft], vf[fs], 16); return; }            // qmfc2
+    if (rs == 6) { if (fs && fs < 16) vi[fs] = uint32_t(r[ft].lo) & 0xFFFF; return; }     // ctc2
     if (!(op >> 25 & 1)) { stop("VU0 instruction not known"); return; }
+    if ((op & 63) == 0x38) { micro((op >> 6 & 0x7FFF) * 8); return; }                   // vcallms
     const bool to[4] = { bool(op >> 24 & 1), bool(op >> 23 & 1), bool(op >> 22 & 1), bool(op >> 21 & 1) };
     float a[4], b[4], res[4];
     memcpy(a, vf[fs], 16); memcpy(b, vf[ft], 16);
@@ -343,6 +392,17 @@ void EE::vu(uint32_t op)
     else if (k < 0x10) EACH(sub(acc[i], mul(a[i], bc)));
     else if (k >= 0x18 && k < 0x1C) EACH(mul(a[i], bc));
     else if (k == 0x1C) EACH(mul(a[i], q));
+    else if (k == 0x1E && !special2) EACH(mul(a[i], vuI));
+    else if ((k == 0x12 || k == 0x15 || k == 0x16) && special2) {                       // vitof12, vftoi4, vftoi12
+        for (int i = 0; i < 4; i++) {
+            if (!to[i] || !ft) continue;
+            int32_t n;
+            memcpy(&n, &a[i], 4);
+            if (k == 0x12) vf[ft][i] = float(n) / 4096.0f;
+            else { double x = double(a[i]) * (k == 0x15 ? 16 : 4096); n = x >= 2147483647.0 ? 0x7FFFFFFF : x <= -2147483648.0 ? int32_t(0x80000000) : int32_t(x); memcpy(&vf[ft][i], &n, 4); }
+        }
+        return;
+    }
     else if (k == 0x28) EACH(add(a[i], b[i]));
     else if (k == 0x29) EACH(add(acc[i], mul(a[i], b[i])));
     else if (k == 0x2A) EACH(mul(a[i], b[i]));

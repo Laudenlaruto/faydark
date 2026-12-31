@@ -37,7 +37,7 @@ void VampireLord::msg_trigger(int id)
                 at += pos;
                 Critter *c = new (blockAlloc(sizeof(Critter))) Critter("bat", at, (short)(a + 0x801F), batParams);
                 if (c)
-                    listOnewayLink(&f404, (ListHead *)c, c);
+                    listOnewayLink(&f404, LINKS(c), c);
             }
             animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
         } else {

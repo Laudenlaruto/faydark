@@ -148,7 +148,7 @@ int soundPlaySequence(AnimationHeader *h, GameObject *obj, float volume)
     animAdd(&sequence[free].state, h, 4);
     if (obj) {
         listDestroy(&sequence[free].owner);
-        listOnewayLink(&sequence[free].owner, (ListHead *)obj, obj);
+        listOnewayLink(&sequence[free].owner, LINKS(obj), obj);
         sequence[free].pos = obj->pos;
         sequence[free].fixed = 0;
     } else {

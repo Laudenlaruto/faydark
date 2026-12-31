@@ -31,7 +31,7 @@ Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, 
     animInitState(&animation);
     if (minion) {
         flags |= 9;
-        listOnewayLink(&owner, (ListHead *)minion, minion);
+        listOnewayLink(&owner, LINKS(minion), minion);
         animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
     } else if (strcasecmp(levelName + 0x51, "airhub") == 0) {
         animAdd(&animation, (AnimationHeader *)resources[6].anim, 1);

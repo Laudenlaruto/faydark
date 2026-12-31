@@ -10,7 +10,12 @@ void Vehicle::addWheel(char *name, int driven, float steer, float x, float y, fl
     wheelOffset[wheelCount].x = x;
     wheelOffset[wheelCount].y = y;
     wheelOffset[wheelCount].z = z;
+#ifdef FAYDARK_PC              // the old compiler takes the place in the table before it counts
+    int slot = wheelCount++;
+    wheels[slot] = new (blockAlloc(sizeof(Wheel))) Wheel(name, driven, steer, this, slot);
+#else
     wheels[wheelCount] = new (blockAlloc(sizeof(Wheel))) Wheel(name, driven, steer, this, wheelCount++);
+#endif
     drivenWheels = 0;
     for (int i = 0; i < wheelCount; i++)
         if (wheels[i]->driven)

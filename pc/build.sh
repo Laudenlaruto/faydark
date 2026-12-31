@@ -17,7 +17,7 @@ for f in $N9/libm/math/e_acos.c $N9/libm/math/e_atan2.c $N9/libm/math/e_rem_pio2
 done
 for f in ef_acos ef_atan2 ef_rem_pio2 ef_sqrt kf_cos kf_rem_pio2 kf_sin sf_atan sf_cos sf_floor sf_sin; do python3 pc/cc.py cc $L -I$N10/libm/common $R -c $N10/libm/math/$f.c -o $O/newlib/lib_$f.o || exit 1; done
 [ -f $N10/libm/common/sf_scalbn.c ] && python3 pc/cc.py cc $L -I$N10/libm/common $R -c $N10/libm/common/sf_scalbn.c -o $O/newlib/lib_sf_scalbn.o
-cc -O2 -w -c pc/mathtest/sqrtf.c -o $O/newlib/lib_sqrtf.o || exit 1
+rm -f $O/newlib/lib_sqrtf.o
 for v in own newlib; do
     [ $v = own ] && D="" || D="$R"
     for f in $(ls src/engine | grep -E '^(vimatrix[0-9a-z_]*|viquat[0-9a-z_]*|vivect[0-9][0-9a-z_]*|vibbox[0-9a-z_]*|viplane[0-9a-z_]*)\.cpp$'); do python3 pc/cc.py c++ -std=gnu++98 $F $D -c src/engine/$f -o $O/$v/m_${f%.cpp}.o & done

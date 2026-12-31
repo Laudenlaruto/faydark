@@ -55,7 +55,7 @@ ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, S
     this->rank = rank;
     radius = 12.0f;
     if (caster)
-        listOnewayLink(&list194,(ListHead *)caster, caster);
+        listOnewayLink(&list194,LINKS(caster), caster);
     depth0 = 0;
     range = 341.0f;
     Point3 *d = &dir;
@@ -94,7 +94,7 @@ void ShockProjectile::buildShockChainList(Point3 *from)
             n = n->next;
         }
         if (pick) {
-            listOnewayLink(&list54, (ListHead *)pick, pick);
+            listOnewayLink(&list54, LINKS(pick), pick);
             if (maxDepth) {
                 depth++;
                 buildShockChainList(&pick->pos);

@@ -88,7 +88,11 @@ void Vehicle::doSteering()
         stick = 1.0f;
     if (stick < -1.0f)
         stick = -1.0f;
+#ifdef FAYDARK_PC
+    if (gameControlPaused || (driver != -1 && player[driver].creature && (player[driver].creature->flags & 0x400000)))
+#else
     if (gameControlPaused || (player[driver].creature && (player[driver].creature->flags & 0x400000)))
+#endif
         stick = 0.0f;
     if (cutMode)
         stick = scriptSteer;

@@ -128,7 +128,7 @@ __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
 SpawnMummy::SpawnMummy(Point3 pos, char *tag, GameObject *who) : DustDevil(pos)
 {
     f58 = tag;
-    listOnewayLink(&owner, (ListHead *)who, who);
+    listOnewayLink(&owner, LINKS(who), who);
     spawned = 0;
 }
 
@@ -315,7 +315,7 @@ void SpawnMummy::msg_run()
     if (startFrame < frameNm && spawned == 0) {
         Mummy *m = new (blockAlloc(0x468)) Mummy(pos, (short)eRand(), 0, f58);
         if (m) {
-            listOnewayLink(&children, (ListHead *)m, m);
+            listOnewayLink(&children, LINKS(m), m);
             m->flags64 |= 0x1000000;
         }
         spawned = 1;

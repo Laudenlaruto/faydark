@@ -40,7 +40,7 @@ SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, c, s),
         ListHead found;
         objectGetListInRadius(c->pos, c->heading, 480.0f, &found);
         for (ListNode *n = found.first; n; n = n->next)
-            listOnewayLink(&victims, (ListHead *)n->object, n->object);
+            listOnewayLink(&victims, LINKS((GameObject *)n->object), n->object);
     }
 }
 

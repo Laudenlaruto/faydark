@@ -1174,7 +1174,7 @@ public:
 
 struct ShockChainLink {
     ShockChainLink *next;       // 0x0
-    char pad04[8];
+    void *pad04[2];
     GameObject *target;         // 0xC
 };
 

@@ -18,9 +18,12 @@ import check  # noqa: E402
 
 ROOT = check.ROOT
 OUT = ROOT / "build" / "pc"
-GAME = ["-DFAYDARK_PC", "-O1", "-g", "-fno-builtin", "-ffp-contract=off", "-fno-strict-aliasing", "-fwrapv", "-Wno-everything"]
+GAME = ["-DFAYDARK_PC", "-O1", "-g", "-fno-builtin", "-ffp-contract=off", "-fno-strict-aliasing", "-fwritable-strings", "-fwrapv", "-Wno-everything"]
 # marks and data of the PS2's program that only code for its hardware reads
-NOT_HERE = {"VIRInit", "VIBbInit", "VIRFan", "VIBbRender", "VIRMaterial", "VIRStrip", "VIRStrip2", "VIRStrip3", "VIRStrip4", "VIRStrip5", "VIRStrip6", "_gp", "_start", "_impure_ptr", "_srsstart", "_srsend", "_srsctorsstart", "_srsctorsend", "D_8EC91C", "auth_dat", "qsort_translate_table"}
+# Stand-in classes that make the old compiler write a destructor or a type's name where the PS2 executable has them. Here the real classes bring their own, and the
+# linker could take the tables of virtual functions of these instead.
+PS2_ONLY = re.compile(r"src/main/(dtorstub|typeinfo)\d\.cpp")
+NOT_HERE = {"VIRInit", "VIBbInit", "VIRFan", "VIBbRender", "VIRMaterial", "VIRStrip", "VIRStrip2", "VIRStrip3", "VIRStrip4", "VIRStrip5", "VIRStrip6", "_gp", "_start", "_srsstart", "_srsend", "_srsctorsstart", "_srsctorsend", "D_8EC91C", "auth_dat", "qsort_translate_table"}
 
 
 # the game's own C library for the math (newlib, two versions as in the original): another library differs in the last digit, and prices with it
@@ -72,7 +75,7 @@ def main():
     name, *own = sys.argv[1:]
     (OUT / "obj").mkdir(parents=True, exist_ok=True)
     game = [f for f in subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "src/main", "src/engine", "src/runtime"], cwd=ROOT, capture_output=True, text=True).stdout.split()
-            if f.endswith((".cpp", ".c")) and not check.service(f) and not f.startswith("src/runtime/ee_")]
+            if f.endswith((".cpp", ".c")) and not check.service(f) and not f.startswith("src/runtime/ee_") and not PS2_ONLY.fullmatch(f)]
     math, renamed = math_library()
     plain = [x for x in renamed if re.fullmatch(r"-D(acos|asin|atan2|atan|sin|cos|tan|floor|ceil|fmod|exp|pow|sqrt|log|log10)f?=.*", x)]
     # and what else of the C library gives another result here: other random numbers, another order of equals, numbers in texts (platform/library.cpp)
@@ -90,9 +93,10 @@ def main():
         sys.exit("\n".join(errors[:5])[:4000])
     built = sum(n for _, n, _ in done)
     library, objects = OUT / "libgame.a", [o for o, _, _ in done]
-    if built or not library.exists():
+    contents = "\n".join(str(o) for o in objects[:len(math) + len(game)])
+    if built or not library.exists() or (OUT / "game.list").read_text() != contents:
         library.unlink(missing_ok=True)
-        (OUT / "game.list").write_text("\n".join(str(o) for o in objects[:len(math) + len(game)]))
+        (OUT / "game.list").write_text(contents)
         subprocess.run(["libtool", "-static", "-o", str(library), "-filelist", str(OUT / "game.list")], capture_output=True, check=True)
     stubs = OUT / (name + "_missing.s")
     stubs.write_text("")
@@ -117,9 +121,11 @@ def main():
             link += ["-Wl,-u," + a, f"-Wl,-alias,{a},{b}"]
         names = [n for n in names if n not in {b for _, b in same}]
         functions = set(re.findall(r"(?m)^(\S+) = 0x\w+; // type:func", (ROOT / "config" / "symbol_addrs.txt").read_text(errors="replace")))
-        data = [n for n in names if not n.startswith("__Z") and n.lstrip("_") not in {f.lstrip("_") for f in functions} and n.removeprefix("_") not in NOT_HERE and n not in NOT_HERE]
+        plainly = dict(zip(raw, plain))
+        data = [n for n in names if (("(" not in plainly[n]) if n.startswith("__Z") else n.lstrip("_") not in {f.lstrip("_") for f in functions} and n.removeprefix("_") not in NOT_HERE and n not in NOT_HERE)]
         if data:
-            print("variables without a home:", " ".join(data))
+            (OUT / name).unlink(missing_ok=True)
+            sys.exit("variables without a home: " + " ".join(data))
         stubs.write_text(".text\n" + "".join(f'.globl "{n}"\n.p2align 2\n"{n}":\n    adrp x0, name{i}@PAGE\n    add x0, x0, name{i}@PAGEOFF\n    b _missingFunction\n' for i, n in enumerate(names))
                          + ".cstring\n" + "".join(f'name{i}: .asciz "{b}"\n' for i, b in enumerate(x for x, y in zip(plain, raw) if y in names)))
         r = subprocess.run(link, capture_output=True, text=True)

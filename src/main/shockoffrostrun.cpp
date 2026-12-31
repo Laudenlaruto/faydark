@@ -23,7 +23,7 @@ extern ParticleDef shockoffrostParticle3;
 inline FrostShard::FrostShard(Point3 at, short h, int rank, GameObject *caster, Skill *sk, GameObject *tg) : Projectile(at, caster, 0)
 {
     if (caster)
-        listOnewayLink(&source, (ListHead *)caster, caster);
+        listOnewayLink(&source, LINKS(caster), caster);
     this->rank = rank;
     heading = h;
     vel = Point3(icos(heading) * 350.0f, isin(heading) * 350.0f, 0.0f);

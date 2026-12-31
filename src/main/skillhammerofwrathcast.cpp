@@ -10,7 +10,7 @@ inline SpellHammerOfWrath::SpellHammerOfWrath(int r, Creature *c, Skill *s, Game
     ListHead *v = &victims;
     v->first = 0;
     if (target)
-        listOnewayLink(v, (ListHead *)target, target);
+        listOnewayLink(v, LINKS(target), target);
 }
 
 // Flashes the caster gold, drops a shaft of light and a light, and sends a hammer down.

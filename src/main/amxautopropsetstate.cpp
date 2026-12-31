@@ -87,12 +87,12 @@ int amxParticleMorph(__amx *amx, int *params)
         int *addrA;
         char padA[0xC];
         GameObject *oa;
-        char padA2[0x7FC];
+        char padA2[0x1FF * sizeof(GameObject *)];
         char b[0xA0];
         int *addrB;
         char padB[0xC];
         GameObject *ob;
-        char padB2[0x7FC];
+        char padB2[0x1FF * sizeof(GameObject *)];
     } l;
     Creature *from = 0;
     Creature *to = 0;

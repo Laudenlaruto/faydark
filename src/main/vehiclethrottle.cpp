@@ -57,9 +57,14 @@ void Vehicle::doThrottle()
             reverse = 0;
         if (!held && speed < 1.0f)
             reverse = 0;
+#ifdef FAYDARK_PC              // without a driver the original looks in front of the tables, and finds the button pressed there
+        if (waiting == 0 && gameControlPaused == 0
+            && (dd == -1 || ((player[dd].creature == 0 || (player[dd].creature->flags & 0x400000) == 0) && (pad[dd].buttons & 0x40)))) {
+#else
         if (waiting == 0 && gameControlPaused == 0
             && (player[dd].creature == 0 || (player[dd].creature->flags & 0x400000) == 0)
             && (pad[dd].buttons & 0x40)) {
+#endif
             if (speed < 4.0f)
                 reverse = 0;
             else

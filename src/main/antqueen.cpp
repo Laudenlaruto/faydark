@@ -363,7 +363,7 @@ AntWave::AntWave(GameObject *owner, Point3 pos, short h, int duration) : Creatur
     f3C4 = stunStart + duration;
     radius = owner->radius + 10.0f;
     flags |= 1;
-    listOnewayLink(&target, (ListHead *)owner, owner);
+    listOnewayLink(&target, LINKS(owner), owner);
     objectAddToRunList(this);
 }
 

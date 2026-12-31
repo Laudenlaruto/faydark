@@ -10,7 +10,7 @@ extern unsigned int syncRandState;
 SpellDiseaseEffect::SpellDiseaseEffect(int seconds, int r, Creature *c, GameObject *target, Skill *skill) : Spell(r, c, 0)
 {
     if (target)
-        listOnewayLink(&owner, (ListHead *)target, target);
+        listOnewayLink(&owner, LINKS(target), target);
     this->seconds = seconds;
     endFrame = frameNm + seconds * 0x3C;
     victim = c;

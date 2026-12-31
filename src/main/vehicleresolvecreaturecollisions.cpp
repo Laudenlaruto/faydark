@@ -85,7 +85,7 @@ void Vehicle::resolveCreatureCollisions()
                         break;
                 if (n)
                     continue;
-                listOnewayLink(&hitList, (ListHead *)found[j], found[j]);
+                listOnewayLink(&hitList, LINKS(found[j]), found[j]);
                 if (found[j]->flags & 0x200)
                     continue;
                 if (__builtin_fabsf(dist) > 0.001f) {

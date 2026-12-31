@@ -16,7 +16,7 @@ void *blockAlloc(int size);
 inline SpellSummonSkeleton::SpellSummonSkeleton(int rank, Creature *c, Skill *skill, Creature *minion) : Spell(rank, c, skill)
 {
     if (minion)
-        listOnewayLink(&skeleton, (ListHead *)minion, minion);
+        listOnewayLink(&skeleton, LINKS(minion), minion);
 }
 
 inline int randomNumber()

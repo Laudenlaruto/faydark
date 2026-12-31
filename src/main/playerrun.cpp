@@ -1233,7 +1233,7 @@ void Player::msg_run()
                 if (dot(dir, facing) < 0.0f)
                     continue;
                 if (me->animSet == 2 && (signed char)blowCount == 3)
-                    listOnewayLink(&sweepTargets, (ListHead *)o, o);
+                    listOnewayLink(&sweepTargets, LINKS(o), o);
                 float straight = dot(dir, facing);
                 if (straight < 0.5f)
                     continue;
@@ -1248,7 +1248,7 @@ void Player::msg_run()
             }
             listDestroy(&enemies);
             if (best != -1)
-                listOnewayLink(&enemies, (ListHead *)found[best], found[best]);
+                listOnewayLink(&enemies, LINKS(found[best]), found[best]);
         }
         if (enemies.first && (float)(frameNm - actionFrame) <= 29.639998f) {
             GameObject *o = firstEnemy();

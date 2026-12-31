@@ -8,5 +8,5 @@
 SpellSummonSkeleton::SpellSummonSkeleton(int r, Creature *c, Skill *s, Creature *minion) : Spell(r, c, s)
 {
     if (minion)
-        listOnewayLink(&skeleton, (ListHead *)minion, minion);
+        listOnewayLink(&skeleton, LINKS(minion), minion);
 }

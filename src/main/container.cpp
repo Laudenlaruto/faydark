@@ -1021,7 +1021,7 @@ FireTrail::FireTrail(Point3 pos, Point3 dir, int kind, GameObject *owner, float 
 {
     flags |= 0x421A;
     if (owner)
-        listOnewayLink(&this->owner, (ListHead *)owner, owner);
+        listOnewayLink(&this->owner, LINKS(owner), owner);
     radius = 12.0f;
     height = 12.0f;
     if (this->owner.first && (((GameObject *)this->owner.first->object)->flags & 0x40)) {
@@ -1040,7 +1040,7 @@ UnholyAura::UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader 
 {
     flags |= 0x4001;
     if (owner)
-        listOnewayLink(&this->owner, (ListHead *)owner, owner);
+        listOnewayLink(&this->owner, LINKS(owner), owner);
     objectAddToRunList(this);
     startFrame = frameNm;
     fading = -1;

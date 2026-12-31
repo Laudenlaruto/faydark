@@ -236,7 +236,7 @@ Catapult::Catapult(Point3 pos, short heading, char **tags) : GameObject(pos, cat
                             b->radius = r + 8.0f;
                         else
                             b->radius = r;
-                        listOnewayLink(&targets,(ListHead *)b, b);
+                        listOnewayLink(&targets,LINKS(b), b);
                     }
                 }
             }

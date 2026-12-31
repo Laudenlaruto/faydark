@@ -62,7 +62,7 @@ GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Cr
     rank = n;
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "hit_chnmail_bludg_hvy.anm"), (GameObject *)caster, 1.0f);
     if (caster)
-        listOnewayLink(&source, (ListHead *)caster, caster);
+        listOnewayLink(&source, LINKS(caster), caster);
     glowRadius = 108.0f;
     frame = 0;
     float depth;

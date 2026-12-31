@@ -378,7 +378,7 @@ int Orc::joinCommander()
     Orc *c = findCommander();
     ListHead *mine = &list468;
     if (c) {
-        listOnewayLink(mine, (ListHead *)c, c);
+        listOnewayLink(mine, LINKS(c), c);
         ((Orc *)mine->first->object)->f46C++;
         return 1;
     }
@@ -663,7 +663,7 @@ void Orc::addCommander()
 {
     for (int i = 0; i < 20; i++) {
         if (!m_commanderList[i].first) {
-            listOnewayLink(&m_commanderList[i], (ListHead *)this, this);
+            listOnewayLink(&m_commanderList[i], LINKS(this), this);
             break;
         }
     }

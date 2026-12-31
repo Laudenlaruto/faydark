@@ -52,9 +52,9 @@ struct EqEntry {                // 8 bytes; an item takes two: its texture, then
     short size;                 // 0x02: in 2 KB units
     int offset;                 // 0x04: where the piece starts in the cache file, in 2 KB units
 };
-struct EqGroup {                // 0xC bytes
-    EqEntry *entries;           // 0x00
-    char *name;                 // 0x04
+struct EqGroup {                // 0xC bytes, as in eqcache.hdr
+    FILE_POINTER(EqEntry) entries;  // 0x00
+    FILE_POINTER(char) name;    // 0x04
     int count;                  // 0x08
 };
 extern EqGroup *eqGroup;

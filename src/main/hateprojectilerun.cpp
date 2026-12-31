@@ -121,9 +121,9 @@ void HateProjectile::msg_run()
                         if (found[i] == this || found[i] == hit)
                             continue;
                     }
-                    listOnewayLink(&candidates, (ListHead *)found[i], found[i]);
+                    listOnewayLink(&candidates, LINKS(found[i]), found[i]);
                 }
-                listOnewayLink(&candidates, (ListHead *)hit, hit);
+                listOnewayLink(&candidates, LINKS(hit), hit);
                 this->range = 3600.0f;
                 chainCount = 0;
                 buildShockChainList(&hit->pos);

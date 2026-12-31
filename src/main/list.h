@@ -24,8 +24,22 @@ struct ListHead {
     ~ListHead() { listDestroy(this); }  // ~GameObject and ~Creature end in one listDestroy per member
 };
 
+// The first list of an object, which the lists of others are linked to. It is the first member; but the table of virtual functions lies at the end of an
+// object on the PS2 and at its start on a PC, where a cast would give that.
+#ifdef FAYDARK_PC
+class GameObject;
+template <class T> struct FirstList;        // gameobjectbase.h
+template <class T> inline ListHead *LINKS(T *o) { return FirstList<T>::of(o); }
+#else
+#define LINKS(o) (ListHead *)o
+#endif
+
 struct ListObject {
+#ifdef FAYDARK_PC
+    char pad00[0x20];           // checked in gameobjectbase.h
+#else
     char pad00[0xC];
+#endif
     unsigned flags;             // 0x0C
 };
 

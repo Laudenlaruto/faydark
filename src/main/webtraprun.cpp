@@ -34,7 +34,7 @@ void WebTrap::msg_run()
                 f4C = 1;
                 f60 = pos + way * t;
                 f98 = 4;
-                listOnewayLink(&f88, (ListHead *)hit, hit);
+                listOnewayLink(&f88, LINKS(hit), hit);
                 hit = 0;
             }
             from = from + way * t;

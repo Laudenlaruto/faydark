@@ -292,7 +292,7 @@ LightEffect::LightEffect(Point3 pos, float r, float g, float b, float a, float r
 {
     flags |= 3;
     if (owner)
-        listOnewayLink(&follows, (ListHead *)owner, owner);
+        listOnewayLink(&follows, LINKS(owner), owner);
     int frames = 1;
     int wanted = (int)(seconds * 60.0f);
     if (wanted > 0)
@@ -1043,7 +1043,7 @@ void fxUpdateDust(int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1
 LooseFire::LooseFire(Point3 pos, GameObject *owner) : GameObject(pos, 0, 0)
 {
     if (owner)
-        listOnewayLink(&this->owner, (ListHead *)owner, owner);
+        listOnewayLink(&this->owner, LINKS(owner), owner);
     endFrame = frameNm + 120;
     addEffect(5, this->pos);
     objectAddToRunList(this);
@@ -1090,7 +1090,7 @@ poisonGasSpell::poisonGasSpell(Point3 pos, int delay, int a, int b, GameObject *
     f68 = b;
     poison = c;
     if (owner)
-        listOnewayLink(&this->owner, (ListHead *)owner, owner);
+        listOnewayLink(&this->owner, LINKS(owner), owner);
     if (strength < 10)
         strength = 10;
     flags |= 3;
@@ -2351,7 +2351,7 @@ FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, 
     f58 = 1.0f;
     f5C = count;
     f60 = dir * 0.016666666f;
-    listOnewayLink(&f6C, (ListHead *)owner, owner);
+    listOnewayLink(&f6C, LINKS(owner), owner);
     objectAddToRunList(this);
 }
 
@@ -2379,6 +2379,6 @@ RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int damage,
     sound = -1;
     if (snd)
         sound = soundPlaySequence(snd, this, 1.0f);
-    listOnewayLink(&this->owner, (ListHead *)owner, owner);
+    listOnewayLink(&this->owner, LINKS(owner), owner);
     objectAddToRunList(this);
 }

@@ -214,7 +214,7 @@ void Vehicle::msg_collision(GameObject *o)
 {
     if ((o->flags & 0x40) && ((Player *)o)->vehicle)
         return;
-    listOnewayLink(&hitList, (ListHead *)o, o);
+    listOnewayLink(&hitList, LINKS(o), o);
 }
 
 int Vehicle::isPassenger(int key)

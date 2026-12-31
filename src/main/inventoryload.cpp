@@ -397,7 +397,11 @@ void inventoryRun(int p)
             return;
         if (inventory[p].player == btn)
             return;
+#ifdef FAYDARK_PC
+CharInfo *g = (CharInfo *)&player[btn].charClass;
+#else
 CharInfo *g = &((PlayerView *)&player[btn])->info;
+#endif
 if (g->level > g->takenLevel)
             return msgInventoryExit(p, btn, 1);
         else

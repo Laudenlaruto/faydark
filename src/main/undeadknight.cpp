@@ -8,7 +8,7 @@ void UndeadKnight::setHorse(Nightmare *horse)
 {
     ListHead *list = &this->horse;
     listDestroy(list);
-    listOnewayLink(list, (ListHead *)horse, horse);
+    listOnewayLink(list, LINKS(horse), horse);
     flags |= 1;
 }
 
@@ -252,7 +252,7 @@ void UndeadKnight::setState(int newState)
         UndeadKnightClone *c = new (blockAlloc(0xA90)) UndeadKnightClone(at, h, 0);
         if (c) {
             c->flags |= 2;
-            listOnewayLink(&f3C4, (ListHead *)c, c);
+            listOnewayLink(&f3C4, LINKS(c), c);
         }
         animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 0.1f, 0x808);

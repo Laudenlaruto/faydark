@@ -40,7 +40,7 @@ void MissileWeapon::msg_collision(GameObject *other)
         if (other->flags & 0x1000000)
             return;
         if (kind == 0) {
-            listOnewayLink(&stuckIn, (ListHead *)other, other);
+            listOnewayLink(&stuckIn, LINKS(other), other);
             shadowBall = findClosestShadowBall(other);
             if (shadowBall && typeid(*other) != typeid(Skeleton)) {
                 _modelHeader *model = other->getModel();

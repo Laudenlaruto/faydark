@@ -100,20 +100,6 @@ PLAIN(void *, memset, "_Z6memsetPvim", (void *a, int b, unsigned long n), memset
 PLAIN(int, strcmp, "_Z6strcmpPKcS0_", (const char *a, const char *b), strcmp(a, b))
 PLAIN(char *, strcpy, "_Z6strcpyPcPKc", (char *a, const char *b), strcpy(a, b))
 
-// The PS2 has an instruction for sqrtf; it rounds to nearest whatever the rest does (as PCSX2 has it).
-extern "C" float ps2_sqrtf(float x)
-{
-#if defined(__aarch64__)
-    unsigned long long before;
-    __asm__ volatile("mrs %0, fpcr" : "=r"(before));
-    unsigned long long nearest = before & ~(3ull << 22);
-    __asm__ volatile("msr fpcr, %1\n\tisb\n\tfsqrt %s0, %s0\n\tmsr fpcr, %2\n\tisb" : "+w"(x) : "r"(nearest), "r"(before));
-    return x;
-#else
-    return __builtin_sqrtf(x);
-#endif
-}
-
 #if defined(__aarch64__)
 PS2Numbers::PS2Numbers()
 {

@@ -106,7 +106,7 @@ beetleProjectile::beetleProjectile(Point3 at, Point3 dir, int h, Creature *owner
     : MissileWeapon(0, 0, 0, at, dir, h, owner, 0, 0, a, b, c, d, e, 4, 0)
 {
     if (owner)
-        listOnewayLink(&f1C4, (ListHead *)owner, owner);
+        listOnewayLink(&f1C4, LINKS(owner), owner);
     f1C8 = hdr;
 }
 

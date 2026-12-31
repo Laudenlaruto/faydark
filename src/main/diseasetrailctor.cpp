@@ -11,7 +11,7 @@ DiseaseTrail::DiseaseTrail(int r, Point3 p, Point3 dir, GameObject *owner, Skill
 {
     flags |= 0x4421F;
     if (owner)
-        listOnewayLink(&source, (ListHead *)owner, owner);
+        listOnewayLink(&source, LINKS(owner), owner);
     skill = s;
     rank = r;
     pos = p;

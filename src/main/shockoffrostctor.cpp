@@ -18,7 +18,7 @@ ShockOfFrost::ShockOfFrost(Point3 at, short h, int r, GameObject *caster, Skill 
       light(at, 0, 128, 255, 150, 105.0f, 0.800999f)
 {
     if (caster)
-        listOnewayLink(&source, (ListHead *)caster, caster);
+        listOnewayLink(&source, LINKS(caster), caster);
     rank = r;
     heading = h;
     vel = Point3(icos(heading) * 350.0f, isin(heading) * 350.0f, 0.0f);

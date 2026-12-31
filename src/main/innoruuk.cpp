@@ -64,7 +64,7 @@ HateBeam::HateBeam(int a, Point3 from, Point3 to, Creature *target, Skill *skill
     f_A8 = a;
     flags |= 0x421B;
     if (target)
-        listOnewayLink(&segments, (ListHead *)target, target);
+        listOnewayLink(&segments, LINKS(target), target);
     this->skill = skill;
     endFrame = frameNm + 180;
     objectAddToRunList(this);
@@ -120,7 +120,7 @@ HateProjectile::HateProjectile(Point3 pos, short h, GameObject *parent, Skill *s
     radius = 24.0f;
     f180 = a;
     if (parent)
-        listOnewayLink(&hits, (ListHead *)parent, parent);
+        listOnewayLink(&hits, LINKS(parent), parent);
     f5C = 350;
     maxChain = 4;
     f181 = 0;

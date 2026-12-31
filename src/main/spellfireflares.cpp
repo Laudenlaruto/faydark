@@ -72,7 +72,7 @@ SpellFireFlares::SpellFireFlares(int r, Creature *c, Point3 at, Skill *s) : Spel
         off += at;
         FireFlare *f = new (blockAlloc(sizeof(FireFlare))) FireFlare(off, power, thrower, flareSkill, a);
         if (f)
-            listOnewayLink(&flares, (ListHead *)f, f);
+            listOnewayLink(&flares, LINKS(f), f);
     }
     sound = soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_ew_flares.anm"), caster->pos, 1.0f);
     soundMakePersistant(sound);

@@ -28,7 +28,7 @@ void MummySnake::msg_run()
     if (!prey.first || (((GameObject *)prey.first->object)->flags & 8)) {
         int near = getClosestLivingPlayer(pos, 1000.0f);
         if (near != -1 && player[near].creature)
-            listOnewayLink(&prey, (ListHead *)player[near].creature, player[near].creature);
+            listOnewayLink(&prey, LINKS((GameObject *)player[near].creature), player[near].creature);
     }
     if (!prey.first) {
         f54 += 150;

@@ -8,7 +8,7 @@ void objectAddToRunList(GameObject *o);
 DiseaseCloud::DiseaseCloud(Point3 at, int a, GameObject *from) : GameObject(at, 0, 0)
 {
     if (from)
-        listOnewayLink(&owner, (ListHead *)from, from);
+        listOnewayLink(&owner, LINKS(from), from);
     endFrame = frameNm + 0xF0;
     amount = a;
     size = 0x30;

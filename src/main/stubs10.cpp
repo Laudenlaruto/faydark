@@ -161,9 +161,15 @@ void texturePackDown()
 
 void *objectFindObject(char *name)
 {
+#ifdef FAYDARK_PC
+    GameObject *o[2];           // one object and the 0 behind it, for which the original has no room
+    objectFindObject(name, o, 2);
+    return o[0];
+#else
     GameObject *o;
     objectFindObject(name, &o, 2);
     return o;
+#endif
 }
 
 void enginePrintTasks()

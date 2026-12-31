@@ -1015,11 +1015,19 @@ void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float 
     char real[0x50];
     for (;;) {
         while (*fmt != '%') {
+#ifdef FAYDARK_PC              // the original looks for the end only behind the character it copies, and runs past it after a conversion
+            if (!*fmt) {
+                *dst = 0;
+                return;
+            }
+            *dst++ = *fmt++;
+#else
             *dst++ = *fmt++;
             if (!*fmt) {
                 *dst = 0;
                 return;
             }
+#endif
         }
         if (fmt[1] == '%')
             *dst++ = '%';

@@ -37,7 +37,7 @@ void Critter::msg_collision(GameObject *other)
         if (!anim428)
             return;
         if (other)
-            listOnewayLink(&enemies, (ListHead *)other, other);
+            listOnewayLink(&enemies, LINKS(other), other);
         setState(7);
     }
 }

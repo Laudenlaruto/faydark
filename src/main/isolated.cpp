@@ -446,7 +446,7 @@ void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, i
     ParticleDefHead save = *(ParticleDefHead *)def;
     setParticleDef(def, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
     if (def->descNm != -1) {
-        if (memcmp(&save, def, 0x50) != 0)
+        if (memcmp(&save, def, sizeof(save)) != 0)
             descList[def->descNm] = *(ParticleDesc *)&def->u0;
     }
 }

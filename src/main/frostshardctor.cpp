@@ -15,7 +15,7 @@ FrostShard::FrostShard(Point3 at, short h, int r, GameObject *caster, Skill *sk,
     : Projectile(at, caster, 0)
 {
     if (caster)
-        listOnewayLink(&source, (ListHead *)caster, caster);
+        listOnewayLink(&source, LINKS(caster), caster);
     rank = r;
     heading = h;
     vel = Point3(icos(heading) * 350.0f, isin(heading) * 350.0f, 0.0f);

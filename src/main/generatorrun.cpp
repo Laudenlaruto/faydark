@@ -55,7 +55,7 @@ void Generator::msg_run()
                 GameObject *o = objectCreateByName(spawnName, pos, heading, 0);
                 if (o && (o->flags & 0x20)) {
                     ((Creature *)o)->flags64 |= 0x1000000;
-                    listOnewayLink(&spawned, (ListHead *)o, o);
+                    listOnewayLink(&spawned, LINKS(o), o);
                 }
                 saved++;
             }

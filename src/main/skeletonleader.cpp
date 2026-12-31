@@ -45,8 +45,8 @@ void Skeleton::findLeader()
         }
     }
     if (leader) {
-        listOnewayLink(&leader->f3C4, (ListHead *)this, this);
-        listOnewayLink(&f3C0, (ListHead *)leader, leader);
+        listOnewayLink(&leader->f3C4, LINKS(this), this);
+        listOnewayLink(&f3C0, LINKS(leader), leader);
     }
 }
 

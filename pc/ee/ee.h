@@ -18,6 +18,9 @@ struct EE {
     float f[32];
     bool cond;
     float vf[32][4], acc[4], q;
+    float vuData[256][4];       // VU0: its memory, integer registers and the constant I
+    uint32_t vi[16];
+    float vuI;
     uint32_t pc, last;
     uint64_t steps;
     const char *error;          // why the last call stopped, or 0
@@ -39,6 +42,7 @@ private:
     std::unordered_map<uint32_t, std::function<void(EE &)>> hooks;
     void step(uint32_t op, uint32_t &next, bool &skip);
     void vu(uint32_t op);
+    void micro(uint32_t at);    // a program on the VU0: the ones the game loads with loadVU0Program, as far as the bones need
     void stop(const char *why) { if (!error) error = why; }
 };
 #endif

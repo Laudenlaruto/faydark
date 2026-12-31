@@ -26,7 +26,7 @@ SpellConvertEnemy::SpellConvertEnemy(int r, Creature *c, Skill *s) : Spell(r, c,
     for (ListNode *node = found.first; node && n < max; node = node->next) {
         Creature *v = (Creature *)node->object;
         if (!(v->flags & 0x01000000) && !isBoss((GameObject *)v) && v->flash.charmTime <= 0.0f) {
-            listOnewayLink(&victims, (ListHead *)v, v);
+            listOnewayLink(&victims, LINKS(v), v);
             particles[n++] = P_CreateParticleSystem();
         }
     }

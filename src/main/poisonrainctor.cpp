@@ -14,7 +14,7 @@ PoisonRain::PoisonRain(int r, GameObject *owner, Point3 at, Skill *sk, Animation
     flags |= 0x421B;
     rank = r;
     skill = sk;
-    listOnewayLink(&source, (ListHead *)owner, owner);
+    listOnewayLink(&source, LINKS(owner), owner);
     reach = skill->evaluateRampAtRank(1, rank, &source) * 12;
     if ((owner->flags & 0x20) && !(owner->flags & 0x40))
         start = (int)(frameNm + 40.499997f);

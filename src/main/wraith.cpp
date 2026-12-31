@@ -33,7 +33,7 @@ Wraith::Wraith(Point3 pos, short h, char **tags) : Creature(pos, h, wraithResour
     objectAddToSlowRunList(this);
     setAnimEventFlags(3, ev, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(5, 0.4f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    listOnewayLink(&s_rWraithList[s_wraithCount], (ListHead *)this, this);
+    listOnewayLink(&s_rWraithList[s_wraithCount], LINKS(this), this);
     s_wraithCount++;
     finishConstruction();
 }

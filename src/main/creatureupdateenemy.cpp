@@ -71,5 +71,5 @@ void Creature::updateEnemy()
         enemies.first = 0;
     }
     if (enemy && !enemies.first)
-        listOnewayLink(&enemies, (ListHead *)enemy, enemy);
+        listOnewayLink(&enemies, LINKS(enemy), enemy);
 }

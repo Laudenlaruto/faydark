@@ -24,6 +24,19 @@ extern "C" float ps2_fdiv(float a, float b)
     }
     return r;
 }
+
+// The square root is rounded to nearest, too, and of a number below zero it is that of the number without its sign.
+extern "C" float ps2_sqrtf(float x)
+{
+    uint64_t before;
+    __asm__ volatile("mrs %0, fpcr" : "=r"(before));
+    if (!(before >> 22 & 3))
+        return __builtin_sqrtf(x);
+    __asm__ volatile("msr fpcr, %0" : : "r"((before & ~(3ull << 22)) | 1ull << 24));
+    __asm__ volatile("fabs %s0, %s0\n\tfsqrt %s0, %s0" : "+w"(x));
+    __asm__ volatile("msr fpcr, %0" : : "r"(before));
+    return x;
+}
 #else
 #error "numbers.cpp: this processor's way of rounding is not written yet"
 #endif

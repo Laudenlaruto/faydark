@@ -239,9 +239,17 @@ int JumpGate::msg_load(char *buf)
     buf++;
     a = ((signed char *)buf)[-1];
     buf++;
+#ifdef FAYDARK_PC
+    f4D = a;
+#else
     ((signed char *)this)[0x4D] = a;
+#endif
     b = ((signed char *)buf)[-1];
+#ifdef FAYDARK_PC
+    f4E = b;
+#else
     ((signed char *)this)[0x4E] = b;
+#endif
     if (b != 0) {
         lightActivate(&light);
         animAdd(&anim, (AnimationHeader *)lumpFindResource((char *)f90, "jumpgate_idle.anm"), 3);

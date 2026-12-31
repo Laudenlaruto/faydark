@@ -415,7 +415,7 @@ void Innoruuk::msg_run()
             modelGetCharAttachmentMatrix((_modelHeader *)innoruukResourceMap[1].anim, pos, heading, &animation, 0, &mat, speedScale);
             PhProp *p = new (blockAlloc(sizeof(PhProp))) PhProp(Point3(0.0f, 0.0f, 0.0f), &mat, "innoruuk.lmp", "hammer.vif", "hammer.tex", 1, 0xC001, 0, speedScale);
             if (p)
-                listOnewayLink(&droppedHammer, (ListHead *)p, p);
+                listOnewayLink(&droppedHammer, LINKS(p), p);
         }
         if (!(animation.status & 0x10))
             setState(0);

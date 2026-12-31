@@ -206,7 +206,7 @@ void executeAction(Action *a)
             listDestroy(list);
             if (a->args[0] >= 0) {
                 GameObject *foe = actor[a->args[0]].object;
-                listOnewayLink(list, (ListHead *)foe, foe);
+                listOnewayLink(list, LINKS(foe), foe);
                 obj->setState(3);
             }
         }

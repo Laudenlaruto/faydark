@@ -80,22 +80,77 @@ static inline unsigned unpackCode(int addr, int num, int vn, int vl, int flg)
     return code;
 }
 
+#ifdef FAYDARK_PC
+// What the program loadVU0Program does (entries 0x10 and 0x20). The matrices of a bone and of all above it lie on a stack, three rows each: a bone finds
+// its parent's at `parent` and puts its own behind that. The order of the additions is the original's, and with it the last bit.
+static float boneStack[256][4];
+static int boneRows[3][4];
+
+static void startBones()
+{
+    for (int k = 0; k < 3; k++)
+        for (int i = 0; i < 4; i++)
+            boneStack[k][i] = i == k ? 1.0f : 0.0f;
+}
+
+static void startBone(BonePlace *place, long *offset, int parent)
+{
+    const float *q = (const float *)place, *pos = q + 4;
+    float a[4], b[4], c[4];                         // the rotation times twice its x, y and z
+    for (int i = 0; i < 4; i++) {
+        a[i] = q[i] * (q[0] + q[0]);
+        b[i] = q[i] * (q[1] + q[1]);
+        c[i] = q[i] * (q[2] + q[2]);
+    }
+    float m[3][4] = {{1.0f - b[1], 0.0f + b[0], 0.0f + c[0], pos[0]}, {b[0] + c[3], 1.0f - a[0], 0.0f + c[1], pos[1]}, {c[0] - b[3], c[1] + a[3], 1.0f - a[0], pos[2]}};
+    m[0][0] -= c[2];
+    m[0][1] -= c[3];
+    m[0][2] += b[3];
+    m[1][1] -= c[2];
+    m[1][2] -= a[3];
+    m[2][2] -= b[1];
+    short at[4];
+    memcpy(at, offset, sizeof at);                  // the bone's offset in 64ths
+    for (int k = 0; k < 3; k++) {
+        const float *up = boneStack[(parent + k) & 255];
+        float row[4];
+        for (int i = 0; i < 4; i++) {
+            row[i] = m[0][i] * up[0];
+            row[i] += m[1][i] * up[1];
+            row[i] += m[2][i] * up[2];
+            row[i] += (i == 3 ? 1.0f : 0.0f) * up[3];
+        }
+        float w = at[0] / 64.0f * row[0];
+        w += at[1] / 64.0f * row[1];
+        w += at[2] / 64.0f * row[2];
+        w += row[3];
+        for (int i = 0; i < 3; i++)
+            boneRows[k][i] = (int)(row[i] * 4096.0f);
+        boneRows[k][3] = (int)(w * 4.0f * 16.0f);
+        memcpy(boneStack[(parent + 3 + k) & 255], row, sizeof row);
+    }
+}
+
+static void readBone(short (*rows)[4])
+{
+    for (int k = 0; k < 3; k++)
+        for (int i = 0; i < 4; i++)
+            rows[k][i] = (short)boneRows[k][i];
+}
+#else
 // Starts the VU program that puts a bone into the space of its parent: %0 is the bone's four shorts of offset, taken as one long.
 static inline void startBone(BonePlace *place, long *offset, int parent)
 {
-#ifndef FAYDARK_PC              // PC64: the bone is put into the space of its parent by a VU program
     asm volatile("ld %0,0(%0)\n\tlqc2 $vf5,0(%1)\n\tpextlh %0,%0,$0\n\tlqc2 $vf12,16(%1)\n\tpsraw %0,%0,10\n\tqmtc2 %0,$vf10\n\tctc2 %2,$vi1\n\tvcallms 0x20" : "+r" (offset) : "r" (place), "r" (parent));
-#endif
 }
 
 // Reads the three rows of the bone's matrix from the VU, each packed to four shorts.
 static inline void readBone(short (*rows)[4])
 {
     long row = 0;
-#ifndef FAYDARK_PC              // PC64: the matrix comes from the VU
     asm volatile("qmfc2.i %0,$vf25\n\tppach %0,$0,%0\n\tsd %0,0(%1)\n\tqmfc2.i %0,$vf26\n\tppach %0,$0,%0\n\tsd %0,8(%1)\n\tqmfc2.i %0,$vf27\n\tppach %0,$0,%0\n\tsd %0,16(%1)" : "+r" (row) : "r" (rows));
-#endif
 }
+#endif
 
 // Works out the pose of `a`: the topmost slot that covers all bones gives the start, the slots above it are blended in by their weights, and the
 // VU turns the places of the bones into the matrices of the model. With `all` nothing happens (current = 0) when every pose was used in the last
@@ -210,7 +265,9 @@ void evaluateAnimation(AnimationState *a, bool all)
     pk.cur = (unsigned *)glistp;
     pose->unpack = unpackCode(0, bones * 3 + 1, 3, 1, 1);
     pose->bones = bones;
-#ifndef FAYDARK_PC              // PC64: starts a VU program, as startBone does
+#ifdef FAYDARK_PC
+    startBones();
+#else
     asm volatile("vcallms 0x10");
 #endif
     int n = 0;

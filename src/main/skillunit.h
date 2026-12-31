@@ -3,8 +3,13 @@
 // skill.h includes this for skill.cpp only.
 #include "item.h"
 
+#ifdef FAYDARK_PC              // GameObject and __listNode with 8-byte pointers
+struct RampObject { char pad[0x20]; unsigned int flags; };
+struct RampNode { char pad[0x18]; RampObject *object; };
+#else
 struct RampObject { char pad[0xC]; unsigned int flags; };
 struct RampNode { char pad[0xC]; RampObject *object; };
+#endif
 void ustrcpy(unsigned short *dst, unsigned short *src);
 void *lumpFindResource(char *lump, char *tex);
 

@@ -6,9 +6,12 @@ The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start
 - `mathtest/`: the engine's math (`src/engine/vi{matrix,quat,vect,bbox,plane}*.cpp`, 199 functions) built for this machine and compared with the reference on random input.
 - `engine/`: what replaces the PS2's assembly.
 - `platform/`: what stands between the game and this machine: the start of the game's memory, small library functions, the PS2's way of calculating, a report when the program crashes.
+  `silent.cpp` stands in for the chips that the port does not have yet: it takes what the game gives them and does nothing (graphics come in stage 3, sound in stage 4).
   `disc.cpp` is the drive: it reads the image of the disc, both layers. All files come through it, so this is where files of a mod will take the place of the disc's.
 - `disctest/`: the game's memory manager under load, and every file of the disc read with the game's own functions, compared with a separate reading of the image.
 - `leveltest/`: the worlds of all levels, set up here and by the PS2's instructions, compared word by word (a pointer is the same when it points to the same place).
+- `objecttest/`: every level loaded as the game does it (`gameLoadWorld`: world, scripts, objects) here and by the PS2's instructions. Every object must have the same class, name,
+  place, tags, state of its random numbers; and every creature the same bones in three poses.
 - `itemtest/`: items made by the game's code here and by the PS2's own instructions in `ee/`, from the same random numbers; every field must be the same.
 - `data/`: the game's own data (item tables, resource lists, texts...), read from the player's copy of the executable when the port starts. The project holds only
   the description: `gen.py` (runs where the PS2 build runs) compiles every source file with debug information, takes the type of each variable that no C file defines, and writes its
@@ -52,6 +55,11 @@ pc/link.py leveltest pc/leveltest/main.cpp pc/leveltest/level_game.cpp
 pc/leveltest/run.sh "path/to/the image.iso"                          # all worlds against the PS2's instructions; RANDOM_LEVEL=7 for other random levels
 ```
 
+```bash
+pc/link.py objecttest pc/objecttest/main.cpp pc/objecttest/objects_game.cpp
+pc/objecttest/run.sh "path/to/the image.iso" 1234                    # all levels in half a minute; another number, other random levels and monsters
+```
+
 The game's memory: its heap (`gameHeap`) and its pools of objects (`dataBlock`, blocks twice as large as on the PS2, since pointers are) are part of the program, as everything else that the
 game's 4-byte pointers have to reach. The tables of `data/` come from the disc's own executable, so the image is all that a player needs.
 
@@ -59,7 +67,8 @@ game's 4-byte pointers have to reach. The tables of `data/` come from the disc's
 
 Numbers. These have to be as on the PS2, or prices, chances and random levels come out differently, and everything after them:
 
-- the constants: the old compiler cut them off, today's round (`cc.py` puts the original's values in; every program of the port is compiled with it);
+- the constants: the old compiler cut them off, today's round (`cc.py` puts the original's values in; every program of the port is compiled with it). In the C library's functions of single
+  precision that goes for constants without an `f`, too;
 - the calculations: cut off as well, in single and double precision. `PS2Numbers` in `platform/platform.h` switches the processor to that;
 - divisions and square roots of single precision, which the PS2 rounds (as PCSX2 has it): `platform/numbers.cpp`, put in by `cc.py`;
 - the C library: the original's own newlib for the math and `qsort`, its `rand`, and numbers in texts untouched by the switch (`platform/library.cpp`). `link.py` has the list.
@@ -68,6 +77,10 @@ Rules:
 
 - Code for the PC stands behind `#ifdef FAYDARK_PC` next to the original's. The matching build never defines it and stays byte-identical.
 - One rounding per operation, as on the PS2: `-ffp-contract=off` (clang and GCC otherwise fuse a multiplication and an addition on arm64).
+- The table of virtual functions lies at the end of an object on the PS2 and at its start here. `(ListHead *)object` therefore is `LINKS(object)` (`src/main/list.h`), which does not compile
+  for a type whose first list it cannot name. A structure that shows an object with `char pad[0x..]` needs other numbers here.
+- Texts in the program can be written to (`-fwritable-strings`): the game puts the names of tags into small letters where they stand.
+- `dtorstub*.cpp` and `typeinfo*.cpp` are for the PS2 build only: they have stand-ins for classes, whose tables of functions the linker might take.
 - A class must look the same in every file. Even a copy constructor that does nothing special changes how arm64 returns the class, so on a PC `vimath.h` has none.
 
 The reference follows PCSX2's defaults (results cut off, div and sqrt rounded). The real FPU can differ from that in the last bit.

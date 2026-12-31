@@ -5013,3 +5013,16 @@ none different, with seven sets of random numbers. Most levels are built at rand
 
 What it took: rand() is newlib's (the big edge pieces are chosen with it), qsort and the double precision math too. The PS2 cuts off in double precision as well (its library, tried with pc/ee);
 only single precision divisions and square roots are rounded. With that 177 of the 199 math functions are identical in every bit (161 before).
+
+## 2026-12-31: the levels with everything in them, on a Mac
+
+pc/objecttest starts the game as main() does, without what draws, and runs gameLoadWorld for a level, here and with the retail instructions: 58 levels, 9,752 objects (class, name, place, tags, flags, random
+numbers), and the bones of every creature in three poses (326,169). None different, with five sets of random numbers.
+
+What it took: the table of virtual functions lies at the start of an object on a PC (LINKS, and the structures that show an object by its offsets); dtorstub*.cpp and typeinfo*.cpp left out; texts that can be
+written to; the program of the VU0 that turns rotations into bones, in C++ and, as the reference, in pc/ee; objects.ob and the .HDR caches with 4-byte pointers. A mistake of the original: objectFindObject writes
+one pointer behind its variable. Numbers: inlined square roots were cut off instead of rounded, and the C library's constants of single precision were rounded instead of cut off (powf). With that 198 of the
+199 math functions are identical in every bit (177 before).
+
+A search of all code for the same kinds of mistake found nine more that loading a level does not show, among them the matrix of pushable crates, JumpGate::msg_load (it wrote into the pointer to the tags), the list
+of a chain of lightning, the last wavelet of a line, and player[-1] of a vehicle without a driver.

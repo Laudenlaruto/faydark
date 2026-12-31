@@ -14,7 +14,7 @@ HammerOfWrath::HammerOfWrath(Point3 at, short h, GameObject *caster, int r, Skil
 {
     heading = h;
     if (caster)
-        listOnewayLink(&owner, (ListHead *)caster, caster);
+        listOnewayLink(&owner, LINKS(caster), caster);
     rank = r;
     switch (r) {
     case 0:

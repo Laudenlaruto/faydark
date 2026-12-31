@@ -108,9 +108,9 @@ namespace item {
         short height;           // 0x08
     };
 
-    struct picGroupInfo {
-        pic *pics;
-        char *name;
+    struct picGroupInfo {       // as in piccache.hdr
+        FILE_POINTER(pic) pics;
+        FILE_POINTER(char) name;
         int count;
     };
 

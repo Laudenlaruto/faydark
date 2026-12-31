@@ -3,6 +3,9 @@
 #include "spells.h"
 #include "list.h"
 #include "item.h"
+#ifdef FAYDARK_PC
+#include "creature.h"
+#endif
 
 extern unsigned int syncRandState;
 extern int frameNm;
@@ -16,9 +19,9 @@ class Skill;
 SpellHateEffect::SpellHateEffect(int sec, int pow, Creature *c, GameObject *t, Skill *skill) : Spell(pow, c, 0)
 {
     if (t)
-        listOnewayLink(&target, (ListHead *)t, t);
+        listOnewayLink(&target, LINKS(t), t);
     if (c)
-        listOnewayLink(&source, (ListHead *)c, c);
+        listOnewayLink(&source, LINKS(c), c);
     seconds = sec;
     endFrame = frameNm + sec * 60;
     power = pow;

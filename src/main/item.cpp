@@ -48,8 +48,13 @@ void item::picInit()
     nmPicGroups = *picLumpHeader;
     picGroup = (picGroupInfo *)(picLumpHeader + 1);
     for (i = 0; i < nmPicGroups; i++) {
+#ifdef FAYDARK_PC
+        FILE_RELOCATE(picGroup[i].name, picLumpHeader);
+        FILE_RELOCATE(picGroup[i].pics, picLumpHeader);
+#else
         picGroup[i].name += (ptrint)picLumpHeader;
         picGroup[i].pics = (pic *)((char *)picGroup[i].pics + (ptrint)picLumpHeader);
+#endif
     }
 }
 

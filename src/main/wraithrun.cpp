@@ -158,7 +158,7 @@ void Wraith::msg_run()
                 s->glow.b2 = 0xFF;
                 s->glow.pad = 0x96;
                 s->flags64 |= 0x1000000;
-                listOnewayLink(&list3C8, (ListHead *)s, s);
+                listOnewayLink(&list3C8, LINKS(s), s);
                 soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_heal.anm"), s, 1.0f);
             }
         }

@@ -13,7 +13,7 @@ inline DiseaseTrail::DiseaseTrail(int r, Point3 p, Point3 dir, GameObject *owner
 {
     flags |= 0x4421F;
     if (owner)
-        listOnewayLink(&source, (ListHead *)owner, owner);
+        listOnewayLink(&source, LINKS(owner), owner);
     skill = s;
     rank = r;
     pos = p;
@@ -86,7 +86,7 @@ void SpellDiseaseTrail::run(Point3 p, short heading)
             listDestroy(&trail);
             DiseaseTrail *t = new (blockAlloc(sizeof(DiseaseTrail))) DiseaseTrail(rank, at, p, caster, skill);
             if (t)
-                listOnewayLink(&trail, (ListHead *)t, t);
+                listOnewayLink(&trail, LINKS(t), t);
             at = p;
         }
     } else {

@@ -99,9 +99,9 @@ void ShockProjectile::msg_run()
                         if (found[i] == this || found[i] == hit)
                             continue;
                     }
-                    listOnewayLink(&list50, (ListHead *)found[i], found[i]);
+                    listOnewayLink(&list50, LINKS(found[i]), found[i]);
                 }
-                listOnewayLink(&list50, (ListHead *)hit, hit);
+                listOnewayLink(&list50, LINKS(hit), hit);
                 rangeSq = 44521.0f;
                 depth = 0;
                 buildShockChainList(&hit->pos);

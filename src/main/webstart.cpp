@@ -16,7 +16,7 @@ void Web::start(Point3 a, Creature *at, float speed, int delay)
         listDestroy(&target);
         target.first = 0;
     }
-    listOnewayLink(&target, (ListHead *)at, at);
+    listOnewayLink(&target, LINKS(at), at);
     Point3 to = at->pos;
     to.z += at->height * 0.25f;
     Point3 way = to - a;

@@ -75,7 +75,7 @@ void HammerOfWrath::msg_run()
             state = 4;
             timer = 0;
         } else if (best) {
-            listOnewayLink(&target, (ListHead *)best, best);
+            listOnewayLink(&target, LINKS(best), best);
             if (!cutMode && randf(this) * 100.0f < skill->evaluateRampAtRank(2, rank)) {
                 state = 4;
                 timer = 0;

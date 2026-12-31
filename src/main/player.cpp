@@ -359,8 +359,13 @@ void playerInitArmorCache(void)
     nmEqGroups = *(int *)eqLumpHeader;
     eqGroup = (EqGroup *)(eqLumpHeader + 4);
     for (int i = 0; i < nmEqGroups; i++) {
+#ifdef FAYDARK_PC
+        FILE_RELOCATE(eqGroup[i].name, eqLumpHeader);
+        FILE_RELOCATE(eqGroup[i].entries, eqLumpHeader);
+#else
         eqGroup[i].name += (ptrint)eqLumpHeader;
         eqGroup[i].entries = (EqEntry *)((char *)eqGroup[i].entries + (ptrint)eqLumpHeader);
+#endif
     }
     char *wname = "wcache.hdr";
     cdDirectoryLookup(wname, 0, &size, 0);
@@ -370,8 +375,13 @@ void playerInitArmorCache(void)
     nmWGroups = *(int *)wLumpHeader;
     wGroup = (EqGroup *)(wLumpHeader + 4);
     for (int i = 0; i < nmWGroups; i++) {
+#ifdef FAYDARK_PC
+        FILE_RELOCATE(wGroup[i].name, wLumpHeader);
+        FILE_RELOCATE(wGroup[i].entries, wLumpHeader);
+#else
         wGroup[i].name += (ptrint)wLumpHeader;
         wGroup[i].entries = (EqEntry *)((char *)wGroup[i].entries + (ptrint)wLumpHeader);
+#endif
     }
     for (int p = 0; p < 4; p++) {
         cache_007CB770[6][p].isWeapon = 1;

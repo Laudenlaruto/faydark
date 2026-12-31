@@ -12,9 +12,9 @@ MummySnake::MummySnake(Point3 pos, short heading, GameObject *from, GameObject *
 {
     anim = hitSound;
     flags |= 9;
-    listOnewayLink(&master, (ListHead *)from, from);
+    listOnewayLink(&master, LINKS(from), from);
     if (to)
-        listOnewayLink(&prey, (ListHead *)to, to);
+        listOnewayLink(&prey, LINKS(to), to);
     endFrame = frameNm + 360;
     objectAddToRunList(this);
 }
