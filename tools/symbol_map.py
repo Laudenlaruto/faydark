@@ -54,6 +54,9 @@ SUBSYSTEM_RULES = [
 ]
 SUBSYSTEM_RE = [(label, re.compile(r) if r else None, re.compile(c) if c else None) for label, r, c in SUBSYSTEM_RULES]
 GAME = "Game code (Champions of Norrath)"
+SDK = "SCE SDK (Sony runtime libraries)"
+# Sony's libraries, sceGsResetGraph's to libnet's, stand together here: a unit whose names say nothing (`Copy`, `setup`, `DIntr`) is theirs too
+SDK_RANGE = (0x2D0FF8, 0x2E63D0)
 
 
 def classify_name(name: str):
@@ -209,7 +212,7 @@ def label_piece(p):
         best, n = votes.most_common(1)[0]
         if n * 4 >= total:
             return best
-    return GAME
+    return SDK if SDK_RANGE[0] <= p["start"] < SDK_RANGE[1] else GAME
 
 
 def main():
@@ -349,7 +352,7 @@ def write_markdown(data, path: Path):
     L.append("## Largest game classes\n")
     L.append("| Class | Base | Methods | Virtual slots | Units |")
     L.append("|---|---|---:|---:|---|")
-    big = sorted(game, key=lambda n: -len(cls[n]["methods"]))[:60]
+    big = sorted(game, key=lambda n: (-len(cls[n]["methods"]), n))[:60]
     for n in big:
         c = cls[n]
         vt = len(c["vtable"]["slots"]) if c["vtable"] else 0
@@ -358,7 +361,7 @@ def write_markdown(data, path: Path):
     L.append("")
 
     L.append("## Engine classes (Snowblind `VI*`)\n")
-    eng = sorted((n for n, c in cls.items() if c["subsystem"].startswith("Snowblind")), key=lambda n: -len(cls[n]["methods"]))
+    eng = sorted((n for n, c in cls.items() if c["subsystem"].startswith("Snowblind")), key=lambda n: (-len(cls[n]["methods"]), n))
     L.append(", ".join(f"`{n}` ({len(cls[n]['methods'])})" for n in eng[:150]))
     L.append("")
 

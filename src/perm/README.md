@@ -6,3 +6,5 @@
 around the spots worth searching. `tools/permute.py` uses it in place of the
 function's text from the unit, and the permuter farm tries drafts with hints first.
 These files are never compiled into the build.
+
+All of these functions match by now; the files are kept as examples.

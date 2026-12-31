@@ -105,7 +105,7 @@ ordinary loads, moves or arithmetic, and nothing to hold a register.
 - `SetGp` is one statement (old value out, new value in); as two, sceSifExecNotifyHandler gets other registers.
 - A callback runs with the `$gp` of the code that set it, so the setters store it and the callers switch to it and back.
 
-## Stays asm, and what is open
+## Stays asm
 
 - **Assembly in the original:** libkernl's syscall stubs (`klib.s`), the cache loops (`sceSifWriteBackDCache`, `_sceSDC`, `_sceIDC`),
   the TLB and exception handlers (`_kTLBException`, `_kDebugException`...), `_GetGsDxDyOffset`, 35 functions of libvu0 (VU0 or 128-bit
@@ -115,21 +115,21 @@ ordinary loads, moves or arithmetic, and nothing to hold a register.
 
 ## Files
 
-Matched functions per file, from `config/decompiled.txt` (682 in all, December 2026).
+Matched functions per file, from `config/decompiled.txt` (701 in all).
 
 | Library | Files |
 |---|---|
-| libkernl: threads, interrupts, start-up | `queryintrcontext.c` 9, `topthread.c` 7, `Copy.c` 7, `SetTLBHandler.c` 6, `supplement_crt0.c` 6, `scesdc.c` 4, `initexecps2.c` 3, `initalarmsetup.c` 2, `vsync.c` 2, `dintr.c` 1 |
-| libkernl: timers | `timer.c` 33, `initalarm.c` 6, `get_time.c` (a draft) |
+| libkernl: threads, interrupts, start-up | `queryintrcontext.c` 9, `topthread.c` 7, `Copy.c` 7, `SetTLBHandler.c` 7, `supplement_crt0.c` 6, `scesdc.c` 4, `initexecps2.c` 3, `initalarmsetup.c` 2, `vsync.c` 2, `dintr.c` 2 |
+| libkernl: timers | `timer.c` 34, `initalarm.c` 6 (`get_time` is in `src/main/get_time.cpp`) |
 | libkernl: console, debugging | `sceDeci2Open.c` 12, `kputchar.c` 8, `queueinit.c` 7 |
-| libkernl: talking to the IOP | `sifrpc.c` 23, `loadfile.c` 18, `sifcmd.c` 11, `iopheap.c` 11, `sifmrpc.c` 10, `rebootnotify.c` 5, `iopreset.c` 4 |
-| libsif, libfs | `set_sreg.c` 2; `sceFsIobSemaMK.c` 38, `sceSync.c` 1 |
-| libdma, libpkt, libgraph | `waitdma.c` 19; `libpkt_gif.c` 13; `libgraph.c` 12 |
-| libpad, libmtap, libmc, keyboard/mouse | `libpad.c` 29; `libmtap.c` 7; `libmc.c` 27; `setup_kbd_device.c` 2 |
-| libcdvd, libscf | `libcdvd.c` 21, `libcdvd_scmd.c` 16; `getromname.c` 21 |
-| libmpeg, libipu | `libmpegdec.c` 44, `libmpeg.c` 36, `libmpegseq.c` 20, `libmpegdemux.c` 15, `libmpegcsc.c` 5; `libipu.c` 5, `ipuinit.c` 2 |
+| libkernl: talking to the IOP | `sifrpc.c` 24, `loadfile.c` 18, `sifcmd.c` 13, `iopheap.c` 11, `sifmrpc.c` 10, `rebootnotify.c` 5, `iopreset.c` 4 |
+| libsif, libfs | `set_sreg.c` 2; `sceFsIobSemaMK.c` 39, `sceSync.c` 1 |
+| libdma, libpkt, libgraph | `waitdma.c` 19; `libpkt_gif.c` 13; `libgraph.c` 14 |
+| libpad, libmtap, libmc, keyboard/mouse | `libpad.c` 30; `libmtap.c` 7; `libmc.c` 27; `setup_kbd_device.c` 2 |
+| libcdvd, libscf | `libcdvd.c` 23, `libcdvd_scmd.c` 16; `getromname.c` 21 |
+| libmpeg, libipu | `libmpegdec.c` 47, `libmpeg.c` 36, `libmpegseq.c` 21, `libmpegdemux.c` 15, `libmpegcsc.c` 5; `libipu.c` 5, `ipuinit.c` 2 |
 | libvu0 (what is ordinary C) | `libvu0.c` 7 |
-| libinsck, netglue, libnet | `libinsck.c` 49, `inet_addr.c` 7, `inet_ntop.c` 3, `inet_ntoa.c` 1; `netglue.c` 33; `CallRpc.c` 44 |
+| libinsck, netglue, libnet | `libinsck.c` 52, `inet_addr.c` 7, `inet_ntop.c` 3, `inet_ntoa.c` 1; `netglue.c` 33; `CallRpc.c` 44 |
 | libsdr | `libsdr.c` 8 |
 
 `mpeg_struct.inc` and `mpeg_local.inc` hold libmpeg's shared types.

@@ -2,10 +2,10 @@
 
 The C++ runtime's stream library (`_IO_*`), from the libstdc++-v2 of the game's toolchain. These
 are libio files of GCC 2.95.3, unchanged, compiled the way the game's copy was; they are
-not decompiled code. 294 functions match (`config/decompiled.txt`). C++ (202, with the
+not decompiled code. 296 functions match (`config/decompiled.txt`). C++ (202, with the
 inline functions of the headers that these files emit out of line): streambuf.cc,
 filebuf.cc, stdiostream.cc, isgetline.cc, isscan.cc, sbscan.cc, ioassign.cc,
-stdstreams.cc and the static initialisers of stdstrbufs.cc and streambuf.cc. C (92): all of genops.c (43),
+stdstreams.cc and the static initialisers of stdstrbufs.cc and streambuf.cc. C (94): all of genops.c (43),
 fileops.c (17) and floatconv.c (22), `_IO_vfscanf` and its `__sccl`, and
 filedoalloc.c, iopadn.c, iogetline.c, ioseekoff.c, ioseekpos.c, outfloat.c, ioungetc.c,
 iogetc.c, ioputc.c.

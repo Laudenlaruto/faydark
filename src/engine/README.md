@@ -2,8 +2,8 @@
 
 The engine Champions of Norrath is built on: 3,746 functions in the `.srs` code region (symbol map
 subsystem "Snowblind engine"), C++ classes named `VI*` (`VIRaster`, `VIScene`, `VIMatrix44`, `VIBBox`...).
-All but 50 are matched (`config/decompiled.txt`); functions that do not match yet stand in their file inside
-`#ifdef NONMATCHING`, with a note on what differs.
+All are matched (`config/decompiled.txt`); in one of them, `VIRadialFloraSystem::Update`, a detail of the source is a guess
+(`config/inferred.txt`).
 
 Files are named after the unit of the symbol map (`srs/VIBBox` -> `vibbox.cpp`). A unit is often spread over several
 files (`viraster.cpp`, `viraster_primbuffer.cpp`...), for example because a function is inlined into a neighbour when both

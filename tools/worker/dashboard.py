@@ -115,8 +115,21 @@ def tally(names) -> dict:
             "other_functions": len(b), "other_bytes": sum(outside[x] for x in b), "listed": len(set(names))}
 
 
+def with_same_address(done: set) -> set:
+    """`done` and every other name of those functions: file statics that share a name are listed as name_ADDRESS, the symbol map has the name."""
+    where = code_index()[0]
+    addrs = {where[n][0] for n in done if n in where}
+    return done | {n for n, (a, _) in where.items() if a in addrs}
+
+
 def parse_decompiled(text: str) -> list[str]:
     return [l.split()[0] for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+
+
+def all_functions() -> int:
+    """All functions of config/symbol_addrs.txt, the total that `listed` counts towards (as in README.md)."""
+    p = ROOT / "config" / "symbol_addrs.txt"
+    return cached("all-functions", mtime(p), lambda: p.read_text(errors="replace").count("// type:func"))
 
 
 def inferred_functions() -> set[str]:
@@ -503,6 +516,7 @@ def build_status():
     head = git("rev-parse", "HEAD").strip()
     inferred = inferred_functions()
     done = set(parse_decompiled((ROOT / "config" / "decompiled.txt").read_text())) - inferred
+    by_address = with_same_address(done)
     logs = sorted(LOGDIR.glob("*.log"), reverse=True) if LOGDIR.is_dir() else []
     runs = [parse_run(l) for l in logs if LOG_NAME.match(l.name[:-4])][:60]
     quota = next(({"info": r["quota"], "observed": r["quota_t"]} for r in runs if r["quota"]), None)
@@ -518,14 +532,15 @@ def build_status():
         "now": time.time(), "head": head[:7],
         "agent": agent_state(runs),
         "quota": quota,
-        "progress": {**tally(done), "inferred": len(inferred), "total_functions": len(code_index()[1]), "total_bytes": sum(code_index()[1].values()),
+        "progress": {**tally(done), "inferred": len(inferred), "all_functions": all_functions(),
+                     "total_functions": len(code_index()[1]), "total_bytes": sum(code_index()[1].values()),
                      "total_other_functions": len(code_index()[2]), "total_other_bytes": sum(code_index()[2].values())},
         "history": hist,
         "interactive": interactive(),
-        "queue": queue(done),
+        "queue": queue(by_address),
         "runs": runs,
         "nonmatching": drafts,
-        "remaining": remaining(done, drafts),
+        "remaining": remaining(by_address, drafts),
         "permuter": permuter(),
         "farm": farm(),
         "model_candidates": model_candidates(),

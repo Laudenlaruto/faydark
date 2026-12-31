@@ -5,10 +5,14 @@ back into the retail executable, byte for byte. The long-term aim is a native PC
 
 This is an unofficial fan project, not affiliated with or endorsed by the game's publisher or developer.
 
-**Status:** the executable rebuilds **byte-for-byte**. 14205 functions are decompiled (or built from the original library source)
-out of 14606; that is 99.6 % of the main code. The rest is linked from disassembly: some large or stubborn functions, code that was
-assembly in the original, and Sony's protected network login (DNAS), which stays untouched. What is left, by area:
-[docs/remaining.md](docs/remaining.md).
+**Status:** the executable rebuilds **byte-for-byte**, and all of the game's own code is written in C and C++.
+
+- 14205 functions are decompiled (or built from the original library source) out of 14606; that is 99.6 % of the main code.
+- 3 more match as well, but a detail of their source is a guess, so they are not counted ([config/inferred.txt](config/inferred.txt)).
+- The other 398 are linked from disassembly: 156 belong to Sony's protected network login (DNAS), which stays untouched, and 242 were
+  assembly in the original.
+
+By area: [docs/remaining.md](docs/remaining.md).
 
 **You need your own copy of the game.** Nothing from the disc is in this repo.
 
@@ -36,7 +40,7 @@ retail:
 OK: build/SLUS_205.65.elf matches SLUS_205.65 (0x1e18200 bytes, sha1 9d3925b2...)
 ```
 
-## Decompiling a function
+## Working on a function
 
 ```bash
 .venv/bin/python tools/show.py <mangled name>            # its disassembly, with strings and call targets
@@ -59,6 +63,7 @@ A function counts only when the full build is still identical. Code that exists 
 | `src/runtime/` | parts of the compiler's runtime that Sony changed |
 | `src/perm/` | hints for the permuter ([README](src/perm/README.md)) |
 | `config/decompiled.txt` | the functions built from `src/` instead of disassembly |
+| `config/inferred.txt` | the three of them with a guessed detail |
 | `config/cflags.txt` | compiler and flags per folder or file, with the evidence |
 | `config/symbol_addrs.txt`, `config/SLUS_205.65.yaml` | symbols of the retail ELF (it was shipped unstripped) and the splat config; made by `tools/gen_config.py` |
 | `configure.py` | generates `build.ninja`; runs the splitter on first use |
@@ -70,7 +75,7 @@ A function counts only when the full build is still identical. Code that exists 
 
 - [docs/decompiling.md](docs/decompiling.md): the compiler, the workflow and its rules, the path to a PC port
 - [docs/matching-notes.md](docs/matching-notes.md): what was learned about matching this compiler (search it)
-- [docs/remaining.md](docs/remaining.md): what is left, by area
+- [docs/remaining.md](docs/remaining.md): the state of each area, and what stays assembly
 - [docs/symbol-map.md](docs/symbol-map.md): what the functions are, by subsystem; class hierarchy
 - [docs/asset-formats.md](docs/asset-formats.md): the disc's file formats and what is decoded
 - [docs/progress-log.md](docs/progress-log.md): the history, newest entry first
@@ -89,7 +94,7 @@ UI scenes; `--vat` also splits each level's music, ambience and dialogue bank in
 - The [EQOA matching decompilation](https://github.com/DabDavis/eqoa-decomp) (EverQuest Online Adventures, the same Snowblind engine) is
   the model for parts of `src/engine`. The code comes from commit `e803a6a`, the last one under the MIT licence (© 2026 DabDavis,
   [LICENSES/eqoa-decomp-MIT.txt](LICENSES/eqoa-decomp-MIT.txt)). Later commits are AGPL: do not copy from them.
-- The [Champions of Norrath decompdecomp project](https://github.com/ensapra/champions-of-norrath) (MIT licence, © its contributors)
-  publishes C for many functions of the same executable. The unattended agent reads it as a reference (see
+- The [Champions of Norrath decomp project](https://github.com/ensapra/champions-of-norrath) (MIT licence, © its contributors)
+  publishes C for many functions of the same executable. The unattended agent used it as a reference (see
   [tools/worker/README.md](tools/worker/README.md)); Faydark's C++ is written and matched here.
 - The original sources of the libraries the game links are in `src/lib/`, each under its own licence.

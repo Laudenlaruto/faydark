@@ -129,7 +129,7 @@ details[open] summary { margin-bottom: 6px; }
   </div>
 
   <div class="card" style="margin-bottom: 12px">
-    <h2>What's left</h2>
+    <h2>By area</h2>
     <div class="scroll"><table id="remaining"></table></div>
   </div>
 
@@ -157,7 +157,7 @@ details[open] summary { margin-bottom: 6px; }
       <div class="scroll" style="max-height: 420px; overflow-y: auto"><table id="queue"></table></div>
     </div>
     <div class="card">
-      <h2>Not matching yet <span class="muted" id="nm-count"></span></h2>
+      <h2>Drafts left in the source <span class="muted" id="nm-count"></span></h2>
       <div class="scroll" style="max-height: 420px; overflow-y: auto"><table id="nonmatching"></table></div>
     </div>
   </div>
@@ -252,7 +252,7 @@ const STATE = {
 
 function renderInteractive(d) {
   const s = d.interactive;
-  $("interactive-card").hidden = !s;
+  $("interactive-card").hidden = !s || !(s.workers.length + s.landings.length);
   if (!s) return;
   const old = d.now - s.updated > 180;
   $("interactive-updated").textContent = old ? `(as of ${fmtTime(s.updated)})` : "";
@@ -285,11 +285,11 @@ function render(d) {
   const p = d.progress;
   const before = d.history.filter((h) => h.t <= now - 86400);
   const dayGain = d.history.length ? d.history[d.history.length - 1].listed - (before.length ? before[before.length - 1].listed : 0) : 0;
-  const share = (p.functions + p.other_functions) / (p.total_functions + p.total_other_functions);
+  const share = p.listed / p.all_functions;
   const done = p.bytes + p.other_bytes, all = p.total_bytes + p.total_other_bytes;
   $("tiles").innerHTML = [
-    tile("Functions matched", nf.format(p.listed), `${fmtPct(share, 0)} of all · +${nf.format(dayGain)} in the last 24 h${p.inferred ? ` · ${p.inferred} more inferred` : ""}`, share),
-    tile("Code done", fmtPct(done / all, 1), `${(done / 1e6).toFixed(2)} of ${(all / 1e6).toFixed(2)} MB`, done / all),
+    tile("Functions matched", nf.format(p.listed), `of ${nf.format(p.all_functions)}${p.inferred ? ` · ${p.inferred} more with a guessed detail` : ""}${dayGain > 0 ? ` · +${nf.format(dayGain)} in the last 24 h` : ""}`, share),
+    tile("Code done", fmtPct(done / all, 1), `${(done / 1e6).toFixed(2)} of ${(all / 1e6).toFixed(2)} MB · ${fmtPct(p.bytes / p.total_bytes, 1)} of the main code`, done / all),
   ].join("");
 
   renderQuota(d);
@@ -299,7 +299,7 @@ function render(d) {
 
   // queue
   $("queue").innerHTML = `<tr><th>Unit</th><th>Status</th><th class="num">Matched</th><th></th></tr>` +
-    d.queue.map((u) => `<tr><td class="wrapword">${esc(u.unit.replace(/^main\//, ""))}</td>
+    d.queue.filter((u) => u.matched < u.functions).map((u) => `<tr><td class="wrapword">${esc(u.unit.replace(/^main\//, ""))}</td>
       <td>${statusTag(u.status)}</td>
       <td class="num">${u.matched} / ${u.functions}</td>
       <td style="width:90px"><div class="meter small"><span style="width:${(100 * u.matched / Math.max(1, u.functions)).toFixed(1)}%"></span></div></td></tr>`).join("");
@@ -308,7 +308,7 @@ function render(d) {
   $("remaining").innerHTML = (d.remaining || []).map((r) => {
     const x = r.bytes ? r.done_bytes / r.bytes : null;
     return `<tr><td style="white-space:nowrap"><strong>${esc(r.area)}</strong></td>
-      <td style="min-width:110px" title="${x == null ? "" : `${nf.format(r.done_functions)} of ${nf.format(r.functions)} functions`}">${x == null ? "–" : `${fmtPct(x, 0)}
+      <td style="min-width:110px" title="${x == null ? "" : `${nf.format(r.done_functions)} of ${nf.format(r.functions)} functions`}">${x == null ? "–" : `${x === 1 ? "100%" : fmtPct(x, 1)}
         <div class="meter small" style="margin-top:3px"><span style="width:${(100 * x).toFixed(1)}%"></span></div>`}</td>
       <td class="muted">${esc(r.left) || "–"}</td></tr>`;
   }).join("") || `<tr><td class="empty">docs/remaining.md not found</td></tr>`;

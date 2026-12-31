@@ -34,4 +34,4 @@ taken from the original source here; they are not decompiled code. What RSA adde
   of the big-number functions match with it), `-DNO_ERR` (error calls without file and line), and `--source-path=` with the paths found in the game's error texts (`./bn/../bn/bn_lib.c`).
 - **Names:** the retail symbol table has no file-static names for this library. `config/extra.ld` gives those the matching functions
   use; every address was read from retail's own instructions, and all uses of a name agree.
-- A function that is not listed differs from 0.9.1b: RSA changed it. SSLeay's version is then the model to start from.
+- All of the library's functions in the game match: 1,281.

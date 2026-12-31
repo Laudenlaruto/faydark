@@ -35,10 +35,10 @@ Evidence, from retail's instructions:
 | `asn*.c`, `ber.c`, `ber2.c`, `oldber.c` | ASN.1 encoding and decoding |
 | `cmp*.c` | big numbers (`CMP_*`); `cmpmod.c`: division, exponentiation, greatest common divisor |
 
-## Error handling, and what is open
+## Error handling
 
 Functions whose steps stand in another order in retail (the last one first, with a jump over it) are `do { ... break; ... } while (0)`: 23 of them,
 accepted one by one by the project owner on 2026-12-28 (tools/fakematch_exceptions.txt has the list and the evidence). Do not use the form elsewhere
 without asking. `cmpmod.c` keeps the big-number ones together: the compiler gives other jumps when a called function stands above its caller.
-445 of the 457 functions match. The other 12 stand here in a form that differs, or are missing (config/decompiled.txt says which functions are taken from
-these files), among them `CMP_Subtract` and `CMP_ComputeExtendedGCD`.
+
+All 457 functions match.

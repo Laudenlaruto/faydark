@@ -4942,3 +4942,8 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-12-31 (interactive): three functions with an inferred detail
 - Player::Player, wallAndObjectSteering and VIRadialFloraSystem::Update are built from source now. Each is exact, but several sources are, and nothing tells which was the original.
   The owner agreed to one source of each, listed apart in config/inferred.txt. tools/progress.py and the dashboard do not count them as matched.
+
+## 2026-12-31 (interactive): dashboard and readmes brought up to date
+- The dashboard counts the functions of an area by address (file statics that share a name showed as missing), hides finished units and an empty "Working now", and gives the share
+  of the main code next to that of everything. Sony's kernel library units with names like `Copy` and `setup` are no longer filed under the game (tools/symbol_map.py).
+- Readmes: counts from config/decompiled.txt, and no more lists of what is open in libraries that are finished.

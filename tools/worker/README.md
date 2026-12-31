@@ -3,6 +3,8 @@
 The CPU-heavy and unattended jobs run on an x86-64 Linux server ("Nyx"), inside containers, without installing anything on the
 host. The retail game is the judge of all of them: a function must pass the matcher and the full build before it is accepted.
 
+**The matching work is finished** (December 2026), so the agent and the farm are paused. The dashboard still runs.
+
 | Job | Started by | What it does |
 |---|---|---|
 | [Unattended agent](#unattended-agent) | cron, `agent-run.sh` | Claude Code works through the queue and commits matches |

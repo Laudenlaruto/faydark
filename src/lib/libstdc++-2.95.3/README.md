@@ -24,8 +24,7 @@ size_type)`, and the allocator's `_S_refill`, `_S_chunk_alloc`, `_S_oom_malloc`.
 - These functions are in link-once sections (`.gnu.linkonce.t.<name>`); tools/eecc.py splits
   them like `-ffunction-sections`' own.
 
-Not matching: two of `basic_string<char>::replace`'s overloads and `Rep::clone` (the
-2000-10-03 headers give the same code: it is which file instantiated them, not the version). The STL instantiations for the game's own
-types (`vector<...>::_M_insert_aux`, `_Rb_tree<...>`) belong to the game's files.
+The other overloads of `replace`, `Rep::clone` and the STL instantiations for the game's own types (`vector<...>::_M_insert_aux`,
+`_Rb_tree<...>`) belong to the files that instantiated them: they are built in `src/engine` and `src/main`.
 
 Do not edit these files to change the code they compile to.

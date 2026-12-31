@@ -3,7 +3,7 @@
 The game links libxml2 2.3.6 (`xmlCheckVersion` compares with 20306) in the `.srs` code
 region: 865 functions from 20 of its source files (no nanoftp, nanohttp, xlink or trio).
 These are the original sources compiled the way the game's developers built them, not
-decompiled code. 862 functions match (`config/decompiled.txt`). The 21 `UTF8_*` C++
+decompiled code. All 865 match (`config/decompiled.txt`). The 21 `UTF8_*` C++
 functions that the symbol map files under libxml2 (unit `srs/UTF8_charValid`) are a
 separate UTF-8 helper, not part of libxml2.
 
@@ -36,38 +36,25 @@ separate UTF-8 helper, not part of libxml2.
   every soft-float call of xpath.c). `tools/get_compiler.sh ee-gcc2.9-991111` fetches it.
 - `config/extra.ld` names xmlmemory.c's static `block` (retail: `block_011B1E08`).
 - **The game's copy differed in a few places**, each a line marked "Faydark":
-  - `xpath.c`: 34 lines fewer above `xmlXPathCompareNodeSetValue` (a `#line` directive),
+  - `xpath.c`: 34 lines fewer above `xmlXPathCompareNodeSetValue` (a `#line` directive: every `__LINE__` its error calls pass is 34 lower in retail),
     and `xmlXPathEqualNodeSetFloat` declared `inline` (retail inlines it into
     xmlXPathEqualValues; without `inline` it is too big to be inlined unasked);
   - `valid.c`: `xmlGetDtdAttrDesc` declared `inline` (inlined into its callers);
   - `parserInternals.c`: `xmlInitParserCtxt` allocates 50 input and 40 space entries
     (5 and 10 in libxml2; the recorded maximums stay 5 and 10).
   - `sys/math.h`: `isinf` is a macro for 0 (xmlXPathFormatNumber has no isinf call).
-- **Layout pads** (`pad/*.h`, `-include` in `config/cflags.txt`): unused declarations in
-  front of xpath.c, xpointer.c and parser.c. They stand in for header text of the original
-  build that we do not have: which code a few functions get depends on what the compiler
-  read before them (tools/fragile.py). The counts were found by search (`xpath` 6,
-  `xpointer` 4; `parser` 70 functions, one declaration 979 times and one long name).
-- `xpath.c`: one marked `#line` directive. The game's copy had 34 lines fewer above
-  `xmlXPathCompareNodeSetValue`: every `__LINE__` its error calls pass is 34 lower in retail.
 
-All functions match. `xmlParsePI`, `xmlParseSystemLiteral` and `xmlParseCDSect` were the last: two loads stood the other way round, with the right code.
-The cause is the compiler's garbage collector, which runs in the middle of a function once enough has been read (cc1 without `-quiet` prints where). A field
-of recycled memory that is only half written then decides whether two loads change places. So the header text in front of the file counts, and we do not have
-the original's: the pad gives the same result, but says nothing about what that text was. What was tried before the pad was found:
+## Layout pads
 
-- **Every CVS revision of the two files from January to June 2001** (libxml2's git history), each
-  compiled in place of the 2.3.6 copy. The 2.3.6 release files (parser.c of 2001-03-26 `50582114`,
-  HTMLparser.c `c86a4fae`) are the best: 114/117 and 50/51. The parser.c just before it
-  (`04be4f51`) matches `xmlParseCDSect`, but loses xmlParseCharRef and xmlParseCharData, whose 2.3.6
-  code retail has: the release's 4-line change moves xmlParseCDSect only through the layout (either
-  half of it alone breaks it too). The parsing macros (NEXTL, CUR_CHAR, COPY_BUF) are the same in every
-  revision up to 2001-04-29.
-- **Line numbers do not matter** (a `#line` before the function, -200..+20 lines: no change).
-- **Unused declarations inside the file do**: 5 in front of xmlParseSystemLiteral match it and
-  xmlParseCDSect but break xmlParsePI, xmlParseAttributeListDecl and xmlParseReference. A search for a
-  set of such pads might match everything, but they would be arbitrary edits of these files with nothing
-  in retail behind them, so they are not made: the front pads (`pad/*.h`, through `-include`) are the only
-  layout stand-ins. The game's copies differed inside (as xpath.c's did) in a way that cannot be known.
+`pad/*.h` (`-include` in `config/cflags.txt`) are unused declarations in front of xpath.c (6), xpointer.c (4) and parser.c (70 functions, one
+declaration 979 times and one long name). They stand in for header text of the original build that we do not have, and say nothing about what it was.
+
+Why they matter: the compiler's garbage collector runs in the middle of a function once enough has been read (cc1 without `-quiet` prints where). A
+field of recycled memory that is only half written then decides whether two loads change places. `xmlParsePI`, `xmlParseSystemLiteral` and
+`xmlParseCDSect` have the right source, but come out exact only with the collector at the right place. The pads were found by search: for parser.c,
+2 of 17,606 gave the whole file. Run such a search with the build's own path lengths and `ulimit -s unlimited`, or good pads look bad.
+
+What does not help: the parser.c of any other CVS revision from January to June 2001 (2.3.6 is the best), and other line numbers. Declarations
+inside the file do have an effect, but would be arbitrary edits of the original, so the pads in front are the only ones.
 
 Do not edit these files to change the code they compile to.

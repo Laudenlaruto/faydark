@@ -31,6 +31,6 @@ adapted to what retail's code shows.
                 pointers in the analysis filter and the synthesis.
   short_term.c  plain additions where nothing can overflow; both lattice filters hold the 8 values and coefficients in
                 variables and saturate only at the end; the first step of the analysis is written out.
-  table.c, gsm_create.c, gsm_destroy.c, config.h, proto.h, unproto.h: as in the original.
   table.c       tables 4.1 and 4.2 are left out (not in retail); the other five and add.c's bitoff[] were compared: equal.
+  gsm_create.c, gsm_destroy.c, config.h, proto.h, unproto.h: as in the original.
 ```
