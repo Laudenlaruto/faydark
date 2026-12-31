@@ -136,7 +136,7 @@ struct TParam {
     int initPriority;
     int rest[6];
 };
-extern char D_004879F0[];
+extern char _gp[];
 extern void topThread(TopArg *);
 extern int GetThreadId(void);
 extern int StartThread(int id, void *arg);
@@ -160,7 +160,7 @@ int InitThread(void)
     tp.entry = topThread;
     tp.stack = stack;
     tp.stackSize = 0x400;
-    tp.gpReg = D_004879F0;
+    tp.gpReg = _gp;
     tp.initPriority = 0;
     topId = CreateThread(&tp);
     if (topId < 0) {

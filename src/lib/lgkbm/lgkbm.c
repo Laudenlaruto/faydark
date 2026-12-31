@@ -451,7 +451,7 @@ int ChangeThreadPriority(int, int);
 int printf(const char *, ...);
 void KbmReaderThread(void *);
 extern char D_008E8F50[];
-extern char D_004879F0[];
+extern char _gp[];
 extern const char D_0047C058[]; // "lgkbmlib::CreateSema Error creating rpc_sema\n"
 
 void CreateReaderThread(int priority)
@@ -466,7 +466,7 @@ void CreateReaderThread(int priority)
     param.initPriority = priority;
     param.stackSize = 0x1800;
     param.stack = D_008E8F50;
-    param.gpReg = D_004879F0;
+    param.gpReg = _gp;
     sema.maxCount = 1;
     sema.initCount = 0;
     GLibData.f28 = CreateSema(&sema);

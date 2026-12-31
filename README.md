@@ -64,6 +64,7 @@ A function counts only when the full build is still identical. Code that exists 
 | `src/perm/` | hints for the permuter ([README](src/perm/README.md)) |
 | `config/decompiled.txt` | the functions built from `src/` instead of disassembly |
 | `config/inferred.txt` | the three of them with a guessed detail |
+| `config/data_words.txt` | addresses and numbers in the disassembled data that the splitter mixes up; corrected after every split (`tools/fix_data_words.py`) |
 | `config/cflags.txt` | compiler and flags per folder or file, with the evidence |
 | `config/symbol_addrs.txt`, `config/SLUS_205.65.yaml` | symbols of the retail ELF (it was shipped unstripped) and the splat config; made by `tools/gen_config.py` |
 | `configure.py` | generates `build.ninja`; runs the splitter on first use |

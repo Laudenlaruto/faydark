@@ -293,6 +293,10 @@ decompiled one function at a time.
 
 ## Towards a PC port
 
+**Shift test (2026-12-31).** Linked with 920 paddings between its objects, everything stands at another address. That shows what the identical build cannot: addresses
+that hide as numbers. They were corrected in `config/data_words.txt` (6,574 words, most of them switch tables and item flags), and two in C (a table's address written as
+a text, `*(EquipMsgs *)"HHH"`: never write a value as a text because its bytes are printable). Left as they are: DNAS and the VU programs.
+
 A Dusklight-style port needs the game logic as C++ but replaces the PS2
 platform layer. In this executable that layer is well separated:
 

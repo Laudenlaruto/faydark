@@ -64,6 +64,7 @@ def run_split(force: bool):
         sys.exit(f"missing {elf}: run `python3 tools/extract_iso.py <path to your ISO>` first")
     subprocess.check_call([PY, str(ROOT / "tools" / "gen_config.py"), str(elf)], cwd=ROOT)
     subprocess.check_call([PY, str(ROOT / "tools" / "run_splat.py"), "split", str(YAML)], cwd=ROOT)
+    subprocess.check_call([PY, str(ROOT / "tools" / "fix_data_words.py"), str(elf)], cwd=ROOT)
     PRISTINE_LD.write_text(LD_SCRIPT.read_text())
 
 
@@ -121,7 +122,7 @@ def write_jtbl_labels():
     functions. When such a function is decompiled its asm (and the labels) is
     gone, so define every one at its address (the name is the address)."""
     labels = set()
-    for f in (ROOT / "asm" / "data").rglob("*.s"):
+    for f in (ROOT / "asm").rglob("*.s"):
         labels.update(re.findall(r"\.word\s+(\.L[0-9A-F]{8})\b", f.read_text(errors="replace")))
     lines = [f'PROVIDE("{l}" = 0x{l[2:]});' for l in sorted(labels)]
     (ROOT / "linker_scripts" / "jtbl_labels.ld").write_text("\n".join(lines) + "\n")

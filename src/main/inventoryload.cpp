@@ -117,10 +117,6 @@ void textureDrawSuperColor(_texture *tex, int x, int y, int z, unsigned int colo
 void multiHudAddHelpMessage(int p, unsigned short *title, unsigned short *text, int second);
 unsigned short *textGetString(char *name);
 void inventorySetAnim(int p, AnimationState *anim, int arg);
-struct EquipMsgs {
-    char *key[9];
-};
-
 extern const double D_00466368;         // 41.0: where it starts
 extern ParticleDef torchParticle asm("torchParticle_007CC9E8");     // static in the unit; its initialiser is not decompiled yet
 extern ParticleDef heatParticle asm("heatParticle_007CCA38");
@@ -1058,11 +1054,12 @@ void equipItem(int p, item::description *d, int silent)
     if (status != 0) {
         if (netPlayerIsLocal(p))
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "game_butn_cantdo.anm"), 0, 1.0f);
-        EquipMsgs msgs = *(EquipMsgs *)"HHH";
+        char *msgs[9] = {"Dummy", "NoWieldWrongClass", "NoWieldLowLevel", "NoWieldLowStr", "NoWieldLowInt", "NoWieldLowDex",
+                         "NoWieldLowSta", "NoWieldLowBlunt", "NoWieldLowSlashing"};
         int second = 0;
         if (inventory[0].owner != p)
             second = inventory[1].owner == p;
-        multiHudAddHelpMessage(p, textGetString("ElfNoBigTitle"), textGetString(msgs.key[status]), second);
+        multiHudAddHelpMessage(p, textGetString("ElfNoBigTitle"), textGetString(msgs[status]), second);
         return;
     }
     signed char hand = -1;

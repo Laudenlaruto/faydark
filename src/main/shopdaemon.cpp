@@ -136,10 +136,6 @@ void shopRestock(void);
 extern _texture *taskBar[];             // the task bar's tabs: the 6 pictures, then their 6 glowing ones
 extern _texture *invHeader;
 float isin(int a);
-struct TabNames {
-    char *name[6];
-};
-
 int inventoryPadFindButton(int buttons);
 void msgHudSetPlayerBusy(char player, char busy);
 int netGetLocalPlayerNm(int i);
@@ -1100,19 +1096,17 @@ void shopDrawGradient(int x0, int y0, int x1, int y1)
     }
 }
 
-// The tables are retail's data copied as one block each (the original wrote them as local arrays initialised from constants,
-// which retail copies with ldl/ldr from rodata; compiling them here would add a second copy of the data).
 // The task bar of the shop screens: the tab of the screen being shown, drawn over its glowing twin whose alpha pulses with the
 // frame, over the header.
 void shopDrawTaskBar(screenStruct *s)
 {
     if (shopRunning) {
-        TabNames names = *(TabNames *)"`xF";
+        char *names[6] = {"tabweapons.tex", "tabarmor.tex", "tabmagic.tex", "tabweaponglow.tex", "tabarmorglow.tex", "tabmagicglow.tex"};
         int xs[3] = {97, 142, 188};         // where the shop's three tabs stand
-        _texture *glow = (_texture *)lumpFindResource("shop.lmp", names.name[s->tab + 3]);
+        _texture *glow = (_texture *)lumpFindResource("shop.lmp", names[s->tab + 3]);
         int alpha = (int)(isin(drawFrameNm << 10) * 32.0f + 132.0f);
         textureDrawColor(glow, s->x + xs[s->tab], 0x3B, 0, (alpha << 24) | 0x808080);
-        textureDrawColor((_texture *)lumpFindResource("shop.lmp", names.name[s->tab]), s->x, 0x30, 0, 0x80808080);
+        textureDrawColor((_texture *)lumpFindResource("shop.lmp", names[s->tab]), s->x, 0x30, 0, 0x80808080);
         textureDrawColor(invHeader, s->x, 0, 0, 0x80808080);
     } else {
         int xs[6] = {27, 72, 118, 165, 211, 256};       // and the six of the inventory

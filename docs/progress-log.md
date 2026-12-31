@@ -4951,3 +4951,9 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-12-31 (interactive): old drafts removed
 - 21 `#ifdef NONMATCHING` blocks whose functions are built elsewhere (or that held only a note, or an empty stand-in for a system call), src/lib/sce/get_time.c with one of them, and the
   36 permuter hints. Two blocks stay: sceGsResetPath and the timer functions of libkernl (timer.c), the only C for functions that are linked from assembly.
+
+## 2026-12-31 (interactive): data made ready to move
+- tools/fix_data_words.py corrects, right after the split, the words splat reads the wrong way: addresses written as numbers, texts or raw bytes (start-up lists, switch tables, exception data,
+  resource maps), and numbers and texts written as addresses (item flags, AES tables, ends of texts). The list is config/data_words.txt; it was decided by comparing the tables with the European,
+  Spanish and beta executables (an address differs, a number does not). The build stays identical.
+- equipItem and shopDrawTaskBar have their tables of names as local arrays (they were a hidden address: a text of three letters). `$gp`'s value is `_gp`, not the variable that stands there.
