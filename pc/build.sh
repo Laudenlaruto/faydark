@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.." || exit 1
 O=build/pc; mkdir -p $O/own $O/newlib
 F="-O2 -ffp-contract=off -fno-builtin -DFAYDARK_PC -Isrc/engine -w"      # one rounding per operation, as on the PS2: no fused multiply-add
 c++ -std=c++20 -O2 -c pc/ee/ee.cpp -o $O/ee.o || exit 1
+c++ -std=c++20 -O2 -c pc/platform/numbers.cpp -o $O/numbers.o || exit 1
 # every function of the library under a name of its own
 NAMES=$(grep -hoE '\b(__ieee754_|__kernel_)?(acos|atan2|atan|sin|cos|sqrt|floor|fabs|scalbn|copysign|rem_pio2)f?\b' src/lib/newlib-1.10.0/libm/math/*.c src/lib/newlib-1.9.0/libm/*/*.c | sort -u)
 R=""; for n in $NAMES; do R="$R -D$n=ps2_$n"; done
@@ -24,4 +25,4 @@ for v in own newlib; do
 done
 python3 pc/mathtest/gen.py $O/own $O/decl.inc > $O/calls.inc || exit 1
 c++ -std=c++20 -O1 -ffp-contract=off -fno-builtin -DFAYDARK_PC -Isrc/engine -I$O -w -c pc/mathtest/main.cpp -o $O/main.o || exit 1
-c++ $O/main.o $O/ee.o $O/own/*.o -o $O/mathtest && c++ $O/main.o $O/ee.o $O/newlib/*.o -o $O/mathtest-newlib && echo built
+c++ $O/main.o $O/ee.o $O/numbers.o $O/own/*.o -o $O/mathtest && c++ $O/main.o $O/ee.o $O/numbers.o $O/newlib/*.o -o $O/mathtest-newlib && echo built

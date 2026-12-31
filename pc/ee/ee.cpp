@@ -29,6 +29,8 @@ inline float real(uint32_t b) { float v; memcpy(&v, &b, 4); return v; }
 
 bool EE::cutDivision = false;
 
+static std::unordered_map<std::string, uint32_t> names;      // of functions and variables
+
 EE::EE(const char *elf)
 {
     mem = (uint8_t *)calloc(1, 0x2000000);
@@ -49,9 +51,21 @@ EE::EE(const char *elf)
     error = 0;
 }
 
+void EE::instead(const char *function, std::function<void(EE &)> what)
+{
+    if (uint32_t a = find(function)) hooks[a] = what;
+    else { fprintf(stderr, "%s is not in the executable\n", function); exit(1); }
+}
+
+std::string EE::text(uint32_t a)
+{
+    std::string s;
+    while (char c = at<char>(a++)) s += c;
+    return s;
+}
+
 uint32_t EE::find(const char *name) const
 {
-    static std::unordered_map<std::string, uint32_t> names;
     if (names.empty()) {
         FILE *fp = fopen(path, "rb");
         std::vector<char> file;
@@ -85,7 +99,18 @@ void EE::call(uint32_t start, const uint64_t *ints, int nints, const float *floa
     uint32_t next = pc + 4;
     for (steps = 0; pc != 0x10 && !error; steps++) {
         if (steps > limit) { stop("too many steps"); break; }
+        if (pc < 0x100000 && pc != 0x10) { stop("jump to nowhere"); break; }
         if (pc == 0x2DD640) { r[2].lo = 0; pc = (uint32_t)r[31].lo; next = pc + 4; continue; }     // DIntr: interrupts were off
+        if (!hooks.empty())
+            if (auto h = hooks.find(pc); h != hooks.end()) {
+                last = pc;
+                uint64_t back = r[31].lo;
+                mode(saved);
+                h->second(*this);
+                mode(FZ | RZ);
+                pc = (uint32_t)back, next = pc + 4;
+                continue;
+            }
         uint32_t here = last = pc, after = next + 4;
         bool skip = false;
         step(at<uint32_t>(here), after, skip);
@@ -93,7 +118,17 @@ void EE::call(uint32_t start, const uint64_t *ints, int nints, const float *floa
         pc = next; next = after;
         if (skip) { pc = next; next = pc + 4; }                    // a likely branch not taken: its delay slot does not run
     }
-    if (error) fprintf(stderr, "  %s at %08x: %08x\n", error, last, at<uint32_t>(last));
+    if (error) {
+        // the functions on the way there: what looks like a return address on the stack
+        std::string way;
+        auto name = [&](uint32_t a) { uint32_t best = 0; std::string n; find("main"); for (auto &[k, v] : names) if (v <= a && v > best && a - v < 0x8000) best = v, n = k; return n; };
+        way = name(last) + " < " + name((uint32_t)r[31].lo);
+        int n = 0;
+        for (uint32_t s = (uint32_t)r[29].lo & ~7u; s < 0x1F00000 && n < 10; s += 8)
+            if (uint32_t a = at<uint32_t>(s); a > 0x100000 && a < 0x31F438 && !(a & 3) && at<uint32_t>(a - 8) >> 26 == 3)
+                way += " < " + name(a), n++;
+        fprintf(stderr, "  %s at %08x: %08x  %s\n", error, last, at<uint32_t>(last), way.c_str());
+    }
     mode(saved);
 }
 
@@ -206,6 +241,16 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
         case 0x01: { uint64_t p = (uint64_t)(uint32_t)S * (uint32_t)T + ((hi << 32) | (uint32_t)lo); lo = SX(p); hi = SX(p >> 32); D(lo); }
         case 0x18: { int64_t p = (int64_t)(int32_t)S * (int32_t)T; lo1 = SX(p); hi1 = SX(p >> 32); D(lo1); }
         case 0x19: { uint64_t p = (uint64_t)(uint32_t)S * (uint32_t)T; lo1 = SX(p); hi1 = SX(p >> 32); D(lo1); }
+        case 0x1A: if ((int32_t)T) { lo1 = SX((int64_t)(int32_t)S / (int32_t)T); hi1 = SX((int64_t)(int32_t)S % (int32_t)T); } return;
+        case 0x1B: if ((uint32_t)T) { lo1 = SX((uint32_t)S / (uint32_t)T); hi1 = SX((uint32_t)S % (uint32_t)T); } return;
+        case 0x20: { int64_t p = (int64_t)(int32_t)S * (int32_t)T + (int64_t)((hi1 << 32) | (uint32_t)lo1); lo1 = SX(p); hi1 = SX(p >> 32); D(lo1); }
+        case 0x21: { uint64_t p = (uint64_t)(uint32_t)S * (uint32_t)T + ((hi1 << 32) | (uint32_t)lo1); lo1 = SX(p); hi1 = SX(p >> 32); D(lo1); }
+        case 0x04: {                                                // plzcw: how many bits at the top are like the first, less one
+            auto n = [](uint32_t v) { if ((int32_t)v < 0) v = ~v; return (uint64_t)(v ? __builtin_clz(v) - 1 : 31); };
+            D(n((uint32_t)S) | n((uint32_t)(S >> 32)) << 32);
+        }
+        case 0x11: hi1 = S; return;
+        case 0x13: lo1 = S; return;
         case 0x10: D(hi1);
         case 0x12: D(lo1);
         case 0x08: case 0x09: case 0x29: {                          // 128 bits at once: what the C library's string functions use

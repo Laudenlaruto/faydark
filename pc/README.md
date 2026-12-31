@@ -8,6 +8,7 @@ The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start
 - `platform/`: what stands between the game and this machine: the start of the game's memory, small library functions, the PS2's way of calculating, a report when the program crashes.
   `disc.cpp` is the drive: it reads the image of the disc, both layers. All files come through it, so this is where files of a mod will take the place of the disc's.
 - `disctest/`: the game's memory manager under load, and every file of the disc read with the game's own functions, compared with a separate reading of the image.
+- `leveltest/`: the worlds of all levels, set up here and by the PS2's instructions, compared word by word (a pointer is the same when it points to the same place).
 - `itemtest/`: items made by the game's code here and by the PS2's own instructions in `ee/`, from the same random numbers; every field must be the same.
 - `data/`: the game's own data (item tables, resource lists, texts...), read from the player's copy of the executable when the port starts. The project holds only
   the description: `gen.py` (runs where the PS2 build runs) compiles every source file with debug information, takes the type of each variable that no C file defines, and writes its
@@ -46,18 +47,22 @@ pc/link.py disctest pc/disctest/main.cpp pc/disctest/disc_game.cpp
 pc/disctest/check.py "path/to/the image.iso"                         # a few seconds
 ```
 
+```bash
+pc/link.py leveltest pc/leveltest/main.cpp pc/leveltest/level_game.cpp
+pc/leveltest/run.sh "path/to/the image.iso"                          # all worlds against the PS2's instructions; RANDOM_LEVEL=7 for other random levels
+```
+
 The game's memory: its heap (`gameHeap`) and its pools of objects (`dataBlock`, blocks twice as large as on the PS2, since pointers are) are part of the program, as everything else that the
 game's 4-byte pointers have to reach. The tables of `data/` come from the disc's own executable, so the image is all that a player needs.
 
 `link.py` gives every name that nothing provides yet a stand-in that ends the program and says which function was called (`build/pc/NAME.missing` lists them).
 
-Numbers. Three things have to be as on the PS2, or prices and chances differ in the last digit and everything after them:
+Numbers. These have to be as on the PS2, or prices, chances and random levels come out differently, and everything after them:
 
-- the constants: the old compiler cut them off, today's round (`cc.py` puts the original's values in, every program of the port is compiled with it);
-- the calculations: cut off as well, `PS2Numbers` in `platform/platform.h` switches the processor to that;
-- the C library's math: the original's own newlib, as `ps2_powf` and so on.
-
-Still different: divisions. The reference rounds them to nearest as PCSX2 does; this machine cuts them off with everything else. `powf` differs in the last bit in 1 % of calls for that reason.
+- the constants: the old compiler cut them off, today's round (`cc.py` puts the original's values in; every program of the port is compiled with it);
+- the calculations: cut off as well, in single and double precision. `PS2Numbers` in `platform/platform.h` switches the processor to that;
+- divisions and square roots of single precision, which the PS2 rounds (as PCSX2 has it): `platform/numbers.cpp`, put in by `cc.py`;
+- the C library: the original's own newlib for the math and `qsort`, its `rand`, and numbers in texts untouched by the switch (`platform/library.cpp`). `link.py` has the list.
 
 Rules:
 

@@ -39,11 +39,14 @@ def math_library():
     return files, [f"-D{n}=ps2_{n}" for n in sorted(names) if n not in ("exp", "log")] + ["-Dexp=ps2_exp", "-Dlog=ps2_log"]
 
 
-def fresh(obj: Path) -> bool:
+def fresh(obj: Path, game: bool, command: str) -> bool:
     dep = obj.with_suffix(".d")
-    if not obj.exists() or not dep.exists():
+    made = obj.with_suffix(".cmd")             # the command that made it
+    if not obj.exists() or not dep.exists() or not made.exists() or made.read_text() != command:
         return False
     t = obj.stat().st_mtime
+    if game and Path(cc.__file__).stat().st_mtime > t:
+        return False
     files = dep.read_text().replace("\\\n", " ").split(":", 1)[1].split()
     return all(os.path.exists(ROOT / f) and os.stat(ROOT / f).st_mtime <= t for f in files)
 
@@ -52,14 +55,16 @@ def compile_one(job):
     f, args = job
     game = not f.startswith("pc/") or f.endswith("_game.cpp")
     obj = OUT / "obj" / (f.replace("/", "__") + ".o")
-    if fresh(obj):
-        return obj, False, ""
     command = [*args, "-MMD", "-MF", str(obj.with_suffix(".d")), "-c", f, "-o", str(obj)]
+    if fresh(obj, game, " ".join(command)):
+        return obj, False, ""
     if game:                            # with the original's constants
         code, messages = cc.compile(command, ROOT)
     else:
         r = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace")
         code, messages = r.returncode, r.stderr
+    if not code:
+        obj.with_suffix(".cmd").write_text(" ".join(command))
     return obj, True, messages if code else ""
 
 
@@ -69,12 +74,15 @@ def main():
     game = [f for f in subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "src/main", "src/engine", "src/runtime"], cwd=ROOT, capture_output=True, text=True).stdout.split()
             if f.endswith((".cpp", ".c")) and not check.service(f) and not f.startswith("src/runtime/ee_")]
     math, renamed = math_library()
-    plain = [x for x in renamed if re.fullmatch(r"-D(acos|asin|atan2|atan|sin|cos|tan|floor|ceil|fmod|exp|pow|sqrt)f=.*", x)]
-    jobs = [(f, ["clang", *MATH, f"-I{os.path.dirname(os.path.dirname(f))}/common", *renamed]) for f in math]
+    plain = [x for x in renamed if re.fullmatch(r"-D(acos|asin|atan2|atan|sin|cos|tan|floor|ceil|fmod|exp|pow|sqrt|log|log10)f?=.*", x)]
+    # and what else of the C library gives another result here: other random numbers, another order of equals, numbers in texts (platform/library.cpp)
+    plain += [f"-D{n}=ps2_{n}" for n in ("rand", "srand", "qsort", "strtod", "atof", "sscanf", "sprintf", "snprintf", "vsprintf")]
+    math.append(f"{N9}/libc/stdlib/qsort.c")
+    jobs = [(f, ["clang", *MATH, f"-I{os.path.dirname(os.path.dirname(f))}/common", *renamed, "-Dqsort=ps2_qsort"]) for f in math]
     jobs += [(f, [*(["clang++", "-std=gnu++98"] if f.endswith(".cpp") else ["clang", "-std=gnu89"]), *GAME, *plain, *check.flags(f), "-I" + os.path.dirname(f)]) for f in game]
     parts = [str(p.relative_to(ROOT)) for d in ("platform", "ee") for p in sorted((ROOT / "pc" / d).glob("*.cpp"))] + ["pc/data/data.cpp", "pc/data/functions.cpp", *own]
     # a test's own files that see the game's headers end in _game.cpp and are compiled like the game
-    jobs += [(f, ["clang++", "-std=gnu++98", *GAME, *plain, "-I."]) if f.endswith("_game.cpp") else (f, ["clang++", "-std=c++20", "-O1", "-g", "-Wall", "-fwrapv", "-I."]) for f in parts]
+    jobs += [(f, ["clang++", "-std=gnu++98", *GAME, *plain, "-I."]) if f.endswith("_game.cpp") else (f, ["clang++", "-std=c++20", "-O2", "-g", "-Wall", "-fwrapv", "-I."]) for f in parts]
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         done = list(pool.map(compile_one, jobs))
     errors = [e for _, _, e in done if e]

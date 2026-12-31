@@ -4,7 +4,11 @@
     pc/cc.py clang++ FLAGS... -c FILE -o OBJECT
 
 The old compiler cut decimal constants off (0.465994f is the next float below it), today's round them: of the constants in src/main where that matters, 324 are in the
-original cut off and none rounded. So the preprocessed text gets every decimal constant replaced by one that means the original's value here."""
+original cut off and none rounded. So the preprocessed text gets every decimal constant replaced by one that means the original's value here.
+
+Then the calculations. The PS2 cuts results off, in single precision (the processor) and in double precision (the C library, which does it without the processor's help;
+tried with pc/ee: of 40,000 results where it matters none is rounded). PS2Numbers in platform/platform.h switches this machine to that. Only divisions and square roots of
+single precision are rounded, as PCSX2 has it: the divisions become calls of ps2_fdiv in platform/numbers.cpp, in the compiler's own intermediate code."""
 import re
 import struct
 import subprocess
@@ -14,6 +18,18 @@ from functools import lru_cache
 
 # texts and characters, or a decimal constant with its f
 TOKEN = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|(?<![\w.])((?:\d+\.\d*|\.\d+)(?:[eE][-+]?\d+)?|\d+[eE][-+]?\d+)([fF]?)(?![\w.])')
+
+
+DIVISION = re.compile(r"(?m)^(\s*%\S+ = )fdiv float ([^,\s]+), ([^,\s]+)(?=,|$)")
+VECTOR = re.compile(r"(?m)^\s*%\S+ = fdiv <\d+ x float>.*")
+
+
+def divisions(ir: str) -> str:
+    """divisions of single precision as calls, in LLVM's text"""
+    if m := VECTOR.search(ir):
+        raise ValueError("several at once: " + m[0].strip())
+    ir, n = DIVISION.subn(r"\1call float @ps2_fdiv(float \2, float \3)", ir)
+    return ir + "\ndeclare float @ps2_fdiv(float, float)\n" if n else ir
 
 
 @lru_cache(None)
@@ -55,7 +71,15 @@ def compile(command: list, cwd=None):
         elif not x.startswith(("-I", "-D", "-MMD", "-nostdinc")):
             flags.append(x)
     language = "cpp-output" if source.endswith(".c") else "c++-cpp-output"
-    p = subprocess.run([*flags, "-x", language, "-c", "-", "-o", target], cwd=cwd, input=constants(r.stdout), capture_output=True, text=True, errors="surrogateescape")
+    run = lambda *c, text: subprocess.run([flags[0], *c], cwd=cwd, input=text, capture_output=True, text=True, errors="surrogateescape")  # noqa: E731
+    p = run(*flags[1:], "-fno-vectorize", "-fno-slp-vectorize", "-x", language, "-S", "-emit-llvm", "-", "-o", "-", text=constants(r.stdout))
+    if p.returncode:
+        return p.returncode, p.stderr
+    try:
+        ir = divisions(p.stdout)
+    except ValueError as e:
+        return 1, f"{source}: {e}"
+    p = run("-O1", "-Wno-everything", "-x", "ir", "-c", "-", "-o", target, text=ir)
     return p.returncode, p.stderr
 
 

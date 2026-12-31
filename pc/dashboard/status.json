@@ -26,9 +26,14 @@
       "text": "the game's own memory manager and file functions: all 573 files of the disc image and the 22,407 parts of its archives read right"
     },
     {
-      "title": "Load a level",
-      "state": "next",
-      "text": "world, objects and scripts of the first level, compared with the PS2"
+      "title": "Worlds",
+      "state": "done",
+      "text": "the worlds of all 58 levels, the ones built at random too, are set up exactly like on the PS2: 32 million words compared"
+    },
+    {
+      "title": "Objects",
+      "state": "now",
+      "text": "what stands in a level: props, doors, chests, monsters"
     },
     {
       "title": "Scripts",

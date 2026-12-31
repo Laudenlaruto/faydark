@@ -5005,3 +5005,11 @@ original's values in before today's compiler sees them. With it 161 of the 199 m
 
 The game's heap and object pools work in 64 bits (20,000 random requests, nothing written over, all given back). pc/platform/disc.cpp reads the image of the disc for the PS2's drive functions, both
 layers; the game's own cdLoad reads all 573 files right, and its lump functions find all 22,407 parts of the .LMP files (compared with a reading in Python that shares no code).
+
+## 2026-12-31: the worlds of all levels on a Mac
+
+pc/leveltest sets up the world of every level (72 visits: 58 levels, some through several entrances) with the game's code and with the retail instructions: 32.7 million words, 1.35 million pointers,
+none different, with seven sets of random numbers. Most levels are built at random out of tiles, so this covers the generator, too.
+
+What it took: rand() is newlib's (the big edge pieces are chosen with it), qsort and the double precision math too. The PS2 cuts off in double precision as well (its library, tried with pc/ee);
+only single precision divisions and square roots are rounded. With that 177 of the 199 math functions are identical in every bit (161 before).

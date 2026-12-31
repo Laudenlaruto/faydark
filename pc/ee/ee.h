@@ -6,6 +6,9 @@
 #define EE_H
 #include <cstdint>
 #include <cstddef>
+#include <functional>
+#include <string>
+#include <unordered_map>
 
 struct EE {
     struct Reg { uint64_t lo, hi; };
@@ -26,10 +29,14 @@ struct EE {
     void call(uint32_t at, const uint64_t *ints, int nints, const float *floats, int nfloats);
     // The address of a function or variable by the name it has in the executable, 0 if there is none.
     uint32_t find(const char *name) const;
+    // Stands in for a function of the game: called instead of it, with the arguments in r[4].. and f[12]..; what it leaves in r[2] or f[0] is the result.
+    void instead(const char *function, std::function<void(EE &)> what);
+    std::string text(uint32_t a);               // the text at an address
     uint64_t limit = 2000000;   // instructions in one call
     template <class T> T &at(uint32_t a) { return *(T *)(mem + (a & 0x1FFFFFF)); }
 private:
     char *path;
+    std::unordered_map<uint32_t, std::function<void(EE &)>> hooks;
     void step(uint32_t op, uint32_t &next, bool &skip);
     void vu(uint32_t op);
     void stop(const char *why) { if (!error) error = why; }
