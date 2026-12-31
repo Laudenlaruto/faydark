@@ -4957,3 +4957,7 @@ Newest first. One entry per working session / scheduled run.
   resource maps), and numbers and texts written as addresses (item flags, AES tables, ends of texts). The list is config/data_words.txt; it was decided by comparing the tables with the European,
   Spanish and beta executables (an address differs, a number does not). The build stays identical.
 - equipItem and shopDrawTaskBar have their tables of names as local arrays (they were a hidden address: a text of three letters). `$gp`'s value is `_gp`, not the variable that stands there.
+
+## 2026-12-31 (interactive): the engine's math on a Mac
+- pc/: 199 math functions built for arm64 and compared with the retail code on random input, in an interpreter of the PS2's processor. No yes/no answer differs; numbers agree within rounding.
+  With the PS2's rounding and the game's own C library 152 functions are identical in every bit; the rest differ through div.s (rounded, not cut off) and the last bit of sines.

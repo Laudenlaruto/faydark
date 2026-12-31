@@ -70,6 +70,7 @@ A function counts only when the full build is still identical. Code that exists 
 | `configure.py` | generates `build.ninja`; runs the splitter on first use |
 | `tools/` | the build and matching tools; each says at its top what it does |
 | `tools/assets/norrath.py` | unpacks the game's archives |
+| `pc/` | first pieces of the native build ([README](pc/README.md)): the engine's math on a Mac, compared with the game |
 | `tools/worker/` | the server jobs: unattended agent, permuter farm, dashboard ([README](tools/worker/README.md)) |
 
 ## Docs
