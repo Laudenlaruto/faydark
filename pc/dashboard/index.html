@@ -143,7 +143,7 @@ a { color: inherit; }
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const nf = new Intl.NumberFormat();
-const pct = (x) => Math.floor(100 * x) + "%";       // 100% only when it is all done
+const pct = (x) => (x < 1 ? Math.min(99, Math.round(100 * x)) : 100) + "%";       // 100% only when it is all done
 const clock = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const day = (t) => new Date(t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 const meter = (x, small) => `<div class="meter${small ? " small" : ""}"><span style="width:${(100 * x).toFixed(1)}%"></span></div>`;
