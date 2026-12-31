@@ -2,8 +2,8 @@
   "goal": "Champions of Norrath as a native game, on most devices",
   "compile": {
     "files": 1973,
-    "as_is": 1729,
-    "with_fixes": 1851,
+    "as_is": 1715,
+    "with_fixes": 1837,
     "measured": "31 December 2026"
   },
   "running": {
@@ -19,7 +19,7 @@
     {
       "title": "PC compile check",
       "state": "done",
-      "text": "94 % of the files compile in 64-bit with simple fixes"
+      "text": "93 % of the files compile in 64-bit with simple fixes"
     },
     {
       "title": "Engine math",
@@ -28,8 +28,8 @@
     },
     {
       "title": "Shared classes",
-      "state": "now",
-      "text": "one definition of each class instead of many copies"
+      "state": "done",
+      "text": "extra definitions of a class: 3,988 before, 421 now, nearly all in the online service and in files only the old compiler needs"
     },
     {
       "title": "Data tables",
@@ -39,7 +39,7 @@
     {
       "title": "64-bit cleanup",
       "state": "later",
-      "text": "about 890 lines that keep an address in 32 bits, and the last files that do not compile"
+      "text": "lines that keep an address in 32 bits, and the last files that do not compile: old min/max operators, malloc with a 32-bit size, the online service's C++ library"
     }
   ],
   "stages": [

@@ -4961,3 +4961,14 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-12-31 (interactive): the engine's math on a Mac
 - pc/: 199 math functions built for arm64 and compared with the retail code on random input, in an interpreter of the PS2's processor. No yes/no answer differs; numbers agree within rounding.
   With the PS2's rounding and the game's own C library 152 functions are identical in every bit; the rest differ through div.s (rounded, not cut off) and the last bit of sines.
+
+## 2026-12-31: one definition per class
+
+Seven parts (vehicles, spells, player, world, renderer, interface, scene) gave their classes one home each, in small headers. Extra
+definitions of a class (the same name in several files of src/main and src/engine): 3,988 before, 421 now. What is left: the online
+service's messages, which have two forms (realmservice.h and service/*_core.h); typeinfo2-4 and dtorstub2-3, which make the old compiler
+emit type tables; and different classes that share a name. All functions still match and the build is identical.
+
+Compile check with GCC 13 in 64-bit, 1,973 files: 1,715 as they are, 1,837 with simple fixes (1,729 and 1,851 before: an error in a
+header now shows in every file that includes it). The causes that are left: `<?` and `>?`, `malloc` declared with an `unsigned int`, and
+the online service's use of the old C++ library.
