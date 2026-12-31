@@ -1,16 +1,9 @@
 // srs/VIZoneRoom.
-
-class VIZoneRoom {
-public:
-    int End();
-    void CalcPortalPlane(int portal);
-    char unknown0[0x4C];
-    int portal;
-};
+#include "viworld.h"
 
 int VIZoneRoom::End()
 {
-    CalcPortalPlane(portal);
-    portal++;
+    CalcPortalPlane(portalCount);
+    portalCount++;
     return 0;
 }

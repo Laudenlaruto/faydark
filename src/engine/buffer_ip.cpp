@@ -1,13 +1,5 @@
 // srs/icmp: the header of an IP packet out of a buffer, and what an ICMP message says about a packet of ours.
-
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int error;                  // 0x0C
-    int readOnly;               // 0x10
-    int swap;                   // 0x14
-};
+#include "icmp.h"
 
 struct ip {
     unsigned char length;       // 0x00: of the header in words, and the version above it
@@ -34,18 +26,6 @@ struct udp {
     unsigned short destination; // 0x02
     unsigned short size;        // 0x04
     unsigned short sum;         // 0x06
-};
-
-struct ipaddress_t {
-    unsigned char ip[4];
-    unsigned short port;
-};
-
-struct icmp_info_t {
-    unsigned char type;         // 0x00
-    unsigned char code;         // 0x01
-    ipaddress_t from;           // 0x02
-    ipaddress_t to;             // 0x08
 };
 
 extern "C" {

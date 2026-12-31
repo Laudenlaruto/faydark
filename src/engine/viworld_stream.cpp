@@ -1,5 +1,8 @@
 // VIWorld: zones that come and go, and what is seen from one.
 #define VISCENE_PROFILEKIND
+#include "vicamera.h"
+#include "viraster_class.h"
+#include "viloader.h"
 #include "viscene.h"
 
 int VIWorld::StreamLeaf(int leaf, VISceneStreamRadialVars &vars)
@@ -7,9 +10,9 @@ int VIWorld::StreamLeaf(int leaf, VISceneStreamRadialVars &vars)
     int zone = tree.leaves[leaf].zone;
     float distance = zones[zone].bounds.DistanceSquared(vars.location);
     if (zones[zone].flags & 1) {
-        if (distance < vars.f24 * vars.f24) {
+        if (distance < vars.zoneIn * vars.zoneIn) {
             if (zones[zone].transfer == -1) {
-                zones[zone].transfer = vars.loader->Load(vars.f1C, 0, zones[zone].resourceID, zones[zone].size, zone);
+                zones[zone].transfer = vars.loader->Load(vars.archive, 0, zones[zone].resourceID, zones[zone].size, zone);
                 if (zones[zone].transfer < 0)
                     return -1;
             } else if (vars.loader->IsComplete(zones[zone].transfer)) {
@@ -25,7 +28,7 @@ int VIWorld::StreamLeaf(int leaf, VISceneStreamRadialVars &vars)
         }
     }
     if (!(zones[zone].flags & 1)) {
-        if (distance > vars.f28 * vars.f28) {
+        if (distance > vars.zoneOut * vars.zoneOut) {
             VIArray<int> actors;
             if (vars.scene->ReleaseStatic(zones[zone], *vars.loader) < 0)
                 return -1;
@@ -37,10 +40,10 @@ int VIWorld::StreamLeaf(int leaf, VISceneStreamRadialVars &vars)
                 return -1;
             return 0;
         }
-        vars.f20 = zone;
+        vars.zone = zone;
         if (zones[zone].Stream(vars) < 0)
             return -1;
-        vars.f20 = -1;
+        vars.zone = -1;
     }
     return 0;
 }
@@ -52,7 +55,7 @@ int VIWorld::StreamLeaf(int leaf, VISceneBBoxStreamVars &vars)
     if (zones[zone].flags & 1) {
         if (vars.in.Intersects(zones[zone].bounds)) {
             if (zones[zone].transfer == -1) {
-                zones[zone].transfer = vars.loader->Load(vars.f1C, 0, zones[zone].resourceID, zones[zone].size, zone);
+                zones[zone].transfer = vars.loader->Load(vars.archive, 0, zones[zone].resourceID, zones[zone].size, zone);
                 if (zones[zone].transfer < 0)
                     return -1;
             } else if (vars.loader->IsComplete(zones[zone].transfer)) {
@@ -80,10 +83,10 @@ int VIWorld::StreamLeaf(int leaf, VISceneBBoxStreamVars &vars)
                 return -1;
             return 0;
         }
-        vars.f20 = zone;
+        vars.zone = zone;
         if (zones[zone].Stream(vars) < 0)
             return -1;
-        vars.f20 = -1;
+        vars.zone = -1;
     }
     return 0;
 }
@@ -128,7 +131,7 @@ int VIWorld::QueryVisibleBySphere(VISceneVisQueryVars &vars)
     vars.world = this;
     VIBBox box;
     if (!IsEmpty()) {
-        Enclose(box, vars.center, vars.radius);
+        Enclose(box, vars.sphere.c, vars.sphere.r);
         if (vars.clip->PushBBox(box) < 0 || QueryTop(*this, vars) < 0)
             return -1;
         return vars.clip->Pop() < 0 ? -1 : 0;
@@ -143,7 +146,7 @@ int VIWorld::QueryVisibleWithPortals(VISceneVisQueryVars &vars)
         return 0;
     int zone;
     int leaf;
-    if (FindLeaf(vars.center, zone, leaf) < 0)
+    if (FindLeaf(vars.sphere.c, zone, leaf) < 0)
         return -1;
     int room = zones[zone].tree.leaves[leaf].room;
     if (zones[zone].rooms[room].flags & 1) {
@@ -151,7 +154,7 @@ int VIWorld::QueryVisibleWithPortals(VISceneVisQueryVars &vars)
             return -1;
     } else {
         VIBBox box;
-        Enclose(box, vars.center, vars.radius);
+        Enclose(box, vars.sphere.c, vars.sphere.r);
         if (vars.clip->PushBBox(box) < 0)
             return -1;
         vars.clip->GetTop(vars.numCorners, &vars.corners, vars.numPlanes, &vars.planes);
@@ -163,7 +166,7 @@ int VIWorld::QueryVisibleWithPortals(VISceneVisQueryVars &vars)
     return 0;
 }
 
-int VIWorld::Init(int numZones, int newColumns, int newRows, int newLayers, float newSize, const VIVect3 &newOrigin, const VIBBox &newBounds)
+int VIWorld::Init(int numZones, int newRows, int newColumns, int newLayers, float newSize, const VIVect3 &newOrigin, const VIBBox &newBounds)
 {
     if (zones.Init(numZones) < 0)
         return -1;
@@ -180,11 +183,11 @@ int VIWorld::Init(int numZones, int newColumns, int newRows, int newLayers, floa
     size = newSize;
     origin = newOrigin;
     tree.leaves[0].zone = 0;
-    columns = newColumns;
     rows = newRows;
-    layers = newLayers;
+    columns = newColumns;
+    cells = newLayers;
     bounds = newBounds;
-    if (regions.Init((newColumns * newLayers) * (newLayers * newRows)) < 0)
+    if (regions.Init((newRows * newLayers) * (newLayers * newColumns)) < 0)
         return -1;
     return SetProfiles() < 0 ? -1 : 0;
 }
@@ -195,9 +198,9 @@ int VIWorld::FindLeaf(const VIVect3 &at, int &zone, int &leaf) const
     if (tree.Nodes().size) {
         node = 0;
         do {
-            const VIZoneNode &plane = tree.Nodes()[node];
+            const VIWorldNode &plane = tree.Nodes()[node];
             node &= 0x0FFFFFFF;
-            if (at.x * plane.normal.x + at.y * plane.normal.y + at.z * plane.normal.z + plane.distance >= 0.0f)
+            if (at.x * plane.plane.n.x + at.y * plane.plane.n.y + at.z * plane.plane.n.z + plane.plane.d >= 0.0f)
                 node = tree.Nodes()[node].front;
             else
                 node = tree.Nodes()[node].back;
@@ -219,49 +222,49 @@ int VIWorld::CalcProfileBlend(const VIVect3 &at, VITerrainProfileBlend &blend)
     VIVect3 p;
     p = at;
     p -= origin;
-    float scale = layers / size;
+    float scale = cells / size;
     float cell = 1.0f / scale;
-    int lastRow = rows * layers - 1;
-    int lastColumn = columns * layers - 1;
+    int lastColumn = columns * cells - 1;
+    int lastRow = rows * cells - 1;
     p[0] += size * 0.5f;
     p[2] += size * 0.5f;
     float z = p[2] - cell * 0.5f;
     float x = p[0] - cell * 0.5f;
-    int column = (int)(z * scale);
-    int row = (int)(x * scale);
-    if (column < 0)
-        column = 0;
-    if (column > lastColumn)
-        column = lastColumn;
+    int row = (int)(z * scale);
+    int column = (int)(x * scale);
     if (row < 0)
         row = 0;
     if (row > lastRow)
         row = lastRow;
-    float down = (z - column * cell) * scale;
-    float across = (x - row * cell) * scale;
+    if (column < 0)
+        column = 0;
+    if (column > lastColumn)
+        column = lastColumn;
+    float down = (z - row * cell) * scale;
+    float across = (x - column * cell) * scale;
     down = down > 0.0f ? down : 0.0f;
     down = down < 1.0f ? down : 1.0f;
     across = across > 0.0f ? across : 0.0f;
     across = across < 1.0f ? across : 1.0f;
-    corner[0] = column * rows * layers + row;
-    if (row != lastRow)
+    corner[0] = row * columns * cells + column;
+    if (column != lastColumn)
         corner[1] = corner[0] + 1;
     else
         corner[1] = corner[0];
-    if (column != columns * layers - 1) {
-        corner[2] = corner[0] + rows * layers;
-        corner[3] = corner[1] + rows * layers;
+    if (row != rows * cells - 1) {
+        corner[2] = corner[0] + columns * cells;
+        corner[3] = corner[1] + columns * cells;
     } else {
         corner[2] = corner[0];
         corner[3] = corner[1];
     }
-    blend.profile[0] = (VITerrainKind)regions[corner[0]].kind;
-    blend.profile[1] = (VITerrainKind)regions[corner[1]].kind;
-    blend.profile[2] = (VITerrainKind)regions[corner[2]].kind;
-    blend.profile[3] = (VITerrainKind)regions[corner[3]].kind;
-    blend.weight[0] = (1.0f - across) * (1.0f - down);
-    blend.weight[1] = across * (1.0f - down);
-    blend.weight[2] = (1.0f - across) * down;
-    blend.weight[3] = across * down;
+    blend.profiles[0] = (VITerrainKind)regions[corner[0]].kind;
+    blend.profiles[1] = (VITerrainKind)regions[corner[1]].kind;
+    blend.profiles[2] = (VITerrainKind)regions[corner[2]].kind;
+    blend.profiles[3] = (VITerrainKind)regions[corner[3]].kind;
+    blend.weights[0] = (1.0f - across) * (1.0f - down);
+    blend.weights[1] = across * (1.0f - down);
+    blend.weights[2] = (1.0f - across) * down;
+    blend.weights[3] = across * down;
     return 0;
 }

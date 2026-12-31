@@ -1,13 +1,5 @@
 // srs/VIESFParse.
-#include "viobjfile.h"
-
-class VIESFParse {
-public:
-    int ParseMaterialPal();
-    int ParseMaterialPalObj();
-    char unknown0[0x24];
-    VIObjFile *file;
-};
+#include "viesfparse.h"
 
 int VIESFParse::ParseMaterialPal()
 {

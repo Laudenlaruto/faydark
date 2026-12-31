@@ -1,27 +1,12 @@
-// srs/VIGUIObject: the constructor, Initialize, FillRectangle and the small members. The classes are partial.
+// srs/VIGUIObject: the constructor, Initialize, FillRectangle and the small members.
 #include "vistation.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
 
 extern "C" {
 void *memset(void *p, int c, unsigned int size);
 char *strncpy(char *to, const char *from, unsigned int size);
 }
-
-class VIMaterial {
-public:
-    int InitSolidFill();
-    int SetLayerBlendMode(int layer, VIAlphaBlendMode mode);
-};
-
-class VIRaster {
-public:
-    int CreateMaterial(int count);
-    VIMaterial *Material(int index);
-    int SetMaterial(int index);
-    int BeginTriFan();
-    int Color(const VIColor32F &color);
-    int Vertex(const VIVect2I &at);
-    int EndTriFan();
-};
 
 void VIGUIObject::FillRectangle(const VIVect2I *corners, const VIColor32F *color, VIAlphaBlendMode mode)
 {

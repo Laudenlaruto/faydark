@@ -1,23 +1,6 @@
-// VIParticleDefinitionEx: its list of motifs. The classes are partial.
-#include "vicontainers.h"
-
-struct VIParticleMotifLayout {
-    char pad0[756];
-    unsigned int id;            // 0x2F4
-};
-
-class VIParticleMotif : public VIParticleMotifLayout {
-};
-
-class VIParticleDefinitionEx {
-public:
-    void DestroyMotif(VIParticleMotif *motif);
-    VIParticleMotif *FindMotif(unsigned int id) const;
-    VIParticleMotif *NextMotif(VIParticleMotif *motif) const;
-
-    char pad0[724];
-    VIPool<VIParticleMotif *> motifs;   // 0x2D4
-};
+// VIParticleDefinitionEx: its list of motifs.
+#define VIPARTICLEMOTIF_DTOR
+#include "viparticle.h"
 
 void VIParticleDefinitionEx::DestroyMotif(VIParticleMotif *motif)
 {
@@ -35,7 +18,7 @@ void VIParticleDefinitionEx::DestroyMotif(VIParticleMotif *motif)
 VIParticleMotif *VIParticleDefinitionEx::FindMotif(unsigned int id) const
 {
     for (int i = motifs.Begin(); i < motifs.End(); i = motifs.Next(i)) {
-        if (id == motifs[i]->id)
+        if (id == motifs[i]->nameHash)
             return motifs[i];
     }
     return 0;
@@ -48,4 +31,8 @@ VIParticleMotif *VIParticleDefinitionEx::NextMotif(VIParticleMotif *motif) const
             return motifs[motifs.Next(i)];
     }
     return 0;
+}
+
+VIParticleDefinitionEx::~VIParticleDefinitionEx()
+{
 }

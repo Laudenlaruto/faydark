@@ -1,51 +1,32 @@
-// Small accessors of srs/VISprite_2. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VISprite_2.
+#include "visprite.h"
 
-class VISprite {
-public:
-    int GetType();
-    char *GetBBox();
-    char *GetBSphere();
-    float GetOffDist();
-
-    char pad0[0x8 - 0x0];
-    char f8;
-    char pad9[0x20 - 0x9];
-    char f20;
-    char pad21[0x30 - 0x21];
-    float f30;
-    int f34;
-};
-
-int VISprite::GetType()
+VISpriteType VISprite::GetType()
 {
-    return f34;
+    return type;
 }
 
-char *VISprite::GetBBox()
+const VIBBox &VISprite::GetBBox()
 {
-    return &f8;
+    return bounds;
 }
 
-char *VISprite::GetBSphere()
+const VISphere &VISprite::GetBSphere()
 {
-    return &f20;
+    return sphere;
 }
 
 float VISprite::GetOffDist()
 {
-    return f30;
+    return lodOffDistance;
 }
 
 #include "vielements.h"
-#include "vimap.h"
-
 
 template int VIMultiMap<float, VIEmitterEntry>::End() const;
 
 #include "vielements.h"
-#include "vimap.h"
 
 template int VIArray<int>::Init(int);
-
 
 template int VIArray<int>::DestroyPool();

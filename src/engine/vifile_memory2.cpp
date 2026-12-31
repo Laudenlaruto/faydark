@@ -1,4 +1,4 @@
-// VIFile: files in memory, whole or in pieces. The class is partial.
+// VIFile: files in memory, whole or in pieces.
 #include "vifile.h"
 
 extern "C" void *memcpy(void *to, const void *from, unsigned int size);

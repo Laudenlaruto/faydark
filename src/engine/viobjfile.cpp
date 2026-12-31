@@ -1,4 +1,4 @@
-// Small accessors of srs/VIObjFile. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VIObjFile.
 #include "vifile.h"
 #include "viobjfile.h"
 

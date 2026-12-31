@@ -1,14 +1,6 @@
 // srs/unet: internet addresses in the forms the library, the game and the wire have them.
-
-struct ipaddress_t {
-    unsigned char ip[4];
-    unsigned short port;
-};
-
-struct sceInetAddress {
-    int reserved;
-    unsigned char data[12];
-};
+#include "drdptypes.h"
+#include "sceinet.h"
 
 void sceaddr_to_ipaddress(const sceInetAddress *from, ipaddress_t *to)
 {

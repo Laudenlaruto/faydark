@@ -1,22 +1,8 @@
-// VINameSprite: Init. The classes are partial.
-#include "vicolor.h"
+// VINameSprite: Init.
+#include "visprite.h"
+#include "viraster_class.h"
 
 extern "C" char *strncpy(char *to, const char *from, unsigned int size);
-
-class VIRaster {
-public:
-    int ShareFont(int font);
-};
-
-class VINameSprite {
-public:
-    int Init(const char *newName, int newFont, const VIColor32F &newColor, VIRaster *raster);
-
-    int unknown0[16];
-    int font;                   // 0x40
-    char name[32];              // 0x44
-    VIColor32F color;           // 0x64
-};
 
 int VINameSprite::Init(const char *newName, int newFont, const VIColor32F &newColor, VIRaster *raster)
 {

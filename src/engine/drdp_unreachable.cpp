@@ -1,54 +1,5 @@
-// srs/drdp: telling the sender that a port or a protocol is not served here; and the head of a segment. The structures are partial.
-
-struct route_t;
-
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int error;                  // 0x0C
-    int readOnly;               // 0x10
-    int swap;                   // 0x14
-};
-
-struct ipaddr4_t {
-    unsigned char ip[4];
-};
-
-struct ipaddress_t {
-    ipaddr4_t ip;
-    unsigned short port;
-};
-
-struct drdp_addr_t {
-    ipaddr4_t ip;
-    unsigned short port;
-};
-
-struct segment_header_t {
-    unsigned int flags;         // 0x00
-    int size;                   // 0x04
-    unsigned int dst_instance;  // 0x08
-    unsigned int src_instance;  // 0x0C
-    unsigned long route;        // 0x10
-    unsigned long src;          // 0x18
-    unsigned long dst;          // 0x20
-};
-
-struct bandwidth_t;
-struct usocket_t;
-
-struct drdp_t {
-    int f0;
-    usocket_t *sockets[2];      // 0x004
-    char padC[376 - 12];
-    char bandwidth[48];         // 0x178
-    unsigned int now;           // 0x1A8
-    char pad1AC[436 - 428];
-    int bytes_sent;             // 0x1B4
-    char pad1B8[532 - 440];
-    int simulated;              // 0x214
-};
+// srs/drdp: telling the sender that a port or a protocol is not served here; and the head of a segment.
+#include "drdptypes.h"
 
 void buffer_init(buffer_t *buffer, void *data, int size, int flags);
 void buffer_append_uns16(buffer_t *buffer, unsigned short value);
@@ -80,12 +31,12 @@ void drdp_crc_send(drdp_t *drdp, const drdp_addr_t *to, buffer_t *buffer, int a,
     unsigned int crc = drdp_crc_table_get(2);
     buffer_append_uns32(buffer, crc ^ drdp_crc(0, buffer->data, buffer->pos));
     ipaddress_t address;
-    address.ip = to->ip;
+    *(ipaddr4_t *)address.ip = *(const ipaddr4_t *)to->ip;
     address.port = to->port;
     drdp->bytes_sent += buffer->pos;
     if (!drdp->simulated)
         usocket_sendto_addr(drdp->sockets[0], &address, buffer->data, buffer->pos, a, b, c);
-    bandwidth_send((bandwidth_t *)drdp->bandwidth, drdp->now, buffer->pos + 28);
+    bandwidth_send(&drdp->bandwidth, drdp->now, buffer->pos + 28);
 }
 
 void drdp_send_drdp_port_unreachable(drdp_t *drdp, const drdp_addr_t *address, unsigned short port)

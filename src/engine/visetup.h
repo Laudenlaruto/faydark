@@ -11,11 +11,10 @@
 #include "visounddevice.h"
 #include "vidictionary.h"
 #include "vifader.h"
-
-class VIRaster;
-class VICollide;
-class VICamera;
-class VIScene;
+#include "vicamera.h"
+#include "vicollide.h"
+#include "viraster_class.h"
+#include "viscene.h"
 
 class VISetup {
 public:
@@ -36,19 +35,17 @@ public:
     void StartAmbientSoundtrack();
     void StopAmbientSoundtrack();
 
-    // The renderer's four objects, which are bytes below. Ours: when the members are the objects themselves, only these four change.
-    VIRaster &Raster() { return *(VIRaster *)raster; }
-    VICollide &Collide() { return *(VICollide *)collide; }
-    VICamera &Camera() { return *(VICamera *)camera; }
-    VIScene &Scene() { return *(VIScene *)scene; }
+    VIRaster &Raster() { return raster; }       // ours, as the other three
+    VICollide &Collide() { return collide; }
+    VICamera &Camera() { return camera; }
+    VIScene &Scene() { return scene; }
 
-    // The renderer's four classes: bytes until their headers are complete, as in vistation.h.
-    char raster[0x4C60];        // 0x00000: VIRaster
-    char collide[0x230];        // 0x04C60: VICollide
-    char camera[0x1F0];         // 0x04E90: VICamera
+    VIRaster raster;            // 0x00000
+    VICollide collide;          // 0x04C60
+    VICamera camera __attribute__((aligned(16)));   // 0x04E90
     VIDictionary dictionary;    // 0x05080
     VISoundDevice sound __attribute__((aligned(8)));        // 0x05098
-    char scene[0x4BB0] __attribute__((aligned(16)));        // 0x06220: VIScene
+    VIScene scene __attribute__((aligned(16)));     // 0x06220
     VIFont font;                // 0x0ADD0
     VIUI ui;                    // 0x0ADE0
     VIFader fader;              // 0x0AE38

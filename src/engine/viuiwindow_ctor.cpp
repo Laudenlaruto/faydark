@@ -1,5 +1,4 @@
 // srs/VIUIWindow: the constructor.
-#define VIUIWINDOW_CTOR
 #include "viuiwindow.h"
 
 VIUIWindow::VIUIWindow()

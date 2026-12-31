@@ -1,17 +1,9 @@
-// srs/VIXMLHandler: integer attributes. A partial class.
+// srs/VIXMLHandler: integer attributes.
+#include "vixmlhandler.h"
 
-struct _xmlNode;
 extern "C" char *xmlGetProp(_xmlNode *node, const char *name);
 extern "C" int atoi(const char *s);
 extern "C" void free(void *p);
-
-class VIXMLCallbackData {
-public:
-    int GetIntegerAttribute(const char *name, int value);
-
-    int unknown0[2];
-    _xmlNode *node;                 // 0x08
-};
 
 int VIXMLCallbackData::GetIntegerAttribute(const char *name, int value)
 {

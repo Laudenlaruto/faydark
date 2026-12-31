@@ -1,5 +1,6 @@
 // VIZone: from room to room through the doors that can be seen.
 #define VIPLANE_CTOR
+#include "vicamera.h"
 #include "viscene.h"
 
 int VIZone::RenderThroughPortals(int room, VISceneRendVars &vars)
@@ -50,7 +51,7 @@ inline int VIZone::QueryVisibleRoom(int room, VISceneVisQueryVars &vars)
     if (QueryThroughPortals(room, vars) < 0)
         return -1;
     for (int i = rooms[room].first; i != -1; i = ((VIScene::VISceneOccup *)i)->nextInRoom) {
-        if (vars.scene->QueryVisibleActor(((VIScene::VISceneOccup *)i)->actor, *(VISphere *)&vars.center, *vars.query) < 0)
+        if (vars.scene->QueryVisibleActor(((VIScene::VISceneOccup *)i)->actor, vars.sphere, *vars.query) < 0)
             return -1;
     }
     return 0;
@@ -71,18 +72,18 @@ int VIZone::QueryThroughPortals(int room, VISceneVisQueryVars &vars)
         int behind = from.portals[i].room;
         if (from.portals[i].flags & 1)
             continue;
-        if (vars.center.Dot(from.portals[i].plane.n) + from.portals[i].plane.d < 0.0f)
+        if (vars.sphere.c.Dot(from.portals[i].plane.n) + from.portals[i].plane.d < 0.0f)
             continue;
         if (!vars.clip->ClipByTop(count, vertices, numCorners, &corners))
             continue;
-        if (vars.clip->PushPortal(vars.center, vars.radius, numCorners, corners, from.portals[i].plane) < 0)
+        if (vars.clip->PushPortal(vars.sphere.c, vars.sphere.r, numCorners, corners, from.portals[i].plane) < 0)
             return -1;
         vars.clip->GetTop(vars.numCorners, &vars.corners, vars.numPlanes, &vars.planes);
         from.portals[i].flags |= 1;
         if (rooms[behind].Exists()) {
             if (QueryVisibleRoom(behind, vars) < 0)
                 return -1;
-        } else if (!vars.unknown34) {
+        } else if (!vars.depth) {
             if (vars.world->QueryVisible(vars) < 0)
                 return -1;
         }

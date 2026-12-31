@@ -1,4 +1,5 @@
 // srs/VIMemCardStatus: the memory card, its directory of the game, and the files in it.
+#include "viicondefinition.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -19,19 +20,6 @@ int sceMcMkdir(int port, int slot, const char *name);
 int sceMcDelete(int port, int slot, const char *name);
 int sceMcGetDir(int port, int slot, const char *name, unsigned int mode, int count, void *table);
 }
-
-class VIIconDefinition {
-public:
-    VIIconDefinition();
-    ~VIIconDefinition();
-    int SetTitle(const char *title);
-    void SetIcon(void *data, int size);
-
-    char magic[260];            // 0x000
-    char listName[704];         // 0x104
-    void *listIcon;             // 0x3C4
-    int listIconSize;           // 0x3C8
-};
 
 struct VIMemCardDirEntry {
     char name[32];
@@ -158,7 +146,7 @@ int VIMemCardPrepare(int room)
     sceMcSync(0, &command, &result);
     if (result < 0)
         return -1;
-    sprintf(path, "/%s/%s", VIMemCardProductId(), sIconDefinition.listName);
+    sprintf(path, "/%s/%s", VIMemCardProductId(), sIconDefinition.icon);
     sceMcOpen(0, 0, path, 514);
     sceMcSync(0, &command, &result);
     if (result == -3)
@@ -166,7 +154,7 @@ int VIMemCardPrepare(int room)
     if (result < 0)
         return -1;
     fd = result;
-    sceMcWrite(fd, sIconDefinition.listIcon, sIconDefinition.listIconSize);
+    sceMcWrite(fd, sIconDefinition.iconData, sIconDefinition.iconSize);
     sceMcFlush(fd);
     sceMcSync(0, &command, &result);
     if (result == -3)

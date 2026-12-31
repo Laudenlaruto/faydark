@@ -1,4 +1,6 @@
 // Base::CConfig: loading the text of a configuration file, and the values behind a section's name.
+#include "impure.h"
+#include "baseconfig.h"
 
 extern "C" {
 struct FILE {
@@ -7,11 +9,6 @@ struct FILE {
     int w;
     unsigned short flags;       // 0x0C
 };
-struct Reent {
-    int error;
-    FILE *in, *out, *err;
-};
-extern Reent *_impure_ptr;
 extern const char _ctype_[];
 
 FILE *fopen(const char *name, const char *mode);
@@ -33,21 +30,6 @@ long atol(const char *s);
 #define isdigit(c) ((_ctype_ + 1)[c] & 4)
 
 namespace Base {
-
-void strupr(char *s);
-
-class CConfig {
-public:
-    int LoadFile(char *filename);
-    long GetLong(char *key);
-    char *GetString(char *key);
-    void UnloadFile();
-    int FindKey(char *key);
-
-    char *text;                 // 0x00
-    char *position;             // 0x04
-    char value[8196];           // 0x08
-};
 
 inline int CConfig::FindKey(char *key)
 {

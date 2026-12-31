@@ -1,24 +1,14 @@
-// srs/VIScene. The class is partial: only the members these functions touch.
-
-#include "vimath.h"
-
-class VIScene {
-public:
-    int GetWorldGridOffset(int x, int z, VIVect3 &offset) const;
-    char unknown0[0x1C];
-    int f1C;
-    int f20;
-    float gridSize; // 0x24
-};
+// srs/VIScene.
+#include "viscene.h"
 
 int VIScene::GetWorldGridOffset(int x, int z, VIVect3 &offset) const
 {
-    if (f1C == 1 && f20 == 1) {
+    if (world.rows == 1 && world.columns == 1) {
         offset.x = 0.0f; offset.y = 0.0f; offset.z = 0.0f;
     } else {
-        offset.x = x * gridSize;
+        offset.x = x * world.size;
         offset.y = 0.0f;
-        offset.z = z * gridSize;
+        offset.z = z * world.size;
     }
     return 0;
 }

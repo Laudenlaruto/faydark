@@ -1,4 +1,5 @@
-// setup_main: the network setup and the patcher, from the first screen until the player leaves. The classes are partial.
+// setup_main: the network setup and the patcher, from the first screen until the player leaves.
+#include "visetup.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -14,21 +15,6 @@ void unet_shutdown();
 void *operator new(unsigned int size) throw();
 extern int sModuleId_011EE228[16];
 #define sModuleId sModuleId_011EE228
-
-class VISetup {
-public:
-    VISetup();
-    ~VISetup();
-    int Init(int first);
-    void Free();
-    int Process();
-    int RunPatcher();
-    void RestartConnect();
-
-    char unknown0[0x153C0];
-    int connected;              // 0x153C0
-    int unknown153C4[11];
-};
 
 int setup_main()
 {

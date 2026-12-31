@@ -1,16 +1,5 @@
 // srs/VIScene.
-
-#include "vimath.h"
-#include "vicolor.h"
-
-class VIScene {
-public:
-    int SetPersonalLight(const VIVect3 &position, float range, const VIColor32F &color);
-    char unknown0[0x2A18];
-    VIVect3 lightPosition;
-    float lightRange;
-    VIColor32F lightColor;
-};
+#include "viscene.h"
 
 int VIScene::SetPersonalLight(const VIVect3 &position, float range, const VIColor32F &color)
 {

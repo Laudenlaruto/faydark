@@ -1,7 +1,10 @@
 // VIAtmosphere::Init: the drops, the stars, the splashes and the fireballs.
 #define VIMATRIX44_CTOR
 #define VIVECT4_PROJECT
-#define VIATMOSPHERE_INIT
+#define VIATMOSPHERE_STARS
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "viscene.h"
 #include "viatmosphere.h"
 
 #define PI 3.14159265f
@@ -33,8 +36,8 @@ int VIAtmosphere::Init(long time, VIRaster &raster, int unused)
 {
     int i;
     dropCapacity = 200;
-    lastTime = time;
     currentTime = time;
+    lastTime = time;
     boxSize = 10.0f;
     for (i = 0; i < 8; i++)
         frameSeconds[i] = 1.0f / 30.0f;
@@ -51,9 +54,9 @@ int VIAtmosphere::Init(long time, VIRaster &raster, int unused)
     starLight = 1.0f;
     wantedSky = SKY_1;
     dropSizes[1] = 0.1f;
-    sunLight = 1.0f;
+    coronaScale = 1.0f;
     phase = 0.0f;
-    lastTime = 0;
+    currentTime = 0;
     effectMix = 0.0f;
     plane = -1;
     unknown5E0[0] = -1;
@@ -85,7 +88,7 @@ int VIAtmosphere::Init(long time, VIRaster &raster, int unused)
     thunderDelay = 0.0f;
     flashDelay = 0.0f;
     flash = 0.0f;
-    unknown618 = 0;
+    planeOfSky = 0;
     drops = new DROP[dropCapacity];
     for (i = 0; i < 64; i++) {
         float angle = i * (2.0f * PI) / 64.0f * 2.0f;
@@ -101,7 +104,7 @@ int VIAtmosphere::Init(long time, VIRaster &raster, int unused)
             return -1;
         material = raster.Material(dropMaterials[i]);
         material->Init(1);
-        material->SetLayerFillType(0, VIMATERIALFILL_0);
+        material->SetLayerFillType(0, VIMATERIALFILL_SOLID);
         material->SetLayerModulate(0, 1);
         material->SetLayerBlendMode(0, VIALPHABLEND_3);
         material->SetZWrite(0);
@@ -113,7 +116,7 @@ int VIAtmosphere::Init(long time, VIRaster &raster, int unused)
         return -1;
     material = raster.Material(splashMaterial);
     material->Init(1);
-    material->SetLayerFillType(0, VIMATERIALFILL_0);
+    material->SetLayerFillType(0, VIMATERIALFILL_SOLID);
     material->SetLayerModulate(0, 1);
     material->SetLayerBlendMode(0, VIALPHABLEND_1);
     material->SetZWrite(0);
@@ -124,7 +127,7 @@ int VIAtmosphere::Init(long time, VIRaster &raster, int unused)
         return -1;
     material = raster.Material(starMaterial);
     material->Init(1);
-    material->SetLayerFillType(0, VIMATERIALFILL_0);
+    material->SetLayerFillType(0, VIMATERIALFILL_SOLID);
     material->SetLayerModulate(0, 1);
     material->SetLayerBlendMode(0, VIALPHABLEND_1);
     material->SetLayerTextureLODBias(0, 1.0f);
@@ -136,7 +139,7 @@ int VIAtmosphere::Init(long time, VIRaster &raster, int unused)
         return -1;
     material = raster.Material(brightStarMaterial);
     material->Init(1);
-    material->SetLayerFillType(0, VIMATERIALFILL_0);
+    material->SetLayerFillType(0, VIMATERIALFILL_SOLID);
     material->SetLayerModulate(0, 1);
     material->SetLayerBlendMode(0, VIALPHABLEND_1);
     material->SetLayerTextureLODBias(0, 1.0f);
@@ -159,8 +162,8 @@ int VIAtmosphere::Init(long time, VIRaster &raster, int unused)
         rotation.RotateHPR(VIVect3((128 - mStarParticleDist[i][0]) * 2.3f * (PI / 128.0f),
                                    (128 - mStarParticleDist[i][1]) * PI * (0.98f / 256.0f),
                                    (128 - mStarParticleDist[i][2]) * PI * (0.98f / 256.0f)));
-        rotation.Mul(VIVect4(0.0f, 100.0f, 0.0f, 1.0f), *(VIVect4 *)stars[i]);
-        stars[i][3] =(rand() / 131 & 0xFF) / 255.0f * 0.5f + 0.3f;
+        rotation.Mul(VIVect4(0.0f, 100.0f, 0.0f, 1.0f), *(VIVect4 *)&stars[i]);
+        stars[i][3] = (rand() / 131 & 0xFF) / 255.0f * 0.5f + 0.3f;
         starPhases[i] = rand() / 131 & 0x1F;
     }
     for (i = 0; i < 32; i++)

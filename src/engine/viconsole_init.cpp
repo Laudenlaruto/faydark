@@ -1,5 +1,7 @@
 // VIConsole::Init: the modules of the I/O processor, the network if the memory card says how, the pad and the keyboard.
-// The classes are partial.
+#include "viconsole.h"
+#include "vinetconfig.h"
+#include "vilanguage.h"
 
 extern "C" {
 int GetThreadId();
@@ -20,24 +22,6 @@ int scePadInit(int mode);
 }
 
 // libezcnf, libezctl
-struct ezNetCnfCombination {
-    int number;                 // 0x00: 0 for none
-    int type;                   // 0x04
-    char ifc[64];               // 0x08
-    char vendor[32];            // 0x48
-};
-
-struct ezNetCnfCombinationList {
-    int size;                   // 0x00
-    char unknown4[0x43C];
-};
-
-struct ezNetCtlStatus {
-    int unknown0[3];
-    int state;                  // 0x0C
-    char message[256];
-};
-
 extern "C" {
 int initEzNetCnf();
 int exitEzNetCnf();
@@ -56,43 +40,6 @@ void VIEEDMAReset();
 void VIEELoadIrx(const char *name, int size, const char *arguments);
 void VIEELoadIrx2(const char *name, int size, const char *arguments);
 void VIStartKeyboardDriver();
-
-enum VILanguageID { VILANGUAGE_ENGLISH };
-
-class VILanguage {
-public:
-    static void SetDefault(VILanguageID language);
-};
-
-class VIConsolePad {
-public:
-    int unknown[24];
-};
-
-class VIPad {
-public:
-    int Init(int port, int slot);
-    int Read(VIConsolePad &pad);
-
-    char unknown0[0x60];
-};
-
-class VIKeyboard {
-public:
-    int Init();
-
-    char unknown0[0x218];
-};
-
-class VIConsole : public VIPad {
-public:
-    int Init();
-
-    VIKeyboard keyboard;        // 0x060
-    int padConnected;           // 0x278
-    int f27C;
-    int f280;
-};
 
 extern const char INETCTL_ARG[9];
 extern const char CXTMDM_ARG[37];
@@ -149,9 +96,9 @@ int VIConsole::Init()
         return -1;
 
     ezNetCnfCombination *standard = ezNetCnfGetDefault(&sCombinationList);
-    for (int i = 0; i < sCombinationList.size; i++) {
+    for (int i = 0; i < sCombinationList.count; i++) {
         combination = ezNetCnfGetCombination(&sCombinationList, i + 1);
-        if (combination->number) {
+        if (combination->used) {
             if (combination == standard) {
                 chosen = *combination;
                 haveChosen = 1;
@@ -177,7 +124,7 @@ int VIConsole::Init()
         VIEELoadIrx("PPP.IRX", 0, 0);
         VIEELoadIrx("PPPOE.IRX", 0, 0);
     case 3:
-        if (strncmp(combination->vendor, "SCE", 3) == 0) {
+        if (strncmp(combination->deviceName, "SCE", 3) == 0) {
             VIEELoadIrx("DEV9.IRX", 0, 0);
             VIEELoadIrx("SMAP.IRX", 0, 0);
         } else {
@@ -186,7 +133,7 @@ int VIConsole::Init()
         break;
     case 1:
         VIEELoadIrx("PPP.IRX", 0, 0);
-        if (strncmp(combination->vendor, "SCE", 3) == 0) {
+        if (strncmp(combination->deviceName, "SCE", 3) == 0) {
             VIEELoadIrx("DEV9.IRX", 0, 0);
             VIEELoadIrx2("SPDUART.IRX", 37, "dial=cdrom0:\\CONF\\NET\\DIAL_SPD.CNF;1");
         } else {
@@ -196,7 +143,7 @@ int VIConsole::Init()
     default:
         return -1;
     }
-    if (ezNetCtlSetCombination("mc0:", combination->ifc) < 0)
+    if (ezNetCtlSetCombination("mc0:", combination->name) < 0)
         return -1;
     ezNetCtlDownInterface(0);
     ezNetCtlUpInterface(0);
@@ -216,7 +163,7 @@ int VIConsole::Init()
         padConnected = 0;
     VIStartKeyboardDriver();
     keyboard.Init();
-    f27C = 1;
-    f280 = 1;
+    readKeys = 1;
+    readPad = 1;
     return 0;
 }

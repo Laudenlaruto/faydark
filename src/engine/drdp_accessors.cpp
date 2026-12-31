@@ -1,5 +1,6 @@
-// Small members of srs/drdp. The structure is partial: only the members these functions touch.
+// Small members of srs/drdp.
 
+#include "drdptypes.h"
 #include "drdp.h"
 
 class endpoint_t;
@@ -54,23 +55,23 @@ int drdp_gethostname(char *a0, int a1)
 void drdp_set_time(drdp_t *a0, unsigned int a1)
 {
     if ((int)(a1 - a0->f1BC) > 1000) {
-        a0->f1B4 = 0;
-        a0->f1B0 = 0;
+        a0->bytes_sent = 0;
+        a0->received = 0;
         a0->f1B8 = 0;
         a0->f1BC = a1;
     }
-    a0->f1A8 = a1;
+    a0->now = a1;
 }
 
 unsigned int drdp_get_time(const drdp_t *a0)
 {
-    return a0->f1A8;
+    return a0->now;
 }
 
 int drdp_get_sw_endpoint_status(drdp_t *a0, unsigned long a1)
 {
     unsigned long v;
-    if (route_table_find((route_table_t *)a0->routes, a1, &v) == -1) {
+    if (route_table_find(&a0->routeTable, a1, &v) == -1) {
         return 1;
     }
     return v != ~0UL ? 2 : 0;
@@ -78,22 +79,22 @@ int drdp_get_sw_endpoint_status(drdp_t *a0, unsigned long a1)
 
 int drdp_endpoint_is_local(const drdp_t *a0, unsigned long a1)
 {
-    return vtree_lookup((const vtree_t *)a0->endpoints, &a1) != 0;
+    return vtree_lookup(&a0->endpoints, &a1) != 0;
 }
 
 void *drdp_find_endpoint(drdp_t *a0, unsigned long a1)
 {
-    return vtree_lookup((const vtree_t *)a0->endpoints, &a1);
+    return vtree_lookup(&a0->endpoints, &a1);
 }
 
 void drdp_arrival_enqueue(drdp_t *a0, message_t *a1)
 {
-    vlist_add_tail((vlist_t *)a0->arrivals, a1);
+    vlist_add_tail(&a0->arrivals, a1);
 }
 
 void drdp_arrival_remove(drdp_t *a0, message_t *a1)
 {
-    vlist_remove((vlist_t *)a0->arrivals, a1);
+    vlist_remove(&a0->arrivals, a1);
 }
 
 int drdp_is_hardware_endpoint(unsigned long a0)
@@ -122,58 +123,58 @@ int drdp_is_remote_hardware_endpoint(unsigned long a0)
 
 unsigned short drdp_get_port_udp(const drdp_t *a0)
 {
-    return a0->f1CC;
+    return a0->address.port;
 }
 
 int drdp_get_port_drdp(const drdp_t *a0)
 {
-    return (unsigned short)endpoint_get_id(a0->f1F0);
+    return (unsigned short)endpoint_get_id(a0->self);
 }
 
 void drdp_set_port_udp(drdp_t *a0, unsigned short a1)
 {
-    a0->f1CC = a1;
+    a0->address.port = a1;
 }
 
 connection_t *drdp_get_master_connection(drdp_t *a0)
 {
-    return a0->f204;
+    return a0->leader;
 }
 
 void drdp_connection_insert(drdp_t *a0, connection_t *a1)
 {
-    vtree_insert((vtree_t *)a0->connections, a1);
+    vtree_insert(&a0->connections, a1);
 }
 
 void drdp_connection_remove(connection_t *a0)
 {
-    vtree_remove((vtree_t *)endpoint_get_drdp(connection_get_endpoint(a0))->connections, a0);
+    vtree_remove(&endpoint_get_drdp(connection_get_endpoint(a0))->connections, a0);
 }
 
 int drdp_get_bps_sent(drdp_t *a0)
 {
-    return bandwidth_get_bps_sent((bandwidth_t *)a0->bandwidth);
+    return bandwidth_get_bps_sent(&a0->bandwidth);
 }
 
 int drdp_get_bps_recv(drdp_t *a0)
 {
-    return bandwidth_get_bps_recv((bandwidth_t *)a0->bandwidth);
+    return bandwidth_get_bps_recv(&a0->bandwidth);
 }
 
 int drdp_is_leader_endpoint(drdp_t *a0, unsigned long a1)
 {
-    int *v = (int *)vtree_lookup((const vtree_t *)a0->leaders, &a1);
+    int *v = (int *)vtree_lookup(&a0->leaders, &a1);
     return v && v[6];
 }
 
 endpoint_t *drdp_get_system_endpoint(drdp_t *a0)
 {
-    return a0->f1F0;
+    return a0->self;
 }
 
 int drdp_is_client(drdp_t *a0)
 {
-    return a0->f1AC == 2;
+    return a0->role == 2;
 }
 
 int drdp_get_local_address(unsigned char *a0)
@@ -188,43 +189,43 @@ int drdp_get_local_address(unsigned char *a0)
 
 void drdp_set_app_ptr(drdp_t *a0, void *a1)
 {
-    a0->f1F4 = a1;
+    a0->user = a1;
 }
 
 void *drdp_get_app_ptr(const drdp_t *a0)
 {
-    return a0->f1F4;
+    return a0->user;
 }
 
 const int *drdp_get_bind_address(const drdp_t *a0)
 {
-    return &a0->f1C8;
+    return (const int *)a0->address.ip;
 }
 
 void drdp_remap_address_to_route(drdp_t *a0, const drdp_addr_t *a1, drdp_addr_t *a2)
 {
-    route_cache_address_to_route((route_cache_t *)a0->routeCache, a1, a2, a0->f1A8);
+    route_cache_address_to_route(&a0->routeCache, a1, a2, a0->now);
 }
 
 void drdp_remap_route_to_address(drdp_t *a0, const drdp_addr_t *a1, drdp_addr_t *a2)
 {
-    route_cache_route_to_address((route_cache_t *)a0->routeCache, a1, a2, a0->f1A8);
+    route_cache_route_to_address(&a0->routeCache, a1, a2, a0->now);
 }
 
 void *drdp_get_log(drdp_t *a0)
 {
-    return a0->f210;
+    return a0->log;
 }
 
 int drdp_get_flush_interval(drdp_t *a0)
 {
-    return bandwidth_get_process_interval_max((bandwidth_t *)a0->bandwidth);
+    return bandwidth_get_process_interval_max(&a0->bandwidth);
 }
 
 void drdp_route_destroy(route_t *a0)
 {
     drdp_t *drdp = route_get_drdp(a0);
-    vtree_remove((vtree_t *)drdp->routeList, a0);
-    vtree_remove((vtree_t *)drdp->routeTimes, a0);
+    vtree_remove(&drdp->routes, a0);
+    vtree_remove(&drdp->routeTimes, a0);
     route_destroy(a0);
 }

@@ -1,53 +1,5 @@
-// srs/VILoader: the end of a transfer. The classes are partial.
-#include "vicontainers.h"
-#include "vimap.h"
-#include "viobjfile.h"
-
-class VIScene {
-public:
-    int ShareResource(unsigned int id);
-    int ReleaseResource(unsigned int id);
-};
-
-class VIESFParse {
-public:
-    int Parse(VIObjFile &file, VIScene &scene);
-    int ParseZoneResource(VIObjFile &file, int zone, VIScene &scene);
-
-    char pad0[1064];
-};
-
-struct VILoaderTrans {
-    int state;                  // 0x00: 2 when it is read, 3 when it is parsed
-    int users;                  // 0x04
-    unsigned int resource;      // 0x08
-    int archive;                // 0x0C
-    unsigned long offset;       // 0x10
-    unsigned int to;            // 0x18
-    unsigned int size;          // 0x1C
-    unsigned int alignedTo;     // 0x20
-    unsigned int wantedSize;    // 0x24
-    int zone;                   // 0x28: -1 for none
-    int f2C;
-};
-
-class VILoader {
-public:
-    int Release(int index, VIScene &scene);
-    int Complete(int index, VIScene &scene);
-
-    int archiveCount;           // 0x000
-    void *archives;             // 0x004
-    VIObjFile file;             // 0x008
-    VIESFParse parser;          // 0x258
-    int current;                // 0x680
-    VIPool<VILoaderTrans> waiting;  // 0x684
-    VIMap<unsigned int, int> known; // 0x69C
-    int f6B0;
-    int f6B4;
-    int bufferSize;             // 0x6B8
-    char *buffer;               // 0x6BC
-};
+// srs/VILoader: the end of a transfer.
+#include "viloader.h"
 
 int VILoader::Release(int index, VIScene &scene)
 {

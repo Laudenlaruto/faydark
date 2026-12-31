@@ -1,16 +1,7 @@
 // IPAddress: an address of the network library.
+#include "ipaddress.h"
 
 extern "C" int sprintf(char *text, const char *format, ...);
-
-struct sceInetAddress { int reserved; char data[12]; };
-
-class IPAddress {
-public:
-    IPAddress(sceInetAddress newAddress);
-    char *GetAddress(char *text) const;
-
-    sceInetAddress address;
-};
 
 IPAddress::IPAddress(sceInetAddress newAddress)
 {

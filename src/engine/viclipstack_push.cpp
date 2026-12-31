@@ -1,6 +1,7 @@
 // srs/VIClipStack: volumes on top of each other, each with its planes and corners.
 #define VIPLANE_CTOR
 #define VIVECT3_SUBSCALED
+#include "vicamera.h"
 #include "viclipstack.h"
 
 int VIClipStack::PushBBox(VIBBox &box)

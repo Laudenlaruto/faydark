@@ -1,94 +1,66 @@
-// Small accessors of srs/VIWave. The classes are partial: only the members these functions touch.
-
-class VIWave {
-public:
-    int LockBuffer(unsigned char **out);
-    int UnlockBuffer();
-    int Format() const;
-    int ChannelCount() const;
-    int SampleSize() const;
-    int SampleFrameCount() const;
-    float Volume() const;
-    void SetVolume(float a0);
-    float Pan() const;
-    void SetPan(float a0);
-    int IsCached();
-    int SampleRate() const;
-    void SetSampleRate(int a0);
-
-    char pad0[0x10 - 0x0];
-    int f10;
-    int f14;
-    int f18;
-    int f1C;
-    int f20;
-    char pad24[0x28 - 0x24];
-    int f28;
-    float f2C;
-    float f30;
-    unsigned char *buffer;
-};
+// Small accessors of srs/VIWave.
+#include "visounddevice.h"
 
 int VIWave::Format() const
 {
-    return f10;
+    return format;
 }
 
 int VIWave::ChannelCount() const
 {
-    return f14;
+    return channels;
 }
 
 int VIWave::SampleSize() const
 {
-    return f18;
+    return sampleSize;
 }
 
 int VIWave::SampleFrameCount() const
 {
-    return f1C;
+    return samples;
 }
 
 float VIWave::Volume() const
 {
-    return f2C;
+    return volume;
 }
 
 void VIWave::SetVolume(float a0)
 {
-    f2C = a0;
+    volume = a0;
 }
 
 float VIWave::Pan() const
 {
-    return f30;
+    return pan;
 }
 
 void VIWave::SetPan(float a0)
 {
-    f30 = a0;
+    pan = a0;
 }
 
 int VIWave::IsCached()
 {
-    return f28 != 0;
+    return cached != 0;
 }
 
 int VIWave::SampleRate() const
 {
-    return f20;
+    return rate;
 }
 
 void VIWave::SetSampleRate(int a0)
 {
-    f20 = a0;
+    rate = a0;
 }
 
 int VIWave::LockBuffer(unsigned char **out)
 {
     if (!buffer)
         return -1;
-    *out = buffer;
+    *out = (unsigned char *)buffer;
     return 0;
 }
 
@@ -96,6 +68,6 @@ int VIWave::UnlockBuffer()
 {
     if (!buffer)
         return -1;
-    f28 = 0;
+    cached = 0;
     return 0;
 }

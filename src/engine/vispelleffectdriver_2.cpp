@@ -1,22 +1,10 @@
 // srs/VISpellEffectDriver.
-
-class VISpellEventDriver {
-public:
-    int ParticleCount() const;
-    VISpellEventDriver *next;
-};
-
-class VISpellEffectDriver {
-public:
-    int ParticleCount() const;
-    char unknown0[0x48];
-    VISpellEventDriver *events;
-};
+#include "vispelleffect.h"
 
 int VISpellEffectDriver::ParticleCount() const
 {
     int count = 0;
-    for (VISpellEventDriver *e = events; e->next; e = e->next)
+    for (VISpellEventDriver *e = (VISpellEventDriver *)drivers.head; e->next; e = (VISpellEventDriver *)e->next)
         count += e->ParticleCount();
     return count;
 }

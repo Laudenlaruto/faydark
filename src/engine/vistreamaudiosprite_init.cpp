@@ -1,6 +1,6 @@
 // VIStreamAudioSprite::Init.
 
-#include "vistreamaudiosprite.h"
+#include "visprite.h"
 
 int VIStreamAudioSprite::Init(const VIBBox &box)
 {

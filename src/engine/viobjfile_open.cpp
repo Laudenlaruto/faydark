@@ -1,4 +1,4 @@
-// VIObjFile: opening and closing an object file. The classes are partial.
+// VIObjFile: opening and closing an object file.
 #include "vifile.h"
 #include "viobjfile.h"
 

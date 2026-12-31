@@ -1,4 +1,9 @@
 // VIScene: one more user for something.
+#include "vihsprite.h"
+#include "vicollide.h"
+#include "visounddevice.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
 #include "viscene.h"
 
 int VIScene::ShareSprite(int index)

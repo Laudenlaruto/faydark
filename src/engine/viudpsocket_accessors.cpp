@@ -1,14 +1,7 @@
-// Small members of srs/VIUDPSocket. The class is partial: only the members these functions touch.
+// Small members of srs/VIUDPSocket.
+#include "viudpsocket.h"
 
-class VIUDPSocket {
-public:
-    int IsConnected();
-
-    char pad0[0x44 - 0x0];
-    int f44;
-};
-
-int VIUDPSocket::IsConnected()
+bool VIUDPSocket::IsConnected()
 {
-    return ~f44 != 0;
+    return ~id != 0;
 }

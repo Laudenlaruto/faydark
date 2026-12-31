@@ -1,26 +1,7 @@
 // srs/VIStaticLighting: one more user for each of its color buffers.
-
-class VIRaster {
-public:
-    int ShareColorBuffer(int buffer);
-};
-
-template <class T> struct VIArray {
-    T &operator[](int i) const { return data[i]; }
-
-    int Size() const { return size; }
-
-    int size;
-    T *data;
-};
-
-class VIStaticLighting {
-public:
-    int ShareResources(VIRaster &raster);
-
-    char pad0[8];
-    VIArray<int> buffers;           // 0x08
-};
+#define VIARRAY_SIZE
+#include "viscene.h"
+#include "viraster_class.h"
 
 int VIStaticLighting::ShareResources(VIRaster &raster)
 {

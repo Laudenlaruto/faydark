@@ -168,7 +168,7 @@ int VIESFParse::ParseCSpritePartEmitters(VICSprite &sprite)
     if (type != 0x2960)
         return -1;
     file->Read(count);
-    if (sprite.partEmitters.Init(count) < 0)
+    if (sprite.emitters.Init(count) < 0)
         return -1;
     for (int i = 0; i < count; i++) {
         file->Read(id);
@@ -176,22 +176,22 @@ int VIESFParse::ParseCSpritePartEmitters(VICSprite &sprite)
         if (particles && raster) {
             if (!dictionary->FindTyped(id, VIRESOURCE_PARTICLE, definition))
                 return -1;
-            sprite.partEmitters[i].definition = definition;
+            sprite.emitters[i].definition = definition;
         } else {
-            sprite.partEmitters[i].definition = -1;
+            sprite.emitters[i].definition = -1;
         }
         file->Read(value);
-        sprite.partEmitters[i].node = value;
+        sprite.emitters[i].bound = (VICSpritePartEmitter::BIND)value;
         file->Read(value);
         if (value & 1)
-            sprite.partEmitters[i].flags |= 1;
-        file->Read(sprite.partEmitters[i].f3F8);
+            sprite.emitters[i].flags |= 1;
+        file->Read(sprite.emitters[i].node);
         file->Read(value);
-        sprite.partEmitters[i].f3FC = value;
+        sprite.emitters[i].inWorld = (VICSpritePartEmitter::KIND)value;
         file->Read(value);
-        sprite.partEmitters[i].f400 = value;
-        file->Read(sprite.partEmitters[i].f404);
-        file->Read(sprite.partEmitters[i].f408);
+        sprite.emitters[i].animation = (VICSpriteAnimID)value;
+        file->Read(sprite.emitters[i].trigger);
+        file->Read(sprite.emitters[i].duration);
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }
@@ -214,10 +214,10 @@ int VIESFParse::ParseZoneTree(VIZoneTree &tree)
     if (tree.Init(numNodes, numLeaves) < 0)
         return -1;
     for (i = 0; i < numNodes; i++) {
-        file->Read(tree.nodes[i].x);
-        file->Read(tree.nodes[i].y);
-        file->Read(tree.nodes[i].z);
-        file->Read(tree.nodes[i].distance);
+        file->Read(tree.nodes[i].plane.n.x);
+        file->Read(tree.nodes[i].plane.n.y);
+        file->Read(tree.nodes[i].plane.n.z);
+        file->Read(tree.nodes[i].plane.d);
         file->Read(tree.nodes[i].front);
         file->Read(tree.nodes[i].back);
     }
@@ -244,15 +244,15 @@ int VIESFParse::ParseWorldTree(VIWorldTree &tree)
     if (tree.Init(numNodes, numLeaves) < 0)
         return -1;
     for (i = 0; i < numNodes; i++) {
-        file->Read(tree.nodes[i].x);
-        file->Read(tree.nodes[i].y);
-        file->Read(tree.nodes[i].z);
-        file->Read(tree.nodes[i].distance);
+        file->Read(tree.nodes[i].plane.n.x);
+        file->Read(tree.nodes[i].plane.n.y);
+        file->Read(tree.nodes[i].plane.n.z);
+        file->Read(tree.nodes[i].plane.d);
         file->Read(tree.nodes[i].front);
         file->Read(tree.nodes[i].back);
     }
     for (i = 0; i < numLeaves; i++) {
-        file->Read(tree.leaves[i]);
+        file->Read(tree.leaves[i].zone);
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }
@@ -344,14 +344,14 @@ int VIESFParse::ParseZoneFloraSets(VIZoneRadialFlora &flora)
     if (subType != 0x32F4)
         return -1;
     file->Read(numDistances);
-    if (flora.distances.Init(numDistances) < 0)
+    if (flora.dists.Init(numDistances) < 0)
         return -1;
     for (i = 0; i < numDistances; i++) {
-        file->Read(flora.distances[i].id);
-        file->Read(flora.distances[i].count);
-        file->Read(flora.distances[i].f10);
-        file->Read(flora.distances[i].f14);
-        file->Read(flora.distances[i].f18);
+        file->Read(flora.dists[i].flags);
+        file->Read(flora.dists[i].model);
+        file->Read(flora.dists[i].f10);
+        file->Read(flora.dists[i].size);
+        file->Read(flora.dists[i].spread);
     }
     if (file->ReadEnd() < 0)
         return -1;
@@ -377,8 +377,8 @@ int VIESFParse::ParseWorldBaseHeader(VIWorld &world)
     unsigned short version;
     int kind;
     VIBBox box;
-    int columns;
     int rows;
+    int columns;
     int layers;
     float size;
     VIVect3 origin;
@@ -396,8 +396,8 @@ int VIESFParse::ParseWorldBaseHeader(VIWorld &world)
     file->Read(box.max.x);
     file->Read(box.max.y);
     file->Read(box.max.z);
-    file->Read(columns);
     file->Read(rows);
+    file->Read(columns);
     if (version)
         file->Read(layers);
     else
@@ -406,7 +406,7 @@ int VIESFParse::ParseWorldBaseHeader(VIWorld &world)
     file->Read(origin.x);
     file->Read(origin.y);
     file->Read(origin.z);
-    if (world.Init(kind, columns, rows, layers, size, origin, box) < 0)
+    if (world.Init(kind, rows, columns, layers, size, origin, box) < 0)
         return -1;
     return file->ReadEnd() < 0 ? -1 : 0;
 }
@@ -427,7 +427,7 @@ int VIESFParse::ParseWorldZoneProxies(VIWorld &world)
             return -1;
         file->Read(world.zones[i].id);
         file->Read(world.zones[i].resourceID);
-        file->Read(world.zones[i].flags);
+        file->Read(world.zones[i].size);
         file->Read(world.zones[i].origin.x);
         file->Read(world.zones[i].origin.y);
         file->Read(world.zones[i].origin.z);
@@ -554,7 +554,8 @@ int VIESFParse::ParsePointLightObj()
     VIPointLight *sprite = (VIPointLight *)scene->Sprite(index);
     if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_POINTLIGHT, index) < 0)
         return -1;
-    sprite->InitCentered(radius, color);
+    sprite->SetRadius(radius);
+    sprite->color = color;
     return file->ReadEnd() < 0 ? -1 : index;
 }
 
@@ -586,9 +587,9 @@ int VIESFParse::ParseStreamAudioSpriteObj()
         return -1;
     sprite->Init(box);
     file->ReadString(sprite->name, 127);
-    file->Read(sprite->f40);
+    file->Read(sprite->looping);
     file->Read(value);
-    sprite->f44 = value;
+    sprite->priority = (VIStreamAudioSprite::PRIORITY)value;
     return file->ReadEnd() < 0 ? -1 : index;
 }
 
@@ -619,7 +620,7 @@ int VIESFParse::ParseParticleDefinitionObj()
     if (made < 0)
         return -1;
     VIParticleDefinition *definition = scene->particles.ParticleDefinition(made);
-    if (id && dictionary->Add(*(definition ? &definition->resource : 0), id, VIRESOURCE_PARTICLE, made) < 0)
+    if (id && dictionary->Add(*(VIResource *)definition, id, VIRESOURCE_PARTICLE, made) < 0)
         return -1;
     if (file->ReadBegin(type, version) < 0)
         return -1;

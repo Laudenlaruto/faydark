@@ -1,15 +1,8 @@
-// VIScene::SetPersonalLight: the light that goes with an actor. The classes are partial.
+// VIScene::SetPersonalLight: the light that goes with an actor.
 #define VIMATRIX44_CTOR
-#include "vimath.h"
+#include "viscene.h"
 
 class VIColor32F;
-
-class VIScene {
-public:
-    int SetPersonalLight(int actor, float range, const VIColor32F &color);
-    int SetPersonalLight(const VIVect3 &position, float range, const VIColor32F &color);
-    int GetActorTransform(int actor, VIMatrix44 &transform);
-};
 
 int VIScene::SetPersonalLight(int actor, float range, const VIColor32F &color)
 {

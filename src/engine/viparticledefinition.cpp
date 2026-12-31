@@ -2,7 +2,7 @@
 
 #include "vimaterial.h"
 #include "viraster_class.h"
-#include "viparticledefinition.h"
+#include "viparticlesystem.h"
 
 void VIParticleDefinition::SetZTest(bool test)
 {

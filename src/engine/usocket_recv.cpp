@@ -1,22 +1,5 @@
-// srs/usocket: making a socket and receiving. The structures are partial.
-
-struct ipaddress_t {
-    unsigned char ip[4];
-    unsigned short port;
-};
-
-struct usocket_magic {
-    char text[4];
-};
-
-struct usocket_t {
-    usocket_magic magic;        // 0x00
-    int id;                     // 0x04
-    unsigned char type;         // 0x08
-    unsigned char f9;
-    unsigned char flags;        // 0x0A
-    char padB[200 - 11];
-};
+// srs/usocket: making a socket and receiving.
+#include "drdptypes.h"
 
 enum { USOCKET_TYPE_UDP, USOCKET_TYPE_ICMP, USOCKET_TYPE_TCP_CONNECT, USOCKET_TYPE_TCP_LISTEN };
 

@@ -1,335 +1,21 @@
-// VISpellEventDriver: the events of a spell that are going on. The classes are partial.
+// VISpellEventDriver: the events of a spell that are going on.
 #define VIMATRIX44_CTOR
 #define VIVECT4_PROJECT
-#include "vimath.h"
-#include "vicolor.h"
-#include "vilist.h"
+#define VISPELLACTIVEEVENT_INLINE
+#define VICSPRITE_PROJECTILE
+#include "vispelleffect.h"
+#include "vicameraeffect.h"
+#include "vilightning.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
 
 extern "C" int VIHashResourceID(const char *name);
 extern "C" double sin(double angle);
 extern "C" int rand();
 extern "C" float sinf(float angle);
-inline void *operator new(unsigned int, void *place) throw() { return place; }
-
-enum VIPlaybackType { VIPLAYBACK_LOOP, VIPLAYBACK_ONCE };
-enum VICSpriteAnimID {};
-enum VICSpriteNodeID {};
-enum VICSpriteAttachSlot { VICSPRITE_SLOT_0, VICSPRITE_SLOT_1 };
-enum { VISPRITE_SIMPLE = 1, VISPRITE_HSPRITE = 4, VISPRITE_CSPRITE = 5 };
-
-class VIScene;
-
-class VISprite {
-public:
-    int unknown0[13];
-    int type;                   // 0x34
-};
-
-class VIHSprite : public VISprite {
-public:
-    int FindTrigger(int name, int &trigger);
-    int ResetTrigger(int trigger);
-    int EraseAllPlay(VIScene &scene);
-    int AddPlay(int animation, VIPlaybackType type, VIScene &scene);
-    int AddPlay(int animation, VIScene &scene);
-    int GetFirstAttach() const;
-    int GetAttachSprite(int attach) const;
-    int GetAttachNode(int attach) const;
-    int Attach(int sprite, int node, VIScene &scene);
-    int Detach(int attach, VIScene &scene);
-
-    int unknown38[83];
-    int animation;              // 0x184
-};
-
-class VICSprite : public VIHSprite {
-public:
-    int ItemHasProjectile(VICSpriteAttachSlot slot) { return items[slot].projectile != -1; }
-    int GetItemProjectile(VICSpriteAttachSlot slot) { return items[slot].projectile; }
-
-    int SetAction(VICSpriteAnimID action, VIScene &scene);
-    int SetAttackAction(VICSpriteAttachSlot slot, VIScene &scene);
-    int SetAttackAltAction(VICSpriteAttachSlot slot, VIScene &scene);
-    int SetWeaponTrail(int definition, VIColor32F &color);
-    int CalcSlotWorldTransform(VICSpriteNodeID node, int actor, VIScene &scene, VIMatrix44 &transform);
-
-    struct Item {
-        int attackType;         // 0x00
-        int projectile;         // 0x04
-        int unknown8;
-    };
-
-    int unknown188[994];
-    Item items[2];              // 0x1110
-};
-
-class VIDictionary;
-
-class VIMaterial {
-public:
-    VIColor32 GetLayerColor(int layer) const;
-    int SetLayerColor(int layer, const VIColor32 &color);
-};
-
-class VIRaster {
-public:
-    int CopyMaterialPal(int from, int hold);
-    VIMaterial *GetMaterialPalEntry(int palette, int index);
-};
-
-class VISimpleSprite : public VISprite {
-public:
-    int GetMaterialPal() const;
-    int SetMaterialPal(int palette, VIDictionary &dictionary, VIRaster &raster);
-};
-
-class VISoundSprite : public VISprite {
-public:
-    enum ATTENUATIONMODE { ATTENUATE_0, ATTENUATE_1, ATTENUATE_2 };
-
-    int EnablePan(bool enable);
-    int SetAttenuationMode(ATTENUATIONMODE mode);
-};
-
-class VIParticleDefinition;
-
-class VIParticleSystem {
-public:
-    VIParticleDefinition *ParticleDefinition(int index);
-    float DeltaTime() const;
-};
-
-class VIParticleMotif {
-public:
-    unsigned int NameHash() const;
-};
-
-class VIMotifBlender {
-public:
-    VIMotifBlender();
-    ~VIMotifBlender();
-    VIParticleMotif *Motif();
-    float Factor() const;
-    void SetFactor(float factor);
-
-    int unknown0[7];
-};
-
-class VIParticleEmitter {
-public:
-    VIParticleEmitter();
-    ~VIParticleEmitter();
-    int Create(VIParticleSystem *system, VIParticleDefinition *definition);
-    int Update();
-    int SetLocation(const VIVect3 &at);
-    int SetDirection(const VIMatrix33 &direction);
-    int SetDirection(const VIVect3 &direction);
-    int SetAttractor(const VIVect3 &at, float strength);
-    int ClearAttractor();
-    int ParticleCount() const;
-    int LinkMotifBlender(unsigned int name, VIMotifBlender &blender);
-
-    int unknown0[248];
-};
-
-class VIScene {
-public:
-    long GetTime();
-    VISprite *Sprite(int index);
-    int CopySprite(int from, int hold);
-    VISprite *GetActorSpritePtr(int actor) const;
-    int GetActorTransform(int actor, VIMatrix44 &transform);
-    int SetActorLocation(int actor, const VIVect3 &at);
-    int SetActorHPR(int actor, const VIVect3 &hpr);
-    int SetActorTransform(int actor, const VIMatrix44 &transform);
-    int SetActorTransform(int actor, const VIVect3 &hpr, float scale, const VIVect3 &at);
-    const VIVect3 &GetActorLocation(int actor) const;
-    int CreateActor(const VIVect3 &at, const VIVect3 &rotation, float scale, int sprite);
-    int SetActorCollideable(int actor, int collideable);
-    int ReleaseActor(int actor);
-    int GetActorSprite(int actor) const;
-    int SetActorSprite(int actor, int sprite);
-
-    int unknown0[338];
-    VIParticleSystem particles; // 0x548
-    char unknown549[0x4B98 - 0x54C];
-    VIDictionary *dictionary;   // 0x4B98
-    VIRaster *raster;           // 0x4B9C
-};
-
-class VICameraEffect {
-public:
-    enum SPEED { SPEED_0, SPEED_1, SPEED_2, SPEED_3 };
-
-    int Reset();
-    int Shake(SPEED speed, float amount);
-    int ShakeTerp(float from, float to);
-};
-
-struct VISpellEvent {
-    int type;                   // 0x00
-    int id;                     // 0x04: or flags
-    int value;                  // 0x08
-    int flags;                  // 0x0C
-    int f10;
-    float scale;                // 0x14
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-    int unknown28;
-};
-
-class VISpellActiveEvent : public VILNode {
-public:
-    VISpellActiveEvent(VISpellEvent *event, VIScene *scene);
-    ~VISpellActiveEvent()
-    {
-        if (actor != -1)
-            scene->ReleaseActor(actor);
-        if (secondActor != -1)
-            scene->ReleaseActor(secondActor);
-        delete emitter;
-        delete secondEmitter;
-        delete blender;
-    }
-    int ParticleCount() const
-    {
-        int count = 0;
-        if (emitter)
-            count = emitter->ParticleCount();
-        if (secondEmitter)
-            count += secondEmitter->ParticleCount();
-        return count;
-    }
-
-    VIScene *scene;             // 0x10
-    VIVect3 f14;
-    VIVect3 f20;
-    VIVect3 f2C[2];
-    VIVect3 f44[2];
-    VIVect3 f5C[2];
-    VISpellEvent *event;        // 0x74
-    VIParticleEmitter *emitter; // 0x78
-    VIParticleEmitter *secondEmitter;   // 0x7C
-    VIMotifBlender *blender;    // 0x80
-    int attractor;              // 0x84
-    float attraction;           // 0x88
-    int actor;                  // 0x8C: -1 for none
-    int secondActor;            // 0x90
-    int unknown94[2];
-    float fade;                 // 0x9C
-    float fA0;
-    int unknownA4[3];
-    long startTime;             // 0xB0
-};
-
-struct VISpellEventList {
-    int unknown0;
-    int count;                  // 0x04
-    VISpellEvent *events;       // 0x08
-};
-
-struct VISpellEffect {
-    int unknown0[6];
-    VISpellEventList targetEvents;      // 0x18
-    VISpellEventList otherEvents;       // 0x24
-};
-
-class VISpellEffectDriver;
-
-class VILightning {
-public:
-    VILightning();
-    ~VILightning();
-    void SetLocation(const VIVect3 &from, const VIVect3 &to);
-    void SetColor(const VIColor32F &color);
-    void SetCharge(float charge);
-    void SetMaxBranchCount(int count);
-    void Update(int milliseconds);
-    void Render(VIRaster &raster);
-    float Charge() const;
-
-    int unknown0[2208];
-};
 
 // Every matrix of this file is read by the number of its row: retail compares with the 3 of Row(transform, 3) in a switch.
 static inline VIVect4 &Row(VIMatrix44 &m, int i) { return m.row[i]; }
-
-class VISpellEventDriver : public VILNode {
-public:
-    VISpellEventDriver(VISpellEffectDriver *effect, VISpellEventList *list, int target, VIScene *scene);
-    ~VISpellEventDriver();
-    int NewSetAction(VISpellEvent *event);
-    int NewPlayAttack(VISpellEvent *event);
-    int NewFadeSprite(VISpellEvent *event);
-    int ProcessFadeSprite(VISpellActiveEvent *active);
-    int NewShakeCamera(VISpellEvent *event);
-    int NewCreateEmitter(VISpellEvent *event);
-    int NewCreateSound(VISpellEvent *event);
-    int NewDestroySound(VISpellEvent *event);
-    int NewCreateSprite(VISpellEvent *event);
-    int NewDestroySprite(VISpellEvent *event);
-    int NewSetEmitterMotif(VISpellEvent *event);
-    int NewWait(VISpellEvent *event);
-    int NewSetEmitterAttractor(VISpellEvent *event);
-    int NewDestroyEmitter(VISpellEvent *event);
-    int NewPlayTargetProjectile(VISpellEvent *event);
-    int NewVibrateController(VISpellEvent *event);
-    int NewPlayTargetInstant(VISpellEvent *event);
-    int NewPlayTargetLightning(VISpellEvent *event);
-    int ProcessCreateEmitter(VISpellActiveEvent *active, bool first);
-    int ProcessCreateSound(VISpellActiveEvent *active, bool first);
-    int ProcessCreateSprite(VISpellActiveEvent *active, bool first);
-    int ProcessSetEmitterMotif(VISpellActiveEvent *active);
-    int ProcessInactiveEvents();
-    int ProcessProjectileEvent();
-    int ProcessLightningEvent();
-    int ProcessWaitEvent();
-    int Process();
-    int ParticleCount() const;
-    VISpellActiveEvent *FindCreateEmitter(int id);
-    VISpellActiveEvent *FindCreateSound(int id);
-    VISpellActiveEvent *FindCreateSprite(int id);
-    VISpellActiveEvent *FindSetEmitterMotif(int id, unsigned int name);
-    int GetNodeTransform(int actor, VICSpriteNodeID node, VIMatrix44 &transform);
-
-    VISpellEffectDriver *effect;    // 0x10
-    VIScene *scene;             // 0x14
-    int target;                 // 0x18
-    int nextEvent;              // 0x1C
-    VISpellActiveEvent *wait;    // 0x20
-    VISpellActiveEvent *projectile;   // 0x24
-    VILightning *f28;
-    VILightning *f2C;
-    VISpellActiveEvent *lightning;  // 0x30
-    int action;                 // 0x34
-    int triggers[4];            // 0x38
-    VISpellEventList *events;   // 0x48
-    VILList active;             // 0x4C
-    VILList inactive;           // 0x58
-};
-
-class VISpellEffectDriver {
-public:
-    void Destroy();
-    void NotifyActorWasDestroyed(int actor);
-    VISpellEventDriver *AddSpellEventDriver(VISpellEventList *list, int target);
-
-    VISpellEffect *effect;      // 0x00
-    VIScene *scene;             // 0x04
-    int caster;                 // 0x08
-    int target;                 // 0x0C
-    int numTargets;             // 0x10
-    int targets[8];             // 0x14
-    int unknown34[5];
-    VILList drivers;            // 0x48
-    void (*vibrate)(unsigned char, unsigned char, int, void *); // 0x54
-    void *vibrateData;          // 0x58
-    VICameraEffect *camera;     // 0x5C
-    int player;                 // 0x60
-    int shaken;                 // 0x64
-};
 
 VISpellActiveEvent::VISpellActiveEvent(VISpellEvent *e, VIScene *s)
 {
@@ -608,7 +294,6 @@ static inline float RandomSpread()
     return ((float)a - (float)b) * (1.0f / 2147483648.0f);
 }
 
-
 // The spell that is on its way: where it is, how its particles, lights and models lie round it, and its end.
 int VISpellEventDriver::ProcessProjectileEvent()
 {
@@ -862,10 +547,10 @@ int VISpellEventDriver::NewPlayTargetProjectile(VISpellEvent *event)
                 if (!holder)
                     return -1;
                 int held = -1;
-                if (holder->ItemHasProjectile(VICSPRITE_SLOT_0))
-                    held = holder->GetItemProjectile(VICSPRITE_SLOT_0);
-                else if (holder->items[1].projectile != -1)
-                    held = holder->items[1].projectile;
+                if (holder->ItemHasProjectile((VICSpriteAttachSlot)0))
+                    held = holder->GetItemProjectile((VICSpriteAttachSlot)0);
+                else if (holder->items[1].sprite != -1)
+                    held = holder->items[1].sprite;
                 if (held >= 0) {
                     created->actor = scene->CreateActor(VIVect3(0.0f, -8000.0f, 0.0f), VIVect3(0.0f, 0.0f, 0.0f), 1.0f, held);
                     scene->SetActorCollideable(created->actor, 0);
@@ -935,10 +620,10 @@ int VISpellEventDriver::NewPlayTargetProjectile(VISpellEvent *event)
                         if (!holder)
                             return -1;
                         int held = -1;
-                        if (holder->ItemHasProjectile(VICSPRITE_SLOT_0))
-                            held = holder->GetItemProjectile(VICSPRITE_SLOT_0);
-                        else if (holder->items[1].projectile != -1)
-                            held = holder->items[1].projectile;
+                        if (holder->ItemHasProjectile((VICSpriteAttachSlot)0))
+                            held = holder->GetItemProjectile((VICSpriteAttachSlot)0);
+                        else if (holder->items[1].sprite != -1)
+                            held = holder->items[1].sprite;
                         if (held >= 0) {
                             created->secondActor = scene->CreateActor(VIVect3(0.0f, -8000.0f, 0.0f), VIVect3(0.0f, 0.0f, 0.0f), 1.0f, held);
                             scene->SetActorCollideable(created->secondActor, 0);

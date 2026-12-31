@@ -1,14 +1,6 @@
-// GenericAPI::GenericConnection: closing, sending, and another connection's turn. The classes are partial.
+// GenericAPI::GenericConnection: closing, sending, and another connection's turn.
 
-class TcpConnection {
-public:
-    void Release();
-    void Disconnect(bool now);
-    void Send(const char *data, unsigned int size);
-
-    char pad0[0x10];
-    int state;                  // 0x10
-};
+#include "tcpmanager.h"
 
 namespace Base {
 class ByteStream {
@@ -46,7 +38,7 @@ void GenericConnection::disconnect()
 
 void GenericConnection::Send(Base::ByteStream &stream)
 {
-    if (connection && connection->state == 1)
+    if (connection && connection->state == TcpConnection::CONNECTED)
         connection->Send(*stream.data, stream.size);
 }
 

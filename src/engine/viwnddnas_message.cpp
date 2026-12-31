@@ -42,7 +42,7 @@ const unsigned short *VIWndDnas::DnasErrorString(sceDNAS2Status *status)
     unsigned short line[256];
     bool withHint = true;
     line[0] = 0;
-    switch (status->subCode) {
+    switch (status->sub_code) {
     case -9999:
         VIString::strcpy16(line, sizeof(line), UI()->GetString(1625));
         break;
@@ -127,10 +127,10 @@ const unsigned short *VIWndDnas::DnasErrorString(sceDNAS2Status *status)
         VIString::strcpy16(line, sizeof(line), UI()->GetString(1646));
         break;
     }
-    if (status->subCode == -9999)
+    if (status->sub_code == -9999)
         VIString::strcpy16(errorText, sizeof(errorText), UI()->GetString(1671));
     else
-        VIString::snprintf16(errorText, sizeof(errorText), UI()->GetString(1647), status->subCode);
+        VIString::snprintf16(errorText, sizeof(errorText), UI()->GetString(1647), status->sub_code);
     VIString::strcat16(errorText, sizeof(errorText), "\n\n");
     VIString::strcat16(errorText, sizeof(errorText), line);
     if (withHint)

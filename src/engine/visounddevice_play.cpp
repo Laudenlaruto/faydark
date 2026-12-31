@@ -1,5 +1,6 @@
-// VISoundDevice: what plays, and the samples and the music on their way to the sound memory. The classes are partial.
-#include "vilist.h"
+// VISoundDevice: what plays, and the samples and the music on their way to the sound memory.
+#include "sifdma.h"
+#include "visounddevice.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -10,134 +11,11 @@ int sceSifDmaStat(unsigned int id);
 unsigned int sceSifSetDma(struct sceSifDmaData *data, int count);
 }
 
-struct sceSifDmaData {
-    void *data;                 // 0x00
-    void *address;              // 0x04
-    int size;                   // 0x08
-    int mode;                   // 0x0C
-};
-
 extern int sIopFunctionData[];
 extern int sRecv[] __asm__("sRecv_011EDD00");
 
 void SetIopFunction(unsigned int function, int size);
 void FlushIopCommand(bool wait);
-
-class VIWave;
-class VIXm;
-
-class VISound {
-public:
-    int Type() const;
-    VIWave *AsWave();
-    VIXm *AsXm();
-
-    int unknown0[3];
-
-    virtual ~VISound();
-    virtual float Volume() const;
-};
-
-class VIWave : public VISound {
-public:
-    int SampleRate() const;
-
-    int unknown10[6];
-    int cached;                 // 0x28
-    int unknown2C[2];
-    void *data;                 // 0x34
-    int spuSize;                // 0x38
-    unsigned int spuAddress;    // 0x3C
-};
-
-class VIXm : public VISound {
-public:
-    int unknown10;
-    unsigned int spuAddress;    // 0x14
-    unsigned int xmAddress;     // 0x18
-    int xmCached;               // 0x1C
-    int samplesCached;          // 0x20
-    void *data;                 // 0x24
-    int size;                   // 0x28
-    void *samples;              // 0x2C
-    int samplesSize;            // 0x30
-};
-
-class VIPlayback : public VILNode {
-public:
-    unsigned long channels;     // 0x10
-    int priority;               // 0x18
-    int sound;                  // 0x1C: -1 for none
-    int handle;                 // 0x20
-    int pitch;                  // 0x24: 4096 is that of the sound
-    float volume;               // 0x28
-    float pan;                  // 0x2C
-    int unknown30;
-    int soundClass;             // 0x34
-};
-
-class VISoundDevice {
-public:
-    VISoundDevice();
-    int Reset();
-    int StreamBgm();
-    int Stop(int handle);
-    void SetPitch(int handle, int pitch);
-    void SetVolume(int handle, float volume);
-    void SetPan(int handle, float pan);
-    int Flush();
-    unsigned long AllocateChannels(int count, int priority);
-    int IdleTransfer();
-    VISound *Sound(int index);
-    int StopAllBgm();
-    int BgmBufferSize();
-    int ChannelCount(unsigned long channels);
-    int FirstChannel(unsigned long channels);
-    int NextChannel(unsigned long channels, int channel);
-    VIPlayback *Playback(int handle);
-    VIPlayback *FirstPlayback();
-    VIPlayback *NextPlayback(VIPlayback *playback);
-    int FreeSpuMem(unsigned int address, int size);
-    int BeginAdpcmTransfer(void **from, unsigned int address, int size, int *done);
-    int BeginXmTransfer(void **from, unsigned int xm, unsigned int samples, int size, int *done);
-
-    unsigned long channels;     // 0x0000: those in use
-    VIPlayback playbacks[46];   // 0x0008
-    VISound *sounds[128];       // 0x0A18
-    int f0C18;
-    VIPlayback *playing[46];    // 0x0C1C
-    VILList used;               // 0x0CD4
-    VILList free;               // 0x0CE0
-    int spuStart;               // 0x0CEC
-    VILList spuFree;            // 0x0CF0
-    VILList spuUsed;            // 0x0CFC
-    int unknown0D08;
-    VILList xmFree;             // 0x0D0C
-    VILList xmUsed;             // 0x0D18
-    int unknown0D24;
-    void *iopBuffer;            // 0x0D28
-    int unknown0D2C[2];
-    char *source;               // 0x0D34: what is on its way
-    int remaining;              // 0x0D38
-    int spuAddress;             // 0x0D3C: -1 for none
-    int xmAddress;              // 0x0D40: -1 for none
-    int xmStart;                // 0x0D44
-    int xmSamples;              // 0x0D48
-    int chunk;                  // 0x0D4C
-    unsigned int dma;           // 0x0D50
-    int idle;                   // 0x0D54
-    int *done;                  // 0x0D58
-    void *data;                 // 0x0D5C
-    float classVolume[2];       // 0x0D60: 1 is the music's
-    int outputMode;             // 0x0D68
-    char bgmNames[2][256];      // 0x0D6C
-    char bgmPlaying[256];       // 0x0F6C
-    char bgmWanted[256];        // 0x106C
-    int bgmFade;                // 0x116C: -1 out, 1 in
-    float bgmLevel;             // 0x1170
-    float bgmVolume;            // 0x1174
-    int bgmBuffer;              // 0x1178
-};
 
 VISoundDevice::VISoundDevice()
 {
@@ -149,13 +27,13 @@ VISoundDevice::VISoundDevice()
     free.Init();
     for (i = 0; i < 46; i++)
         free.AddTail(&playbacks[i]);
-    channels = 0;
-    f0C18 = 0;
+    usedChannels = 0;
+    time = 0;
     remaining = 0;
     dma = 0;
     chunk = 0;
     idle = 1;
-    spuStart = 0x16062;
+    nextHandle = 0x16062;
     bgmBuffer = 0;
     bgmPlaying[0] = 0;
     data = 0;
@@ -189,7 +67,7 @@ int VISoundDevice::Reset()
     }
     printf("qaw!5\n");
     printf("qaw!6\n");
-    used.Init();
+    active.Init();
     free.Init();
     for (i = 0; i < 128; i++)
         sounds[i] = 0;
@@ -198,8 +76,8 @@ int VISoundDevice::Reset()
     for (i = 0; i < 46; i++)
         free.AddTail(&playbacks[i]);
     printf("qaw!7\n");
-    channels = 0;
-    f0C18 = 0;
+    usedChannels = 0;
+    time = 0;
     remaining = 0;
     dma = 0;
     chunk = 0;
@@ -385,7 +263,7 @@ int VISoundDevice::Flush()
                         if (!sound->AsWave()->cached) {
                             VIWave *wave = sound->AsWave();
                             complete = 0;
-                            BeginAdpcmTransfer(&wave->data, wave->spuAddress, wave->spuSize, &wave->cached);
+                            BeginAdpcmTransfer(&wave->buffer, wave->spuAddress, wave->size, &wave->cached);
                         }
                         break;
                     case 1:
@@ -413,7 +291,7 @@ int VISoundDevice::Flush()
 unsigned long VISoundDevice::AllocateChannels(int count, int priority)
 {
     unsigned long taken = 0;
-    int unused = 46 - ChannelCount(channels);
+    int unused = 46 - ChannelCount(usedChannels);
     VIPlayback *playback;
     VIPlayback *next;
     if (unused < count) {
@@ -443,13 +321,13 @@ unsigned long VISoundDevice::AllocateChannels(int count, int priority)
     int found = 0;
     for (int i = 0; i < 46; i++) {
         unsigned long channel = 1UL << i;
-        if (!(channels & channel)) {
+        if (!(usedChannels & channel)) {
             taken |= channel;
             if (++found == count)
                 break;
         }
     }
-    channels |= taken;
+    usedChannels |= taken;
     return taken;
 }
 

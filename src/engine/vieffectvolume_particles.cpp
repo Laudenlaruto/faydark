@@ -117,7 +117,7 @@ int VIEffectVolume::AllocParticles()
 
 int VIEffectVolume::ProcessFallingLeaves(float seconds)
 {
-    if (strength == 0.0f || f60 == 0.0f)
+    if (strength == 0.0f || shown == 0.0f)
         return 0;
     VIVect3 size = box.Size();
     Leaf *leaves = (Leaf *)particles;
@@ -172,7 +172,7 @@ int VIEffectVolume::ProcessFallingLeaves(float seconds)
 // 236/242: the order in which the corners of the card are read.
 int VIEffectVolume::RenderFallingLeaves(VICamera &camera, VIMatrix44 &matrix)
 {
-    if (strength == 0.0f || f60 == 0.0f)
+    if (strength == 0.0f || shown == 0.0f)
         return 0;
     Leaf *leaf = (Leaf *)particles;
     VIRaster *raster = mScene->raster;
@@ -195,7 +195,7 @@ int VIEffectVolume::RenderFallingLeaves(VICamera &camera, VIMatrix44 &matrix)
             MOVE(world[1], leaf->at)
             MOVE(world[2], leaf->at)
             MOVE(world[3], leaf->at)
-            raster->Color(VIColor32F(1.0f, 1.0f, 1.0f, leaf->alpha * f60));
+            raster->Color(VIColor32F(1.0f, 1.0f, 1.0f, leaf->alpha * shown));
             raster->BeginTriFan();
             raster->UV(VIVect2(0.0f, 0.0f));
             raster->Vertex(world[0]);
@@ -217,7 +217,7 @@ int VIEffectVolume::RenderFallingLeaves(VICamera &camera, VIMatrix44 &matrix)
 
 int VIEffectVolume::ProcessLightShafts(float seconds)
 {
-    if (strength == 0.0f || f60 == 0.0f)
+    if (strength == 0.0f || shown == 0.0f)
         return 0;
     VIVect3 size = box.Size();
     Shaft *shafts = (Shaft *)particles;
@@ -249,7 +249,7 @@ int VIEffectVolume::ProcessLightShafts(float seconds)
 
 int VIEffectVolume::ProcessGroundFog(float seconds)
 {
-    if (strength == 0.0f || f60 == 0.0f)
+    if (strength == 0.0f || shown == 0.0f)
         return 0;
     VIVect3 size = box.Size();
     Fog *fogs = (Fog *)particles;
@@ -285,7 +285,7 @@ int VIEffectVolume::ProcessGroundFog(float seconds)
 
 int VIEffectVolume::ProcessDustStorm(float seconds)
 {
-    if (strength == 0.0f || f60 == 0.0f)
+    if (strength == 0.0f || shown == 0.0f)
         return 0;
     VIVect3 size = box.Size();
     Dust *dusts = (Dust *)particles;

@@ -1,19 +1,7 @@
 // srs/VIHSprite.
+#include "vihsprite.h"
 
 class VIHSpriteAttachment;
-
-template <class T> class VIPool {
-public:
-    int Size() const;
-    int Begin() const;
-};
-
-class VIHSprite {
-public:
-    int GetFirstAttach() const;
-    char unknown0[0x60];
-    VIPool<VIHSpriteAttachment> attachments;
-};
 
 int VIHSprite::GetFirstAttach() const
 {

@@ -1,5 +1,4 @@
 // VIPrimBuffer: the bounding boxes of the strips and of the whole buffer.
-#define VIBBOX_CTOR
 #include "vimath.h"
 #include "viraster_types.h"
 #include "vipackedvect.h"

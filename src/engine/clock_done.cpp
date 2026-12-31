@@ -1,14 +1,6 @@
-// srs/Clock: the time now, and whether enough of it has gone by. The class is partial.
+// srs/Clock: the time now, and whether enough of it has gone by.
+#include "tcpmanager.h"
 #include "vitimer.h"
-
-class Clock {
-public:
-    static long getCurTime();
-    int isDone(unsigned int milliseconds);
-
-    long started;               // 0x00
-    unsigned int elapsed;       // 0x08
-};
 
 long Clock::getCurTime()
 {
@@ -20,7 +12,7 @@ inline long smaller(long a, long b)
     return a > b ? b : a;
 }
 
-int Clock::isDone(unsigned int milliseconds)
+bool Clock::isDone(unsigned int milliseconds)
 {
     if (started == 0)
         return 0;

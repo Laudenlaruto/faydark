@@ -1,106 +1,79 @@
-// VIWidget: buttons, checkboxes, and the text of an input field. The class is partial.
-#include "vimath.h"
+// VIWidget: buttons, checkboxes, and the text of an input field.
+#define VIWIDGET_OPTIONS
+#include "viwidget.h"
 #include "vistring.h"
 
-enum VIWidgetType { WIDGET_BUTTON = 1, WIDGET_EDIT = 2, WIDGET_CHECKBOX = 3, WIDGET_COMBO = 4 };
-
-class VIWidget {
-public:
-    int InitButton(const unsigned short *text, VIVect2I location, int style, unsigned int id);
-    int InitCheckbox(const unsigned short *text, int checked, VIVect2I location);
-    int InitEdit(const unsigned short *text, int width, VIVect2I location, int style, unsigned int id);
-    int InitCombo(const unsigned short *text, int width, VIVect2I location, int style, const unsigned short **items, int count, int selected);
-    int InitCombo(const unsigned short *text, int width, VIVect2I location, int style, int first, int last, int selected);
-    void SetValue(const unsigned short *text);
-
-    int type;                   // 0x00
-    unsigned short label[32];   // 0x04
-    VIVect2I location;          // 0x44
-    int f4C;                    // 0x4C
-    int f50;                    // 0x50
-    unsigned short *value;      // 0x54
-    int selected;               // 0x58
-    int f5C;
-    unsigned int f60;           // 0x60
-    int visible;                // 0x64: rows of the open list
-    int f68;                    // 0x68
-    int f6C;                    // 0x6C
-    int f70;                    // 0x70
-    const unsigned short **items;   // 0x74: the texts, or the first number
-    int count;                  // 0x78
-};
-
-int VIWidget::InitButton(const unsigned short *text, VIVect2I at, int style, unsigned int id)
+int VIWidget::InitButton(const unsigned short *text, VIVect2I at, int newWidth, unsigned int id)
 {
     type = WIDGET_BUTTON;
     VIString::strcpy16(label, 64, text);
     location = at;
-    f60 = id;
-    f4C = style;
-    f70 = 0;
+    flags = id;
+    width = newWidth;
+    glow = 0;
     return 0;
 }
 
-int VIWidget::InitCheckbox(const unsigned short *text, int checked, VIVect2I at)
+int VIWidget::InitCheckbox(const unsigned short *text, int newLabelEnd, VIVect2I at)
 {
     type = WIDGET_CHECKBOX;
     VIString::strcpy16(label, 64, text);
     location = at;
-    f50 = checked;
-    f4C = 0;
-    f70 = 0;
-    f60 = 0;
+    labelEnd = newLabelEnd;
+    width = 0;
+    glow = 0;
+    flags = 0;
     return 0;
 }
 
-int VIWidget::InitEdit(const unsigned short *text, int width, VIVect2I at, int style, unsigned int id)
+int VIWidget::InitEdit(const unsigned short *text, int newLabelEnd, VIVect2I at, int newWidth, unsigned int id)
 {
     unsigned short empty[1];
     type = WIDGET_EDIT;
     VIString::strcpy16(label, 64, text);
     location = at;
-    f50 = width;
-    f4C = style;
-    f60 = id;
-    f70 = 0;
+    labelEnd = newLabelEnd;
+    width = newWidth;
+    flags = id;
+    glow = 0;
     empty[0] = 0;
     SetValue(empty);
     return 0;
 }
 
-int VIWidget::InitCombo(const unsigned short *text, int width, VIVect2I at, int style, const unsigned short **newItems, int newCount, int newSelected)
+int VIWidget::InitCombo(const unsigned short *text, int newLabelEnd, VIVect2I at, int newWidth, const unsigned short **newOptions, int newCount, int newSelected)
 {
     type = WIDGET_COMBO;
     VIString::strcpy16(label, 64, text);
-    f60 = 0;
+    flags = 0;
     location = at;
-    items = newItems;
-    f50 = width;
-    f4C = style;
-    selected = newSelected;
+    options = newOptions;
+    labelEnd = newLabelEnd;
+    width = newWidth;
+    state = newSelected;
     count = newCount;
-    visible = newCount < 4 ? newCount : 3;
-    f70 = 0;
-    f68 = 0;
-    f6C = 0;
+    rows = newCount < 4 ? newCount : 3;
+    glow = 0;
+    selection = 0;
+    top = 0;
     return 0;
 }
 
-int VIWidget::InitCombo(const unsigned short *text, int width, VIVect2I at, int style, int first, int last, int newSelected)
+int VIWidget::InitCombo(const unsigned short *text, int newLabelEnd, VIVect2I at, int newWidth, int newFirst, int last, int newSelected)
 {
     type = WIDGET_COMBO;
     VIString::strcpy16(label, 64, text);
-    f60 = 2;
+    flags = 2;
     location = at;
-    items = (const unsigned short **)first;
-    f50 = width;
-    f4C = style;
-    selected = newSelected;
-    count = last - first + 1;
-    visible = count < 4 ? count : 3;
-    f70 = 0;
-    f68 = 0;
-    f6C = 0;
+    options = (const unsigned short **)newFirst;
+    labelEnd = newLabelEnd;
+    width = newWidth;
+    state = newSelected;
+    count = last - newFirst + 1;
+    rows = count < 4 ? count : 3;
+    glow = 0;
+    selection = 0;
+    top = 0;
     return 0;
 }
 

@@ -1,16 +1,13 @@
 // VIStation: letting go, the end of the licence, and sounds that repeat.
 #include "vistation.h"
+#include "viscene.h"
+#include "vicollide.h"
+#include "viraster_class.h"
 
 extern "C" {
 void printf(const char *format, ...);
 unsigned int VIHashResourceID(const char *name);
 }
-
-class VIScene { public: void Clear(); };
-class VIXm { public: int SetRepeat(int on); };
-
-class VICollide { public: void Close(); };
-class VIRaster { public: void Close(); };
 
 void VIStation::Free()
 {

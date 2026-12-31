@@ -1,12 +1,7 @@
-// VIPointLight::ClampScale: no axis of the matrix is longer than four. The classes are partial.
-#include "vimath.h"
+// VIPointLight::ClampScale: no axis of the matrix is longer than four.
+#include "visprite.h"
 
 extern "C" float sqrtf(float x);
-
-class VIPointLight {
-public:
-    int ClampScale(VIMatrix44 &m);
-};
 
 int VIPointLight::ClampScale(VIMatrix44 &m)
 {

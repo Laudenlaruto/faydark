@@ -1,4 +1,4 @@
-// VIFile: closing, and writing in the background. The class is partial.
+// VIFile: closing, and writing in the background.
 #include "vifile.h"
 
 extern "C" int printf(const char *format, ...);

@@ -1,13 +1,7 @@
 // uninitialized_copy and fill_n helpers of classes without a type_traits specialization.
 #include "platunicode.h"
 #include "sgiuninit.h"
-
-namespace RealmService {
-// 0x34 bytes; the members are not identified.
-struct UserStats {
-    unsigned int values[13];    // 0x00
-};
-}
+#include "userstats.h"
 
 using Plat_Unicode::Blocks::Range;
 using RealmService::UserStats;

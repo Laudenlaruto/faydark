@@ -1,77 +1,12 @@
 // VIRadialFloraSystem: from a place in the world to one in its grid, a new swatch there, and the plants of one that are near.
-// The classes are partial.
 #define VIVECT3_COPY
-#include "vimath.h"
 #define VIARRAY_SIZE
-#include "vicontainers.h"
+#include "viscene.h"
+#include "vifrustum.h"
+#include "vicamera.h"
 
 extern "C" float sqrtf(float x);
 void *operator new(unsigned int size) throw();
-
-class VIScene {
-public:
-    int GetWorldGridNumRows();
-    int GetWorldGridNumCols();
-    const VIBBox &GetWorldBBox();
-    int GetWorldGridCenter(int column, int row, VIVect3 &center) const;
-    int CalcWorldGridOffset(const VIVect3 &location, int &column, int &row, VIVect3 &offset) const;
-};
-
-class VIFrustum {
-public:
-    int Cull(const VISphere &sphere) const;
-};
-
-class VICamera {
-public:
-    int unknown0[7];
-    VIVect3 location;           // 0x01C
-    int unknown28[66];
-    VIFrustum frustum;          // 0x130
-};
-
-struct VIRadialFloraInst {
-    VIVect4 matrix[4];          // 0x00
-    VISphere bounds;            // 0x40
-    int buffer;                 // 0x50
-    int texture;                // 0x54
-    int unknown58[2];
-};
-
-struct VIRadialFloraLoc {
-    VIRadialFloraLoc() { zone = -1; }
-
-    int zone;                   // 0x00
-    VIVect2I grid;              // 0x04: row, column
-    VIVect2I cell;              // 0x0C: of 40 units, from the center, by z and x
-};
-
-struct VIRadialFloraSwatch {
-    VIBBox box;                 // 0x00
-    VIRadialFloraLoc at;        // 0x18
-    VIArray<VIRadialFloraInst> plants;  // 0x2C
-};
-
-struct VIRadialFloraOrder {
-    float distance;             // 0x00
-    int swatch;                 // 0x04
-    int plant;                  // 0x08
-};
-
-class VIRadialFloraSystem {
-public:
-    int CalcRadialLoc(VIVect3 location, VIRadialFloraLoc &at);
-    int CalcZoneIndex(VIRadialFloraLoc &at);
-    int CreateSwatch(int index, VIRadialFloraLoc &at);
-    int CreateFloraInsts(int index);
-    int DrawSwatch(int index, VICamera &camera);
-
-    VIScene *scene;             // 0x00
-    int unknown4[7];
-    VIRadialFloraSwatch *swatches[9];   // 0x20
-    int drawCount;              // 0x44
-    VIRadialFloraOrder order[700];      // 0x48
-};
 
 #define CELL 40.0f
 
@@ -82,15 +17,15 @@ int VIRadialFloraSystem::DrawSwatch(int index, VICamera &camera)
     for (int i = 0; i < swatch->plants.Size() && drawCount < 700; i++) {
         const VIVect3 &eye = camera.location;
         VIRadialFloraInst &plant = swatch->plants[i];
-        at.x = plant.matrix[3].x;
+        at.x = plant.matrix.row[3].x;
         float x = eye.x - at.x;
-        at.y = plant.matrix[3].y;
+        at.y = plant.matrix.row[3].y;
         float y = eye.y - at.y;
-        at.z = plant.matrix[3].z;
+        at.z = plant.matrix.row[3].z;
         float z = eye.z - at.z;
         float square = x * x + y * y + z * z;
         if (square < CELL * CELL) {
-            if (!camera.frustum.Cull(plant.bounds)) {
+            if (!camera.frustum.Cull(plant.sphere)) {
                 order[drawCount].swatch = index;
                 order[drawCount].plant = i;
                 order[drawCount].distance = sqrtf(square);
@@ -109,12 +44,12 @@ int VIRadialFloraSystem::CreateSwatch(int index, VIRadialFloraLoc &at)
     if (!swatch)
         return -1;
     swatches[index] = swatch;
-    swatch->at = at;
+    swatch->location = at;
     world = scene->GetWorldBBox();
-    scene->GetWorldGridCenter(swatch->at.grid.y, swatch->at.grid.x, center);
+    scene->GetWorldGridCenter(swatch->location.grid.y, swatch->location.grid.x, center);
     swatch->box.min = center;
-    swatch->box.min[0] += swatch->at.cell[1] * CELL;
-    swatch->box.min[2] += swatch->at.cell[0] * CELL;
+    swatch->box.min[0] += swatch->location.cell[1] * CELL;
+    swatch->box.min[2] += swatch->location.cell[0] * CELL;
     swatch->box.min[1] = world.min[1];
     swatch->box.max = swatch->box.min;
     swatch->box.max[0] += CELL;

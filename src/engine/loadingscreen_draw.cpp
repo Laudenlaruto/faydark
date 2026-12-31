@@ -1,5 +1,6 @@
 // VIDisplayScreen16: a picture of 640 by 448 points straight from the disc to the screen.
 #include "vifile.h"
+#include "scegifpk.h"
 
 extern "C" {
 void *__wrap_memalign(unsigned int alignment, unsigned int size);
@@ -8,11 +9,6 @@ void *memset(void *to, int value, unsigned int size);
 int printf(const char *format, ...);
 int sprintf(char *to, const char *format, ...);
 
-struct sceGifPacket {
-    void *current;              // 0x00
-    void *base;                 // 0x04
-    int unknown8[2];
-};
 struct sceDmaChan;
 
 int sceCdDiskReady(int mode);

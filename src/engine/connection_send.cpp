@@ -1,12 +1,6 @@
-// srs/connection: a new connection, and what is sent over it. The structures are partial.
+// srs/connection: a new connection, and what is sent over it.
+#include "drdptypes.h"
 #include "connection.h"
-
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int overflow;               // 0x0C
-};
 
 void buffer_append_uns8(buffer_t *buffer, unsigned char value);
 void buffer_append_uns16(buffer_t *buffer, unsigned short value);
@@ -18,10 +12,6 @@ void connection_terminate_reason(connection_t *connection, int now, unsigned cha
 void connection_init(connection_t *connection);
 char *drdp_format_endpoint(char *text, unsigned long id);
 
-struct connection_magic {
-    char letters[4];
-};
-
 typedef int (*vlist_compare_t)(const void *a, const void *b);
 
 void connection_init(connection_t *connection)
@@ -30,11 +20,11 @@ void connection_init(connection_t *connection)
     vlist_t *state_queue = &connection->state_queue;
     vlist_t *reliable_queue = &connection->reliable_queue;
     vlist_t *reliable_flight = &connection->reliable_flight;
-    *(connection_magic *)connection->magic = *(const connection_magic *)"CONNECTION";
+    connection->magic = *(const magic_t *)"CONNECTION";
     connection->endpoint = 0;
     connection->route = 0;
-    connection->f3C = 0;
-    connection->f40 = 0;
+    connection->app_ptr = 0;
+    connection->app_info = 0;
     connection->src = 0;
     connection->dst = 0;
     vlist_init(unreliable_queue, message_get_vlink_offset(0), 0, 0);
@@ -60,7 +50,7 @@ void connection_init(connection_t *connection)
     connection->f1170 = 5000;
     connection->f1174 = 30000;
     connection->f1178 = 60000;
-    connection->f117C = -1;
+    connection->last_route_flush_number = -1;
     connection->reliable_acked = 0;
     connection->f1164 = 0;
     connection->f1168 = 0;
@@ -288,7 +278,7 @@ int connection_append_state(connection_t *connection, buffer_t *buffer, message_
     buffer_append_uns16(buffer, seqnum);
     buffer_append_uns8(buffer, offset);
     run_length_encode(difference, size, buffer);
-    if (!(!buffer->overflow))
+    if (!(!buffer->error))
         _uassert("!buffer->overflow", "../drdp/connection.cpp", 1593);
     channel->send_state = 2;
     message_set_time(message, endpoint_get_time(connection->endpoint));

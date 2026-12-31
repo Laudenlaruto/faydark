@@ -1,4 +1,4 @@
-// srs/VIFile: files that lie in memory. The class is partial.
+// srs/VIFile: files that lie in memory.
 #include "vifile.h"
 
 int VIFile::MemorySeek(long offset, SeekOrigin origin)

@@ -1,5 +1,10 @@
 // VIAtmosphere::RenderStars.
+#include "vicamera.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "viscene.h"
 #include "viatmosphere.h"
+#include "vibillboard.h"
 
 #define RANDOM_BYTE() ((rand() * 131) & 0xFF)
 #define RANDOM_SIGNED() (((float)rand() - (float)rand()) * (1.0f / 2147483648.0f))
@@ -63,11 +68,13 @@ void VIAtmosphere::RenderStars(VIScene &scene, VICamera &camera)
             light = twinkles[(phase + starPhases[i]) & 31] * starLight;
             if (!billboard)
                 count = raster->BeginBillboards(&billboard, left);
-            STAR *star = (STAR *)stars[i];
-            billboard->position = star->position;
+            VIVect4 *star = &stars[i];
+            billboard->position.x = star->x;
+            billboard->position.y = star->y;
+            billboard->position.z = star->z;
             billboard->flags = 0;
-            billboard->width = star->size;
-            billboard->height = star->size;
+            billboard->width = star->w;
+            billboard->height = star->w;
             billboard->color = VIColor32F(light, light, light, 1.0f);
             billboard++;
             left--;
@@ -87,13 +94,15 @@ void VIAtmosphere::RenderStars(VIScene &scene, VICamera &camera)
         int left = 14;
         int count;
         for (i = 0; i < 14; i++) {
-            STAR *star = &brightStars[i];
+            VIVect4 *star = &brightStars[i];
             if (!billboard)
                 count = raster->BeginBillboards(&billboard, left);
-            billboard->position = star->position;
+            billboard->position.x = star->x;
+            billboard->position.y = star->y;
+            billboard->position.z = star->z;
             billboard->flags = 0;
-            billboard->width = star->size;
-            billboard->height = star->size;
+            billboard->width = star->w;
+            billboard->height = star->w;
             float light = brightStarLight * 0.45f <? 0.15f;
             billboard->color = VIColor32F(light, light, light, 1.0f);
             billboard++;

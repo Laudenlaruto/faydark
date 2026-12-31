@@ -1,4 +1,5 @@
-// srs/drdp: masters and leaders, the endpoints they give out, and who has to hear of it. The structures are partial.
+// srs/drdp: masters and leaders, the endpoints they give out, and who has to hear of it.
+#include "drdptypes.h"
 #include "drdp.h"
 
 struct vtree_t;
@@ -6,32 +7,6 @@ struct route_table_t;
 struct bandwidth_t;
 class usocket_t;
 class route_t;
-
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int error;                  // 0x0C
-    int readOnly;               // 0x10
-    int swap;                   // 0x14
-};
-
-struct leader_t {
-    char pad0[0x10];
-    unsigned long id;           // 0x10
-    connection_t *connection;   // 0x18
-};
-
-struct uns64_range_t {
-    unsigned long first;        // 0x00
-    unsigned long last;         // 0x08
-};
-
-struct route_entry_t {
-    char pad0[0x10];
-    uns64_range_t range;        // 0x10
-    unsigned long leader;       // 0x20
-};
 
 typedef void (*connection_callback_t)(drdp_t *drdp, connection_t *connection);
 typedef void (*endpoint_callback_t)(drdp_t *drdp, unsigned long id);
@@ -76,23 +51,17 @@ void drdp_destroy(drdp_t *drdp);
 int drdp_create_addr(drdp_t **drdp, const drdp_addr_t *address, int role, unsigned int time, bool reuse, void *data, connection_callback_t added,
                      connection_callback_t removed, endpoint_callback_t endpoint_removed, int a, int b);
 
-struct route_table_t {
-    unsigned long first;        // 0x00
-    unsigned long last;         // 0x08
-    char entries[36];           // 0x10
-};
-
 // The table as differences from one number to the next.
 void drdp_append_route_table(route_table_t *table, buffer_t *buffer, unsigned long self)
 {
-    vtree_t *entries = (vtree_t *)table->entries;
+    vtree_t &entries = table->entries;
     unsigned long last = 0;
-    if (!(vtree_get_size(entries) != 0))
+    if (!(vtree_get_size(&entries) != 0))
         _uassert("rt_get_size( &route_table->entries ) != 0", "../drdp/drdp.cpp", 2073);
-    buffer_append_uns64(buffer, table->first);
-    buffer_append_uns64(buffer, table->last);
-    buffer_append_packed_uns64(buffer, vtree_get_size(entries));
-    for (route_entry_t *entry = (route_entry_t *)vtree_peek_first(entries); entry; entry = (route_entry_t *)vtree_get_next(entries, entry)) {
+    buffer_append_uns64(buffer, table->range.first);
+    buffer_append_uns64(buffer, table->range.last);
+    buffer_append_packed_uns64(buffer, vtree_get_size(&entries));
+    for (route_entry_t *entry = (route_entry_t *)vtree_peek_first(&entries); entry; entry = (route_entry_t *)vtree_get_next(&entries, entry)) {
         buffer_append_packed_uns64(buffer, entry->range.first - last);
         last = entry->range.first;
         buffer_append_packed_uns64(buffer, entry->range.last - last);
@@ -106,11 +75,11 @@ void drdp_append_route_table(route_table_t *table, buffer_t *buffer, unsigned lo
 
 static void drdp_destroy_connections(drdp_t *drdp, unsigned long id)
 {
-    vtree_t *connections = (vtree_t *)drdp->connections;
+    vtree_t &connections = drdp->connections;
     drdp_format_endpoint1(id);
-    connection_t *connection = (connection_t *)vtree_peek_first_in_range(connections, &id, &id);
+    connection_t *connection = (connection_t *)vtree_peek_first_in_range(&connections, &id, &id);
     while (connection) {
-        connection_t *next = (connection_t *)vtree_get_next_in_range(connections, &id, &id, connection);
+        connection_t *next = (connection_t *)vtree_get_next_in_range(&connections, &id, &id, connection);
         _endpoint_connection_destroy(connection, "../drdp/drdp.cpp", 1950);
         connection = next;
     }
@@ -118,12 +87,12 @@ static void drdp_destroy_connections(drdp_t *drdp, unsigned long id)
 
 void drdp_handle_endpoint_destroyed(drdp_t *drdp, unsigned long id, unsigned long from)
 {
-    vtree_t *leaders = (vtree_t *)drdp->leaders;
-    for (leader_t *leader = (leader_t *)vtree_peek_first(leaders); leader; leader = (leader_t *)vtree_get_next(leaders, leader)) {
+    vtree_t &leaders = drdp->leaders;
+    for (leader_t *leader = (leader_t *)vtree_peek_first(&leaders); leader; leader = (leader_t *)vtree_get_next(&leaders, leader)) {
         if (from != leader->id)
             connection_send_uns8_uns64_uns64(leader->connection, 19, id, -1);
     }
-    route_table_update((route_table_t *)drdp->routes, id, -1);
+    route_table_update(&drdp->routeTable, id, -1);
     drdp_destroy_connections(drdp, id);
     if (drdp->endpointRemoveCallback)
         drdp->endpointRemoveCallback(drdp, id);
@@ -140,10 +109,10 @@ void drdp_send_addr(drdp_t *drdp, const drdp_addr_t *addresses, int count, const
     for (int i = 0; i < count; i++) {
         *(ipaddr4_t *)address.ip = *(const ipaddr4_t *)addresses[i].ip;
         address.port = addresses[i].port;
-        drdp->f1B4 += size;
+        drdp->bytes_sent += size;
         if (!drdp->simulated)
             usocket_sendto_addr(drdp->sockets[0], &address, packet, packet_size, 0, 0, 0);
-        bandwidth_send((bandwidth_t *)drdp->bandwidth, drdp->f1A8, size + 30);
+        bandwidth_send(&drdp->bandwidth, drdp->now, size + 30);
     }
 }
 
@@ -153,7 +122,7 @@ void drdp_assign_endpoint_block(drdp_t *drdp, connection_t *connection)
         _uassert("( drdp->endpoint_block[1].next & ( ENDPOINT_BLOCK_SIZE-1 ) ) == 0", "../drdp/drdp.cpp", 221);
     if (!(drdp->endpoint_block[1].remaining >= 2048))
         _uassert("drdp->endpoint_block[1].remaining >= ENDPOINT_BLOCK_SIZE", "../drdp/drdp.cpp", 222);
-    route_table_update_block((route_table_t *)drdp->routes, drdp->endpoint_block[1].next, connection_get_dst(connection));
+    route_table_update_block(&drdp->routeTable, drdp->endpoint_block[1].next, connection_get_dst(connection));
     connection_send_uns8_uns64(connection, 33, drdp->endpoint_block[1].next);
     drdp->endpoint_block[1].next += 2048;
     drdp->endpoint_block[1].remaining -= 2048;
@@ -167,11 +136,11 @@ int drdp_create_master(drdp_t **drdp, const drdp_addr_t *address, unsigned int t
     if (result == 0) {
         if (info_size > 0) {
             result = -1;
-            created->f208 = malloc(info_size);
-            if (!created->f208)
+            created->info = malloc(info_size);
+            if (!created->info)
                 goto done;
-            created->f20C = info_size;
-            memcpy(created->f208, info, info_size);
+            created->info_size = info_size;
+            memcpy(created->info, info, info_size);
         }
         *drdp = created;
         created = 0;
@@ -194,12 +163,12 @@ int drdp_create_leader(drdp_t **drdp, const drdp_addr_t *address, const drdp_add
         result = drdp_create_addr(&created, address, 1, time, reuse, data, added, removed, endpoint_removed, 2 * 1024 * 1024, 65000);
         if (result == 0) {
             drdp_address_to_endpoint(master->ip, master->port, 0xFFFE, &id);
-            result = connection_open(&created->f204, created->f1F0, id);
+            result = connection_open(&created->leader, created->self, id);
             if (result == 0) {
-                connection_set_bps_limit(created->f204, 2 * 1024 * 1024);
+                connection_set_bps_limit(created->leader, 2 * 1024 * 1024);
                 buffer_append_uns8(&buffer, 7);
                 buffer_appendm_uns8(&buffer, (const unsigned char *)info, info_size);
-                connection_send(created->f204, buffer.data, buffer.pos, 249);
+                connection_send(created->leader, buffer.data, buffer.pos, 249);
                 *drdp = created;
                 created = 0;
             }
@@ -213,11 +182,11 @@ int drdp_create_leader(drdp_t **drdp, const drdp_addr_t *address, const drdp_add
 void drdp_endpoint_destroy(endpoint_t *endpoint)
 {
     drdp_t *drdp = endpoint_get_drdp(endpoint);
-    route_table_update((route_table_t *)drdp->routes, endpoint_get_id(endpoint), -1);
+    route_table_update(&drdp->routeTable, endpoint_get_id(endpoint), -1);
     if (drdp->endpointRemoveCallback)
         drdp->endpointRemoveCallback(drdp, endpoint_get_id(endpoint));
-    connection_send_uns8_uns64(drdp->f204, 21, endpoint_get_id(endpoint));
-    vtree_remove((vtree_t *)drdp->endpoints, endpoint);
+    connection_send_uns8_uns64(drdp->leader, 21, endpoint_get_id(endpoint));
+    vtree_remove(&drdp->endpoints, endpoint);
     endpoint_destroy(endpoint);
 }
 
@@ -227,11 +196,11 @@ void drdp_route_terminate(drdp_t *drdp, drdp_addr_t *address, unsigned char reas
     unsigned long last;
     drdp_address_to_endpoint(address->ip, address->port, 0, &first);
     drdp_address_to_endpoint(address->ip, address->port, 0xFFFF, &last);
-    vtree_t *routes = (vtree_t *)drdp->routeList;
-    route_t *route = (route_t *)vtree_peek_first_in_range(routes, &first, &last);
+    vtree_t &routes = drdp->routes;
+    route_t *route = (route_t *)vtree_peek_first_in_range(&routes, &first, &last);
     while (route) {
         route_terminate(route, reason);
-        route = (route_t *)vtree_get_next_in_range(routes, &first, &last, route);
+        route = (route_t *)vtree_get_next_in_range(&routes, &first, &last, route);
     }
 }
 
@@ -242,27 +211,27 @@ unsigned long drdp_get_route_endpoint(drdp_t *drdp, unsigned long id)
     if (drdp_is_hardware_endpoint(id)) {
         leader = id;
     } else {
-        if (!(drdp->f1AC != 2))
+        if (!(drdp->role != 2))
             _uassert("drdp->role != DRDP_ROLE_CLIENT", "../drdp/drdp.cpp", 1787);
-        if (route_table_find((route_table_t *)drdp->routes, id, &leader) == -1) {
-            if (drdp->f1AC == 0)
+        if (route_table_find(&drdp->routeTable, id, &leader) == -1) {
+            if (drdp->role == 0)
                 leader = -1;
             else
-                leader = connection_get_dst(drdp->f204);
+                leader = connection_get_dst(drdp->leader);
         }
     }
-    if (endpoint_get_id(drdp->f1F0) == leader)
-        leader = connection_get_dst(drdp->f204);
+    if (endpoint_get_id(drdp->self) == leader)
+        leader = connection_get_dst(drdp->leader);
     return leader;
 }
 
 void drdp_invalidate_range(drdp_t *drdp, uns64_range_t *range)
 {
-    vtree_t *connections = (vtree_t *)drdp->connections;
-    connection_t *connection = (connection_t *)vtree_peek_first_in_range(connections, &range->first, &range->last);
+    vtree_t &connections = drdp->connections;
+    connection_t *connection = (connection_t *)vtree_peek_first_in_range(&connections, &range->first, &range->last);
     while (connection) {
         connection_get_dst(connection);
-        connection_t *next = (connection_t *)vtree_get_next_in_range(connections, &range->first, &range->last, connection);
+        connection_t *next = (connection_t *)vtree_get_next_in_range(&connections, &range->first, &range->last, connection);
         _endpoint_connection_destroy(connection, "../drdp/drdp.cpp", 2011);
         connection = next;
     }

@@ -1,5 +1,5 @@
 // Small accessors of srs/VISkinSprite.
-#include "viskinsprite.h"
+#include "visprite.h"
 #include "viraster_class.h"
 
 int VISkinSprite::Collide(VICollSphere & a0, VISceneFilter & a1, VIScene & a2, VICollide & a3)

@@ -1,11 +1,9 @@
 // VIAtmosphere::ProcessWeather: moves the drops, which stay in a cube round the camera.
+#include "vicamera.h"
+#include "viscene.h"
+#include "visounddevice.h"
 #include "viatmosphere.h"
 #include "viwalkcollide.h"
-
-class WeatherFilter : public VISceneFilter {
-public:
-    virtual int Accept(int what);
-};
 
 #define RANDOM() (((rand() * 131) & 0xFF) * (1.0f / 255.0f))
 
@@ -30,7 +28,7 @@ void VIAtmosphere::ProcessWeather(VIScene &scene, VICamera &camera)
     ahead = camera.direction;
     ahead *= 5.0f;
     step = ahead;
-    step += camera.position;
+    step += camera.location;
     top = step;
     step -= dropOffset;
     dropOffset = top;

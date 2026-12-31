@@ -1,18 +1,13 @@
-// VIUI: pictures that are stretched, cut out or repeated. The classes are partial.
+// VIUI: pictures that are stretched, cut out or repeated.
 #include "viui.h"
 #include "vistring.h"
 #include "vidictionary.h"
+#include "viraster_class.h"
 
 enum VIUIIcon {};
 
 VIUITexture *GetUITexture(VIUITexId texture);
 unsigned int VIHashResourceID_Icon(const char *name);
-
-class VIRaster {
-public:
-    int Blit(int material, unsigned int flags, const VIVect2I &at, const VIVect2I &size, const VIVect2I &from, VIAlphaBlendMode mode, float alpha);
-    int StretchBlit(int material, unsigned int flags, const VIVect2I &at, const VIVect2I &size, const VIVect2I &from, const VIVect2I &fromSize, VIAlphaBlendMode mode, float alpha);
-};
 
 int VIUI::StretchBlitEx(VIUITexId texture, VIVect2I at, VIVect2I size, VIAlphaBlendMode mode, float alpha)
 {

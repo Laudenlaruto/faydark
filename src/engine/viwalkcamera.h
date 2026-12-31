@@ -2,13 +2,6 @@
 #ifndef VIWALKCAMERA_H
 #define VIWALKCAMERA_H
 
-// The macro gives VIWalkControl its real size, on which the offsets here rest.
-#ifndef VIWALKCONTROL_1A0
-#ifdef VIWALKCONTROL_H
-#error "define VIWALKCONTROL_1A0 before viwalkcontrol.h"
-#endif
-#define VIWALKCONTROL_1A0
-#endif
 #include "viwalkcontrol.h"
 #include "vicameraeffect.h"
 

@@ -1,18 +1,9 @@
 // srs/drdp: a segment for an endpoint that is not here.
+#include "drdptypes.h"
 
 struct buffer_t;
 struct route_t;
 struct drdp_t;
-
-struct segment_header_t {
-    unsigned int flags;         // 0x00
-    int size;                   // 0x04
-    unsigned int dst_instance;  // 0x08
-    unsigned int src_instance;  // 0x0C
-    unsigned long route;        // 0x10
-    unsigned long src;          // 0x18
-    unsigned long dst;          // 0x20
-};
 
 extern "C" void _uassert(const char *expression, const char *filename, int lineno);
 void buffer_skip(buffer_t *buffer, int size);

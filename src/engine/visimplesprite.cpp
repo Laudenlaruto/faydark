@@ -1,6 +1,6 @@
 // Small accessors of srs/VISimpleSprite.
 
-#include "visimplesprite.h"
+#include "visprite.h"
 #include "vicollide.h"
 #include "viraster_class.h"
 

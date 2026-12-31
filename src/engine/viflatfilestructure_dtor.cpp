@@ -1,16 +1,6 @@
 // VIFlatFileStructure destructor.
 
-class VIFlatFileDirectory {
-public:
-    ~VIFlatFileDirectory();
-};
-
-class VIFlatFileStructure {
-public:
-    ~VIFlatFileStructure();
-
-    VIFlatFileDirectory mMember;
-};
+#include "viflatfile.h"
 
 VIFlatFileStructure::~VIFlatFileStructure()
 {

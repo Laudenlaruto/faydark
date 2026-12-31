@@ -1,13 +1,7 @@
 // Playing the sound of a movie (srs/audioDec): the sound processor plays a buffer that the decoder fills. The structure is partial.
+#include "sifdma.h"
 
 extern "C" {
-
-struct sceSifDmaData {
-    void *data;
-    void *addr;
-    int size;
-    int mode;
-};
 
 int sceSdRemote(int mode, int function, ...);
 void FlushCache(int mode);
@@ -273,7 +267,7 @@ int sendToIOP(void *to, void *from, int size)
     if (size <= 0)
         return 0;
     transfer.data = from;
-    transfer.addr = to;
+    transfer.address = to;
     transfer.size = size;
     transfer.mode = 0;
     FlushCache(0);

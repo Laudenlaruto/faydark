@@ -1,8 +1,7 @@
 // VICSprite's constructor.
-#define VICSPRITE_HAIR
 #include "vicsprite.h"
 
-VICSprite::VICSprite() : f1200(0)
+VICSprite::VICSprite() : emitterTime(0)
 {
     int i;
     type = VISPRITE_CSPRITE;
@@ -26,10 +25,10 @@ VICSprite::VICSprite() : f1200(0)
     blink = 0;
     f11B8 = 0;
     trailLook.color = VIColor32F(0.25f, 0.25f, 0.25f, 1.0f);
-    f11D8 = 0;
+    trailTime = 0;
     trail = 0;
-    f11E4 = -1;
-    skin = -1;
+    trailAction = -1;
+    skins[0] = -1;
     for (i = 0; i < 3; i++) {
         items[i].node = -1;
         items[i].type = VICSPRITE_ATTACK_NONE;

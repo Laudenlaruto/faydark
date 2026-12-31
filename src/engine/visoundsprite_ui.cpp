@@ -1,31 +1,15 @@
-// VISoundSprite: the picture that stands for a sound in the editor's view. It is held at a quarter of its size when the view shrinks it more. The classes are partial.
+// VISoundSprite: the picture that stands for a sound in the editor's view. It is held at a quarter of its size when the view shrinks it more.
 #define VIMATRIX44_CTOR
 #include "vimath.h"
+#include "viraster_class.h"
+#include "viscene.h"
+#include "visprite.h"
 
 extern "C" void sceVu0CopyMatrix(VIMatrix44 *to, const VIMatrix44 *from);
 
 class VIPickSegment;
 class VISceneFilter;
 class VICamera;
-
-class VIRaster {
-public:
-    const VIMatrix44 &GetModelView() const;
-    void SetModelView(const VIMatrix44 &matrix);
-};
-
-class VIScene {
-public:
-    int GetSoundUISprite();
-    int RasterUISprite(VICamera &camera, int sprite, unsigned int flags);
-    int PickSprite(VIPickSegment &segment, VISceneFilter &filter, int sprite);
-};
-
-class VISoundSprite {
-public:
-    int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
-    int Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &scene, VIRaster &raster);
-};
 
 int VISoundSprite::Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags)
 {

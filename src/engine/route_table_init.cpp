@@ -1,22 +1,5 @@
 // srs/route_table: which leader is responsible for which range of endpoints.
-
-struct uns64_range_t {
-    unsigned long first;        // 0x00
-    unsigned long last;         // 0x08
-};
-
-struct vtree_t { char pad[36]; };
-
-struct route_entry_t {
-    char node[16];              // 0x00
-    uns64_range_t range;        // 0x10
-    unsigned long leader;       // 0x20
-};
-
-struct route_table_t {
-    uns64_range_t range;        // 0x00
-    vtree_t entries;            // 0x10
-};
+#include "drdptypes.h"
 
 extern "C" void *malloc(unsigned int size);
 int uns64_range_t_cmp(const uns64_range_t *a, const uns64_range_t *b);

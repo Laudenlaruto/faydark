@@ -1,17 +1,8 @@
 // srs/VISpellEffectSystem.
-#include "vilist.h"
-
-class VISpellEffectSystem {
-public:
-    class VISpellEffectPbi : public VILNode {
-    };
-    void DeletePlayback(VISpellEffectPbi *playback);
-    char unknown0[0x70];
-    VILList freePlaybacks;
-};
+#include "vispelleffectsystem.h"
 
 void VISpellEffectSystem::DeletePlayback(VISpellEffectPbi *playback)
 {
     playback->Remove();
-    freePlaybacks.AddTail(playback);
+    unused.AddTail(playback);
 }

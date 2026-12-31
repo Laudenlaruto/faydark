@@ -1,47 +1,11 @@
 // VIWndEula: the licence text in lines, its window and its keys. The class is partial.
 #include "viwndmessage.h"
+#include "vistation.h"
+#include "viwndeula.h"
 
 extern "C" void *memcpy(void *to, const void *from, unsigned int size);
 
 class VIApp {
-};
-
-class VIStation : public VIApp {
-public:
-    void EulaComplete(unsigned char accepted);
-};
-
-class VIWndEula : public VIWnd {
-public:
-    struct Line {
-        const unsigned short *start;
-        short length;           // 0x04
-        short newline;          // 0x06
-    };
-
-    virtual ~VIWndEula();
-    virtual void OnDraw();
-    virtual void OnDrawSelf();
-    virtual void OnKeyUp(int key);
-    virtual void OnKeyDown(int key);
-    virtual void OnMessage(VIWnd *from, int message, int value, int extra);
-
-    void ComputeTextRows();
-    void Up();
-    void Down();
-
-    int unknown24;
-    VIUIWindow window;          // 0x0028
-    char message[0x470];        // 0x0198: a VIWndMessage
-    int accept;                 // 0x0608
-    int changed;                // 0x060C
-    unsigned short *text;       // 0x0610
-    int topRow;                 // 0x0614
-    Line lines[1024];           // 0x0618
-    int lineCount;              // 0x2618
-    int repeatDelay;            // 0x261C: frames
-    int repeatDirection;        // 0x2620
-    int answered;               // 0x2624
 };
 
 // CR and LF break the lines, and spaces where the text is too wide.

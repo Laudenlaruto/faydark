@@ -1,21 +1,11 @@
-// srs/endpoint: arrivals, and the connections to other endpoints. The structure is partial.
+// srs/endpoint: arrivals, and the connections to other endpoints.
+#include "drdptypes.h"
 
 struct drdp_t;
 struct connection_t;
 struct message_t;
 struct vtree_t;
 struct vlist_t;
-
-struct endpoint_t {
-    char pad0[20];
-    drdp_t *drdp;                   // 0x14
-    char pad18[32 - 24];
-    unsigned long id;               // 0x20
-    unsigned int next_instance;     // 0x28
-    int flags;                      // 0x2C: 2 in step
-    char connections[36];           // 0x30
-    char arrivals[24];              // 0x54
-};
 
 extern "C" void _uassert(const char *expression, const char *filename, int lineno);
 void *vtree_lookup(const vtree_t *tree, const void *key);
@@ -55,7 +45,7 @@ int endpoint_get_connection(endpoint_t *endpoint, unsigned long id, connection_t
 {
     int result;
     connection_t *found = 0;
-    found = (connection_t *)vtree_lookup((vtree_t *)endpoint->connections, &id);
+    found = (connection_t *)vtree_lookup(&endpoint->connections, &id);
     if (!found) {
         if (!drdp_is_software_endpoint(id) || !drdp_is_software_endpoint(endpoint_get_id(endpoint))) {
             result = -1;
@@ -93,15 +83,15 @@ void endpoint_reconcile_connections(endpoint_t *endpoint, connection_t *connecti
 void endpoint_connection_free_arrivals(connection_t *connection)
 {
     endpoint_t *endpoint = connection_get_endpoint(connection);
-    message_t *message = (message_t *)vlist_peek_head((vlist_t *)endpoint->arrivals);
+    message_t *message = (message_t *)vlist_peek_head(&endpoint->arrivals);
     while (message) {
-        message_t *next = (message_t *)vlist_get_next((vlist_t *)endpoint->arrivals, message);
+        message_t *next = (message_t *)vlist_get_next(&endpoint->arrivals, message);
         if (message_get_connection(message) == connection) {
             if (drdp_is_software_endpoint(message_get_src(message)) && drdp_is_software_endpoint(message_get_dst(message))) {
                 message_set_connection(message, 0);
             } else {
                 drdp_arrival_remove(endpoint->drdp, message);
-                vlist_remove((vlist_t *)endpoint->arrivals, message);
+                vlist_remove(&endpoint->arrivals, message);
                 message_destroy(message);
             }
         }
@@ -114,17 +104,17 @@ void endpoint_arrival_enqueue(endpoint_t *endpoint, message_t *message)
     connection_t *connection = message_get_connection(message);
     if (endpoint_is_closed(endpoint) || (connection && connection_is_closed(connection)))
         return message_destroy(message);
-    vlist_add_tail((vlist_t *)endpoint->arrivals, message);
+    vlist_add_tail(&endpoint->arrivals, message);
     drdp_arrival_enqueue(endpoint->drdp, message);
 }
 
 static int connections_in_sync(endpoint_t *endpoint)
 {
-    connection_t *connection = (connection_t *)vtree_peek_first((vtree_t *)endpoint->connections);
+    connection_t *connection = (connection_t *)vtree_peek_first(&endpoint->connections);
     while (connection) {
         if (!connection_is_in_sync(connection))
             return 0;
-        connection = (connection_t *)vtree_get_next((vtree_t *)endpoint->connections, connection);
+        connection = (connection_t *)vtree_get_next(&endpoint->connections, connection);
     }
     return 1;
 }

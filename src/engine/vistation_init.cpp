@@ -1,7 +1,12 @@
-// VIStation::Init: the objects of the online lobby set up one after the other. The classes of the renderer are partial.
+// VIStation::Init: the objects of the online lobby set up one after the other.
 #include "vistation.h"
 #include "vitimer.h"
 #include "vistring.h"
+#include "viraster_class.h"
+#include "vicollide.h"
+#include "viscene.h"
+#include "viesfparse.h"
+#include "vicsffile.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -12,41 +17,7 @@ int sceGsSyncV(int mode);
 
 void VIDisplayLoadingScreen(bool next);
 
-class VIRaster {
-public:
-    int Init(void *memory, int width, int height, int depth);
-    void SetWireframe(int on);
-    void SetClearColor(const VIColor32F &color);
-};
-
-class VICollide {
-public:
-    int Init();
-};
-
-class VIScene {
-public:
-    int Init(long time, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
-    void SetTimeOfDay(float hour);
-};
-
 void VISetWindowUI(VIUI *ui);
-
-class VIESFParse {
-public:
-    VIESFParse();
-    ~VIESFParse();
-
-    int unknown0[267];
-};
-
-class VICSFFile {
-public:
-    VICSFFile();
-    int Parse(const char *name, VIESFParse &parse, VIScene &scene);
-
-    int unknown0[2];
-};
 
 int VIStation::Init(int newMode, const char *newHost, char *newUser, char *newPassword, const char *a, const char *b, int c)
 {
@@ -92,7 +63,7 @@ int VIStation::Init(int newMode, const char *newHost, char *newUser, char *newPa
         return -1;
     if (sound.Init() < 0)
         return -1;
-    if (((VIScene *)scene)->Init(VITimer::GetTime(), dictionary, (VIRaster *)raster, &sound, *(VICollide *)collide) < 0)
+    if (scene.Init(VITimer::GetTime(), dictionary, &raster, &sound, collide) < 0)
         return -1;
     if (ui.Init(&Raster(), &sound, &dictionary) < 0)
         return -1;

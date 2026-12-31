@@ -1,5 +1,8 @@
-// srs_main: the online part of the game, started from the title. The classes are partial.
+// srs_main: the online part of the game, started from the title.
 #include "vitimer.h"
+#include "vilauncher.h"
+#include "vinetworkstatus.h"
+#include "vilanguage.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -16,38 +19,6 @@ int ezNetCtlDownInterface(int interface);
 int exitEzNetCnf();
 int exitEzNetCtl();
 }
-
-enum VILanguageID { ENGLISH };
-
-class VILanguage {
-public:
-    static void SetDefault(VILanguageID id);
-    static VILanguageID GetDefault();
-};
-
-class VINetworkStatus {
-public:
-    VINetworkStatus();
-    ~VINetworkStatus();
-    int Initialize();
-    int CheckNetwork();
-
-    int unknown[28];
-};
-
-class VILauncher {
-public:
-    VILauncher();
-    ~VILauncher();
-    int Init(bool network);
-    void Free();
-    int Setup();
-    int Station(int mode, const char *host, const char *a, const char *b, int port);
-
-    int f0, f4;
-    char user[256];             // 0x008
-    char password[256];         // 0x108
-};
 
 void VIMemCardSetProductId(const char *id);
 void VIMemCardSetProductTitle(const char *title);
@@ -115,7 +86,7 @@ int srs_main(const char *host, int *mode, int *count, char **ips, int *ports, in
         printf("launcher init() failed!\n");
         exit(-1);
     }
-    VILanguage::SetDefault(ENGLISH);
+    VILanguage::SetDefault(VILANGUAGE_ENGLISH);
     VIMemCardSetProductId("BASLUS-20565EQONLINE");
     VIMemCardSetProductTitle("EverQuest Online\nAdventures");
     VIDisplayLoadingScreen(true);

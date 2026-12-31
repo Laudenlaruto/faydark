@@ -1,6 +1,11 @@
 // VIAtmosphere::RenderWeather: the drops, of one or of two kinds.
 #define VIPLANE_CTOR
+#include "vicamera.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "viscene.h"
 #include "viatmosphere.h"
+#include "vibillboard.h"
 
 void VIAtmosphere::RenderWeather(VIScene &scene, VICamera &camera)
 {
@@ -20,7 +25,7 @@ void VIAtmosphere::RenderWeather(VIScene &scene, VICamera &camera)
     float width;
     float height;
 
-    raster->SetModelView(camera.view);
+    raster->SetModelView(camera.worldToView);
     int total = (int)(intensity * dropCapacity);
     total = total < dropCapacity ? total : dropCapacity;
     total = total < 0 ? 0 : total;

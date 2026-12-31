@@ -1,15 +1,11 @@
 // srs/VIStreamAudioSprite.
 #include "vidictionary.h"
+#include "visprite.h"
 
 class VIScene;
 class VIRaster;
 class VISoundDevice;
 class VICollide;
-
-class VIStreamAudioSprite : public VIResource {
-public:
-    int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
-};
 
 int VIStreamAudioSprite::Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide)
 {

@@ -2,8 +2,10 @@
 #ifndef VIUDPSOCKET_H
 #define VIUDPSOCKET_H
 
+#include "sceinet.h"
+
 struct VIInetAddress {
-    int address[4];             // 0x00: a sceInetAddress
+    sceInetAddress address;     // 0x00
     int known;                  // 0x10
 };
 

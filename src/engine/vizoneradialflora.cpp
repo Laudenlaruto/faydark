@@ -1,10 +1,5 @@
 // srs/VIZoneRadialFlora.
-
-class VIZoneRadialFlora {
-public:
-    int Init();
-    int Clear();
-};
+#include "viradialflora.h"
 
 int VIZoneRadialFlora::Init()
 {

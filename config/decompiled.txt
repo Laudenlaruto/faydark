@@ -8238,7 +8238,7 @@ _$_9VITrailFx src/engine/viowner_dtors.cpp
 _$_9VICollide src/engine/viowner_dtors.cpp
 _$_14VIQueryTriList src/engine/viowner_dtors.cpp
 _$_17VIParticleEmitter src/engine/viowner_dtors.cpp
-_$_22VIParticleDefinitionEx src/engine/viowner_dtors.cpp
+_$_22VIParticleDefinitionEx src/engine/viparticledefinitionex_motifs.cpp
 _$_19VISpellEffectDriver src/engine/viowner_dtors.cpp
 _$_14VIMotifBlender src/engine/viowner_dtors.cpp
 _$_15VIWindowManager src/engine/viclear_dtors.cpp

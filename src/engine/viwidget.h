@@ -1,21 +1,26 @@
-// VIWidget: a button, a line to type in, a box to tick or a list to choose from, on a page of the user interface (srs/VIWidget).
+// VIWidget: a button, an input field, a checkbox or a list in a window.
 #ifndef VIWIDGET_H
 #define VIWIDGET_H
 
 #include "viui.h"
 
 enum VIWidgetType { WIDGET_NONE, WIDGET_BUTTON, WIDGET_EDIT, WIDGET_CHECKBOX, WIDGET_COMBO };
-enum { WIDGET_HIDDEN = 1, WIDGET_NUMBERS = 2, WIDGET_CENTERED = 4 };    // VIWidget::flags
+
+// VIWidget::flags
+enum { WIDGET_HIDDEN = 1, WIDGET_NUMBERS = 2, WIDGET_CENTERED = 4 };
 
 class VIWidget {
 public:
     VIWidget();
+    VIVect2I TickPos(VIUI *ui) const;
+    void Render(VIUI *ui, int focus);
+    void RenderOverlay(VIUI *ui);
     ~VIWidget();
-    int InitButton(const unsigned short *text, VIVect2I location, int style, unsigned int id);
-    int InitEdit(const unsigned short *text, int width, VIVect2I location, int style, unsigned int id);
-    int InitCheckbox(const unsigned short *text, int checked, VIVect2I location);
-    int InitCombo(const unsigned short *text, int width, VIVect2I location, int style, const unsigned short **items, int count, int selected);
-    int InitCombo(const unsigned short *text, int width, VIVect2I location, int style, int first, int last, int selected);
+    int InitButton(const unsigned short *text, VIVect2I at, int newWidth, unsigned int id);
+    int InitEdit(const unsigned short *text, int newLabelEnd, VIVect2I at, int newWidth, unsigned int id);
+    int InitCheckbox(const unsigned short *text, int newLabelEnd, VIVect2I at);
+    int InitCombo(const unsigned short *text, int newLabelEnd, VIVect2I at, int newWidth, const unsigned short **newOptions, int newCount, int selected);
+    int InitCombo(const unsigned short *text, int newLabelEnd, VIVect2I at, int newWidth, int newFirst, int last, int selected);
     void Free();
     void Reset();
     int Type() const;
@@ -27,14 +32,11 @@ public:
     void SetState(int newState);
     int OptionCount() const;
     int Selection() const;
-    void SetSelection(int index);
+    void SetSelection(int option);
     int ListSelection() const;
-    void SetListSelection(int index);
+    void SetListSelection(int option);
     int Error() const;
     void SetError(int newError);
-    VIVect2I TickPos(VIUI *ui) const;
-    void Render(VIUI *ui, int focus);
-    void RenderOverlay(VIUI *ui);
     unsigned short *FitString(VIUI *ui, const unsigned short *text, int width, int hidden);
 
     VIWidgetType type;          // 0x00
@@ -50,10 +52,14 @@ public:
     int selection;              // 0x68: in the open list
     int top;                    // 0x6C
     int glow;                   // 0x70: 0 to 30
+#ifdef VIWIDGET_OPTIONS         // viwidget_init.cpp: with the union its stores stand in another order
+    const unsigned short **options; // 0x74: with WIDGET_NUMBERS the first number
+#else
     union {
         const unsigned short **options;     // 0x74
         int first;              // with WIDGET_NUMBERS
     };
+#endif
     int count;                  // 0x78
 };
 

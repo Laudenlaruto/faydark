@@ -1,18 +1,18 @@
-// Small accessors of srs/VISceneFilter_2. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VISceneFilter_2.
 
 #include "viscenefilter.h"
 
 int VISceneFilter::GetActor()
 {
-    return f4;
+    return actor;
 }
 
 int VISceneFilter::GetSprite()
 {
-    return f8;
+    return sprite;
 }
 
 int VISceneFilter::GetAttachment()
 {
-    return fC;
+    return attachment;
 }

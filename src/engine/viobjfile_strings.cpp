@@ -1,4 +1,4 @@
-// VIObjFile: its header, objects in memory, strings, and the end of an object. The classes are partial.
+// VIObjFile: its header, objects in memory, strings, and the end of an object.
 #include "vifile.h"
 #include "viobjfile.h"
 

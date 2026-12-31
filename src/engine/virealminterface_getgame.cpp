@@ -1,5 +1,6 @@
 // VIRealmInterface::onGetGame: the answer to a search for a private game.
 #include "service/virealminterface.h"
+#include "viuitextscroll.h"         // the compiler's choice in onGetGame depends on how much it has read before
 #include "viwndgenericrenderer.h"
 
 static inline String Narrow(const WString &text)

@@ -1,17 +1,10 @@
 // srs/VIWorld.
-
-class VIWorld {
-public:
-    int IsEmpty();
-    char unknown0[0x34];
-    int f34;
-    int f38;
-    int f3C;
-};
+#define VIWORLD_ISEMPTY
+#include "viworld.h"
 
 int VIWorld::IsEmpty()
 {
-    if (!f34 && !f3C)
+    if (!tree.nodes.size && !tree.leaves.size)
         return 1;
     return 0;
 }

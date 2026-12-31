@@ -1,22 +1,10 @@
 // VIWave constructor.
-class VIWaveBase {
-public:
-    int f0, f4, f8;
-    virtual ~VIWaveBase();
-};
-
-class VIWave : public VIWaveBase {
-public:
-    VIWave();
-    virtual ~VIWave();
-    char pad10[0x34 - 0x10];
-    int f34;
-};
+#include "visounddevice.h"
 
 VIWave::VIWave()
 {
-    f4 = 0;
-    f0 = 0;
-    f34 = 0;
-    f8 = 0;
+    users = 0;
+    id = 0;
+    buffer = 0;
+    type = 0;
 }

@@ -1,33 +1,14 @@
-// VICSprite::Copy: a second character with sprites and a palette of its own. The classes are partial.
-#define VICSPRITE_EVENTS
-#define VICSPRITE_HAIR
+// VICSprite::Copy: a second character with sprites and a palette of its own.
 #define VIARRAY_SIZE
+#include "viscene.h"
+#include "viraster_class.h"
+#include "visounddevice.h"
 #include "vicsprite.h"
 
 extern "C" void *memcpy(void *to, const void *from, unsigned int size);
 
 #define VISPRITE_SKIN ((VISpriteType)3)
 #define VISPRITE_LOD ((VISpriteType)7)
-
-class VISkinSprite : public VISprite {
-public:
-    int SetMaterialPal(int palette, VIRaster &raster, VIDictionary &dictionary);
-};
-
-class VILODSprite : public VISprite {
-public:
-    int SetLevelSprite(int level, int sprite, VIScene &scene);
-
-    struct Level {
-        int sprite;             // 0x00
-        float distance;         // 0x04
-    };
-
-    int unknown40;
-    int count;                  // 0x44
-    int unknown48;
-    Level levels[1];            // 0x4C
-};
 
 int VICSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold)
 {
@@ -49,7 +30,7 @@ int VICSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICo
         return -1;
     copy->flags = flags;
     copy->CopyBounds(*this);
-    copy->rotation = rotation;
+    copy->lod = lod;
     copy->scale = scale;
     copy->refMap = refMap;
     copy->animation = animation;
@@ -58,9 +39,9 @@ int VICSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICo
     copy->sex = sex;
     copy->race = race;
     copy->bonds = bonds;
-    copy->look = look;
+    copy->capsule = capsule;
     memcpy(&copy->animations, &animations, sizeof(animations));
-    copy->skin = skin;
+    copy->skins[0] = skins[0];
     memcpy(&copy->items, &items, sizeof(items));
     memcpy(&copy->nodeIDs, &nodeIDs, sizeof(nodeIDs));
     memcpy(&copy->attached, &attached, sizeof(attached));
@@ -118,12 +99,12 @@ int VICSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICo
     for (i = 0; i < emitters.Size(); i++) {
         copy->emitters[i].definition = emitters[i].definition;
         copy->emitters[i].bound = emitters[i].bound;
-        copy->emitters[i].unknown3F4 = emitters[i].unknown3F4;
-        copy->emitters[i].unknown3F8 = emitters[i].unknown3F8;
-        copy->emitters[i].unknown3FC = emitters[i].unknown3FC;
+        copy->emitters[i].flags = emitters[i].flags;
+        copy->emitters[i].node = emitters[i].node;
+        copy->emitters[i].inWorld = emitters[i].inWorld;
         copy->emitters[i].animation = emitters[i].animation;
         copy->emitters[i].trigger = emitters[i].trigger;
-        copy->emitters[i].unknown408[0] = emitters[i].unknown408[0];
+        copy->emitters[i].duration = emitters[i].duration;
     }
     if (copy->CreateParticleEmitters(scene) < 0)
         return -1;

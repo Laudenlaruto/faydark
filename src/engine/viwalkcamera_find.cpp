@@ -1,44 +1,10 @@
-// VIWalkCamera: a way round what stands between the camera and the one it follows. The classes are partial.
-#define VIWALKCONTROL_1A0
-#include "viwalkcontrol.h"
+// VIWalkCamera: a way round what stands between the camera and the one it follows.
+#include "viwalkcamera.h"
 #include "viwalkcollide.h"
 
 extern "C" float fmodf(float number, float divisor);
 
 #define PI 3.1415926f
-
-class VIWalkCameraFilter : public VISceneFilter {
-public:
-    virtual int Accept(int what);
-};
-
-// Where the camera is and how it moves. The next one is worked out from the last one.
-struct VIWalkCameraState {
-    long time;                  // 0x00
-    int flags;                  // 0x08: 1: it turns, 2: no way, 4: too near, 8: it pitches
-    VIVect3 orbit;              // 0x0C: the angles round the one it follows
-    VIVect3 orbitSpeed;         // 0x18
-    VIVect3 orbitForce;         // 0x24
-    float distance;             // 0x30
-    float distanceSpeed;        // 0x34
-    float distanceForce;        // 0x38
-    VIVect3 location;           // 0x3C
-    float newAngle;             // 0x48
-    float newPitch;             // 0x4C
-};
-
-class VIWalkCamera : public VIWalkControl {
-public:
-    int FindOrbitAngle(float angle, VIScene &scene, float &found);
-    int FindBestOrbitAngle(float angle, VIScene &scene, float &found);
-
-    VIWalkCameraState next;     // 0x1A0
-    int unknown1F0[2];
-    VIWalkCameraState last;     // 0x1F8
-    int unknown248[10];
-    float cameraRadius;         // 0x270
-    float eyeHeight;            // 0x274
-};
 
 // The first of eight directions where nothing is in the way. 0: there is none.
 int VIWalkCamera::FindOrbitAngle(float angle, VIScene &scene, float &found)
@@ -60,14 +26,14 @@ int VIWalkCamera::FindOrbitAngle(float angle, VIScene &scene, float &found)
     angles[7] = fmodf(angle + PI, 2.0f * PI);
     found = angles[0];
     for (i = 0; i < 8; i++) {
-        from = lastLocation;
+        from = before.location;
         from[1] += eyeHeight;
         direction.HPR(angles[i], -last.orbit[1], 0.0f);
-        to = lastLocation;
+        to = before.location;
         to[1] += eyeHeight;
         to.AddScaled(direction, last.distance);
-        from[1] += lastLift;
-        to[1] += lastLift;
+        from[1] += before.lift;
+        to[1] += before.lift;
         if (sphere.Init(from, to, cameraRadius) < 0)
             return -1;
         filter.Init(sceneMask);
@@ -100,14 +66,14 @@ int VIWalkCamera::FindBestOrbitAngle(float angle, VIScene &scene, float &found)
     angles[6] = fmodf(angle - 3.0f * PI / 4.0f, 2.0f * PI);
     angles[7] = fmodf(angle + PI, 2.0f * PI);
     for (i = 0; i < 8; i++) {
-        from = lastLocation;
+        from = before.location;
         from[1] += eyeHeight;
         direction.HPR(angles[i], -last.orbit[1], 0.0f);
-        to = lastLocation;
+        to = before.location;
         to[1] += eyeHeight;
         to.AddScaled(direction, last.distance);
-        from[1] += lastLift;
-        to[1] += lastLift;
+        from[1] += before.lift;
+        to[1] += before.lift;
         if (sphere.Init(from, to, cameraRadius) < 0)
             return -1;
         filter.Init(sceneMask);

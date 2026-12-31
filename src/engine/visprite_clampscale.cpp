@@ -1,10 +1,6 @@
 // Sprites whose marker keeps a size of its own: a matrix that shrinks is held at a quarter.
 #include "vimath.h"
-
-class VIPointSprite {
-public:
-    int ClampScale(VIMatrix44 &m);
-};
+#include "visprite.h"
 
 int VIPointSprite::ClampScale(VIMatrix44 &m)
 {
@@ -29,11 +25,6 @@ int VIPointSprite::ClampScale(VIMatrix44 &m)
     }
     return 0;
 }
-
-class VIStreamAudioSprite {
-public:
-    int ClampScale(VIMatrix44 &m);
-};
 
 int VIStreamAudioSprite::ClampScale(VIMatrix44 &m)
 {

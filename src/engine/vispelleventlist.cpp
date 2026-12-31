@@ -1,18 +1,6 @@
 // VISpellEventList: destructor.
+#include "vispelleffect.h"
 class VIScene;
-struct VISpellEvent { int unknown[11]; };
-
-class VISpellEventList {
-public:
-    ~VISpellEventList();
-    void Destroy();
-    VISpellEventList();
-    int Create(int n, VIScene *s);
-
-    VIScene *scene;       // 0x00
-    int count;            // 0x04
-    VISpellEvent *events; // 0x08
-};
 
 VISpellEventList::~VISpellEventList()
 {

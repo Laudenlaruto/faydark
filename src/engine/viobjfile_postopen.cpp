@@ -1,4 +1,4 @@
-// VIObjFile: what follows the opening of the file. The classes are partial.
+// VIObjFile: what follows the opening of the file.
 #include "vifile.h"
 #include "viobjfile.h"
 

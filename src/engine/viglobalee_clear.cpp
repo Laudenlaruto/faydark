@@ -1,4 +1,5 @@
 // ClearVRAM: one sprite of a colour over the whole of the memory of the picture.
+#include "scegifpk.h"
 
 extern "C" {
 void *__wrap_memalign(unsigned int alignment, unsigned int size);
@@ -6,11 +7,6 @@ void __wrap_free(void *p);
 int printf(const char *format, ...);
 void exit(int code);
 
-struct sceGifPacket {
-    void *current;              // 0x00
-    void *base;                 // 0x04
-    int unknown8[2];
-};
 struct sceDmaChan;
 
 int sceGsSyncV(int mode);

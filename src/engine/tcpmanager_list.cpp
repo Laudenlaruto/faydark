@@ -1,48 +1,6 @@
-// TcpManager's list of connections. The classes are partial.
-
-class VITCPSocket2 {
-public:
-    char pad0[0x4C];
-    int fd;                         // 0x4C
-};
-
-class TcpConnection;
-struct data_block;
-
-class BlockAllocator {
-public:
-    BlockAllocator(unsigned int size, unsigned int count);
-    ~BlockAllocator();
-
-    int unknown[4];
-};
-
-struct sceInetAddress {
-    int reserved;
-    unsigned char data[12];
-};
-
-class IPAddress {
-public:
-    IPAddress(sceInetAddress newAddress);
-
-    sceInetAddress address;
-};
-
-struct sceInetPollFd {
-    int id;
-    short events;               // 0x04
-    short revents;              // 0x06
-};
-
-class Clock {
-public:
-    Clock();
-    void start();
-    bool isDone(unsigned int time);
-
-    int f0[4];
-};
+// TcpManager's list of connections.
+#include "tcpmanager.h"
+#include "vitcpsocket2.h"
 
 extern "C" {
 void *__wrap_memalign(unsigned int alignment, unsigned int size);
@@ -59,68 +17,6 @@ void *operator new(unsigned int size) throw();
 
 extern int dnsFailed;
 
-class TcpManager {
-public:
-    struct TcpParams {
-        TcpParams();
-        TcpParams(const TcpParams &other);
-
-        unsigned short port;        // 0x00
-        char pad2[0x44 - 2];
-        int f44;
-        int f48;
-        int f4C;
-        int f50;
-        int f54;
-        int f58;
-    };
-
-    TcpManager(const TcpParams &newParams);
-    ~TcpManager();
-    void AddRef();
-    void Release();
-    int GiveTime(unsigned int acceptTime, unsigned int sendTime, unsigned int receiveTime);
-    TcpConnection *EstablishConnection(const char *host, unsigned short port, unsigned int timeout);
-    int getMaxFD();
-    TcpConnection *getConnection(int fd);
-    void addNewConnection(TcpConnection *connection);
-    void removeConnection(TcpConnection *connection);
-
-    void *handler;                  // 0x00
-    TcpParams params;               // 0x04
-    char pad60[0x68 - 0x60];
-    int references;                 // 0x68
-    TcpConnection *connections;     // 0x6C
-    int count;                      // 0x70
-    int socket;                     // 0x74
-    bool open;                      // 0x78
-    BlockAllocator allocator;       // 0x7C
-    char *buffer;                   // 0x8C
-    char net[4];                    // 0x90
-};
-
-class TcpConnection {
-public:
-    TcpConnection(TcpManager *manager, BlockAllocator *allocator, TcpManager::TcpParams &params, const IPAddress &address, int port, unsigned int timeout);
-    void AddRef();
-    void Release();
-    void Disconnect(bool tell);
-    int finishConnect();
-    int processIncoming();
-    int processOutgoing();
-
-    TcpConnection *next;            // 0x00
-    TcpConnection *previous;        // 0x04
-    VITCPSocket2 *socket;           // 0x08
-    int fC;
-    int state;                      // 0x10
-    char pad14[0x2C - 0x14];
-    int references;                 // 0x2C
-    char pad30[0xC0 - 0x30];
-    bool removed;                   // 0xC0
-    int fC4;
-};
-
 TcpManager::TcpParams::TcpParams()
 {
     port = 0;
@@ -128,7 +24,7 @@ TcpManager::TcpParams::TcpParams()
     f4C = f48 = 0x10000;
     f50 = 8192;
     f54 = 16;
-    f58 = 1024;
+    maxMessage = 1024;
 }
 
 TcpManager::TcpParams::TcpParams(const TcpParams &other)
@@ -139,7 +35,7 @@ TcpManager::TcpParams::TcpParams(const TcpParams &other)
     f4C = other.f4C;
     f50 = other.f50;
     f54 = other.f54;
-    f58 = other.f58;
+    maxMessage = other.maxMessage;
 }
 
 TcpConnection *TcpManager::EstablishConnection(const char *host, unsigned short port, unsigned int timeout)
@@ -204,9 +100,9 @@ int TcpManager::getMaxFD()
     TcpConnection *next;
     for (TcpConnection *connection = connections; connection; connection = next) {
         next = connection->next;
-        if (connection->state != 2) {
-            if (highest < connection->socket->fd)
-                highest = connection->socket->fd + 1;
+        if (connection->state != TcpConnection::CLOSED) {
+            if (highest < connection->socket->id)
+                highest = connection->socket->id + 1;
         }
     }
     return highest;
@@ -217,7 +113,7 @@ TcpConnection *TcpManager::getConnection(int fd)
     TcpConnection *next;
     for (TcpConnection *connection = connections; connection; connection = next) {
         next = connection->next;
-        if (connection->socket->fd == fd)
+        if (connection->socket->id == fd)
             return connection;
     }
     return 0;
@@ -240,7 +136,7 @@ int TcpManager::GiveTime(unsigned int acceptTime, unsigned int sendTime, unsigne
             next = connection->next;
             if (next)
                 next->AddRef();
-            if (connection->state == 1) {
+            if (connection->state == TcpConnection::CONNECTED) {
                 Clock clock;
                 clock.start();
                 while (!clock.isDone(sendTime)) {
@@ -251,7 +147,7 @@ int TcpManager::GiveTime(unsigned int acceptTime, unsigned int sendTime, unsigne
                         break;
                 }
                 connection->Release();
-            } else if (connection->state == 0) {
+            } else if (connection->state == TcpConnection::CONNECTING) {
                 connection->finishConnect();
                 connection->Release();
             } else {
@@ -277,7 +173,7 @@ int TcpManager::GiveTime(unsigned int acceptTime, unsigned int sendTime, unsigne
         for (TcpConnection *connection = connections; connection; connection = next) {
             next = connection->next;
             polls[i].events |= 0x11;
-            polls[i].id = connection->socket->fd;
+            polls[i].id = connection->socket->id;
             i++;
         }
         int ready = 0;

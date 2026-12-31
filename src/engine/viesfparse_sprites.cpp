@@ -1,5 +1,6 @@
 // VIESFParse: the sprites, surfaces and zones of a scene file.
 #define VIPLANE_CTOR
+#include "viesfparse.h"
 #include "viesfparse_inline.h"
 
 int VIESFParse::ParseObject()
@@ -162,7 +163,7 @@ int VIESFParse::ParseSurfaceObj()
         file->Read(colors);
         if (file->Read((unsigned char *)palette, colors * 4) < 0)
             return -1;
-        if (surface->paletteSize) {
+        if (surface->numColors) {
             if (surface->LockPalette(count, store, &to) < 0)
                 return -1;
             if (Convert32(store, (unsigned char *)palette, to, colors < count ? colors : count) < 0)
@@ -171,7 +172,7 @@ int VIESFParse::ParseSurfaceObj()
                 return -1;
         }
     }
-    for (int level = 0; level < levels && level < surface->levels; level++) {
+    for (int level = 0; level < levels && level < surface->numLevels; level++) {
         if (surface->LockMipLevel(level, stride, store, &to) < 0)
             return -1;
         file->Read(bytes);
@@ -247,7 +248,7 @@ int VIESFParse::ParseMaterialPalObj()
     index = raster->CreateMaterialPal(count, hold);
     if (index < 0)
         return -1;
-    VIResource *palette = raster->MaterialPal(index);
+    VIResource *palette = (VIResource *)raster->MaterialPal(index);
     if (id && dictionary->Add(*palette, id, VIRESOURCE_PALETTE, index) < 0)
         return -1;
     for (i = 0; i < count; i++) {
@@ -395,16 +396,16 @@ int VIESFParse::ParseCSpritePlayList(VICSprite &sprite)
             if (soundID[1] && !dictionary->FindTyped(soundID[1], VIRESOURCE_SOUND, sounds[1]))
                 return -1;
         }
-        sprite.plays[slot].animation[0] = animation[0];
-        sprite.plays[slot].animation[1] = animation[1];
-        sprite.plays[slot].speed = speed;
-        sprite.plays[slot].type = (VIPlaybackType)kind;
-        sprite.plays[slot].sound[0] = sounds[0];
-        sprite.plays[slot].sound[1] = sounds[1];
-        sprite.plays[slot].volume[0] = volume[0];
-        sprite.plays[slot].volume[1] = volume[1];
-        sprite.plays[slot].pitch[0] = pitch[0];
-        sprite.plays[slot].pitch[1] = pitch[1];
+        sprite.animations[slot].animation[0] = animation[0];
+        sprite.animations[slot].animation[1] = animation[1];
+        sprite.animations[slot].speed = speed;
+        sprite.animations[slot].type = (VIPlaybackType)kind;
+        sprite.animations[slot].sound[0] = sounds[0];
+        sprite.animations[slot].sound[1] = sounds[1];
+        sprite.animations[slot].f20[0] = volume[0];
+        sprite.animations[slot].f20[1] = volume[1];
+        sprite.animations[slot].f28[0] = pitch[0];
+        sprite.animations[slot].f28[1] = pitch[1];
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }
@@ -539,7 +540,7 @@ int VIESFParse::ParseParticleSpriteObj()
     if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_PARTICLESPRITE, index) < 0)
         return -1;
     sprite->SetRadius(1.0f);
-    sprite->flags = flags;
+    sprite->moves = flags;
     VIParticleSystem *particles = &scene->particles;
     if (particles && raster) {
         sprite->definition = ParseParticleDefinition();
@@ -598,8 +599,8 @@ int VIESFParse::ParseSkinSubSpriteObj()
     if (raster) {
         if (paletteID) {
             if (dictionary->FindTyped(paletteID, VIRESOURCE_PALETTE, palette)) {
-                sprite->palette = palette;
-                if (raster->ShareMaterialPal(sprite->palette) < 0)
+                sprite->materialPal = palette;
+                if (raster->ShareMaterialPal(sprite->materialPal) < 0)
                     return -1;
             } else {
                 return -1;
@@ -658,8 +659,8 @@ int VIESFParse::ParseSimpleSubSpriteObj()
     if (raster) {
         if (paletteID) {
             if (dictionary->FindTyped(paletteID, VIRESOURCE_PALETTE, palette)) {
-                sprite->palette = palette;
-                if (raster->ShareMaterialPal(sprite->palette) < 0)
+                sprite->materialPal = palette;
+                if (raster->ShareMaterialPal(sprite->materialPal) < 0)
                     return -1;
             } else {
                 return -1;
@@ -757,9 +758,9 @@ int VIESFParse::ParseEffectVolumeSpriteObj()
             VIEffectVolume &volume = sprite->volume;
             volume.SetType((VIEffectVolumeType)kind, density);
             volume.f28 = d;
-            volume.f34 = a;
-            volume.f38 = b;
-            volume.f30 = c;
+            volume.from = a;
+            volume.until = b;
+            volume.range = c;
             volume.AttachSurface(0, surfaces[0]);
             volume.AttachSurface(1, surfaces[1]);
             volume.SetFlags(flags);
@@ -795,7 +796,7 @@ int VIESFParse::ParseZoneRoom(VIZoneRoom &room)
         return -1;
     file->Read(first);
     file->Read(second);
-    file->Read(room.id);
+    file->Read(room.flags);
     if (version >= 2) {
         file->Read(box.min.x);
         file->Read(box.min.y);

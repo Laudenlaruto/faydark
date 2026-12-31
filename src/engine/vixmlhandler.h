@@ -4,7 +4,23 @@
 
 #include "vicontainers.h"
 
-struct _xmlNode;
+struct _xmlDoc;
+
+// Of libxml2, as far as it is used here.
+struct _xmlNode {
+    void *_private;             // 0x00
+    int type;                   // 0x04
+    const char *name;           // 0x08
+    _xmlNode *children;         // 0x0C
+    _xmlNode *last;             // 0x10
+    _xmlNode *parent;           // 0x14
+    _xmlNode *next;             // 0x18
+    _xmlNode *prev;             // 0x1C
+    _xmlDoc *doc;               // 0x20
+    void *ns;                   // 0x24
+    const char *content;        // 0x28
+};
+
 class VIXMLHandler;
 class VIXMLCallbackData;
 

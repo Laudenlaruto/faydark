@@ -1,4 +1,4 @@
-// VIWndPatcher::OnDrawSelf. The classes are partial.
+// VIWndPatcher::OnDrawSelf.
 #include "viwndpatcher.h"
 
 void VIWndPatcher::OnDrawSelf()

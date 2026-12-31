@@ -1,4 +1,4 @@
-// VIWndPatcher: its keys and messages, and the picture behind it. The classes are partial.
+// VIWndPatcher: its keys and messages, and the picture behind it.
 #include "viwndpatcher.h"
 
 extern "C" int VIHashResourceID(const char *name);

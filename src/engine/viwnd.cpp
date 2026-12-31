@@ -1,4 +1,4 @@
-// Small accessors of srs/VIWnd. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VIWnd.
 #pragma implementation "viwnd.h"
 #include "viwnd.h"
 

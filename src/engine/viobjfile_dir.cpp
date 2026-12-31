@@ -1,4 +1,4 @@
-// VIObjFile: the start of a directory in an object file. The class is partial.
+// VIObjFile: the start of a directory in an object file.
 #include "viobjfile.h"
 
 int VIObjFile::WriteDirBegin(unsigned short type, unsigned short version, unsigned long &position)

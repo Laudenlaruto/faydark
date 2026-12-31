@@ -2,7 +2,8 @@
 // VIPool::Slot and the trees' Node (vicontainers.h, vimap.h), none of them without.
 #define VIPOOL_INLINE_END
 // These are of units in which retail inlined End().
-#include "vicontainers.h"
+#include "viloader.h"
+#include "vieesurfcache.h"
 class VIParticleMotif;
 class VIPrimBuffer;
 class VIColorBuffer;
@@ -12,11 +13,6 @@ class VISprite;
 class VIHSpriteAnim;
 class VIRefMap;
 class VIStaticLighting;
-struct VIHSpriteAttachment { int unknown0, unknown4; };
-struct VIEEBucket { int unknown0, unknown4, unknown8, unknownC; };
-struct VIRasterMaterialLRU { int unknown0, unknown4, unknown8, unknownC; };
-struct VILoaderTrans { long unknown0, unknown8, unknown10, unknown18, unknown20, unknown28; };
-struct VIHSpritePlay { int unknown[24]; };
 
 template int VIPool<VIParticleMotif *>::Erase(int);
 template int VIPool<VIPrimBuffer *>::Erase(int);

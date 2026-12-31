@@ -1,81 +1,5 @@
-// VISoundDevice::Play. The classes are partial.
-
-enum VISOUNDCLASS { VISOUNDCLASS_NONE };
-
-class VIWave;
-class VIXm;
-
-class VISound {
-public:
-    enum TYPE { WAVE, XM };
-
-    int Type() const;
-    VIWave *AsWave();
-    VIXm *AsXm();
-
-    int unknown0[3];
-    virtual ~VISound();             // vtable at 0x0C
-    virtual float Volume() const;
-    virtual void SetVolume(float volume);
-    virtual float Pan() const;
-    virtual void SetPan(float pan);
-    virtual int IsLoaded() const;
-};
-
-class VIWave : public VISound {
-public:
-    int ChannelCount() const;
-
-    int unknown10[4];
-    int rate;                       // 0x20
-    int unknown24[5];
-    int size;                       // 0x38: of all channels
-    int address;                    // 0x3C: in the memory of the sound processors
-};
-
-class VIXm : public VISound {
-public:
-    int ChannelCount() const;
-
-    int unknown10[2];
-    int song;                       // 0x18
-    int unknown1C[6];
-    int samples;                    // 0x34
-};
-
-class VIPlayback {
-public:
-    int unknown0[4];
-    unsigned long channels;         // 0x10
-    int priority;                   // 0x18
-    int sound;                      // 0x1C
-    int handle;                     // 0x20
-    int pitch;                      // 0x24
-    float volume;                   // 0x28
-    float pan;                      // 0x2C
-    int started;                    // 0x30
-    VISOUNDCLASS soundClass;        // 0x34
-};
-
-class VISoundDevice {
-public:
-    int Play(int sound, int priority, VISOUNDCLASS soundClass);
-    unsigned long AllocateChannels(int count, int priority);
-    int FirstChannel(unsigned long channels);
-    int NextChannel(unsigned long channels, int channel);
-    VIPlayback *NewPlayback();
-    float ClassVolume(VISOUNDCLASS soundClass, float volume) const { return classVolumes[soundClass] * volume; }
-
-    int unknown0[646];
-    VISound *sounds[128];           // 0x0A18
-    int time;                       // 0x0C18
-    VIPlayback *byHandle[46];       // 0x0C1C
-    int unknownCD4[6];
-    int nextHandle;                 // 0x0CEC
-    int unknownCF0[28];
-    float classVolumes[2];          // 0x0D60
-    int stereo;                     // 0x0D68
-};
+// VISoundDevice::Play.
+#include "visounddevice.h"
 
 extern int sIopFunctionData[];
 
@@ -90,7 +14,7 @@ int VISoundDevice::Play(int sound, int priority, VISOUNDCLASS soundClass)
     VISound *source = sounds[sound];
     if (!source)
         return -1;
-    if (!source->IsLoaded())
+    if (!source->IsCached())
         return -2;
     int count;
     if (source->Type() == VISound::WAVE)
@@ -105,9 +29,9 @@ int VISoundDevice::Play(int sound, int priority, VISOUNDCLASS soundClass)
     int handle = -1;
     int i;
     for (i = 0; i < 46; i++) {
-        if (!byHandle[i]) {
+        if (!playing[i]) {
             handle = i | (nextHandle++ << 8 & 0x7FFFFF00);
-            byHandle[i] = playback = NewPlayback();
+            playing[i] = playback = NewPlayback();
             break;
         }
     }
@@ -128,13 +52,13 @@ int VISoundDevice::Play(int sound, int priority, VISOUNDCLASS soundClass)
         playback->pan = wave->Pan();
         int pan = (int)(playback->pan * 16383.0f);
         sIopFunctionData[0] = left;
-        sIopFunctionData[1] = wave->address;
+        sIopFunctionData[1] = wave->spuAddress;
         sIopFunctionData[2] = right;
-        sIopFunctionData[3] = right != -1 ? wave->address + (wave->size >> 1) : 0;
+        sIopFunctionData[3] = right != -1 ? wave->spuAddress + (wave->size >> 1) : 0;
         sIopFunctionData[4] = (int)(((long)wave->rate << 12) / 48000);
         float level = wave->Volume();
         sIopFunctionData[5] = (unsigned int)(playback->volume * 16383.0f * ClassVolume(soundClass, level));
-        sIopFunctionData[6] = stereo ? pan : 0;
+        sIopFunctionData[6] = outputMode ? pan : 0;
         SetIopFunction(2, 7);
         return handle;
     } else if (source->Type() == VISound::XM) {
@@ -145,12 +69,12 @@ int VISoundDevice::Play(int sound, int priority, VISOUNDCLASS soundClass)
         int pan = (int)((playback->pan * 0.5f + 0.5f) * 255.0f);
         sIopFunctionData[0] = channels & 0xFFFFFF;
         sIopFunctionData[1] = channels >> 24;
-        sIopFunctionData[2] = xm->song;
-        sIopFunctionData[3] = xm->samples;
+        sIopFunctionData[2] = xm->xmAddress;
+        sIopFunctionData[3] = xm->repeat;
         sIopFunctionData[4] = playback->pitch;
         float level = xm->Volume();
         sIopFunctionData[5] = (unsigned int)(playback->volume * 255.0f * ClassVolume(soundClass, level));
-        sIopFunctionData[6] = stereo ? pan : 0;
+        sIopFunctionData[6] = outputMode ? pan : 0;
         SetIopFunction(8, 7);
         return handle;
     }

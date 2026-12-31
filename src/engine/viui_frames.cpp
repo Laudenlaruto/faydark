@@ -1,4 +1,4 @@
-// VIUI: frames made of four corners and four edges, and the studs on their edges. The classes are partial.
+// VIUI: frames made of four corners and four edges, and the studs on their edges.
 #include "viui.h"
 #include "viuiwindow.h"
 

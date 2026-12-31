@@ -1,4 +1,4 @@
-// VIUIWindow::TextBox: a text broken into lines at its spaces. The class is partial.
+// VIUIWindow::TextBox: a text broken into lines at its spaces.
 #include "viuiwindow.h"
 
 // The middle of a row of the window: the text of viuiwindow_tick.cpp, where its own function is; here it is expanded.

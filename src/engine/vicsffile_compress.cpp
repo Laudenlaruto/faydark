@@ -1,45 +1,8 @@
-// VICSFFile::Compress: a file cut into chunks of 256 KB that zlib packs one by one. The classes are partial.
-#include "vifile.h"
-
-extern "C" int compress2(unsigned char *to, unsigned int *toSize, const unsigned char *from, unsigned int size, int level);
+// VICSFFile::Compress: a file cut into chunks of 256 KB that zlib packs one by one.
+#include "vicsffile.h"
 
 extern const int VIEndian;
-void VIBufferSwap(int size, unsigned char *data);
-
-struct VICSFHeader {
-    unsigned int magic;         // 0x00: CESF
-    int numChunks;              // 0x04
-    unsigned long packedSize;   // 0x08
-    unsigned long size;         // 0x10
-    unsigned long offset;       // 0x18: of the table of the chunks
-    int largest;                // 0x20: packed chunk
-
-    void Swap()
-    {
-        VIBufferSwap(4, (unsigned char *)&magic);
-        VIBufferSwap(4, (unsigned char *)&numChunks);
-        VIBufferSwap(8, (unsigned char *)&packedSize);
-        VIBufferSwap(8, (unsigned char *)&size);
-        VIBufferSwap(8, (unsigned char *)&offset);
-        VIBufferSwap(4, (unsigned char *)&largest);
-    }
-};
-
-struct VICSFChunk {
-    int packedSize;             // 0x00
-    int size;                   // 0x04
-
-    void Swap()
-    {
-        VIBufferSwap(4, (unsigned char *)&packedSize);
-        VIBufferSwap(4, (unsigned char *)&size);
-    }
-};
-
-class VICSFFile {
-public:
-    int Compress(const char *fromName, const char *toName);
-};
+extern "C" int compress2(unsigned char *to, unsigned int *toSize, const unsigned char *from, unsigned int size, int level);
 
 int VICSFFile::Compress(const char *fromName, const char *toName)
 {

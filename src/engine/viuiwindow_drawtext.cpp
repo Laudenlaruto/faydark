@@ -1,4 +1,4 @@
-// VIUIWindow::DrawTextInternal: a line of text with pictures of the pad's buttons in it, each written as | and a letter. The class is partial.
+// VIUIWindow::DrawTextInternal: a line of text with pictures of the pad's buttons in it, each written as | and a letter.
 #include "viuiwindow.h"
 #include "vitimer.h"
 

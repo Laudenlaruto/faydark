@@ -1,47 +1,9 @@
-// Small members of srs/VILoader. The classes are partial: only the members these functions touch.
-#include "vifile.h"
-
-struct VILoaderTrans;
-
-template <class T> class VIPool {
-public:
-    int End() const;
-};
-
-struct VILoaderRequest {
-    int state;
-    char pad4[0x38 - 0x4];
-};
-
-class VILoader {
-public:
-    // an archive that is open: the file, and where each resource stands in it
-    struct Archive {
-        VIFile file;            // 0x00
-        int dir[2];             // 0xC0: VIArray<VIResourceElem>
-    };
-
-    int Open(int a0, const char *a1);
-    int Close(int a0);
-    int AllComplete();
-    int IsResourceAvailable(int a0, unsigned int a1);
-    int Find(int a0, unsigned int a1, unsigned long &a2, unsigned int &a3);
-    int Load(int a0, unsigned int a1, unsigned long a2, unsigned int a3);
-    int Load(int a0, unsigned long a1, unsigned int a2, int a3);
-    int Load(int a0, unsigned int a1, unsigned long a2, unsigned int a3, int a4);
-    int IsComplete(int a0);
-
-    int f0;
-    Archive *archives;
-    char pad8[0x680 - 0x8];
-    int f680;
-    char f684[0x8];
-    VILoaderRequest *requests;  // 0x68C
-};
+// Small members of srs/VILoader.
+#include "viloader.h"
 
 int VILoader::AllComplete()
 {
-    return f680 == ((const VIPool<VILoaderTrans> *)f684)->End();
+    return current == waiting.End();
 }
 
 int VILoader::IsResourceAvailable(int a0, unsigned int a1)
@@ -63,8 +25,7 @@ int VILoader::Load(int a0, unsigned long a1, unsigned int a2, int a3)
 
 int VILoader::IsComplete(int a0)
 {
-    VILoaderRequest *r = &requests[a0];
-    return r->state == 3;
+    return waiting[a0].state == 3;
 }
 
 int VILoader::Open(int a0, const char *a1)

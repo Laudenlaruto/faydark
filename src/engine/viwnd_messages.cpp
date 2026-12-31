@@ -1,4 +1,4 @@
-// Windows that open their frame when they get the focus: VIWndEula, VIWndMessage, VIWndMcErr. The classes are partial.
+// Windows that open their frame when they get the focus: VIWndEula, VIWndMessage, VIWndMcErr.
 #include "viwndeula.h"
 #include "viwndmcerr.h"
 

@@ -1,12 +1,7 @@
-// VIEffectVolume::PrepareBillboardTransform. The classes are partial.
+// VIEffectVolume::PrepareBillboardTransform.
 #define VIMATRIX44_CTOR
 #define VIMATRIX44_COPY
-#include "vimath.h"
-
-class VIEffectVolume {
-public:
-    VIMatrix44 PrepareBillboardTransform(const VIMatrix44 &modelView, const VIMatrix44 &view, VIMatrix44 *result);
-};
+#include "vieffectvolume.h"
 
 VIMatrix44 VIEffectVolume::PrepareBillboardTransform(const VIMatrix44 &modelView, const VIMatrix44 &view, VIMatrix44 *result)
 {

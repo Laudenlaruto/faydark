@@ -1,31 +1,5 @@
-// srs/message: making and saving a message, and finding one in a list. The structure is partial.
-
-struct message_list_t;
-struct vlist_t;
-struct endpoint_t;
-struct connection_t;
-struct buffer_t;
-
-struct message_magic {
-    char text[4];
-};
-
-struct message_t {
-    message_magic magic;        // 0x00
-    char pad4[20 - 4];
-    endpoint_t *endpoint;       // 0x14
-    connection_t *connection;   // 0x18
-    unsigned long src;          // 0x20
-    unsigned long dst;          // 0x28
-    int size;                   // 0x30
-    unsigned short seqnum;      // 0x34
-    unsigned char type;         // 0x36
-    unsigned char f37;
-    unsigned short f38;
-    unsigned int time;          // 0x3C
-    unsigned int first_time;    // 0x40
-    int f44;
-};                              // the data follows
+// srs/message: making and saving a message, and finding one in a list.
+#include "drdptypes.h"
 
 extern "C" {
 void *malloc(unsigned int size);
@@ -79,7 +53,7 @@ void message_destroy_buffer(message_t *message, buffer_t *buffer)
         buffer_append_offset_uns32(buffer, message->first_time, now);
         buffer_appendm_uns8(buffer, (const unsigned char *)(message + 1), message->size);
     }
-    message->magic = *(const message_magic *)"NULL";
+    message->magic = *(const magic_t *)"NULL";
     free(message);
 }
 
@@ -117,7 +91,7 @@ int message_create(message_t **message, endpoint_t *endpoint, connection_t *conn
     message_t *created = (message_t *)malloc(size + sizeof(message_t));
     if (!created)
         return -2;
-    created->magic = *(const message_magic *)"MESSAGE";
+    created->magic = *(const magic_t *)"MESSAGE";
     created->endpoint = endpoint;
     created->connection = connection;
     created->src = src;

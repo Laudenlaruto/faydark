@@ -1,21 +1,9 @@
-// Small accessors of srs/VIBattleMusic. The classes are partial: only the members these functions touch.
-
-class VIBattleMusic {
-public:
-    ~VIBattleMusic();
-    void Free();
-    void Unload();
-    VIBattleMusic();
-
-    int f0;
-    int f4;
-    int f8;
-    int fC;
-};
+// Small accessors of srs/VIBattleMusic.
+#include "vibattlemusic.h"
 
 VIBattleMusic::VIBattleMusic()
 {
-    f0 = 0;
+    scene = 0;
 }
 
 VIBattleMusic::~VIBattleMusic()
@@ -25,10 +13,10 @@ VIBattleMusic::~VIBattleMusic()
 
 void VIBattleMusic::Free()
 {
-    if (f0) {
+    if (scene) {
         Unload();
-        f0 = 0;
-        fC = 0;
-        f4 = -1;
+        scene = 0;
+        volume = 0;
+        piece = -1;
     }
 }

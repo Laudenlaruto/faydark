@@ -1,43 +1,7 @@
-// Small accessors of srs/VIWidget. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VIWidget.
 
-#include "vimath.h"
+#include "viwidget.h"
 #include "vistring.h"
-
-class VIWidget {
-public:
-    ~VIWidget();
-    void Free();
-    void Reset();
-    int Type() const;
-    const char *Label() const;
-    int Value() const;
-    int State() const;
-    void SetState(int a0);
-    int OptionCount() const;
-    int Selection() const;
-    void SetSelection(int a0);
-    int ListSelection() const;
-    int Error() const;
-    void SetError(int a0);
-    VIWidget();
-    void SetLabel(const unsigned short *a0);
-    void SetListSelection(int a0);
-
-    int f0;
-    char f4;
-    char pad5[0x44 - 0x5];
-    VIVect2I f44;
-    char pad4C[0x54 - 0x4C];
-    int f54;
-    int f58;
-    int f5C;
-    char pad60[0x68 - 0x60];
-    int f68;
-    char pad6C[0x70 - 0x6C];
-    int f70;
-    char pad74[0x78 - 0x74];
-    int f78;
-};
 
 VIWidget::~VIWidget()
 {
@@ -45,88 +9,88 @@ VIWidget::~VIWidget()
 
 void VIWidget::Reset()
 {
-    f70 = 0;
+    glow = 0;
 }
 
 int VIWidget::Type() const
 {
-    return f0;
+    return type;
 }
 
-const char *VIWidget::Label() const
+const unsigned short *VIWidget::Label() const
 {
-    return &f4;
+    return label;
 }
 
-int VIWidget::Value() const
+const unsigned short *VIWidget::Value() const
 {
-    return f54;
+    return value;
 }
 
 int VIWidget::State() const
 {
-    return f58;
+    return state;
 }
 
 void VIWidget::SetState(int a0)
 {
-    f58 = a0;
+    state = a0;
 }
 
 int VIWidget::OptionCount() const
 {
-    return f78;
+    return count;
 }
 
 int VIWidget::Selection() const
 {
-    return f58;
+    return state;
 }
 
 void VIWidget::SetSelection(int a0)
 {
-    f58 = a0;
+    state = a0;
 }
 
 int VIWidget::ListSelection() const
 {
-    return f68;
+    return selection;
 }
 
 int VIWidget::Error() const
 {
-    return f5C;
+    return error;
 }
 
 void VIWidget::SetError(int a0)
 {
-    f5C = a0;
+    error = a0;
 }
 
-VIWidget::VIWidget() : f0(0)
+VIWidget::VIWidget() : type(WIDGET_NONE)
 {
-    f5C = 0;
-    f58 = 0;
-    f54 = 0;
+    value = 0;
+    state = 0;
+    error = 0;
 }
 
 void VIWidget::SetLabel(const unsigned short *a0)
 {
-    VIString::strcpy16((unsigned short *)&f4, 0x40, a0);
+    VIString::strcpy16(label, 0x40, a0);
 }
 
 void VIWidget::SetListSelection(int a0)
 {
     if (a0 < 0)
         a0 = 0;
-    if (a0 >= f78 - 1)
-        a0 = f78 - 1;
-    f68 = a0;
+    if (a0 >= count - 1)
+        a0 = count - 1;
+    selection = a0;
 }
 
 void VIWidget::Free()
 {
-    if (f54)
-        delete[] (char *)f54;
-    f54 = 0;
+    if (value)
+        delete[] value;
+    value = 0;
 }

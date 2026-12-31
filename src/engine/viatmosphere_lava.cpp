@@ -1,11 +1,8 @@
 // VIAtmosphere::ProcessLavastorm: fireballs that fall round the camera.
+#include "vicamera.h"
+#include "viscene.h"
 #include "viatmosphere.h"
 #include "viwalkcollide.h"
-
-class WeatherFilter : public VISceneFilter {
-public:
-    virtual int Accept(int what);
-};
 
 static inline double Abs(double x) { return x < 0.0 ? -x : x; }
 
@@ -24,7 +21,7 @@ void VIAtmosphere::ProcessLavastorm(VIScene &scene, VICamera &camera)
             start.x += start.x < 0.0f ? -30.0f : 30.0f;
             start.z += start.z < 0.0f ? -30.0f : 30.0f;
         }
-        start += camera.position;
+        start += camera.location;
         end = start;
         end.y -= 10000.0f;
 

@@ -1,27 +1,26 @@
-// VIQueryTriList: the triangles that lie in a box and face a direction (srs/VIQueryTriList).
+// VIQueryTriList: the triangles in a box that look into a direction.
 #ifndef VIQUERYTRILIST_H
 #define VIQUERYTRILIST_H
 
-#include "vimath.h"
-#include "viclipper.h"
+#include "viclipstack.h"
 
 struct VIQueryTri {
     int material;               // 0x00
-    VIVect3 a;                  // 0x04
-    VIVect3 b;                  // 0x10
-    VIVect3 c;                  // 0x1C
+    VIVect3 a, b, c;            // 0x04
 };
 
 class VIQueryTriList {
 public:
     VIQueryTriList();
-    ~VIQueryTriList();
+    int Intersect(int material, const VIVect3 &a, const VIVect3 &b, const VIVect3 &c);
     int Allocate();
+    ~VIQueryTriList();
     int Init(int newCapacity, const VIBBox &box, const VIVect3 &newDirection, float angle);
     int Reset(const VIBBox &box, const VIVect3 &newDirection, float angle);
     int Clear();
     int Volume(const VIBBox &box);
-    int Intersect(int material, const VIVect3 &a, const VIVect3 &b, const VIVect3 &c);
+    int Size() const { return count; }
+    VIQueryTri &operator[](int i) { return triangles[i]; }
 
     int count;                  // 0x00
     int capacity;               // 0x04
@@ -29,7 +28,7 @@ public:
     VIClipper clipper;          // 0x0C
     VIVect3 direction;          // 0x1C
     float minimum;              // 0x28: the cosine of the largest angle
-    VIPlane planes[6];          // 0x2C: of the box, outward
+    VIPlane planes[6];          // 0x2C: of the box
 };
 
 #endif

@@ -1,5 +1,4 @@
 // One-step position easing of srs/VIGUIObject towards its focused or unfocused position. The
-//
 #include "viguiobject.h"
 
 void VIGUIObject::AdjustX()

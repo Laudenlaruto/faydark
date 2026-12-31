@@ -1,11 +1,5 @@
 // VITimeOfDay: the names of the months and of the days, and which day a date is.
-
-class VITimeOfDay {
-public:
-    static const char *GetMonth(int month);
-    static const char *GetDayOfWeek(int month, int day, int year);
-    static void GetDayOfWeek(int month, int day, int year, int &result);
-};
+#include "vitimeofday.h"
 
 const char *VITimeOfDay::GetMonth(int month)
 {

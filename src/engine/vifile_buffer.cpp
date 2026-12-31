@@ -1,4 +1,4 @@
-// VIFile: its buffer, and what it asks of the drive until it gets it. The class is partial.
+// VIFile: its buffer, and what it asks of the drive until it gets it.
 #include "vifile.h"
 
 extern "C" {

@@ -1,17 +1,5 @@
-// VIPointLight: Init. The class is partial.
-#include "vimath.h"
-#include "vicolor.h"
-
-class VIPointLight {
-public:
-    int Init(float radius, const VIColor32F &newColor);
-
-    int unknown0[2];
-    VIBBox bounds;              // 0x08
-    VISphere sphere;            // 0x20
-    int unknown30[4];
-    VIColor32F color;           // 0x40
-};
+// VIPointLight: Init.
+#include "visprite.h"
 
 int VIPointLight::Init(float radius, const VIColor32F &newColor)
 {

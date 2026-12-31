@@ -1,40 +1,12 @@
-// VIRadialFloraSystem::Update: keeps the nine swatches of plants round a place. The classes are partial.
+// VIRadialFloraSystem::Update: keeps the nine swatches of plants round a place.
 #define VIVECT3_COPY
-#include "vimath.h"
 #define OR ||
 
 #define SWATCHES 3              // in each direction
 #define CELLS 50                // in a square of the world's grid, from -25
-
-class VIScene {
-public:
-    int GetWorldGridNumRows();
-    int GetWorldGridNumCols();
-};
+#include "viscene.h"
 
 struct VIRadialFloraSwatch;
-
-struct VIRadialFloraLoc {
-    VIRadialFloraLoc() { zone = -1; }
-
-    int zone;               // 0x00
-    VIVect2I grid;          // 0x04
-    VIVect2I cell;          // 0x0C
-};
-
-class VIRadialFloraSystem {
-public:
-    int Update(const VIVect3 &at);
-    int CalcRadialLoc(VIVect3 at, VIRadialFloraLoc &location);
-    int CalcZoneIndex(VIRadialFloraLoc &location);
-    int CreateSwatch(int index, VIRadialFloraLoc &location);
-    int ReleaseSwatch(int index);
-
-    VIScene *scene;             // 0x00
-    int unknown4[2];
-    VIRadialFloraLoc current;   // 0x0C
-    VIRadialFloraSwatch *swatches[SWATCHES * SWATCHES]; // 0x20
-};
 
 // INFERRED (config/inferred.txt): `low` and `high`, set under `if (!single)`. All 337 instructions are right with them, but also with other sources (below).
 // With the limits written out 331: only the registers in which spilled values are loaded differ, from 0x30C on: retail is one further in their rotation. Measured by turning it by hand

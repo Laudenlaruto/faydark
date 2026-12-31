@@ -1,4 +1,9 @@
 // VIScene: dropping a reference to an animation, or to any resource.
+#include "vihsprite.h"
+#include "vicollide.h"
+#include "visounddevice.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
 #include "viscene.h"
 
 int VIScene::ReleaseAnimation(int animation)

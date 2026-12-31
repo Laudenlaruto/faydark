@@ -1,47 +1,12 @@
-// VIEffectVolumeSprite::Raster: an effect in a box as part of the scene. The classes are partial.
+// VIEffectVolumeSprite::Raster: an effect in a box as part of the scene.
 #define VIMATRIX44_CTOR
 #define VIVECT3_COPY
-#include "vimath.h"
+#include "vieffectvolume.h"
+#include "viscene.h"
+#include "vicamera.h"
+#include "viraster_class.h"
 
 extern "C" void sceVu0CopyMatrix(VIMatrix44 &to, const VIMatrix44 &from);
-
-class VICamera {
-public:
-    int unknown0[12];
-    VIMatrix44 toCamera;        // 0x30
-};
-
-class VIRaster {
-public:
-    const VIMatrix44 &GetModelView() const;
-    void SetModelView(const VIMatrix44 &matrix);
-};
-
-class VIScene {
-public:
-    int GetStreamAudioUISprite();
-    int RasterUISprite(VICamera &camera, int sprite, unsigned int pass);
-};
-
-class VIEffectVolume {
-public:
-    int OnResize(const VIBBox &box);
-    int Process(float seconds);
-    int Render(VICamera &camera, VIMatrix44 &world);
-
-    int unknown0[25];
-};
-
-class VIEffectVolumeSprite {
-public:
-    int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int pass);
-
-    int unknown0[2];
-    VIBBox bounds;              // 0x08
-    int unknown20[8];
-    VIBBox box;                 // 0x40
-    VIEffectVolume volume;      // 0x58
-};
 
 // for a matrix that only turns and moves
 static inline void Invert(VIMatrix44 &to, const VIMatrix44 &from)
@@ -72,7 +37,7 @@ int VIEffectVolumeSprite::Raster(VICamera &camera, VIScene &scene, VIRaster &ras
         VIMatrix44 view;
         VIMatrix44 inverse;
         VIMatrix44 place;
-        sceVu0CopyMatrix(view, camera.toCamera);
+        sceVu0CopyMatrix(view, camera.worldToView);
         Invert(inverse, view);
         sceVu0CopyMatrix(view, raster.GetModelView());
         place.Mul(view, inverse);

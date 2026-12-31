@@ -1,4 +1,4 @@
-// VIWadFile: reading the directory of the archive. The classes are partial.
+// VIWadFile: reading the directory of the archive.
 #include "vifile.h"
 #include "viwadfile.h"
 

@@ -387,7 +387,7 @@ unsigned int VIParticleMotif::NameHash() const
 
 VIParticleDefinitionEx::VIParticleDefinitionEx()
 {
-    blendMode = BLEND0;
+    blendMode = BLEND_0;
     zWrite = 0;
     zTest = 1;
     textureConfiguration = TEXTURES1;

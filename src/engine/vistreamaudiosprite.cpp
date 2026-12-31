@@ -1,24 +1,5 @@
-// Small accessors of srs/VIStreamAudioSprite. The classes are partial: only the members these functions touch.
-class VICollRay;
-class VICollSphere;
-class VICollide;
-class VIScene;
-class VISceneFilter;
-
-class VIStreamAudioSprite {
-public:
-    int GetInstType(VIScene & a0) const;
-    int Collide(VICollSphere & a0, VISceneFilter & a1, VIScene & a2, VICollide & a3);
-    int Collide(VICollRay & a0, VISceneFilter & a1, VIScene & a2, VICollide & a3);
-    int IsLooping() const;
-    int GetPriority() const;
-    const char *GetRelativePathname() const;
-
-    char pad0[0x40 - 0x0];
-    int f40;
-    int f44;
-    char f48;
-};
+// Small accessors of srs/VIStreamAudioSprite.
+#include "visprite.h"
 
 int VIStreamAudioSprite::GetInstType(VIScene & a0) const
 {
@@ -37,15 +18,15 @@ int VIStreamAudioSprite::Collide(VICollRay & a0, VISceneFilter & a1, VIScene & a
 
 int VIStreamAudioSprite::IsLooping() const
 {
-    return f40;
+    return looping;
 }
 
 int VIStreamAudioSprite::GetPriority() const
 {
-    return f44;
+    return priority;
 }
 
 const char *VIStreamAudioSprite::GetRelativePathname() const
 {
-    return &f48;
+    return name;
 }

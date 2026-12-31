@@ -1,20 +1,6 @@
-// VICSprite: running into it, and how loud and from which side it is heard. The classes are partial.
-#include "vimath.h"
-#include "vicollide.h"
+// VICSprite: running into it, and how loud and from which side it is heard.
+#include "vicsprite.h"
 #include "vicamera.h"
-
-class VIScene;
-class VISceneFilter;
-
-class VICSprite {
-public:
-    int CalcVolumeAndPan(VICamera &camera, const VIVect3 &at, float &volume, float &pan);
-    int Collide(VICollSphere &sphere, VISceneFilter &filter, VIScene &scene, VICollide &collide);
-
-    int unknown0[1106];
-    VICapsule capsule;          // 0x1148
-    int dead;                   // 0x1168
-};
 
 int VICSprite::CalcVolumeAndPan(VICamera &camera, const VIVect3 &at, float &volume, float &pan)
 {

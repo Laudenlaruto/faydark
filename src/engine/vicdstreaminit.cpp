@@ -1,4 +1,4 @@
-// Small accessors of srs/VICdStreamInit. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VICdStreamInit.
 
 int VICdStreamInit()
 {

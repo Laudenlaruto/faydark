@@ -1,40 +1,16 @@
-// VIParticleEmitter: blending one of its definition's motifs. The classes are partial.
-#include "vilist.h"
-
-struct VIMotif;
-
-class VIParticleDefinitionEx {
-public:
-    VIMotif *FindMotif(unsigned int id) const;
-};
-
-class VIMotifBlender : public VILNode {
-public:
-    VIMotif *motif;             // 0x10
-    float weight;               // 0x14
-    int active;                 // 0x18
-};
-
-class VIParticleEmitter {
-public:
-    int LinkMotifBlender(unsigned int id, VIMotifBlender &blender);
-
-    int unknown0[21];
-    VIParticleDefinitionEx *definition; // 0x54
-    int unknown58[22];
-    VILList blenders;           // 0xB0
-};
+// VIParticleEmitter: blending one of its definition's motifs.
+#include "viparticlesystem.h"
 
 int VIParticleEmitter::LinkMotifBlender(unsigned int id, VIMotifBlender &blender)
 {
-    VIMotif *motif = definition->FindMotif(id);
+    VIParticleMotif *motif = definition->FindMotif(id);
     if (!motif)
         return -1;
     if (blender.motif)
         blender.Remove();
     blenders.AddTail(&blender);
     blender.motif = motif;
-    blender.weight = 0.0f;
-    blender.active = 1;
+    blender.factor = 0.0f;
+    blender.changed = 1;
     return 0;
 }

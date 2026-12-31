@@ -1,4 +1,13 @@
 // VIScene: its sprites, what it sees from a place, and what comes in around it.
+#define VISPHERE_CTOR
+#include "vicsprite.h"
+#include "viparticlesprite.h"
+#include "vieffectvolume.h"
+#include "vicamera.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "visounddevice.h"
+#include "viloader.h"
 #include "viscene.h"
 
 extern "C" {
@@ -6,104 +15,6 @@ unsigned int VIHashResourceID(const char *name);
 int printf(const char *format, ...);
 }
 int VIEEKBFree();
-
-class VISimpleSprite : public VISprite {
-public:
-    VISimpleSprite();
-
-    int unknown40[3];
-};
-
-class VIPointSprite : public VISprite {
-public:
-    VIPointSprite();
-
-    int unknown40[1];
-};
-
-class VISkinSprite : public VISprite {
-public:
-    VISkinSprite();
-
-    int unknown40[3];
-};
-
-class VIHSprite : public VISprite {
-public:
-    VIHSprite();
-
-    int unknown40[84];
-};
-
-class VICSprite : public VISprite {
-public:
-    VICSprite();
-
-    int unknown40[1140];
-};
-
-class VINameSprite : public VISprite {
-public:
-    VINameSprite();
-
-    int unknown40[13];
-};
-
-class VILODSprite : public VISprite {
-public:
-    VILODSprite();
-
-    int unknown40[12];
-};
-
-class VIPointLight : public VISprite {
-public:
-    VIPointLight();
-
-    int unknown40[4];
-};
-
-class VISoundSprite : public VISprite {
-public:
-    VISoundSprite();
-
-    int unknown40[6];
-};
-
-class VIParticleSprite : public VISprite {
-public:
-    VIParticleSprite();
-
-    int unknown40[256];
-};
-
-class VIGroupSprite : public VISprite {
-public:
-    VIGroupSprite();
-
-    int unknown40[41];
-};
-
-class VIStreamAudioSprite : public VISprite {
-public:
-    VIStreamAudioSprite();
-
-    int unknown40[34];
-};
-
-class VIEffectVolumeSprite : public VISprite {
-public:
-    VIEffectVolumeSprite();
-
-    int unknown40[32];
-};
-
-class VIFloraSprite : public VISprite {
-public:
-    VIFloraSprite();
-
-    int unknown40[2];
-};
 
 int VIScene::SetSky(VICamera &camera, int now)
 {
@@ -113,15 +24,15 @@ int VIScene::SetSky(VICamera &camera, int now)
     int most;
     world.CalcProfileBlend(camera.location, blend);
     for (int i = 0; i < 4; i++) {
-        if (i == 0 || blend.weight[i] > best) {
-            best = blend.weight[i];
+        if (i == 0 || blend.weights[i] > best) {
+            best = blend.weights[i];
             most = i;
         }
     }
-    VIAtmosphere::SKYTYPE sky = world.profiles[blend.profile[most]].sky;
+    VIAtmosphere::SKYTYPE sky = world.profiles[blend.profiles[most]].sky;
     if (sky != PrevSkyType || now)
         atmosphere.SetDefaultSky(sky, now);
-    if (blend.profile[most] == 20)
+    if (blend.profiles[most] == 20)
         atmosphere.SetPlaneOfSky(1);
     else
         atmosphere.SetPlaneOfSky(0);
@@ -140,11 +51,11 @@ int VIScene::StopSoundTrack(VILoader &loader, int unused)
             sound->ReleaseSound(soundTrack.states[i].sound, *dictionary);
         soundTrack.states[i].Clear();
     }
-    if (soundTrack.handle != -1) {
-        sound->Stop(soundTrack.handle);
-        soundTrack.handle = -1;
+    if (soundTrack.muffledHandle != -1) {
+        sound->Stop(soundTrack.muffledHandle);
+        soundTrack.muffledHandle = -1;
     }
-    soundTrack.stopped = 1;
+    soundTrack.first = 1;
     return 0;
 }
 
@@ -152,10 +63,10 @@ int VIScene::QueryVisibleActors(const VISphere &sphere, VISceneQuery &query)
 {
     VISceneVisQueryVars vars;
     clip.Reset();
-    vars.f0 = 0;
+    vars.pass = 0;
     vars.scene = this;
-    vars.center = sphere.c;
-    vars.radius = sphere.r;
+    vars.sphere.c = sphere.c;
+    vars.sphere.r = sphere.r;
     vars.query = &query;
     vars.world = &world;
     vars.clip = &clip;
@@ -163,8 +74,8 @@ int VIScene::QueryVisibleActors(const VISphere &sphere, VISceneQuery &query)
     vars.corners = 0;
     vars.numPlanes = 0;
     vars.planes = 0;
-    vars.unknown34 = 0;
-    vars.f38 = 1;
+    vars.depth = 0;
+    vars.frustumOnly = 1;
     if (world.QueryVisibleWithPortals(vars) < 0)
         return -1;
     query.EndQuery();
@@ -197,7 +108,7 @@ int VIScene::CreateSprite(VISpriteType type, int hold)
     case VISPRITE_LOD:
         sprite = new (operator new(sizeof(VILODSprite))) VILODSprite;
         break;
-    case VISPRITE_LIGHT:
+    case VISPRITE_POINT_LIGHT:
         sprite = new (operator new(sizeof(VIPointLight))) VIPointLight;
         break;
     case VISPRITE_SOUND:
@@ -209,10 +120,10 @@ int VIScene::CreateSprite(VISpriteType type, int hold)
     case VISPRITE_GROUP:
         sprite = new (operator new(sizeof(VIGroupSprite))) VIGroupSprite;
         break;
-    case VISPRITE_STREAMAUDIO:
+    case VISPRITE_STREAM_AUDIO:
         sprite = new (operator new(sizeof(VIStreamAudioSprite))) VIStreamAudioSprite;
         break;
-    case VISPRITE_EFFECTVOLUME:
+    case VISPRITE_EFFECT_VOLUME:
         sprite = new (operator new(sizeof(VIEffectVolumeSprite))) VIEffectVolumeSprite;
         break;
     case VISPRITE_FLORA:
@@ -236,32 +147,32 @@ int VIScene::SetSky()
         shadowMaterial = raster->CreateMaterial(0);
         VIMaterial *material = raster->Material(shadowMaterial);
         material->Init(1);
-        material->SetLayerFillType(0, VIFILL_TEXTURE);
+        material->SetLayerFillType(0, VIMATERIALFILL_SOLID);
         material->SetLayerModulate(0, 1);
-        material->SetLayerBlendMode(0, VIBLEND_SUBTRACT);
+        material->SetLayerBlendMode(0, VIALPHABLEND_3);
         material->SetLayerTextureLODBias(0, 1.0f);
         material->SetZWrite(0);
         material->SetZTest(1);
         material->SetDither(0);
         material->SetLayerTexture(0, shadowTexture, *raster, *dictionary);
-        material->SetLayerWrapMode(0, VIWRAP_CLAMP);
+        material->SetLayerWrapMode(0, VIWRAP_3);
     }
-    if (!dictionary->Find(VIHashResourceID("amb_underwater"), type, soundTrack.underwater))
-        soundTrack.underwater = -1;
+    if (!dictionary->Find(VIHashResourceID("amb_underwater"), type, soundTrack.muffled))
+        soundTrack.muffled = -1;
     return 0;
 }
 
 int VIScene::Stream(const VIVect3 &location, VILoader &loader, int priority)
 {
     VISceneStreamRadialVars vars;
-    vars.f0 = 0;
+    vars.pass = 0;
     vars.scene = this;
     vars.dictionary = dictionary;
     vars.raster = raster;
     vars.collide = collide;
     vars.loader = &loader;
-    vars.f1C = priority;
-    vars.f20 = -1;
+    vars.archive = priority;
+    vars.zone = -1;
     vars.location = location;
     if (VIEEKBFree() < 2560) {
         usedNear[1] -= 25.0f;
@@ -276,12 +187,12 @@ int VIScene::Stream(const VIVect3 &location, VILoader &loader, int priority)
         usedFar[0] = streamFar[0] < usedFar[0] + 12.5f ? streamFar[0] : usedFar[0] + 12.5f;
         widened = time;
     }
-    vars.f28 = usedNear[0];
-    vars.f24 = usedNear[1];
-    vars.f30 = usedFar[0];
-    vars.f2C = usedFar[1];
-    vars.f34 = f2A58;
-    f44C = 0;
+    vars.zoneOut = usedNear[0];
+    vars.zoneIn = usedNear[1];
+    vars.staticsOut = usedFar[0];
+    vars.staticsIn = usedFar[1];
+    vars.radius = streamRadius;
+    updateCount = 0;
     if (world.Stream(vars) < 0)
         return -1;
     if (loader.Process(*this) < 0)
@@ -304,15 +215,15 @@ int VIScene::RasterActor(VICamera &camera, int index, VIClipStack &clip)
     if (actor->stamp != stamp && !(actor->flags & 5)) {
         VISprite *sprite = sprites[actor->sprite];
         float distance = DistanceSquared(actor->location, camera.location);
-        if (distance < sprite->range * sprite->range) {
+        if (distance < sprite->lodOffDistance * sprite->lodOffDistance) {
             if (!clip.CullByTop(actor->bounds)) {
                 actor->stamp = stamp;
-                view.Mul(actor->matrix, *(const VIMatrix44 *)camera.view);
-                raster->SetModelView(view);
+                viewToClip.Mul(actor->matrix, camera.worldToView);
+                raster->SetModelView(viewToClip);
                 if (sprite->type == VISPRITE_CSPRITE && distance < shadowRange && numShadowed < 128)
                     shadowed[numShadowed++] = index;
                 lighting = actor->lighting;
-                f448 = -1;
+                lightingBuffer = -1;
                 raster->SetStaticLighting(actor->color);
                 if (sprite->Raster(camera, *this, *raster, 1)) {
                     VISceneDisplayElem element;
@@ -323,7 +234,7 @@ int VIScene::RasterActor(VICamera &camera, int index, VIClipStack &clip)
                         return -1;
                 }
                 lighting = -1;
-                f448 = -1;
+                lightingBuffer = -1;
             }
         }
     }

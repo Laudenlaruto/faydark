@@ -1,7 +1,12 @@
-// VIHSprite: the places of its nodes, and what is done for the sprites that are attached to them. The classes are partial.
+// VIHSprite: the places of its nodes, and what is done for the sprites that are attached to them.
 #define VIMATRIX44_CTOR
-#include "vimath.h"
-#include "vicontainers.h"
+#include "vihsprite.h"
+#include "viscene.h"
+#include "vicamera.h"
+#include "viraster_class.h"
+#include "viscenefilter.h"
+#include "vipicksegment.h"
+#include "vicollide.h"
 
 class VIPickSegment;
 class VICamera;
@@ -9,121 +14,6 @@ class VICollSphere;
 class VICollRay;
 class VIQueryTriList;
 class VIScene;
-
-struct VISceneFilter {
-    int unknown0[3];
-    int attachment;             // 0x0C: the one that was hit
-};
-
-struct VIEmitterQuery {
-    int unknown0[3];
-    int sprite;                 // 0x0C
-};
-
-class VIRaster {
-public:
-    const VIMatrix44 &GetModelView() const;
-    int SetModelView(const VIMatrix44 &matrix);
-    void SetObjectBlends(int count, VIMatrix44 *matrices);
-};
-
-class VICollide {
-public:
-    const VIMatrix44 &GetWorld() const;
-    int SetWorld(const VIMatrix44 &matrix);
-};
-
-class VISprite {
-public:
-    VISprite();
-
-    int unknown0[15];
-
-    virtual ~VISprite();        // the table is at 0x3C
-    virtual int NeedsCopy(VIScene &scene);
-    virtual int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
-    virtual int Collide(VICollSphere &sphere, VISceneFilter &filter, VIScene &scene, VICollide &collide);
-    virtual int Collide(VICollRay &ray, VISceneFilter &filter, VIScene &scene, VICollide &collide);
-    virtual int Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &scene, VIRaster &raster);
-    virtual int QueryEmitters(VIScene &scene, const VIMatrix44 &world, VIEmitterQuery &query);
-    virtual int QueryIntersection(const VIBBox &box, VIQueryTriList &triangles, const VIMatrix44 &world, VIScene &scene);
-};
-
-class VIScene {
-public:
-    VISprite *Sprite(int index);
-    int RasterSprite(VICamera &camera, int sprite, unsigned int flags);
-    long GetTime();
-};
-
-// A place, a turn and a size.
-struct VIHSpriteFrame {
-    VIHSpriteFrame() { rotation.x = 0.0f; rotation.y = 0.0f; rotation.z = 0.0f; rotation.w = 1.0f; scale = 1.0f; position.Set(0.0f, 0.0f, 0.0f); }
-
-    VIQuat rotation;            // 0x00
-    float scale;                // 0x10
-    VIVect3 position;           // 0x14
-};
-
-struct VIHSpriteNode {
-    int parent;                 // 0x00
-    int child;                  // 0x04: the first one
-    int next;                   // 0x08: of the same parent
-    int level;
-    VIHSpriteFrame frame;       // 0x10: as it moves, in its parent
-    VIMatrix44 place __attribute__((aligned(16)));      // 0x30: in the sprite
-    VIVect3 size;               // 0x70
-    VIHSpriteFrame bindPlace;   // 0x7C: in the sprite, as it was modelled
-    VIMatrix44 fromBind __attribute__((aligned(16)));   // 0xA0
-    VIHSpriteFrame bind;        // 0xE0: in its parent
-};
-
-struct VIHSpriteAttachment {
-    int sprite;                 // 0x00
-    int node;                   // 0x04: -1: the sprite itself has the weights of the nodes
-};
-
-struct VIHSpritePlay {
-    int unknown0[24];
-};
-
-class VIHSprite : public VISprite {
-public:
-    virtual ~VIHSprite();
-    int SetNodeBindPose(int node, const VIQuat &rotation, float scale, const VIVect3 &position);
-    int CalcNodeTransform(int node, VIMatrix44 &world, VIScene &scene, VIMatrix44 &result);
-    int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
-    int Collide(VICollSphere &sphere, VISceneFilter &filter, VIScene &scene, VICollide &collide);
-    int Collide(VICollRay &ray, VISceneFilter &filter, VIScene &scene, VICollide &collide);
-    int Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &scene, VIRaster &raster);
-    int QueryEmitters(VIScene &scene, const VIMatrix44 &world, VIEmitterQuery &query);
-    int QueryIntersection(const VIBBox &box, VIQueryTriList &triangles, const VIMatrix44 &world, VIScene &scene);
-    int UpdateCenterTransform(VIScene &scene);
-    int ProcessHierarchy(int node, VIMatrix44 &parent);
-    int ProcessUpHierarchy(int node);
-    int SetBlendMatrices(VIRaster &raster);
-    int ProcessHierarchy();
-
-    int CalcLODLevelIndex(const VIMatrix44 &world);
-    int CalcLODLevelIndex(VIPickSegment &segment, VIRaster &raster);
-    int CalcTransAboutCenter(const VIMatrix44 &world, VIScene &scene, VIMatrix44 &result);
-    int InterpTransAboutCenter(VIScene &scene, VIVect3 &at, VIHSpriteFrame &frame);
-    int Process(int level, VIScene &scene);
-    int ProcessPlayList(int level, VIScene &scene);
-    int SetBindPose();
-
-    VIVector<VIHSpriteNode> nodes;      // 0x040
-    VIVector<VIMatrix44> blends;        // 0x04C
-    int unknown58[2];
-    VIPool<VIHSpriteAttachment> attachments;    // 0x060
-    VIPool<VIHSpritePlay> plays;        // 0x078
-    int unknown90[12];
-    long centerTime;                    // 0x0C0
-    long processTime;                   // 0x0C8
-    float centerScale;                  // 0x0D0
-    int unknownD4[27];
-    VIMatrix44 center __attribute__((aligned(16)));     // 0x140
-};
 
 int VIHSprite::SetNodeBindPose(int node, const VIQuat &rotation, float scale, const VIVect3 &position)
 {
@@ -305,13 +195,13 @@ int VIHSprite::UpdateCenterTransform(VIScene &scene)
     VIHSpriteFrame frame;
     if (InterpTransAboutCenter(scene, at, frame) < 0)
         return -1;
-    center.Scale(centerScale);
+    centerTransform.Scale(scale);
     a.Translate(VIVect3(-at.x, -at.y, -at.z));
-    b.Mul(center, a);
-    center.Transform(frame.rotation, frame.scale, frame.position);
-    a.Mul(b, center);
+    b.Mul(centerTransform, a);
+    centerTransform.Transform(frame.rotation, frame.scale, frame.position);
+    a.Mul(b, centerTransform);
     b.Translate(at);
-    center.Mul(a, b);
+    centerTransform.Mul(a, b);
     centerTime = scene.GetTime();
     return 0;
 }
@@ -364,8 +254,8 @@ int VIHSprite::SetBlendMatrices(VIRaster &raster)
     }
     if (skinned) {
         for (i = 0; i < nodes.Size(); i++)
-            blends[i].Mul(nodes[i].fromBind, nodes[i].place);
-        raster.SetObjectBlends(nodes.Size(), &blends[0]);
+            matrices[i].Mul(nodes[i].fromBind, nodes[i].place);
+        raster.SetObjectBlends(nodes.Size(), &matrices[0]);
     }
     return 0;
 }

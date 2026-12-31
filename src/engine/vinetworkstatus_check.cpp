@@ -1,4 +1,5 @@
-// srs/VINetworkStatus: starting the network library and asking for an interface that is up. The class is partial.
+// srs/VINetworkStatus: starting the network library and asking for an interface that is up.
+#include "vinetworkstatus.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -8,17 +9,6 @@ int sceLibnetInitialize(void *net, int size, int stack, int priority);
 int sceInetGetInterfaceList(void *net, void *buffer, int *interfaces, int count);
 int sceInetCtlGetState(void *net, void *buffer, int interface, int *state);
 }
-
-class VINetworkStatus {
-public:
-    int Initialize();
-    int CheckNetwork();
-
-    char net[60];               // 0x00
-    char *buffer;               // 0x3C
-    int interfaces[10];         // 0x40
-    int interfaceCount;         // 0x68
-};
 
 int VINetworkStatus::Initialize()
 {

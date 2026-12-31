@@ -1,116 +1,5 @@
-// srs/connection: writing a packet, and a connection that is packed up. The structures are partial.
-
-struct message_t;
-struct message_list_t;
-struct route_t;
-struct endpoint_t;
-struct drdp_t;
-
-struct vlist_t {
-    int f0[6];
-};
-
-struct channel_t {
-    message_t *last;                    // 0x00
-    unsigned short sent;                // 0x04: the next one to send
-    unsigned short acked;               // 0x06
-    unsigned short received;            // 0x08
-    unsigned char receive_state;        // 0x0A
-    unsigned char send_state;           // 0x0B
-    vlist_t waiting;                    // 0x0C
-    vlist_t early;                      // 0x24
-};
-
-struct connection_magic {
-    char text[4];
-};
-
-struct connection_t {
-    connection_magic magic;             // 0x000
-    char pad4[52 - 4];
-    endpoint_t *endpoint;               // 0x034
-    route_t *route;                     // 0x038
-    void *app_ptr;                      // 0x03C
-    char *app_info;                     // 0x040
-    unsigned long src;                  // 0x048
-    unsigned long dst;                  // 0x050
-    char dst_name[152 - 88];            // 0x058
-    unsigned int src_instance;          // 0x098
-    unsigned int dst_instance;          // 0x09C
-    unsigned int instance_time;         // 0x0A0
-    unsigned int time_last_flush;       // 0x0A4
-    unsigned int fA8;                   // 0x0A8
-    unsigned int fAC;                   // 0x0AC: when the other end's instance last came
-    unsigned int time_last_arrival;     // 0x0B0
-    unsigned int desired_flush_time;    // 0x0B4
-    unsigned int ack_time;              // 0x0B8
-    vlist_t unreliable_queue;           // 0x0BC
-    vlist_t state_queue;                // 0x0D4
-    vlist_t reliable_queue;             // 0x0EC
-    vlist_t reliable_flight;            // 0x104
-    message_t *partial;                 // 0x11C
-    unsigned int flush_times[1024];     // 0x120
-    unsigned short flags;               // 0x1120
-    unsigned char rtt_index;            // 0x1122
-    unsigned char f1123;                // 0x1123
-    unsigned short rtt_max;             // 0x1124
-    unsigned short rtt_samples[16];     // 0x1126
-    unsigned short next_flush;          // 0x1146
-    unsigned short f1148;               // 0x1148
-    unsigned short flush_time;          // 0x114A
-    unsigned long f1150;                // 0x1150
-    unsigned long f1158;                // 0x1158
-    unsigned short f1160;               // 0x1160
-    unsigned short reliable_acked;      // 0x1162
-    unsigned short f1164;               // 0x1164
-    unsigned long f1168;                // 0x1168
-    unsigned int f1170;                 // 0x1170
-    unsigned int f1174;                 // 0x1174
-    unsigned int f1178;                 // 0x1178
-    int last_route_flush_number;        // 0x117C
-    channel_t *channels;                // 0x1180
-};
-
-struct state_ack_t {
-    unsigned char type;                 // 0x00: 248 after the last
-    unsigned short seqnum;              // 0x02
-};
-
-struct segment_body_t {
-    unsigned char flags;                // 0x000
-    unsigned short state;               // 0x002
-    unsigned char types[248];           // 0x004
-    int type_count;                     // 0x0FC
-    int f100;
-    int rerouted;                       // 0x104
-    int guaranteed;                     // 0x108
-    char pad10C[274 - 268];
-    unsigned short flush;               // 0x112
-    unsigned long flush_mask;           // 0x118
-    unsigned short reliable;            // 0x120
-    unsigned long reliable_mask;        // 0x128
-    state_ack_t acks[249];              // 0x130
-    vlist_t messages;                   // 0x514
-};
-
-struct segment_header_t {
-    unsigned int flags;                 // 0x00
-    unsigned int unknown4;              // 0x04
-    unsigned int dst_instance;          // 0x08
-    unsigned int src_instance;          // 0x0C
-    unsigned long f10;                  // 0x10
-    unsigned long f18;                  // 0x18
-};
-
-struct buffer_t {
-    char *data;                         // 0x00
-    int size;                           // 0x04
-    int pos;                            // 0x08
-    int error;                          // 0x0C
-    int readOnly;                       // 0x10
-    int swap;                           // 0x14
-};
-struct message_seqnum_t;
+// srs/connection: writing a packet, and a connection that is packed up.
+#include "connection.h"
 
 extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
@@ -122,7 +11,6 @@ void free(void *p);
 }
 int connection_is_terminated(connection_t *connection);
 int connection_is_in_sync(connection_t *connection);
-int connection_terminate(connection_t *connection, int now, void *reason, int size);
 void connection_receive_list(connection_t *connection, message_list_t *messages);
 int connection_parse_segment_body(connection_t *connection, const segment_header_t *header, segment_body_t *body, buffer_t *buffer);
 void connection_record_segment(connection_t *connection, const segment_header_t *header, segment_body_t *body);
@@ -148,7 +36,6 @@ char *drdp_format_endpoint1(unsigned long id);
 char *drdp_format_endpoint2(unsigned long id);
 int message_create(message_t **message, endpoint_t *endpoint, connection_t *connection, unsigned long src, unsigned long dst, const void *data, unsigned int size, unsigned char type, unsigned short flush, unsigned int time);
 void message_destroy(message_t *message);
-int message_get_type(const message_t *message);
 int message_get_time(const message_t *message);
 int message_get_flush(const message_t *message);
 unsigned short message_get_seqnum(const message_t *message);
@@ -209,7 +96,7 @@ static inline int connection_is_closed(connection_t *connection)
     return (connection->flags & 0x800) != 0;
 }
 
-static inline int connection_is_sw_sw(connection_t *connection)
+inline int connection_is_sw_sw(connection_t *connection)
 {
     int result = 0;
     if (drdp_is_software_endpoint(connection->src) && drdp_is_software_endpoint(connection->dst))
@@ -299,7 +186,7 @@ int connection_flush(connection_t *connection, buffer_t *buffer, int number)
         goto done;
     }
     if (!connection_is_sw_sw(connection) && !connection_is_closed(connection) && !endpoint_is_closed(connection->endpoint)
-        && uns32_ge(endpoint_get_time(connection->endpoint), connection->time_last_arrival + 30000)) {
+        && uns32_ge(endpoint_get_time(connection->endpoint), connection->guaranteed_time + 30000)) {
         ping = 18;
         drdp_format_endpoint1(connection->src);
         drdp_format_endpoint2(connection->dst);
@@ -365,7 +252,7 @@ int connection_flush(connection_t *connection, buffer_t *buffer, int number)
         if (drdp_is_hardware_endpoint(connection->src) || drdp_is_hardware_endpoint(connection->dst)) {
             message_t *message = (message_t *)vlist_peek_head((vlist_t *)list);
             unsigned int age = endpoint_get_time(connection->endpoint) - message_get_created(message);
-            int silence = endpoint_get_time(connection->endpoint) - connection->fA8;
+            int silence = endpoint_get_time(connection->endpoint) - connection->arrival_time;
             int limit;
             if ((connection->flags & 0x40) && !route_is_terminated(connection->route))
                 limit = connection->f1174;
@@ -391,17 +278,17 @@ int connection_flush(connection_t *connection, buffer_t *buffer, int number)
     if (~connection->flags & 0x40)
         connection->rtt_max += 1000;
     if (connection->flags & 0x200) {
-        if (!(uns32_gt(connection->time_last_flush + 2 * 120000, endpoint_get_time(connection->endpoint))))
+        if (!(uns32_gt(connection->fA4 + 2 * 120000, endpoint_get_time(connection->endpoint))))
             _uassert("uns32_gt( connection->time_last_flush + 2 * CONNECTION_IDLE_RESET, endpoint_get_time( connection->endpoint ) )", "../drdp/connection.cpp", 2194);
     } else {
         connection->instance_time = endpoint_get_time(connection->endpoint);
-        connection->fA8 = endpoint_get_time(connection->endpoint);
+        connection->arrival_time = endpoint_get_time(connection->endpoint);
         connection->flags |= 0x200;
     }
     connection->flags &= ~0xF;
     connection->next_flush++;
     connection->flush_times[flush % 1024] = endpoint_get_time(connection->endpoint);
-    connection->time_last_flush = endpoint_get_time(connection->endpoint);
+    connection->fA4 = endpoint_get_time(connection->endpoint);
     result = 0;
 done:
     return result;
@@ -438,10 +325,10 @@ void connection_destroy_buffer(connection_t *connection, buffer_t *buffer)
         buffer_append_uns32(buffer, connection->src_instance);
         buffer_append_uns32(buffer, connection->dst_instance);
         buffer_append_offset_uns32(buffer, connection->instance_time, now);
-        buffer_append_offset_uns32(buffer, connection->time_last_flush, now);
-        buffer_append_offset_uns32(buffer, connection->fA8, now);
-        buffer_append_offset_uns32(buffer, connection->fAC, now);
-        buffer_append_offset_uns32(buffer, connection->time_last_arrival, now);
+        buffer_append_offset_uns32(buffer, connection->fA4, now);
+        buffer_append_offset_uns32(buffer, connection->arrival_time, now);
+        buffer_append_offset_uns32(buffer, connection->instance_arrival_time, now);
+        buffer_append_offset_uns32(buffer, connection->guaranteed_time, now);
         buffer_append_offset_uns32(buffer, connection->desired_flush_time, now);
         buffer_append_offset_uns32(buffer, connection->ack_time, now);
         compress_flush_time_history_verified(buffer, connection->flush_times);
@@ -462,7 +349,7 @@ void connection_destroy_buffer(connection_t *connection, buffer_t *buffer)
         buffer_append_uns32(buffer, connection->f1170);
         buffer_append_uns32(buffer, connection->f1174);
         buffer_append_uns32(buffer, connection->f1178);
-        if (connection->partial)
+        if (connection->reset_message)
             flags |= 1;
         if (connection->channels)
             flags |= 2;
@@ -489,11 +376,11 @@ void connection_destroy_buffer(connection_t *connection, buffer_t *buffer)
         free(connection->channels);
         connection->channels = 0;
     }
-    if (connection->partial) {
-        message_destroy_buffer(connection->partial, buffer);
-        connection->partial = 0;
+    if (connection->reset_message) {
+        message_destroy_buffer(connection->reset_message, buffer);
+        connection->reset_message = 0;
     }
-    connection->magic = *(const connection_magic *)"NULL";
+    connection->magic = *(const magic_t *)"NULL";
     free(connection);
 }
 
@@ -523,7 +410,6 @@ int connection_allocate_state_channels(connection_t *connection)
     }
     return result;
 }
-
 
 static inline void decompress_flush_time_history(buffer_t *buffer, unsigned int *times)
 {
@@ -609,7 +495,7 @@ int connection_create_buffer(connection_t **created, endpoint_t *endpoint, buffe
     vlist_init(&connection->state_queue, message_get_vlink_offset(0), 0, 0);
     vlist_init(&connection->reliable_queue, message_get_vlink_offset(0), (int (*)(const void *, const void *))uns16_cmp, message_get_key_offset(0));
     vlist_init(&connection->reliable_flight, message_get_vlink_offset(0), (int (*)(const void *, const void *))uns16_cmp, message_get_key_offset(0));
-    connection->partial = 0;
+    connection->reset_message = 0;
     connection->channels = 0;
 
     buffer_readm_uns8(buffer, (unsigned char *)&connection->magic, sizeof(connection->magic));
@@ -626,14 +512,14 @@ int connection_create_buffer(connection_t **created, endpoint_t *endpoint, buffe
         }
     }
     buffer_read_packed_uns64(buffer, &connection->dst);
-    drdp_format_endpoint(connection->dst_name, connection->dst);
+    drdp_format_endpoint(connection->name, connection->dst);
     buffer_read_uns32(buffer, &connection->src_instance);
     buffer_read_uns32(buffer, &connection->dst_instance);
     buffer_read_offset_uns32(buffer, &connection->instance_time, now);
-    buffer_read_offset_uns32(buffer, &connection->time_last_flush, now);
-    buffer_read_offset_uns32(buffer, &connection->fA8, now);
-    buffer_read_offset_uns32(buffer, &connection->fAC, now);
-    buffer_read_offset_uns32(buffer, &connection->time_last_arrival, now);
+    buffer_read_offset_uns32(buffer, &connection->fA4, now);
+    buffer_read_offset_uns32(buffer, &connection->arrival_time, now);
+    buffer_read_offset_uns32(buffer, &connection->instance_arrival_time, now);
+    buffer_read_offset_uns32(buffer, &connection->guaranteed_time, now);
     buffer_read_offset_uns32(buffer, &connection->desired_flush_time, now);
     buffer_read_offset_uns32(buffer, &connection->ack_time, now);
     decompress_flush_time_history(buffer, connection->flush_times);
@@ -694,7 +580,7 @@ int connection_create_buffer(connection_t **created, endpoint_t *endpoint, buffe
         }
     }
     if (flags & 1) {
-        result = message_create_buffer(&connection->partial, endpoint, connection, buffer);
+        result = message_create_buffer(&connection->reset_message, endpoint, connection, buffer);
         if (result)
             goto done;
     }

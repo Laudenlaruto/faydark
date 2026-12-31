@@ -1,9 +1,6 @@
-// Small accessors of srs/TcpConnection. The classes are partial: only the members these functions touch.
+// Small accessors of srs/TcpConnection.
 
-class TcpConnection {
-public:
-    void setOptions();
-};
+#include "tcpmanager.h"
 
 void TcpConnection::setOptions()
 {

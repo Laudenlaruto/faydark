@@ -1,19 +1,10 @@
 // srs/VISpellEffectSystem.
-#include "vilist.h"
+#include "vispelleffectsystem.h"
 
-
-class VISpellEffectSystem {
-public:
-    VILNode *NewPlayback();
-    char unknown0[0x64];
-    VILList used;
-    VILList free;
-};
-
-VILNode *VISpellEffectSystem::NewPlayback()
+VISpellEffectSystem::VISpellEffectPbi *VISpellEffectSystem::NewPlayback()
 {
-    VILNode *node = free.RemHead();
+    VISpellEffectPbi *node = (VISpellEffectPbi *)unused.RemHead();
     if (node)
-        used.AddTail(node);
+        playing.AddTail(node);
     return node;
 }

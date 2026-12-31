@@ -1,22 +1,10 @@
 // srs/VINameSprite: releasing the sprite's resources.
-#include "vidictionary.h"
+#include "visprite.h"
+#include "viraster_class.h"
 
 class VIScene;
 class VISoundDevice;
 class VICollide;
-
-class VIRaster {
-public:
-    int ReleaseFont(int font, VIDictionary &dictionary);
-};
-
-class VINameSprite : public VIResource {
-public:
-    int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
-
-    int unknown8[14];
-    int font;                       // 0x40
-};
 
 int VINameSprite::Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide)
 {

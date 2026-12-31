@@ -1,71 +1,8 @@
-// VIUSocketEx: the messages of a socket go through two lists, and a thread sends them. The structures are partial.
+// VIUSocketEx: the messages of a socket go through two lists, and a thread sends them.
 
-struct sceInetAddress {
-    int reserved;
-    unsigned char data[12];
-};
-
-struct lnode {
-    lnode *next, *previous;
-};
-
-struct llist {
-    int f0, f4, f8;
-};
-
-struct VIUSocketMessage : public lnode {
-    char data[2048];            // 0x008
-    int size;                   // 0x808
-    sceInetAddress address;     // 0x80C
-    int port;                   // 0x81C
-    int flags;                  // 0x820
-};
-
-struct VIUSocketEx {
-    char client[60];            // 0x00
-    char receiveClient[60];     // 0x3C
-    void *context;              // 0x78
-    void *receiveContext;       // 0x7C
-    llist outgoing;             // 0x80
-    llist incoming;             // 0x8C
-    void *sendStack;            // 0x98
-    void *receiveStack;         // 0x9C
-    int sendThread;             // 0xA0
-    int receiveThread;          // 0xA4
-    int sendError;              // 0xA8
-    int receiveError;           // 0xAC
-    int sendSemaphore;          // 0xB0
-    int receiveSemaphore;       // 0xB4
-    int stop;                   // 0xB8
-};
-
-struct ThreadParam {
-    int status;
-    void (*entry)(void *argument);  // 0x04
-    void *stack;                // 0x08
-    int stackSize;              // 0x0C
-    void *gpReg;                // 0x10
-    int initPriority;           // 0x14
-    int currentPriority;
-    unsigned int attr, option;
-    int unknown[3];
-};
-
-struct SemaParam {
-    int currentCount;
-    int maxCount;               // 0x04
-    int initCount;              // 0x08
-    int numWaitThreads;
-    unsigned int attr;
-    unsigned int option;        // 0x14
-};
-
-struct usocket_t {
-    char magic[4];              // 0x00
-    int id;                     // 0x04
-    unsigned char type;         // 0x08: 1 stream, 0 datagram
-    VIUSocketEx ex;             // 0x0C
-};
+#include "drdptypes.h"
+#include "eekernel.h"
+#include "viusocketmessage.h"
 
 extern "C" {
 void *__wrap_memalign(unsigned int alignment, unsigned int size);
@@ -94,9 +31,6 @@ int WakeupThread(int thread);
 int sceGsSyncV(int mode);
 int sceInetSendTo(void *client, void *context, int id, const char *data, int size, int *flags, sceInetAddress *address, int port, int timeout);
 }
-void ll_init(llist *list);
-lnode *ll_rem_head(llist *list);
-void ll_add_tail(llist *list, lnode *node);
 
 extern llist sFreeMessages;
 

@@ -1,13 +1,5 @@
 // VICSpriteCust::GetFaceResourceID.
-
-enum VICSpriteRace { VICSpriteRace0 };
-
-class VICSpriteCust {
-public:
-    static int GetFaceResourceID(int face, int variant, VICSpriteRace kind);
-
-    static int Race[][4][2];
-};
+#include "vicsprite.h"
 
 int VICSpriteCust::GetFaceResourceID(int face, int variant, VICSpriteRace kind)
 {

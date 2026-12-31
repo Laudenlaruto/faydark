@@ -1,4 +1,4 @@
-// srs/VIObjFile: the forms of its block functions that leave out what the caller does not need. The classes are partial.
+// srs/VIObjFile: the forms of its block functions that leave out what the caller does not need.
 #include "vifile.h"
 #include "viobjfile.h"
 

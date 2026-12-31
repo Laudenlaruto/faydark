@@ -1,64 +1,16 @@
-// srs/VIBattleMusic: Init. The class is partial.
+// srs/VIBattleMusic: Init.
+#include "vibattlemusic.h"
+#include "viesfparse.h"
 
 extern "C" int sprintf(char *text, const char *format, ...);
 int VIGetFeatureFlags();
 
-class VIDictionary;
-class VIScene;
-
-class VIXm {
-public:
-    int SetRepeat(int on);
-};
-
-class VIESFParse {
-public:
-    VIESFParse();
-    ~VIESFParse();
-    int ParseSound(const char *name, VIScene &scene);
-
-    int unknown[266];
-};
-
-class VISoundDevice {
-public:
-    int Stop(int handle);
-    int StopBgm(int channel);
-    VIXm *Sound(int index);
-    int ReleaseSound(int sound, VIDictionary &dictionary);
-};
-
-class VIScene {
-public:
-    char pad0[19352];
-    VIDictionary *dictionary;   // 0x4B98
-    int f4B9C;
-    VISoundDevice *sound;       // 0x4BA0
-};
-
-class VIBattleMusic {
-public:
-    int Init(VIScene *newScene);
-    void StopNow();
-    int Preload(int number);
-    void Unload();
-
-    VIScene *scene;             // 0x00
-    int f4;
-    int playing;                // 0x08
-    int fC;
-    float step;                 // 0x10
-    int f14;
-    int sound;                  // 0x18
-    int handle;                 // 0x1C
-};
-
 int VIBattleMusic::Init(VIScene *newScene)
 {
     scene = newScene;
-    playing = 0;
-    fC = 0;
-    sound = f4 = -1;
+    state = 0;
+    volume = 0;
+    sound = piece = -1;
     handle = -1;
     step = 0.01f;
     return 0;
@@ -77,7 +29,7 @@ void VIBattleMusic::StopNow()
         sound->Stop(handle);
         handle = -1;
     }
-    playing = 0;
+    state = 0;
 }
 
 int VIBattleMusic::Preload(int number)
@@ -96,9 +48,9 @@ int VIBattleMusic::Preload(int number)
         VIESFParse parse;
         sound = parse.ParseSound(name, *scene);
         if (sound >= 0)
-            device->Sound(sound)->SetRepeat(1);
+            ((VIXm *)device->Sound(sound))->SetRepeat(1);
     }
-    f4 = number;
+    piece = number;
     return number ? (sound < 0 ? -1 : 0) : 0;
 }
 
@@ -117,10 +69,10 @@ void VIBattleMusic::Unload()
         device->Stop(handle);
         handle = -1;
     }
-    playing = 0;
+    state = 0;
     if (sound >= 0) {
         device->ReleaseSound(sound, *scene->dictionary);
         sound = -1;
     }
-    f4 = -1;
+    piece = -1;
 }

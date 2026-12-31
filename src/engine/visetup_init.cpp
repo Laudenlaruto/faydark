@@ -1,7 +1,12 @@
-// VISetup::Init: everything the setup needs, from the pad to the first window. The classes of the renderer are partial.
+// VISetup::Init: everything the setup needs, from the pad to the first window.
 #include "visetup.h"
 #include "vigameoptions.h"
 #include "vitimer.h"
+#include "viraster_class.h"
+#include "vicollide.h"
+#include "viscene.h"
+#include "viesfparse.h"
+#include "vicsffile.h"
 
 extern "C" int printf(const char *format, ...);
 
@@ -9,41 +14,7 @@ void VIDisplayLoadingScreen(bool now);
 int VISplashFxInit(VIRaster *raster, VIDictionary *dictionary);
 extern VIPad *sPad;
 
-class VIRaster {
-public:
-    int Init(void *memory, int width, int height, int depth);
-    void SetWireframe(int on);
-    void SetClearColor(const VIColor32F &color);
-};
-
-class VICollide {
-public:
-    int Init();
-};
-
-class VIScene {
-public:
-    int Init(long time, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
-    void SetTimeOfDay(float hour);
-};
-
 void VISetWindowUI(VIUI *ui);
-
-class VIESFParse {
-public:
-    VIESFParse();
-    ~VIESFParse();
-
-    int unknown0[268];
-};
-
-class VICSFFile {
-public:
-    VICSFFile();
-    int Parse(const char *name, VIESFParse &parse, VIScene &scene);
-
-    int unknown0[4];
-};
 
 int VISetup::Init(int first)
 {
@@ -59,7 +30,7 @@ int VISetup::Init(int first)
         return -1;
     if (sound.Init() < 0)
         return -1;
-    if (((VIScene *)scene)->Init(VITimer::GetTime(), dictionary, (VIRaster *)raster, &sound, *(VICollide *)collide) < 0)
+    if (scene.Init(VITimer::GetTime(), dictionary, &raster, &sound, collide) < 0)
         return -1;
     if (first)
         VIGetGameOptions()->Load();

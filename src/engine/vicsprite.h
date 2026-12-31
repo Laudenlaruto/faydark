@@ -1,14 +1,11 @@
-// VICSprite: a character. The classes are partial.
+// VICSprite: a character. VISprite and its other classes: visprite.h, VIHSprite: vihsprite.h.
 #ifndef VICSPRITE_H
 #define VICSPRITE_H
 
-#include "vimath.h"
-#include "vicontainers.h"
-#include "vicolor.h"
-#include "vidictionary.h"
+#include "vihsprite.h"
+#include "vicollide.h"
+#include "viparticlesystem.h"
 
-enum VISpriteType { VISPRITE_SIMPLE = 1, VISPRITE_HSPRITE = 4, VISPRITE_CSPRITE = 5, VISPRITE_NAME = 6 };
-enum VIPlaybackType { VIPLAYBACK_LOOP, VIPLAYBACK_ONCE };
 enum VICSpriteAnimID { VICSPRITE_IDLE };
 enum VICSpriteAttachSlot {};
 enum VICSpriteAttackType { VICSPRITE_ATTACK_NONE = 11 };
@@ -22,249 +19,48 @@ enum VICSpriteSkelType {};
 enum VICSpriteRace { VICSPRITE_RACE_NONE = 9 };
 enum VICSpriteSex {};
 
-class VIScene;
-class VISprite;
-class VIRaster;
-class VICamera;
-class VICollide;
-class VISoundDevice;
-struct VITrailFx;
-#ifdef VICSPRITE_EVENTS          // for the files that play its sounds and animations
-enum VISOUNDCLASS { VISOUNDCLASS_0 };
-#endif
-
 void VITrailFxEnd(VITrailFx *trail);
 
-class VISoundDevice {
-public:
-    int Stop(int handle);
-    int ShareSound(int sound);
-    int ReleaseSound(int sound, VIDictionary &dictionary);
-#ifdef VICSPRITE_EVENTS
-    int Play(int sound, int priority, VISOUNDCLASS soundClass);
-    int IsPlaying(int handle);
-    void SetPan(int handle, float pan);
-    void SetVolume(int handle, float volume);
-    void SetPitch(int handle, int pitch);
-#endif
-};
-
-class VIMaterial {
-public:
-    int SetLayerTexture(int layer, int texture, VIRaster &raster, VIDictionary &dictionary);
-    int SetLayerColor(int layer, const VIColor32 &color);
-
-    int unknown0[2];
-    int layers;                 // 0x08
-};
-
-class VIMaterialPal;
-
-class VIRaster {
-public:
-    VIMaterial *GetMaterialPalEntry(int palette, int index);
-    int GetMaterialPalSize(int palette);
-    VIMaterialPal *MaterialPal(int palette);
-    int CopyMaterialPal(int palette, int hold);
-    int ShareMaterialPal(int palette);
-    int ReleaseMaterialPal(int palette, VIDictionary &dictionary);
-    int ShareSurface(int surface);
-    int ReleaseSurface(int surface, VIDictionary &dictionary);
-};
-
-class VIParticleDefinition;
-
-class VIParticleSystem {
-public:
-    VIParticleDefinition *ParticleDefinition(int index);
-    int ShareParticleDefinition(int index);
-    int ReleaseParticleDefinition(int index, VIDictionary &dictionary);
-
-    int unknown0[24];
-};
-
-class VIParticleEmitter {
-public:
-    int Create(VIParticleSystem *system, VIParticleDefinition *definition);
-    void Destroy();
-
-    long unknown0[130];
-};
-
-class VIHSpriteAnim {
-public:
-    VIPlaybackType GetPlayMode() const;
-    float GetPlaySpeed() const;
-    int GetNumFramesPerNode() const;
-};
-
-class VIScene {
-public:
-    int CreateSprite(VISpriteType type, int hold);
-    int CopySprite(int sprite, int hold);
-    VISpriteType GetSpriteType(int sprite);
-    VISprite *Sprite(int index);
-    int ShareSprite(int index);
-    int ReleaseSprite(int index);
-    VIHSpriteAnim *Animation(int index);
-    int ShareAnimation(int index);
-    int ReleaseAnimation(int index);
-    int ShareRefMap(int index);
-    int ReleaseRefMap(int index);
-    long GetTime();
-
-    int unknown0[338];
-    VIParticleSystem particles; // 0x0548
-    int unknown5A8[4476];
-    VIDictionary *dictionary;   // 0x4B98
-    VIRaster *raster;           // 0x4B9C
-    VISoundDevice *sound;       // 0x4BA0
-};
-
-class VISprite : public VIResource {
-public:
-    void CopyBounds(const VISprite &sprite)
-    {
-        bounds = sprite.bounds;
-        sphere = sprite.sphere;
-        f30 = sprite.f30;
-        type = sprite.type;
-    }
-
-    VIBBox bounds;              // 0x08
-    VISphere sphere;            // 0x20
-    float f30;                  // 0x30
-    VISpriteType type;          // 0x34
-    int shared;                 // 0x38
-
-    virtual ~VISprite();
-    virtual int NeedsCopy(VIScene &scene);
-};
-
-class VISimpleSprite : public VISprite {
-public:
-    int GetMaterialPal() const;
-    int SetMaterialPal(int palette, VIDictionary &dictionary, VIRaster &raster);
-};
-
-class VINameSprite : public VISprite {
-public:
-    int Init(const char *text, int font, const VIColor32F &color, VIRaster *raster);
-    int SetName(const char *text);
-    int SetColor(const VIColor32F &color);
-};
-
+// What a character can wear: the numbers of the textures and the colors, all static.
 class VICSpriteCust {
 public:
-    static int HairNull;
-    static int GetHairTexture(int hair);
+    static int SetResources(VIRaster &raster, VIDictionary &dictionary);
     static int GetArmorSetTexture(VICSpriteRace race, VICSpriteArmorSet set, VICSpriteTextSlot slot);
+    static int GetHairTexture(int i);
+    static int GetFaceTexture(int a, int b, VICSpriteRace race, VIDictionary &dictionary);
+    static int GetFaceResourceID(int face, int variant, VICSpriteRace kind);
+    static int GetRobeTexture(int robe, VICSpriteTextSlot slot);
     static int GetHelm(VICSpriteArmorSet set);
     static const VIColor32 &GetTintColor(VICSpriteTint tint);
+
+    static VIColor32 Tints[15];
+    static int Helm[9];
+    static int Robe[4][2];
+    static unsigned int Race[11][4][2];     // names of faces
+    static int Armor[9][5];
+    static int Hair[8];
+    static int HairNull;
 };
 
-struct VIHSpriteAttachment {
-    int sprite;                 // 0x00
-    int node;                   // 0x04
-};
-
-struct VIHSpritePlay {
-    int animation;              // 0x00
-    int unknown4;
-    long unknown8[11];
-};
-
-struct VIHSpritePlayNode {
-    int unknown0[11];
-};
-
-struct VIHSpriteNode {
-    int unknown0[64];
-};
-
-struct VIHSpriteTrigger {
-#ifdef VICSPRITE_EVENTS
-    unsigned int id;            // 0x00
-    int unknown4[3];
-#else
-    int unknown0[2];
-#endif
-};
-
-struct VIHSpriteFrame {
-    VIQuat rotation;            // 0x00
-    float scale;                // 0x10
-    VIVect3 position;           // 0x14
-};
-
-class VIHSprite : public VISprite {
-public:
-    VIHSprite();
-    int Init();
-    int Clear();
-    int Attach(int sprite, int node, VIScene &scene);
-    int AttachSkin(int sprite, VIScene &scene);
-    int Detach(int attach, VIScene &scene);
-    int EraseAllPlay(VIScene &scene);
-    int AddPlay(int animation, VIPlaybackType type, float speed, VIScene &scene);
-    int SetPlayFrame(int play, float frame, VIScene &scene);
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
-    int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
-#ifdef VICSPRITE_EVENTS
-    int HasTripped(int i);
-    int ResetTrigger(int i);
-    int FindTrigger(int id, int &index);
-    int IsBlendComplete(int i, VIScene &scene);
-    int ErasePlay(int index, VIScene &scene);
-    int FreezePlayback(int index, VIScene &scene);
-    int IsPlaybackStopped(int i);
-    int StopPlayback(int play, VIScene &scene);
-    int AddInterpolatedPlay(int animation, VIPlaybackType type, float speed, int time, VIScene &scene);
-    int AddInterpolatedPlayWithSync(int animation, int with, int time, VIScene &scene);
-#endif
-
-    VIVector<VIHSpriteNode> nodes;      // 0x040
-    VIVector<VIMatrix44> matrices;      // 0x04C
-    VIArray<VIHSpriteTrigger> triggers; // 0x058
-    VIPool<VIHSpriteAttachment> attachments;    // 0x060
-    VIPool<VIHSpritePlay> plays;        // 0x078
-    VIPool<VIHSpritePlayNode> playNodes;    // 0x090
-    VIQuat rotation;            // 0x0A8
-    int unknownB8[6];
-    float scale;                // 0x0D0
-    VIVect3 center;             // 0x0D4
-    VIVect3 blendCenter;        // 0x0E0
-    VIHSpriteFrame from;        // 0x0EC
-    VIHSpriteFrame transform;   // 0x10C
-    int unknown12C[21];
-    int refMap;                 // 0x180
-    int animation;              // 0x184
-    int unknown188[2];
-};
-
-#ifdef VICSPRITE_EVENTS
+// Particles from a node, all the time or when an animation comes to a trigger.
 struct VICSpritePartEmitter {
-    int definition;             // 0x000: -1 for none
-    int unknown4[3];
-    int emitter[248];           // 0x010: a VIParticleEmitter
     // enums, by the order of the copies in VICSprite::Copy
-    enum BIND { BIND_NONE, BIND_EVENT } bound;  // 0x3F0: BIND_EVENT if an event of an animation starts it
-    int unknown3F4;
-    int unknown3F8;
-    enum KIND { KIND0 } unknown3FC;
+    enum BIND { BIND_NONE, BIND_EVENT };
+    enum KIND { KIND0 };
+
+    VICSpritePartEmitter() { definition = -1; flags = 0; node = -1; trigger = 0; duration = 0; bound = BIND_NONE; inWorld = KIND0; animation = VICSPRITE_IDLE; started = 0; }
+
+    int definition;             // 0x000: -1 for none
+    VIParticleEmitter emitter __attribute__((aligned(16)));     // 0x010
+    BIND bound;                 // 0x3F0: BIND_EVENT if an event of an animation starts it, for a time only
+    int flags;                  // 0x3F4
+    int node;                   // 0x3F8
+    KIND inWorld;               // 0x3FC
     VICSpriteAnimID animation;  // 0x400
-    unsigned int trigger;       // 0x404
-    int unknown408[2];
+    int trigger;                // 0x404: its name
+    int duration;               // 0x408
     long started;               // 0x410
-    int unknown418[2];
 };
-#else
-struct VICSpritePartEmitter {
-    int definition;             // 0x00: -1 for none
-    int unknown4[3];
-    VIParticleEmitter emitter;  // 0x10
-};
-#endif
 
 class VICSprite : public VIHSprite {
 public:
@@ -325,39 +121,78 @@ public:
         VIColor32F color;       // 0x04
     };
 
-    struct Look {
-        Look() { at.Set(0.0f, 0.0f, 0.0f); up.Set(0.0f, 0.0f, 0.0f); f18 = 0.0f; f1C = 0.0f; }
-        void Set(const VIVect3 &newAt, const VIVect3 &newUp, float a, float b) { at = newAt; up = newUp; f18 = a; f1C = b; }
-
-        VIVect3 at;             // 0x00
-        VIVect3 up;             // 0x0C
-        float f18;
-        float f1C;
-    };
-
     VICSprite();
-    int Init(VICSpriteSkelType newSkeleton, VICSpriteRace newRace, VICSpriteSex newSex, float newScale, int holds);
+    virtual ~VICSprite();
+    virtual int GetInstType(VIScene &scene) const;
+    virtual int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
+    virtual int Collide(VICollSphere &sphere, VISceneFilter &filter, VIScene &scene, VICollide &collide);
+    virtual int Collide(VICollRay &ray, VISceneFilter &filter, VIScene &scene, VICollide &collide);
+    virtual int QueryIntersection(const VIBBox &box, VIQueryTriList &list, const VIMatrix44 &matrix, VIScene &scene);
+    virtual int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
+    virtual int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *device, VICollide &collide);
     int Clear();
-    int SetDefaults(VIScene &scene);
-    int SetAnimPriorities();
-    int SetAnimSoundChannels();
-    int SetName(const char *name, VICSpriteNameColor color, VIScene &scene);
-    int SetArmorSlot(VICSpriteArmorSlot slot, VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene);
-    int SetHair(int hair, int length, int tail, VIScene &scene);
-    int SetHelm(VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene);
+    int SetDeath(int isDead, int now, VIScene &scene);
+    int SetAttackAction(VICSpriteAttachSlot slot, VIScene &scene);
+    int SetAttackAltAction(VICSpriteAttachSlot slot, VIScene &scene);
     int AttachItem(int sprite, VICSpriteAttachSlot slot, VICSpriteAttackType type, int item, VIScene &scene);
-    int DetachItem(VICSpriteAttachSlot slot, VIScene &scene);
-    int CreateParticleEmitters(VIScene &scene);
-    int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
-    int Share(VIScene &scene, VIRaster *raster);
-
-#ifdef VICSPRITE_EVENTS
-    int Process(VICamera &camera, const VIVect3 &at, VIScene &scene);
+    int SetName(const char *name, VICSpriteNameColor nameColor, VIScene &scene);
+    int SetFace(int face, VIScene &scene);
+    int SetRobe(int wears, int robe, VICSpriteTint tint, VIScene &scene);
+    int SetArmorSlot(VICSpriteArmorSlot slot, VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene);
+    int SetHair(int newHair, int length, int tail, VIScene &scene);
+    int SetHelm(VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene);
     int SetAnimation(VICSpriteAnimID animation, int half, VIScene &scene);
     int SetItemAction(int slot, VIScene &scene);
+    int ProcessWeaponTrails(VICamera &camera, VIScene &scene, VIMatrix44 &matrix);
+    int CreateParticleEmitters(VIScene &scene);
+    int UpdateParticleEmitters(VICamera &camera, VIScene &scene, VIRaster &raster, VIMatrix44 &modelView);
+    int Process(VICamera &camera, const VIVect3 &at, VIScene &scene);
+    int SetDefaults(VIScene &scene);
     int SetDefaultEntries();
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
+    int Share(VIScene &scene, VIRaster *raster);
+    int SetAnimPriorities();
+    int SetAnimSoundChannels();
     int CalcVolumeAndPan(VICamera &camera, const VIVect3 &at, float &volume, float &pan);
+    int Init(VICSpriteSkelType newSkeleton, VICSpriteRace newRace, VICSpriteSex newSex, float newScale, int holds);
+    int SetAction(VICSpriteAnimID id, VIScene &scene);
+    int SetLocomotion(VICSpriteAnimID id, VIScene &scene);
+    int IsActionComplete(int which);
+    int DetachItem(VICSpriteAttachSlot slot, VIScene &scene);
+    int SetSkinsVisible(int visible, VIScene &scene);
+    int SetIsPlayer(int isPlayer);
+    int SetArmorSet(VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene);
+    int SetWeaponTrail(int on, VIColor32F &color);
+    int CalcSlotWorldTransform(VICSpriteNodeID slot, int actor, VIScene &scene, VIMatrix44 &result);
+    int InitTextSlots(VIRaster &raster);
+    int CalcLODOffDist(VIScene &scene);
+    VICSpriteSkelType GetSkeletonType();
+    VICSpriteRace GetRace();
+    VICSpriteSex GetSex();
+    VICSpriteAttackType GetItemAttackType(VICSpriteAttachSlot slot);
+#ifdef VICSPRITE_PROJECTILE     // vispelleventdriver_process.cpp, where retail expands them; the functions themselves are in vicsprite_4.cpp
+    int ItemHasProjectile(VICSpriteAttachSlot slot) { return items[slot].sprite != -1; }
+    int GetItemProjectile(VICSpriteAttachSlot slot) { return items[slot].sprite; }
+#else
+    int ItemHasProjectile(VICSpriteAttachSlot slot);
+    int GetItemProjectile(VICSpriteAttachSlot slot);
+#endif
+    int IsDead();
+
+    // One number for every action that was started.
+    int StartAction(VICSpriteAnimID action, VIScene &scene)
+    {
+        if (skeleton == 1) {
+            if (SetAnimation(action, 0, scene))
+                lastAction = nextAction;
+            if (SetAnimation(action, 1, scene) < 0)
+                return -1;
+        } else {
+            if (SetAnimation(action, 0, scene))
+                lastAction = nextAction;
+        }
+        nextAction++;
+        return nextAction - 1;
+    }
 
     // BPU and BPL: of the upper and the lower half of the body
     static const unsigned int PrimSoundRefID, PrimSoundBPURefID, PrimSoundBPLRefID;
@@ -365,7 +200,6 @@ public:
     static const unsigned int Particle1RefID, Particle1BPURefID, Particle1BPLRefID;
     static const unsigned int Particle2RefID, Particle2BPURefID, Particle2BPLRefID;
 
-#endif
     VIArray<VICSpritePartEmitter> &Emitters() { return emitters; }
     const float &AnimSpeed(VICSpriteAnimID id) const { return animations[id].speed; }
     const VIPlaybackType &AnimType(VICSpriteAnimID id) const { return animations[id].type; }
@@ -380,23 +214,19 @@ public:
     int palette;                // 0x01A0
     int bonds;                  // 0x01A4: a VIRefMap
     AnimInfo animations[66];    // 0x01A8
-    int skin;                   // 0x0F10
+    int skins[1];               // 0x0F10
     int nodeIDs[9];             // 0x0F14: 3 for the name, 8 for the helm
     TextSlot textSlots[19];     // 0x0F38
-#ifdef VICSPRITE_HAIR           // for the file that copies the three at once
     struct Hair {
-        int hair, length, tail;
+        Hair() { style = 0; length = 2; tail = 1; }
 
-        Hair() { hair = 0; length = 2; tail = 1; }
+        int style;              // 0x00
+        int length;             // 0x04
+        int tail;               // 0x08
     } hair;                     // 0x1100
-#else
-    int hair;                   // 0x1100
-    int hairLength;             // 0x1104
-    int hairTail;               // 0x1108
-#endif
     Item items[3];              // 0x110C
     int attached[6];            // 0x1130: the items, 3 the skin, 4 the name, 5 the helm
-    Look look;                  // 0x1148
+    VICapsule capsule;          // 0x1148: what is run into
     int dead;                   // 0x1168
     Playing before[2];          // 0x116C
     Playing playing[2];         // 0x118C
@@ -405,13 +235,13 @@ public:
     long f11B8;
     TrailLook trailLook;        // 0x11C0
     int unknown11D4;
-    long f11D8;
+    long trailTime;             // 0x11D8
     VITrailFx *trail;           // 0x11E0
-    int f11E4;
+    int trailAction;            // 0x11E4
     int lastAction;             // 0x11E8
     int nextAction;             // 0x11EC
     Sound sound;                // 0x11F0
-    long f1200;
+    long emitterTime;           // 0x1200
     VIArray<VICSpritePartEmitter> emitters; // 0x1208
 };
 

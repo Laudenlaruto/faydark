@@ -1,4 +1,4 @@
-// VIWndEdit::OnDrawSelf: the field, its text, and the keyboard for the pad. The class is partial.
+// VIWndEdit::OnDrawSelf: the field, its text, and the keyboard for the pad.
 #include "vigameoptions.h"
 #include "viwndedit.h"
 #include "viuiwindow.h"

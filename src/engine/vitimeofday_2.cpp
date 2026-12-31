@@ -1,11 +1,6 @@
 // srs/VITimeOfDay.
 #include "vistring.h"
-
-class VITimeOfDay {
-public:
-    static int GetLocalTime(unsigned short *buffer, int size);
-    static int GetLocalTime(char *buffer, int size);
-};
+#include "vitimeofday.h"
 
 int VITimeOfDay::GetLocalTime(unsigned short *buffer, int size)
 {

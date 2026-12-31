@@ -1,13 +1,5 @@
 // srs/VICSpriteCust.
-#include "vidictionary.h"
-
-enum VICSpriteRace { VICSpriteRaceNone };
-
-class VICSpriteCust {
-public:
-    static int GetFaceTexture(int a, int b, VICSpriteRace race, VIDictionary &dictionary);
-    static unsigned int GetFaceResourceID(int a, int b, VICSpriteRace race);
-};
+#include "vicsprite.h"
 
 int VICSpriteCust::GetFaceTexture(int a, int b, VICSpriteRace race, VIDictionary &dictionary)
 {

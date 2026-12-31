@@ -1,10 +1,5 @@
 // srs/VIWave.
-
-class VIWave {
-public:
-    int Destroy();
-    int Deallocate();
-};
+#include "visounddevice.h"
 
 int VIWave::Destroy()
 {

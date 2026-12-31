@@ -1,4 +1,8 @@
 // VIZone: what comes in from the disc and goes out again, room by room.
+#include "viloader.h"
+#include "vicamera.h"
+#include "viraster_class.h"
+#include "vicollide.h"
 #include "viscene.h"
 
 extern "C" void sceVu0CopyMatrix(void *to, const void *from);
@@ -6,26 +10,26 @@ extern "C" void sceVu0CopyMatrix(void *to, const void *from);
 int VIZone::StreamLeaf(int leaf, VISceneStreamRadialVars &vars)
 {
     int room = tree.leaves[leaf].room;
-    if (rooms[room].stamp != vars.f0) {
-        rooms[room].stamp = vars.f0;
+    if (rooms[room].stamp != vars.pass) {
+        rooms[room].stamp = vars.pass;
         float distance = rooms[room].bounds.DistanceSquared(vars.location);
         if (rooms[room].flags & 2) {
-            if (distance < vars.f24 * vars.f24) {
+            if (distance < vars.zoneIn * vars.zoneIn) {
                 if (StreamRoomIn(room, vars) < 0)
                     return -1;
             } else {
                 if (StreamRoomHalt(room, vars) < 0)
                     return -1;
             }
-        } else if (distance > vars.f28 * vars.f28) {
+        } else if (distance > vars.zoneOut * vars.zoneOut) {
             if (StreamRoomOut(room, vars) < 0)
                 return -1;
         }
-        if (distance > vars.f30 * vars.f30) {
+        if (distance > vars.staticsOut * vars.staticsOut) {
             if (StreamRoomStaticsOut(room, vars) < 0)
                 return -1;
         } else if ((rooms[room].flags & 0x38) != 0x38) {
-            if (distance < vars.f2C * vars.f2C) {
+            if (distance < vars.staticsIn * vars.staticsIn) {
                 if (StreamRoomStaticsIn(room, vars) < 0)
                     return -1;
             } else {
@@ -40,8 +44,8 @@ int VIZone::StreamLeaf(int leaf, VISceneStreamRadialVars &vars)
 int VIZone::StreamLeaf(int leaf, VISceneBBoxStreamVars &vars)
 {
     int room = tree.leaves[leaf].room;
-    if (rooms[room].stamp != vars.f0) {
-        rooms[room].stamp = vars.f0;
+    if (rooms[room].stamp != vars.pass) {
+        rooms[room].stamp = vars.pass;
         if (rooms[room].flags & 2) {
             if (vars.in.Intersects(rooms[room].bounds)) {
                 if (StreamRoomIn(room, vars) < 0)
@@ -80,7 +84,7 @@ int VIZone::StreamRoomIn(int room, VISceneStreamVars &vars)
         if (!vars.dictionary->FindTyped(rooms[room].paletteID, VIRESOURCE_PALETTE, palette)) {
             hasPalette = false;
             if (rooms[room].paletteTransfer == -1) {
-                rooms[room].paletteTransfer = Load(rooms[room].paletteID, vars.f20, *vars.loader, vars.f1C);
+                rooms[room].paletteTransfer = Load(rooms[room].paletteID, vars.zone, *vars.loader, vars.archive);
                 if (rooms[room].paletteTransfer < 0)
                     return -1;
             }
@@ -90,7 +94,7 @@ int VIZone::StreamRoomIn(int room, VISceneStreamVars &vars)
         if (!vars.dictionary->FindTyped(rooms[room].spriteID, VIRESOURCE_SPRITE, sprite)) {
             hasSprite = false;
             if (rooms[room].spriteTransfer == -1) {
-                rooms[room].spriteTransfer = Load(rooms[room].spriteID, vars.f20, *vars.loader, vars.f1C);
+                rooms[room].spriteTransfer = Load(rooms[room].spriteID, vars.zone, *vars.loader, vars.archive);
                 if (rooms[room].spriteTransfer < 0)
                     return -1;
             }
@@ -154,7 +158,7 @@ int VIZone::StreamRoomStaticsIn(int room, VISceneStreamVars &vars)
     if (!(rooms[room].flags & 8)) {
         if (statics[room].table != (unsigned long)-1) {
             if (rooms[room].tableTransfer == -1) {
-                rooms[room].tableTransfer = vars.loader->Load(vars.f1C, statics[room].table, statics[room].tableSize, vars.f20);
+                rooms[room].tableTransfer = vars.loader->Load(vars.archive, statics[room].table, statics[room].tableSize, vars.zone);
                 if (rooms[room].tableTransfer < 0)
                     return -1;
             } else if (vars.loader->IsComplete(rooms[room].tableTransfer)) {
@@ -185,7 +189,7 @@ int VIZone::StreamRoomStaticsIn(int room, VISceneStreamVars &vars)
     if (rooms[room].flags & 16 && !(rooms[room].flags & 32)) {
         if (statics[room].second != (unsigned long)-1) {
             if (rooms[room].tableTransfer == -1) {
-                rooms[room].tableTransfer = vars.loader->Load(vars.f1C, statics[room].second, statics[room].secondSize, vars.f20);
+                rooms[room].tableTransfer = vars.loader->Load(vars.archive, statics[room].second, statics[room].secondSize, vars.zone);
                 if (rooms[room].tableTransfer < 0)
                     return -1;
             } else if (vars.loader->IsComplete(rooms[room].tableTransfer)) {
@@ -322,12 +326,12 @@ int VIZone::RenderRoom(int room, VISceneRendVars &vars)
         int sprite = rooms[room].sprite;
         rooms[room].renderStamp = vars.scene->stamp;
         if (sprite != -1) {
-            sceVu0CopyMatrix(toWorld, vars.camera->view);
-            toWorld[3][0] = 0.0f;
-            toWorld[3][1] = 0.0f;
-            toWorld[3][2] = 0.0f;
-            toWorld[3][3] = 1.0f;
-            vars.raster->SetModelView(*(const VIMatrix44 *)toWorld);
+            sceVu0CopyMatrix(&toWorld, &vars.camera->worldToView);
+            toWorld.row[3][0] = 0.0f;
+            toWorld.row[3][1] = 0.0f;
+            toWorld.row[3][2] = 0.0f;
+            toWorld.row[3][3] = 1.0f;
+            vars.raster->SetModelView(toWorld);
             vars.raster->SetStaticLighting(VIColor32F(0.0f, 0.0f, 0.0f, 1.0f));
             if (vars.scene->RasterSprite(*vars.camera, sprite, 1)) {
                 VISceneDisplayElem element;
@@ -339,7 +343,7 @@ int VIZone::RenderRoom(int room, VISceneRendVars &vars)
             }
         }
     }
-    if (rooms[room].bounds.DistanceSquared(vars.camera->location) < vars.actorDistance * vars.actorDistance) {
+    if (rooms[room].bounds.DistanceSquared(vars.camera->location) < vars.farClip * vars.farClip) {
         for (int i = rooms[room].first; i != -1; i = ((VIScene::VISceneOccup *)i)->nextInRoom) {
             if (vars.scene->RasterActor(*vars.camera, ((VIScene::VISceneOccup *)i)->actor, *vars.clip) < 0)
                 return -1;

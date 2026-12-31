@@ -4,6 +4,7 @@
 #include "viraster_types.h"
 #include "vimaterial.h"
 #include "viraster_class.h"
+#include "vibillboard.h"
 
 extern "C" void *memcpy(void *to, const void *from, unsigned int size);
 

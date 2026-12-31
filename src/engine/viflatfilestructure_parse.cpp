@@ -1,4 +1,5 @@
 // VIFlatFileStructure: the files in one block of data; each is the length of the name, the name, the length and the text.
+#include "viflatfile.h"
 
 extern "C" {
 void *memset(void *to, int value, unsigned int size);
@@ -7,20 +8,6 @@ void *__wrap_malloc(unsigned int size);
 void __wrap_free(void *p);
 unsigned int sceLibnetHtonl(unsigned int value);
 }
-
-class VIFlatFileDirectory {
-public:
-    int MakeFile(const char *path, const char *data, int size);
-
-    int unknown0[9];
-};
-
-class VIFlatFileStructure {
-public:
-    void ParseFileStructureData(const char *data, int size);
-
-    VIFlatFileDirectory root;
-};
 
 void VIFlatFileStructure::ParseFileStructureData(const char *data, int size)
 {

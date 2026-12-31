@@ -1,5 +1,4 @@
 // VICollide: the triangles of a packed collision buffer (positions with a group each) that a query's box meets.
-#define VIBBOX_CTOR
 #include "vimath.h"
 #include "vipackedvect.h"
 #include "vicollide.h"

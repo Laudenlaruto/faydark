@@ -2,10 +2,7 @@
 #ifndef VIEFFECTVOLUME_H
 #define VIEFFECTVOLUME_H
 
-#include "vimath.h"
-
-class VICamera;
-class VIScene;
+#include "visprite.h"
 
 enum VIEffectVolumeType { VIEFFECTVOLUME_NONE, VIEFFECTVOLUME_LEAVES, VIEFFECTVOLUME_SHAFTS, VIEFFECTVOLUME_FOG, VIEFFECTVOLUME_DUST };
 
@@ -74,7 +71,7 @@ public:
     int DetachSurface(int layer);
     void DetachAllResources();
     int AllocParticles();
-    int FreeParticles();
+    void FreeParticles();
     int Process(float seconds);
     int ProcessFallingLeaves(float seconds);
     int ProcessLightShafts(float seconds);
@@ -92,8 +89,8 @@ public:
     long lastTime;              // 0x00
     VIBBox box;                 // 0x08
     int restarted;              // 0x20: the particles are new: spread their ages
-    int type;                   // 0x24: a VIEffectVolumeType
-    float f28;                  // 0x28
+    VIEffectVolumeType type;    // 0x24
+    float f28;                  // 0x28: 1 for the shortest life of the particles
     float density;              // 0x2C
     float range;                // 0x30: how far it is seen
     float from;                 // 0x34: hour of the day
@@ -105,7 +102,25 @@ public:
     int count;                  // 0x54
     void *particles;            // 0x58
     float strength;             // 0x5C
-    float f60;                  // 0x60
+    float shown;                // 0x60: 0 to 1, by the distance
+};
+
+class VIEffectVolumeSprite : public VISprite {
+public:
+    VIEffectVolumeSprite();
+    virtual ~VIEffectVolumeSprite();
+    virtual int GetInstType(VIScene &scene) const;
+    virtual int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int pass);
+    virtual int Collide(VICollSphere &sphere, VISceneFilter &filter, VIScene &scene, VICollide &collide);
+    virtual int Collide(VICollRay &ray, VISceneFilter &filter, VIScene &scene, VICollide &collide);
+    virtual int Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &scene, VIRaster &raster);
+    virtual int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
+    virtual int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
+    int Init(const VIBBox &newBox);
+    VIEffectVolume &EffectVolume();
+
+    VIBBox box;                 // 0x40
+    VIEffectVolume volume;      // 0x58
 };
 
 #endif

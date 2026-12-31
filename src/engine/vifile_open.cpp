@@ -1,4 +1,4 @@
-// VIFile: opening a file of the disc, and waiting for the drive. The class is partial.
+// VIFile: opening a file of the disc, and waiting for the drive.
 #include "vistring.h"
 #include "vifile.h"
 

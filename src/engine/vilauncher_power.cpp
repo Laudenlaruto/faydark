@@ -1,25 +1,7 @@
-// srs/VILauncher: the thread that waits for the power button, and starting the online game. The classes are partial.
-
-struct SemaParam {
-    int currentCount;
-    int maxCount;               // 0x04
-    int initCount;              // 0x08
-    int waitThreads;
-    unsigned int attr;
-    unsigned int option;        // 0x14
-};
-
-struct ThreadParam {
-    int status;                 // 0x00
-    void (*entry)(void *);      // 0x04
-    void *stack;                // 0x08
-    int stackSize;              // 0x0C
-    void *gpReg;                // 0x10
-    int initPriority;           // 0x14
-    int currentPriority;
-    unsigned int attr;
-    unsigned int option;
-};
+// srs/VILauncher: the thread that waits for the power button, and starting the online game.
+#include "vilauncher.h"
+#include "eekernel.h"
+#include "vigameoptions.h"
 
 extern "C" {
 int CreateSema(SemaParam *parameters);
@@ -77,25 +59,8 @@ void unpreparePowerOff()
     }
 }
 
-class VIGameOptions {
-public:
-    const char *Username() const;
-    const char *Password() const;
-};
-
 VIGameOptions *VIGetGameOptions();
 int station_main(int mode, const char *host, char *user, char *password, const char *a, const char *b, int port);
-
-class VILauncher {
-public:
-    void Free();
-    void UnpreparePowerOff();
-    int Station(int mode, const char *host, const char *a, const char *b, int port);
-
-    int f0, f4;
-    char user[256];             // 0x008
-    char password[256];         // 0x108
-};
 
 int VILauncher::Station(int mode, const char *host, const char *a, const char *b, int port)
 {

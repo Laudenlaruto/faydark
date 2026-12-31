@@ -1,4 +1,4 @@
-// VIWndOptions: its keys and messages, changing the options, and three of its pages. The classes are partial.
+// VIWndOptions: its keys and messages, changing the options, and three of its pages.
 #include "vigameoptions.h"
 #include "viwndoptions.h"
 #include "visounddevice.h"

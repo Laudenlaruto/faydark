@@ -1,5 +1,7 @@
-// VILightning: where it goes, how it changes, and drawing it. The classes are partial.
-#include "vimath.h"
+// VILightning: where it goes, how it changes, and drawing it.
+#include "vilightning.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
 
 extern "C" {
 int rand(void);
@@ -7,58 +9,6 @@ void *memcpy(void *to, const void *from, unsigned int size);
 }
 
 extern int sMaterialHandle_0118F2B4;
-
-class VIRaster {
-public:
-    int SetMaterial(int material);
-};
-
-struct VIBoltHarmonic {
-    int f0;
-    VIVect3 samples[2][17];     // 0x004
-    int unknown19C[4];
-};
-
-class VIBolt {
-public:
-    void Reset();
-    void Update(int time, VIVect3 &from, VIVect3 &to, VIMatrix44 &matrix);
-
-    VIBoltHarmonic harmonics[3];    // 0x000
-    VIVect3 points[17];         // 0x504
-    VIMatrix44 matrix;          // 0x5D0
-};
-
-class VILightning {
-public:
-    void SetLocation(const VIVect3 &from, const VIVect3 &to);
-    void Update(int ms);
-    void Render(VIRaster &raster);
-    void RenderBoltVertices(VIRaster &raster, VIVect3 *points, int age);
-
-    // What was drawn some time ago: it fades.
-    struct Trace {
-        int count;              // 0x000
-        VIVect3 points[4][17];  // 0x004
-    };
-
-    VIVect3 start;              // 0x0000
-    VIVect3 end;                // 0x000C
-    int unknown18[2];
-    VIMatrix44 matrix;          // 0x0020: the bolt goes along one of the axes
-    int time;                   // 0x0060: until the next bolts
-    int boltCount;              // 0x0064
-    int unknown68[2];
-    VIBolt bolts[4];            // 0x0070
-    float color[4];             // 0x18B0
-    int maxBranchCount;         // 0x18C0
-    float brightness;           // 0x18C4
-    float charge;               // 0x18C8
-    int traceTime;              // 0x18CC: until the next trace
-    int trace;                  // 0x18D0: the newest one
-    int traceCount;             // 0x18D4
-    Trace traces[3];            // 0x18D8
-};
 
 void VILightning::SetLocation(const VIVect3 &from, const VIVect3 &to)
 {

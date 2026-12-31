@@ -1,73 +1,9 @@
-// VIScene::RenderShadow: the shadow below an actor. The classes are partial.
+// VIScene::RenderShadow: the shadow below an actor.
 #define VIMATRIX44_CTOR
-#include "vimath.h"
-#include "vicolor.h"
-
-class VIRaster {
-public:
-    void SetMaterial(int material);
-    void SetZBias(int bias);
-    int BeginTriFan();
-    int EndTriFan();
-    void Color(const VIColor32F &color);
-    void UV(const VIVect2 &uv);
-    void Vertex(const VIVect3 &at);
-};
-
-class VIActorFilter {
-public:
-    VIActorFilter();
-
-    int mask;                   // 0x00
-    void *table;                // 0x04
-};
-
-template <class T> class VIVector {
-public:
-    int Size() const { return size; }
-    T &operator[](int i) { return data[i]; }
-
-    int size;                   // 0x00
-    int capacity;               // 0x04
-    T *data;                    // 0x08
-};
-
-class VIQueryTriList {
-public:
-    void Reset(const VIBBox &box, const VIVect3 &up, float angle);
-
-    struct Triangle {
-        int unknown0;           // 0x00
-        VIVect3 corners[3];     // 0x04
-    };
-
-    VIVector<Triangle> triangles; // 0x00
-    int unknownC[33];
-};
-
-enum VICSpriteNodeID { VINODE_0, VINODE_1, VINODE_4 = 4, VINODE_5, VINODE_6, VINODE_7 };
-
-class VIScene;
-
-class VICSprite {
-public:
-    int CalcSlotWorldTransform(VICSpriteNodeID node, int actor, VIScene &scene, VIMatrix44 &transform);
-};
-
-class VIScene {
-public:
-    int RenderShadow(int actor);
-    VICSprite *GetActorSpritePtr(int actor) const;
-    int GetActorTransform(int actor, VIMatrix44 &transform);
-    const VIVect3 &GetActorLocation(int actor) const;
-    int QueryIntersection(VIBBox &box, VIActorFilter &filter, VIQueryTriList &triangles);
-
-    int unknown0[1532];
-    VIQueryTriList ground;      // 0x17F0
-    int shadowMaterial;         // 0x1880
-    int unknown1884[3270];
-    VIRaster *raster;           // 0x4B9C
-};
+#include "vicsprite.h"
+#include "viscenefilter.h"
+#include "viscene.h"
+#include "viraster_class.h"
 
 // x and z of a point in the space of the actor
 static inline float LocalX(const VIMatrix44 &m, float x, float y, float z)
@@ -87,12 +23,12 @@ int VIScene::RenderShadow(int actor)
     VIMatrix44 transform;
     VIVect3 at;
     VIActorFilter filter;
-    VICSpriteNodeID nodes[6] = { VINODE_5, VINODE_6, VINODE_4, VINODE_7, VINODE_0, VINODE_1 };
+    VICSpriteNodeID nodes[6] = { (VICSpriteNodeID)5, (VICSpriteNodeID)6, (VICSpriteNodeID)4, (VICSpriteNodeID)7, (VICSpriteNodeID)0, (VICSpriteNodeID)1 };
     if (shadowMaterial == -1)
         return -1;
     VIVect3 points[6];
     VIBBox box;
-    VICSprite *sprite = GetActorSpritePtr(actor);
+    VICSprite *sprite = (VICSprite *)GetActorSpritePtr(actor);
     if (!sprite)
         return -1;
     GetActorTransform(actor, toWorld);
@@ -122,13 +58,13 @@ int VIScene::RenderShadow(int actor)
     VIVect3 corner2;
     raster->SetMaterial(shadowMaterial);
     raster->SetZBias(15);
-    for (i = 0; i < ground.triangles.Size(); i++) {
-        VIQueryTriList::Triangle &triangle = ground.triangles[i];
+    for (i = 0; i < ground.Size(); i++) {
+        VIQueryTri &triangle = ground[i];
         float width = 1.0f / (box.max.x - box.min.x);
         float depth = 1.0f / (box.max.z - box.min.z);
-        corner0 = triangle.corners[0];
-        corner1 = triangle.corners[1];
-        corner2 = triangle.corners[2];
+        corner0 = triangle.a;
+        corner1 = triangle.b;
+        corner2 = triangle.c;
         corner0.y += 0.04f;
         corner1.y += 0.04f;
         corner2.y += 0.04f;

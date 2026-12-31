@@ -1,26 +1,7 @@
 // VIScene actor sprite type.
-struct VISpriteDef {
-    char pad0[0x34];
-    int type;           // 0x34
-};
-struct VISceneActorEntry {
-    VISpriteDef *sprite;
-    int unknown[2];
-};
-struct VISceneActorRef {
-    char pad0[0x60];
-    int index;          // 0x60
-};
+#include "viscene.h"
 
-class VIScene {
-public:
-    char pad0[0x3EC];
-    VISceneActorEntry *entries;    // 0x3EC
-    int GetActorSpriteType(int actor) const;
-};
-
-int VIScene::GetActorSpriteType(int actor) const
+VISpriteType VIScene::GetActorSpriteType(int actor) const
 {
-    VISceneActorEntry *e = &entries[((VISceneActorRef *)actor)->index];
-    return e->sprite->type;
+    return sprites[((VIActor *)actor)->sprite]->type;
 }

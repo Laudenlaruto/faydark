@@ -1,32 +1,15 @@
-// VIStreamAudioSprite: the picture that stands for a sound in the editor's view. The classes are partial.
+// VIStreamAudioSprite: the picture that stands for a sound in the editor's view.
 #define VIMATRIX44_CTOR
 #include "vimath.h"
+#include "viraster_class.h"
+#include "viscene.h"
+#include "visprite.h"
 
 extern "C" void sceVu0CopyMatrix(VIMatrix44 *to, const VIMatrix44 *from);
 
 class VIPickSegment;
 class VISceneFilter;
 class VICamera;
-
-class VIRaster {
-public:
-    const VIMatrix44 &GetModelView() const;
-    void SetModelView(const VIMatrix44 &matrix);
-};
-
-class VIScene {
-public:
-    int GetStreamAudioUISprite();
-    int RasterUISprite(VICamera &camera, int sprite, unsigned int flags);
-    int PickSprite(VIPickSegment &segment, VISceneFilter &filter, int sprite);
-};
-
-class VIStreamAudioSprite {
-public:
-    int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
-    int Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &scene, VIRaster &raster);
-    void ClampScale(VIMatrix44 &matrix);
-};
 
 int VIStreamAudioSprite::Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags)
 {

@@ -1,12 +1,7 @@
 // srs/message: copies of messages, and where their list keys are.
 
 #define uassert(expression) if (!(expression)) _uassert(#expression, "../drdp/message.cpp", __LINE__)
-
-struct message_t {
-    char pad0[48];
-    int size;                   // 0x30
-    char pad34[72 - 52];        // the data follows
-};
+#include "drdptypes.h"
 
 extern "C" {
 void *malloc(unsigned int size);

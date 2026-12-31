@@ -1,4 +1,4 @@
-// Small accessors of srs/RealmService_RealmGatewayAPI_2. The classes are partial: only the members these functions touch.
+// Small accessors of srs/RealmService_RealmGatewayAPI_2.
 
 #include "realmgatewayapi.h"
 

@@ -1,74 +1,7 @@
-// srs/drdp: opening it on an address. The structures are partial.
-
-struct connection_t;
-struct endpoint_t;
-struct usocket_t;
-struct vlist_t { int unknown[6]; };
-struct vtree_t { int unknown[9]; };
-struct route_table_t { int unknown[14]; };
-struct route_cache_t { int unknown[24]; };
-struct bandwidth_t { int unknown[12]; };
-struct drdp_t;
-
-struct ipaddr4_t {
-    unsigned char byte[4];
-};
-
-struct ipaddress_t {
-    ipaddr4_t ip;
-    unsigned short port;
-};
-
-struct drdp_addr_t {
-    ipaddr4_t ip;
-    unsigned short port;
-};
+// srs/drdp: opening it on an address.
+#include "drdptypes.h"
 
 typedef int (*compare_t)(const void *a, const void *b);
-typedef void (*leader_callback_t)(drdp_t *drdp, connection_t *connection);
-typedef void (*endpoint_callback_t)(drdp_t *drdp, unsigned long id);
-
-struct drdp_magic { char text[4]; };
-
-struct drdp_t {
-    drdp_magic magic;           // 0x000: DRDP
-    usocket_t *sockets[2];      // 0x004
-    int socketCount;            // 0x00C
-    int socket;                 // 0x010: the one to read next
-    vtree_t endpoints;          // 0x014
-    vtree_t routeTimes;         // 0x038
-    vtree_t routes;             // 0x05C
-    vlist_t arrivals;           // 0x080
-    vtree_t leaders;            // 0x098
-    vtree_t connections;        // 0x0BC
-    route_table_t routeTable;   // 0x0E0
-    route_cache_t routeCache;   // 0x118
-    bandwidth_t bandwidth;      // 0x178
-    unsigned int f1A8;          // 0x1A8
-    int role;                   // 0x1AC
-    int received;               // 0x1B0
-    int f1B4;                   // 0x1B4
-    int f1B8;                   // 0x1B8
-    unsigned int f1BC;          // 0x1BC
-    unsigned int f1C0;          // 0x1C0
-    unsigned int f1C4;          // 0x1C4
-    ipaddress_t address;        // 0x1C8
-    unsigned short f1CE;        // 0x1CE
-    struct {
-        unsigned long next;
-        unsigned long remaining;
-    } endpoint_block[2];        // 0x1D0: the one in use, the next one
-    endpoint_t *self;           // 0x1F0
-    void *user;                 // 0x1F4
-    leader_callback_t leaderAdded;      // 0x1F8
-    leader_callback_t leaderRemoved;    // 0x1FC
-    endpoint_callback_t endpointRemoved;    // 0x200
-    connection_t *leader;       // 0x204
-    int f208;
-    int f20C;
-    int f210;
-    int simulated;              // 0x214
-};
 
 enum { DRDP_ROLE_MASTER, DRDP_ROLE_LEADER };
 
@@ -133,7 +66,7 @@ inline void connections_init(vtree_t *connections)
 // drdp_addr_to_ipaddress(), expanded.
 inline void addr_to_ipaddress(const drdp_addr_t *address, ipaddress_t *ip)
 {
-    ip->ip = address->ip;
+    *(ipaddr4_t *)ip->ip = *(const ipaddr4_t *)address->ip;
     ip->port = address->port;
 }
 
@@ -157,37 +90,37 @@ int drdp_create_addr(drdp_t **out, const drdp_addr_t *address, int role, unsigne
         result = -2;
     } else {
         memset(drdp, 0, sizeof(drdp_t));
-        drdp->magic = *(const drdp_magic *)"DRDP";
+        drdp->magic = *(const magic_t *)"DRDP";
         drdp->simulated = simulated;
         drdp->socketCount = 0;
         drdp->socket = 0;
-        drdp->f1A8 = now;
+        drdp->now = now;
         drdp->f1C0 = now;
         drdp->f1C4 = now;
-        drdp->f1B4 = 0;
+        drdp->bytes_sent = 0;
         drdp->received = 0;
         drdp->f1B8 = 0;
         drdp->f1BC = now;
         drdp->role = role;
         drdp->leader = 0;
-        drdp->f208 = 0;
-        drdp->f20C = 0;
+        drdp->info = 0;
+        drdp->info_size = 0;
         drdp->self = 0;
-        drdp->f210 = 0;
+        drdp->log = 0;
         memset(drdp->endpoint_block, 0, sizeof(drdp->endpoint_block));
         bandwidth_init(&drdp->bandwidth, a, b);
         route_table_init(&drdp->routeTable, 2048, 0xFFFFFFFFUL);
         route_cache_init(&drdp->routeCache);
         drdp->user = user;
         if (!added)
-            drdp->leaderAdded = default_callback_leader_add;
+            drdp->leaderSetCallback = default_callback_leader_add;
         else
-            drdp->leaderAdded = added;
+            drdp->leaderSetCallback = added;
         if (!removed)
-            drdp->leaderRemoved = default_callback_leader_remove;
+            drdp->leaderRemoveCallback = default_callback_leader_remove;
         else
-            drdp->leaderRemoved = removed;
-        drdp->endpointRemoved = endpointRemoved;
+            drdp->leaderRemoveCallback = removed;
+        drdp->endpointRemoveCallback = endpointRemoved;
         drdp->f1CE = 1;
         endpoints_init(&drdp->endpoints);
         routes_by_desired_flush_time_init(&drdp->routeTimes);
@@ -202,7 +135,7 @@ int drdp_create_addr(drdp_t **out, const drdp_addr_t *address, int role, unsigne
         if (result == 0) {
             drdp->socketCount++;
             ipaddress_t local;
-            local.ip = address->ip;
+            *(ipaddr4_t *)local.ip = *(const ipaddr4_t *)address->ip;
             local.port = 0;
             if (usocket_create(&drdp->sockets[drdp->socketCount], 1, &local, 0) == 0)
                 drdp->socketCount++;

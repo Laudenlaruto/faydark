@@ -1,21 +1,7 @@
 // srs/VIScene.
+#include "viscene.h"
 
-struct VISprite {
-    char unknown0[0x34];
-    int type;
-};
-
-class VIScene {
-public:
-    VISprite *Sprite(int index);
-    int GetSpriteType(int index);
-    int SetPortals(int enable);
-    int flags;
-    char unknown4[0x1FE0 - 4];
-    float timeOfDay;
-};
-
-int VIScene::GetSpriteType(int index)
+VISpriteType VIScene::GetSpriteType(int index)
 {
     return Sprite(index)->type;
 }

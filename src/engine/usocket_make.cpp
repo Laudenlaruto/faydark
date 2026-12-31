@@ -1,44 +1,8 @@
-// srs/usocket: opening, sending and what the network answers. The structures are partial.
-
-struct ipaddress_t {
-    unsigned char ip[4];
-    unsigned short port;
-};
-
-struct usocket_magic {
-    char text[4];
-};
-
-struct usocket_t {
-    usocket_magic magic;        // 0x00
-    int id;                     // 0x04
-    unsigned char type;         // 0x08
-    unsigned char f9;
-    unsigned char flags;        // 0x0A
-    char padB[200 - 11];
-};
+// srs/usocket: opening, sending and what the network answers.
+#include "sceinet.h"
+#include "drdptypes.h"
 
 enum { USOCKET_TYPE_UDP, USOCKET_TYPE_ICMP, USOCKET_TYPE_TCP_CONNECT, USOCKET_TYPE_TCP_LISTEN };
-
-struct sceInetAddress {
-    int reserved;
-    unsigned char data[12];
-};
-
-struct sceInetParam {
-    int type;                   // 0x00
-    int localPort;              // 0x04: -1 for any
-    sceInetAddress remoteAddress;   // 0x08
-    int remotePort;             // 0x18
-    int reserved[9];
-};
-
-struct sceInetInfo {
-    int unknown0[4];
-    sceInetAddress localAddress;    // 0x10
-    int localPort;              // 0x20
-    int unknown24[10];
-};
 
 extern "C" {
 void *malloc(unsigned int size);
@@ -139,7 +103,7 @@ int usocket_create_internal(usocket_t **out, int type, int id)
         result = -2;
         goto done;
     }
-    socket->magic = *(const usocket_magic *)"SOCKET";
+    socket->magic = *(const magic_t *)"SOCKET";
     socket->type = type;
     socket->f9 = 0;
     socket->flags = 0;
@@ -178,7 +142,7 @@ int usocket_create(usocket_t **out, int type, ipaddress_t *local, const ipaddres
 
 void usocket_destroy(usocket_t *socket)
 {
-    socket->magic = *(const usocket_magic *)"NULL";
+    socket->magic = *(const magic_t *)"NULL";
     VIFreeUSocketEx(socket);
     if (socket->id != -1) {
         sceInetClose(cd_0118E740, net_buf, socket->id, -1);

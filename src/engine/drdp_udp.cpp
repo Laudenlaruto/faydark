@@ -1,4 +1,5 @@
-// srs/drdp: a packet that came over UDP. The structures are partial.
+// srs/drdp: a packet that came over UDP.
+#include "drdptypes.h"
 #include "drdp.h"
 
 struct FILE;
@@ -6,25 +7,6 @@ struct route_t;
 struct message_t;
 struct vtree_t;
 struct bandwidth_t;
-
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int error;                  // 0x0C
-    int readOnly;               // 0x10
-    int swap;                   // 0x14
-};
-
-struct segment_header_t {
-    unsigned int flags;         // 0x00
-    int size;                   // 0x04
-    unsigned int dst_instance;  // 0x08
-    unsigned int src_instance;  // 0x0C
-    unsigned long route;        // 0x10
-    unsigned long src;          // 0x18
-    unsigned long dst;          // 0x20
-};
 
 extern "C" {
 void *memcpy(void *to, const void *from, unsigned int size);
@@ -103,11 +85,11 @@ static inline void drdp_route_terminate(drdp_t *drdp, drdp_addr_t *address, unsi
     unsigned long last;
     drdp_address_to_endpoint(address->ip, address->port, 0, &first);
     drdp_address_to_endpoint(address->ip, address->port, 0xFFFF, &last);
-    vtree_t *routes = (vtree_t *)drdp->routeList;
-    route_t *route = (route_t *)vtree_peek_first_in_range(routes, &first, &last);
+    vtree_t &routes = drdp->routes;
+    route_t *route = (route_t *)vtree_peek_first_in_range(&routes, &first, &last);
     while (route) {
         route_terminate(route, reason);
-        route = (route_t *)vtree_get_next_in_range(routes, &first, &last, route);
+        route = (route_t *)vtree_get_next_in_range(&routes, &first, &last, route);
     }
 }
 
@@ -142,7 +124,7 @@ int drdp_process_udp(drdp_t *drdp, const void *data, int size)
     unsigned short number;
     unsigned short port;
 
-    bandwidth_recv((bandwidth_t *)drdp->bandwidth, drdp->f1A8, size + 22);
+    bandwidth_recv(&drdp->bandwidth, drdp->now, size + 22);
     buffer_init_read(&buffer, data, size, 1);
     buffer_readm_uns8(&buffer, address.ip, sizeof(address.ip));
     buffer_read_uns16(&buffer, &address.port);
@@ -170,7 +152,7 @@ int drdp_process_udp(drdp_t *drdp, const void *data, int size)
             char time[32];
             usystem_get_time_string(time);
             fprintf(drdp_get_log(drdp), "%s %s packet ignored, crc failure (%u bytes)", time, drdp_format_endpoint1(id), buffer.size);
-            route_t *route = (route_t *)vtree_lookup((vtree_t *)drdp->routeList, &id);
+            route_t *route = (route_t *)vtree_lookup(&drdp->routes, &id);
             if (route) {
                 for (connection_t *connection = route_get_first_connection(route); connection; connection = route_get_next_connection(route, connection)) {
                     if (drdp_is_hardware_endpoint(connection_get_dst(connection))) {
@@ -196,7 +178,7 @@ int drdp_process_udp(drdp_t *drdp, const void *data, int size)
     }
 
     if (!buffer_bytes_remaining(&buffer)) {
-        route_t *route = (route_t *)vtree_lookup((vtree_t *)drdp->routeList, &id);
+        route_t *route = (route_t *)vtree_lookup(&drdp->routes, &id);
         if (route)
             route_terminate(route, 15);
         return 0;
@@ -213,7 +195,7 @@ int drdp_process_udp(drdp_t *drdp, const void *data, int size)
     int pos = buffer.pos;
     while (buffer_bytes_remaining(&buffer)) {
         segment_header_t header;
-        buffer_read_segment_header(&buffer, &header, id, endpoint_get_id(drdp->f1F0));
+        buffer_read_segment_header(&buffer, &header, id, endpoint_get_id(drdp->self));
         buffer_skip(&buffer, header.size);
         if (buffer.error)
             return -1;
@@ -230,7 +212,7 @@ int drdp_process_udp(drdp_t *drdp, const void *data, int size)
         if (result)
             return result;
     }
-    route_t *route = (route_t *)vtree_lookup((vtree_t *)drdp->routeList, &id);
+    route_t *route = (route_t *)vtree_lookup(&drdp->routes, &id);
     if (route)
         route_record_arrival(route, size - 6);
     return 0;

@@ -1,297 +1,12 @@
-// VISpellEventDriver and VISpellEffectDriver: what a spell's events start and stop. The classes are partial.
-#include "vimath.h"
-#include "vicolor.h"
-#include "vilist.h"
+// VISpellEventDriver and VISpellEffectDriver: what a spell's events start and stop.
+#define VISPELLACTIVEEVENT_INLINE
+#include "vispelleffect.h"
+#include "vicameraeffect.h"
+#include "vilightning.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
 
 extern "C" int VIHashResourceID(const char *name);
-inline void *operator new(unsigned int, void *place) throw() { return place; }
-
-enum VIPlaybackType { VIPLAYBACK_LOOP, VIPLAYBACK_ONCE };
-enum VICSpriteAnimID {};
-enum VICSpriteNodeID {};
-enum VICSpriteAttachSlot { VICSPRITE_SLOT_0, VICSPRITE_SLOT_1 };
-enum { VISPRITE_SIMPLE = 1, VISPRITE_HSPRITE = 4, VISPRITE_CSPRITE = 5 };
-
-class VIScene;
-
-class VISprite {
-public:
-    int unknown0[13];
-    int type;                   // 0x34
-};
-
-class VIHSprite : public VISprite {
-public:
-    int FindTrigger(int name, int &trigger);
-    int ResetTrigger(int trigger);
-    int EraseAllPlay(VIScene &scene);
-    int AddPlay(int animation, VIPlaybackType type, VIScene &scene);
-    int AddPlay(int animation, VIScene &scene);
-    int GetFirstAttach() const;
-    int GetAttachSprite(int attach) const;
-    int GetAttachNode(int attach) const;
-    int Attach(int sprite, int node, VIScene &scene);
-    int Detach(int attach, VIScene &scene);
-
-    int unknown38[83];
-    int animation;              // 0x184
-
-    int HasTripped(int trigger);
-};
-
-class VICSprite : public VIHSprite {
-public:
-    int IsActionComplete(int action);
-    int SetAction(VICSpriteAnimID action, VIScene &scene);
-    int SetAttackAction(VICSpriteAttachSlot slot, VIScene &scene);
-    int SetAttackAltAction(VICSpriteAttachSlot slot, VIScene &scene);
-    int SetWeaponTrail(int definition, VIColor32F &color);
-    int CalcSlotWorldTransform(VICSpriteNodeID node, int actor, VIScene &scene, VIMatrix44 &transform);
-};
-
-class VIDictionary;
-
-class VIMaterial {
-public:
-    VIColor32 GetLayerColor(int layer) const;
-    int SetLayerColor(int layer, const VIColor32 &color);
-};
-
-class VIRaster {
-public:
-    int CopyMaterialPal(int from, int hold);
-    VIMaterial *GetMaterialPalEntry(int palette, int index);
-};
-
-class VISimpleSprite : public VISprite {
-public:
-    int GetMaterialPal() const;
-    int SetMaterialPal(int palette, VIDictionary &dictionary, VIRaster &raster);
-};
-
-class VISoundSprite : public VISprite {
-public:
-    enum ATTENUATIONMODE { ATTENUATE_0, ATTENUATE_1, ATTENUATE_2 };
-
-    int EnablePan(bool enable);
-    int SetAttenuationMode(ATTENUATIONMODE mode);
-};
-
-class VIParticleDefinition;
-
-class VIParticleSystem {
-public:
-    VIParticleDefinition *ParticleDefinition(int index);
-};
-
-class VIParticleMotif {
-public:
-    unsigned int NameHash() const;
-};
-
-class VIMotifBlender {
-public:
-    VIMotifBlender();
-    ~VIMotifBlender();
-    VIParticleMotif *Motif();
-    float Factor() const;
-    void SetFactor(float factor);
-
-    int unknown0[7];
-};
-
-class VIParticleEmitter {
-public:
-    VIParticleEmitter();
-    ~VIParticleEmitter();
-    int Create(VIParticleSystem *system, VIParticleDefinition *definition);
-    int ParticleCount() const;
-    int LinkMotifBlender(unsigned int name, VIMotifBlender &blender);
-
-    int unknown0[248];
-};
-
-class VIScene {
-public:
-    long GetTime();
-    VISprite *Sprite(int index);
-    int CopySprite(int from, int hold);
-    VISprite *GetActorSpritePtr(int actor) const;
-    int GetActorTransform(int actor, VIMatrix44 &transform);
-    int CreateActor(const VIVect3 &at, const VIVect3 &rotation, float scale, int sprite);
-    int SetActorCollideable(int actor, int collideable);
-    int ReleaseActor(int actor);
-    int GetActorSprite(int actor) const;
-    int SetActorSprite(int actor, int sprite);
-
-    int unknown0[338];
-    VIParticleSystem particles; // 0x548
-    char unknown549[0x4B98 - 0x54C];
-    VIDictionary *dictionary;   // 0x4B98
-    VIRaster *raster;           // 0x4B9C
-};
-
-class VICameraEffect {
-public:
-    enum SPEED { SPEED_0, SPEED_1, SPEED_2, SPEED_3 };
-
-    int Reset();
-    int Shake(SPEED speed, float amount);
-    int ShakeTerp(float from, float to);
-};
-
-struct VISpellEvent {
-    int type;                   // 0x00
-    int id;                     // 0x04: or flags
-    int value;                  // 0x08
-    int flags;                  // 0x0C
-    int f10;
-    float scale;                // 0x14
-    float f18;
-    float f1C;
-    int unknown20[3];
-};
-
-class VISpellActiveEvent : public VILNode {
-public:
-    VISpellActiveEvent(VISpellEvent *event, VIScene *scene);
-    ~VISpellActiveEvent()
-    {
-        if (actor != -1)
-            scene->ReleaseActor(actor);
-        if (secondActor != -1)
-            scene->ReleaseActor(secondActor);
-        delete emitter;
-        delete secondEmitter;
-        delete blender;
-    }
-    int ParticleCount() const
-    {
-        int count = 0;
-        if (emitter)
-            count = emitter->ParticleCount();
-        if (secondEmitter)
-            count += secondEmitter->ParticleCount();
-        return count;
-    }
-
-    VIScene *scene;             // 0x10
-    VIVect3 f14;
-    VIVect3 f20;
-    VIVect3 f2C[2];
-    VIVect3 f44[2];
-    VIVect3 f5C[2];
-    VISpellEvent *event;        // 0x74
-    VIParticleEmitter *emitter; // 0x78
-    VIParticleEmitter *secondEmitter;   // 0x7C
-    VIMotifBlender *blender;    // 0x80
-    int attractor;              // 0x84
-    float attraction;           // 0x88
-    int actor;                  // 0x8C: -1 for none
-    int secondActor;            // 0x90
-    int unknown94[2];
-    float fade;                 // 0x9C
-    float fA0;
-    int unknownA4[3];
-    long startTime;             // 0xB0
-};
-
-struct VISpellEventList {
-    int unknown0;
-    int count;                  // 0x04
-    VISpellEvent *events;       // 0x08
-};
-
-struct VISpellEffect {
-    int unknown0[6];
-    VISpellEventList targetEvents;      // 0x18
-    VISpellEventList otherEvents;       // 0x24
-};
-
-class VISpellEffectDriver;
-
-class VILightning {
-public:
-    ~VILightning();
-};
-
-class VISpellEventDriver : public VILNode {
-public:
-    VISpellEventDriver(VISpellEffectDriver *effect, VISpellEventList *list, int target, VIScene *scene);
-    ~VISpellEventDriver();
-    int NewSetAction(VISpellEvent *event);
-    int NewPlayAttack(VISpellEvent *event);
-    int NewFadeSprite(VISpellEvent *event);
-    int ProcessFadeSprite(VISpellActiveEvent *active);
-    int NewShakeCamera(VISpellEvent *event);
-    int NewCreateEmitter(VISpellEvent *event);
-    int NewCreateSound(VISpellEvent *event);
-    int NewDestroySound(VISpellEvent *event);
-    int NewCreateSprite(VISpellEvent *event);
-    int NewDestroySprite(VISpellEvent *event);
-    int NewSetEmitterMotif(VISpellEvent *event);
-    int NewWait(VISpellEvent *event);
-    int NewSetEmitterAttractor(VISpellEvent *event);
-    int NewDestroyEmitter(VISpellEvent *event);
-    int NewPlayTargetProjectile(VISpellEvent *event);
-    int NewVibrateController(VISpellEvent *event);
-    int NewPlayTargetInstant(VISpellEvent *event);
-    int NewPlayTargetLightning(VISpellEvent *event);
-    int ProcessCreateEmitter(VISpellActiveEvent *active, bool first);
-    int ProcessCreateSound(VISpellActiveEvent *active, bool first);
-    int ProcessCreateSprite(VISpellActiveEvent *active, bool first);
-    int ProcessSetEmitterMotif(VISpellActiveEvent *active);
-    int ProcessInactiveEvents();
-    int ProcessProjectileEvent();
-    int ProcessLightningEvent();
-    int ProcessWaitEvent();
-    int Process();
-    int ParticleCount() const;
-    VISpellActiveEvent *FindCreateEmitter(int id);
-    VISpellActiveEvent *FindCreateSound(int id);
-    VISpellActiveEvent *FindCreateSprite(int id);
-    VISpellActiveEvent *FindSetEmitterMotif(int id, unsigned int name);
-    int GetNodeTransform(int actor, VICSpriteNodeID node, VIMatrix44 &transform);
-
-    VISpellEffectDriver *effect;    // 0x10
-    VIScene *scene;             // 0x14
-    int target;                 // 0x18
-    int nextEvent;              // 0x1C
-    VISpellActiveEvent *wait;    // 0x20
-    VISpellActiveEvent *projectile;   // 0x24
-    VILightning *f28;
-    VILightning *f2C;
-    VISpellActiveEvent *lightning;  // 0x30
-    int action;                 // 0x34
-    int triggers[4];            // 0x38
-    VISpellEventList *events;   // 0x48
-    VILList active;             // 0x4C
-    VILList inactive;           // 0x58
-};
-
-class VISpellEffectDriver {
-public:
-    void Destroy();
-    void NotifyActorWasDestroyed(int actor);
-    VISpellEventDriver *AddSpellEventDriver(VISpellEventList *list, int target);
-
-    VISpellEffect *effect;      // 0x00
-    VIScene *scene;             // 0x04
-    int caster;                 // 0x08
-    int target;                 // 0x0C
-    int numTargets;             // 0x10
-    int targets[8];             // 0x14
-    int unknown34;
-    long startTime;             // 0x38
-    int castTime;               // 0x40
-    int hitTime;                // 0x44
-    VILList drivers;            // 0x48
-    void (*vibrate)(unsigned char, unsigned char, int, void *); // 0x54
-    void *vibrateData;          // 0x58
-    VICameraEffect *camera;     // 0x5C
-    int player;                 // 0x60
-    int shaken;                 // 0x64
-};
 
 VISpellActiveEvent::VISpellActiveEvent(VISpellEvent *e, VIScene *s)
 {
@@ -362,16 +77,16 @@ int VISpellEventDriver::NewPlayAttack(VISpellEvent *event)
         }
         switch (event->id) {
         case 0:
-            action = sprite->SetAttackAction(VICSPRITE_SLOT_0, *scene);
+            action = sprite->SetAttackAction((VICSpriteAttachSlot)0, *scene);
             break;
         case 1:
-            action = sprite->SetAttackAction(VICSPRITE_SLOT_1, *scene);
+            action = sprite->SetAttackAction((VICSpriteAttachSlot)1, *scene);
             break;
         case 2:
-            action = sprite->SetAttackAltAction(VICSPRITE_SLOT_0, *scene);
+            action = sprite->SetAttackAltAction((VICSpriteAttachSlot)0, *scene);
             break;
         case 3:
-            action = sprite->SetAttackAltAction(VICSPRITE_SLOT_1, *scene);
+            action = sprite->SetAttackAltAction((VICSpriteAttachSlot)1, *scene);
             break;
         }
         VIColor32F color(event->scale, event->f18, event->f1C, 1.0f);
@@ -466,7 +181,7 @@ int VISpellEventDriver::NewCreateSound(VISpellEvent *event)
 VISpellActiveEvent *VISpellEventDriver::FindCreateEmitter(int id)
 {
     for (VISpellActiveEvent *node = (VISpellActiveEvent *)active.head; node->next; node = (VISpellActiveEvent *)node->next) {
-        if (node->event->id == id && node->event->type == 3)
+        if (node->event->id == id && node->event->type == SPELLEVENT_CREATEEMITTER)
             return node;
     }
     return 0;
@@ -475,7 +190,7 @@ VISpellActiveEvent *VISpellEventDriver::FindCreateEmitter(int id)
 VISpellActiveEvent *VISpellEventDriver::FindCreateSound(int id)
 {
     for (VISpellActiveEvent *node = (VISpellActiveEvent *)active.head; node->next; node = (VISpellActiveEvent *)node->next) {
-        if (node->event->id == id && node->event->type == 11)
+        if (node->event->id == id && node->event->type == SPELLEVENT_CREATESOUND)
             return node;
     }
     return 0;
@@ -484,7 +199,7 @@ VISpellActiveEvent *VISpellEventDriver::FindCreateSound(int id)
 VISpellActiveEvent *VISpellEventDriver::FindCreateSprite(int id)
 {
     for (VISpellActiveEvent *node = (VISpellActiveEvent *)active.head; node->next; node = (VISpellActiveEvent *)node->next) {
-        if (node->event->id == id && node->event->type == 9)
+        if (node->event->id == id && node->event->type == SPELLEVENT_CREATESPRITE)
             return node;
     }
     return 0;
@@ -576,7 +291,7 @@ int VISpellEventDriver::ProcessFadeSprite(VISpellActiveEvent *active)
 VISpellActiveEvent *VISpellEventDriver::FindSetEmitterMotif(int id, unsigned int name)
 {
     for (VISpellActiveEvent *node = (VISpellActiveEvent *)active.head; node->next; node = (VISpellActiveEvent *)node->next) {
-        if (node->event->type == 6 && node->event->id == id && node->blender->Motif()->NameHash() == name)
+        if (node->event->type == SPELLEVENT_SETMOTIF && node->event->id == id && node->blender->Motif()->NameHash() == name)
             return node;
     }
     return 0;
@@ -744,7 +459,7 @@ int VISpellEventDriver::ProcessInactiveEvents()
         next = node->next;
         VISpellActiveEvent *event = (VISpellActiveEvent *)node;
         if (event->emitter && event->emitter->ParticleCount() > 0) {
-            if (event->event->type == 3)
+            if (event->event->type == SPELLEVENT_CREATEEMITTER)
                 ProcessCreateEmitter(event, false);
         } else {
             event->Remove();
@@ -903,19 +618,19 @@ int VISpellEventDriver::Process()
     while (node->next) {
         VISpellActiveEvent *following = (VISpellActiveEvent *)node->next;
         switch (node->event->type) {
-        case 3:
+        case SPELLEVENT_CREATEEMITTER:
             ProcessCreateEmitter(node, true);
             break;
-        case 11:
+        case SPELLEVENT_CREATESOUND:
             ProcessCreateSound(node, true);
             break;
-        case 9:
+        case SPELLEVENT_CREATESPRITE:
             ProcessCreateSprite(node, true);
             break;
-        case 6:
+        case SPELLEVENT_SETMOTIF:
             ProcessSetEmitterMotif(node);
             break;
-        case 14:
+        case SPELLEVENT_FADESPRITE:
             ProcessFadeSprite(node);
             break;
         }
@@ -924,55 +639,55 @@ int VISpellEventDriver::Process()
     if (!wait && nextEvent < events->count) {
         VISpellEvent *event = &events->events[nextEvent];
         switch (event->type) {
-        case 1:
+        case SPELLEVENT_WAIT:
             NewWait(event);
             break;
-        case 2:
+        case SPELLEVENT_SETACTION:
             NewSetAction(event);
             break;
-        case 3:
+        case SPELLEVENT_CREATEEMITTER:
             NewCreateEmitter(event);
             break;
-        case 6:
+        case SPELLEVENT_SETMOTIF:
             NewSetEmitterMotif(event);
             break;
-        case 5:
+        case SPELLEVENT_SETATTRACTOR:
             NewSetEmitterAttractor(event);
             break;
-        case 4:
+        case SPELLEVENT_DESTROYEMITTER:
             NewDestroyEmitter(event);
             break;
-        case 7:
+        case SPELLEVENT_TARGETINSTANT:
             NewPlayTargetInstant(event);
             break;
-        case 8:
+        case SPELLEVENT_TARGETPROJECTILE:
             NewPlayTargetProjectile(event);
             break;
-        case 11:
+        case SPELLEVENT_CREATESOUND:
             NewCreateSound(event);
             break;
-        case 12:
+        case SPELLEVENT_DESTROYSOUND:
             NewDestroySound(event);
             break;
-        case 9:
+        case SPELLEVENT_CREATESPRITE:
             NewCreateSprite(event);
             break;
-        case 10:
+        case SPELLEVENT_DESTROYSPRITE:
             NewDestroySprite(event);
             break;
-        case 13:
+        case SPELLEVENT_TARGETLIGHTNING:
             NewPlayTargetLightning(event);
             break;
-        case 14:
+        case SPELLEVENT_FADESPRITE:
             NewFadeSprite(event);
             break;
-        case 15:
+        case SPELLEVENT_PLAYATTACK:
             NewPlayAttack(event);
             break;
-        case 16:
+        case SPELLEVENT_VIBRATE:
             NewVibrateController(event);
             break;
-        case 17:
+        case SPELLEVENT_SHAKECAMERA:
             NewShakeCamera(event);
             break;
         }

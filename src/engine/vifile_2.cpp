@@ -1,4 +1,4 @@
-// Small accessors of srs/VIFile_2. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VIFile_2.
 #include "vifile.h"
 
 long VIFile::Tell()

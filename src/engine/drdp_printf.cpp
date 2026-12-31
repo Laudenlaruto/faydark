@@ -1,13 +1,8 @@
-// srs/drdp: printing about a connection. The structure is partial: only the members these functions touch.
+// srs/drdp: printing about a connection.
+#include "connection.h"
 #include "../stdarg.h"
 
 struct FILE;
-
-class connection_t {
-public:
-    char pad0[0x1120];
-    unsigned short flags;       // 0x1120
-};
 
 extern "C" {
 int fprintf(FILE *, const char *, ...);

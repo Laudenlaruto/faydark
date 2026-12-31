@@ -1,20 +1,7 @@
 // srs/vlist: doubly linked lists whose nodes lie inside the items, `link` bytes from their start.
-
-struct vlink_t {
-    vlink_t *next;              // 0x00
-    vlink_t *previous;          // 0x04
-};
+#include "drdptypes.h"
 
 typedef int (*vcompare_t)(const void *, const void *);
-
-struct vlist_t {
-    vlink_t *head;              // 0x00
-    vlink_t *tail;              // 0x04
-    int size;                   // 0x08
-    int link;                   // 0x0C
-    vcompare_t compare;         // 0x10
-    int key;                    // 0x14: from the node
-};
 
 void *vlist_lookup(const vlist_t *list, void *key);
 void *vlist_remove(vlist_t *list, void *item);

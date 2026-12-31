@@ -1,20 +1,5 @@
 // srs/VIScene.
-
-#include "vimath.h"
-
-struct VIActor {
-    char unknown0[0x40];
-    int flags;
-    VIVect3 location;
-    VIVect3 hpr;
-};
-
-class VIScene {
-public:
-    int SetActorLocation(int actor, const VIVect3 &location);
-    int SetActorHPR(int actor, const VIVect3 &hpr);
-    int UpdateActor(int actor);
-};
+#include "viscene.h"
 
 int VIScene::SetActorLocation(int actor, const VIVect3 &location)
 {
@@ -24,6 +9,6 @@ int VIScene::SetActorLocation(int actor, const VIVect3 &location)
 
 int VIScene::SetActorHPR(int actor, const VIVect3 &hpr)
 {
-    ((VIActor *)actor)->hpr = hpr;
+    ((VIActor *)actor)->rotation = hpr;
     return UpdateActor(actor) < 0 ? -1 : 0;
 }

@@ -1,17 +1,10 @@
 // StringConv: a number as text.
-#include "basicstring.h"
+#include "stringconv.h"
 
 extern "C" {
 double log10(double x);
 int snprintf(char *to, unsigned int size, const char *format, ...);
 }
-
-class StringConv {
-public:
-    StringConv(int number);
-
-    String text;
-};
 
 StringConv::StringConv(int number)
 {

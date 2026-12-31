@@ -1,10 +1,4 @@
-// srs/vset: a set of fixed-size keys kept in a vtree.
-class vtree_t {
-public:
-
-    char pad0[0x8 - 0x0];
-    int size;
-};
+#include "drdptypes.h"
 
 class vset_t;
 
@@ -43,10 +37,10 @@ int vset_add(vset_t *a0, const void *a1)
     if (vtree_lookup(t, a1)) {
         r = 0;
     } else {
-        void *p = malloc(t->size + 0x10);
+        void *p = malloc(t->link + 0x10);
         r = -2;
         if (p) {
-            memcpy(p, a1, t->size);
+            memcpy(p, a1, t->link);
             vtree_insert(t, p);
             r = 0;
         }
@@ -71,7 +65,7 @@ int vset_remove_first(vset_t *set, void *key)
     void *item = vtree_remove_first(tree);
     if (!item)
         return -1;
-    memcpy(key, item, tree->size);
+    memcpy(key, item, tree->link);
     free(item);
     return 0;
 }

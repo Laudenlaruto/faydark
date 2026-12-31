@@ -1,4 +1,4 @@
-#include "viparticleemitter.h"
+#include "viparticlesystem.h"
 
 extern "C" void sceVu0CopyMatrix(void *dst, const void *src);
 

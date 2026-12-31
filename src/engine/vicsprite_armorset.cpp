@@ -1,16 +1,7 @@
 // VICSprite::SetArmorSet.
+#include "vicsprite.h"
 
 class VIScene;
-
-enum VICSpriteArmorSlot { VICSpriteArmorSlot0 };
-enum VICSpriteArmorSet { VICSpriteArmorSet0 };
-enum VICSpriteTint { VICSpriteTint0 };
-
-class VICSprite {
-public:
-    int SetArmorSet(VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene);
-    int SetArmorSlot(VICSpriteArmorSlot slot, VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene);
-};
 
 int VICSprite::SetArmorSet(VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene)
 {

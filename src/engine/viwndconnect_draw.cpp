@@ -1,6 +1,7 @@
 // VIWndConnect: the window that brings the network up. The classes are partial.
 #include "viwndconnect.h"
 #include "vitimer.h"
+#include "vinetconfig.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -19,12 +20,6 @@ struct ezNetCnfProperties {
     char unknown0[0x800];
     char phone[3][0x100];       // 0x800
     char unknownB00[0x1340 - 0xB00];
-};
-
-struct ezNetCtlStatus {
-    int unknown0[3];
-    int state;                  // 0x0C
-    char message[256];          // 0x10
 };
 
 extern "C" {

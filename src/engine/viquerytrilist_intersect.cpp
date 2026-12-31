@@ -1,33 +1,6 @@
-// VIQueryTriList::Intersect: the part of a triangle that lies in the volume, as triangles. The classes are partial.
+// VIQueryTriList::Intersect: the part of a triangle that lies in the volume, as triangles.
 #define VIPLANE_CTOR
-#include "vimath.h"
-
-struct VIQueryTri {
-    int material;               // 0x00
-    VIVect3 a;                  // 0x04
-    VIVect3 b;                  // 0x10
-    VIVect3 c;                  // 0x1C
-};
-
-class VIClipper {
-public:
-    int Clip(int numCorners, VIVect3 *corners, int numPlanes, VIPlane *planes, int &count, VIVect3 **out);
-
-    int unknown0[4];
-};
-
-class VIQueryTriList {
-public:
-    int Intersect(int material, const VIVect3 &a, const VIVect3 &b, const VIVect3 &c);
-
-    int count;                  // 0x00
-    int capacity;               // 0x04
-    VIQueryTri *triangles;      // 0x08
-    VIClipper clipper;          // 0x0C
-    VIVect3 direction;          // 0x1C
-    float minimum;              // 0x28: the cosine of the largest angle
-    VIPlane planes[6];          // 0x2C
-};
+#include "viquerytrilist.h"
 
 static inline float dot(const VIVect3 &a, const VIVect3 &b)
 {

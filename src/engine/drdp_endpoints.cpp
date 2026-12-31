@@ -1,47 +1,5 @@
-// srs/drdp: looking after endpoints and leaders. The structures are partial.
-
-class drdp_t;
-class endpoint_t;
-class connection_t;
-struct route_t;
-struct message_t;
-struct vtree_t;
-struct vlist_t;
-
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-};
-
-struct leader_t {
-    char pad0[0x10];
-    unsigned long block;        // 0x10
-    connection_t *connection;   // 0x18
-    char pad1C[4];
-};
-
-class drdp_t {
-public:
-    char magic[4];
-    char pad4[0x14 - 4];
-    char endpoints[0x98 - 0x14];    // 0x14
-    char leaders[0xBC - 0x98];      // 0x98
-    char connections[0x1F8 - 0xBC]; // 0xBC
-    void (*leaderAdded)(drdp_t *, connection_t *);  // 0x1F8
-};
-
-class endpoint_t {
-public:
-    char magic[4];
-    char pad4[0x14 - 4];
-    drdp_t *drdp;                   // 0x14
-    char pad18[0x20 - 0x18];
-    unsigned long id;               // 0x20
-    char pad28[0x30 - 0x28];
-    char connections[0x54 - 0x30];  // 0x30
-    char arrivals[0x20];            // 0x54
-};
+// srs/drdp: looking after endpoints and leaders.
+#include "drdptypes.h"
 
 extern "C" {
 void *malloc(unsigned int size);
@@ -105,8 +63,8 @@ void drdp_close_connections_to_endpoint(drdp_t *drdp, unsigned long id)
 {
     drdp_format_endpoint1(id);
     connection_t *next;
-    for (connection_t *connection = (connection_t *)vtree_peek_first_in_range((vtree_t *)drdp->connections, &id, &id); connection; connection = next) {
-        next = (connection_t *)vtree_get_next_in_range((vtree_t *)drdp->connections, &id, &id, connection);
+    for (connection_t *connection = (connection_t *)vtree_peek_first_in_range(&drdp->connections, &id, &id); connection; connection = next) {
+        next = (connection_t *)vtree_get_next_in_range(&drdp->connections, &id, &id, connection);
         _endpoint_connection_destroy(connection, "../drdp/drdp.cpp", 1950);
     }
 }
@@ -115,7 +73,7 @@ void drdp_reconcile_local_endpoints(drdp_t *drdp, endpoint_t *endpoint)
 {
     connection_t *connection;
     unsigned long id = endpoint_get_id(endpoint);
-    while ((connection = (connection_t *)vtree_peek_first_in_range((vtree_t *)drdp->connections, &id, &id)))
+    while ((connection = (connection_t *)vtree_peek_first_in_range(&drdp->connections, &id, &id)))
         endpoint_reconcile_connections(connection_get_endpoint(connection), connection, endpoint);
 }
 
@@ -124,18 +82,18 @@ int drdp_leader_add_internal(drdp_t *drdp, unsigned long block, connection_t *co
     leader_t *leader = (leader_t *)malloc(sizeof(leader_t));
     if (!leader)
         return -2;
-    leader->block = block;
+    leader->id = block;
     leader->connection = connection;
     if (connection)
-        drdp->leaderAdded(drdp, connection);
-    vtree_insert((vtree_t *)drdp->leaders, leader);
+        drdp->leaderSetCallback(drdp, connection);
+    vtree_insert(&drdp->leaders, leader);
     return 0;
 }
 
 void drdp_handle_block_received(drdp_t *drdp, unsigned long id, unsigned long block)
 {
-    for (leader_t *leader = (leader_t *)vtree_peek_first((vtree_t *)drdp->leaders); leader; leader = (leader_t *)vtree_get_next((vtree_t *)drdp->leaders, leader)) {
-        if (block != leader->block)
+    for (leader_t *leader = (leader_t *)vtree_peek_first(&drdp->leaders); leader; leader = (leader_t *)vtree_get_next(&drdp->leaders, leader)) {
+        if (block != leader->id)
             connection_send_uns8_uns64_uns64(leader->connection, 35, id, block);
     }
 }
@@ -143,10 +101,10 @@ void drdp_handle_block_received(drdp_t *drdp, unsigned long id, unsigned long bl
 int endpoint_connection_get_arrival_count(connection_t *connection)
 {
     int count = 0;
-    vlist_t *arrivals = (vlist_t *)connection_get_endpoint(connection)->arrivals;
+    vlist_t &arrivals = connection_get_endpoint(connection)->arrivals;
     message_t *next;
-    for (message_t *message = (message_t *)vlist_peek_head(arrivals); message; message = next) {
-        next = (message_t *)vlist_get_next(arrivals, message);
+    for (message_t *message = (message_t *)vlist_peek_head(&arrivals); message; message = next) {
+        next = (message_t *)vlist_get_next(&arrivals, message);
         if (message_get_connection(message) == connection)
             count++;
     }
@@ -155,7 +113,7 @@ int endpoint_connection_get_arrival_count(connection_t *connection)
 
 inline int endpoint_is_valid(const endpoint_t *endpoint)
 {
-    int valid = memcmp(endpoint->magic, "ENDPOINT", 4) == 0;
+    int valid = memcmp(&endpoint->magic, "ENDPOINT", 4) == 0;
     if (valid)
         valid = drdp_has_endpoint(endpoint->drdp, endpoint) != 0;
     return valid;
@@ -166,23 +124,23 @@ int endpoint_has_connection(const endpoint_t *endpoint, const connection_t *conn
     unsigned long id = connection_get_dst(connection);
     int found = endpoint_is_valid(endpoint);
     if (found)
-        found = connection == vtree_lookup((const vtree_t *)endpoint->connections, &id);
+        found = connection == vtree_lookup(&endpoint->connections, &id);
     return found;
 }
 
 void endpoint_free_arrivals(endpoint_t *endpoint, buffer_t *buffer)
 {
     message_t *message;
-    while ((message = (message_t *)vlist_peek_head((vlist_t *)endpoint->arrivals))) {
+    while ((message = (message_t *)vlist_peek_head(&endpoint->arrivals))) {
         drdp_arrival_remove(endpoint->drdp, message);
-        vlist_remove((vlist_t *)endpoint->arrivals, message);
+        vlist_remove(&endpoint->arrivals, message);
         message_destroy_buffer(message, buffer);
     }
 }
 
 connection_t *endpoint_find_connection(endpoint_t *endpoint, unsigned long id)
 {
-    connection_t *connection = (connection_t *)vtree_lookup((vtree_t *)endpoint->connections, &id);
+    connection_t *connection = (connection_t *)vtree_lookup(&endpoint->connections, &id);
     if (!connection)
         return 0;
     if (drdp_is_software_endpoint(endpoint->id) && drdp_is_software_endpoint(id))
@@ -193,8 +151,8 @@ connection_t *endpoint_find_connection(endpoint_t *endpoint, unsigned long id)
 int drdp_has_endpoint(const drdp_t *drdp, const endpoint_t *endpoint)
 {
     unsigned long id = endpoint_get_id(endpoint);
-    int found = memcmp(drdp->magic, "DRDP", 4) == 0;
+    int found = memcmp(&drdp->magic, "DRDP", 4) == 0;
     if (found)
-        found = endpoint == vtree_lookup((const vtree_t *)drdp->endpoints, &id);
+        found = endpoint == vtree_lookup(&drdp->endpoints, &id);
     return found;
 }

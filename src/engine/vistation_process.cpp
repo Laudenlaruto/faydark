@@ -1,125 +1,18 @@
-// VIStation::Process: one picture of the game's menus. The classes are partial.
+// VIStation::Process: one picture of the game's menus.
 #define VIVECT3_COPY
-#include "vimath.h"
+#include "vistation.h"
 #include "vitimer.h"
-#include "vifader.h"
 
 extern "C" char *strcpy(char *to, const char *from);
-
-class VIRaster {
-public:
-    int BeginScene();
-    int EndScene();
-
-    char unknown0[0x4C60];
-};
-
-class VICamera {
-public:
-    int Init(VIRaster &raster, const VIVect3 &place, const VIVect3 &direction, float angle, float ratio, float nearest, float farthest);
-    int operator()(VIVect3 &direction, VIVect3 &place);
-
-    char unknown0[0x1F0];
-};
-
-class VISoundDevice {
-public:
-    int Process();
-
-    char unknown0[0x1188];
-};
-
-class VIScene {
-public:
-    int SetTime(long time);
-    int Render(VICamera &camera);
-
-    char unknown0[0xB448 - 0x6830];
-};
-
-struct VIConsolePad {
-    int data[21];
-};
-
-class VIPad {
-public:
-    int Read(VIConsolePad &pad);
-
-    char unknown0[0x60];
-};
-
-class VIWnd {
-public:
-    void SetFocus(VIWnd *child, bool now);
-    void RemoveChild(VIWnd *child);
-    int IsVisible() const { return visible; }
-    void Hide() { visible = 0; }
-
-    int unknown0[7];
-    int visible;                // 0x1C
-    int unknown20;
-};
-
-class VIWindowManager : public VIWnd {
-public:
-    void Update();
-
-    char unknown24[0x84 - 0x24];
-    VIWnd *root;                // 0x84
-};
-
-class VIWndGenericRenderer : public VIWnd {
-public:
-    const char *User() const { return user; }
-    const char *Password() const { return password; }
-    int Result() const { return result; }
-
-    char unknown24[0x444 - 0x24];
-    char user[0x40];            // 0x444
-    char password[0x40];        // 0x484
-    char unknown4C4[0x578 - 0x4C4];
-    int result;                 // 0x578
-    char unknown57C[0x15408 - 0xBD9C];
-};
-
-class VIStation {
-public:
-    int Process();
-
-    int mode;                   // 0x00000
-    char host[0x400];           // 0x00004
-    char user[0x100];           // 0x00404
-    char password[0x100];       // 0x00504
-    int unknown604[3];
-    VIRaster raster;            // 0x00610
-    char unknown5270[0x54A0 - 0x5270];
-    VICamera camera;            // 0x054A0
-    char unknown5690[0x18];
-    VISoundDevice sound;        // 0x056A8
-    VIScene scene;              // 0x06830
-    VIFader fader;              // 0x0B448
-    int running;                // 0x0B468
-    int unknownB46C;
-    VIPad pad;                  // 0x0B470
-    char unknownB4D0[0xB6E8 - 0xB4D0];
-    VIConsolePad buttons;       // 0x0B6E8
-    VIConsolePad lastButtons;   // 0x0B73C
-    char unknownB790[8];
-    VIWindowManager windows;    // 0x0B798
-    VIWndGenericRenderer renderer;  // 0x0B820
-    VIWnd eula;                 // 0x15408
-    char unknown1542C[0x17A30 - 0x1542C];
-    int eulaDone;               // 0x17A30
-};
 
 int VIStation::Process()
 {
     static int mActiveTries;
     int goOn = 1;
     int result = 0;
-    if (eulaDone && eula.IsVisible()) {
-        eula.Hide();
-        windows.root = &renderer;
+    if (eulaDone && eula.GetVisible()) {
+        eula.SetVisible(false);
+        current = &renderer;
         windows.SetFocus(&renderer, true);
         renderer.RemoveChild(&eula);
     }
@@ -142,21 +35,21 @@ int VIStation::Process()
     fader.Update();
     raster.EndScene();
     if (!running && fader.Amount() == 1.0f) {
-        windows.root = 0;
+        current = 0;
         windows.SetFocus(0, true);
         goOn = 0;
     }
     if (!running) {
         if (++mActiveTries >= 16) {
-            windows.root = 0;
+            current = 0;
             windows.SetFocus(0, true);
             goOn = 0;
         }
     }
     if (!goOn) {
-        strcpy(user, renderer.User());
-        strcpy(password, renderer.Password());
-        result = renderer.Result();
+        strcpy(user, renderer.GetStationName());
+        strcpy(password, renderer.GetPassword());
+        result = renderer.GetReturnCode();
     }
     return result;
 }

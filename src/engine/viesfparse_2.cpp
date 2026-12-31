@@ -1,13 +1,5 @@
 // srs/VIESFParse.
-#include "viobjfile.h"
-
-class VIESFParse {
-public:
-    int ParseActor();
-    int ParseActorObj();
-    char unknown0[0x24];
-    VIObjFile *file;
-};
+#include "viesfparse.h"
 
 int VIESFParse::ParseActor()
 {

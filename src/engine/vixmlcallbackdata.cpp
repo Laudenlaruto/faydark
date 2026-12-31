@@ -1,78 +1,47 @@
-// Small accessors of srs/VIXMLCallbackData. The classes are partial: only the members these functions touch.
-enum VIXMLCallbackType { VIXMLCallbackType_0 };
+// Small accessors of srs/VIXMLCallbackData.
+#include "vixmlhandler.h"
 
-struct VIXMLTag {
-    char unknown0[8];
-    const char *name;
-};
-
-class VIXMLCallbackData {
-public:
-    const char *GetTagName();
-    VIXMLCallbackType GetCallbackType();
-    char const *GetValue();
-    int GetXMLHandler();
-    void SetCallbackType(VIXMLCallbackType a0);
-    int GetClientData();
-    void SetValue(char const * a0);
-
-    VIXMLCallbackType f0;
-    int f4;
-    VIXMLTag *tag;
-    char const *fC;
-    int f10;
-};
-
-class VIXMLHandler {
-public:
-    void *GetClientData();
-    void SetClientData(void * a0);
-
-    char pad0[0x10 - 0x0];
-    void *f10;
-};
-
-int VIXMLCallbackData::GetXMLHandler()
+VIXMLHandler *VIXMLCallbackData::GetXMLHandler()
 {
-    return f10;
+    return handler;
 }
 
 void VIXMLCallbackData::SetCallbackType(VIXMLCallbackType a0)
 {
-    f0 = a0;
+    type = a0;
 }
 
-int VIXMLCallbackData::GetClientData()
+void *VIXMLCallbackData::GetClientData()
 {
-    return f4;
+    return context;
 }
 
 void VIXMLCallbackData::SetValue(char const * a0)
 {
-    fC = a0;
+    text = a0;
 }
 
 void VIXMLHandler::SetClientData(void * a0)
 {
-    f10 = a0;
+    context = a0;
 }
 
 VIXMLCallbackType VIXMLCallbackData::GetCallbackType()
 {
-    return f0;
+    return type;
 }
 
 char const *VIXMLCallbackData::GetValue()
 {
-    return fC;
+    return text;
 }
 
 void *VIXMLHandler::GetClientData()
 {
-    return f10;
+    return context;
 }
 
 const char *VIXMLCallbackData::GetTagName()
 {
-    return tag ? tag->name : 0;
+    return node ? node->name : 0;
 }

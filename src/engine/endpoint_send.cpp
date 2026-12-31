@@ -1,59 +1,5 @@
-// srs/endpoint: sending, and an endpoint that is packed up and unpacked again. The structures are partial.
-
-struct connection_t;
-struct message_t;
-struct route_t;
-struct drdp_t;
-
-struct vtree_t {
-    int f0[9];
-};
-
-struct vlist_t {
-    int f0[6];
-};
-
-struct close_set_t {
-    int f0[15];
-};
-
-struct endpoint_magic {
-    char text[4];
-};
-
-struct endpoint_t {
-    endpoint_magic magic;           // 0x00
-    char pad4[20 - 4];
-    drdp_t *drdp;                   // 0x14
-    void *app;                      // 0x18
-    unsigned long id;               // 0x20
-    unsigned int next_instance;     // 0x28
-    int flags;                      // 0x2C: 1 closed, 2 in step
-    vtree_t connections;            // 0x30
-    vlist_t arrivals;               // 0x54
-    close_set_t closed;             // 0x6C
-    int fA8;
-    unsigned int created;           // 0xAC
-};
-
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int error;                  // 0x0C
-    int readOnly;               // 0x10
-    int swap;                   // 0x14
-};
-
-struct segment_header_t {
-    unsigned int flags;         // 0x00
-    int size;                   // 0x04
-    unsigned int dst_instance;  // 0x08
-    unsigned int src_instance;  // 0x0C
-    unsigned long route;        // 0x10
-    unsigned long src;          // 0x18
-    unsigned long dst;          // 0x20
-};
+// srs/endpoint: sending, and an endpoint that is packed up and unpacked again.
+#include "drdptypes.h"
 
 typedef int (*compare_t)(const void *a, const void *b);
 
@@ -248,7 +194,7 @@ void endpoint_destroy_buffer(endpoint_t *endpoint, buffer_t *buffer)
             message_destroy_buffer(message, buffer);
         }
     }
-    endpoint->magic = *(const endpoint_magic *)"NULL";
+    endpoint->magic = *(const magic_t *)"NULL";
     free(endpoint);
 }
 

@@ -1,4 +1,5 @@
 // VIESFParse: the buffers of vertices as the first version of the files has them.
+#include "viesfparse.h"
 #include "esfparse.h"
 
 int VIESFParse::ParsePrimBufferObjV0()
@@ -16,7 +17,7 @@ int VIESFParse::ParsePrimBufferObjV0()
     file->Read(numVertices);
     file->Read(numStrips);
     file->Read(numMaterials);
-    index = raster->CreatePrimBuffer(permanent);
+    index = raster->CreatePrimBuffer(hold);
     if (index < 0)
         return -1;
     VIPrimBuffer *buffer = raster->PrimBuffer(index);
@@ -80,7 +81,7 @@ int VIESFParse::ParseSkinPrimBufferObjV0()
     file->Read(numVertices);
     file->Read(numStrips);
     file->Read(numMaterials);
-    index = raster->CreatePrimBuffer(permanent);
+    index = raster->CreatePrimBuffer(hold);
     if (index < 0)
         return -1;
     VIPrimBuffer *buffer = raster->PrimBuffer(index);

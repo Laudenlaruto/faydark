@@ -1,18 +1,7 @@
 // srs/VIWndCombo.
 
-class VIWidget {
-public:
-    int Selection() const;
-    void SetListSelection(int selection);
-};
-
-class VIWndCombo {
-public:
-    int Init(VIWidget *widget);
-    char unknown0[0x24];
-    int selection;
-    VIWidget *widget;
-};
+#include "viwidget.h"
+#include "viwndcombo.h"
 
 int VIWndCombo::Init(VIWidget *source)
 {

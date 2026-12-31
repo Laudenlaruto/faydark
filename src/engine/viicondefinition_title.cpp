@@ -1,4 +1,5 @@
-// VIIconDefinition: the title of a file on the memory card, in the characters of the console. The class is partial.
+// VIIconDefinition: the title of a file on the memory card, in the characters of the console.
+#include "viicondefinition.h"
 
 extern "C" {
 unsigned int strlen(const char *s);
@@ -8,19 +9,6 @@ char *strcpy(char *to, const char *from);
 // the code, and the character it stands for
 extern unsigned short sAsciiSpecial[33][2];
 extern unsigned short sAsciiTable[3][2];    // digits, capital and small letters
-
-class VIIconDefinition {
-public:
-    int SetTitle(const char *text);
-    unsigned short Ascii2Sjis(char c);
-    void AsciiString2Sjis(char *text, unsigned short *to);
-
-    char magic[4];
-    short f4;
-    short secondLine;           // 0x06: where it starts, in bytes
-    char pad8[192 - 8];
-    unsigned short title[34];   // 0x0C0
-};
 
 int VIIconDefinition::SetTitle(const char *text)
 {

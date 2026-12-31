@@ -1,16 +1,11 @@
-// VIUI: pictures by their number in the table, at their own size or a given one. The classes are partial.
+// VIUI: pictures by their number in the table, at their own size or a given one.
 #include "viui.h"
 #include "vistring.h"
 #include "vidictionary.h"
+#include "viraster_class.h"
 
 VIUITexture *GetUITexture(VIUITexId texture);
 unsigned int VIHashResourceID_Icon(const char *name);
-
-class VIRaster {
-public:
-    int Blit(int material, unsigned int flags, const VIVect2I &at, const VIVect2I &from, const VIVect2I &size, VIAlphaBlendMode mode, float alpha);
-    int StretchBlit(int material, unsigned int flags, const VIVect2I &at, const VIVect2I &size, const VIVect2I &from, const VIVect2I &fromSize, VIAlphaBlendMode mode, float alpha);
-};
 
 // The one in viui_blit_stretch.cpp again: retail expands it here.
 inline int VIUI::Blit(int name, VIVect2I at, VIVect2I size, VIVect2I from, VIAlphaBlendMode mode, float alpha, unsigned int flags)

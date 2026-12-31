@@ -1,34 +1,22 @@
-// Small accessors of srs/VIFlatFile. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VIFlatFile.
+#include "viflatfile.h"
 
-class VIFlatFile {
-public:
-    int GetFileData();
-    int GetFileLength();
-    int GetFileType();
-    int GetFileName();
-
-    int f0;
-    int f4;
-    int f8;
-    int fC;
-};
-
-int VIFlatFile::GetFileData()
+char *VIFlatFile::GetFileData()
 {
-    return f4;
+    return data;
 }
 
 int VIFlatFile::GetFileLength()
 {
-    return f8;
+    return size;
 }
 
-int VIFlatFile::GetFileType()
+VIFlatFileType VIFlatFile::GetFileType()
 {
-    return fC;
+    return type;
 }
 
-int VIFlatFile::GetFileName()
+char *VIFlatFile::GetFileName()
 {
-    return f0;
+    return name;
 }

@@ -1,32 +1,14 @@
-// VICSprite: CalcLODOffDist. The classes are partial.
-
-class VISprite {
-public:
-    char pad0[48];
-    float lodOffDistance;       // 0x30
-};
-
-class VIScene {
-public:
-    int GetSpriteType(int index);
-    VISprite *Sprite(int index);
-};
-
-class VICSprite : public VISprite {
-public:
-    int CalcLODOffDist(VIScene &scene);
-
-    char pad34[3856 - 52];
-    int body;                   // 0xF10
-};
+// VICSprite: CalcLODOffDist.
+#include "vicsprite.h"
+#include "viscene.h"
 
 int VICSprite::CalcLODOffDist(VIScene &scene)
 {
-    if (body != -1) {
-        if (scene.GetSpriteType(body) == 7)
-            lodOffDistance = scene.Sprite(body)->lodOffDistance;
-        else if (scene.GetSpriteType(body) == 3)
-            lodOffDistance = scene.Sprite(body)->lodOffDistance;
+    if (skins[0] != -1) {
+        if (scene.GetSpriteType(skins[0]) == VISPRITE_LOD)
+            lodOffDistance = scene.Sprite(skins[0])->lodOffDistance;
+        else if (scene.GetSpriteType(skins[0]) == VISPRITE_SKIN)
+            lodOffDistance = scene.Sprite(skins[0])->lodOffDistance;
     }
     return 0;
 }

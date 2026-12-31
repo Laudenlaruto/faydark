@@ -1,28 +1,7 @@
-// VINameSprite: the names that are drawn after everything else. Their constructors run before main(). The class is partial.
+// VINameSprite: the names that are drawn after everything else. Their constructors run before main().
 #define VIMATRIX44_CTOR
-#include "vimath.h"
-#include "vicolor.h"
-
-class VIRectI {
-public:
-    VIRectI() { min.Set(0, 0); max.Set(0, 0); }
-
-    VIVect2I min, max;
-};
-
-class VINameSprite {
-public:
-    struct NameDefer {
-        int font;               // 0x00
-        char name[36];          // 0x04
-        VIColor32F color;       // 0x28
-        VIRectI rect;           // 0x38
-        VIMatrix44 matrix __attribute__((aligned(16)));    // 0x50
-    };
-
-    static int NumNameDefers;
-    static NameDefer NameDefers[24];
-};
+#define VIRECT_CTOR
+#include "visprite.h"
 
 int VINameSprite::NumNameDefers = 0;
 VINameSprite::NameDefer VINameSprite::NameDefers[24];

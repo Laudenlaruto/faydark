@@ -1,4 +1,4 @@
-// VIWndStationLogin: what its text field and the window of the error tell it. The classes are partial.
+// VIWndStationLogin: what its text field and the window of the error tell it.
 #pragma implementation "viwndstationlogin.h"
 #include "viwndstationlogin.h"
 

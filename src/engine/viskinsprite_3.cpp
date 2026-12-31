@@ -1,11 +1,5 @@
 // srs/VISkinSprite.
-
-class VISkinSprite {
-public:
-    int SetVisible(int visible);
-    char unknown0[0x40];
-    int flags;
-};
+#include "visprite.h"
 
 int VISkinSprite::SetVisible(int visible)
 {

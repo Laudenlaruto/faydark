@@ -1,77 +1,5 @@
-// srs/route: when a route has something to send, and the resets that wait. The structures are partial.
-
-struct connection_t;
-struct message_t;
-struct drdp_t;
-struct bandwidth_t;
-struct endpoint_t;
-
-struct route_magic {
-    char text[4];
-};
-
-struct vtree_t {
-    int f0[9];
-};
-
-struct vlist_t {
-    int f0[6];
-};
-
-struct vset_t {
-    int f0[9];
-};
-
-struct route_t {
-    route_magic magic;          // 0x00
-    char pad4[36 - 4];
-    drdp_t *drdp;               // 0x24
-    unsigned int flush_time;    // 0x28
-    unsigned long id;           // 0x30
-    vlist_t messages;           // 0x38
-    vtree_t connections;        // 0x50
-    vset_t reset_connections;   // 0x74
-    vset_t reset_endpoints;     // 0x98
-    int f0BC;
-    char bandwidth[48];         // 0xC0
-    int terminated;             // 0xF0
-    int simulated;              // 0xF4: how much to lose and to delay
-    int fF8;
-    int fFC;
-    int flush_number;           // 0x100
-};
-
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int error;                  // 0x0C
-    int readOnly;               // 0x10
-    int swap;                   // 0x14
-};
-
-struct segment_header_t {
-    unsigned int flags;         // 0x00
-    int size;                   // 0x04
-    unsigned int dst_instance;  // 0x08
-    unsigned int src_instance;  // 0x0C
-    unsigned long route;        // 0x10
-    unsigned long src;          // 0x18
-    unsigned long dst;          // 0x20
-};
-
-struct drdp_addr_t {
-    unsigned char ip[4];        // 0x00
-    unsigned short port;        // 0x04
-};
-
-struct reset_connection_t {
-    unsigned long src;          // 0x00
-    unsigned long dst;          // 0x08
-    int type;                   // 0x10: 1 and 2 for the instances that are there
-    unsigned int dst_instance;  // 0x14
-    unsigned int src_instance;  // 0x18
-};
+// srs/route: when a route has something to send, and the resets that wait.
+#include "drdptypes.h"
 
 extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
@@ -137,7 +65,7 @@ void route_destroy(route_t *route)
 {
     if (!(route_is_valid(route)))
         _uassert("route_is_valid( route )", "../drdp/route.cpp", 219);
-    route->magic = *(const route_magic *)"NULL";
+    route->magic = *(const magic_t *)"NULL";
     message_t *message;
     while ((message = (message_t *)vlist_remove_head(&route->messages)) != 0)
         message_destroy(message);
@@ -158,7 +86,7 @@ void route_recalc_desired_flush_time(route_t *route)
         if ((int)(desired - drdp_get_time(route->drdp)) >= 0)
             route->flush_time = drdp_get_time(route->drdp);
     }
-    unsigned int time = bandwidth_get_flush_time((bandwidth_t *)route->bandwidth, drdp_get_time(route->drdp));
+    unsigned int time = bandwidth_get_flush_time(&route->bandwidth, drdp_get_time(route->drdp));
     if ((int)(time - route->flush_time) > 0)
         route->flush_time = time;
 }
@@ -354,7 +282,7 @@ done:
             drdp_format_addr1(&addr);
             drdp_format_addr2(&remapped);
         }
-        bandwidth_send((bandwidth_t *)route->bandwidth, drdp_get_time(route->drdp), out.pos + 28);
+        bandwidth_send(&route->bandwidth, drdp_get_time(route->drdp), out.pos + 28);
     }
     route->flush_number++;
     if (route->flush_number == -1)

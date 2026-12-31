@@ -1,17 +1,10 @@
-// VISimpleSprite: drawing, and queries. VIScene is partial.
+// VISimpleSprite: drawing, and queries.
 #include "vimath.h"
 #include "vimaterial.h"
 #include "viraster_class.h"
 #include "vicollide.h"
-#include "visimplesprite.h"
-
-class VIScene {
-public:
-    int GetNextColorBuffer();
-
-    char pad0[19364];
-    VICollide *collide;         // 0x4BA4
-};
+#include "visprite.h"
+#include "viscene.h"
 
 int VISimpleSprite::Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags)
 {

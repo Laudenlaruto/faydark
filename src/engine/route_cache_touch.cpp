@@ -1,33 +1,7 @@
 // srs/route_cache: which address really stands behind another one, and until when. The first functions of the unit: the rest is in route_cache.cpp.
-
-struct drdp_addr_t {
-    unsigned char ip[4];
-    unsigned short port;
-};
+#include "drdptypes.h"
 
 typedef int (*vcompare_t)(const void *, const void *);
-
-struct vtree_t {
-    int f0[9];
-};
-
-struct vlist_t {
-    int f0[6];
-};
-
-struct rce_t {
-    int nodes[2][4];            // 0x00
-    int link[2];                // 0x20
-    drdp_addr_t address;        // 0x28
-    drdp_addr_t route;          // 0x2E
-    unsigned int expires;       // 0x34
-};
-
-struct route_cache_t {
-    vtree_t by_address;         // 0x00
-    vtree_t by_route;           // 0x24
-    vlist_t by_time;            // 0x48
-};
 
 extern "C" {
 void *malloc(unsigned int size);

@@ -166,12 +166,12 @@ int VIEffectVolume::Render(VICamera &camera, VIMatrix44 &matrix)
     float distance = eye.Magnitude();
     float near = range * 0.75f;
     if (distance < near) {
-        f60 = 1.0f;
+        shown = 1.0f;
     } else if (distance > range) {
-        f60 = 0.0f;
+        shown = 0.0f;
         return 0;
     } else {
-        f60 = 1.0f - (distance - near) / (range * 0.25f) >? 0.0f <? 1.0f;
+        shown = 1.0f - (distance - near) / (range * 0.25f) >? 0.0f <? 1.0f;
     }
 
     float start = from;
@@ -233,7 +233,7 @@ int VIEffectVolume::Render(VICamera &camera, VIMatrix44 &matrix)
 
 int VIEffectVolume::RenderLightShafts(VICamera &camera, VIMatrix44 &matrix)
 {
-    if (strength == 0.0f || f60 == 0.0f)
+    if (strength == 0.0f || shown == 0.0f)
         return 0;
     float sun = 0.0f;
     float hour = mScene->hour;
@@ -280,7 +280,7 @@ int VIEffectVolume::RenderLightShafts(VICamera &camera, VIMatrix44 &matrix)
     if (flags & FOLLOWS_SUN)
         inverse.Mul(VIVect3(sun, 0.0f, 0.0f), slant);
     VIVect3 world[4];
-    float alpha = f60 * strength * ((1.0f - density) * 0.5f + 0.5f);
+    float alpha = shown * strength * ((1.0f - density) * 0.5f + 0.5f);
     for (int i = 0; i < number; i++, shaft++) {
         if (shaft->alive) {
             transform.Mul(VIVect3(-shaft->width, 0.0f, 0.0f), world[0]);
@@ -317,7 +317,7 @@ int VIEffectVolume::RenderLightShafts(VICamera &camera, VIMatrix44 &matrix)
 
 int VIEffectVolume::RenderGroundFog(VICamera &camera, VIMatrix44 &matrix)
 {
-    if (strength == 0.0f || f60 == 0.0f)
+    if (strength == 0.0f || shown == 0.0f)
         return 0;
     Fog *fogs = (Fog *)particles;
     VIRaster *raster = mScene->raster;
@@ -357,7 +357,7 @@ int VIEffectVolume::RenderGroundFog(VICamera &camera, VIMatrix44 &matrix)
             transform.Mul(local[1], world[1]);
             transform.Mul(local[2], world[2]);
             transform.Mul(local[3], world[3]);
-            raster->Color(VIColor32F(1.0f, 1.0f, 1.0f, f28 * f60 * (strength * shade)));
+            raster->Color(VIColor32F(1.0f, 1.0f, 1.0f, f28 * shown * (strength * shade)));
             raster->BeginTriFan();
             raster->UV(VIVect2(0.0f, 0.0f));
             raster->Vertex(world[0]);
@@ -379,7 +379,7 @@ int VIEffectVolume::RenderGroundFog(VICamera &camera, VIMatrix44 &matrix)
 
 int VIEffectVolume::RenderDustStorm(VICamera &camera, VIMatrix44 &matrix)
 {
-    if (strength == 0.0f || f60 == 0.0f)
+    if (strength == 0.0f || shown == 0.0f)
         return 0;
     Dust *dusts = (Dust *)particles;
     VIRaster *raster = mScene->raster;
@@ -424,7 +424,7 @@ int VIEffectVolume::RenderDustStorm(VICamera &camera, VIMatrix44 &matrix)
             transform.Mul(local[1], world[1]);
             transform.Mul(local[2], world[2]);
             transform.Mul(local[3], world[3]);
-            raster->Color(VIColor32F(1.0f, 1.0f, 1.0f, f28 * f60 * (strength * shade)));
+            raster->Color(VIColor32F(1.0f, 1.0f, 1.0f, f28 * shown * (strength * shade)));
             raster->BeginTriFan();
             raster->UV(VIVect2(0.0f, 0.0f));
             raster->Vertex(world[0]);

@@ -3,22 +3,11 @@
 #define VICOLLIDE_H
 
 #include "vicollray.h"
+#include "vicollsphere.h"
 #include "vicontainers.h"
 #include "vidictionary.h"
 #include "vipackedvect.h"
 #include "viquerytrilist.h"
-
-// A sphere on its way from p0 to p1.
-class VICollSphere : public VICollRay {
-public:
-    VICollSphere();
-    int Init(VIVect3 &from, VIVect3 &to, float newRadius);
-    int Init(const VICollSphere &sphere, const VIMatrix44 &m);
-    int Precalc();
-
-    float radius;               // 0x58
-    float invRadius;            // 0x5C
-};
 
 // Everything that is not further than `radius` from the axis between two planes.
 class VICylinder {
@@ -46,6 +35,7 @@ public:
     float length;               // 0x18
     float radius;               // 0x1C
 
+    void Set(const VIVect3 &newBase, const VIVect3 &newAxis, float newLength, float newRadius) { base = newBase; axis = newAxis; length = newLength; radius = newRadius; }
     VICapsule() { base.Set(0.0f, 0.0f, 0.0f); axis.Set(0.0f, 0.0f, 0.0f); length = 0.0f; radius = 0.0f; }
 #ifdef VICOLLIDE_SET            // vicollide_capsule.cpp
     VICapsule(const VICapsule &c) { base = c.base; axis = c.axis; length = c.length; radius = c.radius; }
@@ -102,9 +92,9 @@ public:
     int numFaces;               // 0x2C
     int facesMax;              // 0x30
     int numStrips;              // 0x34
-    int stripsMax;            // 0x38
+    int stripsMax;              // 0x38
     int numVertices;            // 0x3C
-    int verticesMax;               // 0x40
+    int verticesMax;            // 0x40
     Face *faces;                // 0x44
     Strip *strips;              // 0x48
     void *vertices;             // 0x4C: these three are offsets until the data is there
@@ -162,9 +152,9 @@ public:
 
     int numBuffers;             // 0x00: tested so far
     int unknown4[3];
-    VIMatrix44 matrix;          // 0x10
+    VIMatrix44 matrix;          // 0x10: SetWorld()
     VIMatrix44 inverse;         // 0x50
-    VIVect3 groups[32];         // 0x90
+    VIVect3 groups[32];         // 0x90: the offsets of SetPreTranslations
     VIPool<VICollBuffer *> buffers;     // 0x210
 };
 

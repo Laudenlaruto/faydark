@@ -1,59 +1,5 @@
-// srs/endpoint: a segment for an endpoint finds its connection, or makes one. The structures are partial.
-
-struct connection_t;
-struct message_t;
-struct route_t;
-struct drdp_t;
-
-struct vtree_t {
-    int f0[9];
-};
-
-struct vlist_t {
-    int f0[6];
-};
-
-struct close_set_t {
-    int f0[15];
-};
-
-struct endpoint_magic {
-    char text[4];
-};
-
-struct endpoint_t {
-    endpoint_magic magic;           // 0x00
-    char pad4[20 - 4];
-    drdp_t *drdp;                   // 0x14
-    void *app;                      // 0x18
-    unsigned long id;               // 0x20
-    unsigned int next_instance;     // 0x28
-    int flags;                      // 0x2C: 1 closed, 2 in step
-    vtree_t connections;            // 0x30
-    vlist_t arrivals;               // 0x54
-    close_set_t closed;             // 0x6C
-    int fA8;
-    unsigned int created;           // 0xAC
-};
-
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int error;                  // 0x0C
-    int readOnly;               // 0x10
-    int swap;                   // 0x14
-};
-
-struct segment_header_t {
-    unsigned int flags;         // 0x00
-    int size;                   // 0x04
-    unsigned int dst_instance;  // 0x08
-    unsigned int src_instance;  // 0x0C
-    unsigned long route;        // 0x10
-    unsigned long src;          // 0x18
-    unsigned long dst;          // 0x20
-};
+// srs/endpoint: a segment for an endpoint finds its connection, or makes one.
+#include "drdptypes.h"
 
 typedef int (*compare_t)(const void *a, const void *b);
 
@@ -113,10 +59,6 @@ void buffer_append_uns8(buffer_t *buffer, unsigned char value);
 void buffer_append_uns64(buffer_t *buffer, unsigned long value);
 void buffer_appendm_uns8(buffer_t *buffer, const unsigned char *values, int count);
 
-struct drdp_addr_t {
-    unsigned char ip[4];
-    unsigned short port;
-};
 int close_set_lookup(close_set_t *set, unsigned long id, unsigned int instance);
 void close_set_release_expired(close_set_t *set, unsigned int now);
 int drdp_is_remote_hardware_endpoint(unsigned long id);

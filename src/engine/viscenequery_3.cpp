@@ -1,13 +1,7 @@
 // srs/VISceneQuery.
-
-class VISceneQuery {
-public:
-    int Object(int index);
-    char unknown0[0xC];
-    int *objects;
-};
+#include "viscenequery.h"
 
 int VISceneQuery::Object(int index)
 {
-    int *p = &objects[index]; return *p;
+    return found[index];
 }

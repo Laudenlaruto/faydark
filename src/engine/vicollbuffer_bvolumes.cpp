@@ -1,5 +1,4 @@
 // VICollBuffer: the bounding boxes of the strips, the groups and the whole buffer.
-#define VIBBOX_CTOR
 #include "vimath.h"
 #include "vipackedvect.h"
 #include "vicollide.h"

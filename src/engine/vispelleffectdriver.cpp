@@ -1,12 +1,5 @@
 // srs/VISpellEffectDriver.
-
-class VISpellEffectDriver {
-public:
-    int AddSecondaryTarget(int target);
-    char unknown0[0x10];
-    int numTargets;
-    int targets[8];
-};
+#include "vispelleffect.h"
 
 int VISpellEffectDriver::AddSecondaryTarget(int target)
 {

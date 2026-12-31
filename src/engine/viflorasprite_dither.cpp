@@ -2,7 +2,7 @@
 
 #include "vimaterial.h"
 #include "viraster_class.h"
-#include "viflorasprite.h"
+#include "visprite.h"
 
 int VIFloraSprite::SetMaterialPalDither(int on, VIRaster &raster)
 {

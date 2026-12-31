@@ -1,15 +1,8 @@
 // The EE: its DMA channels, the modules of the IOP, waiting, and what the file system does not have.
+#include "eekernel.h"
 #include "vistring.h"
 
 struct sceDmaChan;
-struct SemaParam {
-    int currentCount;           // 0x00
-    int maxCount;               // 0x04
-    int initCount;              // 0x08
-    int numWaitThreads;
-    unsigned int attr;
-    unsigned int option;        // 0x14
-};
 
 extern "C" {
 int printf(const char *format, ...);

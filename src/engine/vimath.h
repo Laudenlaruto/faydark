@@ -151,6 +151,10 @@ public:
 // A 2-D integer rectangle, corners inclusive.
 class VIRect {
 public:
+#ifdef VIRECT_CTOR              // vinamesprite_defers.cpp
+    VIRect() { min.Set(0, 0); max.Set(0, 0); }
+#endif
+
     VIVect2I min;   // 0x00
     VIVect2I max;   // 0x08
 
@@ -419,6 +423,9 @@ public:
 
     VIQuat() { x = 0.0f; y = 0.0f; z = 0.0f; w = 0.0f; }
     VIQuat(float qx, float qy, float qz, float qw) { x = qx; y = qy; z = qz; w = qw; }
+#if defined(VIQUAT_COPY) && !defined(FAYDARK_PC)              // container_hsprite.cpp: like VIVECT3_COPY
+    VIQuat(const VIQuat &q) { x = q.x; y = q.y; z = q.z; w = q.w; }
+#endif
 #ifdef VIQUAT_SET
     void Set(float qx, float qy, float qz, float qw) { x = qx; y = qy; z = qz; w = qw; }
 #endif

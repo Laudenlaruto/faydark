@@ -1,18 +1,9 @@
-// Small accessors of srs/VILauncher. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VILauncher.
+#include "vilauncher.h"
 
 void preparePowerOff();
 
 int setup_main();
-
-class VILauncher {
-public:
-    VILauncher();
-    int Setup();
-    ~VILauncher();
-    void Client();
-    int UnpackAndVerify(void * a0, int a1, void ** a2, int * a3, int a4);
-    void PreparePowerOff();
-};
 
 void client_main(char * a0, char * a1)
 {

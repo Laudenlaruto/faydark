@@ -1,15 +1,5 @@
-// srs/VIUDPSocket: opening, sending and receiving. The classes are partial.
-
-struct sceInetAddress {
-    int reserved;               // 0x00
-    unsigned char data[12];     // 0x04
-};
-
-struct sceInetParam {
-    int type;                   // 0x00
-    int localPort;              // 0x04
-    char unknown8[64 - 8];
-};
+// srs/VIUDPSocket: opening, sending and receiving.
+#include "viudpsocket.h"
 
 extern "C" {
 void *memset(void *p, int c, unsigned int size);
@@ -22,40 +12,22 @@ int memcmp(const void *a, const void *b, unsigned int size);
 int sceInetRecvFrom(void *client, void *context, int id, char *data, int size, int *flags, sceInetAddress *address, int *port, int timeout);
 }
 
-class VIInetAddress {
-public:
-    sceInetAddress address;     // 0x00
-    int valid;                  // 0x10
-};
-
-class VIUDPSocket {
-public:
-    int Open();
-    int SendTo(VIInetAddress to, int port, const char *data, int size, int *flags, int timeout);
-    void SendTo(VIInetAddress to, int port, VIInetAddress own, const char *internal, int internalPort, const char *data, int size, int *flags, int timeout);
-    void SendTo(VIInetAddress to, int port, VIInetAddress own, VIInetAddress internal, int internalPort, const char *data, int size, int *flags, int timeout);
-    int GetInetAddress(VIInetAddress *address, const char *name, int timeout)
-    {
-        memset(address, 0, sizeof(*address));
-        int result = sceInetName2Address(client, context, 0, &address->address, name, timeout, 1);
-        if (!result)
-            address->valid = 1;
-        return result;
-    }
-    int RecvFrom(VIInetAddress *from, int *port, char *data, int size, int *flags, int timeout);
-
-    int localPort;              // 0x00
-    void *context;              // 0x04
-    char client[60];            // 0x08
-    int id;                     // 0x44
-};
+// Expanded in this file.
+inline int VIUDPSocket::GetInetAddress(VIInetAddress *address, const char *name, int timeout)
+{
+    memset(address, 0, sizeof(*address));
+    int result = sceInetName2Address(client, context, 0, &address->address, name, timeout, 1);
+    if (!result)
+        address->known = 1;
+    return result;
+}
 
 int VIUDPSocket::Open()
 {
     sceInetParam parameters;
     memset(&parameters, 0, sizeof(parameters));
     parameters.type = 0;
-    parameters.localPort = localPort;
+    parameters.localPort = port;
     id = sceInetCreate(client, context, &parameters);
     if (id < 0)
         return -3;
@@ -81,12 +53,13 @@ int VIUDPSocket::RecvFrom(VIInetAddress *from, int *port, char *data, int size, 
     int result = sceInetRecvFrom(client, context, id, data, size, flags, &from->address, port, timeout);
     if (result > 0)
         printf("VIUDPSocket::RecvFrom(%d.%d.%d.%d) port=%d\n", from->address.data[3], from->address.data[2], from->address.data[1], from->address.data[0], *port);
-    from->valid = 1;
+    from->known = 1;
     return result;
 }
 
 // A machine behind the same router has our address: it is reached by its own one there.
-void VIUDPSocket::SendTo(VIInetAddress to, int port, VIInetAddress own, const char *internal, int internalPort, const char *data, int size, int *flags, int timeout)
+// Retail returns nothing in these two, although VIRealmInterface prints the result of one.
+int VIUDPSocket::SendTo(VIInetAddress to, int port, VIInetAddress own, const char *internal, int internalPort, const char *data, int size, int *flags, int timeout)
 {
     if (*internal && memcmp(&to, &own, sizeof(sceInetAddress)) == 0) {
         GetInetAddress(&to, internal, 1000);
@@ -98,7 +71,7 @@ void VIUDPSocket::SendTo(VIInetAddress to, int port, VIInetAddress own, const ch
     }
 }
 
-void VIUDPSocket::SendTo(VIInetAddress to, int port, VIInetAddress own, VIInetAddress internal, int internalPort, const char *data, int size, int *flags, int timeout)
+int VIUDPSocket::SendTo(VIInetAddress to, int port, VIInetAddress own, VIInetAddress internal, int internalPort, const char *data, int size, int *flags, int timeout)
 {
     if (memcmp(&to, &own, sizeof(sceInetAddress)) == 0) {
         SendTo(internal, internalPort, data, size, flags, timeout);

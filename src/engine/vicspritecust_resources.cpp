@@ -1,22 +1,7 @@
-// VICSpriteCust::SetResources: the textures and models a character can wear, by the numbers of their names, and the tints. The class is partial.
-#include "vicolor.h"
-#include "vidictionary.h"
+// VICSpriteCust::SetResources: the textures and models a character can wear, by the numbers of their names, and the tints.
+#include "vicsprite.h"
 
-enum VICSpriteRace {};
 class VIRaster;
-
-class VICSpriteCust {
-public:
-    static int SetResources(VIRaster &raster, VIDictionary &dictionary);
-
-    static VIColor32 Tints[15];
-    static int Helm[9];
-    static int Robe[4][2];
-    static unsigned int Race[11][4][2];     // names of faces
-    static int Armor[9][5];
-    static int Hair[8];
-    static int HairNull;
-};
 
 int VICSpriteCust::SetResources(VIRaster &raster, VIDictionary &dictionary)
 {

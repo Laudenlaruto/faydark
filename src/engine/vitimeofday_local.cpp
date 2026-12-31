@@ -1,28 +1,11 @@
-// VITimeOfDay::GetLocalTime: the clock of the console as text. The classes are partial.
+// VITimeOfDay::GetLocalTime: the clock of the console as text.
 #include "vistring.h"
-
-struct sceCdCLOCK {
-    unsigned char stat;         // 0x00
-    unsigned char second;       // 0x01: this and the others as two decimal digits
-    unsigned char minute;       // 0x02
-    unsigned char hour;         // 0x03
-    unsigned char pad;          // 0x04
-    unsigned char day;          // 0x05
-    unsigned char month;        // 0x06
-    unsigned char year;         // 0x07
-};
+#include "scecd.h"
+#include "vitimeofday.h"
 
 extern "C" {
-int sceCdReadClock(sceCdCLOCK *clock);
 void sceScfGetLocalTimefromRTC(sceCdCLOCK *clock);
 }
-
-class VITimeOfDay {
-public:
-    static const char *GetMonth(int month);
-    static const char *GetDayOfWeek(int month, int day, int year);
-    static int GetLocalTime(char *text, int size);
-};
 
 #define FROM_BCD(value) (((value) >> 4) * 10 + ((value) & 15))
 

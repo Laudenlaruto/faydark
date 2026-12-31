@@ -1,7 +1,5 @@
 // srs/close_set: the connections that were closed lately, by key and by age.
-
-struct vtree_t { char pad[36]; };
-struct vlist_t { char pad[24]; };
+#include "drdptypes.h"
 
 struct close_key_t {
     unsigned long id;           // 0x00
@@ -14,11 +12,6 @@ struct close_t {
     unsigned int time;          // 0x28
     const char *file;           // 0x2C
     int line;                   // 0x30
-};
-
-struct close_set_t {
-    vtree_t tree;               // 0x00
-    vlist_t list;               // 0x24
 };
 
 struct buffer_t;

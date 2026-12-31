@@ -1,10 +1,10 @@
 // srs/VIWave.
-#include "viwave.h"
+#include "visounddevice.h"
 
 int VIWave::Deallocate()
 {
     if (buffer)
-        delete[] buffer;
+        delete[] (unsigned char *)buffer;
     if (spuAddress)
         device->FreeSpuMem(spuAddress, size);
     buffer = 0;

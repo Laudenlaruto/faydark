@@ -1,5 +1,4 @@
 // VICollide: collects the triangles of a collision buffer that a box touches.
-#define VIBBOX_CTOR
 #include "vicollide.h"
 
 int VICollide::QueryBufferV(const VIBBox &world, const VIBBox &local, VIQueryTriList &list, VICollBuffer &buffer)

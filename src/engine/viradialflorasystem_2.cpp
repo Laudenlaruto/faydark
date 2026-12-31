@@ -1,9 +1,5 @@
 // srs/VIRadialFloraSystem.
-
-class VIRadialFloraSystem {
-public:
-    static int QSortCompare(const void *a, const void *b);
-};
+#include "viradialflora.h"
 
 int VIRadialFloraSystem::QSortCompare(const void *a, const void *b)
 {

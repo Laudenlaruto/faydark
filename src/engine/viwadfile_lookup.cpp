@@ -1,4 +1,4 @@
-// VIWadFile: the directory of the archive, by the names' hash. The class is partial.
+// VIWadFile: the directory of the archive, by the names' hash.
 #include "viwadfile.h"
 
 extern "C" char *strcpy(char *to, const char *from);

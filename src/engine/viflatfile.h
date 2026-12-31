@@ -9,6 +9,7 @@ enum VIFlatFileType { VIFLATFILE_NONE, VIFLATFILE_FILE, VIFLATFILE_DIRECTORY };
 class VIFlatFile {
 public:
     VIFlatFile(VIFlatFileType newType);
+    VIFlatFile() : name(0), data(0), size(-1), type(VIFLATFILE_DIRECTORY) {}    // for VIFlatFileDirectory: only seen expanded
     void Initialize(const char *newName, const char *newData, int newSize);
     char *GetFileData();
     int GetFileLength();
@@ -40,7 +41,7 @@ class VIFlatFileStructure {
 public:
     VIFlatFileStructure();
     ~VIFlatFileStructure();
-    int ParseFileStructureData(const char *data, int size);
+    void ParseFileStructureData(const char *data, int size);
     VIFlatFile *FindFile(const char *path);
 
     VIFlatFileDirectory root;   // 0x00: "/"

@@ -1,43 +1,12 @@
-// VIWndDnas::OnDrawSelf: the state of the check in, or why it failed. The classes are partial.
+// VIWndDnas::OnDrawSelf: the state of the check in, or why it failed.
 #include "viwnd.h"
 #include "viuiwindow.h"
 #include "vidictionary.h"
+#include "viwnddnas.h"
+#include "viraster_class.h"
+#include "viscene.h"
 
 int VIHashResourceID_Icon(const char *name);
-
-class VIRaster {
-public:
-    int Blit(int surface, unsigned int flags, const VIVect2I &at, VIAlphaBlendMode mode, float alpha);
-};
-
-class VIScene {
-public:
-    char unknown0[0x4B98];
-    VIDictionary *dictionary;   // 0x4B98
-    VIRaster *raster;           // 0x4B9C
-};
-
-struct sceDNAS2Status {
-    int code;                   // 0x00
-    int sub_code;               // 0x04
-    int progress;               // 0x08
-    int unknownC;
-};
-
-class VIWndDnas : public VIWnd {
-public:
-    void OnDrawSelf();
-    void DrawFakeSplashInterface();
-    const unsigned short *DnasErrorString(sceDNAS2Status *status);
-
-    int unknown24;
-    VIUIWindow windows[2];      // 0x028
-    VIScene *scene;             // 0x308
-    int logo;                   // 0x30C: -1 until it is looked up
-    VIUIWindow window;          // 0x310
-    sceDNAS2Status status;      // 0x480
-    int failed;                 // 0x490
-};
 
 void VIWndDnas::OnDrawSelf()
 {

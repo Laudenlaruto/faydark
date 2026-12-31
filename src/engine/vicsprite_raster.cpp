@@ -1,28 +1,13 @@
-// VICSprite::Raster. The classes are partial.
+// VICSprite::Raster.
 #define VIMATRIX44_CTOR
-#include "vimath.h"
+#include "vicsprite.h"
+#include "vicamera.h"
+#include "viraster_class.h"
 
 extern "C" void sceVu0CopyMatrix(VIMatrix44 *to, const VIMatrix44 *from);
 
 class VICamera;
 class VIScene;
-
-class VIRaster {
-public:
-    const VIMatrix44 &GetModelView() const;
-};
-
-class VIHSprite {
-public:
-    int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
-};
-
-class VICSprite : public VIHSprite {
-public:
-    int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
-    int ProcessWeaponTrails(VICamera &camera, VIScene &scene, VIMatrix44 &modelView);
-    int UpdateParticleEmitters(VICamera &camera, VIScene &scene, VIRaster &raster, VIMatrix44 &modelView);
-};
 
 int VICSprite::Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags)
 {

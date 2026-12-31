@@ -9,11 +9,10 @@
 #include "visounddevice.h"
 #include "vidictionary.h"
 #include "vifader.h"
-
-class VIRaster;
-class VICollide;
-class VICamera;
-class VIScene;
+#include "vicamera.h"
+#include "vicollide.h"
+#include "viraster_class.h"
+#include "viscene.h"
 
 class VIStation {
 public:
@@ -32,25 +31,22 @@ public:
     void ConsolePrint(const char *text);
     void ConsolePrint(const unsigned short *text);
 
-    // The renderer's four objects, which are bytes below. Ours: when the members are the objects themselves, only these four change.
-    VIRaster &Raster() { return *(VIRaster *)raster; }
-    VICollide &Collide() { return *(VICollide *)collide; }
-    VICamera &Camera() { return *(VICamera *)camera; }
-    VIScene &Scene() { return *(VIScene *)scene; }
+    VIRaster &Raster() { return raster; }       // ours, as the other three
+    VICollide &Collide() { return collide; }
+    VICamera &Camera() { return camera; }
+    VIScene &Scene() { return scene; }
 
     int mode;                   // 0x00000
     char host[1024];            // 0x00004
     char user[256];             // 0x00404
     char password[256];         // 0x00504
     int unknown604[3];
-    // The renderer's four classes are not complete in their headers yet: bytes until they are, then the objects themselves (with the
-    // sizes of the PS2, so only there the right ones).
-    char raster[0x4C60];        // 0x00610: VIRaster
-    char collide[0x230];        // 0x05270: VICollide
-    char camera[0x1F0];         // 0x054A0: VICamera
+    VIRaster raster;            // 0x00610
+    VICollide collide;          // 0x05270
+    VICamera camera __attribute__((aligned(16)));   // 0x054A0
     VIDictionary dictionary;    // 0x05690
     VISoundDevice sound;        // 0x056A8
-    char scene[0x4BB0] __attribute__((aligned(16)));        // 0x06830: VIScene
+    VIScene scene __attribute__((aligned(16)));     // 0x06830
     VIFont font;                // 0x0B3E0
     VIUI ui;                    // 0x0B3F0
     VIFader fader;              // 0x0B448

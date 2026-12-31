@@ -1,19 +1,7 @@
-// Small accessors of srs/VIRadialFloraSystem. The classes are partial: only the members these functions touch.
-class VIScene;
+// Small accessors of srs/VIRadialFloraSystem.
+#include "viscenefilter.h"
 
-class VIActorFilter {
-public:
-    virtual int FilterActor(VIScene &scene, int actor);
-
-    int only;
-};
-
-class VIRadialFloraFilter : public VIActorFilter {
-public:
-    virtual int FilterActor(VIScene & a0, int a1);
-};
-
-int VIRadialFloraFilter::FilterActor(VIScene & a0, int a1)
+int VIRadialFloraFilter::FilterActor(VIScene &scene, int actor)
 {
     return 1;
 }

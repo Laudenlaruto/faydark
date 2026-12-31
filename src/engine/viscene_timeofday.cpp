@@ -1,174 +1,13 @@
-// VIScene: the light, the fog and the sky at a time of the day. The classes are partial.
+// VIScene: the light, the fog and the sky at a time of the day.
 #define VISPHERE_CTOR
-#include "vicontainers.h"
-#include "vimap.h"
-#include "vimath.h"
-#include "vicolor.h"
+#define VIATMOSPHERE_INTENSITY
+#define VIEMITTERQUERY_ENTRIES
+#define VIPOINTLIGHT_GETCOLOR
+#include "viscene.h"
+#include "vicamera.h"
+#include "viraster_class.h"
 
 inline double Abs(double x) { return x < 0.0 ? -x : x; }
-
-
-struct VITerrainProfile {
-    float nearClip;                 // 0x00
-    float farClip;                  // 0x04
-    VIColor32F color;               // 0x08
-    int sky;                        // 0x18
-    float density;                  // 0x1C
-    int weather;                    // 0x20
-    float lavastorm;                // 0x24
-};
-
-struct VITerrainProfileBlend {
-    int profiles[4];                // 0x00
-    float weights[4];               // 0x10
-};
-
-// The looks of one hour of the day, with a clear sky and an overcast one.
-struct VIHourProfile {
-    VIColor32F ambient[2];          // 0x00
-    VIVect3 sunDirection;           // 0x20
-    VIColor32F sun[2];              // 0x2C
-    VIColor32F fog[2];              // 0x4C
-};
-
-class VIScene;
-
-class VICamera {
-public:
-    int unknown0[7];
-    VIVect3 position;               // 0x1C
-    int unknown28[2];
-    VIMatrix44 view;                // 0x30
-};
-
-class VIAtmosphere {
-public:
-    int unknown0[18];
-    float rain;                     // 0x48
-    int unknown4C[1292];
-
-    float Rain() const { return rain; }
-    float GetOvercastInterp();
-    int GetLightning(float *strength);
-    int SetSkyColor(VIScene &scene, const VIColor32 &color);
-    void SetLavastormIntensity(float intensity);
-};
-
-struct VIRasterPointLight {
-    VIVect3 position;               // 0x00
-    float radius;                   // 0x0C
-    VIColor32F color;               // 0x10
-};
-
-struct VIRasterDirLight {
-    VIVect3 direction;              // 0x00
-    VIColor32F color;               // 0x0C
-};
-
-class VIRaster {
-public:
-    int SetAmbient(const VIColor32F &color);
-    int EnableAmbient(int on);
-    int SetSunLight(const VIMatrix44 &view, const VIRasterDirLight &light);
-    int EnableSunLight(int on);
-    int EnableAllDirLights(int on);
-    int MaxPointLights();
-    int SetPointLight(int i, const VIMatrix44 &view, const VIRasterPointLight &light);
-    int EnablePointLight(int i, int on);
-    int EnableTessellation(int on);
-    int SetFog(int mode, float start, float end, const VIColor32F &color);
-};
-
-class VISprite {
-public:
-    int unknown0[11];
-};
-
-class VIPointLightSprite : public VISprite {
-public:
-    VIColor32F GetColor() const { return color; }
-
-    float radius;                   // 0x2C
-    int unknown30[4];
-    VIColor32F color;               // 0x40
-};
-
-struct VIEmitterEntry {
-    int unknown0[4];
-    int sprite;                     // 0x10
-    int unknown14[2];
-    VIMatrix44 matrix;              // 0x1C
-};
-
-enum VISpriteType { VISPRITE_POINTLIGHT = 8 };
-
-class VIEmitterQuery {
-public:
-    int Init(int size, VISpriteType type);
-    int Begin() const { return entries.Begin(); }
-    int End() const { return entries.End(); }
-    int Next(int i) const { return entries.Next(i); }
-    VIEmitterEntry &operator[](int i) const { return entries[i]; }
-
-    VISpriteType type;              // 0x00
-    int size;                       // 0x04
-    int f8;
-    int fC;
-    VIMultiMap<float, VIEmitterEntry> entries;  // 0x10
-};
-
-struct VISceneEmitterQueryVars {
-    int pass;                       // 0x00
-    VIScene *scene;                 // 0x04
-    VICamera *camera;               // 0x08
-    VISphere sphere;                // 0x0C
-    VIEmitterQuery *query;          // 0x1C
-};
-
-class VIWorld {
-public:
-    int QueryEmitters(VISceneEmitterQueryVars &vars);
-
-    int unknown0[22];
-    VITerrainProfile profiles[22];  // 0x58
-};
-
-class VIScene {
-public:
-    int InitTimeOfDay();
-    int SetupTimeOfDay(VICamera &camera, VITerrainProfileBlend &blend, unsigned int flags);
-    int SetupTimeOfDayLights(VICamera &camera, VITerrainProfileBlend &blend);
-    int SetupTimeOfDayFog(VITerrainProfileBlend &blend, unsigned int flags);
-    int SetupTimeOfDaySky(VITerrainProfileBlend &blend);
-    int CalcTimeOfDayClipPlanes(VITerrainProfileBlend &blend, float &nearClip, float &farClip);
-
-    int unknown0;
-    VIWorld world;                  // 0x0004
-    int unknown3CC[6];
-    VIPool<VISprite *> sprites;     // 0x03E4
-    int unknown3FC[33];
-    long time;                      // 0x0480
-    int unknown488[47];
-    int pass;                       // 0x0544: of the walks through the world
-    int unknown548[62];
-    VIAtmosphere atmosphere;        // 0x0640
-    int unknown1ABC;
-    float outdoors;                 // 0x1AC0
-    int unknown1AC4[327];
-    float hour;                     // 0x1FE0: 0 to 24
-    VIColor32F sunColor;            // 0x1FE4
-    VIHourProfile hours[24];        // 0x1FF4
-    unsigned int handLightMode;     // 0x2A14: 0 by itself, 1 always
-    VIVect3 handLightPosition;      // 0x2A18
-    float handLightRadius;          // 0x2A24
-    VIColor32F handLightColor;      // 0x2A28
-    long handLightTime;             // 0x2A38
-    float handLightReach;           // 0x2A40: grows to the radius when the light goes on
-    int unknown2A44[7];
-    float farLimit;                 // 0x2A60
-    int unknown2A64[2126];
-    VIRaster *raster;               // 0x4B9C
-};
 
 int VIScene::InitTimeOfDay()
 {
@@ -290,13 +129,13 @@ int VIScene::SetupTimeOfDayLights(VICamera &camera, VITerrainProfileBlend &blend
     float lightning;
     if (atmosphere.GetLightning(&lightning)) {
         VIColor32F flash = sun.color;
-        flash.r += (1.0f - flash.r) * (lightning * 0.9f) * outdoors;
-        flash.g += (1.0f - flash.g) * (lightning * 0.9f) * outdoors;
-        flash.b += (1.0f - flash.b) * lightning * outdoors;
+        flash.r += (1.0f - flash.r) * (lightning * 0.9f) * soundTrack.outdoors;
+        flash.g += (1.0f - flash.g) * (lightning * 0.9f) * soundTrack.outdoors;
+        flash.b += (1.0f - flash.b) * lightning * soundTrack.outdoors;
         sun.color = flash;
         sun.direction = hours[10].sunDirection;
     }
-    raster->SetSunLight(camera.view, sun);
+    raster->SetSunLight(camera.worldToView, sun);
     raster->EnableSunLight(1);
     sunColor = sun.color;
     raster->EnableAllDirLights(0);
@@ -305,47 +144,47 @@ int VIScene::SetupTimeOfDayLights(VICamera &camera, VITerrainProfileBlend &blend
         for (int i = 0; i < raster->MaxPointLights(); i++)
             raster->EnablePointLight(i, 0);
         raster->EnableTessellation(0);
-        if (handLightMode < 2) {
-            float step = time - handLightTime > 0 ? (time - handLightTime) * 0.002f : 0.0f;
-            if (handLightMode == 1 || hour < 6.0f || hour > 16.0f || (atmosphere.Rain() > 0.0f && outdoors > 0.05f && overcast > 0.5f))
-                handLightReach += step;
+        if (personalLightMode < 2) {
+            float step = time - lightTime > 0 ? (time - lightTime) * 0.002f : 0.0f;
+            if (personalLightMode == VIPERSONALLIGHT_ON || hour < 6.0f || hour > 16.0f || (atmosphere.Intensity() > 0.0f && soundTrack.outdoors > 0.05f && overcast > 0.5f))
+                lightReach += step;
             else
-                handLightReach -= step;
-            float reach = handLightReach > 0.0f ? handLightReach : 0.0f;
-            reach = reach > handLightRadius ? handLightRadius : reach;
-            handLightReach = reach;
-            if (handLightReach > 0.0f) {
-                light.position = handLightPosition;
-                light.radius = handLightReach;
-                light.color = handLightColor;
-                raster->SetPointLight(0, camera.view, light);
+                lightReach -= step;
+            float reach = lightReach > 0.0f ? lightReach : 0.0f;
+            reach = reach > lightRange ? lightRange : reach;
+            lightReach = reach;
+            if (lightReach > 0.0f) {
+                light.location = lightPosition;
+                light.range = lightReach;
+                light.color = lightColor;
+                raster->SetPointLight(0, camera.worldToView, light);
                 raster->EnablePointLight(0, 1);
                 raster->EnableTessellation(1);
             }
-            handLightTime = time;
+            lightTime = time;
         }
         if (raster->MaxPointLights() >= 2) {
-            query.Init(raster->MaxPointLights() - 1, VISPRITE_POINTLIGHT);
+            query.Init(raster->MaxPointLights() - 1, VISPRITE_POINT_LIGHT);
             vars.pass = 0;
             vars.scene = this;
             vars.camera = &camera;
-            vars.sphere.c = camera.position;
+            vars.sphere.c = camera.location;
             vars.sphere.r = 500.0f;
             vars.query = &query;
             if (world.QueryEmitters(vars) < 0)
                 return -1;
             int n = 1;
             for (int i = query.Begin(); i != query.End(); i = query.Next(i)) {
-                VIPointLightSprite *sprite = (VIPointLightSprite *)sprites[query[i].sprite];
-                light.position.Set(0.0f, 0.0f, 0.0f);
-                light.radius = sprite->radius;
+                VIPointLight *sprite = (VIPointLight *)sprites[query[i].sprite];
+                light.location.Set(0.0f, 0.0f, 0.0f);
+                light.range = sprite->sphere.r;
                 light.color = sprite->GetColor();
-                raster->SetPointLight(n, query[i].matrix, light);
+                raster->SetPointLight(n, query[i].world, light);
                 raster->EnablePointLight(n, 1);
                 n++;
             }
         }
-        pass++;
+        stamp++;
     }
     return 0;
 }
@@ -400,7 +239,7 @@ int VIScene::SetupTimeOfDayFog(VITerrainProfileBlend &blend, unsigned int flags)
         color.ScaleAbout(fog[0], overcast);
         color *= tint;
     }
-    farClip = farClip > farLimit ? farLimit : farClip;
+    farClip = farClip > usedNear[1] ? usedNear[1] : farClip;
     raster->SetFog(1, nearClip, farClip, color);
     return 0;
 }

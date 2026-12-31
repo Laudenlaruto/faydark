@@ -1,14 +1,12 @@
 // srs/VIAssert: what a failed assertion of the engine does.
+#include "impure.h"
 
 #include <stdarg.h>
 #include "vistring.h"
 
 extern "C" {
 struct FILE;
-struct Reent {
-    int error;
-    FILE *in, *out, *err;
-};
+
 extern Reent *_impure_ptr;
 int fprintf(FILE *file, const char *format, ...);
 extern const char *__VIAssertf_file;

@@ -1,5 +1,4 @@
 // VICSprite::SetDefaultEntries: an animation that a character does not have is replaced by one it has.
-#define VICSPRITE_EVENTS
 #include "vicsprite.h"
 
 int VICSprite::SetDefaultEntries()

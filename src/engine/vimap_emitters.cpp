@@ -1,5 +1,6 @@
 // The emitters of VIParticleSystem, by priority: VIMultiMap<float, VIEmitterEntry>.
-#include "viemitterquery.h"
+#define VIMATRIX44_COPY         // an entry is copied into the map
+#include "viscenequery.h"
 
 template int VIMultiMap<float, VIEmitterEntry>::Insert(const float &, const VIEmitterEntry &);
 template int VIMultiMap<float, VIEmitterEntry>::EraseFixup(int);

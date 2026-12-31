@@ -1,5 +1,4 @@
 // VICollide: a sphere or a ray against the triangles of a collision buffer whose vertices are floats (V) or shorts with a scale (PackV).
-#define VIBBOX_CTOR
 #include "vicollide.h"
 
 int VICollide::CollideBufferV(VICollSphere &sphere, VICollBuffer &buffer)

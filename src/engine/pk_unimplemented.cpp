@@ -1,4 +1,4 @@
-// Small accessors of srs/pk_unimplemented. The classes are partial: only the members these functions touch.
+// Small accessors of srs/pk_unimplemented.
 
 extern "C" int pk_unimplemented()
 {

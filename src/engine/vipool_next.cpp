@@ -1,19 +1,17 @@
 // VIPool<T>::Next for the instances where retail inlined End() into it. The element types are
 // placeholders of retail's size.
 #define VIPOOL_INLINE_END
-#include "vicontainers.h"
+#include "viloader.h"
 class VIParticleDefinition;
 
 class VICollBuffer;
 class VIColorBuffer;
 class VIHSpriteAnim;
-struct VIHSpritePlay { int unknown[24]; };
-struct VILoaderTrans { int unknown[12]; };
+
 class VIMaterialPal;
 class VIParticleMotif;
 class VIPrimBuffer;
 class VIRFont;
-struct VIRasterMaterialLRU { int unknown[4]; };
 class VIRefMap;
 class VISprite;
 class VIStaticLighting;

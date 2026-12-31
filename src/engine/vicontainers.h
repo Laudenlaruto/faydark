@@ -505,6 +505,7 @@ public:
     int Next(int i) const { return i == size - 1 ? End() : i + 1; }
 #ifdef VIARRAY_SIZE
     int Size() const { return size; }
+    T *Data() const { return data; }
 #endif
 
     T &operator[](int i) const { return data[i]; }

@@ -1,16 +1,5 @@
 // srs/bandwidth_process: a token bucket that limits and measures network throughput.
-
-struct bandwidth_t {
-    float bps_limit;          // 0x00
-    float queue_size;         // 0x04
-    float queue_size_max;     // 0x08
-    unsigned int fC;          // 0x0C
-    int bps_sent;             // 0x10
-    int bps_recv;             // 0x14
-    unsigned int f18;         // 0x18
-    long bytes_sent;          // 0x20
-    long bytes_recv;          // 0x28
-};
+#include "drdptypes.h"
 
 extern "C" void _uassert(const char *expression, const char *filename, int lineno);
 

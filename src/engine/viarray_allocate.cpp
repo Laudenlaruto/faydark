@@ -2,13 +2,6 @@
 #include "vicontainers.h"
 #include "vielements.h"
 
-// vizoneroom.cpp has its own partial VIZoneRoom; this one only needs the size and the constructor.
-struct VIZoneRoom {
-    int unknown[30];
-    VIZoneRoom();
-    ~VIZoneRoom();
-};
-
 template VIArray<VIZoneRoom>::~VIArray();
 template int VIArray<char>::Clear();
 template int VIArray<int>::Clear();

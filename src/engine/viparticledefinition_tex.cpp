@@ -1,6 +1,6 @@
 // srs/VIParticleDefinition: the particle texture.
 
-#include "viparticledefinition.h"
+#include "viparticlesystem.h"
 #include "vimaterial.h"
 #include "viraster_class.h"
 

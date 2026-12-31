@@ -1,7 +1,7 @@
 // srs/VISkinSprite: releasing the sprite's resources.
 #include "vidictionary.h"
 #include "viraster_class.h"
-#include "viskinsprite.h"
+#include "visprite.h"
 
 int VISkinSprite::Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide)
 {

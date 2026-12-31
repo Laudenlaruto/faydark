@@ -1,4 +1,5 @@
 // VIWindowManager::Update: the keys and the buttons go to the window in front, and the windows are drawn.
+#define VIKEYBOARD_READ
 #include "viwindowmanager.h"
 #include "vikeyboard.h"
 
@@ -10,12 +11,12 @@ int VIWindowManager::Update()
     VIConsolePad now;
     if (VIWnd::mFocus) {
         if (keyboard && keyboard->Read(key) == 1) {
-            if (key.down) {
+            if (key.flags) {
                 if (VIWnd::mFocus)
-                    VIWnd::mFocus->OnKeyDown(key.code);
+                    VIWnd::mFocus->OnKeyDown(key.key);
             } else {
                 if (VIWnd::mFocus)
-                    VIWnd::mFocus->OnKeyUp(key.code);
+                    VIWnd::mFocus->OnKeyUp(key.key);
             }
         }
         if (pad && pad->Read(now)) {

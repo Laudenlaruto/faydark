@@ -1,4 +1,4 @@
-// srs/connection: what arrives for a connection, what waits, and its end. The structures are partial.
+// srs/connection: what arrives for a connection, what waits, and its end.
 #include "connection.h"
 
 int connection_idle_check(connection_t *connection)

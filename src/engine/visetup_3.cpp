@@ -1,11 +1,5 @@
 // srs/VISetup.
-
-class VISetup {
-public:
-    int MainLoop();
-    int MainLoopBegin();
-    int MainLoopEnd();
-};
+#include "visetup.h"
 
 int VISetup::MainLoop()
 {

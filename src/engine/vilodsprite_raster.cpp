@@ -1,55 +1,12 @@
-// VILODSprite: the sprite for the distance. The classes are partial.
-#include "vimath.h"
+// VILODSprite: the sprite for the distance.
+#include "vipicksegment.h"
+#include "viscene.h"
+#include "vicamera.h"
+#include "viraster_class.h"
 
 class VICamera;
 class VIScene;
 class VISceneFilter;
-
-class VIPickSegment {
-public:
-    VIVect3 from;               // 0x00
-};
-
-class VIRaster {
-public:
-    const VIMatrix44 &GetModelView() const;
-};
-
-class VISprite {
-public:
-    int unknown0[15];
-
-    virtual ~VISprite();        // the table is at 0x3C
-    virtual int NeedsCopy(VIScene &scene);
-    virtual int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
-    virtual int CollideSphere();
-    virtual int CollideRay();
-    virtual int Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &scene, VIRaster &raster);
-};
-
-class VIScene {
-public:
-    int GetSpriteType(int sprite);
-    int GetNextColorBuffer();
-    int RasterSprite(VICamera &camera, int sprite, unsigned int flags);
-    VISprite *Sprite(int index);
-};
-
-class VILODSprite {
-public:
-    struct Level {
-        float distance;         // 0x00: up to here
-        int sprite;             // 0x04
-    };
-
-    int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
-    int Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &scene, VIRaster &raster);
-
-    int unknown0[16];
-    int flags;                  // 0x40: 1: not shown
-    int count;                  // 0x44
-    Level levels[1];            // 0x48
-};
 
 int VILODSprite::Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int rasterFlags)
 {
@@ -79,7 +36,7 @@ int VILODSprite::Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &sc
     at[0] = modelView.row[3].x;
     at[1] = modelView.row[3].y;
     at[2] = modelView.row[3].z;
-    at -= segment.from;
+    at -= segment.start;
     float distance = at.Dot(at);
     int i = 0;
     while (levels[i].distance * levels[i].distance < distance && i < count)

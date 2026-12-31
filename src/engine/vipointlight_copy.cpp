@@ -1,49 +1,10 @@
-// VIPointLight and VIPointSprite: Copy. The classes are partial.
-#include "vimath.h"
-#include "vicolor.h"
-
-enum VISpriteType {};
+// VIPointLight and VIPointSprite: Copy.
+#include "viscene.h"
 
 class VIRaster;
 class VISoundDevice;
 class VICollide;
 class VISprite;
-
-class VIScene {
-public:
-    int CreateSprite(VISpriteType type, int hold);
-    VISprite *Sprite(int index);
-};
-
-class VISprite {
-public:
-    void CopyBounds(const VISprite &sprite)
-    {
-        bounds = sprite.bounds;
-        sphere = sprite.sphere;
-        f30 = sprite.f30;
-        type = sprite.type;
-    }
-
-    int unknown0[2];
-    VIBBox bounds;              // 0x08
-    VISphere sphere;            // 0x20
-    float f30;                  // 0x30
-    VISpriteType type;          // 0x34
-    int unknown38[2];
-};
-
-class VIPointSprite : public VISprite {
-public:
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
-};
-
-class VIPointLight : public VISprite {
-public:
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
-
-    VIColor32F color;           // 0x40
-};
 
 int VIPointSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold)
 {

@@ -1,20 +1,13 @@
 // srs/VIQueryTriList.
-
-class VIQueryTriList {
-public:
-    int Clear();
-    int f0;
-    int f4;
-    char *data;
-};
+#include "viquerytrilist.h"
 
 int VIQueryTriList::Clear()
 {
-    if (data) {
-        delete[] data;
-        data = 0;
+    if (triangles) {
+        delete[] triangles;
+        triangles = 0;
     }
-    f0 = 0;
-    f4 = 0;
+    count = 0;
+    capacity = 0;
     return 0;
 }

@@ -15,6 +15,13 @@ struct ezNetCnfCombinationList {
     int unknown4[158];
 };
 
+// Of libezctl.
+struct ezNetCtlStatus {
+    int unknown0[3];
+    int state;                  // 0x0C: 3 when it is up
+    char message[256];          // 0x10
+};
+
 class VINetConfig {
 public:
     int number;                 // 0x000

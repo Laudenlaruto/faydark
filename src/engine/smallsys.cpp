@@ -1,5 +1,9 @@
 // Small functions of the system layer.
+#define VIKEYBOARD_READ
 #include "vitimer.h"
+#include "vipad.h"
+#include "../main/keyboard.h"
+#include "vinetworkstatus.h"
 
 extern "C" int printf(const char *format, ...);
 
@@ -29,16 +33,6 @@ extern "C" long time(long *result)
     return now;
 }
 
-class VINetworkStatus {
-public:
-    VINetworkStatus();
-    ~VINetworkStatus();
-    int Initialize();
-    int CheckNetwork();
-
-    int unknown[28];
-};
-
 bool CheckNetwork()
 {
     printf("a\n");
@@ -51,31 +45,6 @@ bool CheckNetwork()
     return false;
 }
 
-class VIConsoleKey {
-public:
-    unsigned char code;
-    int unknown;
-};
-
-class VIConsolePad {
-public:
-    char pad0[28];
-    float start;                // 0x1C
-    char pad20[68 - 32];
-    float cross;                // 0x44
-    char pad48[96 - 72];
-};
-
-class VIKeyboard {
-public:
-    int Read(VIConsoleKey &key);
-};
-
-class VIPad {
-public:
-    int Read(VIConsolePad &pad);
-};
-
 extern VIKeyboard *sKeyboard;
 extern VIPad *sPad;
 
@@ -84,9 +53,10 @@ int MovieStopCallback()
 {
     VIConsolePad pad;
     VIConsoleKey key;
-    if (sKeyboard->Read(key) == 1 && key.code == 27)
+    if (sKeyboard->Read(key) == 1 && key.key == 27)
         return 1;
-    if (sPad->Read(pad) && (pad.cross != 0.0f || pad.start != 0.0f))
+    // By the library's bits these two are the start and the cross button; the names in vipad.h are mixed up.
+    if (sPad->Read(pad) && (pad.r1 != 0.0f || pad.left != 0.0f))
         return 1;
     return 0;
 }

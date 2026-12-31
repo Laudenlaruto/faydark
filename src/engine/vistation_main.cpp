@@ -1,20 +1,10 @@
-// station_main: the browser for finding a game, from its first screen to its last. The class is partial.
+// station_main: the browser for finding a game, from its first screen to its last.
+#include "vistation.h"
 
 extern "C" {
 int printf(const char *format, ...);
 int sceGsSyncV(int mode);
 }
-
-class VIStation {
-public:
-    VIStation();
-    ~VIStation();
-    int Init(int mode, const char *a, char *b, char *c, const char *d, const char *e, int f);
-    int Process();
-    void Free();
-
-    char unknown0[0x17AC0];
-};
 
 int station_main(int mode, const char *a, char *b, char *c, const char *d, const char *e, int f)
 {

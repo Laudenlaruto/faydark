@@ -11,7 +11,11 @@
 class VIParticleAttributes {
 public:
     VIParticleAttributes();
+#ifdef VIPARTICLEATTRIBUTES_DTOR    // viowner_dtors.cpp, where retail calls it
+    ~VIParticleAttributes();
+#else
     ~VIParticleAttributes() {}
+#endif
 
     float Friction() const;
     void SetFriction(float v);
@@ -104,10 +108,22 @@ public:
 };
 
 // A named set of overrides inside a definition.
+#ifdef VIPARTICLEMOTIF_CTOR     // viparticledefinitionex_createmotif.cpp, where retail expands the constructor
+extern const char D_011D44B0[]; // ""
+extern "C" int VIHashResourceID(const char *name);
+#endif
 class VIParticleMotif : public VIParticleAttributes {
 public:
+#ifdef VIPARTICLEMOTIF_CTOR
+    VIParticleMotif() { name[0] = D_011D44B0[0]; nameHash = VIHashResourceID(D_011D44B0); }
+#else
     VIParticleMotif();
+#endif
+#ifdef VIPARTICLEMOTIF_DTOR     // viparticledefinitionex_motifs.cpp, where retail expands the destructor
+    ~VIParticleMotif() {}
+#else
     ~VIParticleMotif();
+#endif
     const char *Name() const;
     void SetName(const char *s);
     unsigned int NameHash() const;
@@ -118,7 +134,7 @@ public:
 
 class VIParticleDefinitionEx : public VIParticleAttributes {
 public:
-    enum BLENDMODE { BLEND0 };
+    enum BLENDMODE { BLEND_0, BLEND_1, BLEND_2, BLEND_3, BLEND_4 };
     enum TEXTURES { TEXTURES0, TEXTURES1 };
 
     VIParticleDefinitionEx();
@@ -134,12 +150,18 @@ public:
     VIParticleMotif *FindMotif(unsigned int hash) const;
     VIParticleMotif *FirstMotif() const;
     int MotifCount() const;
+    VIParticleMotif *NextMotif(VIParticleMotif *motif) const;
+    void DestroyMotif(VIParticleMotif *motif);
+    void DuplicateEx(VIParticleDefinitionEx *copy) const;
+    void BlendMotifs(VIParticleAttributes *out);
+    ~VIParticleDefinitionEx();
+    VIParticleMotif *CreateMotif();
 
     VIPool<VIParticleMotif *> motifs;   // 0x2D4
     BLENDMODE blendMode;        // 0x2EC
-    int zWrite;                 // 0x2F0
-    int zTest;                  // 0x2F4
-    TEXTURES textureConfiguration; // 0x2F8
+    bool zWrite;                // 0x2F0
+    bool zTest;                 // 0x2F4
+    int textureConfiguration;   // 0x2F8: a TEXTURES
 };
 
 #endif

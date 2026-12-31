@@ -1,10 +1,6 @@
-// srs/VITCPSocket2 and srs/VIUDPSocket: opening the library's part and closing. The classes are partial.
-
-struct sceInetPollFd {
-    int id;
-    short events;
-    short revents;
-};
+// srs/VITCPSocket2 and srs/VIUDPSocket: opening the library's part and closing.
+#include "vitcpsocket2.h"
+#include "viudpsocket.h"
 
 extern "C" {
 void *memset(void *to, int value, unsigned int size);
@@ -14,30 +10,6 @@ int sceLibnetInitialize(void *net, int size, int heap, int priority);
 int sceInetClose(void *net, void *buffer, int id, int flags);
 int sceInetPoll(void *net, void *buffer, sceInetPollFd *polls, int count, int timeout);
 }
-
-class VITCPSocket2 {
-public:
-    VITCPSocket2();
-    int CheckPendingConnection();
-    int Close();
-
-    char *server;               // 0x00
-    int port;                   // 0x04
-    int connected;              // 0x08
-    void *buffer;               // 0x0C
-    char net[0x3C];             // 0x10
-    int id;                     // 0x4C
-};
-
-class VIUDPSocket {
-public:
-    int Close();
-
-    int port;                   // 0x00
-    void *buffer;               // 0x04
-    char net[0x3C];             // 0x08
-    int id;                     // 0x44
-};
 
 VITCPSocket2::VITCPSocket2()
 {
@@ -76,7 +48,7 @@ int VIUDPSocket::Close()
     printf("Socket close\n");
     if (id == -1)
         return -1;
-    int result = sceInetClose(net, buffer, id, 0);
+    int result = sceInetClose(client, context, id, 0);
     id = -1;
     return result;
 }

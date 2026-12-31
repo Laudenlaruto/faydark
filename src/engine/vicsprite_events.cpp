@@ -1,6 +1,8 @@
 // VICSprite: the sounds and particles that go with its animations, and starting an animation.
-#define VICSPRITE_EVENTS
 #define VIARRAY_SIZE
+#include "viscene.h"
+#include "vicamera.h"
+#include "visounddevice.h"
 #include "vicsprite.h"
 
 extern "C" int rand(void);
@@ -46,7 +48,7 @@ if (triggers[i].id == PrimSoundBPLRefID || triggers[i].id == SecSoundBPLRefID)
                             float pitch = (rand() & 0x1FFF) - 4096.0f;
                             pitch *= animations[playing[half].animation].f28[which];
                             pitch += 4096.0f;
-                            playing[half].sound = device->Play(animations[playing[half].animation].sound[which], 0, VISOUNDCLASS_0);
+                            playing[half].sound = device->Play(animations[playing[half].animation].sound[which], 0, VISOUNDCLASS_EFFECT);
                             if (playing[half].sound >= 0) {
                                 device->SetVolume(playing[half].sound, volume);
                                 device->SetPan(playing[half].sound, pan);
@@ -77,7 +79,7 @@ if (triggers[i].id == Particle1BPLRefID || triggers[i].id == Particle2BPLRefID)
         volume *= sound.volume;
         if (volume > 0.0f && !dead) {
             if (sound.handle == -1 || !device->IsPlaying(sound.handle))
-                sound.handle = device->Play(sound.sound, 0, VISOUNDCLASS_0);
+                sound.handle = device->Play(sound.sound, 0, VISOUNDCLASS_EFFECT);
             if (sound.handle >= 0) {
                 device->SetVolume(sound.handle, volume);
                 device->SetPan(sound.handle, pan);

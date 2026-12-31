@@ -1,17 +1,9 @@
 // srs/VIParticleEmitter.
-#include "vilist.h"
-
-class VIMotifBlender : public VILNode {
-public:
-    VIMotifBlender();
-    int f10;
-    int f14;
-    int f18;
-};
+#include "viparticlesystem.h"
 
 VIMotifBlender::VIMotifBlender()
 {
-    f10 = 0;
-    f14 = 0;
-    f18 = 1;
+    motif = 0;
+    factor = 0;
+    changed = 1;
 }

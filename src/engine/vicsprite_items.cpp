@@ -1,96 +1,13 @@
-// VICSprite: its face, animations and items. The classes are partial.
+// VICSprite: its face, animations and items.
+#include "vicsprite.h"
+#include "viscene.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
 
 class VIRaster;
 class VIDictionary;
-enum VICSpriteAnimID {};
-enum VICSpriteAttachSlot {};
-enum VICSpriteRace {};
-
-class VIMaterial {
-public:
-    int SetLayerTexture(int layer, int texture, VIRaster &raster, VIDictionary &dictionary);
-    int GetLayerTexture(int layer);
-};
-
-class VIRaster {
-public:
-    VIMaterial *GetMaterialPalEntry(int palette, int index);
-};
-
-class VICSpriteCust {
-public:
-    static int GetFaceTexture(int face, int sex, VICSpriteRace race, VIDictionary &dictionary);
-};
 
 class VISprite;
-
-class VIScene {
-public:
-    int ReleaseSprite(int sprite);
-    int GetSpriteType(int sprite);
-    VISprite *Sprite(int sprite);
-
-    char pad0[19352];
-    VIDictionary *dictionary;   // 0x4B98
-    VIRaster *raster;           // 0x4B9C
-};
-
-class VISkinSprite {
-public:
-    void SetVisible(int visible);
-};
-
-class VILODSprite {
-public:
-    void SetVisible(int visible);
-};
-
-class VIHSprite {
-public:
-    int Detach(int index, VIScene &scene);
-    int GetAttachSprite(int index) const;
-
-    char pad0[400];
-};
-
-class VICSprite : public VIHSprite {
-public:
-    int SetFace(int face, VIScene &scene);
-    int SetAction(VICSpriteAnimID animation, VIScene &scene);
-    int SetLocomotion(VICSpriteAnimID animation, VIScene &scene);
-    int SetAnimation(VICSpriteAnimID animation, int channel, VIScene &scene);
-    int DetachItem(VICSpriteAttachSlot slot, VIScene &scene);
-    int SetSkinsVisible(int visible, VIScene &scene);
-    int InitTextSlots(VIRaster &raster);
-
-    struct TextSlot {
-        int unknown0;
-        int material;           // 0x04: -1 for none
-        int layer;              // 0x08
-        int texture;            // 0x0C
-        int unknown10[2];
-    };
-
-    struct Item {
-        int unknown0;
-        int type;               // 0x04
-        int sprite;             // 0x08: -1 for none
-    };
-
-    int flags;                  // 0x0190
-    int skeleton;               // 0x0194
-    VICSpriteRace race;         // 0x0198
-    int sex;                    // 0x019C
-    int palette;                // 0x01A0
-    char pad1A4[3896 - 420];
-    TextSlot textSlots[19];     // 0x0F38: the face is number 7
-    char pad1100[4364 - 4352];
-    Item items[3];              // 0x110C
-    int attached[4];            // 0x1130
-    char pad1140[4584 - 4416];
-    int previousAnimation;      // 0x11E8
-    int animation;              // 0x11EC
-};
 
 int VICSprite::SetFace(int face, VIScene &scene)
 {
@@ -112,15 +29,15 @@ int VICSprite::SetAction(VICSpriteAnimID id, VIScene &scene)
 {
     if (skeleton == 1) {
         if (SetAnimation(id, 0, scene))
-            previousAnimation = animation;
+            lastAction = nextAction;
         if (SetAnimation(id, 1, scene) < 0)
             return -1;
     } else {
         if (SetAnimation(id, 0, scene))
-            previousAnimation = animation;
+            lastAction = nextAction;
     }
-    int number = animation;
-    animation = number + 1;
+    int number = nextAction;
+    nextAction = number + 1;
     return number;
 }
 
@@ -128,14 +45,14 @@ int VICSprite::SetLocomotion(VICSpriteAnimID id, VIScene &scene)
 {
     if (skeleton == 1) {
         if (SetAnimation(id, 0, scene))
-            previousAnimation = animation;
+            lastAction = nextAction;
         if (SetAnimation(id, 1, scene) < 0)
             return -1;
     } else {
         if (SetAnimation(id, 0, scene))
-            previousAnimation = animation;
+            lastAction = nextAction;
     }
-    animation++;
+    nextAction++;
     return 0;
 }
 
@@ -150,7 +67,7 @@ int VICSprite::DetachItem(VICSpriteAttachSlot slot, VIScene &scene)
         scene.ReleaseSprite(items[slot].sprite);
         items[slot].sprite = -1;
     }
-    items[slot].type = 11;
+    items[slot].type = VICSPRITE_ATTACK_NONE;
     return 0;
 }
 

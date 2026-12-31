@@ -1,6 +1,7 @@
-// VIFlyCamera: the camera that flies freely. The classes are partial.
+// VIFlyCamera: the camera that flies freely.
 #define VIVECT3_CROSS
-#include "vimath.h"
+#include "viscene.h"
+#include "viflycamera.h"
 
 extern "C" {
 float powf(float base, float exponent);
@@ -12,58 +13,6 @@ float fmodf(float number, float divisor);
 #define STEEPEST (PI / 2.0f - 0.01f)
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-class VIScene {
-public:
-    long GetTime();
-};
-
-class VICamera;
-
-class VICameraEffect {
-public:
-    void Reset();
-    void Update(float seconds);
-
-    int unknown0;
-};
-
-// Where the camera is and how it moves. The next one is worked out from the last one.
-struct VIFlyCameraState {
-    long time;                  // 0x00
-    VIVect3 position;           // 0x08
-    VIVect3 angles;             // 0x14
-    VIVect3 speed;              // 0x20
-    VIVect3 turnSpeed;          // 0x2C
-    VIVect3 force;              // 0x38
-    VIVect3 turnForce;          // 0x44
-};
-
-class VIFlyCamera {
-public:
-    int Init(const VIVect3 &place, const VIVect3 &turn, VICamera &camera, VIScene &scene);
-    int Process(VICamera &camera, VIScene &scene);
-    int UpdateCameraPhysics(float seconds);
-    int MoveCamera(VIScene &scene);
-    int ClearCameraForces();
-    int InitCameraIntermediate();
-    int SetCamera(VICamera &camera, VIScene &scene);
-
-    VIVect3 forward;            // 0x00
-    VIVect3 up;                 // 0x0C
-    VIVect3 left;               // 0x18
-    VIFlyCameraState next;      // 0x28
-    float moveSpeed;            // 0x78
-    float yawSpeed;             // 0x7C
-    float pitchSpeed;           // 0x80
-    VIFlyCameraState last;      // 0x88
-    int interval;               // 0xD8: milliseconds
-    int longest;                // 0xDC
-    VIVect3 speeds;             // 0xE0: a second
-    VIVect3 drag;               // 0xEC: what is left of a speed after a second
-    int unknownF8;
-    VICameraEffect effect;      // 0xFC
-};
 
 int VIFlyCamera::Init(const VIVect3 &place, const VIVect3 &turn, VICamera &camera, VIScene &scene)
 {

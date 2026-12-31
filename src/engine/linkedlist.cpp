@@ -1,16 +1,5 @@
-// The engine's plain doubly linked lists (srs/ll). A list is two overlapping end nodes: its head is the first node's `previous`,
-// its last field the last node's `next`.
-
-struct lnode {
-    lnode *next;                // 0x00
-    lnode *previous;            // 0x04
-};
-
-struct llist {
-    lnode *head;                // 0x00
-    lnode *zero;                // 0x04
-    lnode *last;                // 0x08
-};
+// The engine's plain doubly linked lists (srs/ll).
+#include "linkedlist.h"
 
 inline void unlink(lnode *node)
 {

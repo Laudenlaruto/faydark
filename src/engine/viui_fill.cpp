@@ -1,14 +1,6 @@
 // VIUI: rectangles, bars and frames, made of the pictures of the user interface.
 #include "viui.h"
-
-class VIRaster {
-public:
-    int SetSolidFillUIMaterial();
-    int BeginTriFan();
-    int Color(const VIColor32F &color);
-    int Vertex(const VIVect2I &at);
-    int EndTriFan();
-};
+#include "viraster_class.h"
 
 void VIUI::FillRectangle(const VIVect2I *corners, const VIColor32F *color)
 {

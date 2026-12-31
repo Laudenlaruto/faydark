@@ -1,13 +1,7 @@
-// VIParticleEmitter::SetDirection: turned so that its axis points along a vector. The classes are partial.
-#include "vimath.h"
+// VIParticleEmitter::SetDirection: turned so that its axis points along a vector.
+#include "viparticlesystem.h"
 
 extern "C" float fabsf(float x);
-
-class VIParticleEmitter {
-public:
-    void SetDirection(const VIMatrix33 &m);
-    void SetDirection(const VIVect3 &direction);
-};
 
 static inline float dot(const VIVect3 &a, const VIVect3 &b)
 {

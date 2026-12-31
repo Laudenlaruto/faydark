@@ -1,35 +1,7 @@
 // VIESFParse: the buffers of vertices, as they are or packed (what the buffer keeps unpacked is unpacked here), and what is made of them.
+#define VIARRAY_SIZE
+#include "viesfparse.h"
 #include "esfparse.h"
-
-enum VISpriteType { SPRITE_SIMPLE = 1, SPRITE_FLORA = 13 };
-
-class VISprite {
-public:
-    char pad0[8];
-    VIBBox box;                 // 0x08
-    VISphere sphere;            // 0x20
-    float distance;             // 0x30: how far away it is still drawn
-    char pad34[0x40 - 0x34];
-};
-
-class VISimpleSprite : public VISprite {
-public:
-    int primBuffer;             // 0x40
-    int collBuffer;             // 0x44
-    int materialPal;            // 0x48
-};
-
-class VIFloraSprite : public VISprite {
-public:
-    int primBuffer;             // 0x40
-    int materialPal;            // 0x44
-};
-
-class VIScene {
-public:
-    int CreateSprite(VISpriteType type, int permanent);
-    VISprite *Sprite(int index);
-};
 
 static inline void Unpack(VIVect2 &to, const VIVect2S16 &from, float scale)
 {
@@ -99,7 +71,7 @@ int VIESFParse::ParsePrimBuffer()
         return index;
     }
 
-    index = raster->CreatePrimBuffer(permanent);
+    index = raster->CreatePrimBuffer(hold);
     if (index < 0)
         return -1;
     VIPrimBuffer *buffer = raster->PrimBuffer(index);
@@ -343,7 +315,7 @@ int VIESFParse::ParseSkinPrimBuffer()
         return index;
     }
 
-    index = raster->CreatePrimBuffer(permanent);
+    index = raster->CreatePrimBuffer(hold);
     if (index < 0)
         return -1;
     VIPrimBuffer *buffer = raster->PrimBuffer(index);
@@ -563,7 +535,7 @@ int VIESFParse::ParseFloraPrimBuffer()
         return index;
     }
 
-    index = raster->CreatePrimBuffer(permanent);
+    index = raster->CreatePrimBuffer(hold);
     if (index < 0)
         return -1;
     VIPrimBuffer *buffer = raster->PrimBuffer(index);
@@ -686,7 +658,7 @@ int VIESFParse::ParseCollBuffer()
     else
         packAt = 0;
 
-    index = collide->CreateCollBuffer(permanent);
+    index = collide->CreateCollBuffer(hold);
     if (index < 0)
         return -1;
     VICollBuffer *buffer = collide->CollBuffer(index);
@@ -733,9 +705,9 @@ int VIESFParse::ParseCollBuffer()
             buffer->End();
             break;
         }
-        case COLLBUFFER_PACKVG:
+        case COLLBUFFER_VGF:
             switch (buffer->type) {
-            case COLLBUFFER_PACKVG: {
+            case COLLBUFFER_VGF: {
                 VIVect3S16 at;
                 short zoneGroup;
                 buffer->Begin(material);
@@ -898,15 +870,15 @@ int VIESFParse::ParseSimpleSpriteObj()
         return index;
     }
 
-    index = scene->CreateSprite(SPRITE_SIMPLE, permanent);
+    index = scene->CreateSprite(VISPRITE_SIMPLE, hold);
     if (index < 0)
         return -1;
     VISimpleSprite *sprite = (VISimpleSprite *)scene->Sprite(index);
     if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_SPRITE, index) < 0)
         return -1;
-    sprite->box = box;
+    sprite->bounds = box;
     sprite->sphere.Init(box);
-    sprite->distance = distance;
+    sprite->lodOffDistance = distance;
 
     if (raster) {
         if (file->ObjectVersion() < 2 && ParseSurfaceArray() < 0)
@@ -968,13 +940,13 @@ int VIESFParse::ParseFloraSpriteObj()
         file->ReadEnd();
         return index;
     }
-    index = scene->CreateSprite(SPRITE_FLORA, permanent);
+    index = scene->CreateSprite(VISPRITE_FLORA, hold);
     if (index < 0)
         return -1;
     VIFloraSprite *sprite = (VIFloraSprite *)scene->Sprite(index);
     if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_FLORA, index) < 0)
         return -1;
-    sprite->box = box;
+    sprite->bounds = box;
     sprite->sphere.Init(box);
     if (raster) {
         sprite->materialPal = ParseMaterialPal();

@@ -1,12 +1,9 @@
-// VILauncher: what has to stand before the game can load. The class is partial.
-
-struct sceCdCLOCK {
-    unsigned char status, second, minute, hour, pad, day, month, year;
-};
+// VILauncher: what has to stand before the game can load.
+#include "vilauncher.h"
+#include "scecd.h"
 
 extern "C" {
 int printf(const char *format, ...);
-int sceCdReadClock(sceCdCLOCK *clock);
 void srand(unsigned int seed);
 int initEzNetCtl(void);
 int GetThreadId(void);
@@ -21,16 +18,6 @@ extern int sModuleId_011E5D20[16];
 extern int gPatchPresent;
 extern int gPowerOffTid;
 extern int gPowerOffSid;
-
-class VILauncher {
-public:
-    int Init(bool restart);
-
-    int f0;
-    int f4;
-    char user[256];             // 0x008
-    char password[256];         // 0x108
-};
 
 int VILauncher::Init(bool restart)
 {

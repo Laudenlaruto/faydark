@@ -1,5 +1,4 @@
 // VIFader::Update: one step of the fade, and the black over the screen.
-#define VIVECT2I_CTOR
 #include "vimath.h"
 #include "vicolor.h"
 #include "vitimer.h"

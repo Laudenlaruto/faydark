@@ -1,4 +1,4 @@
-// VIWndMessage: a text in a window with one or two answers below it. The classes are partial.
+// VIWndMessage: a text in a window with one or two answers below it.
 #include "viwndmessage.h"
 
 void VIWndMessage::Setup(const unsigned short *newTitle, const unsigned short *newText, VIMESSAGEPROMPT newPrompt, const VIVect2I &newAt, int newWidth)

@@ -1,20 +1,5 @@
 // VIESFParse chunk readers that loop over sub-objects.
-#include "viobjfile.h"
-
-class VIESFParse {
-public:
-    int ParseSurfaceArray();
-    int ParseZoneActors();
-    int ParseZoneResources();
-    int ParseZoneStaticLightings();
-    int ParseSurface();
-    int ParseZoneRoomActors();
-    int ParseZoneResource();
-    int ParseZoneRoomStaticLightings();
-
-    char pad0[0x24];
-    VIObjFile *mFile;
-};
+#include "viesfparse.h"
 
 int VIESFParse::ParseSurfaceArray()
 {
@@ -22,15 +7,15 @@ int VIESFParse::ParseSurfaceArray()
     unsigned short version;
     int i;
 
-    if (mFile->ReadBegin(type, version) < 0 || type != 0x1001) {
+    if (file->ReadBegin(type, version) < 0 || type != 0x1001) {
         return -1;
     }
-    for (i = 0; i < mFile->NumSubObjects(); i++) {
+    for (i = 0; i < file->NumSubObjects(); i++) {
         if (ParseSurface() < 0) {
             return -1;
         }
     }
-    return mFile->ReadEnd() < 0 ? -1 : 0;
+    return file->ReadEnd() < 0 ? -1 : 0;
 }
 
 int VIESFParse::ParseZoneActors()
@@ -39,15 +24,15 @@ int VIESFParse::ParseZoneActors()
     unsigned short version;
     int i;
 
-    if (mFile->ReadBegin(type, version) < 0 || type != 0x3290) {
+    if (file->ReadBegin(type, version) < 0 || type != 0x3290) {
         return -1;
     }
-    for (i = 0; i < mFile->NumSubObjects(); i++) {
+    for (i = 0; i < file->NumSubObjects(); i++) {
         if (ParseZoneRoomActors() < 0) {
             return -1;
         }
     }
-    return mFile->ReadEnd() < 0 ? -1 : 0;
+    return file->ReadEnd() < 0 ? -1 : 0;
 }
 
 int VIESFParse::ParseZoneResources()
@@ -56,15 +41,15 @@ int VIESFParse::ParseZoneResources()
     unsigned short version;
     int i;
 
-    if (mFile->ReadBegin(type, version) < 0 || type != 0x3100) {
+    if (file->ReadBegin(type, version) < 0 || type != 0x3100) {
         return -1;
     }
-    for (i = 0; i < mFile->NumSubObjects(); i++) {
+    for (i = 0; i < file->NumSubObjects(); i++) {
         if (ParseZoneResource() < 0) {
             return -1;
         }
     }
-    return mFile->ReadEnd() < 0 ? -1 : 0;
+    return file->ReadEnd() < 0 ? -1 : 0;
 }
 
 int VIESFParse::ParseZoneStaticLightings()
@@ -73,13 +58,13 @@ int VIESFParse::ParseZoneStaticLightings()
     unsigned short version;
     int i;
 
-    if (mFile->ReadBegin(type, version) < 0 || type != 0x32B0) {
+    if (file->ReadBegin(type, version) < 0 || type != 0x32B0) {
         return -1;
     }
-    for (i = 0; i < mFile->NumSubObjects(); i++) {
+    for (i = 0; i < file->NumSubObjects(); i++) {
         if (ParseZoneRoomStaticLightings() < 0) {
             return -1;
         }
     }
-    return mFile->ReadEnd() < 0 ? -1 : 0;
+    return file->ReadEnd() < 0 ? -1 : 0;
 }

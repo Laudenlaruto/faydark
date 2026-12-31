@@ -1,8 +1,11 @@
 // VIAtmosphere: the end of it, the color of the sky, the flashes of a thunderstorm and the splashes of the rain.
-#define VIATMOSPHERE_INIT               // the destructor of the emitters
-#define VIATMOSPHERE_LIGHTNING
-#define VIATMOSPHERE_SKYCOLOR
+#include "vicamera.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "viscene.h"
+#include "visounddevice.h"
 #include "viatmosphere.h"
+#include "vibillboard.h"
 
 #define RANDOM() (((rand() * 131) & 0xFF) * (1.0f / 255.0f))
 #define RANDOM_SIGNED() (((float)rand() - (float)rand()) * (1.0f / 2147483648.0f))
@@ -50,7 +53,7 @@ int VIAtmosphere::SetSkyColor(VIScene &scene, const VIColor32 &color)
         return -1;
     VIRaster *raster = scene.raster;
     VIColor32 layerColor(0, 0, 0, 255);
-    int palette = scene.Sprite(plane)->GetMaterialPal();
+    int palette = ((VISimpleSprite *)scene.Sprite(plane))->GetMaterialPal();
     int count = raster->GetMaterialPalSize(palette);
     for (int i = 0; i < count; i++) {
         VIMaterial *material = raster->GetMaterialPalEntry(palette, i);

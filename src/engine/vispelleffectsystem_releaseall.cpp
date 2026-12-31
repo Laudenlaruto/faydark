@@ -1,19 +1,5 @@
 // srs/VISpellEffectSystem: dropping a reference to every spell effect.
-#include "vidictionary.h"
-
-class VISpellEffect : public VIResource {
-public:
-    ~VISpellEffect();
-    int Destroy();
-};
-
-class VISpellEffectSystem {
-public:
-    int ReleaseAllSpellEffects(VIDictionary &dictionary);
-
-    char pad0[0x458];
-    VIPool<VISpellEffect *> effects; // 0x458
-};
+#include "vispelleffect.h"
 
 int VISpellEffectSystem::ReleaseAllSpellEffects(VIDictionary &dictionary)
 {

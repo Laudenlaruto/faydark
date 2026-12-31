@@ -1,34 +1,6 @@
-// VIESFParse: the kinds of objects in a file. The classes are partial.
-#include "viobjfile.h"
-
-class VIResourceDir;
-class VIZoneRadialFlora;
-template <class T> class VIArray;
-
-class VIESFParse {
-public:
-    int ParseParticleDefinition();
-    int ParseParticleDefinitionObj();
-    int ParseSurfaceArrayObj();
-    int ParseSurface();
-    int ParseSurfaceObj();
-    int ParseHSpriteAnim();
-    int ParseHSpriteAnimObj();
-    int ParseStaticLighting(VIArray<int> &lights);
-    int ParseStaticLightingObj(VIArray<int> &lights);
-    int ParseZoneFlora();
-    int ParseZoneFloraSpriteArray(VIZoneRadialFlora &flora);
-    int ParseZoneFloraSets(VIZoneRadialFlora &flora);
-    int ParseResourceDir(int index, VIResourceDir &directory);
-    int ParseResourceDirObj(int index, VIResourceDir &directory);
-
-    char pad0[12];
-    int f0C;                    // 0x0C
-    char pad10[28 - 16];
-    char *zone;                 // 0x1C
-    int f20;
-    VIObjFile *file;            // 0x24
-};
+// VIESFParse: the kinds of objects in a file.
+#include "viesfparse.h"
+#include "viworld.h"
 
 int VIESFParse::ParseParticleDefinition()
 {
@@ -50,7 +22,7 @@ int VIESFParse::ParseParticleDefinition()
 
 int VIESFParse::ParseSurfaceArrayObj()
 {
-    if (f0C) {
+    if (raster) {
         for (int i = 0; i < file->NumSubObjects(); i++) {
             if (ParseSurface() < 0)
                 return -1;
@@ -105,9 +77,9 @@ int VIESFParse::ParseZoneFlora()
         return -1;
     if (type != 0x32D0)
         return -1;
-    if (ParseZoneFloraSpriteArray(*(VIZoneRadialFlora *)(zone + 116)) < 0)
+    if (ParseZoneFloraSpriteArray(zone->flora) < 0)
         return -1;
-    if (ParseZoneFloraSets(*(VIZoneRadialFlora *)(zone + 116)) < 0)
+    if (ParseZoneFloraSets(zone->flora) < 0)
         return -1;
     return file->ReadEnd() < 0 ? -1 : 0;
 }

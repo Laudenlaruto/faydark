@@ -1,25 +1,11 @@
-// srs/drdp: what the master and its leaders tell each other. The structures are partial.
+// srs/drdp: what the master and its leaders tell each other.
+#include "drdptypes.h"
 #include "drdp.h"
 
 struct vtree_t;
 struct route_table_t;
 struct route_t;
 struct message_t;
-
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int error;                  // 0x0C
-    int readOnly;               // 0x10
-    int swap;                   // 0x14
-};
-
-struct leader_t {
-    char pad0[0x10];
-    unsigned long id;           // 0x10
-    connection_t *connection;   // 0x18
-};
 
 extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
@@ -76,10 +62,10 @@ char *drdp_format_endpoint1(unsigned long id);
 char *drdp_format_endpoint2(unsigned long id);
 char *drdp_format_endpoint3(unsigned long id);
 
-#define ENDPOINTS(drdp) ((vtree_t *)(drdp)->endpoints)
-#define LEADERS(drdp) ((vtree_t *)(drdp)->leaders)
-#define CONNECTIONS(drdp) ((vtree_t *)(drdp)->connections)
-#define ROUTE_TABLE(drdp) ((route_table_t *)(drdp)->routes)
+#define ENDPOINTS(drdp) (&(drdp)->endpoints)
+#define LEADERS(drdp) (&(drdp)->leaders)
+#define CONNECTIONS(drdp) (&(drdp)->connections)
+#define ROUTE_TABLE(drdp) (&(drdp)->routeTable)
 
 // Small functions of the unit that retail expands here (listed from the files they stand in).
 static inline int drdp_leader_add_internal(drdp_t *drdp, unsigned long id, connection_t *connection)
@@ -133,7 +119,7 @@ static inline void drdp_send_route_table(drdp_t *drdp, connection_t *connection)
     buffer_t buffer;
     buffer_init(&buffer, data, sizeof(data), 1);
     buffer_append_uns8(&buffer, 48);
-    drdp_append_route_table(ROUTE_TABLE(drdp), &buffer, endpoint_get_id(drdp->f1F0));
+    drdp_append_route_table(ROUTE_TABLE(drdp), &buffer, endpoint_get_id(drdp->self));
     connection_send(connection, buffer.data, buffer.pos, 249);
 }
 
@@ -179,9 +165,9 @@ static inline void drdp_handle_block_transfer(drdp_t *drdp, unsigned long first)
     int block = drdp->endpoint_block[1].remaining < drdp->endpoint_block[0].remaining;
     drdp->endpoint_block[block].next = first;
     drdp->endpoint_block[block].remaining = 2048;
-    unsigned long self = endpoint_get_id(drdp->f1F0);
+    unsigned long self = endpoint_get_id(drdp->self);
     route_table_update_block(ROUTE_TABLE(drdp), first, self);
-    connection_send_uns8_uns64(drdp->f204, 34, first);
+    connection_send_uns8_uns64(drdp->leader, 34, first);
 }
 
 static inline void drdp_handle_block_received(drdp_t *drdp, unsigned long id, unsigned long block)
@@ -230,11 +216,11 @@ void drdp_process_system_message(drdp_t *drdp, message_t *message)
         break;
 
     case 7:                     // somebody wants to be a leader, and knows the password
-        if (drdp->f1AC != 0) {
+        if (drdp->role != 0) {
             connection_terminate_file_line(connection, 1, "../drdp/drdp.cpp", 2628);
             break;
         }
-        if (drdp->f20C + 1 == message_get_size(message) && memcmp(drdp->f208, message_get_data(message) + 1, drdp->f20C) == 0) {
+        if (drdp->info_size + 1 == message_get_size(message) && memcmp(drdp->info, message_get_data(message) + 1, drdp->info_size) == 0) {
             connection_set_bps_limit(connection, 0x200000);
             if (drdp_leader_add(drdp, connection))
                 connection_terminate_file_line(connection, 1, "../drdp/drdp.cpp", 2643);
@@ -244,14 +230,14 @@ void drdp_process_system_message(drdp_t *drdp, message_t *message)
         break;
 
     case 1:                     // the leaders there are; the new one sends them back
-        if (drdp->f1AC == 1) {
+        if (drdp->role == 1) {
             while (buffer_bytes_remaining(&buffer) > 0) {
                 buffer_read_uns64(&buffer, &id);
                 drdp_leader_add_internal(drdp, id, 0);
             }
-            connection_send(drdp->f204, data, size, 249);
+            connection_send(drdp->leader, data, size, 249);
         } else {
-            if (!(drdp->f1AC == 0))
+            if (!(drdp->role == 0))
                 _uassert("drdp->role == DRDP_ROLE_MASTER", "../drdp/drdp.cpp", 2674);
             while (buffer_bytes_remaining(&buffer) > 0) {
                 buffer_read_uns64(&buffer, &id);
@@ -266,7 +252,7 @@ void drdp_process_system_message(drdp_t *drdp, message_t *message)
         connection_t *added;
         unsigned long added_id;
         buffer_read_uns64(&buffer, &added_id);
-        int result = connection_open(&added, drdp->f1F0, added_id);
+        int result = connection_open(&added, drdp->self, added_id);
         if (!(result == 0))
             _uassert("result == 0", "../drdp/drdp.cpp", 2698);
         connection_set_bps_limit(added, 0x200000);
@@ -287,7 +273,7 @@ void drdp_process_system_message(drdp_t *drdp, message_t *message)
         break;
 
     case 6:                     // a leader has lost another one
-        if (!(drdp->f1AC == 0))
+        if (!(drdp->role == 0))
             _uassert("drdp->role == DRDP_ROLE_MASTER", "../drdp/drdp.cpp", 2732);
         if (vtree_lookup(LEADERS(drdp), &src)) {
             buffer_read_uns64(&buffer, &id);
@@ -306,7 +292,7 @@ void drdp_process_system_message(drdp_t *drdp, message_t *message)
         break;
 
     case 3: {                   // a leader is gone
-        if (!(drdp->f1AC == 1))
+        if (!(drdp->role == 1))
             _uassert("drdp->role == DRDP_ROLE_LEADER", "../drdp/drdp.cpp", 2768);
         buffer_read_uns64(&buffer, &id);
         leader_t *leader = (leader_t *)vtree_lookup(LEADERS(drdp), &id);
@@ -334,7 +320,7 @@ void drdp_process_system_message(drdp_t *drdp, message_t *message)
         break;
 
     case 48:
-        drdp_slave_read_route_table(&buffer, ROUTE_TABLE(drdp), connection_get_dst(drdp->f204));
+        drdp_slave_read_route_table(&buffer, ROUTE_TABLE(drdp), connection_get_dst(drdp->leader));
         break;
 
     case 35:
@@ -344,7 +330,7 @@ void drdp_process_system_message(drdp_t *drdp, message_t *message)
         break;
 
     case 36:
-        if (src == connection_get_dst(drdp->f204)) {
+        if (src == connection_get_dst(drdp->leader)) {
             buffer_read_uns64(&buffer, &block);
             route_table_update_block(ROUTE_TABLE(drdp), block, src);
         } else {
@@ -353,7 +339,7 @@ void drdp_process_system_message(drdp_t *drdp, message_t *message)
         break;
 
     case 17:                    // an endpoint moves to another leader
-        if (drdp->f1AC == 0) {
+        if (drdp->role == 0) {
             unsigned long moved;
             unsigned long to;
             buffer_read_uns64(&buffer, &moved);
@@ -396,7 +382,7 @@ void drdp_process_system_message(drdp_t *drdp, message_t *message)
                 _uassert("result == 0", "../drdp/drdp.cpp", 2935);
             vtree_insert(ENDPOINTS(drdp), endpoint);
             drdp_format_endpoint1(moved);
-            route_table_update(ROUTE_TABLE(drdp), endpoint_get_id(endpoint), endpoint_get_id(drdp->f1F0));
+            route_table_update(ROUTE_TABLE(drdp), endpoint_get_id(endpoint), endpoint_get_id(drdp->self));
         }
         break;
 
@@ -412,7 +398,7 @@ void drdp_process_system_message(drdp_t *drdp, message_t *message)
         break;
 
     case 20:
-        if (src == connection_get_dst(drdp->f204)) {
+        if (src == connection_get_dst(drdp->leader)) {
             buffer_read_uns64(&buffer, &id);
             drdp_handle_endpoint_info(drdp, id, src);
         } else {

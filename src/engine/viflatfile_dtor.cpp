@@ -1,5 +1,5 @@
-// srs/VIFlatFile: the destructors, and finding and making a file in a directory. The classes are partial.
-#include "vicontainers.h"
+// srs/VIFlatFile: the destructors, and finding and making a file in a directory.
+#include "viflatfile.h"
 
 extern "C" {
 void free(void *p);
@@ -13,58 +13,42 @@ void *memcpy(void *to, const void *from, unsigned int size);
 int printf(const char *format, ...);
 }
 
-enum VIFlatFileType { VIFLATFILE_FILE = 1, VIFLATFILE_DIRECTORY };
-
-class VIFlatFile {
-public:
-    VIFlatFile(VIFlatFileType newType);
-    void Initialize(const char *newName, const char *newData, int newSize)
-    {
-        if (newName && newData && newSize > 0) {
-            if (name)
-                free(name);
-            name = __wrap_strdup(newName);
-            if (data)
-                free(data);
-            data = (char *)__wrap_malloc(newSize);
-            memcpy(data, newData, newSize);
-            size = newSize;
-            printf("Adding flat file %s\n", newName);
-        }
+// Expanded in this file, down to VIFlatFileDirectory::AddFile.
+inline void VIFlatFile::Initialize(const char *newName, const char *newData, int newSize)
+{
+    if (newName && newData && newSize > 0) {
+        if (name)
+            free(name);
+        name = __wrap_strdup(newName);
+        if (data)
+            free(data);
+        data = (char *)__wrap_malloc(newSize);
+        memcpy(data, newData, newSize);
+        size = newSize;
+        printf("Adding flat file %s\n", newName);
     }
+}
 
-    char *name;                 // 0x00
-    char *data;                 // 0x04
-    int size;                   // 0x08
-    VIFlatFileType type;        // 0x0C
-    virtual ~VIFlatFile();      // vtable at 0x10
-};
+inline VIFlatFileDirectory::VIFlatFileDirectory() : VIFlatFile(VIFLATFILE_DIRECTORY)
+{
+    parent = 0;
+}
 
-class VIFlatFileDirectory : public VIFlatFile {
-public:
-    VIFlatFileDirectory() : VIFlatFile(VIFLATFILE_DIRECTORY) { parent = 0; }
-    virtual ~VIFlatFileDirectory();
-    VIFlatFile *FindFile(const char *path);
-    VIFlatFile *MakeFile(const char *path, const char *data, int size);
-    void AddFile(VIFlatFile *file)
-    {
-        if (file)
-            files.Add(file);
+inline void VIFlatFileDirectory::Initialize(VIFlatFileDirectory *newParent, const char *newName)
+{
+    if (newName) {
+        parent = newParent;
+        if (name)
+            free(name);
+        name = __wrap_strdup(newName);
     }
+}
 
-    void Initialize(VIFlatFileDirectory *newParent, const char *newName)
-    {
-        if (newName) {
-            parent = newParent;
-            if (name)
-                free(name);
-            name = __wrap_strdup(newName);
-        }
-    }
-
-    VIFlatFileDirectory *parent;    // 0x14
-    VIList<VIFlatFile *> files; // 0x18
-};
+inline void VIFlatFileDirectory::AddFile(VIFlatFile *file)
+{
+    if (file)
+        files.Add(file);
+}
 
 VIFlatFile::VIFlatFile(VIFlatFileType newType)
 {

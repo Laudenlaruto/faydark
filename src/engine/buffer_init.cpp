@@ -1,13 +1,5 @@
 // srs/buffer: starting to write or read a buffer. `flags`: 1 for data that is little-endian on the wire, 2 for big-endian.
-
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int error;                  // 0x0C
-    int readOnly;               // 0x10
-    int swap;                   // 0x14
-};
+#include "drdptypes.h"
 
 extern char s_one __asm__("s_one.12");
 

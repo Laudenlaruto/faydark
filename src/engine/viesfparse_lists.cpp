@@ -84,7 +84,7 @@ int VIESFParse::ParseHSpriteTriggers(VIHSprite &sprite)
     if (sprite.triggers.Init(count) < 0)
         return -1;
     for (int i = 0; i < count; i++)
-        file->Read(sprite.triggers[i].f0);
+        file->Read(sprite.triggers[i].id);
     return file->ReadEnd() < 0 ? -1 : 0;
 }
 
@@ -201,7 +201,7 @@ int VIESFParse::ParseCSpriteNodeIDList(VICSprite &sprite)
         if (!version)
             which = 3;
         file->Read(node);
-        sprite.nodes[which] = node;
+        sprite.nodeIDs[which] = node;
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }
@@ -222,7 +222,7 @@ int VIESFParse::ParseCSpriteASlotList(VICSprite &sprite)
         file->Read(id);
         int which = id;
         file->Read(node);
-        sprite.attachSlots[which].node = node;
+        sprite.items[which].node = node;
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }
@@ -265,11 +265,11 @@ int VIESFParse::ParseCSpriteContSound(VICSprite &sprite)
     if (sound && id) {
         if (!dictionary->FindTyped(id, VIRESOURCE_SOUND, index))
             return -1;
-        sprite.contSound = index;
+        sprite.sound.sound = index;
     } else {
-        sprite.contSound = -1;
+        sprite.sound.sound = -1;
     }
-    file->Read(sprite.contSoundVolume);
+    file->Read(sprite.sound.volume);
     return file->ReadEnd() < 0 ? -1 : 0;
 }
 
@@ -385,10 +385,10 @@ int VIESFParse::ParseZoneStaticTable(VIArray<VIZoneStaticTableElem> &table)
     if (table.Init(count) < 0)
         return -1;
     for (int i = 0; i < count; i++) {
-        file->Read(table[i].f0);
-        file->Read(table[i].f8);
-        file->Read(table[i].f10);
-        file->Read(table[i].f18);
+        file->Read(table[i].table);
+        file->Read(table[i].tableSize);
+        file->Read(table[i].second);
+        file->Read(table[i].secondSize);
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }
@@ -458,11 +458,11 @@ int VIESFParse::ParseZoneRoomStaticLightingsObj()
         return -1;
     if (type != 0x6030)
         return -1;
-    if (room.staticLightings.Init(file->NumSubObjects()) < 0)
+    if (room.statics.Init(file->NumSubObjects()) < 0)
         return -1;
     for (int i = 0; i < file->NumSubObjects(); i++) {
-        room.staticLightings[i] = ParseStaticLighting(room.actors);
-        if (room.staticLightings[i] < 0)
+        room.statics[i] = ParseStaticLighting(room.actors);
+        if (room.statics[i] < 0)
             return -1;
     }
     if (file->ReadEnd() < 0)
@@ -560,9 +560,9 @@ int VIESFParse::ParseResourceTable(VIArray<VIResourceElem> &table)
     if (table.Init(count) < 0)
         return -1;
     for (int i = 0; i < count; i++) {
-        file->Read(table[i].f0);
-        file->Read(table[i].f8);
-        file->Read(table[i].fC);
+        file->Read(table[i].place);
+        file->Read(table[i].size);
+        file->Read(table[i].id);
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }
@@ -610,7 +610,7 @@ int VIESFParse::ParseLODSpriteLevels(VILODSprite &sprite)
         file->Read(sprite.levels[i].distance);
     }
     if (sprite.count)
-        sprite.radius = sprite.levels[sprite.count - 1].distance;
+        sprite.lodOffDistance = sprite.levels[sprite.count - 1].distance;
     return file->ReadEnd() < 0 ? -1 : 0;
 }
 
@@ -632,7 +632,7 @@ int VIESFParse::ParseSkinLODSpriteLevels(VILODSprite &sprite)
         file->Read(sprite.levels[i].distance);
     }
     if (sprite.count)
-        sprite.radius = sprite.levels[sprite.count - 1].distance;
+        sprite.lodOffDistance = sprite.levels[sprite.count - 1].distance;
     return file->ReadEnd() < 0 ? -1 : 0;
 }
 
@@ -683,13 +683,13 @@ int VIESFParse::ParseGroupSpriteMembers(VIGroupSprite &sprite)
         file->Read(id);
         if (!dictionary->Find(id, resource, sprite.members[i].sprite) || scene->ShareSprite(sprite.members[i].sprite) < 0)
             return -1;
-        file->Read(sprite.members[i].f4);
-        file->Read(sprite.members[i].f8);
-        file->Read(sprite.members[i].fC);
-        file->Read(sprite.members[i].f10);
-        file->Read(sprite.members[i].f14);
-        file->Read(sprite.members[i].f18);
-        file->Read(sprite.members[i].f1C);
+        file->Read(sprite.members[i].position.x);
+        file->Read(sprite.members[i].position.y);
+        file->Read(sprite.members[i].position.z);
+        file->Read(sprite.members[i].scale);
+        file->Read(sprite.members[i].hpr.x);
+        file->Read(sprite.members[i].hpr.y);
+        file->Read(sprite.members[i].hpr.z);
     }
     return file->ReadEnd() < 0 ? -1 : 0;
 }

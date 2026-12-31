@@ -1,5 +1,5 @@
-// srs/VISoundDevice: its sounds, the memory of the sound processors, and the calls that go there. The class is partial.
-#include "vilist.h"
+// srs/VISoundDevice: its sounds, the memory of the sound processors, and the calls that go there.
+#include "visounddevice.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -9,110 +9,6 @@ int sceSifCallRpc(void *client, int number, int mode, void *send, int sendSize, 
 void *operator new(unsigned int size) throw();
 void *operator new[](unsigned int size) throw();
 
-// A free piece of the memory of a sound processor.
-struct VIMemoryBlock : public VILNode {
-    unsigned int address;       // 0x10
-    int size;                   // 0x14
-};
-
-class VISound {
-public:
-    enum TYPE { WAVE, XM };
-
-    int Type() const;
-
-    int f0;
-    int users;                  // 0x04
-    int f8;
-    virtual ~VISound();         // vtable at 0x0C
-};
-
-class VIWave : public VISound {
-public:
-    VIWave();
-
-    int unknown10[9];
-    int data;                   // 0x34
-    int dataSize;               // 0x38
-    int unknown3C[8];
-};
-
-class VIXm : public VISound {
-public:
-    VIXm();
-
-    int unknown10[5];
-    int song;                   // 0x24
-    int songSize;               // 0x28
-    int samples;                // 0x2C
-    int samplesSize;            // 0x30
-    int unknown34[3];
-};
-
-struct VIPlayback : public VILNode {
-    unsigned long channels;     // 0x10
-    int f18;
-    int sound;                  // 0x1C: -1 for none
-    int id;                     // 0x20
-    int unknown24[5];
-};
-
-class VISoundDevice {
-public:
-    int Init();
-    int CreateSound(VISound::TYPE type, int hold);
-    void Stop(int id);
-    int InitSpuMem();
-    unsigned int AllocSpuMem(int size);
-    void FreeSpuMem(unsigned int address, int size);
-    void MergeFreeSpuMem();
-    int InitXmMem(unsigned int address, int size);
-    unsigned int AllocXmMem(int size);
-    void FreeXmMem(unsigned int address, int size);
-    void MergeFreeXmMem();
-    int DebugResources();
-    VIPlayback *Playback(int id);
-    void StopChannels(unsigned long channels);
-    void DeallocateChannels(unsigned long channels);
-    void DeletePlayback(VIPlayback *playback);
-
-    static int sBgmVersion;
-
-    unsigned long usedChannels;     // 0x0000
-    VIPlayback playbacks[46];       // 0x0008
-    VISound *sounds[128];           // 0x0A18
-    int fC18;
-    VIPlayback *byID[46];           // 0x0C1C
-    VILList active;                 // 0x0CD4
-    VILList free;                   // 0x0CE0
-    int fCEC;
-    VILList spuFree;                // 0x0CF0
-    VILList spuUnused;              // 0x0CFC
-    VIMemoryBlock *spuBlocks;       // 0x0D08
-    VILList xmFree;                 // 0x0D0C
-    VILList xmUnused;               // 0x0D18
-    VIMemoryBlock *xmBlocks;        // 0x0D24
-    int unknownD28[4];
-    int fD38;
-    int unknownD3C[4];
-    int fD4C;
-    int fD50;
-    int fD54;
-    int fD58;
-    int fD5C;
-    float volumes[2];               // 0x0D60
-    int outputMode;                 // 0x0D68
-    char names[4][256];             // 0x0D6C
-    int f116C;
-    int f1170;
-    float f1174;
-    int f1178;
-};
-
-struct IopFunctions {
-    int count;                  // 0x00
-    int data[127];              // 0x04: for each its number, the size of its data, and the data
-};
 extern int sSend[128] __asm__("sSend_011EDB00");        // the number of calls; for each its number, the size of its data, and the data
 extern int sRecv[] __asm__("sRecv_011EDD00");
 extern char sSifClient[] __asm__("sSifClient_011EE108");
@@ -133,28 +29,28 @@ int VISoundDevice::Init()
     for (i = 0; i < 128; i++)
         sounds[i] = 0;
     for (i = 0; i < 46; i++)
-        byID[i] = 0;
+        playing[i] = 0;
     for (i = 0; i < 46; i++)
         free.AddTail(&playbacks[i]);
     usedChannels = 0;
-    fC18 = 0;
-    fCEC = 0x16062;
-    fD38 = 0;
-    fD50 = 0;
-    fD4C = 0;
-    fD54 = 1;
-    f1178 = 0;
-    names[0][0] = 0;
-    names[1][0] = 0;
-    names[2][0] = 0;
-    names[3][0] = 0;
-    f1174 = 1.0f;
-    f116C = 0;
-    f1170 = 0;
+    time = 0;
+    nextHandle = 0x16062;
+    remaining = 0;
+    dma = 0;
+    chunk = 0;
+    idle = 1;
+    bgmBuffer = 0;
+    bgmNames[0][0] = 0;
+    bgmNames[1][0] = 0;
+    bgmPlaying[0] = 0;
+    bgmWanted[0] = 0;
+    bgmVolume = 1.0f;
+    bgmFade = 0;
+    bgmLevel = 0;
     outputMode = 1;
     for (i = 0; i < 2; i++)
-        volumes[i] = 1.0f;
-    fD5C = 0;
+        classVolume[i] = 1.0f;
+    data = 0;
     return 0;
 }
 
@@ -205,7 +101,7 @@ void VISoundDevice::Stop(int id)
         }
         StopChannels(playback->channels);
         DeallocateChannels(playback->channels);
-        byID[(playback->id & 0xFF) % 46] = 0;
+        playing[(playback->handle & 0xFF) % 46] = 0;
         DeletePlayback(playback);
     }
 }
@@ -260,14 +156,14 @@ int VISoundDevice::DebugResources()
             if (type == VISound::WAVE) {
                 VIWave *wave = (VIWave *)sounds[i];
                 waves++;
-                if (wave->data)
-                    total += wave->dataSize + sizeof(VIWave);
+                if (wave->buffer)
+                    total += wave->size + sizeof(VIWave);
                 else
                     total += sizeof(VIWave);
             } else {
                 VIXm *xm = (VIXm *)sounds[i];
                 xms++;
-                total += (xm->song ? xm->songSize + sizeof(VIXm) : sizeof(VIXm)) + (xm->samples ? xm->samplesSize : 0);
+                total += (xm->data ? xm->size + sizeof(VIXm) : sizeof(VIXm)) + (xm->samples ? xm->samplesSize : 0);
             }
         }
     }

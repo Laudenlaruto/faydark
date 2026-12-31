@@ -1,5 +1,5 @@
 // srs/VIWave: reserving sound processor memory and the stream buffer.
-#include "viwave.h"
+#include "visounddevice.h"
 
 int VIWave::Allocate(VISoundDevice &device)
 {

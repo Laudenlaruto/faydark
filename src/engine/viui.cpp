@@ -1,11 +1,6 @@
 // Small members of srs/VIUI.
 #include "viui.h"
-
-class VIRaster {
-public:
-    void Begin2D();
-    void End2D();
-};
+#include "viraster_class.h"
 
 void VIUI::SetLanguage(int newLanguage)
 {

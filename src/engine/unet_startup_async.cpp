@@ -1,26 +1,7 @@
 // srs/unet: starting the network library in a thread; and this machine's address.
-
-struct ThreadParam {
-    int status;                 // 0x00
-    void (*entry)(void *);      // 0x04
-    void *stack;                // 0x08
-    int stackSize;              // 0x0C
-    void *gpReg;                // 0x10
-    int initPriority;           // 0x14
-    int currentPriority;
-    unsigned int attr;
-    unsigned int option;
-};
-
-struct ipaddress_t {
-    unsigned char address[4];   // 0x00
-    unsigned short port;        // 0x04
-};
-
-struct sceInetAddress {
-    int reserved;               // 0x00
-    unsigned char data[12];     // 0x04
-};
+#include "eekernel.h"
+#include "sceinet.h"
+#include "drdptypes.h"
 
 extern "C" {
 int CreateThread(ThreadParam *parameters);

@@ -1,62 +1,9 @@
-// VICSFFile: taking a packed file apart in the memory, and the objects in it. The classes are partial.
-#include "vifile.h"
-#include "viobjfile.h"
+// VICSFFile: taking a packed file apart in the memory, and the objects in it.
+#include "vicsffile.h"
 
 extern "C" int uncompress(void *to, unsigned int *size, const void *from, unsigned int packedSize);
-void VIBufferSwap(int size, unsigned char *data);
 extern const int VIEndian;
 void *operator new(unsigned int size) throw();
-
-class VIScene;
-
-class VIESFParse {
-public:
-    int Parse(VIObjFile &file, VIScene &scene);
-};
-
-struct VICSFHeader {
-    unsigned int magic;         // 0x00: CESF
-    int numChunks;              // 0x04
-    unsigned long packedSize;   // 0x08
-    unsigned long size;         // 0x10
-    unsigned long offset;       // 0x18: of the table of the chunks
-    int largest;                // 0x20: packed chunk
-
-    void Swap()
-    {
-        VIBufferSwap(4, (unsigned char *)&magic);
-        VIBufferSwap(4, (unsigned char *)&numChunks);
-        VIBufferSwap(8, (unsigned char *)&packedSize);
-        VIBufferSwap(8, (unsigned char *)&size);
-        VIBufferSwap(8, (unsigned char *)&offset);
-        VIBufferSwap(4, (unsigned char *)&largest);
-    }
-};
-
-struct VICSFChunk {
-    int packedSize;             // 0x00
-    int size;                   // 0x04
-
-    void Swap()
-    {
-        VIBufferSwap(4, (unsigned char *)&packedSize);
-        VIBufferSwap(4, (unsigned char *)&size);
-    }
-};
-
-class VICSFFile {
-public:
-    int Parse(VIFile &file, VIESFParse &parse, VIScene &scene);
-    int Decompress(VIFile &file, int &count, VIFile::MemSegm **segments);
-    void Progress()
-    {
-        if (callback)
-            callback(context);
-    }
-
-    void (*callback)(void *);   // 0x00
-    void *context;              // 0x04
-};
 
 int VICSFFile::Parse(VIFile &file, VIESFParse &parse, VIScene &scene)
 {

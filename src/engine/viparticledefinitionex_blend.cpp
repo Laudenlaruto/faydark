@@ -1,79 +1,21 @@
-// VIParticleDefinitionEx: copying a definition, and mixing its motifs into its attributes. The classes are partial.
-#include "vimath.h"
-#include "vicontainers.h"
-#include "vicolor.h"
+// VIParticleDefinitionEx: copying a definition, and mixing its motifs into its attributes.
+#include "viparticle.h"
 
 void *operator new(unsigned int size) throw();
 extern "C" unsigned int VIHashResourceID(const char *name);
 
 extern const char D_011D44B0[]; // ""
 
-class VIParticleAttributes {
-public:
-    VIParticleAttributes();
+// Expanded in this file, like the ones below.
+inline VIParticleMotif::VIParticleMotif()
+{
+    name[0] = D_011D44B0[0];
+    nameHash = VIHashResourceID(D_011D44B0);
+}
 
-    float friction;             // 0x000
-    float birthrate;            // 0x004
-    float birthrateVar;         // 0x008
-    float lifespan;             // 0x00C
-    float lifespanVar;          // 0x010
-    float velocity;             // 0x014
-    float velocityVar;          // 0x018
-    VIVect3 unknown1C;          // 0x01C
-    float startSize;            // 0x028
-    float startSizeVar;         // 0x02C
-    float endSize;              // 0x030
-    float endSizeVar;           // 0x034
-    VIColor32F gradient[32];    // 0x038
-    VIColor32F startColorVar;   // 0x238
-    VIColor32F endColorVar;     // 0x248
-    float inheritVelocity;      // 0x258
-    float deltaSpawn;           // 0x25C
-    float gradientRepeat;       // 0x260
-    VIVect3 innerOffset;        // 0x264
-    VIVect3 innerHprVar;        // 0x270
-    VIVect3 outerOffset;        // 0x27C
-    VIVect3 outerHprVar;        // 0x288
-    VIVect3 nozzleAxis;         // 0x294
-    VIVect3 nozzleHprVar;       // 0x2A0
-    int innerOffsetSet;         // 0x2AC: it is not zero
-    int innerHprVarSet;         // 0x2B0
-    int outerOffsetSet;         // 0x2B4
-    int outerHprVarSet;         // 0x2B8
-    int nozzleHprVarSet;        // 0x2BC
-    VIVect3 *pattern;           // 0x2C0
-    int patternSize;            // 0x2C4
-    float weight;               // 0x2C8: of a motif
-    int changed;                // 0x2CC
-    float gravity;              // 0x2D0
-};
-
-class VIParticleMotif : public VIParticleAttributes {
-public:
-    VIParticleMotif() { name[0] = D_011D44B0[0]; nameHash = VIHashResourceID(D_011D44B0); }
-
-    char name[32];              // 0x2D4
-    unsigned int nameHash;      // 0x2F4
-};
-
-class VIParticleDefinitionEx : public VIParticleAttributes {
-public:
-    enum BLENDMODE { BLEND0 };
-    enum TEXTURES { TEXTURES0 };
-
-    void BlendMotifs(VIParticleAttributes *out);
-    void DuplicateEx(VIParticleDefinitionEx *copy) const;
-    void DestroyMotif(VIParticleMotif *motif);
-    VIParticleMotif *CreateMotif();
-    VIParticleMotif *FirstMotif() const;
-    VIParticleMotif *NextMotif(VIParticleMotif *motif) const;
-
-    VIPool<VIParticleMotif *> motifs;   // 0x2D4
-    BLENDMODE blendMode;        // 0x2EC
-    int zWrite;                 // 0x2F0
-    int zTest;                  // 0x2F4
-    TEXTURES textureConfiguration; // 0x2F8: an enum, by the order of its copy
-};
+inline VIParticleMotif::~VIParticleMotif()
+{
+}
 
 inline VIParticleMotif *VIParticleDefinitionEx::FirstMotif() const
 {

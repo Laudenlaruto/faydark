@@ -1,4 +1,4 @@
-// srs/connection: state that belongs to a connection. The structures are partial.
+// srs/connection: state that belongs to a connection.
 #include "connection.h"
 
 int connection_allocate_state_channels(connection_t *connection)
@@ -204,8 +204,8 @@ int connection_handle_segment(connection_t *connection, const segment_header_t *
     endpoint_get_time(connection->endpoint);
     int result = connection_parse_segment_body(connection, header, &body, buffer);
     if (result == 0) {
-        if (body.rerouted && drdp_is_client(endpoint_get_drdp(connection->endpoint)) && drdp_is_software_endpoint(header->f18))
-            drdp_re_route_connections_to_endpoint(endpoint_get_drdp(connection->endpoint), header->f18, header->f10);
+        if (body.newest && drdp_is_client(endpoint_get_drdp(connection->endpoint)) && drdp_is_software_endpoint(header->src))
+            drdp_re_route_connections_to_endpoint(endpoint_get_drdp(connection->endpoint), header->src, header->route);
         connection_record_segment(connection, header, &body);
         result = 0;
     }
@@ -345,7 +345,7 @@ void connection_record_segment(connection_t *connection, const segment_header_t 
             connection->flags |= 9;
         }
     }
-    if (body->rerouted) {
+    if (body->newest) {
         if (connection->f1123 < 255)
             connection->f1123++;
         if (body->flags & 0x20)
@@ -355,17 +355,17 @@ void connection_record_segment(connection_t *connection, const segment_header_t 
     } else {
         connection->f1123 = 0;
     }
-    if (body->rerouted) {
+    if (body->newest) {
         connection->f1148++;
         connection->f1158 = connection->f1158 << 1 | 1;
-        int missed = uns16_sub(body->f110, connection->f1148);
+        int missed = uns16_sub(body->flush_rx, connection->f1148);
         if (missed > 0)
             connection->f1158 <<= missed;
-        connection->f1148 = body->f110;
+        connection->f1148 = body->flush_rx;
     } else {
-        connection->f1158 |= 1UL << (uns16_sub(connection->f1148, body->f110) - 1);
+        connection->f1158 |= 1UL << (uns16_sub(connection->f1148, body->flush_rx) - 1);
     }
-    if (body->f10C)
+    if (body->acks_us)
         connection_record_acks(connection, body);
     connection_record_segment_messages(connection, body);
     route_resort(connection);

@@ -1,30 +1,12 @@
 // VISoundDevice: SetOutputMode, and what the driver of the IOP is asked to do. The class is partial.
-
-struct VIPlayback {
-    char pad0[32];
-    int id;                     // 0x20
-    char pad24[8];
-    float pan;                  // 0x2C
-};
-
-class VISoundDevice {
-public:
-    void SetOutputMode(int mode);
-    void StopChannels(unsigned long channels);
-    VIPlayback *FirstPlayback();
-    VIPlayback *NextPlayback(VIPlayback *playback);
-    int SetPan(int id, float pan);
-
-    char pad0[3432];
-    int outputMode;             // 0xD68
-};
+#include "visounddevice.h"
 
 void VISoundDevice::SetOutputMode(int mode)
 {
     outputMode = mode;
     VIPlayback *playback = FirstPlayback();
     while (playback) {
-        SetPan(playback->id, playback->pan);
+        SetPan(playback->handle, playback->pan);
         playback = NextPlayback(playback);
     }
 }

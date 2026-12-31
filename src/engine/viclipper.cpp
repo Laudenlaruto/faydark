@@ -1,20 +1,7 @@
 // srs/VIClipper.
+#include "viclipstack.h"
 
 class VIVect3;
-
-template <class T> class VIArray {
-public:
-    int Clear();
-    int size;
-    T *data;
-};
-
-class VIClipper {
-public:
-    int Clear();
-    VIArray<VIVect3> first;
-    VIArray<VIVect3> second;
-};
 
 int VIClipper::Clear()
 {

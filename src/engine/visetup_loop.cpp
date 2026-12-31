@@ -1,6 +1,10 @@
-// VISetup: closing everything, the end of a frame, and the loops outside the game. The classes of the renderer are partial.
+// VISetup: closing everything, the end of a frame, and the loops outside the game.
 #include "visetup.h"
 #include "vitimer.h"
+#include "viraster_class.h"
+#include "vicollide.h"
+#include "vicamera.h"
+#include "viscene.h"
 
 extern "C" int printf(const char *format, ...);
 extern "C" int ezNetCtlGetStatus(int *status);
@@ -10,31 +14,6 @@ void McErrSyncSet(const VIVect2I &at, int screen);
 extern int net_status[4];
 extern long sLastTickTime;
 extern int last_tick __asm__("last_tick.2238");    // OnTick()'s own
-
-class VIRaster {
-public:
-    void BeginScene();
-    void EndScene();
-    void Close();
-};
-
-class VICollide {
-public:
-    void Close();
-};
-
-class VICamera {
-public:
-    int Init(VIRaster &raster, const VIVect3 &from, const VIVect3 &to, float fov, float aspect, float nearClip, float farClip);
-    void operator()(VIVect3 &direction, VIVect3 &at);
-};
-
-class VIScene {
-public:
-    void SetTime(long time);
-    int Render(VICamera &camera);
-    void Clear();
-};
 
 void VISetup::Free()
 {

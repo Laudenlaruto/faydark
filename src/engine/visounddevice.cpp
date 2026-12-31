@@ -150,7 +150,7 @@ int VISoundDevice::NextChannel(unsigned long mask, int channel)
 
 VIPlayback *VISoundDevice::Playback(int handle)
 {
-    VIPlayback *p = byHandle[(handle & 0xFF) % 46];
+    VIPlayback *p = playing[(handle & 0xFF) % 46];
     if (p && p->handle == handle)
         return p;
     return 0;

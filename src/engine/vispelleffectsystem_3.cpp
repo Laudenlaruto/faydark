@@ -1,20 +1,9 @@
 // srs/VISpellEffectSystem.
+#include "vispelleffectsystem.h"
 
-struct VISpellEffectPlayback {
-    char unknown0[0x1C];
-    int id;
-};
-
-class VISpellEffectSystem {
-public:
-    VISpellEffectPlayback *Playback(int id);
-    int count;
-    VISpellEffectPlayback *playbacks[24];
-};
-
-VISpellEffectPlayback *VISpellEffectSystem::Playback(int id)
+VISpellEffectSystem::VISpellEffectPbi *VISpellEffectSystem::Playback(int id)
 {
-    VISpellEffectPlayback *playback = playbacks[(id & 0xFF) % 24];
+    VISpellEffectPbi *playback = active[(id & 0xFF) % 24];
     if (playback && playback->id == id)
         return playback;
     return 0;

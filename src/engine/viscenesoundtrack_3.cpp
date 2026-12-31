@@ -1,11 +1,5 @@
 // srs/VISceneSoundTrack.
-
-class VISceneSoundTrack {
-public:
-    int Init();
-    int Clear();
-    int SetTracks();
-};
+#include "viscene.h"
 
 int VISceneSoundTrack::Init()
 {

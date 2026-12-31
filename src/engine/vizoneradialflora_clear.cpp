@@ -1,25 +1,9 @@
 // srs/VIZoneRadialFlora: clearing the three tables.
+#include "viradialflora.h"
 
 class VIRadialFloraModel;
 class VIRadialFloraDist;
 class VIRadialFloraSet;
-
-template <class T> class VIArray {
-public:
-    int Clear();
-
-    int size;
-    T *data;
-};
-
-class VIZoneRadialFlora {
-public:
-    int Clear();
-
-    VIArray<VIRadialFloraModel> models; // 0x00
-    VIArray<VIRadialFloraDist> dists;   // 0x08
-    VIArray<VIRadialFloraSet> sets;     // 0x10
-};
 
 int VIZoneRadialFlora::Clear()
 {

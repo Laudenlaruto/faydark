@@ -1,13 +1,7 @@
-// Members of VIPool, VIVector and VIArray that depend on the size of what is in them; only the sizes are known.
+// Members of VIPool, VIVector and VIArray that depend on the size of what is in them.
 #define VIPOOL_CALL_DESTROYPOOL
-#include "vicontainers.h"
-#include "vimath.h"
-
-struct VIEEBucket { int unknown[4]; };
-struct VILoaderTrans { long unknown[6]; };
-struct VISceneDisplayElem { int unknown[3]; };
-struct VIResourceElem { int unknown[4]; };
-struct VIRasterMaterialLRU { int unknown[4]; };
+#include "viloader.h"
+#include "vieesurfcache.h"
 
 template int VIPool<VILoaderTrans>::Allocate();
 template int VIPool<VIEEBucket>::Allocate();

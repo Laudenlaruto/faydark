@@ -11,11 +11,15 @@ enum VIBitDepth { VIBITDEPTH_4, VIBITDEPTH_8, VIBITDEPTH_16, VIBITDEPTH_24, VIBI
 enum VIMaterialFillType { VIMATERIALFILL_SOLID, VIMATERIALFILL_WIRE };
 enum VIMaterialWrapMode { VIWRAP_0, VIWRAP_1, VIWRAP_2, VIWRAP_3 };     // 1 clamps u, 2 clamps v, 3 both
 
-enum VIPrimBufferType {
+enum VIPrimBufferType {         // the kinds that the renderer has no program for occur in the parser of the files only
     PRIMBUFFER_VUNC,
+    PRIMBUFFER_VUNCBW = 1,
     PRIMBUFFER_PACKVUNC = 2,
+    PRIMBUFFER_VUNBW = 3,
     PRIMBUFFER_PACKVUNCG = 4,
     PRIMBUFFER_PACKVUNBW = 5,
+    PRIMBUFFER_VUNCG = 6,
+    PRIMBUFFER_VU = 7,
     PRIMBUFFER_PACKVU = 8
 };
 

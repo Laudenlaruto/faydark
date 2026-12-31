@@ -1,21 +1,10 @@
 // srs/VIHSprite.
-
-class VIScene {
-public:
-    long GetTime();
-};
-
-class VIHSprite {
-public:
-    int IsCenterTransformBlendComplete(VIScene &scene);
-    char unknown0[0x12C];
-    int duration;
-    long startTime;
-};
+#include "vihsprite.h"
+#include "viscene.h"
 
 int VIHSprite::IsCenterTransformBlendComplete(VIScene &scene)
 {
-    if (!duration || scene.GetTime() - startTime > duration)
+    if (!blendTime || scene.GetTime() - blendStart > blendTime)
         return 1;
     return 0;
 }

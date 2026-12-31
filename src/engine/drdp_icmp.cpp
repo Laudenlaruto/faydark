@@ -1,27 +1,12 @@
 // srs/drdp: what an ICMP message says about a route.
+#include "drdptypes.h"
+#include "icmp.h"
 
 extern "C" int memcmp(const void *a, const void *b, unsigned int size);
 
 struct drdp_t;
 
-struct ipaddress_t {
-    unsigned char ip[4];
-    unsigned short port;
-};
-
-struct drdp_addr_t {
-    int f0, f4, f8, fC;
-};
-
-struct icmp_info_t {
-    unsigned char type;         // 0x00
-    unsigned char code;         // 0x01
-    ipaddress_t from;           // 0x02
-    ipaddress_t to;             // 0x08
-};
-
 const ipaddress_t *drdp_get_bind_address(const drdp_t *drdp);
-int icmp_parse(const void *data, int size, icmp_info_t *info);
 int ipaddress_to_drdp_addr(const ipaddress_t *address, drdp_addr_t *to);
 int drdp_route_terminate(drdp_t *drdp, drdp_addr_t *address, unsigned char reason);
 

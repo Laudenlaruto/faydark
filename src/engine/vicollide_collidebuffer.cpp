@@ -1,5 +1,4 @@
 // VICollide: a sphere or a ray against the triangles of a packed collision buffer (positions with a group each).
-#define VIBBOX_CTOR
 #include "vimath.h"
 #include "vipackedvect.h"
 #include "vicollide.h"

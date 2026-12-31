@@ -1,31 +1,15 @@
-// VIParticleSprite: the picture that stands for an emitter in the editor's view. It is held at a quarter of its size when the view shrinks it more. The classes are partial.
+// VIParticleSprite: the picture that stands for an emitter in the editor's view. It is held at a quarter of its size when the view shrinks it more.
 #define VIMATRIX44_CTOR
-#include "vimath.h"
+#include "viparticlesprite.h"
+#include "viscene.h"
+#include "vicamera.h"
+#include "viraster_class.h"
 
 extern "C" void sceVu0CopyMatrix(VIMatrix44 *to, const VIMatrix44 *from);
 
 class VIPickSegment;
 class VISceneFilter;
 class VICamera;
-
-class VIRaster {
-public:
-    const VIMatrix44 &GetModelView() const;
-    void SetModelView(const VIMatrix44 &matrix);
-};
-
-class VIScene {
-public:
-    int GetParticleUISprite();
-    int RasterUISprite(VICamera &camera, int sprite, unsigned int flags);
-    int PickSprite(VIPickSegment &segment, VISceneFilter &filter, int sprite);
-};
-
-class VIParticleSprite {
-public:
-    int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int flags);
-    int Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &scene, VIRaster &raster);
-};
 
 int VIParticleSprite::Pick(VIPickSegment &segment, VISceneFilter &filter, VIScene &scene, VIRaster &raster)
 {

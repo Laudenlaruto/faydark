@@ -1,14 +1,5 @@
 // srs/VIConsole.
-
-class VIPad {
-public:
-    void Process(long time);
-};
-
-class VIConsole : public VIPad {
-public:
-    int Process(long time);
-};
+#include "viconsole.h"
 
 int VIConsole::Process(long time)
 {

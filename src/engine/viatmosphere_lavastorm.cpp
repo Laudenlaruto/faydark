@@ -1,6 +1,4 @@
 // VIAtmosphere::SetLavastormIntensity.
-#define VIATMOSPHERE_INIT
-#define VIATMOSPHERE_LIGHTNING
 #include "viatmosphere.h"
 
 void VIAtmosphere::SetLavastormIntensity(float intensity)

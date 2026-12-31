@@ -1,4 +1,4 @@
-// Small members of srs/VIWadFile. The classes are partial: only the members these functions touch.
+// Small members of srs/VIWadFile.
 #include "vifile.h"
 #include "viwadfile.h"
 

@@ -1,99 +1,11 @@
-// VICSprite::ProcessWeaponTrails: the trail that a weapon leaves behind in an attack. The classes are partial.
+// VICSprite::ProcessWeaponTrails: the trail that a weapon leaves behind in an attack.
 #define VIMATRIX44_CTOR
-#include "vimath.h"
-#include "vicolor.h"
-
-class VICamera {
-public:
-    int unknown0[44];
-    VIMatrix44 view;            // 0xB0
-};
-
-enum VISpriteType { VISPRITE_POINT = 2, VISPRITE_GROUP = 11 };
-
-class VISprite {
-public:
-    int unknown0[16];
-};
-
-class VIPointSprite : public VISprite {
-public:
-    int kind;                   // 0x40: 0 and 1 the ends of a trail
-};
-
-class VIGroupSprite : public VISprite {
-public:
-    int CalcMemberTransform(int member, VIMatrix44 &transform);
-
-    struct Member {
-        int sprite;             // 0x00
-        int unknown4[7];
-    };
-
-    int count;                  // 0x40
-    Member members[1];          // 0x44
-};
-
-class VIScene {
-public:
-    long GetTime();
-    VISpriteType GetSpriteType(int sprite);
-    VISprite *Sprite(int index);
-};
-
-class VITrailFx {
-public:
-    int AddSegment(const VIVect3 &from, const VIVect3 &to, const VIColor32F &color, const VIColor32F &last);
-};
+#include "viscene.h"
+#include "vicsprite.h"
+#include "vitrailfx.h"
+#include "vicamera.h"
 
 VITrailFx *VITrailFxBegin(long time, int steps, float seconds);
-void VITrailFxEnd(VITrailFx *trail);
-
-struct VIHSpriteNode {
-    int unknown0[12];
-    VIMatrix44 transform;       // 0x30
-    int unknown70[36];
-};
-
-template <class T> class VIVector {
-public:
-    T &operator[](int i) { return data[i]; }
-
-    int size;                   // 0x00
-    int capacity;               // 0x04
-    T *data;                    // 0x08
-};
-
-class VIHSprite : public VISprite {
-public:
-    int GetAttachSprite(int attach) const;
-    int CalcTransAboutCenter(const VIMatrix44 &transform, VIScene &scene, VIMatrix44 &out);
-
-    VIVector<VIHSpriteNode> nodes;      // 0x40
-};
-
-class VICSprite : public VIHSprite {
-public:
-    int ProcessWeaponTrails(VICamera &camera, VIScene &scene, VIMatrix44 &matrix);
-
-    struct Item {
-        int node;               // 0x00
-        int unknown4[2];
-    };
-
-    int unknown4C[1072];
-    Item items[3];              // 0x110C
-    int attached[6];            // 0x1130
-    int unknown1148[17];
-    int animation;              // 0x118C
-    int unknown1190[12];
-    int trailOn;                // 0x11C0
-    VIColor32F trailColor;      // 0x11C4
-    long trailTime;             // 0x11D8
-    VITrailFx *trail;           // 0x11E0
-    int trailAction;            // 0x11E4
-    int action;                 // 0x11E8
-};
 
 int VICSprite::ProcessWeaponTrails(VICamera &camera, VIScene &scene, VIMatrix44 &matrix)
 {
@@ -103,16 +15,16 @@ int VICSprite::ProcessWeaponTrails(VICamera &camera, VIScene &scene, VIMatrix44 
     VIMatrix44 center;
     VIMatrix44 place;
     VIMatrix44 transform;
-    if (!trailOn)
+    if (!trailLook.slot)
         return 0;
     if (scene.GetTime() - trailTime < 50)
         return 0;
-    if (trail && trailAction != -1 && trailAction != action) {
+    if (trail && trailAction != -1 && trailAction != lastAction) {
         VITrailFxEnd(trail);
         trail = 0;
     }
     int slot;
-    switch (animation) {
+    switch (playing[0].animation) {
     case 23:
     case 25:
     case 26:
@@ -135,13 +47,13 @@ int VICSprite::ProcessWeaponTrails(VICamera &camera, VIScene &scene, VIMatrix44 
     default:
         return 0;
     }
-    if (action != trailAction || action == -1) {
+    if (lastAction != trailAction || lastAction == -1) {
         trail = VITrailFxBegin(scene.GetTime(), 25, 0.4f);
         if (!trail)
             return -1;
-        trailAction = action;
+        trailAction = lastAction;
     }
-    place.Mul(matrix, camera.view);
+    place.Mul(matrix, camera.viewToWorld);
     CalcTransAboutCenter(place, scene, center);
     int found = 0;
     if (attached[slot] != -1) {
@@ -153,17 +65,17 @@ int VICSprite::ProcessWeaponTrails(VICamera &camera, VIScene &scene, VIMatrix44 
                 if (scene.GetSpriteType(member) == VISPRITE_POINT) {
                     VIPointSprite *point = (VIPointSprite *)scene.Sprite(member);
                     group->CalcMemberTransform(i, transform);
-                    place.Mul(transform, nodes[items[slot].node].transform);
+                    place.Mul(transform, nodes[items[slot].node].place);
                     transform.Mul(place, center);
-                    if (point->kind == 0) {
+                    if (point->pointType == 0) {
                         from.Set(transform.row[3].x, transform.row[3].y, transform.row[3].z);
                         found++;
-                    } else if (point->kind == 1) {
+                    } else if (point->pointType == 1) {
                         to.Set(transform.row[3].x, transform.row[3].y, transform.row[3].z);
                         found++;
                     }
                     if (found == 2) {
-                        trail->AddSegment(from, to, trailColor, VIColor32F(0.0f, 0.0f, 0.0f, 1.0f));
+                        trail->AddSegment(from, to, trailLook.color, VIColor32F(0.0f, 0.0f, 0.0f, 1.0f));
                         break;
                     }
                 }

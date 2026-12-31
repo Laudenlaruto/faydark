@@ -1,4 +1,11 @@
 // VIScene: making, changing and finding actors.
+#include "vihsprite.h"
+#include "vicollide.h"
+#include "visounddevice.h"
+#include "viraster_class.h"
+#include "viloader.h"
+#include "vipicksegment.h"
+#include "viscenefilter.h"
 #include "viscene.h"
 
 int VIScene::CreateActor(const VIVect3 &at, const VIVect3 &rotation, float scale, int sprite)
@@ -13,7 +20,7 @@ int VIScene::CreateActor(const VIVect3 &at, const VIVect3 &rotation, float scale
     actor->flags = 0;
     actor->firstOccup = -1;
     actor->lastOccup = -1;
-    actor->unknown84 = 0;
+    actor->id = 0;
     actor->scale = scale;
     actor->sprite = sprite;
     actor->color.Set(0.0f, 0.0f, 0.0f, 1.0f);
@@ -40,7 +47,7 @@ int VIScene::CreateStaticProxyActor(const VIVect3 &at, const VIVect3 &rotation, 
     actor->resource = resource;
     actor->rotation = rotation;
     actor->stamp = 0;
-    actor->unknown84 = 0;
+    actor->id = 0;
     actor->scale = scale;
     actor->color.Set(color);
     return UpdateProxyActor(index) < 0 ? -1 : index;
@@ -94,7 +101,7 @@ int VIScene::PickActor(VIPickSegment &segment, VISceneFilter &filter, int index)
             if (!raster->Cull(segment, actor->bounds)) {
                 raster->SetModelView(actor->matrix);
                 lighting = actor->lighting;
-                f448 = -1;
+                lightingBuffer = -1;
                 raster->SetStaticLighting(actor->color);
                 hit = sprites[sprite]->Pick(segment, filter, *this, *raster);
                 if (hit) {
@@ -103,7 +110,7 @@ int VIScene::PickActor(VIPickSegment &segment, VISceneFilter &filter, int index)
                     filter.attachment = -1;
                 }
                 lighting = -1;
-                f448 = -1;
+                lightingBuffer = -1;
             }
         }
     }
@@ -142,7 +149,7 @@ int VIScene::QueryVisibleActor(int index, VISphere &sphere, VISceneQuery &query)
 int VIScene::QueryActorsInVolume(const VIBBox &box, VISceneQuery &query)
 {
     VISceneBBoxQueryVars vars;
-    vars.f0 = 0;
+    vars.pass = 0;
     vars.scene = this;
     vars.box = box;
     vars.query = &query;
@@ -158,7 +165,7 @@ int VIScene::QueryIntersection(VIBBox &box, VIActorFilter &filter, VIQueryTriLis
     VISceneIntersectVars vars;
     vars.box = box;
     vars.scene = this;
-    vars.f0 = 0;
+    vars.pass = 0;
     vars.filter = &filter;
     vars.collide = collide;
     vars.list = &list;
@@ -181,9 +188,9 @@ int VIScene::UpdateActor(int index)
     actor->bounds.r = sprites[sprite]->sphere.r * actor->scale;
     if (RemoveActor(index) < 0)
         return -1;
-    vars.f0 = 0;
+    vars.pass = 0;
     vars.actor = actor;
-    vars.f8 = -1;
+    vars.zone = -1;
     vars.scene = this;
     sprites[sprite]->bounds.Transform(actor->matrix, vars.corners);
     vars.sphere = actor->bounds;
@@ -286,13 +293,13 @@ int VIScene::StreamInStaticActor(int index, VIZone &zone, VISceneStreamVars &var
     VIResourceType type;
     if (!vars.dictionary->Find(actor->resource, type, sprite)) {
         if (actor->transfer == -1) {
-            actor->transfer = zone.Load(actor->resource, vars.f20, *vars.loader, vars.f1C);
+            actor->transfer = zone.Load(actor->resource, vars.zone, *vars.loader, vars.archive);
             if (actor->transfer < 0)
                 return -1;
         }
     } else {
         actor->sprite = sprite;
-        if (sprites[sprite]->NeedsCopy(*this) == 1) {
+        if (sprites[sprite]->GetInstType(*this) == 1) {
             actor->sprite = sprites[sprite]->Copy(*this, raster, sound, *collide, 0);
             sprites[actor->sprite]->shared = sprite;
             ++sprites[sprite]->users;

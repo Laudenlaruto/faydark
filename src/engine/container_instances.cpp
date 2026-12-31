@@ -9,7 +9,6 @@ class VIGUIObject;
 class VIGUIPage;
 class VIPrimBuffer;
 class VISurface;
-struct VIZoneRoom { int unknown; };
 
 template int VIArray<VIZoneRoom>::Init(int);
 template int VIList<VIFlatFile *>::Clear();

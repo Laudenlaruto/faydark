@@ -3553,7 +3553,7 @@ segments:
       - [0x439870, cpp, decomp/viparticleattributes_3402]  # decompiled, see config/decompiled.txt
       - [0x439C50, cpp, decomp/viparticledefinitionex_blend_3403]  # decompiled, see config/decompiled.txt
       - [0x43AD90, cpp, decomp/viparticleattributes_3404]  # decompiled, see config/decompiled.txt
-      - [0x43B448, cpp, decomp/viowner_dtors_3405]  # decompiled, see config/decompiled.txt
+      - [0x43B448, cpp, decomp/viparticledefinitionex_motifs_3405]  # decompiled, see config/decompiled.txt
       - [0x43B4A8, cpp, decomp/viparticleattributes_3406]  # decompiled, see config/decompiled.txt
       - [0x43B4E8, cpp, decomp/viparticledefinitionex_createmotif_3407]  # decompiled, see config/decompiled.txt
       - [0x43B560, cpp, decomp/viparticledefinitionex_motifs_3408]  # decompiled, see config/decompiled.txt

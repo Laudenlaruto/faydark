@@ -1,4 +1,5 @@
 // Base::CConfig: finding a section.
+#include "baseconfig.h"
 
 extern "C" {
 char *strcpy(char *to, const char *from);
@@ -9,28 +10,17 @@ char *strchr(const char *s, int c);
 
 namespace Base {
 
-void strupr(char *s);
-
-class CConfig {
-public:
-    int FindKey(char *key);
-
-    char *text;                 // 0x00
-    char *position;             // 0x04
-    char name[64];              // 0x08
-};
-
 int CConfig::FindKey(char *key)
 {
     if (!text)
         return 0;
     if (!key)
         return 1;
-    strcpy(name, "[");
-    strcat(name, key);
-    strcat(name, "]");
-    strupr(name);
-    position = strstr(text, name);
+    strcpy(value, "[");
+    strcat(value, key);
+    strcat(value, "]");
+    strupr(value);
+    position = strstr(text, value);
     if (!position)
         return 0;
     position = strchr(position, ']');

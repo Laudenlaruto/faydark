@@ -1,13 +1,8 @@
 // VIScene actor scale.
+#include "viscene.h"
 struct VISceneActorScale {
     char pad0[0x5C];
     float scale;            // 0x5C
-};
-
-class VIScene {
-public:
-    int UpdateActor(int actor);
-    int SetActorScale(int actor, float scale);
 };
 
 int VIScene::SetActorScale(int actor, float scale)

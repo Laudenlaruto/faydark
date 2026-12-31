@@ -1,76 +1,9 @@
-// VIScene::DebugResources: how much there is of everything. The classes are partial.
+// VIScene::DebugResources: how much there is of everything.
 #define VIARRAY_SIZE
-#include "vicontainers.h"
+#include "vihsprite.h"
+#include "viscene.h"
 
 extern "C" int printf(const char *format, ...);
-
-class VISprite {
-public:
-    int unknown0[13];
-    int type;                   // 0x34
-};
-
-class VIHSpriteAnim {
-public:
-    int Size() const { return size + sizeof(VIHSpriteAnim); }
-
-    int unknown0[12];
-    int size;                   // 0x30
-    int unknown34;
-};
-
-class VIStaticLighting {
-public:
-    int unknown0[2];
-    int numColors;              // 0x08
-    int unknownC;
-};
-
-class VIActor {
-public:
-    int unknown0[40];
-};
-
-struct VIZoneNode { int unknown0[6]; };
-struct VIZoneLeaf { int unknown0[2]; };
-struct VIWorldNode { int unknown0[6]; };
-struct VIWorldLeaf { int unknown0[1]; };
-
-struct VIZoneRoom {
-    int unknown0[28];
-    int size;                   // 0x70
-    int unknown74;
-};
-
-class VIZone {
-public:
-    int unknown0[17];
-    VIArray<VIZoneNode> nodes;  // 0x44
-    VIArray<VIZoneLeaf> leaves; // 0x4C
-    int unknown54[2];
-    VIArray<VIZoneRoom> rooms;  // 0x5C
-    int unknown64[123];
-};
-
-class VIScene {
-public:
-    struct VISceneOccup { int unknown0[6]; };
-
-    int DebugResources();
-
-    int unknown0[14];
-    VIArray<VIWorldNode> nodes; // 0x038
-    VIArray<VIWorldLeaf> leaves;    // 0x040
-    int unknown48;
-    VIArray<VIZone> zones;      // 0x04C
-    int unknown54[222];
-    VIList<VIActor> actors;     // 0x3CC
-    VIList<VISceneOccup> occups;    // 0x3D8
-    VIPool<VISprite *> sprites; // 0x3E4
-    VIPool<VIHSpriteAnim *> animations; // 0x3FC
-    int unknown414[6];
-    VIPool<VIStaticLighting *> lightings;   // 0x42C
-};
 
 int VIScene::DebugResources()
 {
@@ -109,34 +42,34 @@ int VIScene::DebugResources()
 
     size = 0;
     number = 0;
-    for (i = 0; i < zones.Size(); i++) {
-        number += zones[i].rooms.Size();
-        for (j = 0; j < zones[i].rooms.Size(); j++)
-            size += zones[i].rooms[j].size + sizeof(VIZoneRoom);
+    for (i = 0; i < world.zones.Size(); i++) {
+        number += world.zones[i].rooms.Size();
+        for (j = 0; j < world.zones[i].rooms.Size(); j++)
+            size += world.zones[i].rooms[j].dataSize + sizeof(VIZoneRoom);
     }
     total += size;
     printf("Rooms: %d\n", number);
     printf("Rooms Size: %d\n", size);
 
-    number = nodes.Size();
-    size = nodes.Size() * sizeof(VIWorldNode);
-    number += leaves.Size();
-    size += leaves.Size() * sizeof(VIWorldLeaf);
-    for (i = 0; i < zones.Size(); i++) {
-        number += zones[i].nodes.Size();
-        size += zones[i].nodes.Size() * sizeof(VIZoneNode);
-        number += zones[i].leaves.Size();
-        size += zones[i].leaves.Size() * sizeof(VIZoneLeaf);
+    number = world.tree.nodes.Size();
+    size = world.tree.nodes.Size() * sizeof(VIWorldNode);
+    number += world.tree.leaves.Size();
+    size += world.tree.leaves.Size() * sizeof(VIWorldLeaf);
+    for (i = 0; i < world.zones.Size(); i++) {
+        number += world.zones[i].tree.nodes.Size();
+        size += world.zones[i].tree.nodes.Size() * sizeof(VIZoneNode);
+        number += world.zones[i].tree.leaves.Size();
+        size += world.zones[i].tree.leaves.Size() * sizeof(VIZoneLeaf);
     }
     printf("Scene Tree Nodes: %d\n", number);
     printf("Scene Tree Nodes Size: %d\n", size);
     total += size;
 
-    number = lightings.Size();
+    number = staticLightings.Size();
     size = 0;
-    for (i = lightings.Begin(); i != lightings.End(); i = lightings.Next(i)) {
+    for (i = staticLightings.Begin(); i != staticLightings.End(); i = staticLightings.Next(i)) {
         size += sizeof(VIStaticLighting);
-        size += lightings[i]->numColors * 4;
+        size += staticLightings[i]->buffers.Size() * sizeof(int);
     }
     total += size;
     printf("Static Lighting Objects: %d\n", number);

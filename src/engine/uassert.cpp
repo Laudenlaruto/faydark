@@ -1,12 +1,10 @@
 // srs/uassert: what a failed assertion does.
+#include "impure.h"
 #include "../stdarg.h"
 
 extern "C" {
 struct FILE;
-struct Reent {
-    int error;
-    FILE *in, *out, *err;
-};
+
 extern Reent *_impure_ptr;
 int fprintf(FILE *file, const char *format, ...);
 int vfprintf(FILE *file, const char *format, va_list arguments);

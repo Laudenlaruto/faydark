@@ -1,4 +1,4 @@
-// VIUIWindow: the frames, the bars and the lines of text inside a window. The classes are partial.
+// VIUIWindow: the frames, the bars and the lines of text inside a window.
 #include "viui.h"
 #include "viuiwindow.h"
 

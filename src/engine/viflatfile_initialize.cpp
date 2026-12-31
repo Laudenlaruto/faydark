@@ -1,4 +1,5 @@
 // VIFlatFile: Initialize.
+#include "viflatfile.h"
 
 extern "C" {
 void *malloc(unsigned int size);
@@ -7,15 +8,6 @@ void *memcpy(void *to, const void *from, unsigned int size);
 char *__wrap_strdup(const char *s);
 int printf(const char *format, ...);
 }
-
-class VIFlatFile {
-public:
-    void Initialize(const char *newName, const char *newData, int newSize);
-
-    char *name;                 // 0x00
-    char *data;                 // 0x04
-    int size;                   // 0x08
-};
 
 void VIFlatFile::Initialize(const char *newName, const char *newData, int newSize)
 {

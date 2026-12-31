@@ -11,6 +11,7 @@ class VIRaster;
 class VIBoltHarmonic {
 public:
     int Create(int newCount, float newSize, float newSpeed);
+    inline void Init(float newSpeed, float newSize);    // vilightning_bolt.cpp, which has it
     void GenerateSamples(int set);
     VIVect3 Sample(int index);
     void Update(int time);
@@ -56,7 +57,7 @@ public:
     VIVect3 start;              // 0x0000
     VIVect3 end;                // 0x000C
     int unknown18[2];
-    VIMatrix44 matrix;          // 0x0020: the bolt goes along one of the axes
+    VIMatrix44 matrix __attribute__((aligned(16)));     // 0x0020: the bolt goes along one of the axes
     int time;                   // 0x0060: until the next bolts
     int boltCount;              // 0x0064
     int unknown68[2];

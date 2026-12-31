@@ -1,15 +1,10 @@
 // srs/VIPointLight.
-#include "vidictionary.h"
+#include "visprite.h"
 
 class VIScene;
 class VIRaster;
 class VISoundDevice;
 class VICollide;
-
-class VIPointLight : public VIResource {
-public:
-    int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
-};
 
 int VIPointLight::Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide)
 {

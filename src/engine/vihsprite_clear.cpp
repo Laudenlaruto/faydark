@@ -1,61 +1,12 @@
-// VIHSprite: letting go of everything, and its playbacks. The classes are partial.
-#include "vicontainers.h"
-
-class VIScene {
-public:
-    unsigned long GetTime();
-};
-
-struct VIHSpriteNode { int unknown; };
-struct VIMatrix44 { int unknown; };
-struct VIHSpriteTrigger { int unknown; };
-struct VIHSpriteAttachment { int unknown; };
-struct VIHSpritePlay {
-    int anim;                   // 0x00
-    int state;                  // 0x04
-    int f08;                    // 0x08
-    int f0C;                    // 0x0C
-    int unknown10[5];
-    float rate;                 // 0x24
-    float speed;                // 0x28
-    int unknown2C[7];
-    float duration;             // 0x48
-    float step;                 // 0x4C
-    int unknown50[4];
-};
-struct VIHSpritePlayNode { int unknown; };
-
-class VIHSprite {
-public:
-    int Clear();
-    int PrecalcPlayback(int playback);
-    int StopAllPlayback(VIScene &scene);
-    int Process(int camera, VIScene &scene);
-    int ProcessPlayTiming(int playback, VIScene &scene);
-    int ProcessPlayList(int camera, VIScene &scene);
-    int ProcessHierarchy();
-    int SetBindPose();
-
-    char pad0[64];
-    VIVector<VIHSpriteNode> nodes;          // 0x040
-    VIVector<VIMatrix44> transforms;        // 0x04C
-    VIArray<VIHSpriteTrigger> triggers;     // 0x058
-    VIPool<VIHSpriteAttachment> attachments;    // 0x060
-    VIPool<VIHSpritePlay> plays;            // 0x078
-    VIPool<VIHSpritePlayNode> playNodes;    // 0x090
-    char padA8[200 - 168];
-    unsigned long time;                     // 0x0C8
-    float scale;                            // 0x0D0
-    char padD4[384 - 212];
-    int f180;                               // 0x180
-    int f184;                               // 0x184
-};
+// VIHSprite: letting go of everything, and its playbacks.
+#include "vihsprite.h"
+#include "viscene.h"
 
 int VIHSprite::Clear()
 {
     if (nodes.Clear() < 0)
         return -1;
-    if (transforms.Clear() < 0)
+    if (matrices.Clear() < 0)
         return -1;
     if (triggers.Clear() < 0)
         return -1;
@@ -66,8 +17,8 @@ int VIHSprite::Clear()
     if (playNodes.Clear() < 0)
         return -1;
     scale = 1.0f;
-    f180 = -1;
-    f184 = -1;
+    refMap = -1;
+    animation = -1;
     return 0;
 }
 
@@ -76,8 +27,8 @@ int VIHSprite::StopAllPlayback(VIScene &scene)
     for (int i = plays.Begin(); i != plays.End();) {
         int next = plays.Next(i);
         if (ProcessPlayTiming(i, scene) >= 0) {
-            plays[i].state = 3;
-            plays[i].f0C = 0;
+            plays[i].type = VIPLAYBACK_STOPPED;
+            plays[i].blend = 0;
         }
         i = next;
     }
@@ -86,7 +37,7 @@ int VIHSprite::StopAllPlayback(VIScene &scene)
 
 int VIHSprite::Process(int camera, VIScene &scene)
 {
-    if (scene.GetTime() != time) {
+    if (scene.GetTime() != processTime) {
         if (plays.Size() > 0) {
             if (ProcessPlayList(camera, scene) < 0)
                 return -1;
@@ -97,6 +48,6 @@ int VIHSprite::Process(int camera, VIScene &scene)
                 return -1;
         }
     }
-    time = scene.GetTime();
+    processTime = scene.GetTime();
     return 0;
 }

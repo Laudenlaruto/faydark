@@ -1,49 +1,38 @@
-// Small accessors of srs/Clock. The classes are partial: only the members these functions touch.
+// Small accessors of srs/Clock.
+#include "tcpmanager.h"
 #include "vitimer.h"
-
-class Clock {
-public:
-    void start();
-    Clock();
-    void reset();
-    long getElapsedSinceLastStart();
-    void stop();
-
-    long f0;
-    int f8;
-};
 
 Clock::Clock()
 {
-    f0 = 0;
-    f8 = 0;
+    started = 0;
+    elapsed = 0;
 }
 
 void Clock::reset()
 {
-    f0 = 0;
-    f8 = 0;
+    started = 0;
+    elapsed = 0;
 }
 
 void Clock::start()
 {
-    if (!f0)
-        f0 = VITimer::GetTime();
+    if (!started)
+        started = VITimer::GetTime();
 }
 
 long Clock::getElapsedSinceLastStart()
 {
-    if (f0 == 0)
+    if (started == 0)
         return 0;
-    long t = VITimer::GetTime() - f0;
+    long t = VITimer::GetTime() - started;
     return t > 2000000000 ? 2000000000 : t;
 }
 
 void Clock::stop()
 {
-    if (f0) {
-        long t = VITimer::GetTime() - f0;
-        f0 = 0;
-        f8 += t > 2000000000 ? 2000000000 : t;
+    if (started) {
+        long t = VITimer::GetTime() - started;
+        started = 0;
+        elapsed += t > 2000000000 ? 2000000000 : t;
     }
 }

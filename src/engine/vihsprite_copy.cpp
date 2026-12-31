@@ -1,4 +1,6 @@
 // VIHSprite: a second one with the same nodes and animations, and the end of one.
+#include "vihsprite.h"
+#include "viscene.h"
 #include "vicsprite.h"
 
 int VIHSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold)
@@ -20,12 +22,12 @@ int VIHSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICo
     if (copy->playNodes.Init(playNodes) < 0)
         return -1;
     copy->CopyBounds(*this);
-    copy->rotation = rotation;
+    copy->lod = lod;
     copy->scale = scale;
-    copy->center = center;
-    copy->blendCenter = blendCenter;
-    copy->from = from;
-    copy->transform = transform;
+    copy->centers[0] = centers[0];
+    copy->centers[1] = centers[1];
+    copy->frames[0] = frames[0];
+    copy->frames[1] = frames[1];
     copy->refMap = refMap;
     copy->animation = animation;
     int i;

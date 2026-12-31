@@ -1,53 +1,15 @@
-// VIParticleSprite::Raster: particles as part of the scene. The classes are partial.
+// VIParticleSprite::Raster: particles as part of the scene.
 #define VIMATRIX44_CTOR
 #define VIVECT3_COPY
-#include "vimath.h"
+#include "viparticlesprite.h"
+#include "viscene.h"
+#include "vicamera.h"
+#include "viraster_class.h"
 
 extern "C" {
 float sqrtf(float x);
 void sceVu0CopyMatrix(VIMatrix44 &to, const VIMatrix44 &from);
 }
-
-class VICamera {
-public:
-    int unknown0[7];
-    VIVect3 location;           // 0x1C
-    int unknown28[2];
-    VIMatrix44 toCamera;        // 0x30
-};
-
-class VIRaster {
-public:
-    const VIMatrix44 &GetModelView() const;
-    void SetModelView(const VIMatrix44 &matrix);
-};
-
-class VIScene {
-public:
-    int GetParticleUISprite();
-    int RasterUISprite(VICamera &camera, int sprite, unsigned int pass);
-};
-
-class VIParticleEmitter {
-public:
-    void SetLocation(const VIVect3 &at);
-    void SetDirection(const VIMatrix33 &direction);
-    void SetDirection(const VIVect3 &direction);
-    void SetSpace(const VIMatrix44 &space);
-    void Purge();
-    int Update();
-
-    int unknown0[248];
-};
-
-class VIParticleSprite {
-public:
-    int Raster(VICamera &camera, VIScene &scene, VIRaster &raster, unsigned int pass);
-
-    int unknown0[20];
-    VIParticleEmitter emitter;  // 0x50
-    int moves;                  // 0x430: the space of the particles, not the place where they begin
-};
 
 // for a matrix that only turns and moves
 static inline void Invert(VIMatrix44 &to, const VIMatrix44 &from)
@@ -81,7 +43,7 @@ int VIParticleSprite::Raster(VICamera &camera, VIScene &scene, VIRaster &raster,
     VIMatrix44 view;
     VIMatrix44 inverse;
     VIMatrix44 place;
-    sceVu0CopyMatrix(view, camera.toCamera);
+    sceVu0CopyMatrix(view, camera.worldToView);
     Invert(inverse, view);
     sceVu0CopyMatrix(view, raster.GetModelView());
     place.Mul(view, inverse);

@@ -3,7 +3,7 @@
 
 void VISoundDevice::SetSoundClassVolume(VISOUNDCLASS soundClass, float volume)
 {
-    classVolumes[soundClass] = volume;
+    classVolume[soundClass] = volume;
     for (VIPlayback *p = FirstPlayback(); p; p = NextPlayback(p)) {
         if (p->soundClass == soundClass)
             SetVolume(p->handle, p->volume);

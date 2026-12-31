@@ -1,42 +1,10 @@
-// VIScene::RasterActorBBox: the box round an actor in white lines, whole or only its corners. The classes are partial.
-#include "vimath.h"
-#include "vicontainers.h"
-#include "vicolor.h"
+// VIScene::RasterActorBBox: the box round an actor in white lines, whole or only its corners.
+#include "viscene.h"
+#include "vicamera.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
 
 class VICamera;
-
-class VIRaster {
-public:
-    int SetSolidFillUIMaterial();
-    int BeginLines();
-    int EndLines();
-    int Color(const VIColor32F &color);
-    int Normal(const VIVect3 &normal);
-    int Vertex(const VIVect3 &at);
-};
-
-class VISprite {
-public:
-    int unknown0[2];
-    VIBBox bounds;              // 0x08
-};
-
-struct VIActor {
-    int unknown0[24];
-    int sprite;                 // 0x60
-};
-
-class VIScene {
-public:
-    int RasterActorBBox(VICamera &camera, int actor);
-
-    int unknown0[249];
-    VIPool<VISprite *> sprites; // 0x03E4
-    char pad3FC[0x2A78 - 0x3FC];
-    int wholeBoxes;             // 0x2A78
-    char pad2A7C[0x4B9C - 0x2A7C];
-    VIRaster *raster;           // 0x4B9C
-};
 
 #define VIMIN(a, b) ((a) > (b) ? (b) : (a))
 
@@ -71,7 +39,7 @@ int VIScene::RasterActorBBox(VICamera &camera, int actor)
     raster->SetSolidFillUIMaterial();
     color.Set(1.0f, 1.0f, 1.0f, 1.0f);
     normal.Set(0.0f, 0.0f, 0.0f);
-    if (!wholeBoxes) {
+    if (!bboxDrawStyle) {
         VIVect3 corner;
         VIVect3 end;
         VIVect3 size;

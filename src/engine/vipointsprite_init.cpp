@@ -1,22 +1,9 @@
-// VIPointSprite: Init. The class is partial.
-#include "vimath.h"
-
-enum VIPointType { VIPOINT_0 };
-
-class VIPointSprite {
-public:
-    int Init(VIPointType newType);
-
-    int unknown0[2];
-    VIBBox bounds;              // 0x08
-    VISphere sphere;            // 0x20
-    int unknown30[4];
-    VIPointType type;           // 0x40
-};
+// VIPointSprite: Init.
+#include "visprite.h"
 
 int VIPointSprite::Init(VIPointType newType)
 {
-    type = newType;
+    pointType = newType;
     sphere.r = 0.1f;
     sphere.c.Set(0.0f, 0.0f, 0.0f);
     const VISphere &s = sphere;

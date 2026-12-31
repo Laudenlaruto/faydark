@@ -4,16 +4,10 @@
 
 #pragma interface
 
+#include "scednas2.h"
 #include "viwndmessage.h"
 
 class VIScene;
-
-struct sceDNAS2Status {
-    int code;                   // 0x00
-    int subCode;                // 0x04
-    int progress;               // 0x08
-    int unknownC;
-};
 
 class VIWndDnas : public VIWnd {
 public:

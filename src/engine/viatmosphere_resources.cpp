@@ -1,4 +1,7 @@
 // VIAtmosphere::SetResources: looks up the pictures, models and sounds.
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "viscene.h"
 #include "viatmosphere.h"
 
 extern "C" unsigned int VIHashResourceID(const char *name);
@@ -25,7 +28,7 @@ int VIAtmosphere::SetResources(VIScene &scene)
         return -1;
     if (!dictionary->Find(VIHashResourceID("Sun"), type, sun))
         return -1;
-    palette = scene.Sprite(sun)->GetMaterialPal();
+    palette = ((VISimpleSprite *)scene.Sprite(sun))->GetMaterialPal();
     count = raster->GetMaterialPalSize(palette);
     for (i = 0; i < count; i++) {
         material = raster->GetMaterialPalEntry(palette, i);
@@ -35,7 +38,7 @@ int VIAtmosphere::SetResources(VIScene &scene)
     }
     if (!dictionary->Find(VIHashResourceID("Corona"), type, corona))
         return -1;
-    palette = scene.Sprite(corona)->GetMaterialPal();
+    palette = ((VISimpleSprite *)scene.Sprite(corona))->GetMaterialPal();
     count = raster->GetMaterialPalSize(palette);
     for (i = 0; i < count; i++) {
         material = raster->GetMaterialPalEntry(palette, i);
@@ -45,7 +48,7 @@ int VIAtmosphere::SetResources(VIScene &scene)
     }
     if (!dictionary->Find(VIHashResourceID("Moon"), type, moon))
         return -1;
-    palette = scene.Sprite(moon)->GetMaterialPal();
+    palette = ((VISimpleSprite *)scene.Sprite(moon))->GetMaterialPal();
     count = raster->GetMaterialPalSize(palette);
     for (i = 0; i < count; i++) {
         material = raster->GetMaterialPalEntry(palette, i);
@@ -60,7 +63,7 @@ int VIAtmosphere::SetResources(VIScene &scene)
     for (k = 0; k < 2; k++) {
         plane = planes[1 - k];
         if (plane != -1) {
-            palette = scene.Sprite(plane)->GetMaterialPal();
+            palette = ((VISimpleSprite *)scene.Sprite(plane))->GetMaterialPal();
             count = raster->GetMaterialPalSize(palette);
             for (i = 0; i < count; i++) {
                 material = raster->GetMaterialPalEntry(palette, i);

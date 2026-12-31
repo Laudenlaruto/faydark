@@ -1,21 +1,9 @@
 // srs/drdp: where the containers find the keys and nodes in their items, and comparisons.
+#include "drdptypes.h"
 
-struct vtree_t;
-struct vlist_t;
-struct connection_t_;
-class connection_t;
 struct connections_by_desired_flush_time_t;
-struct message_t {
-    char magic[4];
-};
-struct message_seqnum_t;
 
-struct reset_endpoint_t {
-    unsigned long id;
-};
-struct uns64_range_t {
-    unsigned long first, last;
-};
+struct message_seqnum_t;
 
 extern "C" int memcmp(const void *a, const void *b, unsigned int size);
 void *vtree_remove(vtree_t *tree, void *item);
@@ -60,7 +48,7 @@ int uns64_range_t_cmp(const uns64_range_t *a, const uns64_range_t *b)
 
 int message_is_valid(const message_t *message)
 {
-    return memcmp(message->magic, "MESSAGE", 4) == 0;
+    return memcmp(&message->magic, "MESSAGE", 4) == 0;
 }
 
 void message_seqnum_remove_thru(message_seqnum_t *messages, unsigned short seqnum)

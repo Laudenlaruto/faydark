@@ -1,14 +1,6 @@
 // srs/unet: bringing the network library up and down.
-
-struct ipaddress_t {
-    unsigned char address[4];   // 0x00
-    unsigned short port;        // 0x04
-};
-
-struct sceInetAddress {
-    int reserved;               // 0x00
-    unsigned char data[12];     // 0x04
-};
+#include "drdptypes.h"
+#include "sceinet.h"
 
 extern "C" {
 int sceInetName2Address(void *client, void *buffer, int flags, sceInetAddress *address, const char *name, int retries, int timeout);
@@ -121,10 +113,10 @@ int unet_namelookup(const char *name, ipaddress_t *address)
     if (sceInetName2Address(cd_0118E740, net_buf, 0, &found, name, 0, 0) < 0) {
         result = -5;
     } else {
-        address->address[0] = found.data[3];
-        address->address[1] = found.data[2];
-        address->address[2] = found.data[1];
-        address->address[3] = found.data[0];
+        address->ip[0] = found.data[3];
+        address->ip[1] = found.data[2];
+        address->ip[2] = found.data[1];
+        address->ip[3] = found.data[0];
         address->port = 0;
         result = 0;
     }

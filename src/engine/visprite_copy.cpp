@@ -1,159 +1,16 @@
-// Copy of some sprites. The classes are partial.
-#include "vimath.h"
-#include "vicolor.h"
+// Copy of some sprites.
+#include "viparticlesprite.h"
+#include "vicollide.h"
+#include "viscene.h"
 #include "vistring.h"
+#include "viraster_class.h"
 
-enum VISpriteType {};
+extern "C" void *memcpy(void *to, const void *from, unsigned int size);
 
 class VISoundDevice;
 class VISprite;
 
-class VIRaster {
-public:
-    int ShareFont(int font);
-    int ShareMaterialPal(int pal);
-    int SharePrimBuffer(int buffer);
-};
-
-class VICollide {
-public:
-    int ShareCollBuffer(int buffer);
-};
-
 class VIParticleDefinition;
-
-class VIParticleSystem {
-public:
-    int ShareParticleDefinition(int index);
-
-    int unknown0[24];
-};
-
-class VIScene {
-public:
-    int CreateSprite(VISpriteType type, int hold);
-    VISprite *Sprite(int index);
-    int ShareSprite(int index);
-    int CopySprite(int index, int hold);
-
-    char pad0[1352];
-    VIParticleSystem particles; // 0x548
-};
-
-class VISprite {
-public:
-    void CopyBounds(const VISprite &sprite)
-    {
-        bounds = sprite.bounds;
-        sphere = sprite.sphere;
-        f30 = sprite.f30;
-        type = sprite.type;
-    }
-
-    int unknown0[2];
-    VIBBox bounds;              // 0x08
-    VISphere sphere;            // 0x20
-    float f30;                  // 0x30
-    VISpriteType type;          // 0x34
-    int shared;                 // 0x38
-
-    virtual ~VISprite();
-    virtual int NeedsCopy(VIScene &scene);
-};
-
-class VINameSprite : public VISprite {
-public:
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
-
-    int font;                   // 0x40
-    char name[32];              // 0x44
-    VIColor32F color;           // 0x64
-};
-
-class VISimpleSprite : public VISprite {
-public:
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
-
-    int primBuffer;             // 0x40
-    int collBuffer;             // 0x44
-    int materialPal;            // 0x48
-};
-
-class VILODSprite : public VISprite {
-public:
-    struct Level {
-        float distance;
-        int sprite;             // 0x04
-    };
-    struct Levels {
-        Level level[5];
-    };
-
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
-
-    int f40;
-    int count;                  // 0x44
-    Levels levels;              // 0x48
-};
-
-class VIGroupSprite : public VISprite {
-public:
-    struct Member {
-        int sprite;             // 0x00
-        float place[7];         // 0x04
-    };
-    struct Members {
-        Member member[5];
-    };
-
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
-
-    int count;                  // 0x40
-    Members members;            // 0x44
-};
-
-class VIStreamAudioSprite : public VISprite {
-public:
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
-
-    bool looping;               // 0x40
-    int priority;               // 0x44
-    char name[128];             // 0x48
-};
-
-class VIFloraSprite : public VISprite {
-public:
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
-
-    int primBuffer;             // 0x40
-    int materialPal;            // 0x44
-};
-
-class VIParticleEmitter {
-public:
-    int Create(VIParticleSystem *system, VIParticleDefinition *definition);
-    const VIVect3 &Location() const;
-    void SetLocation(const VIVect3 &location);
-    const VIMatrix33 &Direction() const;
-    void SetDirection(const VIMatrix33 &direction);
-    const VIMatrix44 &Space() const;
-    void SetSpace(const VIMatrix44 &space);
-
-    int unknown0[20];
-    VIParticleSystem *system;   // 0x50
-    VIParticleDefinition *definition;   // 0x54
-    int unknown58[226];
-};
-
-class VIParticleSprite : public VISprite {
-public:
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
-
-    int definition;             // 0x40: -1 for none
-    int unknown44[3];
-    VIParticleEmitter emitter;  // 0x50
-    int f430;                   // 0x430
-};
 
 int VINameSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold)
 {
@@ -192,11 +49,11 @@ int VILODSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VI
         return -1;
     VILODSprite *copy = (VILODSprite *)scene.Sprite(index);
     copy->CopyBounds(*this);
-    copy->f40 = f40;
+    copy->flags = flags;
     copy->count = count;
-    copy->levels = levels;
+    memcpy(copy->levels, levels, sizeof(levels));
     for (int i = 0; i < count; i++)
-        scene.ShareSprite(copy->levels.level[i].sprite);
+        scene.ShareSprite(copy->levels[i].sprite);
     return index;
 }
 
@@ -207,7 +64,7 @@ int VIParticleSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *soun
         return -1;
     VIParticleSprite *copy = (VIParticleSprite *)scene.Sprite(index);
     copy->CopyBounds(*this);
-    copy->f430 = f430;
+    copy->moves = moves;
     if (definition != -1) {
         copy->definition = definition;
         VIParticleEmitter &from = emitter;
@@ -260,15 +117,15 @@ int VIGroupSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, 
     VIGroupSprite *copy = (VIGroupSprite *)scene.Sprite(index);
     copy->CopyBounds(*this);
     copy->count = count;
-    copy->members = members;
+    memcpy(copy->members, members, sizeof(members));
     for (i = 0; i < count; i++) {
-        if (scene.Sprite(members.member[i].sprite)->NeedsCopy(scene) == 1) {
-            copy->members.member[i].sprite = scene.CopySprite(members.member[i].sprite, hold);
-            if (copy->members.member[i].sprite == -1)
+        if (scene.Sprite(members[i].sprite)->GetInstType(scene) == 1) {
+            copy->members[i].sprite = scene.CopySprite(members[i].sprite, hold);
+            if (copy->members[i].sprite == -1)
                 return -1;
         }
     }
     for (i = 0; i < count; i++)
-        scene.ShareSprite(copy->members.member[i].sprite);
+        scene.ShareSprite(copy->members[i].sprite);
     return index;
 }

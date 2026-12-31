@@ -1,18 +1,8 @@
 // VISpellEffectSystem playback list step.
-struct VISpellEffectPbNode {
-    int active;
-};
+#include "vispelleffectsystem.h"
 
-class VISpellEffectSystem {
-public:
-    struct VISpellEffectPbi {
-        VISpellEffectPbNode *next;
-    };
-    VISpellEffectPbNode *NextPlayback(VISpellEffectPbi *p);
-};
-
-VISpellEffectPbNode *VISpellEffectSystem::NextPlayback(VISpellEffectPbi *p)
+VISpellEffectSystem::VISpellEffectPbi *VISpellEffectSystem::NextPlayback(VISpellEffectPbi *p)
 {
-    VISpellEffectPbNode *n = p->next;
-    return n->active ? n : 0;
+    VISpellEffectPbi *n = (VISpellEffectPbi *)p->next;
+    return n->next ? n : 0;
 }

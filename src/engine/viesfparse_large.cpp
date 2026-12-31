@@ -1,240 +1,14 @@
 // VIESFParse: animations, creatures, fonts, particles and spell effects. The classes are partial.
+#include "vispelleffect.h"
+#include "viesfparse.h"
+#include "vispelleffectsystem.h"
 #include "esfparse.h"
-#include "vicolor.h"
-
-enum VISpriteType { SPRITE_CREATURE = 5 };
-
-class VISprite {
-public:
-    char pad0[8];
-    VIBBox box;                 // 0x008
-    VISphere sphere;            // 0x020
-    float distance;             // 0x030
-    char pad34[0x40 - 0x34];
-};
-
-struct VIHSpriteNode {
-    char pad0[12];
-    int fC;                     // 0x0C
-    char pad10[256 - 16];
-};
-
-class VIHSprite : public VISprite {
-public:
-    int Add(int parent);
-    int AddRoot();
-    int SetNodeBindPose(int node, const VIQuat &rotation, float scale, const VIVect3 &position);
-    int SetNodeFixScale(int node, const VIVect3 &scale);
-
-    VIVector<VIHSpriteNode> nodes;      // 0x040
-    VIVector<VIMatrix44> transforms;    // 0x04C
-    char pad58[0xA8 - 0x58];
-    int numDistances;           // 0x0A8
-    float distances[(0x180 - 0xAC) / 4];    // 0x0AC
-    int animations;             // 0x180: which animation a number in the file stands for
-    char pad184[0x1A0 - 0x184];
-};
-
-enum VICSpriteSkelType {};
-enum VICSpriteRace { RACE_NONE = 9 };
-enum VICSpriteSex { SEX_NONE = 0 };
-
-class VICSprite : public VIHSprite {
-public:
-    int Init(VICSpriteSkelType skeleton, VICSpriteRace race, VICSpriteSex sex, float scale, int f44);
-    int SetDefaultEntries();
-    int InitTextSlots(VIRaster &raster);
-    int SetAnimPriorities();
-    int SetAnimSoundChannels();
-    int Share(VIScene &scene, VIRaster *raster);
-    int SetDefaults(VIScene &scene);
-    int CalcLODOffDist(VIScene &scene);
-    int CreateParticleEmitters(VIScene &scene);
-
-    int materialPal;            // 0x1A0
-    int materials;              // 0x1A4: which material a number in the file stands for
-};
-
-enum VIHSpriteAnimFormat { ANIM_FRAMES, ANIM_PACKED };
-enum VIPlaybackType { PLAYBACK_LOOP };
+#include "virfont.h"
 
 struct VIPackQuat {
     VIPackQuat() { x = 0; y = 0; z = 0; w = 0; }
 
     short x, y, z, w;
-};
-
-struct VIHSpritePackFrame {
-    VIPackQuat rotation;        // 0x00: in parts of 32767
-    VIPackQuat location;        // 0x08: the scale and the position, in parts of 512
-};
-
-struct VIHSpriteFrame {
-    VIHSpriteFrame() { rotation.x = 0.0f; rotation.y = 0.0f; rotation.z = 0.0f; rotation.w = 1.0f; scale = 1.0f; position.Set(0.0f, 0.0f, 0.0f); }
-
-    void Unpack(const VIHSpritePackFrame &from)
-    {
-        rotation.x = from.rotation.x * (1.0f / 32767.0f);
-        rotation.y = from.rotation.y * (1.0f / 32767.0f);
-        rotation.z = from.rotation.z * (1.0f / 32767.0f);
-        rotation.w = from.rotation.w * (1.0f / 32767.0f);
-        scale = from.location.x * (1.0f / 512.0f);
-        position.x = from.location.y * (1.0f / 512.0f);
-        position.y = from.location.z * (1.0f / 512.0f);
-        position.z = from.location.w * (1.0f / 512.0f);
-    }
-
-    VIQuat rotation;            // 0x00
-    float scale;                // 0x10
-    VIVect3 position;           // 0x14
-};
-
-class VIHSpriteAnim {
-public:
-    int Init(VIHSpriteAnimFormat format, int nodes, int frames, int keys, float rate, float speed, VIPlaybackType playback);
-    int SetNodeRefID(int node, int id);
-    int SetNodeFrame(int node, int frame, VIHSpriteFrame &value);
-    int SetNodeFrame(int node, int frame, VIHSpritePackFrame &value);
-    int SetKeyframe(int index, int key, float time);
-
-    int pad0[2];
-    VIHSpriteAnimFormat format; // 0x08
-};
-
-enum VISpellEventType {
-    SPELLEVENT_1 = 1,
-    SPELLEVENT_EMITTER = 3,
-    SPELLEVENT_PLAYEREMITTER = 8,
-    SPELLEVENT_SPRITE = 9,
-    SPELLEVENT_PLAYERSPRITE = 11
-};
-
-struct VISpellEvent {
-    VISpellEventType type;      // 0x00
-    int f4;
-    int resource;               // 0x08: a particle definition or a sprite
-    int fC;
-    int f10;
-    float f14, f18, f1C, f20, f24, f28;
-};
-
-class VISpellEventList {
-public:
-    int Create(int count, VIScene *scene);
-
-    int f0, f4;
-    VISpellEvent *events;       // 0x08
-};
-
-class VISpellEffect {
-public:
-    int Create(VIScene *scene);
-
-    char pad0[0xC];
-    VISpellEventList lists[3];  // 0x0C
-};
-
-class VISpellEffectSystem {
-public:
-    int CreateSpellEffect(int permanent);
-    VISpellEffect *SpellEffect(int index);
-
-    int pad0;
-};
-
-class VIParticleSystem {
-public:
-    int ShareParticleDefinition(int index);
-
-    int pad0;
-};
-
-class VIRefMap {
-public:
-    int Add(int from, int to) { return map.Insert(from, to); }
-
-    int pad0[2];
-    VIMap<int, int> map;        // 0x08
-};
-
-class VIScene {
-public:
-    int CreateRefMap(int permanent);
-    VIRefMap *RefMap(int index);
-    int CreateSprite(VISpriteType type, int permanent);
-    VISprite *Sprite(int index);
-    int ShareSprite(int index);
-    int CreateAnimation(int permanent);
-    VIHSpriteAnim *Animation(int index);
-
-    char pad0[0x548];
-    VIParticleSystem particles; // 0x0548
-    char pad54C[0x1B70 - 0x54C];
-    VISpellEffectSystem spellEffects;   // 0x1B70
-    char pad1B74[0x4B9C - 0x1B74];
-    VIRaster *raster;           // 0x4B9C
-};
-
-enum VIBitDepth { DEPTH_4, DEPTH_8, DEPTH_16, DEPTH_24, DEPTH_32 };
-
-class VIRFont {
-public:
-    int Init(VIRaster &raster, VIDictionary &dictionary, int chars, unsigned char *widths, int height, VIBitDepth depth, int f14);
-    int Lock(VIRaster &raster);
-    int Unlock(VIRaster &raster);
-    int IsPalettized();
-    int Palette(int &colors, VIPixelStore &store, unsigned char **to);
-    VIPixelStore PixelStore();
-    int BeginChar(unsigned short c, int &pitch, unsigned char **to);
-    int EndChar();
-};
-
-class VIParticleAttributes {
-public:
-    void SetFriction(float value);
-    void SetBirthrate(float value);
-    void SetBirthrateVar(float value);
-    void SetLifespan(float value);
-    void SetLifespanVar(float value);
-    void SetVelocity(float value);
-    void SetVelocityVar(float value);
-    void SetStartSize(float value);
-    void SetStartSizeVar(float value);
-    void SetEndSize(float value);
-    void SetEndSizeVar(float value);
-    void SetInheritVelocity(float value);
-    void SetDeltaSpawn(float value);
-    void SetStartColorVar(const VIColor32F &value);
-    void SetEndColorVar(const VIColor32F &value);
-    void SetGradientColor(int index, const VIColor32F &value);
-    void SetGradientRepeat(float value);
-    void SetInnerOffset(const VIVect3 &value);
-    void SetInnerHprVar(const VIVect3 &value);
-    void SetOuterOffset(const VIVect3 &value);
-    void SetOuterHprVar(const VIVect3 &value);
-    void SetNozzleAxis(const VIVect3 &value);
-    void SetNozzleHprVar(const VIVect3 &value);
-    void SetGravityOn(int on);
-};
-
-class VIParticleMotif : public VIParticleAttributes {
-public:
-    void SetName(const char *name);
-};
-
-class VIParticleDefinitionEx : public VIParticleAttributes {
-public:
-    enum BLENDMODE {};
-    VIParticleMotif *CreateMotif();
-};
-
-class VIParticleDefinition : public VIParticleDefinitionEx {
-public:
-    void SetBlendMode(BLENDMODE mode);
-    void SetZWrite(bool on);
-    void SetZTest(bool on);
-    void SetTexture(int texture, VIRaster &raster, VIDictionary &dictionary);
-    void SetTextureConfiguration(int configuration);
 };
 
 // Small functions of the unit that retail expands here (listed from the files they stand in).
@@ -309,14 +83,14 @@ int VIESFParse::ParseHSpriteHierarchy(VIHSprite &sprite)
     if (type != 0x2400)
         return -1;
     if (version) {
-        file->Read(sprite.numDistances);
-        for (i = 0; i < sprite.numDistances; i++)
-            file->Read(sprite.distances[i]);
+        file->Read(sprite.lod.count);
+        for (i = 0; i < sprite.lod.count; i++)
+            file->Read(sprite.lod.distances[i]);
     }
     file->Read(numNodes);
     if (sprite.nodes.Init(numNodes) < 0)
         return -1;
-    if (sprite.transforms.Init(numNodes) < 0)
+    if (sprite.matrices.Init(numNodes) < 0)
         return -1;
     for (i = 0; i < numNodes; i++) {
         int node;
@@ -341,7 +115,7 @@ int VIESFParse::ParseHSpriteHierarchy(VIHSprite &sprite)
         if (sprite.SetNodeBindPose(node, rotation, scale, position) < 0)
             return -1;
         if (version)
-            file->Read(sprite.nodes[node].fC);
+            file->Read(sprite.nodes[node].level);
         if (version > 1) {
             file->Read(fixScale.x);
             file->Read(fixScale.y);
@@ -391,7 +165,7 @@ int VIESFParse::ParseHSpriteAnimObj()
         file->Read(value);
         format = (VIHSpriteAnimFormat)value;
     } else {
-        format = ANIM_FRAMES;
+        format = VIHSPRITEANIM_FRAMES;
     }
     file->Read(numNodes);
     file->Read(numFrames);
@@ -414,7 +188,7 @@ int VIESFParse::ParseHSpriteAnimObj()
         return index;
     }
 
-    index = scene->CreateAnimation(permanent);
+    index = scene->CreateAnimation(hold);
     if (index < 0)
         return -1;
     VIHSpriteAnim *animation = scene->Animation(index);
@@ -424,8 +198,8 @@ int VIESFParse::ParseHSpriteAnimObj()
         return -1;
 
     switch (format) {
-    case ANIM_FRAMES: {
-        if (animation->format != ANIM_FRAMES)
+    case VIHSPRITEANIM_FRAMES: {
+        if (animation->format != VIHSPRITEANIM_FRAMES)
             return -1;
         VIHSpriteFrame frame;
         for (i = 0; i < numNodes; i++) {
@@ -447,9 +221,9 @@ int VIESFParse::ParseHSpriteAnimObj()
         }
         break;
     }
-    case ANIM_PACKED:
+    case VIHSPRITEANIM_PACKED:
         switch (animation->format) {
-        case ANIM_PACKED: {
+        case VIHSPRITEANIM_PACKED: {
             VIHSpritePackFrame frame;
             for (i = 0; i < numNodes; i++) {
                 file->Read(id);
@@ -470,7 +244,7 @@ int VIESFParse::ParseHSpriteAnimObj()
             }
             break;
         }
-        case ANIM_FRAMES: {
+        case VIHSPRITEANIM_FRAMES: {
             VIHSpritePackFrame packed;
             VIHSpriteFrame frame;
             for (i = 0; i < numNodes; i++) {
@@ -534,7 +308,7 @@ int VIESFParse::ParseRefMap()
         file->ReadEnd();
         return index;
     }
-    index = scene->CreateRefMap(permanent);
+    index = scene->CreateRefMap(hold);
     if (index < 0)
         return -1;
     VIRefMap *references = scene->RefMap(index);
@@ -592,8 +366,8 @@ int VIESFParse::ParseCSpriteObj()
         file->Read(value);
         sex = (VICSpriteSex)value;
     } else {
-        race = RACE_NONE;
-        sex = SEX_NONE;
+        race = VICSPRITE_RACE_NONE;
+        sex = (VICSpriteSex)0;
     }
     if (version > 3)
         file->Read(f44);
@@ -608,7 +382,7 @@ int VIESFParse::ParseCSpriteObj()
         return index;
     }
 
-    index = scene->CreateSprite(SPRITE_CREATURE, permanent);
+    index = scene->CreateSprite(VISPRITE_CSPRITE, hold);
     if (index < 0)
         return -1;
     VICSprite *sprite = (VICSprite *)scene->Sprite(index);
@@ -616,7 +390,7 @@ int VIESFParse::ParseCSpriteObj()
         return -1;
     if (id && dictionary->Add(*(VIResource *)sprite, id, VIRESOURCE_CSPRITE, index) < 0)
         return -1;
-    sprite->box = box;
+    sprite->bounds = box;
     sprite->sphere.Init(box);
 
     if (raster) {
@@ -624,11 +398,11 @@ int VIESFParse::ParseCSpriteObj()
             if (ParseSurfaceArray() < 0)
                 return -1;
         }
-        sprite->materialPal = ParseMaterialPal();
-        if (sprite->materialPal < 0)
+        sprite->palette = ParseMaterialPal();
+        if (sprite->palette < 0)
             return -1;
-        sprite->materials = ParseRefMap();
-        if (sprite->materials < 0)
+        sprite->bonds = ParseRefMap();
+        if (sprite->bonds < 0)
             return -1;
     } else {
         if (file->ObjectVersion() < 3) {
@@ -650,8 +424,8 @@ int VIESFParse::ParseCSpriteObj()
         return -1;
     if (ParseHSpriteHierarchy(*sprite) < 0)
         return -1;
-    sprite->animations = ParseRefMap();
-    if (sprite->animations < 0)
+    sprite->refMap = ParseRefMap();
+    if (sprite->refMap < 0)
         return -1;
     if (file->ObjectVersion() > 3) {
         if (ParseHSpriteTriggers(*sprite) < 0)
@@ -752,7 +526,7 @@ int VIESFParse::ParseFontObj()
         return index;
     }
 
-    index = raster->CreateFont(permanent);
+    index = raster->CreateFont(hold);
     if (index < 0)
         return -1;
     VIRFont *font = raster->Font(index);
@@ -774,14 +548,14 @@ int VIESFParse::ParseFontObj()
 
     if (file->ReadBegin(type, version) < 0)
         return -1;
-    if (depth == DEPTH_4 || depth == DEPTH_8) {
+    if (depth == (VIBitDepth)0 || depth == (VIBitDepth)1) {
         file->Read(numColors);
-        if (file->Read(colors, numColors * 4) < 0)
+        if (file->Read((unsigned char *)palette, numColors * 4) < 0)
             return -1;
         if (font->IsPalettized()) {
             if (font->Palette(paletteSize, store, &to) < 0)
                 return -1;
-            if (Convert32(store, colors, to, numColors < paletteSize ? numColors : paletteSize) < 0)
+            if (Convert32(store, (unsigned char *)palette, to, numColors < paletteSize ? numColors : paletteSize) < 0)
                 return -1;
         }
     }
@@ -799,23 +573,23 @@ int VIESFParse::ParseFontObj()
             if (file->Read(line, size) < 0)
                 return -1;
             switch (depth) {
-            case DEPTH_4:
+            case (VIBitDepth)0:
                 if (Convert4(store, line, to, widths[i]) < 0)
                     return -1;
                 break;
-            case DEPTH_8:
+            case (VIBitDepth)1:
                 if (Convert8(store, line, to, widths[i]) < 0)
                     return -1;
                 break;
-            case DEPTH_16:
+            case (VIBitDepth)2:
                 if (Convert16(store, line, to, widths[i]) < 0)
                     return -1;
                 break;
-            case DEPTH_24:
+            case (VIBitDepth)3:
                 if (Convert24(store, line, to, widths[i]) < 0)
                     return -1;
                 break;
-            case DEPTH_32:
+            case (VIBitDepth)4:
                 if (Convert32(store, line, to, widths[i]) < 0)
                     return -1;
                 break;
@@ -973,7 +747,7 @@ int VIESFParse::ParseSpellEffectObj()
             begun = 1;
         }
     }
-    index = scene->spellEffects.CreateSpellEffect(permanent);
+    index = scene->spellEffects.CreateSpellEffect(hold);
     if (index == -1)
         return -1;
     VISpellEffect *effect = scene->spellEffects.SpellEffect(index);
@@ -992,13 +766,13 @@ int VIESFParse::ParseSpellEffectObj()
         VISpellEventList *list;
         switch (i) {
         case 0:
-            list = &effect->lists[0];
+            list = &effect->casterEvents;
             break;
         case 1:
-            list = &effect->lists[1];
+            list = &effect->targetEvents;
             break;
         case 2:
-            list = &effect->lists[2];
+            list = &effect->otherEvents;
             break;
         }
         file->Read(count);
@@ -1006,47 +780,47 @@ int VIESFParse::ParseSpellEffectObj()
         for (j = 0; j < count; j++) {
             VISpellEvent &event = list->events[j];
             file->Read((unsigned int &)event.type);
-            file->Read(event.f4);
-            file->Read(event.resource);
-            file->Read(event.fC);
+            file->Read(event.id);
+            file->Read(event.value);
+            file->Read(event.flags);
             file->Read(event.f10);
-            file->Read(event.f14);
+            file->Read(event.scale);
             file->Read(event.f18);
             file->Read(event.f1C);
             file->Read(event.f20);
             file->Read(event.f24);
             file->Read(event.f28);
-            if (objectVersion < 2 && event.type == SPELLEVENT_1)
-                event.fC = 5000;
+            if (objectVersion < 2 && event.type == SPELLEVENT_WAIT)
+                event.flags = 5000;
             switch (event.type) {
-            case SPELLEVENT_EMITTER:
-            case SPELLEVENT_PLAYEREMITTER:
+            case SPELLEVENT_CREATEEMITTER:
+            case SPELLEVENT_TARGETPROJECTILE:
                 if (scene->raster) {
-                    if (event.resource != -1 && event.resource != 0) {
-                        if (dictionary->Find(event.resource, found, index)) {
-                            event.resource = index;
-                            scene->particles.ShareParticleDefinition(event.resource);
+                    if (event.value != -1 && event.value != 0) {
+                        if (dictionary->Find(event.value, found, index)) {
+                            event.value = index;
+                            scene->particles.ShareParticleDefinition(event.value);
                         } else {
                             return -1;
                         }
                     } else {
-                        event.resource = -1;
+                        event.value = -1;
                     }
                 } else {
-                    event.resource = -1;
+                    event.value = -1;
                 }
                 break;
-            case SPELLEVENT_SPRITE:
-            case SPELLEVENT_PLAYERSPRITE:
+            case SPELLEVENT_CREATESPRITE:
+            case SPELLEVENT_CREATESOUND:
                 if (scene->raster) {
-                    if (dictionary->Find(event.resource, found, index)) {
-                        event.resource = index;
-                        scene->ShareSprite(event.resource);
+                    if (dictionary->Find(event.value, found, index)) {
+                        event.value = index;
+                        scene->ShareSprite(event.value);
                     } else {
                         return -1;
                     }
                 } else {
-                    event.resource = -1;
+                    event.value = -1;
                 }
                 break;
             }

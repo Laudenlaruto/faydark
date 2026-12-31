@@ -1,4 +1,4 @@
-// VIObjFile: the object that begins at a place in the file. The classes are partial.
+// VIObjFile: the object that begins at a place in the file.
 #include "vifile.h"
 #include "viobjfile.h"
 

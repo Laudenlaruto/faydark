@@ -1,13 +1,21 @@
 // VIScene: what is asked of its world, and the actors in the rooms.
+#define VISPHERE_CTOR
+#include "vihsprite.h"
+#include "vicollide.h"
+#include "vicamera.h"
+#include "viraster_class.h"
+#include "vipicksegment.h"
+#include "viscenefilter.h"
+#include "viloader.h"
 #include "viscene.h"
 
 int VIScene::QueryProximalActors(const VISphere &sphere, VISceneQuery &query)
 {
     VISceneProxQueryVars vars;
-    vars.f0 = 0;
+    vars.pass = 0;
     vars.scene = this;
-    vars.center = sphere.c;
-    vars.radius = sphere.r;
+    vars.sphere.c = sphere.c;
+    vars.sphere.r = sphere.r;
     vars.query = &query;
     if (world.QueryProximal(vars) < 0)
         return -1;
@@ -19,13 +27,13 @@ int VIScene::QueryProximalActors(const VISphere &sphere, VISceneQuery &query)
 int VIScene::Pick(VIPickSegment &segment, VISceneFilter &filter)
 {
     VIScenePickVars vars;
-    vars.f0 = 0;
+    vars.pass = 0;
     vars.scene = this;
     vars.segment = &segment;
     vars.filter = &filter;
     vars.raster = raster;
-    vars.from = segment.from;
-    vars.to = segment.to;
+    vars.from = segment.start;
+    vars.to = segment.end;
     int picked = world.Pick(vars);
     stamp++;
     return picked;
@@ -38,32 +46,32 @@ int VIScene::StreamFillCache(const VIVect3 &location, VILoader &loader, int a)
     usedNear[0] = streamNear[0];
     usedFar[1] = streamFar[1];
     usedFar[0] = streamFar[0];
-    vars.f0 = 0;
+    vars.pass = 0;
     vars.scene = this;
     vars.dictionary = dictionary;
     vars.raster = raster;
     vars.collide = collide;
     vars.loader = &loader;
-    vars.f1C = a;
-    vars.f20 = -1;
-    vars.f24 = usedNear[1];
-    vars.f28 = usedNear[0];
-    vars.f2C = usedFar[1];
-    vars.f30 = usedFar[0];
-    vars.f34 = 1000000.0f;
+    vars.archive = a;
+    vars.zone = -1;
+    vars.zoneIn = usedNear[1];
+    vars.zoneOut = usedNear[0];
+    vars.staticsIn = usedFar[1];
+    vars.staticsOut = usedFar[0];
+    vars.radius = 1000000.0f;
     vars.location = location;
-    f44C = 0;
+    updateCount = 0;
     do {
         if (loader.CompleteAll(*this) < 0)
             return -1;
         if (world.Stream(vars) < 0)
             return -1;
-        vars.f34 = f2A58;
+        vars.radius = streamRadius;
         stamp++;
     } while (!loader.AllComplete());
     if (UpdateActors() < 0)
         return -1;
-    f44C = 0;
+    updateCount = 0;
     return 0;
 }
 
@@ -83,14 +91,14 @@ int VIScene::StreamFillCache(const VIBBox &box, VILoader &loader, int a)
 {
     VISceneBBoxStreamVars vars;
     VIBBox reach;
-    vars.f0 = 0;
+    vars.pass = 0;
     vars.scene = this;
     vars.dictionary = dictionary;
     vars.raster = raster;
     vars.collide = collide;
     vars.loader = &loader;
-    vars.f1C = a;
-    vars.f20 = -1;
+    vars.archive = a;
+    vars.zone = -1;
     vars.in = box;
     enlarge(vars.in, 100.0f);
     vars.out = vars.in;
@@ -98,7 +106,7 @@ int VIScene::StreamFillCache(const VIBBox &box, VILoader &loader, int a)
     reach = vars.out;
     enlarge(reach, 1000000.0f);
     reach.Store(vars.corners);
-    f44C = 0;
+    updateCount = 0;
     do {
         if (loader.CompleteAll(*this) < 0)
             return -1;
@@ -111,7 +119,7 @@ int VIScene::StreamFillCache(const VIBBox &box, VILoader &loader, int a)
     } while (!loader.AllComplete());
     if (UpdateActors() < 0)
         return -1;
-    f44C = 0;
+    updateCount = 0;
     return 0;
 }
 
@@ -122,19 +130,19 @@ int VIScene::StreamClearCache(VILoader &loader, int a)
     usedNear[0] = streamNear[0];
     usedFar[1] = streamFar[1];
     usedFar[0] = streamFar[0];
-    vars.f0 = 0;
+    vars.pass = 0;
     vars.scene = this;
     vars.dictionary = dictionary;
     vars.raster = raster;
     vars.collide = collide;
     vars.loader = &loader;
-    vars.f1C = a;
-    vars.f20 = -1;
-    vars.f24 = 0.0f;
-    vars.f28 = usedNear[0];
-    vars.f2C = 0.0f;
-    vars.f30 = usedFar[0];
-    vars.f34 = 1000000.0f;
+    vars.archive = a;
+    vars.zone = -1;
+    vars.zoneIn = 0.0f;
+    vars.zoneOut = usedNear[0];
+    vars.staticsIn = 0.0f;
+    vars.staticsOut = usedFar[0];
+    vars.radius = 1000000.0f;
     VIVect3 &at = vars.location;
     at = world.bounds.min;
     at.x -= world.size;
@@ -332,10 +340,10 @@ int VIScene::QueryEmittersAtLocationActor(int index, const VICamera &camera, VIE
         actor->stamp = stamp;
         int sprite = actor->sprite;
         if (actor->bounds.PointInSolid(camera.location)) {
-            query.actor = (int)actor;
+            query.actor = index;
             query.sprite = sprite;
-            VIMatrix44 &toView = view;
-            toView.Mul(actor->matrix, *(const VIMatrix44 *)camera.view);
+            VIMatrix44 &toView = viewToClip;
+            toView.Mul(actor->matrix, camera.worldToView);
             if (sprites[sprite]->QueryEmitters(*this, toView, query) < 0)
                 return -1;
         }
@@ -350,10 +358,10 @@ int VIScene::QueryEmittersActor(int index, const VICamera &camera, const VISpher
         actor->stamp = stamp;
         int sprite = actor->sprite;
         if (sphere.PointInSolid(actor->bounds.c)) {
-            query.actor = (int)actor;
+            query.actor = index;
             query.sprite = sprite;
-            VIMatrix44 &toView = view;
-            toView.Mul(actor->matrix, *(const VIMatrix44 *)camera.view);
+            VIMatrix44 &toView = viewToClip;
+            toView.Mul(actor->matrix, camera.worldToView);
             if (sprites[sprite]->QueryEmitters(*this, toView, query) < 0)
                 return -1;
         }

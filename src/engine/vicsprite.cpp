@@ -1,4 +1,5 @@
-// Small accessors of srs/VICSprite. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VICSprite.
+#include "vicsprite.h"
 class VIBBox;
 class VICollRay;
 class VICollide;
@@ -6,16 +7,6 @@ class VIMatrix44;
 class VIQueryTriList;
 class VIScene;
 class VISceneFilter;
-
-class VICSprite {
-public:
-    int SetIsPlayer(int isPlayer);
-    char unknown0[0x190];
-    int flags;
-    int GetInstType(VIScene & a0) const;
-    int Collide(VICollRay & a0, VISceneFilter & a1, VIScene & a2, VICollide & a3);
-    int QueryIntersection(VIBBox const & a0, VIQueryTriList & a1, VIMatrix44 const & a2, VIScene & a3);
-};
 
 int VICSprite::GetInstType(VIScene & a0) const
 {

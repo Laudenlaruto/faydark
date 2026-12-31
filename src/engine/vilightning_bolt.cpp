@@ -1,60 +1,8 @@
 // srs/VILightning: the shape of a bolt, and drawing one.
-#include "vimath.h"
-#include "vicolor.h"
+#include "vilightning.h"
+#include "viraster_class.h"
 
 extern "C" int rand(void);
-
-class VIRaster {
-public:
-    int Color(const VIColor32F &color);
-    int BeginTriStrip();
-    int EndTriStrip();
-    int UV(const VIVect2 &uv);
-    int Vertex(const VIVect3 &position);
-};
-
-class VIBoltHarmonic {
-public:
-    void Init(float aspeed, float asize);
-    void GenerateSamples(int set);
-    VIVect3 Sample(int index);
-    void Update(int time);
-
-    int f0;
-    VIVect3 samples[2][17];     // 0x004
-    int count;                  // 0x19C
-    float phase;                // 0x1A0: between the two sets
-    float speed;                // 0x1A4
-    float size;                 // 0x1A8
-};
-
-class VIBolt {
-public:
-    void Reset();
-    void Update(int time, VIVect3 &from, VIVect3 &to, VIMatrix44 &matrix);
-
-    VIBoltHarmonic harmonics[3];    // 0x000: of 4, 8 and 16 parts
-    VIVect3 points[17];             // 0x504
-    VIMatrix44 matrix;              // 0x5D0
-};
-
-class VILightning {
-public:
-    void RenderBoltVertices(VIRaster &raster, VIVect3 *points, int age);
-
-    VIVect3 from;               // 0x0000
-    VIVect3 to;                 // 0x000C
-    int unknown18[2];
-    VIMatrix44 matrix;          // 0x0020: the bolt goes along one of the axes
-    int time;                   // 0x0060: until the next bolts
-    int boltCount;              // 0x0064
-    int unknown68[2];
-    VIBolt bolts[4];            // 0x0070
-    VIColor32F color;           // 0x18B0
-    int maxBranchCount;         // 0x18C0
-    float brightness;           // 0x18C4
-    float charge;               // 0x18C8
-};
 
 inline void VIBoltHarmonic::GenerateSamples(int set)
 {
@@ -66,12 +14,12 @@ inline void VIBoltHarmonic::GenerateSamples(int set)
     }
 }
 
-inline void VIBoltHarmonic::Init(float aspeed, float asize)
+inline void VIBoltHarmonic::Init(float newSpeed, float newSize)
 {
     count = 3;
     phase = 0.0f;
-    speed = aspeed;
-    size = asize;
+    speed = newSpeed;
+    size = newSize;
     GenerateSamples(0);
     GenerateSamples(1);
 }

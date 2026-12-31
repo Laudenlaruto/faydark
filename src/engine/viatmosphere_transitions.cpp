@@ -1,8 +1,11 @@
 // VIAtmosphere::ProcessTransitions: from one sky and weather to the next.
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "viscene.h"
+#include "visounddevice.h"
 #include "viatmosphere.h"
 
 extern "C" void *memset(void *to, int value, unsigned long size);
-
 
 inline void VIAtmosphere::SetIntensity(float value)
 {
@@ -113,7 +116,7 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
             sunShown = 1;
         else
             sunShown = 0;
-        palette = scene.Sprite(sun)->GetMaterialPal();
+        palette = ((VISimpleSprite *)scene.Sprite(sun))->GetMaterialPal();
         count = raster->GetMaterialPalSize(palette);
         for (i = 0; i < count; i++) {
             material = raster->GetMaterialPalEntry(palette, i);
@@ -123,7 +126,7 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
                 material->SetLayerColor(j, color);
             }
         }
-        palette = scene.Sprite(corona)->GetMaterialPal();
+        palette = ((VISimpleSprite *)scene.Sprite(corona))->GetMaterialPal();
         count = raster->GetMaterialPalSize(palette);
         for (i = 0; i < count; i++) {
             material = raster->GetMaterialPalEntry(palette, i);
@@ -134,7 +137,7 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
                 material->SetLayerColor(j, color);
             }
         }
-        palette = scene.Sprite(moon)->GetMaterialPal();
+        palette = ((VISimpleSprite *)scene.Sprite(moon))->GetMaterialPal();
         count = raster->GetMaterialPalSize(palette);
         for (i = 0; i < count; i++) {
             material = raster->GetMaterialPalEntry(palette, i);
@@ -144,7 +147,7 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
                 material->SetLayerColor(j, color);
             }
         }
-        sunLight = alpha * (1.0f / 255.0f);
+        coronaScale = alpha * (1.0f / 255.0f);
         if (weather > 0 || nextWeather > 0) {
             float intensities[7] = { 0.0f, 0.15f, 0.5f, 1.0f, 0.15f, 0.5f, 1.0f };
             int kinds[2];
@@ -180,12 +183,12 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
             }
             SetIntensity(intensities[current] + (intensities[next] - intensities[current]) * blend);
             if (rain[0] == -1) {
-                rain[0] = sound->Play(rainSound, 127, VISOUNDCLASS_0);
+                rain[0] = sound->Play(rainSound, 127, VISOUNDCLASS_EFFECT);
                 ResetLightning();
             }
             if (rain[1] == -1) {
                 sound->SetPan(rain[0], -1.0f);
-                rain[1] = sound->Play(rainSound, 127, VISOUNDCLASS_0);
+                rain[1] = sound->Play(rainSound, 127, VISOUNDCLASS_EFFECT);
                 sound->SetPan(rain[1], 1.0f);
                 sound->SetPitch(rain[1], 4176);
             }
@@ -205,7 +208,7 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
             }
         }
         if (blend < 0.5f) {
-            material = raster->GetMaterialPalEntry(scene.Sprite(plane)->GetMaterialPal(), 0);
+            material = raster->GetMaterialPalEntry(((VISimpleSprite *)scene.Sprite(plane))->GetMaterialPal(), 0);
             material->SetLayerBlendMode(0, VIALPHABLEND_3);
             if (material->layerCount != 3) {
                 material->SetNumLayers(3, *raster, *dictionary);
@@ -220,7 +223,7 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
             color.a = (int)((0.5f - blend) * 2.0f * 64.0f);
             material->SetLayerColor(2, color);
         } else if (blend < 1.0f) {
-            material = raster->GetMaterialPalEntry(scene.Sprite(plane)->GetMaterialPal(), 0);
+            material = raster->GetMaterialPalEntry(((VISimpleSprite *)scene.Sprite(plane))->GetMaterialPal(), 0);
             if (material->layerCount != 2) {
                 material->CopyLayer(1, 0, *raster, *dictionary);
                 material->CopyLayer(2, 1, *raster, *dictionary);
@@ -232,7 +235,7 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
             material->SetLayerColor(1, color);
         }
         if (blend == 1.0f) {
-            material = raster->GetMaterialPalEntry(scene.Sprite(plane)->GetMaterialPal(), 0);
+            material = raster->GetMaterialPalEntry(((VISimpleSprite *)scene.Sprite(plane))->GetMaterialPal(), 0);
             material->SetLayerTexture(0, nextSkyTexture, *raster, *dictionary);
             material->SetLayerTexture(1, nextSkyTexture, *raster, *dictionary);
             color = material->GetLayerColor(0);
@@ -258,10 +261,10 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
             starLight = (hour - 18.0f) * (1.0f / 6.0f);
         else
             starLight = 0.0f;
-        sunLight = 1.0f;
+        coronaScale = 1.0f;
     } else {
         starLight = 0.0f;
-        sunLight = 0.0f;
+        coronaScale = 0.0f;
     }
     if (intensity != 0.0f && effectMix < 1.0f) {
         if (thunderDelay < flashDelay) {
@@ -270,10 +273,10 @@ void VIAtmosphere::ProcessTransitions(VIScene &scene, float hour, float volume)
         }
         thunderDelay -= time;
         if (thunderDelay <= 0.0f) {
-            int handle = sound->Play(thunderSound, 127, VISOUNDCLASS_0);
+            int handle = sound->Play(thunderSound, 127, VISOUNDCLASS_EFFECT);
             sound->SetVolume(handle, ThunderVolume(volume) * 0.9f);
             sound->SetPan(handle, -1.0f);
-            handle = sound->Play(thunderSound, 127, VISOUNDCLASS_0);
+            handle = sound->Play(thunderSound, 127, VISOUNDCLASS_EFFECT);
             sound->SetVolume(handle, ThunderVolume(volume) * 0.9f);
             sound->SetPan(handle, 1.0f);
             sound->SetPitch(handle, 2496);

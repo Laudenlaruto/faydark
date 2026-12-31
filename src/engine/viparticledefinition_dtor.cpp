@@ -1,14 +1,5 @@
 // VIParticleDefinition destructor.
-
-class VIParticleDefinitionEx {
-public:
-    ~VIParticleDefinitionEx();
-};
-
-class VIParticleDefinition : public VIParticleDefinitionEx {
-public:
-    ~VIParticleDefinition();
-};
+#include "viparticlesystem.h"
 
 VIParticleDefinition::~VIParticleDefinition()
 {

@@ -1,36 +1,8 @@
-// VIWidget: drawing buttons, input fields, checkboxes and lists. The class is partial.
+// VIWidget: drawing buttons, input fields, checkboxes and lists.
 #include "viuiwindow.h"
+#include "viwidget.h"
 
 extern "C" void *memset(void *to, int value, unsigned int size);
-
-enum VIWidgetType { WIDGET_NONE, WIDGET_BUTTON, WIDGET_EDIT, WIDGET_CHECKBOX, WIDGET_COMBO };
-enum { WIDGET_HIDDEN = 1, WIDGET_NUMBERS = 2, WIDGET_CENTERED = 4 };
-
-class VIWidget {
-public:
-    void Render(VIUI *ui, int focus);
-    void RenderOverlay(VIUI *ui);
-    unsigned short *FitString(VIUI *ui, const unsigned short *text, int width, int hidden);
-
-    VIWidgetType type;          // 0x00
-    unsigned short label[32];   // 0x04
-    VIVect2I location;          // 0x44
-    int width;                  // 0x4C
-    int labelEnd;               // 0x50: right end of the label if it is negative
-    unsigned short *value;      // 0x54
-    int state;                  // 0x58: checked, or the option that is chosen
-    int error;                  // 0x5C
-    unsigned int flags;         // 0x60
-    int rows;                   // 0x64: of the open list
-    int selection;              // 0x68: in the open list
-    int top;                    // 0x6C
-    int glow;                   // 0x70: 0 to 30
-    union {
-        const unsigned short **options;     // 0x74
-        int first;              // with WIDGET_NUMBERS
-    };
-    int count;                  // 0x78
-};
 
 void VIWidget::Render(VIUI *ui, int focus)
 {

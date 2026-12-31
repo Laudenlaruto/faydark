@@ -1,4 +1,4 @@
-// VIFile: reading and writing, from the disc or the memory. The class is partial.
+// VIFile: reading and writing, from the disc or the memory.
 #include "vifile.h"
 
 int VIFile::Read(void *to, int count)

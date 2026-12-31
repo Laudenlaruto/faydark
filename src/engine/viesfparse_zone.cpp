@@ -1,23 +1,12 @@
 // VIESFParse zone chunk readers.
-#include "viobjfile.h"
-
-class VIESFParse {
-public:
-    int ParseZoneBase(unsigned long tag);
-    int ParseZoneRoomStaticLightings();
-    int ParseZoneBaseObj();
-    int ParseZoneRoomStaticLightingsObj();
-
-    char pad[0x24];
-    VIObjFile *mFile;
-};
+#include "viesfparse.h"
 
 int VIESFParse::ParseZoneBase(unsigned long tag)
 {
     unsigned short type;
     unsigned short version;
 
-    if (mFile->ReadBegin(tag, type, version) < 0) {
+    if (file->ReadBegin(tag, type, version) < 0) {
         return -1;
     }
     if (type != 0x3200) {
@@ -31,7 +20,7 @@ int VIESFParse::ParseZoneRoomStaticLightings()
     unsigned short type;
     unsigned short version;
 
-    if (mFile->ReadBegin(type, version) < 0) {
+    if (file->ReadBegin(type, version) < 0) {
         return -1;
     }
     if (type != 0x3290) {

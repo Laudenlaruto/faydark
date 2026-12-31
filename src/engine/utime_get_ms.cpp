@@ -1,4 +1,4 @@
-// Small accessors of srs/utime_get_ms. The classes are partial: only the members these functions touch.
+// Small accessors of srs/utime_get_ms.
 
 int utime_get_ms()
 {

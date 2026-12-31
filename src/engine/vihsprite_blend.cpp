@@ -1,57 +1,8 @@
-// VIHSprite: the center that it turns about, on its way from one to another. The classes are partial.
-#include "vimath.h"
-#include "vicontainers.h"
-
-class VIScene {
-public:
-    long GetTime();
-};
-
-class VIPickSegment {
-public:
-    VIVect3 from;               // 0x00
-};
-
-class VIRaster {
-public:
-    const VIMatrix44 &GetModelView() const;
-};
-
-// A place, a turn and a size.
-struct VIHSpriteFrame {
-    VIQuat rotation;            // 0x00
-    float scale;                // 0x10
-    VIVect3 position;           // 0x14
-};
-
-struct VIHSpritePlay {
-    int unknown0[9];
-    float speed;                // 0x24
-    float factor;               // 0x28
-    int unknown2C[7];
-    float rate;                 // 0x48
-    float step;                 // 0x4C
-    int unknown50[2];
-    long unknown58;
-};
-
-class VIHSprite {
-public:
-    int BlendToCenterTransform(VIVect3 &center, const VIVect3 &turn, float size, const VIVect3 &place, int time, VIScene &scene);
-    int InterpTransAboutCenter(VIScene &scene, VIVect3 &at, VIHSpriteFrame &frame);
-    int PrecalcPlayback(int play);
-    int CalcLODLevelIndex(VIPickSegment &segment, VIRaster &raster);
-
-    int unknown0[30];
-    VIPool<VIHSpritePlay> plays;        // 0x078
-    int unknown90[6];
-    int levelCount;                     // 0x0A8
-    float levels[10];                   // 0x0AC: up to which distance
-    VIVect3 centers[2];                 // 0x0D4: the last one and the next one
-    VIHSpriteFrame frames[2];           // 0x0EC
-    int blendTime;                      // 0x12C: 0: not under way
-    long blendStart;                    // 0x130
-};
+// VIHSprite: the center that it turns about, on its way from one to another.
+#include "vihsprite.h"
+#include "viscene.h"
+#include "vipicksegment.h"
+#include "viraster_class.h"
 
 int VIHSprite::BlendToCenterTransform(VIVect3 &center, const VIVect3 &turn, float size, const VIVect3 &place, int time, VIScene &scene)
 {
@@ -107,16 +58,16 @@ int VIHSprite::InterpTransAboutCenter(VIScene &scene, VIVect3 &at, VIHSpriteFram
 
 int VIHSprite::PrecalcPlayback(int index)
 {
-    if (plays[index].factor != 0.0f) {
-        if (plays[index].factor > 0.0f) {
-            plays[index].rate = plays[index].speed * plays[index].factor * 0.001f;
-            plays[index].step = 1.0f / plays[index].rate;
+    if (plays[index].speed != 0.0f) {
+        if (plays[index].speed > 0.0f) {
+            plays[index].duration = plays[index].rate * plays[index].speed * 0.001f;
+            plays[index].step = 1.0f / plays[index].duration;
         } else {
-            plays[index].rate = plays[index].speed * -plays[index].factor * 0.001f;
-            plays[index].step = 1.0f / plays[index].rate;
+            plays[index].duration = plays[index].rate * -plays[index].speed * 0.001f;
+            plays[index].step = 1.0f / plays[index].duration;
         }
     } else {
-        plays[index].rate = 0.0f;
+        plays[index].duration = 0.0f;
         plays[index].step = 0.0f;
     }
     return 0;
@@ -125,13 +76,13 @@ int VIHSprite::PrecalcPlayback(int index)
 int VIHSprite::CalcLODLevelIndex(VIPickSegment &segment, VIRaster &raster)
 {
     VIVect3 at;
-    at[0] = raster.GetModelView().row[3][0] - segment.from[0];
-    at[1] = raster.GetModelView().row[3][1] - segment.from[1];
-    at[2] = raster.GetModelView().row[3][2] - segment.from[2];
+    at[0] = raster.GetModelView().row[3][0] - segment.start[0];
+    at[1] = raster.GetModelView().row[3][1] - segment.start[1];
+    at[2] = raster.GetModelView().row[3][2] - segment.start[2];
     float distance = at.Dot(at);
     int level = -1;
-    for (int i = 0; i < levelCount; i++) {
-        float limit = levels[i];
+    for (int i = 0; i < lod.count; i++) {
+        float limit = lod.distances[i];
         if (distance < limit * limit)
             break;
         level++;

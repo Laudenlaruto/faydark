@@ -1,4 +1,8 @@
 // VICSprite: what it wears and holds, its name, and the resources it shares.
+#include "viscene.h"
+#include "vimaterial.h"
+#include "viraster_class.h"
+#include "visounddevice.h"
 #include "vicsprite.h"
 
 extern "C" int rand();
@@ -13,7 +17,7 @@ int VICSprite::AttachItem(int sprite, VICSpriteAttachSlot slot, VICSpriteAttackT
         scene.ReleaseSprite(items[slot].sprite);
     if (items[slot].node != -1) {
         VISprite *thing = scene.Sprite(sprite);
-        if (thing->type == VISPRITE_HSPRITE || thing->NeedsCopy(scene) == 1) {
+        if (thing->type == VISPRITE_HSPRITE || thing->GetInstType(scene) == 1) {
             sprite = scene.CopySprite(sprite, 0);
             if (sprite < 0)
                 return -1;
@@ -118,9 +122,9 @@ int VICSprite::SetHair(int newHair, int length, int tail, VIScene &scene)
         return -1;
     if (textSlots[11].material == -1 || textSlots[12].material == -1 || textSlots[13].material == -1 || textSlots[14].material == -1 || textSlots[15].material == -1)
         return 0;
-    hair = newHair;
-    hairLength = length;
-    hairTail = tail;
+    hair.style = newHair;
+    hair.length = length;
+    hair.tail = tail;
     int index = 7;
     if (newHair < 8) {
         index = 0;
@@ -190,7 +194,7 @@ int VICSprite::SetHelm(VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene
                 raster->MaterialPal(copy);
                 for (int i = 0; i < raster->GetMaterialPalSize(copy); i++) {
                     VIMaterial *material = raster->GetMaterialPalEntry(copy, 0);
-                    for (int layer = 0; layer < material->layers; layer++)
+                    for (int layer = 0; layer < material->layerCount; layer++)
                         material->SetLayerColor(layer, VICSpriteCust::GetTintColor(tint));
                 }
                 if (sprite->SetMaterialPal(copy, *scene.dictionary, *raster) < 0)
@@ -203,7 +207,7 @@ int VICSprite::SetHelm(VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene
                 return -1;
         }
     }
-    return SetHair(hair, hairLength, hairTail, scene) < 0 ? -1 : 0;
+    return SetHair(hair.style, hair.length, hair.tail, scene) < 0 ? -1 : 0;
 }
 
 int VICSprite::CreateParticleEmitters(VIScene &scene)
@@ -236,7 +240,7 @@ int VICSprite::Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raste
                 return -1;
         }
     }
-    if (skin != -1 && scene.ReleaseSprite(skin) < 0)
+    if (skins[0] != -1 && scene.ReleaseSprite(skins[0]) < 0)
         return -1;
     if (raster) {
         if (raster->ReleaseMaterialPal(palette, dictionary) < 0)
@@ -288,7 +292,7 @@ int VICSprite::Share(VIScene &scene, VIRaster *raster)
                 return -1;
         }
     }
-    if (skin != -1 && scene.ShareSprite(skin) < 0)
+    if (skins[0] != -1 && scene.ShareSprite(skins[0]) < 0)
         return -1;
     if (raster) {
         if (raster->ShareMaterialPal(palette) < 0)
@@ -346,11 +350,11 @@ int VICSprite::SetDefaults(VIScene &scene)
         if (playing[1].play < 0)
             return -1;
     }
-    attached[3] = AttachSkin(skin, scene);
+    attached[3] = AttachSkin(skins[0], scene);
     if (attached[3] < 0)
         return -1;
     blink = scene.GetTime() + rand() % 20000 + 20000;
-    look.Set(VIVect3(0.0f, 0.0f, 0.0f), VIVect3(0.0f, 1.0f, 0.0f), 2.0f, 0.5f);
+    capsule.Set(VIVect3(0.0f, 0.0f, 0.0f), VIVect3(0.0f, 1.0f, 0.0f), 2.0f, 0.5f);
     if (scene.raster && SetHair(0, 2, 1, scene) < 0)
         return -1;
     return 0;
@@ -614,10 +618,10 @@ int VICSprite::Clear()
     f11B8 = 0;
     trailLook.slot = 0;
     trailLook.color = VIColor32F(0.05f, 0.05f, 0.3f, 1.0f);
-    f11D8 = 0;
+    trailTime = 0;
     trail = 0;
-    f11E4 = -1;
-    skin = -1;
+    trailAction = -1;
+    skins[0] = -1;
     for (i = 0; i < 3; i++) {
         items[i].node = -1;
         items[i].type = VICSPRITE_ATTACK_NONE;

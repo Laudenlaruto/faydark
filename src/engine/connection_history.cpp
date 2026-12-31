@@ -1,13 +1,6 @@
 // srs/connection: saving and restoring when messages were sent, and the lists of messages.
+#include "drdptypes.h"
 
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int error;                  // 0x0C
-    int readOnly;               // 0x10
-    int swap;                   // 0x14
-};
 struct message_t;
 struct message_seqnum_t;
 struct message_list_t;

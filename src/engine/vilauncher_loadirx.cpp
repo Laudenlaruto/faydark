@@ -1,4 +1,5 @@
 // VILauncher and the network: loading modules of the IOP.
+#include "vilauncher.h"
 #include "vistring.h"
 
 extern "C" {
@@ -6,12 +7,6 @@ int printf(const char *format, ...);
 int sprintf(char *text, const char *format, ...);
 int sceSifLoadModule(const char *name, int size, const char *arguments);
 }
-
-class VILauncher {
-public:
-    int LoadIrx(const char *name, int size, const char *arguments);
-    int LoadIrx2(const char *name, int size, const char *arguments);
-};
 
 #define SCE_EBINDMISS 0x10000
 #define SCE_ECALLMISS 0x10001

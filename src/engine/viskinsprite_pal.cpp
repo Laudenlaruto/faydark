@@ -1,6 +1,6 @@
 // srs/VISkinSprite: changing the material palette.
 
-#include "viskinsprite.h"
+#include "visprite.h"
 #include "viraster_class.h"
 
 int VISkinSprite::SetMaterialPal(int pal, VIRaster &raster, VIDictionary &dictionary)

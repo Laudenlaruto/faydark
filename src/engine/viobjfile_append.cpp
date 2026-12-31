@@ -1,4 +1,4 @@
-// VIObjFile::Append: the objects of another file written behind the own ones. The classes are partial.
+// VIObjFile::Append: the objects of another file written behind the own ones.
 // Retail expands the small functions before it, except Close in Open: that one is defined later, which is the order
 // of the original file. They are second copies (viobjfile.cpp, viobjfile_open.cpp, viobjfile_blocks.cpp, viobjfile_5.cpp,
 // viclear_dtors.cpp have the listed ones).

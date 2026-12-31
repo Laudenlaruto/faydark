@@ -2,7 +2,7 @@
 #define VIVECT4_PROJECT
 #define VIMATRIX44_CTOR
 #define VIMATRIX44_ASSIGN
-#include "vinamesprite.h"
+#include "visprite.h"
 #include "viraster_class.h"
 
 extern "C" {
@@ -21,7 +21,7 @@ int VINameSprite::Raster(VICamera &camera, VIScene &scene, VIRaster &raster, uns
         return 0;
     at.Set(0.0f, 0.6f, 0.0f, 1.0f);
     at = at * raster.GetModelView();
-    if (at.x * at.x + at.y * at.y + at.z * at.z + at.w * at.w >= range * range)
+    if (at.x * at.x + at.y * at.y + at.z * at.z + at.w * at.w >= lodOffDistance * lodOffDistance)
         return 0;
     offset.Set(0.0f, 0.6f, 0.0f);
     if (NumNameDefers < 24) {

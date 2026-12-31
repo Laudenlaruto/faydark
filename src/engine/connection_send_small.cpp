@@ -1,13 +1,6 @@
 // srs/connection: sending a byte and one or two 64-bit numbers.
+#include "drdptypes.h"
 
-struct buffer_t {
-    char *data;                 // 0x00
-    int size;                   // 0x04
-    int pos;                    // 0x08
-    int error;                  // 0x0C
-    int readOnly;               // 0x10
-    int swap;                   // 0x14
-};
 class connection_t;
 
 void buffer_init(buffer_t *buffer, void *data, int size, int flags);

@@ -1,86 +1,10 @@
-// VISkinSprite, VISoundSprite, VISimpleSprite: copying them and letting go of what they hold. The classes are partial.
-#include "vimath.h"
-#include "vidictionary.h"
-
-enum VISpriteType {};
+// VISkinSprite, VISoundSprite, VISimpleSprite: copying them and letting go of what they hold.
+#include "vicollide.h"
+#include "viscene.h"
+#include "visounddevice.h"
+#include "viraster_class.h"
 
 class VISprite;
-
-class VIRaster {
-public:
-    int ShareMaterialPal(int pal);
-    int SharePrimBuffer(int buffer);
-    int ReleaseMaterialPal(int pal, VIDictionary &dictionary);
-    int ReleasePrimBuffer(int buffer, VIDictionary &dictionary);
-};
-
-class VISoundDevice {
-public:
-    int ShareSound(int sound);
-    int ReleaseSound(int sound, VIDictionary &dictionary);
-    int IsPlaying(int handle);
-    int Stop(int handle);
-};
-
-class VICollide {
-public:
-    int ReleaseCollBuffer(int buffer);
-};
-
-class VIScene {
-public:
-    int CreateSprite(VISpriteType type, int hold);
-    VISprite *Sprite(int index);
-};
-
-class VISprite : public VIResource {
-public:
-    void CopyBounds(const VISprite &sprite)
-    {
-        bounds = sprite.bounds;
-        sphere = sprite.sphere;
-        f30 = sprite.f30;
-        type = sprite.type;
-    }
-
-    VIBBox bounds;              // 0x08
-    VISphere sphere;            // 0x20
-    float f30;                  // 0x30
-    VISpriteType type;          // 0x34
-    int shared;                 // 0x38
-
-    virtual ~VISprite();
-    virtual int NeedsCopy(VIScene &scene);
-};
-
-class VISkinSprite : public VISprite {
-public:
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold);
-
-    int skeleton;               // 0x40
-    int primBuffer;             // 0x44
-    int materialPal;            // 0x48
-};
-
-class VISoundSprite : public VISprite {
-public:
-    int Copy(VIScene &scene, VIRaster *raster, VISoundDevice *device, VICollide &collide, int hold);
-    int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *device, VICollide &collide);
-
-    int sound;                  // 0x40
-    int handle;                 // 0x44: -1 while it does not play
-    int unknown48[3];
-    float volume;               // 0x54
-};
-
-class VISimpleSprite : public VISprite {
-public:
-    int Release(VIScene &scene, VIDictionary &dictionary, VIRaster *raster, VISoundDevice *sound, VICollide &collide);
-
-    int primBuffer;             // 0x40
-    int collBuffer;             // 0x44
-    int materialPal;            // 0x48
-};
 
 int VISkinSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, VICollide &collide, int hold)
 {
@@ -89,7 +13,7 @@ int VISkinSprite::Copy(VIScene &scene, VIRaster *raster, VISoundDevice *sound, V
         return -1;
     VISkinSprite *copy = (VISkinSprite *)scene.Sprite(index);
     copy->CopyBounds(*this);
-    copy->skeleton = skeleton;
+    copy->flags = flags;
     copy->materialPal = materialPal;
     copy->primBuffer = primBuffer;
     if (raster && (raster->ShareMaterialPal(materialPal) < 0 || raster->SharePrimBuffer(primBuffer) < 0))

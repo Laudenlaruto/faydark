@@ -2,17 +2,9 @@
 #ifndef CONNECTION_H
 #define CONNECTION_H
 
-struct message_t;
-struct message_list_t;
-struct route_t;
-struct endpoint_t;
-struct drdp_t;
+#include "drdptypes.h"
 
-struct vlist_t {
-    int f0[6];
-};
-
-struct channel_t {
+struct state_channel_t {
     message_t *last;                    // 0x00
     unsigned short sent;                // 0x04: the next one to send
     unsigned short acked;               // 0x06
@@ -22,13 +14,15 @@ struct channel_t {
     vlist_t waiting;                    // 0x0C
     vlist_t early;                      // 0x24
 };
+typedef state_channel_t channel_t;
 
 struct connection_t {
-    char magic[52];                     // 0x000: CONN
+    magic_t magic;                      // 0x000: CONN
+    vnode_t nodes[3];                   // 0x004: in the trees of the connections
     endpoint_t *endpoint;               // 0x034
     route_t *route;                     // 0x038
-    int f3C;                            // 0x03C
-    int f40;                            // 0x040
+    void *app_ptr;                      // 0x03C
+    char *app_info;                     // 0x040
     int unknown44;
     unsigned long src;                  // 0x048
     unsigned long dst;                  // 0x050
@@ -63,11 +57,11 @@ struct connection_t {
     unsigned short reliable_acked;      // 0x1162
     unsigned short f1164;               // 0x1164
     unsigned long f1168;                // 0x1168
-    int f1170;                          // 0x1170
-    int f1174;                          // 0x1174
-    int f1178;                          // 0x1178
-    int f117C;                          // 0x117C
-    channel_t *channels;                // 0x1180
+    unsigned int f1170;                        // 0x1170
+    unsigned int f1174;                        // 0x1174
+    unsigned int f1178;                        // 0x1178
+    int last_route_flush_number;        // 0x117C
+    state_channel_t *channels;          // 0x1180
 };
 
 // How far a is after b.
@@ -87,14 +81,14 @@ struct state_ack_t {
 
 struct segment_body_t {
     unsigned char flags;                // 0x000
-    unsigned short state;               // 0x002
+    unsigned short state;               // 0x002: 1 for messages that want an ack, 2 for reliable ones, 4 for states
     unsigned char types[248];           // 0x004
     int type_count;                     // 0x0FC
-    int f100;
-    int rerouted;                       // 0x104
+    unsigned int src_instance;          // 0x100
+    int newest;                         // 0x104: no later packet has come before it
     int guaranteed;                     // 0x108
-    int f10C;                           // 0x10C
-    unsigned short f110;                // 0x110
+    int acks_us;                        // 0x10C: the acks are for this instance
+    unsigned short flush_rx;            // 0x110
     unsigned short flush;               // 0x112
     unsigned long flush_mask;           // 0x118
     unsigned short reliable;            // 0x120
@@ -103,16 +97,6 @@ struct segment_body_t {
     vlist_t messages;                   // 0x514
 };
 
-struct segment_header_t {
-    unsigned int flags;                 // 0x00
-    unsigned int unknown4;              // 0x04
-    unsigned int dst_instance;          // 0x08
-    unsigned int src_instance;          // 0x0C
-    unsigned long f10;                  // 0x10
-    unsigned long f18;                  // 0x18
-};
-
-struct buffer_t;
 struct message_seqnum_t;
 
 extern "C" {

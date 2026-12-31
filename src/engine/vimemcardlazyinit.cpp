@@ -1,13 +1,8 @@
 // srs/VIMemCardLazyInit.
+#include "viicondefinition.h"
 
 extern "C" int sceMcFormat(int port, int slot);
 extern "C" int sceMcSync(int mode, int *command, int *result);
-
-class VIIconDefinition {
-public:
-    int SetTitle(const char *title);
-    void SetIcon(void *data, int size);
-};
 
 extern int sMemCardInitialized;
 extern int sAsyncFd;

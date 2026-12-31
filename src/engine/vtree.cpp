@@ -1,21 +1,7 @@
 // srs/vtree: red-black trees whose nodes lie inside the items, `link` bytes from their start.
-
-struct vnode_t {
-    int color;                  // 0x00
-    vnode_t *parent;            // 0x04
-    vnode_t *child[2];          // 0x08: left, right
-};
+#include "drdptypes.h"
 
 typedef int (*vcompare_t)(const void *, const void *);
-
-struct vtree_t {
-    vnode_t *root;              // 0x00
-    int size;                   // 0x04
-    int link;                   // 0x08
-    vcompare_t compare;         // 0x0C
-    int key;                    // 0x10: from the node
-    vnode_t nil;                // 0x14
-};
 
 extern "C" {
 void _uassert(const char *expression, const char *filename, int lineno);
