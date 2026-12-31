@@ -32,6 +32,7 @@ struct Gs {
     std::vector<uint8_t> texture(uint64_t tex0, uint64_t texa, int &width, int &height) const;
     // For a renderer: called for every triangle/line/sprite before it is drawn here, with the registers in `reg`
     std::function<void(const Vertex *v, int count)> primitive;
+    std::function<void(const int *rectangle)> copied;       // for a renderer: a copy inside the memory (x, y, width, height of where it comes from), instead of it when `draws` is off
     bool draws = true;                      // off: triangles, lines and sprites only go to `primitive`, and nothing is drawn here
 
     // the vertices waiting, and the state of the GIF and the transfer
@@ -65,6 +66,7 @@ struct Vu1 {
 struct Chain {
     Gs &gs;
     Vu1 &vu;
+    std::function<bool(Vu1 &vu, int start)> native;             // may carry a program out itself (pc/render/programs.h); false: it did not
     std::function<const uint8_t *(uint32_t address)> memory;    // 16 bytes and more at an address of a DMA tag
     std::vector<std::string> unknown;
     long tags = 0, unpacks = 0, runs = 0, directs = 0;

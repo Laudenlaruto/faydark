@@ -1,0 +1,45 @@
+// The port's renderer: takes the triangles that the game's lists come to (pc/graphics without its pixels) and draws them with the graphics card, through SDL's GPU interface: Metal, Vulkan
+// or Direct3D 12. How many pixels it draws is free; the game thinks of 1280 x 448, of which every two side by side are one on the screen.
+#pragma once
+#include "../graphics/frame.h"
+
+#include <memory>
+#include <string>
+#include <vector>
+
+struct SDL_Window;
+struct SDL_GPUDevice;
+
+namespace render {
+
+struct Look {                   // how the finished picture is shown, from doSuperSample()
+    float red = 1, green = 1, blue = 1;     // 1: as drawn
+    float fresh = 1;            // how much of the new picture; the rest is the one before (blur)
+};
+
+class Gpu {
+public:
+    // window may be null: then pictures can only be read back. width and height: of the picture that is drawn
+    static std::unique_ptr<Gpu> open(SDL_Window *window, int width, int height, std::string *problem);
+    ~Gpu();
+    Gpu(const Gpu &) = delete;
+
+    std::function<uint8_t *(uint32_t address)> memory;      // where the game's memory is, by the DMA's addresses
+    void sent(int channel, uint32_t address, int quadwords);
+    void draw(const std::vector<ps2::Record> &records, const uint8_t *vuMemory, uint16_t place);
+    void finish();                                          // draws what has come together since the last time
+    bool present(const Look &look);                         // shows it in the window; false: there is no window to draw into now
+    std::vector<uint8_t> picture();                         // RGBA of what finish() left, width x height
+    void resize(int width, int height);
+    void forget();                                          // all textures: another level comes
+
+    int width() const;
+    int height() const;
+    struct Counts { long triangles = 0, draws = 0, textures = 0, uploaded = 0; } counts;        // of the last finish()
+
+private:
+    Gpu();
+    struct Inside;
+    std::unique_ptr<Inside> in;
+};
+}  // namespace render

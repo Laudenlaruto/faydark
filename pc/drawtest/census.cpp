@@ -8,6 +8,7 @@
 #include "../platform/platform.h"
 #include "../playtest/playtest.h"
 #include "../reference/start.h"
+#include "../render/programs.h"
 
 #include <chrono>
 #include <cstdio>
@@ -34,6 +35,9 @@ int main(int argc, char **argv)
         }
     ps2::Frame f([](uint32_t a) { return a ? (uint8_t *)gameMemory + a : nullptr; });
     frame = &f;
+    if (!getenv("SLOW"))
+        f.chain.native = render::program;
+    render::check = getenv("CHECK") != nullptr;
     std::map<std::string, long> states;
     auto field = [](uint64_t v, int at, int bits) { return unsigned(v >> at & ((1ull << bits) - 1)); };
     bool count = true;
@@ -106,6 +110,8 @@ int main(int argc, char **argv)
         game += now() - t;
     }
     printf("time %s: the game %.2f ms a frame, its lists %.1f ms without drawing (%ld primitives), %.1f ms drawn\n", argv[2], game / frames, light / double(drawn), primitives, full / double(drawn));
+    if (render::check)
+        printf("programs %s: %ld done here, %ld left to the interpreter, %ld wrong\n", argv[2], render::done, render::left, render::wrong);
     for (auto &[s, n] : states)
         printf("state %s: %ld\n", s.c_str(), n);
 }

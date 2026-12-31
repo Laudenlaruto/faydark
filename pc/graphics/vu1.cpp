@@ -48,7 +48,13 @@ inline double sum(double a, double b)       // rounded toward zero also where th
     if (rest != 0 && s != 0 && (rest < 0) != (s < 0)) { uint64_t d; memcpy(&d, &s, 8); d--; memcpy(&s, &d, 8); }
     return s;
 }
-inline uint32_t nearest(double v) { return cut(fabs(v) > 3.4028234663852886e38 ? v : double(float(v))); }       // division and square root
+inline uint32_t nearest(double v)            // division and square root: rounded to the nearest number, whatever the machine is set to
+{
+    uint64_t d; memcpy(&d, &v, 8);
+    if (d << 1) d += 0x0FFFFFFF + (d >> 29 & 1);
+    memcpy(&v, &d, 8);
+    return cut(v);
+}
 inline uint32_t larger(uint32_t a, uint32_t b, bool max)                // on the bit patterns: sign and size
 {
     const int32_t x = int32_t(a), y = int32_t(b);

@@ -85,8 +85,10 @@ def main():
     jobs = [(f, ["clang", *MATH, f"-I{os.path.dirname(os.path.dirname(f))}/common", *renamed, "-Dqsort=ps2_qsort"]) for f in math]
     jobs += [(f, [*(["clang++", "-std=gnu++98"] if f.endswith(".cpp") else ["clang", "-std=gnu89"]), *GAME, *plain, *check.flags(f), "-I" + os.path.dirname(f)]) for f in game]
     parts = [str(p.relative_to(ROOT)) for d in ("platform", "ee") for p in sorted((ROOT / "pc" / d).glob("*.cpp"))] + ["pc/data/data.cpp", "pc/data/functions.cpp", *own, "pc/platform/constructors/first.cpp", "pc/platform/constructors/last.cpp"]
+    # what draws with the graphics card needs SDL 3
+    sdl = [subprocess.run(["pkg-config", x, "sdl3"], capture_output=True, text=True, check=True).stdout.split() for x in ("--cflags", "--libs")] if any("render/gpu" in f for f in own) else ([], [])
     # a test's own files that see the game's headers end in _game.cpp and are compiled like the game
-    jobs += [(f, ["clang++", "-std=gnu++98", *GAME, *plain, "-I."]) if f.endswith("_game.cpp") else (f, ["clang++", "-std=c++20", "-O2", "-g", "-Wall", "-fwrapv", "-I."]) for f in parts]
+    jobs += [(f, ["clang++", "-std=gnu++98", *GAME, *plain, "-I."]) if f.endswith("_game.cpp") else (f, ["clang++", "-std=c++20", "-O2", "-g", "-Wall", "-fwrapv", "-I.", *sdl[0]]) for f in parts]
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         done = list(pool.map(compile_one, jobs))
     errors = [e for _, _, e in done if e]
@@ -103,7 +105,7 @@ def main():
     stubs.write_text("")
     mine = [str(o) for o in objects[len(math) + len(game):]]
     *mine, first, last = mine            # the constructors run in this order
-    link = ["clang++", first, *mine, str(library), str(stubs), last, "-lz", "-o", str(OUT / name), "-Wl,-dead_strip", *(["-fsanitize=" + os.environ["SANITIZE"]] if CHECKED else [])]
+    link = ["clang++", first, *mine, str(library), str(stubs), last, "-lz", *sdl[1], "-o", str(OUT / name), "-Wl,-dead_strip", *(["-fsanitize=" + os.environ["SANITIZE"]] if CHECKED else [])]
     r = subprocess.run(link, capture_output=True, text=True)
     missing = re.findall(r'(?m)^  "(.+)", referenced from:', subprocess.run([*link, "-Wl,-no_warn_duplicate_libraries"], capture_output=True, text=True,
                                                                             env={**os.environ, "LD_NO_DEMANGLE": "1"}).stderr) if r.returncode else []

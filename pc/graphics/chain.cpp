@@ -290,6 +290,7 @@ void Chain::finish()
     vu.top = uint16_t(top);
     vu.itop = uint16_t(itop);
     runs++;
+    if (native && program >= 0 && native(vu, program)) return;
     vu.run(program);
     if (!vu.error.empty()) note(unknown, "VU1: " + vu.error, source);
 }

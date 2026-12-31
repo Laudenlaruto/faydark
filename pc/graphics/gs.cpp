@@ -510,6 +510,8 @@ void localToLocal(Gs &g)
     Buffer from(field(b, 0, 14), field(b, 16, 6), int(field(b, 24, 6))), to(field(b, 32, 14), field(b, 48, 6), int(field(b, 56, 6)));
     int w = int(field(s, 0, 12)), h = int(field(s, 32, 12)), sx = int(field(p, 0, 11)), sy = int(field(p, 16, 11)), dx = int(field(p, 32, 11)), dy = int(field(p, 48, 11));
     bool up = field(p, 59, 1), back = field(p, 60, 1);  // the order counts when the two overlap
+    if (g.copied) { const int r[4] = {sx, sy, w, h}; g.copied(r); }
+    if (!g.draws) return;
     checkFormat(g, "transfer from format", int(field(b, 24, 6)));
     if (from.f->bits != to.f->bits) g.say("local to local between formats of different size");
     uint8_t *m = g.memory.data();
