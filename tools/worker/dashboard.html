@@ -286,7 +286,6 @@ document.querySelectorAll("[data-measure]").forEach((b) => b.onclick = () => {
   document.querySelectorAll("[data-measure]").forEach((o) => o.setAttribute("aria-pressed", o === b));
   if (last) drawChart(last);
 });
-$("log-select").onchange = (e) => { selectedLog = e.target.value; $("follow").checked = selectedLog === last?.agent.current; loadLog(true); };
 window.addEventListener("resize", () => last && drawChart(last));
 
 async function loadStatus() {
