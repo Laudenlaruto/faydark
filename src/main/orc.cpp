@@ -7,7 +7,6 @@
 
 inline float length3(const Point3 &a) { return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z); }
 
-
 extern int bossMeterCurrent;            // the boss's health, as the boss meter shows it
 extern char bossMeterName[];            // the text key of the boss's name
 extern "C" char *strcpy(char *dst, const char *src);
@@ -18,7 +17,6 @@ void soundStartMusic(char *name, int flags);
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
 
-int iatan2(float y, float x);
 
 // Another orc calling an alert (kind 0) sends an orc still idle or wandering (state 0 or 1) to where; with its shield up
 // (f458), an orc walking or running (state 3 or 5) turns to fight (state 16) at an alert of kind 2 from within about 55
@@ -300,7 +298,7 @@ void Orc::setState(int newState)
         }
         if (!(flags & 2))
             flags &= ~1;
-        vfnC0();
+        death();
         break;
     }
     }
@@ -538,7 +536,7 @@ void SuperOrc::setState(int newState)
     case 10:
         animAddTransitionTo(&animation, RES(12), 0.1f, 0xC);
         dropTreasure(pos, heading, 36.0f, 2.0f, 3.0f, 1.0f, 3.0f, 1.0f, 0);
-        vfnC0();
+        death();
         soundFadeStream(0);
         break;
     }
@@ -743,9 +741,7 @@ void Orc::initType(bool flag)
     }
 }
 
-
 // (SuperOrc::msg_run is in superorcrun.cpp)
-
 
 // Draft (NONMATCHING): Orc::setState, hand written from the jump table (0 and 9 idle, 1..4 walk and run, 5 and 13 transitions,
 // 6 attack, 8 hurt, 10 dying, 16 stunned, 17 spawning).

@@ -5,33 +5,7 @@ void *memset(void *, int, unsigned int);
 void engineAddTask(void (*task)(), int priority, char *name, int flags);
 void floorDraw(void);
 
-struct FloorEntry {
-    short r, g, b, a;       // 0x00: the light colour and 0x80
-    short x, y, z;          // 0x08: the position times four
-    short big;              // 0x0E
-    short cs, sn;           // 0x10: the facing times the size
-    short tex;              // 0x14
-    short pad16;
-};
-
-struct FloorSprite {
-    FloorEntry e[31];
-    unsigned tag;           // 0x2E8: the DMA tag
-    int pad2EC;
-    FloorSprite *next;      // 0x2F0
-    short minZ, maxZ;       // 0x2F4
-    int count;              // 0x2F8
-    int bigCount;           // 0x2FC
-};
-
-struct ExpandEntry {
-    char kind;              // 0x00
-    char pad01[3];
-    short *target;          // 0x04: the facing of the sprite that grows
-    short heading;          // 0x08
-    float size;             // 0x0C: its size now
-    float full;             // 0x10: and at the end
-};
+#include "floorsprite.h"
 
 extern FloorSprite sprPacket[128];
 extern FloorSprite *sprGrid[];
@@ -139,8 +113,8 @@ struct SavedFloor {
     char pad;
 };
 
-int iatan2(float y, float x);
-inline float sqrtf(float x) { return __builtin_sqrtf(x); }
+short iatan2(float y, float x);
+#include "sqrtf.h"
 
 // Writes every sprite of the floor to `buf` (a count, then a 12-byte record each: position, size, heading, kind) while at
 // least 0x100 bytes of `size` remain; returns the bytes written.

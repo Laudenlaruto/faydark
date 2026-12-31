@@ -44,7 +44,7 @@ void animGlobalSync(AnimationState *a);
 
 // The sea monster's states: 0 idle, 1 and 3 wander / swim (both end with an animation sync), 5 and 9 idle transitions,
 // 6, 13, 14 and 15 one-shot animations that also set the next action frame, 8 a one-shot that waits for the current one
-// (states 6 and 9), 10 dying (drops treasure, plays its death animation, then calls vfnC0). Other states are taken as they are.
+// (states 6 and 9), 10 dying (drops treasure, plays its death animation, then calls death). Other states are taken as they are.
 void SeaMonster::setState(int newState)
 {
     if (setStateProcessing(&newState))
@@ -99,7 +99,7 @@ void SeaMonster::setState(int newState)
     case 10:
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.3f, 6);
-        vfnC0();
+        death();
         break;
     }
     state = newState;
@@ -125,7 +125,7 @@ void SeaMonster::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.2f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))

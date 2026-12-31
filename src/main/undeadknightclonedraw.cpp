@@ -1,5 +1,4 @@
 // UndeadKnightClone::msg_draw (main/UndeadKnight), on its own.
-#define UNDEADKNIGHTCLONE_DRAW  // its declaration in monsters.h
 #include "gameobject.h"
 #include "creature.h"
 #include "monsters.h"

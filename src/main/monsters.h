@@ -2,6 +2,10 @@
 #ifndef MONSTERS_H
 #define MONSTERS_H
 
+#ifdef TYPEINFO_UNIT             // typeinfo1.cpp and the like: see there
+#pragma interface
+#endif
+
 #include "creature.h"
 #include "gameobject.h"
 #include "webstrand.h"
@@ -35,9 +39,7 @@ public:
     void msg_draw();
     GameObject *clone();
     void setState(int newState);
-#ifdef GHOUL_RUN                 // ghoulrun.cpp
     void msg_run();
-#endif
     void loseBodyPart(int part);
     void msg_alert(int kind, float radius, Point3 where, GameObject *who);
     Ghoul(Point3 pos, short heading, int blue, char **tags);
@@ -50,21 +52,12 @@ public:
     int f3C8;
     float f3CC;                 // 0x3CC
     Web web;                    // 0x3D0
-#if defined(NONMATCHING) || defined(BLACKWIDOW_CTOR)  // blackwidowctor.cpp
     BlackWidow(Point3 pos, short h, char **tags, char *name);
-#endif
-#if defined(NONMATCHING) && !defined(BLACKWIDOW_STATE)
+    void msg_draw();        // first: the key function
     void setState(int newState);
-#endif
-    void msg_draw();
     GameObject *clone();
     void loseBodyPart(int part);
-#ifdef BLACKWIDOW_RUN  // blackwidowrun.cpp
     void msg_run();
-#endif
-#ifdef BLACKWIDOW_STATE          // blackwidowstate.cpp
-    void setState(int newState);
-#endif
 };
 
 class Vampire : public Creature {
@@ -87,13 +80,12 @@ public:
     int f3D8;                   // 0x3D8
     Ant(Point3 pos, short h, char **tags, char *name, char type);
     GameObject *clone();
-#ifdef ANT_RUN
     void msg_run();
-#endif
     void msg_draw();
     int msg_load(char *buf);
     void setState(int newState);
     void loseBodyPart(int part);
+    int msg_save(char *buf);
 };
 
 class AntWave : public Creature {
@@ -117,6 +109,7 @@ public:
     void msg_draw();
     void msg_run();
     void setState(int newState);
+    void msg_moveCollision(GameObject **others);
 };
 
 class Critter : public Creature {
@@ -147,6 +140,10 @@ public:
     void setState(int newState);
     void msg_run();
     void specificInit(char *name, char *lump);
+    int msg_load(char *buf);
+    int msg_save(char *buf);
+    void msg_hurt(float damage, GameObject *from, int kind);
+    _modelHeader *getModel();
 };
 
 class FemaleDarkElf : public Creature {
@@ -157,10 +154,7 @@ public:
     item::description attack;   // 0x408: the effects of its attacks
     int f450;                   // 0x450: saved with the elf
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
-#ifdef FEMALEDARKELF_RUN         // femaledarkelfrun.cpp
     void msg_run();
-#endif
-    int isEnemy(GameObject *other);
     void initType(bool flag);
     int msg_save(char *buf);
     int msg_load(char *buf);
@@ -194,6 +188,8 @@ public:
     void msg_draw();
     void msg_run();
     FireFly(Point3 at, short h, char **tags);
+    void setState(int newState);
+    void msg_moveCollision(GameObject **others);
 };
 
 class Froglock : public Creature {
@@ -212,9 +208,7 @@ public:
     void initAttackVariant();
     int bCrossingWater();
     Froglock(Point3 pos, short heading, char **tags, char *name);
-#ifdef FROGLOCK_RUN  // froglockrun.cpp
     void msg_run();
-#endif
 };
 
 class Gnome : public Creature {
@@ -257,9 +251,8 @@ public:
     void setState(int newState);
     LavaMonster(Point3 pos, short heading, char **tags, char *name);
     _modelHeader *getModel();
-#ifdef LAVAMONSTER_RUN  // lavamonsterrun.cpp
     void msg_run();
-#endif
+    void loseBodyPart(int part);
 };
 
 class Skeleton : public Creature {
@@ -281,17 +274,11 @@ public:
     void initType(bool flag);
     void msg_hurt(float damage, GameObject *from, int kind);
     GameObject *clone();
-#ifdef SKELETON_RUN              // skeletonrun.cpp
     void msg_run();
-#endif
-#if defined(WRAITH_RUN) || defined(SKELETON_CTOR)  // skeletonctor.cpp
     Skeleton(Point3 at, short h, char **tags, char *name, int kind);
-#endif
-#if defined(NONMATCHING) || defined(SKELETON_CPP)      // skeleton.cpp, skeletonleader.cpp
     int bIsCircular(Skeleton *a, Skeleton *b);
     void findLeader();
     void followLeader();
-#endif
     void dropItem(int which);
     void setState(int newState);
 };
@@ -317,14 +304,12 @@ public:
 class Spider: public Creature {
 public:
     int kind;                   // 0x3C0: 1 and 2 are the other two skins
-#if defined(NONMATCHING) || defined(SPIDER_CTOR)  // spiderctor.cpp
     Spider(Point3 pos, short h, char **tags);
-#endif
     void msg_run();
     GameObject *clone();
     void msg_draw();
-    virtual float vfnE8();      // 0xE8: the speed it walks at
-    virtual float vfnF0();      // 0xF0: the speed it runs at
+    virtual float getRunSpeed();     // 0xE8
+    virtual float getWalkSpeed();    // 0xF0
     void setState(int newState);
 };
 
@@ -343,6 +328,9 @@ public:
     Teleporter(Point3 pos, short heading, char **tags);
     GameObject *clone();
     void msg_run();
+    void msg_draw();
+    void setState(int newState);
+    void setActiveChunks();
 };
 
 class Cthulu : public Creature {
@@ -355,9 +343,7 @@ public:
     void setState(int newState);
     void msg_draw();
     void msg_moveCollision(GameObject **);
-#ifdef CTHULU_RUN               // cthulurun.cpp
     void msg_run();
-#endif
 };
 
 class SeaMonster : public Creature {
@@ -369,6 +355,7 @@ public:
     void setState(int newState);
     void msg_run();
     SeaMonster(Point3 pos, short h, char **tags);
+    void msg_moveCollision(GameObject **others);
 };
 
 class WoodElfSoldier : public Creature {
@@ -397,9 +384,9 @@ public:
     void drawArrow();
     void setState(int newState);
     GameObject *clone();
-#ifdef WOODELFSOLDIER_RUN        // woodelfsoldierrun.cpp
     void msg_run();
-#endif
+    void msg_hurt(float damage, GameObject *from, int kind);
+    Point3 FindEdgePos();
 };
 
 class Scorpion : public Creature {
@@ -428,9 +415,7 @@ public:
     void generateDust(Point3 at);
     void setState(int newState);
     GameObject *clone();
-#ifdef CYCLOPS_RUN               // cyclopsrun.cpp
     void msg_run();
-#endif
     int msg_load(char *buf);
 };
 
@@ -442,12 +427,10 @@ public:
     Wraith(Point3 pos, short h, char **tags);
     static int s_wraithCount;
     static ListHead s_rWraithList[60];
+    GameObject *clone();        // first: the key function
     void initMiniboss();
     const char *getMinibossName();
-    GameObject *clone();
-#ifdef WRAITH_RUN
     void msg_run();
-#endif
     int isEnemy(GameObject *other);
     void msg_draw();
     void setState(int newState);
@@ -463,10 +446,7 @@ public:
     int f458;                   // 0x458: saved with the elf, passed to initType
     MaleDarkElf(Point3 pos, short heading, char **tags, char *kind);
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
-#ifdef MALEDARKELF_RUN           // maledarkelfrun.cpp
     void msg_run();
-#endif
-    int isEnemy(GameObject *other);
     void initType(bool flag);
     void setState(int newState);
     void msg_draw();
@@ -494,7 +474,6 @@ public:
     void msg_alert(int kind, float radius, Point3 where, GameObject *who);
     int msg_save(char *buf);
     int msg_load(char *buf);
-    int isEnemy(GameObject *other);
     void initType(bool flag);
     Orc *findCommander();
     int joinCommander();
@@ -505,16 +484,13 @@ public:
     static ListHead m_commanderList[20];
     void addCommander();
     void setState(int newState);
-#ifdef ORC_RUN                  // orcrun.cpp
     int commanderValid();
     void msg_run();
-#endif
-#if defined(NONMATCHING) || defined(ORC_CTOR)  // orcctor.cpp
     Orc(Point3 at, short h, char **tags, char *kind, char variant);
-#endif
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();
+    void msg_hurt(float damage, GameObject *from, int kind);
 };
 
 class Goblin : public Creature {
@@ -537,7 +513,6 @@ public:
     void msg_draw();
     int msg_load(char *buf);
     void msg_alert(int kind, float radius, Point3 where, GameObject *who);
-    int isEnemy(GameObject *other);
     void initType(bool flag);
     void setWeapons();
     void msg_collisionWorld(Point3 where);
@@ -546,9 +521,8 @@ public:
     GameObject *clone();
     void msg_moveCollision(GameObject **others);
     void dropItem(int which);
-#ifdef GOBLIN_RUN  // goblinrun.cpp
     void msg_run();
-#endif
+    int hasShield();
 };
 
 class SnowballSpell : public Projectile {
@@ -581,23 +555,19 @@ public:
     int f450;
     int f454;
     int f458;
-#ifdef MUMMY_RUN                 // mummyrun.cpp
     Point3 f45C;                // 0x45C: where its enemy was last
-#endif
     Mummy(Point3, short, char **, char *);
     void setWeapon();
     void dropWeapon();
+    int msg_save(char *);        // first: the key function
     void runSpells(Point3);
-    int msg_save(char *);
     int msg_load(char *);
     void initType(bool);
     void setState(int);
     void initMiniboss();
     const char *getMinibossName();
     void msg_draw();
-#ifdef MUMMY_RUN
     void msg_run();
-#endif
 };
 
 void P_DeleteParticleSystem(int id);
@@ -616,12 +586,8 @@ public:
 // A snake of the Mummy King's: it follows up to two objects until its time (6 seconds) runs out.
 class MummySnake : public GameObject {
 public:
-#ifdef MUMMYSNAKE_CTOR          // mummysnakector.cpp
     ListHead master;            // 0x4C: the one who sent it
     ListHead prey;              // 0x50: the one it follows
-#else
-    ListHead targets[2];        // 0x4C: the objects it follows (the second one when there is one)
-#endif
     short f54;                  // 0x54: heading
     short pad56;
     int endFrame;               // 0x58: frameNm to end at
@@ -629,7 +595,7 @@ public:
     short pad5E;
     AnimationHeader *anim;      // 0x60
     MummySnake(Point3 pos, short heading, GameObject *a, GameObject *b, AnimationHeader *anim);
-#ifdef MUMMYSNAKE_RUN           // mummysnakerun.cpp: keeps the destructor and the type_info in their own files
+#if defined(MUMMYSNAKE_RUN) && !defined(FAYDARK_PC)           // mummysnakerun.cpp: keeps the destructor and the type_info in their own files
     ~MummySnake();
 #endif
     void msg_run();
@@ -656,16 +622,9 @@ public:
     item::description attack;   // 0xA40
     int fA88;                   // 0xA88
     UndeadKnightClone(Point3, short, char **);
-#ifndef UNDEADKNIGHTCLONE_DRAW
     void msg_draw();
-#endif
     void setState(int newState);
-#ifdef UNDEADKNIGHTCLONE_RUN  // undeadknightclonerun.cpp
     void msg_run();
-#endif
-#ifdef UNDEADKNIGHTCLONE_DRAW   // undeadknightclonedraw.cpp: down here it does not make that file the class's key file
-    void msg_draw();
-#endif
 };
 
 #endif

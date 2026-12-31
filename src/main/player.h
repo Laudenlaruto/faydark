@@ -1,6 +1,10 @@
 // The player character (unit main/Player), as far as the code decompiled so far reads it.
 #ifndef PLAYER_H
 #define PLAYER_H
+
+#ifdef TYPEINFO_UNIT             // typeinfo1.cpp and the like: see there
+#pragma interface
+#endif
 #include "creature.h"
 #include "light.h"
 #include "skillbase.h"

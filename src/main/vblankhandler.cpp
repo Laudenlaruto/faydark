@@ -32,10 +32,7 @@ extern signed char specialMpegMode;
 extern int engineDisplayDisable;
 extern int displayBuffer1StartAddress;
 extern int displayBuffer2StartAddress;
-// A DMA channel's registers.
-struct sceDmaChan {
-    int chcr;                   // 0x00: the rest is the library's
-};
+#include "sdk.h"
 extern struct sceDmaChan *dmaGif_00486A3C;
 extern bool fullFrameMode;
 
@@ -643,15 +640,6 @@ extern const char D_00484460[];         // "1.0004"
 extern "C" unsigned int sceSifQueryMaxFreeMemSize(void);
 void padInit(void);
 
-struct SemaParam {
-    int count;                  // 0x00
-    int max;                    // 0x04
-    int start;                  // 0x08
-    int waiting;                // 0x0C
-    unsigned attributes;        // 0x10
-    unsigned option;            // 0x14
-};
-
 // The cycle counter of the CPU.
 static inline unsigned cycleCount()
 {
@@ -663,8 +651,8 @@ static inline unsigned cycleCount()
 static inline int createSema()
 {
     SemaParam p;
-    p.max = 0x7FFFFC17;
-    p.start = 0;
+    p.maxCount = 0x7FFFFC17;
+    p.initCount = 0;
     return CreateSema(&p);
 }
 
@@ -839,7 +827,6 @@ void engineFrameStart(unsigned int a, bool b)
     draw.field = fullFrameMode ? 0 : (char)vblankField;
     draw.full = fullFrameMode;
 }
-
 
 // Checks that the first 0x1400 bytes of the stack area still hold the 0xA5 fill; crashes on purpose when they don't.
 void _engineCheckStack(const char *file, int line)
@@ -1033,8 +1020,6 @@ void engineRebootIOP(void)
 
 // How many vertical blanks the AI steps of a frame cover: the frames the last frame took (plus a frame being dropped when
 // triple buffering), between 1 and 2.
-
-
 
 inline int atLeast(int value, int limit) { return value < limit ? limit : value; }
 inline int atMost(int value, int limit) { return limit < value ? limit : value; }

@@ -2,6 +2,10 @@
 #ifndef GENERATOR_H
 #define GENERATOR_H
 
+#ifdef TYPEINFO_UNIT             // typeinfo1.cpp and the like: see there
+#pragma interface
+#endif
+
 #include "creature.h"
 
 class Generator : public Creature {
@@ -21,6 +25,8 @@ public:
     void setState(int state);
     int msg_save(char *buf);
     int msg_load(char *buf);
+    void msg_draw();
+    _modelHeader *getModel();
 };
 
 extern "C" int strcasecmp(const char *a, const char *b);

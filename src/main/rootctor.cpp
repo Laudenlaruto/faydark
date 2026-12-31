@@ -1,5 +1,4 @@
 // Root's constructor (unit main/Chest), on its own with the few declarations it needs.
-#define PROPS_RUN               // the props' declarations in gameobject.h
 #include "gameobject.h"
 #include "light.h"
 #include "particle.h"

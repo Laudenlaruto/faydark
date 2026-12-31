@@ -32,7 +32,7 @@ void soundStopSound(int id)
         int n = id & 0xFF;
         int spin = (id >> 8) & 0x7F;
         if (sequence[n].id == spin)
-            sequence[n].active = 0;
+            sequence[n].state.count = 0;
         for (int i = 0; i < 0x2B; i++) {
             if ((channelInfo[i].flags & 4) && channelInfo[i].seq == n && channelInfo[i].spin == spin)
                 soundStopSound(i);
@@ -549,7 +549,7 @@ void soundClear(int level)
     }
     nmSounds = n;
     for (int j = 0; j < 32; j++) {
-        if (sequence[j].active)
+        if (sequence[j].state.count)
             soundStopSound(j | (sequence[j].id << 8) | 0x8000);
         listDestroy(&sequence[j].owner);
     }

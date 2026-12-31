@@ -2,13 +2,7 @@
 extern "C" void *memset(void *p, int c, unsigned int n);
 
 
-struct Megatile {
-    char *f00;
-    char pad004[4];
-    char *f08;
-    char pad00C[0xC8 - 0xC];
-    char *fC8;
-};
+#include "megatile.h"
 
 extern int netWaitMsgHandler;
 extern int hudMsgHandle;
@@ -108,9 +102,9 @@ int MC_Busy()
 
 void megatileItemInit(Megatile *m, void *off)
 {
-    m->f00 += (int)off;
-    m->f08 += (int)off;
-    m->fC8 += (int)off;
+    m->polysets = (unsigned short *)((char *)m->polysets + (int)off);
+    m->parts = (unsigned short *)((char *)m->parts + (int)off);
+    m->lights = (TileLight *)((char *)m->lights + (int)off);
 }
 
 void MC_Reset()

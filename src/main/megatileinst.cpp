@@ -1,4 +1,5 @@
 // Unit main/MegatileInst.
+#define POINT2_DTOR             // point.h: Point2 goes by reference
 #include "megatileinst.h"
 #include "swap.h"
 #include "math3d.h"
@@ -6,13 +7,7 @@
 #include "list.h"
 #include "vec.h"
 
-// The megatiles that can follow under one name.
-struct MegatileInstBank {
-    int name;                   // 0x00: this and the next are offsets until megatileBankInit
-    MegatileInst *insts;        // 0x04
-    int count;                  // 0x08
-};
-
+#include "megatileroot.h"
 // (test is defined before the lookups it calls, as in the original: below them its delay slots come out filled.)
 extern "C" void *memset(void *, int, unsigned int);
 void megatileBankInit(MegatileInstBank *bank, void *base);
@@ -41,15 +36,6 @@ extern int mt_dy[4];
 
 extern MGGlobals *mgg;
 
-struct LevelSeed {
-    char name[16];                      // 0x00
-    char tag[8];                        // 0x10
-    signed char flag;                   // 0x18
-    char pad19[3];
-    int seed;                           // 0x1C
-};
-
-extern LevelSeed levelSeeds[128];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" unsigned int strlen(const char *);
 extern "C" void scePrintf(const char *, ...);
@@ -57,17 +43,7 @@ extern "C" void scePrintf(const char *, ...);
 extern unsigned int eRandState;
 void matRot(Matrix33 *m, int axis, short ang);
 
-struct Point2 {
-    float x, y;
-    Point2() {}
-    ~Point2() {}
-};
 
-struct MegatileDef {
-    signed char a0, a1, a2, a3, a4, a5, a6, a7, a8, a9;
-};
-
-extern MegatileDef mt_tiledata[];
 
 extern "C" double pow(double, double);
 
@@ -91,52 +67,12 @@ static inline float quality(MegatileInst *m, int x, int y, double a, double b)
 
 extern "C" void longjmp(int *, int);
 
-struct Megatile;
 void megatileItemInit(Megatile *m, void *off);
 
-struct EdgeTable {
-    int pad00[2];
-    struct Row {
-        int count;
-        int data;                   // an offset until megatileInit
-    } a[33], b[33];                 // 0x08, 0x110
-};
-
-// The megatile data file's root: banks, tiles and the route conditions, all stored as file offsets.
-struct MegatileRoot {
-    char pad000[0x1C];
-    int bankCount;                  // 0x1C
-    MegatileInstBank *banks;        // 0x20
-    int itemCount;                  // 0x24
-    char *items;                    // 0x28: itemCount megatiles of 0xCC bytes
-    char pad02C[4];
-    short hasTable;                 // 0x30
-    char pad032[2];
-    EdgeTable *table;               // 0x34
-    int mode;                       // 0x38
-    char pad03C[0x18];
-    int count;                      // 0x54
-    int list[1];                    // 0x58
-    char pad05C[0x29C];
-    struct Extra {                  // 0x2F8
-        int mode;
-        int count;
-        int list[4];
-        struct Cond {
-            signed char type;
-            char pad01[3];
-            int name;
-            int start;
-            int exit;
-        } cond[8];                  // 0x310
-    } extra;
-};
-
-extern MegatileRoot *mgrg;
 void mtcInitialize();
 
 extern int mt_reverse[4];
-extern int mtcExit;
+extern const char *mtcExit;
 float mtcGetCurvi(int b, float w, const char *name);
 float mtcGetBranchi(int b, float w, const char *name);
 float mtcGetweight(int b, float w, const char *name, const char *bank);
@@ -148,35 +84,35 @@ void megatileInit(MegatileRoot *root, void *world)
     int i;
     mgrg = root;
     root->banks = (MegatileInstBank *)((char *)root->banks + off);
-    root->items += off;
-    for (i = 0; i < root->bankCount; i++)
+    root->items = (Megatile *)((char *)root->items + off);
+    for (i = 0; i < root->nBanks; i++)
         megatileBankInit(&root->banks[i], world);
-    for (i = 0; i < root->itemCount; i++)
-        megatileItemInit((Megatile *)(root->items + i * 0xCC), world);
-    if (root->table)
-        root->table = (EdgeTable *)((char *)root->table + off);
-    switch (root->hasTable) {
+    for (i = 0; i < root->nItems; i++)
+        megatileItemInit(&root->items[i], world);
+    if (root->edging)
+        root->edging = (EdgingGeneral *)((char *)root->edging + off);
+    switch (root->theme) {
     case 0:
         break;
     case 1:
     case 2:
     case 3:
-        EdgeTable *t = root->table;
+        EdgingGeneral *t = root->edging;
         for (i = 0; i < 0x21; i++) {
-            t->a[i].data += off;
-            t->b[i].data += off;
+            t->entries[i].list = (short *)((char *)t->entries[i].list + off);
+            t->parts[i].list = (short *)((char *)t->parts[i].list + off);
         }
         break;
     }
     switch (root->mode) {
     case 1:
-        root->count += off;
+        root->main.u54.start += off;
         break;
     case 2:
-        for (i = 0; i < root->count; i++)
-            root->list[i] += off;
-        for (i = 0; i < root->count; i++) {
-            for (int j = 0; j < root->count; j++) {
+        for (i = 0; i < root->main.u54.names; i++)
+            root->main.name[i] += off;
+        for (i = 0; i < root->main.u54.names; i++) {
+            for (int j = 0; j < root->main.u54.names; j++) {
             }
         }
         break;
@@ -191,7 +127,7 @@ void megatileInit(MegatileRoot *root, void *world)
     }
     for (i = 0; i < 8 && mgrg->extra.cond[i].type; i++) {
         if (mgrg->extra.cond[i].type == 1)
-            mgrg->extra.cond[i].name += off;
+            mgrg->extra.cond[i].u.name += off;
         mgrg->extra.cond[i].start += off;
         mgrg->extra.cond[i].exit += off;
     }
@@ -268,11 +204,11 @@ int MGInst::init(MGGlobals *g)
             int nx = x + mega->getExitXpos(i) - mt_dx[mega->getExitDir(i)];
             int ny = y + mega->getExitYpos(i) - mt_dy[mega->getExitDir(i)];
             int nz = a + mega->getExitZpos(i);
-            float curvi = mtcGetCurvi(exits[i].b, exits[i].weight, (const char *)mega->rot);
-            float branchi = mtcGetBranchi(exits[i].b, exits[i].weight, (const char *)mega->rot);
-            for (int n = 0; n < mgrg->bankCount; n++) {
+            float curvi = mtcGetCurvi(exits[i].b, exits[i].weight, mega->name);
+            float branchi = mtcGetBranchi(exits[i].b, exits[i].weight, mega->name);
+            for (int n = 0; n < mgrg->nBanks; n++) {
                 MegatileInstBank *bank = &mgrg->banks[n];
-                float w = mtcGetweight(exits[i].b, exits[i].weight, (const char *)mega->rot, (const char *)bank->name);
+                float w = mtcGetweight(exits[i].b, exits[i].weight, mega->name, (const char *)bank->name);
                 int isExit = bank->name == mtcExit;
                 if (w != 0.0f) {
                     for (k = 0; k < bank->count; k++) {
@@ -438,7 +374,7 @@ int MGWorldmap::test(int x, int y, MegatileInst *m)
 // The edge flag at cell (x, y) of the megatile for the direction `rot`, both turned by the megatile's orientation.
 int MegatileInst::getEdgeflag(int rot, int x, int y) const
 {
-#define T ((MegatileTile *)tile)
+#define T tile
     int d = rot - orient;
     while (d < 0)
         d += 4;
@@ -473,7 +409,7 @@ int MegatileInst::getEdgeflag(int rot, int x, int y) const
 // The x of exit `i` once the megatile is turned.
 int MegatileInst::getExitXpos(int i) const
 {
-#define T ((MegatileTile *)tile)
+#define T tile
     int adj;
     if (T->exits[i].wide &&
         (((T->exits[i].side == 2 || T->exits[i].side == 0) && orient == 1) ||
@@ -498,7 +434,7 @@ int MegatileInst::getExitXpos(int i) const
 // The y of exit `i` once the megatile is turned.
 int MegatileInst::getExitYpos(int i) const
 {
-#define T ((MegatileTile *)tile)
+#define T tile
     int adj;
     if (T->exits[i].wide &&
         (((T->exits[i].side == 2 || T->exits[i].side == 0) && orient == 2) ||
@@ -525,13 +461,13 @@ extern "C" double sqrt(double);
 // The side one of the exits is on, with the megatile's own turn.
 static inline int turnedSide(const MegatileInst *inst, int i)
 {
-    return (((MegatileTile *)inst->tile)->exits[i].side + inst->orient) % 4;
+    return (inst->tile->exits[i].side + inst->orient) % 4;
 }
 
 // Whether the exit is two cells wide.
 static inline bool isWide(const MegatileInst *inst, int i)
 {
-    return ((MegatileTile *)inst->tile)->exits[i].wide;
+    return inst->tile->exits[i].wide;
 }
 
 // The distance from the megatile's exit `a` to its exit `b`, where a wide exit counts from the middle of its two cells and
@@ -580,12 +516,12 @@ Point2 getMegatileCenter(Point2 p)
     int i;
     p.x = p.x * 0.00138888880611f;
     p.y = p.y * 0.00138888880611f;
-    for (i = 0; mt_tiledata[i].a2 != -1;) {
-        if (mt_tiledata[i].a7 <= p.x && mt_tiledata[i].a8 <= p.y && p.x <= mt_tiledata[i].a7 + mt_tiledata[i].a4 &&
-            p.y <= mt_tiledata[i].a8 + mt_tiledata[i].a3) {
+    for (i = 0; mt_tiledata[i].orient != -1;) {
+        if (mt_tiledata[i].x <= p.x && mt_tiledata[i].y <= p.y && p.x <= mt_tiledata[i].x + mt_tiledata[i].width &&
+            p.y <= mt_tiledata[i].y + mt_tiledata[i].height) {
             Point2 r;
-            r.x = (mt_tiledata[i].a7 * 2 + mt_tiledata[i].a4) * 360;
-            r.y = (mt_tiledata[i].a8 * 2 + mt_tiledata[i].a3) * 360;
+            r.x = (mt_tiledata[i].x * 2 + mt_tiledata[i].width) * 360;
+            r.y = (mt_tiledata[i].y * 2 + mt_tiledata[i].height) * 360;
             return r;
         }
         i++;
@@ -601,12 +537,12 @@ Point2 getMegatileOriginalCenter(Point2 p)
     int i;
     p.x = p.x * 0.00138888880611f;
     p.y = p.y * 0.00138888880611f;
-    for (i = 0; mt_tiledata[i].a2 != -1;) {
-        if (mt_tiledata[i].a7 <= p.x && mt_tiledata[i].a8 <= p.y && p.x <= mt_tiledata[i].a7 + mt_tiledata[i].a4 &&
-            p.y <= mt_tiledata[i].a8 + mt_tiledata[i].a3) {
+    for (i = 0; mt_tiledata[i].orient != -1;) {
+        if (mt_tiledata[i].x <= p.x && mt_tiledata[i].y <= p.y && p.x <= mt_tiledata[i].x + mt_tiledata[i].width &&
+            p.y <= mt_tiledata[i].y + mt_tiledata[i].height) {
             Point2 r;
-            r.x = (mt_tiledata[i].a0 * 2 + mt_tiledata[i].a6) * 360;
-            r.y = (mt_tiledata[i].a1 * 2 + mt_tiledata[i].a5) * 360;
+            r.x = (mt_tiledata[i].cellX * 2 + mt_tiledata[i].tileWidth) * 360;
+            r.y = (mt_tiledata[i].cellY * 2 + mt_tiledata[i].tileHeight) * 360;
             return r;
         }
         i++;
@@ -621,22 +557,22 @@ Point3 getMegatileOriginalPosition(Point3 p)
 {
     int i;
     Point3 q(p.x * 0.00138888880611f, p.y * 0.00138888880611f, p.z * 0.00138888880611f);
-    for (i = 0; mt_tiledata[i].a2 != -1;) {
-        if (mt_tiledata[i].a7 <= q.x && mt_tiledata[i].a8 <= q.y && q.x <= mt_tiledata[i].a7 + mt_tiledata[i].a4 &&
-            q.y <= mt_tiledata[i].a8 + mt_tiledata[i].a3) {
+    for (i = 0; mt_tiledata[i].orient != -1;) {
+        if (mt_tiledata[i].x <= q.x && mt_tiledata[i].y <= q.y && q.x <= mt_tiledata[i].x + mt_tiledata[i].width &&
+            q.y <= mt_tiledata[i].y + mt_tiledata[i].height) {
             Point3 c;
             Point3 d;
             Point3 r;
-            c.x = (mt_tiledata[i].a7 * 2 + mt_tiledata[i].a4) * 360;
-            c.y = (mt_tiledata[i].a8 * 2 + mt_tiledata[i].a3) * 360;
+            c.x = (mt_tiledata[i].x * 2 + mt_tiledata[i].width) * 360;
+            c.y = (mt_tiledata[i].y * 2 + mt_tiledata[i].height) * 360;
             c.z = 0;
             d = Point3(p.x - c.x, p.y - c.y, p.z);
             Matrix33 m;
             matIdent(&m);
-            matRot(&m, 2, mt_tiledata[i].a2 * 0x4000);
+            matRot(&m, 2, mt_tiledata[i].orient * 0x4000);
             matUntransform(&r, &m, &d);
-            r.x += (mt_tiledata[i].a0 * 2 + mt_tiledata[i].a6) * 360;
-            r.y += (mt_tiledata[i].a1 * 2 + mt_tiledata[i].a5) * 360;
+            r.x += (mt_tiledata[i].cellX * 2 + mt_tiledata[i].tileWidth) * 360;
+            r.y += (mt_tiledata[i].cellY * 2 + mt_tiledata[i].tileHeight) * 360;
             return r;
         }
         i++;
@@ -681,8 +617,8 @@ float getQuality(MegatileInst *m, int x, int y, double a, double b)
 
 void megatileInstInit(MegatileInst *inst, void *base)
 {
-    inst->tile = inst->tile + (int)base;
-    inst->rot = inst->rot + (int)base;
+    inst->tile = (Megatile *)((char *)inst->tile + (int)base);
+    inst->name = inst->name + (int)base;
 }
 
 void megatileBankInit(MegatileInstBank *bank, void *base)
@@ -700,8 +636,8 @@ void dispCache()
 {
     char buf[112];
     scePrintf("BEGIN SEED LIST\n");
-    for (int i = 0; i < 128 && strlen(levelSeeds[i].name); i++) {
-        sprintf(buf, "%20s:%-5s %08x %d\n", levelSeeds[i].name, levelSeeds[i].tag, levelSeeds[i].seed, levelSeeds[i].flag);
+    for (int i = 0; i < 128 && strlen(levelSeeds[i].area); i++) {
+        sprintf(buf, "%20s:%-5s %08x %d\n", levelSeeds[i].area, levelSeeds[i].from, levelSeeds[i].seed, levelSeeds[i].rot);
         scePrintf("%s", buf);
     }
     scePrintf("END SEED LIST\n");
@@ -906,21 +842,21 @@ void MGGlobals::removeInstance(MGInst *i)
 int MegatileInst::getWidth() const
 {
     if ((unsigned char)(orient & 1))
-        return ((MegatileTile *)tile)->height;
-    return ((MegatileTile *)tile)->width;
+        return tile->height;
+    return tile->width;
 }
 
 int MegatileInst::getHeight() const
 {
     if ((unsigned char)(orient & 1))
-        return ((MegatileTile *)tile)->width;
-    return ((MegatileTile *)tile)->height;
+        return tile->width;
+    return tile->height;
 }
 
 // The solidity of the (x, y) cell of the megatile, as turned by its orientation.
 int MegatileInst::getSolidity(int x, int y) const
 {
-#define T ((MegatileTile *)tile)
+#define T tile
     switch (orient) {
     case 0:
         return T->solid[x][y];
@@ -937,24 +873,24 @@ int MegatileInst::getSolidity(int x, int y) const
 
 int MegatileInst::getExitCount() const
 {
-    return ((MegatileTile *)tile)->exitCount;
+    return tile->exitCount;
 }
 
 // The height of the first cell of an exit.
 int MegatileInst::getExitZpos(int i) const
 {
-    return ((MegatileTile *)tile)->exits[i].z;
+    return tile->exits[i].z;
 }
 
 // The side an exit is on, with the megatile's own turn.
 int MegatileInst::getExitDir(int i) const
 {
-    return (((MegatileTile *)tile)->exits[i].side + orient) & 3;
+    return (tile->exits[i].side + orient) & 3;
 }
 
 int MegatileInst::getExitShift(int i) const
 {
-    return ((MegatileTile *)tile)->exits[i].wide != 0;
+    return tile->exits[i].wide != 0;
 }
 
 // Exact with a call whose result is dropped (what drew the exit is gone in retail); without it the empty loop counts down,

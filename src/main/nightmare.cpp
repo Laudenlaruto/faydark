@@ -79,7 +79,7 @@ void Nightmare::setState(int newState)
         newState = state;
         break;
     case 10:
-        vfnC0();
+        death();
         animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.3f, 6);
         break;
     }

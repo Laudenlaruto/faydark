@@ -11,21 +11,7 @@
 void soundStopSound(int id);
 extern ParticleDef rainoffireCloud, rainoffireDrops;
 
-class RainOfFireSpell : public GameObject {
-public:
-    int f4C;                    // 0x4C: the frame it begins to go out
-    int f50;                    // 0x50: the frame it begins
-    float f54;                  // 0x54: its radius
-    float f58;                  // 0x58: what the radius is multiplied by every frame
-    int f5C;                    // 0x5C: damage
-    Point3 f60;                 // 0x60: its way in a frame
-    ListHead f6C;               // 0x6C: who cast it
-    Light light;                // 0x70
-    int sound;                  // 0xAC
-    GameObject *clone();
-    void msg_run();
-};
-
+#include "rainoffirespell.h"
 inline float randf(GameObject *o) { return (float)(int)o->eRand() * 0.0000152587890625f; }
 
 inline void lightSetRadius(Light *l, float radius)
@@ -50,18 +36,18 @@ static inline float minF(float a, float b)
 void RainOfFireSpell::msg_run()
 {
     int i;
-    if (frameNm > f50) {
-        pos += f60;
+    if (frameNm > startFrame) {
+        pos += this->vel;
         Point3 p = pos;
-        f54 *= f58;
+        cloudRadius *= growth;
         *(Point3 *)&light.x = p;
         lightUpdatePosition(&light);
-        lightSetRadius(&light, light.radius * f58);
-        if (f58 == 1.0f) {
+        lightSetRadius(&light, light.radius * growth);
+        if (growth == 1.0f) {
             for (i = 0; i < 5; i++) {
                 Point3 at, v;
                 int a = eRand();
-                float far = randf(this) * minF(65.0f, f54 * 1.179976f);
+                float far = randf(this) * minF(65.0f, cloudRadius * 1.179976f);
                 v = randomPoint(this) * 10.0f;
                 at.x = pos.x + icos(a) * far;
                 at.y = pos.y + isin(a) * far;
@@ -71,7 +57,7 @@ void RainOfFireSpell::msg_run()
             for (i = 0; i < 5; i++) {
                 short a = eRand();
                 float far = randf(this);
-                Point3 at(icos(a) * (far * f54), isin(a) * (far * f54), 0.0f);
+                Point3 at(icos(a) * (far * cloudRadius), isin(a) * (far * cloudRadius), 0.0f);
                 at.z = 89.0f - randf(this) * 20.0f;
                 Point3 v(0.0f, 0.0f, 0.0f);
                 at.x += p.x;
@@ -82,25 +68,25 @@ void RainOfFireSpell::msg_run()
         }
         if (frameNm % 60 == 0) {
             GameObject *found[64];
-            Point3 lo(pos.x - f54, pos.y - f54, pos.z - f54);
-            Point3 hi(pos.x + f54, pos.y + f54, pos.z + f54);
+            Point3 lo(pos.x - cloudRadius, pos.y - cloudRadius, pos.z - cloudRadius);
+            Point3 hi(pos.x + cloudRadius, pos.y + cloudRadius, pos.z + cloudRadius);
             objectFindInBox(lo, hi, found, 64);
             Creature *caster = 0;
-            if (f6C.first)
-                caster = (Creature *)f6C.first->object;
+            if (this->owner.first)
+                caster = (Creature *)this->owner.first->object;
             for (i = 0; found[i]; i++) {
                 if (caster->isEnemy(found[i])) {
                     item::description d;
-                    setAttribute(&d, 0x15, f5C, f5C, 0);
-                    gameAttackResolver(found[i], f6C.first ? (GameObject *)f6C.first->object : 0, f5C, f5C, 100000, 0, 0, 0xC000, &d, false);
+                    setAttribute(&d, 0x15, this->damage, this->damage, 0);
+                    gameAttackResolver(found[i], this->owner.first ? (GameObject *)this->owner.first->object : 0, this->damage, this->damage, 100000, 0, 0, 0xC000, &d, false);
                 }
             }
         }
-        if (frameNm > f4C) {
+        if (frameNm > endFrame) {
             soundStopSound(sound);
             sound = -1;
-            f58 = 0.95f;
-            if (f54 < 12.0f)
+            growth = 0.95f;
+            if (cloudRadius < 12.0f)
                 delete this;
         }
     }

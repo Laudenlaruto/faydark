@@ -1,5 +1,4 @@
 // The start-up code of the unit that begins with map::mapOffset. It is empty: the constructor of a point does nothing.
-#define POINT2_CTOR
 #include "creature.h"
 
 namespace map {

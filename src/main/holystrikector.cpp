@@ -12,39 +12,24 @@ void objectGetSortedCreatureList(Point3 at, short heading, float angle, float ra
 void objectAddToRunList(GameObject *o);
 extern int frameNm;
 
-class HolyStrike : public Projectile {
-public:
-    ListHead f54;               // 0x54: the owner's link
-    ListHead f58;               // 0x58: the creatures it may hit
-    short rank;                 // 0x5C
-    int stop;                   // 0x60: frame it expires
-    int hitFrom;                // 0x64: frame it starts to hurt
-    Skill *skill;               // 0x68
-    float dirX;                 // 0x6C
-    float dirY;                 // 0x70
-    int f74;
-    int f78;
-    int trail;                  // 0x7C
-    HolyStrike(short heading, int rank, Point3 at, GameObject *caster, Skill *skill);
-};
-
+#include "holystrike.h"
 // A bolt that flies along its heading at 450 units a second leaving a trail; it picks out the creatures in front of it.
 HolyStrike::HolyStrike(short h, int r, Point3 at, GameObject *caster, Skill *sk) : Projectile(at, caster, 0)
 {
     heading = h;
     if (caster)
-        listOnewayLink(&f54, (ListHead *)caster, caster);
+        listOnewayLink(&source, (ListHead *)caster, caster);
     rank = r;
     stop = frameNm + 0xB4;
     hitFrom = frameNm + 0xF;
     skill = sk;
-    dirX = icos(heading) * 450.0f;
-    dirY = isin(heading) * 450.0f;
-    f74 = 0;
-    f78 = 0;
+    dir.x = icos(heading) * 450.0f;
+    dir.y = isin(heading) * 450.0f;
+    dir.z = 0.0f;
+    hit = 0;
     trail = P_StartTrail(1, 0xFA, 0.2f, 0, 0xFA, 0xC8, 0x64, 0x80);
     P_ExtendTrail(trail, pos);
-    objectGetSortedCreatureList(pos, heading, 360.0f, 75.0f, &f58,
+    objectGetSortedCreatureList(pos, heading, 360.0f, 75.0f, &targets,
                                 (caster && (caster->flags & 0x20)) ? (Creature *)caster : 0);
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "spel_he_hstrike.anm"), this, 1.0f);

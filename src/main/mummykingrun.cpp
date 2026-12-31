@@ -1,5 +1,4 @@
 // MummyKing::msg_run (main/MummyKing), on its own.
-#define MUMMYKING_RUN           // its declaration and its last fields in creature.h
 #include "gameobject.h"
 #include "creature.h"
 #include "monsters.h"
@@ -49,9 +48,9 @@ inline float distanceSquared(const Point3 &a, const Point3 &b)
 void MummyKing::msg_run()
 {
     if (!(flags64 & 0x4000000))
-        hasDialog = 0;
-    else if (!hasDialog)
-        hasDialog = (int)findTagString("ShowName", 0);
+        showName = 0;
+    else if (!showName)
+        showName = findTagString("ShowName", 0);
     if (weapon)
         fxRunWeapon(&attack, (_modelHeader *)resources[weapon].anim, (fxWeaponState *)pad3C4, pos, heading, (_modelHeader *)resources[1].anim, &animation, 0.5f,
                     state == 6 || state == 13 || state == 16 || state == 15, 0, 1.0f, 0);
@@ -61,7 +60,7 @@ void MummyKing::msg_run()
     objectActivationCheck(600);
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.2f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))

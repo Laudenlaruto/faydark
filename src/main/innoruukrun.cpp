@@ -1,5 +1,4 @@
 // Innoruuk::msg_run (main/Innoruuk), on its own.
-#define INNORUUK_RUN            // its declaration and fields in creature.h
 #include "gameobject.h"
 #include "creature.h"
 #include "fx.h"
@@ -71,7 +70,7 @@ void Innoruuk::msg_run()
     objectActivationCheck(600);
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.2f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(600.0f, 0x7FFF))

@@ -1,4 +1,5 @@
 // GothTrap (main/GothTrap).
+#define GOTHTRAP_CPP
 #include "gothtrap.h"
 
 HackDoor::HackDoor(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)

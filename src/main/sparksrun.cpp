@@ -1,5 +1,4 @@
 // Sparks::msg_run (main/Container), on its own.
-#define SPARKS_RUN              // its declaration in gameobject.h
 #include "gameobject.h"
 #include "creature.h"
 #include "insphere.h"

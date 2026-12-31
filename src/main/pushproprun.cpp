@@ -1,11 +1,8 @@
 // PushPhysicsProp::msg_run (main/Prop), on its own.
-#define PUSHPROP_BODY           // the body of the prop
-#define POINT2_CTOR             // the constructor of Point2 in creature.h
 #include "body.h"
 #include "gameobject.h"
 #include "objectlists.h"
 #include "vec.h"
-
 
 // The way from `b` to `a` on the ground.
 inline void flatWay(Point3 *way, const Point3 &a, const Point3 &b)

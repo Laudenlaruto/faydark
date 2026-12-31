@@ -1,5 +1,4 @@
 // AutoProp's constructor, AutoProp::setState and AutoProp::msg_run (main/AutoProp), on their own.
-#define IATAN2_SHORT            // iatan2 as iatan2.cpp defines it, in creature.h
 #include "autoprop.h"
 #include "objectlists.h"
 #include "net.h"

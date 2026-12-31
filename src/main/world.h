@@ -6,6 +6,8 @@
 #include "math3d.h"
 #include "texture.h"
 #include "list.h"
+#include "lightstruct.h"
+#include "animationstate.h"
 
 extern Matrix34 worldCameraMatrix;      // the camera's orientation; the view direction is the third column
 extern Point3 worldCameraPos;
@@ -41,19 +43,17 @@ struct WaterPatch {
 
 // A slot of the world's animation table (0x30 bytes).
 struct WorldAnim {
-    char pad00[0x04];
-    char active;                // 0x04
-    char pad05[0x28 - 0x05];
+    AnimationState state;       // 0x00: a slot with a count of 0 is free
     int f28;                    // 0x28
     char pad2C[0x04];
 };
 
-// A dynamic light: two words of bookkeeping, then the light itself (a Light, 0x3C bytes) at 0x08.
+// A dynamic light: two words of bookkeeping, then the light itself.
 struct PolysetHeader;
 struct DynamicLight {
     int lastUsed;               // 0x00: drawFrameNm when the slot was last asked for
     PolysetHeader *owner;       // 0x04: the polyset using the slot
-    char light[0x3C];
+    Light light;                // 0x08
 };
 
 // What a dynamic light polyset's first word points at (drawWorldDynamicLight): how the light's radius changes over time.
@@ -119,9 +119,10 @@ void worldSetWaterProperties(_texture *t);
 extern void *mt_dyndat;                 // megatile data, freed with the world
 extern void *mt_throwaway;
 void worldFreeWorld(_worldHeader *w);
-// A frustum plane: a*x + b*y + c*z + d >= 0 is the inside.
+// A frustum plane: normal * point + distance >= 0 is the inside.
 struct FrustumPlane {
-    float a, b, c, d;
+    Point3 normal;              // 0x00
+    float distance;             // 0x0C
 };
 extern FrustumPlane worldFrustum[6];
 extern signed char frustumNormalSign[6][3];     // per plane and axis: which end (0 min, 1 max) of a box is the far one

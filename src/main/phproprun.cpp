@@ -1,5 +1,4 @@
 // PhProp::msg_run (main/Prop), with the two constructors of Prop that it has inlined.
-#define PHPROP_RUN              // Prop: propFlags with a sign
 #include "gameobject.h"
 #include "body.h"
 #include "objectlists.h"
@@ -91,7 +90,7 @@ void PhProp::msg_run()
         Corner *box = modelGetCollision(model, i);
         for (int k = 0; k < 8; k++) {
             Point3 corner(box[k].x - center.x, box[k].y - center.y, box[k].z - center.z);
-            if (corner.x * body.orient[6] + corner.y * body.orient[7] + corner.z * body.orient[8] + body.pos.z >= floor)
+            if (corner.x * body.orient.m[6] + corner.y * body.orient.m[7] + corner.z * body.orient.m[8] + body.pos.z >= floor)
                 continue;
             matUntransform(&corner, (Matrix33 *)&body.orient, &corner);
             corner += body.pos;
@@ -103,7 +102,7 @@ void PhProp::msg_run()
                 Point3 up(0.0f, 0.0f, 1.0f);
                 Point3 vel;
                 down = 1;
-                bodyGetVelocity((_body *)&body, &corner, &vel);
+                bodyGetVelocity(&body, &corner, &vel);
                 float rise = vel.z;
                 if (rise < -1.0f && !inWater) {
                     char sound[64];
@@ -157,7 +156,7 @@ void PhProp::msg_run()
                         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", sound), this, 1.0f);
                 }
                 if (rise < 0.0f) {
-                    bodyApplyImpulse((_body *)&body, corner, up, bounce);
+                    bodyApplyImpulse(&body, corner, up, bounce);
                     touching = 1;
                 }
                 float depth = floor - corner.z;
@@ -166,7 +165,7 @@ void PhProp::msg_run()
                 float lift = depth * 0.006f;
                 if (lift > 0.0f) {
                     Point3 push(0.0f, 0.0f, lift);
-                    bodyAddForce((_body *)&body, &corner, &push, &force, &torque);
+                    bodyAddForce(&body, &corner, &push, &force, &torque);
                 }
             }
         }
@@ -186,7 +185,7 @@ void PhProp::msg_run()
         if (body.angMom.z * body.invInertia[2] < -limit)
             body.angMom.z = -limit / body.invInertia[2];
     }
-    bodyApplyForce((_body *)&body, force, torque, 1.0f);
+    bodyApplyForce(&body, force, torque, 1.0f);
     if (down) {
         body.vel.x *= 0.95f;
         body.vel.y *= 0.95f;
@@ -216,7 +215,7 @@ void PhProp::msg_run()
         }
         if (burning) {
             Point3 vel;
-            bodyGetVelocity((_body *)&body, &pos, &vel);
+            bodyGetVelocity(&body, &pos, &vel);
             fxFlyingFire(&body.pos, &vel, (unsigned char)c28 * 0.8f, 1.0f, false);
         }
     }
@@ -232,7 +231,7 @@ void PhProp::msg_run()
         && fabsf(body.vel.x) < 0.2f && fabsf(body.vel.y) < 0.2f && fabsf(body.vel.z) < 0.2f)) {
         for (int i = 0; i < 3; i++) {
             for (int k = 0; k < 3; k++)
-                matrix.m[i * 3 + k] = body.orient[k * 3 + i];
+                matrix.m[i * 3 + k] = body.orient.m[k * 3 + i];
         }
         matrix.m[9] = body.pos.x;
         matrix.m[10] = body.pos.y;

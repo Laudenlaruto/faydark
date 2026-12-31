@@ -1,5 +1,4 @@
 // FemaleDarkElf::msg_run (main/FemaleDarkElf), on its own.
-#define FEMALEDARKELF_RUN       // its declaration in monsters.h
 #include "monsters.h"
 #include "vec.h"
 
@@ -27,7 +26,7 @@ void FemaleDarkElf::msg_run()
         slideBack(0.3f);
     else
         slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(300.0f, 0x7FFF))

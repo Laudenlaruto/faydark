@@ -855,7 +855,7 @@ int DLG_Active()
     return curDlg != 0;
 }
 
-int DLG_GetPlayerYaw(Point3 *p)
+short DLG_GetPlayerYaw(Point3 *p)
 {
     return iatan2(dialogCreature->pos.y - p->y, dialogCreature->pos.x - p->x);
 }

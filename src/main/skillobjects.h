@@ -4,8 +4,19 @@
 #ifndef SKILLOBJECTS_H
 #define SKILLOBJECTS_H
 
+#ifdef TYPEINFO_UNIT             // typeinfo1.cpp and the like: see there
+#pragma interface
+#endif
+
 #include "gameobject.h"
 #include "skillbase.h"
+#include "diseasecloud.h"
+#include "frostshard.h"
+#include "hammerofwrath.h"
+#include "holystrike.h"
+#include "poisonrain.h"
+#include "rainoffirespell.h"
+#include "shockoffrost.h"
 
 void objectAddToRunList(GameObject *o);
 
@@ -117,19 +128,6 @@ public:
     void msg_run();
 };
 
-// What an ill creature leaves when it dies.
-class DiseaseCloud : public GameObject {
-public:
-    ListHead source;            // 0x4C: the one who released it
-    int amount;                 // 0x50
-    int endFrame;               // 0x54
-    int size;                   // 0x58: the size it grows to, and ten times the puffs of each kind
-    float grown;                // 0x5C: the radius, growing to size
-    int strength;               // 0x60: of the disease
-    DiseaseCloud(Point3 at, int amount, GameObject *owner);
-    void msg_run();
-};
-
 class DarknessProjectile : public GameObject {
 public:
     Point3 vel;                 // 0x4C
@@ -192,121 +190,11 @@ public:
     void msg_run();
 };
 
-class HolyStrike : public Projectile {
-public:
-    ListHead source;            // 0x54: the caster
-    ListHead targets;           // 0x58: the creatures it may hit, the best first
-    short rank;                 // 0x5C
-    int stop;                   // 0x60: frame it expires
-    int hitFrom;                // 0x64: frame it starts to turn to its target
-    Skill *skill;               // 0x68
-    Point3 dir;                 // 0x6C: how it flies, 450 units a second
-    int hit;                    // 0x78: it has hurt something
-    int trail;                  // 0x7C
-    HolyStrike(short heading, int rank, Point3 at, GameObject *caster, Skill *skill);
-    void msg_run();
-    void msg_collision(GameObject *other);
-    void msg_draw();
-};
-
-class HammerOfWrath : public GameObject {
-public:
-    ListHead owner;             // 0x4C: who called it
-    ListHead target;            // 0x50: whom it fights
-    item::description weapon;   // 0x58
-    int timer;                  // 0xA0: frames in the state
-    int rank;                   // 0xA4
-    int lifetime;               // 0xA8
-    float yaw;                  // 0xAC
-    float pitch;                // 0xB0
-    float roll;                 // 0xB4
-    float yawSpeed;             // 0xB8
-    float pitchSpeed;           // 0xBC
-    float rollSpeed;            // 0xC0
-    Skill *skill;               // 0xC4
-    int state;                  // 0xC8: 0 hovers by its owner, 1 aims, 2 charges, 3 strikes, 4 whirls
-    Point3 vel;                 // 0xCC
-    Point3 spot;                // 0xD8: where it is drawn to
-    HammerOfWrath(Point3 at, short heading, GameObject *caster, int rank, Skill *skill);
-    virtual ~HammerOfWrath();
-    void msg_run();
-    void msg_draw();
-};
-
 class BlindingLightEffect : public GameObject {
 public:
     int endFrame;               // 0x4C: the frame the light goes out
     int reach;                  // 0x50
     BlindingLightEffect(Point3 at, int rank, Creature *caster, Skill *skill);
-    void msg_run();
-};
-
-class FrostShard : public Projectile {
-public:
-    ListHead source;            // 0x54: the caster
-    short rank;                 // 0x58
-    int tilt;                   // 0x5C: turns the model (msg_draw uses the low half)
-    Point3 vel;                 // 0x60
-    int stop;                   // 0x6C: frame it expires
-    int hit;                    // 0x70
-    Skill *skill;               // 0x74
-    GameObject *target;         // 0x78
-    FrostShard(Point3 at, short heading, int rank, GameObject *caster, Skill *skill, GameObject *target);
-    void msg_draw();
-    void msg_run();
-    void msg_collision(GameObject *other);
-};
-
-// The frost bolt; it breaks into FrostShards.
-class ShockOfFrost : public Projectile {
-public:
-    ListHead source;            // 0x54: the caster
-    Light light;                // 0x58
-    short rank;                 // 0x94
-    int tilt;                   // 0x98: turns the model (msg_draw uses the low half)
-    Point3 vel;                 // 0x9C
-    Point3 spark1;              // 0xA8: two places that circle around the bolt, where sparks come from
-    Point3 spark2;              // 0xB4
-    int stop;                   // 0xC0: frame it expires
-    int hit;                    // 0xC4
-    Skill *skill;               // 0xC8
-    GameObject *last;           // 0xCC: what it touched
-    ShockOfFrost(Point3 at, short heading, int rank, GameObject *caster, Skill *skill);
-    virtual ~ShockOfFrost();
-    void msg_run();
-    void msg_collision(GameObject *other);
-    void msg_draw();
-};
-
-// The cloud SkillPoisonRain casts.
-class PoisonRain : public GameObject {
-public:
-    int stop;                   // 0x4C: frame it ends
-    int start;                  // 0x50: frame it starts
-    float reach;                // 0x54
-    int damage;                 // 0x58
-    int rank;                   // 0x5C
-    Skill *skill;               // 0x60
-    ListHead source;            // 0x64: the caster
-    int sound;                  // 0x68
-    PoisonRain(int rank, GameObject *owner, Point3 at, Skill *skill, AnimationHeader *anim);
-    void msg_run();
-};
-
-// The minions' fire (unit main/GutChunk).
-class RainOfFireSpell : public GameObject {
-public:
-    int endFrame;               // 0x4C: the frame it begins to go out
-    int startFrame;             // 0x50: the frame it begins
-    float size;                 // 0x54: its radius
-    float growth;               // 0x58: what the size is multiplied by every frame
-    int damage;                 // 0x5C
-    Point3 motion;              // 0x60: its way in a frame
-    ListHead source;            // 0x6C: who cast it
-    Light light;                // 0x70
-    int sound;                  // 0xAC
-    RainOfFireSpell(Point3 pos, int delay, float scale, int damage, GameObject *owner, Point3 dir, AnimationHeader *snd);
-    GameObject *clone();
     void msg_run();
 };
 

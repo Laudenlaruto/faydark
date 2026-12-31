@@ -29,5 +29,5 @@ AnimatedMissile::AnimatedMissile(resourceMap *res, Point3 at, Point3 dir, int h,
         voice = soundPlaySound(shot, &pos, 1.0f, 1.0f, 0.0f);
     else
         voice = 0;
-    hitSound = (int)hit;
+    hitSound = hit;
 }

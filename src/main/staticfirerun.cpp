@@ -1,5 +1,4 @@
 // StaticFire::msg_run (main/StaticFire), on its own.
-#define STATICFIRE_RUN          // its declaration in gameobject.h
 #include "gameobject.h"
 #include "creature.h"
 #include "attribute.h"

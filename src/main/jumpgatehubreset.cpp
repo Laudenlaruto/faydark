@@ -1,8 +1,5 @@
 // jumpGateHubReset (unit of jumpgate.cpp), on its own: the shared headers change the order of its address loads.
-struct JumpGateEntry {
-    char name[0x20];
-};
-
+#include "jumpgate.h"
 extern JumpGateEntry jumpGateEntries[];
 extern signed char jumpGateDestCount;
 extern char MC_SavingOrLoading;

@@ -1,4 +1,5 @@
 // Small functions of 3-5 instructions: gp-relative getters/setters, tail-call thunks, libc/libstdc++ one-liners.
+#define GAMEOBJECT_MEMORY        // GameObject::operator new
 struct __amx;
 
 extern int uncompCacheAlloc;
@@ -47,50 +48,25 @@ int amxDialogRunning(__amx *amx, int *params) { return DLG_Active(); }
 int amxPlayerSelRunning(__amx *amx, int *params) { return playerSelectionRunning(); }
 int amxCheckPlayerAlive(__amx *amx, int *params) { return gameCheckPlayerAlive(); }
 
-class Web {
-public:
-    int pad000[2];
-    int drawing;                // 0x8
-    int pad00C[(0x1C - 0xC) / 4];
-    int f1C;                    // 0x1C
-    int pad020[(0x2C - 0x20) / 4];
-    int active;                 // 0x2C
-    int f30;                    // 0x30
-    int f34;                    // 0x34
-
-    Web(int a, int b);
-    void reset();
-    int bDrawing();
-    int bActive();
-};
-Web::Web(int a, int b)
+#include "gameobject.h"
+#include "monsters.h"
+#include "model.h"
+Web::Web(int count, int speed)
 {
-    f30 = a;
-    f34 = b;
-    f1C = 0;
-    active = 0;
-    drawing = 0;
+    f30 = count;
+    this->speed = speed;
+    f2C = 0;
+    life = 0;
 }
-void Web::reset() { active = 1; }
-int Web::bDrawing() { return drawing != 0; }
-int Web::bActive() { return active != 0; }
+void Web::reset() { f2C = 1; }
+int Web::bDrawing() { return life != 0; }
+int Web::bActive() { return f2C != 0; }
 
-class Savepoint {
-public:
-    char pad000[0xCC];
-    int activated;              // 0xCC
+void Savepoint::saveActivate() { burstFrame = 1; }
 
-    void saveActivate();
-};
-void Savepoint::saveActivate() { activated = 1; }
-
-struct _modelHeader {
-    char pad000[0x24];
-    unsigned char n;            // 0x24
-};
 int modelGetNmShadowPoints(_modelHeader *h)
 {
-    return *(int *)((char *)h + (h->n << 4) + 4);
+    return *(int *)((char *)h + (h->shadowAt << 4) + 4);
 }
 
 struct HaloDef;
@@ -105,29 +81,15 @@ void modelSetHalo(HaloDef *h, int n)
 extern volatile int draw[];
 int engineGetField() { return draw[2]; }
 
-class Skelight {
-public:
-    void dropItem(int item);
-};
 extern long long partlist[] asm("partlist.1103");
 void Skelight::dropItem(int item) { partlist[0] = 0; }
 
-struct MegaRoute {
-    char pad000[0x3C];
-    float branch;               // 0x3C
-    float curvi;                // 0x40
-};
-extern MegaRoute *mgrg;
+#include "megatileroot.h"
 float mtcGetweight2(int i, float f, const char *a, const char *b);
 float mtcGetweight(int i, float f, const char *a, const char *b) { return mtcGetweight2(i, f, a, b); }
-float mtcGetCurvi(int i, float f, const char *name) { return mgrg->curvi; }
-float mtcGetBranchi(int i, float f, const char *name) { return mgrg->branch; }
+float mtcGetCurvi(int i, float f, const char *name) { return mgrg->main.curvi; }
+float mtcGetBranchi(int i, float f, const char *name) { return mgrg->main.branch; }
 
-void *blockAlloc(int n);
-class GameObject {
-public:
-    static void *operator new(unsigned int n);
-};
 void *GameObject::operator new(unsigned int n) { return blockAlloc(n); }
 
 typedef void (*pfv)();

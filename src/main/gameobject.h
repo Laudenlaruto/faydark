@@ -3,8 +3,13 @@
 #ifndef GAMEOBJECT_H
 #define GAMEOBJECT_H
 
+#ifdef TYPEINFO_UNIT             // typeinfo1.cpp and the like: see there
+#pragma interface
+#endif
+
 #include "creature.h"
 #include "light.h"
+#include "bodystruct.h"
 
 extern const char _ctype_[];    // here, ahead of the classes: GCC's CSE hashes the table's name by position (strticmp)
 
@@ -53,6 +58,8 @@ public:
     WeaponRack(Point3 pos, int heading, char **tags);
     GameObject *clone();
     void msg_draw();
+    void msg_poke(int who);
+    int msg_getPokeName(unsigned short *buf, int who);
 };
 
 class Counter : public GameObject {
@@ -61,6 +68,8 @@ public:
     Counter(Point3 pos, char **tags);
     GameObject *clone();
     void msg_trigger(int on);
+    int msg_save(char *buf);
+    int msg_load(char *buf);
 };
 
 class Fire: public GameObject {
@@ -83,6 +92,7 @@ public:
     int msg_load(char *buf);
     int msg_getPokeName(unsigned short *buf, int who);
     void msg_poke(int who);
+    int msg_save(char *buf);
 };
 
 class WorldPart : public GameObject {
@@ -100,6 +110,7 @@ public:
     Switch(Point3 pos, char **tags);
     GameObject *clone();
     void msg_poke(int who);
+    int msg_getPokeName(unsigned short *buf, int who);
 };
 
 class ShopDaemon : public GameObject {
@@ -118,6 +129,7 @@ public:
     unsigned short f58;
     Weather(int kind);
     GameObject *clone();
+    void msg_run();
 };
 
 class IceChunk : public GameObject {
@@ -136,15 +148,17 @@ public:
     MissileTrap(Point3 pos, int heading, char **tagList);
     GameObject *clone();
     void msg_run();
+    void msg_trigger(int on);
 };
 
 class Candle2 : public GameObject {
 public:
-    unsigned char f4C;
-    unsigned char f4D;
+    signed char listed;         // 0x4C: in the run list
+    char drawn;                 // 0x4D
     Candle2(Point3 pos);
     GameObject *clone();
     void msg_run();
+    void msg_draw();
 };
 
 class TestLocation : public GameObject {
@@ -161,17 +175,18 @@ public:
     float along;                // 0x50: its place along the vehicle
     VehicleBodySphere(Vehicle *vehicle, float f, float r);
     GameObject *clone();
-    void msg_collision(GameObject *o);
+    void msg_collision(GameObject *other);
 };
 
 class WaterSpout : public GameObject {
 public:
     Point3 jet;                 // which way the water goes, 18.4 long
-    unsigned char f58;
-    unsigned char f59;
+    signed char listed;         // 0x58: in the run list
+    char drawn;                 // 0x59
     WaterSpout(Point3 pos, int h);
     GameObject *clone();
     void msg_run();
+    void msg_draw();
 };
 
 class GlowingShaft : public GameObject {
@@ -205,46 +220,29 @@ public:
     Point3 vel;                 // 0x54
     int expireFrame;            // 0x60
     FrostStormIceShard(Point3 at, Point3 vel, float scale);
-    GameObject *clone();
     void msg_run();
     void msg_draw();
 };
 
-class Projectile : public GameObject {
-public:
-    ListHead owner;             // who shot it, linked
-    char f50;
-    GameObject *clone();
-    int move(Point3 delta);     // 0 free, 1 hit the floor, 2 hit something else
-    Projectile(Point3, GameObject *, resourceMap *);
-    Projectile();           // not defined; the subclasses' implicit constructors need one
-};
+#include "projectile.h"
 
 class JumpGate : public GameObject {
 public:
-#ifdef JUMPGATE_RUN              // jumpgate.cpp
     signed char f4C;
-#else
-    unsigned char f4C;
-#endif
     signed char f4D;
     signed char f4E;
     signed char f4F;
     unsigned char f50[64];
     unsigned char f90[64];
-#ifdef JUMPGATE_RUN
     signed char fD0;
-#else
-    unsigned char fD0;
-#endif
     float fD4;
     AnimationState anim;   // 0xD8
     Light light;           // 0x100
     struct {
         float v[8];
     } f13C;
-    GameObject *f15C;
-    int f160;
+    _modelHeader *model;        // 0x15C
+    _texture *texture;          // 0x160
     JumpGate(Point3 pos, short heading, char **tags);
     GameObject *clone();
     int msg_save(char *buf);
@@ -252,9 +250,7 @@ public:
     void msg_poke(int who);
     void msg_draw();
     int msg_getPokeName(unsigned short *out, int who);
-#ifdef JUMPGATE_RUN              // jumpgate.cpp
     void msg_run();
-#endif
     ~JumpGate();
 };
 
@@ -275,14 +271,7 @@ public:
 class PushPhysicsProp : public GameObject {
 public:
     float floorHeight;          // of the ground under it
-#ifdef PUSHPROP_BODY                     // pushpropcollision.cpp and pushproprun.cpp, which include body.h first
-    void msg_run();
     _body body;                 // 0x50
-#else
-    struct Block {         // 0x50..0xE8, copied as a block (contents unknown)
-        int w[38];
-    } f50;
-#endif
     Point3 supportPos;          // what it stands on: its own place, or that of the block below; a corner too far from it tips it over
     int fF4;
     int tipTime;                // frames it still tips
@@ -300,50 +289,37 @@ public:
     int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_collision(GameObject *other);
+    void msg_run();
 };
 
 class WebTrap : public GameObject {
 public:
-#if defined(WEBTRAP_RUN) || defined(WEBTRAP_CTOR)
-    int f4C;                    // it has caught someone
+#if defined(WEBTRAP_RUN) || defined(FAYDARK_PC)     // webtraprun.cpp: as a pointer it changes the order of the loads
+    int f4C;                    // 0x4C: it has caught someone
 #else
-    GameObject *f4C;
+    GameObject *f4C;            // 0x4C: the clone's copy only matches with a pointer
 #endif
     int f50;
     Point3 f54;
     Point3 f60;
     Point3 f6C;
     Point3 f78;
-#ifdef WEBTRAP_RUN
     signed char f84;            // counts down when it is over
+#if defined(WEBTRAP_CTOR) && !defined(FAYDARK_PC)      // webtrapctor.cpp: the constructors clear it themselves, later than a ListHead's own would
+    ListNode *f88;
 #else
-    unsigned char f84;
+    ListHead f88;               // 0x88: whom it holds
 #endif
-#ifdef WEBTRAP_CTOR
-    ListNode *f88;              // whom it holds (its two constructors clear it themselves)
-#else
-    ListHead f88;
-#endif
-    GameObject *f8C;
+    _texture *f8C;              // 0x8C: spiderweb.tex
     int f90;
     int f94;
     int f98;
     float f9C;
-#ifdef NONMATCHING
     WebTrap(Point3 a, Point3 b);
+    void msg_draw();        // first: the key function
     void msg_run();
-#endif
-#ifdef WEBTRAP_CTOR             // webtrapctor.cpp
-#ifndef NONMATCHING             // declared above
-    WebTrap(Point3 a, Point3 b);
-#endif
     WebTrap(Point3 at, short h, char **tags);
-#endif
-    void msg_draw();
     GameObject *clone();
-#if defined(WEBTRAP_RUN) && !defined(NONMATCHING)  // webtraprun.cpp
-    void msg_run();
-#endif
 };
 
 class AnimatedMissile : public Projectile {
@@ -352,14 +328,15 @@ public:
     int endFrame;
     int voice;                  // the sound of its flight
     Point3 velocity;
-    int hitSound;               // _vagHeader *
+    _vagHeader *hitSound;
     AnimationState anim;   // 0x70
     GameObject *clone();
-    virtual int hitEffect();    // 0x88: the effect shown on impact
+    virtual int getCollisionEffect();    // 0x88: the effect shown on impact
     void draw(_modelHeader *model, _texture *texture, float scale);
     void msg_collision(GameObject *other);
     void msg_run();
     AnimatedMissile(resourceMap *res, Point3 at, Point3 dir, int h, Creature *owner, _vagHeader *shot, _vagHeader *hit);
+    void msg_draw();
 };
 
 class GlowingCylinder : public GameObject {
@@ -402,9 +379,7 @@ public:
     void msg_run();
 };
 
-#if defined(NONMATCHING) || defined(FIREBOMBLET_CPP)
 class FireBomblet;
-#endif
 class FireBombletJr : public GameObject {
 public:
     Point3 velocity;
@@ -417,10 +392,8 @@ public:
     GameObject *clone();
     void msg_draw();
     void bounce();
-#if defined(NONMATCHING) || defined(FIREBOMBLET_CPP)
     FireBombletJr(FireBomblet *parent);
     void msg_run();
-#endif
 };
 
 class FireTrail : public GameObject {
@@ -458,29 +431,7 @@ struct WaveEntry {
     float f00[9];               // how a wave is turned: its side, its front and up
 };
 
-// A point of a "game line" (a polyline placed in the level editor), 0x40 bytes.
-struct GameLinePoint {
-    Point3 pos;                 // 0x00
-    Point3 dir;                 // 0x0C: step to the next point
-    char pad18[0x24 - 0x18];
-    Point3 normal;              // 0x24
-    float length;               // 0x30: distance to the next point
-#ifdef EVERYFRAME                       // everyframe.cpp
-    char pad34[0x3C - 0x34];
-    unsigned char f3C;          // 0x3C: a creature on the path compares it (everyFrame)
-    char pad3D[3];
-#else
-    char pad34[0x40 - 0x34];
-#endif
-};
-
-struct GameLine {
-    int f00;
-    int count;                  // 0x04: number of points
-    int closed;                 // 0x08
-    char pad0C[0x14 - 0x0C];
-    GameLinePoint *points;      // 0x14
-};
+struct Line;                    // line.h
 
 class WaveMaker : public GameObject {
 public:
@@ -490,16 +441,14 @@ public:
     int age;                    // frames since it began
     int f75C;
     float waterHeight;
-    GameLine *line;             // the line the waves travel along; its point count is the number of wavelets in the cycle
+    Line *line;                 // the line the waves travel along; its point count is the number of wavelets in the cycle
     WaveMaker(Point3 at, short h, char **tags);
     GameObject *clone();
     void getWaveletMat(int index, float t, Matrix33 *out);
     void doWaveletReflection(Point3 *at);
     void doWaveletCollision(Point3 *at, int type);
     void doWavelet(Point3 *at, Matrix33 *m, int phase);
-#ifdef WAVEMAKER_RUN                    // wavemakerrun.cpp
     void msg_run();
-#endif
 };
 
 class FlyingText : public GameObject {
@@ -531,6 +480,7 @@ public:
     GameObject *clone();
     void msg_run();
     void msg_draw();
+    void msg_collision(GameObject *other);
 };
 
 class FrostStormSpell : public GameObject {
@@ -545,9 +495,8 @@ public:
     Light light;           // 0x70
     FrostStormSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir);
     GameObject *clone();
-#ifdef FROSTSTORMSPELL_RUN       // froststormspellrun.cpp
     void msg_run();
-#endif
+    void msg_draw();
 };
 
 class Sparks : public Projectile {
@@ -565,12 +514,7 @@ public:
     GameObject *clone();
     void msg_draw();
     void msg_collision(GameObject *other);
-#if defined(NONMATCHING) && !defined(SPARKS_RUN)     // the old draft
     void msg_run();
-#endif
-#ifdef SPARKS_RUN  // sparksrun.cpp
-    void msg_run();
-#endif
 };
 
 class OniBall : public Projectile {
@@ -584,9 +528,8 @@ public:
     int fB4;
     OniBall(Point3 pos, int, GameObject *owner, _vagHeader *);
     GameObject *clone();
-#if defined(NONMATCHING) || defined(PROPS_RUN)
     void msg_run();
-#endif
+    void msg_draw();
     void msg_collision(GameObject *other);
 };
 
@@ -599,15 +542,10 @@ public:
     int straight;               // it keeps its way; else it turns round and round
     int lit;                    // its light follows it
     int trail;
-#ifdef LOSTSOUL_RUN  // lostsoulrun.cpp
-    ~LostSoul();                // keeps the destructor and the type_info in their own files
-    void msg_run();
-#endif
     LostSoul(Point3 pos, Point3 dir, int h, _vagHeader *v, int a, int b);
     GameObject *clone();
-#ifdef NONMATCHING
     void msg_run();
-#endif
+    void msg_draw();
 };
 
 class UnholyAura : public GameObject {
@@ -621,12 +559,8 @@ public:
     int f9C;
     UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader *sound);
     GameObject *clone();
-#if defined(NONMATCHING) && !defined(UNHOLYAURA_RUN)     // the old draft
     void msg_run();
-#endif
-#ifdef UNHOLYAURA_RUN  // unholyaurarun.cpp
-    void msg_run();
-#endif
+    void msg_draw();
 };
 
 class IceBall : public Projectile {
@@ -640,9 +574,7 @@ public:
     IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int n);
     GameObject *clone();
     void msg_draw();
-#if defined(NONMATCHING) || defined(PROPS_RUN)
     void msg_run();
-#endif
 };
 
 class Skill;
@@ -658,9 +590,7 @@ public:
     Light light;           // 0x5C
     ListHead source;            // 0x98: the caster
     GameObject *clone();
-#ifdef GROUNDPOUNDEFFECT_RUN    // groundpoundeffectrun.cpp
     void msg_run();
-#endif
     GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Creature *caster);
 };
 
@@ -668,15 +598,16 @@ class DoorSwing : public WorldPart {
 public:
     unsigned short angle;
     float speed;
-    unsigned char side;         // 1 or -1: away from who opened it
+    signed char side;           // 1 or -1: away from who opened it
     DoorSwing(Point3 pos, char **tags);
     GameObject *clone();
     int msg_load(char *buf);
     void msg_run();
-#if defined(NONMATCHING) || defined(PROPS_RUN)
     void msg_poke(int who);
-#endif
     int msg_getPokeName(unsigned short *buf, int who);
+    int msg_save(char *buf);
+    void msg_trigger(int id);
+    virtual void msg_presave();         // 0x88
 };
 
 class RollDoor : public WorldPart {
@@ -691,6 +622,10 @@ public:
     void msg_run();
     int msg_load(char *buf);
     void msg_poke(int who);
+    int msg_save(char *buf);
+    int msg_getPokeName(unsigned short *buf, int who);
+    void msg_trigger(int id);
+    virtual void msg_presave();         // 0x88
 };
 
 class FloorSwitch : public WorldPart {
@@ -700,6 +635,8 @@ public:
     FloorSwitch(Point3 pos, char **tags);
     GameObject *clone();
     void msg_run();
+    int msg_save(char *buf);
+    int msg_load(char *buf);
 };
 
 class Ice : public GameObject {
@@ -709,8 +646,8 @@ public:
     char *textureName;          // the texture's name
     char *f58;
     char *f5C;
-    void *model;                // 0x60: a _modelHeader
-    int texture;                // 0x64: _texture *
+    _modelHeader *model;        // 0x60
+    _texture *texture;          // 0x64
     Ice(Point3 pos, short heading, char *lump, char *model, char *texture, char *a, char *b);
     GameObject *clone();
     void msg_draw();
@@ -722,8 +659,8 @@ public:
     char *lumpName;             // lump name
     char *modelName;            // first resource name
     char *textureName;          // second resource name
-    int model;                  // _modelHeader *
-    void *texture;
+    _modelHeader *model;
+    _texture *texture;
     GameObject *clone();
     CosmeticProp(Point3 at, short heading);
     CosmeticProp(Point3 at, short heading, int addFlags, int h, int r, char *lump, char *res, char *res2);
@@ -738,8 +675,8 @@ public:
     char *modelName;            // resource names
     char *textureName;
     char *animName;             // animation name
-    void *model;
-    int texture;                // _texture *
+    _modelHeader *model;
+    _texture *texture;
     AnimationState anim;   // 0x64
     char f8C;
     int parts;                  // the parts of the model that are drawn
@@ -764,6 +701,8 @@ public:
     float f5C;
     RecallEffect(Point3 at);
     GameObject *clone();
+    void msg_run();
+    void msg_draw();
 };
 
 class Shooter : public GameObject {
@@ -775,18 +714,24 @@ public:
     Shooter(Point3 pos, int heading, char **tagList);
     GameObject *clone();
     void msg_run();
+    int msg_save(char *buf);
+    int msg_load(char *buf);
 };
 
 class DoorSecret : public WorldPart {
 public:
     unsigned short moveX;       // quarter units it has moved along x
-    unsigned short moveY;       // and along y
+    short moveY;                // and along y
     int openFrame;
     unsigned char open;
     DoorSecret(Point3 pos, char **tags);
     GameObject *clone();
     int msg_load(char *buf);
     void msg_poke(int who);
+    int msg_save(char *buf);
+    int msg_getPokeName(unsigned short *buf, int who);
+    void msg_run();
+    void msg_trigger(int id);
 };
 
 class PointSourceSound : public GameObject {
@@ -816,6 +761,7 @@ public:
     poisonGasSpell(Point3 pos, int delay, int a, int b, GameObject *owner, int c);
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     void msg_run();
+    void msg_draw();
 };
 
 class UserParamProp : public GameObject {
@@ -847,11 +793,7 @@ public:
     Point2 pushVel;             // how it slides on after a push
     int fuseLeft;               // frames until a powder barrel explodes
     int fuseSound;
-#ifdef CONTAINER_RUN            // containerrun.cpp
     char inWater;               // 0x7C: it stands in water
-#else
-    unsigned char inWater;
-#endif
     int state;                  // 0 whole, 1 goes to pieces, 2 its fuse burns, 3 it was lit
     Container(Point3 pos, short heading, char **tags);
     Container(Point3 pos, short heading, char *lump, char *name0, char *name1, char *name2, char *name3, int radius, int height,
@@ -863,9 +805,8 @@ public:
     void msg_poke(int who);
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_collision(GameObject *other);
-#ifdef CONTAINER_RUN
     void msg_run();
-#endif
+    int msg_getPokeName(unsigned short *buf, int who);
 };
 
 class Prop : public GameObject {
@@ -883,11 +824,7 @@ public:
     short spin;                 // added to the heading each frame
     short restTime;             // frames until it may come to rest; below -60 it sinks into the ground (msg_run)
     Matrix34 matrix;
-#ifdef PHPROP_RUN                        // phproprun.cpp: read with its sign
     short propFlags;            // 1 at rest, 2 keeps running, 8 sounds of wood, 0x10 of metal, 0x20 its spin is limited
-#else
-    unsigned short propFlags;   // 1 at rest, 2 keeps running, 8 sounds of wood, 0x10 of metal, 0x20 its spin is limited
-#endif
     GameObject *clone();
     Prop();                // not defined; the subclasses' implicit constructors need one
     Prop(Point3 pos, int c);
@@ -933,15 +870,11 @@ public:
     void setState(int s);
     void msg_trigger(int id);
     NPC(Point3 pos, short heading, char **tags);
-#if defined(NONMATCHING) && !defined(NPC_RUN)
     void msg_run();
-#endif
-#ifdef NPC_RUN                  // npcrun.cpp
-    void msg_run();
-#endif
-#if defined(NONMATCHING) || defined(NPC_DRAW)  // npcdraw.cpp
     void msg_draw();
-#endif
+    static void specificSetup();
+    void msg_hurt(float damage, GameObject *from, int kind);
+    _modelHeader *getModel();
 };
 
 class Rondo : public Creature {
@@ -965,21 +898,10 @@ public:
     void msg_run();
 };
 
-#ifndef PHPROP_STUB     // prop.h declares a stand-in PhProp for the files that only construct one
 class PhProp : public Prop {
 public:
     item::description contents;     // 0x148
-    struct Body {                   // 0x190: the start of a _body (body.h), copied as a block
-        float invMass;              // 0x00
-        float invInertia[3];        // 0x04
-        Point3 pos;                 // 0x10
-        float quat[4];              // 0x1C
-        Point3 vel;                 // 0x2C
-        Point3 angMom;              // 0x38
-        float orient[9];            // 0x44: the body's 3x3 rotation
-        float rot[9];               // 0x68
-        Point3 angVel;              // 0x8C
-    } body;
+    _body body;                 // 0x190
     float floorHeight;          // of the ground under it
     int lastPart;               // 0x22C: the number of the last part that is drawn, -1 for none
     int touching;               // a corner of it hit the ground in this frame
@@ -994,9 +916,7 @@ public:
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);
     void msg_draw();
-#ifdef CATAPULT_CPP              // catapult.cpp
     void setOnFire(int on);
-#endif
     void initStuff(int c);
     PhProp();               // not defined; the subclasses' implicit constructors need one
     PhProp(Point3 at, Matrix34 *mat, char *lump, char *model, char *texture, long drawFlags, int c, item::description *d,
@@ -1043,7 +963,6 @@ public:
     GameObject *clone();
     void msg_run();
 };
-#endif
 
 class ItemProp : public Prop {
 public:
@@ -1056,9 +975,7 @@ public:
     void msg_draw();
     ItemProp(Point3, item::description *, int);
     ItemProp(Point3, item::description *, Matrix34 *);
-#ifdef ITEMPROP_CTOR                     // itempropctor.cpp
     ItemProp(Point3, short, char **);
-#endif
 };
 
 class Torch : public GameObject {
@@ -1066,19 +983,14 @@ public:
     Light light;           // 0x4C
     signed char f88;
     unsigned char f89;
-#ifdef PROPS_RUN
     char f8A;                   // 0x8A: how it burns, 0 when it is out
-#else
-    unsigned char f8A;
-#endif
     GameObject *clone();
     int msg_load(char *buf);
     void msg_draw();
     Torch(Point3 pos, char **tags, int lit);
     void msg_collision(GameObject *other);
-#if defined(NONMATCHING) || defined(PROPS_RUN)
     void msg_run();
-#endif
+    int msg_save(char *buf);
 };
 
 class Lamp : public GameObject {
@@ -1107,21 +1019,23 @@ public:
     float lowestZ;              // it dies below this
     unsigned short tumble;      // angle
     unsigned short tumbleSpeed;
-    int scorchCount;            // address of its thrower's count of scorch marks, 0 after detach
+    char *scorchCount;          // its thrower's count of scorch marks, 0 after detach
     long long parts;            // a bit per drawn part of the model
     FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n);
-#if defined(NONMATCHING) || defined(FIREBOMBLET_CPP)
     void bounce();
-#endif
-#ifdef FIREBOMBLET_RUN          // firebombletrun.cpp
+    ~FireBomblet();        // first: the key function
     void msg_run();
-#endif
     void setHold(int v);
-#if defined(NONMATCHING) || defined(CATAPULT_CPP)      // catapult.cpp
     void detach();
-#endif
-    ~FireBomblet();
     GameObject *clone();
+    void msg_draw();
+};
+
+// One puff of the smoke of a fire; the numbers are sixteenths of a unit from the fire.
+struct Smokelet {
+    short x, y;
+    short age;                  // its height, and with that how old it is
+    short dx, dy;               // what is added each frame
 };
 
 class StaticFire : public GameObject {
@@ -1147,21 +1061,17 @@ public:
     int f7C;
     Light light;           // 0x80
     char text[1000];       // 0xBC
-    int f4A4;
+    Smokelet *smokelets;        // 0x4A4: a ring of f76, from f7A to f78
     StaticFire(Point3 at, float life, int n, float scale);
     ~StaticFire();
     void init();
     void newWind(int angle);
     void addSmokelet();
     StaticFire(Point3 at, short h, char **tags);
-#if defined(NONMATCHING) || defined(STATICFIRE_DRAW)  // staticfiredraw.cpp
     void msg_draw();
-#endif
     GameObject *clone();
     void updateSmokelets();
-#ifdef STATICFIRE_RUN            // staticfirerun.cpp
     void msg_run();
-#endif
 };
 
 class Root: public Projectile {
@@ -1175,13 +1085,10 @@ public:
     int fB4;
     int trail;
     int fBC;
-#if defined(NONMATCHING) || defined(PROPS_RUN) || defined(PLAYER_RUN)
     Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd);
-#endif
-#if defined(NONMATCHING) || defined(ROOT_RUN)
+    GameObject *clone();        // first: the key function
     void msg_run();
-#endif
-    GameObject *clone();
+    void msg_draw();
 };
 
 class HolyBolt : public Projectile {
@@ -1227,6 +1134,7 @@ public:
     GameObject *clone();
     void msg_run();
     void msg_collision(GameObject *other);
+    void msg_draw();
 };
 
 class FallPlatform : public WorldPart {
@@ -1238,38 +1146,30 @@ public:
     float fallen;               // how far
     int visitFrame;             // the frame findPath came by in
     int pathFrame;              // the frame it was on a path in
-#ifdef PROPS_RUN
     char pathEnd;               // 0x68: the path of platforms ends here
     char startsPath;            // 0x69: stepping on it looks for a path
     short pathDepth;            // 0x6A: how far along the path it is
     short shakeCut;             // frames less it shakes before it falls
-#else
-    unsigned char pathEnd;
-    unsigned char startsPath;
-    unsigned short pathDepth;
-    unsigned short shakeCut;    // frames less it shakes before it falls
-#endif
     FallPlatform(Point3 pos, char **tags, int variant);
     GameObject *clone();
     void msg_trigger(int id);
-#if defined(NONMATCHING) || defined(PROPS_RUN)
     int findPath(int depth);
     void msg_run();
-#endif
+    int msg_save(char *buf);
+    int msg_load(char *buf);
 };
 
 class Candle : public GameObject {
 public:
     Light light;           // 0x4C
     int f88;
-    unsigned char f8C;
-    unsigned char f8D;
+    signed char listed;         // 0x8C: in the run list
+    char drawn;                 // 0x8D
     int f90;
     GameObject *clone();
     Candle(Point3 pos, int kind);
-#if defined(NONMATCHING) || defined(CANDLE_RUN)
     void msg_run();
-#endif
+    void msg_draw();
 };
 
 struct ShockChainLink {
@@ -1286,11 +1186,7 @@ public:
     int endFrame;               // 0x58: the frame it fades out by
     char pad5C[0x120 - 0x5C];
     Point3 dir;                 // 0x120: heading unit vector, scaled by the range
-#ifdef SHOCKPROJECTILE_RUN
     int lightning[8];           // 0x12C: the lightning bolts between the objects of the chain (-1 = not yet)
-#else
-    char pad12C[0x14C - 0x12C];
-#endif
     Light light;                // 0x14C
     char rank;                  // 0x188
     char depth0;                // 0x189 (cleared with the depth below)
@@ -1305,9 +1201,7 @@ public:
     ~ShockProjectile();
     ShockProjectile(Point3 at, short heading, GameObject *caster, Skill *skill, int rank);
     void buildShockChainList(Point3 *from);
-#ifdef SHOCKPROJECTILE_RUN               // shockprojectilerun.cpp
     void msg_run();
-#endif
 };
 
 class Savepoint : public GameObject {
@@ -1317,21 +1211,12 @@ public:
     int litFrames;              // 0 while it is dark
     int saving;
     Light light;           // 0x88
-#ifdef SAVEPOINT_RUN            // savepointrun.cpp
     char active;                // 0xC4: near enough to run
     char saved;                 // 0xC5: it has saved, and throws up particles
     char playersLeft;           // 0xC6: the players were away since it saved last
     char nmReady;               // 0xC7: how many stand on it, -1 when some may not
     char nmNear;                // 0xC8: how many stand on it
     char localNear;             // 0xC9: one of them is a player here
-#else
-    unsigned char active;
-    unsigned char saved;
-    signed char playersLeft;
-    signed char nmReady;
-    unsigned char nmNear;
-    unsigned char localNear;
-#endif
     int burstFrame;             // 1 to 3 while a ring of sparks flies from it
     Savepoint(Point3 pos, short heading, char **tags);
     GameObject *clone();
@@ -1340,10 +1225,9 @@ public:
     void msg_draw();
     void saveActivate();    // defined in stubs5.cpp
     void updatePlayersReady();
-    int msg_getPokeName(unsigned short *out, int who);
-#ifdef SAVEPOINT_RUN
     void msg_run();
-#endif
+    int msg_save(char *buf);
+    int msg_getPokeName(unsigned short *buf, int who);
 };
 
 class Chest : public GameObject {
@@ -1360,10 +1244,9 @@ public:
     int msg_load(char *buf);
     void msg_draw();
     int msg_getPokeName(unsigned short *buf, int who);
-#if defined(NONMATCHING) || defined(PROPS_RUN)
     void msg_run();
     void msg_poke(int who);
-#endif
+    int msg_save(char *buf);
 };
 
 // A pile of gold on the floor (size 0xC0).
@@ -1382,6 +1265,8 @@ public:
     void msg_run();
     void msg_draw();
     void msg_collision(GameObject *other);
+    int msg_save(char *buf);
+    int msg_load(char *buf);
 };
 
 // A thrown weapon (size 0x1B0 or more); only the members its destructor tears down are known.
@@ -1396,13 +1281,8 @@ public:
     struct HitSet {
         Hit hits[5];
     } hitSet;                   // 0x54
-#if defined(PLAYERPROJECTILE_RUN) || defined(MISSILEWEAPON_RUN) || defined(LAVABOMB_RUN)  // read with a sign there
     signed char result;         // what became of it: 0 it flies, 1 it hurt a monster, 2 it was stopped, 3 it hurt a player
     signed char active;         // near enough to run
-#else
-    unsigned char result;       // what became of it: 0 it flies, 1 it hurt a monster, 2 it was stopped, 3 it hurt a player
-    unsigned char active;       // near enough to run
-#endif
     int kind, damageMin, damageMax, fDC, fE0, skill, hurtKinds, endFrame, voice, shadowBall;
     signed char firstDraw;      // the first weapon effect runs once with other parameters
     short spinSpeed;            // 0 for none
@@ -1430,28 +1310,20 @@ public:
     ~MissileWeapon();
     virtual int findClosestShadowBall(GameObject *target);  // 0x88
     void msg_draw();
-#ifdef MISSILEWEAPON_RUN         // missileweaponrun.cpp
     void msg_run();
-#endif
     void msg_collision(GameObject *other);
 };
 
 class playerProjectile : public MissileWeapon {
 public:
     ListHead f1C4;
-#ifdef PLAYERPROJECTILE_RUN
     short f1C8;                 // compared with a sign there
-#else
-    unsigned short f1C8;
-#endif
     signed char f1CA;
     playerProjectile(_modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner, _vagHeader *shot,
                      _vagHeader *hit, int a, int b, int c, int d, int e, char f, item::description *desc);
     GameObject *clone();
     void msg_draw();
-#ifdef PLAYERPROJECTILE_RUN      // playerprojectilerun.cpp
     void msg_run();
-#endif
 };
 
 class beetleProjectile : public MissileWeapon {
@@ -1462,6 +1334,7 @@ public:
     GameObject *clone();
     void msg_collision(GameObject *other);
     void msg_run();
+    void msg_draw();
 };
 
 // Spatial grids and name hashes of the object system.

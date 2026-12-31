@@ -3,14 +3,7 @@
 // Retail increments the buffer parameter itself and subtracts a saved copy (`move v0,a1 ... subu v0,a1,v0`); GCC only
 // keeps it that way when the copy `start` is a separate variable and the *parameter* is advanced.
 
-class DoorSecret {
-public:
-    char pad000[0x58];
-    unsigned char open;         // 0x58
-
-    int msg_save(char *buf);
-};
-
+#include "gameobject.h"
 int DoorSecret::msg_save(char *buf)
 {
     char *start = buf;
@@ -19,19 +12,10 @@ int DoorSecret::msg_save(char *buf)
     return buf - start;
 }
 
-class FloorSwitch {
-public:
-    char pad000[0x50];
-    unsigned char pressed;      // 0x50
-
-    int msg_save(char *buf);
-    int msg_load(char *buf);
-};
-
 int FloorSwitch::msg_save(char *buf)
 {
     char *start = buf;
-    *buf = pressed;
+    *buf = isPressed;
     buf += 1;
     return buf - start;
 }
@@ -41,24 +25,14 @@ int FloorSwitch::msg_save(char *buf)
 int FloorSwitch::msg_load(char *buf)
 {
     char *start = buf;
-    pressed = LOAD(buf, signed char);
+    isPressed = LOAD(buf, signed char);
     return buf - start;
 }
-
-
-class FallPlatform {
-public:
-    char pad000[0x69];
-    char state;                 // 0x69
-
-    int msg_save(char *buf);
-    int msg_load(char *buf);
-};
 
 int FallPlatform::msg_save(char *buf)
 {
     char *start = buf;
-    *(int *)buf = state;
+    *(int *)buf = startsPath;
     buf += 4;
     return buf - start;
 }
@@ -68,18 +42,9 @@ int FallPlatform::msg_load(char *buf)
     char *start = buf;
     buf += 4;
     int v = ((int *)buf)[-1];
-    state = v;
+    startsPath = v;
     return buf - start;
 }
-
-class Counter {
-public:
-    char pad000[0x4C];
-    int count;                  // 0x4C
-
-    int msg_save(char *buf);
-    int msg_load(char *buf);
-};
 
 int Counter::msg_save(char *buf)
 {
@@ -97,15 +62,6 @@ int Counter::msg_load(char *buf)
     return buf - start;
 }
 
-class Gold {
-public:
-    char pad000[0x80];
-    int amount;                 // 0x80
-
-    int msg_save(char *buf);
-    int msg_load(char *buf);
-};
-
 int Gold::msg_save(char *buf)
 {
     char *start = buf;
@@ -122,19 +78,10 @@ int Gold::msg_load(char *buf)
     return buf - start;
 }
 
-class Shooter {
-public:
-    char pad000[0x52];
-    short timer;                // 0x52
-
-    int msg_save(char *buf);
-    int msg_load(char *buf);
-};
-
 int Shooter::msg_save(char *buf)
 {
     char *start = buf;
-    *(short *)buf = timer;
+    *(short *)buf = kind;
     buf += 2;
     return buf - start;
 }
@@ -144,121 +91,66 @@ int Shooter::msg_load(char *buf)
     char *start = buf;
     buf += 2;
     int v = ((short *)buf)[-1];
-    timer = v;
+    kind = v;
     return buf - start;
 }
-
-class Torch {
-public:
-    char pad000[0x8A];
-    char lit;                   // 0x8A
-
-    int msg_save(char *buf);
-};
 
 int Torch::msg_save(char *buf)
 {
     char *start = buf;
-    *(int *)buf = lit;
+    *(int *)buf = f8A;
     buf += 4;
     return buf - start;
 }
-
-class DoorSwing {
-public:
-    char pad000[0x50];
-    unsigned short angle;       // 0x50
-    char pad052[2];
-    float speed;                // 0x54
-    signed char state;          // 0x58
-
-    int msg_save(char *buf);
-};
 
 int DoorSwing::msg_save(char *buf)
 {
     char *start = buf;
     *(short *)buf = angle;
     buf += 2;
-    *(short *)buf = state;
+    *(short *)buf = side;
     buf += 2;
     *(float *)buf = speed;
     buf += 4;
     return buf - start;
 }
 
-class RollDoor {
-public:
-    char pad000[0x4C];
-    short f4C;                  // 0x4C
-    float f50;                  // 0x50
-    int f54;                    // 0x54
-    char pad058[2];
-    short f5A;                  // 0x5A
-
-    int msg_save(char *buf);
-};
-
 int RollDoor::msg_save(char *buf)
 {
     char *start = buf;
-    *(int *)buf = f5A;
+    *(int *)buf = opening;
     buf += 4;
-    *(int *)buf = f4C;
+    *(int *)buf = door;
     buf += 4;
-    *(float *)buf = f50;
+    *(float *)buf = speed;
     buf += 4;
-    *(int *)buf = f54;
+    *(int *)buf = openFrames;
     buf += 4;
     return buf - start;
 }
-
-class Lever {
-public:
-    char pad000[0xC];
-    int flags;                  // 0xC
-    char pad010[0x4C - 0x10];
-    float f4C;                  // 0x4C
-    unsigned char b50;          // 0x50
-    unsigned char b51;          // 0x51
-
-    int msg_save(char *buf);
-};
 
 int Lever::msg_save(char *buf)
 {
     char *start = buf;
-    *(float *)buf = f4C;
+    *(float *)buf = level;
     buf += 4;
     *(int *)buf = flags;
     buf += 4;
-    *buf = b50;
+    *buf = dir;
     buf += 1;
-    *buf = b51;
+    *buf = active;
     buf += 1;
     return buf - start;
 }
 
-class Savepoint {
-public:
-    char pad000[0x80];
-    int f80;                    // 0x80
-    int f84;                    // 0x84
-    char pad088[0xC5 - 0x88];
-    unsigned char bC5;          // 0xC5
-    unsigned char bC6;          // 0xC6
-
-    int msg_save(char *buf);
-};
-
 int Savepoint::msg_save(char *buf)
 {
     char *start = buf;
-    *(int *)buf = f84 ? f84 : f80;
+    *(int *)buf = saving ? saving : litFrames;
     buf += 4;
-    *buf = bC5;
+    *buf = saved;
     buf += 1;
-    *buf = bC6;
+    *buf = playersLeft;
     buf += 1;
     return buf - start;
 }

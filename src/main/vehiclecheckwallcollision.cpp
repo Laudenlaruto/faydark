@@ -4,14 +4,6 @@
 #include "vecptr.h"
 #include "line.h"
 
-struct gameLineCollisionPacket {
-    Line *line;                 // 0x00
-    LinePoint *point;           // 0x04
-    Point3 pos;                 // 0x08
-    int pad14;
-};
-int gameLineRayCollision(Point3 *a, Point3 *b, gameLineCollisionPacket *out, int max);
-
 static inline Point3 operator-(const Point3 &a) { return Point3(-a.x, -a.y, -a.z); }
 
 int Vehicle::checkWallCollision()

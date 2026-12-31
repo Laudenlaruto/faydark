@@ -1,5 +1,4 @@
 // Orc::msg_run (main/Orc), on its own.
-#define ORC_RUN                 // its declaration in monsters.h
 #include "monsters.h"
 #include "skillobjects.h"
 #include "vec.h"
@@ -31,7 +30,7 @@ void Orc::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.4f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if ((f45C == 0 || f45C == 1) && !commanderValid())

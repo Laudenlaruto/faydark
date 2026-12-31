@@ -1,11 +1,8 @@
 // SkillHolyStrike::cast (unit main/SkillHolyStrike), on its own.
 #include "skillobjects.h"
 #include "skill.h"
+#include "creature.h"
 #include "vec.h"
-
-void *blockAlloc(int size);
-
-class GameObject;
 
 // Tints the caster gold and starts the holy strike; the caller gets no handle back.
 Spell *SkillHolyStrike::cast(int rank, Creature *c, Point3 at, short heading)

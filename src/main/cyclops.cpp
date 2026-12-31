@@ -139,7 +139,7 @@ void Cyclops::setState(int newState)
         c28 = 0x78;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.3f, 6);
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.6f, 0.25f, 0);
-        vfnC0();
+        death();
         break;
     }
     state = newState;

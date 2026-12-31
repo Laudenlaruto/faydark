@@ -6,74 +6,40 @@
 #include "vehicle.h"
 #include "lavatractor.h"
 #include "vec.h"
+#include "gameobject.h"
+#include "monsters.h"
 
 extern int frameNm;
 void soundStopSound(int id);
 
-struct Commander {
-    char pad000[0xC];
-    GameObject *obj;            // 0xC
-};
+void VehicleBodySphere::msg_collision(GameObject *o) { vehicle->msg_collision(o); }
 
-// (gameobject.h has the whole class; here this function is the one that brings out the destructor and type info.)
-class VehicleBodySphere : public GameObject {
-public:
-    GameObject *owner;          // 0x4C
-    void msg_collision(GameObject *o);
-};
-void VehicleBodySphere::msg_collision(GameObject *o) { owner->msg_collision(o); }
-
-class Orc {
-public:
-    char pad000[0x468];
-    Commander *commander;       // 0x468
-    int commanderValid();
-};
 int Orc::commanderValid()
 {
-    if (commander && !(commander->obj->flags & 8))
+    ListNode *n = list468.first;
+    if (n && !(((GameObject *)n->object)->flags & 8))
         return 1;
     return 0;
 }
 
-class WoodElfSoldier {
-public:
-    char pad000[0x3C0];
-    Commander *commander;       // 0x3C0
-    int commanderValid();
-};
 int WoodElfSoldier::commanderValid()
 {
-    if (commander && !(commander->obj->flags & 8))
+    ListNode *n = f3C0.first;
+    if (n && !(((GameObject *)n->object)->flags & 8))
         return 1;
     return 0;
 }
 
-class Skeleton {
-public:
-    char pad000[0x3C0];
-    struct SkelCommander {
-        char pad000[0xC];
-        Skeleton *skel;         // 0xC
-    } *commander;               // 0x3C0
-    int bIsCircular(Skeleton *a, Skeleton *b);
-};
 int Skeleton::bIsCircular(Skeleton *a, Skeleton *b)
 {
     if (!a)
         return 1;
-    if (!a->commander)
+    if (!a->f3C0.first)
         return 0;
-    if (a->commander->skel == b)
+    if (((Skeleton *)a->f3C0.first->object) == b)
         return 1;
-    return bIsCircular(a->commander->skel, b);
+    return bIsCircular(((Skeleton *)a->f3C0.first->object), b);
 }
-
-class NPC : public Creature {
-public:
-    char pad3C0[0x46C - 0x3C0];
-    Vehicle *vehicle;           // 0x46C: the one it drives
-};
 
 void Vehicle::queryGuessPosition(Point3 *a, Point3 *b)
 {
@@ -276,17 +242,8 @@ int Vehicle::haveRoom()
     return 1;
 }
 
-class AutoProp {
-public:
-    char pad000[0xC];
-    int flags;                  // 0xC
-    void setPassableState(bool b);
-};
+#include "gothtrap.h"
 
-class HackDoor : public AutoProp {
-public:
-    void setPassableState(bool b);
-};
 void HackDoor::setPassableState(bool b)
 {
     AutoProp::setPassableState(b);

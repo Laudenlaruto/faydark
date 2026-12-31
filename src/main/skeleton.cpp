@@ -5,7 +5,6 @@ extern GameObject::resourceMap skeletonResMap[];    // the weapon, shield and he
 #include "fx.h"
 #include "attribute.h"
 
-
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
 
@@ -44,7 +43,6 @@ int Skeleton::msg_load(char *buf)
     return buf - start;
 }
 
-int iatan2(float y, float x);
 
 // A shield-bearing skeleton walking or running (state 3 or 5) turns to fight (state 15) when an alert of kind 2 comes from
 // within about 55 degrees of the way it faces.
@@ -377,7 +375,7 @@ void Skelight::msg_run()
     objectActivationCheck(600);
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.7f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 13:
         if (animation.status & 0x80)
@@ -545,7 +543,7 @@ void Skeleton::setState(int newState)
         if (!(flags64 & 0x1000000))
             dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.6f, 0.25f, "bonechip");
         objectAddToDeleteList(this);
-        vfnC0();
+        death();
         break;
     }
     state = newState;

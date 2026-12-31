@@ -41,7 +41,7 @@ void Mermaid::msg_run()
     objectActivationCheck(600);
     creatureAdvanceAnimation(1.0f);
     slideBack(0.2f);
-    vfn19b();
+    updateEnemy();
     move2(Point3(0.0f, 0.0f, 0.0f));
     switch (state) {
     case 0:

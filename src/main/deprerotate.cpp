@@ -91,16 +91,8 @@ void fixboundbox(PolysetHeader *ps)
         swap(ps->box.min.y, ps->box.max.y);
 }
 
-// A 32 by 32 bit square of water cells kept as two 32-row halves of 16 bits.
-struct WaterPolysetData {
-    int pad00;
-    int pad04;
-    int count;                  // 0x08
-    int pad0C;
-    short top[32];              // 0x10: bit 15 - x of row y is the cell (x, y)
-    short bottom[32];           // 0x50
-};
-
+#define WATER_COUNT
+#include "waterpolyset.h"
 // Turns the water squares of src into dst, rotated a quarter turn per step of rot (0 copies, 1 to 3 rotate), through two
 // 32 by 32 byte grids.
 void doWatertile(WaterPolysetData *src, WaterPolysetData *dst, int rot)

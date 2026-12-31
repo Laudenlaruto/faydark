@@ -1,5 +1,4 @@
 // SpellAncestralCall::run (unit main/SkillAncestralCall), on its own.
-#define SPELLANCESTRALCALL_RUN  // a member of Player
 #include "skillbase.h"
 #include "net.h"
 #include "player.h"

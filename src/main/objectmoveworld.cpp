@@ -1,7 +1,5 @@
 // objectMoveWithWorldCollision and GameObject::genericMove (main/GameObject): genericMove must stand behind the other in one file, as in retail. When the
 // compiler has seen the function it does not make a likely branch of 0x00141EF0, whose target leads to a call of it.
-#define GENERICMOVE_INT
-#define POINT2_CTOR             // the constructor of Point2 in creature.h
 #include "gameobject.h"
 #include "creature.h"
 #include "objectlists.h"

@@ -193,7 +193,7 @@ void Ghoul::setState(int newState)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 6);
         else
             animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.3f, 0xE);
-        vfnC0();
+        death();
         break;
     }
     if (newState == 0xF)

@@ -1,5 +1,4 @@
 // ShockProjectile::msg_run (main/ShockProjectile), on its own.
-#define SHOCKPROJECTILE_RUN     // its declaration in gameobject.h
 #include "skillbase.h"
 #include "gameobject.h"
 #include "creature.h"

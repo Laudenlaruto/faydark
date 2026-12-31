@@ -22,7 +22,7 @@ void Badger::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.2f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))
@@ -187,7 +187,7 @@ void animGlobalSync(AnimationState *a);
 
 // The badger's states: 0 idle, 1 and 7 wander / pause (both end with an animation sync), 3 walk, 5 and 9 the same idle
 // transition, 6 and 13..16 one-shot animations (clearing f3C0), 8 a one-shot that waits for the current one (states 6 and 9),
-// 10 dying (drops treasure, plays one of two death animations, then calls vfnC0). Other states are taken as they are.
+// 10 dying (drops treasure, plays one of two death animations, then calls death). Other states are taken as they are.
 void Badger::setState(int newState)
 {
     if (setStateProcessing(&newState))
@@ -250,7 +250,7 @@ void Badger::setState(int newState)
             flags &= ~1;
         dropTreasure(pos, heading, 36.0f, 2.0f, 2.8f, 0.0f, 3.0f, 0.25f, 0);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[11 + (eRand() & 1)].anim, 0.1f, 6);
-        vfnC0();
+        death();
         break;
     }
     state = newState;

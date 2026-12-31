@@ -96,8 +96,8 @@ int CosmeticProp::msg_load(char *buf)
     radius = ((short *)buf)[-1];
     c29 = (int)height;
     c28 = (int)radius;
-    model = (int)lumpFindResource(lumpName, modelName);
-    texture = lumpFindResource(lumpName, textureName);
+    model = (_modelHeader *)lumpFindResource(lumpName, modelName);
+    texture = (_texture *)lumpFindResource(lumpName, textureName);
     return buf - start;
 }
 
@@ -149,8 +149,8 @@ int CosmeticPropAnim::msg_load(char *buf)
     radius = ((short *)buf)[-1];
     c29 = (int)height;
     c28 = (int)radius;
-    model = lumpFindResource(lumpName, modelName);
-    texture = (int)lumpFindResource(lumpName, textureName);
+    model = (_modelHeader *)lumpFindResource(lumpName, modelName);
+    texture = (_texture *)lumpFindResource(lumpName, textureName);
     if (animFlags & 2)
         mode = 4;
     animAdd(&anim, (AnimationHeader *)lumpFindResource(lumpName, animName), mode);
@@ -183,8 +183,8 @@ CosmeticProp::CosmeticProp(Point3 at, short h, int addFlags, int ht, int r, char
     lumpName = lump;
     modelName = res;
     textureName = res2;
-    model = (int)lumpFindResource(lumpName, modelName);
-    texture = lumpFindResource(lumpName, textureName);
+    model = (_modelHeader *)lumpFindResource(lumpName, modelName);
+    texture = (_texture *)lumpFindResource(lumpName, textureName);
 }
 
 // A shot fired by `owner` (it is linked into the owner's list when there is one); 12 units wide.
@@ -227,8 +227,8 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
     c29 = ht;
     textureName = res2;
     this->animName = animName;
-    model = lumpFindResource(lumpName, modelName);
-    texture = (int)lumpFindResource(lumpName, textureName);
+    model = (_modelHeader *)lumpFindResource(lumpName, modelName);
+    texture = (_texture *)lumpFindResource(lumpName, textureName);
     int mode = 1;
     if (animFlags & 2)
         mode = 4;
@@ -413,17 +413,17 @@ void AnimatedMissile::msg_run()
     if (r == 0) {
     } else if (r == 2 && hitsObjects) {
         endFrame = 0;
-        addEffect(hitEffect(), pos);
+        addEffect(getCollisionEffect(), pos);
         if (hitSound)
-            soundPlaySound((_vagHeader *)hitSound, &pos, 1.0f, 1.0f, 0.0f);
+            soundPlaySound(hitSound, &pos, 1.0f, 1.0f, 0.0f);
     } else if (r == 1) {
         endFrame = 0;
         float t = worldFindStandHeight(world, pos, 0.0f);
         if (pos.z < t)
             pos.z = t;
-        addEffect(hitEffect(), pos);
+        addEffect(getCollisionEffect(), pos);
         if (hitSound)
-            soundPlaySound((_vagHeader *)hitSound, &pos, 1.0f, 1.0f, 0.0f);
+            soundPlaySound(hitSound, &pos, 1.0f, 1.0f, 0.0f);
     }
     if (voice)
         soundPan2D(voice, &pos, 1.0f);
@@ -1175,15 +1175,15 @@ void matTrans(Matrix34 *m, float x, float y, float z);
 // moved by the model's pivot (center); the halo works as for ItemProp when the prop glows.
 void PhProp::msg_draw()
 {
-    matrix.m[0] = body.orient[0];
-    matrix.m[1] = body.orient[3];
-    matrix.m[2] = body.orient[6];
-    matrix.m[3] = body.orient[1];
-    matrix.m[4] = body.orient[4];
-    matrix.m[5] = body.orient[7];
-    matrix.m[6] = body.orient[2];
-    matrix.m[7] = body.orient[5];
-    matrix.m[8] = body.orient[8];
+    matrix.m[0] = body.orient.m[0];
+    matrix.m[1] = body.orient.m[3];
+    matrix.m[2] = body.orient.m[6];
+    matrix.m[3] = body.orient.m[1];
+    matrix.m[4] = body.orient.m[4];
+    matrix.m[5] = body.orient.m[7];
+    matrix.m[6] = body.orient.m[2];
+    matrix.m[7] = body.orient.m[5];
+    matrix.m[8] = body.orient.m[8];
     matrix.m[9] = body.pos.x;
     matrix.m[10] = body.pos.y;
     matrix.m[11] = body.pos.z;
@@ -1231,7 +1231,6 @@ void PushPhysicsProp::msg_draw()
 int PushPhysicsProp::msg_save(char *buf)
 {
     char *start = buf;
-    float *b = (float *)this;
     *(float *)buf = halfSize;
     buf += 4;
     *(int *)buf = objectSaveAddToStringPool(lumpName);
@@ -1240,31 +1239,31 @@ int PushPhysicsProp::msg_save(char *buf)
     buf += 4;
     *(int *)buf = objectSaveAddToStringPool(textureName);
     buf += 4;
-    *(float *)buf = b[24];
+    *(float *)buf = body.pos.x;
     buf += 4;
-    *(float *)buf = b[25];
+    *(float *)buf = body.pos.y;
     buf += 4;
-    *(float *)buf = b[26];
+    *(float *)buf = body.pos.z;
     buf += 4;
-    *(float *)buf = b[27];
+    *(float *)buf = body.quat.x;
     buf += 4;
-    *(float *)buf = b[28];
+    *(float *)buf = body.quat.y;
     buf += 4;
-    *(float *)buf = b[29];
+    *(float *)buf = body.quat.z;
     buf += 4;
-    *(float *)buf = b[30];
+    *(float *)buf = body.quat.w;
     buf += 4;
-    *(float *)buf = b[31];
+    *(float *)buf = body.vel.x;
     buf += 4;
-    *(float *)buf = b[32];
+    *(float *)buf = body.vel.y;
     buf += 4;
-    *(float *)buf = b[33];
+    *(float *)buf = body.vel.z;
     buf += 4;
-    *(float *)buf = b[34];
+    *(float *)buf = body.angMom.x;
     buf += 4;
-    *(float *)buf = b[35];
+    *(float *)buf = body.angMom.y;
     buf += 4;
-    *(float *)buf = b[36];
+    *(float *)buf = body.angMom.z;
     buf += 4;
     return buf - start;
 }
@@ -1274,7 +1273,7 @@ int PushPhysicsProp::msg_save(char *buf)
 PushPhysicsProp::PushPhysicsProp(Point3 at, short h, char *lump, char *model, char *tex, float strength)
     : GameObject(at, 0, 0)
 {
-    _body *body = (_body *)&f50;
+    _body *b = &body;
     halfSize = strength;
     lumpName = lump;
     modelName = model;
@@ -1285,9 +1284,9 @@ PushPhysicsProp::PushPhysicsProp(Point3 at, short h, char *lump, char *model, ch
     height = halfSize + halfSize;
     radius = halfSize * 1.2f;
     floorHeight = 0;
-    bodyInit(body, 1.0f, 1.0f, height, height, height);
+    bodyInit(b, 1.0f, 1.0f, height, height, height);
     pos.z += halfSize;
-    body->pos = pos;
+    b->pos = pos;
     pos.z -= halfSize;
     objectAddToRunList(this);
     supportPos = pos;
@@ -1300,7 +1299,6 @@ PushPhysicsProp::PushPhysicsProp(Point3 at, short h, char *lump, char *model, ch
 int PushPhysicsProp::msg_load(char *buf)
 {
     char *start = buf;
-    float *b = (float *)this;
     buf += 4;
     halfSize = ((float *)buf)[-1];
     buf += 4;
@@ -1313,34 +1311,34 @@ int PushPhysicsProp::msg_load(char *buf)
     texture = (_texture *)lumpFindResource(lumpName, textureName);
     height = halfSize + halfSize;
     radius = halfSize * 1.2f;
-    bodyInit((_body *)&f50, 1.0f, 1.0f, height, height, height);
+    bodyInit(&body, 1.0f, 1.0f, height, height, height);
     buf += 4;
-    b[24] = ((float *)buf)[-1];
+    body.pos.x = ((float *)buf)[-1];
     buf += 4;
-    b[25] = ((float *)buf)[-1];
+    body.pos.y = ((float *)buf)[-1];
     buf += 4;
-    b[26] = ((float *)buf)[-1];
+    body.pos.z = ((float *)buf)[-1];
     buf += 4;
-    b[27] = ((float *)buf)[-1];
+    body.quat.x = ((float *)buf)[-1];
     buf += 4;
-    b[28] = ((float *)buf)[-1];
+    body.quat.y = ((float *)buf)[-1];
     buf += 4;
-    b[29] = ((float *)buf)[-1];
+    body.quat.z = ((float *)buf)[-1];
     buf += 4;
-    b[30] = ((float *)buf)[-1];
+    body.quat.w = ((float *)buf)[-1];
     buf += 4;
-    b[31] = ((float *)buf)[-1];
+    body.vel.x = ((float *)buf)[-1];
     buf += 4;
-    b[32] = ((float *)buf)[-1];
+    body.vel.y = ((float *)buf)[-1];
     buf += 4;
-    b[33] = ((float *)buf)[-1];
+    body.vel.z = ((float *)buf)[-1];
     buf += 4;
-    b[34] = ((float *)buf)[-1];
+    body.angMom.x = ((float *)buf)[-1];
     buf += 4;
-    b[35] = ((float *)buf)[-1];
+    body.angMom.y = ((float *)buf)[-1];
     buf += 4;
-    b[36] = ((float *)buf)[-1];
-    bodyUpdateMatrix((_body *)&f50);
+    body.angMom.z = ((float *)buf)[-1];
+    bodyUpdateMatrix(&body);
     return buf - start;
 }
 
@@ -1357,7 +1355,7 @@ void PhProp::initStuff(int c)
     }
     int minX, minY, minZ, maxX, maxY, maxZ;
     modelGetBoundingBox((_modelHeader *)model, parts, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
-    _body *b = (_body *)&body;
+    _body *b = &body;
     float x0 = minX * scale;
     float x1 = maxX * scale;
     float y0 = minY * scale;
@@ -1387,8 +1385,8 @@ void PhProp::initStuff(int c)
         } while (v);
         lastPart = n;
     }
-    matToQuaternion((Quat *)body.quat, &matrix);
-    quatNormalize((Quat *)body.quat);
+    matToQuaternion(&body.quat, &matrix);
+    quatNormalize(&body.quat);
     bodyUpdateMatrix(b);
     if (c & 0x800) {
         bounce = -0.1f;

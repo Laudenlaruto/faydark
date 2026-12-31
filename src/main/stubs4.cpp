@@ -1,267 +1,91 @@
 // Empty virtual-method defaults and one-field accessors (8-byte functions).
-#include "prop.h"
-class GameObject;
-class Model;
-class Creature;
+#include "gameobject.h"
+#include "gothtrap.h"
+#include "generator.h"
+#include "monsters.h"
+#include "player.h"
+#include "trap.h"
 
 extern char playedStinger;
 
-class RecallEffect {
-public:
-    void msg_run();
-    void msg_draw();
-};
 void RecallEffect::msg_run() {}
 void RecallEffect::msg_draw() {}
 
-class DummyDamager {
-public:
-    void msg_draw();
-};
 void DummyDamager::msg_draw() {}
 
-class FireEffect {
-public:
-    void msg_collision(GameObject *o);
-};
 void FireEffect::msg_collision(GameObject *o) {}
 
-class poisonGasSpell {
-public:
-    void msg_draw();
-};
 void poisonGasSpell::msg_draw() {}
 
-class FrostStormSpell {
-public:
-    void msg_draw();
-};
 void FrostStormSpell::msg_draw() {}
 
-class LavaMonster {
-public:
-    void loseBodyPart(int part);
-};
 void LavaMonster::loseBodyPart(int part) {}
 
-class Badger {
-public:
-    void msg_moveCollision(GameObject **o);
-};
 void Badger::msg_moveCollision(GameObject **o) {}
 
-class Critter {
-public:
-    int msg_load(char *buf);
-    int msg_save(char *buf);
-    void msg_hurt(float dmg, GameObject *src, int flags);
-    void *getModel();
-    char pad000[0x40C];
-    void *model;
-};
 int Critter::msg_load(char *buf) { return 0; }
 int Critter::msg_save(char *buf) { return 0; }
-void Critter::msg_hurt(float dmg, GameObject *src, int flags) {}
+void Critter::msg_hurt(float damage, GameObject *from, int kind) {}
 
-class Generator {
-public:
-    void msg_draw();
-    void *getModel();
-};
 void Generator::msg_draw() {}
-void *Generator::getModel() { return 0; }
+_modelHeader *Generator::getModel() { return 0; }
 
-class SeaMonster {
-public:
-    void msg_moveCollision(GameObject **o);
-};
 void SeaMonster::msg_moveCollision(GameObject **o) {}
 
-class FireFly {
-public:
-    void setState(int s);
-    void msg_moveCollision(GameObject **o);
-};
 void FireFly::setState(int s) {}
 void FireFly::msg_moveCollision(GameObject **o) {}
 
-class beetleProjectile {
-public:
-    void msg_draw();
-};
 void beetleProjectile::msg_draw() {}
 
-class DoorSwing {
-public:
-    void msg_presave();
-};
 void DoorSwing::msg_presave() {}
 
-class RollDoor {
-public:
-    void msg_presave();
-};
 void RollDoor::msg_presave() {}
 
-class WeaponRack {
-public:
-    void msg_poke(int who);
-};
 void WeaponRack::msg_poke(int who) {}
 
-class Weather {
-public:
-    void msg_run();
-};
 void Weather::msg_run() {}
 
-class Teleporter {
-public:
-    void msg_draw();
-    void setState(int s);
-    void setActiveChunks();
-};
 void Teleporter::msg_draw() {}
 void Teleporter::setState(int s) {}
 void Teleporter::setActiveChunks() {}
 
-class LostSoul {
-public:
-    void msg_draw();
-};
 void LostSoul::msg_draw() {}
 
-class Root {
-public:
-    void msg_draw();
-};
 void Root::msg_draw() {}
 
-class OniBall {
-public:
-    void msg_draw();
-};
 void OniBall::msg_draw() {}
 
-class UnholyAura {
-public:
-    void msg_draw();
-};
 void UnholyAura::msg_draw() {}
 
-class Trap {
-public:
-    void msg_draw();
-};
 void Trap::msg_draw() {}
 
-
-class GothTrap {
-public:
-    void msg_run();
-};
 void GothTrap::msg_run() {}
 
-class NPC {
-public:
-    static void specificSetup();
-    void msg_hurt(float dmg, GameObject *src, int flags);
-    void *getModel();
-    char pad000[0x420];
-    void *model;
-};
 void NPC::specificSetup() { playedStinger = 0; }
-void NPC::msg_hurt(float dmg, GameObject *src, int flags) {}
+void NPC::msg_hurt(float damage, GameObject *from, int kind) {}
 
-void PhProp::setOnFire(int f) { onFire = f; }
+void PhProp::setOnFire(int f) { burning = f; }
 
-class SpellBash {
-public:
-    int pad000[6];
-    int queueable;
-    int canQueue();
-};
-int SpellBash::canQueue() { return queueable; }
+int SpellBash::canQueue() { return hit; }
+int SpellShieldBash::canQueue() { return hit; }
 
-class SpellShieldBash {
-public:
-    int pad000[6];
-    int queueable;
-    int canQueue();
-};
-int SpellShieldBash::canQueue() { return queueable; }
-
-class AnimatedMissile {
-public:
-    void msg_draw();
-    void *getCollisionEffect();
-};
 void AnimatedMissile::msg_draw() {}
-void *AnimatedMissile::getCollisionEffect() { return 0; }
+int AnimatedMissile::getCollisionEffect() { return 0; }
 
-class Spell {
-public:
-    void draw();
-    int canQueue();
-};
 void Spell::draw() {}
 int Spell::canQueue() { return 0; }
 
-void *Critter::getModel() { return model; }
-void *NPC::getModel() { return model; }
+_modelHeader *Critter::getModel() { return model; }
+_modelHeader *NPC::getModel() { return model; }
 
-class Player {
-public:
-    void setActiveChunks();
-    void stun(int t);
-    void *getModel();
-    char pad000[0x534];
-    void *model;
-};
 void Player::setActiveChunks() {}
 void Player::stun(int t) {}
-void *Player::getModel() { return model; }
-
-class Creature {
-public:
-    void setState(int s);
-    void root(int t);
-    int getSkillRank(int s);
-    void *getModel();
-    char pad000[0x24];
-    struct Res {
-        char pad000[0xC];
-        void *model;
-    } *res;                     // 0x24
-    char pad028[0x23C - 0x28];
-    short state;
-    char pad23E[0x31A - 0x23E];
-    short rooted;
-};
-
-class GameObject {
-public:
-    char pad000[0x44];
-    unsigned int seed;          // 0x44
-    unsigned int eRand();
-    void msg_hurt(float dmg, GameObject *src, int flags);
-    void msg_trigger(int v);
-    void msg_run();
-    void msg_draw();
-    void msg_collision(GameObject *o);
-    void msg_route(int v);
-    int msg_load(char *buf);
-    int msg_save(char *buf);
-    void msg_moveCollision(GameObject **o);
-    int msg_getPokeName(unsigned short *buf, int n);
-    void msg_poke(int who);
-    void *getModel();
-};
+_modelHeader *Player::getModel() { return modelHeader; }
 
 void Creature::setState(int s) { state = s; }
-void Creature::root(int t) { rooted = t; }
+void Creature::root(int t) { stateTimer = t; }
 int Creature::getSkillRank(int s) { return 0; }
-void *Creature::getModel() { return res->model; }
+_modelHeader *Creature::getModel() { return (_modelHeader *)resources[1].anim; }
 
 unsigned int GameObject::eRand()
 {
@@ -269,7 +93,7 @@ unsigned int GameObject::eRand()
     return seed >> 16;
 }
 
-void GameObject::msg_hurt(float dmg, GameObject *src, int flags) {}
+void GameObject::msg_hurt(float damage, GameObject *from, int kind) {}
 void GameObject::msg_trigger(int v) {}
 void GameObject::msg_run() {}
 void GameObject::msg_draw() {}
@@ -280,4 +104,4 @@ int GameObject::msg_save(char *buf) { return 0; }
 void GameObject::msg_moveCollision(GameObject **o) {}
 int GameObject::msg_getPokeName(unsigned short *buf, int n) { return 0; }
 void GameObject::msg_poke(int who) {}
-void *GameObject::getModel() { return 0; }
+_modelHeader *GameObject::getModel() { return 0; }

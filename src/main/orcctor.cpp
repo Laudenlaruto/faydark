@@ -1,5 +1,4 @@
 // Orc's constructor (main/Orc), on its own.
-#define ORC_CTOR                // its declaration in monsters.h
 #include "monsters.h"
 #include "list.h"
 

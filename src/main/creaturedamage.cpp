@@ -1,5 +1,4 @@
 // Creature::newDamageHandler (main/Creature), on its own.
-#define EVERYFRAME              // creature.h: a few members more
 #include "net.h"
 #include "gameobject.h"
 #include "creature.h"

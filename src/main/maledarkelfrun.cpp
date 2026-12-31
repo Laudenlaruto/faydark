@@ -1,5 +1,4 @@
 // MaleDarkElf::msg_run (main/MaleDarkElf), on its own.
-#define MALEDARKELF_RUN         // its declaration in monsters.h
 #include "skillobjects.h"
 #include "monsters.h"
 #include "vec.h"
@@ -8,7 +7,6 @@ void *blockAlloc(int size);
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir, float scale);
 void floorAdd(Point3 pos, short heading, float size, int a, int b);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
-int iatan2(float y, float x);
 extern float worldDifficulty;
 extern Skill *skills[];
 
@@ -24,7 +22,7 @@ void MaleDarkElf::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.8f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0: {
         float home = homeRadius;

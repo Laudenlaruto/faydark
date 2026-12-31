@@ -1,5 +1,4 @@
 // NPC::msg_draw (main/NPC), on its own.
-#define NPC_DRAW                // its declaration in creature.h
 #include "gameobject.h"
 #include "creature.h"
 #include "math3d.h"

@@ -1,5 +1,6 @@
 // WaveMaker's constructor for levels (main/Prop), on its own.
 #include "gameobject.h"
+#include "line.h"
 #include "objectlists.h"
 #include "math3d.h"
 #include "vec.h"
@@ -8,7 +9,7 @@ void objectAddToRunList(GameObject *o);
 float worldFindHeight(_worldHeader *w, Point3 at, float radius);
 int worldCheckForWater(_worldHeader *w, Point3 at, float radius, float *height);
 int gameLineGet(char *name);
-GameLine *gameLineGetPtr(int line);
+Line *gameLineGetPtr(int line);
 extern "C" void *memset(void *, int, unsigned int);
 extern int splashInfoBits[];            // one bit for each wavelet: it hits a wall
 extern unsigned char range[];           // how many steps of 24 each wavelet runs before it meets the land, 0 when it never does
@@ -47,14 +48,14 @@ WaveMaker::WaveMaker(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     worldCheckForWater(world, start, 32.0f, &waterHeight);
     int i;
     for (i = 0; i < line->count; i++) {
-        cross(&side, line->points[i].normal, up);
+        cross(&side, line->points[i].bisect, up);
         side *= 1.0f / sqrtf(dot(side, side));
         waves[i].f00[0] = side.x;
         waves[i].f00[1] = side.y;
         waves[i].f00[2] = side.z;
-        waves[i].f00[3] = -line->points[i].normal.x;
-        waves[i].f00[4] = -line->points[i].normal.y;
-        waves[i].f00[5] = -line->points[i].normal.z;
+        waves[i].f00[3] = -line->points[i].bisect.x;
+        waves[i].f00[4] = -line->points[i].bisect.y;
+        waves[i].f00[5] = -line->points[i].bisect.z;
         waves[i].f00[6] = up.x;
         waves[i].f00[7] = up.y;
         waves[i].f00[8] = up.z;
@@ -62,11 +63,11 @@ WaveMaker::WaveMaker(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     int pieces = line->count - (line->closed == 0);
     memset(splashInfoBits, 0, 504);
     for (i = 0; i < pieces; i++) {
-        GameLinePoint *p = &line->points[i];
+        LinePoint *p = &line->points[i];
         from = p->pos;
         step = p->dir * 17.0f;
-        for (float t = 0.0f; t <= p->length; t += 17.0f) {
-            getWaveletMat(i, t / p->length, &m);
+        for (float t = 0.0f; t <= p->seg; t += 17.0f) {
+            getWaveletMat(i, t / p->seg, &m);
             matTransform(&way, &m, &front);
             way *= 24.0f;
             range[n] = 0;

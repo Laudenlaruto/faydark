@@ -50,8 +50,8 @@ int MC_NetPack(void)
     *(int *)dst = n;
     dst += 4;
     for (int i = 0; t->rec[i].name[0]; i++) {
-        *(PackRec *)dst = t->rec[i];
-        dst += sizeof(PackRec);
+        *(SavedLevel *)dst = t->rec[i];
+        dst += sizeof(SavedLevel);
         total += t->rec[i].size;
     }
     while ((dst - ramSlot) & 3)

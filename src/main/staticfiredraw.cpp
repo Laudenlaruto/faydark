@@ -1,5 +1,4 @@
 // StaticFire::msg_draw (main/StaticFire), on its own.
-#define STATICFIRE_DRAW         // its declaration in gameobject.h
 #include "gameobject.h"
 #include "creature.h"
 #include "vec.h"
@@ -11,12 +10,6 @@ extern _texture *haloTexture2, *haloTexture7, *haloTexture8;
 
 // From `a` to `b`, as far as `t` says.
 #define LERP(a, b, t) ((a) + ((b) - (a)) * (t))
-// One puff of its smoke; the numbers are sixteenths of a unit from the fire.
-struct Smokelet {
-    short x, y;
-    short age;                  // its height, and with that how old it is
-    short f06, f08;
-};
 
 // By the EE's own instructions, like minF in spellharmtouchrun.cpp: retail has the constant first.
 static inline float minF(float a, float b)
@@ -41,7 +34,7 @@ void StaticFire::msg_draw()
     if (gamePositionVisible(&pos, 941.0f) && f6E && f7C && !f6D)
         P_FaceSprite(pos + Point3(0.0f, 0.0f, 12.0f), 26.0f, (f60 * 59.0f + 12000.0f) * f64, 185, 104, 81, 110, haloTexture2, 0, 6);
     while (i != f78) {
-        Smokelet *s = &((Smokelet *)f4A4)[i];
+        Smokelet *s = &smokelets[i];
         Point3 at(pos.x + s->x * 0.0625f, pos.y + s->y * 0.0625f, pos.z + s->age * 0.0625f);
         if (gamePositionVisible(&at, 941.0f)) {
             float old = s->age * f5C;

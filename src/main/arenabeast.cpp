@@ -91,7 +91,7 @@ void Arenabeast::setState(int newState)
         break;
     case 10:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 6);
-        vfnC0();
+        death();
         break;
     }
     state = newState;

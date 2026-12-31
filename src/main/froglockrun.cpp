@@ -1,5 +1,4 @@
 // Froglock::msg_run (main/Froglock), on its own.
-#define FROGLOCK_RUN            // its declaration in monsters.h
 #include "skillobjects.h"
 #include "monsters.h"
 #include "vec.h"
@@ -24,7 +23,7 @@ void Froglock::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     move2(Point3(0.0f, 0.0f, 0.0f));
     if (((frameNm ^ frameSlot) & 7) == 0) {
         Point3 ahead(pos.x + icos(heading) * 130.0f, pos.y + isin(heading) * 130.0f, pos.z);

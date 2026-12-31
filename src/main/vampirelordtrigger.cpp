@@ -1,5 +1,4 @@
 // VampireLord::msg_trigger (main/VampireLord), on its own.
-#define VAMPIRELORD_RUN         // its declaration in creature.h
 #include "monsters.h"
 #include "animationstate.h"
 #include "list.h"

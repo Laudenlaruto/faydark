@@ -6,7 +6,7 @@ struct LevelSeed {              // 0x20 bytes
     char area[16];              // 0x00: "" ends the table
     char from[8];               // 0x10: the level it was entered from
     signed char rot;            // 0x18
-    int seed;                   // 0x1C
+    unsigned int seed;          // 0x1C
 };
 extern LevelSeed levelSeeds[128];
 

@@ -257,7 +257,7 @@ Rondo::Rondo(Point3 pos, short heading, char **tags) : Creature(pos, heading, ro
 }
 
 // Rondo's states: 0 idle (waits a while, then 5 when triggered), 1 wander, 5/9 triggered idle, 6/8 one-shot gestures,
-// 7 look at an enemy in the zone, 10 run vfnC0 and idle.
+// 7 look at an enemy in the zone, 10 run death and idle.
 void Rondo::setState(int newState)
 {
     if (setStateProcessing(&newState))
@@ -307,7 +307,7 @@ void Rondo::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
         break;
     case 10:
-        vfnC0();
+        death();
         animAddTransitionTo(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 6);
         break;
     default:
@@ -327,7 +327,7 @@ void Rondo::msg_run()
     objectActivationCheck(600);
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.3f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (bFarFromHome())

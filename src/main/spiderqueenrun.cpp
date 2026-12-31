@@ -1,6 +1,4 @@
 // SpiderQueen::msg_run (main/SpiderQueen), on its own.
-#define SPIDERQUEEN_RUN         // its declaration in the header
-#define WEB_USER                // the functions of Web that throw it
 #include "skillbase.h"
 #include "monsters.h"
 #include "web.h"
@@ -64,7 +62,7 @@ void SpiderQueen::msg_run()
     objectActivationCheck(1200);
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.0f);
-    vfn19b();
+    updateEnemy();
     web.run(Point3(pos.x, pos.y, pos.z + 10.0f), stunStart);
     web.draw(Point3(pos.x, pos.y, pos.z + 10.0f));
     switch (state) {

@@ -1,5 +1,4 @@
 // Ghoul::msg_run (main/Ghoul), on its own.
-#define GHOUL_RUN               // its declaration in monsters.h
 #include "monsters.h"
 #include "vec.h"
 
@@ -17,7 +16,7 @@ void Ghoul::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))

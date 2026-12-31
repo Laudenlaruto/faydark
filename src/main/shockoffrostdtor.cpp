@@ -6,13 +6,7 @@
 
 void lightDeactivate(Light *l);
 
-class ShockOfFrost : public Projectile {
-public:
-    ListHead f54;               // 0x54
-    Light light;                // 0x58
-    ~ShockOfFrost();
-};
-
+#include "shockoffrost.h"
 // Takes its light off the grid; the lists and the projectile go with it.
 ShockOfFrost::~ShockOfFrost()
 {

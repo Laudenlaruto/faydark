@@ -1,5 +1,4 @@
 // Creature::move2 (main/Creature), on its own.
-#define POINT2_CTOR             // the constructor of Point2 in creature.h
 #include "gameobject.h"
 #include "creature.h"
 #include "vec.h"

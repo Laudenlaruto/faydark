@@ -1,13 +1,6 @@
 // createByName (main/Prop), with the constructors of the unit that it has inlined.
 #define GAMEOBJECT_NEW
 void *blockAlloc(int size);
-#define MUMMYKING_RUN
-#define MUMMY_RUN
-#define BLACKWIDOW_CTOR         // constructors that the headers show only on demand
-#define ORC_CTOR
-#define SKELETON_CTOR
-#define WEBTRAP_CTOR
-#define ITEMPROP_CTOR
 #include "net.h"
 #include "gameobject.h"
 #include "animationstate.h"
@@ -38,79 +31,14 @@ char *objectFindTagString(char **tags, char *key, int index);
 extern "C" int strncmp(const char *, const char *, unsigned int);
 extern int coreClearColor;
 
-// Of these only the size and the constructor are needed here.
-class AntTrap : public GameObject {
-public:
-    char pad4C[0x1a0 - 0x4C];
-    AntTrap(char *name, Point3 at, short h, char **tags);
-};
-class EggSack : public GameObject {
-public:
-    char pad4C[0x448 - 0x4C];
-    EggSack(char *name, Point3 at, short h, char **tags);
-};
-class GothTrap : public GameObject {
-public:
-    char pad4C[0x1a0 - 0x4C];
-    GothTrap(char *name, Point3 at, short h, char **tags);
-};
-class HateHole : public GameObject {
-public:
-    char pad4C[0x1a0 - 0x4C];
-    HateHole(char *name, Point3 at, short h, char **tags);
-};
-class HateBridge : public GameObject {
-public:
-    char pad4C[0x1a0 - 0x4C];
-    HateBridge(char *name, Point3 at, short h, char **tags);
-};
-class HackDoor : public GameObject {
-public:
-    char pad4C[0x198 - 0x4C];
-    HackDoor(char *name, Point3 at, short h, char **tags);
-};
-class HateGate : public GameObject {
-public:
-    char pad4C[0x1b8 - 0x4C];
-    HateGate(char *name, Point3 at, short h, char **tags);
-};
-class HateInto : public GameObject {
-public:
-    char pad4C[0x1b8 - 0x4C];
-    HateInto(char *name, Point3 at, short h, char **tags);
-};
-#include "autoprop.h"
+#include "gothtrap.h"
+#include "soul.h"
+#include "trap.h"
+#include "catapult.h"
 
-class Soul : public GameObject {
-public:
-    char pad4C[0x3d8 - 0x4C];
-    Soul(Point3 at, short h, char **tags, Minion *minion);
-};
-class Trap : public GameObject {
-public:
-    char pad4C[0x50 - 0x4C];
-    Trap(Point3 at, short h, char **tags);
-};
-class Boat : public GameObject {
-public:
-    char pad4C[0x938 - 0x4C];
-    Boat(Point3 at, short h, char **tags);
-};
-class SkulBoat : public GameObject {
-public:
-    char pad4C[0x938 - 0x4C];
-    SkulBoat(Point3 at, short h, char **tags);
-};
-class LavaTractor : public GameObject {
-public:
-    char pad4C[0x940 - 0x4C];
-    LavaTractor(Point3 at, short h, char **tags);
-};
-class Catapult : public GameObject {
-public:
-    char pad4C[0xfc - 0x4C];
-    Catapult(Point3 at, short h, char **tags);
-};
+#include "autoprop.h"
+#include "boat.h"
+#include "lavatractor.h"
 
 CosmeticProp::CosmeticProp(Point3 at, short h) : GameObject(at, 0, 0)
 {
@@ -130,8 +58,8 @@ CosmeticProp::CosmeticProp(Point3 at, short h, int addFlags, int ht, int r, char
     lumpName = lump;
     modelName = res;
     textureName = res2;
-    model = (int)lumpFindResource(lumpName, modelName);
-    texture = lumpFindResource(lumpName, textureName);
+    model = (_modelHeader *)lumpFindResource(lumpName, modelName);
+    texture = (_texture *)lumpFindResource(lumpName, textureName);
 }
 
 CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h) : GameObject(at, 0, 0)
@@ -157,8 +85,8 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
     c29 = ht;
     textureName = res2;
     this->animName = animName;
-    model = lumpFindResource(lumpName, modelName);
-    texture = (int)lumpFindResource(lumpName, textureName);
+    model = (_modelHeader *)lumpFindResource(lumpName, modelName);
+    texture = (_texture *)lumpFindResource(lumpName, textureName);
     int mode = 1;
     if (animFlags & 2)
         mode = 4;

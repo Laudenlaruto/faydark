@@ -8,18 +8,6 @@ extern "C" int strcmp(const char *, const char *);
 extern "C" int strncmp(const char *, const char *, unsigned int);
 extern "C" char *strcpy(char *, const char *);
 
-namespace map {
-struct Icon {
-    float x, y;
-    void *picture;              // 0x08
-    int ladderUp;               // 0x0C
-    float size;                 // 0x10
-    char *value;                // 0x14
-    char *script;               // 0x18
-};
-extern Icon iconList[];
-}
-
 // Puts an icon on the map. The flat arrows are turned with the thing they stand for.
 int map::addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offset, char *halfSize, char *value, char *script)
 {
@@ -61,12 +49,12 @@ int map::addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offse
         } else {
             sprintf(name, "%s.tex", icon);
         }
-        iconList[iconListCount].x = pos->x;
-        iconList[iconListCount].y = pos->y;
-        iconList[iconListCount].x += dx;
-        iconList[iconListCount].y += dy;
-        iconList[iconListCount].picture = lumpFindResource("mapicons.lmp", name);
-        iconList[iconListCount].ladderUp = ladderUp;
+        iconList[iconListCount].pos.x = pos->x;
+        iconList[iconListCount].pos.y = pos->y;
+        iconList[iconListCount].pos.x += dx;
+        iconList[iconListCount].pos.y += dy;
+        iconList[iconListCount].picture = (_texture *)lumpFindResource("mapicons.lmp", name);
+        iconList[iconListCount].turns = ladderUp;
         iconList[iconListCount].size = half ? 0.65f : 1.0f;
         iconList[iconListCount].value = value;
         iconList[iconListCount].script = script;

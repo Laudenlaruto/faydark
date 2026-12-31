@@ -4,7 +4,6 @@
 #include "net.h"
 #include "vec.h"
 
-
 unsigned short *textGetString(char *name);
 
 

@@ -1,5 +1,4 @@
 // main/modelDrawHalo (model drawing and queries)
-#define POINT2_CTOR            // creature.h: Point2's constructor
 #define MODEL_DRAWING          // model.h
 #define PACKET_BUILDER         // Packet's member functions (light.h)
 #include "model.h"

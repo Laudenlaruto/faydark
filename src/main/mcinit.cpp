@@ -16,11 +16,7 @@ struct IconSys {                // icon.sys of a save (libmc's sceMcIconSys)
     char fnameDel[0x40];        // 0x184
     unsigned char reserved3[0x200];
 };
-struct ActLevel {
-    char *name;
-    int size;
-};
-
+#include "saveslot.h"
 extern int actLevelCount[];
 extern ActLevel *allActs[];
 extern int actCount;

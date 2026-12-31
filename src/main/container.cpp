@@ -1,6 +1,4 @@
 // Unit main/Container.
-#define PROPS_RUN               // gameobject.h: the run functions of these objects and their fields
-#define ROOT_RUN                // gameobject.h: Root::msg_run
 #include "gameobject.h"
 #include "trigger.h"
 #include "timer.h"
@@ -113,7 +111,6 @@ int DoorSecret::msg_load(char *buf)
     return buf - start;
 }
 
-
 // Loads whether it is lit (and how); a lit savepoint switches its light on and floats, and always rejoins the run list.
 int Savepoint::msg_load(char *buf)
 {
@@ -192,7 +189,7 @@ void CdEyeball::msg_draw()
 void CdEyeball::msg_run()
 {
     objectActivationCheck(0x258);
-    vfn19b();
+    updateEnemy();
     if (enemies.first)
         turnToFace(0, ((GameObject *)enemies.first->object)->pos);
     int cur = restHeading;
@@ -317,7 +314,6 @@ int DoorSwing::msg_load(char *buf)
     worldMoveDoor(world, door, p, (short)(angle * dir));
     return buf - start;
 }
-
 
 // Poked: drops the ready flag and, if it has a door, starts opening with the stone door sound.
 void RollDoor::msg_poke(int who)
@@ -468,7 +464,6 @@ void Teleporter::msg_run()
         P_AddParticle(&teleportParticle2, &p, &v, 0.0f);
     }
 }
-
 
 // Draws the crystal (with a shadow); once poked (litFrames counts the frames) the ambient light is raised and a pulsing halo
 // sprite is placed at its shadow point, where the crystal's light follows.
@@ -682,7 +677,6 @@ Counter::Counter(Point3 pos, char **tags) : GameObject(pos, 0, tags)
 {
     flags |= 3;
 }
-
 
 // An invisible blocker: its radius (24, or from the "radius" and "radius2" tags) and, if "standable", a floor of height 1;
 // a zero radius makes it hit nothing.
@@ -1096,7 +1090,6 @@ void WeaponRack::msg_draw()
     modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
 }
 
-
 // A rack with a weapon of about the value the level gives, or with arrows when none could be made.
 WeaponRack::WeaponRack(Point3 pos, int h, char **tags) : GameObject(pos, 0, tags)
 {
@@ -1113,7 +1106,6 @@ WeaponRack::WeaponRack(Point3 pos, int h, char **tags) : GameObject(pos, 0, tags
         weapon.quantity = 40;
     }
 }
-
 
 // A glowing ball of ice: a blue light that follows it, and the casting sound.
 IceBall::IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int n) : Projectile(pos, owner, 0),
@@ -1191,7 +1183,6 @@ Container::Container(Point3 pos, short h, char *lump, char *name0, char *name1, 
     inWater = worldCheckForWater(world, this->pos, 12.0f, 0);
 }
 
-
 // A burst of sparks with an orange light, thrown by a spell.
 Sparks::Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int a, int b, int c, int d)
     : Projectile(pos, owner, 0),
@@ -1233,7 +1224,6 @@ LostSoul::LostSoul(Point3 pos, Point3 dir, int h, _vagHeader *v, int a, int b)
         lightDeactivate(&light);
 }
 
-
 OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(pos, 0, 0)
 {
     radius = 0.0f;
@@ -1256,7 +1246,6 @@ OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(
     target.y = this->pos.y - 50.0f + (float)(int)(eRand() % 100);
     target.z = this->pos.z + (float)(int)(eRand() % 2000) + 36.0f;
 }
-
 
 // A spell's sparks hit an enemy of the caster once: a flash of light, a sound and an attack worth 0 with attribute 0x1F
 // carrying the spell's two values.
@@ -1449,7 +1438,6 @@ void FireTrail::msg_collision(GameObject *other)
 }
 
 extern ParticleDef fireTrailParticle, trackfireTrailParticle;
-
 
 static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
 

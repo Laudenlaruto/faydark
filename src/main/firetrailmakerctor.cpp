@@ -48,7 +48,6 @@ FireTrailMaker::FireTrailMaker(Point3 pos, short h, GameObject *a, GameObject *b
 
 float icos(int a);
 float isin(int a);
-int iatan2(float y, float x);
 // Steers toward the first object of f58 (at most 0x111 per frame, else heading += f64), moves along
 // the wobbling heading, drops a FireTrail every few frames and deletes itself at its end frame.
 void FireTrailMaker::msg_run()

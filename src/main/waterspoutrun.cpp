@@ -97,9 +97,9 @@ void WaterSpout::msg_run()
         at.z = pos.z - 56.0f;
         worldPerturbWater(world, at, 1043.0f, 24.0f);
     }
-    if ((signed char)f59 > 30) {
+    if ((signed char)drawn > 30) {
         objectRemoveFromRunList(this);
-        f58 = 0;
+        listed = 0;
     }
-    f59++;
+    drawn++;
 }

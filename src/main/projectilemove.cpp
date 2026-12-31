@@ -1,5 +1,4 @@
 // Projectile::move (main/Prop), on its own.
-#define POINT2_CTOR             // the constructor of Point2 in creature.h
 #include "gameobject.h"
 #include "vec.h"
 

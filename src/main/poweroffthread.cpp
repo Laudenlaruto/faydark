@@ -2,24 +2,7 @@
 #include "net.h"
 #include "resource.h"
 
-struct ThreadParam {
-    int status;
-    void (*func)(void *);
-    void *stack;
-    int stackSize;
-    void *gpReg;
-    int initPriority;
-    int currentPriority;
-    unsigned int attr;
-    unsigned int option;
-    int waitType;
-    int waitId;
-    int wakeupCount;
-};
-
-struct SemaParam {
-    int count, maxCount, initCount, numWaitThreads, attr, option;
-};
+#include "sdk.h"
 
 extern "C" {
 int WaitSema(int);
@@ -81,7 +64,7 @@ void PreparePowerOff()
     sid = CreateSema(&sp);
     tp.stackSize = 0x2000;
     tp.gpReg = &_gp;
-    tp.func = PowerOffThread;
+    tp.entry = PowerOffThread;
     tp.stack = stack_008D8E50;
     tp.initPriority = 1;
     tid = CreateThread(&tp);

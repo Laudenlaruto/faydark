@@ -23,7 +23,7 @@ extern "C" void *memset(void *dst, int c, unsigned int n);
 
 void MC_NetUnPack(void)
 {
-    PackRec recs[27];
+    SavedLevel recs[27];
     GameState states[1000];
     char *src = ramSlot + 0x70;
     src = gameCam->GetSaveFootPrint() + src;
@@ -55,14 +55,14 @@ void MC_NetUnPack(void)
     int n = *(int *)(src - 4);
     int total = 0;
     for (int i = 0; i < n; i++) {
-        recs[i] = ((PackRec *)src)[i];
+        recs[i] = ((SavedLevel *)src)[i];
         total += recs[i].size;
     }
-    src += n * sizeof(PackRec);
+    src += n * sizeof(SavedLevel);
     while ((int)src & 3)
         src++;
     MC_ByteCopyBack(D_00839AD8, src, total);
-    PackRec *rec = (PackRec *)D_00839850;
+    SavedLevel *rec = (SavedLevel *)D_00839850;
     memset(rec, 0, 0x288);
     for (int i = 0; i < n; i++)
         rec[i] = recs[i];

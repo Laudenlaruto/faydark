@@ -67,11 +67,11 @@ void drawWorldObject(_worldHeader *w, PolysetHeader *ps, int priority)
         if (!ps->dynLight) {
             for (int i = 0; i < 64; i++) {
                 WorldAnim *a = &worldAnimation[i];
-                if (!a->active) {
-                    animAdd((AnimationState *)a, obj->anim, 1);
-                    animRandomizeTime((AnimationState *)a);
+                if (!a->state.count) {
+                    animAdd(&a->state, obj->anim, 1);
+                    animRandomizeTime(&a->state);
                 }
-                if ((AnimationHeader *)((AnimationState *)a)->slots[0].anim == obj->anim) {
+                if ((AnimationHeader *)a->state.slots[0].anim == obj->anim) {
                     ps->dynLight = (unsigned)a;
                     break;
                 }

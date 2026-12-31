@@ -1,6 +1,5 @@
 // OniBall::msg_run (main/Container), on its own: how the compiler forms the addresses of pad and blockButton in it changed with what
 // stood ahead of it in container.cpp.
-#define PROPS_RUN               // the props' declarations in gameobject.h
 #include "gameobject.h"
 #include "light.h"
 #include "playergold.h"

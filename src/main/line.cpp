@@ -1,11 +1,9 @@
 // Unit main/Line: the "game lines" (polylines placed in the level editor).
 
+#define POINT2_DTOR             // point.h: Point2 goes by reference
 #include "math3d.h"
 #include "vec.h"
 #include "line.h"
-
-void *blockAlloc(int size);
-inline void *operator new(unsigned int size, void *place) throw() { return place; }
 
 extern "C" int strcasecmp(const char *, const char *);
 
@@ -65,7 +63,7 @@ void gameLineDelete(Line *line)
     gameLineCount--;
 }
 
-inline float sqrtf(float x) { return __builtin_sqrtf(x); }
+#include "sqrtf.h"
 inline float length(const Point3 &v) { return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); }
 inline float distance(const Point3 &a, const Point3 &b)
 {
@@ -166,12 +164,7 @@ extern _worldHeader *world;
 extern "C" char *strstr(const char *, const char *);
 extern "C" char *strchr(const char *, int);
 extern "C" int sscanf(const char *, const char *, ...);
-struct Point2 {
-    float x, y;
-    Point2() {}
-    Point2(float a, float b) : x(a), y(b) {}
-    ~Point2() {}
-};
+
 void matRot(Matrix33 *m, int axis, short angle);
 Point2 getMegatileCenter(Point2 p);
 Point2 getMegatileOriginalCenter(Point2 p);
@@ -262,13 +255,6 @@ Line::Line(Line *a, Line *b, int skip)
     }
     initializeMe();
 }
-
-struct gameLineCollisionPacket {
-    Line *line;                         // 0x00
-    LinePoint *point;                   // 0x04: the point the segment starts at
-    Point3 pos;                         // 0x08: where the ray crosses it
-    int pad14;
-};
 
 // Writes where the ray from `b` to `a` crosses the lines that can be collided with, at most `max` places; how many.
 int gameLineRayCollision(Point3 *a, Point3 *b, gameLineCollisionPacket *out, int max)

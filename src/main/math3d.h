@@ -3,18 +3,7 @@
 #define MATH3D_H
 
 #include "item.h"
-
-struct Matrix33 {
-    float m[9];
-};
-
-// Rotation (nine floats, row by row) followed by the translation; also declared in creature.h.
-#ifndef MATRIX34_DEFINED
-#define MATRIX34_DEFINED
-struct Matrix34 {
-    float m[12];
-};
-#endif
+#include "matrixstruct.h"
 
 struct Matrix44 {
     float m[16];

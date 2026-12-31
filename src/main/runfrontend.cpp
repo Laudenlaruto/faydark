@@ -485,7 +485,7 @@ void runFrontEnd(void)
             if (sel) {
                 menu_00484BA4 = menuNetClientServer;
                 menuNm_00484BA0 = 2;
-                memset(&netGameLaunchInfo, 0, 0x148);
+                memset(&netGameLaunchInfo, 0, sizeof(netGameLaunchInfo));
             } else {
                 menu_00484BA4 = playerMenu;
                 menuNm_00484BA0 = 20;
@@ -733,7 +733,7 @@ void frontEndStartInNetMenu(void)
     isNetGame = 1;
     menuNm_00484BA0 = 2;
     menu_00484BA4 = menuNetClientServer;
-    memset(&netGameLaunchInfo, 0, 0x148);
+    memset(&netGameLaunchInfo, 0, sizeof(netGameLaunchInfo));
 }
 
 // Starts the front end: the main menu (or the one of the load browser after a failed memory card mode), the credits when
@@ -816,17 +816,6 @@ char *textureLockCacheBuffer(void);
 void textureReleaseCacheBuffer(void);
 // frontendRunControllerConfig is in controllerconfig.cpp.
 
-struct GameTitle {              // netGameLaunchInfo, with the names of the texts net.h has as padding
-    char flags;                 // 0x00
-    char pad001[6];
-    char title[0x80];           // 0x07: the level's name, and the difficulty
-    char hostName[0x40];        // 0x87
-    char hostRace[0x40];        // 0xC7
-    char pad107[0x20];
-    char hostLevel;             // 0x127
-};
-#define GAME_TITLE (*(GameTitle *)&netGameLaunchInfo)
-
 // Fills the strings the launch screen shows about the game being started (the level's name, the
 // host's character name and race, the difficulty in brackets after the level, each cut to the width of the screen with "...")
 // into netGameLaunchInfo, from the character chosen on this machine (the player select entry when joining, the memory card's
@@ -838,36 +827,36 @@ void setSRSInfo(void)
     char name[0x100];
     int info0 = 1, difficulty = 1;
     PlayerGold g;
-    sprintf(GAME_TITLE.title, "Kelethin");
-    if (GAME_TITLE.flags & 2) {
-        strcpy(GAME_TITLE.hostName, (char *)playerSelectInfo);
-        strcpy(GAME_TITLE.hostRace, raceStrings[(signed char)((char *)playerSelectInfo)[0x20]]);
-        GAME_TITLE.hostLevel = 1;
+    sprintf(netGameLaunchInfo.title, "Kelethin");
+    if (netGameLaunchInfo.flags & 2) {
+        strcpy(netGameLaunchInfo.hostName, (char *)playerSelectInfo);
+        strcpy(netGameLaunchInfo.hostRace, raceStrings[(signed char)((char *)playerSelectInfo)[0x20]]);
+        netGameLaunchInfo.hostLevel = 1;
     } else {
-        if (GAME_TITLE.flags & 4) {
+        if (netGameLaunchInfo.flags & 4) {
             MC_ByteCopy(&g, MC_GetTempPlayerStorage(0), 0x5DB0);
             difficulty = gameDifficulty;
         } else {
             MC_ByteCopy(&g, MC_GetRamPlayerPtr(0), 0x5DB0);
             MC_GetNetGameInfo(&info0, &difficulty, name);
-            sprintf(GAME_TITLE.title, "%s", name);
+            sprintf(netGameLaunchInfo.title, "%s", name);
         }
-        strcpy(GAME_TITLE.hostName, g.name);
-        strcpy(GAME_TITLE.hostRace, raceStrings[g.texIndex]);
-        GAME_TITLE.hostLevel = g.level;
+        strcpy(netGameLaunchInfo.hostName, g.name);
+        strcpy(netGameLaunchInfo.hostRace, raceStrings[g.texIndex]);
+        netGameLaunchInfo.hostLevel = g.level;
     }
     if (difficulty >= 2) {
         char text[0x80];
         sprintf(text, "(%s)", difficulty == 2 ? "Courageous" : "Champion");
-        strcat(text, GAME_TITLE.title);
-        strcpy(GAME_TITLE.title, text);
+        strcat(text, netGameLaunchInfo.title);
+        strcpy(netGameLaunchInfo.title, text);
     }
-    if (strlen(GAME_TITLE.title) >= 0x17) {
-        GAME_TITLE.title[0x16] = 0;
-        strcat(GAME_TITLE.title, "...");
+    if (strlen(netGameLaunchInfo.title) >= 0x17) {
+        netGameLaunchInfo.title[0x16] = 0;
+        strcat(netGameLaunchInfo.title, "...");
     }
-    if (strlen(GAME_TITLE.hostName) >= 10) {
-        GAME_TITLE.hostName[9] = 0;
-        strcat(GAME_TITLE.hostName, "...");
+    if (strlen(netGameLaunchInfo.hostName) >= 10) {
+        netGameLaunchInfo.hostName[9] = 0;
+        strcat(netGameLaunchInfo.hostName, "...");
     }
 }

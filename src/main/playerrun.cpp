@@ -1,5 +1,4 @@
 // main/Player's msg_run, in a file of its own: it names parts of the classes that player.cpp does not use.
-#define PLAYER_MOVE
 #define PLAYER_RUN
 #include "spells.h"
 #include "net.h"
@@ -16,7 +15,6 @@ extern "C" char *strstr(const char *s, const char *sub);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 extern "C" float sqrtf(float);
 extern "C" float powf(float, float);
-int iatan2(float y, float x);
 float icos(int a);
 extern int playersAlive[4];
 int netPlayerIsLocal(int player);

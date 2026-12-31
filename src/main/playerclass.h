@@ -3,6 +3,10 @@
 #ifndef PLAYERCLASS_H
 #define PLAYERCLASS_H
 
+#ifdef TYPEINFO_UNIT             // typeinfo1.cpp and the like: see there
+#pragma interface
+#endif
+
 #include "creature.h"
 #include "light.h"
 
@@ -100,6 +104,8 @@ public:
     GameObject *clone();
     void stun(int duration);                            // 0xD0 in the table
     int getSkillRank(int skill);                        // 0xE0: the rank of a skill of the character
+    void setActiveChunks();                             // 0xC8: empty
+    _modelHeader *getModel();                           // 0x80
 
     Player(Point3 pos, short heading, int slot, int extra);
     void castNewStyle(spellStruct *spell);

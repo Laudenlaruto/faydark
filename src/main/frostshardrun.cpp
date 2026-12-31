@@ -11,16 +11,7 @@ extern ParticleDef shockoffrostParticle2;
 void *blockAlloc(int n);
 int soundPlaySequence(struct AnimationHeader *h, Point3 at, float volume);
 
-class FrostShard : public Projectile {
-public:
-    char pad54[0x5C - 0x54];
-    int f5C;
-    Point3 vel;                 // 0x60
-    int stop;                   // 0x6C
-    int f70;
-    void msg_run();
-};
-
+#include "frostshard.h"
 // Flies on, throwing ice sparks; when it stops it plays a shatter sound and sprays ice chunks.
 void FrostShard::msg_run()
 {
@@ -41,10 +32,10 @@ void FrostShard::msg_run()
         v *= 16.000006f;
         P_AddParticle(&shockoffrostParticle2, &p, &v, 0.0f);
     }
-    f5C -= 2000;
+    tilt -= 2000;
     int r = move(vel);
     if (r & 2) {
-        if (f70)
+        if (hit)
             stop = 0;
     }
     if (r & 1)

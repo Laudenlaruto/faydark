@@ -4,16 +4,10 @@
 
 #include "list.h"
 #include "item.h"              // Point3
-
-struct AnimationHeader;
+#include "animationstate.h"
 
 struct SequenceSlot {           // 0x4C bytes: an animation whose sounds are playing
-    char pad00[4];
-    char active;                // 0x04
-    char pad05;
-    short f06;
-    AnimationHeader *anim;      // 0x08
-    char pad0C[0x1C];
+    AnimationState state;       // 0x00: the animation whose events are the sounds; a count of 0 = a free slot
     ListHead owner;             // 0x28
     Point3 pos;                 // 0x2C
     unsigned short id;          // 0x38

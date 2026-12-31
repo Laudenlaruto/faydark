@@ -1,5 +1,4 @@
 // OniBall::msg_collision (unit main/Chest), on its own.
-#define PROPS_RUN               // the props' declarations in gameobject.h
 #include "gameobject.h"
 #include "playerclass.h"
 #include "skill.h"

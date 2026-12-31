@@ -2,7 +2,6 @@
 #include "gameobject.h"
 #include "skill.h"
 
-
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillFrostStorm::initRamps()
 {
@@ -36,8 +35,6 @@ void SkillFrostStorm::initRamps()
 }
 
 #include "vec.h"
-
-void *blockAlloc(int size);
 
 float icos(int a);
 float isin(int a);

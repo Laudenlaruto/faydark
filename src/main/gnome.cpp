@@ -89,7 +89,7 @@ void Gnome::setState(int newState)
         break;
     case 10:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 6);
-        vfnC0();
+        death();
         break;
     }
     state = newState;
@@ -151,7 +151,7 @@ void GnomeNavigator::setState(int newState)
         break;
     case 10:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 6);
-        vfnC0();
+        death();
         break;
     case 9:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
@@ -214,7 +214,7 @@ void GnomeNavigator::msg_run()
         return;
     creatureAdvanceAnimation(1.0f);
     slideBack(1.0f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (flags64 & 0xC00000) {
@@ -260,7 +260,7 @@ void Gnome::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(1.0f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (!f3C4 && enemyInZone(300.0f, 0x7FFF))

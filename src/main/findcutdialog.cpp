@@ -46,18 +46,7 @@ static inline float maxF(float a, float b)
     return r;
 }
 
-// The characters of the game; only what executeAction reads.
-class NPC : public Creature {
-public:
-    char pad[0x3C0 - sizeof(Creature)];
-    char lumpName[0x20];        // 0x3C0: the lump its model and animations are in
-};
-
-// An entry of a GameObject's resource list.
-struct ResEntry {
-    char *name;
-    void *data;
-};
+#include "gameobject.h"
 
 GameObject *objectFindObject(char *name);
 AnimationHeader *objectFindAnimation(GameObject *o, char *name);
@@ -269,11 +258,11 @@ void executeAction(Action *a)
             AnimationHeader *h = 0;
             if (a->args[2] != 0xBADFEED) {
                 int n = a->args[0];
-                for (ResEntry *e = (ResEntry *)obj->resources; e->name && n >= 0; e++) {
-                    if (!strstr(e->name, ".anm"))
+                for (GameObject::resourceMap *e = obj->resources; e->id && n >= 0; e++) {
+                    if (!strstr(e->id, ".anm"))
                         continue;
                     if (n == 0) {
-                        h = (AnimationHeader *)e->data;
+                        h = (AnimationHeader *)e->anim;
                         break;
                     }
                     n--;
@@ -283,7 +272,7 @@ void executeAction(Action *a)
                 if (typeid(*obj) == typeid(NPC))
                     from = ((NPC *)obj)->lumpName;
                 else
-                    from = *(char **)obj->resources;
+                    from = obj->resources->id;
                 void *lump = lumpLoad(from);
                 int n = 0;
                 LumpEntry *e;

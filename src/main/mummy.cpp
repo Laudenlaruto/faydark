@@ -347,7 +347,7 @@ void Mummy::setState(int newState)
                 animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 37].anim, 0.3f, 0x806);
         }
         dropWeapon();
-        vfnC0();
+        death();
         break;
     }
     state = newState;

@@ -1,5 +1,4 @@
 // GroundPoundEffect::msg_run (main/SkillGroundPound), on its own.
-#define GROUNDPOUNDEFFECT_RUN   // its declaration in gameobject.h
 #include "skillbase.h"
 #include "gameobject.h"
 #include "creature.h"

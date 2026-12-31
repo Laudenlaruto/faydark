@@ -1,5 +1,4 @@
 // Arenabeast::msg_run (main/Arenabeast), on its own.
-#define ARENABEAST_RUN          // its declaration in monsters.h
 #include "monsters.h"
 #include "vec.h"
 
@@ -16,7 +15,7 @@ void Arenabeast::msg_run()
     objectActivationCheck(600);
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.0f);
-    vfn19b();
+    updateEnemy();
     move2(Point3(0.0f, 0.0f, 0.0f));
     switch (state) {
     case 0:

@@ -10,15 +10,12 @@ void objectAddToRunList(GameObject *o);
 
 Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, soulResourceMap, 10.0f, tags)
 {
-    ListHead *link = (ListHead *)&owner;
-    link->first = 0;
     c28 = 0x1E;
     radius = 15.0f;
     createdFrame = frameNm;
     charmTimer = -1;
     flags64 |= 0x200080000LL;
     flags64 |= 0x4800000;
-    f3C4 = 0;
     moveSpeed = 0;
     turnSpeed = 1.2f;
     damageTaken = 0;
@@ -34,7 +31,7 @@ Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, 
     animInitState(&animation);
     if (minion) {
         flags |= 9;
-        listOnewayLink(link, (ListHead *)minion, minion);
+        listOnewayLink(&owner, (ListHead *)minion, minion);
         animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
     } else if (strcasecmp(levelName + 0x51, "airhub") == 0) {
         animAdd(&animation, (AnimationHeader *)resources[6].anim, 1);
@@ -79,9 +76,9 @@ void matRot(Matrix34 *m, int axis, short angle);
 // Carried by a minion it is drawn on the minion's attachment point; in state 0x11 it is drawn turned over.
 void Soul::msg_draw()
 {
-    if (owner) {
+    if (owner.first) {
         Matrix34 m1, m2;
-        owner->minion->getSoulAttachMatrix(&m1);
+        ((Minion *)owner.first->object)->getSoulAttachMatrix(&m1);
         modelGetAttachmentMatrix((_modelHeader *)resources[3].anim, &animation, 0, &m2, 1.0f);
         matInvert(&m2, &m2);
         matMul(&m1, &m2, &m1);
@@ -154,7 +151,7 @@ void Soul::setState(int newState)
         newState = 0x18;
     if (setStateProcessing(&newState))
         return;
-    if (owner) {
+    if (owner.first) {
         if ((unsigned)(newState - 0x10) >= 7) {
             newState = state;
             return;
@@ -209,13 +206,13 @@ void Soul::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.1f, 6);
         f100 = stunStart + 0xB4;
         flags |= 0x4000;
-        vfnC0();
+        death();
         break;
     case 16:
         animAddOneShot(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0.1f, 8);
         break;
     case 17: {
-        ListHead *link = (ListHead *)&owner;
+        ListHead *link = &owner;
         listDestroy(link);
         link->first = 0;
         f100 = stunStart + 0xF0;
@@ -242,9 +239,9 @@ void Soul::setState(int newState)
             Point3 p;
             float f;
             modelGetShadowPos(getModel(), &animation, Point3(0.0f, 0.0f, 0.0f), -0x4000, i, &p, &f, 0, speedScale);
-            if (owner) {
+            if (owner.first) {
                 Matrix34 m1, m2;
-                owner->minion->getSoulAttachMatrix(&m1);
+                ((Minion *)owner.first->object)->getSoulAttachMatrix(&m1);
                 modelGetAttachmentMatrix((_modelHeader *)resources[3].anim, &animation, 0, &m2, 1.0f);
                 matInvert(&m2, &m2);
                 matMul(&m1, &m2, &m1);

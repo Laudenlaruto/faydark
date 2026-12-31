@@ -1,5 +1,4 @@
 // Ant::msg_run (main/Ant), on its own.
-#define ANT_RUN                 // its declaration in monsters.h
 #include "skillbase.h"
 #include "monsters.h"
 #include "insphere.h"
@@ -48,7 +47,7 @@ void Ant::msg_run()
         slideBack(0.0f);
     else
         slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))

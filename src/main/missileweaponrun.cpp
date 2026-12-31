@@ -1,5 +1,4 @@
 // MissileWeapon::msg_run (main/GameObject), on its own.
-#define MISSILEWEAPON_RUN       // its declaration and the types of two fields in gameobject.h
 #include "gameobject.h"
 #include "creature.h"
 #include "light.h"

@@ -17,15 +17,7 @@ int MCA_Busy()
     return commandQueueEmpty() == 0;
 }
 
-struct queueCmd {
-    int cmd;
-    int a;
-    int b;
-    int c;
-};
-
-extern queueCmd commandQueue[256];
-extern int queueStart;
+#include "mcacmd.h"
 extern int MCA_Result;
 extern int MCA_Port;
 extern int MCA_Slot;

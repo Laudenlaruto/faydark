@@ -180,7 +180,6 @@ int Goblin::msg_load(char *buf)
     return buf - start;
 }
 
-int iatan2(float y, float x);
 
 // Unless it is busy with a state change: another goblin calling an alert (kind 0) sends a goblin still idle or wandering
 // (state 0 or 1) to where; with its shield up (f3E0), a goblin walking or running (state 3 or 5) turns to fight (state 15)
@@ -388,7 +387,7 @@ void Goblin::setState(int newState)
             if (f3CC == 4 && eRand() < 0x1770)
                 item::dropItem(pos, "arrows");
         }
-        vfnC0();
+        death();
         break;
     }
     }
@@ -552,7 +551,6 @@ void Goblin::initType(bool flag)
     }
 }
 
-
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 extern ParticleDef iceballParticle1;
 // Draft (167/284 aligned, size 0x444 vs 0x470; retail keeps more values live across the calls, e.g. &pos in a saved
@@ -592,5 +590,4 @@ void SnowballSpell::msg_run()
         delete this;
     }
 }
-
 

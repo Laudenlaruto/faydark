@@ -5,29 +5,10 @@
 #include "megatileinst.h"
 #include "swap.h"
 
-struct WaterPolysetData {
-    short up, down;             // 0x00: the water squares next to it, or -1
-    short left, right;          // 0x04
-    int count;                  // 0x08
-    int pad0C;
-    short top[32];              // 0x10
-    short bottom[32];           // 0x50
-};
-
-// The pieces of edging: for each of 33 shapes the entries of the world it takes, and its collision parts.
-struct EdgingGeneral {
-    struct List {
-        short *list;
-        int count;
-    };
-    short x, y;                 // 0x000: where the pieces were built
-    short page;                 // 0x004: the first of its four texture pages
-    short cornerX, cornerY;     // 0x006: where the big corner was built
-    short page2;                // 0x00A: four more, or 0
-    List entries[33];           // 0x00C
-    List parts[33];             // 0x114
-    int tile;                   // 0x21C: the tile whose map pictures it uses
-};
+#define WATER_COUNT
+#include "waterpolyset.h"
+#include "megatileroot.h"
+#include "kdtree.h"
 
 // A cell of the automap.
 struct MapTile {
@@ -35,74 +16,6 @@ struct MapTile {
     unsigned char shape : 3;
     unsigned char turn : 4;
     unsigned char seen : 4;
-};
-
-struct MegatileItem {           // 0xCC bytes
-    char pad00[0x86];
-    short mapTiles;             // 0x86: index of its 6 by 6 map pictures
-    char pad88[0xCC - 0x88];
-};
-
-struct MegatileBank {           // the tiles of one kind, 0x0C bytes
-    char *name;                 // 0x00
-    MegatileInst *insts;        // 0x04
-    int count;                  // 0x08
-};
-
-struct MegatileRoot {
-    char pad000[0x1C];
-    int nBanks;                 // 0x1C
-    MegatileBank *banks;        // 0x20
-    int nItems;                 // 0x24
-    MegatileItem *items;        // 0x28
-    char pad02C[4];
-    short theme;                // 0x30: 0 none, 1 plain edging, 2 with big corners, 3 with niches
-    short outline;              // 0x32: 1 = the outline of the level is traced for the lava
-    EdgingGeneral *edging;      // 0x34
-    char pad038[0x2F8 - 0x38];
-    struct {
-        int kind;               // 0x2F8: 1 = one tile of the listed ones is replaced by a special one
-        int count;              // 0x2FC
-        char *tiles[4];         // 0x300: names of the tiles that can be replaced
-    } special;                  // 0x2F8
-};
-
-// What a megatile holds (the MegatileTile of megatileinst.h, as the generator reads it).
-struct TileLight {              // 0x1C bytes: an emitter
-    int polyset;                // 0x00
-    int f04;
-    int x, y, z;                // 0x08
-    short dx, dy;               // 0x14
-    unsigned short part;        // 0x18
-    short f1A;
-};
-struct TileData {
-    unsigned short *polysets;   // 0x00: numbers of the world's entries
-    short nPolysets;            // 0x04
-    short nParts;               // 0x06
-    unsigned short *parts;      // 0x08
-    unsigned char cells[4][4];  // 0x0C: the cells it covers
-    float x, y;                 // 0x1C: where it was built
-    char pad24[0x56 - 0x24];
-    unsigned char width;        // 0x56
-    unsigned char height;       // 0x57
-    unsigned char exitCount;    // 0x58
-    char f59;
-    unsigned char f5A;
-    char f5B;
-    unsigned char f5C;
-    char pad5D[0x84 - 0x5D];
-    struct {
-        short f0;
-        short mapTiles;         // 0x86: index of its 6 by 6 map pictures
-    } map[4][4];
-    short fC4;
-    short nLights;              // 0xC6
-    TileLight *lights;          // 0xC8
-};
-
-struct mgkdbbox {
-    char pad00[0x18];
 };
 
 // The generator's work space, behind the MGGlobals in the texture cache buffer.
@@ -126,13 +39,6 @@ struct Work {
     short treeWork[1];                  // 0x38BB58
 };
 
-struct LevelSeed {              // 0x20 bytes
-    char level[16];             // 0x00
-    char variant[8];            // 0x10
-    signed char rot;            // 0x18
-    unsigned int seed;          // 0x1C
-};
-
 struct InstMapCell {
     MapTile *picture;           // 0x0: the 6 by 6 map pictures of the cell
     int rot;                    // 0x4
@@ -142,16 +48,8 @@ struct MapBounds {
     int x0, y0, x1, y1, w, h;
 };
 
-struct TileInfo {               // 0x0A bytes
-    unsigned char f0, f1;
-    signed char orient;         // 0x2: -1 = unused
-    char height, width;         // 0x3: turned
-    char tileHeight, tileWidth; // 0x5
-    char x, y, z;               // 0x7
-};
 
 extern MGGlobals *mgg;
-extern MegatileRoot *mgrg;
 extern unsigned int eRandState;
 extern int edgeoffsx[32];
 extern int edgeoffsy[32];
@@ -395,7 +293,7 @@ void makeLayer(int (*big)[216], char (*edges)[216], EdgingGeneral *eg, int &nPol
                     ((WorldEntry *)&polysets[nPolysets])->page *= 4;
                     nPolysets++;
                     edges[col][row] |= 0x16;
-                    copyPicture(row, col, &pictures[mgrg->items[eg->tile].mapTiles][edgingoffsetsy[set]][edgingoffsetsx[set]], 0);
+                    copyPicture(row, col, &pictures[mgrg->items[eg->tile].map[0][0].mapTiles][edgingoffsetsy[set]][edgingoffsetsx[set]], 0);
                 }
                 for (int i = 0; i < eg->parts[set].count; i++) {
                     if (nParts == 0x2000)
@@ -436,7 +334,6 @@ extern unsigned int megatileSeed;
 extern int megatileRot;
 extern int runs;
 extern int memruns;
-extern LevelSeed levelSeeds[128];
 extern char levelName[];
 extern short texmap[];
 extern short texmapstart;
@@ -455,7 +352,6 @@ extern const int mt_dx[4];
 extern const int mt_dy[4];
 extern float mt_ebx[256];
 extern float mt_eby[256];
-extern TileInfo mt_tiledata[32];
 extern char *mt_dyndat;
 extern int megatile_ramkmax;
 namespace map {
@@ -513,8 +409,8 @@ static inline void dumpSeeds(void)
 {
     char line[100];
     scePrintf("BEGIN SEED LIST\n");
-    for (int i = 0; i < 128 && strlen(levelSeeds[i].level); i++) {
-        sprintf(line, "%20s:%-5s %08x %d\n", levelSeeds[i].level, levelSeeds[i].variant, levelSeeds[i].seed, levelSeeds[i].rot);
+    for (int i = 0; i < 128 && strlen(levelSeeds[i].area); i++) {
+        sprintf(line, "%20s:%-5s %08x %d\n", levelSeeds[i].area, levelSeeds[i].from, levelSeeds[i].seed, levelSeeds[i].rot);
         scePrintf("%s", line);
     }
     scePrintf("END SEED LIST\n");
@@ -583,9 +479,9 @@ void megatileGenerate(_worldHeader *world)
     dumpSeeds();
 
     for (i = 0; i < 128; i++) {
-        if (strcmp(levelSeeds[i].level, LEVEL) == 0 && strcmp(levelSeeds[i].variant, VARIANT) == 0)
+        if (strcmp(levelSeeds[i].area, LEVEL) == 0 && strcmp(levelSeeds[i].from, VARIANT) == 0)
             break;
-        if (strlen(levelSeeds[i].level) == 0)
+        if (strlen(levelSeeds[i].area) == 0)
             break;
     }
     unsigned int *seedAt;
@@ -597,7 +493,7 @@ void megatileGenerate(_worldHeader *world)
         canRetry = 1;
         megatileSeed = seed;
         megatileRot = -1;
-    } else if (strcmp(levelSeeds[i].level, LEVEL) == 0) {
+    } else if (strcmp(levelSeeds[i].area, LEVEL) == 0) {
         seedAt = 0;
         canRetry = 0;
         eRandState = levelSeeds[i].seed;
@@ -606,8 +502,8 @@ void megatileGenerate(_worldHeader *world)
         megatileRot = LEVEL_ROT;
         megatileSeed = levelSeeds[i].seed;
     } else {
-        strcpy(levelSeeds[i].level, LEVEL);
-        strcpy(levelSeeds[i].variant, VARIANT);
+        strcpy(levelSeeds[i].area, LEVEL);
+        strcpy(levelSeeds[i].from, VARIANT);
         if (lastSeed)
             eRandState = lastSeed;
         canRetry = 1;
@@ -687,8 +583,8 @@ void megatileGenerate(_worldHeader *world)
             }
         }
         int exit;
-        if (((TileData *)inst->tile)->exitCount)
-            exit = (int)(((TileData *)inst->tile)->exitCount * eRandFloat());
+        if (inst->tile->exitCount)
+            exit = (int)(inst->tile->exitCount * eRandFloat());
         else
             exit = -1;
         MGInst *first = mgg->createNewInstance(inst, 0, 0, 0, 0, 0.0f, 0, exit, 0);
@@ -710,7 +606,7 @@ void megatileGenerate(_worldHeader *world)
     CHECK_STACK(1116);
 
     // one of the listed tiles becomes a special one
-    switch (mgrg->special.kind) {
+    switch (mgrg->extra.mode) {
     case 0:
         break;
     case 1: {
@@ -718,11 +614,11 @@ void megatileGenerate(_worldHeader *world)
         int n = 0;
         for (i = 0; i < 32; i++) {
             if (mgg->used[i]) {
-                for (l = 0; l < mgrg->special.count; l++) {
-                    if (strcmp(mgrg->special.tiles[l], (char *)mgg->inst[i].mega->rot) == 0)
+                for (l = 0; l < mgrg->extra.count; l++) {
+                    if (strcmp((char *)mgrg->extra.list[l], mgg->inst[i].mega->name) == 0)
                         break;
                 }
-                if (l != mgrg->special.count) {
+                if (l != mgrg->extra.count) {
                     n++;
                     if (eRandFloat() < 1 / n)
                         best = i;
@@ -778,10 +674,10 @@ void megatileGenerate(_worldHeader *world)
             int (*from)[4] = one;
             int (*to)[4] = other;
             int orient = mgg->inst[i].mega->orient;
-            TileData *tile = (TileData *)mgg->inst[i].mega->tile;
+            Megatile *tile = mgg->inst[i].mega->tile;
             for (k = 0; k < tile->width; k++) {
                 for (l = 0; l < tile->height; l++) {
-                    if (tile->cells[k][l]) {
+                    if (tile->solid[k][l]) {
                         n = (int)floor(tile->x * (1.0f / 30.0f) * (1.0f / 6.0f) + 0.5) + k;
                         n += ((int)floor(tile->y * (1.0f / 30.0f) * (1.0f / 6.0f) + 0.5) + l) * 100;
                         from[k][l] = ((n + 5050) << 2) + orient;
@@ -852,18 +748,18 @@ void megatileGenerate(_worldHeader *world)
                     break;
                 case 1:
                     swap(cx, cy);
-                    cy = ((TileData *)inst->mega->tile)->height - cy - 1;
+                    cy = inst->mega->tile->height - cy - 1;
                     break;
                 case 2:
-                    cx = ((TileData *)inst->mega->tile)->width - cx - 1;
-                    cy = ((TileData *)inst->mega->tile)->height - cy - 1;
+                    cx = inst->mega->tile->width - cx - 1;
+                    cy = inst->mega->tile->height - cy - 1;
                     break;
                 case 3:
                     swap(cx, cy);
-                    cx = ((TileData *)inst->mega->tile)->width - cx - 1;
+                    cx = inst->mega->tile->width - cx - 1;
                     break;
                 }
-                instmap[y][x].picture = pictures[((TileData *)inst->mega->tile)->map[cy][cx].mapTiles][0];
+                instmap[y][x].picture = pictures[inst->mega->tile->map[cy][cx].mapTiles][0];
                 instmap[y][x].rot = inst->mega->orient;
             } else {
                 instmap[y][x].picture = zeroTile[0];
@@ -876,7 +772,7 @@ void megatileGenerate(_worldHeader *world)
     // the contents of the tiles
     for (i = 0; i < 32; i++) {
         if (mgg->used[i]) {
-            TileData *tile = (TileData *)mgg->inst[i].mega->tile;
+            Megatile *tile = mgg->inst[i].mega->tile;
             int firstPolyset = nPolysets;
             for (j = 0; j < tile->nPolysets; j++) {
                 if (nPolysets == 0x5000)
@@ -1115,7 +1011,7 @@ void megatileGenerate(_worldHeader *world)
                     if (eRand() & 1)
                         set += 16;
                     edges[i][j] |= 0x17;
-                    copyPicture(j, i, &pictures[mgrg->items[eg->tile].mapTiles][edgingoffsetsy[set]][edgingoffsetsx[set]], rot);
+                    copyPicture(j, i, &pictures[mgrg->items[eg->tile].map[0][0].mapTiles][edgingoffsetsy[set]][edgingoffsetsx[set]], rot);
                     for (k = 0; k < eg->entries[set].count; k++) {
                         if (nPolysets == 0x5000)
                             FAIL();
@@ -1241,33 +1137,33 @@ void megatileGenerate(_worldHeader *world)
 
     // the neighbours of the water squares
     for (i = 0; i < nWater; i++) {
-        water[i].left = -1;
-        water[i].right = -1;
         water[i].up = -1;
         water[i].down = -1;
+        water[i].left = -1;
+        water[i].right = -1;
     }
     for (i = 0; i < cellsX; i++) {
         for (j = 0; j < cellsY; j++) {
             if (edges[i][j] & 8) {
                 WaterPolysetData *d = &water[(int)polysets[big[i][j]].emitter];
                 if (i != 0)
-                    d->left = atLeastNone(big[i - 1][j]);
-                else
-                    d->left = -1;
-                if (j != 0)
-                    d->up = atLeastNone(big[i][j - 1]);
+                    d->up = atLeastNone(big[i - 1][j]);
                 else
                     d->up = -1;
-                if (i != cellsX - 1)
-                    d->right = atLeastNone(big[i + 1][j]);
+                if (j != 0)
+                    d->left = atLeastNone(big[i][j - 1]);
                 else
-                    d->right = -1;
-                if (j != cellsY - 1)
-                    d->down = atLeastNone(big[i][j + 1]);
+                    d->left = -1;
+                if (i != cellsX - 1)
+                    d->down = atLeastNone(big[i + 1][j]);
                 else
                     d->down = -1;
-                bool waterOnly = (d->left == -1 || polysets[d->left].lightFlags & 0x80) && (d->right == -1 || polysets[d->right].lightFlags & 0x80) &&
-                                 (d->up == -1 || polysets[d->up].lightFlags & 0x80) && (d->down == -1 || polysets[d->down].lightFlags & 0x80);     // not used
+                if (j != cellsY - 1)
+                    d->right = atLeastNone(big[i][j + 1]);
+                else
+                    d->right = -1;
+                bool waterOnly = (d->up == -1 || polysets[d->up].lightFlags & 0x80) && (d->down == -1 || polysets[d->down].lightFlags & 0x80) &&
+                                 (d->left == -1 || polysets[d->left].lightFlags & 0x80) && (d->right == -1 || polysets[d->right].lightFlags & 0x80);     // not used
             }
         }
     }
@@ -1397,13 +1293,13 @@ void megatileGenerate(_worldHeader *world)
         int n = 0;
         for (int k = 0; k < 32; k++) {
             if (mgg->used[k]) {
-                mt_tiledata[n].f0 = ((TileData *)mgg->inst[k].mega->tile)->f5A;
-                mt_tiledata[n].f1 = ((TileData *)mgg->inst[k].mega->tile)->f5C;
+                mt_tiledata[n].cellX = mgg->inst[k].mega->tile->f5A;
+                mt_tiledata[n].cellY = mgg->inst[k].mega->tile->f5C;
                 mt_tiledata[n].orient = mgg->inst[k].mega->orient;
                 mt_tiledata[n].height = mgg->inst[k].mega->getHeight();
-                mt_tiledata[n].tileHeight = ((TileData *)mgg->inst[k].mega->tile)->height;
+                mt_tiledata[n].tileHeight = mgg->inst[k].mega->tile->height;
                 mt_tiledata[n].width = mgg->inst[k].mega->getWidth();
-                mt_tiledata[n].tileWidth = ((TileData *)mgg->inst[k].mega->tile)->width;
+                mt_tiledata[n].tileWidth = mgg->inst[k].mega->tile->width;
                 mt_tiledata[n].x = mgg->inst[k].x;
                 mt_tiledata[n].y = mgg->inst[k].y;
                 mt_tiledata[n].z = mgg->inst[k].a;

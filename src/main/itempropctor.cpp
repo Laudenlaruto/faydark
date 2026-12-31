@@ -1,5 +1,4 @@
 // ItemProp's constructor for levels (main/Prop), on its own; that of Prop stands expanded in it.
-#define ITEMPROP_CTOR           // the constructor for levels in gameobject.h
 #include "gameobject.h"
 #include "resource.h"
 

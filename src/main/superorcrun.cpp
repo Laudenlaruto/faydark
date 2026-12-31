@@ -1,5 +1,4 @@
 // SuperOrc::msg_run (main/Orc), on its own.
-#define SUPERORC_RUN            // its declaration in monsters.h
 #include "monsters.h"
 #include "animationstate.h"
 #include "vec.h"
@@ -48,7 +47,7 @@ void SuperOrc::msg_run()
         slideBack(0.4f);
         move2(Point3(0.0f, 0.0f, 0.0f));
     }
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))

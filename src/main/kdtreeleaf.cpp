@@ -4,16 +4,7 @@
 #include "light.h"
 #include "swap.h"
 
-// A k-d tree bounding box: low and high bound for each axis.
-struct mgkdbbox {
-    union Axis {
-        struct {
-            int lo, hi;
-        };
-        int v[2];
-    } axis[3];
-};
-
+#include "kdtree.h"
 extern short *kdtree;
 extern int curw;
 extern int deathproblem;        // set when something went out of range

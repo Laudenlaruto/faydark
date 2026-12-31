@@ -1,5 +1,4 @@
 // Unit main/FireBomblet.
-#define FIREBOMBLET_CPP      // gameobject.h declares three functions only here: for every file, they change Rondo::msg_run (tools/fragile.py)
 #include "gameobject.h"
 #include "light.h"
 #include "item.h"
@@ -87,7 +86,7 @@ FireBomblet::FireBomblet(Point3 target, short heading, char *owner, Point3 pos, 
 {
     c28 = 12;
     radius = 12.0f;
-    scorchCount = (int)owner;
+    scorchCount = owner;
     flags = 0x4001;
     if (!vel) {
         thrown = 0;

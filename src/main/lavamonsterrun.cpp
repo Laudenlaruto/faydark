@@ -1,5 +1,4 @@
 // LavaMonster::msg_run (main/LavaMonster), on its own.
-#define LAVAMONSTER_RUN         // its declaration in monsters.h
 #include "monsters.h"
 #include "lavamonster.h"
 #include "insphere.h"
@@ -37,7 +36,7 @@ void LavaMonster::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.2f);
-    vfn19b();
+    updateEnemy();
     move2(Point3(0.0f, 0.0f, 0.0f));
     switch (state) {
     case 13:

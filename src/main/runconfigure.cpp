@@ -447,15 +447,15 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         int badSaves = 0;
         int badFiles = 0;
         for (i = 0; i < MCA_Result; i++) {
-            if (strcmp(configFileName, MCA_DirContents[i].name) == 0 && MCA_DirContents[i].size != 0xFC) {
+            if (strcmp(configFileName, MCA_DirContents[i].name) == 0 && MCA_DirContents[i].fileSizeByte != 0xFC) {
                 badFiles = 1;
-            } else if (strcmp("icon.sys", MCA_DirContents[i].name) == 0 && MCA_DirContents[i].size != 964) {
+            } else if (strcmp("icon.sys", MCA_DirContents[i].name) == 0 && MCA_DirContents[i].fileSizeByte != 964) {
                 badFiles = 1;
                 break;
-            } else if (strcmp("icon.ico", MCA_DirContents[i].name) == 0 && MCA_DirContents[i].size != 0x1F6E0) {
+            } else if (strcmp("icon.ico", MCA_DirContents[i].name) == 0 && MCA_DirContents[i].fileSizeByte != 0x1F6E0) {
                 if (!MC_Debug)
                     badFiles = 1;
-            } else if (strstr(MCA_DirContents[i].name, "slot") && MCA_DirContents[i].size != 0xB29C8) {
+            } else if (strstr(MCA_DirContents[i].name, "slot") && MCA_DirContents[i].fileSizeByte != 0xB29C8) {
                 slotsCorrupted[i] = 1;
                 badSaves = 1;
             }

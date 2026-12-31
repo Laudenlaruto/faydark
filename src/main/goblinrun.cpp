@@ -1,5 +1,4 @@
 // Goblin::msg_run (main/Goblin), on its own.
-#define GOBLIN_RUN              // its declaration in monsters.h
 #include "monsters.h"
 #include "skillobjects.h"
 #include "vec.h"
@@ -34,7 +33,7 @@ void Goblin::msg_run()
     int adv = creatureAdvanceAnimation(1.0f);
     if (state != 8)
         slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (f3CC == 4 && enemyInZone2(0.0f, 300.0f, heading, 0x7FFF, 0.0f, 1))

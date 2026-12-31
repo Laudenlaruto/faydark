@@ -1,16 +1,6 @@
 // map::readMap (main/map), on its own.
 #include "map.h"
 
-namespace map {
-// Two bytes a tile, 216 tiles a row: the second byte's high nibble is how much of the tile has been seen.
-struct Tile {
-    unsigned char kind;
-    unsigned char low : 4;
-    unsigned char seen : 4;             // how much of the tile has been seen
-};
-extern Tile maptiles[216][216];
-}
-
 // Takes the seen parts of the map from the save: every second tile of every second row, two of them to a byte. Those between are the mean of their
 // neighbours, and the last tile of a row and the last row are like the one before.
 void map::readMap(unsigned char *in)

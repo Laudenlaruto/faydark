@@ -279,7 +279,7 @@ float distanceToPlane2(Point3 *a, Point2 *n, Point3 *p)
 }
 
 // The angle of the direction (x, y), 65536 to a full turn.
-int iatan2(float y, float x)
+short iatan2(float y, float x)
 {
     Point3 unused;              // retail's frame has room for one more local that nothing uses: addiu sp,sp,-32 at 0x15a198
     return (short)(int)(atan2f(y, x) * 10430.378f);

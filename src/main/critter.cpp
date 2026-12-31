@@ -442,7 +442,7 @@ void Critter::msg_run()
         break;
     case 10:
         objectRemoveFromRunList(this);
-        vfnC0();
+        death();
         break;
     case 13:
         if (((frameNm ^ frameSlot) & 0xF) == 0) {

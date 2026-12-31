@@ -2,18 +2,6 @@
 #include "map.h"
 #include "gameobject.h"
 
-namespace map {
-// Two bytes a tile, 216 tiles a row: the second byte's high nibble is how much of the tile has been seen.
-struct Tile {
-    unsigned char kind;
-    unsigned char low : 4;
-    unsigned char seen : 4;             // how much of the tile has been seen
-};
-extern Tile maptiles[216][216];
-}
-
-extern "C" float sqrtf(float);
-
 #define NEAREST(v) ((int)((v) >= 0.0f ? (v) + 0.5f : (v) - 0.5f))
 
 // The players see the map round `at`, eight tiles far, weaker towards the edge.

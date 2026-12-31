@@ -128,7 +128,6 @@ void WoodElfSoldier::drawArrow()
     }
 }
 
-
 // The shot: without a dialogScript tag it hides the quiver chunk and looses an arrow from its chest along its heading.
 void WoodElfSoldier::msg_trigger(int id)
 {
@@ -290,8 +289,6 @@ void WoodElfSoldier::dropItem(int item)
         activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
     }
 }
-
-
 
 // The soldier's states: standing (0), wandering (1), walking (2), chasing (3), fleeing (7), the attacks (5, 6, 14, 15),
 // the flinches (8, 13), idle (9) and death (10).
@@ -455,7 +452,7 @@ void WoodElfSoldier::setState(int newState)
             dropItem(1);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[38].anim, 0.3f, 6);
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.6f, 0.25f, 0);
-        vfnC0();
+        death();
         break;
     }
     state = newState;

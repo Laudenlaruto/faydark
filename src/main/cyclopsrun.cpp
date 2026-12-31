@@ -1,5 +1,4 @@
 // Cyclops::msg_run (main/Cyclops), on its own.
-#define CYCLOPS_RUN             // its declaration in monsters.h
 #include "monsters.h"
 #include "web.h"
 #include "vec.h"
@@ -30,7 +29,7 @@ void Cyclops::msg_run()
         generateDust(at);
     }
     slideBack(0.2f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))

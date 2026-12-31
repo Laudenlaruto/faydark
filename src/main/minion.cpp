@@ -182,7 +182,7 @@ void Minion::setState(int newState)
         animAddTransitionTo(&animation, MINION_RES(18), 0.3f, 6);
         if (f3C0.first)
             MINION_OWNER()->setState(0x17);
-        vfnC0();
+        death();
         break;
     default:
         newState = 0;

@@ -2,14 +2,6 @@
 #include "map.h"
 #include "world.h"
 
-namespace map {
-// Two bytes a tile, 216 tiles a row: the second byte's high nibble is how much of the tile has been seen.
-struct Tile {
-    unsigned char kind, seen;
-};
-extern Tile maptiles[216][216];
-}
-
 extern "C" void *memcpy(void *, const void *, unsigned int);
 
 // The map as it lies in the level: where it is, how large, and its tiles row by row.

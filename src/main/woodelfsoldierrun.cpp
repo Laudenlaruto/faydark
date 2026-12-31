@@ -1,5 +1,4 @@
 // WoodElfSoldier::msg_run (main/WoodElfSoldier), on its own.
-#define WOODELFSOLDIER_RUN      // its declaration in monsters.h
 #include "monsters.h"
 #include "vec.h"
 
@@ -20,7 +19,7 @@ void WoodElfSoldier::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.2f);
-    vfn19b();
+    updateEnemy();
     moveArrow();
     switch (state) {
     case 0:

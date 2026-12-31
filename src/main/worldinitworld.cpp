@@ -1,6 +1,5 @@
 // Unit main/worldInitWorld: world setup and queries.
 #define WORLD_DOOR_ANGLE_UNION
-#define POINT2_CTOR
 #define PACKET_BUILDER
 #include "prop.h"
 #include "texture.h"
@@ -11,7 +10,6 @@
 #include "trigger.h"        // map::earlyInit
 #include "objectlists.h"    // worldClipMotion
 inline int minInt(int a, int b) { return a < b ? a : b; }
-
 
 extern float farClip;
 void worldSetFrustum(float, float, float, float);
@@ -40,11 +38,9 @@ static inline unsigned short rand16()
     return eRandState >> 16;
 }
 
-
 extern short texmapstart;          // first cell of the level's grid of texture pages
 extern short texmapend;
 extern short texmap[0xC80];         // texture page of each grid cell (100 cells per row)
-
 
 void texLoadAlwaysLoadedPages();
 
@@ -85,12 +81,7 @@ extern int collisionFrame;          // bumped by each query: marks the parts alr
 
 extern "C" float ceilf(float);
 
-// A water polyset: the entries of its four neighbours (-1 for none) and its patch.
-struct WaterPolysetData {
-    short neighbor[4];              // 0x00: the left, right, previous and next polyset
-    WaterPatch *patch;              // 0x08
-};
-
+#include "waterpolyset.h"
 extern "C" void waterStep(short *height, short *velocity, char *bits);      // retail's static helper: one step of the water
 
 extern ParticleDef rainSplashParticle asm("rainSplashParticle_006EBAF0");   // retail data without a name yet
@@ -188,7 +179,7 @@ static inline void vecScale(Point3 &r, const Point3 &a, float s)
 // A plane's normal times a vector.
 static inline float planeDot(const FrustumPlane &p, const Point3 &v)
 {
-    return p.a * v.x + p.b * v.y + p.c * v.z;
+    return p.normal.x * v.x + p.normal.y * v.y + p.normal.z * v.z;
 }
 
 // Exact, but held back: the two minima are the min.s helper (inline assembly); retail has the constant first (0x176ed4). `unit` is never
@@ -483,7 +474,7 @@ int worldInitWorld(_worldHeader *w)
         megatile_ramkmax = 0x3C00;
     nmParticleEmitterRecs = 0;
     for (int i = 0; i < 16; i++) {
-        lightDeactivate((Light *)DynamicLightArray[i].light);
+        lightDeactivate(&DynamicLightArray[i].light);
         DynamicLightArray[i].owner = 0;
         DynamicLightArray[i].lastUsed = 0;
     }
@@ -1287,33 +1278,33 @@ void worldTransformFrustum(Matrix34 *cam)
         }
     }
     for (i = 0; i < 6; i++) {
-        worldFrustum[i].a = vf[i].x * cam->m[0] + vf[i].y * cam->m[1] + vf[i].z * cam->m[2];
-        worldFrustum[i].b = vf[i].x * cam->m[3] + vf[i].y * cam->m[4] + vf[i].z * cam->m[5];
-        worldFrustum[i].c = vf[i].x * cam->m[6] + vf[i].y * cam->m[7] + vf[i].z * cam->m[8];
-        worldFrustum[i].d = -planeDot(worldFrustum[i], o);
+        worldFrustum[i].normal.x = vf[i].x * cam->m[0] + vf[i].y * cam->m[1] + vf[i].z * cam->m[2];
+        worldFrustum[i].normal.y = vf[i].x * cam->m[3] + vf[i].y * cam->m[4] + vf[i].z * cam->m[5];
+        worldFrustum[i].normal.z = vf[i].x * cam->m[6] + vf[i].y * cam->m[7] + vf[i].z * cam->m[8];
+        worldFrustum[i].distance = -planeDot(worldFrustum[i], o);
     }
     vf[0] = saved0;
     vf[1] = saved1;
-    worldFrustum[4].d += farClip;
-    worldFrustum[5].d -= 18.0f;
+    worldFrustum[4].distance += farClip;
+    worldFrustum[5].distance -= 18.0f;
     for (i = 0; i < 6; i++) {
-        frustumNormalSign[i][0] = worldFrustum[i].a > 0.0f;
-        frustumNormalSign[i][1] = worldFrustum[i].b > 0.0f;
-        frustumNormalSign[i][2] = worldFrustum[i].c > 0.0f;
+        frustumNormalSign[i][0] = worldFrustum[i].normal.x > 0.0f;
+        frustumNormalSign[i][1] = worldFrustum[i].normal.y > 0.0f;
+        frustumNormalSign[i][2] = worldFrustum[i].normal.z > 0.0f;
     }
     Point3 *cv = clipViewFrustum;
     for (i = 0; i < 6; i++) {
-        worldClipFrustum[i].a = cv[i].x * cam->m[0] + cv[i].y * cam->m[1] + cv[i].z * cam->m[2];
-        worldClipFrustum[i].b = cv[i].x * cam->m[3] + cv[i].y * cam->m[4] + cv[i].z * cam->m[5];
-        worldClipFrustum[i].c = cv[i].x * cam->m[6] + cv[i].y * cam->m[7] + cv[i].z * cam->m[8];
-        worldClipFrustum[i].d = -planeDot(worldClipFrustum[i], o);
+        worldClipFrustum[i].normal.x = cv[i].x * cam->m[0] + cv[i].y * cam->m[1] + cv[i].z * cam->m[2];
+        worldClipFrustum[i].normal.y = cv[i].x * cam->m[3] + cv[i].y * cam->m[4] + cv[i].z * cam->m[5];
+        worldClipFrustum[i].normal.z = cv[i].x * cam->m[6] + cv[i].y * cam->m[7] + cv[i].z * cam->m[8];
+        worldClipFrustum[i].distance = -planeDot(worldClipFrustum[i], o);
     }
-    worldClipFrustum[4].d += farClip;
-    worldClipFrustum[5].d -= 18.0f;
+    worldClipFrustum[4].distance += farClip;
+    worldClipFrustum[5].distance -= 18.0f;
     for (i = 0; i < 6; i++) {
-        clipFrustumNormalSign[i][0] = worldClipFrustum[i].a > 0.0f;
-        clipFrustumNormalSign[i][1] = worldClipFrustum[i].b > 0.0f;
-        clipFrustumNormalSign[i][2] = worldClipFrustum[i].c > 0.0f;
+        clipFrustumNormalSign[i][0] = worldClipFrustum[i].normal.x > 0.0f;
+        clipFrustumNormalSign[i][1] = worldClipFrustum[i].normal.y > 0.0f;
+        clipFrustumNormalSign[i][2] = worldClipFrustum[i].normal.z > 0.0f;
     }
 }
 
@@ -1327,15 +1318,15 @@ int worldClipCubeToFrustum(float (*box)[2], int mask)
     for (int i = 0; i < 6; i++, s += 3, pl++) {
         if ((mask >> i) & 1)
             continue;
-        float pd = pl->d;
+        float pd = pl->distance;
         float d = pd;
-        d += pl->a * box[0][s[-2]];
-        d += pl->b * box[1][s[-1]];
-        d += pl->c * box[2][s[0]];
+        d += pl->normal.x * box[0][s[-2]];
+        d += pl->normal.y * box[1][s[-1]];
+        d += pl->normal.z * box[2][s[0]];
         float e = pd;
-        e += pl->a * box[0][s[-2] ^ 1];
-        e += pl->b * box[1][s[-1] ^ 1];
-        e += pl->c * box[2][s[0] ^ 1];
+        e += pl->normal.x * box[0][s[-2] ^ 1];
+        e += pl->normal.y * box[1][s[-1] ^ 1];
+        e += pl->normal.z * box[2][s[0] ^ 1];
         if (d < 0.0f)
             return 0;
         if (e >= 0.0f)
@@ -1350,10 +1341,10 @@ int worldClipCubeToClipFrustum(float (*box)[2], int mask)
     for (int i = 0; i < 6; i++) {
         if ((mask >> i) & 1)
             continue;
-        float e = worldClipFrustum[i].d;
-        e += worldClipFrustum[i].a * box[0][clipFrustumNormalSign[i][0] ^ 1];
-        e += worldClipFrustum[i].b * box[1][clipFrustumNormalSign[i][1] ^ 1];
-        e += worldClipFrustum[i].c * box[2][clipFrustumNormalSign[i][2] ^ 1];
+        float e = worldClipFrustum[i].distance;
+        e += worldClipFrustum[i].normal.x * box[0][clipFrustumNormalSign[i][0] ^ 1];
+        e += worldClipFrustum[i].normal.y * box[1][clipFrustumNormalSign[i][1] ^ 1];
+        e += worldClipFrustum[i].normal.z * box[2][clipFrustumNormalSign[i][2] ^ 1];
         if (e >= 0.0f)
             mask |= 1 << i;
     }
@@ -1368,7 +1359,7 @@ int worldClipCubeToFrustumOnce(float (*box)[2])
     signed char *s = base + 2;
     FrustumPlane *pl = worldFrustum;
     for (int i = 0; i < 6; i++) {
-        float d = pl->d + pl->a * box[0][s[-2]] + pl->b * box[1][s[-1]] + pl->c * box[2][s[0]];
+        float d = pl->distance + pl->normal.x * box[0][s[-2]] + pl->normal.y * box[1][s[-1]] + pl->normal.z * box[2][s[0]];
         pl++;
         s += 3;
         if (d < 0.0f)
@@ -1478,8 +1469,8 @@ void worldRunWater(_worldHeader *w)
         if (!waterPatch[i].owner)
             continue;
         WaterPolysetData *d = (WaterPolysetData *)waterPatch[i].owner->data;
-        if (d->neighbor[0] != -1) {
-            WorldEntry *e = &waterPatch[i].world->entries[d->neighbor[0]];
+        if (d->left != -1) {
+            WorldEntry *e = &waterPatch[i].world->entries[d->left];
             WaterPatch *n = e->data->patch;
             if (n) {
                 short *mine = waterPatch[i].tile[0].height;
@@ -1496,8 +1487,8 @@ void worldRunWater(_worldHeader *w)
                     hisV[k * 32 + 31] = mineV[k * 32 + 1];
             }
         }
-        if (d->neighbor[2] != -1) {
-            WorldEntry *e = &waterPatch[i].world->entries[d->neighbor[2]];
+        if (d->up != -1) {
+            WorldEntry *e = &waterPatch[i].world->entries[d->up];
             WaterPatch *n = e->data->patch;
             if (n) {
                 short *mine = waterPatch[i].tile[0].height;
@@ -1525,23 +1516,23 @@ static inline short heightAt(WaterPatch *p, int y, int x) { return p->tile[y].he
 void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
 {
     WaterPatch *left = 0;
-    if (ps->neighbor[0] != -1) {
-        WorldEntry *e = &w->entries[ps->neighbor[0]];
+    if (ps->left != -1) {
+        WorldEntry *e = &w->entries[ps->left];
         left = e->data->patch;
     }
     WaterPatch *right = 0;
-    if (ps->neighbor[1] != -1) {
-        WorldEntry *e = &w->entries[ps->neighbor[1]];
+    if (ps->right != -1) {
+        WorldEntry *e = &w->entries[ps->right];
         right = e->data->patch;
     }
     WaterPatch *prev = 0;
-    if (ps->neighbor[2] != -1) {
-        WorldEntry *e = &w->entries[ps->neighbor[2]];
+    if (ps->up != -1) {
+        WorldEntry *e = &w->entries[ps->up];
         prev = e->data->patch;
     }
     WaterPatch *next = 0;
-    if (ps->neighbor[3] != -1) {
-        WorldEntry *e = &w->entries[ps->neighbor[3]];
+    if (ps->down != -1) {
+        WorldEntry *e = &w->entries[ps->down];
         next = e->data->patch;
     }
     WaterPatch *p = ps->patch;
@@ -1810,10 +1801,10 @@ void worldDrawWorld(_worldHeader *w)
         Packet other;
         for (int i = 0; i < 64; i++) {
             WorldAnim *a = &worldAnimation[i];
-            if (!a->active)
+            if (!a->state.count)
                 break;
             Point3 v(0.0f, 0.0f, 0.0f);
-            animAdvanceAnimationTime((AnimationState *)a, 1.0f, &v, 0, 0);
+            animAdvanceAnimationTime(&a->state, 1.0f, &v, 0, 0);
         }
     }
     PrecacheNode stack[16];
@@ -2275,10 +2266,10 @@ void worldClear()
     routeEnable = 1;
     for (int i = 0; i < 64; i++) {
         worldAnimation[i].f28 = 0;
-        worldAnimation[i].active = 0;
+        worldAnimation[i].state.count = 0;
     }
     for (int i = 0; i < 16; i++) {
-        lightDeactivate((Light *)DynamicLightArray[i].light);
+        lightDeactivate(&DynamicLightArray[i].light);
         DynamicLightArray[i].owner = 0;
         DynamicLightArray[i].lastUsed = 0;
     }
@@ -2322,7 +2313,7 @@ void worldReset(_worldHeader *w)
     }
     for (int i = 0; i < 64; i++) {
         worldAnimation[i].f28 = 0;
-        worldAnimation[i].active = 0;
+        worldAnimation[i].state.count = 0;
     }
     worldWaterWavyness = 0.0234375f;
     worldWaterBumpAmount = 41.0f;
@@ -2432,7 +2423,7 @@ void drawWorldDynamicLight(PolysetHeader *ps)
     if (slot >= 16)
         return;
     DynamicLight *dl = &DynamicLightArray[slot];     // a pointer: written in one expression, GCC's choice here depends on the text before it
-    Light *l = (Light *)dl->light;
+    Light *l = &dl->light;
     int radius = (int)l->radius;
     switch (d->type) {
     case 0:

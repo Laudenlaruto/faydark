@@ -1,5 +1,4 @@
 // AddParticle::draw (main/AutoProp), on its own.
-#define IATAN2_SHORT            // iatan2 as iatan2.cpp defines it, in creature.h
 #include "autoprop.h"
 #include "lightset.h"
 

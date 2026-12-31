@@ -4,7 +4,7 @@
 #include "vec.h"
 #include "vecptr.h"
 
-int iatan2(float y, float x);
+void objectUpdateInGrid(GameObject *o);
 int objectMoveWithWorldCollision(Point3 *pos, Point3 delta, float radius, int mode, Point3 *hit);
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 extern int objectIgnoreFlags;

@@ -25,7 +25,7 @@ WebTrap::WebTrap(Point3 a, Point3 b) : GameObject(a, 0, 0)
     f6C = (pos + f54) * 0.5f;
     f78 = f6C;
     objectAddToRunList(this);
-    f8C = (GameObject *)lumpFindResource("fx.lmp", "spiderweb.tex");
+    f8C = (_texture *)lumpFindResource("fx.lmp", "spiderweb.tex");
     f90 = 0;
 }
 
@@ -51,7 +51,7 @@ WebTrap::WebTrap(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
         f94 = 0;
         f6C = (pos + f54) * 0.5f;
         f78 = f6C;
-        f8C = (GameObject *)lumpFindResource("fx.lmp", "spiderweb.tex");
+        f8C = (_texture *)lumpFindResource("fx.lmp", "spiderweb.tex");
         f90 = 0;
         objectAddToRunList(this);
     } else {

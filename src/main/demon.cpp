@@ -133,7 +133,7 @@ void animGlobalSync(AnimationState *a);
 
 // The demon's states: 0 idle, 1 wander, 3 walk (not from the attacks 6 and 8), 5 and 9 transitions, 6, 16, 17 and 13 one-shot
 // attacks, 8 the same but waiting for the current one (states 6 and 9), 14 and 15 attack with a pause timer (f100), 10 dying
-// (drops treasure, then calls vfnC0). Other states are taken as they are.
+// (drops treasure, then calls death). Other states are taken as they are.
 void Demon::setState(int newState)
 {
     flags64 &= ~0x200LL;
@@ -196,7 +196,7 @@ void Demon::setState(int newState)
         flags |= 0x4000;
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.3f, 6);
-        vfnC0();
+        death();
         break;
     }
     state = newState;

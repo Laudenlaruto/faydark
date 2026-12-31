@@ -222,7 +222,7 @@ void CloudGiant::setState(int newState)
                 showCloud = 0;
             }
         }
-        vfnC0();
+        death();
         break;
     }
     state = newState;

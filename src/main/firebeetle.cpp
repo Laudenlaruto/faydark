@@ -4,7 +4,6 @@
 #include "lightset.h"
 #include "attribute.h"
 #include "vec.h"
-#include "vec.h"
 #include "insphere.h"
 
 void beetleProjectile::msg_collision(GameObject *other)
@@ -331,7 +330,7 @@ void FireBeetle::setState(int newState)
         animAddTransitionTo(&animation,(AnimationHeader *)resources[4 + (eRand() & 3)].anim, 0.1f, 6);
         if (flags & 2)
             animSetToEnd(&animation);
-        vfnC0();
+        death();
         break;
     }
     state = newState;

@@ -462,7 +462,7 @@ void Innoruuk::setState(int newState)
         shocking = 0;
         dropTreasure(pos, heading, 36.0f, 1.0f, 10.0f, 1.0f, 6.0f, 1.0f, 0);
         animAddTransitionTo(&animation, ires(this, 4), 0.3f, 7);
-        vfnC0();
+        death();
         break;
     }
     }

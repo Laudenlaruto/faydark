@@ -98,7 +98,6 @@ void animInitAnimation(AnimationHeader * h) {
     if (h->events) h->events = h->events + base;
 }
 
-
 // animAdd with the two weights and their steps given (the first float parameter is not used).
 void animAddHairy(AnimationState *a, AnimationHeader *h, float unused, float weightIn, float weightInStep, float weightOut, float weightOutStep, int mode)
 {
@@ -159,7 +158,6 @@ void animSetBlend(AnimationState *a, AnimationHeader *h, float blend)
         s->weightOutStep = 0.0f;
     }
 }
-
 
 // Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
 // Adds h in a slot of its own, fading in over `fadeIn` seconds and fading out `fadeOut` seconds before its end; it
@@ -241,7 +239,6 @@ void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float time, int 
         s->weightOutStep = 0;
     }
 }
-
 
 // The smaller of two, by the EE's own instruction: retail runs it even where both values are known to be 1.0 (Camera::DisableZooming),
 // which a minimum written in C++ would not survive.
@@ -358,7 +355,6 @@ void animGlobalSync(AnimationState *a)
         syncFrame(s);
     }
 }
-
 
 // The evaluated pose of an animation: a 16-byte header with the bone count at 8, then one 0x18-byte matrix per bone
 // (three columns of three 1/4096 rotation entries and a 1/64 translation entry, 8 bytes each).
@@ -639,31 +635,13 @@ AnimationState::~AnimationState()
     }
 }
 
-// One entry of an animation's event table (0x1C bytes, ended by a time of 0x7FFFFFFF).
-struct AnimSoundEvent {
-    int time;                   // 0x00
-    short sound;                // 0x04: index into the animation's sound table, or -1 (none), -3, -4 (special)
-    char pad06[2];
-    signed char group;          // 0x08: 1..6 = a random-choice group (one entry of it plays), 0 = always plays
-    char pad09;
-    char b0A, b0B, b0C, b0D, b0E;       // the pitch / volume / delay spreads of an animSound
-    char pad0F[0x1C - 0x0F];
-};
-
+#include "animsound.h"
 extern "C" int strcmp(const char *, const char *);
 int soundMapSound(char *name, int unused);
 float soundComputeSequenceLength(AnimationHeader *h);
 
 // A sound attached to an animation: pitch and volume entries (indices into pitchTab around 64), each with a random
 // spread, and a random delay.
-struct animSound {
-    char pad00[0x0A];
-    signed char pitch;          // 0x0A
-    signed char pitchSpread;    // 0x0B: also spreads the playback rate (powf)
-    signed char volume;         // 0x0C
-    signed char volumeSpread;   // 0x0D
-    signed char delaySpread;    // 0x0E
-};
 
 extern "C" float powf(float, float);
 int soundPlaySound(_vagHeader *snd, Point3 *at, float rate, float volume, float delay);
@@ -712,13 +690,13 @@ void playSoundGroup(AnimationHeader *h, int first, int end, Point3 *at)
 {
     signed char played = 0;
     for (int i = first; i < end; i++) {
-        AnimSoundEvent *e = &((AnimSoundEvent *)h->events)[i];
+        animSound *e = &((animSound *)h->events)[i];
         if ((unsigned char)(e->group - 1) < 6) {
             if ((played >> e->group) & 1)
                 continue;
             int n = 1;
             for (int j = i + 1; j < end; j++) {
-                if (((AnimSoundEvent *)h->events)[j].group == e->group)
+                if (((animSound *)h->events)[j].group == e->group)
                     n++;
             }
             eRandState = eRandState * 0x19660D + 0x3C6EF35F;
@@ -727,7 +705,7 @@ void playSoundGroup(AnimationHeader *h, int first, int end, Point3 *at)
             played |= 1 << e->group;
         }
         if (e->sound >= 0) {
-            animPlaySound((void *)h->sounds[e->sound].arg, at, (animSound *)e, (unsigned char)h->soundGroup);
+            animPlaySound((void *)h->sounds[e->sound].arg, at, e, (unsigned char)h->soundGroup);
         } else if (e->sound < -1) {
             if (specialHandler)
                 specialHandler(e->sound, *at);
@@ -748,7 +726,6 @@ int extractRotation(Quat *q)
     quatMul(q, &undo, q);
     return heading;
 }
-
 
 // Puts the newest slot at a random position of its animation.
 void animRandomizeTime(AnimationState *a)
@@ -815,7 +792,6 @@ float animGetVolumeScale(int group, int variance)
         v = 1.0f;
     return v;
 }
-
 
 // Index of the first slot with any of `flags` set, or -1000000000 (no slot).
 int animFindComponentWithFlags(AnimationState *a, int flags)

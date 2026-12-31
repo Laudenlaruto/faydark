@@ -1,7 +1,6 @@
 // Unit main/Skeleton.
 #include "monsters.h"
 
-int iatan2(float y, float x);
 
 void Skeleton::msg_alert(int kind, float radius, Point3 where, GameObject *who)
 {

@@ -1,6 +1,4 @@
 // FireBomblet::msg_run (main/FireBomblet), on its own.
-#define FIREBOMBLET_CPP         // declarations in gameobject.h
-#define FIREBOMBLET_RUN
 #include "gameobject.h"
 #include "light.h"
 #include "item.h"

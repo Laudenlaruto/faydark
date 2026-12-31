@@ -1,11 +1,19 @@
 // Functions whose code depends on how much the compiler read before them (GCC 2.96's CSE hashes by addresses that
-// move with any text, see tools/fragile.py), matched once and kept here, where nothing before them changes: this
-// file includes nothing, and each function brings its own minimal declarations.
-// APPEND ONLY: add new functions (and their declarations) at the end; never edit or insert above an existing one.
-// The declarations here are minimal copies (offsets as in the real headers), only for these functions.
+// move with any text, see tools/fragile.py), matched once and kept here. They were matched with classes of their own and nothing
+// included; with the shared headers they all still match (and fragile.py finds none that depends on the text). Add new functions at the end.
+#define POINT2_COPY             // point.h: Point2 goes by reference
+#include "net.h"
+#include "player.h"
+#include "gameobject.h"
+#include "pad.h"
+#include "inventory.h"
+#include "texture.h"
+#include "font.h"
+#include "particle.h"
+#include "fx.h"
+#include "world.h"
 
 // --- objectRemoveString, objectAddString, objectFindObject (main/GameObject: the string hash table)
-class GameObject;
 extern GameObject *objectHash[512];
 extern int objectStrings;
 extern const char _ctype_[];
@@ -109,15 +117,7 @@ void objectFindObject(char *name, GameObject **out, int max)
     out[n] = 0;
 }
 
-// --- netDisconnectPlayer (main/GameObject; NetPartner as in net.h, 0x44E0 bytes)
-struct NetPartner {
-    char pad0000[0x44D5];
-    char disconnected;          // 0x44D5
-    char pad44D6[0x44E0 - 0x44D6];
-};
-extern int nmPartners;
-extern NetPartner partners[];
-
+// --- netDisconnectPlayer (main/GameObject)
 void netDisconnectPlayer(int i)
 {
     if (i >= nmPartners)
@@ -126,26 +126,7 @@ void netDisconnectPlayer(int i)
     p->disconnected = 1;
 }
 
-// --- objectAddToSlowRunList (main/GameObject_2; GameObject's run-list link at 0x04 and its tags at 0x2C, as in
-// creature.h, also for findTagInt and findTagFloat below)
-struct __listNode;
-struct ListHead {
-    __listNode *first;
-    ListHead() { first = 0; }
-};
-struct GameObject {
-    int f00;
-    ListHead list04;            // 0x04
-    char pad08[0x2C - 0x08];
-    char **tags;                // 0x2C: "key=value" strings, null-terminated
-
-    char *findTagString(char *key, int index);
-    int findTagInt(char *key, int index);
-    float findTagFloat(char *key, int index);
-    void removeTag(char *key);
-};
-void *listRemove(__listNode *n);
-__listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
+// --- objectAddToSlowRunList (main/GameObject_2)
 extern ListHead slowRunList[60];
 extern int slowListCycle;
 
@@ -291,31 +272,17 @@ void objectAddToMediumRunList(GameObject *obj)
     listOnewayLink(&mediumRunList[mediumListCycle], &obj->list04, obj);
 }
 
-// --- netGetLocalObject (main/GameObject: net; a Creature with flag 0x40 is a PlayerCreature, whose slot is at 0x3C0;
-// NetPartner.isLocal is at 0x44D4 as in net.h)
-class Creature {
-public:
-    char pad00[0xC];
-    int flags;                  // 0x0C
-    char pad10[0x3C0 - 0x10];
-    int playerIndex;            // 0x3C0
-};
-struct NetPartnerLocal {
-    char pad0000[0x44D4];
-    char isLocal;               // 0x44D4
-    char pad44D5[0x44E0 - 0x44D5];
-};
+// --- netGetLocalObject (main/GameObject: net; a Creature with flag 0x40 is a PlayerCreature, whose slot is at 0x3C0)
 extern char netNetworkMode;
-extern Creature *localPredictedPlayer;
 
 Creature *netGetLocalObject(Creature *c)
 {
     if (c->flags & 0x40) {
         if (netNetworkMode) {
-            int idx = c->playerIndex;
+            int idx = ((PlayerCreature *)c)->playerIndex;
             char isLocal = 1;
             if (idx < nmPartners)
-                isLocal = ((NetPartnerLocal *)partners)[idx].isLocal;
+                isLocal = partners[idx].isLocal;
             if (isLocal) {
                 Creature *p = localPredictedPlayer;
                 if (p)
@@ -372,22 +339,6 @@ void objectDoMyActions(GameObject *obj, int immediate)
 
 // --- peerSendDataMsg (main/GameObject: net): a data message to the launch peers, header (peer id, 4, checksum << 16 | tag)
 // and the data itself
-struct sceInetAddress;
-struct LaunchInfo {
-    char pad000[6];
-    signed char peerIndex;      // 0x06
-    char pad007[0x100 - 7];
-};
-struct LaunchPeer {
-    char pad000[0x40];
-    int id;                     // 0x40
-    char pad044[0xFC - 0x44];
-};
-extern LaunchInfo netGameLaunchInfo;
-extern LaunchPeer launchPeers[];
-extern char cd_004F3E90[];
-extern int lnet_buf;
-extern int udpLaunchConnection;
 extern "C" int sceInetSendTo(char *, int, int, void *, int, int *, sceInetAddress *, int, int);
 extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
 
@@ -420,17 +371,7 @@ int peerSendDataMsg(char *data, int len, int tag, sceInetAddress *addr, int port
 }
 
 // --- shootGoal / noShootGoal (main/worldInitWorld). Retail passes the Point2 by reference to a copy: it is a class
-// with a copy constructor there, and giving creature.h's Point2 one moves the clone functions of the Prop family.
-struct Point2 {
-    float x, y;
-    Point2() {}
-    Point2(const Point2 &o) { x = o.x; y = o.y; }
-};
-struct Point3 {
-    float x, y, z;
-};
-struct _worldHeader;
-class GameObject;
+// with a copy constructor there (POINT2_COPY), and giving every file's Point2 one moves the clone functions of the Prop family.
 extern Point3 shootGoalP;
 extern GameObject *shootGoalIgnore;
 extern float shootGoalZ;
@@ -480,7 +421,7 @@ int noShootGoal(Point2 p)
     return worldHitscan(shootGoalWorld, from, dir, 1200.0f, 0) < 0.98f;
 }
 
-// --- netPlayerIsConnected (main/GameObject; NetPartner as for netDisconnectPlayer above). Matched by luck in
+// --- netPlayerIsConnected (main/GameObject). Matched by luck in
 // gameobject.cpp: the pooled-name hashing changes with the text before it.
 extern char netNetworkMode;
 
@@ -496,23 +437,7 @@ int netPlayerIsConnected(int i)
 
 // --- P_UpdateParticleType (main/ParticleDef). The 0x40-byte descriptor block copy makes cc1plus ICE
 // (reload_cse_simplify_operands / final_scan_insn) depending on the text before it in particledef.cpp.
-struct ParticleDesc {
-    char b[0x40];
-};
-struct ParticleDef {
-    int kind;
-    int f04;
-    char pad08[0x10 - 8];
-    ParticleDesc desc;          // 0x10
-    char pad50[0x98 - 0x50];
-};
-struct ParticleDefHead {
-    char b[0x50];
-};
-extern ParticleDesc descList[32];
 extern "C" int memcmp(const void *a, const void *b, unsigned int n);
-void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z,
-                    int i, int j, int k, void (*fn)(void *));
 
 // Redefines a particle type and, when the definition changed, refreshes its descriptor.
 void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y,
@@ -520,46 +445,20 @@ void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, i
 {
     ParticleDefHead save = *(ParticleDefHead *)def;
     setParticleDef(def, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
-    if (def->f04 != -1) {
+    if (def->descNm != -1) {
         if (memcmp(&save, def, 0x50) != 0)
-            descList[def->f04] = def->desc;
+            descList[def->descNm] = *(ParticleDesc *)&def->u0;
     }
 }
 
 // --- playerAmmoRemaining (main/Player). Layout dependent in player.cpp (fragile.py: differs in 6 of 8 layouts).
-struct AmmoItemEntry {
-    char pad00[0x1C];
-    char armorKind;             // 0x1C
-};
-struct AmmoSlot {               // PlayerGold::InvEntry
-    char pad00[8];
-    AmmoItemEntry *entry;       // 0x08
-    short quantity;             // 0x0C
-    char pad0E[0x3A];
-};
-struct HudCreature;
-struct AmmoPlayer {             // PlayerGold: 0x5DB0 bytes, the inventory view starts at 0x140
-    char name[0xAC];            // 0x00
-    float hp;                   // 0xAC
-    char padB0[0x140 - 0xB0];
-    AmmoSlot slots[(0x5570 - 0x140) / 0x48];
-    char pad[(0x5570 - 0x140) % 0x48];
-    HudCreature *creature;      // 0x5570
-    char pad5574[0x5C1E - 0x5574];
-    signed char animSet;        // 0x5C1E: which group of 13 animations the player uses (the weapon style)
-    char pad5C1F[0x5DA0 - 0x5C1F];
-    unsigned char busyCountdown; // 0x5DA0: frames the controls stay blanked after the player left a menu
-    char pad5DA1[0x5DB0 - 0x5DA1];
-};
-extern AmmoPlayer player[];
-
 // How many arrows or bolts player `p` carries in the first ammunition item of the first inventory page, 0 when there is none.
 int playerAmmoRemaining(int p)
 {
-    AmmoSlot *s = player[p].slots;
-    for (int i = 0; i < 64; i++, s++) {
-        if (s->entry && s->entry->armorKind == 8)
-            return s->quantity;
+    for (int i = 0; i < 64; i++) {
+        PlayerGold::InvEntry *s = player[p].invEntry(0, i);
+        if (s->item.entry && s->item.entry->armorKind == 8)
+            return s->item.quantity;
     }
     return 0;
 }
@@ -569,8 +468,8 @@ int playerAmmoRemaining(int p)
 // reached through a pointer to the first page's `used` (0x1348 into the player), stepping a page (0x1208 bytes) at a time.
 void playerLogInventory(int p)
 {
-    int *used = (int *)((char *)player[p].slots + 0x1208);
-    for (int n = 2; n >= 0; n--, used += 0x1208 / 4) {
+    int *used = &player[p].pages[0].used;
+    for (int n = 2; n >= 0; n--, used += sizeof(PlayerGold::InventoryPage) / sizeof(int)) {
         for (int i = 0; i < *used; i++) {
         }
     }
@@ -578,28 +477,7 @@ void playerLogInventory(int p)
 
 // --- getMoveDir (main/ShopDaemon). Layout dependent in shopdaemon.cpp: the header edits of the Player unit changed how it
 // compiles there (the pad bits are loaded once into a register here, reloaded per test there).
-struct MovePad {                // pad (0x58 bytes)
-    char pad00[8];
-    int buttons;                // 0x08
-    char pad0C[0x14 - 0x0C];
-    float leftX;                // 0x14
-    float leftY;                // 0x18
-    char pad1C[0x58 - 0x1C];
-};
-struct screenStruct {
-    int x;                      // 0x00: where the screen is drawn
-    int y;
-    char pad08[0x14 - 0x08];
-    int move;                   // 0x14: the move in progress
-    int row;                    // 0x18: the line the cursor is on
-    int column;                 // 0x1C: its column
-    char pad20[0x28 - 0x20];
-    int scroll;                 // 0x28: how far the item grid is scrolled, in pixels
-    char pad2C[0x44 - 0x2C];
-    float cursorX;              // 0x44: the mouse cursor
-    float cursorY;
-};
-extern MovePad netLocalPad[4];
+extern struct pad netLocalPad[4];
 
 // Starts a cursor move of the shop screen from a player's pad (down 1, up -1, right 4, left 2; the stick's bits are set in padinit.cpp) when none is in progress and
 // the cursor has room to go that way; returns the direction in progress.
@@ -622,13 +500,6 @@ int getMoveDir(int p, int columns, int rows, screenStruct *s)
 }
 
 // --- displayWeight (main/ShopDaemon). Layout dependent in shopdaemon.cpp (follows getMoveDir above, which moved out of it).
-struct _texture;
-struct Font;
-struct playerStruct {           // PlayerGold
-    char pad00[0x134];
-    float weight;               // 0x134: carried weight
-    float maxWeight;            // 0x138: what can be carried
-};
 extern _texture *scaleTex[];            // the weight scale's bar, one per 14 percent
 extern Font *smallFont;
 extern "C" int sprintf(char *dst, const char *fmt, ...);
@@ -643,100 +514,25 @@ void fontPrint(int x, int y, char *text, int color);
 void displayWeight(playerStruct *p, screenStruct *s)
 {
     char text[0x10];
-    int step = (int)(p->weight / p->maxWeight * 100.0f) / 14;
+    int step = (int)(p->carry.weight / p->carry.maxWeight * 100.0f) / 14;
     if (step > 5)
         step = 6;
     textureDrawColor(scaleTex[step], s->x + 8, s->y + 4, 1, 0x80808080);
     fontStart(smallFont, 1, 0x80323C3C, -1);
-    int max = (int)p->maxWeight;
-    sprintf(text, "%.1f/%d", (double)p->weight, max);
+    int max = (int)p->carry.maxWeight;
+    sprintf(text, "%.1f/%d", (double)p->carry.weight, max);
     fontPrint(s->x - fontStringSize(smallFont, text, 100000) + 0x7F, s->y + 0x11, text, 100000);
     fontEnd();
 }
 
 // --- Player::playerDrawWeaponEffects (main/Player). Layout dependent in player.cpp (fragile.py: differs in 6 of 8 layouts).
-struct _modelHeader;
-struct animComponent {          // a playing animation (0x20 bytes)
-    char pad00[0x10];
-    float f10;                  // 0x10: 1.0 when added
-    float f14;                  // 0x14: 0.0 when added
-    char pad18[0x20 - 0x18];
-};
-struct AnimationState {
-    char pad00[4];
-    char count;                 // 0x04: slots in use
-    char pad05[3];
-    animComponent slots[1];     // 0x08; the derived states continue this array
-};
-struct Matrix34;
-struct fxWeaponState {
-    char pad00[0x40];
-};
-struct ArmorCache {
-    char pad00[0x58];
-};
-extern ArmorCache cache_007CB770[10][4];
-struct item {
-    struct itemTableEntry {
-        char pad00[0x30];
-        char *texture;          // 0x30: picture name (empty: use globalItem[proxyMeshId])
-        short proxyMeshId;      // 0x34
-    };
-    struct globalItemEntry {
-        char pad00[8];
-        void *resource0;        // 0x08
-        void *resource1;        // 0x0C
-    };
-    struct description {
-        itemTableEntry *entry;  // 0x00
-    };
-    static void getPicName(char *out, int size, description *d);
-    static globalItemEntry globalItem[];
-    static void makeRandomPotion(description *d);
-    static void create(char *name, description *d, int rarity, int named);
-};
-struct WeaponPlayer {           // PlayerGold
-    char pad00[0x54];
-    int texIndex;               // 0x54
-    char pad58[0x55C8 - 0x58];
-    item::description *weaponSets[4];   // 0x55C8: the held items of each weapon set, indexed by weaponSet
-    char pad55D8[0x5C14 - 0x55D8];
-    signed char weaponSet;      // 0x5C14
-    char pad5C15[0x5C20 - 0x5C15];
-    fxWeaponState weaponEffect[2];      // 0x5C20: the main hand, then the off hand
-    char pad5CA0[0x5DB0 - 0x5CA0];
-};
-class Player {
-public:
-    char pad00[0x0C];
-    unsigned int flags;         // 0x0C
-    Point3 pos;                 // 0x10
-    char pad1C[0x38 - 0x1C];
-    short heading;              // 0x38
-    char pad3A[0x120 - 0x3A];
-    AnimationState animation;   // 0x120
-    char pad148[0x3C0 - 0x148];
-    int slot;                   // 0x3C0
-    char pad3C4[0x453 - 0x3C4];
-    char idling;                // 0x453
-    char pad454[0x534 - 0x454];
-    _modelHeader *modelHeader;  // 0x534
-    char pad538[0x578 - 0x538];
-    int f578;                   // 0x578
-    void playerDrawWeaponEffects(float f);
-    void playerDamageHandler();
-    void playerPlayRandomIdle();
-};
 extern int gamePlayersPresent;
 extern char netPredictionFastForward;
 int netPlayerIsLocal(int player);
 int inventoryItemCheckSlot(int p, item::description *d);
-void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex);
-void fxRunWeapon(item::description *d, _modelHeader *m, fxWeaponState *st, Point3 at, short heading, _modelHeader *m2,
-                 AnimationState *a, float f0, int i0, int i1, float f1, Matrix34 *mat);
 
 // Gets the model and texture of the weapon `d` from the cache slot `cache` (loading it), or the proxy model of its item.
-static inline void loadWeaponModel(WeaponPlayer *g, item::description *d, ArmorCache *cache, _modelHeader **model,
+static inline void loadWeaponModel(PlayerGold *g, item::description *d, ArmorCache *cache, _modelHeader **model,
                                    _texture **tex)
 {
     char name[0x80];
@@ -766,7 +562,7 @@ void Player::playerDrawWeaponEffects(float f)
         if (!(self->flags & 0x20000) || netPredictionFastForward)
             return;
     }
-    WeaponPlayer *g = (WeaponPlayer *)&player[self->slot];
+    PlayerGold *g = &player[self->slot];
     for (int hand = 0; hand < 2; hand++) {
         item::description *d = hand ? g->weaponSets[2] : g->weaponSets[g->weaponSet];
         if (!d)
@@ -776,18 +572,18 @@ void Player::playerDrawWeaponEffects(float f)
         int where = inventoryItemCheckSlot(self->slot, d);
         if (where == 0) {
             loadWeaponModel(g, d, &cache_007CB770[7][self->slot], &model, &tex);
-            fxRunWeapon(d, model, &g->weaponEffect[0], self->pos, self->heading, self->modelHeader,
-                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
+            fxRunWeapon(d, model, (fxWeaponState *)&g->weaponEffect[0], self->pos, self->heading, self->modelHeader,
+                        &self->animation, f, self->action == 1 || self->action == 6, 0, 1.0f, 0);
         }
         if (where == 1) {
             loadWeaponModel(g, d, &cache_007CB770[8][self->slot], &model, &tex);
-            fxRunWeapon(d, model, &g->weaponEffect[1], self->pos, self->heading, self->modelHeader,
-                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 1, 1.0f, 0);
+            fxRunWeapon(d, model, (fxWeaponState *)&g->weaponEffect[1], self->pos, self->heading, self->modelHeader,
+                        &self->animation, f, self->action == 1 || self->action == 6, 1, 1.0f, 0);
         }
         if (where == 2) {
             loadWeaponModel(g, d, &cache_007CB770[6][self->slot], &model, &tex);
-            fxRunWeapon(d, model, &g->weaponEffect[0], self->pos, self->heading, self->modelHeader,
-                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
+            fxRunWeapon(d, model, (fxWeaponState *)&g->weaponEffect[0], self->pos, self->heading, self->modelHeader,
+                        &self->animation, f, self->action == 1 || self->action == 6, 0, 1.0f, 0);
         }
     }
 }
@@ -798,13 +594,13 @@ extern int gameControlPaused;
 extern char multiHelpMessageOn[4];
 extern int shopDisableMouse[2];
 extern int hideAbilityAdjustMouse[2];
-extern MovePad zeroPad_007D03E8;        // a pad with nothing pressed
+extern struct pad zeroPad_007D03E8;     // a pad with nothing pressed
 
 // Moves the shop's mouse cursor with the stick of the player's pad (keeping it on the screen's half) and scrolls the item grid
 // (`scroll`, up to `last`) when the cursor reaches the top or the bottom of the screen.
 void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
 {
-    MovePad *pd;
+    struct pad *pd;
     if (gameControlPaused)
         pd = &zeroPad_007D03E8;
     else
@@ -842,12 +638,6 @@ void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
 extern int gameDifficulty;
 extern float worldDifficulty;
 extern unsigned int syncRandState;
-
-static inline int syncRand()
-{
-    syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
-    return syncRandState >> 16;
-}
 
 // The potion names by strength, as retail data: GCC numbers function-local statics by declaration count, so
 // the headers must not decide their names.
@@ -892,17 +682,7 @@ void item::makeRandomPotion(description *d)
 }
 
 // --- hudMsgCallback (main/hudMsgCallback). Layout dependent in hudmsgcallback.cpp: its jump table is addressed differently
-// whenever gameobject.h gains a declaration (the Savepoint class comes from there).
-struct Savepoint {
-    void saveActivate();
-};
-struct HudCreature {                    // Creature
-    char pad00[0x0C];
-    unsigned int flags;                 // 0x0C
-    char pad10[0x48 - 0x10];
-    virtual ~HudCreature();             // 0x08
-    virtual void msg_hurt(float damage, void *from, int kind);      // 0x10
-};
+// whenever gameobject.h gains a declaration.
 extern char levelName[];
 extern char recallOn;
 extern int gamePause;
@@ -950,17 +730,17 @@ void hudMsgCallback(unsigned char *p, int n)
     case 2: {
         int pl = MSG_READ(signed char);
         int busy = *(signed char *)p;
-        scePrintf("MSG RECV:  Set player %d to busy=%d, countdown=%d\n", pl, busy, player[pl].busyCountdown);
-        HudCreature *c = player[pl].creature;
+        scePrintf("MSG RECV:  Set player %d to busy=%d, countdown=%d\n", pl, busy, player[pl].blank.busy);
+        Creature *c = player[pl].creature;
         if (c) {
             if (busy) {
                 c->flags |= 0x400000;
-                player[pl].busyCountdown = 0;
+                player[pl].blank.busy = 0;
                 if (busy >= 2)
                     player[pl].creature->flags |= 0x800000;
             } else {
                 netBlankControllerButtons(pl, 0x3C, 0xF0);
-                player[pl].busyCountdown = 10;
+                player[pl].blank.busy = 10;
                 player[pl].creature->flags &= ~0x800000;
             }
         }
@@ -979,7 +759,7 @@ void hudMsgCallback(unsigned char *p, int n)
     case 5: {
         int pl = *(signed char *)p;
         if (!netPlayerIsLocal(pl)) {
-            HudCreature *c = player[pl].creature;
+            Creature *c = player[pl].creature;
             if (c) {
                 c->flags &= ~0x400000;
                 if (player[pl].hp > 0.0f) {
@@ -1010,16 +790,6 @@ void hudMsgCallback(unsigned char *p, int n)
 
 // --- compareStatePackets (main/GameObject: it was first in gameobject.cpp, and moved here when naming CloudGiant's methods in
 // creature.h moved the text before it)
-struct statePacket {
-    int active;                 // 0x0
-    int pad04;
-    int frame;                  // 0x8
-};
-struct NetPartnerSync {
-    char pad0000[0x44D7];
-    char outOfSync;             // 0x44D7: a state of his did not agree with ours
-    char pad44D8[0x44E0 - 0x44D8];
-};
 extern char MC_Debug;
 extern int megatileSeed;
 extern int megatileRot;
@@ -1043,21 +813,12 @@ void compareStatePackets(statePacket *a, statePacket *b, int idx)
             int bl = (eRandState >> 16) & 0xff;
             engineSetScreenColor(r, g, bl, 128);
         }
-        ((NetPartnerSync *)partners)[idx].outOfSync = 1;
+        partners[idx].outOfSync = 1;
     }
 }
 
 // --- showCoords (main/debugRecall). Moved here: naming CloudGiant::setState in creature.h changed the text it compiles after.
-struct CoordCreature {          // Creature
-    char pad00[0x10];
-    Point3 pos;                 // 0x10
-};
-struct MegatileRoot;
-struct _worldHeader {
-    char pad00[0x70];
-    MegatileRoot *megatiled;    // 0x70: non-zero for a world built from megatiles
-};
-extern MovePad pad[4];
+extern struct pad pad[4];
 extern _worldHeader *world;
 extern int nmPlayers;
 extern int validLocalPlayer;
@@ -1076,7 +837,7 @@ void showCoords(void)
     if (validLocalPlayer < 0 || validLocalPlayer >= nmPlayers)
         return;
     char buf[256];
-    CoordCreature *c = (CoordCreature *)player[validLocalPlayer].creature;
+    Creature *c = player[validLocalPlayer].creature;
     if (!c)
         return;
     Point3 pos = c->pos;
@@ -1101,32 +862,22 @@ void showCoords(void)
 
 // --- Player::playerPlayRandomIdle (main/Player). Moved here: naming CloudGiant::setState in creature.h changed the text it
 // compiles after (the declaration's parameter name decides whether it or Player::msg_hurt matches).
-struct AnimationHeader;
-struct IdleResourceMap {
-    int id;                     // the lump's name
-    void *anim;
-};
-struct IdleCreature {           // Creature
-    char pad00[0x24];
-    IdleResourceMap *resources; // 0x24
-};
 extern unsigned int syncRandState;
 void *lumpFindResource(char *lump, char *name);
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
-inline float sqrtf(float x) { return __builtin_sqrtf(x); }
 
 // Moving the stick during an idle animation ends it and gives the extra slots their blend weights back; otherwise, with all
 // four animation slots in use, now and then (226 in 65536 frames) starts an idle animation of the weapon style. As retail
 // tests it, that also happens while the player moves, as long as no idle animation is playing.
 void Player::playerPlayRandomIdle()
 {
-    MovePad *p = &pad[slot];
+    struct pad *p = &pad[slot];
 
     if (0.01f < sqrtf(p->leftX * p->leftX + p->leftY * p->leftY) && idling) {
         idling = 0;
         for (int i = 4; i <= animation.count - 1; i++) {
-            animation.slots[i].f10 = 1.0f;
-            animation.slots[i].f14 = -0.08333333f;
+            animation.slots[i].weightOut = 1.0f;
+            animation.slots[i].weightOutStep = -0.08333333f;
         }
     } else if (animation.count == 4) {
         if (syncRand() % 0x10000 < 0xE2 && !idling) {
@@ -1134,55 +885,49 @@ void Player::playerPlayRandomIdle()
             if (set == 1)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "dhs_idled.anm"),
+                                        (char *)player[slot].creature->resources->id, "dhs_idled.anm"),
                                     0.5f, 1);
             else if (set == 2)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "dha_idled.anm"),
+                                        (char *)player[slot].creature->resources->id, "dha_idled.anm"),
                                     0.5f, 1);
             else if (set == 3)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "l_idled.anm"),
+                                        (char *)player[slot].creature->resources->id, "l_idled.anm"),
                                     0.5f, 1);
             else if (set == 4)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "b_idled.anm"),
+                                        (char *)player[slot].creature->resources->id, "b_idled.anm"),
                                     0.5f, 1);
             else if (set == 5)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "nw_idled.anm"),
+                                        (char *)player[slot].creature->resources->id, "nw_idled.anm"),
                                     0.5f, 1);
             else if (set == 7)
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "dw_idled.anm"),
+                                        (char *)player[slot].creature->resources->id, "dw_idled.anm"),
                                     0.5f, 1);
             else
                 animAddTransitionTo(&animation,
                                     (AnimationHeader *)lumpFindResource(
-                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, "ohw_idled.anm"),
+                                        (char *)player[slot].creature->resources->id, "ohw_idled.anm"),
                                     0.5f, 1);
             idling = 1;
         }
     }
 }
 
-// --- netPlayerIsLocal (main/GameObject; NetPartner seen through its isLocal flag, the same 0x44E0 bytes)
-struct NetPartnerFlags {
-    char pad0000[0x44D4];
-    char isLocal;               // 0x44D4
-    char pad44D5[0x44E0 - 0x44D5];
-};
-
+// --- netPlayerIsLocal (main/GameObject)
 int netPlayerIsLocal(int i)
 {
     if (i >= nmPartners)
         return 1;
-    NetPartnerFlags *p = (NetPartnerFlags *)partners + i;
+    NetPartner *p = partners + i;
     return p->isLocal;
 }
 
@@ -1202,13 +947,6 @@ int strticmp(const char *a, const char *b)
 }
 
 // --- peerMsg (main/GameObject): its launchPeers address moved with new names in monsters.h and gameobject.h
-struct PeerPacket {
-    int peer;
-    int word1;
-    int word2;
-    char data[500];
-};
-
 void peerMsg(int a, int b, sceInetAddress *addr, int port, char *data, int len)
 {
     PeerPacket pkt;
@@ -1222,12 +960,11 @@ void peerMsg(int a, int b, sceInetAddress *addr, int port, char *data, int len)
 }
 
 // --- objectActiveProcessing (main/GameObject_2). In gameobject.cpp it compiles 104/109; here, with less read before
-// it, it is exact. GameObject (declared above) has the flags at 0x0C and the position at 0x10.
+// it, it is exact.
 extern ListHead runList;
 extern char objectVisCount;
 extern Point3 objectVisPoints[];
 extern char objectVisUseCamCenter;
-extern Point3 worldViewCenter;
 
 static inline float activeDistSq(Point3 *a, Point3 *b)
 {
@@ -1247,22 +984,16 @@ static inline void addToSlowRunList(GameObject *obj)
     listOnewayLink(&slowRunList[slowListCycle], &obj->list04, obj);
 }
 
-struct ActiveView {             // the same object, seen from 0x0C
-    char pad00[0x0C];
-    int flags;
-    Point3 pos;
-};
-
 int objectActiveProcessing(GameObject *obj, int wasActive, int radius)
 {
     int active = 0;
-    int r = (((ActiveView *)obj)->flags & 0x80000) ? 0xABE0 : radius;
+    int r = (obj->flags & 0x80000) ? 0xABE0 : radius;
     if (objectVisUseCamCenter) {
-        if (activeDistSq(&((ActiveView *)obj)->pos, &worldViewCenter) < (float)(r * r))
+        if (activeDistSq(&obj->pos, &worldViewCenter) < (float)(r * r))
             active = 1;
     } else {
         for (int i = 0; i < objectVisCount; i++) {
-            if (activeDistSq(&((ActiveView *)obj)->pos, &objectVisPoints[i]) < (float)(r * r)) {
+            if (activeDistSq(&obj->pos, &objectVisPoints[i]) < (float)(r * r)) {
                 active = 1;
                 break;
             }

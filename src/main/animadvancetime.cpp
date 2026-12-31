@@ -1,15 +1,10 @@
 // animAdvanceAnimationTime (unit main/AnimationState): advances an object's animations.
-#define POINT2_CTOR
 #include "animmotion.h"
 #include "creature.h"
 
-// One entry of an animation's event table (0x1C bytes, ended by a time of 0x7FFFFFFF); animationstate.cpp has all of it.
-struct AnimSoundEvent {
-    int time;                   // 0x00
-    char pad04[0x1C - 4];
-};
+#include "animsound.h"
 // The event table of an animation.
-static inline AnimSoundEvent *events(AnimationHeader *h) { return (AnimSoundEvent *)h->events; }
+static inline animSound *events(AnimationHeader *h) { return (animSound *)h->events; }
 // How many animations of a sound group have started their sounds in a frame.
 struct SoundLimit {
     unsigned char frame;
@@ -96,10 +91,10 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
                 else
                     soundLimit[group].count++;
             }
-            while (((AnimSoundEvent *)h->events)[s->nextEvent].time < s->position) {
+            while (((animSound *)h->events)[s->nextEvent].time < s->position) {
                 int first = s->nextEvent;
                 int end;
-                for (end = first + 1; ((AnimSoundEvent *)h->events)[end].time == ((AnimSoundEvent *)h->events)[first].time; end++)
+                for (end = first + 1; ((animSound *)h->events)[end].time == ((animSound *)h->events)[first].time; end++)
                     ;
                 if (!skip)
                     playSoundGroup(h, first, end, pos);
@@ -108,10 +103,10 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
             if (s->position >= header(s)->length && (s->flags & 1)) {
                 float t = s->position - header(s)->length;
                 s->nextEvent = 0;
-                while (((AnimSoundEvent *)h->events)[s->nextEvent].time < t) {
+                while (((animSound *)h->events)[s->nextEvent].time < t) {
                     int first = s->nextEvent;
                     int end;
-                    for (end = first + 1; ((AnimSoundEvent *)h->events)[end].time == ((AnimSoundEvent *)h->events)[first].time; end++)
+                    for (end = first + 1; ((animSound *)h->events)[end].time == ((animSound *)h->events)[first].time; end++)
                         ;
                     if (!skip)
                         playSoundGroup(h, first, end, pos);

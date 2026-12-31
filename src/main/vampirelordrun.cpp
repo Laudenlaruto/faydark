@@ -1,5 +1,4 @@
 // VampireLord::msg_run (main/VampireLord), on its own.
-#define VAMPIRELORD_RUN         // its declaration in creature.h
 #include "skillbase.h"
 #include "gameobject.h"
 #include "creature.h"
@@ -111,7 +110,7 @@ void VampireLord::msg_run()
         flags |= 0xA;
         objectRemoveFromRunList(this);
     }
-    vfn19b();
+    updateEnemy();
     if (f3D4) {
         attack.pad18[0] = 0xBE;
         attack.pad18[1] = 0;

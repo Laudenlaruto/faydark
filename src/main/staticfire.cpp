@@ -4,7 +4,6 @@
 #include "vec.h"
 #include "creature.h"
 
-
 // The same with its life and size given; with four or more objects close by it burns half as long.
 StaticFire::StaticFire(Point3 at, float life, int n, float scale)
     : GameObject(at, 0, 0), light(at + Point3(0.0f, 0.0f, 36.0f), 255, 128, 0, 0, 120.0f, 1.0f)
@@ -32,17 +31,13 @@ StaticFire::StaticFire(Point3 at, float life, int n, float scale)
         f7C /= 2;
 }
 
-struct Smokelet {
-    unsigned short x, y, age, dx, dy;
-};
-
 // Ages and moves every live smokelet in the ring buffer (f78..f7A), retiring the ones that outlived the fire's lifetime.
 void StaticFire::updateSmokelets()
 {
     int i = f7A;
     if (i != f78) {
         short lim = (short)(int)f58;
-        Smokelet *e = (Smokelet *)f4A4;
+        Smokelet *e = smokelets;
         do {
             Smokelet *p = &e[i];
             i++;
@@ -63,7 +58,7 @@ void memFree(void *p);
 StaticFire::~StaticFire()
 {
     if (f6F)
-        memFree((void *)f4A4);
+        memFree(smokelets);
 }
 
 void objectAddToRunList(GameObject *o);
@@ -89,18 +84,16 @@ void StaticFire::init()
     objectAlwaysDraw(this);
     if (f6F) {
         f76 = 250;
-        f4A4 = (int)memAlloc(0x9C4, "smokebomb");
+        smokelets = (Smokelet *)memAlloc(0x9C4, "smokebomb");
         f50 = 600.0f;
     } else {
         f50 = 480.0f;
         f76 = 100;
-        f4A4 = (int)text;
+        smokelets = (Smokelet *)text;
         if (f70)
             f50 = 240.0f;
     }
 }
-
-float sqrtf(float x);
 
 // Turns the wind to a new heading: a unit vector scaled to 3.73, added to the drift of every fourth smokelet from a random start.
 void StaticFire::newWind(int angle)
@@ -119,7 +112,7 @@ void StaticFire::newWind(int angle)
     n.y = s;
     int r = eRand() & 3;
     if (i != f78) {
-        Smokelet *e = (Smokelet *)f4A4;
+        Smokelet *e = smokelets;
         do {
             Smokelet *p = &e[i];
             if ((i & 3) == r) {
@@ -155,7 +148,7 @@ void StaticFire::addSmokelet()
     if (n == f76)
         n = 0;
     if (n != f7A) {
-        Smokelet *p = &((Smokelet *)f4A4)[f78];
+        Smokelet *p = &(smokelets)[f78];
         p->x = (short)(int)(d.x * 16.0f);
         p->y = (short)(int)(d.y * 16.0f);
         p->age = (short)(int)(d.z * 16.0f);
@@ -164,9 +157,6 @@ void StaticFire::addSmokelet()
         f78 = n;
     }
 }
-
-#include "lightset.h"
-#include "vec.h"
 
 
 // A fire placed in the world: an orange light just above it, and the tags choose its size and behaviour.
@@ -193,7 +183,6 @@ StaticFire::StaticFire(Point3 at, short h, char **tags) : GameObject(at, 0, tags
         f6E = 1;
 }
 
-#include "creature.h"
 
 // The particles of the unit.
 #include "particle.h"

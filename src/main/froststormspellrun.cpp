@@ -1,5 +1,4 @@
 // FrostStormSpell::msg_run (main/FrostStorm), on its own.
-#define FROSTSTORMSPELL_RUN     // its declaration in gameobject.h
 #include "gameobject.h"
 #include "creature.h"
 #include "attribute.h"

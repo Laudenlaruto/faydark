@@ -1,30 +1,13 @@
 // Megatile world map (unit main/MegatileInst).
 #pragma once
 
+#include "megatile.h"
+
 class MGGlobals;
 
-// The shared tile data of a megatile: a solidity grid (rows of 4) and the grid's size.
-struct MegatileTile {
-    char pad000[0xC];
-    unsigned char solid[4][4];          // 0x0C: [row][column]
-    char pad01C[8];
-    unsigned char edge[2][5][5];        // 0x24: [layer][x][y]
-    unsigned char width;                // 0x56
-    unsigned char height;               // 0x57
-    unsigned char exitCount;            // 0x58
-    char pad059[5];
-    struct Exit {
-        signed char x;                  // 0x5E
-        signed char y;                  // 0x5F
-        signed char z;                  // 0x60
-        unsigned char side;             // 0x61: which edge the exit is on
-        unsigned char wide;             // 0x62: set when the exit is two cells wide
-    } exits[1];
-};
-
 struct MegatileInst {
-    int rot;                            // 0x00
-    int tile;                           // 0x04: a MegatileTile (a file offset until megatileInstInit relocates it)
+    char *name;                         // 0x00: (both are file offsets until megatileInstInit relocates them)
+    Megatile *tile;                     // 0x04
     unsigned char orient;               // 0x08: quarter turns
 
     int getExitCount() const;

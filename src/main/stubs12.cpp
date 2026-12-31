@@ -2,33 +2,8 @@
 #include "sound.h"
 #include "creature.h"
 
-class DoorSwing : public GameObject {
-public:
-    void msg_trigger(int id);
-};
-
-class RollDoor : public GameObject {
-public:
-    void msg_trigger(int id);
-};
-
-class MissileTrap : public GameObject {
-public:
-    void msg_trigger(int on);
-};
-
-struct DlgCreature {
-    char pad000[0x10];
-    float x;                    // 0x10
-    float y;                    // 0x14
-};
-
-struct HairTarget {
-    char pad000[0x12];
-    signed char hair;           // 0x12
-    char pad013[0x27C - 0x13];
-};
-
+#include "gameobject.h"
+#include "select.h"
 
 extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
 
@@ -37,7 +12,6 @@ extern char jumpGateDestCount;
 extern char jumpGateEntries[];
 extern int drawFrameNm;
 extern signed char hairStyleSetting[];
-extern HairTarget targets[];
 
 void objectAddToRunList(GameObject *o);
 void objectRemoveFromRunList(GameObject *o);
@@ -66,14 +40,6 @@ int convertEnd(int v)
     return result;
 }
 
-class WaterSpout : public GameObject {
-public:
-    char pad04C[0x58 - 0x4C];
-    signed char listed;         // 0x58
-    char drawn;                 // 0x59
-    void msg_draw();
-};
-
 void WaterSpout::msg_draw()
 {
     drawn = 0;
@@ -82,14 +48,6 @@ void WaterSpout::msg_draw()
         listed = 1;
     }
 }
-
-class Candle : public GameObject {
-public:
-    char pad04C[0x8C - 0x4C];
-    signed char listed;         // 0x8C
-    char drawn;                 // 0x8D
-    void msg_draw();
-};
 
 void Candle::msg_draw()
 {
@@ -100,13 +58,6 @@ void Candle::msg_draw()
     }
 }
 
-class Candle2 : public GameObject {
-public:
-    signed char listed;         // 0x4C
-    char drawn;                 // 0x4D
-    void msg_draw();
-};
-
 void Candle2::msg_draw()
 {
     drawn = 0;
@@ -115,11 +66,6 @@ void Candle2::msg_draw()
         listed = 1;
     }
 }
-
-class DoorSecret : public GameObject {
-public:
-    void msg_trigger(int id);
-};
 
 void DoorSecret::msg_trigger(int id)
 {
@@ -138,7 +84,7 @@ void MissileTrap::msg_trigger(int on)
 void DoorSwing::msg_trigger(int id) { msg_poke(-10); }
 void RollDoor::msg_trigger(int id) { msg_poke(0); }
 
-int getHairStyle(int i) { return hairStyleSetting[i] + targets[i].hair; }
+int getHairStyle(int i) { return hairStyleSetting[i] + targets[i].bald; }
 
 void jumpGateClear()
 {

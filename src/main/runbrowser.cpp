@@ -1,39 +1,18 @@
 // runBrowser (unit main/convertPointersToIndicies): the list of saved games on the memory card: moves over the slots, asks before it overwrites or
-// deletes one, and shows date, players, difficulty and play time of the selected one.
-struct sceMcTblGetDir {         // 0x40 bytes per file
-    char pad00[0x20];
-    char name[0x20];            // 0x20
-};
-struct SlotInfoHeader {         // 0x70 bytes: what a save says about itself
-    char level[0x64];           // 0x00: the name of its level
-    unsigned int seconds;       // 0x64: played so far
-    char pad68[2];
-    unsigned short nmPlayers;   // 0x6A
-    signed char difficulty;     // 0x6C
-    char pad6D[3];
-};
-struct RtcClock {               // each field as two decimal digits
-    unsigned char stat, second, minute, hour, pad, day, month, year;
-};
-struct PadRec {                 // 0x58 bytes
-    int f00;
-    int connected;              // 0x04
-    int held;                   // 0x08
-    int pressed;                // 0x0C
-    int repeated;               // 0x10
-    char pad14[0x58 - 0x14];
-};
+#include "sdk.h"
+#include "saveslot.h"
+#include "pad.h"
 struct Font;
 struct AnimationHeader;
 class GameObject;
 
 extern sceMcTblGetDir sortedDir[];
-extern SlotInfoHeader slotInfoHeaders[];
-extern RtcClock sortedTimes[][2];
+extern InfoHeader slotInfoHeaders[];
+extern sceCdCLOCK sortedTimes[][2];
 extern int sortedPlayerRace[][4];
 extern int sortedDirCount;
-extern PadRec pad[];
-extern PadRec netLocalPad[];
+extern struct pad netLocalPad[4];
+extern struct pad pad[4];               // the variable hides the type name
 extern signed char whichPad;
 extern signed char netNetworkMode;
 extern signed char fullLaunchOK;
@@ -133,7 +112,7 @@ int runBrowser(unsigned short *title)
         resetWithClose();
     }
     int pressed = netLocalPad[whichPad].pressed;
-    int repeated = netLocalPad[whichPad].repeated;
+    int repeated = netLocalPad[whichPad].repeat;
     if (browserState == 0) {
         flareAlpha_00486CB0 = 0x80;
         flareDelta_00486CB4 = 8;
@@ -204,7 +183,7 @@ int runBrowser(unsigned short *title)
             else
                 usprintf(buf, textGetString("MemcardBack"), BACK_ONLY);
         } else if (asyncMode != 2) {
-            if (asyncMode == 3 && strcmp("gameComplete", slotInfoHeaders[browserSlot].level) == 0)
+            if (asyncMode == 3 && strcmp("gameComplete", slotInfoHeaders[browserSlot].name) == 0)
                 usprintf(buf, textGetString("MemcardBack"), BACK_ONLY);
             else
                 usprintf(buf, textGetString("MemcardSelectBack"), ACCEPT_BACK);
@@ -264,17 +243,17 @@ int runBrowser(unsigned short *title)
                     } else if (asyncMode == 2) {
                         browserState = 5;
                     } else {
-                        if (asyncMode == 3 && strcmp("gameComplete", slotInfoHeaders[browserSlot].level) == 0)
+                        if (asyncMode == 3 && strcmp("gameComplete", slotInfoHeaders[browserSlot].name) == 0)
                             break;
                         if (asyncMode == 3 && fullLaunchOK) {
                             int i;
-                            for (i = 0; i < slotInfoHeaders[browserSlot].nmPlayers; i++) {
-                                if (!pad[i].connected) {
+                            for (i = 0; i < slotInfoHeaders[browserSlot].players; i++) {
+                                if (!pad[i].timeout) {
                                     browserState = 6;
                                     break;
                                 }
                             }
-                            if (i != slotInfoHeaders[browserSlot].nmPlayers)
+                            if (i != slotInfoHeaders[browserSlot].players)
                                 break;
                         }
                         flareDelta_00486CB4 = -16;
@@ -341,16 +320,16 @@ int runBrowser(unsigned short *title)
         break;
     case 6: {
         int i;
-        for (i = 0; i < slotInfoHeaders[browserSlot].nmPlayers; i++) {
-            if (!pad[i].connected)
+        for (i = 0; i < slotInfoHeaders[browserSlot].players; i++) {
+            if (!pad[i].timeout)
                 break;
         }
         if (BACK) {
             browserState = 4;
-        } else if (i == slotInfoHeaders[browserSlot].nmPlayers) {
+        } else if (i == slotInfoHeaders[browserSlot].players) {
             browserState = 4;
         } else {
-            usprintf(buf, textGetString("MemcardNeedPad"), slotInfoHeaders[browserSlot].nmPlayers, slotInfoHeaders[browserSlot].nmPlayers, 137.0f, 0,
+            usprintf(buf, textGetString("MemcardNeedPad"), slotInfoHeaders[browserSlot].players, slotInfoHeaders[browserSlot].players, 137.0f, 0,
                      0, 0, 0, 0);
             fontPrintWrapCenteredu(320, 247, buf, 450, 16, 580, 21);
             fontColor(0x8A3C4646, -1, 0);
@@ -494,7 +473,7 @@ int runBrowser(unsigned short *title)
                         hour -= 12;
                     if (hour == 0)
                         hour = 12;
-                    fontPrintu(100, 128 + i * 17, getLongLevelName(slotInfoHeaders[startSlot + i].level), 1000000);
+                    fontPrintu(100, 128 + i * 17, getLongLevelName(slotInfoHeaders[startSlot + i].name), 1000000);
                     sprintf(number, "%d/%d/%d", fromBcd(sortedTimes[startSlot + i][0].month), fromBcd(sortedTimes[startSlot + i][0].day),
                             fromBcd(sortedTimes[startSlot + i][0].year) + 2000);
                     fontPrint(365, 128 + i * 17, number, 100000);
@@ -516,7 +495,7 @@ int runBrowser(unsigned short *title)
             if (MC_Debug)
                 fontPrintu(100, 281, textGetString("MemcardSaveTime"), 1000000);
             if (MC_Debug) {
-                unsigned int seconds = slotInfoHeaders[browserSlot].seconds;
+                unsigned int seconds = slotInfoHeaders[browserSlot].playSeconds;
                 int hours = seconds / 3600;
                 int minutes = seconds / 60 - hours * 60;
                 if (minutes == 0)
@@ -548,8 +527,8 @@ int runBrowser(unsigned short *title)
                     fontPrintu(320 + indent, 281, textGetString("MemcardBrowseNone"), 1000000);
                 }
             }
-            if (slotInfoHeaders[browserSlot].nmPlayers >= 2) {
-                usprintf(buf, ":  %d", slotInfoHeaders[browserSlot].nmPlayers, 0, 0, 0, 0, 0, 0, 0);
+            if (slotInfoHeaders[browserSlot].players >= 2) {
+                usprintf(buf, ":  %d", slotInfoHeaders[browserSlot].players, 0, 0, 0, 0, 0, 0, 0);
             } else {
                 ustrcpy(buf, ":  1 (");
                 ustrcat(buf, textGetString(raceStrings[sortedPlayerRace[browserSlot][0]]));

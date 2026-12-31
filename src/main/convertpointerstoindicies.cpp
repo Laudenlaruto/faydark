@@ -2,39 +2,36 @@
 #include "net.h"
 #include "netlobby.h"
 #include "mcconfig.h"
+#include "saveslot.h"
+#include "sdk.h"
+#include "map.h"
 
 extern char ramSlot[0xB29C8];       // the saved game being built in RAM: header, then camera/jump gate parts, then players
 int jumpGateSaveFootPrint(void);
 void convertPointersToIndicies(int);
 
-struct McDirEntry {             // MCA_DirContents: the memory card's directory, 0x40 bytes per save
-    char pad00[9];
-    unsigned char sec, min, hour, day, month;   // 0x09: the save's time stamp
-    unsigned short year;        // 0x0E
-    char pad10[0x30];
-};
-extern McDirEntry MCA_DirContents[];
+extern sceMcTblGetDir MCA_DirContents[];
 
 // Whether directory entry a is at least as recent as b (compares year, month, day, then hour/min/sec as one number).
 int moreRecent(int a, int b)
 {
-    McDirEntry *x = &MCA_DirContents[a];
-    McDirEntry *y = &MCA_DirContents[b];
+    sceMcTblGetDir *x = &MCA_DirContents[a];
+    sceMcTblGetDir *y = &MCA_DirContents[b];
     unsigned int ka, kb;
-    if (x->year < y->year)
+    if (x->modify.year < y->modify.year)
         return 0;
-    if (y->year < x->year)
+    if (y->modify.year < x->modify.year)
         return 1;
-    if (x->month < y->month)
+    if (x->modify.month < y->modify.month)
         return 0;
-    if (y->month < x->month)
+    if (y->modify.month < x->modify.month)
         return 1;
-    if (x->day < y->day)
+    if (x->modify.day < y->modify.day)
         return 0;
-    if (y->day < x->day)
+    if (y->modify.day < x->modify.day)
         return 1;
-    ka = (x->hour << 16) | (x->min << 8) | x->sec;
-    kb = (y->hour << 16) | (y->min << 8) | y->sec;
+    ka = (x->modify.hour << 16) | (x->modify.min << 8) | x->modify.sec;
+    kb = (y->modify.hour << 16) | (y->modify.min << 8) | y->modify.sec;
     if (ka < kb)
         return 0;
     return 1;
@@ -93,17 +90,13 @@ void MC_ConvertTempPlayerToReal(int i)
     convertIndiciesToPointers(i);
 }
 
-struct SavedLevelName {         // the levels saved so far (26 at most): SaveTail::rec, at ramSlot + 0x1B610
-    char name[0x14];
-    int size;                   // the bytes the level's save data takes
-};
 void gameGetFullLevelName(char *buf);
 
 // Whether the level being played is already in the table of saved levels.
 int MC_HasThisLevelBeenSaved(void)
 {
     char buf[0x100];
-    SavedLevelName *p = (SavedLevelName *)&ramSlot[0x1B610];
+    SavedLevel *p = (SavedLevel *)&ramSlot[0x1B610];
     int i;
     gameGetFullLevelName(buf);
     for (i = 0; i < 26 && p[i].name[0] != 0; i++) {
@@ -144,10 +137,6 @@ void stopCardQuery(void)
         syncState = 0;
 }
 
-struct ActLevel {               // allActs[act][n]: a level of the act
-    char *name;
-    int size;                   // the level's size class
-};
 extern int actLevelCount[];     // the number of levels in each act
 extern ActLevel *allActs[];
 extern int actCount;
@@ -323,13 +312,6 @@ done:
     return 0;
 }
 
-struct sceMcTblGetDir {         // an entry of the card's directory; its first 8 bytes are the creation time
-    unsigned int sec_min_hour_pad;
-    unsigned short day_month;
-    unsigned short year;
-    char pad08[0x20 - 8];
-    char name[0x20];            // 0x20
-};
 struct McStampTime {
     unsigned long long a:8;
     unsigned long long b:16;
@@ -582,11 +564,7 @@ void MC_ChangePlayers(int pad, unsigned short *title, int nmPlayers, int launch,
     }
 }
 
-struct SortedDirEntry {         // sortedDir: the directory in slot order, 0x40 bytes per save
-    char pad00[0x20];
-    char name[0x20];            // 0x20: "BASLUS-20565_slotN"
-};
-extern SortedDirEntry sortedDir[];
+extern sceMcTblGetDir sortedDir[];
 extern int sortedDirCount;
 extern "C" int sscanf(const char *s, const char *fmt, ...);
 
@@ -673,16 +651,11 @@ void MC_SaveGameBrowser(int pad)
     }
 }
 
-struct SaveHeaderEntry {        // the card's header table, 0x18 bytes per level
-    char name[0x14];
-    int size;                   // 0x14: the bytes the level takes in the file
-};
-
 // The index of the level called name in the header read from the card, with its offset in the file stored in *offset;
 // -1 when the card cannot be read or it is not there.
 int findHeaderEntryAsync(char *name, int *offset)
 {
-    SaveHeaderEntry table[27];
+    SavedLevel table[27];
     int i, pos = 0;
     MCA_Cmd(2, 0x1B610, 0, 0);
     MCA_Cmd(3, (int)table, 0x288, 0);
@@ -711,11 +684,6 @@ int getSaveTableEntry(char *name)
     return -1;
 }
 
-class map {
-public:
-    static int autoMapBitsSize;
-    static void writeMap(unsigned char *buf);
-};
 extern int bufferBytes;
 int objectGetSaveData(char *buf, int size);
 int floorGetSaveInfo(char *buf, int size);
@@ -741,11 +709,6 @@ void saveLevelDataASync(char *buf, int size)
 
 extern int levelFlags;
 extern unsigned char gameOver;
-
-struct SaveTail {               // the end of a save: which levels it holds, then their data
-    SavedLevelName rec[26];
-    char data[4];
-};
 
 static inline int readCount()
 {

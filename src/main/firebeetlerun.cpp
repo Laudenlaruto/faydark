@@ -25,7 +25,7 @@ void FireBeetle::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.4f);
-    vfn19b();
+    updateEnemy();
     if (hoverTimer < stunStart) {
         if (hovering) {
             hoverTimer = stunStart + 15;

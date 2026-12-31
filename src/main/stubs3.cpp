@@ -70,21 +70,8 @@ void coreStartSwitchScene(int scene)
     coreSwitchSceneStart = drawFrameNm;
 }
 
-class Spider {
-public:
-    float getRunSpeed();
-    float getWalkSpeed();
-};
-
+#include "monsters.h"
 float Spider::getRunSpeed() { return 160.0f; }
 float Spider::getWalkSpeed() { return 80.0f; }
 
-class Goblin {
-public:
-    char pad000[0xF4];
-    int flags;                  // 0xF4
-
-    int hasShield();
-};
-
-int Goblin::hasShield() { return (flags >> 13) & 1; }
+int Goblin::hasShield() { return (chunkSet >> 13) & 1; }

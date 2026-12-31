@@ -171,7 +171,7 @@ void UndeadKnightClone::setState(int newState)
         flags |= 0x400D;
         f100 = frameNm + 3;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 6);
-        vfnC0();
+        death();
         break;
     default:
         setState(3);
@@ -279,7 +279,7 @@ void UndeadKnight::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 6);
         if (f3C4.first)
             gameAttackResolver((GameObject *)f3C4.first->object, this, 5000.0f, 5000.0f, 0x2710, 0, 0, 0x40, 0, false);
-        vfnC0();
+        death();
         break;
     default:
         setState(3);

@@ -8,7 +8,6 @@
 
 extern Point3 worldCameraPos;
 extern _worldHeader *world;
-int iatan2(float y, float x);
 void matIdent(Matrix34 *m);
 void matRot(Matrix34 *m, int axis, short angle);
 void worldPrecacheWorld(_worldHeader *w, Matrix34 *m);

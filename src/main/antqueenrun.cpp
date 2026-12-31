@@ -1,5 +1,4 @@
 // AntQueen::msg_run (main/AntQueen), on its own.
-#define ANTQUEEN_RUN            // its declaration in monsters.h
 #include "skillbase.h"
 #include "monsters.h"
 #include "attribute.h"
@@ -21,7 +20,7 @@ void AntQueen::msg_run()
     objectActivationCheck(600);
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         subTurnAnimation();

@@ -1,5 +1,4 @@
 // Skeleton's constructor (main/Skeleton), on its own.
-#define SKELETON_CTOR           // its declaration in monsters.h
 #include "monsters.h"
 #include "gameobject.h"
 
@@ -83,7 +82,7 @@ Skeleton::Skeleton(Point3 at, short h, char **tags, char *name, int look) : Crea
     switch (f3C8) {
     case 0:
         if (randf(this) < 0.099995f)
-            fD0 = 1;
+            fD0 = (GameObject *)1;
         if ((unsigned short)(eRand() & 1))
             f3D0 = 0x4D;
         else
@@ -92,12 +91,12 @@ Skeleton::Skeleton(Point3 at, short h, char **tags, char *name, int look) : Crea
         break;
     case 1:
         if (randf(this) < 0.099995f)
-            fD0 = 1;
+            fD0 = (GameObject *)1;
         f3D0 = 0x59;
         break;
     case 2:
         if (randf(this) < 0.099996f)
-            fD0 = 1;
+            fD0 = (GameObject *)1;
         if ((unsigned short)(eRand() & 1))
             f3D0 = 0x55;
         else
@@ -105,7 +104,7 @@ Skeleton::Skeleton(Point3 at, short h, char **tags, char *name, int look) : Crea
         break;
     case 3:
         if (randf(this) < 0.1f)
-            fD0 = (eRand() & 1) + 1;
+            fD0 = (GameObject *)((eRand() & 1) + 1);
         if ((unsigned short)(eRand() & 1))
             f3D0 = 0x5F;
         else
@@ -113,7 +112,7 @@ Skeleton::Skeleton(Point3 at, short h, char **tags, char *name, int look) : Crea
         break;
     case 4:
         if (randf(this) < 0.099998f)
-            fD0 = (eRand() & 3) + 1;
+            fD0 = (GameObject *)((eRand() & 3) + 1);
         f464 = false;
         f3D0 = 0x53;
         break;

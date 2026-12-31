@@ -1,22 +1,16 @@
 // FrostShard (main/SkillShockOfFrost).
 #include "creature.h"
 
-
 void matRot(Matrix34 *m, int axis, short ang);
 
-class FrostShard : public GameObject {
-public:
-    char pad4C[0x5C - 0x4C];
-    short tilt;                 // 0x5C
-    void msg_draw();
-};
-
+#include "frostshard.h"
+#include "shockoffrost.h"
 // An ice shard, turned against the heading and tilted by its own angle.
 void FrostShard::msg_draw()
 {
     Matrix34 m;
     matMakeTransYawScale(&m, pos, heading - 0x7FFF, 0.79999495f);
-    matRot(&m, 0, tilt);
+    matRot(&m, 0, (short)tilt);
     short color[4];
     color[0] = 7;
     color[1] = 7;
@@ -31,19 +25,12 @@ void FrostShard::msg_draw()
 
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 
-class ShockOfFrost : public GameObject {
-public:
-    char pad4C[0x98 - 0x4C];
-    short tilt;                 // 0x98
-    void msg_draw();
-};
-
 // The same shard model, at full size.
 void ShockOfFrost::msg_draw()
 {
     Matrix34 m;
     matMakeTransYaw(&m, pos, heading - 0x7FFF);
-    matRot(&m, 0, tilt);
+    matRot(&m, 0, (short)tilt);
     short color[4];
     color[0] = 7;
     color[1] = 7;

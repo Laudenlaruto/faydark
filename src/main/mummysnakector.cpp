@@ -1,5 +1,4 @@
 // MummySnake's constructor (main/MummyKing), on its own.
-#define MUMMYSNAKE_CTOR         // its fields in monsters.h
 #define MUMMYSNAKE_RUN          // and its destructor
 #include "gameobject.h"
 #include "creature.h"

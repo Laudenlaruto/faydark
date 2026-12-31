@@ -24,7 +24,6 @@ void VampireLord::msg_hurt(float damage, GameObject *from, int kind)
 void animGlobalSync(AnimationState *a);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 
-
 // The lord's states pick an animation of its model; the wings flag (0x3C0) selects the flying variants, states 14 to 17
 // are the attacks that count down the combo counter at 0x3D4, 10 dies. It goes back to a lord (convertToLord) after every state
 // but 7 and 10 while it is a bat.
@@ -170,7 +169,7 @@ void VampireLord::setState(int newState)
         f3C8 = 0;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
         f100 = stunStart + eRand() % 0xB4 + 0xB4;
-        vfnC0();
+        death();
         break;
     case 22:
         break;
@@ -349,7 +348,7 @@ void Vampire::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7 + eRand() % 3].anim, 0.3f, 0x806);
         f100 = stunStart;
         flags |= 0x4000;
-        vfnC0();
+        death();
         break;
     }
     state = newState;
@@ -369,7 +368,7 @@ void Vampire::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     move2(Point3(0.0f, 0.0f, 0.0f));
     switch (state) {
     case 0:
@@ -472,7 +471,6 @@ void Vampire::msg_run()
         break;
     }
 }
-
 
 extern GameObject::resourceMap vampirelordResourceMap[];
 

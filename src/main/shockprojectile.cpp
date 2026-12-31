@@ -3,7 +3,6 @@
 #include "creature.h"
 #include "innoruuk.h"
 
-
 // A grey flare that fades over its last 300 frames and wobbles with the frame counter.
 void ShockProjectile::msg_draw()
 {

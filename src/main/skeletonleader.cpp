@@ -1,5 +1,4 @@
 // Skeleton::findLeader and Skeleton::followLeader (main/Skeleton), on their own.
-#define SKELETON_CPP            // their declarations in monsters.h
 #include "monsters.h"
 #include "list.h"
 #include "vec.h"

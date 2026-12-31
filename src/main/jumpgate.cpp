@@ -1,8 +1,8 @@
 // Unit main/JumpGate.
-#define JUMPGATE_RUN
 #include "gameobject.h"
 #include "net.h"
 #include "vec.h"
+#include "pad.h"
 #include "lightset.h"
 
 extern short playerStartYaw[4];
@@ -41,8 +41,8 @@ JumpGate::JumpGate(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 
     sprintf((char *)f90, "%s.lmp", f50);
     sprintf(vif, "%s.vif", f50);
     sprintf(tex, "%s.tex", f50);
-    f15C = (GameObject *)lumpFindResource((char *)f90, vif);
-    f160 = (int)lumpFindResource((char *)f90, tex);
+    model = (_modelHeader *)lumpFindResource((char *)f90, vif);
+    texture = (_texture *)lumpFindResource((char *)f90, tex);
     if (f4F) {
         lightActivate(&light);
         fD4 = 60.0f;
@@ -108,14 +108,14 @@ void JumpGate::msg_run()
     if (f4C) {
         if (f4F) {
             if (fD0) {
-                modelGetAttachmentPos((_modelHeader *)f15C, 0, 0, &jumpGatePos, 0);
+                modelGetAttachmentPos(model, 0, 0, &jumpGatePos, 0);
                 jumpGatePos += pos;
                 animAdvanceAnimation(&anim, &pos, 0, 0);
-                modelGetAttachmentPos((_modelHeader *)f15C, &anim, 0, &jumpGatePos, 0);
+                modelGetAttachmentPos(model, &anim, 0, &jumpGatePos, 0);
                 jumpGatePos += pos;
                 if (on) {
                     if (!jumping)
-                        fxRunCreatureShock((_modelHeader *)f15C, &anim, pos, heading + 0x4000, (FxCreatureState *)&f13C, 1.0f, 1.0f, 0.0f, 0x5E808080);
+                        fxRunCreatureShock(model, &anim, pos, heading + 0x4000, (FxCreatureState *)&f13C, 1.0f, 1.0f, 0.0f, 0x5E808080);
                     fD4 = light.radius - 0.16666667f;
                     if (fD4 < 60.0f)
                         fD4 = 60.0f;
@@ -127,7 +127,7 @@ void JumpGate::msg_run()
                 }
             }
         } else {
-            modelGetAttachmentPos((_modelHeader *)f15C, f4D ? &anim : 0, 0, &jumpGatePos, 0);
+            modelGetAttachmentPos(model, f4D ? &anim : 0, 0, &jumpGatePos, 0);
             jumpGatePos += pos;
             if (f4E == 0) {
                 if (jumping && !anim.count) {
@@ -210,9 +210,7 @@ extern signed char jumpGateDestCount;
 
 // jumpGateLoad is in jumpgateload.cpp: it needs a memcpy prototype this file's headers conflict with.
 
-struct JumpGateEntry {
-    char name[0x20];
-};
+#include "jumpgate.h"
 extern JumpGateEntry jumpGateEntries[];
 void gameGetFullLevelName(char *buf);
 int strcmp(const char *a, const char *b);
@@ -293,8 +291,8 @@ void JumpGate::msg_draw()
     fD0 = 1;
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading);
-    _drawRecord *rec = modelDrawShadow((_modelHeader *)f15C, 0, &mat, f4D ? &anim : 0, 0);
-    modelDraw((_modelHeader *)f15C, (_texture *)f160, 0, pos, &mat, f4D ? &anim : 0, -1, rec, 0);
+    _drawRecord *rec = modelDrawShadow(model, 0, &mat, f4D ? &anim : 0, 0);
+    modelDraw(model, texture, 0, pos, &mat, f4D ? &anim : 0, -1, rec, 0);
     if (f4E)
         P_FaceSprite(jumpGatePos, 20.0f, 19000.0f, 0x64, 0x64, 0xBC, 0x40, haloTexture2, 0, 2);
 }
@@ -378,13 +376,7 @@ void jumpGateTaskDraw(void)
 }
 
 // 6 wait, 7 close). 270/301 aligned, size 0x490 vs 0x4b4 (retail is larger; branch layout in case 2 differs).
-struct JgPad {
-    char pad0[0xC];
-    int buttons;                    // 0xC
-    int edges;                      // 0x10
-    char pad14[0x58 - 0x14];
-};
-extern JgPad pad[];
+extern struct pad pad[4];                // the variable hides the type name
 extern unsigned char jumpGateState;
 extern signed char jumpGateWho;
 extern char *jumpGateHurtDest;
@@ -446,23 +438,23 @@ void jumpGateTaskRun(void)
             netBlankController(jumpGateWho, 4);
             break;
         }
-        if ((pad[jumpGateWho].buttons & padBackButton) || !netPlayerIsConnected(jumpGateWho)) {
+        if ((pad[jumpGateWho].pressed & padBackButton) || !netPlayerIsConnected(jumpGateWho)) {
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_accept.anm"), 0, 1.0f);
             jumpGateState++;
             break;
         }
-        if (curDest != thisLevel && (pad[jumpGateWho].buttons & padAcceptButton)) {
+        if (curDest != thisLevel && (pad[jumpGateWho].pressed & padAcceptButton)) {
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_accept.anm"), 0, 1.0f);
             jumping = 1;
             jumpGateState++;
             break;
         }
-        if (curDest != 0 && (pad[jumpGateWho].edges & 0x101000)) {
+        if (curDest != 0 && (pad[jumpGateWho].repeat & 0x101000)) {
             lastDest = curDest;
             curDest--;
             cursorTime = 0.0f;
             soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_toggle.anm"), 0, 1.0f);
-        } else if (curDest < jumpGateDestCount - 1 && (pad[jumpGateWho].edges & 0x204000)) {
+        } else if (curDest < jumpGateDestCount - 1 && (pad[jumpGateWho].repeat & 0x204000)) {
             lastDest = curDest;
             curDest++;
             cursorTime = 0.0f;
@@ -632,7 +624,6 @@ void doJumpEffect(int on)
 }
 
 // Where the jump begins and ends, where the gate stands, and the particles of the unit.
-#include "particle.h"
 Point3 startPos, endPos;
 Point3 jumpGatePos;
 ParticleDef jumpParticleOn(151, 17, 47, 124, 55, 129, 99, 166, 18.0f, 0.0f, -1.0f, 2, 1, 8, 0);

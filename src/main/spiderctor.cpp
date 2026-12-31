@@ -1,6 +1,4 @@
 // Spider's constructor (main/Spider), on its own.
-#define SPIDER_CTOR             // its declaration in monsters.h
-#define WEB_USER                // Web in full
 #include "monsters.h"
 #include "web.h"
 #include "gameobject.h"

@@ -12,15 +12,7 @@ float isin(int a);
 extern int frameNm;
 extern _texture *haloTexture5;
 
-class HolyStrike : public Projectile {
-public:
-    ListHead f54;               // 0x54: the owner's link
-    ListHead targets;           // 0x58
-    char pad5C[0x6C - 0x5C];
-    Point3 dir;                 // 0x6C: how it flies
-    void msg_draw();
-};
-
+#include "holystrike.h"
 // *r = *a + *b.
 inline void vecAdd(Point3 *r, const Point3 *a, const Point3 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
 

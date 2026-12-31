@@ -24,95 +24,37 @@ void inventoryInitNet() { invMsgHandle = netRegisterMessageHandler(invMsgCallbac
 void shopInitNet() { shopMsgHandle = netRegisterMessageHandler(shopMsgCallback); }
 void cutInitNet() { cutMsgHandler = netRegisterMessageHandler(cutMsgHandlerFunction); }
 
-class GameObject;
+#include "monsters.h"
+#include "gothtrap.h"
+#include "soul.h"
 
-class Creature {
-public:
-    void msg_hurt(float dmg, GameObject *src, int flags);
-};
+void Orc::msg_hurt(float damage, GameObject *from, int kind) { Creature::msg_hurt(damage, from, kind); }
 
-class Orc : public Creature {
-public:
-    void msg_hurt(float dmg, GameObject *src, int flags);
-};
-void Orc::msg_hurt(float dmg, GameObject *src, int flags) { Creature::msg_hurt(dmg, src, flags); }
+Point3 WoodElfSoldier::FindEdgePos() { return pos; }
+void WoodElfSoldier::msg_hurt(float damage, GameObject *from, int kind) { Creature::msg_hurt(damage, from, kind); }
 
-struct Point3 {
-    float x, y, z;
-};
-
-class WoodElfSoldier : public Creature {
-public:
-    char pad000[0xC];
-    Point3 edgePos;             // 0x10 (the empty Creature stand-in takes 4 bytes)
-
-    void msg_hurt(float dmg, GameObject *src, int flags);
-    Point3 FindEdgePos();
-};
-Point3 WoodElfSoldier::FindEdgePos() { return edgePos; }
-void WoodElfSoldier::msg_hurt(float dmg, GameObject *src, int flags) { Creature::msg_hurt(dmg, src, flags); }
-
-class AutoProp {
-public:
-    void msg_run();
-};
-
-class HateHole : public AutoProp {
-public:
-    void msg_run();
-};
 void HateHole::msg_run() { AutoProp::msg_run(); }
 
-struct CreatureRes {
-    char pad000[0xC];
-    void *f0C;
-    char pad010[0x14 - 0x10];
-    void *f14;
-    char pad018[0x1C - 0x18];
-    void *f1C;
-    char pad020[0x24 - 0x20];
-    void *f24;
-};
-
-class LavaMonster {
-public:
-    char pad000[0x24];
-    CreatureRes *res;           // 0x24
-    char pad028[0x418 - 0x28];
-    int cooled;                 // 0x418
-
-    void *getModel();
-    void *getTexture();
-};
-void *LavaMonster::getModel()
+_modelHeader *LavaMonster::getModel()
 {
-    CreatureRes *r = res;
-    if (!cooled)
-        return r->f0C;
-    return r->f1C;
+    resourceMap *r = resources;
+    if (!f418)
+        return (_modelHeader *)r[1].anim;
+    return (_modelHeader *)r[3].anim;
 }
 
-void *LavaMonster::getTexture()
+_texture *LavaMonster::getTexture()
 {
-    CreatureRes *r = res;
-    if (!cooled)
-        return r->f14;
-    return r->f24;
+    resourceMap *r = resources;
+    if (!f418)
+        return (_texture *)r[2].anim;
+    return (_texture *)r[4].anim;
 }
 
-class Soul {
-public:
-    char pad000[0x24];
-    CreatureRes *res;           // 0x24
-    char pad028[0x3C0 - 0x28];
-    int flag;                   // 0x3C0
-
-    void *getModel();
-};
-void *Soul::getModel()
+_modelHeader *Soul::getModel()
 {
-    CreatureRes *r = res;
-    if (flag)
-        return r->f1C;
-    return r->f0C;
+    resourceMap *r = resources;
+    if (owner.first)
+        return (_modelHeader *)r[3].anim;
+    return (_modelHeader *)r[1].anim;
 }

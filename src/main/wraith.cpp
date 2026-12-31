@@ -140,7 +140,7 @@ void Wraith::setState(int newState)
         enemies.first = 0;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[4].anim, 0.3f, 6);
         flags |= 0x4000;
-        vfnC0();
+        death();
         break;
     }
     state = newState;

@@ -1,5 +1,4 @@
 // UnholyAura::msg_run (main/Container), on its own.
-#define UNHOLYAURA_RUN          // its declaration in gameobject.h
 #include "gameobject.h"
 #include "creature.h"
 #include "vec.h"

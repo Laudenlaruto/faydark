@@ -1,5 +1,4 @@
 // Soul::msg_run (main/Soul), on its own.
-#define SOUL_RUN                // its declaration in soul.h
 #include "gameobject.h"
 #include "creature.h"
 #include "soul.h"
@@ -26,7 +25,7 @@ inline float distance(const Point3 &a, const Point3 &b)
 inline bool within(const Point3 &a, const Point3 &b, float reach) { return distance(a, b) <= reach; }
 
 // A soul wanders and flees from the demon (state 14). Its minion carries it (owner), or throws it: then (17) it flies at the player it was given
-// (f3C4) or ahead, and bursts on whom it hits or on the ground.
+// (prey) or ahead, and bursts on whom it hits or on the ground.
 void Soul::msg_run()
 {
     newDamageHandler(getModel());
@@ -36,8 +35,8 @@ void Soul::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.0f);
-    vfn19b();
-    if (!owner && state != 17)
+    updateEnemy();
+    if (!owner.first && state != 17)
         move2(Point3(0.0f, 0.0f, 0.0f));
     switch (state) {
     case 13:
@@ -188,9 +187,9 @@ void Soul::msg_run()
                 Point3 at;
                 float spin;
                 modelGetShadowPos(getModel(), &animation, Point3(0.0f, 0.0f, 0.0f), -0x4000, i, &at, &spin, 0, speedScale);
-                if (owner) {
+                if (owner.first) {
                     Matrix34 held, bind;
-                    owner->minion->getSoulAttachMatrix(&held);
+                    ((Minion *)owner.first->object)->getSoulAttachMatrix(&held);
                     modelGetAttachmentMatrix((_modelHeader *)resources[3].anim, &animation, 0, &bind, 1.0f);
                     matInvert(&bind, &bind);
                     matMul(&held, &bind, &held);

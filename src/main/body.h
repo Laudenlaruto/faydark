@@ -5,6 +5,7 @@
 #include "item.h"
 #include "vec.h"
 #include "math3d.h"
+#include "bodystruct.h"
 
 struct F2 {
     float v[2];
@@ -16,32 +17,8 @@ struct F4 {
 extern const F2 D_00483E78[];
 extern const F4 D_00463168;
 
-struct Quat {
-    float x, y, z, w;
-#ifdef QUAT_CTOR                         // animupdate.cpp
-    Quat() {}
-    Quat(float aw, float ax, float ay, float az) { w = aw; x = ax; y = ay; z = az; }
-#endif
-};
-
 void quaternionToMatrix(float *m, Quat *q);
 void quaternionToMatrixT(Matrix33 *m, Quat *q);
-
-// Offsets known so far.
-struct _body {
-    float invMass;              // 0x00
-    float invInertia[3];        // 0x04: diagonal inverse inertia, body space
-    Point3 pos;                 // 0x10
-    Quat quat;                  // 0x1C
-    Point3 vel;                 // 0x2C
-    Point3 angMom;              // 0x38
-    Matrix33 orient;            // 0x44: from the quaternion at 0x1C
-    Matrix33 rot;               // 0x68
-    Point3 angVel;              // 0x8C
-#ifndef PUSHPROP_BODY                    // where another member follows it at once
-    char pad98[0xA0 - 0x98];
-#endif
-};
 
 void bodyInit(_body *b, float mass, float k, float sx, float sy, float sz);
 void quatNormalize(Quat *q);

@@ -1128,11 +1128,11 @@ inline void normalizeFlat(Point3 &a) { scaleFlat(a, a, 1.0f / sqrtf(a.x * a.x + 
 void gameBuildCollisionPlanes(Point3 *eye)
 {
     for (int i = 0; i < 4; i++) {
-        gameFlatCollideNormals[i].x = worldFrustum[i].a;
-        gameFlatCollideNormals[i].y = worldFrustum[i].b;
+        gameFlatCollideNormals[i].x = worldFrustum[i].normal.x;
+        gameFlatCollideNormals[i].y = worldFrustum[i].normal.y;
         gameFlatCollideNormals[i].z = 0.0f;
         normalizeFlat(gameFlatCollideNormals[i]);
-        gameFlatCollidePoints[i] = addFlat(worldCameraPos, scaleFlat(gameFlatCollideNormals[i], (worldCameraPos.z - eye->z) * (worldFrustum[i].c / sqrtf(1.0f - worldFrustum[i].c * worldFrustum[i].c))));
+        gameFlatCollidePoints[i] = addFlat(worldCameraPos, scaleFlat(gameFlatCollideNormals[i], (worldCameraPos.z - eye->z) * (worldFrustum[i].normal.z / sqrtf(1.0f - worldFrustum[i].normal.z * worldFrustum[i].normal.z))));
         addFlat(gameFlatCollidePoints[i], gameFlatCollidePoints[i], scaleFlat(gameFlatCollideNormals[i], 60.0f));
     }
 }
@@ -1528,7 +1528,6 @@ void playHitSound(int type, Creature *c, int p, int kinds, float damage, int hit
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", buf), player[p].creature, 1.0f);
 }
 
-#include "spells.h"
 inline unsigned int randomNumber()
 {
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;

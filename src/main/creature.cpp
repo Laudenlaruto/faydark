@@ -55,9 +55,9 @@ int Creature::setStateProcessing(int *state)
     return 0;
 }
 
-void Creature::move(Point3 delta)
+int Creature::move(Point3 delta)
 {
-    genericMove(delta, 0);
+    return genericMove(delta, 0);
 }
 
 int Creature::turnToFaceEnemy()
@@ -206,7 +206,7 @@ void Creature::msg_moveCollision(GameObject **others)
 
 void Creature::msg_trigger(int id)
 {
-    if (hasDialog) {
+    if (showName) {
         if (findTagString("dialogScript", 0)) {
             if (!DLG_SetMutex())
                 scriptStart(findTagString("dialogScript", 0));
@@ -645,7 +645,6 @@ void sendAlertMessage(int kind, float radius, Point3 where, GameObject *who)
 
 // Creature::getNextRoutePoint is in nextroutepoint.cpp.
 
-
 void Creature::runSpells(Point3 p)
 {
     for (ListSafeIterator it(&spells, 0); it.back; it.next()) {
@@ -728,7 +727,7 @@ Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags)
         objectRemoveFromGrid(this);
     }
     if (findTagString("ShowName", 0)) {
-        hasDialog = (int)findTagString("ShowName", 0);
+        showName = findTagString("ShowName", 0);
         flags |= 0x100000;
     }
     if (findTagInt("Dead", 0))
@@ -748,7 +747,7 @@ Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags)
 void Creature::finishConstruction()
 {
     if (flags64 & 1)
-        vfn17();
+        initMiniboss();
     if (getModel()) {
         int minX, minY, minZ, maxX, maxY, maxZ;
         modelGetBoundingBox(getModel(), -1, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
@@ -775,9 +774,7 @@ Creature::~Creature()
     }
 }
 
-
 #include "vec.h"
-
 
 // Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
 float creatureBossHPScale()
@@ -888,7 +885,6 @@ void Creature::dropTreasure(Point3 pos, int angle, float p0, float p1, float p2,
     }
 }
 #undef bossTreasure
-
 
 // Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
 Point3 Creature::getSmartRandomDestination(int range)
@@ -1034,7 +1030,6 @@ void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist)
         obj->heading = iatan2(lookAt->y - obj->pos.y, lookAt->x - obj->pos.x);
 }
 
-
 void Creature::slideBack(float dt)
 {
     float zero = 0.0f;
@@ -1114,8 +1109,6 @@ float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, floa
     return result;
 }
 
-
-#include "vec.h"
 inline float length3(const Point3 &a) { return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z); }
 
 // Walk towards `target`, steering round walls and, when the straight line is blocked, following route
@@ -1200,7 +1193,6 @@ int Creature::steerAndRouteToPosition(Point3 target)
     return 0;
 }
 
-
 // Moves towards `target`, steering round walls and objects; slower in sharp turns and when slowed. Returns 1 once it is
 // there, or close enough with the target behind it.
 int Creature::steerToPosition(Point3 target)
@@ -1243,9 +1235,6 @@ int Creature::steerToPosition(Point3 target)
 }
 
 
-
-#include "monsters.h"
-
 // Common fields, then for a dead creature its death animation looked up by name in the resource map (the
 // loop runs on a plain index: the entry is used again after it), the Orc tweak, boss extras and the packed
 // flag byte. Creature::msg_save is the mirror.
@@ -1257,8 +1246,8 @@ int Creature::msg_load(char *buf)
     buf += 4;
     hitPoints = ((int *)buf)[-1];
     buf += 4;
-    hasDialog = (int)objectSaveGetFromStringPool(((int *)buf)[-1]);
-    vfnC8();
+    showName = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    setActiveChunks();
     if (hitPoints <= 0) {
         state = 10;
         flags |= 0x2009;
@@ -1275,7 +1264,7 @@ int Creature::msg_load(char *buf)
                 animInitState(&animation);
                 animAdd(&animation, (AnimationHeader *)resources[i].anim, 4);
                 animSetToEnd(&animation);
-                vfnC0();
+                death();
             }
         }
         if (typeid(*this) == typeid(Orc))
@@ -1314,7 +1303,7 @@ int Creature::msg_save(char *buf)
     buf += 4;
     *(int *)buf = (int)hitPoints;
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool((const char *)hasDialog);
+    *(int *)buf = objectSaveAddToStringPool(showName);
     buf += 4;
     if (hitPoints <= 0) {
         AnimData *cur = animation.slots[animation.count - 1].anim;
@@ -1385,7 +1374,6 @@ int Creature::isEnemy(GameObject *o)
     }
     return (f & 0x40) ? 2 : 1;
 }
-
 
 // The particles of the unit.
 #define CUTMODE_DECLARED

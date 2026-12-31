@@ -2,36 +2,11 @@
 // jump gates, the level seeds, every player and the script game state, then the level entities.
 #include "net.h"
 
-struct ActLevel {
-    char *name;
-    int size;
-};
-struct InfoHeader {             // the start of a save
-    char name[0x14];
-    char sub[0x50];
-    int playSeconds;            // 0x64
-    short playerBytes;          // 0x68: the size of a player's record
-    short players;              // 0x6A
-    signed char difficulty;     // 0x6C
-    signed char f6D;            // 0x6D
-    short checksum;             // 0x6E
-};
-struct Hdr2 {
-    signed char a, b;
-};
-struct __attribute__((packed)) Hdr12 {
-    float x, y, z;
-};
-struct Seeds {
-    char b[0x1000];
-};
-struct PBlob {
-    char b[0x5DB0];
-};
+#include "saveslot.h"
 
 extern char ramSlot[];
-extern Seeds levelSeeds;
-extern PBlob tempPlayerStruct[];
+extern SavedSeeds levelSeeds;
+extern PlayerBytes tempPlayerStruct[];
 extern int actCount;
 extern int actLevelCount[];
 extern ActLevel *allActs[];
@@ -89,12 +64,12 @@ void updateRamSlot(int a, int b)
     h->players = b ? 1 : nmPlayers;
     h->f6D = a;
     h->difficulty = gameDifficulty;
-    h->playerBytes = sizeof(PBlob);
+    h->playerBytes = sizeof(PlayerBytes);
     p += sizeof(InfoHeader);
     p += gameCam->Save(p);
     p += jumpGateSave(p);
-    *(Seeds *)p = levelSeeds;
-    p += sizeof(Seeds);
+    *(SavedSeeds *)p = levelSeeds;
+    p += sizeof(SavedSeeds);
     memcpy(p, &gameAutoMapMode, 4);
     p += 4;
     if (b) {
@@ -105,16 +80,16 @@ void updateRamSlot(int a, int b)
             if (netPlayerIsLocal(i))
                 break;
         convertPointersToIndicies(i);
-        *(Hdr2 *)p = *(Hdr2 *)&player[i].creature->heading;
+        *(Yaw2 *)p = *(Yaw2 *)&player[i].creature->heading;
         p += 2;
-        *(Hdr12 *)p = *(Hdr12 *)&player[i].creature->pos;
+        *(PackedPoint3 *)p = *(PackedPoint3 *)&player[i].creature->pos;
         p += 12;
-        *(PBlob *)p = tempPlayerStruct[i];
-        p += sizeof(PBlob);
+        *(PlayerBytes *)p = tempPlayerStruct[i];
+        p += sizeof(PlayerBytes);
         for (i = 1; i < 4; i++) {
             p += 2;
             p += 12;
-            p += sizeof(PBlob);
+            p += sizeof(PlayerBytes);
         }
     } else {
         memcpy(p, &nmPlayers, 4);
@@ -123,9 +98,9 @@ void updateRamSlot(int a, int b)
             if (i < nmPlayers) {
                 convertPointersToIndicies(i);
                 if (player[i].creature) {
-                    *(Hdr2 *)p = *(Hdr2 *)&player[i].creature->heading;
+                    *(Yaw2 *)p = *(Yaw2 *)&player[i].creature->heading;
                     p += 2;
-                    *(Hdr12 *)p = *(Hdr12 *)&player[i].creature->pos;
+                    *(PackedPoint3 *)p = *(PackedPoint3 *)&player[i].creature->pos;
                     p += 12;
                 } else {
                     // A dead player is saved where somebody still stands.
@@ -138,17 +113,17 @@ void updateRamSlot(int a, int b)
                             }
                         }
                     }
-                    *(Hdr2 *)p = *(Hdr2 *)&player[who].creature->heading;
+                    *(Yaw2 *)p = *(Yaw2 *)&player[who].creature->heading;
                     p += 2;
-                    *(Hdr12 *)p = *(Hdr12 *)&player[who].creature->pos;
+                    *(PackedPoint3 *)p = *(PackedPoint3 *)&player[who].creature->pos;
                     p += 12;
                 }
-                *(PBlob *)p = tempPlayerStruct[i];
-                p += sizeof(PBlob);
+                *(PlayerBytes *)p = tempPlayerStruct[i];
+                p += sizeof(PlayerBytes);
             } else {
                 p += 2;
                 p += 12;
-                p += sizeof(PBlob);
+                p += sizeof(PlayerBytes);
             }
         }
     }

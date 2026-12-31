@@ -1,5 +1,4 @@
 // NPC::msg_run (main/NPC), on its own.
-#define NPC_RUN                 // its declaration in gameobject.h
 #include "gameobject.h"
 #include "creature.h"
 #include "insphere.h"

@@ -1,5 +1,4 @@
 // CloudGiant::msg_run (main/CloudGiant), on its own.
-#define CLOUDGIANT_RUN          // its declaration and fields in creature.h
 #include "skillbase.h"
 #include "gameobject.h"
 #include "creature.h"
@@ -78,7 +77,7 @@ void CloudGiant::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.0f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))

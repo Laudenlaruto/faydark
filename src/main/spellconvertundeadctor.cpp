@@ -32,6 +32,7 @@ SpellConvertUndead::SpellConvertUndead(int r, Creature *c, Skill *s) : Spell(r, 
     }
 }
 
+#include "matrixstruct.h"
 struct ParticleDef;
 
 extern ParticleDef convertP_008D6BE0;

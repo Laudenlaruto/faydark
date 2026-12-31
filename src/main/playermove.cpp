@@ -1,5 +1,4 @@
 // main/Player's playerMove, in a file of its own: it names parts of the class that player.cpp does not use.
-#define PLAYER_MOVE
 #include "net.h"
 #include "item.h"
 #include "player.h"

@@ -1,5 +1,4 @@
 // UndeadKnightClone::msg_run (main/UndeadKnight), on its own.
-#define UNDEADKNIGHTCLONE_RUN   // its declaration in monsters.h
 #include "gameobject.h"
 #include "creature.h"
 #include "monsters.h"
@@ -30,7 +29,7 @@ void UndeadKnightClone::msg_run()
     objectActivationCheck(600);
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     move2(Point3(0.0f, 0.0f, 0.0f));
     *(Point3 *)&light.x = pos + Point3(0.0f, 0.0f, 84.0f);
     lightUpdatePosition(&light);

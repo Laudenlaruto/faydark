@@ -135,7 +135,7 @@ void Cthulu::setState(int newState)
     case 10:
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.4f, 2.0f, 0.25f, 0);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 6);
-        vfnC0();
+        death();
         break;
     }
     state = newState;

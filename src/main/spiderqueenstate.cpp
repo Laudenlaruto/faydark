@@ -1,6 +1,4 @@
 // SpiderQueen::setState (main/SpiderQueen), on its own.
-#define SPIDERQUEEN_STATE       // its declaration in creature.h
-#define WEB_USER
 #include "webstrand.h"
 #include "gameobject.h"
 #include "creature.h"
@@ -122,7 +120,7 @@ void SpiderQueen::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[5].anim, 0.3f, 6);
         if (flags & 2)
             animSetToEnd(&animation);
-        vfnC0();
+        death();
         break;
     }
     }

@@ -2,6 +2,10 @@
 #ifndef AUTOPROP_H
 #define AUTOPROP_H
 
+#ifdef TYPEINFO_UNIT             // typeinfo1.cpp and the like: see there
+#pragma interface
+#endif
+
 #include "light.h"
 #include "creature.h"
 #include "particle.h"
@@ -37,11 +41,11 @@ public:
     AddParticle(Point3 at, char **res, int n);
     virtual void draw(Point3 at, Point3 *offset, int flag);     // 0x88
     virtual void run(Point3 at);                                // 0x90
+    virtual void debugReport();                                 // 0x98
     void particleInit(char **res);
     void lightInit(char **res);
     void particleOn(bool on);
     void particleOff();
-    void debugReport();
     int bEdit();
     void lightOn();
     void lightOff();
@@ -100,9 +104,7 @@ public:
     void msg_hurt(float damage, GameObject *from, int kind);
     int msg_save(char *buf);
     int msg_load(char *buf);
-#if defined(NONMATCHING) || defined(AUTOPROP_POKENAME)
     int msg_getPokeName(unsigned short *buf, int n);
-#endif
 };
 
 // A stretch of a state, in frames; to -1 = to the end.

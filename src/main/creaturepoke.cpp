@@ -18,7 +18,7 @@ int scriptStart(char *name);
 // script runs when the player stands in front of it.
 void Creature::msg_poke(int who)
 {
-    if (!hasDialog)
+    if (!showName)
         return;
     if (!player[who].creature)
         return;

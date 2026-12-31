@@ -1,5 +1,4 @@
 // Minion::msg_run (main/Minion), on its own.
-#define MINION_RUN              // its declaration in monsters.h
 #include "skillobjects.h"
 #include "monsters.h"
 #include "light.h"
@@ -67,7 +66,7 @@ void Minion::msg_run()
         }
     }
     slideBack(0.2f);
-    vfn19b();
+    updateEnemy();
     if (f3C0.first) {
         Point3 at, dir;
         modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, &animation, 0, &at, &dir, speedScale);
@@ -258,7 +257,7 @@ void Minion::msg_run()
             if (f3C0.first) {
                 GameObject *o = alternateEnemyInZone(275.0f, 500.0f, heading, 2000);
                 if (o)
-                    listOnewayLink((ListHead *)&((Soul *)f3C0.first->object)->f3C4, (ListHead *)o, o);
+                    listOnewayLink(&((Soul *)f3C0.first->object)->prey, (ListHead *)o, o);
                 ((Creature *)f3C0.first->object)->setState(17);
             }
             clearList(&f3C0);

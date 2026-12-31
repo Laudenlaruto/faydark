@@ -5,6 +5,7 @@
 #include "creature.h"
 #include "playergold.h"
 #include "camera.h"
+#include "launchinfo.h"
 
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
@@ -263,20 +264,6 @@ struct sceInetAddress {
     unsigned char ip[4];        // 0x04
     char pad08[8];
 };
-struct LaunchInfo {
-    char flags;        // 0x00: 1 = host, 2/4 = joining
-    char pad001[3];
-    signed char numPeers;       // 0x04
-    signed char hostIndex;      // 0x05
-    signed char peerIndex;      // 0x06
-    char pad007[0x107 - 7];
-    unsigned char addrA[4][4];  // 0x107: per peer, the address bytes in reverse order
-    unsigned char addrB[4][4];  // 0x117
-    char pad127;
-    int word128[4];             // 0x128
-    int word138[4];             // 0x138
-    char pad148[0x200 - 0x148];
-};
 struct AddrBlob {
     char b[16];
 };
@@ -374,7 +361,6 @@ extern char MC_Debug;
 extern int megatileSeed;
 extern int megatileRot;
 extern unsigned int eRandState;
-extern LaunchInfo netGameLaunchInfo;
 extern LaunchPeer launchPeers[];
 extern char cd_004F3E90[];
 extern int lnet_buf;

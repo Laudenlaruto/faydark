@@ -1,5 +1,4 @@
 // main/Player's constructor, in a file of its own: it names parts of the class that the other files of the unit do not use.
-#define PLAYER_MOVE
 #include "net.h"
 #include "item.h"
 #include "player.h"

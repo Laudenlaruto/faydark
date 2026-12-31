@@ -1,12 +1,10 @@
 // playerProjectile::msg_run (main/Player), on its own.
-#define PLAYERPROJECTILE_RUN    // its declaration and the types of its fields in gameobject.h
 #include "gameobject.h"
 #include "creature.h"
 #include "particle.h"
 #include "vec.h"
 
 void *blockAlloc(int size);
-int iatan2(float y, float x);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
 int soundPlaySound(_vagHeader *snd, Point3 *at, float rate, float volume, float delay);

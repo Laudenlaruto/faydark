@@ -1,6 +1,5 @@
 // More one-line accessors (Camera, Vehicle, ...); they move into their units as those are decompiled.
 
-#define CATAPULT_CPP            // FireBomblet::detach in gameobject.h
 #include "select.h"
 #include "gameobject.h"
 #include "lavatractor.h"
@@ -95,7 +94,7 @@ struct LookObj {
 };
 extern Point3 worldCameraPos;
 extern LookObj *targetObjs[];
-int iatan2(float y, float x);
+short iatan2(float y, float x);
 
 void npcLookAtCamera()
 {

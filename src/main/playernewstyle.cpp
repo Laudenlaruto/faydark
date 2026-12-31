@@ -21,7 +21,7 @@ static inline float minF(float a, float b)
     return r;
 }
 
-// While a special attack is held, the middle of the weapon's two attachment points is handed to vfn16; when it is let go (or the
+// While a special attack is held, the middle of the weapon's two attachment points is handed to runSpells; when it is let go (or the
 // energy ran out) the glow of the spell effect starts to fade, its animation component is capped and the spell that was running is
 // deleted.
 void Player::runNewStyleSpells(struct pad *p)
@@ -32,7 +32,7 @@ void Player::runNewStyleSpells(struct pad *p)
     modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 0, &a, 0, 1.0f);
     modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 1, &b, 0, 1.0f);
     at = (a + b) * 0.5f;
-    vfn16(at);
+    runSpells(at);
     if (!(p->buttons & player[slot].spellButtons) || action != PLAYER_SPECIAL_ATTACK || player[slot].energy.current <= 0.0f) {
         int comp = animFindComponentWithFlags(&animation, 0x8000);
         if (comp < 0 || animation.slots[comp].weightIn >= 1.0f) {

@@ -20,7 +20,7 @@ extern int playerRace[];
 extern struct pad pad[];
 extern struct pad netLocalPad[];
 extern sceMcTblGetDir sortedDir[];
-extern SlotInfoHeader slotInfoHeaders[];
+extern InfoHeader slotInfoHeaders[];
 extern signed char MC_FrontEndImport;
 extern signed char pcNmPlayers;
 extern signed char pcLaunch;
@@ -303,7 +303,7 @@ void asyncChangePlayers(void)
             flareDelta_00486CB4 = 8;
             syncState = 1;
         } else if (r == 1) {
-            importPlayerCount = slotInfoHeaders[browserSlot].nmPlayers;
+            importPlayerCount = slotInfoHeaders[browserSlot].players;
             MCA_Cmd(0, (int)sortedDir[browserSlot].name, 1, 0);
             loadPlayerInfo(importPlayerCount, 0, (playerStruct *)tempBuffer);
             MCA_Cmd(1, 0, 0, 0);

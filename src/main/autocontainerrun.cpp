@@ -1,6 +1,4 @@
 // AutoContainer::msg_run (main/AutoProp), on its own.
-#define GENERICMOVE_INT         // GameObject::genericMove as genericmove.cpp has it, in creature.h
-#define CATAPULT_CPP            // PhProp::setOnFire in gameobject.h
 #include "autoprop.h"
 #include "gameobject.h"
 #include "model.h"

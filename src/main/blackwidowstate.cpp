@@ -1,6 +1,4 @@
 // BlackWidow::setState (main/BlackWidow), on its own.
-#define BLACKWIDOW_STATE        // its declaration in monsters.h
-#define WEB_USER                // Web in full
 #include "monsters.h"
 #include "web.h"
 #include "gameobject.h"
@@ -83,7 +81,7 @@ void BlackWidow::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[8 + (eRand() & 3)].anim, 0.3f, 6);
         if (flags & 2)
             animSetToEnd(&animation);
-        vfnC0();
+        death();
         break;
     case 16:
         break;

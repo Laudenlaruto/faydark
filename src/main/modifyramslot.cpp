@@ -1,13 +1,8 @@
 // modifyRamSlotForNetSave (unit main/convertPointersToIndicies), on its own: turns the RAM slot into a one player save for a
-// network game (keeps the start bytes and positions, player 0 becomes the local player, the player count becomes 1).
-struct Point3U {
-    float x, y, z;
-} __attribute__((packed));
-#include "net.h"
 
-struct Hdr2 {
-    signed char a, b;
-};
+#include "net.h"
+#include "saveslot.h"
+
 struct Blob13 {
     char b[13];
 };
@@ -67,16 +62,16 @@ void modifyRamSlotForNetSave(void)
     p += 0x1008;
     char *first = p;
     for (int i = 0; i < 4; i++) {
-        *(Hdr2 *)&originalYaw[i] = *(Hdr2 *)p;
+        *(Yaw2 *)&originalYaw[i] = *(Yaw2 *)p;
         p += 2;
-        *(Point3U *)&originalPos[i] = *(Point3U *)p;
+        *(PackedPoint3 *)&originalPos[i] = *(PackedPoint3 *)p;
         p += 12;
         p += 0x5DB0;
     }
     p = first;
-    *(Hdr2 *)p = *(Hdr2 *)&originalYaw[netGetLocalPlayerNm(0)];
+    *(Yaw2 *)p = *(Yaw2 *)&originalYaw[netGetLocalPlayerNm(0)];
     p += 2;
-    *(Point3U *)p = *(Point3U *)&originalPos[netGetLocalPlayerNm(0)];
+    *(PackedPoint3 *)p = *(PackedPoint3 *)&originalPos[netGetLocalPlayerNm(0)];
     char *src = MC_GetRamPlayerPtr(0);
     MC_ByteCopy(tempPlayerStruct, src, 0x5DB0);
     MC_ByteCopy(MC_GetRamPlayerPtr(0), MC_GetRamPlayerPtr(netGetLocalPlayerNm(0)), 0x5DB0);

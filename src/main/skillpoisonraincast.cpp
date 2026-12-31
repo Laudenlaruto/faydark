@@ -1,7 +1,7 @@
 // SkillPoisonRain::cast (unit main/SkillPoisonRain), on its own.
 #include "skillobjects.h"
 #include "skill.h"
-#include "placenew.h"
+#include "new.h"
 #include "vec.h"
 
 struct _worldHeader;

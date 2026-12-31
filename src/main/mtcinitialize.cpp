@@ -5,46 +5,8 @@ extern "C" char _ctype_[];
 
 extern char levelName[];
 
-// One route condition (16 bytes): which level it applies to and the start and exit it selects.
-struct MegaCond {
-    signed char type;           // 0 ends the list; 1: level name, 2: always, 3: level number modulo, other: always
-    char pad01[3];
-    union {
-        const char *name;       // type 1
-        struct {
-            short mod;          // type 3
-            short rem;
-        } m;
-    } u;
-    const char *start;          // 0x08
-    const char *exit;           // 0x0C
-};
+#include "megatileroot.h"
 
-struct MegaRoute {
-    char pad000[0x38];
-    int mode;                   // 0x38: 1 weighs against start/exit names, 2 against a grid of names
-    struct Main {               // 0x3C
-        char pad3C[8];
-        float exponent;         // 0x44
-        float threshold;        // 0x48
-        float range;            // 0x4C
-        int count;              // 0x50
-        union {
-            int names;          // 0x54: mode 2, number of entries in name[]
-            const char *start;  // mode 1
-        } u54;
-        const char *name[24];   // 0x58
-        char grid[24][24];      // 0xB8: mode 2
-    } main;
-    struct Extra {              // 0x2F8: chosen by the level
-        int mode;
-        int count;
-        int list[4];
-        MegaCond cond[8];       // 0x310
-    } extra;
-};
-
-extern MegaRoute *mgrg;
 extern const char *mtcStart;
 extern const char *mtcExit;
 extern "C" double pow(double, double);
@@ -78,7 +40,6 @@ void mtcInitialize()
         return;
     }
 }
-
 
 // Weight of route piece i (at distance f) for the caller's start/exit name b (mode 1) or a/b pair (mode 2).
 // Past the first piece, "norm" ramps in and "terminator" ramps out around the threshold.

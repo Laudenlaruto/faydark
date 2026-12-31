@@ -18,11 +18,9 @@ extern int g_BloodLevel;
 
 void objectAddToRunList(GameObject *o);
 
-
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 
 char scriptGetGameState(char *name);
-
 
 extern "C" char *strcpy(char *dst, const char *src);
 void ustrcpy(unsigned short *dst, unsigned short *src);
@@ -95,8 +93,6 @@ extern ParticleDef fireElementalBurstParticle;
 // throws 30 ice particles in random directions around it.
 // A scaled copy of a.
 static inline Point3 scaled(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
-
-
 
 struct fxBallLightningState;
 
@@ -345,8 +341,8 @@ WaterSpout::WaterSpout(Point3 pos, int h) : GameObject(pos, 0, 0)
     jet.y = isin(heading) * 18.4;
     flags = 9;
     objectAddToRunList(this);
-    f58 = 0;
-    f59 = 0;
+    listed = 0;
+    drawn = 0;
 }
 
 GlowingCylinder::GlowingCylinder(Point3 pos, int a, int b, int c, int d) : GameObject(pos, 0, 0)
@@ -1007,8 +1003,8 @@ Ice::Ice(Point3 pos, short h, char *lump, char *model, char *texture, char *a, c
     f5C = b;
     lumpName = lump;
     modelName = model;
-    this->model = (GameObject *)lumpFindResource(lump, model);
-    this->texture = (int)lumpFindResource(lumpName, textureName);
+    this->model = (_modelHeader *)lumpFindResource(lump, model);
+    this->texture = (_texture *)lumpFindResource(lumpName, textureName);
     radius = 200.0f;
     height = 200.0f;
     objectAddToRunList(this);
@@ -1019,7 +1015,7 @@ void Ice::msg_draw()
 {
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading + 0x4000);
-    modelDraw((_modelHeader *)model, (_texture *)texture, 1, pos, &mat, 0, -1, 0, 0);
+    modelDraw(model, texture, 1, pos, &mat, 0, -1, 0, 0);
 }
 
 void fxClear()
@@ -2367,7 +2363,7 @@ RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int damage,
         endFrame = frameNm + delay;
     }
     radius = 0.0f;
-    radiusFactor = 1.0f;
+    growth = 1.0f;
     this->damage = damage;
     vel = dir * 0.016666666f;
     sound = -1;

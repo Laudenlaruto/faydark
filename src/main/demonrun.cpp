@@ -34,7 +34,7 @@ void Demon::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.2f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))
@@ -69,7 +69,7 @@ void Demon::msg_run()
                     setState(6);
             } else if (enemyInZone(radius + 40.0f, 0x7FFF)) {
                 turnToFaceEnemy();
-            } else if (fD0 == 4 && enemyInZone2(0.0f, 400.0f, heading, 5000, 0.0f, 1)) {
+            } else if ((int)fD0 == 4 && enemyInZone2(0.0f, 400.0f, heading, 5000, 0.0f, 1)) {
                 setState(15);
             } else if (objectIsCrowded(((GameObject *)enemies.first->object), 400.0f, radius * 3.0f, 0)) {
                 f100 = stunStart + eRand() % 240 + 240;
@@ -80,7 +80,7 @@ void Demon::msg_run()
         }
         break;
     case 5:
-        if (fD0 == 4 && enemyInZone2(0.0f, 400.0f, heading, 5000, 0.0f, 1)) {
+        if ((int)fD0 == 4 && enemyInZone2(0.0f, 400.0f, heading, 5000, 0.0f, 1)) {
             setState(15);
         } else if (enemyInZone(radius + 50.0f, 5000)) {
             if (eRand() % 5 == 0)
@@ -103,7 +103,7 @@ void Demon::msg_run()
                 int more = 0;
                 int least = statA;
                 int most = statB;
-                switch (fD0) {
+                switch ((int)fD0) {
                 case 2:
                     if (frameNm > f3C4) {
                         f3C4 = frameNm + skills[42]->evaluateCreatureRampAtRank(1, (int)worldDifficulty) * 60;

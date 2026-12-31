@@ -10,23 +10,6 @@
 
 #define ROUTE_FAR 1e20f
 
-// One of the 16 lattice points nearest to a place. A node number of 512 or more stands for a point on the edge between two
-// nodes: 512 + 512 * a + b.
-struct RouteLink {
-    int node;                       // 0x00 (-1 = empty)
-    float dist;                     // 0x04
-    Point3 pos;                     // 0x08
-};
-
-struct RouteHeap {
-    RouteLatticeNode *node;
-    float cost;
-};
-
-struct RouteBuffer {
-    int x, y;
-};
-
 extern RouteLink routeLinks[16];
 extern RouteHeap heap[512];
 extern Point3 route_dirs[8];

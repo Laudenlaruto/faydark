@@ -126,7 +126,7 @@ void Scorpion::setState(int newState)
             loseBodyPart(eRand() % 6);
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, "poisongland");
         animAddTransitionTo(&animation, (AnimationHeader *)resources[11 + (eRand() & 1)].anim, 0.3f, 0x806);
-        vfnC0();
+        death();
         break;
     }
     state = newState;
@@ -146,7 +146,7 @@ void Scorpion::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF) || enemyInZone(500.0f, 0x3E80))

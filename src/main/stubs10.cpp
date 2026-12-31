@@ -1,60 +1,14 @@
 // Small engine/model/texture/net helpers (4-12 instructions).
+#include "point.h"
+#include "model.h"
+#include "texture.h"
+#include "font.h"
+
 class GameObject;
-struct Point3 {
-    float x, y, z;
-};
-struct __listNode;
 
-struct _modelHeader {
-    char pad000[0x12];
-    signed char b12;            // 0x12
-    char pad013[0x24 - 0x13];
-    unsigned char b24;          // 0x24
-    unsigned char b25;          // 0x25
-    signed char b26;            // 0x26
-    int tables[1];              // 0x28: offsets of the parts, b26 levels of detail of b12 + 1
-};
-
-struct _texture {
-    char pad000[0x18];
-    short flag18;               // 0x18
-    short cacheIndex;           // 0x1A
-};
+void textureInitTexture(_texture *t);
 void *objectFindObject(char *name, GameObject **out, int mode);
 
-struct TexCacheEntry {
-    char pad000[8];
-    unsigned short refs;        // 0x8
-    char pad00A[2];
-};
-
-struct DoorEntry {
-    char pad000[6];
-    unsigned short flags;       // 0x6
-    char pad008[0x18 - 8];
-    short sub;                  // 0x18
-    char pad01A[0x1C - 0x1A];
-};
-
-struct DoorSub {
-    char pad000[0x1C];
-    int height;                 // 0x1C
-    char pad020[0x24 - 0x20];
-};
-
-struct _worldHeader {
-    char pad000[0x20];
-    DoorSub *subs;              // 0x20
-    char pad024[0x54 - 0x24];
-    DoorEntry *doors;           // 0x54
-};
-
-struct AlwaysPage {
-    int page;
-    void *data;     // memory it was loaded into, 0 until then
-};
-
-extern int invMsgHandle;
 extern int engineDisable30fps;
 extern int compositeAlpha;
 extern int fullFrameMode;
@@ -63,8 +17,7 @@ extern int trippleBufferMode;
 extern void *uncompCacheAlloc;
 extern void *uncompCacheBuffer;
 extern TexCacheEntry cache_006E5D80[];
-extern _worldHeader *world;
-extern AlwaysPage alwaysLoadedPage[];
+extern AlwaysLoadedPage alwaysLoadedPage[];
 extern int nmAlwaysPages;
 extern int vblankHID;
 extern int nmTasks;
@@ -77,17 +30,9 @@ int neverSaveAlwaysLoadFromLump(char *name);
 
 int netSendMessage(int handle, unsigned char *buf, int len);
 void memFree(void *p);
-void worldRunWater(_worldHeader *w);
-void listRemove(__listNode *n);
 void drawRemoveInterrupts();
 extern "C" int DisableIntc(int n);
 extern "C" int RemoveIntcHandler(int n, int id);
-
-class GameObject {
-public:
-    char pad000[4];
-    __listNode *runNode;        // 0x4
-};
 
 void gameobjInit()
 {
@@ -101,9 +46,9 @@ struct ModelCollision {
 
 ModelCollision *modelGetCollision(_modelHeader *h, int i)
 {
-    if (h->b25 == 0)
+    if (h->collisionAt == 0)
         return 0;
-    return (ModelCollision *)((char *)h + (h->b25 << 4)) + i;
+    return (ModelCollision *)((char *)h + (h->collisionAt << 4)) + i;
 }
 
 struct ModelPrimaryBone
@@ -115,18 +60,11 @@ struct ModelPrimaryBone
 
 signed char modelGetPrimaryBone(_modelHeader *h, int i)
 {
-    ModelPrimaryBone *entries = (ModelPrimaryBone *)&h->tables[h->b26 * (h->b12 + 1)];
+    ModelPrimaryBone *entries = (ModelPrimaryBone *)&h->tables[h->nmLods * (h->nmParts + 1)];
     return entries[i].value;
 }
 
-class item {
-public:
-    struct description;
-};
-
 extern int shopMsgHandle;
-extern int hudMsgHandle;
-class Savepoint;
 
 void msgShopSell(int a, int b, char c, int d, int e, int f, int g)
 {
@@ -141,13 +79,6 @@ void msgShopSell(int a, int b, char c, int d, int e, int f, int g)
     buf[12] = g;
     netSendMessage(shopMsgHandle, buf, 13);
 }
-
-
-struct PlayerItems {
-    char pad000[0x5588];
-    item::description *slots[16];   // 0x5588
-    char pad55C8[0x5DB0 - 0x55C8];
-};
 
 void engineSetVideoMode(bool b)
 {
@@ -169,9 +100,7 @@ void textureFreeCacheBuffer()
 
 void textureUnlock(_texture *t)
 {
-    TexCacheEntry *e = cache_006E5D80 + t->cacheIndex;
-    int v = e->refs;
-    e->refs = v - 1;
+    cache_006E5D80[t->cacheIndex].refs--;
 }
 
 // A page of the texture cache that cacheclear.cpp loads at the start of a level and keeps.
@@ -189,20 +118,12 @@ void engineClear()
     drawRemoveInterrupts();
 }
 
-struct Font {
-    char pad000[8];
-    int f08;
-    int f0C;
-    int f10;
-};
-void textureInitTexture(_texture *t);
-
 void fontInitFont(Font *f)
 {
-    f->f08 += (int)f;
-    f->f0C += (int)f;
-    f->f10 += (int)f;
-    textureInitTexture((_texture *)f->f10);
+    f->glyphs = (FontGlyph *)((char *)f->glyphs + (int)f);
+    f->kerns = (FontKern *)((char *)f->kerns + (int)f);
+    f->texture = (_texture *)((char *)f->texture + (int)f);
+    textureInitTexture(f->texture);
 }
 
 extern int textureBufferStartAddress asm("textureBufferStartAddress_0048695C");

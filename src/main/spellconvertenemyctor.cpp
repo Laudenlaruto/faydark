@@ -32,8 +32,7 @@ SpellConvertEnemy::SpellConvertEnemy(int r, Creature *c, Skill *s) : Spell(r, c,
     }
 }
 
-#define MATRIX34_DEFINED        // as in math3d.h
-
+#include "matrixstruct.h"
 struct ParticleDef;
 
 extern ParticleDef convertP_008D6B90;

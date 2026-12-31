@@ -153,7 +153,7 @@ void Spider::setState(int newState)
     if (setStateProcessing(&newState))
         return;
     if (newState != 3)
-        moveSpeed = vfnF0();
+        moveSpeed = getWalkSpeed();
     switch (newState) {
     case 0:
         f100 = stunStart + eRand() % 300 + 120;
@@ -165,7 +165,7 @@ void Spider::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 3);
         break;
     case 3:
-        moveSpeed = vfnE8();
+        moveSpeed = getRunSpeed();
         resetRouting();
         animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.3f, 3);
         break;
@@ -196,14 +196,14 @@ void Spider::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.3f, 6);
         if (flags & 2)
             animSetToEnd(&animation);
-        vfnC0();
+        death();
         break;
     }
     state = newState;
 }
 
 // State 0 waits 120 to 419 frames, 1 wanders to a new spot, 5, 8 and 9 stay in the state it is in, and 10 (dying) leaves a
-// splat on the floor, plays one of four death animations and calls vfnC0.
+// splat on the floor, plays one of four death animations and calls death.
 void SmallSpider::setState(int newState)
 {
     if (setStateProcessing(&newState))
@@ -229,7 +229,7 @@ void SmallSpider::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[3 + (eRand() & 3)].anim, 0.3f, 6);
         if (flags & 2)
             animSetToEnd(&animation);
-        vfnC0();
+        death();
         break;
     }
     state = newState;
@@ -414,8 +414,8 @@ void WebTrap::msg_draw()
         DrawWebSplay(pos, (signed char)f84, f6C, 0, f98, 10, f9C, 0, 0, 0);
         DrawWebSplay(f54, (signed char)f84, f78, 0, f98, 10, f9C, 0, 0, 0);
     }
-    P_FaceSprite(pos, 0.0f, 9000.0f, 255, 255, 255, f90, (_texture *)f8C, (short)(int)this, 1);
-    P_FaceSprite(f54, 0.0f, 9000.0f, 255, 255, 255, f90, (_texture *)f8C, (short)((int)this + 0x4000), 1);
+    P_FaceSprite(pos, 0.0f, 9000.0f, 255, 255, 255, f90, f8C, (short)(int)this, 1);
+    P_FaceSprite(f54, 0.0f, 9000.0f, 255, 255, 255, f90, f8C, (short)((int)this + 0x4000), 1);
 }
 
 void floorAdd(Point3 pos, short heading, float size, int a, int b);

@@ -1,6 +1,4 @@
 // BlackWidow's constructor (main/BlackWidow), on its own.
-#define BLACKWIDOW_CTOR         // its declaration in monsters.h
-#define WEB_USER                // Web in full
 #include "monsters.h"
 #include "web.h"
 #include "gameobject.h"

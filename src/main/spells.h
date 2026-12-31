@@ -4,6 +4,10 @@
 #ifndef SPELLS_H
 #define SPELLS_H
 
+#ifdef TYPEINFO_UNIT             // typeinfo1.cpp and the like: see there
+#pragma interface
+#endif
+
 #include "spell.h"
 #include "lightstruct.h"
 

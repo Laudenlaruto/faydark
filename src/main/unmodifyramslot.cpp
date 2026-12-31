@@ -1,17 +1,13 @@
 // unModifyRamSlotForNetSave (unit main/convertPointersToIndicies), on its own: puts the network game's player 0 slot, player
-// count, and the four start bytes/positions back into the RAM slot.
-struct Point3U {
-    float x, y, z;
-} __attribute__((packed));
+
 #include "net.h"
+#include "saveslot.h"
 
 extern Camera *gameCam;
 extern char ramSlot[];
 extern char tempPlayerStruct[];
 extern Point3 originalPos[];
-struct Hdr2 {
-    signed char a, b;
-};
+
 extern short originalYaw[4];
 extern int nmPlayers;
 int jumpGateSaveFootPrint(void);
@@ -59,9 +55,9 @@ void unModifyRamSlotForNetSave(void)
     p += jumpGateSaveFootPrint();
     p += 0x1008;
     for (int i = 0; i < 4; i++) {
-        *(Hdr2 *)p = *(Hdr2 *)&originalYaw[i];
+        *(Yaw2 *)p = *(Yaw2 *)&originalYaw[i];
         p += 2;
-        *(Point3U *)p = *(Point3U *)&originalPos[i];
+        *(PackedPoint3 *)p = *(PackedPoint3 *)&originalPos[i];
         p += 12;
         p += 0x5DB0;
     }

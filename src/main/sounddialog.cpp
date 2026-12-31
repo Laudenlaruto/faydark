@@ -134,9 +134,9 @@ int soundPlaySequence(AnimationHeader *h, GameObject *obj, float volume)
     free = -1;
     count = 0;
     for (i = 0; i < 32; i++) {
-        if (!sequence[i].active) {
+        if (!sequence[i].state.count) {
             free = i;
-        } else if ((unsigned char)sequence[i].anim->soundGroup == type) {
+        } else if ((unsigned char)((AnimationHeader *)sequence[i].state.slots[0].anim)->soundGroup == type) {
             count++;
             if (type != 0 && count >= soundGroupLimit[type])
                 return -1;
@@ -144,8 +144,8 @@ int soundPlaySequence(AnimationHeader *h, GameObject *obj, float volume)
     }
     if (free == -1)
         return -1;
-    sequence[free].f06 = 0;
-    animAdd((AnimationState *)&sequence[free], h, 4);
+    sequence[free].state.status = 0;
+    animAdd(&sequence[free].state, h, 4);
     if (obj) {
         listDestroy(&sequence[free].owner);
         listOnewayLink(&sequence[free].owner, (ListHead *)obj, obj);
@@ -177,9 +177,9 @@ int soundPlaySequence(AnimationHeader *h, Point3 at, float volume)
     free = -1;
     count = 0;
     for (i = 0; i < 32; i++) {
-        if (!sequence[i].active) {
+        if (!sequence[i].state.count) {
             free = i;
-        } else if ((unsigned char)sequence[i].anim->soundGroup == type) {
+        } else if ((unsigned char)((AnimationHeader *)sequence[i].state.slots[0].anim)->soundGroup == type) {
             count++;
             if (type != 0 && count >= soundGroupLimit[type])
                 return -1;
@@ -187,8 +187,8 @@ int soundPlaySequence(AnimationHeader *h, Point3 at, float volume)
     }
     if (free == -1)
         return -1;
-    sequence[free].f06 = 0;
-    animAdd((AnimationState *)&sequence[free], h, 4);
+    sequence[free].state.status = 0;
+    animAdd(&sequence[free].state, h, 4);
     listDestroy(&sequence[free].owner);
     sequence[free].pos = at;
     sequence[free].fixed = 0;

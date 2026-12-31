@@ -8,22 +8,6 @@
 #include "swap.h"
 
 namespace map {
-struct Icon {
-    Point2 pos;
-    _texture *picture;          // 0x08
-    int turns;                  // 0x0C: it turns with the map
-    float size;                 // 0x10
-    char *value;                // 0x14
-    char *script;               // 0x18
-};
-extern Icon iconList[];
-// Two bytes a tile, 216 tiles a row: the second byte's high nibble is how much of the tile has been seen.
-struct Tile {
-    unsigned char kind;
-    unsigned char low : 4;
-    unsigned char seen : 4;             // how much of the tile has been seen
-};
-extern Tile maptiles[216][216];
 extern float cursor[3][2];                     // the arrow of a character
 extern float iconGeo[4][2];                     // the corners of an icon and their texels (0 or 1)
 extern int iconUV[4][2];

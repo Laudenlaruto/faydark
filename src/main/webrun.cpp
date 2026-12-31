@@ -1,6 +1,4 @@
 // Web::run (main/Web), on its own.
-#define WEB_USER                // Web in full
-#define WEBTRAP_CTOR            // WebTrap's constructors
 #include "webstrand.h"
 #include "gameobject.h"
 #include "creature.h"
@@ -48,7 +46,7 @@ void Web::run(Point3 p, int now)
                             at.z += ((GameObject *)target.first->object)->height * 0.5f;
                             if (distance2(at, from) < ((GameObject *)target.first->object)->radius) {
                                 f0C = true;
-                                f2C = pad34 + now;
+                                f2C = speed + now;
                                 active = 5;
                                 f04 = 1.0f;
                             }

@@ -1,6 +1,6 @@
 // WaveMaker::msg_run (main/Prop), on its own.
-#define WAVEMAKER_RUN
 #include "gameobject.h"
+#include "line.h"
 #include "math3d.h"
 #include "vec.h"
 
@@ -69,7 +69,7 @@ void WaveMaker::msg_run()
     int n = 0;
     int i;
     for (i = 0; i < line->count; i++) {
-        at[i] = line->points[i].pos + line->points[i].normal * gone;
+        at[i] = line->points[i].pos + line->points[i].bisect * gone;
         at[i].z = waterHeight;
         if (i) {
             between(&way[i - 1], at[i], at[i - 1]);
@@ -84,7 +84,7 @@ void WaveMaker::msg_run()
     drift.x = (chance(this) - 0.5f) * 3.0f;
     drift.y = (chance(this) - 0.5f) * 3.0f;
     for (i = 0; i < line->count; i++) {
-        float part = length[i] / line->points[i].length;
+        float part = length[i] / line->points[i].seg;
         p = at[i];
         float far = 0.0f;
         float size = part * 17.0f;

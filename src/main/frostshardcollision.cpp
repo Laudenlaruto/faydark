@@ -4,35 +4,8 @@
 #include "list.h"
 #include "attribute.h"
 
-class FrostShardSkill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual void vfn11();
-    virtual void vfn12();
-    virtual short getEffectValue(int index, int rank, void *caster);    // vtable slot 0x70
-};
-
-class FrostShard : public Projectile {
-public:
-    char pad54[0x58 - 0x54];
-    short rank;                 // 0x58
-    char pad5A[0x70 - 0x5A];
-    int hit;                    // 0x70
-    FrostShardSkill *skill;     // 0x74
-    GameObject *target;         // 0x78
-    void msg_collision(GameObject *other);
-};
+#include "skill.h"
+#include "frostshard.h"
 
 // The first enemy of its caster it touches (other than its own target) takes a hit worth the skill's value for the rank
 // plus up to 20% more.
@@ -59,7 +32,7 @@ void FrostShard::msg_collision(GameObject *other)
                 return;
             }
         }
-        int v = skill->getEffectValue(2, rank, &this->owner);
+        int v = skill->evaluateRampAtRank(2, rank, &this->owner);
         item::description d;
         float range = (float)v * 0.2f;
         setAttribute(&d, 0x16, v, v + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);

@@ -57,7 +57,6 @@ int FemaleDarkElf::msg_save(char *buf)
     return buf - start;
 }
 
-int iatan2(float y, float x);
 
 // With its weapon up (f450), an elf walking or running (state 3 or 5) turns to fight (state 14) at an alert of kind 2 from
 // within about 55 degrees of the way it faces.
@@ -296,7 +295,7 @@ void FemaleDarkElf::setState(int newState)
                 f450 = 0;
             }
         }
-        vfnC0();
+        death();
         break;
     }
     state = newState;

@@ -1,13 +1,8 @@
 // generateSortedListAndInfoHeaders (unit main/generateSortedListAndInfoHeaders): orders the card's slot saves by date (newest
-// first, at most 10) into sortedDir and reads each one's header and players.
-struct DirEntry {
-    char pad00[0x20];
-    char name[0x20];
-};
-
+#include "sdk.h"
 struct playerStruct;
-extern DirEntry MCA_DirContents[];
-extern DirEntry sortedDir[];
+extern sceMcTblGetDir MCA_DirContents[];
+extern sceMcTblGetDir sortedDir[];
 extern char slotInfoHeaders[][0x70];
 extern int sortedPlayerRace[][4];
 extern int sortedDirCount;

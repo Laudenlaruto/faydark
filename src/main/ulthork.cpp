@@ -136,7 +136,7 @@ void Ulthork::setState(int newState)
                                                     (char *)resources[f3C0 + 1].id, 1, 0x4101, 0, speedScale);
             f3C0 = 0;
         }
-        vfnC0();
+        death();
         break;
     }
     state = newState;
@@ -155,7 +155,7 @@ void Ulthork::msg_run()
         return;
     int events = creatureAdvanceAnimation(1.0f);
     slideBack(0.3f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))

@@ -417,15 +417,7 @@ void textureClear(void)
     textureUncompBufferLocked = 0;
 }
 
-struct ThreadParam {
-    unsigned status;
-    void (*entry)(void *);
-    void *stack;
-    int stackSize;
-    void *gpReg;
-    int initPriority;
-    char rest[0x18];
-};
+#include "sdk.h"
 extern ThreadParam texdecompress;
 extern char decompressStack[];
 extern "C" int CreateThread(ThreadParam *param);

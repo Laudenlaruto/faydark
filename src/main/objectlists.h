@@ -36,11 +36,7 @@ extern char objectVisUseCamCenter;
 extern Point3 worldViewCenter;
 extern char *poolOffset;                // base the save data's string offsets are relative to
 extern int (*userFilterFunction)(char *);
-struct LightStart {                     // 0x0037F960 (0x24 bytes); objectPutSaveData resets it, roles not identified
-    int a, b, c, d, e, f;
-    float g, h, i;
-};
-extern LightStart lightStart;
+#include "lightstart.h"
 extern char *poolStart;
 extern char *poolEnd;
 int getDataForAllObjects(char *buf, int size, int *count, int pass, int *lastPass, int *extra);

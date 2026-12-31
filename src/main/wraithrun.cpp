@@ -1,5 +1,4 @@
 // Wraith::msg_run (main/Wraith), on its own.
-#define WRAITH_RUN              // its declaration in monsters.h
 #include "skillbase.h"
 #include "monsters.h"
 #include "particle.h"
@@ -8,7 +7,6 @@
 #include "vec.h"
 
 void *blockAlloc(int size);
-int iatan2(float y, float x);
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
 extern _worldHeader *world;
 extern float worldDifficulty;
@@ -28,7 +26,7 @@ void Wraith::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     if (state != 10)
-        vfn19b();
+        updateEnemy();
     slideBack(0.0f);
     if (fade > 20)
         flags64 |= 0x54;

@@ -1,5 +1,4 @@
 // Skeleton::msg_run (main/Skeleton), on its own.
-#define SKELETON_RUN            // its declaration in monsters.h
 #include "skillobjects.h"
 #include "monsters.h"
 #include "insphere.h"
@@ -20,7 +19,7 @@ void Skeleton::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.7f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (f3CC && enemyInZone(200.0f, 0x7FFF))

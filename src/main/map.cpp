@@ -12,15 +12,11 @@ int map::isRevealed() { return revealed; }
 
 #include "creature.h"
 
-namespace map {
-extern unsigned char maptiles[];   // the map tiles, 0x360 bytes a row
-}
-
 // Packs the map tiles for the save: every second row, every fourth tile, two 4-bit values to a byte.
 void map::writeMap(unsigned char *out)
 {
     int i, j;
-    unsigned char *base = maptiles;
+    unsigned char *base = (unsigned char *)maptiles;
     for (i = 0; i < 0xD8; i += 2) {
         unsigned char *p = base + 5;
         for (j = 0xD4; j >= 0; j -= 4) {
@@ -56,14 +52,12 @@ int map::willDraw(_worldHeader *world, float scale)
 }
 
 namespace map {
-// Two bytes a tile, 216 tiles a row: the second byte's high nibble is how much of the tile has been seen.
-struct Tile { unsigned char kind, seen; };
 void revealEntireMap(void)
 {
     for (int i = 0; i < mapheight; i++) {
         for (int j = 0; j < mapwidth; j++) {
-            Tile *t = &((Tile *)maptiles)[i * 216 + j];
-            t->seen |= 0xF0;
+            Tile *t = &maptiles[i][j];
+            t->seen |= 0xF;
         }
     }
     revealed = 1;

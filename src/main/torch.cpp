@@ -1,6 +1,4 @@
 // Unit main/Torch.
-#define CANDLE_RUN
-#define PROPS_RUN               // gameobject.h: the run functions of these objects and their fields
 #include "gameobject.h"
 #include "creature.h"
 #include "attribute.h"
@@ -48,8 +46,8 @@ Candle2::Candle2(Point3 pos) : GameObject(pos, 0, 0)
 {
     c28 = -16;
     flags |= 1;
-    f4C = 0;
-    f4D = 0;
+    listed = 0;
+    drawn = 0;
     objectAddToRunList(this);
 }
 
@@ -83,8 +81,8 @@ Candle::Candle(Point3 pos, int kind) : GameObject(pos, 0, 0),
     light.worldCol[1] = 0x27;
     light.worldCol[2] = 0x12;
     f88 = 0;
-    f8C = 0;
-    f8D = 0;
+    listed = 0;
+    drawn = 0;
     light.worldCol[3] = 0;
     objectAddToRunList(this);
 }
@@ -222,11 +220,11 @@ void Candle2::msg_run()
         w.z = w.z + pos.z + 5.0f;
         P_AddParticle(&candle2Particle, &w, &v, 0.0f);
     }
-    if ((signed char)f4D > 30) {
+    if ((signed char)drawn > 30) {
         objectRemoveFromRunList(this);
-        f4C = 0;
+        listed = 0;
     }
-    f4D++;
+    drawn++;
 }
 
 // How far a light reaches.
@@ -276,11 +274,11 @@ void Candle::msg_run()
         else
             setLightRadius(&light, (float)(int)(((eRand() - 8) & 0xF) + 48));
     }
-    if ((signed char)f8D > 30) {
+    if ((signed char)drawn > 30) {
         objectRemoveFromRunList(this);
-        f8C = 0;
+        listed = 0;
     }
-    f8D++;
+    drawn++;
 }
 
 // A flickering halo (two looks depending on the state in f8A); the first time it is drawn the torch also goes on the

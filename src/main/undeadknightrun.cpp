@@ -1,5 +1,4 @@
 // UndeadKnight::msg_run (main/UndeadKnight), on its own.
-#define UNDEADKNIGHT_RUN        // its declaration in creature.h
 #include "gameobject.h"
 #include "creature.h"
 #include "fx.h"
@@ -24,7 +23,7 @@ void UndeadKnight::msg_run()
     objectActivationCheck(1200);
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     if (!horse.first)
         move2(Point3(0.0f, 0.0f, 0.0f));
     switch (state) {

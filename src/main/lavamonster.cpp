@@ -140,7 +140,7 @@ void LavaMonster::setState(int newState)
         dropTreasure(pos, heading, 36.0f, 2.0f, 2.8f, 0.0f, 3.0f, 0.25f, 0);
         f41C = (unsigned short)(eRand() & 1);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[5 + f41C].anim, 0.1f, 6);
-        vfnC0();
+        death();
         break;
     }
     state = newState;

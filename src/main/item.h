@@ -6,16 +6,7 @@
 
 #include "resource.h"
 
-struct Point3 {
-    float x, y, z;
-    Point3() {}
-    Point3(float ax, float ay, float az) { x = ax; y = ay; z = az; }
-#ifdef POINT3_MEMBER_OPERATORS          // spellwizardbeamrun.cpp; the functions of vec.h everywhere else
-    Point3 operator-(const Point3 &b) const { return Point3(x - b.x, y - b.y, z - b.z); }
-    Point3 operator+(const Point3 &b) const { return Point3(x + b.x, y + b.y, z + b.z); }
-    Point3 operator*(float s) const { return Point3(x * s, y * s, z * s); }
-#endif
-};
+#include "point.h"
 
 // A glow drawn round a model; modelSetHalo takes an array of them.
 struct HaloDef {

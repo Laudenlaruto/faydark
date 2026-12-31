@@ -1,6 +1,4 @@
 // Web::start (at a creature) (main/Web), on its own.
-#define WEB_USER                // Web in full
-#define WEBTRAP_CTOR            // WebTrap's constructors
 #include "webstrand.h"
 #include "gameobject.h"
 #include "creature.h"

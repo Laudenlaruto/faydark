@@ -9,11 +9,7 @@ extern "C" unsigned strlen(const char *s);
 extern char *pmlistptrs[256];
 extern int pmlistptrsused;
 
-struct Point3 {
-    float x, y, z;
-    Point3() {}
-    Point3(float a, float b, float c) : x(a), y(b), z(c) {}
-};
+#include "point.h"
 extern "C" int sscanf(const char *, const char *, ...);
 extern "C" char *strncpy(char *, const char *, unsigned);
 extern "C" char *strstr(const char *, const char *);
@@ -23,15 +19,11 @@ char *addpmlist(char *s);
 char **addpmlistptrscap();
 int getClearradius(const char *name);
 Point3 objectFindEmptySpotMonsterspawn(Point3 pos, int a, int b, int heading, int radius, char *out);
-void *objectCreateByName(char *name, Point3 pos, short heading, char **tags);
+class GameObject;
+GameObject *objectCreateByName(char *name, Point3 pos, short heading, char **tags);
 
 struct _worldHeader;
-struct GameObject {
-    char pad00[0xC];
-    unsigned flags;             // 0x0C
-    Point3 pos;                 // 0x10
-    float radius;               // 0x1C
-};
+#include "gameobjectbase.h"
 extern _worldHeader *world;
 extern unsigned int syncRandState;
 float isin(int a);
@@ -80,10 +72,6 @@ extern "C" char _ctype_[];
 extern int kittencount;
 
 // One 10-byte row of the megatile table: the tile's extent in cells, its rotation and the offsets applied to its objects.
-struct MTTile {
-    signed char x0, y0, rot, x1, y1, height, width, ox, oy, oz;
-};
-extern MTTile mt_tiledata[];
 
 // An object placed in a megatile: its name, heading, position and the tags that follow it.
 struct MTObjDef {
@@ -145,11 +133,7 @@ template <class T> void swap(T &a, T &b)
 extern "C" int strcmp(const char *, const char *);
 extern "C" float floorf(float);
 void objectProcessDeleteList();
-struct LightStart {             // the character lighting before any marker is placed
-    int a, b, c, d, e, f;
-    float g, h, i;
-};
-extern LightStart lightStart;
+#include "lightstart.h"
 
 struct MegatileImage {
     short nmObjects;            // 0x00
@@ -160,11 +144,7 @@ struct MegatileImage {
 extern float mt_ebx[], mt_eby[];
 struct Point2i { int x, y; };
 extern Point2i instmap_bounds[2];
-struct MegaHdr {
-    char pad00[0x32];
-    short kind;                 // 0x32
-};
-extern MegaHdr *mgrg;
+#include "megatileroot.h"
 
 #define IS(s) (!strcasecmp(name, s))
 
@@ -397,9 +377,9 @@ void megatileEntitize(char *data, int filter)
         } else {
             int x = (int)floorf(o->x * (1.0f / 720.0f));
             int y = (int)floorf(o->y * (1.0f / 720.0f));
-            for (int i = 0; i < 32 && mt_tiledata[i].rot != -1; i++) {
-                if (x >= mt_tiledata[i].x0 && y >= mt_tiledata[i].y0 && x < mt_tiledata[i].x0 + mt_tiledata[i].width &&
-                    y < mt_tiledata[i].y0 + mt_tiledata[i].height)
+            for (int i = 0; i < 32 && mt_tiledata[i].orient != -1; i++) {
+                if (x >= mt_tiledata[i].cellX && y >= mt_tiledata[i].cellY && x < mt_tiledata[i].cellX + mt_tiledata[i].tileWidth &&
+                    y < mt_tiledata[i].cellY + mt_tiledata[i].tileHeight)
                     doEntityDispatch(o, i, delayed, &count, filter);
             }
         }
@@ -409,7 +389,7 @@ void megatileEntitize(char *data, int filter)
         if (!filter || (userFilterFunction && userFilterFunction((char *)delayed[k].name)))
             objectCreateByName((char *)delayed[k].name, delayed[k].pos, delayed[k].heading, tags);
     }
-    switch (mgrg->kind) {
+    switch (mgrg->outline) {
     case 0:
         break;
     case 1:
@@ -442,32 +422,32 @@ void megatileEntitize(char *data, int filter)
 void doEntityDispatch(MTObjDef *o, int tile, delayedEntity *delayed, int *count, bool filter)
 {
     Point3 pos;
-    pos.x = o->x - mt_tiledata[tile].x0 * 720;
-    pos.y = o->y - mt_tiledata[tile].y0 * 720;
+    pos.x = o->x - mt_tiledata[tile].cellX * 720;
+    pos.y = o->y - mt_tiledata[tile].cellY * 720;
     pos.z = o->z;
     float x = pos.x;
     float y = pos.y;
-    switch (mt_tiledata[tile].rot) {
+    switch (mt_tiledata[tile].orient) {
     case 0:
         break;
     case 1:
         pos.y = x;
-        pos.x = mt_tiledata[tile].y1 * 720 - y;
+        pos.x = mt_tiledata[tile].width * 720 - y;
         break;
     case 2:
-        pos.x = mt_tiledata[tile].y1 * 720 - x;
-        pos.y = mt_tiledata[tile].x1 * 720 - y;
+        pos.x = mt_tiledata[tile].width * 720 - x;
+        pos.y = mt_tiledata[tile].height * 720 - y;
         break;
     case 3:
         pos.x = y;
-        pos.y = mt_tiledata[tile].x1 * 720 - x;
+        pos.y = mt_tiledata[tile].height * 720 - x;
         break;
     }
-    pos.x += mt_tiledata[tile].ox * 720;
-    pos.y += mt_tiledata[tile].oy * 720;
-    pos.z += mt_tiledata[tile].oz * 60;
+    pos.x += mt_tiledata[tile].x * 720;
+    pos.y += mt_tiledata[tile].y * 720;
+    pos.z += mt_tiledata[tile].z * 60;
     if (strncmp(o->name, "MSpawn", 6) == 0) {
-        monsterSpawn(o->tags, pos, o->heading + mt_tiledata[tile].rot * 0x4000, filter);
+        monsterSpawn(o->tags, pos, o->heading + mt_tiledata[tile].orient * 0x4000, filter);
         return;
     }
     char **list = o->tags;
@@ -483,7 +463,7 @@ void doEntityDispatch(MTObjDef *o, int tile, delayedEntity *delayed, int *count,
     if (strcasecmp(o->name, "PushTrigger") == 0)
         o->heading = 0;
     if (special)
-        list = specialparse(tags, mt_tiledata[tile].rot, 0, pos, (char *)o->name);
+        list = specialparse(tags, mt_tiledata[tile].orient, 0, pos, (char *)o->name);
     else
         list = tags;
     if (!startsDifferently(o->name, "kitten")) {
@@ -497,11 +477,11 @@ void doEntityDispatch(MTObjDef *o, int tile, delayedEntity *delayed, int *count,
     if (!list) {
         delayed[*count].pos = pos;
         delayed[*count].name = o->name;
-        delayed[*count].heading = o->heading + mt_tiledata[tile].rot * 0x4000;
+        delayed[*count].heading = o->heading + mt_tiledata[tile].orient * 0x4000;
         delayed[*count].tags = tags;
-        delayed[(*count)++].heading = mt_tiledata[tile].rot;    // retail's own slip: meant for rot, it overwrites the heading
+        delayed[(*count)++].heading = mt_tiledata[tile].orient;    // retail's own slip: meant for rot, it overwrites the heading
     } else if (!filter || (userFilterFunction && userFilterFunction((char *)o->name))) {
-        objectCreateByName((char *)o->name, pos, o->heading + mt_tiledata[tile].rot * 0x4000, list);
+        objectCreateByName((char *)o->name, pos, o->heading + mt_tiledata[tile].orient * 0x4000, list);
     }
 }
 
@@ -713,8 +693,8 @@ void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, cha
     if (out[0] && (!filter || (userFilterFunction && userFilterFunction(buf)))) {
         char *real = strstr(full, buf);
         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-        void *o = objectCreateByName(real, spot, (short)(eRandState >> 16), tags);
-        if (o && *(float *)((char *)o + 0x1C) != (float)radius && variable) {
+        GameObject *o = objectCreateByName(real, spot, (short)(eRandState >> 16), tags);
+        if (o && o->radius != (float)radius && variable) {
             getVariableradius(buf);
         }
     }

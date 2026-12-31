@@ -1,5 +1,4 @@
 // DoorSwing::msg_poke (unit main/Container), on its own: it needs the world's door tables, which container.cpp does not see.
-#define PROPS_RUN               // gameobject.h: the run functions of these objects and their fields
 #include "gameobject.h"
 #include "texture.h"
 #include "net.h"

@@ -43,7 +43,6 @@ int MaleDarkElf::msg_load(char *buf)
     return buf - start;
 }
 
-int iatan2(float y, float x);
 
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
@@ -470,7 +469,7 @@ void MaleDarkElf::setState(int newState)
                 f458 = 0;
             }
         }
-        vfnC0();
+        death();
         break;
     }
     state = newState;

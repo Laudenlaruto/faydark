@@ -1,5 +1,4 @@
 // LostSoul::msg_run (main/Container), on its own.
-#define LOSTSOUL_RUN            // its declaration in gameobject.h
 #include "gameobject.h"
 #include "creature.h"
 #include "light.h"

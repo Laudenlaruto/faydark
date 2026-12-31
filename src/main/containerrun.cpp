@@ -1,6 +1,4 @@
 // Container::msg_run (main/Container), on its own.
-#define CONTAINER_RUN           // its field in gameobject.h
-#define GENERICMOVE_INT         // GameObject::genericMove as genericmove.cpp has it, in creature.h
 #include "gameobject.h"
 #include "particle.h"
 #include "light.h"

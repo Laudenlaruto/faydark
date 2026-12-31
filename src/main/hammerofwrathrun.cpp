@@ -8,7 +8,6 @@
 
 float icos(int a);
 float isin(int a);
-int iatan2(float y, float x);
 extern int frameNm;
 extern signed char cutMode;
 

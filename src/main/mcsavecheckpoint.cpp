@@ -2,10 +2,7 @@
 // player is alive, and records where each player stands as the spawn point.
 #include "net.h"
 
-struct ActLevel {
-    char *name;
-    int size;
-};
+#include "saveslot.h"
 extern int actLevelCount[];
 extern ActLevel *allActs[];
 extern int actCount;

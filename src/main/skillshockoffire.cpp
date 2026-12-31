@@ -5,10 +5,8 @@
 
 float icos(int a);
 float isin(int a);
-void *blockAlloc(int size);
 
 struct _vagHeader;
-
 // Throws a burst of sparks along the heading, scaled by the rank.
 Spell *SkillShockOfFire::cast(int rank, Creature *c, Point3 at, short heading)
 {
@@ -26,7 +24,6 @@ Spell *SkillShockOfFire::cast(int rank, Creature *c, Point3 at, short heading)
     new (blockAlloc(sizeof(Sparks))) Sparks(at, v, c, 0, 0, lo, hi, a, z);
     return 0;
 }
-
 
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillShockOfFire::initRamps()

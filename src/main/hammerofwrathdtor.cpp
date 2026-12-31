@@ -5,14 +5,7 @@
 
 extern signed char wrathHammerCount;
 
-class HammerOfWrath : public GameObject {
-public:
-    char pad4C[0x4C - sizeof(GameObject)];
-    ListHead f4C;               // 0x4C
-    ListHead f50;               // 0x50
-    virtual ~HammerOfWrath();
-};
-
+#include "hammerofwrath.h"
 // One fewer hammer in flight (never below zero); the two lists release themselves.
 HammerOfWrath::~HammerOfWrath()
 {

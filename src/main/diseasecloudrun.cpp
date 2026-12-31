@@ -11,17 +11,7 @@ void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float t);
 extern int frameNm;
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 
-class DiseaseCloud : public GameObject {
-public:
-    ListHead f4C;               // 0x4C: the one who released it
-    int amount;                 // 0x50 (not read here)
-    int endFrame;               // 0x54
-    int f58;                    // 0x58: the size it grows to, and ten times the puffs of each kind
-    float f5C;                  // 0x5C: the radius, growing to f58
-    int f60;                    // 0x60: the strength of the disease
-    void msg_run();
-};
-
+#include "diseasecloud.h"
 static inline void randomUnit(GameObject *o, Point3 &v)
 {
     do {
@@ -52,27 +42,27 @@ void DiseaseCloud::msg_run()
     if (frameNm < endFrame) {
         Point3 vel;
         Point3 at;
-        if (f5C < (float)f58)
-            f5C += 0.5f;
-        for (int i = 0; i < f58 / 10; i++) {
+        if (cloudRadius < (float)size)
+            cloudRadius += 0.5f;
+        for (int i = 0; i < size / 10; i++) {
             randomUnit(this, at);
-            scale3(at, f5C);
+            scale3(at, cloudRadius);
             add3(at, pos);
             randomUnit(this, vel);
             scale3(vel, 6.0f);
             P_AddParticle(&diseasecorpseParticle1, &at, &vel, 0.0f);
         }
-        for (int j = 0; j < f58 / 10; j++) {
+        for (int j = 0; j < size / 10; j++) {
             randomUnit(this, at);
-            scale3(at, f5C);
+            scale3(at, cloudRadius);
             add3(at, pos);
             randomUnit(this, vel);
             scale3(vel, 6.0f);
             P_AddParticle(&diseasecorpseParticle2, &at, &vel, 0.0f);
         }
-        for (int k = 0; k < f58 / 10; k++) {
+        for (int k = 0; k < size / 10; k++) {
             randomUnit(this, at);
-            scale3(at, f5C);
+            scale3(at, cloudRadius);
             add3(at, pos);
             randomUnit(this, vel);
             scale3(vel, 12.0f);
@@ -80,7 +70,7 @@ void DiseaseCloud::msg_run()
         }
         if (frameNm % 30 == 0) {
             GameObject *list[64];
-            float r = (int)f5C;
+            float r = (int)cloudRadius;
             Point3 lo, hi;
             Point3 *plo = &lo, *phi = &hi;
             float x = pos.x, y = pos.y, z = pos.z;
@@ -99,11 +89,11 @@ void DiseaseCloud::msg_run()
             objectFindInBox(lo, hi, list, 64);
             for (int i = 0; list[i]; i++) {
                 GameObject *e = list[i];
-                if (f4C.first) {
-                    GameObject *owner = (GameObject *)f4C.first->object;
+                if (this->owner.first) {
+                    GameObject *owner = (GameObject *)this->owner.first->object;
                     if (owner != e && !((owner->flags & 0x40) && (e->flags & 0x40))) {
                         item::description desc;
-                        setAttribute(&desc, 0x26, f60, f60, 0);
+                        setAttribute(&desc, 0x26, strength, strength, 0);
                         gameAttackResolver(e, 0, 0.0f, 0.0f, 100000, 0, 0, 0x1000040, &desc, false);
                     }
                 }

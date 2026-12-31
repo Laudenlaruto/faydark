@@ -3,18 +3,13 @@
 #include "skill.h"
 #include "vec.h"
 
-void *blockAlloc(int size);
-
-class GameObject;
-
-
+#include "shockoffrost.h"
 // Starts a shock of frost at `at`, facing `heading`.
 Spell *SkillShockOfFrost::cast(int rank, Creature *c, Point3 at, short heading)
 {
     new (blockAlloc(sizeof(ShockOfFrost))) ShockOfFrost(at, heading, rank, (GameObject *)c, this);
     return 0;
 }
-
 
 void SkillShockOfFrost::getRankDescription(unsigned short *buf, int level)
 {

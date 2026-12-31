@@ -9,7 +9,7 @@
 #include "body.h"           // Quat
 #include "animationstate.h"
 
-int iatan2(float s, float c);
+short iatan2(float s, float c);
 
 inline Quat operator*(const Quat &a, float s) { return Quat(a.w * s, a.x * s, a.y * s, a.z * s); }
 inline Quat operator+(const Quat &a, const Quat &b) { return Quat(a.w + b.w, a.x + b.x, a.y + b.y, a.z + b.z); }

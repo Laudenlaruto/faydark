@@ -70,9 +70,7 @@ extern "C" int EIntr();
 int reloadDMA(int cause);
 int gsIntHandler(int cause);
 
-struct sceDmaChan {
-    unsigned int chcr;              // 0x00: channel control (bit 6 = TTE, tag transfer enable)
-};
+#include "sdk.h"
 extern "C" sceDmaChan *sceDmaGetChan(int ch);
 extern "C" void FlushCache(int mode);
 extern "C" int AddDmacHandler(int ch, int (*handler)(int), int next);
@@ -405,13 +403,6 @@ struct DmaCursor {
     }
 };
 
-struct SemaParam {
-    int count;                      // 0x00
-    int max;                        // 0x04: 100000
-    int initCount;                  // 0x08
-    char pad[0x18 - 0x0C];
-};
-
 extern "C" void *memset(void *p, int c, unsigned int n);
 extern "C" int CreateSema(SemaParam *p);
 
@@ -445,7 +436,7 @@ void drawInit()
         drawHead[writeBuffer][i] = r;
     }
     memset(&sema, 0, 0x18);
-    sema.max = 100000;
+    sema.maxCount = 100000;
     sema.initCount = 0;
     endDrawSemaphore = CreateSema(&sema);
     vif0HID = AddDmacHandler(0, reloadDMA, 0);

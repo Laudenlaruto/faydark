@@ -1,26 +1,8 @@
 // Unit main/GameObject_3. GameObject is declared standalone here, as in stubs4.cpp (only what these functions touch).
 #include "math3d.h"
 
-class GameObject {
-public:
-    char pad000[0x44];
-    unsigned int seed;          // 0x44: eRand() state
-
-    int eRand();
-    void msg_collisionWorld(Point3 where);
-    float eRandf();
-    void eRandv(Point3 *v);
-    Point3 eRandv();
-};
-
-// Two-word entries of the route search (Creature::RoutePoint is what RouteBuffer points at); only swap copies them here.
-struct RouteHeap {
-    int node;
-    int cost;
-};
-struct RouteBuffer {
-    int x, y;
-};
+#include "gameobjectbase.h"
+#include "route.h"
 
 template <class T> void swap(T &a, T &b)
 {
@@ -35,7 +17,7 @@ template void swap(RouteHeap &, RouteHeap &);
 template void swap(RouteBuffer &, RouteBuffer &);
 
 // A random number in [0, 1).
-float GameObject::eRandf() { return (float)eRand() * 1.52587890625e-05f; }
+float GameObject::eRandf() { return (float)(int)eRand() * 1.52587890625e-05f; }
 
 // Nothing happens when a plain object touches the world.
 void GameObject::msg_collisionWorld(Point3 where)
@@ -47,9 +29,9 @@ Point3 GameObject::eRandv()
 {
     Point3 v;
     do {
-        v.x = 2.0f * ((float)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        v.y = 2.0f * ((float)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        v.z = 2.0f * ((float)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
     } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
     return v;
 }
@@ -58,8 +40,8 @@ Point3 GameObject::eRandv()
 void GameObject::eRandv(Point3 *v)
 {
     do {
-        v->x = 2.0f * ((float)eRand() / 65536.0f) - 1.0f;
-        v->y = 2.0f * ((float)eRand() / 65536.0f) - 1.0f;
-        v->z = 2.0f * ((float)eRand() / 65536.0f) - 1.0f;
+        v->x = 2.0f * ((float)(int)eRand() / 65536.0f) - 1.0f;
+        v->y = 2.0f * ((float)(int)eRand() / 65536.0f) - 1.0f;
+        v->z = 2.0f * ((float)(int)eRand() / 65536.0f) - 1.0f;
     } while (v->x * v->x + v->y * v->y + v->z * v->z > 1.0f);
 }

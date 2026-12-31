@@ -19,7 +19,7 @@ void ustrcat(unsigned short *dst, char *src);
 // The text shown when poking an NPC: "TalkTo <name>", or "CannotTalk" while a living enemy is near.
 int Creature::msg_getPokeName(unsigned short *buf, int who)
 {
-    if (!hasDialog)
+    if (!showName)
         return 0;
     if (!player[who].creature)
         return 0;
@@ -91,7 +91,7 @@ int Creature::msg_getPokeName(unsigned short *buf, int who)
         usprintf(text, textGetString("TalkTo"), 0, 0, 0, 0, 0, 0, 0, 0);
         ustrcpy(buf, text);
         ustrcat(buf, " ");
-        ustrcat(buf, textGetString((char *)hasDialog));
+        ustrcat(buf, textGetString(showName));
         return 1;
     }
     *buf = 0;

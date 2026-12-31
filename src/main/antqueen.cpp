@@ -139,7 +139,7 @@ void Ant::setState(int newState)
             loseBodyPart(eRand() & 7);
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.0f, 0.1f, 1.2f, 0.25f, 0);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[6 + eRand() % 3].anim, 0.3f, 6);
-        vfnC0();
+        death();
         break;
     }
     state = newState;
@@ -218,7 +218,6 @@ Point3 AntQueen::findEvadeDestination()
     }
     return pos;
 }
-
 
 // The trigger puts the queen on the boss meter and starts the boss music, one of four tracks.
 void AntQueen::msg_trigger(int id)
@@ -399,7 +398,6 @@ AntWave::~AntWave()
 }
 
 void animAddHairy(AnimationState *a, AnimationHeader *h, float f0, float f1, float f2, float f3, float f4, int mode);
-int iatan2(float y, float x);
 
 // The queen's states; 8 picks a flinch by the side the hit came from, 10 is her death.
 void AntQueen::setState(int newState)
@@ -516,7 +514,7 @@ void AntQueen::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[24].anim, 0.3999999762f, 0x16);
         if (!animGetAnimComponent(&animation, (AnimationHeader *)resources[7].anim))
             animAddOneShot(&animation, (AnimationHeader *)resources[20].anim, 0.1f, 0.1f, 8);
-        vfnC0();
+        death();
         break;
     }
     state = newState;

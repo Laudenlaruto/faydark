@@ -1,5 +1,4 @@
 // Mummy::msg_run (main/Mummy), on its own.
-#define MUMMY_RUN               // its declaration and its last field in monsters.h
 #include "spells.h"
 #include "monsters.h"
 #include "skillobjects.h"
@@ -41,7 +40,7 @@ void Mummy::msg_run()
     if (!f450)
         adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))

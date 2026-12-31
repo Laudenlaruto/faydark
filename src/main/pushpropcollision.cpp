@@ -1,5 +1,4 @@
 // PushPhysicsProp::msg_collision (main/Prop), on its own.
-#define PUSHPROP_BODY           // the body of the prop and the way of the player
 #include "body.h"
 #include "gameobject.h"
 #include "player.h"

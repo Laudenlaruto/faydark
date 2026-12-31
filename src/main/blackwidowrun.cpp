@@ -1,6 +1,4 @@
 // BlackWidow::msg_run (main/BlackWidow), on its own.
-#define BLACKWIDOW_RUN          // its declaration in the header
-#define WEB_USER                // the functions of Web that throw it
 #include "monsters.h"
 #include "attribute.h"
 #include "insphere.h"
@@ -22,7 +20,7 @@ void BlackWidow::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     web.run(Point3(pos.x, pos.y, pos.z + 10.0f), stunStart);
     web.draw(Point3(pos.x, pos.y, pos.z + 10.0f));
     switch (state) {

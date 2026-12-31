@@ -1,14 +1,5 @@
 // MCA_Cmd (main/MCA_Process), apart from the headers.
-struct queueCmd {
-    int cmd;
-    int a;
-    int b;
-    int c;
-};
-
-extern queueCmd commandQueue[256];
-extern int queueEnd;
-extern int queueStart;
+#include "mcacmd.h"
 
 // Queues a memory card command; when the queue wraps onto its start, waits a little.
 void MCA_Cmd(int cmd, int a, int b, int c)

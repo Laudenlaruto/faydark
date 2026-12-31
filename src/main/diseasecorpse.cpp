@@ -4,11 +4,7 @@
 
 void *blockAlloc(int size);
 
-class DiseaseCloud {
-public:
-    DiseaseCloud(Point3 at, int amount, GameObject *owner);
-};
-
+#include "diseasecloud.h"
 class DiseaseCorpse : public GameObject {
 public:
     ListHead f4C;               // 0x4C
@@ -45,7 +41,7 @@ void DiseaseCorpse::msg_run()
         GameObject *e = list[i];
         if ((e->flags & 0x28) == 0x28 && f4C.first) {
             count++;
-            void *p = blockAlloc(100);
+            void *p = blockAlloc(sizeof(DiseaseCloud));
             if (p) {
                 Point3 v = e->pos;
                 new (p) DiseaseCloud(v, f50, (GameObject *)f4C.first->object);

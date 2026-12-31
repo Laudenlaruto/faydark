@@ -1,9 +1,9 @@
 // Creature::everyFrame (main/Creature), on its own.
-#define EVERYFRAME              // creature.h and gameobject.h: a few members more
 #include "net.h"
 #include "gameobject.h"
 #include "creature.h"
 #include "attribute.h"
+#include "line.h"
 #include "linepath.h"
 #include "objectlists.h"
 #include "vec.h"
@@ -14,7 +14,7 @@ GameObject *netGetLocalObject(Creature *c);
 int netCheckActivation(Point3 at, float reach);
 int gameLineGet(char *name);
 void initPosition(gameLinePathState *s);
-GameLinePoint *gameLineGetVert(int line, int index);
+LinePoint *gameLineGetVert(int line, int index);
 void fxRunCreatureFire(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float left, float scale, float height,
                        float size);
 void fxRunCreatureShock(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float left, float scale, float height,
@@ -55,7 +55,7 @@ static inline float minF(float a, float b)
 int Creature::everyFrame(_modelHeader *model)
 {
     if (!(flags & 0x40))
-        vfn16(pos + Point3(0.0f, 0.0f, height * 0.5f));
+        runSpells(pos + Point3(0.0f, 0.0f, height * 0.5f));
     for (int i = 0; i < 2; i++) {
         short *colors[2] = {&glow.r2, &glow.r};
         short *c = colors[i];
@@ -80,22 +80,22 @@ int Creature::everyFrame(_modelHeader *model)
             gameLineInitPathState(&state, path, &pos);
             state.line = gameLineGet(path);
             initPosition(&state);
-            GameLinePoint *p = gameLineGetVert(state.line, state.index + 1);
+            LinePoint *p = gameLineGetVert(state.line, state.index + 1);
             if (p) {
                 if (flatFar(pos, p->pos) < homeRadius) {
                     p = gameLineGetVert(state.line, state.index + 2);
                     home = p->pos;
                     wanderTarget = home;
                     f50 = stunStart + 600;
-                    f54 = p->f3C;
+                    f54 = (unsigned char)p->index;
                 } else {
                     home = p->pos;
                     wanderTarget = home;
-                    if (f54 != p->f3C) {
+                    if (f54 != (unsigned char)p->index) {
                         f50 = stunStart + 600;
-                        f54 = p->f3C;
+                        f54 = (unsigned char)p->index;
                     }
-                    if (p->f3C == f54 && f50 < stunStart) {
+                    if ((unsigned char)p->index == f54 && f50 < stunStart) {
                         pos = home;
                         objectUpdateInGrid(this);
                     }
@@ -246,7 +246,7 @@ int Creature::everyFrame(_modelHeader *model)
                 Creature *c = player[localPlayersAlive[i]].creature;
                 if (c && farSq(c->pos, pos) < homeRadius * homeRadius) {
                     flags64 |= 0x80000000LL;
-                    strcpy(bossMeterName, vfn18());
+                    strcpy(bossMeterName, getMinibossName());
                     bossMeterMax = (int)maxHitPoints;
                     bossMeterCurrent = (int)hitPoints;
                     near = 1;

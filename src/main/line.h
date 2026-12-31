@@ -1,9 +1,9 @@
-// The "game lines" (unit main/Line): polylines placed in the level editor, for paths and walls.
+// The "game lines" (unit main/Line): polylines placed in the level editor, which things walk along or collide with.
 #ifndef LINE_H
 #define LINE_H
 
-#include "item.h"       // Point3
-void blockFree(void *p);
+#include "point.h"
+#include "new.h"
 
 struct LinePoint {
     Point3 pos;
@@ -29,5 +29,15 @@ struct Line {
     float length;                       // 0x10: total length
     LinePoint *points;                  // 0x14
 };
+
+// Where a ray crosses a line.
+struct gameLineCollisionPacket {
+    Line *line;                         // 0x00
+    LinePoint *point;                   // 0x04: the point the segment starts at
+    Point3 pos;                         // 0x08
+    int pad14;
+};
+
+int gameLineRayCollision(Point3 *a, Point3 *b, gameLineCollisionPacket *out, int max);
 
 #endif

@@ -4,7 +4,7 @@
 
 #include "item.h"
 #include "list.h"
-#include "placenew.h"
+#include "new.h"
 
 class Creature;
 class Skill;

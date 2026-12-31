@@ -1,5 +1,4 @@
 // main/Player's drawing: the character (msg_draw) and what it wears (drawAttachments).
-#define PLAYER_MOVE
 extern int gamePlayersPresent;          // here, before net.h: the address of cache_007CB770 in drawAttachments depends on it
 #include "net.h"
 #include "item.h"

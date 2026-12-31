@@ -100,12 +100,11 @@ void MummyKing::setState(int newState)
     case 10:
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, "mummytongue");
         animAddTransitionTo(&animation, KING_RES(5), 0.1f, 6);
-        vfnC0();
+        death();
         break;
     }
     state = newState;
 }
-
 
 // Starts its particle system and waits 60 frames.
 inline DustDevil::DustDevil(Point3 pos) : GameObject(pos, 0, 0)

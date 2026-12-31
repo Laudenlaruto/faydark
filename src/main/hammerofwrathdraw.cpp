@@ -18,20 +18,7 @@ static inline int asyncRand()
     return asyncRandState >> 16;
 }
 
-class HammerOfWrath {
-public:
-    char pad00[0x10];
-    Point3 pos;                 // 0x10
-    char pad1C[0x58 - 0x1C];
-    item::description weapon;   // 0x58
-    char pad_A4[0xA8 - 0x58 - sizeof(item::description)];
-    int lifetime;               // 0xA8
-    float angle0;               // 0xAC
-    float angle1;               // 0xB0
-    float angle2;               // 0xB4
-    void msg_draw();
-};
-
+#include "hammerofwrath.h"
 // NONMATCHING: 240/309 aligned, size 0x4c8 vs 0x4d4. Retail builds the spark direction in a Point3 on the stack (0x100) and
 // copies it (0xF0) before scaling into the velocity (0xE0); ours scales in place. The three angle conversions and the
 // fade's float registers ($f0/$f2) are also scheduled differently.
@@ -49,7 +36,6 @@ static inline Point3 asyncPoint()
     return p;
 }
 
-
 // A copy of a, scaled.
 static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
 
@@ -62,7 +48,7 @@ void HammerOfWrath::msg_draw()
     _texture *tex = (_texture *)item::globalItem[item::getProxyMeshId(&weapon)].resource1;
     Matrix34 mat = D_00479398;
     Matrix34 turn;
-    matMakeYPRScale34_ReallySlow(&turn, pos, angle0, angle1, angle2, 1.0f);
+    matMakeYPRScale34_ReallySlow(&turn, pos, yaw, pitch, roll, 1.0f);
     matMul(&mat, &mat, &turn);
     float speed = 0.0f;
     HaloDef halo[2] = {{{0, 0, 168, 100}, 400.0f}, {{60, 60, 0, 100}, 100.0f}};

@@ -1,5 +1,4 @@
 // MissileWeapon::msg_collision (main/Prop), on its own.
-#define MISSILEWEAPON_RUN       // `result` is read with a sign
 #include "gameobject.h"
 #include "body.h"
 #include "autoprop.h"

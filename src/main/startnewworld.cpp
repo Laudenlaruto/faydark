@@ -1,6 +1,7 @@
 // Unit main/startNewWorld: game startup and core loop helpers.
 #include "pad.h"
 #include "texture.h"
+#include "launchinfo.h"
 extern float coreInterfaceBrightness[4];
 extern char cutMode;
 void worldPlotRouteProcess(int);
@@ -105,7 +106,6 @@ int runLanguageMenu()
     }
     return 0;
 }
-
 
 // Shows the SB logo; true once it has been up for five seconds or one of the first two pads pressed something.
 int displaySBLogoScreen()
@@ -460,22 +460,14 @@ extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" void scePrintf(const char *fmt, ...);
 void _engineCheckStack(const char *file, int line);
 
-struct LoadThreadParam {
-    int status;
-    void (*entry)(void *);
-    void *stack;
-    int stackSize;
-    void *gpReg;
-    int initPriority;
-    char rest[0x18];
-};
+#include "sdk.h"
 extern unsigned int eRandState;
 extern int loadFrames;
 extern int drawSizeOverEnable;
-extern LoadThreadParam loadThreadParam;
+extern ThreadParam loadThreadParam;
 extern char loadStack[];
 extern "C" int sprintf(char *buf, const char *fmt, ...);
-extern "C" int CreateThread(LoadThreadParam *param);
+extern "C" int CreateThread(ThreadParam *param);
 extern "C" int StartThread(int thread, void *arg);
 void *lumpLoad(char *name);
 void lumpUnload(void *lump);
@@ -613,9 +605,7 @@ struct Snw9 {
 };
 
 extern "C" {
-struct mallinfo {
-    int arena, ordblks, smblks, hblks, hblkhd, usmblks, fsmblks, uordblks, fordblks, keepcost;
-};
+
 struct mallinfo mallinfo();
 int sscanf(const char *, const char *, ...);
 int sceSifSearchModuleByName(const char *);
@@ -648,22 +638,6 @@ extern char coreBeenInSRS;
 extern signed char enableMallocWrapper;
 extern char MC_ProtectRamSlot;
 extern char netInterfaceIsUp;
-struct LaunchInfo {
-    char flags;
-    char pad001[3];
-    signed char numPeers;
-    signed char hostIndex;
-    signed char peerIndex;
-    char name[0x80];
-    char password[0x40];
-    char title[0x40];
-    unsigned char addrA[4][4];
-    unsigned char addrB[4][4];
-    unsigned char f127;
-    int word128[4];
-    int word138[4];
-};
-extern LaunchInfo netGameLaunchInfo;
 extern char adler32[];
 extern char _srsstart[];               // where the engine's module starts (config/extra.ld: retail's name for the address of adler32)
 extern char _srsend[];
@@ -728,10 +702,10 @@ void launchSRS()
         mode = 2;
     int me = 0;
     char title[0x50];
-    ustrcpy(title, textGetString(netGameLaunchInfo.title));
+    ustrcpy(title, textGetString(netGameLaunchInfo.hostRace));
     scePrintf("go go srs!\n");
-    int ret = srs_main(netGameLaunchInfo.name, &mode, &count, peers, peerPorts, &me, locals, localPorts, netInterfaceIsUp == 0,
-                       netGameLaunchInfo.password, title, netGameLaunchInfo.f127);
+    int ret = srs_main(netGameLaunchInfo.title, &mode, &count, peers, peerPorts, &me, locals, localPorts, netInterfaceIsUp == 0,
+                       netGameLaunchInfo.hostName, title, netGameLaunchInfo.hostLevel);
     scePrintf("a!\n");
     engineDisplayDisable = 10000;
     int i;

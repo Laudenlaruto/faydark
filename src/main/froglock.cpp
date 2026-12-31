@@ -256,7 +256,7 @@ void Froglock::setState(int newState)
                                   0x4001, 0, speedScale);
             f3C0 = 0;
         }
-        vfnC0();
+        death();
         break;
     }
     state = newState;

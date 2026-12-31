@@ -11,7 +11,7 @@
 void matRot(Matrix34 *m, int axis, short ang);
 void matRot(Matrix33 *m, int axis, short ang);
 void quatToMat(Matrix33 *m, Quat *q);
-int iatan2(float y, float x);
+short iatan2(float y, float x);
 void modelResetOptionalParams();
 
 class NPC;

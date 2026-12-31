@@ -1,5 +1,4 @@
 // Unit main/AutoProp.
-#define AUTOPROP_POKENAME       // autoprop.h: msg_getPokeName
 #include "autoprop.h"
 #include "objectlists.h"
 #include "particle.h"
@@ -86,7 +85,6 @@ int hasLightOrParticle(char **tags)
 void objectAddToRunList(GameObject *o);
 unsigned short *textGetString(char *key);
 void ustrcpy(unsigned short *dst, unsigned short *src);
-
 
 void AutoObject::msg_run() {}
 int AutoObject::msg_save(char *buf) { return 0; }

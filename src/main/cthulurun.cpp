@@ -1,5 +1,4 @@
 // Cthulu::msg_run (main/Cthulu), on its own.
-#define CTHULU_RUN              // its declaration in monsters.h
 #include "skillbase.h"
 #include "monsters.h"
 #include "web.h"
@@ -34,7 +33,7 @@ void Cthulu::msg_run()
         return;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.5f);
-    vfn19b();
+    updateEnemy();
     switch (state) {
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))
