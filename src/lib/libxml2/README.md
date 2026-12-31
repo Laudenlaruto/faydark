@@ -47,13 +47,14 @@ separate UTF-8 helper, not part of libxml2.
   front of xpath.c, xpointer.c and parser.c. They stand in for header text of the original
   build that we do not have: which code a few functions get depends on what the compiler
   read before them (tools/fragile.py). The counts were found by search (`xpath` 6,
-  `xpointer` 4, `parser` 808).
+  `xpointer` 4; `parser` 70 functions, one declaration 979 times and one long name).
 - `xpath.c`: one marked `#line` directive. The game's copy had 34 lines fewer above
   `xmlXPathCompareNodeSetValue`: every `__LINE__` its error calls pass is 34 lower in retail.
 
-Not matching: 1 function, `xmlParseCDSect` (parser.c: two loads the other way round). Its code is right: with 2 declarations in the pad it is exact, but then six others
-are not. The cause is the compiler's garbage collector, which runs in the middle of a function once enough has been read (cc1 without `-quiet` prints where). A field
-of recycled memory that is only half written then decides whether two loads change places. So the header text in front of the file counts, and we do not have the original's.
+All functions match. `xmlParsePI`, `xmlParseSystemLiteral` and `xmlParseCDSect` were the last: two loads stood the other way round, with the right code.
+The cause is the compiler's garbage collector, which runs in the middle of a function once enough has been read (cc1 without `-quiet` prints where). A field
+of recycled memory that is only half written then decides whether two loads change places. So the header text in front of the file counts, and we do not have
+the original's: the pad gives the same result, but says nothing about what that text was. What was tried before the pad was found:
 
 - **Every CVS revision of the two files from January to June 2001** (libxml2's git history), each
   compiled in place of the 2.3.6 copy. The 2.3.6 release files (parser.c of 2001-03-26 `50582114`,

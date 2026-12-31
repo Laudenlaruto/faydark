@@ -2050,6 +2050,7 @@ namePush                                         src/lib/libxml2/parser.c
 xmlSkipBlankChars                                src/lib/libxml2/parser.c
 xmlParsePI src/lib/libxml2/parser.c
 xmlParseSystemLiteral src/lib/libxml2/parser.c
+xmlParseCDSect src/lib/libxml2/parser.c
 xmlGetFeature                                    src/lib/libxml2/parserInternals.c
 xmlSetFeature                                    src/lib/libxml2/parserInternals.c
 xmlIsBaseChar                                    src/lib/libxml2/parserInternals.c

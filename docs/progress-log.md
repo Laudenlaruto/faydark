@@ -4928,3 +4928,7 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-12-31 (interactive): xmlParsePI and xmlParseSystemLiteral
 - Matched (2) with 808 declarations in src/lib/libxml2/pad/parser.h (1 before). 3300 counts were compiled with the build's own flags, path lengths and stack limit; nine leave only
   xmlParseCDSect wrong, none leaves nothing wrong. Earlier scans without the lifted stack limit called good layouts bad.
+
+## 2026-12-31 (interactive): xmlParseCDSect, libxml2 finished
+- Matched (1), with another layout pad for parser.c: 70 functions, one declaration repeated 979 times and one name of 34 more letters. Repeated declarations are thrown away again,
+  kept ones are not, so the two move the collector's runs separately. 17,606 layouts were tried; two give all 117 functions. The pad stands in for unknown header text and proves nothing about it.
