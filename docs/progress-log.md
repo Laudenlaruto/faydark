@@ -5034,7 +5034,8 @@ numbers: every member of every object, the player's record, the random numbers. 
 
 What it took. Numbers: sscanf cuts off what it reads into a float; constants that the old compiler worked out itself are cut off (1.0f / 60.0f), divisions too; -ffast-math makes a / C a multiplication, collects
 constants and regroups products of four (pc/oldfold.py: 1,600 random formulas put to ee-gcc, the 2 % that differ have five factors, which the game never has, or only another sign). Classes: Demon, HateSoul,
-HateProjectile and LavaBomb had no msg_run (the headers show it to one file only); the actors of a cut scene lie in the file with 4-byte pointers; currentPS pointed to a copy of globalSystem. vehicle wheels, crates
-and the like: see above.
+HateProjectile and LavaBomb had no msg_run (the headers show it to one file only); the actors of a cut scene lie in the file with 4-byte pointers; currentPS pointed to a copy of globalSystem.
+
+A long run: 3,000 frames of fighting in each level, 174,000 in all, 1,166 hits, 78 deaths, 2,461 hits on the player: no difference.
 
 Not the same on purpose: lights that flicker with the address of their object. waterStep() is assembly without C; it only moves water that is drawn.

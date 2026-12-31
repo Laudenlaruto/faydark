@@ -97,12 +97,12 @@ public:
 };
 
 #ifdef FAYDARK_PC
-_Static_assert(__builtin_offsetof(GameObject, flags) == __builtin_offsetof(ListObject, flags), "ListSafeIterator looks at the flags");
+typedef char ListSafeIteratorLooksAtTheFlags[__builtin_offsetof(GameObject, flags) == __builtin_offsetof(ListObject, flags) ? 1 : -1];
 template <class T, bool isObject> struct FirstListOf {
     static ListHead *of(T *o) { return o ? &static_cast<GameObject *>(o)->list00 : 0; }
 };
 template <class T> struct FirstListOf<T, false> {
-    _Static_assert(!__is_same(T, void) && !__is_polymorphic(T), "where is its first list?");
+    typedef char whereIsItsFirstList[!__is_polymorphic(T) && sizeof(T) ? 1 : -1];
     static ListHead *of(T *o) { return (ListHead *)o; }
 };
 template <class T> struct FirstList : FirstListOf<T, __is_base_of(GameObject, T)> {};
