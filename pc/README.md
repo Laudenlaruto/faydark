@@ -6,6 +6,8 @@ The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start
 - `mathtest/`: the engine's math (`src/engine/vi{matrix,quat,vect,bbox,plane}*.cpp`, 199 functions) built for this machine and compared with the reference on random input.
 - `engine/`: what replaces the PS2's assembly.
 - `platform/`: what stands between the game and this machine: the start of the game's memory, small library functions, the PS2's way of calculating, a report when the program crashes.
+  `disc.cpp` is the drive: it reads the image of the disc, both layers. All files come through it, so this is where files of a mod will take the place of the disc's.
+- `disctest/`: the game's memory manager under load, and every file of the disc read with the game's own functions, compared with a separate reading of the image.
 - `itemtest/`: items made by the game's code here and by the PS2's own instructions in `ee/`, from the same random numbers; every field must be the same.
 - `data/`: the game's own data (item tables, resource lists, texts...), read from the player's copy of the executable when the port starts. The project holds only
   the description: `gen.py` (runs where the PS2 build runs) compiles every source file with debug information, takes the type of each variable that no C file defines, and writes its
@@ -38,6 +40,14 @@ Addresses in 64 bits (`src/ptrint.h`; on the PS2 all of it is `int`, a plain poi
 pc/link.py itemtest pc/itemtest/main.cpp pc/itemtest/item_game.cpp   # a program with all of the game's code in it; only what changed is compiled
 build/pc/itemtest iso/SLUS_205.65 1000 0 show                        # how many items, which run, print some
 ```
+
+```bash
+pc/link.py disctest pc/disctest/main.cpp pc/disctest/disc_game.cpp
+pc/disctest/check.py "path/to/the image.iso"                         # a few seconds
+```
+
+The game's memory: its heap (`gameHeap`) and its pools of objects (`dataBlock`, blocks twice as large as on the PS2, since pointers are) are part of the program, as everything else that the
+game's 4-byte pointers have to reach. The tables of `data/` come from the disc's own executable, so the image is all that a player needs.
 
 `link.py` gives every name that nothing provides yet a stand-in that ends the program and says which function was called (`build/pc/NAME.missing` lists them).
 

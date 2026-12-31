@@ -13,7 +13,7 @@
     {
       "title": "One program",
       "state": "done",
-      "text": "all of the game's code links on the Mac; 46 names of the PS2's system still have a stand-in that says so when it is called"
+      "text": "all of the game's code links on the Mac; about 40 names of the PS2's system still have a stand-in that says so when it is called"
     },
     {
       "title": "Items",
@@ -22,12 +22,12 @@
     },
     {
       "title": "Memory and files",
-      "state": "next",
-      "text": "the game's heap, and its files read from the disc image"
+      "state": "done",
+      "text": "the game's own memory manager and file functions: all 573 files of the disc image and the 22,407 parts of its archives read right"
     },
     {
       "title": "Load a level",
-      "state": "later",
+      "state": "next",
       "text": "world, objects and scripts of the first level, compared with the PS2"
     },
     {

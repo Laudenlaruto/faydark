@@ -777,12 +777,15 @@ void engineInit(float volume)
     sscanf(D_00484450, D_00484458, &number);
     strtod(D_00484460, 0);
 #ifdef FAYDARK_PC
-    int heap = (small ? 0x2000000 : 0x5A00000) - 0x8EC91C;     // PC64: as large as on the PS2, though pointers take more room here
+    extern char gameHeap[];             // pc/platform/system.cpp
+    extern int gameHeapSize;
+    int heap = gameHeapSize;
+    char *start = gameHeap;
 #else
     int heap = (small ? 0x2000000 : 0x5A00000) - (ptrint)D_8EC91C;
-#endif
     heap -= 0x4F000;
     char *start = (char *)__wrap_malloc(heap - 0x1000);
+#endif
     int size = heap - 0x1400;
     memAllocSize = size;
     memAllocPtr = (ptrint)start;

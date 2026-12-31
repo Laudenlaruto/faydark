@@ -64,6 +64,18 @@ extern "C" int scePrintf(const char *format, ...)
     return n;
 }
 
+// The kinds of the characters, for the PS2's isupper() and the like: 1 capital, 2 small letter, 4 digit, 8 space, 16 punctuation, 32 control, 64 hexadecimal, 128 blank.
+// The entry for a character stands one behind its number (the first is for -1).
+#define EIGHT(x) x, x, x, x, x, x, x, x
+extern "C" const char _ctype_[257] = {
+    0,
+    EIGHT(32), 32, 40, 40, 40, 40, 40, 32, 32, EIGHT(32), EIGHT(32),
+    char(136), 16, 16, 16, 16, 16, 16, 16, EIGHT(16), EIGHT(4), 4, 4, 16, 16, 16, 16, 16, 16,
+    16, 65, 65, 65, 65, 65, 65, 1, EIGHT(1), EIGHT(1), 1, 1, 1, 16, 16, 16, 16, 16,
+    16, 66, 66, 66, 66, 66, 66, 2, EIGHT(2), EIGHT(2), 2, 2, 2, 16, 16, 16, 16, 32,
+};
+#undef EIGHT
+
 extern "C" char *strlwr(char *text)
 {
     for (char *c = text; *c; c++)

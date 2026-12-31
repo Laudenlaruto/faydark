@@ -155,20 +155,24 @@ void *pointer(uint32_t w, const Table &t, uint32_t element, uint32_t place)
     return nullptr;
 }
 
-bool read(const char *path)
+bool readFile(const char *path, std::vector<unsigned char> &file)
 {
     FILE *f = fopen(path, "rb");
     if (!f) {
         problems.push_back(std::string("cannot open ") + path);
         return false;
     }
-    std::vector<unsigned char> file;
     unsigned char block[65536];
     for (size_t n; (n = fread(block, 1, sizeof block, f)) > 0;)
         file.insert(file.end(), block, block + n);
     fclose(f);
+    return true;
+}
+
+bool read(const std::vector<unsigned char> &file)
+{
     if (file.size() < 0x34 || memcmp(file.data(), "\177ELF\1\1", 6)) {
-        problems.push_back(std::string(path) + " is not a PS2 executable");
+        problems.push_back("this is not a PS2 executable");
         return false;
     }
     uint32_t at = word(&file[0x1C]), count = file[0x2C] | file[0x2D] << 8;
@@ -179,7 +183,7 @@ bool read(const char *path)
         if (word(h) != 1)
             continue;
         if (offset > file.size() || size > file.size() - offset || word(h + 20) < size || word(h + 20) > 0x2000000) {
-            problems.push_back(std::string(path) + " is damaged");
+            problems.push_back("the executable is damaged");
             return false;
         }
         Part p{word(h + 8), word(h + 20), {file.begin() + offset, file.begin() + offset + size}};
@@ -207,6 +211,13 @@ void *find(uint32_t address)
 }
 
 bool load(const char *executable)
+{
+    problems.clear();
+    std::vector<unsigned char> file;
+    return readFile(executable, file) && load(file);
+}
+
+bool load(const std::vector<unsigned char> &executable)
 {
     problems.clear();
     strings.clear();

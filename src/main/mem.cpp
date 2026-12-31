@@ -18,7 +18,16 @@ int blockGetNmFree()
 void blockAllocInit()
 {
     char *p = dataBlock;
+#ifdef FAYDARK_PC
+    // The objects have 8-byte pointers here: blocks twice as large, and pc/data gives dataBlock twice the room.
+    static int doubled[3];
+    for (int i = 0; i < 3; i++)
+        if (region[i].blockSize != doubled[i])
+            doubled[i] = region[i].blockSize *= 2;
+    memset(p, 0, 2 * 0xE7700);
+#else
     memset(p, 0, 0xE7700);
+#endif
     for (int i = 0; i < 3; i++) {
         region[i].start = p;
         p += region[i].blockSize * region[i].count;
@@ -35,7 +44,6 @@ void blockAllocInit()
     region[3].freeList = dataBlock;
 }
 
-// PC64: the blocks have the sizes of the PS2's objects (region, from the executable); with 8-byte pointers the objects are larger.
 void *blockAlloc(int size)
 {
     int i = 0;

@@ -5000,3 +5000,8 @@ random numbers: 24,000 requests (random, named, by level, potions) in eight runs
 
 The old compiler cuts decimal constants off instead of rounding them: of the constants in src/main where that matters 324 are in the executable cut off, none rounded; doubles too. pc/cc.py puts the
 original's values in before today's compiler sees them. With it 161 of the 199 math functions are identical in every bit (154 before).
+
+## 2026-12-31: memory and disc on a Mac
+
+The game's heap and object pools work in 64 bits (20,000 random requests, nothing written over, all given back). pc/platform/disc.cpp reads the image of the disc for the PS2's drive functions, both
+layers; the game's own cdLoad reads all 573 files right, and its lump functions find all 22,407 parts of the .LMP files (compared with a reading in Python that shares no code).

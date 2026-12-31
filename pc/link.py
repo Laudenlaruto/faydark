@@ -20,7 +20,7 @@ ROOT = check.ROOT
 OUT = ROOT / "build" / "pc"
 GAME = ["-DFAYDARK_PC", "-O1", "-g", "-fno-builtin", "-ffp-contract=off", "-fno-strict-aliasing", "-fwrapv", "-Wno-everything"]
 # marks and data of the PS2's program that only code for its hardware reads
-NOT_HERE = {"VIRInit", "VIBbInit", "VIRFan", "VIBbRender", "VIRMaterial", "VIRStrip", "VIRStrip2", "VIRStrip3", "VIRStrip4", "VIRStrip5", "VIRStrip6", "_gp", "_start", "_ctype_", "_impure_ptr", "_srsstart", "_srsend", "_srsctorsstart", "_srsctorsend", "D_8EC91C", "auth_dat", "qsort_translate_table"}
+NOT_HERE = {"VIRInit", "VIBbInit", "VIRFan", "VIBbRender", "VIRMaterial", "VIRStrip", "VIRStrip2", "VIRStrip3", "VIRStrip4", "VIRStrip5", "VIRStrip6", "_gp", "_start", "_impure_ptr", "_srsstart", "_srsend", "_srsctorsstart", "_srsctorsend", "D_8EC91C", "auth_dat", "qsort_translate_table"}
 
 
 # the game's own C library for the math (newlib, two versions as in the original): another library differs in the last digit, and prices with it
