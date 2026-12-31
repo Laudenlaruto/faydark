@@ -1,5 +1,5 @@
 // VIWndConnect: its keys and messages, and loading the drivers of the chosen network. The classes are partial.
-#include "viuiwindow.h"
+#include "viwndconnect.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -13,53 +13,11 @@ int VIEELoadIrx(const char *name, int size, const char *arguments);
 void VIEEUnloadIrx(int id);
 VIWnd *McErrWnd();
 
-struct ezNetCnfCombination {
-    int used;                   // 0x00
-    int type;                   // 0x04
-    char name[32];              // 0x08
-    char interfaceName[32];     // 0x28
-    char deviceName[32];        // 0x48
-};
-
 struct VINetConfiguration {
     int number;                 // 0x000
     char interfaceName[256];    // 0x004
     char deviceName[256];       // 0x104
     ezNetCnfCombination combination;    // 0x204
-};
-
-class VIWndConnect : public VIWnd {
-public:
-    virtual ~VIWndConnect();
-    virtual void OnDraw();
-    virtual void OnDrawSelf();
-    virtual void OnKeyUp(int key);
-    virtual void OnKeyDown(int key);
-    virtual void OnMessage(VIWnd *from, int message, int value, int extra);
-
-    int BeginConnect();
-    int BringUpNetwork();
-
-    int unknown24;
-    VIWndMessage message;       // 0x028
-    VIUIWindow window;          // 0x498
-    VIUIWindow popup;           // 0x608
-    VIWnd *child;               // 0x778
-    int selection;              // 0x77C
-    int connecting;             // 0x780
-    int starting;               // 0x784
-    int smap;                   // 0x788: the drivers that are loaded, or -1
-    int unknown78C;
-    int an986;                  // 0x790
-    int ppp;                    // 0x794
-    int pppoe;                  // 0x798
-    int spduart;                // 0x79C
-    int unknown7A0;
-    int countdown;              // 0x7A4
-    int restartRequired;        // 0x7A8
-    int failing;                // 0x7AC
-    int numConfigurations;      // 0x7B0
-    VINetConfiguration *configurations; // 0x7B4
 };
 
 void VIWndConnect::OnKeyDown(int key)
@@ -69,13 +27,13 @@ void VIWndConnect::OnKeyDown(int key)
     switch (key) {
     case 136:
         if (!connecting) {
-            selection = (selection + numConfigurations - 1) % numConfigurations;
+            selection = (selection + numConfigs - 1) % numConfigs;
             UI()->SoundPlay(VIUISOUND_KEY);
         }
         break;
     case 137:
         if (!connecting) {
-            selection = (selection + 1) % numConfigurations;
+            selection = (selection + 1) % numConfigs;
             UI()->SoundPlay(VIUISOUND_KEY);
         }
         break;
@@ -85,7 +43,7 @@ void VIWndConnect::OnKeyDown(int key)
             connecting = 1;
             BeginConnect();
             popup.Close(true);
-            int width = UI()->TextWidth(configurations[selection].deviceName);
+            int width = UI()->TextWidth(configs[selection].deviceName);
             if (width < 300)
                 width = 300;
             popup.Init(UI(), VIVect2I(0, 0), window.Middle(), width + 120, 4, 0);
@@ -95,7 +53,7 @@ void VIWndConnect::OnKeyDown(int key)
     case 135:
         if (!connecting) {
             UI()->SoundPlay(VIUISOUND_BACK);
-            Hide();
+            SetVisible(false);
             SetFocus(parent, true);
         } else if (!failing) {
             ezNetCtlDownInterface(0);
@@ -144,7 +102,7 @@ void VIWndConnect::OnMessage(VIWnd *from, int message, int value, int extra)
         if (value == 3) {
             restartRequired = 1;
             UI()->SoundPlay(VIUISOUND_BACK);
-            Hide();
+            SetVisible(false);
             SetFocus(parent, true);
             connecting = 0;
         } else {
@@ -162,7 +120,7 @@ void VIWndConnect::OnMessage(VIWnd *from, int message, int value, int extra)
 
 int VIWndConnect::BeginConnect()
 {
-    ezNetCnfCombination combination = configurations[selection].combination;
+    ezNetCnfCombination combination = configs[selection].combination;
     int overPppoe = 0;
     int isSce = 0;
     switch (combination.type) {

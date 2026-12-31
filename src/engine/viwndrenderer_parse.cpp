@@ -1,18 +1,5 @@
-// VIWndGenericRenderer: files from the server. The classes are partial.
-
-class VIFlatFile {
-public:
-    char *GetFileData();
-    int GetFileLength();
-};
-
-class VIWndGenericRenderer {
-public:
-    void ParseHostsFile(VIFlatFile *file);
-    void ParseConfigFile(VIFlatFile *file);
-    void ParseHostsBuffer(const char *text);
-    void ParseConfigBuffer(const char *text);
-};
+// VIWndGenericRenderer: files from the server.
+#include "viwndgenericrenderer.h"
 
 void VIWndGenericRenderer::ParseHostsFile(VIFlatFile *file)
 {

@@ -1,15 +1,4 @@
-// VIPad: destructor.
-class VIPad {
-public:
-    VIPad();
-    ~VIPad();
-    void Close();
-
-    int f0;
-    int f4;
-    char pad8[0x34 - 0x8];
-    int f34;
-};
+#include "vipad.h"
 
 VIPad::~VIPad()
 {
@@ -18,7 +7,7 @@ VIPad::~VIPad()
 
 VIPad::VIPad()
 {
-    f34 = 0;
-    f0 = 0;
-    f4 = 0;
+    open = 0;
+    port = 0;
+    slot = 0;
 }

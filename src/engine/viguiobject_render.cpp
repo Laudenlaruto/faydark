@@ -1,64 +1,11 @@
-// VIGUIObject::Render: the picture, frame or colour behind every element of a page. The classes are partial.
-#include "viuiwindow.h"
-
-enum GUIType {};
-class VIGUIDataStore;
-
-class VIStation {
-public:
-    char unknown0[0xB3F0];
-    VIUI ui;                    // 0xB3F0
-};
-
-class VIWndGenericRenderer : public VIWnd {
-};
+// VIGUIObject::Render: the picture, frame or colour behind every element of a page.
+#include "vistation.h"
 
 enum { SELECT_NONE, SELECT_SLIDE, SELECT_FADE, SELECT_FADE_TO };
 enum { TILE_NONE, TILE_HORIZONTAL, TILE_VERTICAL, TILE_BOTH };
 
 extern VIUIFrameParam g_frameTiles[];
 extern VIUITexId g_tileTexIds[];
-
-class VIGUIObject {
-public:
-
-    void Render(float time);
-    void FillRectangle(const VIVect2I *corners, const VIColor32F *color, VIAlphaBlendMode mode);
-    bool HasTiles() const { return tileSet != -1; }
-
-    char name[32];              // 0x00
-    GUIType type;               // 0x20
-    VIWndGenericRenderer *renderer; // 0x24
-    void *model;                // 0x28
-    VIGUIDataStore *store;      // 0x2C
-    short x;                    // 0x30
-    short y;                    // 0x32
-    short targetX;              // 0x34
-    short left;                 // 0x36
-    short selectedX;            // 0x38
-    short width;                // 0x3A
-    short height;               // 0x3C
-    int effect;                 // 0x40: what selecting it does
-    int tileSet;                // 0x44
-    int tileType;               // 0x48
-    char f4C;
-    VIUITexId texture;          // 0x50
-    VIUITexId selectedTexture;  // 0x54
-    VIUITexId barTexture;       // 0x58
-    int image;                  // 0x5C
-    int selectedImage;          // 0x60
-    int selected;               // 0x64
-    short buttonX;              // 0x68
-    short buttonY;              // 0x6A
-    short imageX;               // 0x6C
-    short imageY;               // 0x6E
-    float alpha;                // 0x70
-    float targetAlpha;          // 0x74
-    float normalAlpha;          // 0x78
-    float selectedAlpha;        // 0x7C
-    float alphaStep;            // 0x80
-    VIColor32F background;      // 0x84
-};
 
 static inline bool HasTexture(const VIUIFrameParam::Part &part) { return part.texture != 0; }
 
@@ -69,14 +16,14 @@ void VIGUIObject::Render(float time)
         return;
     VIUIFrameParam::Part tile;
     tile.texture = texture;
-    if (selected && selectedTexture)
-        tile.texture = selectedTexture;
-    switch (effect) {
+    if (selected && rollTexture)
+        tile.texture = rollTexture;
+    switch (selectEffect) {
     case SELECT_FADE:
         if (selected)
             targetAlpha = selectedAlpha;
         else
-            targetAlpha = normalAlpha;
+            targetAlpha = restAlpha;
         if (alpha != targetAlpha) {
             if (alpha < targetAlpha)
                 alpha += alphaStep;
@@ -93,14 +40,14 @@ void VIGUIObject::Render(float time)
         }
         break;
     }
-    switch (effect) {
+    switch (selectEffect) {
     case SELECT_NONE:
         break;
     case SELECT_SLIDE:
         if (selected)
             targetX = selectedX;
         else
-            targetX = left;
+            targetX = restX;
         if (x != targetX) {
             if (x < targetX)
                 x++;
@@ -118,10 +65,10 @@ void VIGUIObject::Render(float time)
         if (tileType == TILE_NONE) {
             ui->BlitEx(tile.texture, VIVect2I(atX, atY), mode, opacity, 0);
         } else if (tileType == TILE_HORIZONTAL) {
-            if (!barTexture)
+            if (!capTexture)
                 ui->BlitHorz(VIVect2I(atX, atY), tile.texture, width, mode, opacity, 0);
             else
-                ui->BlitBar("", VIColor32F(), VIVect2I(atX, atY), barTexture, tile.texture, width, mode, opacity, 0, 1);
+                ui->BlitBar("", VIColor32F(), VIVect2I(atX, atY), capTexture, tile.texture, width, mode, opacity, 0, 1);
         } else if (tileType == TILE_VERTICAL) {
             ui->BlitVert(VIVect2I(atX, atY), tile.texture, height, mode, opacity, 0);
         } else if (tileType == TILE_BOTH) {
@@ -137,9 +84,9 @@ void VIGUIObject::Render(float time)
         corners[1] = VIVect2I(atX + width, atY + height);
         FillRectangle(corners, &background, mode);
     } else {
-        int picture = image;
-        if (selected && selectedImage != -1)
-            picture = selectedImage;
+        int picture = textureID;
+        if (selected && rollTextureID != -1)
+            picture = rollTextureID;
         ui->Blit(picture, VIVect2I(atX, atY), mode, 1.0f, 0);
     }
 }

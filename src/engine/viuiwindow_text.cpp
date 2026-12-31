@@ -1,60 +1,10 @@
-// VIUIWindow: the width of a text, cutting it, and the scroll bar. The classes are partial.
-#include "vistring.h"
+// VIUIWindow: the width of a text, cutting it, and the scroll bar.
+#include "viuiwindow.h"
 
 class VIRaster;
 class VIDictionary;
 
-class VIVect2I {
-public:
-    VIVect2I(int ax, int ay) { x = ax; y = ay; }
-    VIVect2I(const VIVect2I &v) { x = v.x; y = v.y; }
-
-    int x, y;
-};
-
-class VIFont {
-public:
-    int GetStringWidth(VIRaster *raster, VIDictionary *dictionary, const char *text);
-    int GetStringWidth(VIRaster *raster, VIDictionary *dictionary, const unsigned short *text);
-
-    int unknown;
-};
-
-enum VIUITexId {};
-enum VIAlphaBlendMode {};
-
-struct VIUITexture {
-    VIUITexId id;               // 0x00
-    int name;                   // 0x04
-    VIVect2I at;                // 0x08
-    VIVect2I size;              // 0x10
-};
-
 VIUITexture *GetUITexture(VIUITexId texture);
-
-class VIUI {
-public:
-    int BlitVertBar(VIVect2I at, VIUITexId top, VIUITexId middle, VIUITexId bottom, int height, VIAlphaBlendMode mode, float alpha);
-    int BlitEx(VIUITexId texture, VIVect2I at, VIAlphaBlendMode mode, float alpha, unsigned int flags);
-
-    char pad0[56];
-    VIFont font;                // 0x38
-    char pad3C[72 - 60];
-    VIRaster *raster;           // 0x48
-    int f4C;
-    VIDictionary *dictionary;   // 0x50
-};
-
-class VIUIWindow {
-public:
-    int TextWidth(const unsigned short *text);
-    void AppendEllipsis(unsigned short *text, int width);
-    void DrawVScroll(VIVect2I at, int height, float position, unsigned int flags);
-
-    VIUI *ui;                   // 0x00
-    char pad4[40 - 4];
-    float openAmount;           // 0x28
-};
 
 // The buttons of the pad are written |a, |b...
 int VIUIWindow::TextWidth(const unsigned short *text)

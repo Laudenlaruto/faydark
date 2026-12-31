@@ -9,7 +9,7 @@ inline VIVect2I VIUIWindow::RowCenter(int row)
     at.x = middle.x;
     at.y = middle.y - (size.y >> 1);
     at.x -= 8;
-    at.y += scroll + step * row + 5;
+    at.y += titleHeight + step * row + 5;
     return at;
 }
 

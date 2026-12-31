@@ -1,22 +1,8 @@
-// VIStringTable: loading a table from a file or from memory. The class is partial.
+// VIStringTable: loading a table from a file or from memory.
+#include "vistringtable.h"
 #include "vicontainers.h"
 
 extern "C" void *memcpy(void *to, const void *from, unsigned int size);
-
-class VIStringTable {
-public:
-    int LoadFromMemory(const void *data, int size);
-    int Load(const char *name);
-    static int LoadRawFile(const char *name, VIArray<char> &raw);
-    int ProcessRawFile(const VIArray<char> &raw);
-    int FixupTextBuffer();
-    void Unload();
-
-    int rows;                   // 0x00
-    int columns;                // 0x04
-    char *text;                 // 0x08
-    char *index;                // 0x0C
-};
 
 int VIStringTable::LoadFromMemory(const void *data, int size)
 {

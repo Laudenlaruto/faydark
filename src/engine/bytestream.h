@@ -8,6 +8,8 @@ namespace Base {
 
 class ByteStream {
 public:
+    class Data;
+
     class ReadIterator {
     public:
         int pos;                // 0x00

@@ -1,13 +1,13 @@
-// The small types that the renderer's classes share: enums, quadwords and DMA tags. It includes nothing.
+// The small types that the renderer's classes share: enums, quadwords and DMA tags. It includes only viblendmode.h.
 #ifndef VIRASTER_TYPES_H
 #define VIRASTER_TYPES_H
+
+#include "viblendmode.h"
 
 // How a surface keeps its pixels: the numbers of bytes are in VISurface::CalcMipLevelStride.
 enum VIPixelStore { VIPIXELS_4, VIPIXELS_8, VIPIXELS_32, VIPIXELS_32B, VIPIXELS_24, VIPIXELS_16 };
 enum VIBitDepth { VIBITDEPTH_4, VIBITDEPTH_8, VIBITDEPTH_16, VIBITDEPTH_24, VIBITDEPTH_32 };
 
-// The values of the register ALPHA for them are in VIMaterial::ConstructTextPass.
-enum VIAlphaBlendMode { VIALPHABLEND_NONE, VIALPHABLEND_1, VIALPHABLEND_2, VIALPHABLEND_3, VIALPHABLEND_4 };
 enum VIMaterialFillType { VIMATERIALFILL_SOLID, VIMATERIALFILL_WIRE };
 enum VIMaterialWrapMode { VIWRAP_0, VIWRAP_1, VIWRAP_2, VIWRAP_3 };     // 1 clamps u, 2 clamps v, 3 both
 

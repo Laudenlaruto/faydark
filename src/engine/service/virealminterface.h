@@ -1,7 +1,10 @@
-// VIRealmInterface: the game's side of the online service, with what it uses of the user interface and the sockets. The names of the members are guesses;
-// the classes of the user interface are partial.
+// VIRealmInterface: the game's side of the online service, and the packets it exchanges with the other players. The names of the members are guesses.
 #pragma once
+#define VIREALMINTERFACE_H      // for viwndgenericrenderer.h
 #include "realmgateway_core.h"
+#include "../viudpsocket.h"
+
+class VIWndGenericRenderer;
 
 typedef RealmService::MatchGameAttrs MatchGameAttrs;
 
@@ -22,125 +25,6 @@ void free(void* p);
 
 void strncpyWide(unsigned short* to, const unsigned short* from, unsigned int count);
 int strlenWide(const unsigned short* text);
-
-class VITimer {
-public:
-    static long GetTime();
-};
-
-class VIString {
-public:
-    static void snprintf16(unsigned short* text, int size, const char* format, ...);
-    static void snprintf16(unsigned short* text, int size, const unsigned short* format, ...);
-};
-
-class VIStringTable {
-public:
-    const unsigned short* GetString(int row, int column);
-
-    char pad0[48];
-};
-
-class VIUI {
-public:
-    const unsigned short* GetString(int row) { return strings.GetString(row, language); }
-
-    VIStringTable strings;      // 0x00
-    int language;               // 0x30
-};
-
-// The application, as the user interface's base class returns it.
-class VIStation {
-public:
-    void ReceiveEula(int result, const unsigned short* text, int length);
-
-    int f0;                     // 0x00000
-    char pad4[0x17A34 - 4];
-    char playerName[64];        // 0x17A34
-    char playerClass[64];       // 0x17A74
-    int playerLevel;            // 0x17AB4
-};
-
-class VIWnd {
-public:
-    VIStation* GetAppPtr();
-
-    static VIUI* mUI;
-
-    char pad0[52];
-};
-
-class VIGUIObject {
-public:
-    char pad0[0x94];
-    virtual ~VIGUIObject();
-};
-
-class VIGUIComboBox : public VIGUIObject {
-public:
-    virtual ~VIGUIComboBox();
-    void AddOption(char* text);
-    void SetValue(int index);
-    void Clear();
-    int GetSelectedIndex() { return selected; }
-
-    char pad98[0x110 - 0x98];
-    int selected;               // 0x110
-};
-
-class VIGUIPage {
-public:
-    const char* GetName();
-    VIGUIObject* GetObjectByName(const char* name);
-    void SetStringValue(const char* name, const char* value, bool wide);
-    void SetStringValue(const char* name, const unsigned short* value, bool wide);
-};
-
-class VIGUIDialog {
-public:
-    void SetText(const unsigned short* text, bool lock);
-    void SetText(int row, bool lock);
-    void UnLock();
-    void Show(const unsigned short* text, const char* action);
-    void Hide();
-};
-
-class VIWndGenericRenderer : public VIWnd {
-public:
-    void AddPage(const char* file);
-    void GoBack();
-    void ForceDisconnect();
-    void Finish();
-    VIGUIPage* GetCurrentPage() { return page; }
-    VIGUIDialog* GetDialog() { return dialog; }
-
-    VIGUIPage* page;            // 0x34
-    VIGUIDialog* dialog;        // 0x38
-};
-
-struct VIInetAddress {
-    int f0[4];                  // 0x00
-    int known;                  // 0x10
-};
-
-class VIUDPSocket {
-public:
-    VIUDPSocket(int port);
-    int Open();
-    bool IsConnected();
-    int GetInetAddress(VIInetAddress* address, const char* host, int port);
-    int GetLocalAddress(VIInetAddress* address);
-    int GetStringAddress(VIInetAddress* address, char* text);
-    int SendTo(VIInetAddress address, int port, const char* data, int size, int* sent, int flags);
-    int SendTo(VIInetAddress address, int port, VIInetAddress local, const char* localIp, int localPort, const char* data, int size, int* sent, int flags);
-    int SendTo(VIInetAddress address, int port, VIInetAddress address2, VIInetAddress local, int localPort, const char* data, int size, int* sent, int flags);
-    int RecvFrom(VIInetAddress* address, int* port, char* data, int size, int* received, int flags);
-
-    int port;                   // 0x00
-    void* buffer;               // 0x04
-    char net[0x3C];             // 0x08
-    int socket;                 // 0x44
-};
 
 // What the lobby shows of a player.
 struct VIRealmPlayerInfo {
@@ -229,7 +113,7 @@ public:
     void ShowGameDescription(int index);
     void UpdateNumPlayers(int count);
     void KickPlayer(int number);
-    unsigned short* GetSessionId() { return sessionId; }
+    unsigned short* GetSessionId();
 
     VIWndGenericRenderer* renderer; // 0x000C
     unsigned short sessionId[128];  // 0x0010

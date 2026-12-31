@@ -1,14 +1,5 @@
 // srs/VILanguage.
-
-enum VILanguageID { kVILanguageEnglish };
-
-class VILanguage {
-public:
-    static VILanguageID GetDefault();
-    static void SetDefault(VILanguageID id);
-
-    static VILanguageID Default;
-};
+#include "vilanguage.h"
 
 VILanguageID VILanguage::GetDefault()
 {

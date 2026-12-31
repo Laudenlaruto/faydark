@@ -1,29 +1,5 @@
 // srs/VISoundDevice: dropping a reference to a sound.
-#include "vidictionary.h"
-
-class VISound : public VIResource {
-public:
-    int unknown8;                   // 0x08
-    virtual ~VISound();
-};
-
-class VIPlayback {
-public:
-    char pad0[0x1C];
-    int sound;                      // 0x1C
-    int handle;                     // 0x20
-};
-
-class VISoundDevice {
-public:
-    int ReleaseSound(int sound, VIDictionary &dictionary);
-    void Stop(int handle);
-    VIPlayback *FirstPlayback();
-    VIPlayback *NextPlayback(VIPlayback *p);
-
-    char pad0[0xA18];
-    VISound *sounds[1];             // 0xA18
-};
+#include "visounddevice.h"
 
 int VISoundDevice::ReleaseSound(int sound, VIDictionary &dictionary)
 {

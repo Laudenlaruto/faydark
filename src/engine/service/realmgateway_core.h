@@ -808,6 +808,7 @@ public:
     ResConsumeKey(void* context);
     virtual ~ResConsumeKey();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    WString& getSessionID();
 
     WString text;               // 0x20
 };
@@ -817,6 +818,7 @@ public:
     ResCreateAccount(void* context);
     virtual ~ResCreateAccount();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    WString& getSessionID();
 
     WString text;               // 0x20
 };
@@ -826,6 +828,7 @@ public:
     ResLogin(void* context);
     virtual ~ResLogin();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    WString& getSessionID();
 
     WString text;               // 0x20
 };
@@ -835,6 +838,7 @@ public:
     ResGetRules(void* context);
     virtual ~ResGetRules();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    WString& getRules();
 
     WString text;               // 0x20
 };
@@ -844,6 +848,10 @@ public:
     ResCreateAvatar(void* context);
     virtual ~ResCreateAvatar();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    Names& getFriendList();
+    NamePointers& getFriendListPtrs();
+    Names& getOnlineFriendList();
+    NamePointers& getOnlineFriendListPtrs();
 
     unsigned int getFirstCount() const { return firstPointers.size(); }
     unsigned int getSecondCount() const { return secondPointers.size(); }
@@ -859,6 +867,8 @@ public:
     ResCreatePrivateGame(void* context);
     virtual ~ResCreatePrivateGame();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    const String& getDiscoveryHost() const;
+    int getDiscoveryPort() const;
 
     String host;                // 0x20
     int port;                   // 0x24
@@ -869,6 +879,8 @@ public:
     ResCreatePublicGame(void* context);
     virtual ~ResCreatePublicGame();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    const String& getDiscoveryHost() const;
+    int getDiscoveryPort() const;
 
     String host;                // 0x20
     int port;                   // 0x24
@@ -879,6 +891,8 @@ public:
     ResDoClientDiscovery(void* context);
     virtual ~ResDoClientDiscovery();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    const String& getDiscoveryHost() const;
+    int getDiscoveryPort() const;
 
     String host;                // 0x20
     int port;                   // 0x24
@@ -889,6 +903,8 @@ public:
     ResGetServerAddress(void* context);
     virtual ~ResGetServerAddress();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    const String& getServerAddress() const;
+    int getServerPort() const;
 
     String host;                // 0x20
     int port;                   // 0x24
@@ -899,6 +915,7 @@ public:
     ResGetEncryptionKey(void* context);
     virtual ~ResGetEncryptionKey();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    const String& getEncryptionKey() const;
 
     String key;                 // 0x20
     int f24;
@@ -909,6 +926,12 @@ public:
     ResCreatePrivateRoom(void* context);
     virtual ~ResCreatePrivateRoom();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    WString& getRoomName();
+    WString& getRoomBanner();
+    Names& getMemberList();
+    NamePointers& getMemberListPtrs();
+    Names& getModeratorList();
+    NamePointers& getModeratorListPtrs();
 
     unsigned int getFirstCount() const { return firstPointers.size(); }
     unsigned int getSecondCount() const { return secondPointers.size(); }
@@ -926,6 +949,12 @@ public:
     ResEnterRoom(void* context);
     virtual ~ResEnterRoom();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    WString& getRoomName();
+    WString& getRoomBanner();
+    Names& getMemberList();
+    NamePointers& getMemberListPtrs();
+    Names& getModeratorList();
+    NamePointers& getModeratorListPtrs();
 
     unsigned int getFirstCount() const { return firstPointers.size(); }
     unsigned int getSecondCount() const { return secondPointers.size(); }
@@ -943,6 +972,12 @@ public:
     ResGetRoom(void* context);
     virtual ~ResGetRoom();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    WString& getRoomName();
+    WString& getRoomBanner();
+    Names& getMemberList();
+    NamePointers& getMemberListPtrs();
+    Names& getModeratorList();
+    NamePointers& getModeratorListPtrs();
 
     unsigned int getFirstCount() const { return firstPointers.size(); }
     unsigned int getSecondCount() const { return secondPointers.size(); }
@@ -960,6 +995,9 @@ public:
     ResGetGame(void* context);
     virtual ~ResGetGame();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    WString& getGameLocation();
+    WString& getGameOwnerName();
+    int getMatchGameID();
 
     WString name;               // 0x20
     WString address;            // 0x24
@@ -971,6 +1009,12 @@ public:
     ResGetPublicRooms(void* context);
     virtual ~ResGetPublicRooms();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    Names& getRoomNames();
+    NamePointers& getRoomNamesPtrs();
+    Names& getRoomBanners();
+    NamePointers& getRoomBannersPtrs();
+    vector<unsigned int>& getRoomCurSizes();
+    vector<unsigned int>& getRoomMaxSizes();
 
     unsigned int getFirstCount() const { return firstPointers.size(); }
     unsigned int getSecondCount() const { return secondPointers.size(); }
@@ -990,6 +1034,14 @@ public:
     ResGetRealmStats(void* context);
     virtual ~ResGetRealmStats();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    unsigned int getUsersLoggedInGame();
+    unsigned int getUsersLoggedInRealm();
+    unsigned int getGamesRunningGame();
+    unsigned int getGamesRunningRealm();
+    unsigned int getUsersPlayingGame();
+    unsigned int getUsersPlayingRealm();
+    unsigned int getUnmatchedGamesGame();
+    unsigned int getUnmatchedGamesRealm();
 
     unsigned int get20() const { return f20; }
     unsigned int get24() const { return f24; }
@@ -1008,6 +1060,7 @@ public:
     ResGetRealmTime(void* context);
     virtual ~ResGetRealmTime();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    unsigned int getCurRealmTime();
 
     unsigned int now;           // 0x20
 };
@@ -1017,6 +1070,7 @@ public:
     ResStartGame(void* context);
     virtual ~ResStartGame();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    unsigned int getGameID();
 
     unsigned int game;          // 0x20
 };
@@ -1026,6 +1080,11 @@ public:
     ResGetUserInfo(void* context);
     virtual ~ResGetUserInfo();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    int getStationID();
+    int getRealmID();
+    bool getOnline();
+    bool getInGame();
+    WString& getChatRoom();
 
     bool get28() const { return f28; }
     bool get2C() const { return f2C; }
@@ -1042,6 +1101,8 @@ public:
     ResGetUserStats(void* context);
     virtual ~ResGetUserStats();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    UserStats& getOverallStats();
+    vector<UserStats>& getStatsByGameType();
 
     unsigned int getOtherCount() const { return others.values.size(); }
 
@@ -1054,6 +1115,14 @@ public:
     ResMatchGame(void* context);
     virtual ~ResMatchGame();
     virtual void unpack(Base::ByteStream::ReadIterator& it);
+    Names& getGameLocations();
+    NamePointers& getGameLocationsPtrs();
+    Names& getGameNames();
+    NamePointers& getGameNamesPtrs();
+    Names& getGameOwnerNames();
+    NamePointers& getGameOwnerNamesPtrs();
+    vector<int>& getMatchGameIDs();
+    vector<Blob>& getGameBlobs();
 
     unsigned int getFirstCount() const { return firstPointers.size(); }
     unsigned int getSecondCount() const { return secondPointers.size(); }

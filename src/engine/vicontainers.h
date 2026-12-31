@@ -349,12 +349,16 @@ public:
     int Size() const;
     int Next(int it) const;
     int End() const;
+    T &operator[](int it) const { return ((Node *)it)->item; }
 
     int count;       // 0x00
     Node *head;      // 0x04
     Node *tail;      // 0x08
 };
 
+// VILIST_EXTERN: a file in which retail calls the members of VIList that the compiler would expand if it saw them: their copies are in other
+// files. (On the PC they are always seen.)
+#if !defined(VILIST_EXTERN) || defined(FAYDARK_PC)
 #ifdef VILIST_INLINE_END
 #define VILIST_END_INLINE inline
 #else
@@ -485,7 +489,7 @@ template <class T> int VIList<T>::Next(int it) const
     Node *next = ((Node *)it)->next;
     return next ? (int)next : 0x7FFFFFFF;
 }
-
+#endif // VILIST_EXTERN
 
 template <class T> class VIArray {
 public:

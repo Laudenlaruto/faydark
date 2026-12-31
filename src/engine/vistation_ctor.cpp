@@ -1,6 +1,10 @@
-// VIStation: the constructor. The classes are partial.
+// VIStation: the constructor. VIStation and the classes of the renderer are partial.
 #define VIMATRIX44_CTOR
-#include "vimath.h"
+#include "viwndgenericrenderer.h"
+#include "viwndeula.h"
+#include "viwindowmanager.h"
+#include "vikeyboard.h"
+#include "visounddevice.h"
 #include "vifader.h"
 #include "vidictionary.h"
 
@@ -40,67 +44,11 @@ public:
     VIFrustum frustum;          // 0x130
 };
 
-class VISoundDevice {
-public:
-    VISoundDevice();
-
-    int unknown0[1122];
-};
-
 class VIScene {
 public:
     VIScene();
 
     int unknown0[4844];
-};
-
-class VIFont {
-public:
-    VIFont();
-
-    int unknown0[4];
-};
-
-class VIUI {
-public:
-    VIUI();
-
-    int unknown0[22];
-};
-
-class VIPad {
-public:
-    VIPad();
-
-    int unknown0[24];
-};
-
-class VIKeyboard {
-public:
-    VIKeyboard();
-
-    int unknown0[178];
-};
-
-class VIWindowManager {
-public:
-    VIWindowManager();
-
-    int unknown0[34];
-};
-
-class VIWndGenericRenderer {
-public:
-    VIWndGenericRenderer();
-
-    int unknown0[9978];
-};
-
-class VIWndEula {
-public:
-    VIWndEula();
-
-    int unknown0[1];
 };
 
 class VIStation {
@@ -112,16 +60,19 @@ public:
     VICollide collide;          // 0x05270
     VICamera camera __attribute__((aligned(16)));   // 0x054A0
     VIDictionary dictionary;    // 0x05690
-    int unknown56A4;            // VISoundDevice behind it starts at a multiple of 8
     VISoundDevice sound;        // 0x056A8
-    VIScene scene;              // 0x06830
+    VIScene scene __attribute__((aligned(16)));     // 0x06830
     VIFont font;                // 0x0B3E0
     VIUI ui;                    // 0x0B3F0
     VIFader fader;              // 0x0B448
-    int unknownB468[2];
+    int running;                // 0x0B468
     VIPad pad;                  // 0x0B470
     VIKeyboard keyboard;        // 0x0B4D0
+    VIConsolePad buttons;       // 0x0B6E8
+    VIConsolePad lastButtons;   // 0x0B73C
+    int unknownB790[2];
     VIWindowManager windows;    // 0x0B798
+    VIWnd *current;             // 0x0B81C
     VIWndGenericRenderer renderer;  // 0x0B820
     VIWndEula eula;             // 0x15408
 };

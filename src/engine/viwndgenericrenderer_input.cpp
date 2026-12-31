@@ -1,7 +1,5 @@
-// VIWndGenericRenderer: going back a page, the text field, and checking what the player wrote. The classes are partial.
-#include "vicontainers.h"
-#include "vicolor.h"
-#include "vitimer.h"
+// VIWndGenericRenderer: going back a page, the text field, and checking what the player wrote.
+#include "vistation.h"
 
 extern "C" {
 char *__wrap_strdup(const char *s);
@@ -13,112 +11,6 @@ int printf(const char *format, ...);
 float sinf(float x);
 }
 
-class VIVect2I {
-public:
-    VIVect2I(int ax, int ay) { x = ax; y = ay; }
-    VIVect2I(const VIVect2I &v) { x = v.x; y = v.y; }
-
-    int x, y;
-};
-
-enum VIUITexId {};
-enum VIAlphaBlendMode {};
-class VIStation;
-
-class VIStringTable {
-public:
-    const unsigned short *GetString(int row, int column);
-
-    int unknown[4];
-};
-
-class VIUI {
-public:
-    int BlitEx(VIUITexId texture, VIVect2I at, VIAlphaBlendMode mode, float alpha, unsigned int flags);
-
-    VIStringTable strings;      // 0x00
-    int f10[8];
-    int language;               // 0x30
-};
-
-class VIWnd {
-public:
-    VIStation *GetAppPtr();
-    void SetFocus(VIWnd *wnd, bool now);
-    void AddChild(VIWnd *wnd);
-
-    static VIUI *mUI;
-
-    int unknown0[7];
-    int visible;                // 0x1C
-    int f20;
-};
-
-class VIWndEdit : public VIWnd {
-public:
-    void OnKeyUp(int key);
-    void SetCenter(const VIVect2I &center);
-    void SetMaxTextLen(int length);
-    void SetTitle(const unsigned short *text);
-    void SetDisplayRows(int rows);
-    void SetText(const unsigned short *text);
-
-    char pad24[396 - 36];
-    int f18C;                   // 0x18C
-    char pad190[448 - 400];
-};
-
-class VIStation {
-public:
-    void StopEula();
-
-    char pad0[0xB798];
-    VIWnd desktop;              // 0xB798
-    char padB7BC[0xB81C - 0xB7BC];
-    VIWnd *focus;               // 0xB81C
-};
-
-class VIGUIPageLayout {
-public:
-    char pad0[120];
-};
-
-class VIGUIPage : public VIGUIPageLayout {
-public:
-    virtual ~VIGUIPage();       // vtable at 0x78
-    virtual void OnKeyUp(int key);
-    void SetLabelTextColor(const char *name, VIColor32F color);
-};
-
-class VIGUIDialog : public VIGUIPage {
-public:
-    int IsOpen();
-    void SetText(const unsigned short *text, bool flag);
-    void Show(const unsigned short *title, const char *action);
-};
-
-class VIWndGenericRenderer : public VIWnd {
-public:
-    void GoBack();
-    void ForceDisconnect();
-    void ParseHostsBuffer(const char *buffer);
-    bool ValidateString(VIGUIPage *page, const char *text, const char *const label, VIColor32F color);
-    void OnKeyUp(int key);
-    void DrawTick(VIUI *ui, VIVect2I at);
-    int BeginEdit(VIWnd *owner, const unsigned short *title, const unsigned short *text, int length, int secret);
-
-    VIWnd *child;               // 0x024
-    VIList<VIGUIPage *> pages;  // 0x028
-    VIGUIPage *page;            // 0x034
-    VIGUIDialog *dialog;        // 0x038
-    char pad3C[1400 - 60];
-    int busy;                   // 0x578
-    char pad57C[1420 - 1404];
-    VIWnd *editOwner;           // 0x58C
-    VIWndEdit edit;             // 0x590
-    long tickStart;             // 0x750
-};
-
 void VIWndGenericRenderer::GoBack()
 {
     if (pages.Size() >= 2 && page) {
@@ -129,7 +21,7 @@ void VIWndGenericRenderer::GoBack()
             if (i == pages.End())
                 page = 0;
             else
-                page = ((VIList<VIGUIPage *>::Node *)i)->item;
+                page = pages[i];
         }
     }
 }
@@ -168,11 +60,11 @@ int ValidateEmailAddress(const char *address)
 
 void VIWndGenericRenderer::ForceDisconnect()
 {
-    VIStation *station = GetAppPtr();
+    VIStation *station = (VIStation *)GetAppPtr();
     station->StopEula();
     child->visible = 0;
-    station->focus = this;
-    station->desktop.SetFocus(this, true);
+    station->current = this;
+    station->windows.SetFocus(this, true);
     printf("Network disconnected\n");
     dialog->SetText(mUI->strings.GetString(1395, mUI->language), false);
     dialog->Show(mUI->strings.GetString(1306, mUI->language), "DisconnectConfirmed");
@@ -235,7 +127,7 @@ bool VIWndGenericRenderer::ValidateString(VIGUIPage *page, const char *text, con
 
 void VIWndGenericRenderer::OnKeyUp(int key)
 {
-    if (busy)
+    if (returnCode)
         return;
     if (!page)
         return;
@@ -267,7 +159,7 @@ int VIWndGenericRenderer::BeginEdit(VIWnd *owner, const unsigned short *title, c
     field->SetTitle(title);
     field->SetDisplayRows(1);
     field->SetText(text);
-    field->f18C = secret != 0;
+    field->hidden = secret != 0;
     field->visible = 1;
     return 0;
 }

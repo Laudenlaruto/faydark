@@ -1,92 +1,10 @@
-// Small members of srs/VISoundDevice*. The class is partial: only the members these functions touch are placed.
+// Small members of srs/VISoundDevice*.
 #define VILIST_INLINE
-#include "vilist.h"
+#include "visounddevice.h"
 
 extern "C" char *strcpy(char *, const char *);
 void SetIopFunction(unsigned int function, int arg);
 extern int sIopFunctionData[];
-
-class VIPlayback : public VILNode {
-public:
-    int unknown10[4];
-    int handle;             // 0x20
-    int pitch;              // 0x24
-    float volume;           // 0x28
-    float pan;              // 0x2C
-};
-
-struct VISoundData {
-    int unknown0;
-    int refCount;           // 0x04
-};
-
-class VISoundDevice {
-public:
-    static int sBgmVersion[];           // unsized: not in small data in retail
-    static void SetBgmVersion(int version);
-    static int BgmVersion();
-
-    int Process();
-    void SetBgmVolume(int a0, float a1);
-    void EnableBgmFading(int a0);
-    int CreateDevice();
-    int ReleaseDevice();
-    int Close();
-    void Reset();
-    VISoundData *Sound(int i);
-    int ShareSound(int i);
-    int PlayBgm(int stream, const char *name);
-    void StopAllBgm();
-    int IsBgmPlaying(int stream);
-    int BgmBufferSize();
-    VIPlayback *Playback(int handle);
-    int IsPlaying(int handle);
-    int Pitch(int handle);
-    float Volume(int handle);
-    float Pan(int handle);
-    void DeallocateChannels(unsigned long mask);
-    int ChannelCount(unsigned long mask);
-    int FirstChannel(unsigned long mask);
-    int NextChannel(unsigned long mask, int channel);
-    VIPlayback *NewPlayback();
-    void DeletePlayback(VIPlayback *p);
-    VIPlayback *FirstPlayback();
-    VIPlayback *NextPlayback(VIPlayback *p);
-    void CloseSpuMem();
-    void CloseXmMem();
-    int BeginAdpcmTransfer(void **buffer, unsigned int size, int flags, int *status);
-    int BeginXmTransfer(void **buffer, unsigned int size, unsigned int total, int flags, int *status);
-
-    unsigned long channels;             // 0x0000
-    char pad8[0xA18 - 0x8];
-    VISoundData *sounds[129];           // 0x0A18
-    VIPlayback *playbacks[46];          // 0x0C1C
-    VILList active;                     // 0x0CD4
-    VILList free;                       // 0x0CE0
-    int unknownCEC;
-    VILList spuFree;                    // 0x0CF0
-    VILList spuUsed;                    // 0x0CFC
-    char *spuBlocks;                    // 0x0D08
-    VILList xmFree;                     // 0x0D0C
-    VILList xmUsed;                     // 0x0D18
-    char *xmBlocks;                     // 0x0D24
-    char padD28[0xD34 - 0xD28];
-    unsigned int transferSource;        // 0x0D34
-    int transferD38;
-    unsigned int transferD3C;
-    int transferD40;
-    unsigned int transferD44;
-    unsigned int transferD48;
-    int unknownD4C;
-    int unknownD50;
-    int transferD54;
-    int *transferStatus;                // 0x0D58
-    void *transferD5C;
-    char padD60[0xD6C - 0xD60];
-    char bgm[3][256];                   // 0x0D6C
-    char pad106C[0x1174 - 0x106C];
-    float f1174;
-};
 
 int VISoundDevice::Process()
 {
@@ -95,7 +13,7 @@ int VISoundDevice::Process()
 
 void VISoundDevice::SetBgmVolume(int a0, float a1)
 {
-    f1174 = a1;
+    bgmVolume = a1;
 }
 
 void VISoundDevice::EnableBgmFading(int a0)
@@ -114,12 +32,12 @@ int VISoundDevice::ReleaseDevice()
 
 void VISoundDevice::SetBgmVersion(int version)
 {
-    sBgmVersion[0] = version;
+    sBgmVersion = version;
 }
 
 int VISoundDevice::BgmVersion()
 {
-    return sBgmVersion[0];
+    return sBgmVersion;
 }
 
 int VISoundDevice::Close()
@@ -128,7 +46,7 @@ int VISoundDevice::Close()
     return 0;
 }
 
-VISoundData *VISoundDevice::Sound(int i)
+VISound *VISoundDevice::Sound(int i)
 {
     if (i == -1)
         return 0;
@@ -137,40 +55,40 @@ VISoundData *VISoundDevice::Sound(int i)
 
 int VISoundDevice::ShareSound(int i)
 {
-    VISoundData *s = sounds[i];
+    VISound *s = sounds[i];
     if (!s)
         return -1;
-    s->refCount++;
+    s->AddUser();
     return 0;
 }
 
 int VISoundDevice::PlayBgm(int stream, const char *name)
 {
-    strcpy(bgm[stream], name);
+    strcpy(bgmNames[stream], name);
     return 0;
 }
 
 void VISoundDevice::StopAllBgm()
 {
-    bgm[0][0] = 0;
-    bgm[1][0] = 0;
-    if (bgm[2][0]) {
+    bgmNames[0][0] = 0;
+    bgmNames[1][0] = 0;
+    if (bgmPlaying[0]) {
         sIopFunctionData[0] = 0;
         SetIopFunction(14, 1);
-        bgm[2][0] = 0;
+        bgmPlaying[0] = 0;
     }
 }
 
 int VISoundDevice::IsBgmPlaying(int stream)
 {
-    return bgm[2][0] != 0;
+    return bgmPlaying[0] != 0;
 }
 
 int VISoundDevice::BgmBufferSize()
 {
     int size = 0x4000;
-    if (sBgmVersion[0]) {
-        if (sBgmVersion[0] == 1)
+    if (sBgmVersion) {
+        if (sBgmVersion == 1)
             size = 0x10000;
     }
     return size * 2;
@@ -203,7 +121,7 @@ float VISoundDevice::Pan(int handle)
 
 void VISoundDevice::DeallocateChannels(unsigned long mask)
 {
-    channels &= ~mask;
+    usedChannels &= ~mask;
 }
 
 int VISoundDevice::ChannelCount(unsigned long mask)
@@ -232,7 +150,7 @@ int VISoundDevice::NextChannel(unsigned long mask, int channel)
 
 VIPlayback *VISoundDevice::Playback(int handle)
 {
-    VIPlayback *p = playbacks[(handle & 0xFF) % 46];
+    VIPlayback *p = byHandle[(handle & 0xFF) % 46];
     if (p && p->handle == handle)
         return p;
     return 0;
@@ -255,7 +173,7 @@ void VISoundDevice::CloseSpuMem()
     if (spuBlocks)
         delete[] spuBlocks;
     spuFree.Init();
-    spuUsed.Init();
+    spuUnused.Init();
 }
 
 void VISoundDevice::CloseXmMem()
@@ -264,35 +182,35 @@ void VISoundDevice::CloseXmMem()
         delete[] xmBlocks;
     xmBlocks = 0;
     xmFree.Init();
-    xmUsed.Init();
+    xmUnused.Init();
 }
 
-// Hands *buffer over to the device, which transfers it to sound memory.
-int VISoundDevice::BeginAdpcmTransfer(void **buffer, unsigned int size, int flags, int *status)
+// Hands *from over to the device, which transfers it to sound memory.
+int VISoundDevice::BeginAdpcmTransfer(void **from, unsigned int address, int size, int *status)
 {
-    void *source = *buffer;
-    transferD38 = flags;
-    transferD3C = size;
-    transferD40 = -1;
-    transferStatus = status;
-    transferSource = (unsigned int)source;
-    transferD54 = 0;
-    transferD5C = source;
-    *buffer = 0;
+    void *buffer = *from;
+    remaining = size;
+    spuAddress = address;
+    xmAddress = -1;
+    done = status;
+    source = (char *)buffer;
+    idle = 0;
+    data = buffer;
+    *from = 0;
     return 0;
 }
 
-int VISoundDevice::BeginXmTransfer(void **buffer, unsigned int size, unsigned int total, int flags, int *status)
+int VISoundDevice::BeginXmTransfer(void **from, unsigned int xm, unsigned int samples, int size, int *status)
 {
-    void *source = *buffer;
-    transferD5C = 0;
-    transferD40 = size;
-    transferD54 = 0;
-    transferSource = (unsigned int)source;
-    transferD3C = -1;
-    transferD44 = size;
-    transferD48 = total;
-    transferStatus = status;
-    transferD38 = flags;
+    void *buffer = *from;
+    data = 0;
+    xmAddress = xm;
+    idle = 0;
+    source = (char *)buffer;
+    spuAddress = -1;
+    xmStart = xm;
+    xmSamples = samples;
+    done = status;
+    remaining = size;
     return 0;
 }

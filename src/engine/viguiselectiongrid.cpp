@@ -1,19 +1,10 @@
-// Small members of srs/VIGUISelectionGrid. The classes are partial: only the members these functions touch.
+// srs/VIGUISelectionGrid: the selected object.
+#include "viguipage.h"
 
-class VIGUISelectionGrid {
-public:
-    void *GetSelectedObject();
-
-    char pad0[0x8];
-    int row;                    // 0x08
-    int column;                 // 0x0C
-    void ***objects;            // 0x10
-};
-
-void *VIGUISelectionGrid::GetSelectedObject()
+VIGUIObject *VIGUISelectionGrid::GetSelectedObject()
 {
-    void *r = 0;
-    if (objects)
-        r = objects[row][column];
-    return r;
+    VIGUIObject *object = 0;
+    if (cells)
+        object = cells[column][row];
+    return object;
 }

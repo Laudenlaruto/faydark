@@ -1,7 +1,9 @@
-// VIWndEdit: breaking the text into lines, and moving the caret and the cursor on the keyboard for the pad. The class is partial.
-#define VIWND_CTOR
+// VIWndEdit: breaking the text into lines, and moving the caret and the cursor on the keyboard for the pad.
+#pragma implementation "viwndedit.h"
+#define VIWNDEDIT_INLINE_SOUND
+#define VIWNDEDIT_INLINE_CARET
+#include "viwndedit.h"
 #include "viuiwindow.h"
-#include "vitimer.h"
 
 extern "C" {
 void *memset(void *to, int value, unsigned int size);
@@ -11,96 +13,14 @@ void *memcpy(void *to, const void *from, unsigned int size);
 extern int sCompactKeyboard;
 extern signed char sKeyMap[6][11];
 
-class VIWndEdit : public VIWnd {
-public:
-    struct Line {
-        const unsigned short *start;
-        short length;           // 0x04
-        short newline;          // 0x06
-    };
-
-    VIWndEdit();
-    virtual ~VIWndEdit();
-    virtual void OnKeyDown(int key);
-    virtual void OnMessage(VIWnd *wnd, int message, int a, int b);
-
-    void OnDrawSelf();
-    void ClearText();
-    void SetDisplayRows(int rows);
-    void EnableCr(int enable);
-    void OnKeyUp(int key);
-    void ComputeTextRows();
-    int CaretOffset() { return caret; }
-    int GetCaretPos(VIVect2I *position)
-    {
-        int start = 0;
-        for (int i = 0; i < lineCount; i++) {
-            if (CaretOffset() <= start + lines[i].length) {
-                if (lines[i].newline && CaretOffset() - start == lines[i].length) {
-                    position->x = 0;
-                    position->y = i + 1;
-                } else {
-                    position->x = CaretOffset() - start;
-                    position->y = i;
-                }
-                return 0;
-            }
-            start += lines[i].length;
-        }
-        return -1;
-    }
-    void SetMaxTextLen(int length);
-    int Backspace();
-    int Insert(unsigned short c);
-    bool SetCaretOffset(int offset);
-    void ResetBlink() { blinkTime = VITimer::GetTime(); }
-    bool MoveCaretUp();
-    bool MoveCaretDown();
-    void MoveCursor(int x, int y);
-    void PlayActionSound(bool ok) { UI()->SoundPlay(ok ? VIUISOUND_KEY : VIUISOUND_NO); }
-
-    int id;                     // 0x024
-    int value;                  // 0x028
-    int upper;                  // 0x02C
-    int shifted;                // 0x030
-    int capsLock;               // 0x034
-    VIVect2I leftTop;           // 0x038
-    VIVect2I size;              // 0x040
-    unsigned short title[128];  // 0x048
-    VIVect2I cursor;            // 0x148: on the keyboard that is drawn
-    VIVect2I oldCursor;         // 0x150
-    VIVect2I struck;            // 0x158
-    float struckLight;          // 0x160
-    float cursorLight;          // 0x164
-    float fade;                 // 0x168
-    float blink;                // 0x16C
-    int blinkOn;                // 0x170
-    long keyTime;               // 0x178
-    int pressed;                // 0x180
-    float repeatDelay;          // 0x184
-    int displayRows;            // 0x188
-    int hidden;                 // 0x18C: 1: shown as *
-    int topRow;                 // 0x190
-    int caret;                  // 0x194
-    int selection;              // 0x198
-    int f19C;
-    long blinkTime;             // 0x1A0
-    unsigned short *text;       // 0x1A8
-    int maxLength;              // 0x1AC
-    Line *lines;                // 0x1B0
-    int lineCount;              // 0x1B4
-    int multiline;              // 0x1B8
-    int spaces;                 // 0x1BC: whether they are allowed
-};
-
 VIWndEdit::VIWndEdit()
 {
     text = 0;
     lines = 0;
     SetMaxTextLen(64);
     ClearText();
-    id = 0;
-    value = 0;
+    param1 = 0;
+    param2 = 0;
     leftTop = VIVect2I(16, 40);
     cursorLight = 0;
     fade = 0;

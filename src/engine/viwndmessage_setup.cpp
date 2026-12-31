@@ -1,15 +1,7 @@
 // VIWndMessage::Setup, narrow-title overload.
-#include "vistring.h"
+#include "viwndmessage.h"
 
 class VIVect2I;
-enum VIMESSAGEPROMPT { VIMESSAGEPROMPT_0 };
-
-class VIWndMessage {
-public:
-    void Setup(const char *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &size, int flags);
-    void Setup(const unsigned short *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &size,
-              int flags);
-};
 
 void VIWndMessage::Setup(const char *title, const unsigned short *text, VIMESSAGEPROMPT prompt, const VIVect2I &size,
                         int flags)

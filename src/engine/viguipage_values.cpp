@@ -1,69 +1,10 @@
-// VIGUIPage: its objects by name, and their values. The classes are partial.
-#include "vicontainers.h"
-#include "vicolor.h"
+// VIGUIPage: its objects by name, and their values.
+#include "viguipage.h"
+#include "viguicombobox.h"
+#include "viguitogglebutton.h"
 #include "vistring.h"
 
 extern "C" int strcmp(const char *a, const char *b);
-
-enum GUIType { GUITYPE_TEXT = 1, GUITYPE_TOGGLE = 2, GUITYPE_EDIT = 4, GUITYPE_COMBOBOX = 5 };
-
-class VIGUIObject {
-public:
-    const char *GetName();
-    GUIType GetGUIType();
-    int GetDepthLevel();
-
-    char pad0[148];
-};
-
-class VIGUIToggleDataModel {
-public:
-    void SetToggleState(bool on);
-    bool GetToggleState();
-};
-
-class VIGUIToggleButton : public VIGUIObject {
-public:
-    VIGUIToggleDataModel *GetToggleDataModel();
-};
-
-class VIGUIStringDataModel {
-public:
-    void SetString(const char *text);
-    const char *GetString();
-};
-
-class VIGUIText : public VIGUIObject {
-public:
-    VIGUIStringDataModel *GetStringDataModel();
-    void SetTextColor(VIColor32F color);
-
-    char pad94[252 - 148];
-    int wide;                   // 0xFC
-};
-
-class VIGUIComboBox : public VIGUIText {
-public:
-    void Clear();
-    void AddOption(char *text);
-};
-
-class VIGUIPage {
-public:
-    VIGUIObject *GetObjectByName(const char *name);
-    const char *GetStringValue(const char *name);
-    bool GetBoolValue(const char *name);
-    void SetStringValue(const char *name, const char *value, bool wide);
-    void SetStringValue(const char *name, const unsigned short *value, bool wide);
-    void AddGUIObject(VIGUIObject *object);
-    void SetBoolValue(const char *name, bool value);
-    void ClearComboValues(const char *name);
-    void AddComboValue(const char *name, const char *value);
-    void SetLabelTextColor(const char *name, VIColor32F color);
-
-    char pad0[64];
-    VIList<VIGUIObject *> objects;  // 0x40
-};
 
 // Behind all that are not deeper.
 void VIGUIPage::AddGUIObject(VIGUIObject *object)
@@ -73,7 +14,7 @@ void VIGUIPage::AddGUIObject(VIGUIObject *object)
         int depth = object->GetDepthLevel();
         int i;
         for (i = objects.Begin(); i != objects.End(); i = objects.Next(i)) {
-            VIGUIObject *other = ((VIList<VIGUIObject *>::Node *)i)->item;
+            VIGUIObject *other = objects[i];
             if (other && depth < other->GetDepthLevel())
                 break;
         }
@@ -84,7 +25,7 @@ void VIGUIPage::AddGUIObject(VIGUIObject *object)
 VIGUIObject *VIGUIPage::GetObjectByName(const char *name)
 {
     for (int i = objects.Begin(); i != objects.End(); i = objects.Next(i)) {
-        VIGUIObject *object = ((VIList<VIGUIObject *>::Node *)i)->item;
+        VIGUIObject *object = objects[i];
         if (object) {
             const char *objectName = object->GetName();
             if (objectName && strcmp(name, objectName) == 0)
@@ -128,12 +69,12 @@ void VIGUIPage::SetStringValue(const char *name, const char *value, bool wide)
             VIGUIStringDataModel *model = ((VIGUIText *)object)->GetStringDataModel();
             if (model)
                 model->SetString(value);
-            ((VIGUIText *)object)->wide = wide;
-        } else if (type == GUITYPE_EDIT) {
+            ((VIGUIText *)object)->ellipses = wide;
+        } else if (type == GUITYPE_BUTTON) {
             VIGUIStringDataModel *model = ((VIGUIText *)object)->GetStringDataModel();
             if (model)
                 model->SetString(value);
-            ((VIGUIText *)object)->wide = wide;
+            ((VIGUIText *)object)->ellipses = wide;
         }
     }
 }
@@ -149,12 +90,12 @@ void VIGUIPage::SetStringValue(const char *name, const unsigned short *value, bo
             VIGUIStringDataModel *model = ((VIGUIText *)object)->GetStringDataModel();
             if (model)
                 model->SetString(narrow);
-            ((VIGUIText *)object)->wide = wide;
-        } else if (type == GUITYPE_EDIT) {
+            ((VIGUIText *)object)->ellipses = wide;
+        } else if (type == GUITYPE_BUTTON) {
             VIGUIStringDataModel *model = ((VIGUIText *)object)->GetStringDataModel();
             if (model)
                 model->SetString(narrow);
-            ((VIGUIText *)object)->wide = wide;
+            ((VIGUIText *)object)->ellipses = wide;
         }
     }
 }

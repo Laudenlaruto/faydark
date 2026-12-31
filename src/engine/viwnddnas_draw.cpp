@@ -1,4 +1,5 @@
 // VIWndDnas::OnDrawSelf: the state of the check in, or why it failed. The classes are partial.
+#include "viwnd.h"
 #include "viuiwindow.h"
 #include "vidictionary.h"
 

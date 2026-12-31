@@ -2,9 +2,7 @@
 #ifndef VIWIDGET_H
 #define VIWIDGET_H
 
-#include "vimath.h"
-
-class VIUI;
+#include "viui.h"
 
 enum VIWidgetType { WIDGET_NONE, WIDGET_BUTTON, WIDGET_EDIT, WIDGET_CHECKBOX, WIDGET_COMBO };
 enum { WIDGET_HIDDEN = 1, WIDGET_NUMBERS = 2, WIDGET_CENTERED = 4 };    // VIWidget::flags

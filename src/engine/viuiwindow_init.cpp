@@ -1,50 +1,11 @@
-// VIUIWindow: Init, its colors and the pulse of the arrows. The classes are partial.
-#include "vimath.h"
-#include "vicolor.h"
+// VIUIWindow: Init, its colors and the pulse of the arrows.
+#include "viuiwindow.h"
 #include "vitimer.h"
 
 extern "C" float sinf(float x);
 
 class VIRaster;
 class VIDictionary;
-
-class VIFont {
-public:
-    int GetHeight(VIRaster *raster, VIDictionary *dictionary);
-
-    int unknown;
-};
-
-class VIUI {
-public:
-    char pad0[56];
-    VIFont font;                // 0x38
-    char pad3C[72 - 60];
-    VIRaster *raster;           // 0x48
-    int f4C;
-    VIDictionary *dictionary;   // 0x50
-};
-
-class VIUIWindow {
-public:
-    int Init(VIUI *newUI, const VIVect2I &center, const VIVect2I &middle, int width, int rowCount, int newFlags);
-    int Init(VIUI *newUI, const VIVect2I &center, const VIVect2I &middle, const VIVect2I &newSize, int newFlags);
-    void SetUiColors();
-    float TickPulse() const;
-
-    VIUI *ui;                   // 0x000
-    VIVect2I at;                // 0x004
-    VIVect2I middle;            // 0x00C
-    VIVect2I size;              // 0x014
-    int scroll;                 // 0x01C
-    int rows;                   // 0x020
-    int state;                  // 0x024
-    float openAmount;           // 0x028
-    char pad2C[0x130 - 0x2C];
-    VIColor32F colors[3];       // 0x130
-    long tickStart;             // 0x160
-    int flags;                  // 0x168
-};
 
 int VIUIWindow::Init(VIUI *newUI, const VIVect2I &newAt, const VIVect2I &newMiddle, int width, int rowCount, int newFlags)
 {
@@ -53,10 +14,10 @@ int VIUIWindow::Init(VIUI *newUI, const VIVect2I &newAt, const VIVect2I &newMidd
     at = newAt;
     middle = newMiddle;
     size.x = width;
-    scroll = 18;
+    titleHeight = 18;
     size.y = rowCount * rowHeight + 36;
     rows = rowCount;
-    flags = newFlags;
+    frame = newFlags;
     SetUiColors();
     state = 1;
     return 0;
@@ -69,9 +30,9 @@ int VIUIWindow::Init(VIUI *newUI, const VIVect2I &newAt, const VIVect2I &newMidd
     at = newAt;
     middle = newMiddle;
     size = newSize;
-    scroll = 0;
+    titleHeight = 0;
     rows = 0;
-    flags = newFlags;
+    frame = newFlags;
     SetUiColors();
     state = 1;
     return 0;

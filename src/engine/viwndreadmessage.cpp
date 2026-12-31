@@ -1,20 +1,9 @@
-// Small accessors of srs/VIWndReadMessage. The classes are partial: only the members these functions touch.
-#include "vistring.h"
+// Small accessors of srs/VIWndReadMessage.
+#include "viwndmessage.h"
 
-class VIWndReadMessage {
-public:
-    int Init();
-    void AppendMessage(const unsigned short *text);
-    char *Message() const;
-    void Clear();
-
-    char pad0[0x19C - 0x0];
-    unsigned short f19C;
-};
-
-char *VIWndReadMessage::Message() const
+const unsigned short *VIWndReadMessage::Message() const
 {
-    return (char *)this + 0x19C;
+    return text;
 }
 
 int VIWndReadMessage::Init()
@@ -25,10 +14,10 @@ int VIWndReadMessage::Init()
 
 void VIWndReadMessage::Clear()
 {
-    f19C = 0;
+    text[0] = 0;
 }
 
 void VIWndReadMessage::AppendMessage(const unsigned short *text)
 {
-    VIString::strcat16(&f19C, 0x4000, text);
+    VIString::strcat16(this->text, 0x4000, text);
 }

@@ -1,22 +1,7 @@
-// VIGUISelectionGrid: moving the selection with the keys, and the destructor. The classes are partial.
-
-class VIGUIObject {
-public:
-    void SetSelected(bool on);
-};
-
-class VIGUISelectionGrid {
-public:
-    int HandleKeyPress(int key);
-    VIGUIObject *Selected() { return cells ? cells[column][row] : 0; }
-
-    int width;                      // 0x00
-    int height;                     // 0x04
-    int column;                     // 0x08
-    int row;                        // 0x0C
-    VIGUIObject ***cells;           // 0x10
-    virtual ~VIGUISelectionGrid();
-};
+// VIGUISelectionGrid: moving the selection with the keys, and the destructor.
+#pragma implementation "viguiobject.h"
+#pragma implementation "viguipage.h"
+#include "viguipage.h"
 
 int VIGUISelectionGrid::HandleKeyPress(int key)
 {

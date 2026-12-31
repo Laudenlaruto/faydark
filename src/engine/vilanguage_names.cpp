@@ -1,16 +1,7 @@
 // VILanguage name tables.
+#include "vilanguage.h"
 
 extern "C" void _VIAssert(const char *expr, const char *file, int line);
-
-enum VILanguageID { VILANGUAGEID_0, VILANGUAGEID_MAX = 8 };
-
-class VILanguage {
-public:
-    static const char *IsoCode[];
-    static const char *Name[];
-    static const char *GetIsoCode(VILanguageID id);
-    static const char *GetName(VILanguageID id);
-};
 
 const char *VILanguage::GetName(VILanguageID id)
 {

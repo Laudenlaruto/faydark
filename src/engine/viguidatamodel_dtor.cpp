@@ -1,11 +1,4 @@
 // VIGUIDataModel destructor.
+#pragma implementation "viguidatamodel.h"
+#include "viguidatamodel.h"
 
-class VIGUIDataModel {
-public:
-    char pad[0x24];
-    virtual ~VIGUIDataModel();
-};
-
-VIGUIDataModel::~VIGUIDataModel()
-{
-}

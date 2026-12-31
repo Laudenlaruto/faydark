@@ -1,52 +1,12 @@
-// VIGUIComboBox::Render: the choice, and the list of all when it is open. The classes are partial.
-#include "viuiwindow.h"
-#include "vicontainers.h"
+// VIGUIComboBox::Render: the choice, and the list of all when it is open.
+#include "vistation.h"
+#include "viguicombobox.h"
 
 extern "C" {
 void *memset(void *to, int value, unsigned int size);
 unsigned int strlen(const char *text);
 void free(void *memory);
 }
-
-class VIStation {
-public:
-    char unknown0[0xB3F0];
-    VIUI ui;                    // 0xB3F0
-};
-
-class VIGUIText {
-public:
-    void Render(float time);
-    char *GetFittedString(const char *text, int width);
-
-    char name[36];              // 0x000
-    VIWnd *renderer;            // 0x024
-    int unknown28[2];
-    short x, y;                 // 0x030
-    short unknown34[3];
-    short width, height;        // 0x03A
-    int unknown40[11];
-    short imageX, imageY;       // 0x06C
-    float alpha;                // 0x070
-    int unknown74[9];
-    VIColor32F color;           // 0x098
-    VIColor32F rollColor;       // 0x0A8
-    int unknownB8[19];
-};
-
-class VIGUIComboBox : public VIGUIText {
-public:
-    void Render(float time);
-
-    VIList<char *> options;     // 0x104
-    int selection;              // 0x110
-    int top;                    // 0x114
-    int open;                   // 0x118
-    int popupWidth;             // 0x11C: -1: as wide as the box
-    int popupHeight;            // 0x120
-    int rows;                   // 0x124
-    int hideChoice;             // 0x128
-};
 
 void VIGUIComboBox::Render(float time)
 {
@@ -98,7 +58,7 @@ void VIGUIComboBox::Render(float time)
     for (int i = 0; i < rows && it != list->End(); i++) {
         VIColor32F textColor = i + n == selection ? rollColor : color;
         ui->font.SetTextColor(textColor);
-        const char *text = ((VIList<char *>::Node *)it)->item;
+        const char *text = (*list)[it];
         if (text) {
             int length = strlen(text);
             if (length >= 1024) {

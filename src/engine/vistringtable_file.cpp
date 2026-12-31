@@ -1,5 +1,8 @@
-// VIStringTable: reading a table of strings, in whatever letters it is written, and taking it apart. The class is partial.
+// VIStringTable: reading a table of strings, in whatever letters it is written, and taking it apart.
 #define VIARRAY_SIZE
+#define VISTRINGTABLE_INLINE
+#include "vistringtable.h"
+#include "vistring.h"
 #include "vicontainers.h"
 #include "vifile.h"
 
@@ -17,36 +20,6 @@ int UTF8_strlen(const char *text, int size);
 int UTF8_convertToUTF16(const char *from, unsigned short *to, int count);
 
 #define VIMAX(a, b) ((a) < (b) ? (b) : (a))
-
-class VIString {
-public:
-    static int strlen16(const unsigned short *text);
-    static unsigned short *str8to16(unsigned short *to, unsigned int size, const char *from);
-};
-
-class VIStringTable {
-public:
-    int LoadFromMemCard(const char *name);
-    static int LoadRawFile(const char *name, VIArray<char> &raw);
-    int ProcessRawFile(const VIArray<char> &raw);
-    int FixupTextBuffer();
-    void Unload()
-    {
-        if (text)
-            delete[] text;
-        if (index)
-            delete[] index;
-        rows = 0;
-        columns = 0;
-        text = 0;
-        index = 0;
-    }
-
-    int rows;                   // 0x00
-    int columns;                // 0x04
-    unsigned short *text;       // 0x08
-    unsigned short **index;     // 0x0C
-};
 
 int VIStringTable::LoadFromMemCard(const char *name)
 {

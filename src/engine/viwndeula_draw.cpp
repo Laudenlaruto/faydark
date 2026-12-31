@@ -1,6 +1,5 @@
 // VIWndEula: the licence text in lines, its window and its keys. The class is partial.
-#define VIUIWINDOW_VSCROLL
-#include "viuiwindow.h"
+#include "viwndmessage.h"
 
 extern "C" void *memcpy(void *to, const void *from, unsigned int size);
 

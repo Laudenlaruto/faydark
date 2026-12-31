@@ -1,33 +1,6 @@
-// VIWndOptions: the drawing of the window and of its page about the interface. The classes are partial.
-#include "viuiwindow.h"
-
-class VIBattleMusic {
-public:
-    void Play(int music);
-    void Stop(bool now);
-    void StopNow();
-    int Track() const { return music; }
-    void Process();
-
-    int unknown0;
-    int music;                  // 0x04
-    int unknown8[6];
-};
-
-class VIGameOptions {
-public:
-    int CameraType() const { return cameraType; }
-    int CameraAxis() const { return cameraAxis; }
-    int CompactKeyboard() const { return compactKeyboard; }
-
-    char unknown0[4];
-    unsigned char music;        // 0x04
-    char unknown5;
-    unsigned char cameraType;   // 0x06
-    unsigned char cameraAxis;   // 0x07
-    char unknown8[0x91 - 8];
-    unsigned char compactKeyboard;  // 0x91
-};
+// VIWndOptions: the drawing of the window and of its page about the interface.
+#include "vigameoptions.h"
+#include "viwndoptions.h"
 
 VIGameOptions *VIGetGameOptions();
 unsigned int VIGetFeatureFlags();
@@ -38,32 +11,6 @@ extern const unsigned short *sCompactKeyboardText[2];
 extern const unsigned short *sOnOffText[2];
 extern const unsigned short *sCameraTypeText[2];
 extern const unsigned short *sCameraAxisText[2];
-
-class VIWndOptions : public VIWnd {
-public:
-    void OnDrawSelf();
-    void DrawMainMenu();
-    void DrawGameOptions();
-    void DrawInterfaceOptions();
-    void DrawSoundOptions();
-    int SaveAndExit();
-
-    int unknown24;
-    VIUIWindow windows[3];      // 0x028
-    int page;                   // 0x478: -1 for none
-    int item;                   // 0x47C
-    int help;                   // 0x480
-    char unknown484[0x498 - 0x484];
-    unsigned char autoAttack;   // 0x498
-    unsigned char unknown499;   // 0x499: the fifth row
-    char unknown49A[2];
-    int cursor;                 // 0x49C
-    int noCard;                 // 0x4A0
-    int saving;                 // 0x4A4: frames until the options are saved
-    int saveFailed;             // 0x4A8
-    VIWnd *child;               // 0x4AC
-    VIBattleMusic music;        // 0x4B0
-};
 
 void VIWndOptions::OnDrawSelf()
 {
@@ -99,7 +46,7 @@ void VIWndOptions::OnDrawSelf()
         sCameraAxisText[1] = UI()->GetString(0x30B);
     }
     if (mFocus != this)
-        windows[0].ResetTickPulse();
+        window.ResetTickPulse();
     if (page == 2) {
         if (VIGetFeatureFlags() & 0x100) {
             unsigned int track = options->music;
@@ -133,19 +80,19 @@ void VIWndOptions::OnDrawSelf()
     }
     if (saving) {
         saving--;
-        windows[2].Init(UI(), VIVect2I(0, 0), VIVect2I(windows[0].middle), 400, 3, 0);
-        windows[2].Open(true);
-        windows[2].Draw();
-        windows[2].TextBox(UI()->GetString(0x64F), 40, 0, windows[2].Width() - 80, 3, VIUICOLOR_NORMAL, 8);
+        note.Init(UI(), VIVect2I(0, 0), VIVect2I(window.middle), 400, 3, 0);
+        note.Open(true);
+        note.Draw();
+        note.TextBox(UI()->GetString(0x64F), 40, 0, note.Width() - 80, 3, VIUICOLOR_NORMAL, 8);
         if (saving == 0)
             SaveAndExit();
     }
     if (saveFailed) {
-        windows[2].Init(UI(), VIVect2I(0, 0), VIVect2I(windows[0].middle), 440, 6, 0);
-        windows[2].Open(true);
-        windows[2].Draw();
-        windows[2].TextBox(UI()->GetString(0x650), 40, 0, windows[2].Width() - 80, 4, VIUICOLOR_NORMAL, 8);
-        windows[2].TextBox(windows[2].T("|qOk|w"), 40, 5, windows[2].Width() - 80, 1, VIUICOLOR_NORMAL, 8);
+        note.Init(UI(), VIVect2I(0, 0), VIVect2I(window.middle), 440, 6, 0);
+        note.Open(true);
+        note.Draw();
+        note.TextBox(UI()->GetString(0x650), 40, 0, note.Width() - 80, 4, VIUICOLOR_NORMAL, 8);
+        note.TextBox(note.T("|qOk|w"), 40, 5, note.Width() - 80, 1, VIUICOLOR_NORMAL, 8);
     }
     ui->End2D();
 }
@@ -171,33 +118,33 @@ void VIWndOptions::DrawInterfaceOptions()
         help = 11;
         break;
     }
-    windows[1].Draw();
-    windows[1].TextBox(windows[1].T("Auto Attack"), 40, 1, windows[1].Width() - 80, 1, item == 0 ? VIUICOLOR_SELECTED : VIUICOLOR_NORMAL, 0);
-    windows[1].TextBox(UI()->GetString(0x2EB), 40, 2, windows[1].Width() - 80, 1, item == 1 ? VIUICOLOR_SELECTED : VIUICOLOR_NORMAL, 0);
-    windows[1].TextBox(UI()->GetString(0x2F0), 40, 3, windows[1].Width() - 80, 1, item == 2 ? VIUICOLOR_SELECTED : VIUICOLOR_NORMAL, 0);
-    windows[1].TextBox(UI()->GetString(0x31A), 40, 4, windows[1].Width() - 80, 1, item == 3 ? VIUICOLOR_SELECTED : VIUICOLOR_NORMAL, 0);
+    pageWindow.Draw();
+    pageWindow.TextBox(pageWindow.T("Auto Attack"), 40, 1, pageWindow.Width() - 80, 1, item == 0 ? VIUICOLOR_SELECTED : VIUICOLOR_NORMAL, 0);
+    pageWindow.TextBox(UI()->GetString(0x2EB), 40, 2, pageWindow.Width() - 80, 1, item == 1 ? VIUICOLOR_SELECTED : VIUICOLOR_NORMAL, 0);
+    pageWindow.TextBox(UI()->GetString(0x2F0), 40, 3, pageWindow.Width() - 80, 1, item == 2 ? VIUICOLOR_SELECTED : VIUICOLOR_NORMAL, 0);
+    pageWindow.TextBox(UI()->GetString(0x31A), 40, 4, pageWindow.Width() - 80, 1, item == 3 ? VIUICOLOR_SELECTED : VIUICOLOR_NORMAL, 0);
     if (VIGetFeatureFlags() & 0x200)
-        windows[1].TextBox(UI()->GetString(0x644), 40, 5, windows[1].Width() - 80, 1, item == 4 ? VIUICOLOR_SELECTED : VIUICOLOR_NORMAL, 0);
-    windows[1].TickR(36, item + 1, true);
+        pageWindow.TextBox(UI()->GetString(0x644), 40, 5, pageWindow.Width() - 80, 1, item == 4 ? VIUICOLOR_SELECTED : VIUICOLOR_NORMAL, 0);
+    pageWindow.TickR(36, item + 1, true);
 
-    windows[1].DrawFrame(windows[1].Width() - 176, 1, 132, 1, item == 0 ? 0x60 : 0x40);
-    windows[1].TextBox(sOnOffText[autoAttack], windows[1].Width() - 176, 1, 132, 1, VIUICOLOR_NORMAL, 8);
-    windows[1].DrawFrame(windows[1].Width() - 176, 2, 132, 1, item == 1 ? 0x60 : 0x40);
-    windows[1].TextBox(sCameraTypeText[options->CameraType()], windows[1].Width() - 176, 2, 132, 1, VIUICOLOR_NORMAL, 8);
-    windows[1].DrawFrame(windows[1].Width() - 176, 3, 132, 1, item == 2 ? 0x60 : 0x40);
-    windows[1].TextBox(sCameraAxisText[options->CameraAxis()], windows[1].Width() - 176, 3, 132, 1, VIUICOLOR_NORMAL, 8);
-    windows[1].DrawFrame(windows[1].Width() - 176, 4, 132, 1, item == 3 ? 0x60 : 0x40);
-    windows[1].TextBox(sCompactKeyboardText[options->CompactKeyboard()], windows[1].Width() - 176, 4, 132, 1, VIUICOLOR_NORMAL, 8);
+    pageWindow.DrawFrame(pageWindow.Width() - 176, 1, 132, 1, item == 0 ? 0x60 : 0x40);
+    pageWindow.TextBox(sOnOffText[autoAttack], pageWindow.Width() - 176, 1, 132, 1, VIUICOLOR_NORMAL, 8);
+    pageWindow.DrawFrame(pageWindow.Width() - 176, 2, 132, 1, item == 1 ? 0x60 : 0x40);
+    pageWindow.TextBox(sCameraTypeText[options->CameraType()], pageWindow.Width() - 176, 2, 132, 1, VIUICOLOR_NORMAL, 8);
+    pageWindow.DrawFrame(pageWindow.Width() - 176, 3, 132, 1, item == 2 ? 0x60 : 0x40);
+    pageWindow.TextBox(sCameraAxisText[options->CameraAxis()], pageWindow.Width() - 176, 3, 132, 1, VIUICOLOR_NORMAL, 8);
+    pageWindow.DrawFrame(pageWindow.Width() - 176, 4, 132, 1, item == 3 ? 0x60 : 0x40);
+    pageWindow.TextBox(sCompactKeyboardText[options->CompactKeyboard()], pageWindow.Width() - 176, 4, 132, 1, VIUICOLOR_NORMAL, 8);
     if (VIGetFeatureFlags() & 0x200) {
-        windows[1].DrawFrame(windows[1].Width() - 176, 5, 132, 1, item == 4 ? 0x60 : 0x40);
-        windows[1].TextBox(sOnOffText[unknown499], windows[1].Width() - 176, 5, 132, 1, VIUICOLOR_NORMAL, 8);
+        pageWindow.DrawFrame(pageWindow.Width() - 176, 5, 132, 1, item == 4 ? 0x60 : 0x40);
+        pageWindow.TextBox(sOnOffText[setting97], pageWindow.Width() - 176, 5, 132, 1, VIUICOLOR_NORMAL, 8);
     }
 
     unsigned short text[256];
     VIString::str8to16(text, 512, "|t ");
     VIString::strcat16(text, 512, UI()->GetString(0x2EE));
     if (VIGetFeatureFlags() & 0x200)
-        windows[1].Text(text, 40, 7, VIUICOLOR_NORMAL, 0);
+        pageWindow.Text(text, 40, 7, VIUICOLOR_NORMAL, 0);
     else
-        windows[1].Text(text, 40, 6, VIUICOLOR_NORMAL, 0);
+        pageWindow.Text(text, 40, 6, VIUICOLOR_NORMAL, 0);
 }

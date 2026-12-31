@@ -1,38 +1,7 @@
-// VIWndCombo: the keys of its open list. The classes are partial.
-
-class VIWidget {
-public:
-    void SetSelection(int index);
-    int ListSelection() const;
-    void SetListSelection(int index);
-};
-
-class VIWnd;
-
-class VIWndHead {
-public:
-    int f0[5];
-    VIWnd *parent;              // 0x14
-    int f18[2];
-    virtual void v1();          // vtable at 0x20
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void OnMessage(VIWnd *from, int message, int a, int b);
-};
-
-class VIWnd : public VIWndHead {
-public:
-    int f24;
-};
-
-class VIWndCombo : public VIWnd {
-public:
-    virtual void OnKeyDown(int key);
-
-    VIWidget *widget;           // 0x28
-};
+// VIWndCombo: the keys of its open list.
+#pragma implementation "viwndcombo.h"
+#include "viwidget.h"
+#include "viwndcombo.h"
 
 void VIWndCombo::OnKeyDown(int key)
 {

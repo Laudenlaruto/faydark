@@ -1,60 +1,9 @@
 // GenericAPI::GenericAPICore and GenericConnection: which connection is next, and where it connects to.
-#define BASICSTRING_C_STR
-#include "basicstring.h"
-
-class TcpConnection {
-public:
-    void Release();
-    int unknown;
-};
+#include "service/genericapi_core.h"
 
 extern "C" int strcmp(const char *a, const char *b);
 
-// The library's vector as far as it is used here.
-template <class T> class vector {
-public:
-    unsigned int size() const { return finish - start; }
-    T &operator[](unsigned int n) { return *(start + n); }
-
-private:
-    T *start, *finish, *end_of_storage;
-};
-
 namespace GenericAPI {
-
-class GenericConnection;
-
-class GenericAPICore {
-public:
-    GenericConnection *getNextActiveConnection();
-    void changeHostPort(unsigned int index, const char *host, short port);
-
-    vector<GenericConnection *> connections;        // 0x00
-    char padC[0x60 - 0x0C];
-    unsigned int current;                           // 0x60
-    virtual void onConnect(const char *host, short port);
-    virtual void onConnectFailed(const char *host, short port);
-    virtual void onDisconnect(const char *host, short port);
-    virtual void onTerminated(const char *host, short port);
-};
-
-class GenericConnection {
-public:
-    void OnTerminated(TcpConnection *connection);
-    void changeHostPort(const char *host, short port);
-
-    int f0;
-    int connected;              // 0x04
-    GenericAPICore *core;       // 0x08
-    int fC;
-    TcpConnection *connection;  // 0x10
-    String host;                // 0x14
-    String nextHost;            // 0x18
-    short port;                 // 0x1C
-    short nextPort;             // 0x1E
-    int f20;
-    int f24;                    // 0x24
-};
 
 // Around the list once, starting after the one that was last.
 GenericConnection *GenericAPICore::getNextActiveConnection()
@@ -84,13 +33,13 @@ void GenericAPICore::changeHostPort(unsigned int index, const char *host, short 
 
 void GenericConnection::OnTerminated(TcpConnection *)
 {
-    core->onTerminated(host.c_str(), port);
+    core->OnDisconnect(host.c_str(), port);
     if (connection) {
         connection->Release();
         connection = 0;
     }
-    f24 = 0;
-    connected = 0;
+    state = Disconnected;
+    connected = false;
 }
 
 void GenericConnection::changeHostPort(const char *newHost, short newPort)

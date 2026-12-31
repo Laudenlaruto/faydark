@@ -1,15 +1,4 @@
-// VIStringTable: destructor.
-class VIStringTable {
-public:
-    ~VIStringTable();
-    void Unload();
-    VIStringTable();
-
-    int f0;
-    int f4;
-    int f8;
-    int fC;
-};
+#include "vistringtable.h"
 
 VIStringTable::~VIStringTable()
 {
@@ -18,20 +7,20 @@ VIStringTable::~VIStringTable()
 
 VIStringTable::VIStringTable()
 {
-    f0 = 0;
-    f4 = 0;
-    f8 = 0;
-    fC = 0;
+    rows = 0;
+    columns = 0;
+    text = 0;
+    index = 0;
 }
 
 void VIStringTable::Unload()
 {
-    if (f8)
-        delete[] (char *)f8;
-    if (fC)
-        delete[] (char *)fC;
-    f0 = 0;
-    f4 = 0;
-    f8 = 0;
-    fC = 0;
+    if (text)
+        delete[] (char *)text;
+    if (index)
+        delete[] (char *)index;
+    rows = 0;
+    columns = 0;
+    text = 0;
+    index = 0;
 }

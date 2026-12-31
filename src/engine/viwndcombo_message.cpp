@@ -1,24 +1,6 @@
-// VIWndCombo: when its list has a new selection. The classes are partial.
-
-class VIWidget {
-public:
-    int Selection() const;
-    void SetListSelection(int index);
-};
-
-class VIWnd {
-public:
-    void OnMessage(VIWnd *from, int message, int a, int b);
-
-    char pad0[40];
-};
-
-class VIWndCombo : public VIWnd {
-public:
-    void OnMessage(VIWnd *from, int message, int a, int b);
-
-    VIWidget *widget;           // 0x28
-};
+// VIWndCombo: when its list has a new selection.
+#include "viwidget.h"
+#include "viwndcombo.h"
 
 void VIWndCombo::OnMessage(VIWnd *from, int message, int a, int b)
 {

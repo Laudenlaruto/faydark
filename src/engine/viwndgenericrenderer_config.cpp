@@ -1,4 +1,5 @@
-// VIWndGenericRenderer: the lines "name:value" of a configuration. The class is partial.
+// VIWndGenericRenderer: the lines "name:value" of a configuration.
+#include "viwndgenericrenderer.h"
 
 extern "C" {
 char *__wrap_strdup(const char *s);
@@ -7,11 +8,6 @@ char *strtok(char *s, const char *separators);
 char *strstr(const char *s, const char *wanted);
 int strcmp(const char *a, const char *b);
 }
-
-class VIWndGenericRenderer {
-public:
-    void ParseConfigBuffer(const char *buffer);
-};
 
 void VIWndGenericRenderer::ParseConfigBuffer(const char *buffer)
 {

@@ -1,5 +1,6 @@
 // VIGUI* one-field accessors (8-byte functions).
-#include "../engine/vigui.h"
+#include "../engine/viguitext.h"
+#include "../engine/viguipagebuilder.h"
 
 class VIGUITexture;
 
@@ -28,7 +29,7 @@ void VIGUIObject::SetGUIDataStore(VIGUIDataStore *newStore) { store = newStore; 
 void VIGUIObject::SetAlphaFadeVal(float step) { alphaStep = step; }
 const char *VIGUIObject::GetName() { return name; }
 void VIGUIObject::SetSelectedX(short newX) { selectedX = newX; }
-void VIGUIObject::SetSelectEffect(VIGUISelectEffect newEffect) { effect = newEffect; }
+void VIGUIObject::SetSelectEffect(VIGUISelectEffect newEffect) { selectEffect = newEffect; }
 short VIGUIObject::GetX() { return x; }
 short VIGUIObject::GetY() { return y; }
 void VIGUIObject::SetTileSet(VIGUITileSet set) { tileSet = set; }
@@ -40,10 +41,10 @@ short VIGUIObject::GetImageOffsetY() { return imageY; }
 void VIGUIObject::SetDepthLevel(unsigned char level) { depthLevel = level; }
 unsigned char VIGUIObject::GetDepthLevel() { return depthLevel; }
 void VIGUIObject::SetTexture(VIUITexId newTexture) { texture = newTexture; }
-void VIGUIObject::SetRollTexture(VIUITexId newTexture) { selectedTexture = newTexture; }
+void VIGUIObject::SetRollTexture(VIUITexId newTexture) { rollTexture = newTexture; }
 void VIGUIObject::SetCapTexture(VIUITexId newTexture) { capTexture = newTexture; }
-void VIGUIObject::SetTextureID(int id) { image = id; }
-void VIGUIObject::SetRollTextureID(int id) { selectedImage = id; }
+void VIGUIObject::SetTextureID(int id) { textureID = id; }
+void VIGUIObject::SetRollTextureID(int id) { rollTextureID = id; }
 void VIGUIObject::SetAlphaTarget(float newAlpha) { targetAlpha = newAlpha; }
 void VIGUIObject::SetSelectedAlpha(float newAlpha) { selectedAlpha = newAlpha; }
 VIGUIDataModel *VIGUIObject::GetDataModel() { return model; }

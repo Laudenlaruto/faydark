@@ -1,9 +1,7 @@
 // Plat_Unicode: the table of characters, made from the text of the Unicode standard (UnicodeData.txt). With the instances of the library that this
 // unit uses first.
-#include <map>
-#include <set>
-#include <string>
-#include <vector>
+#define UNICODEBLOCKS_GETDATA
+#include "unicodeblocks.h"
 
 extern "C" {
 struct FILE;
@@ -16,40 +14,6 @@ int fclose(FILE *file);
 }
 
 namespace Plat_Unicode {
-namespace Blocks {
-
-enum Id { BLOCK_NONE = 0xFFFE };
-
-struct RangeGroup {
-    int unknown[4];
-};
-
-class Data {
-public:
-    set<unsigned short> &generateFilteredIdSet(set<unsigned short> &ids) const;
-
-    Id id;                      // 0x00
-    string name;                // 0x04
-    unsigned short first;       // 0x08
-    unsigned short last;        // 0x0A
-    vector<RangeGroup> groups;  // 0x0C
-};
-
-class Mapping {
-public:
-    const Data &getData(Id id) const
-    {
-        map<Id, Data>::const_iterator found = byId.find(id);
-        return found != byId.end() ? found->second : none;
-    }
-
-    map<Id, Data> byId;         // 0x00
-    map<string, Data> byName;   // 0x0C
-    Data none;                  // 0x18: the entry that ends the table
-};
-
-}
-
 struct CharData {
     enum Category { LETTER_LARGE, LETTER_SMALL, CATEGORY_END = 29 };
     struct CategoryName {

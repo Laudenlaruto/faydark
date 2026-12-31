@@ -1,9 +1,5 @@
 // srs/VIUIWindow.
-
-class VIUIWindow {
-public:
-    void CopyAsteriks(unsigned short *out, int length, int max);
-};
+#include "viuiwindow.h"
 
 void VIUIWindow::CopyAsteriks(unsigned short *out, int length, int max)
 {

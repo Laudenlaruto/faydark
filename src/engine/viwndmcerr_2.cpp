@@ -1,11 +1,7 @@
 // srs/VIWndMcErr.
+#include "viwndmcerr.h"
 
 extern "C" int scePrintf(const char *format, ...);
-
-class VIWndMcErr {
-public:
-    void Free();
-};
 
 void VIWndMcErr::Free()
 {

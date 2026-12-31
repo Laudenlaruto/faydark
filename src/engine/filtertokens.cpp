@@ -1,21 +1,8 @@
 // Text for a control of a page: "|12" stands for the string of that number.
+#include "viui.h"
 #include "vistring.h"
 
 extern "C" char *strcpy(char *to, const char *from);
-
-class VIStringTable {
-public:
-    unsigned short *GetString(int id, int language);
-    unsigned short *Get(int id) { return GetString(id, language); }
-
-    char pad0[0x30];
-    int language;               // 0x30
-};
-
-class VIUI {
-public:
-    VIStringTable strings;      // 0x00
-};
 
 char *FilterTokens(VIUI *ui, const char *text)
 {
@@ -43,7 +30,7 @@ char *FilterTokens(VIUI *ui, const char *text)
             }
             c = *from;
             if (id) {
-                unsigned short *string = ui->strings.Get(id);
+                const unsigned short *string = ui->GetString(id);
                 if (string) {
                     VIString::str16to8(to, work_buf + sizeof(work_buf) - to, string);
                     to += VIString::strlen16(string);

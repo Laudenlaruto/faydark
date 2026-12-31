@@ -1,13 +1,5 @@
-// VIWndEula: SetText. The class is partial.
-
-class VIWndEula {
-public:
-    void SetText(const unsigned short *newText, int length);
-
-    char pad0[1548];
-    int f60C;                   // 0x60C
-    unsigned short *text;       // 0x610
-};
+// VIWndEula: SetText.
+#include "viwndeula.h"
 
 // Tabs become spaces.
 void VIWndEula::SetText(const unsigned short *newText, int length)
@@ -19,5 +11,5 @@ void VIWndEula::SetText(const unsigned short *newText, int length)
             text[i] = ' ';
     }
     text[length] = 0;
-    f60C = 1;
+    changed = 1;
 }

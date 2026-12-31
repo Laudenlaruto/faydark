@@ -1,17 +1,8 @@
 // VIUIWindow: the frames, the bars and the lines of text inside a window. The classes are partial.
-#define VIUIWINDOW_FRAMES
+#include "viui.h"
 #include "viuiwindow.h"
 
 extern "C" void *memset(void *to, int value, unsigned int size);
-
-struct VIUITexture {
-    VIUITexId id;               // 0x00
-    int name;                   // 0x04
-    int x;                      // 0x08
-    int y;                      // 0x0C
-    int width;                  // 0x10
-    int height;                 // 0x14
-};
 
 VIUITexture *GetUITexture(VIUITexId texture);
 
@@ -22,7 +13,7 @@ inline VIVect2I VIUIWindow::RowCenter(int row)
     at.x = middle.x;
     at.y = middle.y - (size.y >> 1);
     at.x -= 8;
-    at.y += scroll + height * row + 5;
+    at.y += titleHeight + height * row + 5;
     return at;
 }
 
@@ -49,8 +40,8 @@ void VIUIWindow::DrawFrame(int column, int row, int width, int rowCount, unsigne
     ui->BlitFrame(outerAt, outerSize, frame, VIALPHABLEND_NONE, openAmount, 1);
     VIUITexture *arrow = GetUITexture((VIUITexId)128);
     if (flags & 0x20) {
-        ui->BlitEx((VIUITexId)128, VIVect2I(outerAt.x - arrow->width - 3, outerAt.y + (outerSize.y >> 1) - (arrow->height >> 1)), VIALPHABLEND_3, TickPulse(), 0);
-        ui->BlitEx((VIUITexId)128, VIVect2I(outerAt.x + outerSize.x + 3, outerAt.y + (outerSize.y >> 1) - (arrow->height >> 1)), VIALPHABLEND_3, TickPulse(), 1);
+        ui->BlitEx((VIUITexId)128, VIVect2I(outerAt.x - arrow->size.x - 3, outerAt.y + (outerSize.y >> 1) - (arrow->size.y >> 1)), VIALPHABLEND_3, TickPulse(), 0);
+        ui->BlitEx((VIUITexId)128, VIVect2I(outerAt.x + outerSize.x + 3, outerAt.y + (outerSize.y >> 1) - (arrow->size.y >> 1)), VIALPHABLEND_3, TickPulse(), 1);
     }
 }
 
@@ -77,10 +68,10 @@ void VIUIWindow::DrawHScroll(int column, int row, int width, float amount, unsig
     VIUITexture *knob = GetUITexture((VIUITexId)166);
     if (flags & 0x20) {
         VIUITexture *arrow = GetUITexture((VIUITexId)128);
-        ui->BlitEx((VIUITexId)128, VIVect2I(at.x - arrow->width - 3, at.y - 3), VIALPHABLEND_3, TickPulse(), 0);
+        ui->BlitEx((VIUITexId)128, VIVect2I(at.x - arrow->size.x - 3, at.y - 3), VIALPHABLEND_3, TickPulse(), 0);
         ui->BlitEx((VIUITexId)128, VIVect2I(at.x + bar.x + 3, at.y - 3), VIALPHABLEND_3, TickPulse(), 1);
     }
-    at.x += (int)(amount * (bar.x - knob->width));
+    at.x += (int)(amount * (bar.x - knob->size.x));
     ui->BlitEx(knob->id, at, VIALPHABLEND_3, openAmount, 0);
 }
 

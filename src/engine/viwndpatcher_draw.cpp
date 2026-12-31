@@ -1,34 +1,10 @@
 // VIWndPatcher::OnDrawSelf. The classes are partial.
-#include "viuiwindow.h"
-
-class VIWndReadMessage : public VIWnd {
-public:
-    const unsigned short *Message() const;
-};
-
-class VIWndPatcher : public VIWnd {
-public:
-    void OnDrawSelf();
-    void DrawFakeSplashInterface();
-
-    int unknown24;
-    VIUIWindow windows[3];      // 0x028
-    int selection;              // 0x478
-    int state;                  // 0x47C
-    float progress;             // 0x480
-    int restartRequired;        // 0x484
-    int unknown488;
-    int failed;                 // 0x48C
-    int unknown490[2];
-    VIWndMessage message;       // 0x498
-    VIWndReadMessage readMessage;   // 0x908
-};
+#include "viwndpatcher.h"
 
 void VIWndPatcher::OnDrawSelf()
 {
     VIUI *ui = UI();
-    unsigned short *status = 0;
-    VIUIWindow &window = windows[2];
+    const unsigned short *status = 0;
 
     ui->Begin2D();
     DrawFakeSplashInterface();
@@ -112,7 +88,7 @@ void VIWndPatcher::OnDrawSelf()
     window.TextBox(text, 40, 1, window.Width() - 80, 2, VIUICOLOR_NORMAL, 0);
     window.DrawProgress(40, 3, window.Width() - 80, progress);
     if (state == 2) {
-        VIUIWindow &box = windows[1];
+        VIUIWindow &box = this->box;
         box.Draw();
         box.TextBox(UI()->GetString(0x301), 40, 1, box.Width() - 80, 3, VIUICOLOR_NORMAL, 8);
         VIString::str8to16(text, 1024, "|x ");
@@ -120,7 +96,7 @@ void VIWndPatcher::OnDrawSelf()
         box.Text(text, 40, 5, VIUICOLOR_NORMAL, 0);
     }
     if (state == 7) {
-        VIUIWindow &box = windows[1];
+        VIUIWindow &box = this->box;
         box.Draw();
         box.TextBox(UI()->GetString(0x313), 40, 1, box.Width() - 80, 3, VIUICOLOR_NORMAL, 8);
         VIString::str8to16(text, 1024, "|x ");
@@ -129,10 +105,10 @@ void VIWndPatcher::OnDrawSelf()
     }
     if (failed) {
         failed = 0;
-        unknown488 = 0;
+        quitting = 0;
         UI()->SoundPlay(VIUISOUND_ALERT);
-        message.Setup(UI()->GetString(0x311), UI()->GetString(0x302), VIMESSAGEPROMPT_NONE, VIVect2I(windows[2].middle), 500);
-        message.Show();
+        message.Setup(UI()->GetString(0x311), UI()->GetString(0x302), VIMESSAGEPROMPT_NONE, VIVect2I(window.middle), 500);
+        message.SetVisible(true);
         SetFocus(&message, true);
     }
     ui->End2D();

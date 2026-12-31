@@ -1,19 +1,10 @@
 // srs/VISoundDevice.
-#include "vilist.h"
+#include "visounddevice.h"
 
-
-class VISoundDevice {
-public:
-    VILNode *NewPlayback();
-    char unknown0[0xCD4];
-    VILList used;
-    VILList free;
-};
-
-VILNode *VISoundDevice::NewPlayback()
+VIPlayback *VISoundDevice::NewPlayback()
 {
-    VILNode *node = free.RemHead();
-    if (node)
-        used.AddTail(node);
-    return node;
+    VIPlayback *playback = (VIPlayback *)free.RemHead();
+    if (playback)
+        active.AddTail(playback);
+    return playback;
 }

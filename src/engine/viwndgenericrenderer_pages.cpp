@@ -1,11 +1,8 @@
-// VIWndGenericRenderer: the pages of the online part: starting, its messages and drawing. The classes are partial.
-#define VIWND_CTOR
-#define VIUIWINDOW_CTOR
-#define VIWND_SETAPPPTR
-#define VIUI_STRETCHBLIT
-#include "viuiwindow.h"
-#include "vicontainers.h"
-#include "vitimer.h"
+// VIWndGenericRenderer: the pages of the online part: starting, its messages and drawing.
+#pragma implementation "viwndgenericrenderer.h"
+#include "vistation.h"
+#include "vinetworkstatus.h"
+#include "viguipagebuilder.h"
 #include "vifile.h"
 
 extern "C" {
@@ -17,145 +14,9 @@ void __wrap_free(void *p);
 int VIHashResourceID(const char *name);
 }
 
-class VIWndGenericRenderer;
-
-class VIFlatFileStructure {
-public:
-    VIFlatFileStructure();
-    ~VIFlatFileStructure();
-    int ParseFileStructureData(const char *data, int size);
-
-    int unknown0[9];
-};
-
-class VIGUIPage {
-public:
-    void Render();
-
-    int unknown0[30];
-
-    virtual ~VIGUIPage();       // the table is at 0x78
-    virtual void OnKeyUp(int key);
-    virtual void OnKeyDown(int key);
-    virtual void OnMessage(VIWnd *from, int message, int value, int extra);
-};
-
-class VIGUIDialog : public VIGUIPage {
-public:
-    VIGUIDialog();
-    void Init(VIWndGenericRenderer *renderer, int x, int y);
-    int IsOpen();
-    void Render();
-    void Show(const unsigned short *title, const char *handler);
-    void SetText(const unsigned short *text, bool centered);
-
-    int unknown7C[3592 / 4 - 31];
-};
-
-class VIGUIPageBuilder {
-public:
-    VIGUIPageBuilder(VIWndGenericRenderer *renderer);
-    VIGUIPage *BuildPageFromFile(const char *name);
-
-    int unknown0[4];
-};
-
-class VIWndEdit : public VIWnd {
-public:
-    VIWndEdit();
-    ~VIWndEdit();
-    void ClearText();
-
-    int unknown24[5];
-    VIVect2I leftTop;           // 0x038
-    int unknown40[96];
-};
-
-class VIRealmInterface {
-public:
-    VIRealmInterface(VIWndGenericRenderer *renderer, const char *server);
-    ~VIRealmInterface();
-    void process();
-
-    int unknown0[8];
-};
-
-class VINetworkStatus {
-public:
-    VINetworkStatus();
-    ~VINetworkStatus();
-    int Initialize();
-    int CheckNetwork();
-
-    int unknown0[28];
-};
-
-class VIApp {
-public:
-    int memCard;                // 0x0000
-};
-
-class VIStation : public VIApp {
-public:
-    void StopEula();
-
-    char unknown4[0xB3F0 - 4];
-    VIUI ui;                    // 0xB3F0
-    char unknownB444[0xB4C8 - 0xB444];
-    int connected;              // 0xB4C8
-    char unknownB4CC[0xB798 - 0xB4CC];
-    VIWnd windows;              // 0xB798
-    char unknownB7BC[0xB81C - 0xB7BC];
-    VIWnd *current;             // 0xB81C
-};
-
 const char *LoadSRSServer();
 extern int mcerror;
 extern int mcerring;
-
-class VIWndGenericRenderer : public VIWnd {
-public:
-    VIWndGenericRenderer();
-    virtual ~VIWndGenericRenderer();
-    virtual void OnDraw();
-    virtual void OnDrawSelf();
-    int IsReady() const { return ready; }
-    virtual void OnKeyUp(int key);
-    virtual void OnKeyDown(int key);
-    virtual void OnMessage(VIWnd *from, int message, int value, int extra);
-
-    void PostInit();
-    void AddPage(const char *name);
-    void AddPage(VIGUIPage *added);
-    const char *GetValidMonth(const char *month);
-    void DrawBackdrop(VIUI *ui, int second, const unsigned short *title, const unsigned short *text);
-
-    VIWndEdit *child;           // 0x024
-    VIList<VIGUIPage *> pages;  // 0x028
-    VIGUIPage *page;            // 0x034
-    VIGUIDialog *dialog;        // 0x038
-    int unknown3C;
-    char unknown40[1024];       // 0x040
-    int onlyPage;               // 0x440: draws the page and does nothing else
-    char unknown444[64];
-    char unknown484[64];
-    char unknown4C4[64];
-    char unknown504[64];
-    int unknown544;
-    int unknown548;
-    int unknown54C;
-    int unknown550;
-    VIFlatFileStructure files;  // 0x554
-    int busy;                   // 0x578
-    int ready;                  // 0x57C
-    int errors;                 // 0x580
-    VIWnd *removed;             // 0x584: to be taken out at the next drawing
-    int unknown588;
-    VIWnd *editOwner;           // 0x58C
-    VIWndEdit edit;             // 0x590
-    long tickStart;             // 0x750
-    VIRealmInterface realm;     // 0x758
-};
 
 VIWndGenericRenderer::VIWndGenericRenderer() : realm(this, LoadSRSServer())
 {
@@ -165,18 +26,18 @@ VIWndGenericRenderer::VIWndGenericRenderer() : realm(this, LoadSRSServer())
     unknown3C = 0;
     dialog = 0;
     unknown550 = 0;
-    busy = 0;
+    returnCode = 0;
     ready = 0;
     errors = 0;
     unknown544 = 0;
     unknown548 = 0;
     removed = 0;
-    unknown588 = 0;
+    creating = 0;
     onlyPage = 0;
     memset(unknown4C4, 0, sizeof(unknown4C4));
     memset(unknown504, 0, sizeof(unknown504));
-    memset(unknown444, 0, sizeof(unknown444));
-    memset(unknown484, 0, sizeof(unknown484));
+    memset(user, 0, sizeof(user));
+    memset(password, 0, sizeof(password));
     memset(unknown40, 0, sizeof(unknown40));
 }
 
@@ -188,7 +49,7 @@ VIWndGenericRenderer::~VIWndGenericRenderer()
         child = 0;
     }
     for (int i = pages.Begin(); i != pages.End();) {
-        delete ((VIList<VIGUIPage *>::Node *)i)->item;
+        delete pages[i];
         int next = pages.Next(i);
         pages.Erase(i);
         i = next;
@@ -226,7 +87,7 @@ void VIWndGenericRenderer::PostInit()
                 __wrap_free(buffer);
             }
         }
-        if (app->memCard == 1)
+        if (app->mode == 1)
             AddPage("data/ui/SRSMains.xml");
         else
             AddPage("data/ui/SRSMainc.xml");
@@ -240,7 +101,7 @@ void VIWndGenericRenderer::PostInit()
     } else {
         if (!child)
             child = new VIWndEdit;
-        child->Hide();
+        child->SetVisible(false);
         child->leftTop = VIVect2I(32, 190);
         child->SetAppPtr(GetAppPtr());
         child->ClearText();
@@ -334,9 +195,9 @@ void VIWndGenericRenderer::OnDrawSelf()
         if (renderCount < 1000)
             renderCount++;
         page->Render();
-        if (!app->connected) {
+        if (!app->pad.state) {
             app->StopEula();
-            child->Hide();
+            child->SetVisible(false);
             app->current = this;
             app->windows.SetFocus(this, true);
             dialog->SetText(UI()->GetString(1862), false);
@@ -348,7 +209,7 @@ void VIWndGenericRenderer::OnDrawSelf()
         status.Initialize();
         if (status.CheckNetwork()) {
             app->StopEula();
-            child->Hide();
+            child->SetVisible(false);
             app->current = this;
             app->windows.SetFocus(this, true);
             printf("Network disconnected\n");

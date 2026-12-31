@@ -949,6 +949,7 @@ public:
     int Erase(int i);
     int EraseFixup(int x);
     int FreeNode(int i);
+    K &operator[](int i) const { return nodes[i].key; }
 
     struct Node {
         int color;

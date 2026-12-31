@@ -1,21 +1,5 @@
-// VIWndReadMessage::OnDrawSelf: the message with its scroll bar. The class is partial.
-#define VIUIWINDOW_VSCROLL
-#include "viuiwindow.h"
-
-class VIWndReadMessage : public VIWnd {
-public:
-    virtual ~VIWndReadMessage();
-    virtual void OnDraw();
-    virtual void OnDrawSelf();
-
-    int unknown24;
-    VIUIWindow window;          // 0x0028
-    int unknown198;
-    unsigned short text[8192];  // 0x019C
-    int rows;                   // 0x419C
-    int topRow;                 // 0x41A0
-    int opened;                 // 0x41A4
-};
+// VIWndReadMessage::OnDrawSelf: the message with its scroll bar.
+#include "viwndmessage.h"
 
 void VIWndReadMessage::OnDrawSelf()
 {
@@ -23,10 +7,10 @@ void VIWndReadMessage::OnDrawSelf()
     unsigned short prompt[256];
     ui->Begin2D();
     window.Draw();
-    if (opened) {
+    if (changed) {
         rows = window.CountLines(text, 360);
         topRow = 0;
-        opened = 0;
+        changed = 0;
     }
     float amount;
     if (rows <= 7)

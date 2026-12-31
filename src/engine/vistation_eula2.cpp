@@ -1,48 +1,13 @@
-// srs/VIStation: showing the licence, fading out, and the message box. The class is partial.
-#include "vifader.h"
-
-class VIWnd {
-public:
-    void AddChild(VIWnd *child);
-    void SetFocus(VIWnd *child, bool on);
-
-    char pad0[0x1C];
-    int shown;                  // 0x1C
-    char pad20[0x38 - 0x20];
-};
-
-class VIGUIDialog {
-public:
-    void Show(const char *title, const char *text);
-    void SetText(const unsigned short *text, bool flag);
-};
-
-class VIStation {
-public:
-    void DoEula();
-    void End();
-    void ConsolePrint(const unsigned short *text);
-
-    char pad0[0xB448];
-    VIFader fader;              // 0xB448
-    int running;                // 0xB468
-    char padB46C[0xB798 - 0xB46C];
-    VIWnd root;                 // 0xB798
-    char padB7D0[0xB81C - 0xB7D0];
-    VIWnd *active;              // 0xB81C
-    VIWnd desktop;              // 0xB820
-    VIGUIDialog *dialog;        // 0xB858
-    char padB85C[0x15408 - 0xB85C];
-    VIWnd eula;                 // 0x15408
-};
+// srs/VIStation: showing the licence, fading out, and the message box.
+#include "vistation.h"
 
 void VIStation::DoEula()
 {
     VIWnd *window = &eula;
-    desktop.AddChild(window);
-    active = window;
-    window->shown = 1;
-    root.SetFocus(window, true);
+    renderer.AddChild(window);
+    current = window;
+    window->SetVisible(true);
+    windows.SetFocus(window, true);
 }
 
 void VIStation::End()
@@ -53,7 +18,7 @@ void VIStation::End()
 
 void VIStation::ConsolePrint(const unsigned short *text)
 {
-    VIGUIDialog *box = dialog;
+    VIGUIDialog *box = renderer.dialog;
     if (box) {
         box->Show("Message", 0);
         box->SetText(text, false);

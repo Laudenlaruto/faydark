@@ -3,33 +3,11 @@
 #include <algorithm>
 #include <cctype>
 #include <string>
+#include "service/bytestream_core.h"
 
 typedef basic_string<unsigned short> ustring;
 
 namespace Base {
-
-class ByteStream {
-public:
-    class ReadIterator {
-    public:
-        const unsigned char *getBuffer() const { return stream ? stream->data->buffer + position : 0; }
-        void advance(unsigned int size) { position += size; }
-        void get(void *to, unsigned long size) { stream->get(to, *this, size); }
-
-        unsigned int position;      // 0x00
-        const ByteStream *stream;   // 0x04
-    };
-    struct Data {
-        unsigned char *buffer;      // 0x00
-    };
-
-    void put(const void *from, unsigned int count);
-    void get(void *to, ReadIterator &at, unsigned long count) const;
-
-    unsigned int allocated;         // 0x00
-    ReadIterator beginning;         // 0x04
-    Data *data;                     // 0x0C
-};
 
 inline void put(ByteStream &to, unsigned int value)
 {

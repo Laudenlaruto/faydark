@@ -1,5 +1,7 @@
 // srs/VIRealmInterface: the game's side of the online service.
 #include "virealminterface.h"
+#include "../viguicombobox.h"
+#include "../vistation.h"
 
 static inline WString toWide(const String& text)
 {
@@ -149,7 +151,7 @@ void VIRealmInterface::process()
 {
     static int frame;
     long now = VITimer::GetTime();
-    VIStation* station = renderer->GetAppPtr();
+    VIStation* station = (VIStation*)renderer->GetAppPtr();
     if (now - touchTime > 30000)
         renderer->ForceDisconnect();
     if (strstr(renderer->GetCurrentPage()->GetName(), "GameServ")) {
@@ -366,8 +368,8 @@ void VIRealmInterface::process()
         memset(packet, 0, sizeof(packet));
         int received = socket.RecvFrom(&from, &port, packet, sizeof(packet), 0, 0);
         int what = *(int*)packet;
-        VIStation* app = renderer->GetAppPtr();
-        if (received > 0 && app->f0 == 2 && state == REALM_IDLE) {
+        VIStation* app = (VIStation*)renderer->GetAppPtr();
+        if (received > 0 && app->mode == 2 && state == REALM_IDLE) {
             int message = REALM_CLIENT_LEAVE;
             socket.SendTo(from, port, (char*)&message, 4, 0, 0);
             received = 0;
@@ -375,7 +377,7 @@ void VIRealmInterface::process()
         if (received > 0) {
             printf("client received packet from server, port = %i\n", port);
             printf("ret returned %i\n", received);
-            if (what == REALM_CLIENT_LEAVE && app->f0 == 1) {
+            if (what == REALM_CLIENT_LEAVE && app->mode == 1) {
                 int count = numPlayers - 1;
                 for (int i = 0; i < count; i++) {
                     if (memcmp(&players[i].address, &from, sizeof(from)) == 0 && players[i].port == port) {
@@ -385,7 +387,7 @@ void VIRealmInterface::process()
                         UpdateNumPlayers(numPlayers - 1);
                     }
                 }
-            } else if ((what == REALM_CLIENT_FOUND || what == REALM_CLIENT) && app->f0 == 1) {
+            } else if ((what == REALM_CLIENT_FOUND || what == REALM_CLIENT) && app->mode == 1) {
                 char ip[24];
                 printf("!!!!received ping from local ip %s!!!!\n", packet + 4);
                 memcpy(ip, packet + 28, 24);
@@ -436,7 +438,7 @@ void VIRealmInterface::process()
                         }
                     }
                 }
-            } else if (what == PLAYER_ASKED && app->f0 == 2) {
+            } else if (what == PLAYER_ASKED && app->mode == 2) {
                 discoverTime = VITimer::GetTime();
                 char text[32];
                 unsigned char* bytes = (unsigned char*)&from;
@@ -454,7 +456,7 @@ void VIRealmInterface::process()
                 printf("Received REALM_SERVER_CLIENT_INITIAL\n");
                 state = REALM_CLIENT;
                 renderer->GetCurrentPage()->SetStringValue("ServerStatus", VIWnd::mUI->GetString(1842), true);
-            } else if (what == PLAYER_HERE && app->f0 == 2) {
+            } else if (what == PLAYER_HERE && app->mode == 2) {
                 discoverTime = VITimer::GetTime();
                 state = REALM_CLIENT;
                 char text[8];
@@ -486,7 +488,7 @@ void VIRealmInterface::process()
                 printf("Received REALM_SERVER_CLIENT_RECEIVED_PACKET\n");
                 renderer->GetCurrentPage()->SetStringValue("ServerStatus", VIWnd::mUI->GetString(1843), true);
                 renderer->GetCurrentPage()->SetStringValue("NumPlayers", text, false);
-            } else if (what == REALM_SERVER_KICK && app->f0 == 2) {
+            } else if (what == REALM_SERVER_KICK && app->mode == 2) {
                 if (strstr(renderer->GetCurrentPage()->GetName(), "GameClnt")) {
                     renderer->GoBack();
                     renderer->GoBack();
@@ -495,7 +497,7 @@ void VIRealmInterface::process()
                     renderer->GetDialog()->Show(VIWnd::mUI->GetString(1869), 0);
                     renderer->GetDialog()->SetText(VIWnd::mUI->GetString(1871), false);
                 }
-            } else if (what == PLAYER_STARTS && state == REALM_CLIENT && app->f0 == 2) {
+            } else if (what == PLAYER_STARTS && state == REALM_CLIENT && app->mode == 2) {
                 discoverTime = VITimer::GetTime();
                 VIRealmStart start;
                 memcpy(&start, packet, sizeof(start));
@@ -514,7 +516,7 @@ void VIRealmInterface::process()
                     state = REALM_IDLE;
                     Reset();
                 }
-            } else if (what == PLAYER_CANCELLED && app->f0 == 2) {
+            } else if (what == PLAYER_CANCELLED && app->mode == 2) {
                 discoverTime = VITimer::GetTime();
                 if (state != REALM_IDLE) {
                     renderer->GoBack();
@@ -565,7 +567,7 @@ void VIRealmInterface::onCreateAccount(unsigned int request, int result, const u
         renderer->GetDialog()->SetText(1384, false);
         strncpyWide(sessionId, session, 256);
         sessionLength = strlenWide(sessionId);
-        if (renderer->GetAppPtr()->f0 == 1)
+        if (((VIStation*)renderer->GetAppPtr())->mode == 1)
             renderer->AddPage("data/ui/SRSMains.xml");
         else
             renderer->AddPage("data/ui/SRSMainc.xml");
@@ -778,7 +780,7 @@ void VIRealmInterface::onGetRules(unsigned int request, int result, const unsign
 {
     unsigned short rules[0x96000 / 2];
     printf("VIRealmInterface::onGetRules(%i, %i)\n", request, result);
-    VIStation* station = renderer->GetAppPtr();
+    VIStation* station = (VIStation*)renderer->GetAppPtr();
     VIString::snprintf16(rules, sizeof(rules), "%S\n\n\n\n", text);
     station->ReceiveEula(result, rules, length + 4);
     printf("%s\n", toNarrow(WString(text, length)).c_str());

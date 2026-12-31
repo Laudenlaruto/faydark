@@ -1,14 +1,7 @@
 // Key handling of srs/VIWndLegal: after five seconds, a press of the accept button cuts the
-// remaining display time short. The classes are partial.
+// remaining display time short.
+#include "viwndlegal.h"
 #include "vitimer.h"
-
-class VIWndLegal {
-public:
-    void OnKeyDown(int);
-
-    char pad0[0x28];
-    long shownAt;
-};
 
 void VIWndLegal::OnKeyDown(int key)
 {

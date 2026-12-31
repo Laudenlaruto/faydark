@@ -40,14 +40,6 @@ namespace RealmService {
 
 class UserStats { int unknown; };
 
-class ResCreateAvatar : public GenericAPI::GenericResponse {
-public:
-    ResCreateAvatar(void *context);
-    virtual ~ResCreateAvatar();
-
-    vector<char *> a, b, c, d;  // 0x20
-};
-
 class ResGetUserStats : public GenericAPI::GenericResponse {
 public:
     ResGetUserStats(void *context);

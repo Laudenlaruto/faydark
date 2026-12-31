@@ -1,17 +1,12 @@
 // VIWndEdit carriage return key.
-extern unsigned char sKeyMap[];
+#include "viwndedit.h"
 
-class VIWndEdit {
-public:
-    char pad0[0x1B8];
-    int enableCr;       // 0x1B8
-    void EnableCr(int on);
-};
+extern unsigned char sKeyMap[];
 
 void VIWndEdit::EnableCr(int on)
 {
     unsigned char *keys = sKeyMap;
-    enableCr = on;
+    multiline = on;
     if (on)
         keys[0x40] = 6;
     else

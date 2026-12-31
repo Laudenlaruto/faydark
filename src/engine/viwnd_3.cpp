@@ -1,15 +1,3 @@
-// srs/VIWnd_3.
-
-class VIUI;
-
-class VIWnd {
-public:
-    static VIUI *UI();
-
-    static VIUI *mUI;
-};
-
-VIUI *VIWnd::UI()
-{
-    return mUI;
-}
+// srs/VIWnd: UI, an inline method of viwnd.h: the copy the game has of it.
+#pragma implementation "viwnd.h"
+#include "viwnd.h"

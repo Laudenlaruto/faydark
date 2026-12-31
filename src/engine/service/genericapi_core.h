@@ -49,7 +49,13 @@ public:
     ByteStream(const unsigned char* data, unsigned int size);
     virtual ~ByteStream();
 
+#ifdef BYTESTREAM_GETTERS       // base_bytestream_2.cpp: retail's copies of them
+    const ReadIterator& begin() const;
+    void clear();
+    int getSize() const;
+#else
     const ReadIterator& begin() const { return first; }
+#endif
     void put(const void* src, unsigned int n);
     void get(void* dst, ReadIterator& it, unsigned long n) const;
 
@@ -57,7 +63,7 @@ public:
     ReadIterator first;         // 0x04
     Data** data;                // 0x0C
     unsigned int size;          // 0x10
-    int f14;
+    // The table is at 0x14.
 };
 
 // The numbers go over the wire in this machine's own order.
@@ -183,7 +189,12 @@ public:
     void changeHostPort(const char* host, short port);
     void disconnect();
     void Send(Base::ByteStream& stream);
+#ifdef GENERICCONNECTION_GETTERS     // genericapi_genericconnection_2.cpp: retail's copy of it. Without the inline form encryptString
+                                     // (realmgatewayapicore.cpp) and onGetGame (virealminterface_getgame.cpp) come out differently.
+    bool isConnected();
+#else
     bool isConnected() { return connected; }
+#endif
 
     bool connected;             // 0x04
     GenericAPICore* core;       // 0x08
@@ -214,7 +225,11 @@ public:
     int submitRequest(GenericRequest* request, GenericResponse* response);
     void process();
     void suspendProcessing() { suspended = 1; }
+#ifdef GENERICAPICORE_GETTERS   // genericapi_genericapicore_2.cpp: retail's copy of it
+    void resumeProcessing();
+#else
     void resumeProcessing() { suspended = 0; }
+#endif
     GenericConnection* getNextActiveConnection();
     void changeHostPort(unsigned int index, const char* host, short port);
 

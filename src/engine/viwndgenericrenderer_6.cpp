@@ -1,16 +1,9 @@
 // srs/VIWndGenericRenderer.
-
-class VIWndGenericRenderer {
-public:
-    int InitDone();
-    void PostInit();
-    char unknown0[0x57C];
-    int initialized;
-};
+#include "viwndgenericrenderer.h"
 
 int VIWndGenericRenderer::InitDone()
 {
-    if (!initialized)
+    if (!ready)
         PostInit();
-    return initialized;
+    return ready;
 }

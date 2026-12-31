@@ -1,30 +1,15 @@
 // One-step position easing of srs/VIGUIObject towards its focused or unfocused position. The
-// class is partial: only the members these functions touch.
-
-class VIGUIObject {
-public:
-    void AdjustX();
-
-    char pad0[0x30];
-    short x;
-    short y;
-    short targetX;
-    short restX;
-    short focusX;
-    char pad3A[0x40 - 0x3A];
-    int mode;
-    char pad44[0x64 - 0x44];
-    int focused;
-};
+//
+#include "viguiobject.h"
 
 void VIGUIObject::AdjustX()
 {
-    switch (mode) {
+    switch (selectEffect) {
     case 0:
         break;
     case 1:
-        if (focused)
-            targetX = focusX;
+        if (selected)
+            targetX = selectedX;
         else
             targetX = restX;
         if (x != targetX) {

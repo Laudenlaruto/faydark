@@ -1,36 +1,13 @@
 // Constructors of engine classes.
 // The classes are partial: only what the constructors touch is declared.
+#pragma implementation "viwndconnect.h"
+#pragma implementation "viguibutton.h"
+#include "viwndconnect.h"
+#include "viguibutton.h"
 #include "vilist.h"
 #include "vifile.h"
 
 extern "C" void *memset(void *, int, unsigned int);
-
-template <class K> class VISet {
-public:
-    VISet();
-
-    char pad[0x14];
-};
-
-template <class T> class VIPool {
-public:
-    VIPool();
-
-    char pad[0x18];
-};
-
-class VIWnd {
-public:
-    VIWnd();
-
-    VISet<VIWnd *> children;                    // 0x0
-    int f14;
-    int f18;
-    int f1C;
-
-    virtual void Dummy();
-    virtual ~VIWnd();
-};
 
 class VIParticleDefinition;
 class VIRaster;
@@ -104,53 +81,12 @@ VIParticleDefinition::VIParticleDefinition()
     state = -1;
 }
 
-class VIWndGenericRenderer;
-class VIGUIDataStore;
-enum GUIType { GUIText, GUIType1, GUIType2, GUIType3, GUIButton, GUIType5 };
-
-class VIGUIObject {
-public:
-    char pad0[0x94];
-    virtual void Dummy();
-    virtual ~VIGUIObject();
-};
-
-class VIGUIText : public VIGUIObject {
-public:
-    VIGUIText(char const *name, GUIType type, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
-
-    virtual ~VIGUIText();
-
-    char pad98[0x104 - 0x98];
-};
-
-class VIGUIButton : public VIGUIText {
-public:
-    VIGUIButton(char const *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
-
-    int f104;
-    int f108;
-};
-
 VIGUIButton::VIGUIButton(char const *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store)
-    : VIGUIText(name, GUIButton, renderer, store)
+    : VIGUIText(name, GUITYPE_BUTTON, renderer, store)
 {
-    f104 = 0;
-    f108 = 0;
+    nextPage = 0;
+    action = 0;
 }
-
-enum ModelType { ModelType0 };
-
-class VIGUIDataModel {
-public:
-    VIGUIDataModel(char const *name, ModelType type);
-    void SetName(char const *name);
-    void SetModelType(ModelType type);
-
-    char pad0[0x24];
-    virtual void Dummy();
-    virtual ~VIGUIDataModel();
-};
 
 VIGUIDataModel::VIGUIDataModel(char const *name, ModelType type)
 {
@@ -177,13 +113,6 @@ VIFile::VIFile()
     bufferMemory = 0;
     buffer = 0;
 }
-
-struct VIVect3 {
-    VIVect3() { x = 0; y = 0; z = 0; }
-    void Set(float a, float b, float c) { x = a; y = b; z = c; }
-
-    float x, y, z;
-};
 
 class VIEnvRay {
 public:
@@ -233,60 +162,24 @@ VICollBuffer::VICollBuffer()
     Clear();
 }
 
-class VIWndMessage {
-public:
-    VIWndMessage();
-
-    char pad[0x470];
-};
-
-class VIUIWindow {
-public:
-    VIUIWindow();
-
-    char pad[0x170];
-};
-
-class VIWndConnect : public VIWnd {
-public:
-    VIWndConnect();
-
-    char pad24[4];
-    VIWndMessage message;                       // 0x28
-    VIUIWindow window498;                       // 0x498
-    VIUIWindow window608;                       // 0x608
-    int f778;
-    char pad77C[0x788 - 0x77C];
-    int f788;
-    int f78C;
-    int f790;
-    int f794;
-    int f798;
-    int f79C;
-    int f7A0;
-    int f7A4;
-    int f7A8;
-    int f7AC;
-};
-
 VIWndConnect::VIWndConnect()
 {
-    f788 = -1;
-    f78C = -1;
-    f790 = -1;
-    f794 = -1;
-    f798 = -1;
-    f79C = -1;
-    f7A0 = -1;
-    f778 = 0;
-    f7A4 = 0;
-    f7A8 = 0;
-    f7AC = 0;
+    smap = -1;
+    unknown78C = -1;
+    an986 = -1;
+    ppp = -1;
+    pppoe = -1;
+    spduart = -1;
+    unknown7A0 = -1;
+    child = 0;
+    countdown = 0;
+    restartRequired = 0;
+    failing = 0;
 }
 
 VIWnd::VIWnd()
 {
-    f14 = 0;
-    f18 = 0;
-    f1C = 1;
+    parent = 0;
+    app = 0;
+    visible = 1;
 }

@@ -1,27 +1,6 @@
-// VIWndEdit: where the caret is. The class is partial.
-#include "vimath.h"
+// VIWndEdit: where the caret is.
+#include "viwndedit.h"
 #include "vistring.h"
-
-class VIWndEdit {
-public:
-    struct Line {
-        int unknown0;
-        short length;           // 0x04
-        short newline;          // 0x06: the line ends with one
-    };
-
-    bool SetCaretOffset(int offset);
-    int GetCaretPos(VIVect2I *position);
-
-    char pad0[404];
-    int caret;                  // 0x194
-    int selection;              // 0x198
-    char pad19C[424 - 412];
-    unsigned short *text;       // 0x1A8
-    int unknown1AC;
-    Line *lines;                // 0x1B0
-    int lineCount;              // 0x1B4
-};
 
 bool VIWndEdit::SetCaretOffset(int offset)
 {

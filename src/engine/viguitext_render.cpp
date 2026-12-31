@@ -1,56 +1,12 @@
-// VIGUIText::Render. The classes are partial.
-#define VIUIWINDOW_CTOR
-#include "viuiwindow.h"
+// VIGUIText::Render.
+#include "vistation.h"
+#include "viguitext.h"
 
 extern "C" {
 void *memset(void *to, int value, unsigned int size);
 unsigned int strlen(const char *text);
 void free(void *memory);
 }
-
-class VIStation {
-public:
-    char unknown0[0xB3F0];
-    VIUI ui;                    // 0xB3F0
-};
-
-class VIGUIStringDataModel {
-public:
-    const char *GetString();
-};
-
-class VIGUIObject {
-public:
-    void Render(float time);
-
-    char name[36];              // 0x000
-    VIWnd *renderer;            // 0x024
-    VIGUIStringDataModel *model;    // 0x028
-    int unknown2C;
-    short x, y;                 // 0x030
-    short unknown34[3];
-    short width, height;        // 0x03A
-    int unknown40[9];
-    int selected;               // 0x064
-    int unknown68[12];
-};
-
-class VIGUIText : public VIGUIObject {
-public:
-    void Render(float time);
-    char *GetFittedString(const char *text, int width);
-
-    VIColor32F color;           // 0x098
-    VIColor32F rollColor;       // 0x0A8
-    int alignment;              // 0x0B8
-    int wrap;                   // 0x0BC
-    int password;               // 0x0C0
-    int unknownC4;
-    int shadow;                 // 0x0C8
-    int unknownCC[12];
-    int ellipses;               // 0x0FC
-    int ellipsesTime;           // 0x100: 0 to 120
-};
 
 void VIGUIText::Render(float time)
 {
@@ -62,7 +18,7 @@ void VIGUIText::Render(float time)
     VIUI *ui = &station->ui;
     if (!model)
         return;
-    const char *text = model->GetString();
+    const char *text = Strings()->GetString();
     if (!text)
         return;
     VIGUIObject::Render(time);

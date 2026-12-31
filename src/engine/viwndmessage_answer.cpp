@@ -1,7 +1,5 @@
 // VIWndMessage: a text in a window with one or two answers below it. The classes are partial.
-#define VIWNDMESSAGE_WHOLE
-#define VIWNDMESSAGE_DRAW
-#include "viuiwindow.h"
+#include "viwndmessage.h"
 
 void VIWndMessage::Setup(const unsigned short *newTitle, const unsigned short *newText, VIMESSAGEPROMPT newPrompt, const VIVect2I &newAt, int newWidth)
 {
@@ -35,7 +33,7 @@ void VIWndMessage::OnKeyDown(int key)
         }
         break;
     case 134:
-        Hide();
+        SetVisible(false);
         parent->OnMessage(this, 307, selection, 0);
         if (!prompt) {
             mUI->SoundPlay(VIUISOUND_OK);

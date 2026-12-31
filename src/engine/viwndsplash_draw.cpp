@@ -1,62 +1,29 @@
-// VIWndSplash::OnDrawSelf: the title screen. The classes are partial.
-#include "viuiwindow.h"
+// VIWndSplash::OnDrawSelf: the title screen.
+#include "visetup.h"
 
 extern "C" int VIHashResourceID(const char *name);
 
 VIWnd *McErrWnd();
 
-class VIApp {
-public:
-    char pad0[0xAEB0];
-    int connected;              // 0xAEB0
-};
-
-class VIWndConnect : public VIWnd {
-public:
-    void EndConnect();
-    void Restart() { EndConnect(); Hide(); }
-
-    int unknown24[489];
-};
-
-class VIWndSplash : public VIWnd {
-public:
-    void OnDrawSelf();
-    void SelectPlay();
-
-    int unknown24;
-    VIUIWindow window;          // 0x0028
-    int item;                   // 0x0198
-    int unknown19C;
-    VIWndConnect connect;       // 0x01A0
-    int unknown968[592];
-    VIWndMessage message;       // 0x12A8
-    int unknown1718[933];
-    VIWnd *child;               // 0x25AC
-    int noController;           // 0x25B0
-    int newController;          // 0x25B4
-    int drawn;                  // 0x25B8
-    int play;                   // 0x25BC
-};
-
 void VIWndSplash::OnDrawSelf()
 {
     static int wasConnected;
-    VIApp *app = GetAppPtr();
+    VISetup *setup = (VISetup *)GetAppPtr();
     VIUI *ui = UI();
     VIColor32F white(1.0f, 1.0f, 1.0f, 1.0f);
     VIColor32F yellow(1.0f, 1.0f, 0.0f, 1.0f);
     VIVect2I at;
-    int connected = app->connected;
+    int connected = setup->pad.state;
 
     if (!connected && wasConnected) {
-        connect.Restart();
+        connect.EndConnect();
+        connect.SetVisible(false);
         if (mFocus == McErrWnd()) {
             OnMessage(McErrWnd(), 0x1102, 0, 0);
             OnMessage(McErrWnd(), 0x1106, 10, 0);
         }
         message.Setup(UI()->GetString(0x2FF), UI()->GetString(0x746), VIMESSAGEPROMPT_NONE, VIVect2I(320, 246), 400);
-        message.Show();
+        message.SetVisible(true);
         SetFocus(&message, true);
     }
     wasConnected = connected;
@@ -64,13 +31,13 @@ void VIWndSplash::OnDrawSelf()
         window.ResetTickPulse();
     if (noController) {
         message.Setup(UI()->GetString(0x110), UI()->GetString(0x329), VIMESSAGEPROMPT_NONE, VIVect2I(320, 246), 320);
-        message.Show();
+        message.SetVisible(true);
         SetFocus(&message, true);
         noController = 0;
         newController = 0;
     } else if (newController) {
         message.Setup(UI()->GetString(0x110), UI()->GetString(0x328), VIMESSAGEPROMPT_NONE, VIVect2I(320, 246), 320);
-        message.Show();
+        message.SetVisible(true);
         SetFocus(&message, true);
         noController = 0;
         newController = 0;

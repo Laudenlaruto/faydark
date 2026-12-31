@@ -1,5 +1,10 @@
-// VIGUIPageBuilder: what the tags of a page's description make, one handler for every kind of object. The classes are partial.
-#include "vicolor.h"
+// VIGUIPageBuilder: what the tags of a page's description make, one handler for every kind of object.
+#include "viwnd.h"
+#include "viguibutton.h"
+#include "viguicombobox.h"
+#include "viguitogglebutton.h"
+#include "viguipagebuilder.h"
+#include "vixmlhandler.h"
 
 // The library's operator for everything that has an operator==.
 template <class T> inline bool operator!=(const T &a, const T &b)
@@ -16,156 +21,18 @@ int sprintf(char *to, const char *format, ...);
 void free(void *p);
 }
 
-enum VIXMLCallbackType { XML_BEGIN, XML_END };
-enum GUIType { GUITYPE_OBJECT, GUITYPE_TEXT, GUITYPE_TOGGLE, GUITYPE_EDIT, GUITYPE_BUTTON, GUITYPE_COMBOBOX };
-
 class VIUI;
 class VIWndGenericRenderer;
+
+// Retail expands these two here.
+inline void VIGUIText::SetEllipses(bool on) { ellipses = on; }
+inline void VIGUIText::SetPasswordMode(bool on) { password = on; }
 class VIGUIPage;
 class VIXMLHandler;
 
-class VIXMLCallbackData {
-public:
-    const char *GetTagName();
-    VIXMLCallbackType GetCallbackType();
-    VIXMLHandler *GetXMLHandler();
-    void *GetClientData();
-    char *GetAttribute(const char *name);
-    int GetIntegerAttribute(const char *name, int missing);
-
-    int unknown[5];
-};
-
-class VIXMLHandler {
-public:
-    void PushXMLCallbackFunction(void (*handler)(VIXMLCallbackData data));
-    void PopXMLCallbackFunction();
-};
-
-class VIWnd {
-public:
-    static VIUI *mUI;
-};
-
 extern "C" int VIHashResourceID(const char *name);
 
-enum VIUITexId {};
-enum VIGUISelectEffect { SELECTEFFECT_SCROLLLEFT = 1, SELECTEFFECT_FADEALPHA };
-enum VIGUITileType { TILETYPE_HORIZ = 1, TILETYPE_VERT, TILETYPE_BOTH };
-enum VIGUITileSet { TILESET_PARCHMENT };
-enum VIGUITextAlignment { ALIGNMENT_CENTER = 1 };
-
 class VIGUIDataStore;
-
-class VIGUIObject {
-public:
-    VIGUIObject(const char *name, GUIType type, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
-
-    GUIType GetGUIType();
-    int GetButtonX();
-    int GetButtonY();
-    void SetPosition(short x, short y);
-    void SetSelectEffect(VIGUISelectEffect effect);
-    void SetSelectedX(short x);
-    void SetSelectedAlpha(float alpha);
-    void SetButtonPosition(short x, short y);
-    void SetImageOffset(short x, short y);
-    void SetBGColor(VIColor32F color);
-    void SetAlpha(float alpha);
-    void SetTileType(VIGUITileType type);
-    void SetSize(short width, short height);
-    void SetTileSet(VIGUITileSet set);
-    void SetDepthLevel(unsigned char level);
-
-    int unknown0[37];
-    virtual ~VIGUIObject();
-    virtual void SetTexture(VIUITexId texture);
-    virtual void SetRollTexture(VIUITexId texture);
-    virtual void SetCapTexture(VIUITexId texture);
-    virtual void SetTextureID(int id);
-    virtual void SetRollTextureID(int id);
-    virtual void Render(float alpha);
-    virtual void OnKeyUp(int key);
-    virtual void OnKeyDown(int key);
-    virtual void HandleEvent(VIWnd *wnd, int message, int a, int b);
-};
-
-class VIGUIToggleButton : public VIGUIObject {
-public:
-    VIGUIToggleButton(const char *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
-
-    virtual ~VIGUIToggleButton();
-    virtual void SetToggleTexture(VIUITexId texture);
-
-    int unknown98;
-};
-
-class VIGUIStringDataModel {
-public:
-    void SetString(const char *text);
-};
-
-class VIGUIText : public VIGUIObject {
-public:
-    VIGUIText(const char *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
-
-    VIGUIStringDataModel *GetStringDataModel();
-    void SetAlignment(VIGUITextAlignment alignment);
-    void SetTextColor(VIColor32F color);
-    void SetRollColor(VIColor32F color);
-    void SetEditLabel(const char *label);
-    void SetMaxChars(int count);
-    void SetShadow(bool shadow);
-    void SetWrapMode(bool wrap);
-    void SetPassword(int on) { password = on; }
-
-    int unknown98[10];
-    int password;               // 0xC0
-    int unknownC4[16];
-};
-
-class VIGUIButton : public VIGUIText {
-public:
-    VIGUIButton(const char *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
-
-    void SetNextPage(const char *page);
-    void SetAction(const char *action);
-
-    int unknown104[2];
-};
-
-class VIGUIComboBox : public VIGUIText {
-public:
-    VIGUIComboBox(const char *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store, bool hideChoice);
-
-    void SetAction(const char *action);
-    void AddOption(char *text);
-    void SetPopupSize(int width, int height);
-
-    int unknown104[11];
-};
-
-class VIGUIPage {
-public:
-    VIGUIPage();
-    void Init(VIWndGenericRenderer *renderer, int columns, int rows);
-    void AddGUIObject(VIGUIObject *object);
-    void AddGUIObject(VIGUIObject *object, int column, int row);
-    void SetSelector(VIGUIObject *object);
-    void SetSelectorX(short x);
-    void SetSelectorY(short y);
-
-    int unknown[31];
-};
-
-class VIGUIPageBuilder {
-public:
-    VIGUIPage *GetCurrentGUIPage();
-    void SetCurrentGUIPage(VIGUIPage *page);
-    VIGUIObject *GetCurrentGUIObject();
-    void SetCurrentGUIObject(VIGUIObject *object);
-    VIWndGenericRenderer *GetGenericRenderer();
-};
 
 extern char *VIGUIStateCodes[56];
 
@@ -436,9 +303,9 @@ void TextXMLHandler(VIXMLCallbackData data)
             char *mode = data.GetAttribute("mode");
             if (mode) {
                 if (strcasecmp(mode, "true") == 0)
-                    text->SetPassword(1);
+                    text->SetPasswordMode(true);
                 else
-                    text->SetPassword(0);
+                    text->SetPasswordMode(false);
                 free(mode);
             }
         }

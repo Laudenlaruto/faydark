@@ -1,10 +1,6 @@
 // srs/VIPad: analog stick scaling with a dead zone.
 // Unlisted: matches with -G0 only (the float literals).
-
-class VIPad {
-public:
-    float ScaleStick(unsigned char v);
-};
+#include "vipad.h"
 
 float VIPad::ScaleStick(unsigned char v)
 {

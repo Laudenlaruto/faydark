@@ -1,18 +1,5 @@
-// VIWndSplash: its keys and messages, and going into the network game. The classes are partial.
-#include "viuiwindow.h"
-
-struct ezNetCnfCombination {
-    int used;                   // 0x00
-    int unknown4;
-    char name[32];              // 0x08
-    char interfaceName[32];     // 0x28
-    char deviceName[32];        // 0x48
-};
-
-struct ezNetCnfCombinationList {
-    int count;
-    int unknown4[158];
-};
+// VIWndSplash: its keys and messages, and going into the network game.
+#include "viwndsplash.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -30,71 +17,6 @@ int McErr(VIWnd *parent, const VIVect2I &at, int screen);
 
 extern ezNetCnfCombinationList sCombinationList_011E9000;
 #define sCombinationList sCombinationList_011E9000
-
-struct VINetConfiguration {
-    int number;                 // 0x000
-    char interfaceName[256];    // 0x004
-    char deviceName[256];       // 0x104
-    ezNetCnfCombination combination;    // 0x204
-};
-
-class VIWndConnect : public VIWnd {
-public:
-    int IsConnecting() const { return connecting; }
-    void StopConnecting() { connecting = 0; }
-    void SetConfigurations(int first, VINetConfiguration *list, int count)
-    {
-        configurationCount = count;
-        configurations = list;
-        chosen = first;
-    }
-
-    int unknown24[470];
-    int chosen;                 // 0x77C
-    int unknown780[10];
-    int connecting;             // 0x7A8
-    int unknown7AC;
-    int configurationCount;     // 0x7B0
-    VINetConfiguration *configurations; // 0x7B4
-    int unknown7B8[4];
-};
-
-class VIWndOptions : public VIWnd {
-public:
-    int unknown24[583];
-};
-
-class VIWndSplash : public VIWnd {
-public:
-    virtual ~VIWndSplash();
-    virtual void OnDraw();
-    virtual void OnDrawSelf();
-    virtual void OnKeyUp(int key);
-    virtual void OnKeyDown(int key);
-    virtual void OnMessage(VIWnd *from, int message, int value, int extra);
-
-    void SelectPlay();
-    int ScanNetworkConfigurations();
-    ezNetCnfCombination DefaultSceCombination() const;
-
-    int unknown24;
-    VIUIWindow window;          // 0x0028
-    int item;                   // 0x0198
-    int unknown19C;
-    VIWndConnect connect;       // 0x01A0
-    VIWndOptions options;       // 0x0968
-    VIWndMessage message;       // 0x12A8
-    int chosen;                 // 0x1718
-    int configurationCount;     // 0x171C
-    VINetConfiguration configurations[6];   // 0x1720
-    int retries;                // 0x25A8
-    VIWnd *child;               // 0x25AC
-    int noController;           // 0x25B0
-    int newController;          // 0x25B4
-    int drawn;                  // 0x25B8
-    int play;                   // 0x25BC
-    int startOffline;           // 0x25C0
-};
 
 void VIWndSplash::OnKeyDown(int key)
 {
@@ -131,7 +53,7 @@ void VIWndSplash::OnKeyDown(int key)
                 SetFocus(0, true);
                 break;
             case 2:
-                options.Show();
+                options.SetVisible(true);
                 SetFocus(&options, true);
                 UI()->SoundPlay(VIUISOUND_ALERT);
             }
@@ -146,8 +68,8 @@ void VIWndSplash::OnMessage(VIWnd *from, int message, int value, int extra)
     case 295:
         scePrintf("VIWndSplash::OnMessage CHANGE_FOCUS\n");
         if ((VIWnd *)extra == this && (VIWnd *)value != &connect && (VIWnd *)value != &options && (VIWnd *)value != &this->message) {
-            if (connect.IsConnecting()) {
-                connect.StopConnecting();
+            if (connect.RestartRequired()) {
+                connect.SetRestartRequired(0);
                 retries = 0;
                 drawn = 0;
                 noController = 0;
@@ -227,20 +149,20 @@ void VIWndSplash::SelectPlay()
         VIString::strcat16(text, sizeof(text), "\n\n");
         VIString::strcat16(text, sizeof(text), UI()->GetString(984));
         message.Setup(UI()->GetString(767), text, VIMESSAGEPROMPT_NONE, VIVect2I(320, 246), 400);
-        message.Show();
+        message.SetVisible(true);
         SetFocus(&message, true);
         break;
     }
     case 0:
         scePrintf("SelectPlay() 6, error = %d, status = %d\n", error, status);
         message.Setup(UI()->GetString(767), UI()->GetString(783), VIMESSAGEPROMPT_NONE, VIVect2I(320, 246), 400);
-        message.Show();
+        message.SetVisible(true);
         SetFocus(&message, true);
         break;
     case 1:
         scePrintf("SelectPlay() 7, error = %d, status = %d\n", error, status);
-        connect.SetConfigurations(chosen, configurations, configurationCount);
-        connect.Show();
+        connect.SetNetConfig(configurations, configurationCount, chosen);
+        connect.SetVisible(true);
         SetFocus(&connect, true);
         break;
     default:

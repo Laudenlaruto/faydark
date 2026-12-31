@@ -1,18 +1,11 @@
-// Small accessors of srs/VIGUIPageBuilder. The classes are partial: only the members these functions touch.
+// Small accessors of srs/VIGUIPageBuilder.
+#include "viguipagebuilder.h"
+
 class VIWndGenericRenderer;
-
-class VIGUIPageBuilder {
-public:
-    VIGUIPageBuilder(VIWndGenericRenderer * a0);
-
-    int f0;
-    int f4;
-    VIWndGenericRenderer *f8;
-};
 
 VIGUIPageBuilder::VIGUIPageBuilder(VIWndGenericRenderer * a0)
 {
-    f0 = 0;
-    f8 = a0;
-    f4 = 0;
+    page = 0;
+    renderer = a0;
+    object = 0;
 }

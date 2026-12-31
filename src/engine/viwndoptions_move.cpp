@@ -1,90 +1,12 @@
-// VIWndOptions: moving through its pages, and saving. The classes are partial.
-class VIVect2I {
-public:
-    VIVect2I(int ax, int ay) { x = ax; y = ay; }
-    VIVect2I(const VIVect2I &v) { x = v.x; y = v.y; }
+// VIWndOptions: moving through its pages, and saving.
+#include "viwndoptions.h"
+#include "vigameoptions.h"
 
-    int x, y;
-};
-
-enum VIUISoundId {};
-class VIScene;
-
-class VIUI {
-public:
-    void SoundPlay(VIUISoundId sound);
-};
-
-class VIUIWindow {
-public:
-    void ResetTickPulse();
-
-    int f0, f4, f8;
-    VIVect2I middle;            // 0x0C
-    char pad14[368 - 20];
-};
-
-class VIWnd {
-public:
-    void SetFocus(VIWnd *wnd, bool now);
-    void AddChild(VIWnd *wnd);
-    void RemoveChild(VIWnd *wnd);
-
-    static VIUI *mUI;
-
-    int unknown0[5];
-    VIWnd *parent;              // 0x14
-    int f18;
-    int visible;                // 0x1C
-    int f20;
-};
-
-class VIWndMessage : public VIWnd {
-public:
-    int Init();
-};
-
-class VIBattleMusic {
-public:
-    int Init(VIScene *scene);
-
-    int f0[4];
-    float volume;               // 0x10
-    int f14[3];
-};
-
-class VIGameOptions {
-public:
-    int Save();
-};
-
-VIGameOptions *VIGetGameOptions();
 int VIMemCardStatus(int *port);
 unsigned int VIGetFeatureFlags();
 void McErr(VIWnd *wnd, const VIVect2I &at, int error);
 void McErrSetMode(int mode);
 extern int sBattleMusicText;
-
-class VIWndOptions : public VIWnd {
-public:
-    int SaveAndExit();
-    void Prev();
-    int Init(VIScene *scene);
-
-    int f24;
-    VIUIWindow window;          // 0x028
-    char pad198[1144 - 408];
-    int page;                   // 0x478: -1 for none
-    int item;                   // 0x47C
-    char pad480[1180 - 1152];
-    int cursor;                 // 0x49C
-    int noCard;                 // 0x4A0
-    int f4A4;
-    int saveFailed;             // 0x4A8
-    VIWnd *child;               // 0x4AC
-    VIBattleMusic music;        // 0x4B0
-    VIWndMessage message;       // 0x4D0
-};
 
 int VIWndOptions::SaveAndExit()
 {
@@ -98,7 +20,7 @@ int VIWndOptions::SaveAndExit()
         saveFailed = 1;
         return -1;
     }
-    visible = 0;
+    visible = false;
     SetFocus(parent, true);
     return 0;
 }
@@ -109,17 +31,17 @@ void VIWndOptions::Prev()
         if (cursor > 0) {
             cursor--;
             window.ResetTickPulse();
-            mUI->SoundPlay((VIUISoundId)11);
+            mUI->SoundPlay(VIUISOUND_KEY);
         } else {
-            mUI->SoundPlay((VIUISoundId)9);
+            mUI->SoundPlay(VIUISOUND_NO);
         }
     } else {
         if (item > 0) {
             item--;
             window.ResetTickPulse();
-            mUI->SoundPlay((VIUISoundId)11);
+            mUI->SoundPlay(VIUISOUND_KEY);
         } else {
-            mUI->SoundPlay((VIUISoundId)9);
+            mUI->SoundPlay(VIUISOUND_NO);
         }
     }
 }
@@ -129,16 +51,16 @@ int VIWndOptions::Init(VIScene *scene)
     VIBattleMusic *battle = &music;
     VIWndMessage *box = &message;
     cursor = 0;
-    f24 = 0;
+    unknown24 = 0;
     sBattleMusicText = 0;
     battle->Init(scene);
-    battle->volume = 0.02f;
+    battle->step = 0.02f;
     if (child) {
         RemoveChild(child);
         child = 0;
     }
     box->Init();
-    box->visible = 0;
+    box->visible = false;
     AddChild(box);
     return 0;
 }

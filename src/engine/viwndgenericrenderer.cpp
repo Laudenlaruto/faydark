@@ -1,27 +1,17 @@
-// Small accessors of srs/VIWndGenericRenderer. The classes are partial: only the members these functions touch.
-
-class VIWndGenericRenderer {
-public:
-    int Init();
-    char *WndEdit();
-    int IsInEdit();
-
-    char pad0[0x58C - 0x0];
-    int f58C;
-    char f590;
-};
+// Small accessors of srs/VIWndGenericRenderer.
+#include "viwndgenericrenderer.h"
 
 int VIWndGenericRenderer::Init()
 {
     return 0;
 }
 
-char *VIWndGenericRenderer::WndEdit()
+VIWndEdit *VIWndGenericRenderer::WndEdit()
 {
-    return &f590;
+    return &edit;
 }
 
 int VIWndGenericRenderer::IsInEdit()
 {
-    return f58C != 0;
+    return editOwner != 0;
 }

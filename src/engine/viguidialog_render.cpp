@@ -1,44 +1,16 @@
-// VIGUIDialog::Render: the window with its text. The classes are partial.
-#define VIUIWINDOW_FRAMES
-#define VIUIWINDOW_STATE
-#include "viuiwindow.h"
+// VIGUIDialog::Render: the window with its text.
+#include "vistation.h"
 
 extern "C" void *memset(void *to, int value, unsigned int size);
-
-class VIApp {
-public:
-    VIUI &UI() { return *(VIUI *)ui; }
-
-    char pad0[0xB3F0];
-    int ui[1];                  // 0xB3F0
-};
-
-class VIGUIDialog {
-public:
-    void Render();
-
-    int unknown0[25];
-    VIWnd *renderer;            // 0x064
-    int unknown68[6];
-    VIUIWindow window;          // 0x080
-    unsigned short text[1024];  // 0x1F0
-    char action[1024];          // 0x9F0
-    int question;               // 0xDF0: with a yes and a no
-    int lines;                  // 0xDF4
-    int scroll;                 // 0xDF8
-    int unknownDFC;
-    int waiting;                // 0xE00: dots behind the text that move
-    int ticks;                  // 0xE04
-};
 
 void VIGUIDialog::Render()
 {
     if (!renderer)
         return;
-    VIApp *app = renderer->GetAppPtr();
-    if (!app)
+    VIStation *station = (VIStation *)renderer->GetAppPtr();
+    if (!station)
         return;
-    VIUI &ui = app->UI();
+    VIUI &ui = station->ui;
     ui.Begin2D();
     if (window.IsOpening() || window.IsOpen()) {
         window.Draw();

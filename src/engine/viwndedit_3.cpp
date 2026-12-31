@@ -1,24 +1,14 @@
 // srs/VIWndEdit.
-#include "vitimer.h"
+#include "viwndedit.h"
 
-class VIWndEdit {
-public:
-    int Next();
-    int Prev();
-    int CaretOffset();
-    int SetCaretOffset(int offset);
-    char unknown0[0x1A0];
-    long blink;
-};
-
-int VIWndEdit::Next()
+bool VIWndEdit::Next()
 {
-    blink = VITimer::GetTime();
+    ResetBlink();
     return SetCaretOffset(CaretOffset() + 1);
 }
 
-int VIWndEdit::Prev()
+bool VIWndEdit::Prev()
 {
-    blink = VITimer::GetTime();
+    ResetBlink();
     return SetCaretOffset(CaretOffset() - 1);
 }

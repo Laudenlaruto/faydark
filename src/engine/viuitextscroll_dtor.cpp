@@ -1,14 +1,5 @@
 // VIUITextScroll destructor.
-
-class VIUIWindow {
-public:
-    ~VIUIWindow();
-};
-
-class VIUITextScroll : public VIUIWindow {
-public:
-    ~VIUITextScroll();
-};
+#include "viuitextscroll.h"
 
 VIUITextScroll::~VIUITextScroll()
 {

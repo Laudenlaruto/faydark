@@ -1,17 +1,17 @@
-// Small accessors of srs/Base_2. The classes are partial: only the members these functions touch.
+// Base::CTimer: the constructor. The class is partial.
 
-class Base {
+namespace Base {
+
+class CTimer {
 public:
+    CTimer();
 
-    class CTimer {
-    public:
-        CTimer();
-
-        int f0;
-    };
+    int f0;
 };
 
-Base::CTimer::CTimer()
+CTimer::CTimer()
 {
     f0 = 0;
+}
+
 }

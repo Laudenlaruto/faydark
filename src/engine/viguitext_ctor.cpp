@@ -1,10 +1,10 @@
-// VIGUIText and what it is made of: the constructors, and the text itself. The classes are partial.
-#include "vicolor.h"
+// VIGUIText and what it is made of: the constructors, and the text itself.
+#include "viguitext.h"
 
-void *operator new(unsigned int size) throw();
+void *operator new(__SIZE_TYPE__ size) throw();
 
 extern "C" {
-void *malloc(unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
 void *memset(void *p, int c, unsigned int size);
 unsigned int strlen(const char *s);
@@ -13,18 +13,6 @@ char *strncpy(char *to, const char *from, unsigned int size);
 
 class VIWndGenericRenderer;
 class VIGUIDataStore;
-
-enum GUIType { GUITYPE_TEXT = 1 };
-
-class VIGUIStringDataModel {
-public:
-    VIGUIStringDataModel();
-    void SetString(const char *newText);
-
-    char pad0[40];
-    char *text;                 // 0x28
-    int limit;                  // 0x2C: -1 for none
-};
 
 void VIGUIStringDataModel::SetString(const char *newText)
 {
@@ -43,48 +31,18 @@ void VIGUIStringDataModel::SetString(const char *newText)
     }
 }
 
-class VIGUIObject {
-public:
-    VIGUIObject(const char *name, GUIType type, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
-
-    char pad0[40];
-    VIGUIStringDataModel *model;    // 0x028
-    char pad2C[148 - 44];
-    virtual ~VIGUIObject();         // vtable at 0x094
-};
-
-class VIGUIText : public VIGUIObject {
-public:
-    VIGUIText(const char *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
-    VIGUIText(const char *name, GUIType type, VIWndGenericRenderer *renderer, VIGUIDataStore *store);
-    virtual ~VIGUIText();
-    void SetTextColor(VIColor32F color);
-    void SetRollColor(VIColor32F color);
-
-    VIColor32F textColor;           // 0x098
-    VIColor32F rollColor;           // 0x0A8
-    int fB8;                        // 0x0B8
-    int fBC;                        // 0x0BC
-    int fC0;                        // 0x0C0
-    int fC4;                        // 0x0C4
-    int fC8;                        // 0x0C8
-    VIGUIStringDataModel strings;   // 0x0CC
-    int wide;                       // 0x0FC
-    int f100;                       // 0x100
-};
-
 VIGUIText::VIGUIText(const char *name, VIWndGenericRenderer *renderer, VIGUIDataStore *store) : VIGUIObject(name, GUITYPE_TEXT, renderer, store)
 {
     model = new VIGUIStringDataModel;
     SetTextColor(VIColor32F(0.0f, 0.0f, 0.0f, 1.0f));
     SetRollColor(VIColor32F(0.0f, 0.0f, 200.0f, 1.0f));
-    fC4 = -1;
-    fC8 = 1;
-    fB8 = 0;
-    fBC = 0;
-    fC0 = 0;
-    wide = 0;
-    f100 = 0;
+    maxChars = -1;
+    shadow = 1;
+    alignment = 0;
+    wrap = 0;
+    password = 0;
+    ellipses = 0;
+    ellipsesTime = 0;
 }
 
 VIGUIText::VIGUIText(const char *name, GUIType type, VIWndGenericRenderer *renderer, VIGUIDataStore *store) : VIGUIObject(name, type, renderer, store)
@@ -92,11 +50,11 @@ VIGUIText::VIGUIText(const char *name, GUIType type, VIWndGenericRenderer *rende
     model = new VIGUIStringDataModel;
     SetTextColor(VIColor32F(0.0f, 0.0f, 0.0f, 1.0f));
     SetRollColor(VIColor32F(0.0f, 0.0f, 200.0f, 1.0f));
-    fC4 = -1;
-    fC8 = 1;
-    fB8 = 0;
-    fBC = 0;
-    fC0 = 0;
-    wide = 0;
-    f100 = 0;
+    maxChars = -1;
+    shadow = 1;
+    alignment = 0;
+    wrap = 0;
+    password = 0;
+    ellipses = 0;
+    ellipsesTime = 0;
 }

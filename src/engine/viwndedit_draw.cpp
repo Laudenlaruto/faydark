@@ -1,17 +1,12 @@
 // VIWndEdit::OnDrawSelf: the field, its text, and the keyboard for the pad. The class is partial.
+#include "vigameoptions.h"
+#include "viwndedit.h"
 #include "viuiwindow.h"
-#include "vitimer.h"
 
 extern "C" {
 void *memset(void *to, int value, unsigned int size);
 void *memcpy(void *to, const void *from, unsigned int size);
 }
-
-class VIGameOptions {
-public:
-    char unknown0[0x91];
-    unsigned char useKeyboard;  // 0x91
-};
 
 VIGameOptions *VIGetGameOptions();
 
@@ -19,66 +14,6 @@ extern int gKeyboardAttached;
 extern int sCompactKeyboard;
 extern float sTranslucency;
 extern signed char sKeyMap[6][11];
-
-class VIWndEdit : public VIWnd {
-public:
-    struct Line {
-        const unsigned short *start;
-        short length;           // 0x04
-        short newline;          // 0x06
-    };
-
-    virtual ~VIWndEdit();
-    virtual void OnKeyDown(int key);
-    virtual void OnMessage(VIWnd *wnd, int message, int a, int b);
-
-    void OnDrawSelf();
-    void ComputeTextRows();
-    void GetCaretPos(VIVect2I *position);
-    void SetMaxTextLen(int length);
-    int Backspace();
-    int Insert(unsigned short c);
-    int CaretOffset();
-    bool SetCaretOffset(int offset);
-    void ResetBlink() { blinkTime = VITimer::GetTime(); }
-    bool MoveCaretUp();
-    bool MoveCaretDown();
-    void MoveCursor(int x, int y);
-    void PlayActionSound(bool ok) { UI()->SoundPlay(ok ? VIUISOUND_KEY : VIUISOUND_NO); }
-
-    int id;                     // 0x024
-    int value;                  // 0x028
-    int upper;                  // 0x02C
-    int shifted;                // 0x030
-    int capsLock;               // 0x034
-    VIVect2I leftTop;           // 0x038
-    VIVect2I size;              // 0x040
-    unsigned short title[128];  // 0x048
-    VIVect2I cursor;            // 0x148: on the keyboard that is drawn
-    VIVect2I oldCursor;         // 0x150
-    VIVect2I struck;            // 0x158
-    float struckLight;          // 0x160
-    float cursorLight;          // 0x164
-    float fade;                 // 0x168
-    float blink;                // 0x16C
-    int blinkOn;                // 0x170
-    long keyTime;               // 0x178
-    int pressed;                // 0x180
-    float repeatDelay;          // 0x184
-    int displayRows;            // 0x188
-    int hidden;                 // 0x18C: 1: shown as *
-    int topRow;                 // 0x190
-    int caret;                  // 0x194
-    int selection;              // 0x198
-    int f19C;
-    long blinkTime;             // 0x1A0
-    unsigned short *text;       // 0x1A8
-    int maxLength;              // 0x1AC
-    Line *lines;                // 0x1B0
-    int lineCount;              // 0x1B4
-    int multiline;              // 0x1B8
-    int spaces;                 // 0x1BC: whether they are allowed
-};
 
 void VIWndEdit::OnDrawSelf()
 {
@@ -153,7 +88,7 @@ void VIWndEdit::OnDrawSelf()
         if (blink == 1.0f)
             blinkOn = -1;
     }
-    sCompactKeyboard = gKeyboardAttached && VIGetGameOptions()->useKeyboard;
+    sCompactKeyboard = gKeyboardAttached && VIGetGameOptions()->compactKeyboard;
     at = leftTop;
     whole.x = 452;
     whole.y = sCompactKeyboard ? displayRows * 17 + 42 : displayRows * 17 + 203;
@@ -323,9 +258,9 @@ void VIWndEdit::OnDrawSelf()
         if (multiline) {
             at = leftTop + VIVect2I(16, displayRows * 17 + 28);
             at.x += 260;
-            unsigned short *alt = ui->GetString(0x389);
-            unsigned short *enter = ui->GetString(0x38A);
-            unsigned short *done = ui->GetString(0x38D);
+            const unsigned short *alt = ui->GetString(0x389);
+            const unsigned short *enter = ui->GetString(0x38A);
+            const unsigned short *done = ui->GetString(0x38D);
             VIString::snprintf16(hint, sizeof(hint), "%S+%S = %S", alt, enter, done);
             ui->DrawStringEx(hint, at.x, at.y, white, 1);
         }

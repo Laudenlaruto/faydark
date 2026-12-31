@@ -1,5 +1,5 @@
 // VIWndConnect: the window that brings the network up. The classes are partial.
-#include "viuiwindow.h"
+#include "viwndconnect.h"
 #include "vitimer.h"
 
 extern "C" {
@@ -14,12 +14,6 @@ char *strstr(const char *text, const char *what);
 void *__wrap_memalign(unsigned int alignment, unsigned int size);
 void __wrap_free(void *p);
 }
-
-// libezctl, libezcnf: one of the network settings on the memory card.
-struct ezNetCnfCombination {
-    int status[2];
-    char ifc[96];
-};
 
 struct ezNetCnfProperties {
     char unknown0[0x800];
@@ -47,40 +41,8 @@ int unet_startup_async();
 int unet_startup_async_status();
 void unet_shutdown();
 
-class VINetConfig {
-public:
-    int number;                 // 0x000
-    char name[256];             // 0x004
-    char device[256];           // 0x104
-    ezNetCnfCombination combination;    // 0x204
-};
-
 extern ezNetCtlStatus sStatus_011E8040;
 #define sStatus sStatus_011E8040
-
-class VIWndConnect : public VIWnd {
-public:
-    void OnDrawSelf();
-    void BeginConnect();
-    int BringUpNetwork();
-
-    int unknown24;
-    VIWndMessage message;       // 0x028
-    VIUIWindow window;          // 0x498
-    VIUIWindow popup;           // 0x608
-    VIWnd *child;               // 0x778
-    int selection;              // 0x77C
-    int connecting;             // 0x780
-    int starting;               // 0x784
-    int unknown788[7];
-    int countdown;              // 0x7A4
-    int restartRequired;        // 0x7A8
-    int failing;                // 0x7AC
-    int numConfigs;             // 0x7B0
-    VINetConfig *configs;       // 0x7B4
-    long timeout;               // 0x7B8
-    long retryTime;             // 0x7C0
-};
 
 void VIWndConnect::OnDrawSelf()
 {
@@ -111,8 +73,8 @@ void VIWndConnect::OnDrawSelf()
     char line[256];
     sprintf(line, "%d", configs[selection].number);
     window.TextBox(window.T(line), 40, 1, 60, 1, VIUICOLOR_NORMAL, 0);
-    window.TextBox(window.T(configs[selection].name), 60, 1, window.Width() - 100, 1, VIUICOLOR_NORMAL, 2);
-    window.TextBox(window.T(configs[selection].device), 60, 2, window.Width() - 100, 1, VIUICOLOR_NORMAL, 2);
+    window.TextBox(window.T(configs[selection].interfaceName), 60, 1, window.Width() - 100, 1, VIUICOLOR_NORMAL, 2);
+    window.TextBox(window.T(configs[selection].deviceName), 60, 2, window.Width() - 100, 1, VIUICOLOR_NORMAL, 2);
     unsigned short text[512];
     VIString::str8to16(text, 1024, "|x ");
     VIString::strcat16(text, 1024, UI()->GetString(0x2F4));
@@ -147,8 +109,8 @@ void VIWndConnect::OnDrawSelf()
                 popup.TextBox(text, 40, 1, popup.Width(), 1, VIUICOLOR_NORMAL, 0);
             }
         } else {
-            popup.SetTitle(configs[selection].device);
-            width = UI()->TextWidth(configs[selection].device);
+            popup.SetTitle(configs[selection].deviceName);
+            width = UI()->TextWidth(configs[selection].deviceName);
             if (width < 300)
                 width = 300;
             popup.Init(UI(), VIVect2I(0, 0), VIVect2I(window.middle), width + 120, 4, 0);
@@ -158,18 +120,18 @@ void VIWndConnect::OnDrawSelf()
                 if (strcasecmp(line, "Detached") == 0) {
                     char buffer[256];
                     OnKeyDown(0x87);
-                    int wide = UI()->TextWidth(configs[selection].device);
+                    int wide = UI()->TextWidth(configs[selection].deviceName);
                     if (wide < 300)
                         wide = 300;
                     VIString::str8to16(text, 1024, "\"");
-                    VIString::strcat16(text, 1024, configs[selection].device);
+                    VIString::strcat16(text, 1024, configs[selection].deviceName);
                     VIString::strcat16(text, 1024, "\"\n");
-                    if (strstr(configs[selection].device, "SCE/Ethernet (Network Adaptor)") || strstr(configs[selection].device, "SCE/Modem (Network Adaptor)"))
+                    if (strstr(configs[selection].deviceName, "SCE/Ethernet (Network Adaptor)") || strstr(configs[selection].deviceName, "SCE/Modem (Network Adaptor)"))
                         VIString::snprintf16(text, 1024, UI()->GetString(0x402));
                     else
                         VIString::strcat16(text, 1024, UI()->GetString(0x30C));
                     message.Setup(UI()->GetString(0x2FF), text, VIMESSAGEPROMPT_NONE, VIVect2I(window.middle), wide + 80);
-                    message.Show();
+                    message.SetVisible(true);
                     SetFocus(&message, true);
                 } else {
                     for (char i = 0; i < dot + 1; i++)
@@ -199,7 +161,7 @@ void VIWndConnect::OnDrawSelf()
             case 5:
                 final_delay = 60;
                 message.Setup(UI()->GetString(0x303), UI()->GetString(0x327), VIMESSAGEPROMPT_NONE, VIVect2I(window.middle), 400);
-                message.Show();
+                message.SetVisible(true);
                 SetFocus(&message, true);
                 connecting = 0;
                 starting = 0;
@@ -215,7 +177,7 @@ void VIWndConnect::OnDrawSelf()
         connecting = 1;
         BeginConnect();
         popup.Close(true);
-        int width = UI()->TextWidth(configs[selection].device);
+        int width = UI()->TextWidth(configs[selection].deviceName);
         if (width < 300)
             width = 300;
         popup.Init(UI(), VIVect2I(0, 0), VIVect2I(window.middle), width + 120, 4, 0);
@@ -234,7 +196,7 @@ int VIWndConnect::BringUpNetwork()
         connecting = 0;
         return -1;
     }
-    int result = ezNetCtlSetCombination("mc0:", combination.ifc);
+    int result = ezNetCtlSetCombination("mc0:", combination.name);
     if (result < 0) {
         if (result == -8) {
             McErr(this, VIVect2I(window.middle), 4);
@@ -244,23 +206,23 @@ int VIWndConnect::BringUpNetwork()
         char buffer[256];
         connecting = 0;
         starting = 0;
-        int width = UI()->TextWidth(configs[selection].device);
+        int width = UI()->TextWidth(configs[selection].deviceName);
         if (width < 300)
             width = 300;
         VIString::str8to16(text, 512, "\"");
-        VIString::strcat16(text, 512, configs[selection].device);
+        VIString::strcat16(text, 512, configs[selection].deviceName);
         VIString::strcat16(text, 512, "\"\n");
-        if (strstr(configs[selection].device, "SCE/Ethernet (Network Adaptor)") || strstr(configs[selection].device, "SCE/Modem (Network Adaptor)"))
+        if (strstr(configs[selection].deviceName, "SCE/Ethernet (Network Adaptor)") || strstr(configs[selection].deviceName, "SCE/Modem (Network Adaptor)"))
             VIString::snprintf16(text, 512, UI()->GetString(0x402));
         else
             VIString::strcat16(text, 512, UI()->GetString(0x30C));
         message.Setup(UI()->GetString(0x2FF), text, VIMESSAGEPROMPT_NONE, VIVect2I(window.middle), width + 80);
-        message.Show();
+        message.SetVisible(true);
         SetFocus(&message, true);
     } else {
         ezNetCnfProperties *properties = (ezNetCnfProperties *)__wrap_memalign(64, sizeof(ezNetCnfProperties));
         timeout = 180000;
-        if (ezNetCnfGetProperties("mc0:", combination.ifc, properties) == 0) {
+        if (ezNetCnfGetProperties("mc0:", combination.name, properties) == 0) {
             if (properties->phone[0][0] || properties->phone[1][0] || properties->phone[2][0])
                 timeout = 120000;
             else

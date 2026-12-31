@@ -1,22 +1,12 @@
-// VIGUIPageBuilder: BuildPageFromFile. The classes are partial.
+// VIGUIPageBuilder: BuildPageFromFile.
+#include "viguipagebuilder.h"
 #include "vifile.h"
 
 extern "C" {
-void *malloc(unsigned int size);
+void *malloc(__SIZE_TYPE__ size);
 void free(void *p);
 void *memset(void *p, int c, unsigned int size);
 }
-
-class VIGUIPage {
-public:
-    void SetName(const char *name);
-};
-
-class VIGUIPageBuilder {
-public:
-    VIGUIPage *BuildPageFromFile(const char *name);
-    VIGUIPage *BuildPageFromBuffer(const char *buffer, int size);
-};
 
 VIGUIPage *VIGUIPageBuilder::BuildPageFromFile(const char *name)
 {

@@ -1,18 +1,8 @@
-// Small accessors of srs/GenericAPI_GenericAPICore_2. The classes are partial: only the members these functions touch.
-
-class GenericAPI {
-public:
-
-    class GenericAPICore {
-    public:
-        void resumeProcessing();
-
-        char pad0[0x5C - 0x0];
-        int f5C;
-    };
-};
+// GenericAPI::GenericAPICore: goes on with the requests after suspendProcessing().
+#define GENERICAPICORE_GETTERS
+#include "service/genericapi_core.h"
 
 void GenericAPI::GenericAPICore::resumeProcessing()
 {
-    f5C = 0;
+    suspended = 0;
 }

@@ -1,20 +1,5 @@
 // srs/VIWndGenericRenderer.
-#include "vitimer.h"
-
-class VIGUIDialog {
-public:
-    void Hide();
-};
-
-class VIWndGenericRenderer {
-public:
-    void PopDialog();
-    void ResetTick();
-    char unknown0[0x38];
-    VIGUIDialog *dialog;
-    char unknown3C[0x750 - 0x3C];
-    long tick;
-};
+#include "viwndgenericrenderer.h"
 
 void VIWndGenericRenderer::PopDialog()
 {
@@ -24,5 +9,5 @@ void VIWndGenericRenderer::PopDialog()
 
 void VIWndGenericRenderer::ResetTick()
 {
-    tick = VITimer::GetTime();
+    tickStart = VITimer::GetTime();
 }

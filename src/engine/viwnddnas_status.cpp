@@ -1,16 +1,3 @@
-// VIWndDnas status.
-struct VIDnasStatus {
-    float v[4];
-};
-
-class VIWndDnas {
-public:
-    char pad0[0x480];
-    VIDnasStatus status;    // 0x480
-    VIDnasStatus Status();
-};
-
-VIDnasStatus VIWndDnas::Status()
-{
-    return status;
-}
+// VIWndDnas: the copies of its small inline members (Status and others).
+#pragma implementation "viwnddnas.h"
+#include "viwnddnas.h"

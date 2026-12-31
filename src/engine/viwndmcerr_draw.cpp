@@ -1,15 +1,7 @@
 // VIWndMcErr::OnDrawSelf.
+#include "viwndmcerr.h"
 
 extern "C" int scePrintf(const char *format, ...);
-
-class VIWndMcErr {
-public:
-    void OnDrawSelf();
-    void ProcessScreen(int a, int b, int c);
-
-    char pad0[0x19C];
-    int mScreen;
-};
 
 void VIWndMcErr::OnDrawSelf()
 {

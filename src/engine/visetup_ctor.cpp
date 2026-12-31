@@ -1,6 +1,12 @@
-// VISetup: the constructor. The classes are partial.
+// VISetup: the constructor. The classes of the renderer are partial.
 #define VIMATRIX44_CTOR
-#include "vimath.h"
+#include "viwndsplash.h"
+#include "viwndpatcher.h"
+#include "viwnddnas.h"
+#include "viwndeula.h"
+#include "viwndlegal.h"
+#include "viwindowmanager.h"
+#include "visounddevice.h"
 #include "vifader.h"
 #include "vidictionary.h"
 
@@ -38,81 +44,11 @@ public:
     VIFrustum frustum;          // 0x130
 };
 
-class VISoundDevice {
-public:
-    VISoundDevice();
-
-    int unknown0[1122];
-};
-
 class VIScene {
 public:
     VIScene();
 
     int unknown0[4844];
-};
-
-class VIFont {
-public:
-    VIFont();
-
-    int unknown0[4];
-};
-
-class VIUI {
-public:
-    VIUI();
-
-    int unknown0[22];
-};
-
-class VIPad {
-public:
-    VIPad();
-
-    int unknown0[67];
-};
-
-class VIWindowManager {
-public:
-    VIWindowManager();
-
-    int unknown0[33];
-};
-
-class VIWndSplash {
-public:
-    VIWndSplash();
-
-    int unknown0[2418];
-};
-
-class VIWndPatcher {
-public:
-    VIWndPatcher();
-
-    int unknown0[4780];
-};
-
-class VIWndDnas {
-public:
-    VIWndDnas();
-
-    int unknown0[834];
-};
-
-class VIWndEula {
-public:
-    VIWndEula();
-
-    int unknown0[2442];
-};
-
-class VIWndLegal {
-public:
-    VIWndLegal();
-
-    int unknown0[1];
 };
 
 class VISetup : public VIRaster {
@@ -122,13 +58,15 @@ public:
     VICollide collide;          // 0x04C60
     VICamera camera __attribute__((aligned(16)));   // 0x04E90
     VIDictionary dictionary;    // 0x05080
-    int unknown5094;            // VISoundDevice behind it starts at a multiple of 8
     VISoundDevice sound;        // 0x05098
-    VIScene scene;              // 0x06220
+    VIScene scene __attribute__((aligned(16)));     // 0x06220
     VIFont font;                // 0x0ADD0
     VIUI ui;                    // 0x0ADE0
     VIFader fader;              // 0x0AE38
     VIPad pad;                  // 0x0AE58
+    VIConsolePad now;           // 0x0AEB8
+    VIConsolePad before;        // 0x0AF0C
+    int unknownAF60;
     VIWindowManager windows;    // 0x0AF64
     VIWndSplash splash;         // 0x0AFE8
     VIWndPatcher patcher;       // 0x0D5B0

@@ -1,22 +1,6 @@
 // VIWndStationLogin: what its text field and the window of the error tell it. The classes are partial.
-#include "viuiwindow.h"
-
-class VIWndEdit : public VIWnd {
-public:
-    int unknown24[97];
-    unsigned short *text;       // 0x1A8
-};
-
-class VIWndStationLogin : public VIWnd {
-public:
-    void OnMessage(VIWnd *from, int message, int value, int extra);
-
-    char user[256];             // 0x024
-    char password[256];         // 0x124
-    VIWndEdit *edit;            // 0x224
-    VIUIWindow window;          // 0x228
-    int item;                   // 0x398
-};
+#pragma implementation "viwndstationlogin.h"
+#include "viwndstationlogin.h"
 
 void VIWndStationLogin::OnMessage(VIWnd *from, int message, int value, int extra)
 {
@@ -28,11 +12,11 @@ void VIWndStationLogin::OnMessage(VIWnd *from, int message, int value, int extra
         }
         break;
     case 259:
-        edit->Hide();
+        edit->SetVisible(false);
         SetFocus(this, true);
         switch (item) {
         case 0:
-            VIString::str16to8(user, sizeof(user), edit->text);
+            VIString::str16to8(login, sizeof(login), edit->text);
             break;
         case 1:
             VIString::str16to8(password, sizeof(password), edit->text);
@@ -40,7 +24,7 @@ void VIWndStationLogin::OnMessage(VIWnd *from, int message, int value, int extra
         }
         break;
     case 260:
-        edit->Hide();
+        edit->SetVisible(false);
         SetFocus(this, true);
         break;
     default:

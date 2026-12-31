@@ -1,76 +1,25 @@
 // VIGUIDialog destructor and Init.
+#pragma implementation "viguidialog.h"
+#include "vistation.h"
 
 extern "C" void *memset(void *s, int c, unsigned int n);
 
-class VIWndGenericRenderer;
-class VIUI;
-
-class VIWnd {
-public:
-    VIUI *GetAppPtr();
-};
-
-class VIVect2I {
-public:
-    int x;
-    int y;
-
-    VIVect2I() { x = 0; y = 0; }
-    VIVect2I(int ax, int ay) { x = ax; y = ay; }
-};
-
-class VIGUIPageLayout {
-public:
-    char pad0[0x64];
-    VIWnd *mRenderer;
-    char pad68[0x10];
-};
-
-class VIGUIPage : public VIGUIPageLayout {
-public:
-    virtual ~VIGUIPage();
-    int Init(VIWndGenericRenderer *renderer, int width, int height);
-};
-
-class VIUIWindow {
-public:
-    ~VIUIWindow();
-    void Free();
-    int Init(VIUI *ui, const VIVect2I &pos, const VIVect2I &size, int a, int b, int c);
-
-    char pad[0x170];
-} __attribute__((aligned(16)));
-
-class VIGUIDialog : public VIGUIPage {
-public:
-    virtual ~VIGUIDialog();
-    void Init(VIWndGenericRenderer *renderer, int width, int height);
-
-    VIUIWindow mWindow;
-    char mItems[0x800];
-    char pad9F0[0xDF0 - 0x9F0];
-    int fDF0;
-    int fDF4;
-    int fDF8;
-    int fDFC;
-};
-
 VIGUIDialog::~VIGUIDialog()
 {
-    mWindow.Free();
-    memset(mItems, 0, sizeof(mItems));
+    window.Free();
+    memset(text, 0, sizeof(text));
 }
 
 void VIGUIDialog::Init(VIWndGenericRenderer *renderer, int width, int height)
 {
     VIGUIPage::Init(renderer, width, height);
-    memset(mItems, 0, sizeof(mItems));
-    char *app = (char *)mRenderer->GetAppPtr();
-    if (app) {
-        fDF4 = 0;
-        fDF8 = 0;
-        fDFC = 0;
-        fDF0 = 0;
-        mWindow.Init((VIUI *)(app + 0xB3F0), VIVect2I(0, 0), VIVect2I(320, 200), 0x190, 0xB, 0);
+    memset(text, 0, sizeof(text));
+    VIStation *station = (VIStation *)this->renderer->GetAppPtr();
+    if (station) {
+        lines = 0;
+        scroll = 0;
+        unknownDFC = 0;
+        question = 0;
+        window.Init(&station->ui, VIVect2I(0, 0), VIVect2I(320, 200), 0x190, 0xB, 0);
     }
 }

@@ -1,19 +1,9 @@
-// VIWndGenericRenderer: what a button of the online menus does, and their keys. The classes are partial.
+// VIWndGenericRenderer: what a button of the online menus does, and their keys.
 // ActionOccured has to stand in front of OnKeyDown, as in retail: the compiler uses what it knows of it.
-#include "vicontainers.h"
-#include <string>
-#include "vicolor.h"
+#include "service/virealminterface.h"
+#include "vistation.h"
+#include "viguicombobox.h"
 #include "vitimer.h"
-typedef basic_string<char> String;
-typedef basic_string<unsigned short> WString;
-
-extern "C" {
-int strcmp(const char *a, const char *b);
-char *strstr(const char *s, const char *wanted);
-int sprintf(char *out, const char *format, ...);
-int atoi(const char *s);
-int printf(const char *format, ...);
-}
 
 const char *GetMonthCode(const char *month);
 int ValidateEmailAddress(const char *address);
@@ -26,159 +16,6 @@ enum VIGUIKey {
     VIGUIKEY_RIGHT = 137,
     VIGUIKEY_UP = 138,
     VIGUIKEY_DOWN = 139
-};
-
-class VIStringTable {
-public:
-    const unsigned short *GetString(int row, int column);
-
-    int unknown[4];
-};
-
-class VIUI : public VIStringTable {
-public:
-    const unsigned short *GetString(int row) { return VIStringTable::GetString(row, language); }
-
-    int unknown10[8];
-    int language;               // 0x30
-};
-
-class VIStation {
-public:
-    void End();
-    int DoEula();
-
-    int unknown0;
-    char name[64];              // 0x04
-};
-
-class VIWnd {
-public:
-    VIStation *GetAppPtr();
-
-    static VIUI *mUI;
-
-    int unknown0[9];
-};
-
-class VIWndEdit : public VIWnd {
-public:
-    void OnKeyDown(int key);
-
-    int unknown24[103];
-};
-
-class VIGUIObject {
-public:
-    int unknown0[37];
-    virtual ~VIGUIObject();     // vtable at 0x94
-};
-
-class VIGUIComboBox : public VIGUIObject {
-public:
-    virtual ~VIGUIComboBox();
-
-    int unknown98[30];
-    int selection;              // 0x110
-};
-
-class VIGUIPage {
-public:
-    const char *GetName();
-    const char *GetStringValue(const char *name);
-    void SetLabelTextColor(const char *name, VIColor32F color);
-    VIGUIObject *GetObjectByName(const char *name);
-
-    int unknown0[30];
-    virtual ~VIGUIPage();       // vtable at 0x78
-    virtual void OnKeyUp(int key);
-    virtual void OnKeyDown(int key);
-};
-
-class VIGUIDialog : public VIGUIPage {
-public:
-    int IsOpen();
-    void Lock();
-    void SetText(const unsigned short *text, bool flag);
-    void Show(const unsigned short *title, const char *action);
-};
-
-namespace RealmService {
-
-class MatchGameAttrs {
-public:
-    MatchGameAttrs();
-    ~MatchGameAttrs();
-
-    int unknown;
-};
-
-class RealmGatewayAPI {
-public:
-    int login(const unsigned short *name, const unsigned short *password, void *context);
-    int createAccount(const unsigned short *name, const unsigned short *password, const unsigned short *address, const unsigned short *birthday, void *context);
-    int getGame(const unsigned short *session, const unsigned short *name, void *context);
-    int getRules(const char *country, const char *language, void *context);
-    int logout(const unsigned short *session, void *context);
-    int matchGame(const unsigned short *session, short game, unsigned int version, unsigned int unknown, int count, const MatchGameAttrs &attrs,
-                  bool more, unsigned int most, unsigned int size, void *context);
-
-    int unknown0[2];
-};
-
-}
-
-class VIRealmInterface : public RealmService::RealmGatewayAPI {
-public:
-    const unsigned short *GetSessionId();
-    void clientLeaveGame();
-    void onLogin(unsigned int id, int result, const unsigned short *session, void *context);
-    void onUpdateGameData(unsigned int id, int result, void *context);
-    void onTouchSession(unsigned int id, int result, void *context);
-    void notifyGameDiscovered(const char *address, int port);
-    void onGetGame(int id, int result, const unsigned short *address, const unsigned short *name, int game, void *context);
-    int createPublicGame(int players, const unsigned short *session, short game, unsigned int a, unsigned int b, unsigned int c, const unsigned short *name,
-                         const RealmService::MatchGameAttrs &attrs, const unsigned short *password, void *context);
-    int createPrivateGame(int players, const unsigned short *session, const unsigned short *name, const unsigned short *password, void *context);
-    int startGame();
-    int cancelGame();
-    void SetGameCodeByIndex(int index);
-    void SetGameName(const char *name);
-    void SetGameDescription(const char *text);
-    void ShowGameDescription(int index);
-    void KickPlayer(int player);
-};
-
-class VIWndGenericRenderer : public VIWnd {
-public:
-    void OnKeyDown(int key);
-    void ActionOccured(const char *action);
-    void GoBack();
-    void AddPage(const char *name);
-    void DrawBackdrop(VIUI *ui, int a, const unsigned short *title, const unsigned short *text);
-    void SetPassword(const char *password);
-    int InitDone();
-    int Init();
-    void ParseConfigBuffer(const char *text);
-    void OnKeyUp(int key);
-    int BeginEdit(VIWnd *owner, const unsigned short *title, const unsigned short *text, int length, int secret);
-    char *WndEdit();
-    const unsigned short *EndEdit();
-    const char *GetValidMonth(const char *month);
-    bool ValidateString(VIGUIPage *page, const char *text, const char *const label, VIColor32F color);
-
-    VIWnd *child;               // 0x024
-    VIList<VIGUIPage *> pages;  // 0x028
-    VIGUIPage *page;            // 0x034
-    VIGUIDialog *dialog;        // 0x038
-    int unknown3C[335];
-    int busy;                   // 0x578
-    int unknown57C[3];
-    int creating;               // 0x588: an account
-    VIWnd *editOwner;           // 0x58C
-    VIWndEdit edit;             // 0x590
-    long tickStart;             // 0x750
-    VIRealmInterface realm;     // 0x758
 };
 
 extern long lastRefreshTime;
@@ -305,12 +142,12 @@ void VIWndGenericRenderer::ActionOccured(const char *action)
 {
     printf("ACTION OCCURED: %s\n", action);
     if (!page && !strcmp(action, "DisconnectConfirmed")) {
-        VIStation *station = GetAppPtr();
+        VIStation *station = (VIStation *)GetAppPtr();
         if (!station)
             return;
         printf("DISCONNECTING\n");
         station->End();
-        busy = 2;
+        returnCode = 2;
     }
     if (!action || !page)
         return;
@@ -322,12 +159,12 @@ void VIWndGenericRenderer::ActionOccured(const char *action)
         dialog->Show(mUI->GetString(1234), "DisconnectConfirmed");
         dialog->SetText(mUI->GetString(1212), false);
     } else if (!strcmp(action, "DisconnectConfirmed")) {
-        VIStation *station = GetAppPtr();
+        VIStation *station = (VIStation *)GetAppPtr();
         if (!station)
             return;
         printf("DISCONNECTING\n");
         station->End();
-        busy = 2;
+        returnCode = 2;
     }
 
     if (!strcmp(action, "SubmitStationLogin")) {
@@ -429,7 +266,7 @@ void VIWndGenericRenderer::ActionOccured(const char *action)
             return;
         }
         char text[2048];
-        sprintf(text, "%s [%s]", name, GetAppPtr()->name);
+        sprintf(text, "%s [%s]", name, ((VIStation *)GetAppPtr())->host);
         WString wideName = Widen(String(text)) + (unsigned short)0;
         RealmService::MatchGameAttrs attrs;
         realm.createPublicGame(players, realm.GetSessionId(), 2, 0, 9999, 9999, wideName.data(), attrs, 0, 0);
@@ -501,7 +338,7 @@ void VIWndGenericRenderer::ActionOccured(const char *action)
             realm.SetGameCodeByIndex(index);
         }
     } else if (!strcmp(action, "ShowTOS")) {
-        VIStation *station = GetAppPtr();
+        VIStation *station = (VIStation *)GetAppPtr();
         if (!station)
             return;
         station->DoEula();
@@ -529,7 +366,7 @@ void VIWndGenericRenderer::ActionOccured(const char *action)
 
 void VIWndGenericRenderer::OnKeyDown(int key)
 {
-    if (busy)
+    if (returnCode)
         return;
     if (key == 27)
         key = VIGUIKEY_TRIANGLE;

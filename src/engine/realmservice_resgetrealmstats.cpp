@@ -1,651 +1,351 @@
-// Small accessors of srs/RealmService_ResGetRealmStats. The classes are partial: only the members these functions touch.
+// RealmService: what the game may ask of the answers. Retail expands these where it uses them (realmgatewayapicore.cpp); these are its copies.
+#include "service/realmgateway_core.h"
 
-class RealmService {
-public:
+namespace RealmService {
 
-    class ResGetEncryptionKey {
-    public:
-        const char *getEncryptionKey() const;
-
-        char pad0[0x20 - 0x0];
-        char f20;
-    };
-
-    class ResGetServerAddress {
-    public:
-        const char *getServerAddress() const;
-        int getServerPort() const;
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x24 - 0x21];
-        int f24;
-    };
-
-    class ResConsumeKey {
-    public:
-        char *getSessionID();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-    };
-
-    class ResCreateAccount {
-    public:
-        char *getSessionID();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-    };
-
-    class ResCreateAvatar {
-    public:
-        char *getFriendList();
-        char *getFriendListPtrs();
-        char *getOnlineFriendList();
-        char *getOnlineFriendListPtrs();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x2C - 0x21];
-        char f2C;
-        char pad2D[0x38 - 0x2D];
-        char f38;
-        char pad39[0x44 - 0x39];
-        char f44;
-    };
-
-    class ResCreatePrivateGame {
-    public:
-        const char *getDiscoveryHost() const;
-        int getDiscoveryPort() const;
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x24 - 0x21];
-        int f24;
-    };
-
-    class ResCreatePrivateRoom {
-    public:
-        char *getRoomName();
-        char *getRoomBanner();
-        char *getMemberList();
-        char *getMemberListPtrs();
-        char *getModeratorList();
-        char *getModeratorListPtrs();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x24 - 0x21];
-        char f24;
-        char pad25[0x28 - 0x25];
-        char f28;
-        char pad29[0x34 - 0x29];
-        char f34;
-        char pad35[0x40 - 0x35];
-        char f40;
-        char pad41[0x4C - 0x41];
-        char f4C;
-    };
-
-    class ResCreatePublicGame {
-    public:
-        const char *getDiscoveryHost() const;
-        int getDiscoveryPort() const;
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x24 - 0x21];
-        int f24;
-    };
-
-    class ResDoClientDiscovery {
-    public:
-        const char *getDiscoveryHost() const;
-        int getDiscoveryPort() const;
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x24 - 0x21];
-        int f24;
-    };
-
-    class ResEnterRoom {
-    public:
-        char *getRoomName();
-        char *getRoomBanner();
-        char *getMemberList();
-        char *getMemberListPtrs();
-        char *getModeratorList();
-        char *getModeratorListPtrs();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x24 - 0x21];
-        char f24;
-        char pad25[0x28 - 0x25];
-        char f28;
-        char pad29[0x34 - 0x29];
-        char f34;
-        char pad35[0x40 - 0x35];
-        char f40;
-        char pad41[0x4C - 0x41];
-        char f4C;
-    };
-
-    class ResGetGame {
-    public:
-        char *getGameLocation();
-        char *getGameOwnerName();
-        int getMatchGameID();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x24 - 0x21];
-        char f24;
-        char pad25[0x28 - 0x25];
-        int f28;
-    };
-
-    class ResGetPublicRooms {
-    public:
-        char *getRoomNames();
-        char *getRoomNamesPtrs();
-        char *getRoomBanners();
-        char *getRoomBannersPtrs();
-        char *getRoomCurSizes();
-        char *getRoomMaxSizes();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x2C - 0x21];
-        char f2C;
-        char pad2D[0x38 - 0x2D];
-        char f38;
-        char pad39[0x44 - 0x39];
-        char f44;
-        char pad45[0x54 - 0x45];
-        char f54;
-        char pad55[0x64 - 0x55];
-        char f64;
-    };
-
-    class ResGetRealmStats {
-    public:
-        int getUsersLoggedInGame();
-        int getUsersLoggedInRealm();
-        int getGamesRunningGame();
-        int getGamesRunningRealm();
-        int getUsersPlayingGame();
-        int getUsersPlayingRealm();
-        int getUnmatchedGamesGame();
-        int getUnmatchedGamesRealm();
-
-        char pad0[0x20 - 0x0];
-        int f20;
-        int f24;
-        int f28;
-        int f2C;
-        int f30;
-        int f34;
-        int f38;
-        int f3C;
-    };
-
-    class ResGetRealmTime {
-    public:
-        int getCurRealmTime();
-
-        char pad0[0x20 - 0x0];
-        int f20;
-    };
-
-    class ResGetRoom {
-    public:
-        char *getRoomName();
-        char *getRoomBanner();
-        char *getMemberList();
-        char *getMemberListPtrs();
-        char *getModeratorList();
-        char *getModeratorListPtrs();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x24 - 0x21];
-        char f24;
-        char pad25[0x28 - 0x25];
-        char f28;
-        char pad29[0x34 - 0x29];
-        char f34;
-        char pad35[0x40 - 0x35];
-        char f40;
-        char pad41[0x4C - 0x41];
-        char f4C;
-    };
-
-    class ResGetUserInfo {
-    public:
-        int getStationID();
-        int getRealmID();
-        int getOnline();
-        int getInGame();
-        char *getChatRoom();
-
-        char pad0[0x20 - 0x0];
-        int f20;
-        int f24;
-        int f28;
-        int f2C;
-        char f30;
-    };
-
-    class ResGetUserStats {
-    public:
-        char *getOverallStats();
-        char *getStatsByGameType();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x58 - 0x21];
-        char f58;
-    };
-
-    class ResLogin {
-    public:
-        char *getSessionID();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-    };
-
-    class ResMatchGame {
-    public:
-        char *getGameLocations();
-        char *getGameLocationsPtrs();
-        char *getGameNames();
-        char *getGameNamesPtrs();
-        char *getGameOwnerNames();
-        char *getGameOwnerNamesPtrs();
-        char *getMatchGameIDs();
-        char *getGameBlobs();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-        char pad21[0x2C - 0x21];
-        char f2C;
-        char pad2D[0x38 - 0x2D];
-        char f38;
-        char pad39[0x44 - 0x39];
-        char f44;
-        char pad45[0x50 - 0x45];
-        char f50;
-        char pad51[0x5C - 0x51];
-        char f5C;
-        char pad5D[0x68 - 0x5D];
-        char f68;
-        char pad69[0x74 - 0x69];
-        char f74;
-    };
-
-    class ResStartGame {
-    public:
-        int getGameID();
-
-        char pad0[0x20 - 0x0];
-        int f20;
-    };
-
-    class ResGetRules {
-    public:
-        char *getRules();
-
-        char pad0[0x20 - 0x0];
-        char f20;
-    };
-};
-
-const char *RealmService::ResGetEncryptionKey::getEncryptionKey() const
+const String& ResGetEncryptionKey::getEncryptionKey() const
 {
-    return &f20;
+    return key;
 }
 
-const char *RealmService::ResGetServerAddress::getServerAddress() const
+const String& ResGetServerAddress::getServerAddress() const
 {
-    return &f20;
+    return host;
 }
 
-int RealmService::ResGetServerAddress::getServerPort() const
+int ResGetServerAddress::getServerPort() const
 {
-    return f24;
+    return port;
 }
 
-char *RealmService::ResConsumeKey::getSessionID()
+WString& ResConsumeKey::getSessionID()
 {
-    return &f20;
+    return text;
 }
 
-char *RealmService::ResCreateAccount::getSessionID()
+WString& ResCreateAccount::getSessionID()
 {
-    return &f20;
+    return text;
 }
 
-char *RealmService::ResCreateAvatar::getFriendList()
+Names& ResCreateAvatar::getFriendList()
 {
-    return &f20;
+    return first;
 }
 
-char *RealmService::ResCreateAvatar::getFriendListPtrs()
+NamePointers& ResCreateAvatar::getFriendListPtrs()
 {
-    return &f2C;
+    return firstPointers;
 }
 
-char *RealmService::ResCreateAvatar::getOnlineFriendList()
+Names& ResCreateAvatar::getOnlineFriendList()
 {
-    return &f38;
+    return second;
 }
 
-char *RealmService::ResCreateAvatar::getOnlineFriendListPtrs()
+NamePointers& ResCreateAvatar::getOnlineFriendListPtrs()
 {
-    return &f44;
+    return secondPointers;
 }
 
-const char *RealmService::ResCreatePrivateGame::getDiscoveryHost() const
+const String& ResCreatePrivateGame::getDiscoveryHost() const
 {
-    return &f20;
+    return host;
 }
 
-int RealmService::ResCreatePrivateGame::getDiscoveryPort() const
+int ResCreatePrivateGame::getDiscoveryPort() const
 {
-    return f24;
+    return port;
 }
 
-char *RealmService::ResCreatePrivateRoom::getRoomName()
+WString& ResCreatePrivateRoom::getRoomName()
 {
-    return &f20;
+    return name;
 }
 
-char *RealmService::ResCreatePrivateRoom::getRoomBanner()
+WString& ResCreatePrivateRoom::getRoomBanner()
 {
-    return &f24;
+    return banner;
 }
 
-char *RealmService::ResCreatePrivateRoom::getMemberList()
+Names& ResCreatePrivateRoom::getMemberList()
 {
-    return &f28;
+    return first;
 }
 
-char *RealmService::ResCreatePrivateRoom::getMemberListPtrs()
+NamePointers& ResCreatePrivateRoom::getMemberListPtrs()
 {
-    return &f34;
+    return firstPointers;
 }
 
-char *RealmService::ResCreatePrivateRoom::getModeratorList()
+Names& ResCreatePrivateRoom::getModeratorList()
 {
-    return &f40;
+    return second;
 }
 
-char *RealmService::ResCreatePrivateRoom::getModeratorListPtrs()
+NamePointers& ResCreatePrivateRoom::getModeratorListPtrs()
 {
-    return &f4C;
+    return secondPointers;
 }
 
-const char *RealmService::ResCreatePublicGame::getDiscoveryHost() const
+const String& ResCreatePublicGame::getDiscoveryHost() const
 {
-    return &f20;
+    return host;
 }
 
-int RealmService::ResCreatePublicGame::getDiscoveryPort() const
+int ResCreatePublicGame::getDiscoveryPort() const
 {
-    return f24;
+    return port;
 }
 
-const char *RealmService::ResDoClientDiscovery::getDiscoveryHost() const
+const String& ResDoClientDiscovery::getDiscoveryHost() const
 {
-    return &f20;
+    return host;
 }
 
-int RealmService::ResDoClientDiscovery::getDiscoveryPort() const
+int ResDoClientDiscovery::getDiscoveryPort() const
 {
-    return f24;
+    return port;
 }
 
-char *RealmService::ResEnterRoom::getRoomName()
+WString& ResEnterRoom::getRoomName()
 {
-    return &f20;
+    return name;
 }
 
-char *RealmService::ResEnterRoom::getRoomBanner()
+WString& ResEnterRoom::getRoomBanner()
 {
-    return &f24;
+    return banner;
 }
 
-char *RealmService::ResEnterRoom::getMemberList()
+Names& ResEnterRoom::getMemberList()
 {
-    return &f28;
+    return first;
 }
 
-char *RealmService::ResEnterRoom::getMemberListPtrs()
+NamePointers& ResEnterRoom::getMemberListPtrs()
 {
-    return &f34;
+    return firstPointers;
 }
 
-char *RealmService::ResEnterRoom::getModeratorList()
+Names& ResEnterRoom::getModeratorList()
 {
-    return &f40;
+    return second;
 }
 
-char *RealmService::ResEnterRoom::getModeratorListPtrs()
+NamePointers& ResEnterRoom::getModeratorListPtrs()
 {
-    return &f4C;
+    return secondPointers;
 }
 
-char *RealmService::ResGetGame::getGameLocation()
+WString& ResGetGame::getGameLocation()
 {
-    return &f20;
+    return name;
 }
 
-char *RealmService::ResGetGame::getGameOwnerName()
+WString& ResGetGame::getGameOwnerName()
 {
-    return &f24;
+    return address;
 }
 
-int RealmService::ResGetGame::getMatchGameID()
+int ResGetGame::getMatchGameID()
 {
-    return f28;
+    return port;
 }
 
-char *RealmService::ResGetPublicRooms::getRoomNames()
+Names& ResGetPublicRooms::getRoomNames()
 {
-    return &f20;
+    return first;
 }
 
-char *RealmService::ResGetPublicRooms::getRoomNamesPtrs()
+NamePointers& ResGetPublicRooms::getRoomNamesPtrs()
 {
-    return &f2C;
+    return firstPointers;
 }
 
-char *RealmService::ResGetPublicRooms::getRoomBanners()
+Names& ResGetPublicRooms::getRoomBanners()
 {
-    return &f38;
+    return second;
 }
 
-char *RealmService::ResGetPublicRooms::getRoomBannersPtrs()
+NamePointers& ResGetPublicRooms::getRoomBannersPtrs()
 {
-    return &f44;
+    return secondPointers;
 }
 
-char *RealmService::ResGetPublicRooms::getRoomCurSizes()
+vector<unsigned int>& ResGetPublicRooms::getRoomCurSizes()
 {
-    return &f54;
+    return third.values;
 }
 
-char *RealmService::ResGetPublicRooms::getRoomMaxSizes()
+vector<unsigned int>& ResGetPublicRooms::getRoomMaxSizes()
 {
-    return &f64;
+    return fourth.values;
 }
 
-int RealmService::ResGetRealmStats::getUsersLoggedInGame()
+unsigned int ResGetRealmStats::getUsersLoggedInGame()
 {
     return f20;
 }
 
-int RealmService::ResGetRealmStats::getUsersLoggedInRealm()
+unsigned int ResGetRealmStats::getUsersLoggedInRealm()
 {
     return f24;
 }
 
-int RealmService::ResGetRealmStats::getGamesRunningGame()
+unsigned int ResGetRealmStats::getGamesRunningGame()
 {
     return f28;
 }
 
-int RealmService::ResGetRealmStats::getGamesRunningRealm()
+unsigned int ResGetRealmStats::getGamesRunningRealm()
 {
     return f2C;
 }
 
-int RealmService::ResGetRealmStats::getUsersPlayingGame()
+unsigned int ResGetRealmStats::getUsersPlayingGame()
 {
     return f30;
 }
 
-int RealmService::ResGetRealmStats::getUsersPlayingRealm()
+unsigned int ResGetRealmStats::getUsersPlayingRealm()
 {
     return f34;
 }
 
-int RealmService::ResGetRealmStats::getUnmatchedGamesGame()
+unsigned int ResGetRealmStats::getUnmatchedGamesGame()
 {
     return f38;
 }
 
-int RealmService::ResGetRealmStats::getUnmatchedGamesRealm()
+unsigned int ResGetRealmStats::getUnmatchedGamesRealm()
 {
     return f3C;
 }
 
-int RealmService::ResGetRealmTime::getCurRealmTime()
+unsigned int ResGetRealmTime::getCurRealmTime()
+{
+    return now;
+}
+
+WString& ResGetRoom::getRoomName()
+{
+    return name;
+}
+
+WString& ResGetRoom::getRoomBanner()
+{
+    return banner;
+}
+
+Names& ResGetRoom::getMemberList()
+{
+    return first;
+}
+
+NamePointers& ResGetRoom::getMemberListPtrs()
+{
+    return firstPointers;
+}
+
+Names& ResGetRoom::getModeratorList()
+{
+    return second;
+}
+
+NamePointers& ResGetRoom::getModeratorListPtrs()
+{
+    return secondPointers;
+}
+
+int ResGetUserInfo::getStationID()
 {
     return f20;
 }
 
-char *RealmService::ResGetRoom::getRoomName()
-{
-    return &f20;
-}
-
-char *RealmService::ResGetRoom::getRoomBanner()
-{
-    return &f24;
-}
-
-char *RealmService::ResGetRoom::getMemberList()
-{
-    return &f28;
-}
-
-char *RealmService::ResGetRoom::getMemberListPtrs()
-{
-    return &f34;
-}
-
-char *RealmService::ResGetRoom::getModeratorList()
-{
-    return &f40;
-}
-
-char *RealmService::ResGetRoom::getModeratorListPtrs()
-{
-    return &f4C;
-}
-
-int RealmService::ResGetUserInfo::getStationID()
-{
-    return f20;
-}
-
-int RealmService::ResGetUserInfo::getRealmID()
+int ResGetUserInfo::getRealmID()
 {
     return f24;
 }
 
-int RealmService::ResGetUserInfo::getOnline()
+bool ResGetUserInfo::getOnline()
 {
     return f28;
 }
 
-int RealmService::ResGetUserInfo::getInGame()
+bool ResGetUserInfo::getInGame()
 {
     return f2C;
 }
 
-char *RealmService::ResGetUserInfo::getChatRoom()
+WString& ResGetUserInfo::getChatRoom()
 {
-    return &f30;
+    return text;
 }
 
-char *RealmService::ResGetUserStats::getOverallStats()
+UserStats& ResGetUserStats::getOverallStats()
 {
-    return &f20;
+    return own;
 }
 
-char *RealmService::ResGetUserStats::getStatsByGameType()
+vector<UserStats>& ResGetUserStats::getStatsByGameType()
 {
-    return &f58;
+    return others.values;
 }
 
-char *RealmService::ResLogin::getSessionID()
+WString& ResLogin::getSessionID()
 {
-    return &f20;
+    return text;
 }
 
-char *RealmService::ResMatchGame::getGameLocations()
+Names& ResMatchGame::getGameLocations()
 {
-    return &f20;
+    return first;
 }
 
-char *RealmService::ResMatchGame::getGameLocationsPtrs()
+NamePointers& ResMatchGame::getGameLocationsPtrs()
 {
-    return &f2C;
+    return firstPointers;
 }
 
-char *RealmService::ResMatchGame::getGameNames()
+Names& ResMatchGame::getGameNames()
 {
-    return &f38;
+    return second;
 }
 
-char *RealmService::ResMatchGame::getGameNamesPtrs()
+NamePointers& ResMatchGame::getGameNamesPtrs()
 {
-    return &f44;
+    return secondPointers;
 }
 
-char *RealmService::ResMatchGame::getGameOwnerNames()
+Names& ResMatchGame::getGameOwnerNames()
 {
-    return &f50;
+    return third;
 }
 
-char *RealmService::ResMatchGame::getGameOwnerNamesPtrs()
+NamePointers& ResMatchGame::getGameOwnerNamesPtrs()
 {
-    return &f5C;
+    return thirdPointers;
 }
 
-char *RealmService::ResMatchGame::getMatchGameIDs()
+vector<int>& ResMatchGame::getMatchGameIDs()
 {
-    return &f68;
+    return numbers;
 }
 
-char *RealmService::ResMatchGame::getGameBlobs()
+vector<Blob>& ResMatchGame::getGameBlobs()
 {
-    return &f74;
+    return data;
 }
 
-int RealmService::ResStartGame::getGameID()
+unsigned int ResStartGame::getGameID()
 {
-    return f20;
+    return game;
 }
 
-char *RealmService::ResGetRules::getRules()
+WString& ResGetRules::getRules()
 {
-    return &f20;
+    return text;
+}
+
 }

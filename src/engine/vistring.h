@@ -25,6 +25,10 @@ public:
     int Concat(const char *s);
     int Concat(char c);
     int operator<(const VIString &s) const;
+    VIString operator=(const VIString &s);
+    VIString operator+(const VIString &s);
+    VIString operator+(const char *s);
+    VIString operator+(char c);
 
     static void snprintf(char *dst, int n, const char *fmt, ...);
     static void snprintf16(unsigned short *dst, int n, const char *fmt, ...);
@@ -55,6 +59,84 @@ public:
     static unsigned short *strcpy16(unsigned short *dst, unsigned int n, const unsigned short *src);
     static unsigned short *strncpy16(unsigned short *dst, unsigned int n, const unsigned short *src, int count);
 };
+
+#ifdef VISTRING_INLINE          // vistringplus.cpp, vistringassign.cpp: retail expands them there
+extern "C" {
+char *strcpy(char *, const char *);
+char *strcat(char *, const char *);
+unsigned int strlen(const char *);
+}
+
+inline int VIString::Init(const VIString &s)
+{
+    len = 0;
+    cap = s.cap;
+    if (Allocate() < 0)
+        return -1;
+    if (s.buf) {
+        strcpy(buf, s.buf);
+        len = s.len;
+    }
+    return 0;
+}
+
+inline int VIString::Concat(const VIString &s)
+{
+    int n = len + s.len + 1;
+    if (cap < n) {
+        cap = n;
+        if (Allocate() < 0)
+            return -1;
+    }
+    if (s.buf) {
+        strcat(buf + len, s.buf);
+        len += s.len;
+    }
+    return 0;
+}
+
+inline int VIString::Concat(const char *s)
+{
+    int n = strlen(s);
+    int total = len + n + 1;
+    if (cap < total) {
+        cap = total;
+        if (Allocate() < 0)
+            return -1;
+    }
+    if (s) {
+        strcpy(buf + len, s);
+        len += n;
+    }
+    return 0;
+}
+
+inline int VIString::Concat(char c)
+{
+    int n = len + 2;
+    if (cap < n) {
+        cap = n;
+        if (Allocate() < 0)
+            return -1;
+    }
+    buf[len] = c;
+    buf[++len] = 0;
+    return 0;
+}
+
+inline VIString::VIString(const VIString &s)
+{
+    len = 0;
+    cap = 0;
+    buf = 0;
+    Init(s);
+}
+
+inline VIString::~VIString()
+{
+    Deallocate();
+}
+#endif
 
 int StringIncludes(const char *s, char c);
 

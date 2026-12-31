@@ -1,11 +1,5 @@
-// Small accessors of srs/VIWndLegal. The classes are partial: only the members these functions touch.
-
-class VIWndLegal {
-public:
-    int Init();
-    void Free();
-    void OnKeyUp(int a0);
-};
+// Small accessors of srs/VIWndLegal.
+#include "viwndlegal.h"
 
 int VIWndLegal::Init()
 {

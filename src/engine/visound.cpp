@@ -1,30 +1,21 @@
-// Small accessors of srs/VISound. The classes are partial: only the members these functions touch.
-
-class VISound {
-public:
-    VISound *AsWave();
-    VISound *AsXm();
-    int Type() const;
-
-    char pad0[0x8 - 0x0];
-    int f8;
-};
+// Small members of srs/VISound.
+#include "visounddevice.h"
 
 int VISound::Type() const
 {
-    return f8;
+    return type;
 }
 
-VISound *VISound::AsWave()
+VIWave *VISound::AsWave()
 {
-    if (f8)
+    if (type != WAVE)
         return 0;
-    return this;
+    return (VIWave *)this;
 }
 
-VISound *VISound::AsXm()
+VIXm *VISound::AsXm()
 {
-    if (f8 != 1)
+    if (type != XM)
         return 0;
-    return this;
+    return (VIXm *)this;
 }

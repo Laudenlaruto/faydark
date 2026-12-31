@@ -1,66 +1,12 @@
-// VIWndEdit: its text, getting the focus, and the keys. The class is partial.
+// VIWndEdit: its text, getting the focus, and the keys.
+#define VIWNDEDIT_INLINE_SOUND
+#include "viwndedit.h"
 #include "viuiwindow.h"
-#include "vitimer.h"
 
 extern "C" void *memmove(void *to, const void *from, unsigned int size);
 
 extern int sCompactKeyboard;
 extern signed char sKeyMap[6][11];
-
-class VIWndEdit : public VIWnd {
-public:
-    struct Line {
-        int start;
-        short length;           // 0x04
-        short newline;          // 0x06
-    };
-
-    virtual ~VIWndEdit();
-    virtual void OnKeyDown(int key);
-    virtual void OnMessage(VIWnd *wnd, int message, int a, int b);
-
-    void SetMaxTextLen(int length);
-    int Backspace();
-    int Insert(unsigned short c);
-    int CaretOffset();
-    bool SetCaretOffset(int offset);
-    void ResetBlink() { blinkTime = VITimer::GetTime(); }
-    bool MoveCaretUp();
-    bool MoveCaretDown();
-    void MoveCursor(int x, int y);
-    void PlayActionSound(bool ok) { UI()->SoundPlay(ok ? VIUISOUND_KEY : VIUISOUND_NO); }
-
-    int id;                     // 0x024
-    int value;                  // 0x028
-    int upper;                  // 0x02C
-    int shifted;                // 0x030
-    int capsLock;               // 0x034
-    int unknown38[68];
-    VIVect2I cursor;            // 0x148: on the keyboard that is drawn
-    VIVect2I oldCursor;         // 0x150
-    VIVect2I struck;            // 0x158
-    float struckLight;          // 0x160
-    float cursorLight;          // 0x164
-    float fade;                 // 0x168
-    float blink;                // 0x16C
-    int blinkOn;                // 0x170
-    long keyTime;               // 0x178
-    int pressed;                // 0x180
-    float repeatDelay;          // 0x184
-    int displayRows;            // 0x188
-    int unknown18C;
-    int f190;
-    int caret;                  // 0x194
-    int selection;              // 0x198
-    int f19C;
-    long blinkTime;             // 0x1A0
-    unsigned short *text;       // 0x1A8
-    int maxLength;              // 0x1AC
-    Line *lines;                // 0x1B0
-    int lineCount;              // 0x1B4
-    int multiline;              // 0x1B8
-    int spaces;                 // 0x1BC: whether they are allowed
-};
 
 void VIWndEdit::SetMaxTextLen(int length)
 {
@@ -80,7 +26,7 @@ void VIWndEdit::SetMaxTextLen(int length)
         line[i].newline = 0;
     }
     lineCount = 0;
-    f190 = 0;
+    topRow = 0;
     SetCaretOffset(0);
 }
 
@@ -180,11 +126,11 @@ void VIWndEdit::OnKeyDown(int key)
         if (multiline) {
             PlayActionSound(Insert('\n'));
         } else {
-            parent->OnMessage(this, 0x103, id, value);
+            parent->OnMessage(this, 0x103, param1, param2);
         }
         break;
     case 4:
-        parent->OnMessage(this, 0x103, id, value);
+        parent->OnMessage(this, 0x103, param1, param2);
         break;
     case 17:
         ResetBlink();
@@ -246,7 +192,7 @@ void VIWndEdit::OnKeyDown(int key)
         break;
     case 143:
         ui->SoundPlay(VIUISOUND_KEY);
-        parent->OnMessage(this, 0x103, id, value);
+        parent->OnMessage(this, 0x103, param1, param2);
         break;
     case 132:
         if (sCompactKeyboard)
@@ -287,7 +233,7 @@ void VIWndEdit::OnKeyDown(int key)
             break;
         case 5:
             ui->SoundPlay(VIUISOUND_KEY);
-            parent->OnMessage(this, 0x103, id, value);
+            parent->OnMessage(this, 0x103, param1, param2);
             break;
         case 6:
             PlayActionSound(Insert('\n'));

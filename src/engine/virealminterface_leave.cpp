@@ -1,15 +1,8 @@
 // VIRealmInterface: the client left the game.
-class VIRealmInterface {
-public:
-    void Reset();
-    void clientLeaveGame();
-
-    char pad0[0xD8C];
-    int inGame;         // 0xD8C
-};
+#include "service/virealminterface.h"
 
 void VIRealmInterface::clientLeaveGame()
 {
-    inGame = 0;
+    state = REALM_IDLE;
     Reset();
 }

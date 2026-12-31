@@ -1,11 +1,6 @@
 // VIUI: frames made of four corners and four edges, and the studs on their edges. The classes are partial.
+#include "viui.h"
 #include "viuiwindow.h"
-
-struct VIUITexture {
-    int unknown0[4];
-    int width;                  // 0x10
-    int height;                 // 0x14
-};
 
 VIUITexture *GetUITexture(VIUITexId id);
 
@@ -27,22 +22,22 @@ int VIUI::BlitFrame(VIVect2I at, const VIVect2I size, VIUIFrameParam frame, VIAl
     VIUITexture *leftBottom = GetUITexture(frame.leftBottom.texture);
     if (!leftTop || !rightTop || !rightBottom || !leftBottom)
         return -1;
-    BlitHorz(begin + VIVect2I(left ? leftTop->width : 0, 0), frame.top.texture,
-             left ? size.x - leftTop->width - rightTop->width : size.x - rightTop->width, mode, alpha, frame.top.flags);
-    BlitHorz(VIVect2I(left ? begin.x + leftBottom->width : begin.x, end.y - leftBottom->height), frame.bottom.texture,
-             left ? size.x - leftBottom->width - rightBottom->width : size.x - rightBottom->width, mode, alpha,
+    BlitHorz(begin + VIVect2I(left ? leftTop->size.x : 0, 0), frame.top.texture,
+             left ? size.x - leftTop->size.x - rightTop->size.x : size.x - rightTop->size.x, mode, alpha, frame.top.flags);
+    BlitHorz(VIVect2I(left ? begin.x + leftBottom->size.x : begin.x, end.y - leftBottom->size.y), frame.bottom.texture,
+             left ? size.x - leftBottom->size.x - rightBottom->size.x : size.x - rightBottom->size.x, mode, alpha,
              frame.bottom.flags);
     if (left)
-        BlitVert(begin + VIVect2I(0, leftTop->height), frame.left.texture, size.y - leftTop->height - leftBottom->height, mode,
+        BlitVert(begin + VIVect2I(0, leftTop->size.y), frame.left.texture, size.y - leftTop->size.y - leftBottom->size.y, mode,
                  alpha, frame.left.flags);
-    BlitVert(VIVect2I(end.x - rightTop->width, begin.y + rightTop->height), frame.right.texture,
-             size.y - rightTop->height - rightBottom->height, mode, alpha, frame.right.flags);
+    BlitVert(VIVect2I(end.x - rightTop->size.x, begin.y + rightTop->size.y), frame.right.texture,
+             size.y - rightTop->size.y - rightBottom->size.y, mode, alpha, frame.right.flags);
     if (left)
         BlitEx(frame.leftTop.texture, begin, mode, alpha, frame.leftTop.flags);
-    BlitEx(frame.rightTop.texture, VIVect2I(end.x - rightTop->width, begin.y), mode, alpha, frame.rightTop.flags);
+    BlitEx(frame.rightTop.texture, VIVect2I(end.x - rightTop->size.x, begin.y), mode, alpha, frame.rightTop.flags);
     if (left)
-        BlitEx(frame.leftBottom.texture, VIVect2I(begin.x, end.y - leftBottom->height), mode, alpha, frame.leftBottom.flags);
-    BlitEx(frame.rightBottom.texture, VIVect2I(end.x - rightBottom->width, end.y - rightBottom->height), mode, alpha,
+        BlitEx(frame.leftBottom.texture, VIVect2I(begin.x, end.y - leftBottom->size.y), mode, alpha, frame.leftBottom.flags);
+    BlitEx(frame.rightBottom.texture, VIVect2I(end.x - rightBottom->size.x, end.y - rightBottom->size.y), mode, alpha,
            frame.rightBottom.flags);
     return 0;
 }
@@ -58,7 +53,7 @@ int VIUI::BlitStuddedFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIU
     VIUITexture *texture = GetUITexture(studs.top.texture);
     if (!texture)
         return -1;
-    int step = size.x / (columns + 1) - texture->width / 2;
+    int step = size.x / (columns + 1) - texture->size.x / 2;
     for (i = columns; i > 0; i--) {
         stud.x += step;
         BlitEx(studs.top.texture, stud, mode, alpha, studs.top.flags);
@@ -67,8 +62,8 @@ int VIUI::BlitStuddedFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIU
     texture = GetUITexture(studs.bottom.texture);
     if (!texture)
         return -1;
-    stud.y += size.y - texture->height;
-    step = size.x / (columns + 1) - texture->width / 2;
+    stud.y += size.y - texture->size.y;
+    step = size.x / (columns + 1) - texture->size.x / 2;
     for (i = columns; i > 0; i--) {
         stud.x += step;
         BlitEx(studs.bottom.texture, stud, mode, alpha, studs.bottom.flags);
@@ -78,7 +73,7 @@ int VIUI::BlitStuddedFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIU
         texture = GetUITexture(studs.left.texture);
         if (!texture)
             return -1;
-        step = size.y / (rows + 1) - texture->height / 2;
+        step = size.y / (rows + 1) - texture->size.y / 2;
         for (i = rows; i > 0; i--) {
             stud.y += step;
             BlitEx(studs.left.texture, stud, mode, alpha, studs.left.flags);
@@ -88,8 +83,8 @@ int VIUI::BlitStuddedFrame(VIVect2I at, VIVect2I size, VIUIFrameParam frame, VIU
     texture = GetUITexture(studs.right.texture);
     if (!texture)
         return -1;
-    stud.x += size.x - texture->width;
-    step = size.y / (rows + 1) - texture->height / 2;
+    stud.x += size.x - texture->size.x;
+    step = size.y / (rows + 1) - texture->size.y / 2;
     for (i = rows; i > 0; i--) {
         stud.y += step;
         BlitEx(studs.right.texture, stud, mode, alpha, studs.right.flags);

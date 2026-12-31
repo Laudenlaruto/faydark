@@ -1,45 +1,8 @@
 // VIWndMessage, VIWndReadMessage and VIWndStationLogin destructors.
-
-class __attribute__((aligned(8))) VIUIWindow {
-public:
-    ~VIUIWindow();
-
-    char pad[0x200];
-};
-
-class VIWndLayout {
-public:
-    char pad0[0x20];
-};
-
-class VIWnd : public VIWndLayout {
-public:
-    virtual ~VIWnd();
-
-};
-
-class VIWndMessage : public VIWnd {
-public:
-    virtual ~VIWndMessage();
-
-    VIUIWindow mWindow;
-};
-
-class VIWndReadMessage : public VIWnd {
-public:
-    virtual ~VIWndReadMessage();
-    void Clear();
-
-    VIUIWindow mWindow;
-};
-
-class VIWndStationLogin : public VIWnd {
-public:
-    virtual ~VIWndStationLogin();
-
-    char pad28[0x200];
-    VIUIWindow mWindow;
-};
+#pragma implementation "viwndmessage.h"
+#pragma implementation "viwndstationlogin.h"
+#include "viwndmessage.h"
+#include "viwndstationlogin.h"
 
 VIWndMessage::~VIWndMessage()
 {

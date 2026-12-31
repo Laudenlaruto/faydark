@@ -1,19 +1,10 @@
 // srs/VIGameOptions: reading the options from the memory card.
+#include "vigameoptions.h"
 
 extern "C" void *memset(void *dst, int c, unsigned int n);
 int VIMemCardReadFile(const char *name, void *buffer, int size);
 
 extern const char D_011C3EE8[]; // "game.opt"
-
-class VIGameOptions {
-public:
-    int Load();
-    void SetDefaults();
-
-    int version;                    // 0x00
-    char pad4[0x3FC - 4];
-    int magic;                      // 0x3FC
-};
 
 int VIGameOptions::Load()
 {

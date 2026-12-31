@@ -1,12 +1,7 @@
 // VILanguage::GetID.
+#include "vilanguage.h"
 
 extern "C" int strcmp(const char *a, const char *b);
-
-class VILanguage {
-public:
-    static const char *Name[];
-    static int GetID(const char *name);
-};
 
 int VILanguage::GetID(const char *name)
 {

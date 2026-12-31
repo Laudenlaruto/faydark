@@ -1,16 +1,5 @@
-// VIWndStationLogin::OnDrawSelf. The classes are partial.
-#include "viuiwindow.h"
-
-class VIWndStationLogin : public VIWnd {
-public:
-    void OnDrawSelf();
-
-    char login[256];            // 0x024
-    char password[256];         // 0x124
-    int unknown224;
-    VIUIWindow window;          // 0x228
-    int item;                   // 0x398
-};
+// VIWndStationLogin::OnDrawSelf.
+#include "viwndstationlogin.h"
 
 void VIWndStationLogin::OnDrawSelf()
 {

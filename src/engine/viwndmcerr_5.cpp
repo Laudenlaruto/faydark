@@ -1,13 +1,7 @@
 // srs/VIWndMcErr.
+#include "viwndmcerr.h"
 
 extern "C" int scePrintf(const char *format, ...);
-
-class VIWndMcErr {
-public:
-    void OnKeyDown(int key);
-    void OnKeyUp(int key);
-    void ProcessScreen(int event, int key, int data);
-};
 
 void VIWndMcErr::OnKeyDown(int key)
 {

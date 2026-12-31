@@ -1,35 +1,22 @@
-// Small accessors of srs/RealmService_MatchGameAttrsImp_2. The classes are partial: only the members these functions touch.
+// RealmService: the lists behind the handles.
+#define REALM_NODELIST
+#include "realmattrs.h"
 
-class RealmService {
-public:
+namespace RealmService {
 
-    class MatchGameAttrsImp {
-    public:
-        const void *getNodeList() const;
-    };
-
-    class GameAttrsImp {
-    public:
-        const void *getNodeList() const;
-    };
-
-    class GameStatsImp {
-    public:
-        const void *getNodeList() const;
-    };
-};
-
-const void *RealmService::MatchGameAttrsImp::getNodeList() const
+const vector<MatchGameNode>& MatchGameAttrsImp::getNodeList() const
 {
-    return this;
+    return nodes;
 }
 
-const void *RealmService::GameAttrsImp::getNodeList() const
+const vector<GameAttrsNode>& GameAttrsImp::getNodeList() const
 {
-    return this;
+    return nodes;
 }
 
-const void *RealmService::GameStatsImp::getNodeList() const
+const vector<GameStatsNode>& GameStatsImp::getNodeList() const
 {
-    return this;
+    return nodes;
+}
+
 }
