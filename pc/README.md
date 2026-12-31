@@ -16,6 +16,7 @@ The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start
   player's record and both generators of random numbers. With `FIGHT=1` the player is put in front of enemies, or there is little combat; the summary counts the hits.
 - `reference/`: what these tests share: the start of the game on both sides, and `layout.py`, which lists where the members of all classes lie on the PS2 and here (checked against the
   2,124 offsets in the headers' comments).
+- `app/`: the port as a program. `render/`: its renderer, on SDL 3 (`brew install sdl3`), with the vector unit's main programs as native code.
 - `graphics/`: a reference renderer: it carries out the PS2's own drawing lists (DMA, VIF1, VU1, GIF, GS) and leaves a picture. Slow and exact; the port's renderer will be another one.
   [FRAME.md](graphics/FRAME.md) says how the game draws a frame, [PROGRAMS.md](graphics/PROGRAMS.md) what its VU1 programs do. `vudis.py` lists those programs.
 - `drawtest/`: `picture` plays a level here, in `ee/`, or in both, and shows what is drawn; with both it compares every frame's lists, textures and the last picture. `run.sh` does that
@@ -72,6 +73,11 @@ pc/objecttest/run.sh "path/to/the image.iso" 1234                    # all level
 pc/reference/layout.py                                               # ten seconds; again when a class changes
 pc/link.py playtest pc/playtest/*.cpp pc/reference/*.cpp && pc/unused_virtuals.py
 FIGHT=1 pc/playtest/run.sh "path/to/the image.iso" 600 1234          # all levels for 600 frames, under a minute
+```
+
+```bash
+pc/link.py champions pc/app/main.cpp pc/render/{programs,gpu}.cpp pc/playtest/play_game.cpp pc/reference/start_game.cpp pc/graphics/{gs,vu1,chain,frame}.cpp
+build/pc/champions "path/to/the image.iso"               # keys: WASD walk, Space cross, K square, I triangle, L circle, Return start, Tab select; F11 the whole screen
 ```
 
 ```bash

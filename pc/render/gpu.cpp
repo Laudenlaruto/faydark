@@ -70,6 +70,8 @@ struct Gpu::Inside {
     std::vector<int> free;
     std::unordered_map<uint64_t, int> known;                    // by what a texture is made of
     std::map<int, uint64_t> names;
+    std::unordered_map<uint64_t, int> lastKnown;                // by where the pixels were and how large they are
+    const bool *resident = nullptr;
     std::unordered_map<uint32_t, int> thisFrame;                // the game's textures that were looked up already
     struct New { int picture; std::vector<uint8_t> pixels; };
     std::vector<New> fresh;
@@ -239,6 +241,7 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
     i.chain.native = program;
     i.chain.memory = i.reading.memory = [g = gpu.get()](uint32_t a) { return g->memory(a); };
     i.reader.draws = false;
+    i.resident = &gpu->resident;
     i.vu.kick = [&i](uint32_t address) {
         if (address <= 1024 - 260) {
             i.gs.gif(i.vu.data + address * 16, 1024 - address);
@@ -296,7 +299,7 @@ void Gpu::forget()
     for (Inside::Picture &p : in->pictures)
         if (p.texture)
             SDL_ReleaseGPUTexture(in->device, p.texture);
-    in->pictures.clear(), in->free.clear(), in->known.clear(), in->names.clear(), in->fresh.clear(), in->thisFrame.clear();
+    in->pictures.clear(), in->free.clear(), in->known.clear(), in->names.clear(), in->fresh.clear(), in->thisFrame.clear(), in->lastKnown.clear();
     in->lastStep = -1, in->lastKey.clear();
 }
 
@@ -332,6 +335,14 @@ int Gpu::Inside::pictureFor(uint64_t tex0, uint64_t texa)
         const uint8_t *t = chain.memory(texture);
         const uint16_t w = get<uint16_t>(t), h = get<uint16_t>(t + 2), kind = get<uint16_t>(t + 8);
         const uint32_t data = get<uint32_t>(t + 20), table = get<uint32_t>(t + 16);
+        const uint64_t where = uint64_t(data ? data : table) << 32 | uint32_t(w) << 16 | h;
+        if (*resident) {
+            auto k = lastKnown.find(where);
+            const bool there = k != lastKnown.end() && k->second < int(pictures.size()) && pictures[size_t(k->second)].texture;
+            if (there)
+                pictures[size_t(k->second)].used = frame;
+            return textureNumber = there ? k->second : NONE;
+        }
         // what it is made of: the palette and a sample of the pixels
         uint64_t name = hash(t, 16, uint64_t(texture) << 1 | 1);
         if (data) {
@@ -362,20 +373,24 @@ int Gpu::Inside::pictureFor(uint64_t tex0, uint64_t texa)
         auto k = known.find(name);
         if (k != known.end()) {
             pictures[size_t(k->second)].used = frame;
+            lastKnown[where] = k->second;
             return textureNumber = thisFrame[texture] = k->second;
         }
         if (data) {                                             // through the chip's memory, which knows how to read it
             uint8_t *p = const_cast<uint8_t *>(chain.memory(data));
+            const uint16_t a = get<uint16_t>(p + 0x24), b = get<uint16_t>(p + 0x484);     // the places in the chip; put back, the memory is the game's
             put<uint16_t>(p + 0x24, place), put<uint16_t>(p + 0x484, uint16_t(place + 4));
             reading.gifChain(data);
+            put(p + 0x24, a), put(p + 0x484, b);
         } else {
-            uint8_t *p = const_cast<uint8_t *>(chain.memory(table));
-            put<uint16_t>(p + 0x14, place);
-            if (kind & 4)
-                put<uint16_t>(p + 0x474, uint16_t(place + 4));
-            else if (kind & 0x2000)
-                put<uint16_t>(p + 0xB4, uint16_t(place + 4));
-            reading.gifData(p, get<uint16_t>(t + 6));
+            const uint8_t *p = chain.memory(table);
+            const size_t size = size_t(get<uint16_t>(t + 6)) * 16, second = kind & 4 ? 0x474 : kind & 0x2000 ? 0xB4 : 0;
+            std::vector<uint8_t> packet(p, p + size);
+            if (size >= 0x16)
+                put<uint16_t>(&packet[0x14], place);
+            if (second && size >= second + 2)
+                put<uint16_t>(&packet[second], uint16_t(place + 4));
+            reading.gifData(packet.data(), size / 16);
         }
         reader.write(0x06, tex0);                               // loads the palette
         int width = 0, height = 0;
@@ -384,7 +399,7 @@ int Gpu::Inside::pictureFor(uint64_t tex0, uint64_t texa)
         std::vector<uint8_t> pixels(size_t(sw) * size_t(sh) * 4);
         for (int y = 0; y < sh; y++)
             memcpy(&pixels[size_t(y * sw) * 4], &all[size_t(y) * size_t(width) * 4], size_t(sw) * 4);
-        return textureNumber = thisFrame[texture] = add(name, std::move(pixels), sw, sh, sw == width && sh == height);
+        return textureNumber = thisFrame[texture] = lastKnown[where] = add(name, std::move(pixels), sw, sh, sw == width && sh == height);
     }
     // something that lies in the chip's memory for longer: the reflections, the shadow's blob
     const uint64_t name = hash((const uint8_t *)&tex0, 8, uploads * 2);
@@ -548,6 +563,7 @@ void Gpu::draw(const std::vector<ps2::Record> &records, const uint8_t *vuMemory,
         i.chain.vif1(r.tag);
     }
     i.texture = 0, i.textureNumber = NONE;
+    i.thisFrame.clear();
 }
 
 // ---------------------------------------------------------------- to the graphics card

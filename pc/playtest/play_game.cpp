@@ -4,6 +4,7 @@
 #include "../../src/main/player.h"
 #include "../../src/main/playergold.h"
 #include "../../src/main/pad.h"
+#include "../../src/main/camera.h"
 #include "../../src/main/texture.h"
 #include "playtest.h"
 
@@ -54,6 +55,8 @@ extern "C" void newGame(const char *level, int race, unsigned random, int draws)
     strcpy(levelName, level);
     levelName[0x50] = -1;
     frameNm = 0;
+    if (gameCam)
+        gameCam->Reset(1, 1);               // with the middle one of the three distances, as gameLoop() begins
     startNewWorld();
     scriptRun();
     enumerateAlivePlayers();

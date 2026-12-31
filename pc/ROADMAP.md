@@ -27,8 +27,8 @@ The goal: *Champions of Norrath* as a native game on most devices, with better g
 - **The game's data comes from the player's executable.** Tables such as the items are not written out as code: the project holds their places and layouts, the port reads the contents
   when it starts (`pc/data`).
 - **64-bit from the start:** macOS on Apple silicon runs nothing else.
-- **SDL3** for windows, input and sound output, **WebGPU** (Dawn) for graphics: one renderer for Metal, Vulkan and Direct3D. The same choice as Dusklight's. Its platform layer,
-  Aurora, is made for the GameCube's graphics chip, so the drawing part has to be our own.
+- **SDL3** for windows, input, sound output and graphics: its GPU interface is one renderer for Metal, Vulkan and Direct3D 12. (The plan was WebGPU, as Dusklight does it; SDL's does the same
+  without another library.) The renderer itself is our own (`pc/render`).
 - **A repository of its own from stage 3 on,** started from this one's history. It leaves out what the port does not need (the PS2 libraries, SSL and encryption, the online login). It needs a
   licence first; this repository has none yet and holds libraries under several, some of them GPL.
 

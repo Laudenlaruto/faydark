@@ -58,6 +58,10 @@ void NPC::msg_draw()
             body = (_modelHeader *)lumpFindResource(lumpName, name);
             sprintf(name, "low%s", textureName);
             skin = (_texture *)lumpFindResource(lumpName, name);
+#ifdef FAYDARK_PC
+            if (!body)          // some have no model for the distance; the PS2 reads zeros at address 0 then, and draws nothing
+                return;
+#endif
             activeChunks = modelGetActiveChunks(body, chunkSet);
         }
         if (gameCam && cameraFollows() && findTagString("exclamation", 0) && scriptStart(findTagString("exclamation", 0)) == 1) {

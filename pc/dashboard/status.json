@@ -1,91 +1,91 @@
 {
-  "goal": "Champions of Norrath as a native game, on most devices",
-  "compile": {
-    "files": 1973,
-    "as_is": 1965,
-    "measured": "31 December 2026"
+ "goal": "Champions of Norrath as a native game, on most devices",
+ "compile": {
+  "files": 1973,
+  "as_is": 1965,
+  "measured": "31 December 2026"
+ },
+ "running": {
+  "functions": 199,
+  "text": "the game runs from its first logo into the first level, with the PS2's own code and a new renderer"
+ },
+ "steps": [
+  {
+   "title": "Drawing lists",
+   "state": "done",
+   "text": "the game's own drawing code runs on the Mac; lists, textures and pictures are the same as the PS2's in all 58 levels"
   },
-  "running": {
-    "functions": 199,
-    "text": "all 58 levels run by themselves, with monsters and combat, like on the PS2: none different"
+  {
+   "title": "Renderer",
+   "state": "done",
+   "text": "the graphics card draws them at any resolution, 4 to 14 ms a picture"
   },
-  "steps": [
-    {
-      "title": "One program",
-      "state": "done",
-      "text": "all of the game's code links on the Mac; about 40 names of the PS2's system still have a stand-in that says so when it is called"
-    },
-    {
-      "title": "Items",
-      "state": "done",
-      "text": "the same random numbers give the same items, prices and damage as the PS2's own instructions"
-    },
-    {
-      "title": "Memory and files",
-      "state": "done",
-      "text": "the game's own memory manager and file functions: all 573 files of the disc image and the 22,407 parts of its archives read right"
-    },
-    {
-      "title": "Worlds",
-      "state": "done",
-      "text": "the worlds of all 58 levels, the ones built at random too, are set up exactly like on the PS2: 32 million words compared"
-    },
-    {
-      "title": "Objects",
-      "state": "done",
-      "text": "all 58 levels load with everything in them, exactly like on the PS2: 9,752 objects and the bones of every creature compared"
-    },
-    {
-      "title": "Scripts",
-      "state": "done",
-      "text": "the levels' scripts and cut scenes run, compared through what they do to the objects"
-    },
-    {
-      "title": "Monsters and combat",
-      "state": "now",
-      "text": "all 58 levels run for 3,000 frames with walking and fighting, every object the same as on the PS2 after every frame; next: spells, shops, several players"
-    }
-  ],
-  "stages": [
-    {
-      "title": "Foundation",
-      "state": "done",
-      "text": "one definition per class, 64-bit cleanup, data tables"
-    },
-    {
-      "title": "Game without a picture",
-      "state": "now",
-      "text": "levels, scripts, items, monsters and combat, compared with the PS2"
-    },
-    {
-      "title": "First picture",
-      "state": "next",
-      "text": "window, controller, models, textures: walk around the first level"
-    },
-    {
-      "title": "Playable",
-      "state": "later",
-      "text": "effects, menus, sound, saves, local co-op: from start to end on the Mac"
-    },
-    {
-      "title": "Most devices",
-      "state": "later",
-      "text": "Windows, Linux, Steam Deck, then Android and iOS"
-    },
-    {
-      "title": "Better than the original",
-      "state": "later",
-      "text": "high resolution, widescreen, more than 60 fps, texture packs"
-    },
-    {
-      "title": "Mods",
-      "state": "later",
-      "text": "textures, models, sounds, items, monsters, then scripts"
-    },
-    {
-      "title": "Online",
-      "state": "later",
-      "text": "a new system for playing with friends"
-    }
-  ]
+  {
+   "title": "Window and controllers",
+   "state": "done",
+   "text": "the whole game runs as a program: logos, menus, making a character, the opening scenes, walking through Kelethin"
+  },
+  {
+   "title": "Memory card",
+   "state": "done",
+   "text": "a folder on the Mac; the game has set it up by itself"
+  },
+  {
+   "title": "Sound and music",
+   "state": "now",
+   "text": "the PS2's second processor played them: that part has to be replaced"
+  },
+  {
+   "title": "Films",
+   "state": "next",
+   "text": "the videos of the opening and the ending"
+  },
+  {
+   "title": "From start to end",
+   "state": "next",
+   "text": "saving, shops, spells, several players, all levels played"
+  }
+ ],
+ "stages": [
+  {
+   "title": "Foundation",
+   "state": "done",
+   "text": "one definition per class, 64-bit cleanup, data tables"
+  },
+  {
+   "title": "Game without a picture",
+   "state": "done",
+   "text": "levels, scripts, items, monsters and combat, compared with the PS2"
+  },
+  {
+   "title": "First picture",
+   "state": "done",
+   "text": "window, controller, models, textures: walk around the first level"
+  },
+  {
+   "title": "Playable",
+   "state": "now",
+   "text": "effects, menus, sound, saves, local co-op: from start to end on the Mac"
+  },
+  {
+   "title": "Most devices",
+   "state": "later",
+   "text": "Windows, Linux, Steam Deck, then Android and iOS"
+  },
+  {
+   "title": "Better than the original",
+   "state": "later",
+   "text": "high resolution, widescreen, more than 60 fps, texture packs"
+  },
+  {
+   "title": "Mods",
+   "state": "later",
+   "text": "textures, models, sounds, items, monsters, then scripts"
+  },
+  {
+   "title": "Online",
+   "state": "later",
+   "text": "a new system for playing with friends"
+  }
+ ]
 }

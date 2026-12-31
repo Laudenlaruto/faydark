@@ -1,5 +1,6 @@
 // The game's threads take turns, as on the PS2, where only one runs at a time: a thread that is started or woken runs until it sleeps, then the one that woke it goes on. Only the thread that
 // unpacks textures is really started; the one that draws the loading screen would never sleep.
+#include "host.h"
 #include "platform.h"
 
 #include <condition_variable>
@@ -91,6 +92,7 @@ int StartThread(int id, void *argument)
 
 int WakeupThread(int id)
 {
+    hostLoads();
     auto r = runs.find(id);
     if (r == runs.end() || r->second == active)
         return 0;

@@ -5063,3 +5063,15 @@ What it took:
 - Three tables inside functions had no values in the C code, because the PS2 build takes its data from the disc: the save point's light, the glow of items, madePacket.
 - Fires flicker by their own address (ADDRESS_SEED), and the noise table starts with what lies on the stack: zeros.
 - A few textures use a colour behind the end of their palette, where a pointer lies. The original shows an address as a colour there, and so does the port.
+
+## 2027-01-01: the game runs on the Mac
+
+pc/app starts the game's own main(): the publisher's logo, the question about the memory card, the main menu over the Plane of Hate, a new game, the king's speech, making a character, the loading screen, Kelethin.
+The renderer (pc/render) is on SDL's GPU interface. The whole game needs two kinds of blending, three depth tests, two filters and one surface for shadows besides the picture (pc/drawtest/census.cpp counted).
+
+Found on the way:
+
+- What the lists do not contain has to be compared, too: with equal lists the pictures differed, because the test took the texture memory's address in bytes for one in blocks.
+- frameStatePacket had the size of a cursor instead of 0x600 bytes and ran over the list of particle kinds. pc/room.py looks for such variables.
+- The loading screen draws textures whose memory has been freed: on the PS2 they are still in the graphics chip. A renderer that reads them again reads, and marks, the next level's data.
+- The original reads through null pointers now and then (the king has no model for the distance) and gets zeros. The port finishes such a read the same way and reports it (pc/platform/platform.cpp).

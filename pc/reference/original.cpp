@@ -282,6 +282,8 @@ void Original::newGame(const std::string &level, int race, unsigned random)
     strcpy(&ee.at<char>(name), level.c_str());
     ee.at<signed char>(name + 0x50) = -1;
     word("frameNm") = 0;
+    if (word("gameCam"))
+        call("Reset__6Cameraii", {word("gameCam"), 1, 1});
     for (const char *n : {"startNewWorld__Fv", "scriptRun__Fv", "enumerateAlivePlayers__Fv", "P_Clear__Fv"})
         call(n, {});
     word("coreLoading") = 0;

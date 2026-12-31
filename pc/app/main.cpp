@@ -28,6 +28,7 @@
 #include <vector>
 
 extern char *gameMemory;
+extern char coreLoadingScreenRunning;
 int gameMain(int argc, char **argv);
 
 namespace {
@@ -335,6 +336,7 @@ int main(int argc, char **argv)
             records.push_back({r.tag, r.flags, r.texture, r.list});
         DrawState s;
         seeDrawing(&s);
+        gpu->resident = coreLoadingScreenRunning;
         gpu->draw(records, (const uint8_t *)devicePlace(0x1100C000), s.texturePlace);
     };
     drawingShown = show;
