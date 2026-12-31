@@ -16,7 +16,7 @@ void VIGUIPage::Render()
     VIUI &ui = station->ui;
     ui.Begin2D();
     VIGUIObject *selected = grid.GetSelectedObject();
-    for (int i = objects.Begin(); i != objects.End(); i = objects.Next(i)) {
+    for (ptrint i = objects.Begin(); i != objects.End(); i = objects.Next(i)) {
         VIGUIObject *object = objects[i];
         if (object) {
             if (object == selected || object->GetButtonX() < 0)
@@ -51,9 +51,9 @@ void VIGUIPage::Render()
 VIGUIPage::~VIGUIPage()
 {
     printf("Page destructor for %s\n", name);
-    for (int i = objects.Begin(); i != objects.End();) {
+    for (ptrint i = objects.Begin(); i != objects.End();) {
         VIGUIObject *object = objects[i];
-        int next = objects.Erase(i);
+        ptrint next = objects.Erase(i);
         if (object)
             delete object;
         i = next;

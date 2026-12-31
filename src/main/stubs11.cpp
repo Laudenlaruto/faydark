@@ -4,6 +4,7 @@ extern "C" void *memset(void *p, int c, __SIZE_TYPE__ n);
 
 #include "../ptrint.h"
 #include "megatile.h"
+#include "texture.h"          // RELOCATE
 
 extern int netWaitMsgHandler;
 extern int hudMsgHandle;
@@ -103,9 +104,9 @@ int MC_Busy()
 
 void megatileItemInit(Megatile *m, void *off)
 {
-    m->polysets = (unsigned short *)((char *)m->polysets + (ptrint)off);
-    m->parts = (unsigned short *)((char *)m->parts + (ptrint)off);
-    m->lights = (TileLight *)((char *)m->lights + (ptrint)off);
+    RELOCATE(unsigned short, m->polysets, off);
+    RELOCATE(unsigned short, m->parts, off);
+    RELOCATE(TileLight, m->lights, off);
 }
 
 void MC_Reset()

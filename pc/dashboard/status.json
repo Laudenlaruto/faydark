@@ -2,7 +2,7 @@
   "goal": "Champions of Norrath as a native game, on most devices",
   "compile": {
     "files": 1973,
-    "as_is": 1714,
+    "as_is": 1965,
     "measured": "31 December 2026"
   },
   "running": {
@@ -33,12 +33,12 @@
     {
       "title": "Data tables",
       "state": "done",
-      "text": "527 tables read from the player's own game file; turned back into the PS2's form, every byte is the same"
+      "text": "531 tables read from the player's own game file; turned back into the PS2's form, every byte is the same"
     },
     {
       "title": "64-bit cleanup",
-      "state": "now",
-      "text": "1,024 of 1,973 files compiled on the Mac before, 1,714 now; the last ones are being converted"
+      "state": "done",
+      "text": "all 1,941 files of game and engine compile on the Mac; 152 places compile but still need the PS2's hardware or its memory; the online service is left for its own stage"
     }
   ],
   "stages": [

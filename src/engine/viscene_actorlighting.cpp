@@ -1,7 +1,7 @@
 // srs/VIScene: giving an actor a static lighting.
 #include "viscene.h"
 
-int VIScene::SetActorLighting(int actor, int lighting)
+int VIScene::SetActorLighting(ptrint actor, int lighting)
 {
     VIActor *a = (VIActor *)actor;
     if (a->lighting != -1)

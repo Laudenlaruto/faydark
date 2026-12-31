@@ -3,6 +3,8 @@
 #ifndef MEGATILE_H
 #define MEGATILE_H
 
+#include "../ptrint.h"
+
 struct TileLight {                      // 0x1C bytes: an emitter
     int polyset;                        // 0x00
     int f04;
@@ -13,10 +15,10 @@ struct TileLight {                      // 0x1C bytes: an emitter
 };
 
 struct Megatile {
-    unsigned short *polysets;           // 0x00: numbers of the world's entries
+    FILE_POINTER(unsigned short) polysets; // 0x00: numbers of the world's entries
     short nPolysets;                    // 0x04
     short nParts;                       // 0x06
-    unsigned short *parts;              // 0x08
+    FILE_POINTER(unsigned short) parts; // 0x08
     unsigned char solid[4][4];          // 0x0C: [row][column]: the cells it covers
     float x, y;                         // 0x1C: where it was built
     unsigned char edge[2][5][5];        // 0x24: [layer][x][y]
@@ -42,7 +44,7 @@ struct Megatile {
     } map[4][4];                        // 0x84
     short fC4;
     short nLights;                      // 0xC6
-    TileLight *lights;                  // 0xC8
+    FILE_POINTER(TileLight) lights;     // 0xC8
 };
 
 #endif

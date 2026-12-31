@@ -50,9 +50,14 @@ void VIGUIObject::SetSelectedAlpha(float newAlpha) { selectedAlpha = newAlpha; }
 VIGUIDataModel *VIGUIObject::GetDataModel() { return model; }
 void VIGUIObject::SetSelected(bool on) { selected = on; }
 int VIGUIObject::IsSelected() { return selected; }
+#ifdef FAYDARK_PC
+int VIGUIObject::OnKeyUp(int key) { return 0; }        // the original returns nothing in these two
+int VIGUIObject::OnKeyDown(int key) { return 0; }
+#else
 int VIGUIObject::OnKeyUp(int key) {}        // retail returns nothing in these two
 int VIGUIObject::OnKeyDown(int key) {}
-int VIGUIObject::HandleEvent(VIWnd *from, int message, int value, int extra) { return 0; }
+#endif
+int VIGUIObject::HandleEvent(VIWnd *from, int message, ptrint value, ptrint extra) { return 0; }
 
 void VIGUIPageBuilder::SetCurrentGUIPage(VIGUIPage *newPage) { page = newPage; }
 VIGUIPage *VIGUIPageBuilder::GetCurrentGUIPage() { return page; }

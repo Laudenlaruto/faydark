@@ -1,4 +1,5 @@
 // Destructors of the large engine objects: scene, setup, renderer and interface.
+// PC64: with 8-byte pointers its socket and its strings stand elsewhere than here.
 // VIRealmInterface is partial: the real one is in service/virealminterface.h, whose files get the C++ library.
 
 #pragma implementation "viguipage.h"
@@ -78,7 +79,7 @@ inline VIGUISelectionGrid::~VIGUISelectionGrid()
 VIGUIPage::~VIGUIPage()
 {
     printf("Page destructor for %s\n", this);
-    for (int it = objects.Begin(); it != objects.End();) {
+    for (ptrint it = objects.Begin(); it != objects.End();) {
         VIGUIObject *object = *(VIGUIObject **)it;
         it = objects.Erase(it);
         delete object;

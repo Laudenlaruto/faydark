@@ -35,8 +35,8 @@ int sprintf(char *to, const char *format, ...);
 char *index(const char *text, int c);
 int strcmp(const char *a, const char *b);
 char *strcpy(char *to, const char *from);
-char *strncpy(char *to, const char *from, unsigned int size);
-unsigned int strlen(const char *text);
+char *strncpy(char *to, const char *from, __SIZE_TYPE__ size);
+__SIZE_TYPE__ strlen(const char *text);
 int sceCdInit(int mode);
 int sceCdMmode(int media);
 int sceCdDiskReady(int mode);
@@ -105,7 +105,9 @@ int strFileOpen(const char *name)
             isStrFileInit = 1;
         }
         infile.iopBuf = sceSifAllocIopHeap(IOP_BUFFER_SIZE);
+#ifndef FAYDARK_PC              // PC64: the disc's stream goes through memory of the IOP
         sceCdStInit(80, 5, ((unsigned int)infile.iopBuf + 15) / 16 * 16);
+#endif
         if (!sceCdSearchFile(&infile.file, path)) {
             printf("Cannot open '%s'(sceCdSearchFile)\n", path);
             return 0;

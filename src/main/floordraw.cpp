@@ -41,7 +41,7 @@ static inline unsigned unpackCode(int addr, int num, int vn, int vl)
 static inline void openRef(Packet &pk, void *data, int size, unsigned code)
 {
     pk.openTag();
-    *(unsigned long *)pk.tag = ((long)(ptrint)data << 32) | size | 0x30000000;
+    *(unsigned long *)pk.tag = ((long)(ptrint)data << 32) | size | 0x30000000;     // PC64: a DMA tag has room for 32 bits of address
     pk.put(code);
 }
 // Uploads a VU program so that it ends at the top of the micro memory; returns where it starts.

@@ -8,6 +8,7 @@ void lightVU0StoppedProcessing()
     float lens[4];
     lightResetOptionalParams();
     float v = (float)(scene.pad34 + 0x800000);
+    // PC64: the memory of the first vector unit
     float *vu0a = (float *)0x1100FFC0;
     vu0a[0] = v;
     vu0a[1] = v;

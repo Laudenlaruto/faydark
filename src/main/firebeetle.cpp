@@ -107,7 +107,7 @@ beetleProjectile::beetleProjectile(Point3 at, Point3 dir, int h, Creature *owner
 {
     if (owner)
         listOnewayLink(&f1C4, (ListHead *)owner, owner);
-    f1C8 = (ptrint)hdr;
+    f1C8 = hdr;
 }
 
 // While it is in state 13 everything it touches that is not another beetle of its kind is hurt by 4 to 11; once it has
@@ -226,7 +226,7 @@ void beetleProjectile::msg_run()
     if (move(velocity))
         endFrame = 0;
     if (frameNm >= endFrame) {
-        soundPlaySequence((AnimationHeader *)f1C8, this, 1.0f);
+        soundPlaySequence(f1C8, this, 1.0f);
         for (int n = 0; n < 5; n++) {
             Point3 pt;
             inSphere(this, &pt);

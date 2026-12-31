@@ -9,22 +9,22 @@
 
 class VISceneQuery {
 public:
-    virtual int FilterActor(VIScene &scene, int index);
+    virtual int FilterActor(VIScene &scene, ptrint index);
     int Init();
     int Init(int n);
     int Clear();
     int EndQuery();
     int NumObjects();
-    int Object(int index);
+    ptrint Object(int index);
 
     int limit;                  // 0x00
-    VIVector<int> found;        // 0x04
-    VIMultiMap<float, int> actors;  // 0x10: by the distance, until EndQuery()
+    VIVector<ptrint> found;     // 0x04
+    VIMultiMap<float, ptrint> actors;   // 0x10: by the distance, until EndQuery()
 };
 
 // A sprite that sounds or shines, and where.
 struct VIEmitterEntry {
-    int actor;                  // 0x00
+    ptrint actor;               // 0x00
     int sprite;                 // 0x04
     VIMatrix44 world __attribute__((aligned(16)));      // 0x10
 };
@@ -43,7 +43,7 @@ public:
 
     VISpriteType type;          // 0x00
     int limit;                  // 0x04
-    int actor;                  // 0x08: the one that is looked at, -1 for none
+    ptrint actor;               // 0x08: the one that is looked at, -1 for none
     int sprite;                 // 0x0C: the same, -1 for none
     VIMultiMap<float, VIEmitterEntry> entries;  // 0x10: by the distance
 };

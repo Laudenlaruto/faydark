@@ -11,6 +11,7 @@ void *memcpy(void *, const void *, __SIZE_TYPE__);
 void VIEEDMASync(int n);
 
 // Scratchpad layout used by the microprograms.
+// PC64: addresses in the PS2's scratchpad
 #define SPR_MODELVIEW ((VIMatrix44 *)0x70000000)
 #define SPR_PROJECTION ((VIMatrix44 *)0x70000040)
 #define SPR_AMBIENT ((VIColor32F *)0x700001E0)
@@ -140,18 +141,18 @@ int VIRaster::ShareSurface(int i)
     return 0;
 }
 
-VIMaterial *VIRaster::Material(int index)
+VIMaterial *VIRaster::Material(ptrint index)
 {
     return (VIMaterial *)index;
 }
 
-int VIRaster::ShareMaterial(int material)
+int VIRaster::ShareMaterial(ptrint material)
 {
     ((VIMaterial *)material)->users++;
     return 0;
 }
 
-int VIRaster::MaterialHasDepthSort(int material)
+int VIRaster::MaterialHasDepthSort(ptrint material)
 {
     return ((VIMaterial *)material)->layers[0].blendMode == 0;
 }

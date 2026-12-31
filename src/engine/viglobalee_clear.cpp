@@ -25,6 +25,7 @@ void FlushCache(int operation);
 
 extern sceDmaChan *dmaGIF;
 
+// PC64: registers of the PS2
 #define GS_PMODE (*(volatile unsigned long *)0x12000000)
 
 // The registers that a packet can set.

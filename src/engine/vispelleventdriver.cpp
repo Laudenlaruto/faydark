@@ -6,18 +6,18 @@ void VISpellEffectDriver::SetCameraEffect(VICameraEffect * a0)
     camera = a0;
 }
 
-void VISpellEffectDriver::SetPlayerActor(int a0)
+void VISpellEffectDriver::SetPlayerActor(ptrint a0)
 {
     player = a0;
 }
 
-int VISpellEffectDriver::SetCaster(int a0)
+int VISpellEffectDriver::SetCaster(ptrint a0)
 {
     caster = a0;
     return 0;
 }
 
-int VISpellEffectDriver::SetTarget(int a0)
+int VISpellEffectDriver::SetTarget(ptrint a0)
 {
     target = a0;
     return 0;

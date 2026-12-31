@@ -6,7 +6,7 @@ void VISpellEffectSystem::SetCameraEffect(VICameraEffect * a0)
     camera = a0;
 }
 
-void VISpellEffectSystem::SetPlayerActor(int a0)
+void VISpellEffectSystem::SetPlayerActor(ptrint a0)
 {
     player = a0;
 }

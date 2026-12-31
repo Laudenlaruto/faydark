@@ -9,6 +9,7 @@
 
 class VIRaster;
 
+// PC64: addresses in the PS2's scratchpad
 #define VIEW (*(VIMatrix44 *)0x70000000)
 #define SCREEN (*(VIMatrix44 *)0x70000040)
 

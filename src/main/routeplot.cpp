@@ -16,7 +16,7 @@ extern Point3 route_dirs[8];
 extern int route_generation;
 extern int heapcount;
 
-extern "C" void qsort(void *base, unsigned int n, unsigned int size, int (*compare)(const void *, const void *));
+extern "C" void qsort(void *base, __SIZE_TYPE__ n, __SIZE_TYPE__ size, int (*compare)(const void *, const void *));
 template <class T> void swap(T &a, T &b);
 int rlcompare(const void *a, const void *b);     // by RouteLink::dist (gameobject.cpp)
 

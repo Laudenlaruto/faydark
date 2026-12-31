@@ -32,7 +32,7 @@ inline void VIGUIComboBox::SetValue(int index)
     VIGUIStringDataModel *strings = GetStringDataModel();
     if (strings) {
         int n = 0;
-        for (int i = options.Begin(); i != options.End(); i = options.Next(i)) {
+        for (ptrint i = options.Begin(); i != options.End(); i = options.Next(i)) {
             if (n == index) {
                 char *text = options[i];
                 if (text) {
@@ -53,7 +53,7 @@ void VIGUIComboBox::UpdateSelectedIndex()
         char *shown = strings->GetString();
         if (shown) {
             int n = 0;
-            for (int i = options.Begin(); i != options.End(); i = options.Next(i)) {
+            for (ptrint i = options.Begin(); i != options.End(); i = options.Next(i)) {
                 char *text = options[i];
                 if (text && !strcmp(text, shown)) {
                     selection = n;

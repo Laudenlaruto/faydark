@@ -65,7 +65,11 @@ int VIWidget::InitCombo(const unsigned short *text, int newLabelEnd, VIVect2I at
     VIString::strcpy16(label, 64, text);
     flags = 2;
     location = at;
+#ifndef FAYDARK_PC
     options = (const unsigned short **)newFirst;
+#else
+    first = newFirst;
+#endif
     labelEnd = newLabelEnd;
     width = newWidth;
     state = newSelected;

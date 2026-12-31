@@ -14,12 +14,16 @@ void objectAddToSlowRunList(GameObject *o);
 Orc::Orc(Point3 at, short h, char **tags, char *kind, char variant)
     : Creature(at, h, variant == 0 ? orc1ResourceMap : orc2ResourceMap, (float)(int)(eRand() % 14 + 4), tags)
 {
+#ifdef FAYDARK_PC
+    list468.first = 0;
+#else
     *(int *)((char *)this + 0x468) = 0;
+#endif
     if (variant == 0) {
         if ((ptrint)orc1WeaponResourceMap[0].anim != resourceFrame) {
             for (int i = 1; orc1WeaponResourceMap[i].id; i++)
                 orc1WeaponResourceMap[i].anim = (AnimData *)lumpFindResource((char *)orc1WeaponResourceMap[0].id, (char *)orc1WeaponResourceMap[i].id);
-            orc1WeaponResourceMap[0].anim = (AnimData *)resourceFrame;
+            orc1WeaponResourceMap[0].anim = (AnimData *)(ptrint)resourceFrame;
         }
         gear = orc1WeaponResourceMap;
     }
@@ -27,7 +31,7 @@ Orc::Orc(Point3 at, short h, char **tags, char *kind, char variant)
         if ((ptrint)orc2WeaponResourceMap[0].anim != resourceFrame) {
             for (int i = 1; orc2WeaponResourceMap[i].id; i++)
                 orc2WeaponResourceMap[i].anim = (AnimData *)lumpFindResource((char *)orc2WeaponResourceMap[0].id, (char *)orc2WeaponResourceMap[i].id);
-            orc2WeaponResourceMap[0].anim = (AnimData *)resourceFrame;
+            orc2WeaponResourceMap[0].anim = (AnimData *)(ptrint)resourceFrame;
         }
         gear = orc2WeaponResourceMap;
     }
@@ -39,7 +43,11 @@ Orc::Orc(Point3 at, short h, char **tags, char *kind, char variant)
     flags64 |= 0x40400LL;
     active = 0;
     state = 0;
+#ifdef FAYDARK_PC
+    f460 = 0;
+#else
     *(int *)((char *)this + 0x460) = 0;
+#endif
     f45C = (unsigned short)(eRand() % 6);
     if (f45C == 3)
         f45C = 0;

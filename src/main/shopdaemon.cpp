@@ -194,7 +194,7 @@ void shopMsgCallback(unsigned char *p, int len)
         int who = MSG_READ(signed char);
         MSG_READ(short);
         playerLogInventory(who);
-        shopBuy(who, MSG_READ(item::description *));
+        shopBuy(who, MSG_READ(FILE_POINTER(item::description)));
         break;
     }
     }
@@ -217,7 +217,7 @@ void msgShopBuy(char who, item::description *item)
         MSG_WRITE(signed char, 0);
         MSG_WRITE(signed char, who);
         MSG_WRITE(short, 0);
-        MSG_WRITE(item::description *, found);
+        MSG_WRITE(FILE_POINTER(item::description), found);
         netSendMessage(shopMsgHandle, msg, p - msg);
     }
 }

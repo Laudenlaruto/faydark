@@ -306,7 +306,7 @@ int allocDescriptor(ParticleDef *def)
         return 0;
     descListMark[i] = 1;
     def->descNm = i;
-    descList[i] = *(ParticleDesc *)((char *)def + 0x10);
+    descList[i] = *(ParticleDesc *)&def->u0;
     return 1;
 }
 
@@ -794,7 +794,11 @@ void __assert(const char *file, unsigned int line, const char *expr, int value);
 static inline int getRa()
 {
     int ret;
+#ifdef FAYDARK_PC
+    ret = 0;                    // PC64: the caller's address, which only the message shows
+#else
     asm volatile("move %0, $31" : "=r"(ret));
+#endif
     return ret;
 }
 
@@ -946,6 +950,13 @@ void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life)
 }
 
 // The part of a kept definition from 8 on; retail reads the pointer as a member of it (at 8 + 0x10).
+// From the place of a block's link in blockList to that of its 0x1000 bytes in blocks.
+#ifndef FAYDARK_PC
+#define BLOCK_SHIFT 10
+#else
+#define BLOCK_SHIFT 9
+#endif
+
 struct ParticleDescInfo {
     char pad00[0x10];
     ParticleDef *def;
@@ -967,7 +978,7 @@ int updatePS(ParticleSystem *ps)
             ParticleBlock *end = l->last;
             int idx = l->firstNm;
             int limit = l->nextNm;
-            char *base = ((char *)blocks) + (((char *)n - (char *)blockList) << 10);
+            char *base = ((char *)blocks) + (((char *)n - (char *)blockList) << BLOCK_SHIFT);
             int off = lifeTimes[j];
             while (!(n == end && idx == limit)) {
                 Particle *p = (Particle *)(base + idx * 16);
@@ -990,7 +1001,7 @@ int updatePS(ParticleSystem *ps)
                         idx = 1;
                         c->next = freeBlocks;
                         freeBlocks = c;
-                        base = ((char *)blocks) + (((char *)n - (char *)blockList) << 10);
+                        base = ((char *)blocks) + (((char *)n - (char *)blockList) << BLOCK_SHIFT);
                         continue;
                     }
                     idx += 2;
@@ -1191,15 +1202,23 @@ void P_SplineTrail(int id, Point3 *pts, int n, float startFrac, float endFrac, i
 // `t` in [0, 1] along the whole spline: the same Hermite basis as P_SplineTrail, and its derivative for the tangent.
 static inline float minF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a < b ? a : b;
+#else
     float r;
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 static inline float maxF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a > b ? a : b;
+#else
     float r;
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 
 void P_GetSplineTrailPos(Point3 *pts, int n, float t, Point3 *pos, Point3 *tangent)
@@ -1262,7 +1281,7 @@ void endLightning(void *b);
 static inline void setRef(Packet &pk, void *data, int size)
 {
     pk.tag = pk.cur;
-    *(unsigned long *)pk.tag = ((long)(ptrint)data << 32) | size | 0x30000000;
+    *(unsigned long *)pk.tag = ((long)(ptrint)data << 32) | size | 0x30000000;     // PC64: a DMA tag has room for 32 bits of address
 }
 static inline void setCodes(Packet &pk, unsigned a, unsigned b)
 {
@@ -1916,7 +1935,7 @@ void P_DrawParticles(Matrix34 *camera)
     pk.put(0);
     pk.put(0);
     pk.closeCnt();
-    pk.ref(descList, 128);
+    pk.ref(descList, 128);     // PC64: the VU expects 64 bytes for each, but `self` makes them larger here
     pk.openTag();
     pk.put(0x14000014);
     pk.put(0x10000000);

@@ -57,7 +57,7 @@ int VIESFParse::ParseHSpriteAnim()
     return result;
 }
 
-int VIESFParse::ParseStaticLighting(VIArray<int> &lights)
+int VIESFParse::ParseStaticLighting(VIArray<ptrint> &lights)
 {
     unsigned short type, version;
     if (file->ReadBegin(type, version) < 0)

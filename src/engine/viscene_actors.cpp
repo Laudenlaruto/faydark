@@ -9,9 +9,9 @@
 #include "viscenefilter.h"
 #include "viscene.h"
 
-int VIScene::CreateActor(const VIVect3 &at, const VIVect3 &rotation, float scale, int sprite)
+ptrint VIScene::CreateActor(const VIVect3 &at, const VIVect3 &rotation, float scale, int sprite)
 {
-    int index = actors.Add();
+    ptrint index = actors.Add();
     if (index < 0)
         return -1;
     VIActor *actor = (VIActor *)index;
@@ -32,9 +32,9 @@ int VIScene::CreateActor(const VIVect3 &at, const VIVect3 &rotation, float scale
     return UpdateActor(index) < 0 ? -1 : index;
 }
 
-int VIScene::CreateStaticProxyActor(const VIVect3 &at, const VIVect3 &rotation, float scale, unsigned int resource, VIColor32 &color)
+ptrint VIScene::CreateStaticProxyActor(const VIVect3 &at, const VIVect3 &rotation, float scale, unsigned int resource, VIColor32 &color)
 {
-    int index = actors.Add();
+    ptrint index = actors.Add();
     if (index < 0)
         return -1;
     VIActor *actor = (VIActor *)index;
@@ -54,7 +54,7 @@ int VIScene::CreateStaticProxyActor(const VIVect3 &at, const VIVect3 &rotation, 
     return UpdateProxyActor(index) < 0 ? -1 : index;
 }
 
-int VIScene::CalcActorBBox(int index, VIBBox &out) const
+int VIScene::CalcActorBBox(ptrint index, VIBBox &out) const
 {
     VIActor *actor = (VIActor *)index;
     VIBBox box;
@@ -70,7 +70,7 @@ int VIScene::CalcActorBBox(int index, VIBBox &out) const
     return 0;
 }
 
-int VIScene::SetActorSprite(int index, int sprite)
+int VIScene::SetActorSprite(ptrint index, int sprite)
 {
     VIActor *actor = (VIActor *)index;
     if (ReleaseSprite(actor->sprite) < 0)
@@ -80,7 +80,7 @@ int VIScene::SetActorSprite(int index, int sprite)
     return UpdateActor(index) < 0 ? -1 : 0;
 }
 
-int VIScene::ReplaceProxyActor(int index, int sprite)
+int VIScene::ReplaceProxyActor(ptrint index, int sprite)
 {
     VIActor *actor = (VIActor *)index;
     actor->sprite = sprite;
@@ -91,7 +91,7 @@ int VIScene::ReplaceProxyActor(int index, int sprite)
     return 0;
 }
 
-int VIScene::PickActor(VIPickSegment &segment, VISceneFilter &filter, int index)
+int VIScene::PickActor(VIPickSegment &segment, VISceneFilter &filter, ptrint index)
 {
     VIActor *actor = (VIActor *)index;
     int hit = 0;
@@ -118,7 +118,7 @@ int VIScene::PickActor(VIPickSegment &segment, VISceneFilter &filter, int index)
     return hit;
 }
 
-int VIScene::QueryVisibleActor(int index, VISphere &sphere, VISceneQuery &query)
+int VIScene::QueryVisibleActor(ptrint index, VISphere &sphere, VISceneQuery &query)
 {
     VIActor *actor = (VIActor *)index;
     if (actor->stamp != stamp && !(actor->flags & 4)) {
@@ -178,7 +178,7 @@ int VIScene::QueryIntersection(VIBBox &box, VIActorFilter &filter, VIQueryTriLis
     return 0;
 }
 
-int VIScene::UpdateActor(int index)
+int VIScene::UpdateActor(ptrint index)
 {
     VIActor *actor = (VIActor *)index;
     VIVect3 corners[8];
@@ -201,11 +201,11 @@ int VIScene::UpdateActor(int index)
     return 0;
 }
 
-int VIScene::RemoveActorsFromZone(VIZone &zone, VIArray<int> &removed)
+int VIScene::RemoveActorsFromZone(VIZone &zone, VIArray<ptrint> &removed)
 {
     int count = 0;
     int i;
-    int occup;
+    ptrint occup;
     stamp++;
     for (i = 0; i < zone.Rooms().size; i++) {
         for (occup = zone.Rooms()[i].first; occup != -1; occup = ((VISceneOccup *)occup)->nextInRoom) {
@@ -287,7 +287,7 @@ int VIScene::ReleaseStatic(VIZone &zone, VILoader &loader)
     return 0;
 }
 
-int VIScene::StreamInStaticActor(int index, VIZone &zone, VISceneStreamVars &vars)
+int VIScene::StreamInStaticActor(ptrint index, VIZone &zone, VISceneStreamVars &vars)
 {
     VIActor *actor = (VIActor *)index;
     int sprite;
@@ -315,7 +315,7 @@ int VIScene::StreamInStaticActor(int index, VIZone &zone, VISceneStreamVars &var
     return 0;
 }
 
-int VIScene::StreamOutStaticActor(int index, VISceneStreamVars &vars)
+int VIScene::StreamOutStaticActor(ptrint index, VISceneStreamVars &vars)
 {
     VIActor *actor = (VIActor *)index;
     if (actor->transfer != -1) {
@@ -385,7 +385,7 @@ int VIScene::CreateRefMap(int hold)
     return index;
 }
 
-int VIScene::QueryVolumeActor(int index, VIBBox &box, VISceneQuery &query)
+int VIScene::QueryVolumeActor(ptrint index, VIBBox &box, VISceneQuery &query)
 {
     VIActor *actor = (VIActor *)index;
     if (actor->stamp != stamp && !(actor->flags & 4)) {
@@ -400,7 +400,7 @@ int VIScene::QueryVolumeActor(int index, VIBBox &box, VISceneQuery &query)
     return 0;
 }
 
-int VIScene::QueryIntersectionActor(int index, VIBBox &box, VIActorFilter &filter, VIQueryTriList &list)
+int VIScene::QueryIntersectionActor(ptrint index, VIBBox &box, VIActorFilter &filter, VIQueryTriList &list)
 {
     VIActor *actor = (VIActor *)index;
     if (actor->stamp != stamp && !(actor->flags & 4)) {

@@ -36,15 +36,23 @@ struct _drawRecord *drawAddToList(void *list, int slot, _texture *tex, struct _d
 // min.s and max.s in assembly, as in camera.cpp.
 static inline float minF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a < b ? a : b;
+#else
     float r;
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 static inline float maxF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a > b ? a : b;
+#else
     float r;
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 // Integer clamps.
 static inline int least(int a, int b) { return a < b ? a : b; }
@@ -61,7 +69,7 @@ static inline unsigned unpackCode(int addr, int num, int vn, int vl, int usn)
 static inline void setRef(Packet &pk, void *data, int size)
 {
     pk.tag = pk.cur;
-    *(unsigned long *)pk.tag = ((long)(ptrint)data << 32) | size | 0x30000000;
+    *(unsigned long *)pk.tag = ((long)(ptrint)data << 32) | size | 0x30000000;     // PC64: a DMA tag has room for 32 bits of address
 }
 static inline void setCodes(Packet &pk, unsigned a, unsigned b)
 {
@@ -100,7 +108,7 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
         return;
     float mx, my, py, px;
     int i;
-    int start = *(volatile int *)0x10000000;
+    int start = *(volatile int *)0x10000000;     // PC64: the EE's timer 0
     float half = (int)clipX;
     int left = (int)(x - half) + 320;
     int top = (int)y - (int)clipY + 220;

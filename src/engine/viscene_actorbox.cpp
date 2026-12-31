@@ -29,7 +29,7 @@ class VICamera;
     raster->Vertex(end); \
     raster->EndLines()
 
-int VIScene::RasterActorBBox(VICamera &camera, int actor)
+int VIScene::RasterActorBBox(VICamera &camera, ptrint actor)
 {
     VIColor32F color;
     VIVect3 normal;

@@ -1,24 +1,13 @@
 // amx natives that take a string, plus a few net helpers.
 #include "../ptrint.h"
 #include "net.h"
+#include "gameobject.h"
 
 struct __amx;
 
 extern "C" int amx_GetAddr(__amx *amx, int addr, int **out);
 extern "C" int amx_GetString(char *dst, int *src);
 extern "C" char *strcpy(char *dst, const char *src);
-
-struct PropObject {
-    char pad000[0x58];
-    char animPlaying;           // 0x58
-    char pad059;
-    unsigned short propFlags;   // 0x5A
-};
-
-struct NpcObject {
-    char pad000[0x126];
-    unsigned short npcFlags;    // 0x126
-};
 
 extern char startEntranceName[];
 extern char DLG_NewWorld[];
@@ -72,8 +61,8 @@ int amxNPCAnimAtEnd(__amx *amx, int *params)
     int *addr;
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    NpcObject *o = (NpcObject *)objectFindObject(buf);
-    return (o->npcFlags >> 7) & 1;
+    Creature *o = (Creature *)objectFindObject(buf);
+    return (o->animation.status >> 7) & 1;
 }
 
 int amxStopPropAnim(__amx *amx, int *params)
@@ -82,8 +71,8 @@ int amxStopPropAnim(__amx *amx, int *params)
     int *addr;
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    PropObject *o = (PropObject *)objectFindObject(buf);
-    o->animPlaying = 0;
+    UserParamProp *o = (UserParamProp *)objectFindObject(buf);
+    o->anim.count = 0;
     return 0;
 }
 
@@ -93,8 +82,8 @@ int amxPropAnimAtEnd(__amx *amx, int *params)
     int *addr;
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    PropObject *o = (PropObject *)objectFindObject(buf);
-    return (o->propFlags >> 7) & 1;
+    UserParamProp *o = (UserParamProp *)objectFindObject(buf);
+    return (o->anim.status >> 7) & 1;
 }
 
 void scriptSetPostAction(char *s);
@@ -109,13 +98,6 @@ unsigned short *textGetString(char *key);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
 
 #include "vehicle.h"
-
-struct HpObject {
-    char pad000[0xC];
-    int flags;                  // 0xC
-    char pad010[0x230 - 0x10];
-    float hp;                   // 0x230
-};
 
 int amxAddv(__amx *amx, int *params)
 {
@@ -156,11 +138,11 @@ int amxGetHitPoints(__amx *amx, int *params)
     int *addr;
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    HpObject *o = (HpObject *)objectFindObject(buf);
+    Creature *o = (Creature *)objectFindObject(buf);
     if (!o)
-        return (ptrint)o;
+        return (int)(ptrint)o;                          // 0
     if (o->flags & 0x20)
-        return (int)o->hp;
+        return (int)o->hitPoints;
     return 0;
 }
 
@@ -170,9 +152,9 @@ int amxSetHitPoints(__amx *amx, int *params)
     int *addr;
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    HpObject *o = (HpObject *)objectFindObject(buf);
+    Creature *o = (Creature *)objectFindObject(buf);
     if (o->flags & 0x20)
-        o->hp = (float)params[2];
+        o->hitPoints = (float)params[2];
     return 0;
 }
 

@@ -12,7 +12,23 @@ struct questStruct {            // an entry of the quest log: its name, then its
     char text[0x20];            // 0x20
 };
 
-// One slot of the global `player[]` array (size 0x5DB0); only the fields used so far.
+#ifdef FAYDARK_PC
+// A pointer to the player's object that stays four bytes; it casts to the classes derived from Creature, as the original's plain pointer does.
+struct PlayerObject : FilePointer<Creature> {
+    using FilePointer<Creature>::operator=;
+    template <class T> operator T *() const { return (T *)(Creature *)(at ? gameMemory + at : 0); }
+    bool operator==(const Creature *p) const { return (Creature *)*this == p; }        // with 0
+    bool operator!=(const Creature *p) const { return (Creature *)*this != p; }
+    template <class T> bool operator==(T *p) const { return (Creature *)*this == p; }
+    template <class T> bool operator!=(T *p) const { return (Creature *)*this != p; }
+};
+#else
+typedef Creature *PlayerObject;
+#endif
+
+// One slot of the global `player[]` array (size 0x5DB0); only the fields used so far. A saved game holds it as it is (PlayerBytes), and so do the
+// packets of a network game: its pointers stay four bytes.
+// PC64: they point at objects of dataBlock and into player[] itself, so both arrays must lie in the block at gameMemory.
 struct PlayerGold {
     char name[0x20];            // 0x00
     unsigned char look0;        // 0x20
@@ -91,11 +107,11 @@ struct PlayerGold {
     questStruct quests[64];     // 0x4568: the quest log of the character
     int questCount;             // 0x5568: how many quests are in the log
     int f556C;                  // 0x556C: playerInit sets it to -1
-    Creature *creature;         // 0x5570
+    PlayerObject creature;      // 0x5570
     int f5574[5];               // 0x5574: cleared when the player's object is destroyed
-    item::description *equipped[16];    // 0x5588: the worn and held items; [2] is the weapon (a bow, weaponKind 4, stops blocking),
+    FILE_POINTER(item::description) equipped[16];   // 0x5588: the worn and held items; [2] is the weapon (a bow, weaponKind 4, stops blocking),
                                         // footFallSound reads the flags of [4], else of [10]
-    item::description *weaponSets[4];   // 0x55C8: the held items of each weapon set, indexed by weaponSet
+    FILE_POINTER(item::description) weaponSets[4];  // 0x55C8: the held items of each weapon set, indexed by weaponSet
     struct SkillSlot {          // 0x68 bytes each: a special attack the player has learned
         char name[0x20];        // 0x00: "newstyle"
         short skill;            // 0x20: index into skills[], -1 = free

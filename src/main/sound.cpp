@@ -263,10 +263,10 @@ float soundComputeSequenceLength(AnimationHeader *h)
     float longest = 0.0f;
     if (!h->events)
         return longest;
-    for (int i = 0; ((SequenceEvent *)h->events)[i].frame < 0x7FFFFFFF; i++) {
-        float end = ((SequenceEvent *)h->events)[i].frame * (1.0f / 60.0f);
-        if (((SequenceEvent *)h->events)[i].sound >= 0) {
-            _vagHeader *vag = (_vagHeader *)h->sounds[((SequenceEvent *)h->events)[i].sound].arg;
+    for (int i = 0; ((SequenceEvent *)(char *)h->events)[i].frame < 0x7FFFFFFF; i++) {
+        float end = ((SequenceEvent *)(char *)h->events)[i].frame * (1.0f / 60.0f);
+        if (((SequenceEvent *)(char *)h->events)[i].sound >= 0) {
+            _vagHeader *vag = (_vagHeader *)(void *)h->sounds[((SequenceEvent *)(char *)h->events)[i].sound].arg;
             if (vag) {
                 int samples = (vag->soundBytes >> 4) * 28;
                 end += (float)samples / (float)convertEnd(vag->sampleRate);
@@ -335,7 +335,11 @@ struct ClientData {
 static inline int getRa()
 {
     int ret;
+#ifdef FAYDARK_PC
+    ret = 0;                    // PC64: the caller's address, which only the messages show
+#else
     asm volatile("move %0, $31" : "=r"(ret));
+#endif
     return ret;
 }
 void soundInit(float volume)
@@ -357,11 +361,12 @@ void soundInit(float volume)
     }
     if (batchIopBuffer)
         __assert("sound.cc", 0x517, "!batchIopBuffer", getRa());
-    batchIopBuffer = (ptrint)sceSifAllocIopHeap(0x1000);
+    // PC64: addresses in the memory of the IOP
+    batchIopBuffer = (int)(ptrint)sceSifAllocIopHeap(0x1000);
     scePrintf("c\n");
     if (IOPbuffer)
         __assert("sound.cc", 0x51D, "!IOPbuffer", getRa());
-    IOPbuffer = (ptrint)sceSifAllocIopHeap(0x1000);
+    IOPbuffer = (int)(ptrint)sceSifAllocIopHeap(0x1000);
     scePrintf("d\n");
     sceSifInitRpc(0);
     scePrintf("e\n");
@@ -392,13 +397,21 @@ void soundUpdateAdjustments(void);
 static inline float soundMin(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a < b ? a : b;
+#else
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 static inline float soundMax(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a > b ? a : b;
+#else
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 
@@ -1133,7 +1146,7 @@ void soundRestore(bool all)
         }
         int bytes = total < maxSize ? total : maxSize;
         scePrintf("tot=%d maxSize=%d\n", total, maxSize);
-        int buffer = (ptrint)sceSifAllocIopHeap(bytes);
+        int buffer = (int)(ptrint)sceSifAllocIopHeap(bytes);        // PC64: an address in the memory of the IOP
         if (!buffer)
             __assert("sound.cc", 0x4CE, "buffer", getRa());
         if (streamAllocation[allocations])

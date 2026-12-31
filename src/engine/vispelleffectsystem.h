@@ -28,14 +28,14 @@ public:
     static int MaxActive() { return 24; }
     VISpellEffectSystem();
     int ReleaseAllSpellEffects(VIDictionary &dictionary);
-    int Play(int effect, unsigned int first, int caster, int target, int *targets);
+    int Play(int effect, unsigned int first, ptrint caster, ptrint target, ptrint *targets);
     int Process();
     ~VISpellEffectSystem();
     int Init(VIScene *newScene);
     int Clear();
     VIVibrateCallback SetVibrateCallback(VIVibrateCallback newCallback, void *newContext);  // gives the one before
     void SetCameraEffect(VICameraEffect *newCamera);
-    void SetPlayerActor(int actor);
+    void SetPlayerActor(ptrint actor);
     int CreateSpellEffect(int reference);
     VISpellEffect *SpellEffect(int index);
     int ShareSpellEffect(int index);
@@ -43,8 +43,8 @@ public:
     int IsPlaying(int index);
     VISpellEffectDriver *SpellEffectDriver(int index);
     void Stop(int id);
-    void NotifyActorWasDestroyed(int actor);
-    void StopIfThisWasCaster(int sprite);
+    void NotifyActorWasDestroyed(ptrint actor);
+    void StopIfThisWasCaster(ptrint sprite);
     VISpellEffectPbi *NewPlayback();
     void DeletePlayback(VISpellEffectPbi *playback);
     VISpellEffectPbi *Playback(int id);
@@ -62,7 +62,7 @@ public:
     VIVibrateCallback callback; // 0x448
     void *context;              // 0x44C
     VICameraEffect *camera;     // 0x450
-    int player;                 // 0x454: an actor
+    ptrint player;              // 0x454: an actor
     VIPool<VISpellEffect *> effects;    // 0x458
 };
 

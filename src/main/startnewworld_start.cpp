@@ -23,7 +23,7 @@ extern "C" __SIZE_TYPE__ strlen(const char *s);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" void scePrintf(const char *fmt, ...);
 void _engineCheckStack(const char *file, int line);
-void *engineTaskActive(char *name);
+int engineTaskActive(char *name);
 void gameGetFullLevelName(char *out);
 int MC_SaveLevelEntities(char *name);
 int MC_SetActByLevelName(char *name);
@@ -48,7 +48,7 @@ void startNewWorld()
     int i;
     _engineCheckStack("core.cc", 0x11D);
     if (levelName[0x51]) {
-        void *task = engineTaskActive("deathTask");
+        void *task = (void *)(ptrint)engineTaskActive("deathTask");
         if (!task) {
             gameGetFullLevelName(buf);
             if (MC_SaveLevelEntities(buf)) {

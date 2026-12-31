@@ -7,7 +7,7 @@ float VIPickSegment::GetHitTime()
     return hitTime;
 }
 
-int VIPickSegment::GetHitMaterial()
+ptrint VIPickSegment::GetHitMaterial()
 {
     return hitMaterial;
 }

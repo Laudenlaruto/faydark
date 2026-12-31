@@ -55,7 +55,7 @@ int VIESFParse::ParseSurfaces(VIArray<int> &surfaces)
     return file->ReadEnd() < 0 ? -1 : 0;
 }
 
-int VIESFParse::ParseMaterial()
+ptrint VIESFParse::ParseMaterial()
 {
     unsigned short type;
     unsigned short version;
@@ -63,7 +63,7 @@ int VIESFParse::ParseMaterial()
         return -1;
     if (type != 0x1100)
         return -1;
-    int index = raster->CreateMaterial(hold);
+    ptrint index = raster->CreateMaterial(hold);
     if (index < 0)
         return -1;
     if (ParseMaterial(raster->Material(index)) < 0)
@@ -306,7 +306,7 @@ int VIESFParse::ParseCSpriteSpriteArray()
 
 int VIESFParse::ParseZoneBaseObj()
 {
-    VIArray<int> actors;
+    VIArray<ptrint> actors;
     if (scene->RemoveActorsFromZone(*zone, actors) < 0)
         return -1;
     if (ParseZoneTree(zone->tree) < 0)

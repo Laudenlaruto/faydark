@@ -18,7 +18,7 @@ Skeleton::Skeleton(Point3 at, short h, char **tags, char *name, int look) : Crea
     if ((ptrint)skeletonResMap[0].anim != resourceFrame) {
         for (int i = 1; skeletonResMap[i].id; i++)
             skeletonResMap[i].anim = (AnimData *)lumpFindResource((char *)skeletonResMap[0].id, (char *)skeletonResMap[i].id);
-        skeletonResMap[0].anim = (AnimData *)resourceFrame;
+        skeletonResMap[0].anim = (AnimData *)(ptrint)resourceFrame;
     }
     c28 = 0x14;
     moveSpeed = 0.0f;
@@ -105,7 +105,7 @@ Skeleton::Skeleton(Point3 at, short h, char **tags, char *name, int look) : Crea
         break;
     case 3:
         if (randf(this) < 0.1f)
-            fD0 = (GameObject *)((eRand() & 1) + 1);
+            fD0 = (GameObject *)(ptrint)((eRand() & 1) + 1);
         if ((unsigned short)(eRand() & 1))
             f3D0 = 0x5F;
         else
@@ -113,7 +113,7 @@ Skeleton::Skeleton(Point3 at, short h, char **tags, char *name, int look) : Crea
         break;
     case 4:
         if (randf(this) < 0.099998f)
-            fD0 = (GameObject *)((eRand() & 3) + 1);
+            fD0 = (GameObject *)(ptrint)((eRand() & 3) + 1);
         f464 = false;
         f3D0 = 0x53;
         break;

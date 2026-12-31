@@ -481,7 +481,11 @@ void drawListClear();
 inline void *getGp()
 {
     void *gp;
+#ifdef FAYDARK_PC
+    gp = 0;                     // PC64: only the PS2's threads need it
+#else
     asm volatile("add %0, $0, $28" : "=r"(gp));
+#endif
     return gp;
 }
 
@@ -650,7 +654,11 @@ extern void (*_srsctorsend[])();
 inline int getRa()
 {
     int ra;
+#ifdef FAYDARK_PC
+    ra = 0;                     // PC64: the caller's address, which only the messages show
+#else
     asm volatile("move %0,$31" : "=r"(ra));
+#endif
     return ra;
 }
 

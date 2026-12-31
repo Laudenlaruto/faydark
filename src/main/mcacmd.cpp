@@ -2,7 +2,7 @@
 #include "mcacmd.h"
 
 // Queues a memory card command; when the queue wraps onto its start, waits a little.
-void MCA_Cmd(int cmd, int a, int b, int c)
+void MCA_Cmd(int cmd, ptrint a, int b, ptrint c)
 {
     commandQueue[queueEnd].cmd = cmd;
     commandQueue[queueEnd].a = a;

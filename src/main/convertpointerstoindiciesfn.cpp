@@ -27,11 +27,19 @@ void convertPointersToIndicies(int p)
     tempPlayerStruct[p] = player[p];
     PlayerGold *tmp = &tempPlayerStruct[p];
     PlayerGold *pl = &player[p];
+#ifdef FAYDARK_PC
+    for (int i = 0; i < 16; i++)
+        tmp->equipped[i].at = indexOfItem(pl, pl->equipped[i]);
+    for (int i = 0; i < 2; i++)
+        tmp->weaponSets[i].at = indexOfItem(pl, pl->weaponSets[i]);
+    tmp->weaponSets[2].at = indexOfItem(pl, pl->weaponSets[2]);
+#else
     for (int i = 0; i < 16; i++)
         tmp->equipped[i] = (item::description *)indexOfItem(pl, pl->equipped[i]);
     for (int i = 0; i < 2; i++)
         tmp->weaponSets[i] = (item::description *)indexOfItem(pl, pl->weaponSets[i]);
     tmp->weaponSets[2] = (item::description *)indexOfItem(pl, pl->weaponSets[2]);
+#endif
     for (int i = 0; i < 3; i++) {
         for (int k = 0; k < tmp->pages[i].used; k++)
             item::pack(&tmp->pages[i].slots[k]);

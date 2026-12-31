@@ -6,7 +6,7 @@ void *memset(void *to, int value, __SIZE_TYPE__ size);
 int VIHashResourceID(const char *name);
 }
 
-void VIWndDnas::OnMessage(VIWnd *from, int message, int value, int extra)
+void VIWndDnas::OnMessage(VIWnd *from, int message, ptrint value, ptrint extra)
 {
     if (message == 295) {
         if ((VIWnd *)extra == this && (VIWnd *)value != &this->message) {

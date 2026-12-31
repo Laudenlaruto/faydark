@@ -57,12 +57,12 @@ void soundPrintChannelInfo(void)
 }
 
 struct SeqSlot {                // 0x4C bytes
-    char pad00[4];
+    void *current;
     char active;                // 0x04
     char pad05[3];
     struct Play {               // the animation that plays (runSequences)
-        int f00;                // 0x08
-        int f04;                // 0x0C
+        void *f00;              // 0x08
+        void *f04;              // 0x0C
         float f08;              // 0x10
         float f0C;              // 0x14
         float f10;              // 0x18
@@ -70,7 +70,8 @@ struct SeqSlot {                // 0x4C bytes
         int f18;                // 0x20
         unsigned short flags;   // 0x24
     } play;                     // 0x08
-    char pad28[0x14];
+    void *owner;                // 0x28
+    char pad2C[0x10];
     char persistent;            // 0x3C
     char pad3D[0x0F];
 };
@@ -127,7 +128,7 @@ void soundStopAllSounds(void)
 extern "C" int strcasecmp(const char *, const char *);
 
 // The id registered for a sound name (compared without case), or 0 when there is none.
-int soundMapSound(char *name, int unused)
+ptrint soundMapSound(char *name, int unused)
 {
     for (int i = 0; i < nmSounds; i++) {
         if (strcasecmp(soundList[i].name, name) == 0)
@@ -143,7 +144,11 @@ void __assert(const char *file, unsigned int line, const char *expr, int value);
 static inline int getRa()
 {
     int ret;
+#ifdef FAYDARK_PC
+    ret = 0;                    // PC64: the caller's address, which only the messages show
+#else
     asm volatile("move %0, $31" : "=r"(ret));
+#endif
     return ret;
 }
 
@@ -161,7 +166,7 @@ extern char D_004859B0[];
 // Reads the effect settings of both cores from the sound chip into a scratch buffer (which is then dropped).
 void soundGetAudioEffect(void)
 {
-    void *buf = memAlloc(0x14, D_004859B0);
+    void *buf = memAlloc(0x14, D_004859B0);     // PC64: the IOP writes to the address it gets
     sceSdRemote(1, 0x8140, 0, (ptrint)buf);
     sceSdRemote(1, 0x8140, 1, (ptrint)buf);
     memFree(buf);

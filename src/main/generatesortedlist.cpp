@@ -11,7 +11,7 @@ extern int MCA_LastDirCount;
 
 extern "C" char *strstr(const char *a, const char *b);
 int moreRecent(int a, int b);
-void MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, ptrint b, int c, ptrint d);
 void loadPlayerInfo(int n, int *words, playerStruct *players);
 
 // Loads the information header of each saved game in the order of the sorted directory.

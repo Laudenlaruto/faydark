@@ -55,14 +55,14 @@ int VIScene::QueryIntersectionSprite(int index, VIBBox &box, const VIMatrix44 &t
 
 int VIScene::RemoveAllActors()
 {
-    for (int i = actors.Begin(); i != actors.End(); i = actors.Next(i))
+    for (ptrint i = actors.Begin(); i != actors.End(); i = actors.Next(i))
         RemoveActor(i);
     return 0;
 }
 
 int VIScene::UpdateAllActors()
 {
-    for (int i = actors.Begin(); i != actors.End(); i = actors.Next(i)) {
+    for (ptrint i = actors.Begin(); i != actors.End(); i = actors.Next(i)) {
         if (UpdateActor(i) < 0)
             return -1;
     }
@@ -79,7 +79,7 @@ int VIScene::UpdateActors()
     return 0;
 }
 
-int VIScene::StreamInCompleteActor(int actor, VISceneStreamVars &)
+int VIScene::StreamInCompleteActor(ptrint actor, VISceneStreamVars &)
 {
     ((VIActor *)actor)->flags &= ~4;
     updates[updateCount] = actor;
@@ -87,7 +87,7 @@ int VIScene::StreamInCompleteActor(int actor, VISceneStreamVars &)
     return 0;
 }
 
-int VIScene::StreamHaltStaticActor(int index, VISceneStreamVars &vars)
+int VIScene::StreamHaltStaticActor(ptrint index, VISceneStreamVars &vars)
 {
     VIActor *actor = (VIActor *)index;
     if (actor->transfer != -1) {

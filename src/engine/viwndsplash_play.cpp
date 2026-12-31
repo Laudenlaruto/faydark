@@ -61,7 +61,7 @@ void VIWndSplash::OnKeyDown(int key)
     }
 }
 
-void VIWndSplash::OnMessage(VIWnd *from, int message, int value, int extra)
+void VIWndSplash::OnMessage(VIWnd *from, int message, ptrint value, ptrint extra)
 {
     scePrintf("VIWndSplash::OnMessage(From = %d, MEssageId = %d, Param1 = %d, Param2 = %d)\n", from, message, value, extra);
     switch (message) {

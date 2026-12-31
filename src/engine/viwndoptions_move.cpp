@@ -6,7 +6,7 @@ int VIMemCardStatus(int *port);
 unsigned int VIGetFeatureFlags();
 void McErr(VIWnd *wnd, const VIVect2I &at, int error);
 void McErrSetMode(int mode);
-extern int sBattleMusicText;
+extern const unsigned short *sBattleMusicText[10];
 
 int VIWndOptions::SaveAndExit()
 {
@@ -52,7 +52,7 @@ int VIWndOptions::Init(VIScene *scene)
     VIWndMessage *box = &message;
     cursor = 0;
     unknown24 = 0;
-    sBattleMusicText = 0;
+    sBattleMusicText[0] = 0;
     battle->Init(scene);
     battle->step = 0.02f;
     if (child) {

@@ -34,7 +34,7 @@ void VIGUIComboBox::UpdateSelectedIndex()
     if (!text)
         return;
     int index = 0;
-    for (int i = options.Begin(); i != options.End(); i = options.Next(i), index++) {
+    for (ptrint i = options.Begin(); i != options.End(); i = options.Next(i), index++) {
         char *item = options[i];
         if (item && strcmp(item, text) == 0) {
             selection = index;

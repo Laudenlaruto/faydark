@@ -51,7 +51,9 @@ float matTransform(Point3 *out, Matrix44 *m, Point3 *in);
 
 extern char *fxResourceMap[28];         // the names of the resources of the effects (the lump first)
 
+#ifndef FAYDARK_PC
 extern "C" float sqrtf(float);
+#endif
 
 void P_SetTrailColor(int id, int r, int g, int b, int a);
 
@@ -111,14 +113,22 @@ extern unsigned int eRandState;
 static inline float minF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a < b ? a : b;
+#else
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 
 static inline float maxF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a > b ? a : b;
+#else
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 

@@ -97,5 +97,5 @@ bad_typeid::bad_typeid() {}
 
 const char *bad_alloc::what() const { return D_0047E1E0; }
 
-void *operator new(unsigned, void *p) { return p; }
-void *operator new[](unsigned, void *p) { return p; }
+void *operator new(__SIZE_TYPE__, void *p) { return p; }
+void *operator new[](__SIZE_TYPE__, void *p) { return p; }

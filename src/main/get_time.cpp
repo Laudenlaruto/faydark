@@ -6,6 +6,7 @@ extern "C" int EnableIntc(int cause);
 extern "C" int counter_overflow_handler(int cause);
 extern int timer_handle;  // 0x447F58
 
+// PC64: the three functions below work with the registers of the EE's timer 0.
 // Hooks the timer 0 overflow interrupt (INTC 9) and starts the counter.
 extern "C" int init_ee_timer()
 {
@@ -27,7 +28,9 @@ extern "C" int counter_overflow_handler(int)
     volatile unsigned int *flags = (volatile unsigned int *)0x10000010;
     rollover_counter++;
     *flags = *flags;
+#ifndef FAYDARK_PC
     __asm__ __volatile__("sync");
     __asm__ __volatile__("ei");
+#endif
     return 0;
 }

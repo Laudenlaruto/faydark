@@ -76,7 +76,7 @@ int leader_get_vnode_offset(int which)
 
 int leader_get_key_offset(int which)
 {
-    return which == 0 ? 0x10 : -1;
+    return which == 0 ? MEMBER_OFFSET(leader_t, id) : -1;
 }
 
 char *drdp_format_endpoint1(unsigned long id)

@@ -121,9 +121,9 @@ void engineClear()
 
 void fontInitFont(Font *f)
 {
-    f->glyphs = (FontGlyph *)((char *)f->glyphs + (ptrint)f);
-    f->kerns = (FontKern *)((char *)f->kerns + (ptrint)f);
-    f->texture = (_texture *)((char *)f->texture + (ptrint)f);
+    RELOCATE(FontGlyph, f->glyphs, f);
+    RELOCATE(FontKern, f->kerns, f);
+    RELOCATE(_texture, f->texture, f);
     textureInitTexture(f->texture);
 }
 

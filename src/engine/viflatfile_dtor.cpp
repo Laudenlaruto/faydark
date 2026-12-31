@@ -74,9 +74,9 @@ VIFlatFile::~VIFlatFile()
 
 VIFlatFileDirectory::~VIFlatFileDirectory()
 {
-    for (int i = files.Begin(); i != files.End();) {
+    for (ptrint i = files.Begin(); i != files.End();) {
         VIFlatFile *file = ((VIList<VIFlatFile *>::Node *)i)->item;
-        int next = files.Erase(i);
+        ptrint next = files.Erase(i);
         delete file;
         i = next;
     }
@@ -90,7 +90,7 @@ VIFlatFile *VIFlatFileDirectory::FindFile(const char *path)
     VIFlatFile *found = 0;
     char *part = strtok(copy, "/");
     if (part) {
-        for (int i = files.Begin(); i != files.End(); i = files.Next(i)) {
+        for (ptrint i = files.Begin(); i != files.End(); i = files.Next(i)) {
             VIFlatFile *file = ((VIList<VIFlatFile *>::Node *)i)->item;
             if (file && file->name && strcasecmp(part, file->name) == 0) {
                 if (file->type == VIFLATFILE_FILE) {
@@ -116,7 +116,7 @@ VIFlatFile *VIFlatFileDirectory::MakeFile(const char *path, const char *data, in
     VIFlatFile *found = 0;
     char *part = strtok(copy, "/");
     if (part) {
-        for (int i = files.Begin(); i != files.End(); i = files.Next(i)) {
+        for (ptrint i = files.Begin(); i != files.End(); i = files.Next(i)) {
             VIFlatFile *file = ((VIList<VIFlatFile *>::Node *)i)->item;
             if (file && file->name && strcasecmp(part, file->name) == 0) {
                 if (file->type == VIFLATFILE_FILE) {

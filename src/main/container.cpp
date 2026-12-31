@@ -211,6 +211,9 @@ int PokeReflector::msg_getPokeName(unsigned short *buf, int who)
         if (o)
             return o->msg_getPokeName(buf, who);
     }
+#ifdef FAYDARK_PC
+    return 0;                   // the original returns nothing here
+#endif
 }
 
 void objectFindObject(char *name, GameObject **out, int mode);

@@ -4,7 +4,7 @@
 void VIXMLHandler::PopXMLCallbackFunction()
 {
     if (callbacks.Size()) {
-        int it = callbacks.Erase(callbacks.Begin());
+        ptrint it = callbacks.Erase(callbacks.Begin());
         if (it == callbacks.End())
             current = 0;
         else

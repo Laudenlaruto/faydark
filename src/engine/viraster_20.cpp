@@ -3,7 +3,7 @@
 
 int VIRaster::MaterialPalHasDepthSort(int palette)
 {
-    const VIArray<int> &list = materialPals[palette]->materials;
+    const VIArray<ptrint> &list = materialPals[palette]->materials;
     for (int k = 0; k < list.size; k++) {
         if (!((VIMaterial *)list[k])->layers[0].blendMode)
             return 1;

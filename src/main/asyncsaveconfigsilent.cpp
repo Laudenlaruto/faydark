@@ -29,7 +29,7 @@ extern unsigned short hudFooterUni[];
 unsigned short *textGetString(char *name);
 int runConfigure(int mode, unsigned short *title, int arg);
 int MCA_Busy(void);
-void MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, ptrint b, int c, ptrint d);
 void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f, float g, float h);
 void memcardTitle(unsigned short *buf);
 void hudShowMsg(unsigned short *title, unsigned short *a, unsigned short *b, int x, int y, int z);

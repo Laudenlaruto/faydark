@@ -4983,3 +4983,12 @@ Comparing the C types with the disassembly showed 16 mistakes in config/data_wor
 RangerSkillTree is a number. The shifted build of this morning had these wrong. nativeList, languageMenu, D_00469D08 and D_0047AEA0 have their real types now.
 
 Later the same day gen.py could read more files: 1,649 variables, 527 of them with contents.
+
+## 2026-12-31: the game's code compiles in 64 bits
+
+All 1,941 files of game, engine and runtime (without the online service: 24 of 32) compile on a Mac, to objects, not only as a syntax check; 1,024 did before. Numbers that hold addresses are ptrint,
+pointers in structures from files FILE_POINTER (src/ptrint.h). The PS2's code is unchanged: every function matches.
+
+Compiling is not running. 152 marks "PC64:" say where code needs the PS2's hardware or memory. Known besides: gameMemory is not defined yet, and player[], dataBlock, the item tables, picBuffer,
+drawRecords and worldAnimation have to lie in that block; usprintf takes texts through floats in 29 calls; dtorstub2 and dtorstub3 destroy members at the PS2's places; MTObjDef needs a converted
+table. A link would lack 534 names, most of them the PS2's system functions and the online service.

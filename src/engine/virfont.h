@@ -2,6 +2,7 @@
 #ifndef VIRFONT_H
 #define VIRFONT_H
 
+#include "../ptrint.h"
 #include "vimath.h"
 #include "vidictionary.h"
 #include "viraster_types.h"
@@ -59,7 +60,7 @@ public:
 
     int locked;                 // 0x08
     int surface;                // 0x0C
-    int material;               // 0x10
+    ptrint material;            // 0x10
     int height;                 // 0x14
     int maxWidth;               // 0x18
     VIPixelStore store;         // 0x1C

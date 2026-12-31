@@ -13,7 +13,7 @@ public:
     virtual ~VIGUIDialog();
     virtual void OnKeyUp(int key);
     virtual void OnKeyDown(int key);
-    virtual void OnMessage(VIWnd *from, int message, int a, int b);
+    virtual void OnMessage(VIWnd *from, int message, ptrint a, ptrint b);
     void Init(VIWndGenericRenderer *newRenderer, int width, int height);
     void Render();
     void SetText(const char *newText, bool newWaiting);

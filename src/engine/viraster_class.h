@@ -6,6 +6,7 @@
 
 #pragma interface
 
+#include "../ptrint.h"
 #include "vimath.h"
 #include "vicolor.h"
 #include "vicontainers.h"
@@ -39,7 +40,7 @@ struct VIRasterPointLight {
 struct VIRasterMaterialLRU {
     VIQWord *packet;            // 0x00
     int size;                   // 0x04: quadwords
-    int material;               // 0x08: -1 for none
+    ptrint material;            // 0x08: -1 for none
     int frame;                  // 0x0C: VIRaster::flushes when it was used last
 };
 
@@ -191,7 +192,7 @@ public:
     int PickPrimBufferPackVUNC(VIPickSegment &segment, VIPrimBuffer &buffer, VIColorBuffer &colors, VIMaterialPal &palette);
     int PickPrimBufferPackVUNCG(VIPickSegment &segment, VIPrimBuffer &buffer, VIMaterialPal &palette);
     int PickPrimBufferPackVUNBW(VIPickSegment &segment, VIPrimBuffer &buffer, VIMaterialPal &palette);
-    int Pick(VIPickSegment &segment, int material, VIVect3 &a, VIVect3 &b, VIVect3 &c);
+    int Pick(VIPickSegment &segment, ptrint material, VIVect3 &a, VIVect3 &b, VIVect3 &c);
     int CalcHitColor(VIPickSegment &segment, VIVect3 &a, VIVect3 &b, VIVect3 &c, VIColor32 &colorA, VIColor32 &colorB, VIColor32 &colorC);
     int PointInTriangle(VIVect3 &point, VIPlane &plane, VIVect3 &a, VIVect3 &b, VIVect3 &c);
     int Cull(VIPickSegment &segment, VISphere &sphere);
@@ -202,14 +203,14 @@ public:
     VISurface *Surface(int index);
     int ShareSurface(int index);
     int ReleaseSurface(int index, VIDictionary &dictionary);
-    int CreateMaterial(int hold);
-    int CopyMaterial(int from, int hold);
-    VIMaterial *Material(int index);
-    int ShareMaterial(int index);
-    int ReleaseMaterial(int index, VIDictionary &dictionary);
-    int MaterialHasDepthSort(int material);
-    int AddMaterial(int material, _sceDmaTag **tag);
-    int SetMaterial(int material);
+    ptrint CreateMaterial(int hold);
+    ptrint CopyMaterial(ptrint from, int hold);
+    VIMaterial *Material(ptrint index);
+    int ShareMaterial(ptrint index);
+    int ReleaseMaterial(ptrint index, VIDictionary &dictionary);
+    int MaterialHasDepthSort(ptrint material);
+    int AddMaterial(ptrint material, _sceDmaTag **tag);
+    int SetMaterial(ptrint material);
     int InitMaterialLRU(int count);
     int ClearMaterialLRU();
     int CreateDefaultResources();
@@ -228,7 +229,7 @@ public:
     int ShareMaterialPal(int index);
     int ReleaseMaterialPal(int index, VIDictionary &dictionary);
     int GetMaterialPalSize(int palette);
-    VIMaterial *GetMaterialPalEntry(int palette, int i);
+    VIMaterial *GetMaterialPalEntry(int palette, ptrint i);
     int MaterialPalHasDepthSort(int palette);
     int CreateFont(int hold);
     VIRFont *Font(int index);
@@ -303,13 +304,13 @@ public:
     int solidFill;                              // 0x4594
     int multiTexture;                           // 0x4598: whether a material may have more than one layer
     int ditherMatrix;                           // 0x459C
-    int material;                               // 0x45A0
-    int solidFillMaterial;                      // 0x45A4
-    int solidFillUIMaterial;                    // 0x45A8
-    int solidFillUIAVGMaterial;                 // 0x45AC
-    int wireframeMaterial;                      // 0x45B0
-    int portalMaterial;                         // 0x45B4
-    int blitMaterial;                           // 0x45B8
+    ptrint material;                            // 0x45A0
+    ptrint solidFillMaterial;                   // 0x45A4
+    ptrint solidFillUIMaterial;                 // 0x45A8
+    ptrint solidFillUIAVGMaterial;              // 0x45AC
+    ptrint wireframeMaterial;                   // 0x45B0
+    ptrint portalMaterial;                      // 0x45B4
+    ptrint blitMaterial;                        // 0x45B8
     int blitSurface;                            // 0x45BC: -1 for none
     int blitMode;                               // 0x45C0
     int billboards;                             // 0x45C4

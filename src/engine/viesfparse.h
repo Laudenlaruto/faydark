@@ -2,6 +2,7 @@
 #ifndef VIESFPARSE_H
 #define VIESFPARSE_H
 
+#include "../ptrint.h"
 #include "vicontainers.h"
 #include "vimap.h"
 #include "vimath.h"
@@ -57,7 +58,7 @@ public:
     int ParseSurfaces(VIArray<int> &array);
     int ParseSurfaceObj();
     int ParseMaterialPalObj();
-    int ParseMaterial();
+    ptrint ParseMaterial();
     int ParseMaterial(VIMaterial *material);
     int ParseSimpleSpriteObj();
     int ParseHSpriteObj();
@@ -85,7 +86,7 @@ public:
     int ParseZoneRooms(VIZone &zone);
     int ParseZoneRoom(VIZoneRoom &room);
     int ParseZoneRoomActorsObj();
-    int ParseZoneActor();
+    ptrint ParseZoneActor();
     int ParseZoneRoomStaticLightingsObj();
     int ParseZoneStaticTable(VIArray<VIZoneStaticTableElem> &table);
     int ParseZoneFloraSpriteArray(VIZoneRadialFlora &flora);
@@ -96,7 +97,7 @@ public:
     int ParseWorldBaseHeader(VIWorld &world);
     int ParseWorldZoneProxies(VIWorld &world);
     int ParseWorldTree(VIWorldTree &tree);
-    int ParseActorObj();
+    ptrint ParseActorObj();
     int ParseResourceDirObj(int skip, VIResourceDir &directory);
     int ParseResourceTable(VIArray<VIResourceElem> &table);
     int ParseFontObj();
@@ -117,7 +118,7 @@ public:
     int ParseParticleDefinitionObj();
     int ParseParticleDefinition(VIObjFile &from, VIParticleDefinition &definition);
     int ParseSpellEffectObj();
-    int ParseStaticLightingObj(VIArray<int> &array);
+    int ParseStaticLightingObj(VIArray<ptrint> &array);
     int ParseSubSprite();
     int ParseSimpleSubSpriteObj();
     int ParseSkinSubSpriteObj();
@@ -143,11 +144,11 @@ public:
     int ParseZoneRoomActors();
     int ParseZoneStaticLightings();
     int ParseZoneRoomStaticLightings();
-    int ParseStaticLighting(VIArray<int> &array);
+    int ParseStaticLighting(VIArray<ptrint> &array);
     int ParseZoneFlora();
     int ParseWorld(int index);
     int ParseWorldRegions(VIWorld &world);
-    int ParseActor();
+    ptrint ParseActor();
     int ParseResourceDir(int index, VIResourceDir &directory);
     int ParseSoundArray();
     int ParseSkinLODSpriteSpriteArray();

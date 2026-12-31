@@ -49,7 +49,11 @@ int peerSendDataMsg(char *data, int len, int tag, sceInetAddress *addr, int port
 static inline float minF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a < b ? a : b;
+#else
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 
@@ -137,7 +141,7 @@ int netDoNewLaunch()
     }
     if (!hostForcedLaunch) {
         currentTime += 1.0f / 60.0f;
-        int length = sceInetRecvFrom(cd_004F3E90, (char *)lnet_buf, udpLaunchConnection, &in, 0x514, &flags, &from, &port, 0);
+        int length = sceInetRecvFrom(cd_004F3E90, lnet_buf, udpLaunchConnection, &in, 0x514, &flags, &from, &port, 0);
         if (length >= 16) {
             for (i = 0; i < netGameLaunchInfo.numPeers; i++) {
                 if (in.peer != netGameLaunchInfo.peerIndex && in.peer == launchPeers[i].id)
@@ -391,7 +395,7 @@ wait:
     showNetPlayerStatus();
 done:
     if (result) {
-        sceInetClose(cd_004F3E90, (char *)lnet_buf, udpLaunchConnection, 10000);
+        sceInetClose(cd_004F3E90, lnet_buf, udpLaunchConnection, 10000);
         if (result > 0) {
             for (int i = 0; i < netGameLaunchInfo.numPeers; i++) {
                 netGameLaunchInfo.addrA[i][0] = launchPeers[i].addr1.ip[3];
@@ -479,7 +483,7 @@ done:
             for (int i = 0; i < 4; i++)
                 memset(&player[i], 0, sizeof(PlayerGold));
         }
-        memFree((void *)lnet_buf);
+        memFree(lnet_buf);
     }
     return result;
 }

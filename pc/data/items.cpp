@@ -1,6 +1,7 @@
 // Part of the data test, compiled like the game's code: the item tables through the game's own header.
 extern "C" int strcmp(const char *, const char *);
 #define RESOURCE_H              // not ready for 64 bits yet, and not needed here
+#include "../../src/ptrint.h"
 #include "../../src/main/item.h"
 
 extern "C" int countItems(int named, int *odd)

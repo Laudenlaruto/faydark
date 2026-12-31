@@ -48,6 +48,7 @@ struct VIPrimVertexPackVU {
 };
 
 // The same bytes as VIPrimVertexPackVUNC, for VIRaster's tessellation: its parts multiply themselves with the scales in the scratchpad.
+// PC64: 0x70000210 and the others are addresses in the PS2's scratchpad
 struct VIPrimVertexPackVUNCG {
     struct Position {
         short x, y, z;

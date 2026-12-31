@@ -9,7 +9,7 @@ int rand(void);
 void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 }
 
-extern int sMaterialHandle_0118F2B4;
+extern ptrint sMaterialHandle_0118F2B4;
 
 void VILightning::SetLocation(const VIVect3 &from, const VIVect3 &to)
 {

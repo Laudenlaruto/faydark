@@ -9,12 +9,13 @@
 #include "vec.h"
 
 #include "megatileroot.h"
+#include "texture.h"          // RELOCATE
 // (test is defined before the lookups it calls, as in the original: below them its delay slots come out filled.)
 extern "C" void *memset(void *, int, __SIZE_TYPE__);
 void megatileBankInit(MegatileInstBank *bank, void *base);
 
 // get and getEdge as test has them inlined: only the retry goes through the real function.
-static inline int *cellAt(MGWorldmap *g, int x, int y)
+static inline ptrint *cellAt(MGWorldmap *g, int x, int y)
 {
     if (x >= g->x0 && x < g->x1 && y >= g->y0 && y < g->y1)
         return &g->cell[(x + 64) % 32][(y + 64) % 32];
@@ -81,17 +82,21 @@ float mtcGetweight(int b, float w, const char *name, const char *bank);
 // Relocates the megatile data after it is loaded: every offset in it becomes a pointer, then picks the route.
 void megatileInit(MegatileRoot *root, void *world)
 {
+#ifndef FAYDARK_PC
     int off = (ptrint)world;
+#else
+    void *off = world;
+#endif
     int i;
     mgrg = root;
-    root->banks = (MegatileInstBank *)((char *)root->banks + off);
-    root->items = (Megatile *)((char *)root->items + off);
+    RELOCATE(MegatileInstBank, root->banks, off);
+    RELOCATE(Megatile, root->items, off);
     for (i = 0; i < root->nBanks; i++)
         megatileBankInit(&root->banks[i], world);
     for (i = 0; i < root->nItems; i++)
         megatileItemInit(&root->items[i], world);
     if (root->edging)
-        root->edging = (EdgingGeneral *)((char *)root->edging + off);
+        RELOCATE(EdgingGeneral, root->edging, off);
     switch (root->theme) {
     case 0:
         break;
@@ -100,18 +105,18 @@ void megatileInit(MegatileRoot *root, void *world)
     case 3:
         EdgingGeneral *t = root->edging;
         for (i = 0; i < 0x21; i++) {
-            t->entries[i].list = (short *)((char *)t->entries[i].list + off);
-            t->parts[i].list = (short *)((char *)t->parts[i].list + off);
+            RELOCATE(short, t->entries[i].list, off);
+            RELOCATE(short, t->parts[i].list, off);
         }
         break;
     }
     switch (root->mode) {
     case 1:
-        root->main.u54.start += off;
+        FILE_RELOCATE(root->main.u54.start, off);
         break;
     case 2:
         for (i = 0; i < root->main.u54.names; i++)
-            root->main.name[i] += off;
+            FILE_RELOCATE(root->main.name[i], off);
         for (i = 0; i < root->main.u54.names; i++) {
             for (int j = 0; j < root->main.u54.names; j++) {
             }
@@ -123,14 +128,14 @@ void megatileInit(MegatileRoot *root, void *world)
         break;
     case 1:
         for (i = 0; i < root->extra.count; i++)
-            root->extra.list[i] += off;
+            FILE_RELOCATE(root->extra.list[i], off);
         break;
     }
     for (i = 0; i < 8 && mgrg->extra.cond[i].type; i++) {
         if (mgrg->extra.cond[i].type == 1)
-            mgrg->extra.cond[i].u.name += off;
-        mgrg->extra.cond[i].start += off;
-        mgrg->extra.cond[i].exit += off;
+            FILE_RELOCATE(mgrg->extra.cond[i].u.name, off);
+        FILE_RELOCATE(mgrg->extra.cond[i].start, off);
+        FILE_RELOCATE(mgrg->extra.cond[i].exit, off);
     }
     mtcInitialize();
 }
@@ -618,15 +623,15 @@ float getQuality(MegatileInst *m, int x, int y, double a, double b)
 
 void megatileInstInit(MegatileInst *inst, void *base)
 {
-    inst->tile = (Megatile *)((char *)inst->tile + (ptrint)base);
-    inst->name = inst->name + (ptrint)base;
+    RELOCATE(Megatile, inst->tile, base);
+    RELOCATE(char, inst->name, base);
 }
 
 void megatileBankInit(MegatileInstBank *bank, void *base)
 {
     int count = bank->count;
-    bank->name = bank->name + (ptrint)base;
-    bank->insts = (MegatileInst *)((char *)bank->insts + (ptrint)base);
+    RELOCATE(char, bank->name, base);
+    RELOCATE(MegatileInst, bank->insts, base);
     MegatileInst *inst = bank->insts;
     for (int i = 0; i < count; i++)
         megatileInstInit(&inst[i], base);
@@ -691,7 +696,7 @@ void MGInst::Exits::addPossible(MegatileInst *m, int a, int b, int c, int d, int
 }
 
 // The cell id slot of (x, y), moving the window until it covers the position.
-int *MGWorldmap::get(int x, int y)
+ptrint *MGWorldmap::get(int x, int y)
 {
     if (x >= x0 && x < x1 && y >= y0 && y < y1)
         return &cell[(x + 64) % 32][(y + 64) % 32];

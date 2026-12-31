@@ -174,7 +174,7 @@ int VIZone::StreamRoomStaticsIn(int room, VISceneStreamVars &vars)
     if (rooms[room].flags & 8 && !(rooms[room].flags & 16)) {
         bool all = true;
         for (i = 0; i < rooms[room].actors.size; i++) {
-            int actor = rooms[room].actors[i];
+            ptrint actor = rooms[room].actors[i];
             int sprite = vars.scene->GetActorSprite(actor);
             if (sprite == -1) {
                 if (vars.scene->StreamInStaticActor(actor, *this, vars) < 0)
@@ -344,7 +344,7 @@ int VIZone::RenderRoom(int room, VISceneRendVars &vars)
         }
     }
     if (rooms[room].bounds.DistanceSquared(vars.camera->location) < vars.farClip * vars.farClip) {
-        for (int i = rooms[room].first; i != -1; i = ((VIScene::VISceneOccup *)i)->nextInRoom) {
+        for (ptrint i = rooms[room].first; i != -1; i = ((VIScene::VISceneOccup *)i)->nextInRoom) {
             if (vars.scene->RasterActor(*vars.camera, ((VIScene::VISceneOccup *)i)->actor, *vars.clip) < 0)
                 return -1;
         }

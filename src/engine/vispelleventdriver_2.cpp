@@ -483,7 +483,7 @@ int VISpellEventDriver::ParticleCount() const
     return count;
 }
 
-VISpellEventDriver::VISpellEventDriver(VISpellEffectDriver *owner, VISpellEventList *list, int actor, VIScene *place)
+VISpellEventDriver::VISpellEventDriver(VISpellEffectDriver *owner, VISpellEventList *list, ptrint actor, VIScene *place)
 {
     effect = owner;
     events = list;
@@ -502,7 +502,7 @@ VISpellEventDriver::VISpellEventDriver(VISpellEffectDriver *owner, VISpellEventL
     triggers[3] = -1;
 }
 
-int VISpellEventDriver::GetNodeTransform(int actor, VICSpriteNodeID node, VIMatrix44 &transform)
+int VISpellEventDriver::GetNodeTransform(ptrint actor, VICSpriteNodeID node, VIMatrix44 &transform)
 {
     if (actor == -1)
         return -1;
@@ -536,7 +536,7 @@ void VISpellEffectDriver::Destroy()
     }
 }
 
-void VISpellEffectDriver::NotifyActorWasDestroyed(int actor)
+void VISpellEffectDriver::NotifyActorWasDestroyed(ptrint actor)
 {
     if (actor == player && camera)
         camera->Reset();
@@ -554,7 +554,7 @@ void VISpellEffectDriver::NotifyActorWasDestroyed(int actor)
     }
 }
 
-VISpellEventDriver *VISpellEffectDriver::AddSpellEventDriver(VISpellEventList *list, int actor)
+VISpellEventDriver *VISpellEffectDriver::AddSpellEventDriver(VISpellEventList *list, ptrint actor)
 {
     VISpellEventDriver *driver = new (operator new(sizeof(VISpellEventDriver))) VISpellEventDriver(this, list, actor, scene);
     drivers.AddTail(driver);

@@ -52,7 +52,7 @@ public:
     int selection;              // 0x68: in the open list
     int top;                    // 0x6C
     int glow;                   // 0x70: 0 to 30
-#ifdef VIWIDGET_OPTIONS         // viwidget_init.cpp: with the union its stores stand in another order
+#if defined(VIWIDGET_OPTIONS) && !defined(FAYDARK_PC)   // viwidget_init.cpp: with the union its stores stand in another order
     const unsigned short **options; // 0x74: with WIDGET_NUMBERS the first number
 #else
     union {

@@ -31,7 +31,7 @@ int VIZone::CollideRoom(int room, VISceneCollVars &vars)
             result = vars.scene->CollideSprite(*vars.sphere, *vars.filter, sprite) != 0;
         }
     }
-    int occup = rooms[room].first;
+    ptrint occup = rooms[room].first;
     while (occup != -1) {
         if (vars.scene->CollideActor(*vars.sphere, *vars.filter, ((VIScene::VISceneOccup *)occup)->actor))
             result = 1;
@@ -51,7 +51,7 @@ int VIZone::CollideRoom(int room, VISceneCollRayVars &vars)
             result = vars.scene->CollideSprite(*vars.ray, *vars.filter, sprite) != 0;
         }
     }
-    int occup = rooms[room].first;
+    ptrint occup = rooms[room].first;
     while (occup != -1) {
         if (vars.scene->CollideActor(*vars.ray, *vars.filter, ((VIScene::VISceneOccup *)occup)->actor))
             result = 1;
@@ -71,7 +71,7 @@ int VIZone::PickRoom(int room, VIScenePickVars &vars)
             result = vars.scene->PickSprite(*vars.segment, *vars.filter, sprite);
         }
     }
-    int occup = rooms[room].first;
+    ptrint occup = rooms[room].first;
     while (occup != -1) {
         if (vars.scene->PickActor(*vars.segment, *vars.filter, ((VIScene::VISceneOccup *)occup)->actor))
             result = 1;
@@ -84,7 +84,7 @@ int VIZone::QueryProximalRoom(int room, VISceneProxQueryVars &vars)
 {
     if (rooms[room].bounds.CullIntersect(vars.sphere))
         return 0;
-    int occup = rooms[room].first;
+    ptrint occup = rooms[room].first;
     while (occup != -1) {
         if (vars.scene->QueryProximalActor(((VIScene::VISceneOccup *)occup)->actor, vars.sphere, *vars.query) < 0)
             return -1;
@@ -102,7 +102,7 @@ int VIZone::QueryIntersectionRoom(int room, VISceneIntersectVars &vars)
                 return -1;
         }
     }
-    int occup = rooms[room].first;
+    ptrint occup = rooms[room].first;
     while (occup != -1) {
         if (vars.scene->QueryIntersectionActor(((VIScene::VISceneOccup *)occup)->actor, vars.box, *vars.filter, *vars.list) < 0)
             return -1;

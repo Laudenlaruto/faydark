@@ -6,13 +6,6 @@
 
 void objectAddToRunList(GameObject *o);
 
-struct RootView {
-    char pad000[0xFC];
-    int f0FC;
-    char pad100[0x39C - 0x100];
-    int rooted;                 // 0x39C
-};
-
 // The spell Root cast by `owner` at `at`: the nearest creature (flag 0x20, not 0x8 or 0x40, not rooted already) within 360 units, one in
 // front of the owner before one behind him. The root holds it for `secs` seconds and draws a trail; with nobody near it goes away at once.
 Root::Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd) : Projectile(at, 0, 0)
@@ -36,7 +29,7 @@ Root::Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd) 
             if (d < nearAhead || d < nearBehind) {
                 if (!(o->flags & 8)) {
                     if (!(o->flags & 0x40)) {
-                        if ((float)((RootView *)o)->rooted > 0.0f)
+                        if ((float)((Creature *)o)->timers[7] > 0.0f)
                             continue;
                         Point3 facing(icos(owner->heading), isin(owner->heading), 0.0f);
                         Point3 rel(o->pos.x - owner->pos.x, o->pos.y - owner->pos.y, 0.0f);
@@ -62,8 +55,8 @@ Root::Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd) 
         return;
     }
     startFrame = frameNm;
-    ((RootView *)target)->rooted = (int)secs;
-    ((RootView *)target)->f0FC = frameNm;
+    ((Creature *)target)->timers[7] = (int)secs;
+    ((Creature *)target)->glowFrame = frameNm;
     heading = target->heading;
     pos = target->pos;
     trail = P_StartTrail(5, 0x1C6, 2.0f, 4, 0x80, 0x80, 0x80, 0x80);

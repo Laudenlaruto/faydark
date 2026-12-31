@@ -6,6 +6,7 @@ extern "C" void sceVu0CopyMatrix(void *out, const void *in);
 
 int VIRaster::Store2D()
 {
+    // PC64: addresses in the PS2's scratchpad
     sceVu0CopyMatrix(&storedModelView, (void *)0x70000000);
     sceVu0CopyMatrix(&storedProjection, (void *)0x70000040);
     storedAmbientOn = *(unsigned char *)0x70000220;

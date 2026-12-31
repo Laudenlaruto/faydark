@@ -48,7 +48,7 @@ void VIGUIComboBox::Render(float time)
     VIColor32F fill(0.5f, 0.5f, 0.5f, 0.5f);
     ui->FillRectangle(area, &fill);
     ui->BlitFrame(VIVect2I(atX, atY + height), VIVect2I(popup, popupHeight), frame, VIALPHABLEND_3, alpha, 1);
-    int it = list->Begin();
+    ptrint it = list->Begin();
     while (it != list->End() && n < top) {
         it = list->Next(it);
         n++;

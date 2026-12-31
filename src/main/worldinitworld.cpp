@@ -151,16 +151,24 @@ static inline Point2 &operator+=(Point2 &a, const Point2 &b)
 // tested against every grid sample that is not lower than the start (minus 12 units): `mask` bits in a sample make it a wall (0x7D00).
 static inline float minF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a < b ? a : b;
+#else
     float r;
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 
 static inline float maxF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a > b ? a : b;
+#else
     float r;
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 
 static inline void vecAdd(Point3 &r, const Point3 &a, const Point3 &b)
@@ -418,28 +426,38 @@ int worldInitWorld(_worldHeader *w)
     char texBuf[0x5040];
     char texName[112];
     if (w->tree)
-        w->tree = (short *)((char *)w->tree + (ptrint)w);
-    w->entries = (WorldEntry *)((char *)w->entries + (ptrint)w);
+        RELOCATE(short, w->tree, w);
+    RELOCATE(WorldEntry, w->entries, w);
     if (w->gridCells) {
+#ifdef FAYDARK_PC
+        FILE_RELOCATE(w->gridCells, w);
+        FILE_POINTER(short) *p = w->gridCells;
+        int n = w->gridH * w->gridW;
+#else
         short **p = (short **)((char *)w->gridCells + (ptrint)w);
         int n = w->gridH * w->gridW;
         w->gridCells = p;
+#endif
         for (int i = 0; i < n; i++) {
+#ifdef FAYDARK_PC
+            FILE_RELOCATE(*p, (char *)w + w->cellListBase);
+#else
             *p = (short *)((ptrint)*p + (ptrint)w + w->cellListBase);
+#endif
             p++;
         }
     }
     if (w->polysets) {
-        w->polysets = (WorldPolyset *)((char *)w->polysets + (ptrint)w);
+        RELOCATE(WorldPolyset, w->polysets, w);
         for (int i = 0; i < w->numPolysets; i++)
-            w->polysets[i].map = (HeightMap *)((ptrint)w->polysets[i].map + (ptrint)w);
+            RELOCATE(HeightMap, w->polysets[i].map, w);
     }
     if (w->pathCells)
-        w->pathCells = (int *)((char *)w->pathCells + (ptrint)w);
+        RELOCATE(int, w->pathCells, w);
     if (w->f4C)
-        w->f4C = (char *)w->f4C + (ptrint)w;
+        RELOCATE(char, w->f4C, w);
     if (w->doors) {
-        w->doors = (WorldDoor *)((char *)w->doors + (ptrint)w);
+        RELOCATE(WorldDoor, w->doors, w);
         for (int i = 0; i < w->numDoors; i++) {
             WorldPolyset *ps = w->polysets + w->doors[i].polyset;
             HeightMap *m = ps->map;
@@ -453,7 +471,7 @@ int worldInitWorld(_worldHeader *w)
             m->maxH = 2000;
         }
     }
-    w->pages = (TexPageInfo *)((char *)w->pages + (ptrint)w);
+    RELOCATE(TexPageInfo, w->pages, w);
     int *t = (int *)texBuf;
     while ((ptrint)t & 0x3F)
         t++;
@@ -480,11 +498,11 @@ int worldInitWorld(_worldHeader *w)
         DynamicLightArray[i].lastUsed = 0;
     }
     if (w->mapTiles)
-        w->mapTiles = (char *)w->mapTiles + (ptrint)w;
+        RELOCATE(char, w->mapTiles, w);
     for (int i = 0; i < w->numEntries; i++) {
-        w->entries[i].data = (WorldEntryData *)((char *)w->entries[i].data + (ptrint)w);
+        RELOCATE(WorldEntryData, w->entries[i].data, w);
         WorldEntry *e = &w->entries[i];
-        ParticleEmitterData *em = (ParticleEmitterData *)e->data;
+        ParticleEmitterData *em = (ParticleEmitterData *)(WorldEntryData *)e->data;
         if (e->flags & 0x80)
             continue;
         if (e->flags & 0x4000) {
@@ -510,13 +528,13 @@ int worldInitWorld(_worldHeader *w)
     if (w->segmentSize == 0.0f)
         w->segmentSize = 960.0f;
     if (w->mapTexture) {
-        w->mapTexture = (_texture *)((char *)w->mapTexture + (ptrint)w);
+        RELOCATE(_texture, w->mapTexture, w);
         textureInitTexture(w->mapTexture);
     }
     if (w->megatiled) {
         w->numDoors = 0;
         w->doors = 0;
-        w->megatiled = (MegatileRoot *)((char *)w->megatiled + (ptrint)w);
+        RELOCATE(MegatileRoot, w->megatiled, w);
         megatileInit(w->megatiled, w);
         _engineCheckStack("world.cc", 0x147);
         scePrintf("qmt1\n");
@@ -534,7 +552,7 @@ int worldInitWorld(_worldHeader *w)
             texmap[i] = texmapstart + i;
     }
     if (w->tree && *w->tree == 0x4567)
-        w->tree += 1;
+        w->tree = w->tree + 1;
     map::earlyInit(w);
     if (!w->megatiled)
         return 0;
@@ -548,7 +566,7 @@ void worldAllocateSegments(_worldHeader *w)
     char name[0xA0];
     for (int i = 0; i < w->numEntries; i++) {
         if (w->entries[i].flags & 0x800) {
-            sprintf(name, "%s.lmp", (char *)w->entries[i].data);
+            sprintf(name, "%s.lmp", (char *)(WorldEntryData *)w->entries[i].data);
             lumpLoad(name);
         }
     }
@@ -1469,7 +1487,7 @@ void worldRunWater(_worldHeader *w)
     for (int i = 0; i < nmWaterPatches; i++) {
         if (!waterPatch[i].owner)
             continue;
-        WaterPolysetData *d = (WaterPolysetData *)waterPatch[i].owner->data;
+        WaterPolysetData *d = (WaterPolysetData *)(WorldEntryData *)waterPatch[i].owner->data;
         if (d->left != -1) {
             WorldEntry *e = &waterPatch[i].world->entries[d->left];
             WaterPatch *n = e->data->patch;
@@ -1579,7 +1597,7 @@ void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
 // droplet are now and then added on the polyset (1 time in 300 frames).
 void drawWaterPatch(_worldHeader *w, PolysetHeader *ps, int priority)
 {
-    WaterPolysetData *data = (WaterPolysetData *)ps->emitter;
+    WaterPolysetData *data = (WaterPolysetData *)(ParticleEmitterData *)ps->emitter;
     if (!data->patch) {
         WaterPatch *p = waterListBack;
         waterListBack = p->prev;
@@ -2419,7 +2437,7 @@ int getDynamicLightNumber(PolysetHeader *ps)
 void drawWorldDynamicLight(PolysetHeader *ps)
 {
     Point3 at(ps->x4 * 0.25f, ps->y4 * 0.25f, ps->z4 * 0.25f);
-    DynamicLightData *d = (DynamicLightData *)ps->emitter;
+    DynamicLightData *d = (DynamicLightData *)(ParticleEmitterData *)ps->emitter;
     unsigned slot = getDynamicLightNumber(ps);
     if (slot >= 16)
         return;
@@ -2494,7 +2512,7 @@ void drawWorldDynamicLight(PolysetHeader *ps)
         lightAdd(l);
     }
     if (d->halo && lightHaloTexture) {
-        int n = (int)(ef1Noise((ptrint)l * 0x19660D + frameNm * 16 + 0x7EFE41) * 22.0f);
+        int n = (int)(ef1Noise((int)(ptrint)l * 0x19660D + frameNm * 16 + 0x7EFE41) * 22.0f);
         P_FaceSprite(at, d->haloSize, d->haloSpin + (n << d->haloSpinShift), d->haloR, d->haloG, d->haloB,
                      d->haloA, lightHaloTexture, 0, 2);
     }

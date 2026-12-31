@@ -5,16 +5,24 @@
 // The larger and the smaller of two, by the EE's own instructions, as in lightFloorSprite of the same unit (0x0013D64C max.s f0,f0,f3; 0x0013D650 min.s f0,f0,f2).
 static inline float maxF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a > b ? a : b;
+#else
     float r;
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 
 static inline float minF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a < b ? a : b;
+#else
     float r;
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 
 inline float distanceSq(const Point3 &a, const Point3 &b)

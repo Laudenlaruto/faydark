@@ -59,13 +59,23 @@ struct DrawState {
 extern volatile DrawState draw;
 
 // What a register of the GS's privileged set is written to.
+// Where the EE writes past its cache.
+#ifdef FAYDARK_PC
+#define UNCACHED(p) (p)
+#else
+#define UNCACHED(p) ((uptrint)(p) | 0x30000000)
+#endif
+
+// PC64: the GS's registers are not there
 #define GS_PRIV(offset) (*(volatile unsigned long *)(0x12000000 + (offset)))
 
 // Waits until the writes are done and lets interrupts in again: how an interrupt handler of the EE has to end.
 static inline void endInterrupt()
 {
+#ifndef FAYDARK_PC
     asm volatile("sync");
     asm volatile("ei");
+#endif
 }
 
 // The vertical blank: switches the display on or off, shows the oldest frame that is newer than the one on the screen (in full or field mode), then
@@ -225,7 +235,11 @@ extern char loadVU0Program[];
 extern char loadVU1Program[];
 
 // Writes FBRST, the VU's reset and break register.
+#ifndef FAYDARK_PC
 static inline void setFbrst(int bits) { asm volatile("ctc2 %0,$vi28" : : "r"(bits)); }
+#else
+static inline void setFbrst(int bits) {}         // PC64: there are no vector units
+#endif
 
 // Loads the programs of the two vector units and sets the VIFs and the GIF up (path 3 may be interrupted; the first quadword of a GIF tag at the end
 // of the VU1's memory).
@@ -239,6 +253,7 @@ void initVIF(void)
     sceDmaSync(dmaVif0_00486A40, 0, 0);
     FlushCache(0);
     sceGsSyncPath(0, 0);
+    // PC64: registers of the VIFs and the VU1's memory
     *(volatile int *)0x10003820 = 2;
     *(volatile int *)0x10003C20 = 2;
     sceGsSyncV(0);
@@ -421,7 +436,7 @@ extern int engineScissory2;
 // Opens a frame: the draw buffer, its scissor and offsets; with a colour the screen is cleared in strips of 64 pixels.
 void frameStartPacket(unsigned int color, bool noSlide, int field)
 {
-    Packet pk((void *)((uptrint)frameStatePacket | 0x30000000));
+    Packet pk((void *)UNCACHED(frameStatePacket));
     openCnt(pk);
     pk.openGif(0, 1);
     int page = engineDrawBufferStartAddress >> 13;
@@ -478,7 +493,7 @@ void doSuperSample(int second, int full, bool plain)
     int g = plain ? 128 : compositeG;
     int b = plain ? 128 : compositeB;
     if (trippleBufferMode && alpha < 128) {
-        Packet pk((void *)((uptrint)frameStatePacket | 0x30000000));
+        Packet pk((void *)UNCACHED(frameStatePacket));
         openCnt(pk);
         pk.openGif(0, 1);
         setCopy(pk, (second ? displayBuffer1StartAddress : displayBuffer2StartAddress) >> 8, 10, 0,
@@ -545,8 +560,12 @@ void engineLoadEnvTex(_texture *tex)
 {
     sceDmaChan *chan = sceDmaGetChan(2);
     char *data = (char *)tex->tableAt;
+#ifdef FAYDARK_PC
+    *(short *)(data + 0x14) = engineEnvTexAddress >> 8;
+#else
     *(short *)(((uptrint)data | 0x20000000) + 0x14) = engineEnvTexAddress >> 8;
     asm volatile("sync");
+#endif
     sceDmaSendN(chan, data, tex->size6);
     sceGsSyncPath(0, 0);
 }
@@ -575,13 +594,18 @@ void engineRestore(void)
     EnableIntc(2);
     ChangeThreadPriority(GetThreadId(), 10);
     drawRestoreInterrupts();
+    // PC64: the EE's timers
     *(volatile int *)0x10000010 = 0x82;
     *(volatile int *)0x10000000 = 0;
     *(volatile int *)0x10000810 = 0x9F;
     _texture *tex = (_texture *)lumpFindResource(D_00464238, D_00464248);
     char *data = (char *)tex->tableAt;
+#ifdef FAYDARK_PC
+    *(short *)(data + 0x14) = engineShadowTexAddress >> 8;
+#else
     *(short *)(((uptrint)data | 0x20000000) + 0x14) = engineShadowTexAddress >> 8;
     asm volatile("sync");
+#endif
     sceDmaSendN(dmaGif_00486A3C, data, tex->size6);
     initSupersample();
     initVIF();
@@ -611,7 +635,7 @@ extern char D_004642E8[];
 extern char D_004642F8[];
 extern char D_00464308[];
 extern char D_8EC91C[];
-extern int memAllocPtr;
+extern ptrint memAllocPtr;
 extern int memAllocSize;
 extern int textureBufferStartAddress_00486A34;
 extern _texture ntsc_legallineTex;
@@ -645,7 +669,11 @@ void padInit(void);
 static inline unsigned cycleCount()
 {
     unsigned n;
+#ifdef FAYDARK_PC
+    n = 0;                      // PC64: only seeds the random numbers
+#else
     asm volatile("mfc0 %0,$9" : "=r"(n));
+#endif
     return n;
 }
 
@@ -661,14 +689,22 @@ static inline int createSema()
 static inline void showNotice(_texture *tex, int offset)
 {
     sceDmaChan *chan = sceDmaGetChan(2);
-    textureInitTexture(tex);
+    textureInitTexture(tex);    // PC64: the pictures have to lie in the game's memory
     char *data = (char *)tex->tableAt;
+#ifdef FAYDARK_PC
+    *(short *)(data + 0x14) = (displayBuffer1StartAddress + offset) / 256;
+#else
     *(short *)(((uptrint)data | 0x20000000) + 0x14) = (displayBuffer1StartAddress + offset) / 256;
     asm volatile("sync");
+#endif
     sceDmaSendN(chan, data, tex->size6);
     sceGsSyncPath(0, 0);
 }
+#ifndef FAYDARK_PC
 static inline void setHardware(int address, int value) { *(volatile int *)address = value; }
+#else
+static inline void setHardware(int address, int value) {}    // PC64: a register of the PS2
+#endif
 
 static inline void printIopMemory(const char *const text) { scePrintf(text, sceSifQueryMaxFreeMemSize() >> 10, sceSifQueryTotalFreeMemSize() >> 10); }
 
@@ -678,8 +714,13 @@ void engineInit(float volume)
 {
     GS_PRIV(0) = 0;
     eRandState = cycleCount();
+#ifndef FAYDARK_PC
     unsigned stack = (uptrint)D_1FC0000;
+#endif
     bool small = false;
+#ifdef FAYDARK_PC
+    // PC64: the stack is not marked, it is not at the end of the PS2's memory
+#else
     if (stack < 0x2000000)
         small = true;
     if (small) {
@@ -693,6 +734,7 @@ void engineInit(float volume)
         for (int i = 0x1400; i <= size; i++)
             *(char *)(0x8000000 - i) = 0xA5;
     }
+#endif
     ChangeThreadPriority(GetThreadId(), 10);
     vblankSemaphore = createSema();
     vblankSemaphore2 = createSema();
@@ -734,7 +776,11 @@ void engineInit(float volume)
     sprintf(text, D_00484448, 1, 0.1f);
     sscanf(D_00484450, D_00484458, &number);
     strtod(D_00484460, 0);
+#ifdef FAYDARK_PC
+    int heap = (small ? 0x2000000 : 0x5A00000) - 0x8EC91C;     // PC64: as large as on the PS2, though pointers take more room here
+#else
     int heap = (small ? 0x2000000 : 0x5A00000) - (ptrint)D_8EC91C;
+#endif
     heap -= 0x4F000;
     char *start = (char *)__wrap_malloc(heap - 0x1000);
     int size = heap - 0x1400;
@@ -762,6 +808,7 @@ void engineInit(float volume)
     FlushCache(0);
     setHardware(0x1000E020, 256);
     initVIF();
+    // PC64: the EE's timers
     *(volatile int *)0x10000010 = 0x82;
     *(volatile int *)0x10000000 = 0;
     *(volatile int *)0x10000810 = 0x9F;
@@ -786,8 +833,12 @@ void engineInit(float volume)
     lumpLock(100000);
     _texture *blob = (_texture *)lumpFindResource(D_00464238, D_00464248);
     char *data = (char *)blob->tableAt;
+#ifdef FAYDARK_PC
+    *(short *)(data + 0x14) = engineShadowTexAddress >> 8;
+#else
     *(short *)(((uptrint)data | 0x20000000) + 0x14) = engineShadowTexAddress >> 8;
     asm volatile("sync");
+#endif
     sceDmaSendN(dmaGif_00486A3C, data, blob->size6);
     haloTexture1 = (_texture *)lumpFindResource(D_00464238, D_004642F8);
     P_Init();
@@ -823,7 +874,7 @@ void engineFrameStart(unsigned int a, bool b)
         draw.lastFull = 0;
     }
     draw.drawing = 0;
-    gstart = glistp = (unsigned long long *)((uptrint)(packetBuffer + (drawFrameNm & 1) * 0x445C0) | 0x30000000);
+    gstart = glistp = (unsigned long long *)UNCACHED(packetBuffer + (drawFrameNm & 1) * 0x445C0);
     draw.drawing = 1;
     draw.field = fullFrameMode ? 0 : (char)vblankField;
     draw.full = fullFrameMode;
@@ -832,6 +883,7 @@ void engineFrameStart(unsigned int a, bool b)
 // Checks that the first 0x1400 bytes of the stack area still hold the 0xA5 fill; crashes on purpose when they don't.
 void _engineCheckStack(const char *file, int line)
 {
+#ifndef FAYDARK_PC               // PC64: the stack is not marked (engineInit)
     unsigned char *stack = D_1FC0000;
     for (int i = 0; i < 0x1400; i++) {
         if (stack[i] != 0xA5) {
@@ -839,6 +891,7 @@ void _engineCheckStack(const char *file, int line)
             *(int *)0 = 0;
         }
     }
+#endif
 }
 
 extern char powerOffMode;
@@ -864,7 +917,7 @@ void engineFrameEnd(bool b)
     drawFrameNm++;
     texturePackDown();
     int timer;
-    if (fullFrameMode && (timer = *(volatile int *)0x10000000) < 0x2627) {
+    if (fullFrameMode && (timer = *(volatile int *)0x10000000) < 0x2627) {     // PC64: the EE's timer 0
         switchToHalfCounter += 0x2626 - timer;
         if (switchToHalfCounter >= 0x7273)
             engineSetVideoMode(false);
@@ -902,7 +955,7 @@ void engineFrameEnd(bool b)
     }
     if (engineDisplayDisable > 0)
         engineDisplayDisable--;
-    int ticks = *(volatile int *)0x10000000;
+    int ticks = *(volatile int *)0x10000000;     // PC64: the EE's timer 0
     *(volatile int *)0x10000000 = 0;
     lastFrameVBlankCount_00486A38 = (unsigned)(ticks + 0x1314) / 0x2626;
     doSuperSample(slot, full, b);
@@ -975,12 +1028,12 @@ void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float 
         if (fmt[1] == 'c')
             *dst++ = (int)*arg++;
         if (fmt[1] == 's') {
-            sprintf(text, D_00484488, (int)*arg++);
+            sprintf(text, D_00484488, (ptrint)*arg++);     // PC64: a float does not hold an address
             for (char *p = text; *p; p++)
                 *dst++ = *p;
         }
         if (fmt[1] == 'u') {
-            unsigned short *s = (unsigned short *)(int)*arg++;
+            unsigned short *s = (unsigned short *)(ptrint)*arg++;     // PC64: a float does not hold an address
             while (*s)
                 *dst++ = *s++;
         }

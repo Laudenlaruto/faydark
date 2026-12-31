@@ -26,6 +26,7 @@ extern char VIDMABillboardMicrocode[];
 // Sixteen bytes of what goes to the graphics chip.
 
 // In the scratchpad.
+// PC64: addresses in the PS2's scratchpad
 #define SPR_MODELVIEW ((VIMatrix44 *)0x70000000)
 #define SPR_PROJECTION ((VIMatrix44 *)0x70000040)
 #define SPR_MODELVIEW_PROJECTION ((VIMatrix44 *)0x70000080)
@@ -569,6 +570,7 @@ int VIRaster::SetObjectBlends(int count, VIMatrix44 *blends)
     return 0;
 }
 
+// PC64: registers of the PS2
 #define GS_PMODE (*(volatile unsigned long *)0x12000000)
 #define GS_DISPFB1 (*(volatile unsigned long *)0x12000070)
 #define GS_DISPLAY1 (*(volatile unsigned long *)0x12000080)

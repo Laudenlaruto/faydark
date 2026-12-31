@@ -27,9 +27,9 @@ void convertIndiciesToPointers(int p)
             item::unpack(&pl->pages[i].slots[k]);
     }
     for (int i = 0; i < 16; i++)
-        pl->equipped[i] = itemOfIndex(pl, (ptrint)pl->equipped[i]);
+        pl->equipped[i] = itemOfIndex(pl, FILE_OFFSET(pl->equipped[i]));
     for (int i = 0; i < 2; i++)
-        pl->weaponSets[i] = itemOfIndex(pl, (ptrint)pl->weaponSets[i]);
-    pl->weaponSets[2] = itemOfIndex(pl, (ptrint)pl->weaponSets[2]);
+        pl->weaponSets[i] = itemOfIndex(pl, FILE_OFFSET(pl->weaponSets[i]));
+    pl->weaponSets[2] = itemOfIndex(pl, FILE_OFFSET(pl->weaponSets[2]));
     playerPrintPaperDoll(p);
 }

@@ -38,7 +38,11 @@ static inline Point3 operator*(float s, Point3 a) { return Point3(a.x * s, a.y *
 static inline float minF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a < b ? a : b;
+#else
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 

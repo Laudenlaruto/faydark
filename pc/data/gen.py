@@ -108,7 +108,7 @@ def compile_one(f: str):
 
 
 # ---------------------------------------------------------------- types
-# a type is ["n", size] a number, ["b"] a bool, ["p", type] a pointer, ["f"] a function, ["v"] nothing, ["a", count, type] (count 0: not given),
+# a type is ["n", size] a number, ["b"] a bool, ["i"] a number that can hold an address (ptrint), ["p", type] a pointer, ["f"] a function, ["v"] nothing, ["a", count, type] (count 0: not given),
 # ["s", key] a class or union, ["?", why] something this cannot describe
 
 def read(obj: Path):
@@ -135,6 +135,8 @@ def read(obj: Path):
             if d is None:
                 return ["v"]
             t = d.tag[7:]
+            if t == "typedef" and attr(d, "name") in (b"ptrint", b"uptrint"):
+                return ["i"]
             if t in ("const_type", "volatile_type", "typedef", "restrict_type"):
                 return ty(sub(d))
             if t == "base_type":
@@ -210,7 +212,7 @@ class Layout:
             return t[1], t[1]
         if k == "b":
             return (4, 4) if ps2 else (1, 1)
-        if k == "p":
+        if k in "pi":
             return (4, 4) if ps2 else (8, 8)
         if k == "a":
             s, a = self.size(t[2], ps2)
@@ -365,6 +367,8 @@ class Describe:
             out.append(["N", ps2, here, 1, t[1]])
         elif k == "b":
             out.append(["B", ps2, here, 1, 0])
+        elif k == "i":
+            out.append(["I", ps2, here, 1, 0])
         elif k == "p":
             out.append(["P", ps2, here, 1, t[1]])
         elif k == "a":
@@ -401,7 +405,7 @@ class Describe:
         return t[0] == "p" or t[0] == "a" and self.pointer(lay, t[2]) or t[0] == "s" and any(self.pointer(lay, m["type"]) for m in lay.c[t[1]]["members"])
 
     def name(self, lay, t) -> str:
-        return {"n": lambda: f"number{t[1] * 8}", "b": lambda: "bool", "p": lambda: self.name(lay, t[1]) + "*", "a": lambda: f"{self.name(lay, t[2])}[{t[1] or ''}]", "f": lambda: "function",
+        return {"n": lambda: f"number{t[1] * 8}", "b": lambda: "bool", "i": lambda: "ptrint", "p": lambda: self.name(lay, t[1]) + "*", "a": lambda: f"{self.name(lay, t[2])}[{t[1] or ''}]", "f": lambda: "function",
                 "v": lambda: "void", "s": lambda: lay.c[t[1]]["name"], "?": lambda: t[1]}[t[0]]()
 
     def type(self, lay: Layout, t) -> int:
@@ -457,7 +461,11 @@ class Describe:
             base = e["addr"] + i * t["ps2"]
             for kind, at, _, n, target in t["runs"]:
                 a = base + at
-                if kind == "V":
+                if kind == "I":
+                    known.add(a)
+                    if g.word(a) and a in g.pointers:
+                        self.report["addresses in ptrint"].append(f"{e['name'] or hex(e['addr'])}[{i}]+{at:#x} ({t['name']}): {g.word(a):#x}")
+                elif kind == "V":
                     known.add(a)
                     self.report["a table of virtual functions"].append(f"{e['name']} ({t['name']})")
                 elif kind == "?":
@@ -639,7 +647,7 @@ def new_names(functions: dict, defined: set) -> dict:
 
 def write(d: Describe, aliases, new):
     out = ["// Written by pc/data/gen.py. Where the PS2 executable has the game's variables, and what they are made of. No contents.", "",
-           "// RUN(kind, place on the PS2, place here, bytes): N numbers, P a pointer, B a bool, V a table of virtual functions", "#ifdef TYPE"]
+           "// RUN(kind, place on the PS2, place here, bytes): N numbers, P a pointer, B a bool, I a number that can hold an address, V a table of virtual functions", "#ifdef TYPE"]
     for i, t in enumerate(d.types):
         runs = " ".join(f"RUN({'N' if r[0] == '?' else r[0]}, {r[1]:#x}, {r[2]:#x}, {r[3] if r[0] in 'N?' else 0:#x})" for r in t["runs"])
         out.append(f"TYPE({i}, {t['ps2']:#x}, {t['here']:#x}, {runs})   // {t['name']}")

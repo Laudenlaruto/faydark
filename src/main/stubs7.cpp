@@ -19,7 +19,7 @@ extern float globalShadowBrightness;
 extern int endDrawSemaphore;
 extern int decompressThreadid;
 extern char *poolOffset;
-extern int typeToResource[10];
+extern void *typeToResource[10];
 extern int restrictChars;
 extern float farClip;
 extern int compositeAlpha;

@@ -13,8 +13,13 @@ extern "C" int memcmp(const void *a, const void *b, __SIZE_TYPE__ size);
 #define PARAM(v) (v) = *cip++
 #define PUSH(v) stk -= sizeof(int), CELL(stk) = (v)
 #define POP(v) (v) = CELL(stk), stk += sizeof(int)
+#ifndef FAYDARK_PC
 #define JUMP(at) (int *)*(at)
 #define NEXT() goto *(void *)*cip++
+#else       // the code holds the numbers of the instructions, and offsets from its start
+#define JUMP(at) (int *)(code + *(at))
+#define NEXT() goto *labels[*cip++]
+#endif
 #define ABORT(error) { amx->stk = startStk; return (error); }
 // The heap and the stack grow towards each other: 16 cells have to stay between them.
 #define CHECK_MARGIN() if (hea + 16 * (int)sizeof(int) > stk) return 3
@@ -56,7 +61,9 @@ extern "C" int amx_Exec(__amx *amx, int *result, int index, int count, va_list p
     int i;
 
     if (!amx) {
+#ifndef FAYDARK_PC               // nobody asks: the table stays in here
         *result = (ptrint)labels;
+#endif
         return 0;
     }
     if (!amx->callback)
@@ -270,7 +277,7 @@ op_lctrl:
         pri = frm;
         break;
     case 6:
-        pri = (ptrint)cip - (ptrint)code;
+        pri = (unsigned char *)cip - code;
         break;
     }
     NEXT();
@@ -720,7 +727,7 @@ op_switch:
     {
         int *entry;
         int n;
-        entry = (int *)*cip + 1;
+        entry = JUMP(cip) + 1;
         cip = JUMP(entry + 1);
         for (n = *entry, entry += 2; n > 0 && *entry != pri; n--, entry += 2)
             ;

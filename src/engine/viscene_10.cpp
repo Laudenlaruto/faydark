@@ -8,7 +8,7 @@ struct VISceneActorTransform {
     float scale;                    // 0x5C
 };
 
-int VIScene::SetActorTransform(int actor, const VIVect3 &position, float scale, const VIVect3 &rotation)
+int VIScene::SetActorTransform(ptrint actor, const VIVect3 &position, float scale, const VIVect3 &rotation)
 {
     VISceneActorTransform *a = (VISceneActorTransform *)actor;
     a->rotation = rotation;

@@ -5,7 +5,7 @@ extern "C" void *memset(void *s, int c, __SIZE_TYPE__ n);
 
 void VIGUIPage::InternalInit()
 {
-    memset(this, 0, 0x40);
+    memset(name, 0, 0x40);      // not `this`: on a PC the pointer to the virtual functions comes first
     renderer = 0;
     selector = 0;
     selectorX = -1;

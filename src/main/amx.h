@@ -2,6 +2,26 @@
 #ifndef AMX_H
 #define AMX_H
 
+#include "../ptrint.h"
+
+// A function in four bytes: the machine's state and the tables of a script lie in memory as they are in the file. On a PC it is the distance from amx_Exec, which is in
+// the same program (0: none).
+#ifndef FAYDARK_PC
+#define FILE_FUNCTION(F) F *
+#define FUNCTION_NUMBER(f) ((ptrint)(f))
+#define NUMBER_FUNCTION(F, n) ((F *)(n))
+#else
+extern "C" int amx_Exec(struct __amx *amx, int *result, int index, int count, __builtin_va_list params);
+template <class F> inline int FUNCTION_NUMBER(F *f) { return f ? (int)((char *)f - (char *)amx_Exec) : 0; }
+template <class F> struct FileFunction {
+    int at;
+    operator F *() const { return at ? (F *)((char *)amx_Exec + at) : 0; }
+    FileFunction &operator=(F *f) { at = FUNCTION_NUMBER(f); return *this; }
+};
+#define FILE_FUNCTION(F) FileFunction<F>
+#define NUMBER_FUNCTION(F, n) ((F *)((n) ? (char *)amx_Exec + (n) : 0))
+#endif
+
 struct AmxEntry {               // 0x18 bytes: a public function, a native or a public variable
     int value;                  // its address; for a native, the function that amx_Register found
     char name[0x14];
@@ -29,10 +49,15 @@ struct AmxHeader {
     int pubVars;                // 0x3C
 };
 
-struct __amx {
-    AmxHeader *base;            // 0x00
-    int (*callback)(__amx *amx, int index, int *result, int *params);  // 0x04
-    int (*debug)(__amx *amx);   // 0x08
+struct __amx;
+typedef int AmxCallback(__amx *amx, int index, int *result, int *params);
+typedef int AmxDebug(__amx *amx);
+typedef int AmxNative(__amx *amx, int *params);
+
+struct __amx {                  // 0x60 bytes: the file of a script starts with it
+    FILE_POINTER(AmxHeader) base;               // 0x00
+    FILE_FUNCTION(AmxCallback) callback;        // 0x04
+    FILE_FUNCTION(AmxDebug) debug;              // 0x08
     int cip;                    // 0x0C
     int frm;                    // 0x10
     int hea;                    // 0x14: the end of the heap
@@ -42,15 +67,15 @@ struct __amx {
     int curline, curfile;       // 0x24, 0x28: where the program is, for the debugger
     int dbgcode;                // 0x2C
     int dbgaddr, dbgparam;      // 0x30, 0x34
-    char *dbgname;              // 0x38
+    FILE_POINTER(char) dbgname; // 0x38
     int usertags[4];            // 0x3C
-    void *userdata[4];          // 0x4C
+    FILE_POINTER(void) userdata[4];             // 0x4C
     int error;                  // 0x5C: what amx_RaiseError was given
 };
 
 struct AmxNativeInfo {
     char *name;
-    int (*func)(__amx *amx, int *params);
+    AmxNative *func;
 };
 
 #endif

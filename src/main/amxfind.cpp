@@ -16,7 +16,7 @@ inline int getPublic(__amx *amx, int index, char *name)
     AmxHeader *hdr = amx->base;
     if (index >= hdr->numPublics)
         return 20;
-    AmxEntry *e = (AmxEntry *)((char *)amx->base + hdr->publics);
+    AmxEntry *e = (AmxEntry *)((char *)&*amx->base + hdr->publics);
     strcpy(name, e[index].name);
     return 0;
 }
@@ -58,7 +58,7 @@ inline int getPubVar(__amx *amx, int index, char *name, int *address)
     AmxHeader *hdr = amx->base;
     if (index >= hdr->numPubVars)
         return 20;
-    AmxEntry *e = (AmxEntry *)((char *)amx->base + hdr->pubVars);
+    AmxEntry *e = (AmxEntry *)((char *)&*amx->base + hdr->pubVars);
     strcpy(name, e[index].name);
     *address = e[index].value;
     return 0;
@@ -103,6 +103,6 @@ extern "C" int amx_SetUserData(__amx *amx, int tag, void *data)
     if (i >= 4)
         return 20;
     amx->usertags[i] = tag;
-    amx->userdata[i] = data;
+    amx->userdata[i] = data;    // PC64: only a pointer into the game's memory fits. Nobody calls this
     return 0;
 }

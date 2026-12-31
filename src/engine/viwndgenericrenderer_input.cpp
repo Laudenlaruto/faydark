@@ -14,7 +14,7 @@ float sinf(float x);
 void VIWndGenericRenderer::GoBack()
 {
     if (pages.Size() >= 2 && page) {
-        int i = pages.Begin();
+        ptrint i = pages.Begin();
         if (i != pages.End()) {
             i = pages.Erase(i);
             delete page;

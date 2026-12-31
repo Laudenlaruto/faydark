@@ -177,7 +177,7 @@ void texProcessLoad(int page)
         if (left <= 0) {
             if (reallyLoad)
                 cdEndStream();
-            texturePageLoc[loadSlot] = (char *)world->segmentCache + (texturePageSegLoc[loadSlot][0] << 17);
+            texturePageLoc[loadSlot] = (char *)(void *)world->segmentCache + (texturePageSegLoc[loadSlot][0] << 17);
             for (int i = loadSegmentsLoaded; i < 128; i++)
                 texturePageSegLoc[loadSlot][i] = 0xFF;
             loadInProgress = 0;
@@ -189,7 +189,7 @@ void texProcessLoad(int page)
                     dumpMem(p, 0x400);
                 _texture *t = (_texture *)(p + 0x40);
                 for (int i = 0; i < n; i++)
-                    textureInitTexture(world, &t[i], texturePageSegLoc[loadSlot], (char *)world->segmentCache);
+                    textureInitTexture(world, &t[i], texturePageSegLoc[loadSlot], (char *)(void *)world->segmentCache);
             } else
                 *(int *)texturePageLoc[loadSlot] = 0;
             texturePageTable[loadPage] = loadSlot;
@@ -201,7 +201,7 @@ void texProcessLoad(int page)
             seg++;
         int part = left > 0x20000 ? 0x20000 : left;
         if (reallyLoad)
-            cdStreamLoadAsync((char *)world->segmentCache + (seg << 17), &loadCompleteFlag, part);
+            cdStreamLoadAsync((char *)(void *)world->segmentCache + (seg << 17), &loadCompleteFlag, part);
         segmentUsed[seg] = 1;
         texturePageSegLoc[loadSlot][loadSegmentsLoaded++] = seg;
         break;

@@ -37,7 +37,7 @@ void VIGUIComboBox::SetValue(int index)
     VIGUIStringDataModel *strings = GetStringDataModel();
     if (strings) {
         int n = 0;
-        for (int i = options.Begin(); i != options.End(); i = options.Next(i)) {
+        for (ptrint i = options.Begin(); i != options.End(); i = options.Next(i)) {
             if (n == index) {
                 char *text = options[i];
                 if (text) {

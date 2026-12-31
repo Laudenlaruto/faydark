@@ -252,7 +252,11 @@ void cutInitScene(_cutscene *c)
                 if (!named) {
                     if (bestNamed)
                         continue;
+#ifdef FAYDARK_PC
+                    const char *name = typeid(*o).name();
+#else
                     const char *name = typeid(*o).name;
+#endif
                     if (*name >= '0' && *name <= '9') {
                         do
                             name++;

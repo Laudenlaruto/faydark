@@ -2,11 +2,13 @@
 #ifndef MCACMD_H
 #define MCACMD_H
 
+#include "../ptrint.h"
+
 struct queueCmd {
     int cmd;
-    int a;
+    ptrint a;           // a number, or the address of a name or a buffer
     int b;
-    int c;
+    ptrint c;
 };
 
 extern queueCmd commandQueue[256];

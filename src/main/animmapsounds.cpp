@@ -2,11 +2,11 @@
 #include "animationstate.h"
 
 extern "C" int strcmp(const char *, const char *);
-int soundMapSound(char *name, int unused);
+ptrint soundMapSound(char *name, int unused);
 float soundComputeSequenceLength(AnimationHeader *h);
 
 #include "animsound.h"
-inline animSound *events(AnimationHeader *h) { return (animSound *)h->events; }
+inline animSound *events(AnimationHeader *h) { return (animSound *)(char *)h->events; }
 
 // Looks up the sounds of an animation that has just been loaded, and puts its events in order.
 void animMapAnimationSounds(AnimationHeader *h)
@@ -14,7 +14,7 @@ void animMapAnimationSounds(AnimationHeader *h)
     if (h->sounds) {
         int count = 0;
         for (; h->sounds[count].name; count++)
-            h->sounds[count].arg = soundMapSound(h->sounds[count].name, 0);
+            h->sounds[count].arg = (void *)soundMapSound(h->sounds[count].name, 0);
         for (int i = 0; events(h)[i].time != 0x7FFFFFFF; i++) {
             if (events(h)[i].sound >= 0) {
                 if (strcmp(h->sounds[events(h)[i].sound].name, "*bodyfall*") == 0)

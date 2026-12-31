@@ -29,7 +29,7 @@ int VIWorld::StreamLeaf(int leaf, VISceneStreamRadialVars &vars)
     }
     if (!(zones[zone].flags & 1)) {
         if (distance > vars.zoneOut * vars.zoneOut) {
-            VIArray<int> actors;
+            VIArray<ptrint> actors;
             if (vars.scene->ReleaseStatic(zones[zone], *vars.loader) < 0)
                 return -1;
             if (vars.scene->RemoveActorsFromZone(zones[zone], actors) < 0)
@@ -72,7 +72,7 @@ int VIWorld::StreamLeaf(int leaf, VISceneBBoxStreamVars &vars)
     }
     if (!(zones[zone].flags & 1)) {
         if (!vars.out.Intersects(zones[zone].bounds)) {
-            VIArray<int> actors;
+            VIArray<ptrint> actors;
             if (vars.scene->ReleaseStatic(zones[zone], *vars.loader) < 0)
                 return -1;
             if (vars.scene->RemoveActorsFromZone(zones[zone], actors) < 0)

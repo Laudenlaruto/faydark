@@ -29,7 +29,7 @@ _drawRecord *drawAddToList(void *tag, int slot, _texture *tex, _drawRecord *afte
         tex = 0;
     rec->flags = flags;
     rec->texture = tex;
-    rec->tag = (uptrint)tag & 0x0FFFFFFF;
+    rec->tag = (uptrint)tag & 0x0FFFFFFF;     // PC64: the address of the packet, for the DMA: an address here has more bits
     _drawRecord *prev;
     if (tex) {
         if (tex->drawFrame == drawFrameNm) {
@@ -40,7 +40,7 @@ _drawRecord *drawAddToList(void *tag, int slot, _texture *tex, _drawRecord *afte
                 tex->drawn[i] = 0;
             tex->drawFrame = drawFrameNm;
         }
-        tex->drawn[slot] = rec;
+        tex->drawn[slot] = rec;     // PC64: drawRecords has to lie in the game's memory
     } else {
         prev = 0;
     }
@@ -144,6 +144,10 @@ struct DmaChain {
 // there. Called with -1 to begin a frame, with -2 when the GS has finished, else with the channel that is done.
 int reloadDMA(int cause)
 {
+#ifdef FAYDARK_PC
+    // PC64: all of it drives the DMA channels of the GIF and the VIF1, which this machine does not have; nothing is drawn
+    return 1;
+#else
     static char initialized = 0;
     static char readBuffer = 0;
     static int channelBusy = 0;     // bit 1 = VIF1, bit 2 = GIF
@@ -288,7 +292,7 @@ int reloadDMA(int cause)
                         *(short *)(data + 0x474) = tex->flag18 + 4;
                     else if (tex->flags & 0x2000)
                         *(short *)(data + 0xB4) = tex->flag18 + 4;
-                    dma.ref(tex->tableAt, tex->size6, i);
+                    dma.ref((ptrint)tex->tableAt, tex->size6, i);
                     texTypes |= 2;
                 }
                 size += tex->blockSize;
@@ -368,6 +372,7 @@ int reloadDMA(int cause)
     }
     asm volatile("sync\n\tei");
     return 1;
+#endif
 }
 
 // The GS interrupt handler: lets reloadDMA(-2) continue the transfer, then leaves the handler as the SDK's ExitHandler() does
@@ -375,7 +380,9 @@ int reloadDMA(int cause)
 int gsIntHandler(int cause)
 {
     reloadDMA(-2);
+#ifndef FAYDARK_PC
     asm volatile("sync\n\tei");
+#endif
     return 1;
 }
 
@@ -448,6 +455,7 @@ void drawInit()
     EnableDmac(2);
     AddIntcHandler(0, gsIntHandler, 0);
     EnableIntc(0);
+    // PC64: registers of the GS and the GIF
     *(volatile unsigned long long *)0x12001010 = 0x7D00;
     *(volatile unsigned int *)0x10003010 = 4;
 }
@@ -473,6 +481,7 @@ void drawRestoreInterrupts()
     EnableDmac(2);
     AddIntcHandler(0, gsIntHandler, 0);
     EnableIntc(0);
+    // PC64: registers of the GS and the GIF
     *(volatile unsigned long long *)0x12001010 = 0x7D00;     // hardware registers (GS IMR, GIF CTRL): volatile by nature
     *(volatile unsigned int *)0x10003010 = 4;
 }

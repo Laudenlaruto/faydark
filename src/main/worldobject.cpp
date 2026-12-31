@@ -26,9 +26,9 @@ extern "C" int sprintf(char *, const char *, ...);
 struct WorldObject {
     char lump[0x50];            // 0x00: the lump the model is in
     char model[0x50];           // 0x50: its name
-    _modelHeader *header;       // 0xA0
-    _texture *texture;          // 0xA4
-    AnimationHeader *anim;      // 0xA8
+    FILE_POINTER(_modelHeader) header; // 0xA0
+    FILE_POINTER(_texture) texture; // 0xA4
+    FILE_POINTER(AnimationHeader) anim; // 0xA8
     int flags;                  // 0xAC
 };
 extern "C" char *strcpy(char *, const char *);
@@ -45,7 +45,7 @@ void animRandomizeTime(AnimationState *a);
 // moved to its place, the lights, the bones and the model.
 void drawWorldObject(_worldHeader *w, PolysetHeader *ps, int priority)
 {
-    WorldObject *obj = (WorldObject *)ps->emitter;
+    WorldObject *obj = (WorldObject *)(ParticleEmitterData *)ps->emitter;
     if (!obj->header) {
         char lump[160];
         char name[160];
@@ -73,13 +73,21 @@ void drawWorldObject(_worldHeader *w, PolysetHeader *ps, int priority)
                     animRandomizeTime(&a->state);
                 }
                 if ((AnimationHeader *)a->state.slots[0].anim == obj->anim) {
-                    ps->dynLight = (uptrint)a;
+#ifdef FAYDARK_PC
+                    *(FILE_POINTER(WorldAnim) *)&ps->dynLight = a;      // PC64: worldAnimation has to lie in the game's memory
+#else
+                    ps->dynLight = (unsigned)a;
+#endif
                     break;
                 }
             }
         }
         if (ps->dynLight)
+#ifdef FAYDARK_PC
+            anim = &(*(FILE_POINTER(WorldAnim) *)&ps->dynLight)->state;
+#else
             anim = (AnimationState *)ps->dynLight;
+#endif
     }
     Packet pk(glistp);
     pk.openTag();

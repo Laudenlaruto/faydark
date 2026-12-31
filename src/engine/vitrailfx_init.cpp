@@ -1,4 +1,5 @@
 // srs/VITrailFx: Init, and the pool of trails.
+#include "../ptrint.h"
 #include "vicolor.h"
 #include "vilist.h"
 #include "vimath.h"
@@ -13,7 +14,7 @@ class VIRaster;
 class VIDictionary;
 
 extern VITrailFx *sTrailFxPool;
-extern int sMaterialHandle_0118E7D8;
+extern ptrint sMaterialHandle_0118E7D8;
 
 int VITrailFx::Init(long now, int count, float newLife)
 {

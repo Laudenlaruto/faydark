@@ -2,28 +2,41 @@
 #include "../ptrint.h"
 #include "amx.h"
 
+#ifndef FAYDARK_PC
 extern "C" int amx_Exec(__amx *amx, int *result, int index, int count, void *params);
+#endif
 
 // The next cell of the code.
 #define PARAM(v) (v) = *(int *)(code + cip), cip += 4
+#ifndef FAYDARK_PC
 // Makes an offset in the code an address.
 #define RELOCATE(at) *(int *)(code + at) += (int)code
+#else
+// An address does not fit into a cell: amx_Exec adds the start of the code when it jumps.
+#define RELOCATE(at) (void)0
+#endif
 
 // Goes through the code of a script once: puts the address where amx_Exec carries it out in place of each instruction (it gives the list of them when it
-// is called without a script), and addresses for the jumps. 6 for an instruction it does not know.
+// is called without a script), and addresses for the jumps. 6 for an instruction it does not know. On a PC the code stays as it is, and is only checked.
 int amx_BrowseRelocate(__amx *amx)
 {
+#ifndef FAYDARK_PC
     int *labels;
+#endif
     int cip;
     AmxHeader *hdr = amx->base;
     unsigned char *code = (unsigned char *)hdr + hdr->cod;
     int length = hdr->dat - hdr->cod;
+#ifndef FAYDARK_PC
     amx_Exec(0, (int *)&labels, 0, 0, 0);
+#endif
     for (cip = 0; cip < length;) {
         int op = *(int *)(code + cip);
         if (op >= 256)
             return 6;
+#ifndef FAYDARK_PC
         *(int *)(code + cip) = labels[op];
+#endif
         cip += 4;
         switch (op) {
         // with a value behind them

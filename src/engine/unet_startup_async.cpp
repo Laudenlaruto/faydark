@@ -27,7 +27,7 @@ int unet_startup_async()
 {
     if (!net_ready) {
         ThreadParam parameters;
-        unsigned int stack = (uptrint)unet_startup_thread_stack;
+        uptrint stack = (uptrint)unet_startup_thread_stack;
         parameters.stackSize = 8192;
         parameters.gpReg = _gp;
         parameters.entry = unet_startup_thread;
@@ -39,4 +39,7 @@ int unet_startup_async()
         StartThread(unet_startup_thread_id, 0);
         ChangeThreadPriority(unet_startup_thread_id, 1);
     }
+#ifdef FAYDARK_PC
+    return 0;                   // the original returns nothing
+#endif
 }

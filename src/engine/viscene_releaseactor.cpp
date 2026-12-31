@@ -28,7 +28,7 @@ int VIScene::ReleaseStaticLighting(int it)
     return 0;
 }
 
-int VIScene::ReleaseActor(int it)
+ptrint VIScene::ReleaseActor(ptrint it)
 {
     if (RemoveActor(it) < 0)
         return -1;

@@ -1,7 +1,7 @@
 // srs/VIESFParse.
 #include "viesfparse.h"
 
-int VIESFParse::ParseActor()
+ptrint VIESFParse::ParseActor()
 {
     unsigned short type;
     unsigned short version;

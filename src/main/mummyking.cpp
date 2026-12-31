@@ -28,7 +28,11 @@ struct MummyKingTimers {
 // Placed above the DustDevil constructor on purpose: retail calls it out of line from state 17, so it was not yet defined inline here.
 void MummyKing::setState(int newState)
 {
+#ifdef FAYDARK_PC
+    MummyKing *t = this;
+#else
     MummyKingTimers *t = (MummyKingTimers *)this;
+#endif
     if (setStateProcessing(&newState))
         return;
     flags64 &= ~0x200LL;

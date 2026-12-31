@@ -1,7 +1,7 @@
 // srs/VISpellEffectDriver.
 #include "vispelleffect.h"
 
-int VISpellEffectDriver::AddSecondaryTarget(int target)
+int VISpellEffectDriver::AddSecondaryTarget(ptrint target)
 {
     if (numTargets == 8)
         return -1;

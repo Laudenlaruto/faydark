@@ -32,7 +32,7 @@ int functionsWithoutCode;
 
 namespace {
 
-enum Kind : char { N, P, B, V };
+enum Kind : char { N, P, B, I, V };
 struct Run {
     Kind kind;
     uint32_t ps2, here, bytes;
@@ -221,6 +221,10 @@ bool load(const char *executable)
                     memcpy(b, a, r.bytes);
                 else if (r.kind == B)
                     *b = word(a) != 0;
+                else if (r.kind == I) {
+                    int64_t w = int32_t(word(a));
+                    memcpy(b, &w, sizeof w);
+                }
                 else if (r.kind == P && word(a)) {
                     void *p = pointer(word(a), t, i, r.ps2);
                     memcpy(b, &p, sizeof p);
@@ -270,6 +274,8 @@ Result check()
                 }
                 if (r.kind == B)
                     w = *b;
+                else if (r.kind == I)
+                    memcpy(&w, b, 4);
                 else if (r.kind == P) {
                     const char *p;
                     memcpy(&p, b, sizeof p);

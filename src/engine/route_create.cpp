@@ -49,7 +49,7 @@ int route_get_vnode_offset(int index)
 {
     if (!(0 <= index && index < 2))
         _uassert("0 <= index && index < ROUTE_NODE_MAX", "../drdp/route.cpp", 0x84);
-    return index * 16 + 4;
+    return index * sizeof(vnode_t) + MEMBER_OFFSET(route_t, nodes);
 }
 
 int route_get_key_offset(int index)
@@ -59,10 +59,10 @@ int route_get_key_offset(int index)
         _uassert("0 <= index && index < ROUTE_KEY_MAX", "../drdp/route.cpp", 0x8F);
     switch (index) {
     case 0:
-        offset = 0x28;
+        offset = MEMBER_OFFSET(route_t, flush_time);
         break;
     case 1:
-        offset = 0x30;
+        offset = MEMBER_OFFSET(route_t, id);
         break;
     }
     return offset;

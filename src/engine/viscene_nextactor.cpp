@@ -1,7 +1,7 @@
 // VIScene actor iteration and environment flags.
 #include "viscene.h"
 
-int VIScene::GetNextActor(int index) const
+ptrint VIScene::GetNextActor(ptrint index) const
 {
     if (actors.Next(index) != actors.End())
         return actors.Next(index);

@@ -209,7 +209,7 @@ inline float DistanceSquared(const VIVect3 &a, const VIVect3 &b)
     return x * x + y * y + z * z;
 }
 
-int VIScene::RasterActor(VICamera &camera, int index, VIClipStack &clip)
+int VIScene::RasterActor(VICamera &camera, ptrint index, VIClipStack &clip)
 {
     VIActor *actor = (VIActor *)index;
     if (actor->stamp != stamp && !(actor->flags & 5)) {

@@ -17,7 +17,7 @@ unsigned lightFloorSprite(Point3 pos);
 extern char vu1floorstart[];
 extern char vu1floorend[];
 extern int spriteCount;
-extern int fadePacket;
+extern FloorSprite *fadePacket;
 extern FloorSprite *freeList;
 
 // Empties the floor: every sprite goes back on the free list, each with the tag that skips the floor program.
@@ -30,7 +30,7 @@ void floorClear(void)
         sprPacket[i].next = &sprPacket[i + 1];
     sprPacket[127].next = 0;
     freeList = sprPacket;
-    memset(sprGrid, 0, 0xE10);
+    memset(sprGrid, 0, 900 * sizeof(FloorSprite *));
     int n = (vu1floorend - vu1floorstart + 15) >> 4;
     unsigned val = ((0x4000 - (n << 4)) >> 3) + 2;
     val |= 0x14000000;

@@ -2,7 +2,16 @@
 #ifndef TEXTURE_H
 #define TEXTURE_H
 
+#include "../ptrint.h"
+
 struct _drawRecord;
+
+// Makes the offset `p` in a loaded file a pointer, of whatever type T.
+#ifndef FAYDARK_PC
+#define RELOCATE(T, p, base) ((p) = (T *)((char *)(p) + (int)(base)))
+#else
+#define RELOCATE(T, p, base) FILE_RELOCATE(p, base)
+#endif
 
 struct _texture {
     short width;                    // 0x00
@@ -16,12 +25,12 @@ struct _texture {
 #else
     char pad0C[4];
 #endif
-    int tableAt;                    // 0x10: an offset from the texture until textureInitTexture, then the address of the table
-    char *data;                     // 0x14
+    FILE_POINTER(char) tableAt;     // 0x10: an offset from the texture until textureInitTexture, then the address of the table
+    FILE_POINTER(char) data;        // 0x14
     short flag18;                   // 0x18
     short cacheIndex;               // 0x1A
     int drawFrame;                  // 0x1C: drawFrameNm when the lists below were last reset
-    _drawRecord *drawn[8];          // 0x20: the last record added to each of the eight lists for this texture
+    FILE_POINTER(_drawRecord) drawn[8]; // 0x20: the last record added to each of the eight lists for this texture
 };
 
 // Where a texture page of the level lives in the level's .tex file (8 bytes).
@@ -54,7 +63,7 @@ struct collisionPart {
     short minX, minY;               // 0x00: its box on the collision grid
     short maxX, maxY;               // 0x04
     int frame;                      // 0x08: collisionFrame when the part was last listed
-    HeightMap *map;                 // 0x0C
+    FILE_POINTER(HeightMap) map;    // 0x0C
     unsigned short flags;           // 0x10: bit 0 = mirrored, bit 1 = collision off
     char pad12[0x14 - 0x12];
     int posX, posY;                 // 0x14: where it sits, in quarter units
@@ -70,13 +79,13 @@ struct WaterPatch;
 struct WorldEntryData {
     int f00;
     int f04;
-    WaterPatch *patch;              // 0x08: its water patch, which points back at it
+    FILE_POINTER(WaterPatch) patch; // 0x08: its water patch, which points back at it
     char pad0C[0x04];
     char waterBits[0x80];           // 0x10: set to 0xFF when the water is set up
 };
 
 struct WorldEntry {
-    WorldEntryData *data;           // 0x00: only when bit 7 of flags is set
+    FILE_POINTER(WorldEntryData) data; // 0x00: only when bit 7 of flags is set
     int f04;                        // 0x04: cleared by worldReset when bit 11 of flags is set
     float minX, minY, minZ;         // 0x08: bounding box
     float maxX, maxY, maxZ;         // 0x14
@@ -102,35 +111,35 @@ struct MegatileRoot;
 // The world, as far as the texture and door code read it.
 struct _worldHeader {
     int numEntries;                 // 0x00: entries in the second table
-    short *tree;                    // 0x04: root of the tree of polyset boxes, a stream of halfwords
+    FILE_POINTER(short) tree;       // 0x04: root of the tree of polyset boxes, a stream of halfwords
     int gridX;                      // 0x08: origin of the collision grid, in cells
     int gridY;                      // 0x0C
     int gridW;                      // 0x10: cells per row
     int gridH;                      // 0x14: rows
-    short **gridCells;              // 0x18: one list of polyset numbers (ended by -1) per cell
+    FILE_POINTER(FILE_POINTER(short)) gridCells; // 0x18: one list of polyset numbers (ended by -1) per cell
     int numPolysets;                // 0x1C
-    WorldPolyset *polysets;        // 0x20
-    WorldEntry *entries;            // 0x24
+    FILE_POINTER(WorldPolyset) polysets; // 0x20
+    FILE_POINTER(WorldEntry) entries; // 0x24
     int pathX;                      // 0x28: origin of the route grid, in cells
     int pathY;                      // 0x2C
     int pathWidth;                  // 0x30: cells per row
     int pathHeight;                 // 0x34: rows of the route grid
-    int *pathCells;                // 0x38: one int per cell, the low 16 bits are flags, the high 16 the number of users
+    FILE_POINTER(int) pathCells;   // 0x38: one int per cell, the low 16 bits are flags, the high 16 the number of users
     char pad03C[0x4C - 0x3C];
-    void *f4C;                      // 0x4C: an offset until worldInitWorld, then the address
+    FILE_POINTER(void) f4C;         // 0x4C: an offset until worldInitWorld, then the address
     int numDoors;                  // 0x50
-    WorldDoor *doors;               // 0x54
+    FILE_POINTER(WorldDoor) doors;  // 0x54
     int firstPage;                  // 0x58: the number of the first texture page
     int lastPage;                   // 0x5C: the number of the last texture page
     int segmentBlocks;              // 0x60: non-zero for a level with a segment cache; then the blocks of the largest 3x3 grid area
-    TexPageInfo *pages;             // 0x64: one entry per page from firstPage on
+    FILE_POINTER(TexPageInfo) pages; // 0x64: one entry per page from firstPage on
     float segmentSize;          // 0x68: the edge of a cell of the texture grid, 960.0 when the file leaves it 0
-    _texture *mapTexture;       // 0x6C: the pictures of the automap; 0 for a level without a map
-    MegatileRoot *megatiled;        // 0x70: non-zero for a world built from megatiles (random levels)
+    FILE_POINTER(_texture) mapTexture; // 0x6C: the pictures of the automap; 0 for a level without a map
+    FILE_POINTER(MegatileRoot) megatiled; // 0x70: non-zero for a world built from megatiles (random levels)
     int flags;                      // 0x74: bit 0 = the texture grid is in units of four cells
     int cellListBase;           // 0x78: added to the grid's cell lists when they are made absolute
-    void *segmentCache;         // 0x7C: memory for the texture pages round the camera ("segment cache")
-    void *mapTiles;             // 0x80: the automap's tiles (MapHeader; for megatiles their pictures): an offset until worldInitWorld, then the address
+    FILE_POINTER(void) segmentCache; // 0x7C: memory for the texture pages round the camera ("segment cache")
+    FILE_POINTER(void) mapTiles; // 0x80: the automap's tiles (MapHeader; for megatiles their pictures): an offset until worldInitWorld, then the address
 };
 
 extern char texturePageTable[0x9C40];   // slot in texturePageLoc of each texture page, or -1

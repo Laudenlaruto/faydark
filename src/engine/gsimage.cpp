@@ -3,23 +3,24 @@
 #include "../ptrint.h"
 typedef unsigned long u_long;
 
-extern "C" void setLoadImageTagsYX(unsigned int tags, void *image, int step, int x, int y, int width, int height);
+extern "C" void setLoadImageTagsYX(uptrint tags, void *image, int step, int x, int y, int width, int height);
 
-extern "C" void setLoadImageTags(unsigned int tags, void *image, int x, int y, int width, int height)
+extern "C" void setLoadImageTags(uptrint tags, void *image, int x, int y, int width, int height)
 {
     return setLoadImageTagsYX(tags, image, 1024, x, y, width, height);
 }
 
-extern "C" void setLoadImageTagsTile(unsigned int tags, void *image, int x, int y, int width, int height)
+extern "C" void setLoadImageTagsTile(uptrint tags, void *image, int x, int y, int width, int height)
 {
     return setLoadImageTagsYX(tags, image, 0, x, y, width, height);
 }
 
+// PC64: registers of the PS2's DMA channel to the GS
 #define D2_CHCR (volatile unsigned int *)0x1000A000
 #define D2_QWC (volatile unsigned int *)0x1000A020
 #define D2_TADR (volatile unsigned int *)0x1000A030
 
-extern "C" void loadImage(unsigned int tags)
+extern "C" void loadImage(uptrint tags)
 {
     *D2_TADR = tags & 0x0FFFFFFF;
     *D2_QWC = 0;
@@ -34,12 +35,13 @@ extern "C" void setTRXDIR(unsigned int *data, unsigned int xdir);
 extern "C" void setDMAscTag(u_long *tag, unsigned int spr, unsigned int addr, unsigned int irq, unsigned int id, unsigned int pce, unsigned int qwc);
 
 // An image in pieces of 16 by 16 pixels, column by column; each piece is a transfer of its own. The last tag ends the list.
-extern "C" void setLoadImageTagsYX(unsigned int tags, void *image, int step, int x, int y, int width, int height)
+extern "C" void setLoadImageTagsYX(uptrint tags, void *image, int step, int x, int y, int width, int height)
 {
     width >>= 4;
     height >>= 4;
+    // PC64: an uncached address of the PS2, and the tags hold 28 bits of the picture's
     u_long *tag = (u_long *)((tags & 0x0FFFFFFF) | 0x20000000);
-    unsigned int from = (uptrint)image;
+    uptrint from = (uptrint)image;
     setDMAscTag(tag, 0, 0, 0, 1, 0, 3);
     tag += 2;
     setGIFtag((unsigned int *)tag, 14, 1, 0, 0, 0, 0, 2);

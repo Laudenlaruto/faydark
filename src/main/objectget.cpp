@@ -32,7 +32,7 @@ struct ObjectRecord {
     short size;                 // 0x04
     short heading;              // 0x06
     float x, y, z;              // 0x08
-    char *tags[1];              // 0x14
+    FILE_POINTER(char) tags[1]; // 0x14: numbers of the pool too
 };
 
 // Writes an object's record into `buf`; returns the bytes it took.
@@ -42,7 +42,11 @@ int objGet(GameObject *o, char *buf)
     ObjectRecord *r = (ObjectRecord *)buf;
     const char *name = o->name;
     if (!name) {
+#ifdef FAYDARK_PC
+        name = typeid(*o).name();
+#else
         name = typeid(*o).name;
+#endif
         while (*name >= '0' && *name <= '9')
             name++;
         r->name = poolAdd(name);
@@ -61,7 +65,11 @@ int objGet(GameObject *o, char *buf)
     int n = 0;
     if (o->tags) {
         for (; o->tags[n]; n++)
+#ifdef FAYDARK_PC
+            r->tags[n].at = poolAdd(o->tags[n]);
+#else
             r->tags[n] = (char *)poolAdd(o->tags[n]);
+#endif
     }
     r->tags[n] = 0;
     buf = (char *)(((ptrint)&r->tags[n + 1] + 7) & ~7);

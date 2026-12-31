@@ -273,8 +273,8 @@ void LavaTractor::eventGasOn()
     unsigned int rnd = ((GameObject *)this)->eRand();
     int index = (rnd % 3u) + 1;
     sprintf(buf, "lavatractor_accelerate%d.anm", index);
-    int res = (ptrint)lumpFindResource("tractor.lmp", buf);
-    soundPlaySequence((AnimationHeader *)res, (GameObject *)this, 1.0f);
+    AnimationHeader *res = (AnimationHeader *)lumpFindResource("tractor.lmp", buf);
+    soundPlaySequence(res, (GameObject *)this, 1.0f);
 }
 
 // Plays one of the three decelerate sounds.
@@ -284,8 +284,8 @@ void LavaTractor::eventGasOff()
     unsigned int rnd = ((GameObject *)this)->eRand();
     int index = (rnd % 3u) + 1;
     sprintf(buf, "lavatractor_decelerate%d.anm", index);
-    int res = (ptrint)lumpFindResource("tractor.lmp", buf);
-    soundPlaySequence((AnimationHeader *)res, (GameObject *)this, 1.0f);
+    AnimationHeader *res = (AnimationHeader *)lumpFindResource("tractor.lmp", buf);
+    soundPlaySequence(res, (GameObject *)this, 1.0f);
 }
 
 // A hard enough hit (the wall normal against the velocity) plays one of the three metal collision sounds.
@@ -316,8 +316,8 @@ void LavaTractor::eventSteeringChange()
     unsigned int rnd = ((GameObject *)this)->eRand();
     int index = (rnd % 3u) + 1;
     sprintf(buf, "lavatractor_wheel_turn%d.anm", index);
-    int res = (ptrint)lumpFindResource("tractor.lmp", buf);
-    soundPlaySequence((AnimationHeader *)res, (GameObject *)this, 1.0f);
+    AnimationHeader *res = (AnimationHeader *)lumpFindResource("tractor.lmp", buf);
+    soundPlaySequence(res, (GameObject *)this, 1.0f);
 }
 void LavaTractor::eventDeActivate()
 {

@@ -7,15 +7,10 @@
 #include "playervitals.h"
 #include "spells.h"
 #include "vehicle.h"
+#include "line.h"
 
 extern "C" int amx_GetAddr(__amx *amx, int addr, int **out);
 extern "C" int amx_GetString(char *dst, int *src);
-
-// A vehicle-like object; only the position field read here is known.
-struct VPositionObject {
-    char pad000[0x90C];
-    float vposition;            // 0x90C
-};
 
 void *objectFindObject(char *name);
 
@@ -25,11 +20,11 @@ int amxGetVPosition(__amx *amx, int *params)
     int *addr;
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    VPositionObject *obj = (VPositionObject *)objectFindObject(buf);
+    Vehicle *obj = (Vehicle *)objectFindObject(buf);
     if (obj == 0) {
         return 0;
     }
-    return (int)(obj->vposition * 128.0f);
+    return (int)(obj->path.progress * 128.0f);
 }
 
 struct _vagHeader;
@@ -326,13 +321,6 @@ int amxSetBestActivePlayer(__amx *amx, int *params)
     return activePlayer;
 }
 
-struct VPosSub {
-    char pad000[0x34C];
-    float v34C;
-    char pad350[0x90C - 0x350];
-    float v90C;
-};
-
 // The vertical position (scaled by 128) of the first living player whose body reports one above zero.
 int amxGetPlayerVPosition(__amx *amx, int *params)
 {
@@ -340,25 +328,12 @@ int amxGetPlayerVPosition(__amx *amx, int *params)
     for (int i = 0; i < nmPlayers; i++) {
         Player *p = (Player *)player[i].creature;
         if (p && !(p->flags & 8) && p->vehicle) {
-            if (best < ((VPosSub *)p->vehicle)->v90C)
-                best = ((VPosSub *)p->vehicle)->v34C;
+            if (best < p->vehicle->path.progress)
+                best = *(float *)p->vehicle->pad34C;
         }
     }
     return (int)(best * 128.0f);
 }
-
-struct VDirRef {
-    char pad000[0xC];
-    Point3 dir;
-};
-struct VDirObj {            // the vehicle he sits in
-    char pad000[0x348];
-    float v348;
-    char pad34C[0x468 - 0x34C];
-    Point3 v468;
-    char pad474[0x910 - 0x474];
-    VDirRef *ref;
-};
 
 // 1 when the first living player in a fast move faces the same way as its reference, -1 when they differ markedly.
 int amxGetPlayerVDir(__amx *amx, int *params)
@@ -366,7 +341,7 @@ int amxGetPlayerVDir(__amx *amx, int *params)
     int i;
     for (i = 0; i < nmPlayersAlive; i++) {
         Player *obj = (Player *)player[playersAlive[i]].creature;
-        VDirObj *par;
+        Vehicle *par;
         Point3 v;
         float x, y, z;
         float d;
@@ -374,17 +349,17 @@ int amxGetPlayerVDir(__amx *amx, int *params)
             continue;
         if (obj->flags & 8)
             continue;
-        par = (VDirObj *)obj->vehicle;
+        par = obj->vehicle;
         if (par == 0)
             continue;
-        if (2.0f < par->v348) {
-            x = par->v468.x;
-            y = par->v468.y;
-            z = par->v468.z;
+        if (2.0f < par->speed) {
+            x = ((Point3 *)&par->orient)[1].x;
+            y = ((Point3 *)&par->orient)[1].y;
+            z = ((Point3 *)&par->orient)[1].z;
             v.x = -x;
             v.y = -y;
             v.z = -z;
-            Point3 *dir = &par->ref->dir;
+            Point3 *dir = &par->path.cur->dir;
             d = v.x * dir->x + v.y * dir->y + v.z * dir->z;
             if (d > 0.0f)
                 return 1;
@@ -555,30 +530,6 @@ int amxHitPlayers(__amx *amx, int *params)
 }
 
 
-class RideSource {              // Vehicle, as far as its virtual functions go
-public:
-    char pad0[0x48];
-    virtual void vfn08();
-    virtual void vfn10();
-    virtual void vfn18();
-    virtual void vfn20();
-    virtual void vfn28();
-    virtual void vfn30();
-    virtual void vfn38();
-    virtual void vfn40();
-    virtual void vfn48();
-    virtual void vfn50();
-    virtual void vfn58();
-    virtual void vfn60();
-    virtual void vfn68();
-    virtual void vfn70();
-    virtual void vfn78();
-    virtual void vfn80();
-    virtual void vfn88();
-    virtual void vfn90();
-    virtual void getRidePosition(Point3 *in, Point3 *out, unsigned short *angle);    // 0x98
-};
-
 // Places the first object where the second's attachment point (offset by the script's x/y/z) lies, and turns it to match.
 int amxEntityRideVehicle(__amx *amx, int *params)
 {
@@ -597,14 +548,14 @@ int amxEntityRideVehicle(__amx *amx, int *params)
     amx_GetString(l.a, l.addr);
     amx_GetAddr(amx, params[2], &l.addr);
     amx_GetString(l.b, l.addr);
-    RideSource *src = (RideSource *)objectFindObject(l.b);
+    Vehicle *src = (Vehicle *)objectFindObject(l.b);
     GameObject *dst = (GameObject *)objectFindObject(l.a);
     Point3 *in = &l.in;
     Point3 *out = &l.out;
     in->x = (float)params[3];
     in->y = (float)params[4];
     in->z = (float)params[5];
-    src->getRidePosition(in, out, &l.angle);
+    src->GetPositionAndYaw(in, out, (short *)&l.angle);
     dst->pos = *out;
     dst->heading = l.angle + params[6];
     objectUpdateInGrid(dst);
@@ -860,24 +811,17 @@ int amxPutNPCInVehicle(__amx *amx, int *params)
     return 0;
 }
 
-// A vehicle driven by a script: the controlling slot and its throttle.
-struct ControlledVehicle {
-    char pad000[0x2F0];
-    float throttle;             // 0x2F0
-    char pad2F4[0x410 - 0x2F4];
-    int controller;             // 0x410
-};
-
+// Lets a script drive a vehicle: its gas and what it steers.
 int amxControlVehicle(__amx *amx, int *params)
 {
     char buf[0xA0];
     int *addr;
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    ControlledVehicle *v = (ControlledVehicle *)objectFindObject(buf);
+    Vehicle *v = (Vehicle *)objectFindObject(buf);
     if (v != 0) {
-        v->controller = params[2];
-        v->throttle = (float)params[3];
+        v->scriptGas = params[2];
+        v->scriptSteer = (float)params[3];
     }
     return 0;
 }

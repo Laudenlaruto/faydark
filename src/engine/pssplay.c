@@ -2,6 +2,15 @@
 // defined before playPss() is expanded in it.
 // A film from the disc, its picture and sound taken apart by the MPEG library, shown until it ends or somebody stops it.
 
+// Numbers that can hold an address, as in ptrint.h, which is for C++.
+#ifndef FAYDARK_PC
+typedef int ptrint;
+typedef unsigned int uptrint;
+#else
+typedef __INTPTR_TYPE__ ptrint;
+typedef __UINTPTR_TYPE__ uptrint;
+#endif
+
 typedef unsigned long u_long;
 
 struct sceMpeg {
@@ -18,15 +27,15 @@ struct PssWork {
     unsigned char *mpeg;        // 0x00
     int mpegSize;               // 0x04
     void *picture;              // 0x08
-    unsigned int tags;          // 0x0C: for the transfer of a picture, one set for each half frame
+    uptrint tags;               // 0x0C: for the transfer of a picture, one set for each half frame
     unsigned char *demux;       // 0x10
     int demuxSize;              // 0x14
     unsigned char *sound;       // 0x18
     int soundSize;              // 0x1C
-    int iopBuffer;              // 0x20
+    ptrint iopBuffer;           // 0x20
     int iopBufferSize;          // 0x24
     unsigned char *zeros;       // 0x28
-    int iopZeros;               // 0x2C
+    ptrint iopZeros;            // 0x2C
 };
 
 struct sceMpegCbData {
@@ -57,6 +66,7 @@ struct sceGsDispEnv {
     u_long bgcolor;
 };
 
+// PC64: registers of the PS2: its timer, the picture's place on the screen, the way to the MPEG unit
 #define T1_COUNT ((volatile unsigned int *)0x10000800)
 #define T1_MODE ((volatile unsigned int *)0x10000810)
 #define GS_PMODE ((volatile u_long *)0x12000000)
@@ -69,6 +79,13 @@ struct sceGsDispEnv {
 #define D4_MADR ((volatile unsigned int *)0x1000B410)
 #define D4_QWC ((volatile unsigned int *)0x1000B420)
 
+// The same memory past the cache.
+#ifndef FAYDARK_PC
+#define UNCACHED(p) (((unsigned int)(p) & 0x0FFFFFFF) | 0x20000000)
+#else
+#define UNCACHED(p) (p)
+#endif
+
 #define MUX_SIZE 0x4000
 #define TAGS_SIZE 0x1A500
 
@@ -78,7 +95,7 @@ extern int (*fileRead)(void *, int);
 extern int bgDuration;
 extern unsigned char muxBuff[MUX_SIZE];
 extern int muxBuffFullness;
-extern unsigned int path3tag;
+extern uptrint path3tag;
 extern unsigned char *demuxBuff;
 extern int demuxBuffSize;
 extern unsigned char *demuxBuffPast;
@@ -87,7 +104,7 @@ extern unsigned char *demuxBuffFuture;
 extern struct sceMpeg sMp;
 
 int printf(const char *format, ...);
-void *memcpy(void *to, const void *from, unsigned int size);
+void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 int sceGsSyncV(int mode);
 int sceGsSyncPath(int mode, unsigned short timeout);
 void sceGsResetGraph(short mode, short interlaced, short system, short field);
@@ -105,10 +122,10 @@ void *sceMpegAddCallback(struct sceMpeg *mpeg, int type, int (*callback)(struct 
 void *sceMpegAddStrCallback(struct sceMpeg *mpeg, int type, int channel, int (*callback)(struct sceMpeg *, struct sceMpegCbDataStr *, void *), void *data);
 int sceSdRemoteInit();
 int sceSdRemote(int wait, int command, ...);
-void setLoadImageTags(unsigned int tags, void *image, int x, int y, int width, int height);
-void setLoadImageTagsTile(unsigned int tags, void *image, int x, int y, int width, int height);
-void loadImage(unsigned int tags);
-int audioDecCreate(struct AudioDec *decoder, unsigned char *data, int size, int iopBuffer, int iopBufferSize, unsigned char *zeros, int iopZeros, int zerosSize);
+void setLoadImageTags(uptrint tags, void *image, int x, int y, int width, int height);
+void setLoadImageTagsTile(uptrint tags, void *image, int x, int y, int width, int height);
+void loadImage(uptrint tags);
+int audioDecCreate(struct AudioDec *decoder, unsigned char *data, int size, ptrint iopBuffer, int iopBufferSize, unsigned char *zeros, ptrint iopZeros, int zerosSize);
 void audioDecBeginPut(struct AudioDec *decoder, unsigned char **first, int *firstSize, unsigned char **second, int *secondSize);
 void audioDecEndPut(struct AudioDec *decoder, int size);
 int audioDecIsPreset(struct AudioDec *decoder);
@@ -162,11 +179,11 @@ int videoCallback(struct sceMpeg *mpeg, struct sceMpegCbDataStr *string, void *d
         return 0;
     rest = demuxBuffPast - demuxBuff + string->len - demuxBuffSize;
     if (rest > 0) {
-        memcpy((void *)(((unsigned int)demuxBuffPast & 0x0FFFFFFF) | 0x20000000), string->data, string->len - rest);
-        memcpy((void *)(((unsigned int)demuxBuff & 0x0FFFFFFF) | 0x20000000), string->data + (string->len - rest), rest);
+        memcpy((void *)UNCACHED(demuxBuffPast), string->data, string->len - rest);
+        memcpy((void *)UNCACHED(demuxBuff), string->data + (string->len - rest), rest);
         demuxBuffPast = demuxBuff + rest;
     } else {
-        memcpy((void *)(((unsigned int)demuxBuffPast & 0x0FFFFFFF) | 0x20000000), string->data, string->len);
+        memcpy((void *)UNCACHED(demuxBuffPast), string->data, string->len);
         demuxBuffPast += string->len;
     }
     return 1;
@@ -200,9 +217,11 @@ int nodataCallback(struct sceMpeg *mpeg, struct sceMpegCbData *what, void *data)
         length = demuxBuff + demuxBuffSize - demuxBuffPresent;
         next = demuxBuffPresent + length;
     }
+#ifndef FAYDARK_PC              // PC64: the transfer to the MPEG unit
     *D4_QWC = length / 16;
     *D4_MADR = (unsigned int)demuxBuffPresent;
     *D4_CHCR = 0x101;
+#endif
     demuxBuffFuture = next;
     if (next >= demuxBuff + demuxBuffSize)
         demuxBuffFuture = next - demuxBuffSize;
@@ -274,7 +293,7 @@ inline int clearBackground(unsigned int color)
 {
     static unsigned int backTile[256];
     int i;
-    unsigned int *tile = (unsigned int *)(((unsigned int)backTile & 0x0FFFFFFF) | 0x20000000);
+    unsigned int *tile = (unsigned int *)UNCACHED(backTile);
     for (i = 0; i < 256; i++)
         tile[i] = 0xFF000000;
     setLoadImageTagsTile(path3tag, backTile, 0, 0, 640, 896);

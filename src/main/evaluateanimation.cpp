@@ -35,13 +35,21 @@ int extractRotation(Quat *q);
 static inline float minF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a < b ? a : b;
+#else
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 static inline float maxF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a > b ? a : b;
+#else
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 
@@ -75,14 +83,18 @@ static inline unsigned unpackCode(int addr, int num, int vn, int vl, int flg)
 // Starts the VU program that puts a bone into the space of its parent: %0 is the bone's four shorts of offset, taken as one long.
 static inline void startBone(BonePlace *place, long *offset, int parent)
 {
+#ifndef FAYDARK_PC              // PC64: the bone is put into the space of its parent by a VU program
     asm volatile("ld %0,0(%0)\n\tlqc2 $vf5,0(%1)\n\tpextlh %0,%0,$0\n\tlqc2 $vf12,16(%1)\n\tpsraw %0,%0,10\n\tqmtc2 %0,$vf10\n\tctc2 %2,$vi1\n\tvcallms 0x20" : "+r" (offset) : "r" (place), "r" (parent));
+#endif
 }
 
 // Reads the three rows of the bone's matrix from the VU, each packed to four shorts.
 static inline void readBone(short (*rows)[4])
 {
     long row = 0;
+#ifndef FAYDARK_PC              // PC64: the matrix comes from the VU
     asm volatile("qmfc2.i %0,$vf25\n\tppach %0,$0,%0\n\tsd %0,0(%1)\n\tqmfc2.i %0,$vf26\n\tppach %0,$0,%0\n\tsd %0,8(%1)\n\tqmfc2.i %0,$vf27\n\tppach %0,$0,%0\n\tsd %0,16(%1)" : "+r" (row) : "r" (rows));
+#endif
 }
 
 // Works out the pose of `a`: the topmost slot that covers all bones gives the start, the slots above it are blended in by their weights, and the
@@ -192,13 +204,15 @@ void evaluateAnimation(AnimationState *a, bool all)
         }
     }
     PoseResult *pose = (PoseResult *)a->current;
-    signed char *parents = (signed char *)((AnimationHeader *)slot->anim)->f10;
-    long *offsets = (long *)((AnimationHeader *)slot->anim)->f0C;
+    signed char *parents = (signed char *)(char *)((AnimationHeader *)slot->anim)->f10;
+    long *offsets = (long *)(char *)((AnimationHeader *)slot->anim)->f0C;
     Packet pk;
     pk.cur = (unsigned *)glistp;
     pose->unpack = unpackCode(0, bones * 3 + 1, 3, 1, 1);
     pose->bones = bones;
+#ifndef FAYDARK_PC              // PC64: starts a VU program, as startBone does
     asm volatile("vcallms 0x10");
+#endif
     int n = 0;
     quatNormalize(&places[0].rot);
     short (*rows)[3][4] = pose->rows;

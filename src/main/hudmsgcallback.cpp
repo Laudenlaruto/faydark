@@ -204,7 +204,9 @@ void commaString(char *s);
 void fontColor(unsigned int color, int a, int b);
 int fontStringSize(Font *f, char *text, int arg);
 
+#ifndef FAYDARK_PC
 extern "C" float sqrtf(float);
+#endif
 
 class Savepoint;
 extern "C" __SIZE_TYPE__ strlen(const char *s);
@@ -494,6 +496,7 @@ void hudRunNoControllers(int n)
     }
     if (out >= 0) {
         unsigned short text[0x190];
+        // PC64: the address of the text does not fit into the float
         usprintf(text, textGetString("controllerOutMsg"), (float)(ptrint)pad[out].name, 0, 0, 0, 0, 0, 0, 0);
         Font *font = frontEndRunning ? (Font *)lumpFindResource("frontend.lmp", "gamefontsmall.fnt") : mediumFont;
         fontStart(font, 7, 0x801E6464, -1);
@@ -914,7 +917,7 @@ void msgHudSavePoint(Savepoint *p)
     buf[1] = 4;
     buf[2] = 4;
     buf[3] = 4;
-    *(Savepoint **)(buf + 4) = p;
+    *(FILE_POINTER(Savepoint) *)(buf + 4) = p;     // PC64: dataBlock, where it is, must lie in the block at gameMemory
     netSendMessage(hudMsgHandle, buf, 8);
 }
 

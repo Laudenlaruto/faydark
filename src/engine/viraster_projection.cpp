@@ -67,6 +67,7 @@ int VIRaster::SetFog(int mode, float start, float end, const VIColor32F &color)
     fogMode = mode;
     fogStart = start;
     fogEnd = end;
+    // PC64: addresses in the PS2's scratchpad
     *(float *)0x700001F8 = 0.0f;
     *(float *)0x700001FC = 255.0f;
     fogColor = color;

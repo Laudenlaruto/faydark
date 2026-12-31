@@ -4,6 +4,7 @@
 
 #pragma interface
 
+#include "../ptrint.h"
 #include "viui.h"
 #include "viguidatamodel.h"
 
@@ -56,7 +57,7 @@ public:
     void AdjustX();
     bool HasTiles() const { return tileSet != -1; }     // ours
 
-    static int m_alphaFillMaterial;
+    static ptrint m_alphaFillMaterial;     // PC64: defined nowhere yet, pc/data/tables.inc lacks it
 
     char name[32];              // 0x00
     GUIType type;               // 0x20
@@ -100,7 +101,7 @@ public:
     virtual void Render(float time);
     virtual int OnKeyUp(int key);
     virtual int OnKeyDown(int key);
-    virtual int HandleEvent(VIWnd *from, int message, int a, int b);
+    virtual int HandleEvent(VIWnd *from, int message, ptrint a, ptrint b);
 };
 
 #ifdef VIGUIOBJECT_INLINE       // viguiobject_init.cpp: retail expands them in Initialize

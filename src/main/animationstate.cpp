@@ -40,7 +40,7 @@ void animRemoveNonpermanentAnimations(AnimationState *a)
 void animResetFramestates(AnimationState *a)
 {
     if (a->current != 0) {
-        *(int *)((char *)a->current + 0x610) = 0;
+        *(AnimationState **)((char *)a->current + 0x610) = 0;
         a->current = 0;
     }
     for (int i = 0; i < a->count; i++) {
@@ -86,7 +86,20 @@ void animAdd(AnimationState *a, AnimationHeader *h, int mode)
 // Turns the offsets in a freshly loaded animation into pointers: the header's tables, then every entry of the sound list
 // (it ends with a zero).
 void animInitAnimation(AnimationHeader * h) {
-    int base = (ptrint) h;
+    ptrint base = (ptrint) h;
+#ifdef FAYDARK_PC
+    FILE_RELOCATE(h->motion, h);
+    FILE_RELOCATE(h->f10, h);
+    FILE_RELOCATE(h->f0C, h);
+    if (h->sounds) {
+        FILE_RELOCATE(h->sounds, h);
+        AnimSoundEntry *e = h->sounds;
+        for (int i = 0; e[i].name; i++)
+            FILE_RELOCATE(e[i].name, h);
+    }
+    if (h->events)
+        FILE_RELOCATE(h->events, h);
+#else
     h->motion = h->motion + base;
     h->f10 = h->f10 + base;
     h->f0C = h->f0C + base;
@@ -97,6 +110,7 @@ void animInitAnimation(AnimationHeader * h) {
             e[i].name += base;
     }
     if (h->events) h->events = h->events + base;
+#endif
 }
 
 // animAdd with the two weights and their steps given (the first float parameter is not used).
@@ -245,9 +259,13 @@ void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float time, int 
 // which a minimum written in C++ would not survive.
 static inline float minF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a < b ? a : b;
+#else
     float r;
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 
 // Lets the slot that plays h come in over `time` seconds (at once below a sixtieth), from the weight it has now.
@@ -333,7 +351,7 @@ void animSetToEnd(AnimationState *a)
     if (a->current) {
         int *cur = a->current;
         a->current = 0;
-        cur[0x610 / 4] = 0;
+        *(AnimationState **)&cur[0x610 / 4] = 0;
     }
     if (a->count) {
         int last = a->count - 1;
@@ -625,7 +643,7 @@ void animLoadIdentityMatricies(Packet *p)
 AnimationState::~AnimationState()
 {
     if (current) {
-        current[0x610 / 4] = 0;
+        *(AnimationState **)&current[0x610 / 4] = 0;
         current = 0;
     }
     for (int i = 0; i < capacity; i++) {
@@ -638,7 +656,7 @@ AnimationState::~AnimationState()
 
 #include "animsound.h"
 extern "C" int strcmp(const char *, const char *);
-int soundMapSound(char *name, int unused);
+ptrint soundMapSound(char *name, int unused);
 float soundComputeSequenceLength(AnimationHeader *h);
 
 // A sound attached to an animation: pitch and volume entries (indices into pitchTab around 64), each with a random
@@ -691,13 +709,13 @@ void playSoundGroup(AnimationHeader *h, int first, int end, Point3 *at)
 {
     signed char played = 0;
     for (int i = first; i < end; i++) {
-        animSound *e = &((animSound *)h->events)[i];
+        animSound *e = &((animSound *)(char *)h->events)[i];
         if ((unsigned char)(e->group - 1) < 6) {
             if ((played >> e->group) & 1)
                 continue;
             int n = 1;
             for (int j = i + 1; j < end; j++) {
-                if (((animSound *)h->events)[j].group == e->group)
+                if (((animSound *)(char *)h->events)[j].group == e->group)
                     n++;
             }
             eRandState = eRandState * 0x19660D + 0x3C6EF35F;
@@ -706,7 +724,7 @@ void playSoundGroup(AnimationHeader *h, int first, int end, Point3 *at)
             played |= 1 << e->group;
         }
         if (e->sound >= 0) {
-            animPlaySound((void *)h->sounds[e->sound].arg, at, e, (unsigned char)h->soundGroup);
+            animPlaySound(h->sounds[e->sound].arg, at, e, (unsigned char)h->soundGroup);
         } else if (e->sound < -1) {
             if (specialHandler)
                 specialHandler(e->sound, *at);
@@ -759,7 +777,7 @@ void animSetToEndFullyBlended(AnimationState *a)
     if (a->current) {
         int *cur = a->current;
         a->current = 0;
-        cur[0x610 / 4] = 0;
+        *(AnimationState **)&cur[0x610 / 4] = 0;
     }
     if (a->count) {
         int last = a->count - 1;

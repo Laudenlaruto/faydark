@@ -1,6 +1,7 @@
 // VISetup: one frame of the setup, and checking the disc with DNAS before the dnas.
 #include "visetup.h"
 #include "vitimer.h"
+#include "../ptrint.h"
 
 extern "C" {
 int printf(const char *format, ...);
@@ -138,7 +139,7 @@ int VISetup::RunPatcher()
                 printf("error getting status!\n");
                 break;
             }
-            int alarm = SetAlarm(250, sAlarmCallback, (void *)GetThreadId());
+            int alarm = SetAlarm(250, sAlarmCallback, (void *)(ptrint)GetThreadId());
             SleepThread();
             ReleaseAlarm(alarm);
             MainLoop();

@@ -4,7 +4,7 @@
 extern Camera *gameCam;
 extern char importInfoHeader[];
 int jumpGateSaveFootPrint(void);
-void MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, ptrint b, int c, ptrint d);
 
 // How many bytes there are from one address to another.
 static inline int bytesBetween(void *from, void *to)

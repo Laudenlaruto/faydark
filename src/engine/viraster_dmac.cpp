@@ -11,6 +11,7 @@ extern int VIEERasterDMACHandlerID[];
 
 int VIRaster::InitDMACHandler()
 {
+    // PC64: registers of the PS2
     *(volatile int *)0x1000E010 = 1;
     int id = AddDmacHandler(1, VIEERasterDMACHandler, 0);
     VIEERasterDMACHandlerID[0] = id;

@@ -18,7 +18,11 @@ int amxObjectInPlayerTrigger(__amx *amx, int *params)
     GameObject *o = objectFindObject(name);
     if (o) {
         GameObject *found[50];
+#ifndef FAYDARK_PC
         objectFindObjectByClass((char *)typeid(Trigger).name, found, 50);
+#else
+        objectFindObjectByClass((char *)typeid(Trigger).name(), found, 50);
+#endif
         for (int i = 0; found[i]; i++) {
             Trigger *t = (Trigger *)found[i];
             if (t->activator != -1 && t->objectInside(o))

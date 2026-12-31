@@ -69,7 +69,7 @@ extern "C" int WakeupThread(int thread);
 // Wakes the decompression thread and records how long (in timer ticks) that took.
 void texProcessDecompress(void)
 {
-    int start = *(volatile int *)0x10000000;
+    int start = *(volatile int *)0x10000000;     // PC64: the EE's timer 0
     if (texDecodeStarted)
         texDecodeStarted->drawFrame = drawFrameNm;
     WakeupThread(decompressThreadid);
@@ -228,15 +228,15 @@ void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *
         return;
     t->drawFrame = -1;
     t->f0A = -0x5805;
-    int addr = t->tableAt;
+    int addr = FILE_OFFSET(t->tableAt);
     addr = (map[addr >> 17] << 17) + (addr & 0x1FFFF);
     int *table = (int *)(page + addr);
     int flags = (unsigned short)t->flags;
-    t->tableAt = (ptrint)table;
+    t->tableAt = (char *)table;
     if (flags & 1) {
         int off = *table;
         off = (map[*table >> 17] << 17) + (off & 0x1FFFF);
-        *table = (ptrint)(page + off);
+        *(FILE_POINTER(char) *)table = page + off;
         return;
     }
     if (!(flags & 0x100))
@@ -245,7 +245,7 @@ void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *
     signed char *q = (signed char *)table;
     int first = *(int *)q;
     first = (map[*(int *)q >> 17] << 17) + (first & 0x1FFFF);
-    *(int *)q = (ptrint)(page + first);
+    *(FILE_POINTER(char) *)q = page + first;
     q += 4;
     while (q[0] != -1) {
         int a = q[0], b = q[1], c = q[2], d = q[3];
@@ -253,7 +253,7 @@ void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *
         total += 6 + (((d - b) << 11) + 0x800) * (c - a + 1) / 128;
         for (int i = b; i <= d; i++) {
             for (int j = a; j <= c; j++) {
-                *(int *)q = (ptrint)PAGE_ADDRESS(page, map, *(int *)q);
+                *(FILE_POINTER(char) *)q = PAGE_ADDRESS(page, map, *(int *)q);
                 q += 4;
             }
         }
@@ -267,18 +267,18 @@ void textureInitTexture(_texture *t)
 {
     if (t->drawFrame)
         return;
-    int *table = (int *)(t->tableAt + (ptrint)t);
+    int *table = (int *)(FILE_OFFSET(t->tableAt) + (ptrint)t);
     t->drawFrame = -1;
     t->f0A = -0x5805;
     int flags = (unsigned short)t->flags;
-    t->tableAt = (ptrint)table;
+    t->tableAt = (char *)table;
     if (flags & 1)
         return;
     if (!(flags & 0x100))
         return;
     int total = 0x48;
     signed char *q = (signed char *)table;
-    *(int *)q += (ptrint)t;
+    FILE_RELOCATE(*(FILE_POINTER(char) *)q, t);
     q += 4;
     while (q[0] != -1) {
         int a = q[0], b = q[1], c = q[2], d = q[3];
@@ -286,7 +286,7 @@ void textureInitTexture(_texture *t)
         total += 6 + (((d - b) << 11) + 0x800) * (c - a + 1) / 128;
         for (int i = b; i <= d; i++) {
             for (int j = a; j <= c; j++) {
-                *(int *)q += (ptrint)t;
+                FILE_RELOCATE(*(FILE_POINTER(char) *)q, t);
                 q += 4;
             }
         }
@@ -427,7 +427,11 @@ extern "C" int StartThread(int thread, void *arg);
 inline void *getGp()
 {
     void *gp;
+#ifdef FAYDARK_PC
+    gp = 0;                     // PC64: the MIPS global pointer, which no other processor has
+#else
     asm volatile("add %0, $0, $28" : "=r"(gp));
+#endif
     return gp;
 }
 
@@ -460,7 +464,7 @@ void textureInternalInit(void)
     used += 255;
     for (int i = 255; i >= 0; i--)
         *used-- = 0;
-    memset(texturePageLoc, 0, 0x44);
+    memset(texturePageLoc, 0, sizeof(texturePageLoc));
     makeUnscrambleTable();
     if (!decompressThreadid) {
         texdecompress.entry = texDecompressThread;
@@ -825,7 +829,9 @@ void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, 
 extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
 extern UncompEntry *uncompMapEnd[];     // &D_006E5E84: the page list heads, 8 bytes per page
 
+#ifndef FAYDARK_PC
 static inline void dmaSet(int reg, int value) { *(volatile int *)reg = value; }
+#endif
 
 // Sends the scratchpad bytes up to p->cur (the DMA tag chain being collected at 0x70000000) to
 // one 4 KB page of the decompression ring (the oldest page not used in the last 3 frames is freed first), in at most
@@ -851,9 +857,16 @@ void putBlock(_texture *t, Packet *p, struct uncompMap ***prevLinkArg, int **pre
     }
     int slot = uncompSpin;
     uncompMap[slot].owner = t;
+#ifndef FAYDARK_PC
     int page = (ptrint)uncompCache + (slot << 12);
-    int cur = (ptrint)p->cur;
-    int size = cur - 0x70000000;
+#endif
+    ptrint cur = (ptrint)p->cur;
+    int size = (int)(cur - 0x70000000);
+#ifdef FAYDARK_PC
+    // PC64: the scratchpad (0x70000000) is not there, nor the DMA channel that copies it to the page
+    if (size > 0xFF0)
+        size = 0xFF0;
+#else
     dmaSet(0x1000E010, 0x100);
     dmaSet(0x1000D010, page + 0x10);
     dmaSet(0x1000D080, 0x70000000);
@@ -864,16 +877,21 @@ void putBlock(_texture *t, Packet *p, struct uncompMap ***prevLinkArg, int **pre
     dmaSet(0x1000D000, 0x100);
     asm volatile("sync");
     while (!(*(volatile int *)0x1000E010 & 0x100)) ;
-    int left = cur - size;
-    int rest = left - 0x70000000;
+#endif
+    ptrint left = cur - size;
+    int rest = (int)(left - 0x70000000);
     if (rest > 0)
-        memcpy((void *)0x70000000, (void *)(size + 0x70000000), rest);
+        memcpy((void *)0x70000000, (void *)((ptrint)size + 0x70000000), rest);
     p->cur = (unsigned *)left;
     if (*prevLink)
         **prevLink = &uncompMap[uncompSpin];
-    **prevTag = (ptrint)uncompCache + (uncompSpin << 12);
+    *(FILE_POINTER(char) *)*prevTag = uncompCache + (uncompSpin << 12);
     *prevLink = &uncompMap[uncompSpin].next;
+#ifdef FAYDARK_PC
+    int *tag = (int *)(uncompCache + (uncompSpin << 12));
+#else
     int *tag = (int *)(((ptrint)uncompCache + (uncompSpin << 12)) | 0x20000000);
+#endif
     if (last && rest == 0)
         *tag = (size >> 4) | 0x60000000;
     else
@@ -901,7 +919,7 @@ static inline int outOfTime()
         limit = full;
     else
         limit = full / 2;
-    return *(volatile unsigned *)0x10000000 > limit;
+    return *(volatile unsigned *)0x10000000 > limit;     // PC64: the EE's timer 0
 }
 static inline void waitForTime()
 {
@@ -922,7 +940,7 @@ struct ShortCode {
     short symbol;
     short length;
 };
-#define SHORT_CODES ((ShortCode *)0x70003800)       // in the scratchpad
+#define SHORT_CODES ((ShortCode *)0x70003800)       // PC64: in the scratchpad
 
 // The same with 1126 lines (of the H-blank counter) less: what a row of blocks can take.
 static inline int rowTimeIsUp()
@@ -933,7 +951,7 @@ static inline int rowTimeIsUp()
         limit = full - 1126;
     else
         limit = full / 2 - 1126;
-    return *(volatile unsigned *)0x10000000 > limit;
+    return *(volatile unsigned *)0x10000000 > limit;     // PC64: the EE's timer 0
 }
 static inline int outOfRowTime()
 {
@@ -957,7 +975,7 @@ void texDecompressThread(void *)
     int data;
     Packet pk;
     signed char *src = 0;
-    pk.cur = (unsigned *)0x70000000;
+    pk.cur = (unsigned *)0x70000000;     // PC64: the scratchpad
     SleepThread();
     unsigned char *next = 0;
     short *symbols = 0;
@@ -1012,7 +1030,7 @@ void texDecompressThread(void *)
             texturesAreDecompressing = 1;
             prevTag = &data;
             prevLink = 0;
-            src = (signed char *)t->tableAt;
+            src = (signed char *)(char *)t->tableAt;
             pk.openGif(0, 1);
             pk.setReg(80, 0x1000000000000);
             pk.setReg(81, 0);
@@ -1020,7 +1038,7 @@ void texDecompressThread(void *)
             pk.setReg(83, 0);
             pk.closeGif();
             openImage(pk, 64, 1);
-            unsigned char *tables = *(unsigned char **)src;
+            unsigned char *tables = *(FILE_POINTER(unsigned char) *)src;
             src += 4;
             memcpy(pk.cur, tables, 1024);
             next = tables + 1024;
@@ -1076,7 +1094,7 @@ void texDecompressThread(void *)
                 pk.cur = (unsigned *)((char *)out + size);
                 for (int x = 0; x <= x2 - x1; x++) {
                     unsigned char block[256];
-                    unsigned short *bits = *(unsigned short **)src;
+                    unsigned short *bits = *(FILE_POINTER(unsigned short) *)src;
                     src += 4;
                     int at = 0;
                     int last = 0;
@@ -1141,7 +1159,7 @@ void texDecompressThread(void *)
                 putBlock(t, &pk, &prevLink, &prevTag, 1);
         }
         if (!open && *src == -1) {
-            t->data = (char *)data;
+            t->data = *(FILE_POINTER(char) *)&data;
             *prevLink = 0;
             texDecodeStarted = 0;
         }
@@ -1187,6 +1205,10 @@ struct BitReader {
 static inline int codeLength(unsigned v)
 {
     int n;
+#ifdef FAYDARK_PC
+    for (n = 0; gbits[n ^ 3] <= (int)v; n++)
+        ;
+#else
 // The list of the registers at the end is inferred: the code around the block fits retail only with this one.
 asm("lui $9,%%hi(gbits)
 	li %0,0
@@ -1210,6 +1232,7 @@ asm("lui $9,%%hi(gbits)
 	bgez $8,0b
 	nop
 	.set reorder" : "=&r" (n), "=r" (v) : "1" (v) : "$1", "$2", "$3", "$4", "$5", "$7", "$8", "$9");
+#endif
     return n;
 }
 // The next symbol of a stream packed with the tables processHuffman has made.
@@ -1234,7 +1257,7 @@ int vqDecompress(_texture *t, int page)
     while (first->tableAt)
         first--;
     texDecodeStarted = t;
-    Packet pk((void *)0x70000000);
+    Packet pk((void *)0x70000000);       // PC64: the scratchpad
     int spin = uncompSpin;
     int tries = 0;
     for (int i = 64; i > 0; i--) {
@@ -1272,7 +1295,7 @@ int vqDecompress(_texture *t, int page)
     texturesAreDecompressing = 1;
     prevTag = &data;
     prevLink = 0;
-    src = *(unsigned **)t->tableAt;
+    src = *(FILE_POINTER(unsigned) *)(char *)t->tableAt;
     curVqPalette = (unsigned short *)src;
     pk.openGif(0, 1);
     pk.setReg(80, 0x1000000000000);
@@ -1329,7 +1352,7 @@ int vqDecompress(_texture *t, int page)
         xBits++;
     while (rows >= 1 << yBits)
         yBits++;
-    BitReader in((unsigned char *)t->tableAt + 4);
+    BitReader in((unsigned char *)(char *)t->tableAt + 4);
     while (1) {
         int x0 = in.get(xBits);
         int y0 = in.get(yBits);
@@ -1363,7 +1386,7 @@ int vqDecompress(_texture *t, int page)
                     int slot = texturePageTable[page];
                     unsigned char *p;
                     if (slot < 9)
-                        p = (unsigned char *)world->segmentCache + (texturePageSegLoc[slot][at >> 17] << 17) + (at & 0x1FFFF);
+                        p = (unsigned char *)(void *)world->segmentCache + (texturePageSegLoc[slot][at >> 17] << 17) + (at & 0x1FFFF);
                     else
                         p = (unsigned char *)texturePageLoc[slot] + at;
                     far = BitReader(p);
@@ -1417,7 +1440,7 @@ int vqDecompress(_texture *t, int page)
     putBlock(t, &pk, &prevLink, &prevTag, 1);
     while ((ptrint)pk.cur - 0x70000000 > 0)
         putBlock(t, &pk, &prevLink, &prevTag, 1);
-    t->data = (char *)data;
+    t->data = *(FILE_POINTER(char) *)&data;
     *prevLink = 0;
     texDecodeStarted = 0;
     return 1;

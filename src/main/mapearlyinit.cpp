@@ -19,7 +19,7 @@ void map::earlyInit(_worldHeader *world)
         mapheight = 0;
         return;
     }
-    MapHeader *h = (MapHeader *)world->mapTiles;
+    MapHeader *h = (MapHeader *)(void *)world->mapTiles;
     if (!h) {
         mapwidth = 0;
         mapheight = 0;

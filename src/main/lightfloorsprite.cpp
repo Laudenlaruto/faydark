@@ -8,16 +8,24 @@
 // The larger and the smaller of two, by the EE's own instructions (as in explodearrowcollision.cpp).
 static inline float maxF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a > b ? a : b;
+#else
     float r;
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 
 static inline float minF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a < b ? a : b;
+#else
     float r;
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 
 // The colour of what lies on the floor at `pos`: the lights that reach the floor, the scene's light where the map lets it through, and the ambient light.

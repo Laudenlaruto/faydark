@@ -308,13 +308,13 @@ void invMsgCallback(unsigned char *p, int n)
     case 1: {
         int c = MSG_READ(signed char);
         int pl = MSG_READ(short);
-        item::description *d = MSG_READ(item::description *);
+        item::description *d = MSG_READ(FILE_POINTER(item::description));
         return equipItem(pl, d, c);
     }
     case 2: {
         MSG_READ(signed char);
         int pl = MSG_READ(short);
-        item::description *d = MSG_READ(item::description *);
+        item::description *d = MSG_READ(FILE_POINTER(item::description));
         return unequipItem(pl, d);
     }
     case 4: {
@@ -345,9 +345,9 @@ void invMsgCallback(unsigned char *p, int n)
         int pl = MSG_READ(signed char);
         MSG_READ(short);
         int a = MSG_READ(int);
-        int b = MSG_READ(int);
-        int c = MSG_READ(int);
-        return shopItemSetAttributes(pl, a, (char *)b, (item::description *)c);
+        char *b = MSG_READ(FILE_POINTER(char));
+        item::description *c = MSG_READ(FILE_POINTER(item::description));
+        return shopItemSetAttributes(pl, a, b, c);
     }
     case 9: {
         int pl = MSG_READ(signed char);
@@ -476,8 +476,8 @@ void msgInvItemSetAttributes(int a, int b, char *c, item::description *d)
     buf[1] = a;
     *(short *)(buf + 2) = 0;
     *(int *)(buf + 4) = b;
-    *(char **)(buf + 8) = c;
-    *(item::description **)(buf + 12) = d;
+    *(FILE_POINTER(char) *)(buf + 8) = c;       // PC64: a text of the program (combineTable), not of the block at gameMemory
+    *(FILE_POINTER(item::description) *)(buf + 12) = d;
     netSendMessage(invMsgHandle, buf, 16);
 }
 
@@ -524,7 +524,11 @@ void msgEquipItem(int slot, item::description *d, int hand)
     buf[0] = 1;
     buf[1] = hand;
     *(short *)(buf + 2) = slot;
-    *(int *)(buf + 4) = (ptrint)d;
+#ifdef FAYDARK_PC
+    *(FILE_POINTER(item::description) *)(buf + 4) = d;
+#else
+    *(int *)(buf + 4) = (int)d;
+#endif
     netSendMessage(invMsgHandle, buf, 8);
 }
 
@@ -534,7 +538,7 @@ void msgUnequipItem(int slot, item::description *d)
     buf[0] = 2;
     buf[1] = 0;
     *(short *)(buf + 2) = slot;
-    *(item::description **)(buf + 4) = d;
+    *(FILE_POINTER(item::description) *)(buf + 4) = d;
     netSendMessage(invMsgHandle, buf, 8);
 }
 
@@ -1603,7 +1607,7 @@ int itemEquipped(int p, item::description *d)
 // counter reversed after the hoisted constants; a pointer stepped by hand loaded the counter first.)
 void inventoryInit(void)
 {
-    memset(inventory, 0, 0x1D0);
+    memset(inventory, 0, 4 * sizeof(InventoryState));
     for (int i = 0; i < 2; i++) {
         inventory[i].mode = 2;
         inventory[i].width = 0x140;

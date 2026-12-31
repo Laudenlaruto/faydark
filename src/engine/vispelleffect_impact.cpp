@@ -6,7 +6,7 @@
 enum { WAIT_ANIMATION, WAIT_TIME, WAIT_CAST, WAIT_HIT };
 enum { AT_TARGET = 1, AT_TARGETS = 2 };
 
-int VISpellEffect::GetLastImpactTime(VIScene &scene, unsigned int castTime, int caster, int target, int targetCount, int *targets, int *result)
+int VISpellEffect::GetLastImpactTime(VIScene &scene, unsigned int castTime, ptrint caster, ptrint target, int targetCount, ptrint *targets, int *result)
 {
     VISpellEventList &list = casterEvents;
     int time = 0;

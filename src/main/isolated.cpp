@@ -339,7 +339,7 @@ void objectDoMyActions(GameObject *obj, int immediate)
 
 // --- peerSendDataMsg (main/GameObject: net): a data message to the launch peers, header (peer id, 4, checksum << 16 | tag)
 // and the data itself
-extern "C" int sceInetSendTo(char *, int, int, void *, int, int *, sceInetAddress *, int, int);
+extern "C" int sceInetSendTo(char *, char *, int, void *, int, int *, sceInetAddress *, int, int);
 extern "C" void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
 
 struct PeerDataPacket {
@@ -754,7 +754,7 @@ void hudMsgCallback(unsigned char *p, int n)
         }
         break;
     case 4:
-        ((Savepoint *)*(int *)(p + 3))->saveActivate();
+        ((Savepoint *)*(FILE_POINTER(Savepoint) *)(p + 3))->saveActivate();
         break;
     case 5: {
         int pl = *(signed char *)p;

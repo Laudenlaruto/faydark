@@ -4,7 +4,7 @@
 #include "vicamera.h"
 #include "viraster_class.h"
 
-extern "C" void qsort(void *base, unsigned int count, unsigned int size, int (*compare)(const void *, const void *));
+extern "C" void qsort(void *base, __SIZE_TYPE__ count, __SIZE_TYPE__ size, int (*compare)(const void *, const void *));
 
 int VIRadialFloraSystem::Render(VICamera &camera)
 {

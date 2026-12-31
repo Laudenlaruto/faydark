@@ -1,10 +1,15 @@
 // type_info functions that inline their bases' (stand-in declarations only). Retail's bytes need
 // -finline-functions -fkeep-inline-functions (config/cflags.txt).
+#ifdef FAYDARK_PC
+#include <typeinfo>
+using std::type_info;
+#else
 class type_info {
 public:
     const char *name;
     virtual ~type_info();
 };
+#endif
 class GameObject {
 public:
     virtual void key();

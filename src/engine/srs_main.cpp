@@ -38,6 +38,7 @@ extern char g_localIp[24];
 extern char *s_argv[2];
 extern char s_buf[];
 
+// PC64: a register of the PS2's DMA
 #define D_PCR ((volatile unsigned int *)0x1000E020)
 
 // as the function of that name, which retail expands here

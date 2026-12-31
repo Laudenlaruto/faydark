@@ -21,9 +21,9 @@ VIGUIComboBox::VIGUIComboBox(const char *name, VIWndGenericRenderer *renderer, V
 
 void VIGUIComboBox::Clear()
 {
-    for (int i = options.Begin(); i != options.End();) {
+    for (ptrint i = options.Begin(); i != options.End();) {
         char *item = options[i];
-        int next = options.Erase(i);
+        ptrint next = options.Erase(i);
         if (item)
             free(item);
         i = next;

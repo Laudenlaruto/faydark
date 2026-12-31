@@ -2,7 +2,7 @@
 #include "viscenefilter.h"
 #include "viactor.h"
 
-int VISceneOutdoorsFilter::FilterActor(VIScene &scene, int actor)
+int VISceneOutdoorsFilter::FilterActor(VIScene &scene, ptrint actor)
 {
     if (((((VIActor *)actor)->flags >> 3) & 1) == 0)
         return 1;

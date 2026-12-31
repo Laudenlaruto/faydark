@@ -30,7 +30,7 @@ void VIWndEdit::SetMaxTextLen(int length)
     SetCaretOffset(0);
 }
 
-void VIWndEdit::OnMessage(VIWnd *wnd, int message, int a, int b)
+void VIWndEdit::OnMessage(VIWnd *wnd, int message, ptrint a, ptrint b)
 {
     if (message == 295) {
         if ((VIWnd *)b == this) {

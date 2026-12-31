@@ -100,6 +100,7 @@ int VIRaster::CreateFont(int share)
 
 int VIRaster::Restore2D()
 {
+    // PC64: addresses in the PS2's scratchpad
     sceVu0CopyMatrix((void *)0x70000000, &storedModelView);
     sceVu0CopyMatrix((void *)0x70000040, &storedProjection);
     *(char *)0x70000220 = storedAmbientOn;

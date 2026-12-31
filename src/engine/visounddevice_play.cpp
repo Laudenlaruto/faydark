@@ -372,6 +372,7 @@ int VISoundDevice::IdleTransfer()
         FlushCache(0);
         sceSifDmaData transfer;
         transfer.data = source;
+        // PC64: into the memory of the IOP
         transfer.address = spuAddress == -1 ? (void *)xmAddress : iopBuffer;
         transfer.size = size;
         transfer.mode = 0;

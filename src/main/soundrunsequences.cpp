@@ -1,4 +1,5 @@
 // runSequences (unit main/soundFlushCommandBuffer), on its own: the sequence and channel records are typed here only.
+#include "../ptrint.h"
 struct SV {
     int x, y, z;
 };
@@ -10,29 +11,34 @@ struct SeqRow {                 // 0x1C bytes
 
 struct SeqInfo {
     char pad00[0x38];
-    SeqRow *rows;               // 0x38
+    FILE_POINTER(SeqRow) rows;  // 0x38
     char pad3C[4];
     int f40;
 };
 
 struct SeqSub {
     SeqInfo *info;
-    char pad04[0x14];
+    void *frame;
+    char pad08[0x10];
     float f18;
     char pad1C[2];
     short idx;                  // 0x1E
 };
 
 struct SeqSrc {
-    char pad00[0xC];
+    void *pad00[3];
     struct {
-        char pad00[0x10];
-        SV v;
+#ifdef FAYDARK_PC
+        void *table;            // of the virtual functions, which stands first here
+#endif
+        void *pad00[3];
+        int flags;
+        SV v;                   // 0x10
     } *v;
 };
 
 struct SeqEnt {                 // 0x4C bytes
-    char pad00[4];
+    void *current;
     signed char active;         // 0x04
     char pad05;
     unsigned short flags;       // 0x06
@@ -49,7 +55,7 @@ struct SeqEnt {                 // 0x4C bytes
 };
 
 struct SeqChan {                // 0x14 bytes
-    char pad00[4];
+    void *sound;
     unsigned short flags;       // 0x04
     short a;                    // 0x06
     short b;                    // 0x08

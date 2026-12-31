@@ -48,9 +48,9 @@ VIWndGenericRenderer::~VIWndGenericRenderer()
         delete child;
         child = 0;
     }
-    for (int i = pages.Begin(); i != pages.End();) {
+    for (ptrint i = pages.Begin(); i != pages.End();) {
         delete pages[i];
-        int next = pages.Next(i);
+        ptrint next = pages.Next(i);
         pages.Erase(i);
         i = next;
     }
@@ -221,7 +221,7 @@ void VIWndGenericRenderer::OnDrawSelf()
     }
 }
 
-void VIWndGenericRenderer::OnMessage(VIWnd *from, int message, int value, int extra)
+void VIWndGenericRenderer::OnMessage(VIWnd *from, int message, ptrint value, ptrint extra)
 {
     printf("!!Entered OnMessage, id == %i\n", message);
     switch (message) {

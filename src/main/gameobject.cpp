@@ -632,7 +632,7 @@ void GameObject::setResource(resourceMap *map)
                 i++;
             } while (resources[i].id);
         }
-        resources->anim = (AnimData *)resourceFrame;
+        resources->anim = (AnimData *)(ptrint)resourceFrame;
     }
 }
 
@@ -709,7 +709,11 @@ void objectGetListInRadius(Point3 pos, short unused, float radius, ListHead *lis
 static inline float minF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a < b ? a : b;
+#else
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 
@@ -915,11 +919,22 @@ int objectPutSaveData(char *buf, int filter)
             pos.x = rec->x;
             pos.y = rec->y;
             pos.z = rec->z;
+#ifdef FAYDARK_PC
+            while (tags[i])
+                i++;
+            // The object keeps the table, and the file has no room for 8-byte pointers. PC64: nothing frees these tables.
+            char **names = (char **)memAlloc((i + 1) * sizeof(char *), "Tags");
+            for (int k = 0; k < i; k++)
+                names[k] = nameOf(tags[k]);
+            names[i] = 0;
+            GameObject *obj = createNamed(name, pos, rec->heading, names);
+#else
             for (; rec->tags[i]; i++) {
                 if (!resolved)
                     tags[i] = (ptrint)nameOf(tags[i]);
             }
             GameObject *obj = createNamed(name, pos, rec->heading, (char **)tags);
+#endif
             if (hasData && obj)
                 obj->msg_load((char *)((ptrint)(rec->tags + i) + 0x1F - 0x14 & ~7));
         } while (--left);
@@ -928,6 +943,12 @@ int objectPutSaveData(char *buf, int filter)
     return next - buf;
 }
 
+#ifdef FAYDARK_PC
+#define CLASS_NAME(o) typeid(o).name()
+#else
+#define CLASS_NAME(o) typeid(o).name
+#endif
+
 // Collects (up to max - 1 of) the objects of the run lists whose class is called `name`, zero-terminated.
 void objectFindObjectByClass(char *name, GameObject **out, int max)
 {
@@ -935,7 +956,7 @@ void objectFindObjectByClass(char *name, GameObject **out, int max)
     __listNode *nd;
     for (ListSafeIterator it(&runList, objectIgnoreFlags); (nd = it.back); it.next()) {
         GameObject *o = (GameObject *)nd->object;
-        if (strcmp(typeid(*o).name, name) == 0) {
+        if (strcmp(CLASS_NAME(*o), name) == 0) {
             out[n++] = (GameObject *)nd->object;
             if (n == max - 1)
                 goto done;
@@ -944,7 +965,7 @@ void objectFindObjectByClass(char *name, GameObject **out, int max)
     for (int i = 0; i < 15; i++) {
         for (ListSafeIterator it(&mediumRunList[i], objectIgnoreFlags); (nd = it.back); it.next()) {
             GameObject *o = (GameObject *)nd->object;
-            if (strcmp(typeid(*o).name, name) == 0) {
+            if (strcmp(CLASS_NAME(*o), name) == 0) {
                 out[n++] = (GameObject *)nd->object;
                 if (n == max - 1)
                     goto done;
@@ -955,7 +976,7 @@ void objectFindObjectByClass(char *name, GameObject **out, int max)
         for (ListSafeIterator it(&slowRunList[i], objectIgnoreFlags); it.back; it.next()) {
             __listNode *b = it.back;
             GameObject *o = (GameObject *)b->object;
-            if (strcmp(typeid(*o).name, name) == 0) {
+            if (strcmp(CLASS_NAME(*o), name) == 0) {
                 out[n++] = (GameObject *)b->object;
                 if (n == max - 1)
                     goto done;
@@ -989,7 +1010,11 @@ GameObject *objectCreateByName(char *name, Point3 pos, short heading, char **tag
 }
 
 // Debug check that every object's grid node is a plausible pointer (RAM or scratchpad).
+#ifdef FAYDARK_PC
+#define VALIDPTR(p) ((p) != 0)      // any address will do here
+#else
 #define VALIDPTR(p) (((unsigned)(p) - 0x100000 <= 0x7F00000) || ((unsigned)(p) - 0x70000000 < 0x4001))
+#endif
 
 void objectCheckObject(GameObject *obj)
 {
@@ -1004,7 +1029,11 @@ void objectCheckObject(GameObject *obj)
 void objectCheck()
 {
     int ret;
+#ifdef FAYDARK_PC
+    ret = 0;                    // PC64: the caller's address, which only the messages show
+#else
     asm volatile("move %0, $31" : "=r"(ret));
+#endif
     ra = ret;
     objectIterateGrid(objectCheckObject);
     objectIterateRunLists(objectCheckObject);
@@ -1159,7 +1188,7 @@ int netStartNetworkGameFrame()
             addr.ip[2] = 0xA8;
             addr.ip[1] = 1;
             addr.ip[0] = 0xFF;
-            sceInetSendTo(cd_004F3E90, (ptrint)g_net_buf, broadcastConnection, &port, 4, 0, &addr, 0xBB8, 1000);
+            sceInetSendTo(cd_004F3E90, g_net_buf, broadcastConnection, &port, 4, 0, &addr, 0xBB8, 1000);
         }
         if (nmPartners >= 2 || (pad.buttons & 0x40)) {
             port = 0xBD3E;
@@ -1170,7 +1199,7 @@ int netStartNetworkGameFrame()
             addr2.ip[1] = 1;
             addr2.ip[0] = 0xFF;
             for (int k = 0; k < 8; k++)
-                sceInetSendTo(cd_004F3E90, (ptrint)g_net_buf, broadcastConnection, &port, 4, 0, &addr2, 0xBB8, 1000);
+                sceInetSendTo(cd_004F3E90, g_net_buf, broadcastConnection, &port, 4, 0, &addr2, 0xBB8, 1000);
         }
         broadcastConnectionFlags = 0;
         if (sceInetRecvFrom(cd_004F3E90, g_net_buf, broadcastConnection, &pkt, 0x200, &broadcastConnectionFlags, &from, &port, 0) >= 0) {
@@ -1254,13 +1283,13 @@ void netStartNetworkGameInit()
         tmp = *storage;
         storage[netGameLaunchInfo.peerIndex] = tmp;
     }
-    lnet_buf = (ptrint)memAlloc(0x8000, "Net Launch buff");
+    lnet_buf = (char *)memAlloc(0x8000, "Net Launch buff");
     int cfg2[16];
     memset(cfg2, 0, 0x40);
     cfg2[1] = 0xBB8;
     cfg2[0] = 0;
     udpLaunchConnection = sceInetCreate(cd_004F3E90, g_net_buf, cfg2);
-    sceInetOpen(cd_004F3E90, (void *)lnet_buf, udpLaunchConnection, 0x3E8);
+    sceInetOpen(cd_004F3E90, lnet_buf, udpLaunchConnection, 0x3E8);
     hostLaunchMask = -1;
     currentTime = 0;
     lastPingTime = 0;

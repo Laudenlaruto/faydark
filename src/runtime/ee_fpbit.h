@@ -8,6 +8,9 @@
    - multiply and divide (double only: single precision is the FPU's): GCC's text without the final rounding.
    Included by ee_dpbit.c (double) and ee_fpbit.c (float, FLOAT defined), as GCC builds dp-bit.c and fp-bit.c. */
 
+// PC64: left out: this machine calculates with doubles itself, but it rounds where these cut off, and has denormals
+#ifndef FAYDARK_PC
+
 #ifdef __MIPSEL__
 #define FLOAT_BIT_ORDER_MISMATCH
 #endif
@@ -101,3 +104,5 @@ void unpack_d(FLO_union_type *src, fp_number_type *dst) {
         dst->fraction.ll = (fraction << NGARDS) | IMPLICIT_1;
     }
 }
+
+#endif

@@ -35,6 +35,7 @@ union VIQWord {
 } __attribute__((aligned(16)));
 
 // sceDmaTag of libdma.h
+// PC64: 24 bytes here, but the lists for the chip count each tag as one quadword (tag + 1, count, the sizes of the buffers)
 struct _sceDmaTag {
     unsigned short count;       // 0x00: quadwords
     unsigned char mark;

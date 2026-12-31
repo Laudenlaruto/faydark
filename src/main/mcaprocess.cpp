@@ -87,7 +87,7 @@ int MCA_Process(int *result)
             sceMcRead(file, (void *)cq.a, cq.b);
             break;
         case 2:
-            sceMcSeek(file, cq.a, cq.b);
+            sceMcSeek(file, (int)cq.a, cq.b);
             break;
         case 6:
             sceMcGetDir(MCA_Port, MCA_Slot, (const char *)cq.a, 0, 0x40, MCA_DirContents);
@@ -96,10 +96,10 @@ int MCA_Process(int *result)
             sceMcDelete(MCA_Port, MCA_Slot, (const char *)cq.a);
             break;
         case 8:
-            sceMcGetInfo(cq.a, cq.b, &cardType, (int *)cq.c, 0);
+            sceMcGetInfo((int)cq.a, cq.b, &cardType, (int *)cq.c, 0);
             break;
         case 9:
-            sceMcFormat(cq.a, cq.b);
+            sceMcFormat((int)cq.a, cq.b);
             break;
         case 10:
             sceMcChdir(MCA_Port, MCA_Slot, (const char *)cq.a, 0);
@@ -184,7 +184,7 @@ void serviceResult(queueCmd *cmd, int *result)
     case 8:
         MCA_Present[cmd->a][cmd->b] = 0;
         if (cardType == 2) {
-            if (cmd->b >= scePadGetSlotMax(cmd->a)) {
+            if (cmd->b >= scePadGetSlotMax((int)cmd->a)) {
                 MCA_Result = -10;
             } else if (MCA_Result == -1) {
                 MCA_Formatted[cmd->a][cmd->b] = 1;
@@ -205,7 +205,7 @@ void serviceResult(queueCmd *cmd, int *result)
             MCA_FileOpen = 0;
             sceMcClose(file);
         }
-        MCA_Result = cmd->a;
+        MCA_Result = (int)cmd->a;
     error:
         *result = MCA_Result;
         queueStart = queueEnd;

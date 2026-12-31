@@ -1,4 +1,5 @@
 // The EE: its DMA channels, the modules of the IOP, waiting, and what the file system does not have.
+#include "../ptrint.h"
 #include "eekernel.h"
 #include "vistring.h"
 
@@ -16,6 +17,7 @@ int WaitSema(int id);
 int SetAlarm(unsigned short time, void (*callback)(int, unsigned short, void *), void *data);
 }
 
+// PC64: registers of the PS2
 #define D_STAT ((volatile unsigned int *)0x1000E010)
 #define D_PCR ((volatile unsigned int *)0x1000E020)
 
@@ -66,7 +68,7 @@ void VIEEFileDelay(int time)
     parameters.initCount = 0;
     parameters.option = 0;
     int semaphore = CreateSema(&parameters);
-    SetAlarm(time, VIEEFileDelayTh, (void *)semaphore);
+    SetAlarm(time, VIEEFileDelayTh, (void *)(ptrint)semaphore);
     WaitSema(semaphore);
     DeleteSema(semaphore);
 }

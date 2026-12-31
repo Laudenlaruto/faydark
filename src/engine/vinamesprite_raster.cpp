@@ -7,7 +7,7 @@
 
 extern "C" {
 char *strcpy(char *to, const char *from);
-void qsort(void *base, unsigned int count, unsigned int size, int (*compare)(const void *, const void *));
+void qsort(void *base, __SIZE_TYPE__ count, __SIZE_TYPE__ size, int (*compare)(const void *, const void *));
 }
 
 int VINameDeferSort(const void *a, const void *b);

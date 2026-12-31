@@ -1,4 +1,5 @@
 // srs/VITrailFx: drawing a trail as two sided strips.
+#include "../ptrint.h"
 #include "vimath.h"
 #include "vicolor.h"
 #include "vilist.h"
@@ -6,7 +7,7 @@
 #include "vicamera.h"
 #include "vitrailfx.h"
 
-extern int sMaterialHandle_0118E7D8;
+extern ptrint sMaterialHandle_0118E7D8;
 
 int VITrailFx::Render(VIRaster &raster, VICamera &camera)
 {

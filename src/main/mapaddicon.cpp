@@ -60,4 +60,7 @@ int map::addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offse
         iconList[iconListCount].script = script;
         iconListCount++;
     }
+#ifdef FAYDARK_PC
+    return 0;                   // the original returns nothing
+#endif
 }

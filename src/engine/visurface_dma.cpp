@@ -49,7 +49,7 @@ int VISurface::CalcSurfaceOffsets()
             return -1;
         int bytes = stride * levelHeight;
         bytes += TAGS;
-        levels[i].tags = (unsigned char *)offset;
+        levels[i].tags = (unsigned char *)(ptrint)offset;
         levels[i].pixels = offset + TAGS;
         levels[i].stride = stride;
         levels[i].width = levelWidth;

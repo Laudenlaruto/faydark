@@ -59,7 +59,7 @@ extern int inGameConfigShuttingDown;
 extern int askedForConfigLoad;
 extern char configLumpLoaded;
 extern int initializedLump;
-extern int myLumpBuffer;
+extern void *myLumpBuffer;
 extern int finishFrameCount;
 
 class Camera;

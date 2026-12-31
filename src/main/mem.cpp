@@ -35,6 +35,7 @@ void blockAllocInit()
     region[3].freeList = dataBlock;
 }
 
+// PC64: the blocks have the sizes of the PS2's objects (region, from the executable); with 8-byte pointers the objects are larger.
 void *blockAlloc(int size)
 {
     int i = 0;
@@ -80,10 +81,10 @@ void memInit(void *base, int size)
     n->magic = (short)0xABCD;
     n->tag = 0;
     n->used = 0;
-    n->size = size - 0x1C;
+    n->size = size - MEM_HEADER;
     n->prev = n;
     n->next = n;
-    MEM_FreeHeap = size - 0x1C;
+    MEM_FreeHeap = size - MEM_HEADER;
     MEM_HeapCapacity = size;
     rawMin = 0x24;
     MEM_DumpCount = 0;
@@ -93,7 +94,11 @@ void memInit(void *base, int size)
 static inline unsigned returnAddress()
 {
     unsigned ra;
+#ifdef FAYDARK_PC
+    ra = 0;                    // PC64: the caller's address, which only the messages show
+#else
     asm volatile("move %0,$31" : "=r"(ra));
+#endif
     return ra;
 }
 
@@ -114,7 +119,7 @@ void *memAlloc(int size, char *tag)
             int need;
             int misaligned = (ptrint)n->data & 0xFF;
             if (misaligned) {
-                pad = rawMin + 0x1C;
+                pad = rawMin + MEM_HEADER;
                 pad = pad - ((ptrint)n + pad) % 256 + 0x100;
                 need = size + pad;
             } else {
@@ -123,11 +128,11 @@ void *memAlloc(int size, char *tag)
             need = (need + 7) & ~7;
             if (n->size >= need) {
                 if (misaligned) {
-                    int front = pad - 0x38;
-                    MemNode *np = (MemNode *)((char *)n + front + 0x1C);
+                    int front = pad - 2 * MEM_HEADER;
+                    MemNode *np = (MemNode *)((char *)n + front + MEM_HEADER);
                     np->next = n->next;
                     np->prev = n;
-                    np->size = n->size - front - 0x1C;
+                    np->size = n->size - front - MEM_HEADER;
                     n->next->prev = np;
                     n->next = np;
                     n->size = front;
@@ -138,10 +143,10 @@ void *memAlloc(int size, char *tag)
                     n = np;
                 }
                 if (n->size - need > rawMin) {
-                    MemNode *rest = (MemNode *)((char *)n + need + 0x1C);
+                    MemNode *rest = (MemNode *)((char *)n + need + MEM_HEADER);
                     rest->next = n->next;
                     rest->prev = n;
-                    rest->size = n->size - need - 0x1C;
+                    rest->size = n->size - need - MEM_HEADER;
                     n->next->prev = rest;
                     rest->magic = (short)0xABCD;
                     rest->used = 0;
@@ -149,7 +154,7 @@ void *memAlloc(int size, char *tag)
                     n->next = rest;
                     n->size = need;
                 }
-                MEM_FreeHeap -= n->size + 0x1C;
+                MEM_FreeHeap -= n->size + MEM_HEADER;
                 n->tag = tag;
                 n->used = 1;
                 n->marks = mark;
@@ -173,7 +178,7 @@ found:
 // Makes a block smaller in place (when that frees more than 128 bytes) or moves it to a larger one.
 void *memRealloc(void *p, int newSize)
 {
-    MemNode *n = (MemNode *)((char *)p - 0x1C);
+    MemNode *n = (MemNode *)((char *)p - MEM_HEADER);
     newSize = maxInt(newSize, 0x40);
     int size = n->size;
     if (size < newSize) {
@@ -183,17 +188,17 @@ void *memRealloc(void *p, int newSize)
     }
     if (size - newSize > 0x80) {
         newSize = (newSize + 7) & ~7;
-        MemNode *rest = (MemNode *)((char *)n + newSize + 0x1C);
+        MemNode *rest = (MemNode *)((char *)n + newSize + MEM_HEADER);
         rest->next = n->next;
         rest->prev = n;
-        rest->size = size - newSize - 0x1C;
+        rest->size = size - newSize - MEM_HEADER;
         n->next->prev = rest;
         rest->magic = (short)0xABCD;
         rest->used = 1;
         rest->tag = 0;
         n->next = rest;
         n->size = newSize;
-        memFree((char *)p + newSize + 0x1C);
+        memFree((char *)p + newSize + MEM_HEADER);
     }
     return p;
 }
@@ -244,7 +249,9 @@ void memListNonLumpAllocations()
 
 void memScrunchHeap()
 {
+#ifndef FAYDARK_PC              // PC64: cuts the heap off at 27 MB, which is an address of the PS2
     __wrap_realloc(startNode, 0x1B00000 - (ptrint)startNode);
+#endif
 }
 
 void memUnscrunchHeap()
@@ -317,23 +324,23 @@ void memFree(void *p)
 {
     memCheckHeapReal("mem.cc", 0x247);
     MemNode *n = (MemNode *)p;
-    n = (MemNode *)((char *)n - 0x1C);
+    n = (MemNode *)((char *)n - MEM_HEADER);
     int size = n->size;
     MemNode *next = n->next;
-    MEM_FreeHeap += size + 0x1C;
+    MEM_FreeHeap += size + MEM_HEADER;
     movingNode = n;
     n->used = 0;
     n->tag = 0;
     if (!next->used && n < next) {
         next->next->prev = n;
         next->used = 2;
-        n->size = size + next->size + 0x1C;
+        n->size = size + next->size + MEM_HEADER;
         n->next = n->next->next;
     }
     MemNode *prev = n->prev;
     if (!prev->used && prev < n) {
         n->used = 2;
-        prev->size = prev->size + n->size + 0x1C;
+        prev->size = prev->size + n->size + MEM_HEADER;
         prev->next = n->next;
         n->next->prev = n->prev;
         movingNode = n->prev;

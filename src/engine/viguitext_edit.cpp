@@ -45,7 +45,7 @@ int VIGUIText::OnKeyDown(int key)
     return 0;
 }
 
-int VIGUIText::HandleEvent(VIWnd *from, int message, int value, int extra)
+int VIGUIText::HandleEvent(VIWnd *from, int message, ptrint value, ptrint extra)
 {
     if (!renderer)
         return 0;

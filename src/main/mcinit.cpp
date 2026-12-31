@@ -63,7 +63,7 @@ extern "C" char *strcpy(char *, const char *);
 extern "C" void *memset(void *, int, __SIZE_TYPE__);
 void MCA_Init(void);
 int MCA_Sync(int *p);
-void MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, ptrint b, int c, ptrint d);
 void gameSetDefaultGameConfig(int which);
 void MC_NewGame(int a);
 void AsciiString2Sjis(unsigned char *s, unsigned short *d);

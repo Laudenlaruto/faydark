@@ -10,7 +10,7 @@ void *vtree_lookup(const vtree_t *tree, const void *key);
 // One range over everything, which nobody has yet.
 void route_table_init(route_table_t *table, unsigned long first, unsigned long last)
 {
-    vtree_init(&table->entries, 0, (int (*)(const void *, const void *))uns64_range_t_cmp, 16);
+    vtree_init(&table->entries, 0, (int (*)(const void *, const void *))uns64_range_t_cmp, MEMBER_OFFSET(route_entry_t, range));
     table->range.first = first;
     table->range.last = last;
     route_entry_t *entry = (route_entry_t *)malloc(sizeof(route_entry_t));

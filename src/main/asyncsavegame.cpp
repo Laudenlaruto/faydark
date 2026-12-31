@@ -47,7 +47,7 @@ void drawProgress(void);
 void prepareBrowserUndo(void);
 void undoBrowser(void);
 int MCA_Busy(void);
-void MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, ptrint b, int c, ptrint d);
 void resetWithClose(void);
 void gameGetFullLevelName(char *buf);
 void getBestSlotName(char *buf);
@@ -63,7 +63,11 @@ int DLG_Active(void);
 static inline int readCount()
 {
     int count;
+#ifdef FAYDARK_PC
+    count = 0;                  // PC64: the processor's cycle counter; cycleStart is never read
+#else
     __asm__ volatile("mfc0 %0,$9" : "=r"(count));
+#endif
     return count;
 }
 

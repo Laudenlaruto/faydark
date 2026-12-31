@@ -2,7 +2,7 @@
 
 #include "viscenefilter.h"
 
-int VISceneFilter::GetActor()
+ptrint VISceneFilter::GetActor()
 {
     return actor;
 }

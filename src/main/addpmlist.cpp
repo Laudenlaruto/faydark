@@ -75,7 +75,7 @@ extern int kittencount;
 // One 10-byte row of the megatile table: the tile's extent in cells, its rotation and the offsets applied to its objects.
 
 // An object placed in a megatile: its name, heading, position and the tags that follow it.
-struct MTObjDef {
+struct MTObjDef {               // PC64: it lies so in the file, with four-byte pointers; the tags go on to the objects as a table of char *
     const char *name;           // 0x00
     short size;                 // 0x04: bytes to the next object
     unsigned short heading;     // 0x06

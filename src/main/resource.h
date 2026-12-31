@@ -7,9 +7,20 @@
 
 // --- .lmp file layout -------------------------------------------------------------
 
+// Where the data of a member is: an offset in the lump, turned into an address by initLump. A lump may start anywhere: LUMP_START is what is added.
+#ifndef FAYDARK_PC
+typedef int LumpData;
+#define LUMP_START(lump) ((int)(lump))
+#else
+struct LumpData : FilePointer<char> {
+    template <class T> operator T *() const { return at ? (T *)(gameMemory + at) : 0; }
+};
+#define LUMP_START(lump) ((int)((char *)(lump) - gameMemory))
+#endif
+
 struct LumpEntry {
     FILE_POINTER(char) name;    // offset of the name on disk; turned into a pointer by lumpInitNames
-    int offset;   // member data, relative to the lump
+    LumpData offset;            // member data, relative to the lump
     int size;
 };
 
@@ -123,7 +134,7 @@ int sceCdStPause(void);
 int sceCdStResume(void);
 int sceCdStStop(void);
 int sceCdStStart(unsigned int lbn, sceCdRMode *mode);
-int sceCdStInit(unsigned int bufmax, unsigned int bankmax, unsigned int iop_bufaddr);
+int sceCdStInit(unsigned int bufmax, unsigned int bankmax, uptrint iop_bufaddr);
 int sceCdRead(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mode);
 int sceCdReadIOPm(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mode);
 int sceCdReadDvdDualInfo(int *on_dual, unsigned int *layer1_start);

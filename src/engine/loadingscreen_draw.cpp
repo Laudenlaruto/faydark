@@ -31,6 +31,7 @@ void FlushCache(int operation);
 extern sceCdlFILE gCdFile;
 extern sceCdRMode sCdRmode;
 
+// PC64: registers of the graphics chip
 #define GS_PMODE (*(volatile unsigned long *)0x12000000)
 #define GS_DISPFB1 (*(volatile unsigned long *)0x12000070)
 #define GS_DISPLAY1 (*(volatile unsigned long *)0x12000080)

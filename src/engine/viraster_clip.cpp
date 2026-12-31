@@ -3,6 +3,7 @@
 #include "viraster_class.h"
 
 // In the scratchpad.
+// PC64: addresses in the PS2's scratchpad
 #define SPR_CLIP_TO_SCREEN ((VIMatrix44 *)0x700000C0)
 #define SPR_CLIP(i, j) (*(float *)(0x700000C0 + 16 * (i) + 4 * (j)))
 

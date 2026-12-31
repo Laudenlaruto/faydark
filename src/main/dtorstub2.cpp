@@ -1,4 +1,5 @@
 // Destructors the compiler generates for classes that add nothing to destroy: stand-in declarations only.
+// PC64: they lay the members out as the PS2 does, so here they would destroy the wrong places; the port needs the real classes.
 void blockFree(void *p);
 struct ListHead;
 void listDestroy(ListHead *list);

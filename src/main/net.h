@@ -306,12 +306,8 @@ struct LaunchPeer {
 #else
     unsigned char flags;        // 0x5D: bit 0 set for the peers that join before us
 #endif
-#ifdef LAUNCHPEER_ALL
     char pad05E[2];
     char *data;                 // 0x60: where the character comes to or from
-#else
-    char pad05E[0x64 - 0x5E];
-#endif
     char f64;                   // 0x64
     char pad065[0x68 - 0x65];
 #ifdef LAUNCHPEER_ALL                    // the part that each computer tells the others
@@ -364,7 +360,7 @@ extern int megatileRot;
 extern unsigned int eRandState;
 extern LaunchPeer launchPeers[];
 extern char cd_004F3E90[];
-extern int lnet_buf;
+extern char *lnet_buf;
 extern int udpLaunchConnection;
 extern char g_net_buf[];
 extern int broadcastConnection;
@@ -429,7 +425,7 @@ extern "C" int sceLibnetTerminate(char *);
 extern "C" void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
 extern "C" __SIZE_TYPE__ strlen(const char *s);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
-extern "C" int sceInetSendTo(char *, ptrint, int, void *, int, int *, sceInetAddress *, int, int);
+extern "C" int sceInetSendTo(char *, char *, int, void *, int, int *, sceInetAddress *, int, int);
 
 void worldPlotRouteSetEnable(int on);
 void hudSetInfoMessage(unsigned short *text, int time, int a, char b);

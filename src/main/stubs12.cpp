@@ -100,7 +100,7 @@ int soundGetDialogSize(char *name)
     DialogDirEntry *d = soundFindDialog(name);
     if (d)
         return d[1].start - d->start;
-    return (ptrint)d;
+    return (int)(ptrint)d;     // 0
 }
 
 int soundGetNmQueued(int i) { return stream[i].count; }

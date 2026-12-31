@@ -6,7 +6,7 @@
 void *operator new(__SIZE_TYPE__ size) throw();
 #endif
 
-int VISpellEffectSystem::Play(int effect, unsigned int first, int caster, int target, int *targets)
+int VISpellEffectSystem::Play(int effect, unsigned int first, ptrint caster, ptrint target, ptrint *targets)
 {
     int id = -1;
     if (!scene->raster)

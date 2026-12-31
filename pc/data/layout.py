@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 want = {}
 for m in re.finditer(r"(?m)^TYPE\((\d+), (\w+), (\w+), (.*?)\)   // (.+)$", (ROOT / "pc/data/tables.inc").read_text()):
-    if not re.search(r"number|\*|^bool$|\[|function", m[5]):
+    if not re.search(r"number|ptrint|\*|^bool$|\[|function", m[5]):
         want[m[5]] = int(m[3], 16), sorted(int(r[1], 16) for r in re.finditer(r"RUN\(P, \w+, (\w+),", m[4]))
 
 

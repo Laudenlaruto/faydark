@@ -162,9 +162,9 @@ int VIPrimBuffer::CalcDataSize(int newMaterials, int newStrips, int newVertices)
     case PRIMBUFFER_VUNC:
         materials = 0;
         size = newMaterials * sizeof(Material);
-        strips = (Strip *)VIALIGN(size, 16);
+        strips = (Strip *)(ptrint)VIALIGN(size, 16);
         size = (ptrint)strips + newStrips * sizeof(Strip);
-        data = (VIQWord *)VIALIGN(size, 16);
+        data = (VIQWord *)(ptrint)VIALIGN(size, 16);
         numQWordsNeeded = newStrips * 3 + newVertices * 4;
         size = (ptrint)data + numQWordsNeeded * sizeof(VIQWord);
         size = VIALIGN(size, 16);
@@ -172,9 +172,9 @@ int VIPrimBuffer::CalcDataSize(int newMaterials, int newStrips, int newVertices)
     case PRIMBUFFER_PACKVUNC:
         materials = 0;
         size = newMaterials * sizeof(Material);
-        strips = (Strip *)VIALIGN(size, 16);
+        strips = (Strip *)(ptrint)VIALIGN(size, 16);
         size = (ptrint)strips + newStrips * sizeof(Strip);
-        data = (VIQWord *)VIALIGN(size, 16);
+        data = (VIQWord *)(ptrint)VIALIGN(size, 16);
         numQWordsNeeded = newStrips * 3 + newVertices * 2;
         size = (ptrint)data + numQWordsNeeded * sizeof(VIQWord);
         size = VIALIGN(size, 16);
@@ -182,9 +182,9 @@ int VIPrimBuffer::CalcDataSize(int newMaterials, int newStrips, int newVertices)
     case PRIMBUFFER_PACKVUNCG:
         materials = 0;
         size = newMaterials * sizeof(Material);
-        strips = (Strip *)VIALIGN(size, 16);
+        strips = (Strip *)(ptrint)VIALIGN(size, 16);
         size = (ptrint)strips + newStrips * sizeof(Strip);
-        data = (VIQWord *)VIALIGN(size, 16);
+        data = (VIQWord *)(ptrint)VIALIGN(size, 16);
         numQWordsNeeded = newStrips * 3 + newVertices * 2;
         size = (ptrint)data + numQWordsNeeded * sizeof(VIQWord);
         size = VIALIGN(size, 16);
@@ -192,9 +192,9 @@ int VIPrimBuffer::CalcDataSize(int newMaterials, int newStrips, int newVertices)
     case PRIMBUFFER_PACKVUNBW:
         materials = 0;
         size = newMaterials * sizeof(Material);
-        strips = (Strip *)VIALIGN(size, 16);
+        strips = (Strip *)(ptrint)VIALIGN(size, 16);
         size = (ptrint)strips + newStrips * sizeof(Strip);
-        data = (VIQWord *)VIALIGN(size, 16);
+        data = (VIQWord *)(ptrint)VIALIGN(size, 16);
         numQWordsNeeded = newStrips * 3 + newVertices * 2;
         size = (ptrint)data + numQWordsNeeded * sizeof(VIQWord);
         size = VIALIGN(size, 16);
@@ -202,9 +202,9 @@ int VIPrimBuffer::CalcDataSize(int newMaterials, int newStrips, int newVertices)
     case PRIMBUFFER_PACKVU:
         materials = 0;
         size = newMaterials * sizeof(Material);
-        strips = (Strip *)VIALIGN(size, 16);
+        strips = (Strip *)(ptrint)VIALIGN(size, 16);
         size = (ptrint)strips + newStrips * sizeof(Strip);
-        data = (VIQWord *)VIALIGN(size, 16);
+        data = (VIQWord *)(ptrint)VIALIGN(size, 16);
         numQWordsNeeded = newStrips * 3 + newVertices;
         size = (ptrint)data + numQWordsNeeded * sizeof(VIQWord);
         size = VIALIGN(size, 16);

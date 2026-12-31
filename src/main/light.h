@@ -27,7 +27,7 @@ struct Box {
 // The part of a world polyset header that lightSetupForWorld reads.
 struct ParticleEmitterData;
 struct PolysetHeader {
-    ParticleEmitterData *emitter;   // 0x00: the state of the particle emitter, for an emitter polyset
+    FILE_POINTER(ParticleEmitterData) emitter; // 0x00: the state of the particle emitter, for an emitter polyset
     unsigned dynLight;          // 0x04: bit 31 = flag, low bits = number of its dynamic light slot + 1 (0 = none); for an
                                 // emitter polyset, its emitter type
     Box box;                    // 0x08: bounding box
@@ -94,7 +94,7 @@ struct Packet {
     // A REF tag: the DMA reads `size` quadwords from `data`, then goes on here.
     void ref(void *data, long size)
     {
-        ((unsigned long *)cur)[0] = ((long)(ptrint)data << 32) | size | 0x30000000;
+        ((unsigned long *)cur)[0] = ((long)(ptrint)data << 32) | size | 0x30000000;    // PC64: a DMA tag has room for 32 bits of address
         ((unsigned long *)cur)[1] = 0;
         tag = cur;
         cur += 4;

@@ -40,7 +40,7 @@ int VIScene::ShareResource(unsigned int id)
     case VIRESOURCE_SURFACE:
         raster->ShareSurface(index);
         break;
-    case VIRESOURCE_MATERIAL:
+    case VIRESOURCE_MATERIAL:       // PC64: the dictionary's 32 bits do not hold a material's address; nothing puts one in
         raster->ShareMaterial(index);
         break;
     case VIRESOURCE_PALETTE:

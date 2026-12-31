@@ -12,6 +12,13 @@ struct route_t;
 struct endpoint_t;
 struct drdp_t;
 
+// Where a member stands: the lists and trees find their links and keys with it. The original has the numbers.
+#ifndef FAYDARK_PC
+#define MEMBER_OFFSET(T, member) ((int)&((T *)0)->member)
+#else
+#define MEMBER_OFFSET(T, member) ((int)__builtin_offsetof(T, member))
+#endif
+
 // The four letters that every object begins with.
 struct magic_t {
     char text[4];

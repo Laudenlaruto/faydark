@@ -2,6 +2,7 @@
 #ifndef VIPICKSEGMENT_H
 #define VIPICKSEGMENT_H
 
+#include "../ptrint.h"
 #include "vimath.h"
 #include "vicolor.h"
 
@@ -15,7 +16,7 @@ public:
     VIVect3 GetHitNormal();
     float GetHitTime();
     float GetHitDistance();
-    int GetHitMaterial();
+    ptrint GetHitMaterial();
     VIColor32F &GetHitColor();
 
     VIVect3 start;              // 0x00
@@ -25,7 +26,7 @@ public:
     float length;               // 0x30
     float inverseLength;        // 0x34
     float hitTime;              // 0x38: how far along, 0 to 1
-    int hitMaterial;            // 0x3C: -1 for no hit
+    ptrint hitMaterial;         // 0x3C: -1 for no hit
     VIVect3 hitNormal;          // 0x40
     VIColor32F hitColor;        // 0x4C
 };

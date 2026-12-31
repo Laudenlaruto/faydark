@@ -11,34 +11,43 @@ void *lumpFindResource(char *lump, char *name);
 void animRandomizeTime(AnimationState *a);
 extern char playedStinger;
 
+// Members by where they are in the object (`self`).
+#ifdef FAYDARK_PC
+#define AT(offset, member) ((char *)&member)
+#define NPC_NAME f42C
+#else
+#define AT(offset, member) (self + offset)
+#define NPC_NAME (lumpName + 0x6C)
+#endif
+
 NPC::NPC(Point3 pos, short heading, char *name, char *model, char *tex, char *idle, int v, float speed, char **tags)
     : Creature(pos, heading, 0, 8.0f, tags)
 {
     char *self = (char *)this;
     turnSpeed = 0.7f;
-    strcpy(self + 0x3C0, name);
-    strcpy(self + 0x3E0, model);
-    strcpy(self + 0x400, tex);
-    *(short *)(self + 0x42A) = v;
+    strcpy(AT(0x3C0, lumpName), name);
+    strcpy(AT(0x3E0, modelName), model);
+    strcpy(AT(0x400, textureName), tex);
+    *(short *)AT(0x42A, f42A) = v;
     flags |= 0x1000008;
     for (int i = 4; i >= 0; i--)
         resist[i] = 1.0f;
     c28 = 0x24;
     radius = 20.0f;
     active = 0;
-    *(void **)(self + 0x420) = lumpFindResource(self + 0x3C0, self + 0x3E0);
-    *(void **)(self + 0x424) = lumpFindResource(self + 0x3C0, self + 0x400);
+    *(void **)AT(0x420, model) = lumpFindResource(AT(0x3C0, lumpName), AT(0x3E0, modelName));
+    *(void **)AT(0x424, texture) = lumpFindResource(AT(0x3C0, lumpName), AT(0x400, textureName));
     state = 0;
     flags |= 0x100000;
     turnSpeed = 0.5f;
     moveSpeed = speed;
-    *(int *)(self + 0x470) = 0;
+    *(int *)AT(0x470, f470) = 0;
     animInitState(&animation);
-    if (lumpFindResource(self + 0x3C0, idle)) {
-        animAdd(&animation, (AnimationHeader *)lumpFindResource(self + 0x3C0, idle), 1);
+    if (lumpFindResource(AT(0x3C0, lumpName), idle)) {
+        animAdd(&animation, (AnimationHeader *)lumpFindResource(AT(0x3C0, lumpName), idle), 1);
         animRandomizeTime(&animation);
     }
-    activeChunks = modelGetActiveChunks(*(_modelHeader **)(self + 0x420), 0);
+    activeChunks = modelGetActiveChunks(*(_modelHeader **)AT(0x420, model), 0);
     objectAddToSlowRunList(this);
     if (!findTagString("showName", 0))
         flags &= ~0x100000;
@@ -62,29 +71,29 @@ NPC::NPC(Point3 pos, short heading, char **tags) : Creature(pos, heading, 0, 8.0
     turnSpeed = 0.5f;
     moveSpeed = 60.0f;
     state = 0;
-    *(int *)(self + 0x470) = 0;
+    *(int *)AT(0x470, f470) = 0;
     if (!findTagString("name", 0))
-        strcpy(lumpName + 0x6C, "npc");
+        strcpy(NPC_NAME, "npc");
     else
-        strcpy(lumpName + 0x6C, findTagString("name", 0));
+        strcpy(NPC_NAME, findTagString("name", 0));
     if (findTagString("lumpname", 0))
         sprintf(lumpName, "%s.lmp", findTagString("lumpname", 0));
     else
-        sprintf(lumpName, "%s.lmp", lumpName + 0x6C);
+        sprintf(lumpName, "%s.lmp", NPC_NAME);
     if (!strcmp(lumpName, "npc.lmp")) {
         objectAddToDeleteList(this);
         return;
     }
     if (findTagString("wakname", 0))
-        sprintf(self + 0x3E0, "%s.vif", findTagString("wakname", 0));
+        sprintf(AT(0x3E0, modelName), "%s.vif", findTagString("wakname", 0));
     else
-        sprintf(self + 0x3E0, "%s.vif", lumpName + 0x6C);
-    *(void **)(self + 0x420) = lumpFindResource(lumpName, self + 0x3E0);
+        sprintf(AT(0x3E0, modelName), "%s.vif", NPC_NAME);
+    *(void **)AT(0x420, model) = lumpFindResource(lumpName, AT(0x3E0, modelName));
     if (findTagString("rawname", 0))
-        sprintf(self + 0x400, "%s.tex", findTagString("rawname", 0));
+        sprintf(AT(0x400, textureName), "%s.tex", findTagString("rawname", 0));
     else
-        sprintf(self + 0x400, "%s.tex", lumpName + 0x6C);
-    *(void **)(self + 0x424) = lumpFindResource(lumpName, self + 0x400);
+        sprintf(AT(0x400, textureName), "%s.tex", NPC_NAME);
+    *(void **)AT(0x424, texture) = lumpFindResource(lumpName, AT(0x400, textureName));
     AnimationState *a = &animation;
     animInitState(a);
     AnimationHeader *idle = (AnimationHeader *)objectFindAnimation(this, "idle");
@@ -99,7 +108,7 @@ NPC::NPC(Point3 pos, short heading, char **tags) : Creature(pos, heading, 0, 8.0
         if (findTagString(buf, 0))
             chunkSet |= 1 << i;
     }
-    activeChunks = modelGetActiveChunks(*(_modelHeader **)(self + 0x420), chunkSet);
+    activeChunks = modelGetActiveChunks(*(_modelHeader **)AT(0x420, model), chunkSet);
     objectAddToRunList(this);
     active = 1;
     if (!findTagString("showName", 0))
@@ -137,10 +146,10 @@ int NPC::msg_load(char *buf)
 {
     char *start = buf;
     char *self = (char *)this;
-    AnimationState *a = (AnimationState *)(self + 0x120);
-    char *n0 = self + 0x3C0;
-    char *n1 = self + 0x3E0;
-    char *n2 = self + 0x400;
+    AnimationState *a = (AnimationState *)AT(0x120, animation);
+    char *n0 = AT(0x3C0, lumpName);
+    char *n1 = AT(0x3E0, modelName);
+    char *n2 = AT(0x400, textureName);
     buf += 4;
     strcpy(n0, objectSaveGetFromStringPool(*(int *)(buf - 4)));
     buf += 4;
@@ -153,18 +162,18 @@ int NPC::msg_load(char *buf)
     int set = *(int *)(buf - 4);
     buf += 4;
     float speed = *(float *)(buf - 4);
-    *(short *)(self + 0x42A) = shortVal;
+    *(short *)AT(0x42A, f42A) = shortVal;
     moveSpeed = speed;
     chunkSet = set;
-    *(void **)(self + 0x420) = lumpFindResource(n0, n1);
-    *(void **)(self + 0x424) = lumpFindResource(n0, n2);
+    *(void **)AT(0x420, model) = lumpFindResource(n0, n1);
+    *(void **)AT(0x424, texture) = lumpFindResource(n0, n2);
     animInitState(a);
     AnimationHeader *idle = (AnimationHeader *)objectFindAnimation(this, "idle");
     if (idle) {
         animAdd(a, idle, 1);
         animRandomizeTime(a);
     }
-    activeChunks = modelGetActiveChunks(*(_modelHeader **)(self + 0x420), chunkSet);
+    activeChunks = modelGetActiveChunks(*(_modelHeader **)AT(0x420, model), chunkSet);
     playedStinger = 0;
     return buf - start;
 }
@@ -177,15 +186,15 @@ extern char levelName[];
 void NPC::msg_trigger(int id)
 {
     char *self = (char *)this;
-    if (cutMode && !strcasecmp(self + 0x42C, "sylea")) {
+    if (cutMode && !strcasecmp(AT(0x42C, f42C), "sylea")) {
         if (id)
             chunkSet = 2;
         else
             chunkSet = 0;
-        activeChunks = modelGetActiveChunks(*(_modelHeader **)(self + 0x420), chunkSet);
-    } else if (!strcasecmp(self + 0x42C, "firlow") && !strcasecmp(levelName + 0x51, "hate3")) {
-        *(int *)(self + 0x470) = 1;
-        animAddTransitionTo((AnimationState *)(self + 0x120), (AnimationHeader *)lumpFindResource(self + 0x3C0, "idle1.anm"), 0.1f, 3);
+        activeChunks = modelGetActiveChunks(*(_modelHeader **)AT(0x420, model), chunkSet);
+    } else if (!strcasecmp(AT(0x42C, f42C), "firlow") && !strcasecmp(levelName + 0x51, "hate3")) {
+        *(int *)AT(0x470, f470) = 1;
+        animAddTransitionTo((AnimationState *)AT(0x120, animation), (AnimationHeader *)lumpFindResource(AT(0x3C0, lumpName), "idle1.anm"), 0.1f, 3);
     } else {
         Creature::msg_trigger(id);
     }

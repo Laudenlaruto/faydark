@@ -33,16 +33,24 @@ struct CharacterLights {
 // The larger and the smaller of two, by the EE's own instructions, as in lightFloorSprite of the same unit (0x0013DBF0 max.s f1,f1,f8; 0x0013DBF4 min.s f1,f1,f7).
 static inline float maxF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a > b ? a : b;
+#else
     float r;
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 
 static inline float minF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a < b ? a : b;
+#else
     float r;
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 
 // Retail has an object of 16 bytes below best[] and nothing uses it, as in runObjectsTask: a block that never runs, with a text of that size.

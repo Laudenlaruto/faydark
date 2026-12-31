@@ -51,7 +51,7 @@ void undoBrowser(void);
 void startProgress(void);
 void drawProgress(void);
 int MCA_Busy(void);
-void MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, ptrint b, int c, ptrint d);
 void textureReleaseCacheBuffer(void);
 void texturePrepareToLockCacheBuffer(void);
 SlotBuf *textureLockCacheBuffer(void);

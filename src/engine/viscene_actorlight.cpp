@@ -4,7 +4,7 @@
 
 class VIColor32F;
 
-int VIScene::SetPersonalLight(int actor, float range, const VIColor32F &color)
+int VIScene::SetPersonalLight(ptrint actor, float range, const VIColor32F &color)
 {
     VIMatrix44 transform;
     VIVect3 position;

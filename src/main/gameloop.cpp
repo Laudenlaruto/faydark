@@ -149,11 +149,15 @@ inline unsigned int randomNumber()
 inline unsigned int cycleCount()
 {
     unsigned int count;
+#ifdef FAYDARK_PC
+    count = 0;                  // PC64: the cycle counter; it only seeds the random numbers
+#else
     __asm__ volatile("mfc0 %0,$9" : "=r"(count));
+#endif
     return count;
 }
 
-#define T0_COUNT (*(volatile int *)0x10000000)
+#define T0_COUNT (*(volatile int *)0x10000000)     // PC64: the EE's timer 0
 
 inline void endLoadingScreen()
 {

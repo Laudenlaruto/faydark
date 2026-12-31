@@ -14,11 +14,15 @@ int paramRunning()
         *(int *)0 = 0;                                                                       \
     }
 // A list head / object pointer is null, in main RAM, or in the scratchpad.
+#ifdef FAYDARK_PC
+#define CHECK_DATA(p)               // any address will do here
+#else
 #define CHECK_DATA(p)                                                                        \
     if ((p) && (unsigned)(p) - 0x100000 > 0x7F00000 && (unsigned)(p) - 0x70000000 >= 0x4001) { \
         scePrintf("list integrity breach! %s:%d\n", file, line);                                                   \
         *(int *)0 = 0;                                                                       \
     }
+#endif
 
 void _listCheckAllIntegrity(const char *file, int line)
 {

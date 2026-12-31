@@ -13,7 +13,7 @@ int VIRaster::ReleaseMaterialPal(int index, VIDictionary &dictionary)
     VIPool<VIMaterialPal *> &pool = materialPals;
     VIMaterialPal *pal = pool[index];
     if (--pal->users <= 0) {
-        VIArray<int> &list = pal->materials;
+        VIArray<ptrint> &list = pal->materials;
         for (int i = 0; i < list.size; i++) {
             if (ReleaseMaterial(list[i], dictionary) < 0)
                 return -1;
@@ -27,7 +27,7 @@ int VIRaster::ReleaseMaterialPal(int index, VIDictionary &dictionary)
     return 0;
 }
 
-int VIRaster::ReleaseMaterial(int index, VIDictionary &dictionary)
+int VIRaster::ReleaseMaterial(ptrint index, VIDictionary &dictionary)
 {
     VIMaterial *material = (VIMaterial *)index;
     if (--material->users <= 0) {

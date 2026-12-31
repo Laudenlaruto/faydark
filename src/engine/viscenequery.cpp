@@ -2,7 +2,7 @@
 #include "viscenequery.h"
 class VIScene;
 
-int VISceneQuery::FilterActor(VIScene & a0, int a1)
+int VISceneQuery::FilterActor(VIScene & a0, ptrint a1)
 {
     return 0;
 }

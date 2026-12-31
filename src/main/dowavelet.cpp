@@ -24,7 +24,11 @@ inline float chance(GameObject *o) { return roll(o) * (1.0f / 65536.0f); }
 static inline float maxF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a > b ? a : b;
+#else
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 

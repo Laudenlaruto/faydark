@@ -39,12 +39,12 @@ int endpoint_is_closed(endpoint_t * a0)
 
 int endpoint_get_vnode_offset(int a0)
 {
-    return a0 == 0 ? 4 : -1;
+    return a0 == 0 ? MEMBER_OFFSET(endpoint_t, node) : -1;
 }
 
 int endpoint_get_key_offset(int a0)
 {
-    return a0 == 0 ? 0x20 : -1;
+    return a0 == 0 ? MEMBER_OFFSET(endpoint_t, id) : -1;
 }
 
 void endpoint_arrival_remove(endpoint_t *a0, message_t *a1)

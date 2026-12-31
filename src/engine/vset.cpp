@@ -37,7 +37,7 @@ int vset_add(vset_t *a0, const void *a1)
     if (vtree_lookup(t, a1)) {
         r = 0;
     } else {
-        void *p = malloc(t->link + 0x10);
+        void *p = malloc(t->link + sizeof(vnode_t));
         r = -2;
         if (p) {
             memcpy(p, a1, t->link);

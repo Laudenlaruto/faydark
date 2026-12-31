@@ -59,7 +59,7 @@ struct ParticleEmitterSlot {
 #ifdef WORLD_SLOTS               // worldtileentitylightscaleinit.cpp: the unit that has the slots
     ParticleDef def;
 #else
-    char def[0x98 - 0x48];      // 0x48: the ParticleDef made from it (emitterDefs[i] is this address)
+    char def[sizeof(ParticleDef)]; // 0x48: the ParticleDef made from it (emitterDefs[i] is this address)
 #endif
 };
 extern ParticleEmitterSlot ParticleEmitterArray[16];
@@ -249,6 +249,7 @@ extern int nmLines;
 struct EmitterDef : public ParticleDef {
     char pad50[0x98 - 0x50];
 };
+// PC64: the address is ParticleEmitterArray[0].def, not a variable of its own
 extern EmitterDef emitterDefs[] asm("D_006E9428");     // retail data without a name yet; one per emitter type
 void drawParticleEmitter(Point3 at, ParticleDef *def, ParticleEmitterData *data, int frame, short zero, bool flipX,
                          bool flipY, bool flipZ);

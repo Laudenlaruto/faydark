@@ -9,7 +9,11 @@
 static inline float minF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a < b ? a : b;
+#else
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 
@@ -439,7 +443,9 @@ void Camera::checkYawReset()
 extern int localNmPlayersAlive;
 extern int localPlayersAlive[];
 
+#ifndef FAYDARK_PC
 extern "C" float sqrtf(float);
+#endif
 extern float gameCameraShake;
 extern unsigned int eRandState;
 void matIdent(Matrix34 *m);
@@ -543,7 +549,11 @@ float evalHermite(float t, float p0, float p1, float m0, float m1);
 static inline float maxF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a > b ? a : b;
+#else
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 

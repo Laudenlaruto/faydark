@@ -98,5 +98,5 @@ void message_set_connection(message_t *a0, connection_t *a1)
 
 int message_get_vlink_offset(int a0)
 {
-    return a0 * 8 + 4;
+    return a0 * sizeof(vlink_t) + MEMBER_OFFSET(message_t, links);
 }

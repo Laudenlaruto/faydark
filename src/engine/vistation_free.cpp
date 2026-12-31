@@ -5,7 +5,7 @@
 #include "viraster_class.h"
 
 extern "C" {
-void printf(const char *format, ...);
+int printf(const char *format, ...);
 unsigned int VIHashResourceID(const char *name);
 }
 

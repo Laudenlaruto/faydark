@@ -162,7 +162,7 @@ public:
     int SetIsPlayer(int isPlayer);
     int SetArmorSet(VICSpriteArmorSet set, VICSpriteTint tint, VIScene &scene);
     int SetWeaponTrail(int on, VIColor32F &color);
-    int CalcSlotWorldTransform(VICSpriteNodeID slot, int actor, VIScene &scene, VIMatrix44 &result);
+    int CalcSlotWorldTransform(VICSpriteNodeID slot, ptrint actor, VIScene &scene, VIMatrix44 &result);
     int InitTextSlots(VIRaster &raster);
     int CalcLODOffDist(VIScene &scene);
     VICSpriteSkelType GetSkeletonType();

@@ -19,7 +19,7 @@ extern "C" int amx_Init(__amx *amx, AmxHeader *hdr)
     if (flags & 1)
         return 0x11;
     if (flags & 4) {
-        int base = (ptrint)hdr + hdr->cod;
+        ptrint base = (ptrint)hdr + hdr->cod;
         int n = hdr->size - hdr->cod;
         int off = hdr->hea - hdr->cod;
         unsigned char *p;

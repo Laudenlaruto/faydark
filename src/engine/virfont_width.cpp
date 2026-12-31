@@ -127,7 +127,7 @@ int VIRFont::CalcDataSize(unsigned char *widths)
     chars = 0;
     slots = (Slot *)(maxChars * sizeof(Char));
     size = (ptrint)slots + maxSlots * sizeof(Slot);
-    bits = (unsigned char *)size;
+    bits = (unsigned char *)(ptrint)size;
     for (int i = 0; i < maxChars; i++) {
         int bytes;
         switch (store) {
@@ -156,7 +156,7 @@ int VIRFont::CalcDataSize(unsigned char *widths)
         }
         size += bytes * height;
     }
-    palette = (unsigned char *)size;
+    palette = (unsigned char *)(ptrint)size;
     if (paletteSize) {
         if (paletteStore != VIPIXELS_32)
             return -1;

@@ -2,6 +2,7 @@
 #ifndef VIPARTICLESYSTEM_H
 #define VIPARTICLESYSTEM_H
 
+#include "../ptrint.h"
 #include "viscenefwd.h"
 #include "vilist.h"
 #include "viparticle.h"
@@ -28,7 +29,7 @@ public:
     bool HasId() const { return id != 0; }
 
     VIRaster *raster;           // 0x304
-    int material;               // 0x308: -1 for none
+    ptrint material;            // 0x308: -1 for none
     int texture;                // 0x30C: -1 for none
 };
 

@@ -11,6 +11,7 @@ extern "C" void *memcpy(void *to, const void *from, __SIZE_TYPE__ size);
 // Sixteen bytes of what goes to the graphics chip.
 
 // In the scratchpad.
+// PC64: addresses in the PS2's scratchpad
 #define SPR_MODELVIEW ((VIMatrix44 *)0x70000000)
 #define SPR_PROJECTION ((VIMatrix44 *)0x70000040)
 #define SPR_MODELVIEW_PROJECTION ((VIMatrix44 *)0x70000080)

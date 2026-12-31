@@ -1,6 +1,7 @@
 // VITimer: the clock, from the first timer's interrupt.
 #include "vitimer.h"
 
+// PC64: the registers of the PS2's first timer
 #define T0_MODE ((volatile unsigned int *)0x10000010)
 #define T0_COMP ((volatile unsigned int *)0x10000020)
 #define INTC_TIM0 9

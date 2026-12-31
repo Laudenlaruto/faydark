@@ -1,9 +1,14 @@
 // type_info functions for classes whose bases retail saw without a key function: stand-in declarations only.
+#ifdef FAYDARK_PC
+#include <typeinfo>
+using std::type_info;
+#else
 class type_info {
 public:
     const char *name;
     virtual ~type_info();
 };
+#endif
 
 class GameObject {
     virtual void key();

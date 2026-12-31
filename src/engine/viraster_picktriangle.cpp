@@ -5,7 +5,7 @@
 #include "viraster_class.h"
 #include "vipicksegment.h"
 
-int VIRaster::Pick(VIPickSegment &segment, int material, VIVect3 &a, VIVect3 &b, VIVect3 &c)
+int VIRaster::Pick(VIPickSegment &segment, ptrint material, VIVect3 &a, VIVect3 &b, VIVect3 &c)
 {
     int result = 0;
     VIPlane plane;

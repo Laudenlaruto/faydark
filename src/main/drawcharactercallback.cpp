@@ -115,7 +115,7 @@ extern char objectVisCount;
 extern Point3 objectVisPoints[];
 Creature *DLG_GetDialogCreature();
 
-extern int globalIcons[0x98 / 4];       // the HUD's picture offsets in icons.lmp
+extern _texture *globalIcons[0x98 / 4];       // the HUD's picture offsets in icons.lmp
 void HUDInit(void);
 
 extern int localNmPlayersAlive;
@@ -1102,16 +1102,16 @@ void gameResetGameState()
 void gameInitPostFrontend()
 {
     void *icons = lumpLoad("icons.lmp");
-    globalIcons[0x78 / 4] = lumpFind(icons, "noarrows.tex")->offset;
-    globalIcons[0x7C / 4] = lumpFind(icons, "nohealth.tex")->offset;
-    globalIcons[0x80 / 4] = lumpFind(icons, "nomana.tex")->offset;
-    globalIcons[0x84 / 4] = lumpFind(icons, "nocamera.tex")->offset;
-    globalIcons[0x90 / 4] = lumpFind(icons, "countarrows.tex")->offset;
-    globalIcons[0x88 / 4] = lumpFind(icons, "counthealth.tex")->offset;
-    globalIcons[0x8C / 4] = lumpFind(icons, "countmana.tex")->offset;
-    globalIcons[0x94 / 4] = lumpFind(icons, "icslam.tex")->offset;
-    globalIcons[0x70 / 4] = lumpFind(icons, "icfroststorm.tex")->offset;
-    globalIcons[0x64 / 4] = lumpFind(icons, "icroot.tex")->offset;
+    globalIcons[0x78 / 4] = (_texture *)lumpFind(icons, "noarrows.tex")->offset;
+    globalIcons[0x7C / 4] = (_texture *)lumpFind(icons, "nohealth.tex")->offset;
+    globalIcons[0x80 / 4] = (_texture *)lumpFind(icons, "nomana.tex")->offset;
+    globalIcons[0x84 / 4] = (_texture *)lumpFind(icons, "nocamera.tex")->offset;
+    globalIcons[0x90 / 4] = (_texture *)lumpFind(icons, "countarrows.tex")->offset;
+    globalIcons[0x88 / 4] = (_texture *)lumpFind(icons, "counthealth.tex")->offset;
+    globalIcons[0x8C / 4] = (_texture *)lumpFind(icons, "countmana.tex")->offset;
+    globalIcons[0x94 / 4] = (_texture *)lumpFind(icons, "icslam.tex")->offset;
+    globalIcons[0x70 / 4] = (_texture *)lumpFind(icons, "icfroststorm.tex")->offset;
+    globalIcons[0x64 / 4] = (_texture *)lumpFind(icons, "icroot.tex")->offset;
     HUDInit();
 }
 
@@ -1559,9 +1559,13 @@ inline void add3(Point3 &v, const Point3 &o) { v.x += o.x; v.y += o.y; v.z += o.
 // The smaller of two, by the EE's own instruction (as in camera.cpp).
 static inline float minF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a < b ? a : b;
+#else
     float r;
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 
 // An item's attribute `type`: its value, or the one of its three numbers asked for; 0 when the item does not have it.
@@ -1984,7 +1988,7 @@ void gameRadialDamage(GameObject *src, Point3 center, int damage, float inner, f
     for (int i = 0; found[i]; i++) {
         GameObject *o = found[i];
         if (o->flags & 0x20) {
-            if ((hurtKind & 0x8000000) && *((char *)o + 0xAC) != 0x10)
+            if ((hurtKind & 0x8000000) && ((Creature *)o)->species != 0x10)
                 continue;
         } else if (hurtKind & 0x8000000)
             continue;

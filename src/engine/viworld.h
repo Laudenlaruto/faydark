@@ -214,7 +214,7 @@ public:
     unsigned int paletteID;     // 0x30
     int paletteTransfer;        // 0x34: -1 for none
     int tableTransfer;          // 0x38: -1 for none
-    VIArray<int> actors;        // 0x3C
+    VIArray<ptrint> actors;     // 0x3C
     VIArray<int> statics;       // 0x44
     int portalCount;            // 0x4C: so far, while they come in
     int portalMax;              // 0x50
@@ -223,8 +223,8 @@ public:
     VIZonePortal *portals;      // 0x5C
     VIVect3 *vertices;          // 0x60: the corners of all doors, one after the other
     int destRoom;               // 0x64: for the next door, -1 for none
-    int first;                  // 0x68: VIScene::VISceneOccup
-    int last;                   // 0x6C
+    ptrint first;               // 0x68: VIScene::VISceneOccup
+    ptrint last;                // 0x6C
     int dataSize;               // 0x70
     char *data;                 // 0x74: the memory of the two arrays
 };

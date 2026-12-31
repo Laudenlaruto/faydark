@@ -66,7 +66,7 @@ void VIWndConnect::OnKeyDown(int key)
     }
 }
 
-void VIWndConnect::OnMessage(VIWnd *from, int message, int value, int extra)
+void VIWndConnect::OnMessage(VIWnd *from, int message, ptrint value, ptrint extra)
 {
     switch (message) {
     case 295:

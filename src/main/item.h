@@ -62,9 +62,10 @@ namespace item {
         short v2;
     };
 
-    // An item instance.
+    // An item instance. Saved games hold it packed.
+    // PC64: `entry` stays four bytes, so itemTable and namedItemTable must lie in the block at gameMemory.
     struct description {
-        itemTableEntry *entry;  // 0x00; an index into itemTable while packed
+        FILE_POINTER(itemTableEntry) entry; // 0x00; an index into itemTable while packed
         short quantity;         // 0x04
         short pad06;
         // 0x08: bits 11-15 proxy mesh offset, bit 33 enchanted, bit 36 has proxy mesh offset
@@ -130,8 +131,8 @@ namespace item {
         char pad08[2];
         short flags;            // 0x0A: set to -0x5805 once resident
         char pad0C[4];
-        char *data;             // 0x10: the data: its offset from the header in the file; 0 once copied
-        int *firstBlock;        // 0x14: first picBuffer block (chain through word 1)
+        FILE_POINTER(char) data; // 0x10: the data: its offset from the header in the file; 0 once copied
+        FILE_POINTER(int) firstBlock; // 0x14: first picBuffer block (chain through word 1)
         char pad18[0x28];
     };
 

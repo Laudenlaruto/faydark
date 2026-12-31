@@ -4,6 +4,7 @@
 
 int VIRaster::InitSPRDoubleBuffer()
 {
+    // PC64: addresses in the PS2's scratchpad
     spr0 = 0x70000000;
     spr1 = 0x70002000;
     spr = 0x70002000;

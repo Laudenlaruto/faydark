@@ -13,7 +13,9 @@
 extern "C" int strcmp(const char *a, const char *b);
 extern "C" char *strstr(const char *s, const char *sub);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
+#ifndef FAYDARK_PC
 extern "C" float sqrtf(float);
+#endif
 extern "C" float powf(float, float);
 float icos(int a);
 extern int playersAlive[4];
@@ -94,7 +96,11 @@ public:
 static inline float minF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a < b ? a : b;
+#else
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 

@@ -2,6 +2,7 @@
 #ifndef VIMATERIAL_H
 #define VIMATERIAL_H
 
+#include "../ptrint.h"
 #include "vimath.h"
 #include "vicolor.h"
 #include "vidictionary.h"
@@ -76,7 +77,7 @@ public:
 
 class VIMaterialPal : public VIResource {
 public:
-    VIArray<int> materials;     // 0x08
+    VIArray<ptrint> materials;  // 0x08: VIMaterial *
 };
 
 #endif

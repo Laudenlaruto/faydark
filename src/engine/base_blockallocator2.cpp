@@ -11,10 +11,10 @@ class BlockAllocator {
 public:
     BlockAllocator();
     ~BlockAllocator();
-    unsigned int *getBlock(unsigned int size);
-    void returnBlock(unsigned int *block);
+    uptrint *getBlock(unsigned int size);
+    void returnBlock(uptrint *block);
 
-    unsigned int *free[31];
+    uptrint *free[31];
 };
 
 BlockAllocator::BlockAllocator()
@@ -23,7 +23,7 @@ BlockAllocator::BlockAllocator()
         free[i] = 0;
 }
 
-unsigned int *BlockAllocator::getBlock(unsigned int size)
+uptrint *BlockAllocator::getBlock(unsigned int size)
 {
     unsigned int index = 16;
     unsigned int step = 16;
@@ -41,14 +41,14 @@ unsigned int *BlockAllocator::getBlock(unsigned int size)
     index++;
     if (index < 2)
         index = 2;
-    unsigned int *block;
+    uptrint *block;
     if (!free[index]) {
-        block = (unsigned int *)calloc((1 << index) / 4 + 2, 4);
+        block = (uptrint *)calloc((1 << index) / 4 + 2, sizeof(uptrint));
         block[1] = index;
         block[0] = 0;
     } else {
         block = free[index];
-        free[index] = (unsigned int *)*block;
+        free[index] = (uptrint *)*block;
         *block = 0;
     }
     return block + 2;
@@ -58,18 +58,18 @@ BlockAllocator::~BlockAllocator()
 {
     for (unsigned int i = 0; i < 31; i++) {
         while (free[i]) {
-            unsigned int *block = free[i];
-            free[i] = (unsigned int *)*block;
+            uptrint *block = free[i];
+            free[i] = (uptrint *)*block;
             __wrap_free(block);
         }
     }
 }
 
-void BlockAllocator::returnBlock(unsigned int *block)
+void BlockAllocator::returnBlock(uptrint *block)
 {
     if (block) {
-        unsigned int *start = block - 2;
-        unsigned int *index = block - 1;
+        uptrint *start = block - 2;
+        uptrint *index = block - 1;
         *start = (uptrint)free[*index];
         free[*index] = start;
     }

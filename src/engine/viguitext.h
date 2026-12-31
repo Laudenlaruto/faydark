@@ -17,7 +17,7 @@ public:
     virtual void Render(float time);
     virtual int OnKeyUp(int key);
     virtual int OnKeyDown(int key);
-    virtual int HandleEvent(VIWnd *from, int message, int a, int b);
+    virtual int HandleEvent(VIWnd *from, int message, ptrint a, ptrint b);
 
     VIGUIStringDataModel *GetStringDataModel();
     char *GetFittedString(const char *string, int width);

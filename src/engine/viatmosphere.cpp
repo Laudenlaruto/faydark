@@ -2,7 +2,7 @@
 #include "viatmosphere.h"
 #include "viscenefilter.h"
 
-int WeatherFilter::FilterActor(VIScene & a0, int a1)
+int WeatherFilter::FilterActor(VIScene & a0, ptrint a1)
 {
     return 0;
 }

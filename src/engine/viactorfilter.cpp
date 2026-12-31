@@ -3,7 +3,7 @@
 
 class VIScene;
 
-int VIActorFilter::Init(int a0)
+int VIActorFilter::Init(ptrint a0)
 {
     mask = a0;
     return 0;
@@ -15,7 +15,7 @@ int VIActorFilter::Init()
     return 0;
 }
 
-int VIActorFilter::FilterActor(VIScene &a0, int a1)
+int VIActorFilter::FilterActor(VIScene &a0, ptrint a1)
 {
     return a1 == mask;
 }

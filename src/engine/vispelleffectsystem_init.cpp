@@ -20,7 +20,7 @@ int VISpellEffectSystem::Init(VIScene *newScene)
     return 0;
 }
 
-void VISpellEffectSystem::StopIfThisWasCaster(int sprite)
+void VISpellEffectSystem::StopIfThisWasCaster(ptrint sprite)
 {
     VISpellEffectPbi *playback = FirstPlayback();
     while (playback) {

@@ -205,12 +205,16 @@ void item::setupHalo(description *d, float size)
 
 void item::pack(description *d)
 {
+#ifdef FAYDARK_PC
+    d->entry.at = d->entry - itemTable;
+#else
     d->entry = (itemTableEntry *)(d->entry - itemTable);
+#endif
 }
 
 void item::unpack(description *d)
 {
-    d->entry = &itemTable[(ptrint)d->entry];
+    d->entry = &itemTable[FILE_OFFSET(d->entry)];
 }
 
 void item::getPicSize(int size, description *d, int *width, int *height)

@@ -82,11 +82,11 @@ Froglock::Froglock(Point3 pos, short heading, char **tags, char *name) : Creatur
     if (!strticmp(name, "froglocktrident")) {
         f3C0 = 0x11;
         if ((int)eRand() * 0.0000152587890625f < 0.1f)
-            fD0 = (GameObject *)((eRand() & 1) + 1);
+            fD0 = (GameObject *)(ptrint)((eRand() & 1) + 1);
     } else if (!strticmp(name, "froglockblowgun")) {
         f3C0 = 0x10;
         if ((int)eRand() * 0.0000152587890625f < 0.1f)
-            fD0 = (GameObject *)((eRand() & 3) + 1);
+            fD0 = (GameObject *)(ptrint)((eRand() & 3) + 1);
     }
     initAttackVariant();
     setParameters(1.1f, 1.0f, 1.0f, 1.0f, 1.0f, 1);

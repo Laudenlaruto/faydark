@@ -28,7 +28,7 @@ Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
     if ((ptrint)goblinWeaponResourceMap[0].anim != resourceFrame) {
         for (int i = 1; goblinWeaponResourceMap[i].id; i++)
             goblinWeaponResourceMap[i].anim = (AnimData *)lumpFindResource((char *)goblinWeaponResourceMap[0].id, (char *)goblinWeaponResourceMap[i].id);
-        goblinWeaponResourceMap[0].anim = (AnimData *)resourceFrame;
+        goblinWeaponResourceMap[0].anim = (AnimData *)(ptrint)resourceFrame;
     }
     c28 = 0x28;
     moveSpeed = 60.0f;
@@ -234,7 +234,9 @@ void objectAddToRunList(GameObject *o);
 void Goblin::setState(int newState)
 {
     int ra;
+#ifndef FAYDARK_PC              // PC64: the caller's address, which nothing uses
     asm volatile("move %0, $31" : "=r"(ra));
+#endif
     if (setStateProcessing(&newState))
         return;
     flags64 &= ~0x200LL;
@@ -497,7 +499,7 @@ void Goblin::initType(bool flag)
     } else if (state == 4) {
         setParameters(0.8f, 0.8f, 0.7f, 0.8f, 0.8f, !flag);
         flags64 |= 0x8000LL << 18;
-        int v = (ptrint)fD0;
+        int v = (int)(ptrint)fD0;
         if (v != 1) {
             if (v > 0) {
                 if (v < 4)

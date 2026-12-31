@@ -2,7 +2,7 @@
 #include "viwidget.h"
 #include "viwndcombo.h"
 
-void VIWndCombo::OnMessage(VIWnd *from, int message, int a, int b)
+void VIWndCombo::OnMessage(VIWnd *from, int message, ptrint a, ptrint b)
 {
     if (message == 295) {
         VIWndCombo *combo = (VIWndCombo *)b;

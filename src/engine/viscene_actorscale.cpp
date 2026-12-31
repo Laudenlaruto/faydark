@@ -5,7 +5,7 @@ struct VISceneActorScale {
     float scale;            // 0x5C
 };
 
-int VIScene::SetActorScale(int actor, float scale)
+int VIScene::SetActorScale(ptrint actor, float scale)
 {
     ((VISceneActorScale *)actor)->scale = scale;
     return UpdateActor(actor) < 0 ? -1 : 0;

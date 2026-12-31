@@ -69,6 +69,9 @@ int VIUDPSocket::SendTo(VIInetAddress to, int port, VIInetAddress own, const cha
         printf("Sending to external IP\n");
         SendTo(to, port, data, size, flags, timeout);
     }
+#ifdef FAYDARK_PC
+    return 0;                   // the original returns nothing
+#endif
 }
 
 int VIUDPSocket::SendTo(VIInetAddress to, int port, VIInetAddress own, VIInetAddress internal, int internalPort, const char *data, int size, int *flags, int timeout)
@@ -80,4 +83,7 @@ int VIUDPSocket::SendTo(VIInetAddress to, int port, VIInetAddress own, VIInetAdd
         SendTo(to, port, data, size, flags, timeout);
         printf("Sending to external IP\n");
     }
+#ifdef FAYDARK_PC
+    return 0;                   // the original returns nothing
+#endif
 }

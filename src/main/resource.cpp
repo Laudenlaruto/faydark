@@ -71,7 +71,7 @@ void lumpInitNames(void *lump)
     int i;
     LumpEntry *e = h->entries;
     for (i = 0; i < h->count; i++)
-        e[i].name += (ptrint)lump;
+        FILE_RELOCATE(e[i].name, lump);
 }
 
 LumpEntry *lumpFind(void *lump, char *name)
@@ -357,24 +357,31 @@ int initLump(void *lump)
     last = 0;
     freed = 0;
     for (; i < n; i++) {
-        entries[i].offset += (ptrint)lump;
-        entries[i].name += (ptrint)lump;
-        if (last < (unsigned int)entries[i].offset) {
+        FILE_RELOCATE(entries[i].offset, lump);
+        FILE_RELOCATE(entries[i].name, lump);
+        if (last < (unsigned int)FILE_OFFSET(entries[i].offset)) {
             int refs;
             int size = entries[i].size;
 
             if (!size) {
-                scePrintf("!!!!!!!!!! %s is fucked\n", entries[i].name);
+                scePrintf("!!!!!!!!!! %s is fucked\n", (char *)entries[i].name);
                 ASSERT(size);
             }
-            last = entries[i].offset;
+            last = FILE_OFFSET(entries[i].offset);
             if (freed > 0) {
                 for (int j = i + 1; j < n; j++) {
-                    if (entries[j].offset + (ptrint)lump == entries[i].offset)
+                    if (FILE_OFFSET(entries[j].offset) + LUMP_START(lump) == FILE_OFFSET(entries[i].offset))
+#ifdef FAYDARK_PC
+                        entries[j].offset.at -= freed;
+                }
+                entries[i].offset.at -= freed;
+                memcpy((void *)entries[i].offset, gameMemory + last, entries[i].size);
+#else
                         entries[j].offset -= freed;
                 }
                 entries[i].offset -= freed;
                 memcpy((void *)entries[i].offset, (void *)last, entries[i].size);
+#endif
             }
 
             stripPrefix((char *)entries[i].name, "ntsc_", 5);
@@ -382,11 +389,11 @@ int initLump(void *lump)
 
             refs = 0;
             for (int j = 0; j < i; j++) {
-                if (entries[i].offset == entries[j].offset)
+                if (FILE_OFFSET(entries[i].offset) == FILE_OFFSET(entries[j].offset))
                     refs++;
             }
             for (int j = i + 1; j < n; j++) {
-                if (entries[i].offset == entries[j].offset + (ptrint)lump)
+                if (FILE_OFFSET(entries[i].offset) == FILE_OFFSET(entries[j].offset) + LUMP_START(lump))
                     refs++;
             }
             if (refs > 0)
@@ -584,6 +591,7 @@ void cdInit(void)
         CDmode.spindlctrl = 0;
     if (sceCdSearchFile(&file, "\\BG\\DATA"))
         loadDirectory(&layer0Dir, file.lsn, (file.size + 0x7FF) >> 11);
+    // PC64: the stream buffer is in the IOP's memory
     sceCdStInit(0x28, 3, ((uptrint)sceSifAllocIopHeap(0x14800) + 0x7FF) & ~0x7FF);
 }
 
@@ -691,7 +699,7 @@ int lumpHeaderSize(void *lump)
 {
     LumpHeader *h = (LumpHeader *)lump;
     LumpEntry *last = &h->entries[h->count - 1];
-    return (int)last->name + 0x80;
+    return FILE_OFFSET(last->name) + 0x80;
 }
 
 ResourceMap::ResourceMap(char *lump, char *name)
@@ -823,7 +831,7 @@ void *lumpPartialLoad(char *lumpName, char *name)
     h = (LumpHeader *)memAlloc(0x100000, lumps[nmLumps].name);
     cdLoad(lumpName, h, 0x8000, 0);
     entries = h->entries;
-    headerSize = sectorAlign((int)entries[h->count - 1].name + 0x80);
+    headerSize = sectorAlign(FILE_OFFSET(entries[h->count - 1].name) + 0x80);
     if (headerSize > 0x8000)
         cdLoad(lumpName, (char *)h + 0x8000, headerSize - 0x8000, 0x8000);
     lumpInitNames(h);
@@ -836,7 +844,7 @@ void *lumpPartialLoad(char *lumpName, char *name)
     size = e->size;
     data = (char *)h + 0x100;
     size = sectorAlign(size);
-    cdLoad(lumpName, data, size, e->offset);
+    cdLoad(lumpName, data, size, FILE_OFFSET(e->offset));
     strcpy((char *)h, name);
     size = size - initFile(name, data, size) + 0x100;
     memRealloc(h, size);

@@ -129,6 +129,7 @@ void SkillRoot::getRankDescription(unsigned short *buf, int level)
     int c = evaluateRampAtRank(2, level);
     unsigned short *fmt = textGetString("root_rankdesc");
     unsigned short *word = getEnemyWord(a);
+    // PC64: the address of the text does not fit into the float
     usprintf(buf, fmt, (float)a, (float)(ptrint)word, (float)b, (float)c, 0, 0, 0, 0);
 }
 
@@ -139,6 +140,7 @@ void SkillConvertEnemy::getRankDescription(unsigned short *buf, int level)
     int c = evaluateRampAtRank(2, level);
     unsigned short *fmt = textGetString("convertenemy_rankdesc");
     unsigned short *word = getEnemyWord(a);
+    // PC64: the address of the text does not fit into the float
     usprintf(buf, fmt, (float)a, (float)(ptrint)word, (float)b, (float)c, 0, 0, 0, 0);
 }
 
@@ -149,6 +151,7 @@ void SkillConvertUndead::getRankDescription(unsigned short *buf, int level)
     int c = evaluateRampAtRank(2, level);
     unsigned short *fmt = textGetString("convertundead_rankdesc");
     unsigned short *word = getEnemyWord(a);
+    // PC64: the address of the text does not fit into the float
     usprintf(buf, fmt, (float)a, (float)(ptrint)word, (float)b, (float)c, 0, 0, 0, 0);
 }
 
@@ -159,6 +162,7 @@ void SkillClericRoot::getRankDescription(unsigned short *buf, int level)
     int c = evaluateRampAtRank(2, level);
     unsigned short *fmt = textGetString("clericroot_rankdesc");
     unsigned short *word = getEnemyWord(a);
+    // PC64: the address of the text does not fit into the float
     usprintf(buf, fmt, (float)a, (float)(ptrint)word, (float)b, (float)c, 0, 0, 0, 0);
 }
 
@@ -169,6 +173,7 @@ void SkillEntangle::getRankDescription(unsigned short *buf, int level)
     int c = evaluateRampAtRank(2, level);
     unsigned short *fmt = textGetString("entangle_rankdesc");
     unsigned short *word = getEnemyWord(a);
+    // PC64: the address of the text does not fit into the float
     usprintf(buf, fmt, (float)a, (float)(ptrint)word, (float)b, (float)c, 0, 0, 0, 0);
 }
 

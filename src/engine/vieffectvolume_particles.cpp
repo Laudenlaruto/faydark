@@ -41,7 +41,7 @@ int VIEffectVolume::AttachSurface(int layer, int surface)
     if (surfaces[layer] != -1)
         DetachSurface(layer);
     surfaces[layer] = surface;
-    int index = raster->CreateMaterial(0);
+    ptrint index = raster->CreateMaterial(0);
     materials[layer] = index;
     if (index < 0) {
         surfaces[layer] = -1;

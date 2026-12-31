@@ -14,7 +14,7 @@ public:
     virtual void OnDrawSelf();
     virtual void OnKeyUp(int key);
     virtual void OnKeyDown(int key);
-    virtual void OnMessage(VIWnd *from, int message, int a, int b);
+    virtual void OnMessage(VIWnd *from, int message, ptrint a, ptrint b);
 
     int Init();
     void Free();

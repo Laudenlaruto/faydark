@@ -10,7 +10,7 @@ void VIGUIDialog::OnKeyUp(int a0)
 {
 }
 
-void VIGUIDialog::OnMessage(VIWnd * a0, int a1, int a2, int a3)
+void VIGUIDialog::OnMessage(VIWnd * a0, int a1, ptrint a2, ptrint a3)
 {
 }
 

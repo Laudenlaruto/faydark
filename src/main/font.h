@@ -2,6 +2,8 @@
 #ifndef FONT_H
 #define FONT_H
 
+#include "../ptrint.h"
+
 // One glyph of a font (16 bytes), as far as the size code reads it.
 struct FontGlyph {
     unsigned short code;            // 0x00: the 16-bit character it draws
@@ -23,9 +25,9 @@ struct _drawRecord;
 struct Font {
     short nmGlyphs;                 // 0x00
     char pad02[0x06];
-    FontGlyph *glyphs;             // 0x08
-    FontKern *kerns;                // 0x0C
-    _texture *texture;              // 0x10
+    FILE_POINTER(FontGlyph) glyphs; // 0x08
+    FILE_POINTER(FontKern) kerns;   // 0x0C
+    FILE_POINTER(_texture) texture; // 0x10
     short glyphOf[256];             // 0x14: glyph number of each 8-bit character (0 = none)
 };
 

@@ -6,7 +6,8 @@
 
 extern "C" int sprintf(char *, const char *, ...);
 void fontPrint(int x, int y, char *text, int color);
-extern int glistp, gstart, GLISTSIZE;
+extern ptrint glistp, gstart;
+extern int GLISTSIZE;
 extern char objectDrawEnable;
 extern char modelClippingOn;
 extern ListHead ghostObjectGrid[120][120];

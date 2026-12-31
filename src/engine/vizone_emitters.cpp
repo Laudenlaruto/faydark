@@ -3,7 +3,7 @@
 
 int VIZone::QueryEmittersRoom(int room, VISceneEmitterQueryVars &vars)
 {
-    for (int occup = rooms[room].first; occup != -1; occup = ((VIScene::VISceneOccup *)occup)->nextInRoom) {
+    for (ptrint occup = rooms[room].first; occup != -1; occup = ((VIScene::VISceneOccup *)occup)->nextInRoom) {
         if (vars.scene->QueryEmittersActor(((VIScene::VISceneOccup *)occup)->actor, *vars.camera, vars.sphere, *vars.query) < 0) {
             return -1;
         }

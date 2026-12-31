@@ -178,7 +178,7 @@ int VIScene::ReleaseRefMap(int index)
     return 0;
 }
 
-int VIScene::UpdateProxyActor(int index)
+int VIScene::UpdateProxyActor(ptrint index)
 {
     VIActor *actor = (VIActor *)index;
     int zone;
@@ -191,10 +191,10 @@ int VIScene::UpdateProxyActor(int index)
     return InsertActor(index, zone, room) < 0 ? -1 : 0;
 }
 
-int VIScene::InsertActor(int index, int zone, int room)
+int VIScene::InsertActor(ptrint index, int zone, int room)
 {
     VIActor *actor = (VIActor *)index;
-    int added = occups.Add();
+    ptrint added = occups.Add();
     if (added < 0)
         return -1;
     VISceneOccup *occup = (VISceneOccup *)added;
@@ -223,13 +223,13 @@ int VIScene::InsertActor(int index, int zone, int room)
     return 0;
 }
 
-int VIScene::RemoveActor(int index)
+int VIScene::RemoveActor(ptrint index)
 {
     VIActor *actor = (VIActor *)index;
-    int i = actor->firstOccup;
+    ptrint i = actor->firstOccup;
     while (i != -1) {
         VISceneOccup *occup = (VISceneOccup *)i;
-        int next = occup->next;
+        ptrint next = occup->next;
         int zone = occup->zone;
         int room = occup->room;
         if (occup->nextInRoom != -1)
@@ -249,7 +249,7 @@ int VIScene::RemoveActor(int index)
     return 0;
 }
 
-int VIScene::CollideActor(VICollSphere &sphere, VISceneFilter &filter, int index)
+int VIScene::CollideActor(VICollSphere &sphere, VISceneFilter &filter, ptrint index)
 {
     int hit = 0;
     VIActor *actor = (VIActor *)index;
@@ -273,7 +273,7 @@ int VIScene::CollideActor(VICollSphere &sphere, VISceneFilter &filter, int index
     return hit;
 }
 
-int VIScene::CollideActor(VICollRay &ray, VISceneFilter &filter, int index)
+int VIScene::CollideActor(VICollRay &ray, VISceneFilter &filter, ptrint index)
 {
     VIActor *actor = (VIActor *)index;
     int hit = 0;
@@ -295,7 +295,7 @@ int VIScene::CollideActor(VICollRay &ray, VISceneFilter &filter, int index)
     return hit;
 }
 
-int VIScene::QueryProximalActor(int index, VISphere &sphere, VISceneQuery &query)
+int VIScene::QueryProximalActor(ptrint index, VISphere &sphere, VISceneQuery &query)
 {
     VIActor *actor = (VIActor *)index;
     if (actor->stamp != stamp && !(actor->flags & 4) && !query.FilterActor(*this, index)) {
@@ -322,7 +322,7 @@ int VIScene::QueryEmittersAtLocation(const VICamera &camera, VIEmitterQuery &que
     if (world.FindLeaf(camera.location, zone, leaf) < 0)
         return -1;
     VIZone &place = world.zones[zone];
-    int i = place.rooms[place.tree.leaves[leaf].room].first;
+    ptrint i = place.rooms[place.tree.leaves[leaf].room].first;
     while (i != -1) {
         VISceneOccup *occup = (VISceneOccup *)i;
         if (QueryEmittersAtLocationActor(occup->actor, camera, query) < 0)
@@ -333,7 +333,7 @@ int VIScene::QueryEmittersAtLocation(const VICamera &camera, VIEmitterQuery &que
     return 0;
 }
 
-int VIScene::QueryEmittersAtLocationActor(int index, const VICamera &camera, VIEmitterQuery &query)
+int VIScene::QueryEmittersAtLocationActor(ptrint index, const VICamera &camera, VIEmitterQuery &query)
 {
     VIActor *actor = (VIActor *)index;
     if (actor->stamp != stamp && !(actor->flags & 0x24)) {
@@ -351,7 +351,7 @@ int VIScene::QueryEmittersAtLocationActor(int index, const VICamera &camera, VIE
     return 0;
 }
 
-int VIScene::QueryEmittersActor(int index, const VICamera &camera, const VISphere &sphere, VIEmitterQuery &query)
+int VIScene::QueryEmittersActor(ptrint index, const VICamera &camera, const VISphere &sphere, VIEmitterQuery &query)
 {
     VIActor *actor = (VIActor *)index;
     if (actor->stamp != stamp && !(actor->flags & 0xD)) {

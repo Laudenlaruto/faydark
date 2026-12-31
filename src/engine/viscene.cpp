@@ -179,42 +179,42 @@ int VIScene::GetNumActors() const
     return actors.Size();
 }
 
-int VIScene::IsActorProxy(int actor)
+int VIScene::IsActorProxy(ptrint actor)
 {
     return (((VIActor *)actor)->flags >> 2) & 1;
 }
 
-int VIScene::IsActorStatic(int actor)
+int VIScene::IsActorStatic(ptrint actor)
 {
     return (((VIActor *)actor)->flags >> 3) & 1;
 }
 
-const VIVect3 &VIScene::GetActorLocation(int actor) const
+const VIVect3 &VIScene::GetActorLocation(ptrint actor) const
 {
     return ((VIActor *)actor)->location;
 }
 
-const VIVect3 &VIScene::GetActorHPR(int actor) const
+const VIVect3 &VIScene::GetActorHPR(ptrint actor) const
 {
     return ((VIActor *)actor)->rotation;
 }
 
-float VIScene::GetActorScale(int actor) const
+float VIScene::GetActorScale(ptrint actor) const
 {
     return ((VIActor *)actor)->scale;
 }
 
-int VIScene::GetActorSprite(int actor) const
+int VIScene::GetActorSprite(ptrint actor) const
 {
     return ((VIActor *)actor)->sprite;
 }
 
-VISprite *VIScene::GetActorSpritePtr(int actor) const
+VISprite *VIScene::GetActorSpritePtr(ptrint actor) const
 {
     return sprites[((VIActor *)actor)->sprite];
 }
 
-int VIScene::SetActorVisibility(int actor, int on)
+int VIScene::SetActorVisibility(ptrint actor, int on)
 {
     if (on)
         ((VIActor *)actor)->flags &= ~0x1;
@@ -223,7 +223,7 @@ int VIScene::SetActorVisibility(int actor, int on)
     return 0;
 }
 
-int VIScene::SetActorBBoxVisibility(int actor, int on)
+int VIScene::SetActorBBoxVisibility(ptrint actor, int on)
 {
     if (on)
         ((VIActor *)actor)->flags |= 0x2;
@@ -232,7 +232,7 @@ int VIScene::SetActorBBoxVisibility(int actor, int on)
     return 0;
 }
 
-int VIScene::SetActorCollideable(int actor, int on)
+int VIScene::SetActorCollideable(ptrint actor, int on)
 {
     if (on)
         ((VIActor *)actor)->flags &= ~0x10;
@@ -241,7 +241,7 @@ int VIScene::SetActorCollideable(int actor, int on)
     return 0;
 }
 
-int VIScene::SetActorAudible(int actor, int on)
+int VIScene::SetActorAudible(ptrint actor, int on)
 {
     if (on)
         ((VIActor *)actor)->flags &= ~0x20;
@@ -250,33 +250,33 @@ int VIScene::SetActorAudible(int actor, int on)
     return 0;
 }
 
-int VIScene::IsActorVisible(int actor)
+int VIScene::IsActorVisible(ptrint actor)
 {
     return (((VIActor *)actor)->flags ^ 1) & 1;
 }
 
-int VIScene::IsActorBBoxVisible(int actor)
+int VIScene::IsActorBBoxVisible(ptrint actor)
 {
     return (((VIActor *)actor)->flags >> 1) & 1;
 }
 
-int VIScene::IsActorCollideable(int actor)
+int VIScene::IsActorCollideable(ptrint actor)
 {
     return !((((VIActor *)actor)->flags >> 4) & 1);
 }
 
-int VIScene::IsActorAudible(int actor)
+int VIScene::IsActorAudible(ptrint actor)
 {
     return !((((VIActor *)actor)->flags >> 5) & 1);
 }
 
-int VIScene::SetActorID(int actor, int id)
+int VIScene::SetActorID(ptrint actor, int id)
 {
     ((VIActor *)actor)->id = id;
     return 0;
 }
 
-int VIScene::GetActorID(int actor)
+int VIScene::GetActorID(ptrint actor)
 {
     return ((VIActor *)actor)->id;
 }

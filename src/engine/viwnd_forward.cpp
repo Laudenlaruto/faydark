@@ -21,7 +21,7 @@ void VIWnd::OnKeyUp(int key)
         parent->OnKeyUp(key);
 }
 
-void VIWnd::OnMessage(VIWnd *from, int message, int a, int b)
+void VIWnd::OnMessage(VIWnd *from, int message, ptrint a, ptrint b)
 {
     if (this == &sWndMcErr) {
         sWndMcErr.OnMessage(from, message, a, b);

@@ -30,7 +30,7 @@ int VIScene::ReleaseResource(unsigned int id)
     case VIRESOURCE_SURFACE:
         raster->ReleaseSurface(index, *dictionary);
         break;
-    case VIRESOURCE_MATERIAL:
+    case VIRESOURCE_MATERIAL:       // PC64: the dictionary's 32 bits do not hold a material's address; nothing puts one in
         raster->ReleaseMaterial(index, *dictionary);
         break;
     case VIRESOURCE_PALETTE:

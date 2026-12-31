@@ -29,7 +29,8 @@ int amxEndGauntlet(__amx *amx, int *params) { return 0; }
 int amxGetSaveInhibit(__amx *amx, int *params) { return gameRecallInhibit; }
 
 // --- engine / net ---
-extern int localPredictedPlayer;
+class Creature;
+extern Creature *localPredictedPlayer;
 extern char isModem;
 extern GameObject *(*userCreateByNameFunction)(char *, Point3, short, char **);
 extern int (*userFilterFunction)(char *);

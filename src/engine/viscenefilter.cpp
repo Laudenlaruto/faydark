@@ -2,7 +2,7 @@
 
 #include "viscenefilter.h"
 
-int VISceneFilter::FilterActor(VIScene &scene, int actor)
+int VISceneFilter::FilterActor(VIScene &scene, ptrint actor)
 {
     return actor == mask;
 }
@@ -16,7 +16,7 @@ int VISceneFilter::Init()
     return 0;
 }
 
-int VISceneFilter::Init(int a)
+int VISceneFilter::Init(ptrint a)
 {
     mask = a;
     actor = -1;

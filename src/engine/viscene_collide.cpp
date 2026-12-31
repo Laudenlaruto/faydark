@@ -44,10 +44,10 @@ int VIScene::Collide(VICollSphere &sphere, VISceneFilter &filter, VISceneQuery &
     return hit;
 }
 
-int VIScene::UpdateActors(VIArray<int> &actors)
+int VIScene::UpdateActors(VIArray<ptrint> &actors)
 {
     for (int i = 0; i < actors.size; i++) {
-        int actor = actors[i];
+        ptrint actor = actors[i];
         if (((VIActor *)actor)->flags & 4) {
             if (UpdateProxyActor(actor) < 0)
                 return -1;

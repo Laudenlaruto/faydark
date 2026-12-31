@@ -13,17 +13,24 @@ int iSignalSema(int semaphore);
 int iWakeupThread(int thread);
 }
 
+// PC64: a register of the PS2's timer
 #define T0_MODE ((volatile unsigned int *)0x10000010)
 
 static inline void exitHandler()
 {
+#ifndef FAYDARK_PC
     asm volatile("sync\n\tei");
+#endif
+    // PC64: does nothing, there is no interrupt to leave
 }
 
 // Until the channel that D_PCR names is done.
 static inline void waitForChannel()
 {
+#ifndef FAYDARK_PC
     asm volatile(".set noreorder\n\tsync\n1:\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tbc0f 1b\n\tnop\n\tnop\n\t.set reorder");
+#endif
+    // PC64: does not wait, there is no DMA channel
 }
 
 
@@ -43,9 +50,13 @@ void VIEEDMASync(int channel)
 // `addi`, it would not take $7 with $2 free, and retail's symbol table has the block's label (dmaBusy, 0x010f9bd4).
 static inline int channelIsBusy()
 {
+#ifdef FAYDARK_PC
+    return 0;                   // PC64: there is no DMA channel, so it is never busy
+#else
     int busy;
     asm volatile(".set noreorder\n\tli $7, 1\n\tsync\n\tbc0f 1f\n\tnop\n\tnop\n\taddi $7, $7, -1\n1:\tsw $7, %0\n\t.set reorder" : "=m"(busy) : : "$7");
     return busy;
+#endif
 }
 
 int VIEEDMAIsBusy()
@@ -55,7 +66,7 @@ int VIEEDMAIsBusy()
 
 void VIEEFileDelayTh(int id, unsigned short time, void *semaphore)
 {
-    iSignalSema((ptrint)semaphore);
+    iSignalSema((int)(ptrint)semaphore);
     exitHandler();
 }
 
@@ -83,6 +94,6 @@ int VITimer::Handler(int cause)
 
 void sAlarmCallback(int id, unsigned short time, void *thread)
 {
-    iWakeupThread((ptrint)thread);
+    iWakeupThread((int)(ptrint)thread);
     exitHandler();
 }

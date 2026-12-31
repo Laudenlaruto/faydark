@@ -140,15 +140,15 @@ void modelDrawCharacter(Packet *p, _modelHeader *m, long hide, int lod)
         lod = m->nmLods - 1;
     int n = m->nmParts;
     hide &= ~(1L << n);
-    int *ranges = m->tables; ranges += lod * (n + 1);
-    int start = ranges[0];
+    FILE_POINTER(char) *ranges = m->tables; ranges += lod * (n + 1);
+    char *start = ranges[0];
     for (int i = 0; i <= n; i++) {
         int send = !((int)hide & 1);
         hide >>= 1;
         if (send) {
-            int end = ranges[i];
+            char *end = ranges[i];
             if (start != end) {
-                p->ref((void *)start, (end - start) >> 4);
+                p->ref(start, (end - start) >> 4);
             }
             start = ranges[i + 1];
         }
@@ -295,13 +295,13 @@ void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, Animat
 void modelInitModel(void *p)
 {
     _modelHeader *m = (_modelHeader *)p;
-    int *table = m->tables;
+    FILE_POINTER(char) *table = m->tables;
     int n = m->nmParts;
     if (m->nmLods <= 0)
         m->nmLods = 1;
     n++;
     for (int i = 0; i < m->nmLods * n; i++)
-        table[i] += (ptrint)m;
+        FILE_RELOCATE(table[i], m);
 }
 
 // The two ends of the weapon's trail; a model without them gets a default pair. Returns whether the model had its own.

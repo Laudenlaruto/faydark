@@ -7,9 +7,9 @@
 #define VIRASTER_INLINE_RESOURCES
 #include "viraster.h"
 
-int VIRaster::CreateMaterial(int hold)
+ptrint VIRaster::CreateMaterial(int hold)
 {
-    int index = materials.Add();
+    ptrint index = materials.Add();
     if (index < 0)
         return -1;
     VIMaterial *material = (VIMaterial *)index;
@@ -63,10 +63,10 @@ int VIRaster::CreateDefaultResources()
     return 0;
 }
 
-int VIRaster::CopyMaterial(int from, int hold)
+ptrint VIRaster::CopyMaterial(ptrint from, int hold)
 {
     VIMaterial *source = (VIMaterial *)from;
-    int index = materials.Add();
+    ptrint index = materials.Add();
     if (index < 0)
         return -1;
     VIMaterial *material = (VIMaterial *)index;
@@ -116,9 +116,9 @@ int VIRaster::CopyMaterialPal(int from, int hold)
     int index = materialPals.Add(palette);
     if (index < 0)
         return -1;
-    VIArray<int> &source = materialPals[from]->materials;
+    VIArray<ptrint> &source = materialPals[from]->materials;
     for (int i = 0; i < GetMaterialPalSize(from); i++) {
-        int material = CopyMaterial(source[i], hold);
+        ptrint material = CopyMaterial(source[i], hold);
         palette->materials[i] = material;
         if (material < 0)
             return -1;

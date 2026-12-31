@@ -117,6 +117,9 @@ int VISetup::MainLoopBegin()
     sound.Process();
     Scene().Render(Camera());
     windows.Update();
+#ifdef FAYDARK_PC
+    return 0;                   // the original returns nothing
+#endif
 }
 
 int VISetup::MainLoopEnd()

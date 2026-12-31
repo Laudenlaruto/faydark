@@ -184,6 +184,9 @@ int Creature::steerAndRouteToEnemy()
         setState(0);
     else
         return steerAndRouteToPosition(firstEnemy()->pos);
+#ifdef FAYDARK_PC
+    return 0;                   // the original returns nothing here
+#endif
 }
 
 int Creature::smartWander()

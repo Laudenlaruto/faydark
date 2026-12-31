@@ -55,6 +55,7 @@ int VIRaster::BeginScene()
         for (int i = 0; i < 3; i++) {
             sceGsSyncV(0);
             sceGsSwapDBuffDc(&DBuffer, frame++);
+            // PC64: registers of the PS2
             *(volatile unsigned long *)0x12000000 = 32544;  // GS_PMODE
         }
     }
@@ -65,8 +66,8 @@ int VIRaster::BeginScene()
 
 int VIRaster::ReleaseDeferred()
 {
-    int next;
-    for (int i = releasedSurfaces.Begin(); i != releasedSurfaces.End(); i = next) {
+    ptrint next;
+    for (ptrint i = releasedSurfaces.Begin(); i != releasedSurfaces.End(); i = next) {
         next = releasedSurfaces.Next(i);
         VISurface *surface = *(VISurface **)i;
         if (frame >= surface->frame + 3) {
@@ -75,7 +76,7 @@ int VIRaster::ReleaseDeferred()
                 return -1;
         }
     }
-    for (int i = releasedPrimBuffers.Begin(); i != releasedPrimBuffers.End(); i = next) {
+    for (ptrint i = releasedPrimBuffers.Begin(); i != releasedPrimBuffers.End(); i = next) {
         next = releasedPrimBuffers.Next(i);
         VIPrimBuffer *buffer = *(VIPrimBuffer **)i;
         if (frame >= buffer->frame + 3) {

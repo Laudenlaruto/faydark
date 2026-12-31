@@ -3,9 +3,9 @@
 
 class VIActor;
 
-int VIScene::GetFirstActor() const
+ptrint VIScene::GetFirstActor() const
 {
-    int i = actors.Begin();
+    ptrint i = actors.Begin();
     if (i != actors.End())
         return actors.Begin();
     return -1;

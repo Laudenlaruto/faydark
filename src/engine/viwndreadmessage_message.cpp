@@ -1,7 +1,7 @@
 // VIWndReadMessage: opening its message, and its keys.
 #include "viwndmessage.h"
 
-void VIWndReadMessage::OnMessage(VIWnd *from, int message, int a, int b)
+void VIWndReadMessage::OnMessage(VIWnd *from, int message, ptrint a, ptrint b)
 {
     if (message == VIWND_CHANGEFOCUS) {
         VIWndReadMessage *wnd = (VIWndReadMessage *)b;

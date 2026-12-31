@@ -21,9 +21,9 @@ VIRaster::~VIRaster()
 
 VIGUIComboBox::~VIGUIComboBox()
 {
-    for (int it = options.Begin(); it != options.End();) {
+    for (ptrint it = options.Begin(); it != options.End();) {
         char *item = *(char **)it;
-        int next = options.Erase(it);
+        ptrint next = options.Erase(it);
         if (item)
             free(item);
         it = next;

@@ -42,7 +42,7 @@ void preparePowerOff()
         thread.initPriority = 1;
         gPowerOffTid = CreateThread(&thread);
         gPowerOffTerminate = 0;
-        StartThread(gPowerOffTid, (void *)gPowerOffSid);
+        StartThread(gPowerOffTid, (void *)(ptrint)gPowerOffSid);
     }
 }
 
@@ -95,7 +95,7 @@ void PowerOffThread(void *argument)
 {
     int result = 0;
     printf("wait!\n");
-    WaitSema((ptrint)argument);
+    WaitSema((int)(ptrint)argument);
     if (sceSifSearchModuleByName("hdd") >= 0) {
         if (sceDevctl("hdd:", 0x4807, 0, 0, 0, 0) == 3) {
             while (sceDevctl("dev9x:", 0x4402, 0, 0, 0, 0) < 0)

@@ -2,7 +2,7 @@
 #define GAMEOBJECT_MEMORY        // GameObject::operator new
 struct __amx;
 
-extern int uncompCacheAlloc;
+extern void *uncompCacheAlloc;
 extern char textureUncompBufferLocked;
 extern float desiredMusicDuckAmount;
 extern short infoMessageTimer;
@@ -12,7 +12,8 @@ extern char language;
 extern int coreLoading;
 extern int coreLoadingStart;
 extern int drawFrameNm;
-extern int halos;
+struct HaloDef;
+extern HaloDef *halos;
 extern int nmHalos;
 extern int coreInterfaceFadeUpVal[4];
 extern char loadName[];
@@ -70,10 +71,9 @@ int modelGetNmShadowPoints(_modelHeader *h)
     return *(int *)((char *)h + (h->shadowAt << 4) + 4);
 }
 
-struct HaloDef;
 void modelSetHalo(HaloDef *h, int n)
 {
-    halos = (ptrint)h;
+    halos = h;
     nmHalos = n;
 }
 

@@ -53,7 +53,7 @@ int VISpellEventDriver::ProcessCreateSprite(VISpellActiveEvent *active, bool fir
 {
     VISpellEvent *event = active->event;
     if (target != -1 && first == true) {
-        int actor = event->flags & 0x10000 ? effect->caster : target;
+        ptrint actor = event->flags & 0x10000 ? effect->caster : target;
         if (event->flags & 0x20000)
             actor = effect->target;
         if (actor != -1) {
@@ -82,7 +82,7 @@ int VISpellEventDriver::ProcessCreateSound(VISpellActiveEvent *active, bool firs
 {
     VISpellEvent *event = active->event;
     if (target != -1 && first == true) {
-        int actor = event->flags & 0x10000 ? effect->caster : target;
+        ptrint actor = event->flags & 0x10000 ? effect->caster : target;
         if (event->flags & 0x20000)
             actor = effect->target;
         if (actor != -1) {
@@ -115,7 +115,7 @@ int VISpellEventDriver::ProcessCreateEmitter(VISpellActiveEvent *active, bool fi
     VIMatrix44 spin;
     VISpellEvent *event = active->event;
     if (target != -1) {
-        int actor;
+        ptrint actor;
         VICSprite *sprite;
         if (first == true) {
             actor = event->flags & 0x10000 ? effect->caster : target;
@@ -208,7 +208,7 @@ int VISpellEventDriver::ProcessLightningEvent()
     int alive[2] = { 1, 1 };
     VIRaster *raster = scene->raster;
     VISpellEvent *event = lightning->event;
-    int source = lightning->actor;
+    ptrint source = lightning->actor;
     if (target == -1 || source == -1) {
         alive[0] = 0;
         alive[1] = 0;

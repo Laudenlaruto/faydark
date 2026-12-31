@@ -19,7 +19,8 @@ int VIRaster::PickPrimBufferVUNC(VIPickSegment &segment, VIPrimBuffer &buffer, V
     VIVect3 a, b, c;
     VIColor32 colorA, colorB, colorC;
     int hit = 0;
-    int m, strip, left, count, flip, material;
+    int m, strip, left, count, flip;
+    ptrint material;            // first its number in the palette
     VIQWord *data;
 
     data = buffer.data;
@@ -27,7 +28,7 @@ int VIRaster::PickPrimBufferVUNC(VIPickSegment &segment, VIPrimBuffer &buffer, V
     for (m = 0; m < buffer.numMaterials; m++) {
         material = buffer.materials[m].material;
         left = buffer.materials[m].strips;
-        material = pal.materials[material];
+        material = pal.materials[(int)material];
         while (left) {
             if (!Cull(segment, buffer.strips[strip].box)) {
                 data += 2;
@@ -80,7 +81,8 @@ int VIRaster::PickPrimBufferPackVUNC(VIPickSegment &segment, VIPrimBuffer &buffe
     VIVect3 a, b, c;
     VIColor32 colorA, colorB, colorC;
     int hit = 0;
-    int m, strip, left, count, flip, material;
+    int m, strip, left, count, flip;
+    ptrint material;            // first its number in the palette
     VIQWord *data;
 
     data = buffer.data;
@@ -88,7 +90,7 @@ int VIRaster::PickPrimBufferPackVUNC(VIPickSegment &segment, VIPrimBuffer &buffe
     for (m = 0; m < buffer.numMaterials; m++) {
         material = buffer.materials[m].material;
         left = buffer.materials[m].strips;
-        material = pal.materials[material];
+        material = pal.materials[(int)material];
         while (left) {
             if (!Cull(segment, buffer.strips[strip].box)) {
                 data += 2;
@@ -143,7 +145,8 @@ int VIRaster::PickPrimBufferPackVUNC(VIPickSegment &segment, VIPrimBuffer &buffe
     VIVect3 a, b, c;
     VIColor32 colorA, colorB, colorC;
     int hit = 0;
-    int m, strip, left, count, flip, material, n;
+    int m, strip, left, count, flip, n;
+    ptrint material;            // first its number in the palette
     VIQWord *data, *colors;
     VIColor32 *color;
     VIPrimVertexPackVUNC *from;
@@ -154,7 +157,7 @@ int VIRaster::PickPrimBufferPackVUNC(VIPickSegment &segment, VIPrimBuffer &buffe
     for (m = 0; m < buffer.numMaterials; m++) {
         material = buffer.materials[m].material;
         left = buffer.materials[m].strips;
-        material = pal.materials[material];
+        material = pal.materials[(int)material];
         while (left) {
             if (!Cull(segment, buffer.strips[strip].box)) {
                 data += 2;
@@ -235,7 +238,8 @@ int VIRaster::PickPrimBufferPackVUNCG(VIPickSegment &segment, VIPrimBuffer &buff
     VIVect3 a, b, c;
     VIColor32 colorA, colorB, colorC;
     int hit = 0;
-    int m, strip, left, count, flip, material;
+    int m, strip, left, count, flip;
+    ptrint material;            // first its number in the palette
     VIQWord *data;
 
     data = buffer.data;
@@ -243,7 +247,7 @@ int VIRaster::PickPrimBufferPackVUNCG(VIPickSegment &segment, VIPrimBuffer &buff
     for (m = 0; m < buffer.numMaterials; m++) {
         material = buffer.materials[m].material;
         left = buffer.materials[m].strips;
-        material = pal.materials[material];
+        material = pal.materials[(int)material];
         while (left) {
             if (!Cull(segment, buffer.strips[strip].box)) {
                 data += 2;

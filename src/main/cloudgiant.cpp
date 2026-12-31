@@ -88,7 +88,7 @@ int CloudGiant::msg_load(char *buf)
     char *start = buf;
     buf += Creature::msg_load(buf);
     buf += 4;
-    fD0 = *(GameObject **)(buf - 4);
+    fD0 = (GameObject *)(ptrint)*(int *)(buf - 4);
     if (state == 10)
         showCloud = 0;
     return buf - start;
@@ -99,7 +99,7 @@ int CloudGiant::msg_save(char *buf)
 {
     char *start = buf;
     buf += Creature::msg_save(buf);
-    *(int *)buf = (ptrint)fD0;
+    *(int *)buf = (int)(ptrint)fD0;
     buf += 4;
     return buf - start;
 }

@@ -345,7 +345,7 @@ public:
     ptrint Add(); // default-constructed item
     ptrint Erase(ptrint it);
     int Init();
-    int Insert(const T &item, ptrint before);
+    ptrint Insert(const T &item, ptrint before);
     int Clear();
     ptrint Begin() const;
     int Size() const;
@@ -424,7 +424,7 @@ template <class T> int VIList<T>::Init()
     return 0;
 }
 
-template <class T> int VIList<T>::Insert(const T &item, ptrint before)
+template <class T> ptrint VIList<T>::Insert(const T &item, ptrint before)
 {
     if (before == End())
         return Add(item);

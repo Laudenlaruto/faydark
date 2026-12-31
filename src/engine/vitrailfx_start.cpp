@@ -1,4 +1,5 @@
 // srs/VITrailFx: the material and the pool of the trails.
+#include "../ptrint.h"
 #include "vilist.h"
 #include "vimaterial.h"
 #include "viraster_class.h"
@@ -11,7 +12,7 @@ class VIDictionary;
 void *operator new[](__SIZE_TYPE__ size) throw();
 #endif
 
-extern int sMaterialHandle_0118E7D8;
+extern ptrint sMaterialHandle_0118E7D8;     // PC64: 8 bytes, pc/data/tables.inc has and fills 4
 extern VITrailFx *sTrailFxPool;
 static VILList sFreeTrailFx;
 static VILList sActiveTrailFx;

@@ -21,7 +21,7 @@ extern "C" int amx_Flags(__amx *amx, unsigned short *flags) { *flags = 0;
 
 extern "C" int amx_Callback(__amx *amx, int index, int *result, int *params) { AmxHeader *hdr = amx->base;
     AmxEntry *entry = (AmxEntry *)((char *)hdr + hdr->natives) + index;
-    int (*func)(__amx *, int *) = (int (*)(__amx *, int *))entry->value;
+    AmxNative *func = NUMBER_FUNCTION(AmxNative, entry->value);
     amx->error = 0;
     *result = func(amx, params);
     return amx->error;
@@ -99,11 +99,11 @@ extern "C" int amx_NumPubVars(__amx *amx, int *count) { *count = amx->base->numP
 
 extern "C" int amx_Debug() { return 0x15; }
 
-extern "C" int amx_SetCallback(__amx *amx, int (*callback)(__amx *, int, int *, int *)) { amx->callback = callback;
+extern "C" int amx_SetCallback(__amx *amx, AmxCallback *callback) { amx->callback = callback;
     return 0;
 }
 
-extern "C" int amx_SetDebugHook(__amx *amx, int (*debug)(__amx *)) { amx->debug = debug;
+extern "C" int amx_SetDebugHook(__amx *amx, AmxDebug *debug) { amx->debug = debug;
     return 0;
 }
 
@@ -111,11 +111,11 @@ extern "C" int amx_RaiseError(__amx *amx, int error) { amx->error = error;
     return 0;
 }
 
-extern int amxNativeInfoData[2] __asm__("n.723");
+extern AmxNativeInfo amxNativeInfoData __asm__("n.723");
 
-extern "C" int *amx_NativeInfo(int code, int address) { amxNativeInfoData[0] = code;
-    amxNativeInfoData[1] = address;
-    return amxNativeInfoData;
+extern "C" AmxNativeInfo *amx_NativeInfo(char *name, AmxNative *func) { amxNativeInfoData.name = name;
+    amxNativeInfoData.func = func;
+    return &amxNativeInfoData;
 }
 
 extern "C" int amx_GetUserData(__amx *amx, int tag, void **data) { int index;
@@ -134,7 +134,7 @@ static inline int amxLookupNative(AmxNativeInfo *list, int count, char *name)
     int i;
     for (i = 0; list[i].name != 0 && (i < count || count == -1); i++) {
         if (strcmp(name, list[i].name) == 0)
-            return (ptrint)list[i].func;
+            return FUNCTION_NUMBER(list[i].func);
     }
     return 0;
 }

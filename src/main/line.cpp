@@ -119,7 +119,7 @@ extern "C" void *memset(void *, int, __SIZE_TYPE__);
 // Starts following the line `path` from `start`.
 void gameLineInitPathState(gameLinePathState *s, char *path, Point3 *start)
 {
-    memset(s, 0, 0x38);
+    memset(s, 0, sizeof(gameLinePathState));
     s->start = start;
     s->path = path;
     s->index = -1;
@@ -463,7 +463,11 @@ static inline float normalize(Point3 &v)
 static inline float maxF(float a, float b)
 {
     float r;
+#ifdef FAYDARK_PC
+    r = a > b ? a : b;
+#else
     asm("max.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+#endif
     return r;
 }
 

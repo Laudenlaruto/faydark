@@ -226,6 +226,7 @@ int VIFile::BufferedReadCopy(void *to, int count)
     if (bufferSize) {
         copied = count < bufferSize - bufferOffset ? count : bufferSize - bufferOffset;
         if (copied) {
+            // PC64: only the PS2 has the same memory past the cache at | 0x20000000
             if (sIopStream)
                 memcpy(to, (void *)((uptrint)(buffer + (int)bufferOffset) | 0x20000000), copied);
             else

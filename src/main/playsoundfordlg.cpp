@@ -253,7 +253,7 @@ void dialogMsgCallback(unsigned char *buf, int n)
             name[i] = 0;
             while ((p - start) & 3)
                 p++;
-            DlgPacket *dlg = MSG_READ(DlgPacket *);
+            DlgPacket *dlg = MSG_READ(FILE_POINTER(DlgPacket));
             signed char from = MSG_READ(signed char);
             int who = from;
             int swoopMode = MSG_READ(signed char);
@@ -447,7 +447,7 @@ void DLG_StartDialog(char *name, DlgPacket *pkt, int extra1, int extra2)
             *w++ = name[i];
         while ((ptrint)w & 3)
             *w++ = 0xFF;
-        *(DlgPacket **)w = pkt;
+        *(FILE_POINTER(DlgPacket) *)w = pkt;
         w += 4;
         *w++ = activePlayer;
         *w++ = extra1;

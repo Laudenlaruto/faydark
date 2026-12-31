@@ -16,7 +16,9 @@ int sceGsSyncV(int mode);
 int sceGsSwapDBuffDc(sceGsDBuffDc *buffers, int id);
 }
 
+// PC64: registers of the PS2
 #define GS_PMODE (*(volatile unsigned long *)0x12000000)
+// PC64: addresses in the PS2's scratchpad
 #define SPR_MODELVIEW ((VIMatrix44 *)0x70000000)
 #define SPR_PROJECTION ((VIMatrix44 *)0x70000040)
 #define SPR_UNKNOWN210 ((VIColor32F *)0x70000210)

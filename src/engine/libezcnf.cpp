@@ -89,7 +89,9 @@ int ezNetCnfGetCombinationList(const char *name, void *list)
         return -1;
     }
     strcpy(call->name, name);
+#ifndef FAYDARK_PC              // PC64: the module on the IOP writes to this address
     call->value = (ptrint)list;
+#endif
     sceSifCallRpc(&m_rpcCd, 1, 0, call, sizeof(EzNetCall), call, sizeof(EzNetCall), 0, 0);
     printf("%s> ", "../eznetcnf/libezcnf.c");
     printf("ezNetCnfGetCombinationList returned %d\n", call->value);
@@ -120,7 +122,9 @@ int ezNetCnfGetProperties(const char *name, const char *combination, void *prope
     }
     strcpy(call->name, name);
     strcpy(call->combination, combination);
+#ifndef FAYDARK_PC              // PC64: the module on the IOP writes to this address
     call->value = (ptrint)properties;
+#endif
     sceSifCallRpc(&m_rpcCd, 2, 0, call, sizeof(EzNetCall), call, sizeof(EzNetCall), 0, 0);
     printf("%s> ", "../eznetcnf/libezcnf.c");
     printf("ezNetCnfGetNetcnfifData returned %d\n", call->value);
@@ -159,7 +163,9 @@ int ezNetCtlSetProperties(void *properties)
         printf("eCtlGetPropertiesAddress returned 0\n");
         call->value = -2;
     } else {
+#ifndef FAYDARK_PC              // PC64: into the memory of the IOP
         dmaIOP(properties, (void *)call->value, 4928, 0);
+#endif
         sceSifCallRpc(&m_cd, 1, 0, call, 4, call, 4, 0, 0);
         printf("%s> ", "../eznetcnf/libezctl.c");
         printf("ezNetCtlSetProperties returned %d\n", call->value);

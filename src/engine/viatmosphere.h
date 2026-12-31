@@ -2,6 +2,7 @@
 #ifndef VIATMOSPHERE_H
 #define VIATMOSPHERE_H
 
+#include "../ptrint.h"
 #include "viscenefwd.h"
 #include "vimath.h"
 #include "vicolor.h"
@@ -87,7 +88,7 @@ public:
     VILList freeSplashes;       // 0x0024
     SPLASH *splashPool;          // 0x0030
     int splashTexture;          // 0x0034
-    int splashMaterial;         // 0x0038
+    ptrint splashMaterial;      // 0x0038
     VIVect3 dropOffset;         // 0x003C
     float intensity;            // 0x0048
     float lavastormIntensity;   // 0x004C
@@ -98,14 +99,14 @@ public:
     float dropSizes[2];         // 0x0088: of the second kind and of the first
     float narrower[2];          // 0x0090: how much less when the camera looks up or down
     float lower[2];             // 0x0098
-    int dropMaterials[2];       // 0x00A0
+    ptrint dropMaterials[2];    // 0x00A0
     VIVect3 noise[64];          // 0x00A8
     float fallSpeeds[64];       // 0x03A8
     float time;                 // 0x04A8
     float frameSeconds[8];      // 0x04AC
     int active;                 // 0x04CC
     int skyTextures[3];         // 0x04D0
-    int starMaterial;           // 0x04DC
+    ptrint starMaterial;        // 0x04DC
     int plane;                  // 0x04E0: one of the next two
     int planes[2];              // 0x04E4
     int sun;                    // 0x04EC
@@ -149,7 +150,7 @@ public:
     VIVect3 shootingTo;         // 0x0F3C
     float brightStarLight;      // 0x0F48
     int brightStarTexture;      // 0x0F4C
-    int brightStarMaterial;     // 0x0F50
+    ptrint brightStarMaterial;  // 0x0F50
     int unknownF54[3];
     VIVect4 brightStars[32];    // 0x0F60: w: the size. 14 are used; RecomputeLightningPatches() places them
     VILList fireballs;          // 0x1160

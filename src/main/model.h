@@ -3,6 +3,7 @@
 #ifndef MODEL_H
 #define MODEL_H
 
+#include "../ptrint.h"
 #include "math3d.h"
 
 // A set of chunks of a model that appears or disappears together: the bits it turns on and the bits it turns off.
@@ -31,7 +32,7 @@ struct _modelHeader {
     unsigned char collisionAt;  // 0x25: the collision boxes start this many 16-byte entries after the header, 0 = none (modelGetCollision)
     char nmLods;                // 0x26
     unsigned char trailAt;      // 0x27: the weapon trail's two points are at this many 16-byte entries after the header
-    int tables[1];              // 0x28: offsets, made into pointers by modelInitModel; nmLods * (nmParts + 1) of them
+    FILE_POINTER(char) tables[1]; // 0x28: offsets, made into pointers by modelInitModel; nmLods * (nmParts + 1) of them
 };
 
 // A point of the model where something can be attached, relative to one of its bones (52 bytes).

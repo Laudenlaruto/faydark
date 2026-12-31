@@ -3,7 +3,7 @@
 #include "vicsprite.h"
 #include "viscene.h"
 
-int VICSprite::CalcSlotWorldTransform(VICSpriteNodeID slot, int actor, VIScene &scene, VIMatrix44 &result)
+int VICSprite::CalcSlotWorldTransform(VICSpriteNodeID slot, ptrint actor, VIScene &scene, VIMatrix44 &result)
 {
     VIMatrix44 world;
     if (nodeIDs[slot] != -1) {

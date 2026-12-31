@@ -7,7 +7,8 @@ struct close_key_t {
 };
 
 struct close_t {
-    char pad0[24];
+    vnode_t node;               // 0x00
+    vlink_t link;               // 0x10
     close_key_t key;            // 0x18
     unsigned int time;          // 0x28
     const char *file;           // 0x2C
@@ -76,7 +77,7 @@ int close_set_lookup(close_set_t *set, unsigned long id, unsigned int instance)
 
 int close_get_vlink_offset(int index)
 {
-    return index == 0 ? 16 : -1;
+    return index == 0 ? MEMBER_OFFSET(close_t, link) : -1;
 }
 
 // Two minutes are remembered.
@@ -150,10 +151,10 @@ int close_get_key_offset(int index)
     int offset = -1;
     switch (index) {
     case 0:
-        offset = 24;
+        offset = MEMBER_OFFSET(close_t, key);
         break;
     case 1:
-        offset = 40;
+        offset = MEMBER_OFFSET(close_t, time);
         break;
     }
     return offset;

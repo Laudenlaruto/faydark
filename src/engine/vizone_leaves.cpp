@@ -136,7 +136,7 @@ int VIZone::StreamRoomOut(int room, VISceneStreamVars &vars)
 
 int VIZone::QueryVolumeRoom(int room, VISceneBBoxQueryVars &vars)
 {
-    int node = rooms[room].first;
+    ptrint node = rooms[room].first;
     while (node != -1) {
         if (vars.scene->QueryVolumeActor(((VIScene::VISceneOccup *)node)->actor, vars.box, *vars.query) < 0)
             return -1;
@@ -149,7 +149,7 @@ int VIZone::QueryVisibleRoom(int room, VISceneVisQueryVars &vars)
 {
     if (QueryThroughPortals(room, vars) < 0)
         return -1;
-    int node = rooms[room].first;
+    ptrint node = rooms[room].first;
     while (node != -1) {
         if (vars.scene->QueryVisibleActor(((VIScene::VISceneOccup *)node)->actor, vars.sphere, *vars.query) < 0)
             return -1;

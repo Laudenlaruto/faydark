@@ -79,7 +79,7 @@ int runConfigure(int mode, unsigned short *title, int arg);
 int runBrowser(unsigned short *title);
 void loadPlayerInfo(int n, int *words, playerStruct *players);
 int MCA_Busy(void);
-void MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, ptrint b, int c, ptrint d);
 int MCA_Sync(int *p);
 void MCA_Reset(void);
 void gameGetFullLevelName(char *buf);

@@ -11,7 +11,7 @@ void VIGUIPage::OnKeyUp(int key)
     }
 }
 
-void VIGUIPage::OnMessage(VIWnd *sender, int a, int b, int c)
+void VIGUIPage::OnMessage(VIWnd *sender, int a, ptrint b, ptrint c)
 {
     VIGUIObject *object = grid.GetSelectedObject();
 

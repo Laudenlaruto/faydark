@@ -12,7 +12,11 @@ int worldCanPass(_worldHeader *w, Point3 from, Point3 to, float radius, int mask
 inline int cycleCount()
 {
     int count;
+#ifdef FAYDARK_PC
+    count = 0;                  // PC64: the processor's cycle counter; what is read here is not used
+#else
     __asm__ volatile("mfc0 %0,$9" : "=r"(count));
+#endif
     return count;
 }
 

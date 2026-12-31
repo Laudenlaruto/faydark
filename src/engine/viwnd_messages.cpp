@@ -4,7 +4,7 @@
 
 extern "C" int scePrintf(const char *format, ...);
 
-void VIWndEula::OnMessage(VIWnd *wnd, int message, int a, int b)
+void VIWndEula::OnMessage(VIWnd *wnd, int message, ptrint a, ptrint b)
 {
     VIWndEula *focus = (VIWndEula *)b;
     if (message == 295 && focus == this) {
@@ -18,7 +18,7 @@ void VIWndEula::OnMessage(VIWnd *wnd, int message, int a, int b)
     }
 }
 
-void VIWndMessage::OnMessage(VIWnd *wnd, int message, int a, int b)
+void VIWndMessage::OnMessage(VIWnd *wnd, int message, ptrint a, ptrint b)
 {
     VIWndMessage *focus = (VIWndMessage *)b;
     if (message == 295) {
@@ -37,7 +37,7 @@ void VIWndMessage::OnMessage(VIWnd *wnd, int message, int a, int b)
     }
 }
 
-void VIWndMcErr::OnMessage(VIWnd *wnd, int message, int a, int b)
+void VIWndMcErr::OnMessage(VIWnd *wnd, int message, ptrint a, ptrint b)
 {
     scePrintf("VIWndMcErr::OnMessage (From = %d, MessageId = %d, Param1 = %d, Param2 = %d)\n", wnd, message, a, b);
     if (message == 295) {

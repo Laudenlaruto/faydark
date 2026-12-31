@@ -17,7 +17,7 @@ static inline float LocalZ(const VIMatrix44 &m, float x, float y, float z)
     return x * m.row[0][2] + y * m.row[1][2] + z * m.row[2][2] + m.row[3][2];
 }
 
-int VIScene::RenderShadow(int actor)
+int VIScene::RenderShadow(ptrint actor)
 {
     VIMatrix44 toWorld;
     VIMatrix44 toActor;

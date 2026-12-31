@@ -54,7 +54,7 @@ public:
 class VISpellEffect : public VIResource {
 public:
     VISpellEffect();
-    int GetLastImpactTime(VIScene &scene, unsigned int castTime, int caster, int target, int targetCount, int *targets, int *result);
+    int GetLastImpactTime(VIScene &scene, unsigned int castTime, ptrint caster, ptrint target, int targetCount, ptrint *targets, int *result);
     ~VISpellEffect();
     int Create(VIScene *scene);
     int Destroy();
@@ -106,8 +106,8 @@ public:
     VIMotifBlender *blender;    // 0x80
     int attractor;              // 0x84
     float attraction;           // 0x88
-    int actor;                  // 0x8C: -1 for none
-    int secondActor;            // 0x90: -1 for none
+    ptrint actor;               // 0x8C: -1 for none
+    ptrint secondActor;         // 0x90: -1 for none
     int unknown94[2];
     float fade;                 // 0x9C
     float fA0;
@@ -119,7 +119,7 @@ class VISpellEffectDriver;
 
 class VISpellEventDriver : public VILNode {
 public:
-    VISpellEventDriver(VISpellEffectDriver *owner, VISpellEventList *list, int actor, VIScene *place);
+    VISpellEventDriver(VISpellEffectDriver *owner, VISpellEventList *list, ptrint actor, VIScene *place);
     ~VISpellEventDriver();
     int NewSetAction(VISpellEvent *event);
     int NewPlayAttack(VISpellEvent *event);
@@ -153,11 +153,11 @@ public:
     int NewSetEmitterAttractor(VISpellEvent *event);
     int NewDestroyEmitter(VISpellEvent *event);
     int NewPlayTargetInstant(VISpellEvent *event);
-    int GetNodeTransform(int actor, VICSpriteNodeID node, VIMatrix44 &transform);
+    int GetNodeTransform(ptrint actor, VICSpriteNodeID node, VIMatrix44 &transform);
 
     VISpellEffectDriver *effect;    // 0x10
     VIScene *scene;             // 0x14
-    int target;                 // 0x18
+    ptrint target;              // 0x18
     int nextEvent;              // 0x1C
     VISpellActiveEvent *wait;   // 0x20
     VISpellActiveEvent *projectile; // 0x24
@@ -177,24 +177,24 @@ public:
     ~VISpellEffectDriver();
     int Create(VISpellEffect *e, VIScene *s);
     void Destroy();
-    int SetCaster(int actor);
-    int SetTarget(int actor);
-    int AddSecondaryTarget(int target);
+    int SetCaster(ptrint actor);
+    int SetTarget(ptrint actor);
+    int AddSecondaryTarget(ptrint target);
     void SetVibrateCallback(VIVibrateCallback callback, void *data);
     void SetCameraEffect(VICameraEffect *newCamera);
-    void SetPlayerActor(int actor);
-    void NotifyActorWasDestroyed(int actor);
+    void SetPlayerActor(ptrint actor);
+    void NotifyActorWasDestroyed(ptrint actor);
     int Trigger(int newSource, int newTarget);
-    VISpellEventDriver *AddSpellEventDriver(VISpellEventList *list, int actor);
+    VISpellEventDriver *AddSpellEventDriver(VISpellEventList *list, ptrint actor);
     bool Process();
     int ParticleCount() const;
 
     VISpellEffect *effect;      // 0x00
     VIScene *scene;             // 0x04
-    int caster;                 // 0x08
-    int target;                 // 0x0C
+    ptrint caster;              // 0x08
+    ptrint target;              // 0x0C
     int numTargets;             // 0x10
-    int targets[8];             // 0x14
+    ptrint targets[8];          // 0x14
     int unknown34;
     long startTime;             // 0x38
     int castTime;               // 0x40
@@ -203,7 +203,7 @@ public:
     VIVibrateCallback vibrate;  // 0x54
     void *vibrateData;          // 0x58
     VICameraEffect *camera;     // 0x5C
-    int player;                 // 0x60
+    ptrint player;              // 0x60
     int shaken;                 // 0x64
 };
 

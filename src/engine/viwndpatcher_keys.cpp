@@ -60,7 +60,7 @@ void VIWndPatcher::OnKeyDown(int key)
     }
 }
 
-void VIWndPatcher::OnMessage(VIWnd *from, int message, int value, int extra)
+void VIWndPatcher::OnMessage(VIWnd *from, int message, ptrint value, ptrint extra)
 {
     switch (message) {
     case 295:

@@ -24,7 +24,7 @@ int Demon::msg_save(char *buf)
 {
     char *start = buf;
     buf += Creature::msg_save(buf);
-    *(int *)buf = (ptrint)fD0;
+    *(int *)buf = (int)(ptrint)fD0;
     buf += 4;
     return buf - start;
 }
@@ -35,7 +35,7 @@ int Demon::msg_load(char *buf)
     char *start = buf;
     buf += Creature::msg_load(buf);
     buf += 4;
-    fD0 = *(GameObject **)(buf - 4);
+    fD0 = (GameObject *)(ptrint)*(int *)(buf - 4);
     initAttackVariant();
     return buf - start;
 }
@@ -68,7 +68,7 @@ Demon::Demon(Point3 pos, short h, char **tags) : Creature(pos, h, demonResourceM
     f3C4 = 0;
     resist[0] = 1.0f;
     if ((int)eRand() * 0.0000152587890625f < 0.5f)
-        fD0 = (GameObject *)((eRand() & 3) + 1);
+        fD0 = (GameObject *)(ptrint)((eRand() & 3) + 1);
     initAttackVariant();
     speedScale = 1.0f;
     attackVariant = 17;

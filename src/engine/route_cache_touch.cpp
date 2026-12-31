@@ -86,5 +86,5 @@ void route_cache_touch(route_cache_t *cache, const drdp_addr_t *address, const d
 
 int rce_get_vnode_offset(int index)
 {
-    return index * 16;
+    return index * sizeof(vnode_t);
 }

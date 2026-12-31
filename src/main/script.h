@@ -26,7 +26,9 @@ extern "C" {
 void amx_Init(AMX *amx, void *hdr);
 int amx_Register(AMX *amx, AmxNativeInfo *list, int count);
 int amx_FindPublic(AMX *amx, char *name, int *index);
-int amx_Exec(AMX *amx, int *retval, int index, int numparams, int param);
+#ifndef FAYDARK_PC               // amx.h has it
+int amx_Exec(AMX *amx, int *retval, int index, int numparams, void *params);
+#endif
 }
 
 extern AMX *curScriptPtr;

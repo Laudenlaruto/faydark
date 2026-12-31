@@ -2,6 +2,7 @@
 #ifndef VIEFFECTVOLUME_H
 #define VIEFFECTVOLUME_H
 
+#include "../ptrint.h"
 #include "visprite.h"
 
 enum VIEffectVolumeType { VIEFFECTVOLUME_NONE, VIEFFECTVOLUME_LEAVES, VIEFFECTVOLUME_SHAFTS, VIEFFECTVOLUME_FOG, VIEFFECTVOLUME_DUST };
@@ -98,7 +99,7 @@ public:
     unsigned int flags;         // 0x3C
     int surfaces[2];            // 0x40: -1 for none
     int changed;                // 0x48
-    int materials[2];           // 0x4C
+    ptrint materials[2];        // 0x4C
     int count;                  // 0x54
     void *particles;            // 0x58
     float strength;             // 0x5C

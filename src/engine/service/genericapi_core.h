@@ -6,12 +6,20 @@
 #include <queue>
 #include <map>
 
+// This machine's library has them in std, which the PS2's compiler takes no notice of.
+#ifdef FAYDARK_PC
+using namespace std;
+#endif
+
 typedef basic_string<char> String;
 typedef basic_string<unsigned short> WString;
 
 // libstdc++'s own c_str() returns "" as it is, which is no string of 16-bit characters: the game's copy has a cast there (retail: "" in both).
 template <>
 inline const unsigned short* WString::c_str() const
+#ifdef FAYDARK_PC
+    throw()                     // as this machine's library declares it
+#endif
 {
     if (length() == 0)
         return (const unsigned short*)"";

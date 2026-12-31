@@ -228,4 +228,7 @@ int VIWndConnect::BringUpNetwork()
         ezNetCtlUpInterface(0);
         retryTime = VITimer::GetTime() + timeout;
     }
+#ifdef FAYDARK_PC
+    return 0;                   // the original returns nothing
+#endif
 }

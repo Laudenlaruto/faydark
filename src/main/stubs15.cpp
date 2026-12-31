@@ -1,10 +1,16 @@
 // Sound / memory card / pause helpers (8-20 instructions).
+#include "../ptrint.h"
 extern "C" void *memset(void *p, int c, __SIZE_TYPE__ n);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" int sceMcSync(int mode, int *cmd, int *result);
 
 struct SeqEntry {
-    char pad000[0x3B];
+    void *current;
+    char pad004[4];
+    void *slot[2];              // 0x08
+    char pad010[0x18];
+    void *owner;                // 0x28
+    char pad02C[0x3B - 0x2C];
     char unpausable;            // 0x3B
     char pad03C[0x44 - 0x3C];
     float atten0;               // 0x44
@@ -38,7 +44,7 @@ void newMode(int mode, int keep);
 int MCA_Busy();
 void resetWithClose();
 void MCA_Reset();
-int MCA_Cmd(int a, int b, int c, int d);
+int MCA_Cmd(int a, ptrint b, int c, ptrint d);
 int MCA_Process(int *p);
 int commandQueueEmpty();
 

@@ -1,7 +1,7 @@
 // VISpellEffectSystem::NotifyActorWasDestroyed.
 #include "vispelleffect.h"
 
-void VISpellEffectSystem::NotifyActorWasDestroyed(int actor)
+void VISpellEffectSystem::NotifyActorWasDestroyed(ptrint actor)
 {
     for (VISpellEffectPbi *playback = FirstPlayback(); playback; playback = NextPlayback(playback)) {
         if (playback->driver)

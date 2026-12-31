@@ -61,7 +61,7 @@ int Ant::msg_save(char *buf)
 {
     char *start = buf;
     buf += Creature::msg_save(buf);
-    *(int *)buf = (ptrint)fD0;
+    *(int *)buf = (int)(ptrint)fD0;
     buf += 4;
     return buf - start;
 }

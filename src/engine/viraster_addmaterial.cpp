@@ -11,6 +11,7 @@ class VIRaster;
 
 extern VIEESurfCache SurfCache;
 
+// PC64: addresses in the PS2's scratchpad
 #define SPR_MATERIAL_COLOR (*(VIColor32 *)0x70000224)
 
 static inline void AddTag(_sceDmaTag *&tag, int id, int count, void *data)
@@ -21,7 +22,7 @@ static inline void AddTag(_sceDmaTag *&tag, int id, int count, void *data)
     tag++;
 }
 
-int VIRaster::AddMaterial(int index, _sceDmaTag **tag)
+int VIRaster::AddMaterial(ptrint index, _sceDmaTag **tag)
 {
     VIMaterial &m = *(VIMaterial *)index;
     int i;

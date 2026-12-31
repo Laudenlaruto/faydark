@@ -16,6 +16,7 @@
 #define VIF_MSCAL 0x14000000
 
 // in the scratchpad
+// PC64: addresses in the PS2's scratchpad
 #define SPR_MODELVIEW (*(VIMatrix44 *)0x70000100)
 #define SPR_LOCALLIGHT (*(VIVect3 *)0x70000190)     // where the point light is for the buffer
 #define SPR_LIGHTPOSITION (*(VIVect3 *)0x700001C0)
@@ -60,7 +61,7 @@ int VIRaster::DrawPrimBufferTessPackVUNCG(int index, int palette, unsigned int f
             Enclose(near, VISphere(points[0], SPR_LIGHTRADIUS));
             unsigned char *from = (unsigned char *)buffer->data;
             for (i = 0; i < buffer->numMaterials; i++) {
-                int material = buffer->materials[i].material;
+                ptrint material = buffer->materials[i].material;
                 material = (ptrint)GetMaterialPalEntry(palette, material);
                 int opaque = MaterialHasDepthSort(material);
                 if (((VIMaterial *)material)->flags & 0x20 && (opaque ? flags & 1 : flags & 2)) {

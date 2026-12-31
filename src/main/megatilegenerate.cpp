@@ -40,6 +40,21 @@ struct Work {
     short treeWork[1];                  // 0x38BB58
 };
 
+// While the level is built, pointers of the file hold the number of what they will point at.
+#ifndef FAYDARK_PC
+#define EMITTER_NUMBER(n) ((ParticleEmitterData *)(n))
+#define LIST_NUMBER(n) ((short *)(n))
+#else
+template <class T> static inline FilePointer<T> fileNumber(int n)
+{
+    FilePointer<T> p;
+    p.at = n;
+    return p;
+}
+#define EMITTER_NUMBER(n) fileNumber<ParticleEmitterData>(n)
+#define LIST_NUMBER(n) fileNumber<short>(n)
+#endif
+
 struct InstMapCell {
     MapTile *picture;           // 0x0: the 6 by 6 map pictures of the cell
     int rot;                    // 0x4
@@ -116,7 +131,7 @@ void doBigUnitPlacement(int (*big)[216], char (*edges)[216], unsigned char (*pat
                     for (int i = 0; i < eg->entries[set].count; i++) {
                         if (nPolysets == 0x5000)
                             longjmp(mgg->jmp, 0);
-                        polysets[nPolysets] = ((PolysetHeader *)world->entries)[eg->entries[set].list[i]];
+                        polysets[nPolysets] = ((PolysetHeader *)(WorldEntry *)world->entries)[eg->entries[set].list[i]];
                         deprerotate(&polysets[nPolysets]);
                         translate(&polysets[nPolysets], xo * 30, yo * 30, 0);
                         rotate(&polysets[nPolysets], rot, 2, 2);
@@ -126,8 +141,8 @@ void doBigUnitPlacement(int (*big)[216], char (*edges)[216], unsigned char (*pat
                         if (polysets[nPolysets].lightFlags & 0x80) {
                             if (nWater == 0x2000)
                                 longjmp(mgg->jmp, 0);
-                            doWatertile((WaterPolysetData *)polysets[nPolysets].emitter, &water[nWater], 0);
-                            polysets[nPolysets].emitter = (ParticleEmitterData *)nWater;
+                            doWatertile((WaterPolysetData *)(ParticleEmitterData *)polysets[nPolysets].emitter, &water[nWater], 0);
+                            polysets[nPolysets].emitter = EMITTER_NUMBER(nWater);
                             polysets[nPolysets].dirFlags &= ~0x10000;
                             polysets[nPolysets].dirFlags &= ~0x20000;
                             polysets[nPolysets].dirFlags &= ~0x40000;
@@ -251,7 +266,7 @@ static inline void copyInner(int row, int col, MapTile *from, int rot)
 void makeLayer(int (*big)[216], char (*edges)[216], EdgingGeneral *eg, int &nPolysets, PolysetHeader *polysets, int &nWater, WaterPolysetData *water,
                int &nParts, collisionPart *parts, _worldHeader *world)
 {
-    MapTile (*pictures)[6][6] = (MapTile (*)[6][6])world->mapTiles;
+    MapTile (*pictures)[6][6] = (MapTile (*)[6][6])(void *)world->mapTiles;
     for (int x = 1; x < (mgg->x1 - mgg->x0) * 6 + 23; x++) {
         for (int y = 1; y < (mgg->y1 - mgg->y0) * 6 + 23; y++) {
             if (edges[x][y] & 4)
@@ -267,7 +282,7 @@ void makeLayer(int (*big)[216], char (*edges)[216], EdgingGeneral *eg, int &nPol
                 for (int i = 0; i < eg->entries[set].count; i++) {
                     if (nPolysets == 0x5000)
                         longjmp(mgg->jmp, 0);
-                    polysets[nPolysets] = ((PolysetHeader *)world->entries)[eg->entries[set].list[i]];
+                    polysets[nPolysets] = ((PolysetHeader *)(WorldEntry *)world->entries)[eg->entries[set].list[i]];
                     deprerotate(&polysets[nPolysets]);
                     int dx = (-eg->x * 6 - edgeoffsx[set]) * 30;
                     int dy = (-eg->y * 6 + edgeoffsy[set]) * 30 - 150;
@@ -278,8 +293,8 @@ void makeLayer(int (*big)[216], char (*edges)[216], EdgingGeneral *eg, int &nPol
                     if (polysets[nPolysets].lightFlags & 0x80) {
                         if (nWater == 0x2000)
                             longjmp(mgg->jmp, 0);
-                        doWatertile((WaterPolysetData *)polysets[nPolysets].emitter, &water[nWater], 0);
-                        polysets[nPolysets].emitter = (ParticleEmitterData *)nWater;
+                        doWatertile((WaterPolysetData *)(ParticleEmitterData *)polysets[nPolysets].emitter, &water[nWater], 0);
+                        polysets[nPolysets].emitter = EMITTER_NUMBER(nWater);
                         polysets[nPolysets].dirFlags &= ~0x10000;
                         polysets[nPolysets].dirFlags &= ~0x20000;
                         polysets[nPolysets].dirFlags &= ~0x40000;
@@ -737,7 +752,7 @@ void megatileGenerate(_worldHeader *world)
     memset(zeroTile, 0, sizeof(zeroTile));
     CHECK_HEAP(1308);
     CHECK_STACK(1309);
-    MapTile (*pictures)[6][6] = (MapTile (*)[6][6])world->mapTiles;
+    MapTile (*pictures)[6][6] = (MapTile (*)[6][6])(void *)world->mapTiles;
     for (int y = 0; y < mgg->y1 - mgg->y0; y++) {
         for (int x = 0; x < mgg->x1 - mgg->x0; x++) {
             MGInst *inst = (MGInst *)*mgg->get(x + mgg->x0, y + mgg->y0);
@@ -778,7 +793,7 @@ void megatileGenerate(_worldHeader *world)
             for (j = 0; j < tile->nPolysets; j++) {
                 if (nPolysets == 0x5000)
                     FAIL();
-                polysets[nPolysets] = ((PolysetHeader *)world->entries)[tile->polysets[j]];
+                polysets[nPolysets] = ((PolysetHeader *)(WorldEntry *)world->entries)[tile->polysets[j]];
                 deprerotate(&polysets[nPolysets]);
                 translate(&polysets[nPolysets], -(int)tile->x, -(int)tile->y, 0);
                 bool inTile = polysets[nPolysets].x4 >= 0 && polysets[nPolysets].x4 < tile->width * 2880 &&
@@ -834,8 +849,8 @@ void megatileGenerate(_worldHeader *world)
                 if (polysets[nPolysets].lightFlags & 0x80) {
                     if (nWater == 0x2000)
                         FAIL();
-                    doWatertile((WaterPolysetData *)polysets[nPolysets].emitter, &water[nWater], mgg->inst[i].mega->orient);
-                    polysets[nPolysets].emitter = (ParticleEmitterData *)nWater;
+                    doWatertile((WaterPolysetData *)(ParticleEmitterData *)polysets[nPolysets].emitter, &water[nWater], mgg->inst[i].mega->orient);
+                    polysets[nPolysets].emitter = EMITTER_NUMBER(nWater);
                     polysets[nPolysets].dirFlags &= ~0x10000;
                     polysets[nPolysets].dirFlags &= ~0x20000;
                     polysets[nPolysets].dirFlags &= ~0x40000;
@@ -1016,7 +1031,7 @@ void megatileGenerate(_worldHeader *world)
                     for (k = 0; k < eg->entries[set].count; k++) {
                         if (nPolysets == 0x5000)
                             FAIL();
-                        polysets[nPolysets] = ((PolysetHeader *)world->entries)[eg->entries[set].list[k]];
+                        polysets[nPolysets] = ((PolysetHeader *)(WorldEntry *)world->entries)[eg->entries[set].list[k]];
                         deprerotate(&polysets[nPolysets]);
                         int dx = (-eg->x * 6 - edgeoffsx[set]) * 30;
                         int dy = (-eg->y * 6 + edgeoffsy[set]) * 30 - 150;
@@ -1026,8 +1041,8 @@ void megatileGenerate(_worldHeader *world)
                         if (polysets[nPolysets].lightFlags & 0x80) {
                             if (nWater == 0x2000)
                                 FAIL();
-                            doWatertile((WaterPolysetData *)polysets[nPolysets].emitter, &water[nWater], rot);
-                            polysets[nPolysets].emitter = (ParticleEmitterData *)nWater;
+                            doWatertile((WaterPolysetData *)(ParticleEmitterData *)polysets[nPolysets].emitter, &water[nWater], rot);
+                            polysets[nPolysets].emitter = EMITTER_NUMBER(nWater);
                             polysets[nPolysets].dirFlags &= ~0x10000;
                             polysets[nPolysets].dirFlags &= ~0x20000;
                             polysets[nPolysets].dirFlags &= ~0x40000;
@@ -1146,7 +1161,7 @@ void megatileGenerate(_worldHeader *world)
     for (i = 0; i < cellsX; i++) {
         for (j = 0; j < cellsY; j++) {
             if (edges[i][j] & 8) {
-                WaterPolysetData *d = &water[(ptrint)polysets[big[i][j]].emitter];
+                WaterPolysetData *d = &water[FILE_OFFSET(polysets[big[i][j]].emitter)];
                 if (i != 0)
                     d->up = atLeastNone(big[i - 1][j]);
                 else
@@ -1200,14 +1215,14 @@ void megatileGenerate(_worldHeader *world)
         world->gridH = gridH;
         nPartLists = gridW * gridH * 2;
         CHECK_STACK(2160);
-        world->gridCells = (short **)partLists;
+        world->gridCells = (FILE_POINTER(short) *)partLists;
         for (int x = 0; x < gridW; x++) {
             int x0 = (minX + x) * 160;
             int x1 = x0 + 160;
             for (int y = 0; y < gridH; y++) {
                 int y0 = (minY + y) * 160;
                 int y1 = y0 + 160;
-                world->gridCells[y * gridW + x] = (short *)nPartLists;
+                world->gridCells[y * gridW + x] = LIST_NUMBER(nPartLists);
                 for (i = 0; i < nParts; i++) {
                     if (parts[i].minX <= x1 && parts[i].maxX >= x0 && parts[i].minY <= y1 && parts[i].maxY >= y0) {
                         if (nPartLists > 0xFFFF)
@@ -1270,7 +1285,7 @@ void megatileGenerate(_worldHeader *world)
         world->entries = (WorldEntry *)mt_dyndat;
         world->numEntries = w->nPolysets;
         world->polysets = (collisionPart *)(mt_dyndat + partsAt);
-        world->gridCells = (short **)(mt_dyndat + listsAt);
+        world->gridCells = (FILE_POINTER(short) *)(mt_dyndat + listsAt);
         world->tree = (short *)(mt_dyndat + treeAt);
         world->numPolysets = w->nParts;
         world->numDoors = w->nLights;
@@ -1278,11 +1293,11 @@ void megatileGenerate(_worldHeader *world)
         CHECK_STACK(2327);
         for (int k = 0; k < w->nPolysets; k++) {
             if (world->entries[k].flags & 0x80)
-                world->entries[k].data = (WorldEntryData *)&((WaterPolysetData *)(mt_dyndat + waterAt))[(ptrint)world->entries[k].data];
+                world->entries[k].data = (WorldEntryData *)&((WaterPolysetData *)(mt_dyndat + waterAt))[FILE_OFFSET(world->entries[k].data)];
         }
         for (int x = 0; x < gridW; x++) {
             for (int y = 0; y < gridH; y++)
-                world->gridCells[y * gridW + x] = (short *)world->gridCells + (ptrint)world->gridCells[y * gridW + x];
+                world->gridCells[y * gridW + x] = (short *)(FILE_POINTER(short) *)world->gridCells + FILE_OFFSET(world->gridCells[y * gridW + x]);
         }
         CHECK_HEAP(2345);
         CHECK_STACK(2346);

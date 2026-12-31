@@ -1,10 +1,11 @@
 // srs/VILightningFx: giving its material back.
 
+#include "../ptrint.h"
 #include "viraster_class.h"
 
 class VIDictionary;
 
-extern int sMaterialHandle_0118F2B4;
+extern ptrint sMaterialHandle_0118F2B4;
 
 int VILightningFxClear(VIRaster &raster, VIDictionary &dictionary)
 {

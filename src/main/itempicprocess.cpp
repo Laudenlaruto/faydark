@@ -16,10 +16,10 @@ void item::picProcess()
         int cur = picInProgress;
         picTexture *t = (picTexture *)picList[cur].texture;
         *t = *(picTexture *)picLoadBuffer;
-        char *from = picLoadBuffer + (ptrint)t->data;
+        char *from = picLoadBuffer + FILE_OFFSET(t->data);
         picList[cur].lastUsed = drawFrameNm;
         int left = t->qwc;
-        int *link = 0;
+        FILE_POINTER(int) *link = 0;
         int n = 0;
         while (left) {
             int part = left < 80 ? left : 79;
@@ -43,14 +43,14 @@ void item::picProcess()
             n++;
             int *block = (int *)picBuffer[i];
             if (link)
-                *link = (ptrint)block;
+                *link = block;
             else
-                t->firstBlock = block;
+                t->firstBlock = block;          // PC64: a chain for the DMA; picBuffer must lie in the block at gameMemory
             if (!left)
                 block[0] = part | 0x60000000;
             else
                 block[0] = part | 0x20000000;
-            link = &block[1];
+            link = (FILE_POINTER(int) *)&block[1];
             memcpy(&block[4], from, part * 16);
             from += part * 16;
         }

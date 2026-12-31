@@ -4,7 +4,7 @@
 
 #include "animsound.h"
 // The event table of an animation.
-static inline animSound *events(AnimationHeader *h) { return (animSound *)h->events; }
+static inline animSound *events(AnimationHeader *h) { return (animSound *)(char *)h->events; }
 // How many animations of a sound group have started their sounds in a frame.
 struct SoundLimit {
     unsigned char frame;
@@ -25,9 +25,13 @@ static inline float atLeast(float x, float lo)
 // The original's inline helper: retail has its operands in the arguments' order, where C++ (?:, if, <?) gives the other one.
 static inline float minF(float a, float b)
 {
+#ifdef FAYDARK_PC
+    return a < b ? a : b;
+#else
     float r;
     asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
     return r;
+#endif
 }
 static inline void turnBy(animComponent *s, short *turn)
 {
@@ -50,7 +54,7 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
     char marks = 0;
     int status = 0;
     if (a->current) {
-        a->current[0x610 / 4] = 0;
+        *(AnimationState **)&a->current[0x610 / 4] = 0;
         a->current = 0;
     }
     if (vel)
@@ -91,10 +95,10 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
                 else
                     soundLimit[group].count++;
             }
-            while (((animSound *)h->events)[s->nextEvent].time < s->position) {
+            while (((animSound *)(char *)h->events)[s->nextEvent].time < s->position) {
                 int first = s->nextEvent;
                 int end;
-                for (end = first + 1; ((animSound *)h->events)[end].time == ((animSound *)h->events)[first].time; end++)
+                for (end = first + 1; ((animSound *)(char *)h->events)[end].time == ((animSound *)(char *)h->events)[first].time; end++)
                     ;
                 if (!skip)
                     playSoundGroup(h, first, end, pos);
@@ -103,10 +107,10 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
             if (s->position >= header(s)->length && (s->flags & 1)) {
                 float t = s->position - header(s)->length;
                 s->nextEvent = 0;
-                while (((animSound *)h->events)[s->nextEvent].time < t) {
+                while (((animSound *)(char *)h->events)[s->nextEvent].time < t) {
                     int first = s->nextEvent;
                     int end;
-                    for (end = first + 1; ((animSound *)h->events)[end].time == ((animSound *)h->events)[first].time; end++)
+                    for (end = first + 1; ((animSound *)(char *)h->events)[end].time == ((animSound *)(char *)h->events)[first].time; end++)
                         ;
                     if (!skip)
                         playSoundGroup(h, first, end, pos);

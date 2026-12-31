@@ -12,7 +12,7 @@ void VIGUIPage::AddGUIObject(VIGUIObject *object)
     if (object) {
         objects.Size();
         int depth = object->GetDepthLevel();
-        int i;
+        ptrint i;
         for (i = objects.Begin(); i != objects.End(); i = objects.Next(i)) {
             VIGUIObject *other = objects[i];
             if (other && depth < other->GetDepthLevel())
@@ -24,7 +24,7 @@ void VIGUIPage::AddGUIObject(VIGUIObject *object)
 
 VIGUIObject *VIGUIPage::GetObjectByName(const char *name)
 {
-    for (int i = objects.Begin(); i != objects.End(); i = objects.Next(i)) {
+    for (ptrint i = objects.Begin(); i != objects.End(); i = objects.Next(i)) {
         VIGUIObject *object = objects[i];
         if (object) {
             const char *objectName = object->GetName();

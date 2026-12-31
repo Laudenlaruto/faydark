@@ -9,7 +9,7 @@ class VIDictionary;
 
 int VIRFont::InitChars(unsigned char *widths)
 {
-    int offset = (ptrint)bits - (ptrint)data;
+    int offset = bits - data;
     for (int i = 0; i < maxChars; i++) {
         int pitch;
         switch (store) {

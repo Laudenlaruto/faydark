@@ -257,7 +257,7 @@ int VIESFParse::ParseWorldTree(VIWorldTree &tree)
     return file->ReadEnd() < 0 ? -1 : 0;
 }
 
-int VIESFParse::ParseZoneActor()
+ptrint VIESFParse::ParseZoneActor()
 {
     unsigned short type;
     unsigned short version;
@@ -284,13 +284,13 @@ int VIESFParse::ParseZoneActor()
     file->Read(color.g);
     file->Read(color.b);
     file->Read(color.a);
-    int index = scene->CreateStaticProxyActor(at, rotation, scale, id, color);
+    ptrint index = scene->CreateStaticProxyActor(at, rotation, scale, id, color);
     if (index < 0)
         return -1;
     return file->ReadEnd() < 0 ? -1 : index;
 }
 
-int VIESFParse::ParseActorObj()
+ptrint VIESFParse::ParseActorObj()
 {
     int sprite;
     VIVect3 at;
@@ -320,7 +320,7 @@ int VIESFParse::ParseActorObj()
     }
     if (!dictionary->Find(id, resource, sprite))
         return -1;
-    int index = scene->CreateActor(at, rotation, scale, sprite);
+    ptrint index = scene->CreateActor(at, rotation, scale, sprite);
     if (index < 0)
         return -1;
     return file->ReadEnd() < 0 ? -1 : index;
@@ -642,7 +642,7 @@ int VIESFParse::ParseParticleDefinitionObj()
     return file->ReadEnd() < 0 ? -1 : made;
 }
 
-int VIESFParse::ParseStaticLightingObj(VIArray<int> &actors)
+int VIESFParse::ParseStaticLightingObj(VIArray<ptrint> &actors)
 {
     unsigned short type;
     unsigned short version;

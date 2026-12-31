@@ -34,7 +34,7 @@ extern int inGameConfigShuttingDown;
 extern int askedForConfigLoad;
 extern char configLumpLoaded;
 extern int initializedLump;
-extern int myLumpBuffer;
+extern void *myLumpBuffer;
 extern int finishFrameCount;
 extern int engineDisplayDisable;
 extern char *configStrings[9];
@@ -58,7 +58,7 @@ void frontendRunControllerConfig(void)
     int i, j;
     if (inGameConfigShuttingDown) {
         if (finishFrameCount == 3) {
-            lumpUnload((void *)myLumpBuffer);
+            lumpUnload(myLumpBuffer);
             textureReleaseCacheBuffer();
             frontendControllerConfigRunning = 0;
         }
@@ -68,13 +68,13 @@ void frontendRunControllerConfig(void)
     if (!initializedLump) {
         engineDisplayDisable = 10;
         if (!myLumpBuffer) {
-            myLumpBuffer = ((ptrint)textureLockCacheBuffer() + 0xFF) & ~0xFF;
+            myLumpBuffer = (void *)(((ptrint)textureLockCacheBuffer() + 0xFF) & ~0xFF);
         } else if (!askedForConfigLoad) {
             askedForConfigLoad = 1;
-            cdLoadAsync("config.lmp", (void *)myLumpBuffer, &configLumpLoaded, 0, 0);
+            cdLoadAsync("config.lmp", myLumpBuffer, &configLumpLoaded, 0, 0);
         } else if (configLumpLoaded) {
             initializedLump = 1;
-            lumpAdd((void *)myLumpBuffer, "config.lmp");
+            lumpAdd(myLumpBuffer, "config.lmp");
         }
     }
     if (!initializedLump)
@@ -191,7 +191,7 @@ void frontendRunControllerConfig(void)
     rectangleDraw(349, (int)(y - 11.0f), 603, (int)(y + 13.0f), 6, 0x50111824);
     textureDrawBorder(340, 42, 270, 40, 6, 0x80808080, (char *)(frontEndRunning ? "frontend.lmp" : 0), 0, 0);
     textureDrawBorder(342, 117, 268, 217, 6, 0x80808080, (char *)(frontEndRunning ? "frontend.lmp" : 0), 0, 1);
-    textureDrawColor((_texture *)(frontEndRunning ? lumpFindResource("frontend.lmp", "dualshock2.tex") : (void *)lumpFind((void *)myLumpBuffer, "dualshock2.tex")->offset), 0, 0, 6, 0x80808080);
+    textureDrawColor((_texture *)(frontEndRunning ? lumpFindResource("frontend.lmp", "dualshock2.tex") : (void *)lumpFind(myLumpBuffer, "dualshock2.tex")->offset), 0, 0, 6, 0x80808080);
     if (moved)
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", "menu_main_accept.anm"), 0, 1.0f);
 }

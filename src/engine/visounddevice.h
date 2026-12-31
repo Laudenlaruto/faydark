@@ -215,7 +215,7 @@ public:
     char *source;               // 0x0D34: what is on its way
     int remaining;              // 0x0D38
     int spuAddress;             // 0x0D3C: -1 for none
-    int xmAddress;              // 0x0D40: -1 for none
+    ptrint xmAddress;           // 0x0D40: -1 for none
     int xmStart;                // 0x0D44
     int xmSamples;              // 0x0D48
     int chunk;                  // 0x0D4C

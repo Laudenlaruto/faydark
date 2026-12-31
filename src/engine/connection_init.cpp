@@ -76,7 +76,7 @@ int connection_get_time_last_instance_arrival(connection_t const * a0)
 
 int connection_get_vnode_offset(int a0)
 {
-    return a0 * 16 + 4;
+    return a0 * sizeof(vnode_t) + MEMBER_OFFSET(connection_t, nodes);
 }
 
 void connection_destroy(connection_t *a0)
@@ -252,10 +252,10 @@ int connection_get_key_offset(int index)
         _uassert("0 <= index && index < CONNECTION_KEY_COUNT", "../drdp/connection.cpp", 0x14A);
     switch (index) {
     case 0:
-        offset = 0x50;
+        offset = MEMBER_OFFSET(connection_t, dst);
         break;
     case 1:
-        offset = 0xB4;
+        offset = MEMBER_OFFSET(connection_t, desired_flush_time);
         break;
     }
     return offset;

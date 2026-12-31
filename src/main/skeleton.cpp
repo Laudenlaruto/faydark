@@ -170,7 +170,7 @@ Skelight::Skelight(Point3 at, short h, char **tags, char flag, int difficulty) :
     resist[3] = 1.0f;
     resist[2] = 1.0f;
     if (flag)
-        fD0 = (GameObject *)(eRand() % 3 + 1);
+        fD0 = (GameObject *)(ptrint)(eRand() % 3 + 1);
     initWeapon();
     f450 = difficulty;
     float saved = worldDifficulty;

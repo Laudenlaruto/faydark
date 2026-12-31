@@ -1,4 +1,5 @@
 // Playing the sound of a movie (srs/audioDec): the sound processor plays a buffer that the decoder fills. The structure is partial.
+#include "../ptrint.h"
 #include "sifdma.h"
 
 extern "C" {
@@ -26,12 +27,12 @@ struct AudioDec {
     int count;                  // 0x38
     int size;                   // 0x3C
     int totalBytes;             // 0x40
-    int iopBuffer;              // 0x44
+    ptrint iopBuffer;           // 0x44
     int iopBufferSize;          // 0x48
     int iopLastPosition;        // 0x4C
     int iopPausePosition;       // 0x50
     int iopBytes;               // 0x54
-    int iopZeros;               // 0x58
+    ptrint iopZeros;            // 0x58
     int f5C;
 };
 
@@ -65,7 +66,7 @@ int audioDecPause(AudioDec *decoder)
 {
     decoder->state = 3;
     changeInputVolume(0);
-    decoder->iopPausePosition = (sceSdRemote(1, 0x80E0, 0, 2, 0, 0) & 0x00FFFFFF) - decoder->iopBuffer;
+    decoder->iopPausePosition = (int)((sceSdRemote(1, 0x80E0, 0, 2, 0, 0) & 0x00FFFFFF) - decoder->iopBuffer);
     return sceSdRemote(1, 0x80D0, 0, 0, decoder->iopZeros, 0x4000, decoder->f5C);
 }
 
@@ -77,7 +78,7 @@ void audioDecResume(AudioDec *decoder)
     decoder->state = 2;
 }
 
-int audioDecCreate(AudioDec *decoder, unsigned char *data, int size, int iopBuffer, int iopBufferSize, unsigned char *zeros, int iopZeros, int zerosSize)
+int audioDecCreate(AudioDec *decoder, unsigned char *data, int size, ptrint iopBuffer, int iopBufferSize, unsigned char *zeros, ptrint iopZeros, int zerosSize)
 {
     decoder->state = 0;
     decoder->iopBufferSize = iopBufferSize;
@@ -166,13 +167,16 @@ void audioDecEndPut(AudioDec *decoder, unsigned int size)
     decoder->totalBytes += size;
 }
 
-void iopGetArea(int *first, int *firstSize, int *second, int *secondSize, AudioDec *decoder, int position);
-int sendToIOP2area(int to1, int room1, int to2, int room2, unsigned char *from1, int size1, unsigned char *from2, int size2);
+void iopGetArea(ptrint *first, int *firstSize, ptrint *second, int *secondSize, AudioDec *decoder, int position);
+int sendToIOP2area(ptrint to1, int room1, ptrint to2, int room2, unsigned char *from1, int size1, unsigned char *from2, int size2);
 
 // What the ring holds goes to the sound processor, in blocks of 1024.
 int audioDecSendToIOP(AudioDec *decoder)
 {
-    int to1, room1, to2, room2;
+    ptrint to1;
+    int room1;
+    ptrint to2;
+    int room2;
     int sent = 0;
     switch (decoder->state) {
     case 0:
@@ -184,7 +188,7 @@ int audioDecSendToIOP(AudioDec *decoder)
         room2 = 0;
         break;
     case 2: {
-        int position = (sceSdRemote(1, 0x8100, 0) & 0xFFFFFF) - decoder->iopBuffer;
+        int position = (int)((sceSdRemote(1, 0x8100, 0) & 0xFFFFFF) - decoder->iopBuffer);
         iopGetArea(&to1, &room1, &to2, &room2, decoder, position);
         break;
     }
@@ -206,7 +210,7 @@ int audioDecSendToIOP(AudioDec *decoder)
 }
 
 // The free part of the ring on the other side, in blocks of 1024 bytes.
-void iopGetArea(int *first, int *firstSize, int *second, int *secondSize, AudioDec *decoder, int position)
+void iopGetArea(ptrint *first, int *firstSize, ptrint *second, int *secondSize, AudioDec *decoder, int position)
 {
     int size = (position + decoder->iopBufferSize - decoder->iopLastPosition - 1024) % decoder->iopBufferSize;
     int behind = decoder->iopBufferSize - decoder->iopLastPosition;
@@ -232,7 +236,7 @@ void iopGetArea(int *first, int *firstSize, int *second, int *secondSize, AudioD
 }
 
 // Two pieces into two places, as far as they have room. Gives back how much was sent.
-int sendToIOP2area(int to1, int room1, int to2, int room2, unsigned char *from1, int size1, unsigned char *from2, int size2)
+int sendToIOP2area(ptrint to1, int room1, ptrint to2, int room2, unsigned char *from1, int size1, unsigned char *from2, int size2)
 {
     if (size1 + size2 > room1 + room2) {
         int over = size1 + size2 - (room1 + room2);
@@ -261,6 +265,7 @@ int sendToIOP2area(int to1, int room1, int to2, int room2, unsigned char *from1,
     return size1 + size2;
 }
 
+// PC64: the sound processor and its memory (all addresses with iop in their name) are the PS2's.
 int sendToIOP(void *to, void *from, int size)
 {
     sceSifDmaData transfer;

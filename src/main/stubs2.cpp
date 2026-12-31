@@ -83,23 +83,14 @@ extern int flareAlpha_00486D3C;
 extern float delta;
 void initPosition(int, int);
 
-struct LookObj {
-    char pad00[0x10];
-    Point3 pos;
-    char pad1c[0x38 - 0x1C];
-    short heading;
-    char pad3a[0x420 - 0x3A];
-    void *bodyVif;              // 0x420
-    void *bodyTex;              // 0x424
-};
 extern Point3 worldCameraPos;
-extern LookObj *targetObjs[];
+extern NPC *targetObjs[];
 short iatan2(float y, float x);
 
 void npcLookAtCamera()
 {
     for (int i = 0; i < 10; i++) {
-        LookObj *o = targetObjs[i];
+        NPC *o = targetObjs[i];
         Point3 d;
         Point3 *q = &o->pos;
         d.x = q->x - worldCameraPos.x;
@@ -231,9 +222,9 @@ int changeSkin(int who, int delta)
         changed = 1;
     }
     sprintf(name, "%s_bodyv1.vif", targets[who].name);
-    targetObjs[who]->bodyVif = lumpFindResource(npcLumpName, name);
+    targetObjs[who]->model = (_modelHeader *)lumpFindResource(npcLumpName, name);
     sprintf(name, "%s_bodyv%d.tex", targets[who].name, skinSetting[who] + 1);
-    targetObjs[who]->bodyTex = lumpFindResource(npcLumpName, name);
+    targetObjs[who]->texture = (_texture *)lumpFindResource(npcLumpName, name);
     return changed;
 }
 

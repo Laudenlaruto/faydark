@@ -2,7 +2,7 @@
 #pragma implementation "viwndstationlogin.h"
 #include "viwndstationlogin.h"
 
-void VIWndStationLogin::OnMessage(VIWnd *from, int message, int value, int extra)
+void VIWndStationLogin::OnMessage(VIWnd *from, int message, ptrint value, ptrint extra)
 {
     switch (message) {
     case 295:

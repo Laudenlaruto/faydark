@@ -2,6 +2,7 @@
 #ifndef VIWALKCONTROL_H
 #define VIWALKCONTROL_H
 
+#include "../ptrint.h"
 #include "vimath.h"
 
 class VIScene;
@@ -128,7 +129,7 @@ public:
     float walkFrom;             // 0x058: how far the stick must go
     float runFrom;              // 0x05C
     int hasGravity;             // 0x060
-    int sceneMask;              // 0x064
+    ptrint sceneMask;           // 0x064: the actor that VISceneFilter leaves out, -1 for none
     float pitchLow;             // 0x068
     float pitchHigh;            // 0x06C
     float pitchRate;            // 0x070: per second, back into the range

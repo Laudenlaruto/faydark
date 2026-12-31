@@ -78,7 +78,7 @@ void resetWithClose(void);
 void pushPause(void);
 void popPause(int clear);
 int MCA_Busy(void);
-void MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, ptrint b, int c, ptrint d);
 void MCA_Reset(void);
 
 #define PRESSED(button) (netLocalPad[whichPad].pressed & (button))
@@ -116,6 +116,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         usprintf(hudHeaderUni, textGetString("memcardPS2Search"), 137.0f, 0, 0, 0, 0, 0, 0, 0);
     } else {
         unsigned short *fmt = textGetString("MemcardPS2");
+        // PC64: the address of the text does not fit into the float
         usprintf(hudHeaderUni, fmt, 137.0f, (ptrint)getSlotName(MCA_Port, MCA_Slot, originalSlotCount), 0, 0, 0, 0, 0, 0);
     }
 
@@ -361,12 +362,14 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
                 configState = 3;
         }
         unsigned short *fmt = textGetString("Memcard2NotFormatted");
+        // PC64: the address of the text does not fit into the float
         usprintf(text, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), 0, 0, 0, 0, 0, 0);
         hudShowMsg(hudHeaderUni, text, hudFooterUni, flareAlpha_00486CB0, 0, 0);
         break;
     }
     case 10: {
         unsigned short *fmt = textGetString("MemcardFormat");
+        // PC64: the address of the text does not fit into the float
         usprintf(text, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), 137.0f, 0, 0, 0, 0, 0);
         int answer = hudRunYesNo(text, 60, -1, 0, 0);
         if (answer == 1) {
@@ -514,6 +517,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
         waiting = 0;
         usprintf(hudFooterUni, textGetString("ConfigTryAgainDecline"), padAcceptButtonFontChar, padBackButtonFontChar, 0, 0, 0, 0, 0, 0);
         unsigned short *fmt = textGetString("Memcard2NeedSpace");
+        // PC64: the address of the text does not fit into the float
         usprintf(text, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), totalClusters, 0, 0, 0, 0, 0);
         hudShowMsg(hudHeaderUni, text, hudFooterUni, flareAlpha_00486CB0, 0, 0);
         if (PRESSED(padBackButton)) {
@@ -676,6 +680,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
             break;
         if (MCA_Port != -1 && MCA_Slot != -1) {
             unsigned short *fmt = textGetString("MemcardPS2");
+            // PC64: the address of the text does not fit into the float
             usprintf(hudHeaderUni, fmt, 137.0f, (ptrint)getSlotName(MCA_Port, MCA_Slot, originalSlotCount), 0, 0, 0, 0, 0, 0);
         }
         usprintf(hudFooterUni, textGetString("MemcardBack"), padBackButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
@@ -687,6 +692,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
             case 0:
             default: {
                 unsigned short *fmt = textGetString("MemcardMissingError2");
+                // PC64: the address of the text does not fit into the float
                 usprintf(text, fmt, 137.0f, (ptrint)getSlotName(MCA_Port, MCA_Slot, originalSlotCount), 0, 0, 0, 0, 0, 0);
                 hudShowMsg(hudHeaderUni, text, hudFooterUni, flareAlpha_00486CB0, 0, 0);
                 break;
@@ -715,6 +721,7 @@ int runConfigure(int atBoot, unsigned short *title, int choose)
             usprintf(hudHeaderUni, textGetString("memcardPS2Search"), 137.0f, 0, 0, 0, 0, 0, 0, 0);
         if (configState == 11) {
             unsigned short *fmt = textGetString("Memcard2FormatWait");
+            // PC64: the address of the text does not fit into the float
             usprintf(text, fmt, 137.0f, (ptrint)getSlotName(-1, -1, 0), 137.0f, 0, 0, 0, 0, 0);
             hudShowMsg(hudHeaderUni, text, 0, flareAlpha_00486CB0, 0, 0);
         } else {

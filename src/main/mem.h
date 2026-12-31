@@ -25,6 +25,12 @@ struct MemNode {
     char data[1];           // 0x1C
 };
 
+#ifdef FAYDARK_PC
+#define MEM_HEADER 0x28     // with 8-byte pointers
+#else
+#define MEM_HEADER 0x1C     // where data starts
+#endif
+
 inline int maxInt(int a, int b) { return a > b ? a : b; }
 
 extern BlockRegion region[];

@@ -2,6 +2,7 @@
 #ifndef VISCENE_H
 #define VISCENE_H
 
+#include "../ptrint.h"
 #include "viscenefwd.h"
 #include "vicontainers.h"
 #include "vimap.h"
@@ -109,7 +110,7 @@ struct VISceneDisplayElem {
     static int Compare(const void *a, const void *b);
 
     int zone;                   // 0x00
-    int actor;                  // 0x04: a VIActor, -1 for none
+    ptrint actor;               // 0x04: a VIActor, -1 for none
     int sprite;                 // 0x08
 };
 
@@ -138,11 +139,11 @@ public:
     struct VISceneOccup {
         short zone;             // 0x00
         short room;             // 0x02
-        int actor;              // 0x04
-        int next;               // 0x08: of the same actor
-        int previous;           // 0x0C
-        int nextInRoom;         // 0x10
-        int previousInRoom;     // 0x14
+        ptrint actor;           // 0x04
+        ptrint next;            // 0x08: of the same actor
+        ptrint previous;        // 0x0C
+        ptrint nextInRoom;      // 0x10
+        ptrint previousInRoom;  // 0x14
     };
 
     VIScene();
@@ -153,7 +154,7 @@ public:
     int SetSoundTrack(VICamera &camera, VILoader &loader, int priority);
     int StopSoundTrack(VILoader &loader, int unused);
     int Render(VICamera &camera);
-    int RenderShadow(int actor);
+    int RenderShadow(ptrint actor);
     int QueryProximalActors(const VISphere &sphere, VISceneQuery &query);
     int QueryVisibleActors(const VISphere &sphere, VISceneQuery &query);
     int QueryActorsInVolume(const VIBBox &box, VISceneQuery &query);
@@ -161,7 +162,7 @@ public:
     int ReleaseSprite(int index);
     int ReleaseRefMap(int index);
     int ReleaseStaticLighting(int it);
-    int SetPersonalLight(int actor, float range, const VIColor32F &color);
+    int SetPersonalLight(ptrint actor, float range, const VIColor32F &color);
     int SetSky();
     int GetWorldGridCenter(int column, int row, VIVect3 &center) const;
     int CalcWorldLocation(int column, int row, const VIVect3 &offset, VIVect3 &location) const;
@@ -177,40 +178,40 @@ public:
     int StreamClearCache(VILoader &loader, int a);
     int ShareResource(unsigned int id);
     int ReleaseResource(unsigned int id);
-    int CreateActor(const VIVect3 &at, const VIVect3 &rotation, float scale, int sprite);
-    int CreateStaticProxyActor(const VIVect3 &at, const VIVect3 &rotation, float scale, unsigned int resource, VIColor32 &color);
-    int ReleaseActor(int it);
-    int CalcActorBBox(int index, VIBBox &out) const;
-    int SetActorSprite(int index, int sprite);
+    ptrint CreateActor(const VIVect3 &at, const VIVect3 &rotation, float scale, int sprite);
+    ptrint CreateStaticProxyActor(const VIVect3 &at, const VIVect3 &rotation, float scale, unsigned int resource, VIColor32 &color);
+    ptrint ReleaseActor(ptrint it);
+    int CalcActorBBox(ptrint index, VIBBox &out) const;
+    int SetActorSprite(ptrint index, int sprite);
     int InitTimeOfDay();
     int SetupTimeOfDayLights(VICamera &camera, VITerrainProfileBlend &blend);
     int SetupTimeOfDayFog(VITerrainProfileBlend &blend, unsigned int flags);
     int CalcTimeOfDayClipPlanes(VITerrainProfileBlend &blend, float &nearClip, float &farClip);
     int SetupTimeOfDaySky(VITerrainProfileBlend &blend);
-    int CollideActor(VICollSphere &sphere, VISceneFilter &filter, int index);
-    int CollideActor(VICollRay &ray, VISceneFilter &filter, int index);
-    int RasterActor(VICamera &camera, int index, VIClipStack &clip);
-    int RasterActorBBox(VICamera &camera, int actor);
+    int CollideActor(VICollSphere &sphere, VISceneFilter &filter, ptrint index);
+    int CollideActor(VICollRay &ray, VISceneFilter &filter, ptrint index);
+    int RasterActor(VICamera &camera, ptrint index, VIClipStack &clip);
+    int RasterActorBBox(VICamera &camera, ptrint actor);
     int RenderDeferredList(VICamera &camera, int placed, int sky);
-    int PickActor(VIPickSegment &segment, VISceneFilter &filter, int index);
-    int QueryProximalActor(int index, VISphere &sphere, VISceneQuery &query);
-    int QueryVisibleActor(int index, VISphere &sphere, VISceneQuery &query);
+    int PickActor(VIPickSegment &segment, VISceneFilter &filter, ptrint index);
+    int QueryProximalActor(ptrint index, VISphere &sphere, VISceneQuery &query);
+    int QueryVisibleActor(ptrint index, VISphere &sphere, VISceneQuery &query);
     int QueryEmittersAtLocation(const VICamera &camera, VIEmitterQuery &query);
-    int QueryEmittersAtLocationActor(int index, const VICamera &camera, VIEmitterQuery &query);
-    int QueryEmittersActor(int index, const VICamera &camera, const VISphere &sphere, VIEmitterQuery &query);
+    int QueryEmittersAtLocationActor(ptrint index, const VICamera &camera, VIEmitterQuery &query);
+    int QueryEmittersActor(ptrint index, const VICamera &camera, const VISphere &sphere, VIEmitterQuery &query);
     int QueryIntersection(VIBBox &box, VIActorFilter &filter, VIQueryTriList &list);
     int CalcOutdoorsIntensity(VICamera &camera);
-    int UpdateActor(int index);
-    int UpdateProxyActor(int index);
-    int InsertActor(int index, int zone, int room);
-    int RemoveActor(int index);
-    int RemoveActorsFromZone(VIZone &zone, VIArray<int> &actors);
+    int UpdateActor(ptrint index);
+    int UpdateProxyActor(ptrint index);
+    int InsertActor(ptrint index, int zone, int room);
+    int RemoveActor(ptrint index);
+    int RemoveActorsFromZone(VIZone &zone, VIArray<ptrint> &actors);
     int ReplaceProxyRooms(VIZone &zone);
     int ReplaceStaticProxyActors(VIZone &zone);
-    int ReplaceProxyActor(int index, int sprite);
+    int ReplaceProxyActor(ptrint index, int sprite);
     int ReleaseStatic(VIZone &zone, VILoader &loader);
-    int StreamInStaticActor(int index, VIZone &zone, VISceneStreamVars &vars);
-    int StreamOutStaticActor(int index, VISceneStreamVars &vars);
+    int StreamInStaticActor(ptrint index, VIZone &zone, VISceneStreamVars &vars);
+    int StreamOutStaticActor(ptrint index, VISceneStreamVars &vars);
     int SetTime(long time);
     long GetTime();
     int SetFarPlane(VICamera &camera);
@@ -266,48 +267,48 @@ public:
     int SetTimeOfDay(float newHour);
     int Collide(VICollSphere &sphere, VISceneFilter &filter, VISceneQuery &query);
     int Collide(VIEnvRay &ray);
-    int SetActorLighting(int actor, int lighting);
+    int SetActorLighting(ptrint actor, int lighting);
     int GetNumActors() const;
-    int GetFirstActor() const;
-    int GetNextActor(int index) const;
-    int IsActorProxy(int actor);
-    int IsActorStatic(int actor);
-    int SetActorTransform(int actor, const VIVect3 &position, float scale, const VIVect3 &rotation);
-    int GetActorTransform(int actor, VIMatrix44 &m);
-    int SetActorLocation(int actor, const VIVect3 &location);
-    const VIVect3 &GetActorLocation(int actor) const;
-    int SetActorHPR(int actor, const VIVect3 &hpr);
-    const VIVect3 &GetActorHPR(int actor) const;
-    int SetActorScale(int actor, float scale);
-    float GetActorScale(int actor) const;
-    int GetActorSprite(int actor) const;
-    VISpriteType GetActorSpriteType(int actor) const;
-    VISprite *GetActorSpritePtr(int actor) const;
-    int SetActorVisibility(int actor, int on);
-    int IsActorVisible(int actor);
-    int SetActorBBoxVisibility(int actor, int on);
-    int IsActorBBoxVisible(int actor);
-    int SetActorCollideable(int actor, int on);
-    int IsActorCollideable(int actor);
-    int SetActorAudible(int actor, int on);
-    int IsActorAudible(int actor);
-    int SetActorID(int actor, int id);
-    int GetActorID(int actor);
+    ptrint GetFirstActor() const;
+    ptrint GetNextActor(ptrint index) const;
+    int IsActorProxy(ptrint actor);
+    int IsActorStatic(ptrint actor);
+    int SetActorTransform(ptrint actor, const VIVect3 &position, float scale, const VIVect3 &rotation);
+    int GetActorTransform(ptrint actor, VIMatrix44 &m);
+    int SetActorLocation(ptrint actor, const VIVect3 &location);
+    const VIVect3 &GetActorLocation(ptrint actor) const;
+    int SetActorHPR(ptrint actor, const VIVect3 &hpr);
+    const VIVect3 &GetActorHPR(ptrint actor) const;
+    int SetActorScale(ptrint actor, float scale);
+    float GetActorScale(ptrint actor) const;
+    int GetActorSprite(ptrint actor) const;
+    VISpriteType GetActorSpriteType(ptrint actor) const;
+    VISprite *GetActorSpritePtr(ptrint actor) const;
+    int SetActorVisibility(ptrint actor, int on);
+    int IsActorVisible(ptrint actor);
+    int SetActorBBoxVisibility(ptrint actor, int on);
+    int IsActorBBoxVisible(ptrint actor);
+    int SetActorCollideable(ptrint actor, int on);
+    int IsActorCollideable(ptrint actor);
+    int SetActorAudible(ptrint actor, int on);
+    int IsActorAudible(ptrint actor);
+    int SetActorID(ptrint actor, int id);
+    int GetActorID(ptrint actor);
     int SetActorBBoxDrawStyle(VISceneBBoxDrawStyle style);
     int GetActorBBoxDrawStyle() const;
     int SetupTimeOfDay(VICamera &camera, VITerrainProfileBlend &blend, unsigned int flags);
     int CollideSprite(VICollSphere &sphere, VISceneFilter &filter, int index);
     int CollideSprite(VICollRay &ray, VISceneFilter &filter, int index);
     int PickSprite(VIPickSegment &segment, VISceneFilter &filter, int index);
-    int QueryVolumeActor(int index, VIBBox &box, VISceneQuery &query);
-    int QueryIntersectionActor(int index, VIBBox &box, VIActorFilter &filter, VIQueryTriList &list);
+    int QueryVolumeActor(ptrint index, VIBBox &box, VISceneQuery &query);
+    int QueryIntersectionActor(ptrint index, VIBBox &box, VIActorFilter &filter, VIQueryTriList &list);
     int QueryIntersectionSprite(int index, VIBBox &box, const VIMatrix44 &transform, VIQueryTriList &list);
     int RemoveAllActors();
     int UpdateAllActors();
-    int UpdateActors(VIArray<int> &actors);
+    int UpdateActors(VIArray<ptrint> &actors);
     int UpdateActors();
-    int StreamInCompleteActor(int actor, VISceneStreamVars &vars);
-    int StreamHaltStaticActor(int index, VISceneStreamVars &vars);
+    int StreamInCompleteActor(ptrint actor, VISceneStreamVars &vars);
+    int StreamHaltStaticActor(ptrint index, VISceneStreamVars &vars);
 
     // Makes the actor's sprite a copy if it cannot be shared.
     void UseSprite(VIActor *actor, int index)
@@ -332,7 +333,7 @@ public:
     int lighting;               // 0x0444: of the actor that is drawn
     int lightingBuffer;         // 0x0448: the next one of it
     int updateCount;            // 0x044C
-    VIArray<int> updates;       // 0x0450: actors
+    VIArray<ptrint> updates;    // 0x0450: actors
     VIVector<VISceneDisplayElem> display;   // 0x0458
     int nullSprite;             // 0x0464
     int soundUISprite;          // 0x0468: the editor's pictures of what cannot be seen
@@ -352,9 +353,9 @@ public:
     VIAtmosphere atmosphere __attribute__((aligned(16)));   // 0x0640
     VIQueryTriList ground;      // 0x17F0: under a shadow
     float shadowRange;          // 0x187C: squared
-    int shadowMaterial;         // 0x1880
+    ptrint shadowMaterial;      // 0x1880
     int shadowTexture;          // 0x1884: -1 for none
-    int shadowed[128];          // 0x1888: actors that throw a shadow
+    ptrint shadowed[128];       // 0x1888: actors that throw a shadow
     int numShadowed;            // 0x1A88
     VISceneSoundTrack soundTrack;   // 0x1A90
     VISpellEffectSystem spellEffects;   // 0x1B70

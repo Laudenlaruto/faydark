@@ -2,6 +2,8 @@
 #ifndef VIFADER_H
 #define VIFADER_H
 
+#include "../ptrint.h"
+
 class VIRaster;
 class VIDictionary;
 
@@ -22,7 +24,7 @@ public:
     float value;                // 0x008: 0 nothing, 1 all black
     float target;               // 0x00C
     float rate;                 // 0x010: each second
-    int material;               // 0x014
+    ptrint material;            // 0x014
     unsigned long time;         // 0x018
 };
 

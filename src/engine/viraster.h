@@ -10,7 +10,7 @@
 #include "virfont.h"
 
 #ifdef VIRASTER_INLINE_SET              // viraster.cpp: the setters of the default materials and EnableAllLights()
-inline int VIRaster::SetMaterial(int material)
+inline int VIRaster::SetMaterial(ptrint material)
 {
     if (AddMaterial(material, &dmaTag) < 0)
         return -1;
@@ -20,6 +20,7 @@ inline int VIRaster::SetMaterial(int material)
 
 inline int VIRaster::EnableAmbient(int enable)
 {
+    // PC64: addresses in the PS2's scratchpad
     *(char *)0x70000220 = enable;
     lightsDirty = 1;
     return 0;
@@ -47,15 +48,15 @@ inline int VIRaster::ShareSurface(int index)
     return 0;
 }
 
-inline VIMaterial *VIRaster::GetMaterialPalEntry(int palette, int i)
+inline VIMaterial *VIRaster::GetMaterialPalEntry(int palette, ptrint i)
 {
-    i = materialPals[palette]->materials[i];
+    i = materialPals[palette]->materials[(int)i];
     return (VIMaterial *)i;
 }
 #endif
 
 #ifdef VIRASTER_INLINE_DEPTHSORT        // viraster_primbuffer.cpp, viraster_tesspack.cpp
-inline int VIRaster::MaterialHasDepthSort(int material)
+inline int VIRaster::MaterialHasDepthSort(ptrint material)
 {
     return ((VIMaterial *)material)->layers[0].blendMode == 0;
 }

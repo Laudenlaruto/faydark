@@ -11,7 +11,7 @@ extern "C" int printf(const char *format, ...);
 
 int VIRaster::Clear()
 {
-    int i;
+    ptrint i;                   // a place in a pool, or the address of a list's node
     solidFillMaterial = -1;
     solidFillUIMaterial = -1;
     solidFillUIAVGMaterial = -1;
@@ -24,20 +24,20 @@ int VIRaster::Clear()
         return -1;
     if (ClearMaterialLRU() < 0)
         return -1;
-    for (i = colorBuffers.Begin(); i != colorBuffers.End(); i = colorBuffers.Next(i))
-        delete colorBuffers[i];
+    for (i = colorBuffers.Begin(); i != colorBuffers.End(); i = colorBuffers.Next((int)i))
+        delete colorBuffers[(int)i];
     if (colorBuffers.Clear() < 0)
         return -1;
-    for (i = primBuffers.Begin(); i != primBuffers.End(); i = primBuffers.Next(i))
-        delete primBuffers[i];
+    for (i = primBuffers.Begin(); i != primBuffers.End(); i = primBuffers.Next((int)i))
+        delete primBuffers[(int)i];
     if (primBuffers.Clear() < 0)
         return -1;
     for (i = releasedPrimBuffers.Begin(); i != releasedPrimBuffers.End(); i = releasedPrimBuffers.Next(i))
         delete *(VIPrimBuffer **)i;
     if (releasedPrimBuffers.Clear() < 0)
         return -1;
-    for (i = surfaces.Begin(); i != surfaces.End(); i = surfaces.Next(i))
-        delete surfaces[i];
+    for (i = surfaces.Begin(); i != surfaces.End(); i = surfaces.Next((int)i))
+        delete surfaces[(int)i];
     if (surfaces.Clear() < 0)
         return -1;
     for (i = releasedSurfaces.Begin(); i != releasedSurfaces.End(); i = releasedSurfaces.Next(i))
@@ -46,12 +46,12 @@ int VIRaster::Clear()
         return -1;
     if (materials.Clear() < 0)
         return -1;
-    for (i = materialPals.Begin(); i != materialPals.End(); i = materialPals.Next(i))
-        delete materialPals[i];
+    for (i = materialPals.Begin(); i != materialPals.End(); i = materialPals.Next((int)i))
+        delete materialPals[(int)i];
     if (materialPals.Clear() < 0)
         return -1;
-    for (i = fonts.Begin(); i != fonts.End(); i = fonts.Next(i))
-        delete fonts[i];
+    for (i = fonts.Begin(); i != fonts.End(); i = fonts.Next((int)i))
+        delete fonts[(int)i];
     if (fonts.Clear() < 0)
         return -1;
     return SurfCache.Clear() < 0 ? -1 : 0;
@@ -90,7 +90,7 @@ int VIRaster::DebugResources()
     printf("Material Palettes: %d\n", materialPals.Size());
     size = 0;
     for (i = materialPals.Begin(); i != materialPals.End(); i = materialPals.Next(i))
-        size += materialPals[i]->materials.size * sizeof(int);
+        size += materialPals[i]->materials.size * sizeof(ptrint);
     size += materialPals.Size() * sizeof(VIMaterialPal);
     printf("Material Palette Allocations: %d\n", size);
     total += size;

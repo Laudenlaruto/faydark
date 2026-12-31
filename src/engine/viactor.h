@@ -2,6 +2,7 @@
 #ifndef VIACTOR_H
 #define VIACTOR_H
 
+#include "../ptrint.h"
 #include "vimath.h"
 #include "vicolor.h"
 
@@ -24,8 +25,8 @@ public:
     int stamp;                  // 0x80: of the query that saw it last
     int id;                     // 0x84
     VISphere bounds;            // 0x88
-    int firstOccup;             // 0x98: VIScene::VISceneOccup
-    int lastOccup;              // 0x9C
+    ptrint firstOccup;          // 0x98: VIScene::VISceneOccup
+    ptrint lastOccup;           // 0x9C
 };
 
 #endif

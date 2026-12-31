@@ -1,6 +1,6 @@
 // UTF-8 string helpers.
 
-typedef unsigned int size_t;
+typedef __SIZE_TYPE__ size_t;
 extern "C" size_t strlen(const char* s);
 extern "C" char* strstr(const char* s, const char* find);
 extern "C" int strcmp(const char* a, const char* b);

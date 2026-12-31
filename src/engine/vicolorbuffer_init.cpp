@@ -20,9 +20,9 @@ int VIColorBuffer::CalcDataSize(VIPrimBuffer &buffer)
     materials = 0;
     size += buffer.numMaterials * 8;
     size = Align16(size);
-    tags = (_sceDmaTag *)size;
+    tags = (_sceDmaTag *)(ptrint)size;
     tagsMax = buffer.numStrips * 2 + buffer.numMaterials;
-    size += tagsMax * 16;
+    size += tagsMax * 16;       // PC64: a tag takes 24 bytes here: too small
     size = Align16(size);
     qwordsMax = 0;
     for (int i = 0; i < buffer.numStrips; i++) {
@@ -32,7 +32,7 @@ int VIColorBuffer::CalcDataSize(VIPrimBuffer &buffer)
         else
             qwordsMax += count / 4 + 1;
     }
-    data = (VIQWord *)size;
+    data = (VIQWord *)(ptrint)size;
     size += qwordsMax * 16;
     size = Align16(size);
     return 0;

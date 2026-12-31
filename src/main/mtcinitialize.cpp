@@ -127,4 +127,7 @@ float mtcGetweight2(int i, float f, const char *a, const char *b)
             return term;
         return 0.0f;
     }
+#ifdef FAYDARK_PC
+    return 0.0f;                // the original returns nothing in the other modes
+#endif
 }

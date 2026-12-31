@@ -71,7 +71,7 @@ void VIWndOptions::OnKeyDown(int key)
     }
 }
 
-void VIWndOptions::OnMessage(VIWnd *from, int message, int value, int extra)
+void VIWndOptions::OnMessage(VIWnd *from, int message, ptrint value, ptrint extra)
 {
     VIGameOptions *options = VIGetGameOptions();
     switch (message) {

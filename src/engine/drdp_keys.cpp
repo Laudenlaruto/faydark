@@ -16,12 +16,12 @@ unsigned short message_get_seqnum(const message_t *message);
 
 int rce_get_vlink_offset(int index)
 {
-    return index == 0 ? 32 : -1;
+    return index == 0 ? MEMBER_OFFSET(rce_t, link) : -1;
 }
 
 int rte_get_key_offset(int index)
 {
-    return index == 0 ? 16 : -1;
+    return index == 0 ? MEMBER_OFFSET(route_entry_t, range) : -1;
 }
 
 void connections_by_desired_flush_time_resort(connections_by_desired_flush_time_t *connections, connection_t *connection)

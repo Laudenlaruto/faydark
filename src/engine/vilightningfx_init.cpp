@@ -1,4 +1,5 @@
 // srs/VILightning: the material of the bolts, and their shapes.
+#include "../ptrint.h"
 #include "vilightning.h"
 #include "vidictionary.h"
 #include "vimaterial.h"
@@ -10,7 +11,7 @@ int rand(void);
 unsigned int VIHashResourceID(const char *name);
 }
 
-extern int sMaterialHandle_0118F2B4;
+extern ptrint sMaterialHandle_0118F2B4;     // PC64: 8 bytes, pc/data/tables.inc has and fills 4
 
 int VILightningFxInit(VIRaster &raster, VIDictionary &dictionary)
 {

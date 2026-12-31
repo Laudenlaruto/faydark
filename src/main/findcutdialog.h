@@ -104,7 +104,7 @@ struct CutActor {
     short heading;              // 0x28
     char state;                 // 0x2A: the frame slot a creature gets
 #else
-    int pad04;
+    ptrint pad04;
     char name[0x23];            // 0x08: "Player" for the actors standing in for the players
 #endif
     char created;               // 0x2B: the scene made the object (it is deleted at the end), else it is only released

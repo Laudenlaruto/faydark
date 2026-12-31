@@ -63,7 +63,7 @@ public:
     virtual ~VIGUIPage();       // the table is at 0x78
     virtual void OnKeyUp(int key);
     virtual void OnKeyDown(int key);
-    virtual void OnMessage(VIWnd *from, int message, int a, int b);
+    virtual void OnMessage(VIWnd *from, int message, ptrint a, ptrint b);
 };
 
 #ifdef VIGUISELECTIONGRID_INLINE        // viguipage_ctor.cpp: retail expands it there
@@ -129,7 +129,7 @@ inline void VIGUIPage::AddGUIObject(VIGUIObject *object)
     if (object) {
         objects.Size();
         int depth = object->GetDepthLevel();
-        int i;
+        ptrint i;
         for (i = objects.Begin(); i != objects.End(); i = objects.Next(i)) {
             VIGUIObject *other = objects[i];
             if (other && depth < other->GetDepthLevel())

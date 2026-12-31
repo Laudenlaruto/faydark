@@ -7,6 +7,7 @@ extern "C" void sceVu0CopyMatrix(VIMatrix44 *to, const VIMatrix44 *from);
 
 struct _sceDmaTag;
 
+// PC64: addresses in the PS2's scratchpad
 #define SPR_MODELVIEW ((VIMatrix44 *)0x70000000)
 #define SPR_PROJECTION ((VIMatrix44 *)0x70000040)
 

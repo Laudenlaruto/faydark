@@ -29,7 +29,7 @@ int message_get_key_offset(int index)
     int offset = -1;
     switch (index) {
     case 0:
-        offset = 52;
+        offset = MEMBER_OFFSET(message_t, seqnum);
         break;
     default:
 #line 397

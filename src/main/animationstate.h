@@ -5,6 +5,8 @@
 // The three copy constructors (0x162BF0, 0x162DC0, 0x163010) copy 0x28 / 0x108 bytes, then walk
 // `count` slots of 0x20 bytes from 0x08.
 
+#include "../ptrint.h"
+
 struct AnimData;
 
 struct animComponent;
@@ -122,19 +124,19 @@ struct AnimMarker {
 
 // An animation as loaded from a lump: the offsets in these fields become pointers (animInitAnimation).
 struct AnimSoundEntry {
-    char *name;                 // 0x00: 0 ends the table
-    int arg;                    // 0x04: the sound it is (soundMapSound)
+    FILE_POINTER(char) name;    // 0x00: 0 ends the table
+    FILE_POINTER(void) arg;     // 0x04: the sound it is (soundMapSound)
 };
 
 struct AnimationHeader {
     int numBones;
     int length;                 // 0x04: frames
-    char *motion;               // 0x08: a stream of bits in halfwords, the first bit on top (updateAnimation)
-    char *f0C;                  // 0x0C
-    char *f10;                  // 0x10
+    FILE_POINTER(char) motion;  // 0x08: a stream of bits in halfwords, the first bit on top (updateAnimation)
+    FILE_POINTER(char) f0C;     // 0x0C
+    FILE_POINTER(char) f10;     // 0x10
     AnimMarker markers[4];      // 0x14
-    AnimSoundEntry *sounds;     // 0x34: table of AnimSoundEntry (an offset until animInitAnimation), 0 when there is none
-    char *events;               // 0x38: table of AnimEvent (an offset until animInitAnimation)
+    FILE_POINTER(AnimSoundEntry) sounds; // 0x34: table of AnimSoundEntry (an offset until animInitAnimation), 0 when there is none
+    FILE_POINTER(char) events;  // 0x38: table of AnimEvent (an offset until animInitAnimation)
     char soundGroup;            // of its sounds: so many at once at most (soundGroupLimit)
     unsigned char soundMode;    // 0x3D
     short pad3E;

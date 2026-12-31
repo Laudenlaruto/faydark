@@ -84,7 +84,7 @@ inline void msgShopBuy(char who, item::description *item)
         MSG_WRITE(signed char, 0);
         MSG_WRITE(signed char, who);
         MSG_WRITE(short, 0);
-        MSG_WRITE(item::description *, found);
+        MSG_WRITE(FILE_POINTER(item::description), found);
         netSendMessage(shopMsgHandle, msg, m - msg);
     }
 }
