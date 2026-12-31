@@ -4,7 +4,8 @@
 //   --window WxH     size of the window; --full: the whole screen
 //   --saves FOLDER   where the memory card is (default: in the user's own folder for programs)
 //   --level NAME     goes into a level at once, without the menus
-//   For tests: --frames N ends after N pictures, --shot FILE.png saves the last one, --also 100,200 others (FILE-100.png), --press "60 cross, 90 start, 120 up 30" presses buttons (picture, button, for how many pictures), --fast does not wait, --hidden shows no window
+//   For tests: --frames N ends after N pictures, --shot FILE.png saves the last one, --also 100,200 others (FILE-100.png), --press "60 cross, 90 start, 120 up 30" presses buttons (picture, button, for how many pictures), --fast does not wait, --hidden shows no window,
+//   --sound FILE writes the sound (16 bits, two channels, 48 kHz, no header)
 #include "../data/data.h"
 #include "../data/functions.h"
 #include "../graphics/frame.h"
@@ -12,6 +13,7 @@
 #include "../platform/drawing.h"
 #include "../platform/host.h"
 #include "../platform/platform.h"
+#include "../platform/sound.h"
 #include "../playtest/playtest.h"
 #include "../render/gpu.h"
 
@@ -40,6 +42,7 @@ long pictures = 0, lastPicture = -1;
 std::string shot;
 std::vector<long> also;
 bool fast = false;
+FILE *recording = nullptr;
 struct Press { long from, to; unsigned buttons; };
 std::vector<Press> presses;
 
@@ -77,7 +80,7 @@ void save(const std::string &shot)
 {
     gpu.reset();
     SDL_Quit();
-    fflush(stdout);
+    fflush(nullptr);
     _Exit(code);                            // the game never ends by itself, and its threads sleep for ever
 }
 
@@ -122,6 +125,11 @@ void blank()
     if (now > next + 0.1)
         next = now;                         // it was busy for longer: no hurry afterwards
     next += 1001.0 / 60000;
+    if (recording) {
+        int16_t samples[2 * 801];
+        soundRender(samples, 801);
+        fwrite(samples, 4, 801, recording);
+    }
     if (!fast && next > now)
         SDL_DelayPrecise(Uint64((next - now) * 1e9));
 }
@@ -212,6 +220,17 @@ void show(int fresh, int red, int green, int blue, bool black)
     }
 }
 
+// SDL asks for sound from a thread of its own
+void SDLCALL sound(void *, SDL_AudioStream *to, int more, int)
+{
+    int16_t samples[2 * 512];
+    for (int frames = more / 4; frames > 0; frames -= 512) {
+        const int n = std::min(frames, 512);
+        soundRender(samples, n);
+        SDL_PutAudioStreamData(to, samples, n * 4);
+    }
+}
+
 std::string settings() { char *p = SDL_GetPrefPath("", "Champions of Norrath"); std::string s = p ? p : "./"; SDL_free(p); return s; }
 
 std::string chosen;
@@ -248,7 +267,7 @@ void parsePresses(const char *text)
 int main(int argc, char **argv)
 {
     setvbuf(stdout, nullptr, _IOLBF, 0);
-    std::string image, level, saves;
+    std::string image, level, saves, record;
     int w = 1440, h = 1080;
     bool full = false, hidden = false;
     std::vector<char *> rest = {argv[0]};
@@ -275,6 +294,7 @@ int main(int argc, char **argv)
         else if (a == "--fast") fast = true;
         else if (a == "--hidden") hidden = true;
         else if (a == "--saves") saves = next, i++;
+        else if (a == "--sound") record = next, i++;
         else if (a[0] == '-') rest.push_back(argv[i]);      // the game knows some of its own
         else image = a;
     }
@@ -341,6 +361,16 @@ int main(int argc, char **argv)
     };
     drawingShown = show;
     (void)level;
+    if (!record.empty())
+        recording = fopen(record.c_str(), "wb");        // pictures and sound in step, for tests
+    else if (!hidden) {
+        const SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, 48000};
+        SDL_AudioStream *s = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, sound, nullptr);
+        if (s)
+            SDL_ResumeAudioStreamDevice(s);
+        else
+            fprintf(stderr, "no sound: %s\n", SDL_GetError());
+    }
     PS2Numbers numbers;
     gameMain(int(rest.size()), rest.data());
     leave(0);

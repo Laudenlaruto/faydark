@@ -16,19 +16,9 @@ void (*drawingShown)(int fresh, int red, int green, int blue, bool black);
 extern "C" {
 
 // the sound processor and its driver
-NOTHING(sceSdRemote)
-NOTHING(sceSdRemoteInit)
-DONE(sceSdTransToIOP)
-NOTHING(sceSifCallRpc)
 NOTHING(sceSifCheckStatRpc)
 NOTHING(sceSifInitRpc)
 DONE(sceSifLoadModule)
-int sceSifBindRpc(void *client, int, int)
-{
-    int serve = 1;                              // the game waits until this is set
-    memcpy((char *)client + 0x24, &serve, 4);
-    return 0;
-}
 DONE(sceSifSetDma)
 int sceSifDmaStat(int) { return -1; }           // the transfer is over
 
