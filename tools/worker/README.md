@@ -88,7 +88,7 @@ Results: `build/permute-farm/results.json`, clean bodies in `build/permute-farm/
 
 `tools/worker/dashboard.sh` starts `faydark-dashboard` on port 8765 (`FAYDARK_DASH_PORT`); it restarts on its own. It shows progress,
 the queue, runs and their reports, quota, drafts, permuter results and recent commits. Run the script again after changing
-`dashboard.py` or `dashboard.html`.
+`dashboard.py` or `dashboard.html`. The port to the Mac has a page of its own at `/port` (`pc/dashboard/`; its steps are in `status.json`).
 
 ## Other models
 

@@ -558,6 +558,18 @@ def tail(name: str, lines: int) -> str:
     return "\n".join(data[-lines:])
 
 
+def port() -> dict:
+    """The port's page (/port): its steps from pc/dashboard/status.json, the live counts of pc/dashboard/port_status.py, its commits."""
+    live = ROOT / "build" / "port.json"
+    try:
+        counts = json.loads(live.read_text())
+    except (OSError, ValueError):
+        counts = None
+    return {"now": time.time(), "head": git("rev-parse", "--short=7", "HEAD").strip(), "status": json.loads((ROOT / "pc" / "dashboard" / "status.json").read_text()),
+            "live": counts, "commits": [dict(zip(("commit", "t", "subject"), (h, int(s), m))) for h, s, m in
+                                        (l.split("\t", 2) for l in git("log", "-8", "--format=%h%x09%ct%x09%s", "--", "pc").splitlines())]}
+
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, code, body: bytes, ctype):
         self.send_response(code)
@@ -575,6 +587,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, HTML.read_bytes(), "text/html; charset=utf-8")
             elif u.path == "/api/status":
                 self.send(200, json.dumps(status()).encode(), "application/json")
+            elif u.path in ("/port", "/port/"):
+                self.send(200, (ROOT / "pc" / "dashboard" / "index.html").read_bytes(), "text/html; charset=utf-8")
+            elif u.path == "/api/port":
+                self.send(200, json.dumps(port()).encode(), "application/json")
             elif u.path == "/api/log":
                 n = min(int(q.get("lines", ["400"])[0]), 5000)
                 self.send(200, tail(q.get("name", [""])[0], n).encode(), "text/plain; charset=utf-8")

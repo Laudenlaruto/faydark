@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faydark on the Mac</title>
+<style>
+:root {
+  --surface-0: #f3f2ef;
+  --surface-1: #fcfcfb;
+  --surface-2: #f0efec;
+  --border: #e2e1dc;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #77766f;
+  --grid: #e8e7e2;
+  --series-1: #2a78d6;
+  --series-1-soft: rgba(42, 120, 214, .12);
+  --good: #0ca30c;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  --neutral: #8a8984;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #242423; --border: #31312f;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #96958c; --grid: #2c2c2a;
+    --series-1: #3987e5; --series-1-soft: rgba(57, 135, 229, .18); --neutral: #77766f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #242423; --border: #31312f;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #96958c; --grid: #2c2c2a;
+  --series-1: #3987e5; --series-1-soft: rgba(57, 135, 229, .18); --neutral: #77766f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--surface-0); color: var(--text-primary);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin: 0 0 12px; font-weight: 600; }
+.sub { color: var(--text-muted); font-size: 12px; }
+.spacer { flex: 1; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+.grid { display: grid; gap: 12px; }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 12px; }
+.two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); margin-bottom: 12px; }
+.half { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; }
+@media (max-width: 860px) { .two, .half { grid-template-columns: minmax(0, 1fr); } }
+.tile .label { color: var(--text-secondary); font-size: 12px; }
+.tile .value { font-size: 28px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.tile .value small { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+.tile .note { color: var(--text-muted); font-size: 12px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neutral); flex: none; }
+.dot.good { background: var(--good); } .dot.warning { background: var(--warning); }
+.dot.serious { background: var(--serious); } .dot.critical { background: var(--critical); }
+.dot.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .dot.pulse { animation: none; } }
+.meter { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; margin: 8px 0 4px; }
+.meter > span { display: block; height: 100%; background: var(--series-1); border-radius: 4px; }
+.meter.small { height: 6px; margin: 0; min-width: 80px; }
+.meter > span.warning { background: var(--warning); } .meter > span.critical { background: var(--critical); }
+.quota-row { margin-bottom: 14px; }
+.quota-row .top { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.quota-row .top b { font-weight: 650; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--text-muted); font-weight: 500; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.scroll { overflow-x: auto; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--text-muted); }
+.wrapword { overflow-wrap: anywhere; }
+.status-tag { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+button, select { font: inherit; font-size: 12px; color: var(--text-primary); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+.seg { display: inline-flex; gap: 4px; }
+.chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.chart-head h2 { margin: 0; }
+#chart { position: relative; }
+#chart svg { display: block; width: 100%; height: 240px; }
+.tooltip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12); max-width: 280px; display: none; z-index: 2; }
+.tooltip b { font-variant-numeric: tabular-nums; }
+pre.log { margin: 0; background: var(--surface-2); border-radius: 8px; padding: 12px; height: 460px; overflow: auto;
+  font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-secondary); }
+details summary { cursor: pointer; color: var(--text-secondary); }
+tr.skipped td { color: var(--text-muted); padding-top: 4px; padding-bottom: 4px; }
+details[open] summary { margin-bottom: 6px; }
+.report { white-space: pre-wrap; font-size: 12px; color: var(--text-secondary); max-width: 720px; }
+.empty { color: var(--text-muted); font-size: 13px; padding: 8px 0; }
+.farm-counts { display: flex; flex-wrap: wrap; gap: 8px; }
+.farm-counts .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; }
+.farm-counts .chip b { font-variant-numeric: tabular-nums; }
+.err { color: var(--critical); }
+</style>
+<style>
+.steps td:first-child { width: 1%; white-space: nowrap; }
+.steps strong { white-space: nowrap; }
+tr.later td, tr.later strong { color: var(--text-muted); font-weight: 400; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Faydark on the Mac</h1>
+    <span class="sub" id="goal"></span>
+    <span class="spacer"></span>
+    <span class="sub" id="updated"></span>
+    <a class="sub" href="/">Decompilation</a>
+    <button id="theme" title="Toggle theme">Theme</button>
+  </header>
+  <div class="grid tiles" id="tiles"></div>
+  <div class="card" style="margin-bottom: 12px">
+    <h2>Steps</h2>
+    <div class="scroll"><table class="steps" id="steps"></table></div>
+  </div>
+  <div class="card" style="margin-bottom: 12px" id="parts-card" hidden>
+    <h2>Working now: shared classes <span class="muted" id="parts-updated"></span></h2>
+    <div class="scroll"><table id="parts"></table></div>
+  </div>
+  <div class="card">
+    <h2>Latest changes to the port</h2>
+    <div class="scroll"><table id="commits"></table></div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nf = new Intl.NumberFormat();
+const pct = (x) => Math.floor(100 * x) + "%";       // 100% only when it is all done
+const clock = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const day = (t) => new Date(t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const meter = (x, small) => `<div class="meter${small ? " small" : ""}"><span style="width:${(100 * x).toFixed(1)}%"></span></div>`;
+const tile = (label, value, note, x) => `<div class="card tile"><div class="label">${label}</div><div class="value">${value}</div>${x == null ? "" : meter(x)}<div class="note">${note}</div></div>`;
+const STATE = { done: ["good", "Done"], now: ["good pulse", "Now"], next: ["warning", "Next"], later: ["", "Later"] };
+
+(function () {
+  try { const t = localStorage.getItem("faydark-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  $("theme").onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("faydark-theme", next); } catch (e) {}
+  };
+})();
+
+function render(d) {
+  const s = d.status, c = s.compile, parts = (d.live && d.live.parts) || [];
+  $("goal").textContent = s.goal;
+  $("updated").textContent = `updated ${clock(d.now)} · ${d.head}`;
+  const start = parts.reduce((a, p) => a + p.start, 0), left = parts.reduce((a, p) => a + p.left, 0);
+  const done = s.steps.filter((x) => x.state === "done").length;
+  $("tiles").innerHTML = [
+    tile("Steps done", `${done} <small>of ${s.steps.length}</small>`, "the later ones are much larger"),
+    tile("Runs on the Mac", `${nf.format(s.running.functions)} <small>functions</small>`, esc(s.running.text)),
+    tile("Files that compile in 64-bit", pct(c.with_fixes / c.files), `${nf.format(c.with_fixes)} of ${nf.format(c.files)} with simple fixes, ${nf.format(c.as_is)} as they are`, c.with_fixes / c.files),
+    start ? tile("Class copies merged", nf.format(start - left), `of ${nf.format(start)}`, (start - left) / start) : "",
+  ].join("");
+  $("steps").innerHTML = s.steps.map((x) => {
+    const [dot, label] = STATE[x.state] || STATE.later;
+    return `<tr class="${x.state === "later" ? "later" : ""}"><td><span class="status-tag"><span class="dot ${dot}"></span>${label}</span></td><td><strong>${esc(x.title)}</strong></td><td class="muted">${esc(x.text)}</td></tr>`;
+  }).join("");
+  $("parts-card").hidden = !parts.length;
+  if (parts.length) {
+    const old = d.now - d.live.updated > 600;
+    $("parts-updated").textContent = old ? `(as of ${day(d.live.updated)})` : "";
+    $("parts").innerHTML = `<tr><th>Part</th><th>Merged</th><th class="num">Copies left</th><th class="num">Last change</th></tr>` + parts.map((p) => {
+      const x = p.start ? (p.start - p.left) / p.start : 0, busy = !old && !p.state && d.now - p.last < 1800;
+      return `<tr><td><span class="status-tag"><span class="dot ${p.state ? "good" : busy ? "good pulse" : ""}"></span><strong>${esc(p.name)}</strong></span> <span class="muted">${p.state ? esc(p.state) : ""}</span></td>
+        <td style="min-width:140px" title="${nf.format(p.start - p.left)} of ${nf.format(p.start)} copies, ${nf.format(p.files)} files">${pct(x)}${meter(x, true)}</td>
+        <td class="num">${nf.format(p.left)}</td><td class="num muted">${p.start === p.left ? "–" : clock(p.last)}</td></tr>`;
+    }).join("");
+  }
+  $("commits").innerHTML = d.commits.map((c) => `<tr><td class="mono muted" style="width:1%">${esc(c.commit)}</td><td>${esc(c.subject)}</td><td class="num muted">${day(c.t)}</td></tr>`).join("") || `<tr><td class="empty">none yet</td></tr>`;
+}
+async function load() {
+  try { const r = await fetch("/api/port"); if (!r.ok) throw new Error(await r.text()); render(await r.json()); }
+  catch (e) { $("updated").innerHTML = `<span class="err">no answer: ${esc(e.message).slice(0, 120)}</span>`; }
+}
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>
