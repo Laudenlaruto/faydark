@@ -24,8 +24,12 @@ struct EE {
     explicit EE(const char *elf);
     // Calls the function at `at`: integers and addresses in $a0.., floats in $f12.., as the game's compiler passes them.
     void call(uint32_t at, const uint64_t *ints, int nints, const float *floats, int nfloats);
+    // The address of a function or variable by the name it has in the executable, 0 if there is none.
+    uint32_t find(const char *name) const;
+    uint64_t limit = 2000000;   // instructions in one call
     template <class T> T &at(uint32_t a) { return *(T *)(mem + (a & 0x1FFFFFF)); }
 private:
+    char *path;
     void step(uint32_t op, uint32_t &next, bool &skip);
     void vu(uint32_t op);
     void stop(const char *why) { if (!error) error = why; }

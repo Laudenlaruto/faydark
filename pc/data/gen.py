@@ -193,6 +193,10 @@ def read(obj: Path):
             for d in cu.iter_DIEs():
                 if d.tag in ("DW_TAG_variable", "DW_TAG_member") and "DW_AT_external" in d.attributes:
                     n = attr(d, "linkage_name") or attr(d, "name")
+                    p = d.get_parent()
+                    if n and not attr(d, "linkage_name") and p.tag in ("DW_TAG_class_type", "DW_TAG_structure_type") and attr(p, "name"):
+                        c = attr(p, "name").decode()        # a static member that is only declared has no linkage name
+                        n = f"_ZN{len(c)}{c}{len(n)}{n.decode()}E".encode()
                     if n and n.decode() in undefined:
                         found[n.decode()] = ty(sub(d))
                 elif d.tag in ("DW_TAG_structure_type", "DW_TAG_class_type") and attr(d, "byte_size") and attr(d, "name"):
@@ -641,7 +645,7 @@ def new_names(functions: dict, defined: set) -> dict:
     out = {}
     for a, n in functions.items():
         old = demangle(n)
-        out[a] = n if n in defined else table.get(squeeze(old.pretty) if old else n, "")
+        out[a] = n if n in defined else table.get(squeeze(old.pretty) if old else n, "missingFunction")
     return out
 
 
@@ -657,7 +661,10 @@ def write(d: Describe, aliases, new):
         out.append(f'TABLE{row}, "{e["name"]}")' if e["name"] else f"PLACE{row})")
     out += ["#endif", "", "// a second name for the same address", "#ifdef ALIAS"]
     out += [f'ALIAS("{x}", "{y}")' for x, y in aliases]
-    out += ["#endif", "", "// functions that tables point to: address, the old compiler's name, today's (empty: not in the C code read)", "#ifdef FUNCTION"]
+    given = {x for p in (ROOT / "src").rglob("*") if p.suffix in (".cpp", ".c", ".h") for x in re.findall(r'asm(?:__)?\s*\("([^"]+)"\)', p.read_text(errors="replace"))}
+    out += ["#endif", "", "// variables whose name the code gives itself, with asm(...)", "#ifdef GIVEN"]
+    out += [f'GIVEN("{e["name"]}")' for _, e in sorted(d.tables.items()) if e["name"] in given]
+    out += ["#endif", "", "// functions that tables point to: address, the old compiler's name, today's (missingFunction: not in the C code read)", "#ifdef FUNCTION"]
     out += [f'FUNCTION({a:#010x}, "{n}", "{new[a]}")' for a, n in sorted(d.fn.items())]
     out += ["#endif", ""]
     (ROOT / "pc" / "data" / "tables.inc").write_text("\n".join(out))

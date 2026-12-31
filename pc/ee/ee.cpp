@@ -1,4 +1,7 @@
 #include "ee.h"
+#include <string>
+#include <unordered_map>
+#include <vector>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -42,7 +45,31 @@ EE::EE(const char *elf)
         if (fread(mem + w[2], w[4], 1, fp) != 1) exit(1);
     }
     fclose(fp);
+    path = strdup(elf);
     error = 0;
+}
+
+uint32_t EE::find(const char *name) const
+{
+    static std::unordered_map<std::string, uint32_t> names;
+    if (names.empty()) {
+        FILE *fp = fopen(path, "rb");
+        std::vector<char> file;
+        char block[65536];
+        for (size_t n; fp && (n = fread(block, 1, sizeof block, fp)) > 0;) file.insert(file.end(), block, block + n);
+        if (fp) fclose(fp);
+        auto word = [&](size_t a) { uint32_t w = 0; if (a + 4 <= file.size()) memcpy(&w, &file[a], 4); return w; };
+        uint32_t table = word(32), count = word(48) & 0xFFFF;
+        for (uint32_t i = 0; i < count; i++) {
+            uint32_t s = table + i * 40;
+            if (word(s + 4) != 2) continue;                         // the symbol table
+            uint32_t text = word(table + word(s + 24) * 40 + 16);
+            for (uint32_t a = word(s + 16), end = a + word(s + 20); a < end; a += 16)
+                if (word(a) && (word(a + 12) >> 16) && text + word(a) < file.size()) names.emplace(&file[text + word(a)], word(a + 4));
+        }
+    }
+    auto i = names.find(name);
+    return i == names.end() ? 0 : i->second;
 }
 
 void EE::call(uint32_t start, const uint64_t *ints, int nints, const float *floats, int nfloats)
@@ -57,7 +84,7 @@ void EE::call(uint32_t start, const uint64_t *ints, int nints, const float *floa
     pc = start;
     uint32_t next = pc + 4;
     for (steps = 0; pc != 0x10 && !error; steps++) {
-        if (steps > 2000000) { stop("too many steps"); break; }
+        if (steps > limit) { stop("too many steps"); break; }
         if (pc == 0x2DD640) { r[2].lo = 0; pc = (uint32_t)r[31].lo; next = pc + 4; continue; }     // DIntr: interrupts were off
         uint32_t here = last = pc, after = next + 4;
         bool skip = false;
@@ -163,6 +190,10 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
     case 0x1B: { int s = (ea & 7) * 8; uint64_t m = at<uint64_t>(ea & ~7u); I(s ? (T & ~(~0ull >> s)) | m >> s : m); }                  // ldr
     case 0x2C: { int n = (ea & 7) + 1; for (int i = 0; i < n; i++) at<uint8_t>((ea & ~7u) + i) = (uint8_t)(T >> 8 * (8 - n + i)); return; }    // sdl
     case 0x2D: { int n = 8 - (ea & 7); for (int i = 0; i < n; i++) at<uint8_t>(ea + i) = (uint8_t)(T >> 8 * i); return; }                      // sdr
+    case 0x22: { int s = (ea & 3) * 8; uint32_t m = at<uint32_t>(ea & ~3u); I(SX((uint32_t)(m << (24 - s)) | ((uint32_t)T & ((1u << (24 - s)) - 1)))); }      // lwl
+    case 0x26: { int s = (ea & 3) * 8; uint32_t m = at<uint32_t>(ea & ~3u); I(SX(s ? m >> s | ((uint32_t)T & ~(~0u >> s)) : m)); }                              // lwr
+    case 0x2A: { int n = (ea & 3) + 1; for (int i = 0; i < n; i++) at<uint8_t>((ea & ~3u) + i) = (uint8_t)(T >> 8 * (4 - n + i)); return; }                     // swl
+    case 0x2E: { int n = 4 - (ea & 3); for (int i = 0; i < n; i++) at<uint8_t>(ea + i) = (uint8_t)(T >> 8 * i); return; }                                       // swr
     case 0x1E: r[rt] = at<Reg>(ea & ~15u); return;
     case 0x1F: at<Reg>(ea & ~15u) = r[rt]; return;
     case 0x31: f[rt] = at<float>(ea); return;
@@ -177,6 +208,25 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
         case 0x19: { uint64_t p = (uint64_t)(uint32_t)S * (uint32_t)T; lo1 = SX(p); hi1 = SX(p >> 32); D(lo1); }
         case 0x10: D(hi1);
         case 0x12: D(lo1);
+        case 0x08: case 0x09: case 0x29: {                          // 128 bits at once: what the C library's string functions use
+            const Reg A = r[rs], B = r[rt];
+            Reg v = r[rd];
+            uint8_t *o = (uint8_t *)&v;
+            switch ((op & 63) << 8 | sa) {
+            case 0x0801: for (int i = 0; i < 4; i++) ((uint32_t *)o)[i] = ((const uint32_t *)&A)[i] - ((const uint32_t *)&B)[i]; break;     // psubw
+            case 0x0809: for (int i = 0; i < 16; i++) o[i] = ((const uint8_t *)&A)[i] - ((const uint8_t *)&B)[i]; break;                    // psubb
+            case 0x090E: v = { B.lo, A.lo }; break;                                                                                         // pcpyld
+            case 0x0912: v = { A.lo & B.lo, A.hi & B.hi }; break;                                                                           // pand
+            case 0x0913: v = { A.lo ^ B.lo, A.hi ^ B.hi }; break;                                                                           // pxor
+            case 0x290E: v = { A.hi, B.hi }; break;                                                                                         // pcpyud
+            case 0x2912: v = { A.lo | B.lo, A.hi | B.hi }; break;                                                                           // por
+            case 0x2913: v = { ~(A.lo | B.lo), ~(A.hi | B.hi) }; break;                                                                     // pnor
+            case 0x291B: v = { (B.lo & 0xFFFF) * 0x0001000100010001ull, (B.hi & 0xFFFF) * 0x0001000100010001ull }; break;                   // pcpyh
+            default: stop("128-bit instruction not known"); return;
+            }
+            r[rd] = v;
+            return;
+        }
         }
         break;
     case 0x10: if ((op & 63) == 0x38 || (op & 63) == 0x39 || rs == 0) { if (rs == 0) I(0); return; } break;                              // ei, di, mfc0

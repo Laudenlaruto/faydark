@@ -96,7 +96,7 @@ extern "C" int strcasecmp(const char *a, const char *b);
 void worldReleaseDoor(_worldHeader *w, int id);
 
 // Inline here so the AutoPropLP destructor folds it in; the other units call the out-of-line copy.
-inline AutoProp::~AutoProp()
+KEPT inline AutoProp::~AutoProp()
 {
     worldReleaseDoor(world, doorId);
 }

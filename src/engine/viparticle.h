@@ -11,7 +11,7 @@
 class VIParticleAttributes {
 public:
     VIParticleAttributes();
-#ifdef VIPARTICLEATTRIBUTES_DTOR    // viowner_dtors.cpp, where retail calls it
+#if defined(VIPARTICLEATTRIBUTES_DTOR) && !defined(FAYDARK_PC)    // viowner_dtors.cpp, where retail calls it
     ~VIParticleAttributes();
 #else
     ~VIParticleAttributes() {}

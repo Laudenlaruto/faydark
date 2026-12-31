@@ -1,4 +1,5 @@
 // srs/VIString: heap-backed string class.
+#include "../ptrint.h"
 #include "vistring.h"
 #include "../stdarg.h"
 
@@ -568,7 +569,11 @@ inline void Append(unsigned short *dst, int count, int &n, const unsigned short 
 // The engine's own formatting, for strings of bytes and of UTF-16.
 template <class T> void VI_vsnprintf(T *dst, int size, const T *format, void *arguments)
 {
+#ifdef FAYDARK_PC
+    va_list &args = VA_LIST_OF(arguments);
+#else
     va_list args = (va_list)arguments;
+#endif
     int DstCount = size / sizeof(T);
     int n = 0;
     int f = 0;

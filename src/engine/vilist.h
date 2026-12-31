@@ -4,6 +4,8 @@
 
 #pragma interface
 
+#include "../ptrint.h"
+
 extern "C" unsigned int VIHashRefID(const char *name);
 
 class VILNode {
@@ -44,14 +46,14 @@ public:
 };
 
 #ifdef VILIST_INLINE            // vililist.cpp, and the files in which retail expands them
-inline VILNode::VILNode()
+KEPT inline VILNode::VILNode()
 {
     next = 0;
     prev = 0;
 }
 
 // Unlinks the node (if it is in a list).
-inline void VILNode::Remove()
+KEPT inline void VILNode::Remove()
 {
     if (next && prev) {
         prev->next = next;
@@ -62,7 +64,7 @@ inline void VILNode::Remove()
 }
 
 // Links the node after n (after the last node when n is the list's tail sentinel).
-inline void VILNode::InsertAfter(VILNode *n)
+KEPT inline void VILNode::InsertAfter(VILNode *n)
 {
     VILNode *nx = n->next;
     if (!nx) {
@@ -75,7 +77,7 @@ inline void VILNode::InsertAfter(VILNode *n)
     prev->next = this;
 }
 
-inline void VILList::AddHead(VILNode *n)
+KEPT inline void VILList::AddHead(VILNode *n)
 {
     if (n) {
         n->prev = (VILNode *)this;
@@ -86,7 +88,7 @@ inline void VILList::AddHead(VILNode *n)
     }
 }
 
-inline void VILList::AddTail(VILNode *n)
+KEPT inline void VILList::AddTail(VILNode *n)
 {
     if (n) {
         VILNode *p = tailPred;
@@ -97,7 +99,7 @@ inline void VILList::AddTail(VILNode *n)
     }
 }
 
-inline int VILList::Length() const
+KEPT inline int VILList::Length() const
 {
     int n = 0;
     for (VILNode *p = head; p->next; p = p->next)

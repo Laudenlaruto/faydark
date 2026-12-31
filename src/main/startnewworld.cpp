@@ -366,6 +366,7 @@ int __srget(int);
 }
 
 // Never called: references the SDK and libc entry points so the linker keeps them.
+#ifndef FAYDARK_PC               // never called: it only brings functions into the PS2's program that its engine needs
 void extraSrsLinkIncluder()
 {
     LinkIncluded *p = player;
@@ -384,6 +385,7 @@ void extraSrsLinkIncluder()
     fileno(0);
     __srget(0);
 }
+#endif
 
 extern "C" void exit(int status);
 struct CharNameTable;

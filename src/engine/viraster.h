@@ -10,7 +10,7 @@
 #include "virfont.h"
 
 #ifdef VIRASTER_INLINE_SET              // viraster.cpp: the setters of the default materials and EnableAllLights()
-inline int VIRaster::SetMaterial(ptrint material)
+KEPT inline int VIRaster::SetMaterial(ptrint material)
 {
     if (AddMaterial(material, &dmaTag) < 0)
         return -1;
@@ -18,7 +18,7 @@ inline int VIRaster::SetMaterial(ptrint material)
     return 0;
 }
 
-inline int VIRaster::EnableAmbient(int enable)
+KEPT inline int VIRaster::EnableAmbient(int enable)
 {
     // PC64: addresses in the PS2's scratchpad
     *(char *)0x70000220 = enable;
@@ -26,7 +26,7 @@ inline int VIRaster::EnableAmbient(int enable)
     return 0;
 }
 
-inline int VIRaster::EnableSunLight(int enable)
+KEPT inline int VIRaster::EnableSunLight(int enable)
 {
     *(char *)0x70000221 = enable;
     lightsDirty = 1;

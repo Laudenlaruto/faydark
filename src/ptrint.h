@@ -11,6 +11,9 @@ typedef unsigned int uptrint;
 #define FILE_RELOCATE(p, base) ((p) += (int)(base))
 #define FILE_OFFSET(p) ((int)(p))           // what it holds before that
 
+// An inline function that other files call: the old compiler kept a copy in the file that has "#pragma implementation".
+#define KEPT
+
 #define LESSER(a, b) ((a) <? (b))
 #define GREATER(a, b) ((a) >? (b))
 #define TO_LESSER(a, b) ((a) <?= (b))       // a = LESSER(a, b)
@@ -32,6 +35,15 @@ template <class T> struct FilePointer {
 #define FILE_POINTER(T) FilePointer<T>
 template <class T> inline void FILE_RELOCATE(FilePointer<T> &p, const void *base) { p.at += (unsigned int)((const char *)base - gameMemory); }
 template <class T> inline int FILE_OFFSET(const FilePointer<T> &p) { return p.at; }
+
+#define KEPT __attribute__((used))
+
+// The arguments of a function with `...`, handed on as an address
+#if defined(__x86_64__) && !defined(_WIN32)
+#define VA_LIST_OF(p) (*(va_list *)(p))
+#else
+#define VA_LIST_OF(p) (*(va_list *)&(p))
+#endif
 
 #define LESSER(a, b) __extension__({ __typeof__((a) + (b)) x_ = (a), y_ = (b); x_ < y_ ? x_ : y_; })
 #define GREATER(a, b) __extension__({ __typeof__((a) + (b)) x_ = (a), y_ = (b); x_ > y_ ? x_ : y_; })

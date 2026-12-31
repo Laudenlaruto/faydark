@@ -7,54 +7,54 @@
   },
   "running": {
     "functions": 199,
-    "text": "engine math, same answers as the PS2"
+    "text": "engine math; and items are made like on the PS2: 24,000 compared, none different"
   },
   "steps": [
     {
-      "title": "Shift test",
+      "title": "One program",
       "state": "done",
-      "text": "the game plays normally with everything at other addresses"
+      "text": "all of the game's code links on the Mac; 46 names of the PS2's system still have a stand-in that says so when it is called"
     },
     {
-      "title": "PC compile check",
+      "title": "Items",
       "state": "done",
-      "text": "93 % of the files compile in 64-bit with simple fixes"
+      "text": "the same random numbers give the same items, prices and damage as the PS2's own instructions"
     },
     {
-      "title": "Engine math",
-      "state": "done",
-      "text": "199 functions run on the Mac and give the PS2's answers"
+      "title": "Memory and files",
+      "state": "next",
+      "text": "the game's heap, and its files read from the disc image"
     },
     {
-      "title": "Shared classes",
-      "state": "done",
-      "text": "extra definitions of a class: 3,988 before, 421 now, nearly all in the online service and in files only the old compiler needs"
+      "title": "Load a level",
+      "state": "later",
+      "text": "world, objects and scripts of the first level, compared with the PS2"
     },
     {
-      "title": "Data tables",
-      "state": "done",
-      "text": "531 tables read from the player's own game file; turned back into the PS2's form, every byte is the same"
+      "title": "Scripts",
+      "state": "later",
+      "text": "the level's scripts run and call the game"
     },
     {
-      "title": "64-bit cleanup",
-      "state": "done",
-      "text": "all 1,941 files of game and engine compile on the Mac; 152 places compile but still need the PS2's hardware or its memory; the online service is left for its own stage"
+      "title": "Monsters and combat",
+      "state": "later",
+      "text": "a level runs by itself, step by step like on the PS2"
     }
   ],
   "stages": [
     {
       "title": "Foundation",
-      "state": "now",
+      "state": "done",
       "text": "one definition per class, 64-bit cleanup, data tables"
     },
     {
       "title": "Game without a picture",
-      "state": "next",
+      "state": "now",
       "text": "levels, scripts, items, monsters and combat, compared with the PS2"
     },
     {
       "title": "First picture",
-      "state": "later",
+      "state": "next",
       "text": "window, controller, models, textures: walk around the first level"
     },
     {

@@ -4992,3 +4992,11 @@ pointers in structures from files FILE_POINTER (src/ptrint.h). The PS2's code is
 Compiling is not running. 152 marks "PC64:" say where code needs the PS2's hardware or memory. Known besides: gameMemory is not defined yet, and player[], dataBlock, the item tables, picBuffer,
 drawRecords and worldAnimation have to lie in that block; usprintf takes texts through floats in 29 calls; dtorstub2 and dtorstub3 destroy members at the PS2's places; MTObjDef needs a converted
 table. A link would lack 534 names, most of them the PS2's system functions and the online service.
+
+## 2026-12-31: the first game logic on a Mac
+
+pc/link.py builds one program with all of the game's code; 46 names of the PS2's system still have a stand-in. pc/itemtest makes items with it and with the retail instructions in pc/ee from the same
+random numbers: 24,000 requests (random, named, by level, potions) in eight runs, no field different, a mistake made on purpose noticed.
+
+The old compiler cuts decimal constants off instead of rounding them: of the constants in src/main where that matters 324 are in the executable cut off, none rounded; doubles too. pc/cc.py puts the
+original's values in before today's compiler sees them. With it 161 of the 199 math functions are identical in every bit (154 before).

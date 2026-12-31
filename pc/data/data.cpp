@@ -5,11 +5,14 @@
 #include <cstdio>
 #include <cstring>
 #include <map>
-#include <memory>
 
 // The variables themselves. Their types are the game's business; here they are room, under the name the compiler looks for.
 #ifdef __APPLE__
 #define PREFIX "_"
+// Where the game gives a variable's name itself (asm("...")), this compiler puts nothing in front of it: both names mean the same place.
+#define GIVEN(name) __asm__(".globl \"" name "\"\n.set \"" name "\", \"_" name "\"");
+#include "tables.inc"
+#undef GIVEN
 #else
 #define PREFIX ""
 #endif
@@ -77,7 +80,10 @@ struct Part {
     std::vector<unsigned char> bytes;           // with the zeros behind the file's part
 };
 std::vector<Part> parts;
-std::map<uint32_t, std::unique_ptr<char[]>> strings;
+// Part of the program like everything else here, so that the game's 4-byte pointers reach it (see gameMemory in ../platform)
+char stringMemory[0x80000];
+uint32_t stringsUsed;
+std::map<uint32_t, char *> strings;
 std::map<const void *, uint32_t> origin;        // of strings and functions, for check()
 
 const unsigned char *original(uint32_t address, uint32_t size)
@@ -118,11 +124,16 @@ char *string(uint32_t address)
         }
         if (!n)
             return nullptr;
-        s.reset(new char[n]);
-        memcpy(s.get(), original(address, n), n);
-        origin[s.get()] = address;
+        if (n > sizeof stringMemory - stringsUsed) {
+            problems.push_back("stringMemory is too small");
+            return nullptr;
+        }
+        s = stringMemory + stringsUsed;
+        stringsUsed += (n + 7) & ~7u;
+        memcpy(s, original(address, n), n);
+        origin[s] = address;
     }
-    return s.get();
+    return s;
 }
 
 void *pointer(uint32_t w, const Table &t, uint32_t element, uint32_t place)
@@ -199,6 +210,7 @@ bool load(const char *executable)
 {
     problems.clear();
     strings.clear();
+    stringsUsed = 0;
     origin.clear();
     functionsWithoutCode = 0;
     if (!read(executable))

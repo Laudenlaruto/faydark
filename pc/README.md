@@ -5,6 +5,8 @@ The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start
 - `ee/`: a small interpreter of the PS2's processor. It runs single functions of the retail executable, as the reference for our own build of them.
 - `mathtest/`: the engine's math (`src/engine/vi{matrix,quat,vect,bbox,plane}*.cpp`, 199 functions) built for this machine and compared with the reference on random input.
 - `engine/`: what replaces the PS2's assembly.
+- `platform/`: what stands between the game and this machine: the start of the game's memory, small library functions, the PS2's way of calculating, a report when the program crashes.
+- `itemtest/`: items made by the game's code here and by the PS2's own instructions in `ee/`, from the same random numbers; every field must be the same.
 - `data/`: the game's own data (item tables, resource lists, texts...), read from the player's copy of the executable when the port starts. The project holds only
   the description: `gen.py` (runs where the PS2 build runs) compiles every source file with debug information, takes the type of each variable that no C file defines, and writes its
   name, address and layout into `tables.inc`. `data.cpp` defines those variables, fills them, and turns the 4-byte addresses in them into pointers. `gen.py` also lists what does
@@ -31,6 +33,21 @@ Addresses in 64 bits (`src/ptrint.h`; on the PS2 all of it is `int`, a plain poi
 - `ptrint`, `uptrint`: a number that can hold an address. A position in a `VIList` is one, and so are the values of messages and calls that carry a pointer.
 - `FILE_POINTER(T)`: a pointer inside a structure that comes from a file or goes into one. It stays four bytes, counted from the start of the game's memory, so the structure keeps its layout.
 - `// PC64:` marks a place that compiles but does not work here yet, with the reason. `grep -rn "PC64:" src` is the list.
+
+```bash
+pc/link.py itemtest pc/itemtest/main.cpp pc/itemtest/item_game.cpp   # a program with all of the game's code in it; only what changed is compiled
+build/pc/itemtest iso/SLUS_205.65 1000 0 show                        # how many items, which run, print some
+```
+
+`link.py` gives every name that nothing provides yet a stand-in that ends the program and says which function was called (`build/pc/NAME.missing` lists them).
+
+Numbers. Three things have to be as on the PS2, or prices and chances differ in the last digit and everything after them:
+
+- the constants: the old compiler cut them off, today's round (`cc.py` puts the original's values in, every program of the port is compiled with it);
+- the calculations: cut off as well, `PS2Numbers` in `platform/platform.h` switches the processor to that;
+- the C library's math: the original's own newlib, as `ps2_powf` and so on.
+
+Still different: divisions. The reference rounds them to nearest as PCSX2 does; this machine cuts them off with everything else. `powf` differs in the last bit in 1 % of calls for that reason.
 
 Rules:
 

@@ -111,7 +111,7 @@ void MummyKing::setState(int newState)
 }
 
 // Starts its particle system and waits 60 frames.
-inline DustDevil::DustDevil(Point3 pos) : GameObject(pos, 0, 0)
+KEPT inline DustDevil::DustDevil(Point3 pos) : GameObject(pos, 0, 0)
 {
     flags |= 9;
     particles = P_CreateParticleSystem();

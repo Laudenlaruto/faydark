@@ -92,7 +92,11 @@ extern "C" int amx_Exec(__amx *amx, int *result, int index, int count, va_list p
         cip = (int *)(code + entry->value);
     }
     stk -= count * sizeof(int);
+#ifdef FAYDARK_PC
+    va_list *next = &VA_LIST_OF(params);
+#else
     va_list *next = &params;    // retail keeps the list in memory (0x00135E1C, 0x00135F28, 0x00135F4C)
+#endif
     for (i = 0; i < count; i++)
         *(int *)(data + stk + i * sizeof(int)) = va_arg(*next, int);
     PUSH(count * sizeof(int));

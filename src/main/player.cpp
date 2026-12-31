@@ -2269,7 +2269,7 @@ void playerRaisePlayer(int p, Point3 at)
 {
     if (netPlayerIsLocal(p))
         gameNetKick(1);
-    delete player[p].creature;
+    delete (Creature *)player[p].creature;
     Player *np = (Player *)blockAlloc(sizeof(Player));
     if (np)
         new (np) Player(objectFindEmptySpot(at, 0x60, 0x18, 0), syncRand(), p, 0);
