@@ -33,7 +33,11 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 WORK = ROOT / "build" / "pcdata"
 RETAIL, BUILT = ROOT / "iso" / "SLUS_205.65", ROOT / "build" / "SLUS_205.65.elf"
 # marks of the linker and of code, no variables
-MARKS = {"_srsctorsstart", "_srsctorsend", "VIRInit", "VIBbInit", "VIRFan", "VIBbRender", "VIRMaterial", "VIRStrip", "VIRStrip2", "VIRStrip3", "VIRStrip4", "VIRStrip5", "VIRStrip6", "_gp", "_start", "_srsstart", "_srsend", "_end", "_fbss", "_edata", "_ftext", "_etext", "_fdata", "__dso_handle", "_stack", "_stack_size", "_heap_size"}
+# the programs of the vector units: data.cpp takes them whole
+PROGRAMS = {"loadVU0Program", "loadVU1Program", "vu1floorstart", "vu1floorend", "vu1mapend", "vu1swooshend"}
+# needed by constructors that run before the tables are filled: data.cpp has them with their values
+EARLY = {"lifeTimes"}
+MARKS = PROGRAMS | EARLY | {"_srsctorsstart", "_srsctorsend", "VIRInit", "VIBbInit", "VIRFan", "VIBbRender", "VIRMaterial", "VIRStrip", "VIRStrip2", "VIRStrip3", "VIRStrip4", "VIRStrip5", "VIRStrip6", "_gp", "_start", "_srsstart", "_srsend", "_end", "_fbss", "_edata", "_ftext", "_etext", "_fdata", "__dso_handle", "_stack", "_stack_size", "_heap_size"}
 # the C and C++ library's own (every machine brings its own), and the data of the original's login, which the port does not have
 LIBRARY = {"_impure_ptr", "_ctype_", "cerr", "auth_dat", "kdm_rpccall_end"}
 # variables that need more room than their type says: src/main/mem.cpp makes the blocks for the game's objects twice as large

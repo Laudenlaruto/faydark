@@ -274,6 +274,14 @@ void Chain::vif1(uint32_t tag, bool tte)
     if (!waiting.empty()) note(unknown, text("VIF1: a chain ends within the data of code 0x%02X", waiting[0] >> 24 & 0x7F), tag);
 }
 
+std::vector<uint32_t> Chain::flat(uint32_t tag, bool tte)
+{
+    std::vector<uint32_t> all;
+    auto add = [&](const uint8_t *p, size_t count) { all.resize(all.size() + count), memcpy(&all[all.size() - count], p, count * 4); };
+    follow(*this, tag, [&](uint32_t, const uint8_t *p) { if (tte) add(p, 2); }, [&](uint32_t, const uint8_t *p, uint32_t size) { add(p, size_t(size) * 4); });
+    return all;
+}
+
 void Chain::finish()
 {
     if (started == -2) return;

@@ -69,7 +69,7 @@ static inline unsigned unpackCode(int addr, int num, int vn, int vl, int usn)
 static inline void setRef(Packet &pk, void *data, int size)
 {
     pk.tag = pk.cur;
-    *(unsigned long *)pk.tag = ((long)(ptrint)data << 32) | size | 0x30000000;     // PC64: a DMA tag has room for 32 bits of address
+    *(unsigned long *)pk.tag = ((long)DMA_ADDRESS(data) << 32) | size | 0x30000000; 
 }
 static inline void setCodes(Packet &pk, unsigned a, unsigned b)
 {
@@ -108,7 +108,7 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
         return;
     float mx, my, py, px;
     int i;
-    int start = *(volatile int *)0x10000000;     // PC64: the EE's timer 0
+    int start = *(volatile int *)DEVICE(0x10000000);     // PC64: the EE's timer 0
     float half = (int)clipX;
     int left = (int)(x - half) + 320;
     int top = (int)y - (int)clipY + 220;
@@ -346,6 +346,6 @@ void map::draw(_worldHeader *world, float x, float y, float scale, float clipX, 
         glistp = (unsigned long long *)pk.end();
         drawAddToList(list, 5, world->mapTexture, 0, 0);
     }
-    mapaccu += *(volatile int *)0x10000000 - start;
+    mapaccu += *(volatile int *)DEVICE(0x10000000) - start;
     mapaccucount++;
 }

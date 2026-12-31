@@ -56,13 +56,39 @@ extern LevelInfo levelInfo[] asm("list.1073");
 
 extern "C" const char *levelInTable(int number) { return levelInfo[number].name; }
 
-extern "C" void startGame()
+void drawInit();
+void initVIF();
+void initSupersample();
+struct sceDmaChan;
+extern "C" sceDmaChan *sceDmaGetChan(int);
+extern sceDmaChan *dmaVif0_00486A40, *dmaVif1_00486A44, *dmaGif_00486A3C;
+extern int engineDrawBufferStartAddress, displayBuffer1StartAddress, displayBuffer2StartAddress, engineEnvTexAddress, engineShadowTexAddress, textureBufferStartAddress_00486A34;
+
+extern "C" void startGame(int draws)
 {
     memInit(gameHeap, gameHeapSize);
     cdInit();
     emathInit();
     textureAllocateCacheBuffer();
-    textureInit(0x200000, 0x200000);
+    int place = 0x200000;
+    if (draws) {
+        // as engineInit() shares the graphics memory out: the frame, twice what is shown, the reflections, the shadows, then textures
+        engineDrawBufferStartAddress = 0;
+        displayBuffer1StartAddress = 1280 * 448 * 4;
+        displayBuffer2StartAddress = displayBuffer1StartAddress + 640 * 224 * 4;
+        engineEnvTexAddress = displayBuffer2StartAddress + 640 * 224 * 4;
+        engineShadowTexAddress = engineEnvTexAddress + 0x10000;
+        place = textureBufferStartAddress_00486A34 = engineShadowTexAddress + 0x1000;
+    }
+    textureInit(place, 0x400000 - place);
+    if (draws) {
+        dmaVif0_00486A40 = sceDmaGetChan(0);
+        dmaVif1_00486A44 = sceDmaGetChan(1);
+        dmaGif_00486A3C = sceDmaGetChan(2);
+        drawInit();
+        initVIF();
+        initSupersample();
+    }
     blockAllocInit();
     listInit();
     soundInit(1.0f);

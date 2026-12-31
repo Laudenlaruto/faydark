@@ -190,7 +190,7 @@ int item::getArmorType(itemTableEntry *e)
 // A glowing halo for enchanted items, brighter with the level; none below level 1.
 void item::setupHalo(description *d, float size)
 {
-    static HaloDef halos[2];
+    static HaloDef halos[2] = {{{10, 10, 68, 64}, 200.0f}, {{60, 60, 68, 72}, 100.0f}};
     short level = enchantLevel(d);
     float glow;
 

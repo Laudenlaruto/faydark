@@ -1,37 +1,18 @@
 // A new game in a level, played for some frames by the game's code here and by the PS2's own instructions (pc/ee), with the same controller. After every frame all objects, the
 // player's record and both generators of random numbers are compared; it stops at the first difference.
 //   playtest <image> <level> [frames] [random number]        LIST=1 prints the creatures after the last frame, STILL=1 leaves the controller alone, FIGHT=1 puts the player in front of an enemy every 150 frames, MISTAKE=n spoils frame n
+#include "compare.h"
 #include "playtest.h"
 #include "../data/data.h"
 #include "../data/functions.h"
 #include "../platform/disc.h"
 #include "../platform/platform.h"
-#include "../reference/fields.h"
 #include "../reference/original.h"
 
-#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
-#include <vector>
-
-static std::vector<std::string> here;
-static std::vector<const void *> objects;
-static std::vector<std::string> kinds;
-
-static std::string creatureLine(const CreatureSeen &c)
-{
-    char t[400];
-    uint32_t w[2];
-    memcpy(w, &c.hitPoints, 8);
-    int n = snprintf(t, sizeof t, " hp %08x damage %08x state %d timer %d", w[0], w[1], c.state, c.stateTimer);
-    for (int i = 0; i < c.slots && i < 8; i++) {
-        memcpy(w, &c.position[i], 4), memcpy(w + 1, &c.weight[i], 4);
-        n += snprintf(t + n, sizeof t - size_t(n), " [%08x %08x]", w[0], w[1]);
-    }
-    return t;
-}
 
 // What the player does: stands, walks some way, hits, in turns that depend on the random number.
 static PadBytes controller(unsigned frame, unsigned random)
@@ -89,18 +70,13 @@ int main(int argc, char **argv)
     };
     ps2.start();
     ps2.newGame(level, race, random);
-    const uint32_t PAD = 0x1E21300, LIST = Original::LIST;
+    const uint32_t PAD = 0x3E21300, LIST = Original::LIST;
     if (failed("at the start"))
         return 1;
 
-    Fields fields;
-    if (!fields.load("build/pc/layout.txt"))
+    Comparison compare(ps2, argv[2]);
+    if (!compare.fields.load("build/pc/layout.txt"))
         return printf("build/pc/layout.txt is missing (pc/reference/layout.py)\n"), 1;
-    std::map<std::string, int> unknown;
-    int creatures = 0;
-    std::map<uint32_t, float> health;                           // of the creatures, by where they are on the PS2: what happened, to see that the test tests something
-    int hits = 0, deaths = 0, playerHits = 0, made = 0;
-    size_t before = 0;
     for (unsigned frame = 0; frame <= frames; frame++) {
         if (frame) {                            // frame 0: what the start has made
             PadBytes pad = controller(frame, random);
@@ -113,11 +89,7 @@ int main(int argc, char **argv)
                     movePlayer(&spot);
             }
             if (go) {
-                const uint32_t record = ps2.need("player"), me = ee.at<uint32_t>(record + 0x5570);
-                ee.at<float>(me + 0x10) = spot.x, ee.at<float>(me + 0x14) = spot.y, ee.at<float>(me + 0x18) = spot.z;
-                ee.at<short>(me + 0x38) = spot.heading;
-                ee.at<float>(record + 0xAC) = spot.hp;
-                ps2.call("objectUpdateInGrid__FP10GameObject", {me});
+                ps2.movePlayer(spot.x, spot.y, spot.z, spot.hp, spot.heading);
             }
             {
                 PS2Numbers numbers;
@@ -135,95 +107,17 @@ int main(int argc, char **argv)
             if (failed(when))
                 return 1;
         }
-        here.clear(), objects.clear(), kinds.clear();
-        visitObjects([](const ObjectSeen *o) {
-            std::string s = objectLine(o->type, o->name ? o->name : "-", o->pos, o->radius, o->height, o->flags, o->heading, o->seed, o->c28, o->c29);
-            CreatureSeen c;
-            if (seeCreature(o->object, &c))
-                s += creatureLine(c);
-            for (char **t = o->tags; t && *t; t++)
-                s += std::string(" |") + *t;
-            here.push_back(s);
-            objects.push_back(o->object);
-            kinds.push_back(o->type);
-        });
-        std::vector<std::string> there;
-        const std::vector<uint32_t> places = ps2.objects();
-        creatures = 0;
-        for (uint32_t o : places) {
-            std::string s = ps2.line(o);
-            if (ee.at<int>(o + 0xC) & 0x20) {
-                CreatureSeen c;
-                c.hitPoints = ee.at<float>(o + 0x230), c.damageTaken = ee.at<float>(o + 0xC0), c.state = ee.at<short>(o + 0x23C), c.stateTimer = ee.at<short>(o + 0x31A), c.slots = ee.at<char>(o + 0x124);
-                for (int i = 0; i < c.slots && i < 8; i++)
-                    c.position[i] = ee.at<float>(o + 0x128 + 0x20 * uint32_t(i) + 0x18), c.weight[i] = ee.at<float>(o + 0x128 + 0x20 * uint32_t(i) + 8);
-                s.insert(std::min(s.find(" |"), s.size()), creatureLine(c));
-                creatures++;
-                auto old = health.find(o);
-                if (old != health.end() && c.hitPoints < old->second) {
-                    (ee.at<int>(o + 0xC) & 0x40 ? playerHits : hits)++;
-                    deaths += c.hitPoints <= 0 && old->second > 0;
-                }
-                health[o] = c.hitPoints;
-            }
-            there.push_back(s);
-        }
-        if (getenv("MISTAKE") && unsigned(atoi(getenv("MISTAKE"))) == frame && !here.empty())
-            here[here.size() / 2].back() ^= 1;
-        made += frame && there.size() > before ? int(there.size() - before) : 0;
-        before = there.size();
-        int different = 0;
-        auto differ = [&](const std::string &what) {
-            if (different++ < (getenv("ALL") ? 1000 : 3))
-                printf("  %s frame %u: %s\n", argv[2], frame, what.c_str());
-        };
-        for (size_t k = 0; k < std::max(here.size(), there.size()); k++) {
-            std::string x = k < here.size() ? here[k] : "nothing", y = k < there.size() ? there[k] : "nothing";
-            if (x != y)
-                differ("object " + std::to_string(k) + "\n    here    " + x.substr(0, 420) + "\n    the PS2 " + y.substr(0, 420));
-            else if (k < places.size())             // the same at first sight: then everything in it
-                if (!fields.compare(kinds[k], objects[k], ee, places[k], [&](const std::string &m) { differ("object " + std::to_string(k) + ", " + here[k].substr(0, here[k].find(" at ")) + ", " + m); }))
-                    unknown[kinds[k]]++;
-        }
-        int size = 0;
-        const unsigned char *record = playerRecord(&size);
-        for (int k = 0; k + 4 <= size; k += 4) {
-            uint32_t x, y = ee.at<uint32_t>(ps2.need("player") + uint32_t(k));
-            memcpy(&x, record + k, 4);
-            // Items (3 pages of 64, 0x48 bytes each): of a free attribute only the type -1 is set, and of the others nothing says how many of the three values are in use; the rest is
-            // what happened to lie on the stack.
-            if (const int in = (k - 0x148) % 0x1208 % 0x48; k >= 0x148 && k < 0x148 + 3 * 0x1208 && (k - 0x148) % 0x1208 < 0x1200 && (in == 4 || in == 0x20) && (x & 0xFFFF) == (y & 0xFFFF))
-                continue;                       // the gaps behind the quantity and behind prefix and suffix
-            if (const int page = (k - 0x148) / 0x1208, in = (k - 0x148) % 0x1208 % 0x48; k >= 0x148 && page < 3 && (k - 0x148) % 0x1208 < 0x1200 && in >= 0x24) {
-                if ((in - 0x24) % 8 == 4 || in == 0x44)                 // 0x44: nobody uses it
-                    continue;
-                if ((x & 0xFFFF) == 0xFFFF && (y & 0xFFFF) == 0xFFFF)
-                    continue;
-            }
-            if (x == y || (x && y >= 0x100000 && y < 0x2000000 && !(y & 3) && x >= 0x100000))       // two addresses
-                continue;
-            char t[80];
-            snprintf(t, sizeof t, "player+%#x: %08x, the PS2 %08x", k, x, y);
-            differ(t);
-        }
-        unsigned a, b;
-        randomStates(&a, &b);
-        if (a != word("eRandState") || b != word("syncRandState")) {
-            char t[120];
-            snprintf(t, sizeof t, "random numbers %08x %08x, the PS2 %08x %08x", a, b, word("eRandState"), word("syncRandState"));
-            differ(t);
-        }
-        if (different) {
-            printf("%-12s different in frame %u: %d places of %zu objects\n", argv[2], frame, different, there.size());
+        if (const int different = compare.differences(frame)) {
+            printf("%-12s different in frame %u: %d places of %zu objects\n", argv[2], frame, different, compare.here.size());
             return 1;
         }
     }
     if (getenv("LIST"))
-        for (const std::string &s : here)
+        for (const std::string &s : compare.here)
             if (s.find(" hp ") != std::string::npos)
                 printf("  %s\n", s.c_str());
-    for (auto &[kind, n] : unknown)
+    for (auto &[kind, n] : compare.unknown)
         printf("  %s is not in the list of members\n", kind.c_str());
-    printf("%-12s %4u frames, %4zu objects, %3d creatures, %3d hits, %2d deaths, %2d on the player, %3d new objects, %5.1f million members: the same\n", argv[2], frames, here.size(), creatures, hits, deaths, playerHits, made, double(fields.compared()) / 1e6);
+    printf("%-12s %4u frames, %4zu objects, %3d creatures, %3d hits, %2d deaths, %2d on the player, %3d new objects, %5.1f million members: the same\n", argv[2], frames, compare.here.size(), compare.creatures, compare.hits, compare.deaths, compare.playerHits, compare.made, double(compare.fields.compared()) / 1e6);
     return 0;
 }

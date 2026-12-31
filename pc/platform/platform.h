@@ -1,5 +1,7 @@
 // What stands between the game and this machine.
 #pragma once
+#include <cstdint>
+intptr_t devicePlace(unsigned int address);      // where a place of the PS2's hardware is here (device.cpp)
 
 // A function of the PS2 that has no counterpart here yet was called. Says which one, and ends the program. (link.py makes one of these for every missing name.)
 extern "C" [[noreturn]] void missingFunction(const char *name);

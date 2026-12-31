@@ -14,6 +14,13 @@ typedef unsigned int uptrint;
 // An inline function that other files call: the old compiler kept a copy in the file that has "#pragma implementation".
 #define KEPT
 
+// A place of the hardware: a device's register, the scratchpad, the memory of a vector unit. And an address as the DMA wants it.
+#define DEVICE(address) (address)
+
+// Fires and torches flicker by a number that is made of their own address.
+#define ADDRESS_SEED(p) (int)p
+#define DMA_ADDRESS(p) (ptrint)p
+
 #define LESSER(a, b) ((a) <? (b))
 #define GREATER(a, b) ((a) >? (b))
 #define TO_LESSER(a, b) ((a) <?= (b))       // a = LESSER(a, b)
@@ -37,6 +44,13 @@ template <class T> inline void FILE_RELOCATE(FilePointer<T> &p, const void *base
 template <class T> inline int FILE_OFFSET(const FilePointer<T> &p) { return p.at; }
 
 #define KEPT __attribute__((used))
+
+// Memory of the game's instead of the hardware (pc/platform/device.cpp); what is written there is for the renderer. The DMA's addresses are distances like FilePointer's.
+ptrint devicePlace(unsigned int address);
+#define DEVICE(address) devicePlace(address)
+int addressSeed(const void *p);
+#define ADDRESS_SEED(p) addressSeed(p)
+#define DMA_ADDRESS(p) (long)(unsigned int)((char *)(p) - gameMemory)
 
 // The arguments of a function with `...`, handed on as an address
 #if defined(__x86_64__) && !defined(_WIN32)

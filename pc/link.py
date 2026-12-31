@@ -17,7 +17,8 @@ import cc  # noqa: E402
 import check  # noqa: E402
 
 ROOT = check.ROOT
-OUT = ROOT / "build" / "pc"
+CHECKED = "SANITIZE" in os.environ       # with checks of every access to memory, in a folder of its own: SANITIZE=address
+OUT = ROOT / "build" / ("pc-" + os.environ["SANITIZE"] if CHECKED else "pc")
 GAME = ["-DFAYDARK_PC", "-O1", "-g", "-fno-builtin", "-ffp-contract=off", "-fno-strict-aliasing", "-fwritable-strings", "-fwrapv", "-Wno-everything"]
 # marks and data of the PS2's program that only code for its hardware reads
 # Stand-in classes that make the old compiler write a destructor or a type's name where the PS2 executable has them. Here the real classes bring their own, and the
@@ -58,7 +59,7 @@ def compile_one(job):
     f, args = job
     game = not f.startswith("pc/") or f.endswith("_game.cpp")
     obj = OUT / "obj" / (f.replace("/", "__") + ".o")
-    command = [*args, "-MMD", "-MF", str(obj.with_suffix(".d")), "-c", f, "-o", str(obj)]
+    command = [*args, *(["-fsanitize=" + os.environ["SANITIZE"], "-fno-sanitize-recover=all"] if CHECKED else []), "-MMD", "-MF", str(obj.with_suffix(".d")), "-c", f, "-o", str(obj)]
     if fresh(obj, game, " ".join(command)):
         return obj, False, ""
     if game:                            # with the original's constants
@@ -83,7 +84,7 @@ def main():
     math.append(f"{N9}/libc/stdlib/qsort.c")
     jobs = [(f, ["clang", *MATH, f"-I{os.path.dirname(os.path.dirname(f))}/common", *renamed, "-Dqsort=ps2_qsort"]) for f in math]
     jobs += [(f, [*(["clang++", "-std=gnu++98"] if f.endswith(".cpp") else ["clang", "-std=gnu89"]), *GAME, *plain, *check.flags(f), "-I" + os.path.dirname(f)]) for f in game]
-    parts = [str(p.relative_to(ROOT)) for d in ("platform", "ee") for p in sorted((ROOT / "pc" / d).glob("*.cpp"))] + ["pc/data/data.cpp", "pc/data/functions.cpp", *own]
+    parts = [str(p.relative_to(ROOT)) for d in ("platform", "ee") for p in sorted((ROOT / "pc" / d).glob("*.cpp"))] + ["pc/data/data.cpp", "pc/data/functions.cpp", *own, "pc/platform/constructors/first.cpp", "pc/platform/constructors/last.cpp"]
     # a test's own files that see the game's headers end in _game.cpp and are compiled like the game
     jobs += [(f, ["clang++", "-std=gnu++98", *GAME, *plain, "-I."]) if f.endswith("_game.cpp") else (f, ["clang++", "-std=c++20", "-O2", "-g", "-Wall", "-fwrapv", "-I."]) for f in parts]
     with ThreadPoolExecutor(os.cpu_count()) as pool:
@@ -101,7 +102,8 @@ def main():
     stubs = OUT / (name + "_missing.s")
     stubs.write_text("")
     mine = [str(o) for o in objects[len(math) + len(game):]]
-    link = ["clang++", *mine, str(library), str(stubs), "-lz", "-o", str(OUT / name), "-Wl,-dead_strip"]
+    *mine, first, last = mine            # the constructors run in this order
+    link = ["clang++", first, *mine, str(library), str(stubs), last, "-lz", "-o", str(OUT / name), "-Wl,-dead_strip", *(["-fsanitize=" + os.environ["SANITIZE"]] if CHECKED else [])]
     r = subprocess.run(link, capture_output=True, text=True)
     missing = re.findall(r'(?m)^  "(.+)", referenced from:', subprocess.run([*link, "-Wl,-no_warn_duplicate_libraries"], capture_output=True, text=True,
                                                                             env={**os.environ, "LD_NO_DEMANGLE": "1"}).stderr) if r.returncode else []
@@ -134,7 +136,7 @@ def main():
         (OUT / (name + ".missing")).write_text("\n".join(names) + "\n")
     else:
         (OUT / (name + ".missing")).write_text("")
-    print(f"build/pc/{name}: {built} of {len(jobs)} files compiled, {len(names) if missing else 0} names have a stand-in, {(OUT / name).stat().st_size >> 20} MB")
+    print(f"{OUT.relative_to(ROOT)}/{name}: {built} of {len(jobs)} files compiled, {len(names) if missing else 0} names have a stand-in, {(OUT / name).stat().st_size >> 20} MB")
 
 
 if __name__ == "__main__":

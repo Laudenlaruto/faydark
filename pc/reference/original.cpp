@@ -9,7 +9,7 @@
 #include <initializer_list>
 #include <utility>
 
-static const uint32_t HEAP = 0x900000, HEAP_SIZE = 0x1500000, TEXT = 0x1E20000;       // free memory of the PS2
+static const uint32_t HEAP = 0x900000, HEAP_SIZE = 0x16B0000, TEXT = 0x3E20000;       // free memory of the PS2
 
 // The numbers as bits: in decimal they would depend on how this machine rounds at the moment.
 std::string objectLine(const char *type, const char *name, const float *pos, float radius, float height, int flags, short heading, unsigned seed, int c28, int c29)
@@ -29,8 +29,6 @@ int sceCdReadDvdDualInfo(int *dual, unsigned *second);
 int sceCdLayerSearchFile(void *file, const char *name, int layer);
 int sceCdRead(unsigned sector, unsigned count, void *to, void *);
 int sceCdGetError();
-int sceCdStStart(unsigned sector, void *);
-int sceCdStRead(unsigned count, unsigned *to, unsigned, unsigned *error);
 }
 
 uint32_t Original::need(const char *name) const
@@ -79,7 +77,7 @@ Original::Original(const char *elf) : ee(elf)
         ee.instead(n, [](EE &e) { e.r[2].lo = 1; });
     ee.instead("sceSifDmaStat", [](EE &e) { e.r[2].lo = uint64_t(-1); });
     ee.instead("sceSifBindRpc", [](EE &e) { e.at<int>(uint32_t(e.r[4].lo) + 0x24) = 1, e.r[2].lo = 0; });
-    ee.instead("sceDmaGetChan", [](EE &e) { e.r[2].lo = 0x1E10000 + 0x100 * (e.r[4].lo & 15); });
+    ee.instead("sceDmaGetChan", [](EE &e) { e.r[2].lo = 0x3E10000 + 0x100 * (e.r[4].lo & 15); });
         ee.instead("CreateSema", [this](EE &e) { e.r[2].lo = uint64_t(++semas); });
     ee.instead("CreateThread", [this](EE &e) {
         const uint32_t p = uint32_t(e.r[4].lo);                 // status, entry, stack, its size, ...
@@ -142,7 +140,7 @@ Original::Original(const char *elf) : ee(elf)
     auto take = [this](EE &e, uint32_t size) {
         uint32_t p = library;
         library += (size + 15) & ~15u;
-        if (library > 0x1EC0000)
+        if (library > 0x3EC0000)
             e.error = "the C library took too much memory";
         else
             memset(&e.at<char>(p), 0, size);
@@ -164,8 +162,13 @@ Original::Original(const char *elf) : ee(elf)
     ee.instead("sceCdSync", [](EE &e) { e.r[2].lo = 0; });
     ee.instead("sceCdGetError", [](EE &e) { e.r[2].lo = uint64_t(sceCdGetError()); });
     ee.instead("sceCdStInit", [](EE &e) { e.r[2].lo = 1; });
-    ee.instead("sceCdStStart", [](EE &e) { e.r[2].lo = uint64_t(sceCdStStart(unsigned(e.r[4].lo), nullptr)); });
-    ee.instead("sceCdStRead", [](EE &e) { e.r[2].lo = uint64_t(sceCdStRead(unsigned(e.r[4].lo), &e.at<unsigned>(uint32_t(e.r[5].lo)), 0, &e.at<unsigned>(uint32_t(e.r[7].lo)))); });
+    // a place in the stream of its own: the game here may be reading, too
+    ee.instead("sceCdStStart", [this](EE &e) { stream = unsigned(e.r[4].lo), e.r[2].lo = 1; });
+    ee.instead("sceCdStRead", [this](EE &e) {
+        const unsigned count = unsigned(e.r[4].lo);
+        e.at<unsigned>(uint32_t(e.r[7].lo)) = !disc::read(stream, count, &e.at<char>(uint32_t(e.r[5].lo)));
+        stream += count, e.r[2].lo = count;
+    });
     for (const char *n : {"sceCdStPause", "sceCdStResume", "sceCdStStop"})
         ee.instead(n, [](EE &e) { e.r[2].lo = 1; });
     std::ifstream symbols("config/symbol_addrs.txt");
@@ -193,7 +196,7 @@ void Original::start()
     if (draws) {
         // engineInit() asks for the channels itself
         for (auto [name, channel] : {std::pair<const char *, uint32_t>{"dmaVif0_00486A40", 0}, {"dmaVif1_00486A44", 1}, {"dmaGif_00486A3C", 2}})
-            word(name) = 0x1E10000 + 0x100 * channel;
+            word(name) = 0x3E10000 + 0x100 * channel;
         for (const char *n : {"drawInit__Fv", "initVIF__Fv", "initSupersample__Fv"})
             call(n, {});
     }
@@ -254,13 +257,13 @@ std::string Original::line(uint32_t o)
 
 void Original::newGame(const std::string &level, int race, unsigned random)
 {
-    word("eRandState") = word("syncRandState") = random;
+    word("eRandState") = word("syncRandState") = word("asyncRandState") = random;
     word("nmPlayers") = word("gameDifficulty") = 1;
     call("playerInit__FiiPcScScScScT2", {0, uint64_t(race), text("Tester"), 0, 0, 0, 0, 0});
     word("gamePlayersPresent") = 1;
     auto task = [&](const char *function, int priority, const char *name, int flags) {
         // the names of the tasks are kept: they lie behind one another
-        static uint32_t at = 0x1E21100;
+        static uint32_t at = 0x3E21100;
         strcpy(&ee.at<char>(at), name);
         call("engineAddTask__FPFv_viPci", {need(function), uint64_t(priority), at, uint64_t(flags)});
         at += 32;
@@ -274,8 +277,7 @@ void Original::newGame(const std::string &level, int race, unsigned random)
     task("commProcess__Fv", 124, "commProcess", 0);
     const uint32_t name = need("levelName");
     ee.at<char>(need("coreLoadingScreenRunning")) = 1;
-    if (!draws)
-        word("gstart") = word("glistp") = LIST;
+    word("gstart") = word("glistp") = LIST;
     ee.at<char>(name + 0x51) = ee.at<char>(name + 0xF2) = 0;
     strcpy(&ee.at<char>(name), level.c_str());
     ee.at<signed char>(name + 0x50) = -1;
@@ -291,7 +293,7 @@ void Original::newGame(const std::string &level, int race, unsigned random)
 
 void Original::play(const void *padBytes)
 {
-    const uint32_t PAD = 0x1E21300;
+    const uint32_t PAD = 0x3E21300;
     memcpy(&ee.at<char>(PAD), padBytes, 8);
     if (!draws)
         word("gstart") = word("glistp") = LIST;
@@ -310,4 +312,13 @@ void Original::draw()
     call("texProcessLoad__Fi", {uint64_t(-1)});
     call("picProcess__4itemv", {});
     call("texProcessDecompress__Fv", {});
+}
+
+void Original::movePlayer(float x, float y, float z, float hitPoints, short heading)
+{
+    const uint32_t record = need("player"), me = ee.at<uint32_t>(record + 0x5570);
+    ee.at<float>(me + 0x10) = x, ee.at<float>(me + 0x14) = y, ee.at<float>(me + 0x18) = z;
+    ee.at<short>(me + 0x38) = heading;
+    ee.at<float>(record + 0xAC) = hitPoints;
+    call("objectUpdateInGrid__FP10GameObject", {me});
 }

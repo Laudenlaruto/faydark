@@ -36,7 +36,7 @@ struct EE {
     void instead(const char *function, std::function<void(EE &)> what);
     std::string text(uint32_t a);               // the text at an address
     uint64_t limit = 2000000;   // instructions in one call
-    template <class T> T &at(uint32_t a) { return *(T *)(a >> 28 == 7 || a >> 28 == 1 ? device(a) : mem + (a & 0x1FFFFFF)); }
+    template <class T> T &at(uint32_t a) { return *(T *)(a >> 28 == 7 || a >> 28 == 1 ? device(a) : mem + (a & 0x3FFFFFF)); }
     // A second thread: it runs from `start` when it is woken, until it sleeps (the functions of the system for that have to be hooked, see reference/original.cpp)
     struct Thread {
         Reg r[32];

@@ -484,6 +484,7 @@ void vertex(Gs &g, uint64_t xyz, bool withFog, bool kick)
     else if (type == 6) g.sprites++;
     else if (type) g.lines++;
     if (g.primitive) g.primitive(q, need);
+    if (!g.draws) return;
     Draw d(g, mode);
     if (need == 3) d.triangle(q[0], q[1], q[2]);
     else if (type == 6) {

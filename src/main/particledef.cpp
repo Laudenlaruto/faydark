@@ -1281,7 +1281,7 @@ void endLightning(void *b);
 static inline void setRef(Packet &pk, void *data, int size)
 {
     pk.tag = pk.cur;
-    *(unsigned long *)pk.tag = ((long)(ptrint)data << 32) | size | 0x30000000;     // PC64: a DMA tag has room for 32 bits of address
+    *(unsigned long *)pk.tag = ((long)DMA_ADDRESS(data) << 32) | size | 0x30000000; 
 }
 static inline void setCodes(Packet &pk, unsigned a, unsigned b)
 {
@@ -1935,7 +1935,19 @@ void P_DrawParticles(Matrix34 *camera)
     pk.put(0);
     pk.put(0);
     pk.closeCnt();
-    pk.ref(descList, 128);     // PC64: the VU expects 64 bytes for each, but `self` makes them larger here
+#ifdef FAYDARK_PC
+    // The VU expects 64 bytes for each, but `self`, which it does not read, makes them larger here.
+    static char packed[2][32][0x40] __attribute__((aligned(16)));
+    char (*entries)[0x40] = packed[drawFrameNm & 1];
+    for (int i = 0; i < 32; i++) {
+        memcpy(entries[i], descList[i].b, 0x18);
+        memset(entries[i] + 0x18, 0, 4);
+        memcpy(entries[i] + 0x1C, descList[i].b1C, 0x24);
+    }
+    pk.ref(entries, 128);
+#else
+    pk.ref(descList, 128);
+#endif
     pk.openTag();
     pk.put(0x14000014);
     pk.put(0x10000000);

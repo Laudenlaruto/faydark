@@ -479,7 +479,7 @@ void Savepoint::msg_draw()
         short amb[4] = {v, v, v, 0};
         lightSetAmbientOffset(amb);
     } else {
-        static short offset[4];
+        static short offset[4] = {-0x20, -0x20, -0x20, 0};
         lightSetAmbientOffset(offset);
     }
     Matrix34 mat;

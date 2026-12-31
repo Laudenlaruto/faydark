@@ -166,8 +166,6 @@ TYPE(159, 0x138, 0x1b8, RUN(P, 0x0, 0x0, 0x0) RUN(P, 0x4, 0x8, 0x0) RUN(N, 0x8, 
 
 // address, type, elements, bytes here, has contents, the compiler's name; PLACE: only reached through a pointer, without a name
 #ifdef TABLE
-TABLE(0x0031b510, 0, 8, 0x8, 1, "loadVU0Program")
-TABLE(0x0031b790, 0, 8, 0x8, 1, "loadVU1Program")
 TABLE(0x0031f540, 1, 106, 0xd40, 1, "_ZN4item10globalItemE")
 TABLE(0x0031fbe0, 2, 733, 0xfbf8, 1, "_ZN4item14namedItemTableE")
 TABLE(0x0032b320, 2, 429, 0x9378, 1, "_ZN4item9itemTableE")
@@ -180,9 +178,6 @@ TABLE(0x00333668, 8, 4, 0xa4, 0, "playerSpecStorage")
 TABLE(0x00333930, 9, 122, 0x7a0, 1, "nativeList")
 TABLE(0x00333d58, 10, 4, 0x60, 1, "region")
 TABLE(0x00333d98, 11, 19, 0x98, 1, "neverSave")
-TABLE(0x00333df0, 0, 64, 0x40, 1, "vu1floorstart")
-TABLE(0x00334120, 0, 64, 0x40, 1, "vu1floorend")
-TABLE(0x00334450, 0, 64, 0x40, 1, "vu1mapend")
 TABLE(0x00334760, 12, 3, 0x18, 1, "_ZN3map6cursorE")
 TABLE(0x00334778, 12, 4, 0x20, 1, "_ZN3map7iconGeoE")
 TABLE(0x00334798, 12, 4, 0x20, 1, "_ZN3map6iconUVE")
@@ -228,7 +223,6 @@ TABLE(0x0037f220, 19, 5, 0xa0, 1, "superMainMenu")
 TABLE(0x0037f270, 19, 5, 0xa0, 1, "raceMainMenu")
 TABLE(0x0037f2c0, 19, 6, 0xc0, 1, "kickMenu")
 TABLE(0x0037f320, 19, 64, 0x800, 1, "warpMenu")
-TABLE(0x0037f720, 14, 4, 0x10, 1, "lifeTimes")
 TABLE(0x0037f930, 14, 10, 0x28, 1, "uvtab.888")
 TABLE(0x0037f960, 20, 1, 0x24, 0, "lightStart")
 TABLE(0x0037f988, 0, 80, 0x50, 0, "engineCurrentLevelName")
@@ -1870,7 +1864,6 @@ TABLE(0x01e8c100, 18, 1, 0x40, 1, "ntsc_legallinebottomTex")
 
 // a second name for the same address
 #ifdef ALIAS
-ALIAS("vu1swooshend", "_ZN3map6cursorE")
 ALIAS("_ZN3map15autoMapBitsSizeE", "_3map$autoMapBitsSize")
 #endif
 

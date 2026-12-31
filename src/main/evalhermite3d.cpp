@@ -741,7 +741,11 @@ extern unsigned int eRandState;
 // 15 entries ramp to 0 so that the table wraps), and the entry is the sum of the octaves weighted by powf(1 << (3 - j), -1).
 void initNoiseTable()
 {
+#ifndef FAYDARK_PC
     float v[4], d[4], w[4];
+#else
+    float v[4] = {}, d[4], w[4];        // the loop below only clears v[0]; on the PS2 the others start with what lies on the stack
+#endif
     for (int i = 0; i < 4; i++) {
         w[i] = powf((float)(1 << (3 - i)), -1.0f);
         v[0] = 0.0f;

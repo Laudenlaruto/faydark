@@ -33,7 +33,7 @@ static std::unordered_map<std::string, uint32_t> names;      // of functions and
 
 EE::EE(const char *elf)
 {
-    mem = (uint8_t *)calloc(1, 0x2000000);
+    mem = (uint8_t *)calloc(1, 0x4000000 + 0x10000);      // the EE's 32 MB, and as much again for what the other processor (IOP) has
     memset(special, 0, sizeof special);
     FILE *fp = fopen(elf, "rb");
     if (!fp) { perror(elf); exit(1); }
@@ -95,7 +95,7 @@ void EE::call(uint32_t start, const uint64_t *ints, int nints, const float *floa
     hi = lo = hi1 = lo1 = 0; cond = false; q = 0; error = 0; vf[0][3] = 1.0f;
     for (int i = 0; i < nints; i++) r[4 + i].lo = ints[i];
     for (int i = 0; i < nfloats; i++) f[12 + i] = floats[i];
-    r[28].lo = 0x4879F0; r[29].lo = 0x1F00000; r[31].lo = 0x10;     // 0x10: back out of the call
+    r[28].lo = 0x4879F0; r[29].lo = 0x3F00000; r[31].lo = 0x10;     // 0x10: back out of the call
     pc = start;
     uint32_t next = pc + 4;
     steps = 0;
@@ -133,7 +133,7 @@ void EE::go(uint32_t &next)
         auto name = [&](uint32_t a) { uint32_t best = 0; std::string n; find("main"); for (auto &[k, v] : names) if (v <= a && v > best && a - v < 0x8000) best = v, n = k; return n; };
         way = name(last) + " < " + name((uint32_t)r[31].lo);
         int n = 0;
-        for (uint32_t s = (uint32_t)r[29].lo & ~7u; s < 0x1F00000 && n < 10; s += 8)
+        for (uint32_t s = (uint32_t)r[29].lo & ~7u; s < 0x3F00000 && n < 10; s += 8)
             if (uint32_t a = at<uint32_t>(s); a > 0x100000 && a < 0x31F438 && !(a & 3) && at<uint32_t>(a - 8) >> 26 == 3)
                 way += " < " + name(a), n++;
         fprintf(stderr, "  %s at %08x: %08x  %s\n", error, last, at<uint32_t>(last), way.c_str());

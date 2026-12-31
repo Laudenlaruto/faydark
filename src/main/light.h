@@ -94,7 +94,7 @@ struct Packet {
     // A REF tag: the DMA reads `size` quadwords from `data`, then goes on here.
     void ref(void *data, long size)
     {
-        ((unsigned long *)cur)[0] = ((long)(ptrint)data << 32) | size | 0x30000000;    // PC64: a DMA tag has room for 32 bits of address
+        ((unsigned long *)cur)[0] = ((long)DMA_ADDRESS(data) << 32) | size | 0x30000000;
         ((unsigned long *)cur)[1] = 0;
         tag = cur;
         cur += 4;

@@ -12,7 +12,7 @@ struct ObjectSeen {             // what every object has
 };
 extern "C" {
 const char *levelInTable(int number);           // "goblin1_f0": the levels the game knows, some with an entrance; 0 behind the last
-void startGame();
+void startGame(int draws = 0);             // draws: with what drawing needs
 void visitObjects(void (*tell)(const ObjectSeen *));
 void randomStates(unsigned *a, unsigned *b);
 }

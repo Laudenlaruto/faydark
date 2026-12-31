@@ -1,11 +1,16 @@
 // The PS2's other chips, for a game without a picture and without sound: they take what the game gives them and do nothing with it. Every function here has to
 // get a real counterpart: graphics in stage 3, sound in stage 4. (What is not even here ends the program, see link.py.)
+#include "drawing.h"
+
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 
 #define NOTHING(name) int name(...) { return 0; }
 #define DONE(name) int name(...) { return 1; }
+
+void (*drawingSent)(int channel, const void *data, int quadwords);
+void (*drawingLists)();
 
 extern "C" {
 
@@ -36,8 +41,18 @@ Channel *sceDmaGetChan(int number)
     return &channels[number % 10];
 }
 NOTHING(sceDmaReset)
-NOTHING(sceDmaSend)
-NOTHING(sceDmaSendN)
+int sceDmaSend(Channel *channel, void *chain)
+{
+    if (drawingSent)
+        drawingSent(int(channel - sceDmaGetChan(0)), chain, 0);
+    return 0;
+}
+int sceDmaSendN(Channel *channel, void *data, int quadwords)
+{
+    if (drawingSent)
+        drawingSent(int(channel - sceDmaGetChan(0)), data, quadwords & 0xFFFF);
+    return 0;
+}
 NOTHING(sceDmaSync)
 NOTHING(sceGsResetPath)
 NOTHING(sceGsSyncPath)
@@ -86,20 +101,13 @@ int sceMcSync(int, int *, int *result)
 }
 
 // threads and interrupts: there is one thread, and nothing interrupts it. The one thread the game starts unpacks textures; it never runs.
-int CreateThread(void *)
-{
-    static int number = 1;
-    return ++number;
-}
 int CreateSema(void *)
 {
     static int number = 0;
     return ++number;
 }
-NOTHING(StartThread)
-NOTHING(WakeupThread)
-NOTHING(TerminateThread)
 NOTHING(SignalSema)
+int PollSema(int) { return -1; }                  // nothing has been signalled
 NOTHING(AddIntcHandler)
 NOTHING(AddDmacHandler)
 NOTHING(EnableIntc)

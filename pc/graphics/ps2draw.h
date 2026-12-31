@@ -32,6 +32,7 @@ struct Gs {
     std::vector<uint8_t> texture(uint64_t tex0, uint64_t texa, int &width, int &height) const;
     // For a renderer: called for every triangle/line/sprite before it is drawn here, with the registers in `reg`
     std::function<void(const Vertex *v, int count)> primitive;
+    bool draws = true;                      // off: triangles, lines and sprites only go to `primitive`, and nothing is drawn here
 
     // the vertices waiting, and the state of the GIF and the transfer
     Vertex queue[3] = {};
@@ -78,6 +79,8 @@ struct Chain {
     // Lets the program run that was started last. The VIF goes on while a program runs, and the game counts on it: the texture coordinates of a piece come behind the code that starts its
     // program. So a program takes TOP and ITOP when it is started, but runs only when something waits for it: the next program, FLUSH, DIRECT, new code, or the end of the list.
     void finish();
+    // The words that a chain brings to VIF1, without carrying them out: for comparing two lists
+    std::vector<uint32_t> flat(uint32_t tag, bool tte = true);
     void words(const uint32_t *w, size_t count);                // to VIF1, a stream: a code's data may come with the next call
 
     // VIF1's registers

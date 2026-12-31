@@ -30,6 +30,22 @@
 #include "tables.inc"
 #undef ALIAS
 
+// How long the particles of the four classes live, in frames: what builds the definitions of particles needs it, before anything is loaded.
+int lifeTimes[4] = {11, 30, 60, 90};
+
+// The programs of the vector units, as they lie in the executable: everything between the two addresses of a part, and the names that the game has for places in it.
+extern "C" {
+alignas(16) char programsA[0x31F430 - 0x31B510], programsB[0x334760 - 0x333DF0 + 16];
+}
+#define PLACE_IN(name, part, offset) __asm__(".globl " PREFIX name "\n.set " PREFIX name ", " PREFIX part "+" offset);
+PLACE_IN("loadVU0Program", "programsA", "0")
+PLACE_IN("loadVU1Program", "programsA", "0x280")
+PLACE_IN("vu1floorstart", "programsB", "0")
+PLACE_IN("vu1floorend", "programsB", "0x330")
+PLACE_IN("vu1mapend", "programsB", "0x660")
+PLACE_IN("vu1swooshend", "programsB", "0x970")
+#undef PLACE_IN
+
 namespace data {
 
 void *(*function)(uint32_t, const char *, const char *);
@@ -238,6 +254,18 @@ bool load(const std::vector<unsigned char> &executable)
     functionsWithoutCode = 0;
     if (!read(executable))
         return false;
+    for (auto [to, from, size] : {std::tuple<char *, uint32_t, uint32_t>{programsA, 0x31B510, sizeof programsA}, {programsB, 0x333DF0, 0x970}}) {
+        const unsigned char *p = original(from, size);
+        if (!p) {
+            problems.push_back("the programs of the vector units are not in this executable");
+            return false;
+        }
+        memcpy(to, p, size);
+    }
+    if (const unsigned char *p = original(0x37F720, sizeof lifeTimes); !p || memcmp(p, lifeTimes, sizeof lifeTimes)) {
+        problems.push_back("lifeTimes has other values in this executable");
+        return false;
+    }
     for (const Table &t : tables) {
         const Type &type = types[t.type];
         memset(t.at, 0, t.here);

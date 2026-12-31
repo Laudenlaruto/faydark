@@ -157,7 +157,7 @@ inline unsigned int cycleCount()
     return count;
 }
 
-#define T0_COUNT (*(volatile int *)0x10000000)     // PC64: the EE's timer 0
+#define T0_COUNT (*(volatile int *)DEVICE(0x10000000))     // PC64: the EE's timer 0
 
 inline void endLoadingScreen()
 {

@@ -2399,7 +2399,7 @@ void drawWorldParticleEmitter(PolysetHeader *ps)
     ParticleEmitterData *data = ps->emitter;
     data->nextChange = ps->flags;
     data->on = ps->dynLight >> 31;
-    drawParticleEmitter(at, &emitterDefs[ps->dynLight & 0x7FFFFFFF], data, frameNm, 0, (ps->dirFlags >> 16) & 1,
+    drawParticleEmitter(at, EMITTER_DEF(ps->dynLight & 0x7FFFFFFF), data, frameNm, 0, (ps->dirFlags >> 16) & 1,
                         (ps->dirFlags >> 17) & 1, (ps->dirFlags >> 18) & 1);
     ps->flags = data->nextChange;
     if (data->on)
@@ -2512,7 +2512,11 @@ void drawWorldDynamicLight(PolysetHeader *ps)
         lightAdd(l);
     }
     if (d->halo && lightHaloTexture) {
-        int n = (int)(ef1Noise((int)(ptrint)l * 0x19660D + frameNm * 16 + 0x7EFE41) * 22.0f);
+#ifdef FAYDARK_PC
+#undef ADDRESS_SEED
+#define ADDRESS_SEED(p) (0x6E9D68 + (int)slot * 0x44)        // the light's address on the PS2, so that the halo flickers as it does there
+#endif
+        int n = (int)(ef1Noise(ADDRESS_SEED(l) * 0x19660D + frameNm * 16 + 0x7EFE41) * 22.0f);
         P_FaceSprite(at, d->haloSize, d->haloSpin + (n << d->haloSpinShift), d->haloR, d->haloG, d->haloB,
                      d->haloA, lightHaloTexture, 0, 2);
     }

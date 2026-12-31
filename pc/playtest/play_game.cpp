@@ -4,6 +4,7 @@
 #include "../../src/main/player.h"
 #include "../../src/main/playergold.h"
 #include "../../src/main/pad.h"
+#include "../../src/main/texture.h"
 #include "playtest.h"
 
 void playerInit(int p, int race, char *name, signed char look0, signed char look1, signed char look2, signed char look3, char *stats);
@@ -24,17 +25,17 @@ void animFrame();
 void cdProcess();
 extern char levelName[];
 extern int nmPlayers, gamePlayersPresent, gameDifficulty, frameNm, drawFrameNm, coreLoading;
-extern char coreLoadingScreenRunning;
-extern unsigned eRandState, syncRandState;
+extern char coreLoadingScreenRunning, worldDrawEnable;
+extern unsigned eRandState, syncRandState, asyncRandState;
 extern unsigned long long *gstart, *glistp;
 extern padStateData stateData[];
 extern struct pad pad[4];
 static unsigned long long drawn[0x10000] __attribute__((aligned(64)));
 
-extern "C" void newGame(const char *level, int race, unsigned random)
+extern "C" void newGame(const char *level, int race, unsigned random, int draws)
 {
-    startGame();
-    eRandState = syncRandState = random;
+    startGame(draws);
+    eRandState = syncRandState = asyncRandState = random;
     nmPlayers = 1;
     gameDifficulty = 1;
     playerInit(0, race, (char *)"Tester", 0, 0, 0, 0, 0);
@@ -47,7 +48,7 @@ extern "C" void newGame(const char *level, int race, unsigned random)
     engineAddTask(textMessageProcess, 123, (char *)"textMessageProcess", 0);
     engineAddTask(commProcess, 124, (char *)"commProcess", 0);
     coreLoadingScreenRunning = 1;           // so that nobody starts it
-    gstart = glistp = drawn;
+    gstart = glistp = drawn;                // some levels draw a little while they load
     levelName[0x51] = 0;
     levelName[0xF2] = 0;
     strcpy(levelName, level);
@@ -60,6 +61,8 @@ extern "C" void newGame(const char *level, int race, unsigned random)
     coreLoading = 0;
     coreLoadingScreenRunning = 0;
     frameNm = 0;
+    if (draws)
+        worldDrawEnable = 1;
 }
 
 extern "C" void gameFrame(const PadBytes *bytes)
@@ -70,6 +73,65 @@ extern "C" void gameFrame(const PadBytes *bytes)
     animFrame();
     cdProcess();
     drawFrameNm++;
+}
+
+void engineFrameStart(unsigned int color, bool noSlide);
+void engineRunTasks(int mask, int which);
+void texProcessLoad(int page);
+void texProcessDecompress();
+namespace item { void picProcess(); }
+extern int coreClearColor;
+
+extern "C" void beginDrawnFrame() { engineFrameStart(coreClearColor, false); }
+
+extern "C" void drawnFrame(const PadBytes *bytes)
+{
+    padProcessData(&pad[0], (padUnprocessedData *)bytes, &stateData[0]);
+    for (int i = 0; i < 4; i++)
+        pad[i].timeout = 30;                // the controller answers, or a message covers the picture
+    coreGameStep(1, 0);
+    animFrame();
+    engineRunTasks(0, 1);
+    cdProcess();
+    texProcessLoad(-1);
+    item::picProcess();
+    texProcessDecompress();
+    drawFrameNm++;
+}
+
+struct _drawRecord {            // as in drawaddtolist.cpp
+    unsigned int tag;
+    int flags;
+    _texture *texture;
+    _drawRecord *next;
+};
+extern _drawRecord *drawHead[2][8];
+extern _worldHeader *world;
+extern char *texturePageLoc[17];
+extern int writeBuffer, texturesAreLoading;
+extern int textureBufferStart asm("_textureBufferStartAddress_0048695C");
+
+extern "C" int seeRecord(int number, RecordSeen *s)
+{
+    for (int list = 0; list < 8; list++)
+        for (_drawRecord *r = drawHead[writeBuffer ^ 1][list]->next; r; r = r->next)
+            if (!number--) {
+                s->tag = r->tag, s->flags = r->flags, s->list = list;
+                s->texture = r->texture ? (unsigned)((char *)r->texture - gameMemory) : 0;
+                return 1;
+            }
+    return 0;
+}
+
+extern "C" void seeDrawing(DrawState *s)
+{
+    s->listBytes = (char *)glistp - (char *)gstart;
+    s->texturesLoading = texturesAreLoading;
+    s->asyncRandom = asyncRandState;
+    s->alwaysLoaded = texturePageLoc[9] ? (unsigned)(texturePageLoc[9] - gameMemory) : 0;
+    s->pages = world && world->segmentCache ? (unsigned)((char *)(void *)world->segmentCache - gameMemory) : 0;
+    s->random = eRandState, s->syncRandom = syncRandState;
+    s->texturePlace = textureBufferStart;
 }
 
 extern "C" int seeCreature(void *object, CreatureSeen *s)

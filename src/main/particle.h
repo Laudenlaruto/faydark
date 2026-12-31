@@ -253,8 +253,12 @@ extern int nmLines;
 struct EmitterDef : public ParticleDef {
     char pad50[0x98 - 0x50];
 };
-// PC64: the address is ParticleEmitterArray[0].def, not a variable of its own
+#ifndef FAYDARK_PC
 extern EmitterDef emitterDefs[] asm("D_006E9428");     // retail data without a name yet; one per emitter type
+#define EMITTER_DEF(n) (&emitterDefs[n])
+#else
+#define EMITTER_DEF(n) ((ParticleDef *)ParticleEmitterArray[n].def)
+#endif
 void drawParticleEmitter(Point3 at, ParticleDef *def, ParticleEmitterData *data, int frame, short zero, bool flipX,
                          bool flipY, bool flipZ);
 

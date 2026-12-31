@@ -8,8 +8,16 @@ struct CreatureSeen {           // what a creature has besides
     float position[8], weight[8];       // of its animations
 };
 extern "C" {
-void newGame(const char *level, int race, unsigned random);     // "goblin1_f0"
+void newGame(const char *level, int race, unsigned random, int draws = 0);     // "goblin1_f0"; draws: see startGame
 void gameFrame(const PadBytes *pad);
+// One frame with everything that draws, as gameLoop() does it; the lists are handed over when the next one starts (platform/drawing.h)
+void drawnFrame(const PadBytes *pad);
+void beginDrawnFrame();
+// The records of the finished frame in their order; 0 behind the last one
+struct RecordSeen { unsigned tag, flags, texture; int list; };
+int seeRecord(int number, RecordSeen *r);
+struct DrawState { unsigned listBytes; int texturesLoading; unsigned short texturePlace; unsigned random, syncRandom, asyncRandom, pages, alwaysLoaded; };      // pages: where the memory for the textures of the level is
+void seeDrawing(DrawState *s);
 int seeCreature(void *object, CreatureSeen *c);                 // 0: it is none
 // Where the player goes to fight: beside the nearest living enemy that was not `last` (0: there is none)
 struct Spot { float x, y, z, hp; short heading; };

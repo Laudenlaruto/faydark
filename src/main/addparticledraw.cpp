@@ -72,7 +72,7 @@ void AddParticle::draw(Point3 at, Point3 *offset, int flag)
         lightSetValues(&light, at, lightR, lightG, lightB, lightA, r, 0.0f);
     }
     if (hasHalo && lit) {
-        float n = ef1Noise((int)((ptrint)this * 0x19660D + frameNm * 16 + 0x7EFE41));
+        float n = ef1Noise((int)(ADDRESS_SEED(this) * 0x19660D + frameNm * 16 + 0x7EFE41));
         int k = (int)(n * 22.0f);
         P_FaceSprite(at, (float)f17C, (float)(haloSize + (k << haloFlicker)), haloR, haloG, haloB, haloA, haloTexture2, 0, 2);
     }

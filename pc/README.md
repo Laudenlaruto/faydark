@@ -18,7 +18,8 @@ The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start
   2,124 offsets in the headers' comments).
 - `graphics/`: a reference renderer: it carries out the PS2's own drawing lists (DMA, VIF1, VU1, GIF, GS) and leaves a picture. Slow and exact; the port's renderer will be another one.
   [FRAME.md](graphics/FRAME.md) says how the game draws a frame, [PROGRAMS.md](graphics/PROGRAMS.md) what its VU1 programs do. `vudis.py` lists those programs.
-- `drawtest/`: `picture` lets the original play and draw in `ee/` and shows the result; `sheet.py` puts pictures side by side.
+- `drawtest/`: `picture` plays a level here, in `ee/`, or in both, and shows what is drawn; with both it compares every frame's lists, textures and the last picture. `run.sh` does that
+  for all levels. `census` counts the drawing states the game uses; `sheet.py` puts pictures side by side.
 - `itemtest/`: items made by the game's code here and by the PS2's own instructions in `ee/`, from the same random numbers; every field must be the same.
 - `data/`: the game's own data (item tables, resource lists, texts...), read from the player's copy of the executable when the port starts. The project holds only
   the description: `gen.py` (runs where the PS2 build runs) compiles every source file with debug information, takes the type of each variable that no C file defines, and writes its
@@ -74,7 +75,7 @@ FIGHT=1 pc/playtest/run.sh "path/to/the image.iso" 600 1234          # all level
 ```
 
 ```bash
-pc/link.py picture pc/drawtest/picture.cpp pc/reference/*.cpp pc/graphics/{gs,vu1,chain}.cpp
+pc/drawtest/run.sh "path/to/the image.iso" 24           # every level, both sides
 build/pc/picture "path/to/the image.iso" kelethin 70 build/pc/frames/kelethin.png        # 70 frames, so that the textures are there. Pictures of the game do not go into the project
 c++ -std=c++20 -O2 -I. pc/graphics/gs.cpp pc/graphics/test_gs.cpp -lz -o build/pc/test_gs && build/pc/test_gs          # the same with vu1 and chain
 ```

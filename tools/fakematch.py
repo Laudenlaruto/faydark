@@ -70,7 +70,8 @@ NAMED_REGISTER = re.compile(r'^\s*register\s+[\w\s*]+?\b\w+\s+(?:__)?asm(?:__)?\
 HARDWARE_DIRS = ["src/lib/sce"]
 VOLATILE_CAST = re.compile(r"\(\s*volatile\s+[\w\s]+\*\s*\)")
 # a volatile cast to a fixed hardware address: EE I/O (0x1000xxxx), VU memory (0x11xxxxxx), GS privileged (0x12xxxxxx)
-HARDWARE_CAST = re.compile(r"\(\s*volatile\s+[\w\s]+\*\s*\)\s*\(?\s*0x1[0-2][0-9A-Fa-f]{6}\b")
+# (DEVICE(...): the same place, where another machine has it: src/ptrint.h)
+HARDWARE_CAST = re.compile(r"\(\s*volatile\s+[\w\s]+\*\s*\)\s*\(?\s*(?:DEVICE\()?0x1[0-2][0-9A-Fa-f]{6}\b")
 VOLATILE_GLOBALS = ROOT / "config" / "volatile_globals.txt"
 EXCEPTIONS = ROOT / "tools" / "fakematch_exceptions.txt"
 

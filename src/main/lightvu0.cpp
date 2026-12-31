@@ -9,17 +9,17 @@ void lightVU0StoppedProcessing()
     lightResetOptionalParams();
     float v = (float)(scene.pad34 + 0x800000);
     // PC64: the memory of the first vector unit
-    float *vu0a = (float *)0x1100FFC0;
+    float *vu0a = (float *)DEVICE(0x1100FFC0);
     vu0a[0] = v;
     vu0a[1] = v;
     vu0a[2] = v;
     vu0a[3] = 8388736.0f;
-    float *vu0b = (float *)0x1100FFD0;
+    float *vu0b = (float *)DEVICE(0x1100FFD0);
     vu0b[0] = 8388608.0f;
     vu0b[1] = 8388608.0f;
     vu0b[2] = 8388608.0f;
     vu0b[3] = 8388608.0f;
-    *(float *)(0x11010000 - 0x54) = worldCameraPos.z * 0.25f;
+    *(float *)DEVICE(0x11010000 - 0x54) = worldCameraPos.z * 0.25f;
     float *m = worldCharViewMatrix;
     for (int i = 0; i < 4; i++)
         lens[i] = sqrtf(m[i] * m[i] + m[i + 4] * m[i + 4] + m[i + 8] * m[i + 8]);

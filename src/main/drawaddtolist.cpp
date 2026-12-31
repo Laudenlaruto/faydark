@@ -29,7 +29,11 @@ _drawRecord *drawAddToList(void *tag, int slot, _texture *tex, _drawRecord *afte
         tex = 0;
     rec->flags = flags;
     rec->texture = tex;
-    rec->tag = (uptrint)tag & 0x0FFFFFFF;     // PC64: the address of the packet, for the DMA: an address here has more bits
+#ifdef FAYDARK_PC
+    rec->tag = (unsigned int)DMA_ADDRESS(tag);
+#else
+    rec->tag = (uptrint)tag & 0x0FFFFFFF;
+#endif
     _drawRecord *prev;
     if (tex) {
         if (tex->drawFrame == drawFrameNm) {
@@ -103,13 +107,13 @@ extern unsigned long long texDmaList[2 * 256];
 extern unsigned long long vifDmaList[2 * 256];
 
 // The registers of the DMA channels 1 (VIF1) and 2 (GIF), and the GS's status register.
-#define D1_CHCR ((volatile unsigned int *)0x10009000)
-#define D1_TADR ((volatile unsigned int *)0x10009030)
-#define D1_ASR0 ((volatile unsigned int *)0x10009040)
-#define D2_CHCR ((volatile unsigned int *)0x1000A000)
-#define D2_TADR ((volatile unsigned int *)0x1000A030)
-#define D2_ASR0 ((volatile unsigned int *)0x1000A040)
-#define GS_CSR ((volatile unsigned long long *)0x12001000)
+#define D1_CHCR ((volatile unsigned int *)DEVICE(0x10009000))
+#define D1_TADR ((volatile unsigned int *)DEVICE(0x10009030))
+#define D1_ASR0 ((volatile unsigned int *)DEVICE(0x10009040))
+#define D2_CHCR ((volatile unsigned int *)DEVICE(0x1000A000))
+#define D2_TADR ((volatile unsigned int *)DEVICE(0x1000A030))
+#define D2_ASR0 ((volatile unsigned int *)DEVICE(0x1000A040))
+#define GS_CSR ((volatile unsigned long long *)DEVICE(0x12001000))
 #define UNCACHED(p) ((unsigned int)(p) | 0x20000000)
 
 // A chain of DMA tags that is being written.
@@ -142,10 +146,15 @@ struct DmaChain {
 
 // Keeps the two DMA channels busy: channel 2 loads the textures of the records of a list, channel 1 draws the records whose textures are
 // there. Called with -1 to begin a frame, with -2 when the GS has finished, else with the channel that is done.
+#ifdef FAYDARK_PC
+extern void (*drawingLists)();
+#endif
 int reloadDMA(int cause)
 {
 #ifdef FAYDARK_PC
-    // PC64: all of it drives the DMA channels of the GIF and the VIF1, which this machine does not have; nothing is drawn
+    // All of it drives the DMA channels of the GIF and the VIF1. Here the renderer gets the finished lists at once (pc/platform/drawing.h).
+    if (cause == -1 && drawingLists)
+        drawingLists();
     return 1;
 #else
     static char initialized = 0;
@@ -456,8 +465,8 @@ void drawInit()
     AddIntcHandler(0, gsIntHandler, 0);
     EnableIntc(0);
     // PC64: registers of the GS and the GIF
-    *(volatile unsigned long long *)0x12001010 = 0x7D00;
-    *(volatile unsigned int *)0x10003010 = 4;
+    *(volatile unsigned long long *)DEVICE(0x12001010) = 0x7D00;
+    *(volatile unsigned int *)DEVICE(0x10003010) = 4;
 }
 
 // Hooks the VIF0/VIF1/GIF DMA channels to reloadDMA (VIF with tag transfer on, GIF off) and the GS interrupt to
@@ -482,8 +491,8 @@ void drawRestoreInterrupts()
     AddIntcHandler(0, gsIntHandler, 0);
     EnableIntc(0);
     // PC64: registers of the GS and the GIF
-    *(volatile unsigned long long *)0x12001010 = 0x7D00;     // hardware registers (GS IMR, GIF CTRL): volatile by nature
-    *(volatile unsigned int *)0x10003010 = 4;
+    *(volatile unsigned long long *)DEVICE(0x12001010) = 0x7D00;     // hardware registers (GS IMR, GIF CTRL): volatile by nature
+    *(volatile unsigned int *)DEVICE(0x10003010) = 4;
 }
 
 // The loops take each record from nmDrawUsed++ (the counter stays in a register and is stored after the loop, which

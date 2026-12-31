@@ -75,7 +75,7 @@ void StaticFire::msg_draw()
                 if (part < 0.99698496f)
                     dim = true;
             }
-            int turn = ((ptrint)this + frameNm) * 179 % 65536;
+            int turn = (ADDRESS_SEED(this) + frameNm) * 179 % 65536;
             if (i & 1)
                 turn = -turn;
             P_FaceSprite(at, 5.0f, LERP(4800.0f, f68, old), (int)r, (int)g, (int)b, (int)LERP(171.0f, 0.0f, fade),

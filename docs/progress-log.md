@@ -5049,3 +5049,17 @@ What was easy to miss: the texture coordinates of a mesh come behind the code th
 that all colours start from is written into the VU1's memory by the processor, not by a list.
 
 waterStep(), the one routine that existed only in the PS2's assembly, is C++ now for the port (pc/platform/water.cpp): 1,200 steps on random water, none different.
+
+## 2026-12-31: the Mac's code draws the same pictures
+
+The game's own drawing code now runs in the port, and pc/drawtest compares it with the original frame by frame: the records of the eight lists, all words that go to VIF1, all textures as they are unpacked, and the
+last picture. All 58 levels are the same for 24 frames, 57 for 120 frames of walking (lava1 still differs in its particles from frame 31 on).
+
+What it took:
+
+- DMA tags and records hold distances from gameMemory (DMA_ADDRESS), and places of the hardware are memory of the port (DEVICE, pc/platform/device.cpp).
+- The thread that unpacks textures takes turns with the main one, as on the PS2. Ending and starting it again has to end the old one: two at once mixed their pages up.
+- Definitions of particles are built before main(): lifeTimes has to be there then, and the arithmetic has to be the PS2's already (pc/platform/constructors).
+- Three tables inside functions had no values in the C code, because the PS2 build takes its data from the disc: the save point's light, the glow of items, madePacket.
+- Fires flicker by their own address (ADDRESS_SEED), and the noise table starts with what lies on the stack: zeros.
+- A few textures use a colour behind the end of their palette, where a pointer lies. The original shows an address as a colour there, and so does the port.

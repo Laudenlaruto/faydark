@@ -67,7 +67,7 @@ extern volatile DrawState draw;
 #endif
 
 // PC64: the GS's registers are not there
-#define GS_PRIV(offset) (*(volatile unsigned long *)(0x12000000 + (offset)))
+#define GS_PRIV(offset) (*(volatile unsigned long *)DEVICE(0x12000000 + (offset)))
 
 // Waits until the writes are done and lets interrupts in again: how an interrupt handler of the EE has to end.
 static inline void endInterrupt()
@@ -254,16 +254,16 @@ void initVIF(void)
     FlushCache(0);
     sceGsSyncPath(0, 0);
     // PC64: registers of the VIFs and the VU1's memory
-    *(volatile int *)0x10003820 = 2;
-    *(volatile int *)0x10003C20 = 2;
+    *(volatile int *)DEVICE(0x10003820) = 2;
+    *(volatile int *)DEVICE(0x10003C20) = 2;
     sceGsSyncV(0);
     sceGsSyncV(0);
-    *(int *)0x1100FFB4 = 0x30AE4000;
-    *(int *)0x1100FFB8 = 0x30BE4000;
-    *(int *)0x1100FF60 = 0x8000;
-    *(int *)0x1100FF64 = 0;
-    *(int *)0x1100FF68 = 0;
-    *(int *)0x1100FF6C = 0;
+    *(int *)DEVICE(0x1100FFB4) = 0x30AE4000;
+    *(int *)DEVICE(0x1100FFB8) = 0x30BE4000;
+    *(int *)DEVICE(0x1100FF60) = 0x8000;
+    *(int *)DEVICE(0x1100FF64) = 0;
+    *(int *)DEVICE(0x1100FF68) = 0;
+    *(int *)DEVICE(0x1100FF6C) = 0;
 }
 
 // Waits for the next vertical blank. Returns the field it belongs to.
@@ -483,7 +483,7 @@ extern float engineBrightnessCorrection;
 // back to 0x80.
 void doSuperSample(int second, int full, bool plain)
 {
-    static int madePacket;
+    static int madePacket = -1;
     if (full != madePacket) {
         madePacket = full;
         makeSamplePacket(full != 0);
@@ -595,9 +595,9 @@ void engineRestore(void)
     ChangeThreadPriority(GetThreadId(), 10);
     drawRestoreInterrupts();
     // PC64: the EE's timers
-    *(volatile int *)0x10000010 = 0x82;
-    *(volatile int *)0x10000000 = 0;
-    *(volatile int *)0x10000810 = 0x9F;
+    *(volatile int *)DEVICE(0x10000010) = 0x82;
+    *(volatile int *)DEVICE(0x10000000) = 0;
+    *(volatile int *)DEVICE(0x10000810) = 0x9F;
     _texture *tex = (_texture *)lumpFindResource(D_00464238, D_00464248);
     char *data = (char *)tex->tableAt;
 #ifdef FAYDARK_PC
@@ -812,9 +812,9 @@ void engineInit(float volume)
     setHardware(0x1000E020, 256);
     initVIF();
     // PC64: the EE's timers
-    *(volatile int *)0x10000010 = 0x82;
-    *(volatile int *)0x10000000 = 0;
-    *(volatile int *)0x10000810 = 0x9F;
+    *(volatile int *)DEVICE(0x10000010) = 0x82;
+    *(volatile int *)DEVICE(0x10000000) = 0;
+    *(volatile int *)DEVICE(0x10000810) = 0x9F;
     emathInit();
     textureAllocateCacheBuffer();
     textureInit(textureBufferStartAddress_00486A34, 0x400000 - textureBufferStartAddress_00486A34);
@@ -920,7 +920,7 @@ void engineFrameEnd(bool b)
     drawFrameNm++;
     texturePackDown();
     int timer;
-    if (fullFrameMode && (timer = *(volatile int *)0x10000000) < 0x2627) {     // PC64: the EE's timer 0
+    if (fullFrameMode && (timer = *(volatile int *)DEVICE(0x10000000)) < 0x2627) {     // PC64: the EE's timer 0
         switchToHalfCounter += 0x2626 - timer;
         if (switchToHalfCounter >= 0x7273)
             engineSetVideoMode(false);
@@ -958,8 +958,8 @@ void engineFrameEnd(bool b)
     }
     if (engineDisplayDisable > 0)
         engineDisplayDisable--;
-    int ticks = *(volatile int *)0x10000000;     // PC64: the EE's timer 0
-    *(volatile int *)0x10000000 = 0;
+    int ticks = *(volatile int *)DEVICE(0x10000000);     // PC64: the EE's timer 0
+    *(volatile int *)DEVICE(0x10000000) = 0;
     lastFrameVBlankCount_00486A38 = (unsigned)(ticks + 0x1314) / 0x2626;
     doSuperSample(slot, full, b);
     if (powerOffMode) {
