@@ -229,7 +229,6 @@ TABLE(0x0037f270, 19, 5, 0xa0, 1, "raceMainMenu")
 TABLE(0x0037f2c0, 19, 6, 0xc0, 1, "kickMenu")
 TABLE(0x0037f320, 19, 64, 0x800, 1, "warpMenu")
 TABLE(0x0037f720, 14, 4, 0x10, 1, "lifeTimes")
-PLACE(0x0037f730, 159, 1, 0x1b8, 0)
 TABLE(0x0037f930, 14, 10, 0x28, 1, "uvtab.888")
 TABLE(0x0037f960, 20, 1, 0x24, 0, "lightStart")
 TABLE(0x0037f988, 0, 80, 0x50, 0, "engineCurrentLevelName")
@@ -1035,7 +1034,6 @@ TABLE(0x00485278, 0, 8, 0x8, 1, "D_00485278")
 TABLE(0x00485358, 0, 8, 0x8, 1, "D_00485358")
 TABLE(0x004857e0, 0, 1, 0x1, 0, "playedStinger")
 TABLE(0x004858e0, 11, 2, 0x10, 1, "batParams")
-PLACE(0x00485930, 14, 1, 0x4, 1)
 TABLE(0x00485934, 14, 1, 0x4, 1, "soundMusicVolume")
 TABLE(0x00485938, 14, 1, 0x4, 1, "soundStereoEnable")
 TABLE(0x0048593c, 14, 1, 0x4, 1, "musicDuckAmount")
@@ -1874,6 +1872,12 @@ TABLE(0x01e8c100, 18, 1, 0x40, 1, "ntsc_legallinebottomTex")
 #ifdef ALIAS
 ALIAS("vu1swooshend", "_ZN3map6cursorE")
 ALIAS("_ZN3map15autoMapBitsSizeE", "_3map$autoMapBitsSize")
+#endif
+
+// variables that the C code defines itself, and that tables point to
+#ifdef OWN
+OWN(0x0037f730, "globalSystem")
+OWN(0x00485930, "soundSfxVolume")
 #endif
 
 // variables whose name the code gives itself, with asm(...)

@@ -23,7 +23,7 @@ GAME = ["-DFAYDARK_PC", "-O1", "-g", "-fno-builtin", "-ffp-contract=off", "-fno-
 # Stand-in classes that make the old compiler write a destructor or a type's name where the PS2 executable has them. Here the real classes bring their own, and the
 # linker could take the tables of virtual functions of these instead.
 PS2_ONLY = re.compile(r"src/main/(dtorstub|typeinfo)\d\.cpp")
-NOT_HERE = {"VIRInit", "VIBbInit", "VIRFan", "VIBbRender", "VIRMaterial", "VIRStrip", "VIRStrip2", "VIRStrip3", "VIRStrip4", "VIRStrip5", "VIRStrip6", "_gp", "_start", "_srsstart", "_srsend", "_srsctorsstart", "_srsctorsend", "D_8EC91C", "auth_dat", "qsort_translate_table"}
+NOT_HERE = {"waterStep", "VIRInit", "VIBbInit", "VIRFan", "VIBbRender", "VIRMaterial", "VIRStrip", "VIRStrip2", "VIRStrip3", "VIRStrip4", "VIRStrip5", "VIRStrip6", "_gp", "_start", "_srsstart", "_srsend", "_srsctorsstart", "_srsctorsend", "D_8EC91C", "auth_dat", "qsort_translate_table"}
 
 
 # the game's own C library for the math (newlib, two versions as in the original): another library differs in the last digit, and prices with it

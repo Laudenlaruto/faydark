@@ -12,6 +12,10 @@ The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start
 - `leveltest/`: the worlds of all levels, set up here and by the PS2's instructions, compared word by word (a pointer is the same when it points to the same place).
 - `objecttest/`: every level loaded as the game does it (`gameLoadWorld`: world, scripts, objects) here and by the PS2's instructions. Every object must have the same class, name,
   place, tags, state of its random numbers; and every creature the same bones in three poses.
+- `playtest/`: a new game in a level, played frame by frame here and by the PS2's instructions with the same controller. After every frame every member of every object must be the same, the
+  player's record and both generators of random numbers. With `FIGHT=1` the player is put in front of enemies, or there is little combat; the summary counts the hits.
+- `reference/`: what these tests share: the start of the game on both sides, and `layout.py`, which lists where the members of all classes lie on the PS2 and here (checked against the
+  2,124 offsets in the headers' comments).
 - `itemtest/`: items made by the game's code here and by the PS2's own instructions in `ee/`, from the same random numbers; every field must be the same.
 - `data/`: the game's own data (item tables, resource lists, texts...), read from the player's copy of the executable when the port starts. The project holds only
   the description: `gen.py` (runs where the PS2 build runs) compiles every source file with debug information, takes the type of each variable that no C file defines, and writes its
@@ -56,9 +60,17 @@ pc/leveltest/run.sh "path/to/the image.iso"                          # all world
 ```
 
 ```bash
-pc/link.py objecttest pc/objecttest/main.cpp pc/objecttest/objects_game.cpp
+pc/link.py objecttest pc/objecttest/*.cpp pc/reference/*.cpp
 pc/objecttest/run.sh "path/to/the image.iso" 1234                    # all levels in half a minute; another number, other random levels and monsters
 ```
+
+```bash
+pc/reference/layout.py                                               # ten seconds; again when a class changes
+pc/link.py playtest pc/playtest/*.cpp pc/reference/*.cpp && pc/unused_virtuals.py
+FIGHT=1 pc/playtest/run.sh "path/to/the image.iso" 600 1234          # all levels for 600 frames, under a minute
+```
+
+`unused_virtuals.py` finds functions of a class that its table does not have, because a header shows them to one file only.
 
 The game's memory: its heap (`gameHeap`) and its pools of objects (`dataBlock`, blocks twice as large as on the PS2, since pointers are) are part of the program, as everything else that the
 game's 4-byte pointers have to reach. The tables of `data/` come from the disc's own executable, so the image is all that a player needs.
@@ -69,9 +81,11 @@ Numbers. These have to be as on the PS2, or prices, chances and random levels co
 
 - the constants: the old compiler cut them off, today's round (`cc.py` puts the original's values in; every program of the port is compiled with it). In the C library's functions of single
   precision that goes for constants without an `f`, too;
+- the order of the steps: the old compiler (`-ffast-math`) made `a / 15.0f` a multiplication, put constants together and products of four into pairs. `oldfold.py` has its rules;
+  `oldfold_test.py` puts random formulas to the compiler itself;
 - the calculations: cut off as well, in single and double precision. `PS2Numbers` in `platform/platform.h` switches the processor to that;
 - divisions and square roots of single precision, which the PS2 rounds (as PCSX2 has it): `platform/numbers.cpp`, put in by `cc.py`;
-- the C library: the original's own newlib for the math and `qsort`, its `rand`, and numbers in texts untouched by the switch (`platform/library.cpp`). `link.py` has the list.
+- the C library: the original's own newlib for the math and `qsort`, its `rand`, and numbers in texts untouched by the switch (but `sscanf` cuts them off to single precision) (`platform/library.cpp`). `link.py` has the list.
 
 Rules:
 

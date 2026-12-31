@@ -364,6 +364,7 @@ class Describe:
     def __init__(self, game: Game):
         self.g, self.types, self.index, self.tables, self.report = game, [], {}, {}, defaultdict(list)
         self.strings, self.fn = {}, {}
+        self.mine, self.own = {}, {}                          # variables that the C code defines itself: all with an address, and those that tables point to
 
     def fields(self, lay: Layout, t, ps2=0, here=0, out=None):
         """a type as a flat list: (kind, place on the PS2, place here, count, size or type)"""
@@ -504,6 +505,9 @@ class Describe:
             return
         if any(a <= w < a + e["count"] * self.types[e["type"]]["ps2"] for a, e in self.near(w)):
             return
+        if w in self.mine:
+            self.own[w] = self.mine[w]
+            return
         if target == ["n", 1]:
             self.strings[w] = where
             return
@@ -565,6 +569,7 @@ def main():
     game = Game()
     d = Describe(game)
     d.whole = whole
+    d.mine = {a: x for x in defined if (a := game.sym.get(x)) and a not in game.functions}
     chosen, conflicts = [], []
     for x, u in sorted(uses.items()):
         kinds = defaultdict(list)
@@ -664,6 +669,8 @@ def write(d: Describe, aliases, new):
     out += ["#endif", "", "// a second name for the same address", "#ifdef ALIAS"]
     out += [f'ALIAS("{x}", "{y}")' for x, y in aliases]
     given = {x for p in (ROOT / "src").rglob("*") if p.suffix in (".cpp", ".c", ".h") for x in re.findall(r'asm(?:__)?\s*\("([^"]+)"\)', p.read_text(errors="replace"))}
+    out += ["#endif", "", "// variables that the C code defines itself, and that tables point to", "#ifdef OWN"]
+    out += [f'OWN({a:#010x}, "{x}")' for a, x in sorted(d.own.items())]
     out += ["#endif", "", "// variables whose name the code gives itself, with asm(...)", "#ifdef GIVEN"]
     out += [f'GIVEN("{e["name"]}")' for _, e in sorted(d.tables.items()) if e["name"] in given]
     out += ["#endif", "", "// functions that tables point to: address, the old compiler's name, today's (missingFunction: not in the C code read)", "#ifdef FUNCTION"]

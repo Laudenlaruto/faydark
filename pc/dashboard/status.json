@@ -7,7 +7,7 @@
   },
   "running": {
     "functions": 199,
-    "text": "all 58 levels load with their objects, and items are made like on the PS2: none different"
+    "text": "all 58 levels run by themselves, with monsters and combat, like on the PS2: none different"
   },
   "steps": [
     {
@@ -37,13 +37,13 @@
     },
     {
       "title": "Scripts",
-      "state": "now",
-      "text": "the scripts that start a level already run; next, those that run while playing"
+      "state": "done",
+      "text": "the levels' scripts and cut scenes run, compared through what they do to the objects"
     },
     {
       "title": "Monsters and combat",
-      "state": "later",
-      "text": "a level runs by itself, step by step like on the PS2"
+      "state": "now",
+      "text": "all 58 levels run for 600 frames with walking and fighting, every object the same as on the PS2 after every frame; next: longer, spells, several players"
     }
   ],
   "stages": [

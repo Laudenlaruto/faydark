@@ -287,7 +287,7 @@ void cutInitScene(_cutscene *c)
             }
         }
         if (actor[i].object && (actor[i].object->flags & 0x20)) {
-            Creature *o = (Creature *)actor[i].object;
+            Creature *o = (Creature *)(GameObject *)actor[i].object;
             o->frameSlot = actor[i].state;
             o->setState(0);
             o->processing |= 1;

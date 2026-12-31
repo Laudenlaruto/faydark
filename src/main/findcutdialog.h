@@ -96,15 +96,15 @@ struct Action {
 
 // A scene actor (0x2C bytes).
 struct CutActor {
-    GameObject *object;         // 0x00
+    FILE_POINTER(GameObject) object;    // 0x00
 #ifdef CUT_SCENE_FIELDS
-    char **tags;                // 0x04: the object's
+    FILE_POINTER(char *) tags;  // 0x04: the object's
     char name[0x14];            // 0x08
     Point3 pos;                 // 0x1C
     short heading;              // 0x28
     char state;                 // 0x2A: the frame slot a creature gets
 #else
-    ptrint pad04;
+    int pad04;
     char name[0x23];            // 0x08: "Player" for the actors standing in for the players
 #endif
     char created;               // 0x2B: the scene made the object (it is deleted at the end), else it is only released

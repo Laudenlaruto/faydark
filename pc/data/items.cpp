@@ -32,3 +32,7 @@ extern "C" void changeItem(int what)
     else
         x.name = what == 1 ? item::itemTable[8].name : x.name + 1;
 }
+
+// The game's own variables that tables point to (OWN in tables.inc), for a program without the game's code
+char globalSystem[0x200];
+float soundSfxVolume;

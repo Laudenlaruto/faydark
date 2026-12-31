@@ -22,8 +22,10 @@ public:
 #if defined(NONMATCHING) && !defined(HATESOUL_RUN)     // the old draft
     void msg_run();
 #endif
-#ifdef HATESOUL_RUN  // hatesoulrun.cpp
+#if defined(HATESOUL_RUN) && !defined(FAYDARK_PC)  // hatesoulrun.cpp
     ~HateSoul();                // keeps the destructor and the type_info in their own files
+    void msg_run();
+#elif defined(FAYDARK_PC)
     void msg_run();
 #endif
 };
@@ -53,7 +55,7 @@ public:
     ListHead chain;             // 0x54: the objects the shock already went through (node object at 0xC)
     int endFrame;               // 0x58: the frame the shock ends on
     int f5C;                    // 0x5C
-#ifdef HATEPROJECTILE_RUN        // hateprojectilerun.cpp
+#if defined(HATEPROJECTILE_RUN) || defined(FAYDARK_PC)        // hateprojectilerun.cpp
     int sound;                  // 0x60
     char pad64[0x124 - 0x64];
     int lightning[8];           // 0x124: the lightning bolts between the objects of the chain (-1 = not yet)
@@ -72,7 +74,7 @@ public:
     int alreadyChained(GameObject *o);
     void buildShockChainList(Point3 *from);
     void msg_draw();
-#ifdef HATEPROJECTILE_RUN
+#if defined(HATEPROJECTILE_RUN) || defined(FAYDARK_PC)
     void msg_run();
 #endif
 };

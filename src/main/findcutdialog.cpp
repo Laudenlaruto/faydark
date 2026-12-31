@@ -196,7 +196,7 @@ void executeAction(Action *a)
         } return;
     }
     if (a->id >= 0)
-        obj = (Creature *)actor[a->id].object;
+        obj = (Creature *)(GameObject *)actor[a->id].object;
     if (!obj)
         return;
     switch (a->sub) {
@@ -469,7 +469,7 @@ void cutStop(void)
             int old = actor[i].object->flags;
             actor[i].object->flags &= 0xFFF77FFF;
             if (old & 0x20)
-                ((Creature *)actor[i].object)->processing &= 0xFE;
+                ((Creature *)(GameObject *)actor[i].object)->processing &= 0xFE;
         }
     }
     if (!frontEndRunning) {

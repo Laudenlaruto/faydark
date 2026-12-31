@@ -158,6 +158,8 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
         case 0x0F: return;                                          // sync
         case 0x10: D(hi);
         case 0x12: D(lo);
+        case 0x11: hi = S; return;
+        case 0x13: lo = S; return;
         case 0x14: D(T << (S & 63));
         case 0x16: D(T >> (S & 63));
         case 0x17: D((uint64_t)((int64_t)T >> (S & 63)));

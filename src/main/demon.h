@@ -20,7 +20,7 @@ public:
     int msg_save(char *buf);
     int isEnemy(GameObject *other);
     void setState(int newState);
-#ifdef DEMON_RUN  // demonrun.cpp
+#if defined(DEMON_RUN) || defined(FAYDARK_PC)  // demonrun.cpp
     void msg_run();
 #endif
 };

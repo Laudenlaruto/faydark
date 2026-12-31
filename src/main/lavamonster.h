@@ -13,7 +13,7 @@ public:
 #if defined(NONMATCHING) && !defined(LAVABOMB_RUN)     // the old draft
     void msg_run();
 #endif
-#ifdef LAVABOMB_RUN  // lavabombrun.cpp
+#if defined(LAVABOMB_RUN) || defined(FAYDARK_PC)  // lavabombrun.cpp
     void msg_run();
 #endif
 };

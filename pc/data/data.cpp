@@ -23,6 +23,9 @@
 #include "tables.inc"
 #undef TABLE
 #undef PLACE
+#define OWN(address, name) extern char own_##address[] __asm__(PREFIX name);
+#include "tables.inc"
+#undef OWN
 #define ALIAS(second, first) __asm__(".globl " PREFIX second "\n.set " PREFIX second ", " PREFIX first);
 #include "tables.inc"
 #undef ALIAS
@@ -69,6 +72,11 @@ const std::vector<Table> tables = {             // by address
 };
 #undef TABLE
 #undef PLACE
+const std::map<uint32_t, char *> own = {        // the C code defines these, so they have no table
+#define OWN(address, name) {address, own_##address},
+#include "tables.inc"
+#undef OWN
+};
 #define FUNCTION(address, old, name) {address, old, name},
 const std::vector<Function> functions = {
 #include "tables.inc"
@@ -149,6 +157,10 @@ void *pointer(uint32_t w, const Table &t, uint32_t element, uint32_t place)
         }
     if (void *p = find(w))
         return p;
+    if (auto o = own.find(w); o != own.end()) {
+        origin[o->second] = w;
+        return o->second;
+    }
     if (char *s = string(w))
         return s;
     problem("%s (%#x)[%u]+%#x: %#x is nowhere in the executable", t, element, place, w);
