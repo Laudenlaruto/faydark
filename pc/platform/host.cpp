@@ -5,6 +5,8 @@
 #include <map>
 
 Host host;
+const char *host_level = nullptr;
+int host_players = 1, host_race = 4;
 
 int vblankHandler(int cause);
 void loadingScreenFrame();

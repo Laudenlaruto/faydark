@@ -803,6 +803,8 @@ void launchSRS()
 
 // Boots the engine and the game state, shows the logos, then loops: front end, game, and the occasional trip to SRS.
 #ifdef FAYDARK_PC
+extern const char *host_level;      // pc/platform/host.cpp
+extern int host_players, host_race;
 #define main gameMain          // pc/app has the program's own
 #endif
 int main(int argc, char **argv)
@@ -870,6 +872,17 @@ int main(int argc, char **argv)
     for (;;) {
         gameInit();
         lumpClear(5);
+#ifdef FAYDARK_PC
+        if (host_level && !netNetworkMode) {        // straight into a level (pc/app, --level)
+            nmPlayers = gamePlayersPresent = host_players;
+            for (int p = 0; p < nmPlayers; p++)
+                playerInit(p, (host_race + p * 3) % 10, "Tester", 0, 0, 0, 0, 0);
+            strcpy(levelName, host_level);
+            levelName[0x50] = -1;
+            gameLoop();
+            continue;
+        }
+#endif
         if (findArg(argc, argv, "--mainmenu", false))
             frontEndInit(0);
         if (!netNetworkMode) {

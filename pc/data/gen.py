@@ -37,7 +37,9 @@ RETAIL, BUILT = ROOT / "iso" / "SLUS_205.65", ROOT / "build" / "SLUS_205.65.elf"
 PROGRAMS = {"loadVU0Program", "loadVU1Program", "vu1floorstart", "vu1floorend", "vu1mapend", "vu1swooshend"}
 # needed by constructors that run before the tables are filled: data.cpp has them with their values
 EARLY = {"lifeTimes"}
-MARKS = PROGRAMS | EARLY | {"_srsctorsstart", "_srsctorsend", "VIRInit", "VIBbInit", "VIRFan", "VIBbRender", "VIRMaterial", "VIRStrip", "VIRStrip2", "VIRStrip3", "VIRStrip4", "VIRStrip5", "VIRStrip6", "_gp", "_start", "_srsstart", "_srsend", "_end", "_fbss", "_edata", "_ftext", "_etext", "_fdata", "__dso_handle", "_stack", "_stack_size", "_heap_size"}
+# names of places inside another variable (ramSlot): data.cpp puts them there
+INSIDE = {"D_00839850", "D_00839AD8"}
+MARKS = PROGRAMS | EARLY | INSIDE | {"_srsctorsstart", "_srsctorsend", "VIRInit", "VIBbInit", "VIRFan", "VIBbRender", "VIRMaterial", "VIRStrip", "VIRStrip2", "VIRStrip3", "VIRStrip4", "VIRStrip5", "VIRStrip6", "_gp", "_start", "_srsstart", "_srsend", "_end", "_fbss", "_edata", "_ftext", "_etext", "_fdata", "__dso_handle", "_stack", "_stack_size", "_heap_size"}
 # the C and C++ library's own (every machine brings its own), and the data of the original's login, which the port does not have
 LIBRARY = {"_impure_ptr", "_ctype_", "cerr", "auth_dat", "kdm_rpccall_end"}
 # variables that need more room than their type says: src/main/mem.cpp makes the blocks for the game's objects twice as large
@@ -660,7 +662,19 @@ def new_names(functions: dict, defined: set) -> dict:
     return out
 
 
+def overlaps(d: Describe):
+    """Variables that lie inside others would be separate, empty ones in the port: data.cpp has to name them as places (INSIDE)."""
+    end, last = 0, None
+    for a, e in sorted(d.tables.items()):
+        if a < end:
+            sys.exit(f"{e['name'] or hex(a)} lies inside {last}")
+        size = d.types[e["type"]]["ps2"] * e["count"]
+        if a + size > end:
+            end, last = a + size, e["name"] or hex(a)
+
+
 def write(d: Describe, aliases, new):
+    overlaps(d)
     out = ["// Written by pc/data/gen.py. Where the PS2 executable has the game's variables, and what they are made of. No contents.", "",
            "// RUN(kind, place on the PS2, place here, bytes): N numbers, P a pointer, B a bool, I a number that can hold an address, V a table of virtual functions", "#ifdef TYPE"]
     for i, t in enumerate(d.types):

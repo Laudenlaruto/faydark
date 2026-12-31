@@ -226,8 +226,8 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
         case 0x17: D((uint64_t)((int64_t)T >> (S & 63)));
         case 0x18: { int64_t p = (int64_t)(int32_t)S * (int32_t)T; lo = SX(p); hi = SX(p >> 32); D(lo); }
         case 0x19: { uint64_t p = (uint64_t)(uint32_t)S * (uint32_t)T; lo = SX(p); hi = SX(p >> 32); D(lo); }
-        case 0x1A: if ((int32_t)T) { lo = SX((int64_t)(int32_t)S / (int32_t)T); hi = SX((int64_t)(int32_t)S % (int32_t)T); } return;
-        case 0x1B: if ((uint32_t)T) { lo = SX((uint32_t)S / (uint32_t)T); hi = SX((uint32_t)S % (uint32_t)T); } return;
+        case 0x1A: if ((int32_t)T) { lo = SX((int64_t)(int32_t)S / (int32_t)T); hi = SX((int64_t)(int32_t)S % (int32_t)T); } else hi = SX(S), lo = (int32_t)S < 0 ? 1 : ~0ull; return;     // by 0: what the processor leaves
+        case 0x1B: if ((uint32_t)T) { lo = SX((uint32_t)S / (uint32_t)T); hi = SX((uint32_t)S % (uint32_t)T); } else hi = SX(S), lo = ~0ull; return;
         case 0x20: case 0x21: D(SX(S + T));
         case 0x22: case 0x23: D(SX(S - T));
         case 0x24: D(S & T);
@@ -306,8 +306,8 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
         case 0x01: { uint64_t p = (uint64_t)(uint32_t)S * (uint32_t)T + ((hi << 32) | (uint32_t)lo); lo = SX(p); hi = SX(p >> 32); D(lo); }
         case 0x18: { int64_t p = (int64_t)(int32_t)S * (int32_t)T; lo1 = SX(p); hi1 = SX(p >> 32); D(lo1); }
         case 0x19: { uint64_t p = (uint64_t)(uint32_t)S * (uint32_t)T; lo1 = SX(p); hi1 = SX(p >> 32); D(lo1); }
-        case 0x1A: if ((int32_t)T) { lo1 = SX((int64_t)(int32_t)S / (int32_t)T); hi1 = SX((int64_t)(int32_t)S % (int32_t)T); } return;
-        case 0x1B: if ((uint32_t)T) { lo1 = SX((uint32_t)S / (uint32_t)T); hi1 = SX((uint32_t)S % (uint32_t)T); } return;
+        case 0x1A: if ((int32_t)T) { lo1 = SX((int64_t)(int32_t)S / (int32_t)T); hi1 = SX((int64_t)(int32_t)S % (int32_t)T); } else hi1 = SX(S), lo1 = (int32_t)S < 0 ? 1 : ~0ull; return;
+        case 0x1B: if ((uint32_t)T) { lo1 = SX((uint32_t)S / (uint32_t)T); hi1 = SX((uint32_t)S % (uint32_t)T); } else hi1 = SX(S), lo1 = ~0ull; return;
         case 0x20: { int64_t p = (int64_t)(int32_t)S * (int32_t)T + (int64_t)((hi1 << 32) | (uint32_t)lo1); lo1 = SX(p); hi1 = SX(p >> 32); D(lo1); }
         case 0x21: { uint64_t p = (uint64_t)(uint32_t)S * (uint32_t)T + ((hi1 << 32) | (uint32_t)lo1); lo1 = SX(p); hi1 = SX(p >> 32); D(lo1); }
         case 0x04: {                                                // plzcw: how many bits at the top are like the first, less one

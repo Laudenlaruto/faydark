@@ -44,6 +44,9 @@ PLACE_IN("vu1floorstart", "programsB", "0")
 PLACE_IN("vu1floorend", "programsB", "0x330")
 PLACE_IN("vu1mapend", "programsB", "0x660")
 PLACE_IN("vu1swooshend", "programsB", "0x970")
+// Two names for places inside the saved game: the table of its levels, and their data.
+PLACE_IN("D_00839850", "ramSlot", "0x1B610")
+PLACE_IN("D_00839AD8", "ramSlot", "0x1B898")
 #undef PLACE_IN
 
 namespace data {

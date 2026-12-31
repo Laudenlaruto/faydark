@@ -13,6 +13,9 @@ struct Host {
     const char *saves = nullptr;                // the folder that stands for the memory card
 };
 extern Host host;
+// Set by the program for tests: a level to begin in, without the menus
+extern const char *host_level;
+extern int host_players, host_race;
 
 // To be called now and then while the game loads: its loading screen moves on
 void hostLoads();

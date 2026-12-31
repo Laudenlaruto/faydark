@@ -4,7 +4,9 @@
 //   --window WxH     size of the window; --full: the whole screen
 //   --saves FOLDER   where the memory card is (default: in the user's own folder for programs)
 //   --level NAME     goes into a level at once, without the menus
-//   For tests: --frames N ends after N pictures, --shot FILE.png saves the last one, --also 100,200 others (FILE-100.png), --press "60 cross, 90 start, 120 up 30" presses buttons (picture, button, for how many pictures), --fast does not wait, --hidden shows no window,
+//   --players N, --race N    with --level: how many play, and as what (0 to 9)
+//   For tests: --random N has somebody press everything (N: another one each time);
+//   --beside "60 Savepoint" puts the player beside the first object of that kind at picture 60; --frames N ends after N pictures, --shot FILE.png saves the last one, --also 100,200 others (FILE-100.png), --press "60 cross, 90 start, 120 up 30" presses buttons (picture, button, for how many pictures), --fast does not wait, --hidden shows no window,
 //   --sound FILE writes the sound (16 bits, two channels, 48 kHz, no header)
 #include "../data/data.h"
 #include "../data/functions.h"
@@ -15,6 +17,7 @@
 #include "../platform/platform.h"
 #include "../platform/sound.h"
 #include "../playtest/playtest.h"
+#include "../reference/start.h"
 #include "../render/gpu.h"
 
 #include <SDL3/SDL.h>
@@ -44,6 +47,9 @@ std::vector<long> also;
 bool fast = false;
 FILE *recording = nullptr;
 struct Press { long from, to; unsigned buttons; };
+long besidePicture = -1;                    // --beside
+char beside[64];
+unsigned randomSeed = 0;                    // --random: somebody who tries everything
 std::vector<Press> presses;
 
 // Everything the game calls runs with the PS2's arithmetic; what belongs to this machine should not.
@@ -134,10 +140,33 @@ void blank()
         SDL_DelayPrecise(Uint64((next - now) * 1e9));
 }
 
+// Walks about, hits, casts, opens and leaves every menu
+void anything(int player, unsigned &b, float *axes)
+{
+    auto number = [&](long turn, unsigned kind) {
+        uint32_t x = uint32_t(turn) * 2654435761u ^ randomSeed * 40503u ^ uint32_t(player + 1) * 977u ^ kind * 69069u;
+        x ^= x >> 16, x *= 0x45D9F3Bu, x ^= x >> 15;
+        return x * 0x45D9F3Bu >> 8;
+    };
+    const long walk = pictures / 50, press = pictures / 14;
+    const unsigned w = number(walk, 1), p = number(press, 2);
+    if (w % 4) {
+        const float way = float(number(walk, 3) % 628) / 100;
+        axes[2] = SDL_cosf(way), axes[3] = SDL_sinf(way);
+    }
+    if (number(pictures / 200, 4) % 8 == 0)
+        axes[1] = number(pictures / 200, 5) % 2 ? 1.0f : -1.0f;
+    static const unsigned usual[] = {CROSS, CROSS, CROSS, CROSS, SQUARE, SQUARE, TRIANGLE, TRIANGLE, CIRCLE, CIRCLE, L1, R1, L2, R2}, seldom[] = {START, SELECT, UP, DOWN, LEFT, RIGHT, UP, DOWN, LEFT, RIGHT, L3, R3, CIRCLE, CROSS};
+    if (pictures % 14 < 7)
+        b |= p % 5 == 0 ? seldom[p / 5 % std::size(seldom)] : p % 5 < 4 ? usual[p / 5 % std::size(usual)] : 0;
+    if (number(pictures / 90, 6) % 3 == 0)
+        b |= number(pictures / 90, 7) % 2 ? L1 : R1;        // held down: another set of buttons
+}
+
 bool pad(int player, uint8_t *data)
 {
     Own own;
-    if (player && size_t(player) >= gamepads.size())
+    if (player && size_t(player) >= gamepads.size() && !(randomSeed && player < host_players))
         return false;
     unsigned b = 0;
     float axes[4] = {};                     // right x, y, left x, y
@@ -179,6 +208,8 @@ bool pad(int player, uint8_t *data)
         if (cx != 0 || cy != 0)
             axes[0] = cx, axes[1] = cy;
     }
+    if (randomSeed)
+        anything(player, b, axes);
     l1 = b & L1 ? 1 : 0, r1 = b & R1 ? 1 : 0;
     memset(data, 0, 32);
     data[1] = 0x79;
@@ -213,6 +244,26 @@ void show(int fresh, int red, int green, int blue, bool black)
     pictures++;
     if (std::find(also.begin(), also.end(), pictures) != also.end())
         save(shot.substr(0, shot.rfind('.')) + "-" + std::to_string(pictures) + ".png");
+    if (const char *o = getenv("OBJECTS"); o && pictures == atol(o)) {          // what there is now, by kind
+        static std::map<std::string, int> kinds;
+        kinds.clear();
+        visitObjects([](const ObjectSeen *o) { kinds[o->type]++; });
+        for (auto &k : kinds)
+            printf("%d %s, ", k.second, k.first.c_str());
+        printf("\n");
+    }
+    if (pictures == besidePicture) {
+        static Spot spot;
+        static bool found;
+        found = false;
+        visitObjects([](const ObjectSeen *o) {
+            if (!found && strstr(o->type, beside))
+                spot = {o->pos[0] + 40, o->pos[1], o->pos[2], 100, short(0x8000)}, found = true;
+        });
+        printf(found ? "beside %s at %.0f %.0f\n" : "no %s here\n", beside, double(spot.x), double(spot.y));
+        if (found)
+            movePlayer(&spot);
+    }
     if (pictures == lastPicture) {
         if (!shot.empty())
             save(shot);
@@ -278,6 +329,10 @@ int main(int argc, char **argv)
         else if (a == "--window") sscanf(next, "%dx%d", &w, &h), i++;
         else if (a == "--full") full = true;
         else if (a == "--level") level = next, i++;
+        else if (a == "--players") host_players = std::clamp(atoi(next), 1, 4), i++;
+        else if (a == "--race") host_race = atoi(next), i++;
+        else if (a == "--beside") sscanf(next, "%ld %63s", &besidePicture, beside), i++;
+        else if (a == "--random") randomSeed = unsigned(atoi(next)), i++;
         else if (a == "--frames") lastPicture = atol(next), i++;
         else if (a == "--shot") shot = next, i++;
         else if (a == "--also") {
@@ -331,6 +386,7 @@ int main(int argc, char **argv)
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Champions of Norrath", ("This is not the American disc of the game (SLUS-20565): " + data::problems[0]).c_str(), window);
         return 1;
     }
+    soundLibrary(disc::whole("BG/0MOD/LIBSD.IRX"));
     std::ofstream(remembered) << image << "\n";
 
     int pw = 0, ph = 0;
@@ -360,7 +416,14 @@ int main(int argc, char **argv)
         gpu->draw(records, (const uint8_t *)devicePlace(0x1100C000), s.texturePlace);
     };
     drawingShown = show;
-    (void)level;
+    if (!level.empty()) {
+        for (int i = 0; const char *n = levelInTable(i); i++)       // the first entrance, where there are some
+            if (level.find('_') == std::string::npos && std::string(n).substr(0, level.size() + 1) == level + "_") {
+                level = n;
+                break;
+            }
+        host_level = level.c_str();
+    }
     if (!record.empty())
         recording = fopen(record.c_str(), "wb");        // pictures and sound in step, for tests
     else if (!hidden) {

@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
+#include <vector>
 
 char *iopMemory(uintptr_t address, size_t size);       // system.cpp
 
@@ -123,6 +124,58 @@ int play(Core &c, int n)
 }
 
 int volume(int v) { return int16_t(v << 1); }           // 0x3FFF is full, and it may be negative
+
+// ---------------------------------------------------------------- the reverb of the second core: rooms, halls and echoes. How it calculates is well documented; the settings of each kind
+// are in the sound library on the player's disc (LIBSD.IRX) and are read from there.
+struct Reverb {
+    uint16_t set[10][32] = {};                          // the kinds: off, room, three studios, hall, space, echo, delay, pipe
+    bool known = false;
+    int kind = 0, size = 0, at = 0;
+    std::vector<int16_t> buffer;
+    int left = 0, right = 0, inLeft = 0, inRight = 0;
+    bool half = false;                                  // it runs at 24 kHz
+
+    void choose(int k)
+    {
+        static const int sizes[10] = {0x80, 0x26C0, 0x1F40, 0x4840, 0x6FE0, 0xADE0, 0xF6C0, 0x18040, 0x18040, 0x3C00};
+        kind = std::clamp(k, 0, 9), size = sizes[kind] / 2, at = 0, left = right = 0;
+        buffer.assign(size_t(size), 0);
+    }
+    int16_t &cell(int address) { return buffer[size_t(((at + address) % size + size) % size)]; }
+    int side(const uint16_t *r, int input, bool other)
+    {
+        auto v = [&](int i) { return int(int16_t(r[i])); };
+        auto a = [&](int i) { return int(r[i]) * 4; };  // in samples
+        auto cut = [](int x) { return int16_t(std::clamp(x, -32768, 32767)); };
+        const int o = other, in = input * v(30 + o) >> 15;
+        const int same = a(10 + o), sameFrom = a(16 + o), across = a(18 + o), acrossFrom = a(25 - o);
+        int before = cell(same - 1);
+        cell(same) = cut((cut(in + (cell(sameFrom) * v(7) >> 15) - before) * v(2) >> 15) + before);
+        before = cell(across - 1);
+        cell(across) = cut((cut(in + (cell(acrossFrom) * v(7) >> 15) - before) * v(2) >> 15) + before);
+        int out = cut((cell(a(12 + o)) * v(3) >> 15) + (cell(a(14 + o)) * v(4) >> 15) + (cell(a(20 + o)) * v(5) >> 15) + (cell(a(22 + o)) * v(6) >> 15));
+        for (int k = 0; k < 2; k++) {                   // two all-pass filters
+            const int place = a(26 + 2 * k + o), back = place - int(r[k]) * 4, gain = v(8 + k);
+            out = cut(out - (cell(back) * gain >> 15));
+            cell(place) = int16_t(out);
+            out = cut((out * gain >> 15) + cell(back));
+        }
+        return out;
+    }
+    void run(int l, int r)
+    {
+        inLeft += l, inRight += r;
+        if ((half = !half))
+            return;
+        if (!known || !kind || !size) {
+            left = right = inLeft = inRight = 0;
+            return;
+        }
+        left = side(set[kind], std::clamp(inLeft / 2, -32768, 32767), false), right = side(set[kind], std::clamp(inRight / 2, -32768, 32767), true);
+        inLeft = inRight = 0;
+        at = (at + 1) % size;
+    }
+} reverb;
 
 // ---------------------------------------------------------------- what the library sets: the number names a core (bit 0), a voice (bits 1 to 5) and what is meant
 void setParam(int id, int value)
@@ -343,7 +396,7 @@ void soundRender(int16_t *to, int frames)
             if (runs)
                 driverTicks();
         }
-        int dry[2][2] = {};
+        int dry[2][2] = {}, wet[2] = {};
         for (int c = 0; c < 2; c++) {
             Core &k = core[c];
             for (int n = 0; n < 24; n++) {
@@ -355,15 +408,40 @@ void soundRender(int16_t *to, int frames)
                     dry[c][0] += s * left >> 15;
                 if (k.dryRight >> n & 1)
                     dry[c][1] += s * right >> 15;
+                if (c && k.wetLeft >> n & 1)
+                    wet[0] += s * left >> 15;
+                if (c && k.wetRight >> n & 1)
+                    wet[1] += s * right >> 15;
             }
         }
-        // the first core's sound goes through the second one
+        // the first core's sound goes through the second one, and its reverb
+        int first[2];
         for (int side = 0; side < 2; side++) {
-            const int first = std::clamp(dry[0][side], -32768, 32767) * volume(side ? core[0].mainRight : core[0].mainLeft) >> 15;
-            int both = dry[1][side] + (core[1].mix & 0xC ? first * (side ? core[1].inRight : core[1].inLeft) >> 15 : 0);
+            first[side] = std::clamp(dry[0][side], -32768, 32767) * volume(side ? core[0].mainRight : core[0].mainLeft) >> 15;
+            first[side] = first[side] * (side ? core[1].inRight : core[1].inLeft) >> 15;
+            if (core[1].mix & (side ? 1 : 2))
+                wet[side] += first[side];
+        }
+        reverb.run(wet[0], wet[1]);
+        for (int side = 0; side < 2; side++) {
+            int both = dry[1][side] + (core[1].mix & (side ? 4 : 8) ? first[side] : 0);
+            both += (side ? reverb.right : reverb.left) * (side ? core[1].wetVolumeRight : core[1].wetVolumeLeft) >> 15;
             both = std::clamp(both, -32768, 32767) * volume(side ? core[1].mainRight : core[1].mainLeft) >> 15;
             *to++ = int16_t(std::clamp(both, -32768, 32767));
         }
+    }
+}
+
+void soundLibrary(const std::vector<unsigned char> &irx)
+{
+    for (size_t i = 64; i + 9 * 64 <= irx.size(); i += 2) {
+        uint16_t r[4];
+        memcpy(r, &irx[i], sizeof r);
+        if (r[0] != 0x7D || r[1] != 0x5B || r[2] != 0x6D80 || r[3] != 0x54B8)       // the beginning of "room", the second kind
+            continue;
+        memcpy(reverb.set, &irx[i - 64], sizeof reverb.set);
+        reverb.known = true;
+        return;
     }
 }
 
@@ -405,6 +483,16 @@ int sceSdRemote(int, int function, ...)
         break;
     }
     case 0x80F0: r = 1; break;                          // the transfer is over
+    case 0x81A0: case 0x81B0: {                         // which reverb, and how loud
+        struct Effect { int core, kind; int16_t left, right; int delay, feedback; };
+        if (va_arg(a, int) != 1)
+            break;
+        const Effect e = *va_arg(a, const Effect *);
+        if ((e.kind & 0xFF) != reverb.kind || reverb.buffer.empty())
+            reverb.choose(e.kind & 0xFF);
+        core[1].wetVolumeLeft = e.left, core[1].wetVolumeRight = e.right;
+        break;
+    }
     }
     va_end(a);
     return r;
