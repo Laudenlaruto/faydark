@@ -3,10 +3,6 @@
 The matching work is finished: all of the game's own code is built from source. What still comes from disassembly was
 assembly in the original, or is Sony's protected network login (DNAS), which stays untouched.
 
-The dashboard shows this table (tools/worker/dashboard.py reads it), with the share done of each area counted live.
-One row per area (`area_of` in tools/worker/dashboard.py files every function by the folder of its source): the Subsystem column is the start of its name.
-Keep each text to one short line.
-
 | Area | Subsystem | What's left | Next step | Status |
 |------|-----------|-------------|-----------|--------|
 | Game code | Game code | finished; Player's constructor and creature steering have a guessed detail and are not counted | — | done |

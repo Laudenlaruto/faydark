@@ -1,24 +1,31 @@
-# Server jobs
+# Build on a server
 
-The jobs that need the PS2 compilers or run all day are on an x86-64 Linux server ("Nyx"), inside containers, without installing anything on the host.
+The original compilers are 32-bit Linux programs. On an x86-64 Linux server they run directly, in a container, which is much faster than on a Mac. Nothing is installed on the server itself.
 
-What runs all the time is the [dashboard](#dashboard). The unattended agent, the permuter farm and the service for other AI models, which did much of the matching,
-were removed on 2026-12-31 when nothing was left for them; they are in the git history (up to commit f24cf62e).
+1. Clone the repository on the server:
 
-## Setup
+   ```bash
+   git clone git@github.com:Laudenlaruto/faydark.git ~/faydark && cd ~/faydark
+   ```
 
-```bash
-git clone git@github.com:Laudenlaruto/faydark.git ~/faydark && cd ~/faydark
-docker build -t faydark-worker tools/worker
-mkdir -p iso && scp <mac>:path/to/iso/SLUS_205.65 iso/      # your own copy of the game
-tools/worker/run.sh tools/worker/setup.sh                  # venv, binutils, compiler, split
-tools/worker/run.sh .venv/bin/ninja                        # must print OK
-```
+2. Make the container image:
 
-`tools/worker/run.sh <cmd>` runs a command in the container with the repo mounted at the same path. It is capped at 16 CPUs and
-6 GB (`WORKER_CPUS`, `WORKER_MEM`) so that the host's other services keep running.
+   ```bash
+   docker build -t faydark-worker tools/worker
+   ```
 
-## Dashboard
+3. Copy your own `SLUS_205.65` into the folder `iso`.
 
-`tools/worker/dashboard.sh` starts `faydark-dashboard` on port 8765 (`FAYDARK_DASH_PORT`); it restarts on its own. `/` shows the decompilation, `/port` the port to
-the Mac (`port.html`; its steps are in `port.json` and are written by hand). Run the script again after changing `dashboard.py`.
+4. Install the tools and split the executable:
+
+   ```bash
+   tools/worker/run.sh tools/worker/setup.sh
+   ```
+
+5. Build. The last line must start with `OK`:
+
+   ```bash
+   tools/worker/run.sh .venv/bin/ninja
+   ```
+
+`tools/worker/run.sh <command>` runs a command in the container. It can use 16 processors and 6 GB of memory. To change this, set `WORKER_CPUS` and `WORKER_MEM`.

@@ -1,6 +1,6 @@
 # Functions of config/decompiled.txt that match byte for byte, but whose source has a detail that retail does not show: several sources are exact and
-# nothing tells which was the original. The project's owner agreed to these three on 2026-12-31. They are not counted as matched (tools/progress.py and the
-# dashboard give them apart). A new one needs the owner's agreement; when evidence turns up for one, correct its source and take it out of here.
+# nothing tells which was the original. The project's owner agreed to these three on 2026-12-31. They are not counted as matched (tools/progress.py
+# gives them apart). A new one needs the owner's agreement; when evidence turns up for one, correct its source and take it out of here.
 # Format: <mangled name>  <what is inferred>
 __6PlayerG6Point3sii  the arm for animation style 0 (src/main/playerctor.cpp)
 wallAndObjectSteering__FP8CreatureffP10GameObject  one scratch float for both raises of from.z (src/main/creaturesteering.cpp)

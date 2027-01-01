@@ -15,7 +15,7 @@
 | `configure.py` | Writes `build.ninja`. It starts the splitter the first time. |
 | `tools/` | Tools for the build and for matching. The start of each file tells you what it does. |
 | `tools/port_tables.py` | Describes the data of the game for the port |
-| `tools/worker/` | The server and its web page ([README](../tools/worker/README.md)) |
+| `tools/worker/` | The build on a server ([README](../tools/worker/README.md)) |
 
 Code for the port is between `#ifdef FAYDARK_PC` and `#endif`. Comments there that name `pc/` refer to the folder `port/` in the [kelethin](https://github.com/Laudenlaruto/kelethin) repository.
 
