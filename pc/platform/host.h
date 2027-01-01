@@ -14,6 +14,7 @@ struct Host {
 };
 extern Host host;
 // Set by the program for tests: a level to begin in, without the menus
+extern float host_camera;           // times the camera's distance
 extern float host_wide;             // how much wider than 4:3 the picture is: what stands there has to be drawn
 extern const char *host_level;
 extern int host_players, host_race;

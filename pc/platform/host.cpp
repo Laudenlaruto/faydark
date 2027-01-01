@@ -5,7 +5,7 @@
 #include <map>
 
 Host host;
-float host_wide = 1;
+float host_wide = 1, host_camera = 1;
 const char *host_level = nullptr;
 int host_players = 1, host_race = 4;
 

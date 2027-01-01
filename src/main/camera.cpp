@@ -927,6 +927,10 @@ void Camera::doNormalCam()
     }
     BuildMatrix(worldCameraPos.x, worldCameraPos.y, worldCameraPos.z, 0);
     float dist;
+#ifdef FAYDARK_PC
+    extern float host_camera;           // pc/platform/host.cpp: the player's choice
+    const float zoomDist = this->zoomDist * host_camera;
+#endif
     if (maxHeight != -1.0f) {
         Point3 up;
         Point3 down;

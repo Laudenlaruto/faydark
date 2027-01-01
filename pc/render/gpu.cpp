@@ -89,6 +89,10 @@ struct Gpu::Inside {
     std::map<int, uint64_t> names;
     std::unordered_map<uint64_t, int> lastKnown;                // by where the pixels were and how large they are
     const bool *resident = nullptr;
+    const Choice *choice = nullptr;
+    SDL_GPUGraphicsPipeline *lay = nullptr;                     // puts the overlay on the screen
+    SDL_GPUTexture *over = nullptr;
+    int overWidth = 0, overHeight = 0;
     std::unordered_map<uint32_t, int> thisFrame;                // the game's textures that were looked up already
     struct New { int picture; std::vector<uint8_t> pixels; };
     std::vector<New> fresh;
@@ -130,7 +134,7 @@ bool Gpu::Inside::targets()
     }
     const SDL_GPUTextureUsageFlags both = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
     const SDL_GPUTextureFormat rgba = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, z = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
-    shadowSize = std::clamp(128 * (height / 448), 128, 1024);
+    shadowSize = choice->fineShadows ? std::clamp(128 * (height / 448), 128, 1024) : 128;
     view = std::max(1280.0f, 960.0f * float(width) / float(height)), side = (view - 1280) / 2;
     color = make(rgba, both, width, height);
     depth = make(z, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, width, height);
@@ -173,6 +177,7 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
     if (window && !SDL_ClaimWindowForGPUDevice(i.device, window))
         return failed("the window cannot be drawn into");
     i.window = window;
+    i.choice = &gpu->choice;
     i.width = width, i.height = height;
 
     auto shader = [&](const char *code, const char *entry, SDL_GPUShaderStage stage, Uint32 samplers) {
@@ -219,11 +224,11 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
                 if (!(i.pipelines[subtracts][test][writes] = SDL_CreateGPUGraphicsPipeline(i.device, &info)))
                     return failed("a pipeline");
             }
-    for (int k = 0; k < 2; k++) {
-        if (k == 0 && !window)
+    for (int k = 0; k < 3; k++) {
+        if (k != 1 && !window)
             continue;
         SDL_GPUColorTargetDescription target = {};
-        target.format = k ? SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM : SDL_GetGPUSwapchainTextureFormat(i.device, window);
+        target.format = k == 1 ? SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM : SDL_GetGPUSwapchainTextureFormat(i.device, window);
         target.blend_state.enable_blend = k;
         target.blend_state.color_blend_op = target.blend_state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
         target.blend_state.src_color_blendfactor = target.blend_state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA;
@@ -233,7 +238,7 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
         info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
         info.target_info.color_target_descriptions = &target;
         info.target_info.num_color_targets = 1;
-        if (!((k ? i.blur : i.show) = SDL_CreateGPUGraphicsPipeline(i.device, &info)))
+        if (!((k == 2 ? i.lay : k ? i.blur : i.show) = SDL_CreateGPUGraphicsPipeline(i.device, &info)))
             return failed("the pipeline that shows the picture");
     }
     for (SDL_GPUShader *s : {dv, df, sv, sf})
@@ -242,6 +247,7 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
         for (int repeats = 0; repeats < 2; repeats++) {
             SDL_GPUSamplerCreateInfo info = {};
             info.min_filter = info.mag_filter = linear ? SDL_GPU_FILTER_LINEAR : SDL_GPU_FILTER_NEAREST;
+            info.mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_LINEAR, info.max_lod = 16;
             info.address_mode_u = info.address_mode_v = info.address_mode_w = repeats ? SDL_GPU_SAMPLERADDRESSMODE_REPEAT : SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
             i.samplers[linear][repeats] = SDL_CreateGPUSampler(i.device, &info);
         }
@@ -280,7 +286,7 @@ Gpu::~Gpu()
         return;
     SDL_WaitForGPUIdle(in->device);
     forget();
-    for (SDL_GPUTexture *t : {in->color, in->depth, in->shadow, in->shadowDepth, in->copy, in->last, in->white})
+    for (SDL_GPUTexture *t : {in->color, in->depth, in->shadow, in->shadowDepth, in->copy, in->last, in->white, in->over})
         if (t)
             SDL_ReleaseGPUTexture(in->device, t);
     for (auto &a : in->pipelines)
@@ -288,7 +294,7 @@ Gpu::~Gpu()
             for (SDL_GPUGraphicsPipeline *p : b)
                 if (p)
                     SDL_ReleaseGPUGraphicsPipeline(in->device, p);
-    for (SDL_GPUGraphicsPipeline *p : {in->show, in->blur})
+    for (SDL_GPUGraphicsPipeline *p : {in->show, in->blur, in->lay})
         if (p)
             SDL_ReleaseGPUGraphicsPipeline(in->device, p);
     for (auto &a : in->samplers)
@@ -309,9 +315,45 @@ void Gpu::resize(int width, int height)
 {
     if (width == in->width && height == in->height)
         return;
-    SDL_WaitForGPUIdle(in->device);
     in->width = width, in->height = height;
+    refresh();
+}
+void Gpu::refresh()
+{
+    SDL_WaitForGPUIdle(in->device);
     in->targets();
+    in->drawn.clear();                                      // they name the old ones
+}
+
+// Pixels into a texture at once, for the few that do not come with a picture
+static void upload(SDL_GPUDevice *device, SDL_GPUTexture *to, const uint8_t *pixels, int width, int height, bool smaller)
+{
+    SDL_GPUTransferBufferCreateInfo info = {SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, Uint32(width * height * 4), 0};
+    SDL_GPUTransferBuffer *buffer = SDL_CreateGPUTransferBuffer(device, &info);
+    memcpy(SDL_MapGPUTransferBuffer(device, buffer, false), pixels, info.size);
+    SDL_UnmapGPUTransferBuffer(device, buffer);
+    SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(device);
+    SDL_GPUCopyPass *pass = SDL_BeginGPUCopyPass(c);
+    SDL_GPUTextureTransferInfo from = {buffer, 0, Uint32(width), Uint32(height)};
+    SDL_GPUTextureRegion region = {};
+    region.texture = to, region.w = Uint32(width), region.h = Uint32(height), region.d = 1;
+    SDL_UploadToGPUTexture(pass, &from, &region, false);
+    SDL_EndGPUCopyPass(pass);
+    if (smaller)
+        SDL_GenerateMipmapsForGPUTexture(c, to);
+    SDL_SubmitGPUCommandBuffer(c);
+    SDL_ReleaseGPUTransferBuffer(device, buffer);
+}
+
+void Gpu::overlay(const std::vector<uint8_t> &pixels, int width, int height)
+{
+    if (in->over)
+        SDL_ReleaseGPUTexture(in->device, in->over), in->over = nullptr;
+    if (pixels.empty())
+        return;
+    in->over = in->make(SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, SDL_GPU_TEXTUREUSAGE_SAMPLER, width, height);
+    in->overWidth = width, in->overHeight = height;
+    upload(in->device, in->over, pixels.data(), width, height, false);
 }
 
 void Gpu::forget()
@@ -326,7 +368,36 @@ void Gpu::forget()
 // ---------------------------------------------------------------- textures
 int Gpu::Inside::add(uint64_t name, std::vector<uint8_t> pixels, int w, int h, bool repeat)
 {
-    SDL_GPUTexture *t = w > 0 && h > 0 ? make(SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, SDL_GPU_TEXTUREUSAGE_SAMPLER, w, h) : nullptr;
+    SDL_GPUTexture *t = nullptr;
+    bool own = false;
+    if (w > 0 && h > 0 && (!choice->textures.empty() || !choice->written.empty())) {
+        // its name for people: size and contents, the same in every game
+        char file[64];
+        snprintf(file, sizeof file, "/%dx%d-%016llx.png", w, h, (unsigned long long)hash(pixels.data(), pixels.size(), uint64_t(w) << 32 | uint64_t(h)));
+        SDL_Surface *s = choice->textures.empty() ? nullptr : SDL_LoadPNG((choice->textures + file).c_str());
+        if (SDL_Surface *rgba = s ? SDL_ConvertSurface(s, SDL_PIXELFORMAT_RGBA32) : nullptr) {
+            SDL_GPUTextureCreateInfo info = {};
+            info.type = SDL_GPU_TEXTURETYPE_2D, info.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+            info.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
+            info.width = Uint32(rgba->w), info.height = Uint32(rgba->h), info.layer_count_or_depth = 1;
+            info.num_levels = 1 + Uint32(std::log2(std::max(rgba->w, rgba->h)));
+            if ((t = SDL_CreateGPUTexture(device, &info))) {
+                std::vector<uint8_t> rows(size_t(rgba->w * rgba->h * 4));
+                for (int y = 0; y < rgba->h; y++)
+                    memcpy(&rows[size_t(y * rgba->w * 4)], (const uint8_t *)rgba->pixels + y * rgba->pitch, size_t(rgba->w * 4));
+                upload(device, t, rows.data(), rgba->w, rgba->h, info.num_levels > 1);
+                own = true;
+            }
+            SDL_DestroySurface(rgba);
+        } else if (!choice->written.empty() && !SDL_GetPathInfo((choice->written + file).c_str(), nullptr)) {
+            SDL_Surface *out = SDL_CreateSurfaceFrom(w, h, SDL_PIXELFORMAT_RGBA32, pixels.data(), w * 4);
+            SDL_SavePNG(out, (choice->written + file).c_str());
+            SDL_DestroySurface(out);
+        }
+        SDL_DestroySurface(s);
+    }
+    if (!t && w > 0 && h > 0)
+        t = make(SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, SDL_GPU_TEXTUREUSAGE_SAMPLER, w, h);
     if (!t)
         return NONE;
     int n;
@@ -336,7 +407,8 @@ int Gpu::Inside::add(uint64_t name, std::vector<uint8_t> pixels, int w, int h, b
         n = free.back(), free.pop_back();
     pictures[size_t(n)] = {t, w, h, repeat, frame};
     known[name] = n, names[n] = name;
-    fresh.push_back({n, std::move(pixels)});
+    if (!own)
+        fresh.push_back({n, std::move(pixels)});
     return n;
 }
 
@@ -707,7 +779,7 @@ void Gpu::Inside::encode(SDL_GPUCommandBuffer *c, float time)
             continue;
         const SDL_Rect cut = {x0, y0, x1 - x0, y1 - y0};
         SDL_SetGPUScissor(pass, &cut);
-        SDL_GPUTextureSamplerBinding binding = {s.bound, samplers[s.sampler >> 1][s.sampler & 1]};
+        SDL_GPUTextureSamplerBinding binding = {s.bound, samplers[choice->smooth || s.sampler >> 1][s.sampler & 1]};
         SDL_BindGPUFragmentSamplers(pass, 0, &binding, 1);
         SDL_PushGPUFragmentUniformData(c, 0, &s.state, sizeof s.state);
         SDL_DrawGPUIndexedPrimitives(pass, s.count, 1, s.first, 0, 0);
@@ -814,7 +886,7 @@ bool Gpu::present(const Look &look)
         target.texture = to, target.load_op = load, target.store_op = SDL_GPU_STOREOP_STORE;
         SDL_GPURenderPass *pass = SDL_BeginGPURenderPass(c, &target, 1, nullptr);
         SDL_BindGPUGraphicsPipeline(pass, with);
-        SDL_GPUTextureSamplerBinding binding = {from, i.samplers[1][0]};
+        SDL_GPUTextureSamplerBinding binding = {from, i.samplers[from != i.over][0]};
         SDL_BindGPUFragmentSamplers(pass, 0, &binding, 1);
         SDL_PushGPUVertexUniformData(c, 0, &u, sizeof u);
         SDL_PushGPUFragmentUniformData(c, 0, &u, sizeof u);
@@ -830,6 +902,11 @@ bool Gpu::present(const Look &look)
         const float wide = float(w) / float(h), picture = float(i.width) / float(i.height);
         u = {{1, 1, 1, 1}, {wide > picture ? picture / wide : 1, wide > picture ? 1 : wide / picture, 0, 0}};
         over(screen, i.last, i.show, SDL_GPU_LOADOP_CLEAR);
+        if (i.over) {                                       // as large as fits, in whole steps
+            const float times = std::max(1.0f, std::floor(std::min(float(w) / float(i.overWidth), float(h) / float(i.overHeight)) * 0.9f));
+            u = {{1, 1, 1, 1}, {times * float(i.overWidth) / float(w), times * float(i.overHeight) / float(h), 1, 0}};
+            over(screen, i.over, i.lay, SDL_GPU_LOADOP_LOAD);
+        }
         shown = true;
     }
     SDL_SubmitGPUCommandBuffer(c);

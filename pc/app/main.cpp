@@ -23,6 +23,7 @@
 #include "../playtest/playtest.h"
 #include "../reference/start.h"
 #include "../render/gpu.h"
+#include "settings.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -118,7 +119,21 @@ std::unique_lock<std::mutex> drawing()     // nobody else draws, and the last pi
 void save(const std::string &shot)
 {
     const auto turn = drawing();
-    const std::vector<uint8_t> p = gpu->picture();
+    std::vector<uint8_t> p = gpu->picture();
+    if (settingsOpen()) {                   // tests have no window: the menu, twice as large, in the middle
+        int w = 0, h = 0;
+        const std::vector<uint8_t> &m = settingsPicture(w, h);
+        for (int y = 0; y < 2 * h; y++)
+            for (int x = 0; x < 2 * w; x++) {
+                const int px = gpu->width() / 2 - w + x, py = gpu->height() / 2 - h + y;
+                if (px >= 0 && py >= 0 && px < gpu->width() && py < gpu->height())
+                    for (int c = 0; c < 3; c++) {
+                        uint8_t &to = p[size_t((py * gpu->width() + px) * 4 + c)];
+                        const uint8_t *from = &m[size_t((y / 2 * w + x / 2) * 4)];
+                        to = uint8_t((to * (255 - from[3]) + from[c] * from[3]) / 255);
+                    }
+            }
+    }
     if (!ps2::png(shot.c_str(), p, gpu->width(), gpu->height()))
         fprintf(stderr, "%s cannot be written\n", shot.c_str());
 }
@@ -132,20 +147,23 @@ void save(const std::string &shot)
     _Exit(code);                            // the game never ends by itself, and its threads sleep for ever
 }
 
+int pictureLines(int h) { const int n = lines ? lines : chosenSettings.lines; return std::max(1, n > 1 ? n : n ? 2 * h : h); }
 // As wide as the window, but not narrower than the original, and not wider than the game can draw
 int pictureWidth(int w, int h, int height)
 {
-    const float s = shape > 0 ? shape : std::clamp(float(w) / float(std::max(h, 1)), 4.0f / 3, 2.4f);
+    const float s = shape > 0 ? shape : !chosenSettings.wide ? 4.0f / 3 : std::clamp(float(w) / float(std::max(h, 1)), 4.0f / 3, 2.4f);
     host_wide = s * 3 / 4;
     return std::max(1, int(std::lround(s * float(height))));
 }
 void pictureSize(int w, int h)
 {
-    const int height = lines ? lines : h, width = pictureWidth(w, h, height);
+    const int height = pictureLines(h), width = pictureWidth(w, h, height);
     const auto turn = drawing();
     if (width != gpu->width() || height != gpu->height())
         gpu->resize(width, height);
 }
+
+bool menuKey = false;                       // F1 was pressed
 
 void events()
 {
@@ -155,8 +173,10 @@ void events()
         case SDL_EVENT_QUIT:
             leave(0);
         case SDL_EVENT_KEY_DOWN:
+            if (e.key.key == SDLK_F1 && !e.key.repeat)
+                menuKey = true;
             if ((e.key.key == SDLK_F11 || (e.key.key == SDLK_RETURN && e.key.mod & SDL_KMOD_ALT)) && !e.key.repeat)
-                SDL_SetWindowFullscreen(window, !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN));
+                chosenSettings.screen = !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN), settingsSave();
             break;
         case SDL_EVENT_GAMEPAD_ADDED:
             if (SDL_Gamepad *g = SDL_OpenGamepad(e.gdevice.which))
@@ -203,18 +223,60 @@ void showLater()
 // How many pictures are shown for each of the game's
 int picturesEach()
 {
-    float most = float(rate);
-    if (!rate && window) {
+    float most = float(rate ? rate : chosenSettings.rate);
+    if (most < 1 && window) {
         const SDL_DisplayMode *m = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window));
         most = m ? m->refresh_rate : 60;
     }
     return std::clamp(int(most / 59), 1, 4);
 }
 
+SDL_AudioStream *speaker = nullptr;
+std::string ownFolder;                      // of the program: the player's own textures in "textures"
+
+void applySettings()
+{
+    static bool was = false;
+    if (settingsOpen() || was) {
+        int w = 0, h = 0;
+        static std::vector<uint8_t> shown;
+        const std::vector<uint8_t> &p = settingsPicture(w, h);
+        if (!settingsOpen() || !was || p != shown) {
+            const auto turn = drawing();
+            shown = settingsOpen() ? p : std::vector<uint8_t>();
+            gpu->overlay(shown, w, h);
+        }
+        was = settingsOpen();
+    }
+    if (!settingsChanged())
+        return;
+    const Settings &s = chosenSettings;
+    host_camera = float(s.camera) / 100;
+    if (speaker)
+        SDL_SetAudioStreamGain(speaker, float(s.volume) / 100);
+    const bool full = SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN;
+    if (full != (s.screen == 1))
+        SDL_SetWindowFullscreen(window, s.screen == 1);
+    {
+        const auto turn = drawing();
+        render::Gpu::Choice c = {s.smooth != 0, s.shadows != 0, s.textures ? ownFolder + "textures" : "", getenv("WRITE_TEXTURES") ? getenv("WRITE_TEXTURES") : ""};
+        const bool again = c.fineShadows != gpu->choice.fineShadows, others = c.textures != gpu->choice.textures;
+        gpu->choice = c;
+        if (again)
+            gpu->refresh();
+        if (others)
+            gpu->forget();
+    }
+    int w = 0, h = 0;
+    SDL_GetWindowSizeInPixels(window, &w, &h);
+    if (w > 0 && h > 0)
+        pictureSize(w, h);
+}
 void blank()
 {
     Own own;
     events();
+    applySettings();
     static double next = 0;
     const double now = seconds();
     if (now > next + 0.1)
@@ -266,6 +328,8 @@ void anything(int player, unsigned &b, float *axes)
         b |= number(pictures / 90, 7) % 2 ? L1 : R1;        // held down: another set of buttons
 }
 
+unsigned blocked[4];
+
 bool pad(int player, uint8_t *data)
 {
     Own own;
@@ -313,6 +377,16 @@ bool pad(int player, uint8_t *data)
     }
     if (randomSeed)
         anything(player, b, axes);
+    // the menu of the port: F1, or both sticks pressed
+    static unsigned held[4];
+    const unsigned fresh = b & ~held[player & 3];
+    held[player & 3] = b;
+    const bool both = (b & (L3 | R3)) == (L3 | R3) && fresh & (L3 | R3);
+    if (settingsInput(both || (player == 0 && std::exchange(menuKey, false)), fresh & UP, fresh & DOWN, fresh & LEFT, fresh & (RIGHT | CROSS), fresh & CIRCLE) || settingsOpen() || held[player & 3] & blocked[player & 3]) {
+        blocked[player & 3] = b;                            // what is still held when it closes was not meant for the game
+        b = 0, axes[0] = axes[1] = axes[2] = axes[3] = 0;
+    } else
+        blocked[player & 3] = 0;
     l1 = b & L1 ? 1 : 0, r1 = b & R1 ? 1 : 0;
     memset(data, 0, 32);
     data[1] = 0x79;
@@ -326,7 +400,7 @@ bool pad(int player, uint8_t *data)
 void rumble(int player, int small, int big)
 {
     Own own;
-    if (size_t(player) < gamepads.size())
+    if (chosenSettings.rumble && size_t(player) < gamepads.size())
         SDL_RumbleGamepad(gamepads[size_t(player)], Uint16(big * 257), small ? 0x8000 : 0, 500);
 }
 
@@ -339,6 +413,8 @@ void show(int fresh, int red, int green, int blue, bool black)
     // The game makes 60 pictures a second and counts on it; a faster display gets others in between, drawn from the last two.
     const int each = fast || recording ? 1 : picturesEach();
     gpu->between = each > 1 || timeOf < 1;
+    if (!chosenSettings.blur)
+        look.fresh = 1;
     look.fresh = 1 - std::pow(1 - std::clamp(look.fresh, 0.0f, 1.0f), 1.0f / float(each));
     auto turn = drawing();
     gpu->finish(each > 1 ? 1.0f / float(each) : timeOf);
@@ -515,6 +591,12 @@ int main(int argc, char **argv)
         return fprintf(stderr, "no window: %s\n", SDL_GetError()), 1;
 
     const std::string folder = settings(), remembered = folder + "disc.txt";
+    ownFolder = !saves.empty() ? saves + "/" : folder;       // who names a folder gets choices of its own, too
+    settingsLoad(ownFolder + "settings.txt");
+    if (full)
+        chosenSettings.screen = 1;
+    else
+        SDL_SetWindowFullscreen(window, chosenSettings.screen == 1);
     if (image.empty()) {
         std::ifstream in(remembered);
         std::getline(in, image);
@@ -546,7 +628,7 @@ int main(int argc, char **argv)
 
     int pw = 0, ph = 0;
     SDL_GetWindowSizeInPixels(window, &pw, &ph);
-    const int height = lines ? lines : std::max(ph, 1);
+    const int height = pictureLines(ph);
     std::string problem;
     gpu = render::Gpu::open(window, pictureWidth(pw, ph, height), height, &problem);
     if (!gpu)
@@ -584,7 +666,7 @@ int main(int argc, char **argv)
         recording = fopen(record.c_str(), "wb");        // pictures and sound in step, for tests
     else if (!hidden) {
         const SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, 48000};
-        SDL_AudioStream *s = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, sound, nullptr);
+        SDL_AudioStream *s = speaker = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, sound, nullptr);
         if (s)
             SDL_ResumeAudioStreamDevice(s);
         else

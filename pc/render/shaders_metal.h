@@ -53,6 +53,7 @@ vertex Out showVertex(uint n [[vertex_id]], constant Look &l [[buffer(0)]])
 }
 fragment float4 showFragment(Out in [[stage_in]], constant Look &l [[buffer(0)]], texture2d<float> t [[texture(0)]], sampler m [[sampler(0)]])
 {
-    return float4(saturate(t.sample(m, in.uv).rgb * l.color.rgb), l.color.a);
+    const float4 c = t.sample(m, in.uv);
+    return float4(saturate(c.rgb * l.color.rgb), l.view.z > 0 ? c.a : l.color.a);       // view.z: with its own transparency
 }
 )";

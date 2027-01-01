@@ -76,7 +76,7 @@ FIGHT=1 pc/playtest/run.sh "path/to/the image.iso" 600 1234          # all level
 ```
 
 ```bash
-pc/link.py champions pc/app/main.cpp pc/render/{programs,gpu}.cpp pc/playtest/play_game.cpp pc/reference/start_game.cpp pc/graphics/{gs,vu1,chain,frame}.cpp
+pc/link.py champions pc/app/main.cpp pc/app/settings.cpp pc/render/{programs,gpu}.cpp pc/playtest/play_game.cpp pc/reference/start_game.cpp pc/graphics/{gs,vu1,chain,frame}.cpp
 build/pc/champions "path/to/the image.iso"               # keys: WASD walk, Space cross, K square, I triangle, L circle, Return start, Tab select; F11 the whole screen
 ```
 

@@ -41,6 +41,17 @@ public:
     void resize(int width, int height);
     void forget();                                          // all textures: another level comes
 
+    // What a player can choose; shadows count from the next resize() or refresh() on, textures from the next forget() on
+    struct Choice {
+        bool smooth = false;                                // the interface's textures, too, are mixed between their pixels
+        bool fineShadows = true;
+        std::string textures;                               // folder with the player's own, named like those in `written`; empty: none
+        std::string written;                                // folder that the game's textures are written to, for whoever wants to make others
+    } choice;
+    void refresh();                                         // the same size again, with new choices
+    // Something that lies over the shown picture (RGBA with transparency), in the middle; empty: nothing
+    void overlay(const std::vector<uint8_t> &pixels, int width, int height);
+
     int width() const;
     int height() const;
     struct Counts { long triangles = 0, draws = 0, textures = 0, uploaded = 0; double followed = 0; } counts;        // of the last finish()
