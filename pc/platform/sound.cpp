@@ -1,4 +1,5 @@
 #include "sound.h"
+#include "keep.h"
 #include "platform.h"
 
 #include <algorithm>
@@ -6,6 +7,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <mutex>
 #include <vector>
 
@@ -430,6 +432,31 @@ void soundRender(int16_t *to, int frames)
             *to++ = int16_t(std::clamp(both, -32768, 32767));
         }
     }
+}
+
+// Everything at once, with the voices that sound (keep.h)
+void keepSound(bool keep)
+{
+    struct All {
+        std::vector<uint8_t> memory;
+        Core core[2];
+        Stream streams[3];
+        bool runs, stereo, force;
+        Reverb reverb;
+        const void *client;
+    };
+    static std::unique_ptr<All> all;
+    std::lock_guard<std::mutex> l(lock);
+    if (keep) {
+        all.reset(new All{{memory, memory + sizeof memory}, {core[0], core[1]}, {streams[0], streams[1], streams[2]}, runs, stereo, force, reverb, client});
+        return;
+    }
+    if (!all)
+        return;
+    memcpy(memory, all->memory.data(), sizeof memory);
+    std::copy(all->core, all->core + 2, core), std::copy(all->streams, all->streams + 3, streams);
+    runs = all->runs, stereo = all->stereo, force = all->force, reverb = all->reverb, client = all->client;
+    all.reset();
 }
 
 void soundLibrary(const std::vector<unsigned char> &irx)

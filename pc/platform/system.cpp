@@ -1,9 +1,12 @@
 // The PS2's system: what the game needs of it so far.
+#include "keep.h"
 #include "platform.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <map>
+#include <vector>
 
 // ---------------------------------------------------------------- the memory for the game's own heap (memAlloc). Part of the program: see gameMemory in platform.cpp.
 extern "C++" {
@@ -48,5 +51,15 @@ extern "C" int sceSifQueryMaxFreeMemSize()
     return int(sizeof iop - at > most ? sizeof iop - at : most);
 }
 char *iopMemory(uintptr_t address, size_t size) { return address < sizeof iop && size <= sizeof iop - address ? iop + address : nullptr; }
+
+void keepSystem(bool keep)
+{
+    static std::vector<char> memory;
+    static std::map<uintptr_t, uintptr_t> places;
+    if (keep)
+        memory.assign(iop, iop + sizeof iop), places = taken;
+    else if (!memory.empty())
+        std::copy(memory.begin(), memory.end(), iop), taken = places, memory = std::vector<char>();
+}
 
 extern "C" void FlushCache(int) {}

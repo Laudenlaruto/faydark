@@ -804,6 +804,7 @@ void launchSRS()
 // Boots the engine and the game state, shows the logos, then loops: front end, game, and the occasional trip to SRS.
 #ifdef FAYDARK_PC
 extern const char *host_level;      // pc/platform/host.cpp
+extern void (*host_title)();
 extern int host_players, host_race;
 #define main gameMain          // pc/app has the program's own
 #endif
@@ -851,6 +852,10 @@ int main(int argc, char **argv)
     haloTexture6 = (_texture *)lumpFindResource("fx.lmp", "halo5.tex");
     haloTexture7 = (_texture *)lumpFindResource("fx.lmp", "halo7.tex");
     haloTexture8 = (_texture *)lumpFindResource("fx.lmp", "halo8.tex");
+#ifdef FAYDARK_PC
+    if (host_title)
+        host_title();               // the start screen, with a level behind it; afterwards everything is as it is here
+#endif
     engineDisplayDisable = 4;
     engineSetScreenColor(-0x80, -0x80, -0x80, 0);
     simpleDrawLoop(displaySOELogo);

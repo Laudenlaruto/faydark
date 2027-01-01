@@ -18,6 +18,7 @@
 #include "../platform/disc.h"
 #include "../platform/drawing.h"
 #include "../platform/host.h"
+#include "../platform/keep.h"
 #include "../platform/platform.h"
 #include "../platform/sound.h"
 #include "../playtest/playtest.h"
@@ -31,6 +32,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <csetjmp>
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <condition_variable>
@@ -46,6 +49,9 @@
 #include <thread>
 #include <utility>
 #include <vector>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 
 extern char *gameMemory;
 extern char coreLoadingScreenRunning;
@@ -60,7 +66,7 @@ void scriptSetGameState(char *name, int value);
 extern char hudNoDraw;
 extern char interfaceOn, texturesAreLoading, texturesAreDecompressing;
 extern volatile int decodeQHead, decodeQTail;
-extern int frameNm, gameDifficulty;
+extern int frameNm, drawFrameNm, nmPlayers, gameDifficulty;
 extern float worldDifficulty;
 extern int gamePause;
 extern unsigned short *playerSelectExitMessage;
@@ -134,8 +140,11 @@ void save(const std::string &shot)
         fprintf(stderr, "%s cannot be written\n", shot.c_str());
 }
 
+std::string attempt;                        // the file that says that the level behind the start screen is being tried
 [[noreturn]] void leave(int code)
 {
+    if (!attempt.empty())
+        remove(attempt.c_str());
     drawing().release();                    // for good
     gpu.reset();
     SDL_Quit();
@@ -276,10 +285,25 @@ int picturesEach()
 }
 
 SDL_AudioStream *speaker = nullptr;
+std::string remembered;                     // the file with the name of the disc's image
 std::string ownFolder;                      // of the program: the player's own textures in "textures"
 
 // ---------------------------------------------------------------- the program's own menu
 bool hidden = false;                        // --hidden
+// The start screen, and the level that the game shows behind it
+struct Title {
+    bool on = false;                        // from the first picture until the game begins
+    enum { NOT_YET, LOADS, SHOWN, OVER } level = NOT_YET;
+    bool plays = false;                     // Play was chosen, at this time:
+    double from = 0;
+    float dark = 0, town = 0, loud = 0;     // 0 to 1: how far the scene has faded out; the level has come out of the mist; its sound can be heard
+    bool covered = false;
+    bool canLeave = false;                  // the game is at the level, and may be left with a jump
+    int ready = 0;                          // pictures in a row with all textures
+    double levelFrom = 0, last = -1;
+    long turns = 0;
+} title;
+const long titleUntil = getenv("TITLE_UNTIL") ? atol(getenv("TITLE_UNTIL")) : 0;       // for tests: plays at that picture, and the pictures and --press count from the game's first one on
 unsigned blocked[4];                        // held since the menu was closed
 unsigned buttonsOf(int player, float *axes);
 MenuAbout about;
@@ -317,7 +341,7 @@ MenuWish menuTurn()
     const bool toggle = std::exchange(menuKey, false) || both;
     MenuInput in = std::exchange(mouse, MenuInput());
     MenuWish wish = MenuWish::NOTHING;
-    if (toggle && host.on) {
+    if (toggle && host.on && !title.on) {
         if (menuIsOpen())
             menuClose(), wish = MenuWish::CLOSED;
         else
@@ -334,8 +358,9 @@ MenuWish menuTurn()
         about.rate = m ? int(std::lround(m->refresh_rate)) : 0;
         const std::vector<uint8_t> &p = menuPicture(w, h, about, another);
         if (another || !was) {
+            static const bool bare = getenv("BARE");        // for tests: what is behind the menu
             const auto turn = drawing();
-            gpu->overlay(p, w, h);
+            bare ? gpu->overlay({}, 0, 0) : gpu->overlay(p, w, h);
         }
     } else if (was) {
         for (unsigned &x : blocked)
@@ -398,55 +423,14 @@ void nextPicture()                          // of the screen before the game, fo
 }
 
 void applySettings();
-// The screen before the game; returns when it is to begin, with the image to play
-void startScreen(std::string &image)
-{
-    menuOpen(true, about.good ? 0 : 1);
-    double looked = -10;
-    for (;;) {
-        events();
-        applySettings();
-        if (seconds() > looked + 1)
-            lookAround(), looked = seconds();
-        const MenuWish wish = menuTurn();
-        gpu->finish();
-        gpu->present({});
-        nextPicture();
-        SDL_Delay(hidden ? 1 : 5);
-        if (asked) {
-            asked = false;
-            if (!chosen.empty())
-                lookAt(image = chosen), menuOpen(true, about.good ? 0 : 1);
-        }
-        switch (wish) {
-        case MenuWish::PLAY: menuClose(), menuTurn(); return;
-        case MenuWish::DISC: {
-            static const SDL_DialogFileFilter kinds[] = {{"Image of the disc", "iso;bin;img"}, {"All files", "*"}};
-            chosen.clear();
-            SDL_ShowOpenFileDialog(picked, nullptr, window, kinds, 2, nullptr, false);
-            break;
-        }
-        case MenuWish::FOLDER: {
-            std::string url = "file://";
-            for (char c : cards)
-                url += c == ' ' ? std::string("%20") : std::string(1, c);
-            SDL_OpenURL(url.c_str());
-            break;
-        }
-        case MenuWish::QUIT: leave(0);
-        default: break;
-        }
-    }
-}
-
+void volume();
 void applySettings()
 {
     if (!settingsChanged())
         return;
     const Settings &s = chosenSettings;
     host_camera = float(s.camera) / 100;
-    if (speaker)
-        SDL_SetAudioStreamGain(speaker, float(s.volume) / 100);
+    volume();
     const bool full = SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN;
     if (full != (s.screen == 1))
         SDL_SetWindowFullscreen(window, s.screen == 1);
@@ -465,12 +449,419 @@ void applySettings()
     if (w > 0 && h > 0)
         pictureSize(w, h);
 }
+// ---------------------------------------------------------------- the start screen. At first there is only the night; the game begins behind it and shows a level, and when somebody wants to
+// play, that ends, and the game is brought back to where it was before (platform/keep.h)
+std::string image;                          // of the disc that is played
+std::vector<std::string> arguments;         // of the program, without the image
+std::string complaint;                      // about another image that was chosen, while it is shown
+double complaintUntil = 0;
+jmp_buf beforeLevel;
+uint64_t numbersBefore = 0;                 // how the processor calculates there
+const char *const LEVEL = "kelethin";
+const int LIGHTS = int(std::size(render::Gpu::Night().lights));
+struct Flame { float x, y, size, asideX, asideY, strength, wanted; bool lamp; const void *object; };        // aside: from the object's place to the middle of its light, for size 1
+std::vector<Flame> flames;                  // in the picture that is drawn next
+bool flamesAsked = true;                    // which ones can be seen is to be found out
+
+// Tests go by pictures and not by the clock
+double now() { return fast || recording ? double(title.turns) * PERIOD : seconds(); }
+float towards(float from, float to, float step) { return to > from ? std::min(to, from + step) : std::max(to, from - step); }
+
+void volume()
+{
+    if (speaker)
+        SDL_SetAudioStreamGain(speaker, float(chosenSettings.volume) / 100 * (title.on ? 0.6f * title.loud * title.loud * (1 - title.dark) : 1));
+}
+
+[[noreturn]] void startAnew()               // with another disc
+{
+    std::vector<std::string> all = arguments;
+    if (std::find(all.begin(), all.end(), "--start") == all.end())
+        all.push_back("--start");
+    all.push_back(image);
+    std::vector<char *> list;
+    for (std::string &a : all)
+        list.push_back(a.data());
+    list.push_back(nullptr);
+    char self[4096] = "";
+#ifdef __APPLE__
+    uint32_t size = sizeof self;
+    _NSGetExecutablePath(self, &size);
+#else
+    if (readlink("/proc/self/exe", self, sizeof self - 1) < 0)
+        self[0] = 0;
+#endif
+    note("another disc: %s", image.c_str());
+    if (!attempt.empty())
+        remove(attempt.c_str());
+    drawing().release();
+    gpu.reset();
+    SDL_Quit();
+    fflush(nullptr);
+    for (int f = 3; f < 256; f++)
+        fcntl(f, F_SETFD, FD_CLOEXEC);
+    execv(self, list.data());
+    _Exit(1);
+}
+
+void remember()
+{
+    std::error_code bad;
+    const std::filesystem::path whole = std::filesystem::absolute(image, bad);      // the program may be started from somewhere else the next time
+    std::ofstream(remembered) << (bad ? image : whole.string()) << "\n";
+}
+
+// An image was chosen. The game that runs behind the menu reads from the disc it has, so that one is opened again in any case
+void consider(const std::string &other)
+{
+    if (!host.on) {                         // nothing runs yet
+        const MenuAbout before = about;
+        lookAt(other);
+        if (about.good || !before.good)
+            image = other;
+        else
+            complaint = about.says, complaintUntil = seconds() + 6, disc::open(image.c_str());
+        menuOpen(true, about.good ? 0 : 1);
+        return;
+    }
+    struct stat a = {}, b = {};
+    const bool same = !stat(other.c_str(), &a) && !stat(image.c_str(), &b) && a.st_dev == b.st_dev && a.st_ino == b.st_ino;
+    lookAt(other);
+    if (about.good && !same) {
+        image = other, remember();
+        startAnew();
+    }
+    if (!about.good)
+        complaint = about.says, complaintUntil = seconds() + 6;
+    if (!disc::open(image.c_str()))
+        note("%s", "the disc's image is gone");
+    menuOpen(true, about.good ? 0 : 1);
+}
+
+// Once a picture: the window, the menu and what is chosen in it
+void titleTurn()
+{
+    static double looked = -10;
+    title.turns++;
+    events();
+    applySettings();
+    auto again = [] {                       // the menu is drawn anew, with what it says now: a mouse where nothing is
+        MenuInput in;
+        in.x = in.y = 0;
+        menuInput(in, about);
+    };
+    if (seconds() > looked + 1) {
+        const std::string before = about.saves + about.controllers;
+        lookAround(), looked = seconds();
+        if (before != about.saves + about.controllers)
+            again();
+    }
+    if (!complaint.empty() && seconds() > complaintUntil)
+        complaint.clear(), lookAt(image), again();
+    MenuWish wish = menuTurn();
+    if (titleUntil && title.turns == titleUntil)
+        wish = MenuWish::PLAY;
+    if (asked) {
+        asked = false;
+        if (!chosen.empty() && !title.plays)
+            consider(chosen);
+    }
+    switch (wish) {
+    case MenuWish::PLAY:
+        title.plays = true, title.from = now();
+        menuClose(), menuTurn();
+        break;
+    case MenuWish::DISC: {
+        static const SDL_DialogFileFilter kinds[] = {{"Image of the disc", "iso;bin;img"}, {"All files", "*"}};
+        chosen.clear();
+        if (const char *test = getenv("CHOOSE"))        // for tests: the file that is chosen
+            chosen = test, asked = true;
+        else
+            SDL_ShowOpenFileDialog(picked, nullptr, window, kinds, 2, nullptr, false);
+        break;
+    }
+    case MenuWish::FOLDER: {
+        std::string url = "file://";
+        for (char c : std::filesystem::absolute(cards).string())
+            url += c == ' ' ? std::string("%20") : std::string(1, c);
+        if (!hidden)
+            SDL_OpenURL(url.c_str());
+        break;
+    }
+    case MenuWish::QUIT: leave(0);
+    default: break;
+    }
+}
+
+// The night as it is in this picture. Only while nobody else draws
+void titleNight()
+{
+    const double t = now();
+    const float step = title.last < 0 ? 0 : float(std::clamp(t - title.last, 0.0, 0.1));
+    title.last = t;
+    const bool shown = title.level == Title::SHOWN;
+    if (shown && title.ready >= 8)
+        title.town = towards(title.town, 1, step / 2.5f), title.loud = towards(title.loud, 1, step / 4);
+    if (title.plays)
+        title.dark = getenv("TITLE_CUT") ? 1 : towards(title.dark, 1, step);      // TITLE_CUT: for tests
+    volume();
+    render::Gpu::Night &n = gpu->night;
+    n.on = true, n.time += step, n.town = shown ? title.town : 0;
+    n.count = 0;
+    for (Flame &f : flames) {
+        f.strength = towards(f.strength, f.wanted, step);
+        if (shown && f.strength > 0 && n.count < LIGHTS)
+            n.lights[n.count++] = {f.x + f.asideX * f.size, f.y + f.asideY * f.size, f.strength, f.lamp};
+    }
+    // the light beside the chosen line, which glides to the next one. The menu is as large as the window, the picture has its own shape and stands in the middle
+    float x = 0, y = 0;
+    int w = 0, h = 0;
+    screenSize(w, h);
+    const bool lit = menuIsOpen() && menuLight(x, y);
+    if (lit) {
+        const float scale = std::min(float(w) / float(gpu->width()), float(h) / float(gpu->height())), pw = scale * float(gpu->width()), ph = scale * float(gpu->height());
+        x = (x - (float(w) - pw) / 2) / pw, y = (y - (float(h) - ph) / 2) / ph;
+        const float k = n.glow < 0.02f ? 1 : 1 - std::exp(-step * 12);
+        n.glowX += (x - n.glowX) * k, n.glowY += (y - n.glowY) * k;
+    }
+    n.glow = towards(n.glow, lit ? 1 : 0, step * 3);
+    if (static const long each = getenv("FLAMES") ? atol(getenv("FLAMES")) : 0; each && title.turns % each == 0) {       // for tests
+        printf("picture %ld: town %.2f dark %.2f loud %.2f glow %.3f %.3f %.2f;", pictures, double(n.town), double(title.dark), double(title.loud), double(n.glowX), double(n.glowY), double(n.glow));
+        for (int i = 0; i < n.count; i++)
+            printf(" %s %.3f,%.3f (%.2f)", n.lights[i].lamp ? "lamp" : "fire", double(n.lights[i].x), double(n.lights[i].y), double(n.lights[i].strength));
+        printf("\n");
+    }
+}
+
+render::Look titleLook(render::Look look)
+{
+    const float k = (1 - title.dark) * (1 - title.dark);
+    look.red *= k, look.green *= k, look.blue *= k;
+    return look;
+}
+
+// How long the menu did not answer, for tests: GAPS=33 tells of everything longer than that
+void gap()
+{
+    static const double most = getenv("GAPS") ? atof(getenv("GAPS")) / 1000 : 0;
+    static double last = 0, longest = 0;
+    const double t = seconds();
+    if (most > 0 && last > 0 && t - last > most)
+        longest = std::max(longest, t - last), printf("gap: %.0f ms at %.2f s, picture %ld, longest %.0f\n", (t - last) * 1000, t, pictures, longest * 1000);
+    last = t;
+}
+
+// Shows the start screen while the game is busy or has not begun
+void titlePicture()
+{
+    static double last = 0;
+    static const std::thread::id main = std::this_thread::get_id();
+    if (title.level == Title::NOT_YET && coreLoadingScreenRunning)
+        title.level = Title::LOADS;
+    const bool whole = title.level == Title::SHOWN && title.ready;          // the game's own pictures come
+    if (!title.on || whole || seconds() - last < 1.0 / 60 || std::this_thread::get_id() != main)
+        return;
+    Own own;
+    last = seconds();
+    if (title.level == Title::SHOWN)
+        title.covered = true;               // this picture is not whole
+    titleTurn();
+    {
+        const auto turn = drawing();
+        titleNight();
+        gpu->finish();
+        gpu->present(titleLook({}));
+    }
+    gap();
+    if (coreLoadingScreenRunning)
+        drawFrameNm++;                      // as its loading screen does: the game goes by it when it unpacks textures
+    nextPicture();
+}
+void titleLoads()                           // host.loads
+{
+    titlePicture();
+    if (title.plays && title.dark >= 1 && title.canLeave && title.level != Title::SHOWN) {       // not to be waited for
+        hostLeaves();
+        longjmp(beforeLevel, 1);
+    }
+}
+void titleWait()                            // one picture, when there is nothing else to do
+{
+    titlePicture();
+    SDL_Delay(hidden ? 1 : 4);
+}
+
+// The view: slowly around the place from where the level looks best
+bool titleView(float *eye, float *toward)
+{
+    hudNoDraw = 1;
+    if (title.level == Title::NOT_YET && coreLoadingScreenRunning)
+        title.level = Title::LOADS;
+    const double t = title.levelFrom ? now() - title.levelFrom : 0;
+    const float from[3] = {-700, -3600, 90}, to[3] = {-1500, -2650, 200};
+    float d[3] = {to[0] - from[0], to[1] - from[1], to[2] - from[2]};
+    const float l = std::sqrt(d[0] * d[0] + d[1] * d[1]);
+    const float side = float(7 * std::sin(t * 2 * M_PI / 71)), rise = float(3 * std::sin(t * 2 * M_PI / 47)), turn = float(0.006 * std::sin(t * 2 * M_PI / 89)), nod = float(0.003 * std::sin(t * 2 * M_PI / 61));
+    eye[0] = from[0] - d[1] / l * side, eye[1] = from[1] + d[0] / l * side, eye[2] = from[2] + rise;
+    const float x = d[0] - d[1] * turn, y = d[1] + d[0] * turn, z = d[2] + l * nod, whole = std::sqrt(x * x + y * y + z * z);
+    toward[0] = x / whole, toward[1] = y / whole, toward[2] = z / whole;
+    return true;
+}
+
+// Where the flames stand in the picture that is about to be drawn: the camera is still the one that it was made with
+void titleFlames()
+{
+    FlameSeen seen[128];
+    const int n = seeFlames(seen, 128);
+    std::vector<Flame> all;
+    for (int i = 0; i < n; i++) {
+        const FlameSeen &s = seen[i];
+        const float x = 0.5f + (s.x - 0.5f) / host_wide;
+        if (x < -0.1f || x > 1.1f || s.y < -0.1f || s.y > 1.1f)
+            continue;
+        Flame f = {x, s.y, 1000 / s.depth, 0, 0, 0, 0, s.lamp, s.object};
+        for (const Flame &old : flames)
+            if (old.object == s.object)
+                f.asideX = old.asideX, f.asideY = old.asideY, f.strength = old.strength, f.wanted = old.wanted;
+        all.push_back(f);
+    }
+    std::sort(all.begin(), all.end(), [](const Flame &a, const Flame &b) { return a.wanted != b.wanted ? a.wanted > b.wanted : a.size > b.size; });
+    flames = all;
+}
+// Which of them can be seen: where one is, the picture is bright and warm. Houses and trees hide the others, and the view hardly moves, so once is enough
+void titleLook()
+{
+    const int w = gpu->width(), h = gpu->height();
+    const std::vector<uint8_t> p = gpu->picture();
+    std::vector<const Flame *> seen;
+    std::sort(flames.begin(), flames.end(), [](const Flame &a, const Flame &b) { return a.size > b.size; });
+    for (Flame &f : flames) {
+        const int r = std::max(3, int(float(h) * 0.046f * f.size)), cx = int(f.x * float(w)), cy = int(f.y * float(h));
+        double warm = 0, sumX = 0, sumY = 0;
+        for (int y = std::max(0, cy - r); y <= std::min(h - 1, cy + r); y++)
+            for (int x = std::max(0, cx - r); x <= std::min(w - 1, cx + r); x++)
+                if (const uint8_t *c = &p[size_t(y * w + x) * 4]; c[0] > 190 && c[1] > 105 && c[2] * 4 < c[0] * 3)
+                    warm++, sumX += x, sumY += y;
+        const float one = float(h) / 1080, strength = float(warm) / (one * one) / 360;      // a close torch has 1
+        if (strength < 0.03f)
+            continue;
+        const float x = float(sumX / warm) / float(w), y = float(sumY / warm) / float(h);
+        if (std::any_of(seen.begin(), seen.end(), [&](const Flame *o) { return std::fabs(o->x + o->asideX * o->size - x) * float(w) < 0.02f * float(h) && std::fabs(o->y + o->asideY * o->size - y) < 0.02f; }))
+            continue;                       // the light of one in front
+        f.asideX = (x - f.x) / f.size, f.asideY = (y - f.y) / f.size, f.wanted = std::max(f.wanted, std::min(1.0f, 0.25f + strength));
+        seen.push_back(&f);
+    }
+}
+
+// The game's picture of the level, in place of show()
+void titleShow(render::Look look)
+{
+    if (title.level == Title::LOADS && !coreLoadingScreenRunning)
+        title.level = Title::SHOWN, title.levelFrom = now(), flamesAsked = true;
+    if (title.level != Title::SHOWN)
+        return titleLoads();
+    const bool busy = gpu->counts.absent || texturesAreLoading || texturesAreDecompressing || decodeQHead != decodeQTail;
+    static int w = 0, h = 0;
+    if (std::exchange(w, gpu->width()) != gpu->width() || std::exchange(h, gpu->height()) != gpu->height())
+        flamesAsked = true;
+    if (title.ready < 8)
+        title.ready = (busy || std::exchange(title.covered, false)) && now() - title.levelFrom < 8 ? 0 : title.ready + 1;
+    const int each = fast || recording || title.ready < 8 ? 1 : picturesEach();
+    gpu->between = each > 1;
+    auto turn = drawing();
+    titleNight();
+    const float first = each > 1 ? 1.0f / float(each) : 1;
+    static int asks = 0;
+    asks = flamesAsked ? 3 : asks;
+    flamesAsked = false;
+    if (asks && title.ready >= 4) {         // three times, since flames flicker; without the night, which covers the picture then
+        asks--;
+        gpu->night.on = false;
+        gpu->finish(1);
+        titleLook();
+        gpu->night.on = true;
+        gpu->again(first);
+    } else
+        gpu->finish(first);
+    look = titleLook(look);
+    gpu->present(look);
+    if (each > 1) {
+        later.each = each, later.next = 2, later.look = look, later.from = tick;
+        later.woken.notify_all();
+    }
+    turn.unlock();
+    gap();
+    if (title.plays && title.dark >= 1)
+        endShownLevel();
+}
+
+// host_title: the game is set up and about to show its first logo
+void titleLevel()
+{
+#if defined(__aarch64__)
+    __asm__ volatile("mrs %0, fpcr" : "=r"(numbersBefore));
+#endif
+    {
+        Own own;
+        disc::File f;
+        int tries = 0;
+        attempt = ownFolder + "trying.txt";
+        std::ifstream(attempt) >> tries;
+        const bool there = disc::find((std::string("\\BG\\DATA\\") + LEVEL + ".gob").c_str(), f);
+        // twice the program ended meanwhile: this level does not work here, and nobody needs it
+        if (!there || tries >= 2 || title.plays || getenv("NO_TITLE_LEVEL") || !keepGame())
+            note("no level behind the start screen: %s, tried %d times", there ? "there" : "not there", tries), attempt.clear();
+        else
+            std::ofstream(attempt) << tries + 1 << "\n";
+    }
+    if (!attempt.empty()) {
+        host.saves = nullptr;               // nothing is read from the card, and nothing written
+        host_view = titleView;
+        if (!setjmp(beforeLevel))
+            title.canLeave = true, showLevel(LEVEL);
+        title.canLeave = false;
+#if defined(__aarch64__)
+        __asm__ volatile("msr fpcr, %0" : : "r"(numbersBefore));
+#endif
+        title.level = Title::OVER;
+        host_view = nullptr;
+        host.saves = cards.c_str();
+        const int others = returnGame();
+        Own own;
+        note("the level behind the start screen has ended, %d places are not as before", others);
+        remove(attempt.c_str()), attempt.clear();
+        const auto turn = drawing();
+        gpu->forget();
+        gpu->night.town = 0;
+    }
+    Own own;
+    while (!title.plays || title.dark < 1)
+        titleWait();
+    host.loads = nullptr, host_title = nullptr;
+    const auto turn = drawing();
+    title.on = false;
+    if (titleUntil)
+        pictures = 0;
+    gpu->night = render::Gpu::Night();
+    gpu->finish();
+    gpu->present({0, 0, 0, 1});
+    volume();
+    for (unsigned &x : blocked)
+        x = ~0u;
+}
+
 void blank()
 {
     Own own;
-    events();
-    applySettings();
-    menuTurn();
+    if (title.on && title.level == Title::SHOWN)
+        titleTurn();
+    else if (title.on)
+        titlePicture();
+    else {
+        events();
+        applySettings();
+        menuTurn();
+    }
     static double next = 0;
     const double now = seconds();
     if (now > next + 0.1)
@@ -481,9 +872,15 @@ void blank()
     if (recording) {
         int16_t samples[2 * 801];
         soundRender(samples, 801);
+        if (title.on)
+            for (int16_t &x : samples)
+                x = int16_t(float(x) * 0.6f * title.loud * title.loud * (1 - title.dark));
         fwrite(samples, 4, 801, recording);
     }
-    if (!fast && next > now)
+    const bool covered = title.on && title.level != Title::OVER && title.ready < 8;        // nobody sees the game's pictures yet: the sooner they are through the better
+    if (covered)
+        next = now;
+    if (!fast && !covered && next > now)
         SDL_DelayPrecise(Uint64((next - now) * 1e9));
 }
 
@@ -555,7 +952,7 @@ unsigned buttonsOf(int player, float *axes)
             if (k[key.from] && !(SDL_GetModState() & SDL_KMOD_GUI) && !(key.from == SDL_SCANCODE_RETURN && SDL_GetModState() & SDL_KMOD_ALT))         // shortcuts are not for the game
                 b |= key.to;
         for (const Press &p : presses)
-            if (pictures >= p.from && pictures < p.to)
+            if (!(title.on && titleUntil) && pictures >= p.from && pictures < p.to)
                 b |= p.buttons;
         const float x = float(k[SDL_SCANCODE_D] || b >> 19 & 1) - float(k[SDL_SCANCODE_A] || b >> 18 & 1), y = float(k[SDL_SCANCODE_S] || b >> 17 & 1) - float(k[SDL_SCANCODE_W] || b >> 16 & 1);
         const float both = x != 0 && y != 0 ? 0.7071f : 1;
@@ -580,7 +977,7 @@ bool pad(int player, uint8_t *data)
     unsigned b = buttonsOf(player, axes);
     blocked[player & 3] &= b;               // what was still held when the menu closed was not meant for the game
     b &= ~blocked[player & 3];
-    if (menuIsOpen())
+    if (menuIsOpen() || title.on)
         b = 0, axes[0] = axes[1] = axes[2] = axes[3] = 0;
     l1 = b & L1 ? 1 : 0, r1 = b & R1 ? 1 : 0;
     memset(data, 0, 32);
@@ -595,7 +992,7 @@ bool pad(int player, uint8_t *data)
 void rumble(int player, int small, int big)
 {
     Own own;
-    if (chosenSettings.rumble && size_t(player) < gamepads.size())
+    if (chosenSettings.rumble && !title.on && size_t(player) < gamepads.size())
         SDL_RumbleGamepad(gamepads[size_t(player)], Uint16(big * 257), small ? 0x8000 : 0, 500);
 }
 
@@ -610,6 +1007,13 @@ void show(int fresh, int red, int green, int blue, bool black)
     gpu->between = each > 1 || timeOf < 1;
     if (!chosenSettings.blur)
         look.fresh = 1;
+    if (title.on) {
+        const bool counted = title.level != Title::SHOWN;
+        titleShow(look);
+        if (counted)                        // as a picture of the start screen
+            return;
+        return nextPicture();
+    }
     look.fresh = 1 - std::pow(1 - std::clamp(look.fresh, 0.0f, 1.0f), 1.0f / float(each));
     auto turn = drawing();
     gpu->finish(each > 1 ? 1.0f / float(each) : timeOf);
@@ -637,6 +1041,12 @@ void show(int fresh, int red, int green, int blue, bool black)
     pictures++;
     if (std::find(also.begin(), also.end(), pictures) != also.end())
         save(shot.substr(0, shot.rfind('.')) + "-" + std::to_string(pictures) + ".png");
+    if (static const long each = getenv("STATE") ? atol(getenv("STATE")) : 0; each && pictures % each == 0) {       // for tests
+        unsigned a = 0, b = 0;
+        randomStates(&a, &b);
+        printf("state at %ld: step %d, random %08x %08x, %d players, difficulty %d, %d bytes used, largest free piece %d, %s\n", pictures, frameNm, a, b, nmPlayers, gameDifficulty,
+               memTotalAllocations(), memBiggestFreeBlock(), levelName + 0x51);
+    }
     if (const char *o = getenv("OBJECTS"); o && pictures == atol(o)) {          // what there is now, by kind
         static std::map<std::string, int> kinds;
         kinds.clear();
@@ -737,13 +1147,15 @@ void parsePresses(const char *text)
 int main(int argc, char **argv)
 {
     setvbuf(stdout, nullptr, _IOLBF, 0);
-    std::string image, level, saves, record;
+    std::string level, saves, record;
     int w = 1440, h = 1080;
     bool full = false, startFirst = false;
     std::vector<char *> rest = {argv[0]};
+    arguments = {argv[0]};
     for (int i = 1; i < argc; i++) {
         const std::string a = argv[i];
         const char *next = i + 1 < argc ? argv[i + 1] : "";
+        int given = i;
         if (a == "--height") lines = atoi(next), i++;
         else if (a == "--rate") rate = atoi(next), i++;
         else if (a == "--time") timeOf = float(atof(next)), i++;
@@ -779,7 +1191,12 @@ int main(int argc, char **argv)
         else if (a == "--saves") saves = next, i++;
         else if (a == "--sound") record = next, i++;
         else if (a[0] == '-') rest.push_back(argv[i]);      // the game knows some of its own
-        else image = a;
+        else {
+            image = a;
+            continue;
+        }
+        for (; given <= i && given < argc; given++)
+            arguments.push_back(argv[given]);
     }
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");          // whether the window is in front is not always known rightly
     if (!SDL_Init(SDL_INIT_VIDEO | (hidden ? 0 : SDL_INIT_GAMEPAD) | SDL_INIT_AUDIO))
@@ -788,8 +1205,10 @@ int main(int argc, char **argv)
     if (!window)
         return fprintf(stderr, "no window: %s\n", SDL_GetError()), 1;
 
-    const std::string folder = settings(), remembered = folder + "disc.txt";
-    ownFolder = !saves.empty() ? saves + "/" : folder;       // who names a folder gets choices of its own, too
+    const std::string folder = saves.empty() ? settings() : "";
+    ownFolder = !saves.empty() ? saves + "/" : folder;       // who names a folder gets choices of its own, too, and nothing is written elsewhere
+    SDL_CreateDirectory(ownFolder.c_str());
+    remembered = ownFolder + "disc.txt";
     settingsLoad(ownFolder + "settings.txt");
     noted = fopen((ownFolder + "log.txt").c_str(), "w");
     if (noted && !hidden && !isatty(2))         // started without a terminal: where a crash happened goes there, too
@@ -813,15 +1232,25 @@ int main(int argc, char **argv)
         std::getline(in, image);
     }
     lookAt(image);
-    if (startFirst || !about.good || (!named && (chosenSettings.start || SDL_GetModState() & SDL_KMOD_SHIFT)))
-        startScreen(image);
+    if (startFirst || !about.good || (!named && (chosenSettings.start || SDL_GetModState() & SDL_KMOD_SHIFT))) {
+        title.on = true;
+        menuOpen(true, about.good ? 0 : 1);
+        titlePicture();
+        while (!about.good || (!level.empty() && (!title.plays || title.dark < 1)))     // without a disc nothing can begin; a level of its own needs none behind the menu
+            titleWait();
+        if (!level.empty())
+            title.on = false, gpu->night = render::Gpu::Night();
+        else
+            host.loads = titleLoads, host_title = titleLevel;
+    }
     data::function = gameFunction;
     if (!data::load(disc::whole("SLUS_205.65"))) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Champions of Norrath", ("This is not the American disc of the game (SLUS-20565): " + data::problems[0]).c_str(), window);
         return 1;
     }
     soundLibrary(disc::whole("BG/0MOD/LIBSD.IRX"));
-    std::ofstream(remembered) << image << "\n";
+    titlePicture();
+    remember();
 
     gpu->memory = [](uint32_t a) { return a ? (uint8_t *)gameMemory + a : nullptr; };
 
@@ -831,6 +1260,8 @@ int main(int argc, char **argv)
     gpu->changingFrom = uint32_t(packetBuffer - gameMemory), gpu->changingTo = gpu->changingFrom + 2 * 0x445C0;
     drawingLists = [] {
         Own own;
+        if (title.level == Title::SHOWN)
+            titleFlames(), onlyLevel();
         static std::vector<ps2::Record> records;
         records.clear();
         RecordSeen r;
@@ -841,7 +1272,16 @@ int main(int argc, char **argv)
         static bool before = false;                 // the list was made in the turn before: what the loading screen used may be gone by now
         gpu->resident = coreLoadingScreenRunning || before;
         before = coreLoadingScreenRunning;
-        gpu->draw(records, (const uint8_t *)devicePlace(0x1100C000), s.texturePlace);
+        const uint8_t *vectors = (const uint8_t *)devicePlace(0x1100C000);
+        if (title.on && title.level == Title::SHOWN && !title.ready) {      // most textures are new, which takes a while: in pieces, and the menu goes on. The night covers what is missing
+            std::vector<ps2::Record> some;
+            for (size_t i = 0; i < records.size(); i += 8) {
+                some.assign(records.begin() + long(i), records.begin() + long(std::min(i + 8, records.size())));
+                gpu->draw(some, vectors, s.texturePlace);
+                titlePicture();
+            }
+        } else
+            gpu->draw(records, vectors, s.texturePlace);
     };
     drawingShown = show;
     if (getenv("VIEWS")) {                      // views for tests: lines "eye x y z, target x y z", 60 pictures each from picture 300 on

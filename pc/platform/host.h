@@ -12,6 +12,7 @@ struct Host {
     double (*seconds)() = nullptr;              // time that passes
     double due = 0;                             // when the next picture is to be there, on that clock
     const char *saves = nullptr;                // the folder that stands for the memory card
+    void (*loads)() = nullptr;                  // called many times a second while the game reads and unpacks, in place of its loading screen
 };
 extern Host host;
 // Set by the program for tests: a level to begin in, without the menus
@@ -19,6 +20,7 @@ extern bool (*host_view)(float *eye, float *toward);       // another view than 
 extern float host_camera;           // times the camera's distance
 extern float host_wide;             // how much wider than 4:3 the picture is: what stands there has to be drawn
 extern const char *host_level;
+extern void (*host_title)();        // called once the game is set up, before its first logo
 extern int host_players, host_race;
 
 // Whether something (0 reading parts of the level, 1 unpacking textures) has not used up its time in this picture yet; never without a host
@@ -26,5 +28,6 @@ bool hostHasTime(int of, int thousandths);
 bool hostOn();
 void hostPicture();                 // a new one begins
 
-// To be called now and then while the game loads: its loading screen moves on
+// To be called now and then while the game loads: its loading screen moves on, or host.loads is called
 void hostLoads();
+void hostLeaves();                  // host.loads does not return: the game's functions are left with a jump

@@ -23,5 +23,11 @@ int seeCreature(void *object, CreatureSeen *c);                 // 0: it is none
 struct Spot { float x, y, z, hp; short heading; };
 int nextFight(Spot *s, unsigned number);
 void movePlayer(const Spot *s);
+// A level that nobody plays, behind the start screen: comes back when endShownLevel() was called
+void showLevel(const char *name);
+void onlyLevel();                // before each of its pictures: without all that speaks to a player
+void endShownLevel();
+struct FlameSeen { float x, y, depth; bool lamp; const void *object; };        // where a torch or a paper lantern stands in the picture (0 to 1 of a picture of 4:3, from the upper left corner)
+int seeFlames(FlameSeen *to, int most);
 const unsigned char *playerRecord(int *size);           // player[0], which lies in memory as on the PS2
 }
