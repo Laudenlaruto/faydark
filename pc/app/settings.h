@@ -36,9 +36,9 @@ struct MenuAbout {              // what the first page tells
     std::string says;           // what is wrong with it, or what it is
     bool good = false;
     std::string saves;          // about the saved games
-    std::string lastSaved;      // when the last of them was made, in a few words ("today, 09:38"); empty: `saves` is shown instead
     std::string controllers;
     int rate = 0;               // pictures a second of the display that the window is on; 0: not known
+    std::string lastSaved = {};      // when the last game was saved, in a few words ("today, 09:38"); empty: `saves` is shown instead
     bool operator==(const MenuAbout &) const = default;
 };
 enum class MenuWish { NOTHING, PLAY, DISC, FOLDER, QUIT, CLOSED };
@@ -54,3 +54,4 @@ bool menuLight(float &x, float &y);
 const std::vector<uint8_t> &menuPicture(int width, int height, const MenuAbout &about, bool &fresh);
 struct MenuText { std::string text; float x, y, width, height; };
 const std::vector<MenuText> &menuTexts();          // what stands where in the last picture, for tests
+const std::vector<MenuText> &menuVines();          // and the lines under what is chosen

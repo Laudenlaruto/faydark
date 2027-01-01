@@ -19,7 +19,7 @@ void check(bool right, int line, const char *what)
 #define CHECK(what) check(what, __LINE__, #what)
 
 int W = 1920, H = 1080;
-MenuAbout about = {"some.iso", "Ready", true, "None yet", "", "None"};
+MenuAbout about = {"some.iso", "Ready", true, "None yet", "None"};
 bool fresh;
 MenuWish press(bool MenuInput::*which) { MenuInput in; in.*which = true; const MenuWish w = menuInput(in, about); menuPicture(W, H, about, fresh); return w; }
 MenuWish point(float x, float y, bool click) { MenuInput in; in.x = x, in.y = y, in.click = click; const MenuWish w = menuInput(in, about); menuPicture(W, H, about, fresh); return w; }
@@ -102,13 +102,19 @@ void layout(const char *what)
         for (size_t k = 0; k < i; k++)
             if (const MenuText &b = all[k]; a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height * 0.9f && b.y < a.y + a.height * 0.9f)
                 printf("%d x %d, %s: \"%s\" lies over \"%s\"\n", W, H, what, a.text.c_str(), b.text.c_str()), wrong++;
+        // what stands beside a vine; letters above it may reach down to it
+        for (const MenuText &v : menuVines())
+            if (const float middle = v.y + v.height / 2; middle > a.y && middle < a.y + a.height * 0.9f && a.x + a.width > v.x && a.x < v.x + v.width)
+                printf("%d x %d, %s: the vine runs through \"%s\"\n", W, H, what, a.text.c_str()), wrong++;
     }
+    for (const MenuText &v : menuVines())
+        CHECK(v.x >= 0 && v.x + v.width < float(W));
 }
 void sizes()
 {
-    const MenuAbout usual = {"Champions of Norrath (USA).iso", "Ready", true, "", "today, 09:38", "8BitDo Ultimate 2", 120},
-                    none = {"", "", false, "None yet", "", "None. Keyboard: WASD to walk, Space, K, I and L for the buttons", 60},
-                    bad = {std::string(300, 'x') + "\xC3\xA9.iso", "This is another version of the game. Only the American one (SLUS-20565) can be played.", false, "12 saved games, the last from 31.12.2026, 23:59", "",
+    const MenuAbout usual = {"Champions of Norrath (USA).iso", "Ready", true, "", "8BitDo Ultimate 2", 120, "today, 09:38"},
+                    none = {"", "", false, "None yet", "None. Keyboard: WASD to walk, Space, K, I and L for the buttons", 60},
+                    bad = {std::string(300, 'x') + "\xC3\xA9.iso", "This is another version of the game. Only the American one (SLUS-20565) can be played.", false, "12 saved games, the last from 31.12.2026, 23:59",
                            "DualSense Wireless Controller, Xbox Wireless Controller, 8BitDo Ultimate 2, Pro Controller", 240};
     for (auto [w, h] : {std::pair{640, 448}, {640, 480}, {800, 600}, {1024, 768}, {1280, 720}, {1280, 800}, {2560, 1080}, {3440, 1440}, {1920, 1080}, {3024, 1964}, {3840, 2160}, {5120, 1440}, {448, 640}, {480, 900}, {700, 460}, {1080, 1920}, {400, 440}}) {
         W = w, H = h;
@@ -137,7 +143,7 @@ void sizes()
 
 void time()
 {
-    W = 3024, H = 1964, about = {"Champions of Norrath (USA).iso", "Ready", true, "", "today, 09:38", "8BitDo Ultimate 2", 120};
+    W = 3024, H = 1964, about = {"Champions of Norrath (USA).iso", "Ready", true, "", "8BitDo Ultimate 2", 120, "today, 09:38"};
     auto since = [now = std::chrono::steady_clock::now()]() mutable { const auto was = now; now = std::chrono::steady_clock::now(); return std::chrono::duration<double, std::milli>(now - was).count(); };
     menuOpen(true), menuPicture(W, H, about, fresh);
     const double first = since();
@@ -211,6 +217,19 @@ void letters()
         }
     Font twelve((const uint8_t *)d.data(), d.size());
     CHECK(twelve.glyph('A') == 50 && twelve.glyph('C') == 52 && twelve.glyph('D') == 0 && twelve.glyph(0x1F601) == 91 && twelve.glyph('@') == 0);
+
+    // the older table for kerning, which none of them has either: in the place of the newer one
+    d = bytes("SortsMillGoudy-Regular.ttf");
+    for (size_t e = 12; e < 12 + 16 * get(4, 2); e += 16)
+        if (!d.compare(e, 4, "GPOS")) {
+            d.replace(e, 4, "kern"), put(e + 8, uint32_t(d.size())), put(e + 12, 36);
+            const uint32_t pairs[] = {1, 0x00000020, 0x00010003, 0x000C0001, 0x00060005, 0x0007FFCE, 0x00060001, 0xFFFF0009, 0x00020014};
+            for (const uint32_t n : pairs)
+                d += std::string(4, 0), put(d.size() - 4, n);
+            break;
+        }
+    Font old((const uint8_t *)d.data(), d.size());
+    CHECK(old.kern(5, 7) == -50 && old.kern(6, 1) == -1 && old.kern(9, 2) == 20 && old.kern(5, 8) == 0);
 
     // damaged files: nothing outside may be read (with -fsanitize=address, each copy has its own memory)
     unsigned random = 1;

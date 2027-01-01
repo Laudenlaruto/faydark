@@ -111,7 +111,7 @@ float px(float size, float least = 0) { return std::max(size * unit, least * sma
 
 bool lit = false;                               // the chosen line's light
 float lightX = 0, lightY = 0;
-std::vector<MenuText> texts;
+std::vector<MenuText> texts, vines;
 
 enum class Ink { PALE, QUIET, FAINT, GOLD, RED, CHOSEN, PAGE };
 struct Style {
@@ -226,16 +226,17 @@ std::vector<std::string> wrapped(const std::string &t, const Style &s, float wid
     return best;
 }
 
-// The fine vine under the chosen line, which fades away to the right
-void underline(float x, float y, float wide, float size)
+// The fine vine under the chosen line, which fades away to the right, `beyond` behind the last letter
+void underline(float x, float y, float wide, float size, float beyond = 1e9f)
 {
-    const float k = size / 58;
-    piece("vine " + std::to_string(wide) + " " + std::to_string(size), int(std::lround(x)), int(std::lround(y)), [&](Canvas &c) {
+    const float k = size / 58, tail = std::clamp(beyond, 0.0f, 110 * k);
+    vines.push_back({"", x, y - 3 * k, wide + tail, 6 * k});
+    piece("vine " + std::to_string(wide) + " " + std::to_string(size) + " " + std::to_string(tail), int(std::lround(x)), int(std::lround(y)), [&](Canvas &c) {
         Mask m;
-        const float all = wide + 110 * k;
+        const float all = wide + tail;
         m.begin(-int(8 * k) - 3, -int(20 * k) - 3, int(all) + 4, int(24 * k) + 4);
         stroke(m, curve({{0, 2 * k}, {wide * 0.35f, -4 * k}, {wide * 0.7f, 8 * k}, {all, -2 * k}}), 0.3f * k, 2.3f * k, 0.2f * k);
-        leaf(m, wide * 0.62f, 2 * k, 17 * k, -0.55f), leaf(m, wide * 0.80f, 2 * k, 15 * k, 0.42f), leaf(m, wide + 62 * k, 0, 14 * k, -0.45f);
+        leaf(m, wide * 0.62f, 2 * k, 17 * k, -0.55f), leaf(m, wide * 0.80f, 2 * k, 15 * k, 0.42f), leaf(m, wide + tail * 0.56f, 0, 14 * k, -0.45f);
         c.begin(m), c.shade(soft(m, 3 * k), 0.6f);
         const Color color = shown(LAMP * 1.1f + light(0x4A3A1E));
         c.lay(m, [&](int, int) { return color; });
@@ -484,7 +485,7 @@ void drawSettings(float top, const MenuAbout &now)
         const std::string name = k < own ? items[size_t(k)].name : k == own ? "Everything as on the PS2" : before ? "Back" : "Back to the game";
         if (here) {
             const float wide = write(x + 44 * u, y + 2 * u, name, chosen);
-            underline(x + 44 * u, y + chosen.size * 0.36f, wide, chosen.size), lightAt(x + 12 * u, y + 2 * u - chosen.size * 0.28f, chosen.size);
+            underline(x + 44 * u, y + chosen.size * 0.36f, wide, chosen.size, k < own ? value - plain.size * 1.35f - (x + 44 * u + wide) : 1e9f), lightAt(x + 12 * u, y + 2 * u - chosen.size * 0.28f, chosen.size);
         } else
             write(x + 4 * u, y, name, plain);
         if (k >= own)
@@ -554,6 +555,7 @@ bool menuLight(float &x, float &y)
     return x = lightX, y = lightY, true;
 }
 const std::vector<MenuText> &menuTexts() { return texts; }
+const std::vector<MenuText> &menuVines() { return vines; }
 
 MenuWish menuInput(const MenuInput &in, const MenuAbout &about)
 {
@@ -612,7 +614,7 @@ const std::vector<uint8_t> &menuPicture(int width, int height, const MenuAbout &
     if (!fresh)
         return canvas.pixels;
     redraw = false, drawnWidth = width, drawnHeight = height, told = about, drawings++;
-    spots.clear(), texts.clear(), lit = false;
+    spots.clear(), texts.clear(), vines.clear(), lit = false;
     canvas.left = canvas.top = 0, canvas.width = width, canvas.height = height;
     unit = std::min(float(height) / 1080, float(width) / (settings ? 1180 : 1250));
     smallest = std::min({1.0f, float(width) / 400, float(height) / 440});
