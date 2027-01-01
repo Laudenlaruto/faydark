@@ -74,6 +74,39 @@ void unpack(Chain &c, uint32_t code, const uint8_t *data)
     uint32_t address = (code & 0x3FF) + (code >> 15 & 1 ? c.tops : 0);
     int size = u.bits / 8;
     size_t bytes = u.words * 4;
+    // The usual cases: every write has data and nothing is masked or added. The w of V3 is the next element's first field, as below.
+    if (!useMask && !c.mode && u.cl >= u.wl && !u.colour && !(u.fields == 3 && u.bits != 32)) {
+        uint8_t *const memory = c.vu.data;
+        auto each = [&](auto one) {
+            for (int i = 0; i < u.num; i++) one(memory + ((address + uint32_t(u.cl == u.wl ? i : i / u.wl * u.cl + i % u.wl)) & 0x3FF) * 16, i);
+        };
+        if (u.bits == 32 && u.fields == 4) each([&](uint8_t *to, int i) { memcpy(to, data + i * 16, 16); });
+        else if (u.bits == 32 && u.fields == 3) each([&](uint8_t *to, int i) {
+            if (i + 1 < u.num) memcpy(to, data + i * 12, 16);
+            else memcpy(to, data + i * 12, 12), memset(to + 12, 0, 4);
+        });
+        else {
+            const int fields = u.fields;
+            auto wide = [&](auto kind) {
+                using T = decltype(kind);
+                each([&](uint8_t *to, int i) {
+                    T v[4];
+                    memcpy(v, data + size_t(i * fields) * sizeof(T), size_t(fields) * sizeof(T));
+                    if (fields == 1) v[1] = v[2] = v[3] = v[0];
+                    else if (fields == 2) v[2] = v[0], v[3] = v[1];
+                    const uint32_t out[4] = {uint32_t(v[0]), uint32_t(v[1]), uint32_t(v[2]), uint32_t(v[3])};
+                    memcpy(to, out, 16);
+                });
+            };
+            if (u.bits == 32) wide(uint32_t());
+            else if (u.bits == 16 && isUnsigned) wide(uint16_t());
+            else if (u.bits == 16) wide(int16_t());
+            else if (isUnsigned) wide(uint8_t());
+            else wide(int8_t());
+        }
+        c.unpacks++;
+        return;
+    }
     // Field number n of the stream. Only the w of the last V3 element asks for more than there is: it gets what fills up the word, else 0 (the hardware: whatever comes next).
     auto field = [&](int n) -> uint32_t {
         if ((size_t)(n + 1) * size > bytes) return 0;
@@ -195,9 +228,9 @@ template <class Upper, class Data> void follow(Chain &c, uint32_t tag, Upper upp
 {
     uint32_t back[2] = {};                      // ASR0 and ASR1
     uint32_t depth = 0;
-    std::set<std::array<uint32_t, 4>> seen;     // a tag that comes again with the same way back has no end: the memory does not change on the way
+    uint32_t turns = 0;                         // no list of the game has as many tags as this by far: then it has no end
     while (true) {
-        if (!seen.insert({tag, depth, depth > 0 ? back[0] : 0, depth > 1 ? back[1] : 0}).second) { note(c.unknown, "DMA: a chain without an end", tag); return; }
+        if (++turns > 1000000) { note(c.unknown, "DMA: a chain without an end", tag); return; }
         const uint8_t *p = c.memory ? c.memory(tag) : nullptr;
         if (!p) { note(c.unknown, "DMA: no memory for a tag", tag); return; }
         uint32_t w[2];
@@ -261,10 +294,14 @@ void Chain::words(const uint32_t *w, size_t count)
 void Chain::vif1(uint32_t tag, bool tte)
 {
     auto give = [&](uint32_t address, const uint8_t *p, size_t count) {
-        std::vector<uint32_t> copy(count);      // the block need not lie on a word here
-        memcpy(copy.data(), p, count * 4);
         source = address;
-        words(copy.data(), count);
+        if (!(uintptr_t(p) & 3))
+            words((const uint32_t *)p, count);
+        else {                                  // the block need not lie on a word here
+            std::vector<uint32_t> copy(count);
+            memcpy(copy.data(), p, count * 4);
+            words(copy.data(), count);
+        }
         source = 0;
     };
     follow(*this, tag, [&](uint32_t address, const uint8_t *p) { if (tte) give(address, p, 2); },

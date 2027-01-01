@@ -17,7 +17,7 @@ unsigned field(uint64_t v, int at, int bits) { return unsigned(v >> at & ((1ull 
 template <class T> T get(const uint8_t *p) { T v; memcpy(&v, p, sizeof v); return v; }
 template <class T> void put(uint8_t *p, T v) { memcpy(p, &v, sizeof v); }
 
-struct Point { float x, y, z; uint8_t color[4]; float s, t, q; };
+struct Point { float x, y, z; uint8_t color[4]; float s, t, q, before[3], stqBefore[3]; };      // before: in the picture before
 struct State { float source[4], target[4], texture[4], alpha[4], region[4]; };
 
 uint64_t hash(const uint8_t *p, size_t n, uint64_t h)
@@ -58,11 +58,27 @@ struct Gpu::Inside {
         int target, picture, pipeline, sampler;
         State state;
         uint32_t first, count;
+        SDL_GPUTexture *bound;                                  // its texture, once the picture is complete
         int copy[4];                                            // x, y, width, height; of triangles: the rectangle they are cut to
     };
     std::vector<Point> vertices;
     std::vector<uint32_t> order;
-    std::vector<Step> steps;
+    std::vector<Step> steps, drawn;                             // drawn: of the last finish(), for again()
+    // For pictures in between: what one run of a program draws, to be found again in the next picture
+    struct Piece { uint64_t name; uint32_t first, count; };
+    std::vector<Piece> pieces, piecesBefore;
+    std::vector<Point> verticesBefore;
+    uint64_t recordName = 0;
+    uint32_t runs = 0;
+    void piece()
+    {
+        if (!pieces.empty())
+            pieces.back().count = uint32_t(vertices.size()) - pieces.back().first;
+        pieces.push_back({recordName * 0x9E3779B97F4A7C15ull + runs++, uint32_t(vertices.size()), 0});
+    }
+    long followed = 0;
+    void findBefore();
+    void encode(SDL_GPUCommandBuffer *c, float time);
     ps2::Vertex before[2];                                      // the last triangle's last two corners, for strips
     bool strip = false;
 
@@ -175,7 +191,8 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
     if (!dv || !df || !sv || !sf)
         return failed("a shader");
     SDL_GPUVertexBufferDescription buffer = {0, sizeof(Point), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0};
-    SDL_GPUVertexAttribute attributes[3] = {{0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 0}, {1, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, 12}, {2, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 16}};
+    SDL_GPUVertexAttribute attributes[5] = {{0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 0}, {1, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, 12}, {2, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 16},
+                                            {3, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 28}, {4, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 40}};
     for (int subtracts = 0; subtracts < 2; subtracts++)
         for (int test = 0; test < 3; test++)
             for (int writes = 0; writes < 2; writes++) {
@@ -189,7 +206,7 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
                 target.blend_state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
                 SDL_GPUGraphicsPipelineCreateInfo info = {};
                 info.vertex_shader = dv, info.fragment_shader = df;
-                info.vertex_input_state = {&buffer, 1, attributes, 3};
+                info.vertex_input_state = {&buffer, 1, attributes, 5};
                 info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
                 info.rasterizer_state.enable_depth_clip = true;
                 info.depth_stencil_state.enable_depth_test = true;
@@ -245,6 +262,7 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
     i.reader.draws = false;
     i.resident = &gpu->resident;
     i.vu.kick = [&i](uint32_t address) {
+        i.piece();
         if (address <= 1024 - 260) {
             i.gs.gif(i.vu.data + address * 16, 1024 - address);
             return;
@@ -482,7 +500,8 @@ void Gpu::Inside::primitive(const ps2::Vertex *v, int count)
     const bool fst = mode & 256;
     const float width = fst ? 1 : float(1 << field(r[0x06 + c], 26, 4)), height = fst ? 1 : float(1 << field(r[0x06 + c], 30, 4));
     auto point = [&](const ps2::Vertex &p) {
-        Point o = {p.x, p.y, float(std::min(p.z, 65535u)) / 65536, {p.r, p.g, p.b, p.a}, p.s * width, p.t * height, p.q == 0 ? 1e-9f : p.q};
+        Point o = {p.x, p.y, float(std::min(p.z, 65535u)) / 65536, {p.r, p.g, p.b, p.a}, p.s * width, p.t * height, p.q == 0 ? 1e-9f : p.q, {}, {}};
+        memcpy(o.before, &o.x, 12), memcpy(o.stqBefore, &o.s, 12);
         vertices.push_back(o);
         return uint32_t(vertices.size() - 1);
     };
@@ -552,6 +571,21 @@ void Gpu::draw(const std::vector<ps2::Record> &records, const uint8_t *vuMemory,
     i.place = place;
     for (const ps2::Record &r : records) {
         i.texture = r.texture, i.textureNumber = NONE;
+        if (between) {                                          // its name: the model and the texture, not the packet, which lies elsewhere every time
+            uint64_t name = uint64_t(r.texture) << 8 | uint64_t(r.list) << 4 | (r.flags & 15);
+            uint32_t tag = r.tag;
+            for (int n = 0; n < 24; n++) {
+                const uint8_t *p = memory(tag);
+                const uint32_t w0 = get<uint32_t>(p), at = get<uint32_t>(p + 4), id = w0 >> 28 & 7;
+                if ((id == 3 || id == 4 || id == 0 || id == 5) && (at < changingFrom || at >= changingTo))
+                    name = (name ^ at) * 0xD6E8FEB86659FD93ull, name ^= name >> 32;
+                if (id == 0 || id == 6 || id == 7)
+                    break;
+                tag = id == 1 ? tag + 16 + (w0 & 0xFFFF) * 16 : id == 2 ? at : id == 5 ? tag + 16 + (w0 & 0xFFFF) * 16 : tag + 16;
+            }
+            i.recordName = name, i.runs = 0;
+            i.piece();
+        }
         if (r.texture) {
             const uint64_t width = get<uint32_t>(memory(r.texture) + 12);
             uint8_t *packet = memory(r.tag);
@@ -573,10 +607,130 @@ void Gpu::draw(const std::vector<ps2::Record> &records, const uint8_t *vuMemory,
 }
 
 // ---------------------------------------------------------------- to the graphics card
-void Gpu::finish()
+void Gpu::Inside::findBefore()
+{
+    if (!pieces.empty())
+        pieces.back().count = uint32_t(vertices.size()) - pieces.back().first;
+    std::unordered_multimap<uint64_t, uint32_t> where;
+    where.reserve(piecesBefore.size());
+    for (uint32_t n = 0; n < piecesBefore.size(); n++)
+        if (piecesBefore[n].count)
+            where.emplace(piecesBefore[n].name, n);
+    for (const Piece &p : pieces) {
+        if (!p.count)
+            continue;
+        // the nearest of those that are made alike
+        auto [from, to] = where.equal_range(p.name);
+        auto best = to;
+        float nearest = 1e9f;
+        const Point &a = vertices[p.first];
+        for (auto k = from; k != to; ++k) {
+            const Piece &q = piecesBefore[k->second];
+            if (q.count != p.count)
+                continue;
+            const Point &b = verticesBefore[q.first];
+            const float d = std::abs(a.x - b.x) + 2 * std::abs(a.y - b.y);
+            if (d < nearest)
+                nearest = d, best = k;
+        }
+        if (best == to)
+            continue;
+        const Point *b = &verticesBefore[piecesBefore[best->second].first];
+        where.erase(best);
+        Point *v = &vertices[p.first];
+        bool far = false;                                       // a jump, a cut, or something else that looks alike
+        for (uint32_t n = 0; n < p.count && !far; n++)
+            far = std::abs(v[n].x - b[n].x) > 150 || std::abs(v[n].y - b[n].y) > 75;
+        if (far)
+            continue;
+        followed += p.count;
+        for (uint32_t n = 0; n < p.count; n++) {
+            memcpy(v[n].before, &b[n].x, 12);
+            // a texture that wanders starts again at its beginning at some time
+            if (std::abs(v[n].s / v[n].q - b[n].s / b[n].q) < 16 && std::abs(v[n].t / v[n].q - b[n].t / b[n].q) < 16)
+                memcpy(v[n].stqBefore, &b[n].s, 12);
+        }
+    }
+}
+
+void Gpu::Inside::encode(SDL_GPUCommandBuffer *c, float time)
+{
+    SDL_GPURenderPass *pass = nullptr;
+    int target = NONE, pipeline = -1;
+    for (const Step &s : drawn) {
+        if (s.target == COPY) {                                 // a part of the picture becomes a texture (heat, distortion)
+            if (pass)
+                SDL_EndGPURenderPass(pass), pass = nullptr, target = NONE;
+            const float sx = float(width) / view, sy = float(height) / 448;
+            SDL_GPUBlitInfo blit = {};
+            blit.source.texture = color, blit.source.x = Uint32((float(s.copy[0]) + side) * sx), blit.source.y = Uint32(float(s.copy[1]) * sy);
+            blit.source.w = Uint32(std::max(1.0f, float(s.copy[2]) * sx)), blit.source.h = Uint32(std::max(1.0f, float(s.copy[3]) * sy));
+            blit.destination.texture = copy, blit.destination.w = std::min(blit.source.w, Uint32(std::max(1, int(128 * float(width) / view))));
+            blit.destination.h = std::min(blit.source.h, Uint32(std::max(1, 128 * height / 448)));
+            blit.source.w = blit.destination.w, blit.source.h = blit.destination.h;
+            blit.load_op = SDL_GPU_LOADOP_LOAD;
+            SDL_BlitGPUTexture(c, &blit);
+            continue;
+        }
+        if (!s.count || s.target == NONE)
+            continue;
+        if (!pass || target != s.target) {
+            if (pass)
+                SDL_EndGPURenderPass(pass);
+            SDL_GPUColorTargetInfo into = {};
+            into.texture = s.target == MAIN ? color : shadow;
+            into.load_op = SDL_GPU_LOADOP_LOAD, into.store_op = SDL_GPU_STOREOP_STORE;
+            SDL_GPUDepthStencilTargetInfo deep = {};
+            deep.texture = s.target == MAIN ? depth : shadowDepth;
+            deep.load_op = SDL_GPU_LOADOP_LOAD, deep.store_op = SDL_GPU_STOREOP_STORE;
+            deep.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE, deep.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
+            pass = SDL_BeginGPURenderPass(c, &into, 1, &deep);
+            SDL_GPUBufferBinding corners = {points, 0}, numbers = {indices, 0};
+            SDL_BindGPUVertexBuffers(pass, 0, &corners, 1);
+            SDL_BindGPUIndexBuffer(pass, &numbers, SDL_GPU_INDEXELEMENTSIZE_32BIT);
+            target = s.target, pipeline = -1;
+            // the PS2 draws a pixel when its corner lies in the triangle, not its middle
+            const float w = target == MAIN ? view : 128, h = target == MAIN ? 448 : 128;
+            const float scale[8] = {2 / w, -2 / h, 1 / w - 1 + (target == MAIN ? 2 * side / w : 0), 1 - 1 / h, time, 0, 0, 0};
+            SDL_PushGPUVertexUniformData(c, 0, scale, sizeof scale);
+        }
+        if (pipeline != s.pipeline)
+            SDL_BindGPUGraphicsPipeline(pass, pipelines[s.pipeline / 6][s.pipeline % 6 / 2][s.pipeline & 1]), pipeline = s.pipeline;
+        const float sx = target == MAIN ? float(width) / view : float(shadowSize) / 128, sy = target == MAIN ? float(height) / 448 : float(shadowSize) / 128;
+        const int across = target == MAIN ? width : shadowSize, down = target == MAIN ? height : shadowSize;
+        // what reaches the edge of the game's picture goes on to the edge of a wider one
+        const float left = target != MAIN ? float(s.copy[0]) : s.copy[0] <= 0 ? 0 : float(s.copy[0]) + side;
+        const float right = target != MAIN ? float(s.copy[0] + s.copy[2]) : s.copy[0] + s.copy[2] >= 1279 ? view : float(s.copy[0] + s.copy[2]) + side;
+        const int x0 = std::clamp(int(std::lround(left * sx)), 0, across), x1 = std::clamp(int(std::lround(right * sx)), 0, across);
+        const int y0 = std::clamp(int(std::lround(float(s.copy[1]) * sy)), 0, down), y1 = std::clamp(int(std::lround(float(s.copy[1] + s.copy[3]) * sy)), 0, down);
+        if (x1 <= x0 || y1 <= y0)
+            continue;
+        const SDL_Rect cut = {x0, y0, x1 - x0, y1 - y0};
+        SDL_SetGPUScissor(pass, &cut);
+        SDL_GPUTextureSamplerBinding binding = {s.bound, samplers[s.sampler >> 1][s.sampler & 1]};
+        SDL_BindGPUFragmentSamplers(pass, 0, &binding, 1);
+        SDL_PushGPUFragmentUniformData(c, 0, &s.state, sizeof s.state);
+        SDL_DrawGPUIndexedPrimitives(pass, s.count, 1, s.first, 0, 0);
+    }
+    if (pass)
+        SDL_EndGPURenderPass(pass);
+}
+
+void Gpu::again(float time)
+{
+    SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(in->device);
+    in->encode(c, time);
+    SDL_SubmitGPUCommandBuffer(c);
+}
+
+void Gpu::finish(float time)
 {
     Inside &i = *in;
-    counts = {long(i.order.size() / 3), long(i.steps.size()), long(i.pictures.size() - i.free.size()), long(i.fresh.size())};
+    i.followed = 0;
+    if (between)
+        i.findBefore();
+    const double share = i.vertices.empty() ? 0 : double(i.followed) / double(i.vertices.size());
+    counts = {long(i.order.size() / 3), long(i.steps.size()), long(i.pictures.size() - i.free.size()), long(i.fresh.size()), share};
     SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(i.device);
     const size_t vertexBytes = i.vertices.size() * sizeof(Point), orderBytes = i.order.size() * 4;
     size_t need = vertexBytes + orderBytes;
@@ -628,68 +782,14 @@ void Gpu::finish()
         SDL_EndGPUCopyPass(pass);
     }
 
-    SDL_GPURenderPass *pass = nullptr;
-    int target = NONE, pipeline = -1;
-    for (const Inside::Step &s : i.steps) {
-        if (s.target == COPY) {                                 // a part of the picture becomes a texture (heat, distortion)
-            if (pass)
-                SDL_EndGPURenderPass(pass), pass = nullptr, target = NONE;
-            const float sx = float(i.width) / i.view, sy = float(i.height) / 448;
-            SDL_GPUBlitInfo blit = {};
-            blit.source.texture = i.color, blit.source.x = Uint32((float(s.copy[0]) + i.side) * sx), blit.source.y = Uint32(float(s.copy[1]) * sy);
-            blit.source.w = Uint32(std::max(1.0f, float(s.copy[2]) * sx)), blit.source.h = Uint32(std::max(1.0f, float(s.copy[3]) * sy));
-            blit.destination.texture = i.copy, blit.destination.w = std::min(blit.source.w, Uint32(std::max(1, int(128 * float(i.width) / i.view))));
-            blit.destination.h = std::min(blit.source.h, Uint32(std::max(1, 128 * i.height / 448)));
-            blit.source.w = blit.destination.w, blit.source.h = blit.destination.h;
-            blit.load_op = SDL_GPU_LOADOP_LOAD;
-            SDL_BlitGPUTexture(c, &blit);
-            continue;
-        }
-        if (!s.count || s.target == NONE)
-            continue;
-        if (!pass || target != s.target) {
-            if (pass)
-                SDL_EndGPURenderPass(pass);
-            SDL_GPUColorTargetInfo color = {};
-            color.texture = s.target == MAIN ? i.color : i.shadow;
-            color.load_op = SDL_GPU_LOADOP_LOAD, color.store_op = SDL_GPU_STOREOP_STORE;
-            SDL_GPUDepthStencilTargetInfo depth = {};
-            depth.texture = s.target == MAIN ? i.depth : i.shadowDepth;
-            depth.load_op = SDL_GPU_LOADOP_LOAD, depth.store_op = SDL_GPU_STOREOP_STORE;
-            depth.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE, depth.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
-            pass = SDL_BeginGPURenderPass(c, &color, 1, &depth);
-            SDL_GPUBufferBinding points = {i.points, 0}, indices = {i.indices, 0};
-            SDL_BindGPUVertexBuffers(pass, 0, &points, 1);
-            SDL_BindGPUIndexBuffer(pass, &indices, SDL_GPU_INDEXELEMENTSIZE_32BIT);
-            target = s.target, pipeline = -1;
-            // the PS2 draws a pixel when its corner lies in the triangle, not its middle
-            const float w = target == MAIN ? i.view : 128, h = target == MAIN ? 448 : 128;
-            const float scale[4] = {2 / w, -2 / h, 1 / w - 1 + (target == MAIN ? 2 * i.side / w : 0), 1 - 1 / h};
-            SDL_PushGPUVertexUniformData(c, 0, scale, sizeof scale);
-        }
-        if (pipeline != s.pipeline)
-            SDL_BindGPUGraphicsPipeline(pass, i.pipelines[s.pipeline / 6][s.pipeline % 6 / 2][s.pipeline & 1]), pipeline = s.pipeline;
-        const float sx = target == MAIN ? float(i.width) / i.view : float(i.shadowSize) / 128, sy = target == MAIN ? float(i.height) / 448 : float(i.shadowSize) / 128;
-        const int across = target == MAIN ? i.width : i.shadowSize, down = target == MAIN ? i.height : i.shadowSize;
-        // what reaches the edge of the game's picture goes on to the edge of a wider one
-        const float left = target != MAIN ? float(s.copy[0]) : s.copy[0] <= 0 ? 0 : float(s.copy[0]) + i.side;
-        const float right = target != MAIN ? float(s.copy[0] + s.copy[2]) : s.copy[0] + s.copy[2] >= 1279 ? i.view : float(s.copy[0] + s.copy[2]) + i.side;
-        const int x0 = std::clamp(int(std::lround(left * sx)), 0, across), x1 = std::clamp(int(std::lround(right * sx)), 0, across);
-        const int y0 = std::clamp(int(std::lround(float(s.copy[1]) * sy)), 0, down), y1 = std::clamp(int(std::lround(float(s.copy[1] + s.copy[3]) * sy)), 0, down);
-        if (x1 <= x0 || y1 <= y0)
-            continue;
-        const SDL_Rect cut = {x0, y0, x1 - x0, y1 - y0};
-        SDL_SetGPUScissor(pass, &cut);
-        SDL_GPUTextureSamplerBinding binding = {i.textureOf(s.picture), i.samplers[s.sampler >> 1][s.sampler & 1]};
-        SDL_BindGPUFragmentSamplers(pass, 0, &binding, 1);
-        SDL_PushGPUFragmentUniformData(c, 0, &s.state, sizeof s.state);
-        SDL_DrawGPUIndexedPrimitives(pass, s.count, 1, s.first, 0, 0);
-    }
-    if (pass)
-        SDL_EndGPURenderPass(pass);
+    std::swap(i.drawn, i.steps);
+    for (Inside::Step &s : i.drawn)
+        s.bound = i.textureOf(s.picture);
+    i.encode(c, time);
     SDL_SubmitGPUCommandBuffer(c);
     i.thisFrame.clear();
-    i.vertices.clear(), i.order.clear(), i.steps.clear(), i.fresh.clear();
+    std::swap(i.vertices, i.verticesBefore), std::swap(i.pieces, i.piecesBefore);
+    i.vertices.clear(), i.pieces.clear(), i.order.clear(), i.steps.clear(), i.fresh.clear();
     i.lastStep = -1, i.strip = false;
     // what nobody has used for ten seconds goes
     if (++i.frame % 60 == 0)

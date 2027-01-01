@@ -1,12 +1,14 @@
 // The port as a program: a window, controllers and keyboard, and the game's own main() from its first logo on.
 //   champions [image of the disc]        without one it takes the last one, or asks
 //   --height N       lines of the picture that is drawn (default: the window's)
+//   --rate 120       pictures a second (default: the display's; 60 is the original's). The game runs at 60 all the same, the others are drawn in between
 //   --shape 16:9     shape of the picture (default: the window's, from 4:3 to 21:9; 4:3 is the original's)
 //   --window WxH     size of the window; --full: the whole screen
 //   --saves FOLDER   where the memory card is (default: in the user's own folder for programs)
 //   --level NAME     goes into a level at once, without the menus
 //   --players N, --race N    with --level: how many play, and as what (0 to 9)
 //   For tests: --random N has somebody press everything (N: another one each time);
+//   --time 0.5 shows what stands halfway between two pictures of the game;
 //   --tour N goes through all levels of the story with the same players, N pictures each, from fight to fight, and nobody dies;
 //   --beside "60 Savepoint" puts the player beside the first object of that kind at picture 60; --frames N ends after N pictures, --shot FILE.png saves the last one, --also 100,200 others (FILE-100.png), --press "60 cross, 90 start, 120 up 30" presses buttons (picture, button, for how many pictures), --fast does not wait, --hidden shows no window,
 //   --sound FILE writes the sound (16 bits, two channels, 48 kHz, no header)
@@ -27,12 +29,15 @@
 
 #include <algorithm>
 #include <cmath>
+#include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <map>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 extern char *gameMemory;
@@ -41,7 +46,7 @@ int gameMain(int argc, char **argv);
 struct ActLevel { char *name; int size; };
 extern ActLevel *allActs[];
 extern int actLevelCount[], actCount, cheatInvulnerability;
-extern char levelName[];
+extern char levelName[], packetBuffer[];
 void newLevel(char *name);
 void memDumpHeap();
 void scriptSetGameState(char *name, int value);
@@ -55,6 +60,8 @@ SDL_Window *window;
 std::unique_ptr<render::Gpu> gpu;
 std::vector<SDL_Gamepad *> gamepads;
 int lines = 0;                              // --height
+int rate = 0;                               // --rate: pictures a second, 0: as many as the display shows
+float timeOf = 1;                           // --time
 float shape = 0;                            // --shape: width by height; 0: the window's
 long pictures = 0, lastPicture = -1;
 std::string shot;
@@ -93,8 +100,24 @@ const std::map<std::string, unsigned> names = {{"l2", L2}, {"r2", R2}, {"l1", L1
                                                {"l3", L3}, {"r3", R3}, {"start", START}, {"up", UP}, {"right", RIGHT}, {"down", DOWN}, {"left", LEFT},
                                                {"walkup", 1u << 16}, {"walkdown", 1u << 17}, {"walkleft", 1u << 18}, {"walkright", 1u << 19}};
 
+// The pictures in between are shown by a thread of their own, each at its time, while the game is at the next one already.
+struct Later {
+    std::mutex mutex;                       // whoever draws or shows
+    std::condition_variable woken;
+    int each = 0, next = 1;                 // the next of so many; behind the last one: nothing to do
+    double from = 0;
+    render::Look look;
+} later;
+std::unique_lock<std::mutex> drawing()     // nobody else draws, and the last picture's others are through
+{
+    std::unique_lock<std::mutex> turn(later.mutex);
+    later.woken.wait(turn, [] { return later.next > later.each; });
+    return turn;
+}
+
 void save(const std::string &shot)
 {
+    const auto turn = drawing();
     const std::vector<uint8_t> p = gpu->picture();
     if (!ps2::png(shot.c_str(), p, gpu->width(), gpu->height()))
         fprintf(stderr, "%s cannot be written\n", shot.c_str());
@@ -102,6 +125,7 @@ void save(const std::string &shot)
 
 [[noreturn]] void leave(int code)
 {
+    drawing().release();                    // for good
     gpu.reset();
     SDL_Quit();
     fflush(nullptr);
@@ -118,6 +142,7 @@ int pictureWidth(int w, int h, int height)
 void pictureSize(int w, int h)
 {
     const int height = lines ? lines : h, width = pictureWidth(w, h, height);
+    const auto turn = drawing();
     if (width != gpu->width() || height != gpu->height())
         gpu->resize(width, height);
 }
@@ -153,6 +178,38 @@ void events()
 }
 
 double seconds() { return double(SDL_GetTicksNS()) * 1e-9; }
+const double PERIOD = 1001.0 / 60000;       // of the game's pictures
+double tick = 0;                            // when the last one was due
+
+void showLater()
+{
+    for (;;) {
+        double at;
+        {
+            std::unique_lock<std::mutex> turn(later.mutex);
+            later.woken.wait(turn, [] { return later.next <= later.each; });
+            at = later.from + (later.next - 1) * PERIOD / later.each;
+        }
+        if (const double now = seconds(); at > now)
+            SDL_DelayPrecise(Uint64((at - now) * 1e9));
+        std::lock_guard<std::mutex> turn(later.mutex);
+        gpu->again(float(later.next) / float(later.each));
+        gpu->present(later.look);
+        if (++later.next > later.each)
+            later.woken.notify_all();
+    }
+}
+
+// How many pictures are shown for each of the game's
+int picturesEach()
+{
+    float most = float(rate);
+    if (!rate && window) {
+        const SDL_DisplayMode *m = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window));
+        most = m ? m->refresh_rate : 60;
+    }
+    return std::clamp(int(most / 59), 1, 4);
+}
 
 void blank()
 {
@@ -162,7 +219,8 @@ void blank()
     const double now = seconds();
     if (now > next + 0.1)
         next = now;                         // it was busy for longer: no hurry afterwards
-    next += 1001.0 / 60000;
+    next += PERIOD;
+    tick = std::max(next, now);
     if (recording) {
         int16_t samples[2 * 801];
         soundRender(samples, 801);
@@ -275,15 +333,25 @@ void rumble(int player, int small, int big)
 void show(int fresh, int red, int green, int blue, bool black)
 {
     Own own;
-    gpu->finish();
     render::Look look;
     look.red = black ? 0 : float(red) / 128, look.green = black ? 0 : float(green) / 128, look.blue = black ? 0 : float(blue) / 128;
     look.fresh = float(fresh) / 128;
+    // The game makes 60 pictures a second and counts on it; a faster display gets others in between, drawn from the last two.
+    const int each = fast || recording ? 1 : picturesEach();
+    gpu->between = each > 1 || timeOf < 1;
+    look.fresh = 1 - std::pow(1 - std::clamp(look.fresh, 0.0f, 1.0f), 1.0f / float(each));
+    auto turn = drawing();
+    gpu->finish(each > 1 ? 1.0f / float(each) : timeOf);
     gpu->present(look);
+    if (each > 1) {
+        later.each = each, later.next = 2, later.look = look, later.from = tick;
+        later.woken.notify_all();
+    }
+    turn.unlock();
     if (getenv("CLOCK") && pictures % 60 == 0) {
         static double last = 0;
         const double t = seconds();
-        printf("picture %ld: %.1f a second, %ld triangles, %ld draws\n", pictures, last ? 60 / (t - last) : 0, gpu->counts.triangles, gpu->counts.draws);
+        printf("picture %ld: %.1f a second, %ld triangles, %ld draws, %.0f %% followed\n", pictures, last ? 60 / (t - last) : 0, gpu->counts.triangles, gpu->counts.draws, gpu->counts.followed * 100);
         last = t;
     }
     pictures++;
@@ -405,6 +473,8 @@ int main(int argc, char **argv)
         const std::string a = argv[i];
         const char *next = i + 1 < argc ? argv[i + 1] : "";
         if (a == "--height") lines = atoi(next), i++;
+        else if (a == "--rate") rate = atoi(next), i++;
+        else if (a == "--time") timeOf = float(atof(next)), i++;
         else if (a == "--shape") {
             float w = 4, h = 3;
             sscanf(next, "%f:%f", &w, &h);
@@ -488,6 +558,7 @@ int main(int argc, char **argv)
     host.on = true;
     host.blank = blank, host.pad = pad, host.rumble = rumble, host.show = show, host.seconds = seconds, host.saves = cards.c_str();
     drawingSent = [](int channel, const void *data, int quadwords) { gpu->sent(channel, uint32_t((const char *)data - gameMemory), quadwords); };
+    gpu->changingFrom = uint32_t(packetBuffer - gameMemory), gpu->changingTo = gpu->changingFrom + 2 * 0x445C0;
     drawingLists = [] {
         Own own;
         static std::vector<ps2::Record> records;
@@ -503,6 +574,7 @@ int main(int argc, char **argv)
         gpu->draw(records, (const uint8_t *)devicePlace(0x1100C000), s.texturePlace);
     };
     drawingShown = show;
+    std::thread(showLater).detach();
     if (!level.empty()) {
         level = entrance(level);
         host_level = level.c_str();

@@ -3,15 +3,16 @@
 static const char *const DRAW_METAL = R"(
 #include <metal_stdlib>
 using namespace metal;
-struct Place { float4 scale; };                         // clip = position * scale.xy + scale.zw
-struct In { float3 position [[attribute(0)]]; float4 color [[attribute(1)]]; float3 stq [[attribute(2)]]; };
+struct Place { float4 scale, time; };                   // clip = position * scale.xy + scale.zw; time.x: 0 the picture before, 1 this one
+struct In { float3 position [[attribute(0)]]; float4 color [[attribute(1)]]; float3 stq [[attribute(2)]]; float3 before [[attribute(3)]]; float3 stqBefore [[attribute(4)]]; };
 struct Out { float4 position [[position]]; float4 color [[center_no_perspective]]; float3 stq [[center_no_perspective]]; };
 vertex Out drawVertex(In in [[stage_in]], constant Place &p [[buffer(0)]])
 {
     Out o;
-    o.position = float4(in.position.xy * p.scale.xy + p.scale.zw, in.position.z, 1);
+    const float3 at = mix(in.before, in.position, p.time.x);
+    o.position = float4(at.xy * p.scale.xy + p.scale.zw, at.z, 1);
     o.color = in.color;
-    o.stq = in.stq;
+    o.stq = mix(in.stqBefore, in.stq, p.time.x);
     return o;
 }
 struct State {

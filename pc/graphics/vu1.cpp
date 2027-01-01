@@ -8,6 +8,7 @@
 //
 // Not here: the wait of an XGKICK for the one before (the packet is handed over at once and whole), and the D and T bits (stops for a debugger).
 #include "pc/graphics/ps2draw.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -121,13 +122,43 @@ struct Event {
     uint32_t value, flags;
 };
 
+// What is the same every time a pair is carried out; kept until other code lies there.
+struct Known {
+    uint64_t word = ~0ull;
+    int fields[16] = {}, count = 0;                                     // the vector registers read, one entry for every field: register * 4 + field
+    int ints[4] = {}, intCount = 0;
+    bool constant = false, divides = false, elementary = false;
+    void look(uint64_t w)
+    {
+        word = w, count = intCount = 0;
+        const uint32_t low = uint32_t(w), up = uint32_t(w >> 32);
+        constant = up >> 31, divides = elementary = false;
+        auto add = [&](const Reads &r) {
+            for (int i = 0; i < 4; i++) {
+                if (r.fa & field(uint32_t(i))) fields[count++] = r.a * 4 + i;
+                if (r.fb & field(uint32_t(i))) fields[count++] = r.b * 4 + i;
+            }
+            for (int i = 1; i < 16; i++) if (r.vi >> i & 1) ints[intCount++] = i;
+        };
+        add(upperReads(up));
+        if (constant) return;
+        add(lowerReads(low));
+        if (low >> 25 == 0x40 && (low & 63) >= 0x3C) {
+            const int k = index2(low);
+            divides = k >= 0x38 && k <= 0x3B, elementary = k >= 0x70;
+        }
+    }
+};
+
 // One run of a program. The unit is empty when a run begins: the VIF waits for the end of the one before.
 struct Run {
     Vu1 &v;
     uint64_t now;
     uint64_t ready[32][4] = {}, readyInt[16] = {};                      // the first cycle in which a register can be read
     uint64_t divider = 0, efu = 0;                                      // when Q and P are done
-    std::vector<Event> events;
+    std::vector<Event> events;                                          // but for the flags of the upper half, which come in their order:
+    Event sums[8];
+    uint32_t sumFirst = 0, sumCount = 0;
     struct Late { uint64_t time = 0; uint16_t before = 0; bool late = false; } history[16][4];         // the last writes to every integer register, the newest first
     uint32_t next = 0;                                                  // the instruction behind this one; a branch changes the one after that
     uint32_t after = 0;
@@ -157,11 +188,19 @@ struct Run {
     }
     void arrive(uint64_t until)
     {
+        if (events.empty()) {
+            while (sumCount && sums[sumFirst].time <= until) happen(sums[sumFirst]), sumFirst = (sumFirst + 1) & 7, sumCount--;
+            return;
+        }
         for (;;) {
             size_t first = events.size();
             for (size_t i = 0; i < events.size(); i++) {
                 if (events[i].time > until) continue;
                 if (first == events.size() || events[i].time < events[first].time || (events[i].time == events[first].time && events[i].kind < events[first].kind)) first = i;
+            }
+            if (sumCount && sums[sumFirst].time <= until && (first == events.size() || sums[sumFirst].time <= events[first].time)) {
+                happen(sums[sumFirst]), sumFirst = (sumFirst + 1) & 7, sumCount--;
+                continue;
             }
             if (first == events.size()) return;
             happen(events[first]);
@@ -402,34 +441,25 @@ struct Run {
             mac |= flags << (3 - i);
         }
         for (int i = 0; i < 4; i++) if (mac >> 4 * i & 15) status |= 1u << i;
-        events.push_back({ now + 4, Event::FMAC, mac, status });
+        sums[(sumFirst + sumCount++) & 7] = { now + 4, Event::FMAC, mac, status };          // one in every cycle and four cycles on the way: never more than five
         if (!second) write(fd);
         else for (int i = 0; i < 4; i++) if (to & field(i)) put(v.acc[i], r[i]);                                        // ready for the next instruction
     }
 
     // ---- a pair
-    void wait(const Reads &r)
-    {
-        for (int i = 0; i < 4; i++) {
-            if (r.fa & field(i) && ready[r.a][i] > now) now = ready[r.a][i];
-            if (r.fb & field(i) && ready[r.b][i] > now) now = ready[r.b][i];
-        }
-        for (int i = 1; i < 16; i++) if (r.vi >> i & 1 && readyInt[i] > now) now = readyInt[i];
-    }
     void pair()
     {
         uint32_t low, up;
         memcpy(&low, v.code + v.pc * 8, 4); memcpy(&up, v.code + v.pc * 8 + 4, 4);
-        const bool constant = up >> 31;
-        wait(upperReads(up));
-        if (!constant) {
-            wait(lowerReads(low));
-            if (low >> 25 == 0x40 && (low & 63) >= 0x3C) {
-                const int k = index2(low);
-                if (k >= 0x38 && k <= 0x3B && divider > now) now = divider;                                             // waitq, or the unit is still busy
-                if (k >= 0x70 && efu > now) now = efu;
-            }
-        }
+        static thread_local Known all[2048];
+        Known &k = all[v.pc];
+        if (const uint64_t word = uint64_t(up) << 32 | low; k.word != word) k.look(word);
+        const bool constant = k.constant;
+        const uint64_t *of = &ready[0][0];
+        for (int i = 0; i < k.count; i++) now = std::max(now, of[k.fields[i]]);
+        for (int i = 0; i < k.intCount; i++) now = std::max(now, readyInt[k.ints[i]]);
+        if (k.divides && divider > now) now = divider;                  // waitq, or the unit is still busy
+        if (k.elementary && efu > now) now = efu;
         arrive(now);
         target = 0;
         if (!constant) lower(low);                      // reads before the upper half writes; its own result for a vector register waits in `result`
@@ -473,6 +503,7 @@ void Vu1::run(int start)
     // A branch in the last pair has its target in `next` and nobody to carry out the pair behind it: the next run goes on at the target.
     if (error.empty() && r.next != ((pc + 1) & 2047)) pc = r.next;
     for (const Event &e : r.events) if (e.time > r.now) r.now = e.time;
+    for (uint32_t i = 0; i < r.sumCount; i++) r.now = std::max(r.now, r.sums[(r.sumFirst + i) & 7].time);
     r.arrive(r.now);                                    // what is under way still arrives
     cycles = r.now;
 }

@@ -27,7 +27,12 @@ public:
     std::function<uint8_t *(uint32_t address)> memory;      // where the game's memory is, by the DMA's addresses
     void sent(int channel, uint32_t address, int quadwords);
     void draw(const std::vector<ps2::Record> &records, const uint8_t *vuMemory, uint16_t place);
-    void finish();                                          // draws what has come together since the last time
+    // Draws what has come together since the last time. `time` below 1, with `between` set: everything stands between its place in the picture before (0) and the new one (1).
+    void finish(float time = 1);
+    // The same picture at another time. This and present() may run in another thread while the game is at the next picture, but not beside finish(), resize() and forget().
+    void again(float time);
+    bool between = false;
+    uint32_t changingFrom = 0, changingTo = 0;              // where the game writes its packets anew for every picture
     bool present(const Look &look);                         // shows it in the window; false: there is no window to draw into now
     std::vector<uint8_t> picture();                         // RGBA of what finish() left, width x height
     // While the game loads, its loading screen shows pictures whose memory has been given back already: on the PS2 they are still in the chip. With this set the renderer only shows what it
@@ -38,7 +43,7 @@ public:
 
     int width() const;
     int height() const;
-    struct Counts { long triangles = 0, draws = 0, textures = 0, uploaded = 0; } counts;        // of the last finish()
+    struct Counts { long triangles = 0, draws = 0, textures = 0, uploaded = 0; double followed = 0; } counts;        // of the last finish()
 
 private:
     Gpu();
