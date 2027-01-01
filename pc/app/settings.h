@@ -37,6 +37,7 @@ struct MenuAbout {              // what the first page tells
     bool good = false;
     std::string saves;          // about the saved games
     std::string controllers;
+    int rate = 0;               // pictures a second of the display that the window is on; 0: not known
 };
 enum class MenuWish { NOTHING, PLAY, DISC, FOLDER, QUIT, CLOSED };
 

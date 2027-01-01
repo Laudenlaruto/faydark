@@ -23,10 +23,10 @@ Settings &s = chosenSettings;
 const std::vector<Page> pages = {
     {"Picture", {
         {"screen", "Screen", &s.screen, 1, "A window, or the whole screen. F11 changes it at any time.", {{0, "Window"}, {1, "Whole screen"}}},
-        {"lines", "Resolution", &s.lines, 448, "How sharp the picture is. \"Same as the window\" is right for most; more than that smooths edges, but is more work for the graphics card.",
+        {"lines", "Resolution", &s.lines, 448, "Its own resolution is right for most; a higher one smooths edges, but is more work for the graphics card.",
          {{0, "Same as the window"}, {1, "Double the window"}, {448, "448p (PS2)"}, {720, "720p"}, {1080, "1080p (Full HD)"}, {1440, "1440p"}, {2160, "2160p (4K)"}}},
-        {"wide", "Picture shape", &s.wide, 0, "In a wide window you see more at both sides. The PS2's picture was 4:3; in a few scenes the scenery ends beyond that.", {{0, "4:3 (PS2)"}, {1, "Fill the window"}}},
-        {"rate", "Frame rate", &s.rate, 60, "Frames per second. On a display faster than 60 Hz movements become smoother; the speed of the game stays the same.", {{60, "60 (PS2)"}, {0, "Same as the display"}}},
+        {"wide", "Picture shape", &s.wide, 0, "Filling a wide one shows more at both sides; in a few scenes the scenery ends there.", {{0, "4:3 (PS2)"}, {1, "Fill the window"}}},
+        {"rate", "Frame rate", &s.rate, 60, "Above 60 movements become smoother; the speed of the game stays the same.", {{60, "60 (PS2)"}, {0, "Same as the display"}}},
         {"smooth", "Interface", &s.smooth, 0, "Whether letters and symbols are smooth, or show their pixels.", {{0, "Pixels (PS2)"}, {1, "Smooth"}}},
         {"shadows", "Shadows", &s.shadows, 0, "Fine shadows have clear outlines; the PS2's were coarse.", {{0, "Coarse (PS2)"}, {1, "Fine"}}},
         {"blur", "Trails", &s.blur, 1, "Some blows and changes of scene leave a trail. Switch it off if that is unpleasant.", {{0, "Off"}, {1, "On (PS2)"}}},
@@ -81,6 +81,27 @@ void original()
 }
 void toPage(int p) { page = (p + int(pages.size())) % int(pages.size()), line = 0, redraw = true; }
 
+// What a choice comes to now, where it depends on the window or the display
+std::string named(const Item &i, const MenuAbout &about)
+{
+    const Choice &c = i.choices[size_t(place(i))];
+    std::string t = c.name;
+    if (i.value == &s.lines && c.value < 2)
+        t += " (" + std::to_string(drawnHeight * (c.value + 1)) + "p)";
+    if (i.value == &s.rate && !c.value && about.rate)
+        t += " (" + std::to_string(about.rate) + ")";
+    return t;
+}
+std::string explained(const Item &i, const MenuAbout &about)
+{
+    std::string t = i.about;
+    if (i.value == &s.lines || i.value == &s.wide)
+        t = "Your window is now " + std::to_string(drawnWidth) + " x " + std::to_string(drawnHeight) + " pixels. " + t;
+    if (i.value == &s.rate && about.rate)
+        t = "Your display shows " + std::to_string(about.rate) + " a second. " + t;
+    return t;
+}
+
 // ---------------------------------------------------------------- what it looks like
 const Color GOLD = {0.93f, 0.76f, 0.42f}, LIGHT = {0.93f, 0.91f, 0.86f}, QUIET = {0.62f, 0.61f, 0.58f}, DARK = {0.08f, 0.07f, 0.05f}, RED = {0.90f, 0.45f, 0.36f}, GREEN = {0.56f, 0.77f, 0.50f};
 Color clear(Color c, float a) { c.a = a; return c; }
@@ -120,7 +141,7 @@ void drawFirst(float u, float left, float top, const MenuAbout &about)
     canvas.lines(inside, top + 258 * u, 10 * u, room, about.controllers, LIGHT);
 }
 
-void drawSettings(float u, float left, float top)
+void drawSettings(float u, float left, float top, const MenuAbout &now)
 {
     float x = left;
     for (size_t k = 0; k < pages.size(); k++) {
@@ -150,12 +171,12 @@ void drawSettings(float u, float left, float top)
         const Item &i = items[size_t(k)];
         canvas.text(left + 18 * u, base, 12 * u, i.name, here ? GOLD : LIGHT, here ? 1.2f : 1);
         const float from = left + wide - 330 * u, to = left + wide - 18 * u;
-        const std::string value = i.choices[size_t(place(i))].name;
+        const std::string value = named(i, now);
         canvas.text((from + to) / 2 - Canvas::length(12 * u, value) / 2, base, 12 * u, value, here ? LIGHT : clear(LIGHT, 0.8f));
         canvas.triangle(from + 8 * u, y + 17.0f * u, 11 * u, false, here ? GOLD : clear(QUIET, 0.6f)), canvas.triangle(to - 8 * u, y + 17.0f * u, 11 * u, true, here ? GOLD : clear(QUIET, 0.6f));
         spots.push_back({from - 8 * u, y, 60 * u, 34 * u, k, -1}), spots.push_back({to - 52 * u, y, 60 * u, 34 * u, k, 1});
     }
-    const std::string about = line < int(items.size()) ? items[size_t(line)].about : line == int(items.size()) ? "Sets the picture, the camera and the sound to what comes closest to the original. Window or whole screen stays." : "";
+    const std::string about = line < int(items.size()) ? explained(items[size_t(line)], now) : line == int(items.size()) ? "Sets the picture, the camera and the sound to what comes closest to the original. Window or whole screen stays." : "";
     canvas.lines(left + 18 * u, top + 436 * u, 10.5f * u, wide - 36 * u, about, QUIET);
 }
 }  // namespace
@@ -241,7 +262,8 @@ MenuWish menuInput(const MenuInput &in, const MenuAbout &about)
 
 const std::vector<uint8_t> &menuPicture(int width, int height, const MenuAbout &about, bool &fresh)
 {
-    fresh = redraw || width != drawnWidth || height != drawnHeight;
+    static int rate = 0;
+    fresh = redraw || width != drawnWidth || height != drawnHeight || std::exchange(rate, about.rate) != about.rate;
     if (!fresh)
         return canvas.pixels;
     redraw = false, drawnWidth = width, drawnHeight = height;
@@ -255,7 +277,7 @@ const std::vector<uint8_t> &menuPicture(int width, int height, const MenuAbout &
     const float wide = std::min(float(width) - 96 * u, 900 * u), left = (float(width) - wide) / 2, above = (float(height) - 620 * u) / 2;
     canvas.text(left, above + 84 * u, 31 * u, settings ? "Settings" : "Champions of Norrath", GOLD, 1.45f, 0.3f);
     if (settings)
-        drawSettings(u, left, above + 112 * u);
+        drawSettings(u, left, above + 112 * u, about);
     else {
         canvas.text(left + 2 * u, above + 116 * u, 11 * u, "Realms of EverQuest, as a native program", QUIET);
         drawFirst(u, left, above + 176 * u, about);

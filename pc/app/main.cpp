@@ -324,6 +324,8 @@ MenuWish menuTurn()
         int w = 0, h = 0;
         bool another = false;
         screenSize(w, h);
+        const SDL_DisplayMode *m = hidden ? nullptr : SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window));
+        about.rate = m ? int(std::lround(m->refresh_rate)) : 0;
         const std::vector<uint8_t> &p = menuPicture(w, h, about, another);
         if (another || !was) {
             const auto turn = drawing();
