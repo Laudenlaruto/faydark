@@ -8,6 +8,7 @@
 #include <map>
 #include <mutex>
 #include <pthread.h>
+#include <setjmp.h>
 #include <thread>
 
 struct ThreadParam {            // src/main/sdk.h
@@ -26,7 +27,8 @@ namespace {
 std::map<int, void (*)(void *)> entries;        // by the thread's number
 std::map<int, int> runs;                        // the run that a started thread is in
 std::mutex lock;
-std::condition_variable changed;
+// Never taken down: when the program ends, a thread still waits for it, and Linux would wait for that thread.
+std::condition_variable &changed = *new std::condition_variable;
 int threads = 1, runsSoFar = 1, active = 1;     // 1: the main thread
 int waker = 1;
 
@@ -38,6 +40,10 @@ bool ended(int run)
     return run != 1;
 }
 
+#ifndef __APPLE__
+thread_local jmp_buf start;                     // where a started thread began
+#endif
+
 // Waits until it is this run's turn; a run that was ended meanwhile stops here.
 void wait(int me)
 {
@@ -45,7 +51,11 @@ void wait(int me)
     changed.wait(l, [&] { return active == me || ended(me); });
     if (active != me) {
         l.unlock();
+#ifdef __APPLE__
         pthread_exit(nullptr);
+#else
+        longjmp(start, 1);                      // pthread_exit would run the destructors of the game's functions here, while another thread plays
+#endif
     }
 }
 
@@ -81,6 +91,10 @@ int StartThread(int id, void *argument)
     }
     void (*entry)(void *) = entries[id];
     std::thread([entry, run, argument] {
+#ifndef __APPLE__
+        if (setjmp(start))
+            return;
+#endif
         wait(run);
         PS2Numbers numbers;
         entry(argument);

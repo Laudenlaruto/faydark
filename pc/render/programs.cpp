@@ -1,6 +1,6 @@
 #include "programs.h"
+#include "neon.h"
 
-#include <arm_neon.h>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -12,16 +12,7 @@ long done = 0, left = 0, wrong = 0;
 namespace {
 typedef float32x4_t V;
 
-// The VU cuts every result off and has no denormals; only division and square root round to the nearest number.
-struct Numbers {
-    uint64_t before;
-    Numbers()
-    {
-        __asm__ volatile("mrs %0, fpcr" : "=r"(before));
-        __asm__ volatile("msr fpcr, %0" : : "r"(before | 3ull << 22 | 1ull << 24));
-    }
-    ~Numbers() { __asm__ volatile("msr fpcr, %0" : : "r"(before)); }
-};
+// Calculations run with the settings of Numbers (neon.h): every result is cut off, as in the VU; only division and square root round to the nearest number.
 inline float nearest(double v)              // while the machine cuts off: half of the last place more (to an even number when it is exactly half), then cut off
 {
     uint64_t b;
@@ -97,7 +88,7 @@ template <bool reflects> void kick(ps2::Vu1 &vu, const Memory &m, uint32_t tag, 
 // What the reflection's texture coordinates replace: x and y, the rest stays
 inline void putXY(const Memory &m, uint32_t q, V v) { vst1_f32((float *)m.at(q), vget_low_f32(v)); }
 
-template <bool reflects> bool meshSkin(ps2::Vu1 &vu)
+template <bool reflects> APART bool meshSkin(ps2::Vu1 &vu)
 {
     const Memory m{vu.data};
     if (m.i(1019, 3))
@@ -140,7 +131,7 @@ template <bool reflects> bool meshSkin(ps2::Vu1 &vu)
                 fetch();
             } else {
                 const bool whole = ww + wy == 255.0f;
-                float y = wy * k[1], w = ww * k[1];
+                float y = times(wy, k[1]), w = times(ww, k[1]);
                 M3 = vaddq_f32(vmulq_n_f32(m.v(b + 3u), w), vmulq_n_f32(m.v(a + 3u), y));
                 M1 = vaddq_f32(vmulq_n_f32(m.v(b + 1u), w), vmulq_n_f32(m.v(a + 1u), y));
                 M0 = vaddq_f32(vmulq_n_f32(m.v(b), w), vmulq_n_f32(m.v(a), y));
@@ -149,7 +140,7 @@ template <bool reflects> bool meshSkin(ps2::Vu1 &vu)
                 next = vertex + 1;
                 if (!whole) {
                     const uint16_t c = a, d = b;
-                    y = wy * k[1], w = ww * k[1];
+                    y = times(wy, k[1]), w = times(ww, k[1]);
                     fetch();
                     M2 = vaddq_f32(vmulq_n_f32(m.v(c + 2u), y), M2), M1 = vaddq_f32(vmulq_n_f32(m.v(c + 1u), y), M1);
                     M0 = vaddq_f32(vmulq_n_f32(m.v(c), y), M0), M3 = vaddq_f32(vmulq_n_f32(m.v(c + 3u), y), M3);
@@ -179,7 +170,7 @@ template <bool reflects> bool meshSkin(ps2::Vu1 &vu)
     return true;
 }
 
-template <bool reflects> bool worldMesh(ps2::Vu1 &vu)
+template <bool reflects> APART bool worldMesh(ps2::Vu1 &vu)
 {
     const Memory m{vu.data};
     const uint32_t T = vu.top & 1023, N = vu.itop & 1023;
@@ -269,7 +260,7 @@ template <bool reflects> bool worldMesh(ps2::Vu1 &vu)
 }
 
 // A row of the water: what it needs of the rows before stays in the registers, as in the original.
-bool drawWater(ps2::Vu1 &vu)
+APART bool drawWater(ps2::Vu1 &vu)
 {
     const Memory m{vu.data};
     auto f = [&](int i) { return vld1q_f32(vu.vf[i]); };
@@ -288,7 +279,7 @@ bool drawWater(ps2::Vu1 &vu)
         const float next = height(heights++);
         f26 = vsetq_lane_f32(vgetq_lane_f32(f22, 0) - vgetq_lane_f32(f31, 0), f26, 0);
         const float q = inverse(vgetq_lane_f32(f28, 3));
-        y += cell;
+        y = add(y, cell);
         f31 = vsetq_lane_f32(y, f31, 1);
         f22 = m.v(before++);
         f26 = vsetq_lane_f32(0.0f + vgetq_lane_f32(f27, 0), f26, 1);
@@ -319,7 +310,7 @@ bool drawWater(ps2::Vu1 &vu)
             vu.kick(start & 1023);
     }
     vu.vi[9]--;
-    f31 = vsetq_lane_f32(vgetq_lane_f32(f31, 2) + cell, f31, 2);
+    f31 = vsetq_lane_f32(add(vgetq_lane_f32(f31, 2), cell), f31, 2);
     auto keep = [&](int i, V v) { vst1q_f32(vu.vf[i], v); };
     keep(21, f21), keep(22, f22), keep(23, f23), keep(24, f24), keep(25, f25), keep(26, f26), keep(27, f27), keep(28, f28), keep(29, f29), keep(31, f31);
     return true;

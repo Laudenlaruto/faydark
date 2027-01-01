@@ -16,3 +16,9 @@ public:
 private:
     unsigned long long before;
 };
+
+#if defined(__linux__) && defined(__x86_64__)
+// nullread.cpp, for the handler of signals in platform.cpp
+bool finishAtZero(const void *signal, void *context);   // an instruction that reads or writes at address 0 goes on as on the PS2; false if it is another error
+uint64_t instructionOf(uint64_t pc);                    // `pc`, or if it lies in the copy of such an instruction, where that stands in the program
+#endif

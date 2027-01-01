@@ -1,6 +1,7 @@
 #include "gpu.h"
 #include "programs.h"
 #include "shaders_metal.h"
+#include "shaders_spirv.h"
 
 #include <SDL3/SDL.h>
 
@@ -18,6 +19,7 @@ template <class T> T get(const uint8_t *p) { T v; memcpy(&v, p, sizeof v); retur
 template <class T> void put(uint8_t *p, T v) { memcpy(p, &v, sizeof v); }
 
 struct Point { float x, y, z; uint8_t color[4]; float s, t, q, before[3], stqBefore[3]; };      // before: in the picture before
+// The shaders read these as they are; fours of floats lie the same way in all their languages
 struct State { float source[4], target[4], texture[4], alpha[4], region[4]; };
 
 uint64_t hash(const uint8_t *p, size_t n, uint64_t h)
@@ -32,6 +34,8 @@ enum { MAIN = -1, NONE = -2, SHADOW = -3, COPY = -4 };          // in place of a
 struct Gpu::Inside {
     SDL_GPUDevice *device = nullptr;
     SDL_Window *window = nullptr;
+    bool metal = false;
+    SDL_GPUTextureFormat deep = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;    // of the depths
     int width = 0, height = 0;
     float view = 1280, side = 0;                                // how much the picture shows of what the game draws, in its units, and how much of that is left of its own picture
     SDL_GPUTexture *color = nullptr, *depth = nullptr, *shadow = nullptr, *shadowDepth = nullptr, *copy = nullptr, *last = nullptr, *white = nullptr;
@@ -136,7 +140,7 @@ bool Gpu::Inside::targets()
         *t = nullptr;
     }
     const SDL_GPUTextureUsageFlags both = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
-    const SDL_GPUTextureFormat rgba = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, z = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
+    const SDL_GPUTextureFormat rgba = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, z = deep;
     shadowSize = choice->fineShadows ? std::clamp(128 * (height / 448), 128, 1024) : 128;
     view = std::max(1280.0f, 960.0f * float(width) / float(height)), side = (view - 1280) / 2;
     color = make(rgba, both, width, height);
@@ -174,7 +178,7 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
             *problem = std::string(what) + ": " + SDL_GetError();
         return nullptr;
     };
-    i.device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL, getenv("GPU_DEBUG") != nullptr, nullptr);
+    i.device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, getenv("GPU_DEBUG") != nullptr, nullptr);
     if (!i.device)
         return failed("no graphics device");
     if (window && !SDL_ClaimWindowForGPUDevice(i.device, window))
@@ -183,19 +187,39 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
     i.choice = &gpu->choice;
     i.width = width, i.height = height;
 
-    auto shader = [&](const char *code, const char *entry, SDL_GPUShaderStage stage, Uint32 samplers) {
-        SDL_GPUShaderCreateInfo info = {};
-        info.code = (const Uint8 *)code;
-        info.code_size = strlen(code);
-        info.entrypoint = entry;
-        info.format = SDL_GPU_SHADERFORMAT_MSL;
-        info.stage = stage;
-        info.num_samplers = samplers;
-        info.num_uniform_buffers = 1;
-        return SDL_CreateGPUShader(i.device, &info);
+    // every shader in the languages that there are; the first that the device takes is used
+    struct Code { SDL_GPUShaderFormat format; const void *code; size_t size; const char *entry; };
+    const SDL_GPUShaderFormat takes = SDL_GetGPUShaderFormats(i.device);
+    i.metal = takes & SDL_GPU_SHADERFORMAT_MSL;
+    // With vsync Vulkan may let the game wait for as long as the window's picture is not taken. It keeps its own time anyway, so the newest picture at every turn of the screen is enough
+    if (window && !i.metal && SDL_WindowSupportsGPUPresentMode(i.device, window, SDL_GPU_PRESENTMODE_MAILBOX))
+        SDL_SetGPUSwapchainParameters(i.device, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_MAILBOX);
+    // one of the two is there on every device
+    if (!SDL_GPUTextureSupportsFormat(i.device, i.deep, SDL_GPU_TEXTURETYPE_2D, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET))
+        i.deep = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
+    auto shader = [&](SDL_GPUShaderStage stage, Uint32 samplers, std::initializer_list<Code> codes) -> SDL_GPUShader * {
+        for (const Code &c : codes) {
+            if (!(takes & c.format))
+                continue;
+            SDL_GPUShaderCreateInfo info = {};
+            info.code = (const Uint8 *)c.code;
+            info.code_size = c.size;
+            info.entrypoint = c.entry;
+            info.format = c.format;
+            info.stage = stage;
+            info.num_samplers = samplers;
+            info.num_uniform_buffers = 1;
+            return SDL_CreateGPUShader(i.device, &info);
+        }
+        SDL_SetError("none for this device");
+        return nullptr;
     };
-    SDL_GPUShader *dv = shader(DRAW_METAL, "drawVertex", SDL_GPU_SHADERSTAGE_VERTEX, 0), *df = shader(DRAW_METAL, "drawFragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 1),
-                  *sv = shader(SHOW_METAL, "showVertex", SDL_GPU_SHADERSTAGE_VERTEX, 0), *sf = shader(SHOW_METAL, "showFragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 1);
+    const SDL_GPUShaderFormat metal = SDL_GPU_SHADERFORMAT_MSL, spirv = SDL_GPU_SHADERFORMAT_SPIRV;
+    const size_t draw = strlen(DRAW_METAL), showing = strlen(SHOW_METAL);
+    SDL_GPUShader *dv = shader(SDL_GPU_SHADERSTAGE_VERTEX, 0, {{metal, DRAW_METAL, draw, "drawVertex"}, {spirv, DRAW_VERT_SPIRV, sizeof DRAW_VERT_SPIRV, "main"}}),
+                  *df = shader(SDL_GPU_SHADERSTAGE_FRAGMENT, 1, {{metal, DRAW_METAL, draw, "drawFragment"}, {spirv, DRAW_FRAG_SPIRV, sizeof DRAW_FRAG_SPIRV, "main"}}),
+                  *sv = shader(SDL_GPU_SHADERSTAGE_VERTEX, 0, {{metal, SHOW_METAL, showing, "showVertex"}, {spirv, SHOW_VERT_SPIRV, sizeof SHOW_VERT_SPIRV, "main"}}),
+                  *sf = shader(SDL_GPU_SHADERSTAGE_FRAGMENT, 1, {{metal, SHOW_METAL, showing, "showFragment"}, {spirv, SHOW_FRAG_SPIRV, sizeof SHOW_FRAG_SPIRV, "main"}});
     if (!dv || !df || !sv || !sf)
         return failed("a shader");
     SDL_GPUVertexBufferDescription buffer = {0, sizeof(Point), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0};
@@ -222,7 +246,7 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
                 info.depth_stencil_state.compare_op = test == 0 ? SDL_GPU_COMPAREOP_ALWAYS : test == 1 ? SDL_GPU_COMPAREOP_GREATER_OR_EQUAL : SDL_GPU_COMPAREOP_GREATER;
                 info.target_info.color_target_descriptions = &target;
                 info.target_info.num_color_targets = 1;
-                info.target_info.depth_stencil_format = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
+                info.target_info.depth_stencil_format = i.deep;
                 info.target_info.has_depth_stencil_target = true;
                 if (!(i.pipelines[subtracts][test][writes] = SDL_CreateGPUGraphicsPipeline(i.device, &info)))
                     return failed("a pipeline");
@@ -743,6 +767,12 @@ void Gpu::Inside::encode(SDL_GPUCommandBuffer *c, float time)
             blit.destination.texture = copy, blit.destination.w = std::min(blit.source.w, Uint32(std::max(1, int(128 * float(width) / view))));
             blit.destination.h = std::min(blit.source.h, Uint32(std::max(1, 128 * height / 448)));
             blit.source.w = blit.destination.w, blit.source.h = blit.destination.h;
+            if (!metal) {                                       // Metal goes on with the picture's last row and column; Vulkan allows nothing that is not in the picture
+                if (blit.source.x >= Uint32(width) || blit.source.y >= Uint32(height))
+                    continue;
+                blit.source.w = blit.destination.w = std::min(blit.source.w, Uint32(width) - blit.source.x);
+                blit.source.h = blit.destination.h = std::min(blit.source.h, Uint32(height) - blit.source.y);
+            }
             blit.load_op = SDL_GPU_LOADOP_LOAD;
             SDL_BlitGPUTexture(c, &blit);
             continue;
@@ -809,7 +839,7 @@ void Gpu::finish(float time)
     counts = {long(i.order.size() / 3), long(i.steps.size()), long(i.pictures.size() - i.free.size()), long(i.fresh.size()), share};
     SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(i.device);
     const size_t vertexBytes = i.vertices.size() * sizeof(Point), orderBytes = i.order.size() * 4;
-    size_t need = vertexBytes + orderBytes;
+    size_t need = (vertexBytes + orderBytes + 255) & ~size_t(255);      // the textures begin at a multiple of 256
     for (auto &f : i.fresh)
         need += (f.pixels.size() + 255) & ~size_t(255);
     if (need > i.room || !i.points) {

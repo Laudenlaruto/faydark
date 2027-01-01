@@ -51,7 +51,7 @@ def dump(f):
     return out
 
 
-files = subprocess.run(["git", "ls-files", "src/main/*.cpp", "src/engine/*.cpp"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+files = sorted(str(p.relative_to(ROOT)) for d in ("main", "engine") for p in (ROOT / "src" / d).glob("**/*.cpp"))
 seen = defaultdict(set)
 with ThreadPoolExecutor(os.cpu_count()) as ex:
     for d in ex.map(dump, files):
