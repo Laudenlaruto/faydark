@@ -23,10 +23,10 @@ Settings &s = chosenSettings;
 const std::vector<Page> pages = {
     {"Picture", {
         {"screen", "Screen", &s.screen, 1, "A window, or the whole screen. F11 changes it at any time.", {{0, "Window"}, {1, "Whole screen"}}},
-        {"lines", "Resolution", &s.lines, 448, "How finely the picture is drawn. Twice the window's smooths all edges, but needs a strong graphics card.",
-         {{0, "The window's"}, {1, "Twice the window's"}, {448, "448 lines (PS2)"}, {720, "720 lines"}, {1080, "1080 lines"}, {1440, "1440 lines"}, {2160, "2160 lines"}}},
-        {"wide", "Shape", &s.wide, 0, "In a wide window you see more at both sides. The PS2's picture was 4:3; in a few scenes the scenery ends beyond that.", {{0, "4:3 (PS2)"}, {1, "The window's"}}},
-        {"rate", "Pictures a second", &s.rate, 60, "The game itself always runs at 60. On a faster display the pictures in between make movements smoother.", {{60, "60 (PS2)"}, {0, "The display's"}}},
+        {"lines", "Resolution", &s.lines, 448, "How sharp the picture is. \"Same as the window\" is right for most; more than that smooths edges, but is more work for the graphics card.",
+         {{0, "Same as the window"}, {1, "Double the window"}, {448, "448p (PS2)"}, {720, "720p"}, {1080, "1080p (Full HD)"}, {1440, "1440p"}, {2160, "2160p (4K)"}}},
+        {"wide", "Picture shape", &s.wide, 0, "In a wide window you see more at both sides. The PS2's picture was 4:3; in a few scenes the scenery ends beyond that.", {{0, "4:3 (PS2)"}, {1, "Fill the window"}}},
+        {"rate", "Frame rate", &s.rate, 60, "Frames per second. On a display faster than 60 Hz movements become smoother; the speed of the game stays the same.", {{60, "60 (PS2)"}, {0, "Same as the display"}}},
         {"smooth", "Interface", &s.smooth, 0, "Whether letters and symbols are smooth, or show their pixels.", {{0, "Pixels (PS2)"}, {1, "Smooth"}}},
         {"shadows", "Shadows", &s.shadows, 0, "Fine shadows have clear outlines; the PS2's were coarse.", {{0, "Coarse (PS2)"}, {1, "Fine"}}},
         {"blur", "Trails", &s.blur, 1, "Some blows and changes of scene leave a trail. Switch it off if that is unpleasant.", {{0, "Off"}, {1, "On (PS2)"}}},
