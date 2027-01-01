@@ -59,9 +59,10 @@ void cdProcess();
 static void loadStep(int page);
 void texProcessLoad(int page)
 {
+    // Where an old page has to go, its steps keep their pictures: the last ones still draw with it.
     do
         loadStep(page);
-    while (world && (loadInProgress || texturesAreLoading) && hostHasTime(0, 3) && (cdProcess(), true));
+    while (world && (loadInProgress || texturesAreLoading) && !loadKillListSize && hostHasTime(0, 3) && (cdProcess(), true));
 }
 static void loadStep(int page)
 #else
