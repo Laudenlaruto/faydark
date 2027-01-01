@@ -52,7 +52,11 @@ void playerSelectionSetup();
 void playerSelectionStart();
 void worldSetFarClip(float f);
 void initNoiseTable();
+#ifdef FAYDARK_PC
+char *textureLockCacheBuffer();
+#else
 void textureLockCacheBuffer();
+#endif
 void DLG_ForceMutexRelease();
 void cutRunFrame(bool b);
 void resetQuickLoad();
@@ -131,7 +135,11 @@ int amxActivePlayerIsDwarf(__amx *amx, int *params) { return player[activePlayer
 
 int texIsLoading() { return texturesAreDecompressing || texturesAreLoading; }
 
+#ifdef FAYDARK_PC              // the original says void and leaves the address where a result is
+char *textureLockCacheBufferImmediate()
+#else
 void textureLockCacheBufferImmediate()
+#endif
 {
     textureUncompBufferLocked = 100;
     return textureLockCacheBuffer();

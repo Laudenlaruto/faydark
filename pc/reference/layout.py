@@ -165,7 +165,7 @@ def first_end(name: str, classes: dict) -> int:
 
 
 def main():
-    files = [f for f in subprocess.run(["git", "ls-files", "src/main"], cwd=ROOT, capture_output=True, text=True).stdout.split() if f.endswith(".cpp") and not re.search(r"/(dtorstub|typeinfo)\d", f)]
+    files = [f for f in check.listed("src/main") if f.endswith(".cpp") and not re.search(r"/(dtorstub|typeinfo)\d", f)]
     # a file is needed when it sees a class that no other has shown yet: the ones that define classes, and one per header
     texts = {f: (ROOT / f).read_text(errors="replace") for f in files}
     chosen, seen = [], set()

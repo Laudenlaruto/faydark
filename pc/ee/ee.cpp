@@ -9,18 +9,45 @@
 
 // ---- floats: every operation is a function, so that the rounding mode in force is the one it needs
 namespace {
-const uint64_t FZ = 1ull << 24, RZ = 3ull << 22;
-inline uint64_t mode() { uint64_t m; asm volatile("mrs %0, fpcr" : "=r"(m)); return m; }
-inline void mode(uint64_t m) { asm volatile("msr fpcr, %0\n\tisb" : : "r"(m)); }
 inline float clamp(float v)
 {
     uint32_t b; memcpy(&b, &v, 4);
     if ((b & 0x7F800000) == 0x7F800000) { b = (b & 0x80000000) | 0x7F7FFFFF; memcpy(&v, &b, 4); }
     return v;
 }
+#if defined(__aarch64__)
+const uint64_t FZ = 1ull << 24, RZ = 3ull << 22;
+inline uint64_t mode() { uint64_t m; asm volatile("mrs %0, fpcr" : "=r"(m)); return m; }
+inline void mode(uint64_t m) { asm volatile("msr fpcr, %0\n\tisb" : : "r"(m)); }
 #define OP2(name, ins) inline float name(float a, float b) { float r; asm volatile(ins " %s0, %s1, %s2" : "=w"(r) : "w"(a), "w"(b)); return clamp(r); }
 OP2(add, "fadd") OP2(sub, "fsub") OP2(mul, "fmul") OP2(div0, "fdiv")
 inline float sqrt0(float a) { float r; asm volatile("fsqrt %s0, %s1" : "=w"(r) : "w"(a)); return r; }
+inline float whole(int32_t n) { float v; asm volatile("scvtf %s0, %w1" : "=w"(v) : "r"(n)); return v; }
+#elif defined(__x86_64__)
+// What ARM's processor answers, with SSE. FZ: nothing near zero comes out (8000) or goes in (40), and no exceptions (1F80). A quotient that is rounded to nearest cannot come so close
+// to the smallest number that the two processors would disagree about it.
+const uint64_t FZ = 0x9FC0, RZ = 0x6000;
+inline uint64_t mode() { uint32_t m; asm volatile("stmxcsr %0" : "=m"(m)); return m & ~0x3Fu; }
+inline void mode(uint64_t m) { uint32_t n = uint32_t(m); asm volatile("ldmxcsr %0" : : "m"(n)); }
+// A result that is no number (an infinity minus itself, 0 / 0) has the sign of the first operand that is none itself (signalling ones before quiet ones); a new one has none, here it would be negative.
+inline float ordered(float r, float a, float b)
+{
+    if (__builtin_expect(r == r, 1)) return r;
+    uint32_t x, y;
+    memcpy(&x, &a, 4); memcpy(&y, &b, 4);
+    auto none = [](uint32_t n) { return (n & 0x7FFFFFFF) > 0x7F800000; };
+    auto loud = [&](uint32_t n) { return none(n) && !(n & 0x400000); };
+    const uint32_t n = loud(x) ? x : loud(y) ? y : none(x) ? x : none(y) ? y : 0x7FC00000;
+    memcpy(&r, &n, 4);
+    return r;
+}
+#define OP2(name, ins) inline float name(float a, float b) { float r = a; asm volatile(ins " %1, %0" : "+x"(r) : "x"(b)); return clamp(ordered(r, a, b)); }
+OP2(add, "addss") OP2(sub, "subss") OP2(mul, "mulss") OP2(div0, "divss")
+inline float sqrt0(float a) { float r; asm volatile("sqrtss %1, %0" : "=x"(r) : "x"(a)); return r; }
+inline float whole(int32_t n) { float v; asm volatile("xorps %0, %0\n\tcvtsi2ssl %1, %0" : "=x"(v) : "r"(n)); return v; }
+#else
+#error "ee.cpp: this processor's way of calculating is not written yet"
+#endif
 inline float divn(float a, float b) { uint64_t m = mode(); mode(EE::cutDivision ? FZ | RZ : FZ); float r = div0(a, b); mode(m); return r; }
 inline float sqrtn(float a) { uint64_t m = mode(); mode(FZ); float r = sqrt0(fabsf(a)); mode(m); return r; }
 inline uint32_t bits(float v) { uint32_t b; memcpy(&b, &v, 4); return b; }
@@ -365,7 +392,7 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
         case 4: f[fs] = real((uint32_t)T); return;
         case 8: { bool on = rt & 1; BR(cond == on, (rt & 2) != 0); }
         case 0x14:
-            if ((op & 63) == 0x20) { float v; asm volatile("scvtf %s0, %w1" : "=w"(v) : "r"((int32_t)bits(f[fs]))); f[fd] = v; return; }
+            if ((op & 63) == 0x20) { f[fd] = whole((int32_t)bits(f[fs])); return; }
             break;
         case 0x10:
             switch (op & 63) {
@@ -385,7 +412,7 @@ void EE::step(uint32_t op, uint32_t &next, bool &skip)
             case 0x34: cond = f[fs] < f[ft]; return;
             case 0x36: cond = f[fs] <= f[ft]; return;
             case 0x0D: case 0x24: {
-                float v = f[fs]; int32_t i = v >= 2147483648.0f ? 0x7FFFFFFF : v <= -2147483648.0f ? (int32_t)0x80000000 : (int32_t)v;
+                float v = f[fs]; int32_t i = v >= 2147483648.0f ? 0x7FFFFFFF : v <= -2147483648.0f ? (int32_t)0x80000000 : v != v ? 0 : (int32_t)v;     // no number: what ARM makes of it
                 f[fd] = real((uint32_t)i); return;
             }
             }
@@ -474,7 +501,7 @@ void EE::vu(uint32_t op)
             int32_t n;
             memcpy(&n, &a[i], 4);
             if (k == 0x12) vf[ft][i] = float(n) / 4096.0f;
-            else { double x = double(a[i]) * (k == 0x15 ? 16 : 4096); n = x >= 2147483647.0 ? 0x7FFFFFFF : x <= -2147483648.0 ? int32_t(0x80000000) : int32_t(x); memcpy(&vf[ft][i], &n, 4); }
+            else { double x = double(a[i]) * (k == 0x15 ? 16 : 4096); n = x >= 2147483647.0 ? 0x7FFFFFFF : x <= -2147483648.0 ? int32_t(0x80000000) : x != x ? 0 : int32_t(x); memcpy(&vf[ft][i], &n, 4); }
         }
         return;
     }

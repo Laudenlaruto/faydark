@@ -1057,12 +1057,21 @@ void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float 
         if (fmt[1] == 'c')
             *dst++ = (int)*arg++;
         if (fmt[1] == 's') {
-            sprintf(text, D_00484488, (ptrint)*arg++);     // PC64: a float does not hold an address
+#ifdef FAYDARK_PC              // a number stands for the address (TEXT_ARGUMENT)
+            for (const char *p = (const char *)textOfArgument(*arg++); *p; p++)
+                *dst++ = *p;
+#else
+            sprintf(text, D_00484488, (ptrint)*arg++);
             for (char *p = text; *p; p++)
                 *dst++ = *p;
+#endif
         }
         if (fmt[1] == 'u') {
-            unsigned short *s = (unsigned short *)(ptrint)*arg++;     // PC64: a float does not hold an address
+#ifdef FAYDARK_PC
+            const unsigned short *s = (const unsigned short *)textOfArgument(*arg++);
+#else
+            unsigned short *s = (unsigned short *)(ptrint)*arg++;
+#endif
             while (*s)
                 *dst++ = *s++;
         }
