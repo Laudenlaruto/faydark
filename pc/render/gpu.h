@@ -49,6 +49,16 @@ public:
         std::string textures;                               // folder with the player's own, named like those in `written`; empty: none
         std::string written;                                // folder that the game's textures are written to, for whoever wants to make others
     } choice;
+    // The night of the start screen over the finished picture: another sky, moonlight, mist by depth, light that spreads. Places are parts of the picture, 0 to 1, from the upper left corner.
+    struct Night {
+        bool on = false;
+        float time = 0;                                     // seconds
+        float town = 0;                                     // 0: only sky and mist (nothing is loaded yet), 1: the game's picture stands in it; between: it comes out of the mist
+        float calm = 1;                                     // how dark the left side is, where the menu is written
+        struct Light { float x = 0, y = 0, strength = 0; bool lamp = false; } lights[16];      // torches, and lamp: paper lanterns
+        int count = 0;
+        float glowX = 0, glowY = 0, glow = 0;               // the light beside the chosen line of the menu
+    } night;
     void refresh();                                         // the same size again, with new choices
     // Something that lies over the shown picture (RGBA with transparency), in the middle; empty: nothing
     void overlay(const std::vector<uint8_t> &pixels, int width, int height);

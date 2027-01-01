@@ -45,5 +45,7 @@ void menuOpen(bool beforeGame, int line = 0);      // line: of the first page, 1
 void menuClose();
 bool menuIsOpen();
 MenuWish menuInput(const MenuInput &in, const MenuAbout &about);
+// Where the chosen line's light is, in pixels of the last picture; false: there is none
+bool menuLight(float &x, float &y);
 // The open menu as a picture of that size, with transparency over the game; `fresh`: it is another one than the last time
 const std::vector<uint8_t> &menuPicture(int width, int height, const MenuAbout &about, bool &fresh);

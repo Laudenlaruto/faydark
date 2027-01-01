@@ -211,6 +211,14 @@ void menuOpen(bool beforeGame, int at) { open = redraw = true, before = beforeGa
 void menuClose() { open = false; }
 bool menuIsOpen() { return open; }
 
+bool menuLight(float &x, float &y)
+{
+    for (const Spot &p : spots)
+        if (open && p.line == line && p.side == 0)
+            return x = p.x, y = p.y + p.h / 2, true;
+    return false;
+}
+
 MenuWish menuInput(const MenuInput &in, const MenuAbout &about)
 {
     if (!open)
