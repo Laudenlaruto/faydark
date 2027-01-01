@@ -6,6 +6,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#ifdef __SSE__
+#include <xmmintrin.h>
+#endif
 
 // newlib's random numbers: a level's big edge pieces are chosen with them. The state is a variable of the game's, so that a save or a test can set it.
 uint64_t libraryRandom = 1;
@@ -17,12 +20,23 @@ extern "C" int ps2_rand()
     return int(libraryRandom >> 32 & 0x7FFFFFFF);
 }
 
+#ifndef __APPLE__
+// The game moves things by a little with memcpy (initLump for one). The PS2's and the Mac's do that right; here it is left open, so link.py has this called for every memcpy.
+extern "C" void *__wrap_memcpy(void *to, const void *from, size_t size) { return memmove(to, from, size); }
+#endif
+
 namespace {
 // The library calculates numbers in texts itself and rounds them, whatever the processor does meanwhile.
 struct Rounded {
     int before = fegetround();
     Rounded() { fesetround(FE_TONEAREST); }
+#ifdef __SSE__
+    // This processor has two units that calculate, and fegetround() asks the old one, which PS2Numbers need not have switched.
+    unsigned control = _mm_getcsr();
+    ~Rounded() { fesetround(before), _mm_setcsr(control); }
+#else
     ~Rounded() { fesetround(before); }
+#endif
 };
 }
 

@@ -199,6 +199,80 @@ def divisions(ir: str) -> str:
     return ir + ("\ndeclare float @ps2_fdiv(float, float)\n" if n and "@ps2_fdiv(float noundef" not in ir else "") + ("\ndeclare float @ps2_sqrtf(float)\n" if k and not re.search(r"(declare|define)[^\n]* @ps2_sqrtf\(", ir) else "")
 
 
+# What an x86 processor does otherwise than the Mac's, whose results count:
+# - a number too large for an integer gives the nearest one there (no number: 0), here always 80000000. Into a short integer both convert by way of 32 bits with a sign (what does not fit loses
+#   its upper bits, as on the PS2; the Mac's compiler takes for granted that it fits, and leaves them where the result is used as an int at once);
+# - an integer divided by 0 is 0 and leaves everything as the remainder, 80000000 / -1 is 80000000. Here both stop the program;
+# - both take a shift by the lower 5 or 6 bits of the distance. The compiler only promises that when the code says so;
+# - a function that returns a short or a char fills the whole register with it. Some files call such a function as one that returns an int; on Linux they would get the upper bits of
+#   something else;
+# - 0.0 / 0.0 is no number on both, but with another sign: what the C library returns for the root of a negative number, and the PS2's division makes the largest number of it, with that sign
+#   (ps2_ddiv in platform/numbers.cpp).
+TO_INTEGER = re.compile(r"(?m)^(\s*)(%\S+) = (?:(?:tail |notail |musttail )?call (?:\w+ )*?i\d+ @llvm\.experimental\.constrained\.(fpto[su]i)\.i(\d+)\.f\d+\((float|double) ((?:[^(),]|\([^()]*\))+), metadata [^)]*\)"
+                        r"|(fpto[su]i) (float|double) ([^,\n]+) to i(\d+))([^\n]*)$")
+QUOTIENT = re.compile(r"(?m)^(\s*)(%\S+) = ([su])(div|rem) (?:exact )?(i\d+) ([^,\n]+), (%[^,\s]+)([^\n]*)$")
+DISTANCE = re.compile(r"(?m)^(\s*)(%\S+) = (shl|lshr|ashr)((?: nuw| nsw| exact)*) i(32|64) ([^,\n]+), (%[^,\s]+)([^\n]*)$")
+
+SHORT = re.compile(r"(?ms)^(define [^@\n]*?)(?:range\([^)]*\) )?(?:noundef )?(sign|zero)ext (i\d+) (@[^\n]*\{\n.*?^\}\n)")
+
+
+def x86(ir: str) -> str:
+    """the finished code with the results of the Mac's processor in these cases"""
+    used = set()
+
+    def to_integer(m):
+        space, name, rest = m[1], m[2], m[11]
+        operation, bits, kind, x = (m[3], int(m[4]), m[5], m[6]) if m[3] else (m[7], int(m[10]), m[8], m[9])
+        through = bits if bits >= 32 else 32
+        if bits < 32:
+            operation = "fptosi"
+        f = f"@llvm.{operation}.sat.i{through}.f{32 if kind == 'float' else 64}"
+        used.add(f"declare i{through} {f}({kind})")
+        call = lambda to: f"{space}{to} = call i{through} {f}({kind} {x}){rest}"  # noqa: E731
+        if bits >= 32:
+            return call(name)
+        note = re.sub(r"^\s*#\d+", "", rest)
+        whole = f"%whole{name[1:]}"
+        return f"{call(whole)}\n{space}{name} = trunc i32 {whole} to i{bits}{note}"
+
+    def quotient(m):
+        space, name, sign, what, kind, a, b, note = m.groups()
+        part = lambda n: f"%by{name[1:]}.{n}"  # noqa: E731
+        out = [f"{part('none')} = icmp eq {kind} {b}, 0"]
+        bad = part("none")
+        if sign == "s":
+            out += [f"{part('minus')} = icmp eq {kind} {b}, -1", f"{part('bad')} = or i1 {part('none')}, {part('minus')}"]
+            bad = part("bad")
+        out += [f"{part('safe')} = select i1 {bad}, {kind} 1, {kind} {b}", f"{part('first')} = {sign}{what} {kind} {a}, {part('safe')}"]
+        last = part("first")
+        if sign == "s" and what == "div":
+            out += [f"{part('turned')} = sub {kind} 0, {last}", f"{part('right')} = select i1 {part('minus')}, {kind} {part('turned')}, {kind} {last}"]
+            last = part("right")
+        out.append(f"{name} = select i1 {part('none')}, {kind} {'0' if what == 'div' else a}, {kind} {last}")
+        return "\n".join(space + x + note for x in out)
+
+    def distance(m):
+        space, name, way, flags, bits, a, b, note = m.groups()
+        return f"{space}%far{name[1:]} = and i{bits} {b}, {int(bits) - 1}{note}\n{space}{name} = {way}{flags} i{bits} {a}, %far{name[1:]}{note}"
+
+    def short(m):
+        count = [0]
+
+        def leave(r):
+            count[0] += 1
+            return f"{r[1]}%filled.{count[0]} = {m[2][0]}ext {m[3]} {r[2]} to i32{r[3]}\n{r[1]}ret i32 %filled.{count[0]}{r[3]}"
+        head, body = m[4].split("\n", 1)
+        return f"{m[1]}i32 {head.replace(' returned ', ' ')}\n" + re.sub(rf"(?m)^(\s*)ret {m[3]} ([^,\n]+)([^\n]*)$", leave, body)
+
+    ir, n = re.subn(r"@llvm\.experimental\.constrained\.fdiv\.f64\((double [^,()]+, double [^,()]+), metadata [^)]*\)", r"@ps2_ddiv(\1)", ir)
+    if n:
+        used.add("declare double @ps2_ddiv(double, double)")
+    ir = SHORT.sub(short, DISTANCE.sub(distance, QUOTIENT.sub(quotient, TO_INTEGER.sub(to_integer, ir))))
+    if m := re.search(r"(?m)^[^;\n]*(?:= (?:call|tail call)[^\n]*constrained\.(?:fpto[su]i|fdiv)|= fpto[su]i |= [su](?:div|rem) [^\n]*, %(?!by)|\bx86_fp80\b)[^\n]*$", ir):
+        raise ValueError("not known how this has to be on an x86 processor: " + m[0].strip())
+    return ir + "\n" + "\n".join(sorted(x for x in used if x.split("(")[0] not in ir.split("\ndeclare ", 1)[-1])) + "\n"
+
+
 @lru_cache(None)
 def cut(number: str, single: bool) -> str:
     kind, bits, digits = ("<f", "<I", 9) if single else ("<d", "<Q", 17)
@@ -240,7 +314,9 @@ def compile(command: list, cwd=None):
             flags.append(x)
     language = "cpp-output" if source.endswith(".c") else "c++-cpp-output"
     run = lambda *c, text: subprocess.run([flags[0], *c], cwd=cwd, input=text, capture_output=True, text=True, errors="surrogateescape")  # noqa: E731
-    p = run(*flags[1:], "-frounding-math", "-Xclang", "-disable-llvm-passes", "-fno-vectorize", "-fno-slp-vectorize", "-x", language, "-S", "-emit-llvm", "-", "-o", "-", text=constants(r.stdout, SINGLE.search(source)))
+    # Linux's sqrtf() leaves a note about numbers below zero, so the compiler would call it where the Mac's takes the processor's square root, which divisions() is looking for.
+    here = [] if sys.platform == "darwin" else ["-fno-math-errno"]
+    p = run(*flags[1:], *here, "-frounding-math", "-Xclang", "-disable-llvm-passes", "-fno-vectorize", "-fno-slp-vectorize", "-x", language, "-S", "-emit-llvm", "-", "-o", "-", text=constants(r.stdout, SINGLE.search(source)))
     if p.returncode:
         return p.returncode, p.stderr
     first = p.stdout
@@ -260,9 +336,12 @@ def compile(command: list, cwd=None):
             if p.returncode:
                 return p.returncode, p.stderr
         ir = divisions(ir)
+        if re.search(r'(?m)^target triple = "(x86_64|i\d86)', ir):
+            ir = x86(ir)
     except ValueError as e:
         return 1, f"{source}: {e}"
-    p = run("-O1", "-Wno-everything", "-x", "ir", "-c", "-", "-o", target, text=ir)
+    parts = [x for x in flags if x in ("-ffunction-sections", "-fdata-sections")]          # the last step is the one that knows them
+    p = run("-O1", *parts, "-Wno-everything", "-x", "ir", "-c", "-", "-o", target, text=ir)
     return p.returncode, p.stderr
 
 

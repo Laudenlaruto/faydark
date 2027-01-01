@@ -1,4 +1,4 @@
-// The renderer's shaders for Metal. shaders.py makes the others from the same text.
+// The renderer's shaders for Metal. Those for Vulkan say the same in GLSL (shaders/*, compiled by shaders.py): a change belongs into both.
 #pragma once
 static const char *const DRAW_METAL = R"(
 #include <metal_stdlib>
