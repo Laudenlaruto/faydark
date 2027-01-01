@@ -1,6 +1,7 @@
 // The port as a program: a window, controllers and keyboard, and the game's own main() from its first logo on.
 //   champions [image of the disc]        without one it takes the last one, or asks
 //   --height N       lines of the picture that is drawn (default: the window's)
+//   --shape 16:9     shape of the picture (default: the window's, from 4:3 to 21:9; 4:3 is the original's)
 //   --window WxH     size of the window; --full: the whole screen
 //   --saves FOLDER   where the memory card is (default: in the user's own folder for programs)
 //   --level NAME     goes into a level at once, without the menus
@@ -25,6 +26,7 @@
 #include <SDL3/SDL_main.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -42,6 +44,7 @@ extern int actLevelCount[], actCount, cheatInvulnerability;
 extern char levelName[];
 void newLevel(char *name);
 void memDumpHeap();
+void scriptSetGameState(char *name, int value);
 extern char interfaceOn;
 extern int gamePause;
 extern unsigned short *playerSelectExitMessage;
@@ -52,6 +55,7 @@ SDL_Window *window;
 std::unique_ptr<render::Gpu> gpu;
 std::vector<SDL_Gamepad *> gamepads;
 int lines = 0;                              // --height
+float shape = 0;                            // --shape: width by height; 0: the window's
 long pictures = 0, lastPicture = -1;
 std::string shot;
 std::vector<long> also;
@@ -104,6 +108,20 @@ void save(const std::string &shot)
     _Exit(code);                            // the game never ends by itself, and its threads sleep for ever
 }
 
+// As wide as the window, but not narrower than the original, and not wider than the game can draw
+int pictureWidth(int w, int h, int height)
+{
+    const float s = shape > 0 ? shape : std::clamp(float(w) / float(std::max(h, 1)), 4.0f / 3, 2.4f);
+    host_wide = s * 3 / 4;
+    return std::max(1, int(std::lround(s * float(height))));
+}
+void pictureSize(int w, int h)
+{
+    const int height = lines ? lines : h, width = pictureWidth(w, h, height);
+    if (width != gpu->width() || height != gpu->height())
+        gpu->resize(width, height);
+}
+
 void events()
 {
     SDL_Event e;
@@ -128,8 +146,8 @@ void events()
                 }
             break;
         case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-            if (!lines && e.window.data2 > 0)
-                gpu->resize(std::max(1, e.window.data2 * 4 / 3), e.window.data2);
+            if (e.window.data1 > 0 && e.window.data2 > 0)
+                pictureSize(e.window.data1, e.window.data2);
             break;
         }
 }
@@ -297,7 +315,7 @@ void show(int fresh, int red, int green, int blue, bool black)
             do {
                 if (++number >= actLevelCount[act])
                     number = 0, act++;
-            } while (from && act < actCount && strcmp(allActs[act][number].name, from));
+            } while (act < actCount && (from ? strcmp(allActs[act][number].name, from) != 0 : !strcmp(allActs[act][number].name, "gameComplete")));
             from = nullptr;
             printf("tour: %ld pictures, %d bytes used, largest free piece %d\n", pictures, memTotalAllocations(), memBiggestFreeBlock());
             if (getenv("HEAP"))
@@ -308,6 +326,10 @@ void show(int fresh, int red, int green, int blue, bool black)
                 printf("tour: act %d, %s\n", act + 1, allActs[act][number].name), newLevel(entrance(allActs[act][number].name).data());
             fflush(stdout);
         }
+    }
+    if (const char *e = getenv("ENDING"); e && pictures == atol(e)) {             // as when the last enemy has fallen (main/innoruukrun.cpp)
+        scriptSetGameState((char *)"whichAct", -2);
+        newLevel((char *)"actintro");
     }
     if (pictures == besidePicture) {
         static Spot spot;
@@ -383,6 +405,11 @@ int main(int argc, char **argv)
         const std::string a = argv[i];
         const char *next = i + 1 < argc ? argv[i + 1] : "";
         if (a == "--height") lines = atoi(next), i++;
+        else if (a == "--shape") {
+            float w = 4, h = 3;
+            sscanf(next, "%f:%f", &w, &h);
+            shape = std::clamp(w / std::max(h, 1.0f), 4.0f / 3, 2.4f), i++;
+        }
         else if (a == "--window") sscanf(next, "%dx%d", &w, &h), i++;
         else if (a == "--full") full = true;
         else if (a == "--level") level = next, i++;
@@ -451,7 +478,7 @@ int main(int argc, char **argv)
     SDL_GetWindowSizeInPixels(window, &pw, &ph);
     const int height = lines ? lines : std::max(ph, 1);
     std::string problem;
-    gpu = render::Gpu::open(window, height * 4 / 3, height, &problem);
+    gpu = render::Gpu::open(window, pictureWidth(pw, ph, height), height, &problem);
     if (!gpu)
         return fprintf(stderr, "%s\n", problem.c_str()), 1;
     gpu->memory = [](uint32_t a) { return a ? (uint8_t *)gameMemory + a : nullptr; };

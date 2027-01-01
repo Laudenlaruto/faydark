@@ -33,6 +33,7 @@ struct Gpu::Inside {
     SDL_GPUDevice *device = nullptr;
     SDL_Window *window = nullptr;
     int width = 0, height = 0;
+    float view = 1280, side = 0;                                // how much the picture shows of what the game draws, in its units, and how much of that is left of its own picture
     SDL_GPUTexture *color = nullptr, *depth = nullptr, *shadow = nullptr, *shadowDepth = nullptr, *copy = nullptr, *last = nullptr, *white = nullptr;
     int shadowSize = 0;
     SDL_GPUSampler *samplers[2][2] = {};                        // linear, repeating
@@ -114,11 +115,12 @@ bool Gpu::Inside::targets()
     const SDL_GPUTextureUsageFlags both = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
     const SDL_GPUTextureFormat rgba = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, z = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
     shadowSize = std::clamp(128 * (height / 448), 128, 1024);
+    view = std::max(1280.0f, 960.0f * float(width) / float(height)), side = (view - 1280) / 2;
     color = make(rgba, both, width, height);
     depth = make(z, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, width, height);
     shadow = make(rgba, both, shadowSize, shadowSize);
     shadowDepth = make(z, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, shadowSize, shadowSize);
-    copy = make(rgba, both, std::max(1, 128 * width / 1280), std::max(1, 128 * height / 448));
+    copy = make(rgba, both, std::max(1, int(128 * float(width) / view)), std::max(1, 128 * height / 448));
     last = make(rgba, both, width, height);
     if (!color || !depth || !shadow || !shadowDepth || !copy || !last)
         return false;
@@ -502,6 +504,10 @@ void Gpu::Inside::primitive(const ps2::Vertex *v, int count)
     ps2::Vertex a = v[0], b = v[count - 1];
     if (type == 6) {                                            // a rectangle: everything but place and texture from the second corner
         a.z = b.z, a.r = b.r, a.g = b.g, a.b = b.b, a.a = b.a, a.q = b.q;
+        if (side > 0 && s.target == MAIN && !(mode & 16)) {     // an even colour up to the edge: the wider picture's edge
+            for (ps2::Vertex *p : {&a, &b})
+                p->x = p->x <= 0.5f ? -side - 4 : p->x >= 1279 ? 1284 + side : p->x;
+        }
         ps2::Vertex x = b, y = a;
         x.y = a.y, x.t = a.t, y.y = b.y, y.t = b.t;
         const uint32_t n = point(a);
@@ -628,11 +634,11 @@ void Gpu::finish()
         if (s.target == COPY) {                                 // a part of the picture becomes a texture (heat, distortion)
             if (pass)
                 SDL_EndGPURenderPass(pass), pass = nullptr, target = NONE;
-            const float sx = float(i.width) / 1280, sy = float(i.height) / 448;
+            const float sx = float(i.width) / i.view, sy = float(i.height) / 448;
             SDL_GPUBlitInfo blit = {};
-            blit.source.texture = i.color, blit.source.x = Uint32(float(s.copy[0]) * sx), blit.source.y = Uint32(float(s.copy[1]) * sy);
+            blit.source.texture = i.color, blit.source.x = Uint32((float(s.copy[0]) + i.side) * sx), blit.source.y = Uint32(float(s.copy[1]) * sy);
             blit.source.w = Uint32(std::max(1.0f, float(s.copy[2]) * sx)), blit.source.h = Uint32(std::max(1.0f, float(s.copy[3]) * sy));
-            blit.destination.texture = i.copy, blit.destination.w = std::min(blit.source.w, Uint32(std::max(1, 128 * i.width / 1280)));
+            blit.destination.texture = i.copy, blit.destination.w = std::min(blit.source.w, Uint32(std::max(1, int(128 * float(i.width) / i.view))));
             blit.destination.h = std::min(blit.source.h, Uint32(std::max(1, 128 * i.height / 448)));
             blit.source.w = blit.destination.w, blit.source.h = blit.destination.h;
             blit.load_op = SDL_GPU_LOADOP_LOAD;
@@ -657,15 +663,18 @@ void Gpu::finish()
             SDL_BindGPUIndexBuffer(pass, &indices, SDL_GPU_INDEXELEMENTSIZE_32BIT);
             target = s.target, pipeline = -1;
             // the PS2 draws a pixel when its corner lies in the triangle, not its middle
-            const float w = target == MAIN ? 1280 : 128, h = target == MAIN ? 448 : 128;
-            const float scale[4] = {2 / w, -2 / h, 1 / w - 1, 1 - 1 / h};
+            const float w = target == MAIN ? i.view : 128, h = target == MAIN ? 448 : 128;
+            const float scale[4] = {2 / w, -2 / h, 1 / w - 1 + (target == MAIN ? 2 * i.side / w : 0), 1 - 1 / h};
             SDL_PushGPUVertexUniformData(c, 0, scale, sizeof scale);
         }
         if (pipeline != s.pipeline)
             SDL_BindGPUGraphicsPipeline(pass, i.pipelines[s.pipeline / 6][s.pipeline % 6 / 2][s.pipeline & 1]), pipeline = s.pipeline;
-        const float sx = target == MAIN ? float(i.width) / 1280 : float(i.shadowSize) / 128, sy = target == MAIN ? float(i.height) / 448 : float(i.shadowSize) / 128;
+        const float sx = target == MAIN ? float(i.width) / i.view : float(i.shadowSize) / 128, sy = target == MAIN ? float(i.height) / 448 : float(i.shadowSize) / 128;
         const int across = target == MAIN ? i.width : i.shadowSize, down = target == MAIN ? i.height : i.shadowSize;
-        const int x0 = std::clamp(int(std::lround(float(s.copy[0]) * sx)), 0, across), x1 = std::clamp(int(std::lround(float(s.copy[0] + s.copy[2]) * sx)), 0, across);
+        // what reaches the edge of the game's picture goes on to the edge of a wider one
+        const float left = target != MAIN ? float(s.copy[0]) : s.copy[0] <= 0 ? 0 : float(s.copy[0]) + i.side;
+        const float right = target != MAIN ? float(s.copy[0] + s.copy[2]) : s.copy[0] + s.copy[2] >= 1279 ? i.view : float(s.copy[0] + s.copy[2]) + i.side;
+        const int x0 = std::clamp(int(std::lround(left * sx)), 0, across), x1 = std::clamp(int(std::lround(right * sx)), 0, across);
         const int y0 = std::clamp(int(std::lround(float(s.copy[1]) * sy)), 0, down), y1 = std::clamp(int(std::lround(float(s.copy[1] + s.copy[3]) * sy)), 0, down);
         if (x1 <= x0 || y1 <= y0)
             continue;
@@ -718,7 +727,7 @@ bool Gpu::present(const Look &look)
     Uint32 w = 0, h = 0;
     const bool seen = i.window && !(SDL_GetWindowFlags(i.window) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED));
     if (seen && SDL_WaitAndAcquireGPUSwapchainTexture(c, i.window, &screen, &w, &h) && screen) {
-        const float wide = float(w) / float(h), picture = 4.0f / 3;
+        const float wide = float(w) / float(h), picture = float(i.width) / float(i.height);
         u = {{1, 1, 1, 1}, {wide > picture ? picture / wide : 1, wide > picture ? 1 : wide / picture, 0, 0}};
         over(screen, i.last, i.show, SDL_GPU_LOADOP_CLEAR);
         shown = true;

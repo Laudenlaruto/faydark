@@ -1284,6 +1284,15 @@ void worldTransformFrustum(Matrix34 *cam)
     Point3 *vf = viewFrustum;
     Point3 saved0 = vf[0];
     Point3 saved1 = vf[1];
+#ifdef FAYDARK_PC
+    extern float host_wide;             // pc/platform/host.cpp
+    if (host_wide > 1.0f) {
+        for (i = 0; i < 2; i++) {
+            vf[i].z *= host_wide;
+            vf[i] *= 1.0f / sqrtf(vf[i].x * vf[i].x + vf[i].z * vf[i].z);
+        }
+    }
+#endif
     if (halfFrustumMode != 0) {
         if (halfFrustumMode == 1 || halfFrustumMode == 3) {
             vf[0].x = 1.0f;
