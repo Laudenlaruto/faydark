@@ -9,7 +9,7 @@ The goal: *Champions of Norrath* as a native game on most devices, with better g
 | 1. Foundation | one definition per class, 64-bit cleanup, data tables | all game code compiles for the Mac and the PS2 build is still identical |
 | 2. Game without a picture | read the disc image, load levels, run scripts, items, monsters and combat | a level runs on the Mac and gives the PS2's results |
 | 3. First picture | window, controller, models, textures, text | you can walk around the first level |
-| 4. Playable | effects, lighting, water, menus, sound, music, video, saves; local co-op | the game can be finished from start to end on the Mac |
+| 4. Playable | effects, lighting, water, menus, sound, music, saves; local co-op (the disc has no films) | the game can be finished from start to end on the Mac |
 | 5. Most devices | Windows, Linux and Steam Deck first, then Android and iOS with touch controls | ready-made downloads for each |
 | 6. Better than the original | high resolution, widescreen, more than 60 fps, better shadows, texture packs, camera and comfort options | each can be switched off for the original look |
 | 7. Mods | replace textures, models and sounds; change items, monsters and skills; then scripts | mods install without rebuilding the game |

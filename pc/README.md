@@ -86,6 +86,17 @@ build/pc/picture "path/to/the image.iso" kelethin 70 build/pc/frames/kelethin.pn
 c++ -std=c++20 -O2 -I. pc/graphics/gs.cpp pc/graphics/test_gs.cpp -lz -o build/pc/test_gs && build/pc/test_gs          # the same with vu1 and chain
 ```
 
+For players: F1, or both sticks pressed, opens the settings (`pc/app/settings.cpp`): resolution, widescreen, pictures a second, shadows, camera and so on, and one line that puts everything back
+to how the PS2 had it. Saved games, settings and the folder `textures` lie in `~/Library/Application Support/Champions of Norrath`. `pc/app/bundle.sh` makes a Mac program of it.
+
+Own textures: started with `WRITE_TEXTURES=folder`, the program writes every texture that it draws into the folder, named by size and contents (`128x128-0a8ed914d3654587.png`). A picture of the
+same name in `textures`, of any size, takes its place. The game's own textures do not go into the project or into anything that is passed on.
+
+```bash
+pc/app/everything.sh "path/to/the image.iso" 1500 7 2    # random buttons in every level: 1500 pictures, random number 7, 2 players. PROGRAM=build/pc-address/champions: with memory checks
+build/pc/champions "path/to/the image.iso" --hidden --fast --level kelethin --tour 200 --random 2 --players 4 --saves build/pc/cards/tour        # all levels of the story one after the other
+```
+
 `unused_virtuals.py` finds functions of a class that its table does not have, because a header shows them to one file only.
 
 The game's memory: its heap (`gameHeap`) and its pools of objects (`dataBlock`, blocks twice as large as on the PS2, since pointers are) are part of the program, as everything else that the

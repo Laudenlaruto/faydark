@@ -119,21 +119,7 @@ std::unique_lock<std::mutex> drawing()     // nobody else draws, and the last pi
 void save(const std::string &shot)
 {
     const auto turn = drawing();
-    std::vector<uint8_t> p = gpu->picture();
-    if (settingsOpen()) {                   // tests have no window: the menu, twice as large, in the middle
-        int w = 0, h = 0;
-        const std::vector<uint8_t> &m = settingsPicture(w, h);
-        for (int y = 0; y < 2 * h; y++)
-            for (int x = 0; x < 2 * w; x++) {
-                const int px = gpu->width() / 2 - w + x, py = gpu->height() / 2 - h + y;
-                if (px >= 0 && py >= 0 && px < gpu->width() && py < gpu->height())
-                    for (int c = 0; c < 3; c++) {
-                        uint8_t &to = p[size_t((py * gpu->width() + px) * 4 + c)];
-                        const uint8_t *from = &m[size_t((y / 2 * w + x / 2) * 4)];
-                        to = uint8_t((to * (255 - from[3]) + from[c] * from[3]) / 255);
-                    }
-            }
-    }
+    const std::vector<uint8_t> p = gpu->screen(gpu->width(), gpu->height());
     if (!ps2::png(shot.c_str(), p, gpu->width(), gpu->height()))
         fprintf(stderr, "%s cannot be written\n", shot.c_str());
 }

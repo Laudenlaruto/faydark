@@ -79,6 +79,9 @@ struct Gpu::Inside {
     long followed = 0;
     void findBefore();
     void encode(SDL_GPUCommandBuffer *c, float time);
+    void through(SDL_GPUCommandBuffer *c, SDL_GPUTexture *to, SDL_GPUTexture *from, SDL_GPUGraphicsPipeline *with, SDL_GPULoadOp load, const float (&look)[8]);
+    void toScreen(SDL_GPUCommandBuffer *c, SDL_GPUTexture *screen, float w, float h);
+    std::vector<uint8_t> read(SDL_GPUTexture *what, int w, int h);
     ps2::Vertex before[2];                                      // the last triangle's last two corners, for strips
     bool strip = false;
 
@@ -779,7 +782,8 @@ void Gpu::Inside::encode(SDL_GPUCommandBuffer *c, float time)
             continue;
         const SDL_Rect cut = {x0, y0, x1 - x0, y1 - y0};
         SDL_SetGPUScissor(pass, &cut);
-        SDL_GPUTextureSamplerBinding binding = {s.bound, samplers[choice->smooth || s.sampler >> 1][s.sampler & 1]};
+        // (the interface's do not repeat: mixed with their other side they would get lines at the edges)
+        SDL_GPUTextureSamplerBinding binding = {s.bound, samplers[choice->smooth || s.sampler >> 1][s.sampler >> 1 && s.sampler & 1]};
         SDL_BindGPUFragmentSamplers(pass, 0, &binding, 1);
         SDL_PushGPUFragmentUniformData(c, 0, &s.state, sizeof s.state);
         SDL_DrawGPUIndexedPrimitives(pass, s.count, 1, s.first, 0, 0);
@@ -876,63 +880,84 @@ void Gpu::finish(float time)
         }
 }
 
+// A whole target through one of the two simple programs
+void Gpu::Inside::through(SDL_GPUCommandBuffer *c, SDL_GPUTexture *to, SDL_GPUTexture *from, SDL_GPUGraphicsPipeline *with, SDL_GPULoadOp load, const float (&look)[8])
+{
+    SDL_GPUColorTargetInfo target = {};
+    target.texture = to, target.load_op = load, target.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPURenderPass *pass = SDL_BeginGPURenderPass(c, &target, 1, nullptr);
+    SDL_BindGPUGraphicsPipeline(pass, with);
+    SDL_GPUTextureSamplerBinding binding = {from, samplers[from != over][0]};
+    SDL_BindGPUFragmentSamplers(pass, 0, &binding, 1);
+    SDL_PushGPUVertexUniformData(c, 0, look, sizeof look);
+    SDL_PushGPUFragmentUniformData(c, 0, look, sizeof look);
+    SDL_DrawGPUPrimitives(pass, 4, 1, 0, 0);
+    SDL_EndGPURenderPass(pass);
+}
+
+// The picture in the middle of the screen, and what lies over it
+void Gpu::Inside::toScreen(SDL_GPUCommandBuffer *c, SDL_GPUTexture *screen, float w, float h)
+{
+    const float wide = w / h, picture = float(width) / float(height);
+    through(c, screen, last, show, SDL_GPU_LOADOP_CLEAR, {1, 1, 1, 1, wide > picture ? picture / wide : 1, wide > picture ? 1 : wide / picture, 0, 0});
+    if (over) {                                                 // as large as fits, in whole steps
+        const float times = std::max(1.0f, std::floor(std::min(w / float(overWidth), h / float(overHeight)) * 0.9f));
+        through(c, screen, over, lay, SDL_GPU_LOADOP_LOAD, {1, 1, 1, 1, times * float(overWidth) / w, times * float(overHeight) / h, 1, 0});
+    }
+}
+
 bool Gpu::present(const Look &look)
 {
     Inside &i = *in;
     SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(i.device);
-    struct { float color[4], view[4]; } u = {{look.red, look.green, look.blue, std::clamp(look.fresh, 0.0f, 1.0f)}, {1, 1, 0, 0}};
-    auto over = [&](SDL_GPUTexture *to, SDL_GPUTexture *from, SDL_GPUGraphicsPipeline *with, SDL_GPULoadOp load) {
-        SDL_GPUColorTargetInfo target = {};
-        target.texture = to, target.load_op = load, target.store_op = SDL_GPU_STOREOP_STORE;
-        SDL_GPURenderPass *pass = SDL_BeginGPURenderPass(c, &target, 1, nullptr);
-        SDL_BindGPUGraphicsPipeline(pass, with);
-        SDL_GPUTextureSamplerBinding binding = {from, i.samplers[from != i.over][0]};
-        SDL_BindGPUFragmentSamplers(pass, 0, &binding, 1);
-        SDL_PushGPUVertexUniformData(c, 0, &u, sizeof u);
-        SDL_PushGPUFragmentUniformData(c, 0, &u, sizeof u);
-        SDL_DrawGPUPrimitives(pass, 4, 1, 0, 0);
-        SDL_EndGPURenderPass(pass);
-    };
-    over(i.last, i.color, i.blur, SDL_GPU_LOADOP_LOAD);         // the picture as it is shown, mixed with the one before
+    i.through(c, i.last, i.color, i.blur, SDL_GPU_LOADOP_LOAD, {look.red, look.green, look.blue, std::clamp(look.fresh, 0.0f, 1.0f), 1, 1, 0, 0});       // as it is shown, mixed with the one before
     bool shown = false;
     SDL_GPUTexture *screen = nullptr;
     Uint32 w = 0, h = 0;
     const bool seen = i.window && !(SDL_GetWindowFlags(i.window) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_OCCLUDED));
-    if (seen && SDL_WaitAndAcquireGPUSwapchainTexture(c, i.window, &screen, &w, &h) && screen) {
-        const float wide = float(w) / float(h), picture = float(i.width) / float(i.height);
-        u = {{1, 1, 1, 1}, {wide > picture ? picture / wide : 1, wide > picture ? 1 : wide / picture, 0, 0}};
-        over(screen, i.last, i.show, SDL_GPU_LOADOP_CLEAR);
-        if (i.over) {                                       // as large as fits, in whole steps
-            const float times = std::max(1.0f, std::floor(std::min(float(w) / float(i.overWidth), float(h) / float(i.overHeight)) * 0.9f));
-            u = {{1, 1, 1, 1}, {times * float(i.overWidth) / float(w), times * float(i.overHeight) / float(h), 1, 0}};
-            over(screen, i.over, i.lay, SDL_GPU_LOADOP_LOAD);
-        }
-        shown = true;
-    }
+    if (seen && SDL_WaitAndAcquireGPUSwapchainTexture(c, i.window, &screen, &w, &h) && screen)
+        i.toScreen(c, screen, float(w), float(h)), shown = true;
     SDL_SubmitGPUCommandBuffer(c);
     return shown;
 }
 
-std::vector<uint8_t> Gpu::picture()
+std::vector<uint8_t> Gpu::screen(int width, int height)
 {
     Inside &i = *in;
-    const Uint32 size = Uint32(i.width * i.height * 4);
-    SDL_GPUTransferBufferCreateInfo info = {SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, size, 0};
-    SDL_GPUTransferBuffer *buffer = SDL_CreateGPUTransferBuffer(i.device, &info);
+    const SDL_GPUTextureFormat format = SDL_GetGPUSwapchainTextureFormat(i.device, i.window);
+    SDL_GPUTexture *t = i.make(format, SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER, width, height);
     SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(i.device);
+    i.toScreen(c, t, float(width), float(height));
+    SDL_SubmitGPUCommandBuffer(c);
+    std::vector<uint8_t> all = i.read(t, width, height);
+    SDL_ReleaseGPUTexture(i.device, t);
+    if (format == SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM || format == SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM_SRGB)
+        for (size_t k = 0; k < all.size(); k += 4)
+            std::swap(all[k], all[k + 2]);
+    return all;
+}
+
+std::vector<uint8_t> Gpu::picture() { return in->read(in->color, in->width, in->height); }
+
+std::vector<uint8_t> Gpu::Inside::read(SDL_GPUTexture *what, int w, int h)
+{
+    const Uint32 size = Uint32(w * h * 4);
+    SDL_GPUTransferBufferCreateInfo info = {SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, size, 0};
+    SDL_GPUTransferBuffer *buffer = SDL_CreateGPUTransferBuffer(device, &info);
+    SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(device);
     SDL_GPUCopyPass *pass = SDL_BeginGPUCopyPass(c);
     SDL_GPUTextureRegion from = {};
-    from.texture = i.color, from.w = Uint32(i.width), from.h = Uint32(i.height), from.d = 1;
-    SDL_GPUTextureTransferInfo to = {buffer, 0, Uint32(i.width), Uint32(i.height)};
+    from.texture = what, from.w = Uint32(w), from.h = Uint32(h), from.d = 1;
+    SDL_GPUTextureTransferInfo to = {buffer, 0, Uint32(w), Uint32(h)};
     SDL_DownloadFromGPUTexture(pass, &from, &to);
     SDL_EndGPUCopyPass(pass);
     SDL_GPUFence *fence = SDL_SubmitGPUCommandBufferAndAcquireFence(c);
-    SDL_WaitForGPUFences(i.device, true, &fence, 1);
-    SDL_ReleaseGPUFence(i.device, fence);
+    SDL_WaitForGPUFences(device, true, &fence, 1);
+    SDL_ReleaseGPUFence(device, fence);
     std::vector<uint8_t> all(size);
-    memcpy(all.data(), SDL_MapGPUTransferBuffer(i.device, buffer, false), size);
-    SDL_UnmapGPUTransferBuffer(i.device, buffer);
-    SDL_ReleaseGPUTransferBuffer(i.device, buffer);
+    memcpy(all.data(), SDL_MapGPUTransferBuffer(device, buffer, false), size);
+    SDL_UnmapGPUTransferBuffer(device, buffer);
+    SDL_ReleaseGPUTransferBuffer(device, buffer);
     for (size_t k = 3; k < all.size(); k += 4)
         all[k] = 255;
     return all;

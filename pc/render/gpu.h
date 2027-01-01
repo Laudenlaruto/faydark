@@ -34,6 +34,7 @@ public:
     bool between = false;
     uint32_t changingFrom = 0, changingTo = 0;              // where the game writes its packets anew for every picture
     bool present(const Look &look);                         // shows it in the window; false: there is no window to draw into now
+    std::vector<uint8_t> screen(int width, int height);     // what present() showed last, as a screen of that size has it
     std::vector<uint8_t> picture();                         // RGBA of what finish() left, width x height
     // While the game loads, its loading screen shows pictures whose memory has been given back already: on the PS2 they are still in the chip. With this set the renderer only shows what it
     // knows, and does not look into the game's memory for textures.

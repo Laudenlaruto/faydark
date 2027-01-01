@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.." || exit 1
 if [ "$1" = one ]; then
     mkdir -p "$O/$2-card"
     ASAN_OPTIONS=detect_container_overflow=0:allow_user_segv_handler=0 perl -e 'alarm shift; exec @ARGV' "${SECONDS_EACH:-110}" "$PROGRAM" "$IMAGE" --hidden --saves "$O/$2-card" --height 448 --fast --level "$2" \
-        --players "$PLAYERS" --random "$NUMBER" --frames "$FRAMES" > "$O/$2.txt" 2>&1
+        --players "$PLAYERS" --random "$NUMBER" --frames "$FRAMES" $EXTRA > "$O/$2.txt" 2>&1
     echo "exit $?" >> "$O/$2.txt"
     exit 0
 fi

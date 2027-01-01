@@ -7,43 +7,48 @@
  },
  "running": {
   "functions": 199,
-  "text": "the game runs from its first logo into the first level, with the PS2's own code and a new renderer"
+  "text": "the whole story runs as a Mac program: all 63 levels in one go with 1 to 4 players, saving, loading, the ending and the credits"
  },
  "steps": [
   {
-   "title": "Drawing lists",
+   "title": "The whole story",
    "state": "done",
-   "text": "the game's own drawing code runs on the Mac; lists, textures and pictures are the same as the PS2's in all 58 levels"
-  },
-  {
-   "title": "Renderer",
-   "state": "done",
-   "text": "the graphics card draws them at any resolution, 4 to 14 ms a picture"
-  },
-  {
-   "title": "Window and controllers",
-   "state": "done",
-   "text": "the whole game runs as a program: logos, menus, making a character, the opening scenes, walking through Kelethin"
-  },
-  {
-   "title": "Memory card",
-   "state": "done",
-   "text": "a folder on the Mac; the game has set it up by itself"
+   "text": "a test player goes through all levels in one session, with 1, 2, 3 and 4 players; random button presses in every level"
   },
   {
    "title": "Sound and music",
+   "state": "done",
+   "text": "voices, music and reverb, with the settings from the disc's own sound library"
+  },
+  {
+   "title": "Saving and loading",
+   "state": "done",
+   "text": "saved at a crystal, loaded from the main menu: the level comes back with all its monsters; the finished game, too"
+  },
+  {
+   "title": "A person plays it",
    "state": "now",
-   "text": "the PS2's second processor played them: that part has to be replaced"
+   "text": "what is left of stage 4: somebody plays from start to end and reports what feels wrong"
   },
   {
-   "title": "Films",
-   "state": "next",
-   "text": "the videos of the opening and the ending"
+   "title": "Widescreen and sharp pictures",
+   "state": "done",
+   "text": "more to see at the sides, any resolution, fine shadows, smooth interface"
   },
   {
-   "title": "From start to end",
+   "title": "More than 60 pictures a second",
+   "state": "done",
+   "text": "the game still counts in 60ths; the pictures in between are drawn from the last two"
+  },
+  {
+   "title": "Your own textures, camera, settings",
+   "state": "done",
+   "text": "a menu on F1; everything can be set back to how the PS2 had it"
+  },
+  {
+   "title": "Linux and Windows",
    "state": "next",
-   "text": "saving, shops, spells, several players, all levels played"
+   "text": "needs a compiler, a shader compiler and SDL for each: downloads, to be agreed first"
   }
  ],
  "stages": [
@@ -74,7 +79,7 @@
   },
   {
    "title": "Better than the original",
-   "state": "later",
+   "state": "now",
    "text": "high resolution, widescreen, more than 60 fps, texture packs"
   },
   {
