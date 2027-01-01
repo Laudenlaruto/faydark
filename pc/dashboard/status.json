@@ -43,12 +43,17 @@
   {
    "title": "Your own textures, camera, settings",
    "state": "done",
-   "text": "a start screen to choose the disc and set everything up, the same settings on F1; everything can be set back to how the PS2 had it"
+   "text": "a start screen with Kelethin by night, live from the disc; the same settings in the game; everything can be set back to how the PS2 had it"
   },
   {
    "title": "Linux",
    "state": "now",
-   "text": "tools are ready; numbers, linking, graphics and null reads are being ported"
+   "text": "builds and plays like the Mac version in tests; still to do: a real graphics card, a Steam Deck, a package"
+  },
+  {
+   "title": "A repository of its own",
+   "state": "done",
+   "text": "Kelethin: the port without game data and without GPL code; private for now"
   }
  ],
  "stages": [

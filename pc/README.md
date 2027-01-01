@@ -1,5 +1,7 @@
 # Towards a native build
 
+**The port goes on in its own repository, `kelethin`.** What is here is its state of 1 January 2027; only `data/gen.py`, `mathtest/` and `dashboard/` are still looked after in this place.
+
 The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start). The way there is in [ROADMAP.md](ROADMAP.md). What is here:
 
 - `ee/`: a small interpreter of the PS2's processor. It runs single functions of the retail executable, as the reference for our own build of them.
