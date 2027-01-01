@@ -50,6 +50,8 @@ public:
         std::string written;                                // folder that the game's textures are written to, for whoever wants to make others
     } choice;
     // The night of the start screen over the finished picture: another sky, moonlight, mist by depth, light that spreads. Places are parts of the picture, 0 to 1, from the upper left corner.
+    // finish() takes it over, for its picture and the ones in between. While it is on, present() does not look at the game's colours and blur; picture() stays the game's. What it is made of
+    // can be tuned in night.h.
     struct Night {
         bool on = false;
         float time = 0;                                     // seconds

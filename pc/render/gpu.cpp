@@ -1,4 +1,5 @@
 #include "gpu.h"
+#include "night.h"
 #include "programs.h"
 #include "shaders_metal.h"
 #include "shaders_spirv.h"
@@ -43,6 +44,10 @@ struct Gpu::Inside {
     SDL_GPUSampler *samplers[2][2] = {};                        // linear, repeating
     SDL_GPUGraphicsPipeline *pipelines[2][3][2] = {};           // subtracting; depth: always, greater or equal, greater; writing depth
     SDL_GPUGraphicsPipeline *show = nullptr, *blur = nullptr;
+    NightPainter painter;                                       // for Gpu::night
+    Night night;                                                // as it was at the last finish()
+    float at = 1;                                               // between the last two pictures of the game: what is in `color`
+    bool between = false;
     SDL_GPUBuffer *points = nullptr, *indices = nullptr;
     SDL_GPUTransferBuffer *staging = nullptr;
     size_t room = 0;
@@ -145,7 +150,7 @@ bool Gpu::Inside::targets()
     shadowSize = choice->fineShadows ? std::clamp(128 * (height / 448), 128, 1024) : 128;
     view = std::max(1280.0f, 960.0f * float(width) / float(height)), side = (view - 1280) / 2;
     color = make(rgba, both, width, height);
-    depth = make(z, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, width, height);
+    depth = make(z, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER, width, height);      // (the night looks at it)
     shadow = make(rgba, both, shadowSize, shadowSize);
     shadowDepth = make(z, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, shadowSize, shadowSize);
     copy = make(rgba, both, std::max(1, int(128 * float(width) / view)), std::max(1, 128 * height / 448));
@@ -196,7 +201,7 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
     if (window && !i.metal && SDL_WindowSupportsGPUPresentMode(i.device, window, SDL_GPU_PRESENTMODE_MAILBOX))
         SDL_SetGPUSwapchainParameters(i.device, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_MAILBOX);
     // one of the two is there on every device
-    if (!SDL_GPUTextureSupportsFormat(i.device, i.deep, SDL_GPU_TEXTURETYPE_2D, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET))
+    if (!SDL_GPUTextureSupportsFormat(i.device, i.deep, SDL_GPU_TEXTURETYPE_2D, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER))
         i.deep = SDL_GPU_TEXTUREFORMAT_D24_UNORM;
     auto shader = [&](SDL_GPUShaderStage stage, Uint32 samplers, std::initializer_list<Code> codes) -> SDL_GPUShader * {
         for (const Code &c : codes) {
@@ -314,6 +319,7 @@ Gpu::~Gpu()
         return;
     SDL_WaitForGPUIdle(in->device);
     forget();
+    in->painter.end();
     for (SDL_GPUTexture *t : {in->color, in->depth, in->shadow, in->shadowDepth, in->copy, in->last, in->white, in->over})
         if (t)
             SDL_ReleaseGPUTexture(in->device, t);
@@ -836,7 +842,7 @@ void Gpu::Inside::encode(SDL_GPUCommandBuffer *c, float time)
 void Gpu::again(float time)
 {
     SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(in->device);
-    in->encode(c, time);
+    in->encode(c, time), in->at = time;
     SDL_SubmitGPUCommandBuffer(c);
 }
 
@@ -903,7 +909,8 @@ void Gpu::finish(float time)
     std::swap(i.drawn, i.steps);
     for (Inside::Step &s : i.drawn)
         s.bound = i.textureOf(s.picture);
-    i.encode(c, time);
+    i.encode(c, time), i.at = time;
+    i.night = night, i.between = between;
     SDL_SubmitGPUCommandBuffer(c);
     i.thisFrame.clear();
     std::swap(i.vertices, i.verticesBefore), std::swap(i.pieces, i.piecesBefore);
@@ -952,7 +959,17 @@ bool Gpu::present(const Look &look)
 {
     Inside &i = *in;
     SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(i.device);
-    i.through(c, i.last, i.color, i.blur, SDL_GPU_LOADOP_LOAD, {look.red, look.green, look.blue, std::clamp(look.fresh, 0.0f, 1.0f), 1, 1, 0, 0});       // as it is shown, mixed with the one before
+    // The night has its own light and ignores the game's (which is black while a level is loaded). It moves with the pictures in between
+    if (i.night.on && !i.painter.device) {
+        i.painter.smooth = i.samplers[1][0], i.painter.repeating = i.samplers[1][1], i.painter.exact = i.samplers[0][0];
+        if ((i.painter.bad = !i.painter.start(i.device, SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM)))
+            fprintf(stderr, "the night cannot be drawn here: %s\n", SDL_GetError());
+    }
+    if (!i.night.on && i.painter.device)
+        i.painter.dropTargets();                            // the game itself needs the memory more
+    const double nightTime = double(i.night.time) + (i.between ? (double(i.at) - 1) / 60 : 0);
+    if (!i.night.on || !i.painter.draw(c, i.night, nightTime, i.color, i.depth, i.last, i.width, i.height))
+        i.through(c, i.last, i.color, i.blur, SDL_GPU_LOADOP_LOAD, {look.red, look.green, look.blue, std::clamp(look.fresh, 0.0f, 1.0f), 1, 1, 0, 0});       // as it is shown, mixed with the one before
     bool shown = false;
     SDL_GPUTexture *screen = nullptr;
     Uint32 w = 0, h = 0;
