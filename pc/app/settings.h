@@ -35,11 +35,11 @@ struct MenuAbout {              // what the first page tells
     std::string disc;           // the name of the image's file; empty: none chosen yet
     std::string says;           // what is wrong with it, or what it is
     bool good = false;
-    std::string complaint;      // about a file that was just chosen and is not it; the disc in use stays
     std::string saves;          // about the saved games
     std::string controllers;
     int rate = 0;               // pictures a second of the display that the window is on; 0: not known
     std::string lastSaved = {};      // when the last game was saved, in a few words ("today, 09:38"); empty: `saves` is shown instead
+    std::string complaint;      // about a file that was just chosen and is not it; the disc in use stays
     bool operator==(const MenuAbout &) const = default;
 };
 enum class MenuWish { NOTHING, PLAY, DISC, FOLDER, QUIT, CLOSED };
