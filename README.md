@@ -38,7 +38,10 @@ The build is correct when it prints `OK: build/SLUS_205.65.elf matches SLUS_205.
 ## Acknowledgements
 
 - [EQOA matching decompilation](https://github.com/DabDavis/eqoa-decomp): the model for parts of `src/engine`. We used commit `e803a6a`, the last one with the [MIT license](LICENSES/eqoa-decomp-MIT.txt) (© 2026 DabDavis). Do not copy from later commits, because their license is the AGPL.
-- [Champions of Norrath decomp project](https://github.com/ensapra/champions-of-norrath) (MIT license, © its contributors): a reference for many functions.
-- The libraries in `src/lib/` keep their own licenses.
+- [Champions of Norrath decomp project](https://github.com/ensapra/champions-of-norrath): a reference for many functions.
+
+## License
+
+The work of this project is in the public domain ([CC0](LICENSE)). CC0 does not apply to the game, to the libraries or to the parts that other persons made. Refer to [NOTICE.md](NOTICE.md).
 
 This is an unofficial fan project. The publisher and the developer of the game did not make or approve it.
