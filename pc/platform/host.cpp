@@ -5,6 +5,7 @@
 #include <map>
 
 Host host;
+bool (*host_view)(float *eye, float *toward) = nullptr;
 float host_wide = 1, host_camera = 1;
 const char *host_level = nullptr;
 int host_players = 1, host_race = 4;

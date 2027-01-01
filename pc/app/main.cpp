@@ -29,6 +29,7 @@
 #include <SDL3/SDL_main.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -55,6 +56,7 @@ extern char levelName[], packetBuffer[];
 void newLevel(char *name);
 void memDumpHeap();
 void scriptSetGameState(char *name, int value);
+extern char hudNoDraw;
 extern char interfaceOn, texturesAreLoading, texturesAreDecompressing;
 extern volatile int decodeQHead, decodeQTail;
 extern int frameNm, gameDifficulty;
@@ -838,6 +840,22 @@ int main(int argc, char **argv)
         gpu->draw(records, (const uint8_t *)devicePlace(0x1100C000), s.texturePlace);
     };
     drawingShown = show;
+    if (getenv("VIEWS")) {                      // views for tests: lines "eye x y z, target x y z", 60 pictures each from picture 300 on
+        static std::vector<std::array<float, 6>> views;
+        std::ifstream in(getenv("VIEWS"));
+        for (std::array<float, 6> v; in >> v[0] >> v[1] >> v[2] >> v[3] >> v[4] >> v[5];)
+            views.push_back(v);
+        host_view = [](float *eye, float *toward) {
+            const long n = pictures < 300 ? 0 : (pictures - 300) / 60;
+            if (pictures < 260 || n >= long(views.size()))
+                return false;
+            const auto &v = views[size_t(n)];
+            const float dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2], l = std::sqrt(dx * dx + dy * dy + dz * dz);
+            eye[0] = v[0], eye[1] = v[1], eye[2] = v[2], toward[0] = dx / l, toward[1] = dy / l, toward[2] = dz / l;
+            hudNoDraw = 1;
+            return true;
+        };
+    }
     std::thread(showLater).detach();
     if (!level.empty()) {
         level = entrance(level);

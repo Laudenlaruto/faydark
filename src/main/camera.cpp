@@ -951,6 +951,14 @@ void Camera::doNormalCam()
     f48 = 0;
     if (cutWasActive)
         cutWasActive--;
+#ifdef FAYDARK_PC
+    extern bool (*host_view)(float *eye, float *toward);        // pc/platform/host.cpp: a view that is not the player's
+    Point3 toward;
+    if (host_view && host_view(&eye.x, &toward.x)) {
+        pos = eye;
+        BuildMatrix(eye.x, eye.y, eye.z, &toward);
+    }
+#endif
 }
 
 // NONMATCHING: draft; the choice of side when several players stand around the speaker only handles the generic case (first
