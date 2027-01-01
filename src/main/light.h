@@ -237,6 +237,13 @@ struct Packet {
     // The same for a rectangle on the screen: supersampling doubles its width and moves an odd line by a field.
     void setScissor(int x0, int y0, int x1, int y1)
     {
+#ifdef FAYDARK_PC
+        extern void (*drawingShown)(int fresh, int red, int green, int blue, bool black);
+        if (supersampleMode && drawingShown) {      // the line itself: there are no fields
+            scissor(x0 * 2, y0, x1 * 2 - 1, y1 - 1);
+            return;
+        }
+#endif
         if (supersampleMode) {
             y1 = ((y1 >> 1) + (engineGetField() & 1) * (y1 & 1)) * 2 - 1;
             scissor(x0 * 2, y0, x1 * 2 - 1, y1);

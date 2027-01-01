@@ -107,6 +107,13 @@ int main(int argc, char **argv)
             if (failed(when))
                 return 1;
         }
+        if (getenv("EXPERIENCE")) {              // what the player has, here and there
+            static int before = 0;
+            int mine, size = 0;
+            memcpy(&mine, playerRecord(&size) + 0x5C, 4);
+            if (mine != before)
+                printf("frame %u: experience %d here, %d by the original's own code (+%d)\n", frame, mine, ee.at<int>(ps2.need("player") + 0x5C), mine - before), fflush(stdout), before = mine;
+        }
         if (const int different = compare.differences(frame)) {
             printf("%-12s different in frame %u: %d places of %zu objects\n", argv[2], frame, different, compare.here.size());
             return 1;

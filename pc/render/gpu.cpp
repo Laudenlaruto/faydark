@@ -53,6 +53,7 @@ struct Gpu::Inside {
     uint16_t place = 0;
     uint32_t texture = 0;                                       // of the record that is drawn now: the game's _texture
     int textureNumber = NONE;
+    bool woven = false;                                         // its upper half are the even lines and its lower half the odd ones (drawTexture in src/main/cacheclear.cpp)
 
     struct Step {                                               // some triangles in one state, or a copy of a part of the picture
         int target, picture, pipeline, sampler;
@@ -65,18 +66,18 @@ struct Gpu::Inside {
     std::vector<uint32_t> order;
     std::vector<Step> steps, drawn;                             // drawn: of the last finish(), for again()
     // For pictures in between: what one run of a program draws, to be found again in the next picture
-    struct Piece { uint64_t name; uint32_t first, count; };
+    struct Piece { uint64_t name; uint32_t first, count; bool world; };      // world: from a program; what the lists draw themselves is flat (the interface), and many parts of it look alike
     std::vector<Piece> pieces, piecesBefore;
     std::vector<Point> verticesBefore;
     uint64_t recordName = 0;
     uint32_t runs = 0;
-    void piece()
+    void piece(bool world)
     {
         if (!pieces.empty())
             pieces.back().count = uint32_t(vertices.size()) - pieces.back().first;
-        pieces.push_back({recordName * 0x9E3779B97F4A7C15ull + runs++, uint32_t(vertices.size()), 0});
+        pieces.push_back({recordName * 0x9E3779B97F4A7C15ull + runs++, uint32_t(vertices.size()), 0, world});
     }
-    long followed = 0;
+    long followed = 0, absent = 0;
     void findBefore();
     void encode(SDL_GPUCommandBuffer *c, float time);
     void through(SDL_GPUCommandBuffer *c, SDL_GPUTexture *to, SDL_GPUTexture *from, SDL_GPUGraphicsPipeline *with, SDL_GPULoadOp load, const float (&look)[8]);
@@ -271,7 +272,7 @@ std::unique_ptr<Gpu> Gpu::open(SDL_Window *window, int width, int height, std::s
     i.reader.draws = false;
     i.resident = &gpu->resident;
     i.vu.kick = [&i](uint32_t address) {
-        i.piece();
+        i.piece(true);
         if (address <= 1024 - 260) {
             i.gs.gif(i.vu.data + address * 16, 1024 - address);
             return;
@@ -425,12 +426,12 @@ int Gpu::Inside::pictureFor(uint64_t tex0, uint64_t texa)
     if (texture && at == place + 4u) {
         if (textureNumber != NONE)
             return textureNumber;
-        if (auto k = thisFrame.find(texture); k != thisFrame.end())
+        if (auto k = thisFrame.find(texture | woven); k != thisFrame.end())
             return textureNumber = k->second;
         const uint8_t *t = chain.memory(texture);
         const uint16_t w = get<uint16_t>(t), h = get<uint16_t>(t + 2), kind = get<uint16_t>(t + 8);
         const uint32_t data = get<uint32_t>(t + 20), table = get<uint32_t>(t + 16);
-        const uint64_t where = uint64_t(data ? data : table) << 32 | uint32_t(w) << 16 | h;
+        const uint64_t where = uint64_t(data ? data : table) << 32 | uint32_t(w) << 16 | h | uint64_t(woven) << 15;
         if (*resident) {
             auto k = lastKnown.find(where);
             const bool there = k != lastKnown.end() && k->second < int(pictures.size()) && pictures[size_t(k->second)].texture;
@@ -439,7 +440,7 @@ int Gpu::Inside::pictureFor(uint64_t tex0, uint64_t texa)
             return textureNumber = there ? k->second : NONE;
         }
         // what it is made of: the palette and a sample of the pixels
-        uint64_t name = hash(t, 16, uint64_t(texture) << 1 | 1);
+        uint64_t name = hash(t, 16, uint64_t(texture) << 1 | 1) ^ (woven ? 0x5851F42D4C957F2Dull : 0);
         if (data) {
             uint32_t tag = data;
             for (int n = 0; n < 1280; n++) {
@@ -469,7 +470,7 @@ int Gpu::Inside::pictureFor(uint64_t tex0, uint64_t texa)
         if (k != known.end()) {
             pictures[size_t(k->second)].used = frame;
             lastKnown[where] = k->second;
-            return textureNumber = thisFrame[texture] = k->second;
+            return textureNumber = thisFrame[texture | woven] = k->second;
         }
         if (data) {                                             // through the chip's memory, which knows how to read it
             uint8_t *p = const_cast<uint8_t *>(chain.memory(data));
@@ -493,8 +494,8 @@ int Gpu::Inside::pictureFor(uint64_t tex0, uint64_t texa)
         const int sw = std::min<int>(w, width), sh = std::min<int>(h, height);
         std::vector<uint8_t> pixels(size_t(sw) * size_t(sh) * 4);
         for (int y = 0; y < sh; y++)
-            memcpy(&pixels[size_t(y * sw) * 4], &all[size_t(y) * size_t(width) * 4], size_t(sw) * 4);
-        return textureNumber = thisFrame[texture] = lastKnown[where] = add(name, std::move(pixels), sw, sh, sw == width && sh == height);
+            memcpy(&pixels[size_t(y * sw) * 4], &all[size_t(woven && sh % 2 == 0 ? y / 2 + y % 2 * (sh / 2) : y) * size_t(width) * 4], size_t(sw) * 4);
+        return textureNumber = thisFrame[texture | woven] = lastKnown[where] = add(name, std::move(pixels), sw, sh, sw == width && sh == height);
     }
     // something that lies in the chip's memory for longer: the reflections, the shadow's blob
     const uint64_t name = hash((const uint8_t *)&tex0, 8, uploads * 2);
@@ -514,7 +515,9 @@ void Gpu::Inside::primitive(const ps2::Vertex *v, int count)
     const uint64_t *r = gs.reg, mode = (r[0] & 7) | ((r[0x1A] & 1 ? r[0] : r[0x1B]) & 0x7F8);
     const size_t c = field(mode, 9, 1);
     const int type = int(mode & 7);
-    const uint64_t key[] = {mode & 0x3F8, r[0x42 + c], r[0x47 + c], r[0x4C + c], r[0x4E + c], mode & 16 ? r[0x06 + c] : 0, r[0x08 + c], r[0x14 + c], texture, uint64_t(textureNumber), r[0x40 + c]};
+    if (const bool w = (r[0x22] & 3) == 1; w != woven)
+        woven = w, textureNumber = NONE;
+    const uint64_t key[] = {uint64_t(woven), mode & 0x3F8, r[0x42 + c], r[0x47 + c], r[0x4C + c], r[0x4E + c], mode & 16 ? r[0x06 + c] : 0, r[0x08 + c], r[0x14 + c], texture, uint64_t(textureNumber), r[0x40 + c]};
     if (lastStep < 0 || lastKey.size() != std::size(key) || memcmp(key, lastKey.data(), sizeof key)) {
         Step s = {};
         const unsigned page = field(r[0x4C + c], 0, 9);
@@ -544,6 +547,7 @@ void Gpu::Inside::primitive(const ps2::Vertex *v, int count)
                 w = float(pictures[size_t(s.picture)].width), h = float(pictures[size_t(s.picture)].height), repeats = pictures[size_t(s.picture)].repeat;
             if (s.picture == NONE) {                            // not there: nothing is drawn
                 lastStep = -1;
+                absent++;
                 return;
             }
             s.state.texture[0] = 1 / w, s.state.texture[1] = 1 / h, s.state.texture[2] = 1, s.state.texture[3] = field(tex0, 35, 2) >= 2 ? 1.0f : 0.0f;
@@ -566,7 +570,7 @@ void Gpu::Inside::primitive(const ps2::Vertex *v, int count)
         steps.push_back(s);
         lastStep = int(steps.size()) - 1;
         lastKey.assign(key, key + std::size(key));
-        lastKey[9] = uint64_t(textureNumber);                   // it may just have been looked up
+        lastKey[10] = uint64_t(textureNumber);                   // it may just have been looked up
         strip = false;
     }
     Step &s = steps[size_t(lastStep)];
@@ -598,9 +602,16 @@ void Gpu::Inside::primitive(const ps2::Vertex *v, int count)
     ps2::Vertex a = v[0], b = v[count - 1];
     if (type == 6) {                                            // a rectangle: everything but place and texture from the second corner
         a.z = b.z, a.r = b.r, a.g = b.g, a.b = b.b, a.a = b.a, a.q = b.q;
+        // The PS2 looks at the corner of its coarse pixels and this at the middle of fine ones: back by the difference, and the texture with it, so that pieces side by side touch
+        if (s.target == MAIN && b.x != a.x && b.y != a.y) {
+            const float dx = std::max(0.0f, 0.5f - 0.5f * view / float(this->width)), dy = std::max(0.0f, 0.5f - 0.5f * 448 / float(this->height));
+            const float ds = (b.s - a.s) / (b.x - a.x) * dx, dt = (b.t - a.t) / (b.y - a.y) * dy;
+            for (ps2::Vertex *p : {&a, &b})
+                p->x -= dx, p->y -= dy, p->s -= ds, p->t -= dt;
+        }
         if (side > 0 && s.target == MAIN && !(mode & 16)) {     // an even colour up to the edge: the wider picture's edge
             for (ps2::Vertex *p : {&a, &b})
-                p->x = p->x <= 0.5f ? -side - 4 : p->x >= 1279 ? 1284 + side : p->x;
+                p->x = p->x <= 0.5f ? -side - 4 : p->x >= 1278.5f ? 1284 + side : p->x;
         }
         ps2::Vertex x = b, y = a;
         x.y = a.y, x.t = a.t, y.y = b.y, y.t = b.t;
@@ -659,7 +670,7 @@ void Gpu::draw(const std::vector<ps2::Record> &records, const uint8_t *vuMemory,
                 tag = id == 1 ? tag + 16 + (w0 & 0xFFFF) * 16 : id == 2 ? at : id == 5 ? tag + 16 + (w0 & 0xFFFF) * 16 : tag + 16;
             }
             i.recordName = name, i.runs = 0;
-            i.piece();
+            i.piece(false);
         }
         if (r.texture) {
             const uint64_t width = get<uint32_t>(memory(r.texture) + 12);
@@ -689,10 +700,10 @@ void Gpu::Inside::findBefore()
     std::unordered_multimap<uint64_t, uint32_t> where;
     where.reserve(piecesBefore.size());
     for (uint32_t n = 0; n < piecesBefore.size(); n++)
-        if (piecesBefore[n].count)
+        if (piecesBefore[n].count && piecesBefore[n].world)
             where.emplace(piecesBefore[n].name, n);
     for (const Piece &p : pieces) {
-        if (!p.count)
+        if (!p.count || !p.world)
             continue;
         // the nearest of those that are made alike
         auto [from, to] = where.equal_range(p.name);
@@ -806,7 +817,8 @@ void Gpu::finish(float time)
     if (between)
         i.findBefore();
     const double share = i.vertices.empty() ? 0 : double(i.followed) / double(i.vertices.size());
-    counts = {long(i.order.size() / 3), long(i.steps.size()), long(i.pictures.size() - i.free.size()), long(i.fresh.size()), share};
+    counts = {long(i.order.size() / 3), long(i.steps.size()), long(i.pictures.size() - i.free.size()), long(i.fresh.size()), share, i.absent};
+    i.absent = 0;
     SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(i.device);
     const size_t vertexBytes = i.vertices.size() * sizeof(Point), orderBytes = i.order.size() * 4;
     size_t need = vertexBytes + orderBytes;

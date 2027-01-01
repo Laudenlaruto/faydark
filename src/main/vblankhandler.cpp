@@ -446,6 +446,11 @@ void frameStartPacket(unsigned int color, bool noSlide, int field)
     setScissors(pk, 0, 0, 1279, 447);
     setOffsets(pk, 0x5800, engineYOffset);
     int top = field ? 0x7208 : 0x7200;
+#ifdef FAYDARK_PC
+    extern void (*drawingShown)(int fresh, int red, int green, int blue, bool black);
+    if (drawingShown)           // half a line down in every second picture is for televisions: here it would shake
+        top = 0x7200;
+#endif
     engineYOffset = top;
     if (!noSlide)
         engineYOffset = top + (engineScreenSlide << 4);

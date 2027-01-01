@@ -51,7 +51,10 @@ extern char levelName[], packetBuffer[];
 void newLevel(char *name);
 void memDumpHeap();
 void scriptSetGameState(char *name, int value);
-extern char interfaceOn;
+extern char interfaceOn, texturesAreLoading, texturesAreDecompressing;
+extern volatile int decodeQHead, decodeQTail;
+extern int frameNm, gameDifficulty;
+extern float worldDifficulty;
 extern int gamePause;
 extern unsigned short *playerSelectExitMessage;
 int memBiggestFreeBlock(), memTotalAllocations();
@@ -269,6 +272,7 @@ void blank()
         next = now;                         // it was busy for longer: no hurry afterwards
     next += PERIOD;
     tick = std::max(next, now);
+    hostPicture(), host.due = tick + PERIOD;
     if (recording) {
         int16_t samples[2 * 801];
         soundRender(samples, 801);
@@ -410,9 +414,18 @@ void show(int fresh, int red, int green, int blue, bool black)
         later.woken.notify_all();
     }
     turn.unlock();
+    if (getenv("ABSENT")) {
+        static long since = 0, most = 0, why[4];
+        if (gpu->counts.absent || texturesAreLoading || texturesAreDecompressing || decodeQHead != decodeQTail)     // the game leaves out what has no texture yet
+            since = since ? since : pictures, most = std::max(most, gpu->counts.absent), why[0] += gpu->counts.absent > 0, why[1] += texturesAreLoading, why[2] += texturesAreDecompressing, why[3] += decodeQHead != decodeQTail;
+        else if (since)
+            printf("absent: from picture %ld for %ld: %ld left out, %ld loading, %ld unpacking, %ld waiting\n", since, pictures - since, why[0], why[1], why[2], why[3]), since = most = 0, memset(why, 0, sizeof why);
+    }
     if (getenv("CLOCK") && pictures % 60 == 0) {
         static double last = 0;
         const double t = seconds();
+        static int stepsBefore = 0;
+        printf("steps of the game: %.1f a second, difficulty %.2f / %d; ", last ? (frameNm - stepsBefore) / (t - last) : 0, double(worldDifficulty), gameDifficulty), stepsBefore = frameNm;
         printf("picture %ld: %.1f a second, %ld triangles, %ld draws, %.0f %% followed\n", pictures, last ? 60 / (t - last) : 0, gpu->counts.triangles, gpu->counts.draws, gpu->counts.followed * 100);
         last = t;
     }

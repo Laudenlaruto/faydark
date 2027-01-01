@@ -55,7 +55,7 @@ public:
 
     int width() const;
     int height() const;
-    struct Counts { long triangles = 0, draws = 0, textures = 0, uploaded = 0; double followed = 0; } counts;        // of the last finish()
+    struct Counts { long triangles = 0, draws = 0, textures = 0, uploaded = 0; double followed = 0; long absent = 0; } counts;        // absent: triangles left out because their texture is not there yet        // of the last finish()
 
 private:
     Gpu();

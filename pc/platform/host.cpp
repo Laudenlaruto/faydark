@@ -134,3 +134,18 @@ int scePadSetActDirect(int port, int slot, const uint8_t *data)
 }
 
 }  // extern "C"
+
+// ---------------------------------------------------------------- time for what goes on beside the picture
+static double beganAt[2];
+bool hostOn() { return host.on; }
+void hostPicture() { beganAt[0] = beganAt[1] = 0; }
+// At least so long, and longer when the picture leaves time for it
+bool hostHasTime(int of, int thousandths)
+{
+    if (!host.on)
+        return false;
+    const double now = host.seconds();
+    if (!beganAt[of])
+        beganAt[of] = now;
+    return now - beganAt[of] < thousandths * 0.001 || (now < host.due - 0.004 && now - beganAt[of] < 0.012);
+}

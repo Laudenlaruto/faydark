@@ -52,7 +52,21 @@ static inline int pageAt(int n)
     return n;
 }
 
+#ifdef FAYDARK_PC
+// The PS2 takes one step in a picture, as its disc is slow: a page comes in pieces of 128 KB, and a part of the level that comes into sight can stay empty for seconds.
+extern bool hostHasTime(int of, int thousandths);       // pc/platform/host.cpp; false for tests, which count pictures
+void cdProcess();
+static void loadStep(int page);
 void texProcessLoad(int page)
+{
+    do
+        loadStep(page);
+    while (world && (loadInProgress || texturesAreLoading) && hostHasTime(0, 3) && (cdProcess(), true));
+}
+static void loadStep(int page)
+#else
+void texProcessLoad(int page)
+#endif
 {
     if (!world)
         return;

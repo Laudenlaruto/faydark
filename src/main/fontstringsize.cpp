@@ -286,6 +286,9 @@ static inline int textAlpha()
 // glyph (looked up from the 8-bit table, or searched in the glyph list above 255) adds its quad to the packet, moves
 // the pen by its advance and by the kerning of the previous glyph; the glyphs 0x5B..0x68 are drawn dimmed. Rows are
 // 1/16 pixel (doubled in x with supersampling, which also shifts odd lines by a field).
+#ifdef FAYDARK_PC
+extern void (*drawingShown)(int fresh, int red, int green, int blue, bool black);
+#endif
 void subfontPrintu(int x, int y, unsigned short *text, int n)
 {
     do {} while (0);            // a debug macro that is empty here
@@ -296,6 +299,11 @@ void subfontPrintu(int x, int y, unsigned short *text, int n)
         if (supersampleMode) {
             x = x * 32 + 0x5800;
             y = y * 16 + 0x7200;
+#ifdef FAYDARK_PC
+            if (drawingShown)
+                fieldShift = 0;
+            else
+#endif
             if (y & 0x10) {
                 y = (engineGetField() & 1) ? y + 0x10 : y - 0x10;
                 fieldShift = (engineGetField() & 1) ? (curFont->texture->height >> 1) * 16 : -4;
@@ -341,6 +349,17 @@ void subfontPrintu(int x, int y, unsigned short *text, int n)
                         dimmed = 0;
                         fontColor(lastFontColor, lastFontCharAlpha, 0);
                     }
+#ifdef FAYDARK_PC
+                    if (supersampleMode && drawingShown) {      // whole, as drawTexture in cacheclear.cpp
+                        unsigned long *q = (unsigned long *)p.cur;
+                        q[0] = (u0 + 4) | ((v0 * 2 + 8) << 16);
+                        q[1] = x | ((y + dy * 2) << 16);
+                        q[2] = (u1 + 4) | ((v1 * 2 + 8) << 16);
+                        q[3] = (x + (u1 - u0) * 2) | ((y + (dy + (v1 - v0)) * 2) << 16);
+                        p.cur += 8;
+                        x += curFont->glyphs[g].advance << 5;
+                    } else
+#endif
                     if (engineFullFrameMode) {
                         drawTexture(p, curFont->texture->height, x, y + dy * 2, x + (u1 - u0) * 2, y + (dy + (v1 - v0)) * 2, u0,
                                     v0, u1, v1);
@@ -382,6 +401,14 @@ void subfontPrintu(int x, int y, unsigned short *text, int n)
 void _fontPrintu(int x, int y, unsigned short *text, int n)
 {
     if (GLISTSIZE - ((unsigned long long *)glistp - gstart) >= 6000) {
+#ifdef FAYDARK_PC
+        if (supersampleMode && drawingShown) {
+            setScanMask(1);
+            subfontPrintu(x, y, text, n);
+            setScanMask(0);
+            return;
+        }
+#endif
         if (!engineFullFrameMode) {
             subfontPrintu(x, y, text, n);
             return;

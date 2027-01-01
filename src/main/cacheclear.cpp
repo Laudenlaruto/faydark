@@ -943,8 +943,16 @@ struct ShortCode {
 #define SHORT_CODES ((ShortCode *)DEVICE(0x70003800))
 
 // The same with 1126 lines (of the H-blank counter) less: what a row of blocks can take.
+#ifdef FAYDARK_PC
+extern bool hostOn();
+extern bool hostHasTime(int of, int thousandths);       // pc/platform/host.cpp
+#endif
 static inline int rowTimeIsUp()
 {
+#ifdef FAYDARK_PC
+    if (hostOn())               // time of its own: what waits for the display does not count
+        return !hostHasTime(1, 3);
+#endif
     int full = 18780;
     unsigned limit;
     if (engineFullFrameMode)
@@ -1514,8 +1522,22 @@ int engineGetField();
 
 // Appends to the packet the GS registers of a textured quad: the texture's w x h at (x, y) with the texel rectangle (u0, v0)-(u1, v1). Full-frame (interlaced) mode draws it as
 // two field-sized strips, supersampling moves it by a field's worth of lines, the plain mode is one sprite.
+#ifdef FAYDARK_PC
+extern void (*drawingShown)(int fresh, int red, int green, int blue, bool black);
+#endif
 void drawTexture(Packet &pk, _texture *t, int x, int y, int u0, int v0, int u1, int v1)
 {
+#ifdef FAYDARK_PC
+    if (supersampleMode && drawingShown) {      // whole: these textures hold their even lines in the upper half and the odd ones in the lower, one for each field of a television
+        pk.setReg(GS_SCANMSK, 1);               // no value of the PS2's: tells the renderer to put the lines together
+        pk.setUV(u0 * 16 + 4, v0 * 16 + 8);
+        pk.setXY(x * 32 + 0x5800, y * 16 + 0x7200);
+        pk.setUV(u1 * 16 + 4, v1 * 16 + 8);
+        pk.setXY((x + t->width) * 32 + 0x5800, (y + t->height) * 16 + 0x7200);
+        pk.setReg(GS_SCANMSK, 0);
+        return;
+    }
+#endif
     if (engineFullFrameMode) {
         x <<= 5;
         y <<= 4;
