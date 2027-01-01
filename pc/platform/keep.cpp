@@ -105,6 +105,8 @@ bool keepGame()
             else
                 k.data.reset(new Word[n]), copy(k.data.get(), at, n);
             pieces.push_back(std::move(k));
+            if (pieces.size() % 256 == 0)
+                hostLoads();                            // the start screen goes on; nothing of the game changes meanwhile
         }
     }
     keepHost(true), keepSound(true), keepSystem(true), keepCard(true);

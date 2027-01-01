@@ -294,6 +294,7 @@ struct Title {
     double from = 0;
     float dark = 0, town = 0, loud = 0;     // 0 to 1: how far the scene has faded out; the level has come out of the mist; its sound can be heard
     bool covered = false;
+    bool canLeave = false;                  // the game is at the level, and may be left with a jump
     int ready = 0;                          // pictures in a row with all textures
     double levelFrom = 0, last = -1;
     long turns = 0;
@@ -540,10 +541,19 @@ void titleTurn()
     title.turns++;
     events();
     applySettings();
-    if (seconds() > looked + 1)
+    auto again = [] {                       // the menu is drawn anew, with what it says now: a mouse where nothing is
+        MenuInput in;
+        in.x = in.y = 0;
+        menuInput(in, about);
+    };
+    if (seconds() > looked + 1) {
+        const std::string before = about.saves + about.controllers;
         lookAround(), looked = seconds();
+        if (before != about.saves + about.controllers)
+            again();
+    }
     if (!complaint.empty() && seconds() > complaintUntil)
-        complaint.clear(), lookAt(image), menuOpen(true, 0);
+        complaint.clear(), lookAt(image), again();
     MenuWish wish = menuTurn();
     if (titleUntil && title.turns == titleUntil)
         wish = MenuWish::PLAY;
@@ -666,7 +676,7 @@ void titlePicture()
 void titleLoads()                           // host.loads
 {
     titlePicture();
-    if (title.plays && title.dark >= 1 && !attempt.empty() && title.level != Title::SHOWN) {       // not to be waited for
+    if (title.plays && title.dark >= 1 && title.canLeave && title.level != Title::SHOWN) {       // not to be waited for
         hostLeaves();
         longjmp(beforeLevel, 1);
     }
@@ -752,7 +762,7 @@ void titleShow(render::Look look)
         flamesAsked = true;
     if (title.ready < 8)
         title.ready = (busy || std::exchange(title.covered, false)) && now() - title.levelFrom < 8 ? 0 : title.ready + 1;
-    const int each = fast || recording ? 1 : picturesEach();
+    const int each = fast || recording || title.ready < 8 ? 1 : picturesEach();
     gpu->between = each > 1;
     auto turn = drawing();
     titleNight();
@@ -804,7 +814,8 @@ void titleLevel()
         host.saves = nullptr;               // nothing is read from the card, and nothing written
         host_view = titleView;
         if (!setjmp(beforeLevel))
-            showLevel(LEVEL);
+            title.canLeave = true, showLevel(LEVEL);
+        title.canLeave = false;
 #if defined(__aarch64__)
         __asm__ volatile("msr fpcr, %0" : : "r"(numbersBefore));
 #endif
@@ -862,7 +873,10 @@ void blank()
                 x = int16_t(float(x) * 0.6f * title.loud * title.loud * (1 - title.dark));
         fwrite(samples, 4, 801, recording);
     }
-    if (!fast && next > now)
+    const bool covered = title.on && title.level != Title::OVER && title.ready < 8;        // nobody sees the game's pictures yet: the sooner they are through the better
+    if (covered)
+        next = now;
+    if (!fast && !covered && next > now)
         SDL_DelayPrecise(Uint64((next - now) * 1e9));
 }
 
