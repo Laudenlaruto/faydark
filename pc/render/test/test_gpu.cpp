@@ -346,6 +346,37 @@ static int write(const char *file, bool window, bool seen, const char *folder)
             if (there != seen)
                 failures++, printf("%s: the window was %s\n", name.c_str(), there ? "drawn into, though hidden" : "not drawn into");
             g->overlay({}, 0, 0);
+            // the night of the start screen: the sky alone, half of it there, all of it, and the next picture; then everything as before
+            const auto take = [&](const std::string &what) { shown.push_back({what + name, 800, 600, g->screen(800, 600)}); };
+            g->present({}), take("before the night ");
+            const Bytes plain = shown.back().pixels;
+            g->night.on = true, g->night.count = 2, g->night.glowX = 0.1f, g->night.glowY = 0.5f, g->night.glow = 1;
+            g->night.lights[0] = {0.45f, 0.4f, 1, false}, g->night.lights[1] = {0.8f, 0.65f, 1, true};
+            g->night.town = 0, g->finish(), g->present({0, 0, 0, 1}), take("night, nothing there ");      // (the game's colours do not count)
+            auto light = [&](float x, float y) {        // around a place
+                int sum = 0;
+                for (int v = -2; v <= 2; v++)
+                    for (int u = -2; u <= 2; u++)
+                        sum += shown.back().pixels[size_t((int(y * 600) + v) * 800 + int(x * 800) + u) * 4 + 1];
+                return sum / 25;
+            };
+            // the picture stands in the middle of 800 x 600; the moon is 250 of 1080 lines to the right of the middle
+            const float picture = float(wide) / float(high), across = picture > 800.0f / 600 ? 800 : 600 * picture, lines = across / picture;
+            const float mx = 0.5f + 250 * lines / 1080 / 800, my = 0.5f + (262 - 540) * lines / 1080 / 600;
+            checks++;
+            if (mx < 0.95f && (light(mx, my) < 120 || light(mx, my) < 2 * light(0.3f, 0.35f)))
+                failures++, printf("%s: no moon in the night: %d, beside it %d\n", name.c_str(), light(mx, my), light(0.3f, 0.35f));
+            const Bytes alone = shown.back().pixels;
+            g->night.town = 0.5f, g->finish(), g->present({}), take("night, half there ");
+            g->night.town = 1, g->night.time = 3600, g->finish(), g->present({}), take("night ");
+            g->night.time += 1 / 60.0f, g->finish(), g->present({}), take("night, the next one ");
+            checks++;
+            if (alone == shown.back().pixels)
+                failures++, printf("%s: the night does not show the picture\n", name.c_str());
+            g->night.on = false, g->finish(), g->present({});
+            checks++;
+            if (g->screen(800, 600) != plain)
+                failures++, printf("%s: something of the night is left\n", name.c_str());
         }
         g->forget();
         if (&size == &sizes[0] || &size == &sizes[3]) { // a player's own textures, with smaller copies of themselves: here the same ones again, drawn small and large
