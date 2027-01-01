@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Describe the game's data for the port: which variables the C code uses without defining them, where the PS2 executable has them, and what they are made of.
 
-    pc/data/gen.py [--jobs N]            # needs g++, pyelftools, iso/SLUS_205.65, asm/ and build/SLUS_205.65.elf (a finished PS2 build)
+    tools/port_tables.py KELETHIN [--jobs N]            # needs g++, pyelftools, iso/SLUS_205.65, asm/ and build/SLUS_205.65.elf (a finished PS2 build)
 
-Writes pc/data/tables.inc and build/pcdata/report.txt. tables.inc holds names, addresses and layouts, never contents: the port reads those from the
+Writes port/data/tables.inc in KELETHIN, the folder of the port's repository, and build/pcdata/report.txt. tables.inc holds names, addresses and layouts, never contents: the port reads those from the
 player's own executable (data.cpp).
 
 How: every source file is compiled for a 64-bit machine with debug information. That gives the type of every variable, with each member's place. The PS2's
@@ -29,8 +29,9 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "build" / "pcdata"
+TABLES = Path(sys.argv[1] if len(sys.argv) > 1 else "") / "port" / "data" / "tables.inc"
 RETAIL, BUILT = ROOT / "iso" / "SLUS_205.65", ROOT / "build" / "SLUS_205.65.elf"
 # marks of the linker and of code, no variables
 # the programs of the vector units: data.cpp takes them whole
@@ -543,6 +544,8 @@ def rank(lay: Layout, t, users: int):
 
 
 def main():
+    if not TABLES.is_file():
+        sys.exit("tools/port_tables.py KELETHIN [--jobs N]: the folder of the port's repository comes first")
     jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else os.cpu_count() or 4
     lock = open(ROOT / "build" / "pcdata.lock", "w")
     try:
@@ -675,7 +678,7 @@ def overlaps(d: Describe):
 
 def write(d: Describe, aliases, new):
     overlaps(d)
-    out = ["// Written by pc/data/gen.py. Where the PS2 executable has the game's variables, and what they are made of. No contents.", "",
+    out = ["// Written by tools/port_tables.py of the decompilation project. Where the PS2 executable has the game's variables, and what they are made of. No contents.", "",
            "// RUN(kind, place on the PS2, place here, bytes): N numbers, P a pointer, B a bool, I a number that can hold an address, V a table of virtual functions", "#ifdef TYPE"]
     for i, t in enumerate(d.types):
         runs = " ".join(f"RUN({'N' if r[0] == '?' else r[0]}, {r[1]:#x}, {r[2]:#x}, {r[3] if r[0] in 'N?' else 0:#x})" for r in t["runs"])
@@ -701,7 +704,7 @@ def write(d: Describe, aliases, new):
     out += ["#endif", "", "// functions that tables point to: address, the old compiler's name, today's (missingFunction: not in the C code read)", "#ifdef FUNCTION"]
     out += [f'FUNCTION({a:#010x}, "{n}", "{new[a]}")' for a, n in sorted(d.fn.items())]
     out += ["#endif", ""]
-    (ROOT / "pc" / "data" / "tables.inc").write_text("\n".join(out))
+    TABLES.write_text("\n".join(out))
 
 
 if __name__ == "__main__":

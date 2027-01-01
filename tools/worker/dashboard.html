@@ -104,12 +104,6 @@ button[aria-pressed="true"] { background: var(--text-primary); color: var(--surf
 
   <div class="grid tiles" id="tiles"></div>
 
-  <div class="card" style="margin-bottom: 12px" id="interactive-card" hidden>
-    <h2>Working now <span class="muted" id="interactive-updated"></span></h2>
-    <div class="scroll"><table id="workers"></table></div>
-    <div class="sub" id="landings" style="margin-top: 10px"></div>
-  </div>
-
   <div class="card" style="margin-bottom: 12px">
     <h2>By area</h2>
     <div class="scroll"><table id="remaining"></table></div>
@@ -160,22 +154,6 @@ const fmtClock = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: "2-dig
 
 let last = null, measure = "functions";
 
-function renderInteractive(d) {
-  const s = d.interactive;
-  $("interactive-card").hidden = !s || !(s.workers.length + s.landings.length);
-  if (!s) return;
-  const old = d.now - s.updated > 180;
-  $("interactive-updated").textContent = old ? `(as of ${fmtTime(s.updated)})` : "";
-  $("workers").innerHTML = s.workers.map((w) => {
-    const busy = !old && !w.state && d.now - w.last < 1200;
-    return `<tr><td style="white-space:nowrap"><span class="status-tag"><span class="dot ${busy ? "good pulse" : ""}"></span><strong>${esc(w.name)}</strong></span></td>
-      <td>${esc(w.area)}${w.state ? ` <span class="muted">(${esc(w.state)})</span>` : ""}</td>
-      <td class="num muted" style="white-space:nowrap">${w.noted ? `${nf.format(w.noted)} ready for review` : ""}</td></tr>`;
-  }).join("");
-  const now = s.landings.filter((l) => l.state === "building"), wait = s.landings.length - now.length;
-  $("landings").textContent = s.landings.length ? `Going to GitHub: ${now.map((l) => l.title).join("; ") || "starting"}${wait ? ` (${wait} more waiting)` : ""}` : "";
-}
-
 function render(d) {
   last = d;
   const now = d.now;
@@ -194,7 +172,6 @@ function render(d) {
 
   drawChart(d);
 
-  renderInteractive(d);
 
   // what's left (docs/remaining.md)
   $("remaining").innerHTML = (d.remaining || []).map((r) => {

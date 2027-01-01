@@ -21,5 +21,4 @@ tools/worker/run.sh .venv/bin/ninja                        # must print OK
 ## Dashboard
 
 `tools/worker/dashboard.sh` starts `faydark-dashboard` on port 8765 (`FAYDARK_DASH_PORT`); it restarts on its own. `/` shows the decompilation, `/port` the port to
-the Mac (`pc/dashboard/`; its steps are in `status.json`). Run the script again after changing `dashboard.py`. What is being worked on comes from two small scripts on
-the host, `tools/worker/interactive_status.py` and `pc/dashboard/port_status.py`.
+the Mac (`port.html`; its steps are in `port.json` and are written by hand). Run the script again after changing `dashboard.py`.

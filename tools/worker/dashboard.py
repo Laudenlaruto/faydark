@@ -4,7 +4,7 @@
     .venv/bin/python tools/worker/dashboard.py [--port 8765]
 
 It never writes to the repo. / shows tools/worker/dashboard.html with /api/status: the numbers from config/decompiled.txt, their history from git,
-the areas of docs/remaining.md, what is being worked on (build/interactive.json) and the latest commits. /port: see port() and pc/dashboard/.
+the areas of docs/remaining.md and the latest commits. /port shows tools/worker/port.html with the steps of port.json beside it.
 """
 
 from __future__ import annotations
@@ -26,7 +26,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 from elftools.elf.elffile import ELFFile  # noqa: E402
 
 ORIG = ROOT / "iso" / "SLUS_205.65"
-INTERACTIVE = ROOT / "build" / "interactive.json"  # tools/worker/interactive_status.py
 HTML = Path(__file__).with_name("dashboard.html")
 # the game's code: .text and the contiguous code block of .srs (as tools/progress.py)
 CODE_RANGES = [(0x100000, 0x31B510), (0x01000000, 0x0118E53C)]
@@ -162,18 +161,6 @@ def subsystems():
         return out
     return cached("subsystems", (mtime(symbols), mtime(smap), mtime(listed)), load)
 
-# why a run stopped before the agent started (first match wins)
-
-
-def interactive():
-    """Workers and landings of the interactive session, or None when none of it was reported in the last day."""
-    try:
-        d = json.loads(INTERACTIVE.read_text())
-        return d if time.time() - d["updated"] < 86400 else None
-    except (OSError, ValueError, KeyError):
-        return None
-
-
 def status():
     with _busy:
         return build_status()
@@ -204,22 +191,14 @@ def build_status() -> dict:
         "now": time.time(), "head": head[:7],
         "progress": {**tally(done), "inferred": len(inferred), "all_functions": all_functions(), "total_bytes": sum(index[1].values()), "total_other_bytes": sum(index[2].values())},
         "history": progress_history(head),
-        "interactive": interactive(),
         "remaining": remaining(done),
         "commits": [dict(zip(("commit", "t", "subject"), l.split("\t", 2))) for l in git("log", "-10", "--format=%h%x09%ct%x09%s").splitlines()],
     }
 
 
 def port() -> dict:
-    """The port's page (/port): its steps from pc/dashboard/status.json, the live counts of pc/dashboard/port_status.py, its commits."""
-    live = ROOT / "build" / "port.json"
-    try:
-        counts = json.loads(live.read_text())
-    except (OSError, ValueError):
-        counts = None
-    return {"now": time.time(), "head": git("rev-parse", "--short=7", "HEAD").strip(), "status": json.loads((ROOT / "pc" / "dashboard" / "status.json").read_text()),
-            "live": counts, "commits": [dict(zip(("commit", "t", "subject"), (h, int(s), m))) for h, s, m in
-                                        (l.split("\t", 2) for l in git("log", "-8", "--format=%h%x09%ct%x09%s", "--", "pc").splitlines())]}
+    """The port's page (/port). The port itself is in another repository, so its steps are written by hand."""
+    return {"now": time.time(), "status": json.loads(HTML.with_name("port.json").read_text())}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -239,7 +218,7 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/status":
                 self.send(200, json.dumps(status()).encode(), "application/json")
             elif u.path in ("/port", "/port/"):
-                self.send(200, (ROOT / "pc" / "dashboard" / "index.html").read_bytes(), "text/html; charset=utf-8")
+                self.send(200, HTML.with_name("port.html").read_bytes(), "text/html; charset=utf-8")
             elif u.path == "/api/port":
                 self.send(200, json.dumps(port()).encode(), "application/json")
             else:

@@ -48,7 +48,7 @@
   {
    "title": "Linux",
    "state": "now",
-   "text": "builds and plays like the Mac version in tests; still to do: a real graphics card, a Steam Deck, a package"
+   "text": "builds from nothing and plays in tests, checked after every push; still to do: a real graphics card, a Steam Deck, a package"
   },
   {
    "title": "A repository of its own",

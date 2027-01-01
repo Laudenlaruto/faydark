@@ -134,14 +134,6 @@ a { color: inherit; }
     <h2 id="stage-title">This stage</h2>
     <div class="scroll"><table class="steps" id="steps"></table></div>
   </div>
-  <div class="card" style="margin-bottom: 12px" id="parts-card" hidden>
-    <h2>Working now: shared classes <span class="muted" id="parts-updated"></span></h2>
-    <div class="scroll"><table id="parts"></table></div>
-  </div>
-  <div class="card">
-    <h2>Latest changes to the port</h2>
-    <div class="scroll"><table id="commits"></table></div>
-  </div>
 </div>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -149,7 +141,6 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const nf = new Intl.NumberFormat();
 const pct = (x) => (x < 1 ? Math.min(99, Math.round(100 * x)) : 100) + "%";       // 100% only when it is all done
 const clock = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-const day = (t) => new Date(t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 const meter = (x, small) => `<div class="meter${small ? " small" : ""}"><span style="width:${(100 * x).toFixed(1)}%"></span></div>`;
 const tile = (label, value, note, x) => `<div class="card tile"><div class="label">${label}</div><div class="value">${value}</div>${x == null ? "" : meter(x)}<div class="note">${note}</div></div>`;
 const STATE = { done: ["good", "Done"], now: ["good pulse", "Now"], next: ["warning", "Next"], later: ["", "Later"] };
@@ -165,17 +156,15 @@ const STATE = { done: ["good", "Done"], now: ["good pulse", "Now"], next: ["warn
 })();
 
 function render(d) {
-  const s = d.status, c = s.compile, parts = (d.live && d.live.parts) || [];
+  const s = d.status, c = s.compile;
   $("goal").textContent = s.goal;
-  $("updated").textContent = `updated ${clock(d.now)} · ${d.head}`;
-  const start = parts.reduce((a, p) => a + p.start, 0), left = parts.reduce((a, p) => a + p.left, 0);
+  $("updated").textContent = `updated ${clock(d.now)}`;
   const at = Math.max(0, s.stages.findIndex((x) => x.state === "now"));
   const done = s.steps.filter((x) => x.state === "done").length;
   $("tiles").innerHTML = [
     tile("Stage", `${at + 1} <small>of ${s.stages.length}</small>`, `${esc(s.stages[at].title)}: ${done} of ${s.steps.length} steps done`),
     tile("Runs on the Mac", `${nf.format(s.running.functions)} <small>functions</small>`, esc(s.running.text)),
     tile("Files that compile in 64-bit", pct(c.as_is / c.files), `${nf.format(c.as_is)} of ${nf.format(c.files)}, with the Mac's own compiler`, c.as_is / c.files),
-    start ? tile("Class copies merged", nf.format(start - left), `of ${nf.format(start)}`, (start - left) / start) : "",
   ].join("");
   const list = (rows, numbers) => rows.map((x, i) => {
     const [dot, label] = STATE[x.state] || STATE.later;
@@ -184,18 +173,6 @@ function render(d) {
   $("stages").innerHTML = list(s.stages, true);
   $("steps").innerHTML = list(s.steps, false);
   $("stage-title").textContent = `Stage ${at + 1}: ${s.stages[at].title}`;
-  $("parts-card").hidden = !parts.length;
-  if (parts.length) {
-    const old = d.now - d.live.updated > 600;
-    $("parts-updated").textContent = old ? `(as of ${day(d.live.updated)})` : "";
-    $("parts").innerHTML = `<tr><th>Part</th><th>Merged</th><th class="num">Copies left</th><th class="num">Last change</th></tr>` + parts.map((p) => {
-      const x = p.start ? (p.start - p.left) / p.start : 0, busy = !old && !p.state && d.now - p.last < 1800;
-      return `<tr><td><span class="status-tag"><span class="dot ${p.state ? "good" : busy ? "good pulse" : ""}"></span><strong>${esc(p.name)}</strong></span> <span class="muted">${p.state ? esc(p.state) : ""}</span></td>
-        <td style="min-width:140px" title="${nf.format(p.start - p.left)} of ${nf.format(p.start)} copies, ${nf.format(p.files)} files">${pct(x)}${meter(x, true)}</td>
-        <td class="num">${nf.format(p.left)}</td><td class="num muted">${p.start === p.left ? "–" : clock(p.last)}</td></tr>`;
-    }).join("");
-  }
-  $("commits").innerHTML = d.commits.map((c) => `<tr><td class="mono muted" style="width:1%">${esc(c.commit)}</td><td>${esc(c.subject)}</td><td class="num muted">${day(c.t)}</td></tr>`).join("") || `<tr><td class="empty">none yet</td></tr>`;
 }
 async function load() {
   try { const r = await fetch("/api/port"); if (!r.ok) throw new Error(await r.text()); render(await r.json()); }
