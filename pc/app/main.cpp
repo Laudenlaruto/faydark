@@ -189,10 +189,13 @@ void events()
         case SDL_EVENT_QUIT:
             leave(0);
         case SDL_EVENT_KEY_DOWN:
-            if (e.key.key == SDLK_F1 && !e.key.repeat)
-                menuKey = true;
-            if ((e.key.key == SDLK_F11 || (e.key.key == SDLK_RETURN && e.key.mod & SDL_KMOD_ALT)) && !e.key.repeat)
-                chosenSettings.screen = !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN), settingsSave();
+            if (!e.key.repeat) {
+                const bool command = e.key.mod & SDL_KMOD_GUI;          // the Mac's own ways, beside those of other machines
+                if (e.key.key == SDLK_F1 || (command && e.key.key == SDLK_COMMA))
+                    menuKey = true;
+                if (e.key.key == SDLK_F11 || (e.key.key == SDLK_RETURN && e.key.mod & (SDL_KMOD_ALT | SDL_KMOD_GUI)) || (command && e.key.key == SDLK_F))
+                    chosenSettings.screen = !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN), settingsSave();
+            }
             break;
         case SDL_EVENT_MOUSE_MOTION: {
             const float d = SDL_GetWindowPixelDensity(window);
@@ -548,7 +551,7 @@ unsigned buttonsOf(int player, float *axes)
             {SDL_SCANCODE_RETURN, START}, {SDL_SCANCODE_Q, L1}, {SDL_SCANCODE_E, R1}, {SDL_SCANCODE_1, L2}, {SDL_SCANCODE_3, R2}, {SDL_SCANCODE_Z, L3}, {SDL_SCANCODE_C, R3},
             {SDL_SCANCODE_UP, UP}, {SDL_SCANCODE_DOWN, DOWN}, {SDL_SCANCODE_LEFT, LEFT}, {SDL_SCANCODE_RIGHT, RIGHT}};
         for (auto &key : keys)
-            if (k[key.from] && !(key.from == SDL_SCANCODE_RETURN && SDL_GetModState() & SDL_KMOD_ALT))
+            if (k[key.from] && !(SDL_GetModState() & SDL_KMOD_GUI) && !(key.from == SDL_SCANCODE_RETURN && SDL_GetModState() & SDL_KMOD_ALT))         // shortcuts are not for the game
                 b |= key.to;
         for (const Press &p : presses)
             if (pictures >= p.from && pictures < p.to)
