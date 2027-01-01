@@ -3,7 +3,7 @@
 # Signed for this machine only ("ad hoc"): others have to allow it in the system settings once. Nothing of the game is in it.
 set -e
 cd "$(dirname "$0")/../.."
-pc/link.py champions pc/app/main.cpp pc/app/settings.cpp pc/app/canvas.cpp pc/render/programs.cpp pc/render/gpu.cpp pc/playtest/play_game.cpp pc/reference/start_game.cpp pc/graphics/gs.cpp pc/graphics/vu1.cpp pc/graphics/chain.cpp pc/graphics/frame.cpp
+pc/link.py champions pc/app/main.cpp pc/app/settings.cpp pc/app/canvas.cpp pc/app/letters.cpp pc/render/programs.cpp pc/render/gpu.cpp pc/playtest/play_game.cpp pc/reference/start_game.cpp pc/graphics/gs.cpp pc/graphics/vu1.cpp pc/graphics/chain.cpp pc/graphics/frame.cpp
 A="${1:-build}/Champions of Norrath.app"
 rm -rf "$A"
 mkdir -p "$A/Contents/MacOS" "$A/Contents/Frameworks" "$A/Contents/Resources"
@@ -15,6 +15,9 @@ install_name_tool -id @rpath/libSDL3.0.dylib "$A/Contents/Frameworks/libSDL3.0.d
 install_name_tool -change "$LIB" @executable_path/../Frameworks/libSDL3.0.dylib "$A/Contents/MacOS/champions" 2> /dev/null
 LICENCE="$(dirname "$(dirname "$LIB")")/share/licenses/SDL3/LICENSE.txt"
 [ -f "$LICENCE" ] && cp "$LICENCE" "$A/Contents/Resources/SDL3 licence.txt"
+# the typefaces are in the program itself; their licence asks to come along
+cp pc/app/fonts/LibreCaslonDisplay-OFL.txt "$A/Contents/Resources/Libre Caslon Display licence.txt"
+cp pc/app/fonts/SortsMillGoudy-OFL.txt "$A/Contents/Resources/Sorts Mill Goudy licence.txt"
 cat > "$A/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

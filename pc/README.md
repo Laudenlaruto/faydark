@@ -83,7 +83,7 @@ FIGHT=1 pc/playtest/run.sh "path/to/the image.iso" 600 1234          # all level
 ```
 
 ```bash
-pc/link.py champions pc/app/main.cpp pc/app/settings.cpp pc/app/canvas.cpp pc/render/{programs,gpu}.cpp pc/playtest/play_game.cpp pc/reference/start_game.cpp pc/graphics/{gs,vu1,chain,frame}.cpp
+pc/link.py champions pc/app/main.cpp pc/app/settings.cpp pc/app/canvas.cpp pc/app/letters.cpp pc/render/{programs,gpu}.cpp pc/playtest/play_game.cpp pc/reference/start_game.cpp pc/graphics/{gs,vu1,chain,frame}.cpp
 build/pc/champions "path/to/the image.iso"               # keys: WASD walk, Space cross, K square, I triangle, L circle, Return start, Tab select; F11 the whole screen
 ```
 
@@ -96,9 +96,16 @@ c++ -std=c++20 -O2 -I. pc/graphics/gs.cpp pc/graphics/test_gs.cpp -lz -o build/p
 On Linux (x86-64) everything is built and run the same way, with clang, the GNU linker and SDL 3; a copy of the tree without git will do. A machine without a graphics card can draw with Mesa's
 lavapipe: `SDL_VIDEODRIVER=offscreen VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json build/pc/champions ... --hidden`.
 
-For players: the program begins with a screen of its own (`pc/app/settings.cpp`, `canvas.cpp`): the image of the disc, the settings, the saved games. It can be switched off; Shift at the start brings it back, and
-an image named on the command line goes straight into the game (`--start` shows the screen all the same). F1, or both sticks pressed, opens the settings (`pc/app/settings.cpp pc/app/canvas.cpp`): resolution, widescreen, pictures a second, shadows, camera and so on, and one line that puts everything back
+For players: the program begins with a screen of its own (`pc/app/settings.cpp`; `canvas.cpp` mixes its pictures, `letters.cpp` reads the typefaces): the image of the disc, the settings, the saved games. It can be switched off; Shift at the start brings it back, and
+an image named on the command line goes straight into the game (`--start` shows the screen all the same). F1, or both sticks pressed, or Command and comma on a Mac, opens the settings: resolution, widescreen, pictures a second, shadows, camera and so on, and one line that puts everything back
 to how the PS2 had it. Saved games, settings and the folder `textures` lie in `~/Library/Application Support/Champions of Norrath`. `pc/app/bundle.sh` makes a Mac program of it.
+
+The typefaces in `pc/app/fonts`, Libre Caslon Display and Sorts Mill Goudy, are under the SIL Open Font License; they become part of the program when `letters.cpp` is compiled (from the project's folder, with `-I.`),
+and their licences have to go with it. The menu's own test needs neither the game nor a window:
+
+```bash
+clang++ -std=c++20 -O2 -I. pc/app/test/menu.cpp pc/app/{settings,canvas,letters}.cpp -o build/pc/test_menu && build/pc/test_menu
+```
 
 Behind the start screen the game itself shows Kelethin: once it is set up, and before its first logo, `titleLevel()` in `pc/app/main.cpp` keeps all of its memory (`platform/keep.cpp`), has `gameLoop()` load
 the level without players, and brings the memory back when somebody wants to play, so the game begins as if nothing had been. While it loads, `hostLoads()` keeps the menu going. The image of another disc starts
