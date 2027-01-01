@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <sys/stat.h>
 #include <filesystem>
 #include <map>
 #include <string>
@@ -136,8 +137,8 @@ Entry entry(const files::path &p, const std::string &name)
     const bool dir = files::is_directory(p, bad);
     e.kind = dir ? 0x8427 : 0x8497;             // readable, writable, executable; folder or file; there
     e.size = dir ? 0 : unsigned(files::file_size(p, bad));
-    const auto age = files::file_time_type::clock::now() - files::last_write_time(p, bad);
-    const time_t when = time(nullptr) - std::chrono::duration_cast<std::chrono::seconds>(age).count();
+    struct stat about = {};
+    const time_t when = stat(p.string().c_str(), &about) ? time(nullptr) : about.st_mtime;
     const tm t = *localtime(&when);
     unsigned char d[8] = {0, (unsigned char)t.tm_sec, (unsigned char)t.tm_min, (unsigned char)t.tm_hour, (unsigned char)t.tm_mday, (unsigned char)(t.tm_mon + 1)};
     const unsigned short year = (unsigned short)(t.tm_year + 1900);
