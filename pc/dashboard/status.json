@@ -54,6 +54,16 @@
    "title": "A repository of its own",
    "state": "done",
    "text": "Kelethin: the port without game data and without GPL code; private for now"
+  },
+  {
+   "title": "Two to four players at one screen",
+   "state": "done",
+   "text": "tested with pretended controllers: from the menu into the game with four, joining in the middle, controllers dropping out, saving and loading; still to do: four real controllers"
+  },
+  {
+   "title": "Smooth edges and sharper textures",
+   "state": "now",
+   "text": "edges are smooth; characters, items and the interface have larger textures; the landscape (4.8 GB on the disc) still has the PS2's"
   }
  ],
  "stages": [
