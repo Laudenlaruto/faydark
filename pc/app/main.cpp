@@ -30,6 +30,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <unistd.h>
 #include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
@@ -152,6 +153,17 @@ void pictureSize(int w, int h)
         gpu->resize(width, height);
 }
 
+// What may help when something does not work: log.txt beside the settings
+FILE *noted = nullptr;
+template <class... T> void note(const char *format, T... what)
+{
+    if (!noted)
+        return;
+    fprintf(noted, "%8.2f  ", double(SDL_GetTicksNS()) * 1e-9);
+    fprintf(noted, format, what...);
+    fputc('\n', noted), fflush(noted);
+}
+
 bool menuKey = false;                       // F1 was pressed
 
 void events()
@@ -169,11 +181,20 @@ void events()
             break;
         case SDL_EVENT_GAMEPAD_ADDED:
             if (SDL_Gamepad *g = SDL_OpenGamepad(e.gdevice.which))
-                gamepads.push_back(g);
+                gamepads.push_back(g), note("controller %zu: %s", gamepads.size(), SDL_GetGamepadName(g));
+            else
+                note("a controller that cannot be opened: %s", SDL_GetError());
             break;
+        case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+            if (static int first = 3; first > 0)
+                first--, note("controller button %s", SDL_GetGamepadStringForButton(SDL_GamepadButton(e.gbutton.button)));
+            break;
+        case SDL_EVENT_WINDOW_FOCUS_GAINED: note("%s", "the window is in front"); break;
+        case SDL_EVENT_WINDOW_FOCUS_LOST: note("%s", "the window is behind"); break;
         case SDL_EVENT_GAMEPAD_REMOVED:
             for (size_t i = 0; i < gamepads.size(); i++)
                 if (SDL_GetGamepadID(gamepads[i]) == e.gdevice.which) {
+                    note("controller %zu is gone", i + 1);
                     SDL_CloseGamepad(gamepads[i]);
                     gamepads.erase(gamepads.begin() + long(i));
                     break;
@@ -365,7 +386,8 @@ bool pad(int player, uint8_t *data)
         if (cx != 0 || cy != 0)
             axes[0] = cx, axes[1] = cy;
     }
-    if (randomSeed)
+    static const long randomFrom = getenv("RANDOM_FROM") ? atol(getenv("RANDOM_FROM")) : 0;       // first the buttons of --press, to load a game
+    if (randomSeed && pictures >= randomFrom)
         anything(player, b, axes);
     // the menu of the port: F1, or both sticks pressed
     static unsigned held[4];
@@ -583,7 +605,8 @@ int main(int argc, char **argv)
         else if (a[0] == '-') rest.push_back(argv[i]);      // the game knows some of its own
         else image = a;
     }
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_AUDIO))
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");          // whether the window is in front is not always known rightly
+    if (!SDL_Init(SDL_INIT_VIDEO | (hidden ? 0 : SDL_INIT_GAMEPAD) | SDL_INIT_AUDIO))
         return fprintf(stderr, "SDL: %s\n", SDL_GetError()), 1;
     window = SDL_CreateWindow("Champions of Norrath", w, h, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (full ? SDL_WINDOW_FULLSCREEN : 0) | (hidden ? SDL_WINDOW_HIDDEN : 0));
     if (!window)
@@ -592,6 +615,9 @@ int main(int argc, char **argv)
     const std::string folder = settings(), remembered = folder + "disc.txt";
     ownFolder = !saves.empty() ? saves + "/" : folder;       // who names a folder gets choices of its own, too
     settingsLoad(ownFolder + "settings.txt");
+    noted = fopen((ownFolder + "log.txt").c_str(), "w");
+    if (noted && !hidden && !isatty(2))         // started without a terminal: where a crash happened goes there, too
+        dup2(fileno(noted), 2);
     if (full)
         chosenSettings.screen = 1;
     else
