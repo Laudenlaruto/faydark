@@ -30,11 +30,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <mutex>
@@ -164,6 +167,16 @@ template <class... T> void note(const char *format, T... what)
     fputc('\n', noted), fflush(noted);
 }
 
+std::string chosen;
+bool asked = false;
+void picked(void *, const char *const *files, int)
+{
+    if (files && files[0])
+        chosen = files[0];
+    asked = true;
+}
+
+MenuInput mouse;                            // since the last turn
 bool menuKey = false;                       // F1 was pressed
 
 void events()
@@ -178,6 +191,21 @@ void events()
                 menuKey = true;
             if ((e.key.key == SDLK_F11 || (e.key.key == SDLK_RETURN && e.key.mod & SDL_KMOD_ALT)) && !e.key.repeat)
                 chosenSettings.screen = !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN), settingsSave();
+            break;
+        case SDL_EVENT_MOUSE_MOTION: {
+            const float d = SDL_GetWindowPixelDensity(window);
+            mouse.x = e.motion.x * d, mouse.y = e.motion.y * d;
+            break;
+        }
+        case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+            const float d = SDL_GetWindowPixelDensity(window);
+            if (e.button.button == SDL_BUTTON_LEFT)
+                mouse.x = e.button.x * d, mouse.y = e.button.y * d, mouse.click = true;
+            break;
+        }
+        case SDL_EVENT_DROP_FILE:               // an image of the disc, drawn onto the window
+            if (e.drop.data)
+                chosen = e.drop.data, asked = true;
             break;
         case SDL_EVENT_GAMEPAD_ADDED:
             if (SDL_Gamepad *g = SDL_OpenGamepad(e.gdevice.which))
@@ -244,20 +272,167 @@ int picturesEach()
 SDL_AudioStream *speaker = nullptr;
 std::string ownFolder;                      // of the program: the player's own textures in "textures"
 
+// ---------------------------------------------------------------- the program's own menu
+bool hidden = false;                        // --hidden
+unsigned blocked[4];                        // held since the menu was closed
+unsigned buttonsOf(int player, float *axes);
+MenuAbout about;
+std::string cards;                          // the folder that stands for the memory card
+
+void screenSize(int &w, int &h)
+{
+    w = gpu->width(), h = gpu->height();
+    if (!hidden)
+        SDL_GetWindowSizeInPixels(window, &w, &h);
+}
+
+// Once a picture: what the menu is told, and what it shows
+MenuWish menuTurn()
+{
+    static unsigned held = 0;
+    static double again = 0;                // when a direction that is held counts once more
+    static bool was = false;
+    unsigned b = 0;
+    for (int p = 0; p < 4; p++) {
+        float axes[4] = {};
+        if (p && size_t(p) >= gamepads.size())
+            break;
+        b |= buttonsOf(p, axes);
+        b |= (axes[3] < -0.6f ? UP : 0) | (axes[3] > 0.6f ? DOWN : 0) | (axes[2] < -0.6f ? LEFT : 0) | (axes[2] > 0.6f ? RIGHT : 0);
+    }
+    const unsigned arrows = UP | DOWN | LEFT | RIGHT;
+    unsigned fresh = b & ~held;
+    if (fresh & arrows)
+        again = seconds() + 0.4;
+    else if (b & arrows && seconds() > again)
+        fresh |= b & arrows, again = seconds() + 0.1;
+    const bool both = (b & (L3 | R3)) == (L3 | R3) && b != held && fresh & (L3 | R3);
+    held = b;
+    const bool toggle = std::exchange(menuKey, false) || both;
+    MenuInput in = std::exchange(mouse, MenuInput());
+    MenuWish wish = MenuWish::NOTHING;
+    if (toggle && host.on) {
+        if (menuIsOpen())
+            menuClose(), wish = MenuWish::CLOSED;
+        else
+            menuOpen(false);
+    } else if (menuIsOpen()) {
+        in.up = fresh & UP, in.down = fresh & DOWN, in.left = fresh & LEFT, in.right = fresh & RIGHT, in.choose = fresh & (CROSS | START), in.back = fresh & CIRCLE, in.previous = fresh & L1, in.next = fresh & R1;
+        wish = menuInput(in, about);
+    }
+    if (menuIsOpen()) {
+        int w = 0, h = 0;
+        bool another = false;
+        screenSize(w, h);
+        const std::vector<uint8_t> &p = menuPicture(w, h, about, another);
+        if (another || !was) {
+            const auto turn = drawing();
+            gpu->overlay(p, w, h);
+        }
+    } else if (was) {
+        for (unsigned &x : blocked)
+            x = ~0u;
+        const auto turn = drawing();
+        gpu->overlay({}, 0, 0);
+    }
+    if (was != menuIsOpen() && !hidden)
+        menuIsOpen() ? SDL_ShowCursor() : SDL_HideCursor();
+    was = menuIsOpen();
+    return wish;
+}
+
+// Looks at an image of a disc and says what it is
+void lookAt(const std::string &image)
+{
+    about.disc = image.substr(image.find_last_of("/\\") + 1), about.good = false;
+    if (image.empty())
+        about.says = "Choose the image of your own disc (.iso), or draw the file onto this window. The American version is needed.";
+    else if (!disc::open(image.c_str()))
+        about.says = disc::problem.rfind("cannot open", 0) == 0 ? "This file cannot be opened. Has it been moved?" : "This is not an image of the game's disc.";
+    else if (disc::whole("SLUS_205.65").empty())
+        about.says = "This is another version of the game. Only the American one (SLUS-20565) can be played.";
+    else
+        about.says = "The American version. Ready to play.", about.good = true;
+}
+void lookAround()                           // the saved games and the controllers
+{
+    int games = 0;
+    time_t last = 0;
+    std::error_code bad;
+    for (const auto &f : std::filesystem::recursive_directory_iterator(cards, bad))
+        if (f.path().filename().string().find("_slot") != std::string::npos) {
+            struct stat s = {};
+            games++;
+            if (!stat(f.path().string().c_str(), &s))
+                last = std::max(last, s.st_mtime);
+        }
+    char when[80] = "";
+    if (last)
+        strftime(when, sizeof when, games == 1 ? ", from %d.%m.%Y, %H:%M" : ", the last from %d.%m.%Y, %H:%M", localtime(&last));
+    about.saves = games ? std::to_string(games) + (games == 1 ? " saved game" : " saved games") + when : "None yet";
+    about.controllers.clear();
+    for (SDL_Gamepad *g : gamepads)
+        about.controllers += (about.controllers.empty() ? "" : ", ") + std::string(SDL_GetGamepadName(g) ? SDL_GetGamepadName(g) : "Controller");
+    if (gamepads.empty())
+        about.controllers = "None. Keyboard: WASD to walk, Space, K, I and L for the buttons";
+}
+
+void nextPicture()                          // of the screen before the game, for tests
+{
+    pictures++;
+    if (std::find(also.begin(), also.end(), pictures) != also.end())
+        save(shot.substr(0, shot.rfind('.')) + "-" + std::to_string(pictures) + ".png");
+    if (pictures == lastPicture) {
+        if (!shot.empty())
+            save(shot);
+        leave(0);
+    }
+}
+
+void applySettings();
+// The screen before the game; returns when it is to begin, with the image to play
+void startScreen(std::string &image)
+{
+    menuOpen(true, about.good ? 0 : 1);
+    double looked = -10;
+    for (;;) {
+        events();
+        applySettings();
+        if (seconds() > looked + 1)
+            lookAround(), looked = seconds();
+        const MenuWish wish = menuTurn();
+        gpu->finish();
+        gpu->present({});
+        nextPicture();
+        SDL_Delay(hidden ? 1 : 5);
+        if (asked) {
+            asked = false;
+            if (!chosen.empty())
+                lookAt(image = chosen), menuOpen(true, about.good ? 0 : 1);
+        }
+        switch (wish) {
+        case MenuWish::PLAY: menuClose(), menuTurn(); return;
+        case MenuWish::DISC: {
+            static const SDL_DialogFileFilter kinds[] = {{"Image of the disc", "iso;bin;img"}, {"All files", "*"}};
+            chosen.clear();
+            SDL_ShowOpenFileDialog(picked, nullptr, window, kinds, 2, nullptr, false);
+            break;
+        }
+        case MenuWish::FOLDER: {
+            std::string url = "file://";
+            for (char c : cards)
+                url += c == ' ' ? std::string("%20") : std::string(1, c);
+            SDL_OpenURL(url.c_str());
+            break;
+        }
+        case MenuWish::QUIT: leave(0);
+        default: break;
+        }
+    }
+}
+
 void applySettings()
 {
-    static bool was = false;
-    if (settingsOpen() || was) {
-        int w = 0, h = 0;
-        static std::vector<uint8_t> shown;
-        const std::vector<uint8_t> &p = settingsPicture(w, h);
-        if (!settingsOpen() || !was || p != shown) {
-            const auto turn = drawing();
-            shown = settingsOpen() ? p : std::vector<uint8_t>();
-            gpu->overlay(shown, w, h);
-        }
-        was = settingsOpen();
-    }
     if (!settingsChanged())
         return;
     const Settings &s = chosenSettings;
@@ -287,6 +462,7 @@ void blank()
     Own own;
     events();
     applySettings();
+    menuTurn();
     static double next = 0;
     const double now = seconds();
     if (now > next + 0.1)
@@ -339,16 +515,11 @@ void anything(int player, unsigned &b, float *axes)
         b |= number(pictures / 90, 7) % 2 ? L1 : R1;        // held down: another set of buttons
 }
 
-unsigned blocked[4];
 
-bool pad(int player, uint8_t *data)
+// What is held down by controller, keyboard and tests; axes: right x, y, left x, y
+unsigned buttonsOf(int player, float *axes)
 {
-    Own own;
-    if (player && size_t(player) >= gamepads.size() && !(randomSeed && player < host_players))
-        return false;
     unsigned b = 0;
-    float axes[4] = {};                     // right x, y, left x, y
-    float l1 = 0, r1 = 0;
     if (size_t(player) < gamepads.size()) {
         SDL_Gamepad *g = gamepads[size_t(player)];
         static const struct { SDL_GamepadButton from; unsigned to; } buttons[] = {
@@ -389,16 +560,20 @@ bool pad(int player, uint8_t *data)
     static const long randomFrom = getenv("RANDOM_FROM") ? atol(getenv("RANDOM_FROM")) : 0;       // first the buttons of --press, to load a game
     if (randomSeed && pictures >= randomFrom)
         anything(player, b, axes);
-    // the menu of the port: F1, or both sticks pressed
-    static unsigned held[4];
-    const unsigned fresh = b & ~held[player & 3];
-    held[player & 3] = b;
-    const bool both = (b & (L3 | R3)) == (L3 | R3) && fresh & (L3 | R3);
-    if (settingsInput(both || (player == 0 && std::exchange(menuKey, false)), fresh & UP, fresh & DOWN, fresh & LEFT, fresh & (RIGHT | CROSS), fresh & CIRCLE) || settingsOpen() || held[player & 3] & blocked[player & 3]) {
-        blocked[player & 3] = b;                            // what is still held when it closes was not meant for the game
+    return b;
+}
+
+bool pad(int player, uint8_t *data)
+{
+    Own own;
+    if (player && size_t(player) >= gamepads.size() && !(randomSeed && player < host_players))
+        return false;
+    float axes[4] = {}, l1 = 0, r1 = 0;
+    unsigned b = buttonsOf(player, axes);
+    blocked[player & 3] &= b;               // what was still held when the menu closed was not meant for the game
+    b &= ~blocked[player & 3];
+    if (menuIsOpen())
         b = 0, axes[0] = axes[1] = axes[2] = axes[3] = 0;
-    } else
-        blocked[player & 3] = 0;
     l1 = b & L1 ? 1 : 0, r1 = b & R1 ? 1 : 0;
     memset(data, 0, 32);
     data[1] = 0x79;
@@ -528,14 +703,6 @@ void SDLCALL sound(void *, SDL_AudioStream *to, int more, int)
 
 std::string settings() { char *p = SDL_GetPrefPath("", "Champions of Norrath"); std::string s = p ? p : "./"; SDL_free(p); return s; }
 
-std::string chosen;
-bool asked = false;
-void picked(void *, const char *const *files, int)
-{
-    if (files && files[0])
-        chosen = files[0];
-    asked = true;
-}
 
 void parsePresses(const char *text)
 {
@@ -564,7 +731,7 @@ int main(int argc, char **argv)
     setvbuf(stdout, nullptr, _IOLBF, 0);
     std::string image, level, saves, record;
     int w = 1440, h = 1080;
-    bool full = false, hidden = false;
+    bool full = false, startFirst = false;
     std::vector<char *> rest = {argv[0]};
     for (int i = 1; i < argc; i++) {
         const std::string a = argv[i];
@@ -579,6 +746,7 @@ int main(int argc, char **argv)
         }
         else if (a == "--window") sscanf(next, "%dx%d", &w, &h), i++;
         else if (a == "--full") full = true;
+        else if (a == "--start") startFirst = true;
         else if (a == "--level") level = next, i++;
         else if (a == "--players") host_players = std::clamp(atoi(next), 1, 4), i++;
         else if (a == "--race") host_race = atoi(next), i++;
@@ -622,27 +790,23 @@ int main(int argc, char **argv)
         chosenSettings.screen = 1;
     else
         SDL_SetWindowFullscreen(window, chosenSettings.screen == 1);
-    if (image.empty()) {
+    cards = saves.empty() ? folder + "memory card" : saves;
+    SDL_CreateDirectory(cards.c_str());
+    int pw = 0, ph = 0;
+    SDL_GetWindowSizeInPixels(window, &pw, &ph);
+    const int height = pictureLines(ph);
+    std::string problem;
+    gpu = render::Gpu::open(window, pictureWidth(pw, ph, height), height, &problem);
+    if (!gpu)
+        return fprintf(stderr, "%s\n", problem.c_str()), 1;
+    const bool named = !image.empty();          // on the command line: straight into the game
+    if (!named) {
         std::ifstream in(remembered);
         std::getline(in, image);
     }
-    while (image.empty() || !disc::open(image.c_str())) {
-        if (!image.empty())
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Champions of Norrath", disc::problem.c_str(), window);
-        static const SDL_DialogFileFilter kinds[] = {{"Image of the disc", "iso;bin;img"}, {"All files", "*"}};
-        asked = false, chosen.clear();
-        SDL_ShowOpenFileDialog(picked, nullptr, window, kinds, 2, nullptr, false);
-        while (!asked) {
-            SDL_Event e;
-            while (SDL_PollEvent(&e))
-                if (e.type == SDL_EVENT_QUIT)
-                    return 0;
-            SDL_Delay(10);
-        }
-        if (chosen.empty())
-            return 0;
-        image = chosen;
-    }
+    lookAt(image);
+    if (startFirst || !about.good || (!named && (chosenSettings.start || SDL_GetModState() & SDL_KMOD_SHIFT)))
+        startScreen(image);
     data::function = gameFunction;
     if (!data::load(disc::whole("SLUS_205.65"))) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Champions of Norrath", ("This is not the American disc of the game (SLUS-20565): " + data::problems[0]).c_str(), window);
@@ -651,17 +815,8 @@ int main(int argc, char **argv)
     soundLibrary(disc::whole("BG/0MOD/LIBSD.IRX"));
     std::ofstream(remembered) << image << "\n";
 
-    int pw = 0, ph = 0;
-    SDL_GetWindowSizeInPixels(window, &pw, &ph);
-    const int height = pictureLines(ph);
-    std::string problem;
-    gpu = render::Gpu::open(window, pictureWidth(pw, ph, height), height, &problem);
-    if (!gpu)
-        return fprintf(stderr, "%s\n", problem.c_str()), 1;
     gpu->memory = [](uint32_t a) { return a ? (uint8_t *)gameMemory + a : nullptr; };
 
-    static const std::string cards = saves.empty() ? folder + "memory card" : saves;
-    SDL_CreateDirectory(cards.c_str());
     host.on = true;
     host.blank = blank, host.pad = pad, host.rumble = rumble, host.show = show, host.seconds = seconds, host.saves = cards.c_str();
     drawingSent = [](int channel, const void *data, int quadwords) { gpu->sent(channel, uint32_t((const char *)data - gameMemory), quadwords); };

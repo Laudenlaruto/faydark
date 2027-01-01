@@ -1,4 +1,5 @@
-// What a player can choose, kept in settings.txt in the program's folder, and the menu for it that lies over the game (F1, or both sticks pressed).
+// What a player can choose, kept in settings.txt in the program's folder, and the program's own menu: the screen before the game starts (the disc, the settings, the saved games), and the
+// settings once more over the running game (F1, or both sticks pressed).
 #pragma once
 #include <cstdint>
 #include <string>
@@ -16,14 +17,32 @@ struct Settings {
     int blur = 1;               // the trails that some blows and changes of scene leave
     int rumble = 1;
     int volume = 100;
+    int start = 1;              // the screen before the game: 0 straight into the game
 };
 extern Settings chosenSettings;
 
 void settingsLoad(const std::string &file);             // and keeps the name for saving
-// The menu. Buttons as on the controller; true: it is open, and the game gets none of them
-bool settingsInput(bool toggle, bool up, bool down, bool left, bool right, bool back);
-bool settingsOpen();
 void settingsSave();            // after a change from elsewhere
 bool settingsChanged();         // since it was asked last
-// The open menu as a picture with transparency
-const std::vector<uint8_t> &settingsPicture(int &width, int &height);
+
+struct MenuInput {
+    bool up = false, down = false, left = false, right = false, choose = false, back = false, previous = false, next = false;     // pressed just now
+    float x = -1, y = -1;       // the mouse, in pixels of the picture; below 0: it has not moved
+    bool click = false;
+    bool any() const { return up || down || left || right || choose || back || previous || next || click || x >= 0; }
+};
+struct MenuAbout {              // what the first page tells
+    std::string disc;           // the name of the image's file; empty: none chosen yet
+    std::string says;           // what is wrong with it, or what it is
+    bool good = false;
+    std::string saves;          // about the saved games
+    std::string controllers;
+};
+enum class MenuWish { NOTHING, PLAY, DISC, FOLDER, QUIT, CLOSED };
+
+void menuOpen(bool beforeGame, int line = 0);      // line: of the first page, 1 is the disc's
+void menuClose();
+bool menuIsOpen();
+MenuWish menuInput(const MenuInput &in, const MenuAbout &about);
+// The open menu as a picture of that size, with transparency over the game; `fresh`: it is another one than the last time
+const std::vector<uint8_t> &menuPicture(int width, int height, const MenuAbout &about, bool &fresh);

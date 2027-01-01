@@ -912,8 +912,8 @@ void Gpu::Inside::toScreen(SDL_GPUCommandBuffer *c, SDL_GPUTexture *screen, floa
 {
     const float wide = w / h, picture = float(width) / float(height);
     through(c, screen, last, show, SDL_GPU_LOADOP_CLEAR, {1, 1, 1, 1, wide > picture ? picture / wide : 1, wide > picture ? 1 : wide / picture, 0, 0});
-    if (over) {                                                 // as large as fits, in whole steps
-        const float times = std::max(1.0f, std::floor(std::min(w / float(overWidth), h / float(overHeight)) * 0.9f));
+    if (over) {                                                 // as large as fits; it is made for this size
+        const float times = std::min(w / float(overWidth), h / float(overHeight));
         through(c, screen, over, lay, SDL_GPU_LOADOP_LOAD, {1, 1, 1, 1, times * float(overWidth) / w, times * float(overHeight) / h, 1, 0});
     }
 }

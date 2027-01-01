@@ -28,7 +28,7 @@
   {
    "title": "A person plays it",
    "state": "now",
-   "text": "what is left of stage 4: somebody plays from start to end and reports what feels wrong"
+   "text": "the first hours played: shaking, late scenery, torn menus and a crash found and put right; still to do: from start to end"
   },
   {
    "title": "Widescreen and sharp pictures",
@@ -43,12 +43,12 @@
   {
    "title": "Your own textures, camera, settings",
    "state": "done",
-   "text": "a menu on F1; everything can be set back to how the PS2 had it"
+   "text": "a start screen to choose the disc and set everything up, the same settings on F1; everything can be set back to how the PS2 had it"
   },
   {
-   "title": "Linux and Windows",
-   "state": "next",
-   "text": "needs a compiler, a shader compiler and SDL for each: downloads, to be agreed first"
+   "title": "Linux",
+   "state": "now",
+   "text": "tools are ready; numbers, linking, graphics and null reads are being ported"
   }
  ],
  "stages": [

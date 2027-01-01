@@ -76,7 +76,7 @@ FIGHT=1 pc/playtest/run.sh "path/to/the image.iso" 600 1234          # all level
 ```
 
 ```bash
-pc/link.py champions pc/app/main.cpp pc/app/settings.cpp pc/render/{programs,gpu}.cpp pc/playtest/play_game.cpp pc/reference/start_game.cpp pc/graphics/{gs,vu1,chain,frame}.cpp
+pc/link.py champions pc/app/main.cpp pc/app/settings.cpp pc/app/canvas.cpp pc/render/{programs,gpu}.cpp pc/playtest/play_game.cpp pc/reference/start_game.cpp pc/graphics/{gs,vu1,chain,frame}.cpp
 build/pc/champions "path/to/the image.iso"               # keys: WASD walk, Space cross, K square, I triangle, L circle, Return start, Tab select; F11 the whole screen
 ```
 
@@ -86,7 +86,8 @@ build/pc/picture "path/to/the image.iso" kelethin 70 build/pc/frames/kelethin.pn
 c++ -std=c++20 -O2 -I. pc/graphics/gs.cpp pc/graphics/test_gs.cpp -lz -o build/pc/test_gs && build/pc/test_gs          # the same with vu1 and chain
 ```
 
-For players: F1, or both sticks pressed, opens the settings (`pc/app/settings.cpp`): resolution, widescreen, pictures a second, shadows, camera and so on, and one line that puts everything back
+For players: the program begins with a screen of its own (`pc/app/settings.cpp`, `canvas.cpp`): the image of the disc, the settings, the saved games. It can be switched off; Shift at the start brings it back, and
+an image named on the command line goes straight into the game (`--start` shows the screen all the same). F1, or both sticks pressed, opens the settings (`pc/app/settings.cpp pc/app/canvas.cpp`): resolution, widescreen, pictures a second, shadows, camera and so on, and one line that puts everything back
 to how the PS2 had it. Saved games, settings and the folder `textures` lie in `~/Library/Application Support/Champions of Norrath`. `pc/app/bundle.sh` makes a Mac program of it.
 
 Own textures: started with `WRITE_TEXTURES=folder`, the program writes every texture that it draws into the folder, named by size and contents (`128x128-0a8ed914d3654587.png`). A picture of the
