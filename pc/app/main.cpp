@@ -41,6 +41,10 @@ extern ActLevel *allActs[];
 extern int actLevelCount[], actCount, cheatInvulnerability;
 extern char levelName[];
 void newLevel(char *name);
+void memDumpHeap();
+extern char interfaceOn;
+extern int gamePause;
+extern unsigned short *playerSelectExitMessage;
 int memBiggestFreeBlock(), memTotalAllocations();
 
 namespace {
@@ -57,6 +61,8 @@ struct Press { long from, to; unsigned buttons; };
 long tour = 0;                              // --tour
 long besidePicture = -1;                    // --beside
 char beside[64];
+unsigned short textNone[1];
+bool randomPaused = false;
 unsigned randomSeed = 0;                    // --random: somebody who tries everything
 std::vector<Press> presses;
 
@@ -148,6 +154,15 @@ void blank()
         SDL_DelayPrecise(Uint64((next - now) * 1e9));
 }
 
+// The first entrance of a level, where there are some: "khathuun_katone"
+std::string entrance(const std::string &level)
+{
+    for (int i = 0; const char *n = levelInTable(i); i++)
+        if (level.find('_') == std::string::npos && std::string(n).substr(0, level.size() + 1) == level + "_")
+            return n;
+    return level;
+}
+
 // Walks about, hits, casts, opens and leaves every menu
 void anything(int player, unsigned &b, float *axes)
 {
@@ -156,6 +171,10 @@ void anything(int player, unsigned &b, float *axes)
         x ^= x >> 16, x *= 0x45D9F3Bu, x ^= x >> 15;
         return x * 0x45D9F3Bu >> 8;
     };
+    if (randomPaused) {                             // out of every menu
+        b |= pictures % 14 < 7 ? CIRCLE : 0;
+        return;
+    }
     const long walk = pictures / 50, press = pictures / 14;
     const unsigned w = number(walk, 1), p = number(press, 2);
     if (w % 4) {
@@ -270,15 +289,23 @@ void show(int fresh, int red, int green, int blue, bool black)
             if (nextFight(&s, fight++))
                 movePlayer(&s);
         }
-        if (pictures - since >= tour) {
+        randomPaused = pictures - since >= tour;              // the doors of the game open only without menus
+        if (pictures - since >= tour + 60 && !interfaceOn && !gamePause) {
             since = pictures;
-            if (++number >= actLevelCount[act])
-                number = 0, act++;
+            randomPaused = false;
+            static const char *from = getenv("TOUR_FROM");          // starts there
+            do {
+                if (++number >= actLevelCount[act])
+                    number = 0, act++;
+            } while (from && act < actCount && strcmp(allActs[act][number].name, from));
+            from = nullptr;
             printf("tour: %ld pictures, %d bytes used, largest free piece %d\n", pictures, memTotalAllocations(), memBiggestFreeBlock());
+            if (getenv("HEAP"))
+                memDumpHeap();
             if (act >= actCount)
                 lastPicture = pictures;
             else
-                printf("tour: act %d, %s\n", act + 1, allActs[act][number].name), newLevel(allActs[act][number].name);
+                printf("tour: act %d, %s\n", act + 1, allActs[act][number].name), newLevel(entrance(allActs[act][number].name).data());
             fflush(stdout);
         }
     }
@@ -443,17 +470,16 @@ int main(int argc, char **argv)
             records.push_back({r.tag, r.flags, r.texture, r.list});
         DrawState s;
         seeDrawing(&s);
-        gpu->resident = coreLoadingScreenRunning;
+        static bool before = false;                 // the list was made in the turn before: what the loading screen used may be gone by now
+        gpu->resident = coreLoadingScreenRunning || before;
+        before = coreLoadingScreenRunning;
         gpu->draw(records, (const uint8_t *)devicePlace(0x1100C000), s.texturePlace);
     };
     drawingShown = show;
     if (!level.empty()) {
-        for (int i = 0; const char *n = levelInTable(i); i++)       // the first entrance, where there are some
-            if (level.find('_') == std::string::npos && std::string(n).substr(0, level.size() + 1) == level + "_") {
-                level = n;
-                break;
-            }
+        level = entrance(level);
         host_level = level.c_str();
+        playerSelectExitMessage = textNone;                 // the main menu sets it, which is left out here
     }
     if (!record.empty())
         recording = fopen(record.c_str(), "wb");        // pictures and sound in step, for tests

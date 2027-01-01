@@ -681,7 +681,14 @@ def write(d: Describe, aliases, new):
         runs = " ".join(f"RUN({'N' if r[0] == '?' else r[0]}, {r[1]:#x}, {r[2]:#x}, {r[3] if r[0] in 'N?' else 0:#x})" for r in t["runs"])
         out.append(f"TYPE({i}, {t['ps2']:#x}, {t['here']:#x}, {runs})   // {t['name']}")
     out += ["#endif", "", "// address, type, elements, bytes here, has contents, the compiler's name; PLACE: only reached through a pointer, without a name", "#ifdef TABLE"]
+    labels = sorted(set(d.g.names) | set(d.tables) | set(d.own))
     for a, e in sorted(d.tables.items()):
+        # at least the distance to the next variable, as on the PS2: some arrays are declared with one element
+        i = bisect.bisect_right(labels, a)
+        ps2, one = d.types[e["type"]]["ps2"], d.types[e["type"]]["here"]
+        spare = labels[i] - a - ps2 * e["count"] if i < len(labels) else 0
+        if e["name"] and not e["name"].startswith("D_") and spare > 15:
+            e["here"] = max(e["here"], e["here"] + spare * max(1, -(-one // max(ps2, 1))))
         row = f"({a:#010x}, {e['type']}, {e['count']}, {max(e['here'], 1):#x}, {int(e['full'])}"
         out.append(f'TABLE{row}, "{e["name"]}")' if e["name"] else f"PLACE{row})")
     out += ["#endif", "", "// a second name for the same address", "#ifdef ALIAS"]

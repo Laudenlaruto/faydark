@@ -884,6 +884,30 @@ static inline char *nameOf(int n)
     return poolOffset + n;
 }
 
+#ifdef FAYDARK_PC
+extern void memFree(void *p);
+
+// Copies of what lies in the level's file, with 8-byte pointers: on the PS2 they are part of that file and go with it. Each has the one before it in front.
+static void **levelCopies;
+
+void *levelMemory(int size)
+{
+    void **p = (void **)memAlloc(size + 16, (char *)"Tags") + 2;
+    p[-1] = levelCopies;
+    levelCopies = p;
+    return p;
+}
+
+void levelMemoryFree()
+{
+    while (levelCopies) {
+        void **p = levelCopies;
+        levelCopies = (void **)p[-1];
+        memFree(p - 2);
+    }
+}
+#endif
+
 int objectPutSaveData(char *buf, int filter)
 {
     SaveHeader *h = (SaveHeader *)buf;
@@ -922,8 +946,8 @@ int objectPutSaveData(char *buf, int filter)
 #ifdef FAYDARK_PC
             while (tags[i])
                 i++;
-            // The object keeps the table, and the file has no room for 8-byte pointers. PC64: nothing frees these tables.
-            char **names = (char **)memAlloc((i + 1) * sizeof(char *), "Tags");
+            // The object keeps the table, and the file has no room for 8-byte pointers.
+            char **names = (char **)levelMemory((i + 1) * sizeof(char *));
             for (int k = 0; k < i; k++)
                 names[k] = nameOf(tags[k]);
             names[i] = 0;

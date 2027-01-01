@@ -338,13 +338,14 @@ struct FileObjDef {
     int tags[1];
 };
 
-// The object with pointers. It keeps its table of tags as long as it lives. PC64: nothing frees these.
+// The object with pointers. It keeps its table of tags as long as it lives.
+void *levelMemory(int size);        // main/gameobject.cpp
 static MTObjDef *placedObject(FileObjDef *f, char *texts)
 {
     int n = 0;
     while (f->tags[n])
         n++;
-    MTObjDef *o = (MTObjDef *)memAlloc(sizeof(MTObjDef) + n * sizeof(char *), (char *)"Tags");
+    MTObjDef *o = (MTObjDef *)levelMemory(sizeof(MTObjDef) + n * sizeof(char *));
     o->name = texts + f->name;
     o->size = f->size;
     o->heading = f->heading;

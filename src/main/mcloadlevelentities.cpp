@@ -23,10 +23,17 @@ void objectPutSaveData(char *buf, int filter);
 int floorPutSaveInfo(char *buf);
 void megatileEntitize(char *buf, int filter);
 
+#ifdef FAYDARK_PC
+void levelMemoryFree();         // main/gameobject.cpp
+#endif
+
 void MC_LoadLevelEntities(char *level, char *name)
 {
     char path[0x50];
     int size[2];
+#ifdef FAYDARK_PC
+    levelMemoryFree();
+#endif
     SaveTail *t = (SaveTail *)&ramSlot[0x1B610];
     int total = 0;
     int i;
