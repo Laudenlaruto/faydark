@@ -31,6 +31,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <csetjmp>
 #include <fcntl.h>
@@ -102,12 +103,17 @@ struct Own {
 #if defined(__aarch64__)
         __asm__ volatile("mrs %0, fpcr" : "=r"(before));
         __asm__ volatile("msr fpcr, %0" : : "r"(uint64_t(0)));
+#elif defined(__x86_64__)
+        before = __builtin_ia32_stmxcsr();
+        __builtin_ia32_ldmxcsr(0x1F80);
 #endif
     }
     ~Own()
     {
 #if defined(__aarch64__)
         __asm__ volatile("msr fpcr, %0" : : "r"(before));
+#elif defined(__x86_64__)
+        __builtin_ia32_ldmxcsr(unsigned(before));
 #endif
     }
 };
@@ -379,7 +385,7 @@ void lookAt(const std::string &image)
 {
     about.disc = image.substr(image.find_last_of("/\\") + 1), about.good = false;
     if (image.empty())
-        about.says = "Choose the image of your own disc (.iso), or draw the file onto this window. The American version is needed.";
+        about.says = "Choose the image of your own disc (.iso), or drag the file onto this window. The American version is needed.";
     else if (!disc::open(image.c_str()))
         about.says = disc::problem.rfind("cannot open", 0) == 0 ? "This file cannot be opened. Has it been moved?" : "This is not an image of the game's disc.";
     else if (disc::whole("SLUS_205.65").empty())
@@ -401,7 +407,17 @@ void lookAround()                           // the saved games and the controlle
         }
     char when[80] = "";
     if (last)
+        {
+        const tm then = *localtime(&last);
+        const time_t now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now()), day = now - 86400;
+        char t[64];
+        const auto same = [&](time_t d) { const tm o = *localtime(&d); return o.tm_year == then.tm_year && o.tm_yday == then.tm_yday; };
+        strftime(t, sizeof t, same(now) ? "today, %H:%M" : same(day) ? "yesterday, %H:%M" : "%e %B %Y, %H:%M", localtime(&last));
+        about.lastSaved = t[0] == ' ' ? t + 1 : t;
         strftime(when, sizeof when, games == 1 ? ", from %d.%m.%Y, %H:%M" : ", the last from %d.%m.%Y, %H:%M", localtime(&last));
+        }
+    else
+        about.lastSaved.clear();
     about.saves = games ? std::to_string(games) + (games == 1 ? " saved game" : " saved games") + when : "None yet";
     about.controllers.clear();
     for (SDL_Gamepad *g : gamepads)
@@ -453,8 +469,13 @@ void applySettings()
 // play, that ends, and the game is brought back to where it was before (platform/keep.h)
 std::string image;                          // of the disc that is played
 std::vector<std::string> arguments;         // of the program, without the image
-std::string complaint;                      // about another image that was chosen, while it is shown
-double complaintUntil = 0;
+double complaintUntil = 0;                  // about another image that was chosen
+void complain(const std::string &what)      // and back to the one in use, which can be played all the same
+{
+    const std::string text = what;
+    lookAt(image);
+    about.complaint = text, complaintUntil = seconds() + 6;
+}
 jmp_buf beforeLevel;
 uint64_t numbersBefore = 0;                 // how the processor calculates there
 const char *const LEVEL = "kelethin";
@@ -520,7 +541,7 @@ void consider(const std::string &other)
         if (about.good || !before.good)
             image = other;
         else
-            complaint = about.says, complaintUntil = seconds() + 6, disc::open(image.c_str());
+            complain(about.says);
         menuOpen(true, about.good ? 0 : 1);
         return;
     }
@@ -532,8 +553,8 @@ void consider(const std::string &other)
         startAnew();
     }
     if (!about.good)
-        complaint = about.says, complaintUntil = seconds() + 6;
-    if (!disc::open(image.c_str()))
+        complain(about.says);
+    else if (!disc::open(image.c_str()))
         note("%s", "the disc's image is gone");
     menuOpen(true, about.good ? 0 : 1);
 }
@@ -556,8 +577,8 @@ void titleTurn()
         if (before != about.saves + about.controllers)
             again();
     }
-    if (!complaint.empty() && seconds() > complaintUntil)
-        complaint.clear(), lookAt(image), again();
+    if (!about.complaint.empty() && seconds() > complaintUntil)
+        about.complaint.clear();
     MenuWish wish = menuTurn();
     if (titleUntil && title.turns == titleUntil)
         wish = MenuWish::PLAY;
@@ -808,7 +829,9 @@ void titleLevel()
         attempt = ownFolder + "trying.txt";
         std::ifstream(attempt) >> tries;
         const bool there = disc::find((std::string("\\BG\\DATA\\") + LEVEL + ".gob").c_str(), f);
-        // twice the program ended meanwhile: this level does not work here, and nobody needs it
+        // Twice the program ended meanwhile: this time without the level. The next time it gets another chance, for it may have been something else
+        if (tries >= 2)
+            remove(attempt.c_str());
         if (!there || tries >= 2 || title.plays || getenv("NO_TITLE_LEVEL") || !keepGame())
             note("no level behind the start screen: %s, tried %d times", there ? "there" : "not there", tries), attempt.clear();
         else

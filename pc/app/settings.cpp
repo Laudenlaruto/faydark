@@ -11,6 +11,14 @@
 
 Settings chosenSettings;
 
+#ifdef __APPLE__
+#define WHOLE_KEY "Command F"
+#define SETTINGS_KEY "Command and comma"
+#else
+#define WHOLE_KEY "F11"
+#define SETTINGS_KEY "F1"
+#endif
+
 namespace {
 struct Choice { int value; const char *name; };
 struct Item {
@@ -24,7 +32,7 @@ struct Page { const char *name; std::vector<Item> items; };
 Settings &s = chosenSettings;
 const std::vector<Page> pages = {
     {"Picture", {
-        {"screen", "Screen", &s.screen, 1, "A window, or the whole screen. F11 changes it at any time.", {{0, "Window"}, {1, "Whole screen"}}},
+        {"screen", "Screen", &s.screen, 1, "A window, or the whole screen. " WHOLE_KEY " changes it at any time.", {{0, "Window"}, {1, "Whole screen"}}},
         {"lines", "Resolution", &s.lines, 448, "Its own resolution is right for most; a higher one smooths edges, but is more work for the graphics card.",
          {{0, "Same as the window"}, {1, "Double the window"}, {448, "448p (PS2)"}, {720, "720p"}, {1080, "1080p (Full HD)"}, {1440, "1440p"}, {2160, "2160p (4K)"}}},
         {"wide", "Picture shape", &s.wide, 0, "Filling a wide one shows more at both sides; in a few scenes the scenery ends there.", {{0, "4:3 (PS2)"}, {1, "Fill the window"}}},
@@ -36,7 +44,7 @@ const std::vector<Page> pages = {
     {"Game", {
         {"camera", "Camera", &s.camera, 100, "How far the camera stands from you.", {{80, "Nearer"}, {100, "As on the PS2"}, {115, "A little further away"}, {130, "Further away"}, {150, "Far away"}}},
         {"textures", "Own textures", &s.textures, 0, "Pictures in the folder \u201Ctextures\u201D beside your saved games take the place of the game\u2019s.", {{0, "Off"}, {1, "On"}}},
-        {"start", "This start screen", &s.start, 1, "Without it the program goes straight into the game. F1 opens the settings there, too.", {{1, "Show it"}, {0, "Straight into the game"}}},
+        {"start", "This start screen", &s.start, 1, "Without it the program goes straight into the game. " SETTINGS_KEY " opens the settings there, too.", {{1, "Show it"}, {0, "Straight into the game"}}},
     }},
     {"Sound and controller", {
         {"volume", "Volume", &s.volume, 100, "Of everything; music and voices have their own in the game\u2019s options.",
@@ -296,7 +304,7 @@ float capitals(Mask &m, float x, float y, const std::string &t, float big, float
 {
     Font &f = face(Face::TITLE);
     static const float cap = [&] { float h = 0; for (const auto &l : f.outline(f.glyph('H'))) for (const Font::Point p : l) h = std::max(h, p.y); return std::max(h, 1.0f) / f.unitsPerEm(); }();
-    const Font::Style first = {big / cap, 0, 0.016f}, others = {small / cap, 0.105f, 0.022f};
+    const Font::Style first = {big / cap, 0, 0.018f}, others = {small / cap, 0.130f, 0.029f};
     x += f.write(m, x, y, t.substr(0, 1), first) + 0.035f * others.size;
     return x + f.write(m, x, y, t.substr(1), others);
 }
@@ -325,7 +333,7 @@ void drawGround(float top)
     canvas.begin(canvas.width, canvas.height);
     const float u = unit, x = LEFT * u, big = (settings ? 78 : 108) * u, small = (settings ? 56 : 78) * u;
     if (settings) {
-        const float most = before ? 0.42f : 0.74f, from = 560 * u, to = std::max(1560 * u, float(canvas.width) * 0.72f);
+        const float most = before ? 0.56f : 0.76f, from = 1040 * u, to = std::max(1720 * u, float(canvas.width) * 0.72f);
         std::vector<float> across;
         for (int k = 0; k < canvas.width; k++) {
             const float t = std::clamp((float(k) - from) / (to - from), 0.0f, 1.0f);
@@ -407,9 +415,9 @@ int drawFacts(const std::vector<Fact> &facts, float x, float last, float size, f
 
 void drawFirst(float top, const MenuAbout &about)
 {
-    const float u = unit, x = LEFT * u, step = 80 * u, first = top + 556 * u;
+    const float u = unit, x = LEFT * u, step = 76 * u, more = 16 * u, first = top + 552 * u;      // the chosen line has more room below it
     for (int k = 0; k < ENTRIES; k++) {
-        const float y = first + float(k) * step;
+        const float y = first + float(k) * step + (k > line ? more : 0);
         const bool here = k == line, can = k != 0 || about.good;
         spots.push_back({x - 30 * u, y - 54 * u, 490 * u, step, k, 0});
         if (here) {
@@ -425,10 +433,10 @@ void drawFirst(float top, const MenuAbout &about)
         disc.resize(dot);
     const bool none = about.disc.empty(), day = !about.lastSaved.empty();
     const std::vector<Fact> facts = {{"Disc", none ? "choose an image of your disc" : disc, true}, {day ? "Last saved" : "Saved games", day ? about.lastSaved : about.saves}, {"Controller", about.controllers}};
-    const std::string wrong = about.good ? "" : none ? "You need your own disc of the American version, as a file (.iso). You can also draw the file onto this window." : about.says;
-    const float from = first + 4 * step + 20 * u, wide = float(canvas.width) - 2 * x;
+    const std::string wrong = !about.complaint.empty() ? about.complaint : about.good ? "" : none ? "You need your own disc of the American version, as a file (.iso). You can also drag the file onto this window." : about.says;
+    const float from = first + 4 * step + more + 20 * u, wide = float(canvas.width) - 2 * x;
     for (float size = px(24, 12.5f);; size *= 0.96f) {
-        const Style s = {Face::ITALIC, size * 1.08f, none ? Ink::PALE : Ink::RED, 0, 0.012f};
+        const Style s = {Face::ITALIC, size * 1.08f, none && about.complaint.empty() ? Ink::PALE : Ink::RED, 0, 0.012f};
         const std::vector<std::string> above = wrapped(wrong, s, std::min(wide, size * 46));
         const int rows = drawFacts(facts, x + 3 * u, 0, size, wide, false);
         const float high = (float(rows) + (above.empty() ? -0.25f : float(above.size()) * 1.05f + 0.25f)) * size * LINE, last = float(canvas.height) - (rows > 1 ? 46 : 64) * u;
@@ -490,8 +498,8 @@ void drawSettings(float top, const MenuAbout &now)
             write(x + 4 * u, y, name, plain);
         if (k >= own)
             continue;
-        Style s = plain, arrow = {Face::TEXT, plain.size * 1.25f, here ? Ink::GOLD : Ink::FAINT};
-        s.ink = here ? Ink::PAGE : Ink::QUIET;
+        Style s = plain, arrow = {Face::TEXT, plain.size * 1.25f, here ? Ink::GOLD : Ink::QUIET};
+        s.ink = here ? Ink::PAGE : Ink::PALE;
         write(value, y, named(items[size_t(k)], items[size_t(k)].choices[size_t(place(items[size_t(k)]))], now), s);
         const float before = value - plain.size * 0.95f, half = plain.size;
         write(before, y, "\u2039", arrow), write(end, y, "\u203A", arrow);
@@ -561,8 +569,7 @@ MenuWish menuInput(const MenuInput &in, const MenuAbout &about)
 {
     if (!open)
         return MenuWish::NOTHING;
-    if (in.any())
-        redraw = true;
+    const int was = line;
     int side = 0;
     bool choose = in.choose, hit = false;
     if (in.x >= 0 || in.click)
@@ -576,6 +583,10 @@ MenuWish menuInput(const MenuInput &in, const MenuAbout &about)
             }
     if (in.click)
         choose = hit;
+    MenuInput still = in;
+    still.x = -1;
+    if (still.any() || line != was)             // a mouse that only moves over the same line changes nothing
+        redraw = true;
     if (in.up || in.down)
         line = (line + (in.down ? 1 : count() - 1)) % count();
     if (settings) {

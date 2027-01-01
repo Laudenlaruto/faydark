@@ -1,5 +1,5 @@
 // The night's shaders for Metal, made by shaders.py from shaders/night_*: not to be changed by hand.
-// From the text f5ea439ca9837988
+// From the text 86d8ec5f7cc28459
 #pragma once
 static const char *const NIGHT_BAKE_FRAG_METAL = R"(
 #include <metal_stdlib>
@@ -303,6 +303,7 @@ float thick(float y, float f, float deep, vec4 m)
     const float h = smoothstep(560.0, 1010.0, y);
     float a = h * (0.18 + 1.25 * m.x) * (0.30 + 0.95 * f) + smoothstep(n.mist.y, 1080.0, y) * 0.30 * m.y;
     a = clamp(a * 0.92 + smoothstep(n.mist.y + 60.0, n.mist.z, y) * (0.34 + 0.42 * m.x) * (0.55 + 0.45 * f), 0.0, 0.97);
+    a = max(a, f * 0.72 * smoothstep(690.0, 800.0, y));   // the crude things far below
     a = max(a, 0.97 * smoothstep(730.0, 925.0, y));       // nothing has feet
     return max(a, deep * clamp(0.80 + 0.30 * m.x, 0.0, 1.0)) * n.mist.x;
 }
@@ -339,23 +340,27 @@ void run()
         c += n.rim.rgb * (open * n.rim.w * (0.25 + 1.2 * exp(-r / 420.0)) * (1.0 - 0.85 * smoothstep(0.25, 0.75, f)) * (1.0 - 0.9 * smoothstep(600.0, 760.0, p.y)));
     }
     // What burns in the game's picture is laid over the sky again; it was drawn there without any depth
-    const float burns = max(smoothstep(0.03, 0.16, own.r - own.b * 1.1), smoothstep(0.45, 0.75, l));
+    const float rest = step(abs(p.x - 1712.0), 34.0) * step(abs(p.y - 711.0), 24.0);
+    const float paper = (1.0 - nothing) * smoothstep(600.0, 625.0, p.y) * smoothstep(0.16, 0.30, l) * smoothstep(0.10, 0.25, own.r - own.b);
+    const float burns = max(smoothstep(0.03, 0.16, own.r - own.b * 1.1), smoothstep(0.45, 0.75, l)) * (1.0 - rest) * (1.0 - paper);
     const vec3 fire = own * n.flame.rgb * (burns * (nothing > 0.5 ? 1.0 : smoothstep(0.35, 0.8, own.r)) * mix(0.6, 1.0, smoothstep(0.02, 0.06, l)));
     c += fire;
     const vec3 torch = n.torch.rgb, lamp = n.lamp.rgb;
     c += torch * lights.z * c * vec3(1.0, 0.86, 1.0) + lamp * lights.w * c * vec3(1.0, 0.86, 1.0);
+    c = mix(c, own * vec3(1.9, 1.02, 0.45), paper * (1.0 - rest));
+    c = mix(c, vec3(0.006, 0.014, 0.012), rest * smoothstep(0.05, 0.12, l));      // (half hidden by the tree it looks like a fault)
     const float shines = bright(c);                     // what shines itself keeps its drawing
     if (shines > 0.9) c *= (0.9 + (shines - 0.9) * 0.22) / shines;
     const vec3 air = torch * lights.x + lamp * lights.y;
 
     // it comes out of the mist: the near things first, in shreds
-    const float comes = n.state.x, shown = smoothstep(0.0, 0.38, comes * 1.38 - clamp((0.45 * m.x + 0.35 * m.w + 0.20 * f - 0.28) * 1.9, 0.0, 1.0));
+    const float comes = n.state.x > 0.0 ? 0.30 + 0.70 * n.state.x : 0.0, shown = smoothstep(0.0, 0.38, comes * 1.38 - clamp((0.45 * m.x + 0.35 * m.w + 0.20 * f - 0.28) * 1.9, 0.0, 1.0));
     // and the mist over both, each at its distance
     const float below = smoothstep(560.0, 740.0, p.y);
     const float deep = nothing > 0.5 ? 0.0 : smoothstep(1300.0, 1650.0, z) * below;
     const vec2 under = (p - vec2(n.moon.x, 820.0)) * vec2(0.8, 1.25);
     vec3 glow = mix(n.mistDark.rgb, n.mistLight.rgb, n.mist.w * exp(-length(under) / 560.0) + 0.12) + n.mistWarm.rgb * (n.mistWarm.w * m.z);
-    glow *= 0.36 + 0.62 * smoothstep(0.16, 0.84, m.y) + 0.12 * (m.x - 0.45);
+    glow *= 0.50 + 0.36 * smoothstep(0.10, 0.90, m.y) + 0.10 * (m.x - 0.45);
     const float behind = thick(p.y, 1.0, 0.0, m);
     vec3 all = mix(sky + air, glow, behind);
     if (comes > 0.0) {

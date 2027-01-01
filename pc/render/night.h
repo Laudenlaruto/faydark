@@ -35,7 +35,7 @@ struct NightPainter {
         float colourful = 1.25f, bright = 1.15f, contrast = 7.5f, distance = 0.6f;
         float tint[3] = {0.92f, 0.98f, 1.12f};
         uint32_t far = 0x10323C, rim = 0x8FC0CC;
-        float farLight = 0.16f, rimLight = 0.75f;
+        float farLight = 0.16f, rimLight = 1.9f;
         // torches and lamps: colours (light, not as on a screen), in the air near and far, on what stands around them near and far
         float torch[3] = {1, 0.40f, 0.11f}, lamp[3] = {1, 0.62f, 0.16f};
         float airNear = 0.13f, airFar = 0.040f, onNear = 9.5f, onFar = 2.6f;
@@ -232,7 +232,8 @@ struct NightPainter {
         const float wide = 1080.0f * float(width) / float(height), left = 960 - wide / 2;
         const float town = std::clamp(night.town, 0.0f, 1.0f);
         set(n.state, town, std::clamp(night.calm, 0.0f, 1.0f), float(count++ % 100000), wide);
-        set(n.moon, 960 + t.moonX, t.moonY, t.moonRadius, t.moonLight);
+        // in a narrower window it makes room for the name, which begins at the left: 1115 of these lines with its vine
+        set(n.moon, std::min(std::max(960 + t.moonX, left + 1215), std::max(960 + t.moonX, left + wide - 110)), t.moonY, t.moonRadius, t.moonLight);
         set(n.pass, 0, float(std::fmod(time, 6283.185307179586)), 0, 0);        // the stars' twinkling
         // how far everything has drifted, in pieces of the noise. The warps go other ways: so clouds change while they wander, and never come back as they were
         const double w = t.wind * (time + t.opening), m = t.mistWind * (time + t.opening);

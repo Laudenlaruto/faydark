@@ -4,6 +4,7 @@
 #include "platform.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -75,7 +76,7 @@ FAILS(lgKbdRead)
 // ---------------------------------------------------------------- the clock, in decimal digits. It is this machine's local time already
 int sceCdReadClock(unsigned char *c)
 {
-    const time_t now = time(nullptr);
+    const time_t now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
     const tm t = *localtime(&now);
     auto digits = [](int n) { return (unsigned char)(n / 10 % 10 << 4 | n % 10); };
     c[0] = 0, c[1] = digits(t.tm_sec), c[2] = digits(t.tm_min), c[3] = digits(t.tm_hour), c[4] = 0, c[5] = digits(t.tm_mday), c[6] = digits(t.tm_mon + 1), c[7] = digits(t.tm_year);
@@ -139,7 +140,7 @@ Entry entry(const files::path &p, const std::string &name)
     e.kind = dir ? 0x8427 : 0x8497;             // readable, writable, executable; folder or file; there
     e.size = dir ? 0 : unsigned(files::file_size(p, bad));
     struct stat about = {};
-    const time_t when = stat(p.string().c_str(), &about) ? time(nullptr) : about.st_mtime;
+    const time_t when = stat(p.string().c_str(), &about) ? std::chrono::system_clock::to_time_t(std::chrono::system_clock::now()) : about.st_mtime;
     const tm t = *localtime(&when);
     unsigned char d[8] = {0, (unsigned char)t.tm_sec, (unsigned char)t.tm_min, (unsigned char)t.tm_hour, (unsigned char)t.tm_mday, (unsigned char)(t.tm_mon + 1)};
     const unsigned short year = (unsigned short)(t.tm_year + 1900);

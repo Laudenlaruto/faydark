@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <utility>
 #include <map>
 #include <unordered_map>
 
@@ -112,6 +113,10 @@ struct Gpu::Inside {
     long frame = 0;
     uint64_t uploads = 1;                                       // counts what was sent to the chip's memory directly
 
+    bool wasNight = false;                                      // the last shown picture was the start screen's: the game's first one is not mixed with it
+    std::vector<std::pair<SDL_GPUTexture *, long>> gone;        // forgotten at that picture, released one later
+    bool forgets = false;                                       // forget() was called while a picture was made
+    SDL_GPUFence *sent[2] = {};                                 // the last two pictures on their way to the card
     std::vector<uint64_t> lastKey;                              // the registers that the last step was made from
     int lastStep = -1;
 
@@ -318,7 +323,13 @@ Gpu::~Gpu()
     if (!in->device)
         return;
     SDL_WaitForGPUIdle(in->device);
+    in->steps.clear(), in->fresh.clear();
     forget();
+    for (auto &g : in->gone)
+        SDL_ReleaseGPUTexture(in->device, g.first);
+    for (SDL_GPUFence *f : in->sent)
+        if (f)
+            SDL_ReleaseGPUFence(in->device, f);
     in->painter.end();
     for (SDL_GPUTexture *t : {in->color, in->depth, in->shadow, in->shadowDepth, in->copy, in->last, in->white, in->over})
         if (t)
@@ -392,9 +403,14 @@ void Gpu::overlay(const std::vector<uint8_t> &pixels, int width, int height)
 
 void Gpu::forget()
 {
+    if (!in->steps.empty() || !in->fresh.empty()) {       // a picture is being made that names them: when it is done
+        in->forgets = true;
+        return;
+    }
+    in->forgets = false;
     for (Inside::Picture &p : in->pictures)
         if (p.texture)
-            SDL_ReleaseGPUTexture(in->device, p.texture);
+            in->gone.push_back({p.texture, in->frame});      // again() may still show them
     in->pictures.clear(), in->free.clear(), in->known.clear(), in->names.clear(), in->fresh.clear(), in->thisFrame.clear(), in->lastKnown.clear();
     in->lastStep = -1, in->lastKey.clear();
 }
@@ -911,7 +927,11 @@ void Gpu::finish(float time)
         s.bound = i.textureOf(s.picture);
     i.encode(c, time), i.at = time;
     i.night = night, i.between = between;
-    SDL_SubmitGPUCommandBuffer(c);
+    // Not more than two pictures wait for the card: where no window slows the game down, their memory would grow without end
+    SDL_GPUFence *&oldest = i.sent[i.frame % 2];
+    if (oldest)
+        SDL_WaitForGPUFences(i.device, true, &oldest, 1), SDL_ReleaseGPUFence(i.device, oldest);
+    oldest = SDL_SubmitGPUCommandBufferAndAcquireFence(c);
     i.thisFrame.clear();
     std::swap(i.vertices, i.verticesBefore), std::swap(i.pieces, i.piecesBefore);
     i.vertices.clear(), i.pieces.clear(), i.order.clear(), i.steps.clear(), i.fresh.clear();
@@ -927,6 +947,10 @@ void Gpu::finish(float time)
                 i.free.push_back(int(n));
             }
         }
+    while (!i.gone.empty() && i.gone.front().second < i.frame - 1)
+        SDL_ReleaseGPUTexture(i.device, i.gone.front().first), i.gone.erase(i.gone.begin());
+    if (i.forgets)
+        forget();
 }
 
 // A whole target through one of the two simple programs
@@ -969,7 +993,7 @@ bool Gpu::present(const Look &look)
         i.painter.dropTargets();                            // the game itself needs the memory more
     const double nightTime = double(i.night.time) + (i.between ? (double(i.at) - 1) / 60 : 0);
     if (!i.night.on || !i.painter.draw(c, i.night, nightTime, i.color, i.depth, i.last, i.width, i.height))
-        i.through(c, i.last, i.color, i.blur, SDL_GPU_LOADOP_LOAD, {look.red, look.green, look.blue, std::clamp(look.fresh, 0.0f, 1.0f), 1, 1, 0, 0});       // as it is shown, mixed with the one before
+        i.through(c, i.last, i.color, i.blur, SDL_GPU_LOADOP_LOAD, {look.red, look.green, look.blue, std::exchange(i.wasNight, night.on) ? 1.0f : std::clamp(look.fresh, 0.0f, 1.0f), 1, 1, 0, 0});       // as it is shown, mixed with the one before
     bool shown = false;
     SDL_GPUTexture *screen = nullptr;
     Uint32 w = 0, h = 0;
