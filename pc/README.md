@@ -90,6 +90,12 @@ For players: the program begins with a screen of its own (`pc/app/settings.cpp`,
 an image named on the command line goes straight into the game (`--start` shows the screen all the same). F1, or both sticks pressed, opens the settings (`pc/app/settings.cpp pc/app/canvas.cpp`): resolution, widescreen, pictures a second, shadows, camera and so on, and one line that puts everything back
 to how the PS2 had it. Saved games, settings and the folder `textures` lie in `~/Library/Application Support/Champions of Norrath`. `pc/app/bundle.sh` makes a Mac program of it.
 
+Behind the start screen the game itself shows Kelethin: once it is set up, and before its first logo, `titleLevel()` in `pc/app/main.cpp` keeps all of its memory (`platform/keep.cpp`), has `gameLoop()` load
+the level without players, and brings the memory back when somebody wants to play, so the game begins as if nothing had been. While it loads, `hostLoads()` keeps the menu going. The image of another disc starts
+the program anew. Without a level (`BG/DATA/kelethin.gob` is not there, or the program ended twice while it was shown: `trying.txt` counts that, delete it for another try) only the night is there. With `--saves` nothing is written to the user's own folder.
+For tests: `TITLE_UNTIL=300` plays at that picture, and `--press` and the numbers of the pictures count from the game's first one on; `TITLE_CUT=1` leaves without fading, also in the middle of loading; `STATE=50` prints
+random numbers, memory and level every 50 pictures, `GAPS=33` every time that the menu did not answer for so many milliseconds, `FLAMES=100` what the night is told; `BARE=1` leaves the menu out; `CHOOSE=file` is the image that is chosen.
+
 Own textures: started with `WRITE_TEXTURES=folder`, the program writes every texture that it draws into the folder, named by size and contents (`128x128-0a8ed914d3654587.png`). A picture of the
 same name in `textures`, of any size, takes its place. The game's own textures do not go into the project or into anything that is passed on.
 
