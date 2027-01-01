@@ -496,8 +496,7 @@ void hudRunNoControllers(int n)
     }
     if (out >= 0) {
         unsigned short text[0x190];
-        // PC64: the address of the text does not fit into the float
-        usprintf(text, textGetString("controllerOutMsg"), (float)(ptrint)pad[out].name, 0, 0, 0, 0, 0, 0, 0);
+        usprintf(text, textGetString("controllerOutMsg"), (float)TEXT_ARGUMENT(pad[out].name), 0, 0, 0, 0, 0, 0, 0);
         Font *font = frontEndRunning ? (Font *)lumpFindResource("frontend.lmp", "gamefontsmall.fnt") : mediumFont;
         fontStart(font, 7, 0x801E6464, -1);
         int lines = fontPrintWrapCenteredu(0x140, 0xC8, text, 0x190, -0x64, 0x244, 0x15);

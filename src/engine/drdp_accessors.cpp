@@ -29,7 +29,11 @@ int unet_get_local_address(ipaddress_t *);
 void drdp_format_endpoint(char *, unsigned long);
 int bandwidth_get_bps_sent(bandwidth_t *);
 int bandwidth_get_bps_recv(bandwidth_t *);
+#ifdef FAYDARK_PC              // a float, which the original hands on unseen
+float bandwidth_get_process_interval_max(bandwidth_t *);
+#else
 int bandwidth_get_process_interval_max(bandwidth_t *);
+#endif
 void route_cache_address_to_route(route_cache_t *, const drdp_addr_t *, drdp_addr_t *, unsigned int);
 void route_cache_route_to_address(route_cache_t *, const drdp_addr_t *, drdp_addr_t *, unsigned int);
 drdp_t *route_get_drdp(route_t *);
@@ -217,7 +221,11 @@ void *drdp_get_log(drdp_t *a0)
     return a0->log;
 }
 
+#ifdef FAYDARK_PC
+float drdp_get_flush_interval(drdp_t *a0)
+#else
 int drdp_get_flush_interval(drdp_t *a0)
+#endif
 {
     return bandwidth_get_process_interval_max(&a0->bandwidth);
 }

@@ -993,6 +993,9 @@ void Camera::StartDialogSwoop(GameObject *obj, int flip)
         pitchOffset = 0;
         ahead = 0;
         height = 0;
+#ifdef FAYDARK_PC
+        sideways = 0;           // the original leaves it out
+#endif
     }
     if (flip) {
         int i;

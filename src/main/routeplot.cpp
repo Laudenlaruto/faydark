@@ -71,7 +71,13 @@ inline void routeAddLink(int from, int to, float dist, int cluster)
 {
     int parent = nodes_00438F08[to].parent;     // not used
     routeAddNeighbour(from, to);
+#if defined(FAYDARK_PC) && !defined(__APPLE__)
+    // No node yet (-1): the original reads in front of the table, where small numbers lie, which count as 0. Here it would be halves of addresses, other ones at every start.
+    const int nearest = nodes_00438F08[to].links[cluster];
+    if (dist < routeDistance(nearest == -1 ? Point3(0.0f, 0.0f, 0.0f) : nodes_00438F08[nearest].pos, nodes_00438F08[to].pos))
+#else
     if (dist < routeDistance(nodes_00438F08[nodes_00438F08[to].links[cluster]].pos, nodes_00438F08[to].pos))
+#endif
         nodes_00438F08[to].links[cluster] = from;
 }
 

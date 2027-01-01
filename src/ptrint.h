@@ -21,6 +21,9 @@ typedef unsigned int uptrint;
 #define ADDRESS_SEED(p) (int)p
 #define DMA_ADDRESS(p) (ptrint)p
 
+// The address of a text as an argument of usprintf, where all of them are floats
+#define TEXT_ARGUMENT(p) (ptrint)p
+
 #define LESSER(a, b) ((a) <? (b))
 #define GREATER(a, b) ((a) >? (b))
 #define TO_LESSER(a, b) ((a) <?= (b))       // a = LESSER(a, b)
@@ -51,6 +54,12 @@ ptrint devicePlace(unsigned int address);
 int addressSeed(const void *p);
 #define ADDRESS_SEED(p) addressSeed(p)
 #define DMA_ADDRESS(p) (long)(unsigned int)((char *)(p) - gameMemory)
+
+// usprintf takes its arguments as floats, the addresses of texts, too. A float holds no address here, so it gets a number that stands for one, and usprintf asks for the address
+// (pc/platform/device.cpp). The number is good for the next 4095 texts.
+int textArgument(const void *text);
+const void *textOfArgument(float number);
+#define TEXT_ARGUMENT(p) textArgument(p)
 
 // The arguments of a function with `...`, handed on as an address
 #if defined(__x86_64__) && !defined(_WIN32)

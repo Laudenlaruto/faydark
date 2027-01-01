@@ -22,6 +22,7 @@ The game on a PC (first target: macOS on Apple silicon, so 64-bit from the start
 - `drawtest/`: `picture` plays a level here, in `ee/`, or in both, and shows what is drawn; with both it compares every frame's lists, textures and the last picture. `run.sh` does that
   for all levels. `census` counts the drawing states the game uses; `sheet.py` puts pictures side by side.
 - `itemtest/`: items made by the game's code here and by the PS2's own instructions in `ee/`, from the same random numbers; every field must be the same.
+- `texttest/`: the texts that the game puts together (`usprintf`): all of the disc's that have a word in them, the skills' at every rank, the memory card's title, compared with the PS2's.
 - `data/`: the game's own data (item tables, resource lists, texts...), read from the player's copy of the executable when the port starts. The project holds only
   the description: `gen.py` (runs where the PS2 build runs) compiles every source file with debug information, takes the type of each variable that no C file defines, and writes its
   name, address and layout into `tables.inc`. `data.cpp` defines those variables, fills them, and turns the 4-byte addresses in them into pointers. `gen.py` also lists what does
@@ -47,6 +48,7 @@ Addresses in 64 bits (`src/ptrint.h`; on the PS2 all of it is `int`, a plain poi
 
 - `ptrint`, `uptrint`: a number that can hold an address. A position in a `VIList` is one, and so are the values of messages and calls that carry a pointer.
 - `FILE_POINTER(T)`: a pointer inside a structure that comes from a file or goes into one. It stays four bytes, counted from the start of the game's memory, so the structure keeps its layout.
+- `TEXT_ARGUMENT(p)`: the address of a text as an argument of `usprintf`, which takes only floats. Here the float carries a number that stands for the address; a new call with `%s` or `%u` needs it, too.
 - `// PC64:` marks a place that compiles but does not work here yet, with the reason. `grep -rn "PC64:" src` is the list.
 
 ```bash
@@ -70,6 +72,11 @@ pc/objecttest/run.sh "path/to/the image.iso" 1234                    # all level
 ```
 
 ```bash
+pc/link.py texttest pc/texttest/*.cpp pc/reference/*.cpp
+build/pc/texttest "path/to/the image.iso"                            # a few seconds; needs build/pc/program.elf, the disc's SLUS_205.65
+```
+
+```bash
 pc/reference/layout.py                                               # ten seconds; again when a class changes
 pc/link.py playtest pc/playtest/*.cpp pc/reference/*.cpp && pc/unused_virtuals.py
 FIGHT=1 pc/playtest/run.sh "path/to/the image.iso" 600 1234          # all levels for 600 frames, under a minute
@@ -85,6 +92,9 @@ pc/drawtest/run.sh "path/to/the image.iso" 24           # every level, both side
 build/pc/picture "path/to/the image.iso" kelethin 70 build/pc/frames/kelethin.png        # 70 frames, so that the textures are there. Pictures of the game do not go into the project
 c++ -std=c++20 -O2 -I. pc/graphics/gs.cpp pc/graphics/test_gs.cpp -lz -o build/pc/test_gs && build/pc/test_gs          # the same with vu1 and chain
 ```
+
+On Linux (x86-64) everything is built and run the same way, with clang, the GNU linker and SDL 3; a copy of the tree without git will do. A machine without a graphics card can draw with Mesa's
+lavapipe: `SDL_VIDEODRIVER=offscreen VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json build/pc/champions ... --hidden`.
 
 For players: the program begins with a screen of its own (`pc/app/settings.cpp`, `canvas.cpp`): the image of the disc, the settings, the saved games. It can be switched off; Shift at the start brings it back, and
 an image named on the command line goes straight into the game (`--start` shows the screen all the same). F1, or both sticks pressed, opens the settings (`pc/app/settings.cpp pc/app/canvas.cpp`): resolution, widescreen, pictures a second, shadows, camera and so on, and one line that puts everything back

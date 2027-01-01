@@ -9,6 +9,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -21,6 +22,13 @@ ROWS = [row.split(None, 1) for row in (ROOT / "config" / "cflags.txt").read_text
 # a pointer cut to 32 bits or made from 32 bits; a wide number cut on its way into a narrow one is reported where the wide one is our ptrint
 CUT = ["-Werror=void-pointer-to-int-cast", "-Werror=pointer-to-int-cast", "-Werror=int-to-pointer-cast", "-Werror=int-to-void-pointer-cast", "-Werror=pointer-integer-compare",
        "-Werror=int-conversion", "-Werror=return-type", "-Wshorten-64-to-32"]
+
+
+def listed(*folders, new=False):
+    """the project's files in these folders, `new`: those, too, that git does not know yet. Without git (the build machine has a copy) all that are there"""
+    if (ROOT / ".git").exists() and shutil.which("git"):
+        return subprocess.run(["git", "ls-files", *(["-co", "--exclude-standard"] if new else []), *folders], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    return sorted(str(p.relative_to(ROOT)) for d in folders for p in (ROOT / d).rglob("*") if p.is_file())
 
 
 def flags(f):
@@ -52,7 +60,7 @@ def one(f):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     want = args.pop(0) if "--list" in sys.argv else None
-    files = args or [f for f in subprocess.run(["git", "ls-files", "src/main", "src/engine", "src/runtime"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    files = args or [f for f in listed("src/main", "src/engine", "src/runtime")
                      if f.endswith((".cpp", ".c"))]
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         results = dict(pool.map(one, files))

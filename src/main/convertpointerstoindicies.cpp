@@ -767,8 +767,7 @@ char *getSlotName(int port, int slot, char *maxSlots);
 unsigned short *memcardTitle(unsigned short *buf)
 {
     unsigned short *fmt = textGetString("MemcardPS2");
-    // PC64: the address of the text does not fit into the float
-    usprintf(buf, fmt, 137.0f, (float)(ptrint)getSlotName(-1, -1, 0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    usprintf(buf, fmt, 137.0f, (float)TEXT_ARGUMENT(getSlotName(-1, -1, 0)), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     return buf;
 }
 
@@ -803,16 +802,13 @@ void drawProgress(void)
     rectangleDraw(0x77, 0x103, 0x209, 0x111, 6, ((int)((float)flareAlpha_00486CB0 * 0.0078125f * 64.0f) << 24) | 0x141414);
     if (asyncMode == 3) {
         unsigned short *fmt = textGetString("memcardLoadGame");
-        // PC64: the address of the text does not fit into the float
-        usprintf(buf, fmt, 137.0f, (float)(ptrint)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        usprintf(buf, fmt, 137.0f, (float)TEXT_ARGUMENT(getSlotName(-1, -1, 0)), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     } else if (browserOverwrite != 0) {
         unsigned short *fmt = textGetString("Memcard2OverwriteMsg");
-        // PC64: the address of the text does not fit into the float
-        usprintf(buf, fmt, 137.0f, (float)(ptrint)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        usprintf(buf, fmt, 137.0f, (float)TEXT_ARGUMENT(getSlotName(-1, -1, 0)), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     } else {
         unsigned short *fmt = textGetString("Memcard3SaveMsg");
-        // PC64: the address of the text does not fit into the float
-        usprintf(buf, fmt, 137.0f, (float)(ptrint)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        usprintf(buf, fmt, 137.0f, (float)TEXT_ARGUMENT(getSlotName(-1, -1, 0)), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     }
     hudShowMsg(0, buf, 0, flareAlpha_00486CB0, 0, 0);
 }

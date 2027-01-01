@@ -17,8 +17,8 @@ typedef basic_string<unsigned short> WString;
 // libstdc++'s own c_str() returns "" as it is, which is no string of 16-bit characters: the game's copy has a cast there (retail: "" in both).
 template <>
 inline const unsigned short* WString::c_str() const
-#ifdef FAYDARK_PC
-    throw()                     // as this machine's library declares it
+#if defined(FAYDARK_PC) && defined(__APPLE__)
+    throw()                     // as Apple's library declares it; GNU's does not
 #endif
 {
     if (length() == 0)

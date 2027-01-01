@@ -39,14 +39,25 @@ void VIEEDMASendN(int channel, void *data, int size)
 
 // Until it is there.
 // (a goto, not a loop: retail has none of the nops that our compiler puts in front of a loop, 29 instructions against 31)
+#ifdef FAYDARK_PC              // the original says void, and who loads a module while the game runs finds its number all the same
+int VIEELoadIrx(const char *name, int size, const char *arguments)
+#else
 void VIEELoadIrx(const char *name, int size, const char *arguments)
+#endif
 {
     char path[256];
     printf("Loading module %s\n", name);
     VIString::snprintf(path, sizeof(path), "cdrom0:\\MODULES\\%s;1", name);
 again:
+#ifdef FAYDARK_PC
+    int id = sceSifLoadModule(path, size, arguments);
+    if (id < 0)
+        goto again;
+    return id;
+#else
     if (sceSifLoadModule(path, size, arguments) < 0)
         goto again;
+#endif
 }
 
 void VIEELoadIrx2(const char *name, int size, const char *arguments)

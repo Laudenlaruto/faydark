@@ -49,12 +49,8 @@ def math_library():
 
 
 def game_files():
-    """all of the game's source files; a copy without git (the build machine) has no others than git knows here"""
-    folders = ["src/main", "src/engine", "src/runtime"]
-    if (ROOT / ".git").exists():
-        names = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", *folders], cwd=ROOT, capture_output=True, text=True).stdout.split()
-    else:
-        names = sorted(str(p.relative_to(ROOT)) for d in folders for p in (ROOT / d).rglob("*.c*"))
+    """all of the game's source files"""
+    names = check.listed("src/main", "src/engine", "src/runtime", new=True)
     return [f for f in names if f.endswith((".cpp", ".c")) and not check.service(f) and not f.startswith("src/runtime/ee_") and not PS2_ONLY.fullmatch(f)]
 
 
@@ -130,7 +126,10 @@ def link_linux(name, first, mine, library, stubs, last, libraries):
             names, said = run([str(library)], quick, "-Wl,-t,-t")
     taken = set(re.findall(re.escape(library.name) + r"\)?\(?([^()\s]+\.o)\b", said))
     files = [f for f in (OUT / "game.list").read_text().split("\n") if os.path.basename(f) in taken]
-    if names:
+
+    def stand_in(names):
+        if not names:
+            return
         plain = subprocess.run(["c++filt"], input="\n".join(names), capture_output=True, text=True, check=True).stdout.split("\n")
         functions = function_names() | NOT_HERE
         data = [n for n, p in zip(names, plain) if (("(" not in p) if n.startswith("_Z") else n not in functions)]
@@ -138,6 +137,12 @@ def link_linux(name, first, mine, library, stubs, last, libraries):
             sys.exit("variables without a home: " + " ".join(data))
         stubs.write_text("    .text\n" + "".join(f'    .globl "{n}"\n    .type "{n}", @function\n    .p2align 4\n"{n}":\n    leaq .Lname{i}(%rip), %rdi\n    jmp missingFunction\n' for i, n in enumerate(names))
                          + '    .section .rodata.str1.1, "aMS", @progbits, 1\n' + "".join(f'.Lname{i}: .asciz "{p}"\n' for i, p in enumerate(plain[:len(names)])) + '    .section .note.GNU-stack, "", @progbits\n')
+
+    stand_in(names)
+    # File by file the linker may meet names that it did not miss in the library. Without the notes for the debugger it says which ones the program itself wants: they get a stand-in, too
+    while more := sorted(set(run(files, quick)[0]) - set(names)):
+        names = sorted(names + more)
+        stand_in(names)
     # what only the notes for the debugger still mention, from functions that were left out
     only = run(files)[0]
     if only:

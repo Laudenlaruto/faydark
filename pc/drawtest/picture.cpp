@@ -14,12 +14,17 @@
 #include "../playtest/playtest.h"
 #include "../reference/original.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
+#ifdef __APPLE__
 #include <mach-o/getsect.h>
 #include <mach-o/ldsyms.h>
-#include <memory>
+#else
+extern "C" char _end[];                      // where the program's own memory ends; the linker gives it
+#endif
 
 extern char *gameMemory;
 extern int (*seedOfAddress)(const void *);         // platform/device.cpp
@@ -31,8 +36,12 @@ static std::vector<ps2::Record> myRecords;
 static uint8_t *myMemory(uint32_t distance)
 {
     static const uint32_t end = [] {
+#ifdef __APPLE__
         unsigned long size;
         return uint32_t((char *)getsegmentdata(&_mh_execute_header, "__LINKEDIT", &size) - gameMemory);
+#else
+        return uint32_t(_end - gameMemory);
+#endif
     }();
     return distance && distance < end ? (uint8_t *)gameMemory + distance : nullptr;
 }

@@ -4,6 +4,7 @@
 #include "platform.h"
 
 #include <cstdint>
+#include <cstdio>
 
 alignas(64) static unsigned char scratchpad[0x4000], devices[0x10000], vectorUnits[0x10000], graphics[0x2000];
 
@@ -38,3 +39,23 @@ intptr_t devicePlace(unsigned int address)
 // For ADDRESS_SEED: a number that differs from object to object. A test gives the addresses that the objects have on the PS2.
 int (*seedOfAddress)(const void *);
 int addressSeed(const void *p) { return seedOfAddress ? seedOfAddress(p) : int(intptr_t(p)); }
+
+// For TEXT_ARGUMENT: the texts that usprintf is about to be given. Their numbers are small enough for a float to hold them exactly. Another number comes from a place in the game that
+// hands over an address in some other way: then there is no text, and a message.
+static const void *texts[0x1000];
+static const int FIRST_TEXT = 0x80000;
+int textArgument(const void *text)
+{
+    static unsigned next = 0;
+    const unsigned n = __atomic_fetch_add(&next, 1, __ATOMIC_RELAXED) % 0x1000;
+    texts[n] = text;
+    return FIRST_TEXT + int(n);
+}
+const void *textOfArgument(float number)
+{
+    const int n = int(number) - FIRST_TEXT;
+    if (n >= 0 && n < 0x1000 && texts[n])
+        return texts[n];
+    fprintf(stderr, "usprintf: %g stands for no text\n", double(number));
+    return "\0";                                // the end of a text of 8 bits and of one of 16
+}
