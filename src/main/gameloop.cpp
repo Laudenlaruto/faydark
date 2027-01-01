@@ -169,6 +169,10 @@ inline void endLoadingScreen()
     coreLoadingScreenRunning = 0;
 }
 
+#ifdef FAYDARK_PC
+extern void (*host_title)();        // pc/platform/host.cpp
+#endif
+
 // Runs the game until something asks to leave it: loads the level that levelName names, steps the game and draws, once a frame.
 void gameLoop()
 {
@@ -284,6 +288,10 @@ void gameLoop()
                 }
                 if (drawFrameNm - coreLoadingStart > 300)
                     coreLoading = 0;
+#ifdef FAYDARK_PC
+                if (host_title && !nmPlayers)   // behind the start screen: what is still missing comes while it is covered
+                    coreLoading = 0;
+#endif
             }
             enginePopBorderColor();
             enginePopBorderColor();
@@ -303,6 +311,11 @@ void gameLoop()
                         break;
                 }
             }
+#ifdef FAYDARK_PC
+            if (host_title && !nmPlayers)
+                ;                   // nobody buys anything there
+            else
+#endif
             if (strcmp("kelethin", levelName + 0x51) == 0)
                 shopStart(0, 1, 1);
             else if (strcmp("gnomehub", levelName + 0x51) == 0)

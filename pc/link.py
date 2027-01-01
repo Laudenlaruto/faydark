@@ -187,7 +187,7 @@ def main():
     math.append(f"{N9}/libc/stdlib/qsort.c")
     jobs = [(f, ["clang", *MATH, f"-I{os.path.dirname(os.path.dirname(f))}/common", *renamed, "-Dqsort=ps2_qsort"]) for f in math]
     jobs += [(f, [*(["clang++", *OLD] if f.endswith(".cpp") else ["clang", "-std=gnu89"]), *GAME, *plain, *check.flags(f), "-I" + os.path.dirname(f)]) for f in game]
-    parts = [str(p.relative_to(ROOT)) for d in ("platform", "ee") for p in sorted((ROOT / "pc" / d).glob("*.cpp"))] + ["pc/data/data.cpp", "pc/data/functions.cpp", *own, "pc/platform/constructors/first.cpp", "pc/platform/constructors/last.cpp"]
+    parts = [str(p.relative_to(ROOT)) for d in ("platform", "ee") for p in sorted((ROOT / "pc" / d).glob("*.cpp"))] + ["pc/data/functions.cpp", *own, "pc/platform/constructors/middle.cpp", "pc/data/data.cpp", "pc/platform/constructors/first.cpp", "pc/platform/constructors/last.cpp"]
     # what draws with the graphics card needs SDL 3
     sdl = [subprocess.run(["pkg-config", x, "sdl3"], capture_output=True, text=True, check=True).stdout.split() for x in ("--cflags", "--libs")] if any("render/gpu" in f for f in own) else ([], [])
     # a test's own files that see the game's headers end in _game.cpp and are compiled like the game
@@ -211,7 +211,7 @@ def main():
     stubs = OUT / (name + "_missing.s")
     stubs.write_text("")
     mine = [str(o) for o in objects[len(math) + len(game):]]
-    *mine, first, last = mine            # the constructors run in this order
+    *mine, first, last = mine            # the constructors run in this order; behind middle.cpp there is only the game's (platform/keep.cpp)
     names = (link_mac if MAC else link_linux)(name, first, mine, library, stubs, last, sdl[1])
     (OUT / (name + ".missing")).write_text("".join(n + "\n" for n in names))
     print(f"{OUT.relative_to(ROOT)}/{name}: {built} of {len(jobs)} files compiled, {len(names)} names have a stand-in, {(OUT / name).stat().st_size >> 20} MB")

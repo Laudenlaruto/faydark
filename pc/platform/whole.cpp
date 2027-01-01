@@ -1,5 +1,6 @@
 // The rest of the PS2's system that only the whole game asks for, from its main() on: starting up, the clock, and a memory card that is a folder (host.saves).
 #include "host.h"
+#include "keep.h"
 #include "platform.h"
 
 #include <algorithm>
@@ -288,3 +289,16 @@ int sceMcSync(int, int *what, int *r)
 }
 
 }  // extern "C"
+
+// What is asked of the card, and where it stands
+void keepCard(bool keep)
+{
+    static int commandBefore, resultBefore;
+    static size_t listedBefore;
+    static std::vector<Entry> listingBefore;
+    static std::string folderBefore[2];
+    if (keep)
+        commandBefore = command, resultBefore = result, listedBefore = listed, listingBefore = listing, folderBefore[0] = folder[0], folderBefore[1] = folder[1];
+    else
+        command = commandBefore, result = resultBefore, listed = listedBefore, listing = listingBefore, folder[0] = folderBefore[0], folder[1] = folderBefore[1];
+}

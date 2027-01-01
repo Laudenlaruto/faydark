@@ -205,3 +205,72 @@ extern "C" void movePlayer(const Spot *s)
     player[0].hp = s->hp;
     objectUpdateInGrid(me);
 }
+
+// ---------------------------------------------------------------- a level behind the start screen
+void gameInit();
+void gameLoop();
+void lumpClear(int level);
+extern int gameBailFromGameLoop;
+extern Matrix34 worldCameraMatrix;
+extern float worldScrz;
+
+extern "C" void showLevel(const char *name)
+{
+    gameInit();
+    lumpClear(5);
+    nmPlayers = gamePlayersPresent = 0;
+    gameDifficulty = 1;
+    strcpy(levelName, name);
+    levelName[0x50] = -1;
+    gameLoop();
+}
+void engineRemoveTask(void (*task)());
+void mcHeartBeatRun();
+void mcHeartBeat();
+void HUDRunFrame();
+void HUDDrawFrame();
+void runDialog();
+void drawDialog();
+void inventoryFrameRun();
+void inventoryFrameDraw();
+void textMessageDraw();
+void debugCheckForPauseMenuStart();
+void helpMessageFrame();
+void cutRunFrameTask();
+void cutDrawFrame();
+extern int gamePause;
+extern char hudNoController, particlesPaused, helpMessageOn;
+// Nobody is asked anything, nothing is written over the picture, and no scene begins; that there is no controller stops nothing
+extern "C" void onlyLevel()
+{
+    gamePause = 0, hudNoController = 0, particlesPaused = 0, helpMessageOn = 0;
+    void (*const without[])() = {mcHeartBeatRun, mcHeartBeat, HUDRunFrame, HUDDrawFrame, runDialog, drawDialog, inventoryFrameRun, inventoryFrameDraw, textMessageProcess, textMessageDraw,
+                                 commProcess, gameMiscTaskSync, debugCheckForPauseMenuStart, helpMessageFrame, cutRunFrameTask, cutDrawFrame};
+    for (unsigned i = 0; i < sizeof without / sizeof *without; i++)
+        engineRemoveTask(without[i]);
+}
+extern "C" void endShownLevel() { gameBailFromGameLoop = 1; }
+
+static FlameSeen *flames;
+static int flameCount, flameMost;
+static void flame(const ObjectSeen *s)
+{
+    // the ones of paper that hang below the bridges are scenery with names like "lampb"
+    const bool lamp = strstr(s->type, "Lantern") || (s->name && !strncmp(s->name, "lamp", 4));
+    if (flameCount >= flameMost || (!lamp && !strstr(s->type, "Torch")))
+        return;
+    GameObject *o = (GameObject *)s->object;
+    const Point3 p = o->pos;
+    const float *m = worldCameraMatrix.m;
+    const float x = m[0] * p.x + m[3] * p.y + m[6] * p.z + m[9], y = m[1] * p.x + m[4] * p.y + m[7] * p.z + m[10], z = m[2] * p.x + m[5] * p.y + m[8] * p.z + m[11];
+    if (z < 18.0f)
+        return;
+    FlameSeen f = {0.5f + worldScrz * x / z / 1280.0f, 0.5f + worldScrz * y / z * 0.46666664f / 448.0f, z, lamp, o};
+    flames[flameCount++] = f;
+}
+extern "C" int seeFlames(FlameSeen *to, int most)
+{
+    flames = to, flameCount = 0, flameMost = most;
+    visitObjects(flame);
+    return flameCount;
+}

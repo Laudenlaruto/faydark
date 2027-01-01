@@ -79,10 +79,20 @@ void memClearMark(int group)
     mark &= ~(1 << group);
 }
 
+#ifdef FAYDARK_PC
+void hostLoads();                   // pc/platform/host.cpp
+#endif
 void memInit(void *base, int size)
 {
+#ifdef FAYDARK_PC
+    for (int i = 0; i < size; i += 0x800000) {      // four times as large here: the start screen goes on meanwhile
+        memset((char *)base + i, 0xA5, size - i < 0x800000 ? size - i : 0x800000);
+        hostLoads();
+    }
+#else
     for (int i = 0; i < size; i++)
         ((char *)base)[i] = 0xA5;
+#endif
     MemNode *n = (MemNode *)base;
     movingNode = n;
     startNode = n;

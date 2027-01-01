@@ -846,6 +846,18 @@ void Camera::doNormalCam()
 {
     Point3 d;
     Point3 eye;
+#ifdef FAYDARK_PC
+    extern bool (*host_view)(float *eye, float *toward);        // pc/platform/host.cpp: a view that is not the player's
+    if (host_view && !nmPlayers) {          // nobody plays: behind the start screen
+        Point3 toward;
+        if (host_view(&eye.x, &toward.x)) {
+            pos = eye;
+            BuildMatrix(eye.x, eye.y, eye.z, &toward);
+        }
+        f48 = 0;
+        return;
+    }
+#endif
     f160 = localNmPlayersAlive >= 2;
     f64 = 0;
     if (localNmPlayersAlive && ((Player *)player[localPlayersAlive[0]].creature)->vehicle) {
@@ -952,7 +964,6 @@ void Camera::doNormalCam()
     if (cutWasActive)
         cutWasActive--;
 #ifdef FAYDARK_PC
-    extern bool (*host_view)(float *eye, float *toward);        // pc/platform/host.cpp: a view that is not the player's
     Point3 toward;
     if (host_view && host_view(&eye.x, &toward.x)) {
         pos = eye;

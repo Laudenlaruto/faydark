@@ -1,4 +1,5 @@
 #include "host.h"
+#include "keep.h"
 #include "platform.h"
 
 #include <cstring>
@@ -8,6 +9,7 @@ Host host;
 bool (*host_view)(float *eye, float *toward) = nullptr;
 float host_wide = 1, host_camera = 1;
 const char *host_level = nullptr;
+void (*host_title)() = nullptr;
 int host_players = 1, host_race = 4;
 
 int vblankHandler(int cause);
@@ -37,6 +39,12 @@ extern volatile int vblankCount;
 void loadThreadMain(void *) {}
 void hostLoads()
 {
+    if (host.loads && !inside) {
+        inside = true;
+        host.loads();                       // may leave the game's functions with a jump: see hostLeaves()
+        inside = false;
+        return;
+    }
     if (!host.on || !loads || inside || !coreLoadingScreenRunning || host.seconds() - lastLoading < 1.0 / 60)
         return;
     inside = true;
@@ -45,6 +53,17 @@ void hostLoads()
     inside = false;
 }
 void loadingScreenStarts() { loads = true; }
+void hostLeaves() { inside = false; }
+
+void keepHost(bool keep)
+{
+    static std::map<int, Semaphore> before;
+    static bool handled, loaded;
+    if (keep)
+        before = semaphores, handled = handles, loaded = loads;
+    else
+        semaphores = before, handles = handled, loads = loaded;
+}
 
 extern "C" {
 
